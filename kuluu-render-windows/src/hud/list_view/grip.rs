@@ -8,6 +8,29 @@ use kuluu_render_core::pointer_state::MousePointer;
 use kuluu_render_core::schedule_sets::PointerSet;
 use kuluu_render_ui::pointer_marks::{over_scroll_grip, ScrollGrip};
 
+/// Names a grip whose window redraws its thumb as a new entity, so a hold outlives the redraw.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct ScrollGripKey(pub(crate) &'static str);
+
+/// Which list a held grip pages: a thumb that stays, or a [`ScrollGripKey`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum GripId {
+    Thumb(Entity),
+    Key(&'static str),
+}
+
+impl From<Entity> for GripId {
+    fn from(thumb: Entity) -> Self {
+        Self::Thumb(thumb)
+    }
+}
+
+impl From<ScrollGripKey> for GripId {
+    fn from(key: ScrollGripKey) -> Self {
+        Self::Key(key.0)
+    }
+}
+
 #[derive(Resource, Debug, Default)]
 pub(crate) struct ScrollGripDrag {
     held: Option<GripHold>,
@@ -15,7 +38,7 @@ pub(crate) struct ScrollGripDrag {
 
 #[derive(Debug, Clone, Copy)]
 struct GripHold {
-    thumb: Entity,
+    id: GripId,
     press_y: f32,
     track_height: f32,
     /// Pointer travel since the press, as a fraction of the track.
@@ -25,16 +48,17 @@ struct GripHold {
 }
 
 impl ScrollGripDrag {
-    /// The first row and cursor the held `thumb` asks for, when they differ from `start`.
+    /// The first row and cursor the held grip `id` asks for, when they differ from `start`.
     pub(crate) fn page_for(
         &mut self,
-        thumb: Entity,
+        id: impl Into<GripId>,
         start: usize,
         cursor: usize,
         total: usize,
         page: usize,
     ) -> Option<(usize, usize)> {
-        let hold = self.held.as_mut().filter(|hold| hold.thumb == thumb)?;
+        let id = id.into();
+        let hold = self.held.as_mut().filter(|hold| hold.id == id)?;
         let origin = *hold.origin.get_or_insert(start);
         let rows = (hold.travel * total as f32).round() as isize;
         let next = origin
@@ -74,6 +98,7 @@ fn track_scroll_grip_system(
             &ComputedNode,
             &UiGlobalTransform,
             &InheritedVisibility,
+            Option<&ScrollGripKey>,
         ),
         With<ScrollGrip>,
     >,
@@ -96,12 +121,12 @@ fn track_scroll_grip_system(
         drag.held = pointer.left_track.press_pos.and_then(|at| {
             grips
                 .iter()
-                .find(|(_, _, node, place, visible)| over_scroll_grip(at, node, place, visible))
-                .and_then(|(thumb, parent, ..)| {
+                .find(|(_, _, node, place, visible, _)| over_scroll_grip(at, node, place, visible))
+                .and_then(|(thumb, parent, .., key)| {
                     let track = tracks.get(parent.parent()).ok()?;
                     let track_height = track.size().y * track.inverse_scale_factor();
                     (track_height > 0.0).then_some(GripHold {
-                        thumb,
+                        id: key.map_or(GripId::Thumb(thumb), |key| GripId::from(*key)),
                         press_y: at.y,
                         track_height,
                         travel: 0.0,
@@ -122,7 +147,7 @@ mod tests {
     fn holding(travel: f32) -> ScrollGripDrag {
         ScrollGripDrag {
             held: Some(GripHold {
-                thumb: Entity::PLACEHOLDER,
+                id: GripId::Thumb(Entity::PLACEHOLDER),
                 press_y: 0.0,
                 track_height: 100.0,
                 travel,
@@ -142,6 +167,15 @@ mod tests {
         assert_eq!(drag.page_for(thumb, 17, 19, 33, 10), Some((23, 25)));
         drag.held.as_mut().unwrap().travel = -2.0;
         assert_eq!(drag.page_for(thumb, 23, 25, 33, 10), Some((0, 2)));
+    }
+
+    #[test]
+    fn a_keyed_hold_pages_after_the_thumb_is_redrawn() {
+        let mut drag = holding(0.5);
+        drag.held.as_mut().unwrap().id = GripId::Key("list");
+        let key = ScrollGripKey("list");
+        assert_eq!(drag.page_for(key, 0, 0, 20, 8), Some((10, 10)));
+        assert_eq!(drag.page_for(ScrollGripKey("other"), 10, 10, 20, 8), None);
     }
 
     #[test]

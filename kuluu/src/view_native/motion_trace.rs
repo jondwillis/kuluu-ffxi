@@ -7,9 +7,11 @@
 use bevy::diagnostic::FrameCount;
 use bevy::prelude::*;
 use kuluu_render::actor_motion::ActorMotionSystems;
+use kuluu_render::combat_stance::EntityPrediction;
 use kuluu_render::ffxi_actor_render::{FfxiRenderActor, MotionPlaybackSample};
 use kuluu_session::motion_trace::{
-    host_seconds, MotionTraceActor, MotionTraceLayer, MotionTraceSample, MotionTraceStage,
+    host_seconds, MotionTraceActor, MotionTraceLayer, MotionTracePlace, MotionTraceSample,
+    MotionTraceStage,
 };
 
 /// Feeds the `motion_trace` socket command.
@@ -21,9 +23,14 @@ impl Plugin for MotionTracePlugin {
     }
 }
 
-fn trace_actor(id: u32, playback: MotionPlaybackSample) -> MotionTraceActor {
+fn trace_actor(
+    id: u32,
+    playback: MotionPlaybackSample,
+    place: Option<MotionTracePlace>,
+) -> MotionTraceActor {
     MotionTraceActor {
         id,
+        place,
         stage: playback.stage.map(|stage| MotionTraceStage {
             clip: stage.clip.as_str(),
             loop_limit: stage.loop_limit,
@@ -50,7 +57,8 @@ fn trace_actor(id: u32, playback: MotionPlaybackSample) -> MotionTraceActor {
 fn record_motion_trace(
     handle: Option<Res<super::DebugControlHandle>>,
     frame: Option<Res<FrameCount>>,
-    actors: Query<&FfxiRenderActor>,
+    prediction: Option<Res<EntityPrediction>>,
+    actors: Query<(&FfxiRenderActor, Option<&GlobalTransform>)>,
 ) {
     let Some(handle) = handle else {
         return;
@@ -64,8 +72,19 @@ fn record_motion_trace(
     }
     let mut traced: Vec<MotionTraceActor> = actors
         .iter()
-        .filter(|actor| trace.wants(actor.world_id))
-        .map(|actor| trace_actor(actor.world_id, actor.motion_playback()))
+        .filter(|(actor, _)| trace.wants(actor.world_id))
+        .map(|(actor, root)| {
+            let sample = prediction
+                .as_ref()
+                .and_then(|prediction| prediction.by_id.get(&actor.world_id));
+            let place = root.zip(sample).map(|(root, sample)| MotionTracePlace {
+                drawn: root.translation().to_array(),
+                arrival: sample.rendered_pos.to_array(),
+                target: sample.server_pos.to_array(),
+                heading: sample.target_heading,
+            });
+            trace_actor(actor.world_id, actor.motion_playback(), place)
+        })
         .collect();
     traced.sort_by_key(|actor| actor.id);
     trace.push(MotionTraceSample {
@@ -142,7 +161,7 @@ mod tests {
                 blending: true,
             }],
         };
-        let row = trace_actor(9, playback);
+        let row = trace_actor(9, playback, None);
         assert_eq!(row.layers[0].clip, "aa01");
         assert_eq!(row.layers[0].loops_completed, 4);
         assert_eq!(row.layers[0].loop_limit, Some(5));

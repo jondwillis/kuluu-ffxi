@@ -757,22 +757,22 @@ pub fn track_entity_motion_system(
                 dh += std::f32::consts::TAU;
             }
             let heading_rate = dh / dt;
+            let velocity = if chasing {
+                to_target / (chase.segment_duration - chase.segment_elapsed).max(1e-4)
+            } else {
+                Vec3::ZERO
+            };
             motion.by_id.insert(
                 world.id,
                 MotionSample {
                     last_pos: pos,
-                    speed: if chasing {
-                        let remaining = (chase.segment_duration - chase.segment_elapsed).max(1e-4);
-                        to_target.length() / remaining
-                    } else {
-                        0.0
-                    },
+                    speed: velocity.length(),
                     forward_component: to_target.dot(fwd),
                     strafe_component: to_target.dot(right),
                     last_heading_rad: heading_rad,
                     heading_rate,
-                    smooth_vx: 0.0,
-                    smooth_vz: 0.0,
+                    smooth_vx: velocity.x,
+                    smooth_vz: velocity.z,
                     moving: chasing,
                 },
             );
@@ -933,13 +933,71 @@ pub struct UpdateOutcome {
 const NPC_ARRIVAL_TICKS_PER_SECOND: f32 = 60.0;
 const NPC_TICK_ROUNDING_EPSILON: f32 = 0.00001;
 
+/// Logical ticks added to every counter span.
+const NPC_ARRIVAL_EXTRA_TICKS: i32 = 8;
+
+/// An NPC whose remaining gap exceeds this distance is placed on its target instead of walked there.
+pub(crate) const NPC_ARRIVAL_WARP_YALMS: f32 = 12.0;
+
+/// Counter-timed arrival of one NPC, mob or pet
+/// (docs/npc-arrival-placement-implement-b978-w30-20261222.json).
 #[derive(Clone, Copy, Debug)]
 struct NpcArrival {
     stamp: kuluu_snapshot::PositionUpdate,
+    /// Budget of the newest packet. It replaces the countdown after the turn check of the next frame.
+    loaded_ticks: Option<i32>,
     remaining_ticks: i32,
     fractional_tick: f32,
-    legacy_duration: f32,
-    active: bool,
+    /// Heading at the last frame without a running countdown.
+    stationary_heading: u8,
+    /// Heading change found at rest, held until the turn routine takes it.
+    turn: Option<(u8, u8)>,
+}
+
+impl NpcArrival {
+    fn budget(stamp: kuluu_snapshot::PositionUpdate) -> i32 {
+        let previous = stamp.previous_counter.unwrap_or(0);
+        let span = stamp.counter.checked_sub(previous).unwrap_or(stamp.counter);
+        i32::from(span) + NPC_ARRIVAL_EXTRA_TICKS
+    }
+
+    fn note_heading_at_rest(&mut self, heading: u8) {
+        if heading != self.stationary_heading {
+            self.turn = Some((self.stationary_heading, heading));
+            self.stationary_heading = heading;
+        }
+    }
+
+    /// Runs the turn check, loads a new budget, and returns the whole ticks that elapsed.
+    /// The check precedes the load: a packet that starts a movement still turns the actor, and
+    /// heading changes during the countdown wait until it ends.
+    fn begin_frame(&mut self, heading: u8, dt: f32) -> i32 {
+        if self.remaining_ticks <= 0 {
+            self.note_heading_at_rest(heading);
+        }
+        if let Some(ticks) = self.loaded_ticks.take() {
+            self.remaining_ticks = ticks;
+        }
+        let progress = self.fractional_tick + dt * NPC_ARRIVAL_TICKS_PER_SECOND;
+        // Render deltas near a logical tick boundary must not lose a whole gameplay tick.
+        let ticks = (progress + NPC_TICK_ROUNDING_EPSILON).floor() as i32;
+        self.fractional_tick = (progress - ticks as f32).max(0.0);
+        ticks
+    }
+
+    /// Steps `position` toward `target` by the elapsed share of the countdown.
+    fn step(&mut self, position: Vec3, target: Vec3, ticks: i32) -> Vec3 {
+        if ticks <= 0 {
+            return position;
+        }
+        let remaining = self.remaining_ticks;
+        self.remaining_ticks = if remaining > 0 { remaining - ticks } else { 0 };
+        if remaining <= ticks || position.distance(target) > NPC_ARRIVAL_WARP_YALMS {
+            target
+        } else {
+            position + (target - position) * (ticks as f32 / remaining as f32)
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -1024,7 +1082,7 @@ pub struct PredictSample {
 
 impl PredictSample {
     pub(crate) fn has_authored_npc_timing(&self) -> bool {
-        self.npc_arrival.is_some_and(|arrival| arrival.active)
+        self.npc_arrival.is_some()
     }
 
     /// Previews a deadline without advancing authoritative state or recording probe outcomes.
@@ -1034,15 +1092,12 @@ impl PredictSample {
             return None;
         }
         let mut preview = self;
-        let (position, _) = advance_prediction(&mut preview, seconds, false);
-        preview.has_authored_npc_timing().then_some(position)
+        Some(advance_prediction(&mut preview, seconds, false).0)
     }
 
     #[cfg(test)]
     pub(crate) fn npc_arrival_remaining_ticks(&self) -> Option<i32> {
-        self.npc_arrival
-            .filter(|arrival| arrival.active)
-            .map(|arrival| arrival.remaining_ticks)
+        self.npc_arrival.map(|arrival| arrival.remaining_ticks)
     }
 
     fn seed(server_pos: Vec3, heading: u8, speed: u8, speed_base: u8, mover: Mover) -> Self {
@@ -1084,7 +1139,7 @@ impl PredictSample {
         if dx * dx + dz * dz > EntityPrediction::ARRIVAL_EPS_SQ {
             return true;
         }
-        if let Some(arrival) = self.npc_arrival.filter(|arrival| arrival.active) {
+        if let Some(arrival) = self.npc_arrival {
             return self.segment_started && arrival.remaining_ticks > 0;
         }
         self.segment_started && self.segment_elapsed < self.segment_duration
@@ -1097,6 +1152,11 @@ pub struct EntityPrediction {
 }
 
 impl EntityPrediction {
+    /// Takes the heading change that a counter-timed actor made at rest, as `(old, new)`.
+    pub fn take_turn_at_rest(&mut self, id: u32) -> Option<(u8, u8)> {
+        self.by_id.get_mut(&id)?.npc_arrival.as_mut()?.turn.take()
+    }
+
     pub(crate) fn clear_counter_timed_npcs(&mut self) {
         self.by_id.retain(|_, sample| sample.npc_arrival.is_none());
     }
@@ -1216,64 +1276,39 @@ impl EntityPrediction {
         speed_base: u8,
         stamp: kuluu_snapshot::PositionUpdate,
     ) {
-        let previous = self.by_id.get(&id).copied();
-        if previous
-            .and_then(|sample| sample.npc_arrival)
-            .is_some_and(|arrival| arrival.stamp == stamp)
-        {
-            let sample = self
-                .by_id
-                .get_mut(&id)
-                .expect("matched arrival retains prediction");
-            if sample.orientation_hold_frames <= 0.0 {
-                sample.target_heading = heading;
-            }
-            sample.packet_speed = speed;
-            sample.packet_speed_base = speed_base;
+        let sample = self.by_id.entry(id).or_insert_with(|| {
+            PredictSample::seed(server_pos, heading, speed, speed_base, Mover::Server)
+        });
+        if sample.orientation_hold_frames <= 0.0 {
+            sample.target_heading = heading;
+        }
+        sample.packet_speed = speed;
+        sample.packet_speed_base = speed_base;
+        let previous = sample.npc_arrival;
+        if previous.is_some_and(|arrival| arrival.stamp == stamp) {
             return;
         }
-        self.observe_moved_by(id, server_pos, heading, speed, speed_base, Mover::Server);
-        let sample = self
-            .by_id
-            .get_mut(&id)
-            .expect("observation seeds prediction");
-        let legacy_duration = sample.segment_duration;
-        let known_history = previous.is_some_and(|sample| sample.npc_arrival.is_some());
-        let flat =
-            previous.is_none_or(|sample| (sample.server_pos.y - server_pos.y).abs() < 0.0001);
-        let ticks = stamp.previous_counter.map(|counter| {
-            let span = if stamp.counter >= counter {
-                stamp.counter - counter
-            } else {
-                stamp.counter
-            };
-            i32::from(span) + 8
-        });
-        let active = known_history && flat && ticks.is_some();
+        let ticks = NpcArrival::budget(stamp);
+        sample.mover = Mover::Server;
         sample.npc_arrival = Some(NpcArrival {
             stamp,
-            remaining_ticks: ticks.unwrap_or(0),
-            fractional_tick: previous
-                .and_then(|sample| sample.npc_arrival)
-                .map_or(0.0, |arrival| arrival.fractional_tick),
-            legacy_duration,
-            active,
+            loaded_ticks: Some(ticks),
+            ..previous.unwrap_or(NpcArrival {
+                stamp,
+                loaded_ticks: None,
+                remaining_ticks: 0,
+                fractional_tick: 0.0,
+                stationary_heading: sample.target_heading,
+                turn: None,
+            })
         });
-        if !known_history || stamp.previous_counter.is_none() {
-            // Unqualified initialization retains the existing predictor's placement and arrival budget.
-            return;
-        }
-        if !active {
-            return;
-        }
-        let previous = previous.unwrap();
-        let jump = server_pos - previous.server_pos;
+        let jump = server_pos - sample.server_pos;
         sample.wire_jump_sq = jump.x * jump.x + jump.z * jump.z;
         sample.server_pos = server_pos;
-        sample.last_interval = previous.sample_age;
+        sample.last_interval = sample.sample_age;
         sample.sample_age = 0.0;
         sample.segment_elapsed = 0.0;
-        sample.segment_duration = ticks.unwrap() as f32 / NPC_ARRIVAL_TICKS_PER_SECOND;
+        sample.segment_duration = ticks as f32 / NPC_ARRIVAL_TICKS_PER_SECOND;
         let gap = server_pos - sample.rendered_pos;
         sample.segment_started = gap.x * gap.x + gap.z * gap.z > Self::ARRIVAL_EPS_SQ;
         sample.sample_dirty = true;
@@ -1296,10 +1331,7 @@ impl EntityPrediction {
                 );
             }
             Some(e) => {
-                if let Some(arrival) = e.npc_arrival.take().filter(|arrival| arrival.active) {
-                    e.segment_duration = arrival.legacy_duration;
-                    e.segment_elapsed = e.segment_elapsed.min(e.segment_duration);
-                }
+                e.npc_arrival = None;
                 let moved_sq = e.server_pos.distance_squared(server_pos);
                 if moved_sq > Self::SAMPLE_EPSILON_SQ {
                     if e.sample_age > 0.0 {
@@ -1464,7 +1496,10 @@ fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (
         let spanned_secs = s.span_intervals.iter().copied().fold(0.0, f32::max);
         let spanned_step = rate_yps * spanned_secs.max(EntityPrediction::TICK_SECS);
         let jump = s.wire_jump_sq.sqrt();
-        let band = if jump > EntityPrediction::SNAP_STRETCH_RATIO * spanned_step {
+        let counter_timed = s.npc_arrival.is_some();
+        let band = if counter_timed {
+            SnapBand::Normal
+        } else if jump > EntityPrediction::SNAP_STRETCH_RATIO * spanned_step {
             SnapBand::Pop
         } else if jump
             > (EntityPrediction::SNAP_NORMAL_RATIO + EntityPrediction::SNAP_NORMAL_EPS_RATIO)
@@ -1475,20 +1510,16 @@ fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (
             SnapBand::Normal
         };
 
-        if band != SnapBand::Normal {
-            if let Some(arrival) = s.npc_arrival.as_mut().filter(|arrival| arrival.active) {
-                arrival.active = false;
-                s.segment_duration = arrival.legacy_duration;
-            }
-        }
         if band == SnapBand::Pop {
             s.rendered_pos.x = s.server_pos.x;
             s.rendered_pos.z = s.server_pos.z;
         }
         // Y is fully server-resolved (LSB StepTo walks it along the slope and snaps it onto
         // target.y on arrival), so assign it directly on every update. No smoothing, no ground
-        // probe, no gravity.
-        s.rendered_pos.y = s.server_pos.y;
+        // probe, no gravity. A counter-timed arrival spreads the height over its countdown instead.
+        if !counter_timed {
+            s.rendered_pos.y = s.server_pos.y;
+        }
 
         outcome = Some(UpdateOutcome {
             dt_server,
@@ -1506,22 +1537,10 @@ fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (
     }
 
     // Received NPC counters use logical gameplay ticks, independent of the render frequency.
-    // Other movers retain the measured-arrival policy, including its unsupported snap branches.
-    if let Some(arrival) = s.npc_arrival.as_mut().filter(|arrival| arrival.active) {
-        let progress = arrival.fractional_tick + dt * NPC_ARRIVAL_TICKS_PER_SECOND;
-        // Render deltas near a logical tick boundary must not lose a whole gameplay tick.
-        let ticks = (progress + NPC_TICK_ROUNDING_EPSILON).floor() as i32;
-        arrival.fractional_tick = (progress - ticks as f32).max(0.0);
-        if ticks > 0 {
-            if arrival.remaining_ticks > 0 {
-                let fraction = (ticks as f32 / arrival.remaining_ticks as f32).min(1.0);
-                s.rendered_pos += (s.server_pos - s.rendered_pos) * fraction;
-                arrival.remaining_ticks -= ticks;
-            } else {
-                s.rendered_pos = s.server_pos;
-                arrival.remaining_ticks = 0;
-            }
-        }
+    // Other movers retain the measured-arrival policy, including its snap branches.
+    if let Some(arrival) = s.npc_arrival.as_mut() {
+        let ticks = arrival.begin_frame(s.target_heading, dt);
+        s.rendered_pos = arrival.step(s.rendered_pos, s.server_pos, ticks);
     } else {
         let remaining = s.segment_duration - s.segment_elapsed;
         if remaining > dt {
@@ -1597,12 +1616,17 @@ pub fn predict_entities_system(
         ) {
             continue;
         }
-        if cutscene.is_touched(world.id) {
-            continue;
-        }
         let Some(sample) = prediction.by_id.get_mut(&world.id) else {
             continue;
         };
+        if cutscene.is_touched(world.id) {
+            // The event owns the placement, so no countdown runs and each wire turn is at rest.
+            let heading = sample.target_heading;
+            if let Some(arrival) = sample.npc_arrival.as_mut() {
+                arrival.note_heading_at_rest(heading);
+            }
+            continue;
+        }
         if !sample.initialized {
             continue;
         }
@@ -1611,7 +1635,7 @@ pub fn predict_entities_system(
             if let Some(u) = sample.last_update {
                 probe.record_update(world.id, world.kind, u);
             }
-            if let Some(arrival) = sample.npc_arrival.filter(|arrival| arrival.active) {
+            if let Some(arrival) = sample.npc_arrival {
                 tracing::trace!(
                     target: "motion",
                     "MOTION_NPC id={:#x} counter={} revision={} remaining={} moving={} pos=({:.6},{:.6},{:.6})",
@@ -1932,7 +1956,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn first_stamped_npc_update_preserves_legacy_placement_until_counter_history() {
+    fn a_stamped_update_takes_over_an_unstamped_sample_where_it_is_drawn() {
         let mut prediction = EntityPrediction::default();
         prediction.observe(1, Vec3::ZERO, 0, 13, 50);
         let stamp = kuluu_snapshot::PositionUpdate {
@@ -1942,27 +1966,10 @@ mod tests {
             keeps_server_height: false,
         };
         prediction.observe_counter_timed_npc(1, Vec3::X * 0.3, 0, 13, 50, stamp);
-        let sample = prediction.by_id[&1];
+        let sample = prediction.by_id.get_mut(&1).unwrap();
         assert_eq!(sample.rendered_pos, Vec3::ZERO);
-        assert!(!sample.has_authored_npc_timing());
-        let mut legacy = sample;
-        advance_prediction(&mut legacy, 1.0 / 30.0, false);
-        assert!(legacy.rendered_pos.x > 0.0 && legacy.rendered_pos.x < 0.3);
-        prediction.observe_counter_timed_npc(
-            1,
-            Vec3::X * 0.6,
-            0,
-            13,
-            50,
-            kuluu_snapshot::PositionUpdate {
-                counter: 106,
-                previous_counter: Some(53),
-                revision: 2,
-                keeps_server_height: false,
-            },
-        );
-        assert!(prediction.by_id[&1].has_authored_npc_timing());
-        assert_eq!(prediction.by_id[&1].rendered_pos, Vec3::ZERO);
+        advance_prediction(sample, 1.0 / 30.0, false);
+        assert!((sample.rendered_pos.x - 0.3 * 2.0 / 61.0).abs() < 0.00001);
     }
 
     #[test]

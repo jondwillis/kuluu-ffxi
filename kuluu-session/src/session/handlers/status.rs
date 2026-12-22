@@ -16,6 +16,8 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::MISCDATA,
     s2c::MERIT_LIST,
     s2c::BATTLEFIELD,
+    s2c::CHOCOBO_TOTEBOARD,
+    s2c::CHOCOBO_LIST,
 ];
 
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
@@ -193,6 +195,28 @@ pub(super) fn handle(
                 let _ = event_tx.send(AgentEvent::StatusIconsUpdated { icons, expiries });
             }
         }
+        s2c::CHOCOBO_TOTEBOARD => {
+            if let Ok(board) = decode::ChocoboToteboard::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::ChocobetToteboard {
+                    race: kuluu_snapshot::ChocobetRace {
+                        number: board.race_number,
+                        grade: board.grade,
+                    },
+                    odds: board.odds.to_vec(),
+                });
+            }
+        }
+        s2c::CHOCOBO_LIST => {
+            if let Ok(list) = decode::ChocoboList::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                if let Some(list) = chocobet_list_update(list) {
+                    let _ = event_tx.send(AgentEvent::ChocobetList { list });
+                }
+            }
+        }
         s2c::BATTLEFIELD => {
             if let Ok(packet) = decode::ObjectiveUtility::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -213,6 +237,28 @@ pub(super) fn handle(
         _ => return false,
     }
     true
+}
+
+fn chocobet_list_update(list: decode::ChocoboList) -> Option<kuluu_snapshot::ChocobetListUpdate> {
+    use kuluu_snapshot::ChocobetListUpdate as Update;
+    Some(match list {
+        decode::ChocoboList::Race { .. } => Update::Race,
+        decode::ChocoboList::Stats { start, entrants } => Update::Stats {
+            start,
+            entrants: entrants
+                .iter()
+                .map(|stats| kuluu_snapshot::ChocobetEntrant {
+                    name: String::new(),
+                    ranks: stats.ranks,
+                    gender: stats.gender,
+                    color: stats.color,
+                    weather: stats.weather,
+                })
+                .collect(),
+        },
+        decode::ChocoboList::Names { start, names } => Update::Names { start, names },
+        decode::ChocoboList::End => return None,
+    })
 }
 
 fn now_unix_ms() -> u64 {

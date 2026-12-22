@@ -10,6 +10,7 @@ use super::catalogue_layout::{
 };
 use super::item_dat_root::ItemDatRoot;
 use super::layout::{HudPlace, HudRegion};
+use super::list_view::{ScrollGripDrag, ScrollGripKey};
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_list::{MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::{
@@ -280,7 +281,15 @@ impl Plugin for CataloguePresentationCorePlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
+        list_view::add_scroll_grip(app);
         app.init_resource::<CatalogueModels>()
+            .init_resource::<CatalogueWindow>()
+            .add_systems(
+                Update,
+                drag_grip
+                    .run_if(resource_exists::<InputMode>)
+                    .before(MenuNavigationSet::Presentation),
+            )
             .init_resource::<CataloguePresentationAvailable>()
             .init_resource::<CursorArt>()
             .init_resource::<CatalogueCursorReady>()
@@ -440,6 +449,7 @@ fn counter_panel_node(self_top: f32) -> Node {
 struct Surface {
     key: MenuProjectionKey,
     cursor: usize,
+    start: usize,
     anchor: u64,
     art: u64,
     prepared_art: CatalogueArtIdentity,
@@ -806,6 +816,7 @@ fn spawn_list_body(
     projection: &super::menu_navigation::MenuProjection,
     model: &CataloguePage,
     cursor: usize,
+    start: usize,
     art: &CursorArt,
     required: &mut Vec<Entity>,
     cursor_subtrees: &mut Vec<Entity>,
@@ -831,36 +842,26 @@ fn spawn_list_body(
             },
         ));
     } else {
-        let start = cursor.saturating_sub(LIST_PAGE_ROWS - 1);
-        if let Some((top, height)) =
-            super::list_view::thumb_geometry_for(start, projection.rows.len(), LIST_PAGE_ROWS)
-        {
+        if projection.rows.len() > LIST_PAGE_ROWS {
             panel
-                .spawn(super::list_view::scrollbar_dock())
+                .spawn((list_view::scrollbar_dock(), ZIndex(1)))
                 .with_children(|dock| {
-                    dock.spawn((
-                        Pickable::IGNORE,
+                    list_view::spawn_page_scrollbar(
+                        dock,
                         Node {
-                            width: super::list_view::scrollbar_track_width(),
+                            width: list_view::scrollbar_track_width(),
                             align_self: AlignSelf::Stretch,
                             ..default()
                         },
-                        BackgroundColor(crate::hud::item_ui::theme::CELL_BG),
-                    ))
-                    .with_children(|track| {
-                        track.spawn((
-                            Pickable::IGNORE,
-                            Node {
-                                position_type: PositionType::Absolute,
-                                left: Val::ZERO,
-                                width: Val::Percent(100.0),
-                                top: Val::Percent(top * 100.0),
-                                height: Val::Percent(height * 100.0),
-                                ..default()
-                            },
-                            BackgroundColor(crate::hud::item_ui::theme::FRAME_EDGE),
-                        ));
-                    });
+                        (
+                            crate::hud::item_ui::theme::CELL_BG,
+                            crate::hud::item_ui::theme::FRAME_EDGE,
+                        ),
+                        GRIP,
+                        start,
+                        projection.rows.len(),
+                        LIST_PAGE_ROWS,
+                    );
                 });
         }
         panel
@@ -1017,6 +1018,74 @@ fn spawn_counter_panel(
 }
 
 #[allow(clippy::too_many_arguments)]
+const GRIP: ScrollGripKey = ScrollGripKey("catalogue");
+
+/// The first row the open list shows. The window keeps its place while the cursor stays
+/// inside it, as the reference lists do.
+#[derive(Resource, Default)]
+struct CatalogueWindow {
+    list: Option<(MenuRoute, MenuPageId)>,
+    start: usize,
+}
+
+impl CatalogueWindow {
+    fn follow(&mut self, route: MenuRoute, page: MenuPageId, cursor: usize, total: usize) -> usize {
+        if self.list != Some((route, page)) {
+            self.list = Some((route, page));
+            self.start = 0;
+        }
+        self.start = self
+            .start
+            .clamp(cursor.saturating_sub(LIST_PAGE_ROWS - 1), cursor)
+            .min(total.saturating_sub(LIST_PAGE_ROWS));
+        self.start
+    }
+}
+
+/// Pages the list while its scroll grip is held; the cursor keeps its drawn row. The Manual
+/// sort list has its own cursor and is not paged.
+fn drag_grip(
+    mut mode: ResMut<InputMode>,
+    mut drag: ResMut<ScrollGripDrag>,
+    mut window: ResMut<CatalogueWindow>,
+    dynamic: Option<Res<DynamicMenu>>,
+    models: Res<CatalogueModels>,
+) {
+    let InputMode::Menu(stack) = mode.bypass_change_detection() else {
+        return;
+    };
+    let Some(level) = stack.current_mut() else {
+        return;
+    };
+    let MenuKind::Provided { route, page } = level.kind else {
+        return;
+    };
+    if window.list != Some((route, page))
+        || models
+            .page(route, page)
+            .is_none_or(|model| model.sort.is_some())
+    {
+        return;
+    }
+    let Some(projection) = dynamic
+        .as_deref()
+        .and_then(|dynamic| dynamic.provider_projection(level.kind))
+    else {
+        return;
+    };
+    if let Some((start, cursor)) = drag.page_for(
+        GRIP,
+        window.start,
+        level.cursor,
+        projection.rows.len(),
+        LIST_PAGE_ROWS,
+    ) {
+        window.start = start;
+        level.cursor = cursor;
+        mode.set_changed();
+    }
+}
+
 fn paint(
     mut commands: Commands,
     mode: Option<Res<InputMode>>,
@@ -1028,6 +1097,7 @@ fn paint(
     art: Res<CursorArt>,
     prepared_art: CatalogueArtAccess,
     time: Option<Res<Time>>,
+    mut window: ResMut<CatalogueWindow>,
     surfaces: Query<(Entity, &Surface)>,
     mut frames: Query<(&CursorFrame, &mut Visibility)>,
     self_panels: Query<
@@ -1082,6 +1152,7 @@ fn paint(
     let Some((stack, route, page, cursor, projection, model)) =
         active.filter(|_| ready.0 && anchor.geometry.is_some())
     else {
+        window.list = None;
         for (entity, _) in &surfaces {
             commands.entity(entity).despawn();
         }
@@ -1158,9 +1229,11 @@ fn paint(
                 ),
             )
         });
+    let start = window.follow(route, page, cursor, projection.rows.len());
     let unchanged = surfaces.iter().any(|(_, s)| {
         s.key == projection.key
             && s.cursor == cursor
+            && s.start == start
             && s.anchor == anchor.revision
             && s.art == art.epoch
             && s.prepared_art == prepared_identity
@@ -1193,6 +1266,7 @@ fn paint(
         Surface {
             key,
             cursor,
+            start,
             anchor: anchor.revision,
             art: art.epoch,
             prepared_art: prepared_identity,
@@ -1237,6 +1311,7 @@ fn paint(
                     &projection,
                     &model,
                     cursor,
+                    start,
                     &art,
                     &mut required,
                     &mut cursor_subtrees,

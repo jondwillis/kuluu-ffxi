@@ -438,6 +438,24 @@ mod tests {
         }
     }
 
+    /// docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json: the reference lists
+    /// 14 categories ending in Advanced. Graphics is a port addition.
+    #[test]
+    fn baseline_config_lists_the_reference_categories_and_enhanced_adds_graphics() {
+        let baseline = RootMenuModel::default();
+        assert_eq!(
+            baseline.config_entries(),
+            crate::hud::menu::CONFIG_CATEGORY_ENTRIES
+        );
+        assert_eq!(baseline.config_entries().len(), 14);
+        assert_eq!(baseline.config_entries().last(), Some(&"Advanced"));
+        let enhanced = RootMenuModel::new(CommandMenuProfile::Enhanced);
+        assert_eq!(
+            enhanced.config_entries(),
+            [baseline.config_entries(), &["Graphics"]].concat()
+        );
+    }
+
     #[test]
     fn observed_search_switch_preserves_row_and_extension_return_is_bounded() {
         let baseline = RootMenuModel::default();

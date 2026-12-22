@@ -1693,25 +1693,6 @@ fn a_pinned_event_is_owed_exactly_one_event_end() {
     assert_eq!(pending, vec![(unique_no, act_index, event_id)]);
 }
 
-#[test]
-fn should_emit_pos_waits_for_the_periodic_datagram_while_moving() {
-    assert!(!should_emit_pos(0.5, false));
-    assert!(!should_emit_pos(2.05, false));
-    assert!(should_emit_pos(2.05, true));
-}
-
-#[test]
-fn should_emit_pos_sends_on_the_periodic_datagram_when_still() {
-    assert!(should_emit_pos(0.0, true));
-    assert!(!should_emit_pos(0.0, false));
-}
-
-#[test]
-fn should_emit_pos_bypasses_the_datagram_on_a_big_jump() {
-    assert!(should_emit_pos(6.1, false));
-    assert!(!should_emit_pos(6.0, false));
-}
-
 /// Pre-GAMEOK drain (break_on_idle=false): keep reading until the self
 /// position seed (CHAR_PC) lands. The s2c 0x00A LOGIN
 /// (vendor/server/src/map/packets/s2c/0x00a_login.cpp) is tracked but is not
@@ -1736,7 +1717,7 @@ fn running_player_sends_a_position_every_410_ms_not_every_tick() {
     let mut sends = 0;
     for tick in 0..100u64 {
         let now = start + std::time::Duration::from_millis(tick * 100);
-        if should_emit_pos(0.5, cadence.due(now)) {
+        if cadence.due(now) {
             sends += 1;
             cadence.sent(now, 1);
         }

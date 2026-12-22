@@ -22,6 +22,7 @@ use kuluu_render_core::processed_frame_order::{
     configure_processed_frame_order, ProcessedFramePass,
 };
 use kuluu_render_gfx::sun_moon::{moon_phase_frame, vana_day_index, VanaSky};
+use kuluu_render_gfx::weather_transition::{WeatherTransition, WeatherTransitionSet};
 
 // Max lf0x flare elements packed into the uniform chain. The longest retail chain measured
 // across the zone DATs is 26 meshes (lf03, file 201), so 32 covers every shipped sheet with
@@ -47,9 +48,7 @@ pub struct LensFlareUniform {
     pub ray_slope: Vec4,
 
     /// The stage-1 TEXTUREFACTOR F: the 0x39 generator's sec2 0x16 colour, byte/255. Only its
-    /// alpha enters the observed chain. The reference also fades the flare's vertex alpha
-    /// toward dusk (Selbina suny quad 0: 0x50 until about 15:45, 0x01 by 17:00); that fade's
-    /// source is unresolved and Kuluu does not apply it.
+    /// alpha enters the observed chain. It carries the chain's weather weight.
     pub texture_factor: Vec4,
 
     // x = element count, yzw unused.
@@ -157,23 +156,69 @@ const SKY_DEPTH_DISTANCE: f32 = kuluu_render_gfx::sun_moon::SKY_RADIUS
     - SKY_DEPTH_MARGIN;
 const SKY_DEPTH_MARGIN: f32 = 10.0;
 
-// The active weather's chains, one per celestial body. A chain is empty where the weather ships
+// The chains of every weather set the transition still draws. A chain is empty where a set ships
 // no lens-flare generator for that body, which is where retail draws no flare at all.
 #[derive(Resource, Default, Clone)]
 pub struct LensFlareSheet {
+    sets: Vec<FlareSet>,
+}
+
+// One weather set's chains, one per celestial body.
+#[derive(Clone)]
+struct FlareSet {
+    weather: ffxi_dat::weather::WeatherTypeId,
     sun: FlareChain,
     // The moon halo (Selbina's `kas1` with sheet `molf`). The reference draws it through the
     // same flare and full-screen glare path as the sun's chain.
     moon: FlareChain,
 }
 
-impl LensFlareSheet {
+impl FlareSet {
     fn chain(&self, body: CelestialBody) -> &FlareChain {
         match body {
             CelestialBody::Sun => &self.sun,
             CelestialBody::Moon => &self.moon,
         }
     }
+}
+
+/// The weather sets the flare draws and each one's share, newest first. `sources` are the
+/// transition's weathers with their weights, and `resolve` names the set the zone reads for a
+/// weather.
+///
+/// The reference draws both chains during a change between two sets, and scales each generator's
+/// TEXTUREFACTOR alpha by its share. A newer weather that reads the same set as an older one
+/// replaces it, so the set restarts from the newer share
+/// (docs/weather-flare-transition-paired-implement-b978-w34-20261222.json).
+fn flare_set_shares(
+    sources: impl Iterator<Item = (ffxi_dat::weather::WeatherTypeId, f32)>,
+    resolve: impl Fn(ffxi_dat::weather::WeatherTypeId) -> ffxi_dat::weather::WeatherTypeId,
+) -> Vec<(ffxi_dat::weather::WeatherTypeId, f32)> {
+    let mut shares: Vec<(ffxi_dat::weather::WeatherTypeId, f32)> = Vec::new();
+    for (weather, weight) in sources {
+        let set = resolve(weather);
+        if !shares.iter().any(|(s, _)| *s == set) {
+            shares.push((set, weight.clamp(0.0, 1.0)));
+        }
+    }
+    shares
+}
+
+// The shares for this frame. With no transition yet, the zone's live set holds the whole sky.
+fn live_flare_shares(
+    transition: &WeatherTransition,
+    zone_weather: &kuluu_render_gfx::weather::ZoneWeather,
+) -> Vec<(ffxi_dat::weather::WeatherTypeId, f32)> {
+    let shares = flare_set_shares(transition.weights(), |w| {
+        zone_weather.resolved_weather_type(w)
+    });
+    if !shares.is_empty() {
+        return shares;
+    }
+    let weather = zone_weather
+        .active_weather_type()
+        .unwrap_or(ffxi_dat::weather::WEATHER_TYPE_FALLBACK);
+    vec![(weather, 1.0)]
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -227,47 +272,67 @@ struct FlareElement {
     color: Vec4,
 }
 
-// This frame's flare, or None while it is gated off (no chain for the body that is up). The pass
+// This frame's flares, empty while gated off (no chain for the body that is up). The pass
 // applies occlusion and screen-edge clipping itself.
-#[derive(Resource, Default, Clone, Copy)]
-pub struct LensFlareFrame(Option<FlaringBody>);
+#[derive(Resource, Default, Clone)]
+pub struct LensFlareFrame(Vec<FlaringChain>);
 
 #[derive(Clone, Copy)]
-struct FlaringBody {
+struct FlaringChain {
     body: CelestialBody,
+    set: ffxi_dat::weather::WeatherTypeId,
     direction: Vec3,
     texture_factor: Vec4,
+    weight: f32,
 }
 
 pub fn lens_flare_system(
     sky: Res<VanaSky>,
     vana_clock: Res<kuluu_render_core::vana_time::VanaClock>,
     sheet: Res<LensFlareSheet>,
+    transition: Res<WeatherTransition>,
+    zone_weather: Res<kuluu_render_gfx::weather::ZoneWeather>,
     mut frame: ResMut<LensFlareFrame>,
 ) {
-    let body = if sky.sun_altitude > 0.0 {
-        Some((CelestialBody::Sun, sky.sun_direction))
+    frame.0.clear();
+    let (body, direction) = if sky.sun_altitude > 0.0 {
+        (CelestialBody::Sun, sky.sun_direction)
     } else if sky.moon_altitude > 0.0 {
-        Some((
+        (
             CelestialBody::Moon,
             kuluu_render_gfx::sun_moon::moon_direction(sky.hour),
-        ))
+        )
     } else {
-        None
+        return;
     };
-    frame.0 = body.and_then(|(body, direction)| {
-        let chain = sheet.chain(body);
-        (!chain.elements.is_empty()).then(|| FlaringBody {
+    for (set, weight) in live_flare_shares(&transition, &zone_weather) {
+        let Some(chain) = sheet
+            .sets
+            .iter()
+            .find(|s| s.weather == set)
+            .map(|s| s.chain(body))
+            .filter(|c| !c.elements.is_empty())
+        else {
+            continue;
+        };
+        if weight <= 0.0 {
+            continue;
+        }
+        let mut texture_factor = chain.modulation.apply(
+            chain.texture_factor,
+            vana_day_index(&vana_clock),
+            sky.moon_phase,
+            sky.hour / 24.0,
+        );
+        texture_factor.w *= weight;
+        frame.0.push(FlaringChain {
             body,
+            set,
             direction,
-            texture_factor: chain.modulation.apply(
-                chain.texture_factor,
-                vana_day_index(&vana_clock),
-                sky.moon_phase,
-                sky.hour / 24.0,
-            ),
-        })
-    });
+            texture_factor,
+            weight,
+        });
+    }
 }
 
 /// Each weather ships its own flare chain under `weat/<weather>/lf0x`: Selbina has six, from
@@ -329,41 +394,62 @@ fn weather_flare_alpha_track(
         })
 }
 
-// Load the zone's lf0x lens-flare sprite sheet (per-quad anchors, extents, UV frames and
-// colours, plus its texture) from the zone DAT, mirroring moon_material::load_moon_sprite_sheet.
+// Load the lf0x lens-flare sprite sheets (per-quad anchors, extents, UV frames and colours, plus
+// their textures) of every live weather set from the zone DAT, mirroring
+// moon_material::load_moon_sprite_sheet.
 fn load_lens_flare_sheet(
     scene_state: Res<kuluu_render_core::snapshot::SceneState>,
     zone_weather: Res<kuluu_render_gfx::weather::ZoneWeather>,
+    transition: Res<WeatherTransition>,
     dat_root: Option<Res<kuluu_render_gfx::moon_material::MoonDatRoot>>,
     mut sheet_res: ResMut<LensFlareSheet>,
     mut images: ResMut<Assets<Image>>,
-    mut loaded: Local<Option<(Option<u32>, ffxi_dat::weather::WeatherTypeId)>>,
+    // The loaded zone and its DAT bytes.
+    mut loaded: Local<(Option<u32>, Option<Vec<u8>>)>,
 ) {
     let current = kuluu_render_core::snapshot::effective_zone_file_id(&scene_state.snapshot);
-    let weather = zone_weather
-        .active_weather_type()
-        .unwrap_or(ffxi_dat::weather::WEATHER_TYPE_FALLBACK);
-    if *loaded == Some((current, weather)) {
+    let live: Vec<_> = live_flare_shares(&transition, &zone_weather)
+        .into_iter()
+        .map(|(set, _)| set)
+        .collect();
+    let same_zone = loaded.0 == current;
+    if same_zone
+        && live.len() == sheet_res.sets.len()
+        && live
+            .iter()
+            .all(|w| sheet_res.sets.iter().any(|s| s.weather == *w))
+    {
         return;
     }
     let Some(dat_root) = dat_root.and_then(|r| r.0.clone()) else {
         return;
     };
-    *loaded = Some((current, weather));
-
-    let bytes = current
-        .and_then(|file_id| dat_root.resolve(file_id).ok())
-        .and_then(|loc| std::fs::read(loc.path_under(&dat_root)).ok());
-    let mut chain = |body| {
-        bytes
-            .as_deref()
-            .and_then(|bytes| load_flare_chain(bytes, weather, body, &mut images))
-            .unwrap_or_default()
-    };
-    *sheet_res = LensFlareSheet {
-        sun: chain(CelestialBody::Sun),
-        moon: chain(CelestialBody::Moon),
-    };
+    if !same_zone {
+        let bytes = current
+            .and_then(|file_id| dat_root.resolve(file_id).ok())
+            .and_then(|loc| std::fs::read(loc.path_under(&dat_root)).ok());
+        *loaded = (current, bytes);
+        sheet_res.sets.clear();
+    }
+    sheet_res.sets.retain(|s| live.contains(&s.weather));
+    for weather in live {
+        if sheet_res.sets.iter().any(|s| s.weather == weather) {
+            continue;
+        }
+        let mut chain = |body| {
+            loaded
+                .1
+                .as_deref()
+                .and_then(|bytes| load_flare_chain(bytes, weather, body, &mut images))
+                .unwrap_or_default()
+        };
+        let set = FlareSet {
+            weather,
+            sun: chain(CelestialBody::Sun),
+            moon: chain(CelestialBody::Moon),
+        };
+        sheet_res.sets.push(set);
+    }
 }
 
 fn load_flare_chain(
@@ -447,14 +533,20 @@ fn load_flare_chain(
     })
 }
 
-// Render-world snapshot of the chain and this frame's sun, taken in ExtractSchedule.
+// Render-world snapshot of the live chains and this frame's sun, taken in ExtractSchedule.
 #[derive(Resource, Default)]
 struct LensFlarePassData {
-    uniform: LensFlareUniform,
-    texture: Option<AssetId<Image>>,
+    chains: Vec<ExtractedChain>,
     body_dir: Option<Vec3>,
     // Only the primary zone view carries the flare.
     operator_cam: Option<Entity>,
+}
+
+struct ExtractedChain {
+    uniform: LensFlareUniform,
+    texture: AssetId<Image>,
+    // The chain's weather share, which also scales its glare.
+    weight: f32,
 }
 
 fn extract_lens_flare(
@@ -464,21 +556,36 @@ fn extract_lens_flare(
     zone_cameras: Extract<Query<Entity, With<kuluu_render_gfx::weather::ZoneViewCamera>>>,
 ) {
     data.operator_cam = zone_cameras.iter().next();
-    data.body_dir = frame.0.map(|flare| flare.direction);
-    let Some(flare) = frame.0 else {
-        data.texture = None;
-        return;
-    };
-    let chain = sheet.chain(flare.body);
-    data.texture = chain.texture.as_ref().map(Handle::id);
-    let u = &mut data.uniform;
-    u.texture_factor = flare.texture_factor;
-    u.flare_params.x = chain.elements.len() as f32;
-    for (i, e) in chain.elements.iter().enumerate() {
-        u.offsets[i] = Vec4::new(e.offset, e.half.x, e.half.y, 0.0);
-        u.centre[i] = e.centre.extend(0.0).extend(0.0);
-        u.frame_uv[i] = e.frame_uv;
-        u.element_color[i] = e.color;
+    data.body_dir = frame.0.first().map(|flare| flare.direction);
+    data.chains.clear();
+    for flare in &frame.0 {
+        let Some(chain) = sheet
+            .sets
+            .iter()
+            .find(|s| s.weather == flare.set)
+            .map(|s| s.chain(flare.body))
+        else {
+            continue;
+        };
+        let Some(texture) = chain.texture.as_ref().map(Handle::id) else {
+            continue;
+        };
+        let mut u = LensFlareUniform {
+            texture_factor: flare.texture_factor,
+            ..default()
+        };
+        u.flare_params.x = chain.elements.len() as f32;
+        for (i, e) in chain.elements.iter().enumerate() {
+            u.offsets[i] = Vec4::new(e.offset, e.half.x, e.half.y, 0.0);
+            u.centre[i] = e.centre.extend(0.0).extend(0.0);
+            u.frame_uv[i] = e.frame_uv;
+            u.element_color[i] = e.color;
+        }
+        data.chains.push(ExtractedChain {
+            uniform: u,
+            texture,
+            weight: flare.weight,
+        });
     }
 }
 
@@ -505,7 +612,8 @@ struct LensFlarePassGpu {
     shader: Handle<Shader>,
     bgl: BindGroupLayoutDescriptor,
     msaa_bgl: BindGroupLayoutDescriptor,
-    uniform: UniformBuffer<LensFlareUniform>,
+    // One per chain drawn in a frame: a buffer write takes effect before the frame's passes run.
+    uniforms: Vec<UniformBuffer<LensFlareUniform>>,
 }
 
 fn init_lens_flare_pass_gpu(mut commands: Commands, asset_server: Res<AssetServer>) {
@@ -530,7 +638,7 @@ fn init_lens_flare_pass_gpu(mut commands: Commands, asset_server: Res<AssetServe
         shader: asset_server.load("embedded://kuluu_render_world/lens_flare.wesl"),
         bgl: layout("lens_flare_bgl", texture_depth_2d()),
         msaa_bgl: layout("lens_flare_msaa_bgl", texture_depth_2d_multisampled()),
-        uniform: UniformBuffer::default(),
+        uniforms: Vec::new(),
     });
 }
 
@@ -599,7 +707,7 @@ fn draw_lens_flare(
     mut ctx: RenderContext,
     mut pipe_state: Local<Option<((TextureFormat, bool), CachedRenderPipelineId)>>,
 ) {
-    let (Some(sun_dir), Some(texture)) = (data.body_dir, data.texture) else {
+    let Some(sun_dir) = data.body_dir else {
         return;
     };
     let (ev, target, depth, msaa, resolution_override) = view.into_inner();
@@ -614,10 +722,6 @@ fn draw_lens_flare(
     let Some(sun) = sun_screen_uv(ev, sun_dir) else {
         return;
     };
-    let Some(flare_image) = images.get(texture) else {
-        return;
-    };
-
     let Some(depth_view) = depth.attachment.depth_stencil_views().depth_only_view() else {
         return;
     };
@@ -645,61 +749,73 @@ fn draw_lens_flare(
         }
         None => Vec2::ONE,
     };
-    let mut uniform = data.uniform.clone();
-    uniform.sun = Vec4::new(sun.x, sun.y, size.width as f32, size.height as f32);
-    uniform.glare = sun_glare_rate([DEFAULT_GLARE_COLOUR; 3], sun_glare_distance(sun)).extend(0.0);
     // Bevy's perspective is infinite reversed-Z: view depth is near / stored depth.
     let near = ev.clip_from_view.col(3).z;
-    uniform.depth = depth_px_per_target_px
+    let depth_uniform = depth_px_per_target_px
         .extend(near)
         .extend(SKY_DEPTH_DISTANCE);
-    uniform.ray_slope = Vec4::new(
+    let ray_slope = Vec4::new(
         ev.clip_from_view.x_axis.x.recip(),
         ev.clip_from_view.y_axis.y.recip(),
         0.0,
         0.0,
     );
-    gpu.uniform.set(uniform);
-    gpu.uniform.write_buffer(&device, &queue);
-    let Some(uniform_binding) = gpu.uniform.binding() else {
-        return;
-    };
-
-    // Flip only once every input is ready: after the flip the destination must be written.
-    let post_process = target.post_process_write();
-    crate::nameplate_final_pass::note_main_texture_flip();
+    let glare_rate = sun_glare_rate([DEFAULT_GLARE_COLOUR; 3], sun_glare_distance(sun));
+    if gpu.uniforms.len() < data.chains.len() {
+        gpu.uniforms
+            .resize_with(data.chains.len(), UniformBuffer::default);
+    }
     let bgl = if multisampled_depth {
-        &gpu.msaa_bgl
+        gpu.msaa_bgl.clone()
     } else {
-        &gpu.bgl
+        gpu.bgl.clone()
     };
-    let bind_group = device.create_bind_group(
-        "lens_flare",
-        &pipeline_cache.get_bind_group_layout(bgl),
-        &BindGroupEntries::sequential((
-            uniform_binding,
-            &flare_image.texture_view,
-            &flare_image.sampler,
-            post_process.source,
-            depth_view,
-        )),
-    );
-    let mut pass = ctx.begin_tracked_render_pass(RenderPassDescriptor {
-        label: Some("lens_flare"),
-        color_attachments: &[Some(RenderPassColorAttachment {
-            view: post_process.destination,
-            depth_slice: None,
-            resolve_target: None,
-            ops: Operations::default(),
-        })],
-        depth_stencil_attachment: None,
-        timestamp_writes: None,
-        occlusion_query_set: None,
-        multiview_mask: None,
-    });
-    pass.set_render_pipeline(pipeline);
-    pass.set_bind_group(0, &bind_group, &[]);
-    pass.draw(0..3, 0..1);
+    for (chain, buffer) in data.chains.iter().zip(gpu.uniforms.iter_mut()) {
+        let Some(flare_image) = images.get(chain.texture) else {
+            continue;
+        };
+        let mut uniform = chain.uniform.clone();
+        uniform.sun = Vec4::new(sun.x, sun.y, size.width as f32, size.height as f32);
+        uniform.glare = (glare_rate * chain.weight).extend(0.0);
+        uniform.depth = depth_uniform;
+        uniform.ray_slope = ray_slope;
+        buffer.set(uniform);
+        buffer.write_buffer(&device, &queue);
+        let Some(uniform_binding) = buffer.binding() else {
+            continue;
+        };
+
+        // Flip only once every input is ready: after the flip the destination must be written.
+        let post_process = target.post_process_write();
+        crate::nameplate_final_pass::note_main_texture_flip();
+        let bind_group = device.create_bind_group(
+            "lens_flare",
+            &pipeline_cache.get_bind_group_layout(&bgl),
+            &BindGroupEntries::sequential((
+                uniform_binding,
+                &flare_image.texture_view,
+                &flare_image.sampler,
+                post_process.source,
+                depth_view,
+            )),
+        );
+        let mut pass = ctx.begin_tracked_render_pass(RenderPassDescriptor {
+            label: Some("lens_flare"),
+            color_attachments: &[Some(RenderPassColorAttachment {
+                view: post_process.destination,
+                depth_slice: None,
+                resolve_target: None,
+                ops: Operations::default(),
+            })],
+            depth_stencil_attachment: None,
+            timestamp_writes: None,
+            occlusion_query_set: None,
+            multiview_mask: None,
+        });
+        pass.set_render_pipeline(pipeline);
+        pass.set_bind_group(0, &bind_group, &[]);
+        pass.draw(0..3, 0..1);
+    }
 }
 
 pub struct LensFlarePlugin;
@@ -709,7 +825,7 @@ impl Plugin for LensFlarePlugin {
         embedded_asset!(app, "lens_flare.wesl");
         app.init_resource::<LensFlareSheet>()
             .init_resource::<LensFlareFrame>()
-            .add_systems(Update, load_lens_flare_sheet)
+            .add_systems(Update, load_lens_flare_sheet.after(WeatherTransitionSet))
             .add_systems(
                 Update,
                 lens_flare_system
@@ -879,6 +995,20 @@ mod tests {
         assert_eq!(default_glare(Vec2::splat(0.5), 0.0), 0);
         // The falloff reaches 0 at r = 1.5, inside the screen corners.
         assert_eq!(default_glare(Vec2::new(0.5 + 0.75, 0.5), 1.0), 0);
+    }
+
+    #[test]
+    fn two_sets_split_the_flare_between_their_shares() {
+        let shares = flare_set_shares([(*b"clod", 0.25), (*b"fine", 0.75)].into_iter(), |w| w);
+        assert_eq!(shares, vec![(*b"clod", 0.25), (*b"fine", 0.75)]);
+    }
+
+    #[test]
+    fn a_newer_weather_reading_the_same_set_replaces_the_older_share() {
+        // A zone without weat/rain reads suny for it.
+        let resolve = |w| if w == *b"rain" { *b"suny" } else { w };
+        let shares = flare_set_shares([(*b"rain", 0.25), (*b"suny", 0.75)].into_iter(), resolve);
+        assert_eq!(shares, vec![(*b"suny", 0.25)]);
     }
 
     #[test]

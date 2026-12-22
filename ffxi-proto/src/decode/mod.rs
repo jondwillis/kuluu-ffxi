@@ -89,6 +89,8 @@ mod treasure;
 pub use treasure::*;
 mod auction;
 pub use auction::*;
+mod chocobo;
+pub use chocobo::*;
 mod assist;
 pub use assist::*;
 mod pending;

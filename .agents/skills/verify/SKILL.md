@@ -287,6 +287,8 @@ Measured 2026-12-15 on a loaded host: Kuluu 38% of a core at 15 FPS against 89% 
 Use the default for static UI, menu, text, and state checks. The reference keeps real-time game speed at any divisor.
 Pass `--timing` to both launchers for timing, motion, animation, particle, audio, and packet-order trials. It selects 30 FPS, the baseline rate.
 Set `RUST_LOG=info,combat=debug,kuluu_render::battle_log=debug` on `run-client.py` to log `COMBAT_ARM` and the battle-log hold and release lines with their frame numbers.
+Set `RUST_LOG=info,kuluu_walker::contact=trace` for the wall contact trace of the player walker.
+It logs each solver pass (`march`, `correct`: wall flag, face normal, push length) and each 30 Hz terrain frame, in Bevy coordinates (x, -z, -y of the game).
 For a performance or frame-rate row, go above it: `run-client.py --fps-cap 60` (up to 120) and `run-reference.py --fps-divisor 1` (60 FPS).
 Divisor 1 is the reference's documented 60 FPS setting; it is not yet checked live through this launcher.
 `burst_capture.py`, `capture_keydrive.py --burst`, `cast_capture.py`, and `motion_trace.py` refuse a client launched below the rate they need.

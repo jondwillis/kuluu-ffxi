@@ -1,0 +1,30 @@
+{
+  "title": "Full Map teleport and party markers: Kuluu check against the stored reference observations",
+  "actor": "implement-b978-w36",
+  "date": "2026-12-22",
+  "kuluu": "branch implement-b978-w36, baseline menu profile, minimal-ui graphics, 2560x1440 frames, shared xi-trial server",
+  "frames": "artifacts/implement-b978-w36/",
+  "teleport": {
+    "request": "One s2c 0x063 type 6 event followed one /map open (z231_events.jsonl); Western Adoulin words[8] = 0x155 after addTeleport bits 0,2,4,6,8 (z256_events.jsonl).",
+    "frames": {
+      "231": "z231_kuluu.png: three Home Point crystals and the Survival Guide book",
+      "256": "z256b_kuluu.png: Waypoint icons, registered bright with a dark outline, unregistered pale and translucent",
+      "288": "z288_kuluu.png: Eschan Portal icons, title Escha - Zi'Tah",
+      "102": "z102_kuluu.png: Telepoint crystal and Survival Guide book",
+      "15": "z15b_kuluu.png: grey Atmos icon",
+      "81": "z81_kuluu.png: grey Atmos(S) icon",
+      "291": "z291_kuluu.png: blue Ethereal Ingress ring"
+    },
+    "limits": "Pulse (1.6 s) and fade-in (2 s) periods are chosen, not measured. Eschan set-bit state is unobserved. Telepoint and Atmos(S) set and clear bits were not injected in Kuluu; only a Waypoint reads its bit, covered by a unit test. Categories 4, 5, 7 and 8 are not drawn."
+  },
+  "party": {
+    "fixture": "Trialbr (observer), Trialdk (own party), Trialbk and Trialck (party B), Bastok Mines, as in survey-5ef9-w58",
+    "frames": {
+      "open": "p1_plain_kuluu.png: no member marker",
+      "markers": "p2_markers_kuluu.png: Trialdk blue, Trialbk and Trialck teal, listed and drawn",
+      "while_open": "p3_open_kuluu.png: after Trialbk moved, Trialck left and Trialdk zoned, squares and rows unchanged",
+      "reopen": "p4_reopen_kuluu.png: only Trialbk, at its new position"
+    },
+    "limits": "Members on another floor or sub area of the zone are not filtered. Trust members were not observed."
+  }
+}

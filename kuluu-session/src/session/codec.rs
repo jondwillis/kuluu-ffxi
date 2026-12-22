@@ -600,6 +600,13 @@ pub fn build_subpacket_world_pass(sync: u16, request: &ffxi_event::WorldPassRequ
     buf
 }
 
+pub fn build_subpacket_chocobo_race_req(sync: u16, param: i32, kind: u32) -> Vec<u8> {
+    let mut buf = build_subpacket_header(ffxi_proto::map::c2s::CHOCOBO_RACE_REQ, 3, sync).to_vec();
+    buf.extend_from_slice(&param.to_le_bytes());
+    buf.extend_from_slice(&kind.to_le_bytes());
+    buf
+}
+
 pub fn build_subpacket_reqlogout(sync: u16, mode: u16, kind: u16) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
     buf[0..4].copy_from_slice(&build_subpacket_header(
@@ -2402,6 +2409,15 @@ mod tests {
         ] {
             assert_eq!(word(ofs), value, "+{ofs:#x}");
         }
+    }
+
+    #[test]
+    fn chocobo_race_request_is_twelve_bytes_of_param_and_kind() {
+        let buf = super::build_subpacket_chocobo_race_req(7, 3, 2);
+        assert_eq!(buf.len(), 12);
+        assert_eq!((buf[0], buf[1] >> 1), (0x9B, 3));
+        assert_eq!(buf[4..8], 3i32.to_le_bytes());
+        assert_eq!(buf[8..12], 2u32.to_le_bytes());
     }
 
     #[test]
