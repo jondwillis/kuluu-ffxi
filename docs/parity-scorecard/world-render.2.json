@@ -10733,6 +10733,26 @@
    "bead": "kuluu-next-f6s0.24.28",
    "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Water rings around a character submerged to the neck: brightness",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the rings at the same place and size with about half the reference contrast.",
+   "bead": "kuluu-next-f6s0.29.25",
+   "evidence": "docs/water-shadow-fellow-paired-observations-implement-1462-w42-20261222.json (water_rings)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ground blob under NPCs in the Port San d'Oria Mog House arcade",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a flat quad of twice the blob width; Kuluu draws the terrain blob.",
+   "bead": "kuluu-next-f6s0.24.28",
+   "evidence": "docs/water-shadow-fellow-paired-observations-implement-1462-w42-20261222.json (npc_blob)",
+   "identity": "november"
   }
  ]
 }

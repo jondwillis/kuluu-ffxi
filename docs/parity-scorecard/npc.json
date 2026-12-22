@@ -4328,6 +4328,15 @@
    "bead": "kuluu-next-f6s0.67.17",
    "evidence": "docs/event-woh-gates-floor-hold-observations-20261221.json; artifacts/implement-b978-w11/",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Fellow face choice: 1B character preview",
+   "status": "matched",
+   "reason": "Paired 1B preview shows the same model and framing.",
+   "bead": "kuluu-next-f6s0.27.44",
+   "evidence": "docs/water-shadow-fellow-paired-observations-implement-1462-w42-20261222.json (fellow_face)",
+   "identity": "november"
   }
  ]
 }
