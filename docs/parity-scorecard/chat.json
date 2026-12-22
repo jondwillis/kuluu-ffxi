@@ -846,11 +846,9 @@
   {
    "family": "chat",
    "scenario": "Window 2 idle shrink at maximum Resize Time: first row lost about 41-45 s after the last line, then about one row per 30 s",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r.6",
-   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/w2_sheet.png, artifacts/implement-b978-w12/w3_sheet.png | Re-check 2026-12-22 (implement-b978-w21): docs/linkshell-lifetime-partychat-observations-implement-b978-w21-20261222.json; frames artifacts/implement-b978-w21/pr_005.png, artifacts/implement-b978-w21/pr_030.png, artifacts/implement-b978-w21/w4_002.png",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-22 (implement-b978-w21, Kuluu 066ace0e7): Drop timing matched on 3bd3f52ec (implement-b978-w12). Window 1 now holds 9 rows under a pin and 10 after expiry; Window 2 was not observed on this build because no line was routed to it. Next: set Window 2 Say routing in Config, pin a line, count rows and time the first two drops.",
+   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames unpublished set survey-ch1  (not tracked) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/w2_sheet.png, artifacts/implement-b978-w12/w3_sheet.png | Re-check 2026-12-22 (implement-b978-w21): docs/linkshell-lifetime-partychat-observations-implement-b978-w21-20261222.json; frames artifacts/implement-b978-w21/pr_005.png, artifacts/implement-b978-w21/pr_030.png, artifacts/implement-b978-w21/w4_002.png | Re-check 2026-12-22 (implement-b978-w21): docs/additional-effect-chat-modes-implement-b978-w21-20261222.json; frames artifacts/implement-b978-w21/W2s_013.png, artifacts/implement-b978-w21/W2s_024.png, artifacts/implement-b978-w21/W2s_036.png, artifacts/implement-b978-w21/W2s_042.png, artifacts/implement-b978-w21/W2s_062.png, artifacts/implement-b978-w21/W2s.json",
    "identity": "november"
   },
   {
