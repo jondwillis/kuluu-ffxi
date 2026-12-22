@@ -17,6 +17,10 @@ pub enum InputMode {
 
     Dialog(DialogCursor),
 
+    /// The GM tell window owns input, at this choice row. The prompts live in
+    /// `hud::gm_tell::GmTellQueue`.
+    GmTell(usize),
+
     PassiveCursor(PassiveCursorState),
 
     /// Retail sub-target confirm step: an action was chosen from a menu and

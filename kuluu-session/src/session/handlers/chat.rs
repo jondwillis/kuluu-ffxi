@@ -120,20 +120,11 @@ pub(super) fn handle(
             }
         }
         s2c::CHAT => {
-            if let Some((title, options)) = decode_custom_menu(sub.data, autotranslate_names) {
-                // Unverified lead: does retail show GMPROMPT/_CUSTOM_MENU
-                // as a prompt when the chat packet names the player as speaker?
-                let dialog = crate::state::DialogState {
-                    // A customMenu carries no speaker entity, so blank the header
-                    // (otherwise npc_id 0 renders as `#00000000`).
-                    npc_name: Some(String::new()),
-                    prompt: Some(title),
-                    choices: options,
-                    custom_menu: true,
-                    cancel_armed: true,
-                    ..Default::default()
-                };
-                let _ = event_tx.send(AgentEvent::EventDialog { dialog });
+            if let Some(prompt) = decode_gm_prompt(sub.data, autotranslate_names) {
+                // The reference draws no chat line for a prompt.
+                if let Some(prompt) = prompt {
+                    let _ = event_tx.send(AgentEvent::GmTellPrompt { prompt });
+                }
             } else if let Some(mut line) = decode_chat_std(sub.data, autotranslate_names) {
                 if line.channel == ChatChannel::Yell {
                     // The reference names the sender's area after the name.

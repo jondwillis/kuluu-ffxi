@@ -741,6 +741,7 @@ pub struct HostControlRequests<'w, 's> {
     unity_info: Option<Res<'w, kuluu_render::hud::unity_info::UnityInfoView>>,
     config_values: Option<Res<'w, kuluu_render::hud::config_page::ConfigFieldValues>>,
     config_cursors: Option<Res<'w, kuluu_render::hud::config_submenu::ConfigListCursors>>,
+    gm_tell: Option<Res<'w, kuluu_render::hud::gm_tell::GmTellQueue>>,
     graphics: Option<Res<'w, kuluu_render::graphics_settings::GraphicsSettings>>,
     pose: Option<ResMut<'w, CameraPoseOverride>>,
     view_fov: Option<ResMut<'w, kuluu_render::ViewFov>>,

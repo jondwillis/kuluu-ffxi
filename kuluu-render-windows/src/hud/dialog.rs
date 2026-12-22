@@ -193,10 +193,10 @@ pub fn subtitle_frame(dialog: &DialogState, hud_hidden: bool) -> bool {
 /// selection takes the window whatever its row count or item rows: the
 /// reference scrolls Dremi, Mog Cowboy and Erudite Moogle lists through three
 /// rows (docs/9mxi-lock-bundle-paired-observations-4-20261202.json). Grid,
-/// text-entry, server custom-menu and undecoded frames were not observed, so
-/// they are not claimed here.
+/// text-entry and undecoded frames were not observed, so they are not claimed
+/// here.
 pub fn chat_and_query_frame(dialog: &DialogState) -> bool {
-    dialog.prompt.is_some() && !dialog.text_entry && dialog.grid.is_none() && !dialog.custom_menu
+    dialog.prompt.is_some() && !dialog.text_entry && dialog.grid.is_none()
 }
 
 const DIALOG_PANEL_WIDTH_PX: f32 = 420.0;
@@ -733,7 +733,6 @@ mod tests {
             text_entry: false,
             text_max_len: None,
             grid: None,
-            custom_menu: false,
             cancel_armed: true,
             speaker_index: None,
             contains_item: false,

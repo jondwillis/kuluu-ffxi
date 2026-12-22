@@ -6966,49 +6966,60 @@ fn ns_chat_kind_blanks_sender() {
     );
 }
 
-#[test]
-fn custom_menu_decodes_title_and_options() {
-    let body = chat_std_body(
-        MESSAGE_GMPROMPT,
-        CUSTOM_MENU_SENDER,
-        r#""Set this as your current home point?""Yes""No""#,
-    );
-    let (title, options) = decode_custom_menu(&body, &ffxi_proto::autotranslate::FrozenNames)
-        .expect("customMenu decodes");
-    assert_eq!(title, "Set this as your current home point?");
-    assert_eq!(options, vec!["Yes".to_string(), "No".to_string()]);
+fn gm_prompt(text: &str) -> Option<Option<kuluu_snapshot::GmTellPrompt>> {
+    let body = chat_std_body(MESSAGE_GMPROMPT, "Oldman", text);
+    decode_gm_prompt(&body, &ffxi_proto::autotranslate::FrozenNames)
 }
 
 #[test]
-fn custom_menu_gated_on_type_and_sender() {
-    // Right sender, wrong type (a plain say) is an ordinary chat line.
-    let say = chat_std_body(0, CUSTOM_MENU_SENDER, r#""Title""Yes""#);
-    assert!(decode_custom_menu(&say, &ffxi_proto::autotranslate::FrozenNames).is_none());
-    // Right type, ordinary sender is not a menu either.
-    let other = chat_std_body(MESSAGE_GMPROMPT, "Oldman", r#""Title""Yes""#);
-    assert!(decode_custom_menu(&other, &ffxi_proto::autotranslate::FrozenNames).is_none());
+fn gm_prompt_decodes_quoted_and_plain_tokens_from_any_sender() {
+    let quoted = gm_prompt(r#""Set this as your current home point?""Yes""No""#)
+        .flatten()
+        .expect("prompt");
+    assert_eq!(quoted.sender, "Oldman");
+    assert_eq!(quoted.title, "Set this as your current home point?");
+    assert_eq!(quoted.choices, ["Yes", "No"]);
+    let plain = gm_prompt("Survey Yes\t\"No thanks\"")
+        .flatten()
+        .expect("prompt");
+    assert_eq!(plain.title, "Survey");
+    assert_eq!(plain.choices, ["Yes", "No thanks"]);
+}
+
+#[test]
+fn gm_prompt_keeps_eight_choices_and_needs_one() {
+    let many = gm_prompt("T 1 2 3 4 5 6 7 8 9").flatten().expect("prompt");
+    assert_eq!(many.choices.len(), 8);
+    assert_eq!(gm_prompt("Title"), Some(None));
+    assert_eq!(gm_prompt(r#""""Yes""#), Some(None));
+    let say = chat_std_body(0, "Oldman", "Survey Yes No");
+    assert!(decode_gm_prompt(&say, &ffxi_proto::autotranslate::FrozenNames).is_none());
 }
 
 // Mirror the server's HandleCustomMenu extraction (luautils.cpp NA path):
 // find `: Result (`, take the tail, drop the trailing `)`.
 fn server_extract_result(selection: &str) -> Option<String> {
-    let pos = selection.find(CUSTOM_MENU_RESULT_MARKER)?;
-    let mut tail = selection[pos + CUSTOM_MENU_RESULT_MARKER.len()..].to_string();
+    let pos = selection.find(GM_TELL_RESULT_MARKER)?;
+    let mut tail = selection[pos + GM_TELL_RESULT_MARKER.len()..].to_string();
     tail.pop(); // trailing ')'
     Some(tail)
 }
 
 #[test]
-fn custom_menu_reply_round_trips_through_server_parser() {
-    let reply = custom_menu_reply("Zeid", "Set this as your current home point?", Some("Yes"));
-    assert_eq!(server_extract_result(&reply).as_deref(), Some("Yes"));
-
-    // Cancel takes the onCancelled branch: the "Canceled." marker is present.
-    let cancel = custom_menu_reply("Zeid", "Set this as your current home point?", None);
-    assert!(cancel.contains(&format!("{CUSTOM_MENU_RESULT_MARKER}{CUSTOM_MENU_CANCEL})")));
+fn gm_tell_reply_text_for_pick_cancel_and_full_slots() {
+    use kuluu_snapshot::GmTellOutcome;
+    let pick = gm_tell_reply("Zeid", "Survey", &GmTellOutcome::Picked("Yes".into()));
+    assert_eq!(pick, "GMTELL(Zeid): Question(Survey): Result (Yes)");
+    assert_eq!(server_extract_result(&pick).as_deref(), Some("Yes"));
+    let cancel = gm_tell_reply("Zeid", "Survey", &GmTellOutcome::Canceled);
+    assert_eq!(cancel, "GMTELL(Zeid): Question(Survey): Result (Canceled.)");
     assert_eq!(
         server_extract_result(&cancel).as_deref(),
-        Some(CUSTOM_MENU_CANCEL)
+        Some(GM_TELL_CANCEL)
+    );
+    assert_eq!(
+        gm_tell_reply("Zeid", "Survey", &GmTellOutcome::SlotsFull),
+        "Currently four GMTELL's have been received. This GMTELL was invalidated."
     );
 }
 

@@ -51,8 +51,8 @@ const MANUAL_GUARD: Duration = Duration::from_millis(500);
 
 /// Only plain event-VM message frames advance themselves. `prompt` being
 /// `Some` excludes the raw-packet fallback path (those frames are not
-/// MESWAIT gates); choices are branches the player must pick; text-entry and
-/// custom-menu frames answer with different commands; item lines and
+/// MESWAIT gates); choices are branches the player must pick; text-entry frames
+/// answer with different commands; item lines and
 /// blacklisted speakers are enternity's exceptions (matched on the trigger's
 /// name, the same `get_mob_by_target('t')` the addon checks).
 pub fn eligible(d: &DialogState) -> bool {
@@ -61,7 +61,6 @@ pub fn eligible(d: &DialogState) -> bool {
         && !d.contains_item
         && d.choices.is_empty()
         && !d.text_entry
-        && !d.custom_menu
         && d.npc_name
             .as_deref()
             .is_none_or(|name| !BLACKLIST.contains(&name))
@@ -186,10 +185,6 @@ mod tests {
 
         let mut d = frame("hello");
         d.text_entry = true;
-        assert!(!eligible(&d));
-
-        let mut d = frame("hello");
-        d.custom_menu = true;
         assert!(!eligible(&d));
 
         let mut d = frame("hello");

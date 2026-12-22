@@ -10,6 +10,7 @@ pub(super) fn input_mode_name(mode: &kuluu_render::InputMode) -> &'static str {
         InputMode::Menu(_) => "menu",
         InputMode::Trade => "trade",
         InputMode::Dialog(_) => "dialog",
+        InputMode::GmTell(_) => "gm_tell",
         InputMode::PassiveCursor(_) => "passive_cursor",
         InputMode::SubTarget(_) => "sub_target",
         InputMode::DeliveryBox => "delivery_box",
