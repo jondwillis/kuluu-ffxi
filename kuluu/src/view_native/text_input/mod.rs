@@ -1471,6 +1471,11 @@ fn apply_chat_action_in(
                         focus_target: slash_writers.focus_target.as_deref().and_then(|f| f.id()),
                         nearest_non_player: nearest_non_player(scene_state, slash_writers),
                         nearest_player: nearest_player(scene_state, slash_writers),
+                        nearest_enemy: nearest_of(
+                            crate::view_native::target_selection::nearest::Candidates::Enemies,
+                            scene_state,
+                            slash_writers,
+                        ),
                         ..info_facts(scene_state, slash_writers)
                     },
                 );

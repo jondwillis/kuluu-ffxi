@@ -1,0 +1,32 @@
+{
+  "bead": "kuluu-next-nhp9.1",
+  "command": "/targetbnpc",
+  "date": "2026-12-21",
+  "observer": "implement-3471-w237",
+  "reference": {"identity": "november", "commit": "4cb22de", "game": "30261102_0", "character": "Surveyref (char 9)", "focal": 242},
+  "kuluu": {"base": "76d9a4a60 plus the nhp9.1 change (this commit)", "character": "Surveynat (char 10)", "focal": 242, "fps": 15},
+  "fixture": {
+    "zone": 100,
+    "player_pos_lsb": [-432, -50.2, 368],
+    "player_heading": 64,
+    "facing": "south (LSB z decreasing); screen right is LSB -x",
+    "subject": "Forest Hare 17186877, pinned with NO_MOVE, unkillable, clearPath; moved with !exec setPos",
+    "other_mobs_ahead": "Carrion Worm 17186883 (23.9), Scarab Beetle 17186885 (24.3), Orcish Grappler 17186887 (20.0)"
+  },
+  "readout": "Reference: control port target {id,name}; an empty name means no target (the id field keeps the last value). Kuluu: agent state path target. Each case cleared the target with Escape first.",
+  "cases": [
+    {"case": "0", "setup": "hare 14.5 yalms ahead, beetle 17.7 ahead; reference only", "reference": 17186877},
+    {"case": "0b", "setup": "repeat twice with the hare targeted; reference only", "reference": 17186877, "note": "no cycling: each use selects the nearest again"},
+    {"case": "A", "setup": "hare 2.5 ahead at (-432,365.5), unclaimed", "reference": 17186877, "kuluu": 17186877},
+    {"case": "A2", "setup": "repeat with the hare held", "reference": 17186877, "kuluu": 17186877},
+    {"case": "B", "setup": "hare 2.5 behind at (-432,370.5)", "reference": 17186883, "kuluu": 17186883, "note": "behind is skipped; the nearest monster ahead is picked"},
+    {"case": "C", "setup": "hare 1 ahead, 10 to screen left at (-422,367), not drawn", "reference": 17186883, "kuluu": 17186883, "note": "a monster outside the drawn window is skipped"},
+    {"case": "D", "setup": "hare 1 ahead, 10 to screen right at (-442,367), past the frame edge", "reference": 17186877, "kuluu": 17186877, "note": "the cull window is asymmetric, the same as Tab and /targetnpc"},
+    {"case": "E1", "setup": "hare 2.5 ahead, claimed by the own player and engaged; reference only", "reference": 17186877, "note": "claim does not exclude"},
+    {"case": "E2", "setup": "hare 2.5 ahead, claimed by the other player (purple name on the reference)", "reference": 17186877, "kuluu": 17186877, "note": "claim by another player does not exclude"},
+    {"case": "F", "setup": "heading 224 (facing toward -422,378); no actor in the front half within 50; hare 2.5 behind, disengaged", "reference": null, "kuluu": null, "note": "nothing selected, no message"}
+  ],
+  "not_observed": ["a trust or fellow (skipped for cost)", "a monster ahead beyond 50 yalms with none nearer"],
+  "rule": "Select the nearest monster that is drawn (reference cull window), in the front half-space, and under 50 yalms. Repeats select the same one. Claim state does not matter. With none, select nothing.",
+  "evidence": "artifacts/implement-3471-w237/targetbnpc/ (paired-cases.log, ref-only-cases.log, case*_ref.png, caseF-none-ahead_kuluu.png, scene-entities-paired.json)"
+}

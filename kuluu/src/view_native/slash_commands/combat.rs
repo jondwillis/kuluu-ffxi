@@ -142,14 +142,10 @@ pub(crate) const COMBAT_COMMANDS: &[Command] = &[
         names: &["targetbnpc"],
         set: CommandSet::Retail,
         usage: "",
-        summary: "cycle nearest enemy (mobs only)",
-
-        handler: |c| {
-            let kinds = [kuluu_snapshot::EntityKind::Mob];
-            match cycle_kind_filtered(c.entities, c.self_pos, c.current_target, &kinds, false) {
-                Some(id) => SlashOutcome::SetTarget(Some(id)),
-                None => SILENT,
-            }
+        summary: "target the nearest monster in view ahead",
+        handler: |c| match c.facts.nearest_enemy {
+            Some(id) => SlashOutcome::SetTarget(Some(id)),
+            None => SILENT,
         },
     },
     Command {
@@ -987,37 +983,4 @@ pub(super) fn check_target(c: &SlashCtx) -> Option<CheckArg> {
     }
     let picked = resolve_action_target(arg, c.entities, c.self_pos, c.current_target);
     picked.map(|(id, idx)| CheckArg::Entity(id, idx))
-}
-
-pub(super) fn cycle_kind_filtered(
-    entities: &[WireEntity],
-    self_pos: WireVec3,
-    current: Option<u32>,
-    kinds: &[kuluu_snapshot::EntityKind],
-    reverse: bool,
-) -> Option<u32> {
-    let mut pool: Vec<&WireEntity> = entities
-        .iter()
-        .filter(|e| kinds.contains(&e.kind))
-        .collect();
-    pool.sort_by(|a, b| {
-        let da = sq_dist(a.pos, self_pos);
-        let db = sq_dist(b.pos, self_pos);
-        da.partial_cmp(&db).unwrap_or(std::cmp::Ordering::Equal)
-    });
-    if pool.is_empty() {
-        return None;
-    }
-    match current.and_then(|id| pool.iter().position(|e| e.id == id)) {
-        Some(idx) => {
-            let n = pool.len();
-            let next = if reverse {
-                (idx + n - 1) % n
-            } else {
-                (idx + 1) % n
-            };
-            Some(pool[next].id)
-        }
-        None => Some(pool[0].id),
-    }
 }
