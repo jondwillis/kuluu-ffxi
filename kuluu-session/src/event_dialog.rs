@@ -3209,7 +3209,6 @@ fn frame_to_dialog(
         text_entry: false,
         text_max_len: None,
         grid: None,
-        custom_menu: false,
         cancel_armed,
         speaker_index,
         contains_item,

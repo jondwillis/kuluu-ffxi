@@ -716,6 +716,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         text_input::StatusMenuPlugin,
         text_input::KeyItemsMenuPlugin,
         text_input::EquipmentSetPlugin,
+        text_input::GmTellUiPlugin,
     ));
     app.add_plugins(
         text_input::provider_menu::NativeCommandMenuPlugins
@@ -1401,6 +1402,7 @@ mod zone_teardown_tests {
         kuluu_render::distortion_pass::LiveField {
             center: Vec3::ZERO,
             half_extent: Vec2::ONE,
+            roll: 0.0,
             haze_offset: 0.02,
             started_at: Instant::now(),
             duration_secs: 60.0,

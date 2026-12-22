@@ -127,6 +127,7 @@ pub mod yes_no_prompt;
 pub mod blacklist;
 pub mod currencies;
 pub mod friend_list;
+pub mod gm_tell;
 pub mod party_frame;
 pub mod party_member_list;
 pub mod party_menu;

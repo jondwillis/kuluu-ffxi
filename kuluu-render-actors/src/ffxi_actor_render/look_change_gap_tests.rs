@@ -10,20 +10,6 @@ fn npc(file_id: u32) -> ActorPrepKey {
 }
 
 #[test]
-fn phases_run_hold_then_absent_then_elapsed() {
-    let mut gap = LookChangeGap::begin();
-    assert!(!gap.advance(LOOK_CHANGE_HOLD_SECS - 0.1));
-    assert_eq!(gap.phase, LookChangePhase::Hold);
-    assert!(gap.advance(0.2), "the old model vanishes once");
-    assert_eq!(gap.phase, LookChangePhase::Absent);
-    assert!(!gap.advance(LOOK_CHANGE_ABSENT_SECS - 0.1));
-    assert!(!gap.elapsed());
-    assert!(!gap.advance(0.2));
-    assert!(gap.elapsed());
-    assert!(!gap.advance(5.0));
-}
-
-#[test]
 fn only_a_different_npc_model_file_is_a_model_change() {
     assert!(npc(2).is_npc_model_change(&npc(1)));
     assert!(!npc(1).is_npc_model_change(&npc(1)));
@@ -43,13 +29,8 @@ fn tick_despawns_old_root_and_marks_absent() {
     let root = app.world_mut().spawn_empty().id();
     let wire = app
         .world_mut()
-        .spawn((FfxiRenderRoot(root), LookChangeGap::begin()))
+        .spawn((FfxiRenderRoot(root), LookChangeGap::default()))
         .id();
-    app.world_mut()
-        .resource_mut::<Time>()
-        .advance_by(std::time::Duration::from_secs_f32(
-            LOOK_CHANGE_HOLD_SECS + 0.05,
-        ));
     app.update();
     assert!(app.world().get_entity(root).is_err(), "old root despawned");
     assert!(app.world().get::<FfxiRenderRoot>(wire).is_none());
@@ -64,7 +45,7 @@ fn despawned_wire_entity_leaves_no_gap_or_root() {
     let root = app.world_mut().spawn_empty().id();
     let wire = app
         .world_mut()
-        .spawn((FfxiRenderRoot(root), LookChangeGap::begin()))
+        .spawn((FfxiRenderRoot(root), LookChangeGap::default()))
         .id();
     app.world_mut().despawn(wire);
     app.world_mut()
@@ -81,18 +62,12 @@ fn gap_without_a_published_look_clears_after_the_timeout() {
     app.add_systems(Update, tick_look_change_gap);
     let wire = app
         .world_mut()
-        .spawn((LookChangeGap::begin(), LookChangeAbsent))
+        .spawn((LookChangeGap::default(), LookChangeAbsent))
         .id();
-    for secs in [
-        LOOK_CHANGE_HOLD_SECS + 0.05,
-        LOOK_CHANGE_ABSENT_SECS + 0.05,
-        1.0,
-    ] {
-        app.world_mut()
-            .resource_mut::<Time>()
-            .advance_by(std::time::Duration::from_secs_f32(secs));
-        app.update();
-    }
+    app.world_mut()
+        .resource_mut::<Time>()
+        .advance_by(std::time::Duration::from_secs_f32(1.0));
+    app.update();
     assert!(app.world().get::<LookChangeAbsent>(wire).is_some());
     app.world_mut()
         .resource_mut::<Time>()

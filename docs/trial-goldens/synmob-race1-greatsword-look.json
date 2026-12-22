@@ -1,0 +1,26 @@
+{
+ "name": "synmob-race1-greatsword-look",
+ "specs": [
+  "entities[id=17884152].model"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797922046,
+ "ref": {
+  "entities[id=17884152].model": {
+   "race": 1,
+   "look": [
+    4150,
+    8197,
+    12390,
+    16486,
+    20582,
+    24642,
+    0,
+    0
+   ]
+  }
+ },
+ "ref_missing": []
+}

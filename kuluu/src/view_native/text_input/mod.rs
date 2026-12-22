@@ -23,6 +23,7 @@ pub(super) use crate::view_native::target_selection::sub_target::{
 mod ability_groups;
 mod catalogue_menu;
 mod chat;
+mod gm_tell;
 pub use chat::ChatInputPlugin;
 
 mod check;
@@ -87,6 +88,7 @@ mod chat_over_choice_menu_tests;
 mod dialog;
 mod window_lock;
 pub use dialog::{add_event_dialog_presentation, dialog_mode_sync_system, DialogUiPlugin};
+pub use gm_tell::GmTellUiPlugin;
 pub use window_lock::WindowLockPlugin;
 
 mod event_map;
@@ -635,6 +637,8 @@ pub(crate) fn text_input_system(
             }
             // DialogUiPlugin's dialog_input_system owns these keys.
             InputMode::Dialog(_) => {}
+            // GmTellUiPlugin's gm_tell_input_system owns these keys.
+            InputMode::GmTell(_) => {}
             InputMode::PassiveCursor(state) => {
                 // StatusSelectionPlugin owns the status icon keys.
                 if claimed.contains(&ev.logical_key) {
@@ -2512,15 +2516,6 @@ fn confirm_dialog_choice(
         // its fire while this timestamp is inside its guard window, so the
         // session's round-trip can't double-advance (auto_enter.rs).
         scene_state.last_manual_dialog_advance = Some(std::time::Instant::now());
-        // A server customMenu answers with a `_CUSTOM_MENU` tell, not an
-        // EndEventChoice — the server owns the context, not an event.
-        if d.custom_menu {
-            let _ = cmd_tx.try_send(AgentCommand::CustomMenuRespond {
-                title: d.prompt.clone().unwrap_or_default(),
-                option: d.choices.get(choice as usize).cloned(),
-            });
-            return false;
-        }
         open_storage = mog_menu_storage_row(d, choice);
         // EVENT_END validates against the event id, which the trigger carries in
         // EventPara (event_num is the zone) — see event_trigger in session/mod.rs.
@@ -2795,20 +2790,6 @@ fn handle_dialog_key(
         return None;
     }
     if bindings.matches_logical(Action::NavCancel, key) {
-        // A server customMenu cancels with a "Canceled." `_CUSTOM_MENU` tell
-        // (its onCancelled branch); a plain EndEvent would leave it dangling.
-        if let Some(d) = scene_state
-            .snapshot
-            .dialog
-            .as_ref()
-            .filter(|d| d.custom_menu)
-        {
-            let _ = cmd_tx.try_send(AgentCommand::CustomMenuRespond {
-                title: d.prompt.clone().unwrap_or_default(),
-                option: None,
-            });
-            return None;
-        }
         // Retail's 0x42 (research/XiEvents/OpCodes/0x0042.md) disarms
         // ESC-cancel in the prologue of cutscenes that lock you in (event 503
         // runs it as its second opcode); while disarmed, ESC is a no-op — no

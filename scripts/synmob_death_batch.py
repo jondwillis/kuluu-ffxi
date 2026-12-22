@@ -384,7 +384,7 @@ def main(argv=None):
     parser.add_argument('--identity', default='', help='executable and server identity for the record')
     parser.add_argument('--particles', action='store_true', help='also sample the live particle element count (use --batch 1)')
     parser.add_argument('--races', help='comma separated player races 1..8 to spawn; each race is one record keyed race<N>[+gear]')
-    parser.add_argument('--gear', help='slot words head..ranged for every --races look')
+    parser.add_argument('--gear', help='slot words head..ranged for every --races look; write hex as 0x6042')
     parser.add_argument('--redo', action='store_true', help='rerun models already recorded')
     args = parser.parse_args(argv)
     if not (args.agent and args.key_drive):

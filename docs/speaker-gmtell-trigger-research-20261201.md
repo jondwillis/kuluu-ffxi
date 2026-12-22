@@ -175,6 +175,17 @@ Other kinds in the same handler, for reference: 0 Say, 3 Tell, 4 Party, 5/0x1B/0
 | Reply builder (c2s 0x0B6) | f_100e3570 |
 | Player name for replies | f_100a3ea0 |
 
+### Paired observation (2026-12-01, `survey-e1c4-xf`)
+
+Reference `4cb22de`, game 30261102_0, baseline profile, two trial characters.
+
+- A kind 0x0C prompt from any sender opens the window. No chat line shows the prompt.
+- The window is a left panel on the top edge of the chat log, with a title line and a hand at the choice row.
+- A pick sends `GMTELL(<own name>): Question(<title>): Result (<choice>)`. Cancel sends `Result (Canceled.)`.
+- Prompts open one at a time in arrival order. Six rapid prompts gave four windows.
+- Prompts 5 and 6 got `Currently four GMTELL's have been received. This GMTELL was invalidated.`
+- The layout of more than three choices was not observed.
+
 ### Staging recipes
 
 **A. `!menu` GM command (likelihood: high; preferred).**

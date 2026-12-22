@@ -261,7 +261,8 @@ pub use self_chat::*;
 // v166: CutsceneCue::PresentationKeep - opcode 0x30 keeps the screen colour past the event end.
 // v167: CutsceneCue::ActorEventField (0xAE subs 1-8) added; CutsceneCue::ActorModelHidden
 // removed, since 0x59 case 5 is the floor-snap hold.
-pub const PROTOCOL_VERSION: u32 = 167;
+// v168: ViewerEvent::GmTellPrompt - an s2c 0x017 kind 0x0C prompt; DialogState lost custom_menu.
+pub const PROTOCOL_VERSION: u32 = 168;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3661,10 +3662,6 @@ pub struct DialogState {
     #[serde(default)]
     pub grid: Option<DialogGrid>,
 
-    /// Server customMenu (GMPROMPT/`_CUSTOM_MENU`) prompt: the viewer answers
-    /// with `AgentCommand::CustomMenuRespond` instead of an `EndEventChoice`.
-    #[serde(default)]
-    pub custom_menu: bool,
     /// Whether ESC may cancel this event (retail's CliEventCancelFlag; the VM's
     /// 0x42 disarms it in cutscenes that lock you in, 0x2E re-arms). Defaults to
     /// true so frames from an unknown producer stay cancellable.
@@ -4248,6 +4245,24 @@ pub struct FollowUpSwing {
     pub value: u32,
 }
 
+/// The wire content of an s2c 0x017 kind 0x0C prompt.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GmTellPrompt {
+    /// The speaker of the chat packet; the reply tell goes to this name.
+    pub sender: String,
+    pub title: String,
+    pub choices: Vec<String>,
+}
+
+/// How a GM tell prompt ended.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum GmTellOutcome {
+    Picked(String),
+    Canceled,
+    /// The prompt arrived while every slot was taken.
+    SlotsFull,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum ViewerEvent {
     ZoneChanged {
@@ -4540,6 +4555,8 @@ pub enum ViewerEvent {
         kind: i8,
         timer: u16,
     },
+    /// A multiple-choice prompt for the GM tell window (s2c 0x017 kind 0x0C).
+    GmTellPrompt(GmTellPrompt),
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -5565,7 +5582,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 167;
+        const VERSION: u32 = 168;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

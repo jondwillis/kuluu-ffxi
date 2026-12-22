@@ -66,7 +66,7 @@ Ids are the 32-bit entity id. Index is the 16-bit target index (`act_index`).
 | `end_event` | none | `{"cmd":"end_event"}` |
 | `end_event_back` | none | `{"cmd":"end_event_back"}` |
 | `end_event_choice` | `event_id`,`act_index`,`event_num`,`choice` | `{"cmd":"end_event_choice","event_id":1,"act_index":7,"event_num":1,"choice":2}` |
-| `custom_menu_respond` | `title`, `option` (label or null to cancel) | `{"cmd":"custom_menu_respond","title":"GM","option":"Yes"}` |
+| `gm_tell_answer` | `sender`, `title`, `outcome` (`{"Picked":label}`, `"Canceled"` or `"SlotsFull"`) | `{"cmd":"gm_tell_answer","sender":"_CUSTOM_MENU","title":"GM","outcome":{"Picked":"Yes"}}` |
 | `text_input` | `text` | `{"cmd":"text_input","text":"Name"}` |
 | `use_item` | `container`,`slot`,`item_no`,`target_id`,`target_index` | see source |
 | `equip` | `container`,`container_index`,`equip_slot` | see source |

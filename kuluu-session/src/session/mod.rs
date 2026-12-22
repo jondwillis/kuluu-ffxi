@@ -2323,7 +2323,6 @@ fn decode_event_0x032(data: &[u8]) -> Option<crate::state::DialogState> {
         text_entry: false,
         text_max_len: None,
         grid: None,
-        custom_menu: false,
         cancel_armed: true,
         speaker_index: None,
         contains_item: false,
@@ -2388,7 +2387,6 @@ fn decode_event_0x033(data: &[u8]) -> Option<crate::state::DialogState> {
         text_entry: false,
         text_max_len: None,
         grid: None,
-        custom_menu: false,
         cancel_armed: true,
         speaker_index: None,
         contains_item: false,
@@ -2442,7 +2440,6 @@ fn decode_event_0x034(data: &[u8]) -> Option<crate::state::DialogState> {
         text_entry: false,
         text_max_len: None,
         grid: None,
-        custom_menu: false,
         cancel_armed: true,
         speaker_index: None,
         contains_item: false,
@@ -3275,56 +3272,72 @@ fn is_no_speaker_chat_kind(kind: u8) -> bool {
     )
 }
 
-// Server customMenu prompt (home point Set/Yes/No, quest confirmations, …):
-// GP_SERV_COMMAND_CHAT_STD with type MESSAGE_GMPROMPT and sender name
-// `_CUSTOM_MENU`, message = quoted-concat `"Title""Opt1""Opt2"…`
-// (vendor/server/src/map/lua/lua_base_entity.cpp CLuaBaseEntity::customMenu customMenu +
-// luautils.cpp SetCustomMenuContext). The reply round-trips as a
-// `_CUSTOM_MENU` tell the server routes to HandleCustomMenu
-// (0x0b6_chat_name.cpp GP_CLI_COMMAND_CHAT_NAME::process).
-const CUSTOM_MENU_SENDER: &str = "_CUSTOM_MENU";
+// A GM prompt is a CHAT_STD of kind MESSAGE_GMPROMPT from any sender. The
+// server's customMenu uses it with the sender `_CUSTOM_MENU` and reads the
+// reply tell back (vendor/server/src/map/lua/luautils.cpp HandleCustomMenu).
 const MESSAGE_GMPROMPT: u8 = 12; // vendor/server/src/map/enums/chat_message_type.h
-                                 // HandleCustomMenu (luautils.cpp) extracts the result after this marker and
-                                 // drops the trailing `)`; the "Canceled." payload takes the onCancelled branch
-                                 // (luautils.cpp HandleCustomMenu NA).
-const CUSTOM_MENU_RESULT_MARKER: &str = ": Result (";
-const CUSTOM_MENU_CANCEL: &str = "Canceled.";
+/// The choices the reference keeps from a prompt
+/// (docs/speaker-gmtell-trigger-research-20261201.md).
+const GM_PROMPT_MAX_CHOICES: usize = 8;
+/// HandleCustomMenu extracts the result after this marker and drops the
+/// trailing `)`; "Canceled." takes its onCancelled branch.
+const GM_TELL_RESULT_MARKER: &str = ": Result (";
+const GM_TELL_CANCEL: &str = "Canceled.";
+/// The reference's answer to a prompt that finds every slot taken
+/// (docs/speaker-gmtell-trigger-research-20261201.md, paired observation).
+const GM_TELL_SLOTS_FULL: &str =
+    "Currently four GMTELL's have been received. This GMTELL was invalidated.";
 
-/// Decode a customMenu prompt from a chat-std body, returning `(title, options)`.
-/// `None` for any non-customMenu chat so the caller falls back to a plain line.
-fn decode_custom_menu(
+/// A CHAT_STD body's GM prompt: `None` for another chat kind, `Some(None)` for
+/// a prompt that the reference closes unseen because it has no choice.
+fn decode_gm_prompt(
     data: &[u8],
     names: &impl ffxi_proto::autotranslate::NameResolver,
-) -> Option<(String, Vec<String>)> {
+) -> Option<Option<kuluu_snapshot::GmTellPrompt>> {
     const PREFIX: usize = 4 + 15;
     if data.len() < PREFIX || data[0] != MESSAGE_GMPROMPT {
         return None;
     }
-    if trim_nul_string(&data[4..PREFIX]) != CUSTOM_MENU_SENDER {
-        return None;
+    let mut tokens = gm_prompt_tokens(&decode_chat_text(&data[PREFIX..], names)).into_iter();
+    let title = tokens.next().unwrap_or_default();
+    let choices: Vec<String> = tokens.take(GM_PROMPT_MAX_CHOICES).collect();
+    Some(
+        (!title.is_empty() && !choices.is_empty()).then(|| kuluu_snapshot::GmTellPrompt {
+            sender: trim_nul_string(&data[4..PREFIX]),
+            title,
+            choices,
+        }),
+    )
+}
+
+/// Splits at spaces and tabs. A token that starts with `"` runs to the next `"`.
+fn gm_prompt_tokens(text: &str) -> Vec<String> {
+    let mut tokens = Vec::new();
+    let mut rest = text;
+    loop {
+        rest = rest.trim_start_matches([' ', '\t']);
+        if rest.is_empty() {
+            return tokens;
+        }
+        let (token, after) = match rest.strip_prefix('"') {
+            Some(quoted) => quoted.split_once('"').unwrap_or((quoted, "")),
+            None => rest.split_at(rest.find([' ', '\t']).unwrap_or(rest.len())),
+        };
+        tokens.push(token.to_string());
+        rest = after;
     }
-    let text = decode_chat_text(&data[PREFIX..], names);
-    let mut parts = parse_quoted_concat(&text).into_iter();
-    let title = parts.next()?;
-    Some((title, parts.collect()))
 }
 
-/// Split the server's `"a""b""c"` quoted-concatenation into its segments.
-fn parse_quoted_concat(s: &str) -> Vec<String> {
-    s.split('"')
-        .skip(1)
-        .step_by(2)
-        .map(str::to_string)
-        .collect()
-}
-
-/// The `_CUSTOM_MENU` tell body the server's HandleCustomMenu parser expects:
-/// retail's `GMTELL(name): Question(title): Result (option)`. The option (or the
-/// "Canceled." sentinel) must be the final token so the server's trailing-`)`
-/// strip recovers it exactly.
-fn custom_menu_reply(player: &str, title: &str, option: Option<&str>) -> String {
-    let result = option.unwrap_or(CUSTOM_MENU_CANCEL);
-    format!("GMTELL({player}): Question({title}){CUSTOM_MENU_RESULT_MARKER}{result})")
+/// The reply tell's text. The result must be the final token so that the
+/// server's trailing-`)` strip recovers it exactly.
+fn gm_tell_reply(player: &str, title: &str, outcome: &kuluu_snapshot::GmTellOutcome) -> String {
+    use kuluu_snapshot::GmTellOutcome;
+    let result = match outcome {
+        GmTellOutcome::Picked(choice) => choice,
+        GmTellOutcome::Canceled => GM_TELL_CANCEL,
+        GmTellOutcome::SlotsFull => return GM_TELL_SLOTS_FULL.to_string(),
+    };
+    format!("GMTELL({player}): Question({title}){GM_TELL_RESULT_MARKER}{result})")
 }
 
 /// The reference's refusal of `/logout` while an event frame is up. It was

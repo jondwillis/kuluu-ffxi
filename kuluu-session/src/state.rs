@@ -1502,16 +1502,9 @@ pub struct DialogState {
     /// ordinary list rows around the grid.
     #[serde(default)]
     pub grid: Option<DialogGrid>,
-    /// Server customMenu (GMPROMPT/`_CUSTOM_MENU`) prompt rather than an event-VM
-    /// or client-local frame. A selection round-trips as a `_CUSTOM_MENU` tell
-    /// (`AgentCommand::CustomMenuRespond`), not an `EndEventChoice`.
-    #[serde(default)]
-    pub custom_menu: bool,
     /// Whether ESC may cancel this event (retail's CliEventCancelFlag; the VM's
     /// 0x42 disarms it in cutscenes that lock you in, 0x2E re-arms). Defaults to
-    /// true so frames from an unknown producer stay cancellable. A customMenu
-    /// frame keeps it armed so ESC answers "Canceled." through the customMenu
-    /// branch.
+    /// true so frames from an unknown producer stay cancellable.
     #[serde(default = "cancel_armed_default")]
     pub cancel_armed: bool,
     /// The speaking entity's target index for this frame; `None` is a line the
@@ -2621,6 +2614,7 @@ impl SessionState {
             | AgentEvent::BlueMagicContextEnded { .. }
             | AgentEvent::ZoneLineEntered { .. }
             | AgentEvent::ZoneLineRefused
+            | AgentEvent::GmTellPrompt { .. }
             | AgentEvent::ChatLine { .. }
             | AgentEvent::LogoutCountdown { .. }
             | AgentEvent::LogoutCountdownCancelled
@@ -2832,6 +2826,10 @@ pub struct AdditionalEffect {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum AgentEvent {
+    /// An s2c 0x017 kind 0x0C prompt that offers at least one choice.
+    GmTellPrompt {
+        prompt: kuluu_snapshot::GmTellPrompt,
+    },
     /// The own Puppetmaster automaton set from an s2c 0x044 record.
     SelfAutomatonUpdated {
         automaton: Box<kuluu_snapshot::SelfAutomaton>,
@@ -4227,13 +4225,11 @@ pub enum AgentCommand {
         rotation: i8,
     },
 
-    /// Answer a server customMenu (GMPROMPT/`_CUSTOM_MENU`). `option = Some(label)`
-    /// picks that row; `None` cancels. The session builds the `_CUSTOM_MENU` tell
-    /// the server's HandleCustomMenu parser expects (vendor/server/src/map/packets/
-    /// c2s/0x0b6_chat_name.cpp, luautils.cpp HandleCustomMenu).
-    CustomMenuRespond {
+    /// Answer a GM tell prompt. The session builds the reply tell to `sender`.
+    GmTellAnswer {
+        sender: String,
         title: String,
-        option: Option<String>,
+        outcome: kuluu_snapshot::GmTellOutcome,
     },
 
     Disconnect,

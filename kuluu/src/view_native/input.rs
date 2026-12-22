@@ -784,7 +784,10 @@ pub fn merge_dir(keyboard: i32, pad: f32) -> i32 {
 }
 
 fn mode_blocks_walking(mode: &InputMode) -> bool {
-    matches!(mode, InputMode::Dialog(_) | InputMode::DeliveryBox)
+    matches!(
+        mode,
+        InputMode::Dialog(_) | InputMode::GmTell(_) | InputMode::DeliveryBox
+    )
 }
 
 pub fn mode_cancels_autorun(mode: &InputMode) -> bool {

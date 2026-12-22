@@ -1737,6 +1737,13 @@ pub fn dispatch_motion_stages(
         for &child in children {
             if let Ok(mut actor) = q_actors.get_mut(child) {
                 actor.set_routine_stance_gates_waist(stance_gates_waist);
+                // A `dead` stage that names a clip the model lacks starts nothing, so it must
+                // not replace the motion the actor dies in (selh 3094: `ded?`, `cor?`).
+                if ev.scheduler == actor_state::death_routine_id().0
+                    && !actor.ships_motion_clip(clip, local_clips)
+                {
+                    continue;
+                }
                 let motion = kuluu_render_actors::ffxi_actor_render::CompletionMotion {
                     local_clips,
                     duration_frames: stage.duration_u32() as f32,
@@ -12746,6 +12753,7 @@ mod tests {
                 live.push(LiveField {
                     center: Vec3::ZERO,
                     half_extent: Vec2::ONE,
+                    roll: 0.0,
                     haze_offset: 0.02,
                     started_at: bevy::platform::time::Instant::now(),
                     duration_secs: 1.0,

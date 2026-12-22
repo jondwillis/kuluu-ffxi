@@ -2131,9 +2131,9 @@ def seed_race_mobs(zone, face):
     container = f'{PROJECT}-map-1'
     listing = run_cmd(['docker', 'exec', container, 'sh', '-c',
                        "grep -HoE -m1 '^  [0-9]{8}:' /server/data/zones/*/mobs.yaml"],
-                      capture_output=True, text=True, check=True).stdout
+                      capture_output=True, check=True).stdout
     path = zone_data_path(listing, zone)
-    stock = run_cmd(['docker', 'exec', container, 'cat', path], capture_output=True, text=True, check=True).stdout
+    stock = run_cmd(['docker', 'exec', container, 'cat', path], capture_output=True, check=True).stdout
     with tempfile.TemporaryDirectory() as tmp:
         staged = Path(tmp) / 'mobs.yaml'
         staged.write_text(synmob_race_zone_data(stock, zone, face))
@@ -2416,7 +2416,7 @@ def main():
                         help='seed one mob for each player race and print the line for this one: 1..8 Hume M/F, '
                              'Elvaan M/F, Taru M/F, Mithra, Galka')
     synmob.add_argument('--face', type=int, default=1, help='face byte of every race mob')
-    synmob.add_argument('--gear', help='up to eight comma separated slot words head..ranged for the printed --race line')
+    synmob.add_argument('--gear', help='up to eight comma separated slot words head..ranged for the printed --race line; write hex as 0x6042')
     synmob.add_argument('--pool', type=int, default=SYNMOB_DEFAULT_POOL, help='stock mob_pools id to copy')
     synmob.add_argument('--pos', help='x,y,z for the !pos line the tool prints')
     synmob.add_argument('--dry-run', action='store_true', help='print the SQL and restart command only')

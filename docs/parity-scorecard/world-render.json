@@ -2399,10 +2399,11 @@
    "scenario": "Actor model change by an s2c 0x00E with only SendFlg 0x01 set (model 2712 to 1534 and back): vanish gap and spawn shimmer (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-fk50.113",
-   "evidence": "docs/world-render-retrial-observations-20261221.json | artifacts/implement-1462-w3/ | Kuluu main 12f806bd5 build (sha256 a21ebb11add18c98), reference 4cb22de1 baseline game 30261102_0, implement-1462-w3 2026-12-21 (local slot 0, synthetic provider, not LSB-produced behaviour)",
+   "evidence": "docs/world-render-retrial-observations-20261221.json | reference half: artifacts/implement-1462-w3/ (pin 4cb22de1, baseline game 30261102_0) | artifacts/implement-1462-w6/fk50-113/ | Kuluu 78234c0de, implement-1462-w6 2026-12-21, Kuluu-only re-trial against the stored reference half (local slot 1, synthetic provider, not LSB-produced behaviour)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Paired re-trial: SendFlg 0x01 confirmed on arrival. Warm change: reference actor and nameplate gone one frame (0.03 s), Kuluu gone 0.80 to 0.81 s. First load: reference gone 0.90 s. So the reference gap is model load time and Kuluu's fixed 0.8 s is the cause. Fade reference 0.50 to 0.53 s, Kuluu 0.28 to 0.47 s. No cyan shimmer on either client."
+   "reason_class": "intentional",
+   "reason": "Warm change matches: old model gone, new one faint on the next frame, fade 0.52 s against 0.50 to 0.53 s; no shimmer in either client. The first load of a model differs only by load time: the Kuluu body is absent about 0.07 s, the reference 0.90 s. Coordinator decision (implement-1462, 2026-12-21): Kuluu adds no artificial delay to copy a slower load.",
+   "intent": "remaster-presentation"
   },
   {
    "family": "world-render",
@@ -9868,10 +9869,9 @@
    "bead": "kuluu-next-w7r7.116",
    "identity": "november",
    "scenario": "Monster family selh (model 3094) (group 764): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/world-render-retrial-observations-20261221.json | artifacts/implement-1462-w3/ | Kuluu main 12f806bd5 build (sha256 a21ebb11add18c98), reference 4cb22de1 baseline game 30261102_0, implement-1462-w3 2026-12-21 (local slot 0 synmob, synthetic provider, not LSB-produced behaviour)",
-   "reason": "Paired re-trial: btl0 loop 2.16 s reference, 2.32 s Kuluu (0.93); at00 2.67 against 2.58 s; btl0 between attacks 1.36 against 1.43 s; wing colour alike. The stored 5.14 s was not a loop period. Death differs: the reference keeps the playing clip (btl0 or at00 held) until removal at 19 s; Kuluu switches to idl0 0.8 s after the kill.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/world-render-retrial-observations-20261221.json | reference half: artifacts/implement-1462-w3/ (pin 4cb22de1, baseline game 30261102_0) | artifacts/implement-1462-w6/w7r7-116/ | Kuluu 78234c0de, implement-1462-w6 2026-12-21, Kuluu-only re-trial against the stored reference half (local slot 1 synmob, synthetic provider, not LSB-produced behaviour)",
+   "reason": "btl0 loop 2.32 s against 2.16 s (0.93), at00 2.58 against 2.67 s, btl0 between attacks 1.43 against 1.36 s, wing colour alike. The one difference, the idl0 switch at death, is fixed: btl0 and at00 now stay as in the reference.",
    "needs": [
     "kuluu-next-w7r7.44"
    ]
@@ -9881,10 +9881,9 @@
    "bead": "kuluu-next-w7r7.116",
    "identity": "november",
    "scenario": "Monster family selh (model 3094) (group 764): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/world-render-retrial-observations-20261221.json | artifacts/implement-1462-w3/ | Kuluu main 12f806bd5 build (sha256 a21ebb11add18c98), reference 4cb22de1 baseline game 30261102_0, implement-1462-w3 2026-12-21 (local slot 0 synmob, two kills, synthetic provider, not LSB-produced behaviour)",
-   "reason": "Paired re-trial, two kills: the reference plays no death clip and keeps the playing motion (btl0 loops, or at00 holds its last frame) until removal about 19 s after setHP 0. Kuluu switches to idl0 0.8 s after the kill and loops it. Kuluu removal and nameplate end were not re-measured.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/world-render-retrial-observations-20261221.json | reference half: artifacts/implement-1462-w3/ (pin 4cb22de1, baseline game 30261102_0) | artifacts/implement-1462-w6/w7r7-116/ (kul-at00.json, kul-btl0.json, removal.json) | Kuluu 78234c0de, implement-1462-w6 2026-12-21, Kuluu-only re-trial against the stored reference half (local slot 1 synmob, synthetic provider, not LSB-produced behaviour)",
+   "reason": "Model 3094 ships no death clip. Kuluu now keeps the motion the mob dies in: btl0 loops, and a swing at00 holds its last frame. Body and nameplate end 19.19 s after setHP 0, reference about 19 s."
   },
   {
    "family": "world-render",
@@ -15940,6 +15939,16 @@
    "needs": [
     "kuluu-next-w7r7.44"
    ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family huf (model 228) (group 89): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 228, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
+   "reason_class": null
   }
  ]
 }

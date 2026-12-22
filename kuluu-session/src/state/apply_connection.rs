@@ -299,7 +299,8 @@ impl SessionState {
             | AgentEvent::BlueMagicContextStarted { .. }
             | AgentEvent::BlueMagicContextEnded { .. }
             | AgentEvent::ZoneLineEntered { .. }
-            | AgentEvent::ZoneLineRefused => false,
+            | AgentEvent::ZoneLineRefused
+            | AgentEvent::GmTellPrompt { .. } => false,
             AgentEvent::VoyageSynced { voyage } => {
                 self.voyage = Some(*voyage);
                 true
