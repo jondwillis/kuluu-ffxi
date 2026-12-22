@@ -257,6 +257,7 @@ pub use self_chat::*;
 // v162: ViewerEvent::StyleLockSet - the Style Lock mode of an s2c 0x11B.
 // v163: SceneSnapshot.roe_active_log_arrivals - the count of s2c 0x111 arrivals.
 // v164: ViewerEvent::SynthesisEffectStarted - a crafter's element effect (s2c 0x030).
+// v166: CutsceneCue::PresentationKeep - opcode 0x30 keeps the screen colour past the event end.
 // v165: CharFlags.special_spawn - the 0x0E Flags3 special spawn bit (an avatar's `spop` arrival).
 pub const PROTOCOL_VERSION: u32 = 166;
 
@@ -5532,7 +5533,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 165;
+        const VERSION: u32 = 166;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
