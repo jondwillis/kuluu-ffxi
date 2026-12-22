@@ -1155,7 +1155,7 @@
    "family": "lobby",
    "scenario": "Create Character: name taken (code 313) shows FFXI-3313 'That name is taken. Choose a different one.' with one OK and returns to the name entry with the name kept",
    "status": "matched",
-   "reason": "Paired 2026-12-21 (implement-3471-w236, pin 4cb22de). Reference: progress box, then centred box 'Error code: FFXI-3313 / That name is taken. Choose a different one.' with one OK, then the name stage with the typed name kept. Kuluu build 64e16ecab: the 'Checking name and Gold World Pass.' line first (held 0.6 s), then the same two lines and single OK, OK returns to the form with the name kept. The error table entries for 313 and 322 hold other wording; the live box is the authority.",
+   "reason": "Paired 2026-12-21 (implement-3471-w236, pin 4cb22de). Reference: framed progress box 'Checking name and Gold World Pass.', then centred box 'Error code: FFXI-3313 / That name is taken. Choose a different one.' with one OK, then the name stage with the typed name kept. Kuluu build 377b884a6: the same line in the shared lobby panel (s1_kuluu.png, no progress bar), held 0.6 s, then the same two lines and single OK; OK returns to the form with the name kept. The error table entries for 313 and 322 hold other wording; the live box is the authority.",
    "bead": "kuluu-next-7m8.27.11",
    "evidence": "artifacts/implement-3471-w236/a07b3_ref.png a08after_ref.png vs k22_kuluu.png k23_kuluu.png (Kuluu build 15b78418a)",
    "identity": "november"

@@ -707,6 +707,7 @@ pub(super) fn poll_char_create_system(
     check_start: Option<Res<CharCreateCheckStart>>,
     time: Res<Time<Real>>,
     mut status: Query<&mut Text, With<CharCreateStatusText>>,
+    mut fill: Query<&mut Node, With<CharCreateProgressFill>>,
     mut next_state: ResMut<NextState<LauncherState>>,
     mut err: ResMut<CharCreateError>,
     creds: Res<Credentials>,
@@ -779,6 +780,9 @@ pub(super) fn poll_char_create_system(
             for mut text in &mut status {
                 text.0 = line.clone();
             }
+            for mut node in &mut fill {
+                node.width = Val::Percent(100.0);
+            }
             commands.insert_resource(CharCreateAcquiring {
                 ends_at: time.elapsed_secs_f64() + ACQUIRE_HOLD_SECS,
                 created_name,
@@ -811,31 +815,66 @@ pub(super) fn spawn_char_create_ui(
         "Checking name and Gold World Pass.",
     );
     commands
-        .spawn((
-            CharCreateUiRoot,
-            Node {
-                width: Val::Percent(100.0),
-                height: Val::Percent(100.0),
-                flex_direction: FlexDirection::Column,
-                justify_content: JustifyContent::Center,
-                align_items: AlignItems::Center,
-                row_gap: Val::Px(20.0),
-                ..default()
-            },
-            BackgroundColor(crate::view_native::widgets::SCREEN_BG),
-        ))
-        .with_children(|parent| {
-            parent.spawn((
-                CharCreateStatusText,
-                Text::new(progress),
-                TextFont {
-                    font_size: 20.0.into(),
-                    ..default()
-                },
-                TextColor(crate::view_native::widgets::ACCENT_CYAN),
-            ));
+        .spawn((CharCreateUiRoot, super::common::screen_root()))
+        .with_children(|root| {
+            super::common::spawn_panel(root, PROGRESS_BOX_WIDTH_PX, |panel| {
+                panel.spawn((
+                    CharCreateStatusText,
+                    Text::new(progress),
+                    TextLayout {
+                        justify: Justify::Center,
+                        ..default()
+                    },
+                    TextFont {
+                        font_size: 15.0.into(),
+                        ..default()
+                    },
+                    bevy::feathers::theme::ThemedText,
+                ));
+                panel
+                    .spawn((
+                        Node {
+                            width: px(PROGRESS_BAR_WIDTH_PX),
+                            height: px(PROGRESS_BAR_HEIGHT_PX),
+                            align_self: AlignSelf::Center,
+                            ..default()
+                        },
+                        BackgroundColor(PROGRESS_FILL.with_alpha(PROGRESS_TRACK_ALPHA)),
+                    ))
+                    .with_children(|bar| {
+                        bar.spawn((
+                            CharCreateProgressFill,
+                            Node {
+                                width: Val::Percent(CHECK_BAR_FILL * 100.0),
+                                height: Val::Percent(100.0),
+                                ..default()
+                            },
+                            BackgroundColor(PROGRESS_FILL),
+                        ));
+                    });
+            });
         });
 }
+
+/// The filled part of the progress bar under the line.
+#[derive(Component)]
+pub(super) struct CharCreateProgressFill;
+
+/// Bar geometry read off the reference frame a07b1: about 270 x 15 px on a
+/// 1280 x 720 frame, centred under the line.
+const PROGRESS_BAR_WIDTH_PX: f32 = 270.0;
+const PROGRESS_BAR_HEIGHT_PX: f32 = 15.0;
+const PROGRESS_FILL: Color = crate::view_native::widgets::BODY_TEXT;
+const PROGRESS_TRACK_ALPHA: f32 = 0.25;
+
+/// Fill of the bar in the one name-check frame the reference gave (a07b1,
+/// about 85%). How it advances is unobserved; the "Acquiring character
+/// list." frame (h77) shows it full.
+const CHECK_BAR_FILL: f32 = 0.85;
+
+/// Width of the framed progress box, the same as the lobby notice box
+/// (the reference's box spans about 40% of a 1280 px frame).
+const PROGRESS_BOX_WIDTH_PX: f32 = 540.0;
 
 pub(super) fn despawn_char_create_ui(
     mut commands: Commands,
@@ -1332,5 +1371,45 @@ mod char_create_hold_tests {
             *app.world().resource::<State<LauncherState>>().get(),
             LauncherState::CharCreateError
         );
+    }
+
+    #[test]
+    fn the_progress_line_sits_in_the_lobby_panel_over_the_scene() {
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .add_systems(Update, spawn_char_create_ui);
+        app.update();
+        let world = app.world_mut();
+        let text = world
+            .query_filtered::<Entity, With<CharCreateStatusText>>()
+            .single(world)
+            .expect("one status line");
+        let root = world
+            .query_filtered::<Entity, With<CharCreateUiRoot>>()
+            .single(world)
+            .expect("one root");
+        assert!(
+            world
+                .get::<BackgroundColor>(root)
+                .is_none_or(|bg| bg.0.alpha() == 0.0),
+            "the scene stays visible behind the box"
+        );
+        let mut depth = 0;
+        let mut at = text;
+        while let Some(parent) = world.get::<ChildOf>(at) {
+            depth += 1;
+            at = parent.parent();
+        }
+        assert!(depth >= 2, "the line is inside a panel, not on the root");
+        assert_eq!(at, root);
+        assert_eq!(
+            world.get::<TextLayout>(text).map(|l| l.justify),
+            Some(Justify::Center)
+        );
+        let fill = world
+            .query_filtered::<&Node, With<CharCreateProgressFill>>()
+            .single(world)
+            .expect("one bar fill");
+        assert_eq!(fill.width, Val::Percent(CHECK_BAR_FILL * 100.0));
     }
 }
