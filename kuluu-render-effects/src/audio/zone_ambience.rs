@@ -253,10 +253,12 @@ mod tests {
         );
     }
 
-    // The zone-in positions of the survey-61fc w18 paired run, in snapshot
-    // coordinates (horizontal y, height z).
+    // The zone-in positions of the survey-61fc w18 paired run, then the places
+    // read for the ground shadow rule
+    // (docs/actor-ground-shadow-place-code-rule-implement-1462-w43-20261222.json),
+    // in snapshot coordinates (horizontal y, height z).
     #[test]
-    fn real_dat_zone_in_positions_carry_the_reference_place_codes() {
+    fn real_dat_positions_carry_the_reference_place_codes() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             eprintln!("skipping: no FFXI install");
             return;
@@ -265,6 +267,10 @@ mod tests {
         let cases = [
             ("West Ronfaure", 100, (-126.0, 273.0, -62.0), true),
             ("Southern San d'Oria", 230, (159.0, 158.7, -2.0), false),
+            ("Port San d'Oria arcade", 232, (66.0, -121.0, -16.0), true),
+            ("Port San d'Oria dock", 232, (2.0, -68.0, -4.0), false),
+            ("Lower Jeuno", 245, (-40.0, -65.0, 0.0), false),
+            ("Leathercraft guild", 230, (-185.4, 18.4, -8.8), false),
         ];
         for (name, zone, (x, y, z), want) in cases {
             let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(zone).expect("zone DAT");
