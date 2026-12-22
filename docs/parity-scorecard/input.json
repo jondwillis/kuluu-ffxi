@@ -136,22 +136,20 @@
   {
    "family": "input",
    "scenario": "Compact 2: Numpad 9 and Numpad 3 zoom the camera in and out",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.14",
-   "evidence": "docs/config-client-local-paired-observations-20261128.json case keyboard-zoom; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "artifacts/survey-8409-c/ref1 (reference, case keyboard-zoom); artifacts/implement-b978-w18/ (Kuluu 01f8cb519, camera view_focal readback recorded on kuluu-next-n2df.14)",
    "identity": "november",
-   "reason": "Reference: PageUp, Numpad 9 and Period zoom in; PageDown, Numpad 3 and Comma zoom out. Kuluu: Numpad 9 and Numpad 3 do nothing.",
-   "reason_class": "needs-fix"
+   "reason": "Live key-drive on main 01f8cb519 (2026-12-22): Numpad9 and Period zoom in, Numpad3 and Comma zoom out, PageUp in and PageDown out, as in the stored reference run."
   },
   {
    "family": "input",
    "scenario": "Compact 2: H locks on when a target is set and heals only without a target",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.14",
-   "evidence": "docs/config-client-local-paired-observations-20261128.json case compact2-h; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "artifacts/survey-8409-c/ref1 (reference, case compact2-h); artifacts/implement-b978-w18/h_locked_kuluu.png and h_rest_kuluu.png (Kuluu 01f8cb519)",
    "identity": "november",
-   "reason": "Reference: H with a target toggles lock-on; H without a target heals. Kuluu: H with a target heals.",
-   "reason_class": "needs-fix"
+   "reason": "Live key-drive on main 01f8cb519 (2026-12-22): H with a target locks on, a second H unlocks, H with no target starts healing (status 33), as in the stored reference run."
   },
   {
    "family": "input",
@@ -903,8 +901,8 @@
    "scenario": "Attack key or /attack on a monster about 11 to 12 yalms away engages and prints 'is out of range.'; from 30 yalms it prints 'is too far away.' and stays out",
    "status": "matched",
    "reason": "Scenario text corrected 2026-12-21: the reference has no local range limit and sends the attack at any distance. Paired at 11 and 31 yalms on a pinned Forest Hare (implement-b978-w15, main 01f8cb519, shared server): same engage, same lines. The earlier 'too far away' at 11 to 21 yalms did not reproduce.",
-   "bead": "kuluu-next-n2df.23",
-   "evidence": "docs/attack-range-reference-observations-20261221.json; artifacts/implement-b978-w15/attack",
+   "bead": "kuluu-next-n2df.25",
+   "evidence": "docs/attack-range-reference-observations-20261221.json; artifacts/implement-b978-w15/attack/ (reference); artifacts/implement-b978-w18/far31_kuluu.png and near11_kuluu.png (Kuluu with the local range refusal removed, kuluu-next-n2df.25: server line once in mode 122 at 31 yalms, engaged with 'is out of range.' at 11)",
    "identity": "november"
   }
  ]

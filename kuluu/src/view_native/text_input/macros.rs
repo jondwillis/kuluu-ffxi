@@ -137,7 +137,6 @@ fn macro_list_confirm_system(
     mut claims: ResMut<WorldKeyClaims>,
     mut library: ResMut<MacroLibrary>,
 ) {
-    let chord_text_suppressed = super::chord_text_suppressed(events.held.as_deref());
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
         .keyboard
@@ -160,7 +159,7 @@ fn macro_list_confirm_system(
             stack,
             &dynamic,
             &mut library,
-            chord_text_suppressed,
+            super::chord_text_suppressed(events.held.as_deref(), &key),
         ) == MacroKey::Claimed
         {
             claims.claim(&key);
@@ -573,7 +572,6 @@ fn macro_edit_input_system(
     mut focus: ResMut<MacroOptionsFocus>,
     mut clipboard: ResMut<MacroClipboard>,
 ) {
-    let chord_text_suppressed = super::chord_text_suppressed(events.held.as_deref());
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
         .keyboard
@@ -614,7 +612,7 @@ fn macro_edit_input_system(
                 &bindings,
                 &mut draft,
                 field,
-                chord_text_suppressed,
+                super::chord_text_suppressed(events.held.as_deref(), &key),
                 |next| move_to(&mut mode, next),
             );
             continue;

@@ -328,13 +328,26 @@ pub struct KeyEventStreams<'w, 's> {
     pub held: Option<Res<'w, ButtonInput<KeyCode>>>,
 }
 
-/// Whether a held Ctrl turns the key into a chord rather than typed text.
+/// Whether a held Ctrl or Alt turns `key` into a chord rather than typed text.
 ///
-/// The reference leaves a chat draft unchanged under Ctrl+V, Ctrl+A and Ctrl+C, and a Ctrl chord
-/// types nothing in the macro line editor (docs/macro-chat-draft-survey-8d0c-w135-20261209.json).
-pub(super) fn chord_text_suppressed(held: Option<&ButtonInput<KeyCode>>) -> bool {
+/// The reference leaves a chat draft unchanged under Ctrl+V, Ctrl+A, Ctrl+C and Alt+V, and a Ctrl
+/// chord types nothing in the macro line editor
+/// (docs/macro-chat-draft-survey-8d0c-w135-20261209.json). Right Alt is AltGr on international
+/// layouts, so it types. Left Alt keeps non-ASCII text, which is a composed character (macOS
+/// Option) rather than the chord's letter.
+pub(super) fn chord_text_suppressed(held: Option<&ButtonInput<KeyCode>>, key: &Key) -> bool {
     held.is_some_and(|keys| {
-        keys.pressed(KeyCode::ControlLeft) || keys.pressed(KeyCode::ControlRight)
+        if keys.pressed(KeyCode::AltRight) {
+            return false;
+        }
+        if keys.pressed(KeyCode::ControlLeft) || keys.pressed(KeyCode::ControlRight) {
+            return true;
+        }
+        keys.pressed(KeyCode::AltLeft)
+            && match key {
+                Key::Character(text) => text.is_ascii(),
+                _ => true,
+            }
     })
 }
 
@@ -2121,16 +2134,15 @@ fn handle_sub_target_key(
                 push_system_chat_line(scene_state, "Unable to see any qualified targets.".into());
                 return None;
             };
-            if state.action == SubTargetAction::PickSub {
-                if let Some(line) = crate::view_native::engage::rejection_line(
+            if state.action == SubTargetAction::PickSub
+                && crate::view_native::engage::claimed_by_other(
                     ent,
-                    scene_state.snapshot.self_pos.pos,
                     scene_state.snapshot.self_char_id,
                     &scene_state.snapshot.party,
-                ) {
-                    push_system_chat_line(scene_state, line);
-                    return None;
-                }
+                )
+            {
+                push_system_chat_line(scene_state, crate::view_native::engage::CLAIMED_LINE.into());
+                return None;
             }
             if let Err(err) = cmd_tx.try_send(AgentCommand::Action {
                 target_id: id,
@@ -4946,10 +4958,10 @@ mod sub_target_pick_tests {
         assert!(st.pending_since.is_some());
     }
 
-    /// The candidate sits inside the sub-target range, beyond the engage
-    /// range: the local pre-check refuses and no command leaves the client.
+    /// The candidate sits inside the sub-target range, beyond the server's
+    /// engage range: the switch is sent and the server answers.
     #[test]
-    fn pick_sub_confirm_refuses_a_mob_beyond_the_engage_range() {
+    fn pick_sub_confirm_sends_a_mob_beyond_thirty_yalms() {
         let far_id: u32 = 0x0200_0003;
         let mut scene = battle_scene();
         scene
@@ -4969,7 +4981,7 @@ mod sub_target_pick_tests {
         st.candidate = Some(far_id);
         let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
         let entities = scene.snapshot.entities.clone();
-        let next = handle_sub_target_key(
+        handle_sub_target_key(
             &Key::Enter,
             &Bindings::default(),
             &mut st,
@@ -4979,18 +4991,14 @@ mod sub_target_pick_tests {
             None,
             &mut Target::default(),
         );
-        assert!(
-            next.is_none(),
-            "a locally refused switch must keep the cursor up for the next candidate: {next:?}"
-        );
-        assert!(
-            cmd_rx.try_recv().is_err(),
-            "no command may leave the client for a doomed switch"
-        );
-        assert_eq!(
-            st.pending_switch, None,
-            "a refused candidate must not arm the wait"
-        );
+        assert!(matches!(
+            cmd_rx.try_recv(),
+            Ok(AgentCommand::Action {
+                target_id,
+                kind: ActionKind::ChangeTarget,
+                ..
+            }) if target_id == far_id
+        ));
     }
 
     /// Enemy pets are valid Switch Target candidates, friendly pets are not,
