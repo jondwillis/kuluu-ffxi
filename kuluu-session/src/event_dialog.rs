@@ -361,6 +361,12 @@ pub struct DialogSession {
     /// Per-zone dialog-numbering skew between the server and this install,
     /// learned from the messages themselves.
     skew: std::collections::HashMap<u16, ZoneTextSkew>,
+    /// Whether the install numbers zone text as the server does, judged once
+    /// at [`NUMBERING_ANCHOR_ZONE`] for zones with no landmark of their own.
+    anchor_numbering: Option<bool>,
+    /// The number table that zone text reads. s2c 0x05C writes it; a zone
+    /// message overrides the slots that its packet carries.
+    zone_nums: [i32; ZONE_NUM_SLOTS],
     /// The last-observed liveness tuple `(park, exec pointer, progress stamp)`
     /// and the instant it was first seen: a stall is the same tuple held
     /// across the park-specific grace.
@@ -425,6 +431,8 @@ impl DialogSession {
             walk_pacer: Default::default(),
             chocobet_refresh: None,
             skew: std::collections::HashMap::new(),
+            anchor_numbering: None,
+            zone_nums: [0; ZONE_NUM_SLOTS],
             liveness: None,
             registration_result: None,
             registration_update_acked: false,
@@ -1115,9 +1123,10 @@ impl DialogSession {
 
     /// s2c PENDINGNUM's num[8] into the VM's Work_Zone from index 2, where the
     /// event system reads its loop conditions; lands before the next step even
-    /// while a tag is held (research/XiPackets/world/server/0x005C). No-op when
-    /// no VM event runs.
+    /// while a tag is held (research/XiPackets/world/server/0x005C). The zone
+    /// text number table takes the values with or without an event.
     pub fn apply_pending_num(&mut self, num: &[i32; 8]) {
+        self.zone_nums = *num;
         if let Some(runner) = self.runner.as_mut() {
             runner.apply_pending_num(num);
         }
@@ -1740,11 +1749,30 @@ impl DialogSession {
         self.published_dialogs.clear();
         self.cues.clear();
         self.scene_actions.clear();
+        self.clear_zone_nums();
         self.finish();
+    }
+
+    /// Zero the zone text number table, at an event end or a zone change.
+    pub fn clear_zone_nums(&mut self) {
+        self.zone_nums = [0; ZONE_NUM_SLOTS];
+    }
+
+    /// The values that the number codes of a zone message read: the number
+    /// table with the packet's `nums` over its first slots, and zero in every
+    /// slot past the table.
+    pub fn zone_print_nums(&self, nums: &[i32]) -> Vec<i32> {
+        let mut out = vec![0; ffxi_dat::dmsg::MAX_PARAM_SLOT as usize + 1];
+        out[..ZONE_NUM_SLOTS].copy_from_slice(&self.zone_nums);
+        for (slot, &value) in out.iter_mut().zip(nums) {
+            *slot = value;
+        }
+        out
     }
 
     fn finish(&mut self) {
         if self.active.is_some() {
+            self.clear_zone_nums();
             if let Some(runner) = &self.runner {
                 self.cancel_enable = runner.cancel_enable();
             }
@@ -1853,18 +1881,38 @@ impl DialogSession {
         &self.item_wording
     }
 
-    /// [`Self::zone_text`] restricted to printable lines, reconciling the
-    /// client-era skew between the server's dialog numbering and this install's
-    /// ([`ZoneTextSkew`]). An entry carrying a Selection control code is a menu
-    /// — prompt plus options — which retail drives through the event VM; a menu
-    /// entry is not a chat line, and returning `None` keeps the caller's
-    /// placeholder.
+    /// The chat line a TALKNUM-family `mes_num` prints, with its log mode.
+    /// On an install that numbers zone text as the server does, `mes_num`
+    /// names the entry, whatever the packet parameters are
+    /// (docs/ballista-survey-131d-w118-20261205.json). A menu entry prints its
+    /// prompt and options as lines. On another client era, see
+    /// [`Self::skewed_chat_index`].
     pub fn zone_chat_text(
         &mut self,
         zone: u16,
         mes_num: u16,
         nums: &[i32],
     ) -> Option<(String, Option<u8>)> {
+        let index = if self.numbers_like_server(zone) {
+            usize::from(mes_num)
+        } else {
+            self.skewed_chat_index(zone, mes_num, nums)?
+        };
+        self.ensure_strings(zone);
+        let dat = self.strings.as_ref()?;
+        let selection = format!("{{{}}}", ffxi_dat::dmsg::MARKER_SELECTION);
+        let text = dat.text(index)?.replace(&selection, "");
+        let nums = &self.zone_print_nums(nums);
+        let text = substitute_weather_names(text, nums, &self.item_wording);
+        let text = substitute_event_names(text, nums, &self.item_wording);
+        let text = substitute_mission_names(text, nums, &self.item_wording);
+        Some((text, dat.log_mode(index)))
+    }
+
+    /// The entry `mes_num` means on an install of another client era than the
+    /// server's ([`ZoneTextSkew`]). `None` for a menu entry, which the shape
+    /// search cannot tell from a wrong guess.
+    fn skewed_chat_index(&mut self, zone: u16, mes_num: u16, nums: &[i32]) -> Option<usize> {
         self.ensure_strings(zone);
         let dat = self.strings.as_ref()?;
         let shape = |index: usize| {
@@ -1915,10 +1963,41 @@ impl DialogSession {
             );
             return None;
         }
-        let text = substitute_weather_names(dat.text(index)?, nums, &self.item_wording);
-        let text = substitute_event_names(text, nums, &self.item_wording);
-        let text = substitute_mission_names(text, nums, &self.item_wording);
-        Some((text, dat.log_mode(index)))
+        Some(index)
+    }
+
+    /// Whether this install holds `zone`'s text at the indices the server
+    /// sends. The fishing block is the landmark: the vendored server's base
+    /// for the zone, or for [`NUMBERING_ANCHOR_ZONE`] when the zone has none.
+    fn numbers_like_server(&mut self, zone: u16) -> bool {
+        if let Some(pin) = ffxi_proto::fishing_messages::zone_offset(zone) {
+            if let Some(found) = self.fishing_base(zone) {
+                return found == pin;
+            }
+        }
+        if let Some(verdict) = self.anchor_numbering {
+            return verdict;
+        }
+        let anchor = load_strings_for(self.dat_root.as_deref(), NUMBERING_ANCHOR_ZONE, None);
+        let verdict = anchor.as_ref().and_then(find_fishing_block)
+            == ffxi_proto::fishing_messages::zone_offset(NUMBERING_ANCHOR_ZONE);
+        self.anchor_numbering = Some(verdict);
+        verdict
+    }
+
+    /// Where the install's dialog DAT for `zone` holds its fishing block.
+    fn fishing_base(&mut self, zone: u16) -> Option<u16> {
+        self.ensure_strings(zone);
+        let era = self.fishing.entry(zone).or_default();
+        if let Some(found) = era.install_base {
+            return found;
+        }
+        let found = self.strings.as_ref().and_then(find_fishing_block);
+        if found.is_none() {
+            tracing::debug!(zone, "no fishing block landmarks in the zone dialog DAT");
+        }
+        era.install_base = Some(found);
+        found
     }
 
     /// Resolve a TALKNUM-family message as a fishing line, reconciling the
@@ -1935,23 +2014,7 @@ impl DialogSession {
         let Some(pin_base) = ffxi_proto::fishing_messages::zone_offset(zone) else {
             return FishingChat::NotFishing;
         };
-        self.ensure_strings(zone);
-        let era = self.fishing.entry(zone).or_default();
-        let install_base = match era.install_base {
-            Some(found) => found,
-            None => {
-                let found = self.strings.as_ref().and_then(find_fishing_block);
-                if found.is_none() {
-                    tracing::debug!(
-                        zone,
-                        "no fishing block landmarks in the zone dialog DAT; era \
-                         reconciliation disabled for this zone"
-                    );
-                }
-                era.install_base = Some(found);
-                found
-            }
-        };
+        let install_base = self.fishing_base(zone);
         let Some(install_base) = install_base else {
             return FishingChat::NotFishing;
         };
@@ -2806,6 +2869,13 @@ enum ServerBase {
 /// origin/base at 30260904_1 matches retail-2026-09 exactly); an older LSB
 /// fork sat 26 from horizonxi-2023.
 pub const MAX_ERA_SKEW: u16 = 96;
+
+/// West Ronfaure: the zone whose fishing block tells the install's numbering
+/// apart for zones that have no block.
+const NUMBERING_ANCHOR_ZONE: u16 = 100;
+
+/// Slots of the number table that zone text reads.
+const ZONE_NUM_SLOTS: usize = 8;
 
 /// How far this install's dialog numbering sits from the numbering the server
 /// speaks, learned per zone from the messages themselves.
@@ -3733,7 +3803,10 @@ impl ItemWording {
     /// The article and in-text name the install writes for a key item
     /// ("a", "chocobo license").
     fn articled_key_item(&self, key_item_id: u16) -> Option<(&'static str, String)> {
-        let row = self.key_item_table().get(key_item_id)?;
+        let row = self
+            .key_item_table()
+            .get(key_item_id)
+            .filter(|_| key_item_id != 0)?;
         Some((row.article()?, row.name.clone()))
     }
 
@@ -3809,18 +3882,25 @@ impl ItemWording {
     }
 
     fn log_name(&self, item_id: u16) -> Option<String> {
-        let name = self.table()?.lookup(item_id)?.log_name;
-        // Unused item 0 carries a lone "." in the DAT; it is not a name.
-        name.chars().any(char::is_alphanumeric).then_some(name)
+        // Id 0 names no item, though the DAT row carries a lone ".". Other
+        // ids print that "." as the reference does (items 11 and 44,
+        // docs/ballista-survey-131d-w118-20261205.json).
+        let name = self
+            .table()?
+            .lookup(item_id)
+            .filter(|_| item_id != 0)?
+            .log_name;
+        (!name.is_empty()).then_some(name)
     }
 
     /// The install's plural log name for an item ("pickaxes"), else its
-    /// singular slot name. Item 0's lone "." plural is not a name.
+    /// singular slot name. Id 0 names no item.
     fn plural_name(&self, item_id: u16) -> Option<String> {
         self.table()?
             .lookup(item_id)
+            .filter(|_| item_id != 0)
             .map(|item| item.log_name_plural)
-            .filter(|name| name.chars().any(char::is_alphanumeric))
+            .filter(|name| !name.is_empty())
             .or_else(|| self.slot_name(item_id))
     }
 
@@ -3832,6 +3912,9 @@ impl ItemWording {
     /// The name a plain item slot prints: the install's log name, else the
     /// built-in display name.
     fn slot_name(&self, item_id: u16) -> Option<String> {
+        if item_id == 0 {
+            return None;
+        }
         self.log_name(item_id)
             .or_else(|| ffxi_vocab::item_names::lookup(item_id).map(str::to_string))
     }

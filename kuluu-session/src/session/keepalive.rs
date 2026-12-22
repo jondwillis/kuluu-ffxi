@@ -1771,6 +1771,7 @@ impl<'a> Keepalive<'a> {
                 self.cursor_target_index = 0;
                 self.dialog_session
                     .set_zone_sub_no(login.zone_no, login.zone_sub_no);
+                self.dialog_session.clear_zone_nums();
             }
         }
         if is_zone_change_denial(&sub) {

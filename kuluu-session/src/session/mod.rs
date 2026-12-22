@@ -2107,8 +2107,14 @@ fn emit_zone_message_chat(
                 })
                 .flatten(),
             actor: t.actor_name(),
-            // Retail addresses both parameter banks through one index space.
-            nums: t.num1.iter().chain(t.num2.iter()).copied().collect(),
+            // Slots 4-7 come from +0x60..+0x6C; the reference does not read
+            // +0x50..+0x5F (docs/ballista-num47-survey-131d-w138-20261205.json).
+            nums: t
+                .num1
+                .iter()
+                .chain(&t.num2[t.num1.len()..])
+                .copied()
+                .collect(),
             chat_mode: t.chat_mode(),
         }),
         s2c::TALKNUMNAME => decode::TalkNumName::decode(body).map(|t| ZoneMessage {
@@ -2167,9 +2173,11 @@ fn emit_zone_message_chat(
                 let _ = event_tx.send(AgentEvent::FishHookedSize { size });
             }
             let zone_text = zone_text.map(|text| dialog_session.apply_basic_message_gil(text));
+            let print_nums = dialog_session.zone_print_nums(&msg.nums);
             let _ = event_tx.send(AgentEvent::ChatLine {
                 line: zone_message_chat_line(
                     &msg,
+                    &print_nums,
                     zone_text,
                     zone_channel,
                     dialog_session.player(),
@@ -2210,6 +2218,7 @@ fn fish_size_of_offset(offset: u8) -> Option<crate::state::FishSize> {
 /// hides that channel; the developer HUD shows it.
 fn zone_message_chat_line(
     msg: &ZoneMessage,
+    nums: &[i32],
     zone_text: Option<String>,
     channel: ChatChannel,
     player: &crate::event_dialog::DialogPlayer,
@@ -2240,21 +2249,22 @@ fn zone_message_chat_line(
             crate::event_dialog::substitute_text_params(
                 crate::event_dialog::substitute_names(
                     crate::event_dialog::substitute_line_string(
-                        ffxi_event::clean_display(&raw, &msg.nums),
+                        ffxi_event::clean_display(&raw, nums),
                         msg.actor.as_deref(),
                     ),
                     player,
                     speaker.as_deref(),
                 ),
-                msg.actor.as_deref(),
+                // A string slot that no packet filled prints nothing.
+                Some(msg.actor.as_deref().unwrap_or_default()),
             ),
-            &msg.nums,
+            nums,
         ),
-        &msg.nums,
+        nums,
         items,
     );
     let mut spans: Vec<crate::state::ChatSpan> =
-        crate::event_dialog::spanned_entity_names(&substituted, &msg.nums, items)
+        crate::event_dialog::spanned_entity_names(&substituted, nums, items)
             .into_iter()
             .map(|s| crate::state::ChatSpan {
                 text: s.text,
