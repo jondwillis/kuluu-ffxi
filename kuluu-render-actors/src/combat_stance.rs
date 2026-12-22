@@ -1655,6 +1655,10 @@ static GROUND_OFF_MESH_SEEN: OnceLock<Mutex<std::collections::HashSet<u32>>> = O
 /// (`docs/remote-actor-grounding-observations.md`). The floor comes from
 /// `ground_remote` with the zone's window.
 ///
+/// The same query gives the floor normal that the render actors align their roots to
+/// (`ffxi_actor::ground_tilt`). The local player, and an actor a cutscene holds the transform of,
+/// get only that normal, and only while their root follows the floor.
+///
 /// Runs every frame on the RENDERED (x,z) so the model rides the slope during interpolation; no
 /// history, no distance test, no snap constant: the SnapBand bands own the jump decision already.
 /// Self is unchanged. The 0x45 Info movement byte from the loaded model gates it: Flying keeps
@@ -1672,7 +1676,8 @@ pub fn ground_remote_movers_system(
     cutscene: Res<crate::cutscene_actor_state::CutsceneActorState>,
     mut q: Query<(Entity, &WorldEntity, &mut Transform), Without<IsSelf>>,
     q_children: Query<&Children>,
-    q_render: Query<&crate::ffxi_actor_render::FfxiRenderActor>,
+    mut q_render: Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
+    q_self: Query<(Entity, &WorldEntity, &Transform), With<IsSelf>>,
     q_dead: Query<(), With<crate::defeat_latch::DeadFromAction>>,
     mut trajectories: Option<ResMut<crate::npc_arrival_timing::NpcArrivalTrajectories>>,
     table: Option<Res<kuluu_render_core::entity_table::EntityTable>>,
@@ -1682,6 +1687,20 @@ pub fn ground_remote_movers_system(
     let window = kuluu_render_gfx::dat_mzb::RemoteGroundWindow::for_zone(
         scene.as_ref().and_then(|scene| scene.snapshot.zone_id),
     );
+    let held_by_event = |id: u32| {
+        scene
+            .as_ref()
+            .is_some_and(|scene| scene.snapshot.event_actor_flags_of(id).floor_snap_hold)
+    };
+    for (entity, world, transform) in &q_self {
+        sample_floor_under(
+            &collision,
+            transform.translation,
+            held_by_event(world.id),
+            q_children.get(entity).ok(),
+            &mut q_render,
+        );
+    }
     for (entity, world, mut transform) in &mut q {
         if !matches!(
             world.kind,
@@ -1690,6 +1709,13 @@ pub fn ground_remote_movers_system(
             continue;
         }
         if cutscene.is_touched(world.id) {
+            sample_floor_under(
+                &collision,
+                transform.translation,
+                held_by_event(world.id),
+                q_children.get(entity).ok(),
+                &mut q_render,
+            );
             continue;
         }
         let Some(sample) = prediction.by_id.get(&world.id) else {
@@ -1728,6 +1754,7 @@ pub fn ground_remote_movers_system(
             .and_then(|record| record.entity.position_update)
             .is_some_and(|update| update.keeps_server_height)
         {
+            set_floor_normal(q_children.get(entity).ok(), &mut q_render, None);
             continue;
         }
         // The reference draws an actor inside a lift box on the deck, which is not
@@ -1742,11 +1769,17 @@ pub fn ground_remote_movers_system(
             .and_then(|lifts| lifts.remote_deck_height(wire))
         {
             transform.translation.y = -deck;
+            let deck_normal = (!held_by_event(world.id)).then_some(Vec3::Y);
+            set_floor_normal(q_children.get(entity).ok(), &mut q_render, deck_normal);
             continue;
         }
         let xz = Vec2::new(transform.translation.x, transform.translation.z);
-        match collision.ground_remote(xz, sample.server_pos.y, window) {
-            Some(ground_y) => transform.translation.y = ground_y,
+        match collision.ground_remote_floor(xz, sample.server_pos.y, window) {
+            Some((ground_y, normal)) => {
+                transform.translation.y = ground_y;
+                let normal = (!held_by_event(world.id)).then_some(normal);
+                set_floor_normal(q_children.get(entity).ok(), &mut q_render, normal);
+            }
             None => {
                 if GROUND_OFF_MESH_SEEN
                     .get_or_init(Default::default)
@@ -1763,6 +1796,59 @@ pub fn ground_remote_movers_system(
                     );
                 }
             }
+        }
+    }
+}
+
+/// How far over and under an already placed actor its floor triangle is looked for.
+#[cfg(not(target_arch = "wasm32"))]
+const PLACED_FLOOR_REACH: f32 = 0.5;
+
+/// The floor normal under an actor another system placed, when its root follows the floor. A miss
+/// keeps the last normal.
+#[cfg(not(target_arch = "wasm32"))]
+fn sample_floor_under(
+    collision: &kuluu_render_gfx::dat_mzb::MzbCollisionGeometry,
+    feet: Vec3,
+    held: bool,
+    children: Option<&Children>,
+    q_render: &mut Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
+) {
+    if held {
+        set_floor_normal(children, q_render, None);
+        return;
+    }
+    let follows = children.is_some_and(|children| {
+        children.iter().any(|child| {
+            q_render
+                .get(child)
+                .is_ok_and(|actor| actor.aligns_to_ground())
+        })
+    });
+    if !follows {
+        return;
+    }
+    let window = kuluu_render_gfx::dat_mzb::RemoteGroundWindow {
+        start_above: PLACED_FLOOR_REACH,
+        down: PLACED_FLOOR_REACH,
+    };
+    if let Some((_, normal)) = collision.ground_remote_floor(feet.xz(), feet.y, window) {
+        set_floor_normal(children, q_render, Some(normal));
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn set_floor_normal(
+    children: Option<&Children>,
+    q_render: &mut Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
+    normal: Option<Vec3>,
+) {
+    let Some(children) = children else {
+        return;
+    };
+    for child in children.iter() {
+        if let Ok(mut actor) = q_render.get_mut(child) {
+            actor.set_floor_normal(normal);
         }
     }
 }
