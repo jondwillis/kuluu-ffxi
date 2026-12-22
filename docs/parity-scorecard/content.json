@@ -1120,12 +1120,11 @@
   {
    "family": "content",
    "scenario": "Einherjar feather quiz lines 8048/8049 and Odin line 8030: two-space indent after the line break in the mode 142 chat line (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.95",
-   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario gap610-quiz-lines (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu)",
+   "evidence": "Kuluu 4bf93f87a (main merge, local synthetic server slot 1, --menu-profile baseline) artifacts/implement-3471-w236/y3_kuluu.png: lines 8048/8049 mode 142 with the continuation 'Deliver...unto me...' indented two spaces, row pitch 16 px; vs stored reference artifacts/zz71/ref/q1-r.png (same two-space indent, 16 px pitch). Two-row battle entry: Kuluu y6_kuluu.png and the reference y8_ref.png (live, same !synnpcfight fixture) both flush the critical-hit continuation; Kuluu chat state joins it as one mode 40 entry with \\n like ref_chat_s44.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference indents the line after an explicit newline by two spaces in mode 142 chat lines. Kuluu keeps the break but starts the next line at the margin. The event-dialog say path does indent. zdd.95 owns the per-mode hard-newline indent rule (mode 146 no indent, mode 142 indent)."
+   "reason_class": "needs-fix"
   },
   {
    "family": "content",
