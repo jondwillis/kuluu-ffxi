@@ -1,0 +1,22 @@
+{
+ "bead": "kuluu-next-n2df.23",
+ "worker": "implement-b978-w15",
+ "date": "2026-12-21",
+ "identity": "reference pin 4cb22de1, game 30261102_0, baseline profile; shared xi-trial; Shadecheck (reference), Shadenative (Kuluu); Kuluu build of main 01f8cb519",
+ "method": "GM !pos to a set distance from a NO_MOVE, unkillable monster; /attack <t> through the control port chat action and the Ctrl+A Attack key; outgoing 0x01A recorded with scripts/reference_packet_tap.py --direction c2s",
+ "finding": "The reference has no local range limit. It sends the attack action at every distance tried, up to 45 yalms. The server alone refuses, from 30 yalms, with 'The <name> is too far away.' in mode 122. Below that the character engages and gets '<name> is out of range.' while outside melee range.",
+ "sweep": [
+  {"monster": "Tunnel Worm (zone 107)", "yalms": [3, 10, 11, 12, 14, 17, 21, 25, 29], "result": "engaged (player status 1)"},
+  {"monster": "Tunnel Worm (zone 107)", "yalms": [31, 40], "result": "0x01A sent, status 0, 'The Tunnel Worm is too far away.' mode 122"},
+  {"monster": "Forest Hare (zone 101)", "yalms": [5, 11, 14], "result": "0x01A sent, engaged, 'The Forest Hare is out of range.'"},
+  {"monster": "Forest Hare (zone 101)", "yalms": [45], "result": "0x01A sent, status 0, 'The Forest Hare is too far away.' mode 122"},
+  {"monster": "Mouse Bat (zone 101)", "yalms": "Tab pick, distance not measured", "result": "0x01A sent, engaged, 'The Mouse Bat is out of range.'"}
+ ],
+ "kuluu": [
+  {"monster": "Forest Hare", "yalms": 11, "result": "Ctrl+A engages and prints 'The Forest Hare is out of range.', as the reference does"},
+  {"monster": "Forest Hare", "yalms": 31, "result": "Ctrl+A stays out and prints 'The Forest Hare is too far away.' mode 122, as the reference does (Kuluu predicts the line and sends nothing)"}
+ ],
+ "earlier_trials": "w239, w429, w444 and w450 recorded 'too far away' at 11 to 21 yalms. This sweep did not reproduce it. A likely cause is a Tab pick or a list read of a different monster with the same name; this was not verified.",
+ "not_observed": "A large-model monster at the 30-yalm edge. With no client limit, a model radius can only enter through the server's line.",
+ "evidence": "artifacts/implement-b978-w15/attack/"
+}

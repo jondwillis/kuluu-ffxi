@@ -20,7 +20,9 @@ pub struct AttackKeyPressed;
 pub struct CheckKeyPressed;
 
 /// The server's engage range: Engage takes the target only while
-/// `distance < 30`, else MsgBasic::TooFarAway.
+/// `distance < 30`, else MsgBasic::TooFarAway. The reference has no range
+/// limit of its own: it sends the attack at any distance and prints the
+/// server's line. Kuluu predicts that reply (kuluu-next-n2df.23).
 pub const ENGAGE_RANGE: f32 = 30.0;
 
 /// The server's engage-range test: `distance < 30`, else the engage is
