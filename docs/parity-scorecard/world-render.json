@@ -1672,21 +1672,19 @@
    "family": "world-render",
    "scenario": "Clarion Call (BRD 99): flash and rings",
    "status": "different",
-   "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.clarion; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
-   "reason": "Reference: a large white-gold flash with orbs and golden rings. Kuluu: a pink-lilac bubble ring with thin gold rings and no big flash.",
+   "bead": "kuluu-next-dwfc.5.7",
+   "evidence": "artifacts/implement-b978-w36/spells/clarion_call_after.jpg, artifacts/implement-b978-w36/spells/clarion_elements_3s3.json | 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, Vana 11:00, pin 4cb22de1 baseline game 30261102_0, Kuluu 988ad516a, 30 FPS, reference char casts, both clients view it",
+   "reason": "Stage order and ring now match. Reference: white-gold flash and two large white side orbs from 2.6 to 3.8 s. Kuluu: pink-white core, no side orbs. Census at 3.3 s: the three ahm0, aar2, agc1 and afl0 elements sit at 0.5 yalms on a 120 degree circle in the reference and all at the centre in Kuluu (point-list opcode 0x4F is parsed and never applied). The emission counts now match.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
    "scenario": "Astral Conduit (SMN 99): orb, flash and rings",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.astral; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
-   "reason": "Both show a purple orb and an orange glow. Reference adds a white star flash and a hexagon. Kuluu draws large pink pentagon rings and no white flash.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w36/spells/astral_conduit_after.jpg | 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, Vana 11:00, pin 4cb22de1 baseline game 30261102_0, Kuluu 988ad516a, 30 FPS, reference char casts, both clients view it",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -1729,7 +1727,7 @@
    "family": "world-render",
    "scenario": "Blaze Spikes cast: fire engulfing the caster",
    "status": "different",
-   "bead": "kuluu-next-dwfc.4.7",
+   "bead": "kuluu-next-dwfc.5.7",
    "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.blaze; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
    "reason": "Reference: large flames engulf the caster. Kuluu: two hand orbs, a fireball and red rings, with much less flame.",
    "identity": "november",
