@@ -7,10 +7,13 @@
 //! (`@tl0`) on a 0 to 128 jump.
 //! Observed in docs/motion-trace-paired-observations-20261204-w22.json, `-w33.json`, and
 //! Bead kuluu-next-4fpc.
-//! The actor-flag and caller gates that the reference tests before the selector are not
-//! modelled, and the routines are not stopped when the actor starts to move.
+//! The reference compares the heading with the last one at rest, and only while no arrival
+//! countdown runs. An actor with [`kuluu_snapshot::CharFlags::no_turn_routine`] plays none.
+//! The other actor-flag gates of the reference are not modelled.
 
 use super::*;
+#[cfg(not(target_arch = "wasm32"))]
+use kuluu_render_actors::combat_stance::EntityPrediction;
 use kuluu_render_actors::combat_stance::{heading_turn_direction, TurnDirection};
 
 /// The turn routine a heading change selects, `None` when the change is too small.
@@ -21,7 +24,17 @@ pub fn turn_routine_for(old: u8, new: u8) -> Option<[u8; 4]> {
     }
 }
 
-/// Starts the turn routine of each tracked NPC or mob whose heading changed since the last frame.
+/// The routine for a turn at rest of one entity.
+#[cfg(not(target_arch = "wasm32"))]
+fn turn_routine_of(flags: &kuluu_snapshot::CharFlags, turn: Option<(u8, u8)>) -> Option<[u8; 4]> {
+    let (old, new) = turn?;
+    if flags.no_turn_routine {
+        return None;
+    }
+    turn_routine_for(old, new)
+}
+
+/// Starts the turn routine of each tracked NPC, mob or pet that turned at rest.
 /// Needs [`SchedulerRuntimePlugin`]. The wasm build has no routine cache, so there the plugin
 /// does nothing.
 pub struct NpcTurnRoutinePlugin;
@@ -51,30 +64,30 @@ pub(super) fn is_turn_routine(name: [u8; 4]) -> bool {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-/// Compares each NPC's and mob's heading with the one seen last frame and starts the selected turn
-/// routine. A first sighting has no old heading and starts nothing.
+/// Starts the routine that each heading change at rest selects. A first sighting has no old heading
+/// and starts nothing.
 pub fn dispatch_npc_turn_routines(
     scene: Res<kuluu_render_core::snapshot::SceneState>,
+    mut prediction: ResMut<EntityPrediction>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
     global: Option<Res<GlobalEffectDir>>,
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     mut q_scheds: Query<&mut ActiveSchedulers>,
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
-    mut headings: Local<HashMap<u32, u8>>,
     mut commands: Commands,
 ) {
-    let mut seen = HashSet::new();
     for wire in &scene.snapshot.entities {
         if !matches!(
             wire.kind,
-            kuluu_snapshot::EntityKind::Npc | kuluu_snapshot::EntityKind::Mob
+            kuluu_snapshot::EntityKind::Npc
+                | kuluu_snapshot::EntityKind::Mob
+                | kuluu_snapshot::EntityKind::Pet
         ) {
             continue;
         }
-        seen.insert(wire.id);
-        let old = headings.insert(wire.id, wire.heading);
-        let Some(routine) = old.and_then(|old| turn_routine_for(old, wire.heading)) else {
+        let turn = prediction.take_turn_at_rest(wire.id);
+        let Some(routine) = turn_routine_of(&wire.char_flags, turn) else {
             continue;
         };
         let Some(&entity) = tracked.by_id.get(&wire.id) else {
@@ -92,7 +105,6 @@ pub fn dispatch_npc_turn_routines(
             &mut commands,
         );
     }
-    headings.retain(|id, _| seen.contains(id));
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
 }
 
@@ -159,6 +171,15 @@ mod tests {
         assert_eq!(turn_routine_for(0, 224), None);
         assert_eq!(turn_routine_for(10, 10), None);
         assert_eq!(turn_routine_for(250, 5), None);
+    }
+
+    #[test]
+    fn a_flagged_npc_starts_no_turn_routine() {
+        let mut flags = kuluu_snapshot::CharFlags::default();
+        assert_eq!(turn_routine_of(&flags, Some((0, 128))), Some(*b"@tl0"));
+        assert_eq!(turn_routine_of(&flags, None), None);
+        flags.no_turn_routine = true;
+        assert_eq!(turn_routine_of(&flags, Some((0, 128))), None);
     }
 
     #[test]

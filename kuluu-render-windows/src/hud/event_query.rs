@@ -117,6 +117,9 @@ impl Plugin for BaselineEventDialogPlugin {
             .add_plugins(
                 crate::hud::event_input_bar::BaselineEventInputBarPlugin::new(self.spawn_schedule),
             )
+            .add_plugins(crate::hud::chocobet::ChocobetPlugin::new(
+                self.spawn_schedule,
+            ))
             .init_resource::<ChatPromptLine>()
             .init_resource::<EventQueryViewport>()
             .init_resource::<crate::hud::yes_no_prompt::YesNoPrompt>()

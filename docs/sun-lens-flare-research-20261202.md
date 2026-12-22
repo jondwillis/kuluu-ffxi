@@ -361,3 +361,12 @@ Evidence: `docs/selbina-moon-flare-paired-implement-b978-w27-20261222.json`.
 - Kuluu applies the two tables and the alpha track to the chain's TEXTUREFACTOR, and draws the glare at the default colour.
   The captured draw log does not record TFACTOR, so this modulation is inferred from the generator data and the paired frames.
 
+
+## Weather transition (2026-12-22, implement-b978-w34, kuluu-next-67jg)
+
+Evidence: `docs/weather-flare-transition-paired-implement-b978-w34-20261222.json`.
+
+- During a weather fade the reference draws the chain of each live weather set.
+- Each chain's TFACTOR alpha is its weather share, linear in time. The two shares sum to full alpha.
+- A zone without the new weather reads `suny` for it. The reference then ramps the `suny` chain up from zero.
+- Open question 1 (what drives the generator fade) has this observed answer for a weather change. The code path is not traced.

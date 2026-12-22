@@ -12,6 +12,9 @@ const DISTANCE_SQUARED_LIMIT: f32 = 0.249;
 const WALL_NORMAL_Y: f32 = 0.708;
 const MARCH_DISTANCE: f32 = 0.15;
 const MAX_CANDIDATES: usize = 1020;
+/// `tracing` target for one event per solver pass and per terrain frame, at `trace` level.
+/// Enable with `RUST_LOG=info,kuluu_walker::contact=trace`.
+pub const CONTACT_TRACE: &str = "kuluu_walker::contact";
 /// Height a march-phase wall push may take back from a floor snap before the floor stops supporting.
 const SNAP_LOSS: f32 = RADIUS;
 
@@ -97,12 +100,40 @@ struct Pass {
     touched_wall: bool,
     wall_distance: f32,
     floor_distance: f32,
+    /// Face normal and push length of the wall correction that won this pass.
+    wall_normal: Vec3,
+    wall_push: f32,
 }
 
 impl Pass {
     fn reset_distances(&mut self) {
         self.wall_distance = 9_999_999.0;
         self.floor_distance = 9_999_999.0;
+    }
+
+    /// Bevy coordinates. `normal` and `push` are zero when the pass hit no wall.
+    fn trace(&self, phase: &'static str, pass: usize, point: Vec3) {
+        let (normal, push) = if self.wall {
+            (self.wall_normal, self.wall_push)
+        } else {
+            (Vec3::ZERO, 0.0)
+        };
+        tracing::trace!(
+            target: CONTACT_TRACE,
+            phase,
+            pass,
+            wall = self.wall,
+            nx = normal.x,
+            ny = normal.y,
+            nz = normal.z,
+            push,
+            from_x = point.x,
+            from_y = point.y,
+            from_z = point.z,
+            x = self.output.x,
+            y = self.output.y,
+            z = self.output.z,
+        );
     }
 }
 
@@ -168,7 +199,8 @@ fn correct(face: ContactFace, point: Vec3, direction: Option<Vec3>, pass: &mut P
         if away.dot(face.normal) < 0.0 {
             return;
         }
-        let pushed = point + away * (RADIUS * RADIUS - distance).sqrt() * Vec3::new(1.0, 0.2, 1.0);
+        let push = (RADIUS * RADIUS - distance).sqrt();
+        let pushed = point + away * push * Vec3::new(1.0, 0.2, 1.0);
         // A wall push is built from the unsnapped march point, so it discards the floor snap made
         // earlier in the pass. A large discarded snap leaves the feet well below the floor.
         if direction.is_some() && pass.floor && pass.output.y - pushed.y > SNAP_LOSS {
@@ -178,6 +210,8 @@ fn correct(face: ContactFace, point: Vec3, direction: Option<Vec3>, pass: &mut P
         pass.wall = true;
         pass.touched_wall = true;
         pass.wall_distance = distance;
+        pass.wall_normal = face.normal;
+        pass.wall_push = push;
     } else {
         if pass.floor_distance <= distance
             || face.vertices.iter().all(|vertex| vertex.y >= point.y + 0.3)
@@ -289,8 +323,11 @@ fn segment(source: &impl ContactSource, feet: Vec3, requested: Vec3) -> ContactR
         touched_wall: false,
         wall_distance: 0.0,
         floor_distance: 0.0,
+        wall_normal: Vec3::ZERO,
+        wall_push: 0.0,
     };
     let mut progress = 0.0f32;
+    let mut samples = 0usize;
     loop {
         let point = ray.point(progress);
         pass.output.x = point.x;
@@ -303,11 +340,13 @@ fn segment(source: &impl ContactSource, feet: Vec3, requested: Vec3) -> ContactR
             correct(face, point, Some(direction), &mut pass);
         }
         if progress >= length || pass.wall {
+            pass.trace("march", samples, point);
             break;
         }
         progress = (progress + MARCH_DISTANCE).min(length);
+        samples += 1;
     }
-    for _ in 0..4 {
+    for correction in 1..=4 {
         pass.wall = false;
         pass.floor = false;
         pass.reset_distances();
@@ -315,6 +354,7 @@ fn segment(source: &impl ContactSource, feet: Vec3, requested: Vec3) -> ContactR
         for &face in &faces {
             correct(face, point, None, &mut pass);
         }
+        pass.trace("correct", correction, point);
         if !pass.wall && !pass.floor {
             return ContactResult {
                 feet: pass.output - Vec3::Y * RADIUS,
@@ -401,6 +441,53 @@ mod tests {
         let result = resolve_contact(&Faces(vec![]), Vec3::ZERO, requested);
         assert!(!result.grounded);
         assert!(result.feet.distance(requested) < 1e-6);
+    }
+
+    #[derive(Clone, Default)]
+    struct Captured(std::sync::Arc<std::sync::Mutex<Vec<u8>>>);
+
+    impl std::io::Write for Captured {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            self.0.lock().unwrap().extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn a_wall_hit_traces_its_face_normal_push_and_pass() {
+        let wall = Faces(vec![ContactFace {
+            vertices: [
+                Vec3::new(0.6, -1.0, -2.0),
+                Vec3::new(0.6, 2.0, -2.0),
+                Vec3::new(0.6, 0.5, 2.0),
+            ],
+            normal: Vec3::NEG_X,
+        }]);
+        let captured = Captured::default();
+        let writer = captured.clone();
+        let subscriber = tracing_subscriber::fmt()
+            .with_env_filter(format!("{CONTACT_TRACE}=trace"))
+            .with_ansi(false)
+            .with_writer(move || writer.clone())
+            .finish();
+        let result = tracing::subscriber::with_default(subscriber, || {
+            resolve_contact(&wall, Vec3::ZERO, Vec3::X * 0.17)
+        });
+        assert!(result.touched_wall);
+        let text = String::from_utf8(captured.0.lock().unwrap().clone()).unwrap();
+        for field in [
+            "phase=\"march\"",
+            "phase=\"correct\"",
+            "wall=true",
+            "nx=-1.0",
+            "push=",
+            "pass=1",
+        ] {
+            assert!(text.contains(field), "{field}: {text}");
+        }
     }
 
     #[test]

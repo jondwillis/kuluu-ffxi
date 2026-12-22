@@ -1045,8 +1045,10 @@ impl SessionState {
                     || self.event_scene_sub_area.is_some()
                     || self.event_wind.is_some()
                     || self.event_weather.is_some()
-                    || self.fish_ranking.is_some();
+                    || self.fish_ranking.is_some()
+                    || self.chocobet.is_some();
                 self.fish_ranking = None;
+                self.chocobet = None;
                 self.cs_mount_armed = false;
                 self.event_wind = None;
                 self.event_weather = None;
@@ -1064,6 +1066,34 @@ impl SessionState {
                 let changed = self.dialog.as_ref() != Some(dialog);
                 self.dialog = Some(dialog.clone());
                 changed
+            }
+            AgentEvent::ChocobetWindow { window } => {
+                let changed = self.chocobet != *window;
+                self.chocobet = window.clone();
+                changed
+            }
+            AgentEvent::ChocobetToteboard { race, odds } => {
+                let Some(view) = self
+                    .chocobet
+                    .as_mut()
+                    .filter(|view| view.kind == kuluu_snapshot::ChocobetKind::Toteboard)
+                else {
+                    return false;
+                };
+                let changed = view.race.as_ref() != Some(race) || view.odds != *odds;
+                view.race = Some(race.clone());
+                view.odds.clone_from(odds);
+                changed
+            }
+            AgentEvent::ChocobetList { list } => {
+                let Some(view) = self
+                    .chocobet
+                    .as_mut()
+                    .filter(|view| view.kind == kuluu_snapshot::ChocobetKind::Racecard)
+                else {
+                    return false;
+                };
+                apply_chocobet_list(&mut view.entrants, list)
             }
             AgentEvent::FishRankingView { view } => {
                 let changed = self.fish_ranking != *view;
@@ -1104,9 +1134,11 @@ impl SessionState {
                 // (a vendor runs `showText` + `sendMenu`, not `startEvent` —
                 // vendor/server/scripts/globals/shop.lua), and the server even
                 // refuses SHOP_BUY while InEvent. `ShopClosed` owns its close.
-                let changed = self.dialog.is_some() | self.fish_ranking.is_some();
+                let changed =
+                    self.dialog.is_some() | self.fish_ranking.is_some() | self.chocobet.is_some();
                 self.dialog = None;
                 self.fish_ranking = None;
+                self.chocobet = None;
                 changed
             }
             _ => unreachable!("apply_base_event routes no other event here"),
@@ -1276,4 +1308,36 @@ impl SessionState {
             _ => unreachable!("apply_base_event routes no other event here"),
         }
     }
+}
+
+/// Card rows fill from two packet modes, each writing its own fields.
+fn apply_chocobet_list(
+    rows: &mut Vec<kuluu_snapshot::ChocobetEntrant>,
+    update: &kuluu_snapshot::ChocobetListUpdate,
+) -> bool {
+    use kuluu_snapshot::ChocobetListUpdate as Update;
+    let before = rows.clone();
+    let grow = |rows: &mut Vec<kuluu_snapshot::ChocobetEntrant>, len: usize| {
+        if rows.len() < len {
+            rows.resize_with(len, Default::default);
+        }
+    };
+    match update {
+        Update::Race => rows.clear(),
+        Update::Stats { start, entrants } => {
+            grow(rows, start + entrants.len());
+            for (row, entrant) in rows.iter_mut().skip(*start).zip(entrants) {
+                let name = std::mem::take(&mut row.name);
+                *row = entrant.clone();
+                row.name = name;
+            }
+        }
+        Update::Names { start, names } => {
+            grow(rows, start + names.len());
+            for (row, name) in rows.iter_mut().skip(*start).zip(names) {
+                row.name.clone_from(name);
+            }
+        }
+    }
+    *rows != before
 }

@@ -106,10 +106,15 @@ pub fn swing_routine_for(
         routine,
         remember: true,
     };
-    if let Some(moving) =
-        moving_swing_routine(swing.animation, swing.travel).filter(|r| carried(*r))
-    {
-        return remembered(moving);
+    // Monster models carry only the forward routine, and the reference plays it on any run
+    // (docs/npc-drawn-point-implement-b978-w35-20261222.json).
+    let travelling = swing.travel != actor_state::Direction::None;
+    for direction in [swing.travel, actor_state::Direction::Forward] {
+        if let Some(moving) = moving_swing_routine(swing.animation, direction)
+            .filter(|routine| travelling && carried(*routine))
+        {
+            return remembered(moving);
+        }
     }
     if swing.animation == ffxi_proto::melee::AttackAnimation::RightAttack {
         if let Some(routine) = model
@@ -429,6 +434,31 @@ mod tests {
             assert_eq!(moving_swing_routine(AttackAnimation::RightKick, d), None);
             assert_eq!(moving_swing_routine(AttackAnimation::LeftKick, d), None);
         }
+    }
+
+    #[test]
+    fn a_monster_running_any_way_swings_its_forward_routine() {
+        use ffxi_actor::actor_state::Direction;
+        let pick = |travel, carried: &[[u8; 4]]| {
+            swing_routine_for(
+                Swing {
+                    animation: ffxi_proto::melee::AttackAnimation::RightAttack,
+                    travel,
+                    sector: 0,
+                    seed: 0,
+                    last_swing: None,
+                },
+                SwingModel::default(),
+                &|name| carried.contains(&name),
+            )
+            .routine
+        };
+        let monster = [*b"atf0", *b"ati0"];
+        for travel in [Direction::Forward, Direction::Backward, Direction::Left] {
+            assert_eq!(pick(travel, &monster), *b"atf0", "{travel:?}");
+        }
+        assert_eq!(pick(Direction::None, &monster), *b"ati0");
+        assert_eq!(pick(Direction::Backward, &[*b"atf0", *b"atb0"]), *b"atb0");
     }
 
     /// One BATTLE2 melee start is answered once. Captured live on a strafe hold: the scheduler arm and

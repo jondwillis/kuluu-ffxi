@@ -13,6 +13,9 @@
 //! `ViewVisibility`. `despawn` lists each dead mob's despawn phase and seconds since its death
 //! latch, and `routine_alpha`, the opacity a routine colour stage gives the body (null with no
 //! such stage). A death batch check reads body removal and plate removal from these two lists.
+//!
+//! `shadow_light` is the unit vector toward the light that lays an actor's ground shadow (Bevy
+//! axes), and `point_light` the one toward the lamp it follows, null when the area light wins.
 
 use std::any::TypeId;
 use std::collections::BTreeMap;
@@ -21,6 +24,7 @@ use bevy::camera::visibility::{InheritedVisibility, ViewVisibility, VisibleEntit
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use kuluu_render::actor_draw_budget::BudgetCulled;
+use kuluu_render::character_shadow::ShadowLight;
 use kuluu_render::dat_mzb::ClippingPlane;
 use kuluu_render::despawn_sequence::{ActorDespawnSequence, DespawnPhase};
 use kuluu_render::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor};
@@ -52,6 +56,7 @@ pub struct Scene<'w, 's> {
     parents: Query<'w, 's, &'static ChildOf>,
     owners: Query<'w, 's, &'static WorldEntity>,
     transforms: Query<'w, 's, &'static Transform>,
+    shadow_lights: Query<'w, 's, (&'static WorldEntity, &'static ShadowLight)>,
     values: Option<Res<'w, ConfigFieldValues>>,
     clipping: Option<Res<'w, ClippingPlane>>,
     schedules: Query<'w, 's, &'static FfxiRenderActor>,
@@ -138,6 +143,16 @@ pub(super) fn reading(scene: &Scene) -> serde_json::Value {
         .iter()
         .map(|actor| (actor.world_id, actor.pose_schedule.totals()))
         .collect();
+    let shadow_lights: BTreeMap<u32, Vec3> = scene
+        .shadow_lights
+        .iter()
+        .map(|(owner, light)| (owner.id, light.direction()))
+        .collect();
+    let point_lights: BTreeMap<u32, Vec3> = scene
+        .schedules
+        .iter()
+        .filter_map(|actor| Some((actor.world_id, actor.shadow_point_light()?)))
+        .collect();
     if let Some(actors) = reply["actors"].as_array_mut() {
         for row in actors {
             let id = row["id"].as_u64().and_then(|id| u32::try_from(id).ok());
@@ -145,6 +160,11 @@ pub(super) fn reading(scene: &Scene) -> serde_json::Value {
                 row["pose_published"] = (*published).into();
                 row["pose_held"] = (*held).into();
             }
+            let axes = |lights: &BTreeMap<u32, Vec3>| {
+                id.and_then(|id| lights.get(&id)).map(Vec3::to_array)
+            };
+            row["shadow_light"] = serde_json::json!(axes(&shadow_lights));
+            row["point_light"] = serde_json::json!(axes(&point_lights));
         }
     }
     reply["pose_gate"] = scene.gate.as_deref().map_or(

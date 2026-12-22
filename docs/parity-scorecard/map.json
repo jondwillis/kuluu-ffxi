@@ -254,22 +254,20 @@
   {
    "family": "map",
    "scenario": "Plain Map shows no party member marker",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.28",
-   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; artifacts/survey-8409-k/cases/fmap2-r, fmap2-k",
+   "evidence": "Reference: docs/two-client-party-filter-paired-observations-20261128.json case map-same-party. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/p1_plain_kuluu.png",
    "identity": "november",
-   "reason": "Reference plain Map draws only the own marker; Kuluu draws a cyan member dot.",
-   "reason_class": "needs-fix"
+   "reason": "Only the own marker on open."
   },
   {
    "family": "map",
    "scenario": "Map Markers lists in-zone party members and draws their marker",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-rvly.28",
-   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; artifacts/survey-8409-k/cases/fmap2-k/r-markers.png, artifacts/survey-8409-k/k1/kmk1.png",
+   "evidence": "Reference: docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; artifacts/survey-5ef9-w58/m_r2.png, m_r3.png. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/p2_markers_kuluu.png",
    "identity": "november",
-   "reason": "Reference Markers lists the member with a blue square icon and draws it; Kuluu Markers rows are empty.",
-   "reason_class": "needs-fix"
+   "reason": "Members listed by name with blue icons and drawn as blue squares."
   },
   {
    "family": "map",
@@ -344,11 +342,10 @@
   {
    "family": "map",
    "scenario": "Full Map allied-party marker glyph and colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ido5",
-   "evidence": "docs/alliance-three-client-paired-observations-20261202.json case map-ally-markers; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ m6_r, m6_k",
-   "reason_class": "needs-fix",
-   "reason": "Reference allied marker is a small blue-grey elongated pin; Kuluu draws a cyan round dot the size of the own-party dot. Own-party red dots match. Fix in kuluu-next-ido5. Routed 2026-12-03 from survey Bead kuluu-next-rvly.5 to implementation Bead kuluu-next-ido5.",
+   "evidence": "Reference: artifacts/survey-5ef9-w58/m_r2.png, m_r3.png. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/p2_markers_kuluu.png",
+   "reason": "Teal square for allies, blue for the own party. The earlier blue-grey pin was the Home Point crystal.",
    "identity": "november"
   },
   {
@@ -371,21 +368,19 @@
   {
    "family": "map",
    "scenario": "Full Map: allied-party marker visibility until the Markers list is entered",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.34",
-   "evidence": "docs/alliance-map-party-icon-trial-20261203.json case map-ally-visibility; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 7ccd783d (repo 4e8cdf75) minimal-ui 30 FPS; Trialbr, Trialbk, Trialck, Trialdk, Bastok Mines, xi-trial, 2026-12-03 (survey-19ec-al1)",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no allied marker on open; entering Markers lists the peer and draws it. Kuluu draws it on open. Fix in kuluu-next-rvly.34.",
+   "evidence": "Reference: docs/alliance-map-party-icon-trial-20261203.json; artifacts/survey-5ef9-w58/m_r2.png, m_r3.png. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/p1_plain_kuluu.png, p2_markers_kuluu.png",
+   "reason": "No ally marker on open; Markers lists and draws.",
    "identity": "november"
   },
   {
    "family": "map",
    "scenario": "Full Map: allied-party marker update while the Map stays open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.34",
-   "evidence": "docs/alliance-map-party-icon-trial-20261203.json case map-ally-update; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 7ccd783d (repo 4e8cdf75) minimal-ui 30 FPS; Trialbr, Trialbk, Trialck, Trialdk, Bastok Mines, xi-trial, 2026-12-03 (survey-19ec-al1)",
-   "reason_class": "needs-fix",
-   "reason": "The reference marker holds its open-time position for 20 s after the peer moves and updates on reopen. Kuluu moves it live after about 3.7 s. Fix in kuluu-next-rvly.34.",
+   "evidence": "Reference: docs/alliance-map-party-icon-trial-20261203.json. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/p3_open_kuluu.png, p4_reopen_kuluu.png",
+   "reason": "The moved member holds its open-time square and moves on reopen.",
    "identity": "november"
   },
   {
@@ -399,31 +394,28 @@
   {
    "family": "map",
    "scenario": "Full Map: allied-party marker removal while the Map stays open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.34",
-   "evidence": "docs/alliance-paired-observations-survey-5ef9-w58-20261203.json case map-ally-removal-while-open, with docs/alliance-map-party-icon-trial-20261203.json case map-ally-cleanup-leave for the Kuluu half; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu minimal-ui 30 FPS; Bastok Mines, xi-trial, 2026-12-03 (survey-5ef9-w58)",
-   "reason_class": "needs-fix",
-   "reason": "The reference keeps the allied marker and list entry for at least 20 s after the peer leaves the alliance while the Map stays open, and drops them on reopen. Kuluu removes the marker within about 6 s. Same mechanism as the open-time snapshot in kuluu-next-rvly.34.",
+   "evidence": "Reference: docs/alliance-paired-observations-survey-5ef9-w58-20261203.json. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/p3_open_kuluu.png, p4_reopen_kuluu.png",
+   "reason": "An ally that left keeps its square and row until reopen.",
    "identity": "november"
   },
   {
    "family": "map",
    "scenario": "Full Map: own-party member marker before the Markers list is entered",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.34",
-   "evidence": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json case map-own-party-visibility-kuluu, with docs/alliance-paired-observations-survey-5ef9-w58-20261203.json case map-own-party-visibility-reference; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu minimal-ui 15 FPS; Bastok Mines, xi-trial, 2026-12-04 (survey-5ef9-w65)",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no own-party marker on open and lists the member by name with a blue square after Markers is entered. Kuluu draws a cyan teardrop on open and its Markers list rows are empty. No remaster rationale; glyph and colour stay under kuluu-next-ido5.",
+   "evidence": "Reference: artifacts/survey-5ef9-w58/m_r2.png, m_r3.png. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/p1_plain_kuluu.png, p2_markers_kuluu.png",
+   "reason": "No marker on open; blue square and name under Markers.",
    "identity": "november"
   },
   {
    "family": "map",
    "scenario": "Full Map: allied-party marker when the peer changes zone while the Map stays open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.34",
-   "evidence": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json case map-ally-zone-change; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu minimal-ui 15 FPS; Bastok Mines, xi-trial, 2026-12-04 (survey-5ef9-w65)",
-   "reason_class": "needs-fix",
-   "reason": "The reference keeps the allied marker and list row for at least 12 s after the peer zones out while the Map stays open, and drops them on reopen. Kuluu removes the marker within 3 s. Same open-time snapshot mechanism as kuluu-next-rvly.34.",
+   "evidence": "Reference: docs/alliance-paired-observations-survey-5ef9-w65-20261204.json. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/p3_open_kuluu.png, p4_reopen_kuluu.png",
+   "reason": "Square and row hold after a zone change and drop on reopen. The zoned member was own-party; the snapshot does not depend on the party number.",
    "identity": "november"
   },
   {
@@ -520,72 +512,65 @@
   {
    "family": "map",
    "scenario": "Full Map open sends one c2s 0x114 and applies the s2c 0x063 type 6 registration block",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.39",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json; reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1, Northern San d'Oria; Kuluu target/debug/kuluu sha256 6565fb06; frames build/survey-7861-w2/c",
-   "reason": "The reference sends one 4-byte 0x114 per Full Map open and receives a 72-byte 0x063 type 6 reply whose 64-byte block mirrors the account's Home Point and Survival Guide bitsets. Kuluu sends no 0x114 and does not decode the reply."
+   "evidence": "Reference: docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/z231_events.jsonl, z256_events.jsonl",
+   "reason": "One type 6 reply per open; Waypoint words follow the registered bits."
   },
   {
    "family": "map",
    "scenario": "Full Map draws Home Point crystal and Survival Guide icons in Northern San d'Oria",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.39",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json; reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1, Northern San d'Oria; Kuluu target/debug/kuluu sha256 6565fb06; frames build/survey-7861-w2/c",
-   "reason": "The reference draws three blue Home Point crystals and a Survival Guide book icon on the map, with no visible change between none registered and all registered. Kuluu draws no such icons on the Full Map."
+   "evidence": "Reference: docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/z231_kuluu.png",
+   "reason": "Three crystals and one book at the recorded places, in Kuluu shapes."
   },
   {
    "family": "map",
    "scenario": "Full Map draws Waypoint icons in Western Adoulin and dims the unregistered ones",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.39",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json (residual_trial); reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 2; Kuluu target/debug/kuluu sha256 6565fb06; frames build/survey-7861-w2/c",
-   "reason": "With waypoint bits 0x55 the reference draws bright Waypoint icons for registered entries and pale translucent ones for unregistered entries. Kuluu draws no Waypoint icons."
+   "evidence": "Reference: docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/z256b_kuluu.png",
+   "reason": "Registered icons are bright with a dark outline; unregistered ones are pale. Compared with the written observation."
   },
   {
    "family": "map",
    "scenario": "Full Map draws Eschan Portal icons in Escha - Zi'Tah",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.39",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json (residual_trial); reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 2; Kuluu target/debug/kuluu sha256 6565fb06; frames build/survey-7861-w2/c",
-   "reason": "The reference draws eight blue Eschan Portal icons on the Zi'Tah map. Kuluu draws none in view. Kuluu also titles the map 'Escha ZiTah' where the reference reads 'Escha - Zi'Tah'."
+   "evidence": "Reference: docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/z288_kuluu.png",
+   "reason": "Blue bright portal icons and the title matches. Compared with the written observation; Kuluu shape is its own."
   },
   {
    "family": "map",
    "scenario": "Full Map draws the Telepoint icon at the crag in La Theine Plateau",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.39",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w5-20261213.json; reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1; Kuluu target/debug/kuluu; frames build/survey-7861-w5/c",
-   "reason": "The reference draws a small pale blue Telepoint icon at the crag marker record (zone 102, world 420, 20), with the unregistered state (block +0x30 zero). Kuluu draws no icon at that position."
+   "evidence": "Reference: docs/map-teleport-markers-paired-observations-survey-7861-w5-20261213.json, reference frames copied to artifacts/implement-b978-w36/ref/ (t3_crop, ab3_crop, s81_crop). Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/z102_kuluu.png",
+   "reason": "Pale blue crystal at the crag, with the Survival Guide book."
   },
   {
    "family": "map",
    "scenario": "Full Map draws the Atmos icon in Abyssea - Konschtat",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.39",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w5-20261213.json; reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1; Kuluu target/debug/kuluu; frames build/survey-7861-w5/c",
-   "reason": "The reference draws a small grey Atmos icon at the marker record (zone 15, world 160, -840), next to the player marker. Kuluu draws only the player marker."
+   "evidence": "Reference: docs/map-teleport-markers-paired-observations-survey-7861-w5-20261213.json, reference frames copied to artifacts/implement-b978-w36/ref/ (t3_crop, ab3_crop, s81_crop). Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/z15b_kuluu.png",
+   "reason": "Grey Atmos icon by the player marker."
   },
   {
    "family": "map",
    "scenario": "Full Map draws the Atmos(S) icon in East Ronfaure [S]",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.39",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w5-20261213.json; reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1; Kuluu target/debug/kuluu; frames build/survey-7861-w5/c",
-   "reason": "The reference draws the same grey Atmos icon at the Atmos(S) marker record (zone 81, world 322, 509), next to the player marker. Kuluu draws only the player marker."
+   "evidence": "Reference: docs/map-teleport-markers-paired-observations-survey-7861-w5-20261213.json, reference frames copied to artifacts/implement-b978-w36/ref/ (t3_crop, ab3_crop, s81_crop). Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/z81_kuluu.png",
+   "reason": "Grey Atmos icon by the player marker."
   },
   {
    "family": "map",
@@ -594,8 +579,8 @@
    "bead": "kuluu-next-rvly.39",
    "identity": "november",
    "reason_class": "needs-fix",
-   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w7-20261213.json; fixtures map-registration-0x063-type6-none/all via !inject (kuluu-next-9vam); reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1; Kuluu target/debug/kuluu; frames build/survey-7861-w7/c",
-   "reason": "Reference: with the bitset injected as 0x00000000 and 0xFFFFFFFF the pale blue icon pulses in alpha and reaches the same peak in both (colour-distance peak 358 and 378 clear, 342 and 323 set over 12 frames each); no tint, outline or visibility change, unlike Waypoint icons. Kuluu draws no Telepoint icon and does not decode 0x063 type 6, so the pair differs on the icon itself. Kuluu needs the icon with the same pulse and no registered-dependent change."
+   "evidence": "Reference: docs/map-teleport-markers-registered-state-survey-7861-w7-20261213.json. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/z102_kuluu.png, z81_kuluu.png",
+   "reason": "Kuluu draws the icon and ignores the bit (unit test). The pulse is implemented with a chosen 1.6 s period; it is not measured against the reference, and no Kuluu frame series shows it."
   },
   {
    "family": "map",
@@ -604,18 +589,17 @@
    "bead": "kuluu-next-rvly.39",
    "identity": "november",
    "reason_class": "needs-fix",
-   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w7-20261213.json; fixtures map-registration-0x063-type6-none/all via !inject (kuluu-next-9vam); reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1; Kuluu target/debug/kuluu; frames build/survey-7861-w7/c",
-   "reason": "Reference: with the bitset injected as 0x00000000 and 0xFFFFFFFF the grey icon pulses in alpha and reaches the same peak in both (colour-distance peak 286 clear, 259 set over 12 frames each); no tint or visibility change. Kuluu draws no Atmos(S) icon and does not decode 0x063 type 6, so the pair differs on the icon itself. Kuluu needs the icon with the same pulse and no registered-dependent change."
+   "evidence": "Reference: docs/map-teleport-markers-registered-state-survey-7861-w7-20261213.json. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/z102_kuluu.png, z81_kuluu.png",
+   "reason": "Kuluu draws the icon and ignores the bit (unit test). The pulse is implemented with a chosen 1.6 s period; it is not measured against the reference, and no Kuluu frame series shows it."
   },
   {
    "family": "map",
    "scenario": "Full Map draws the Ethereal Ingress icons in Reisenjima",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.39",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w6-20261213.json; reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1; Kuluu target/debug/kuluu (2026-12-12 16:54); frames build/survey-7861-w6/c (map2_ref, map2_icons, map2_kuluu)",
-   "reason": "The reference draws a small blue ring icon at each Ethereal Ingress marker record of zone 291 sub-map 1 (category 11), for example (-494.4, -476.5) beside the player marker, (-404, 85) and (242.5, 106). Kuluu opens the same Full Map at F-12 and draws only the player marker."
+   "evidence": "Reference: docs/map-teleport-markers-paired-observations-survey-7861-w6-20261213.json, reference frames copied to artifacts/implement-b978-w36/ref/ (map2_icons, map2_ref). Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/z291_kuluu.png",
+   "reason": "Small blue ring at the record position."
   }
  ]
 }

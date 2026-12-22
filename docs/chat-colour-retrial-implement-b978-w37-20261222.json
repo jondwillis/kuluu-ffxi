@@ -1,0 +1,21 @@
+{
+ "beads": ["kuluu-next-zdd.108"],
+ "actor": "implement-b978-w37",
+ "date": "2026-12-22",
+ "identity": "reference pin 4cb22de baseline, game 30261102_0; Kuluu build/implement-b978/bin/kuluu-main15 (main 702483805), --timing; local server slot 2 (--why empty-zone), Bastok Mines",
+ "fixture": "Kuluu observer Surveynat with headless party member Surveytwon and headless outsider Surveythrn; reference observer Surveyref (outside the party); synmob model 272 held or aggressive; Enfire on players and mob; !mobskill 257 and 648",
+ "frames_dir": "artifacts/implement-b978-w37/",
+ "observed": [
+  {"line": "outsider hit, miss and additional effect", "kuluu_mode": [40, 41, 40], "colour": "white in both clients", "frames": ["chat3_kuluu.png", "chat3_ref.png"]},
+  {"line": "outsider damage skill (message 185) and skill miss", "kuluu_mode": [40, 114], "colour": "white in both clients", "frames": ["chat3_kuluu.png", "chat3_ref.png"]},
+  {"line": "outsider 'uses Petro Eyes.' + '<name> is petrified.' (mode 112)", "colour": "white in both clients", "frames": ["chat7_kuluu.png", "chat7_ref.png"], "note": "Kuluu drew its hit lines and readies line yellow in chat7 because the Font Colors edit below was active."},
+  {"line": "mob hit, miss and additional effect on a party member", "kuluu_mode": [32, 33, 32], "colour": "frames chat1; reference mode per docs/additional-effect-chat-modes-implement-b978-w21-20261222.json"},
+  {"line": "party member hit", "colour": "white in the reference (outsider to the observer); Kuluu draws it in the edited 'HP/MP others lose' colour", "frames": ["chat8_kuluu.png", "chat8_ref.png"]},
+  {"line": "Font Colors 'HP/MP others lose' edited to yellow", "result": "Kuluu recolours hit, critical and additional-effect lines already in the log; misses stay white. This is the recorded reference behaviour.", "frames": ["fc7_kuluu.png"]}
+ ],
+ "not_observed": ["party member drain form of an additional effect (message 162, mode 34)"],
+ "other_findings": [
+  "Outsider 'uses Petro Eyes.' / 'No effect on <name>.' (mode 69): Kuluu text sampled (234,234,135), reference (255,255,211). Frames chat4_kuluu.png and chat4_ref.png. Not classified.",
+  "Early in the session Kuluu wrote 'The Synmob hits the Surveytwon' for a party member (article before a player name); later lines in the same session had no article."
+ ]
+}

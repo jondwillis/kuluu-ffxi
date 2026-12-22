@@ -265,7 +265,9 @@ pub use self_chat::*;
 // v169: SceneSnapshot.quest_log - the current and completed quest bits (s2c 0x056).
 // v170: SceneSnapshot.mission_log - the current and completed mission values (s2c 0x056).
 // v171: ViewerEvent::PartyCallCue - the call sound of a party chat line.
-pub const PROTOCOL_VERSION: u32 = 171;
+// v172: SceneSnapshot.chocobet - the Chocobet odds board and entrant card (s2c 0x073/0x074).
+// v173: CharFlags.no_turn_routine - the 0x0E Flags1 bit 30 that disables the turn routines.
+pub const PROTOCOL_VERSION: u32 = 173;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -608,6 +610,11 @@ pub struct CharFlags {
     /// transparent. ffxi-proto's `CharFlags::special_spawn` carries the decode citation.
     #[serde(default)]
     pub special_spawn: bool,
+
+    /// The actor turns without its turn routine. ffxi-proto's `CharFlags::no_turn_routine` carries
+    /// the decode citation.
+    #[serde(default)]
+    pub no_turn_routine: bool,
 }
 
 /// A mount being ridden. Retail draws the two arms from different model families
@@ -1641,6 +1648,9 @@ pub struct SceneSnapshot {
     /// character leaves the zone.
     #[serde(default)]
     pub fish_ranking: Option<FishRankingView>,
+    /// The Chocobet window an event has open, with the data received for it.
+    #[serde(default)]
+    pub chocobet: Option<ChocobetView>,
 
     #[serde(default)]
     pub shop: Option<ShopState>,
@@ -3942,6 +3952,58 @@ pub struct FishRankingRow {
     pub score: u32,
 }
 
+/// Which Chocobet counter window is open (event opcode 0xB4 0x0F or 0x11).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ChocobetKind {
+    #[default]
+    Toteboard,
+    Racecard,
+}
+
+/// One s2c 0x074 mode, as the card applies it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ChocobetListUpdate {
+    /// A new race clears the card.
+    Race,
+    Stats {
+        start: usize,
+        entrants: Vec<ChocobetEntrant>,
+    },
+    Names {
+        start: usize,
+        names: Vec<String>,
+    },
+}
+
+/// The race an s2c 0x073 names: the grade indexes the client's race-name table.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChocobetRace {
+    pub number: u32,
+    pub grade: u16,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChocobetEntrant {
+    pub name: String,
+    /// STR, END, DSC and RCP ranks, 0..=7.
+    pub ranks: [u8; 4],
+    pub gender: u8,
+    pub color: u8,
+    pub weather: u8,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChocobetView {
+    pub kind: ChocobetKind,
+    /// When betting closes, from the seconds the event passed.
+    pub betting_ends_unix_ms: u64,
+    pub race: Option<ChocobetRace>,
+    /// Quinella pair odds, empty until the board's data arrives.
+    pub odds: Vec<u16>,
+    /// Card rows, empty until the list's data arrives.
+    pub entrants: Vec<ChocobetEntrant>,
+}
+
 /// The Fish Ranking list window opened by event opcode 0xB3 case 2.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FishRankingView {
@@ -5416,6 +5478,7 @@ mod tests {
             progression: ProgressionValues::default(),
             map_marker_masks: None,
             roe: RoeState::default(),
+            chocobet: None,
         }
     }
 
@@ -5669,7 +5732,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 171;
+        const VERSION: u32 = 173;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -6155,6 +6218,7 @@ mod tests {
             "storage_access",
             "self_vitals_ready",
             "spells_known_received",
+            "chocobet",
             "command_data_received",
             "job_traits_known",
             "received_self_server_status",
@@ -6340,7 +6404,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
