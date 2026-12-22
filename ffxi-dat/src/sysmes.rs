@@ -101,6 +101,9 @@ const AUTO_MERIT_CATEGORY: u8 = 0xb0;
 /// The reference loads the table only inside that menu; without it the line
 /// fails.
 const AUTO_JOB_POINT_CATEGORY: u8 = 0xb1;
+/// Alter ego category name from [`AlterEgoCategoryDat`] (basic message 828).
+/// Without the caller's [`SysMesParams::category_names`] the line fails.
+const AUTO_ALTER_EGO_CATEGORY: u8 = 0xb7;
 /// Job-ability name from message parameter `n`.
 const AUTO_JOB_ABILITY: u8 = 0x8f;
 /// `[singular/plural]` chosen by the grammatical number of the entity the
@@ -213,6 +216,9 @@ pub struct SysMesParams<'a> {
     /// code reads. The reference reads them from the Merit menu's table; a slot
     /// left `None` keeps the line from rendering.
     pub merit_names: [Option<&'a str>; PARAM_SLOTS],
+    /// Alter ego category names for code `0xB7`, indexed by the parameter slot
+    /// the code reads. A slot left `None` keeps the line from rendering.
+    pub category_names: [Option<&'a str>; PARAM_SLOTS],
     /// Fills [`SLOT_TARGET_NAME`].
     pub target_name: Option<&'a str>,
     /// Keep the leading article of a `[the /]` alternative — cleared for a
@@ -389,6 +395,43 @@ impl MobSkillNameDat {
         self.dat
             .text(index)
             .filter(|t| !t.is_empty() && !t.starts_with('#'))
+    }
+}
+
+/// The alter ego category table, `d_msg` language resource 0x20
+/// (`ROM/384/121.DAT` in English). Category `id` is entry `2 * id`; the odd
+/// entries are help text. The reference loads it only inside the `fp_cat` menu
+/// (docs/sysmes-7f-b7-research-20261202.md).
+pub const ALTER_EGO_CATEGORY_FILE_ID: u32 = 55683;
+const ALTER_EGO_CATEGORY_ENTRIES_PER_ID: usize = 2;
+const ALTER_EGO_CATEGORY_ID_MASK: u32 = 0xffff;
+const ALTER_EGO_CATEGORY_PROBE_ID: u32 = 8;
+const ALTER_EGO_CATEGORY_PROBE_TEXT: &str = "Max HP";
+
+pub struct AlterEgoCategoryDat {
+    table: crate::menu_text::MenuTextTable,
+}
+
+impl AlterEgoCategoryDat {
+    pub fn open(root: &crate::DatRoot) -> Option<Self> {
+        let path = root
+            .resolve(ALTER_EGO_CATEGORY_FILE_ID)
+            .ok()?
+            .path_under(root);
+        Self::parse(&std::fs::read(path).ok()?)
+    }
+
+    pub fn parse(bytes: &[u8]) -> Option<Self> {
+        let dat = Self {
+            table: crate::menu_text::parse_menu_text(bytes).ok()?,
+        };
+        (dat.name(ALTER_EGO_CATEGORY_PROBE_ID)? == ALTER_EGO_CATEGORY_PROBE_TEXT).then_some(dat)
+    }
+
+    /// The category name for the low 16 bits of `id`; `None` past the table.
+    pub fn name(&self, id: u32) -> Option<&str> {
+        let index = (id & ALTER_EGO_CATEGORY_ID_MASK) as usize * ALTER_EGO_CATEGORY_ENTRIES_PER_ID;
+        self.table.get(u16::try_from(index).ok()?)
     }
 }
 
@@ -849,6 +892,12 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                     None => c.fully_rendered = false,
                 },
                 AUTO_JOB_POINT_CATEGORY => c.fully_rendered = false,
+                AUTO_ALTER_EGO_CATEGORY => {
+                    match params.category_names.get(param).copied().flatten() {
+                        Some(name) => c.push_text(name),
+                        None => c.fully_rendered = false,
+                    }
+                }
                 // dmsg.rs: the caster-emphasis pair and the gender alternatives carry no
                 // parameter of their own.
                 dmsg::AUTO_EMOTE_CASTER_OPEN | dmsg::AUTO_EMOTE_CASTER_CLOSE => {
@@ -1213,6 +1262,35 @@ mod tests {
     }
 
     use super::*;
+
+    const ATTRIBUTE_INCREASED_ENTRY: &[u8] =
+        b"\x7f\xb7\x00 attribute increased to \x12\x01.\x7f1\x00\x07";
+
+    #[test]
+    fn an_alter_ego_category_code_takes_the_caller_name_or_fails() {
+        let mut p = SysMesParams {
+            b_numbers: [8, 4, 0, 0, 0, 0, 0, 0],
+            ..Default::default()
+        };
+        assert!(!compose(ATTRIBUTE_INCREASED_ENTRY, &p).fully_rendered);
+        p.category_names[0] = Some("Max HP");
+        let composed = compose(ATTRIBUTE_INCREASED_ENTRY, &p);
+        assert!(composed.fully_rendered);
+        assert_eq!(composed.line.to_plain(), "Max HP attribute increased to 4.");
+    }
+
+    #[test]
+    fn alter_ego_categories_read_the_install_table() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let names = AlterEgoCategoryDat::open(&root).expect("ROM/384/121 category table");
+        assert_eq!(names.name(8), Some("Max HP"));
+        assert_eq!(names.name(18), Some("Magic Skills"));
+        assert_eq!(names.name(0x1_0008), Some("Max HP"));
+        assert_eq!(names.name(256).map(str::is_empty), Some(false));
+        assert_eq!(names.name(257), None);
+    }
 
     fn spans(text: &str) -> Vec<Span> {
         vec![Span {

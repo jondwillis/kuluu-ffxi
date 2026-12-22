@@ -142,6 +142,11 @@ pub(super) fn handle(
                         line: ChatLine::plain(line.channel, "", SYSTEM_MESSAGE_HEADER),
                     });
                 }
+                if line.channel == ChatChannel::Party {
+                    if let Some(variant) = kuluu_snapshot::party_call_variant(&line.text) {
+                        let _ = event_tx.send(AgentEvent::PartyCallCue { variant });
+                    }
+                }
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
         }
