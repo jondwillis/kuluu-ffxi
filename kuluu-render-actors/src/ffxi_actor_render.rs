@@ -2352,6 +2352,11 @@ impl FfxiRenderActor {
         self.engage_routines.main_motion_index
     }
 
+    /// The ranged slot model's Info range byte, None with no ranged model.
+    pub fn ranged_range_byte(&self) -> Option<u8> {
+        self.ranged_info
+    }
+
     /// Selects roles before the first pose pass. Late changes preserve all motion state and return an error.
     pub fn configure_role_admission(
         &mut self,

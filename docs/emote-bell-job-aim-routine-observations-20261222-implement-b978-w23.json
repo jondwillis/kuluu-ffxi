@@ -1,0 +1,21 @@
+{
+  "bead": ["kuluu-next-1yjl.13", "kuluu-next-1yjl.74", "kuluu-next-1yjl.59"],
+  "date": "2026-12-22",
+  "reference": {"pin": "4cb22de", "game": "30261102_0", "profile": "baseline", "launch": "run-reference.py --timing"},
+  "kuluu": {"profile": "baseline", "launch": "run-client.py --timing"},
+  "dat": {
+    "source": "Emote DAT files at race base (FFXiMain.dll base_emote_index, Hume male 10056) plus the offset.",
+    "bell": "Offsets 13..16 hold one routine per note, 25 in all (C3 first, last is em00 of offset 16); each names a bel clip and a be01..be08 note generator.",
+    "job": "Offsets 17..27 hold two jobs each in job id order. em00 and em01 start the job's subroutine (war0, mnk0, ... run0); its clips and prop generators sit in a directory of that name. Both directories name some chunks alike.",
+    "aim": "Offset 28: em00 names the yu clips (bow), em01 gu (gun, crossbow), em02 and em03 na (thrown)."
+  },
+  "observations": [
+    "/aim by a performer with no ranged weapon, or a bow without ammunition: s2c 0x05A param 65535. Performer and observer print 'Failed to execute command.' in mode 121 and draw no motion. The observer's equipment does not matter. /aim motion and /aim text print the same line.",
+    "/aim with a bow and arrows: param is the bow item id; both sides draw the yu00..yu02 then yu10 clips with the bow.",
+    "/bell c4 and c5: the performer swings an arm with the bell (bel clips, about 3.3 s); it does not kneel.",
+    "/jobemote whm, war, thf, blm, rdm: pose and prop (bandage cross, fire aura, smoke, wings, roses) in the performer's own view and an observer's.",
+    "A female performer's lines use the female pronoun ('readies her weapon.'). Kuluu uses the male branch (kuluu-next-1yjl.94).",
+    "/wave <t> and /point <t> with the performer facing about 90 degrees away from the target: the reference performer did not turn in two attempts. An earlier survey note reported a turn; this run did not settle it."
+  ],
+  "evidence": "artifacts/implement-b978-w23/"
+}

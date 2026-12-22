@@ -38,14 +38,67 @@ pub fn hurray_routine(main_weapon_motion: Option<u8>) -> [u8; 4] {
     }
 }
 
-/// Emote id → (emote-file offset from the FFXiMain.dll race base, `em0N`
-/// routine) for an actor with no main-hand weapon. See [`emote_routine_with_weapon`].
-pub fn emote_routine(emote_id: u16, param: u16) -> Option<(u32, [u8; 4])> {
-    emote_routine_with_weapon(emote_id, param, None)
+/// The emote id of /bell. Its s2c 0x05A param is the note, 0 (C3) to [`BELL_NOTE_MAX`].
+pub const BELL: u16 = 73;
+/// The highest bell note param. Emote files 13..=16 hold one routine per note: 25 routines, the
+/// last one `em00` of file 16.
+pub const BELL_NOTE_MAX: u16 = 24;
+const BELL_FILE: u16 = 13;
+
+/// The emote ids of /jobemote: [`JOB_FIRST`] plus the job id minus one.
+pub const JOB_FIRST: u16 = 74;
+pub const JOB_LAST: u16 = 95;
+/// Emote files 17..=27 hold two jobs each, in job id order. `em00` and `em01` each start the
+/// job's routine (`war0`, `mnk0`, ...), which sits with its clips and prop generators in a
+/// directory of the same name.
+const JOB_FILE: u16 = 17;
+const JOBS_PER_FILE: u16 = 2;
+
+/// The emote id of /aim. Its s2c 0x05A param is the ranged weapon's item id, or
+/// [`AIM_WITHOUT_WEAPON`].
+pub const AIM: u16 = 96;
+/// The /aim param of a performer with no usable ranged weapon: none equipped, or a bow or gun
+/// without ammunition. The reference prints a refusal and plays nothing
+/// (`docs/aim-observer-reference-observer-w1-paired-observations-20261203.json`).
+pub const AIM_WITHOUT_WEAPON: u16 = 65535;
+const AIM_FILE: u32 = 28;
+
+/// The job id of a /jobemote emote id.
+pub fn job_of_emote(emote_id: u16) -> Option<u16> {
+    (JOB_FIRST..=JOB_LAST)
+        .contains(&emote_id)
+        .then(|| emote_id - JOB_FIRST + 1)
+}
+
+/// The /aim routine in emote file 28 for the ranged model's Info range byte. Each routine names
+/// the clips of one ranged charge family: `em00` the bow's `yu`, `em01` the gun's and crossbow's
+/// `gu`, `em02` the thrown weapon's `na` (the `lc06`, `lc03` and `lc04` clips of
+/// `docs/ranged-attack-motion-observations.json`).
+pub fn aim_routine(ranged_range_byte: Option<u8>) -> [u8; 4] {
+    match ranged_range_byte {
+        Some(3) => *b"em01",
+        Some(4 | 5) => *b"em02",
+        _ => *b"em00",
+    }
+}
+
+/// What the performer holds, for the emotes whose routine follows it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct PerformerWeapons {
+    /// The main-hand weapon's motion index (Info byte 0x03), for /hurray.
+    pub main_motion: Option<u8>,
+    /// The ranged model's Info range byte, for /aim.
+    pub ranged_range_byte: Option<u8>,
 }
 
 /// Emote id → (emote-file offset from the FFXiMain.dll race base, `em0N`
-/// routine), given the performer's main-hand weapon motion index for /hurray.
+/// routine) for an actor with no weapon. See [`emote_routine_with_weapon`].
+pub fn emote_routine(emote_id: u16, param: u16) -> Option<(u32, [u8; 4])> {
+    emote_routine_with_weapon(emote_id, param, PerformerWeapons::default())
+}
+
+/// Emote id → (emote-file offset from the FFXiMain.dll race base, `em0N`
+/// routine), given the performer's weapons for /hurray and /aim.
 ///
 /// Most ids were derived from the retail HumeM emote DATs: each routine's motion
 /// clip names its emote (bow/poi/sl1-3/kne/lau/wee, den/nod/wav/wel/gla/che/clp, …).
@@ -55,13 +108,15 @@ pub fn emote_routine(emote_id: u16, param: u16) -> Option<(u32, [u8; 4])> {
 /// (id+2)/8. Doubt, sulk, huh, shocked, slap and hurray are reference
 /// observations (`docs/emote-motion-routine-observations-20261215-implement-e684-w37.json`):
 /// doubt, sulk and shocked reuse file 2 routines, huh reuses /amazed, and /slap
-/// plays no body motion. Bell-ring and aim keep their em00 default; their
-/// note- or weapon-keyed variants are unmapped. Returns None when no body
-/// routine exists (face-only emotes, id gaps, unmapped job emotes).
+/// plays no body motion. The bell, job and aim files are identified by the
+/// clips and subroutines their routines name: `bel` clips with one `be??` note
+/// generator per note, the job directories, and the ranged charge clips. Returns
+/// None when no body routine exists (face-only emotes, id gaps, a bell note
+/// past the last one, a refused /aim).
 pub fn emote_routine_with_weapon(
     emote_id: u16,
     param: u16,
-    main_weapon_motion: Option<u8>,
+    weapons: PerformerWeapons,
 ) -> Option<(u32, [u8; 4])> {
     match emote_id {
         0 => Some((0, *b"em01")),
@@ -85,11 +140,24 @@ pub fn emote_routine_with_weapon(
         40 => Some((5, *b"em00")),
         41 => Some((6, *b"em00")),
         42 => Some((7, *b"em00")),
-        HURRAY => Some((9, hurray_routine(main_weapon_motion))),
+        HURRAY => Some((9, hurray_routine(weapons.main_motion))),
         44 => Some((11, *b"em00")),
         65..=68 => Some((12, em_routine(emote_id - 65))),
-        73 => Some((10, *b"em00")),
-        96 => Some((9, *b"em00")),
+        BELL => (param <= BELL_NOTE_MAX).then(|| {
+            (
+                u32::from(BELL_FILE + param / EMOTE_ROUTINES_PER_FILE),
+                em_routine(param),
+            )
+        }),
+        JOB_FIRST..=JOB_LAST => {
+            let job = emote_id - JOB_FIRST;
+            Some((
+                u32::from(JOB_FILE + job / JOBS_PER_FILE),
+                em_routine(job % JOBS_PER_FILE),
+            ))
+        }
+        AIM => (param != AIM_WITHOUT_WEAPON)
+            .then(|| (AIM_FILE, aim_routine(weapons.ranged_range_byte))),
         _ => None,
     }
 }

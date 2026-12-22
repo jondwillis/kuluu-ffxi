@@ -502,12 +502,57 @@ impl ActionDatCache {
     }
 }
 
+/// Bits of an [`ActionDatCache`] key that name the file; the bits above them hold the job of a
+/// job emote parse ([`job_emote_key`]).
+#[cfg(not(target_arch = "wasm32"))]
+const FILE_ID_BITS: u32 = 24;
+
+/// The cache key of one job's half of a job emote file. Both halves name some chunks alike (the
+/// White Mage and Black Mage `kill` routines differ), and a parse finds chunks by name, so each
+/// job parses without the other job's directory.
+#[cfg(not(target_arch = "wasm32"))]
+fn job_emote_key(file_id: u32, job: u16) -> u32 {
+    file_id | u32::from(job) << FILE_ID_BITS
+}
+
+/// Removes every job directory but `job`'s from a job emote file's tree.
+#[cfg(not(target_arch = "wasm32"))]
+fn keep_job_directory(tree: &mut ffxi_dat::chunk::ChunkNode<'_>, job: u16) {
+    let Some(abbrev) = ffxi_vocab::job_names::abbrev(job) else {
+        return;
+    };
+    let own = format!("{}0", abbrev.to_ascii_lowercase());
+    let others: Vec<[u8; 4]> = (1..=u16::from(u8::MAX))
+        .filter_map(ffxi_vocab::job_names::abbrev)
+        .filter_map(|other| {
+            format!("{}0", other.to_ascii_lowercase())
+                .into_bytes()
+                .try_into()
+                .ok()
+        })
+        .filter(|name: &[u8; 4]| name.as_slice() != own.as_bytes())
+        .collect();
+    fn prune(node: &mut ffxi_dat::chunk::ChunkNode<'_>, others: &[[u8; 4]]) {
+        node.children
+            .retain(|child| child.children.is_empty() || !others.contains(&child.chunk.name));
+        for child in &mut node.children {
+            prune(child, others);
+        }
+    }
+    prune(tree, &others);
+}
+
 // An unresolvable/unreadable file caches as an empty parse, so a broken DAT path degrades to the
 // pre-existing "no effect" behaviour instead of re-spawning a load per cast.
 #[cfg(not(target_arch = "wasm32"))]
-fn load_action_dat(root: Option<Arc<ffxi_dat::DatRoot>>, file_id: u32) -> ParsedActionDat {
+fn load_action_dat(root: Option<Arc<ffxi_dat::DatRoot>>, key: u32) -> ParsedActionDat {
+    let file_id = key & ((1 << FILE_ID_BITS) - 1);
+    let job = (key >> FILE_ID_BITS) as u16;
     let bytes = read_dat_bytes(root, file_id);
-    let tree = ffxi_dat::chunk::walk_tree(&bytes);
+    let mut tree = ffxi_dat::chunk::walk_tree(&bytes);
+    if job != 0 {
+        keep_job_directory(&mut tree, job);
+    }
     let (schedulers, mut assets, report, cameras) = parse_action_tree_reporting(&tree);
     let auto_starts = if ffxi_dat::zone_dat::is_zone_model_file(file_id)
         || ffxi_dat::zone_dat::is_moghouse_model_file(file_id)
@@ -4644,9 +4689,13 @@ struct EmoteRoutines {
 
 #[cfg(not(target_arch = "wasm32"))]
 impl EmoteRoutines {
-    fn resolve(emote_id: u16, param: u16, main_weapon: Option<u8>) -> Option<Self> {
+    fn resolve(
+        emote_id: u16,
+        param: u16,
+        weapons: ffxi_vocab::emote_anim::PerformerWeapons,
+    ) -> Option<Self> {
         let (file_offset, routine) =
-            ffxi_vocab::emote_anim::emote_routine_with_weapon(emote_id, param, main_weapon)?;
+            ffxi_vocab::emote_anim::emote_routine_with_weapon(emote_id, param, weapons)?;
         let motion_key =
             ffxi_vocab::emote_anim::emote_routine(emote_id, param).map_or(routine, |(_, key)| key);
         Some(Self {
@@ -4695,19 +4744,21 @@ pub fn dispatch_entity_emoted(
         if mode == emote::mode::TEXT {
             continue;
         }
-        // Job emotes (MesNum 74..=95) live in a separate per-job file range
-        // not yet mapped (bead kuluu-d4u retail_unknowns) — text only for now.
-        if (emote::JOB_MESNUM_BASE..=emote::JOB_MESNUM_MAX).contains(&emote_id) {
-            continue;
-        }
+        // An untargeted emote targets its performer. The White Mage job emote attaches its
+        // bandage generators to the target actor.
+        let target_id = if target_id == 0 { actor_id } else { target_id };
         let actor_entity = tracked.by_id.get(&actor_id).copied();
-        let main_weapon = actor_entity
-            .and_then(|entity| main_weapon_motion_index(entity, &q_look, &q_children, &q_actors));
+        let weapons = actor_entity.map_or_else(Default::default, |entity| {
+            ffxi_vocab::emote_anim::PerformerWeapons {
+                main_motion: main_weapon_motion_index(entity, &q_look, &q_children, &q_actors),
+                ranged_range_byte: ranged_range_byte(entity, &q_children, &q_actors),
+            }
+        });
         let Some(EmoteRoutines {
             file_offset,
             routine,
             motion_key,
-        }) = EmoteRoutines::resolve(emote_id, param, main_weapon)
+        }) = EmoteRoutines::resolve(emote_id, param, weapons)
         else {
             continue;
         };
@@ -4734,6 +4785,10 @@ pub fn dispatch_entity_emoted(
                 .and_then(|d| d.base_emote_index(race));
             if let Some(base) = base {
                 let file_id = base as u32 + file_offset;
+                let file_id = match ffxi_vocab::emote_anim::job_of_emote(emote_id) {
+                    Some(job) => job_emote_key(file_id, job),
+                    None => file_id,
+                };
                 match cache.lru.get_and_promote(file_id) {
                     Some(parsed) => {
                         if apply_routine_dispatch(
@@ -4856,6 +4911,20 @@ fn main_weapon_motion_index(
         .iter()
         .find_map(|child| q_actors.get(child).ok())
         .and_then(|actor| actor.main_weapon_motion_index())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn ranged_range_byte(
+    actor_entity: Entity,
+    q_children: &Query<&Children>,
+    q_actors: &Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+) -> Option<u8> {
+    q_children
+        .get(actor_entity)
+        .ok()?
+        .iter()
+        .find_map(|child| q_actors.get(child).ok())
+        .and_then(|actor| actor.ranged_range_byte())
 }
 
 // NPC casters (lua sendEmote) and PCs whose emote DAT lacks the routine:
@@ -6838,7 +6907,15 @@ mod tests {
         let weapon = (0..=u8::MAX)
             .find(|&w| hurray_routine(Some(w)) != hurray_routine(None))
             .expect("a weapon changes the /hurray routine");
-        let emote = EmoteRoutines::resolve(HURRAY, 0, Some(weapon)).expect("hurray resolves");
+        let emote = EmoteRoutines::resolve(
+            HURRAY,
+            0,
+            ffxi_vocab::emote_anim::PerformerWeapons {
+                main_motion: Some(weapon),
+                ..Default::default()
+            },
+        )
+        .expect("hurray resolves");
         assert_eq!(
             emote.routine,
             hurray_routine(Some(weapon)),
@@ -9110,7 +9187,10 @@ mod tests {
             ffxi_vocab::emote_anim::emote_routine_with_weapon(
                 ffxi_vocab::emote_anim::HURRAY,
                 0,
-                weapon,
+                ffxi_vocab::emote_anim::PerformerWeapons {
+                    main_motion: weapon,
+                    ..Default::default()
+                },
             )
         };
         assert_eq!(hurray(None), Some((9, *b"em06")), "unarmed");
@@ -9126,6 +9206,74 @@ mod tests {
         assert_eq!(hurray(Some(7)), Some((9, *b"em06")), "unobserved index");
         assert_eq!(ffxi_vocab::emote_anim::emote_routine(39, 0), None, "id gap");
         assert_eq!(ffxi_vocab::emote_anim::emote_routine(45, 0), None, "id gap");
+    }
+
+    #[test]
+    fn bell_note_job_and_ranged_weapon_pick_the_emote_routine() {
+        use ffxi_vocab::emote_anim::{
+            emote_routine, emote_routine_with_weapon, job_of_emote, PerformerWeapons, AIM,
+            AIM_WITHOUT_WEAPON, BELL, BELL_NOTE_MAX, JOB_FIRST, JOB_LAST,
+        };
+        assert_eq!(emote_routine(BELL, 0), Some((13, *b"em00")), "C3");
+        assert_eq!(emote_routine(BELL, 12), Some((14, *b"em04")), "C4");
+        assert_eq!(emote_routine(BELL, BELL_NOTE_MAX), Some((16, *b"em00")));
+        assert_eq!(emote_routine(BELL, BELL_NOTE_MAX + 1), None);
+        assert_eq!(emote_routine(97, 0), None, "an unknown id plays nothing");
+
+        assert_eq!(emote_routine(JOB_FIRST, 0), Some((17, *b"em00")), "war");
+        assert_eq!(emote_routine(JOB_FIRST + 2, 2), Some((18, *b"em00")), "whm");
+        assert_eq!(emote_routine(JOB_LAST, 21), Some((27, *b"em01")), "run");
+        assert_eq!(job_of_emote(JOB_FIRST + 2), Some(3));
+        assert_eq!(job_of_emote(BELL), None);
+
+        assert_eq!(emote_routine(AIM, AIM_WITHOUT_WEAPON), None);
+        let aim = |ranged_range_byte| {
+            emote_routine_with_weapon(
+                AIM,
+                17174,
+                PerformerWeapons {
+                    ranged_range_byte,
+                    ..Default::default()
+                },
+            )
+        };
+        assert_eq!(aim(Some(6)), Some((28, *b"em00")), "bow");
+        assert_eq!(aim(Some(3)), Some((28, *b"em01")), "gun, crossbow");
+        assert_eq!(aim(Some(4)), Some((28, *b"em02")), "thrown");
+    }
+
+    /// The job file halves name chunks alike, so a job's parse must not hold the other job's.
+    #[test]
+    fn a_job_emote_parse_keeps_only_that_jobs_directory() {
+        use ffxi_dat::chunk::{Chunk, ChunkNode};
+        fn node(name: &[u8; 4], children: Vec<ChunkNode<'static>>) -> ChunkNode<'static> {
+            ChunkNode {
+                chunk: Chunk {
+                    name: *name,
+                    kind: 0,
+                    data: &[],
+                    offset: 0,
+                    packed_header: 0,
+                },
+                children,
+            }
+        }
+        let job = |name| node(name, vec![node(b"kill", Vec::new())]);
+        let mut tree = node(
+            b"root",
+            vec![node(
+                b"hm_e",
+                vec![node(b"em00", Vec::new()), job(b"whm0"), job(b"blm0")],
+            )],
+        );
+        keep_job_directory(&mut tree, 3);
+        let kept: Vec<[u8; 4]> = tree.children[0]
+            .children
+            .iter()
+            .map(|c| c.chunk.name)
+            .collect();
+        assert_eq!(kept, [*b"em00", *b"whm0"]);
+        assert_eq!(job_emote_key(10073, 3) & ((1 << FILE_ID_BITS) - 1), 10073);
     }
 
     #[test]
