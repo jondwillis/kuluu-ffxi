@@ -2703,7 +2703,7 @@ impl FfxiRenderActor {
     }
 
     /// Whether the body is left undrawn because no motion has played on it yet.
-    pub(crate) fn body_without_motion(&self) -> bool {
+    pub fn body_without_motion(&self) -> bool {
         self.motion_slot == MotionSlot::Empty
     }
 
@@ -7645,6 +7645,25 @@ fn rebuilt_root_inits(
 
 const LOAD_ROUTINE: [u8; 4] = *b"init";
 
+const ENGAGE_ROUTINE: [u8; 4] = *b"ntob";
+const DISENGAGE_ROUTINE: [u8; 4] = *b"bton";
+const BATTLE_TRANSITION_ROUTINES: [[u8; 4]; 2] = [ENGAGE_ROUTINE, DISENGAGE_ROUTINE];
+
+/// The timeline a model routine runs as. The engage and disengage routines also name a clip
+/// (`ina?`, `in0?`, `ot0?`), which the reference plays. The other model routines only drive
+/// effects here: their pose comes from the special-pose state.
+/// docs/actor-battle-transition-motion-implement-b978-w29-20261222.json
+fn model_routine_timeline(
+    lookup: &crate::routine_timeline::RoutineLookup,
+    routine: &[u8; 4],
+) -> Option<crate::routine_timeline::ActiveScheduler> {
+    if BATTLE_TRANSITION_ROUTINES.contains(routine) {
+        crate::routine_timeline::ActiveScheduler::from_routine(lookup, routine)
+    } else {
+        crate::routine_timeline::ActiveScheduler::effects_only(lookup, routine)
+    }
+}
+
 /// The model routine a monster or NPC actor starts when its animation byte changes between idle
 /// and attack. The reference (30261102_0) starts `ntob` on engage and `bton` on disengage, both
 /// from the model DAT: a totem's `bton` lights its eyes again. A first observation and every
@@ -7653,8 +7672,8 @@ const LOAD_ROUTINE: [u8; 4] = *b"init";
 fn battle_transition_routine(previous: Option<u8>, current: u8) -> Option<[u8; 4]> {
     use ffxi_proto::decode::animation::{ATTACK, NONE};
     match (previous?, current) {
-        (NONE, ATTACK) => Some(*b"ntob"),
-        (ATTACK, NONE) => Some(*b"bton"),
+        (NONE, ATTACK) => Some(ENGAGE_ROUTINE),
+        (ATTACK, NONE) => Some(DISENGAGE_ROUTINE),
         _ => None,
     }
 }
@@ -8026,9 +8045,7 @@ pub fn tick_live_ffxi_actors(
             continue;
         };
         let lookup = crate::routine_timeline::RoutineLookup::new().with_actor(actor.routines());
-        let Some(active) =
-            crate::routine_timeline::ActiveScheduler::effects_only(&lookup, &routine)
-        else {
+        let Some(active) = model_routine_timeline(&lookup, &routine) else {
             continue;
         };
         if routine == LOAD_ROUTINE {
@@ -14752,6 +14769,38 @@ mod pose_resolution_tests {
         assert!(idle
             .current_clip_id()
             .is_some_and(|id| id.as_str().starts_with("btl")));
+    }
+
+    // Adam 2925 ships `idl0`, `wlk0` and `run0` and no `dead` routine, `btl?` or `cor?`. The
+    // reference looped `wlk0` through its death
+    // (docs/death-held-gait-implement-b978-w29-20261222.json).
+    #[test]
+    fn a_corpse_with_no_death_clip_keeps_the_gait_it_held_engaged() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded = load_npc(&root, crate::look_resolver::npc_dat_id(2925)).expect("model 2925");
+        let walk = DatId::from_str("wlk?");
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        actor.inputs = inputs_for_pose(PoseState::Walk, true);
+        for _ in 0..10 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        actor.inputs = inputs_for_pose(PoseState::Idle, true);
+        for _ in 0..10 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        actor.inputs = inputs_for_pose(PoseState::Dead, false);
+        for frame in 0..600 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+            assert!(
+                actor
+                    .last_clip
+                    .is_some_and(|c| c.parameterized_match(&walk)),
+                "frame {frame}: the corpse keeps wlk0, got {:?}",
+                actor.last_clip.map(|c| c.as_str())
+            );
+        }
     }
 
     /// A Raise is a 0 -> >0 transition of that entity's hp_pct on the snapshot: the wire owns

@@ -1506,6 +1506,8 @@ struct AttachPose<'a> {
     /// Whether the model has ever finished a pose pass ([`FfxiRenderActor::pose_evaluated`]).
     /// Until then every bone-attached point except the nameplate is the actor's feet.
     posed: bool,
+    /// A pose pass ran and no motion resolved ([`FfxiRenderActor::body_without_motion`]).
+    motionless: bool,
 }
 
 impl AttachPose<'_> {
@@ -1545,6 +1547,7 @@ fn attach_pose<'a>(entity: Entity, q: &'a AttachQueries<'_, '_>) -> Option<Attac
         facing_dir: actor.facing_dir,
         scale: actor.scale,
         posed: actor.pose_evaluated(),
+        motionless: actor.body_without_motion(),
     })
 }
 
@@ -1808,12 +1811,18 @@ fn reference_matrix_index(eid: u8) -> usize {
 /// The attach frame of mode 9: the full world matrix of the source actor's reference `eid`,
 /// the joint's posed matrix times the reference record's own rotation and offset. Unlike mode
 /// 1, the frame turns with the animated joint, not with the actor yaw. With no source actor the
-/// frame is the identity. An actor with no pose, or a skeleton without that reference, keeps
-/// its feet and yaw, as `reference_point` does.
+/// frame is the identity. It is the identity too for a skeleton whose motion never resolved:
+/// the reference draws those elements at the world origin, away from the actor
+/// (docs/reference-matrix-motionless-implement-b978-w29-20261222.json). An actor with no pose
+/// yet, or a skeleton without that reference, keeps its feet and yaw, as `reference_point`
+/// does.
 fn reference_matrix_frame(actor: Option<&AttachActor<'_>>, eid: u8) -> (Vec3, Quat) {
     let Some(actor) = actor else {
         return (Vec3::ZERO, Quat::IDENTITY);
     };
+    if actor.pose.as_ref().is_some_and(|pose| pose.motionless) {
+        return (Vec3::ZERO, Quat::IDENTITY);
+    }
     let frame = actor
         .pose
         .as_ref()
@@ -13669,6 +13678,7 @@ mod tests {
                     facing_dir: 0.0,
                     scale: 1.0,
                     posed: true,
+                    motionless: false,
                 }),
             };
             for bearing in 0..8 {
@@ -13916,6 +13926,7 @@ mod tests {
                 facing_dir: 0.0,
                 scale: 1.0,
                 posed: true,
+                motionless: false,
             }),
         };
         assert_eq!(reference_point(&posed, selector, None, None), FEET);
@@ -13950,6 +13961,7 @@ mod tests {
                     facing_dir: 0.0,
                     scale: 1.0,
                     posed: actor.pose_evaluated(),
+                    motionless: actor.body_without_motion(),
                 }),
             }
         }
@@ -13972,6 +13984,14 @@ mod tests {
         assert_eq!(
             reference_matrix_frame(Some(&at(&never)), 28),
             (FEET, Quat::IDENTITY)
+        );
+        let mut motionless = at(&never);
+        if let Some(pose) = motionless.pose.as_mut() {
+            pose.motionless = true;
+        }
+        assert_eq!(
+            reference_matrix_frame(Some(&motionless), 28),
+            (Vec3::ZERO, Quat::IDENTITY)
         );
     }
 
@@ -15800,6 +15820,7 @@ mod tests {
                 facing_dir: 0.0,
                 scale: 1.0,
                 posed: true,
+                motionless: false,
             }),
         };
         let FitScales { width, height } = actor_fit_scales(&actor);
@@ -15864,6 +15885,7 @@ mod tests {
                     facing_dir: 0.0,
                     scale: ACTOR_SCALE,
                     posed: true,
+                    motionless: false,
                 }),
             };
             let fit = fit_axis_blend(

@@ -3679,20 +3679,47 @@ pub struct LensFlareGeneratorDef {
     /// `Sun` for the sun's chain. A weather can also ship a `Moon` chain: Selbina's moon halo
     /// `molf` links a 0x39 sheet in the same weat/<weather> directory.
     pub attach_type: AttachType,
+
+    /// sec3 0x4E and 0x4F tables, each a 2x modulate of the generator colour. Selbina's `kas1`
+    /// authors a zero alpha for every moon phase but the three around full, so its halo shows
+    /// only then.
+    pub day_of_week_color: Option<[[f32; 4]; DAYS_OF_WEEK]>,
+    pub moon_phase_color: Option<[[f32; 4]; MOON_PHASES]>,
+
+    /// The sec2 0x63 keyframe track that sec3 0x3F arms: it multiplies the colour's alpha, sampled
+    /// at the Vana'diel day fraction.
+    pub tod_alpha_track: Option<[u8; 4]>,
 }
 
 impl LensFlareGeneratorDef {
     pub fn parse(body: &[u8]) -> Result<Option<Self>> {
-        let Some((sections, _blocks)) = parse_sections(body)? else {
+        let Some((sections, blocks)) = parse_sections(body)? else {
             return Ok(None);
         };
         if sections.kind_byte != LinkedDataKind::LENS_FLARE {
             return Ok(None);
         }
+        let args = |section, opcode| {
+            blocks
+                .iter()
+                .find(|(s, o, ..)| *s == section && *o == opcode)
+                .map(|&(_, _, _, args, _)| args)
+        };
+        let table = |opcode| args(GeneratorSection::Updaters, opcode);
+        let tod_alpha_armed = args(GeneratorSection::Updaters, 0x3F).is_some();
         Ok(Some(Self {
             sheet_id: sections.mesh_id,
             texture_factor: sections.init_color,
             attach_type: sections.attach_type,
+            day_of_week_color: table(0x4E)
+                .filter(|a| a.len() >= 4 + 4 * DAYS_OF_WEEK)
+                .map(|a| std::array::from_fn(|i| rgba_u8(a, 4 + i * 4))),
+            moon_phase_color: table(0x4F)
+                .filter(|a| a.len() >= 4 + 4 * MOON_PHASES)
+                .map(|a| std::array::from_fn(|i| rgba_u8(a, 4 + i * 4))),
+            tod_alpha_track: args(GeneratorSection::Initializers, 0x63)
+                .filter(|a| tod_alpha_armed && a.len() >= 8)
+                .and_then(|a| track_id(a, 4)),
         }))
     }
 }
