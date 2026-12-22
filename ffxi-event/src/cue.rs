@@ -334,6 +334,24 @@ pub enum ExtSchedulerMotion {
 /// skips SetAction when the key is zero or these bytes.
 pub const NO_ACTION_KEY: FourCc = *b"xxxx";
 
+/// One write of opcode 0xAE subs 1 to 8 to an actor's event-owned fields
+/// (scripts/reference_readback.py EVENT_AE_RULE records the static reading).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ActorFieldChange {
+    /// Sub 1: the name colour, from a work operand.
+    NameColour(u16),
+    /// Sub 2: the name colour every NPC holds at rest.
+    ResetNameColour,
+    /// Subs 3 and 4: the motion tag.
+    MotionTag(FourCc),
+    /// Subs 7 and 8: the word at record offset +0x20C.
+    Word20c(u32),
+    /// Sub 5: the actor follows the motion frames of `leader`.
+    Follow(ActorLookup),
+    /// Sub 6: the actor follows no leader.
+    Unfollow,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ActorRetention {
     Keep,
@@ -453,6 +471,12 @@ pub enum EventCue {
         actor1: ActorLookup,
         actor2: ActorLookup,
     },
+    /// 0xAE subs 1 to 8: write one event-owned field of `actor`. The host applies it only
+    /// while the actor exists, and for [`ActorFieldChange::Follow`] while the leader does too.
+    ActorEventField {
+        actor: ActorLookup,
+        change: ActorFieldChange,
+    },
     /// 0x51 ENDMAPSCHEDULOR: stop the zone-level routine `key` that a 0x2D
     /// started. The stop goes through the zone, not an actor's motion, so it
     /// names no actor; the host stops the routine where its 0x2D cue played it
@@ -461,11 +485,6 @@ pub enum EventCue {
     /// 0x4E EVENTHIDE: set/clear the target's event-hide render flag
     /// (research/XiEvents/OpCodes/0x004E.md).
     ActorHide { target: ActorLookup, hide: bool },
-    /// 0x59 case 5: set or clear the target's model hold, a flag apart from
-    /// the 0x4E hide flag. The reference does not draw a held actor's model,
-    /// though its effects still play
-    /// (docs/event-mog-house-first-talk-observations.json).
-    ActorModelHidden { target: ActorLookup, hidden: bool },
     /// 0x6C TRANSPAR: fade the target's alpha to `end_alpha` (the work(5)
     /// operand) over `duration_frames` frames (the work(7) operand, 0 read as
     /// 1). The script runs on during the fade. 128 is the normal, opaque
@@ -759,14 +778,17 @@ impl EventCue {
                 target: resolve(target),
                 hide,
             },
+            Self::ActorEventField { actor, change } => Self::ActorEventField {
+                actor: resolve(actor),
+                change: match change {
+                    ActorFieldChange::Follow(leader) => ActorFieldChange::Follow(resolve(leader)),
+                    other => other,
+                },
+            },
             Self::ActorFlag { target, flag, set } => Self::ActorFlag {
                 target: resolve(target),
                 flag,
                 set,
-            },
-            Self::ActorModelHidden { target, hidden } => Self::ActorModelHidden {
-                target: resolve(target),
-                hidden,
             },
             Self::Transpar {
                 actor,

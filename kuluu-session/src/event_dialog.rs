@@ -2168,10 +2168,6 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             target: actor(target),
             hide,
         },
-        EventCue::ActorModelHidden { target, hidden } => CutsceneCue::ActorModelHidden {
-            target: actor(target),
-            hidden,
-        },
         EventCue::Transpar {
             actor: target,
             end_alpha,
@@ -2211,6 +2207,15 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             fade_seconds,
         },
         EventCue::WeatherRestore => CutsceneCue::WeatherRestore,
+        EventCue::ActorEventField {
+            actor: target,
+            change,
+        } => CutsceneCue::ActorEventField {
+            actor: actor(target),
+            change: snapshot_actor_field(change, |lookup| {
+                crate::wire_translate::cutscene_actor_to_wire(actor(lookup))
+            }),
+        },
         EventCue::ActorFlag { target, flag, set } => CutsceneCue::ActorFlag {
             target: actor(target),
             flag: snapshot_actor_flag(flag, |lookup| {
@@ -4966,6 +4971,22 @@ fn map_marker_label(name: &[u8]) -> String {
         .position(|&b| b == 0)
         .unwrap_or(display_bytes.len());
     String::from_utf8_lossy(&display_bytes[..end]).into_owned()
+}
+
+fn snapshot_actor_field(
+    change: ffxi_event::cue::ActorFieldChange,
+    wire_actor: impl Fn(ActorLookup) -> kuluu_snapshot::CutsceneActor,
+) -> kuluu_snapshot::ActorFieldChange {
+    use ffxi_event::cue::ActorFieldChange as Vm;
+    use kuluu_snapshot::ActorFieldChange as Snap;
+    match change {
+        Vm::NameColour(colour) => Snap::NameColour(colour),
+        Vm::ResetNameColour => Snap::ResetNameColour,
+        Vm::MotionTag(tag) => Snap::MotionTag(tag),
+        Vm::Word20c(word) => Snap::Word20c(word),
+        Vm::Follow(leader) => Snap::Follow(wire_actor(leader)),
+        Vm::Unfollow => Snap::Unfollow,
+    }
 }
 
 /// The snapshot form of one VM actor flag. `server_id` resolves a talk

@@ -120,3 +120,25 @@ pub struct CurrRenderPos(pub Vec3);
 /// pass; release_cutscene_actors removes it at CutsceneEnded.
 #[derive(Component, Debug, Default)]
 pub struct CutsceneHidden;
+
+/// The per-actor fields event opcode 0xAE subs 1 to 8 write. An actor without it holds the
+/// default; the fields go with the actor entity. Nothing draws from them yet.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EventActorFields {
+    pub name_colour: u16,
+    pub motion_tag: Option<kuluu_snapshot::FourCc>,
+    pub word_20c: u32,
+    /// Server id of the actor whose motion frames this one follows.
+    pub leader: Option<u32>,
+}
+
+impl Default for EventActorFields {
+    fn default() -> Self {
+        Self {
+            name_colour: kuluu_snapshot::DEFAULT_EVENT_NAME_COLOUR,
+            motion_tag: None,
+            word_20c: 0,
+            leader: None,
+        }
+    }
+}

@@ -802,7 +802,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
     }
 }
 
-fn cutscene_actor_to_wire(a: crate::state::CutsceneActor) -> wire::CutsceneActor {
+pub(crate) fn cutscene_actor_to_wire(a: crate::state::CutsceneActor) -> wire::CutsceneActor {
     match a {
         crate::state::CutsceneActor::LocalPlayer => wire::CutsceneActor::LocalPlayer,
         crate::state::CutsceneActor::Entity { server_id } => {
@@ -839,10 +839,6 @@ fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::CutsceneCue {
         Cue::ActorHide { target, hide } => wire::CutsceneCue::ActorHide {
             target: cutscene_actor_to_wire(target),
             hide,
-        },
-        Cue::ActorModelHidden { target, hidden } => wire::CutsceneCue::ActorModelHidden {
-            target: cutscene_actor_to_wire(target),
-            hidden,
         },
         Cue::Transpar {
             target,
@@ -882,6 +878,10 @@ fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::CutsceneCue {
             fade_seconds,
         },
         Cue::WeatherRestore => wire::CutsceneCue::WeatherRestore,
+        Cue::ActorEventField { actor, change } => wire::CutsceneCue::ActorEventField {
+            actor: cutscene_actor_to_wire(actor),
+            change,
+        },
         Cue::ActorFlag { target, flag, set } => wire::CutsceneCue::ActorFlag {
             target: cutscene_actor_to_wire(target),
             flag,

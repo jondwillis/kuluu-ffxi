@@ -114,6 +114,7 @@ use kuluu_render_actors::routine_timeline::{
     POST_FINISH_TTL_SECS,
 };
 pub use kuluu_render_core::components::CutsceneHidden;
+use kuluu_render_core::components::EventActorFields;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_core::dat_root::{
     install_root_from_env, main_dll_for_root, main_dll_from_env, reload_main_dll_for_root,
@@ -131,6 +132,7 @@ pub use kuluu_render_gfx::action_assets::{
 };
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_gfx::action_assets::{mmb_sprite_mesh, EffectFileLoad, MmbSpriteMesh};
+use kuluu_snapshot::ActorFieldChange;
 
 // ffxi-dat/src/action.rs::resolve_stage_to_se yields `on_caster` straight from the stage kind:
 // a 0x0A/0x53 SoundOnCaster emits at the source actor, a 0x0B SoundOnTarget at the primary
@@ -3108,15 +3110,9 @@ pub fn dispatch_cutscene_motion(
 const TRANSPAR_OPAQUE: f32 = 128.0;
 
 #[cfg(not(target_arch = "wasm32"))]
-/// Hides `entity` while the event hide flag or the model hold applies, and otherwise
-/// leaves Visibility to culling and the entity sync (scene.rs apply_invis_flag_system).
-/// The next frame then draws it when in range and not server-invisible, so an
-/// out-of-range or buried actor is not force-shown.
-///
-/// The reference keeps the two flags apart. The second Mog House Moogle is shown by
-/// the hide flag but held by the model hold through the black raindrop shot, and
-/// the reference draws only its ripple there
-/// (docs/event-mog-house-first-talk-observations.json).
+/// Hides `entity` while the event hide flag applies, and otherwise leaves Visibility to culling
+/// and the entity sync (scene.rs apply_invis_flag_system). The next frame then draws it when in
+/// range and not server-invisible, so an out-of-range or buried actor is not force-shown.
 fn apply_cutscene_hidden(
     commands: &mut Commands,
     q_vis: &mut Query<&mut Visibility, With<WorldEntity>>,
@@ -3124,7 +3120,7 @@ fn apply_cutscene_hidden(
     entity: Entity,
     id: u32,
 ) {
-    if state.keeps_hidden(id) {
+    if state.is_hidden(id) {
         commands.entity(entity).insert(CutsceneHidden);
         if let Ok(mut v) = q_vis.get_mut(entity) {
             *v = Visibility::Hidden;
@@ -3258,6 +3254,63 @@ impl SelfLookTarget {
         self.0
             .filter(|_| Some(target_id) == self_id)
             .unwrap_or(transform)
+    }
+}
+
+/// Applies one 0xAE write. The reference writes only while the named slot holds that actor, and
+/// a follow only while the leader exists too.
+#[cfg(not(target_arch = "wasm32"))]
+fn apply_actor_event_field(
+    commands: &mut Commands,
+    tracked: &kuluu_render_actors::scene::TrackedEntities,
+    self_id: Option<u32>,
+    actor: kuluu_snapshot::CutsceneActor,
+    change: ActorFieldChange,
+) {
+    let Some(&entity) =
+        cutscene_actor_server_id(self_id, actor).and_then(|id| tracked.by_id.get(&id))
+    else {
+        return;
+    };
+    let leader = match change {
+        ActorFieldChange::Follow(leader) => {
+            let Some(leader) = cutscene_actor_server_id(self_id, leader)
+                .filter(|leader| tracked.by_id.contains_key(leader))
+            else {
+                return;
+            };
+            Some(leader)
+        }
+        _ => None,
+    };
+    commands
+        .entity(entity)
+        .entry::<EventActorFields>()
+        .or_default()
+        .and_modify(move |mut fields| match change {
+            ActorFieldChange::NameColour(colour) => fields.name_colour = colour,
+            ActorFieldChange::ResetNameColour => {
+                fields.name_colour = kuluu_snapshot::DEFAULT_EVENT_NAME_COLOUR
+            }
+            ActorFieldChange::MotionTag(tag) => fields.motion_tag = Some(tag),
+            ActorFieldChange::Word20c(word) => fields.word_20c = word,
+            ActorFieldChange::Follow(_) | ActorFieldChange::Unfollow => fields.leader = leader,
+        });
+}
+
+/// Clears the leader link of an actor whose leader despawned.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn drop_despawned_event_leaders(
+    tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
+    mut followers: Query<&mut EventActorFields>,
+) {
+    for mut fields in &mut followers {
+        if fields
+            .leader
+            .is_some_and(|leader| !tracked.by_id.contains_key(&leader))
+        {
+            fields.leader = None;
+        }
     }
 }
 
@@ -3456,6 +3509,9 @@ pub fn apply_cutscene_actor_cues(
                     );
                 }
             }
+            CutsceneCue::ActorEventField { actor, change } => {
+                apply_actor_event_field(&mut commands, &tracked, self_id, actor, change);
+            }
             CutsceneCue::ActorStopAction { actor, key } => {
                 let Some(id) = moved(actor) else {
                     continue;
@@ -3513,16 +3569,6 @@ pub fn apply_cutscene_actor_cues(
                 } else {
                     state.unhide(id);
                 }
-                apply_cutscene_hidden(&mut commands, &mut q_vis, &state, entity, id);
-            }
-            CutsceneCue::ActorModelHidden { target, hidden } => {
-                let Some(id) = cutscene_actor_server_id(self_id, target) else {
-                    continue;
-                };
-                let Some(&entity) = tracked.by_id.get(&id) else {
-                    continue;
-                };
-                state.hold_model(id, hidden);
                 apply_cutscene_hidden(&mut commands, &mut q_vis, &state, entity, id);
             }
             // 0x6C: drive the target's opacity to the authored value over the
@@ -5077,6 +5123,7 @@ impl Plugin for SchedulerRuntimePlugin {
                 Update,
                 (
                     apply_cutscene_actor_cues,
+                    drop_despawned_event_leaders,
                     close_opened_objects,
                     release_cutscene_actors,
                 )
@@ -11048,6 +11095,60 @@ mod tests {
 
     #[test]
     #[cfg(not(target_arch = "wasm32"))]
+    fn actor_event_fields_write_only_to_live_actors_and_drop_a_despawned_leader() {
+        const LEADER: u32 = 0x0100_0001;
+        const FOLLOWER: u32 = 0x0100_0002;
+        let actor = |server_id| kuluu_snapshot::CutsceneActor::Entity { server_id };
+        let mut app = actor_cue_app();
+        app.add_systems(
+            Update,
+            drop_despawned_event_leaders.after(apply_cutscene_actor_cues),
+        );
+        let leader = spawn_tracked_actor(&mut app, LEADER);
+        let follower = spawn_tracked_actor(&mut app, FOLLOWER);
+        for (id, change) in [
+            (FOLLOWER, ActorFieldChange::NameColour(0)),
+            (FOLLOWER, ActorFieldChange::Word20c(7)),
+            (FOLLOWER, ActorFieldChange::Follow(actor(LEADER))),
+            (LEADER, ActorFieldChange::Follow(actor(0x0100_0003))),
+            (0x0100_0004, ActorFieldChange::NameColour(1)),
+        ] {
+            app.world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::Cutscene {
+                    cue: CutsceneCue::ActorEventField {
+                        actor: actor(id),
+                        change,
+                    },
+                });
+        }
+        app.update();
+        assert_eq!(
+            app.world().get::<EventActorFields>(follower),
+            Some(&EventActorFields {
+                name_colour: 0,
+                motion_tag: None,
+                word_20c: 7,
+                leader: Some(LEADER),
+            })
+        );
+        assert!(app.world().get::<EventActorFields>(leader).is_none());
+
+        app.world_mut()
+            .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
+            .by_id
+            .remove(&LEADER);
+        app.update();
+        assert_eq!(
+            app.world()
+                .get::<EventActorFields>(follower)
+                .and_then(|fields| fields.leader),
+            None
+        );
+    }
+
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
     fn a_look_at_the_local_player_aims_at_its_pose_without_a_placement() {
         let (mut app, npc) = self_look_at_app();
         push_self_place_and_look(&mut app, true, false);
@@ -11522,51 +11623,6 @@ mod tests {
         );
         let state = app.world().resource::<CutsceneActorState>();
         assert!(!state.hides_any());
-    }
-
-    /// The second Mog House Moogle: event 30023 holds its model, then shows it
-    /// with the hide flag, and releases the hold before the next shot. The
-    /// reference draws only the raindrop ripple until the release.
-    #[test]
-    #[cfg(not(target_arch = "wasm32"))]
-    fn a_model_hold_keeps_a_shown_actor_hidden_until_released() {
-        const MOOGLE: u32 = 0x010E_6091;
-        let actor = kuluu_snapshot::CutsceneActor::Entity { server_id: MOOGLE };
-        let hold = |app: &mut App, hidden: bool| {
-            app.world_mut()
-                .resource_mut::<kuluu_render_core::snapshot::EventLog>()
-                .push(kuluu_snapshot::ViewerEvent::Cutscene {
-                    cue: CutsceneCue::ActorModelHidden {
-                        target: actor,
-                        hidden,
-                    },
-                });
-        };
-        let mut app = actor_cue_app();
-        let moogle = spawn_tracked_actor(&mut app, MOOGLE);
-
-        hold(&mut app, true);
-        push_hide(&mut app, actor, false);
-        app.update();
-        assert!(
-            app.world().get::<CutsceneHidden>(moogle).is_some(),
-            "the show cue must not draw a held model"
-        );
-        assert_eq!(
-            *app.world().get::<Visibility>(moogle).unwrap(),
-            Visibility::Hidden
-        );
-
-        hold(&mut app, false);
-        app.update();
-        assert!(
-            app.world().get::<CutsceneHidden>(moogle).is_none(),
-            "the release draws the shown actor"
-        );
-        assert!(!app
-            .world()
-            .resource::<CutsceneActorState>()
-            .keeps_hidden(MOOGLE));
     }
 
     /// EVENT_HIDE_SELF routes here: the motion cues' `moved` closure excludes self, but a

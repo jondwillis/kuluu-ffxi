@@ -46,6 +46,7 @@
 //!   {"query":"distortion_draws"} read the last screen-space haze draw: per-field displacement in pixels
 //!   {"query":"effect_draws"} list live effect elements: id, class (screen-copy or particle), screen rect, age
 //!   {"query":"sun_screen"} read the sun's screen position (physical pixels), direction and altitude from state
+//!   {"query":"event_actors"} list the event 0xAE per-actor fields of every entity
 //!   {"query":"model_draws"} list actors with meshes, how many are in the main view's visible list, and the
 //!     Character Models Displayed and Clipping Plane settings, each nameplate's visibility and each dead mob's
 //!     despawn phase
@@ -77,6 +78,7 @@ mod config;
 mod distortion_draws;
 mod effect_draws;
 mod entities;
+mod event_actors;
 mod event_state;
 mod failed_query;
 mod fog_range;
@@ -364,6 +366,7 @@ impl KeyMsg {
                 "effect_draws" => Some(Self::Query(StateQuery::EffectDraws)),
                 "sun_screen" => Some(Self::Query(StateQuery::SunScreen)),
                 "clock_hold" => Some(Self::Query(StateQuery::ClockHold)),
+                "event_actors" => Some(Self::Query(StateQuery::EventActors)),
                 "routine_clock" => Some(Self::Query(StateQuery::RoutineClock)),
                 "model_draws" => Some(Self::Query(StateQuery::ModelDraws)),
                 "transport_pose" => Some(Self::Query(StateQuery::TransportPose)),
@@ -567,6 +570,7 @@ pub enum StateQuery {
     EffectDraws,
     SunScreen,
     ClockHold,
+    EventActors,
     RoutineClock,
     ModelDraws,
     TransportPose,
@@ -634,6 +638,7 @@ async fn queued_state_query_response(
             }
             StateQuery::Config => KeyMsg::ReadScene(scene_reads::Read::Config, reply),
             StateQuery::ClockHold => KeyMsg::ReadScene(scene_reads::Read::ClockHold, reply),
+            StateQuery::EventActors => KeyMsg::ReadScene(scene_reads::Read::EventActors, reply),
             StateQuery::RoutineClock => KeyMsg::ReadScene(scene_reads::Read::RoutineClock, reply),
             StateQuery::Rumble(clear) => KeyMsg::ReadRumble(clear, reply),
         });
@@ -749,6 +754,14 @@ pub struct HostControlRequests<'w, 's> {
     vana_clock: Option<Res<'w, kuluu_render::vana_time::VanaClock>>,
     routine_clock: Option<Res<'w, kuluu_render::scheduler_runtime::RoutineClock>>,
     models: model_draws::Scene<'w, 's>,
+    event_fields: Query<
+        'w,
+        's,
+        (
+            &'static kuluu_render::components::WorldEntity,
+            Option<&'static kuluu_render::components::EventActorFields>,
+        ),
+    >,
     screen_colour: screen_colour::Reads<'w, 's>,
     weather: Option<Res<'w, kuluu_render::weather::ZoneWeather>>,
     weather_transition: Option<Res<'w, kuluu_render::weather_transition::WeatherTransition>>,

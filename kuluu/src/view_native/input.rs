@@ -164,6 +164,8 @@ pub struct WorldOutputParams<'w> {
     pub exit: MessageWriter<'w, AppExit>,
     /// Present with the Attack key owner; without it the key does nothing.
     pub attack: Option<MessageWriter<'w, super::engage::AttackKeyPressed>>,
+    /// Present with the Check key owner; without it the key does nothing.
+    pub check: Option<MessageWriter<'w, super::engage::CheckKeyPressed>>,
 }
 use kuluu_render::{
     heading_for_yaw, yaw_for_heading, Action, Bindings, CameraMode, CameraTransition, ChaseCamera,
@@ -1126,6 +1128,11 @@ pub fn handle_input_system(
     if just(Action::ChordAttack) {
         if let Some(attack) = output.attack.as_mut() {
             attack.write(super::engage::AttackKeyPressed);
+        }
+    }
+    if just(Action::ChordCheck) {
+        if let Some(check) = output.check.as_mut() {
+            check.write(super::engage::CheckKeyPressed);
         }
     }
     if input_src.pad.logout_just_pressed() {

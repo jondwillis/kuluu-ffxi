@@ -397,9 +397,16 @@ class EventAeSectionTest(unittest.TestCase):
         with self.assertRaises(ps.SceneUnavailable):
             ps.ref_event_actors(lambda name, args: ae_reply([], sig=[0] * 3), pin=PIN)
 
-    def test_kuluu_rows_read_not_modelled(self):
-        reply = {"status": "ok", "entities": [{"id": 0x1000000 + 0x1A5}, {"id": 0x20}]}
-        rows = ps.kuluu_event_actors(lambda name, **kw: reply)
+    def test_kuluu_rows_read_the_event_actors_query(self):
+        actor = {"id": 0x1000000 + 0x1A5, "index": 0x1A5, "name_colour": 0, "name_colour_default": False,
+                 "motion_tag": "kut4", "field_20c": 7, "drawn": True, "link_index": 0x20}
+        rows = ps.kuluu_event_actors(lambda name, **kw: {"status": "ok", "actors": [actor]})
+        self.assertEqual(rows, [{"index": 0x1A5, "server_id": 0x10001A5, **{f: actor[f] for f in ps.EVENT_AE_FIELDS}}])
+
+    def test_kuluu_rows_without_the_query_read_not_modelled(self):
+        replies = {"event_actors": {"status": "unsupported"},
+                   "entities": {"status": "ok", "entities": [{"id": 0x1000000 + 0x1A5}, {"id": 0x20}]}}
+        rows = ps.kuluu_event_actors(lambda name, **kw: replies[name])
         self.assertEqual([(r["index"], r["server_id"]) for r in rows], [(0x20, 0x20), (0x1A5, 0x10001A5)])
         self.assertTrue(all(r[f] == "not_modelled" for r in rows for f in ps.EVENT_AE_FIELDS))
 

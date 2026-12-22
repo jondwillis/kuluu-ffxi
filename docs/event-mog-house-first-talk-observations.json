@@ -94,6 +94,7 @@
     ],
     "event_code": "The zone 230 event DAT block of actor 0x10E608E (event 30023 entry 0x0001) runs 59 05 91600e01 01 at +0x39, before the 0xBA placement of 17719441 at event y 10000. It runs 59 05 91600e01 00 at +0xE4, before the 0xBA placement at y 0 for step 2. The 0x4E hide writes for 17719441 are at +0x1CA (hide) and +0x234 (show). Linear sweep: artifacts/mhcs-f6s0.18.48/event30023-sweep.txt.",
     "conclusion": "Opcode 0x59 case 5 writes Flags0 bit 0x00200000, a flag apart from the 0x4E hide bits 0x30000. While it is set the reference draws the actor's effects (the st01 ripple) but not its model.",
+    "superseded": "docs/event-woh-gates-floor-hold-observations-20261221.json: the bit does not hide a model. It is the floor-snap hold, so the Moogle stays at event y 10000, under the floor, out of the raindrop shot.",
     "unresolved": [
       "Whether the bit hides the model by itself or through a rule that combines it with the uncalibrated placement. Legacy notes (unverified) say the same bit also skips ground calibration in 0x1F, 0x31, 0x36, 0x37 and 0xBA.",
       "Opcode 0x33 is said by the same legacy notes to write this bit on the event entity; event 30023 does not run it, so it is not observed."
