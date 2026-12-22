@@ -3,31 +3,31 @@
   {
    "family": "quests-roe",
    "scenario": "Quests window root: Current, Completed and the Records of Eminence block",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "docs/journal-exchange-recheck-20261221.json; artifacts/implement-b978-w7/quests_root_kuluu.png; artifacts/implement-b978-w7/quests_cur_kuluu.png; artifacts/implement-b978-w7/quests_comp_kuluu.png",
+   "evidence": "docs/quest-journal-paired-observations-20261221.json; artifacts/implement-b978-w13/r_root_ref.png; artifacts/implement-b978-w13/k_root_kuluu.png; artifacts/implement-b978-w13/r_current_ref.png; artifacts/implement-b978-w13/k_current_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws the heading and the five counters as ordinary list rows, with no block or panel. Enter on Current and on Completed does nothing. The reference opens a list from each. Re-check 2026-12-21 implement-b978-w7: Kuluu sha256 6a631ddbf510 (protocol 161), baseline, 15 FPS, shared xi-trial.",
+   "reason": "Within tolerance: Paired 2026-12-21 implement-b978-w13: reference November baseline and Kuluu branch build sha256 c60a0f44ca10 (15 FPS, shared xi-trial, same character and quest state). Current and Completed above the Records of Eminence block, the same counter placement, the cursor skips the heading, and Current and Completed open their lists.",
    "identity": "november"
   },
   {
    "family": "quests-roe",
    "scenario": "Quests > Current list for the home area",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "docs/journal-exchange-recheck-20261221.json; artifacts/implement-b978-w7/quests_cur_kuluu.png",
+   "evidence": "docs/quest-journal-paired-observations-20261221.json; artifacts/implement-b978-w13/r_cur_after_ref.png; artifacts/implement-b978-w13/k_current_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "The Current row is drawn enabled, but Enter does nothing. Kuluu has no quest log: s2c 0x056 is not decoded. Re-check 2026-12-21 implement-b978-w7: Kuluu sha256 6a631ddbf510 (protocol 161), baseline, 15 FPS, shared xi-trial.",
+   "reason": "Within tolerance: Paired 2026-12-21 implement-b978-w13: reference November baseline and Kuluu branch build sha256 c60a0f44ca10 (15 FPS, shared xi-trial, same character and quest state). Title between two arrows, the same quests in the same order, cursor on the first row, and nested Escape.",
    "identity": "november"
   },
   {
    "family": "quests-roe",
    "scenario": "Quests > Completed list for the home area",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "docs/journal-exchange-recheck-20261221.json; artifacts/implement-b978-w7/quests_comp_kuluu.png",
+   "evidence": "docs/quest-journal-paired-observations-20261221.json; artifacts/implement-b978-w13/r_completed2_ref.png; artifacts/implement-b978-w13/k_completed_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "The Completed row is drawn enabled, but Enter does nothing. Kuluu has no quest log: s2c 0x056 is not decoded. Re-check 2026-12-21 implement-b978-w7: Kuluu sha256 6a631ddbf510 (protocol 161), baseline, 15 FPS, shared xi-trial.",
+   "reason": "Within tolerance: Paired 2026-12-21 implement-b978-w13: reference November baseline and Kuluu branch build sha256 c60a0f44ca10 (15 FPS, shared xi-trial, same character and quest state). Same title, the same two completed quests in order, card and Escape.",
    "identity": "november"
   },
   {
@@ -88,12 +88,12 @@
   {
    "family": "quests-roe",
    "scenario": "Quest progress: accept, update and complete an ordinary quest and re-open the journal",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "docs/journal-exchange-recheck-20261221.json; artifacts/implement-b978-w7/quests_cur_kuluu.png; artifacts/implement-b978-w7/quests_comp_kuluu.png",
+   "evidence": "docs/quest-journal-paired-observations-20261221.json; artifacts/implement-b978-w13/ksheet3.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The quest events ran in both clients in the earlier pair. Kuluu cannot re-open the result: Current and Completed open nothing. Re-check 2026-12-21 implement-b978-w7: Kuluu sha256 6a631ddbf510 (protocol 161), baseline, 15 FPS, shared xi-trial."
+   "reason_class": "undecided",
+   "reason": "Paired 2026-12-21 implement-b978-w13: reference November baseline and Kuluu branch build sha256 c60a0f44ca10 (15 FPS, shared xi-trial, same character and quest state). Re-opened Current and Completed follow !addquest and !completequest. The NPC acceptance and update steps of an ordinary quest were not re-run with the journal in this pair, so the row is not matched."
   },
   {
    "family": "quests-roe",
@@ -118,12 +118,12 @@
   {
    "family": "quests-roe",
    "scenario": "Quests: other regions (Jeuno, Outlands, Aht Urhgan, Adoulin) and quest detail text",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "docs/journal-exchange-recheck-20261221.json; artifacts/implement-b978-w7/quests_cur_kuluu.png",
+   "evidence": "docs/quest-journal-paired-observations-20261221.json; artifacts/implement-b978-w13/sheet3.png; artifacts/implement-b978-w13/sheet4.png; artifacts/implement-b978-w13/ksheet2.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "No quest list page opens, so Kuluu has no region paging and no quest detail text. Re-check 2026-12-21 implement-b978-w7: Kuluu sha256 6a631ddbf510 (protocol 161), baseline, 15 FPS, shared xi-trial."
+   "reason": "Within tolerance: Paired 2026-12-21 implement-b978-w13: reference November baseline and Kuluu branch build sha256 c60a0f44ca10 (15 FPS, shared xi-trial, same character and quest state). Jeuno, Outlands, Aht Urhgan and Adoulin lists with the same rows in table order and the same card text; other regions show the same empty line. The arrow cycle omits Coalition (content row, kuluu-next-zdd.26.3)."
   },
   {
    "family": "quests-roe",
