@@ -4342,6 +4342,7 @@ pub enum GmTellOutcome {
     SlotsFull,
 }
 
+/// Postcard writes a variant as its position, so add new variants at the end.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum ViewerEvent {
     ZoneChanged {
@@ -4373,11 +4374,6 @@ pub enum ViewerEvent {
     TellReceived {
         from: String,
         text: String,
-    },
-    /// A party chat line from another player carried a call token.
-    /// `variant` is [`party_call_variant`]'s answer.
-    PartyCallCue {
-        variant: u8,
     },
     Reconnected {
         downtime_ms: u64,
@@ -4641,6 +4637,11 @@ pub enum ViewerEvent {
     },
     /// A multiple-choice prompt for the GM tell window (s2c 0x017 kind 0x0C).
     GmTellPrompt(GmTellPrompt),
+    /// A party chat line from another player carried a call token.
+    /// `variant` is [`party_call_variant`]'s answer.
+    PartyCallCue {
+        variant: u8,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
