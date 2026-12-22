@@ -3543,6 +3543,9 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::StageChanged { .. } => (),
         AgentEvent::ZoneChanged { .. } => (),
         AgentEvent::FishRankingView { .. } => (),
+        AgentEvent::ChocobetWindow { .. } => (),
+        AgentEvent::ChocobetToteboard { .. } => (),
+        AgentEvent::ChocobetList { .. } => (),
         AgentEvent::SubAreaSynced { .. } => (),
         AgentEvent::ZoneAreaSynced { .. } => (),
         AgentEvent::VoyageSynced { .. } => (),
@@ -7753,4 +7756,48 @@ fn zone_change_clears_the_map_marker_masks() {
 fn a_style_lock_set_changes_no_session_state() {
     let mut state = SessionState::default();
     assert!(!state.apply_event(&AgentEvent::StyleLockSet { on: true }));
+}
+
+/// The Chocobet window is event-scoped, and card data fills only an open card.
+#[test]
+fn chocobet_window_fills_from_list_packets_and_clears_with_the_event() {
+    use kuluu_snapshot::{ChocobetEntrant, ChocobetKind, ChocobetListUpdate, ChocobetView};
+    let open = AgentEvent::ChocobetWindow {
+        window: Some(ChocobetView {
+            kind: ChocobetKind::Racecard,
+            ..Default::default()
+        }),
+    };
+    let stats = AgentEvent::ChocobetList {
+        list: ChocobetListUpdate::Stats {
+            start: 0,
+            entrants: vec![ChocobetEntrant {
+                ranks: [1, 2, 3, 4],
+                ..Default::default()
+            }],
+        },
+    };
+    let names = AgentEvent::ChocobetList {
+        list: ChocobetListUpdate::Names {
+            start: 0,
+            names: vec!["Probe1".to_string()],
+        },
+    };
+    let mut s = SessionState::default();
+    assert!(!s.apply_event(&stats), "no window, nothing to fill");
+    for clearer in [
+        AgentEvent::EventEnded,
+        AgentEvent::CutsceneEnded,
+        AgentEvent::Disconnected {
+            reason: "test".to_string(),
+        },
+    ] {
+        assert!(s.apply_event(&open));
+        assert!(s.apply_event(&stats));
+        assert!(s.apply_event(&names));
+        let row = &s.chocobet.as_ref().unwrap().entrants[0];
+        assert_eq!((row.name.as_str(), row.ranks), ("Probe1", [1, 2, 3, 4]));
+        s.apply_event(&clearer);
+        assert!(s.chocobet.is_none());
+    }
 }

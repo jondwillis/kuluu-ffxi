@@ -7,7 +7,9 @@ mod recipe;
 pub use recipe::{RecipeReply, RecipeRequest};
 mod world_pass;
 pub use world_pass::{WorldPassReply, WorldPassRequest};
+mod chocobet;
 mod ranking;
+pub use chocobet::{ChocobetKind, ChocobetWindow};
 pub use ranking::{RankingEntry, RankingReply, RankingRequest, RankingView};
 mod motion_load;
 pub use motion_load::MotionResidency;
@@ -4678,6 +4680,13 @@ impl EventVm {
                             text[15] = 0;
                             self.event_strings_mut(|slots| slots[slot] = text);
                         }
+                        (
+                            OP_WINDOW,
+                            chocobet::TOTEBOARD_OPEN
+                            | chocobet::TOTEBOARD_CLOSE
+                            | chocobet::RACECARD_OPEN
+                            | chocobet::RACECARD_CLOSE,
+                        ) => self.step_chocobet_window(sub),
                         // A table index outside the 64 registers nothing;
                         // the reference's result there is not observed.
                         (OP_STRINGOPS, STRING_TABLE_REGISTER) => {

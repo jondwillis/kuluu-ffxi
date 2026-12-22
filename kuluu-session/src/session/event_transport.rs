@@ -523,6 +523,18 @@ fn encode_scene_actions(
                     },
                 ))
             }
+            SceneAction::ChocobetWindow(window) => {
+                let packet = window.map(|window| {
+                    super::codec::build_subpacket_chocobo_race_req(
+                        *sequence,
+                        window.selector,
+                        window.kind.request_kind(),
+                    )
+                });
+                let view = window.map(chocobet_view);
+                let _ = events.send(AgentEvent::ChocobetWindow { window: view });
+                packet
+            }
             SceneAction::RankingView(view) => {
                 let view = view.as_ref().map(|view| fish_ranking_view(view.clone()));
                 let _ = events.send(AgentEvent::FishRankingView { view });
@@ -581,6 +593,21 @@ fn encode_scene_actions(
         }
     }
     payload
+}
+
+fn chocobet_view(window: ffxi_event::ChocobetWindow) -> kuluu_snapshot::ChocobetView {
+    let now_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_millis() as u64);
+    let seconds = u64::try_from(window.betting_seconds).unwrap_or(0);
+    kuluu_snapshot::ChocobetView {
+        kind: match window.kind {
+            ffxi_event::ChocobetKind::Toteboard => kuluu_snapshot::ChocobetKind::Toteboard,
+            ffxi_event::ChocobetKind::Racecard => kuluu_snapshot::ChocobetKind::Racecard,
+        },
+        betting_ends_unix_ms: now_ms + seconds * 1000,
+        ..Default::default()
+    }
 }
 
 fn fish_ranking_view(view: ffxi_event::RankingView) -> kuluu_snapshot::FishRankingView {
