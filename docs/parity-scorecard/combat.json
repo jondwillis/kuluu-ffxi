@@ -2316,6 +2316,14 @@
    "bead": "kuluu-next-4mp1",
    "evidence": "artifacts/implement-b978-w38/raise.json : paired chat state, local server",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Battle log: a monster's skill and its damage on the player are one entry with two rows (injected 0x028, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.76",
+   "evidence": "docs/monster-skill-log-entries-and-row-36-implement-1462-w43-20261222.json (reference chat_log, 6 of 6: one mode 28 entry, two rows) against Kuluu 127aafa14 (game 30261102_0, baseline, local slot 0, Shadenative, JonathaMini8044, implement-1462 2026-12-22): 3 of 3 injections give one mode 28 entry with both rows; artifacts/implement-1462/batch/frogkick_kuluu.png",
+   "identity": "november"
   }
  ]
 }
