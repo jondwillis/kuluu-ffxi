@@ -501,12 +501,11 @@
   {
    "family": "input",
    "scenario": "Key Assignment: slash key is not assignable",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.68.1",
-   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json block key_assignment; xi-trial shared server, pair svref1111/svnat1111 (Surveyref/Surveynat), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a at 224f73fb, survey-67d9-p20 2026-12-05, host JonathaMini8044 (loaded)",
+   "evidence": "docs/key-assignment-accepted-keys-observations-20261221.json; artifacts/implement-b978-w1/ref and artifacts/implement-b978-w1/kuluu; shared xi-trial, pair jwref1102/jwnat1102, ref pin 4cb22de1 baseline game 30261102_0, Kuluu build of commit 3adc91ca6, implement-b978-w1 2026-12-21",
    "identity": "november",
-   "reason": "Reference leaves the row unchanged when slash is pressed on Move Camera Up; Kuluu assigns [/].",
-   "reason_class": "needs-fix"
+   "reason": "Slash leaves the row unchanged on both clients, on a Movement row and on the Commands Attack row."
   },
   {
    "family": "input",
@@ -595,22 +594,20 @@
   {
    "family": "input",
    "scenario": "Key Assignment: the digit 7 is not assignable",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.68.6",
-   "evidence": "docs/input-bindings-paired-observations-survey-131d-w264-20261206.json; xi-trial shared server, pair sv5ref1114/sv5nat1114, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 560c368c at 156a0fba0, survey-131d-w264 2026-12-06",
+   "evidence": "docs/key-assignment-accepted-keys-observations-20261221.json; artifacts/implement-b978-w1/ref and artifacts/implement-b978-w1/kuluu; shared xi-trial, pair jwref1102/jwnat1102, ref pin 4cb22de1 baseline game 30261102_0, Kuluu build of commit 3adc91ca6, implement-b978-w1 2026-12-21",
    "identity": "november",
-   "reason": "Reference leaves the row unchanged on 7; Kuluu assigns [7].",
-   "reason_class": "needs-fix"
+   "reason": "Commands rows only. Both clients leave the row unchanged on the digits; Movement rows take digits on both."
   },
   {
    "family": "input",
    "scenario": "Key Assignment: Right and Left page the Commands list",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.68.7",
-   "evidence": "docs/input-bindings-paired-observations-survey-131d-w264-20261206.json; xi-trial shared server, pair sv5ref1114/sv5nat1114, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 560c368c at 156a0fba0, survey-131d-w264 2026-12-06",
+   "evidence": "docs/key-assignment-accepted-keys-observations-20261221.json; artifacts/implement-b978-w1/ref and artifacts/implement-b978-w1/kuluu; shared xi-trial, pair jwref1102/jwnat1102, ref pin 4cb22de1 baseline game 30261102_0, Kuluu build of commit 3adc91ca6, implement-b978-w1 2026-12-21",
    "identity": "november",
-   "reason": "Reference Right opens a second list (P Chat: /Party, T Chat: /Tell, Chat: /Linkshell) and Left returns; Kuluu leaves the list unchanged.",
-   "reason_class": "needs-fix"
+   "reason": "One scrolling list. R, R, R, L, L, L from the first row gives the same window rows and cursor row on both (top rows 15, 15, 15, 1, 0, 0). The top-row-cursor Left case is covered by a Kuluu unit test, not a paired frame. Stored reference half captured in this run."
   },
   {
    "family": "input",
@@ -698,12 +695,11 @@
   {
    "family": "input",
    "scenario": "Key Assignment: an assignment is stored per character",
-   "status": "different",
-   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "status": "matched",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json (reference half); artifacts/implement-b978-w1/kuluu/Bs.png and A2s.png, Kuluu build of commit 3adc91ca6, implement-b978-w1 2026-12-21",
    "identity": "november",
-   "reason": "Reference: Ranged Attack [U] and Call For Help [O] bound on charid 7 were blank on charid 8 (config in USER/<hex charid>/cnf.dat, written at logout). Kuluu keeps one keybinds.json per config directory, shared by every character. Decided needs-fix (survey-131d coordinator): per-character storage is observable behavior, not presentation.",
+   "reason": "Attack [G] and Move Camera Up [4] bound as Shadenative read as defaults for Shadecheck and are kept after a Shadenative relaunch. Each Kuluu launch was seeded with the first launch's keybinds.json.",
    "bead": "kuluu-next-f6s0.68.10",
-   "reason_class": "needs-fix",
    "question": "Which candidates the reference lists for Cure <st> and in what order (distance, index or facing) is not isolated."
   },
   {
@@ -816,12 +812,11 @@
   {
    "family": "input",
    "scenario": "Key Assignment: backtick is not assignable on a Commands row",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.68.12",
-   "evidence": "docs/settings-bindings-paired-observations-survey-8d0c-w5-20261207.json; xi-trial shared server, pair jwref1102/jwnat1102, ref xi-ref-vpad pin baseline game 30261102_0, Kuluu target/debug/kuluu sha256 39e2a9ad, survey-8d0c-w5 2026-12-07",
+   "evidence": "docs/key-assignment-accepted-keys-observations-20261221.json; artifacts/implement-b978-w1/ref and artifacts/implement-b978-w1/kuluu; shared xi-trial, pair jwref1102/jwnat1102, ref pin 4cb22de1 baseline game 30261102_0, Kuluu build of commit 3adc91ca6, implement-b978-w1 2026-12-21",
    "identity": "november",
-   "reason": "Compact 2, Commands row Open Main Menu, one press. The reference leaves the row unchanged; Kuluu assigns [`] (kuluu-render assign_label lists Backquote). Delivery to the reference: grave is in its key table and the neighbouring punctuation keys assigned in the same session.",
-   "reason_class": "needs-fix"
+   "reason": "Backtick leaves the row unchanged on both clients, on Commands and Movement rows."
   },
   {
    "family": "input",
@@ -883,6 +878,15 @@
    "bead": "kuluu-next-kva4.14",
    "evidence": "artifacts/implement-3471-w202/dpad-repeat-and-target-step-kuluu-trial.json (Kuluu build 028794e37)",
    "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment: digits are assignable on a Movement row",
+   "status": "matched",
+   "reason": "Move Camera Up takes a main-row digit on both clients.",
+   "bead": "kuluu-next-f6s0.68.6",
+   "evidence": "docs/key-assignment-accepted-keys-observations-20261221.json; artifacts/implement-b978-w1/ref/mvd.png and full.png, artifacts/implement-b978-w1/kuluu/mov.png, Kuluu build of commit 3adc91ca6, implement-b978-w1 2026-12-21",
+   "identity": "november"
   }
  ]
 }
