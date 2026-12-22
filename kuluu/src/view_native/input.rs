@@ -1125,6 +1125,11 @@ pub fn handle_input_system(
             attack.write(super::engage::AttackKeyPressed);
         }
     }
+    if input_src.pad.logout_just_pressed() {
+        *mode = InputMode::Menu(log_out_prompt());
+        return;
+    }
+
     if let Some(id) = lock_on.target_id {
         let still_visible = state.snapshot.entities.iter().any(|e| e.id == id);
         // A lock with no main target under it would pin targeting against a
@@ -1134,6 +1139,17 @@ pub fn handle_input_system(
             lock_on.target_id = None;
         }
     }
+}
+
+/// The "Log out?" question the pad's Logout function asks, on its No row.
+fn log_out_prompt() -> MenuStack {
+    let mut stack = MenuStack::direct(MenuKind::SessionExitConfirm {
+        exit: kuluu_render::input_mode::SessionExit::LogOut,
+    });
+    if let Some(level) = stack.current_mut() {
+        level.cursor = kuluu_render::hud::session_exit_prompt::DEFAULT_CURSOR;
+    }
+    stack
 }
 
 fn toggle_heal(rest_stance: &mut kuluu_render::combat_stance::RestStance, cmd_tx: &CommandTx) {

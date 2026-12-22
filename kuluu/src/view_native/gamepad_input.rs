@@ -7,6 +7,7 @@ use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
 use bevy::input::gamepad::GamepadButton;
+use kuluu_render::hud::macro_bar::{MacroBarState, MacroRow};
 use kuluu_render::keybinds::pad::apply_stick_deadzone;
 use kuluu_render::{Action, Bindings, InputMode, PadAction, PadBindings};
 
@@ -116,6 +117,9 @@ pub struct PadPressed {
     fired: BTreeSet<Action>,
     cancel: bool,
     target_step: Option<super::dpad_target::TargetStep>,
+    logout: bool,
+    macro_toggle: Option<MacroRow>,
+    macro_dismiss: bool,
 }
 
 impl PadPressed {
@@ -126,6 +130,21 @@ impl PadPressed {
     /// The d-pad Left or Right press that steps the world target this frame.
     pub fn target_step(&self) -> Option<super::dpad_target::TargetStep> {
         self.target_step
+    }
+
+    /// The pad Logout function went down in the world this frame.
+    pub fn logout_just_pressed(&self) -> bool {
+        self.logout
+    }
+
+    /// The macro palette whose pad function went down in the world this frame.
+    pub fn macro_toggle(&self) -> Option<MacroRow> {
+        self.macro_toggle
+    }
+
+    /// Cancel went down while a macro palette was latched open.
+    pub fn macro_dismiss(&self) -> bool {
+        self.macro_dismiss
     }
 
     /// The pad Cancel function went down this frame, in any input mode.
@@ -410,7 +429,9 @@ pub(super) fn pad_action_effect(action: PadAction, in_world: bool) -> PadEffect 
             key: None,
         },
         (PadAction::MainMenu, false) => none,
-        (PadAction::ActiveWindow, _) => PadEffect {
+        // At rest the reference's Active Window press opens nothing.
+        (PadAction::ActiveWindow, true) => none,
+        (PadAction::ActiveWindow, false) => PadEffect {
             presses: &[Action::TogglePassiveCursor],
             key: None,
         },
@@ -441,8 +462,7 @@ pub(super) fn pad_action_effect(action: PadAction, in_world: bool) -> PadEffect 
             key: Some(Action::OpenChat),
         },
         (PadAction::OpenChat, false) => none,
-        // Inert until their features exist: macro bars are kuluu-mco, the
-        // logout window has no direct opener yet (kuluu-uos3.5).
+        // These carry no `Action`: [`PadPressed`] flags them for their owners.
         (PadAction::CtrlMacroBar | PadAction::AltMacroBar | PadAction::Logout, _) => none,
     }
 }
@@ -489,6 +509,7 @@ pub(super) fn gamepad_action_system(
     pad_bindings: Res<PadBindings>,
     mode: Res<InputMode>,
     trade_state: Option<Res<kuluu_render::hud::trade::TradeState>>,
+    macro_bar: Option<Res<MacroBarState>>,
     mut pad_pressed: ResMut<PadPressed>,
     mut pad_key_writer: MessageWriter<PadKeyEvent>,
     windows: Query<Entity, With<PrimaryWindow>>,
@@ -498,6 +519,9 @@ pub(super) fn gamepad_action_system(
     pad_pressed.fired.clear();
     pad_pressed.cancel = false;
     pad_pressed.target_step = None;
+    pad_pressed.logout = false;
+    pad_pressed.macro_toggle = None;
+    pad_pressed.macro_dismiss = false;
     let Ok(window) = windows.single() else {
         return;
     };
@@ -516,6 +540,19 @@ pub(super) fn gamepad_action_system(
             continue;
         }
         pad_pressed.cancel |= pad_action == PadAction::Cancel;
+        if in_world {
+            pad_pressed.logout |= pad_action == PadAction::Logout;
+            match pad_action {
+                PadAction::CtrlMacroBar => pad_pressed.macro_toggle = Some(MacroRow::Ctrl),
+                PadAction::AltMacroBar => pad_pressed.macro_toggle = Some(MacroRow::Alt),
+                // Cancel closes the latched palette and keeps the target.
+                PadAction::Cancel if macro_bar.as_ref().is_some_and(|b| b.latched.is_some()) => {
+                    pad_pressed.macro_dismiss = true;
+                    continue;
+                }
+                _ => {}
+            }
+        }
         let effect = pad_action_effect(pad_action, in_world);
         pad_pressed.fired.extend(effect.presses.iter().copied());
         if let Some(action) = effect.key {
@@ -810,7 +847,6 @@ mod tests {
             (PadAction::ViewToggle, Action::ToggleFirstPerson),
             (PadAction::Screenshot, Action::Screenshot),
             (PadAction::HideWindows, Action::ToggleHud),
-            (PadAction::ActiveWindow, Action::TogglePassiveCursor),
         ] {
             let effect = pad_action_effect(pad, true);
             assert!(

@@ -14,13 +14,11 @@ use bevy::prelude::Resource;
 pub enum PadAction {
     /// Slot 0: toggle auto-run.
     Autorun,
-    /// Slot 1: toggle CTRL macro bar. Parsed but inert until the macro
-    /// system lands (kuluu-mco).
+    /// Slot 1: toggle CTRL macro bar.
     CtrlMacroBar,
     /// Slot 2: toggle first/third person view.
     ViewToggle,
-    /// Slot 3: toggle ALT macro bar. Inert until kuluu-mco; its retail
-    /// button (RT) interim-binds OpenChat instead.
+    /// Slot 3: toggle ALT macro bar.
     AltMacroBar,
     /// Slot 4: toggle /heal with no target, lock-on with one.
     HealLock,
@@ -34,13 +32,12 @@ pub enum PadAction {
     ActiveWindow,
     /// Slot 9: toggle menu/window visibility.
     HideWindows,
-    /// Slot 12: toggle logout window. Parsed but inert: no direct logout
-    /// window exists yet (logout goes through the main menu).
+    /// Slot 12: toggle logout window: the "Log out?" question.
     Logout,
-    /// Slot 25: take screenshot.
+    /// Slot 25: take screenshot. No default button reaches it in the reference.
     Screenshot,
-    /// Kuluu extension (no retail slot): open the chat input line. Interim
-    /// occupant of RT until AltMacroBar is real (kuluu-uos3.5).
+    /// Kuluu extension (no retail slot): open the chat input line. Unbound by
+    /// default.
     OpenChat,
 }
 
@@ -66,8 +63,9 @@ impl Default for PadBindings {
 impl PadBindings {
     /// The canonical retail layout: `padsin000` Pattern E (the XInput preset
     /// added Nov 10 2015, identical in role to the PS2 defaults), expressed in
-    /// Bevy's Xbox-logical button names. Deviations: RT carries OpenChat while
-    /// AltMacroBar is inert, and Logout stays unbound (see `PadAction` docs).
+    /// Bevy's Xbox-logical button names. RB stays unbound: the reference's
+    /// Soft Keyboard has no Kuluu owner
+    /// (docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json).
     pub fn retail() -> Self {
         let map = BTreeMap::from([
             (PadAction::Confirm, GamepadButton::South),
@@ -75,9 +73,8 @@ impl PadBindings {
             (PadAction::MainMenu, GamepadButton::West),
             (PadAction::ActiveWindow, GamepadButton::North),
             (PadAction::Autorun, GamepadButton::LeftTrigger),
-            (PadAction::Screenshot, GamepadButton::RightTrigger),
             (PadAction::CtrlMacroBar, GamepadButton::LeftTrigger2),
-            (PadAction::OpenChat, GamepadButton::RightTrigger2),
+            (PadAction::AltMacroBar, GamepadButton::RightTrigger2),
             (PadAction::HealLock, GamepadButton::LeftThumb),
             (PadAction::ViewToggle, GamepadButton::RightThumb),
             (PadAction::HideWindows, GamepadButton::Select),
@@ -140,16 +137,13 @@ mod tests {
             b.button(PadAction::Autorun),
             Some(GamepadButton::LeftTrigger)
         );
-        assert_eq!(
-            b.button(PadAction::Screenshot),
-            Some(GamepadButton::RightTrigger)
-        );
+        assert_eq!(b.button(PadAction::Screenshot), None);
         assert_eq!(
             b.button(PadAction::CtrlMacroBar),
             Some(GamepadButton::LeftTrigger2)
         );
         assert_eq!(
-            b.button(PadAction::OpenChat),
+            b.button(PadAction::AltMacroBar),
             Some(GamepadButton::RightTrigger2)
         );
         assert_eq!(
@@ -165,7 +159,7 @@ mod tests {
             Some(GamepadButton::Select)
         );
         assert_eq!(b.button(PadAction::Logout), Some(GamepadButton::Start));
-        assert_eq!(b.button(PadAction::AltMacroBar), None);
+        assert_eq!(b.button(PadAction::OpenChat), None);
         assert_eq!(b.stick_deadzone, STICK_DEADZONE_DEFAULT);
         assert!(!b.invert_camera_y);
     }
@@ -193,11 +187,11 @@ mod tests {
     #[test]
     fn set_none_unbinds() {
         let mut b = PadBindings::retail();
-        b.set(PadAction::OpenChat, None);
-        assert_eq!(b.button(PadAction::OpenChat), None);
-        b.set(PadAction::AltMacroBar, Some(GamepadButton::RightTrigger2));
+        b.set(PadAction::AltMacroBar, None);
+        assert_eq!(b.button(PadAction::AltMacroBar), None);
+        b.set(PadAction::OpenChat, Some(GamepadButton::RightTrigger2));
         assert_eq!(
-            b.button(PadAction::AltMacroBar),
+            b.button(PadAction::OpenChat),
             Some(GamepadButton::RightTrigger2)
         );
     }
