@@ -15,6 +15,10 @@ use crate::view_native::command_surface::{basic_message, CommandFeedback, Messag
 #[derive(Message, Debug, Clone, Copy)]
 pub struct AttackKeyPressed;
 
+/// The Check key went down in world input.
+#[derive(Message, Debug, Clone, Copy)]
+pub struct CheckKeyPressed;
+
 /// The server's engage range: Engage takes the target only while
 /// `distance < 30`, else MsgBasic::TooFarAway.
 pub const ENGAGE_RANGE: f32 = 30.0;

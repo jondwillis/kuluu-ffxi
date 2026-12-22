@@ -142,7 +142,7 @@ fn compact_base() -> Vec<(Action, KeyBind)> {
 
 /// The reference's Ctrl or Alt plus letter chords, identical at every keyboard
 /// size: Ctrl is the primary bind and Alt the alternate.
-const CHORDS: [(Action, KeyCode); 19] = [
+const CHORDS: [(Action, KeyCode); 20] = [
     (Action::OpenItems, KeyCode::KeyI),
     (Action::OpenMagic, KeyCode::KeyM),
     (Action::OpenAbilities, KeyCode::KeyJ),
@@ -162,6 +162,7 @@ const CHORDS: [(Action, KeyCode); 19] = [
     (Action::ChordLogWindow, KeyCode::KeyF),
     (Action::ChordTargetNpc, KeyCode::KeyY),
     (Action::ChordAttack, KeyCode::KeyA),
+    (Action::ChordCheck, KeyCode::KeyC),
 ];
 
 fn bind_chords(bindings: &mut Bindings) {

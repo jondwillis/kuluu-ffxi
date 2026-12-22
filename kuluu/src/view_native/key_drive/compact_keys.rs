@@ -132,3 +132,51 @@ fn chord_attack_engages_a_monster_and_refuses_an_npc() {
         );
     }
 }
+
+/// Ctrl or Alt with C sends what `/check <t>` sends and opens the equipment
+/// view for a player, on the Compact and Full layouts
+/// (docs/input-bindings-paired-observations-survey-131d-w286-20261206.json).
+#[test]
+fn chord_check_sends_the_typed_check() {
+    use kuluu_render::hud::check_view::CheckTarget;
+    use kuluu_render::keybinds::Preset;
+    use kuluu_render::{InputMode, SceneState, Target};
+    use kuluu_session::state::{AgentCommand, CheckKind};
+    const TARGET: u32 = 0x0100_0042;
+    let chord = || KeyMsg::from_json_line(r#"{"key":"c","modifiers":["ctrl"]}"#).unwrap();
+    for preset in [Preset::Compact2, Preset::Standard] {
+        for (kind, sent, view) in [
+            ("mob", true, false),
+            ("pc", true, true),
+            ("npc", false, false),
+        ] {
+            let queue = Arc::new(Mutex::new(Vec::new()));
+            let (mut app, mut rx) =
+                control_handler_app_with_commands(queue.clone(), preset.bindings());
+            app.add_plugins(super::super::text_input::AttackKeyPlugin)
+                .insert_resource(super::super::slash_commands::all_plugin_commands())
+                .init_resource::<super::super::command_surface::CommandSurface>()
+                .init_resource::<CheckTarget>();
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .entities = vec![wire_entity(TARGET, kind)];
+            app.world_mut().resource_mut::<Target>().id = Some(TARGET);
+            press_key(&mut app, &queue, chord());
+            assert_eq!(
+                rx.try_recv().ok(),
+                sent.then_some(AgentCommand::CheckTarget {
+                    target_id: TARGET,
+                    target_index: 0,
+                    kind: CheckKind::Check,
+                }),
+                "{preset:?} {kind}"
+            );
+            assert_eq!(
+                matches!(*app.world().resource::<InputMode>(), InputMode::Check),
+                view,
+                "{preset:?} {kind}"
+            );
+        }
+    }
+}
