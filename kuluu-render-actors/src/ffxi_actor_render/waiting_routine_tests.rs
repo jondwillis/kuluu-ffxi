@@ -86,3 +86,25 @@ fn engage_and_disengage_start_the_model_battle_routines() {
     assert_eq!(battle_transition_routine(Some(ATTACK), DEATH), None);
     assert_eq!(battle_transition_routine(Some(DEATH), NONE), None);
 }
+
+// Effect-only model 2932 names `ntb?` in `ntob` and `btn?` in `bton`; the reference plays both
+// (docs/actor-battle-transition-motion-implement-b978-w29-20261222.json). Its `init` stays
+// effects-only.
+#[test]
+fn the_battle_transition_routines_keep_their_motion_stages() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let loaded = load_npc(&root, crate::look_resolver::npc_dat_id(2932)).expect("model 2932");
+    let routines = loaded.all_routines();
+    let lookup = crate::routine_timeline::RoutineLookup::new().with_actor(&routines);
+    let plays_motion = |routine: &[u8; 4]| {
+        model_routine_timeline(&lookup, routine)
+            .expect("the model ships the routine")
+            .stages
+            .iter()
+            .any(|t| t.stage.kind == ffxi_dat::scheduler::StageKind::Motion)
+    };
+    assert!(plays_motion(&ENGAGE_ROUTINE));
+    assert!(plays_motion(&DISENGAGE_ROUTINE));
+}
