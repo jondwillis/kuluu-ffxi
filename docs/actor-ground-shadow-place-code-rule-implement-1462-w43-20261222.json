@@ -1,0 +1,69 @@
+{
+ "beads": ["kuluu-next-f6s0.24.28", "kuluu-next-f6s0.24.27"],
+ "actor": "implement-1462-w43",
+ "date": "2026-12-22",
+ "identity": "reference pin 4cb22de, game 30261102_0, baseline, shared server xi-trial, Shadecheck (charid 7); reference side only",
+ "question": "What decides between the terrain blob, the flat quad and no ground shadow, for an actor other than the player?",
+ "rule": {
+  "1_none": "No shadow when the actor's no-shadow state is set. Event opcode 0xC0 sets entity word +0x12C bit 0x1000 from bit 0 of its work operand; the entity update copies a set bit to the actor model. The copy only sets: clearing the entity bit later does not bring the shadow back on the same model.",
+  "2_flat_quad_by_place": "Otherwise the flat quad, at any distance, when the collision object under the actor's feet has the place code bit (collision object flags bit 2, the bit that also selects the indoor ambient beds).",
+  "3_flat_quad_by_depth": "Otherwise the flat quad when the farthest corner of the actor's box is 20 or more yalms deep in the view. This is Kuluu's present takes_flat_quad rule and it stays.",
+  "4_terrain": "Otherwise the blob on the terrain triangles.",
+  "quad_shape": "Half width s = blob span, centred on the actor position, 0.001 yalm above it, gray 0x60. It is depth tested without an effective bias: a drawn surface that lies above it hides all of it. The terrain blob is different: on the same Mog House floor it shows through the carpet.",
+  "player": "The player's silhouette ignores rules 1 to 3."
+ },
+ "globals": {
+  "0x1045c92a": "mode of the actor set up last: 0 terrain or far quad, 1 silhouette, 2 flat quad by place code, 3 none (hidden, too far above the eye, and similar). It is 2 in the arcade; w42's lead assumed 0.",
+  "0x1045c9bc": "the depth distance of rule 3 (copied from the actor's own depth, 0 for the player). It is the same distance as Kuluu's FLAT_QUAD_DEPTH test and it has no part in the arcade case.",
+  "0x1045c9c4": "the no-shadow state of rule 1. It is 0 inside the Mog House, so it is not the Mog House answer."
+ },
+ "inputs_of_the_place_code": "The reference takes the code from the same ground query that gives an actor its area light. An actor deeper than 10 yalms keeps the code of its last query. By static reading, a query that finds no ground keeps the last code; a new actor starts with 0.",
+ "live": {
+  "method": "Per-actor fields and the three globals read through the control port (artifacts/implement-1462-w43/*.json); last-actor globals sampled 8 to 20 times.",
+  "places": [
+   {"place": "Port San d'Oria arcade, !pos 66 -16 -121 232", "place_code": "1 for all 13 characters on the arcade floors, player included; 0 for the two shop characters of the outdoor street below", "globals": "mode 2, depth 2.353, no-shadow 0", "drawn": "flat quad", "file": "arcade.json"},
+   {"place": "Port San d'Oria dock, !pos 2 -4 -68 232", "place_code": "0", "globals": "mode 0 for depths 10 to 44", "file": "dock.json"},
+   {"place": "Lower Jeuno, !pos -40 0 -65 245", "place_code": "0 for every character", "globals": "mode 0 or 3", "file": "ljeuno.json"},
+   {"place": "Leathercraft guild, !pos -185.4 -8.8 18.4 230", "place_code": "0 for every character", "note": "indoor to the eye, but its collision object has no place code"},
+   {"place": "Mog House 1F, zone 230", "place_code": "1 for the Moogle and the player", "globals": "mode 2, depth 5.917, no-shadow 0", "drawn": "nothing visible", "file": "mh_shadecheck.json"}
+  ],
+  "interventions": [
+   {"change": "Mog House Moogle, place code forced to 0 each frame", "result": "mode 0; a terrain blob shows under the Moogle, as Kuluu draws it", "frame": "mh_hook0_ref.png"},
+   {"change": "Mog House Moogle, place code 1, quad lift 0.0015 instead of 0.001", "result": "no quad visible", "frame": "mh_quad_y-0.0015_ref.png"},
+   {"change": "the same with lift 0.002, 0.003, 0.004, 0.005, 0.02, 0.05", "result": "the whole quad shows", "frame": "mh_quad_y-0.002_ref.png"},
+   {"change": "arcade Festive Moogle, place code forced to 0", "result": "a terrain blob of about half the width replaces the quad", "frame": "arcade_festive_indoor0_ref.png"},
+   {"change": "arcade Festive Moogle, entity +0x12C bit 0x1000 set", "result": "the shadow goes; it stays away after the bit is cleared", "frame": "c0_before_ref.png, c0_set_ref.png, c0_cleared_ref.png"}
+  ],
+  "mog_house_reason": "The Moogle stands at height 0.0 and is not raised to the drawn floor. The carpet is drawn 0.0015 to 0.002 above that height, so it covers the flat quad, which is only 0.001 above it."
+ },
+ "opcode_0xC0_use": "The walk of every zone event file finds the opcode in 1073 event entries of more than 50 zones. In the Mog House cities it is in events 30023 to 30026, 30042 and 30043. It did not run on a plain Mog House entry.",
+ "kuluu": {
+  "has": [
+   "place code: MzbCollisionGeometry::place_code_at(feet) in kuluu-render-gfx/src/dat_mzb.rs, from CollisionContact::place_code (flags bit 2)",
+   "depth rule: takes_flat_quad",
+   "opcode 0xC0: EventActorFlags.op_c0 in the snapshot (event_actor_flags_of(id)); no renderer reads it"
+  ],
+  "lacks": [
+   "the place code in the shadow choice",
+   "the 0xC0 state in the shadow choice, with a hold on the actor model that a later clear does not release"
+  ],
+  "fix_location": "kuluu-render-world/src/character_shadow.rs update_character_shadows, the else branch for other actors: take push_flat_quad when geom.place_code_at(feet) or takes_flat_quad. Cache the code per actor position beside GroundLightingMemo. Skip blob and quad when op_c0 is held.",
+  "present_fix": "The branch implement-1462-status skips every NPC shadow inside a Mog House. It gives the right picture for the Moogle for a wrong reason. Replace it: the place code gives the quad, and the carpet hides it. An NPC in a Mog House that stands on or above the drawn floor gets a quad in the reference.",
+  "check_in_a_frame": "The quad must lose the depth test against the Mog House carpet in Kuluu. That needs the Moogle's shadow position at height 0.0 (no floor snap) and no depth bias on the quad that is worth 0.0005 yalm or more.",
+  "unit_cases": [
+   "Collision object with the place code, box 9 yalms deep: flat quad, half width blob_span, no terrain triangles.",
+   "Collision object without the code, box 9 yalms deep: terrain blob.",
+   "Collision object without the code, farthest corner 20 yalms deep: flat quad.",
+   "No collision object under the feet, 9 yalms deep: terrain path, which adds no triangles.",
+   "Player on a place-code object: silhouette on the terrain, no quad.",
+   "op_c0 held: no blob and no quad at any depth, with either code; the player's silhouette stays.",
+   "op_c0 set and then cleared on one model: still no shadow; a new model gets one.",
+   "NPC in a Mog House scene on a place-code floor: a quad at feet + 0.001 is in the mesh (no Mog House exception)."
+  ]
+ },
+ "limits": [
+  "The Mog House cities other than San d'Oria, the second floor and other Mog House characters were not observed.",
+  "Kuluu was not run for this record."
+ ],
+ "artifacts": "artifacts/implement-1462-w43/"
+}
