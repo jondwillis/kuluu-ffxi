@@ -2193,12 +2193,11 @@
   {
    "family": "npc",
    "scenario": "Archanne memory recall row choice with a nonzero update reply: screen fades to black, the event ends with no text and the screen stays black (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.89",
-   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Archanne update preset 2' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json (reference: artifacts/zz73/ref-A-p2-row-4s.png); Kuluu 7d948a51d: artifacts/implement-1462-w2/fade-5s.png, fade-15s.png, zone111.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference runs fade scheduler fdo1 (1 s to black), opcode 0x30 and EXECEND; the screen stays black. Kuluu ends the event with no black screen: it skips 0x30 and plays the end fade-in. Static detail: docs/archanne-event-10007-static-research-20261202.md (zz76, dcec933b); the trial's 'p0=0' label was swapped."
+   "reason": "Kuluu 7d948a51d, local lock server slot 1 (synthetic overlay, not LSB-produced behaviour), baseline profile, Surveynat, preset 2 with synU=2, Missions row 1: the screen fades to black, the event ends with no text, and the screen stays black 14 s later, as in the reference frame. A zone change clears it."
   },
   {
    "family": "npc",
@@ -2462,11 +2461,10 @@
   {
    "family": "npc",
    "scenario": "Beaucedine Glacier event 151 dialogue advances without input",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.93",
-   "evidence": "docs/lock-bundle-4y3c-chunk2-paired-observations-20261203.json (W2)",
-   "reason_class": "needs-fix",
-   "reason": "Reference auto-advances each line of cutscene 151; Kuluu waits for Enter on each line, so the scene runs about 3 min instead of about 65 s.",
+   "evidence": "docs/lock-bundle-4y3c-chunk2-paired-observations-20261203.json (W2; reference artifacts/survey-4ce9-w26/ref/); Kuluu 7d948a51d: artifacts/implement-1462-w2/cs151-040.png, cs151-watch.log",
+   "reason": "Kuluu 7d948a51d, local lock server slot 1, zone 111, !setweather 0, !cs 151, no input: all seven lines advance on their 7F 35 timers (4, 4, 4, 4, 4, 2, 2 s) and the event ends about 71 s after it opens (reference about 65 s). The weather override stays a separate row.",
    "identity": "november"
   },
   {

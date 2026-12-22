@@ -148,6 +148,7 @@ pub struct ScreenFade {
     run: Option<FadeRun>,
     held_secs: f32,
     pending_release: Option<PendingRelease>,
+    kept: bool,
 }
 
 /// An event end that arrived while the screen was going or already black. The black holds
@@ -165,6 +166,7 @@ impl Default for ScreenFade {
             run: None,
             held_secs: 0.0,
             pending_release: None,
+            kept: false,
         }
     }
 }
@@ -216,12 +218,27 @@ impl ScreenFade {
         self.run = None;
         self.held_secs = 0.0;
         self.pending_release = None;
+        self.kept = false;
+    }
+
+    /// Keep the screen colour past the end of the running event (opcode 0x30).
+    pub fn keep_after_end(&mut self) {
+        self.kept = true;
+    }
+
+    /// A new event starts: its end releases the screen again.
+    pub fn begin_event(&mut self) {
+        self.kept = false;
     }
 
     /// End the session's hold on the screen. Plays the authored fade-in when one is
     /// available so a scene that ended dark recovers the way retail's does, and snaps
-    /// otherwise — either way the fade cannot outlive the event that started it.
+    /// otherwise. Only [`Self::keep_after_end`] lets a fade outlive the event
+    /// that started it.
     pub fn release(&mut self, fade_in: Option<&FadeProgram>) {
+        if self.kept {
+            return;
+        }
         if self.run.as_ref().is_some_and(|r| r.program.ends_clear()) {
             return;
         }
@@ -270,7 +287,7 @@ impl ScreenFade {
         // A latched tint is only ever lifted by an event the broadcast channel is
         // free to drop under lag, so the release is not guaranteed to arrive. Time
         // out rather than leave the player blind behind a screen nothing owns.
-        if self.is_clear() {
+        if self.kept || self.is_clear() {
             self.held_secs = 0.0;
             return;
         }
@@ -611,7 +628,10 @@ pub fn drain_cutscene_events(
     let first_global = total.saturating_sub(events.recent.len() as u64);
     for g in (*cursor).max(first_global)..total {
         match &events.recent[(g - first_global) as usize] {
-            ViewerEvent::CutsceneStarted { .. } => mode.active = true,
+            ViewerEvent::CutsceneStarted { .. } => {
+                mode.active = true;
+                fade.begin_event();
+            }
             ViewerEvent::Cutscene { cue } => {
                 apply_cue(cue, &programs, &mut mode, &mut fade);
                 log_scheduler_cue(cue, now, &mut log);
@@ -783,6 +803,7 @@ fn apply_cue(
     match *cue {
         CutsceneCue::CameraLock { lock } => mode.camera_locked = lock,
         CutsceneCue::PlayerControl { locked } => mode.player_released = !locked,
+        CutsceneCue::PresentationKeep => fade.keep_after_end(),
         CutsceneCue::HudHide { hide } => mode.hud_event = Some(hide),
         CutsceneCue::Scheduler {
             dat_id,
@@ -1004,6 +1025,29 @@ mod tests {
         assert_eq!(event_name_string(&[0u8; 16]), "");
         let full: [u8; 16] = *b"SixteenBytes!!!!";
         assert_eq!(event_name_string(&full), "SixteenBytes!!!!");
+    }
+
+    #[test]
+    fn a_kept_screen_stays_black_past_the_event_end_until_the_next_event() {
+        let programs = synthetic_programs();
+        let mut fade = ScreenFade::default();
+        fade.start(programs.get(SCHEDULER_TAG_FADE_OUT).unwrap());
+        fade.keep_after_end();
+        fade.release(programs.fade_in());
+        for _ in 0..(SCREEN_FADE_MAX_HOLD_SECS as u32 + 10) {
+            fade.tick(1.0);
+        }
+        assert_eq!(fade.opacity(), 1.0);
+
+        fade.begin_event();
+        fade.release(None);
+        assert!(fade.is_clear());
+
+        fade.start(programs.get(SCHEDULER_TAG_FADE_OUT).unwrap());
+        fade.tick(FADE_FRAMES as f32 / ROUTINE_FPS);
+        fade.keep_after_end();
+        fade.clear();
+        assert!(fade.is_clear(), "a zone change or session loss clears it");
     }
 
     #[test]

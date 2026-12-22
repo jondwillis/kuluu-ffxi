@@ -4745,6 +4745,7 @@ impl EventVm {
                         .unwrap()
                         .cancel_enable
                         .keep_after_end();
+                    self.cues.push(EventCue::PresentationKeep);
                     self.advance(op);
                 }
                 op if op as usize >= OPCODE_META.len() => {
@@ -7950,11 +7951,13 @@ mod tests {
         assert_eq!(e.step(), StepResult::Done);
     }
 
-    /// 0x30 clears the end-of-event reset of the cancel enable.
+    /// 0x30 clears the end-of-event reset of the cancel enable and tells the
+    /// presentation to keep its screen colour.
     #[test]
     fn keep_opcode_survives_event_end() {
         let mut e = vm(vec![OP_CANCEL_KEEP, OP_END], vec![]);
         assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.take_cues(), [EventCue::PresentationKeep]);
         let mut kept = e.cancel_enable();
         kept.end();
         assert!(kept.current());

@@ -680,6 +680,10 @@ pub enum EventCue {
     /// Case 0 names the zone and also ends any open event map. Case 1 has
     /// `map_id` `None` and clears the slot on the map that is open.
     MapMarkerRemove { map_id: Option<i32>, slot: u16 },
+    /// 0x30: the event's presentation state stays after the event ends, so the
+    /// end does not fade a black screen back in
+    /// (docs/archanne-event-10007-static-research-20261202.md, Q1).
+    PresentationKeep,
 }
 
 impl EventCue {

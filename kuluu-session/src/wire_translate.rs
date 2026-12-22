@@ -857,6 +857,7 @@ fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::CutsceneCue {
         Cue::LocalMode { mode } => wire::CutsceneCue::LocalMode { mode },
         Cue::EventParticipant { server_id } => wire::CutsceneCue::EventParticipant { server_id },
         Cue::PlayerControl { locked } => wire::CutsceneCue::PlayerControl { locked },
+        Cue::PresentationKeep => wire::CutsceneCue::PresentationKeep,
         Cue::HudHide { hide } => wire::CutsceneCue::HudHide { hide },
         Cue::CameraOffset {
             x_milli,

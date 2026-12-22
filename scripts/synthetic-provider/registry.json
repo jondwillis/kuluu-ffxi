@@ -24865,7 +24865,7 @@
       ],
       "events": {
         "trigger": "Talk 10007 (memory recall menu) by preset",
-        "params": "p0..p5 hide rows of menus 12939..12944 (Missions, Jeuno Quests, Other Quests, Promathia, Aht Urhgan, Rhapsodies); bit n hides row n; 0xFFFFFFFE (4294967294) also hides the category in 12938. p6 gil price, p7 held gil. Update reply p0 nonzero shows 6540."
+        "params": "p0..p5 hide rows of menus 12939..12944 (Missions, Jeuno Quests, Other Quests, Promathia, Aht Urhgan, Rhapsodies); bit n hides row n; 0xFFFFFFFE (4294967294) also hides the category in 12938. p6 gil price, p7 held gil. Update reply p0 zero shows 6540; nonzero fades to black."
       },
       "presets": {
         "talk": [
@@ -24988,7 +24988,7 @@
         "python3 scripts/synthetic_provider.py place <char> archanne-memory-recall-10007",
         "!exec player:setLocalVar('synS',1) then !exec player:setLocalVar('synU',1)  (Talk twice: image default, then preset 1; pick Other Quests, then Fellow Points.)",
         "!exec player:setLocalVar('synS',2) / 3 / 4  (compare the 12941 rows and the 10921 refusal)",
-        "!exec player:setLocalVar('synU',2)  (choose a row: expect 6540 'You do not have enough gil.')"
+        "!exec player:setLocalVar('synU',2)  (choose a row: expect a fade to black that stays after the event)"
       ],
       "cleanup": "!exec player:setLocalVar('synS',0) and synU 0; the lock release resets the database.",
       "lock_bundle": "kuluu-next-43ya"
