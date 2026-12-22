@@ -175,8 +175,6 @@ use tokio::sync::mpsc;
 
 use kuluu_session::state::{ActionKind, AgentCommand};
 
-pub use super::target_selection::model::{build_tab_candidates, tab_cycle_next, TabCycleStack};
-
 /// Set by a modal world-input owner (e.g. `FishingInputPlugin`) that ran
 /// before [`handle_input_system`] and consumed this frame's world keys.
 /// `handle_input_system` clears it every frame and skips world actions.
@@ -269,6 +267,12 @@ const LOCKED_BACK_STEP_DIVISOR_MOUNTED: f32 = 30.0;
 const PAD_BACK_CANCEL_DEFLECTION: f32 = 0.5;
 
 const PREDICTION_RESYNC_YALMS: f32 = 5.0;
+
+/// Smallest one-tick ground step of a scripted (dialog) walk that counts as travel. The floor lift
+/// leaves the predicted feet off the event's height, and the lerp back then moves the body by f32
+/// rounding, about 1e-5 yalm. The reference starts no gait when an event places the player
+/// (docs/cs955-player-and-move-speed-20261221.json), so such a step must not read as moving.
+const DIALOG_WALK_MIN_STEP_YALMS: f32 = 1e-3;
 /// A placement this close to the predicted position repeats it rather than moving the body.
 const SAME_PLACEMENT_YALMS: f32 = 1e-3;
 
@@ -922,7 +926,7 @@ impl DialogWalk {
         self.elapsed = (self.elapsed + dt).min(period);
         let position = self.from.lerp(self.target, self.elapsed / period);
         let horizontal = (position - current).truncate().length();
-        let speed = if dt > 0.0 && horizontal > f32::EPSILON {
+        let speed = if dt > 0.0 && horizontal > DIALOG_WALK_MIN_STEP_YALMS {
             horizontal / dt
         } else {
             0.0
@@ -4739,6 +4743,26 @@ mod tests {
     /// height sits below it, and hold the scripted height when the floor is at
     /// or below the feet (a downward snap would read as a fall the script did
     /// not author).
+    // cs 955 from a spot 6.2 yalm away: the event places the player, the floor lift leaves the
+    // feet 0.05 yalm off the event height, and the lerp back moved the body by f32 rounding. That
+    // read as a walk and started run0 for 0.1 s; the reference starts no gait.
+    #[test]
+    fn an_event_placement_of_the_local_player_reads_as_no_walk() {
+        const TICK: f32 = 1.0 / 60.0;
+        let start = Vec3::new(-84.0, 93.0, -12.403);
+        let placed = Vec3::new(-85.764, 89.679, -6.949);
+        let mut walk = DialogWalk::new(start);
+        let (position, speed) = walk.advance(start, placed, TICK);
+        assert_eq!((position, speed), (placed, 0.0), "a far placement snaps");
+        let lifted = Vec3::new(placed.x + 1e-5, placed.y, -7.000061);
+        for tick in 0..10 {
+            let (_, speed) = walk.advance(lifted, placed, TICK);
+            assert_eq!(speed, 0.0, "tick {tick} after the placement must not walk");
+        }
+        let (_, speed) = walk.advance(lifted, placed + Vec3::new(0.1, 0.0, 0.0), TICK);
+        assert!(speed > 0.5, "a scripted step still walks, speed {speed}");
+    }
+
     #[test]
     fn dialog_feet_lift_to_the_floor_when_the_scripted_height_sits_below_it() {
         // Floor at bevy y = 10.0 (wire z = -10.0).
@@ -5392,18 +5416,6 @@ mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
-        }
-    }
-
-    fn fake_proj(p: Vec3) -> Option<Vec3> {
-        Some(Vec3::new(p.x / 100.0, 0.0, 0.5))
-    }
-
-    fn culled_proj(p: Vec3) -> Option<Vec3> {
-        if p.x > 50.0 {
-            None
-        } else {
-            Some(Vec3::new(p.x / 100.0, 0.0, 0.5))
         }
     }
 
@@ -7452,434 +7464,6 @@ mod tests {
             total_r += advance_heading_turn(&mut accum_r, HEADING_TURN_RATE, dt).0;
         }
         assert_eq!(total_l, -total_r);
-    }
-
-    fn wide_proj(p: Vec3) -> Option<Vec3> {
-        Some(Vec3::new(p.x / 50.0, 0.0, 0.5))
-    }
-
-    fn xy_proj(p: Vec3) -> Option<Vec3> {
-        Some(Vec3::new(p.x / 100.0, p.y / 100.0, 0.5))
-    }
-
-    fn grounded_only_proj(p: Vec3) -> Option<Vec3> {
-        if (-11.0..=-7.0).contains(&p.y) {
-            Some(Vec3::new(p.x / 100.0, 0.0, 0.5))
-        } else {
-            None
-        }
-    }
-
-    fn from0() -> WireVec3 {
-        WireVec3 {
-            x: 0.0,
-            y: 0.0,
-            z: 0.0,
-        }
-    }
-
-    fn ent_k(id: u32, x: f32, kind: EntityKind) -> WireEntity {
-        let mut e = ent(id, x, 0.0);
-        e.kind = kind;
-        e
-    }
-
-    fn first_pick<F: Fn(Vec3) -> Option<Vec3>>(
-        entities: &[WireEntity],
-        self_id: Option<u32>,
-        project: F,
-    ) -> Option<u32> {
-        build_tab_candidates(entities, from0(), self_id, &[], &[], project)
-            .first()
-            .copied()
-    }
-
-    fn drive<F: Fn(Vec3) -> Option<Vec3> + Copy>(
-        entities: &[WireEntity],
-        self_id: Option<u32>,
-        n: usize,
-        project: F,
-    ) -> Vec<u32> {
-        let mut stack = TabCycleStack::default();
-        let mut current = None;
-        let mut out = Vec::new();
-        for _ in 0..n {
-            current = tab_cycle_next(
-                &mut stack,
-                entities,
-                from0(),
-                current,
-                self_id,
-                &[],
-                &[],
-                project,
-            );
-            out.push(current.expect("cycle should yield a target"));
-        }
-        out
-    }
-
-    #[test]
-    fn first_press_picks_nearest_on_screen() {
-        let entities = vec![ent(1, 30.0, 0.0), ent(2, 10.0, 0.0), ent(3, 20.0, 0.0)];
-        assert_eq!(first_pick(&entities, None, fake_proj), Some(2));
-    }
-
-    #[test]
-    fn cycle_excludes_self() {
-        let entities = vec![ent(99, 0.0, 0.0), ent(1, 10.0, 0.0), ent(2, 20.0, 0.0)];
-        assert_eq!(first_pick(&entities, Some(99), fake_proj), Some(1));
-
-        assert_eq!(drive(&entities, Some(99), 4, fake_proj), vec![1, 2, 1, 2]);
-    }
-
-    #[test]
-    fn cycle_excludes_dead() {
-        let mut dead_mob = ent(2, 10.0, 0.0);
-        dead_mob.hp_pct = Some(0);
-
-        let mut dead_pc = ent(4, 5.0, 0.0);
-        dead_pc.kind = EntityKind::Pc;
-        dead_pc.hp_pct = Some(0);
-
-        let entities = vec![ent(1, 30.0, 0.0), dead_mob, ent(3, 20.0, 0.0), dead_pc];
-
-        assert_eq!(first_pick(&entities, None, fake_proj), Some(3));
-        assert_eq!(drive(&entities, None, 4, fake_proj), vec![3, 1, 3, 1]);
-    }
-
-    #[test]
-    fn first_press_3d_distance_includes_altitude() {
-        let entities = vec![ent_xyz(1, 0.0, 0.0, 5.0), ent_xyz(2, 0.0, 0.0, 50.0)];
-        assert_eq!(first_pick(&entities, None, fake_proj), Some(1));
-    }
-
-    #[test]
-    fn first_press_close_off_center_beats_far_centered() {
-        let entities = vec![ent(1, 5.0, 30.0), ent(2, 20.0, 5.0)];
-        assert_eq!(first_pick(&entities, None, fake_proj), Some(2));
-    }
-
-    #[test]
-    fn first_press_combined_ndc_and_world_distance() {
-        let entities = vec![ent_xyz(1, 0.0, 0.0, 80.0), ent_xyz(2, 15.0, 0.0, 15.0)];
-        assert_eq!(first_pick(&entities, None, xy_proj), Some(2));
-    }
-
-    #[test]
-    fn candidate_projects_at_canonical_grounded_height() {
-        let entities = vec![ent_xyz(1, 5.0, 0.0, 10.0)];
-        let order = build_tab_candidates(&entities, from0(), None, &[], &[], grounded_only_proj);
-        assert_eq!(
-            order,
-            vec![1],
-            "elevated entity must project at scene::ffxi_to_bevy height (-z), not the mirror (+z)"
-        );
-    }
-
-    #[test]
-    fn cycle_walks_nearest_to_farthest_then_wraps() {
-        let entities = vec![ent(1, 30.0, 0.0), ent(2, 5.0, 0.0), ent(3, 15.0, 0.0)];
-        assert_eq!(drive(&entities, None, 4, fake_proj), vec![2, 3, 1, 2]);
-    }
-
-    #[test]
-    fn cycle_is_stable_under_position_jitter() {
-        let mut entities = vec![
-            ent(1, 5.0, 0.0),
-            ent(2, 10.0, 0.0),
-            ent(3, 15.0, 0.0),
-            ent(4, 20.0, 0.0),
-            ent(5, 25.0, 0.0),
-        ];
-        let mut stack = TabCycleStack::default();
-        let mut current = None;
-        let mut visited = Vec::new();
-        for i in 0..5 {
-            for e in entities.iter_mut() {
-                e.pos.x += if i % 2 == 0 { 3.0 } else { -2.0 };
-            }
-            current = tab_cycle_next(
-                &mut stack,
-                &entities,
-                from0(),
-                current,
-                None,
-                &[],
-                &[],
-                fake_proj,
-            );
-            visited.push(current.unwrap());
-        }
-        let mut sorted = visited.clone();
-        sorted.sort_unstable();
-        assert_eq!(
-            sorted,
-            vec![1, 2, 3, 4, 5],
-            "no repeats in a round: {visited:?}"
-        );
-    }
-
-    #[test]
-    fn cycle_refills_after_exhaustion() {
-        let entities = vec![ent(1, 5.0, 0.0), ent(2, 10.0, 0.0), ent(3, 15.0, 0.0)];
-        let seq = drive(&entities, None, 6, fake_proj);
-        assert_eq!(seq.len(), 6);
-        assert!(seq.iter().all(|&x| (1..=3).contains(&x)));
-        let mut round1 = seq[0..3].to_vec();
-        round1.sort_unstable();
-        assert_eq!(round1, vec![1, 2, 3], "first round visits every candidate");
-    }
-
-    #[test]
-    fn party_and_own_pet_sort_last() {
-        let entities = vec![
-            ent(1, 10.0, 0.0),
-            ent_k(2, 5.0, EntityKind::Pc),
-            ent_k(3, 15.0, EntityKind::Pet),
-            ent_k(4, 20.0, EntityKind::Npc),
-        ];
-        let order = build_tab_candidates(&entities, from0(), None, &[2], &[3], fake_proj);
-
-        assert_eq!(order, vec![1, 4, 2, 3]);
-    }
-
-    #[test]
-    fn mob_on_a_player_comes_before_the_player() {
-        // A respawned mob is appended after the player it stands on.
-        let entities = vec![
-            ent_k(7, 3.0, EntityKind::Pc),
-            ent_k(8, 3.0, EntityKind::Mob),
-        ];
-        assert_eq!(first_pick(&entities, None, fake_proj), Some(8));
-        assert_eq!(drive(&entities, None, 3, fake_proj), vec![8, 7, 8]);
-    }
-
-    #[test]
-    fn coincident_player_comes_before_the_npc_and_nearer_player_still_wins() {
-        let entities = vec![
-            ent_k(1, 6.0, EntityKind::Pc),
-            ent_k(2, 6.0, EntityKind::Npc),
-            ent_k(3, 4.0, EntityKind::Pc),
-        ];
-        let order = build_tab_candidates(&entities, from0(), None, &[], &[], fake_proj);
-        assert_eq!(order, vec![3, 1, 2]);
-    }
-
-    /// Reference: Tab from the Mog House centre selects the Moogle, then the
-    /// exit door behind the camera, then the Moogle again.
-    #[test]
-    fn the_exit_door_stays_in_the_cycle_while_behind_the_camera() {
-        let door_id = kuluu_snapshot::MH_DOOR_NPC_ID;
-        let entities = vec![
-            ent_k(5, 2.0, EntityKind::Npc),
-            ent_k(door_id, 0.0, EntityKind::Npc),
-        ];
-        let behind = |p: Vec3| (p.x != 0.0).then(|| Vec3::new(p.x / 100.0, 0.0, 0.5));
-        assert_eq!(drive(&entities, None, 3, behind), vec![5, door_id, 5]);
-        let other = vec![
-            ent_k(5, 2.0, EntityKind::Npc),
-            ent_k(9, 0.0, EntityKind::Npc),
-        ];
-        assert_eq!(
-            build_tab_candidates(&other, from0(), None, &[], &[], behind),
-            vec![5],
-            "another entity behind the camera stays out of the cycle"
-        );
-    }
-
-    #[test]
-    fn tab_keeps_current_when_it_is_the_only_candidate() {
-        let entities = vec![ent(1, 10.0, 0.0)];
-        let mut stack = TabCycleStack::default();
-        assert_eq!(
-            tab_cycle_next(
-                &mut stack,
-                &entities,
-                from0(),
-                Some(1),
-                None,
-                &[],
-                &[],
-                fake_proj
-            ),
-            None
-        );
-    }
-
-    fn feet_below_screen_proj(p: Vec3) -> Option<Vec3> {
-        Some(Vec3::new(p.x / 100.0, p.y - 1.5, 0.5))
-    }
-
-    #[test]
-    fn near_mob_with_feet_off_bottom_is_still_cyclable() {
-        let entities = vec![ent_xyz(1, 0.0, 0.0, 0.0)];
-        assert_eq!(
-            first_pick(&entities, None, feet_below_screen_proj),
-            Some(1),
-            "near mob with off-screen feet but on-screen body must be cyclable",
-        );
-    }
-
-    #[test]
-    fn fully_off_screen_mob_is_still_excluded() {
-        fn all_below_proj(p: Vec3) -> Option<Vec3> {
-            Some(Vec3::new(p.x / 100.0, p.y - 10.0, 0.5))
-        }
-        let entities = vec![ent_xyz(1, 0.0, 0.0, 0.0)];
-        assert_eq!(first_pick(&entities, None, all_below_proj), None);
-    }
-
-    #[test]
-    fn other_kind_is_never_a_candidate() {
-        let entities = vec![ent_k(1, 10.0, EntityKind::Other), ent(2, 20.0, 0.0)];
-        assert_eq!(first_pick(&entities, None, fake_proj), Some(2));
-    }
-
-    #[test]
-    fn shift_tab_walks_the_tab_cycle_in_reverse() {
-        use super::super::target_selection::model::{tab_cycle_previous, TabCycleView};
-        let entities = vec![
-            ent(1, 10.0, 0.0),
-            ent(2, 20.0, 0.0),
-            ent(3, 30.0, 0.0),
-            ent(4, 40.0, 0.0),
-            ent(5, 50.0, 0.0),
-        ];
-        let mut stack = TabCycleStack::default();
-        let mut current = None;
-        let mut forward = Vec::new();
-        for _ in 0..4 {
-            current = tab_cycle_next(
-                &mut stack,
-                &entities,
-                from0(),
-                current,
-                None,
-                &[],
-                &[],
-                fake_proj,
-            );
-            forward.push(current.unwrap());
-        }
-        let mut back = Vec::new();
-        for _ in 0..3 {
-            current = tab_cycle_previous(
-                &mut stack,
-                TabCycleView {
-                    entities: &entities,
-                    from: from0(),
-                    current,
-                    self_id: None,
-                    party_ids: &[],
-                    owned_pet_ids: &[],
-                },
-                fake_proj,
-            );
-            back.push(current.unwrap());
-        }
-        let mut expected = forward[..3].to_vec();
-        expected.reverse();
-        assert_eq!(back, expected);
-    }
-
-    #[test]
-    fn advance_records_last_emitted_and_resets_idle() {
-        let entities = vec![ent(1, 10.0, 0.0), ent(2, 20.0, 0.0)];
-        let mut stack = TabCycleStack {
-            idle_secs: 99.0,
-            ..Default::default()
-        };
-        let next = tab_cycle_next(
-            &mut stack,
-            &entities,
-            from0(),
-            None,
-            None,
-            &[],
-            &[],
-            fake_proj,
-        );
-        assert_eq!(next, Some(1));
-        assert_eq!(stack.last_emitted, Some(1));
-        assert_eq!(stack.idle_secs, 0.0);
-    }
-
-    #[test]
-    fn cycle_includes_slightly_out_of_view_entities() {
-        let entities = vec![ent(1, -25.0, 0.0), ent(2, 52.0, 0.0), ent(3, 70.0, 0.0)];
-        let order = build_tab_candidates(&entities, from0(), None, &[], &[], wide_proj);
-        assert_eq!(order, vec![1, 2]);
-    }
-
-    #[test]
-    fn first_press_prefers_strictly_in_frustum() {
-        let entities = vec![ent(1, 45.0, 0.0), ent(2, 52.0, 0.0)];
-        assert_eq!(first_pick(&entities, None, wide_proj), Some(1));
-    }
-
-    fn first_person_proj(p: Vec3) -> Option<Vec3> {
-        let eye = Vec3::new(0.0, 1.5, 0.0);
-        let r = p - eye;
-        let depth = -r.z;
-        if depth <= 0.05 {
-            return None;
-        }
-        let span = depth * 0.4;
-        Some(Vec3::new(r.x / span, r.y / span, 0.5))
-    }
-
-    #[test]
-    fn near_centered_mob_beats_far_mob_at_close_range() {
-        let near = ent_xyz(1, 0.0, 1.2, 0.0);
-        let far = ent_xyz(2, 0.0, 4.0, 0.0);
-        assert_eq!(
-            first_pick(&[near, far], None, first_person_proj),
-            Some(1),
-            "the closest horizontally-centered mob must win even when its body \
-             spans the screen vertically",
-        );
-    }
-
-    #[test]
-    fn first_press_falls_back_to_relaxed_when_none_in_frustum() {
-        let entities = vec![ent(1, 55.0, 0.0), ent(2, 52.0, 0.0)];
-        assert_eq!(first_pick(&entities, None, wide_proj), Some(2));
-    }
-
-    #[test]
-    fn off_screen_entities_are_skipped() {
-        let entities = vec![ent(1, 0.0, 0.0), ent(4, 100.0, 0.0)];
-        assert_eq!(first_pick(&entities, None, culled_proj), Some(1));
-
-        let mut stack = TabCycleStack::default();
-        assert_eq!(
-            tab_cycle_next(
-                &mut stack,
-                &entities,
-                from0(),
-                Some(4),
-                None,
-                &[],
-                &[],
-                culled_proj
-            ),
-            Some(1)
-        );
-    }
-
-    #[test]
-    fn empty_or_all_off_screen_returns_none() {
-        let none: Vec<WireEntity> = vec![];
-        assert_eq!(first_pick(&none, None, fake_proj), None);
-        let mut stack = TabCycleStack::default();
-        assert_eq!(
-            tab_cycle_next(&mut stack, &none, from0(), None, None, &[], &[], fake_proj),
-            None
-        );
-
-        let entities = vec![ent(1, 100.0, 0.0), ent(2, 200.0, 0.0)];
-        assert_eq!(first_pick(&entities, None, culled_proj), None);
     }
 
     /// Most authored turns fire on a player who is not travelling, so an authored facing has to reach the

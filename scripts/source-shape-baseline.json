@@ -89,7 +89,7 @@
   "clippy_complexity_allows": {
    "description": "allow/expect of too_many_arguments, too_many_lines, type_complexity in kuluu, kuluu-render, kuluu-session",
    "crates": {
-    "kuluu": 32,
+    "kuluu": 31,
     "kuluu-render": 2,
     "kuluu-render-actors": 16,
     "kuluu-render-core": 2,
@@ -167,7 +167,6 @@
     "kuluu/src/view_native/input.rs": 2,
     "kuluu/src/view_native/launcher_ui/settings.rs": 1,
     "kuluu/src/view_native/slash_commands.rs": 2,
-    "kuluu/src/view_native/target_selection/model.rs": 1,
     "kuluu/src/view_native/text_input/auction.rs": 2,
     "kuluu/src/view_native/text_input/catalogue_menu/input.rs": 3,
     "kuluu/src/view_native/text_input/catalogue_menu/publish_ability.rs": 1,
@@ -301,7 +300,7 @@
   "registration_calls": {
    "description": "Bevy registration calls in the four central registration files",
    "crates": {
-    "kuluu": 251,
+    "kuluu": 250,
     "kuluu-render": 108,
     "kuluu-render-windows": 66
    },
@@ -309,7 +308,7 @@
     "kuluu-render-windows/src/hud/mod.rs": 66,
     "kuluu-render/src/lib.rs": 108,
     "kuluu/src/view_native/mod.rs": 142,
-    "kuluu/src/view_native/text_input/mod.rs": 109
+    "kuluu/src/view_native/text_input/mod.rs": 108
    }
   },
   "render_layer_forbidden_refs": {

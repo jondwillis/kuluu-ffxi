@@ -425,6 +425,26 @@ pub(super) enum DeleteStage {
     Countdown { ends_at: f64 },
 }
 
+impl DeleteStage {
+    /// The stage after the Delete button is activated. The reference takes
+    /// one second off a running countdown for each press made with the hold
+    /// key down (observed on pin 4cb22de: 28 then 27 then 26 seconds across
+    /// 0.7 s after one extra press), and draws no 0 frame before it hands
+    /// the character to the lobby server.
+    fn after_delete_press(self, hold_down: bool, now: f64) -> Self {
+        match self {
+            Self::Ask => Self::Gate,
+            Self::Gate if hold_down => Self::Countdown {
+                ends_at: now + DELETE_COUNTDOWN_SECS,
+            },
+            Self::Countdown { ends_at } if hold_down => Self::Countdown {
+                ends_at: ends_at - 1.0,
+            },
+            other => other,
+        }
+    }
+}
+
 #[derive(Component)]
 pub(super) struct DeleteCountdownText;
 
@@ -562,16 +582,10 @@ pub(super) fn delete_stage_ui_system(
                                       keys: Res<ButtonInput<KeyCode>>,
                                       pads: Query<&Gamepad>,
                                       time: Res<Time<Real>>| {
-                                    match *stage {
-                                        DeleteStage::Ask => *stage = DeleteStage::Gate,
-                                        DeleteStage::Gate if delete_hold_down(&keys, &pads) => {
-                                            *stage = DeleteStage::Countdown {
-                                                ends_at: time.elapsed_secs_f64()
-                                                    + DELETE_COUNTDOWN_SECS,
-                                            };
-                                        }
-                                        _ => {}
-                                    }
+                                    *stage = stage.after_delete_press(
+                                        delete_hold_down(&keys, &pads),
+                                        time.elapsed_secs_f64(),
+                                    );
                                 },
                             );
                         if cursor_on_confirm {
@@ -735,6 +749,36 @@ mod tests {
     fn the_delete_prompt_emphasises_the_non_destructive_answer() {
         assert_eq!(delete_answer_variant(true), ButtonVariant::Primary);
         assert_eq!(delete_answer_variant(false), ButtonVariant::Normal);
+    }
+
+    #[test]
+    fn an_extra_delete_press_with_the_hold_key_takes_a_second_off() {
+        let running = DeleteStage::Countdown { ends_at: 130.0 };
+        assert_eq!(
+            running.after_delete_press(true, 102.0),
+            DeleteStage::Countdown { ends_at: 129.0 }
+        );
+        assert_eq!(running.after_delete_press(false, 102.0), running);
+        let DeleteStage::Countdown { ends_at } = running.after_delete_press(true, 102.0) else {
+            panic!("still counting");
+        };
+        assert_eq!(countdown_seconds(ends_at, 102.0), 27);
+    }
+
+    #[test]
+    fn the_gate_starts_the_countdown_only_with_the_hold_key() {
+        assert_eq!(
+            DeleteStage::Ask.after_delete_press(false, 5.0),
+            DeleteStage::Gate
+        );
+        assert_eq!(
+            DeleteStage::Gate.after_delete_press(false, 5.0),
+            DeleteStage::Gate
+        );
+        assert_eq!(
+            DeleteStage::Gate.after_delete_press(true, 5.0),
+            DeleteStage::Countdown { ends_at: 35.0 }
+        );
     }
 
     #[test]
