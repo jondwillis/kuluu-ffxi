@@ -8,7 +8,7 @@ use super::super::input::{self, LobbyKey};
 use super::model::{self, CreationStage};
 use super::requests::{CreationRefusal, CreationWorlds, LobbyRequest};
 use super::view::CreationRoot;
-use super::{CreationFlow, CreationMessage};
+use super::CreationFlow;
 use crate::view_native::gamepad_input::LauncherNav;
 use crate::view_native::launcher_ui::{CharCreateForm, LauncherState};
 
@@ -18,7 +18,6 @@ pub(super) fn keys_system(
     mut stage: ResMut<CreationStage>,
     mut form: ResMut<CharCreateForm>,
     mut flow: ResMut<CreationFlow>,
-    mut message: ResMut<CreationMessage>,
     mut next: ResMut<NextState<LauncherState>>,
     worlds: Res<CreationWorlds>,
     mut request: ResMut<LobbyRequest>,
@@ -51,17 +50,14 @@ pub(super) fn keys_system(
         LobbyKey::Confirm if *stage == CreationStage::Pass => {
             *request = LobbyRequest::CheckWanted;
         }
-        LobbyKey::Confirm => confirm(&mut stage, &form, &mut message, &mut next),
-        LobbyKey::Cancel => {
-            message.0.clear();
-            match stage.back() {
-                Some(previous) => *stage = previous,
-                None => {
-                    flow.end(&mut form);
-                    next.set(LauncherState::TitleMenu);
-                }
+        LobbyKey::Confirm => confirm(&mut stage, &form, &mut next),
+        LobbyKey::Cancel => match stage.back() {
+            Some(previous) => *stage = previous,
+            None => {
+                flow.end(&mut form);
+                next.set(LauncherState::TitleMenu);
             }
-        }
+        },
         LobbyKey::Left | LobbyKey::Right => {}
     }
 }
@@ -87,20 +83,18 @@ fn choose(form: &mut CharCreateForm, stage: CreationStage, worlds: &CreationWorl
 pub(super) fn confirm(
     stage: &mut ResMut<CreationStage>,
     form: &CharCreateForm,
-    message: &mut CreationMessage,
     next: &mut NextState<LauncherState>,
 ) {
-    // The world rows are the server's; Enter waits for them.
-    if **stage == CreationStage::World && form.world_name.is_empty() {
+    // The world rows are the server's; Enter waits for them. A short name is
+    // refused only when the pass stage ends.
+    let waiting = match **stage {
+        CreationStage::World => form.world_name.is_empty(),
+        CreationStage::Name => form.name.is_empty(),
+        _ => false,
+    };
+    if waiting {
         return;
     }
-    if **stage == CreationStage::Name {
-        if let Some(problem) = form.validation_msg() {
-            message.0 = problem;
-            return;
-        }
-    }
-    message.0.clear();
     match stage.next() {
         Some(following) => **stage = following,
         None => next.set(LauncherState::CharCreateConfirm),

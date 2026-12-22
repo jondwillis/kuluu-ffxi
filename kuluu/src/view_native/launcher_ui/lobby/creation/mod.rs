@@ -31,17 +31,12 @@ impl CreationFlow {
     }
 }
 
-/// The line that says why Enter did not advance.
-#[derive(Resource, Default, Debug)]
-struct CreationMessage(String);
-
 pub(crate) struct CharacterCreationPlugin;
 
 impl Plugin for CharacterCreationPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<CreationStage>()
             .init_resource::<CreationFlow>()
-            .init_resource::<CreationMessage>()
             .init_resource::<CreationWorlds>()
             .init_resource::<CreationRefusal>()
             .init_resource::<LobbyRequest>()
@@ -94,7 +89,6 @@ impl CreationRequests<'_> {
 fn begin(
     mut flow: ResMut<CreationFlow>,
     mut stage: ResMut<CreationStage>,
-    mut message: ResMut<CreationMessage>,
     mut requests: CreationRequests,
     form: Option<ResMut<CharCreateForm>>,
 ) {
@@ -107,7 +101,6 @@ fn begin(
     flow.active = true;
     *form = model::initial_form();
     *stage = CreationStage::default();
-    message.0.clear();
     requests.clear();
 }
 
@@ -137,7 +130,6 @@ mod tests {
             .add_message::<crate::view_native::gamepad_input::LauncherNav>()
             .init_resource::<CreationStage>()
             .init_resource::<CreationFlow>()
-            .init_resource::<CreationMessage>()
             .init_resource::<CreationWorlds>()
             .init_resource::<CreationRefusal>()
             .init_resource::<LobbyRequest>()

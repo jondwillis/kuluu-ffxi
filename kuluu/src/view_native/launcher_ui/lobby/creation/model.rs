@@ -112,7 +112,23 @@ pub(super) fn row_label(stage: CreationStage, value: u8, short: &str) -> String 
         CreationStage::Face => format!("Face {short}"),
         CreationStage::Hair => format!("Hair {short}"),
         CreationStage::Job => job_name(value).to_owned(),
+        CreationStage::Race => race_symbol(value).to_owned(),
         _ => short.to_owned(),
+    }
+}
+
+/// The race and gender as the reference's rows and title name them.
+pub(super) fn race_symbol(race: u8) -> &'static str {
+    match race {
+        1 => "Hume \u{2642}",
+        2 => "Hume \u{2640}",
+        3 => "Elvaan \u{2642}",
+        4 => "Elvaan \u{2640}",
+        5 => "Tarutaru \u{2642}",
+        6 => "Tarutaru \u{2640}",
+        7 => "Mithra \u{2640}",
+        8 => "Galka \u{2642}",
+        _ => "",
     }
 }
 
@@ -156,18 +172,21 @@ pub(super) fn summary(form: &CharCreateForm) -> String {
 
 const STAT_NAMES: [&str; 7] = ["STR", "DEX", "VIT", "AGI", "INT", "MND", "CHR"];
 
-/// The base-stat block of a lobby race. Only the races recorded from the
-/// reference have one; the others show nothing until they are captured.
+/// The base-stat block of a lobby race, STR to CHR, as the reference's race
+/// stage shows it on game 30261102_0.
 pub(super) fn stat_block(race: u8) -> Option<String> {
     let values: [u8; 7] = match race {
-        1 => [8, 7, 6, 7, 5, 5, 6],
+        1 | 2 => [8, 7, 6, 7, 5, 5, 6],
+        3 | 4 => [9, 7, 7, 6, 4, 6, 6],
+        5 | 6 => [7, 7, 6, 8, 7, 5, 6],
         7 => [8, 9, 6, 8, 5, 5, 5],
+        8 => [9, 7, 8, 7, 5, 5, 5],
         _ => return None,
     };
     let lines: Vec<String> = STAT_NAMES
         .iter()
         .zip(values)
-        .map(|(name, value)| format!("{name} {value}"))
+        .map(|(name, value)| format!("{name}: {value}"))
         .collect();
     Some(lines.join("\n"))
 }
@@ -216,6 +235,10 @@ mod tests {
         cycle(&mut form, CreationStage::Race, -2);
         assert_eq!(summary(&form), "Face 2  Hair B  Size L");
         assert_eq!(form.race, 7);
-        assert_eq!(stat_block(form.race).unwrap().lines().nth(1), Some("DEX 9"));
+        assert_eq!(
+            stat_block(form.race).unwrap().lines().nth(1),
+            Some("DEX: 9")
+        );
+        assert!((1..=8).all(|race| stat_block(race).is_some()));
     }
 }

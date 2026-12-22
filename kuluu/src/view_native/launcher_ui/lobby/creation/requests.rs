@@ -16,9 +16,27 @@ use crate::view_native::launcher_ui::{
 use crate::view_native::DatRootRes;
 
 /// Refusals about the Gold World Pass, which lead back to the world stage:
-/// FFXI-3316 'Incorrect Gold World Pass.' and FFXI-3317 'Gold World Pass
-/// expired.' (docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json).
-const PASS_REFUSALS: [u16; 2] = [316, 317];
+/// FFXI-3111 'Gold World Pass too short to be valid.', FFXI-3316 'Incorrect
+/// Gold World Pass.' and FFXI-3317 'Gold World Pass expired.'
+/// (docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json).
+const PASS_REFUSALS: [u16; 3] = [PASS_TOO_SHORT, 316, 317];
+
+/// The two refusals the reference makes before it sends 0x22
+/// (docs/character-creation-paired-observations-implement-b978-w39-20261222.json).
+const NAME_TOO_SHORT: u16 = 110;
+const PASS_TOO_SHORT: u16 = 111;
+const NAME_MIN: usize = 3;
+/// A Gold World Pass is ten digits.
+pub(super) const PASS_DIGITS: usize = 10;
+
+/// The refusal the client makes itself; an empty pass is none.
+fn local_refusal(form: &CharCreateForm) -> Option<u16> {
+    if form.name.len() < NAME_MIN {
+        return Some(NAME_TOO_SHORT);
+    }
+    let pass = form.gold_world_pass.len();
+    (pass > 0 && pass < PASS_DIGITS).then_some(PASS_TOO_SHORT)
+}
 
 /// The worlds of this creation; `None` until the 0x23 reply arrives.
 #[derive(Resource, Default, Debug)]
@@ -117,6 +135,13 @@ pub(super) fn drive(
     time: Res<Time<Real>>,
     dat: Option<Res<DatRootRes>>,
 ) {
+    // The reference puts the cursor on the first world each time the world
+    // stage opens.
+    if stage.is_changed() && *stage == CreationStage::World {
+        if let Some(first) = worlds.0.as_ref().and_then(|list| list.first()) {
+            form.world_name = first.name.clone();
+        }
+    }
     match &mut *request {
         LobbyRequest::Idle => {
             if *stage != CreationStage::World || worlds.0.is_some() {
@@ -135,9 +160,7 @@ pub(super) fn drive(
         LobbyRequest::Worlds(rx) => match rx.try_recv() {
             Ok((handle, auth, Ok(list))) => {
                 return_lobby(&opened, handle, auth);
-                if !list.iter().any(|world| world.name == form.world_name) {
-                    form.world_name = list.first().map(|w| w.name.clone()).unwrap_or_default();
-                }
+                form.world_name = list.first().map(|w| w.name.clone()).unwrap_or_default();
                 worlds.0 = Some(list);
                 *request = LobbyRequest::Idle;
             }
@@ -151,6 +174,11 @@ pub(super) fn drive(
             }
         },
         LobbyRequest::CheckWanted => {
+            if let Some(code) = local_refusal(&form) {
+                refusal.0 = Some(refusal_box(dat.as_deref(), code, &mut form));
+                *request = LobbyRequest::Idle;
+                return;
+            }
             let Some((handle, auth)) = take_lobby(&opened) else {
                 let message = "no live lobby session available - please log in again".to_owned();
                 fail(&mut error, &mut next, &mut request, message);
@@ -240,6 +268,20 @@ mod tests {
             assert!(chosen.gold_world_pass.is_empty());
             assert_eq!(chosen.world_name, "Kuluutwo");
         }
+    }
+
+    #[test]
+    fn a_short_name_or_pass_is_refused_before_the_check() {
+        let mut chosen = form();
+        assert_eq!(local_refusal(&chosen), None);
+        chosen.gold_world_pass = "123456789".into();
+        assert_eq!(local_refusal(&chosen), Some(PASS_TOO_SHORT));
+        chosen.gold_world_pass = "1234567890".into();
+        assert_eq!(local_refusal(&chosen), None);
+        chosen.gold_world_pass.clear();
+        assert_eq!(local_refusal(&chosen), None);
+        chosen.name = "Zq".into();
+        assert_eq!(local_refusal(&chosen), Some(NAME_TOO_SHORT));
     }
 
     #[test]

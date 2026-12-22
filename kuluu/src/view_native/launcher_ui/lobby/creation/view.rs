@@ -12,9 +12,9 @@ use super::super::help_bar;
 use super::super::text::{label, lobby_entry, race_label};
 use super::input::confirm;
 use super::model::{self, CreationStage};
-use super::requests::{CreationRefusal, CreationWorlds, LobbyRequest};
-use super::CreationMessage;
+use super::requests::{CreationRefusal, CreationWorlds, LobbyRequest, PASS_DIGITS};
 use crate::view_native::launcher_ui::char_create::name_entry;
+use crate::view_native::launcher_ui::char_create_preview::PreviewStyle;
 use crate::view_native::launcher_ui::common::DefaultFocusTarget;
 use crate::view_native::launcher_ui::{CharCreateForm, LauncherState};
 use crate::view_native::widgets::text_field::text_field;
@@ -41,8 +41,9 @@ pub(super) struct SummaryText;
 #[derive(Component)]
 pub(super) struct RaceTitle;
 
+/// The "Not specified." line shown while no pass is typed.
 #[derive(Component)]
-pub(super) struct MessageText;
+pub(super) struct PassHint;
 
 /// The progress or refusal box over the stage.
 #[derive(Component)]
@@ -62,8 +63,6 @@ const CHECKING: (usize, &str) = (
     "Checking name and Gold World Pass.",
 );
 const PASS_EMPTY: (usize, &str) = (61, "Not specified.");
-/// Longest Gold World Pass the name check carries.
-const PASS_CHARS: usize = 16;
 
 /// The nation headings and history texts of the lobby text table.
 fn nation_entries(nation: u8) -> [(usize, &'static str); 2] {
@@ -130,31 +129,38 @@ pub(super) fn rebuild_stage(
             },
         ))
         .with_children(|body| {
+            // The nation stage shows its rows and text alone.
+            let character = stage != CreationStage::Nation;
             body.spawn(column(AlignItems::FlexStart))
                 .with_children(|left| {
                     spawn_entry(left, stage, &form, &worlds, dat.as_deref());
-                    left.spawn((StatText, label("")));
-                    left.spawn((SummaryText, label(model::summary(&form))));
+                    if character {
+                        left.spawn((StatText, label("")));
+                        left.spawn((SummaryText, label(model::summary(&form))));
+                    }
                 });
             body.spawn(column(AlignItems::Center))
                 .with_children(|middle| {
                     if stage == CreationStage::Nation {
                         middle.spawn((NationText, label("")));
                     }
-                    middle.spawn((MessageText, label("")));
                 });
             body.spawn(column(AlignItems::FlexEnd))
                 .with_children(|right| {
-                    right.spawn((
-                        RaceTitle,
-                        Text::new(race_label(form.race)),
-                        TextFont {
-                            font_size: kuluu_render::hud::style::text_size::TITLE.times(2.0).into(),
-                            ..default()
-                        },
-                        TextColor(Color::WHITE),
-                        TextShadow::default(),
-                    ));
+                    if character {
+                        right.spawn((
+                            RaceTitle,
+                            Text::new(model::race_symbol(form.race)),
+                            TextFont {
+                                font_size: kuluu_render::hud::style::text_size::TITLE
+                                    .times(2.0)
+                                    .into(),
+                                ..default()
+                            },
+                            TextColor(Color::WHITE),
+                            TextShadow::default(),
+                        ));
+                    }
                 });
         });
         root.spawn((
@@ -185,7 +191,7 @@ fn column(align: AlignItems) -> Node {
 fn panel() -> impl Bundle {
     (
         Node {
-            width: space::PANEL_WIDTH.val(),
+            width: space::PANEL_WIDTH.times(1.5).val(),
             flex_direction: FlexDirection::Column,
             padding: UiRect::all(space::GUTTER.val()),
             border: UiRect::all(space::PANEL_COLUMN_GAP.val()),
@@ -215,18 +221,32 @@ fn spawn_entry(
     match stage {
         CreationStage::Name => spawn_name_field(parent, &form.name),
         CreationStage::World => {
+            spawn_entered(parent, "Name", &form.name);
             let Some(list) = &worlds.0 else {
                 return;
             };
             parent.spawn(panel()).with_children(|rows| {
+                rows.spawn(label("World"));
                 for (index, world) in list.iter().enumerate() {
                     spawn_row(rows, index as u8, world.name.clone());
                 }
             });
         }
-        CreationStage::Pass => spawn_pass_field(parent, &form.gold_world_pass, dat),
+        CreationStage::Pass => {
+            spawn_entered(parent, "Name", &form.name);
+            spawn_entered(parent, "World", &form.world_name);
+            spawn_pass_field(parent, &form.gold_world_pass, dat);
+        }
         _ => {}
     }
+}
+
+/// An earlier stage's answer, shown above the current one.
+fn spawn_entered(parent: &mut ChildSpawnerCommands, heading: &str, value: &str) {
+    parent.spawn(panel()).with_children(|list| {
+        list.spawn(label(heading));
+        list.spawn(label(value));
+    });
 }
 
 fn spawn_row(list: &mut ChildSpawnerCommands, value: u8, text: String) {
@@ -246,7 +266,6 @@ fn spawn_row(list: &mut ChildSpawnerCommands, value: u8, text: String) {
         move |_: On<PointerClick>,
               mut stage: ResMut<CreationStage>,
               mut form: ResMut<CharCreateForm>,
-              mut message: ResMut<CreationMessage>,
               worlds: Res<CreationWorlds>,
               refusal: Res<CreationRefusal>,
               request: Res<LobbyRequest>,
@@ -263,7 +282,7 @@ fn spawn_row(list: &mut ChildSpawnerCommands, value: u8, text: String) {
             {
                 form.world_name = world.name.clone();
             }
-            confirm(&mut stage, &form, &mut message, &mut next);
+            confirm(&mut stage, &form, &mut next);
         },
     );
 }
@@ -290,13 +309,26 @@ fn spawn_name_field(parent: &mut ChildSpawnerCommands, name: &str) {
 fn spawn_pass_field(parent: &mut ChildSpawnerCommands, pass: &str, dat: Option<&DatRootRes>) {
     let empty = lobby_entry(dat, PASS_EMPTY);
     parent.spawn(panel()).with_children(|list| {
+        list.spawn(label("Gold World Pass"));
         list.spawn(text_field(TextFieldProps {
             initial: pass.to_owned(),
-            placeholder: empty,
             ..default()
         }))
         .insert(DefaultFocusTarget)
         .with_children(spawn_field_display)
+        .with_children(|field| {
+            // The field is focused from the start, so its own placeholder
+            // would never show.
+            field.spawn((
+                PassHint,
+                Node {
+                    position_type: PositionType::Absolute,
+                    ..default()
+                },
+                label(empty),
+                Pickable::IGNORE,
+            ));
+        })
         .observe(
             |ev: On<ValueChange<String>>,
              mut form: ResMut<CharCreateForm>,
@@ -307,13 +339,13 @@ fn spawn_pass_field(parent: &mut ChildSpawnerCommands, pass: &str, dat: Option<&
     });
 }
 
-/// The pass as entry keeps it: ASCII letters and digits, as many as the name
-/// check carries.
+/// The pass as entry keeps it: at most ten digits. The reference drops
+/// letters as they are typed.
 fn pass_entry(typed: &str) -> String {
     typed
         .chars()
-        .filter(|c| c.is_ascii_alphanumeric())
-        .take(PASS_CHARS)
+        .filter(char::is_ascii_digit)
+        .take(PASS_DIGITS)
         .collect()
 }
 
@@ -348,25 +380,26 @@ fn spawn_field_display(field: &mut ChildSpawnerCommands) {
     ));
 }
 
-/// Moves the row highlight, stat block, summary, race title, nation text and
-/// message to the current choices.
+/// Moves the row highlight, stat block, summary, race title, nation text,
+/// pass hint and preview to the current choices.
 pub(super) fn redraw(
     stage: Res<CreationStage>,
     form: Res<CharCreateForm>,
-    message: Res<CreationMessage>,
     dat: Option<Res<DatRootRes>>,
     worlds: Res<CreationWorlds>,
+    refusal: Res<CreationRefusal>,
     mut rows: Query<(&StageRow, &mut BackgroundColor)>,
     mut texts: ParamSet<(
         Query<&mut Text, With<StatText>>,
         Query<&mut Text, With<SummaryText>>,
         Query<&mut Text, With<RaceTitle>>,
         Query<&mut Text, With<NationText>>,
-        Query<&mut Text, With<MessageText>>,
     )>,
-    added: Query<(), Added<SummaryText>>,
+    mut hints: Query<&mut Visibility, With<PassHint>>,
+    preview: Option<ResMut<PreviewStyle>>,
+    added: Query<(), Added<StageContent>>,
 ) {
-    if !form.is_changed() && !message.is_changed() && added.is_empty() {
+    if !form.is_changed() && added.is_empty() {
         return;
     }
     let chosen = match stage.choices() {
@@ -384,18 +417,29 @@ pub(super) fn redraw(
             Color::NONE
         }));
     }
+    let stats = model::stat_block(form.race).unwrap_or_default();
     set(
         &mut texts.p0(),
-        model::stat_block(form.race).unwrap_or_default(),
+        format!("{}\n\n{stats}", race_label(form.race)),
     );
     set(&mut texts.p1(), model::summary(&form));
-    set(&mut texts.p2(), race_label(form.race).to_owned());
+    set(&mut texts.p2(), model::race_symbol(form.race).to_owned());
+    if let Some(mut preview) = preview {
+        preview.set_hidden(*stage == CreationStage::Nation);
+    }
+    for mut hint in &mut hints {
+        // A refused pass is cleared under its box, which the field still shows.
+        hint.set_if_neq(if form.gold_world_pass.is_empty() && refusal.0.is_none() {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
+    }
     if *stage == CreationStage::Nation {
         let [heading, history] =
             nation_entries(form.nation).map(|entry| lobby_entry(dat.as_deref(), entry));
         set(&mut texts.p3(), format!("{heading}\n\n{history}"));
     }
-    set(&mut texts.p4(), message.0.clone());
 }
 
 /// Shows the name-check progress line or the refusal with its OK.

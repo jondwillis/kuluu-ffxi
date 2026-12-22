@@ -43,6 +43,7 @@ pub(super) struct PreviewStyle {
     /// centre.
     screen_shift: f32,
     turntable: bool,
+    hidden: bool,
 }
 
 impl PreviewStyle {
@@ -50,12 +51,19 @@ impl PreviewStyle {
     pub(super) const FORM: Self = Self {
         screen_shift: MODEL_SCREEN_SHIFT,
         turntable: true,
+        hidden: false,
     };
     /// The staged screens: the model stands centred.
     pub(super) const STAGED: Self = Self {
         screen_shift: 0.0,
         turntable: false,
+        hidden: false,
     };
+
+    /// Hides the model, for a stage that shows none.
+    pub(super) fn set_hidden(&mut self, hidden: bool) {
+        self.hidden = hidden;
+    }
 }
 
 pub(super) fn register(app: &mut App, style: PreviewStyle) {
@@ -69,7 +77,12 @@ pub(super) fn register(app: &mut App, style: PreviewStyle) {
         )
         .add_systems(
             Update,
-            (mark_dirty_on_form_change, rebake_if_debounced, turntable)
+            (
+                mark_dirty_on_form_change,
+                rebake_if_debounced,
+                turntable,
+                apply_hidden,
+            )
                 .run_if(in_state(LauncherState::CharCreate)),
         );
 }
@@ -281,6 +294,19 @@ fn rebake_if_debounced(
     state.dirty = false;
     state.last_race = form.race;
     state.last_face = form.face;
+}
+
+fn apply_hidden(
+    style: Res<PreviewStyle>,
+    mut roots: Query<&mut Visibility, With<CharCreatePreviewRoot>>,
+) {
+    for mut visibility in &mut roots {
+        visibility.set_if_neq(if style.hidden {
+            Visibility::Hidden
+        } else {
+            Visibility::Inherited
+        });
+    }
 }
 
 fn turntable(
