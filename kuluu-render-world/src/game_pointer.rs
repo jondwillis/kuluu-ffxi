@@ -140,6 +140,7 @@ impl Plugin for GamePointerSpritePlugin {
             .init_resource::<PointerHiddenByInput>()
             .init_resource::<PointerDragAngle>()
             .init_resource::<PointerGlide>()
+            .init_resource::<PointerRest>()
             .init_resource::<GamePointerSpriteActive>()
             .add_systems(Startup, spawn_pointer_sprite)
             .add_systems(
@@ -318,6 +319,30 @@ fn track_pointer_input_system(
     }
 }
 
+/// The last pointer position, kept for the sprite while the window loses focus. The mouse
+/// collector resets `MousePointer` on focus loss to cancel drags; the reference sprite stays
+/// where it was, so the sprite path keeps its own copy until the next pointer position arrives.
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq)]
+pub struct PointerRest {
+    last: Option<Vec2>,
+    kept: bool,
+}
+
+impl PointerRest {
+    /// Folds in this frame's pointer and focus; returns where the sprite sits, if anywhere.
+    fn settle(&mut self, cursor: Option<Vec2>, focused: bool) -> Option<Vec2> {
+        if cursor.is_some() {
+            self.last = cursor;
+            self.kept = false;
+            return cursor;
+        }
+        if !focused && self.last.is_some() {
+            self.kept = true;
+        }
+        self.kept.then_some(self.last).flatten()
+    }
+}
+
 /// What the glide system remembers between frames.
 #[derive(Default)]
 struct GlideMemory {
@@ -400,6 +425,7 @@ fn resolve_presentation_system(
     grips: Query<(&ComputedNode, &UiGlobalTransform, &InheritedVisibility), With<ScrollGrip>>,
     mut presentation: ResMut<PointerPresentation>,
     mut angle: ResMut<PointerDragAngle>,
+    mut rest: ResMut<PointerRest>,
 ) {
     let focused = window.single().map(|w| w.focused).unwrap_or(true);
     let held = if pointer.right && pointer.right_dragged {
@@ -419,7 +445,7 @@ fn resolve_presentation_system(
     }
     let want = resolve_presentation(PointerFacts {
         hidden_by_input: hidden.0,
-        in_window: pointer.cursor_pos.is_some() && focused,
+        in_window: rest.settle(pointer.cursor_pos, focused).is_some(),
         style: *style,
         dragging: held.is_some(),
         over_scroll_grip: pointer
@@ -473,6 +499,7 @@ fn place_pointer_sprite_system(
     angle: Res<PointerDragAngle>,
     glide: Res<PointerGlide>,
     pointer: Res<MousePointer>,
+    rest: Res<PointerRest>,
     window: Query<&Window, With<PrimaryWindow>>,
     mut sprite: Query<(&mut Node, &mut Visibility), With<PointerSprite>>,
     mut parts: SpriteParts,
@@ -481,7 +508,10 @@ fn place_pointer_sprite_system(
         return;
     };
     let (Some(pos), true) = (
-        glide.draw.or(pointer.cursor_pos),
+        glide
+            .draw
+            .or(pointer.cursor_pos)
+            .or(rest.kept.then_some(rest.last).flatten()),
         *presentation != PointerPresentation::Hidden,
     ) else {
         shown.set_if_neq(Visibility::Hidden);
@@ -597,6 +627,20 @@ mod tests {
         assert!((left - 17.0).abs() < 1e-3);
         let (at, left) = glide_step(Vec2::ZERO, Vec2::new(100.0, 0.0), 0.5, tick);
         assert_eq!((at, left), (Vec2::new(100.0, 0.0), 0.0));
+    }
+
+    #[test]
+    fn the_sprite_keeps_its_place_through_focus_loss_until_the_next_position() {
+        let mut rest = PointerRest::default();
+        let at = Vec2::new(30.0, 40.0);
+        assert_eq!(rest.settle(Some(at), true), Some(at));
+        // The collector resets the pointer on focus loss; the sprite stays.
+        assert_eq!(rest.settle(None, false), Some(at));
+        assert_eq!(rest.settle(None, true), Some(at));
+        let next = Vec2::new(5.0, 6.0);
+        assert_eq!(rest.settle(Some(next), true), Some(next));
+        // A pointer that leaves the window while focused is not kept.
+        assert_eq!(rest.settle(None, true), None);
     }
 
     #[test]
