@@ -589,6 +589,12 @@ impl DialogRunner {
         self.vm.apply_pending_str(strings);
     }
 
+    /// The event string table as the program left it; the host carries it into
+    /// the next event.
+    pub fn event_strings(&self) -> [[u8; 16]; 4] {
+        self.vm.event_strings()
+    }
+
     pub fn set_registration_result(&mut self, result: u16) {
         self.vm.set_registration_result(result);
     }

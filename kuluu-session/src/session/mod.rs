@@ -2342,6 +2342,9 @@ fn decode_event_0x032(data: &[u8]) -> Option<crate::state::DialogState> {
     })
 }
 
+/// The s2c 0x033 `Mode` bit under which the packet's eight numbers are read.
+const EVENT_STR_MODE_HAS_NUMS: u16 = 0x0008;
+
 fn decode_event_0x033(data: &[u8]) -> Option<crate::state::DialogState> {
     if data.len() < 108 {
         return None;
@@ -2362,10 +2365,19 @@ fn decode_event_0x033(data: &[u8]) -> Option<crate::state::DialogState> {
         strings.pop();
     }
 
+    // Without the flag the reference copies no numbers, and its event end has
+    // cleared the eight params, so they read zero
+    // (docs/title-changer-event-research-20261202.md,
+    // docs/dremi-query-menu-mask-research-20261202.md).
+    let carries_nums = mode & EVENT_STR_MODE_HAS_NUMS != 0;
     let nums: Vec<i32> = (0..8)
         .map(|i| {
             let off = 76 + i * 4;
-            i32::from_le_bytes(data[off..off + 4].try_into().unwrap())
+            if carries_nums {
+                i32::from_le_bytes(data[off..off + 4].try_into().unwrap())
+            } else {
+                0
+            }
         })
         .collect();
 

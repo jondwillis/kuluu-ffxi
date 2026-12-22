@@ -274,8 +274,11 @@ pub struct DialogSession {
     /// An authored snap moved the drawn player without moving the real
     /// position. The tick draws the real position back once the event is gone.
     snap_shown: std::cell::Cell<bool>,
+    /// The event string slots. They outlive events: s2c 0x033 and 0x05D fill
+    /// them, and 0x032 and 0x034 leave the previous content.
+    event_strings: [[u8; 16]; 4],
     /// The four start strings of the s2c 0x033 trigger the next event begins
-    /// from; the event string slots start from them.
+    /// from; they replace the event string slots.
     start_strings: Option<[[u8; 16]; 4]>,
     /// A 0x52 case 2 key admitted during the participant load. The next
     /// begin hands it to the new runner before the first actor pass.
@@ -392,6 +395,7 @@ impl DialogSession {
             event_dat: None,
             player_position: None,
             snap_shown: std::cell::Cell::new(false),
+            event_strings: [[0; 16]; 4],
             start_strings: None,
             start_server_cancel: None,
             scene_actions: Vec::new(),
@@ -564,6 +568,10 @@ impl DialogSession {
         let start_strings = self.start_strings.take();
         let server_cancel = self.start_server_cancel.take();
         self.clear();
+        if let Some(strings) = start_strings {
+            self.event_strings = strings;
+        }
+        let event_strings = self.event_strings;
         let EventTrigger {
             mode: _,
             event_zone,
@@ -631,9 +639,7 @@ impl DialogSession {
                 }
                 runner.set_casting_time_readout(self.casting_time.clone());
                 runner.set_motion_residency(self.motion_loader.residency());
-                if let Some(strings) = &start_strings {
-                    runner.apply_pending_str(strings);
-                }
+                runner.apply_pending_str(&event_strings);
                 // Bootstrap waits need motion lengths from the install that supplied this event.
                 runner.set_dat_root(self.dat_root.clone());
                 if let Some(position) = self.player_position {
@@ -1153,11 +1159,12 @@ impl DialogSession {
         }
     }
 
-    /// s2c PENDINGSTR's four strings into the VM's event string table, where
+    /// s2c PENDINGSTR's four strings into the event string table, where
     /// 0xB4 case 1 reads them; lands before the next step even while a tag is
-    /// held (research/XiPackets/world/server/0x005D). No-op when no VM event
-    /// runs.
+    /// held (research/XiPackets/world/server/0x005D). With no VM event running
+    /// the table still keeps them for the next one.
     pub fn apply_pending_str(&mut self, strings: &[[u8; 16]; 4]) {
+        self.event_strings = *strings;
         if let Some(runner) = self.runner.as_mut() {
             runner.apply_pending_str(strings);
         }
@@ -1742,7 +1749,9 @@ impl DialogSession {
         self.cancel_policy_update = None;
         self.staged_end = None;
         self.completion_prepared = false;
-        self.runner = None;
+        if let Some(runner) = self.runner.take() {
+            self.event_strings = runner.event_strings();
+        }
         self.active = None;
         self.frame_was_up = false;
         self.text_input_open = false;
@@ -5860,6 +5869,39 @@ pub(crate) mod tests {
             npc_name: None,
         };
         (session, trigger)
+    }
+
+    /// The title changer's opening line prints string slot 0 (`<1c><00>`).
+    /// Only a 0x033 start fills it; a 0x034 start and the events after it keep
+    /// the previous content (docs/title-changer-event-research-20261202.md).
+    #[test]
+    fn event_string_slot_zero_survives_triggers_without_strings() {
+        let (mut session, trigger) = session_with_program(vec![0x1D, 0x00, 0x80, 0x23, 0x21]);
+        session.event_dat = Some(Arc::new(EventDat {
+            blocks: vec![ffxi_dat::event_dat::EventBlock {
+                actor: trigger.unique_no,
+                event_ids: vec![trigger.event_id],
+                event_offsets: vec![0],
+                references: vec![0],
+                event_data: vec![0x1D, 0x00, 0x80, 0x23, 0x21],
+            }],
+        }));
+        session.strings = Some(StringDat::parse(&synth_dat(&[b"deeds of \x1c\x00,"])).unwrap());
+        let prompt = |session: &mut DialogSession| {
+            let Ok(Begin::Frame(dialog)) = session.begin(trigger.clone()) else {
+                panic!("the program produced no frame");
+            };
+            session.clear();
+            dialog.prompt.unwrap_or_default()
+        };
+        let mut strings = [[0u8; 16]; 4];
+        strings[0][..9].copy_from_slice(b"Bardprobe");
+
+        assert_eq!(prompt(&mut session), "deeds of ,");
+        session.set_start_strings(Some(strings));
+        assert_eq!(prompt(&mut session), "deeds of Bardprobe,");
+        session.set_start_strings(None);
+        assert_eq!(prompt(&mut session), "deeds of Bardprobe,");
     }
 
     /// Opcode 0x30 keeps the session cancel enable past the event end; without
