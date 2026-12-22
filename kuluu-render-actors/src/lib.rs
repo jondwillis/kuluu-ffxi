@@ -65,4 +65,5 @@ pub mod skeleton_authority;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod teleport_body;
 #[cfg(not(target_arch = "wasm32"))]
+mod unbuilt_travel;
 pub mod weapon_routines;

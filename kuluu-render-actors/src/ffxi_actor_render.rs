@@ -2157,7 +2157,9 @@ fn is_blank_texture(name: &str) -> bool {
 /// only while that slot holds a motion. A request whose clip the model lacks leaves the slot as
 /// it was, so a body that has played any clip stays drawn. A mob that spawns engaged and ships no
 /// `btl?` clip never fills the slot, and only its effects show
-/// (docs/monster-motionless-body-observations-20261220.json).
+/// (docs/monster-motionless-body-observations-20261220.json). A live model change builds a new,
+/// empty slot, even on an engaged mob whose old body was drawn
+/// (docs/motionless-body-model-change-observations-20261221.json).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) enum MotionSlot {
     /// No selection has run yet.
@@ -2167,22 +2169,6 @@ pub(crate) enum MotionSlot {
     Empty,
     /// A selection has resolved to a clip.
     Filled,
-}
-
-/// Marks the body of a model rebuilt in place by a look change as having held a motion.
-///
-/// An actor that was already moving rebuilds into its current state, such as an engaged mob.
-/// Run as a deferred world edit so it lands after the spawn commands that insert the actor.
-/// A reference paired run drew the rebuilt body of model 2704, which ships no `btl?` clip,
-/// on an engaged mob (docs/synmob-body-removal-paired-observations-implement-3471-w213-20261221.json).
-/// The reference rule for a model built engaged (docs/monster-motionless-body-observations-20261220.json)
-/// would hide it. The mechanism that fills the slot on a rebuild is an unverified lead.
-fn keep_body_drawn_after_rebuild(commands: &mut Commands, root: Entity) {
-    commands.queue(move |world: &mut World| {
-        if let Some(mut actor) = world.get_mut::<FfxiRenderActor>(root) {
-            actor.motion_slot = MotionSlot::Filled;
-        }
-    });
 }
 
 impl MotionSlot {
@@ -2673,6 +2659,17 @@ impl FfxiRenderActor {
     /// fills the base slot and never clears it; until then bone-attached points are the feet.
     pub fn pose_evaluated(&self) -> bool {
         self.motion_slot == MotionSlot::Filled
+    }
+
+    /// Fill the slot for travel that ended before this body was built, when the model ships a
+    /// straight gait clip that the travel would have played.
+    pub(crate) fn fill_slot_from_travel(&mut self) {
+        let has_gait = self.animations.iter().any(|clip| {
+            matches!(clip.id.as_str().get(..3), Some("wlk" | "run")) && is_usable_clip(clip)
+        });
+        if has_gait {
+            self.motion_slot = MotionSlot::Filled;
+        }
     }
 
     /// Whether the body is left undrawn because no motion has played on it yet.
@@ -6580,6 +6577,7 @@ impl Plugin for ActorLoadPlugin {
                     (
                         tick_look_change_gap,
                         kick_load_actor_tasks,
+                        crate::unbuilt_travel::track_unbuilt_travel,
                         poll_load_actor_tasks,
                     )
                         .chain()
@@ -6748,6 +6746,7 @@ pub fn poll_load_actor_tasks(
     q_existing: Query<&FfxiRenderRoot>,
     q_published_key: Query<&PublishedLookKey>,
     q_gap: Query<&LookChangeGap>,
+    q_travel: Query<&crate::unbuilt_travel::UnbuiltTravel>,
     gpu_assets: Option<Res<kuluu_render_gfx::gpu_assets::GpuAssetResidency>>,
     mut published: MessageWriter<ActorLookPublished>,
 ) {
@@ -6880,7 +6879,6 @@ pub fn poll_load_actor_tasks(
             });
             continue;
         }
-        let model_rebuilt = q_gap.contains(wire_entity);
         commands
             .entity(wire_entity)
             .try_remove::<(LookChangeGap, LookChangeAbsent)>();
@@ -6902,9 +6900,12 @@ pub fn poll_load_actor_tasks(
             prepared.scale,
         );
 
-        if model_rebuilt {
-            keep_body_drawn_after_rebuild(&mut commands, root);
+        if q_travel.get(wire_entity).is_ok_and(|travel| travel.moved) {
+            crate::unbuilt_travel::credit_travel(&mut commands, root);
         }
+        commands
+            .entity(wire_entity)
+            .try_remove::<crate::unbuilt_travel::UnbuiltTravel>();
         commands.entity(wire_entity).remove::<Mesh3d>();
         commands
             .entity(wire_entity)
@@ -7457,6 +7458,8 @@ pub struct SnapshotActorState {
     // server echoes, and only some UIs set it, so it can't be the source of truth.
     engaged: bool,
     dead: bool,
+    /// The status is `DISAPPEAR`: the reference holds no actor, so no motion fills its slot.
+    disappeared: bool,
     // The server broadcasts the fsh* and /heal//sit states in the entity's
     // animation byte (server_status), the same channel as engage. Self drives
     // its rest pose from local state and its fishing pose from
@@ -7507,6 +7510,7 @@ impl SnapshotActorState {
             face_target: 0,
             engaged: false,
             dead: false,
+            disappeared: false,
             fishing_phase,
             rest: ffxi_actor::actor_state::RestKind::None,
             mount_or_chocobo: false,
@@ -7799,6 +7803,7 @@ pub fn tick_live_ffxi_actors(
                     face_target: e.face_target,
                     engaged: e.animation == ffxi_proto::decode::animation::ATTACK,
                     dead: entity_hp_reads_dead(e.hp_pct, self_id == Some(e.id)),
+                    disappeared: e.status == kuluu_snapshot::status_type::DISAPPEAR,
                     fishing_phase: ffxi_proto::decode::animation::fishing_phase(e.animation),
                     rest: observed_rest_kind(e.animation),
                     mount_or_chocobo: mounted,
@@ -7840,6 +7845,7 @@ pub fn tick_live_ffxi_actors(
                         face_target: 0,
                         engaged: false,
                         dead: false,
+                        disappeared: false,
                         fishing_phase: None,
                         rest: ffxi_actor::actor_state::RestKind::None,
                         mount_or_chocobo: true,
@@ -8584,6 +8590,10 @@ pub fn tick_live_ffxi_actors(
                     animation_locked.contains(&world_id),
                     snap.and_then(|s| s.name.as_deref()),
                 );
+            }
+
+            if snap.is_some_and(|s| s.disappeared) {
+                actor.motion_slot = MotionSlot::Unrequested;
             }
 
             // Special-pose visibility: status INVISIBLE hides the model root outright (retail
@@ -16332,7 +16342,7 @@ mod pose_resolution_tests {
     }
 
     /// A clip that keys `joint` on every frame, so the pose pass can play it.
-    fn keyed_test_anim(id: &[u8; 4], joint: u32, length: usize) -> SkeletonAnimation {
+    pub(super) fn keyed_test_anim(id: &[u8; 4], joint: u32, length: usize) -> SkeletonAnimation {
         SkeletonAnimation {
             id: DatId::from_name(id),
             num_joints: joint as usize + 1,

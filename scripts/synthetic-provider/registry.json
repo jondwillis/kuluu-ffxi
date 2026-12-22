@@ -6825,6 +6825,7 @@
             "!synmob r3,1036,2005,3066,4066,5066,610c    # spawns race 3 in up to eight hex slot words head..ranged; needs no restart",
             "!zone 270 then !synmob    # inserts one aggressive level 1 mob 4 yalms east of the GM",
             "!synmob 368    # the same with model 368 set before the spawn: many models from one seeded group, no map restart",
+            "!synmob hold 368    # an idle mob: no enmity, not aggressive, fixed in place. Use it for idle rows",
             "!synmob off    # DespawnMob on every mob this command inserted"
         ],
         "layout_source": "Dynamic mob parameters follow scripts/commands/fafnir.lua of LSB 73e01519 and the synaggro-mob-231 fixture. The tool seeds mob_groups group 990000+zone and a mob_pools copy with the chosen model: bytes 2 and 3 of modelid hold the model id, little endian. Not run live yet.",

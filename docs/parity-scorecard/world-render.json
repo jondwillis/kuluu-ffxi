@@ -9368,8 +9368,8 @@
    "identity": "november",
    "scenario": "Monster family atmo Atomos (model 2325) (group 554): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-tier1-paired-observations-20261206-survey-131d-w265.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w265 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a large purple fog and no skeleton (no clip layers); Kuluu draws a dark scaly tentacle body with idl0 and no fog.",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2325_eng_ref.jpg, m2325_eng_kuluu.jpg, m2325_idle_ref.jpg, m2325_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "On b098a4606 both clients draw the same dark body at idle and none while engaged. The reference also draws a purple outline glow around the whole body; Kuluu draws none.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.43"
@@ -9663,12 +9663,12 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family maou (model 1427) (group 362): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier2-paired-observations-20261206-survey-131d-w268.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w268 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws no body (no clip layers, only the Synmob nameplate); Kuluu draws a dark grey spiny shape on the floor beside the player and plays idl0. Same pattern as the missing-body class on kuluu-next-w7r7.34 (foreign-zone model, reference draws nothing).",
+   "status": "unverified",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1427_eng_ref.jpg, m1427_eng_kuluu.jpg, m1427_idle_ref.jpg, m1427_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Paired pass on b098a4606. Spawned engaged, the reference submits 626 body primitives and Kuluu draws the body; after disengage to idle, the reference submits 626 and Kuluu draws a body at the same place. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass. The body is drawn while engaged, so melee and motion clips can play. The pass recorded no clip trace, so those clips are not compared.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.34"
+    "kuluu-next-w7r7.125"
    ]
   },
   {
@@ -10184,9 +10184,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family saku (model 724) (group 202): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws no body (only a small speck and no clip layers); Kuluu draws a huge grey tree-trunk shaped body beside the player and plays idl0. Same pattern as the missing-body class on kuluu-next-w7r7.34. Class: scenery object.",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m724_eng_ref.jpg, m724_eng_kuluu.jpg, m724_idle_ref.jpg, m724_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 708 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -10210,12 +10210,12 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family komo (model 2343) (group 569): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "At 2 yalms the reference draws only a tiny orange speck with no clip layers; Kuluu draws a small brown wooden stool and plays idl0. A recapture at 12 yalms shows neither body (both draw nothing at that range), and a 5 yalm capture put the Kuluu camera inside the avatar, so 2 yalms is the valid pair. The stool is scenery the reference does not draw, the same class as saku 724.",
+   "status": "unverified",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2343_eng_ref.jpg, m2343_eng_kuluu.jpg, m2343_idle_ref.jpg, m2343_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Paired pass on b098a4606. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 296 and Kuluu draws a body at the same place. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass. The player or the frame edge hides most of the body in both frames; the visible fragment agrees. A frame with the whole body in view is still needed.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.34"
+    "kuluu-next-w7r7.125"
    ]
   },
   {
@@ -10523,9 +10523,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family kasa (model 758) (group 214): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a large red parasol and a red bench and plays idl0. Scenery the reference does not draw, the same class as saku 724.",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m758_eng_ref.jpg, m758_eng_kuluu.jpg, m758_idle_ref.jpg, m758_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 676 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -10615,9 +10615,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family map2 (model 1520) (group 388): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a large parchment map table and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1520_eng_ref.jpg, m1520_eng_kuluu.jpg, m1520_idle_ref.jpg, m1520_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 3990 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -10641,9 +10641,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family auto (model 1588) (group 407): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a small red figure and plays idl0. A body the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1588_eng_ref.jpg, m1588_eng_kuluu.jpg, m1588_idle_ref.jpg, m1588_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1524 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -10728,9 +10728,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family yuka (model 56) (group 31): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws two grey chevron-shaped plates on the floor and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m56_eng_ref.jpg, m56_eng_kuluu.jpg, m56_idle_ref.jpg, m56_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 44 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -11162,9 +11162,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family kado (model 735) (group 211): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w288 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws nothing; Kuluu draws a tall green and gold pillar and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m735_eng_ref.jpg, m735_eng_kuluu.jpg, m735_idle_ref.jpg, m735_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1060 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -11228,9 +11228,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family eldp (model 975) (group 257): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w288 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a black and gold framed structure and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m975_eng_ref.jpg, m975_eng_kuluu.jpg, m975_idle_ref.jpg, m975_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1408 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -11394,9 +11394,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family prom (model 1071) (group 283): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w288 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a giant pair of silver-grey armoured legs that fill the frame and plays idl0. Large model the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1071_eng_ref.jpg, m1071_eng_kuluu.jpg, m1071_idle_ref.jpg, m1071_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 4232 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -11548,9 +11548,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family kan- (model 1315) (group 336): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w288 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a brown armoured figure beside a tall lamp post and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1315_eng_ref.jpg, m1315_eng_kuluu.jpg, m1315_idle_ref.jpg, m1315_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 2455 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -11621,9 +11621,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family sasa (model 1390) (group 355): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w288 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a potted palm tree with red lanterns and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1390_eng_ref.jpg, m1390_eng_kuluu.jpg, m1390_idle_ref.jpg, m1390_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1476 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -11807,9 +11807,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family atl (model 1500) (group 377): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w288 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a tall banner on a tripod stand and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1500_eng_ref.jpg, m1500_eng_kuluu.jpg, m1500_idle_ref.jpg, m1500_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 534 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -11833,9 +11833,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family chos (model 1502) (group 379): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w288 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a hanging lantern, a wall sign and a banner and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1502_eng_ref.jpg, m1502_eng_kuluu.jpg, m1502_idle_ref.jpg, m1502_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1890 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -12113,9 +12113,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family outp (model 2778) (group 684): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-doubles-first-group-paired-observations-20261207-survey-131d-w300.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w300 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws nothing; Kuluu draws a large white tent and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2778_eng_ref.jpg, m2778_eng_kuluu.jpg, m2778_idle_ref.jpg, m2778_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 184 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -12159,12 +12159,12 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family adam (model 2925) (group 746): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-doubles-first-group-paired-observations-20261207-survey-131d-w300.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w300 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a green-backed tortoise statue beside the player and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "unverified",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2925_eng_ref.jpg, m2925_eng_kuluu.jpg, m2925_idle_ref.jpg, m2925_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Paired pass on b098a4606. Spawned engaged, the reference submits 3094 body primitives and Kuluu draws the body; after disengage to idle, the reference submits 3094 and Kuluu draws a body at the same place. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass. The body is drawn while engaged, so melee and motion clips can play. The pass recorded no clip trace, so those clips are not compared.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.34"
+    "kuluu-next-w7r7.125"
    ]
   },
   {
@@ -12211,9 +12211,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family pict (model 1518) (group 386): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w299 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a large framed painting standing on the floor and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1518_eng_ref.jpg, m1518_eng_kuluu.jpg, m1518_idle_ref.jpg, m1518_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1170 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -12237,12 +12237,12 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family head (model 1519) (group 387): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w299 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a large gold lattice sphere and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "unverified",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1519_eng_ref.jpg, m1519_eng_kuluu.jpg, m1519_idle_ref.jpg, m1519_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Paired pass on b098a4606. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 5472 and Kuluu draws a body at the same place. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass. The ring is tilted in the reference frame and upright in the Kuluu frame. The pass does not show whether this is idle phase or a pose difference.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.34"
+    "kuluu-next-w7r7.125"
    ]
   },
   {
@@ -12263,9 +12263,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family moke (model 1522) (group 390): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w299 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a cluster of tall copper-brown cylinder towers and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1522_eng_ref.jpg, m1522_eng_kuluu.jpg, m1522_idle_ref.jpg, m1522_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 3258 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -12289,9 +12289,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family alex (model 1524) (group 392): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w299 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a grey carved stone chest and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1524_eng_ref.jpg, m1524_eng_kuluu.jpg, m1524_idle_ref.jpg, m1524_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 808 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -12494,9 +12494,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family knuk (model 1870) (group 457): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w299 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a long grey stone slab lying on the floor and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1870_eng_ref.jpg, m1870_eng_kuluu.jpg, m1870_idle_ref.jpg, m1870_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 100 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -12781,9 +12781,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family gras (second group model 2724) (group 2724): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-doubles-second-group-paired-observations-20261207-survey-131d-w302.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w302 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws a small orange speck; Kuluu draws a large dark green leaf at the right of the player and plays idl0. A body drawn where the reference shows a speck (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2724_eng_ref.jpg, m2724_eng_kuluu.jpg, m2724_idle_ref.jpg, m2724_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1485 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -12884,9 +12884,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family adam (second group model 2926) (group 2926): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-doubles-second-group-paired-observations-20261207-survey-131d-w302.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w302 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a small brown tortoise object near the player and plays idl0. A body drawn where the reference shows a speck (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2926_eng_ref.jpg, m2926_eng_kuluu.jpg, m2926_idle_ref.jpg, m2926_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 2298 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -13050,9 +13050,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family atom (model 2323) (group 553): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w299 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a huge vine-covered tree-trunk body beside the player and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2323_eng_ref.jpg, m2323_eng_kuluu.jpg, m2323_idle_ref.jpg, m2323_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 3378 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -13077,9 +13077,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family ido (model 2334) (group 562): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w299 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a round stone well with a grated lid and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2334_eng_ref.jpg, m2334_eng_kuluu.jpg, m2334_idle_ref.jpg, m2334_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 514 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -13159,9 +13159,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family irig (model 2337) (group 565): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w299 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a cluster of wooden scaffolding, a round stone well and crates around the player and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2337_eng_ref.jpg, m2337_eng_kuluu.jpg, m2337_idle_ref.jpg, m2337_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1951 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -13186,9 +13186,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family tuch (model 2338) (group 566): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w299 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a large tan boulder beside the player and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2338_eng_ref.jpg, m2338_eng_kuluu.jpg, m2338_idle_ref.jpg, m2338_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 140 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -13280,9 +13280,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family tsub (model 2348) (group 572): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w299 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a round brass boiler cart with spoked wheels beside the player and plays idl0. ded0 and cor0 start in both (ded0 1.50 s against 1.46 s). Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2348_eng_ref.jpg, m2348_eng_kuluu.jpg, m2348_idle_ref.jpg, m2348_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1792 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -13307,9 +13307,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family bigm (model 2360) (group 577): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w299 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a large cream moogle with purple glasses and bat wings beside the player and plays idl0. Body the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2360_eng_ref.jpg, m2360_eng_kuluu.jpg, m2360_idle_ref.jpg, m2360_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1808 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -14046,9 +14046,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family feni (model 2467) (group 615): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a large red feathered bird body and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2467_eng_ref.jpg, m2467_eng_kuluu.jpg, m2467_idle_ref.jpg, m2467_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 4356 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -14072,9 +14072,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family alta (model 2468) (group 616): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a tall hanging rope pole with tassels and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2468_eng_ref.jpg, m2468_eng_kuluu.jpg, m2468_idle_ref.jpg, m2468_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 4678 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -14258,9 +14258,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family kobo (model 2722) (group 664): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws nothing but the nameplate; Kuluu draws a small crouched brown kobold-like figure with a long spear and plays idl0. Body the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2722_eng_ref.jpg, m2722_eng_kuluu.jpg, m2722_idle_ref.jpg, m2722_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 2592 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -14424,9 +14424,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family ship (model 2784) (group 689): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws nothing but the nameplate; Kuluu draws a large wooden sailing boat with a white sail beside the player and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2784_eng_ref.jpg, m2784_eng_kuluu.jpg, m2784_idle_ref.jpg, m2784_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1298 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -14451,9 +14451,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family part (model 2785) (group 690): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a tall dark wooden door panel with an arched top and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2785_eng_ref.jpg, m2785_eng_kuluu.jpg, m2785_idle_ref.jpg, m2785_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 316 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -14477,9 +14477,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family isu_ (model 2786) (group 691): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a high-backed red and brown wooden chair and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2786_eng_ref.jpg, m2786_eng_kuluu.jpg, m2786_idle_ref.jpg, m2786_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 454 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -14503,9 +14503,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family skil (model 2787) (group 692): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a large tan woven oval raft with grey rims and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2787_eng_ref.jpg, m2787_eng_kuluu.jpg, m2787_idle_ref.jpg, m2787_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1316 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -14549,9 +14549,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family eeze (model 2798) (group 697): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a painter easel holding a canvas and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2798_eng_ref.jpg, m2798_eng_kuluu.jpg, m2798_idle_ref.jpg, m2798_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 98 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -14655,9 +14655,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family tar_ (model 2807) (group 706): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a small grey wooden crate and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2807_eng_ref.jpg, m2807_eng_kuluu.jpg, m2807_idle_ref.jpg, m2807_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 40 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -14767,9 +14767,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family bed_ (model 2816) (group 714): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a large canopied four-poster bed with red hangings and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2816_eng_ref.jpg, m2816_eng_kuluu.jpg, m2816_idle_ref.jpg, m2816_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1388 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.34"
@@ -15143,12 +15143,12 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family choc (model 86) (group 55): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w308.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w308 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Kuluu draws a saddled yellow chocobo beside the player, standing with the idl0 clip; the reference draws only its nameplate and a small arrow speck at that spot and records no clip (same class as kuluu-next-w7r7.34, Kuluu draws a body the reference shows as a speck). Class from the runsheet: pet, not a monster.",
+   "status": "unverified",
+   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m86_eng_ref.jpg, m86_eng_kuluu.jpg, m86_idle_ref.jpg, m86_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "Paired pass on b098a4606. Spawned engaged, the reference submits 1718 body primitives and Kuluu draws the body; after disengage to idle, the reference submits 1718 and Kuluu draws a body at the same place. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass. The body is drawn while engaged, so melee and motion clips can play. The pass recorded no clip trace, so those clips are not compared.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.34"
+    "kuluu-next-w7r7.125"
    ]
   },
   {
@@ -15940,38 +15940,6 @@
    "needs": [
     "kuluu-next-w7r7.44"
    ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family huf (model 228) (group 89): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 228, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family huf (model 229) (group 90): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
-   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 10.7 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (10.7, 'idl0')].",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family huf (model 229) (group 90): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 229, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
-   "reason_class": null
   }
  ]
 }
