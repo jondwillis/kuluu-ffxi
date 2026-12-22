@@ -209,7 +209,20 @@ fn update_death_prompt_system(
     mut clocks: Query<&mut Text, With<DeathPromptClockText>>,
 ) {
     let snap = &state.snapshot;
-    let dead = is_dead(&state);
+    let knocked_out = is_dead(&state);
+    let now = time.elapsed_secs_f64();
+    let server = knocked_out.then_some(snap.death_homepoint_secs).flatten();
+    if anchor.server_secs != server {
+        anchor.server_secs = server;
+        anchor.anchor_elapsed = now;
+    }
+    let remaining = anchor.server_secs.map(|secs| {
+        let ticked = (now - anchor.anchor_elapsed).max(0.0) as u32;
+        secs.saturating_sub(ticked)
+    });
+    // The reference closes the K.O. window when its countdown ends, before the server moves the
+    // player to the home point (kuluu-next-ewrr.3, two-client trial).
+    let dead = knocked_out && remaining != Some(0);
     let offer = dead.then_some(snap.death_menu_offer).flatten();
     selection.sync(offer);
     if !dead && selection.confirming() {
@@ -293,18 +306,8 @@ fn update_death_prompt_system(
     if *help != want_help {
         *help = want_help;
     }
-    let now = time.elapsed_secs_f64();
-    let server = dead.then_some(snap.death_homepoint_secs).flatten();
-    if anchor.server_secs != server {
-        anchor.server_secs = server;
-        anchor.anchor_elapsed = now;
-    }
-    let clock = anchor
-        .server_secs
-        .map(|secs| {
-            let ticked = (now - anchor.anchor_elapsed).max(0.0) as u32;
-            format!("Time Left: {}", format_mmss(secs.saturating_sub(ticked)))
-        })
+    let clock = remaining
+        .map(|secs| format!("Time Left: {}", format_mmss(secs)))
         .unwrap_or_default();
     if let Ok(mut text) = clocks.single_mut() {
         if text.0 != clock {
@@ -444,6 +447,23 @@ mod tests {
         );
         assert!(world
             .query_filtered::<&MenuList, With<DeathPromptConfirmPanel>>()
+            .single(&world)
+            .unwrap()
+            .rows
+            .is_empty());
+
+        world.resource_mut::<SceneState>().snapshot.party[0].hp_pct = 0;
+        world
+            .resource_mut::<SceneState>()
+            .snapshot
+            .death_homepoint_secs = Some(0);
+        world.run_system_once(update_death_prompt_system).unwrap();
+        assert_eq!(
+            *world.resource::<DeathPromptHelp>(),
+            DeathPromptHelp::Inactive
+        );
+        assert!(world
+            .query_filtered::<&MenuList, With<HomePointList>>()
             .single(&world)
             .unwrap()
             .rows

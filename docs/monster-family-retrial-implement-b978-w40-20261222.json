@@ -1,0 +1,31 @@
+{
+ "actor": "implement-b978-w40",
+ "date": "2026-12-22",
+ "identity": "Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0; local slot 2, synmob (synthetic provider, not LSB-produced behaviour), Bastok Mines (234); both clients --timing, focal 566",
+ "method": "Paired live legs on one session: !synmob hold M for idle, !synmob M for melee, setHP(0) for death; paired frames about 1 s apart and motion_trace on the mob in both clients. Ground shadow is not judged (implement-1462).",
+ "results": {
+  "2673": "matched: idle, melee, death collapse and removal; no glow",
+  "2745": "matched: idle, melee (wlk0 on both), body fade about +16 to +18 s",
+  "1299": "matched: death pose, body fade ded0+16.2 s reference vs +15.9 s Kuluu, plate, no white silhouette",
+  "3184": "matched: body gone within 1 s (Kuluu earlier), plate same second",
+  "1581": "matched: body gone within 1 s (Kuluu earlier), plate same second",
+  "1820": "matched: body gone within 1 s (Kuluu earlier), plate same second",
+  "1839": "matched: body gone within 1 s (Kuluu earlier), plate same second",
+  "2678": "matched: idle, melee, death",
+  "2674": "idle and death pose agree; rows already matched",
+  "1074": "matched: idle, battle stance, gh00/gh10 death and removal",
+  "2327": "matched: death lamp black in both, fade +16 s",
+  "2329": "matched: no tilt in either; streak in both; Kuluu plate about 2 s later in one leg",
+  "1072/1073/2939": "matched: the reference also washes the screen during these effects; no camera dip",
+  "799/1309": "differs in zone 36 only: reference actors teal-blue and dim, Kuluu warm and bright; floor 41,54,91 vs 95,110,137. Matches in Bastok Mines",
+  "2595": "matched: identical in Bastok Mines; wing violet in both in Marjami (cameras differ there)",
+  "2404": "differs: a stair-stepped patch of wall draws over the left orb and spike in Kuluu",
+  "w7r7.2 Big Horn (494, model 2920)": "different: reference starburst on the player +3.0..3.8 s, none in Kuluu",
+  "w7r7.2 Blood Saber (485, model 572)": "different: aura and ring match; drain number 3 (message 187) not drawn by Kuluu",
+  "w7r7.2 Death Spin (2989, model 2520)": "matched: dust, column, rings, swirl",
+  "w7r7.2 Sacred Caper (2979, model 2530)": "matched: glow, starburst, vines",
+  "w7r7.2 Fluid Toss (432, model 292), no open row": "observed alike: glow, bubbles, burst on player; Kuluu about 0.3 s later with fewer visible bubbles",
+  "w7r7.2 Smite of Rage (513, model 451), no open row": "observed alike: raised arms, miss line in both",
+  "combat popup on local player": "different: Kuluu hides it behind the player head; reference draws it over the head"
+ }
+}

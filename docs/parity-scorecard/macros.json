@@ -144,7 +144,8 @@
   {
    "family": "macros",
    "scenario": "Macro books: Copy, Paste with confirmation, Change Name and Delete with confirmation",
-   "status": "matched",
+   "status": "different",
+   "reason_class": "needs-fix",
    "bead": "kuluu-next-zdd.20",
    "evidence": "reference artifacts/survey-8409-c/ref1 r70-books.png r71-book-options.png r74-copy-cursor.png r75-copy-done.png r76-paste-cursor.png r77-paste-done.png r80-paste-yes-cursor.png r81-paste-yes.png r83-rename-open.png r84-rename-typed.png r85-rename-done.png r86-rename-help.png r87-delete-confirm.png r88-delete-done.png r90-book03-after-delete.png (ref 4cb22de baseline, 2026-11-28) vs Kuluu commit 51f0ee2dd target/debug/kuluu sha256 13edbb44c4ea7a295bf519d96badf5b6ebdf4fc57870baad4bfe222b49ca91e9, minimal-ui baseline, Shadenative (USER/8 shadow install), xi-trial, 2026-12-19: build/implement-2660-w44/frames/c70-books_kuluu.png c71-options_kuluu.png c73-copy-cursor_kuluu.png c75-copy-done_kuluu.png c76-paste-cursor_kuluu.png c77-paste-confirm_kuluu.png c80-paste-yes-cursor_kuluu.png c81-paste-yes_kuluu.png c83-rename-open_kuluu.png c84-rename-typed_kuluu.png c86-rename-done_kuluu.png c87-delete-confirm_kuluu.png c88-delete-done_kuluu.png c90-book03-editor_kuluu.png; file checks mcr.ttl and mcr20..22.dat",
    "identity": "november",

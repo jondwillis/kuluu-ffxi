@@ -456,7 +456,7 @@ mod tests {
         for registered in [true, false] {
             assert_eq!(icon_alpha(0.0, registered), 0.0);
             assert_eq!(icon_alpha(APPEAR_SECS, registered), 0.0);
-            assert!(icon_alpha(APPEAR_SECS + RISE_SECS * 0.5, registered) - 0.5 < 0.01);
+            assert!((icon_alpha(APPEAR_SECS + RISE_SECS * 0.5, registered) - 0.5).abs() < 0.01);
         }
         for since in [risen, trough, trough + PULSE_SECS * 0.5] {
             assert_eq!(icon_alpha(since, true), 1.0);
