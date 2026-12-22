@@ -128,6 +128,10 @@ pub struct GroundPoint {
     /// The sub-target the point started from. Another one discards the point.
     pub seed: u32,
     pub at: kuluu_snapshot::Vec3,
+    /// The floor height under the seed actor less its server height, in wire z.
+    /// The reference's sent height agrees with an offset from the actor on the floor
+    /// (docs/ground-target-confirm-observations-20261222.json).
+    pub origin_lift: f32,
 }
 
 impl GroundPoint {
