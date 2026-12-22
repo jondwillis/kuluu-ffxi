@@ -107,6 +107,15 @@ impl RoutineActorColour {
     pub fn hides_body(&self) -> bool {
         self.alpha() <= 0.0
     }
+
+    /// Whether the actor's effects stop drawing with the body. A living actor's effects do
+    /// not follow its routine colour: the sparkle of model 2423 stays drawn while its `pop0`
+    /// routine holds the actor at alpha 0 (burst capture,
+    /// docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json). That a
+    /// corpse's effects go with its body is inferred, not observed.
+    pub fn hides_effects(&self) -> bool {
+        self.set_while_dead && self.hides_body()
+    }
 }
 
 /// Starts or replaces the colour task of each actor a routine stage names.
@@ -213,6 +222,16 @@ mod tests {
             RoutineActorColour::starting(built.current(), [128, 128, 128, 128], 40, false);
         fade.elapsed_frames = 20.0;
         assert!((fade.alpha() - 0.5).abs() < 0.01, "{}", fade.alpha());
+    }
+
+    #[test]
+    fn only_a_dead_actors_hidden_body_hides_its_effects() {
+        const CLEAR: [u8; 4] = [128, 128, 128, 0];
+        for dead in [false, true] {
+            let task = RoutineActorColour::starting(CLEAR.map(f32::from), CLEAR, 0, dead);
+            assert!(task.hides_body());
+            assert_eq!(task.hides_effects(), dead);
+        }
     }
 
     #[test]

@@ -7609,6 +7609,21 @@ pub struct FrameScratch {
     /// The actor root on which each entity's load routine `init` last ran. Cross-frame memory
     /// like `special_mem`, pruned to the same live ids. See [`rebuilt_root_inits`].
     init_roots: HashMap<u32, Entity>,
+    /// The model assets that `init` ran with. A rebuilt root of another model owes `init`
+    /// whether or not it has auto-run effects.
+    init_models: HashMap<u32, std::sync::Arc<kuluu_render_gfx::action_assets::ActionAssets>>,
+}
+
+/// Whether `assets` are other model assets than the ones the last `init` of `world_id` ran
+/// with.
+fn model_changed(
+    init_models: &HashMap<u32, std::sync::Arc<kuluu_render_gfx::action_assets::ActionAssets>>,
+    world_id: u32,
+    assets: &std::sync::Arc<kuluu_render_gfx::action_assets::ActionAssets>,
+) -> bool {
+    init_models
+        .get(&world_id)
+        .is_some_and(|last| !std::sync::Arc::ptr_eq(last, assets))
 }
 
 /// The `init` routines owed to actor roots that were rebuilt after their load routine ran.
@@ -7620,7 +7635,8 @@ pub struct FrameScratch {
 /// generators again (an indrik's idle `ids0` stops its aura). So each rebuilt root owes one
 /// `init`.
 ///
-/// `actors` lists the visible actors that carry auto-run effects, as (world id, root). An
+/// `actors` lists the visible actors that carry auto-run effects or another model than at
+/// their last `init`, as (world id, root). An
 /// entity with no recorded root gets its first `init` from the special-pose trigger instead.
 /// `pending` is true for an entity whose `init` already waits or runs this frame. A world id
 /// listed twice is skipped until the old root is gone.
@@ -8003,6 +8019,9 @@ pub fn tick_live_ffxi_actors(
         frame_scratch
             .init_roots
             .retain(|id, _| live_ids.contains(id));
+        frame_scratch
+            .init_models
+            .retain(|id, _| live_ids.contains(id));
     }
 
     // Fire the queued routines on their wire entities (scheduler_runtime.rs ActiveScheduler):
@@ -8030,7 +8049,12 @@ pub fn tick_live_ffxi_actors(
                 special_mem
                     .get(&a.world_id)
                     .is_some_and(|pose| !pose.hidden)
-                    && has_auto_run_effects(a.action_assets())
+                    && (has_auto_run_effects(a.action_assets())
+                        || model_changed(
+                            &frame_scratch.init_models,
+                            a.world_id,
+                            &a.action_assets_arc(),
+                        ))
             })
             .map(|(root, a, _, _, _)| (a.world_id, root)),
         |world_id| {
@@ -8057,6 +8081,9 @@ pub fn tick_live_ffxi_actors(
         };
         if routine == LOAD_ROUTINE {
             frame_scratch.init_roots.insert(world_id, actor_root);
+            frame_scratch
+                .init_models
+                .insert(world_id, actor.action_assets_arc());
         }
         // The reference builds a spawn-flagged non-PC model transparent; the arrival burst's
         // caster fade stages then fade it in. A model with no `spop` of its own stays visible.

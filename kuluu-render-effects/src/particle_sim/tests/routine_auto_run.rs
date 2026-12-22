@@ -274,3 +274,22 @@ fn a_mob_born_disappeared_keeps_its_routine_effects() {
         "the generators survive the placeholder state"
     );
 }
+
+// An in-place model change releases the old actor: the generators its routines started end,
+// although the tracked entity that owns them lives on, and its old assets go.
+#[test]
+fn a_changed_model_releases_the_old_models_routine_effects() {
+    use kuluu_render_actors::ffxi_actor_render::LookChangeAbsent;
+    let mut app = auto_run_app();
+    app.add_systems(Update, release_effects_of_changed_models);
+    let actor = glow_actor(&mut app, false);
+    write_stages(&mut app, actor, &[StageKind::Particle]);
+    advance_all(&mut app, 2);
+    assert!(glows(&app).iter().any(|g| !g.particles.is_empty()));
+    app.world_mut().entity_mut(actor).insert(LookChangeAbsent);
+    app.update();
+    assert!(glows(&app)
+        .iter()
+        .all(|g| g.stopped && g.particles.is_empty()));
+    assert!(!app.world().entity(actor).contains::<ActionAssets>());
+}

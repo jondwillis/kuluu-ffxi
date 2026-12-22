@@ -5072,6 +5072,15 @@ impl Plugin for SchedulerRuntimePlugin {
                     .after(kuluu_render_actors::ffxi_actor_render::poll_load_actor_tasks)
                     .before(kuluu_render_actors::ffxi_actor_render::tick_live_ffxi_actors),
             );
+            // Between the two, because a cached model publishes in the same frame and ends
+            // the gap the release reads.
+            app.add_systems(
+                Update,
+                crate::particle_sim::release_effects_of_changed_models
+                    .after(kuluu_render_actors::ffxi_actor_render::tick_look_change_gap)
+                    .before(kuluu_render_actors::ffxi_actor_render::poll_load_actor_tasks)
+                    .before(tick_active_schedulers),
+            );
             // The applied battle status counts the routines this frame's actions queued.
             app.configure_sets(
                 Update,
