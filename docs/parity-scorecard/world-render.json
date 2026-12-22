@@ -8436,13 +8436,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family tulfaire (Tulfaire model 2595): model, idle and melee (Marjami Ravine, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-marjami-ravine-paired-observations-20261206-survey-131d-w202.json | local slot 1 on MacBookPro.lan (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w202 2026-12-06",
-   "reason": "Same winged purple bird flying and landing in both clients, but the reference body is dark violet with blue wings and Kuluu draws it pink-magenta with lighter wings. Kuluu melee burst frames were blank (window covered), so melee is not compared; idle and flight come from the death burst. synmob spawns the mob 5 yalms away; chase-in is not separately observed and no forced skill was run.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.28"
-   ]
+   "status": "matched",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m2595_mines.jpg, m2595_marjami.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Same violet body with blue-violet wings, flight, landing, death pose in both. Same-camera frames in Bastok Mines are identical in colour. In Marjami Ravine the reference camera sits differently, so only the wing colour was compared there; it is violet in both, not pink-magenta against dark violet."
   },
   {
    "family": "world-render",
