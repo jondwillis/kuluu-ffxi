@@ -6,6 +6,10 @@ license.workspace = true
 description = "Native Rust parser for FFXI client DAT files (VTABLE/FTABLE, MZB, MMB, ANI, textures)."
 build = "build.rs"
 
+[features]
+# The dictionary builder that other crates' tests use.
+test-support = []
+
 [dependencies]
 thiserror = { workspace = true }
 sha2.workspace = true

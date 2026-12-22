@@ -40,6 +40,7 @@
   "celestial_particles": "effects",
   "character_shadow": "world",
   "chat_filter": "core",
+  "chat_mask": "core",
   "combat_popup": "world",
   "combat_stance": "actors",
   "command_text": "windows",

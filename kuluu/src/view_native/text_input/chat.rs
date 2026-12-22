@@ -710,9 +710,8 @@ mod plugin_tests {
         assert_eq!(app.world().resource::<RestStance>().kind, RestKind::Sit);
     }
 
-    /// A defeated player's `/heal`, `/ma` and say text print the unconscious
-    /// refusal and send nothing. Other chat modes still send, because the
-    /// paired trial covered only say.
+    /// A defeated player's refused commands, say text and shout text print the
+    /// unconscious refusal and send nothing. Party chat still sends.
     #[test]
     fn a_defeated_player_is_refused_heal_magic_and_say() {
         use crate::test_support::SELF_ID;
@@ -740,7 +739,7 @@ mod plugin_tests {
                 in_mog_house: false,
             }];
         }
-        for line in ["/heal", "/say hello", "hello"] {
+        for line in ["/heal", "/say hello", "hello", "/echo hi", "/shout hello"] {
             submit_line(&mut app, line);
             assert_eq!(
                 emitted_feedback(&mut app),
@@ -753,21 +752,27 @@ mod plugin_tests {
         }
         assert!(sent(&mut rx).is_empty());
 
-        submit_line(&mut app, "/shout hello");
         let mut shout_buffer = ChatBuffer::with_prefix("hello");
         shout_buffer.channel = Some(kuluu_render::input_mode::ChatComposeChannel::Shout);
         *app.world_mut().resource_mut::<InputMode>() = InputMode::Chat(shout_buffer);
         write(&mut app, Key::Enter);
         app.update();
-        let shout = ffxi_proto::map::chat_kind::SHOUT;
+        assert_eq!(
+            emitted_feedback(&mut app),
+            [CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::WHILE_UNCONSCIOUS
+            )]
+        );
+        assert!(sent(&mut rx).is_empty());
+
+        submit_line(&mut app, "/party hello");
+        let party = ffxi_proto::map::chat_kind::PARTY;
         let commands = sent(&mut rx);
         assert!(
             matches!(
                 commands.as_slice(),
-                [
-                    AgentCommand::Chat { kind: a, text: first },
-                    AgentCommand::Chat { kind: b, text: second },
-                ] if *a == shout && *b == shout && first == "hello" && second == "hello"
+                [AgentCommand::Chat { kind, text }] if *kind == party && text == "hello"
             ),
             "{commands:?}"
         );
