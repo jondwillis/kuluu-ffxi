@@ -29,12 +29,11 @@
   {
    "family": "commands",
    "scenario": "/help sends Call for Help (and refusal line when not allowed)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.91",
-   "evidence": "Kuluu check implement-3471-w238 on origin/kuluu-main merged into c63fa8da7, local slot 0, Shadenative; reference half stored (docs/help-call-for-help-observations-20261214.md); Kuluu lines artifacts/implement-3471-w238/kdo9_help_lines.txt",
-   "reason": "Refusal matched: solo /help prints 'You cannot call for help at this time.' in mode 122, as the reference. Active claim: Kuluu prints 'Shadenative calls for help!' with mode null; the reference uses mode 16. Orange mob colour matched earlier (f6s0.36.1). Mode follow-up kuluu-next-1yjl.91; the refusal mode of kuluu-next-1yjl.87 is already in code (99bf6ad61).",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/help-call-for-help-observations-20261214.md (reference half); Kuluu check implement-3471-w238 with the mode 16 change, local slot 0, Shadenative engaged with a claimed Forest Funguar; artifacts/implement-3471-w238/help_mode16_lines.txt",
+   "reason": "Both lines match the reference: the refusal prints in mode 122 and 'Shadenative calls for help!' prints in mode 16 after /help while engaged. Orange mob colour matched earlier (f6s0.36.1).",
+   "identity": "november"
   },
   {
    "family": "commands",
