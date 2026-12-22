@@ -1,0 +1,30 @@
+{
+ "schema": "kuluu.paired-observation/1",
+ "beads": ["kuluu-next-f6s0.67.64", "kuluu-next-f6s0.67.66"],
+ "actor": "implement-b978-w24",
+ "date": "2026-12-22",
+ "identity": {
+  "reference": "pin 4cb22de1, baseline profile, --timing, game 30261102_0 (build/reference-november)",
+  "kuluu": "debug build of branch implement-b978-w24, baseline menu profile, --timing",
+  "server": "shared xi-trial; Surveyfour (reference), Surveyfoun (Kuluu), zone 237 !cs 930"
+ },
+ "reference_rules": {
+  "name_colour": "Name plate colour row is the actor word at +0x1D8 when the actor renders and the word is below 23, before every other rule; 23 means no override (pinned NameColorSet, 0x1008db40).",
+  "actor_name": "Event 930 names one child actor after the viewing player. Each child block has a tag (index 34 of its block) that runs opcode 0xB7 case 1 with the local player (0x7FFFFFF0), then 0xB5 case 0. 0xB7 case 1 (handler 0x100afee0) writes the named actor's display name (actor +0x7C, or +0x214 when the word +0x210 is set) to the work string at operand +2; the actor lookup is at operand +4. 0xB5 sets the event entity's name from that string. The master block picks the child by the player's race and writes its name colour 0.",
+  "observed": "Entity 17748153 (index 185) reads name '' when it loads and 'Surveyfour' (the viewing player) after the tag runs; it keeps the name after the event. Name colour reads 0 on it."
+ },
+ "kuluu_before": "0xB7 had no handler, so 0xB5 renamed the child with an empty string, and nameplates did not read EventActorFields.name_colour.",
+ "results": [
+  {
+   "frames": "artifacts/implement-b978-w24/frames/cs930-s4-ref-kuluu.png (first line), cs930-s5-ref-kuluu.png (second line)",
+   "observation": "Both clients label the child with the viewing player's name in white, and Salim in green. Dialogue lines match.",
+   "result": "matched: name colour row and the player's name on the child"
+  },
+  {
+   "frames": "artifacts/implement-b978-w24/frames/cs930-s4-ref-kuluu.png",
+   "observation": "At the first line the reference also draws the NPC nearest the camera and the Luto Mewrilah label. Kuluu draws neither in that frame, although both clients report Luto Mewrilah (175) and Miledo-Shiraddo (176) at the same positions.",
+   "result": "different; not part of the name colour row"
+  }
+ ],
+ "not_covered": "A child for another race or sex, and 0xB7 case 1 on an actor other than the local player (Kuluu leaves the work string unwritten)."
+}

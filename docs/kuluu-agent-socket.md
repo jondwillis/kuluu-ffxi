@@ -140,11 +140,11 @@ The reply is `{"query":"fog_range","status":"ok","classes":["landscape","entity"
 ### Screen colour
 
 `{"query":"screen_colour"}` reads the full-screen colours an event drives. It reads only.
-The reply is `{"query":"screen_colour","status":"ok","t","fade":{"tint":[r,g,b,a],"running"},"add":{"base":[r,g,b],"flash":[r,g,b],"color":[r,g,b],"running","overlay_display":"flex"|"none"|null},"cues":[...],"cutscene_active"}`.
+The reply is `{"query":"screen_colour","status":"ok","t","fade":{"tint":[r,g,b,a],"running"},"add":{"base":[r,g,b],"flash":[r,g,b],"color":[r,g,b],"running","drawn"},"cues":[...],"cutscene_active"}`.
 
 - `t` is host seconds since startup. Sample it at 5 Hz to build a timeline.
 - `fade` is the multiplied screen colour (stage 0x0F). `add` is the added colour (stage 0x72): `base` is the stage colour, `flash` the sec3 0x60 element sum, `color` their clamped sum.
-- `overlay_display` is the added-colour overlay node's display; `null` without the presentation plugin.
+- `drawn` is true while the scene camera holds the add pass; false without the presentation plugin.
 - `cues` holds the last 16 entries, oldest first. Each has `t`, `kind`, `tag` and `applied`.
   `scheduler` adds `dat_id` and `duration`; `zone_scheduler` adds `zone_id`; `add_stage` adds `dest` and `duration_secs`; `cleared` adds `reason`.
   A cue is `applied` once a 0x72 stage of the same routine name has driven the colour.

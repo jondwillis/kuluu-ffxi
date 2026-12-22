@@ -344,6 +344,7 @@ impl EventVm {
         vm.weather_forecast = self.weather_forecast.clone();
         vm.game_clock = self.game_clock;
         vm.player_race = self.player_race;
+        vm.player_name = self.player_name;
         vm.casting_time = self.casting_time.clone();
         vm.event_data_entry_67 = self.event_data_entry_67;
         vm.zone_rects = self.zone_rects.clone();
