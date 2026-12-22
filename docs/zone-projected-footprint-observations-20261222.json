@@ -1,0 +1,26 @@
+{
+ "date": "2026-12-22",
+ "worker": "implement-b978-w36",
+ "beads": ["kuluu-next-dwfc.18", "kuluu-next-vxne.6.17"],
+ "supersedes": "The composition gain and footprint size in docs/waypoint-projected-glow-observations-20261201.json (kuluu_model, unresolved items 1 and 2).",
+ "reference": {"pin": "4cb22de1", "game": "30261102_0", "profile": "baseline, --timing", "server": "local slot 3, lazy"},
+ "stone_ground_puff": {
+  "fixture": "BLM 99, Stone on a held Synmob in West Ronfaure at -120.5,-63,273. Generators ston/exp0 and ston/exp1 (ROM/11/32.DAT), mesh exp2, additive, setup bit 0x00200000 (zone-projected class).",
+  "offscreen_pass": "Draw at stack 10040ef1: 256x256 A8R8G8B8 target, blend 5/2, stage 0 colour MODULATE2X(CURRENT, TEXTURE), alpha MODULATE2X(DIFFUSE, TEXTURE), stage 1 MODULATE2X. The scene projection is in force (1.5264, 2.5729 at focal 494; 1.0814, 1.8229 at focal 350) and the view stands 2 yalms above the element. The element is drawn at a quarter of its size.",
+  "zone_pass": "Draws at stack 10040f7c: zone triangles near the element, same stages and blend, vertex diffuse 0xff808080. The texture coordinate is (vertex xz - element xz) / 10 + 0.5, so the target covers 10 by 10 yalms.",
+  "footprint": "Element extent in the target: 91 by 153 texels, ratio 0.595. The projection ratio 1.5264 / 2.5729 is 0.593. A footprint is the element size times 0.625 * projection x scale along world x and 0.625 * projection y scale along world z.",
+  "composition": "The target holds rgb * a and a * a. The zone pass adds that rgb, times twice the element colour, times min(2 * a * a, 1). Target centre 82, 81, 80, alpha 55. The measured back buffer lift peaks at 39 of 255 per element; its value distribution (10th to 97th percentile 10, 13, 18, 26, 31, 34) fits a gain of 1.8 over rgb * a^3 (gain 2 less fog).",
+  "evidence": "artifacts/implement-b978-w36/projected/stone_drawlog.txt, reference_offscreen_and_lift.png"
+ },
+ "waypoint": {
+  "fixture": "Western Adoulin at 6.5,0,-3.6, Vana 21:48. Generator grz1 (DAT 52715), element colour about 0.03, 0.2, 0.306.",
+  "seen": "Blue minus red over the floor peaks at 35 against a base of 17 in the reference. The same rule without the element colour in the zone pass gave 50 in Kuluu. The earlier record's +20 blue and +5 green for one element also fit twice the element colour: 33 * 0.61 = 20 and 17 * 0.4 = 7."
+ },
+ "kuluu_before": {
+  "stone": "The projected class kept a linear-light additive blend with gain rgb * a^3 at the element's own size. A stored lift of 60 bytes over lit paving became about 12.",
+  "fermion": "ROM/352/3.DAT meshes kept the zone-load vertex colour scale (byte / 128). The client loads weapon models on demand and keeps byte / 255, so the halo sheet pous drew at twice its colour in five overlapping generators."
+ },
+ "fermion_after": "WAR 99, Fermion Sword 20694 main, both drawn and held out of range at one Vana time. Mean colour in rings 2-6, 6-12, 12-20 and 20-30 pixels outside the blade: reference 157,148,178 / 147,136,161 / 146,131,153 / 152,134,155; Kuluu 161,148,176 / 156,137,163 / 155,131,155 / 141,120,143 (artifacts/implement-b978-w36/halo/fermion_after.jpg).",
+ "scope": "1255 shipped additive generators carry the projected class. 287 weapon model DATs carry a draw effect; they hold 432 D3m meshes.",
+ "limits": "Kuluu draws the footprint flat at the element height. It does not drape it over uneven ground and does not clip it to zone triangles that face up. The 222 Blend-mode projected elements are not observed."
+}
