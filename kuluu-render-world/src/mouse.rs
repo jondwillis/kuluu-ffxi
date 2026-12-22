@@ -160,8 +160,8 @@ pub struct CursorLockRequest {
     pub locked: bool,
 }
 
-/// The Config > Mouse/Cam. Mouse Control choice: where a third-person left drag measures its walk
-/// direction from. Both types walk only while the drag is engaged and stop on release.
+/// The Config > Mouse/Cam. Mouse Control choice: where a third-person walk drag measures its
+/// direction from. Both types walk only while the walk button holds and stop on release.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MouseControl {
     /// From the press point: the drag's own displacement steers.
@@ -171,7 +171,27 @@ pub enum MouseControl {
     Type2,
 }
 
-/// The walk a third-person left drag asks for this frame, as virtual movement presses: x is
+/// Which buttons turn the camera and which walks, from the effective Config > Misc. 2 > Keyboard
+/// Size (docs/mouse-button-roles-keyboard-size-observations.md).
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum MouseButtonRoles {
+    /// Compact 2: left and right drags turn the camera; a middle drag walks.
+    #[default]
+    MiddleWalks,
+    /// Full and Compact 1: a left drag walks, a right drag turns the camera, and a middle release
+    /// opens the main menu.
+    LeftWalks,
+}
+
+impl MouseButtonRoles {
+    /// Whether a left drag aims the camera in `mode`. First person keeps the left-drag aim in both
+    /// states; the reference trials did not cover it.
+    pub fn left_aims(self, mode: CameraMode) -> bool {
+        self == Self::MiddleWalks || mode == CameraMode::FirstPerson
+    }
+}
+
+/// The walk a third-person walk drag asks for this frame, as virtual movement presses: x is
 /// camera-right (+1) or camera-left (-1), y is forward (+1) or backward (-1). Zero when no drag
 /// walks. The movement dispatcher reads it like a stick fully deflected on each pressed axis.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
@@ -195,14 +215,16 @@ pub fn pointer_walk_axes(cursor: Vec2, reference: Vec2, window: Vec2) -> Vec2 {
     Vec2::new(press(offset.x, threshold.x), press(offset.y, threshold.y))
 }
 
-/// Publishes [`PointerWalk`] from an engaged third-person left drag. Holding the right button too
-/// walks nowhere, as in the reference. First person keeps its left-drag aim instead, and a drag the
-/// minimap pan owns does not walk.
+/// Publishes [`PointerWalk`] from the walk button of [`MouseButtonRoles`] in third person: an
+/// engaged left drag, or a held middle button, which walks from the press with no engagement wait.
+/// Holding the right button too walks nowhere, as in the reference. First person keeps its
+/// left-drag aim instead, and a drag the minimap pan owns does not walk.
 pub fn pointer_walk_system(
     pointer: Res<MousePointer>,
     input_mode: Res<InputMode>,
     camera_mode: Res<CameraMode>,
     control: Option<Res<MouseControl>>,
+    roles: Option<Res<MouseButtonRoles>>,
     #[cfg(not(target_arch = "wasm32"))] minimap_drag: Option<
         Res<kuluu_render_core::pointer_state::MinimapDrag>,
     >,
@@ -213,17 +235,23 @@ pub fn pointer_walk_system(
     let minimap_panning = minimap_drag.as_deref().is_some_and(|drag| drag.active());
     #[cfg(target_arch = "wasm32")]
     let minimap_panning = false;
-    let axes = match (pointer.cursor_pos, windows.single()) {
-        (Some(cursor), Ok(window))
-            if pointer.left
-                && pointer.left_dragged
-                && !pointer.right
+    let walking = match roles.as_deref().copied().unwrap_or_default() {
+        MouseButtonRoles::LeftWalks => {
+            (pointer.left && pointer.left_dragged).then_some(&pointer.left_track)
+        }
+        MouseButtonRoles::MiddleWalks => {
+            (pointer.middle && !pointer.left).then_some(&pointer.middle_track)
+        }
+    };
+    let axes = match (pointer.cursor_pos, windows.single(), walking) {
+        (Some(cursor), Ok(window), Some(track))
+            if !pointer.right
                 && !minimap_panning
                 && matches!(*input_mode, InputMode::World)
                 && *camera_mode == CameraMode::Chase =>
         {
             let reference = match control.as_deref().copied().unwrap_or_default() {
-                MouseControl::Type1 => pointer.left_track.press_pos,
+                MouseControl::Type1 => track.press_pos,
                 MouseControl::Type2 => Some(window.size() * 0.5),
             };
             reference.map_or(Vec2::ZERO, |reference| {
@@ -249,6 +277,7 @@ impl Plugin for MousePlugin {
             .init_resource::<ViewFov>()
             .init_resource::<WheelZoom>()
             .init_resource::<PointerWalk>()
+            .init_resource::<MouseButtonRoles>()
             .configure_sets(PreUpdate, PointerSet::WheelZoom.after(PointerSet::Collect))
             .add_systems(
                 PreUpdate,
@@ -352,7 +381,18 @@ fn apply_mouse_button(pointer: &mut MousePointer, event: &MouseButtonInput) {
             }
             pointer.right = pressed;
         }
-        MouseButton::Middle => pointer.middle = pressed,
+        MouseButton::Middle => {
+            if pressed {
+                pointer.middle_dragged = false;
+                pointer.middle_track = DragTrack {
+                    press_pos: pointer.cursor_pos,
+                    ..default()
+                };
+            } else {
+                pointer.middle_released |= pointer.middle;
+            }
+            pointer.middle = pressed;
+        }
         _ => {}
     }
 }
@@ -364,9 +404,9 @@ fn collect_window_mouse(
     reader: &mut MessageCursor<WindowEvent>,
     pointer: &mut MousePointer,
     locked: bool,
-) -> Option<[Vec2; 2]> {
+) -> Option<[Vec2; 3]> {
     let mut used = false;
-    let mut motion = [Vec2::ZERO; 2];
+    let mut motion = [Vec2::ZERO; 3];
     for event in reader.read(events) {
         match event {
             WindowEvent::MouseMotion(event) => {
@@ -378,6 +418,9 @@ fn collect_window_mouse(
                 }
                 if pointer.right {
                     motion[1] += event.delta;
+                }
+                if pointer.middle {
+                    motion[2] += event.delta;
                 }
                 if locked && (pointer.left || pointer.right) {
                     if let Some(position) = pointer.cursor_pos.as_mut() {
@@ -402,23 +445,28 @@ fn collect_window_mouse(
                 let slot = match event.button {
                     MouseButton::Left => Some(0),
                     MouseButton::Right => Some(1),
+                    MouseButton::Middle => Some(2),
                     _ => None,
                 };
                 if let Some(slot) = slot {
                     if event.state == ButtonState::Released {
                         // Sample at release, before later cursor events can change its position.
-                        let (held, dragged, track) = if slot == 0 {
-                            (
+                        let (held, dragged, track) = match slot {
+                            0 => (
                                 pointer.left,
                                 &mut pointer.left_dragged,
                                 &mut pointer.left_track,
-                            )
-                        } else {
-                            (
+                            ),
+                            1 => (
                                 pointer.right,
                                 &mut pointer.right_dragged,
                                 &mut pointer.right_track,
-                            )
+                            ),
+                            _ => (
+                                pointer.middle,
+                                &mut pointer.middle_dragged,
+                                &mut pointer.middle_track,
+                            ),
                         };
                         update_drag_engagement(
                             held,
@@ -451,6 +499,8 @@ pub fn collect_mouse_system(
     mut was_focused: Local<Option<bool>>,
     window_events: Option<Res<Messages<WindowEvent>>>,
     mut window_cursor: Local<MessageCursor<WindowEvent>>,
+    roles: Option<Res<MouseButtonRoles>>,
+    mut was_roles: Local<Option<MouseButtonRoles>>,
 ) {
     // A release outside the window may never arrive. Cancel the gesture when focus goes, before any
     // consumer runs. Input after that still counts: a press on the window focuses it again, and the
@@ -468,14 +518,27 @@ pub fn collect_mouse_system(
         return;
     }
 
+    // A role change under a held button was not observed in the reference; cancel the gesture.
+    let roles = roles.as_deref().copied().unwrap_or_default();
+    if was_roles.replace(roles).is_some_and(|was| was != roles)
+        && (state.left || state.right || state.middle)
+    {
+        *state = MousePointer {
+            cursor_pos: state.cursor_pos,
+            ..default()
+        };
+    }
+
     state.delta = Vec2::ZERO;
     state.wheel = 0.0;
     state.left_released_after_drag = false;
     state.right_clicked = false;
+    state.middle_released = false;
 
     let locked = windows.single().is_ok_and(|(window, options)| {
         window.focused && options.grab_mode == CursorGrabMode::Locked
     });
+
     let ordered_motion = window_events
         .as_deref()
         .and_then(|events| collect_window_mouse(events, &mut window_cursor, &mut state, locked));
@@ -529,7 +592,7 @@ pub fn collect_mouse_system(
     // Read after the button pass on purpose: a press zeroes this frame's motion, and travel since
     // that press must not include what happened before it.
     let cursor_pos = pointer.cursor_pos;
-    let frame_motion = ordered_motion.unwrap_or([pointer.delta; 2]);
+    let frame_motion = ordered_motion.unwrap_or([pointer.delta; 3]);
     update_drag_engagement(
         pointer.left,
         &mut pointer.left_dragged,
@@ -544,6 +607,14 @@ pub fn collect_mouse_system(
         &mut pointer.right_track,
         cursor_pos,
         frame_motion[1],
+        delta_secs,
+    );
+    update_drag_engagement(
+        pointer.middle,
+        &mut pointer.middle_dragged,
+        &mut pointer.middle_track,
+        cursor_pos,
+        frame_motion[2],
         delta_secs,
     );
 
@@ -567,8 +638,10 @@ pub fn mouse_camera_system(
     edge_panning: Option<Res<ScreenEdgePanning>>,
     mut prev_drag: Local<bool>,
     mut first_person_input: Option<ResMut<crate::first_person_aim::FirstPersonAimInput>>,
+    roles: Option<Res<MouseButtonRoles>>,
 ) {
     let mode = *camera_mode;
+    let roles = roles.as_deref().copied().unwrap_or_default();
     if let Some(input) = first_person_input.as_deref_mut() {
         input.pointer = Vec2::ZERO;
         input.edge = Vec2::ZERO;
@@ -578,11 +651,15 @@ pub fn mouse_camera_system(
     // frame engages both follows retail's mouse handler, which runs the right-button chain first
     // (`call 0x125170` at RVA 0x1253A6) and the left-button chain last (RVA 0x1253AD), so the byte
     // ends up reading 4: kuluu checks left first. Addresses are `FFXiMain.dll retail-2026-09`. The
-    // minimap pan claims the same cursor by clearing `cursor_pos` on the frames it owns. Behind the
-    // player a left drag walks instead ([`pointer_walk_system`]) and leaves the camera alone, as the
-    // reference does; first person keeps the left-drag aim, which the reference trials did not cover.
-    let drag = if pointer.left_dragged && mode == CameraMode::FirstPerson {
-        Some((pointer.left_track.press_pos, LEFT_DRAG_SATURATION_FRACTION))
+    // minimap pan claims the same cursor by clearing `cursor_pos` on the frames it owns. Where the
+    // left button walks ([`pointer_walk_system`]) it leaves the camera alone. First person keeps its
+    // tighter left-drag saturation, which the reference trials did not cover.
+    let left_saturation = match mode {
+        CameraMode::FirstPerson => LEFT_DRAG_SATURATION_FRACTION,
+        CameraMode::Chase => DRAG_SATURATION_FRACTION,
+    };
+    let drag = if pointer.left_dragged && roles.left_aims(mode) {
+        Some((pointer.left_track.press_pos, left_saturation))
     } else if pointer.right_dragged {
         Some((pointer.right_track.press_pos, DRAG_SATURATION_FRACTION))
     } else {
@@ -1790,6 +1867,7 @@ mod tests {
         })
         .insert_resource(CameraMode::Chase)
         .insert_resource(control)
+        .insert_resource(MouseButtonRoles::LeftWalks)
         .init_resource::<PointerWalk>()
         .add_systems(Update, pointer_walk_system);
         app.update();
@@ -1837,6 +1915,80 @@ mod tests {
         }
     }
 
+    /// Which of camera yaw and walk a held drag of one button produces.
+    fn drag_effect(roles: MouseButtonRoles, button: MouseButton) -> (bool, bool) {
+        let track = DragTrack {
+            press_pos: Some(Vec2::new(400.0, 300.0)),
+            ..Default::default()
+        };
+        let mut pointer = MousePointer {
+            cursor_pos: Some(Vec2::new(520.0, 300.0)),
+            left_track: track,
+            right_track: track,
+            middle_track: track,
+            ..Default::default()
+        };
+        match button {
+            MouseButton::Left => (pointer.left, pointer.left_dragged) = (true, true),
+            MouseButton::Right => (pointer.right, pointer.right_dragged) = (true, true),
+            _ => pointer.middle = true,
+        }
+        let mut app = aim_test_app(pointer);
+        app.insert_resource(roles)
+            .init_resource::<PointerWalk>()
+            .add_systems(Update, pointer_walk_system)
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_secs_f64(1.0 / 30.0),
+            ));
+        app.update();
+        app.update();
+        (
+            app.world().resource::<ChaseCamera>().yaw != 0.0,
+            app.world().resource::<PointerWalk>().0 != Vec2::ZERO,
+        )
+    }
+
+    #[test]
+    fn keyboard_size_roles_pick_the_camera_and_walk_buttons() {
+        use MouseButton::{Left, Middle, Right};
+        use MouseButtonRoles::{LeftWalks, MiddleWalks};
+        for (roles, button, turns, walks) in [
+            (MiddleWalks, Left, true, false),
+            (MiddleWalks, Right, true, false),
+            (MiddleWalks, Middle, false, true),
+            (LeftWalks, Left, false, true),
+            (LeftWalks, Right, true, false),
+            (LeftWalks, Middle, false, false),
+        ] {
+            assert_eq!(
+                drag_effect(roles, button),
+                (turns, walks),
+                "{roles:?} {button:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_role_change_cancels_the_held_button() {
+        let mut app = test_app();
+        app.add_message::<MouseMotion>()
+            .add_message::<MouseButtonInput>()
+            .add_message::<MouseWheel>()
+            .add_message::<CursorMoved>()
+            .add_plugins(MousePlugin);
+        app.world_mut().write_message(MouseButtonInput {
+            button: MouseButton::Middle,
+            state: ButtonState::Pressed,
+            window: Entity::PLACEHOLDER,
+        });
+        app.update();
+        assert!(app.world().resource::<MousePointer>().middle);
+        app.insert_resource(MouseButtonRoles::LeftWalks);
+        app.update();
+        let pointer = app.world().resource::<MousePointer>();
+        assert!(!pointer.middle && !pointer.middle_released);
+    }
+
     #[test]
     fn a_left_and_right_hold_walks_nowhere() {
         let press = Vec2::new(640.0, 360.0);
@@ -1852,7 +2004,7 @@ mod tests {
     }
 
     #[test]
-    fn a_third_person_left_drag_leaves_the_camera_alone() {
+    fn a_third_person_left_walk_drag_leaves_the_camera_alone() {
         let mut app = aim_test_app(MousePointer {
             left: true,
             left_dragged: true,
@@ -1867,6 +2019,7 @@ mod tests {
             let chase = app.world().resource::<ChaseCamera>();
             (chase.yaw, chase.pitch)
         };
+        app.insert_resource(MouseButtonRoles::LeftWalks);
         app.update();
         app.update();
         let chase = app.world().resource::<ChaseCamera>();

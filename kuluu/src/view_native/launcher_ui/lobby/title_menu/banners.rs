@@ -1,6 +1,7 @@
 //! Title expansion banners and version text: eleven Kuluu-drawn panels in
 //! the reference order, each lit or dim from the account expansion mask.
 
+use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use kuluu_render::hud::style::{space, text_size, theme, Length};
 
@@ -137,6 +138,8 @@ pub(super) fn spawn_banners(root: &mut ChildSpawnerCommands, opened: &OpenedLobb
             column
                 .spawn((
                     TitleBanner,
+                    // The reference rings over the expansion buttons.
+                    Hovered::default(),
                     Node {
                         width: space::PANEL_WIDTH.times(2.0).val(),
                         justify_content: JustifyContent::Center,
@@ -155,7 +158,6 @@ pub(super) fn spawn_banners(root: &mut ChildSpawnerCommands, opened: &OpenedLobb
                     } else {
                         theme::FRAME_EDGE.with_alpha(DIM_EDGE_ALPHA)
                     }),
-                    Pickable::IGNORE,
                 ))
                 .with_children(|panel| {
                     let color = if lit {

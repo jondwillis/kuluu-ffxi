@@ -1,7 +1,7 @@
 //! The reference game pointer: a sprite drawn into the frame, not an OS cursor icon.
 //!
 //! Over the world it is a small brown arrow. Over an actor or an interactive UI element a white
-//! ring surrounds it. Over a list scroll grip it is an up/down double arrow. A held camera or
+//! ring surrounds it. A held list scroll grip makes it an up/down double arrow. A held camera or
 //! walking drag draws a blue arrow that points along the drag. Keyboard or pad input hides it
 //! until the pointer moves, and Hide Windows (Scroll Lock) hides it even while the pointer moves.
 //! After a menu focus change without pointer motion it glides to the focused row. The art is
@@ -13,9 +13,12 @@ use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
 use crate::cursor::{resolve_cursor_style_system, CursorStyle};
-use crate::mouse::MousePointer;
+use crate::mouse::{DragTrack, MouseButtonRoles, MousePointer};
 use kuluu_render_ui::hud_hide::{HudHidden, HudHideExempt};
-use kuluu_render_ui::pointer_marks::{FocusedRowPointer, ScrollGrip};
+use kuluu_render_ui::input_mode::InputMode;
+use kuluu_render_ui::pointer_marks::{
+    over_scroll_grip, FocusedRowCell, FocusedRowPointer, ScrollGrip,
+};
 use kuluu_render_ui::ui_style::Length;
 
 /// What the game pointer sprite shows this frame.
@@ -24,7 +27,7 @@ pub enum PointerPresentation {
     #[default]
     Arrow,
     Ring,
-    /// An up/down double arrow over a list scroll grip.
+    /// An up/down double arrow while a list scroll grip is held.
     ScrollGrip,
     /// The blue arrow of a held camera or walking drag, turned by [`PointerDragAngle`].
     Drag,
@@ -80,8 +83,6 @@ const DRAG_HEIGHT: f32 = ARROW_HEIGHT * 2.0;
 const GRIP_HALF_WIDTH: f32 = 5.0;
 const GRIP_HEAD: f32 = 6.0;
 const GRIP_GAP: f32 = 2.0;
-/// The scrollbar thumb is a few points wide, so the grip hit area reaches this far past each side.
-const GRIP_HIT_MARGIN: f32 = 4.0;
 /// The reference eases at 30 Hz: the timer starts at 18 and the distance halves each tick.
 const GLIDE_TICKS: f32 = 18.0;
 const GLIDE_TICK_HZ: f32 = 30.0;
@@ -98,7 +99,7 @@ pub struct PointerFacts {
     pub in_window: bool,
     pub style: CursorStyle,
     pub dragging: bool,
-    pub over_scroll_grip: bool,
+    pub holds_scroll_grip: bool,
 }
 
 /// Pure resolution of the sprite from the pointer state.
@@ -107,7 +108,7 @@ pub fn resolve_presentation(facts: PointerFacts) -> PointerPresentation {
         PointerPresentation::Hidden
     } else if facts.dragging || facts.style == CursorStyle::Rotate {
         PointerPresentation::Drag
-    } else if facts.over_scroll_grip {
+    } else if facts.holds_scroll_grip {
         PointerPresentation::ScrollGrip
     } else if facts.style == CursorStyle::Hand {
         PointerPresentation::Ring
@@ -357,6 +358,7 @@ fn glide_to_focused_row_system(
     time: Option<Res<Time>>,
     pointer: Res<MousePointer>,
     pointers: Query<(&InheritedVisibility, &ChildOf), With<FocusedRowPointer>>,
+    rows: Query<(&InheritedVisibility, &ComputedNode, &UiGlobalTransform), With<FocusedRowCell>>,
     parents: Query<&ChildOf>,
     cells: Query<(&ComputedNode, &UiGlobalTransform)>,
     mut glide: ResMut<PointerGlide>,
@@ -372,20 +374,28 @@ fn glide_to_focused_row_system(
     } else {
         memory.quiet_secs += dt;
     }
-    // The row pointer hangs from an anchor inside the row's cell.
+    let anchor_in = |node: &ComputedNode, at: &UiGlobalTransform| {
+        let scale = node.inverse_scale_factor();
+        let size = node.size() * scale;
+        let center = at.translation * scale;
+        Vec2::new(
+            center.x - size.x / 2.0 + size.x * ROW_ANCHOR_FRACTION,
+            center.y,
+        )
+    };
+    // A menu row pointer hangs from an anchor inside the row's cell; a list marks the row itself.
     let target = pointers
         .iter()
         .filter(|(visible, _)| visible.get())
         .find_map(|(_, anchor)| {
             let cell = parents.get(anchor.parent()).ok()?.parent();
             let (node, at) = cells.get(cell).ok()?;
-            let scale = node.inverse_scale_factor();
-            let size = node.size() * scale;
-            let center = at.translation * scale;
-            Some(Vec2::new(
-                center.x - size.x / 2.0 + size.x * ROW_ANCHOR_FRACTION,
-                center.y,
-            ))
+            Some(anchor_in(node, at))
+        })
+        .or_else(|| {
+            rows.iter()
+                .find(|(visible, node, _)| visible.get() && node.size().cmpgt(Vec2::ZERO).all())
+                .map(|(_, node, at)| anchor_in(node, at))
         });
     if let (Some(target), Some(start)) = (target, pointer.cursor_pos) {
         let changed = memory
@@ -409,18 +419,45 @@ fn pointer_over_scroll_grip(
     pointer: Vec2,
     grips: &Query<(&ComputedNode, &UiGlobalTransform, &InheritedVisibility), With<ScrollGrip>>,
 ) -> bool {
-    grips.iter().any(|(node, at, visible)| {
-        let scale = node.inverse_scale_factor();
-        let half = node.size() * scale / 2.0;
-        let offset = (pointer - at.translation * scale).abs();
-        visible.get() && half.y > 0.0 && offset.x <= half.x + GRIP_HIT_MARGIN && offset.y <= half.y
-    })
+    grips
+        .iter()
+        .any(|(node, at, visible)| over_scroll_grip(pointer, node, at, visible))
+}
+
+/// The drag that shows the drag arrow: a camera or walk drag, which only the world takes. A drag
+/// pressed on a menu row or a scroll grip keeps the pointer's own shape.
+fn camera_or_walk_drag(
+    pointer: &MousePointer,
+    mode: Option<&InputMode>,
+    roles: MouseButtonRoles,
+) -> Option<DragTrack> {
+    if !mode.is_none_or(|mode| matches!(mode, InputMode::World)) {
+        None
+    } else if pointer.right && pointer.right_dragged {
+        Some(pointer.right_track)
+    } else if pointer.left && pointer.left_dragged {
+        Some(pointer.left_track)
+    } else {
+        (roles == MouseButtonRoles::MiddleWalks && pointer.middle && pointer.middle_dragged)
+            .then_some(pointer.middle_track)
+    }
+}
+
+/// The left button's hold on a scroll grip, latched at the press so that the grip stays held while
+/// the list scrolls its thumb away from the press point.
+#[derive(Default)]
+struct GripHold {
+    was_down: bool,
+    held: bool,
 }
 
 fn resolve_presentation_system(
     hidden: Res<PointerHiddenByInput>,
     style: Res<CursorStyle>,
     pointer: Res<MousePointer>,
+    mode: Option<Res<InputMode>>,
+    roles: Option<Res<MouseButtonRoles>>,
+    mut grip: Local<GripHold>,
     window: Query<&Window, With<PrimaryWindow>>,
     grips: Query<(&ComputedNode, &UiGlobalTransform, &InheritedVisibility), With<ScrollGrip>>,
     mut presentation: ResMut<PointerPresentation>,
@@ -428,13 +465,20 @@ fn resolve_presentation_system(
     mut rest: ResMut<PointerRest>,
 ) {
     let focused = window.single().map(|w| w.focused).unwrap_or(true);
-    let held = if pointer.right && pointer.right_dragged {
-        Some(&pointer.right_track)
-    } else if pointer.left && pointer.left_dragged {
-        Some(&pointer.left_track)
-    } else {
-        None
-    };
+    let held = camera_or_walk_drag(
+        &pointer,
+        mode.as_deref(),
+        roles.as_deref().copied().unwrap_or_default(),
+    );
+    if !pointer.left {
+        grip.held = false;
+    } else if !grip.was_down {
+        grip.held = pointer
+            .left_track
+            .press_pos
+            .is_some_and(|at| pointer_over_scroll_grip(at, &grips));
+    }
+    grip.was_down = pointer.left;
     if let (Some(track), Some(at)) = (held, pointer.cursor_pos) {
         let drag = track
             .press_pos
@@ -448,9 +492,7 @@ fn resolve_presentation_system(
         in_window: rest.settle(pointer.cursor_pos, focused).is_some(),
         style: *style,
         dragging: held.is_some(),
-        over_scroll_grip: pointer
-            .cursor_pos
-            .is_some_and(|at| pointer_over_scroll_grip(at, &grips)),
+        holds_scroll_grip: grip.held,
     });
     presentation.set_if_neq(want);
 }
@@ -557,6 +599,27 @@ mod tests {
     use crate::picking::HoveredEntity;
     use bevy::window::{CursorIcon, SystemCursorIcon};
 
+    #[test]
+    fn only_a_world_camera_or_walk_drag_draws_the_drag_arrow() {
+        use MouseButtonRoles::{LeftWalks, MiddleWalks};
+        let held = MousePointer {
+            left: true,
+            left_dragged: true,
+            ..Default::default()
+        };
+        let middle = MousePointer {
+            middle: true,
+            middle_dragged: true,
+            ..Default::default()
+        };
+        let world = InputMode::World;
+        let menu = InputMode::Menu(kuluu_render_ui::input_mode::MenuStack::root());
+        assert!(camera_or_walk_drag(&held, Some(&world), MiddleWalks).is_some());
+        assert!(camera_or_walk_drag(&held, Some(&menu), MiddleWalks).is_none());
+        assert!(camera_or_walk_drag(&middle, Some(&world), MiddleWalks).is_some());
+        assert!(camera_or_walk_drag(&middle, Some(&world), LeftWalks).is_none());
+    }
+
     fn facts(f: impl FnOnce(&mut PointerFacts)) -> PointerFacts {
         let mut facts = PointerFacts {
             in_window: true,
@@ -599,7 +662,7 @@ mod tests {
         assert_eq!(resolve_presentation(facts(|f| f.dragging = true)), Drag);
         assert_eq!(
             resolve_presentation(facts(|f| {
-                f.over_scroll_grip = true;
+                f.holds_scroll_grip = true;
                 f.style = CursorStyle::Hand;
             })),
             ScrollGrip

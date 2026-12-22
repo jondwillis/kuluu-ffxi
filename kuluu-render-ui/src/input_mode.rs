@@ -1014,6 +1014,20 @@ impl MenuStack {
         before != (self.equipment_cursor, self.equipment_viewport.start, cursor)
     }
 
+    /// The storage list cursor while that list takes input.
+    pub fn held_equipment_items_cursor(&self) -> Option<usize> {
+        self.current()
+            .is_some_and(|level| level.kind.is_equipment_items())
+            .then(|| self.equipment_item_cursor())
+    }
+
+    /// Shows the storage list page at `start` with the cursor on `cursor`, as a held scroll grip
+    /// asks.
+    pub fn drag_equipment_items(&mut self, start: usize, cursor: usize) {
+        self.equipment_viewport.start = start;
+        self.set_equipment_item_cursor(cursor);
+    }
+
     /// Move within the Equipment list without wrapping or recentering.
     pub fn step_equipment_items(&mut self, total: usize, down: bool) {
         if !self

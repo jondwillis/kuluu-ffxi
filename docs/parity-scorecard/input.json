@@ -248,28 +248,25 @@
    "status": "matched",
    "bead": "kuluu-next-lg9.18",
    "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json cases P6 P7; artifacts/implement-1462-w4/i-right-mid.png j-leftup-mid.png j-leftright-mid.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. Right drag and left drag show a blue arrow that points along the drag (right and up tried). Left-drag walking is scored in its own rows.",
+   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. Right drag and left drag show a blue arrow that points along the drag (right and up tried). Left-drag walking is scored in its own rows. Re-checked on 17ba4f43f at Compact 2: left, right and middle-walk drags in the world show the arrow.",
    "identity": "november"
   },
   {
    "family": "input",
    "scenario": "Game pointer over a scroll-bar grip: up/down double arrow",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.18",
-   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P8; artifacts/implement-1462-w4/k-grip-hover.png k-grip-drag.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. Kuluu shows the double arrow on hover (the reference shows the plain arrow there). During a held grip drag it shows the blue drag arrow instead of the double arrow. resolve_presentation in kuluu-render-world/src/game_pointer.rs ranks dragging above over_scroll_grip and does not require the button for the grip.",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P8; artifacts/implement-1462-w9/grip-hover.png artifacts/implement-1462-w9/grip-held.png artifacts/implement-1462-w9/grip-drag.png",
+   "reason": "Kuluu 17ba4f43f, 2026-12-21, implement-1462-w9 (--timing, key-drive pointer), against the stored reference half. Plain arrow on hover; double arrow while the grip is held still and while dragged.",
    "identity": "november"
   },
   {
    "family": "input",
    "scenario": "Game pointer drawn on the character lobby screens",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.18",
-   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P11; artifacts/implement-1462-w4/lob1.png lob3-charlist.png lob5-hover-delete.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. The arrow draws on sign-in and lobby screens and the ring shows over the Log in button, but no ring shows over lobby title-menu rows (Delete Character) or expansion buttons. Those rows carry no Hovered component, which ui_hover_writer_system (kuluu-render-world/src/cursor.rs) reads; rows are in kuluu/src/view_native/launcher_ui/lobby/title_menu.",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P11; artifacts/implement-1462-w9/l3.png artifacts/implement-1462-w9/l4.png",
+   "reason": "Kuluu f8ca58337, 2026-12-21, implement-1462-w9 (--timing, key-drive pointer), against the stored reference half. Ring over lobby title rows and expansion buttons.",
    "identity": "november"
   },
   {
@@ -390,11 +387,10 @@
   {
    "family": "input",
    "scenario": "Game pointer while dragging an Items row over empty world",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.18",
-   "evidence": "docs/client-local-paired-observations-20261202.json case pointer-item-drag; artifacts/implement-1462-w4/l-over-world.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. No carried icon (matches), but Kuluu shows the blue rotated drag arrow; the reference shows the plain arrow. resolve_presentation_system (game_pointer.rs) treats any held left drag as a world drag, including one pressed on a menu row.",
+   "evidence": "docs/client-local-paired-observations-20261202.json case pointer-item-drag; artifacts/implement-1462-w9/item-drag.png",
+   "reason": "Kuluu f8ca58337, 2026-12-21, implement-1462-w9 (--timing, key-drive pointer), against the stored reference half. Full keyboard: plain arrow over the world, no ring, no carried icon.",
    "identity": "november"
   },
   {
@@ -410,21 +406,19 @@
   {
    "family": "input",
    "scenario": "Mouse pointer: OS pointer icon over open ground and the player in the game window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.18.5",
-   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w56-20261203.json cases os_arrow_world_empty os_arrow_over_actor; artifacts/implement-1462-w4/c_os-ground.png c_os-player.png c_os-head.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. Real OS pointer by CGEvent, screencapture -C cropped to the focused Kuluu window, reference half stored. Open ground now shows the OS arrow; over the player body and head it still shows the pointing hand. drive_feathers_cursor (kuluu/src/view_native/mod.rs) writes CursorStyle into DefaultCursor without the GamePointerSpriteActive gate.",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w56-20261203.json; artifacts/implement-1462-w9/os-ground.png artifacts/implement-1462-w9/os-torso.png artifacts/implement-1462-w9/os-head.png",
+   "reason": "Kuluu 17ba4f43f, 2026-12-21, implement-1462-w9, Compact 2, real OS pointer by CGEvent and screencapture -C on the focused window, against the stored reference half. OS arrow over ground, torso and head; the ring shows over the player.",
    "identity": "november"
   },
   {
    "family": "input",
    "scenario": "Mouse pointer: OS pointer icon over an open menu row in the focused game window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.18.5",
-   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case menu_row_focused; artifacts/implement-1462-w4/c_os-row.png c_os-row2.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. Real OS pointer by CGEvent, screencapture -C cropped to the focused Kuluu window, reference half stored. Over Commands rows Kuluu shows the OS pointing hand plus the in-frame ring; the reference shows the OS arrow plus ring. Same cause: drive_feathers_cursor (kuluu/src/view_native/mod.rs).",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case menu_row_focused; artifacts/implement-1462-w9/os-menurow.png",
+   "reason": "Kuluu 17ba4f43f, 2026-12-21, implement-1462-w9, Compact 2, real OS pointer by CGEvent and screencapture -C on the focused window, against the stored reference half. OS arrow plus ring over a Commands row.",
    "identity": "november"
   },
   {
@@ -882,21 +876,19 @@
   {
    "family": "input",
    "scenario": "Game pointer jumps to the first row when a list menu opens",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. Clicking Items opens the list and the sprite stays at the click point; the reference sprite jumps to the first list row. Only menu_cell_art.rs tags FocusedRowPointer; list_view rows do not.",
+   "status": "matched",
+   "reason": "Kuluu 17ba4f43f, 2026-12-21, implement-1462-w9 (--timing, key-drive pointer), against the stored reference half. After a click on Items the sprite sits on the first list row.",
    "bead": "kuluu-next-lg9.18",
-   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P4; artifacts/survey-485f/w42/ref/p4-open.png; artifacts/implement-1462-w4/g0-items-open.png",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P4; artifacts/survey-485f/w42/ref/p4-open.png; artifacts/implement-1462-w9/items-open.png",
    "identity": "november"
   },
   {
    "family": "input",
    "scenario": "List scroll-bar grip drag scrolls the list",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. A press-drag on the Items thumb moves neither thumb nor rows; the reference scrolls.",
+   "status": "matched",
+   "reason": "Kuluu 17ba4f43f, 2026-12-21, implement-1462-w9 (--timing, key-drive pointer), against the stored reference half. Items list of 16 rows: a drag down pages the list in the same direction, the cursor keeps the top drawn row, and dragging back returns to the first row.",
    "bead": "kuluu-next-lg9.22",
-   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P8; artifacts/implement-1462-w4/k-grip-drag.png k-grip-after.png",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P8; artifacts/survey-485f/w42/ref/p8-drag.png; artifacts/implement-1462-w9/grip-drag.png artifacts/implement-1462-w9/s8.py",
    "identity": "november"
   },
   {
@@ -907,6 +899,42 @@
    "reason": "Reference printed 'The Forest Hare is too far away.' at 11 yalms. Kuluu re-check 2026-12-21 (implement-b978-w9, commit cfbb7852c, shared server) against the stored reference half. At 12 yalms Kuluu engaged and then printed 'The Forest Hare is out of range.'. Kuluu's local refusal starts at 30 yalms; the reference threshold is not measured.",
    "bead": "kuluu-next-n2df.23",
    "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json ; docs/combat-world-nov-retrial-survey-131d-w450-20261208.json",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Keyboard Size Compact 2: middle drag walks the player; a 40 px drag does not",
+   "status": "matched",
+   "reason": "Kuluu 17ba4f43f, 2026-12-21, implement-1462-w9 (--timing, key-drive pointer), against the stored reference half. Compact 2: middle 40 px right and 30 px up do not move; 120 px right walks 4.0 yalms in 0.8 s with the drag arrow. Full: a middle drag does not walk.",
+   "bead": "kuluu-next-lg9.21",
+   "evidence": "docs/mouse-button-roles-keyboard-size-observations.md; artifacts/implement-1462-w9/s3.py artifacts/implement-1462-w9/drag-middle.png",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Keyboard Size Full and Compact 1: left drag walks and a middle release opens the main menu",
+   "status": "matched",
+   "reason": "Kuluu f8ca58337, 2026-12-21, implement-1462-w9 (--timing, key-drive pointer), against the stored reference half. Full (read back keyboard_size 0): left 120 px walks 3.9 yalms, left 40 px does not, right drag turns; a middle click and a 120 px middle drag release open the main menu. Compact 1 is covered by unit tests only. Compact 2 middle click opens nothing.",
+   "bead": "kuluu-next-lg9.21",
+   "evidence": "docs/mouse-button-roles-keyboard-size-observations.md; artifacts/implement-1462-w9/s11.py artifacts/implement-1462-w9/full-middle-menu.png artifacts/implement-1462-w9/full-leftwalk.png",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse: right click or 40 px right drag with no target opens nothing",
+   "status": "matched",
+   "reason": "Kuluu 17ba4f43f, 2026-12-21, implement-1462-w9 (--timing, key-drive pointer), against the stored reference half. Compact 2 and Full: no menu after either gesture. With a target both drop it and open no menu.",
+   "bead": "kuluu-next-lg9.11",
+   "evidence": "docs/mouse-button-roles-keyboard-size-observations.md; artifacts/implement-1462-w9/s5.py artifacts/implement-1462-w9/s11.py",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse: left click on open ground with no target opens Commands",
+   "status": "matched",
+   "reason": "Kuluu 17ba4f43f, 2026-12-21, implement-1462-w9 (--timing, key-drive pointer), against the stored reference half. Compact 2 and Full: Commands opens.",
+   "bead": "kuluu-next-lg9.11",
+   "evidence": "docs/mouse-button-roles-keyboard-size-observations.md; artifacts/implement-1462-w9/leftclick.png artifacts/implement-1462-w9/l8.png",
    "identity": "november"
   }
  ]

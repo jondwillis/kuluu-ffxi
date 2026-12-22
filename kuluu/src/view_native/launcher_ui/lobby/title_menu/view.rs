@@ -2,6 +2,7 @@
 //! help bar.
 
 use bevy::picking::events::{PointerClick, PointerOver};
+use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use kuluu_render::hud::style::space;
 
@@ -72,6 +73,8 @@ fn spawn_row(column: &mut ChildSpawnerCommands, index: usize, row: TitleRow) {
     column
         .spawn((
             TitleRowNode(index),
+            // The game pointer rings over hovered UI.
+            Hovered::default(),
             Node {
                 width: space::PANEL_WIDTH.times(1.5).val(),
                 flex_direction: FlexDirection::Row,
