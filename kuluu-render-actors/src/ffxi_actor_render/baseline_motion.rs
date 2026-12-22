@@ -139,12 +139,13 @@ pub(super) fn request_baseline_motion(
         .unwrap_or_else(|| selection_speed(&selection, &actor.inputs));
     let speed = selection_speed(&selection, &actor.inputs);
     let key = (selection.id, selection.use_battle);
-    let gated = waist_gated_selection(
-        &selection,
-        action,
-        actor.routine_stance_gates_waist,
-        actor.inputs.special.sub,
-    );
+    let gated = actor.waist_role_closed
+        || waist_gated_selection(
+            &selection,
+            action,
+            actor.routine_stance_gates_waist,
+            actor.inputs.special.sub,
+        );
     let Some(prepared) = actor.prepared_motion.as_mut() else {
         return;
     };
