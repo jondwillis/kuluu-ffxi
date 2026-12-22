@@ -39,12 +39,10 @@
   {
    "family": "lobby",
    "scenario": "Delete Character: real deletion sequence (Yes/No, hold-D Delete/Cancel, 24-second countdown, unused-options notice)",
-   "status": "different",
-   "bead": "kuluu-next-7m8.27.15",
-   "evidence": "artifacts/implement-3471-w236/e00_ref.png e39_ref.png d01..d04 f0..f2 vs m03_kuluu.png m06_kuluu.png m07_kuluu.png (Kuluu build 15b78418a)",
+   "status": "matched",
+   "evidence": "artifacts/implement-3471-w236/h00_ref.png h05..h08 h20 h75..h80_ref.png vs e1_kuluu.png e2_kuluu.png (Kuluu build 64e16ecab)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-21 w236 live reference deletion (pin 4cb22de, baseline): first countdown frame 'Your character will be deleted in 30 seconds. / Select cancel to terminate the deletion process.' 0.6 s after Enter on Delete with D held; 13 seconds at 17.7 s; Delete and Cancel stay drawn; then a progress box and an OK notice. Kuluu starts at 30 (DELETE_COUNTDOWN_SECS), same wording and buttons, whole seconds, ended in the unused-options notice. Start value now matches. Still differs: Kuluu draws no 0 frame and has no extra-press decrement (static evidence only; not seen live). Earlier notes about a 27 s start are stale."
+   "reason": "2026-12-21 w236 paired re-run (pin 4cb22de baseline vs Kuluu 64e16ecab). Reference: 30 seconds at 0.5 s; one extra Delete press with D held took a second off (28,28,27,26 across 2.1-3.1 s); last countdown frame '1 seconds' at 28.8 s; no 0 frame (next frame at 29.3 s is the box closing); progress 'Acquiring character list.' at 30.0 s; then the unused-options notice with one OK (h75..h80, frames 0.3 s apart). Kuluu: same wording, 30 s start, extra press with D held takes a second off (unit-tested), no 0 frame, then the same unused-options notice (e1, e2); character removed. The scenario text still says 24-second; the observed start is 30."
   },
   {
    "family": "lobby",
@@ -1157,7 +1155,7 @@
    "family": "lobby",
    "scenario": "Create Character: name taken (code 313) shows FFXI-3313 'That name is taken. Choose a different one.' with one OK and returns to the name entry with the name kept",
    "status": "matched",
-   "reason": "Paired 2026-12-21 (implement-3471-w236, pin 4cb22de). Reference: progress box, then centred box 'Error code: FFXI-3313 / That name is taken. Choose a different one.' with one OK, then the name stage with the typed name kept. Kuluu build 15b78418a: same two lines and single OK over the creation scene, OK returns to the form with the name kept. The error table entries for 313 and 322 hold other wording; the live box is the authority. Not drawn: the 'Checking name and Gold World Pass.' progress box (the Kuluu form has no pass stage).",
+   "reason": "Paired 2026-12-21 (implement-3471-w236, pin 4cb22de). Reference: progress box, then centred box 'Error code: FFXI-3313 / That name is taken. Choose a different one.' with one OK, then the name stage with the typed name kept. Kuluu build 64e16ecab: the 'Checking name and Gold World Pass.' line first (held 0.6 s), then the same two lines and single OK, OK returns to the form with the name kept. The error table entries for 313 and 322 hold other wording; the live box is the authority.",
    "bead": "kuluu-next-7m8.27.11",
    "evidence": "artifacts/implement-3471-w236/a07b3_ref.png a08after_ref.png vs k22_kuluu.png k23_kuluu.png (Kuluu build 15b78418a)",
    "identity": "november"
