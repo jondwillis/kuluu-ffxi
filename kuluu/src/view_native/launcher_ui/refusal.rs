@@ -50,6 +50,8 @@ const NAME_TAKEN_SENTENCE: &str = "That name is taken. Choose a different one.";
 fn sentence_entry(code: u16) -> Option<u16> {
     Some(match code {
         101 => 3,
+        110 => 7,
+        111 => 8,
         103 => 5,
         113 => 10,
         115 => 12,

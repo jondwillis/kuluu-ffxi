@@ -196,6 +196,10 @@ pub(crate) struct CharCreateForm {
     pub nation: u8,
     pub face: u8,
     pub size: u8,
+    /// The chosen world's name; empty leaves the choice to the server.
+    pub world_name: String,
+    /// The Gold World Pass; empty sends none.
+    pub gold_world_pass: String,
     /// Skip the opening new-character cutscene. Default on: the CS is a
     /// client-side playback that Kuluu does not run yet, and leaving it on
     /// strands fresh characters in their start zone.
@@ -213,6 +217,8 @@ impl Default for CharCreateForm {
             nation: 0,
             face: 0,
             size: 1,
+            world_name: String::new(),
+            gold_world_pass: String::new(),
             skip_intro_cs: true,
             focus: CharCreateField::default(),
         }
@@ -220,6 +226,11 @@ impl Default for CharCreateForm {
 }
 
 impl CharCreateForm {
+    pub(crate) fn clear_world_and_pass(&mut self) {
+        self.world_name.clear();
+        self.gold_world_pass.clear();
+    }
+
     pub fn validation_msg(&self) -> Option<String> {
         if self.name.is_empty() {
             return Some("Enter a name (3-15 letters, A-Z only).".into());
@@ -660,12 +671,15 @@ pub(crate) struct DefaultCharName(pub Option<String>);
 #[derive(Resource)]
 pub(crate) struct DirectModeAutostart;
 
-/// The enhanced profile's screens after sign-in: the compact character list.
+/// The enhanced profile's screens after sign-in: the compact character list
+/// and the one-page creation form.
 pub(crate) struct CompactLauncherPlugins;
 
 impl PluginGroup for CompactLauncherPlugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
-        bevy::app::PluginGroupBuilder::start::<Self>().add(char_list::CompactCharListPlugin)
+        bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(char_list::CompactCharListPlugin)
+            .add(char_create::CompactCharCreatePlugin)
     }
 }
 
@@ -1081,25 +1095,12 @@ pub(crate) fn register(
         login::error_keyboard_system.run_if(in_state(LauncherState::LoginError)),
     );
 
-    char_create_preview::register(app);
-
     brand::register(app);
     footer::register(app);
 
     updater::register(app);
     server_version_check::register(app);
     client_era_check::register(app);
-
-    app.add_systems(OnEnter(LauncherState::CharCreate), char_create::spawn_ui)
-        .add_systems(OnExit(LauncherState::CharCreate), char_create::despawn_ui)
-        .add_systems(
-            Update,
-            (
-                char_create::keyboard_input_system,
-                char_create::redraw_form_system,
-            )
-                .run_if(in_state(LauncherState::CharCreate)),
-        );
 
     app.add_systems(
         OnEnter(LauncherState::CharCreateInFlight),

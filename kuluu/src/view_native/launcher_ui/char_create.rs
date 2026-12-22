@@ -78,6 +78,23 @@ pub(super) const HAIRS: &[(u8, &str)] = &[(0, "A"), (1, "B")];
 /// cutscene (default), 0 = play it.
 pub(super) const SKIP_OPTIONS: &[(u8, &str)] = &[(1, "On"), (0, "Off")];
 
+/// The enhanced profile's creation screen: every choice on one form beside a
+/// turning preview.
+pub(super) struct CompactCharCreatePlugin;
+
+impl Plugin for CompactCharCreatePlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(OnEnter(LauncherState::CharCreate), spawn_ui)
+            .add_systems(OnExit(LauncherState::CharCreate), despawn_ui)
+            .add_systems(
+                Update,
+                (keyboard_input_system, redraw_form_system)
+                    .run_if(in_state(LauncherState::CharCreate)),
+            );
+        super::char_create_preview::register(app, super::char_create_preview::PreviewStyle::FORM);
+    }
+}
+
 #[derive(Component)]
 pub(super) struct CharCreateRoot;
 
@@ -358,7 +375,7 @@ pub(super) fn redraw_form_system(
 
 /// The name as entry keeps it: ASCII letters only, at most 15. The
 /// reference drops other characters as they are typed.
-fn name_entry(typed: &str) -> String {
+pub(super) fn name_entry(typed: &str) -> String {
     typed
         .chars()
         .filter(|c| c.is_ascii_alphabetic())

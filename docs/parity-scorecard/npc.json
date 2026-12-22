@@ -127,11 +127,11 @@
   {
    "family": "npc",
    "scenario": "NPC nameplate icon (A.M.A.N. Liaison)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-kege",
-   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-kege)",
+   "evidence": "artifacts/implement-b978-w38/ : n6 (plates), n8 (Target window), n3 (reference), paired, Port San d'Oria",
    "reason_class": "needs-fix",
-   "reason": "At the Port San d’Oria home point, the reference drew a leading icon beside A.M.A.N. Liaison. The Kuluu nameplate had no icon.",
+   "reason": "Kuluu draws the blue i before A.M.A.N. Liaison on the plate and in the Target window, as the reference does. The server marks it with namevis 0x01 (0x00E byte 0x2B); the Greeter Moogle beside it has 0 and no icon.",
    "identity": "november"
   },
   {
