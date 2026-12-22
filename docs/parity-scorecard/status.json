@@ -1170,6 +1170,36 @@
    "evidence": "docs/static-alias-reaudit-b2-survey-8d0c-w64-20261208.json; reference 4cb22de, game 30261102_0, Kuluu target/debug build 2026-12-08, sv7 pair; build/survey-8d0c-w64/shots/un1_*.png, un2_*.png (ut_menu, ut_point) | Kuluu w-impl-u 2026-12-13: build/w-impl-u/cap/unity_g2_kuluu.png vs docs/unity-info-observations-20261213-w-res-q.json run G | w-impl-y2 2026-12-13 paired run G on one local server: reference build/w-impl-y2/shots/un2_ref.png, r2b_ref.png, r2d_ref.png vs Kuluu build/w-impl-y2-wt/build/w-impl-y2/shots/k6_kuluu.png, k7_kuluu.png; golden docs/trial-goldens/unity-info-run-g-w-impl-y2-20261213.json",
    "reason": "Paired 2026-12-13 (w-impl-y2, local server, run G staged by UPDATE). Values match the reference: Ayame, Ranking 10 3pt, Partial 1 41pt, Personal 2pt, Partial Personal 1pt. The reference opens the cursor on Active in every open, also when Inactive is current and its orb is on Inactive; Kuluu now does the same (it opened on the current setting before). None and '--' with no Unity matched earlier (w-impl-y, un1_ref.png). The reference shows 'Preparing data. Please wait a moment.' with three blank lines until its c2s 0x116 reply (0x110 and the 0x063 burst) arrives; Kuluu now draws that page until the four ranking arrays have arrived. The Preparing page is covered by a unit test only, not a Kuluu frame.",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status rows: Merit Points dim and closed without s2c 0x063 type 2 bit 0x2000 (below level 75 or no Limit Breaker), as the reference does",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu enables and opens Merit Points whenever the type 2 balances arrived",
+   "bead": "kuluu-next-f6s0.23.3",
+   "evidence": "docs/status-gates-and-job-line-colour-paired-implement-1462-w38-20261222.json; artifacts/implement-1462-w38/",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status rows: Job Points dim and closed below main job level 99, as the reference does",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu enables and opens Job Points whenever the type 5 balances arrived",
+   "bead": "kuluu-next-f6s0.23.3",
+   "evidence": "docs/status-gates-and-job-line-colour-paired-implement-1462-w38-20261222.json; artifacts/implement-1462-w38/",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status sidebar: job line, Level line and EXP text colours follow s2c 0x063 type 2 bit 0x4000 (XP capped or merit mode)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu always draws the job and Level lines blue and EXP grey; the reference draws all white without the bit",
+   "bead": "kuluu-next-f6s0.106",
+   "evidence": "docs/status-gates-and-job-line-colour-paired-implement-1462-w38-20261222.json; artifacts/implement-1462-w38/",
+   "identity": "november"
   }
  ]
 }

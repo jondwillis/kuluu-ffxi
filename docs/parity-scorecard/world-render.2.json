@@ -10709,6 +10709,14 @@
    "evidence": "docs/actor-prop-lantern-verified-position-implement-1462-w34-20261222.json | artifacts/implement-1462-w34/pair/g_1285_ref.png and g_1285_kuluu.png (reference 4cb22de1, game 30261102_0, Kuluu branch implement-1462-w29)",
    "identity": "november",
    "intent": "reference-defect"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone effect updater 0x48 distance fade: Northern San d'Oria fog sheets fg02 to fg06 fade in with camera distance as the reference does",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7.144",
+   "evidence": "docs/zone-231-fog-distance-band-paired-implement-1462-w38-20261222.json; artifacts/implement-1462-w38/",
+   "identity": "november"
   }
  ]
 }
