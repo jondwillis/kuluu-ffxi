@@ -6,7 +6,6 @@
    "status": "matched",
    "bead": "kuluu-next-zdd.26",
    "evidence": "docs/quest-journal-paired-observations-20261221.json; artifacts/implement-b978-w13/r_root_ref.png; artifacts/implement-b978-w13/k_root_kuluu.png; artifacts/implement-b978-w13/r_current_ref.png; artifacts/implement-b978-w13/k_current_kuluu.png",
-   "reason_class": "needs-fix",
    "reason": "Within tolerance: Paired 2026-12-21 implement-b978-w13: reference November baseline and Kuluu branch build sha256 c60a0f44ca10 (15 FPS, shared xi-trial, same character and quest state). Current and Completed above the Records of Eminence block, the same counter placement, the cursor skips the heading, and Current and Completed open their lists.",
    "identity": "november"
   },
@@ -16,7 +15,6 @@
    "status": "matched",
    "bead": "kuluu-next-zdd.26",
    "evidence": "docs/quest-journal-paired-observations-20261221.json; artifacts/implement-b978-w13/r_cur_after_ref.png; artifacts/implement-b978-w13/k_current_kuluu.png",
-   "reason_class": "needs-fix",
    "reason": "Within tolerance: Paired 2026-12-21 implement-b978-w13: reference November baseline and Kuluu branch build sha256 c60a0f44ca10 (15 FPS, shared xi-trial, same character and quest state). Title between two arrows, the same quests in the same order, cursor on the first row, and nested Escape.",
    "identity": "november"
   },
@@ -26,7 +24,6 @@
    "status": "matched",
    "bead": "kuluu-next-zdd.26",
    "evidence": "docs/quest-journal-paired-observations-20261221.json; artifacts/implement-b978-w13/r_completed2_ref.png; artifacts/implement-b978-w13/k_completed_kuluu.png",
-   "reason_class": "needs-fix",
    "reason": "Within tolerance: Paired 2026-12-21 implement-b978-w13: reference November baseline and Kuluu branch build sha256 c60a0f44ca10 (15 FPS, shared xi-trial, same character and quest state). Same title, the same two completed quests in order, card and Escape.",
    "identity": "november"
   },
@@ -122,7 +119,6 @@
    "bead": "kuluu-next-zdd.26",
    "evidence": "docs/quest-journal-paired-observations-20261221.json; artifacts/implement-b978-w13/sheet3.png; artifacts/implement-b978-w13/sheet4.png; artifacts/implement-b978-w13/ksheet2.png",
    "identity": "november",
-   "reason_class": "needs-fix",
    "reason": "Within tolerance: Paired 2026-12-21 implement-b978-w13: reference November baseline and Kuluu branch build sha256 c60a0f44ca10 (15 FPS, shared xi-trial, same character and quest state). Jeuno, Outlands, Aht Urhgan and Adoulin lists with the same rows in table order and the same card text; other regions show the same empty line. The arrow cycle omits Coalition (content row, kuluu-next-zdd.26.3)."
   },
   {

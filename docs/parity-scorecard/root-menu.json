@@ -118,7 +118,6 @@
    "bead": "kuluu-next-zdd.26",
    "evidence": "docs/quest-journal-paired-observations-20261221.json; artifacts/implement-b978-w13/r_root_ref.png; artifacts/implement-b978-w13/k_root_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
    "reason": "Within tolerance: Paired 2026-12-21 implement-b978-w13: reference November baseline and Kuluu branch build sha256 c60a0f44ca10 (15 FPS, shared xi-trial, same character and quest state). Enter opens the Quests window with the same rows, grouping, counters and empty help line; Commands stays at the right."
   },
   {
