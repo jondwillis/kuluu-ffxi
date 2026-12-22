@@ -5642,14 +5642,15 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
 // has no effect. A 3-D particle mesh keeps its DAT depth axis: a fixed-orientation one, a
 // screen (Xyz) billboard, a velocity-oriented (Movement) solid such as the wasp nest's shards,
 // or an axial camera billboard, which stays a world-oriented solid. Its scale is the armed
-// time-of-day z track when present, else the life-progress z track, else the init z-scale.
+// time-of-day z track when present, else the life-progress z track, else the particle's own
+// z-scale. Growth in x does not carry into z: the Eschan Confluence's `sen0` grows its x scale
+// 390 times over its life while its z scale stays 1.
 // FFXiMain.dll (reference-november) writes the sampled z track into the element's scale z each
 // frame, as it does for x and y. The cast-finish column `ge30` grows its height from that
 // track.
 fn depth_scale(g: &LiveGenerator, axial: bool, draw: &ParticleDraw) -> f32 {
-    if axial {
-        axial_depth_scale(g, draw)
-    } else if g.orientation.is_some()
+    if axial
+        || g.orientation.is_some()
         || matches!(
             g.def.billboard,
             ParticleBillboard::Xz
@@ -6021,22 +6022,6 @@ fn movement_orientation(movement: Vec3) -> Quat {
     let up = m.cross(left).normalize();
     let angle = -up.dot(Vec3::Y).clamp(-1.0, 1.0).acos() * m.y.signum();
     Quat::from_rotation_y(-m.z.atan2(m.x)) * Quat::from_axis_angle(left, angle)
-}
-
-/// The z-axis scale of an axial camera billboard: the armed time-of-day track, else the
-/// life-progress track, else the init z-scale carried through the x-axis growth.
-fn axial_depth_scale(g: &LiveGenerator, draw: &ParticleDraw) -> f32 {
-    let [init_x, _, init_z] = g.def.init_scale;
-    draw.order_scale_z
-        .or(draw.tod_scale_z)
-        .or(draw.track_scale_z)
-        .unwrap_or_else(|| {
-            if init_x > 0.0 {
-                draw.scale.x * init_z / init_x
-            } else {
-                init_z
-            }
-        })
 }
 
 // How one element turns a mesh-local vector into its generator's frame: the orientation chain
@@ -11283,6 +11268,8 @@ mod tests {
         d.billboard = ParticleBillboard::Camera;
         d.init_scale = init_scale;
         let mut g = celestial(d);
+        g.particles[0].scale_z = init_scale[2];
+        g.particles[0].scale_z_seed = init_scale[2];
         g.vel_basis = ZONE_VEL_BASIS;
         // The glow domes this stands in for are solids; `local` is one dome vertex.
         g.template = SpriteTemplate {
@@ -12227,6 +12214,16 @@ mod tests {
         g.def.tod_scale_driven[2] = true;
         g.tracks.tod_scale[2] = Some(ramp(7.0, 7.0));
         assert_eq!(z_at(&g, LIFE / 2.0), 7.0, "the time-of-day track wins");
+    }
+
+    // The Eschan Confluence's `sen0` (model 2490, DAT 52785): init scale [0.01, 0.01, 1], a
+    // velocity in x and y only, and no z track.
+    #[test]
+    fn growth_in_x_leaves_an_axial_billboards_depth_alone() {
+        let mut g = axial_celestial([0.01, 0.01, 1.0], Vec3::new(0.0, 0.0, 1.0));
+        g.particles[0].scale = Vec2::new(3.9, 0.5);
+        let draw = particle_draw(&g, &g.particles[0], &CelestialClock::default());
+        assert_eq!(depth_scale(&g, true, &draw), 1.0);
     }
 
     // A weighted-mesh element is a 3-D solid under a Movement billboard, so its depth axis
