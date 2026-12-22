@@ -64,10 +64,10 @@ def scan_file(path):
 def file_ids(game):
     """Map (rom_dir, dir, file) to file id through FTABLE files: the value is dir * 128 + file."""
     ids = {}
-    for table in sorted(game.glob("ROM*/FTABLE*.DAT")) + [game / "ROM/FTABLE.DAT"]:
+    for table in sorted(game.glob("ROM*/FTABLE*.DAT")) + [game / "FTABLE.DAT"]:
         if not table.is_file():
             continue
-        rom = table.parent.name
+        rom = "ROM" if table.parent == game else table.parent.name
         values = struct.unpack("<%dH" % (table.stat().st_size // 2), table.read_bytes())
         for fid, v in enumerate(values):
             ids.setdefault((rom, v >> 7, v & 0x7F), fid)
