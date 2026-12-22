@@ -1,0 +1,15 @@
+{
+ "identity": "Kuluu e8bfbe25f; reference baseline 30261102_0; local synthetic provider, synmob Cirdas Caverns 270 (not LSB-produced behaviour); both clients at 30 FPS (--timing)",
+ "method": "hold-mob pins the idle mob at x -176, y 29.6, z -311; engage with !synmob <model>, melee lines from the server, then resetEnmity+disengage; motion_trace.py on both clients; frames I<model> (idle), E<model> (engaged), D<model> (disengaged)",
+ "evidence_dir": "artifacts/implement-b978-w22/w7r7.125",
+ "clips": {
+  "523 734 1456 1591 1996 2343 1519": "idl0 only on both clients at idle, engaged and disengaged; no attack clip on either",
+  "1427": "approach wlk0 then idl0, same on both",
+  "1997": "approach wlk0 run0 wlk0 idl0 on both",
+  "86 2437": "approach wlk0 run0 wlk0 idl0 on both",
+  "2925": "approach wlk0 run0 wlk0 idl0 on both",
+  "return walk": "86 and 2925 once showed a 0.4 s run0 inside the Kuluu return walk only; a later 2925 return showed run0 in the reference too, so the segment follows each client arrival timing"
+ },
+ "frames": "Idle body frames agree for all 12 models. 734 (rope trunk and stone trough) is fully in view. 1519: an 8-frame series shows both rings rotating through the same poses; the earlier tilt difference was idle phase.",
+ "not_covered": "The reference draws a blob shadow under the mobs and Kuluu does not (kuluu-next-w7r7.129). Shadows are not named by these rows."
+}
