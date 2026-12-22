@@ -2,15 +2,6 @@
  "rows": [
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7.131",
-   "identity": "november",
-   "scenario": "Monster family dumm (model 523) (group 184): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json | artifacts/implement-1462/shadow19/523_near_ref.png and 523_near_kuluu.png (Kuluu 2f89edce1) | docs/synmob-retrial-implement-b978-w22-20261222.json",
-   "reason": "The ground shadow, the last open difference, now matches at idle: the shadow is mostly hidden by the body in both. Melee, motion and effects were not rerun; they rest on the earlier paired records cited, whose frames are on the laptop host."
-  },
-  {
-   "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family dumm (model 523) (group 184): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
