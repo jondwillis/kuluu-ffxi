@@ -196,9 +196,9 @@
    "scenario": "Logging Point: hint, tool trade and return to world",
    "status": "different",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
+   "evidence": "Kuluu 46cbe41e4, 2026-12-22 implement-1462-w53: artifacts/implement-1462-w53/19-hint2_kuluu.png, artifacts/implement-1462-w53/burst-chop2-sheet.png, artifacts/implement-1462-w53/15-after_kuluu.png; reference artifacts/parity-survey-20261111/sheets/l3_4.png",
    "reason_class": "needs-fix",
-   "reason": "At the East Ronfaure Logging Point both reached a hatchet trade and result. Kuluu drew a pale dome, omitted the hint article, retained the target and left the root menu open. Random drops differed; other gathering kinds are outside this trial.",
+   "reason": "Remaining: the hint message does not release the target. The reference drops the Target box after 'Logging is possible here if you have a hatchet.'; Kuluu keeps it 4 s later (two of two tries). Likely from cdae3fbd8: a talk now releases the target only at an event start, and the hint is a message with no event. The dome, the hint article, the hatchet prop and the root menu after OK now match.",
    "identity": "november"
   }
  ]
