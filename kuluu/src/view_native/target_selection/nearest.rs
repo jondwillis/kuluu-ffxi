@@ -26,6 +26,9 @@ pub enum Candidates {
     F8,
     /// Every actor, PCs included: Enter with no target.
     Everyone,
+    /// Monsters only: `/targetbnpc`. Each use takes the nearest again; it never
+    /// steps to the next monster.
+    Enemies,
     /// Other players only: `/targetpc`. With two players in view the reference
     /// picked the nearer one ahead and ignored a candidate behind the player.
     Players,
@@ -54,6 +57,7 @@ where
         nearest_matching(entities, viewer, &project, |e| match candidates {
             Candidates::Everyone => true,
             Candidates::Players => e.kind == EntityKind::Pc,
+            Candidates::Enemies => e.kind == EntityKind::Mob,
             Candidates::NonPlayers => e.kind != EntityKind::Pc,
             Candidates::F8 => {
                 let kind_ok = if monsters_only {
@@ -484,6 +488,43 @@ mod tests {
         assert_eq!(pick(&[near_npc.clone(), pc(5, 18.0), pc(6, 4.0)]), Some(6));
         assert_eq!(pick(&[pc(5, 18.0), pc(6, -4.0)]), Some(5));
         assert_eq!(pick(&[near_npc, pc(6, -4.0)]), None);
+    }
+
+    /// `/targetbnpc` takes the nearest monster ahead within range and skips other
+    /// kinds (docs/targetbnpc-paired-observations-20261221.json).
+    #[test]
+    fn enemies_pick_the_nearest_monster_ahead() {
+        let of = |id: u32, kind: EntityKind, x: f32| {
+            let mut e = npc(id, x, 0.0, 0.0);
+            e.kind = kind;
+            e
+        };
+        let viewer = Viewer {
+            pos: WireVec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            self_id: Some(1),
+        };
+        let pick =
+            |actors: &[Entity]| nearest_target(actors, viewer, Candidates::Enemies, everywhere);
+        let others = [
+            of(3, EntityKind::Npc, 1.0),
+            of(4, EntityKind::Pc, 1.5),
+            of(5, EntityKind::Pet, 2.0),
+        ];
+        let mut ahead = others.to_vec();
+        ahead.extend([of(6, EntityKind::Mob, 12.0), of(7, EntityKind::Mob, 2.5)]);
+        assert_eq!(pick(&ahead), Some(7));
+        assert_eq!(pick(&[of(7, EntityKind::Mob, -2.5)]), None);
+        assert_eq!(
+            pick(&[of(7, EntityKind::Mob, -2.5), of(6, EntityKind::Mob, 12.0)]),
+            Some(6)
+        );
+        assert_eq!(pick(&[of(8, EntityKind::Mob, 50.5)]), None);
+        assert_eq!(pick(&others), None);
     }
 
     /// A player standing on the viewer's own spot is not ahead, so the nearest

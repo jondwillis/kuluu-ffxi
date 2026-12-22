@@ -162,6 +162,8 @@ pub struct SlashFacts<'a> {
     pub nearest_non_player: Option<u32>,
     /// The other player the same rule picks now, which `/targetpc` selects.
     pub nearest_player: Option<u32>,
+    /// The monster the same rule picks now, which `/targetbnpc` selects.
+    pub nearest_enemy: Option<u32>,
     /// The session play time in seconds. `None` until the server reports it.
     pub play_time_s: Option<u64>,
     /// The chat editor's default channel as its command prefix, such as
@@ -4878,16 +4880,24 @@ pub(crate) mod tests {
         }
     }
 
+    /// `/targetbnpc` selects the monster the nearest rule picks, the same one on
+    /// a repeat, and prints nothing with no monster ahead (kuluu-next-nhp9.1).
     #[test]
-    fn targetenemy_skips_npcs() {
+    fn targetbnpc_selects_the_nearest_monster_ahead_each_time() {
         let entities = vec![
             ent(1, "Vendor", EntityKind::Npc, 2.0, 0.0),
             ent(2, "Goblin", EntityKind::Mob, 8.0, 0.0),
         ];
-        assert!(matches!(
-            parse_slash_t("/targetbnpc", &entities, origin(), None, None),
-            SlashOutcome::SetTarget(Some(2))
-        ));
+        let facts = SlashFacts {
+            nearest_enemy: Some(2),
+            ..Default::default()
+        };
+        for _ in 0..2 {
+            let out = parse_with_facts("/targetbnpc", &entities, facts);
+            assert!(matches!(out, SlashOutcome::SetTarget(Some(2))), "{out:?}");
+        }
+        let none = parse_with_facts("/targetbnpc", &entities, SlashFacts::default());
+        assert!(is_silent(&none), "{none:?}");
     }
     #[test]
     fn sq_dist_is_3d_euclidean() {
