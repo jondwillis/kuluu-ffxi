@@ -875,10 +875,10 @@ mod tests {
 
     #[test]
     fn refusal_and_full_or_closed_channels_never_arm_pending_context() {
-        for failure in ["range", "full", "closed"] {
+        for failure in ["claimed", "full", "closed"] {
             let (mut app, mut rx) = slash_app(true, true);
             match failure {
-                "range" => set_mob(&mut app, |mob| mob.pos.x = 40.0),
+                "claimed" => set_mob(&mut app, |mob| mob.claim_id = u32::MAX),
                 "full" => {
                     let tx = &app.world().resource::<CommandTx>().0;
                     while tx.try_send(AgentCommand::Cancel).is_ok() {}
@@ -1217,9 +1217,9 @@ mod tests {
 
     #[test]
     fn refused_or_failed_send_never_retains() {
-        // Out of reach the list stays open, as it does in the reference.
+        // A claimed target keeps the list open and sends nothing.
         let (mut app, mut rx) = commands_app();
-        set_mob(&mut app, |mob| mob.pos.x = 100.0);
+        set_mob(&mut app, |mob| mob.claim_id = u32::MAX);
         open_on(&mut app, Some(MOB));
         choose(&mut app, C::Attack);
         assert_eq!(listed(&app)[cursor(&app)], C::Attack);

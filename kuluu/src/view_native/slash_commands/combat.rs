@@ -525,10 +525,8 @@ pub(super) fn parse_attack(c: &SlashCtx) -> SlashOutcome {
     let Some(ent) = c.entities.iter().find(|e| e.id == id) else {
         return SILENT;
     };
-    if let Some(rejection) =
-        crate::view_native::engage::rejection(ent, c.self_pos, c.self_char_id, c.party)
-    {
-        return SlashOutcome::Feedback(rejection.feedback(ent));
+    if crate::view_native::engage::claimed_by_other(ent, c.self_char_id, c.party) {
+        return SlashOutcome::Feedback(crate::view_native::engage::claimed_feedback());
     }
     let current_target_token = c.rest.eq_ignore_ascii_case("<t>");
     if engaged && current_target_token {

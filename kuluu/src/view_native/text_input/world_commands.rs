@@ -656,17 +656,16 @@ fn run_context_command(
     match command {
         WorldCommand::Attack => {
             let target = target?;
-            // The server refuses these too; the local line saves the round
-            // trip. The list stays open, as it does in the reference.
-            if let Some(rejection) = crate::view_native::engage::rejection(
+            // The server refuses a claimed target too; the local line saves
+            // the round trip. The list stays open, as it does in the reference.
+            if crate::view_native::engage::claimed_by_other(
                 &target,
-                scene.snapshot.self_pos.pos,
                 scene.snapshot.self_char_id,
                 &scene.snapshot.party,
             ) {
                 writers.feedback.write(
                     crate::view_native::command_feedback::CommandFeedbackEmitted(
-                        rejection.feedback(&target),
+                        crate::view_native::engage::claimed_feedback(),
                     ),
                 );
                 return None;
@@ -1677,11 +1676,14 @@ mod tests {
     }
 
     #[test]
-    fn attack_out_of_reach_keeps_the_list_and_sends_nothing() {
+    fn attack_out_of_reach_keeps_the_list_and_asks_the_server() {
         let (mut app, mut rx) = commands_app();
         open_on(&mut app, Some(FAR_MOB));
         choose(&mut app, C::Attack);
-        assert!(rx.try_recv().is_err());
+        assert_eq!(
+            rx.try_recv().unwrap(),
+            AgentCommand::Engage { target_id: FAR_MOB }
+        );
         assert_eq!(listed(&app)[0], C::Attack);
         assert_eq!(stack(&app).unwrap().current().unwrap().cursor, 0);
     }

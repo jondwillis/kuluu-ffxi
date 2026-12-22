@@ -1874,7 +1874,16 @@ impl DialogSession {
             })
         };
         let skew = self.skew.entry(zone).or_default();
-        let index = match resolve_shaped_index(&shape, skew, mes_num, supplied_param_slots(nums)) {
+        let stamped = skew.settled().is_none()
+            && dat
+                .timestamp_slots(usize::from(mes_num))
+                .is_some_and(|slots| holds_timestamp(slots, nums));
+        let resolved = if stamped {
+            Some((usize::from(mes_num), 0))
+        } else {
+            resolve_shaped_index(&shape, skew, mes_num, supplied_param_slots(nums))
+        };
+        let index = match resolved {
             Some((index, delta)) => {
                 if delta != 0 {
                     tracing::debug!(
@@ -2878,6 +2887,20 @@ fn zone_param_shape(slots: u32, packet_slots: usize) -> u32 {
     } else {
         slots
     }
+}
+
+/// Seconds in a 365-day year. The server counts a message timestamp from 2002,
+/// and item ids and counts stay far below this.
+const MIN_TIMESTAMP_PARAM: i32 = 31_536_000;
+
+/// Whether an entry's date codes (`slots`) read a timestamp that the packet
+/// carries. Such an entry is the addressed line even when the packet also fills
+/// slots it does not read: ASSIST_CHANNEL arrives as (expiry, now, 1, 0) and
+/// prints only the expiry (LandSandBoat src/map/aman.cpp onZoneIn).
+fn holds_timestamp(slots: u32, nums: &[i32]) -> bool {
+    nums.iter()
+        .enumerate()
+        .any(|(slot, &value)| slot < 32 && slots & (1 << slot) != 0 && value >= MIN_TIMESTAMP_PARAM)
 }
 
 fn apply_skew(mes_num: u16, delta: i32) -> Option<usize> {
@@ -4888,6 +4911,15 @@ mod zone_text_skew_tests {
             UNMODELLED_SHAPE, // an entry with an unmodelled code
         ],
     );
+
+    #[test]
+    fn a_date_line_holds_a_timestamp_packet_with_spare_parameters() {
+        let assist = [788_864_400, 788_000_000, 1, 0];
+        assert!(holds_timestamp(0b1, &assist));
+        assert!(!holds_timestamp(0b1000, &assist));
+        assert!(!holds_timestamp(0b1, &[2026, 12, 0, 0]));
+        assert!(!holds_timestamp(0, &assist));
+    }
 
     #[test]
     fn an_entry_with_an_unmodelled_code_keeps_the_wire_index() {

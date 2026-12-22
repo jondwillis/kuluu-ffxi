@@ -510,6 +510,23 @@ pub fn strip_case_markers(text: &str) -> String {
     out
 }
 
+/// Markers whose parameter is a timestamp the client prints as a date or time.
+const TIMESTAMP_MARKERS: [&str; 13] = [
+    MARKER_DATE_YEAR,
+    MARKER_DATE_MONTH,
+    MARKER_DATE_DAY,
+    MARKER_DATE_HOUR,
+    MARKER_DATE_MINUTE,
+    MARKER_DATE_SECOND,
+    MARKER_DATE_MONTH_PADDED,
+    MARKER_DATE_DAY_PADDED,
+    MARKER_DATE_HOUR_PADDED,
+    MARKER_DATE_MINUTE_UNPADDED,
+    MARKER_DATE_SECOND_UNPADDED,
+    MARKER_EARTH_TIME,
+    MARKER_VANA_TIME,
+];
+
 /// The markers whose `:param` indexes the message-parameter bank a TALKNUM
 /// packet carries in `num[]`. [`MARKER_CHOCOBO_NAME`] is excluded because its
 /// parameter selects a *name* the packet carries as a string, and
@@ -868,6 +885,12 @@ impl StringDat {
         Some(param_slots_of(&self.text(index)?))
     }
 
+    /// The `num[]` slots entry `index` reads as a timestamp: its date and
+    /// time codes. `None` when the index is out of range.
+    pub fn timestamp_slots(&self, index: usize) -> Option<u32> {
+        Some(marker_slots(&self.text(index)?, &TIMESTAMP_MARKERS))
+    }
+
     /// Whether entry `index` carries a `7F` code the decoder leaves as an
     /// `{Auto:N}` marker and that is not a prompt. Such a code can read a
     /// message parameter this decoder does not model (`7F B4` prints the
@@ -1030,6 +1053,10 @@ fn auto_code_has_operand(kind: u8) -> bool {
 /// The `num[]` slots `text` substitutes. Reads the rendered markers, so the mask
 /// reflects exactly what the line prints.
 fn param_slots_of(text: &str) -> u32 {
+    marker_slots(text, &NUM_PARAM_MARKERS)
+}
+
+fn marker_slots(text: &str, markers: &[&str]) -> u32 {
     let mut mask = 0u32;
     for tail in text.split('{').skip(1) {
         let Some(body) = tail.split('}').next() else {
@@ -1038,7 +1065,7 @@ fn param_slots_of(text: &str) -> u32 {
         let Some((name, param)) = body.split_once(':') else {
             continue;
         };
-        if !NUM_PARAM_MARKERS.contains(&name) {
+        if !markers.contains(&name) {
             continue;
         }
         // A marker can carry a second field after its parameter index.
