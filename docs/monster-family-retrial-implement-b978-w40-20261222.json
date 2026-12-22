@@ -12,6 +12,7 @@
   "1820": "matched: body gone within 1 s (Kuluu earlier), plate same second",
   "1839": "matched: body gone within 1 s (Kuluu earlier), plate same second",
   "2678": "matched: idle, melee, death",
-  "2674": "idle and death pose agree; rows already matched"
+  "2674": "idle and death pose agree; rows already matched",
+  "1074": "matched: idle, battle stance, gh00/gh10 death and removal"
  }
 }
