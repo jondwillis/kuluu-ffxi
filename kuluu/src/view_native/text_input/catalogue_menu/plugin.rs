@@ -38,6 +38,9 @@ impl Plugin for MagicMenuPlugin {
             .init_resource::<CatalogueCategoryMemory>()
             .add_message::<ProviderMenuAction>()
             .add_message::<CatalogueSortRequested>();
+        // The spell refusal writes command feedback; the message type must
+        // exist even when the feedback presenter is omitted.
+        app.add_message::<crate::view_native::command_feedback::CommandFeedbackEmitted>();
         add_sort_navigation(app);
         app.world_mut()
             .resource_mut::<MenuProviders>()
