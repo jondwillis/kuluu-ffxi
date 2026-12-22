@@ -31,3 +31,6 @@ ffxi-vocab = { path = "../ffxi-vocab" }
 serde = { workspace = true }
 tracing = { workspace = true }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
+
+[dev-dependencies]
+ffxi-dat = { path = "../ffxi-dat", features = ["test-support"] }

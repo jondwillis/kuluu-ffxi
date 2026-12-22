@@ -1,0 +1,17 @@
+{
+ "title": "Full Map party cases: another map region, Trust members, party rows (kuluu-next-rvly.43)",
+ "actor": "implement-b978-w40",
+ "date": "2026-12-22",
+ "identity": {
+  "reference": "build/reference-november baseline, game 30261102_0, --timing, 1280x720",
+  "kuluu": "main 20c10a67e, baseline menu profile, 2560x1440",
+  "server": "local LSB slot 3 (synthetic provider copy), Surveythrr on the reference, Surveythrn on Kuluu",
+  "frames": "artifacts/implement-b978-w40/p/"
+ },
+ "cases": {
+  "another_map_region": "Tavnazian Safehold (26). !pos 0 -23 30 26 is map 2 and !pos 0 -2 -8 26 is map 3, about 38 yalms apart, both loaded. Observer on map 2, member on map 3 and the reverse. Control with both on map 2: both clients list the member and draw its square. Across regions the reference lists no member: Markers opens on the personal slot page and draws no square. Kuluu lists the member and draws the square. The plain Map shows no member dot in either.",
+  "party_rows": "Both clients on map 2: one row with the blue square and name, then nine empty pills without beads. The reference cuts the name to 'Surveyth...'; Kuluu prints 'Surveythrr'.",
+  "trust": "West Ronfaure, each character with its own Shantotto Trust: both clients keep the plain Map clear and list Shantotto with the blue square under Markers, drawn at its position."
+ },
+ "golden": "none: menu_stack labels for the Markers list are null on the reference and absent on Kuluu."
+}

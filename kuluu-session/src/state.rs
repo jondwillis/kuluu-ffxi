@@ -838,6 +838,8 @@ pub struct SessionState {
     /// Empty slots remain distinct from unknown reception and MISCDATA icon data.
     #[serde(default)]
     pub received_self_status_effects: Option<[Option<u16>; 32]>,
+    #[serde(default)]
+    pub party_status_effects: Vec<kuluu_snapshot::PartyStatusEffects>,
 
     /// Coherent CLISTATUS job context, independent from legacy job information.
     #[serde(default)]
@@ -2565,6 +2567,10 @@ impl SessionState {
         self.spell_recasts.take().is_some()
     }
 
+    fn clear_party_status_effects(&mut self) -> bool {
+        !std::mem::take(&mut self.party_status_effects).is_empty()
+    }
+
     fn clear_self_effect_receipt(&mut self) -> bool {
         self.received_self_status_effects.take().is_some()
     }
@@ -2688,6 +2694,7 @@ impl SessionState {
             | AgentEvent::PartyTableReset { .. }
             | AgentEvent::PartyMemberUpdated { .. }
             | AgentEvent::PartyGroupId { .. }
+            | AgentEvent::PartyStatusEffectsUpdated { .. }
             | AgentEvent::PartyMemberListRequested
             | AgentEvent::LinkshellMessage { .. }
             | AgentEvent::PartyMemberListResults { .. }
@@ -4047,6 +4054,12 @@ pub enum AgentEvent {
         item_no: u16,
         crystal: u16,
         materials: [u16; 8],
+    },
+
+    /// s2c 0x076: the status icons of the other members of the own party in
+    /// this zone. The list replaces the previous one.
+    PartyStatusEffectsUpdated {
+        members: Vec<kuluu_snapshot::PartyStatusEffects>,
     },
 }
 

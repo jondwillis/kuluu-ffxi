@@ -730,6 +730,50 @@ fn party_member(id: u32, name: &str, hp: u32) -> PartyMember {
 }
 
 #[test]
+fn party_status_effects_replace_and_clear_with_membership_and_zone() {
+    let effects = |ids: &[u32]| AgentEvent::PartyStatusEffectsUpdated {
+        members: ids
+            .iter()
+            .map(|&id| kuluu_snapshot::PartyStatusEffects {
+                id,
+                icons: vec![40],
+            })
+            .collect(),
+    };
+    let mut s = SessionState {
+        char_id: Some(42),
+        party: vec![
+            party_member(42, "Cleanup", 1500),
+            party_member(43, "Readability", 900),
+            party_member(44, "Scope", 900),
+        ],
+        ..Default::default()
+    };
+    assert!(s.apply_event(&effects(&[43, 44])));
+    assert!(!s.apply_event(&effects(&[43, 44])));
+    assert_eq!(s.party_status_effects.len(), 2);
+
+    let entry = |unique_no| ffxi_proto::decode::GroupTblEntry {
+        unique_no,
+        act_index: 1,
+        party_no: 0,
+        is_party_leader: false,
+        is_alliance_leader: false,
+        zone_no: 230,
+    };
+    assert!(s.apply_event(&AgentEvent::PartyTableReset {
+        members: vec![entry(42), entry(43)],
+    }));
+    assert_eq!(s.party_status_effects.len(), 1);
+    assert_eq!(s.party_status_effects[0].id, 43);
+
+    s.apply_event(&AgentEvent::Disconnected {
+        reason: String::new(),
+    });
+    assert!(s.party_status_effects.is_empty());
+}
+
+#[test]
 fn empty_party_roster_clears_membership_without_losing_self_stats() {
     let mut s = SessionState {
         char_id: Some(42),
@@ -3589,6 +3633,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ShopSellAppraisal { .. } => (),
         AgentEvent::ShopClosed { .. } => (),
         AgentEvent::StatusIconsUpdated { .. } => (),
+        AgentEvent::PartyStatusEffectsUpdated { .. } => (),
         AgentEvent::AbilityRecastsUpdated { .. } => (),
         AgentEvent::JobInfoUpdated { .. } => (),
         AgentEvent::MonstrosityRecordReceived { .. } => (),

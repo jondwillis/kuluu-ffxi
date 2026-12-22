@@ -1144,41 +1144,92 @@ fn refuse_check_with_window_open(outcome: &mut SlashOutcome, check_window_open: 
     }
 }
 
-/// While defeated the reference refuses `/heal`, `/ma` and say text with the
-/// unconscious line and sends nothing (kuluu-next-ewrr.1).
+/// The retail command words the reference refused when typed while K.O.
+/// Chat to the party, a tell, either linkshell, Unity and `/shutdown` ran; other
+/// words are not observed (artifacts/implement-b978-w38/chat/ko_commands.txt).
+const REFUSED_WHILE_UNCONSCIOUS: [&str; 24] = [
+    "anon",
+    "attack",
+    "check",
+    "checkname",
+    "checkparam",
+    "clock",
+    "decline",
+    "echo",
+    "emote",
+    "heal",
+    "help",
+    "join",
+    "logout",
+    "magic",
+    "map",
+    "names",
+    "random",
+    "say",
+    "search",
+    "shout",
+    "sit",
+    "target",
+    "yell",
+    "y",
+];
+
+/// The chat kinds the reference refuses while K.O., plain or typed.
+fn unconscious_refuses_chat(kind: u8) -> bool {
+    use ffxi_proto::map::chat_kind as k;
+    matches!(kind, k::SAY | k::SHOUT | k::YELL)
+}
+
+/// The long form of the retail command `line` types, if it is one.
+fn retail_command_word(
+    line: &str,
+    surface: &crate::view_native::command_surface::CommandSurface,
+) -> Option<String> {
+    use crate::view_native::command_surface::{classify, Surface};
+    let typed = classify(line)?;
+    matches!(typed.surface, Surface::Retail).then(|| surface.canonical(&typed.word).to_owned())
+}
+
+/// While defeated the reference refuses these commands and every emote with
+/// the unconscious line and sends nothing (kuluu-next-kzl3).
 fn refuse_command_outcomes(
     outcome: &mut SlashOutcome,
+    word: Option<&str>,
     scene_state: &SceneState,
     check_window_open: bool,
 ) {
     refuse_check_with_window_open(outcome, check_window_open);
-    refuse_while_unconscious(outcome, scene_state);
+    refuse_while_unconscious(outcome, word, scene_state);
 }
 
-fn refuse_while_unconscious(outcome: &mut SlashOutcome, scene_state: &SceneState) {
-    if kuluu_render::hud::death_prompt::is_dead(scene_state)
-        && matches!(
-            outcome,
-            SlashOutcome::Command(
-                AgentCommand::Heal { .. }
-                    | AgentCommand::Chat {
-                        kind: ffxi_proto::map::chat_kind::SAY,
-                        ..
-                    }
-                    | AgentCommand::Action {
-                        kind: kuluu_session::state::ActionKind::CastMagic { .. },
-                        ..
-                    }
-            )
-        )
-    {
+fn refuse_while_unconscious(
+    outcome: &mut SlashOutcome,
+    word: Option<&str>,
+    scene_state: &SceneState,
+) {
+    if !kuluu_render::hud::death_prompt::is_dead(scene_state) {
+        return;
+    }
+    let refused_word = word.is_some_and(|word| REFUSED_WHILE_UNCONSCIOUS.contains(&word));
+    let refused_outcome = match outcome {
+        SlashOutcome::Command(AgentCommand::Chat { kind, .. }) => unconscious_refuses_chat(*kind),
+        SlashOutcome::Command(
+            AgentCommand::Heal { .. }
+            | AgentCommand::Emote { .. }
+            | AgentCommand::Action {
+                kind: kuluu_session::state::ActionKind::CastMagic { .. },
+                ..
+            },
+        ) => true,
+        _ => false,
+    };
+    if refused_word || refused_outcome {
         *outcome = SlashOutcome::Feedback(unconscious_refusal());
     }
 }
 
-/// Sends plain chat text. While defeated the reference refuses say text with
-/// the unconscious line and sends nothing. The paired trial covered only
-/// say, so the other chat modes still send.
+/// Sends plain chat text. While defeated the reference refuses say, shout and
+/// yell text with the unconscious line and sends nothing.
 fn send_plain_chat(
     kind: u8,
     text: &str,
@@ -1186,9 +1237,7 @@ fn send_plain_chat(
     scene_state: &mut SceneState,
     slash_writers: &mut SlashWriters,
 ) {
-    if kind == ffxi_proto::map::chat_kind::SAY
-        && kuluu_render::hud::death_prompt::is_dead(scene_state)
-    {
+    if unconscious_refuses_chat(kind) && kuluu_render::hud::death_prompt::is_dead(scene_state) {
         slash_writers.feedback.write(
             crate::view_native::command_feedback::CommandFeedbackEmitted(unconscious_refusal()),
         );
@@ -1520,7 +1569,13 @@ fn apply_chat_action_in(
                     },
                 );
                 resolve_line_tokens(&mut outcome, trimmed, scene_state, target.id, slash_writers);
-                refuse_command_outcomes(&mut outcome, scene_state, slash_writers.check_target.open);
+                let word = retail_command_word(trimmed, &slash_writers.command_surface);
+                refuse_command_outcomes(
+                    &mut outcome,
+                    word.as_deref(),
+                    scene_state,
+                    slash_writers.check_target.open,
+                );
                 refuse_map_without_area(&mut outcome, slash_writers.map_cell.as_deref());
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
 
@@ -5436,4 +5491,63 @@ mod item_submission_tests;
 pub(crate) fn self_is_fishing(snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
     snapshot.self_fishing.is_some()
         || ffxi_proto::decode::animation::fishing_phase(snapshot.self_server_status).is_some()
+}
+
+#[cfg(test)]
+mod unconscious_tests {
+    use super::*;
+
+    fn defeated() -> SceneState {
+        let mut scene = SceneState::default();
+        scene.snapshot.self_char_id = Some(1);
+        scene.snapshot.party = vec![kuluu_snapshot::PartyMember {
+            id: 1,
+            act_index: 1,
+            name: None,
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct: 0,
+            mp_pct: 0,
+            zone_no: 0,
+            main_job: 1,
+            main_job_lv: 1,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            party_no: 0,
+            in_mog_house: false,
+        }];
+        scene
+    }
+
+    fn refused(word: &str, outcome: SlashOutcome) -> bool {
+        let mut outcome = outcome;
+        refuse_while_unconscious(&mut outcome, Some(word), &defeated());
+        matches!(outcome, SlashOutcome::Feedback(_))
+    }
+
+    #[test]
+    fn a_defeated_character_is_refused_the_observed_commands() {
+        let chat = |kind| {
+            SlashOutcome::Command(AgentCommand::Chat {
+                kind,
+                text: "hi".into(),
+            })
+        };
+        use ffxi_proto::map::chat_kind as k;
+        for word in ["echo", "clock", "check", "join", "random", "map", "logout"] {
+            assert!(refused(word, SlashOutcome::ClockQuery), "{word}");
+        }
+        assert!(refused("shout", chat(k::SHOUT)));
+        assert!(refused("yell", chat(k::YELL)));
+        for (word, kind) in [
+            ("party", k::PARTY),
+            ("linkshell", k::LINKSHELL),
+            ("unity", k::UNITY),
+        ] {
+            assert!(!refused(word, chat(kind)), "{word}");
+        }
+    }
 }

@@ -1141,6 +1141,11 @@ pub mod s2c {
     // subsequent GROUP_LIST (0x0DD) packets.
     pub const GROUP_TBL: u16 = 0x0C8;
 
+    // GP_SERV_COMMAND_GROUP_EFFECTS, vendor/server/src/map/packets/s2c/0x076_group_effects.h:
+    // the status icons of the other members of the recipient's party who are
+    // in its zone, [`crate::decode::GroupEffects`].
+    pub const GROUP_EFFECTS: u16 = 0x076;
+
     // GP_SERV_COMMAND_GROUP_SOLICIT_REQ, vendor/server/src/map/packets/s2c/0x0dc_group_solicit_req.h.
     // A party invitation: UniqueNo u32, ActIndex u16, AnonFlag u8, Kind u8,
     // sName[16] (the inviter's name) at body offset 8.
