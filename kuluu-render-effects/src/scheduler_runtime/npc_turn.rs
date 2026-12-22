@@ -1,4 +1,4 @@
-//! The turn routine an NPC plays when its heading changes (kuluu-next-1wdz). The model's
+//! The turn routine an NPC or mob plays when its heading changes (kuluu-next-1wdz). The model's
 //! `turn` directory holds `@tl0` (first half of `wlk?`, once, then `idl?`) and `@tr0` (second
 //! half). The reference picks one from the heading change in 0x00E direction bytes
 //! (256 per turn): a change of 33 to 127 steps plays `@tr0` (turning right), 128 to 223
@@ -21,7 +21,7 @@ pub fn turn_routine_for(old: u8, new: u8) -> Option<[u8; 4]> {
     }
 }
 
-/// Starts the turn routine of each tracked NPC whose heading changed since the last frame.
+/// Starts the turn routine of each tracked NPC or mob whose heading changed since the last frame.
 /// Needs [`SchedulerRuntimePlugin`]. The wasm build has no routine cache, so there the plugin
 /// does nothing.
 pub struct NpcTurnRoutinePlugin;
@@ -45,7 +45,13 @@ impl Plugin for NpcTurnRoutinePlugin {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-/// Compares each NPC's heading with the one seen last frame and starts the selected turn
+/// Whether `name` is one of the turn routines.
+pub(super) fn is_turn_routine(name: [u8; 4]) -> bool {
+    matches!(&name, b"@tl0" | b"@tr0")
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+/// Compares each NPC's and mob's heading with the one seen last frame and starts the selected turn
 /// routine. A first sighting has no old heading and starts nothing.
 pub fn dispatch_npc_turn_routines(
     scene: Res<kuluu_render_core::snapshot::SceneState>,
@@ -60,7 +66,10 @@ pub fn dispatch_npc_turn_routines(
 ) {
     let mut seen = HashSet::new();
     for wire in &scene.snapshot.entities {
-        if wire.kind != kuluu_snapshot::EntityKind::Npc {
+        if !matches!(
+            wire.kind,
+            kuluu_snapshot::EntityKind::Npc | kuluu_snapshot::EntityKind::Mob
+        ) {
             continue;
         }
         seen.insert(wire.id);

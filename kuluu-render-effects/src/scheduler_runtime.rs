@@ -1733,6 +1733,7 @@ pub fn dispatch_motion_stages(
         let stance_gates_waist = q_kind
             .get(ev.actor)
             .is_ok_and(|w| w.kind != kuluu_snapshot::EntityKind::Pc);
+        let turn_motion = npc_turn::is_turn_routine(ev.scheduler);
         for &child in children {
             if let Ok(mut actor) = q_actors.get_mut(child) {
                 actor.set_routine_stance_gates_waist(stance_gates_waist);
@@ -1756,6 +1757,8 @@ pub fn dispatch_motion_stages(
                     actor.begin_event_motion(clip, motion);
                 } else if corpse_motion {
                     actor.begin_corpse_motion(clip, motion);
+                } else if turn_motion {
+                    actor.begin_turn_motion(clip, motion);
                 } else {
                     actor.begin_completion_motion(clip, motion);
                 }

@@ -2320,6 +2320,9 @@ pub struct FfxiRenderActor {
     knockback: Option<KnockbackPlayback>,
 
     action: Option<ActionPlayback>,
+    /// The locomotion pick last seen that the model can play. A turn routine's clip ends when
+    /// the next one differs.
+    base_pick: Option<DatId>,
     event_idle: Option<DatId>,
     action_clips: Vec<SkeletonAnimation>,
 
@@ -2533,6 +2536,7 @@ impl FfxiRenderActor {
         self.last_clip = None;
         self.last_frame = 0.0;
         self.action = None;
+        self.base_pick = None;
         self.action_clips.clear();
         self.event_idle = None;
         self.rest_phase = RestPlayback::Inactive;
@@ -2927,6 +2931,16 @@ impl FfxiRenderActor {
         }
     }
 
+    /// Starts a Motion stage of a turn routine (`@tl0`, `@tr0`). The clip holds only while the
+    /// base pick stays the same: the next walk, run or stance pick the model can play replaces it
+    /// (docs/turn-routine-base-pick-20261221.json).
+    pub fn begin_turn_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        self.begin_completion_motion(clip_id, motion);
+        if let Some(action) = self.action.as_mut() {
+            action.yields_to_pick = true;
+        }
+    }
+
     /// Starts the final Motion stage of the `dead` routine. A dead actor keeps this clip as its
     /// idle after the stage ends, until another routine motion replaces it
     /// ([`actor_state::corpse_idle`]).
@@ -3114,6 +3128,7 @@ impl FfxiRenderActor {
             item_preparation: false,
             chain: [None; 2],
             elapsed: 0.0,
+            yields_to_pick: false,
         });
     }
 
@@ -3582,6 +3597,9 @@ struct ActionPlayback {
 
     /// Skeleton frames this action has run, which `chain` starts are measured on.
     elapsed: f32,
+
+    /// Whether a changed base pick ends this playback ([`FfxiRenderActor::begin_turn_motion`]).
+    yields_to_pick: bool,
 }
 
 /// One later Motion stage of a routine that plays several clips in a row.
@@ -4086,6 +4104,7 @@ pub fn make_render_actor(
         engage: EngageMachine::NotEngaged,
         knockback: None,
         action: None,
+        base_pick: None,
         event_idle: None,
         action_clips: Vec::new(),
         head_look: HeadLook::default(),
@@ -4934,6 +4953,7 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.rest_phase = RestPlayback::Inactive;
 
     actor.action = None;
+    actor.base_pick = None;
     actor.engage = EngageMachine::NotEngaged;
     actor.weapon_holds = WeaponHolds::default();
     actor.knockback = None;
@@ -8320,6 +8340,17 @@ pub fn tick_live_ffxi_actors(
                     incarnation: _entity.to_bits(),
                 })
             }).flatten();
+            // A server-paced actor that keeps its own placement takes only the gait from the speed
+            // filter. Flying and sliding bodies keep the wire-byte pick.
+            let filtered_gait = (!drives_from_self_input
+                && !matches!(actor.movement_type, MovementType::Flying | MovementType::Sliding))
+            .then(|| {
+                motion.presentations.gait(crate::npc_presentation_motion::ActorMotionIdentity {
+                    world_id: motion_id,
+                    incarnation: _entity.to_bits(),
+                })
+            })
+            .flatten();
             // Input-driven self and seen PCs pick walk or run from their motion speed and play the clip
             // at its rate (actor_motion::locomotion_for_motion_speed); mounted riders keep the defaults.
             let speed_locomotion = if drives_from_self_input {
@@ -8333,7 +8364,7 @@ pub fn tick_live_ffxi_actors(
             } else {
                 None
             };
-            let walking = if let Some(presentation) = presentation {
+            let walking = if let Some(presentation) = presentation.or(filtered_gait) {
                 presentation.gait == crate::npc_presentation_motion::LocomotionGait::Walk
             } else if drives_from_self_input {
                 match speed_locomotion {
@@ -8387,12 +8418,14 @@ pub fn tick_live_ffxi_actors(
 
             let moving_flag = if drives_from_self_input && !self_reactor_driven {
                 self_move_moving
+            } else if let Some(filtered) = filtered_gait {
+                filtered.gait != crate::npc_presentation_motion::LocomotionGait::Idle
             } else {
                 motion.is_moving(motion_id)
             };
             // Published rates use nominal animation frames; the sampler applies each DAT key rate.
             // Actors without that provider retain their existing wire-base playback policy.
-            let playback_rate = if let Some(presentation) = presentation {
+            let playback_rate = if let Some(presentation) = presentation.or(filtered_gait) {
                 presentation.playback_rate
             } else if let Some((_, rate)) = speed_locomotion.filter(|_| moving_flag) {
                 rate
@@ -8848,6 +8881,7 @@ pub fn dispatch_action_overlay(
                     item_preparation: action_kind == ffxi_proto::melee::CATEGORY_ITEM_START,
                     chain,
                     elapsed: 0.0,
+                    yields_to_pick: false,
 
                     clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                 });
@@ -14995,6 +15029,7 @@ mod pose_resolution_tests {
             item_preparation: true,
             chain: [None; 2],
             elapsed: 0.0,
+            yields_to_pick: false,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         });
@@ -15046,6 +15081,7 @@ mod pose_resolution_tests {
             item_preparation,
             chain: [None; 2],
             elapsed: 0.0,
+            yields_to_pick: false,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         };
@@ -17863,6 +17899,181 @@ mod pose_resolution_tests {
                 );
             }
         }
+    }
+
+    fn chased_mob_clip_starts(clips: &[&[u8; 4]], step_yps: f32) -> Vec<String> {
+        use crate::npc_presentation_adapter::NpcPresentationAdapterPlugin;
+        use crate::npc_presentation_motion::{
+            NpcPresentationMotionPlugin, NpcPresentationMotionSet,
+        };
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<combat_stance::RestStance>()
+            .init_resource::<combat_stance::WalkMode>()
+            .init_resource::<combat_stance::SelfMoveIntent>()
+            .init_resource::<combat_stance::EntityPrediction>()
+            .init_resource::<crate::cutscene_actor_state::CutsceneActorState>()
+            .init_resource::<FfxiSkinRegistry>()
+            .init_resource::<crate::scene::Target>()
+            .init_resource::<crate::scene::TrackedEntities>()
+            .insert_resource(combat_stance::MotionProbe::init())
+            .add_plugins((NpcPresentationMotionPlugin, NpcPresentationAdapterPlugin))
+            .add_systems(
+                Update,
+                (
+                    combat_stance::track_entity_motion_system,
+                    tick_live_ffxi_actors,
+                )
+                    .chain()
+                    .after(NpcPresentationMotionSet::Publish),
+            );
+        app.world_mut()
+            .resource_mut::<FfxiSkinRegistry>()
+            .alloc_skin();
+        let mob = kuluu_snapshot::Entity {
+            id: 1,
+            act_index: 1,
+            kind: kuluu_snapshot::EntityKind::Mob,
+            name: Some("Chaser".into()),
+            pos: Default::default(),
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 2,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 125,
+            speed_base: 50,
+            look: None,
+            animation: ffxi_proto::decode::animation::ATTACK,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+            name_vis: None,
+        };
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+            .upsert(&mob);
+        {
+            let mut scene = app
+                .world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::SceneState>();
+            scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
+            scene.snapshot.zone_generation = 1;
+            scene.snapshot.entities = vec![mob];
+            scene.dirty = true;
+        }
+        let mut actor = render_actor_stub(1);
+        actor.animations = Arc::new(
+            clips
+                .iter()
+                .map(|name| keyed_test_anim(name, 0, 100))
+                .collect(),
+        );
+        let root = app
+            .world_mut()
+            .spawn((
+                actor,
+                Transform::default(),
+                GlobalTransform::default(),
+                Visibility::Inherited,
+            ))
+            .id();
+        let wire = app
+            .world_mut()
+            .spawn((
+                kuluu_render_core::components::WorldEntity {
+                    id: 1,
+                    act_index: 1,
+                    kind: kuluu_snapshot::EntityKind::Mob,
+                },
+                Transform::default(),
+                FfxiRenderRoot(root),
+            ))
+            .id();
+        let mut starts: Vec<String> = Vec::new();
+        for frame in 0..180 {
+            let travelled = (frame.clamp(30, 51) - 30) as f32 * step_yps / 30.0;
+            app.world_mut()
+                .get_mut::<Transform>(wire)
+                .unwrap()
+                .translation
+                .x = travelled;
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(1.0 / 30.0));
+            app.update();
+            let actor = app.world().get::<FfxiRenderActor>(root).unwrap();
+            if let Some(animator) = actor.coordinator.animations[0].as_ref() {
+                if let Some(current) = animator.current_animation.as_ref() {
+                    let id = current.animation.id.as_str();
+                    if starts.last() != Some(&id) {
+                        starts.push(id);
+                    }
+                }
+            }
+        }
+        starts
+    }
+
+    #[test]
+    fn a_chasing_mob_picks_its_gait_from_motion_speed_not_the_speed_byte() {
+        let with_stance: &[&[u8; 4]] = &[b"idl0", b"wlk0", b"run0", b"btl0"];
+        assert_eq!(
+            chased_mob_clip_starts(with_stance, 5.0),
+            ["btl0", "wlk0", "run0", "wlk0", "btl0"]
+        );
+        assert_eq!(
+            chased_mob_clip_starts(with_stance, 2.0),
+            ["btl0", "wlk0", "btl0"]
+        );
+        let without_stance: &[&[u8; 4]] = &[b"idl0", b"wlk0", b"run0"];
+        let starts = chased_mob_clip_starts(without_stance, 5.0);
+        assert!(
+            starts.ends_with(&["wlk0".into(), "run0".into(), "wlk0".into()]),
+            "an engaged mob without a stance clip holds its closing walk: {starts:?}"
+        );
+    }
+
+    #[test]
+    fn a_changed_base_pick_replaces_a_turn_routine_clip() {
+        let mut actor = render_actor_stub(1);
+        actor.animations = Arc::new(vec![
+            keyed_test_anim(b"idl0", 0, 100),
+            keyed_test_anim(b"wlk0", 0, 100),
+            keyed_test_anim(b"run0", 0, 100),
+        ]);
+        let play = |actor: &mut FfxiRenderActor, pose| {
+            actor.inputs = inputs_for_pose(pose, true);
+            advance_actor_pose_standalone(actor, 1.0, None);
+            actor.current_clip_id().map(|id| id.as_str())
+        };
+        let turn = || CompletionMotion {
+            local_clips: &[],
+            duration_frames: 30.0,
+            max_loops: 1,
+            transition_in: HalfFrames::ZERO,
+            transition_out: HalfFrames::ZERO,
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        };
+
+        assert_eq!(play(&mut actor, PoseState::Walk).as_deref(), Some("wlk?"));
+        actor.begin_turn_motion(DatId::from_str("idl?"), turn());
+        assert_eq!(play(&mut actor, PoseState::Walk).as_deref(), Some("idl?"));
+        assert_eq!(play(&mut actor, PoseState::Run).as_deref(), Some("run?"));
+        assert_eq!(play(&mut actor, PoseState::Walk).as_deref(), Some("wlk?"));
+        assert_eq!(play(&mut actor, PoseState::Idle).as_deref(), Some("wlk?"));
+
+        // The missing stance clip is a failed pick, which replaces nothing.
+        actor.begin_turn_motion(DatId::from_str("idl?"), turn());
+        assert_eq!(play(&mut actor, PoseState::Idle).as_deref(), Some("idl?"));
+
+        // Another routine's Motion stage still owns the pose through a new pick.
+        actor.begin_completion_motion(DatId::from_str("idl?"), turn());
+        assert_eq!(play(&mut actor, PoseState::Run).as_deref(), Some("idl?"));
     }
 
     #[test]

@@ -31,13 +31,24 @@ impl PluginGroup for RemoteNpcMotionPlugins {
 
 /// Samples the observed thirty gameplay frames per second independently of host rendering.
 /// Each sampled frame supplies the two logical ticks observed in that baseline.
+///
+/// Every unmounted Mob, Pet and NPC gets its walk or run pick from the speed filter
+/// (docs/actor-swing-and-gait-rules-implement-b978-w6-20261221.json). Drawn placement and the pose
+/// clock move to the filter only for the arrival-timed branch ([`NpcArrivalTiming::handles`]).
 pub struct NpcPresentationAdapterPlugin;
 
 #[derive(Resource, Default)]
 struct FrameFeed {
     generation: Option<u64>,
     clock_units: u128,
-    actors: HashMap<u32, ActorMotionIdentity>,
+    actors: HashMap<u32, FedActor>,
+}
+
+struct FedActor {
+    identity: ActorMotionIdentity,
+    /// The filtered placement is drawn; otherwise only the gait is published.
+    placed: bool,
+    host_position: Vec3,
 }
 
 impl Plugin for NpcPresentationAdapterPlugin {
@@ -96,7 +107,7 @@ fn collect_frames(
 ) {
     let generation = scene.snapshot.zone_generation;
     let window = kuluu_render_gfx::dat_mzb::RemoteGroundWindow::for_zone(scene.snapshot.zone_id);
-    if scene.snapshot.stage != Stage::InZone || policy.is_none() {
+    if scene.snapshot.stage != Stage::InZone {
         if feed.generation.take().is_some() {
             inputs.write(NpcMotionInput::Reset {
                 zone_generation: generation,
@@ -120,7 +131,12 @@ fn collect_frames(
     feed.clock_units %= 1_000_000_000;
     let mut live = HashSet::new();
     for (world, transform, root, rotation, turn) in &wires {
-        if world.kind != kuluu_snapshot::EntityKind::Npc {
+        if !matches!(
+            world.kind,
+            kuluu_snapshot::EntityKind::Npc
+                | kuluu_snapshot::EntityKind::Mob
+                | kuluu_snapshot::EntityKind::Pet
+        ) {
             continue;
         }
         let Some(record) = table.get(world.id) else {
@@ -128,33 +144,66 @@ fn collect_frames(
         };
         let entity = &record.entity;
         if Some(world.id) == scene.snapshot.self_char_id
-            || !policy.as_ref().is_some_and(|policy| policy.handles(entity))
-            || entity.animation != ffxi_proto::decode::animation::NONE
-            || entity.bt_target_id != 0
             || entity.speed_base == 0
+            || entity.mount.is_some()
             || cutscene.is_touched(world.id)
-            || rotation.is_some()
-            || turn.is_some()
-            || !prediction
-                .by_id
-                .get(&world.id)
-                .is_some_and(|sample| sample.has_authored_npc_timing())
-            || !roots
-                .get(root.0)
-                .is_ok_and(|actor| actor.is_none_or(|actor| actor.prepared_motions().is_none()))
         {
             continue;
         }
+        let Ok(render_actor) = roots.get(root.0) else {
+            continue;
+        };
+        let placed = policy.as_ref().is_some_and(|policy| policy.handles(entity))
+            && entity.animation == ffxi_proto::decode::animation::NONE
+            && entity.bt_target_id == 0
+            && rotation.is_none()
+            && turn.is_none()
+            && render_actor.is_none_or(|actor| actor.prepared_motions().is_none())
+            && prediction
+                .by_id
+                .get(&world.id)
+                .is_some_and(|sample| sample.has_authored_npc_timing());
         let actor = ActorMotionIdentity {
             world_id: world.id,
             incarnation: root.0.to_bits(),
         };
         live.insert(world.id);
-        let fresh = feed.actors.get(&world.id) != Some(&actor);
-        if fresh {
-            if let Some(previous) = feed.actors.insert(world.id, actor) {
-                inputs.write(NpcMotionInput::Remove { actor: previous });
+        let previous = feed.actors.insert(
+            world.id,
+            FedActor {
+                identity: actor,
+                placed,
+                host_position: transform.translation,
+            },
+        );
+        let fresh = previous
+            .as_ref()
+            .is_none_or(|previous| previous.identity != actor || previous.placed != placed);
+        if let Some(previous) = previous.as_ref().filter(|_| fresh) {
+            inputs.write(NpcMotionInput::Remove {
+                actor: previous.identity,
+            });
+        }
+        let deadline = |frame: usize| {
+            (((frame + 1) as u128 * 1_000_000_000 - previous_clock_units) as f64 / 30_000_000_000.0)
+                as f32
+        };
+        let animation_base_speed = f32::from(entity.speed_base) * 0.1;
+        if !placed {
+            let from = previous
+                .filter(|_| !fresh)
+                .map_or(transform.translation, |previous| previous.host_position);
+            for frame in 0..frames.max(usize::from(fresh)) {
+                let fraction = (deadline(frame) / time.delta_secs().max(1e-4)).clamp(0.0, 1.0);
+                inputs.write(NpcMotionInput::Gait {
+                    zone_generation: generation,
+                    actor,
+                    arrival_position: from.lerp(transform.translation, fraction),
+                    game_ticks: 2.0,
+                    animation_base_speed,
+                });
             }
+            continue;
         }
         let heading = prediction.by_id[&world.id].rendered_heading_rad;
         let trajectory = trajectories
@@ -177,10 +226,8 @@ fn collect_frames(
         let uses_trajectory = sample_position(time.delta_secs().max(1e-4))
             .is_some_and(|endpoint| endpoint.distance(transform.translation) < 0.0001);
         for frame in 0..frames.max(usize::from(fresh)) {
-            let deadline = (((frame + 1) as u128 * 1_000_000_000 - previous_clock_units) as f64
-                / 30_000_000_000.0) as f32;
             let arrival_position = if uses_trajectory && frames > 0 {
-                sample_position(deadline).unwrap_or(transform.translation)
+                sample_position(deadline(frame)).unwrap_or(transform.translation)
             } else {
                 transform.translation
             };
@@ -189,16 +236,18 @@ fn collect_frames(
                 actor,
                 arrival_position,
                 game_ticks: 2.0,
-                animation_base_speed: f32::from(entity.speed_base) * 0.1,
+                animation_base_speed,
                 heading_radians: heading,
             });
         }
     }
-    feed.actors.retain(|id, actor| {
+    feed.actors.retain(|id, fed| {
         if live.contains(id) {
             true
         } else {
-            inputs.write(NpcMotionInput::Remove { actor: *actor });
+            inputs.write(NpcMotionInput::Remove {
+                actor: fed.identity,
+            });
             false
         }
     });
@@ -669,7 +718,16 @@ mod tests {
         let mut actor = crate::ffxi_actor_render::render_actor_stub(1);
         actor.enable_prepared_motion().unwrap();
         app.world_mut().entity_mut(root).insert(actor);
-        app.update();
+        step(&mut app, wire, 0.55, 1.0 / 30.0);
+        assert!(app
+            .world()
+            .resource::<EntityMotion>()
+            .presentations
+            .gait(ActorMotionIdentity {
+                world_id: 1,
+                incarnation: root.to_bits(),
+            })
+            .is_some());
         assert!(app.world().get::<ActorVisualPosition>(wire).is_none());
         assert_eq!(
             app.world().get::<Transform>(root).unwrap().translation,

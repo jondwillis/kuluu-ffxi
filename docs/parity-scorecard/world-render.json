@@ -10316,9 +10316,8 @@
    "identity": "november",
    "scenario": "Monster family h_ho (model 2449) (group 602): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
-   "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same small red standing figure in both. The reference plays wlk0 only (37 s), Kuluu idl0 only, same pose. Class: humanoid.",
-   "reason_class": null
+   "evidence": "docs/actor-turn-routine-retrial-implement-b978-w14-20261221.json | Kuluu 2bc59d149, reference pin 4cb22de1 game 30261102_0, synmob local slot 1 (synthetic provider, not LSB-produced behaviour), paired motion_trace --timing, implement-b978-w14 2026-12-21",
+   "reason": "Re-trial paired 2026-12-21 with mob turns enabled: same small figure; both clients play wlk0 run0 and hold wlk0."
   },
   {
    "family": "world-render",
@@ -10336,9 +10335,8 @@
    "identity": "november",
    "scenario": "Monster family rouj (model 90) (group 56): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
-   "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same grey-green robed standing figure in both; idl0 in both. Class: humanoid.",
-   "reason_class": null
+   "evidence": "docs/actor-turn-routine-retrial-implement-b978-w14-20261221.json | Kuluu 2bc59d149, reference pin 4cb22de1 game 30261102_0, synmob local slot 1 (synthetic provider, not LSB-produced behaviour), paired motion_trace --timing, implement-b978-w14 2026-12-21",
+   "reason": "Re-trial paired 2026-12-21 with mob turns enabled: same figure; both clients hold wlk0 or idl0 after the approach, by leg."
   },
   {
    "family": "world-render",
@@ -11047,9 +11045,8 @@
    "identity": "november",
    "scenario": "Monster family tyun (model 98) (group 58): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w288 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same figure in blue and tan in both; the reference plays wlk0 only, Kuluu idl0 only, same pose.",
-   "reason_class": null
+   "evidence": "docs/actor-turn-routine-retrial-implement-b978-w14-20261221.json | Kuluu 2bc59d149, reference pin 4cb22de1 game 30261102_0, synmob local slot 1 (synthetic provider, not LSB-produced behaviour), paired motion_trace --timing, implement-b978-w14 2026-12-21",
+   "reason": "Re-trial paired 2026-12-21 with mob turns enabled: same figure; both clients play wlk0 run0 and hold wlk0."
   },
   {
    "family": "world-render",
@@ -11067,9 +11064,8 @@
    "identity": "november",
    "scenario": "Monster family fuji (model 106) (group 61): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w288 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same figure in a green dress in both; the reference trace records no clip start, Kuluu plays idl0.",
-   "reason_class": null
+   "evidence": "docs/actor-turn-routine-retrial-implement-b978-w14-20261221.json | Kuluu 2bc59d149, reference pin 4cb22de1 game 30261102_0, synmob local slot 1 (synthetic provider, not LSB-produced behaviour), paired motion_trace --timing, implement-b978-w14 2026-12-21",
+   "reason": "Re-trial paired 2026-12-21 with mob turns enabled: same figure in a green dress; both play wlk0 run0; Kuluu holds wlk0, the reference wlk0 or idl0 by leg."
   },
   {
    "family": "world-render",
