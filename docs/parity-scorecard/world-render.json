@@ -593,9 +593,9 @@
    "scenario": "Escha portals: idle Eschan Portal and Undulating Confluence effects",
    "status": "different",
    "bead": "kuluu-next-f6s0.20.8",
-   "evidence": "docs/transport-paired-observations-20261128.json case ruaun-first-touch; artifacts/survey-8409-f/cases/ru/01-first-touch, ru/03-droplet-pickup",
+   "evidence": "artifacts/survey-8409-f/cases/ru 00-arrive, 02-first-touch, 03-droplet-pickup, 03b, 04-droplet-duplicate, 05-portal-droplet r.png; Kuluu bae5dd50b artifacts/implement-1462-w57/ru-portal_kuluu.png and artifacts/implement-1462-w57/ru-orb-sheet.png (2026-12-22, --timing)",
    "identity": "november",
-   "reason": "Reference draws a luminous flare (portal) and a swirling green orb (Confluence); Kuluu draws a black quad with a blue gradient and no Confluence.",
+   "reason": "Fixed: the portal draws a gold flare with rainbow rim and no black quad or dark backdrop, and the Confluence draws the green swirl with a red core. Still differs: Kuluu draws long magenta beams across the Confluence (a diagonal shaft and a horizontal streak) in all 7 stills; the 3 reference stills of the Confluence show none.",
    "reason_class": "needs-fix"
   },
   {
