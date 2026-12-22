@@ -1122,6 +1122,8 @@ impl OrdinaryEmission {
 // The window is checked against the pre-update age, and its end is exclusive. The countdown
 // drains only while strictly negative. Each update's drain also stops when a budget, which
 // starts at the full window and loses one period per burst, reaches the pre-update age.
+// The reference ages in whole ticks, so a burst due on the window's last frame is judged at the
+// tick boundary at or before it. A fractional frame step would add a burst there.
 fn advance_ordinary_emission(g: &mut LiveGenerator, pre_age: f32, frames: f32) {
     let window = g.emit_window_frames;
     if g.stopped || pre_age >= window {
@@ -1133,16 +1135,20 @@ fn advance_ordinary_emission(g: &mut LiveGenerator, pre_age: f32, frames: f32) {
         return;
     };
     clock.sample_rate((pre_age / window).min(1.0));
+    let tick = frames.round().clamp(1.0, ORDINARY_COUNTDOWN_CAP_FRAMES);
+    let mut due = pre_age + clock.countdown;
     clock.countdown -= frames.min(ORDINARY_COUNTDOWN_CAP_FRAMES);
     let mut budget = window;
     while clock.countdown < 0.0 {
         // A culled update skips its bursts but still advances the countdown and budget.
-        if !g.emit_culled {
+        let reference_age = (due.round() / tick).floor() * tick;
+        if !g.emit_culled && reference_age < window {
             for _ in 0..=clock.count {
                 emit_ordinary(g);
             }
         }
         clock.countdown += clock.period;
+        due += clock.period;
         budget -= clock.period;
         if budget <= pre_age {
             break;
