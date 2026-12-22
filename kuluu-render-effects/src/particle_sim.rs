@@ -1042,7 +1042,7 @@ struct OrdinaryEmission {
 // docs/item-use-rate-track-observations.json rate_contract.
 #[derive(Clone)]
 struct RateControl {
-    /// Resolved in the generator's directory, then the item tier's file-wide keyframes.
+    /// Resolved in the generator's directory, then the tier's file-wide keyframes.
     /// `None` when neither holds the track.
     curve: Option<KeyFrameTrack>,
     /// The clone replaces the authored initial value with the source encoded count.
@@ -1064,15 +1064,14 @@ const ORDINARY_EXPIRY_REMAINING_FRAMES: f32 = 1.0;
 impl OrdinaryEmission {
     /// The qualified policy for a scheduled routine stage, or `None` to keep the legacy policy.
     /// It takes ordinary resource ancestry, a zero source clock, and fixed positive life and
-    /// period. A rate track also needs the item's own tier (`item_tier`): the rate contract
-    /// covers item task graph stages only.
+    /// period. `tier` holds the generator and its rate track.
     /// docs/routine-stage-emission-window-observations-20261222.json
     fn for_scheduled_stage(
         def: &ParticleGeneratorDef,
         name: [u8; 4],
         def_dir: [u8; 4],
         duration_frames: u16,
-        item_tier: Option<&ActionAssets>,
+        tier: &ActionAssets,
     ) -> Option<Self> {
         use ffxi_dat::particle_gen::ParticleResourceScope;
         let qualified = def.resource_scope == ParticleResourceScope::Ordinary
@@ -1089,13 +1088,13 @@ impl OrdinaryEmission {
             && def.immediate_generator.is_none()
             && def
                 .rate_track
-                .is_none_or(|r| item_tier.is_some() && r.qualified && r.selector == 0);
+                .is_none_or(|r| r.qualified && r.selector == 0);
         qualified.then(|| OrdinaryEmission {
             countdown: def.source_clock.countdown,
             period: def.frames_per_emission,
             count: def.particles_per_emission,
             rate: def.rate_track.map(|r| RateControl {
-                curve: item_tier.and_then(|tier| tier.keyframe(def_dir, &r.track).cloned()),
+                curve: tier.keyframe(def_dir, &r.track).cloned(),
                 initial: def.particles_per_emission as f32,
             }),
         })
@@ -1131,7 +1130,10 @@ impl OrdinaryEmission {
         self.period = interval as f32 + 1.0;
         self.count =
             ((sampled * (1.0 / RATE_FRAMES_PER_SECOND)).trunc() as i64 as u32) & RATE_COUNT_MASK;
-        self.countdown = self.countdown.min(interval as f32);
+        // The reference counts whole frames, so a fraction above the interval is not a longer wait.
+        if self.countdown.floor() > interval as f32 {
+            self.countdown = interval as f32;
+        }
     }
 }
 
@@ -2664,7 +2666,8 @@ pub fn spawn_particle_generators(
             &mut mats,
         );
 
-        // Scheduled stages select the original ordinary clock; the item tier also qualifies rate tracks.
+        // Scheduled stages select the original ordinary clock; an item task graph stage has a
+        // longer window.
         let item_tier = local_assets.filter(|local| {
             std::ptr::eq(*local, assets)
                 && q_scheds
@@ -2673,7 +2676,7 @@ pub fn spawn_particle_generators(
         });
         let duration = ev.stage.stage.duration_u16();
         let ordinary =
-            OrdinaryEmission::for_scheduled_stage(&def, gen_id, def_dir, duration, item_tier);
+            OrdinaryEmission::for_scheduled_stage(&def, gen_id, def_dir, duration, assets);
         // A zero-duration stage (hit1's g01x) emits exactly the primed first burst — the
         // flash — and stops; its particles live out their own max_life.
         let mut generator = LiveGenerator {
@@ -4387,30 +4390,30 @@ fn brighten_wrapping(rgb: Vec3, step: u8) -> Vec3 {
 }
 
 /// Section-1 0x04: each update re-derives the emission period and count from the rate curve at
-/// the generator's life progress (elapsed over the emit window; 0 without a window). A positive
-/// rate also pulls the pending wait down to the new period field (the period less one frame),
-/// and the clamp runs before the frame's wait is spent, so while the curve holds, emissions
-/// come every `field` frames. A rate of zero or less parks the wait at 32767 frames, so
-/// nothing emits until the curve rises again. Observed in FFXiMain.dll reference-november
-/// Setup handler 0x10049a10 and the generator update that follows it (0x1004a67c).
-fn apply_emission_rate(g: &mut LiveGenerator) {
+/// the generator's life progress before the update. At progress 0, which is the whole life of a
+/// generator without a window, the authored period and count hold. A positive rate also pulls a
+/// longer pending wait down to the new period. A rate of zero or less parks the wait at 32767
+/// frames, so nothing emits until the curve rises again
+/// (docs/item-use-rate-track-observations.json, rate_contract and unscheduled_generators).
+fn apply_emission_rate(g: &mut LiveGenerator, pre_age: f32) {
     const PARKED_WAIT_FRAMES: f32 = 32767.0;
     let Some(track) = g.tracks.emission_rate.as_ref() else {
         return;
     };
     let progress = if g.emit_window_frames > 0.0 {
-        (g.age_frames / g.emit_window_frames).min(1.0)
+        (pre_age / g.emit_window_frames).min(1.0)
     } else {
         0.0
     };
+    if progress <= 0.0 {
+        return;
+    }
+    let wait = g.def.frames_per_emission - g.emit_accum;
     match ffxi_dat::particle_gen::emission_from_rate(track.sample(progress)) {
         Some((frames_per_emission, particles_per_emission)) => {
             g.def.frames_per_emission = frames_per_emission;
             g.def.particles_per_emission = particles_per_emission;
-            // Kuluu counts the wait up to the period; a wait of at most the field is an
-            // accumulator of at least one frame.
-            let period_field = frames_per_emission - 1.0;
-            g.emit_accum = g.emit_accum.max(frames_per_emission - period_field);
+            g.emit_accum = frames_per_emission - wait.min(frames_per_emission);
         }
         None => g.emit_accum = g.def.frames_per_emission - PARKED_WAIT_FRAMES,
     }
@@ -4437,7 +4440,7 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
 
     // An ordinary item clock samples its own rate track in `advance_ordinary_emission`.
     if matches!(g.emission, EmissionClock::Legacy) {
-        apply_emission_rate(g);
+        apply_emission_rate(g, pre_age);
     }
 
     // research/xim: a maxLifeSpan of 0 marks a singleton — emit one particle once.
@@ -11192,7 +11195,7 @@ mod tests {
             curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             points: vec![(0.0, 0.0), (0.5, 0.0), (0.5001, 25.0), (1.0, 25.0)],
         });
-        for _ in 0..60 {
+        for _ in 0..61 {
             advance(&mut g, 1.0);
         }
         assert!(g.particles.is_empty(), "a zero rate parks emission");
@@ -11207,11 +11210,9 @@ mod tests {
         for _ in 0..40 {
             advance(&mut g, 1.0);
         }
-        // The per-update clamp holds the wait at the period field (2), so one particle every
-        // 2 frames, not every 3.
         assert!(
-            (19..=21).contains(&(g.particles.len() - before)),
-            "about twenty particles in 40 frames: {}",
+            (13..=14).contains(&(g.particles.len() - before)),
+            "one particle every 3 frames for 40 frames: {}",
             g.particles.len() - before
         );
     }
