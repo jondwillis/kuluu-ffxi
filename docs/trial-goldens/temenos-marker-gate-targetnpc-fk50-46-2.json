@@ -1,0 +1,14 @@
+{
+ "name": "temenos-marker-gate-targetnpc-fk50-46-2",
+ "specs": [
+  "target.id"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Transcribed, not recorded by pair_drive golden: the reference value comes from the w103 observation (docs/lock-bundle-ak76-paired-observations-w103-20261203.json temenos-marker-gate). Setup: zone 37, !pos 587.5 0.5 64 37, inject marker-gate-0x00e-std-2423-s2, -s3 or -s7 (synthetic provider), then /targetnpc. The reference selects the Temenos Furnace at all three. Kuluu main 20c10a67e passes at s2 and s3 and fails at s7 (selects ??? 16929269).",
+ "recorded_at": 1796256000,
+ "ref": {
+  "target.id": 16929280
+ },
+ "ref_missing": []
+}
