@@ -99,6 +99,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         received_self_login_form: s.received_self_login_form,
         received_clistatus_main_job: s.received_clistatus_main_job,
         received_self_status_effects: s.received_self_status_effects,
+        party_status_effects: s.party_status_effects.clone(),
         received_clistatus_jobs: s.received_clistatus_jobs,
         ability_recasts_received: s.ability_recasts_received,
         self_chat_sources: s.self_chat_sources.clone(),

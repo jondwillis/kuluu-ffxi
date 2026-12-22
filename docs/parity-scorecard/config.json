@@ -626,12 +626,11 @@
   {
    "family": "config",
    "scenario": "Party Icon Display shows selected party member status icons",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.31",
    "identity": "november",
-   "evidence": "artifacts/survey-u66/misc3-on2.png; artifacts/survey-u66/misc3-direct-off.png; artifacts/survey-u66/direct-on-return.png; artifacts/survey-root-43/u66/k-misc3.png; artifacts/survey-root-43/u66/k-direct-on-target.png; kuluu-next-vxne.20; docs/party-two-client-paired-observations-20261201.json case party_icon_display (pi1, pi3, pi4)",
-   "reason_class": "needs-fix",
-   "reason": "Paired November selected-member trial: direct reference Config ON/OFF/ON shows, hides and restores the lower-left member name and Protect icon while self and party/target HUD remain. Kuluu is ON and selects the affected member but shows no panel. Kuluu member-effect receipt is unverified and tracked separately by kuluu-next-vxne.30. Re-observed 2026-12-01 survey-485f-w16 with a Kuluu-led and reference-led pair: reference panel shows with F2 on the member and /statusparty off hides it; Kuluu shows no panel with Shell on the targeted member, and /statusparty off only prints the disabled line."
+   "evidence": "artifacts/implement-b978-w41/party-panel/s2_ref.png; artifacts/implement-b978-w41/party-panel/s2_kuluu.png; artifacts/implement-b978-w41/party-panel/h1_ref.png; artifacts/implement-b978-w41/party-panel/h1_kuluu.png",
+   "reason": "F2 on the party peer shows its name and effect icons beside the compass and clock in both clients; icons follow gains and wear-off. Kuluu f4e520a58, reference pin 4cb22de game 30261102_0 baseline, pair Surveythrr/Surveythrn, shared server, 2026-12-22."
   },
   {
    "family": "config",
@@ -976,22 +975,20 @@
   {
    "family": "config",
    "scenario": "Party Icon Display: /statusparty off/on lines, self-target has no panel, and wear-off drops the peer panel icon",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.31",
-   "evidence": "artifacts/survey-e1c4-xh/ (summary.json); 2026-12-01 survey-e1c4-xh pair sv2, reference pin 4cb22de, game 30261102_0, baseline, xi-trial. ref/c1-c12.png, kul/m1-m4.png; artifacts/survey-e1c4-xx/ (ref/t4.png, ref/u12.png, ref/tr1-tr14.png; kul/k1.png, k3.png, k4.png, k5.png); pair sv5ref1114/sv5nat1114 Surveyfivr/Surveyfivn zone 230, ref 4cb22de game 30261102_0 baseline, Kuluu main minimal-ui 30 FPS, xi-trial, survey-e1c4-xx 2026-12-01",
-   "reason_class": "needs-fix",
-   "reason": "Reference: targeting a party peer with Protect or Regen opens a lower-left panel with the name and status icons; targeting self shows no panel. '/statusparty off' prints 'Party member status icons are disabled.' and removes the panel; on prints '... enabled.' At expiry 'X's Protect effect wears off.' (mode 191) and the icon drops. Kuluu shows a lower-left name label with no icons, and /statusparty did not change it (sent as a tell because a target was set). Needs-fix: icons and the command are missing. Re-trial 2026-12-01 (survey-e1c4-xx): through the real chat entry Kuluu prints both /statusparty lines (k3, k5), but the lower-left label stays with no icons (k1 after Protect on the peer; reference t4 shows the Protect icon), and OFF does not remove it.",
+   "evidence": "artifacts/implement-b978-w41/party-panel/off_ref.png; artifacts/implement-b978-w41/party-panel/off_kuluu.png; artifacts/implement-b978-w41/party-panel/self2_ref.png; artifacts/implement-b978-w41/party-panel/self2_kuluu.png; artifacts/implement-b978-w41/party-panel/h3_ref.png; artifacts/implement-b978-w41/party-panel/h3_kuluu.png; artifacts/implement-b978-w41/party-panel/h4_ref.png; artifacts/implement-b978-w41/party-panel/h4_kuluu.png",
+   "reason": "Both print the disabled and enabled lines and hide and restore the panel, show no panel on a self target, and drop the Haste icon at wear-off. Kuluu f4e520a58, reference pin 4cb22de game 30261102_0 baseline, pair Surveythrr/Surveythrn, shared server, 2026-12-22.",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Party Icon Display: targeting a trust shows no member panel",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.31",
-   "evidence": "artifacts/survey-e1c4-xx/ (ref/t4.png, ref/u12.png, ref/tr1-tr14.png; kul/k1.png, k3.png, k4.png, k5.png); pair sv5ref1114/sv5nat1114 Surveyfivr/Surveyfivn zone 230, ref 4cb22de game 30261102_0 baseline, Kuluu main minimal-ui 30 FPS, xi-trial, survey-e1c4-xx 2026-12-01",
-   "reason_class": "needs-fix",
+   "evidence": "artifacts/implement-b978-w41/party-panel/t1_ref.png; artifacts/implement-b978-w41/party-panel/t1_kuluu.png",
    "identity": "november",
-   "reason": "Reference: targeting the trust Shantotto in the party shows no lower-left member panel (tr frames), as the static rule excludes trusts, alter egos and fellows. Kuluu shows a 'Shantotto' name label for the targeted trust, even with the option OFF (k3)."
+   "reason": "F3 holds the Trust Shantotto in West Ronfaure and neither client draws a lower-left panel. Kuluu f4e520a58, reference pin 4cb22de game 30261102_0 baseline, pair Surveythrr/Surveythrn, shared server, 2026-12-22."
   },
   {
    "family": "config",
@@ -1144,21 +1141,19 @@
   {
    "family": "config",
    "scenario": "Party Icon Display ON, OFF and ON again with a held peer target: the lower-left member panel with the peer's effect icons appears, hides and returns",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.31",
-   "evidence": "docs/party-two-client-paired-observations-20261201.json case party_icon_display_peer_panel (p2, p3_off_tgt, p4); ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 99a9334a (repo 943662a0, executable built by another session) minimal-ui 30 FPS baseline menus; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w33/",
-   "reason_class": "needs-fix",
-   "reason": "Reference ON shows the peer panel with Protect and Refresh icons, OFF removes it and ON restores it. Kuluu draws only a name label (Shadecheck) at the lower left in all three states and no icons. Config help lines match.",
+   "evidence": "docs/party-two-client-paired-observations-20261201.json case party_icon_display_peer_panel; artifacts/implement-b978-w41/party-panel/s2_ref.png; artifacts/implement-b978-w41/party-panel/off_ref.png; artifacts/implement-b978-w41/party-panel/c_off_kuluu.png; artifacts/implement-b978-w41/party-panel/c_on_kuluu.png",
+   "reason": "Kuluu Config > Misc. 3 OFF hides the panel with the peer held and ON restores name and icons, as the stored reference case party_icon_display_peer_panel; the reference was also re-seen ON and OFF through /statusparty. Kuluu f4e520a58, reference pin 4cb22de game 30261102_0 baseline, pair Surveythrr/Surveythrn, shared server, 2026-12-22.",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Party Icon Display peer panel draws no timer digits on the peer's icons while an effect has 14 to 6 s left",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.31",
-   "evidence": "docs/party-two-client-paired-observations-20261201.json case party_icon_display_peer_panel (p6_4 to p6_7, p7_0 to p7_6); ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 99a9334a (repo 943662a0, executable built by another session) minimal-ui 30 FPS baseline menus; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w33/",
-   "reason_class": "needs-fix",
-   "reason": "Reference peer panel shows icons without digits at about 14, 12, 9 and 6 s remaining; Kuluu draws no peer icons. The Kuluu panel, once added, must not draw timer digits on peer icons.",
+   "evidence": "artifacts/implement-b978-w41/party-panel/h2_ref.png; artifacts/implement-b978-w41/party-panel/h2_kuluu.png; artifacts/implement-b978-w41/party-panel/h3_ref.png; artifacts/implement-b978-w41/party-panel/h3_kuluu.png",
+   "reason": "Peer Haste icon in the panel carries no digits in either client through its last 16 to 6 s. Kuluu f4e520a58, reference pin 4cb22de game 30261102_0 baseline, pair Surveythrr/Surveythrn, shared server, 2026-12-22.",
    "identity": "november"
   },
   {
