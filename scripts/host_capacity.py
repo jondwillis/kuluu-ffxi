@@ -73,9 +73,12 @@ EX_TEMPFAIL = 75
 # The reference used 0.25 cores at 15 FPS and 0.47 with --timing, peaked at 0.5 to 0.7, and held 300 MB.
 # One budget covers both rates: a --timing pair ran at 1.02 cores.
 # Earlier, at 30 FPS: the Mac mini (M1) at load 19 to 41 ran Kuluu at 0.97 to 1.59 cores (2026-12-02).
+# A headless Kuluu partner draws nothing. On the Mac mini, 2026-12-22, debug build, alone on the shared server:
+# 34 MB footprint, 71 MB peak resident memory, and 0.003 cores. The budget leaves room for a crowded zone.
 COST = {
     "kuluu": {"cpu": 0.8, "memory_mb": 2300},
     "reference": {"cpu": 0.3, "memory_mb": 300},
+    "headless": {"cpu": 0.05, "memory_mb": 200},
 }
 # A client admitted `age` seconds ago still counts as pending by the share exp(-age / RAMP_S).
 # The minute-long idle window, and the 1-minute load in the fallback, show a new client over about this time.
@@ -91,6 +94,7 @@ HISTORY_S = 180.0
 CPU_HISTORY = "cpu-ticks.history"  # not *.json: registered_clients reads those as launch records
 # A kept copy may carry any suffix (kuluu-bin, kuluu_post, kuluu-w77-x); the runners always launch it with `play`.
 KULUU_ARGS = re.compile(r"(^|/)kuluu[\w.-]*(\s|$).*\splay(\s|$)")
+HEADLESS_ARGS = re.compile(r"\s--headless(\s|$)")
 REFERENCE_ARGS = re.compile(r"/Final Fantasy XI\.app/Contents/MacOS/Final Fantasy XI(\s|$)")
 REGISTERED_GRACE_S = 120
 ADMISSIONS = "admissions.jsonl"
@@ -283,7 +287,7 @@ def running_clients():
         if REFERENCE_ARGS.search(args):
             clients[int(pid)] = "reference"
         elif KULUU_ARGS.search(args):
-            clients[int(pid)] = "kuluu"
+            clients[int(pid)] = "headless" if HEADLESS_ARGS.search(args) else "kuluu"
     return clients
 
 
@@ -320,6 +324,15 @@ def alive(pid):
     return True
 
 
+def stored(record):
+    """The on-disk form of an admission record.
+
+    Every worktree shares the registry, and a copy of this script without the headless kind fails on it.
+    The file therefore keeps `kuluu` as the kind and marks the partner with a flag.
+    """
+    return {**record, "kind": "kuluu", "headless": True} if record["kind"] == "headless" else record
+
+
 def registered_clients(directory):
     """Read admitted launches: pid → record. Records of exited processes are removed."""
     records = {}
@@ -333,6 +346,8 @@ def registered_clients(directory):
         if not alive(pid):
             path.unlink(missing_ok=True)
             continue
+        if entry.pop("headless", False):
+            entry["kind"] = "headless"
         records[pid] = entry
     return records
 
@@ -450,7 +465,7 @@ def measure(directory=None, prune=False):
     clients = {pid: entry.get("kind", "kuluu") for pid, entry in records.items()
                if now - entry.get("at", 0) <= REGISTERED_GRACE_S}
     clients.update(running_clients())
-    counts = {"kuluu": 0, "reference": 0}
+    counts = dict.fromkeys(COST, 0)
     for kind in clients.values():
         counts[kind] += 1
     client_cpu = sum(COST[kind]["cpu"] * count for kind, count in counts.items())
@@ -519,10 +534,10 @@ def finishes_pair(state, kind, actor):
     """True when `actor` runs exactly one client, and it is of the other kind.
 
     Without this, a build that starts between the two launches of a paired worker could strand its pair.
-    A second client of the same kind, or a third client, gets no exemption.
+    A second client of the same kind, or a third client, gets no exemption. Headless partners do not count.
     """
-    kinds = state.get("actors", {}).get(actor, []) if actor else []
-    return len(kinds) == 1 and kinds[0] != kind
+    kinds = [entry for entry in state.get("actors", {}).get(actor, []) if entry != "headless"] if actor else []
+    return kind != "headless" and len(kinds) == 1 and kinds[0] != kind
 
 
 def decision(state, kind, actor=""):
@@ -629,7 +644,7 @@ def admit(kind, *, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, environ
             if reason is None:
                 record = {"pid": os.getpid(), "kind": kind, "at": time.time(),
                           "actor": environment.get("BEADS_ACTOR", "")}
-                (directory / f"{os.getpid()}.json").write_text(json.dumps(record))
+                (directory / f"{os.getpid()}.json").write_text(json.dumps(stored(record)))
                 log_admission(directory, record, state, rule)
                 _timing("admit", time.monotonic() - started, environment, kind=kind, rule=rule)
                 print(f"host capacity: {kind} admitted by the {rule} rule after "
@@ -658,7 +673,7 @@ def adopt(pid, kind, environment=os.environ):
     with locked(directory):
         (directory / f"{os.getpid()}.json").unlink(missing_ok=True)
         record = {"pid": pid, "kind": kind, "at": time.time(), "actor": environment.get("BEADS_ACTOR", "")}
-        (directory / f"{pid}.json").write_text(json.dumps(record))
+        (directory / f"{pid}.json").write_text(json.dumps(stored(record)))
 
 
 def wait_for_build(*, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, environment=os.environ, niced=True):
@@ -854,7 +869,8 @@ def summary(state):
         if state.get("yielding_cores", 0.0) >= 0.05:
             cpu += f", plus {state['yielding_cores']:g} that niced builds yield"
         cpu += f", reserve {state.get('idle_reserve', 0.0):g}"
-    return (f"Host capacity: {state['clients']['kuluu']} Kuluu + {state['clients']['reference']} reference clients; "
+    return (f"Host capacity: {state['clients']['kuluu']} Kuluu + {state['clients']['reference']} reference clients"
+            + (f" + {state['clients']['headless']} headless" if state['clients'].get('headless') else "") + "; "
             f"load {state['load1']}{recent} on {state['cpus']} CPUs ({cpu}); available memory {memory} "
             f"(reserve {state['reserve_mb'] / 1024:.1f} GiB). Room for {paired_slots(state)} more paired worker(s)."
             + (f" Reserved: {reservation_text(state)}." if state.get("reservations") else "")

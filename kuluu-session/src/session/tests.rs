@@ -3333,6 +3333,7 @@ fn event_0x033_extracts_strings_and_data() {
     data[0..4].copy_from_slice(&100u32.to_le_bytes());
     data[4..6].copy_from_slice(&1u16.to_le_bytes());
     data[6..8].copy_from_slice(&50u16.to_le_bytes());
+    data[10..12].copy_from_slice(&8u16.to_le_bytes());
 
     data[12..16].copy_from_slice(b"Selh");
 
@@ -3347,6 +3348,17 @@ fn event_0x033_extracts_strings_and_data() {
     assert_eq!(d.nums[0], 100);
     assert_eq!(d.nums[1], 200);
     assert_eq!(d.nums[2], 0);
+}
+
+#[test]
+fn event_0x033_copies_numbers_only_with_mode_bit_3() {
+    let mut data = vec![0u8; 108];
+    data[76..80].copy_from_slice(&100i32.to_le_bytes());
+    for (mode, first) in [(0u16, 0), (0x0001, 0), (0x0008, 100), (0x0009, 100)] {
+        data[10..12].copy_from_slice(&mode.to_le_bytes());
+        let d = decode_event_0x033(&data).expect("decoded");
+        assert_eq!(d.nums[0], first, "mode {mode:#x}");
+    }
 }
 
 #[test]
