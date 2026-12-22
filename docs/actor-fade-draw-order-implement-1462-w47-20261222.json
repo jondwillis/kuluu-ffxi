@@ -1,0 +1,147 @@
+{
+ "id": "actor-fade-draw-order-implement-1462-w47-20261222",
+ "date": "2026-12-22",
+ "worker": "implement-1462-w47",
+ "bead": "kuluu-next-fk50.177",
+ "kind": "Implementation specification from static reference reading, stored paired frames and Kuluu source reading",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "image_read": "reference/xi-on-anything/generated/FFXiMain.unpacked.dll (2026-11-02 build) and its generated/all tree, sha256 prefix 9ffe724c",
+  "kuluu_source_read": "main b7a4231fe",
+  "host": "Mac mini",
+  "clients_launched": "none"
+ },
+ "answer": "The reference draws a fading actor opaque into an off-screen colour target, against the scene depth buffer, then blends the finished image over the scene as one full-screen quad. Kuluu already imitates this with depth-only siblings drawn first. The siblings are removed when a routine colour reaches alpha 0 and are not made again, so every fade that rises from alpha 0 draws without them.",
+ "candidates": {
+  "depth write stays on in a blended draw": "rejected",
+  "depth-only pass first": "rejected for the reference; it is the Kuluu approximation",
+  "fixed part order with culling": "rejected",
+  "whole-actor composite": "confirmed"
+ },
+ "reference_rule": {
+  "observed_in_code": [
+   "Actor draw 0x100cbde0 multiplies the actor fades into one alpha byte, 128 for opaque, and passes one colour word to the skeleton draw 0x1002b6e0 (call sites 0x100ccdc1 and 0x100ccdf5).",
+   "Alpha byte 0: the skeleton draw returns before any part draws (test at 0x1002b8ef).",
+   "The composite colour keeps the alpha byte and sets RGB to 0x80 (0x1002b901).",
+   "Composite begin 0x1001d240: alpha byte exactly 0x80 with no forced-composite flag draws straight to the scene. Any other value sets the off-screen colour surface as render target, together with the depth surface already bound for the scene (0x10009e20, SetRenderTarget at 0x10009f57).",
+   "It then clears colour only, to 0 with alpha 0 (Clear flags 1, 0x100096b0). Scene depth is not cleared.",
+   "Part states set by 0x1002b6e0 before the part loop: ZENABLE 1, ZWRITEENABLE 1, ALPHAFUNC GREATER, ALPHAREF 0x45, ALPHABLENDENABLE 0. The states are the same for an opaque and a fading actor.",
+   "Part loop 0x1002c360 draws every model of the actor in list order into that one target. It reads no fade value and does no sort.",
+   "Composite end 0x1001d350 restores the scene target.",
+   "Composite quad 0x1001d3b0: one screen-size triangle strip of two triangles, pre-transformed, textured with the off-screen surface. ZENABLE 0, ZWRITEENABLE 0, ALPHABLENDENABLE 1, SRCBLEND SRCALPHA, DESTBLEND INVSRCALPHA, ALPHAREF 0, ALPHAFUNC GREATER. Stage 0 colour and alpha are both MODULATE2X of texture and diffuse; stage 1 is disabled."
+  ],
+  "consequences": [
+   "Self-occlusion is resolved by ordinary depth testing before any blending, so only the nearest surface of the actor shows. Part order does not matter for the result, except between coplanar surfaces.",
+   "The fading actor writes scene depth. The Kuluu depth siblings do the same, so this is agreement. docs/actor-arrival.md calls it a difference; that sentence needs correcting."
+  ],
+  "shared_by": "All fades reach this through the one alpha byte: the zone-in and visibility ramp (actor +0x664), near-camera proximity (+0x59c) and the routine colour. The draw code has no separate path for one of them.",
+  "earlier_live_evidence": "docs/actor-arrival.md: draw logs of 15 arrival frames show 54 opaque part draws into an intermediate surface, then a source-alpha quad. The static reading agrees."
+ },
+ "paired_frames": {
+  "source": "artifacts/implement-1462-w45/fx/fx1/sck (kuluu commit e51b761df); seconds from Enter",
+  "kuluu_fade_out": "3.42, 3.58 and 3.70: the back of the head and body only. Correct.",
+  "kuluu_fade_in": "5.30 to 5.59: the face, the chest and the front of the trousers. Wrong, also at almost full opacity (5.59).",
+  "kuluu_settled": "5.71: the back again.",
+  "reference_fade_in": "5.21 and 5.29: the back only.",
+  "reading": "The same actor, camera and material are right on the way out and wrong on the way in. A wrong render state would spoil both. This fits the missing siblings after alpha 0.",
+  "not_a_defect": "The Moogle stands behind the player and shows through the half-faded body in both clients."
+ },
+ "kuluu_cause": {
+  "path": "kuluu-render-actors/src/actor_arrival.rs. RoutineActorColour (opcodes 0x29 and 0x2A) is carried by WholeActorFade of kind Routine.",
+  "steps": [
+   "begin_whole_actor_fade gives each part the blended FfxiSkinnedMaterial (AlphaMode::Blend, no depth write, no culling) and a depth-only sibling (WholeActorFadeDepth, FfxiSkinnedMaterial::depth_only).",
+   "pin_whole_actor_fade_sort puts the siblings of an actor first in Transparent3d, and all its parts at one anchor distance.",
+   "tick_whole_actor_fade despawns the siblings while WholeActorFade::invisible is true. A routine colour at alpha 0 makes it true.",
+   "When the colour rises again the same component goes on. Nothing spawns the siblings, so the parts blend in spawn order and the last one wins.",
+   "At alpha 128 the fade ends and the parts return to the masked, depth-writing material."
+  ],
+  "part_order": "Face and hair come from the face file, which loads first; the equipment slots follow. Each model and texture pair is its own part. With the depth draw present the order has no effect.",
+  "materials_and_shaders": "skinned_ffxi_material.rs, skinned_ffxi.wesl and skinned_ffxi_prepass.wesl need no change. The camera prepass does not include blended parts and is not involved.",
+  "already_fixed_on_main": "No. 2bc16d0cc (same day) removes the composite once a colour settles neutral, which only bounds the time the fault shows. e51b761df contains it and still shows the fault."
+ },
+ "change": {
+  "file": "kuluu-render-actors/src/actor_arrival.rs, tick_whole_actor_fade",
+  "rule": "A fade that draws must have one depth sibling for each part. If the actor is not invisible this frame and a WholeActorFadePart has no WholeActorFadeDepth child, insert the current WholeActorFade again with its elapsed time and kind unchanged. The Discard and Insert observers then rebuild the composite, as the release of a Withheld fade already does.",
+  "keep": "Despawning the siblings while the actor is invisible, so it hides nothing behind it. Tests in corpse_fade.rs and actor_arrival.rs assert this.",
+  "doc": "Correct the scene-depth sentence in docs/actor-arrival.md.",
+  "out_of_scope": "A real off-screen target (kuluu-next-r2sp). It would also remove double blending of coplanar surfaces."
+ },
+ "other_fades": [
+  {
+   "fade": "Spawn, look change, zone-in",
+   "path": "WholeActorFade Arrival or Withheld",
+   "state": "correct; the release reinserts the component"
+  },
+  {
+   "fade": "Special spawn built at alpha 0 (RoutineActorColour::transparent, avatars)",
+   "path": "Arrival, then Routine",
+   "state": "same fault by source: the fade begins invisible, so no sibling is ever made"
+  },
+  {
+   "fade": "Any routine that sets an actor to alpha 0 and back (job change; warp and pop routines that do so)",
+   "path": "Routine",
+   "state": "same fault"
+  },
+  {
+   "fade": "Invisible (translucent ActorVisibility)",
+   "path": "Routine through ActorVisibility",
+   "state": "correct alone; same fault if a routine colour passes alpha 0 meanwhile"
+  },
+  {
+   "fade": "Corpse",
+   "path": "Departure",
+   "state": "correct; it only falls"
+  },
+  {
+   "fade": "Camera self fade, near-camera fade, event opcode 0x6C",
+   "path": "apply_self_body_fade with SelfFadeDepth",
+   "state": "correct; it makes the siblings again when opacity leaves 0. While a WholeActorFade runs, it relies on that fade's siblings, so the change covers it"
+  }
+ ],
+ "unit_tests": [
+  {
+   "name": "a routine fade in from alpha 0 draws depth again",
+   "setup": "two parts, settled opaque; colour [128,128,128,255] to [128,128,128,0] in 65 frames, then from its current value to [128,128,128,128] in 26 frames",
+   "expect": "partial fade-out frames: depth_draws equals parts. At alpha 0: depth_draws empty and gain DEPARTED_GAIN. First frame above alpha 0 and each later partial frame: depth_draws equals parts, one for each part. At fade-in frame 13: gain 0.5. After frame 26 and one more update: assert_opaque."
+  },
+  {
+   "name": "a special spawn fades in with depth",
+   "setup": "publish a look whose wire entity holds RoutineActorColour::transparent, then start a colour from alpha 0 to 128",
+   "expect": "no depth draws while alpha is 0; depth_draws equals parts on the first visible frame"
+  },
+  {
+   "name": "the rebuilt fade keeps its clock",
+   "setup": "an Arrival at elapsed 5/30 s whose colour leaves alpha 0",
+   "expect": "kind Arrival and elapsed not reset"
+  },
+  {
+   "name": "invisible actor through a routine colour",
+   "setup": "translucent ActorVisibility and a colour that goes 128, 0, 128",
+   "expect": "depth_draws equals parts after the return; the actor stays blended"
+  },
+  {
+   "name": "existing tests stay unchanged",
+   "expect": "corpse_fade: 0 depth draws after the fade. the_own_character_stays_undrawn_into_streaming_then_ramps passes."
+  }
+ ],
+ "check": {
+  "kind": "Kuluu only, against stored reference frames",
+  "steps": [
+   "Launch Kuluu with --timing, baseline profile, focal 350, own Mog House in zone 230, camera behind the player as in fx1.",
+   "Change Jobs, Main Job, pick a job with no look change. Capture the Kuluu window at about 20 fps for 8 s from Enter with scripts/capture_windows.py.",
+   "Compare the frames between 5.0 s and 5.7 s with artifacts/implement-1462-w45/fx/fx1/sck/ref at 5.21 s and 5.29 s."
+  ],
+  "pass": "At two or more partial opacities no face, chest or trouser front shows, and hair covers the head as in the reference.",
+  "rows": "No scorecard row names this fault. Add one under world-render: 'Routine colour fade-in from invisible shows only the near surfaces (job change, player from behind)', different and needs-fix, then score it from this check. The mog-house row 'Change Jobs: job-change effect (player hidden, bubbles, Moogle motion)' belongs to kuluu-next-fk50.139 and needs its other items too."
+ },
+ "inferred": [
+  "The off-screen surface size equals the scene target; read from the quad extents, not logged on this pin.",
+  "The special-spawn fault is from source only. No frame shows it."
+ ],
+ "unobserved": [
+  "A second composite quad runs first when a global display option is on (0x1001d6b6). Its use and visible effect are not traced.",
+  "Which routines other than job change pass alpha 0 and rise again was not surveyed in the DATs.",
+  "No Kuluu build was run."
+ ]
+}
