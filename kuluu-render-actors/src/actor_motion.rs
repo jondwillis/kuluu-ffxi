@@ -207,9 +207,7 @@ impl PreparedActorMotion {
     }
 }
 
-/// Upper bound on an actor motion speed; faster movement plays the run clip at most three times its
-/// authored rate.
-pub const MAX_MOTION_SPEED: f32 = 3.0;
+pub use crate::npc_presentation_motion::MAX_MOTION_SPEED;
 
 /// Motion speed of the input-driven local player, who moves at its packet speed.
 ///
