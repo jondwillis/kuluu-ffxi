@@ -162,6 +162,7 @@ fn ordinary_rows_replace_only_their_text_and_share_the_existing_surface_gate() {
                 page: MagicCategory::White.page(),
             }),
         ))
+        .init_resource::<CatalogueWindow>()
         .add_systems(Update, paint.after(MenuNavigationSet::Presentation));
     synthetic_art(&mut app);
     synthetic_cursor(&mut app);
@@ -927,6 +928,7 @@ fn rendered_row_icons_are_neutral_ordered_gated_and_separate_from_text_status() 
                 page: MagicCategory::White.page(),
             }),
         ))
+        .init_resource::<CatalogueWindow>()
         .add_systems(Update, paint.after(MenuNavigationSet::Presentation));
     synthetic_art(&mut app);
     synthetic_cursor(&mut app);

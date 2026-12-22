@@ -928,6 +928,15 @@
    "bead": "kuluu-next-lg9.11",
    "evidence": "docs/mouse-button-roles-keyboard-size-observations.md; artifacts/implement-1462-w9/leftclick.png artifacts/implement-1462-w9/l8.png",
    "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Scroll-bar grip drag pages the Magic list and the Help Desk primer list",
+   "status": "matched",
+   "reason": "Reference grip drags both lists and the cursor keeps its drawn row; Kuluu key-drive drags do the same. Kuluu implement-1462-w22, reference pin 4cb22de1, game 30261102_0, 2026-12-22.",
+   "bead": "kuluu-next-lg9.23",
+   "evidence": "artifacts/implement-1462-w22/kuluu-grip-magic.png",
+   "identity": "november"
   }
  ]
 }

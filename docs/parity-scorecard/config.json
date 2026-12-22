@@ -1762,11 +1762,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Log Multi-window Vertical: For Others 'HP/MP others lose' OFF in Window 1 and ON in Window 2 moves monster hits on another player to Window 2; its misses, Provoke and readies stay in Window 1",
-   "status": "different",
-   "bead": "kuluu-next-vxne.73",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.75",
    "reason_class": "needs-fix",
-   "reason": "Re-trial implement-1462-w17 2026-12-22: monster melee hits on another player now move to Window 2; its misses, Provoke and readies stay in Window 1, as the reference. Still differs: the monster TP-move lines ('uses <move>. X takes N points', category 11 message 185) get no log mode in Kuluu (battle_log_mode MODE_TABLE gate PcOrNpc) and stay in Window 1; the reference gives them mode 40.",
-   "evidence": "artifacts/implement-1462-w17/routeA.png, artifacts/implement-1462-w17/routeA.json; docs/config-chat-filters-paired-observations-w78-20261203.json case R1"
+   "reason": "Fresh Kuluu run: the monster TP-move line (185, mode 40) now moves to Window 2 with the melee hits; misses stay in Window 1, as the stored reference half. Kuluu implement-1462-w22 builds up to the lg9.23 commit, reference pin 4cb22de1, game 30261102_0, local server, 2026-12-22.",
+   "evidence": "artifacts/implement-1462-w22/kuluu-w2-monster-tp-routing.png"
   },
   {
    "family": "config",
@@ -1828,11 +1828,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Log Multi-window Vertical: For Others beneficial and detrimental rows OFF in Window 1 and ON in Window 2 move another player's casts, Protect gain and Petro Eyes lines to Window 2",
-   "status": "different",
-   "bead": "kuluu-next-vxne.14",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.74",
    "reason_class": "needs-fix",
-   "evidence": "docs/chat-routing-damage-party-w100-20261203.json (survey-f8a8-w100 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8/w100",
-   "reason": "Reference: the other player's starts-casting, hits, Protect gain, readies and Petro Eyes lines go to Window 2; recover and evade rows left ON stay in Window 1. Kuluu draws them in both windows."
+   "evidence": "artifacts/implement-1462-w22/kuluu-w2-others-routing.png",
+   "reason": "With For Others rows 2-5 and System rows 1-3 moved as in the reference run, starts-casting, Protect cast and gain, an inflicted status, readies and hits on another player draw in Window 2; the Cure lines stay in Window 1. Casts-started and readies lines follow the Battle Messages row. Kuluu implement-1462-w22 builds up to the lg9.23 commit, reference pin 4cb22de1, game 30261102_0, local server, 2026-12-22."
   },
   {
    "scenario": "Auto-Disconnect OFF never warns or disconnects",
@@ -2200,11 +2200,11 @@
   {
    "family": "config",
    "scenario": "Config > Misc.: Damage Display Both shows another non-party PC's Cure recovery popup and lines to the observer",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.61",
-   "evidence": "docs/config-damage-display-paired-observations-survey-67d9-p13-20261205.json (survey-67d9-p13; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug sha256 8113fa8c, HEAD ecd2122e)",
+   "evidence": "artifacts/implement-1462-w22/kuluu-other-cure-popup.png",
    "reason_class": "needs-fix",
-   "reason": "Reference observer sees a 33 popup over the other PC plus the recovery line. Kuluu observer sees the cast effect and the lines on the other PC but no popup. Same recovery-popup mechanism as the self case. | 2026-12-16 implement-ad37-w47: Kuluu Both observer, Cleanup self Cure (30 HP, mode 31 line printed): cast effect shows, no blue-white recovery popup over the other PC in 12 s at 6 fps (artifacts/implement-ad37-w47/phase4_both_cure). Still needs-fix; owner kuluu-next-vxne.61.",
+   "reason": "Both clients show the recovery popup over the other PC and the cast and recover lines; under Screen both drop the line and keep the popup. Kuluu implement-1462-w22 builds up to the lg9.23 commit, reference pin 4cb22de1, game 30261102_0, local server, 2026-12-22.",
    "identity": "november"
   },
   {
@@ -3280,11 +3280,11 @@
   {
    "family": "config",
    "scenario": "Config category list: Kuluu baseline profile lists an extra Graphics row below Advanced (15 rows against 14)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.58",
-   "evidence": "docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json; build/survey-8d0c-w66/shots/; reference 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08; chars Trialmr (ref) and Trialmk (Kuluu) on xi-trial, survey-8d0c-w66 (cfg_ref.png, cfg_kuluu.png)",
+   "evidence": "artifacts/implement-1462-w22/cfg_kul.png",
    "reason_class": "needs-fix",
-   "reason": "Reference lists Gameplay, Chat Filters, Font Colors, Windows, Log, Misc., Misc. 2, Misc. 3, Misc. 4, Effects, Mouse/Cam., Global, Gamepad, Advanced (14 rows). Kuluu adds Graphics after Advanced. The page has no reference counterpart, so the baseline profile must not show it.",
+   "reason": "Paired frames: both baseline lists have 14 rows ending in Advanced. The Graphics row is in the enhanced profile only. Kuluu implement-1462-w22 builds up to the lg9.23 commit, reference pin 4cb22de1, game 30261102_0, local server, 2026-12-22.",
    "identity": "november"
   },
   {
@@ -3440,6 +3440,15 @@
    "reason": "Both draw the Term Filter row disabled for about 2.5 s after any Enter on it (refused On, refused Display Name Only, or the applied Off): cursor option dark orange, others at half brightness with grey text, underline unchanged, Software Keyboard row unaffected. Kuluu disabled at 1.04 and 2.01 s, normal at 3.62 s; reference disabled through 2.36 s, normal by 2.74 s. Refused On and DNO print the two prohibited.txt lines and stay Off in both. Small residual inside tolerance: the reference also dims the cursor arrow.",
    "bead": "kuluu-next-vxne.67",
    "evidence": "artifacts/implement-846d-misc4-check (notes.json; Kuluu e1cf060d7 binary 6d594256, baseline, 2026-12-21); reference docs/config-misc4-term-filter-dim-observations-20261220.json (implement-846d-r31, pin 4cb22de, game 30261102_0); frames on-0.8s, on-1.8s, on-3.4s, dno-0.6s, 03-05; timing dimtime-on.json",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Damage Display Screen hides another non-party PC's Cure cast and recovery lines from the observer",
+   "status": "matched",
+   "reason": "Reference and Kuluu print no line for the other PC's Cure under Screen; Protect lines still print. Kuluu implement-1462-w22 builds up to the lg9.23 commit, reference pin 4cb22de1, game 30261102_0, local server, 2026-12-22.",
+   "bead": "kuluu-next-vxne.61",
+   "evidence": "docs/party-battle-modes-implement-1462-w22-20261222.json",
    "identity": "november"
   }
  ]

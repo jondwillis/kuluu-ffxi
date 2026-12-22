@@ -83,6 +83,7 @@ fn category_rows_keep_provider_identity_focus_and_source_lifetime() {
                     page: MenuPageId::ROOT,
                 }),
             ))
+            .init_resource::<CatalogueWindow>()
             .add_systems(Update, paint.after(MenuNavigationSet::Presentation));
         synthetic_art(&mut app);
         synthetic_cursor(&mut app);
@@ -580,6 +581,7 @@ fn empty_surface_tracks_completed_anchor_and_self_panel_without_reserving_chat()
                 page: MagicCategory::White.page(),
             }),
         ))
+        .init_resource::<CatalogueWindow>()
         .add_systems(Update, paint.after(MenuNavigationSet::Presentation));
     {
         let mut providers = app.world_mut().resource_mut::<MenuProviders>();
