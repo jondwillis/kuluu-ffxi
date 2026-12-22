@@ -10600,14 +10600,10 @@
   {
    "family": "world-render",
    "scenario": "Cirdas Caverns ground light step in the morning (6:30 to 7:30)",
-   "needs": [
-    "kuluu-next-fk50.176"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Same colour before and after in both clients. Kuluu steps between 6:46 and 6:49, the reference between 7:03 and 7:14.",
+   "status": "matched",
+   "reason": "Paired 2026-12-22 (implement-1462, Kuluu 9168ff50e, pin 4cb22de1): both clients step in the same sample between 7:04 and 7:07, and in the same evening sample near 17:16. Ground colours agree within 0.1 of 255 on both sides of each step. Kuluu now blends stored colour bytes with truncation and the multiplier apart, as the live reference record does.",
    "bead": "kuluu-next-fk50.176",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json | artifacts/implement-1462/shadow19/2437_near_ref.png and 2437_near_kuluu.png (Kuluu 2f89edce1, reference 4cb22de1, game 30261102_0)",
+   "evidence": "docs/weather-record-blend-paired-implement-1462-20261222.json | artifacts/implement-1462/light/morning270b",
    "identity": "november"
   },
   {
@@ -10620,6 +10616,48 @@
    "evidence": "docs/actor-prop-lantern-verified-position-implement-1462-w34-20261222.json | artifacts/implement-1462-w34/pair/g_1285_ref.png and g_1285_kuluu.png (reference 4cb22de1, game 30261102_0, Kuluu branch implement-1462-w29)",
    "identity": "november",
    "intent": "reference-defect"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone effect updater 0x48 distance fade: Northern San d'Oria fog sheets fg02 to fg06 fade in with camera distance as the reference does",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7.144",
+   "evidence": "docs/zone-231-fog-distance-band-paired-implement-1462-w38-20261222.json; artifacts/implement-1462-w38/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mog House: the Moogle casts no ground shadow",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.27",
+   "evidence": "Kuluu 127aafa14 (sha256 prefix 956b0c1a5e75e14b, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22): artifacts/implement-1462/batch/mh_aside-0.15_kuluu.png and mh_aside-0.5_kuluu.png against artifacts/implement-1462-w41/mh/aside2_ref.png; rule in docs/actor-ground-shadow-place-code-rule-implement-1462-w43-20261222.json: the flat quad lies under the carpet",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Moogle model 82 outdoors: ground shadow size",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.28",
+   "evidence": "Kuluu 127aafa14 (sha256 prefix 956b0c1a5e75e14b, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22): Festive Moogle (model 82) in the Port San d'Oria arcade, artifacts/implement-1462/batch/arcade0_kuluu.png against artifacts/implement-1462-w42/moogle/m2_ref.png, blob width compared with the body width because the focal differs; rule in docs/actor-ground-shadow-place-code-rule-implement-1462-w43-20261222.json: the place code of the floor decides, not the model",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Water rings around a character submerged to the neck: brightness",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the rings at the same place and size with about half the reference contrast.",
+   "bead": "kuluu-next-f6s0.29.25",
+   "evidence": "docs/water-shadow-fellow-paired-observations-implement-1462-w42-20261222.json (water_rings)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ground blob under NPCs in the Port San d'Oria Mog House arcade",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.28",
+   "evidence": "Kuluu 127aafa14 (sha256 prefix 956b0c1a5e75e14b, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22): artifacts/implement-1462/batch/arcade0_kuluu.png against artifacts/implement-1462-w42/moogle/m2_ref.png, blob width compared with the body width because the focal differs; rule in docs/actor-ground-shadow-place-code-rule-implement-1462-w43-20261222.json",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -10651,6 +10689,16 @@
    "reason": "Self-target popups sit at the same screen height in both clients, just under the name. The reference draws them over the player's head and body. Kuluu depth-tests them behind the player's own head: Miss! is half covered and a one-glyph 0 is fully hidden; damage 24 is partly covered.",
    "bead": "kuluu-next-w7r7",
    "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/velkk_death_spin_ref.jpg, artifacts/implement-b978-w40/frames/velkk_popup_behind_head_kuluu.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Eschan Portal #1 flare in Escha - Zi'Tah: round light with ring halo and no square backdrop",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the flare inside a hard-edged dark square; the reference draws a round flare with a ring halo.",
+   "bead": "kuluu-next-f6s0.20.41",
+   "evidence": "Paired on local LSB slot 3, Kuluu 20c10a67e (implement-b978-w40), pinned November reference, game 30261102_0; artifacts/implement-b978-w40/q/zitah_portal_quad_pair.png",
    "identity": "november"
   }
  ]

@@ -4447,6 +4447,12 @@ pub enum AgentCommand {
     /// range with message 88.
     RollDice,
 
+    /// c2s 0x01E: offer to join a party. The text already holds the target
+    /// suffix the reference adds.
+    Volunteer {
+        text: String,
+    },
+
     ReturnToHomePoint,
 
     SetFps {

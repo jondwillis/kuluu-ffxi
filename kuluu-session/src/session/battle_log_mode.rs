@@ -142,6 +142,11 @@ const MSG_STATUS_GAIN: u16 = 280;
 const MSG_OBTAINS_GIL: u16 = 565;
 /// "<target> obtains N tabs. (Total: M)" after a training regime.
 const MSG_OBTAINS_TABS: u16 = 566;
+/// "<caster> casts <spell> on <target>." with no result text, as Raise prints
+/// it. The reference logged it as mode 122 for the caster and for the target
+/// (artifacts/implement-b978-w38/chat/raise_reference.txt).
+const MSG_CASTS_ON: u16 = 309;
+const CASTS_ON_MODE: u8 = 122;
 /// "<caster> starts casting <spell> on <target>."
 const MSG_STARTS_CASTING: u16 = 327;
 /// "<entity> readies <skill>.", the start of a weapon skill.
@@ -707,6 +712,9 @@ pub(super) fn battle_log_mode(
         return None;
     }
     let on_self = target == self_id;
+    if message_num == MSG_CASTS_ON && (on_self || caster == self_id) {
+        return Some(CASTS_ON_MODE);
+    }
     if caster == self_id {
         match message_num {
             MSG_READIES => return Some(OWN_READIES_MODE),
@@ -868,9 +876,10 @@ pub(super) fn classify(
 
 /// Modes whose two rows the reference stores as one entry: outsiders, monsters,
 /// party members and lines on them.
-const JOINED_MODES: [u8; 16] = [
+const JOINED_MODES: [u8; 17] = [
     24,
     25,
+    28,
     32,
     35,
     THIRD_PARTY_HIT_MODE,
@@ -1020,6 +1029,11 @@ mod tests {
             assert_eq!(mode(m), Some(123));
         }
         assert_eq!(mode(MSG_ITEM_NO_USE_INVENTORY), Some(123));
+        assert_eq!(mode(MSG_CASTS_ON), Some(122));
+        assert_eq!(
+            battle_log_mode(MSG_CASTS_ON, ME, ME + 1, ME, &party, None),
+            Some(122)
+        );
     }
 
     #[test]
@@ -1745,14 +1759,25 @@ mod tests {
                 ChatChannel::GameMessage { log_mode: Some(20) }
             );
         }
-        // A monster's skill on the player keeps one line per row.
+        // A monster's skill on the player joins too, in mode 28
+        // (docs/monster-skill-log-entries-and-row-36-implement-1462-w43-20261222.json).
         let mut lines = vec![
             row("The Wild Rabbit uses Foot Kick."),
             row("Shadecheck takes 5 points of damage."),
         ];
         classify(&mut lines, MSG_SKILL_DAMAGE, MOB, ME, ME, &party, None);
         join_own_damage_entry(&mut lines, MSG_SKILL_DAMAGE);
-        assert_eq!(lines.len(), 2);
+        let [entry] = lines.as_slice() else {
+            panic!("one entry: {lines:?}");
+        };
+        assert_eq!(
+            entry.text,
+            "The Wild Rabbit uses Foot Kick.\nShadecheck takes 5 points of damage."
+        );
+        assert_eq!(
+            entry.channel,
+            ChatChannel::GameMessage { log_mode: Some(28) }
+        );
     }
 
     #[test]

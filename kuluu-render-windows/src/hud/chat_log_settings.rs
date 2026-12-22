@@ -148,6 +148,21 @@ pub const ROUTED_CHAT_CHANNELS: [ChatChannel; 8] = [
     ChatChannel::Unity,
 ];
 
+/// The log mode of the "<name> examines you." notice. It has no list row of
+/// its own: it goes where the Emotes row sends emotes
+/// (docs/logwindow-homepoint-weaponeffect-paired-observations-20261202.json).
+const EXAMINE_LOG_MODE: u8 = 208;
+
+/// The channel whose Log row routes a line of `channel`.
+fn routed_as(channel: ChatChannel) -> ChatChannel {
+    match channel {
+        ChatChannel::GameMessage {
+            log_mode: Some(EXAMINE_LOG_MODE),
+        } => ChatChannel::Emote,
+        other => other,
+    }
+}
+
 /// A set of log modes, one bit for each of the 256 mode numbers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct ModeSet([u64; 4]);
@@ -228,6 +243,7 @@ impl LogRoute {
     }
 
     pub fn shows(&self, channel: ChatChannel) -> bool {
+        let channel = routed_as(channel);
         if let Some(i) = ROUTED_CHAT_CHANNELS.iter().position(|c| *c == channel) {
             return self.chat & (1 << i) != 0;
         }

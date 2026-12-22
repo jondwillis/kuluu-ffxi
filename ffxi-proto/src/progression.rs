@@ -23,6 +23,11 @@ const MERIT_WORD: usize = 6;
 /// The reference's 0x063 type 2 carried 0x201E with EXP mode and 0xE01E with
 /// Limit Points mode: bits 15 and 14 follow the mode.
 const LIMIT_MODE_BIT: u16 = 0x8000;
+/// Set with experience at the level cap, and with Limit Points mode
+/// (vendor/server/src/map/packets/s2c/0x063_miscdata_merits.cpp).
+const EXP_CAPPED_BIT: u16 = 0x4000;
+/// Set at main job level 75 with the Limit Breaker key item.
+const CAN_USE_MERIT_BIT: u16 = 0x2000;
 const MAX_MERITS: usize = 8;
 const MERITS_BYTES: usize = 9;
 const ACCESS: usize = 4;
@@ -38,6 +43,9 @@ pub struct MeritBalances {
     pub max_merit_points: u8,
     /// True while Limit Points are earned in place of experience points.
     pub limit_mode: bool,
+    /// Experience is at the level cap, or Limit Points mode is on.
+    pub exp_capped: bool,
+    pub can_use_merit: bool,
 }
 
 impl MeritBalances {
@@ -55,6 +63,8 @@ impl MeritBalances {
             merit_points: (word & 0x7f) as u8,
             max_merit_points: body[MAX_MERITS],
             limit_mode: word & LIMIT_MODE_BIT != 0,
+            exp_capped: word & EXP_CAPPED_BIT != 0,
+            can_use_merit: word & CAN_USE_MERIT_BIT != 0,
         }))
     }
 }
@@ -213,6 +223,26 @@ mod tests {
         let exp = MeritBalances::decode(&body).unwrap().unwrap();
         assert!(!exp.limit_mode);
         assert_eq!(exp.merit_points, 30);
+    }
+
+    /// The words the paired runs read
+    /// (docs/status-gates-and-job-line-colour-paired-implement-1462-w38-20261222.json).
+    #[test]
+    fn merit_word_carries_the_cap_and_access_bits_apart() {
+        for (word, exp_capped, can_use_merit) in [
+            (0x001Eu16, false, false),
+            (0x201E, false, true),
+            (0x401E, true, false),
+            (0x601E, true, true),
+            (0xE01E, true, true),
+        ] {
+            let mut body = [0u8; 12];
+            body[0] = 2;
+            body[6..8].copy_from_slice(&word.to_le_bytes());
+            let merit = MeritBalances::decode(&body).unwrap().unwrap();
+            assert_eq!(merit.exp_capped, exp_capped, "{word:#06x}");
+            assert_eq!(merit.can_use_merit, can_use_merit, "{word:#06x}");
+        }
     }
 
     #[test]

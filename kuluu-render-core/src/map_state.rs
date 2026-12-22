@@ -155,6 +155,11 @@ impl MinimapState {
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct SelfFloorMapNumber(pub u8);
 
-/// The systems that write [`SelfFloorMapNumber`].
+/// The map number under each loaded party and alliance member, by server id, read as
+/// [`SelfFloorMapNumber`] is.
+#[derive(Resource, Debug, Clone, Default, PartialEq, Eq)]
+pub struct MemberFloorMapNumbers(pub std::collections::HashMap<u32, u8>);
+
+/// The systems that write [`SelfFloorMapNumber`] and [`MemberFloorMapNumbers`].
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
 pub struct SelfFloorMapNumberSet;

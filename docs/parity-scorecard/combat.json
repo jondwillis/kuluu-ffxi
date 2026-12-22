@@ -1435,12 +1435,11 @@
   {
    "family": "combat",
    "scenario": "Capture image with an equipped Soultrapper",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.45",
-   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "evidence": "artifacts/implement-1462-w36/soultrap_kuluu.png",
    "identity": "november",
-   "reason": "Reference prints 'uses a Soultrapper.' and 'has successfully recorded the target's image onto a soul plate.'; Kuluu /item sends nothing.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu uses the equipped ranged Soultrapper on a Forest Hare and prints both capture lines, as recorded for the reference (docs/solo-combat-paired-observations-20261128.json n01, n02). Kuluu checked on the implement-1462-w36 build, shared server, 2026-12-22."
   },
   {
    "family": "combat",
@@ -2301,21 +2300,19 @@
   {
    "family": "combat",
    "scenario": "Defeat: /echo while unconscious",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference refuses /echo while K.O. with 'You cannot use that command while unconscious.'; Kuluu prints the echo.",
+   "status": "matched",
+   "reason": "A typed /echo while K.O. prints the unconscious line in both clients.",
    "bead": "kuluu-next-kzl3",
-   "evidence": "artifacts/implement-b978-w38/ko.json : paired chat state, local server",
+   "evidence": "Reference pin 4cb22de and Kuluu 5819943b6, 2026-12-22, local server slot 1. artifacts/implement-b978-w38/chat/ko_commands.txt artifacts/implement-b978-w38/chat/ko_raise_kuluu.json",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Raise cast line: chat mode of 'casts Raise on'",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu, as target, logs the cast line with no mode; the reference, as caster, logs it on mode 122. The reference mode for the target's view is not observed yet.",
+   "status": "matched",
+   "reason": "Reference as target logs the cast line on mode 122; Kuluu as target logs mode 122.",
    "bead": "kuluu-next-4mp1",
-   "evidence": "artifacts/implement-b978-w38/raise.json : paired chat state, local server",
+   "evidence": "Kuluu 5819943b6, 2026-12-22, local server slot 1. artifacts/implement-b978-w38/chat/raise_reference.txt artifacts/implement-b978-w38/chat/ko_raise_kuluu.json",
    "identity": "november"
   }
  ]

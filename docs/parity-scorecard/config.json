@@ -908,11 +908,10 @@
   {
    "family": "config",
    "scenario": "Chat Language Filter ON masks profanity in received chat bodies with the sender name intact",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.37",
-   "evidence": "Live paired trial, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with the host patch scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 (private game namespace with Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference character Surveyfour (char 15) and Kuluu character Surveyfoun (char 16), both in Southern San d'Oria. Kuluu: target/debug/kuluu sha256 7ccd783d..6cf7 (repo HEAD 69dd08d2 at run time), saved profile with explicit Reference Minimum 30 FPS settings in an isolated HOME. survey-19ec-ud3 2026-12-03 (kuluu-next-udw2). Artifacts artifacts/survey-19ec-ud3/ (idle.log, agent1.events, agent.events, m1-m10.png, ref_end.png) and docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json. Reference receiver with the filter ON (default, verified in Config > Global, m5.png): Kuluu sender 'test fuck test' arrives as 'test ???? test' with the sender prefix intact on say, tell, emote, party and linkshell; the control 'test hello test' is unchanged on say, party and linkshell; shout or yell also masked (mode 10, the two lines were sent back to back and one arrived). Kuluu receiver with the filter at its default ON: the reference sender's 'test fuck test' shows unmasked on say, tell, emote and linkshell, and 'test fuck party' on party (agent socket chat_line events, artifacts/survey-19ec-ud3/agent1.events). Static rule: survey-485f-h11, docs/config-langfilter-autodisconnect-static-research-20261203.md. | Earlier evidence: original polcore.dll Viewer 1.18.00n (unpacked SHA-256 a92c9aa7..8f6b) and FFXiMain.retail.dll d809ebe3..8e7d48fb, game 30261102_0, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2; static research and Unicorn emulation by survey-485f-h11 2026-12-01 (spec in Bead comments on kuluu-next-vxne.9.5/9.4); Kuluu side from source read of main @ HEAD 2026-12-01 (kuluu/src/view_native/idle_disconnect.rs accept_input; chat_language_filter stored in kuluu-render/src/hud/config_page/pages/global.rs with no mask consumer). Pinned reference port stubs gamecore slots 1148 and 362/363 (reference-defect), so live paired trial waits on kuluu-next-udw2. Live paired trial 2026-12-03 (survey-19ec-hp1, kuluu-next-udw2): patched reference host (/Users/jon/src/xi-ref-idlemask, commit 74bae67, patch scripts/reference-patches/idle-activity-dic-mask.patch sha256 ccd9e868..dd849604, baseline profile, game 30261102_0, vulgar2.dic d0f945de...) as receiver with Chat Language Filter ON: a /tell 'test fuck test' from a Kuluu sender shows 'test ???? test' with the sender prefix intact and the control 'test hello test' unchanged; after selecting OFF the same tell shows 'test fuck test'. Kuluu self-tell with the filter default ON shows 'test fuck test' unmasked (agent socket chat_line). Artifacts artifacts/survey-19ec-hp1/ (r15.png, r16.png, idle.log). Say, shout, party and linkshell were not observed. | survey-4ce9-w51 2026-12-03 (fe921da4): masking needs the udw2 patch (idle-activity-dic-mask.patch, slots 362/363) AND vulgar2.dic in PlayOnlineViewer/data/dic; the plain pin never masks. Baseline for filter trials = patched build plus dictionary.",
-   "reason_class": "needs-fix",
-   "reason": "Reference masks the dictionary word in the body on every channel tried and keeps the sender name; Kuluu stores the option and applies no mask (no reader of chat_language_filter outside global.rs). Dictionary source stays undecided (installed vulgar2.dic at run time versus owned data). Bead kuluu-next-vxne.37.",
+   "evidence": "Kuluu 5819943b6 (implement-b978-w38), local server slot 1, 2026-12-22; lines injected with printToPlayer as 0x017 chat kinds. Reference half as recorded. artifacts/implement-b978-w38/chat/langfilter_kuluu_chat.json",
+   "reason": "Kuluu masks say, tell, emote, party and linkshell bodies with one ? for each letter and keeps the sender; the control line is unchanged.",
    "identity": "november"
   },
   {
@@ -1113,11 +1112,10 @@
    "family": "config",
    "identity": "november",
    "scenario": "Chat Filters 'Attacks by party' ON hides the party partner's hit lines for the observing member",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.20",
-   "reason_class": "needs-fix",
-   "reason": "Reference observer in a party of two: 'Attacks by party' ON hides the partner's hit line (mode 25), OFF shows it; monster lines against the party stay. Kuluu observer with 'Attacks by party' and 'Missed attacks by party' ON still shows the partner's hit lines. Re-trial survey-0a90-w13 2026-12-04 (Kuluu main a31086b7, exe sha256 b871e588, tree dirty from other sessions): no commit since the stored difference adds a consumer for this surface (chat_filter.rs battle_row_bit still maps only modes 20,21,25,26,28,29,32,33), so the stored paired result stands; no fresh two-client fight was run. Still different.",
-   "evidence": "survey-e1c4-yd 2026-12-01, pin 4cb22de, game 30261102_0, xi-trial; artifacts/survey-e1c4-yd/ref/log_on.json, log_off.json; artifacts/survey-e1c4-yd/kuluu/a2k.png, a4k.png, a5k.png"
+   "reason": "With Attacks and Missed attacks by party ON, every partner hit (25) and miss (26) line is hidden and the monster lines on the partner stay.",
+   "evidence": "Kuluu 5819943b6 (implement-b978-w38), pair with reference pin 4cb22de, local server slot 1, 2026-12-22. artifacts/implement-b978-w38/chat/party_attacks_kuluu.json"
   },
   {
    "family": "config",
@@ -1441,11 +1439,10 @@
   {
    "family": "config",
    "scenario": "'<name> examines you.' (mode 208) routes to Window 2 by default and follows the Window 2 Emotes row",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.20",
-   "evidence": "docs/logwindow-homepoint-weaponeffect-paired-observations-20261202.json cases.C0_default_routing, C2_window2_emotes_off_say_restored",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows the examine notice in Window 2 and hides it with Emotes OFF. Kuluu shows it in Window 1 and it ignores the Emotes row. Re-trial survey-0a90-w13 2026-12-04 (Kuluu main a31086b7, exe sha256 b871e588, tree dirty from other sessions): no commit since the stored difference adds a consumer for this surface (chat_filter.rs battle_row_bit still maps only modes 20,21,25,26,28,29,32,33), so the stored paired result stands; no fresh two-client fight was run. Still different.",
+   "evidence": "Kuluu 5819943b6 (implement-b978-w38), pair with reference pin 4cb22de, local server slot 1, 2026-12-22. artifacts/implement-b978-w38/chat/examine_window2.png artifacts/implement-b978-w38/chat/examine_emotes_off.png",
+   "reason": "The notice is drawn in Window 2 and leaves both windows with Window 2 Emotes OFF.",
    "identity": "november"
   },
   {
@@ -1469,11 +1466,10 @@
   {
    "family": "config",
    "scenario": "Config > Log > Window 1 Basic OFF hides /clock lines (mode 140)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.20",
-   "evidence": "docs/logwindow-homepoint-weaponeffect-paired-observations-20261202.json cases.C3_window1_basic_off",
-   "reason_class": "needs-fix",
-   "reason": "Reference hides both /clock lines. Kuluu emits no mode-140 /clock line, so the row cannot pass until kuluu-next-1yjl.2 lands. Re-trial survey-0a90-w13 2026-12-04 (Kuluu exe b871e588): /clock prints a local '/clock: shown' log-bar line; the reference's two mode-140 lines are not produced and kuluu-next-1yjl.2 is still open. Still different (live capture build/survey-0a90-w13/clock/f000000.png).",
+   "evidence": "Kuluu 5819943b6 (implement-b978-w38), pair with reference pin 4cb22de, local server slot 1, 2026-12-22. artifacts/implement-b978-w38/chat/clock_basic_off.png",
+   "reason": "Window 1 Basic OFF hides both /clock lines; the echo stays.",
    "identity": "november"
   },
   {
@@ -1888,13 +1884,12 @@
   },
   {
    "scenario": "Chat Language Filter ON masks a dictionary term in yell and shout, each separately, with the sender kept",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.37",
-   "evidence": "Live paired trial 2026-12-03 (survey-f8a8-w101), reference pin 4cb22de1 build /Volumes/Kuluu/src/xi-ref-w101 (idle patch 74bae67 plus virtual-gamepad commits e6a08e3 and 34d136d), baseline profile, game 30261102_0, xi-trial; reference char Surveytwor (11, acc 1008) and Kuluu char Surveytwon (12, acc 1009) in Southern San d'Oria; Kuluu target/debug/kuluu sha256 8606244a.. at HEAD dd01c8f5, isolated minimum profile. Auto-Disconnect 10 min on both. Artifacts artifacts/survey-f8a8/w101/ and docs/config-autodisconnect-langfilter-w101-20261203.json. | Kuluu half: docs/survey-4ce9-w2-chat-filters-20261203.json gap 1 (survey-4ce9-w2 2026-12-03, reference xi-ref-chatwin 813fd32 on pin 4cb22de baseline, game 30261102_0, chars 9/10) | survey-4ce9-w51 2026-12-03 (fe921da4): masking needs the udw2 patch (idle-activity-dic-mask.patch, slots 362/363) AND vulgar2.dic in PlayOnlineViewer/data/dic; the plain pin never masks. Baseline for filter trials = patched build plus dictionary.",
-   "reason": "Reference (w101) masks the term as '?????' and keeps the sender; Kuluu (w2) draws the term unmasked. Kuluu has no language filter consumer.",
+   "evidence": "Kuluu 5819943b6 (implement-b978-w38), local server slot 1, 2026-12-22; lines injected with printToPlayer as 0x017 chat kinds. Reference half as recorded. artifacts/implement-b978-w38/chat/langfilter_kuluu_chat.json",
+   "reason": "Shout (mode 10) and yell (mode 11) are masked with the sender kept.",
    "family": "config",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "identity": "november"
   },
   {
    "family": "config",
@@ -1917,11 +1912,10 @@
   {
    "family": "config",
    "scenario": "Chat Filters foes row 36 OFF hides the foe readies line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.76",
-   "evidence": "docs/survey-4ce9-w2-chat-filters-20261203.json gap 2 (survey-4ce9-w2 2026-12-03, reference xi-ref-chatwin 813fd32 on pin 4cb22de baseline, game 30261102_0, chars 9/10)",
-   "reason_class": "needs-fix",
-   "reason": "Reference hides the mode-110 readies line with row 36 OFF (2/2); Kuluu draws it under every setting. Re-trial survey-0a90-w13 2026-12-04 (Kuluu main a31086b7, exe sha256 b871e588, tree dirty from other sessions): no commit since the stored difference adds a consumer for this surface (chat_filter.rs battle_row_bit still maps only modes 20,21,25,26,28,29,32,33), so the stored paired result stands; no fresh two-client fight was run. Still different.",
+   "evidence": "docs/monster-skill-log-entries-and-row-36-implement-1462-w43-20261222.json (Kuluu 9168ff50e, local server); reference docs/survey-4ce9-w2-chat-filters-20261203.json gap 2",
+   "reason": "Kuluu with 'Special actions started on/by others' (row 36) filtering hides a monster's readies line (mode 110) on another player and keeps its uses line (mode 40); without the filter both lines draw. The reference hid the readies line 2 of 2. The line came from an injected 0x028 packet, category 7, message 43.",
    "identity": "november"
   },
   {
@@ -1954,12 +1948,11 @@
   {
    "family": "config",
    "scenario": "Chat Language Filter toggle changes only lines received afterwards",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.37",
-   "evidence": "docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json scoring[2]; reference: lines keep the mask state they were written with across ON/OFF; Kuluu applies no mask",
+   "evidence": "Kuluu 5819943b6 (implement-b978-w38), local server slot 1, 2026-12-22; lines injected with printToPlayer as 0x017 chat kinds. Reference half as recorded. artifacts/implement-b978-w38/chat/langfilter_kuluu_chat.json",
    "identity": "november",
-   "reason": "Kuluu has no Chat Language Filter mask (vxne.37), so the toggle has nothing to apply.",
-   "reason_class": "needs-fix"
+   "reason": "Lines keep the mask state they arrived with across Config > Global OFF and ON."
   },
   {
    "family": "config",
@@ -1974,12 +1967,11 @@
   {
    "family": "config",
    "scenario": "Chat Language Filter ON masks a dictionary term in whole-line server messages (modes 13-16 and 28), unlike the unmasked mode 17",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.37",
-   "evidence": "Live paired trial 2026-12-03 (survey-5ef9-w47), reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 in the private namespace artifacts/survey-unch94-filter/namespace (Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference char Surveyfivr (17, acc 1014), Kuluu char Surveyfivn (18, acc 1015). Config > Global set in the reference UI (Chat Language Filter ON, Auto-Disconnect 10, red underline read back); Kuluu auto_disconnect 0 (10 min) in an isolated HOME client-config.json, saved graphics profile. Kuluu binary: target/debug/kuluu was rebuilt at 15:50 PST (sha256 2a6aab7e..ef73) after the trial client started, so the run-time binary hash is unrecorded. Artifacts artifacts/survey-5ef9-w47/ (trialA.log, trialB.log, agent.events, agentA.events, kuluu.log, kuluu2.log, ref.log) and docs/config-client-local-paired-observations-survey-5ef9-w47-20261203.json. Reference with filter ON: modes 13, 14, 15, 16 and 28 print 'test ???? N', the control mode 17 prints 'test fuck 17'. Kuluu prints all six unmasked. | survey-4ce9-w51 2026-12-03 (fe921da4): masking needs the udw2 patch (idle-activity-dic-mask.patch, slots 362/363) AND vulgar2.dic in PlayOnlineViewer/data/dic; the plain pin never masks. Baseline for filter trials = patched build plus dictionary.",
+   "evidence": "Kuluu 5819943b6 (implement-b978-w38), local server slot 1, 2026-12-22; lines injected with printToPlayer as 0x017 chat kinds. Reference half as recorded. artifacts/implement-b978-w38/chat/langfilter_kuluu_chat.json",
    "identity": "november",
-   "reason": "Kuluu has no Chat Language Filter mask (vxne.37); the reference masks every tried whole-line mode except 17.",
-   "reason_class": "needs-fix"
+   "reason": "Kinds 13-16 and 28 are masked whole; kind 17 is not masked."
   },
   {
    "family": "config",
@@ -3167,22 +3159,20 @@
   {
    "family": "config",
    "scenario": "Chat Filters spam candidates: an injected yell is logged in chat mode 11",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.20",
-   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07",
+   "evidence": "Kuluu 5819943b6 (implement-b978-w38), local server slot 1, 2026-12-22; lines injected with printToPlayer as 0x017 chat kinds. Reference half as recorded. artifacts/implement-b978-w38/chat/langfilter_kuluu_chat.json",
    "identity": "november",
-   "reason": "Reference logs the yell control and flagged lines in mode 11; Kuluu logs them in mode 3. Kuluu mode table may be wrong for yell.",
-   "reason_class": "needs-fix"
+   "reason": "An injected yell reads mode 11."
   },
   {
    "family": "config",
    "scenario": "Chat Filters spam candidates: an injected assist J and assist E line are logged in chat modes 220 and 222",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.20",
-   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07",
+   "evidence": "Kuluu 5819943b6 (implement-b978-w38), local server slot 1, 2026-12-22; lines injected with printToPlayer as 0x017 chat kinds. Reference half as recorded. artifacts/implement-b978-w38/chat/langfilter_kuluu_chat.json",
    "identity": "november",
-   "reason": "Reference logs assist J in mode 220 and assist E in mode 222; the Kuluu chat query records no mode (null) for either.",
-   "reason_class": "needs-fix"
+   "reason": "Injected assist J reads mode 220 and assist E mode 222."
   },
   {
    "family": "config",

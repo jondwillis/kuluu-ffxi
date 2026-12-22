@@ -1390,6 +1390,36 @@
    "evidence": "artifacts/implement-e757-w46/party-order-20261220 (published) | local slot 1 MacBookPro.lan, ref xi-ref-audio baseline --silent-audio FFXI_SOUND_LOG=1, Kuluu build kuluu-5d0d9ac49 baseline, Surveysixr/Surveysixn WHM99 party, implement-e757-w46 2026-12-20",
    "identity": "november-instrumented-audio",
    "reason": "Frames from a Kuluu party battle show only game log lines in the chat window. Engaged by is a toast event in source and no toast drew in baseline frames, so the reference has no counterpart to compare. No difference."
+  },
+  {
+   "family": "chat",
+   "scenario": "Say line with a Latin accent from a reference player shows the accent",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws two replacement characters for bytes 85 C8.",
+   "bead": "kuluu-next-1yjl.95",
+   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Say line with accented text sent by Kuluu reads correctly in the reference",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu sends UTF-8; the reference draws Shift-JIS garbage.",
+   "bead": "kuluu-next-1yjl.95",
+   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat: !where compass line at a negative coordinate",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows X:-60; Kuluu shows X:4294967236.",
+   "bead": "kuluu-next-mdjf",
+   "evidence": "docs/water-shadow-fellow-paired-observations-implement-1462-w42-20261222.json; artifacts/implement-1462-w42/water/p1_ref.png and p1_kuluu.png",
+   "identity": "november"
   }
  ]
 }

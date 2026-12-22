@@ -138,16 +138,20 @@ pub fn master_levels_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
         && kuluu_render_core::snapshot::self_jobs(snap).is_some_and(|jobs| jobs.main_level >= 99)
 }
 
-/// The reference enables Merit Points and Job Points once the server has sent
-/// their balances (s2c 0x063 types 2 and 5), with or without the unlock key
-/// items: a level 99 character with no key items opened both
-/// (docs/menu-family-november-reobserve-survey-131d-w446-20261208.json).
+/// The reference enables Merit Points while the server's merit word allows it.
+/// A level 99 character without the Limit Breaker key item had the row dim
+/// (docs/status-gates-and-job-line-colour-paired-implement-1462-w38-20261222.json).
 pub fn merit_points_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
-    snap.progression.merit.is_some()
+    snap.progression
+        .merit
+        .is_some_and(|merit| merit.can_use_merit)
 }
 
+/// The reference enables Job Points at main job level 99. The access byte of
+/// s2c 0x063 type 5 was set at every level and does not decide it.
 pub fn job_points_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
     snap.progression.job_points.is_some()
+        && kuluu_render_core::snapshot::self_jobs(snap).is_some_and(|jobs| jobs.main_level >= 99)
 }
 
 pub fn status_entry_count() -> usize {
@@ -1445,8 +1449,17 @@ mod tests {
                 "Alter Ego Points"
             ]
         );
-        snap.progression.merit = Some(Default::default());
+        snap.progression.merit = Some(kuluu_snapshot::MeritValues {
+            can_use_merit: true,
+            ..Default::default()
+        });
         snap.progression.job_points = Some(Default::default());
+        snap.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+            main_job: 1,
+            main_level: 99,
+            sub_job: 0,
+            sub_level: 0,
+        });
         let dim: Vec<&str> = STATUS_ENTRIES
             .iter()
             .filter(|e| status_entry_dimmed(e, &snap))
@@ -1455,7 +1468,7 @@ mod tests {
         assert_eq!(
             dim,
             ["Master Levels", "Magic Skl.", "Alter Ego Points"],
-            "received balances enable the rows"
+            "merit access and level 99 enable the rows"
         );
         snap.progression.merit = None;
         assert!(status_entry_dimmed(

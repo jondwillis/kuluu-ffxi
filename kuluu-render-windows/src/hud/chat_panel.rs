@@ -1510,9 +1510,26 @@ pub(crate) fn line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(Str
         .collect()
 }
 
+/// The channel whose Font Colors row colours a line. The reference draws a
+/// linkshell message (mode 205) in the Linkshell 1 colour
+/// (docs/chat-moogle-macro-paired-observations-20261222.json); mode 217 is the
+/// same message of the No.2 shell.
+fn colour_channel(channel: ChatChannel) -> ChatChannel {
+    match channel {
+        ChatChannel::GameMessage {
+            log_mode: Some(205),
+        } => ChatChannel::Linkshell,
+        ChatChannel::GameMessage {
+            log_mode: Some(217),
+        } => ChatChannel::Linkshell2,
+        other => other,
+    }
+}
+
 /// The colour a line's own text takes before its spans and phrase markers.
 fn line_base(l: &ChatLine, palette: Option<&ChatPalette>) -> Color {
-    lit_over_log(l.channel, line_level_color(l.channel, palette))
+    let channel = colour_channel(l.channel);
+    lit_over_log(channel, line_level_color(channel, palette))
 }
 
 /// The Font Colors colour of `channel`: an edited row's colour from the
@@ -1562,10 +1579,11 @@ pub(crate) fn lit_base(
     palette: Option<&ChatPalette>,
     byte_space: bool,
 ) -> Option<LitBase> {
-    if !byte_space || !is_font_colors_channel(l.channel) {
+    let channel = colour_channel(l.channel);
+    if !byte_space || !is_font_colors_channel(channel) {
         return None;
     }
-    let c = line_level_color(l.channel, palette).to_srgba();
+    let c = line_level_color(channel, palette).to_srgba();
     let byte = |v: f32| (v * 255.0).round().clamp(0.0, f32::from(u16::MAX)) as u16;
     Some(LitBase {
         shown: line_base(l, palette),
@@ -4799,6 +4817,32 @@ mod tests {
             "reactive shrink honours the Minimum lines floor"
         );
         assert_eq!(battle.drawn_lines, 4.0);
+    }
+
+    #[test]
+    fn linkshell_messages_follow_the_font_colour_of_their_shell() {
+        let edited = Color::srgb_u8(10, 20, 30);
+        let palette = ChatPalette(vec![(ChatChannel::Linkshell, edited)]);
+        let line_on = |channel| ChatLine {
+            channel,
+            ..default()
+        };
+        for (mode, shell) in [
+            (205, ChatChannel::Linkshell),
+            (217, ChatChannel::Linkshell2),
+        ] {
+            let message = line_on(ChatChannel::GameMessage {
+                log_mode: Some(mode),
+            });
+            let line = line_on(shell);
+            for palette in [None, Some(&palette)] {
+                assert_eq!(line_base(&message, palette), line_base(&line, palette));
+                assert_eq!(
+                    lit_base(&message, palette, true).map(|base| base.tint.0),
+                    lit_base(&line, palette, true).map(|base| base.tint.0)
+                );
+            }
+        }
     }
 
     #[test]

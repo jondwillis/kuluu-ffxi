@@ -1747,6 +1747,22 @@ pub(crate) fn utf8_prefix_within(text: &str, max: usize) -> &str {
     &text[..end]
 }
 
+/// c2s 0x01E: the text from offset 4, zero-terminated and padded to a word
+/// (docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json
+/// S1_S4_volunteer).
+pub(crate) fn build_subpacket_volunteer(sync: u16, text: &str) -> Vec<u8> {
+    let text = utf8_prefix_within(text, CHAT_TEXT_MAX_BYTES).as_bytes();
+    let total = 4 + ((text.len() + 1 + 3) & !3);
+    let mut buf = vec![0u8; total];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::VOLUNTEER,
+        (total / 4) as u16,
+        sync,
+    ));
+    buf[4..4 + text.len()].copy_from_slice(text);
+    buf
+}
+
 pub(crate) fn build_subpacket_chat(sync: u16, kind: u8, text: &str) -> Vec<u8> {
     let str_bytes = utf8_prefix_within(text, CHAT_TEXT_MAX_BYTES).as_bytes();
     let str_len = str_bytes.len();

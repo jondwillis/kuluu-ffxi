@@ -1,5 +1,5 @@
 //! Prints a zone's weather record keyframes per weather container and the
-//! sampled sky rings and fog at given Vana minutes. Read-only.
+//! sampled terrain light, sky rings and fog at given Vana minutes. Read-only.
 //!
 //! Usage: `zone-weather-sample ZONE_ID TYPE HH:MM [HH:MM ...]`, for example
 //! `zone-weather-sample 61 suny 05:00 17:30`.
@@ -19,6 +19,16 @@ fn bytes(c: [f32; 4]) -> String {
 }
 
 fn print_record(label: &str, r: &WeatherRecord) {
+    println!(
+        "  {label} t={:02}:{:02} terrain sun {} moon {} ambient {} diffuse x{:.4} indoors {}",
+        r.time_minutes / 60,
+        r.time_minutes % 60,
+        bytes(r.sunlight_diffuse_landscape),
+        bytes(r.moonlight_diffuse_landscape),
+        bytes(r.ambient_landscape),
+        r.diffuse_mul_landscape,
+        r.indoors
+    );
     let rings: Vec<String> = r.skybox_colors.iter().map(|c| bytes(*c)).collect();
     let alts: Vec<String> = r
         .skybox_altitudes
