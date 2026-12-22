@@ -53,6 +53,22 @@ fn random_pick_stays_on_the_points() {
     assert!(RING.iter().all(|p| positions.iter().any(|pos| on(pos, p))));
 }
 
+#[test]
+fn an_empty_point_list_leaves_the_element_at_its_generator() {
+    let mut g = ring_generator(PointPick::Counted);
+    let assets = ActionAssets {
+        point_sets_by_name: [(*b"ring", Vec::new().into())].into_iter().collect(),
+        ..default()
+    };
+    g.tracks = GeneratorTracks::resolve(&g.def, CLARION_DIR, &assets, None).with_point_spawn(
+        &g.def,
+        CLARION_DIR,
+        &assets,
+        None,
+    );
+    assert_eq!(spawned(&mut g, 2), [Vec3::ZERO; 2]);
+}
+
 // The point lands after the velocity records, so it gives 0x08 no direction.
 #[test]
 fn the_point_moves_the_element_and_steers_no_velocity() {
