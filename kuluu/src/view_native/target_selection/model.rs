@@ -4,12 +4,11 @@
 //! resource. This module holds the typed requests and the pure cycle policy so
 //! another selector can replace the baseline without forking the candidate list.
 
-use std::collections::VecDeque;
-
-use bevy::prelude::{Message, Resource, Vec3};
+use bevy::math::Affine3A;
+use bevy::prelude::{GlobalTransform, Message, Transform, Vec3};
 use kuluu_render::input_mode::SubTargetAction;
 use kuluu_render::{Action, InputMode};
-use kuluu_snapshot::{Entity as WireEntity, EntityKind, Vec3 as WireVec3};
+use kuluu_snapshot::Entity as WireEntity;
 
 /// Which way a target cycle request walks the shared candidate order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -96,212 +95,299 @@ impl NearestPick {
     }
 }
 
-#[derive(Resource, Default)]
-pub struct TabCycleStack {
-    pub(crate) ids: VecDeque<u32>,
+/// Candidates farther than this from the camera eye, in yalms, are out of a Tab step.
+const CYCLE_RANGE_YALMS: f32 = 50.0;
 
-    pub(crate) idle_secs: f32,
+/// The largest screen-key gap a Tab step accepts. An actor farther than this
+/// from every neighbour in key units cannot be reached by stepping.
+const CYCLE_MAX_KEY_GAP: f32 = 3600.0;
 
-    pub(crate) last_emitted: Option<u32>,
-}
-
-impl TabCycleStack {
-    pub fn pending_len(&self) -> usize {
-        self.ids.len()
-    }
-
-    pub fn idle_secs(&self) -> f32 {
-        self.idle_secs
-    }
-
-    /// Drops the cycle cursor without forgetting the current target.
-    pub(crate) fn clear(&mut self) {
-        self.ids.clear();
-    }
-
-    /// Drops the cycle cursor and the remembered target.
-    pub(crate) fn reset(&mut self) {
-        self.ids.clear();
-        self.idle_secs = 0.0;
-        self.last_emitted = None;
-    }
-}
-
-pub fn build_tab_candidates<F>(
-    entities: &[WireEntity],
-    from: WireVec3,
-    self_id: Option<u32>,
-    party_ids: &[u32],
-    owned_pet_ids: &[u32],
-    project: F,
-) -> Vec<u32>
-where
-    F: Fn(Vec3) -> Option<Vec3>,
-{
-    struct Cand {
-        id: u32,
-        tier: u8,
-        score: f32,
-        tie_rank: u8,
-    }
-
-    let mut candidates: Vec<Cand> = entities
-        .iter()
-        .filter(|e| Some(e.id) != self_id)
-        .filter(|e| e.is_cycle_candidate())
-        .filter_map(|e| {
-            let ground = kuluu_render::ffxi_to_bevy(e.pos);
-            let mut center_off: Option<f32> = None;
-            for h in TAB_SAMPLE_HEIGHTS {
-                let Some(ndc) = project(ground + Vec3::Y * h) else {
-                    continue;
-                };
-                if ndc.z < 0.0 || ndc.z > 1.0 {
-                    continue;
-                }
-                if ndc.x.abs() > CYCLE_NDC_X_LIMIT || ndc.y.abs() > CYCLE_NDC_Y_LIMIT {
-                    continue;
-                }
-                let off = ndc.x.abs();
-                if center_off.is_none_or(|m| off < m) {
-                    center_off = Some(off);
-                }
-            }
-            // The reference's Tab reaches the Mog House exit door from the room
-            // centre although it stands behind the default camera, between the
-            // Moogle and itself (docs/mog-house-exit-destinations-observations-20261215.json).
-            let center_off = if e.id == kuluu_snapshot::MH_DOOR_NPC_ID {
-                center_off.unwrap_or(MH_DOOR_OFF_VIEW_NDC)
-            } else {
-                center_off?
-            };
-
-            let dx = e.pos.x - from.x;
-            let dy = e.pos.y - from.y;
-            let dz = e.pos.z - from.z;
-            let dist = (dx * dx + dy * dy + dz * dz).sqrt();
-            let tier = u8::from(party_ids.contains(&e.id) || owned_pet_ids.contains(&e.id));
-            Some(Cand {
-                id: e.id,
-                tier,
-                score: dist + NDC_PENALTY_YALMS * center_off,
-                tie_rank: match e.kind {
-                    EntityKind::Mob => 0,
-                    EntityKind::Pc => 1,
-                    _ => 2,
-                },
-            })
-        })
-        .collect();
-
-    // At an equal score a mob comes first, then a player, then an NPC. Snapshot
-    // order must not decide this tie: the session appends a respawned mob after
-    // every player already present. The reference chose a Forest Funguar standing
-    // on the other player (holy_ii in
-    // docs/effects-particle-paired-observations-survey-0a90-w2-20261204.json), and
-    // chose the player over the NPC Fulchia at the same point
-    // (docs/first-tab-exact-overlap-paired-impl-tab-w51-20261206.json).
-    // Only coincident cases are observed; a near tie still orders by score.
-    candidates.sort_by(|a, b| {
-        a.tier.cmp(&b.tier).then_with(|| {
-            a.score
-                .partial_cmp(&b.score)
-                .unwrap_or(std::cmp::Ordering::Equal)
-                .then_with(|| a.tie_rank.cmp(&b.tie_rank))
-        })
-    });
-    candidates.into_iter().map(|c| c.id).collect()
-}
-
-#[allow(clippy::too_many_arguments)]
-pub fn tab_cycle_next<F>(
-    stack: &mut TabCycleStack,
-    entities: &[WireEntity],
-    from: WireVec3,
-    current: Option<u32>,
-    self_id: Option<u32>,
-    party_ids: &[u32],
-    owned_pet_ids: &[u32],
-    project: F,
-) -> Option<u32>
-where
-    F: Fn(Vec3) -> Option<Vec3>,
-{
-    stack
-        .ids
-        .retain(|id| Some(*id) != current && entities.iter().any(|e| e.id == *id));
-
-    if stack.ids.is_empty() {
-        let order =
-            build_tab_candidates(entities, from, self_id, party_ids, owned_pet_ids, &project);
-        stack.ids = order
-            .into_iter()
-            .filter(|id| Some(*id) != current)
-            .collect();
-    }
-    let next = stack.ids.pop_front()?;
-    stack.idle_secs = 0.0;
-    stack.last_emitted = Some(next);
-    Some(next)
-}
-
-/// The roster and view state a cycle step orders its candidates from.
+/// The camera a Tab step orders candidates from.
 #[derive(Debug, Clone, Copy)]
-pub struct TabCycleView<'a> {
-    pub entities: &'a [WireEntity],
-    pub from: WireVec3,
-    pub current: Option<u32>,
-    pub self_id: Option<u32>,
-    pub party_ids: &'a [u32],
-    pub owned_pet_ids: &'a [u32],
+pub struct CycleCamera {
+    /// World to camera view space. The camera looks down -Z, with +X to screen right.
+    pub to_view: Affine3A,
+    /// The zoom focal length in reference units: 350 by default, 242 to 900 with zoom.
+    pub focal: f32,
 }
 
-/// Walk the shared Tab candidate order one step backwards.
-///
-/// The candidate list is rebuilt from the same rule as [`tab_cycle_next`], so
-/// the reverse direction never forks a second ordering. The remaining forward
-/// queue is set to the candidates after the pick, keeping later Tab presses in
-/// the same cycle.
-pub fn tab_cycle_previous<F>(
-    stack: &mut TabCycleStack,
-    view: TabCycleView<'_>,
-    project: F,
-) -> Option<u32>
-where
-    F: Fn(Vec3) -> Option<Vec3>,
-{
-    let TabCycleView {
-        entities,
-        from,
-        current,
-        self_id,
-        party_ids,
-        owned_pet_ids,
-    } = view;
-    let order = build_tab_candidates(entities, from, self_id, party_ids, owned_pet_ids, &project);
-    let next = match current.and_then(|id| order.iter().position(|&candidate| candidate == id)) {
-        Some(index) if order.len() > 1 => Some(order[(index + order.len() - 1) % order.len()]),
-        Some(_) => None,
-        None => order.last().copied(),
-    }?;
-    let picked = order
+impl CycleCamera {
+    pub fn new(camera_transform: &Transform, focal: f32) -> Self {
+        Self {
+            to_view: GlobalTransform::from(*camera_transform).affine().inverse(),
+            focal,
+        }
+    }
+
+    /// The left-to-right screen key of `world`. A point behind the camera keys
+    /// as if mirrored in front of it, and a depth under one yalm counts as one.
+    fn key(&self, world: Vec3) -> f32 {
+        let view = self.to_view.transform_point3(world);
+        self.focal * view.x / view.z.abs().max(1.0)
+    }
+
+    fn in_range(&self, world: Vec3) -> bool {
+        self.to_view.transform_point3(world).length() < CYCLE_RANGE_YALMS
+    }
+}
+
+/// The Tab candidates with their screen keys, in roster order. Every actor kind
+/// counts, with no view cone: only the camera-eye range limits the set.
+fn keyed_candidates(
+    entities: &[WireEntity],
+    self_id: Option<u32>,
+    camera: &CycleCamera,
+) -> Vec<(u32, f32)> {
+    entities
         .iter()
-        .position(|&candidate| candidate == next)
-        .unwrap_or(order.len());
-    stack.ids = order[picked + 1..].iter().copied().collect();
-    stack.idle_secs = 0.0;
-    stack.last_emitted = Some(next);
-    Some(next)
+        .filter(|e| Some(e.id) != self_id && e.is_cycle_candidate())
+        .filter_map(|e| {
+            let feet = kuluu_render::ffxi_to_bevy(e.pos);
+            camera.in_range(feet).then(|| (e.id, camera.key(feet)))
+        })
+        .collect()
+}
+
+/// The candidate one strict key step from `from_key`, skipping `from_id`.
+/// The nearest key wins; at an equal key the earlier roster entry wins.
+fn key_step(
+    candidates: &[(u32, f32)],
+    from_id: u32,
+    from_key: f32,
+    direction: CycleDirection,
+) -> Option<(u32, f32)> {
+    let mut best: Option<(u32, f32)> = None;
+    let mut best_gap = CYCLE_MAX_KEY_GAP;
+    for &(id, key) in candidates {
+        let gap = match direction {
+            CycleDirection::Forward => key - from_key,
+            CycleDirection::Backward => from_key - key,
+        };
+        if id != from_id && gap > 0.0 && gap < best_gap {
+            best_gap = gap;
+            best = Some((id, key));
+        }
+    }
+    best
+}
+
+/// The Tab candidates in left-to-right screen order, for the cycle debug panel.
+pub fn tab_cycle_order(
+    entities: &[WireEntity],
+    self_id: Option<u32>,
+    camera: &CycleCamera,
+) -> Vec<u32> {
+    let mut keyed = keyed_candidates(entities, self_id, camera);
+    keyed.sort_by(|a, b| a.1.total_cmp(&b.1));
+    keyed.into_iter().map(|(id, _)| id).collect()
+}
+
+/// One Tab or Shift+Tab step from the current target, following the reference
+/// rule in `docs/tab-target-cycle-reference-spec-20261221.md`.
+///
+/// No cycle list is kept: each press steps from where the current target is
+/// on screen now. Forward takes the next actor to the right, backward the next
+/// to the left. Past the end the step wraps to the far end of the chain it can
+/// reach. With no current target, or no step either way, `first_pick` decides.
+pub fn tab_cycle_step(
+    entities: &[WireEntity],
+    self_id: Option<u32>,
+    current: Option<u32>,
+    camera: &CycleCamera,
+    direction: CycleDirection,
+    first_pick: impl FnOnce() -> Option<u32>,
+) -> Option<u32> {
+    let current = current.and_then(|id| entities.iter().find(|e| e.id == id));
+    let Some(current) = current else {
+        return first_pick();
+    };
+    let candidates = keyed_candidates(entities, self_id, camera);
+    let start = (
+        current.id,
+        camera.key(kuluu_render::ffxi_to_bevy(current.pos)),
+    );
+    if let Some((id, _)) = key_step(&candidates, start.0, start.1, direction) {
+        return Some(id);
+    }
+    let back = match direction {
+        CycleDirection::Forward => CycleDirection::Backward,
+        CycleDirection::Backward => CycleDirection::Forward,
+    };
+    let mut reached = None;
+    let mut from = start;
+    while let Some(next) = key_step(&candidates, from.0, from.1, back) {
+        reached = Some(next.0);
+        from = next;
+    }
+    reached.or_else(first_pick)
 }
 
 pub(crate) const CYCLE_NDC_X_LIMIT: f32 = 1.1;
 
 pub(crate) const CYCLE_NDC_Y_LIMIT: f32 = 1.6;
 
-pub(crate) const TAB_CYCLE_IDLE_RESET_SECS: f32 = 2.0;
-
-pub(crate) const NDC_PENALTY_YALMS: f32 = 10.0;
-/// Screen offset scored for the exit door while it is out of view.
-pub(crate) const MH_DOOR_OFF_VIEW_NDC: f32 = 1.0;
-
 pub(crate) const TAB_SAMPLE_HEIGHTS: [f32; 5] = [0.0, 0.5, 1.0, 1.5, 2.0];
+
+#[cfg(test)]
+mod tests {
+    use bevy::prelude::{Transform, Vec3};
+    use kuluu_snapshot::{Entity, EntityKind, Vec3 as WireVec3};
+
+    use super::{tab_cycle_order, tab_cycle_step, CycleCamera, CycleDirection};
+
+    const FOCAL: f32 = 350.0;
+
+    /// An actor `ahead` yalms in front of the camera and `right` yalms to its
+    /// right. The camera stands at the origin and looks along wire +y.
+    fn actor(id: u32, kind: EntityKind, right: f32, ahead: f32) -> Entity {
+        Entity {
+            id,
+            act_index: 0,
+            kind,
+            name: None,
+            pos: WireVec3 {
+                x: right,
+                y: ahead,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            name_vis: None,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+        }
+    }
+
+    fn mob(id: u32, right: f32, ahead: f32) -> Entity {
+        actor(id, EntityKind::Mob, right, ahead)
+    }
+
+    fn camera() -> CycleCamera {
+        CycleCamera::new(&Transform::IDENTITY, FOCAL)
+    }
+
+    fn step(entities: &[Entity], current: Option<u32>, direction: CycleDirection) -> Option<u32> {
+        tab_cycle_step(entities, Some(99), current, &camera(), direction, || {
+            Some(1000)
+        })
+    }
+
+    fn walk(entities: &[Entity], start: u32, direction: CycleDirection, n: usize) -> Vec<u32> {
+        let mut current = Some(start);
+        (0..n)
+            .map(|_| {
+                current = step(entities, current, direction);
+                current.unwrap()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_camera_looks_along_wire_y_with_wire_x_to_the_right() {
+        let cam = camera();
+        let right = kuluu_render::ffxi_to_bevy(mob(1, 5.0, 10.0).pos);
+        let left = kuluu_render::ffxi_to_bevy(mob(2, -5.0, 10.0).pos);
+        assert!((cam.key(right) - FOCAL * 0.5).abs() < 1e-3);
+        assert!((cam.key(left) + FOCAL * 0.5).abs() < 1e-3);
+    }
+
+    #[test]
+    fn tab_steps_left_to_right_and_wraps_to_the_left_end() {
+        // Nearest first would give 2, 1, 3; the screen order is 1, 2, 3.
+        let entities = vec![mob(2, 4.0, 5.0), mob(1, -6.0, 20.0), mob(3, 9.0, 10.0)];
+        assert_eq!(
+            walk(&entities, 1, CycleDirection::Forward, 4),
+            vec![2, 3, 1, 2]
+        );
+    }
+
+    #[test]
+    fn shift_tab_walks_the_same_order_in_reverse() {
+        let entities = vec![mob(2, 4.0, 5.0), mob(1, -6.0, 20.0), mob(3, 9.0, 10.0)];
+        assert_eq!(
+            walk(&entities, 1, CycleDirection::Backward, 4),
+            vec![3, 2, 1, 3]
+        );
+    }
+
+    #[test]
+    fn every_actor_kind_is_a_candidate_but_not_the_player() {
+        let entities = vec![
+            actor(1, EntityKind::Pc, -3.0, 10.0),
+            actor(2, EntityKind::Npc, -1.0, 10.0),
+            actor(3, EntityKind::Mob, 1.0, 10.0),
+            actor(4, EntityKind::Pet, 3.0, 10.0),
+            actor(99, EntityKind::Pc, 0.0, 10.0),
+        ];
+        assert_eq!(
+            tab_cycle_order(&entities, Some(99), &camera()),
+            [1, 2, 3, 4]
+        );
+    }
+
+    #[test]
+    fn an_actor_behind_the_camera_keys_as_if_mirrored_in_front() {
+        let entities = vec![mob(1, -2.0, 10.0), mob(2, 1.0, -10.0), mob(3, 2.0, 10.0)];
+        assert_eq!(walk(&entities, 1, CycleDirection::Forward, 2), vec![2, 3]);
+    }
+
+    #[test]
+    fn the_range_is_fifty_yalms_from_the_camera_eye() {
+        let entities = vec![mob(1, 0.0, 10.0), mob(2, 1.0, 49.0), mob(3, 2.0, 51.0)];
+        assert_eq!(tab_cycle_order(&entities, None, &camera()), [1, 2]);
+    }
+
+    #[test]
+    fn a_key_gap_of_3600_or_more_is_not_stepped() {
+        // Beside the camera the depth counts as one yalm: key 350 * 11 = 3850.
+        let entities = vec![mob(1, 0.0, 10.0), mob(2, 11.0, 0.5)];
+        assert_eq!(
+            step(&entities, Some(1), CycleDirection::Forward),
+            Some(1000)
+        );
+    }
+
+    #[test]
+    fn equal_keys_never_step_to_each_other() {
+        let entities = vec![mob(1, 1.0, 10.0), mob(2, 2.0, 20.0)];
+        assert_eq!(
+            step(&entities, Some(1), CycleDirection::Forward),
+            Some(1000)
+        );
+    }
+
+    #[test]
+    fn no_current_target_uses_the_first_press_pick() {
+        let entities = vec![mob(1, 0.0, 10.0)];
+        assert_eq!(step(&entities, None, CycleDirection::Forward), Some(1000));
+        assert_eq!(
+            step(&entities, Some(7), CycleDirection::Forward),
+            Some(1000)
+        );
+    }
+
+    #[test]
+    fn the_only_candidate_is_reached_by_the_wrap() {
+        let entities = vec![mob(1, 0.0, 10.0), mob(2, -3.0, 10.0)];
+        assert_eq!(step(&entities, Some(1), CycleDirection::Forward), Some(2));
+    }
+
+    #[test]
+    fn the_camera_pose_decides_the_order() {
+        // Turned to face wire +x, the actor ahead of the old view is on the left.
+        let cam = CycleCamera::new(&Transform::IDENTITY.looking_to(Vec3::X, Vec3::Y), FOCAL);
+        let entities = vec![mob(1, 10.0, 3.0), mob(2, 10.0, -3.0)];
+        assert_eq!(tab_cycle_order(&entities, None, &cam), [1, 2]);
+    }
+}

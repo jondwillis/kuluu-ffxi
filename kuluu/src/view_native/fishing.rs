@@ -85,7 +85,7 @@ pub fn fishing_input_system(
 #[cfg(test)]
 mod plugin_tests {
     use super::*;
-    use crate::view_native::input::{AutoRun, TabCycleStack};
+    use crate::view_native::input::AutoRun;
     use crate::view_native::screenshot::ScreenshotRequest;
     use bevy::state::app::StatesPlugin;
     use kuluu_render::keybinds::Preset;
@@ -122,7 +122,6 @@ mod plugin_tests {
             .init_resource::<CursorLockRequest>()
             .init_resource::<LockOn>()
             .init_resource::<CameraTransition>()
-            .init_resource::<TabCycleStack>()
             .init_resource::<kuluu_render::cutscene::CutsceneMode>()
             .init_resource::<kuluu_render::combat_stance::RestStance>()
             .init_resource::<kuluu_render::combat_stance::WalkMode>()

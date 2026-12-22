@@ -1642,9 +1642,7 @@ pub(super) mod tests {
         stack: MenuStack,
     ) -> App {
         use crate::view_native::gamepad_input::PadPressed;
-        use crate::view_native::input::{
-            handle_input_system, AutoRun, TabCycleStack, WorldInputClaim,
-        };
+        use crate::view_native::input::{handle_input_system, AutoRun, WorldInputClaim};
         use crate::view_native::AppPhase;
         use bevy::state::app::StatesPlugin;
         use kuluu_render::{CameraMode, CameraTransition, ChaseCamera, CursorLockRequest};
@@ -1658,7 +1656,6 @@ pub(super) mod tests {
             .init_resource::<PadPressed>()
             .init_resource::<WorldInputClaim>()
             .init_resource::<AutoRun>()
-            .init_resource::<TabCycleStack>()
             .init_resource::<CameraMode>()
             .init_resource::<CameraTransition>()
             .init_resource::<ChaseCamera>()

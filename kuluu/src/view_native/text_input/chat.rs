@@ -921,13 +921,12 @@ mod plugin_tests {
     }
 
     fn map_app() -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
-        use crate::view_native::input::{AutoRun, TabCycleStack, WorldInputClaim};
+        use crate::view_native::input::{AutoRun, WorldInputClaim};
         let (mut app, rx) = app(true);
         app.init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<crate::view_native::gamepad_input::PadPressed>()
             .init_resource::<WorldInputClaim>()
             .init_resource::<AutoRun>()
-            .init_resource::<TabCycleStack>()
             .init_resource::<kuluu_render::CameraMode>()
             .init_resource::<kuluu_render::CameraTransition>()
             .init_resource::<kuluu_render::ChaseCamera>()

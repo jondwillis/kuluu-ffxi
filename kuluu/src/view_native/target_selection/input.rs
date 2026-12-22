@@ -3,13 +3,12 @@
 use bevy::prelude::*;
 use kuluu_render::hud::party_frame;
 use kuluu_render::{Action, InputMode, LastTalkTarget, LockOn, OperatorCamera, SceneState, Target};
-use kuluu_snapshot::{EntityKind, ReactorGoal};
+use kuluu_snapshot::ReactorGoal;
 
 use crate::view_native::input::{KeyActionSources, WorldInputClaim};
 
 use super::model::{
-    tab_cycle_next, tab_cycle_previous, CycleDirection, NearestPick, TabCycleStack, TabCycleView,
-    TargetRequest, TAB_CYCLE_IDLE_RESET_SECS, TARGET_KEYS,
+    tab_cycle_step, CycleCamera, CycleDirection, NearestPick, TargetRequest, TARGET_KEYS,
 };
 use super::{nearest, sub_target};
 
@@ -95,7 +94,7 @@ pub(crate) fn apply_target_request_system(
     mut requests: MessageReader<TargetRequest>,
     mut target: ResMut<Target>,
     state: Res<SceneState>,
-    mut tab_stack: ResMut<TabCycleStack>,
+    view_fov: Option<Res<kuluu_render::ViewFov>>,
     cam_q: Query<(&Camera, &Transform), With<OperatorCamera>>,
 ) {
     for request in requests.read() {
@@ -104,41 +103,27 @@ pub(crate) fn apply_target_request_system(
             TargetRequest::Select(id) => target.id = Some(*id),
             TargetRequest::Cycle(direction) => {
                 if let Ok((camera, cam_t)) = cam_q.single() {
-                    let cam_global = GlobalTransform::from(*cam_t);
                     let snapshot = &state.snapshot;
-                    let party_ids: Vec<u32> = snapshot.party.iter().map(|p| p.id).collect();
-                    let owner = snapshot.self_char_id.unwrap_or(0);
-                    let owned_pet_ids: Vec<u32> = snapshot
-                        .entities
-                        .iter()
-                        .filter(|e| matches!(e.kind, EntityKind::Pet) && e.claim_id == owner)
-                        .map(|e| e.id)
-                        .collect();
-                    let project = |world_pos| camera.world_to_ndc(&cam_global, world_pos);
-                    let next = match direction {
-                        CycleDirection::Forward => tab_cycle_next(
-                            &mut tab_stack,
-                            &snapshot.entities,
-                            snapshot.self_pos.pos,
-                            target.id,
-                            snapshot.self_char_id,
-                            &party_ids,
-                            &owned_pet_ids,
-                            project,
-                        ),
-                        CycleDirection::Backward => tab_cycle_previous(
-                            &mut tab_stack,
-                            TabCycleView {
-                                entities: &snapshot.entities,
-                                from: snapshot.self_pos.pos,
-                                current: target.id,
-                                self_id: snapshot.self_char_id,
-                                party_ids: &party_ids,
-                                owned_pet_ids: &owned_pet_ids,
-                            },
-                            project,
-                        ),
-                    };
+                    let focal = view_fov
+                        .as_deref()
+                        .map_or(kuluu_render::ViewFov::default().focal_length, |fov| {
+                            fov.focal_length
+                        });
+                    let next = tab_cycle_step(
+                        &snapshot.entities,
+                        snapshot.self_char_id,
+                        target.id,
+                        &CycleCamera::new(cam_t, focal),
+                        *direction,
+                        || {
+                            nearest::nearest_in_view(
+                                snapshot,
+                                nearest::Candidates::Everyone,
+                                camera,
+                                cam_t,
+                            )
+                        },
+                    );
                     if let Some(next) = next {
                         target.id = Some(next);
                     }
@@ -243,37 +228,11 @@ fn apply_nearest(
     }
 }
 
-/// Clears the Tab cycle cursor when it idles out, the zone changes, or another
-/// owner moves the target.
-pub(crate) fn tab_cycle_invalidate_system(
-    target: Res<Target>,
-    state: Res<SceneState>,
-    time: Res<Time>,
-    mut stack: ResMut<TabCycleStack>,
-    mut zone_generation: Local<Option<u64>>,
-) {
-    stack.idle_secs += time.delta_secs();
-    if stack.idle_secs > TAB_CYCLE_IDLE_RESET_SECS {
-        stack.clear();
-    }
-    let generation = state.snapshot.zone_generation;
-    if zone_generation.is_some_and(|previous| previous != generation) {
-        stack.reset();
-    }
-    *zone_generation = Some(generation);
-    if target.is_changed() && target.id != stack.last_emitted {
-        stack.clear();
-        stack.last_emitted = target.id;
-    }
-}
-
-/// Drops the cycle cursor and any open sub-target cursor when the game ends.
+/// Drops any open sub-target cursor when the game ends.
 pub(crate) fn cleanup_target_selection_on_exit(
-    mut stack: ResMut<TabCycleStack>,
     mut mode: ResMut<InputMode>,
     mut scene_state: ResMut<SceneState>,
 ) {
-    stack.reset();
     if sub_target::cursor_is_up(&mode) {
         *mode = InputMode::World;
     }
