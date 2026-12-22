@@ -630,6 +630,7 @@ pub(crate) mod tests {
                 self_char_id: Some(2),
                 entities: vec![me],
                 self_conflict: kuluu_snapshot::SelfConflict {
+                    board: Default::default(),
                     petra_count: 3,
                     gate_breach,
                 },

@@ -2,10 +2,12 @@
 //! player's line in the full-screen log. It lists the nine observed rows
 //! under the speaker name and shows the help line of the row under the
 //! cursor. The keys live in the passive cursor handler; this module owns the
-//! row data, the speaker lookup, the window and the Target action.
+//! row data, the speaker lookup, the window and the Target action. The Warn,
+//! Thumbs Up and Mute rows belong to the Assist moderation owner.
 //! The observation is in docs/two-client-social-paired-observations-20261201-w8.json.
 
 use bevy::prelude::*;
+use ffxi_proto::assist_channel::{has_rank_icon, speaker_name, AssistModeration};
 use kuluu_snapshot::{ChatChannel, ChatLine};
 
 use crate::hud::chat_log_settings::ChatLogSettings;
@@ -15,7 +17,7 @@ use crate::hud::style::{self, space, text_size, theme};
 use kuluu_render_core::graphics_settings::{ChatLayout, GraphicsSettings};
 use kuluu_render_core::snapshot::{rendered_chat, SceneState};
 use kuluu_render_core::target_state::Target;
-use kuluu_render_ui::input_mode::{InputMode, LinkAction, PassiveCursorState};
+use kuluu_render_ui::input_mode::{InputMode, LinkAction, LinkLine, PassiveCursorState};
 
 /// Title bar text of the menu.
 pub const LINK_TITLE: &str = "Link";
@@ -89,6 +91,17 @@ pub const ROW_CANCEL_REQUEST: usize = 2;
 pub const ROW_SEARCH: usize = 4;
 /// Row index of Target.
 pub const ROW_TARGET: usize = 5;
+/// Row index of Warn Player.
+pub const ROW_WARN: usize = 6;
+/// Row index of Thumbs Up.
+pub const ROW_THUMBS_UP: usize = 7;
+/// Row index of Mute Player.
+pub const ROW_MUTE: usize = 8;
+
+/// Which of the moderation rows are enabled, from [`ROW_WARN`]. Their owner
+/// writes it; without one they stay dimmed.
+#[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct LinkRowGates(pub [bool; 3]);
 
 /// The system line of the Request row. The reference prints it for a solo
 /// target and sends no packet. A party leader as target is unobserved.
@@ -131,6 +144,8 @@ fn is_player_line(line: &ChatLine) -> bool {
                 | ChatChannel::Linkshell
                 | ChatChannel::Linkshell2
                 | ChatChannel::Unity
+                | ChatChannel::AssistJ
+                | ChatChannel::AssistE
         )
 }
 
@@ -139,8 +154,20 @@ fn is_player_line(line: &ChatLine) -> bool {
 /// counts back from the newest.
 pub fn speaker_at<'a>(lines: &[&'a ChatLine], cursor: usize) -> Option<&'a str> {
     let line = lines.iter().rev().nth(cursor)?;
-    // A yell's sender carries its area: "Name[SSandOria]".
-    is_player_line(line).then(|| line.sender.split('[').next().unwrap_or_default())
+    is_player_line(line).then(|| speaker_name(&line.sender))
+}
+
+/// The facts of that line for the moderation rows. `own_name` tells the
+/// player's own echo from a received line.
+pub fn line_facts_at(lines: &[&ChatLine], cursor: usize, own_name: Option<&str>) -> LinkLine {
+    let Some(line) = lines.iter().rev().nth(cursor) else {
+        return LinkLine::default();
+    };
+    LinkLine {
+        assist_received: matches!(line.channel, ChatChannel::AssistJ | ChatChannel::AssistE)
+            && own_name != Some(speaker_name(&line.sender)),
+        ranked: has_rank_icon(&line.sender),
+    }
 }
 
 /// The lines the full-screen log lists under tab `tab`, oldest first. The log
@@ -181,6 +208,23 @@ pub fn speaker_for(
     speaker_at(&lines, s.full_log_cursor).map(str::to_owned)
 }
 
+/// [`line_facts_at`] for the line under the full-screen log's cursor.
+pub fn line_facts_for(
+    s: &PassiveCursorState,
+    state: &SceneState,
+    log: &ChatLogSettings,
+    kind: ChatKind,
+    layout: ChatLayout,
+    debug_chat: bool,
+) -> LinkLine {
+    let lines = full_log_lines(state, log, kind, layout, debug_chat, s.full_log_tab);
+    line_facts_at(
+        &lines,
+        s.full_log_cursor,
+        state.snapshot.char_name.as_deref(),
+    )
+}
+
 /// The Link menu row the cursor last stood on. The reference reopens the
 /// menu on it, also after the full log closed.
 #[derive(Resource, Debug, Default)]
@@ -208,8 +252,29 @@ fn keep_link_row(mut mode: ResMut<InputMode>, mut memory: ResMut<LinkRowMemory>)
     }
 }
 
+const WARN_QUESTION: &str = "Issue a warning?";
+const THUMBS_UP_QUESTION: &str = "Give a thumbs up?";
+const MUTE_QUESTION: &str = "Add to the Mute list?";
+const UNMUTE_QUESTION: &str = "Remove from the Mute list?";
+
+/// The question a moderation request asks before it is sent.
+pub fn question(action: AssistModeration) -> &'static str {
+    match action {
+        AssistModeration::Warn => WARN_QUESTION,
+        AssistModeration::ThumbsUp => THUMBS_UP_QUESTION,
+        AssistModeration::Mute => MUTE_QUESTION,
+        AssistModeration::Unmute => UNMUTE_QUESTION,
+    }
+}
+
+/// The share of the window height under the question, so it stands over the
+/// lines of the full log as the reference's does.
+const CONFIRM_BOTTOM: Val = Val::Percent(26.0);
+
 #[derive(Component)]
 struct LinkPanel;
+#[derive(Component)]
+struct LinkConfirmList;
 #[derive(Component)]
 struct LinkSpeaker;
 #[derive(Component)]
@@ -237,12 +302,14 @@ impl Plugin for LinkMenuPlugin {
         app.add_message::<LinkCancelRequest>()
             .add_message::<LinkSearchRequest>()
             .init_resource::<LinkRowMemory>()
+            .init_resource::<LinkRowGates>()
             .add_systems(PreUpdate, keep_link_row)
-            .add_systems(self.spawn_schedule, spawn_link_panel)
+            .add_systems(self.spawn_schedule, (spawn_link_panel, spawn_link_confirm))
             .add_systems(
                 Update,
                 (
                     update_link_panel.before(menu_list::MenuListSet),
+                    update_link_confirm.before(menu_list::MenuListSet),
                     run_link_action,
                 ),
             );
@@ -284,6 +351,48 @@ fn spawn_link_panel(mut commands: Commands) {
         });
 }
 
+/// The moderation question over its Yes and No, low on the left.
+fn spawn_link_confirm(mut commands: Commands) {
+    let (list, mut body, fill, border) = menu_list::frame();
+    body.position_type = PositionType::Absolute;
+    body.left = space::MARGIN.val();
+    body.bottom = CONFIRM_BOTTOM;
+    body.width = space::PANEL_WIDTH.times(1.7).val();
+    body.display = Display::None;
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            LinkConfirmList,
+            list,
+            body,
+            fill,
+            border,
+            GlobalZIndex(style::WINDOW_Z + 1),
+        ))
+        .with_children(|list| {
+            menu_list::spawn_slots(list, 2, |_, _| {});
+        });
+}
+
+fn update_link_confirm(
+    mode: Res<InputMode>,
+    mut lists: Query<(&mut MenuList, &mut Node), With<LinkConfirmList>>,
+) {
+    let want = mode
+        .passive_cursor()
+        .filter(|s| s.chat_expanded && s.link_menu.is_some())
+        .and_then(|s| s.link_confirm)
+        .map(|confirm| MenuList {
+            question: Some(question(confirm.action).to_owned()),
+            rows: vec![MenuListRow::pill("Yes"), MenuListRow::pill("No")],
+            cursor: Some(usize::from(!confirm.yes)),
+            focused: true,
+        });
+    for (mut list, mut node) in &mut lists {
+        menu_list::present(&mut node, &mut list, want.clone());
+    }
+}
+
 fn update_link_panel(
     mode: Res<InputMode>,
     state: Res<SceneState>,
@@ -292,6 +401,7 @@ fn update_link_panel(
         Res<ActiveChatTab>,
         Res<GraphicsSettings>,
     ),
+    gates: Res<LinkRowGates>,
     mut panel: Query<&mut Node, (With<LinkPanel>, Without<LinkList>)>,
     mut speaker: Query<&mut Text, With<LinkSpeaker>>,
     mut lists: Query<(&mut MenuList, &mut Node), (With<LinkList>, Without<LinkPanel>)>,
@@ -316,8 +426,14 @@ fn update_link_panel(
         question: None,
         rows: LINK_ROWS
             .iter()
-            .map(|row| MenuListRow {
-                enabled: !row.dimmed,
+            .enumerate()
+            .map(|(index, row)| MenuListRow {
+                enabled: !row.dimmed
+                    || index
+                        .checked_sub(ROW_WARN)
+                        .and_then(|i| gates.0.get(i))
+                        .copied()
+                        .unwrap_or(false),
                 ..MenuListRow::pill(row.label)
             })
             .collect(),
@@ -367,6 +483,13 @@ fn run_link_action(
     let Some(action) = s.link_action else {
         return;
     };
+    // The moderation rows have their own owner.
+    if matches!(
+        action,
+        LinkAction::Moderate(_) | LinkAction::SendModeration(_)
+    ) {
+        return;
+    }
     let name = speaker_for(
         s,
         &state,
@@ -404,6 +527,7 @@ fn run_link_action(
             *mode = InputMode::World;
             searches.write(LinkSearchRequest { name });
         }
+        LinkAction::Moderate(_) | LinkAction::SendModeration(_) => {}
     }
 }
 
@@ -691,6 +815,24 @@ mod tests {
         assert_eq!(speaker_at(&lines, 1), None);
         assert_eq!(speaker_at(&lines, 2), Some("Alpha"));
         assert_eq!(speaker_at(&lines, 3), None);
+    }
+
+    #[test]
+    fn an_assist_line_gives_its_facts_and_a_bare_name() {
+        let marker = ffxi_proto::assist_channel::RankIcon::new(1, 1).marker();
+        let ranked = line(ChatChannel::AssistJ, &format!("[GM]{marker}Daisy"));
+        assert_eq!(speaker_at(&[&ranked], 0), Some("Daisy"));
+        let facts = |own| line_facts_at(&[&ranked], 0, own);
+        assert_eq!(
+            facts(None),
+            LinkLine {
+                assist_received: true,
+                ranked: true
+            }
+        );
+        assert!(!facts(Some("Daisy")).assist_received, "the own echo");
+        let say = line(ChatChannel::Say, "Daisy");
+        assert_eq!(line_facts_at(&[&say], 0, None), LinkLine::default());
     }
 
     #[test]

@@ -1,13 +1,28 @@
-//! The sound of `<call>` tokens in party chat. A received line arrives as
+//! `<call>` tokens in party chat. A received line arrives as
 //! [`ViewerEvent::PartyCallCue`]; the player's own line is the echo the client
-//! adds to the log, so it is read from the local lines.
+//! adds to the log, so it is read from the local lines. [`CallTagPlugin`]
+//! publishes both as [`CallTagReceived`]; the call sound and the controller
+//! pulse consume it.
 
 use bevy::prelude::*;
 
 use kuluu_render_core::audio_state::{SfxEvent, SystemSfxTable};
 use kuluu_render_core::snapshot::{EventLog, SceneState};
 use kuluu_render_effects::audio::AudioSet;
-use kuluu_snapshot::{ChatChannel, ViewerEvent};
+use kuluu_snapshot::{ChatChannel, PartyCallKind, ViewerEvent};
+
+/// One party line's first call token.
+#[derive(Message, Debug, Clone, PartialEq, Eq)]
+pub struct CallTagReceived {
+    pub variant: u8,
+    pub kind: PartyCallKind,
+    /// The sending character's name, or `None` for the player's own line.
+    pub sender: Option<String>,
+}
+
+/// Systems that publish [`CallTagReceived`].
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct CallTagSet;
 
 /// Where the last frame stopped reading each source.
 #[derive(Resource, Debug, Default)]
@@ -16,21 +31,29 @@ struct PartyCallCursor {
     local_lines: u64,
 }
 
-fn fire_party_call_sfx(
+fn read_call_tags(
     events: Res<EventLog>,
     scene: Res<SceneState>,
-    table: Res<SystemSfxTable>,
     mut cursor: ResMut<PartyCallCursor>,
-    mut writer: MessageWriter<SfxEvent>,
+    mut writer: MessageWriter<CallTagReceived>,
 ) {
-    let mut variants: Vec<u8> = events
-        .recent_with_index()
-        .filter(|(i, _)| *i >= cursor.events)
-        .filter_map(|(_, event)| match event {
-            ViewerEvent::PartyCallCue { variant } => Some(*variant),
-            _ => None,
-        })
-        .collect();
+    for (index, event) in events.recent_with_index() {
+        if index < cursor.events {
+            continue;
+        }
+        if let ViewerEvent::PartyCallCue {
+            variant,
+            kind,
+            sender,
+        } = event
+        {
+            writer.write(CallTagReceived {
+                variant: *variant,
+                kind: *kind,
+                sender: Some(sender.clone()),
+            });
+        }
+    }
     cursor.events = events.pushed_total;
 
     let pushed = scene.local_toasts_pushed;
@@ -39,19 +62,42 @@ fn fire_party_call_sfx(
     // A party line with no other member reaches no party.
     if scene.snapshot.party.len() > 1 {
         let first = scene.local_toasts.len().saturating_sub(new);
-        variants.extend(
+        writer.write_batch(
             scene.local_toasts[first..]
                 .iter()
                 .filter(|line| line.channel == ChatChannel::Party)
-                .filter_map(|line| kuluu_snapshot::party_call_variant(&line.text)),
+                .filter_map(|line| kuluu_snapshot::party_call_token(&line.text))
+                .map(|(variant, kind)| CallTagReceived {
+                    variant,
+                    kind,
+                    sender: None,
+                }),
         );
     }
+}
 
+fn fire_party_call_sfx(
+    table: Res<SystemSfxTable>,
+    mut tags: MessageReader<CallTagReceived>,
+    mut writer: MessageWriter<SfxEvent>,
+) {
     let Some(base) = table.party_call else {
+        tags.clear();
         return;
     };
-    for variant in variants {
-        writer.write(SfxEvent::new(base + u32::from(variant)));
+    for tag in tags.read() {
+        writer.write(SfxEvent::new(base + u32::from(tag.variant)));
+    }
+}
+
+/// Publishes the call tokens of party chat lines.
+pub struct CallTagPlugin;
+
+impl Plugin for CallTagPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_message::<CallTagReceived>()
+            .init_resource::<PartyCallCursor>()
+            .add_systems(Update, read_call_tags.in_set(CallTagSet));
     }
 }
 
@@ -61,8 +107,15 @@ pub struct ChatCallAudioPlugin;
 
 impl Plugin for ChatCallAudioPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<PartyCallCursor>()
-            .add_systems(Update, fire_party_call_sfx.in_set(AudioSet::Produce));
+        if !app.is_plugin_added::<CallTagPlugin>() {
+            app.add_plugins(CallTagPlugin);
+        }
+        app.add_systems(
+            Update,
+            fire_party_call_sfx
+                .in_set(AudioSet::Produce)
+                .after(CallTagSet),
+        );
     }
 }
 
@@ -128,7 +181,11 @@ mod tests {
         app.world_mut().resource_mut::<SceneState>().snapshot.party = vec![member(1), member(2)];
         app.world_mut()
             .resource_mut::<EventLog>()
-            .push(ViewerEvent::PartyCallCue { variant: 3 });
+            .push(ViewerEvent::PartyCallCue {
+                variant: 3,
+                kind: PartyCallKind::Call,
+                sender: "Other".into(),
+            });
         own_line(&mut app, ChatChannel::Party, "hi <call21>");
         own_line(&mut app, ChatChannel::Say, "<call5>");
         own_line(&mut app, ChatChannel::Linkshell, "<call5>");

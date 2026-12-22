@@ -2246,7 +2246,7 @@ fn zone_message_chat_line(
             crate::event_dialog::substitute_text_params(
                 crate::event_dialog::substitute_names(
                     crate::event_dialog::substitute_line_string(
-                        ffxi_event::clean_display(&raw, nums),
+                        ffxi_event::clean_log_line(&raw, nums),
                         msg.actor.as_deref(),
                     ),
                     player,
@@ -3251,6 +3251,9 @@ fn decode_chat_std(
     } else {
         trim_nul_string(&data[4..PREFIX])
     };
+    if let Some(icon) = assist_rank_icon(kind, data[2], data[3]) {
+        sender.insert(0, icon.marker());
+    }
     if attr & CHAT_ATTR_GM != 0 {
         // The tag also keeps the speaker out of the blacklist match, as the reference does.
         sender.insert_str(0, "[GM]");
@@ -3283,6 +3286,19 @@ fn decode_chat_std(
         result: None,
         battle: None,
     })
+}
+
+/// The rank icon of a received Assist line. Its s2c 0x017 data word holds the
+/// mastery rank in the low byte and the mentor rank in the high byte; a zero
+/// word carries no icon.
+fn assist_rank_icon(
+    kind: u8,
+    mastery_rank: u8,
+    mentor_rank: u8,
+) -> Option<ffxi_proto::assist_channel::RankIcon> {
+    use ffxi_proto::map::chat_kind as k;
+    (matches!(kind, k::ASSIST_J | k::ASSIST_E) && (mastery_rank, mentor_rank) != (0, 0))
+        .then(|| ffxi_proto::assist_channel::RankIcon::new(mentor_rank, mastery_rank))
 }
 
 /// The header the reference logs on its own line before each system-1 and

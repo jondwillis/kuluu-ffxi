@@ -183,21 +183,21 @@
   {
    "family": "input",
    "scenario": "controller vibration output scale and summing",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6fme.1",
-   "evidence": "Static: docs/controller-vibration-research-20261202.md sections 2-4 and Kuluu comparison (survey-e1c4-yh, pin 4cb22de, game 30261102_0; Kuluu kuluu-render/src/rumble.rs at 7744e2d0). Live pair 2026-12-07 (survey-131d-w330, docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json): reference peaks 0.61 (weapon skill), 0.477 (critical hit) and 0.31 (Stone); Kuluu 0.93, 0.88 and 0.88.",
+   "evidence": "artifacts/implement-b978-w39/vibration/fb1.jsonl, stone.jsonl, call_partner_call.jsonl; docs/controller-vibration-research-20261202.md sections 2 to 4, docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json; Kuluu f01b831d6 plus the vibration change (this commit), reference pin 4cb22de1, game 30261102_0, local slot 3 synmob (not LSB-produced behaviour), Bastok Mines, --timing; 2026-12-22 (implement-b978-w39)",
    "reason_class": "needs-fix",
-   "reason": "Reference sums all effect sources, doubles, zeroes below 10, caps at 256, peaks at 61% motor speed and applies channel gain; Kuluu peaks at 100%, caps before distance, uses a 0.01 dead zone, ignores gain and lets the last source win. Strength and feel differ beyond tolerance. Confirmed live: Kuluu motor level is 1.5 to 3 times the reference's for the same effect.",
+   "reason": "RumblePlugin now sums every live 0x5F source, doubles, drops below 10, clamps at 256, peaks at 40000 and sends every 5 ticks. Weapon skill peak 40000, Stone peak 14372 and call pulse 18748 equal the recorded reference motor values. The critical hit peak keeps its own row.",
    "identity": "november"
   },
   {
    "family": "input",
    "scenario": "chat call tags pulse the controller",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6fme.1",
-   "evidence": "docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json (survey-f8a8-w14, 2026-12-02, pin 4cb22de, patched xi-ref-vpad, Kuluu 3892f7add010). Reference live-observed: party <call>/<callN> and near <ncallN> give a 2 s two-burst pulse at motor 18748; <scallN> and far <ncallN> silent. Kuluu has no source or readback.",
+   "evidence": "artifacts/implement-b978-w39/vibration/call_partner_call.jsonl, call_partner_ncall_near.jsonl, call_partner_ncall_far.jsonl, call_partner_scall.jsonl, call_own_call1.jsonl, call_own_scall1.jsonl; docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json; Kuluu f01b831d6 plus the vibration change (this commit), reference pin 4cb22de1, game 30261102_0, local slot 3 synmob (not LSB-produced behaviour), Bastok Mines, --timing; 2026-12-22 (implement-b978-w39)",
    "reason_class": "needs-fix",
-   "reason": "Reference pulses the pad for call tags; Kuluu does not. Needs rumble readback (kuluu-next-wuti) before a re-trial.",
+   "reason": "Party <call1> from a second character near and far, and the own typed line: two on windows of about 0.4 s in 1.5 s at 18748. <ncall1> pulses for the own line and a sender 0.5 yalm away, not at 7 yalms. <scall1> sends nothing. Matches the recorded live reference pulse.",
    "identity": "november"
   },
   {
@@ -205,9 +205,9 @@
    "scenario": "Config > Effects Screen shaking filter also stops controller vibration",
    "status": "different",
    "bead": "kuluu-next-6fme.1",
-   "evidence": "Static: docs/controller-vibration-research-20261202.md sections 2-4 and Kuluu comparison (survey-e1c4-yh, pin 4cb22de, game 30261102_0; Kuluu kuluu-render/src/rumble.rs at 7744e2d0). Live envelope pending a connected pad.",
+   "evidence": "artifacts/implement-b978-w39/vibration/stone_filtered.jsonl, stone.jsonl; docs/controller-vibration-research-20261202.md section 3A; Kuluu f01b831d6 plus the vibration change (this commit), reference pin 4cb22de1, game 30261102_0, local slot 3 synmob (not LSB-produced behaviour), Bastok Mines, --timing; 2026-12-22 (implement-b978-w39)",
    "reason_class": "needs-fix",
-   "reason": "Reference skips effect vibration when Screen shaking is filtered; Kuluu rumble ignores the filter.",
+   "reason": "Kuluu half verified: with effect_screen_shaking=1 a Stone cast armed its source and sent no motor value; without it the same cast rumbles. The reference rule is static (option 0x92 bit 17 skips the 0x5F element); a live reference vibration with the row ON is not recorded, so the pair is open.",
    "identity": "november"
   },
   {
@@ -799,21 +799,21 @@
   {
    "family": "input",
    "scenario": "weapon skill (Fast Blade) vibrates the controller with force feedback on",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6fme.1",
-   "evidence": "docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json (survey-131d-w330, 2026-12-07, pin 4cb22de, game 30261102_0, patched xi-ref-vpad with FFXI_RUMBLELOG; Kuluu key-drive rumble query, local synthetic slot 2)",
+   "evidence": "artifacts/implement-b978-w39/vibration/fb1.jsonl, fb2.jsonl, fb3.jsonl; docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json; Kuluu f01b831d6 plus the vibration change (this commit), reference pin 4cb22de1, game 30261102_0, local slot 3 synmob (not LSB-produced behaviour), Bastok Mines, --timing; 2026-12-22 (implement-b978-w39)",
    "reason_class": "needs-fix",
-   "reason": "Fast Blade on a field mob. Reference: 0.61 for about 0.45 s, 0.62 s in all, at the hit step. Kuluu: same source, onset and duration; peak 0.93 and a ramp-down. Peak strength differs beyond tolerance (see the output scale row).",
+   "reason": "Fast Blade three times: 40000 of 65535 on both motors for 0.4 s, then two or three falling values, 0.58 to 0.71 s in all. Recorded reference: 40000 for about 0.45 s, 28124, 6872, about 0.62 s.",
    "identity": "november-virtual-gamepad"
   },
   {
    "family": "input",
    "scenario": "spell (Stone) vibrates the controller with force feedback on",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6fme.1",
-   "evidence": "docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json (survey-131d-w330, 2026-12-07, pin 4cb22de, game 30261102_0, patched xi-ref-vpad with FFXI_RUMBLELOG; Kuluu key-drive rumble query, local synthetic slot 2)",
+   "evidence": "artifacts/implement-b978-w39/vibration/stone.jsonl; docs/controller-vibration-force-feedback-paired-observations-20261207.json and docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json; Kuluu f01b831d6 plus the vibration change (this commit), reference pin 4cb22de1, game 30261102_0, local slot 3 synmob (not LSB-produced behaviour), Bastok Mines, --timing; 2026-12-22 (implement-b978-w39)",
    "reason_class": "needs-fix",
-   "reason": "Stone on a field mob. Reference: about 2.4 s of motor 0.10 to 0.31 starting 2.45 s after the cast begins. Kuluu: same onset and duration; a plateau at 0.88. Level is about 3 times the reference's (see the output scale row).",
+   "reason": "Stone: 14372 to 15312, a dip to 6872, a second swell at 14372, then 4060 and 0 over 2.49 s. Recorded reference: 13748 to 14372, down to 6248, second swell 13748, 1560 and 0 over 2.47 s, peak 14372.",
    "identity": "november-virtual-gamepad"
   },
   {
@@ -821,9 +821,9 @@
    "scenario": "a critical melee hit vibrates the controller",
    "status": "different",
    "bead": "kuluu-next-6fme.1",
-   "evidence": "docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json (survey-131d-w330, 2026-12-07, pin 4cb22de, game 30261102_0, patched xi-ref-vpad with FFXI_RUMBLELOG; Kuluu key-drive rumble query, local synthetic slot 2)",
+   "evidence": "artifacts/implement-b978-w39/vibration/crit.jsonl; docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json; Kuluu f01b831d6 plus the vibration change (this commit), reference pin 4cb22de1, game 30261102_0, local slot 3 synmob (not LSB-produced behaviour), Bastok Mines, --timing; 2026-12-22 (implement-b978-w39)",
    "reason_class": "needs-fix",
-   "reason": "Critical hit. Reference: 0.477 for about 0.5 s then a decay, 1.0 s in all; ordinary hits silent. Kuluu: same source and length; peak 0.88; ordinary hits silent. Peak strength differs (see the output scale row).",
+   "reason": "Source, shape and length match (about 1.0 s). Peak 23436 to 25936 against the recorded 31248. The crit generator (near 2, far 10, sample 0.502) attenuates with camera-to-origin distance, 5.0 to 5.3 yalms in Kuluu; the recorded reference run did not record that distance (31248 is 3.75 yalms under the same law). Needs one reference crit with the camera distance read.",
    "identity": "november-virtual-gamepad"
   },
   {
