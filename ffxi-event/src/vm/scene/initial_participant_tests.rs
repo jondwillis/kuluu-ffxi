@@ -453,6 +453,6 @@ fn another_running_participant_keeps_the_roots_message_parameters() {
         }
     }
     let shown = vec![0, 0, 0, 0, 0, 0, 0, FARE as i32];
-    assert_eq!(messages, [shown.clone()]);
+    assert_eq!(messages, std::slice::from_ref(&shown));
     assert_eq!(query, Some(shown));
 }
