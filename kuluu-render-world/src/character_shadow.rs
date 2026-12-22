@@ -3,7 +3,7 @@
 //! The original client darkens the zone's collision triangles under each actor with a
 //! multiply blend (`dst * (1 - texel * gray)`), unlit and unfogged. The player's own actor
 //! gets a silhouette rendered from the light; every other actor gets the radial
-//! `system  kage_tex` blob, flattened to a single quad once it is 20 yalms from the camera.
+//! `system  kage_tex` blob, flattened to a single quad once its box reaches 20 yalms deep.
 //! research/XIClient/src/XIClient/source/Rendering/ShadowRenderer.cpp `ShadowRenderer::Render`
 //! picks the draw; research/XIClient/src/XIClient/source/Rendering/ZoneRenderer.cpp
 //! `DrawTerrainShadow`, `DrawSystemShadow` and `DrawProjectedTextureShadow` lay it down.
@@ -31,8 +31,8 @@ use bevy::render::render_resource::{
 use bevy::shader::ShaderRef;
 
 use kuluu_render_actors::actor_visibility::ActorVisibility;
-use kuluu_render_actors::ffxi_actor_render::FfxiActorMeshChild;
-use kuluu_render_actors::scene::BakedActor;
+use kuluu_render_actors::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot};
+use kuluu_render_actors::scene::{box_corners, BakedActor, ShadowCaster};
 use kuluu_render_core::components::{IsSelf, WorldEntity};
 use kuluu_render_gfx::dat_mzb::{GroundLightingMemo, MzbCollisionGeometry};
 use kuluu_render_gfx::sun_moon::{IsMoon, IsSun};
@@ -69,13 +69,16 @@ const GRAY_AT_FEET: f32 = 96.0;
 const GRAY_LOSS_PER_YALM: f32 = 48.0;
 /// The reference silhouette keeps half of the ground colour at the feet, which is a
 /// darkening of 0x80 against the vertex gray 0x60. Measured in four reference frames by day
-/// and night (kuluu-next-u7y1); the stage that supplies the gain is not identified. The blob
-/// is not measured and keeps the vertex gray.
+/// and night (kuluu-next-u7y1). The stage that supplies the gain is not identified; the blob's
+/// stage doubles, so a silhouette texel of two thirds would give it.
 const SILHOUETTE_DARKENING_GAIN: f32 = 128.0 / GRAY_AT_FEET;
+/// The blob's stage doubles texel times gray, so its centre keeps about 26% of the ground
+/// (docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json).
+const BLOB_DARKENING_GAIN: f32 = 2.0;
 
-/// Beyond this camera distance other actors take the flat quad (`ShadowRenderer::Render`
-/// mode 0).
-const FLAT_QUAD_DISTANCE: f32 = 20.0;
+/// Other actors take the flat quad once the farthest corner of their box is this deep in the
+/// view (`ShadowRenderer::Render` mode 0).
+const FLAT_QUAD_DEPTH: f32 = 20.0;
 /// No shadow for an actor this far above the camera eye (`SkeletalMeshActor` mode 3).
 const ABOVE_EYE_CUTOFF: f32 = 2.0;
 
@@ -241,24 +244,33 @@ impl ShadowLight {
 }
 
 /// The larger of the actor's two extents seen along `toward_light` (`SkeletalMeshActor`'s
-/// `mss`), from its world bounding box.
-pub fn light_view_extent(min: Vec3, max: Vec3, toward_light: Vec3) -> f32 {
+/// `mss`), from the world corners of its box.
+pub fn light_view_extent(corners: &[Vec3; 8], toward_light: Vec3) -> f32 {
     let forward = toward_light.normalize_or_zero();
     let right = Vec3::Y.cross(forward).try_normalize().unwrap_or(Vec3::X);
     let up = forward.cross(right);
     let (mut lo, mut hi) = (Vec2::splat(f32::MAX), Vec2::splat(f32::MIN));
-    for i in 0..8 {
-        let corner = Vec3::new(
-            if i & 1 == 0 { min.x } else { max.x },
-            if i & 2 == 0 { min.y } else { max.y },
-            if i & 4 == 0 { min.z } else { max.z },
-        );
+    for corner in corners {
         let p = Vec2::new(corner.dot(right), corner.dot(up));
         lo = lo.min(p);
         hi = hi.max(p);
     }
     let span = hi - lo;
     span.x.max(span.y)
+}
+
+/// The diameter of an actor's blob on the terrain; the flat quad is twice as wide.
+fn blob_span(corners: &[Vec3; 8], toward_light: Vec3) -> f32 {
+    let mss = light_view_extent(corners, toward_light).max(MIN_MSS);
+    BLOB_SPAN_PER_MSS * mss * NON_SILHOUETTE_MSS
+}
+
+/// Whether a blob is drawn as the flat quad: its box's farthest corner is
+/// [`FLAT_QUAD_DEPTH`] or deeper in front of the eye.
+fn takes_flat_quad(corners: &[Vec3; 8], eye: Vec3, forward: Vec3) -> bool {
+    corners
+        .iter()
+        .any(|corner| (*corner - eye).dot(forward) >= FLAT_QUAD_DEPTH)
 }
 
 /// Vertex gray as a 0..1 factor for a surface `dy` yalms above or below the feet.
@@ -464,7 +476,7 @@ fn load_shadow_assets(
                 if coverage_from_alpha > 0.5 {
                     SILHOUETTE_DARKENING_GAIN
                 } else {
-                    1.0
+                    BLOB_DARKENING_GAIN
                 },
                 0.0,
                 0.0,
@@ -523,10 +535,14 @@ fn load_shadow_assets(
     });
 }
 
+/// An actor whose body is drawn, whatever its model source. Model-file NPCs and monsters have no
+/// [`BakedActor`], which the camera and picking own.
+type DrawnActor = Or<(With<BakedActor>, With<ShadowCaster>)>;
+
 /// The actor of the mount that the player rides, when one is drawn.
 fn self_mount_actor(
-    selves: &Query<&WorldEntity, (With<BakedActor>, With<IsSelf>)>,
-    mounts: &Query<(Entity, &WorldEntity), (With<BakedActor>, Without<IsSelf>)>,
+    selves: &Query<&WorldEntity, (DrawnActor, With<IsSelf>)>,
+    mounts: &Query<(Entity, &WorldEntity), (DrawnActor, Without<IsSelf>)>,
 ) -> Option<Entity> {
     let mount_id = kuluu_render_actors::scene::mount_actor_id(selves.single().ok()?.id);
     mounts
@@ -540,10 +556,10 @@ fn tag_silhouette_meshes(
     mut commands: Commands,
     meshes: Query<(Entity, Option<&RenderLayers>), With<FfxiActorMeshChild>>,
     parents: Query<&ChildOf>,
-    selves: Query<(), (With<BakedActor>, With<IsSelf>)>,
+    selves: Query<(), (DrawnActor, With<IsSelf>)>,
     roster: Query<&RosterShadow>,
-    self_worlds: Query<&WorldEntity, (With<BakedActor>, With<IsSelf>)>,
-    mounts: Query<(Entity, &WorldEntity), (With<BakedActor>, Without<IsSelf>)>,
+    self_worlds: Query<&WorldEntity, (DrawnActor, With<IsSelf>)>,
+    mounts: Query<(Entity, &WorldEntity), (DrawnActor, Without<IsSelf>)>,
 ) {
     let silhouette_layers = RenderLayers::from_layers(&[0, CHARACTER_SHADOW_LAYER]);
     let mount = self_mount_actor(&self_worlds, &mounts);
@@ -637,16 +653,18 @@ fn update_character_shadows(
             Option<&RosterShadow>,
             Option<&mut ShadowLight>,
             Option<&ActorVisibility>,
+            Option<&ShadowCaster>,
+            Option<&FfxiRenderRoot>,
         ),
-        Or<(With<BakedActor>, With<RosterShadow>)>,
+        Or<(DrawnActor, With<RosterShadow>)>,
     >,
     actor_meshes: Query<
         (Entity, &Aabb, &GlobalTransform, &InheritedVisibility),
         With<FfxiActorMeshChild>,
     >,
-    parents: Query<&ChildOf>,
-    self_worlds: Query<&WorldEntity, (With<BakedActor>, With<IsSelf>)>,
-    mounts: Query<(Entity, &WorldEntity), (With<BakedActor>, Without<IsSelf>)>,
+    (parents, render_actors): (Query<&ChildOf>, Query<&FfxiRenderActor>),
+    self_worlds: Query<&WorldEntity, (DrawnActor, With<IsSelf>)>,
+    mounts: Query<(Entity, &WorldEntity), (DrawnActor, Without<IsSelf>)>,
     mut visibility: Query<&mut Visibility>,
     (mut cameras, mut shadow_materials): (
         Query<(&mut Camera, &mut Transform)>,
@@ -674,6 +692,7 @@ fn update_character_shadows(
         }
         return;
     };
+    let forward = eye.forward().as_vec3();
     let eye = eye.translation();
     let ticks = time.delta_secs() * TICKS_PER_SECOND;
     let zone_light = toward_light(zone_lighting.as_deref(), &lights);
@@ -692,14 +711,8 @@ fn update_character_shadows(
             continue;
         };
         let affine = transform.affine();
-        let (min, max) = (aabb.min(), aabb.max());
         let entry = bounds.entry(actor).or_insert((Vec3::MAX, Vec3::MIN));
-        for i in 0..8 {
-            let corner = Vec3::new(
-                if i & 1 == 0 { min.x } else { max.x },
-                if i & 2 == 0 { min.y } else { max.y },
-                if i & 4 == 0 { min.z } else { max.z },
-            );
+        for corner in box_corners(aabb.min().into(), aabb.max().into()) {
             let world = affine.transform_point3(corner);
             entry.0 = entry.0.min(world);
             entry.1 = entry.1.max(world);
@@ -714,7 +727,10 @@ fn update_character_shadows(
     let mut silhouette = ShadowMeshData::default();
     let mut silhouette_view = None;
     let mut coverage_gain = 1.0;
-    for (entity, transform, shown, is_self, roster, shadow_light, visibility) in &mut actors {
+    for (entity, transform, shown, is_self, roster, shadow_light, visibility, caster, root) in
+        &mut actors
+    {
+        // An actor whose body draws nothing casts nothing.
         let Some(&(mut min, mut max)) = bounds.get(&entity) else {
             continue;
         };
@@ -737,7 +753,9 @@ fn update_character_shadows(
                     .lighting_at(&geom, feet)
                     .and_then(|ground| weather.sample_for_area(ground.area, minutes))
             });
-        let light = actor_toward_light(area.as_ref(), zone_light);
+        let light = root
+            .and_then(|root| render_actors.get(root.0).ok()?.shadow_point_light())
+            .unwrap_or_else(|| actor_toward_light(area.as_ref(), zone_light));
         let dir = match shadow_light {
             Some(mut s) => s.advance(light, ticks),
             None => {
@@ -747,8 +765,9 @@ fn update_character_shadows(
                 dir
             }
         };
-        let extent = light_view_extent(min, max, dir).max(MIN_MSS);
+        let drawn = box_corners(min, max);
         if is_self || roster == Some(&RosterShadow::Silhouette) {
+            let extent = light_view_extent(&drawn, dir).max(MIN_MSS);
             let span = SILHOUETTE_SPAN_PER_MSS * extent;
             let camera =
                 Transform::from_translation(feet + dir * SILHOUETTE_DISTANCE_PER_MSS * extent)
@@ -768,8 +787,11 @@ fn update_character_shadows(
                 coverage_gain = silhouette_coverage_gain(visibility.copied());
             }
         } else {
-            let span = BLOB_SPAN_PER_MSS * extent * NON_SILHOUETTE_MSS;
-            if feet.distance(eye) >= FLAT_QUAD_DISTANCE {
+            let corners = caster.and_then(|c| c.corners).map_or(drawn, |corners| {
+                corners.map(|corner| transform.transform_point(corner))
+            });
+            let span = blob_span(&corners, dir);
+            if takes_flat_quad(&corners, eye, forward) {
                 push_flat_quad(feet, span, &mut blob);
             } else {
                 let uv_of = |rel: Vec3| rel.xz() / span + Vec2::splat(0.5);
@@ -1170,12 +1192,69 @@ mod tests {
 
     #[test]
     fn overhead_extent_is_the_wider_footprint_side() {
-        let extent = light_view_extent(
-            Vec3::new(-0.3, 0.0, -0.5),
-            Vec3::new(0.3, 1.8, 0.5),
-            Vec3::Y,
-        );
+        let corners = box_corners(Vec3::new(-0.3, 0.0, -0.5), Vec3::new(0.3, 1.8, 0.5));
+        let extent = light_view_extent(&corners, Vec3::Y);
         assert!((extent - 1.0).abs() < 1e-5, "{extent}");
+    }
+
+    /// The reference's box corners and light for three held models, in Bevy axes, against the
+    /// diameters recorded in
+    /// docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json.
+    #[test]
+    fn blob_spans_match_the_reference_boxes() {
+        // (footprint x, z extents, height, light, diameter)
+        let cases = [
+            (Vec3::new(38.96, 21.0, 38.96), Vec3::Y, 7.22),
+            (Vec3::new(18.0, 13.0, 18.0), Vec3::Y, 3.355),
+            (
+                Vec3::new(3.6, 3.85, 3.6),
+                Vec3::new(-33.3, 5.74, -4.18),
+                1.03,
+            ),
+        ];
+        for (size, light, diameter) in cases {
+            let half = size.with_y(0.0) / 2.0;
+            let corners = box_corners(-half, half + Vec3::Y * size.y);
+            let dir = ShadowLight::default().advance(light, f32::MAX);
+            let span = blob_span(&corners, dir);
+            assert!(
+                (span / diameter - 1.0).abs() < 0.05,
+                "{size}: {span} against {diameter}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_blob_centre_keeps_a_quarter_of_the_ground() {
+        const KAGE_CENTRE_RED: f32 = 249.0 / 255.0;
+        let keep = 1.0 - KAGE_CENTRE_RED * shadow_gray(0.0) * BLOB_DARKENING_GAIN;
+        assert!((keep - 0.26).abs() < 0.03, "{keep}");
+        assert_eq!(shadow_gray(2.0), 0.0);
+    }
+
+    #[test]
+    fn the_flat_quad_follows_the_depth_of_the_box() {
+        let feet = Vec3::new(0.0, 0.0, -15.0);
+        let near = box_corners(feet - Vec3::X, feet + Vec3::new(1.0, 2.0, -4.0));
+        assert!(!takes_flat_quad(&near, Vec3::ZERO, Vec3::NEG_Z));
+        let deep = box_corners(feet - Vec3::X, feet + Vec3::new(1.0, 2.0, -5.0));
+        assert!(takes_flat_quad(&deep, Vec3::ZERO, Vec3::NEG_Z));
+        assert!(
+            !takes_flat_quad(&deep, Vec3::ZERO, Vec3::Z),
+            "a box behind the eye is not deep"
+        );
+    }
+
+    #[test]
+    fn a_model_file_actor_is_a_drawn_actor_without_a_baked_one() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        let npc = world.spawn(ShadowCaster::default()).id();
+        world.spawn_empty();
+        let drawn = world
+            .run_system_once(|q: Query<Entity, DrawnActor>| q.iter().collect::<Vec<_>>())
+            .unwrap();
+        assert_eq!(drawn, [npc]);
     }
 
     #[test]

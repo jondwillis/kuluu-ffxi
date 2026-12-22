@@ -124,6 +124,41 @@ impl ContactSizeLocator {
     }
 }
 
+/// The box the ground shadow of an actor is sized from: its skeleton's first authored box, whatever
+/// the actor's pose or status (docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json).
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
+pub struct ShadowCaster {
+    /// The corners in the wire entity's space at the model scale; absent without an authored box.
+    pub corners: Option<[Vec3; 8]>,
+}
+
+impl ShadowCaster {
+    pub fn from_skeleton(skeleton: &ffxi_dat::skel::Skeleton, model_scale: f32) -> Self {
+        let basis = kuluu_render_core::coords::ffxi_to_bevy_basis();
+        let corners = skeleton.bounding_boxes.first().map(|b| {
+            box_corners(
+                Vec3::new(b.x_min, b.y_min, b.z_min),
+                Vec3::new(b.x_max, b.y_max, b.z_max),
+            )
+            .map(|corner| basis * (corner * model_scale))
+        });
+        Self {
+            corners: corners.filter(|corners| corners.iter().all(|c| c.is_finite())),
+        }
+    }
+}
+
+/// The eight corners of the box between two opposite ones.
+pub fn box_corners(a: Vec3, b: Vec3) -> [Vec3; 8] {
+    std::array::from_fn(|i| {
+        Vec3::new(
+            if i & 1 == 0 { a.x } else { b.x },
+            if i & 2 == 0 { a.y } else { b.y },
+            if i & 4 == 0 { a.z } else { b.z },
+        )
+    })
+}
+
 #[derive(Resource)]
 pub struct EntityMaterials {
     pub pc: Handle<StandardMaterial>,
@@ -1290,6 +1325,40 @@ pub fn process_entity_look_changes(q_changed: Query<(&WorldEntity, &LookComp), C
 mod tests {
     use super::*;
     use kuluu_snapshot::Vec3 as WireVec3;
+
+    #[test]
+    fn a_shadow_caster_box_stands_on_the_feet_at_the_model_scale() {
+        use ffxi_dat::skel::{BoundingBox, Skeleton};
+        let mut skeleton = Skeleton {
+            id: ffxi_dat::datid::DatId::from_str("test"),
+            joints: Vec::new(),
+            references: Vec::new(),
+            bounding_boxes: Vec::new(),
+            look_at_limits: Vec::new(),
+        };
+        assert_eq!(ShadowCaster::from_skeleton(&skeleton, 1.0).corners, None);
+        // The skeleton is y-down: the head is at the negative value.
+        let first = BoundingBox {
+            y_max: -2.0,
+            y_min: 0.0,
+            x_max: 1.0,
+            x_min: -1.0,
+            z_max: 3.0,
+            z_min: -3.0,
+        };
+        let second = BoundingBox {
+            x_max: 9.0,
+            ..first
+        };
+        skeleton.bounding_boxes = vec![first, second];
+        let corners = ShadowCaster::from_skeleton(&skeleton, 2.0).corners.unwrap();
+        let low = corners.into_iter().reduce(Vec3::min).unwrap();
+        let high = corners.into_iter().reduce(Vec3::max).unwrap();
+        assert!((low.y - 0.0).abs() < 1e-5 && (high.y - 4.0).abs() < 1e-5);
+        let size = high - low;
+        let (long, short) = (size.x.max(size.z), size.x.min(size.z));
+        assert!((long - 12.0).abs() < 1e-5 && (short - 4.0).abs() < 1e-5);
+    }
 
     #[test]
     fn contact_size_is_point_eight_of_locator_44_xz_length() {
