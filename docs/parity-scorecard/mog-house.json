@@ -13,21 +13,19 @@
   {
    "family": "mog-house",
    "scenario": "Mog House row refused in another person's house",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-q9fn",
-   "evidence": "artifacts/implement-1462-w32/moghouse (paired 2026-12-22, Kuluu 2f89edce1 exe 98bd52e8b75cc8fa, reference 4cb22de, game 30261102_0): k1/k2 frames.",
-   "reason_class": "needs-fix",
-   "reason": "Guest house: reference dims the row, help names the refusal, Enter does nothing; Kuluu draws it enabled, says 'Open the Mog House menu.' and opens the menu.",
+   "evidence": "artifacts/implement-1462-w35/frames (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): frames k1, k2",
+   "reason": "Guest house: both dim the row, show the same refusal help, and Enter keeps Commands. The own house still opens the menu (c1).",
    "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Delivery Box chooser rows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.3",
-   "evidence": "artifacts/implement-1462-w32/moghouse (paired 2026-12-22, Kuluu 2f89edce1 exe 98bd52e8b75cc8fa, reference 4cb22de, game 30261102_0): f2/f3/f4 frames.",
-   "reason_class": "needs-fix",
-   "reason": "Reference: two-row menu Receive/Send with help 'Delivery Box | Receive items.' / 'Send items.'. Kuluu: query 'Use the delivery system.' with an extra Cancel row and no help bar. Escape returns to the Delivery Box row in both.",
+   "evidence": "artifacts/implement-1462-w35/frames (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): frames f2, f3, f6, g2, g4, m1-m3",
+   "reason": "Both show the two-row Receive and Send menu with the same help line per row and Commands drawn. Escape returns to the Delivery Box row.",
    "identity": "november"
   },
   {
@@ -42,12 +40,11 @@
   {
    "family": "mog-house",
    "scenario": "Change Jobs chooser and job grid",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.4",
-   "evidence": "artifacts/implement-1462-w32/moghouse (paired 2026-12-22, Kuluu 2f89edce1 exe 98bd52e8b75cc8fa, reference 4cb22de, game 30261102_0): g1/g3/j2 frames.",
-   "reason": "Rows, levels, ???, colours and help match. Kuluu draws the job grid at the upper left under the help bar (reference lower left above the log) and hides Commands at the chooser and grid.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-1462-w35/frames (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): frames h3, g1, g3, i1",
+   "reason": "Chooser and grid sit lower left above the log with Commands drawn and no compass or clock; labels, ??? cells and help match. A locked Support Job was not paired.",
+   "identity": "november"
   },
   {
    "family": "mog-house",
@@ -63,9 +60,9 @@
    "scenario": "Job change effect and Moogle line",
    "status": "different",
    "bead": "kuluu-next-smjg.4",
-   "evidence": "artifacts/implement-1462-w32/moghouse (paired 2026-12-22, Kuluu 2f89edce1 exe 98bd52e8b75cc8fa, reference 4cb22de, game 30261102_0): h2 frames.",
+   "evidence": "artifacts/implement-1462-w35/sheet_ref.png (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): sheet_ref.png sheet_kuluu.png fx-send-times.txt",
    "reason_class": "needs-fix",
-   "reason": "Moogle line matches. Effect: reference frames show the player hidden with bubbles, Kuluu a light pillar; onset and duration not measured.",
+   "reason": "Moogle line matches. Effect onset (about 1.3 s), player hidden (about 4.0-4.3 s) and reappearance (about 5.5 s) match. Kuluu draws no bubbles from about 2.7 to 4.5 s and draws a shadow under the Moogle while the player is hidden.",
    "identity": "november"
   },
   {
@@ -267,11 +264,10 @@
   {
    "family": "mog-house",
    "scenario": "Mog House: clock line without a map position",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.6",
-   "evidence": "artifacts/implement-1462-w32/moghouse (paired 2026-12-22, Kuluu 2f89edce1 exe 98bd52e8b75cc8fa, reference 4cb22de, game 30261102_0): a0 frames.",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu still prints '(J-9)' after the clock in the Mog House; the reference prints the time only.",
+   "evidence": "artifacts/implement-1462-w35/frames (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): frames a0, k1, n1",
+   "reason": "Both clocks show the time only in the house and the same grid cell (M-5) in Southern San d'Oria after leaving.",
    "identity": "november"
   },
   {
@@ -305,11 +301,10 @@
   {
    "family": "mog-house",
    "scenario": "Visitor: Mog House row refused in another person's Mog House",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-q9fn",
-   "evidence": "artifacts/implement-1462-w32/moghouse (paired 2026-12-22, Kuluu 2f89edce1 exe 98bd52e8b75cc8fa, reference 4cb22de, game 30261102_0): k1/k2 frames.",
-   "reason_class": "needs-fix",
-   "reason": "Same as 'Mog House row refused in another person's house'.",
+   "evidence": "artifacts/implement-1462-w35/frames (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): frames k1, k2",
+   "reason": "Guest house: both dim the row, show the same refusal help, and Enter keeps Commands. The own house still opens the menu (c1).",
    "identity": "november"
   },
   {
@@ -324,21 +319,19 @@
   {
    "family": "mog-house",
    "scenario": "Change Jobs: two-column job grid with levels and ??? cells",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.4",
-   "evidence": "artifacts/implement-1462-w32/moghouse (paired 2026-12-22, Kuluu 2f89edce1 exe 98bd52e8b75cc8fa, reference 4cb22de, game 30261102_0): g3 frames.",
-   "reason": "Cells match; placement is upper left, reference lower left; Commands hidden.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-1462-w35/frames (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): frames h3, g1, g3, i1",
+   "reason": "Chooser and grid sit lower left above the log with Commands drawn and no compass or clock; labels, ??? cells and help match. A locked Support Job was not paired.",
+   "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Mog House > Delivery Box: Receive/Send menu and help",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.3",
-   "evidence": "artifacts/implement-1462-w32/moghouse (paired 2026-12-22, Kuluu 2f89edce1 exe 98bd52e8b75cc8fa, reference 4cb22de, game 30261102_0): f2/f3 frames.",
-   "reason_class": "needs-fix",
-   "reason": "Same as 'Delivery Box chooser rows'.",
+   "evidence": "artifacts/implement-1462-w35/frames (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): frames f2, f3, f6, g2, g4, m1-m3",
+   "reason": "Both show the two-row Receive and Send menu with the same help line per row and Commands drawn. Escape returns to the Delivery Box row.",
    "identity": "november"
   },
   {
@@ -403,12 +396,11 @@
   {
    "family": "mog-house",
    "scenario": "Change Jobs: menu stays open on Main Job / Support Job after a change",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.4",
-   "evidence": "artifacts/implement-1462-w32/moghouse (paired 2026-12-22, Kuluu 2f89edce1 exe 98bd52e8b75cc8fa, reference 4cb22de, game 30261102_0): state readback after the j1 support change.",
-   "reason": "After a support job change the reference cursor stays on Support Job; Kuluu returns to Main Job. Main job change matches.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-1462-w35/frames (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): frames i2, j2",
+   "reason": "After a support job change both cursors stay on Support Job; after a main job change both stay on Main Job.",
+   "identity": "november"
   },
   {
    "family": "mog-house",
