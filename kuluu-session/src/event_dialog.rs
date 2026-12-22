@@ -671,9 +671,9 @@ impl DialogSession {
         self.cancel_enable = runner.cancel_enable();
         note_local_mode(&mut self.secondary_flags, &raw_cues);
         let raw_cues = self.take_auto_confirm(raw_cues);
-        arm_motion_holds(
+        let raw_cues = arm_motion_holds(
             &mut runner,
-            &raw_cues,
+            raw_cues,
             self.dat_root.as_deref(),
             unique_no,
             event_zone,
@@ -1316,9 +1316,9 @@ impl DialogSession {
         self.cancel_enable = runner.cancel_enable();
         note_local_mode(&mut self.secondary_flags, &raw_cues);
         let zone = self.loaded_event_zone.unwrap_or(0);
-        arm_motion_holds(
+        let raw_cues = arm_motion_holds(
             runner,
-            &raw_cues,
+            raw_cues,
             self.dat_root.as_deref(),
             event_entity,
             zone,
@@ -2362,6 +2362,9 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         }
         EventCue::AutoConfirm { .. } => {
             unreachable!("auto-confirm cues are consumed before resolution")
+        }
+        EventCue::ZoneSchedulerStop { .. } => {
+            unreachable!("arm_motion_holds rewrites zone-routine stops before resolution")
         }
         EventCue::MapOpen { .. }
         | EventCue::MapMarker { .. }
@@ -4381,9 +4384,73 @@ fn track_actor_positions(
 /// keep a timed hold. The lengths come from the event system's own DAT read
 /// ([`DialogRunner::routine_length`]); `root` is passed only for the 0x2D
 /// file-id lookup, which the cue's zone id (not a DAT id) names.
+///
+/// A 0x51 zone-routine stop releases the hold its 0x2D armed and becomes a
+/// stop of that routine on the actor the 0x2D cue played it on, in the same
+/// place in the cue order. A stop with no armed routine plays nothing.
 fn arm_motion_holds(
     runner: &mut DialogRunner,
-    raw_cues: &[EventCue],
+    raw_cues: Vec<EventCue>,
+    root: Option<&DatRoot>,
+    event_entity: u32,
+    zone: u16,
+    pending: &mut std::collections::HashMap<
+        (CutsceneActor, FourCc),
+        (ActorLookup, u32, std::time::Instant, std::time::Duration),
+    >,
+) -> Vec<EventCue> {
+    let mut routed = Vec::with_capacity(raw_cues.len());
+    for cue in raw_cues {
+        if let EventCue::ZoneSchedulerStop { key } = cue {
+            routed.extend(stop_zone_routine(runner, pending, key));
+            continue;
+        }
+        arm_motion_hold(runner, &cue, root, event_entity, zone, pending);
+        routed.push(cue);
+    }
+    routed
+}
+
+/// Release the zone-routine hold for `key` and return the stops of that
+/// routine on each actor its 0x2D cue played it on.
+fn stop_zone_routine(
+    runner: &mut DialogRunner,
+    pending: &mut std::collections::HashMap<
+        (CutsceneActor, FourCc),
+        (ActorLookup, u32, std::time::Instant, std::time::Duration),
+    >,
+    key: FourCc,
+) -> Vec<EventCue> {
+    let mut wires: Vec<CutsceneActor> = pending
+        .iter()
+        .filter(|((_, k), (lookup, ..))| *k == key && *lookup == ActorLookup::ZONE)
+        .map(|((wire, _), _)| *wire)
+        .collect();
+    wires.sort_by_key(|wire| match wire {
+        CutsceneActor::LocalPlayer => 0,
+        CutsceneActor::Entity { server_id } => u64::from(*server_id) + 1,
+    });
+    runner.release_action_hold(ActorLookup::ZONE, key);
+    wires
+        .into_iter()
+        .map(|wire| {
+            pending.remove(&(wire, key));
+            let actor = match wire {
+                CutsceneActor::LocalPlayer => ActorLookup::LOCAL_PLAYER,
+                CutsceneActor::Entity { server_id } => ActorLookup::member(server_id),
+            };
+            EventCue::ActorStopAction {
+                actor,
+                key: Some(key),
+            }
+        })
+        .collect()
+}
+
+/// Arm the hold for one motion cue; see [`arm_motion_holds`].
+fn arm_motion_hold(
+    runner: &mut DialogRunner,
+    cue: &EventCue,
     root: Option<&DatRoot>,
     event_entity: u32,
     zone: u16,
@@ -4392,125 +4459,123 @@ fn arm_motion_holds(
         (ActorLookup, u32, std::time::Instant, std::time::Duration),
     >,
 ) {
-    for cue in raw_cues {
-        match *cue {
-            // 0x2C: the routine is in the actor's own model DAT, which this
-            // session does not open: no DAT length, so [`PENDING_MOTION_HOLD_MAX`] stands.
-            // research/XiEvents/OpCodes/0x002C.md
-            EventCue::ActorMotion { actor1, key, .. } => {
+    match *cue {
+        // 0x2C: the routine is in the actor's own model DAT, which this
+        // session does not open: no DAT length, so [`PENDING_MOTION_HOLD_MAX`] stands.
+        // research/XiEvents/OpCodes/0x002C.md
+        EventCue::ActorMotion { actor1, key, .. } => {
+            arm_pending_motion_hold(
+                runner,
+                pending,
+                actor1,
+                resolve_actor(actor1, event_entity),
+                key,
+                None,
+            );
+        }
+        // 0x6E: the renderer plays the emote's routine out of the actor's
+        // race emote file and reports its end under the routine name. An
+        // emote with no body routine plays nothing, so it arms no hold and
+        // the 0x99 after it passes.
+        EventCue::Emote {
+            actor,
+            emote_id,
+            param,
+        } => {
+            if let Some((_, routine)) = ffxi_vocab::emote_anim::emote_routine(emote_id, param) {
                 arm_pending_motion_hold(
                     runner,
                     pending,
-                    actor1,
-                    resolve_actor(actor1, event_entity),
-                    key,
+                    actor,
+                    resolve_actor(actor, event_entity),
+                    routine,
                     None,
                 );
             }
-            // 0x6E: the renderer plays the emote's routine out of the actor's
-            // race emote file and reports its end under the routine name. An
-            // emote with no body routine plays nothing, so it arms no hold and
-            // the 0x99 after it passes.
-            EventCue::Emote {
-                actor,
-                emote_id,
-                param,
-            } => {
-                if let Some((_, routine)) = ffxi_vocab::emote_anim::emote_routine(emote_id, param) {
-                    arm_pending_motion_hold(
-                        runner,
-                        pending,
-                        actor,
-                        resolve_actor(actor, event_entity),
-                        routine,
-                        None,
-                    );
+        }
+        EventCue::Scheduler {
+            dat_id,
+            actor1,
+            tag,
+            duration,
+            ..
+        } => {
+            let units = runner
+                .routine_length(dat_id, tag, duration)
+                .map(|units| units as f32);
+            if dat_id == ffxi_event::SCHEDULER_FADE_DAT_ID {
+                // The fade plays in cutscene.rs, which reports no finish:
+                // its hold stays timed from the DAT length.
+                if let Some(units) = units {
+                    runner.hold_action(actor1, tag, units);
                 }
-            }
-            EventCue::Scheduler {
-                dat_id,
-                actor1,
-                tag,
-                duration,
-                ..
-            } => {
-                let units = runner
-                    .routine_length(dat_id, tag, duration)
-                    .map(|units| units as f32);
-                if dat_id == ffxi_event::SCHEDULER_FADE_DAT_ID {
-                    // The fade plays in cutscene.rs, which reports no finish:
-                    // its hold stays timed from the DAT length.
-                    if let Some(units) = units {
-                        runner.hold_action(actor1, tag, units);
-                    }
-                } else {
-                    arm_pending_motion_hold(
-                        runner,
-                        pending,
-                        actor1,
-                        resolve_actor(actor1, event_entity),
-                        tag,
-                        units,
-                    );
-                }
-            }
-            EventCue::ExtScheduler {
-                motion,
-                actor1,
-                key,
-                ..
-            } => {
-                // The routine's schedulers live in container A (tag 1), which
-                // both the 0x5B single file and the 0x66 package name. An
-                // out-of-range 0x66 package names no container: the renderer
-                // plays nothing and reports nothing, so arm nothing.
-                // research/XiEvents/OpCodes/0x005B.md
-                let file_id = match motion {
-                    Some(ffxi_event::ExtSchedulerMotion::Event(id)) => Some(id),
-                    Some(ffxi_event::ExtSchedulerMotion::Tpc(pkgs)) => Some(pkgs.a),
-                    None => None,
-                };
-                let Some(file_id) = file_id else {
-                    continue;
-                };
-                let units = runner
-                    .routine_length(file_id, key, ffxi_event::SCHEDULER_DURATION_FROM_DAT)
-                    .map(|units| units as f32);
+            } else {
                 arm_pending_motion_hold(
                     runner,
                     pending,
                     actor1,
                     resolve_actor(actor1, event_entity),
-                    key,
+                    tag,
                     units,
                 );
             }
-            // 0x2D: retail runs the routine out of the CURRENT zone's own model DAT
-            // (the cue carries the zone id); on a miss, the entrance/instance partner
-            // zone's model DAT, then the non-model scene carriers. The hold arms from
-            // the file the key resolved in; retail waits on it via the zone object, so
-            // the VM's hold keys on the zone sentinel while the renderer's report keys
-            // on the cue's actor1.
-            // research/XiEvents/OpCodes/0x002D.md
-            EventCue::ZoneScheduler { key, actor1, .. } => {
-                let units = root
-                    .and_then(|root| ffxi_dat::scheduler::zone_scene_file_id(root, zone, key))
-                    .and_then(|file_id| {
-                        runner.routine_length(file_id, key, ffxi_event::SCHEDULER_DURATION_FROM_DAT)
-                    })
-                    .map(|units| units as f32);
-                arm_pending_motion_hold(
-                    runner,
-                    pending,
-                    ffxi_event::ActorLookup::ZONE,
-                    resolve_actor(actor1, event_entity),
-                    key,
-                    units,
-                );
-            }
-
-            _ => {}
         }
+        EventCue::ExtScheduler {
+            motion,
+            actor1,
+            key,
+            ..
+        } => {
+            // The routine's schedulers live in container A (tag 1), which
+            // both the 0x5B single file and the 0x66 package name. An
+            // out-of-range 0x66 package names no container: the renderer
+            // plays nothing and reports nothing, so arm nothing.
+            // research/XiEvents/OpCodes/0x005B.md
+            let file_id = match motion {
+                Some(ffxi_event::ExtSchedulerMotion::Event(id)) => Some(id),
+                Some(ffxi_event::ExtSchedulerMotion::Tpc(pkgs)) => Some(pkgs.a),
+                None => None,
+            };
+            let Some(file_id) = file_id else {
+                return;
+            };
+            let units = runner
+                .routine_length(file_id, key, ffxi_event::SCHEDULER_DURATION_FROM_DAT)
+                .map(|units| units as f32);
+            arm_pending_motion_hold(
+                runner,
+                pending,
+                actor1,
+                resolve_actor(actor1, event_entity),
+                key,
+                units,
+            );
+        }
+        // 0x2D: retail runs the routine out of the CURRENT zone's own model DAT
+        // (the cue carries the zone id); on a miss, the entrance/instance partner
+        // zone's model DAT, then the non-model scene carriers. The hold arms from
+        // the file the key resolved in; retail waits on it via the zone object, so
+        // the VM's hold keys on the zone sentinel while the renderer's report keys
+        // on the cue's actor1.
+        // research/XiEvents/OpCodes/0x002D.md
+        EventCue::ZoneScheduler { key, actor1, .. } => {
+            let units = root
+                .and_then(|root| ffxi_dat::scheduler::zone_scene_file_id(root, zone, key))
+                .and_then(|file_id| {
+                    runner.routine_length(file_id, key, ffxi_event::SCHEDULER_DURATION_FROM_DAT)
+                })
+                .map(|units| units as f32);
+            arm_pending_motion_hold(
+                runner,
+                pending,
+                ffxi_event::ActorLookup::ZONE,
+                resolve_actor(actor1, event_entity),
+                key,
+                units,
+            );
+        }
+
+        _ => {}
     }
 }
 
@@ -6523,6 +6588,91 @@ pub(crate) mod tests {
         assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
     }
 
+    /// A 0x51 on another actor stops the zone routine a 0x2D armed: the
+    /// pending hold goes, the renderer gets a stop of that routine on the
+    /// actor the 0x2D cue played it on, and the 0x54 behind it runs on
+    /// (docs/reference-citation-events-vm2-contracts.json).
+    #[test]
+    fn zone_scheduler_stop_releases_the_hold_and_stops_the_routine_where_it_plays() {
+        use crate::test_support::NPC;
+        use crate::test_support::ZONE;
+        const EVENT: u16 = 503;
+        const KEY: [u8; 4] = *b"hshi";
+        let (_dir, root) = motion_dat_root(
+            ffxi_dat::zone_dat::zone_id_to_mzb_file_id(ZONE).expect("zone 248"),
+            KEY,
+            60,
+        );
+        let routine_op = |op: u8, actor1: u32, actor2: u32| {
+            let mut data = vec![op];
+            data.extend(actor1.to_le_bytes());
+            data.extend(actor2.to_le_bytes());
+            data.extend(KEY);
+            data
+        };
+        let player = ActorLookup::LOCAL_PLAYER.0;
+        let entity = ActorLookup::EVENT_ENTITY.0;
+        let program = [
+            routine_op(0x2D, NPC, 0),
+            vec![0x58], // YIELD: the 0x51 runs on the next tick
+            routine_op(0x51, player, entity),
+            routine_op(0x54, 0, 0),
+            vec![0x21],
+        ]
+        .concat();
+        let block = selected_event(NPC, EVENT, program, vec![]);
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Test".into());
+        session.loaded_event_zone = Some(ZONE);
+        session.loaded_string_zone = Some(ZONE);
+        session.event_dat = Some(Arc::new(EventDat {
+            blocks: vec![block],
+        }));
+        session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
+        let trigger = EventTrigger {
+            mode: 0,
+            event_zone: ZONE,
+            text_zone: ZONE,
+            unique_no: NPC,
+            act_index: 0,
+            event_id: EVENT,
+            params: vec![],
+            npc_name: None,
+        };
+        assert!(matches!(
+            session.begin_ready(trigger).unwrap(),
+            Begin::Waiting
+        ));
+        let cues = take_scene_cues(&mut session);
+        assert!(
+            matches!(
+                cues.as_slice(),
+                [ResolvedCue::Scene(CutsceneCue::ZoneScheduler { .. })]
+            ),
+            "{cues:?}"
+        );
+        assert_eq!(session.pending_motion_holds.len(), 1);
+        let mut stops = Vec::new();
+        let mut ended = false;
+        for _ in 0..4 {
+            let advance = session.tick(0.1);
+            stops.extend(take_scene_cues(&mut session));
+            if matches!(advance, Advance::Ended { .. }) {
+                ended = true;
+                break;
+            }
+        }
+        assert!(ended, "the 0x54 does not wait on the stopped routine");
+        assert!(session.pending_motion_holds.is_empty());
+        assert_eq!(
+            stops,
+            [ResolvedCue::Scene(CutsceneCue::ActorStopAction {
+                actor: CutsceneActor::Entity { server_id: NPC },
+                key: Some(KEY),
+            })],
+            "the stop names the 0x2D actor, not the player the 0x51 names"
+        );
+    }
+
     #[test]
     fn retired_tasks_keep_the_session_active_without_a_liveness_timeout() {
         let mut session = schedulor_session(vec![0]);
@@ -6778,6 +6928,10 @@ pub(crate) mod tests {
         assert!(matches!(session.tick(0.2), Advance::Waiting));
         session.acknowledge_event();
         assert!(matches!(session.tick(0.2), Advance::Waiting));
+        assert!(
+            matches!(session.tick(0.0), Advance::Waiting),
+            "the released 0x47 poll steps past and yields"
+        );
         assert!(matches!(
             session.tick(0.0),
             Advance::Ended {
@@ -8850,6 +9004,10 @@ pub(crate) mod tests {
             menu.choices
         );
         assert!(matches!(session.advance(Some(2)), Advance::Waiting));
+        assert!(
+            matches!(session.tick(0.0), Advance::Waiting),
+            "the taken choice yields"
+        );
         assert_eq!(
             session.take_scene_actions(),
             [SceneAction::WorldPassRequest(WorldPassRequest { mode: 2 })]
@@ -8881,6 +9039,10 @@ pub(crate) mod tests {
         );
         assert_eq!(confirm.choices, ["Yes.", "No."]);
         assert!(matches!(session.advance(Some(0)), Advance::Waiting));
+        assert!(
+            matches!(session.tick(0.0), Advance::Waiting),
+            "the taken choice yields"
+        );
         assert_eq!(
             session.take_scene_actions(),
             [SceneAction::WorldPassRequest(WorldPassRequest { mode: 3 })]

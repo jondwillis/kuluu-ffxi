@@ -623,6 +623,10 @@ fn answered_frames_close_while_their_root_or_child_task_is_preempted() {
             assert_eq!(vm.step(), StepResult::Waiting);
             assert!(!vm.frame_displayed());
             retire(&mut vm, FIRST, 1);
+            if menu {
+                // The answered 0x25 steps past itself and yields first.
+                assert_eq!(vm.step(), StepResult::Waiting);
+            }
             assert_eq!(
                 vm.step(),
                 if root {

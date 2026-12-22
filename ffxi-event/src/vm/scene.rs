@@ -843,6 +843,15 @@ impl EventVm {
                     vm.step_elapsed = elapsed;
                     let from = vm.exec_pointer;
                     let result = vm.step();
+                    // A 0x51 in this task also ends the zone routine for the
+                    // tasks after it in this pass, not only after the host drain.
+                    for cue in &vm.cues {
+                        if let EventCue::ZoneSchedulerStop { key } = cue {
+                            self.release_zone_routine(*key);
+                            pass_action_starts
+                                .retain(|(a, k)| !(*a == ActorLookup::ZONE && k == key));
+                        }
+                    }
                     pass_action_starts.extend(vm.pending_action_starts.iter().cloned());
                     tracing::trace!(
                         target: "event_trace",
@@ -1867,8 +1876,12 @@ impl EventVm {
                         self.scene.as_mut().unwrap().held = true;
                         return Some(StepResult::Waiting);
                     }
+                    // Case 1 always yields, also on the pass that steps past it
+                    // (docs/reference-citation-events-vm2-contracts.json).
                     self.scene.as_mut().unwrap().held = false;
                     self.advance(op);
+                    self.update_yielded = true;
+                    return Some(StepResult::Waiting);
                 } else {
                     return Some(StepResult::Unimplemented(op));
                 }
