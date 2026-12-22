@@ -414,12 +414,11 @@
   {
    "family": "targeting",
    "scenario": "/groundtargetst argument parse: leading digits, 32-bit wrap, clamp 1..100",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.7",
-   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-2 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
-   "reason": "Reference 5abc->5, 3.9->3, 4294967306->10; Kuluu gives 1 for these. Other inputs agree.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-2; artifacts/implement-1462/b5/gts_kuluu.png (Kuluu bae5dd50b, --timing, Lobbykone, trial server, 2026-12-22)",
+   "reason": "Kuluu echoes the reference values for +7, zzz, 0, 999, -5, 4294967306, 12 and 3.9. The 5abc echo scrolled off the frame; the unit test of leading_integer holds it at 5.",
+   "identity": "november"
   },
   {
    "family": "targeting",

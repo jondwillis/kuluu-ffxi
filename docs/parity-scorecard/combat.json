@@ -208,12 +208,11 @@
   {
    "family": "combat",
    "scenario": "Status icon for Prowess: Treasure Casket Rate (effect 777)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fesr",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/chest1.png",
+   "evidence": "artifacts/parity-survey-61fc/w8/pairs/chest1.png; artifacts/implement-1462/b5/icons_kuluu.png (Kuluu bae5dd50b, trial server, 2026-12-22)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows the text '777' instead of the icon."
+   "reason": "Kuluu draws the reference's icon for effect 777, without a number."
   },
   {
    "family": "combat",
@@ -478,7 +477,7 @@
    "bead": "kuluu-next-byma",
    "evidence": "artifacts/parity-survey-20261111/ref-sh69/kox8.png and nat-sh68/kox7.png. Kuluu events.jsonl 13964–13965. K.O. in West Ronfaure and arrival in Southern San d’Oria.",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the three conquest update lines grey and flush left; Kuluu draws them white and indents the second line.",
+   "reason": "The indent is gone on bae5dd50b. The colour still differs there: Kuluu draws (220,214,222); the reference adds a grey of about 134 to the log background, for example (176,175,207) in kox8.png. Fix on branch implement-1462-w50.",
    "identity": "november"
   },
   {

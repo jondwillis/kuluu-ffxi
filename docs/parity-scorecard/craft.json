@@ -354,12 +354,11 @@
   {
    "family": "craft",
    "scenario": "Forced Escutcheon assignment replay names West Ronfaure",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.7",
-   "evidence": "docs/escutcheon-proximity-observations-20261122.json",
+   "evidence": "docs/escutcheon-proximity-observations-20261122.json; artifacts/implement-1462/b5/cs2_kuluu.png and cs3_kuluu.png (Kuluu bae5dd50b, --timing, Lobbykone, trial server, 2026-12-22)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "For the same replay event, the reference fills the destination with West Ronfaure. Kuluu leaves the area blank in the delivery assignment."
+   "reason": "The same !cs 3581 replay names West Ronfaure in the delivery line, as the reference does, and the event ends after the choice."
   },
   {
    "family": "craft",
@@ -657,7 +656,7 @@
    "bead": "kuluu-next-f6s0.29.7",
    "evidence": "Paired 2026-12-03 (survey-f8a8-w77), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu at 764c2b94 --menu-profile baseline, game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w77-20261202.json; artifacts/survey-f8a8-w77/w6r_*.png (reference), kul_events.jsonl.",
    "reason_class": "needs-fix",
-   "reason": "Both clients start event 3581 from Talk and show the same four lines. The reference ends the delivery line with 'Diadonour at the watch tower in West Ronfaure.'. Kuluu prints 'in .' with the zone name missing, as in the existing replay row. Owner f6s0.29.7.",
+   "reason": "The reference ends the delivery line with 'Diadonour at the watch tower in West Ronfaure.'. Kuluu printed 'in .' on 764c2b94. On bae5dd50b the forced replay of the same event names the zone; the natural Talk start is not rechecked (needs the synthetic order fixture).",
    "identity": "november"
   },
   {
