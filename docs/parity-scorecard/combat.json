@@ -473,11 +473,10 @@
   {
    "family": "combat",
    "scenario": "Zone-in conquest update lines: colour and indent",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-byma",
-   "evidence": "artifacts/parity-survey-20261111/ref-sh69/kox8.png and nat-sh68/kox7.png. Kuluu events.jsonl 13964–13965. K.O. in West Ronfaure and arrival in Southern San d’Oria.",
-   "reason_class": "needs-fix",
-   "reason": "The indent is gone on bae5dd50b. The colour still differs there: Kuluu draws (220,214,222); the reference adds a grey of about 134 to the log background, for example (176,175,207) in kox8.png. Fix on branch implement-1462-w50.",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh69/kox8.png; artifacts/implement-1462/b7/conq_kuluu.png (Kuluu b4fa60d50, --timing, Lobbykone, trial server, 2026-12-22)",
+   "reason": "The three lines start at the left edge and measure (173,172,211); the reference measures (174,173,209) over the same background. The lines were sent to one player with the server's own messageText call.",
    "identity": "november"
   },
   {
@@ -1546,11 +1545,10 @@
   {
    "family": "combat",
    "scenario": "Typed /attack <t> or bare /attack with a sub-target open (/target <stnpc> then Tab): refusal line 'You cannot perform that action on the selected sub-target.' and no switch",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-uttd",
-   "evidence": "artifacts/implement-1462-w55/substarget/ (frames st1 to st6); reference artifacts/survey-485f/w28/ref/a14-attackB-1s5.png and docs/combat-attack-spell-aura-paired-observations-20261201.json case attack-second-mob-substarget; Kuluu bae5dd50b --timing, shared xi-trial West Ronfaure, Surveysevn, two held Forest Hares, implement-1462-w55 2026-12-22",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu bae5dd50b: typed '/target <stnpc>' now opens the sub-target and Tab cycles it; with the slash typed twice, both '/attack <t>' and '/attack' print the mode 123 refusal and A stays engaged, as the reference. Still differs on this build: a slash line opened over the sub-target starts empty, so a normally typed '/attack' is sent as say ('Surveysevn : attack <t>'). Commit 1cf22e3d8 (after this build) says it keeps that slash; re-check one typed line on a build with it.",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json; artifacts/survey-485f/w28/ref/a14-attackB-1s5.png; artifacts/implement-1462/b7/atk1_kuluu.png, artifacts/implement-1462/b7/atk2_kuluu.png and artifacts/implement-1462/b7/atk3_kuluu.png (Kuluu b4fa60d50, --timing, Lobbykone, trial server, 2026-12-22)",
+   "reason": "Engaged on one mob with the sub-target on another, '/attack <t>', '/attack' and '/lockon' typed with one slash print the refusal and keep the battle target. Escape returns to the main target.",
    "identity": "november"
   },
   {
