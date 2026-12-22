@@ -205,6 +205,9 @@ pub struct SlashWriters<'w, 's> {
     pub slash_registry: Res<'w, crate::view_native::slash_commands::SlashCommandRegistry>,
     pub item_icons: Option<ResMut<'w, kuluu_render::hud::item_dat_root::ItemIconCache>>,
     pub item_root: Option<Res<'w, kuluu_render::hud::item_dat_root::ItemDatRoot>>,
+    /// Absent without the spell catalogue owner; the typed cast commands
+    /// then make no job check.
+    pub spell_catalog: Option<Res<'w, kuluu_render::spell_catalog::OriginalSpellCatalog>>,
     /// Absent without the equipment set editor; `/equipset` then refuses.
     pub equip_sets: Option<Res<'w, kuluu_render::hud::equip_set::EquipmentSets>>,
     /// Absent without the macro editor; `/macro book|set` then does nothing.
@@ -399,6 +402,7 @@ use crate::view_native::input::CommandTx;
 use crate::view_native::slash_commands::{
     parse_slash_with, system_chat_line, KeybindUpdate, SlashOutcome, SubAreaOp,
 };
+use crate::view_native::spell_permission;
 #[cfg(unix)]
 use kuluu_session::state::AgentEvent;
 use kuluu_session::state::{ActionKind, AgentCommand, CheckKind, ReqLogoutKind};
@@ -1144,6 +1148,28 @@ fn refuse_check_with_window_open(outcome: &mut SlashOutcome, check_window_open: 
     }
 }
 
+/// Whether the job and level rule refuses a typed cast of the spell. A
+/// missing record or receipt refuses nothing.
+fn spell_refused_for_job(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    catalog: Option<&kuluu_render::spell_catalog::OriginalSpellCatalog>,
+    id: u16,
+) -> bool {
+    let Some(jobs) = snapshot.received_clistatus_jobs else {
+        return false;
+    };
+    catalog
+        .and_then(|owner| owner.catalog().ok())
+        .and_then(|table| table.metadata(ffxi_dat::spell_catalog::SpellId(id)).ok())
+        .is_some_and(|spell| {
+            spell_permission::job_permits(
+                spell,
+                jobs,
+                snapshot.received_miscdata_job_operands.as_ref(),
+            ) == Ok(false)
+        })
+}
+
 /// The refusal that stops a spell before target selection, for both the Magic
 /// list and a typed `/ma`
 /// (docs/spell-admission-action-state-restriction-observations.md). The
@@ -1545,6 +1571,13 @@ fn apply_chat_action_in(
                     }
                 };
                 let (main_job, main_level) = self_main_job(&scene_state.snapshot);
+                let job_refuses_spell = |id: u16| {
+                    spell_refused_for_job(
+                        &scene_state.snapshot,
+                        slash_writers.spell_catalog.as_deref(),
+                        id,
+                    )
+                };
                 let mut outcome = parse_slash_with(
                     trimmed,
                     &slash_writers.slash_registry,
@@ -1568,6 +1601,7 @@ fn apply_chat_action_in(
                             .snapshot
                             .spells_known_received
                             .then_some(&scene_state.snapshot.spells_known[..]),
+                        job_refuses_spell: Some(&job_refuses_spell),
                         gear: Some(crate::view_native::slash_commands::GearFacts {
                             inventory: scene_state.snapshot.inventory_main(),
                             equipped: &scene_state.snapshot.equipped_refs,
@@ -1612,23 +1646,7 @@ fn apply_chat_action_in(
                 refuse_map_without_area(&mut outcome, slash_writers.map_cell.as_deref());
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
 
-                match &outcome {
-                    SlashOutcome::Command(AgentCommand::Chat { kind, text }) => {
-                        let area = own_area_short_name(scene_state, slash_writers);
-                        echo_sent_chat(
-                            scene_state,
-                            &mut slash_writers.feedback,
-                            area,
-                            *kind,
-                            text.clone(),
-                        );
-                    }
-
-                    SlashOutcome::Command(AgentCommand::Tell { to, text }) => {
-                        push_local_tell_echo(scene_state, to.clone(), text.clone());
-                    }
-                    _ => {}
-                }
+                echo_sent_command(&outcome, scene_state, slash_writers);
 
                 let mode_override = match &outcome {
                     SlashOutcome::OpenMap => {
@@ -1741,6 +1759,30 @@ fn apply_chat_action_in(
 /// restores its saved cursor; an event frame that arrived under the line
 /// takes the keys again on its default cursor; otherwise the line returns to
 /// the world.
+/// The own echo of chat that a slash command sends.
+fn echo_sent_command(
+    outcome: &SlashOutcome,
+    scene_state: &mut SceneState,
+    slash_writers: &mut SlashWriters,
+) {
+    match outcome {
+        SlashOutcome::Command(AgentCommand::Chat { kind, text }) => {
+            let area = own_area_short_name(scene_state, slash_writers);
+            echo_sent_chat(
+                scene_state,
+                &mut slash_writers.feedback,
+                area,
+                *kind,
+                text.clone(),
+            );
+        }
+        SlashOutcome::Command(AgentCommand::Tell { to, text }) => {
+            push_local_tell_echo(scene_state, to.clone(), text.clone());
+        }
+        _ => {}
+    }
+}
+
 fn chat_return(dialog_return: Option<Box<DialogCursor>>, scene_state: &SceneState) -> InputMode {
     match dialog_return {
         Some(cursor) => InputMode::after_chat(Some(cursor)),
