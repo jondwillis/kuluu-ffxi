@@ -175,11 +175,11 @@
   {
    "family": "input",
    "scenario": "Game pointer sprite over world and actors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.18",
-   "evidence": "docs/survey-485f-w7-targeting-paired-observations-20261201.json case pointer",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P2; artifacts/implement-1462-w4/k0-world.png k1-self.png k4-row.png",
    "reason_class": "needs-fix",
-   "reason": "Reference draws an arrow sprite (ring over actors) in the frame; Kuluu draws none in internal captures. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
+   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. Plain arrow over ground, white ring around it over the own character and over a Commands row.",
    "identity": "november"
   },
   {
@@ -215,51 +215,51 @@
   {
    "family": "input",
    "scenario": "Game pointer hidden after keyboard input until the next pointer motion",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.18",
-   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P3",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P3; artifacts/implement-1462-w4/k4-row.png k5-afterkey.png k6-motion.png",
    "reason_class": "needs-fix",
-   "reason": "Reference hides the sprite on a key press and shows it on motion; Kuluu has no sprite. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
+   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. A Down key hides the sprite; a 2 px motion brings it back with the ring on the row under it.",
    "identity": "november"
   },
   {
    "family": "input",
    "scenario": "Game pointer glides to the focused menu row after a menu closes",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.18",
-   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P4",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P4; artifacts/implement-1462-w4/glide/ g2-closed.png",
    "reason_class": "needs-fix",
-   "reason": "Reference sprite crosses the screen over several frames to the focused row; Kuluu has no pointer motion. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
+   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. Right click closes Items; the sprite crosses from mid-screen over several frames to the focused Items row.",
    "identity": "november"
   },
   {
    "family": "input",
    "scenario": "Game pointer hidden by Hide Windows (Scroll Lock) even while moving",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-lg9.18",
-   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P5",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P5; artifacts/implement-1462-w4/h0-before.png h1-hidden.png h2-hidden-moved.png h3-restored-nomove.png h4-restored-moved.png",
    "reason_class": "needs-fix",
-   "reason": "Reference hides HUD and sprite; Kuluu side not driven (key-drive cannot name ScrollLock), code hides the HUD only. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
+   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. Scroll Lock hides HUD and sprite through motion; after the second press it stays hidden until the next motion.",
    "identity": "november"
   },
   {
    "family": "input",
    "scenario": "Game pointer during camera and left drags: tinted rotated arrow along the drag",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.18",
-   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json cases P6 P7",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json cases P6 P7; artifacts/implement-1462-w4/i-right-mid.png j-leftup-mid.png j-leftright-mid.png",
    "reason_class": "needs-fix",
-   "reason": "Reference shows a blue rotated arrow; Kuluu shows none and walks on left drag. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
+   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. Right drag and left drag show a blue arrow that points along the drag (right and up tried). Left-drag walking is scored in its own rows.",
    "identity": "november"
   },
   {
    "family": "input",
    "scenario": "Game pointer over a scroll-bar grip: up/down double arrow",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-lg9.18",
-   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P8",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P8; artifacts/implement-1462-w4/k-grip-hover.png k-grip-drag.png",
    "reason_class": "needs-fix",
-   "reason": "Reference only; Kuluu has no pointer sprite. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
+   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. Kuluu shows the double arrow on hover (the reference shows the plain arrow there). During a held grip drag it shows the blue drag arrow instead of the double arrow. resolve_presentation in kuluu-render-world/src/game_pointer.rs ranks dragging above over_scroll_grip and does not require the button for the grip.",
    "identity": "november"
   },
   {
@@ -267,9 +267,9 @@
    "scenario": "Game pointer drawn on the character lobby screens",
    "status": "different",
    "bead": "kuluu-next-lg9.18",
-   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P11",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P11; artifacts/implement-1462-w4/lob1.png lob3-charlist.png lob5-hover-delete.png",
    "reason_class": "needs-fix",
-   "reason": "Reference draws sprite and ring at the lobby. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
+   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. The arrow draws on sign-in and lobby screens and the ring shows over the Log in button, but no ring shows over lobby title-menu rows (Delete Character) or expansion buttons. Those rows carry no Hovered component, which ui_hover_writer_system (kuluu-render-world/src/cursor.rs) reads; rows are in kuluu/src/view_native/launcher_ui/lobby/title_menu.",
    "identity": "november"
   },
   {
@@ -380,11 +380,11 @@
   {
    "family": "input",
    "scenario": "Game pointer unchanged by window focus loss and return",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.18",
-   "evidence": "docs/client-local-paired-observations-20261202.json case pointer-focus-loss (survey-cl3)",
+   "evidence": "docs/client-local-paired-observations-20261202.json case pointer-focus-loss; artifacts/implement-1462-w4/fl0-focused.png fl1-lost.png fl2-lost-moved.png fl4-returned.png fl5-returned-moved.png",
    "reason_class": "needs-fix",
-   "reason": "Reference arrow sprite stays drawn and keeps following motion through synthetic focus lost and gained events; Kuluu draws no sprite. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
+   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. A real application switch away and back: the sprite stays drawn and follows key-drive motion while unfocused and after return.",
    "identity": "november"
   },
   {
@@ -392,19 +392,19 @@
    "scenario": "Game pointer while dragging an Items row over empty world",
    "status": "different",
    "bead": "kuluu-next-lg9.18",
-   "evidence": "docs/client-local-paired-observations-20261202.json case pointer-item-drag (survey-cl3)",
+   "evidence": "docs/client-local-paired-observations-20261202.json case pointer-item-drag; artifacts/implement-1462-w4/l-over-world.png",
    "reason_class": "needs-fix",
-   "reason": "Reference shows a plain arrow with no carried icon over the world; Kuluu draws no sprite. The drop-target carried icon is unobserved. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
+   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. No carried icon (matches), but Kuluu shows the blue rotated drag arrow; the reference shows the plain arrow. resolve_presentation_system (game_pointer.rs) treats any held left drag as a world drag, including one pressed on a menu row.",
    "identity": "november"
   },
   {
    "family": "input",
    "scenario": "Items row press-drag released over open world: press behavior and carried icon",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.18",
-   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w45-20261203.json case item-drag-drop-target-open-world",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w45-20261203.json case item-drag-drop-target-open-world; artifacts/implement-1462-w4/l-press.png l-over-world.png l-release.png",
    "reason_class": "needs-fix",
-   "reason": "Reference: plain arrow, no carried icon, release over world does nothing and the list stays open. Kuluu: pressing the row uses the item at once (sub_target arrow) and draws no pointer sprite. The carried-icon absence matches. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): no pointer sprite code exists at HEAD; difference unchanged.",
+   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. The press starts no item use, the list stays open, no carried icon, and release over the world does nothing. The drag pointer graphic is scored in the dragging row. With a stepped pointer path the Kuluu menu highlight followed rows passed; the reference path for that is unobserved.",
    "identity": "november"
   },
   {
@@ -412,9 +412,9 @@
    "scenario": "Mouse pointer: OS pointer icon over open ground and the player in the game window",
    "status": "different",
    "bead": "kuluu-next-lg9.18.5",
-   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w56-20261203.json cases os_arrow_world_empty and os_arrow_over_actor; artifacts/mouse-pointer-w56/os-crops.png and os-crops2.png (untracked). Real OS pointer via scripts/pointer_window.py, screencapture -C, both windows topmost with no occluders. Reference pin 4cb22de baseline, Kuluu target/debug/kuluu, North Gustaberg, Keyboard Size Full.",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w56-20261203.json cases os_arrow_world_empty os_arrow_over_actor; artifacts/implement-1462-w4/c_os-ground.png c_os-player.png c_os-head.png",
    "reason_class": "needs-fix",
-   "reason": "The reference shows the OS arrow at every point tried, including over the player model. Kuluu shows the OS pointing hand over open ground and over the player, and the arrow only over a distant hill. Cause not traced; the hand request comes from HoveredEntity or UI hover in kuluu-render/src/cursor.rs.",
+   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. Real OS pointer by CGEvent, screencapture -C cropped to the focused Kuluu window, reference half stored. Open ground now shows the OS arrow; over the player body and head it still shows the pointing hand. drive_feathers_cursor (kuluu/src/view_native/mod.rs) writes CursorStyle into DefaultCursor without the GamePointerSpriteActive gate.",
    "identity": "november"
   },
   {
@@ -422,9 +422,9 @@
    "scenario": "Mouse pointer: OS pointer icon over an open menu row in the focused game window",
    "status": "different",
    "bead": "kuluu-next-lg9.18.5",
-   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case menu_row_focused; artifacts/mouse-pointer-w84/menu-crops.png (untracked). Reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui built 2026-12-03; Bastok Mines main menu open; real OS pointer via scripts/pointer_window.py, screencapture -C, no occluders.",
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w84-20261204.json case menu_row_focused; artifacts/implement-1462-w4/c_os-row.png c_os-row2.png",
    "reason_class": "needs-fix",
-   "reason": "The reference shows the OS arrow plus an in-frame ring sprite over the Items row. Kuluu shows the OS pointing hand and no in-frame sprite. The hand request comes from UI hover in kuluu-render/src/cursor.rs; the sprite is tracked by kuluu-next-lg9.18.",
+   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. Real OS pointer by CGEvent, screencapture -C cropped to the focused Kuluu window, reference half stored. Over Commands rows Kuluu shows the OS pointing hand plus the in-frame ring; the reference shows the OS arrow plus ring. Same cause: drive_feathers_cursor (kuluu/src/view_native/mod.rs).",
    "identity": "november"
   },
   {
@@ -885,6 +885,26 @@
    "reason": "Move Camera Up takes a main-row digit on both clients.",
    "bead": "kuluu-next-f6s0.68.6",
    "evidence": "docs/key-assignment-accepted-keys-observations-20261221.json; artifacts/implement-b978-w1/ref/mvd.png and full.png, artifacts/implement-b978-w1/kuluu/mov.png, Kuluu build of commit 3adc91ca6, implement-b978-w1 2026-12-21",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer jumps to the first row when a list menu opens",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. Clicking Items opens the list and the sprite stays at the click point; the reference sprite jumps to the first list row. Only menu_cell_art.rs tags FocusedRowPointer; list_view rows do not.",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P4; artifacts/survey-485f/w42/ref/p4-open.png; artifacts/implement-1462-w4/g0-items-open.png",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "List scroll-bar grip drag scrolls the list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. A press-drag on the Items thumb moves neither thumb nor rows; the reference scrolls.",
+   "bead": "kuluu-next-lg9.22",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P8; artifacts/implement-1462-w4/k-grip-drag.png k-grip-after.png",
    "identity": "november"
   }
  ]
