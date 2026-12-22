@@ -35,6 +35,9 @@ pub(crate) struct LobbyNotice {
     pub text: String,
     /// The character OK enters the world with, after a registration.
     pub enter: Option<String>,
+    /// OK returns to the creation form with its choices kept, after a
+    /// refused name.
+    pub retry_name: bool,
 }
 
 #[derive(Resource, Default, Debug)]
@@ -50,6 +53,31 @@ impl PendingLobbyNotice {
                 "Player data registered.",
             ),
             enter: Some(name),
+            retry_name: false,
+        }
+    }
+
+    /// The refusal of a creation name: the code line and its sentence, then
+    /// OK back to the form (the reference returns to the name stage).
+    pub(crate) fn name_refused(dat: Option<&DatRootRes>, code: u16) -> LobbyNotice {
+        let table = dat.and_then(DatRootRes::get).map(|root| {
+            ffxi_dat::MenuTextTable::open_from_root(
+                root,
+                ffxi_dat::menu_text::ERROR_MESSAGE_FILE_ID,
+            )
+        });
+        let notice = super::refusal::RefusalNotice {
+            path: super::refusal::RefusalPath::Select,
+            code: Some(code),
+        };
+        let (line, sentence) = notice.box_text(table.as_ref());
+        LobbyNotice {
+            text: match sentence {
+                Some(sentence) => format!("{line}\n{sentence}"),
+                None => line,
+            },
+            enter: None,
+            retry_name: true,
         }
     }
 
@@ -62,6 +90,7 @@ impl PendingLobbyNotice {
                 "There are currently unused options on this ID.",
             ),
             enter: None,
+            retry_name: false,
         }
     }
 }
@@ -89,6 +118,7 @@ fn after_notice(
         .and_then(|name| chars.0.iter().find(|slot| slot.name == name));
     match enter {
         Some(slot) => (LauncherState::ConnectInFlight, Some(slot.clone())),
+        None if notice.is_some_and(|n| n.retry_name) => (LauncherState::CharCreate, None),
         None => (LauncherState::CharList, None),
     }
 }
@@ -349,6 +379,14 @@ mod tests {
             after_notice(Some(&deleted), &chars).0,
             LauncherState::CharList
         );
+        let refused = PendingLobbyNotice::name_refused(None, 313);
+        assert_eq!(
+            refused.text,
+            "Error code: FFXI-3313\nThat name is taken. Choose a different one."
+        );
+        let (state, slot) = after_notice(Some(&refused), &chars);
+        assert_eq!(state, LauncherState::CharCreate);
+        assert!(slot.is_none());
         let missing = PendingLobbyNotice::registered(None, "Gone".into());
         let (state, slot) = after_notice(Some(&missing), &chars);
         assert_eq!(state, LauncherState::CharList);

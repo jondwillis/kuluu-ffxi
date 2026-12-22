@@ -474,7 +474,11 @@ fn pick_row(
 }
 
 fn plain_notice(text: String) -> LobbyNotice {
-    LobbyNotice { text, enter: None }
+    LobbyNotice {
+        text,
+        enter: None,
+        retry_name: false,
+    }
 }
 
 /// Up and Down move between picker rows. Escape returns to the list with
