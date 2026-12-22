@@ -2229,6 +2229,10 @@ pub struct FfxiRenderActor {
     /// package's two tag-2 containers the renderer loads.
     body_armour_waist: u8,
 
+    /// The model's Cib Info carries waist byte 0. The reference then drops the waist role of every
+    /// named motion; an absent or unset (0xFF) byte leaves the role open.
+    waist_role_closed: bool,
+
     current_clip: Option<(DatId, bool)>,
 
     /// The base motion slot since the model loaded. The body is drawn only once a selection has
@@ -2321,6 +2325,9 @@ pub struct FfxiRenderActor {
     /// The entity's wire animation byte this frame — the byte retail reads for both of its look-at
     /// gates and for the bend's record count (crate::look_at_gates).
     wire_animation: u8,
+
+    /// The countdown to this actor's next blink ([`eye_blink`]).
+    blink: BlinkTimer,
 
     /// The motion-id families this actor's routines have switched it to (`StageKind::AnimationMode`;
     /// research/xim EffectRoutineInstance.kt handleAdjustAnimationModeRoutine keeps these per model, and
@@ -4031,6 +4038,10 @@ pub fn make_render_actor(
             .body_waist
             .or(loaded.cib.map(|c| c.body_armour_waist))
             .unwrap_or(0),
+        waist_role_closed: loaded
+            .body_waist
+            .or(loaded.cib.map(|c| c.body_armour_waist))
+            == Some(0),
         current_clip: None,
         motion_slot: MotionSlot::Unrequested,
         locomotion_starts: 0,
@@ -4059,6 +4070,7 @@ pub fn make_render_actor(
         skeleton_authority: SkeletonAuthority::of(&loaded.skeleton),
         side_step_latch: actor_state::SideStepFlipLatch::default(),
         wire_animation: ffxi_proto::decode::animation::NONE,
+        blink: BlinkTimer::new(world_id),
         anim_modes: ActorAnimModes::default(),
         look_at_tasks: Vec::new(),
         look_at_visibility_word: 0,
@@ -4964,6 +4976,7 @@ fn advance_actor_pose(
     if actor.prepared_motion.is_some() {
         if actor.motion_producer == crate::actor_pose::MotionProducer::Baseline {
             request_baseline_motion(actor, elapsed_frames, animation_locked, name);
+            advance_blink(actor, elapsed_frames);
         }
         advance_prepared_actor_pose(actor, elapsed_frames, look_state, look, mount);
         return;
@@ -8415,13 +8428,16 @@ pub fn tick_live_ffxi_actors(
             );
             // An event talk or look point replaces the face target. Only a LockLookAt task holds it
             // off; the status byte and the target's record Type do not (crate::event_head_look).
+            let event_flags = state
+                .snapshot
+                .event_actor_flags
+                .iter()
+                .find(|flags| flags.id == world_id);
+            actor
+                .blink
+                .set_held(event_flags.is_some_and(|flags| flags.blink_held));
             let event_look = actor.event_head_look.advance(
-                state
-                    .snapshot
-                    .event_actor_flags
-                    .iter()
-                    .find(|flags| flags.id == world_id)
-                    .and_then(event_head_look::event_look_target),
+                event_flags.and_then(event_head_look::event_look_target),
                 event_listener_point_by_id.get(&world_id).copied(),
                 actor_global.rotation(),
                 actor_global.translation(),
@@ -18548,6 +18564,9 @@ use motion_selection::{select_motion, step_weapon_holds, ClipSets, MotionSelecti
 #[path = "ffxi_actor_render/baseline_motion.rs"]
 mod baseline_motion;
 use baseline_motion::request_baseline_motion;
+#[path = "ffxi_actor_render/eye_blink.rs"]
+mod eye_blink;
+use eye_blink::{advance_blink, BlinkTimer};
 #[path = "ffxi_actor_render/native_layers.rs"]
 mod native_layers;
 pub use motion_playback::{MotionLayerSample, MotionPlaybackSample, MotionStageSample};

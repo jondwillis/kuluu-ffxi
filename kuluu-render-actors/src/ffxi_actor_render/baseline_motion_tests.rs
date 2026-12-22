@@ -9,7 +9,7 @@ fn clips(ids: &[&str]) -> Arc<Vec<SkeletonAnimation>> {
     Arc::new(ids.iter().map(|id| (*clip(id)).clone()).collect())
 }
 
-fn baseline_actor(own: &[&str], battle: &[&str]) -> FfxiRenderActor {
+pub(super) fn baseline_actor(own: &[&str], battle: &[&str]) -> FfxiRenderActor {
     let mut actor = actor_with_membership(Some(vec![0]));
     actor.animations = clips(own);
     actor.battle_clips = clips(battle);
@@ -22,7 +22,7 @@ fn baseline_actor(own: &[&str], battle: &[&str]) -> FfxiRenderActor {
 }
 
 /// One pose pass with a fresh one-unit clock publication.
-fn step(actor: &mut FfxiRenderActor, sequence: u64) {
+pub(super) fn step(actor: &mut FfxiRenderActor, sequence: u64) {
     actor.prepared_publication = Some(MotionPublication {
         sequence,
         frame: MotionClockFrame {
@@ -537,6 +537,30 @@ fn a_routine_motion_on_a_stance_npc_leaves_the_waist_role_on_idle() {
         if expected.len() == 2 {
             assert_eq!(roles_playing(&actor, "idl2"), [2], "the waist keeps idl2");
         }
+    }
+}
+
+#[test]
+fn a_model_with_waist_byte_zero_never_fills_the_waist_role() {
+    let own = ["idl0", "idl1", "idl2", "mw10", "mw11", "mw12"];
+    for (closed, expected) in [(true, vec![0, 1]), (false, vec![0, 1, 2])] {
+        let mut actor = baseline_actor(&own, &[]);
+        actor.waist_role_closed = closed;
+        step(&mut actor, 1);
+        let idle: Vec<usize> = (0..3)
+            .filter(|&index| actor.prepared_motions().unwrap().nodes(role(index)).len() > 0)
+            .collect();
+        assert_eq!(idle, expected, "idle, closed={closed}");
+        actor.action = Some(cast_action("mw1?"));
+        step(&mut actor, 2);
+        assert_eq!(
+            actor
+                .prepared_motions()
+                .unwrap()
+                .nodes(role(2))
+                .any(|node| node.clip.as_str() == "mw12"),
+            !closed
+        );
     }
 }
 
