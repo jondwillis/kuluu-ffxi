@@ -87,9 +87,12 @@ def wasm_closure(root):
     """Return the workspace packages that the wasm viewer build depends on, itself included.
 
     Cargo metadata resolves the graph for the wasm target, so a cfg-gated dependency is counted right.
+    It reads the local registry first. A machine without the crates there, such as a fresh CI runner, fetches them.
     """
-    out = subprocess.run(["cargo", "metadata", "--format-version", "1", "--locked", "--offline",
-                          "--filter-platform", WASM_TARGET], cwd=root, text=True, capture_output=True)
+    command = ["cargo", "metadata", "--format-version", "1", "--locked", "--filter-platform", WASM_TARGET]
+    out = subprocess.run([*command, "--offline"], cwd=root, text=True, capture_output=True)
+    if out.returncode:
+        out = subprocess.run(command, cwd=root, text=True, capture_output=True)
     if out.returncode:
         raise SystemExit(f"ci_gate: cargo metadata failed:\n{out.stderr.strip()}")
     meta = json.loads(out.stdout)
