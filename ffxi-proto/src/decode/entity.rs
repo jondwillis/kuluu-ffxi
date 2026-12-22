@@ -423,6 +423,10 @@ pub struct CharFlags {
     /// vendor/server/src/map/packets/entity_update.cpp). The reference then builds the model
     /// transparent and runs its `spop` routine (docs/avatar-summon-arrival-spec-20261221.md).
     pub special_spawn: bool,
+
+    /// `Flags1` bit 30 of a CHAR_NPC: the actor turns without its turn routine (`@tl0`, `@tr0`).
+    /// Zon-Fobun carries it (docs/npc-arrival-placement-implement-b978-w30-20261222.json).
+    pub no_turn_routine: bool,
 }
 
 impl CharFlags {
@@ -463,6 +467,7 @@ impl CharFlags {
             invis: bit(f1, flags1::INVIS),
             untargetable: bit(f1, flags1::TARGET_OFF),
             special_spawn: bit(f3, flags3::SPECIAL_SPAWN),
+            no_turn_routine: bit(f1, flags1::NO_TURN_ROUTINE),
         }
     }
 }
@@ -490,6 +495,7 @@ mod flags1 {
     pub const GRAPH_SIZE: u32 = 9;
     pub const GRAPH_SIZE_BITS: u32 = 2;
     pub const BAZAAR: u32 = 31;
+    pub const NO_TURN_ROUTINE: u32 = 30;
     /// `TargetOffFlag` — bit 19 in both char_update.cpp and entity_update.cpp
     /// `flags1_t`. For NPC/MOB this is where `m_flags & FLAG_UNTARGETABLE`
     /// (0x800) lands: LSB writes the u16 at upstream offset 0x21, i.e. bytes
@@ -1208,6 +1214,18 @@ mod char_flags_tests {
                 !flags.untargetable,
                 "m_flags {m_flags:#x} bled into untargetable"
             );
+        }
+    }
+
+    /// Zon-Fobun's recorded packet dword at 0x20 is 0x20000004 in the reference's entity copy; the
+    /// bit in the packet is bit 30.
+    #[test]
+    fn the_turn_routine_bit_is_flags1_bit_30() {
+        for (byte, expected) in [(0x40, true), (0xBF, false)] {
+            let mut body = vec![0u8; PosHead::SIZE];
+            body[0x1F] = byte;
+            let flags = CharFlags::from_pos_head(&PosHead::decode(&body).unwrap(), None);
+            assert_eq!(flags.no_turn_routine, expected, "{byte:#x}");
         }
     }
 

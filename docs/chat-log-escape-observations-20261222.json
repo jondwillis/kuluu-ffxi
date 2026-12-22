@@ -1,0 +1,22 @@
+{
+  "bead": "kuluu-next-cgwc",
+  "date": "2026-12-22",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, --timing, Surveyfivr, Northern San d'Oria (zone 231), Config > Windows defaults",
+  "kuluu": "be5d8d848 plus implement-b978-w31 (before the dismissal change), baseline, --timing, Surveyfivn, same zone",
+  "method": "Unknown command /aj (two mode 157 lines). Screenshots of both clients at 1 s steps after the send. Escape through the control port and key-drive.",
+  "observations": [
+    "With no key press the older line of the pair was hidden about 4 s after the send and the other about 9 s after it. Kuluu matched within 1 s.",
+    "One Escape in the world with no target hid the oldest shown line at once. The next line stayed about one idle interval (about 5 s) longer.",
+    "With four lines shown, each Escape hid one more line: 4, 3, 2, 1 rows.",
+    "Two Escapes after a two-line command left no log box. Kuluu ignored Escape and kept both lines until its idle timer.",
+    "With an NPC targeted, one Escape cleared the target and hid no line."
+  ],
+  "not_measured": [
+    "Escape with Window 1 Reactive OFF.",
+    "Escape with two log windows.",
+    "Escape while engaged with the target locked.",
+    "Whether a press hides one text line or one whole wrapped row.",
+    "The gamepad cancel button."
+  ],
+  "evidence": "artifacts/implement-b978-w31/cgwc/ (age2/all.png, esc/m.png, esc/m2.png; not committed)"
+}

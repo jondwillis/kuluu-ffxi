@@ -60,10 +60,24 @@ pub struct MotionTraceLayer {
     pub blending: bool,
 }
 
+/// Where a traced actor is and where its last position packet sends it, in Bevy axes.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct MotionTracePlace {
+    /// The drawn model root.
+    pub drawn: [f32; 3],
+    /// The arrival point, before any drawing filter.
+    pub arrival: [f32; 3],
+    /// The last confirmed server position.
+    pub target: [f32; 3],
+    /// The last wire heading byte.
+    pub heading: u8,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct MotionTraceActor {
     /// The server entity id.
     pub id: u32,
+    pub place: Option<MotionTracePlace>,
     pub stage: Option<MotionTraceStage>,
     pub layers: Vec<MotionTraceLayer>,
 }

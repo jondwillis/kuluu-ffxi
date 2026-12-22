@@ -4453,6 +4453,13 @@ fn pose_clip_matches<'a>(
         .collect()
 }
 
+/// Whether `clips` holds a legs clip (final digit 0) of this motion.
+fn covers_legs(clips: &[SkeletonAnimation], clip_id: DatId) -> bool {
+    clips
+        .iter()
+        .any(|clip| clip.id.parameterized_match(&clip_id) && clip.id.final_digit() == Some(0))
+}
+
 fn rest_clip_len_frames(animations: &[SkeletonAnimation], id: DatId) -> f32 {
     animations
         .iter()
@@ -8814,7 +8821,7 @@ pub fn dispatch_action_overlay(
                     // arm made for this event — same limb/travel/bearing/seed (`event_index`, stamped by the log so it
                     // does not depend on how many entries either reader drained). A live RNG here would put one
                     // swing's sounds and damage over another swing's body. The fallbacks are inside it:
-                    // travelling routine the model lacks → limb routine; limb missing (no bti0/cti0/dti0 Motion
+                    // travelling routine the model lacks → forward one → limb routine; limb missing (no bti0/cti0/dti0 Motion
                     // clip, vendor/server/src/map/attack.h AttackAnimation) → `ati0`, which an unresolved lookup
                     // below still turns into the same silent skip it always was.
                     if let Some(anim) =
@@ -8927,11 +8934,17 @@ pub fn dispatch_action_overlay(
                         )
                     })
                     .flatten();
+                // A travelling swing has upper-body clips only. A monster's gait names no clip for
+                // that slot, so only a played-out one-shot leaves it.
+                let one_pass = action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK
+                    && !looping
+                    && !covers_legs(&actor.battle_clips, clip_id)
+                    && !covers_legs(&actor.animations, clip_id);
                 actor.action = Some(ActionPlayback {
                     clip_id,
                     looping,
                     remaining,
-                    num_loops: None,
+                    num_loops: one_pass.then_some(1),
                     transition_in: LOCOMOTION_XFADE_IN,
                     transition_out: LOCOMOTION_XFADE_OUT,
                     cast_pose: action_kind == MAGIC_START_CATEGORY,
@@ -13107,6 +13120,13 @@ mod pose_resolution_tests {
         release_uncovered_slots(&mut coordinator, &mut registered, 1 << 0, false);
         assert!(coordinator.animations[2].is_none() && registered[2].is_none());
         assert!(coordinator.animations[1].is_some() && registered[1].is_some());
+    }
+
+    #[test]
+    fn a_travelling_swing_has_no_legs_clip_and_a_standing_one_has() {
+        let clips = [synth_anim(b"at00", 2), synth_anim(b"atm1", 2)];
+        assert!(covers_legs(&clips, DatId::from_str("at0?")));
+        assert!(!covers_legs(&clips, DatId::from_str("atm?")));
     }
 
     /// Stopping into a battle idle that ships legs and upper body but no waist clip: the waist the run left

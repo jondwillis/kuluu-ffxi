@@ -956,6 +956,8 @@ pub(super) const MES_PARAM_SPIKES_VALUE: usize = 3;
 /// lookup for various trust party messages."; the line comes from the trust
 /// speech table (`ffxi_dat::trust_message`), and `data1` is the entry index.
 pub(super) const MSG_TRUST_PARTY: u16 = 711;
+/// "<category> attribute increased to N." (Trust Ascension spend).
+const MSG_ALTER_EGO_ATTRIBUTE_INCREASED: u16 = 828;
 
 /// Chat-log mode of a trust's line: cyan in the reference
 /// (artifacts/parity-survey-61fc/w2/pairs/tr-01.png, "(Shantotto) It's far too late ...").
@@ -1037,6 +1039,9 @@ pub(super) fn compose_mes_basic(
         .then(|| merit_name_known(numbers[0] as u32))
         .flatten();
     params.merit_names[0] = merit_label.as_deref();
+    if message_num == MSG_ALTER_EGO_ATTRIBUTE_INCREASED {
+        params.category_names[0] = tables.alter_ego_category_name(numbers[0] as u32);
+    }
     for (&slot, name) in item_slots.iter().zip(&item_names) {
         if let Some(param) = params.items.get_mut(slot) {
             *param = Some(name);
@@ -1130,6 +1135,8 @@ pub(crate) struct MesBasicTables {
     skill_names: Option<sysmes::SkillNameDat>,
     /// The install's monster TP move names, for action ids from 256.
     mob_skill_names: Option<sysmes::MobSkillNameDat>,
+    /// The install's alter ego category names, for basic message 828.
+    alter_ego_categories: Option<sysmes::AlterEgoCategoryDat>,
     /// The install's Records of Eminence objective names, for inline kind 0x41.
     roe_objectives: ffxi_dat::roe_objective::RoeObjectiveTable,
 }
@@ -1205,6 +1212,7 @@ impl MesBasicTables {
             status_names: sysmes::StatusNameDat::open(root),
             skill_names: sysmes::SkillNameDat::open(root),
             mob_skill_names: sysmes::MobSkillNameDat::open(root),
+            alter_ego_categories: sysmes::AlterEgoCategoryDat::open(root),
             roe_objectives: ffxi_dat::roe_objective::RoeObjectiveTable::open_from_root(root),
         })
     }
@@ -1220,6 +1228,7 @@ impl MesBasicTables {
             status_names: None,
             skill_names: None,
             mob_skill_names: None,
+            alter_ego_categories: None,
             roe_objectives: Default::default(),
         }
     }
@@ -1227,6 +1236,10 @@ impl MesBasicTables {
     /// A Records of Eminence objective's name from the install table.
     pub(super) fn roe_objective_name(&self, id: u16) -> Option<String> {
         self.roe_objectives.get(id).map(|o| o.name.clone())
+    }
+
+    fn alter_ego_category_name(&self, id: u32) -> Option<&str> {
+        self.alter_ego_categories.as_ref()?.name(id)
     }
 
     /// A monster TP move's name from the install table.

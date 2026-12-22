@@ -595,6 +595,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         AgentEvent::TellReceived { from, text } => {
             Some(wire::ViewerEvent::TellReceived { from, text })
         }
+        AgentEvent::PartyCallCue { variant } => Some(wire::ViewerEvent::PartyCallCue { variant }),
         AgentEvent::Reconnected { downtime_ms } => {
             Some(wire::ViewerEvent::Reconnected { downtime_ms })
         }
@@ -1170,6 +1171,7 @@ pub fn char_flags_to_wire(f: ffxi_proto::decode::CharFlags) -> wire::CharFlags {
         invis: f.invis,
         untargetable: f.untargetable,
         special_spawn: f.special_spawn,
+        no_turn_routine: f.no_turn_routine,
     }
 }
 
