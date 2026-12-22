@@ -565,10 +565,14 @@ fn tick_whole_actor_fade(
         }
         let departed = fade.invisible(colour);
         let tint = routine_ambient_tint(colour);
+        let mut lacks_depth = false;
         for &part in root_children {
             let Ok((slot, layers)) = parts.get(part) else {
                 continue;
             };
+            lacks_depth |= !children
+                .get(part)
+                .is_ok_and(|siblings| siblings.iter().any(|s| depth_layers.contains(s)));
             registry.set_instance_composite_gain(slot.0, gain);
             registry.set_instance_ambient_tint(slot.0, tint);
             // Views that draw the part, such as the self silhouette, also need its depth.
@@ -588,6 +592,11 @@ fn tick_whole_actor_fade(
                     };
                 }
             }
+        }
+        // A colour that rises from alpha 0 shows an actor whose depth siblings are gone.
+        // Without them its far surfaces blend over its near ones. The insert rebuilds them.
+        if lacks_depth && !departed {
+            commands.entity(wire).insert(*fade);
         }
     }
 }
@@ -1272,6 +1281,74 @@ mod tests {
                 .ambient_tint;
             assert_eq!(tint, Vec3::ONE);
         }
+    }
+
+    /// Sets a linear routine colour from alpha `from` to alpha `to` at `frame` of `frames`.
+    fn set_routine_alpha(app: &mut App, wire: Entity, from: f32, to: u8, frame: f32, frames: u16) {
+        let mut colour = RoutineActorColour::starting(
+            [128.0, 128.0, 128.0, from],
+            [128, 128, 128, to],
+            frames,
+            false,
+        );
+        colour.elapsed_frames = frame;
+        app.world_mut().entity_mut(wire).insert(colour);
+        next_frame(app);
+    }
+
+    /// The reference draws every part opaque into one image and blends that image, so a fading
+    /// actor shows its near surfaces only, also when it returns from alpha 0.
+    #[test]
+    fn a_routine_fade_in_from_invisible_draws_depth_again() {
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        let (root, mut parts) = spawn_actor(&mut app);
+        parts.sort();
+        let wire = app.world_mut().spawn(FfxiRenderRoot(root)).id();
+        next_frame(&mut app);
+        assert_opaque(&mut app, &parts);
+
+        set_routine_alpha(&mut app, wire, 128.0, 0, 32.5, 65);
+        next_frame(&mut app);
+        assert_eq!(depth_draws(&mut app), parts);
+
+        set_routine_alpha(&mut app, wire, 128.0, 0, 65.0, 65);
+        assert!(depth_draws(&mut app).is_empty());
+        for &(_, slot) in &parts {
+            assert_eq!(gain(&mut app, slot), DEPARTED_GAIN);
+        }
+
+        for frame in [1.0, 13.0, 25.0] {
+            set_routine_alpha(&mut app, wire, 0.0, 128, frame, 26);
+            assert_eq!(depth_draws(&mut app), parts, "fade-in frame {frame}");
+        }
+        set_routine_alpha(&mut app, wire, 0.0, 128, 13.0, 26);
+        for &(part, slot) in &parts {
+            assert_eq!(gain(&mut app, slot), 0.5);
+            assert!(blended(&app, part));
+        }
+
+        set_routine_alpha(&mut app, wire, 0.0, 128, 26.0, 26);
+        next_frame(&mut app);
+        assert_opaque(&mut app, &parts);
+    }
+
+    #[test]
+    fn a_rebuilt_arrival_keeps_its_clock() {
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        let (root, mut parts) = spawn_actor(&mut app);
+        parts.sort();
+        let wire = app.world_mut().spawn(FfxiRenderRoot(root)).id();
+        publish(&mut app, wire, root);
+        set_routine_alpha(&mut app, wire, 128.0, 0, 26.0, 26);
+        assert!(depth_draws(&mut app).is_empty());
+        let before = *app.world().get::<WholeActorFade>(wire).unwrap();
+        assert_eq!(before.kind, WholeActorFadeKind::Arrival);
+
+        set_routine_alpha(&mut app, wire, 0.0, 128, 13.0, 26);
+        let after = *app.world().get::<WholeActorFade>(wire).unwrap();
+        assert_eq!(after.kind, WholeActorFadeKind::Arrival);
+        assert!(after.elapsed > before.elapsed);
+        assert_eq!(depth_draws(&mut app), parts);
     }
 
     fn fade_kind(app: &App, wire: Entity) -> Option<WholeActorFadeKind> {
