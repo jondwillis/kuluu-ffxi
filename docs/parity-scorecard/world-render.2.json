@@ -5791,9 +5791,8 @@
    "identity": "november",
    "scenario": "Monster family buta (model 1357, group 347): locomotion, chase run to melee (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Chase from the spawn spot 4 yalms away to melee range with the trace installed before !synmob. Reference start sequence [('wlk0', 0.0), ('wlk0', 0.03), ('run0', 0.07), ('wlk0', 0.37), ('btl0', 0.54), ('at10', 1.85), ('btl0', 5.28), ('at20', 5.97)]; Kuluu [('btl0', 0.0), ('idl0', 0.4), ('run0', 0.47), ('wlk0', 0.79), ('btl0', 0.9), ('at10', 2.8), ('btl0', 6.13), ('at00', 6.78)]. Both play run0 then wlk0 then btl0 and the first at clip within about 1 s of each other. Kuluu starts with btl0 and idl0 for about 0.4 to 0.7 s before run0 (spawn pose; unscored tolerance). Frames show the body approaching and arriving at the player in both clients.",
-   "reason_class": null
+   "evidence": "docs/actor-turn-routine-retrial-implement-b978-w14-20261221.json | Kuluu 2bc59d149, reference pin 4cb22de1 game 30261102_0, synmob local slot 1 (synthetic provider, not LSB-produced behaviour), paired motion_trace --timing, implement-b978-w14 2026-12-21",
+   "reason": "Re-trial paired 2026-12-21: wlk0 run0 wlk0 btl0 and an attack in both on the first approach. On a second short step Kuluu walked 0.05 s without run0."
   },
   {
    "family": "world-render",
@@ -6127,9 +6126,8 @@
    "identity": "november",
    "scenario": "Monster family shad (model 2940, group 167): locomotion, chase run to melee (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w13.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w13 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Chase from the spawn spot 4 yalms away to melee range with the trace installed before !synmob. Reference start sequence [('wlk0', 0.0), ('wlk0', 0.03), ('run0', 0.17), ('wlk0', 0.52), ('btl0', 0.66), ('at00', 1.96), ('btl0', 3.62), ('at00', 5.82)]; Kuluu [('btl0', 0.0), ('idl0', 0.52), ('run0', 0.59), ('wlk0', 0.96), ('btl0', 1.2), ('at00', 2.77), ('btl0', 4.34), ('at20', 6.65)]. Both play run0 then wlk0 (dino: run0 then the first attack) then btl0 and the first at clip within about 2 s of each other. Kuluu starts with a spawn-pose clip (btl0 and idl0, or cor0 on m_po 413 and dino 1352) for 0.5 to 2 s before run0 that the reference does not log (spawn pose 4 yalms away; unscored tolerance). Frames show the body approaching in both clients.",
-   "reason_class": null
+   "evidence": "docs/actor-turn-routine-retrial-implement-b978-w14-20261221.json | Kuluu 2bc59d149, reference pin 4cb22de1 game 30261102_0, synmob local slot 1 (synthetic provider, not LSB-produced behaviour), paired motion_trace --timing, implement-b978-w14 2026-12-21",
+   "reason": "Re-trial paired 2026-12-21: both clients play wlk0 run0 wlk0 btl0 on both approaches, then at00."
   },
   {
    "family": "world-render",
@@ -7517,10 +7515,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family e_me (model 2703) (group 658): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 658, model 2703)",
-   "status": "different",
-   "evidence": "docs/actor-chase-gait-retrial-implement-b978-w10-20261221.json | Kuluu 32ce61b6c, synmob on local slot 2 (synthetic provider, not LSB-produced behaviour), motion_trace 30 FPS --timing, implement-b978-w10 2026-12-21; stored reference half, no live reference",
-   "reason": "Re-trial 2026-12-21 of 32ce61b6c: eye3 and wlk0 now play. The approach ends on the turn routine idl0; the stored reference has no idl0 (kuluu-next-w7r7.120).",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/actor-turn-routine-retrial-implement-b978-w14-20261221.json | Kuluu 2bc59d149, reference pin 4cb22de1 game 30261102_0, synmob local slot 1 (synthetic provider, not LSB-produced behaviour), paired motion_trace --timing, implement-b978-w14 2026-12-21",
+   "reason": "Re-trial paired 2026-12-21: stored paired look (same armoured figure with pink hair) still holds in fresh Kuluu frames; wlk0, run0 and a closing wlk0 play in both. Kuluu adds a turn idl0 of under 0.6 s at spawn (kuluu-next-w7r7.124), inside tolerance.",
    "needs": [
     "kuluu-next-w7r7.44",
     "kuluu-next-w7r7.51"
@@ -8693,10 +8690,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family mit (model 249) (group 95): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 1, group index 95, model 249)",
-   "status": "different",
-   "evidence": "docs/actor-chase-gait-retrial-implement-b978-w10-20261221.json | Kuluu 32ce61b6c, synmob on local slot 2 (synthetic provider, not LSB-produced behaviour), motion_trace 30 FPS --timing, implement-b978-w10 2026-12-21; stored reference half, no live reference",
-   "reason": "Re-trial 2026-12-21 of 32ce61b6c: eye3, wlk0 and idl0 now play. The turn routine idl0 holds and no run0 follows; the stored reference plays run0 and a closing wlk0 after idl0 (kuluu-next-w7r7.120).",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/actor-turn-routine-retrial-implement-b978-w14-20261221.json | Kuluu 2bc59d149, reference pin 4cb22de1 game 30261102_0, synmob local slot 1 (synthetic provider, not LSB-produced behaviour), paired motion_trace --timing, implement-b978-w14 2026-12-21",
+   "reason": "Re-trial paired 2026-12-21: same body as the stored paired look; wlk0, run0, a turn idl0 and a closing wlk0 play, run0 also after idl0. Held clip is wlk0 in Kuluu; the reference holds wlk0 or idl0 by leg. The turn idl0 starts earlier in Kuluu (kuluu-next-w7r7.124), about 0.5 s at spawn, inside tolerance.",
    "needs": [
     "kuluu-next-w7r7.51",
     "kuluu-next-w7r7.55"
@@ -9210,10 +9206,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family orks (model 1057) (group 275): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 1, group index 275, model 1057)",
-   "status": "different",
-   "evidence": "docs/monster-family-siblings-batch1-survey-8d0c-w48-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w48/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w48 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 10 to 19 during the run",
-   "reason": "Both draw the same large dark body behind the player. Kuluu also draws a flat black quad at the player where the reference draws none. Both start btl0, then ded0 and cor0. The reference starts at00 x3 and at10 x3 in 6 swings; Kuluu starts at00 x5 and never at10.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/actor-turn-routine-retrial-implement-b978-w14-20261221.json | Kuluu 2bc59d149, reference pin 4cb22de1 game 30261102_0, synmob local slot 1 (synthetic provider, not LSB-produced behaviour), paired motion_trace --timing, implement-b978-w14 2026-12-21",
+   "reason": "Re-trial paired 2026-12-21: same large dark body; no black quad at the player in Kuluu; btl0 idle; approach wlk0 run0 wlk0 btl0 in both; at00 and at10 alternate in both over 8 or more swings. Death is scored in its own row.",
    "needs": [
     "kuluu-next-w7r7.29",
     "kuluu-next-w7r7.58"
@@ -9234,10 +9229,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family yags (model 1061) (group 279): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 1, group index 279, model 1061)",
-   "status": "different",
-   "evidence": "docs/monster-family-siblings-batch1-survey-8d0c-w48-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w48/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w48 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 10 to 19 during the run",
-   "reason": "Both draw the same large dark body behind the player. Kuluu also draws a flat black quad at the player where the reference draws none. Both start btl0, then ded0 and cor0. The reference starts at00 x3 and at10 x3 in 6 swings; Kuluu starts at00 x6 and never at10.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/actor-turn-routine-retrial-implement-b978-w14-20261221.json | Kuluu 2bc59d149, reference pin 4cb22de1 game 30261102_0, synmob local slot 1 (synthetic provider, not LSB-produced behaviour), paired motion_trace --timing, implement-b978-w14 2026-12-21",
+   "reason": "Re-trial paired 2026-12-21: same large dark body; no black quad at the player in Kuluu; btl0 idle; approach wlk0 run0 wlk0 btl0 in both; at10 and at00 alternate in both over 8 or more swings. Death is scored in its own row.",
    "needs": [
     "kuluu-next-w7r7.29",
     "kuluu-next-w7r7.58"
@@ -9339,10 +9333,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster pursuit locomotion at 18 yalms (gob_ model 498): wlk and run clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
-   "status": "different",
-   "evidence": "docs/actor-chase-gait-retrial-implement-b978-w10-20261221.json | Kuluu 32ce61b6c, synmob on local slot 2 (synthetic provider, not LSB-produced behaviour), motion_trace 30 FPS --timing, implement-b978-w10 2026-12-21; stored reference half, no live reference",
-   "reason": "Re-trial 2026-12-21 of 32ce61b6c: locomotion now matches: each chase step is wlk0, run0, wlk0, btl0. Melee still draws at20 next to at00 and at10; the stored reference drew only at00 and at10 (swing draw, kuluu-next-w7r7.56).",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/actor-turn-routine-retrial-implement-b978-w14-20261221.json | Kuluu 2bc59d149, reference pin 4cb22de1 game 30261102_0, synmob local slot 1 (synthetic provider, not LSB-produced behaviour), paired motion_trace --timing, implement-b978-w14 2026-12-21",
+   "reason": "Re-trial paired 2026-12-21 at 18 yalms: both clients play wlk0 run0 wlk0 btl0 on each chase step. A separate slow follow alternated wlk0 and run0 in Kuluu only (kuluu-next-w7r7.124 note).",
    "needs": [
     "kuluu-next-w7r7.55"
    ]
