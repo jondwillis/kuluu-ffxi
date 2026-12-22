@@ -187,7 +187,7 @@
   "val_px_lines": {
    "description": "Lines that use Val::Px",
    "crates": {
-    "kuluu": 169,
+    "kuluu": 168,
     "kuluu-render": 4,
     "kuluu-render-ui": 44,
     "kuluu-render-windows": 26,
@@ -208,7 +208,7 @@
     "kuluu-render-world/src/target_cursor.rs": 9,
     "kuluu-render/tests/nameplate_capture.rs": 4,
     "kuluu/src/view_native/entity_list_hud.rs": 10,
-    "kuluu/src/view_native/launcher_ui/async_work.rs": 6,
+    "kuluu/src/view_native/launcher_ui/async_work.rs": 5,
     "kuluu/src/view_native/launcher_ui/brand.rs": 4,
     "kuluu/src/view_native/launcher_ui/char_create.rs": 5,
     "kuluu/src/view_native/launcher_ui/char_list.rs": 2,

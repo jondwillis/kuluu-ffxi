@@ -834,12 +834,12 @@ pub(super) fn spawn_char_create_ui(
                 panel
                     .spawn((
                         Node {
-                            width: Val::Px(PROGRESS_BAR_WIDTH_PX),
-                            height: Val::Px(PROGRESS_BAR_HEIGHT_PX),
+                            width: px(PROGRESS_BAR_WIDTH_PX),
+                            height: px(PROGRESS_BAR_HEIGHT_PX),
                             align_self: AlignSelf::Center,
                             ..default()
                         },
-                        BackgroundColor(Color::srgba(0.45, 0.5, 0.7, 0.45)),
+                        BackgroundColor(PROGRESS_FILL.with_alpha(PROGRESS_TRACK_ALPHA)),
                     ))
                     .with_children(|bar| {
                         bar.spawn((
@@ -849,7 +849,7 @@ pub(super) fn spawn_char_create_ui(
                                 height: Val::Percent(100.0),
                                 ..default()
                             },
-                            BackgroundColor(Color::srgb(0.78, 0.85, 0.98)),
+                            BackgroundColor(PROGRESS_FILL),
                         ));
                     });
             });
@@ -864,6 +864,8 @@ pub(super) struct CharCreateProgressFill;
 /// 1280 x 720 frame, centred under the line.
 const PROGRESS_BAR_WIDTH_PX: f32 = 270.0;
 const PROGRESS_BAR_HEIGHT_PX: f32 = 15.0;
+const PROGRESS_FILL: Color = crate::view_native::widgets::BODY_TEXT;
+const PROGRESS_TRACK_ALPHA: f32 = 0.25;
 
 /// Fill of the bar in the one name-check frame the reference gave (a07b1,
 /// about 85%). How it advances is unobserved; the "Acquiring character
