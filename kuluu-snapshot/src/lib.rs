@@ -269,8 +269,9 @@ pub use self_chat::*;
 // v173: CharFlags.no_turn_routine - the 0x0E Flags1 bit 30 that disables the turn routines.
 // v174: ChocobetEntrant.abilities and order; ChocobetView.refresh_ends_unix_ms.
 // v176: MogHouseMenuLevel::DeliveryChooser - the chooser frame has its own presentation.
-// v177: SceneSnapshot.party_status_effects - the other members' status icons (s2c 0x076).
-pub const PROTOCOL_VERSION: u32 = 177;
+// v179: MeritValues.exp_capped and can_use_merit - the 0x063 type 2 bits 14 and 13.
+// v180: SceneSnapshot.party_status_effects - the other members' status icons (s2c 0x076).
+pub const PROTOCOL_VERSION: u32 = 180;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -5845,7 +5846,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 177;
+        const VERSION: u32 = 180;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -7013,6 +7014,12 @@ pub struct MeritValues {
     /// True while Limit Points are earned in place of experience points.
     #[serde(default)]
     pub limit_mode: bool,
+    /// Experience is at the level cap, or Limit Points mode is on.
+    #[serde(default)]
+    pub exp_capped: bool,
+    /// The server lets the character spend merit points.
+    #[serde(default)]
+    pub can_use_merit: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

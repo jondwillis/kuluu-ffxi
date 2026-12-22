@@ -2296,7 +2296,6 @@ fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> Slas
 /// with no argument (docs/command-sweep-20261111.json). Remove a name when its
 /// command gains a handler.
 const BARE_COMMAND_ERRORS: &[&str] = &[
-    "volunteer",
     "befriend",
     "mailbox",
     "layout",
@@ -7588,6 +7587,87 @@ pub(crate) mod tests {
         ] {
             assert!(is_command_error(&parse_equipping(line), line));
         }
+    }
+
+    #[test]
+    fn item_uses_the_equipped_ranged_item_on_a_monster() {
+        const SOULTRAPPER: u16 = 18721;
+        let mut monster = ent(2, "Forest Hare", EntityKind::Mob, 2.0, 0.0);
+        monster.act_index = 121;
+        let item = held(19, SOULTRAPPER);
+        let slot = |container_index| kuluu_snapshot::EquippedRef {
+            container: 0,
+            container_index,
+        };
+        let parse = |equipped: &[Option<kuluu_snapshot::EquippedRef>]| {
+            parse_slash_with(
+                "/item \"Soultrapper\" <t>",
+                &all_plugin_commands(),
+                &test_surface(),
+                std::slice::from_ref(&monster),
+                origin(),
+                Some(monster.id),
+                None,
+                Some(1),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    gear: Some(GearFacts {
+                        inventory: &[item],
+                        equipped,
+                        main_job: 5,
+                        main_level: 99,
+                        traits: None,
+                        item_names: &|_| vec!["Soultrapper".to_owned()],
+                    }),
+                    ..Default::default()
+                },
+            )
+        };
+        let used = parse(&[None, None, Some(slot(19))]);
+        assert!(
+            matches!(
+                used,
+                SlashOutcome::Command(AgentCommand::UseItem {
+                    container: 0,
+                    slot: 19,
+                    item_no: 18721,
+                    target_id: 2,
+                    target_index: 121,
+                })
+            ),
+            "{used:?}"
+        );
+        for equipped in [[None, None, None], [None, None, Some(slot(3))]] {
+            assert!(!matches!(parse(&equipped), SlashOutcome::Command(_)));
+        }
+    }
+
+    #[test]
+    fn volunteer_appends_the_target_and_refuses_a_bare_command() {
+        let npc = ent(2, "Lucretia", EntityKind::Npc, 2.0, 0.0);
+        let text = |line: &str, target| match parse_slash_t(
+            line,
+            std::slice::from_ref(&npc),
+            origin(),
+            target,
+            None,
+        ) {
+            SlashOutcome::Command(AgentCommand::Volunteer { text }) => Some(text),
+            _ => None,
+        };
+        assert_eq!(
+            text("/volunteer Looking for party", None).as_deref(),
+            Some("Looking for party")
+        );
+        assert_eq!(
+            text("/volunteer Need a healer", Some(2)).as_deref(),
+            Some("Need a healer T1 Lucretia")
+        );
+        let bare = parse_slash_t("/volunteer", &[], origin(), None, None);
+        assert!(is_command_error(&bare, "/volunteer"), "{bare:?}");
     }
 
     /// Reference trial of /item: a whole name, ASCII case-folded, in quotes

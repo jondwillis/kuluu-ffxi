@@ -920,6 +920,21 @@ mod tests {
         );
     }
 
+    /// The Chat Filters row 36 (C3, "Special actions started on/by others")
+    /// hid a monster's readies line on a character outside the party, and rows
+    /// 30 to 35 did not (docs/survey-4ce9-w2-chat-filters-20261203.json).
+    #[test]
+    fn the_others_started_row_hides_a_monster_readies_line_on_an_outsider() {
+        const READIES: u16 = 43;
+        let snapshot = scene();
+        let filter = |low, high| BattleMessageFilter::from_snapshot(Some([low, high]), &snapshot);
+        let readies = result(UNCLAIMED_MOB, OTHER_PC, READIES);
+        assert!(filter(0, 1 << 3).hides(&readies));
+        assert!(!filter(0, 0).hides(&readies));
+        let foe_rows = 0b11_1111 << 4;
+        assert!(!filter(0, foe_rows).hides(&readies));
+    }
+
     #[test]
     fn a_line_with_result_metadata_uses_the_exact_table() {
         let snapshot = scene();

@@ -656,6 +656,33 @@ fn actor_toward_light(area: Option<&ffxi_dat::weather::WeatherRecord>, zone_ligh
     .unwrap_or(Vec3::Y)
 }
 
+/// An event took this drawn model's ground shadow (opcode 0xC0). The reference
+/// keeps it off when the event clears the bit again, until the model is replaced.
+#[derive(Component)]
+struct ShadowTakenByEvent;
+
+/// How the ground shadow of an actor other than the player is drawn.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum BlobShape {
+    None,
+    FlatQuad,
+    Terrain,
+}
+
+/// The reference's order of choice
+/// (docs/actor-ground-shadow-place-code-rule-implement-1462-w43-20261222.json).
+/// `place_code` is the code of the collision object under the feet, set on
+/// arcade and Mog House floors among others.
+fn blob_shape(taken_by_event: bool, place_code: bool, deep: bool) -> BlobShape {
+    if taken_by_event {
+        BlobShape::None
+    } else if place_code || deep {
+        BlobShape::FlatQuad
+    } else {
+        BlobShape::Terrain
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn update_character_shadows(
     mut commands: Commands,
@@ -664,7 +691,8 @@ fn update_character_shadows(
         Option<Res<kuluu_render_core::graphics_settings::GraphicsSettings>>,
         Option<Res<kuluu_render_gfx::graphics::enhanced::EnhancedGraphicsOwners>>,
     ),
-    (geom, weather, clock, mut ground_memo): (
+    (scene, geom, weather, clock, mut ground_memo): (
+        Option<Res<kuluu_render_core::snapshot::SceneState>>,
         Option<Res<MzbCollisionGeometry>>,
         Option<Res<ZoneWeather>>,
         Option<Res<kuluu_render_core::vana_time::VanaClock>>,
@@ -689,6 +717,7 @@ fn update_character_shadows(
             Option<&ActorVisibility>,
             Option<&ShadowCaster>,
             Option<&FfxiRenderRoot>,
+            Option<&WorldEntity>,
         ),
         Or<(DrawnActor, With<RosterShadow>)>,
     >,
@@ -696,7 +725,11 @@ fn update_character_shadows(
         (Entity, &Aabb, &GlobalTransform, &InheritedVisibility),
         With<FfxiActorMeshChild>,
     >,
-    (parents, render_actors): (Query<&ChildOf>, Query<&FfxiRenderActor>),
+    (parents, render_actors, taken): (
+        Query<&ChildOf>,
+        Query<&FfxiRenderActor>,
+        Query<(), With<ShadowTakenByEvent>>,
+    ),
     self_worlds: Query<&WorldEntity, (DrawnActor, With<IsSelf>)>,
     mounts: Query<(Entity, &WorldEntity), (DrawnActor, Without<IsSelf>)>,
     mut visibility: Query<&mut Visibility>,
@@ -762,9 +795,31 @@ fn update_character_shadows(
     let mut silhouette = ShadowMeshData::default();
     let mut silhouette_view = None;
     let mut coverage_gain = 1.0;
-    for (entity, transform, shown, is_self, roster, shadow_light, visibility, caster, root) in
-        &mut actors
+    for (
+        entity,
+        transform,
+        shown,
+        is_self,
+        roster,
+        shadow_light,
+        visibility,
+        caster,
+        root,
+        world_entity,
+    ) in &mut actors
     {
+        let model = root.map_or(entity, |root| root.0);
+        let taken_by_event = taken.contains(model)
+            || scene
+                .as_ref()
+                .zip(world_entity)
+                .is_some_and(|(scene, actor)| {
+                    let taken_now = scene.snapshot.event_actor_flags_of(actor.id).op_c0;
+                    if taken_now {
+                        commands.entity(model).try_insert(ShadowTakenByEvent);
+                    }
+                    taken_now
+                });
         // An actor whose body draws nothing casts nothing.
         let Some(&(mut min, mut max)) = bounds.get(&entity) else {
             continue;
@@ -827,11 +882,17 @@ fn update_character_shadows(
                 corners.map(|corner| transform.transform_point(corner))
             });
             let span = blob_span(&corners, dir);
-            if takes_flat_quad(&corners, eye, forward) {
-                push_flat_quad(feet, span, &mut quad);
-            } else {
-                let uv_of = |rel: Vec3| rel.xz() / span + Vec2::splat(0.5);
-                push_terrain_triangles(&geom, feet, span * 0.5, uv_of, &mut blob);
+            match blob_shape(
+                taken_by_event,
+                ground_memo.place_code_at(&geom, feet),
+                takes_flat_quad(&corners, eye, forward),
+            ) {
+                BlobShape::None => {}
+                BlobShape::FlatQuad => push_flat_quad(feet, span, &mut quad),
+                BlobShape::Terrain => {
+                    let uv_of = |rel: Vec3| rel.xz() / span + Vec2::splat(0.5);
+                    push_terrain_triangles(&geom, feet, span * 0.5, uv_of, &mut blob);
+                }
             }
         }
     }
@@ -1196,6 +1257,18 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn an_event_then_the_place_code_then_the_depth_choose_the_blob_shape() {
+        for place_code in [false, true] {
+            for deep in [false, true] {
+                assert_eq!(blob_shape(true, place_code, deep), BlobShape::None);
+            }
+        }
+        assert_eq!(blob_shape(false, true, false), BlobShape::FlatQuad);
+        assert_eq!(blob_shape(false, false, true), BlobShape::FlatQuad);
+        assert_eq!(blob_shape(false, false, false), BlobShape::Terrain);
     }
 
     #[test]

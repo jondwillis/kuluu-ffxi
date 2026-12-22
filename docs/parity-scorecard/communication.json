@@ -1526,6 +1526,30 @@
    "bead": "kuluu-next-1yjl.94",
    "evidence": "artifacts/implement-b978-w23/pronoun-chat.json, artifacts/implement-b978-w23/pronoun_ref.png, artifacts/implement-b978-w23/pronoun_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell message lines draw in the linkshell chat colour",
+   "status": "matched",
+   "bead": "kuluu-next-0v2r.10",
+   "evidence": "Kuluu e51b761df (sha256 prefix 9f4100d8cfa089b4, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22): artifacts/implement-1462/batch/mh_login_kuluu.png against the stored reference frame artifacts/implement-1462-w41/ls/login_ref.png and docs/chat-moogle-macro-paired-observations-20261222.json. The No.2 shell colour (mode 217) is inferred and unit tested only.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell message is not printed again after a zone change",
+   "status": "matched",
+   "bead": "kuluu-next-0v2r.10",
+   "evidence": "Kuluu e51b761df (sha256 prefix 9f4100d8cfa089b4, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22): chat log readback holds two mode 205 lines after login, after !zone 230 and after !zone 231, and four after /lsmes; stored reference behaviour in docs/chat-moogle-macro-paired-observations-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell message text line is indented under its header",
+   "status": "matched",
+   "bead": "kuluu-next-0v2r.10",
+   "evidence": "Kuluu e51b761df (sha256 prefix 9f4100d8cfa089b4, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22): artifacts/implement-1462/batch/mh_login_kuluu.png against artifacts/implement-1462-w41/ls/login_ref.png; docs/chat-moogle-macro-paired-observations-20261222.json",
+   "identity": "november"
   }
  ]
 }

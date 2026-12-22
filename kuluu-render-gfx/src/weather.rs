@@ -893,6 +893,7 @@ mod tests {
             background_color: [0.0; 4],
             skybox_colors: [[0.0; 4]; 8],
             skybox_altitudes: [0.0; 8],
+            stored: None,
         }
     }
 

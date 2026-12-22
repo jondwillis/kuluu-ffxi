@@ -1,0 +1,28 @@
+{
+ "schema": "paired-observations",
+ "observer": "implement-1462-w38",
+ "date": "2026-12-22",
+ "beads": ["kuluu-next-f6s0.23.3", "kuluu-next-f6s0.106"],
+ "identity": {
+  "reference": "xi-ref-fog c99668e (pin 4cb22de1 plus draw-log patch), --timing, game 30261102_0, baseline profile",
+  "kuluu": "main build, sha256 prefix 98bd52e8b75cc8fa",
+  "server": "local lock-server slot 0; characters 13 (reference) and 14 (Kuluu)"
+ },
+ "cases": [
+  {"tag": "w21,w30,w50", "job": "WAR 21/30/50, merit mode on, merits 30, genkai 99, highest job 99", "merit_row": "dim, Enter does nothing", "jp_row": "dim, Enter does nothing", "job_and_level_line": "blue", "exp_text": "grey"},
+  {"tag": "w75", "job": "WAR 75, merit mode on", "merit_row": "enabled, opens Categories", "jp_row": "dim", "job_and_level_line": "blue", "exp_text": "grey"},
+  {"tag": "w99,m0w99", "job": "WAR 99, merit mode on and off, EXP 55999 of 56000", "merit_row": "enabled", "jp_row": "enabled, opens job list", "job_and_level_line": "blue", "exp_text": "grey"},
+  {"tag": "m0w75", "job": "WAR 75, merit mode off, genkai 99, word 0x201E", "merit_row": "enabled", "jp_row": "dim", "job_and_level_line": "white", "exp_text": "white"},
+  {"tag": "m0w21,h21", "job": "WAR 21, merit mode off; h21: highest job 21, genkai 50, merits 0, word 0x001E", "merit_row": "dim", "jp_row": "dim", "job_and_level_line": "white", "exp_text": "white"},
+  {"tag": "g75w75", "job": "WAR 75, merit mode off, genkai 75, EXP 43999 of 44000, word 0x601E", "merit_row": "enabled", "jp_row": "dim", "job_and_level_line": "blue", "exp_text": "grey"},
+  {"tag": "nokiw99", "job": "WAR 99, merit mode off, Limit Breaker key item removed, word 0x401E", "merit_row": "dim, Enter does nothing", "jp_row": "enabled, opens job list", "job_and_level_line": "blue", "exp_text": "grey"}
+ ],
+ "rules": {
+  "packet": "s2c 0x063 type 2, merit word at body offset 6: bit 13 0x2000 (LSB canUseMeritMode), bit 14 0x4000 (xpCappedOrMeritMode), bit 15 0x8000 (meritModeEnabled)",
+  "job_and_level_line": "Blue with grey EXP and NEXT text when bit 14 is set; otherwise all of them are white. Level, merits and highest job level do not decide it.",
+  "merit_points_row": "Enabled when bit 13 is set.",
+  "job_points_row": "Enabled when the main job level is 99 or higher. The type 5 packet carried access 1 at every level."
+ },
+ "kuluu": "Kuluu draws both rows enabled at every level and opens both windows. It draws the job and Level lines blue and the EXP text grey in every case.",
+ "evidence": "artifacts/implement-1462-w38/ (<tag>_{status,mp,mp_enter,jp,jp_enter}_{ref,kuluu}.png, tap063.json)"
+}

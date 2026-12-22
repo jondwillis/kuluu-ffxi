@@ -103,6 +103,8 @@ impl SessionState {
                     merit_points: merit.merit_points,
                     max_merit_points: merit.max_merit_points,
                     limit_mode: merit.limit_mode,
+                    exp_capped: merit.exp_capped,
+                    can_use_merit: merit.can_use_merit,
                 });
                 let changed = self.progression.merit != next;
                 self.progression.merit = next;

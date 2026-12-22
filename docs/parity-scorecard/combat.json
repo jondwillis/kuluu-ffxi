@@ -1435,12 +1435,11 @@
   {
    "family": "combat",
    "scenario": "Capture image with an equipped Soultrapper",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.45",
-   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "evidence": "artifacts/implement-1462-w36/soultrap_kuluu.png",
    "identity": "november",
-   "reason": "Reference prints 'uses a Soultrapper.' and 'has successfully recorded the target's image onto a soul plate.'; Kuluu /item sends nothing.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu uses the equipped ranged Soultrapper on a Forest Hare and prints both capture lines, as recorded for the reference (docs/solo-combat-paired-observations-20261128.json n01, n02). Kuluu checked on the implement-1462-w36 build, shared server, 2026-12-22."
   },
   {
    "family": "combat",

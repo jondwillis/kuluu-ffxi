@@ -1,0 +1,43 @@
+{
+  "schema": "paired-observations",
+  "observer": "implement-1462-w42",
+  "date": "2026-12-22",
+  "beads": ["kuluu-next-f6s0.29.25", "kuluu-next-f6s0.24.28", "kuluu-next-f6s0.27.44", "kuluu-next-mdjf"],
+  "identity": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_build": "xi-ref-fog c99668e (draw log; only runtime/portable/d3d8.c differs from the pin), baseline profile, --timing",
+    "game": "30261102_0",
+    "kuluu_source": "9168ff50e",
+    "kuluu_sha256_prefix": "26c1b07d3c4b5be6"
+  },
+  "fixture": "Shared xi-trial, Shadecheck (reference, charid 7) and Shadenative (Kuluu, charid 8), focal 242 matched by pair_drive preflight. Both rows restored from a dump with UPDATE only.",
+  "water_rings": {
+    "spot": "Port Jeuno !pos -60 11 76 246; the character settles at height 17 with the water at its neck. Kuluu character moved to z 80 for the single-ring series.",
+    "bead_claim_corrected": "Kuluu does draw the rings, at the same place, size and cadence, but with about half the contrast.",
+    "reference_draws": "Per actor three flat camera-space quads, +/-0.5 yalm, world scale 0.6 to 0.9, random yaw, texture 64x64, vertex colour 0x80, TFACTOR rgb 0x32322e with a fading alpha (0x25 to 0x75 seen), SRCALPHA/ONE, stage0 MODULATE2X, stage1 MODULATE2X rgb and MODULATE4X alpha, z write off, drawn after the water surface.",
+    "kuluu_elements": "particle_census i900: factor rgb (0.196,0.196,0.180), alpha up to 0.502, scale 0.62, 0.74, 0.86, 30 frame spacing, 90 frame life. Element inputs agree with the reference.",
+    "contrast": "p97 minus median gray in a 90x30 crop over the ring, 25 frames: stacked two actors, reference 38.2 and Kuluu 12.0; single actor, reference 20.0 and Kuluu 11.5 (water median 50 and 42).",
+    "cause_hypothesis": "Inference, not tested: Kuluu composites the water surface over the ring, or blends the additive element in another colour space. Shallow-water rings matched earlier.",
+    "fix_location": "kuluu-render-effects water_ripple.rs and the i900 material sort (ffxi_particle_material.rs transparent_sort_bias).",
+    "unit_cases": ["The ring material draws after the zone water surface at the same height.", "Two coincident rings add: the second ring raises the output."],
+    "not_done": "Knee-deep pose and ring period in seconds were not measured. Dry ground: no i900 in the reference code path on other terrain nibbles (existing unit tests).",
+    "frames": "artifacts/implement-1462-w42/water/ (ref_neck*.png, kul_neck*.png, ab.png, other.png, drawlog.txt, census.json)"
+  },
+  "npc_blob": {
+    "correction": "Not a model 82 rule. Model 82 and model 981 have the same skeleton boxes and info chunk. The difference is the place.",
+    "arcade": "Port San d'Oria around !pos 66 -16 -121 (arcade by the Mog House): the reference draws every other actor's blob, NPC or PC, as one flat quad (prim 5, 2 triangles) even at view depth 2.5 to 13. Quad corners +/-1 scaled by s: Festive Moogle s 0.404, Ancestry 0.531, Greeter 0.379, so the width is 2*s, the far-quad size. Kuluu draws the terrain blob of width s: about half.",
+    "open_places": "Port San d'Oria dock at !pos 2 -4 -68, Lower Jeuno at -40 0 -65, and the indoor Leathercraft guild at -185.4 -8.8 18.4: near actors are terrain draws, quads only from about 20 deep. So the rule is not the zone and not the indoor area record.",
+    "recomp_lead": "Evidence only. f_10033da0: mode word 0x1045c92a 0; if word 0x1045c9c4 == 1 the call returns without drawing (lead for the Mog House rule, kuluu-next-f6s0.24.27); else if float 0x1045c9bc >= 20.0 (constant at 0x1032ace0) it calls the flat quad 0x10186260, else the terrain blob 0x101865b0. The writer of 0x1045c9bc was not found.",
+    "next_check": "Identify what writes 0x1045c9bc (an offset from the object at 0x1045c970 is likely) and why it is 20 or more for near actors in the arcade.",
+    "fix_location": "kuluu-render-world/src/character_shadow.rs takes_flat_quad.",
+    "unit_cases": ["In the arcade case an actor 9 yalms deep takes the flat quad: width 2*blob_span.", "A dock actor 9 yalms deep stays on terrain: width blob_span."],
+    "frames": "artifacts/implement-1462-w42/moogle/ (m2_{ref,kuluu}.png, mo.png, drawlog_*.txt)"
+  },
+  "fellow_face": {
+    "setup": "!addquest 3 77 and setCharVar Quest[3][77]Data 15728640 on both; Kuah Dakonsa event.",
+    "face_1b": "Same model, hair, framing and camera in both clients (fellow/f4_*.png).",
+    "zone_change": "!pos to zone 230 with the 1B preview open in Kuluu: dialogue, preview actor and camera gone, world camera back (fellow/zoned_kuluu.png).",
+    "disconnect": "player:leaveGame() with the 1A preview open: log 'cutscene session closed (player unpinned) exit=Disconnected', then the launcher with no preview actor (fellow/after_disconnect_kuluu.png).",
+    "frames": "artifacts/implement-1462-w42/fellow/"
+  }
+}
