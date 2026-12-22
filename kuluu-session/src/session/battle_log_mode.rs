@@ -192,6 +192,11 @@ const MSG_TOO_FAR_AWAY: u16 = 78;
 /// "You cannot call for help at this time.", the refusal to `/help`
 /// (docs/help-call-for-help-observations-20261214.md, reference mode 122).
 const MSG_CANNOT_CALL_FOR_HELP: u16 = 22;
+/// "The <player> is paralyzed." when paralysis stops an action. The reference
+/// logs it on mode 122 (paired !synnpcfight trial, kuluu-next-1yjl.90).
+const MSG_IS_PARALYZED: u16 = 29;
+/// "<target> is paralyzed." the same refusal named for a monster; mode 122 too.
+const MSG_TARGET_IS_PARALYZED: u16 = 84;
 /// "<player> calls for help!" after `/help` on a claimed mob. The reference
 /// logs it on mode 16 (docs/help-call-for-help-observations-20261214.md).
 const MSG_CALLS_FOR_HELP: u16 = 19;
@@ -469,9 +474,11 @@ pub(super) fn battle_log_mode(
     match message_num {
         MSG_LIMIT_POINTS => return Some(LIMIT_POINTS_MODE),
         MSG_CALLS_FOR_HELP => return Some(CALLS_FOR_HELP_MODE),
-        MSG_TOO_FAR_AWAY | MSG_CANNOT_CALL_FOR_HELP | MSG_LEVEL_SYNC_DEACTIVATION => {
-            return Some(TOO_FAR_AWAY_MODE)
-        }
+        MSG_TOO_FAR_AWAY
+        | MSG_CANNOT_CALL_FOR_HELP
+        | MSG_IS_PARALYZED
+        | MSG_TARGET_IS_PARALYZED
+        | MSG_LEVEL_SYNC_DEACTIVATION => return Some(TOO_FAR_AWAY_MODE),
         n if MSG_LEVEL_RESTRICTION.contains(&n) => return Some(RESTRICTION_MODE),
         MSG_ITEM_NO_USE_INVENTORY => return Some(RESTRICTION_MODE),
         n if MSG_ITEM_UNABLE_TO_USE.contains(&n) => return Some(TOO_FAR_AWAY_MODE),
@@ -660,7 +667,11 @@ pub(super) fn classify(
 /// damage into one log entry, rows split by a line break. The reference
 /// stores "casts <spell>." or "uses <skill>." and the damage line under it as
 /// one mode-20 entry. A spell that recovers HP joins the same way in mode 31
-/// (self) or 43 (another player). Other two-row messages keep one line per row.
+/// (self) or 43 (another player). A third-party NPC action whose rows all take
+/// mode 40 or 112 joins the same way: the reference holds "scores a critical
+/// hit!" with its damage row, and "uses <skill>." with its damage or effect
+/// row, as one entry (kuluu-next-1yjl.90). Other two-row messages keep one line
+/// per row.
 pub(super) fn join_own_damage_entry(lines: &mut Vec<ChatLine>, message_num: u16) {
     let own_hit = ChatChannel::GameMessage {
         log_mode: Some(OWN_HIT_MODE),
@@ -668,13 +679,18 @@ pub(super) fn join_own_damage_entry(lines: &mut Vec<ChatLine>, message_num: u16)
     let recovery = |mode: u8| ChatChannel::GameMessage {
         log_mode: Some(mode),
     };
-    let joins = lines.len() > 1
-        && (matches!(message_num, MSG_SPELL_DAMAGE | MSG_SKILL_DAMAGE)
-            && lines.iter().all(|line| line.channel == own_hit)
-            || message_num == MSG_MAGIC_RECOVERS_HP
-                && [31, OTHER_RECOVER_MODE]
-                    .into_iter()
-                    .any(|mode| lines.iter().all(|line| line.channel == recovery(mode))));
+    let npc_entry = lines.len() > 1
+        && [THIRD_PARTY_HIT_MODE, NPC_STATUS_EFFECT_MODE]
+            .into_iter()
+            .any(|mode| lines.iter().all(|line| line.channel == recovery(mode)));
+    let joins = npc_entry
+        || lines.len() > 1
+            && (matches!(message_num, MSG_SPELL_DAMAGE | MSG_SKILL_DAMAGE)
+                && lines.iter().all(|line| line.channel == own_hit)
+                || message_num == MSG_MAGIC_RECOVERS_HP
+                    && [31, OTHER_RECOVER_MODE]
+                        .into_iter()
+                        .any(|mode| lines.iter().all(|line| line.channel == recovery(mode))));
     if !joins {
         return;
     }
@@ -1084,6 +1100,46 @@ mod tests {
         // The player's own lines keep their modes whatever the kind says.
         assert_eq!(mode(MSG_HIT, ME, MOB, EntityKind::Pc), Some(20));
         assert_eq!(mode(MSG_MISS, MOB, ME, EntityKind::Mob), Some(29));
+    }
+
+    #[test]
+    fn a_third_party_two_row_entry_joins_and_paralysis_logs_on_mode_122() {
+        let party = PartyRoster::default();
+        let other = 21;
+        let row = |text: &str| ChatLine {
+            channel: ChatChannel::Battle,
+            text: text.into(),
+            ..Default::default()
+        };
+        let mut lines = vec![
+            row("The Funguar uses Frogkick."),
+            row("The Soldier takes 12 points of damage."),
+        ];
+        let kinds = ActorKinds {
+            caster: Some(EntityKind::Mob),
+            target: Some(EntityKind::Mob),
+        };
+        classify(&mut lines, MSG_SKILL_DAMAGE, MOB, other, ME, &party, kinds);
+        join_own_damage_entry(&mut lines, MSG_SKILL_DAMAGE);
+        let [entry] = lines.as_slice() else {
+            panic!("one entry: {lines:?}");
+        };
+        assert_eq!(
+            entry.text,
+            "The Funguar uses Frogkick.\nThe Soldier takes 12 points of damage."
+        );
+        assert_eq!(
+            entry.channel,
+            ChatChannel::GameMessage { log_mode: Some(40) }
+        );
+        assert_eq!(
+            battle_log_mode(MSG_IS_PARALYZED, MOB, other, ME, &party, None),
+            Some(122)
+        );
+        assert_eq!(
+            battle_log_mode(MSG_TARGET_IS_PARALYZED, MOB, other, ME, &party, None),
+            Some(122)
+        );
     }
 
     #[test]
