@@ -122,11 +122,10 @@
   {
    "family": "items",
    "scenario": "Use an item: obtain line name form for a count",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.55",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'You obtain 6 servings of salmon eggs!' (log name, plural); Kuluu prints the menu-form name without the plural.",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14; Kuluu recheck 2026-12-22 implement-b978-w40 (binary kuluu-main30, commit ac5c7a4f1, baseline profile, Shadenative, shared server): artifacts/implement-b978-w40/recheck31/obtain-portal-chat.json (npcUtil.giveItem {5217,6}, the Hatchling Shield path)",
+   "reason": "Kuluu prints \"You obtain 6 servings of salmon eggs!\" (log name, plural), the recorded reference form.",
    "identity": "november"
   },
   {

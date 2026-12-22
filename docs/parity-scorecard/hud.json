@@ -38,11 +38,10 @@
   {
    "family": "hud",
    "scenario": "Screenshot key with windows visible: file and log line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.1",
-   "evidence": "artifacts/screenshot-census-568a/trial.json, album-visible.png, album-chat-visible.json and kuluu-user-visible.png; earlier w3 p18-shotkey-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "With windows visible, reference PrintScreen leaves the album and log unchanged. Kuluu writes a host PNG and displays a host capture notice.",
+   "evidence": "artifacts/screenshot-census-568a/trial.json, album-visible.png, album-chat-visible.json and kuluu-user-visible.png; earlier w3 p18-shotkey-crop.png; Kuluu recheck 2026-12-22 implement-b978-w40 (binary kuluu-main30, commit ac5c7a4f1, baseline profile, Shadenative, shared server): artifacts/implement-b978-w40/recheck31/ucg31-chat.json, ucg31-kuluu.log; private album through KULUU_SCREENSHOT_ALBUM_DIR; reference spec artifacts/sv4u-album-failures-20261212",
+   "reason": "With windows visible, PrintScreen writes no album file and no chat line.",
    "identity": "november"
   },
   {
@@ -162,29 +161,27 @@
    "scenario": "Screenshot key with windows hidden: album file and save confirmation",
    "status": "different",
    "bead": "kuluu-next-ucg3.1",
-   "evidence": "artifacts/screenshot-census-568a/trial.json, album-hidden.png, album-chat-hidden.json and kuluu-user-hidden.png.",
+   "evidence": "artifacts/implement-b978-w40/recheck31/kuluu-main30-album.jpg vs artifacts/sv4u-album-failures-20261212/album-final-tree/pub/home00/open/ScreenShots/FinalFantasyXI/Sur261212090805b.jpg; Kuluu recheck 2026-12-22 implement-b978-w40 (binary kuluu-main30, commit ac5c7a4f1, baseline profile, Shadenative, shared server)",
    "reason_class": "needs-fix",
-   "reason": "With windows hidden and a writable album, the reference writes a 512×382 JPEG and reports Screenshot saved. (1/200). Kuluu writes a host PNG without an album count.",
+   "reason": "The file name form, 512x382 JPEG, \"(C) SQUARE ENIX\" JPEG comment and \"Screenshot saved. (1/200)\" in mode 121 match. The reference also draws a small \"(C) SQUARE ENIX\" mark in the lower-right corner of the image pixels; Kuluu draws none.",
    "identity": "november"
   },
   {
    "family": "hud",
    "scenario": "Screenshot write failure notice",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.1",
-   "evidence": "artifacts/screenshot-census-568a/trial.json, ref-chat.json, kb-after-failure.png and k-baseline.log.",
-   "reason_class": "needs-fix",
-   "reason": "With the reference album directory missing, it showed Cannot save screenshot. Kuluu’s output filename was occupied by a directory; its host log recorded an error while game chat retained the capture-start notice. Equivalent failure branches still need pairing.",
+   "evidence": "artifacts/screenshot-census-568a/trial.json, ref-chat.json, kb-after-failure.png and k-baseline.log.; Kuluu recheck 2026-12-22 implement-b978-w40 (binary kuluu-main30, commit ac5c7a4f1, baseline profile, Shadenative, shared server): artifacts/implement-b978-w40/recheck31/ucg31-chat.json; reference artifacts/sv4u-album-failures-20261212",
+   "reason": "Missing album folder, unwritable folder and a directory at the file name each print \"Cannot save screenshot.\" in mode 123, leave the file count unchanged, and the next press saves.",
    "identity": "november"
   },
   {
    "family": "hud",
    "scenario": "Screenshot album capacity: refuse at 200 files and resume after freeing a slot",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.1",
-   "evidence": "artifacts/screenshot-census-568a/trial.json; album-chat-at200.json, album-chat-reopen-slot.json and k-capacity-verified.log.",
-   "reason_class": "needs-fix",
-   "reason": "The reference refuses capture when its album holds 200 files and saves after one slot is freed. With the same isolated album, Kuluu saves an independent host PNG in either state and leaves the album count unchanged.",
+   "evidence": "Paired 2026-12-22 implement-b978-w40: reference pin 4cb22de, game 30261102_0, baseline profile, private album with 199 seeds (artifacts/implement-b978-w40/recheck31/ref-album-capacity-chat.json); Kuluu binary kuluu-main30, commit ac5c7a4f1 (ucg31-chat.json)",
+   "reason": "Both report \"Screenshot saved. (200/200)\" in mode 121, refuse the next press with \"Cannot save screenshot.\" in mode 123, and save again after one file is removed.",
    "identity": "november"
   },
   {
