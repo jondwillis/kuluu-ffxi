@@ -3,6 +3,21 @@
 use super::*;
 
 impl SessionState {
+    fn apply_mission_log(&mut self, update: MissionLogUpdate) -> bool {
+        let mut next = self.mission_log.clone();
+        match update {
+            MissionLogUpdate::Current(current) => next.current = Some(current),
+            MissionLogUpdate::Nations(bits) => next.nations = Some(bits),
+            MissionLogUpdate::AhtUrhganWings(bits) => next.aht_urhgan_wings = Some(bits),
+            MissionLogUpdate::Campaign { high, bits } => {
+                next.campaign[usize::from(high)] = Some(bits)
+            }
+        }
+        let changed = next != self.mission_log;
+        self.mission_log = next;
+        changed
+    }
+
     /// Character stats, skills, records, known lists and Mog House facts.
     pub(super) fn apply_character_event(&mut self, event: &AgentEvent) -> bool {
         match event {
@@ -128,6 +143,7 @@ impl SessionState {
                 self.refresh_roe_ready();
                 true
             }
+            AgentEvent::MissionLogReceived(update) => self.apply_mission_log(*update),
             AgentEvent::QuestLogReceived {
                 completed,
                 area,

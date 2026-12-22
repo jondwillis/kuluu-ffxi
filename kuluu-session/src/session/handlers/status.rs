@@ -1,6 +1,7 @@
 //! Server-to-client `status` packet handlers.
 
 use super::super::*;
+use crate::state::MissionLogUpdate;
 use ffxi_proto::map::s2c;
 
 /// Opcodes this module owns.
@@ -91,6 +92,11 @@ pub(super) fn handle(
             }
         }
         s2c::MISSION => {
+            if let Ok(Some(page)) = decode::MissionLogPage::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::MissionLogReceived(mission_log_update(page)));
+            }
             if let Ok(Some(page)) = decode::QuestLogPage::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
@@ -227,6 +233,31 @@ fn objective_countdown_end_ms(
     let end = i64::from(packet.timestamp) + i64::from(packet.duration);
     let remaining_ms = (end - i64::from(vana_now)).max(0) as u64 * 1000;
     now_unix_ms + remaining_ms
+}
+
+fn mission_log_update(page: decode::MissionLogPage) -> MissionLogUpdate {
+    use decode::MissionBlock;
+    match page {
+        decode::MissionLogPage::Current(port) => {
+            MissionLogUpdate::Current(kuluu_snapshot::MissionCurrent {
+                nation: port.nation,
+                nation_mission: port.nation_mission,
+                zilart: port.zilart,
+                promathia: port.promathia,
+                promathia_chapters: port.promathia_chapters,
+                addons: port.addons,
+                declined: port.declined,
+                adoulin: port.adoulin,
+                rhapsodies: port.rhapsodies,
+            })
+        }
+        decode::MissionLogPage::Completed { block, bits } => match block {
+            MissionBlock::Nations => MissionLogUpdate::Nations(bits),
+            MissionBlock::AhtUrhganWings => MissionLogUpdate::AhtUrhganWings(bits),
+            MissionBlock::CampaignLow => MissionLogUpdate::Campaign { high: false, bits },
+            MissionBlock::CampaignHigh => MissionLogUpdate::Campaign { high: true, bits },
+        },
+    }
 }
 
 #[cfg(test)]

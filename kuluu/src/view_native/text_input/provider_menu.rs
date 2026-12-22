@@ -73,6 +73,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::quests_menu::QuestsMenuPlugin)
             .add(kuluu_render::hud::quest_journal::QuestJournalPresentationPlugin)
             .add(super::quest_journal::QuestJournalPlugin)
+            .add(super::mission_journal::MissionJournalPlugin)
             .add(kuluu_render::hud::vanabout_detail::VanaboutDetailPresentationPlugin)
             .add(super::vanabout_removal::VanaboutRemovalPlugin)
             .add(super::eminence::EminencePlugin)
@@ -330,26 +331,24 @@ fn navigate(
     result
 }
 
-/// Step the region arrows of a quest list with wrap. The new region opens
-/// with its cursor on the first row.
+/// Step the title arrows of a quest region list or a mission page with wrap.
+/// The new page opens with its cursor on the first row.
 fn step_quest_region(stack: &mut MenuStack, step: i64) -> bool {
     let Some(level) = stack.current_mut() else {
         return false;
     };
-    let MenuKind::Provided {
-        route: MenuRoute::Quests,
-        page,
-    } = level.kind
-    else {
+    let MenuKind::Provided { route, page } = level.kind else {
         return false;
     };
-    let Some(next) = kuluu_render::hud::quest_journal::step_region(page, step) else {
+    let next = match route {
+        MenuRoute::Quests => kuluu_render::hud::quest_journal::step_region(page, step),
+        MenuRoute::Missions => kuluu_render::hud::quest_journal::step_mission(page, step),
+        _ => None,
+    };
+    let Some(next) = next else {
         return false;
     };
-    level.kind = MenuKind::Provided {
-        route: MenuRoute::Quests,
-        page: next,
-    };
+    level.kind = MenuKind::Provided { route, page: next };
     level.cursor = 0;
     true
 }

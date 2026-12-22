@@ -9,7 +9,7 @@ use super::*;
 ///
 /// Areas 0-7 are San d'Oria, Bastok, Windurst, Jeuno, Other Areas, Outlands,
 /// Aht Urhgan and Crystal War, 8 Abyssea, 9 Adoulin and 10 Coalition. The
-/// other ports of this opcode carry mission data and are not decoded here.
+/// mission ports of this opcode are [`MissionLogPage`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct QuestLogPage {
     pub completed: bool,
@@ -53,6 +53,93 @@ impl QuestLogPage {
             0x108 => Some((true, 10)),
             _ => None,
         }
+    }
+}
+
+/// s2c 0x056, the mission ports. Server contract:
+/// vendor/server/src/map/packets/s2c/0x056_mission.h; port and offset meanings
+/// were checked against the pinned executable
+/// (docs/mission-journal-observations-20261222.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MissionLogPage {
+    /// Port 0xFFFF: the current mission values.
+    Current(MissionCurrentPort),
+    /// A block of completed bits.
+    Completed {
+        block: MissionBlock,
+        bits: [u8; QuestLogPage::AREA_BYTES],
+    },
+}
+
+/// The completed bit block of one mission port.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MissionBlock {
+    /// Port 0xD0: the three nations and Rise of the Zilart, 64 bits each.
+    Nations,
+    /// Port 0xD8: Aht Urhgan in bytes 0-7, Wings of the Goddess in 8-15.
+    AhtUrhganWings,
+    /// Port 0x30: Campaign rows 0-255.
+    CampaignLow,
+    /// Port 0x38: Campaign rows 256-511.
+    CampaignHigh,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MissionCurrentPort {
+    pub nation: u8,
+    pub nation_mission: u16,
+    pub zilart: u32,
+    pub promathia: u32,
+    /// The Promathia chapter counters, one nibble each, capped at 9.
+    pub promathia_chapters: u32,
+    /// The add-on current values: ACP, AMK and ASA in one nibble each.
+    pub addons: u16,
+    /// The declined flags of the expansions that have them.
+    pub declined: u16,
+    pub adoulin: u32,
+    pub rhapsodies: u32,
+}
+
+impl MissionLogPage {
+    const CURRENT_PORT: u16 = 0xFFFF;
+    const CHAPTER_CAP: u32 = 9;
+
+    /// `None` for a port that holds no mission data read here.
+    pub fn decode(body: &[u8]) -> Result<Option<Self>, DecodeError> {
+        if body.len() < QuestLogPage::SIZE {
+            return Err(DecodeError::Truncated(QuestLogPage::SIZE, body.len()));
+        }
+        let half = |at: usize| u16::from_le_bytes([body[at], body[at + 1]]);
+        let word =
+            |at: usize| u32::from_le_bytes([body[at], body[at + 1], body[at + 2], body[at + 3]]);
+        let block = match half(QuestLogPage::AREA_BYTES) {
+            Self::CURRENT_PORT => {
+                let chapters = word(16);
+                let promathia_chapters = (0..8).fold(0, |packed, nibble| {
+                    let shift = nibble * 4;
+                    packed | (((chapters >> shift) & 0xF).min(Self::CHAPTER_CAP) << shift)
+                });
+                return Ok(Some(Self::Current(MissionCurrentPort {
+                    nation: body[0],
+                    nation_mission: half(4),
+                    zilart: word(8),
+                    promathia: word(12),
+                    promathia_chapters,
+                    addons: half(20),
+                    declined: half(22),
+                    adoulin: word(24),
+                    rhapsodies: word(28),
+                })));
+            }
+            0xD0 => MissionBlock::Nations,
+            0xD8 => MissionBlock::AhtUrhganWings,
+            0x30 => MissionBlock::CampaignLow,
+            0x38 => MissionBlock::CampaignHigh,
+            _ => return Ok(None),
+        };
+        let mut bits = [0u8; QuestLogPage::AREA_BYTES];
+        bits.copy_from_slice(&body[..QuestLogPage::AREA_BYTES]);
+        Ok(Some(Self::Completed { block, bits }))
     }
 }
 
@@ -103,6 +190,59 @@ mod tests {
             .unwrap();
         assert_eq!(page.bits[0], 0x11);
         assert_eq!(page.bits[31], 0x80);
+    }
+
+    #[test]
+    fn the_current_port_reads_each_field_and_caps_the_chapters() {
+        let body = body(
+            0xFFFF,
+            &[
+                (0, 2),
+                (4, 7),
+                (8, 3),
+                (12, 101),
+                (16, 0xF3),
+                (20, 0x21),
+                (22, 8),
+                (24, 110),
+                (28, 111),
+            ],
+        );
+        let Some(MissionLogPage::Current(current)) = MissionLogPage::decode(&body).unwrap() else {
+            panic!("current port");
+        };
+        assert_eq!(
+            current,
+            MissionCurrentPort {
+                nation: 2,
+                nation_mission: 7,
+                zilart: 3,
+                promathia: 101,
+                promathia_chapters: 0x93,
+                addons: 0x21,
+                declined: 8,
+                adoulin: 110,
+                rhapsodies: 111,
+            }
+        );
+    }
+
+    #[test]
+    fn completed_mission_ports_keep_their_block() {
+        for (port, block) in [
+            (0xD0, MissionBlock::Nations),
+            (0xD8, MissionBlock::AhtUrhganWings),
+            (0x30, MissionBlock::CampaignLow),
+            (0x38, MissionBlock::CampaignHigh),
+        ] {
+            let Some(MissionLogPage::Completed { block: got, bits }) =
+                MissionLogPage::decode(&body(port, &[(1, 4)])).unwrap()
+            else {
+                panic!("{port:#x}");
+            };
+            assert_eq!((got, bits[1]), (block, 4));
+        }
+        assert_eq!(MissionLogPage::decode(&body(0x50, &[])).unwrap(), None);
     }
 
     #[test]
