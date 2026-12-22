@@ -633,9 +633,9 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         Some(44) => Color::WHITE,
         // Another party member's lines, read from a party observer
         // (artifacts/parity-survey-61fc/u1/c3-log.png): the member's hits and
-        // spells (25) are white, a monster's on the member (32) pale pink,
-        // and the member's defeat line (37) pale yellow. The pink and yellow
-        // are mid-glyph samples of the reference's top-to-bottom shading.
+        // spells (25) are white, a monster's on the member (32) near white with
+        // a faint pink, and the member's defeat line (37) pale yellow, a
+        // mid-glyph sample of the reference's top-to-bottom shading.
         // A party member's miss (26) and a monster's miss on a member (33)
         // read white (docs/combat-gm-paired-observations-20261201.json).
         Some(25 | 26 | 33) => Color::WHITE,
@@ -656,11 +656,15 @@ const GAME_MESSAGE_FAINT_LOG_MODE: u8 = 0xA1;
 
 // Mid-glyph colours of the observed game-message modes in `game_message_color`.
 const REFUSAL_MESSAGE_COLOR: Color = Color::srgb_u8(255, 127, 177);
-const MONSTER_HIT_ON_PLAYER_COLOR: Color = Color::srgb_u8(255, 198, 186);
+// Averages of the bright glyph pixels, red 250 or more, in one paired frame
+// (docs/stale-different-rows-recheck-implement-b978-w12-20261222.json, r3_ref.png):
+// (255,150,163) over 843 pixels, and (255,238,245) to (255,241,254) for the
+// member lines, against (255,251,255) for a white miss line beside them.
+const MONSTER_HIT_ON_PLAYER_COLOR: Color = Color::srgb_u8(255, 150, 163);
 const REWARD_MESSAGE_COLOR: Color = Color::srgb_u8(255, 255, 231);
 const OWN_DEFEAT_COLOR: Color = Color::srgb_u8(255, 255, 97);
 const DEFEATED_BY_COLOR: Color = Color::srgb_u8(255, 132, 187);
-const MONSTER_HIT_ON_MEMBER_COLOR: Color = Color::srgb_u8(255, 200, 238);
+const MONSTER_HIT_ON_MEMBER_COLOR: Color = Color::srgb_u8(255, 239, 248);
 const MEMBER_DEFEAT_COLOR: Color = Color::srgb_u8(240, 231, 199);
 const FAINT_GAME_MESSAGE_COLOR: Color = Color::srgb_u8(220, 214, 222);
 
@@ -1031,20 +1035,16 @@ pub fn update_chat_panel(
         let view = log.panel_view(panel.kind, graphics.chat_layout);
         let compact_height_limit =
             height_limit.clamp(0.0, panel_max_height_px(view.settings.max_lines));
-        // Pinned speaker rows take their height from the log rows.
-        let speaker_px = if chat_expanded {
-            0.0
+        // Pinned speaker rows cover the oldest log rows. The log keeps its own row count under
+        // them, so it shows every row again when the last pinned row expires. The pinned frame's
+        // border adds to the panel height; it takes no log row.
+        let (speaker_px, speaker_rows_px) = if chat_expanded {
+            (0.0, 0.0)
         } else {
-            speaker.reserved_px
+            (speaker.reserved_px, speaker.rows_px())
         };
-        let compact_limit = compact_height_limit - PANEL_CHROME_PX - speaker_px;
-        let mut cap = row_px
-            .iter()
-            .scan(0.0, |used, h| {
-                *used += h;
-                (*used <= compact_limit).then_some(())
-            })
-            .count();
+        let compact_limit = compact_height_limit - PANEL_CHROME_PX;
+        let mut cap = rows_that_fit(&row_px, compact_limit);
 
         let full_log_tab = match mode.passive_cursor() {
             Some(s) if chat_expanded => s.full_log_tab,
@@ -1098,13 +1098,17 @@ pub fn update_chat_panel(
         }
         let lines_of = |slot: usize| row_px.get(slot).map_or(1, |h| text_lines(*h));
         decay.tick(cap, now, dt, lines_of);
-        let (rows_h, drawn_slots) = drawn_extent(&row_px, decay.drawn_lines);
+        let uncovered: usize = (0..rows_that_fit(&row_px, compact_limit - speaker_rows_px).max(1))
+            .map(lines_of)
+            .sum();
+        let (rows_h, drawn_slots) = drawn_extent(&row_px, decay.drawn_lines.min(uncovered as f32));
         let target_h = if input_bar_open {
             0.0
         } else if chat_expanded {
             PANEL_EXPANDED_HEIGHT_PX.min(height_limit)
         } else {
-            (PANEL_CHROME_PX + rows_h + speaker_px).min(compact_height_limit)
+            (PANEL_CHROME_PX + rows_h + speaker_px)
+                .min(compact_height_limit + speaker_px - speaker_rows_px)
         };
         let want_h = pt(target_h);
         if node.height != want_h {
@@ -1260,6 +1264,17 @@ pub(crate) fn sync_row_spans(
 /// Text lines in a chat row `height_px` tall. Each line takes one line box.
 fn text_lines(height_px: f32) -> usize {
     (height_px / FALLBACK_ROW_PX).round().max(1.0) as usize
+}
+
+/// How many of the newest rows fit whole in `limit_px`.
+fn rows_that_fit(row_px: &[f32], limit_px: f32) -> usize {
+    row_px
+        .iter()
+        .scan(0.0, |used, h| {
+            *used += h;
+            (*used <= limit_px).then_some(())
+        })
+        .count()
 }
 
 /// Height of the newest `drawn_lines` text lines of rows `row_px` tall, newest
@@ -3538,6 +3553,48 @@ mod tests {
             previous = bounds.0;
         }
         assert!(previous < initial.0, "two idle intervals must remove rows");
+    }
+
+    #[test]
+    fn a_pinned_row_covers_a_log_row_and_adds_only_its_border() {
+        use crate::hud::speaker_panel::SpeakerPanel;
+        fn reserve(app: &mut App, px: f32) -> f32 {
+            let mut panels = app.world_mut().query::<&mut SpeakerPanel>();
+            let mut speaker = panels.single_mut(app.world_mut()).unwrap();
+            speaker.reserved_px = px;
+            px - speaker.rows_px()
+        }
+        let mut app = chat_layout_app();
+        let line = ChatLine {
+            channel: ChatChannel::System,
+            text: "short".into(),
+            ..Default::default()
+        };
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat =
+            std::iter::repeat_n(line, 12).collect();
+        settle_chat(&mut app);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        app.update();
+        let full = measured_chat_bounds(&mut app).0;
+        let border = reserve(&mut app, FALLBACK_ROW_PX + 2.0);
+        assert!(border > 0.0 && border < FALLBACK_ROW_PX);
+        reserve(&mut app, FALLBACK_ROW_PX + border);
+        app.update();
+        app.update();
+        let pinned = measured_chat_bounds(&mut app).0;
+        assert!(
+            (pinned - full - border).abs() <= 1.0,
+            "the pin adds its border alone: {full} -> {pinned}"
+        );
+        reserve(&mut app, 0.0);
+        app.update();
+        app.update();
+        let expired = measured_chat_bounds(&mut app).0;
+        assert!(
+            (expired - full).abs() <= 1.0,
+            "the log shows every row again: {full} -> {expired}"
+        );
     }
 
     #[test]

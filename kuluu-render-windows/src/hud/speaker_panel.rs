@@ -5,7 +5,9 @@
 //! - Only a channel whose Chat Filters row is Hold promotes. The line shows
 //!   in the log as usual and is promoted when a full log would scroll it out.
 //! - A pinned row keeps the channel colour and sender format of the log row.
-//! - The panel takes rows from the log: the frame keeps its height.
+//! - The panel covers log rows: pinned and log rows together stay at the window's maximum lines,
+//!   and the log shows its own row count again when the last pinned row expires
+//!   (docs/stale-different-rows-recheck-implement-b978-w12-20261222.json, Window 2 idle shrink).
 //! - At most [`SPEAKER_MAX_ROWS`] rows show, newest at the bottom; the oldest
 //!   is dropped. The cap was observed at a 10-line window only. Whether it
 //!   scales with the window lines is unobserved.
@@ -153,8 +155,15 @@ pub struct SpeakerPanel {
     seen_server: u64,
     seen_toasts: u64,
     seen_zone_entry: Option<ZoneEntry>,
-    /// Height of the pinned rows as laid out; zero while none show.
+    /// Height of the pinned rows and their border as laid out; zero while none show.
     pub reserved_px: f32,
+}
+
+impl SpeakerPanel {
+    /// The height of the pinned rows without their border.
+    pub fn rows_px(&self) -> f32 {
+        (self.reserved_px - 2.0 * BORDER.pt()).max(0.0)
+    }
 }
 
 /// The bordered frame that holds the pinned rows, absolute at the top of the
