@@ -270,12 +270,11 @@
   {
    "family": "targeting",
    "scenario": "Shift+Tab cycles targets in reverse order",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.16",
-   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h18-shift-tab",
+   "evidence": "artifacts/implement-3471-w231/shifttab-live/seq-kuluu.txt, seq-ref.txt; Kuluu build 8618d8d51",
    "identity": "november",
-   "reason": "Reference Shift+Tab walks the Tab cycle backwards; Kuluu Shift+Tab keeps the target and Tab alternated two candidates.",
-   "reason_class": "needs-fix"
+   "reason": "Live paired trial 2026-12-21, same staged West Ronfaure scene: Shift+Tab walks the client's own Tab ring backwards with wraparound on both sides (Kuluu Tab 980,897,94,96,980 then Shift+Tab 96,94,897,980,96; reference Tab 897,94,16,96,897 then Shift+Tab 96,16,94,897,96). The ring members and order differ (nhp9)."
   },
   {
    "family": "targeting",
