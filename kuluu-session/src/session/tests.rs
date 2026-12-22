@@ -5712,7 +5712,7 @@ fn non_examine_std_message_is_not_synthesized() {
 }
 
 #[test]
-fn miscdata_status_icons_drops_placeholder_slots() {
+fn miscdata_status_icons_keeps_every_slot_in_place() {
     let mut data = vec![0u8; 4 + 64 + 128];
     data[0..2].copy_from_slice(&0x0009u16.to_le_bytes());
 
@@ -5722,9 +5722,9 @@ fn miscdata_status_icons_drops_placeholder_slots() {
 
     data[8..10].copy_from_slice(&12u16.to_le_bytes());
 
-    let (icons, expiries) = decode_miscdata_status_icons(&data, 0, 0).expect("decoded");
-    assert_eq!(icons, vec![33, 12]);
-    assert_eq!(expiries.len(), icons.len());
+    let slots = decode_miscdata_status_icons(&data, 0, 0).expect("decoded");
+    assert_eq!(slots.len(), 32);
+    assert_eq!(slots[..4], [(33, 0), (0xFF, 0), (12, 0), (0, 0)]);
 }
 
 #[test]
@@ -9601,7 +9601,7 @@ fn genuine_effect_dispatch_is_complete_self_qualified_and_precedes_legacy_status
 }
 
 #[tokio::test]
-async fn genuine_complete_empty_effect_source_publishes_once_without_icon_inference() {
+async fn genuine_complete_empty_effect_source_publishes_once_and_empties_the_ribbon() {
     use crate::state::{SessionState, Stage};
     use ffxi_proto::map::s2c;
     let names = ffxi_dat::autotranslate_names::InstalledNames::default();
@@ -9610,7 +9610,11 @@ async fn genuine_complete_empty_effect_source_publishes_once_without_icon_infere
             char_id: Some(7),
             stage: Stage::InZone,
             received_self_status_effects: previous,
-            status_icons: vec![47, 229],
+            status_icons: if previous.is_none() {
+                vec![47, 229]
+            } else {
+                Vec::new()
+            },
             ..Default::default()
         };
         let (state_tx, state_rx) = tokio::sync::watch::channel(initial);
@@ -9643,7 +9647,7 @@ async fn genuine_complete_empty_effect_source_publishes_once_without_icon_infere
             state_rx.borrow().received_self_status_effects,
             Some([None; 32])
         );
-        assert_eq!(state_rx.borrow().status_icons, vec![47, 229]);
+        assert!(state_rx.borrow().status_icons.is_empty());
     }
 }
 

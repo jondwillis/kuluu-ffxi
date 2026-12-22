@@ -187,12 +187,12 @@ pub(super) fn handle(
                     });
                 }
             }
-            if let Some((icons, expiries)) = decode_miscdata_status_icons(
+            if let Some(slots) = decode_miscdata_status_icons(
                 sub.data,
                 vana_clock.now(std::time::Instant::now()),
                 now_unix_secs(),
             ) {
-                let _ = event_tx.send(AgentEvent::StatusIconsUpdated { icons, expiries });
+                let _ = event_tx.send(AgentEvent::StatusTimerSlotsReceived { slots });
             }
         }
         s2c::CHOCOBO_TOTEBOARD => {

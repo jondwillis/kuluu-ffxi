@@ -2769,13 +2769,12 @@ fn decode_miscdata_status_icons(
     data: &[u8],
     vana_now: u32,
     now_unix: u64,
-) -> Option<(Vec<u16>, Vec<u32>)> {
+) -> Option<Vec<(u16, u32)>> {
     const TYPE_OFFSET: usize = 0;
     const ICONS_OFFSET: usize = 4;
     const ICONS_COUNT: usize = 32;
     const ICONS_BYTES: usize = ICONS_COUNT * 2;
     const TS_OFFSET: usize = ICONS_OFFSET + ICONS_BYTES;
-    const PLACEHOLDER: u16 = 0x00FF;
     // vendor/server/src/map/packets/s2c/0x063_miscdata_status_icons.h GP_SERV_COMMAND_MISCDATA::STATUS_ICONS
     const KIND_STATUS_ICONS: u16 = 0x0009;
 
@@ -2786,24 +2785,19 @@ fn decode_miscdata_status_icons(
     if kind != KIND_STATUS_ICONS {
         return None;
     }
-    let mut icons = Vec::new();
-    let mut expiries = Vec::new();
+    let mut slots = Vec::with_capacity(ICONS_COUNT);
     for i in 0..ICONS_COUNT {
         let off = ICONS_OFFSET + i * 2;
         let icon = u16::from_le_bytes(data[off..off + 2].try_into().unwrap());
-        if icon == PLACEHOLDER || icon == 0 {
-            continue;
-        }
         let ts_off = TS_OFFSET + i * 4;
         let timestamp = if data.len() >= ts_off + 4 {
             u32::from_le_bytes(data[ts_off..ts_off + 4].try_into().unwrap())
         } else {
             0
         };
-        icons.push(icon);
-        expiries.push(status_icon_expiry_unix(timestamp, vana_now, now_unix));
+        slots.push((icon, status_icon_expiry_unix(timestamp, vana_now, now_unix)));
     }
-    Some((icons, expiries))
+    Some(slots)
 }
 
 // vendor/server/src/map/packets/s2c/0x119_abil_recast.h recasttimer_t: Timer

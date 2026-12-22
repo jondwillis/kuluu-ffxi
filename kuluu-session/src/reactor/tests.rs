@@ -310,9 +310,13 @@ fn follow_steps_toward_target_then_holds() {
 }
 
 fn status_icons(icons: &[u16]) -> AgentEvent {
-    AgentEvent::StatusIconsUpdated {
-        icons: icons.to_vec(),
-        expiries: Vec::new(),
+    let mut effects = [None; 32];
+    for (slot, &icon) in effects.iter_mut().zip(icons) {
+        *slot = Some(icon);
+    }
+    AgentEvent::SelfStatusEffectsReceived {
+        char_id: 1,
+        effects,
     }
 }
 
@@ -320,6 +324,9 @@ fn status_icons(icons: &[u16]) -> AgentEvent {
 fn following_reactor() -> Reactor {
     let mut r = Reactor::new(step_test_cfg());
     r.observe_event(&connected(1));
+    r.observe_event(&AgentEvent::StageChanged {
+        stage: crate::state::Stage::InZone,
+    });
     r.observe_event(&upsert(1, Vec3::default(), 100, EntityKind::Pc, 1));
     r.observe_event(&upsert(
         2,
