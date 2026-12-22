@@ -1,0 +1,273 @@
+{
+ "bead": "kuluu-next-w7r7.124",
+ "actor": "implement-b978-w16",
+ "date": "2026-12-22",
+ "identity": "Kuluu e8bfbe25f (main 10208ff15 plus the w7r7.119 change, turn rule unchanged), reference pin 4cb22de1 game 30261102_0, synmob local slot 1 (synthetic provider, not LSB-produced behaviour), Cirdas Caverns 270, both clients --timing, scripts/motion_trace.py",
+ "artifacts": "artifacts/implement-b978-w16/w7r7.124/",
+ "finding": "The reference starts the turn routine at the start of the approach (0.0 to 0.9 s after its first clip), before the approach ends; no recorded leg starts it after movement ends. The w14 '1.7 s' figure was measured from the trace install, not from the spawn. The end clip is wlk0 or idl0 by leg in the reference for models 233 and 1443. The Bead premise is not supported. A delay-until-rest change was built and tried (legs a and b): Kuluu then ended on idl0 in all six legs, unlike the reference. It was reverted.",
+ "legs": [
+  {
+   "leg": "c",
+   "model": 249,
+   "mob": 17885195,
+   "kul": {
+    "clips": [
+     "idl0",
+     "wlk0",
+     "run0",
+     "wlk0"
+    ],
+    "routine_starts": []
+   },
+   "ref": {
+    "clips": [
+     "wlk0",
+     "run0",
+     "wlk0"
+    ],
+    "routine_starts": []
+   }
+  },
+  {
+   "leg": "c",
+   "model": 233,
+   "mob": 17885196,
+   "kul": {
+    "clips": [
+     "idl0",
+     "wlk0"
+    ],
+    "routine_starts": []
+   },
+   "ref": {
+    "clips": [
+     "nwk0",
+     "wlk0",
+     "run0",
+     "wlk0"
+    ],
+    "routine_starts": [
+     [
+      0.0,
+      "nwk0"
+     ],
+     [
+      0.24,
+      "idl0"
+     ]
+    ]
+   }
+  },
+  {
+   "leg": "c",
+   "model": 1443,
+   "mob": 17885197,
+   "kul": {
+    "clips": [
+     "idl0",
+     "wlk0"
+    ],
+    "routine_starts": []
+   },
+   "ref": {
+    "clips": [
+     "wlk0"
+    ],
+    "routine_starts": []
+   }
+  },
+  {
+   "leg": "d",
+   "model": 249,
+   "mob": 17885198,
+   "kul": {
+    "clips": [
+     "idl0",
+     "wlk0",
+     "idl0",
+     "run0",
+     "wlk0"
+    ],
+    "routine_starts": [
+     [
+      0.06,
+      "wlk0"
+     ],
+     [
+      0.3,
+      "idl0"
+     ]
+    ]
+   },
+   "ref": {
+    "clips": [
+     "wlk0",
+     "run0",
+     "wlk0"
+    ],
+    "routine_starts": [
+     [
+      0.0,
+      "wlk0"
+     ],
+     [
+      0.24,
+      "idl0"
+     ]
+    ]
+   }
+  },
+  {
+   "leg": "d",
+   "model": 233,
+   "mob": 17885199,
+   "kul": {
+    "clips": [
+     "idl0",
+     "wlk0",
+     "run0",
+     "wlk0"
+    ],
+    "routine_starts": []
+   },
+   "ref": {
+    "clips": [
+     "wlk0",
+     "run0",
+     "nwk0",
+     "wlk0",
+     "idl0"
+    ],
+    "routine_starts": [
+     [
+      0.51,
+      "nwk0"
+     ],
+     [
+      0.75,
+      "idl0"
+     ]
+    ]
+   }
+  },
+  {
+   "leg": "d",
+   "model": 1443,
+   "mob": 17885200,
+   "kul": {
+    "clips": [
+     "idl0",
+     "wlk0",
+     "run0",
+     "wlk0"
+    ],
+    "routine_starts": []
+   },
+   "ref": {
+    "clips": [
+     "wlk0",
+     "run0",
+     "wlk0",
+     "idl0"
+    ],
+    "routine_starts": [
+     [
+      0.51,
+      "wlk0"
+     ],
+     [
+      0.75,
+      "idl0"
+     ]
+    ]
+   }
+  },
+  {
+   "leg": "e",
+   "model": 249,
+   "mob": 17885201,
+   "kul": {
+    "clips": [
+     "idl0",
+     "wlk0",
+     "run0",
+     "wlk0"
+    ],
+    "routine_starts": []
+   },
+   "ref": {
+    "clips": [],
+    "routine_starts": null
+   }
+  },
+  {
+   "leg": "e",
+   "model": 233,
+   "mob": 17885202,
+   "kul": {
+    "clips": [
+     "idl0",
+     "wlk0",
+     "run0",
+     "wlk0"
+    ],
+    "routine_starts": []
+   },
+   "ref": {
+    "clips": [
+     "wlk0",
+     "run0",
+     "nwk0",
+     "wlk0"
+    ],
+    "routine_starts": [
+     [
+      0.51,
+      "nwk0"
+     ],
+     [
+      0.75,
+      "idl0"
+     ]
+    ]
+   }
+  },
+  {
+   "leg": "e",
+   "model": 1443,
+   "mob": 17885203,
+   "kul": {
+    "clips": [
+     "idl0",
+     "wlk0",
+     "run0",
+     "wlk0"
+    ],
+    "routine_starts": []
+   },
+   "ref": {
+    "clips": [
+     "wlk0",
+     "run0",
+     "wlk0"
+    ],
+    "routine_starts": [
+     [
+      0.92,
+      "wlk0"
+     ],
+     [
+      1.16,
+      "idl0"
+     ]
+    ]
+   }
+  }
+ ],
+ "other_legs": {
+  "a_b": "legs a and b used the reverted delay change; reference halves remain valid: 1443 b ended idl0",
+  "f": "!synmob hold and engaged legs for 233 and 1443 with paired frames (m3.png): same body in idle and engaged; no attack clip in either client",
+  "g": "233 engaged repeat: both end wlk0"
+ },
+ "not_covered": "Death reaction was not re-run. Kuluu plays the start-of-approach turn in fewer legs than the reference; the cause is not established."
+}
