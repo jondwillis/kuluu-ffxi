@@ -938,11 +938,9 @@ mod tests {
         assert_eq!(modulation.apply(authored, 0, 0.75, 0.0).w, 0.0, "half moon");
         assert!(modulation.apply(authored, 0, 0.0, 0.0).w > 0.0, "full moon");
         let track = generator.tod_alpha_track.expect("kas1 arms an alpha track");
-        let track = super::weather_flare_alpha_track(&bytes, *b"fine", track)
-            .expect("the track resolves in weat/fine");
-        eprintln!(
-            "kas1 alpha track {:?} dow {:?}",
-            track.points, generator.day_of_week_color
+        assert!(
+            super::weather_flare_alpha_track(&bytes, *b"fine", track).is_some(),
+            "the track resolves in weat/fine"
         );
     }
 }
