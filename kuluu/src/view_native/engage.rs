@@ -1,9 +1,9 @@
-//! Client-side engage pre-checks: the rejection the server would send for a
-//! doomed /attack, evaluated locally so the command never leaves the client.
-//! The server stays authoritative — its own 0x029 lines (MsgBasic 78/12)
-//! still reach the main log; these only save the round trip.
+//! Client-side engage pre-checks. A claim held by another player is refused
+//! locally, as the server would refuse it. Range is not checked: the reference
+//! sends the attack at any distance and prints the server's reply
+//! (docs/attack-range-reference-observations-20261221.json).
 //! vendor/server/src/map/ai/controllers/player_controller.cpp
-//! `CPlayerController::Engage`, entities/charentity.cpp `CanAttack`/`IsMobOwner`.
+//! `CPlayerController::Engage`, entities/charentity.cpp `IsMobOwner`.
 
 use bevy::prelude::Message;
 use kuluu_snapshot::{Entity, PartyMember, Vec3};
@@ -20,13 +20,10 @@ pub struct AttackKeyPressed;
 pub struct CheckKeyPressed;
 
 /// The server's engage range: Engage takes the target only while
-/// `distance < 30`, else MsgBasic::TooFarAway. The reference has no range
-/// limit of its own: it sends the attack at any distance and prints the
-/// server's line. Kuluu predicts that reply (kuluu-next-n2df.23).
+/// `distance < 30`. Auto-target picks inside it; an attack is not gated on it.
 pub const ENGAGE_RANGE: f32 = 30.0;
 
-/// The server's engage-range test: `distance < 30`, else the engage is
-/// refused (MsgBasic::TooFarAway).
+/// The server's engage-range test: `distance < 30`.
 pub fn in_engage_range(target_pos: Vec3, self_pos: Vec3) -> bool {
     let dx = target_pos.x - self_pos.x;
     let dy = target_pos.y - self_pos.y;
@@ -34,36 +31,14 @@ pub fn in_engage_range(target_pos: Vec3, self_pos: Vec3) -> bool {
     (dx * dx + dy * dy + dz * dz).sqrt() < ENGAGE_RANGE
 }
 
-/// Why the client withholds an engage the server would refuse.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Rejection {
-    TooFar,
-    Claimed,
-}
+/// The plain line for an attack on a target another player has claimed.
+pub const CLAIMED_LINE: &str = "Cannot attack. Your target is already claimed.";
 
-impl Rejection {
-    /// The entry of the install's battle message table that words this
-    /// refusal, as feedback for a typed `/attack`.
-    pub fn feedback(self, target: &Entity) -> CommandFeedback {
-        match self {
-            // The table entry carries no chat mode; the reference printed
-            // the line in mode 122.
-            Rejection::TooFar => CommandFeedback::GameMessageInMode {
-                log_mode: TOO_FAR_CHAT_MODE,
-                resource: MessageResource::Basic,
-                index: basic_message::TOO_FAR_AWAY,
-                target_name: Some(articled_name(target)),
-            },
-            Rejection::Claimed => CommandFeedback::game_message(
-                MessageResource::Basic,
-                basic_message::ALREADY_CLAIMED,
-            ),
-        }
-    }
+/// The install's battle message for a claimed target, as feedback for an
+/// attack command.
+pub fn claimed_feedback() -> CommandFeedback {
+    CommandFeedback::game_message(MessageResource::Basic, basic_message::ALREADY_CLAIMED)
 }
-
-/// The chat mode of the too-far-away line in the reference.
-const TOO_FAR_CHAT_MODE: u8 = 122;
 
 /// The chat mode of the cannot-attack line in the reference.
 const CANNOT_ATTACK_CHAT_MODE: u8 = 141;
@@ -80,47 +55,6 @@ pub fn cannot_attack_feedback(target: &Entity) -> Option<CommandFeedback> {
             index: basic_message::CANNOT_ATTACK_TARGET,
             target_name: None,
         }
-    })
-}
-
-/// The reason the server would refuse an engage, or None when the client sees
-/// no reason to withhold the command. Range is checked first, mirroring the
-/// server's Engage order (the claim lands on the first swing). GCD is not
-/// checked: the client has no authoritative swing-time state, and the
-/// server's MsgBasic::WaitLonger (94) already routes to the main log.
-pub fn rejection(
-    target: &Entity,
-    self_pos: Vec3,
-    self_char_id: Option<u32>,
-    party: &[PartyMember],
-) -> Option<Rejection> {
-    if !in_engage_range(target.pos, self_pos) {
-        return Some(Rejection::TooFar);
-    }
-    claimed_by_other(target, self_char_id, party).then_some(Rejection::Claimed)
-}
-
-/// The target's name as the reference words it in a refusal: a monster or
-/// pet takes "The", a player or an NPC does not
-/// (docs/combat-world-nov-retrial-survey-131d-w450-20261208.json).
-fn articled_name(target: &Entity) -> String {
-    let name = target.name.as_deref().unwrap_or("your target");
-    match target.kind {
-        kuluu_snapshot::EntityKind::Mob | kuluu_snapshot::EntityKind::Pet => format!("The {name}"),
-        _ => name.to_owned(),
-    }
-}
-
-/// [`rejection`] worded for callers that print a plain line.
-pub fn rejection_line(
-    target: &Entity,
-    self_pos: Vec3,
-    self_char_id: Option<u32>,
-    party: &[PartyMember],
-) -> Option<String> {
-    Some(match rejection(target, self_pos, self_char_id, party)? {
-        Rejection::TooFar => format!("{} is too far away.", articled_name(target)),
-        Rejection::Claimed => "Cannot attack. Your target is already claimed.".into(),
     })
 }
 
@@ -201,34 +135,17 @@ mod tests {
     };
 
     #[test]
-    fn near_unclaimed_mob_passes() {
-        let t = mob(1, 10.0, 0.0, 0.0, 0);
-        assert_eq!(rejection_line(&t, HERE, Some(SELF), &[]), None);
-    }
-
-    /// The server takes the target only while distance < 30; just inside
-    /// (29.9) passes.
-    #[test]
-    fn at_or_beyond_the_engage_range_is_too_far() {
+    fn engage_range_ends_at_thirty_yalms() {
+        assert!(in_engage_range(mob(1, 29.9, 0.0, 0.0, 0).pos, HERE));
         for (x, z) in [(30.0, 0.0), (35.0, 0.0), (0.0, -30.0), (20.0, 22.4)] {
-            let t = mob(1, x, 0.0, z, 0);
-            assert_eq!(
-                rejection_line(&t, HERE, Some(SELF), &[]),
-                Some("The Mob 1 is too far away.".into()),
-                "dist {x}/{z}"
-            );
+            assert!(!in_engage_range(mob(1, x, 0.0, z, 0).pos, HERE), "{x}/{z}");
         }
-        let t = mob(1, 29.9, 0.0, 0.0, 0);
-        assert_eq!(rejection_line(&t, HERE, Some(SELF), &[]), None);
     }
 
     #[test]
-    fn claimed_by_a_stranger_is_rejected() {
+    fn claimed_by_a_stranger_is_foreign() {
         let t = mob(1, 10.0, 0.0, 0.0, OTHER);
-        assert_eq!(
-            rejection_line(&t, HERE, Some(SELF), &[]),
-            Some("Cannot attack. Your target is already claimed.".into())
-        );
+        assert!(claimed_by_other(&t, Some(SELF), &[]));
     }
 
     #[test]
@@ -239,29 +156,16 @@ mod tests {
             (ALLIANCE, vec![member(PARTY, 0), member(ALLIANCE, 1)]),
         ] {
             let t = mob(1, 10.0, 0.0, 0.0, claim);
-            assert_eq!(
-                rejection_line(&t, HERE, Some(SELF), &party),
-                None,
+            assert!(
+                !claimed_by_other(&t, Some(SELF), &party),
                 "claim {claim:#x}"
             );
         }
     }
 
     #[test]
-    fn range_beats_claim_like_the_server() {
-        let t = mob(1, 40.0, 0.0, 0.0, OTHER);
-        assert_eq!(
-            rejection_line(&t, HERE, Some(SELF), &[]),
-            Some("The Mob 1 is too far away.".into())
-        );
-    }
-
-    #[test]
     fn unknown_self_id_treats_any_claim_as_foreign() {
         let t = mob(1, 10.0, 0.0, 0.0, OTHER);
-        assert_eq!(
-            rejection_line(&t, HERE, None, &[]),
-            Some("Cannot attack. Your target is already claimed.".into())
-        );
+        assert!(claimed_by_other(&t, None, &[]));
     }
 }

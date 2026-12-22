@@ -1018,9 +1018,9 @@
    "scenario": "Assist notice 317: zone-in lines 'You will be able to use the Assist Channel until <JST date>.' and 'You will no longer be able to chat in this channel in N minutes.'",
    "status": "different",
    "bead": "kuluu-next-1yjl.35.1",
-   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap2_assist_warnings; reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, exe sha256 e098cdd3512ca14289aa1d33335bff6fb444738467c0955706414c3256cec65d verified, game 30261102_0, baseline profile; Kuluu target/debug/kuluu (not rebuilt), Minimum 15 FPS; chars Surveyref 9 / Surveynat 10, Bastok Mines, xi-trial (survey-5ef9-w55 2026-12-03)",
+   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap2_assist_warnings; artifacts/implement-b978-w18/refalthold_ref.png and fixassist_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "Reference prints both lines once in mode 121. Kuluu prints only the second, as '...in 0 [minute/hour]s.' with the selector unresolved, and draws it twice; the expiry-date line is absent.",
+   "reason": "The first line now matches: with the same 0x02A parameters (expiry, now, 1, 0) both clients print the date line, also as a fresh Kuluu client's first zone message (kuluu-next-f6s0.67.62). The second line was not re-trialled: Kuluu printed '...0 [minute/hour]s.' twice (kuluu-next-1yjl.35.1).",
    "identity": "november"
   },
   {

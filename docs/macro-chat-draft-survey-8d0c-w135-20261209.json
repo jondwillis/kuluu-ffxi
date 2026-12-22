@@ -33,5 +33,6 @@
  },
  "gap_scoring": "Picker by gamepad: paired by w532 (differs, vxne.8.9, 3l5b, vxne.8.11). Chat-draft copy: paired here. Every branch of the gap is now paired.",
  "fixture": "Reference Config Misc. 4 Software Keyboard restored to Off (verified by capture r9_ref.png). A stray Misc. page Damage Display change was set back to Both, the page default. Macro Ctrl 5 left empty. Host clipboard overwritten with test text. Both clients ended with /shutdown; ports 54360 and 54361 closed and no reference process remained.",
+ "alt_followup": "2026-12-22 implement-b978-w18 (kuluu-next-ei2j), reference 4cb22de, Surveyfour: Alt+V with a chat draft 'abc' leaves 'abc'; Ctrl+V, Ctrl+A and Ctrl+C do the same. Alt chord delivery was verified: Alt+9 held shows the Alt macro palette. Kuluu 01f8cb519 typed 'v' on Alt+V. Frames artifacts/implement-b978-w18/ (refalt_ref.png, refalthold3_ref.png, altv_kuluu.png). Kuluu lets Right Alt (AltGr) and composed non-ASCII text type; the reference was not observed with AltGr.",
  "scratch": "build/survey-8d0c-w135"
 }

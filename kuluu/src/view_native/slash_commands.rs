@@ -6356,21 +6356,15 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn attack_on_preserves_current_target_engage_prechecks() {
+    fn attack_on_beyond_thirty_yalms_attacks_the_current_target() {
         let entities = vec![
             ent(42, "Bao Bat", EntityKind::Mob, 40.0, 0.0),
             ent(7, "on", EntityKind::Mob, 1.0, 0.0),
         ];
-        assert_eq!(
-            too_far_target(parse_slash_t(
-                "/attack on",
-                &entities,
-                origin(),
-                Some(42),
-                None
-            )),
-            "The Bao Bat"
-        );
+        assert!(matches!(
+            parse_slash_t("/attack on", &entities, origin(), Some(42), None),
+            SlashOutcome::AttackOnCurrentTarget { target_id: 42 }
+        ));
     }
 
     #[test]
@@ -6385,31 +6379,12 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn attack_out_of_engage_range_stays_local() {
+    fn attack_beyond_thirty_yalms_is_sent_to_the_server() {
         let entities = vec![ent(42, "Bao Bat", EntityKind::Mob, 40.0, 0.0)];
-        assert_eq!(
-            too_far_target(parse_slash_t(
-                "/attack",
-                &entities,
-                origin(),
-                Some(42),
-                None
-            )),
-            "The Bao Bat"
-        );
-    }
-
-    /// The target named by the battle table's too-far entry.
-    fn too_far_target(out: SlashOutcome) -> String {
-        match out {
-            SlashOutcome::Feedback(CommandFeedback::GameMessageInMode {
-                log_mode: 122,
-                resource: MessageResource::Basic,
-                index: command_surface::basic_message::TOO_FAR_AWAY,
-                target_name: Some(name),
-            }) => name,
-            other => panic!("expected the range rejection, got {other:?}"),
-        }
+        assert!(matches!(
+            parse_slash_t("/attack", &entities, origin(), Some(42), None),
+            SlashOutcome::Command(AgentCommand::Engage { target_id: 42 })
+        ));
     }
 
     #[test]

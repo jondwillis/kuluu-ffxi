@@ -219,12 +219,11 @@
   {
    "family": "macros",
    "scenario": "Chat line: a Ctrl chord (Ctrl+V) leaves the draft unchanged",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ei2j",
-   "evidence": "docs/macro-chat-draft-survey-8d0c-w135-20261209.json; reference xi-ref-vpad baseline, Kuluu target/debug/kuluu baseline profile, Surveythrr/Surveythrn xi-trial, 2026-12-09, scratch build/survey-8d0c-w135",
+   "evidence": "artifacts/implement-b978-w18/refctrl_ref.png (reference 4cb22de) and ctrlv_kuluu.png (Kuluu 01f8cb519)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: draft 'abc' stays 'abc' after Ctrl+V. Kuluu: draft becomes 'abcv'."
+   "reason": "Paired 2026-12-22: the draft abc stays abc under Ctrl+V, Ctrl+A and Ctrl+C with host clipboard ZZZ in both clients."
   }
  ]
 }
