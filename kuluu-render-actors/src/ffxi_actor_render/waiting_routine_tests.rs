@@ -68,3 +68,21 @@ fn a_rebuilt_actor_root_owes_one_init() {
         "two roots for one entity wait until the old one is gone"
     );
 }
+
+#[test]
+fn engage_and_disengage_start_the_model_battle_routines() {
+    use ffxi_proto::decode::animation::{ATTACK, DEATH, NONE};
+    assert_eq!(
+        battle_transition_routine(Some(NONE), ATTACK),
+        Some(*b"ntob")
+    );
+    assert_eq!(
+        battle_transition_routine(Some(ATTACK), NONE),
+        Some(*b"bton")
+    );
+    assert_eq!(battle_transition_routine(None, NONE), None);
+    assert_eq!(battle_transition_routine(None, ATTACK), None);
+    assert_eq!(battle_transition_routine(Some(ATTACK), ATTACK), None);
+    assert_eq!(battle_transition_routine(Some(ATTACK), DEATH), None);
+    assert_eq!(battle_transition_routine(Some(DEATH), NONE), None);
+}
