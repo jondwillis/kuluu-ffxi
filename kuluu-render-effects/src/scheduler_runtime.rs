@@ -89,8 +89,8 @@ pub use kuluu_render_actors::cutscene_actor_state::release_cutscene_actors;
 pub use kuluu_render_actors::cutscene_actor_state::CutsceneActorState;
 pub use kuluu_render_actors::defeat_latch::{settle_dead_from_action, DeadFromAction};
 pub use kuluu_render_actors::melee_swing::{
-    melee_travel_for_event, moving_swing_routine, swing_routine, swing_routine_for,
-    swing_travel_direction, MeleeTravel,
+    melee_travel_for_event, moving_swing_routine, swing_routine, swing_routine_for, swing_sector,
+    swing_travel_direction, MeleeTravel, Swing,
 };
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::rotation_drives::ActorRotationDrives;
@@ -2727,12 +2727,20 @@ fn actor_render_routines<'a>(
     q_children: &'a Query<&Children>,
     q_render: &'a Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
 ) -> Option<&'a HashMap<ffxi_dat::datid::DatId, Scheduler>> {
+    render_actor_of(entity, q_children, q_render).map(|actor| actor.routines())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn render_actor_of<'a>(
+    entity: Entity,
+    q_children: &'a Query<&Children>,
+    q_render: &'a Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+) -> Option<&'a kuluu_render_actors::ffxi_actor_render::FfxiRenderActor> {
     q_children
         .get(entity)
         .ok()?
         .iter()
         .find_map(|child| q_render.get(child).ok())
-        .map(|actor| actor.routines())
 }
 
 /// The routines an s2c 0x038 key searches on the actor: its skeleton and motion files, plus the battle
@@ -3990,12 +3998,11 @@ pub fn dispatch_melee_action_started(
             tracing::debug!(target: "combat", "COMBAT_DROP actor={} not-tracked", actor_id);
             continue;
         };
-        let Some(actor_routines) = actor_render_routines(actor_entity, &q_children, &q_render)
-        else {
+        let Some(render_actor) = render_actor_of(actor_entity, &q_children, &q_render) else {
             tracing::debug!(target: "combat", "COMBAT_DROP actor={} no-actor-routines", actor_id);
             continue;
         };
-        let mut lookup = RoutineLookup::new().with_actor(actor_routines);
+        let mut lookup = RoutineLookup::new().with_actor(render_actor.routines());
         if let Some(g) = global.as_ref() {
             lookup = lookup.with_dat(&g.schedulers);
         }
@@ -4018,11 +4025,17 @@ pub fn dispatch_melee_action_started(
         // never authored for this weapon.
         let travel =
             melee_travel_for_event(&mut melee_travel, &motion, event_index, actor_id, target_id);
-        let swing_seed = event_index;
         let swing = result
             .map(|(_, animation)| {
-                melee_travel.swing_for_event(event_index, actor_id, |last| {
-                    swing_routine_for(animation, travel, swing_seed, last, &|r| {
+                melee_travel.swing_for_event(event_index, actor_id, |last_swing| {
+                    let swing = Swing {
+                        animation,
+                        travel,
+                        sector: swing_sector(&motion, actor_id, target_id),
+                        seed: event_index,
+                        last_swing,
+                    };
+                    swing_routine_for(swing, render_actor.swing_model(), &|r| {
                         lookup.get(&r).is_some()
                     })
                 })
@@ -4094,7 +4107,7 @@ pub fn dispatch_melee_action_started(
                 outcome,
                 fourcc(swing),
                 travel,
-                swing_seed,
+                event_index,
                 fourcc(armed_by),
                 offhand_context,
                 speed,
