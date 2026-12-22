@@ -122,6 +122,21 @@ impl ItemListOrigin {
     }
 }
 
+/// Where a ground-target spell will land, in wire yalms.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GroundPoint {
+    /// The sub-target the point started from. Another one discards the point.
+    pub seed: u32,
+    pub at: kuluu_snapshot::Vec3,
+}
+
+impl GroundPoint {
+    /// The point of `state` while it still belongs to the cursor's candidate.
+    pub fn of(state: &SubTargetState) -> Option<Self> {
+        state.ground.filter(|p| Some(p.seed) == state.candidate)
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct SubTargetState {
     pub provider_origin: Option<ProviderTargetOrigin>,
@@ -141,6 +156,13 @@ pub struct SubTargetState {
     /// Entity currently under the sub-target cursor. None when no valid
     /// candidate exists in range (cursor parks on self only if SELF is valid).
     pub candidate: Option<u32>,
+
+    /// The pending spell lands on the ground, so Ctrl or Alt with an arrow moves its
+    /// point instead of the camera. Set by the selection plugin once the cursor is up.
+    pub ground_spell: bool,
+
+    /// The ground point of a ground-target spell, once a move key set it.
+    pub ground: Option<GroundPoint>,
 
     /// Mode to restore on Esc (retail: back to the menu, cursor preserved).
     pub return_to: Box<InputMode>,
@@ -232,6 +254,8 @@ impl SubTargetState {
             candidate_filter: None,
             typed_spell: false,
             candidate: None,
+            ground_spell: false,
+            ground: None,
             return_to: Box::new(return_to),
             pending_switch: None,
             pending_since: None,
