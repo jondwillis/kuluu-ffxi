@@ -29,9 +29,9 @@ use crate::cue::{
     STATUS_EVENT_MOUNT,
 };
 use crate::opcode_meta::{
-    OPCODE_META, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET, OP_MENU,
-    OP_MOVE, OP_NAMESET, OP_RENDERFLAG, OP_REQRESET, OP_STATUSSET, OP_STRINGOPS, OP_SUBSCHED,
-    OP_WINDOW,
+    OPCODE_META, OP_B7, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET,
+    OP_MENU, OP_MOVE, OP_NAMESET, OP_RENDERFLAG, OP_REQRESET, OP_STATUSSET, OP_STRINGOPS,
+    OP_SUBSCHED, OP_WINDOW,
 };
 use crate::server_cancel::{ServerCancel, ServerCancelOutcome};
 
@@ -548,6 +548,10 @@ const MAGICSCHEDULOR_ACTOR2_OFS: usize = 7;
 // 0x0050.md, 0x0051.md).
 const ENDSCHEDULOR_ACTOR1_OFS: usize = 1;
 const ENDSCHEDULOR_TAG_OFS: usize = 9;
+/// [`OP_B7`] case 1 and its operands: the work string at +2 and the actor at +4.
+const ACTOR_NAME_READ: u8 = 0x01;
+const ACTOR_NAME_WORK_OFS: usize = 2;
+const ACTOR_NAME_TARGET_OFS: usize = 4;
 // 0x0052 and its twins: actor1 at +3, the tag at +11; the work operand at +1
 // selects the DAT, which the stop cue does not carry
 // (research/XiEvents/OpCodes/0x0052.md).
@@ -1147,6 +1151,8 @@ pub struct EventVm {
     /// The local player's race code for [`PLAYER_RACE_OPERAND`]. `None` before
     /// the session knows the character's look, where the operand reads 0.
     player_race: Option<u8>,
+    /// The local player's display name, NUL padded.
+    player_name: Option<[u8; 16]>,
     /// Event-data provider entry 67, read by 0xDA. `None` means the provider or entry is absent.
     event_data_entry_67: Option<u32>,
     /// The shared Casting Time pane that [`OP_WINDOW`] case 9 reads. `None` in
@@ -1577,6 +1583,7 @@ impl EventVm {
             forecast: ForecastResource::default(),
             game_clock: None,
             player_race: None,
+            player_name: None,
             event_data_entry_67: None,
             casting_time: None,
             zone_rects: Arc::new(Vec::new()),
@@ -1993,6 +2000,17 @@ impl EventVm {
     pub fn set_game_clock(&mut self, clock: ClientGameClock) {
         self.game_clock = Some(clock);
         let mut land = |child: &mut EventVm| child.set_game_clock(clock);
+        self.for_each_child_vm(&mut land);
+    }
+
+    /// Install the local player's display name for [`OP_B7`] case 1. A name
+    /// longer than 15 bytes is cut. Child VMs read the same name.
+    pub fn set_player_name(&mut self, name: &str) {
+        let mut bytes = [0u8; 16];
+        let len = name.len().min(bytes.len() - 1);
+        bytes[..len].copy_from_slice(&name.as_bytes()[..len]);
+        self.player_name = Some(bytes);
+        let mut land = |child: &mut EventVm| child.set_player_name(name);
         self.for_each_child_vm(&mut land);
     }
 
@@ -4417,7 +4435,7 @@ impl EventVm {
                 // rather than falling back and landing mid-instruction.
                 OP_LOOKSET | OP_LOADROOM | OP_ITEMINFO | OP_ENTITYSPEED | OP_MOVE | OP_WINDOW
                 | OP_MENU | OP_RENDERFLAG | OP_REQRESET | OP_STRINGOPS | OP_NAMESET
-                | OP_SUBSCHED | OP_STATUSSET => {
+                | OP_SUBSCHED | OP_STATUSSET | OP_B7 => {
                     let Some(&sub) = self.event_data.get(self.exec_pointer + 1) else {
                         return StepResult::Unimplemented(op);
                     };
@@ -4683,6 +4701,19 @@ impl EventVm {
                             if let Some(mut text) = self.string_table_entry(table, entry) {
                                 text[15] = 0;
                                 self.setworkstr(4, text);
+                            }
+                        }
+                        // 0xB7 case 1: the display name of the actor at +4
+                        // becomes the work string the +2 operand selects. Only
+                        // the local player's name is known here; another actor
+                        // leaves the string unwritten
+                        // (docs/event-actor-name-colour-paired-implement-b978-w24-20261222.json).
+                        (OP_B7, ACTOR_NAME_READ) => {
+                            let target = ActorLookup(self.eventgetcode2(ACTOR_NAME_TARGET_OFS));
+                            if let Some(name) =
+                                self.player_name.filter(|_| target.is_local_player())
+                            {
+                                self.setworkstr(ACTOR_NAME_WORK_OFS, name);
                             }
                         }
                         // 0xB5 case 0: the event entity's display name becomes
@@ -12136,6 +12167,26 @@ mod tests {
         e.apply_pending_str(&pending);
         assert_eq!(step_through_yields(&mut e), StepResult::Done);
         assert_eq!(work_str(&e, 3), pending[0], "out of range lands on entry 0");
+    }
+
+    /// 0xB7 case 1 reads the player's name into a work string, and the 0xB5
+    /// that follows renames the event entity with it (zone 237 event 930).
+    #[test]
+    fn player_name_read_renames_the_event_entity() {
+        let mut data = vec![OP_B7, ACTOR_NAME_READ, 0x00, 0x00];
+        data.extend_from_slice(&0x7FFF_FFF0u32.to_le_bytes());
+        data.extend_from_slice(&[OP_NAMESET, 0x00, 0x00, 0x00]);
+        data.push(OP_END);
+        let mut e = vm(data, vec![]);
+        e.set_player_name("Surveyfour");
+        assert_eq!(step_through_yields(&mut e), StepResult::Done);
+        assert_eq!(
+            e.take_cues(),
+            vec![EventCue::EntityName {
+                actor: ActorLookup::EVENT_ENTITY,
+                name: *b"Surveyfour\0\0\0\0\0\0",
+            }]
+        );
     }
 
     /// 0xB5 case 0: the event entity's display name becomes the work string the

@@ -1,0 +1,20 @@
+{
+  "identity": "reference 4cb22de1, game 30261102_0; local synthetic provider, synmob Cirdas Caverns 270 (not LSB-produced behaviour); Kuluu e8bfbe25f",
+  "probes": "scripts/reference_routine_trace.py (new task per routine, with caster), scripts/reference_particle_census.py (instances, running, live_particles of eye1)",
+  "observed": {
+    "douz_2336_DAT_ROM5/8/107": {
+      "held_idle_spawn": "init, ids0, btof; eye1 not running",
+      "engage_status_byte_0_to_1": "no model routine seen (two of two engages); eye1 stays as it was",
+      "disengage_status_byte_1_to_0": "obj_/md_d/bton starts (four of four); eye1 and kmr1 run afterwards and the eyes and base ring glow red"
+    },
+    "model_2671_DAT": {
+      "held_idle_spawn": "init, ids0, efof",
+      "engage": "ntob (two of two)",
+      "disengage": "bton (two of two)"
+    }
+  },
+  "rule": "A monster or NPC actor starts the model routine ntob when its animation byte goes 0 -> 1, and bton when it goes 1 -> 0. A first observation starts neither.",
+  "not_determined": "Whether a PC actor runs the same names; what an engaged spawn starts; the routines at death from the engaged state.",
+  "kuluu": "Effects only. Motion stages inside bton (ota?, ot0?, btn?) are suppressed: kuluu-next-w7r7.130.",
+  "evidence_dir": "artifacts/implement-b978-w22/w7r7.123"
+}

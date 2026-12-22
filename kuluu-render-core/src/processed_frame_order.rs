@@ -33,6 +33,9 @@ pub enum ProcessedFramePass {
     /// Holds the frame, nameplates included, for an event camera's shot
     /// dissolve, and draws the held frame over a later one.
     ShotDissolve,
+    /// Adds the stage 0x72 screen colour to the finished frame, in display
+    /// encoding.
+    ScreenAdd,
     LauncherFilter,
 }
 
@@ -43,6 +46,7 @@ fn chain() -> ScheduleConfigs<InternedSystemSet> {
         ProcessedFramePass::Nameplates,
         ProcessedFramePass::Afterimage,
         ProcessedFramePass::ShotDissolve,
+        ProcessedFramePass::ScreenAdd,
         ProcessedFramePass::LauncherFilter,
     )
         .chain()

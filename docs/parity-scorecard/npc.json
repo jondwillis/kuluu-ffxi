@@ -3292,13 +3292,12 @@
   },
   {
    "family": "npc",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.64",
-   "reason_class": "needs-fix",
    "identity": "november",
    "scenario": "Event actor name colour set (event opcode 0xAE sub 1): Metalworks event 930",
-   "evidence": "docs/event-actors-draw-mouth-paired-implement-b978-w20-20261222.json; artifacts/implement-b978-w20/; ref pin 4cb22de1 baseline; Kuluu implement-b978-w20 branch build, baseline menus; shared xi-trial; 2026-12-22",
-   "reason": "State matches and both clients now draw the actors. The reference labels actor 188 with the player's name in white; Kuluu has no name for that actor (kuluu-next-f6s0.67.66), and its nameplates do not read name_colour (kuluu-next-f6s0.67.64)."
+   "evidence": "docs/event-actor-name-colour-paired-implement-b978-w24-20261222.json; artifacts/implement-b978-w24/frames/; ref pin 4cb22de1 baseline; Kuluu implement-b978-w24 branch build, baseline menus; shared xi-trial; 2026-12-22",
+   "reason": "Paired: both clients label the event child with the viewing player's name in name colour row 0 (white), Salim green."
   },
   {
    "family": "npc",

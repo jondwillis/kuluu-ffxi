@@ -587,6 +587,7 @@ pub fn update_nameplate_billboards_system(
             Has<kuluu_render_core::components::MountedRider>,
             Option<&kuluu_render_actors::despawn_sequence::ActorDespawnSequence>,
             Option<&kuluu_render_actors::actor_visibility::ActorVisibility>,
+            Option<&kuluu_render_core::components::EventActorFields>,
         ),
         Without<NameplateBillboard>,
     >,
@@ -628,7 +629,11 @@ pub fn update_nameplate_billboards_system(
     // Actors whose published visibility withholds the plate: a hidden peer, the own character
     // under Invisible, a character the running event withholds.
     let mut visibility_withheld = std::collections::HashSet::new();
-    for (t, w, locator, visual, mounted, sequence, visibility) in &world_q {
+    let mut event_colours = std::collections::HashMap::new();
+    for (t, w, locator, visual, mounted, sequence, visibility, event_fields) in &world_q {
+        if let Some(fields) = event_fields {
+            event_colours.insert(w.id, fields.name_colour);
+        }
         if visibility.is_some_and(|v| v.hides_nameplate()) {
             visibility_withheld.insert(w.id);
         }
@@ -857,7 +862,13 @@ pub fn update_nameplate_billboards_system(
             self_id: self_char_id,
             party: &state.snapshot.party,
         };
-        let mut key = raster_key_for(&rec.entity, ctx, &raster.name_colors, settings.mob_hp_under);
+        let mut key = raster_key_for(
+            &rec.entity,
+            ctx,
+            &raster.name_colors,
+            settings.mob_hp_under,
+            event_colours.get(&np.entity_id).copied(),
+        );
         let effective_name = raster
             .name_overrides
             .get(np.entity_id)
@@ -984,9 +995,13 @@ fn raster_key_for(
     ctx: kuluu_render_ui::nameplate_color::SelfContext<'_>,
     name_colors: &kuluu_render_ui::nameplate_color::NameColorTable,
     show_mob_hp: bool,
+    event_name_colour: Option<u16>,
 ) -> RasterKey {
     use kuluu_render_ui::nameplate_color::NameColorResolve;
-    let color = kuluu_render_ui::nameplate_color::name_color_choice(ent, ctx).resolve(name_colors);
+    let color = event_name_colour
+        .and_then(kuluu_render_ui::nameplate_color::event_name_colour_choice)
+        .unwrap_or_else(|| kuluu_render_ui::nameplate_color::name_color_choice(ent, ctx))
+        .resolve(name_colors);
     #[cfg(feature = "enhanced-mob-hp-under")]
     let hp = if show_mob_hp {
         matches!(ent.kind, EntityKind::Mob | EntityKind::Pet)
@@ -2173,6 +2188,7 @@ mod tests {
                 },
                 &colors,
                 false,
+                None,
             )
         };
         let mut entity = keyed_entity(0, Some(100));
@@ -2196,7 +2212,7 @@ mod tests {
                 self_id: None,
                 party: &[],
             };
-            raster_key_for(e, ctx, &colors, false)
+            raster_key_for(e, ctx, &colors, false, None)
         };
         let idle = key(&keyed_entity(0, Some(100)));
         assert_eq!(

@@ -474,6 +474,11 @@ impl DialogRunner {
         self.vm.set_game_clock(clock);
     }
 
+    /// Install the local player's display name; see [`EventVm::set_player_name`].
+    pub fn set_player_name(&mut self, name: &str) {
+        self.vm.set_player_name(name);
+    }
+
     /// Install the local player's race code for the VM's player-data operand;
     /// see [`EventVm::set_player_race`].
     pub fn set_player_race(&mut self, race: u8) {

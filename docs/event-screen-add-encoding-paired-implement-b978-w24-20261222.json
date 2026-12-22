@@ -1,0 +1,23 @@
+{
+ "schema": "kuluu.paired-observation/1",
+ "beads": ["kuluu-next-f6s0.67.59", "kuluu-next-f6s0.67.61"],
+ "actor": "implement-b978-w24",
+ "date": "2026-12-22",
+ "identity": {
+  "reference": "pin 4cb22de1, baseline profile, --timing, game 30261102_0 (build/reference-november)",
+  "kuluu": "debug build of branch implement-b978-w24, baseline menu profile, --timing",
+  "server": "shared xi-trial; Surveyfour (reference), Surveyfoun (Kuluu), zone 102 !cs 205 from (-176, 252)",
+  "capture": "capture_windows.py on both windows in one helper, about 35 fps, half scale; frame mean luma over rows 8% to 70% of the window"
+ },
+ "screen_add": {
+  "rule": "Stage 0x72 adds its colour to the display-encoded frame and the sum saturates. who0 ramps to white over 15 routine frames, whi1 returns it to 0 linearly over 60 frames. One linear stage each; no second overlapping stage is needed: the reference rises about 36 levels per 30 Hz frame and falls about 9 levels per frame once the darkest pixels leave the clamp.",
+  "kuluu_before": "The overlay added in linear light, so the fade dimmed early and kept a long tail: at the 97% level it was 0.11 s early, at 50% 0.13 s late (run r3).",
+  "kuluu_after": "Seconds from the rising half level to the falling level, reference then Kuluu (run r4): 97% 0.734 and 0.679; 75% 0.896 and 0.853; 50% 1.050 and 0.998; 25% 1.202 and 1.119; 5% 1.319 and 1.256. The largest gap is 0.083 s.",
+  "result": "matched"
+ },
+ "shot_dissolve": {
+  "observation": "Both clients dissolve from c000 to c001 with both shots blended. The dissolve starts about 2.0 s after the flash's rising half level and lasts about 0.7 to 0.9 s on both; the offsets agree within 0.07 s. Kuluu already had this from commit 2dceb1f93 (shot dissolve from an event scheduler DAT cue); the one-frame cut of the 2026-12-12 record no longer occurs.",
+  "result": "matched"
+ },
+ "frames": "artifacts/implement-b978-w24/frames/cs205-*.png; series artifacts/implement-b978-w24/cs205-luma-r*.json and cs205-crossings.txt"
+}
