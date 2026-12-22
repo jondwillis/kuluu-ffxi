@@ -7579,6 +7579,25 @@ fn rebuilt_root_inits(
 
 const LOAD_ROUTINE: [u8; 4] = *b"init";
 
+const ENGAGE_ROUTINE: [u8; 4] = *b"ntob";
+const DISENGAGE_ROUTINE: [u8; 4] = *b"bton";
+const BATTLE_TRANSITION_ROUTINES: [[u8; 4]; 2] = [ENGAGE_ROUTINE, DISENGAGE_ROUTINE];
+
+/// The timeline a model routine runs as. The engage and disengage routines also name a clip
+/// (`ina?`, `in0?`, `ot0?`), which the reference plays. The other model routines only drive
+/// effects here: their pose comes from the special-pose state.
+/// docs/actor-battle-transition-motion-implement-b978-w29-20261222.json
+fn model_routine_timeline(
+    lookup: &crate::routine_timeline::RoutineLookup,
+    routine: &[u8; 4],
+) -> Option<crate::routine_timeline::ActiveScheduler> {
+    if BATTLE_TRANSITION_ROUTINES.contains(routine) {
+        crate::routine_timeline::ActiveScheduler::from_routine(lookup, routine)
+    } else {
+        crate::routine_timeline::ActiveScheduler::effects_only(lookup, routine)
+    }
+}
+
 /// The model routine a monster or NPC actor starts when its animation byte changes between idle
 /// and attack. The reference (30261102_0) starts `ntob` on engage and `bton` on disengage, both
 /// from the model DAT: a totem's `bton` lights its eyes again. A first observation and every
@@ -7587,8 +7606,8 @@ const LOAD_ROUTINE: [u8; 4] = *b"init";
 fn battle_transition_routine(previous: Option<u8>, current: u8) -> Option<[u8; 4]> {
     use ffxi_proto::decode::animation::{ATTACK, NONE};
     match (previous?, current) {
-        (NONE, ATTACK) => Some(*b"ntob"),
-        (ATTACK, NONE) => Some(*b"bton"),
+        (NONE, ATTACK) => Some(ENGAGE_ROUTINE),
+        (ATTACK, NONE) => Some(DISENGAGE_ROUTINE),
         _ => None,
     }
 }
@@ -7960,9 +7979,7 @@ pub fn tick_live_ffxi_actors(
             continue;
         };
         let lookup = crate::routine_timeline::RoutineLookup::new().with_actor(actor.routines());
-        let Some(active) =
-            crate::routine_timeline::ActiveScheduler::effects_only(&lookup, &routine)
-        else {
+        let Some(active) = model_routine_timeline(&lookup, &routine) else {
             continue;
         };
         if routine == LOAD_ROUTINE {

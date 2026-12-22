@@ -1,0 +1,11 @@
+{
+  "identity": "reference 4cb22de1, game 30261102_0; local synthetic provider (not LSB-produced behaviour), synmob hold then updateEnmity(player) and disengage() in Cirdas Caverns 270",
+  "probes": "scripts/motion_trace.py on both clients, slot 0 clip starts",
+  "observed": {
+    "2671": "ntob plays in00, bton plays ot00",
+    "2932": "ntob plays ntb0, bton plays btn0",
+    "2011_2182_2371": "no inc0/ina0/otc0/ota0 in either direction; the engage here starts a chase"
+  },
+  "rule": "The motion stages of ntob and bton play. Extends docs/actor-battle-transition-routines-implement-b978-w22-20261222.json.",
+  "not_determined": "Why the reference plays no otc0/ota0 on the disengage of models 2011, 2182 and 2371. Kuluu plays none either."
+}
