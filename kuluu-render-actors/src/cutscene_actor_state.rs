@@ -18,9 +18,6 @@ pub struct CutsceneActorState {
     touched: std::collections::HashSet<u32>,
     /// Server ids hidden by a running cutscene's EVENT_HIDE cue; cleared at CutsceneEnded.
     hidden: std::collections::HashSet<u32>,
-    /// Server ids whose model a running cutscene holds undrawn (the 0x59 case 5
-    /// cue, ffxi-event/src/cue.rs ActorModelHidden); cleared at CutsceneEnded.
-    model_held: std::collections::HashSet<u32>,
     /// Server ids a running cutscene faded with 0x6C TRANSPAR (the
     /// crate::ffxi_actor_render::CutsceneTranspar and CutsceneOpacity
     /// components); cleared at CutsceneEnded.
@@ -57,19 +54,6 @@ impl CutsceneActorState {
         self.hidden.remove(&id);
     }
 
-    pub fn hold_model(&mut self, id: u32, held: bool) {
-        if held {
-            self.model_held.insert(id);
-        } else {
-            self.model_held.remove(&id);
-        }
-    }
-
-    /// Whether the event hide flag or the model hold keeps `id` undrawn.
-    pub fn keeps_hidden(&self, id: u32) -> bool {
-        self.hidden.contains(&id) || self.model_held.contains(&id)
-    }
-
     pub fn fade(&mut self, id: u32) {
         self.faded.insert(id);
     }
@@ -81,7 +65,6 @@ impl CutsceneActorState {
     pub fn is_empty(&self) -> bool {
         self.touched.is_empty()
             && self.hidden.is_empty()
-            && self.model_held.is_empty()
             && self.faded.is_empty()
             && self.event_flags.is_empty()
             && self.spatial_walk.is_empty()
@@ -127,7 +110,7 @@ impl CutsceneActorState {
         self.placements.get(&id).copied().unwrap_or(0)
     }
 
-    /// Whether the event hide flag holds `id`, without the model hold.
+    /// Whether the event hide flag holds `id`.
     pub fn is_hidden(&self, id: u32) -> bool {
         self.hidden.contains(&id)
     }
@@ -140,11 +123,10 @@ impl CutsceneActorState {
         self.faded.contains(&id)
     }
 
-    /// Forgets every actor the cutscene touched, hid, held, faded or flagged.
+    /// Forgets every actor the cutscene touched, hid, faded or flagged.
     pub fn clear(&mut self) {
         self.touched.clear();
         self.hidden.clear();
-        self.model_held.clear();
         self.faded.clear();
         self.event_flags.clear();
         self.spatial_walk.clear();

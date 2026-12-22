@@ -3106,11 +3106,10 @@
   {
    "family": "npc",
    "scenario": "Event actor motion setters (event opcode 0xD3): Ru'Lude Gardens event 10098 after a clean login",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.11",
-   "evidence": "docs/event-vm-kuluu-recheck-implement-b978-w4-20261221.json; docs/event-10098-ru-lude-bare-cs-airship-paired-survey-131d-w241-20261207.json; ref pin 4cb22de1 baseline (stored half); Kuluu 73debbcf0 baseline menus, local lock server slot 1 (synthetic provider, not LSB-produced behaviour)",
-   "reason_class": "undecided",
-   "reason": "Room, speaker line and continue prompt match at +25 and +40 s. Scene start timing is open: Kuluu fades out at +8.7 s after !cs, fades in at +10.5 s and prints at +10.7 s. The reference had not faded at +10 s (w241 frame) and started near +15 s in another run (cc5). One paired timed run decides it.",
+   "evidence": "docs/event-10098-fade-timing-paired-implement-b978-w11-20261221.json; artifacts/implement-b978-w11/cs10098/",
+   "reason": "Paired timed run, seconds after !cs (reference/Kuluu): black 10.2/9.8, full room 12.0/11.9, first Pherimociel line 11.2/11.3. Same room, speaker line, continue marker and menu rem4li2. The wall lamp halo is brighter in the reference; that is zone rendering, outside this row.",
    "identity": "november"
   },
   {
@@ -4327,6 +4326,15 @@
    "reason": "implement-3471-w190 2026-12-21 re-read the recorded paired frames, cropped and enlarged: both clients draw the same white cropped top, dark sleeves, brown wristguards, white shorts and boots. The survey note of a dark top in the reference was wrong. ffxi-proto decode test added for the fixture bytes.",
    "bead": "kuluu-next-fk50.107",
    "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Synthfellow dynamic NPC spawn' (survey-e1c4-zz73, a07b4ff6; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/ref-B-spawn.png, artifacts/zz73/nat/B-spawn.png)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Cutscene actors with the 0x59 case 5 floor-snap hold are drawn: Woh Gates event 7 after zone-in",
+   "status": "matched",
+   "reason": "Arciela and Darrcuiln are drawn in the same shots and order as the reference, and Darrcuiln appears after its show cue. Before the change both were undrawn. Own pose after the event is a separate Bead (f6s0.67.23).",
+   "bead": "kuluu-next-f6s0.67.17",
+   "evidence": "docs/event-woh-gates-floor-hold-observations-20261221.json; artifacts/implement-b978-w11/",
    "identity": "november"
   }
  ]

@@ -257,9 +257,11 @@ pub use self_chat::*;
 // v162: ViewerEvent::StyleLockSet - the Style Lock mode of an s2c 0x11B.
 // v163: SceneSnapshot.roe_active_log_arrivals - the count of s2c 0x111 arrivals.
 // v164: ViewerEvent::SynthesisEffectStarted - a crafter's element effect (s2c 0x030).
-// v166: CutsceneCue::PresentationKeep - opcode 0x30 keeps the screen colour past the event end.
 // v165: CharFlags.special_spawn - the 0x0E Flags3 special spawn bit (an avatar's `spop` arrival).
-pub const PROTOCOL_VERSION: u32 = 166;
+// v166: CutsceneCue::PresentationKeep - opcode 0x30 keeps the screen colour past the event end.
+// v167: CutsceneCue::ActorEventField (0xAE subs 1-8) added; CutsceneCue::ActorModelHidden
+// removed, since 0x59 case 5 is the floor-snap hold.
+pub const PROTOCOL_VERSION: u32 = 167;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2532,6 +2534,22 @@ pub struct EventWeather {
     pub fade_seconds: u32,
 }
 
+/// The name colour every NPC holds at rest (0x17), which 0xAE sub 2 restores.
+pub const DEFAULT_EVENT_NAME_COLOUR: u16 = 23;
+
+/// One write of opcode 0xAE subs 1 to 8 to an actor's event-owned fields.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ActorFieldChange {
+    NameColour(u16),
+    ResetNameColour,
+    MotionTag(FourCc),
+    /// The word at record offset +0x20C.
+    Word20c(u32),
+    /// The actor follows the motion frames of `leader`.
+    Follow(CutsceneActor),
+    Unfollow,
+}
+
 /// One per-actor event flag bit that the actor flag opcodes write.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum EventActorFlag {
@@ -4014,9 +4032,6 @@ pub enum CutsceneCue {
     /// the event session ends — retail stops consulting it rather than
     /// clearing it.
     ActorHide { target: CutsceneActor, hide: bool },
-    /// Set/clear the target's model hold, apart from the event-hide flag:
-    /// while it holds, the model is not drawn though its effects play.
-    ActorModelHidden { target: CutsceneActor, hidden: bool },
     /// 0x6C TRANSPAR: fade `target`'s alpha to `end_alpha` (0..=255) over
     /// `duration_frames` frames (research/XiEvents/OpCodes/0x006C.md).
     Transpar {
@@ -4084,6 +4099,11 @@ pub enum CutsceneCue {
     WeatherOverride { weather: u16, fade_seconds: u32 },
     /// 0x78: return to the server weather at once.
     WeatherRestore,
+    /// 0xAE subs 1 to 8: write one event-owned field of `actor`.
+    ActorEventField {
+        actor: CutsceneActor,
+        change: ActorFieldChange,
+    },
     /// The actor flag opcodes: set or clear one event flag bit on `target`.
     ActorFlag {
         target: CutsceneActor,
@@ -5533,7 +5553,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 166;
+        const VERSION: u32 = 167;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

@@ -1653,10 +1653,6 @@ pub enum CutsceneCue {
         target: CutsceneActor,
         hide: bool,
     },
-    ActorModelHidden {
-        target: CutsceneActor,
-        hidden: bool,
-    },
     /// 0x6C TRANSPAR: fade `target`'s alpha to `end_alpha` (128 opaque, 48
     /// translucent) over `duration_frames` frames (ffxi-event/src/cue.rs Transpar).
     Transpar {
@@ -1741,6 +1737,11 @@ pub enum CutsceneCue {
     },
     /// 0x78: return to the server weather at once.
     WeatherRestore,
+    /// 0xAE subs 1 to 8: write one event-owned field of `actor`.
+    ActorEventField {
+        actor: CutsceneActor,
+        change: kuluu_snapshot::ActorFieldChange,
+    },
     /// The actor flag opcodes: set or clear one event flag bit on `target`.
     ActorFlag {
         target: CutsceneActor,

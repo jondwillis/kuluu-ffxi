@@ -1,0 +1,106 @@
+//! The `event_actors` read-only query: the per-actor fields event opcode 0xAE subs 1 to 8 write.
+//!
+//! It is Kuluu's side of `reference_readback.py --event-ae`, with the same row shape. `drawn` is
+//! true when a mesh of the actor is visible before view culling, which stands for the reference's
+//! "the slot has an actor object". An actor no 0xAE sub wrote reads the defaults.
+
+use std::collections::BTreeMap;
+
+use kuluu_render::components::EventActorFields;
+
+/// The bits of a server id that are the actor's zone slot index.
+const TARGET_INDEX_MASK: u32 = 0xFFF;
+
+pub(super) fn reading(controls: &super::HostControlRequests) -> serde_json::Value {
+    let draws = super::model_draws::reading(&controls.models);
+    let drawn: std::collections::HashSet<u64> = draws["actors"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|actor| actor["inherited_meshes"].as_u64() > Some(0))
+        .filter_map(|actor| actor["id"].as_u64())
+        .collect();
+    response(
+        controls
+            .event_fields
+            .iter()
+            .map(|(entity, fields)| (entity.id, fields.copied().unwrap_or_default())),
+        |id| drawn.contains(&u64::from(id)),
+    )
+}
+
+fn response(
+    actors: impl Iterator<Item = (u32, EventActorFields)>,
+    drawn: impl Fn(u32) -> bool,
+) -> serde_json::Value {
+    let rows: BTreeMap<u32, serde_json::Value> = actors
+        .map(|(id, fields)| {
+            let tag = fields
+                .motion_tag
+                .map(|tag| String::from_utf8_lossy(&tag).into_owned());
+            let row = serde_json::json!({
+                "id": id,
+                "index": id & TARGET_INDEX_MASK,
+                "name_colour": fields.name_colour,
+                "name_colour_default": fields.name_colour == EventActorFields::default().name_colour,
+                "motion_tag": tag,
+                "field_20c": fields.word_20c,
+                "drawn": drawn(id),
+                "link_index": fields.leader.map(|leader| leader & TARGET_INDEX_MASK),
+            });
+            (id, row)
+        })
+        .collect();
+    serde_json::json!({
+        "query": "event_actors",
+        "status": "ok",
+        "actors": rows.into_values().collect::<Vec<_>>(),
+    })
+}
+
+/// The reply when the world could not be read.
+pub(super) fn unavailable() -> serde_json::Value {
+    serde_json::json!({"query": "event_actors", "status": "resources_unavailable"})
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::view_native::key_drive::{KeyMsg, StateQuery};
+
+    #[test]
+    fn query_parses_without_extra_fields() {
+        assert!(matches!(
+            KeyMsg::from_json_line(r#"{"query":"event_actors"}"#),
+            Some(KeyMsg::Query(StateQuery::EventActors))
+        ));
+        assert!(KeyMsg::from_json_line(r#"{"query":"event_actors","id":"x"}"#).is_none());
+    }
+
+    #[test]
+    fn rows_read_defaults_until_written_and_report_the_leader_index() {
+        let written = EventActorFields {
+            name_colour: 0,
+            motion_tag: Some(*b"kut4"),
+            word_20c: 7,
+            leader: Some(0x0100_0001),
+        };
+        let reply = response(
+            [
+                (0x0100_0001, EventActorFields::default()),
+                (0x0100_0002, written),
+            ]
+            .into_iter(),
+            |id| id == 0x0100_0002,
+        );
+        assert_eq!(
+            reply["actors"],
+            serde_json::json!([
+                {"id": 0x0100_0001, "index": 1, "name_colour": 23, "name_colour_default": true,
+                 "motion_tag": null, "field_20c": 0, "drawn": false, "link_index": null},
+                {"id": 0x0100_0002, "index": 2, "name_colour": 0, "name_colour_default": false,
+                 "motion_tag": "kut4", "field_20c": 7, "drawn": true, "link_index": 1},
+            ])
+        );
+    }
+}

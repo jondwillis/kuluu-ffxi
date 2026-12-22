@@ -52,7 +52,7 @@ For wall contact (no bounce, no facing flip), run `python3 scripts/wall_contact_
 
 For event opcode 0xAE sub effects, run `reference_readback.py --port P --event-ae [--index N]`.
 - It reads name colour (subs 1-2), motion tag (3-4), leader `link_index` (5-6) and `field_20c` (7-8) per slot.
-- pair_drive paths: `event_actors[index=N].name_colour|field_20c|link_index`. Kuluu reads `not_modelled`.
+- pair_drive paths: `event_actors[index=N].name_colour|field_20c|link_index`. Kuluu answers them from the key-drive `{"query":"event_actors"}` query.
 - Offsets are static-read-only; a live check is pending (kuluu-next-f6s0.67.18).
 - Subs 7 and 8 write and clear `field_20c` in one VM tick. No read-only hook sees it (kuluu-next-f6s0.67.24).
 
