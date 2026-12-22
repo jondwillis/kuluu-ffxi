@@ -1,0 +1,10 @@
+{
+  "identity": "reference 4cb22de1 baseline, game 30261102_0; local synthetic provider (not LSB-produced behaviour), synmob model 2468 spawned engaged in Cirdas Caverns 270; Kuluu 223fae05b",
+  "probes": "reference draw log (FFXI_DRAWLOG) of the kou1 mesh of generators alta/hn??, scripts/reference_particle_census.py --elements",
+  "observed": {
+    "engaged_spawn_motion_slot_empty": "the two kou1 draws have a view-space world translation equal to the view matrix translation (-314.00, 90.25, -162.67), so the element sits at the world origin; nothing shows at the actor",
+    "after_disengage_idle_motion": "the same draws move to view (-0.18, 3.93, -4.63), at the actor"
+  },
+  "rule": "A generator with attach mode 9 on a skeleton whose motion slot is empty draws at the world origin, not at the actor's feet. Mode 1 style reference points stay at the feet (docs/monster-motionless-body-observations-20261220.json).",
+  "not_determined": "Where mode 9 elements go on a model's first frames, before its first motion request. The rotation of the unposed matrix."
+}

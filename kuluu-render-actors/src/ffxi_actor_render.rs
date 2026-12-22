@@ -2634,7 +2634,7 @@ impl FfxiRenderActor {
     }
 
     /// Whether the body is left undrawn because no motion has played on it yet.
-    pub(crate) fn body_without_motion(&self) -> bool {
+    pub fn body_without_motion(&self) -> bool {
         self.motion_slot == MotionSlot::Empty
     }
 
