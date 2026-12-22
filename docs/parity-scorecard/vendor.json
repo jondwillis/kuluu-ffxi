@@ -303,7 +303,7 @@
    "scenario": "Conquest overseer purchase list presentation (query window and item card)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.93",
-   "evidence": "Paired on local LSB slot 3, Kuluu 20c10a67e (implement-b978-w40), reference/build/reference-november game 30261102_0, Arpevion T.K. with rank 4 and 20000 CP; artifacts/implement-b978-w40/q/conquest_list_card.png",
+   "evidence": "Paired on local LSB slot 3, Kuluu 20c10a67e (implement-b978-w40), pinned November reference, game 30261102_0; Arpevion T.K. with rank 4 and 20000 CP; artifacts/implement-b978-w40/q/conquest_list_card.png",
    "identity": "november",
    "reason": "Both show a lower-left three-row scrolling query window above the chat log with the same rows, order and point costs; picking an item shows the item card above the log and prints the green lower-case 'scroll of Instant Warp' confirm line."
   },

@@ -347,11 +347,10 @@
   {
    "family": "npc",
    "scenario": "Add-on scenario prompt on zone-in: placement and log line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.93",
-   "evidence": "ref-sh103/nat-sh102 pairs/lj-c.png, lj-d.jpg",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu hides the log and puts the prompt at the bottom; tracked as a defect in kuluu-next-2okx.",
+   "evidence": "Paired on local LSB slot 3, Kuluu 20c10a67e (implement-b978-w40), pinned November reference, game 30261102_0; !addmission 9 0, zone 244 then 245; artifacts/implement-b978-w40/q/addon_prompt.png",
+   "reason": "Lower Jeuno zone-in with ACP mission 0: both show a black screen, the chat log with the new-storyline line, and the choice window directly above the log at the left with the cursor on 'Maybe later.'.",
    "identity": "november"
   },
   {
