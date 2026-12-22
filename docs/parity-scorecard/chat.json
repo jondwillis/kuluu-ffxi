@@ -1410,6 +1410,16 @@
    "bead": "kuluu-next-1yjl.95",
    "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat: !where compass line at a negative coordinate",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows X:-60; Kuluu shows X:4294967236.",
+   "bead": "kuluu-next-mdjf",
+   "evidence": "docs/water-shadow-fellow-paired-observations-implement-1462-w42-20261222.json; artifacts/implement-1462-w42/water/p1_ref.png and p1_kuluu.png",
+   "identity": "november"
   }
  ]
 }

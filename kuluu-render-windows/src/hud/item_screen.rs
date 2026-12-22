@@ -1024,9 +1024,6 @@ pub(crate) fn update_item_screen_layout(
     }
 }
 
-/// Retail prints the window-change key's glyph before "Sort" ("+ :Sort"); ours
-/// follows whatever SelectActiveWindow is bound to.
-#[allow(clippy::too_many_arguments)]
 /// The augment description lines for the focused instance, from the
 /// installed client's format table. An item with no table emits no lines.
 fn augment_description_lines(
@@ -1052,6 +1049,9 @@ fn augment_description_lines(
         .unwrap_or_default()
 }
 
+/// Retail prints the window-change key's glyph before "Sort" ("+ :Sort"); ours
+/// follows whatever SelectActiveWindow is bound to.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn update_item_screen(
     mode: Res<InputMode>,
     state: Res<SceneState>,
