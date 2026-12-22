@@ -579,12 +579,11 @@
   {
    "family": "content",
    "scenario": "Pankration: Zandjarl two-jetton item list and selected-item card",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.28.5",
-   "evidence": "docs/pankration-shop-paired-observations-20261128.json",
+   "evidence": "docs/journal-exchange-recheck-20261221.json; artifacts/implement-b978-w7/zj4_kuluu.png; artifacts/implement-b978-w7/zj5_kuluu.png; artifacts/survey-root-42/pank44-list.png; artifacts/survey-root-42/pank44-confirm.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference shows a lower-left scrolling item list with green names and a Soultrapper item card on selection; Kuluu centers the list, renders white item rows and omits the card. Existing event-query owner was notified without changing its closure scope."
+   "reason": "Lower-left list with green names (A Soultrapper, 12 blank soul plates, Quit) and the Soultrapper card during the confirmation line, as in the stored reference frames. Re-check 2026-12-21 implement-b978-w7: Kuluu sha256 6a631ddbf510 (protocol 161), baseline, 15 FPS, shared xi-trial."
   },
   {
    "family": "content",
