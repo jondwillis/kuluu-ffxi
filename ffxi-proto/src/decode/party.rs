@@ -646,6 +646,99 @@ mod party_attrs_tests {
     }
 }
 
+/// One member's status icons from GROUP_EFFECTS (s2c 0x076,
+/// vendor/server/src/map/packets/s2c/0x076_group_effects.h
+/// `partymemberbuffs_t`): UniqueNo u32, ActIndex u16, two padding bytes,
+/// Bits u64 and 32 icon bytes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MemberEffects {
+    pub unique_no: u32,
+    pub icons: Vec<u16>,
+}
+
+/// Decoded GROUP_EFFECTS. The server sends every member it lists in one packet,
+/// so the list replaces the previous one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GroupEffects {
+    pub members: Vec<MemberEffects>,
+}
+
+impl GroupEffects {
+    const MEMBER_SIZE: usize = 48;
+    const MEMBER_SLOTS: usize = 5;
+    const BITS_OFFSET: usize = 8;
+    const ICONS_OFFSET: usize = 16;
+    const ICON_SLOTS: usize = 32;
+    const EMPTY_ICON: u16 = 0x00FF;
+    pub const SIZE: usize = Self::MEMBER_SIZE * Self::MEMBER_SLOTS;
+
+    pub fn decode(data: &[u8]) -> Result<Self, DecodeError> {
+        if data.len() < Self::SIZE {
+            return Err(DecodeError::Truncated(Self::SIZE, data.len()));
+        }
+        let members = data[..Self::SIZE]
+            .as_chunks::<{ Self::MEMBER_SIZE }>()
+            .0
+            .iter()
+            .filter_map(|member| {
+                let unique_no = u32::from_le_bytes(member[0..4].try_into().unwrap());
+                if unique_no == 0 {
+                    return None;
+                }
+                let bits = u64::from_le_bytes(
+                    member[Self::BITS_OFFSET..Self::ICONS_OFFSET]
+                        .try_into()
+                        .unwrap(),
+                );
+                // Two bits per slot carry the icon id's ninth and tenth bits
+                // (LSB status_effect_container.cpp
+                // CStatusEffectContainer::UpdateStatusIcons).
+                let icons = (0..Self::ICON_SLOTS)
+                    .map(|slot| {
+                        let high = (bits >> (slot * 2)) & 0b11;
+                        u16::from(member[Self::ICONS_OFFSET + slot]) | ((high as u16) << 8)
+                    })
+                    .filter(|&icon| icon != 0 && icon != Self::EMPTY_ICON)
+                    .collect();
+                Some(MemberEffects { unique_no, icons })
+            })
+            .collect();
+        Ok(Self { members })
+    }
+}
+
+#[cfg(test)]
+mod group_effects_tests {
+    use super::*;
+
+    #[test]
+    fn group_effects_reads_the_high_bits_and_skips_empty_slots() {
+        let mut body = vec![0u8; GroupEffects::SIZE];
+        body[0..4].copy_from_slice(&42u32.to_le_bytes());
+        body[16..48].fill(0xFF);
+        body[16] = 40;
+        body[17] = 0x2C;
+        // Slot 1 carries bit 8: icon 300.
+        body[8..16].copy_from_slice(&(1u64 << 2).to_le_bytes());
+        let effects = GroupEffects::decode(&body).unwrap();
+        assert_eq!(
+            effects.members,
+            vec![MemberEffects {
+                unique_no: 42,
+                icons: vec![40, 300],
+            }]
+        );
+    }
+
+    #[test]
+    fn group_effects_rejects_a_short_body() {
+        assert!(matches!(
+            GroupEffects::decode(&[0; 239]),
+            Err(DecodeError::Truncated(240, 239))
+        ));
+    }
+}
+
 #[cfg(test)]
 mod group_tbl_tests {
     use super::*;

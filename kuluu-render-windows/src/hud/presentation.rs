@@ -76,6 +76,7 @@ impl PluginGroup for HudPresentationPlugins {
             .add(dialog::DialogPresentationPlugin::new(s))
             .add(target_panel::TargetPanelPlugin::new(s))
             .add(party_frame::PartyFramePlugin::new(s))
+            .add(crate::hud::selected_party_icons::SelectedPartyIconsPlugin::new(s))
             .add(pet_gauge::PetGaugePlugin)
             .add(treasure_window::TreasureWindowPlugin)
             .add(treasure_roll::TreasureRollPlugin)

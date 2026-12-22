@@ -10,6 +10,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::TRACKING_POS,
     s2c::GROUP_SOLICIT_REQ,
     s2c::GROUP_TBL,
+    s2c::GROUP_EFFECTS,
     s2c::GROUP_CHECKID,
     s2c::LINKSHELL_MESSAGE,
     s2c::BALLISTA,
@@ -105,6 +106,23 @@ pub(super) fn handle(
                 );
                 let _ = event_tx.send(AgentEvent::PartyTableReset {
                     members: tbl.members,
+                });
+            }
+        }
+        s2c::GROUP_EFFECTS => {
+            if let Ok(effects) = decode::GroupEffects::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                tracing::debug!(members = effects.members.len(), "0x076 GROUP_EFFECTS");
+                let _ = event_tx.send(AgentEvent::PartyStatusEffectsUpdated {
+                    members: effects
+                        .members
+                        .into_iter()
+                        .map(|m| kuluu_snapshot::PartyStatusEffects {
+                            id: m.unique_no,
+                            icons: m.icons,
+                        })
+                        .collect(),
                 });
             }
         }
