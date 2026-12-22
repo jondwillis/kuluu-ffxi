@@ -622,6 +622,8 @@ pub(super) fn spawn_char_create_task(
         nation: form.nation,
         size: form.size,
         face: form.face,
+        world_name: String::new(),
+        gold_world_pass: String::new(),
         skip_intro_cs: u8::from(form.skip_intro_cs),
     };
 

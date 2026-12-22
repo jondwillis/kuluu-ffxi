@@ -299,6 +299,9 @@ pub struct LobbyHandle {
     chars: Vec<CharSlot>,
     /// Every chr_info2 slot, populated or not: the account's content IDs.
     content_ids: usize,
+    /// The content ID of the first empty slot, which creation fills. LSB
+    /// sends 0 for its empty slots.
+    create_content_id: u32,
     wire: LobbyWire,
     server_caps: u32,
     key: LobbyKey,
@@ -315,15 +318,16 @@ pub enum CharCreateOutcome {
     },
 }
 
-/// The populated characters among chr_info2 slots, and the slot count. An
-/// unused content ID arrives as a slot with char id 0 or a blank name.
-fn roster(slots: Vec<CharSlot>) -> (Vec<CharSlot>, usize) {
+/// The populated characters among chr_info2 slots, the slot count, and the
+/// content ID of the first unused slot. An unused content ID arrives as a slot
+/// with char id 0 or a blank name.
+fn roster(slots: Vec<CharSlot>) -> (Vec<CharSlot>, usize, u32) {
     let content_ids = slots.len();
-    let chars = slots
+    let (chars, unused): (Vec<_>, Vec<_>) = slots
         .into_iter()
-        .filter(|s| s.char_id != 0 && !s.name.starts_with(' '))
-        .collect();
-    (chars, content_ids)
+        .partition(|s| s.char_id != 0 && !s.name.starts_with(' '));
+    let create_content_id = unused.first().map_or(0, |s| s.char_id);
+    (chars, content_ids, create_content_id)
 }
 
 impl LobbyHandle {
@@ -364,7 +368,7 @@ impl LobbyHandle {
         auth: &AuthSession,
         spec: &CharCreateSpec,
     ) -> Result<CharCreateOutcome> {
-        let name_check = build_view_name_check(&spec.name, &mut self.wire);
+        let name_check = build_view_name_check(self.create_content_id, spec, &mut self.wire);
         self.view.write_all(&name_check).await?;
         self.view.flush().await?;
         tracing::debug!(name = %spec.name, "lobby handle: 0x22 name check sent");
@@ -373,6 +377,9 @@ impl LobbyHandle {
             Err(err) => {
                 if let Some(refusal) = LobbyRefusal::of(&err) {
                     tracing::info!(code = refusal.code, name = %spec.name, "lobby handle: name refused");
+                    // LSB steps its key counter on an error reply to 0x22
+                    // (view_session.cpp stepsKeyOnError).
+                    self.wire.on_key_advancing_reply();
                     return Ok(CharCreateOutcome::NameRefused {
                         handle: self,
                         refusal,
@@ -427,7 +434,7 @@ impl LobbyHandle {
             .await
             .context("reading chr_info2 refresh after create")?;
         self.wire.on_key_advancing_reply();
-        (self.chars, self.content_ids) = roster(slots);
+        (self.chars, self.content_ids, self.create_content_id) = roster(slots);
         tracing::info!(
             new_name = %spec.name,
             total = self.chars.len(),
@@ -461,7 +468,7 @@ impl LobbyHandle {
             .await
             .context("reading chr_info2 refresh after delete")?;
         self.wire.on_key_advancing_reply();
-        (self.chars, self.content_ids) = roster(slots);
+        (self.chars, self.content_ids, self.create_content_id) = roster(slots);
         tracing::info!(
             char_id,
             total = self.chars.len(),
@@ -663,7 +670,7 @@ impl LobbyClient {
         let slots = lobby_io("chr_info2 (view)", parse_view_chr_info2(&mut view)).await?;
         wire.on_key_advancing_reply();
 
-        let (chars, content_ids) = roster(slots);
+        let (chars, content_ids, create_content_id) = roster(slots);
         tracing::info!(
             populated = chars.len(),
             content_ids,
@@ -675,6 +682,7 @@ impl LobbyClient {
             data,
             chars,
             content_ids,
+            create_content_id,
             wire,
             server_caps,
             key,
@@ -726,11 +734,14 @@ impl LobbyClient {
 
     pub async fn create_character(&self, auth: &AuthSession, spec: &CharCreateSpec) -> Result<()> {
         let LobbyHandle {
-            mut view, mut wire, ..
+            mut view,
+            mut wire,
+            create_content_id,
+            ..
         } = self.open(auth).await?;
         tracing::debug!("create_character: lobby open complete");
 
-        let name_check = build_view_name_check(&spec.name, &mut wire);
+        let name_check = build_view_name_check(create_content_id, spec, &mut wire);
         view.write_all(&name_check).await?;
         view.flush().await?;
         tracing::debug!(name = %spec.name, "create_character: 0x22 name check sent");
@@ -945,6 +956,13 @@ pub struct CharCreateSpec {
 
     pub face: u8,
 
+    /// The world to create on, as the 0x23 world list names it. Empty leaves
+    /// the choice to the server.
+    pub world_name: String,
+
+    /// The Gold World Pass typed at creation; empty for none.
+    pub gold_world_pass: String,
+
     /// 1 = skip the opening (new-character) cutscene. Carried in spare byte 58
     /// of the C2L 0x21 register packet; retail leaves that byte zero, which
     /// the server reads as "play it".
@@ -952,19 +970,33 @@ pub struct CharCreateSpec {
     pub skip_intro_cs: u8,
 }
 
-// research/XiPackets/lobby/C2S_0x0022_RequestCreateChrPre.md
-const NAME_CHECK_PACKET_SIZE: u32 = 0x40;
+// Layout of the reference's 0x22 builder, docs/lobby-provider.md "Builder
+// cases". LSB reads the name at +0x20 and the pass at +0x50
+// (vendor/server/src/login/view_session.cpp, case 0x22).
+const NAME_CHECK_PACKET_SIZE: u32 = 0x60;
+const NAME_CHECK_CONTENT_ID_OFFSET: usize = 0x1C;
+const NAME_CHECK_NAME_OFFSET: usize = 0x20;
 const NAME_CHECK_PASSWD_OFFSET: usize = 0x30;
+const NAME_CHECK_WORLD_NAME_OFFSET: usize = 0x40;
+const NAME_CHECK_WORLD_PASS_OFFSET: usize = 0x50;
+/// Each text field is 16 bytes and keeps a terminating zero.
+const NAME_CHECK_TEXT_MAX: usize = 15;
 
-fn build_view_name_check(name: &str, wire: &mut LobbyWire) -> Vec<u8> {
+fn build_view_name_check(content_id: u32, spec: &CharCreateSpec, wire: &mut LobbyWire) -> Vec<u8> {
     let mut buf = vec![0u8; NAME_CHECK_PACKET_SIZE as usize];
     buf[0..4].copy_from_slice(&NAME_CHECK_PACKET_SIZE.to_le_bytes());
     buf[4..8].copy_from_slice(&IXFF_TERMINATOR.to_le_bytes());
     buf[8..12].copy_from_slice(&VIEW_CMD_NAME_CHECK.to_le_bytes());
-
-    let name_bytes = name.as_bytes();
-    let n = name_bytes.len().min(15);
-    buf[32..32 + n].copy_from_slice(&name_bytes[..n]);
+    buf[NAME_CHECK_CONTENT_ID_OFFSET..NAME_CHECK_CONTENT_ID_OFFSET + 4]
+        .copy_from_slice(&content_id.to_le_bytes());
+    for (offset, text) in [
+        (NAME_CHECK_NAME_OFFSET, &spec.name),
+        (NAME_CHECK_WORLD_NAME_OFFSET, &spec.world_name),
+        (NAME_CHECK_WORLD_PASS_OFFSET, &spec.gold_world_pass),
+    ] {
+        let n = text.len().min(NAME_CHECK_TEXT_MAX);
+        buf[offset..offset + n].copy_from_slice(&text.as_bytes()[..n]);
+    }
     if let Some(passwd) = wire.next_passwd() {
         buf[NAME_CHECK_PASSWD_OFFSET..NAME_CHECK_PASSWD_OFFSET + PASSWD_LEN]
             .copy_from_slice(&passwd);
@@ -1437,7 +1469,7 @@ mod tests {
             name: name.to_owned(),
             ..CharSlot::default()
         };
-        let (chars, content_ids) = roster(vec![
+        let (chars, content_ids, _) = roster(vec![
             slot(28, "Lobbykone"),
             slot(0, ""),
             slot(29, "Lobbyktwo"),
@@ -1786,20 +1818,53 @@ mod tests {
         assert_eq!(&lsb[12..28], &SESSION_HASH);
     }
 
+    fn named(name: &str) -> CharCreateSpec {
+        CharCreateSpec {
+            name: name.into(),
+            race: 1,
+            job: 1,
+            nation: 0,
+            size: 0,
+            face: 0,
+            world_name: String::new(),
+            gold_world_pass: String::new(),
+            skip_intro_cs: 0,
+        }
+    }
+
+    #[test]
+    fn the_name_check_carries_the_slot_name_world_and_pass() {
+        let spec = CharCreateSpec {
+            world_name: "Kuluutwo".into(),
+            gold_world_pass: "3100001501".into(),
+            ..named("Zqwvab")
+        };
+        let buf = build_view_name_check(900_901, &spec, &mut lsb_wire(SESSION_HASH));
+        assert_eq!(buf.len(), 0x60);
+        assert_eq!(&buf[..4], &0x60u32.to_le_bytes());
+        assert_eq!(&buf[0x1C..0x20], &900_901u32.to_le_bytes());
+        assert_eq!(&buf[0x20..0x30], b"Zqwvab\0\0\0\0\0\0\0\0\0\0");
+        assert_eq!(&buf[0x30..0x40], &[0u8; 16]);
+        assert_eq!(&buf[0x40..0x50], b"Kuluutwo\0\0\0\0\0\0\0\0");
+        assert_eq!(&buf[0x50..0x60], b"3100001501\0\0\0\0\0\0");
+        let empty = build_view_name_check(0, &named("Zqwvab"), &mut lsb_wire(SESSION_HASH));
+        assert_eq!(&empty[0x40..0x60], &[0u8; 32]);
+    }
+
     #[test]
     fn create_and_delete_packets_carry_the_passwd_only_for_playonline() {
         let mut pol = LobbyWire::for_session(&pol_session(), Some(0x74F0_058F)).unwrap();
         pol.on_login_good(1);
         let mut lsb = lsb_wire(SESSION_HASH);
 
-        let name = build_view_name_check("Alpha", &mut pol);
+        let name = build_view_name_check(0, &named("Alpha"), &mut pol);
         assert_eq!(name.len(), NAME_CHECK_PACKET_SIZE as usize);
         assert_ne!(
             &name[NAME_CHECK_PASSWD_OFFSET..NAME_CHECK_PASSWD_OFFSET + PASSWD_LEN],
             &[0u8; 16]
         );
         assert_eq!(&name[12..28], &md5_with_identifier_nulled(&name));
-        let name = build_view_name_check("Alpha", &mut lsb);
+        let name = build_view_name_check(0, &named("Alpha"), &mut lsb);
         assert_eq!(
             &name[NAME_CHECK_PASSWD_OFFSET..NAME_CHECK_PASSWD_OFFSET + PASSWD_LEN],
             &[0u8; 16]
@@ -1973,15 +2038,7 @@ mod tests {
             .open(&auth)
             .await
             .unwrap();
-        let spec = |name: &str| CharCreateSpec {
-            name: name.into(),
-            race: 1,
-            job: 1,
-            nation: 0,
-            size: 0,
-            face: 0,
-            skip_intro_cs: 0,
-        };
+        let spec = named;
         let handle = match handle
             .create_character(&auth, &spec("Taken"))
             .await
