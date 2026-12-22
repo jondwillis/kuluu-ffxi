@@ -408,3 +408,42 @@ fn a_fractional_frame_step_bursts_as_the_whole_tick_reference_does() {
         }
     }
 }
+
+// Shell III `yur0`, a 0x6A child: its clone has no window, so the 50 per second track never
+// applies. The reference holds elements 4 frames apart, the authored period.
+#[test]
+fn a_generator_without_a_window_keeps_its_authored_period() {
+    let mut child = ParticleGeneratorDef {
+        rate_track: Some(ParticleRateTrack {
+            track: *b"y0gn",
+            selector: 0,
+            authored_initial_value: 15.0,
+            qualified: true,
+        }),
+        ..ordinary_def(1000.0, 4.0)
+    };
+    child.init_velocity = [0.0; 3];
+    let mut factory = child_factory(false);
+    let ChildPayload::Draw(draw) = &mut factory.payload else {
+        panic!("a drawn child");
+    };
+    draw.def = child;
+    draw.tracks.emission_rate = Some(pik3_curve(50.0, 50.0));
+    let mut parent = live(def(140.0, 1.0e9, 0), f32::MAX);
+    parent.emit_accum = 1.0e9;
+    parent.child_factories.push(factory);
+    let mut world = child_test_world(ParticleSimulator {
+        generators: vec![parent],
+        ..default()
+    });
+    for _ in 0..7 {
+        tick_world(&mut world, 2.0 / ROUTINE_FPS);
+    }
+    let sim = world.resource::<ParticleSimulator>();
+    let ages: Vec<u32> = sim.generators[1]
+        .particles
+        .iter()
+        .map(|p| p.age_frames.round() as u32)
+        .collect();
+    assert_eq!(ages, [12, 8, 4, 0]);
+}

@@ -1,0 +1,237 @@
+//! The frame and parent state of a child generator
+//! (docs/particle-child-parent-copy-track-seed-contracts-20261220.md, "Child generator lifecycle"
+//! and "Parent-copy ops"; docs/point-list-spawn-observations-20261222.json, child_frames).
+
+use super::*;
+use std::collections::VecDeque;
+
+/// The reference updates effects at 30 Hz, which is two clock frames.
+pub(super) const REFERENCE_TICK_FRAMES: f32 = 2.0;
+
+/// The parent element's state that the sec2 0x45..0x49 parent-copy blocks of a child read.
+#[derive(Clone, Copy)]
+pub(super) struct AnchorState {
+    /// Where the parent element draws, in world space.
+    pub(super) pos: Vec3,
+    /// The parent element's position inside `frame`, in the child's velocity basis.
+    pub(super) local: Vec3,
+    /// The frame that places the parent element.
+    pub(super) frame: BirthFrame,
+    /// Set when `frame` belongs to the element alone, so the live generator frame cannot stand in.
+    pub(super) element_frame: bool,
+    /// The parent element's velocity inside `frame`, in the child's velocity basis.
+    pub(super) vel: Vec3,
+    pub(super) rotation: Vec3,
+    pub(super) rgb: Vec3,
+    pub(super) scale: Vec2,
+}
+
+impl AnchorState {
+    pub(super) fn from_particle(g: &LiveGenerator, p: &Particle, child_basis: Vec3) -> Self {
+        let total = p.vel + p.rel_vel;
+        let vel = if p.vel_rot == Vec3::ZERO {
+            total
+        } else {
+            velocity_rotation(p.vel_rot, p.negate_rotation_y) * total
+        };
+        let to_child = g.vel_basis * child_basis;
+        let frame = BirthFrame {
+            origin: particle_origin(g, p),
+            ..particle_frame(g, p)
+        };
+        AnchorState {
+            pos: particle_world(g, p),
+            local: track_local(g, p, particle_progress(p)) * to_child,
+            frame: world_frame(g, frame, child_basis),
+            element_frame: g.def.camera_attached_base,
+            vel: vel * to_child,
+            rotation: p.rotation,
+            rgb: p.rgb,
+            scale: p.scale,
+        }
+    }
+}
+
+/// A frame of `g` as a world-space child reads it: the mesh entity's transform and the change of
+/// velocity basis fold into the frame, so a child-basis position maps straight to world space.
+fn world_frame(g: &LiveGenerator, frame: BirthFrame, child_basis: Vec3) -> BirthFrame {
+    let (entity_scale, entity_rotation, _) = g.entity_world.to_scale_rotation_translation();
+    let basis = Quat::from_mat3(&Mat3::from_diagonal(g.vel_basis * child_basis));
+    BirthFrame {
+        origin: g.entity_world.transform_point(frame.origin),
+        rotation: entity_rotation * frame.rotation * basis,
+        position_fit: frame.position_fit * entity_scale,
+        model_fit: frame.model_fit,
+    }
+}
+
+/// The drawn frames of a 0x53 or 0x6A child, one per update. The reference draws such an element
+/// with the frame of the previous 30 Hz tick
+/// (docs/point-list-spawn-observations-20261222.json, child_frame_lag).
+#[derive(Clone, Default)]
+pub(super) struct FrameTrail {
+    clock: f32,
+    samples: VecDeque<(f32, BirthFrame)>,
+}
+
+impl FrameTrail {
+    fn advance(&mut self, frames: f32) {
+        self.clock += frames;
+        let due = self.clock - REFERENCE_TICK_FRAMES;
+        while self.samples.len() > 1 && self.samples[1].0 <= due {
+            self.samples.pop_front();
+        }
+    }
+
+    fn push(&mut self, frame: BirthFrame) {
+        if self.samples.back().is_some_and(|(at, _)| *at == self.clock) {
+            self.samples.pop_back();
+        }
+        self.samples.push_back((self.clock, frame));
+    }
+
+    /// The frame one reference tick ago; the first frame until a whole tick has passed.
+    pub(super) fn delayed(&self) -> Option<BirthFrame> {
+        let &(from, a) = self.samples.front()?;
+        let Some(&(to, b)) = self.samples.get(1) else {
+            return Some(a);
+        };
+        let due = self.clock - REFERENCE_TICK_FRAMES;
+        let t = ((due - from) / (to - from)).clamp(0.0, 1.0);
+        Some(BirthFrame {
+            origin: a.origin.lerp(b.origin, t),
+            rotation: a.rotation.slerp(b.rotation, t),
+            position_fit: a.position_fit.lerp(b.position_fit, t),
+            model_fit: a.model_fit.lerp(b.model_fit, t),
+        })
+    }
+}
+
+impl From<AttachFrame> for BirthFrame {
+    fn from(frame: AttachFrame) -> Self {
+        BirthFrame {
+            origin: frame.translation,
+            rotation: frame.rotation,
+            position_fit: frame.position_fit,
+            model_fit: frame.model_fit,
+        }
+    }
+}
+
+impl From<BirthFrame> for AttachFrame {
+    fn from(frame: BirthFrame) -> Self {
+        AttachFrame {
+            translation: frame.origin,
+            rotation: frame.rotation,
+            position_fit: frame.position_fit,
+            model_fit: frame.model_fit,
+        }
+    }
+}
+
+/// The frame a 0x53 or 0x6A child takes from its parent element: the element's world point, its
+/// rotation, and its scale as the position fit. The child's own attach record is not read.
+fn parent_element_frame(
+    parent: &LiveGenerator,
+    p: &Particle,
+    placement: ChildPlacement,
+    child_basis: Vec3,
+    clock: &CelestialClock,
+) -> AttachFrame {
+    let draw = particle_draw(parent, p, clock);
+    let scale_z = depth_scale(parent, is_axial_camera_billboard(parent), &draw);
+    let frame = particle_frame(parent, p);
+    let spin = Mat3::from_quat(particle_rotation(p, parent.def.moon_phase_sprite));
+    // The camera's axes are the view's own, so only the parent's frame needs its basis undone.
+    let outer = if placement == ChildPlacement::ElementInView {
+        Mat3::from_quat(parent.cam_view)
+    } else {
+        Mat3::from_quat(parent.actor_rot * frame.rotation) * Mat3::from_diagonal(parent.vel_basis)
+    };
+    AttachFrame {
+        translation: particle_world(parent, p),
+        rotation: Quat::from_mat3(&(outer * spin * Mat3::from_diagonal(child_basis))),
+        position_fit: parent.position_fit * draw.scale.extend(scale_z),
+        model_fit: frame.model_fit,
+    }
+}
+
+/// The parent state and the frame of one child for this update.
+pub(super) struct ChildPlace {
+    pub(super) anchor: AnchorState,
+    pub(super) frame: AttachFrame,
+}
+
+impl ChildPlace {
+    /// `copies_position` is the child's sec2 0x45: such a 0x44 child sits in the parent
+    /// generator's live frame and adds the parent's position there. A 0x44 child without it sits
+    /// at the parent element.
+    pub(super) fn of(
+        parent: &LiveGenerator,
+        p: &Particle,
+        placement: ChildPlacement,
+        copies_position: bool,
+        child_basis: Vec3,
+        clock: &CelestialClock,
+    ) -> Self {
+        let anchor = AnchorState::from_particle(parent, p, child_basis);
+        let frame = match placement {
+            ChildPlacement::Generator if copies_position => {
+                world_frame(parent, BirthFrame::of(parent), child_basis).into()
+            }
+            ChildPlacement::Generator => AttachFrame {
+                translation: anchor.pos,
+                ..world_frame(parent, BirthFrame::of(parent), child_basis).into()
+            },
+            _ => parent_element_frame(parent, p, placement, child_basis, clock),
+        };
+        ChildPlace { anchor, frame }
+    }
+}
+
+/// Refreshes one child generator from its parent, which this update already advanced. A child
+/// whose parent element is gone keeps its last anchor-free state and drains; if it sits in the
+/// parent generator's frame, it keeps following that generator.
+pub(super) fn refresh_child(sim: &mut ParticleSimulator, index: usize, frames: f32) {
+    let child = &sim.generators[index];
+    let basis = child.vel_basis;
+    let Some((parent, id)) = child.parent else {
+        let frame = child.frame_owner.and_then(|owner| {
+            let parent = sim.generators[..index].iter().find(|g| g.entity == owner)?;
+            Some(world_frame(parent, BirthFrame::of(parent), basis))
+        });
+        let child = &mut sim.generators[index];
+        child.frame_trail.advance(frames);
+        if let Some(frame) = frame {
+            child.place_in(&frame.into());
+        }
+        return;
+    };
+    let place = sim.generators.get(parent).and_then(|parent| {
+        let p = parent.particles.iter().find(|p| p.id == id)?;
+        Some(ChildPlace::of(
+            parent,
+            p,
+            child.child_placement,
+            child.def.parent_position_copy,
+            basis,
+            &sim.clock,
+        ))
+    });
+    let child = &mut sim.generators[index];
+    child.frame_trail.advance(frames);
+    match place {
+        Some(place) => child.take_place(&place),
+        None => detach_child(Some(child)),
+    }
+}
+
+impl LiveGenerator {
+    pub(super) fn take_place(&mut self, place: &ChildPlace) {
+        self.place_in(&place.frame);
+        self.anchor = Some(place.anchor);
+        if self.child_placement != ChildPlacement::Generator {
+            self.frame_trail.push(BirthFrame::of(self));
+        }
+    }
+}
