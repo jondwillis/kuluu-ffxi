@@ -6602,9 +6602,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 3 Elvaan M: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1000,2026,3000,403a,503a,6108,701b and draw the same armour pieces and weapon in the same hand with the same grip (Elvaan M red and black coat, sword 0x6108 in the right hand, shield 0x701B). Frames artifacts/implement-1462-w8/r30_ref.png and r30_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -6624,9 +6624,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 8 Galka: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 103d,2024,303d,4010,5010,6075,7075 and draw the same armour pieces and weapon in the same hand with the same grip (Galka yellow armour, weapon 0x6075 and 0x7075 drawn as crossed blades). Frames artifacts/implement-1462-w8/r80_ref.png and r80_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -6646,9 +6646,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 1 Hume M: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1036,2005,3066,4066,5066,610c,7029 and draw the same armour pieces and weapon in the same hand with the same grip (Hume M armour, sword 0x610C and shield 0x7029). Frames artifacts/implement-1462-w8/r10_ref.png and r10_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -6806,9 +6806,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a sword: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1036,2005,3066,4066,5066,610c and draw the same armour pieces and weapon in the same hand with the same grip (one-handed sword 0x610C in the right hand, blade down at the right side, left hand on hip). Frames artifacts/implement-1462-w8/sword0_ref.png and sword0_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -6818,9 +6818,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a great axe: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1036,2005,3066,4066,5066,605f and draw the same armour pieces and weapon in the same hand with the same grip (great axe 0x605F held in both hands). Frames artifacts/implement-1462-w8/axe0_ref.png and axe0_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -6830,9 +6830,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a staff: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1036,2005,3066,4066,5066,6121 and draw the same armour pieces and weapon in the same hand with the same grip (staff 0x6121 held in both hands). Frames artifacts/implement-1462-w8/staff0_ref.png and staff0_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -6842,21 +6842,21 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a bow: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1036,2005,3066,4066,5066,0,0,8032 and draw the same armour pieces and weapon in the same hand with the same grip (ranged bow word 0x8032: no weapon drawn in either client in the engaged stance). Frames artifacts/implement-1462-w8/bow0_ref.png and bow0_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a sword, great axe, staff or bow: death reaction and body removal (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Paired re-trial 2026-12-20 on build 1d9618828 (implement-e757-w93, kuluu-next-w7r7.106): Race look with gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042: body and nameplate end together with the server end at 18.8 to 19.3 s after setHP 0 (reference drops the actor 15.3 to 21.2 s after the death clip starts, w7r7.18). Seeded with synmob --race --gear through scripts/synmob_death_batch.py --races. Frames: artifacts/implement-e757-w93/db_race_gear.json",
+   "reason": "Set to unverified 2026-12-21: the earlier match compared corpses with no weapon drawn in either client. With the fixed fixture the weapon on a corpse can differ (great sword, great katana, scythe: kuluu-next-w7r7.121). Sword, great axe, staff and bow corpses are not yet compared.",
    "reason_class": "needs-fix"
   },
   {
@@ -6864,9 +6864,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 2 Hume F: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1060,2024,3060,4060,5060,60b5,7000 and draw the same armour pieces and weapon in the same hand with the same grip (Hume F cap, yellow cuirass and subligar, sword 0x60B5). Frames artifacts/implement-1462-w8/r20_ref.png and r20_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -6886,9 +6886,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 4 Elvaan F: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1019,2019,3019,4019,5019,606b,701c and draw the same armour pieces and weapon in the same hand with the same grip (Elvaan F plate and helm, mace 0x606B and shield 0x701C). Frames artifacts/implement-1462-w8/r40_ref.png and r40_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -6908,9 +6908,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 5 Tarutaru M: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1014,2069,3069,4069,5069,6065,7028 and draw the same armour pieces and weapon in the same hand with the same grip (Tarutaru M armour, club 0x6065 and shield 0x7028). Frames artifacts/implement-1462-w8/r50_ref.png and r50_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -6930,9 +6930,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 6 Tarutaru F: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1034,206d,306d,406d,506d,611a,7023 and draw the same armour pieces and weapon in the same hand with the same grip (Tarutaru F horned mask, curved blade 0x611A and shield 0x7023). Frames artifacts/implement-1462-w8/r60_ref.png and r60_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -6942,9 +6942,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 7 Mithra: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1018,2018,3018,4015,5018,60b7,7024 and draw the same armour pieces and weapon in the same hand with the same grip (Mithra cap, green doublet, sword 0x60B7 and shield 0x7024). Frames artifacts/implement-1462-w8/r70_ref.png and r70_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -7039,9 +7039,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a hand to hand: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1036,2005,3066,4066,5066,6082 and draw the same armour pieces and weapon in the same hand with the same grip (hand-to-hand 0x6082 spiked knuckle on the raised hand). Frames artifacts/implement-1462-w8/h2h0_ref.png and h2h0_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -7051,9 +7051,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a dagger: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1036,2005,3066,4066,5066,60a4 and draw the same armour pieces and weapon in the same hand with the same grip (dagger 0x60A4 in the right hand, blade up). Frames artifacts/implement-1462-w8/dagger0_ref.png and dagger0_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -7063,9 +7063,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a polearm: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1036,2005,3066,4066,5066,60cd and draw the same armour pieces and weapon in the same hand with the same grip (polearm 0x60CD in both hands). Frames artifacts/implement-1462-w8/polearm0_ref.png and polearm0_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -7075,9 +7075,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a katana: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1036,2005,3066,4066,5066,6136 and draw the same armour pieces and weapon in the same hand with the same grip (katana 0x6136 in the right hand, blade down across the body). Frames artifacts/implement-1462-w8/katana0_ref.png and katana0_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -7087,9 +7087,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a club: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1036,2005,3066,4066,5066,606c and draw the same armour pieces and weapon in the same hand with the same grip (club 0x606C in the right hand). Frames artifacts/implement-1462-w8/club0_ref.png and club0_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -7099,9 +7099,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Tarutaru F (gear): model draw and combat clips (repeat of race 6) (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1034,206d,306d,406d,506d,611a,7023 and draw the same armour pieces and weapon in the same hand with the same grip (Tarutaru F horned mask, curved blade 0x611A and shield 0x7023). Frames artifacts/implement-1462-w8/r60_ref.png and r60_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -9261,9 +9261,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Monster weapon look great sword (Hume M): model, idle and melee clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1036,2005,3066,4066,5066,6042 and draw the same armour pieces and weapon in the same hand with the same grip (great sword 0x6042 in both hands, blade up). Frames artifacts/implement-1462-w8/gsword0_ref.png and gsword0_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -9273,9 +9273,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Monster weapon look great katana (Hume M): model, idle and melee clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1036,2005,3066,4066,5066,609a and draw the same armour pieces and weapon in the same hand with the same grip (great katana 0x609A in both hands, blade up). Frames artifacts/implement-1462-w8/gkatana0_ref.png and gkatana0_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -9285,9 +9285,9 @@
    "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Monster weapon look scythe (Hume M): model, idle and melee clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
-   "status": "unverified",
-   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json",
-   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
+   "status": "matched",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json",
+   "reason": "Paired 2026-12-21 with the fixed !synmob r<race> fixture, engaged mob, both cameras at one place and focal: both clients read look words 1036,2005,3066,4066,5066,60c3 and draw the same armour pieces and weapon in the same hand with the same grip (scythe 0x60C3 in both hands, blade to the mob right). Frames artifacts/implement-1462-w8/scythe0_ref.png and scythe0_kuluu.png. Clips matched in the earlier re-trial and were not re-traced.",
    "needs": [
     "kuluu-next-w7r7.118"
    ]
@@ -9311,8 +9311,8 @@
    "identity": "november",
    "scenario": "Monster weapon draw at a closer view (great sword, Hume M) (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
    "status": "matched",
-   "evidence": "docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w49/kuluu sha256 2a13d95b (copy of the w47 build, main 297aee43) saved profile, survey-8d0c-w49 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Closer framing: player moved 2 yalms past the engaged mob so the mob stands between the camera and the player. The reference frame shows the mob from behind with white gloved hands and no blade or hilt. Kuluu idle frames at the standard view (great sword, scythe, polearm legs) show the same white hand gear and no weapon. Neither client draws a weapon. The Kuluu closer frame cannot show the mob hands because the Kuluu chase camera sits closer and shows only the mob head; matched on weapon absence only, camera geometry not paired.",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json",
+   "reason": "Re-observed 2026-12-21 with the fixed fixture: the earlier match rested on no weapon in either client. Both clients now draw the great sword 0x6042 in both hands with the same armour, at focal 242 and at focal 280 with the players 2 yalms from the mob (artifacts/implement-1462-w8/gswordfar_*.png, gsword0_*.png).",
    "reason_class": null
   },
   {
@@ -9556,8 +9556,8 @@
    "identity": "november",
    "scenario": "Monster closer view: great sword visibility at the far-limit zoom (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M great sword 0x6042, w51)",
    "status": "matched",
-   "evidence": "docs/monster-family-closer-view-survey-8d0c-w51-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 launched with FFXI_MOTIONLOG, Kuluu build/survey-8d0c-w51/kuluu sha256 2a13d95b (copy of the w49 build) saved profile, survey-8d0c-w51 2026-12-08, frames scripts/pair_drive.py capture",
-   "reason": "With both clients at the far zoom and the same view, the mob shows white gloved hands, dark body and no blade, hilt or sheath in the reference and in Kuluu. Framing, mob position, nameplate placement and player spacing match within tolerance. Neither client draws a weapon."
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/monster-family-closer-view-survey-8d0c-w51-20261208.json",
+   "reason": "Re-observed 2026-12-21 with the fixed fixture: both clients draw the great sword 0x6042 at focal 242, replacing the earlier match on weapon absence (artifacts/implement-1462-w8/gswordfar_*.png)."
   },
   {
    "family": "world-render",
@@ -9565,8 +9565,8 @@
    "identity": "november",
    "scenario": "Monster closer view: great sword visibility after 18 wheel notches in (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M great sword 0x6042, w51)",
    "status": "matched",
-   "evidence": "docs/monster-family-closer-view-survey-8d0c-w51-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 launched with FFXI_MOTIONLOG, Kuluu build/survey-8d0c-w51/kuluu sha256 2a13d95b (copy of the w49 build) saved profile, survey-8d0c-w51 2026-12-08, frames scripts/pair_drive.py capture",
-   "reason": "After 18 notches in on both clients (eye standoff unchanged at 4.00) the mob is at the frame edge or partly overlapped by the other client's character; the visible hands of the mob are white gloves in both and no blade is drawn. At the nearer offset (!pos -177 30 -313) the Kuluu frame shows one small white wedge at the mob hip (about 700,480) that the reference frame does not show at that spot; it is a sliver of the white hand gear or a cuff and is not read as a weapon. Matched on weapon absence; the framing difference at the zoom itself is covered by the zone-in zoom row."
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | docs/monster-family-closer-view-survey-8d0c-w51-20261208.json",
+   "reason": "Re-observed 2026-12-21 with the fixed fixture: after a zoom-in both clients are at focal 280 and both draw the great sword 0x6042; the frames were taken at different swing times (artifacts/implement-1462-w8/gsword0_*.png). Replaces the earlier match on weapon absence."
   },
   {
    "family": "world-render",
@@ -10224,12 +10224,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Monster weapon death sequence great sword (Hume M, 0x6042): ded and cor clips, corpse removal (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w49 captured legs rescored by w55)",
    "status": "different",
-   "evidence": "docs/monster-family-death-rows-survey-8d0c-w55-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w55/kuluu (copy of the w49 build, sha256 2a13d95b), saved profile, survey-8d0c-w55 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Rescored from the w49 trace and death frames. Both clients start ded0 and ded1 at the death line and cor0 and cor1 about 2 s later (reference ded 27.0, cor 28.9; Kuluu ded 26.9, cor 28.9). In the 5 death captures both show the body in the first frame, no body from about 5 s, and the grey Synmob plate through the last frame (about 10 s; the plate outlasting the corpse is w7r7.18 and shows past that). Remaining difference: Kuluu plays a third layer (ded2, cor2) that the reference does not (w7r7.52).",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | artifacts/implement-1462-w8/corpse | docs/monster-family-death-rows-survey-8d0c-w55-20261208.json",
+   "reason": "Paired kill 2026-12-21 (ref|Kuluu, 30 FPS, main 0x6042): ded0/ded1 then cor0/cor1 on slots 0 and 1 in both, cor start 1.93 / 1.96 s after ded0, clips end with the body removal at 18.64 / 18.23 s. Different: no great sword on the reference corpse; Kuluu draws the whole blade from the right hand (kuluu-next-w7r7.121). Name plate still shown in both at the last sample near 19 s; its removal was not timed.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.52",
@@ -10238,12 +10238,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Monster weapon death sequence great katana (Hume M, 0x609A): ded and cor clips, corpse removal (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w49 captured legs rescored by w55)",
    "status": "different",
-   "evidence": "docs/monster-family-death-rows-survey-8d0c-w55-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w55/kuluu (copy of the w49 build, sha256 2a13d95b), saved profile, survey-8d0c-w55 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Rescored from the w49 trace and death frames. Both clients start ded0 and ded1 at the death line and cor0 and cor1 about 2 s later (reference ded 27.1, cor 29.1; Kuluu ded 27.0, cor 29.0). In the 5 death captures both show the body in the first frame, no body from about 5 s, and the grey Synmob plate through the last frame (about 10 s; the plate outlasting the corpse is w7r7.18 and shows past that). Remaining difference: Kuluu plays a third layer (ded2, cor2) that the reference does not (w7r7.52).",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | artifacts/implement-1462-w8/corpse | docs/monster-family-death-rows-survey-8d0c-w55-20261208.json",
+   "reason": "Paired kill 2026-12-21 (ref|Kuluu, 30 FPS, main 0x609A): ded0/ded1 then cor0/cor1 on slots 0 and 1 in both, cor start 2.00 / 1.61 s after ded0, clips end with the body removal at 18.26 / 17.71 s. Different: no katana on the reference corpse; Kuluu draws it from the right hand (kuluu-next-w7r7.121). Name plate still shown in both at the last sample near 19 s; its removal was not timed.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.52",
@@ -10252,12 +10252,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Monster weapon death sequence scythe (Hume M, 0x60C3): ded and cor clips, corpse removal (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w49 captured legs rescored by w55)",
    "status": "different",
-   "evidence": "docs/monster-family-death-rows-survey-8d0c-w55-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w55/kuluu (copy of the w49 build, sha256 2a13d95b), saved profile, survey-8d0c-w55 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Rescored from the w49 trace and death frames. Both clients start ded0 and ded1 at the death line and cor0 and cor1 about 2 s later (reference ded 27.1, cor 29.1; Kuluu ded 27.1, cor 29.0). In the 5 death captures both show the body in the first frame, no body from about 5 s, and the grey Synmob plate through the last frame (about 10 s; the plate outlasting the corpse is w7r7.18 and shows past that). Remaining difference: Kuluu plays a third layer (ded2, cor2) that the reference does not (w7r7.52).",
+   "evidence": "docs/race-look-gear-paired-observations-implement-1462-w8-20261221.json | artifacts/implement-1462-w8/corpse | docs/monster-family-death-rows-survey-8d0c-w55-20261208.json",
+   "reason": "Paired kill 2026-12-21 (ref|Kuluu, 30 FPS, main 0x60C3): ded0/ded1 then cor0/cor1 on slots 0 and 1 in both, cor start 1.93 / 2.14 s after ded0, clips end with the body removal at 18.44 / 18.35 s. Different: only a short curved part by the left hand on the reference corpse; Kuluu draws the whole scythe from the right hand (kuluu-next-w7r7.121). Name plate still shown in both at the last sample near 19 s; its removal was not timed.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.52",

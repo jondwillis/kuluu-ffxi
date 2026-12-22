@@ -1,0 +1,221 @@
+{
+ "schema": "race-look-gear-paired/1",
+ "actor": "implement-1462-w8",
+ "recorded": "2026-12-21",
+ "bead": "kuluu-next-w7r7.118",
+ "setup": {
+  "server": "local slot 0, synthetic provider, not LSB-produced behaviour; Cirdas Caverns 270",
+  "fixture": "synthetic_provider.py local 0 synmob --zone 270 --race 1; !synmob r<race>,<words>; setMobMod NO_MOVE; face value 1",
+  "reference": "baseline profile, 15 FPS, pin of reference/baseline.json",
+  "kuluu": "main 68297b66f build, minimal-ui profile, 15 FPS",
+  "camera": "matched focal 242 near the mob; full-body legs for r1 to r4, r8 and sword at focal 564, players 6 yalms from the mob; great sword also at 280",
+  "method": "pair_drive preflight --match-focal, look words from pair_drive state entities[id], paired capture; harness build/implement-1462-w8/batch.py, copy in artifacts/implement-1462-w8"
+ },
+ "golden": "docs/trial-goldens/synmob-race1-greatsword-look.json",
+ "limits": [
+  "Gear and weapon rows are appearance only (15 FPS, no motion trace). The corpse legs ran with --timing (30 FPS).",
+  "Weapon legs other than sword were seen from mid-thigh up; their armour words equal the full-body sword leg.",
+  "Faces were 1 for every race; the old legs used other faces.",
+  "Bow: the ranged weapon is not drawn in the melee stance in either client; a ranged attack was not triggered."
+ ],
+ "other_differences": [
+  "NPC name plate: cream in the reference (it also targets the mob), green in Kuluu.",
+  "Ground shadow under the mob (r7 frames): darker and wider in the reference than in Kuluu; config.shadows reads 1 on both sides."
+ ],
+ "rows": [
+  {
+   "scenario": "Player-race look with gear, race 3 Elvaan M: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "r3",
+   "words": "1000,2026,3000,403a,503a,6108,701b",
+   "observed": "Elvaan M red and black coat, sword 0x6108 in the right hand, shield 0x701B"
+  },
+  {
+   "scenario": "Player-race look with gear, race 8 Galka: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "r8",
+   "words": "103d,2024,303d,4010,5010,6075,7075",
+   "observed": "Galka yellow armour, weapon 0x6075 and 0x7075 drawn as crossed blades"
+  },
+  {
+   "scenario": "Player-race look with gear, race 1 Hume M: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "r1",
+   "words": "1036,2005,3066,4066,5066,610c,7029",
+   "observed": "Hume M armour, sword 0x610C and shield 0x7029"
+  },
+  {
+   "scenario": "Player-race look Hume M holding a sword: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "sword",
+   "words": "1036,2005,3066,4066,5066,610c",
+   "observed": "one-handed sword 0x610C in the right hand, blade down at the right side, left hand on hip"
+  },
+  {
+   "scenario": "Player-race look Hume M holding a great axe: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "axe",
+   "words": "1036,2005,3066,4066,5066,605f",
+   "observed": "great axe 0x605F held in both hands"
+  },
+  {
+   "scenario": "Player-race look Hume M holding a staff: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "staff",
+   "words": "1036,2005,3066,4066,5066,6121",
+   "observed": "staff 0x6121 held in both hands"
+  },
+  {
+   "scenario": "Player-race look Hume M holding a bow: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "bow",
+   "words": "1036,2005,3066,4066,5066,0,0,8032",
+   "observed": "ranged bow word 0x8032: no weapon drawn in either client in the engaged stance"
+  },
+  {
+   "scenario": "Player-race look with gear, race 2 Hume F: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "r2",
+   "words": "1060,2024,3060,4060,5060,60b5,7000",
+   "observed": "Hume F cap, yellow cuirass and subligar, sword 0x60B5"
+  },
+  {
+   "scenario": "Player-race look with gear, race 4 Elvaan F: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "r4",
+   "words": "1019,2019,3019,4019,5019,606b,701c",
+   "observed": "Elvaan F plate and helm, mace 0x606B and shield 0x701C"
+  },
+  {
+   "scenario": "Player-race look with gear, race 5 Tarutaru M: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "r5",
+   "words": "1014,2069,3069,4069,5069,6065,7028",
+   "observed": "Tarutaru M armour, club 0x6065 and shield 0x7028"
+  },
+  {
+   "scenario": "Player-race look with gear, race 6 Tarutaru F: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "r6",
+   "words": "1034,206d,306d,406d,506d,611a,7023",
+   "observed": "Tarutaru F horned mask, curved blade 0x611A and shield 0x7023"
+  },
+  {
+   "scenario": "Player-race look with gear, race 7 Mithra: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "r7",
+   "words": "1018,2018,3018,4015,5018,60b7,7024",
+   "observed": "Mithra cap, green doublet, sword 0x60B7 and shield 0x7024"
+  },
+  {
+   "scenario": "Player-race look Hume M holding a hand to hand: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "h2h",
+   "words": "1036,2005,3066,4066,5066,6082",
+   "observed": "hand-to-hand 0x6082 spiked knuckle on the raised hand"
+  },
+  {
+   "scenario": "Player-race look Hume M holding a dagger: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "dagger",
+   "words": "1036,2005,3066,4066,5066,60a4",
+   "observed": "dagger 0x60A4 in the right hand, blade up"
+  },
+  {
+   "scenario": "Player-race look Hume M holding a polearm: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "polearm",
+   "words": "1036,2005,3066,4066,5066,60cd",
+   "observed": "polearm 0x60CD in both hands"
+  },
+  {
+   "scenario": "Player-race look Hume M holding a katana: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "katana",
+   "words": "1036,2005,3066,4066,5066,6136",
+   "observed": "katana 0x6136 in the right hand, blade down across the body"
+  },
+  {
+   "scenario": "Player-race look Hume M holding a club: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "club",
+   "words": "1036,2005,3066,4066,5066,606c",
+   "observed": "club 0x606C in the right hand"
+  },
+  {
+   "scenario": "Player-race look Tarutaru F (gear): model draw and combat clips (repeat of race 6) (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "leg": "r6",
+   "words": "1034,206d,306d,406d,506d,611a,7023",
+   "observed": "Tarutaru F horned mask, curved blade 0x611A and shield 0x7023"
+  },
+  {
+   "scenario": "Monster weapon look great sword (Hume M): model, idle and melee clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
+   "status": "matched",
+   "leg": "gsword",
+   "words": "1036,2005,3066,4066,5066,6042",
+   "observed": "great sword 0x6042 in both hands, blade up"
+  },
+  {
+   "scenario": "Monster weapon look great katana (Hume M): model, idle and melee clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
+   "status": "matched",
+   "leg": "gkatana",
+   "words": "1036,2005,3066,4066,5066,609a",
+   "observed": "great katana 0x609A in both hands, blade up"
+  },
+  {
+   "scenario": "Monster weapon look scythe (Hume M): model, idle and melee clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
+   "status": "matched",
+   "leg": "scythe",
+   "words": "1036,2005,3066,4066,5066,60c3",
+   "observed": "scythe 0x60C3 in both hands, blade to the mob right"
+  },
+  {
+   "scenario": "Monster weapon draw at a closer view (great sword, Hume M) (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
+   "status": "matched",
+   "observed": "Re-observed 2026-12-21 with the fixed fixture: the earlier match rested on no weapon in either client. Both clients now draw the great sword 0x6042 in both hands with the same armour, at focal 242 and at focal 280 with the players 2 yalms from the mob (artifacts/implement-1462-w8/gswordfar_*.png, gsword0_*.png)."
+  },
+  {
+   "scenario": "Monster closer view: great sword visibility at the far-limit zoom (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M great sword 0x6042, w51)",
+   "status": "matched",
+   "observed": "Re-observed 2026-12-21 with the fixed fixture: both clients draw the great sword 0x6042 at focal 242, replacing the earlier match on weapon absence (artifacts/implement-1462-w8/gswordfar_*.png)."
+  },
+  {
+   "scenario": "Monster closer view: great sword visibility after 18 wheel notches in (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M great sword 0x6042, w51)",
+   "status": "matched",
+   "observed": "Re-observed 2026-12-21 with the fixed fixture: after a zoom-in both clients are at focal 280 and both draw the great sword 0x6042; the frames were taken at different swing times (artifacts/implement-1462-w8/gsword0_*.png). Replaces the earlier match on weapon absence."
+  },
+  {
+   "scenario": "Monster weapon death sequence great sword (Hume M, 0x6042): ded and cor clips, corpse removal (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w49 captured legs rescored by w55)",
+   "status": "different",
+   "words": "0,0,0,0,0,0x6042",
+   "observed": "Paired kill 2026-12-21 (ref|Kuluu, 30 FPS, main 0x6042): ded0/ded1 then cor0/cor1 on slots 0 and 1 in both, cor start 1.93 / 1.96 s after ded0, clips end with the body removal at 18.64 / 18.23 s. Different: no great sword on the reference corpse; Kuluu draws the whole blade from the right hand (kuluu-next-w7r7.121). Name plate still shown in both at the last sample near 19 s; its removal was not timed."
+  },
+  {
+   "scenario": "Monster weapon death sequence great katana (Hume M, 0x609A): ded and cor clips, corpse removal (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w49 captured legs rescored by w55)",
+   "status": "different",
+   "words": "0,0,0,0,0,0x609A",
+   "observed": "Paired kill 2026-12-21 (ref|Kuluu, 30 FPS, main 0x609A): ded0/ded1 then cor0/cor1 on slots 0 and 1 in both, cor start 2.00 / 1.61 s after ded0, clips end with the body removal at 18.26 / 17.71 s. Different: no katana on the reference corpse; Kuluu draws it from the right hand (kuluu-next-w7r7.121). Name plate still shown in both at the last sample near 19 s; its removal was not timed."
+  },
+  {
+   "scenario": "Monster weapon death sequence scythe (Hume M, 0x60C3): ded and cor clips, corpse removal (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w49 captured legs rescored by w55)",
+   "status": "different",
+   "words": "0,0,0,0,0,0x60C3",
+   "observed": "Paired kill 2026-12-21 (ref|Kuluu, 30 FPS, main 0x60C3): ded0/ded1 then cor0/cor1 on slots 0 and 1 in both, cor start 1.93 / 2.14 s after ded0, clips end with the body removal at 18.44 / 18.35 s. Different: only a short curved part by the left hand on the reference corpse; Kuluu draws the whole scythe from the right hand (kuluu-next-w7r7.121). Name plate still shown in both at the last sample near 19 s; its removal was not timed."
+  },
+  {
+   "scenario": "Player-race look Hume M holding a sword, great axe, staff or bow: death reaction and body removal (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "unverified",
+   "observed": "Set to unverified 2026-12-21: the earlier match compared corpses with no weapon drawn in either client. With the fixed fixture the weapon on a corpse can differ (great sword, great katana, scythe: kuluu-next-w7r7.121). Sword, great axe, staff and bow corpses are not yet compared."
+  }
+ ],
+ "followup_beads": {
+  "corpse weapon": "kuluu-next-w7r7.121",
+  "name colour": "kuluu-next-w7r7.122",
+  "ground shadow": "note on kuluu-next-ctw2.3.1"
+ },
+ "corpse": {
+  "method": "--timing 30 FPS; !synmob r1,0,0,0,0,0,<main>; setHP(0) once; motion_trace both clients; paired captures",
+  "evidence": "artifacts/implement-1462-w8/corpse"
+ }
+}
