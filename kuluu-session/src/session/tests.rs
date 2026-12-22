@@ -10061,6 +10061,7 @@ fn received_preparation_value_survives_publication_and_truncation_without_using_
             decoded,
             kuluu_snapshot::ViewerEvent::ActionStarted {
                 first_value: None,
+                first_resolution: None,
                 ..
             }
         ));

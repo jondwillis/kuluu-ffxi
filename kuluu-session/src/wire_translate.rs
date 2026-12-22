@@ -661,6 +661,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             animation,
             outcome,
             first_value,
+            first_resolution,
         } => Some(wire::ViewerEvent::ActionStarted {
             actor_id,
             action_id,
@@ -673,6 +674,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             animation,
             outcome: outcome.map(ffxi_proto::melee::ResultOutcome::to_wire),
             first_value,
+            first_resolution,
         }),
         AgentEvent::EntityEmoted {
             actor_id,
@@ -1759,6 +1761,7 @@ mod tests {
                 animation: None,
                 outcome: None,
                 first_value: None,
+                first_resolution: None,
             });
             assert!(matches!(
                 mapped,
@@ -1787,6 +1790,7 @@ mod tests {
                 animation: None,
                 outcome: Some(crit),
                 first_value: None,
+                first_resolution: None,
             });
             assert!(matches!(
                 mapped,

@@ -269,7 +269,8 @@ pub use self_chat::*;
 // v173: CharFlags.no_turn_routine - the 0x0E Flags1 bit 30 that disables the turn routines.
 // v174: ChocobetEntrant.abilities and order; ChocobetView.refresh_ends_unix_ms.
 // v176: MogHouseMenuLevel::DeliveryChooser - the chooser frame has its own presentation.
-pub const PROTOCOL_VERSION: u32 = 176;
+// v182: ViewerEvent::ActionStarted.first_resolution - mob skill `dami` switches branch on it.
+pub const PROTOCOL_VERSION: u32 = 182;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -4552,6 +4553,10 @@ pub enum ViewerEvent {
         /// Complete received first-result value; zero is present and absence is unknown.
         #[serde(default)]
         first_value: Option<u32>,
+        /// First result's `resolution` bits for every category, which `result` carries only for
+        /// a basic attack. Mob skill effect routines branch on it. Absent with no result block.
+        #[serde(default)]
+        first_resolution: Option<u8>,
     },
 
     /// The results after the first of one basic-attack 0x028 on its primary target, in packet
@@ -5829,7 +5834,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 176;
+        const VERSION: u32 = 182;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -6889,6 +6894,7 @@ mod preparation_receipt_tests {
                 animation: Some(987),
                 outcome: None,
                 first_value: value,
+                first_resolution: None,
             };
             let encoded = postcard::to_allocvec(&event).unwrap();
             let decoded: ViewerEvent = postcard::from_bytes(&encoded).unwrap();

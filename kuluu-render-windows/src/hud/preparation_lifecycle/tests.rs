@@ -44,6 +44,7 @@ fn receipt(
         action_kind: category,
         action_id: u32::from_le_bytes(argument),
         first_value: value,
+        first_resolution: None,
         animation: Some(987),
         result: None,
         outcome: None,

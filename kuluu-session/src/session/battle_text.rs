@@ -355,6 +355,7 @@ pub struct Battle2Header {
     pub primary_target_id: Option<u32>,
     /// Complete first-result value; absence preserves missing or truncated input.
     pub first_value: Option<u32>,
+    pub first_resolution: Option<u8>,
 
     // 0x028_battle2.cpp GP_SERV_COMMAND_BATTLE2::pack — the first result block's resolution(3), kind(2, skipped), and
     // animation(12). Decoded only for `CATEGORY_BASIC_ATTACK`: there `animation` is the swing
@@ -468,6 +469,7 @@ pub fn decode_battle2_header(data: &[u8]) -> Option<Battle2Header> {
         primary_target_id,
         first_result,
         first_value,
+        first_resolution: first.map(|(resolution, _, _)| resolution),
         animation: first.map(|(_, animation, _)| animation),
         first_outcome: first.map(|(_, _, outcome)| outcome),
     })

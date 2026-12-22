@@ -503,6 +503,7 @@ mod tests {
                     animation: None,
                     outcome: None,
                     first_value: None,
+                    first_resolution: None,
                 });
             }
             assert_eq!(events.recent.len(), EVENT_LOG_CAP);

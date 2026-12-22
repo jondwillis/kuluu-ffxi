@@ -205,6 +205,7 @@ mod tests {
                 animation: None,
                 outcome: None,
                 first_value: Some(1),
+                first_resolution: None,
             });
         }
         async fn settle(&mut self, id: u16) {
@@ -464,6 +465,7 @@ mod installed_tests {
             animation: None,
             outcome: None,
             first_value: Some(1),
+            first_resolution: None,
         };
         let effect = |id| {
             let mut effects = [None; 32];
