@@ -208,12 +208,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Magic: spell refused inside the Mog House",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-8hwe",
-   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
+   "evidence": "docs/spell-admission-action-state-restriction-observations.md; docs/trial-goldens/menus-l2-retrial-w71-mh-spell.json; artifacts/implement-1462-w46/menucure-fixed.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71, moghouse=charid zone 230): still differs. Reference Cure Enter logs 'You cannot use that command here.' and stays in the list; Kuluu opens target selection ('Select target of spell.'). Golden menus-l2-retrial-w71-mh-spell. Kuluu MP Cost box read 0 for Cure at MP 9999 where reference read 8."
+   "reason": "List Enter and typed /magic print the reference line and open no target selection."
   },
   {
    "family": "menus-level-2",

@@ -3250,7 +3250,7 @@
    "identity": "november",
    "bead": "kuluu-next-vxne.23.2",
    "status": "matched",
-   "evidence": "docs/area-cursor-paired-observations-20261222.json; artifacts/implement-1462-w40/j_off",
+   "evidence": "docs/area-cursor-paired-observations-20261222.json; artifacts/implement-1462-w40/j_off; artifacts/implement-1462-w46/banishga; artifacts/implement-1462-w46/banishga-cycle.png",
    "scenario": "Area spell cursor on a hostile sub-target (Banishga <stnpc>) draws the blue ground disc and ring in both Target Expressions states",
    "reason": "Both draw the ring and the looping disc with Target Expressions ON and OFF."
   },
@@ -3268,7 +3268,7 @@
    "identity": "november",
    "bead": "kuluu-next-vxne.23.2",
    "status": "matched",
-   "evidence": "docs/area-cursor-paired-observations-20261222.json; artifacts/implement-1462-w40/g_b_kuluu.png",
+   "evidence": "docs/area-cursor-paired-observations-20261222.json; artifacts/implement-1462-w40/g_b_kuluu.png; artifacts/implement-1462-w46/banishga; artifacts/implement-1462-w46/banishga-cycle.png",
    "scenario": "Area spell cursor ring radius on a hostile sub-target (Banishga <stnpc>) is about 9 yalms and the disc grows to the ring",
    "reason": "Ring radius comes from the DAT record; the disc regrows from the centre each second in both."
   },
