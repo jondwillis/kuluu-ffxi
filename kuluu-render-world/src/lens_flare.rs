@@ -21,7 +21,7 @@ use bevy::render::{Extract, RenderApp, RenderStartup};
 use kuluu_render_core::processed_frame_order::{
     configure_processed_frame_order, ProcessedFramePass,
 };
-use kuluu_render_gfx::sun_moon::VanaSky;
+use kuluu_render_gfx::sun_moon::{moon_phase_frame, vana_day_index, VanaSky};
 
 // Max lf0x flare elements packed into the uniform chain. The longest retail chain measured
 // across the zone DATs is 26 meshes (lf03, file 201), so 32 covers every shipped sheet with
@@ -157,13 +157,64 @@ const SKY_DEPTH_DISTANCE: f32 = kuluu_render_gfx::sun_moon::SKY_RADIUS
     - SKY_DEPTH_MARGIN;
 const SKY_DEPTH_MARGIN: f32 = 10.0;
 
-// The active weather's lf0x chain: its drawable quads, generator TEXTUREFACTOR and texture.
-// Empty where the zone ships no lens-flare sheet, which is where retail draws no flare at all.
+// The active weather's chains, one per celestial body. A chain is empty where the weather ships
+// no lens-flare generator for that body, which is where retail draws no flare at all.
 #[derive(Resource, Default, Clone)]
 pub struct LensFlareSheet {
+    sun: FlareChain,
+    // The moon halo (Selbina's `kas1` with sheet `molf`). The reference draws it through the
+    // same flare and full-screen glare path as the sun's chain.
+    moon: FlareChain,
+}
+
+impl LensFlareSheet {
+    fn chain(&self, body: CelestialBody) -> &FlareChain {
+        match body {
+            CelestialBody::Sun => &self.sun,
+            CelestialBody::Moon => &self.moon,
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum CelestialBody {
+    Sun,
+    Moon,
+}
+
+// One chain's drawable quads, generator TEXTUREFACTOR and texture.
+#[derive(Default, Clone)]
+struct FlareChain {
     elements: Vec<FlareElement>,
     texture_factor: Vec4,
+    modulation: FlareModulation,
     texture: Option<Handle<Image>>,
+}
+
+// What the generator's updaters do to its colour each frame.
+#[derive(Default, Clone)]
+struct FlareModulation {
+    day_of_week: Option<[[f32; 4]; ffxi_dat::particle_gen::DAYS_OF_WEEK]>,
+    moon_phase: Option<[[f32; 4]; ffxi_dat::particle_gen::MOON_PHASES]>,
+    tod_alpha: Option<ffxi_dat::particle_gen::KeyFrameTrack>,
+}
+
+impl FlareModulation {
+    // The stage-1 TEXTUREFACTOR this frame: the authored colour, its alpha scaled by the
+    // time-of-day track, then 2x modulated by the weekday and moon-phase tables.
+    fn apply(&self, colour: Vec4, day_index: u64, moon_phase: f32, day_fraction: f32) -> Vec4 {
+        let mut out = colour;
+        if let Some(track) = &self.tod_alpha {
+            out.w *= track.sample(day_fraction);
+        }
+        if let Some(table) = self.day_of_week {
+            out *= Vec4::from_array(table[day_index as usize % table.len()]) * 2.0;
+        }
+        if let Some(table) = self.moon_phase {
+            out *= Vec4::from_array(table[moon_phase_frame(moon_phase)]) * 2.0;
+        }
+        out.clamp(Vec4::ZERO, Vec4::ONE)
+    }
 }
 
 // One drawable quad of the chain, in the units the shader consumes.
@@ -176,24 +227,53 @@ struct FlareElement {
     color: Vec4,
 }
 
-// This frame's world-space sun direction, or None while the flare is gated off (sun down or
-// no chain loaded). The pass applies occlusion and screen-edge clipping itself.
+// This frame's flare, or None while it is gated off (no chain for the body that is up). The pass
+// applies occlusion and screen-edge clipping itself.
 #[derive(Resource, Default, Clone, Copy)]
-pub struct LensFlareFrame(Option<Vec3>);
+pub struct LensFlareFrame(Option<FlaringBody>);
+
+#[derive(Clone, Copy)]
+struct FlaringBody {
+    body: CelestialBody,
+    direction: Vec3,
+    texture_factor: Vec4,
+}
 
 pub fn lens_flare_system(
     sky: Res<VanaSky>,
+    vana_clock: Res<kuluu_render_core::vana_time::VanaClock>,
     sheet: Res<LensFlareSheet>,
     mut frame: ResMut<LensFlareFrame>,
 ) {
-    let drawn = sky.sun_altitude > 0.0 && !sheet.elements.is_empty();
-    frame.0 = drawn.then_some(sky.sun_direction);
+    let body = if sky.sun_altitude > 0.0 {
+        Some((CelestialBody::Sun, sky.sun_direction))
+    } else if sky.moon_altitude > 0.0 {
+        Some((
+            CelestialBody::Moon,
+            kuluu_render_gfx::sun_moon::moon_direction(sky.hour),
+        ))
+    } else {
+        None
+    };
+    frame.0 = body.and_then(|(body, direction)| {
+        let chain = sheet.chain(body);
+        (!chain.elements.is_empty()).then(|| FlaringBody {
+            body,
+            direction,
+            texture_factor: chain.modulation.apply(
+                chain.texture_factor,
+                vana_day_index(&vana_clock),
+                sky.moon_phase,
+                sky.hour / 24.0,
+            ),
+        })
+    });
 }
 
 /// Each weather ships its own flare chain under `weat/<weather>/lf0x`: Selbina has six, from
 /// suny/lf01 (17 meshes) to clod/lf03 (26). The reference's sunny-weather frame draws exactly
 /// the 18 authored quads of suny/lf01, so the chain comes from the Sun-attached 0x39 generator
-/// in the active weather's directory.
+/// in the active weather's directory. The moon's chain comes from the Moon-attached one.
 ///
 /// The sheet and its texture resolve by name across the whole `weat` container, first match in
 /// file order, as the weather set's meshes and textures do (`ffxi_dat::weather::WeatSet`).
@@ -202,24 +282,51 @@ pub fn lens_flare_system(
 fn weather_lens_flare_sheet(
     dat_bytes: &[u8],
     weather: ffxi_dat::weather::WeatherTypeId,
+    body: CelestialBody,
 ) -> Option<(
     ffxi_dat::sprite_sheet::LensFlareSheet,
     ffxi_dat::particle_gen::LensFlareGeneratorDef,
 )> {
-    use ffxi_dat::particle_gen::LensFlareGeneratorDef;
+    use ffxi_dat::particle_gen::{AttachType, LensFlareGeneratorDef};
 
+    let attach = match body {
+        CelestialBody::Sun => AttachType::Sun,
+        CelestialBody::Moon => AttachType::Moon,
+    };
     let tree = ffxi_dat::chunk::walk_tree(dat_bytes);
     let set = ffxi_dat::weather::find_weat_set(&tree, weather)?;
     let generator = ffxi_dat::chunk::walk(&dat_bytes[set.dir.byte_span()])
         .filter_map(Result::ok)
         .filter(|c| ffxi_dat::ChunkKind::from_u8(c.kind) == Some(ffxi_dat::ChunkKind::Generator))
         .filter_map(|c| LensFlareGeneratorDef::parse(c.data).ok().flatten())
-        .find(|g| g.attach_type == ffxi_dat::particle_gen::AttachType::Sun)?;
+        .find(|g| g.attach_type == attach)?;
     let sheet = ffxi_dat::sprite_sheet::extract_lens_flare_sheet(
         &dat_bytes[set.weat.byte_span()],
         generator.sheet_id,
     )?;
     Some((sheet, generator))
+}
+
+// The alpha track the generator arms, from the weather directory first and then the whole `weat`
+// container, the order the celestial generators' tracks resolve in.
+fn weather_flare_alpha_track(
+    dat_bytes: &[u8],
+    weather: ffxi_dat::weather::WeatherTypeId,
+    name: [u8; 4],
+) -> Option<ffxi_dat::particle_gen::KeyFrameTrack> {
+    let tree = ffxi_dat::chunk::walk_tree(dat_bytes);
+    let set = ffxi_dat::weather::find_weat_set(&tree, weather)?;
+    [set.dir.byte_span(), set.weat.byte_span()]
+        .into_iter()
+        .find_map(|span| {
+            ffxi_dat::chunk::walk(&dat_bytes[span])
+                .filter_map(Result::ok)
+                .find(|c| {
+                    ffxi_dat::ChunkKind::from_u8(c.kind) == Some(ffxi_dat::ChunkKind::KeyFrame)
+                        && c.name == name
+                })
+                .map(|c| ffxi_dat::particle_gen::KeyFrameTrack::parse(c.data))
+        })
 }
 
 // Load the zone's lf0x lens-flare sprite sheet (per-quad anchors, extents, UV frames and
@@ -232,10 +339,6 @@ fn load_lens_flare_sheet(
     mut images: ResMut<Assets<Image>>,
     mut loaded: Local<Option<(Option<u32>, ffxi_dat::weather::WeatherTypeId)>>,
 ) {
-    use bevy::asset::RenderAssetUsages;
-    use bevy::image::ImageSampler;
-    use bevy::render::render_resource::{Extent3d, TextureDimension};
-
     let current = kuluu_render_core::snapshot::effective_zone_file_id(&scene_state.snapshot);
     let weather = zone_weather
         .active_weather_type()
@@ -248,16 +351,32 @@ fn load_lens_flare_sheet(
     };
     *loaded = Some((current, weather));
 
-    let sheet = current
+    let bytes = current
         .and_then(|file_id| dat_root.resolve(file_id).ok())
-        .and_then(|loc| std::fs::read(loc.path_under(&dat_root)).ok())
-        .and_then(|bytes| weather_lens_flare_sheet(&bytes, weather));
-
-    let Some((sheet, generator)) = sheet else {
-        *sheet_res = LensFlareSheet::default();
-        return;
+        .and_then(|loc| std::fs::read(loc.path_under(&dat_root)).ok());
+    let mut chain = |body| {
+        bytes
+            .as_deref()
+            .and_then(|bytes| load_flare_chain(bytes, weather, body, &mut images))
+            .unwrap_or_default()
     };
+    *sheet_res = LensFlareSheet {
+        sun: chain(CelestialBody::Sun),
+        moon: chain(CelestialBody::Moon),
+    };
+}
 
+fn load_flare_chain(
+    bytes: &[u8],
+    weather: ffxi_dat::weather::WeatherTypeId,
+    body: CelestialBody,
+    images: &mut Assets<Image>,
+) -> Option<FlareChain> {
+    use bevy::asset::RenderAssetUsages;
+    use bevy::image::ImageSampler;
+    use bevy::render::render_resource::{Extent3d, TextureDimension};
+
+    let (sheet, generator) = weather_lens_flare_sheet(bytes, weather, body)?;
     // Retail multiplies each quad by the screen-derived draw scale, so a quad with no extent
     // covers no pixels — the shipped chains are padded with them (20 of lf03's 26 meshes).
     // Dropping them here keeps the shader's `(uv - pos) / half` off a division by zero.
@@ -310,14 +429,22 @@ fn load_lens_flare_sheet(
         meshes = sheet.mesh_count,
         tex = format!("{}×{}", sheet.texture.width, sheet.texture.height),
         weather = %String::from_utf8_lossy(&weather),
-        "lens flare: loaded weather lf0x sheet"
+        ?body,
+        "lens flare: loaded weather flare sheet"
     );
 
-    *sheet_res = LensFlareSheet {
+    Some(FlareChain {
         elements,
         texture_factor: Vec4::from_array(generator.texture_factor),
+        modulation: FlareModulation {
+            day_of_week: generator.day_of_week_color,
+            moon_phase: generator.moon_phase_color,
+            tod_alpha: generator
+                .tod_alpha_track
+                .and_then(|name| weather_flare_alpha_track(bytes, weather, name)),
+        },
         texture: Some(images.add(image)),
-    };
+    })
 }
 
 // Render-world snapshot of the chain and this frame's sun, taken in ExtractSchedule.
@@ -325,7 +452,7 @@ fn load_lens_flare_sheet(
 struct LensFlarePassData {
     uniform: LensFlareUniform,
     texture: Option<AssetId<Image>>,
-    sun_dir: Option<Vec3>,
+    body_dir: Option<Vec3>,
     // Only the primary zone view carries the flare.
     operator_cam: Option<Entity>,
 }
@@ -337,12 +464,17 @@ fn extract_lens_flare(
     zone_cameras: Extract<Query<Entity, With<kuluu_render_gfx::weather::ZoneViewCamera>>>,
 ) {
     data.operator_cam = zone_cameras.iter().next();
-    data.sun_dir = frame.0;
-    data.texture = sheet.texture.as_ref().map(Handle::id);
+    data.body_dir = frame.0.map(|flare| flare.direction);
+    let Some(flare) = frame.0 else {
+        data.texture = None;
+        return;
+    };
+    let chain = sheet.chain(flare.body);
+    data.texture = chain.texture.as_ref().map(Handle::id);
     let u = &mut data.uniform;
-    u.texture_factor = sheet.texture_factor;
-    u.flare_params.x = sheet.elements.len() as f32;
-    for (i, e) in sheet.elements.iter().enumerate() {
+    u.texture_factor = flare.texture_factor;
+    u.flare_params.x = chain.elements.len() as f32;
+    for (i, e) in chain.elements.iter().enumerate() {
         u.offsets[i] = Vec4::new(e.offset, e.half.x, e.half.y, 0.0);
         u.centre[i] = e.centre.extend(0.0).extend(0.0);
         u.frame_uv[i] = e.frame_uv;
@@ -350,8 +482,8 @@ fn extract_lens_flare(
     }
 }
 
-// The sun's screen position in UV (y down) for one view, or None when it lies behind the eye.
-// The world point sits at the skybox radius so the flare lands on the drawn sun disc.
+// The flaring body's screen position in UV (y down) for one view, or None when it lies behind the
+// eye. The world point sits at the skybox radius so the flare lands on the drawn disc.
 fn sun_screen_uv(view: &ExtractedView, sun_dir: Vec3) -> Option<Vec2> {
     let eye = view.world_from_view.translation();
     let sun_world = eye + sun_dir * kuluu_render_gfx::sun_moon::SKY_RADIUS;
@@ -467,7 +599,7 @@ fn draw_lens_flare(
     mut ctx: RenderContext,
     mut pipe_state: Local<Option<((TextureFormat, bool), CachedRenderPipelineId)>>,
 ) {
-    let (Some(sun_dir), Some(texture)) = (data.sun_dir, data.texture) else {
+    let (Some(sun_dir), Some(texture)) = (data.body_dir, data.texture) else {
         return;
     };
     let (ev, target, depth, msaa, resolution_override) = view.into_inner();
@@ -764,7 +896,7 @@ mod tests {
             return;
         };
         let sheet = |weather: &[u8; 4]| {
-            super::weather_lens_flare_sheet(&bytes, *weather)
+            super::weather_lens_flare_sheet(&bytes, *weather, super::CelestialBody::Sun)
                 .map(|(sheet, _)| sheet)
                 .unwrap_or_else(|| panic!("{} has no flare", String::from_utf8_lossy(weather)))
         };
@@ -780,13 +912,35 @@ mod tests {
         let (upper, lower) = (&suny.quads[15], &suny.quads[16]);
         assert_eq!(upper.offset, lower.offset);
         assert_eq!((upper.uv.u0, upper.uv.u1), (lower.uv.u1, lower.uv.u0));
-        // The moon halo `molf` also links a 0x39 sheet in weat/fine; it must not win.
-        let (_, generator) = super::weather_lens_flare_sheet(&bytes, *b"fine").unwrap();
+        // The moon halo `molf` also links a 0x39 sheet in weat/fine; it must not win the sun's.
+        let (_, generator) =
+            super::weather_lens_flare_sheet(&bytes, *b"fine", super::CelestialBody::Sun).unwrap();
         assert_eq!(&generator.sheet_id, b"lf02");
         assert_eq!(
             generator.texture_factor,
             [128.0 / 255.0; 4],
             "TFACTOR 0x80808080"
+        );
+        // The reference's moon halo draw is two 640x360 quads at 1280x720, on the moon.
+        let (halo, generator) =
+            super::weather_lens_flare_sheet(&bytes, *b"fine", super::CelestialBody::Moon).unwrap();
+        assert_eq!(&generator.sheet_id, b"molf");
+        assert_eq!(halo.quads.len(), 2);
+        // Only the phases around full give the halo any alpha.
+        let phases = generator.moon_phase_color.expect("kas1 has a 0x4F table");
+        let lit: Vec<usize> = (0..phases.len()).filter(|&i| phases[i][3] > 0.0).collect();
+        assert_eq!(lit, [5, 6, 7]);
+        let modulation = super::FlareModulation {
+            moon_phase: Some(phases),
+            ..Default::default()
+        };
+        let authored = Vec4::from_array(generator.texture_factor);
+        assert_eq!(modulation.apply(authored, 0, 0.75, 0.0).w, 0.0, "half moon");
+        assert!(modulation.apply(authored, 0, 0.0, 0.0).w > 0.0, "full moon");
+        let track = generator.tod_alpha_track.expect("kas1 arms an alpha track");
+        assert!(
+            super::weather_flare_alpha_track(&bytes, *b"fine", track).is_some(),
+            "the track resolves in weat/fine"
         );
     }
 }

@@ -706,21 +706,19 @@
   {
    "family": "world-render",
    "scenario": "Selbina dusk (17:20-17:50) sky and scene brightness",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-3ac9",
-   "evidence": "artifacts/implement-9367-wg/manifest.json (bundle kuluu-next-3uul, 2026-12-02, lock server image 3177d4f6, game 30261102_0, reference pin 4cb22de1 baseline, Kuluu binary sha256 a626c108 built at a25397ab, --graphics-profile saved, Selbina setPos(46,1.04,-47.5,128,248)); s1730_*_sky.png, s1800_*_sky.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu's sky band is about 10-13% darker and less warm, and the scene is darker, at both dusk steps.",
+   "evidence": "docs/selbina-moon-flare-paired-implement-b978-w27-20261222.json; artifacts/implement-b978-w27/; ref pin 4cb22de1 game 30261102_0 baseline, Kuluu cd2a5071f, local slot 2 (synthetic provider, not LSB-produced behaviour), 2026-12-22",
+   "reason": "West view, HUD 17:20 and 17:50, matched pitch and focal: upper sky 0.996-1.004, cliff, ship, actor, pier and sea boxes 0.99-1.05 of the reference.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Selbina sky dome has no visible horizontal seam when the camera tilts up",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-3ac9",
-   "evidence": "artifacts/implement-9367-wg/manifest.json (bundle kuluu-next-3uul, 2026-12-02, lock server image 3177d4f6, game 30261102_0, reference pin 4cb22de1 baseline, Kuluu binary sha256 a626c108 built at a25397ab, --graphics-profile saved, Selbina setPos(46,1.04,-47.5,128,248)); s1800_*_sky.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows a hard seam across the full width about 90 px from the top at 1280x720. The reference shows only a faint top-left edge.",
+   "evidence": "docs/selbina-moon-flare-paired-implement-b978-w27-20261222.json; artifacts/implement-b978-w27/; ref pin 4cb22de1 game 30261102_0 baseline, Kuluu cd2a5071f, local slot 2 (synthetic provider, not LSB-produced behaviour), 2026-12-22",
+   "reason": "Kuluu shows the reference step at the same row and sign: -3.1/-3.3 at 17:20 and -2.5/-2.6 at 17:50 (rows 51-53 of 720). The old +15 level seam is gone.",
    "identity": "november"
   },
   {
@@ -1021,11 +1019,10 @@
   {
    "family": "world-render",
    "scenario": "Selbina night sky brightness at 19:00, 21:00, 00:00 and 03:00 Vana",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rq2o",
-   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
-   "reason_class": "needs-fix",
-   "reason": "Hue agrees but Kuluu is darker: 0.83, 0.78, 0.35 and 0.73 of the reference band mean. | w90 2026-12-03 re-trial at matched focal: 19:00-21:00 still darker (sky 0.77-0.89, sea 0.86-0.93); 00:00 and 03:00 not reproduced (0.92 and 1.04) (docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g7-sky-hours).",
+   "evidence": "docs/selbina-moon-flare-paired-implement-b978-w27-20261222.json; artifacts/implement-b978-w27/; ref pin 4cb22de1 game 30261102_0 baseline, Kuluu cd2a5071f, local slot 2 (synthetic provider, not LSB-produced behaviour), 2026-12-22",
+   "reason": "West view upper sky 0.98-1.06 and east view 0.95-1.05 of the reference at 19:00, 21:00, 00:00 and 03:00; 06:00, 09:00 and 12:00 stay 0.99-1.01.",
    "identity": "november"
   },
   {
@@ -1996,12 +1993,11 @@
   {
    "family": "world-render",
    "scenario": "Selbina sky and sea at 18:30-21:00 Vana are darker in Kuluu",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rq2o",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g7-sky-hours; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "evidence": "docs/selbina-moon-flare-paired-implement-b978-w27-20261222.json; artifacts/implement-b978-w27/; ref pin 4cb22de1 game 30261102_0 baseline, Kuluu cd2a5071f, local slot 2 (synthetic provider, not LSB-produced behaviour), 2026-12-22",
    "identity": "november",
-   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Kuluu/reference luminance at 18:30-21:00: upper sky 0.77-0.89, sea 0.86-0.93; hue agrees.",
-   "reason_class": "needs-fix"
+   "reason": "East view after the moon flare fix: upper sky 0.97 at 18:30 and 19:00, 0.99 at 20:00 and 20:30, 0.97 at 21:00; sea 0.98-1.00. Full-moon halo shows in both clients."
   },
   {
    "family": "world-render",
@@ -12141,13 +12137,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family adam (model 2925) (group 746): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-doubles-first-group-paired-observations-20261207-survey-131d-w300.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w300 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The Kuluu tortoise is gone by death6; the reference never drew it.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "status": "matched",
+   "evidence": "docs/death-held-gait-implement-b978-w29-20261222.json | artifacts/implement-b978-w29/adam_death",
+   "reason": "Paired on Kuluu 7fe9b6db2: the corpse loops wlk0 at the authored rate; the body and dimmed nameplate stay and then go together. The missing ground shadow is kuluu-next-w7r7.131."
   },
   {
    "family": "world-render",

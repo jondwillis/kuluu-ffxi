@@ -1,0 +1,32 @@
+{
+  "bead": "kuluu-next-zdd.108",
+  "date": "2026-12-22",
+  "reference": "pin 4cb22de, game 30261102_0, baseline profile, xi-trial, South Gustaberg; observer Trialkr, members Trialkk and Triallr, outsider Triallk",
+  "method": "reference_packet_tap 0x028 payloads for message ids, reference chat_log for modes, matched by line text and order; damage proc from an Enfire effect on each player and on the monster; artifacts/implement-b978-w21/ref-party-chat-log.txt for the drain lines",
+  "columns": "self = observer, member = party member, outsider = not in the party, mob = monster",
+  "main_message_modes": [
+    {"message": 1, "line": "hits", "modes": {"self>mob": 20, "member>mob": 25, "outsider>mob": 40, "mob>self": 28, "mob>member": 32, "mob>outsider": 40}},
+    {"message": 67, "line": "critical hit", "modes": {"self>mob": 20, "member>mob": 25, "outsider>mob": 40, "mob>self": 28, "mob>member": 32, "mob>outsider": 40}},
+    {"message": 15, "line": "misses", "modes": {"self>mob": 21, "member>mob": 26, "outsider>mob": 41, "mob>self": 29, "mob>member": 33, "mob>outsider": 41}},
+    {"message": 70, "line": "parries", "modes": {"mob>outsider": 41}},
+    {"message": 43, "line": "readies", "modes": {"mob>self": 100, "mob>member": 105, "mob>outsider": 110}},
+    {"message": 185, "line": "uses S. X takes N", "modes": {"mob>self": 28, "mob>member": 32, "mob>outsider": 40}},
+    {"message": 188, "line": "uses S, but misses X", "modes": {"mob>member": 109, "mob>outsider": 114}},
+    {"message": 242, "line": "uses S. X is STATUS", "modes": {"mob>self": 102, "mob>member": 107, "mob>outsider": 112}}
+  ],
+  "additional_effect_modes": [
+    {"add_effect_message": 229, "line": "Additional effect: X takes N additional points of damage", "modes": {"self>mob": 20, "member>mob": 25, "outsider>mob": 40, "mob>self": 28, "mob>member": 32, "mob>outsider": 40}},
+    {"add_effect_message": 162, "line": "Additional effect: N MP drained from X", "modes": {"member>mob": 34, "outsider>mob": 42}, "note": "The member drain lines come from the earlier session's chat log, without a packet; the id is that of the identical outsider text."}
+  ],
+  "not_observed": ["message 188 on self", "a resisted damage skill", "drain form on self or from a monster", "a status-form additional effect"],
+  "window2_row94": {
+    "kuluu": "kuluu-chatfix (branch implement-b978-c1 commit 066ace0e7), --timing, Multi-window set to Vertical in Config, log2_resize_time 27, log2_max_lines 10, chat_filter_say 2",
+    "setup": "one held say line, then 12 shout lines 1.5 s apart, both routed to Window 2",
+    "frames": "artifacts/implement-b978-w21/W2s_*.png with times in W2s.json",
+    "rows_under_pin": 9,
+    "rows_after_pin": 10,
+    "first_row_lost_s": "42.9 to 44.4 after the last line",
+    "next_rows_lost_s": [74.5, 106.2, 136.4],
+    "other_observation": "When every line is a held say line (W2v run), the first row was lost about 56 to 58 s after the last line and a bordered block of four rows showed at the top for a time. The reference has no all-held flood observation."
+  }
+}

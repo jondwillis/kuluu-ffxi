@@ -148,6 +148,13 @@ const MSG_UNABLE_TO_SEE: u16 = 5;
 const MSG_CANNOT_SEE: u16 = 217;
 /// "<caster> uses <skill>, but misses <target>."
 const MSG_SKILL_MISS: u16 = 188;
+/// "<target> parries <caster>'s attack with <weapon>."
+const MSG_PARRIES: u16 = 70;
+/// "Additional effect: <target> takes N additional points of damage.", which
+/// takes the mode of the hit it follows.
+const MSG_ADDITIONAL_DAMAGE: u16 = 229;
+/// "Additional effect: N MP drained from <target>."
+const MSG_ADDITIONAL_MP_DRAIN: u16 = 162;
 /// "<caster> casts <spell>. <target> resists the spell."
 const MSG_RESIST: u16 = 85;
 /// "<target> recovers N MP."
@@ -360,6 +367,13 @@ const NPC_STATUS_EFFECT_MODE: u8 = 112;
 /// (docs/monster-skill-chat-modes-implement-b978-w21-20261222.json).
 const READIES_AT_PARTY_MODE: u8 = 105;
 const STATUS_ON_PARTY_MODE: u8 = 107;
+/// A monster skill's miss line on a party member and on an outsider, and the
+/// MP drain effect of a party member's and an outsider's hit
+/// (docs/additional-effect-chat-modes-implement-b978-w21-20261222.json).
+const SKILL_MISS_ON_PARTY_MODE: u8 = 109;
+const SKILL_MISS_ON_OTHER_MODE: u8 = 114;
+const PARTY_MP_DRAIN_MODE: u8 = 34;
+const OTHER_MP_DRAIN_MODE: u8 = 42;
 /// A skill's status line on the player.
 const STATUS_ON_SELF_MODE: u8 = 102;
 /// A status gain on anyone but the player.
@@ -497,7 +511,7 @@ const fn row(
 
 const MODE_TABLE: &[ModeRow] = &[
     row(
-        &[MSG_HIT, MSG_CRITICAL_HIT],
+        &[MSG_HIT, MSG_CRITICAL_HIT, MSG_ADDITIONAL_DAMAGE],
         [28, 40, 20],
         ModeGate::KnownKinds,
     ),
@@ -519,7 +533,11 @@ const MODE_TABLE: &[ModeRow] = &[
         [31, 43, 23],
         ModeGate::Anyone,
     ),
-    row(&[MSG_SKILL_MISS], [104, 114, 114], ModeGate::OutsiderPc),
+    row(
+        &[MSG_SKILL_MISS],
+        [104, SKILL_MISS_ON_OTHER_MODE, SKILL_MISS_ON_OTHER_MODE],
+        ModeGate::OutsiderPc,
+    ),
     row(&MSG_USES_ABILITY, [101, 111, 101], ModeGate::OutsiderPc),
     row(
         &[MSG_USES_ABILITY_ON],
@@ -657,7 +675,8 @@ pub(super) fn battle_log_mode(
             return Some(mode);
         }
     }
-    if unrelated && !caster_ally && !party.is_ally(target) {
+    let outsiders = unrelated && !caster_ally && !party.is_ally(target);
+    if outsiders {
         let third_party = matches!(
             third_party_relation(kinds),
             Some(ActorRelation::Npc | ActorRelation::MonsterOnOther)
@@ -720,10 +739,28 @@ pub(super) fn battle_log_mode(
         MSG_STATUS_NO_LONGER | MSG_STATUS_WEARS_OFF => return Some(191),
         _ => {}
     }
+    let relation = third_party_relation(kinds);
+    let monster_on_outsider = outsiders && relation == Some(ActorRelation::MonsterOnOther);
     if !on_self && !by_self {
-        let party_mode = match message_num {
-            MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE if caster_in_party => Some(25),
-            MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE if target_in_party => Some(32),
+        let observed = match message_num {
+            MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE | MSG_ADDITIONAL_DAMAGE
+                if caster_in_party =>
+            {
+                Some(25)
+            }
+            MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE | MSG_ADDITIONAL_DAMAGE
+                if target_in_party =>
+            {
+                Some(32)
+            }
+            MSG_ADDITIONAL_MP_DRAIN if caster_in_party => Some(PARTY_MP_DRAIN_MODE),
+            MSG_ADDITIONAL_MP_DRAIN if outsiders && relation == Some(ActorRelation::OtherPc) => {
+                Some(OTHER_MP_DRAIN_MODE)
+            }
+            MSG_SKILL_DAMAGE if monster_on_outsider => Some(THIRD_PARTY_HIT_MODE),
+            MSG_PARRIES if monster_on_outsider => Some(THIRD_PARTY_MISS_MODE),
+            MSG_SKILL_MISS if monster_on_outsider => Some(SKILL_MISS_ON_OTHER_MODE),
+            MSG_SKILL_MISS if target_in_party && !caster_in_party => Some(SKILL_MISS_ON_PARTY_MODE),
             MSG_SKILL_DAMAGE | MSG_SKILL_DAMAGE_SECONDARY
                 if target_in_party && !caster_in_party =>
             {
@@ -741,8 +778,8 @@ pub(super) fn battle_log_mode(
             }
             _ => None,
         };
-        if party_mode.is_some() {
-            return party_mode;
+        if observed.is_some() {
+            return observed;
         }
     }
     table_mode(message_num, caster, target, self_id, party, kinds)
@@ -1308,6 +1345,52 @@ mod tests {
         assert_eq!(own.relation, None);
     }
 
+    /// docs/additional-effect-chat-modes-implement-b978-w21-20261222.json: the
+    /// modes of (player, member, outsider) hitting a monster, then of the
+    /// monster hitting each of them. None is a case that was not observed.
+    #[test]
+    fn additional_effects_and_monster_skills_take_the_observed_modes() {
+        const STRANGER: u32 = 21;
+        type Modes = [Option<u8>; 3];
+        let mut party = PartyRoster::default();
+        party.replace([(ME, 0), (ALLY, 0)], ME);
+        let cases: [(u16, Modes, Modes); 5] = [
+            (
+                229,
+                [Some(20), Some(25), Some(40)],
+                [Some(28), Some(32), Some(40)],
+            ),
+            (162, [None, Some(34), Some(42)], [None, None, None]),
+            (
+                185,
+                [Some(20), None, Some(40)],
+                [Some(28), Some(32), Some(40)],
+            ),
+            (
+                188,
+                [Some(114), None, Some(114)],
+                [Some(104), Some(109), Some(114)],
+            ),
+            (70, [None, None, None], [None, None, Some(41)]),
+        ];
+        for (message, hitting, hit) in cases {
+            for (index, who) in [ME, ALLY, STRANGER].into_iter().enumerate() {
+                let by_pc = kinds(EntityKind::Pc, EntityKind::Mob);
+                let by_mob = kinds(EntityKind::Mob, EntityKind::Pc);
+                assert_eq!(
+                    battle_log_mode(message, who, MOB, ME, &party, by_pc),
+                    hitting[index],
+                    "{message} from {who}"
+                );
+                assert_eq!(
+                    battle_log_mode(message, MOB, who, ME, &party, by_mob),
+                    hit[index],
+                    "{message} on {who}"
+                );
+            }
+        }
+    }
+
     /// docs/font-colors-reference-mode-table-implement-1462-w12-20261222.json,
     /// one row for each case: message, you affected, two outside characters,
     /// you acting on an outside character.
@@ -1361,7 +1444,7 @@ mod tests {
         const STRANGER: u32 = 21;
         let mut party = PartyRoster::default();
         party.replace([(ME, 0), (ALLY, 0)], ME);
-        for message in [25, 100, 188, 85, 230, 236] {
+        for message in [25, 100, 85, 230, 236] {
             assert_eq!(
                 battle_log_mode(message, MOB, STRANGER, ME, &party, Some(EntityKind::Mob)),
                 (message == 25).then_some(43),
