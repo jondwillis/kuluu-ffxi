@@ -633,6 +633,31 @@ fn a_popup_draws_in_the_name_pass_behind_the_name_at_its_depth() {
     let sort_depth = (placed.translation - cam.translation).dot(forward) + quad.sort_behind;
     let anchor_depth = (anchor - cam.translation).dot(forward);
     assert!(sort_depth > anchor_depth, "{sort_depth} vs {anchor_depth}");
+    // Drawn in front of the actor, so its own head does not hide the number.
+    let quad_depth = (placed.translation - cam.translation).dot(forward);
+    assert!(
+        (anchor_depth - quad_depth - POPUP_NEARER).abs() < 1e-3,
+        "{quad_depth} vs {anchor_depth}"
+    );
+}
+
+#[test]
+fn the_pull_toward_the_camera_clears_a_head_and_not_a_tree() {
+    let (depth, anchor_depth) = (4.1_f32, 4.0_f32);
+    let pull = popup_pull(depth, anchor_depth);
+    let drawn = depth * pull;
+    assert!(drawn < anchor_depth - 0.4, "in front of the head: {drawn}");
+    assert!(drawn > anchor_depth - 1.5, "behind a near tree: {drawn}");
+    // The same factor on place and size keeps both on the screen.
+    let (offset, size) = (0.7_f32, 0.3_f32);
+    assert!((offset * pull / drawn - offset / depth).abs() < 1e-6);
+    assert!((size * pull / drawn - size / depth).abs() < 1e-6);
+}
+
+#[test]
+fn the_pull_never_crosses_the_eye_or_pushes_a_popup_away() {
+    assert!(popup_pull(0.6, 0.6) * 0.6 > 0.0);
+    assert_eq!(popup_pull(0.3, 0.3), 1.0);
 }
 
 #[test]
