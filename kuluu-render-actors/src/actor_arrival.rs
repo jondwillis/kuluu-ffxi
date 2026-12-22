@@ -394,7 +394,7 @@ fn start_routine_colour_fade(
         (
             Entity,
             &FfxiRenderRoot,
-            Has<RoutineActorColour>,
+            Option<&RoutineActorColour>,
             Option<&ActorVisibility>,
         ),
         Without<WholeActorFade>,
@@ -402,7 +402,8 @@ fn start_routine_colour_fade(
     children: Query<&Children>,
     parts: Query<(), (With<FfxiActorMeshChild>, With<FfxiInstanceSlot>)>,
 ) {
-    for (wire, root, coloured, visibility) in &actors {
+    for (wire, root, colour, visibility) in &actors {
+        let coloured = colour.is_some_and(|colour| !colour.settled_unchanged());
         if !coloured && !visibility.is_some_and(|v| v.translucent()) {
             continue;
         }
@@ -546,7 +547,8 @@ fn tick_whole_actor_fade(
             fade.elapsed += time.delta_secs();
         }
         let translucent = visibility.is_some_and(|v| v.translucent());
-        if fade.kind == WholeActorFadeKind::Routine && colour.is_none() && !translucent {
+        let unchanged = colour.is_none_or(RoutineActorColour::settled_unchanged);
+        if fade.kind == WholeActorFadeKind::Routine && unchanged && !translucent {
             commands.entity(wire).remove::<WholeActorFade>();
             continue;
         }
