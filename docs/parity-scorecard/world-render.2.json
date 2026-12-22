@@ -10677,6 +10677,16 @@
    "bead": "kuluu-next-f6s0.20.41",
    "evidence": "Paired on local LSB slot 3, Kuluu 20c10a67e (implement-b978-w40), pinned November reference, game 30261102_0; artifacts/implement-b978-w40/q/zitah_portal_quad_pair.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Stone (BLM 99) on a monster: ground puff after the hit",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps a white puff on the ground under the target for over 1 s; Kuluu shows only faint arcs. exp0 and exp1 agree in age, scale, colour, alpha and position, so the difference starts after element state. The tumbling rocks (sto0) agree.",
+   "bead": "kuluu-next-dwfc.18",
+   "evidence": "artifacts/implement-b978-w36/stone/stone2.jpg, meas_stone.json | Kuluu 990877cc9, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, pin 4cb22de baseline, game 30261102_0.",
+   "identity": "november"
   }
  ]
 }

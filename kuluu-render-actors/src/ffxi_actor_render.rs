@@ -2729,6 +2729,11 @@ impl FfxiRenderActor {
         )
     }
 
+    /// Whether the draw motion has finished and the weapons are out.
+    pub fn weapons_fully_drawn(&self) -> bool {
+        matches!(self.engage, EngageMachine::Engaged)
+    }
+
     /// Whether a corpse of this model has no `cor?` clip to hold, so a rebuild at death draws
     /// no body.
     pub fn lacks_corpse_clip(&self) -> bool {
@@ -19043,6 +19048,7 @@ pub mod test_support;
 pub use test_support::{
     advance_actor_pose_standalone_locked, render_actor_for_test,
     render_actor_with_routines_for_test, render_actor_with_skeleton_clips,
+    set_weapon_effects_for_test,
 };
 
 #[cfg(test)]

@@ -39,8 +39,8 @@
    "scenario": "Help Desk: support request list",
    "status": "different",
    "bead": "kuluu-next-zdd.107",
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
-   "reason": "Reference: requests 2-4 open their own question and answer pages. Escape on the request list keeps the list open with the cursor on Return; Enter on Return leaves to the Help Desk menu. Kuluu: Escape closed the whole menu stack (menu_stack depth 3 reference, 0 Kuluu) and requests 2-4 are inert. List rows and order match.",
+   "evidence": "artifacts/implement-b978-w40/recheck30/sheet-hd.png; reference half: docs/help-desk-paired-observations-20261201.json",
+   "reason": "List rows and order match. Escape now pops one level to the Help Desk menu (no longer closes the whole stack); the reference keeps the list open with the cursor on Return. Requests 2-4 are still inert (help_desk_pages.rs maps them ReadOnly). (Kuluu 28a15b787, 2026-12-22, Kuluu alone against the stored reference half, implement-b978-w40.)",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -95,10 +95,10 @@
    "scenario": "Help Desk: support tree Escape and Return depth",
    "status": "different",
    "bead": "kuluu-next-zdd.107",
-   "evidence": "docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1) r50-r55",
+   "evidence": "artifacts/implement-b978-w40/recheck30/sheet-hd.png; reference half: docs/help-desk-paired-observations-20261201.json r50-r55",
    "reason_class": "needs-fix",
    "identity": "november",
-   "reason": "Reference: Escape inside the support tree moves the cursor to Return; Enter on Return leaves the whole tree to the Help Desk menu in one step. Kuluu: Escape pops one level."
+   "reason": "Still differs on 28a15b787: Escape on the support list pops to the Help Desk menu; the reference moves the cursor to Return, and Enter on Return leaves the whole tree in one step. (Kuluu 28a15b787, 2026-12-22, Kuluu alone against the stored reference half, implement-b978-w40.)"
   },
   {
    "family": "help-desk",

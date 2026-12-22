@@ -37,6 +37,7 @@ Source:
 - Run `python3 scripts/ci_gate.py --for-diff`. Run its wasm and protocol commands. Your crate Clippy above stands in for its workspace Clippy line.
   It adds the wasm viewer build when a crate in that build's dependency closure changed.
   A change to `kuluu-snapshot` layout bumps `PROTOCOL_VERSION`; the coordinator renumbers when two branches bump it.
+  After such a change, run `cargo.py test -p kuluu-snapshot -p kuluu-session --lib` without a filter. A filter skips the field, byte, and legacy-message pins.
 - Run `python3 scripts/check-source-shape.py` before you commit. Follow `docs/comment-policy.md` for comments.
 
 Waits:

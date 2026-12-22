@@ -6,6 +6,8 @@
 //!
 //! * The main hand's weapon DAT names `!w01` (drawn), `!w02` (sheathed) and `!w00` (fade). The
 //!   sub hand uses `!w11` and `!w12`.
+//! * The draw routine starts when the draw motion has finished, with the blade already out: the
+//!   reference shows its flash only then. The sheathe routine starts with the sheathe.
 //! * Each hand keeps one armed flag. A draw starts the routine only when the hand is armed and
 //!   Weapon Effect is ON, and clears the flag either way. A sheathe starts the sheathe routine
 //!   when the hand is not armed, and arms it again.
@@ -13,13 +15,18 @@
 //!   again shows nothing until the next draw.
 //! * The setting belongs to the observer, so it gates every actor's weapon.
 //!
+//! The routines carry their model's root, so the model rebuild that follows a weapon swap,
+//! unequip or look change ends them with their loops, and a rebuilt model that is still drawn
+//! starts them again. Despawn and zone change end them with the owner.
+//!
 //! [`WeaponEffectPlugin`] owns these routines. The engage machine keeps the draw and sheathe
 //! motion and sounds. Omit the plugin and drawing a weapon plays only those.
 
 use bevy::prelude::*;
 
 use crate::scheduler_runtime::{
-    enqueue_routine, ActionTarget, ActiveScheduler, ActiveSchedulers, RoutineLookup,
+    enqueue_routine, tick_active_schedulers, ActionTarget, ActiveScheduler, ActiveSchedulers,
+    RoutineLookup,
 };
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderActor;
 pub use kuluu_render_actors::weapon_routines::{
@@ -107,7 +114,9 @@ impl Plugin for WeaponEffectPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(
             Update,
-            run_weapon_effects.after(kuluu_render_actors::ffxi_actor_render::tick_live_ffxi_actors),
+            run_weapon_effects
+                .after(kuluu_render_actors::ffxi_actor_render::tick_live_ffxi_actors)
+                .before(tick_active_schedulers),
         );
     }
 }
@@ -134,14 +143,8 @@ fn run_weapon_effects(
             continue;
         }
         let owner = parent.parent();
-        let drawn = actor.weapons_drawn();
+        let drawn = actor.weapons_fully_drawn();
         let Some(mut state) = state else {
-            // A new model replaces the old one's loop with its own state.
-            if let Ok(mut active) = scheds.get_mut(owner) {
-                for hand in [WeaponHand::Main, WeaponHand::Sub] {
-                    active.remove_routine_named(&hand.draw_routine());
-                }
-            }
             commands.entity(entity).insert(WeaponEffectState::default());
             continue;
         };
@@ -170,7 +173,8 @@ fn run_weapon_effects(
             let Some(routine) = hand_routine(routines, &name) else {
                 continue;
             };
-            enqueue_routine(&mut commands, owner, routine.with_target(Some(owner)));
+            let routine = routine.with_target(Some(owner)).with_model_root(entity);
+            enqueue_routine(&mut commands, owner, routine);
             commands
                 .entity(owner)
                 .try_insert_if_new(actor.action_assets().clone())
@@ -178,6 +182,10 @@ fn run_weapon_effects(
         }
     }
 }
+
+#[cfg(test)]
+#[path = "weapon_effect/plugin_tests.rs"]
+mod plugin_tests;
 
 #[cfg(test)]
 mod tests {

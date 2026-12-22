@@ -611,11 +611,9 @@
   {
    "family": "map",
    "scenario": "Full Map Markers lists no party member who is on another map region of the same zone",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference lists and draws no member on another map region; Kuluu main 20c10a67e lists and draws it (both directions). Owner: party_pins in kuluu-render-windows/src/hud/map_party_markers.rs filters by zone only.",
+   "status": "matched",
    "bead": "kuluu-next-rvly.32",
-   "evidence": "docs/full-map-party-cases-paired-observations-implement-b978-w40-20261222.json; artifacts/implement-b978-w40/p/case1_other_region.png",
+   "evidence": "Paired 2026-12-22 (implement-b978-w40): Kuluu 28a15b787 and reference (november), local slot 4, Tavnazian Safehold, !pos 0 -23 30 26 (map 2) and !pos 0 -2 -8 26 (map 3), both directions plus same-map controls; artifacts/implement-b978-w40/live29/b.png, artifacts/implement-b978-w40/live29/c.png, artifacts/implement-b978-w40/live29/i.png, artifacts/implement-b978-w40/live29/j.png",
    "identity": "november"
   },
   {

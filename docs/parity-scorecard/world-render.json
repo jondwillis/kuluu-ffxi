@@ -1666,12 +1666,11 @@
   {
    "family": "world-render",
    "scenario": "Clarion Call (BRD 99): flash and rings",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.17",
-   "evidence": "artifacts/implement-b978-w36/points/clarion_h0_c163.jpg, clarion_h64_c163.jpg, meas_clarM.json | Kuluu c0b240933, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, matched camera and focal, pin 4cb22de baseline, game 30261102_0.",
-   "reason": "Side orbs, rings and wavy line now agree in place, spread and order at caster headings 0 and 64 (agc1 and aar2 offsets equal to 0.001 yalm at radius 1.11). Remaining: the first burst is a solid white-gold flash in the reference and a pink-white core with visible rays in Kuluu, and the orb flashes are dimmer.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w36/flare/clarion_matched_aligned.jpg, clarion_before_census.json | Kuluu 990877cc9, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, matched camera and focal, pin 4cb22de baseline, game 30261102_0.",
+   "reason": "Frames aligned on the flash peak agree: the first burst is a solid white-gold flash, and the orb flashes, rings, motes and wavy line agree in colour, brightness, place and order. Peak centre brightness 169 reference, 171 Kuluu. Kuluu starts about 0.18 s earlier in this cast. The held arms-out caster pose is outside this row (kuluu-next-8sqm).",
+   "identity": "november"
   },
   {
    "family": "world-render",
