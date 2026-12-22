@@ -1,0 +1,428 @@
+//! Teleport-point markers on the Full Map: the 0xF6xx records of the zone
+//! marker table.
+//!
+//! The reference lists the records of the shown zone and map and draws an icon
+//! for each observed category. Icons fade in after the open and pulse in alpha.
+//! Only a Waypoint changes with its registration bit: unregistered ones are
+//! pale and translucent
+//! (docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json,
+//! docs/map-teleport-markers-registered-state-survey-7861-w7-20261213.json).
+//! The icons are Kuluu's own shapes. The pulse and fade periods are not
+//! measured.
+
+use std::path::PathBuf;
+
+use bevy::prelude::*;
+use bevy::ui::UiTransform;
+use ffxi_dat::map_marker::{MapMarker, MapMarkerTable, MAP_MARKER_FILE_ID};
+use kuluu_snapshot::MapMarkerMasks;
+
+use kuluu_render_core::components::InGameEntity;
+use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_ui::input_mode::InputMode;
+
+use crate::hud::map_screen::{map_open, MapScreenOverlayLayer, MapScreenState, MapView};
+use crate::hud::style::pt;
+use crate::minimap::retail::{CurrentMapCell, MapCalibration, MapOwnership, MinimapDatRoot};
+
+const ICON_BOX: f32 = 12.0;
+const FADE_IN_SECS: f32 = 2.0;
+const PULSE_SECS: f32 = 1.6;
+const PULSE_FLOOR: f32 = 0.35;
+const UNREGISTERED_ALPHA: f32 = 0.45;
+
+const BLUE: Color = Color::srgb_u8(62, 156, 224);
+const DEEP_BLUE: Color = Color::srgb_u8(34, 84, 150);
+const PALE_BLUE: Color = Color::srgb_u8(176, 208, 232);
+const GREY: Color = Color::srgb_u8(176, 176, 172);
+const DARK: Color = Color::srgb_u8(28, 30, 40);
+const PAGE: Color = Color::srgb_u8(232, 222, 196);
+const CLEAR: Color = Color::NONE;
+
+const HOME_POINT: u16 = 0;
+const TELEPOINT: u16 = 1;
+const SURVIVAL_GUIDE: u16 = 2;
+const WAYPOINT: u16 = 3;
+const ATMOS: u16 = 6;
+const ATMOS_S: u16 = 9;
+const ESCHAN_PORTAL: u16 = 10;
+const ETHEREAL_INGRESS: u16 = 11;
+
+/// One rectangle of an icon, in points inside its [`ICON_BOX`].
+#[derive(Debug, Clone, Copy)]
+struct Part {
+    left: f32,
+    top: f32,
+    width: f32,
+    height: f32,
+    /// Corner radius as a share of the box; 0 is square, 50 is round.
+    radius: f32,
+    turn: f32,
+    fill: Color,
+    edge: Color,
+    edge_width: f32,
+}
+
+const fn part(left: f32, top: f32, width: f32, height: f32, fill: Color) -> Part {
+    Part {
+        left,
+        top,
+        width,
+        height,
+        radius: 0.0,
+        turn: 0.0,
+        fill,
+        edge: CLEAR,
+        edge_width: 0.0,
+    }
+}
+
+impl Part {
+    const fn round(mut self, radius: f32) -> Self {
+        self.radius = radius;
+        self
+    }
+
+    const fn turned(mut self, turn: f32) -> Self {
+        self.turn = turn;
+        self
+    }
+
+    const fn edged(mut self, edge: Color, width: f32) -> Self {
+        self.edge = edge;
+        self.edge_width = width;
+        self
+    }
+}
+
+/// A crystal: a tall hexagon-like pill with a lighter core.
+const fn crystal(body: Color, core: Color) -> [Part; 2] {
+    [
+        part(3.0, 0.0, 6.0, 12.0, body).round(50.0).edged(DARK, 1.0),
+        part(5.0, 2.0, 2.0, 8.0, core).round(50.0),
+    ]
+}
+
+const HOME_POINT_ICON: [Part; 2] = crystal(BLUE, PALE_BLUE);
+const TELEPOINT_ICON: [Part; 2] = crystal(PALE_BLUE, PAGE);
+const SURVIVAL_GUIDE_ICON: [Part; 3] = [
+    part(0.0, 3.0, 6.0, 7.0, PAGE).edged(DARK, 1.0),
+    part(6.0, 3.0, 6.0, 7.0, PAGE).edged(DARK, 1.0),
+    part(5.5, 3.0, 1.0, 8.0, DARK),
+];
+const WAYPOINT_ICON: [Part; 2] = [
+    part(2.0, 2.0, 8.0, 8.0, BLUE)
+        .turned(std::f32::consts::FRAC_PI_4)
+        .edged(DARK, 1.0),
+    part(4.5, 4.5, 3.0, 3.0, PALE_BLUE).round(50.0),
+];
+const ATMOS_ICON: [Part; 2] = [
+    part(3.0, 0.0, 6.0, 5.0, GREY).edged(DARK, 1.0),
+    part(1.5, 4.0, 9.0, 8.0, GREY).round(35.0).edged(DARK, 1.0),
+];
+const ESCHAN_ICON: [Part; 2] = [
+    part(1.5, 1.5, 9.0, 9.0, DEEP_BLUE)
+        .round(50.0)
+        .edged(BLUE, 2.0),
+    part(5.0, 0.0, 2.0, 12.0, PALE_BLUE).round(50.0),
+];
+const ETHEREAL_ICON: [Part; 2] = [
+    part(1.0, 1.0, 10.0, 10.0, CLEAR)
+        .round(50.0)
+        .edged(DEEP_BLUE, 2.5),
+    part(4.0, 4.0, 4.0, 4.0, BLUE).round(50.0),
+];
+
+/// The icon of a category; `None` for a category the reference was not seen to
+/// draw on the Full Map.
+fn icon(category: u16) -> Option<&'static [Part]> {
+    match category {
+        HOME_POINT => Some(&HOME_POINT_ICON),
+        TELEPOINT => Some(&TELEPOINT_ICON),
+        SURVIVAL_GUIDE => Some(&SURVIVAL_GUIDE_ICON),
+        WAYPOINT => Some(&WAYPOINT_ICON),
+        ATMOS | ATMOS_S => Some(&ATMOS_ICON),
+        ESCHAN_PORTAL => Some(&ESCHAN_ICON),
+        ETHEREAL_INGRESS => Some(&ETHEREAL_ICON),
+        _ => None,
+    }
+}
+
+/// Whether the icon draws as registered. The masks read as all clear until the
+/// reply arrives.
+fn draws_registered(marker: &MapMarker, masks: Option<&MapMarkerMasks>) -> bool {
+    marker.category != WAYPOINT
+        || masks.is_some_and(|m| m.registered(WAYPOINT, u16::from(marker.registration_bit)))
+}
+
+/// The icon alpha `since` seconds after the open.
+fn icon_alpha(since: f32, registered: bool) -> f32 {
+    let fade = (since / FADE_IN_SECS).clamp(0.0, 1.0);
+    let wave = 0.5 + 0.5 * (since * std::f32::consts::TAU / PULSE_SECS).cos();
+    let pulse = PULSE_FLOOR + (1.0 - PULSE_FLOOR) * wave;
+    let state = if registered { 1.0 } else { UNREGISTERED_ALPHA };
+    fade * pulse * state
+}
+
+/// The marker's Bevy world position; the game's Z axis points the other way.
+fn world(marker: &MapMarker) -> Vec3 {
+    Vec3::new(marker.position[0], 0.0, -marker.position[1])
+}
+
+pub struct MapTeleportMarkerPlugin;
+
+impl Plugin for MapTeleportMarkerPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<TeleportMarkers>().add_systems(
+            Update,
+            (list_teleport_markers, draw_teleport_markers)
+                .chain()
+                .after(crate::hud::map_screen::reset_map_screen_on_open),
+        );
+    }
+}
+
+/// The records of the map now shown.
+#[derive(Resource, Default)]
+struct TeleportMarkers {
+    table: Option<(PathBuf, MapMarkerTable)>,
+    /// The zone and sub map the list was built for.
+    map: Option<(u16, u8)>,
+    shown: Vec<MapMarker>,
+    opened_at: f32,
+}
+
+fn list_teleport_markers(
+    mode: Res<InputMode>,
+    state: Res<MapScreenState>,
+    scene: Res<SceneState>,
+    cell: Option<Res<CurrentMapCell>>,
+    ownership: Option<Res<MapOwnership>>,
+    dat_root: Option<Res<MinimapDatRoot>>,
+    calib: Option<ResMut<MapCalibration>>,
+    time: Res<Time>,
+    mut markers: ResMut<TeleportMarkers>,
+    mut was_open: Local<bool>,
+) {
+    let open = map_open(&mode);
+    if open && !*was_open {
+        markers.opened_at = time.elapsed_secs();
+    }
+    *was_open = open;
+    let root = dat_root.as_ref().and_then(|d| d.0.as_ref());
+    let live_zone = scene.snapshot.zone_id.unwrap_or(0);
+    let viewed = state.viewed_override(live_zone);
+    // A live map the player does not own draws the NO MAP stamp alone.
+    let no_map = viewed.is_none() && ownership.is_some_and(|o| o.no_map) && !state.event_view;
+    let map = match (open && !state.route_chart && !no_map, root, viewed) {
+        (false, ..) | (_, None, _) => None,
+        (_, Some(root), Some((zone, index))) => calib
+            .and_then(|mut c| c.ensure_dll(root.root()))
+            .and_then(|dll| dll.zone_maps(zone).get(usize::from(index)).copied())
+            .map(|record| (zone, record.sub_zone_id)),
+        (_, Some(_), None) => Some((
+            live_zone,
+            cell.as_ref()
+                .and_then(|c| c.record)
+                .map_or(0, |record| record.sub_zone_id),
+        )),
+    };
+    if map == markers.map {
+        return;
+    }
+    markers.map = map;
+    markers.shown.clear();
+    let (Some((zone, sub_map)), Some(root)) = (map, root) else {
+        return;
+    };
+    if markers
+        .table
+        .as_ref()
+        .is_none_or(|(path, _)| path != root.root())
+    {
+        markers.table = root
+            .resolve(MAP_MARKER_FILE_ID)
+            .ok()
+            .map(|location| location.path_under(root))
+            .and_then(|path| std::fs::read(path).ok())
+            .and_then(|bytes| MapMarkerTable::parse(&bytes))
+            .map(|table| (root.root().to_path_buf(), table));
+    }
+    let shown = markers.table.as_ref().map(|(_, table)| {
+        table
+            .in_map(zone, sub_map)
+            .filter(|m| icon(m.category).is_some())
+            .copied()
+            .collect()
+    });
+    markers.shown = shown.unwrap_or_default();
+}
+
+#[derive(Component)]
+struct TeleportIcon {
+    index: usize,
+    map: (u16, u8),
+}
+
+#[derive(Component)]
+struct TeleportPart {
+    index: usize,
+    fill: Color,
+    edge: Color,
+}
+
+fn faded(color: Color, alpha: f32) -> Color {
+    color.with_alpha(color.alpha() * alpha)
+}
+
+fn draw_teleport_markers(
+    scene: Res<SceneState>,
+    view: Res<MapView>,
+    markers: Res<TeleportMarkers>,
+    time: Res<Time>,
+    layer: Query<Entity, With<MapScreenOverlayLayer>>,
+    mut icons: Query<(Entity, &TeleportIcon, &mut Node)>,
+    mut parts: Query<(&TeleportPart, &mut BackgroundColor, &mut BorderColor)>,
+    mut commands: Commands,
+) {
+    let at = |marker: &MapMarker| view.visible_aabb?.world_to_uv_or_offscreen(world(marker));
+    let masks = scene.snapshot.map_marker_masks;
+    let since = time.elapsed_secs() - markers.opened_at;
+    // The icon alpha and whether it draws registered.
+    let look = |index: usize| {
+        markers.shown.get(index).map_or((0.0, false), |m| {
+            let registered = draws_registered(m, masks.as_ref());
+            (icon_alpha(since, registered), registered)
+        })
+    };
+    let mut present = vec![false; markers.shown.len()];
+    for (entity, drawn, mut node) in &mut icons {
+        let current = (markers.map == Some(drawn.map))
+            .then(|| markers.shown.get(drawn.index))
+            .flatten();
+        match current {
+            Some(marker) => {
+                present[drawn.index] = true;
+                match at(marker) {
+                    Some(uv) => {
+                        node.left = Val::Percent(uv.x * 100.0);
+                        node.top = Val::Percent(uv.y * 100.0);
+                        node.display = Display::Flex;
+                    }
+                    None => node.display = Display::None,
+                }
+            }
+            None => commands.entity(entity).despawn(),
+        }
+    }
+    for (part, mut fill, mut edge) in &mut parts {
+        let (alpha, registered) = look(part.index);
+        fill.0 = faded(part.fill, alpha);
+        // An unregistered icon has no outline.
+        let outline = if registered { part.edge } else { CLEAR };
+        *edge = BorderColor::all(faded(outline, alpha));
+    }
+    let (Ok(layer), Some(map)) = (layer.single(), markers.map) else {
+        return;
+    };
+    for (index, marker) in markers.shown.iter().enumerate() {
+        if present[index] {
+            continue;
+        }
+        let (Some(uv), Some(shape)) = (at(marker), icon(marker.category)) else {
+            continue;
+        };
+        commands
+            .spawn((
+                InGameEntity,
+                TeleportIcon { index, map },
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Percent(uv.x * 100.0),
+                    top: Val::Percent(uv.y * 100.0),
+                    width: pt(ICON_BOX),
+                    height: pt(ICON_BOX),
+                    margin: UiRect {
+                        left: pt(-ICON_BOX * 0.5),
+                        top: pt(-ICON_BOX * 0.5),
+                        ..default()
+                    },
+                    ..default()
+                },
+                // Under the player and member markers.
+                ZIndex(-1),
+                ChildOf(layer),
+            ))
+            .with_children(|icon| {
+                for shape in shape {
+                    icon.spawn((
+                        TeleportPart {
+                            index,
+                            fill: shape.fill,
+                            edge: shape.edge,
+                        },
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: pt(shape.left),
+                            top: pt(shape.top),
+                            width: pt(shape.width),
+                            height: pt(shape.height),
+                            border: UiRect::all(pt(shape.edge_width)),
+                            border_radius: BorderRadius::all(Val::Percent(shape.radius)),
+                            ..default()
+                        },
+                        UiTransform::from_rotation(Rot2::radians(shape.turn)),
+                        BackgroundColor(CLEAR),
+                        BorderColor::all(CLEAR),
+                    ));
+                }
+            });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn marker(category: u16, registration_bit: u8) -> MapMarker {
+        MapMarker {
+            id: 500,
+            category,
+            zone: 256,
+            sub_map: 0,
+            registration_bit,
+            position: [10.0, 20.0],
+        }
+    }
+
+    #[test]
+    fn only_a_waypoint_reads_its_registration_bit() {
+        let mut masks = MapMarkerMasks::default();
+        masks.words[8] = 0x55;
+        assert!(draws_registered(&marker(WAYPOINT, 2), Some(&masks)));
+        assert!(!draws_registered(&marker(WAYPOINT, 1), Some(&masks)));
+        assert!(!draws_registered(&marker(WAYPOINT, 0), None));
+        for category in [HOME_POINT, TELEPOINT, ATMOS_S, ESCHAN_PORTAL] {
+            assert!(draws_registered(&marker(category, 1), None));
+        }
+    }
+
+    #[test]
+    fn observed_categories_have_icons_and_the_rest_do_not() {
+        for category in [0, 1, 2, 3, 6, 9, 10, 11] {
+            assert!(icon(category).is_some(), "{category}");
+        }
+        for category in [4, 5, 7, 8] {
+            assert!(icon(category).is_none(), "{category}");
+        }
+    }
+
+    #[test]
+    fn icons_fade_in_then_pulse_and_unregistered_stay_paler() {
+        assert_eq!(icon_alpha(0.0, true), 0.0);
+        let peak = icon_alpha(PULSE_SECS * 2.0, true);
+        let trough = icon_alpha(PULSE_SECS * 2.5, true);
+        assert!(peak > 0.99 && (trough - PULSE_FLOOR).abs() < 0.01);
+        assert!(icon_alpha(PULSE_SECS * 2.0, false) < peak);
+    }
+}

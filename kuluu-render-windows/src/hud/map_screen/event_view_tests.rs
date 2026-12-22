@@ -96,6 +96,7 @@ fn foreign_event_map_and_roster_follow_the_marker_while_change_map_shows_the_who
     app.init_resource::<Assets<Image>>()
         .init_resource::<SceneState>()
         .init_resource::<MapScreenState>()
+        .init_resource::<crate::hud::map_party_markers::MapPartySnapshot>()
         .init_resource::<MapView>()
         .init_resource::<MapMarkers>()
         .init_resource::<ChangeMapCatalog>();

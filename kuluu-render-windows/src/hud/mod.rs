@@ -103,7 +103,11 @@ pub mod item_preparation;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod map_change;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod map_party_markers;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod map_screen;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod map_teleport_markers;
 pub mod menu;
 pub mod menu_help_bar;
 pub mod menu_navigation;
