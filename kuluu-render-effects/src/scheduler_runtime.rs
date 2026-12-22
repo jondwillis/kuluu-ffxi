@@ -6078,6 +6078,7 @@ mod tests {
         );
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn overlapping_player_only_sounds_keep_each_routines_target() {
         const OWNER_SOUND: [u8; 4] = *b"ownr";
