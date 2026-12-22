@@ -555,7 +555,7 @@ pub(crate) fn text_input_system(
                 if let Some(npc) = effects.talked_to {
                     let mut memory = kuluu_render::LastTalkTarget::default();
                     let last = last_talk.as_deref_mut().unwrap_or(&mut memory);
-                    last.remember_for_talk(npc);
+                    last.release_for_talk(npc, &mut target, &mut slash_writers.lock_on);
                 }
                 if let Some(next) = next {
                     *mode = next;

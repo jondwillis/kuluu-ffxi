@@ -1758,7 +1758,10 @@ mod tests {
     #[test]
     fn a_talk_releases_the_target_and_the_next_confirm_reselects_it_once() {
         let mut last = LastTalkTarget::default();
-        last.remember_for_talk(8);
+        let mut target = Target { id: Some(8) };
+        let mut lock_on = kuluu_render_core::lock_on::LockOn { target_id: Some(8) };
+        last.release_for_talk(8, &mut target, &mut lock_on);
+        assert_eq!((target.id, lock_on.target_id), (None, None));
         assert_eq!(last, LastTalkTarget(Some(8)));
 
         let entities = [pc_entity(8, false)];
