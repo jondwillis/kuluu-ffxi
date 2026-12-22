@@ -403,11 +403,10 @@
   {
    "family": "combat",
    "scenario": "Defeat: own nameplate colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-kege",
-   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-kege)",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the own nameplate grey while defeated; Kuluu keeps it blue.",
+   "evidence": "Local slot 0 (synthetic provider; GM !hp, !raise, !givexp, delExp are not LSB-produced behaviour), MacBookPro.lan, reference pin 4cb22de1 baseline game 30261102_0 (Surveyfivr), Kuluu baseline profile (Surveyfivn) at commit 6e24e64f1, 2026-12-22. Frames in artifacts/implement-b978-w38/ : o1, x0 frames; reference own grey d1_ref, d3_ref.",
+   "reason": "Kuluu draws the own plate grey while its status byte reads dead, as the reference greys a defeated player.",
    "identity": "november"
   },
   {
@@ -422,11 +421,10 @@
   {
    "family": "combat",
    "scenario": "Defeat: log visibility and prompt placement during Revival",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-kege",
-   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-kege)",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the chat log visible above the Revival prompt; Kuluu hides the log and the prompt overlaps the clock line.",
+   "evidence": "Local slot 0 (synthetic provider; GM !hp, !raise, !givexp, delExp are not LSB-produced behaviour), MacBookPro.lan, reference pin 4cb22de1 baseline game 30261102_0 (Surveyfivr), Kuluu baseline profile (Surveyfivn) at commit 6e24e64f1, 2026-12-22. Frames in artifacts/implement-b978-w38/ : r1_ref, o5_kuluu.",
+   "reason": "Both keep the log visible and stand the Revival prompt on its top edge, lower left.",
    "identity": "november"
   },
   {
@@ -740,11 +738,10 @@
   {
    "family": "combat",
    "scenario": "Defeat: chat log height while the K.O. window is open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ewrr.3",
-   "evidence": "Paired trial 2026-12-16 implement-ad37-w62, Kuluu commit a70fe36b2 vs reference november, West Ronfaure, Surveyfivn/Surveyfivr; frames build/implement-ad37-w62/ko1..ko6, p1, d0, d1_*, d2_say, c1, c2",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial: with the K.O. window open the reference log shows four lines; Kuluu shows seven or eight lines (d2_say). Not fixed.",
+   "evidence": "Local slot 0 (synthetic provider; GM !hp, !raise, !givexp, delExp are not LSB-produced behaviour), MacBookPro.lan, reference pin 4cb22de1 baseline game 30261102_0 (Surveyfivr), Kuluu baseline profile (Surveyfivn) at commit 6e24e64f1, 2026-12-22. Frames in artifacts/implement-b978-w38/ : l0_ref, d3_ref, o2_kuluu.",
+   "reason": "Both keep the Window 1 line settings while the K.O. window is open; the reference showed 10 lines with its maximum of 10. The earlier four-line reference reading followed its Reactive setting, not the K.O. window.",
    "identity": "november"
   },
   {
@@ -776,11 +773,10 @@
   {
    "family": "combat",
    "scenario": "Defeat confirm: chat log kept and help bar faded",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ewrr.3",
-   "evidence": "Paired trial 2026-12-16 implement-ad37-w62, Kuluu commit a70fe36b2 vs reference november, West Ronfaure, Surveyfivn/Surveyfivr; frames build/implement-ad37-w62/ko1..ko6, p1, d0, d1_*, d2_say, c1, c2",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial: in the confirm Kuluu keeps the log (four lines, the box covers its top) but shows an empty help bar frame; the reference removes the bar. Fix in the next commit hides the bar; unverified live.",
+   "evidence": "Local slot 0 (synthetic provider; GM !hp, !raise, !givexp, delExp are not LSB-produced behaviour), MacBookPro.lan, reference pin 4cb22de1 baseline game 30261102_0 (Surveyfivr), Kuluu baseline profile (Surveyfivn) at commit 6e24e64f1, 2026-12-22. Frames in artifacts/implement-b978-w38/ : h1_ref, h2_ref, h3_ref, o3_kuluu.",
+   "reason": "Both keep the log, stand the confirm box on it and remove the help bar; the reference fades the empty frame out.",
    "identity": "november"
   },
   {
@@ -802,31 +798,28 @@
   {
    "family": "combat",
    "scenario": "Other player: lies down at each defeat and stands after revival",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ewrr.2",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-m, rs-n",
-   "reason_class": "needs-fix",
-   "reason": "After a second defeat the reference shows the other player lying down; Kuluu keeps the model standing.",
+   "evidence": "Local slot 0 (synthetic provider; GM !hp, !raise, !givexp, delExp are not LSB-produced behaviour), MacBookPro.lan, reference pin 4cb22de1 baseline game 30261102_0 (Surveyfivr), Kuluu baseline profile (Surveyfivn) at commit 6e24e64f1, 2026-12-22. Frames in artifacts/implement-b978-w38/ : d1, d3, v3, v4 pairs.",
+   "reason": "Both clients lay the other player down at the first and second defeat and stand it after revival. In the window with positive HP and the dead status byte, both keep it down.",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Other player: nameplate colour and position after revival",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ewrr.2",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-j",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows a revived player's name in the normal colour at the model; Kuluu keeps the nameplate grey and draws it about one body length from the model.",
+   "evidence": "Local slot 0 (synthetic provider; GM !hp, !raise, !givexp, delExp are not LSB-produced behaviour), MacBookPro.lan, reference pin 4cb22de1 baseline game 30261102_0 (Surveyfivr), Kuluu baseline profile (Surveyfivn) at commit 6e24e64f1, 2026-12-22. Frames in artifacts/implement-b978-w38/ : d1, r3, v4 pairs.",
+   "reason": "Both draw the plate grey while the status byte reads dead, also with positive HP, and in the normal colour above the model after it clears.",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Caster: cast line and target box while casting Raise by name",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ewrr.2",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-g, rs-h",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints '<caster> casts Raise on <name>.' and shows the spell target; Kuluu showed no target box for the spell target and its log was not visible during the cast.",
+   "evidence": "Local slot 0 (synthetic provider; GM !hp, !raise, !givexp, delExp are not LSB-produced behaviour), MacBookPro.lan, reference pin 4cb22de1 baseline game 30261102_0 (Surveyfivr), Kuluu baseline profile (Surveyfivn) at commit 6e24e64f1, 2026-12-22. Frames in artifacts/implement-b978-w38/ : c1, r1, t2 frames.",
+   "reason": "Both print the starts-casting and casts lines. With no target, a cast by name shows no target box in either client; the earlier box came from a target already set.",
    "identity": "november"
   },
   {
@@ -840,11 +833,10 @@
   {
    "family": "combat",
    "scenario": "Revival prompt placement above the chat log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.93",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh60 vs nat-sh60, Kuluu build 29e27e452c081f50; Kuluu draws it over the first log line",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial incomplete: Kuluu prompt is a small lower-left box overlapping the log (artifacts/retrial-2okx-c5c6/revival/a_kuluu.png); the reference never raised its prompt because a stale event window was open. Restage on a clean character.",
+   "evidence": "Local slot 0 (synthetic provider; GM !hp, !raise, !givexp, delExp are not LSB-produced behaviour), MacBookPro.lan, reference pin 4cb22de1 baseline game 30261102_0 (Surveyfivr), Kuluu baseline profile (Surveyfivn) at commit 6e24e64f1, 2026-12-22. Frames in artifacts/implement-b978-w38/ : r1_ref, o5_kuluu.",
+   "reason": "Both stand the Revival prompt on the top edge of the chat log, lower left.",
    "identity": "november"
   },
   {
@@ -2020,21 +2012,19 @@
   {
    "family": "combat",
    "scenario": "Interaction pair: level-up with the menu closed (own and other player attains-level lines, delay and colour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.32",
-   "evidence": "Local lock slot 4, MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w394 2026-12-08. GM !givexp. docs/interaction-pairs-paired-observations-survey-131d-w394-20261208.json block levelup; golden docs/trial-goldens/interaction-levelup-menu-closed-w394.json",
-   "reason_class": "needs-fix",
-   "reason": "Text, order and the 10.6 s delay of the attains-level line match on both clients. Reference draws both lines yellow (mode 121). Kuluu draws its own line white (mode 121) and the other player line yellow with no mode. Defect kuluu-next-f6s0.72.32.",
+   "evidence": "Local slot 0 (synthetic provider; GM !hp, !raise, !givexp, delExp are not LSB-produced behaviour), MacBookPro.lan, reference pin 4cb22de1 baseline game 30261102_0 (Surveyfivr), Kuluu baseline profile (Surveyfivn) at commit 6e24e64f1, 2026-12-22. Frames in artifacts/implement-b978-w38/ : lv1 pair.",
+   "reason": "Both lines are mode 121 and the same pale yellow for the own and the other player.",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Interaction pair: level-down arriving with the Items list open (menu stays open, falls-to-level line)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.32",
-   "evidence": "Local lock slot 4, MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w394 2026-12-08. GM player:delExp. docs/interaction-pairs-paired-observations-survey-131d-w394-20261208.json block levelup; golden docs/trial-goldens/interaction-leveldown-menu-w394.json",
-   "reason_class": "needs-fix",
-   "reason": "The Items list stays open on both and both print the two falls-to-level-20 lines in yellow. Reference lines are mode 133; Kuluu lines have no mode. Defect kuluu-next-f6s0.72.32.",
+   "evidence": "Local slot 0 (synthetic provider; GM !hp, !raise, !givexp, delExp are not LSB-produced behaviour), MacBookPro.lan, reference pin 4cb22de1 baseline game 30261102_0 (Surveyfivr), Kuluu baseline profile (Surveyfivn) at commit 6e24e64f1, 2026-12-22. Frames in artifacts/implement-b978-w38/ : ld1 pair, chat_log modes.",
+   "reason": "Both lines are mode 133 for the own and the other player. The Items list was not reopened; its match is from survey-131d-w394.",
    "identity": "november"
   },
   {

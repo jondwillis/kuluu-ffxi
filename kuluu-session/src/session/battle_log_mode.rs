@@ -124,6 +124,11 @@ const MSG_CRITICAL_HIT: u16 = 67;
 const MSG_EXP_GAINED: u16 = 8;
 /// "<player> attains level N!"
 const MSG_LEVEL_UP: u16 = 9;
+/// "<player> falls to level N.", which the reference logged as mode 133 for the
+/// player and for another character
+/// (docs/interaction-pairs-paired-observations-survey-131d-w394-20261208.json).
+const MSG_LEVEL_DOWN: u16 = 11;
+const LEVEL_DOWN_MODE: u8 = 133;
 const MSG_TIME_LEFT: u16 = 202;
 /// "<target> is no longer <status>."
 const MSG_STATUS_NO_LONGER: u16 = 204;
@@ -686,6 +691,7 @@ pub(super) fn battle_log_mode(
     }
     match message_num {
         MSG_LIMIT_POINTS => return Some(LIMIT_POINTS_MODE),
+        MSG_LEVEL_DOWN => return Some(LEVEL_DOWN_MODE),
         MSG_CALLS_FOR_HELP => return Some(CALLS_FOR_HELP_MODE),
         MSG_TOO_FAR_AWAY
         | MSG_CANNOT_CALL_FOR_HELP
@@ -1082,6 +1088,17 @@ mod tests {
         assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ALLY), Some(44));
         assert_eq!(mode(MSG_FALLS_TO_GROUND, ME, ME), own_death);
         assert_eq!(mode(MSG_FALLS_TO_GROUND, ALLY, ALLY), Some(44));
+    }
+
+    #[test]
+    fn a_level_down_line_logs_on_mode_133_for_the_player_and_others() {
+        let party = PartyRoster::default();
+        for (caster, target) in [(ME, ME), (MOB, ME), (ALLY, ALLY)] {
+            assert_eq!(
+                battle_log_mode(MSG_LEVEL_DOWN, caster, target, ME, &party, None),
+                Some(133)
+            );
+        }
     }
 
     #[test]

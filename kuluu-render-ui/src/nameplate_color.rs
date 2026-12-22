@@ -271,7 +271,7 @@ pub fn name_color_choice(entity: &Entity, ctx: SelfContext<'_>) -> NameColorChoi
     // help. See `pc_flags_are_real`.
     let is_pc = pc_flags_are_real(entity.kind);
 
-    if let Some(choice) = pre_claim_color(entity) {
+    if let Some(choice) = pre_claim_color(entity, ctx) {
         return choice;
     }
 
@@ -463,7 +463,45 @@ mod tests {
         SelfContext {
             self_id: Some(SELF_ID),
             party,
+            self_server_status: 0,
         }
+    }
+
+    #[test]
+    fn a_revived_player_stays_grey_until_the_status_byte_drops() {
+        let mut other = mob(0);
+        other.kind = EntityKind::Pc;
+        other.id = STRANGER_ID;
+        other.hp_pct = Some(9);
+        other.animation = ffxi_proto::decode::animation::DEATH;
+        assert_eq!(
+            name_color_choice(&other, solo(&[])),
+            NameColorChoice::Row(ncol::DEAD)
+        );
+        other.animation = ffxi_proto::decode::animation::NONE;
+        assert_ne!(
+            name_color_choice(&other, solo(&[])),
+            NameColorChoice::Row(ncol::DEAD)
+        );
+    }
+
+    #[test]
+    fn the_own_plate_follows_the_own_status_byte() {
+        let mut own = mob(0);
+        own.kind = EntityKind::Pc;
+        own.id = SELF_ID;
+        own.hp_pct = Some(61);
+        let mut ctx = solo(&[]);
+        ctx.self_server_status = ffxi_proto::decode::animation::DEATH;
+        assert_eq!(
+            name_color_choice(&own, ctx),
+            NameColorChoice::Row(ncol::DEAD)
+        );
+        ctx.self_server_status = 0;
+        assert_ne!(
+            name_color_choice(&own, ctx),
+            NameColorChoice::Row(ncol::DEAD)
+        );
     }
 
     #[test]
