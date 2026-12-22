@@ -295,7 +295,7 @@ pub fn update_current_map_cell(
     self_q: Query<&Transform, With<kuluu_render_core::components::IsSelf>>,
     mut calib: ResMut<MapCalibration>,
     mut current: ResMut<CurrentMapCell>,
-    mut evaluated: Local<Option<(u16, Vec3)>>,
+    mut evaluated: Local<Option<(u16, Vec3, bool)>>,
 ) {
     let Some(zone) = scene_state.snapshot.zone_id.filter(|&z| z != 0) else {
         *evaluated = None;
@@ -306,10 +306,13 @@ pub fn update_current_map_cell(
         |_| kuluu_render_core::coords::ffxi_to_bevy(scene_state.snapshot.self_pos.pos),
         |tf| tf.translation,
     );
-    if *evaluated == Some((zone, feet)) && !floor.is_changed() {
+    // A house interior keeps the zone id of the town around it, so a town cell
+    // would be read from interior coordinates.
+    let in_house = scene_state.snapshot.self_in_mog_house();
+    if *evaluated == Some((zone, feet, in_house)) && !floor.is_changed() {
         return;
     }
-    *evaluated = Some((zone, feet));
+    *evaluated = Some((zone, feet, in_house));
     let map_number = floor.0;
     let dll_rows = dat_root
         .0
@@ -321,6 +324,9 @@ pub fn update_current_map_cell(
     let mut selected = CurrentMapCell::select(zone, map_number, &records, feet);
     // Without the game DLL no row can be judged, so nothing is refused.
     selected.available |= !dll_present;
+    if in_house {
+        selected.cell = None;
+    }
     current.set_if_neq(selected);
 }
 
