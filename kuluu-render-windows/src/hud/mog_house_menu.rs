@@ -79,6 +79,11 @@ const JOB_TYPE_HELP: [(&str, &str); 2] = [
 /// Help of the job grid, which names the Change Jobs row for every cell.
 const JOB_GRID_HELP: (&str, &str) = ("Change Jobs", "Select the job you want to change to.");
 
+/// Help title of both rows of the Delivery Box chooser.
+const DELIVERY_HELP_TITLE: &str = "Delivery Box";
+/// Entries of the menu help table that describe the Receive and Send rows.
+const DELIVERY_HELP_ENTRIES: [u16; 2] = [715, 716];
+
 /// Level colours of the job grid: the main job's level is yellow and the
 /// support job's level is blue.
 const MAIN_LEVEL_TINT: Color = Color::srgb_u8(255, 214, 51);
@@ -240,7 +245,10 @@ pub fn spawn_mog_house_menu(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             JobGridWindow,
-            HudPlace::at(HudRegion::LeftStack),
+            // The grid takes the chooser's place, and the reference draws no
+            // compass or clock behind it.
+            crate::hud::item_screen::CoversCompassClock,
+            HudPlace::at(HudRegion::AboveChat).order(-1),
             Node {
                 display: Display::None,
                 flex_direction: FlexDirection::Row,
@@ -334,6 +342,7 @@ fn presentation(
     cursor: Option<usize>,
     home_house: bool,
     list_title: Option<String>,
+    delivery_help: [&str; 2],
 ) -> Presentation {
     let label = cursor.and_then(|cursor| choices.get(cursor));
     let labels = || choices.iter().map(String::as_str);
@@ -372,6 +381,13 @@ fn presentation(
         MogHouseMenuLevel::JobGrid => Presentation {
             grid: Some(job_grid_columns(choices, colors, cursor)),
             help: Some((JOB_GRID_HELP.0.to_string(), JOB_GRID_HELP.1.to_string())),
+            ..Presentation::default()
+        },
+        MogHouseMenuLevel::DeliveryChooser => Presentation {
+            lower: Some(pill_rows(labels(), cursor, cursor.is_some())),
+            help: cursor
+                .and_then(|row| delivery_help.get(row))
+                .map(|line| (DELIVERY_HELP_TITLE.to_string(), line.to_string())),
             ..Presentation::default()
         },
         MogHouseMenuLevel::GardeningSafe => Presentation {
@@ -524,6 +540,23 @@ fn job_grid_columns(
     columns
 }
 
+/// Names each unlocked cell from the install's job name table. The frame's
+/// names come from the server's script enum, which misspells Puppetmaster.
+fn name_jobs_from_install(
+    columns: &mut [MenuList; JOB_GRID_COLUMNS],
+    jobs: &ffxi_dat::MenuTextTable,
+) {
+    for (column, list) in columns.iter_mut().enumerate() {
+        for (row, cell) in list.rows.iter_mut().enumerate() {
+            let job = u16::try_from(row * JOB_GRID_COLUMNS + column + 1).ok();
+            let name = job.and_then(|job| jobs.get(job));
+            if let Some(name) = name.filter(|name| cell.note.is_some() && !name.is_empty()) {
+                cell.label = name.to_string();
+            }
+        }
+    }
+}
+
 /// The rows of the menu, with the rows the reference drew dim disabled.
 fn menu_rows(choices: &[String], cursor: Option<usize>, home_house: bool) -> MenuList {
     // Layout is dim while the house is open, which the Close Mog label shows.
@@ -563,6 +596,7 @@ fn update_mog_house_menu(
     mode: Res<InputMode>,
     owned: Res<MogHouseMenuOwned>,
     hud_hidden: Option<Res<HudHidden>>,
+    status_text: Option<Res<crate::hud::status_text::StatusText>>,
     mut help: ResMut<MogHouseMenuHelp>,
     mut windows: Query<
         (&mut Node, &mut MenuList),
@@ -596,10 +630,16 @@ fn update_mog_house_menu(
         InputMode::Dialog(cursor) => Some(cursor.cursor as usize),
         _ => None,
     };
+    let delivery_help = DELIVERY_HELP_ENTRIES.map(|entry| {
+        status_text
+            .as_ref()
+            .and_then(|text| text.help.get(entry))
+            .unwrap_or_default()
+    });
     let Presentation {
         lower,
         chooser,
-        grid,
+        mut grid,
         help: want_help,
     } = frame
         .and_then(|dialog| Some((dialog.mog_house_menu_level()?, dialog)))
@@ -622,9 +662,13 @@ fn update_mog_house_menu(
                             crate::hud::mog_layout_list::safe_name(list.container).to_string()
                         })
                     }),
+                delivery_help,
             )
         })
         .unwrap_or_default();
+    if let (Some(columns), Some(text)) = (grid.as_mut(), status_text.as_deref()) {
+        name_jobs_from_install(columns, &text.jobs);
+    }
     for (mut node, mut list) in &mut windows {
         menu_list::present(&mut node, &mut list, lower.clone());
     }
@@ -687,6 +731,7 @@ mod tests {
             Some(1),
             true,
             None,
+            ["", ""],
         );
         assert!(gardening.lower.is_none());
         assert_eq!(gardening.chooser.unwrap().cursor, Some(1));
@@ -706,6 +751,7 @@ mod tests {
             Some(2),
             true,
             None,
+            ["", ""],
         );
         assert!(layout.chooser.is_none());
         assert!(layout.lower.unwrap().focused);
@@ -721,6 +767,7 @@ mod tests {
             Some(0),
             true,
             None,
+            ["", ""],
         );
         let behind = chooser.lower.unwrap();
         assert_eq!(behind.rows.len(), 3);
@@ -734,6 +781,7 @@ mod tests {
             Some(0),
             true,
             None,
+            ["", ""],
         );
         assert!(place.lower.is_none() && place.chooser.is_none());
         assert_eq!(
@@ -751,6 +799,7 @@ mod tests {
             Some(0),
             true,
             Some("Mog Safe 3/50".into()),
+            ["", ""],
         );
         assert!(list.lower.is_none() && list.chooser.is_none());
         assert_eq!(
@@ -762,7 +811,7 @@ mod tests {
             MogHouseMenuLevel::LayoutPlacing,
             MogHouseMenuLevel::LayoutRemoveAll,
         ] {
-            let grid = presentation(level, &[], &[], None, true, None);
+            let grid = presentation(level, &[], &[], None, true, None, ["", ""]);
             assert!(grid.lower.is_none() && grid.chooser.is_none());
             assert_eq!(grid.help, place.help);
         }
@@ -775,6 +824,7 @@ mod tests {
             Some(1),
             true,
             None,
+            ["", ""],
         );
         assert_eq!(item.lower.unwrap().rows.len(), 4);
         assert_eq!(
@@ -790,7 +840,15 @@ mod tests {
         let labels =
             |rows: &[&str]| -> Vec<String> { rows.iter().map(|row| row.to_string()).collect() };
         let at = |level, rows: &[String], cursor, title: Option<&str>| {
-            presentation(level, rows, &[], cursor, true, title.map(String::from))
+            presentation(
+                level,
+                rows,
+                &[],
+                cursor,
+                true,
+                title.map(String::from),
+                ["", ""],
+            )
         };
         let pots = labels(&["Brass Flowerpot"]);
         let list = at(
@@ -855,6 +913,37 @@ mod tests {
     }
 
     #[test]
+    fn the_job_grid_takes_unlocked_names_from_the_install() {
+        let cells: Vec<String> = ["Warrior L.75", "???"].map(String::from).into();
+        let mut columns = job_grid_columns(&cells, &[], None);
+        let jobs = crate::hud::status_text::test_table(&[(1, "Fighter"), (2, "Boxer")]);
+        name_jobs_from_install(&mut columns, &jobs);
+        assert_eq!(columns[0].rows[0].label, "Fighter");
+        assert_eq!(columns[1].rows[0].label, "???");
+    }
+
+    #[test]
+    fn the_delivery_chooser_draws_two_pill_rows_with_a_line_each() {
+        let rows: Vec<String> = ["Receive", "Send"].map(String::from).into();
+        let lines = ["first line", "second line"];
+        for (cursor, line) in lines.into_iter().enumerate() {
+            let shown = presentation(
+                MogHouseMenuLevel::DeliveryChooser,
+                &rows,
+                &[],
+                Some(cursor),
+                true,
+                None,
+                lines,
+            );
+            let list = shown.lower.expect("the chooser draws in the menu window");
+            assert_eq!(list.rows.len(), 2);
+            assert!(list.rows.iter().all(|row| row.pill));
+            assert_eq!(shown.help, Some(("Delivery Box".into(), line.into())));
+        }
+    }
+
+    #[test]
     fn the_job_chooser_dims_a_locked_support_row_and_helps_each_row() {
         let rows: Vec<String> = ["Main Job", "Support Job"].map(String::from).into();
         let dim = vec![
@@ -865,14 +954,30 @@ mod tests {
                 code: JOB_RUN_DIM,
             }],
         ];
-        let locked = presentation(MogHouseMenuLevel::JobType, &rows, &dim, Some(1), true, None);
+        let locked = presentation(
+            MogHouseMenuLevel::JobType,
+            &rows,
+            &dim,
+            Some(1),
+            true,
+            None,
+            ["", ""],
+        );
         let list = locked.lower.expect("the chooser draws in the menu window");
         assert!(list.rows[0].enabled && !list.rows[1].enabled);
         assert_eq!(
             locked.help,
             Some(("Support Job".into(), "Set your support job.".into()))
         );
-        let open = presentation(MogHouseMenuLevel::JobType, &rows, &[], Some(0), true, None);
+        let open = presentation(
+            MogHouseMenuLevel::JobType,
+            &rows,
+            &[],
+            Some(0),
+            true,
+            None,
+            ["", ""],
+        );
         assert!(open.lower.unwrap().rows.iter().all(|row| row.enabled));
         assert_eq!(
             open.help,
@@ -899,6 +1004,7 @@ mod tests {
             Some(2),
             true,
             None,
+            ["", ""],
         );
         assert!(grid.lower.is_none() && grid.chooser.is_none());
         let [left, right] = grid.grid.expect("the grid window");
