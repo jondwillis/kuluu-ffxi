@@ -2071,19 +2071,6 @@ pub struct TestAlphaOverride(pub std::collections::HashSet<[u8; 4]>);
 // The non-drawable generator kinds share their track resolution (`authored_track`), sound
 // weight and arm_* dispatch between the routine scheduler and child bindings: a 0x02 stage and a
 // sec2 0x44/0x53/0x6A binding that name the same def must behave identically.
-fn rescale_track(
-    t: &ffxi_dat::particle_gen::KeyFrameTrack,
-) -> ffxi_dat::particle_gen::KeyFrameTrack {
-    ffxi_dat::particle_gen::KeyFrameTrack {
-        points: t
-            .points
-            .iter()
-            .map(|&(time, v)| (time, ffxi_dat::particle_gen::ps2_float_rescale(v)))
-            .collect(),
-        curve: t.curve,
-    }
-}
-
 // The footprint a 0x22 element draws: its built-in unit diamond (center plus four axis endpoints at
 // ±1) at the authored init scale. Nothing is resolved for it — no mesh, image or sprite sheet — so an
 // absent linked name is normal here and arms anyway (`kuluu-render-gfx/src/distortion_pass.rs`, record
@@ -6365,7 +6352,8 @@ struct UnresolvedTrack;
 
 // An envelope the def names but no tier holds is a resolution failure, not an authoring choice:
 // the effect is dropped with an error instead of running on a curve no DAT supplies. A def that
-// names no track keeps its constant strength (Ok(None)).
+// names no track keeps its constant strength (Ok(None)). The values stay on the element's byte/255
+// scale, where the fan stage's 4x makes 0x80 full coverage.
 fn authored_envelope(
     assets: &ActionAssets,
     global: Option<&ActionAssets>,
@@ -6376,14 +6364,14 @@ fn authored_envelope(
 ) -> Result<Option<KeyFrameTrack>, UnresolvedTrack> {
     authored_track(assets, global, track, generator, dir).map(|t| {
         t.as_ref().map(|track| {
-            let mut track = rescale_track(track);
+            let mut track = track.clone();
             track.curve = curve;
             track
         })
     })
 }
 
-// The named track as authored, without the PS2 rescale. The sec3 0x5F element samples it raw.
+// The named track as authored. The sec3 0x5F element samples it raw.
 fn authored_track(
     assets: &ActionAssets,
     global: Option<&ActionAssets>,
