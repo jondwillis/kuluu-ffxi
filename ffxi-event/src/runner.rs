@@ -5,13 +5,13 @@ use std::time::Duration;
 
 use ffxi_dat::dmsg::{
     plain_marker, DialogPrompt, SegmentWait, StringDat, TextPlacement, AUTO_MARKER_PREFIX,
-    CHOICE_MARKER_PREFIX, MARKER_PLAYER_GENDER, MESSAGE_CUE_MARKER_PREFIX, PLURAL_MARKER_PREFIX,
-    SET_COLOR_MARKER_PREFIX,
+    CHOICE_MARKER_PREFIX, MARKER_PLAYER_GENDER, MARKER_SLOT_CHOICE, MESSAGE_CUE_MARKER_PREFIX,
+    PLURAL_MARKER_PREFIX, SET_COLOR_MARKER_PREFIX,
 };
 use ffxi_dat::event_dat::EventBlock;
 
 use crate::cue::{ActorLookup, EventCue, FourCc};
-use crate::vm::{EventTextInput, EventVm, PendingTag, StepResult};
+use crate::vm::{EventTextInput, EventVm, NameSlot, PendingTag, StepResult, NAME_SLOTS};
 
 /// 0x05B `EndPara` the client returns for a cancelled event in place of
 /// `Work_Zone[1]` (research/XiPackets/world/client/0x005B); LSB scripts match
@@ -87,6 +87,9 @@ pub struct DialogFrame {
     /// up to its first NUL. A `{ChocoboName:N}` marker (text code `<1c><N>`)
     /// prints slot N.
     pub string_slots: [String; 4],
+    /// The event name slots as they stood when the frame opened. `{SlotName:N}`
+    /// and `{SlotChoice:N}` print from the slot that parameter N numbers.
+    pub name_slots: [NameSlot; NAME_SLOTS],
     /// The chat-log message type (`0x1F <mode>`) of the entry the frame shows.
     /// `None` for an entry without one and for choice frames.
     pub log_mode: Option<u8>,
@@ -773,6 +776,7 @@ impl DialogRunner {
             let messages = self.vm.take_message_publications();
             let published = !messages.is_empty();
             let string_slots = self.vm.event_strings().map(|slot| slot_text(&slot));
+            let name_slots = self.vm.name_slots();
             self.published_frames.extend(messages.into_iter().map(|m| {
                 let (text, prompt, segments) = message_segments(strings, m.message_id, &m.params);
                 DialogFrame {
@@ -792,6 +796,7 @@ impl DialogRunner {
                     item_card: self.vm.item_card(),
                     query_serial: 0,
                     string_slots: string_slots.clone(),
+                    name_slots,
                     log_mode: message_log_mode(strings, m.message_id, m.narration),
                 }
             }));
@@ -828,6 +833,7 @@ impl DialogRunner {
                         item_card: self.vm.item_card(),
                         query_serial: 0,
                         string_slots,
+                        name_slots,
                         log_mode: message_log_mode(strings, m.message_id, m.narration),
                     }));
                 }
@@ -896,6 +902,7 @@ impl DialogRunner {
                         item_card: self.vm.item_card(),
                         query_serial,
                         string_slots,
+                        name_slots,
                         log_mode: None,
                     };
                     self.shown_choice = Some(frame.clone());
@@ -933,6 +940,13 @@ impl DialogRunner {
 
 /// An event string slot up to its first NUL. The traced slot writers carry
 /// ASCII words; a byte outside UTF-8 prints as U+FFFD.
+impl NameSlot {
+    /// The slot's name up to its first NUL.
+    pub fn text(&self) -> String {
+        slot_text(&self.name)
+    }
+}
+
 fn slot_text(slot: &[u8; 16]) -> String {
     let len = slot.iter().position(|&b| b == 0).unwrap_or(slot.len());
     String::from_utf8_lossy(&slot[..len]).into_owned()
@@ -1184,6 +1198,9 @@ fn resolve_choice_brackets(s: &str, params: &[i32]) -> String {
     })
 }
 
+/// The message parameters a name slot tag can name.
+pub const NAME_SLOT_PARAMS: usize = 8;
+
 /// Collapse `{Plural:N}[singular/plural]` runs (dmsg code `7F 92 N`) to the
 /// singular when `params[N]` is 1 and to the plural otherwise. The reference
 /// prints "within 1 minute." and "(2 uses remain.)" from such runs. Without
@@ -1208,6 +1225,35 @@ pub fn resolve_gender_brackets(s: &str, female: Option<bool>) -> String {
     let marker = plain_marker(MARKER_PLAYER_GENDER);
     let prefix = &marker[..marker.len() - 1];
     resolve_brackets(s, prefix, false, true, |_, _| female.map(usize::from))
+}
+
+/// The name slot that message parameter `index` numbers. A parameter the message
+/// does not carry reads 0. `None` for a slot number outside the table.
+pub fn name_slot<'a>(
+    index: usize,
+    params: &[i32],
+    slots: &'a [NameSlot; NAME_SLOTS],
+) -> Option<&'a NameSlot> {
+    slots.get(usize::try_from(params.get(index).copied().unwrap_or(0)).ok()?)
+}
+
+/// Collapse `{SlotChoice:N}[a/b]` runs (dmsg inline kind 0x85) to the
+/// alternative that the low byte of the slot's number picks. A number past the
+/// last alternative prints nothing. A tag operand past the eight message
+/// parameters leaves the bracket as text.
+pub fn resolve_slot_choice_brackets(
+    s: &str,
+    params: &[i32],
+    slots: &[NameSlot; NAME_SLOTS],
+) -> String {
+    let prefix = format!("{{{MARKER_SLOT_CHOICE}:");
+    resolve_brackets(s, &prefix, false, true, |index, alternatives| {
+        let index = index.filter(|&i| i < NAME_SLOT_PARAMS)?;
+        Some(
+            name_slot(index, params, slots)
+                .map_or(alternatives, |slot| usize::from(slot.number as u8)),
+        )
+    })
 }
 
 /// Replace each `<prefix>N}[a/b/…]` run with the alternative `select` picks

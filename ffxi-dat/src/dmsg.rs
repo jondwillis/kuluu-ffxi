@@ -204,6 +204,13 @@ pub(crate) const INLINE_KIND_QUEST_NAME: u8 = 0x81;
 /// its 30 rows this way.
 pub(crate) const INLINE_KIND_NAMING_WORD: u8 = 0x86;
 pub(crate) const INLINE_KIND_EVENT_NAME: u8 = 0x87;
+/// Event name slot: `01 05 84 82 <n0> <n1> <n2>`. The operand names the message
+/// parameter whose value is the slot number
+/// (docs/event-text-name-slot-codes-implement-1462-w47-20261222.json).
+pub(crate) const INLINE_KIND_SLOT_NAME: u8 = 0x84;
+/// The same operand in front of a `[a/b]` bracket. The slot's number picks the
+/// alternative.
+pub(crate) const INLINE_KIND_SLOT_CHOICE: u8 = 0x85;
 /// Bytes of an inline tag before its length byte counts: `01 <len>`.
 const INLINE_TAG_HEADER_LEN: usize = 2;
 const MISSION_NAME_TAG_LEN: u8 = 8;
@@ -255,6 +262,11 @@ pub const MARKER_QUEST_NAME: &str = "QuestName";
 /// parameter `N`.
 pub const MARKER_NAMING_WORD: &str = "NamingWord";
 pub const MARKER_EVENT_NAME: &str = "EventName";
+/// `{SlotName:N}`: the name in the event name slot that parameter `N` numbers.
+pub const MARKER_SLOT_NAME: &str = "SlotName";
+/// `{SlotChoice:N}` directly before a `[a/b]` alternative: the number in the
+/// event name slot that parameter `N` numbers picks the alternative.
+pub const MARKER_SLOT_CHOICE: &str = "SlotChoice";
 /// The adjective form of the weather name for the weather id in the parameter.
 pub const MARKER_WEATHER_ADJECTIVE: &str = "WeatherAdjective";
 /// The a/an slot in front of an item name. Its parameter is the item's
@@ -532,7 +544,9 @@ const TIMESTAMP_MARKERS: [&str; 13] = [
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 31] = [
+const NUM_PARAM_MARKERS: [&str; 33] = [
+    MARKER_SLOT_NAME,
+    MARKER_SLOT_CHOICE,
     MARKER_HEX_E,
     MARKER_ROE_OBJECTIVE,
     MARKER_BINARY_E,
@@ -1309,12 +1323,21 @@ pub(crate) struct InlineTag {
     pub(crate) len: usize,
 }
 
+/// The kinds whose length byte counts the bytes after itself and whose data is
+/// one `82 n0 n1 n2` word operand.
+fn is_word_operand_kind(kind: u8) -> bool {
+    matches!(
+        kind,
+        INLINE_KIND_NAMING_WORD
+            | INLINE_KIND_EVENT_NAME
+            | INLINE_KIND_SLOT_NAME
+            | INLINE_KIND_SLOT_CHOICE
+    )
+}
+
 pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
     let mut len = *bytes.get(at + 1)? as usize;
-    if matches!(
-        bytes.get(at + 2).copied(),
-        Some(INLINE_KIND_NAMING_WORD | INLINE_KIND_EVENT_NAME)
-    ) {
+    if bytes.get(at + 2).copied().is_some_and(is_word_operand_kind) {
         len += INLINE_TAG_HEADER_LEN;
     }
     if len < INLINE_TAG_MIN_LEN || at + len > bytes.len() {
@@ -1342,6 +1365,8 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
         INLINE_KIND_EVENT_ROE_OBJECTIVE => Some(MARKER_ROE_OBJECTIVE),
         INLINE_KIND_NAMING_WORD => Some(MARKER_NAMING_WORD),
         INLINE_KIND_EVENT_NAME => Some(MARKER_EVENT_NAME),
+        INLINE_KIND_SLOT_NAME => Some(MARKER_SLOT_NAME),
+        INLINE_KIND_SLOT_CHOICE => Some(MARKER_SLOT_CHOICE),
         INLINE_KIND_WEATHER => Some(MARKER_WEATHER),
         INLINE_KIND_WEATHER_ADJECTIVE => Some(MARKER_WEATHER_ADJECTIVE),
         // Recognized but not rendered: consumed whole so its data bytes never
@@ -1359,15 +1384,13 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
     // reference marker, so the window scan above reads a second reference
     // there. The operand is one `82 n0 n1 n2` group.
     let word_param = match (bytes[at + 2], data) {
-        (INLINE_KIND_NAMING_WORD | INLINE_KIND_EVENT_NAME, &[INLINE_TAG_PARAM_REF, n0, n1, _]) => {
-            Some(
-                u8::try_from(
-                    u32::from(n0 & !INLINE_TAG_PARAM_BASE)
-                        | u32::from(n1 & !INLINE_TAG_PARAM_BASE) << 7,
-                )
-                .unwrap_or(u8::MAX),
+        (kind, &[INLINE_TAG_PARAM_REF, n0, n1, _]) if is_word_operand_kind(kind) => Some(
+            u8::try_from(
+                u32::from(n0 & !INLINE_TAG_PARAM_BASE)
+                    | u32::from(n1 & !INLINE_TAG_PARAM_BASE) << 7,
             )
-        }
+            .unwrap_or(u8::MAX),
+        ),
         _ => None,
     };
     Some(InlineTag {
@@ -2609,6 +2632,25 @@ mod tests {
     /// A row of the chocobo naming list in zone 230 (entry 10699): the tag
     /// `01 05 86 82 <0x80|row> 80 80` names the parameter that holds the word
     /// index. Text after the tag stays in place.
+    /// Zone 230 entries 11194 and 11196 carry these tags. An operand byte equal
+    /// to the reference marker is not a second reference.
+    #[test]
+    fn a_name_slot_tag_names_its_parameter() {
+        let cases: [(&[u8], &str); 4] = [
+            (b"\x01\x05\x84\x82\x80\x80\x80's", "{SlotName:0}'s"),
+            (b"\x01\x05\x84\x82\x81\x80\x80!", "{SlotName:1}!"),
+            (b"\x01\x05\x84\x82\x82\x80\x80x", "{SlotName:2}x"),
+            (
+                b"a \x01\x05\x85\x82\x80\x80\x80[male/female]!",
+                "a {SlotChoice:0}[male/female]!",
+            ),
+        ];
+        for (bytes, text) in cases {
+            let dat = StringDat::parse(&synth(&[bytes])).unwrap();
+            assert_eq!(dat.text(0).as_deref(), Some(text));
+        }
+    }
+
     #[test]
     fn a_naming_word_tag_names_its_parameter() {
         let row = |param: u8| {
