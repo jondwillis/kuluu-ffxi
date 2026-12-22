@@ -1,0 +1,17 @@
+{
+  "bead": "kuluu-next-7m8.27.18",
+  "date": "2026-12-21",
+  "reference": "xi-on-anything pin 4cb22de, baseline profile, pair_drive capture at about 0.4 s per frame",
+  "bar_geometry_px_1280x720": {"x": [505, 775], "y": [361, 376]},
+  "samples": [
+    {"state": "name check", "frame": "artifacts/implement-3471-w236/a07b1_ref.png", "bright_fill_last_x": 734, "pixel_at_x740": [116, 123, 147]},
+    {"state": "name check", "frame": "artifacts/implement-3471-w236/burst/n02_ref.png", "bright_fill_last_x": 709, "pixel_at_x740": [116, 123, 147], "note": "the bright run ends earlier because the bar has a highlight gradient; the track colour at x=740 is identical to a07b1"},
+    {"state": "Acquiring character list.", "frame": "artifacts/implement-3471-w236/h77_ref.png", "bright_fill_last_x": 767, "pixel_at_x740": [205, 220, 245]}
+  ],
+  "name_check_bursts": {
+    "bursts": 8,
+    "bursts_with_check_box_caught": 1,
+    "result": "In 7 of 8 bursts every frame after Enter was either a lobby transition frame or the refusal box. The check box lasts less than one capture interval, so motion inside it could not be sampled."
+  },
+  "conclusion": "Inconclusive for animation. Two name-check frames show the same fill edge (the track colour at x=740 matches) and the Acquiring frame is full. No frame shows a different fill inside one state. Kuluu keeps 85% for the check and 100% for acquiring. A d3d8 trace would settle it."
+}
