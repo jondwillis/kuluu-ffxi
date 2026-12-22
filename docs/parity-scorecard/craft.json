@@ -58,9 +58,9 @@
    "scenario": "Gathering: hint line item name and target release",
    "status": "different",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
+   "evidence": "Kuluu 46cbe41e4, 2026-12-22 implement-1462-w53: artifacts/implement-1462-w53/07-hint_kuluu.png, artifacts/implement-1462-w53/19-hint2_kuluu.png; reference artifacts/parity-survey-20261111/sheets/l3_4.png",
    "reason_class": "needs-fix",
-   "reason": "Reference hint reads 'Logging is possible here if you have a hatchet.' and then clears the target; Kuluu prints 'if you have  Hatchet.' and keeps the Target box.",
+   "reason": "Remaining: the hint message does not release the target. The reference drops the Target box after 'Logging is possible here if you have a hatchet.'; Kuluu keeps it 4 s later (two of two tries). Likely from cdae3fbd8: a talk now releases the target only at an event start, and the hint is a message with no event. The hint text now matches.",
    "identity": "november"
   },
   {
@@ -119,11 +119,10 @@
   {
    "family": "craft",
    "scenario": "Mining point effect",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Zeruhn Mines; pair m2; Kuluu draws a pale blue sheet (kuluu-next-f6s0.29.1)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the mining point effect as a large pale blue sheet with sparkles; the reference frame shows no such shape.",
+   "evidence": "Kuluu 46cbe41e4, 2026-12-22 implement-1462-w53: artifacts/implement-1462-w53/burst-minepoint-sheet.png, artifacts/implement-1462-w53/21-mine_kuluu.png; reference artifacts/parity-survey-20261111/ref-sh23/m2.png",
+   "reason": "Kuluu draws a small blue sparkle with a faint glow at the Zeruhn Mining Point and no pale sheet.",
    "identity": "november"
   },
   {
@@ -172,31 +171,28 @@
   {
    "family": "craft",
    "scenario": "Logging point hint and tool presentation in the earlier trial",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "kuluu-next-f6s0.29.1 (ref-sh15/nat-sh15); artifacts/parity-survey-20261111/sheets/l2.png",
+   "evidence": "Kuluu 46cbe41e4, 2026-12-22 implement-1462-w53: artifacts/implement-1462-w53/07-hint_kuluu.png, artifacts/implement-1462-w53/burst-chop2-sheet.png; reference artifacts/parity-survey-20261111/sheets/l3_4.png, artifacts/implement-1462-w16/logging-motion-ref.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "In the earlier trial Kuluu drew a large pale dome, omitted the article in the hint ('if you have  Hatchet.') and drew no tool in the hand. A later paired quantity selector is recorded separately; it stopped before submission."
+   "reason": "Kuluu draws the point sparkle with no dome, prints 'Logging is possible here if you have a hatchet.' and draws the hatchet in hand during the chop."
   },
   {
    "family": "craft",
    "scenario": "Mining point",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "kuluu-next-f6s0.29.1 (ref-sh24/nat-sh24); artifacts/parity-survey-20261111/sheets/p4_7.png",
+   "evidence": "Kuluu 46cbe41e4, 2026-12-22 implement-1462-w53: artifacts/implement-1462-w53/burst-minepoint-sheet.png, artifacts/implement-1462-w53/burst-mine-sheet.png, artifacts/implement-1462-w53/22-mined_kuluu.png; reference artifacts/parity-survey-20261111/sheets/p4_7.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws a large pale disc at the targeted point while the reference shows a small blue sparkle. The named tool request was accepted in the reference and rejected on an NPC target in Kuluu. The separate command-dispatch fix is tracked in kuluu-next-7m8.13.2."
+   "reason": "Kuluu draws a small blue sparkle with no disc, and /item \"Pickaxe\" <t> on the Mining Point is accepted: the pickaxe swing plays and the ore line prints."
   },
   {
    "family": "craft",
    "scenario": "Harvesting point hint and effect",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/hv1.png, artifacts/parity-survey-61fc/w4/pairs/hv2.png, artifacts/parity-survey-61fc/w4/pairs/hv3.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu hint 'if you have  Sickle.' and a large green dome.",
+   "evidence": "Kuluu 46cbe41e4, 2026-12-22 implement-1462-w53: artifacts/implement-1462-w53/26-harvest-hint_kuluu.png, artifacts/implement-1462-w53/burst-harvest2-sheet.png; reference artifacts/parity-survey-61fc/w4/pairs/hv2.png",
+   "reason": "Kuluu prints 'Harvesting is possible here if you have a sickle.' and draws a green sparkle with no dome (Giddeus, the zone of the reference frames).",
    "identity": "november"
   },
   {
