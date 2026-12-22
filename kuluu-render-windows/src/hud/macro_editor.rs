@@ -835,6 +835,7 @@ fn update_macro_grid(
     mut name_q: Query<(&GridName, &mut Text), Without<GridKeyLabel>>,
     mut key_q: Query<(&GridKeyLabel, &mut TextColor), Without<GridName>>,
     focus: Res<MacroOptionsFocus>,
+    clipboard: Res<MacroClipboard>,
     mut option_q: Query<
         (&ButtonOptionRow, &mut Text, &mut TextColor),
         (Without<GridName>, Without<GridKeyLabel>),
@@ -854,7 +855,8 @@ fn update_macro_grid(
     let Some((_, _, cursor)) = open else {
         return;
     };
-    if !mode.is_changed() && !library.is_changed() && !focus.is_changed() {
+    if !mode.is_changed() && !library.is_changed() && !focus.is_changed() && !clipboard.is_changed()
+    {
         return;
     }
     for (row, mut text, mut color) in &mut option_q {
@@ -864,6 +866,12 @@ fn update_macro_grid(
             focus.button,
             focus.button_last,
         );
+        let lit = tint == theme::CURSOR;
+        let tint = if row.0 == OPTION_PASTE && clipboard.button.is_none() && !lit {
+            theme::MUTED
+        } else {
+            tint
+        };
         if **text != shown {
             **text = shown;
         }
@@ -1061,6 +1069,35 @@ mod tests {
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
         assert_eq!(app.world().resource::<MacroEditorHelp>().0, None);
+    }
+
+    #[test]
+    fn button_paste_is_dim_until_a_button_is_copied() {
+        let mut app = app();
+        open(&mut app, 0);
+        app.update();
+        let tints = |app: &mut App| {
+            let mut rows = app
+                .world_mut()
+                .query::<(&ButtonOptionRow, &TextColor)>()
+                .iter(app.world())
+                .map(|(row, color)| (row.0, color.0))
+                .collect::<Vec<_>>();
+            rows.sort_by_key(|(row, _)| *row);
+            rows.into_iter().map(|(_, color)| color).collect::<Vec<_>>()
+        };
+        assert_eq!(
+            tints(&mut app),
+            [theme::CURSOR, theme::MUTED, theme::TEXT],
+            "nothing copied"
+        );
+        app.world_mut().resource_mut::<MacroClipboard>().button = Some(Macro::default());
+        app.update();
+        assert_eq!(
+            tints(&mut app),
+            [theme::CURSOR, theme::TEXT, theme::TEXT],
+            "after Copy"
+        );
     }
 
     /// The book Options window hangs from the book list row, dims Paste until
