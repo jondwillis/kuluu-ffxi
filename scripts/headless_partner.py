@@ -136,11 +136,11 @@ def launch(args):
     env = build_env(os.environ, args.credentials, args.game or default_game(), args.certificate)
     if Path(args.socket).exists():
         raise RuntimeError(f'{args.socket} exists; stop the old partner or pick another path')
-    admit('kuluu')
+    admit('headless')
     log = open(args.log or f'{args.socket}.log', 'ab')
     process = subprocess.Popen(command, env=env, stdout=log, stderr=log, start_new_session=True, cwd=ROOT)
     pid_file(args.socket).write_text(str(process.pid))
-    adopt(process.pid, 'kuluu')
+    adopt(process.pid, 'headless')
     deadline = time.monotonic() + args.wait
     while time.monotonic() < deadline:
         if process.poll() is not None:

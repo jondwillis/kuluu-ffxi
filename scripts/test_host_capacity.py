@@ -64,6 +64,30 @@ class Admission(unittest.TestCase):
     def test_memory_waits(self):
         self.assertIn("memory", capacity.refusal(state(available_mb=1800), "kuluu"))
 
+    def test_headless_partner_costs_little_and_leaves_pairing_alone(self):
+        tight = state(available_mb=1800, idle_cores=2.1)
+        self.assertIsNotNone(capacity.refusal(tight, "kuluu"))
+        self.assertIsNone(capacity.refusal(tight, "headless"))
+        busy = state(load1=30, actors={"a": ["kuluu", "headless"], "b": ["headless"], "c": ["kuluu"]})
+        self.assertEqual(capacity.decision(busy, "reference", "a"), (None, "pair"))
+        self.assertIsNotNone(capacity.refusal(busy, "reference", "b"))
+        self.assertIsNotNone(capacity.refusal(busy, "headless", "c"))
+
+    def test_ps_tells_a_headless_partner_from_a_window(self):
+        listing = ("  11 /x/target/debug/kuluu --server 127.0.0.1 play --character A --headless --mute\n"
+                   "  12 /x/target/debug/kuluu --server 127.0.0.1 play --mute --character B\n")
+        with patch.object(capacity.subprocess, "run") as run:
+            run.return_value.stdout = listing
+            self.assertEqual(capacity.running_clients(), {11: "headless", 12: "kuluu"})
+
+    def test_headless_record_stays_readable_by_older_copies(self):
+        with tempfile.TemporaryDirectory() as name:
+            record = {"pid": os.getpid(), "kind": "headless", "at": 1.0, "actor": "a"}
+            path = Path(name) / f"{os.getpid()}.json"
+            path.write_text(json.dumps(capacity.stored(record)))
+            self.assertEqual(json.loads(path.read_text())["kind"], "kuluu")
+            self.assertEqual(capacity.registered_clients(Path(name)), {os.getpid(): record})
+
     def test_paired_slots(self):
         self.assertEqual(capacity.paired_slots(state()), 2)  # memory: (8000 - 1536) // 2600
         self.assertEqual(capacity.paired_slots(state(available_mb=40000)), 10)  # load: (12 - 1) // 1.1
