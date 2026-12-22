@@ -2964,13 +2964,34 @@ fn emit_event_speech_to_chat(
             code: run.code,
         })
         .collect();
-    let spans = event_speech_spans(text, &dialog.nums, items, &colors);
+    let mut spans = event_speech_spans(text, &dialog.nums, items, &colors);
+    let log_mode = dialog.log_mode.map(std::num::NonZeroU8::get);
+    let sender = dialog.npc_name.clone().unwrap_or_default();
+    let mut text = text.to_string();
+    // A game message draws its text alone, so the speaker name goes inside it.
+    if log_mode.is_none() && !sender.is_empty() {
+        let prefix = format!("{sender} : ");
+        if let Some(first) = spans.first_mut() {
+            if first.kind == crate::state::ChatSpanKind::Text {
+                first.text.insert_str(0, &prefix);
+            } else {
+                spans.insert(
+                    0,
+                    crate::state::ChatSpan {
+                        text: prefix.clone(),
+                        kind: crate::state::ChatSpanKind::Text,
+                    },
+                );
+            }
+        }
+        text.insert_str(0, &prefix);
+    }
     let _ = event_tx.send(AgentEvent::ChatLine {
         line: ChatLine {
             spans,
-            channel: event_speech_channel(dialog.log_mode.map(std::num::NonZeroU8::get)),
-            sender: dialog.npc_name.clone().unwrap_or_default(),
-            text: text.to_string(),
+            channel: event_speech_channel(log_mode, &sender),
+            sender,
+            text,
             server_ts: 0,
             relation: None,
             result: None,
@@ -2979,10 +3000,18 @@ fn emit_event_speech_to_chat(
     });
 }
 
+/// The log mode of event dialogue with a speaker. The reference also feeds the
+/// whole text to chat as mode 150, which neither of its logs draws, and logs
+/// mode 152 once for each log window
+/// (docs/event-dialogue-speaker-prefix-paired-survey-131d-w347-20261208.json).
+const EVENT_DIALOGUE_LOG_MODE: u8 = 152;
+
 /// The channel event speech logs on. An event string with a chat-log message
 /// type logs under it, so the line takes that type's colour and, like every
-/// game-table line, prints with no speaker prefix. Other speech is a Say line.
-fn event_speech_channel(log_mode: Option<u8>) -> ChatChannel {
+/// game-table line, prints with no speaker prefix. Speech with a speaker is
+/// event dialogue, and speakerless speech is a Say line.
+fn event_speech_channel(log_mode: Option<u8>, speaker: &str) -> ChatChannel {
+    let log_mode = log_mode.or((!speaker.is_empty()).then_some(EVENT_DIALOGUE_LOG_MODE));
     match log_mode {
         Some(_) => ChatChannel::GameMessage { log_mode },
         None => ChatChannel::Say,

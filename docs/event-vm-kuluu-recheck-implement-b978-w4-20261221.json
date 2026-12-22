@@ -1,0 +1,57 @@
+{
+ "schema": "kuluu.paired-observation/1",
+ "actor": "implement-b978-w4",
+ "date": "2026-12-21",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "stored halves: survey-131d-w241, w347 and w360 (pin 4cb22de1, baseline, game 30261102_0); not relaunched",
+  "kuluu": "target/debug/kuluu at 73debbcf0, --menu-profile baseline, --timing (30 FPS); Surveyfoun",
+  "server": "local ephemeral slot 1 (MacBook), bare !zone then !cs"
+ },
+ "scenarios": [
+  {
+   "zone_event": "237 event 923, 284 event 7",
+   "kuluu": "One line per message, 'Ferghus : ...' and 'Andreine : ...', mode 152, white, flush left, with the prompt marker. Golden event-dialogue-speaker-prefix-ferghus-w347 matches.",
+   "reference_reading": "chat_add modes 150 and 151 go to neither log window (scripts/reference-patches/chat-line-windows.patch). The reference's 150 copy is therefore not a visible line, and its two 152 entries show as one line.",
+   "result": "matched",
+   "frames": [
+    "artifacts/implement-b978-w4/s19-ferghus-237.png",
+    "artifacts/implement-b978-w4/s19-andreine-284.png"
+   ]
+  },
+  {
+   "zone_event": "243 event 10098",
+   "kuluu": "At +25 s and +40 s: Pherimociel's room, 'Pherimociel : The airship Endymion is all fueled up and going through a final flight check.' in mode 152 with the prompt marker. The golden's only diff is zone.id, which this path does not publish; zone_id reads 243.",
+   "result": "different",
+   "frames": [
+    "artifacts/implement-b978-w4/s11-after-10.png",
+    "artifacts/implement-b978-w4/s11-after-25.png",
+    "artifacts/implement-b978-w4/s11-after-40.png"
+   ],
+   "start_timing": {
+    "kuluu_log_seconds_after_cs_send": {
+     "fade_out_fdo1": 8.7,
+     "fade_in_fdi1": 10.5,
+     "first_text": 10.7
+    },
+    "black_frame": "The +10 s frame falls between the event script's own fade-out and fade-in.",
+    "reference": "Not measured in this run. The w241 frame at +10 s shows the world, so the reference had not faded then. docs/retrial-f6s0.67.9-ev10098-reference-start-implement-cc5-p1-20261206.json puts the reference start near 15 s, from another run with an approximate send offset."
+   }
+  },
+  {
+   "zone_event": "273 event 7 (own pose)",
+   "kuluu": "Scene pose 460.31 166.82 heading 191 during the dialogue; at event end 479 139 heading 140 (-2.847 rad, the reference value). Golden event-d3-z273-ev7-end-pose-w360 matches. No code change.",
+   "result": "matched"
+  },
+  {
+   "zone_event": "273 event 7 (event actors)",
+   "kuluu": "Log shows 'cutscene actor place' for 17895883 and 17895884 and 'cutscene camera route started' for s137 c137 through s148 c148. The camera cuts, but Arciela and Darrcuiln are not drawn in any frame.",
+   "result": "different",
+   "frames": [
+    "artifacts/implement-b978-w4/s17b-3.png",
+    "artifacts/implement-b978-w4/s17c-1.png",
+    "artifacts/implement-b978-w4/s17d-4.png"
+   ]
+  }
+ ]
+}
