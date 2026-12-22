@@ -28,8 +28,7 @@
 //! messages between player characters outside a party
 //! (docs/font-colors-reference-mode-table-implement-1462-w12-20261222.json).
 //! A third party's line from a monster, pet or NPC keeps the NPC rules below,
-//! and a party or alliance member's lines that were not observed stay
-//! unclassified.
+//! and a party member's lines take [`PARTY_TABLE`] before these.
 //!
 //! A paired RDM trial (docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json)
 //! refines the player's own lines. Starts casting on a monster is mode 50;
