@@ -607,6 +607,34 @@
    "bead": "kuluu-next-rvly.43",
    "evidence": "Reference: docs/map-teleport-marker-pulse-paired-observations-implement-b978-w36-20261222.json eschan_portal_escha_zitah_288. Kuluu 20c10a67e, local slot 3, injections map-registration-0x063-type6-none and -all (synthetic provider, not LSB-produced behaviour), artifacts/implement-b978-w40/e/eschan_sheet.png, eschan_map.png",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map Markers lists no party member who is on another map region of the same zone",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference lists and draws no member on another map region; Kuluu main 20c10a67e lists and draws it (both directions). Owner: party_pins in kuluu-render-windows/src/hud/map_party_markers.rs filters by zone only.",
+   "bead": "kuluu-next-rvly.32",
+   "evidence": "docs/full-map-party-cases-paired-observations-implement-b978-w40-20261222.json; artifacts/implement-b978-w40/p/case1_other_region.png",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map lists a Trust member under Markers and keeps it off the plain Map",
+   "status": "matched",
+   "reason": "Paired: both list the own Trust with the blue square, none on the plain Map.",
+   "bead": "kuluu-next-rvly.43",
+   "evidence": "docs/full-map-party-cases-paired-observations-implement-b978-w40-20261222.json; artifacts/implement-b978-w40/p/case2_trust.png",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map Markers party page: square icon on the party row and empty pills without icons",
+   "status": "matched",
+   "reason": "Paired: one square-icon row and nine plain pills in both. The reference ellipsizes the 10-letter name where Kuluu fits it.",
+   "bead": "kuluu-next-rvly.43",
+   "evidence": "docs/full-map-party-cases-paired-observations-implement-b978-w40-20261222.json; artifacts/implement-b978-w40/p/lists.png",
+   "identity": "november"
   }
  ]
 }
