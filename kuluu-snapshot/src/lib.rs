@@ -262,7 +262,8 @@ pub use self_chat::*;
 // v167: CutsceneCue::ActorEventField (0xAE subs 1-8) added; CutsceneCue::ActorModelHidden
 // removed, since 0x59 case 5 is the floor-snap hold.
 // v168: SceneSnapshot.quest_log - the current and completed quest bits (s2c 0x056).
-pub const PROTOCOL_VERSION: u32 = 168;
+// v170: SceneSnapshot.mission_log - the current and completed mission values (s2c 0x056).
+pub const PROTOCOL_VERSION: u32 = 170;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2030,6 +2031,9 @@ pub struct SceneSnapshot {
     /// The quest log received this session (s2c 0x056).
     #[serde(default)]
     pub quest_log: QuestLog,
+    /// The mission log received this session (s2c 0x056).
+    #[serde(default)]
+    pub mission_log: MissionLog,
     /// The Unity Information values received this session.
     #[serde(default)]
     pub unity_info: UnityInfoValues,
@@ -2106,6 +2110,34 @@ pub const QUEST_AREA_BYTES: usize = 32;
 pub struct QuestLog {
     pub current: [Option<[u8; QUEST_AREA_BYTES]>; QUEST_AREAS],
     pub completed: [Option<[u8; QUEST_AREA_BYTES]>; QUEST_AREAS],
+}
+
+/// The current mission values of s2c 0x056 port 0xFFFF.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MissionCurrent {
+    pub nation: u8,
+    pub nation_mission: u16,
+    pub zilart: u32,
+    pub promathia: u32,
+    /// One nibble per chapter counter.
+    pub promathia_chapters: u32,
+    /// The ACP, AMK and ASA values, one nibble each.
+    pub addons: u16,
+    pub declined: u16,
+    pub adoulin: u32,
+    pub rhapsodies: u32,
+}
+
+/// The mission ports of s2c 0x056. Each part is `None` until its port arrived.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MissionLog {
+    pub current: Option<MissionCurrent>,
+    /// The nations and Zilart, 64 bits each.
+    pub nations: Option<[u8; QUEST_AREA_BYTES]>,
+    /// Aht Urhgan in bytes 0-7, Wings of the Goddess in 8-15.
+    pub aht_urhgan_wings: Option<[u8; QUEST_AREA_BYTES]>,
+    /// Campaign rows 0-255 and 256-511.
+    pub campaign: [Option<[u8; QUEST_AREA_BYTES]>; 2],
 }
 
 /// The Records of Eminence log, one entry per log slot in slot order.
@@ -5275,6 +5307,7 @@ mod tests {
             roe_active_log: None,
             roe_active_log_arrivals: 0,
             quest_log: QuestLog::default(),
+            mission_log: MissionLog::default(),
             unity_info: UnityInfoValues::default(),
             containers: Vec::new(),
             furnishings: Vec::new(),
@@ -5587,7 +5620,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 168;
+        const VERSION: u32 = 170;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -6100,6 +6133,7 @@ mod tests {
             "roe_active_log_arrivals",
             "roe",
             "quest_log",
+            "mission_log",
             "unity_info",
             "map_marker_masks",
             "mastery_rank",
@@ -6257,7 +6291,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

@@ -759,6 +759,7 @@ pub struct SessionState {
     /// disconnect drops it.
     #[serde(default)]
     pub quest_log: kuluu_snapshot::QuestLog,
+    pub mission_log: kuluu_snapshot::MissionLog,
     /// The Records of Eminence currencies, completed set and readiness;
     /// cleared on zone change and disconnect.
     #[serde(default)]
@@ -2715,6 +2716,7 @@ impl SessionState {
             | AgentEvent::JobPointBalancesReceived { .. }
             | AgentEvent::RoeActiveLogReceived { .. }
             | AgentEvent::QuestLogReceived { .. }
+            | AgentEvent::MissionLogReceived(_)
             | AgentEvent::RoeCurrenciesReceived { .. }
             | AgentEvent::RoeCompletedPageReceived { .. }
             | AgentEvent::CurrenciesUpdated { .. }
@@ -2830,6 +2832,18 @@ pub struct AdditionalEffect {
     pub actor_id: u32,
     pub target_id: u32,
     pub kind: u8,
+}
+
+/// The part of [`kuluu_snapshot::MissionLog`] one s2c 0x056 port carries.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MissionLogUpdate {
+    Current(kuluu_snapshot::MissionCurrent),
+    Nations([u8; kuluu_snapshot::QUEST_AREA_BYTES]),
+    AhtUrhganWings([u8; kuluu_snapshot::QUEST_AREA_BYTES]),
+    Campaign {
+        high: bool,
+        bits: [u8; kuluu_snapshot::QUEST_AREA_BYTES],
+    },
 }
 
 // `EventDialog` holds the dialog inline: boxing it changes every producer and
@@ -2968,6 +2982,8 @@ pub enum AgentEvent {
         area: u8,
         bits: [u8; kuluu_snapshot::QUEST_AREA_BYTES],
     },
+    /// s2c 0x056: one mission port.
+    MissionLogReceived(MissionLogUpdate),
     /// s2c 0x111: the whole Records of Eminence log, in slot order.
     RoeActiveLogReceived {
         log: kuluu_snapshot::RoeActiveLog,

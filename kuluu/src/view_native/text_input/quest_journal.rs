@@ -1,7 +1,7 @@
 //! The quest journal pages of the Quests route: each region's Current and
 //! Completed lists and the quest cards.
 //!
-//! The Quests root (`quests_menu`) opens the San d'Oria list of either kind.
+//! The Quests root (`quests_menu`) opens the own nation's list of either kind.
 //! The pages exist only once every region's s2c 0x056 bits have arrived, as
 //! the reference journal waits for its ready mask
 //! (docs/adoulin-assignments-research-20261202.md section F2); until then the

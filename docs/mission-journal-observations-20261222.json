@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-22",
+  "actor": "implement-b978-w19",
+  "beads": ["kuluu-next-zdd.26"],
+  "reference": {
+    "profile": "baseline",
+    "game": "30261102_0",
+    "character": "Surveyref (char 9), local lock-server copy"
+  },
+  "wire": {
+    "source": "Handler of s2c 0x056 and the mission page getters in the pinned executable (generated tree read as a disassembly listing), checked against the server packet layout. Offsets are from the start of the 36-byte body; the port is the u16 at 32.",
+    "port_0xFFFF": "u8 nation at 0; u16 nation mission at 4; u32 Zilart at 8; u32 Promathia at 12; u32 add-on nibbles of Promathia chapters at 16 (each nibble capped at 9); u16 add-on current nibbles at 20 and u16 declined flags at 22; u32 Adoulin at 24; u32 Rhapsodies at 28.",
+    "port_0xD0": "completed bits of tables 0-3 (San d'Oria, Bastok, Windurst, Zilart), 64 bits per table.",
+    "port_0xD8": "completed bits of Aht Urhgan at bytes 0-7 and Wings of the Goddess at bytes 8-15.",
+    "ports_0x30_0x38": "completed Campaign bits, rows 0-255 and 256-511.",
+    "quest_port_0x80": "Aht Urhgan current quest page: bytes 16-19 current Assault, 20-23 current Aht Urhgan, 24-27 current Wings of the Goddess, 28-31 current Campaign.",
+    "quest_port_0xC0": "Aht Urhgan completed quest page: bytes 16-31 completed Assault bits.",
+    "port_0xFFFE": "The Voracious Resurgence. No page for it was reachable in the reference window."
+  },
+  "projection": {
+    "tables": "55715, 55716, 55717, 55718, 55719, 55720 (Assault), 55721, 55724 (Campaign), 55723, 55738 (Adoulin), 55741 (Rhapsodies), then 55735, 55736, 55737 (add-ons).",
+    "current_by_row": "Nations: nation mission, 0xFFFF is none, another nation shows 'Not allowed under current allegiance.'. Zilart: value, 0xFFFF is none, below 4 with declined bit 0 is row 63. Assault and Campaign: value, 0 is none. Aht Urhgan and Wings of the Goddess: value, 0 is valid. Add-ons: its nibble; value 0 with declined bit 1 is row 12 (A Crystalline Prophecy) and with bit 2 row 15 (A Shantotto Ascension).",
+    "current_by_progress_id": "Promathia, Adoulin, Rhapsodies: the last row whose id is at most the value (Promathia takes an exact match first). 999 on Adoulin and Rhapsodies is none. Value 0 with declined bit 3 (Promathia), 5 (Adoulin) or 6 (Rhapsodies) reads as 1000.",
+    "completed": "Bit tables: by row. Add-ons: rows below the current nibble. Adoulin and Rhapsodies: a row is completed when the next row's id is at most the value. Promathia: id at most the value; at ids 325 and 530 the chapter rows count from the nibbles at offset 16."
+  },
+  "observations": [
+    "Commands > Missions opens the list Nations, Zilart, Promathia, Aht Urhgan, Altana, Adoulin, Add-ons at the right, help line 'View list of current missions.'.",
+    "A category opens one window titled Missions with an empty help line. The Commands list stays at the right. Its first row is the page name between two red arrows.",
+    "Nations opens the own nation; Zilart, Promathia, Aht Urhgan, Altana, Adoulin and Add-ons open Rise of the Zilart, Chains of Promathia, Treasures of Aht Urhgan, Wings of the Goddess, Seekers of Adoulin and Rhapsodies of Vana'diel.",
+    "Left and Right step one cycle and wrap: San d'Oria, Bastok, Windurst, Rise of the Zilart, Chains of Promathia, Assault, Treasures of Aht Urhgan, Campaign, Wings of the Goddess, Seekers of Adoulin, Rhapsodies of Vana'diel, A Crystalline Prophecy, A Moogle Kupo d'Etat, A Shantotto Ascension.",
+    "A page is 'Current:', one row (the mission or 'No current missions.'), 'Completed:', then the completed rows or 'No completed missions.'. Eight lines are visible and the whole list scrolls under the title, with a scrollbar.",
+    "The cursor stops on the current row (also the empty or refusal line) and on completed rows, skips headings and wraps. The selected row is pink, the others white. Each mission row has an orb.",
+    "Completed rows indent one step for a title with leading underscores; the underscores are not drawn. The current row is not indented.",
+    "Enter on a mission draws a card: orb and title, then the table's text with its own line breaks (it carries 'Mission Orders:' when the mission has one). Escape returns to the same row. Enter on the empty or refusal line does nothing.",
+    "Escape from a page returns to the category list with the category still selected.",
+    "Quests > Current and Completed open the own nation's region first (a Bastok character opened 'Bastok: Current Quests' in Southern San d'Oria).",
+    "Starting a Flame: before the offer, San d'Oria Current showed Father and Son and Completed was empty; after 'I shall help.' Current showed Father and Son, Starting a Flame; after trading four Flint Stones Current showed Father and Son and Completed showed Starting a Flame."
+  ],
+  "frames": "artifacts/implement-b978-w19/ (r_*_ref.png, r_sheet*.png)"
+}

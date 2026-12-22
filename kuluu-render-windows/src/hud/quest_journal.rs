@@ -9,6 +9,10 @@
 //! its counters, and each region page has its title between two arrows over
 //! the quest rows or an empty-state line. Layout is flexbox with scalable
 //! units; no reference pixel positions are used.
+//!
+//! The Missions owner's pages share the window: one scrolled list of the
+//! current line and the completed missions, and the same card
+//! (docs/mission-journal-observations-20261222.json).
 
 use bevy::picking::{events::PointerPress, hover::Hovered};
 use bevy::prelude::*;
@@ -88,13 +92,66 @@ pub fn region_title(completed: bool, area: usize) -> String {
     )
 }
 
-/// What one quest page shows besides its provider rows.
+/// The mission pages the title arrows step through, as indices into the
+/// mission table list (`MISSION_METADATA_ASSETS`), with their titles.
+pub const MISSION_PAGES: [(usize, &str); 14] = [
+    (0, "San d'Oria"),
+    (1, "Bastok"),
+    (2, "Windurst"),
+    (3, "Rise of the Zilart"),
+    (4, "Chains of Promathia"),
+    (5, "Assault"),
+    (6, "Treasures of Aht Urhgan"),
+    (7, "Campaign"),
+    (8, "Wings of the Goddess"),
+    (9, "Seekers of Adoulin"),
+    (10, "Rhapsodies of Vana'diel"),
+    (12, "A Crystalline Prophecy"),
+    (13, "A Moogle Kupo d'Etat"),
+    (14, "A Shantotto Ascension"),
+];
+
+const MISSION_BASE: u64 = 0x100_0000;
+const MISSION_CARD_BASE: u64 = 0x200_0000;
+const MISSION_CARD_STRIDE: u64 = 0x1_0000;
+
+/// The Current and Completed page of mission table `table`.
+pub const fn mission_page(table: usize) -> MenuPageId {
+    MenuPageId(MISSION_BASE + table as u64)
+}
+
+/// The card page of source row `row` in mission table `table`.
+pub const fn mission_card_page(table: usize, row: u32) -> MenuPageId {
+    MenuPageId(MISSION_CARD_BASE + table as u64 * MISSION_CARD_STRIDE + row as u64)
+}
+
+/// The mission page one title-arrow step from `page`, wrapping at both ends.
+pub fn step_mission(page: MenuPageId, step: i64) -> Option<MenuPageId> {
+    let at = MISSION_PAGES
+        .iter()
+        .position(|&(table, _)| mission_page(table) == page)?;
+    let next = (at as i64 + step).rem_euclid(MISSION_PAGES.len() as i64) as usize;
+    Some(mission_page(MISSION_PAGES[next].0))
+}
+
+/// What one journal page shows besides its provider rows.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum QuestJournalPage {
     /// A region list; `empty` is drawn when it has no rows.
     List { title: String, empty: String },
-    /// The quest card.
+    /// A quest or mission card.
     Card { name: String, lines: Vec<String> },
+    /// A mission page. Its first provider row is the current line, the others
+    /// are the completed missions.
+    Missions {
+        title: String,
+        /// False when the current line is the empty or refusal text.
+        current_orb: bool,
+        /// The indent steps of each completed row.
+        indents: Vec<u8>,
+        /// Drawn when there is no completed row.
+        empty_completed: String,
+    },
 }
 
 /// The Records of Eminence block of the root.
@@ -117,12 +174,15 @@ pub const ROOT_COUNT_ROW: usize = 2;
 pub struct QuestJournalView {
     pub root: Option<QuestsRootView>,
     pub pages: Vec<(MenuPageId, QuestJournalPage)>,
+    /// The Missions owner's pages; their ids do not meet the quest ids.
+    pub missions: Vec<(MenuPageId, QuestJournalPage)>,
 }
 
 impl QuestJournalView {
     pub fn page(&self, page: MenuPageId) -> Option<&QuestJournalPage> {
         self.pages
             .iter()
+            .chain(&self.missions)
             .find(|(id, _)| *id == page)
             .map(|(_, content)| content)
     }
@@ -148,6 +208,9 @@ const ORB: Length = Length::points(8.0);
 const CURSOR_ARROW_LEFT: Length = Length::points(14.0);
 const ARROW: Length = Length::points(7.0);
 const ARROW_STROKE: Length = Length::points(2.0);
+const NO_INDENT: Length = Length::points(0.0);
+const INDENT_STEP: Length = Length::points(12.0);
+const SCROLL_WIDTH: Length = Length::points(4.0);
 
 #[derive(Component)]
 struct Surface(DrawKey);
@@ -200,6 +263,31 @@ pub fn first_visible_row(previous: usize, cursor: usize, rows: usize) -> usize {
         .min(last_top)
 }
 
+/// The line of a mission row: "Current:" is line 0, the current row line 1,
+/// "Completed:" line 2, then the completed rows.
+const fn mission_line(row: usize) -> usize {
+    if row == 0 {
+        1
+    } else {
+        row + 2
+    }
+}
+
+/// The lines of a mission page with `rows` provider rows. An empty completed
+/// list still takes one line.
+fn mission_lines(rows: usize) -> usize {
+    mission_line(rows.max(2) - 1) + 1
+}
+
+/// The first line shown. The current row brings the top of the page back.
+pub fn first_mission_line(previous: usize, cursor: usize, rows: usize) -> usize {
+    if cursor == 0 {
+        0
+    } else {
+        first_visible_row(previous, mission_line(cursor), mission_lines(rows))
+    }
+}
+
 fn open_page<'a>(
     mode: Option<&InputMode>,
     dynamic: Option<&'a DynamicMenu>,
@@ -212,7 +300,9 @@ fn open_page<'a>(
     let MenuKind::Provided { route, page } = level.kind else {
         return None;
     };
-    if route != MenuRoute::Quests {
+    if !matches!(route, MenuRoute::Quests | MenuRoute::Missions)
+        || (route == MenuRoute::Missions && page == MenuPageId::ROOT)
+    {
         return None;
     }
     let content = if page == MenuPageId::ROOT {
@@ -240,11 +330,17 @@ fn update_surface(
         }
         return;
     };
+    let top = match &content {
+        Drawn::Page(QuestJournalPage::Missions { .. }) => {
+            first_mission_line(*first, cursor, projection.rows.len())
+        }
+        _ => first_visible_row(*first, cursor, projection.rows.len()),
+    };
     let key = DrawKey {
         projection: projection.key,
         content,
         cursor,
-        first: first_visible_row(*first, cursor, projection.rows.len()),
+        first: top,
     };
     *first = key.first;
     if surfaces.iter().any(|(_, surface)| surface.0 == key) {
@@ -305,6 +401,23 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
                 spawn_list(panel, &title, &empty, &rows, cursor, first)
             }
             Drawn::Page(QuestJournalPage::Card { name, lines }) => spawn_card(panel, &name, &lines),
+            Drawn::Page(QuestJournalPage::Missions {
+                title,
+                current_orb,
+                indents,
+                empty_completed,
+            }) => spawn_missions(
+                panel,
+                &title,
+                &MissionRows {
+                    rows: &rows,
+                    current_orb,
+                    indents: &indents,
+                    empty_completed: &empty_completed,
+                },
+                cursor,
+                first,
+            ),
         });
 }
 
@@ -350,7 +463,7 @@ fn spawn_root(
     cursor: usize,
 ) {
     for row in rows.iter().take(ROOT_QUEST_ROWS) {
-        spawn_row(panel, row, cursor, ROOT_ROW_HEIGHT, None);
+        spawn_row(panel, row, cursor, ROOT_ROW_HEIGHT, None, Some(NO_INDENT));
     }
     panel.spawn((
         line(root.heading.clone(), theme::TEXT),
@@ -373,6 +486,7 @@ fn spawn_root(
             cursor,
             ROOT_ROW_HEIGHT,
             Some(RowSide { value, beside }),
+            Some(NO_INDENT),
         );
     }
     for pair in root.counters.get(1..).unwrap_or_default().chunks(2) {
@@ -409,6 +523,24 @@ fn spawn_list(
     cursor: usize,
     first: usize,
 ) {
+    spawn_title(panel, title);
+    if rows.is_empty() {
+        panel.spawn((
+            line(empty, theme::TEXT),
+            Node {
+                margin: UiRect::left(HEADING_INSET.val()),
+                align_self: AlignSelf::FlexStart,
+                ..default()
+            },
+        ));
+    }
+    for row in rows.iter().skip(first).take(VISIBLE_ROWS) {
+        spawn_row(panel, row, cursor, ROW_HEIGHT, None, Some(NO_INDENT));
+    }
+}
+
+/// The page title between its two arrows.
+fn spawn_title(panel: &mut ChildSpawnerCommands, title: &str) {
     panel
         .spawn(Node {
             flex_direction: FlexDirection::Row,
@@ -423,19 +555,80 @@ fn spawn_list(
             header.spawn(line(title, theme::TEXT));
             header.spawn(chevron(0.0, theme::DANGER));
         });
-    if rows.is_empty() {
-        panel.spawn((
-            line(empty, theme::TEXT),
-            Node {
-                margin: UiRect::left(HEADING_INSET.val()),
-                align_self: AlignSelf::FlexStart,
-                ..default()
-            },
-        ));
-    }
-    for row in rows.iter().skip(first).take(VISIBLE_ROWS) {
-        spawn_row(panel, row, cursor, ROW_HEIGHT, None);
-    }
+}
+
+/// A plain line at the inset of a section heading.
+fn spawn_text(panel: &mut ChildSpawnerCommands, text: &str, inset: Length) {
+    panel
+        .spawn(Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            height: ROW_HEIGHT.val(),
+            padding: UiRect::left(inset.val()),
+            ..default()
+        })
+        .with_children(|slot| {
+            slot.spawn(line(text, theme::TEXT));
+        });
+}
+
+struct MissionRows<'a> {
+    rows: &'a [(usize, MenuRowSelection, String, bool)],
+    current_orb: bool,
+    indents: &'a [u8],
+    empty_completed: &'a str,
+}
+
+/// The title, then "Current:", the current line, "Completed:" and the completed
+/// missions, scrolled as one list with a bar when it overflows.
+fn spawn_missions(
+    panel: &mut ChildSpawnerCommands,
+    title: &str,
+    page: &MissionRows,
+    cursor: usize,
+    first: usize,
+) {
+    spawn_title(panel, title);
+    let total = mission_lines(page.rows.len());
+    panel
+        .spawn(Node {
+            flex_direction: FlexDirection::Column,
+            ..default()
+        })
+        .with_children(|list| {
+            for at in first..total.min(first + VISIBLE_ROWS) {
+                match at {
+                    0 => spawn_text(list, "Current:", HEADING_INSET),
+                    2 => spawn_text(list, "Completed:", HEADING_INSET),
+                    _ => {
+                        let index = if at == 1 { 0 } else { at - 2 };
+                        let Some(row) = page.rows.get(index) else {
+                            spawn_text(list, page.empty_completed, NAME_INSET);
+                            continue;
+                        };
+                        let (orbed, steps) = match index.checked_sub(1) {
+                            None => (page.current_orb, 0),
+                            Some(done) => (true, page.indents.get(done).copied().unwrap_or(0)),
+                        };
+                        let indent = INDENT_STEP.times(f32::from(steps));
+                        spawn_row(list, row, cursor, ROW_HEIGHT, None, orbed.then_some(indent));
+                    }
+                }
+            }
+            if total > VISIBLE_ROWS {
+                list.spawn((
+                    Node {
+                        position_type: PositionType::Absolute,
+                        right: Val::ZERO,
+                        top: Val::Percent(100.0 * first as f32 / total as f32),
+                        height: Val::Percent(100.0 * VISIBLE_ROWS as f32 / total as f32),
+                        width: SCROLL_WIDTH.val(),
+                        ..default()
+                    },
+                    BackgroundColor(theme::TEXT),
+                ));
+            }
+        });
 }
 
 /// The round bullet before a row or a card's name.
@@ -492,6 +685,7 @@ fn spawn_row(
     cursor: usize,
     height: Length,
     side: Option<RowSide>,
+    orb_indent: Option<Length>,
 ) {
     let selected = *index == cursor;
     let colour = if selected {
@@ -530,7 +724,12 @@ fn spawn_row(
                         slot.spawn(chevron(0.0, CURSOR_ROW));
                     });
             }
-            entry.spawn(orb(height));
+            if let Some(indent) = orb_indent {
+                entry
+                    .spawn(orb(height))
+                    .entry::<Node>()
+                    .and_modify(move |mut node| node.left = ORB_LEFT.plus(indent).val());
+            }
             entry
                 .spawn(Node {
                     flex_direction: FlexDirection::Row,
@@ -538,7 +737,7 @@ fn spawn_row(
                     align_items: AlignItems::Center,
                     flex_basis: Val::Percent(50.0),
                     flex_grow: 1.0,
-                    padding: UiRect::left(NAME_INSET.val()),
+                    padding: UiRect::left(NAME_INSET.plus(orb_indent.unwrap_or(NO_INDENT)).val()),
                     ..default()
                 })
                 .with_children(|name| {

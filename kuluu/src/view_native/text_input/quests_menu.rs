@@ -202,6 +202,7 @@ fn root_page(
     eminence: (Option<MenuPageId>, Option<MenuPageId>),
     current: usize,
     owned: bool,
+    home: usize,
 ) -> MenuPageContent {
     let open =
         |page: Option<MenuPageId>| page.map_or(MenuRowAction::ReadOnly, MenuRowAction::OpenPage);
@@ -219,13 +220,13 @@ fn root_page(
                 CURRENT_QUESTS,
                 "Current",
                 true,
-                MenuRowAction::OpenPage(list_page(false, 0)),
+                MenuRowAction::OpenPage(list_page(false, home)),
             ),
             row(
                 COMPLETED_QUESTS,
                 "Completed",
                 true,
-                MenuRowAction::OpenPage(list_page(true, 0)),
+                MenuRowAction::OpenPage(list_page(true, home)),
             ),
             current_objectives,
             row(OBJECTIVE_LIST, "Objective List", true, open(eminence.1)),
@@ -299,6 +300,15 @@ fn vanabout_page(rows: &[VanaboutListRow], owned: bool) -> MenuPageContent {
     content
 }
 
+/// The region the quest lists open on: the own nation's, which the region
+/// order puts at the nation's index. San d'Oria until the nation arrives.
+fn home_region(snapshot: &kuluu_snapshot::SceneSnapshot) -> usize {
+    snapshot
+        .mission_log
+        .current
+        .map_or(0, |current| usize::from(current.nation.min(2)))
+}
+
 fn publish(
     scene: Option<Res<SceneState>>,
     input: Option<Res<ProviderMenuInputAvailable>>,
@@ -349,6 +359,7 @@ fn publish(
                 ),
                 current,
                 journal.is_some(),
+                home_region(snapshot),
             ),
         ),
         (

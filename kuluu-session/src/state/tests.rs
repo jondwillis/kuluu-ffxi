@@ -3556,6 +3556,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::CurrenciesUpdated { .. } => (),
         AgentEvent::RoeActiveLogReceived { .. } => (),
         AgentEvent::QuestLogReceived { .. } => (),
+        AgentEvent::MissionLogReceived { .. } => (),
         AgentEvent::RoeCurrenciesReceived { .. } => (),
         AgentEvent::RoeCompletedPageReceived { .. } => (),
         AgentEvent::ConquestUpdated { .. } => (),
