@@ -2401,8 +2401,9 @@
    "bead": "kuluu-next-fk50.113",
    "evidence": "docs/world-render-retrial-observations-20261221.json | reference half: artifacts/implement-1462-w3/ (pin 4cb22de1, baseline game 30261102_0) | artifacts/implement-1462-w6/fk50-113/ | Kuluu 78234c0de, implement-1462-w6 2026-12-21, Kuluu-only re-trial against the stored reference half (local slot 1, synthetic provider, not LSB-produced behaviour)",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Warm change matches: old model gone, new one faint on the next frame, fade 0.52 s against 0.50 to 0.53 s; no shimmer in either client. The fixed hold and absent time are gone. First load differs only by load time: Kuluu body absent about 0.07 s, reference 0.90 s. A match would need an added delay."
+   "reason_class": "intentional",
+   "reason": "Warm change matches: old model gone, new one faint on the next frame, fade 0.52 s against 0.50 to 0.53 s; no shimmer in either client. The first load of a model differs only by load time: the Kuluu body is absent about 0.07 s, the reference 0.90 s. Coordinator decision (implement-1462, 2026-12-21): Kuluu adds no artificial delay to copy a slower load.",
+   "intent": "remaster-presentation"
   },
   {
    "family": "world-render",
