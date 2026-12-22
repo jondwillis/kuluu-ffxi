@@ -1139,21 +1139,21 @@
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Shell magic circles from a spawn point list (op 0x4F)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.7",
-   "evidence": "artifacts/implement-b978-w36/points/shell.jpg, artifacts/implement-b978-w36/points/shellside.jpg | 2026-12-22 implement-b978-w36, Kuluu 0aeacad43, paired on local server slot 0, West Ronfaure.",
+   "evidence": "artifacts/implement-b978-w36/points/shell_h0_c99.jpg, shell_h0_c163.jpg, shell_h64_c163.jpg, meas_shellM.json | Kuluu c0b240933, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, matched camera and focal, pin 4cb22de baseline, game 30261102_0.",
    "reason_class": "needs-fix",
-   "reason": "The point list now places the circles with the reference order and timing. From behind the caster the reference shows them spread in a screen-facing plane, Kuluu edge-on as a vertical stack; from the side both face the camera. Reference element-local positions are the raw list points; Kuluu turns them by the caster facing.",
+   "reason": "Circles and orbs stand in the screen plane from every tried camera (look_rot 99 and 163) and caster heading (0 and 64), with the reference stage order. Child offsets agree within 0.14 yalm at equal ages (radius 1.2). Residual: the hexagram rolls the other way while it spreads (kuluu-next-dwfc.4.41).",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Blaze Spikes flames from a spawn point list (op 0x4F)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.7",
-   "evidence": "artifacts/implement-b978-w36/points/blaze2.jpg | 2026-12-22 implement-b978-w36, Kuluu 0aeacad43, paired on local server slot 0, West Ronfaure.",
+   "evidence": "artifacts/implement-b978-w36/points/blaze_h0_c163.jpg, blaze_h64_c163.jpg, meas_blazeM.json | Kuluu c0b240933, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, matched camera and focal, pin 4cb22de baseline, game 30261102_0.",
    "reason_class": "needs-fix",
-   "reason": "The points are filled and large flames engulf the caster in the reference stage order, about 0.25 s later. Reference flame tongues splay outward in a V; Kuluu tongues are near-parallel upright columns. Cause not attributed.",
+   "reason": "Flames fill the spinning, growing ring around the caster and splay outward in a V as in the reference. Child offsets agree within 0.16 yalm at equal ages (radius up to 2.1), apart from one sample at 0.24.",
    "identity": "november"
   },
   {
@@ -1671,8 +1671,8 @@
    "scenario": "Clarion Call (BRD 99): flash and rings",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.7",
-   "evidence": "artifacts/implement-b978-w36/points/clarion.jpg, artifacts/implement-b978-w36/points/clarion.json, artifacts/implement-b978-w36/points/poll2 | 2026-12-22 implement-b978-w36, Kuluu 0aeacad43, paired on local server slot 0, West Ronfaure.",
-   "reason": "Side orbs now appear and ring, stage order and peak element counts match. From a side camera the reference orbs spread about twice as wide as Kuluu's (about 120 px against 60 px at half scale, 3.3 to 3.6 s). Reference element-local is (0.5,0,0) unrotated; Kuluu turns it by the caster facing. The reference white burst from 2.4 to 2.7 s is brighter.",
+   "evidence": "artifacts/implement-b978-w36/points/clarion_h0_c163.jpg, clarion_h64_c163.jpg, meas_clarM.json | Kuluu c0b240933, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, matched camera and focal, pin 4cb22de baseline, game 30261102_0.",
+   "reason": "Side orbs, rings and wavy line now agree in place, spread and order at caster headings 0 and 64 (agc1 and aar2 offsets equal to 0.001 yalm at radius 1.11). Remaining: the first burst is a solid white-gold flash in the reference and a pink-white core with visible rays in Kuluu, and the orb flashes are dimmer.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -1724,10 +1724,10 @@
   {
    "family": "world-render",
    "scenario": "Blaze Spikes cast: fire engulfing the caster",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.7",
-   "evidence": "artifacts/implement-b978-w36/points/blaze2.jpg | 2026-12-22 implement-b978-w36, Kuluu 0aeacad43, paired on local server slot 0, West Ronfaure.",
-   "reason": "Large flames now engulf the caster. Remaining: the reference tongues splay outward in a V; Kuluu tongues are upright.",
+   "evidence": "artifacts/implement-b978-w36/points/blaze_h0_c163.jpg, blaze_h64_c163.jpg, meas_blazeM.json | Kuluu c0b240933, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, matched camera and focal, pin 4cb22de baseline, game 30261102_0.",
+   "reason": "Same stages: violet motes, ground ring, flame tongues in a V, yellow flame ring, orange halo. The effect started within 0.03 s of the reference in two of three measured casts and 0.13 s late in one; the captured casts show up to about 0.5 s of per-cast start jitter.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
