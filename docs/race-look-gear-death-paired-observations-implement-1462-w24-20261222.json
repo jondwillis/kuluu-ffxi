@@ -203,5 +203,78 @@
     "last_present_s": 18.05
    }
   }
- ]
+ ],
+ "root_tilt": {
+  "method": "reference tilt from the ease vector s (actor+0x82c), Kuluu from actor_joints joint 0 rows; degrees from up. No scorecard row is moved by this section.",
+  "evidence": "artifacts/implement-1462-w24/m284, artifacts/implement-1462-w24/other",
+  "cases": [
+   {
+    "model": 284,
+    "state": "held idle",
+    "heading_rad": -3.14,
+    "floor": 20.28,
+    "reference": 13.61,
+    "kuluu": 13.61,
+    "f": 0.669
+   },
+   {
+    "model": 284,
+    "state": "held idle",
+    "heading_rad": -2.45,
+    "floor": 15.64,
+    "reference": 10.56,
+    "kuluu": 10.56,
+    "f": 0.674
+   },
+   {
+    "model": 284,
+    "state": "engaged",
+    "heading_rad": [
+     -3.14,
+     1.57,
+     0.79
+    ],
+    "floor": 20.28,
+    "reference": 20.28,
+    "kuluu": 20.28,
+    "f": 1.0
+   },
+   {
+    "model": 284,
+    "state": "dead",
+    "heading_rad": 0.79,
+    "floor": 20.28,
+    "reference": 20.28,
+    "kuluu": 20.28
+   },
+   {
+    "model": 276,
+    "state": "held idle",
+    "heading_rad": [
+     -3.14,
+     0.0
+    ],
+    "floor": 20.28,
+    "reference": 16.62,
+    "kuluu": 16.62,
+    "f": 0.818
+   },
+   {
+    "model": 256,
+    "state": "idle (Flying)",
+    "floor": 20.28,
+    "reference": 0.0,
+    "kuluu": 0.0
+   },
+   {
+    "model": 256,
+    "state": "dead (Flying)",
+    "heading_rad": -3.14,
+    "floor": 20.28,
+    "reference": 4.55,
+    "kuluu": 4.55,
+    "f": 0.226
+   }
+  ]
+ }
 }
