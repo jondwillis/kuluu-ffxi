@@ -128,10 +128,9 @@ const AUTO_HEX_B: u8 = 0x97;
 const AUTO_PADDED_NUM3: u8 = 0x98;
 const AUTO_PADDED_NUM4: u8 = 0x99;
 const AUTO_PADDED_NUM5: u8 = 0x9a;
-/// `[his/her]` for the actor and for the target. Two bytes, not three — the
-/// gender comes from the entity, not from a parameter
-/// ([`crate::dmsg::AUTO_EMOTE_GENDER`] is the actor's, shared with the emote
-/// table).
+/// `[his/her]` for the target. Two bytes, not three — the gender comes from the
+/// entity, not from a parameter ([`crate::dmsg::AUTO_EMOTE_GENDER`] is the
+/// actor's, shared with the emote table).
 const AUTO_GENDER_TARGET: u8 = 0x91;
 
 /// Tenths per whole unit, for [`AUTO_TENTHS`].
@@ -186,6 +185,9 @@ impl SysMesLine {
 /// name lives outside this crate.
 #[derive(Debug, Default, Clone)]
 pub struct SysMesParams<'a> {
+    /// The actor and the target take the second branch of `[his/her]`.
+    pub caster_female: bool,
+    pub target_female: bool,
     pub strings: [Option<&'a str>; PARAM_SLOTS],
     /// The battle parameter array `B`. The reference fills it from s2c 0x029
     /// and 0x02D battle messages. Codes `0x12`, `0x14`, `0x86`, `0x8F`, `0x97`,
@@ -666,10 +668,12 @@ enum Alt {
     /// `[singular/plural]` or `[/s]`, decided by a numeric parameter in the
     /// named array.
     Plural(NumArray, usize),
-    /// A branch retail picks from the entity rather than from a parameter:
-    /// subject agreement and `[his/her]`. Composition names every entity in the
-    /// third person singular, which is the first branch of both.
+    /// Subject agreement, which retail picks from the entity rather than from a
+    /// parameter. Composition names every entity in the third person singular,
+    /// which is the first branch.
     Entity,
+    /// `[his/her]` for an entity that is female when the flag is set.
+    Gender(bool),
     /// The `E[p]`-th branch of `[a/b]`; zero or a negative value picks the
     /// first branch.
     Index(usize),
@@ -851,8 +855,13 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                     i += 2;
                     continue;
                 }
-                dmsg::AUTO_EMOTE_GENDER | AUTO_GENDER_TARGET => {
-                    c.alt = Alt::Entity;
+                dmsg::AUTO_EMOTE_GENDER => {
+                    c.alt = Alt::Gender(params.caster_female);
+                    i += 2;
+                    continue;
+                }
+                AUTO_GENDER_TARGET => {
+                    c.alt = Alt::Gender(params.target_female);
                     i += 2;
                     continue;
                 }
@@ -1022,6 +1031,7 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                         };
                         numbers.get(slot).copied().unwrap_or(0) == 1
                     }
+                    Alt::Gender(female) => !female,
                     Alt::Entity | Alt::None | Alt::Index(_) => true,
                 };
                 let branch = if keep_first { first } else { second }.to_string();
@@ -1341,6 +1351,16 @@ mod tests {
         p.target_article = true;
         p.target_name = Some("Rock Lizard");
         assert_eq!(compose(entry, &p).line.to_plain(), "on the Rock Lizard.");
+    }
+
+    #[test]
+    fn his_her_follows_the_gender_of_the_actor_or_the_target() {
+        let entry = b"\x7f\x90[his/her] shield, \x7f\x91[his/her] blade.";
+        let p = SysMesParams {
+            target_female: true,
+            ..Default::default()
+        };
+        assert_eq!(compose(entry, &p).line.to_plain(), "his shield, her blade.");
     }
 
     #[test]

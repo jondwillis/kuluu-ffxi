@@ -39,6 +39,7 @@ pub(super) fn handle(
         emote_text_resolver: emote_text,
         mog,
         spell_recasts,
+        self_race,
         ..
     } = ctx;
     let self_char_id = *self_char_id;
@@ -113,37 +114,13 @@ pub(super) fn handle(
             if let Ok(m) =
                 decode::MotionMes::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
-                if refused_emote(&m) {
-                    if let Some(line) = refused_emote_line(emote_text) {
-                        let _ = event_tx.send(AgentEvent::ChatLine { line });
-                    }
-                    return true;
-                }
-                let _ = event_tx.send(AgentEvent::EntityEmoted {
-                    actor_id: m.cas_unique_no,
-                    actor_index: m.cas_act_index,
-                    target_id: m.tar_unique_no,
-                    target_index: m.tar_act_index,
-                    emote_id: m.mes_num,
-                    param: m.param,
-                    mode: m.mode,
-                    event_actor: None,
-                });
-                // Bell already arrives as Motion ("No emote text for /bell",
-                // 0x05a_motionmes.cpp GP_SERV_COMMAND_MOTIONMES::GP_SERV_COMMAND_MOTIONMES), so mode alone gates the text.
-                if m.mode != ffxi_proto::map::emote::mode::MOTION {
-                    let _ = event_tx.send(AgentEvent::ChatLine {
-                        line: emote_chat_line(
-                            &m,
-                            self_char_id,
-                            self_char_name,
-                            name_cache,
-                            kind_cache,
-                            emote_text,
-                            self_pos.heading,
-                        ),
-                    });
-                }
+                let me = EmoteSelf {
+                    char_id: self_char_id,
+                    name: self_char_name,
+                    heading: self_pos.heading,
+                    race: *self_race,
+                };
+                publish_motion_message(&m, &me, event_tx, name_cache, kind_cache, emote_text);
             }
         }
         s2c::CHAR_STATUS => {
@@ -305,6 +282,9 @@ pub(super) fn handle(
         }
         s2c::GRAP_LIST => match decode::LookData::decode_grap_list(sub.data) {
             Some(look) => {
+                if let Some(cached) = kind_cache.get_mut(&self_char_id) {
+                    note_female(cached, &look);
+                }
                 let _ = event_tx.send(AgentEvent::SelfLookUpdated { look });
             }
             // Without this, a wrong body-offset assumption is invisible: self
@@ -321,6 +301,41 @@ pub(super) fn handle(
         _ => return false,
     }
     true
+}
+
+/// Publishes one s2c 0x05A: the emote motion and its chat line, or the refusal line of a
+/// refused emote.
+fn publish_motion_message(
+    m: &decode::MotionMes,
+    me: &EmoteSelf<'_>,
+    event_tx: &EventSender,
+    name_cache: &std::collections::HashMap<u32, String>,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
+    emote_text: &mut EmoteTextResolver,
+) {
+    if refused_emote(m) {
+        if let Some(line) = refused_emote_line(emote_text) {
+            let _ = event_tx.send(AgentEvent::ChatLine { line });
+        }
+        return;
+    }
+    let _ = event_tx.send(AgentEvent::EntityEmoted {
+        actor_id: m.cas_unique_no,
+        actor_index: m.cas_act_index,
+        target_id: m.tar_unique_no,
+        target_index: m.tar_act_index,
+        emote_id: m.mes_num,
+        param: m.param,
+        mode: m.mode,
+        event_actor: None,
+    });
+    // Bell already arrives as Motion ("No emote text for /bell",
+    // 0x05a_motionmes.cpp GP_SERV_COMMAND_MOTIONMES::GP_SERV_COMMAND_MOTIONMES), so mode alone gates the text.
+    if m.mode != ffxi_proto::map::emote::mode::MOTION {
+        let _ = event_tx.send(AgentEvent::ChatLine {
+            line: emote_chat_line(m, me, name_cache, kind_cache, emote_text),
+        });
+    }
 }
 
 /// Publishes one 0x068 PetSync: the own pet state, and the pet entity's name

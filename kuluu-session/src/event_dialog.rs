@@ -3344,15 +3344,20 @@ impl DialogPlayer {
         }
     }
 
-    /// Whether the race is a female one. The race byte is the character
-    /// creation code: Hume, Elvaan and Tarutaru have a male (1, 3, 5) and a
-    /// female (2, 4, 6) code, Mithra (7) is female and Galka (8) is male.
+    /// Whether the race is a female one, None while it is unknown. See [`race_is_female`].
     pub fn is_female(&self) -> Option<bool> {
-        match self.race? {
-            1 | 3 | 5 | 8 => Some(false),
-            2 | 4 | 6 | 7 => Some(true),
-            _ => None,
-        }
+        race_is_female(self.race?)
+    }
+}
+
+/// Whether a race code is a female one. The race byte is the character creation code: Hume,
+/// Elvaan and Tarutaru have a male (1, 3, 5) and a female (2, 4, 6) code, Mithra (7) is female
+/// and Galka (8) is male.
+pub(crate) fn race_is_female(race: u8) -> Option<bool> {
+    match race {
+        1 | 3 | 5 | 8 => Some(false),
+        2 | 4 | 6 | 7 => Some(true),
+        _ => None,
     }
 }
 

@@ -606,6 +606,8 @@ pub struct EmoteLineContext<'a> {
     /// Compass word for the caster's facing, substituted for the direction
     /// placeholder (0x1d) of an untargeted /point.
     pub direction: Option<&'a str>,
+    /// Takes the second branch of the caster's `[his/her]` alternative.
+    pub caster_female: bool,
 }
 
 /// Which `[a/b]` alternative the pending 0x7f code selects.
@@ -618,8 +620,6 @@ enum EmoteAlt {
 
 /// Render one raw emote DialogTable entry to a finished chat line,
 /// substituting caster/target names and resolving `[a/b]` alternatives.
-/// Gender alternatives currently always pick the first branch ("his") — the
-/// caster's model gender is not plumbed here yet.
 pub fn compose_emote_line(entry: &[u8], ctx: &EmoteLineContext) -> String {
     let mut out = String::with_capacity(entry.len());
     let mut alt = EmoteAlt::None;
@@ -678,7 +678,7 @@ pub fn compose_emote_line(entry: &[u8], ctx: &EmoteLineContext) -> String {
             if let Some((first, second, after)) = split_alternative(&entry[i..]) {
                 let keep_first = match alt {
                     EmoteAlt::Article => ctx.target_article,
-                    _ => true,
+                    _ => !ctx.caster_female,
                 };
                 out.push_str(if keep_first { first } else { second });
                 alt = EmoteAlt::None;
@@ -2153,6 +2153,7 @@ mod tests {
             target: Some("Wild Rabbit"),
             target_article: true,
             direction: None,
+            caster_female: false,
         };
         assert_eq!(
             compose_emote_line(&targeted_point, &npc),
@@ -2179,6 +2180,7 @@ mod tests {
             target: None,
             target_article: false,
             direction: None,
+            caster_female: false,
         };
         assert_eq!(compose_emote_line(&untargeted_bow, &solo), "Kupo bows.");
 
@@ -2194,6 +2196,14 @@ mod tests {
         assert_eq!(
             compose_emote_line(&untargeted_bell, &solo),
             "Kupo rings his bell."
+        );
+        let female = EmoteLineContext {
+            caster_female: true,
+            ..solo
+        };
+        assert_eq!(
+            compose_emote_line(&untargeted_bell, &female),
+            "Kupo rings her bell."
         );
     }
 
@@ -2213,10 +2223,12 @@ mod tests {
             target: None,
             target_article: false,
             direction: None,
+            caster_female: false,
         };
         assert_eq!(compose_emote_line(&entry, &ctx), "Kupo points.");
         let facing = EmoteLineContext {
             direction: Some("northwest"),
+            caster_female: false,
             ..ctx
         };
         assert_eq!(
@@ -2252,6 +2264,7 @@ mod tests {
             target: Some("Naji"),
             target_article: false,
             direction: None,
+            caster_female: false,
         };
         assert_eq!(
             table.line(1, true, &ctx).as_deref(),
