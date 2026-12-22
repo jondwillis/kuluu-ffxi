@@ -9280,13 +9280,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "NPC skeleton group h_ar (model 2678): melee clips, model and effects (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
-   "status": "different",
-   "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json",
-   "reason": "Re-check 2026-12-22 (implement-b978-w32): the earlier model, effect and clip differences are gone. The reference draws a ground shadow under this mob and Kuluu draws none (kuluu-next-w7r7.131; frames artifacts/implement-b978-w32/frames/m2678_ref.jpg and _kuluu.jpg).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.131"
-   ]
+   "status": "matched",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m2678.jpg, m2678_fight_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Idle body and hand glow, melee casting pose, death collapse, fade and removal agree within 1 s. No orange glow blobs in Kuluu."
   },
   {
    "family": "world-render",
