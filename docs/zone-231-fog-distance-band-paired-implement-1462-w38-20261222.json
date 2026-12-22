@@ -1,0 +1,28 @@
+{
+ "schema": "paired-observations",
+ "observer": "implement-1462-w38",
+ "date": "2026-12-22",
+ "beads": ["kuluu-next-w7r7.144"],
+ "identity": {
+  "kuluu_new": "branch implement-1462-w29 build, sha256 prefix 15d9cfb24757277a (commits 466725939 and 162ede99d)",
+  "kuluu_before": "main build, sha256 prefix 98bd52e8b75cc8fa",
+  "reference": "xi-ref-fog c99668e (pin 4cb22de1 plus draw-log patch), --timing, game 30261102_0, baseline profile",
+  "server": "local lock-server slot 0, addtime to Vana 5:00"
+ },
+ "setup": "Northern San d'Oria (231), Vana 5:30 to 6:35, player y 0, reference camera pitch 0.07 rad up with standoff 3 (FFXI_MOTIONLOG), Kuluu chase_distance 3, chase_pitch -0.07, focal 386",
+ "method": "Reference fade = TEXTUREFACTOR alpha byte of the 64x64 fog billboard / the Kuluu particle colour alpha byte of the same frame. The billboard view-space translation and scale identify the generator. Kuluu fade = particle_census distance_alpha.",
+ "fade_reference_vs_kuluu": {
+  "far (-20,75) rot 64": {"fg03": [0.45, 0.47], "fg04": [1.0, 1.0], "fg05": [1.0, 1.0]},
+  "mid (-20,55) rot 64": {"fg03": ["not drawn", 0.0], "fg04": [0.675, 0.696], "fg05": [1.0, 1.0]},
+  "near (-20,35) rot 64": {"fg03": ["not drawn", 0.0], "fg04": ["not drawn", 0.0], "fg05": [0.825, 0.84]},
+  "(-20,80) rot 192": {"fg02": [0.775, 0.786], "fg06": [0.40, 0.413]},
+  "(-20,75) rot 248, colour alpha 34.9": {"fg02": [0.857, 0.872], "fg06": [0.315, 0.346]}
+ },
+ "verdict": "All five generators agree within 0.05. The reference byte reads 0 to 1 below the rounded product. Keep the 0x48 distance band.",
+ "before_change": {
+  "distance_alpha": "1.0 for fg02 to fg06 at every pose",
+  "near_view_rgb_above_reference_rows_80_to_280": {"before": [8.3, 7.3, 5.2], "after": [1.5, 1.9, 1.8]}
+ },
+ "evidence": "artifacts/implement-1462-w38/",
+ "not_checked": ["Zone 235 lamps and the other files that use updater 0x48."]
+}
