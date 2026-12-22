@@ -146,6 +146,8 @@ pub enum SceneAction {
     RankingRequest(super::RankingRequest),
     /// The Fish Ranking list window opens with its rows, or closes with `None`.
     RankingView(Option<super::RankingView>),
+    /// A Chocobet window opens (0xB4 cases 0x0F/0x11), or closes with `None`.
+    ChocobetWindow(Option<super::ChocobetWindow>),
 }
 
 const OWNER_REQUEST_PRIORITY: u8 = 16;
