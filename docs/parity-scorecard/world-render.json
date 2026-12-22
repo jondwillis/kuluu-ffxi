@@ -208,11 +208,11 @@
   {
    "family": "world-render",
    "scenario": "Lift: standing height on the deck",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.3",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; -9.98 vs -9.40; pairs/el-l",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh51/el-a-state.json, el-a.png; Kuluu bae5dd50b artifacts/implement-1462-w57/mw1_kuluu.png, mw2_kuluu.png (2026-12-22, --timing)",
    "reason_class": "needs-fix",
-   "reason": "Reference stands on the lift deck (height -9.98); Kuluu stands 0.6 lower (-9.40), sunk to the waist in the deck. | FM-C4 2026-12-02: this row does not test 0x1D travel time.",
+   "reason": "Kuluu stands on the Metalworks lift deck at height -10.00, as the reference does, after placement and after a short walk on the deck; the feet are on the planks and not sunk.",
    "identity": "november"
   },
   {
@@ -593,9 +593,9 @@
    "scenario": "Escha portals: idle Eschan Portal and Undulating Confluence effects",
    "status": "different",
    "bead": "kuluu-next-f6s0.20.8",
-   "evidence": "docs/transport-paired-observations-20261128.json case ruaun-first-touch; artifacts/survey-8409-f/cases/ru/01-first-touch, ru/03-droplet-pickup",
+   "evidence": "artifacts/survey-8409-f/cases/ru 00-arrive, 02-first-touch, 03-droplet-pickup, 03b, 04-droplet-duplicate, 05-portal-droplet r.png; Kuluu bae5dd50b artifacts/implement-1462-w57/ru-portal_kuluu.png and artifacts/implement-1462-w57/ru-orb-sheet.png (2026-12-22, --timing)",
    "identity": "november",
-   "reason": "Reference draws a luminous flare (portal) and a swirling green orb (Confluence); Kuluu draws a black quad with a blue gradient and no Confluence.",
+   "reason": "Fixed: the portal draws a gold flare with rainbow rim and no black quad or dark backdrop, and the Confluence draws the green swirl with a red core. Still differs: Kuluu draws long magenta beams across the Confluence (a diagonal shaft and a horizontal streak) in all 7 stills; the 3 reference stills of the Confluence show none.",
    "reason_class": "needs-fix"
   },
   {
@@ -643,9 +643,9 @@
   {
    "family": "world-render",
    "scenario": "Lift deck carries a rider standing on it (Palborough lift)",
-   "status": "different",
-   "evidence": "artifacts/survey-c8a2/wo/ref/lift-pull2.txt, lift-pull5.txt; kuluu/liftk-sheet.png, lift-after-k.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --graphics-profile saved; 2026-12-01 survey-c8a2-wo; docs/world-zones-paired-observations-20261201.json key wo_survey)",
-   "reason": "The reference rider stays on the deck through the 33.1-yalm travel. A Kuluu character placed on the deck falls through at the upper height, or is left in the pit when the deck rises from the lower height. Placement was by !pos; walk-on boarding is untested. EN-C1 notes the walk-on row matches in the same capture window, so deck height (f6s0.31.3) is the likelier cause than rider capture.",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wo/ref/lift-pull2.txt, lift-pull5.txt; docs/world-zones-paired-observations-20261201.json; Kuluu bae5dd50b artifacts/implement-1462-w57/pb0_kuluu.png, pb-up.txt, pb3-bottom_kuluu.png, pb4-top_kuluu.png (2026-12-22, --timing)",
+   "reason": "A Kuluu character placed on the deck by !pos stands at the upper height (-32.117, as the reference), rides down to 1.03 and rides back up to -32.117 with a monotonic height trace. Upward the deck starts about 6.5 s after Yes and arrives about 14.4 s after it (reference 15.8 s); travel about 7.5 s against 7.1 s.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-7ox.3"
