@@ -1,0 +1,58 @@
+{
+ "worker": "implement-b978-w41",
+ "date": "2026-12-22",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "server": "local lock server slot 1 on laptop.tail03a8f6.ts.net, released",
+  "reference": "build/reference-november, game 30261102_0, --timing, baseline profile, control port 54340, Surveyref",
+  "kuluu": "worktree build of this change (base main 2d4a3dd57), baseline menu profile, --timing, Surveynat",
+  "frames": "artifacts/implement-b978-w41/ (git-ignored): pair/, burst_pop3/, burst_pop4/, burst_swap/, final_*.png, pop0_*.png"
+ },
+ "scenario": "Zone 37 (Temenos), both characters at (585, 0.5, 61) turned to (590, 65), focal 566 on both (preflight --match-focal), marker 16929269 at (590, 62). Temenos Furnace (16929280) set to status 2 with !exec so it does not stand behind the marker. One !inject per step to each client, captures about 0.5 to 2 s and 6 s after Kuluu took the packet.",
+ "steps": [
+  {
+   "step": "0x00E model 2423 spawn, despawn, respawn",
+   "result": "Same amber sparkle; despawn removes it; respawn shows it."
+  },
+  {
+   "step": "status 3, 7, 2, each followed by status 0",
+   "result": "Both hide haze and sparks at 3, 7 and 2 and show them again at 0."
+  },
+  {
+   "step": "animationsub 1, animation 1",
+   "result": "Sparkle unchanged in both."
+  },
+  {
+   "step": "model 1336 and back to 2423",
+   "result": "Both remove the sparkle and draw a green ??? label; 2423 brings it back."
+  },
+  {
+   "step": "model 2424, 2423, 2422, 2423 in place, and 2424 and 2422 spawns",
+   "result": "Blue, amber, green, amber in both, with no earlier colour left. burst_swap (2424 to 2423): both go blue, blank, amber fade-in; Kuluu starts about 0.5 s later, and that lag was not traced."
+  },
+  {
+   "step": "0x038 efof, efon, dead, efon",
+   "result": "efof and dead remove the sparkle and efon restores it in both."
+  },
+  {
+   "step": "0x038 pop0 (two bursts at 35 fps)",
+   "result": "Haze and sparks stay through the routine in both; neither blanks. The periodic flare runs in both, so a separate pop flare could not be told apart from it."
+  }
+ ],
+ "before_colour_fix": "burst_pop1: Kuluu blanked the sparkle from about 0.6 s to 1.5 s after pop0, while the reference kept it (artifacts/implement-b978-w41/pop0_before_colour_fix.png).",
+ "other_difference": "Kuluu drew a purple aura and a dark floor plane around Temenos Furnace (model 2348); the reference drew neither (artifacts/implement-b978-w41/furnace_kuluu.png and furnace_ref.png). The one Kuluu capture on the unchanged main build, at Vana 7:30, showed a plain Furnace; the aura was seen at Vana 17:00 on this branch. Cause not traced. Later runs did not reproduce it (see furnace_recheck).",
+ "furnace_recheck": {
+  "server": "local lock server slot 1 (--why time), released; frames artifacts/implement-b978-w41/n7ll/furnace/",
+  "main_702483805": "Plain Furnace at Vana 16:51 and 17:35 (one client) and at 16:50 (two clients).",
+  "this_change": "Plain Furnace at Vana 17:08 and 17:37 (one client), 18:57 and 19:28 (two clients), 17:01 (two clients launched together) and 7:35.",
+  "verdict": "Not reproduced on either build, so neither build nor Vana time explains the one aura. That run used the build before the routine-colour change, which hid more effects than the final one, so the alpha 0 rule did not cause it. No Furnace generator appeared in any plain capture's particle census."
+ },
+ "living_actor_alpha_0": {
+  "scenario": "Surveynat summons a Fire Spirit (!exec player:spawnPet(0)), a spawn-flagged non-PC whose spop holds no actor colour stage, so Kuluu builds it transparent. Both clients watched; about 3.5 s between captures.",
+  "reference": "The full flame effect is drawn from the summon on.",
+  "kuluu_main_702483805": "Only the ground flames drew for the 60 s watched; particle census held one ele_ generator (ele0).",
+  "kuluu_this_change": "The full flame effect is drawn as in the reference; census held ten ele_ generators.",
+  "not_covered": "The first 3 s of the fade. The monster pools with a spop routine and generators are the eight spirits, Lamia's elemental, Carbuncle, Titan, Odin and the Luopan; only the Fire Spirit was watched.",
+  "frames": "artifacts/implement-b978-w41/n7ll/spop_new/sheet.png, spop_main/sheet.png, pet_census_*.json"
+ }
+}

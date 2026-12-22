@@ -100,6 +100,7 @@ pub fn update_vana_clock(
     mut images: ResMut<Assets<Image>>,
     mut toasts: MessageWriter<kuluu_render_core::snapshot::ToastEvent>,
     vana_clock: Res<kuluu_render_core::vana_time::VanaClock>,
+    scene: Option<Res<kuluu_render_core::snapshot::SceneState>>,
     tracking: Option<Res<crate::hud::widescan_tracking::WideScanTracking>>,
     mut prev_vana_day: Local<Option<u64>>,
 ) {
@@ -112,9 +113,10 @@ pub fn update_vana_clock(
     let cell = player_grid_cell(map_cell.as_deref());
     #[cfg(target_arch = "wasm32")]
     let cell = GRID_CELL_UNKNOWN;
+    let in_house = scene.is_some_and(|s| s.snapshot.self_in_mog_house());
     let want = clock_label(
         &format_vana_time(earth_now),
-        &cell,
+        (!in_house).then_some(&cell[..]),
         tracking.as_deref().and_then(|t| t.name()),
     );
     if **text != want {
@@ -137,11 +139,16 @@ pub fn update_vana_clock(
 }
 
 /// The clock line: time, grid cell, then the Wide Scan target's name when one
-/// is tracked (docs/wide-scan-tracking-observations-20261120.json).
-fn clock_label(time: &str, cell: &str, tracked_name: Option<&str>) -> String {
+/// is tracked (docs/wide-scan-tracking-observations-20261120.json). There is no
+/// grid cell inside a Mog House or a Rent-a-Room.
+fn clock_label(time: &str, cell: Option<&str>, tracked_name: Option<&str>) -> String {
+    let line = match cell {
+        Some(cell) => format!("{time} {cell}"),
+        None => time.to_string(),
+    };
     match tracked_name.filter(|n| !n.is_empty()) {
-        Some(name) => format!("{time} {cell}  {name}"),
-        None => format!("{time} {cell}"),
+        Some(name) => format!("{line}  {name}"),
+        None => line,
     }
 }
 
@@ -489,10 +496,12 @@ mod label_tests {
     #[test]
     fn the_tracked_name_follows_the_grid_cell() {
         assert_eq!(
-            clock_label("19:30", "(G-5)", Some("Forest Hare")),
+            clock_label("19:30", Some("(G-5)"), Some("Forest Hare")),
             "19:30 (G-5)  Forest Hare"
         );
-        assert_eq!(clock_label("19:30", "(G-5)", None), "19:30 (G-5)");
-        assert_eq!(clock_label("19:30", "(G-5)", Some("")), "19:30 (G-5)");
+        assert_eq!(clock_label("19:30", Some("(G-5)"), None), "19:30 (G-5)");
+        assert_eq!(clock_label("19:30", Some("(G-5)"), Some("")), "19:30 (G-5)");
+        assert_eq!(clock_label("19:30", None, None), "19:30");
+        assert_eq!(clock_label("19:30", None, Some("Hare")), "19:30  Hare");
     }
 }

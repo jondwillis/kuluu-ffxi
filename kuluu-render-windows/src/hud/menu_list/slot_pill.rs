@@ -8,7 +8,7 @@
 
 use bevy::prelude::*;
 
-use super::{FOCUS_BAR_HEIGHT, LABEL_INSET};
+use super::{set_display, MenuListRow, FOCUS_BAR_HEIGHT, LABEL_INSET};
 use crate::hud::style::Length;
 
 /// The round icon's diameter.
@@ -77,6 +77,53 @@ pub(super) fn icon_fill(color: Color) -> BackgroundGradient {
             ColorStop::percent(color.mix(&Color::BLACK, 0.7), 100.0),
         ],
     ))
+}
+
+/// The corner radius of a square slot icon.
+const SQUARE_ICON_RADIUS: Length = Length::points(1.5);
+
+/// The corner radius of a slot icon.
+fn icon_radius(square: bool) -> BorderRadius {
+    if square {
+        BorderRadius::all(SQUARE_ICON_RADIUS.val())
+    } else {
+        BorderRadius::MAX
+    }
+}
+
+/// A bevelled tile in `color`: lit from the top left with a darker core.
+fn square_fill(color: Color) -> BackgroundGradient {
+    BackgroundGradient::from(LinearGradient::to_bottom_right(vec![
+        ColorStop::percent(color.mix(&Color::WHITE, 0.55), 0.0),
+        ColorStop::percent(color, 30.0),
+        ColorStop::percent(color.mix(&Color::BLACK, 0.25), 65.0),
+        ColorStop::percent(color.mix(&Color::WHITE, 0.3), 100.0),
+    ]))
+}
+
+/// Shows the label cell's icon as `row` asks, or hides it.
+pub(super) fn update_icon(
+    row: &MenuListRow,
+    icon: &mut Mut<Node>,
+    fill: &mut Mut<BackgroundGradient>,
+) {
+    let shown = row.slot_pill.is_some();
+    set_display(icon, if shown { Display::Flex } else { Display::None });
+    let radius = icon_radius(row.square_icon);
+    if icon.border_radius != radius {
+        icon.border_radius = radius;
+    }
+    let Some(color) = row.slot_pill else {
+        return;
+    };
+    let want = if row.square_icon {
+        square_fill(color)
+    } else {
+        icon_fill(color)
+    };
+    if **fill != want {
+        **fill = want;
+    }
 }
 
 /// Spawns the hidden icon under a label cell.

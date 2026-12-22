@@ -218,8 +218,6 @@ fn district_rows(exit_bit: u8) -> &'static [(&'static str, u8)] {
 #[derive(Debug, Clone)]
 enum Action {
     Close,
-    /// One Esc: back to the level that opened this one.
-    Back,
     Exit(MogHouseExit),
     OpenAreas {
         exit_bit: u8,
@@ -932,13 +930,6 @@ impl LocalMenuSession {
                 self.clear();
                 Advance::Close
             }
-            Action::Back => match self.pop() {
-                Some(frame) => Advance::Frame(frame),
-                None => {
-                    self.clear();
-                    Advance::Close
-                }
-            },
             Action::Exit(kind) => {
                 self.clear();
                 Advance::Exit(kind)
@@ -970,7 +961,9 @@ impl LocalMenuSession {
             // while the server answers.
             Action::PickJob { support, job } => {
                 self.levels.pop();
-                let frame = frame(self.levels.last().expect("the chooser is below the grid"));
+                let mut frame = frame(self.levels.last().expect("the chooser is below the grid"));
+                // The depth `push` gave the chooser, so its cursor row is restored.
+                frame.query_serial = self.levels.len() as u32 - 1;
                 Advance::ChangeJob {
                     main_job: (!support).then_some(job),
                     sub_job: support.then_some(job),
@@ -1369,16 +1362,8 @@ fn delivery_menu() -> Menu {
                 box_no: DeliveryBoxNo::Outgoing,
             },
         ),
-        (CANCEL_ROW.to_string(), Action::Back),
     ];
-    Menu {
-        view: MenuView::default(),
-        level: None,
-        npc_id: MOG_MENU_ID,
-        npc_name: MOG_MENU_NPC_NAME,
-        prompt: DELIVERY_PROMPT.to_string(),
-        rows,
-    }
+    mog_level(MogHouseMenuLevel::DeliveryChooser, rows)
 }
 
 /// One sendable LOC_INVENTORY stack offered by the item picker.
@@ -2147,20 +2132,15 @@ mod tests {
         ));
     }
 
-    /// The Delivery Box Cancel row is the same action as Esc: one level, not the world.
     #[test]
-    fn delivery_box_cancel_backs_out_one_level() {
+    fn one_escape_leaves_the_delivery_chooser_for_the_mog_menu() {
         let mut s = LocalMenuSession::new();
         let root = s.open_mog_menu(Some(job_info()));
-        let sub = match pick(&mut s, &root, DELIVERY_BOX_ROW) {
-            Advance::Frame(f) => f,
+        match pick(&mut s, &root, DELIVERY_BOX_ROW) {
+            Advance::Frame(f) => assert_eq!(f.choices, [RECEIVE_ROW, SEND_ROW]),
             other => panic!("{other:?}"),
-        };
-        assert!(sub.choices.iter().any(|c| c == RECEIVE_ROW));
-        match pick(&mut s, &sub, CANCEL_ROW) {
-            Advance::Frame(f) => assert_eq!(f.choices, root.choices),
-            other => panic!("Cancel left the tree: {other:?}"),
         }
+        assert!(matches!(s.back(), Back::Frame(f) if f.choices == root.choices));
     }
 
     /// The delivery panel owns the display while it is open, and handing it
@@ -2538,12 +2518,14 @@ mod tests {
             Advance::Frame(f) => f,
             other => panic!("{other:?}"),
         };
+        let chooser_serial = f.query_serial - 1;
         match pick(&mut s, &f, "Black Mage") {
             Advance::ChangeJob {
                 main_job,
                 sub_job,
                 frame,
             } => {
+                assert_eq!(frame.query_serial, chooser_serial);
                 assert_eq!((main_job, sub_job), (Some(4), None));
                 assert_eq!(frame.choices, [MAIN_JOB_ROW, SUPPORT_JOB_ROW]);
             }
@@ -2660,7 +2642,8 @@ mod tests {
                 _ => panic!("Delivery Box opens the Receive/Send chooser"),
             };
             assert_eq!(sub.prompt.as_deref(), Some(DELIVERY_PROMPT));
-            assert_eq!(sub.choices, vec![RECEIVE_ROW, SEND_ROW, CANCEL_ROW]);
+            assert_eq!(sub.choices, vec![RECEIVE_ROW, SEND_ROW]);
+            assert_eq!(level_of(&sub), Some(MogHouseMenuLevel::DeliveryChooser));
             assert_eq!(sub.choices[0], RECEIVE_ROW, "Receive is the default row");
             match pick(&mut s, &sub, row) {
                 Advance::DeliveryOpen { box_no } => assert_eq!(box_no, expected),

@@ -1,0 +1,21 @@
+{
+ "schema": "paired-observations",
+ "observer": "implement-1462-w29",
+ "date": "2026-12-22",
+ "beads": ["kuluu-next-w7r7.135"],
+ "identity": {"kuluu_branch": "worktree implement-1462-w29", "reference_half": "stored frames artifacts/implement-1462-w21/pair and draw alphas from docs/actor-prop-lantern-paired-observations-implement-1462-w27-20261222.json", "host": "Mac mini, local server slot 0"},
+ "fixture": "Zone 270 synmob hold, mob positions of artifacts/implement-1462-w21/pair (1283/1295 (-206.08,30.02,117.8), 1285 (-197.46,29.64,116.21), 1286 (-214.78,30.41,115.45)), player (-223,30.25,111), camera pitch -0.3 distance 4 focal 422, Vana night.",
+ "evidence": "artifacts/implement-1462-w29/pair/",
+ "element_alpha_bytes_kuluu_reference": {"1283 alff": [10.8, 10], "1285 alf1": [6.1, 6], "1285 alf4": [4.7, 4], "1286 sub1": [9.4, 9], "1286 sub3": [19.7, 20], "1295 reg1": [83.2, 83], "1285 af01": [31.9, 32], "1285 af05": [43.6, 43], "1285 near alf1": [0, 0]},
+ "doc_correction": "The w27 value '1286 sub2: 20 of 124' is the element at z 117.42, which Kuluu's census names sub3.",
+ "red_minus_blue": {
+  "boxes": "x0,y0,x1,y1: 1283 0,0,620,190; 1286 150,0,520,190; 1295 230,0,500,230; 1285 150,0,760,180; status icons 140,40,385,100 excluded",
+  "same_area_a_b_reference_kuluu": {"1283": [[8.65, 6.51], [8.92, 6.5]], "1286": [[13.76, 12.2], [11.4, 12.19]], "1295": [[5.94, 6.18], [6.27, 6.18]], "1285": [[20.4, 19.45], [20.06, 19.47]]},
+  "aligned_by_prop_offset_a_reference_kuluu": {"1283": [6.96, 6.2], "1286": [13.75, 12.33], "1295": [6.71, 6.42], "1285": [19.98, 20.32]}
+ },
+ "differences_left": [
+  "1285: the reference frames w21 show lit lanterns under the canopy near the ground; Kuluu shows none in any frame. The w27 reference frame at Vana 0:30 also shows none, so the condition is unknown. Generators adf1/adf2 (mesh mn01/mn02, at the mob's feet) are drawn by census but were not seen.",
+  "Props at (-197,116) and (-206,118) sit about 16 px higher in Kuluu than in the reference; the same offset is in the w21 Kuluu frames, so this change did not cause it."
+ ],
+ "not_checked": ["No live look at a zone that uses 0x48 (231 fog fg02-fg06, 235 lamps): no stored reference frame was located."]
+}

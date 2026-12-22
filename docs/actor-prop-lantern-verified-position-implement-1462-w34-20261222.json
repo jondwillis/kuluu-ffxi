@@ -1,0 +1,42 @@
+{
+ "schema": "paired-observations",
+ "observer": "implement-1462-w34",
+ "date": "2026-12-22",
+ "beads": ["kuluu-next-w7r7.135"],
+ "identity": {"kuluu_binary": "branch implement-1462-w29 build, sha256 prefix 15d9cfb24757277a", "reference": "xi-ref-fog c99668e (pin 4cb22de1 plus draw-log patch), --timing", "game": "30261102_0", "host": "Mac mini, local server slot 0"},
+ "evidence": "artifacts/implement-1462-w34/",
+ "binary_check": {"position": "(-197.46,29.64,116.21), the w27 far position used by the recorded alpha bytes", "alpha_bytes": {"1283 alff": 10.8, "1285 alf1": 6.1, "1285 alf4": 4.7, "1285 af01": 31.9, "1285 af05": 43.6, "1286 sub1": 9.4, "1286 sub3": 19.7, "1295 reg1": 83.2}, "result": "equal to the w29 document"},
+ "held_props": {
+  "setup": "mob within 0.1 yalm of the w21 position, heading 0, before and after each frame; Kuluu view_focal 422, chase_distance 4, chase_pitch 0.277 (the pitch of the w21 reference frames); Lightsday, Vana 0:21 / 0:31 / 0:45 / 1:31",
+  "reference_half": "artifacts/implement-1462-w21/pair/<model>_{a,b}_ref.png",
+  "frames": "pair/<model>_p_kuluu.png and _p2_kuluu.png",
+  "size_and_place": "1285, 1286, 1295 and the visible part of 1283 match; vertical offset 0 or 1 px",
+  "red_minus_blue_kuluu": {"1283": 7.8, "1285": 20.72, "1286": 13.1, "1295": 6.28},
+  "red_minus_blue_reference_a_b": {"1283": [8.65, 8.92], "1285": [20.4, 20.06], "1286": [13.76, 11.4], "1295": [5.94, 6.27]},
+  "percent_from_a_b": {"1283": [-9.8, -12.6], "1285": [1.6, 3.3], "1286": [-4.8, 14.9], "1295": [5.7, 0.2]}
+ },
+ "w29_size_difference": {
+  "cause": "position only",
+  "detail": "build/implement-1462-w29/s5.py captured <model>_a at the far position (-197.46,29.64,116.21) and w21_<model>_a at the w21 positions. The rejected frames were the far ones. Zoom was 422 in both: the player has the same pixel size.",
+  "old_16px_offset": "reference pitch of the w21 frames (0.277) against Kuluu 0.299; it goes away at 0.277"
+ },
+ "under_canopy_lanterns": {
+  "draw": "mesh of 212 triangles, texture 64x64, additive, model box y -11.27..2.85, drawn at the 1285 origin. It is the 'mn01' mesh of model 1274.",
+  "condition": "resource load order. Models 1274 and 1285 each carry a mesh named 'mn01'. The reference draws the one it loaded first, for both models.",
+  "observed": [
+   "w21 session (1274 spawned before 1285): 1285 drew the 212 mesh and not its own 156 and 316 triangle meshes",
+   "session that loaded 1285 first: 1285 drew 156 and 316 (no under-canopy lanterns) from Vana 23:50 to 1:23, on two weekdays; a later 1274 drew two 316 meshes and no side lanterns",
+   "clean session, 1274 first then 1285: 1274 drew two 212 meshes, 1285 drew one 212 mesh and showed the lanterns (pair/g_1274_*, g_1285_*, drawlog/g_*.txt)"
+  ],
+  "not_the_cause": "time of day, weekday, distance, camera pitch or zoom, animation frame",
+  "kuluu": "each model draws its own file's mn01; adf1 and adf2 are live at alpha 1.0 throughout. This equals the reference when that model loaded first."
+ },
+ "zone_0x48": {
+  "place": "zone 231, fg02-fg06 (band [20..150]), player (-20,0,75) and (-20,0,35), rot 64, focal 386",
+  "kuluu_distance_alpha_far": {"fg02": 0.73, "fg03": 0.49, "fg04": 1.0, "fg05": 1.0, "fg06": 0.42},
+  "kuluu_distance_alpha_near": {"fg02": 1.0, "fg03": 0.0, "fg04": 0.0, "fg05": 0.85, "fg06": 0.18},
+  "reference": "draw log (drawlog/fz_far.txt, fz_near.txt, Vana about 9:00) has the sheets as 64x64 billboards at the fg04 and fg05 positions when far, and fg05 when near",
+  "result": "NOT ANSWERED. The sheets were above the frame in every matched pair, the near fg04 is also outside the view, so no fade was compared by eye or by alpha byte. The main-build comparison frame was not taken."
+ },
+ "not_checked": ["Visible paired fade of a zone 0x48 effect and the main-build frame.", "Whether other model pairs share a mesh name."]
+}
