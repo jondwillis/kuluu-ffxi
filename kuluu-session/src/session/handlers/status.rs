@@ -7,6 +7,7 @@ use ffxi_proto::map::s2c;
 pub(super) const OPCODES: &[u16] = &[
     s2c::FISH,
     s2c::CLISTATUS,
+    s2c::MISSION,
     s2c::ROE_ACTIVELOG,
     s2c::ROE_UNITY,
     s2c::ROE_LOG,
@@ -86,6 +87,17 @@ pub(super) fn handle(
                         exemplar_points: cs.mastery.exemplar_points,
                         exemplar_next: cs.mastery.exemplar_next,
                     },
+                });
+            }
+        }
+        s2c::MISSION => {
+            if let Ok(Some(page)) = decode::QuestLogPage::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::QuestLogReceived {
+                    completed: page.completed,
+                    area: page.area,
+                    bits: page.bits,
                 });
             }
         }

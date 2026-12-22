@@ -144,6 +144,7 @@ pub mod status_ribbon;
 pub mod status_sidebar;
 pub mod status_text;
 pub use kuluu_render_ui::ui_style as style;
+pub mod quest_journal;
 pub mod target_panel;
 pub mod trade;
 #[cfg(feature = "enhanced-treasure-list")]

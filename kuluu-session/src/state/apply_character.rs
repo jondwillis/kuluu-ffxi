@@ -128,6 +128,23 @@ impl SessionState {
                 self.refresh_roe_ready();
                 true
             }
+            AgentEvent::QuestLogReceived {
+                completed,
+                area,
+                bits,
+            } => {
+                let areas = if *completed {
+                    &mut self.quest_log.completed
+                } else {
+                    &mut self.quest_log.current
+                };
+                let Some(slot) = areas.get_mut(usize::from(*area)) else {
+                    return false;
+                };
+                let changed = *slot != Some(*bits);
+                *slot = Some(*bits);
+                changed
+            }
             AgentEvent::RoeCurrenciesReceived { currencies } => {
                 let changed = self.roe.currencies != Some(*currencies);
                 self.roe.currencies = Some(*currencies);

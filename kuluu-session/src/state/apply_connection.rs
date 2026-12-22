@@ -26,6 +26,7 @@ impl SessionState {
                     self.config_word = None;
                     self.own_search_comment = Default::default();
                     self.own_bazaar_message = None;
+                    self.quest_log = Default::default();
                     self.clear_learned_receipts();
                     self.received_self_server_status = None;
                 }
@@ -229,12 +230,14 @@ impl SessionState {
                     || self.synthesis_result.is_some()
                     || self.roe_active_log.is_some()
                     || self.roe != Default::default()
+                    || self.quest_log != Default::default()
                     || self.unity_info != Default::default()
                     || self.progression != Default::default()
                     || self.map_marker_masks.is_some()
                     || self.net_stats != NetStats::default();
                 self.net_stats = NetStats::default();
                 self.clear_roe();
+                self.quest_log = Default::default();
                 self.unity_info = Default::default();
                 self.progression = Default::default();
                 self.map_marker_masks = None;

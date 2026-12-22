@@ -116,6 +116,7 @@ pub mod help_desk_pages;
 pub mod linkshell;
 pub mod progression;
 pub mod provider_menu;
+pub mod quest_journal;
 pub mod quests_menu;
 pub mod synthesis;
 pub mod unity;
