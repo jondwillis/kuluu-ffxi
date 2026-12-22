@@ -1,3 +1,4 @@
+use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_list::{self, AnswerLayout, MenuList, MenuListRow, MenuListSet};
 use crate::hud::style::{self, theme};
 use bevy::prelude::*;
@@ -158,17 +159,15 @@ fn spawn_death_prompt(mut commands: Commands) {
                 .with_children(|list| menu_list::spawn_slots(list, 1, |_, _| {}));
         });
     let (list, mut node, bg, chrome) = menu_list::frame();
-    node.position_type = PositionType::Absolute;
-    node.left = style::space::PANEL_WIDTH.plus(style::space::MARGIN).val();
-    node.bottom = style::space::BOTTOM
-        .plus(style::space::TOP_ROW.times(2.0))
-        .val();
+    node.margin.left = style::space::PANEL_WIDTH.val();
     node.width = style::space::PANEL_WIDTH.times(2.0).val();
     node.min_height = style::space::TOP_ROW.times(3.0).val();
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
             DeathPromptConfirmPanel,
+            // The reference stands both questions on the chat log.
+            HudPlace::at(HudRegion::AboveChat),
             AnswerLayout::Horizontal,
             list,
             node,
@@ -262,25 +261,17 @@ fn update_death_prompt_system(
             }),
             width,
         );
-        let (left, bottom, height) = if stacked {
-            (
-                style::space::MARGIN.val(),
-                style::space::BOTTOM.val(),
-                style::space::TOP_ROW.times(2.5).val(),
-            )
+        let (left, height) = if stacked {
+            (Val::ZERO, style::space::TOP_ROW.times(2.5).val())
         } else {
             (
-                style::space::PANEL_WIDTH.plus(style::space::MARGIN).val(),
-                style::space::BOTTOM
-                    .plus(style::space::TOP_ROW.times(2.0))
-                    .val(),
+                style::space::PANEL_WIDTH.val(),
                 style::space::TOP_ROW.times(3.0).val(),
             )
         };
-        if (node.width, node.left, node.bottom, node.min_height) != (width, left, bottom, height) {
+        if (node.width, node.margin.left, node.min_height) != (width, left, height) {
             node.width = width;
-            node.left = left;
-            node.bottom = bottom;
+            node.margin.left = left;
             node.min_height = height;
         }
     }

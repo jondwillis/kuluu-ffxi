@@ -6,6 +6,8 @@
 
 use kuluu_snapshot::{Entity, EntityKind, PartyMember};
 
+use crate::snapshot::defeated_status;
+
 /// Semantic names for the `ncol` indices `NameColorSet` selects. Only the ones
 /// reachable without a live event/ballista context are named here; the
 /// GM-level and allegiance rows are addressed by table lookup instead.
@@ -50,6 +52,9 @@ const ALLEGIANCE_COLORED_MAX: u8 = 99;
 pub struct SelfContext<'a> {
     pub self_id: Option<u32>,
     pub party: &'a [PartyMember],
+    /// The player's server status byte. The player's own entity receives no 0x00D, so its
+    /// `animation` and `hp_pct` do not follow a defeat.
+    pub self_server_status: u8,
 }
 
 impl SelfContext<'_> {
@@ -109,13 +114,26 @@ pub fn team_color_row(allegiance: u8) -> Option<usize> {
         .map(|&(_, row)| row)
 }
 
+/// The defeated state the grey row follows. The player reads its own status byte; anyone else
+/// reads its broadcast status byte or an HP of 0.
+fn is_defeated(entity: &Entity, ctx: SelfContext<'_>) -> bool {
+    if ctx.self_id == Some(entity.id) {
+        return defeated_status(ctx.self_server_status);
+    }
+    let fighter = matches!(
+        entity.kind,
+        EntityKind::Pc | EntityKind::Mob | EntityKind::Pet
+    );
+    entity.is_dead() || (fighter && defeated_status(entity.animation))
+}
+
 /// The `NameColorSet` branches that return before retail reaches the
 /// claimed-monster block: doors/lifts/models and the dead
 /// (research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp ActorTelemetry::NameColorSet), then the
 /// GM rows, whose `state >= 3` lookup returns ahead of the claim branch. A
 /// team allegiance (2..6) still wins over the GM row, as the paired reference
 /// trials show.
-pub fn pre_claim_color(entity: &Entity) -> Option<NameColorChoice> {
+pub fn pre_claim_color(entity: &Entity, ctx: SelfContext<'_>) -> Option<NameColorChoice> {
     use NameColorChoice::Row;
     if entity.is_door()
         || matches!(
@@ -126,7 +144,7 @@ pub fn pre_claim_color(entity: &Entity) -> Option<NameColorChoice> {
         return Some(Row(ncol::NPC));
     }
 
-    if entity.is_dead() {
+    if is_defeated(entity, ctx) {
         return Some(Row(ncol::DEAD));
     }
 
@@ -155,7 +173,7 @@ pub fn pre_claim_color(entity: &Entity) -> Option<NameColorChoice> {
 /// derived from `nameplate_color::name_color_choice`, whose allegiance early return has no
 /// retail counterpart.
 pub fn is_party_claimed(entity: &Entity, ctx: SelfContext<'_>) -> bool {
-    pre_claim_color(entity).is_none()
+    pre_claim_color(entity, ctx).is_none()
         && matches!(
             claim_color(entity, ctx),
             Some(
