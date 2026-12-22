@@ -1,5 +1,5 @@
 use ffxi_actor::skeleton_instance::{PoseComposition, PosePolicy, PoseScratch, RootTransform};
-use ffxi_actor::{Mat4, Vec3};
+use ffxi_actor::{Mat4, Quat, Vec3};
 use ffxi_dat::datid::DatId;
 use ffxi_dat::skel::{Joint, Skeleton};
 use ffxi_dat::skel_anim::KeyFrameTransform;
@@ -67,8 +67,7 @@ fn pose(skeleton: &Skeleton, records: &[KeyFrameTransform], root_index: usize) -
     PoseComposition {
         root: RootTransform {
             facing_dir,
-            skew: 0.0,
-            slope_oriented: false,
+            tilt: Quat::IDENTITY,
             scale,
         },
         parent_overrides: &[],
