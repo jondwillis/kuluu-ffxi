@@ -7199,7 +7199,9 @@ mod tests {
             .world_mut()
             .spawn((
                 assets,
-                ActiveSchedulers::one(ActiveScheduler::from_scheduler(&start)),
+                ActiveSchedulers::one(
+                    ActiveScheduler::from_scheduler(&start).with_model_root(Entity::PLACEHOLDER),
+                ),
             ))
             .id();
         let running = |app: &App| -> Vec<[u8; 4]> {
@@ -7216,6 +7218,15 @@ mod tests {
         assert!(
             running(&app).contains(b"lton"),
             "the loop outlives its length"
+        );
+        assert_eq!(
+            app.world().get::<ActiveSchedulers>(actor).map(|s| s
+                .routines
+                .iter()
+                .find(|r| r.name == *b"lton")
+                .and_then(|r| r.model_root)),
+            Some(Some(Entity::PLACEHOLDER)),
+            "the loop belongs to the model that started it"
         );
         assert_eq!(
             app.world().resource::<LoopedParticles>().0,

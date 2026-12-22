@@ -1189,6 +1189,13 @@ impl ActiveSchedulers {
     }
 
     /// A shared handle to the same assets, for a routine started from one of its stages.
+    fn model_root_of(&self, instance: u64) -> Option<Entity> {
+        self.routines
+            .iter()
+            .find(|r| r.instance == instance)
+            .and_then(|r| r.model_root)
+    }
+
     fn routine_assets_handle(&self, instance: u64) -> Option<std::sync::Arc<ActionAssets>> {
         self.routines
             .iter()
@@ -1492,6 +1499,8 @@ pub fn dispatch_start_looping_routine_stages(
         if let Some(assets) = routine_assets {
             active = active.with_assets(assets);
         }
+        // A loop belongs to the model whose routine started it, so a model rebuild ends it too.
+        active.model_root = scheds.model_root_of(ev.identity.routine_instance);
         scheds.push(active.looping());
     }
 }

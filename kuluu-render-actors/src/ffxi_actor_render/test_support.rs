@@ -11,8 +11,8 @@ use ffxi_dat::skel::Skeleton;
 use ffxi_dat::skel_anim::SkeletonAnimation;
 
 use super::{
-    advance_actor_pose, empty_loaded_actor, make_render_actor, render_actor_stub, FfxiRenderActor,
-    MotionSlot,
+    advance_actor_pose, empty_loaded_actor, make_render_actor, render_actor_stub, EngageMachine,
+    FfxiRenderActor, MotionSlot,
 };
 
 /// A posed actor with no model behind it, for tests that need the pose/skeleton pair a particle
@@ -56,6 +56,21 @@ pub fn render_actor_with_skeleton_clips(
     let mut actor = render_actor_stub(world_id);
     actor.animations = Arc::new(clips);
     actor
+}
+
+/// Gives `actor` weapon-effect routines and puts its weapons drawn or away, which only a model
+/// load and the engage machine do otherwise.
+pub fn set_weapon_effects_for_test(
+    actor: &mut FfxiRenderActor,
+    effects: crate::weapon_routines::WeaponEffects,
+    drawn: bool,
+) {
+    actor.weapon_effects = effects;
+    actor.engage = if drawn {
+        EngageMachine::Engaged
+    } else {
+        EngageMachine::NotEngaged
+    };
 }
 
 /// The same standalone advance with the caller's routine-lock state instead of
