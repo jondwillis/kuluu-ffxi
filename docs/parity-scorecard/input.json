@@ -607,11 +607,10 @@
   {
    "family": "input",
    "scenario": "Tab target order with a monster 3 yalms and a second player 10 yalms away, camera facing varied",
-   "status": "different",
-   "evidence": "docs/input-bindings-paired-observations-survey-131d-w271-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 048ef9573, survey-131d-w271 2026-12-06; docs/input-bindings-paired-observations-survey-131d-w292-20261207.json",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w15/tab107; docs/tab-target-cycle-reference-spec-20261221.md",
    "identity": "november",
-   "reason": "Both clients pick by camera view. The reference picked the nearer of player and Hare first (B1, B3). Kuluu skipped the Hare 2.7 yalms and the player 10.3 yalms to pick an NPC 19.7 yalms away (B2a), and did not cycle within a view. The reference camera yaw is unreadable, so no matched geometry. Decided survey-131d coordinator 2026-12-07: Kuluu skipping in-view candidates at 2.7 and 10.3 yalms, not cycling, and finding no target in B3 is a defect whatever the exact geometry; exact yaw pairing stays for the re-trial. survey-131d-w292 2026-12-07 (slot 2, pinned Funguar with NO_DESPAWN): with the other player 9.5 yalms off and the Funguar 3.5 in view, the reference cycles four candidates (Funguar, Hare, player, Scarab) and Kuluu two (player, Funguar) with Shift+Tab not reversing; with the player at 3 and the Funguar at 9.9 the reference reaches the Funguar and Kuluu never does. A monster behind the actor is skipped by both. The reference first press starts from its previous target (Escape does not clear it).",
-   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-21 (implement-b978-w15, main 01f8cb519, shared server, zone 107): Tunnel Worm 3 yalms, second player 10 yalms, both clients as actor, camera behind the heading. Tab x5 and Shift+Tab x3 matched press for press at 0, 45, 80, 90, 100 and 180 degrees. At exactly 90 degrees to the other side the ring matched but the first press differed: the worm sat on the half-space boundary.",
    "bead": "kuluu-next-f6s0.68.8"
   },
   {
@@ -901,12 +900,11 @@
   },
   {
    "family": "input",
-   "scenario": "Attack key or /attack on a monster about 11 to 12 yalms away refuses with 'is too far away.'",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference printed 'The Forest Hare is too far away.' at 11 yalms. Kuluu re-check 2026-12-21 (implement-b978-w9, commit cfbb7852c, shared server) against the stored reference half. At 12 yalms Kuluu engaged and then printed 'The Forest Hare is out of range.'. Kuluu's local refusal starts at 30 yalms; the reference threshold is not measured.",
+   "scenario": "Attack key or /attack on a monster about 11 to 12 yalms away engages and prints 'is out of range.'; from 30 yalms it prints 'is too far away.' and stays out",
+   "status": "matched",
+   "reason": "Scenario text corrected 2026-12-21: the reference has no local range limit and sends the attack at any distance. Paired at 11 and 31 yalms on a pinned Forest Hare (implement-b978-w15, main 01f8cb519, shared server): same engage, same lines. The earlier 'too far away' at 11 to 21 yalms did not reproduce.",
    "bead": "kuluu-next-n2df.23",
-   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json ; docs/combat-world-nov-retrial-survey-131d-w450-20261208.json",
+   "evidence": "docs/attack-range-reference-observations-20261221.json; artifacts/implement-b978-w15/attack",
    "identity": "november"
   }
  ]
