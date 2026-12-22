@@ -1,0 +1,29 @@
+{
+ "beads": [
+  "kuluu-next-vxne.76",
+  "kuluu-next-1yjl.76"
+ ],
+ "actor": "implement-1462-w43",
+ "date": "2026-12-22",
+ "identity": "reference pin 4cb22de baseline, game 30261102_0, Shadecheck (7); Kuluu commit 9168ff50e (sha256 prefix 26c1b07d3c4b5be6), Shadenative (8); private local server slot 1 (--why inject), West Ronfaure at 147 -49.7 116; not in a party",
+ "method": "Forest Funguar 17187262 brought near with !mobhere, then !exec GetMobByID(17187262):injectActionPacket(target,category,0,0,0,message,action,param). Category 11, message 185, action 308 is 'uses Frogkick' with its damage. Category 7, message 43, action 24931, param 308 is 'readies Frogkick'. The chat logs were read on each side. A real !mobskill gave no action in repeated tries, because the mob was not engaged with the player.",
+ "monster_skill_damage_on_the_player": {
+  "reference": "one chat_log entry, mode 28, both rows with a line break; 6 of 6 lines that arrived",
+  "kuluu": "two chat_log entries, mode 28 each (seq 33 and 34); the same skill on another player gives one mode-40 entry",
+  "cause": "kuluu-session/src/session/battle_log_mode.rs JOINED_MODES has no mode 28, so join_own_damage_entry leaves the two rows apart",
+  "fix": "Add mode 28 to JOINED_MODES.",
+  "unit_cases": [
+   "monster skill, message 185, on the player: one entry, mode 28, two rows",
+   "a one-row mode-28 line (melee hit on the player) stays one row",
+   "the player's own message 185 stays one mode-20 entry"
+  ]
+ },
+ "row_36_readies": {
+  "setting": "'Special actions started on/by others' through chars.chatfilters_2 bit 3 before login; the Kuluu config readback shows chat_filter_special_actions_started_on_by_others = 1 and every other special-action row 0",
+  "off": "Kuluu draws 'The Forest Funguar readies Frogkick.' (mode 110) and the uses line (mode 40)",
+  "on": "Kuluu hides the readies line and draws the uses line; the target's reference log received the readies line (mode 100) in the same run",
+  "reference": "stored: docs/survey-4ce9-w2-chat-filters-20261203.json gap 2, hidden 2 of 2",
+  "limit": "The evidence is the Kuluu chat log readback, which leaves out lines that are not drawn. The two frames were taken after the readies line had left the window, so they show only the uses line."
+ },
+ "artifacts": "artifacts/implement-1462-w43/ (row36_off_*, row36_on_*, b2_ref_chat.json, b2ref_ref.png)"
+}

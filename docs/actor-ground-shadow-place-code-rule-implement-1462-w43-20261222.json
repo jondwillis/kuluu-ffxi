@@ -24,7 +24,7 @@
    {"place": "Port San d'Oria arcade, !pos 66 -16 -121 232", "place_code": "1 for all 13 characters on the arcade floors, player included; 0 for the two shop characters of the outdoor street below", "globals": "mode 2, depth 2.353, no-shadow 0", "drawn": "flat quad", "file": "arcade.json"},
    {"place": "Port San d'Oria dock, !pos 2 -4 -68 232", "place_code": "0", "globals": "mode 0 for depths 10 to 44", "file": "dock.json"},
    {"place": "Lower Jeuno, !pos -40 0 -65 245", "place_code": "0 for every character", "globals": "mode 0 or 3", "file": "ljeuno.json"},
-   {"place": "Leathercraft guild, !pos -185.4 -8.8 18.4 230", "place_code": "0 for every character", "note": "indoor to the eye, but its collision object has no place code"},
+   {"place": "Leathercraft guild, !pos -185.4 -8.8 18.4 230", "place_code": "0 for the eight actors read, Kipopo and Kueh Igunahmori included", "note": "indoor to the eye, but its collision object has no place code; the reading was printed and not saved"},
    {"place": "Mog House 1F, zone 230", "place_code": "1 for the Moogle and the player", "globals": "mode 2, depth 5.917, no-shadow 0", "drawn": "nothing visible", "file": "mh_shadecheck.json"}
   ],
   "interventions": [
