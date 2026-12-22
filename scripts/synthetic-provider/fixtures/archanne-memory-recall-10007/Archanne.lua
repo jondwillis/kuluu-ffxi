@@ -29,8 +29,8 @@ local talk = {
 
 -- Update replies: { p = { eight parameters } }.
 local upd = {
-    { p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- p0 zero: fade-out path
-    { p = { 1, 0, 0, 0, 0, 0, 0, 0 } }, -- p0 nonzero: 6540 not enough gil
+    { p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- p0 zero: 6540 not enough gil
+    { p = { 1, 0, 0, 0, 0, 0, 0, 0 } }, -- p0 nonzero: fade-out path
 }
 
 -- Actors whose Talk event is not first-actor event plus offset.

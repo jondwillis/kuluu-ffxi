@@ -258,7 +258,7 @@ pub use self_chat::*;
 // v163: SceneSnapshot.roe_active_log_arrivals - the count of s2c 0x111 arrivals.
 // v164: ViewerEvent::SynthesisEffectStarted - a crafter's element effect (s2c 0x030).
 // v165: CharFlags.special_spawn - the 0x0E Flags3 special spawn bit (an avatar's `spop` arrival).
-pub const PROTOCOL_VERSION: u32 = 165;
+pub const PROTOCOL_VERSION: u32 = 166;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -4176,6 +4176,9 @@ pub enum CutsceneCue {
         actor: CutsceneActor,
         name: [u8; 16],
     },
+    /// 0x30: keep the screen colour after [`ViewerEvent::CutsceneEnded`], until
+    /// the next event start, a zone change or session loss.
+    PresentationKeep,
 }
 
 /// The text one 0x028 result shows over its target.

@@ -1824,6 +1824,9 @@ pub enum CutsceneCue {
         actor: CutsceneActor,
         name: [u8; 16],
     },
+    /// 0x30: keep the screen colour after the event ends, until the next event
+    /// start, a zone change or session loss.
+    PresentationKeep,
 }
 
 /// Number of music slots [`AgentEvent::MusicVolumeChanged::slot`] can name
