@@ -365,11 +365,24 @@ impl FfxiParticleMaterial {
     /// An additive element also sums with the dome in gamma, as the reference's non-sRGB target
     /// does (sky_backdrop.wesl). Other blend modes keep their linear output.
     pub fn set_sky_layer(&mut self, sky: &kuluu_render_gfx::skybox::SkyBackdrop) {
+        self.set_sky_layer_sorted(sky, kuluu_render_gfx::skybox::celestial_sort_bias);
+    }
+
+    /// [`Self::set_sky_layer`] for a sun that draws before the canopy sheets.
+    pub fn set_sky_layer_under_canopy(&mut self, sky: &kuluu_render_gfx::skybox::SkyBackdrop) {
+        self.set_sky_layer_sorted(sky, kuluu_render_gfx::skybox::under_canopy_sort_bias);
+    }
+
+    fn set_sky_layer_sorted(
+        &mut self,
+        sky: &kuluu_render_gfx::skybox::SkyBackdrop,
+        bias: fn(f32) -> f32,
+    ) {
         self.data.params.y = ParticleFog::Off.selector();
         self.sky_layer = self.alpha_mode == AlphaMode::Add;
         if !self.sky_sorted {
             self.sky_sorted = true;
-            self.sort_bias = kuluu_render_gfx::skybox::celestial_sort_bias(self.sort_bias);
+            self.sort_bias = bias(self.sort_bias);
         }
         self.sky = sky.clone();
     }

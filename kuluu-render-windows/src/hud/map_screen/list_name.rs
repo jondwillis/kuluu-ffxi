@@ -7,7 +7,7 @@ const LIST_NAME_ELLIPSIS: &str = "...";
 
 /// A marker name as the Markers list shows it: whole when it fits the column,
 /// else cut with an ellipsis.
-pub(super) fn list_name(name: &str) -> String {
+pub(crate) fn list_name(name: &str) -> String {
     if name.chars().count() <= LIST_NAME_CELLS {
         return name.to_string();
     }

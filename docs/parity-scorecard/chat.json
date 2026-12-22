@@ -96,9 +96,9 @@
    "scenario": "Combat log colours for party members",
    "status": "different",
    "bead": "kuluu-next-zdd.108",
-   "evidence": "artifacts/parity-survey-61fc/u1/notes.md (reference observer) and artifacts/parity-survey-20261111/sheets/r6.png and g1.png (Kuluu observer) Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/w34-zdd42/watcher-log.png and fighter-log-after-fix.png against artifacts/parity-survey-61fc/u1/pairs/c3-log.png and artifacts/parity-survey-20261111/sheets/r6.png. Observer hits white, mob hits pink, defeats pale yellow and cast start yellow agree. Reference 'casts Stone' result lines draw white/pink while Kuluu draws them yellow; member miss, critical, outsider lines and palette-edit restyle unpaired. | docs/combat-gm-paired-observations-20261201.json part_a party lines; frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/r6_c.png, artifacts/implement-b978-w12/k6_c.png, artifacts/implement-b978-w12/r4_ref.png, artifacts/implement-b978-w12/k4_kuluu.png | Re-check 2026-12-22 (implement-b978-w21): docs/linkshell-lifetime-partychat-observations-implement-b978-w21-20261222.json; frames artifacts/implement-b978-w21/p5.png, artifacts/implement-b978-w21/q6.png, artifacts/implement-b978-w21/u3.png, artifacts/implement-b978-w21/x2_sheepsong_kuluu.png, artifacts/implement-b978-w21/x7_petro_outsider_kuluu.png, artifacts/implement-b978-w21/fe4.png, artifacts/implement-b978-w21/fe8.png, artifacts/implement-b978-w21/m5_kuluu.png",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-22 (implement-b978-w21, Kuluu 066ace0e7): Member critical, party and outsider hits and misses match. Still differs: 'Additional effect' draws yellow (reference white or light blue, no Kuluu mode); the outsider damage-skill line has no mode; the outsider status line (112) draws yellow with no reference frame; the Font Colors restyle of 'HP/MP others lose' failed on 3bd3f52ec and was not re-tested.",
+   "evidence": "docs/chat-colour-retrial-implement-b978-w37-20261222.json; frames artifacts/implement-b978-w37/{chat3,chat8}_{kuluu,ref}.png, fc7_kuluu.png",
+   "reason_class": "undecided",
+   "reason": "Re-check 2026-12-22 (implement-b978-w37, main 702483805): member hit, miss, mob hit and miss on a member, additional-effect damage, outsider damage skill, outsider status line and the Font Colors restyle of 'HP/MP others lose' behave as the reference. Only the member drain form of an additional effect (mode 34, message 162) has no live Kuluu line; no difference is observed. Next: get one member drain line in Kuluu and compare its colour with artifacts/implement-b978-w21 (mode 34).",
    "identity": "november"
   },
   {
@@ -445,12 +445,11 @@
   {
    "family": "chat",
    "scenario": "Combat log colour: status gain, wear-off and petrified lines from a monster ability",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.108",
-   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a status gain, wear-off and petrified lines from a monster ability; frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/r8_ref.png, artifacts/implement-b978-w12/k8_kuluu.png, artifacts/implement-b978-w12/r9_ref.png, artifacts/implement-b978-w12/k9_kuluu.png | Re-check 2026-12-22 (implement-b978-w21): docs/linkshell-lifetime-partychat-observations-implement-b978-w21-20261222.json; frames artifacts/implement-b978-w21/v1.png, artifacts/implement-b978-w21/x2_sheepsong_kuluu.png, artifacts/implement-b978-w21/x7_petro_outsider_kuluu.png",
+   "evidence": "docs/chat-colour-retrial-implement-b978-w37-20261222.json; frames artifacts/implement-b978-w37/chat7_{kuluu,ref}.png",
    "identity": "november",
-   "reason": "Re-check 2026-12-22 (implement-b978-w21, Kuluu 066ace0e7): Self and party-member status and petrified lines draw white, as observed in the reference; wear-off was already white. An outsider's status line (mode 112) draws yellow and no reference frame shows that line. Next: capture !mobskill 648 on a non-party player in the reference and sample 'is petrified.'.",
-   "reason_class": "undecided"
+   "reason": "Self and party-member status and petrified lines and wear-off draw white in both clients (w21, 066ace0e7). The outsider petrified line (mode 112) now draws white in both (w37, main 702483805)."
   },
   {
    "family": "chat",

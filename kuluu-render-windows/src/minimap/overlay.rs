@@ -324,6 +324,7 @@ impl<'a> MarkerContext<'a> {
             color_ctx: SelfContext {
                 self_id: snapshot.self_char_id,
                 party: &snapshot.party,
+                self_server_status: snapshot.self_server_status,
             },
         }
     }
