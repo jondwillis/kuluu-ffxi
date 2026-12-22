@@ -30,6 +30,8 @@ const CHILDREN_OFFSET: usize = 8;
 const CHILD_LEN: usize = 20;
 const CONDITIONS_PER_CHILD: usize = 4;
 const NAME_BLOCK_OFFSET: usize = 0x238;
+/// The child slots end where the name block starts, so a record holds at most 27.
+const MAX_CHILDREN: usize = (NAME_BLOCK_OFFSET - CHILDREN_OFFSET) / CHILD_LEN;
 const NAME_FIELD: usize = 0;
 const COMPLETED_SET_BYTES: usize = 512;
 const JOB_COUNT: usize = 22;
@@ -303,6 +305,9 @@ fn parse_record(record: &[u8], expected_key: u16) -> Option<RoeCategory> {
         *record.get(CHILD_COUNT_OFFSET)?,
         *record.get(CHILD_COUNT_OFFSET + 1)?,
     ]));
+    if count > MAX_CHILDREN {
+        return None;
+    }
     let mut children = Vec::new();
     for index in 0..count {
         let start = CHILDREN_OFFSET + index * CHILD_LEN;
@@ -394,6 +399,18 @@ mod tests {
             ]
         );
         assert_eq!(keys(&RoeState::with_completed([1])).len(), 3);
+    }
+
+    #[test]
+    fn a_child_count_past_the_name_block_rejects_the_record() {
+        let mut plain: Vec<u8> = stored(0xF200, "Root", &[])
+            .iter()
+            .map(|b| b.rotate_right(5))
+            .collect();
+        plain[CHILD_COUNT_OFFSET] = MAX_CHILDREN as u8;
+        assert!(parse_record(&plain, 0xF200).is_some());
+        plain[CHILD_COUNT_OFFSET] = MAX_CHILDREN as u8 + 1;
+        assert!(parse_record(&plain, 0xF200).is_none());
     }
 
     #[test]

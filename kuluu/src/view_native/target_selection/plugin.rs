@@ -10,9 +10,15 @@ use super::model::{TabCycleStack, TargetRequest};
 use super::{input as selection_input, sub_target};
 
 /// The target selection stages, ordered after world input mapping and before
-/// command dispatch and the target HUD.
+/// text input, command dispatch, and the target HUD. Text input reads the
+/// target this set picks, so the press that selects a target does not also
+/// open the Commands list.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TargetSelectionSet;
+
+/// The sub-target start step, ordered after text input, which requests it.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct SubTargetStartSet;
 
 /// Owns the baseline target selection systems: Tab/Shift-Tab cycle, F8 and
 /// other nearest keys, Enter with no target, and the sub-target start step.
@@ -29,7 +35,7 @@ impl Plugin for TargetSelectionPlugin {
                 Update,
                 TargetSelectionSet
                     .after(input::handle_input_system)
-                    .after(text_input::text_input_system)
+                    .before(text_input::text_input_system)
                     .before(text_input::mouse_nav_dispatch_system)
                     .before(input::dispatch_target_change_system)
                     .before(kuluu_render::hud::target_panel::TargetPanelSet)
@@ -40,10 +46,28 @@ impl Plugin for TargetSelectionPlugin {
                 (
                     selection_input::map_target_input_system,
                     selection_input::apply_target_request_system,
-                    sub_target::sub_target_open_system,
                 )
                     .chain()
                     .in_set(TargetSelectionSet),
+            )
+            .configure_sets(
+                Update,
+                SubTargetStartSet
+                    .after(text_input::text_input_system)
+                    .after(TargetSelectionSet)
+                    .before(text_input::mouse_nav_dispatch_system)
+                    .before(input::dispatch_target_change_system)
+                    .before(kuluu_render::hud::target_panel::TargetPanelSet)
+                    .run_if(in_state(AppPhase::InGame)),
+            )
+            .add_systems(
+                Update,
+                (
+                    selection_input::apply_sub_target_start_system,
+                    sub_target::sub_target_open_system,
+                )
+                    .chain()
+                    .in_set(SubTargetStartSet),
             )
             .add_systems(
                 Update,

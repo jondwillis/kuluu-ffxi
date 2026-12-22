@@ -7737,6 +7737,53 @@ mod tests {
     }
 
     #[test]
+    fn shift_tab_walks_the_tab_cycle_in_reverse() {
+        use super::super::target_selection::model::{tab_cycle_previous, TabCycleView};
+        let entities = vec![
+            ent(1, 10.0, 0.0),
+            ent(2, 20.0, 0.0),
+            ent(3, 30.0, 0.0),
+            ent(4, 40.0, 0.0),
+            ent(5, 50.0, 0.0),
+        ];
+        let mut stack = TabCycleStack::default();
+        let mut current = None;
+        let mut forward = Vec::new();
+        for _ in 0..4 {
+            current = tab_cycle_next(
+                &mut stack,
+                &entities,
+                from0(),
+                current,
+                None,
+                &[],
+                &[],
+                fake_proj,
+            );
+            forward.push(current.unwrap());
+        }
+        let mut back = Vec::new();
+        for _ in 0..3 {
+            current = tab_cycle_previous(
+                &mut stack,
+                TabCycleView {
+                    entities: &entities,
+                    from: from0(),
+                    current,
+                    self_id: None,
+                    party_ids: &[],
+                    owned_pet_ids: &[],
+                },
+                fake_proj,
+            );
+            back.push(current.unwrap());
+        }
+        let mut expected = forward[..3].to_vec();
+        expected.reverse();
+        assert_eq!(back, expected);
+    }
+
+    #[test]
     fn advance_records_last_emitted_and_resets_idle() {
         let entities = vec![ent(1, 10.0, 0.0), ent(2, 20.0, 0.0)];
         let mut stack = TabCycleStack {

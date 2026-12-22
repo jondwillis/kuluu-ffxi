@@ -1,0 +1,16 @@
+{
+ "name": "status-charm-blocks-walking-n2df-13",
+ "specs": [
+  "session.self_pose.pos.x",
+  "session.self_pose.pos.y"
+ ],
+ "loose": false,
+ "tol": 0.5,
+ "note": "Reference pin 4cb22de1, West Ronfaure (zone 100): under Charm (!addeffect 14 1 150) the player stays at (-128.69, 267.28) after a 1.2 s hold of each of w, s, a, d (docs/solo-combat-paired-observations-20261128.json case charm-recheck). Kuluu check: setPos(-128.69,-62,267.28,0) in zone 100, !addeffect 14 1 150, hold numpad8, numpad2, numpad4, numpad6 1.2 s each, then `pair_drive.py --side kuluu golden status-charm-blocks-walking-n2df-13`. Uncharmed, the same hold moves 5 to 6 yalms.",
+ "recorded_at": 1797000000,
+ "ref": {
+  "session.self_pose.pos.x": -128.69,
+  "session.self_pose.pos.y": 267.28
+ },
+ "ref_missing": []
+}

@@ -9,6 +9,8 @@ A row's status is the observation. Its reason_class is the decision about a diff
 A `different` row that is `intentional` is settled: it counts with matched rows, not as debt.
 With --check-beads, count re-trials for unsettled rows whose owning Bead, or every fix Bead in their needs, is closed.
 It also lists landed Beads: ones a commit cites that are still open and wait for their Kuluu check.
+With --check-trials, list matched rows whose paired trial ran on a build that lacks the newest client-source
+commit of the row's Bead. Each is a WARN line to re-trial; it does not fail the check.
 With --check-census, also check the census gap register next to the scorecard.
 Open census gaps are the remaining survey work, not register errors; they are counted by family and fixture group.
 A `retail-only` gap waits for input that only a retail server can supply. It is counted apart and is not survey work.
@@ -399,6 +401,70 @@ def summarize(doc):
     return lines
 
 
+HEX_TOKEN = re.compile(r'(?<![0-9a-fA-F])[0-9a-f]{7,40}(?![0-9a-fA-F])')
+
+
+def newest_code_commits(log):
+    """Map each Bead id to the newest commit that cites it and changes client source.
+
+    `log` is `git log --no-merges --format=%x01%H %s%x02%(trailers:key=Bead,valueonly,separator=%x20)%x02 --name-only`
+    output, newest first. A Bead is cited by its subject or by a `Bead:` trailer.
+    """
+    newest = {}
+    for entry in log.split('\x01')[1:]:
+        head, trailers, files = entry.split('\x02')
+        if not any(is_client_path(name) for name in files.split()):
+            continue
+        commit, _, subject = head.partition(' ')
+        for name in BEAD_ID.findall(f'{subject} {trailers}'):
+            newest.setdefault(name, commit)
+    return newest
+
+
+def stale_trials(rows, newest, resolve, is_ancestor):
+    """List the matched rows whose paired trial ran on a build without the newest code commit of their Bead.
+
+    The trial build is each evidence token that `resolve` maps to a commit of this repository. A row passes when any
+    of them holds the code commit, and a row that names no such build is left out, since its build is unknown.
+    """
+    stale = []
+    for row in rows:
+        code = newest.get(row.get('bead'))
+        if row.get('status') != 'matched' or not code:
+            continue
+        builds = [resolve[token] for token in HEX_TOKEN.findall(row.get('evidence', '')) if token in resolve]
+        if builds and not any(is_ancestor(code, build) for build in builds):
+            stale.append((row, code))
+    return stale
+
+
+def git_stale_trials(rows):
+    """Run `stale_trials` against this repository's history."""
+    log = subprocess.run(['git', 'log', '--no-merges', '--name-only',
+                          '--format=%x01%H %s%x02%(trailers:key=Bead,valueonly,separator=%x20)%x02'],
+                         capture_output=True, text=True)
+    if log.returncode:
+        sys.exit(f'git log failed: {log.stderr.strip()}')
+    newest = newest_code_commits(log.stdout)
+    tokens = sorted({token for row in rows if row.get('bead') in newest
+                     for token in HEX_TOKEN.findall(row.get('evidence', ''))})
+    batch = subprocess.run(['git', 'cat-file', '--batch-check=%(objectname) %(objecttype) %(rest)'],
+                           input=''.join(f'{token} {token}\n' for token in tokens), capture_output=True, text=True)
+    resolve = {}
+    for line in batch.stdout.splitlines():
+        parts = line.split()
+        if len(parts) == 3 and parts[1] == 'commit':
+            resolve[parts[2]] = parts[0]
+    known = {}
+
+    def is_ancestor(code, build):
+        if (code, build) not in known:
+            known[code, build] = subprocess.run(['git', 'merge-base', '--is-ancestor', code, build]).returncode == 0
+        return known[code, build]
+
+    return stale_trials(rows, newest, resolve, is_ancestor)
+
+
 def main(argv):
     since = 'yesterday'
     if '--since' in argv:
@@ -408,6 +474,7 @@ def main(argv):
     check_census = '--check-census' in argv
     check_beads = '--check-beads' in argv or check_census
     summary_only = '--summary' in argv
+    check_trials = '--check-trials' in argv
     paths = [a for a in argv if not a.startswith('--')]
     path = Path(paths[0] if paths else SCORECARD_PATH)
     doc = scorecard_store.load(path)
@@ -422,6 +489,7 @@ def main(argv):
         for row in unknown:
             errors.append(f"{row['scenario']!r}: owning Bead {row['bead']} is unknown")
     gaps, unresolved, warnings, dangling = [], [], [], []
+    stale = git_stale_trials(doc['rows']) if check_trials else []
     if check_census:
         census_path = path.with_name('feature-census-gaps')
         try:
@@ -468,11 +536,15 @@ def main(argv):
             print('ERROR', error)
         for warning in warnings:
             print('WARN', warning)
+        for row, code in stale:
+            print('WARN', f"{row['family']}: {row['scenario']!r} matched on a build without {code[:9]} of {row['bead']}")
 
     print('SUMMARY')
     print(f"  scorecard: {len(doc['rows'])} rows; matched {totals['matched']}, "
           f"intentional {totals['intentional']}, different {totals['different']}, missing {totals['missing']}, "
           f"unverified {totals['unverified']}; undecided reason class {totals['undecided']}")
+    if check_trials:
+        print(f'  matched rows to re-trial on a newer build: {len(stale)}')
     if check_beads:
         print(f'  re-trial queue {len(queue)}; landed awaiting a Kuluu check {len(landed)}')
     if check_census:

@@ -710,7 +710,7 @@ fn queue_routine_on_actor(
 /// the two containers' merged set, not one file's.
 #[cfg(not(target_arch = "wasm32"))]
 fn queue_routine_on_actor_assets(
-    assets: &ActionAssets,
+    assets: &Arc<ActionAssets>,
     active: ActiveScheduler,
     actor_entity: Entity,
     target_entity: Option<Entity>,
@@ -725,14 +725,14 @@ fn queue_routine_on_actor_assets(
         actor_entity,
         active
             .with_target(target_entity)
-            .with_assets(Arc::new(assets.clone())),
+            .with_assets(Arc::clone(assets)),
         q_scheds,
         pending_inserts,
     );
     if fresh {
         commands
             .entity(actor_entity)
-            .insert_if_new(assets.clone())
+            .insert_if_new((**assets).clone())
             .insert_if_new(ActionTarget(target_entity));
     }
 }
@@ -1507,9 +1507,9 @@ pub fn poll_action_dat_tasks(
                             .filter(|an| a_ids.insert(an.id))
                             .cloned(),
                     );
-                    merged
+                    Arc::new(merged)
                 } else {
-                    (*parsed.assets).clone()
+                    Arc::clone(&parsed.assets)
                 };
                 if active.has_camera_route() {
                     start_cutscene_camera_tasks(
@@ -6029,7 +6029,7 @@ mod tests {
                 ))),
             ))
             .id();
-        let assets = sep_assets(*b"tlk0", 1);
+        let assets = Arc::new(sep_assets(*b"tlk0", 1));
         app.add_systems(
             Update,
             move |mut commands: Commands, mut scheds: Query<&mut ActiveSchedulers>| {
@@ -6093,6 +6093,7 @@ mod tests {
                             ActionTarget(Some(target)),
                         ))
                         .id();
+                let assets = Arc::new(assets);
                 if owner_is_self {
                     app.world_mut().entity_mut(owner).insert(IsSelf);
                 }
