@@ -75,42 +75,38 @@
   {
    "family": "quests-roe",
    "scenario": "Missions: nation mission list, current mission and detail text",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "docs/journal-exchange-recheck-20261221.json; artifacts/implement-b978-w7/missions_enter_kuluu.png",
+   "evidence": "docs/mission-journal-observations-20261222.json; artifacts/implement-b978-w19/r_sheet7.png; artifacts/implement-b978-w19/k_sheet3.png; artifacts/implement-b978-w19/r_sheet9.png; artifacts/implement-b978-w19/k_sheet4.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Missions Enter opens no window, so there is no category list, nation page or Mission Orders text. Re-check 2026-12-21 implement-b978-w7: Kuluu sha256 6a631ddbf510 (protocol 161), baseline, 15 FPS, shared xi-trial."
+   "reason": "Within tolerance: Paired 2026-12-22 implement-b978-w19: reference November baseline and Kuluu branch implement-b978-w19 build (sha256 e0aafd479823, 15 FPS, local server, same character, the same GM mission fixture applied to each client). San d'Oria and Bastok pages: current or empty or refusal line, ten completed rows with scrolling and cursor wrap, the Mission Orders card, and Nations opening the own nation after a change to Bastok."
   },
   {
    "family": "quests-roe",
    "scenario": "Quest progress: accept, update and complete an ordinary quest and re-open the journal",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "docs/quest-journal-paired-observations-20261221.json; artifacts/implement-b978-w13/ksheet3.png",
+   "evidence": "docs/mission-journal-observations-20261222.json; artifacts/implement-b978-w19/r_sheet13.png; artifacts/implement-b978-w19/r_sheet14.png; artifacts/implement-b978-w19/k_sheet9.png; artifacts/implement-b978-w19/k_sheet10.png",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Paired 2026-12-21 implement-b978-w13: reference November baseline and Kuluu branch build sha256 c60a0f44ca10 (15 FPS, shared xi-trial, same character and quest state). Re-opened Current and Completed follow !addquest and !completequest. The NPC acceptance and update steps of an ordinary quest were not re-run with the journal in this pair, so the row is not matched."
+   "reason": "Within tolerance: Paired 2026-12-22 implement-b978-w19: reference November baseline and Kuluu branch implement-b978-w19 build (sha256 e0aafd479823, 15 FPS, local server, same character, the same GM mission fixture applied to each client). Starting a Flame through Legata in both clients: before, Current held Father and Son and Completed was empty; after 'I shall help.' Current added Starting a Flame; after trading four Flint Stones it moved to Completed. The journal carries only current and completed bits (s2c 0x056), and this quest has no step between accept and turn-in that could change it."
   },
   {
    "family": "quests-roe",
    "scenario": "Missions: expansion selector and journal arrow paging",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "docs/journal-exchange-recheck-20261221.json; artifacts/implement-b978-w7/missions_enter_kuluu.png",
+   "evidence": "docs/mission-journal-observations-20261222.json; artifacts/implement-b978-w19/r_sheet2.png; artifacts/implement-b978-w19/r_sheet3.png; artifacts/implement-b978-w19/k_sheet1.png; artifacts/implement-b978-w19/k_sheet2.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Missions Enter opens no window, so there is no expansion selector or arrow paging. Re-check 2026-12-21 implement-b978-w7: Kuluu sha256 6a631ddbf510 (protocol 161), baseline, 15 FPS, shared xi-trial."
+   "reason": "Within tolerance: Paired 2026-12-22 implement-b978-w19: reference November baseline and Kuluu branch implement-b978-w19 build (sha256 e0aafd479823, 15 FPS, local server, same character, the same GM mission fixture applied to each client). Each category opens the same page; Left and Right step the same 14 titles in the same order and wrap; Escape returns to the selector."
   },
   {
    "family": "quests-roe",
    "scenario": "Missions: Zilart, Promathia, Aht Urhgan and Altana categories",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "docs/journal-exchange-recheck-20261221.json; artifacts/implement-b978-w7/missions_enter_kuluu.png",
+   "evidence": "docs/mission-journal-observations-20261222.json; artifacts/implement-b978-w19/r_sheet3.png; artifacts/implement-b978-w19/r_sheet4.png; artifacts/implement-b978-w19/k_sheet2.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Missions Enter opens no window, so no expansion category page exists. Re-check 2026-12-21 implement-b978-w7: Kuluu sha256 6a631ddbf510 (protocol 161), baseline, 15 FPS, shared xi-trial."
+   "reason": "Within tolerance: Paired 2026-12-22 implement-b978-w19: reference November baseline and Kuluu branch implement-b978-w19 build (sha256 e0aafd479823, 15 FPS, local server, same character, the same GM mission fixture applied to each client). Rise of the Zilart empty, Chains of Promathia with Ancient Flames Beckon current and completed, Treasures of Aht Urhgan and Wings of the Goddess current with no completed rows. Cards were compared on nation and Rhapsodies pages; completed rows for Zilart, Aht Urhgan and Altana are covered by unit tests only."
   },
   {
    "family": "quests-roe",
