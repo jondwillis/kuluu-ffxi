@@ -1160,7 +1160,9 @@ fn strip_marker(s: &str, prefix: &str) -> String {
 /// parameter isn't available (`params[N]` missing or negative). Retail reads
 /// message parameter `N` and shows that alternative; without it we take the
 /// first alternative, which is correct for the common case where a
-/// nation/gender variant simply lists its default first.
+/// nation/gender variant simply lists its default first. A parameter past the
+/// last alternative prints nothing (zone 104 entry 7461 with parameter 44,
+/// docs/ballista-survey-131d-w118-20261205.json).
 const UNRESOLVED_CHOICE_ALT: usize = 0;
 
 /// Collapse `{Choice:N}[opt0/opt1/…]` runs to a single alternative — the dmsg
@@ -1240,12 +1242,7 @@ fn resolve_brackets(
                 let alts: Vec<&str> = inner[..end].split('/').collect();
                 let index = after_tag[..close].parse::<usize>().ok();
                 match select(index, alts.len()) {
-                    Some(selected) => out.push_str(
-                        alts.get(selected)
-                            .or_else(|| alts.first())
-                            .copied()
-                            .unwrap_or(""),
-                    ),
+                    Some(selected) => out.push_str(alts.get(selected).copied().unwrap_or("")),
                     None => out.push_str(&tail[..end + 2]),
                 }
                 rest = &inner[end + 1..];
@@ -1943,8 +1940,9 @@ mod tests {
             resolve_choice_brackets("{Choice:0}[he/she] told {Choice:0}[him/her]", &[1]),
             "she told her"
         );
-        // Out-of-range or negative param falls back to the first alternative.
-        assert_eq!(resolve_choice_brackets("{Choice:0}[x/y]", &[5]), "x");
+        // A param past the last alternative prints nothing; a negative one
+        // takes the first.
+        assert_eq!(resolve_choice_brackets("{Choice:0}[x/y]", &[5]), "");
         assert_eq!(resolve_choice_brackets("{Choice:0}[x/y]", &[-1]), "x");
     }
 

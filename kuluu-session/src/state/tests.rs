@@ -7627,7 +7627,7 @@ fn linkshell_message_renders_the_two_lines_with_the_local_post_time() {
     }));
     assert_eq!(s.chat.len(), 2);
     assert_eq!(s.chat[0].text, "[1]< Surveyls: Surveyref >");
-    assert_eq!(s.chat[1].text, "Survey message (2026, Nov. 12 23:46:28)");
+    assert_eq!(s.chat[1].text, "  Survey message (2026, Nov. 12 23:46:28)");
     for line in &s.chat {
         assert_eq!(
             line.channel,
@@ -7646,7 +7646,7 @@ fn linkshell_message_renders_the_two_lines_with_the_local_post_time() {
     };
     assert!(s.apply_event(&AgentEvent::LinkshellMessage { message: second }));
     assert_eq!(s.chat[2].text, "[2]< Surveyl2: Surveysixr >");
-    assert_eq!(s.chat[3].text, "Second message (2026, Nov. 12 23:46:28)");
+    assert_eq!(s.chat[3].text, "  Second message (2026, Nov. 12 23:46:28)");
     for line in &s.chat[2..] {
         assert_eq!(
             line.channel,

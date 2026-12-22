@@ -1530,31 +1530,25 @@
   {
    "family": "communication",
    "scenario": "Linkshell message lines draw in the linkshell chat colour",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws modes 205 in the Linkshell 1 colour; Kuluu draws the pale log yellow.",
+   "status": "matched",
    "bead": "kuluu-next-0v2r.10",
-   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "evidence": "Kuluu e51b761df (sha256 prefix 9f4100d8cfa089b4, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22): artifacts/implement-1462/batch/mh_login_kuluu.png against the stored reference frame artifacts/implement-1462-w41/ls/login_ref.png and docs/chat-moogle-macro-paired-observations-20261222.json. The No.2 shell colour (mode 217) is inferred and unit tested only.",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Linkshell message is not printed again after a zone change",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference prints it at login and for /lsmes; Kuluu prints it at every zone-in.",
+   "status": "matched",
    "bead": "kuluu-next-0v2r.10",
-   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "evidence": "Kuluu e51b761df (sha256 prefix 9f4100d8cfa089b4, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22): chat log readback holds two mode 205 lines after login, after !zone 230 and after !zone 231, and four after /lsmes; stored reference behaviour in docs/chat-moogle-macro-paired-observations-20261222.json",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Linkshell message text line is indented under its header",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference indents the second line; Kuluu does not.",
+   "status": "matched",
    "bead": "kuluu-next-0v2r.10",
-   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "evidence": "Kuluu e51b761df (sha256 prefix 9f4100d8cfa089b4, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22): artifacts/implement-1462/batch/mh_login_kuluu.png against artifacts/implement-1462-w41/ls/login_ref.png; docs/chat-moogle-macro-paired-observations-20261222.json",
    "identity": "november"
   }
  ]

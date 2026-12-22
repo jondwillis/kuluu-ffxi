@@ -1995,6 +1995,7 @@ fn zone_line_string_code_prints_the_packet_string_and_keeps_the_comma() {
     let line = |name: &str| {
         zone_message_chat_line(
             &tnw(11011 | decode::MESNUM_HIDE_NAME_FLAG, [0; 4], name),
+            &tnw(11011 | decode::MESNUM_HIDE_NAME_FLAG, [0; 4], name).nums,
             Some("Hi there! I'm {LineString}, your friendly".to_string()),
             ChatChannel::System,
             &crate::event_dialog::DialogPlayer::named("Zeid"),
@@ -2011,6 +2012,7 @@ fn talknumwork_resolves_key_item_marker_from_zone_text() {
     // Key item 1 = Zeruhn Report (vendor/server/data/enums/key_item.yaml).
     let line = zone_message_chat_line(
         &tnw(6438 | decode::MESNUM_HIDE_NAME_FLAG, [1, 0, 0, 0], ""),
+        &tnw(6438 | decode::MESNUM_HIDE_NAME_FLAG, [1, 0, 0, 0], "").nums,
         Some("Obtained key item: {KeyItem:0}.".to_string()),
         ChatChannel::System,
         &crate::event_dialog::DialogPlayer::named("Zeid"),
@@ -2064,6 +2066,7 @@ fn talknumwork_composes_real_keyitem_line_from_zone_dat() {
     assert!(zone_text.starts_with(ZONE230_KEYITEM_OBTAINED_PREFIX));
     let line = zone_message_chat_line(
         &tnw(index | decode::MESNUM_HIDE_NAME_FLAG, [1, 0, 0, 0], ""),
+        &tnw(index | decode::MESNUM_HIDE_NAME_FLAG, [1, 0, 0, 0], "").nums,
         Some(zone_text),
         ChatChannel::System,
         &crate::event_dialog::DialogPlayer::named("Tester"),
@@ -2080,6 +2083,7 @@ fn a_speakerless_zone_line_keeps_the_channel_of_its_dialog_entry() {
     };
     let line = zone_message_chat_line(
         &tnw(100 | decode::MESNUM_HIDE_NAME_FLAG, [7, 0, 0, 0], ""),
+        &tnw(100 | decode::MESNUM_HIDE_NAME_FLAG, [7, 0, 0, 0], "").nums,
         Some("Count {Num:0}.".to_string()),
         zone,
         &crate::event_dialog::DialogPlayer::named("Zeid"),
@@ -2088,6 +2092,7 @@ fn a_speakerless_zone_line_keeps_the_channel_of_its_dialog_entry() {
     assert_eq!(line.channel, zone);
     let spoken = zone_message_chat_line(
         &tnw(100, [7, 0, 0, 0], "Trion"),
+        &tnw(100, [7, 0, 0, 0], "Trion").nums,
         Some("Count {Num:0}.".to_string()),
         zone,
         &crate::event_dialog::DialogPlayer::named("Zeid"),
@@ -2102,6 +2107,7 @@ fn a_speakerless_zone_line_keeps_the_channel_of_its_dialog_entry() {
 fn talknumwork_shows_speaker_name_when_not_hidden() {
     let line = zone_message_chat_line(
         &tnw(100, [7, 0, 0, 0], "Trion"),
+        &tnw(100, [7, 0, 0, 0], "Trion").nums,
         Some("{SpeakerName} counts {Num:0}.".to_string()),
         ChatChannel::System,
         &crate::event_dialog::DialogPlayer::named("Zeid"),
@@ -2116,6 +2122,7 @@ fn talknumwork_shows_speaker_name_when_not_hidden() {
 fn talknumwork_degrades_to_placeholder_without_zone_strings() {
     let line = zone_message_chat_line(
         &tnw(6438 | decode::MESNUM_HIDE_NAME_FLAG, [512, 0, 0, 0], ""),
+        &tnw(6438 | decode::MESNUM_HIDE_NAME_FLAG, [512, 0, 0, 0], "").nums,
         None,
         ChatChannel::System,
         &crate::event_dialog::DialogPlayer::named("Zeid"),
@@ -2141,6 +2148,7 @@ fn a_zone_message_item_prints_its_article_and_log_name() {
     // Item 5123 is the jacknife of the survey's clamming trial.
     let line = zone_message_chat_line(
         &tnw(7273 | decode::MESNUM_HIDE_NAME_FLAG, [5123, 0, 0, 0], ""),
+        &tnw(7273 | decode::MESNUM_HIDE_NAME_FLAG, [5123, 0, 0, 0], "").nums,
         Some("You find {ItemArticle:0} {Item:0} and toss it into your bucket.".to_string()),
         ChatChannel::System,
         &crate::event_dialog::DialogPlayer::named("Zeid"),
@@ -2740,6 +2748,7 @@ fn talknumwork2_zone_text_resolves_the_title_and_string_slot() {
     };
     let line = zone_message_chat_line(
         &msg,
+        &msg.nums,
         Some(
             "{Title:0}, a hero of our time! The name of {ChocoboName:0} throughout the world will chime"
                 .to_string(),
@@ -2782,6 +2791,7 @@ fn speaker_zone_messages_log_mode_142_with_the_prefix_in_the_text() {
         };
         let line = zone_message_chat_line(
             &msg,
+            &msg.nums,
             Some(text.to_string()),
             ChatChannel::GameMessage {
                 log_mode: Some(msg.chat_mode),
@@ -2811,6 +2821,7 @@ fn speaker_zone_messages_log_mode_142_with_the_prefix_in_the_text() {
     };
     let line = zone_message_chat_line(
         &hidden,
+        &hidden.nums,
         Some("A monster appears!".to_string()),
         ChatChannel::GameMessage {
             log_mode: Some(hidden.chat_mode),
@@ -2907,6 +2918,7 @@ fn talknumwork2_substitutes_the_caught_item() {
     };
     let line = zone_message_chat_line(
         &msg,
+        &msg.nums,
         Some("{PlayerName} caught {Item:0}!".to_string()),
         ChatChannel::System,
         &crate::event_dialog::DialogPlayer::named("Kuluu"),
@@ -2997,6 +3009,14 @@ fn ferry_fishing_chat_replays_reported_catches_with_installed_dat() {
             nums: vec![4451, 3, 3, 3],
             chat_mode: 0x8E,
         },
+        &ZoneMessage {
+            message_index: SERVER_BASE,
+            speaker: None,
+            actor: None,
+            nums: vec![4451, 3, 3, 3],
+            chat_mode: 0x8E,
+        }
+        .nums,
         Some(text),
         ChatChannel::System,
         &crate::event_dialog::DialogPlayer::named("Observer"),
@@ -12502,4 +12522,196 @@ fn aim_without_a_usable_ranged_weapon_is_refused() {
     assert!(refused_emote(&motion(96, 65535)));
     assert!(!refused_emote(&motion(96, 17174)), "a bow and ammunition");
     assert!(!refused_emote(&motion(43, 65535)), "only /aim is refused");
+}
+
+/// s2c 0x02A, 0x027 and 0x05C zone text of Jugner Forest against the stored
+/// reference chat (pin 4cb22de1, game 30261102_0; synthetic provider input).
+mod ballista_zone_text {
+    use super::*;
+    use crate::event_dialog::DialogSession;
+    use ffxi_proto::map::s2c;
+
+    const ZONE: u16 = 104;
+    const BASE_SURVEY: &str = include_str!("../../../docs/ballista-survey-131d-w118-20261205.json");
+    const SLOT_SURVEY: &str =
+        include_str!("../../../docs/ballista-match-survey-131d-w122-20261206.json");
+
+    fn session() -> Option<DialogSession> {
+        let root = ffxi_dat::archive::open_test_install()?;
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return None;
+        }
+        Some(DialogSession::new(
+            Some(std::sync::Arc::new(root)),
+            "Surveythrn".into(),
+        ))
+    }
+
+    fn print(ds: &mut DialogSession, opcode: u16, body: &[u8]) -> String {
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(4);
+        emit_zone_message_chat(opcode, body, ds, ZONE, &Default::default(), &tx);
+        loop {
+            match rx.try_recv() {
+                Ok(AgentEvent::ChatLine { line }) => return line.text,
+                Ok(_) => {}
+                Err(e) => panic!("no chat line: {e}"),
+            }
+        }
+    }
+
+    fn work(id: u16, num: [i32; 4], name: &str) -> Vec<u8> {
+        let mut body = vec![0u8; decode::TalkNumWork::SIZE];
+        for (i, n) in num.iter().enumerate() {
+            body[4 + i * 4..8 + i * 4].copy_from_slice(&n.to_le_bytes());
+        }
+        let mes_num = id | decode::MESNUM_HIDE_NAME_FLAG;
+        body[22..24].copy_from_slice(&mes_num.to_le_bytes());
+        body[26..26 + name.len()].copy_from_slice(name.as_bytes());
+        body
+    }
+
+    /// `values` are `(body offset, value)` pairs past the 0x027 header.
+    fn work2(id: u16, values: &[(usize, i32)], name: &str) -> Vec<u8> {
+        let mut body = vec![0u8; decode::TalkNumWork2::SIZE];
+        let mes_num = id | decode::MESNUM_HIDE_NAME_FLAG;
+        body[6..8].copy_from_slice(&mes_num.to_le_bytes());
+        body[28..28 + name.len()].copy_from_slice(name.as_bytes());
+        for &(at, value) in values {
+            body[at..at + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        body
+    }
+
+    /// The reference chat read ends in a `1` that is not part of the line.
+    fn reference_line(raw: &str) -> &str {
+        raw.strip_suffix('1').unwrap_or(raw).trim()
+    }
+
+    fn id_nums(vector: &serde_json::Value) -> [i32; 4] {
+        let mut num = [0; 4];
+        for (slot, value) in vector.as_array().unwrap().iter().enumerate() {
+            num[slot] = value.as_i64().unwrap() as i32;
+        }
+        num
+    }
+
+    #[test]
+    fn every_surveyed_id_prints_the_reference_line_for_zero_and_filled_nums() {
+        let Some(mut ds) = session() else { return };
+        let survey: serde_json::Value = serde_json::from_str(BASE_SURVEY).unwrap();
+        let mut wrong = Vec::new();
+        for (set, num) in [
+            ("param_zero", [0; 4]),
+            ("params_11_22_33_44", [11, 22, 33, 44]),
+        ] {
+            let rows = survey["raw"][set].as_array().unwrap();
+            assert_eq!(rows.len(), 66, "{set}");
+            for row in rows {
+                let id = row["id"].as_u64().unwrap() as u16;
+                let want = reference_line(row["ref"].as_str().unwrap());
+                let got = print(&mut ds, s2c::TALKNUMWORK, &work(id, num, ""));
+                if got.trim() != want {
+                    wrong.push(format!("{set} {id}: {got:?} != {want:?}"));
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
+    #[test]
+    fn a_nonzero_first_num_does_not_change_the_message() {
+        let Some(mut ds) = session() else { return };
+        for id in [7417, 7418, 7444, 7445, 7500] {
+            let zero = ds.zone_chat_text(ZONE, id, &[0; 4]).expect("entry");
+            for num in [[1, 0, 0, 0], [11, 22, 33, 44]] {
+                let got = ds.zone_chat_text(ZONE, id, &num).expect("entry");
+                assert_eq!(got, zero, "{id} {num:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn single_and_valid_parameter_slots_print_the_reference_lines() {
+        let Some(mut ds) = session() else { return };
+        let survey: serde_json::Value = serde_json::from_str(SLOT_SURVEY).unwrap();
+        let vectors = &survey["stage2_valid_vectors"]["vectors"];
+        let single = survey["stage1_single_slot"]["raw"].as_array().unwrap();
+        let valid = survey["stage2_valid_vectors"]["raw"].as_array().unwrap();
+        let mut wrong = Vec::new();
+        let mut checked = 0;
+        for row in single.iter().chain(valid) {
+            let name = row["name"].as_str().unwrap();
+            let (id, num) = if let Some(id) = name.strip_prefix("w122-v") {
+                (id, id_nums(&vectors[id]))
+            } else {
+                let (id, slot) = name
+                    .strip_prefix("w122-s")
+                    .and_then(|rest| rest.split_once('-'))
+                    .unwrap();
+                let mut num = [0; 4];
+                num[slot.parse::<usize>().unwrap()] = 1;
+                (id, num)
+            };
+            let want = reference_line(row["ref"].as_str().unwrap());
+            let got = print(
+                &mut ds,
+                s2c::TALKNUMWORK,
+                &work(id.parse().unwrap(), num, ""),
+            );
+            checked += 1;
+            if got.trim() != want {
+                wrong.push(format!("{name} {num:?}: {got:?} != {want:?}"));
+            }
+        }
+        assert!(checked > 0);
+        assert!(wrong.is_empty(), "{checked} rows:\n{}", wrong.join("\n"));
+    }
+
+    #[test]
+    fn score_slots_come_from_the_second_bank_and_the_pending_num_table() {
+        let Some(mut ds) = session() else { return };
+        let high_scorer = |side: &str, petras: i32| {
+            format!("Contributing a total of {petras} Petras {side}, today's high scorer is Zed!")
+        };
+        let sandy = "to the San d'Orian forces";
+        let cases = [
+            (
+                work2(7455, &[(92, 12), (96, 340)], ""),
+                "You scored 12 Petras (340 Ballista points).".to_string(),
+            ),
+            (
+                work2(7456, &[(92, 1)], ""),
+                "You scored 1 Petra.".to_string(),
+            ),
+            (work2(7453, &[(104, 25)], "Zed"), high_scorer(sandy, 25)),
+            (
+                work2(7454, &[(104, 25)], "Zed"),
+                high_scorer("for the Wyverns", 25),
+            ),
+            (
+                work2(7455, &[(76, 99)], ""),
+                "You scored 0 Petras (0 Ballista points).".to_string(),
+            ),
+            (work2(7453, &[(76, 99)], "Zed"), high_scorer(sandy, 0)),
+        ];
+        for (body, want) in cases {
+            assert_eq!(print(&mut ds, s2c::TALKNUMWORK2, &body), want);
+        }
+
+        ds.apply_pending_num(&[0, 0, 0, 0, 12, 340, 0, 25]);
+        assert_eq!(
+            print(&mut ds, s2c::TALKNUMWORK, &work(7455, [0; 4], "")),
+            "You scored 12 Petras (340 Ballista points)."
+        );
+        assert_eq!(
+            print(&mut ds, s2c::TALKNUMWORK, &work(7453, [0; 4], "Zed")),
+            high_scorer(sandy, 25)
+        );
+        ds.clear();
+        assert_eq!(
+            print(&mut ds, s2c::TALKNUMWORK, &work(7456, [0; 4], "")),
+            "You scored 0 Petras."
+        );
+    }
 }

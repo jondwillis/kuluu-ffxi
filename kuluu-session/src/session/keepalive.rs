@@ -1364,8 +1364,7 @@ impl<'a> Keepalive<'a> {
         Ok(Flow::Next)
     }
 
-    /// Sends c2s 0x0E1 for each shell the server reported equipped (s2c 0x0E0),
-    /// as the reference does at zone-in and when a shell is equipped.
+    /// Sends c2s 0x0E1 for each shell in `pending_linkshell_requests`.
     async fn flush_linkshell_message_requests(&mut self) {
         let pending = std::mem::take(&mut self.ctx.pending_linkshell_requests);
         for (index, second) in pending {
@@ -1772,6 +1771,7 @@ impl<'a> Keepalive<'a> {
                 self.cursor_target_index = 0;
                 self.dialog_session
                     .set_zone_sub_no(login.zone_no, login.zone_sub_no);
+                self.dialog_session.clear_zone_nums();
             }
         }
         if is_zone_change_denial(&sub) {

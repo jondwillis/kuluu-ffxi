@@ -1795,6 +1795,7 @@ pub struct GroundLighting {
 pub struct GroundLightingMemo {
     geometry_changed: Option<bevy::ecs::change_detection::Tick>,
     entries: std::collections::HashMap<[u32; 3], Option<GroundLighting>>,
+    place_codes: std::collections::HashMap<[u32; 3], bool>,
 }
 
 impl GroundLightingMemo {
@@ -1806,15 +1807,30 @@ impl GroundLightingMemo {
         geometry: &Res<MzbCollisionGeometry>,
         feet: Vec3,
     ) -> Option<GroundLighting> {
-        let changed = geometry.last_changed();
-        if self.geometry_changed != Some(changed) || self.entries.len() >= Self::LIMIT {
-            self.entries.clear();
-            self.geometry_changed = Some(changed);
-        }
+        self.refresh(geometry);
         *self
             .entries
             .entry(feet.to_array().map(f32::to_bits))
             .or_insert_with(|| geometry.lighting_at(feet))
+    }
+
+    /// [`MzbCollisionGeometry::place_code_at`], kept like the lighting.
+    pub fn place_code_at(&mut self, geometry: &Res<MzbCollisionGeometry>, feet: Vec3) -> bool {
+        self.refresh(geometry);
+        *self
+            .place_codes
+            .entry(feet.to_array().map(f32::to_bits))
+            .or_insert_with(|| geometry.place_code_at(feet))
+    }
+
+    fn refresh(&mut self, geometry: &Res<MzbCollisionGeometry>) {
+        let changed = geometry.last_changed();
+        let full = self.entries.len().max(self.place_codes.len()) >= Self::LIMIT;
+        if self.geometry_changed != Some(changed) || full {
+            self.entries.clear();
+            self.place_codes.clear();
+            self.geometry_changed = Some(changed);
+        }
     }
 }
 

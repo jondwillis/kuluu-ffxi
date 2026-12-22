@@ -10628,21 +10628,17 @@
   {
    "family": "world-render",
    "scenario": "Mog House: the Moogle casts no ground shadow",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws a blob under the Mog House Moogle; the reference floor is clean.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.27",
-   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "evidence": "Kuluu 127aafa14 (sha256 prefix 956b0c1a5e75e14b, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22): artifacts/implement-1462/batch/mh_aside-0.15_kuluu.png and mh_aside-0.5_kuluu.png against artifacts/implement-1462-w41/mh/aside2_ref.png; rule in docs/actor-ground-shadow-place-code-rule-implement-1462-w43-20261222.json: the flat quad lies under the carpet",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Moogle model 82 outdoors: ground shadow size",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference blob is about twice as wide as Kuluu's.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.28",
-   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "evidence": "Kuluu 127aafa14 (sha256 prefix 956b0c1a5e75e14b, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22): Festive Moogle (model 82) in the Port San d'Oria arcade, artifacts/implement-1462/batch/arcade0_kuluu.png against artifacts/implement-1462-w42/moogle/m2_ref.png, blob width compared with the body width because the focal differs; rule in docs/actor-ground-shadow-place-code-rule-implement-1462-w43-20261222.json: the place code of the floor decides, not the model",
    "identity": "november"
   },
   {
@@ -10658,11 +10654,9 @@
   {
    "family": "world-render",
    "scenario": "Ground blob under NPCs in the Port San d'Oria Mog House arcade",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws a flat quad of twice the blob width; Kuluu draws the terrain blob.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.28",
-   "evidence": "docs/water-shadow-fellow-paired-observations-implement-1462-w42-20261222.json (npc_blob)",
+   "evidence": "Kuluu 127aafa14 (sha256 prefix 956b0c1a5e75e14b, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22): artifacts/implement-1462/batch/arcade0_kuluu.png against artifacts/implement-1462-w42/moogle/m2_ref.png, blob width compared with the body width because the focal differs; rule in docs/actor-ground-shadow-place-code-rule-implement-1462-w43-20261222.json",
    "identity": "november"
   },
   {
