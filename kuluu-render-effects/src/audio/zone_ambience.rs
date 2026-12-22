@@ -269,6 +269,7 @@ mod tests {
             ("Southern San d'Oria", 230, (159.0, 158.7, -2.0), false),
             ("Port San d'Oria arcade", 232, (66.0, -121.0, -16.0), true),
             ("Port San d'Oria dock", 232, (2.0, -68.0, -4.0), false),
+            ("Cirdas Caverns", 270, (-223.0, 111.0, 30.25), false),
             ("Lower Jeuno", 245, (-40.0, -65.0, 0.0), false),
             ("Leathercraft guild", 230, (-185.4, 18.4, -8.8), false),
         ];
