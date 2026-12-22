@@ -6,9 +6,8 @@ use glam::{DMat4, DQuat, DVec4, Mat4, Quat, Vec3};
 pub struct RootTransform {
     pub facing_dir: f32,
 
-    pub skew: f32,
-
-    pub slope_oriented: bool,
+    /// The floor alignment under the heading ([`crate::ground_tilt`]); identity stands upright.
+    pub tilt: Quat,
 
     pub scale: Vec3,
 }
@@ -17,8 +16,7 @@ impl RootTransform {
     pub fn identity() -> Self {
         RootTransform {
             facing_dir: 0.0,
-            skew: 0.0,
-            slope_oriented: false,
+            tilt: Quat::IDENTITY,
             scale: Vec3::ONE,
         }
     }
@@ -449,11 +447,7 @@ fn update_joint(
     let is_root = index == 0;
 
     let jt_r = if is_root {
-        let mut r = Quat::from_rotation_y(root.facing_dir);
-        if root.slope_oriented {
-            r *= Quat::from_rotation_z(root.skew);
-        }
-        r
+        Quat::from_rotation_y(root.facing_dir) * root.tilt
     } else {
         Quat::IDENTITY
     };
@@ -1168,8 +1162,7 @@ mod tests {
         ]);
         let root = RootTransform {
             facing_dir: std::f32::consts::FRAC_PI_2,
-            skew: 0.0,
-            slope_oriented: false,
+            tilt: Quat::IDENTITY,
             scale: Vec3::ONE,
         };
         let world = pose_world(&s, |_| None, root, &[]);
@@ -1186,8 +1179,7 @@ mod tests {
         ]);
         let root = RootTransform {
             facing_dir: 0.0,
-            skew: 0.0,
-            slope_oriented: false,
+            tilt: Quat::IDENTITY,
             scale: Vec3::splat(3.0),
         };
         let world = pose_world(&s, |_| None, root, &[]);

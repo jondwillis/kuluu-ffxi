@@ -1,0 +1,130 @@
+//! Alignment of an actor root to the floor triangle under it.
+//!
+//! The rule and its numbers are in `docs/corpse-root-tilt-reference-20261222.json`. Vectors are in
+//! the reference's guest axes (y down), so up is `-Y`.
+
+use ffxi_dat::cib::MovementType;
+use ffxi_dat::skel::BoundingBox;
+use glam::{Mat3, Quat, Vec3};
+
+const UP: Vec3 = Vec3::NEG_Y;
+/// The steepest lean the reference follows; a steeper floor normal is turned back to it.
+pub const MAX_TILT_DEGREES: f32 = 30.0;
+/// The share of the old up vector kept by each frame at [`EASE_FPS`].
+const EASE_KEEP: f32 = 0.8125;
+const EASE_FPS: f32 = 30.0;
+/// Outside these x/z extent ratios the state box is long, and the alignment amount follows how much
+/// of the slope lies across the short axis.
+const LONG_IN_Z_RATIO: f32 = 0.6;
+const LONG_IN_X_RATIO: f32 = 1.4;
+
+const STATUS_ENGAGED: u8 = 1;
+const STATUSES_DEAD: [u8; 2] = [2, 3];
+
+/// Whether an actor with this model and server status follows the floor. Held actors are the
+/// caller's to exclude.
+pub fn aligns_to_ground(movement: MovementType, server_status: u8) -> bool {
+    STATUSES_DEAD.contains(&server_status)
+        || matches!(
+            movement,
+            MovementType::Sliding | MovementType::Large | MovementType::Unknown(_)
+        )
+}
+
+/// The skeleton box of a server status: 0 idle, 1 engaged, 2 dead.
+pub fn status_box(boxes: &[BoundingBox], server_status: u8) -> Option<&BoundingBox> {
+    let index = match server_status {
+        status if STATUSES_DEAD.contains(&status) => 2,
+        STATUS_ENGAGED => 1,
+        _ => 0,
+    };
+    boxes.get(index)
+}
+
+/// The x extent over the z extent of a state box.
+pub fn box_ratio(bounds: &BoundingBox) -> Option<f32> {
+    let ratio = (bounds.x_max - bounds.x_min).abs() / (bounds.z_max - bounds.z_min).abs();
+    ratio.is_finite().then_some(ratio)
+}
+
+/// The floor normal turned back to [`MAX_TILT_DEGREES`] from up, in the same direction.
+pub fn clamp_normal(normal: Vec3) -> Vec3 {
+    let Some(normal) = normal.try_normalize() else {
+        return UP;
+    };
+    let limit = MAX_TILT_DEGREES.to_radians();
+    if normal.dot(UP) >= limit.cos() {
+        return normal;
+    }
+    let across = Vec3::new(normal.x, 0.0, normal.z).normalize_or_zero();
+    UP * limit.cos() + across * limit.sin()
+}
+
+/// One frame's input of the alignment.
+#[derive(Debug, Clone, Copy)]
+pub struct GroundTiltInput {
+    pub floor_normal: Vec3,
+    /// The actor's heading: the turn about the vertical the untilted root has.
+    pub yaw: f32,
+    /// The uniform model scale of the root.
+    pub scale: f32,
+    /// [`box_ratio`] of the current state box; a missing box aligns fully.
+    pub ratio: Option<f32>,
+    pub dt_seconds: f32,
+}
+
+/// The eased up vector and alignment amount one actor carries between frames.
+#[derive(Debug, Clone, Copy)]
+pub struct GroundTilt {
+    up: Vec3,
+    /// Computed at the end of one frame and used by the next.
+    amount: f32,
+}
+
+impl Default for GroundTilt {
+    fn default() -> Self {
+        Self {
+            up: UP,
+            amount: 0.0,
+        }
+    }
+}
+
+impl GroundTilt {
+    pub fn up(&self) -> Vec3 {
+        self.up
+    }
+
+    pub fn amount(&self) -> f32 {
+        self.amount
+    }
+
+    /// Advances one frame and returns the rotation to apply under the heading: the tilted root is
+    /// `yaw * returned`.
+    pub fn advance(&mut self, input: GroundTiltInput) -> Quat {
+        let normal = clamp_normal(input.floor_normal);
+        let keep = EASE_KEEP.powf(input.dt_seconds.max(0.0) * EASE_FPS);
+        let target = (UP * (1.0 - self.amount) + normal * self.amount).normalize_or(UP);
+        self.up = (self.up * keep + target * (1.0 - keep)).normalize_or(UP);
+
+        let heading = Quat::from_rotation_y(input.yaw);
+        let down = -self.up;
+        let across = down
+            .cross(heading * Vec3::Z)
+            .normalize_or(heading * Vec3::X);
+        let along = across.cross(down).normalize_or(heading * Vec3::Z);
+
+        let downslope = normal.cross(UP.cross(normal).normalize_or_zero());
+        let downslope = downslope.normalize_or_zero();
+        self.amount = match input.ratio {
+            Some(ratio) if ratio <= LONG_IN_Z_RATIO => downslope.dot(across * input.scale).abs(),
+            Some(ratio) if ratio >= LONG_IN_X_RATIO => downslope.dot(along * input.scale).abs(),
+            _ => 1.0,
+        };
+
+        heading.inverse() * Quat::from_mat3(&Mat3::from_cols(across, down, along))
+    }
+}
+
+#[cfg(test)]
+mod tests;

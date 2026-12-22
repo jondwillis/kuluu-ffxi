@@ -942,20 +942,31 @@ impl MzbCollisionGeometry {
     /// The reference does not say if the cast rejects down-facing triangles.
     /// This query keeps the [`FLOOR_NORMAL_MIN`] filter of the other floor queries.
     pub fn ground_remote(&self, xz: Vec2, ref_y: f32, window: RemoteGroundWindow) -> Option<f32> {
+        self.ground_remote_floor(xz, ref_y, window)
+            .map(|(height, _)| height)
+    }
+
+    /// [`Self::ground_remote`] with the normal of the triangle it chose.
+    pub fn ground_remote_floor(
+        &self,
+        xz: Vec2,
+        ref_y: f32,
+        window: RemoteGroundWindow,
+    ) -> Option<(f32, Vec3)> {
         let down_span = (ref_y - window.down)..=(ref_y + window.start_above);
         let up_start = ref_y - window.start_above;
         let up_span = up_start..=(up_start + REMOTE_GROUND_UP_REACH);
-        let mut down_hit: Option<f32> = None;
-        let mut up_hit: Option<f32> = None;
+        let mut down_hit: Option<(f32, Vec3)> = None;
+        let mut up_hit: Option<(f32, Vec3)> = None;
         self.for_each_hit_in_column(xz, |_, _, hit_y, normal| {
             if normal.y < FLOOR_NORMAL_MIN {
                 return;
             }
-            if down_span.contains(&hit_y) {
-                down_hit = Some(down_hit.map_or(hit_y, |prev| prev.max(hit_y)));
+            if down_span.contains(&hit_y) && down_hit.is_none_or(|(prev, _)| hit_y > prev) {
+                down_hit = Some((hit_y, normal));
             }
-            if up_span.contains(&hit_y) {
-                up_hit = Some(up_hit.map_or(hit_y, |prev| prev.min(hit_y)));
+            if up_span.contains(&hit_y) && up_hit.is_none_or(|(prev, _)| hit_y < prev) {
+                up_hit = Some((hit_y, normal));
             }
         });
         down_hit.or(up_hit)

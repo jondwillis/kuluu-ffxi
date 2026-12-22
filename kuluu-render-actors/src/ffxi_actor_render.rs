@@ -22,6 +22,7 @@ use ffxi_actor::animation::{
     AnimationRoleAdmission, AnimationSnapshot, BonePoseScratch, LoopParams,
     SkeletonAnimationCoordinator, TransitionParams,
 };
+use ffxi_actor::ground_tilt::{self, GroundTilt, GroundTiltInput};
 use ffxi_actor::motion_admission::{MotionAdmission, MotionAdmissionError};
 use ffxi_actor::skeleton_instance::{
     pose_world, standard_joint_world_position, MountAttach, PosePolicy, PoseScratch, RootTransform,
@@ -740,8 +741,7 @@ fn prepare_actor_parts(
         |_| None,
         RootTransform {
             facing_dir,
-            skew: 0.0,
-            slope_oriented: false,
+            tilt: Quat::IDENTITY,
             scale: Vec3::splat(scale),
         },
         &[],
@@ -2171,6 +2171,9 @@ pub struct FfxiRenderActor {
 
     pub scale: f32,
 
+    /// The floor under the root and the eased alignment to it ([`root_transform`]).
+    ground: GroundFollow,
+
     /// The model's Cib Info movement byte (Unset when the DAT carries no CIB). Gates whether
     /// the wire AnimationSpeed stride scale applies to locomotion clip playback.
     movement_type: MovementType,
@@ -2342,6 +2345,39 @@ pub struct FfxiRenderActor {
     fixed_light: Option<FixedLight>,
 }
 
+/// The floor alignment of one actor root ([`ffxi_actor::ground_tilt`]), in the reference's guest
+/// axes.
+#[derive(Debug, Clone, Copy, Default)]
+struct GroundFollow {
+    /// None while the actor is held or has no floor sample; it then stands upright.
+    floor_normal: Option<Vec3>,
+    /// The heading of the untilted root.
+    yaw: f32,
+    tilt: GroundTilt,
+}
+
+/// The root both pose composers apply: the heading, the floor alignment under it, and the model
+/// scale.
+fn root_transform(actor: &mut FfxiRenderActor, elapsed_frames: f32) -> RootTransform {
+    let aligns = actor.aligns_to_ground();
+    let tilt = match actor.ground.floor_normal.filter(|_| aligns) {
+        Some(floor_normal) => actor.ground.tilt.advance(GroundTiltInput {
+            floor_normal,
+            yaw: actor.ground.yaw,
+            scale: actor.scale,
+            ratio: ground_tilt::status_box(&actor.skeleton.bounding_boxes, actor.wire_animation)
+                .and_then(ground_tilt::box_ratio),
+            dt_seconds: elapsed_frames / FRAME_RATE,
+        }),
+        None => Quat::IDENTITY,
+    };
+    RootTransform {
+        facing_dir: actor.facing_dir,
+        tilt,
+        scale: Vec3::splat(actor.scale),
+    }
+}
+
 /// A role profile is fixed once any motion or pose execution begins.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RoleAdmissionChangeError {
@@ -2358,6 +2394,17 @@ impl FfxiRenderActor {
     /// The ranged slot model's Info range byte, None with no ranged model.
     pub fn ranged_range_byte(&self) -> Option<u8> {
         self.ranged_info
+    }
+
+    /// Whether the root follows the floor at the actor's current server status.
+    pub fn aligns_to_ground(&self) -> bool {
+        ground_tilt::aligns_to_ground(self.movement_type, self.wire_animation)
+    }
+
+    /// The normal of the floor triangle under the root, in Bevy axes; None stands the actor
+    /// upright (a held actor, or no floor found yet).
+    pub fn set_floor_normal(&mut self, normal: Option<Vec3>) {
+        self.ground.floor_normal = normal.map(|normal| ffxi_to_bevy_basis().inverse() * normal);
     }
 
     /// Selects roles before the first pose pass. Late changes preserve all motion state and return an error.
@@ -3696,8 +3743,7 @@ impl LoadedActor {
             |_| None,
             RootTransform {
                 facing_dir,
-                skew: 0.0,
-                slope_oriented: false,
+                tilt: Quat::IDENTITY,
                 scale: Vec3::splat(scale),
             },
             &[],
@@ -4039,6 +4085,7 @@ pub fn make_render_actor(
         world_id,
         facing_dir,
         scale,
+        ground: GroundFollow::default(),
         movement_type: loaded
             .cib
             .map(|c| c.movement_type)
@@ -4930,6 +4977,7 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.look_at_tasks.clear();
     actor.event_head_look.reset();
     actor.wire_animation = ffxi_proto::decode::animation::NONE;
+    actor.ground.tilt = GroundTilt::default();
     actor.coordinator.clear();
     if let Some(prepared) = actor.prepared_motion.as_mut() {
         prepared.reset();
@@ -5306,12 +5354,11 @@ fn compose_native_pose(
     look: Option<LookAtInput>,
     mount: Option<MountAttach>,
 ) {
+    let root = root_transform(actor, elapsed_frames);
     let FfxiRenderActor {
         skeleton,
         coordinator,
         inputs,
-        facing_dir,
-        scale,
         registered_slots,
         head_look,
         event_head_look,
@@ -5362,12 +5409,7 @@ fn compose_native_pose(
     // The clips' pose, as the coordinator wrote it this frame.
     let composition = Composition {
         policy: *pose_policy,
-        root: RootTransform {
-            facing_dir: *facing_dir,
-            skew: 0.0,
-            slope_oriented: false,
-            scale: Vec3::splat(*scale),
-        },
+        root,
         parent_overrides: &handle_overrides,
         mount,
     };
@@ -5462,6 +5504,7 @@ fn advance_prepared_actor_pose(
     look: Option<LookAtInput>,
     mount: Option<MountAttach>,
 ) {
+    let root = root_transform(actor, elapsed_frames);
     let prepared = actor
         .prepared_motion
         .as_mut()
@@ -5497,12 +5540,7 @@ fn advance_prepared_actor_pose(
         .collect();
     let composition = Composition {
         policy: actor.pose_policy,
-        root: RootTransform {
-            facing_dir: actor.facing_dir,
-            skew: 0.0,
-            slope_oriented: false,
-            scale: Vec3::splat(actor.scale),
-        },
+        root,
         parent_overrides: &handles,
         mount,
     };
@@ -5929,6 +5967,9 @@ fn look_at_release(look_point_pose: Vec3) -> bool {
     let horizontal = Vec2::new(look_point_pose.x, look_point_pose.z).length();
     horizontal <= LOOK_RELEASE_HORIZON || look_point_pose.x <= LOOK_RELEASE_FORWARD
 }
+
+#[cfg(test)]
+mod ground_tilt_tests;
 
 #[cfg(test)]
 mod shadow_cast_scope_tests {
@@ -8441,6 +8482,8 @@ pub fn tick_live_ffxi_actors(
 
             actor.presentation_playback = presentation.map(|value| value.playback_rate);
             actor.facing_dir = 0.0;
+            let heading = ffxi_to_bevy_basis().inverse() * actor_global.rotation() * Vec3::Z;
+            actor.ground.yaw = heading.x.atan2(heading.z);
             actor.locked_on = drives_from_self_input && !self_reactor_driven && self_move_locked;
             let modes = actor.anim_modes;
             actor.inputs = ActorAnimInputs {
@@ -11046,8 +11089,7 @@ mod pose_resolution_tests {
                 |joint| actor.pose_scratch.get(joint),
                 RootTransform {
                     facing_dir: actor.facing_dir,
-                    skew: 0.0,
-                    slope_oriented: false,
+                    tilt: Quat::IDENTITY,
                     scale: Vec3::splat(actor.scale),
                 },
                 &[],
@@ -11178,8 +11220,7 @@ mod pose_resolution_tests {
                         |joint| actor.pose_scratch.get(joint),
                         RootTransform {
                             facing_dir: actor.facing_dir,
-                            skew: 0.0,
-                            slope_oriented: false,
+                            tilt: Quat::IDENTITY,
                             scale: Vec3::splat(actor.scale),
                         },
                         &[],
@@ -12031,8 +12072,7 @@ mod pose_resolution_tests {
             |_| None as Option<KeyFrameTransform>,
             RootTransform {
                 facing_dir: 0.0,
-                skew: 0.0,
-                slope_oriented: false,
+                tilt: Quat::IDENTITY,
                 scale: Vec3::ONE,
             },
             &[],
@@ -12602,8 +12642,7 @@ mod pose_resolution_tests {
             |_| None as Option<KeyFrameTransform>,
             RootTransform {
                 facing_dir: 0.0,
-                skew: 0.0,
-                slope_oriented: false,
+                tilt: Quat::IDENTITY,
                 scale: Vec3::ONE,
             },
             &[],

@@ -155,8 +155,7 @@ fn external_root_scale_precedes_sampled_root_rotation() {
     }; 3];
     let root = RootTransform {
         facing_dir: 0.4,
-        skew: 0.2,
-        slope_oriented: true,
+        tilt: Quat::from_rotation_z(0.2),
         scale: Vec3::new(2.0, 3.0, 4.0),
     };
     let external = Mat4::from_scale_rotation_translation(
