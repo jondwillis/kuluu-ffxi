@@ -113,12 +113,17 @@ pub struct PadStickIntent {
 /// matching OS release event, so it poisoned held-key state (kuluu-obha).
 #[derive(Resource, Default, Debug)]
 pub struct PadPressed {
-    fired: BTreeSet<Action>,
+    pub(super) fired: BTreeSet<Action>,
     cancel: bool,
     target_step: Option<super::dpad_target::TargetStep>,
 }
 
 impl PadPressed {
+    /// Fires `action` for this frame, as a pad button would.
+    pub(super) fn fire(&mut self, action: Action) {
+        self.fired.insert(action);
+    }
+
     pub fn just_pressed(&self, action: Action) -> bool {
         self.fired.contains(&action)
     }

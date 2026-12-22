@@ -1,4 +1,4 @@
-//! Right click cancels one menu level, like the cancel key.
+//! Right click cancels one menu level, like the cancel key, and opens Commands in the world.
 //!
 //! `MousePointer::right_clicked` owns the click versus drag classification. This plugin
 //! only turns a click made while a menu is open into the cancel key the menu handlers
@@ -8,16 +8,20 @@ use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 use kuluu_render::{Action, Bindings, InputMode, MousePointer};
 
-use super::gamepad_input::{emit_pad_key, PadKeyEvent};
+use super::gamepad_input::{emit_pad_key, gamepad_action_system, PadKeyEvent, PadPressed};
 
 pub struct MenuRightClickCancelPlugin;
 
 impl Plugin for MenuRightClickCancelPlugin {
     fn build(&self, app: &mut App) {
-        app.add_message::<PadKeyEvent>().add_systems(
-            PreUpdate,
-            menu_right_click_cancel_system.after(kuluu_render::mouse::collect_mouse_system),
-        );
+        app.add_message::<PadKeyEvent>()
+            .init_resource::<PadPressed>()
+            .add_systems(
+                PreUpdate,
+                menu_right_click_cancel_system
+                    .after(kuluu_render::mouse::collect_mouse_system)
+                    .after(gamepad_action_system),
+            );
     }
 }
 
@@ -29,12 +33,21 @@ fn menu_right_click_cancel_system(
     bindings: Res<Bindings>,
     windows: Query<Entity, With<PrimaryWindow>>,
     mut writer: MessageWriter<PadKeyEvent>,
+    mut pressed: ResMut<PadPressed>,
     mut was_in_menu: Local<bool>,
 ) {
     let in_menu = matches!(*mode, InputMode::Menu(_));
     let opened_now = in_menu && !*was_in_menu;
     *was_in_menu = in_menu;
-    if !in_menu || opened_now || !pointer.right_clicked {
+    if !pointer.right_clicked {
+        return;
+    }
+    if matches!(*mode, InputMode::World) {
+        // The reference opens Commands on a short right release over the world.
+        pressed.fire(Action::OpenMenu);
+        return;
+    }
+    if !in_menu || opened_now {
         return;
     }
     let Ok(window) = windows.single() else {
@@ -139,14 +152,31 @@ mod tests {
     }
 
     #[test]
-    fn right_click_in_the_world_does_not_cancel() {
+    fn right_click_in_the_world_opens_commands_and_a_drag_does_not() {
         let mut app = app(true);
+        app.update();
+        cursor(&mut app, 100.0);
         app.update();
         button(&mut app, ButtonState::Pressed);
         app.update();
         button(&mut app, ButtonState::Released);
         app.update();
+        assert!(app
+            .world()
+            .resource::<PadPressed>()
+            .just_pressed(Action::OpenMenu));
         assert_eq!(cancels(&mut app), 0);
+        app.world_mut().resource_mut::<PadPressed>().fired.clear();
+        button(&mut app, ButtonState::Pressed);
+        app.update();
+        cursor(&mut app, 160.0);
+        app.update();
+        button(&mut app, ButtonState::Released);
+        app.update();
+        assert!(!app
+            .world()
+            .resource::<PadPressed>()
+            .just_pressed(Action::OpenMenu));
     }
 
     #[test]
