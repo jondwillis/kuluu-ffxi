@@ -1,0 +1,36 @@
+{
+ "schema": "kuluu.paired-observation/1",
+ "bead": "kuluu-next-f6s0.67.11",
+ "actor": "implement-b978-w11",
+ "date": "2026-12-21",
+ "identity": {
+  "host": "MacBookPro",
+  "reference": "pin 4cb22de, baseline, --timing, game 30261102_0",
+  "kuluu": "build of a476f8914, --timing, baseline menus",
+  "server": "local ephemeral lock-server slot 1 (synthetic provider, not LSB-produced behaviour)",
+  "characters": "Surveyref, Surveynat"
+ },
+ "scenario": "fresh logins, !zone 243, 40 s idle, bare !cs 10098 sent to both in one run",
+ "seconds_after_send": {
+  "black_frame_first": {
+   "reference": 10.2,
+   "kuluu": 9.8
+  },
+  "room_first_partial": {
+   "reference": 11.2,
+   "kuluu": 11.3
+  },
+  "room_full": {
+   "reference": 12.0,
+   "kuluu": 11.9
+  },
+  "first_pherimociel_line": {
+   "reference": 11.2,
+   "kuluu": 11.3
+  }
+ },
+ "also_matched": "backdrop room, speaker line, continue marker, menu rem4li2",
+ "differs_not_scored": "The wall lamp halo is brighter in the reference frame.",
+ "conclusion": "The black frame at +10 s is the script fade on both clients. The w241 reading that the reference had not faded at +10 s was one run.",
+ "artifacts": "artifacts/implement-b978-w11/cs10098/"
+}
