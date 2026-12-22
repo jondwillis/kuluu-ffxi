@@ -626,6 +626,7 @@ impl DialogSession {
                 if let Some(race) = self.player.race {
                     runner.set_player_race(race);
                 }
+                runner.set_player_name(&self.player.name);
                 if let Some(clock) = self.game_clock {
                     runner.set_game_clock(clock);
                 }
