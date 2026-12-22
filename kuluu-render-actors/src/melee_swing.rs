@@ -1,8 +1,12 @@
 //! Melee swing selection: the routine one BATTLE2 swing plays, and the one travel answer its two
 //! consumers share.
 
+use std::collections::HashMap;
+
 use bevy::prelude::*;
 use ffxi_actor::actor_state;
+use ffxi_dat::datid::DatId;
+use ffxi_dat::scheduler::{Scheduler, StageKind};
 
 use kuluu_render_core::snapshot::EVENT_LOG_CAP;
 
@@ -53,26 +57,127 @@ pub fn moving_swing_routine(
     })
 }
 
+/// What the attacker's model says about its swings. The default is a model that carries neither: the
+/// draw over `ati?` in digit order.
+#[derive(Clone, Copy, Default)]
+pub struct SwingModel<'a> {
+    /// The model's own routines, which hold the `atk0` voice routine and the eight `at??` picks.
+    pub routines: Option<&'a HashMap<DatId, Scheduler>>,
+    /// Swing routine names in DAT order, the order the reference enumerates draw candidates in.
+    pub dat_order: &'a [DatId],
+}
+
+/// The inputs of one swing's pick.
+#[derive(Clone, Copy)]
+pub struct Swing {
+    pub animation: ffxi_proto::melee::AttackAnimation,
+    pub travel: actor_state::Direction,
+    /// The target's [`bearing_sector`] from the attacker.
+    pub sector: usize,
+    /// The swing's position in the event log, which each consumer derives identically from its own
+    /// drain cursor.
+    pub seed: u64,
+    pub last_swing: Option<[u8; 4]>,
+}
+
+/// One picked swing routine, and whether it becomes the actor's last swing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SwingPick {
+    pub routine: [u8; 4],
+    pub remember: bool,
+}
+
 /// The routine one swing takes, answered once so both consumers of a single BATTLE2 melee start agree: this
 /// module's arm (which queues the voice routine, its SE subroutines and the damage callback) and the pose pass
 /// (`ffxi_actor_render::dispatch_action_overlay`, which poses the body). A live RNG here would arm one swing's
-/// sounds over another swing's animation, so the standing draw is keyed to `seed` — the swing's position in the
-/// event log, which each consumer derives identically from its own drain cursor.
+/// sounds over another swing's animation, so every draw is keyed to the swing's seed.
 ///
-/// Standing swings draw across the limb's carried variants and depend on the actor's previous swing of any limb
-/// (`last_swing`), as the reference's pick does. Only variants this model carries are candidates (`carried`), so a
-/// model with no off-hand routines still gets the limb routine, then `ati0`, rather than nothing.
+/// A standing main-hand swing of a model whose `atk0` holds a [`StageKind::BearingSwing`] stage takes the
+/// routine for the target's bearing, and forgets the last swing as the reference does. Other standing swings
+/// draw across the limb's carried variants and depend on the actor's previous swing of any limb. Only variants
+/// this model carries are candidates (`carried`), so a model with no off-hand routines still gets the limb
+/// routine, then `ati0`, rather than nothing.
 pub fn swing_routine_for(
-    animation: ffxi_proto::melee::AttackAnimation,
-    travel: actor_state::Direction,
-    seed: u64,
-    last_swing: Option<[u8; 4]>,
+    swing: Swing,
+    model: SwingModel<'_>,
     carried: &impl Fn([u8; 4]) -> bool,
-) -> [u8; 4] {
-    if let Some(moving) = moving_swing_routine(animation, travel).filter(|r| carried(*r)) {
-        return moving;
+) -> SwingPick {
+    let remembered = |routine| SwingPick {
+        routine,
+        remember: true,
+    };
+    if let Some(moving) =
+        moving_swing_routine(swing.animation, swing.travel).filter(|r| carried(*r))
+    {
+        return remembered(moving);
     }
-    standing_swing_routine(animation, seed, last_swing, carried).unwrap_or(*b"ati0")
+    if swing.animation == ffxi_proto::melee::AttackAnimation::RightAttack {
+        if let Some(routine) = model
+            .routines
+            .and_then(|routines| bearing_swing_routine(routines, swing.sector, swing.seed))
+            .filter(|r| carried(*r))
+        {
+            return SwingPick {
+                routine,
+                remember: false,
+            };
+        }
+    }
+    remembered(standing_swing_routine(swing, model.dat_order, carried).unwrap_or(*b"ati0"))
+}
+
+/// The eight sector routines, clockwise from the front; a positive turn is toward the attacker's right.
+const BEARING_ROUTINES: [[u8; 4]; 8] = [
+    *b"atnn", *b"atne", *b"atee", *b"ates", *b"atss", *b"atsw", *b"atww", *b"atwn",
+];
+
+/// Below this distance the target has no bearing and counts as in front.
+const BEARING_MIN_DISTANCE: f32 = 0.05;
+
+/// The 45 degree sector of the target seen from an attacker at `heading_rad`, as an index into the
+/// sector routines; sector 0 is centred on the heading.
+pub fn bearing_sector(to_target: Vec3, heading_rad: f32) -> usize {
+    if to_target.length() < BEARING_MIN_DISTANCE {
+        return 0;
+    }
+    let turn = to_target.z.atan2(to_target.x) - heading_rad;
+    let sector_width = std::f32::consts::TAU / BEARING_ROUTINES.len() as f32;
+    (turn / sector_width)
+        .round()
+        .rem_euclid(BEARING_ROUTINES.len() as f32) as usize
+}
+
+/// The `ati?` routine an eight-way model names for `sector`, or `None` for a model that does not pick by
+/// bearing. A sector routine links one swing routine, or several in a random block, of which one is drawn
+/// without memory of the last.
+fn bearing_swing_routine(
+    routines: &HashMap<DatId, Scheduler>,
+    sector: usize,
+    seed: u64,
+) -> Option<[u8; 4]> {
+    let voice = routines.get(&DatId::from_name(b"atk0"))?;
+    if !voice
+        .stages
+        .iter()
+        .any(|t| t.stage.kind == StageKind::BearingSwing)
+    {
+        return None;
+    }
+    let pick = routines.get(&DatId::from_name(BEARING_ROUTINES.get(sector)?))?;
+    let links: Vec<_> = pick
+        .stages
+        .iter()
+        .filter(|t| t.stage.kind == StageKind::BlockingSubRoutine)
+        .collect();
+    let block: Vec<_> = links
+        .iter()
+        .filter(|t| t.stage.random_group.is_some())
+        .collect();
+    if block.is_empty() {
+        return links.first().map(|t| t.stage.id);
+    }
+    let index = (swing_draw(seed) % block.len() as u64) as usize;
+    Some(block[index].stage.id)
 }
 
 /// A Kuluu-owned uniform draw from a swing's event index (splitmix64 finaliser). The reference draws from a
@@ -85,20 +190,25 @@ fn swing_draw(seed: u64) -> u64 {
     z ^ (z >> 31)
 }
 
-/// The limb's standing routine drawn across its authored variants (`ati?`, `bt?`, `ct?`, `dt?`), lowest digit
-/// first. An empty candidate set answers `None`, which is where a limb the model does not ship falls through to
-/// the caller's fallback.
+/// The limb's standing routine drawn across its authored variants (`ati?`, `bt?`, `ct?`, `dt?`), in
+/// `dat_order`, then by digit for variants it does not list. An empty candidate set answers `None`, which is
+/// where a limb the model does not ship falls through to the caller's fallback.
 fn standing_swing_routine(
-    animation: ffxi_proto::melee::AttackAnimation,
-    seed: u64,
-    last_swing: Option<[u8; 4]>,
+    swing: Swing,
+    dat_order: &[DatId],
     carried: &impl Fn([u8; 4]) -> bool,
 ) -> Option<[u8; 4]> {
-    let limb = swing_limb_prefix(animation)?;
-    let variants: Vec<[u8; 4]> = (b'0'..=b'9')
+    let limb = swing_limb_prefix(swing.animation)?;
+    let mut variants: Vec<[u8; 4]> = (b'0'..=b'9')
         .map(|digit| [limb[0], limb[1], limb[2], digit])
         .filter(|r| carried(*r))
         .collect();
+    variants.sort_by_key(|r| {
+        dat_order
+            .iter()
+            .position(|id| id.0 == *r)
+            .unwrap_or(dat_order.len())
+    });
     let first = *variants.first()?;
     if variants.len() == 1 {
         return Some(first);
@@ -106,9 +216,9 @@ fn standing_swing_routine(
     // An actor with no previous swing draws over all but the last variant, so its first swing of two variants is
     // always the first. A draw that lands on the previous swing takes the next variant, or the first past the end
     // (docs/melee-swing-selection-rule-implement-ad37-w28-20261216.json).
-    let span = variants.len() - usize::from(last_swing.is_none());
-    let idx = (swing_draw(seed) % span as u64) as usize;
-    if Some(variants[idx]) == last_swing {
+    let span = variants.len() - usize::from(swing.last_swing.is_none());
+    let idx = (swing_draw(swing.seed) % span as u64) as usize;
+    if Some(variants[idx]) == swing.last_swing {
         return Some(variants.get(idx + 1).copied().unwrap_or(first));
     }
     Some(variants[idx])
@@ -145,22 +255,26 @@ const LAST_SWING_CAP: usize = 256;
 
 impl MeleeTravel {
     /// The swing routine for one melee start: picked on first sight with the actor's previous swing, replayed
-    /// to the other consumer, and recorded as that actor's last swing. The last swing outlives engage and
-    /// disengage, as the reference keeps it on the actor object.
+    /// to the other consumer, and recorded as that actor's last swing, or clearing it when the pick says so.
+    /// The last swing outlives engage and disengage, as the reference keeps it on the actor object.
     pub fn swing_for_event(
         &mut self,
         event_index: u64,
         actor_id: u32,
-        pick: impl FnOnce(Option<[u8; 4]>) -> [u8; 4],
+        pick: impl FnOnce(Option<[u8; 4]>) -> SwingPick,
     ) -> [u8; 4] {
         if let Some((_, routine)) = self.swings.iter().find(|(index, _)| *index == event_index) {
             return *routine;
         }
-        let routine = pick(self.last_swing.get(&actor_id).copied());
-        if self.last_swing.len() >= LAST_SWING_CAP && !self.last_swing.contains_key(&actor_id) {
-            self.last_swing.clear();
+        let SwingPick { routine, remember } = pick(self.last_swing.get(&actor_id).copied());
+        if !remember {
+            self.last_swing.remove(&actor_id);
+        } else {
+            if self.last_swing.len() >= LAST_SWING_CAP && !self.last_swing.contains_key(&actor_id) {
+                self.last_swing.clear();
+            }
+            self.last_swing.insert(actor_id, routine);
         }
-        self.last_swing.insert(actor_id, routine);
         self.swings.push_back((event_index, routine));
         while self.swings.len() > EVENT_LOG_CAP {
             self.swings.pop_front();
@@ -217,6 +331,25 @@ pub fn melee_travel_for_event(
         }
         direction
     })
+}
+
+/// The target's [`bearing_sector`] from the attacker's rendered position and heading, the front when
+/// either has no motion sample.
+pub fn swing_sector(
+    motion: &crate::combat_stance::EntityMotion,
+    attacker_id: u32,
+    victim_id: Option<u32>,
+) -> usize {
+    let (Some(attacker), Some(victim)) = (
+        motion.sample(attacker_id),
+        victim_id.and_then(|id| motion.sample(id)),
+    ) else {
+        return 0;
+    };
+    bearing_sector(
+        victim.last_pos - attacker.last_pos,
+        attacker.last_heading_rad,
+    )
 }
 
 /// How an attacker is travelling relative to the thing it attacks. Both consumers reach it through
@@ -371,7 +504,7 @@ mod tests {
         let three = holds(&[*b"ati0", *b"ati1", *b"ati2"]);
         let picks: Vec<[u8; 4]> = (0..6)
             .map(|seed| {
-                swing_routine_for(
+                draw(
                     AttackAnimation::RightAttack,
                     Direction::None,
                     seed,
@@ -394,7 +527,7 @@ mod tests {
         for (seed, pick) in picks.iter().enumerate() {
             assert_eq!(
                 *pick,
-                swing_routine_for(
+                draw(
                     AttackAnimation::RightAttack,
                     Direction::None,
                     seed as u64,
@@ -407,7 +540,7 @@ mod tests {
 
         let with_travel = holds(&[*b"ati0", *b"ati1", *b"atr0"]);
         assert_eq!(
-            swing_routine_for(
+            draw(
                 AttackAnimation::RightAttack,
                 Direction::Right,
                 3,
@@ -418,7 +551,7 @@ mod tests {
             "a carried travelling routine must win the pick"
         );
 
-        let standing_only = swing_routine_for(
+        let standing_only = draw(
             AttackAnimation::RightAttack,
             Direction::Left,
             1,
@@ -433,7 +566,7 @@ mod tests {
         let one = holds(&[*b"bti0"]);
         for seed in 0..4 {
             assert_eq!(
-                swing_routine_for(
+                draw(
                     AttackAnimation::LeftAttack,
                     Direction::None,
                     seed,
@@ -447,14 +580,14 @@ mod tests {
 
         let kicks = holds(&[*b"ati0", *b"cti1"]);
         assert_eq!(
-            swing_routine_for(AttackAnimation::RightKick, Direction::None, 7, None, &kicks),
+            draw(AttackAnimation::RightKick, Direction::None, 7, None, &kicks),
             *b"cti1",
             "the kick draws its own limb, not the main hand"
         );
 
         let nothing = holds(&[]);
         assert_eq!(
-            swing_routine_for(
+            draw(
                 AttackAnimation::LeftAttack,
                 Direction::None,
                 5,
@@ -478,7 +611,7 @@ mod tests {
             let mut last = None;
             let mut seen = std::collections::BTreeSet::new();
             for seed in 0..200 {
-                let pick = swing_routine_for(
+                let pick = draw(
                     AttackAnimation::RightAttack,
                     Direction::None,
                     seed,
@@ -509,7 +642,7 @@ mod tests {
                 AttackAnimation::RightAttack
             };
             (0..64)
-                .map(|seed| swing_routine_for(animation, Direction::None, seed, last, &has))
+                .map(|seed| draw(animation, Direction::None, seed, last, &has))
                 .collect::<std::collections::BTreeSet<_>>()
         };
         let two = [*b"bti0", *b"bti1"];
@@ -529,18 +662,169 @@ mod tests {
         let mut memo = MeleeTravel::default();
         let first = memo.swing_for_event(1, 9, |last| {
             assert_eq!(last, None);
-            *b"ati0"
+            drawn(*b"ati0")
         });
         assert_eq!(first, *b"ati0");
         assert_eq!(memo.swing_for_event(1, 9, |_| unreachable!()), *b"ati0");
         memo.swing_for_event(2, 9, |last| {
             assert_eq!(last, Some(*b"ati0"));
-            *b"ati1"
+            drawn(*b"ati1")
         });
         memo.swing_for_event(3, 4, |last| {
             assert_eq!(last, None, "another actor has its own last swing");
-            *b"ati1"
+            drawn(*b"ati1")
         });
+        memo.swing_for_event(4, 9, |_| SwingPick {
+            routine: *b"ati1",
+            remember: false,
+        });
+        memo.swing_for_event(5, 9, |last| {
+            assert_eq!(last, None, "an aimed swing forgets the last one");
+            drawn(*b"ati0")
+        });
+    }
+
+    fn draw(
+        animation: ffxi_proto::melee::AttackAnimation,
+        travel: ffxi_actor::actor_state::Direction,
+        seed: u64,
+        last_swing: Option<[u8; 4]>,
+        carried: &impl Fn([u8; 4]) -> bool,
+    ) -> [u8; 4] {
+        let swing = Swing {
+            animation,
+            travel,
+            sector: 0,
+            seed,
+            last_swing,
+        };
+        swing_routine_for(swing, SwingModel::default(), carried).routine
+    }
+
+    fn drawn(routine: [u8; 4]) -> SwingPick {
+        SwingPick {
+            routine,
+            remember: true,
+        }
+    }
+
+    fn routine(
+        name: &[u8; 4],
+        stages: &[(StageKind, &[u8; 4], Option<u16>)],
+    ) -> (DatId, Scheduler) {
+        let mut body = vec![0u8; ffxi_dat::scheduler::SCHEDULER_HEADER_LEN];
+        body.extend([0x03, 3, 0, 0, 0, 0, 0, 0, b'x', b'x', b'x', b'x']);
+        let template = Scheduler::parse(*name, &body)
+            .expect("synthetic routine")
+            .stages[0];
+        let stages = stages
+            .iter()
+            .map(|(kind, id, random_group)| {
+                let mut timed = template;
+                timed.stage.kind = *kind;
+                timed.stage.id = **id;
+                timed.stage.random_group = *random_group;
+                timed
+            })
+            .collect();
+        (
+            DatId::from_name(name),
+            Scheduler {
+                name: *name,
+                stages,
+            },
+        )
+    }
+
+    fn eight_way_model() -> HashMap<DatId, Scheduler> {
+        let link = StageKind::BlockingSubRoutine;
+        [
+            routine(b"atk0", &[(StageKind::BearingSwing, b"\0\0\0\0", None)]),
+            routine(
+                b"atnn",
+                &[(link, b"ati0", Some(0)), (link, b"ati1", Some(0))],
+            ),
+            routine(b"atee", &[(link, b"ati3", None)]),
+            routine(b"atww", &[(link, b"ati2", None)]),
+        ]
+        .into()
+    }
+
+    #[test]
+    fn an_eight_way_model_swings_by_target_bearing() {
+        use ffxi_actor::actor_state::Direction;
+        use ffxi_proto::melee::AttackAnimation;
+
+        let routines = eight_way_model();
+        let has = holds(&[*b"ati0", *b"ati1", *b"ati2", *b"ati3"]);
+        let picks = |sector| {
+            (0..20)
+                .map(|seed| {
+                    let swing = Swing {
+                        animation: AttackAnimation::RightAttack,
+                        travel: Direction::None,
+                        sector,
+                        seed,
+                        last_swing: Some(*b"ati0"),
+                    };
+                    let model = SwingModel {
+                        routines: Some(&routines),
+                        dat_order: &[],
+                    };
+                    let pick = swing_routine_for(swing, model, &has);
+                    assert!(!pick.remember);
+                    pick.routine
+                })
+                .collect::<Vec<_>>()
+        };
+        let ahead = picks(0);
+        assert!(
+            ahead.iter().all(|r| r == b"ati0" || r == b"ati1"),
+            "{ahead:?}"
+        );
+        assert!(
+            ahead.windows(2).any(|w| w[0] == w[1]) && ahead.contains(b"ati1"),
+            "the block draw repeats and reaches every member: {ahead:?}"
+        );
+        assert_eq!(picks(2), [*b"ati3"; 20]);
+        assert_eq!(picks(6), [*b"ati2"; 20]);
+    }
+
+    #[test]
+    fn bearing_sectors_run_clockwise_from_the_heading() {
+        for heading in [0.0_f32, 1.0, -2.5, 6.0] {
+            for sector in 0..8 {
+                let turn = heading + sector as f32 * std::f32::consts::FRAC_PI_4;
+                let to_target = Vec3::new(turn.cos(), 0.0, turn.sin()) * 3.0;
+                assert_eq!(bearing_sector(to_target, heading), sector);
+            }
+        }
+        let forward = Vec3::X;
+        let right = forward.cross(Vec3::Y);
+        assert_eq!(bearing_sector(right, 0.0), 2);
+        assert_eq!(bearing_sector(-Vec3::X * 0.04, 0.0), 0);
+    }
+
+    /// Draw candidates are enumerated in DAT order, so a model that ships `ati1` first opens on it.
+    #[test]
+    fn the_first_draw_follows_dat_order() {
+        use ffxi_actor::actor_state::Direction;
+        use ffxi_proto::melee::AttackAnimation;
+
+        let has = holds(&[*b"ati0", *b"ati1"]);
+        let order = [DatId::from_name(b"ati1"), DatId::from_name(b"ati0")];
+        let swing = Swing {
+            animation: AttackAnimation::RightAttack,
+            travel: Direction::None,
+            sector: 0,
+            seed: 3,
+            last_swing: None,
+        };
+        let model = SwingModel {
+            routines: None,
+            dat_order: &order,
+        };
+        assert_eq!(swing_routine_for(swing, model, &has).routine, *b"ati1");
     }
 
     fn holds(names: &[[u8; 4]]) -> impl Fn([u8; 4]) -> bool {
