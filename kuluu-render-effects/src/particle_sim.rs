@@ -1057,10 +1057,11 @@ impl OrdinaryEmission {
         })
     }
 
-    /// The source window is zero, so the active window is the authored duration plus one
-    /// clock unit (docs/item-use-pie-generator-window-observations.json).
-    fn window(duration_frames: u16) -> f32 {
-        f32::from(duration_frames) + 1.0
+    /// The source window is zero, so the authored duration gives the window. An item task
+    /// graph stage adds one clock unit (docs/item-use-pie-generator-window-observations.json);
+    /// another routine stage does not (docs/routine-stage-emission-window-observations-20261222.json).
+    fn window(duration_frames: u16, item_stage: bool) -> f32 {
+        f32::from(duration_frames) + if item_stage { 1.0 } else { 0.0 }
     }
 
     // A positive rate sample sets the interval and count, and clamps a larger countdown to the
@@ -2624,7 +2625,7 @@ pub fn spawn_particle_generators(
         // flash — and stops; its particles live out their own max_life.
         let mut generator = LiveGenerator {
             emit_window_frames: if ordinary.is_some() {
-                OrdinaryEmission::window(duration)
+                OrdinaryEmission::window(duration, item_tier.is_some())
             } else {
                 routine_emit_window(&def, duration)
             },
@@ -10698,7 +10699,7 @@ mod tests {
         for step in [2.0f32, 1.0] {
             let mut d = def(36.0, 12.0, 0);
             d.life_variance_frames = 6;
-            let mut g = live(d, OrdinaryEmission::window(24));
+            let mut g = live(d, OrdinaryEmission::window(24, true));
             g.emission = EmissionClock::Ordinary(OrdinaryEmission {
                 countdown: 0.0,
                 period: 12.0,

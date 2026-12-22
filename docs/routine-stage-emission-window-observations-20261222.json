@@ -19,8 +19,8 @@
   "emission_period": 15,
   "ahm0_elements_per_instance": 3
  },
- "reference_observation": "ahm0 has two live instances (six elements, ages 30 and 16 frames); ahy0 has a live maximum of 2.",
- "kuluu_before": "ahm0 has one instance (three elements); ahy0 has a live maximum of 1.",
- "contract": "A scheduled stage on the ordinary clock uses its duration plus one clock unit as the emission window, end exclusive, as docs/item-use-pie-generator-window-observations.json records for item stages. This observation extends the window to a job ability stage without a rate track.",
+ "reference_observation": "brd_ element ages and instances: ahm0 has two live instances (the child of two ahy0 bursts); fl02 (duration 10, period 5) holds 2 bursts; fl01 (duration 6, period 2) 3; dst1 (duration 3, period 2) 2; aur1 (duration 40, period 20, two per burst) 4 elements 20 frames apart.",
+ "kuluu_before": "ahm0 had one instance and ahy0 a live maximum of 1.",
+ "contract": "A scheduled stage outside an item task graph uses the ordinary countdown with its authored duration as the emission window, end exclusive against the pre-update age. The item task graph window keeps one extra clock unit (docs/item-use-pie-generator-window-observations.json).",
  "exclusions": "Rate-tracked generators outside item task graphs, singleton, batched, continuous, auto-run, nonzero source clock and unknown resource ancestry keep the legacy clock."
 }

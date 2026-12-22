@@ -266,7 +266,7 @@ fn installed_pie_kir3_bursts_at_the_window_boundary() {
     assert_eq!(def.rate_track, None);
     let clock =
         OrdinaryEmission::for_scheduled_stage(def, *b"kir3", *b"up_i", 24, Some(&assets)).unwrap();
-    let mut g = live(*def, OrdinaryEmission::window(24));
+    let mut g = live(*def, OrdinaryEmission::window(24, true));
     g.emission = EmissionClock::Ordinary(clock);
     let burst_ages: Vec<usize> = bursts(&mut g, 2.0, 20)
         .iter()
@@ -301,7 +301,7 @@ fn installed_potion_kir0_samples_its_rate_track() {
     let rate = clock.rate.as_ref().unwrap();
     assert!(rate.curve.is_some(), "k0gn resolves in kir0's directory");
     assert_eq!(rate.initial, 0.0, "the clone uses the encoded count");
-    let mut g = live(*def, OrdinaryEmission::window(140));
+    let mut g = live(*def, OrdinaryEmission::window(140, true));
     assert_eq!(g.emit_window_frames, 141.0);
     g.emission = EmissionClock::Ordinary(clock);
     assert_eq!(bursts(&mut g, 2.0, 1), [1]);
@@ -324,16 +324,23 @@ fn installed_potion_kir0_samples_its_rate_track() {
     assert!(last_burst_age < 141, "last burst at age {last_burst_age}");
 }
 
-// Clarion Call's `ahy0` (DAT 4692, routine `cst2`): period 15 under a stage of duration 15. The
-// reference holds two instances of its child, so the generator bursts twice.
+// Clarion Call (DAT 4692) stages outside an item task graph, as
+// (stage duration, period, bursts): `fl02`, `fl01`, `dst1` and `ahy0`. The reference holds these
+// burst counts (element ages and child instances).
 #[test]
-fn a_routine_stage_bursts_again_at_the_end_of_its_authored_duration() {
-    let def = ordinary_def(85.0, 15.0);
-    let clock = OrdinaryEmission::for_scheduled_stage(&def, *b"ahy0", *b"brd_", 15, None)
-        .expect("a routine stage without a rate track qualifies");
-    let mut g = live(def, OrdinaryEmission::window(15));
-    g.emission = EmissionClock::Ordinary(clock);
-    assert_eq!(bursts(&mut g, 2.0, 16).iter().sum::<u32>(), 2);
+fn a_routine_stage_window_ends_at_its_authored_duration() {
+    for (duration, period, expected) in [(10, 5.0, 2), (6, 2.0, 3), (3, 2.0, 2), (15, 15.0, 2)] {
+        let def = ordinary_def(85.0, period);
+        let clock = OrdinaryEmission::for_scheduled_stage(&def, *b"ahy0", *b"brd_", duration, None)
+            .expect("a routine stage without a rate track qualifies");
+        let mut g = live(def, OrdinaryEmission::window(duration, false));
+        g.emission = EmissionClock::Ordinary(clock);
+        assert_eq!(
+            bursts(&mut g, 2.0, 16).iter().sum::<u32>(),
+            expected,
+            "duration {duration}, period {period}"
+        );
+    }
 }
 
 // A rate track outside an item task graph has no recorded contract and keeps the legacy clock.
