@@ -1524,11 +1524,10 @@
   {
    "family": "communication",
    "scenario": "Emote lines for a female performer use the female pronoun (/aim, /jobemote)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu e6f3d8e53: reference prints 'readies her weapon.' for a Mithra performer; Kuluu prints 'his'.",
+   "status": "matched",
+   "reason": "implement-b978-w23, Kuluu 2630d8e7c: female Tarutaru /jobemote thf and /aim print 'her' on the performer and observer sides, both roles.",
    "bead": "kuluu-next-1yjl.94",
-   "evidence": "artifacts/implement-b978-w23/c3-aim-bow-ammo, artifacts/implement-b978-w23/k-aim-bow",
+   "evidence": "artifacts/implement-b978-w23/pronoun-chat.json, artifacts/implement-b978-w23/pronoun_ref.png, artifacts/implement-b978-w23/pronoun_kuluu.png",
    "identity": "november"
   }
  ]
