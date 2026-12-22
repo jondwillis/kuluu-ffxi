@@ -237,6 +237,11 @@ impl Default for ShadowLight {
 }
 
 impl ShadowLight {
+    /// The eased unit vector toward the light that lays the shadow.
+    pub fn direction(&self) -> Vec3 {
+        self.eased
+    }
+
     /// Eases toward `toward_light` over `ticks` game ticks and returns the shadow direction
     /// (unit, pointing at the light), as `ShadowRenderer::Init` does each frame.
     pub fn advance(&mut self, toward_light: Vec3, ticks: f32) -> Vec3 {
