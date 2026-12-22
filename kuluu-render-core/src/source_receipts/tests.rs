@@ -48,6 +48,7 @@ fn action(scope: ReceiptScope, catalog: u64, ordinal: u64, effect: u16) -> Sourc
             animation: None,
             outcome: None,
             first_value: Some(1),
+            first_resolution: None,
         },
         action_receipt: Some(Box::new(ActionReceiptFacts {
             scope,

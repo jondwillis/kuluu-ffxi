@@ -15563,6 +15563,7 @@ mod pose_resolution_tests {
             animation,
             outcome: None,
             first_value: None,
+            first_resolution: None,
         };
 
         // The aim start arms the looping pose.
@@ -15636,6 +15637,7 @@ mod pose_resolution_tests {
                 animation: Some(right),
                 outcome: None,
                 first_value: None,
+                first_resolution: None,
             });
             if follow_up_count > 0 {
                 log.push(kuluu_snapshot::ViewerEvent::FollowUpSwings {
@@ -15711,6 +15713,7 @@ mod pose_resolution_tests {
                 animation,
                 outcome: None,
                 first_value: None,
+                first_resolution: None,
             });
         world
             .run_system_once(
@@ -16014,6 +16017,7 @@ mod pose_resolution_tests {
             animation: None,
             outcome: None,
             first_value: None,
+            first_resolution: None,
         };
 
         world
@@ -16088,6 +16092,7 @@ mod pose_resolution_tests {
                     animation: Some(ffxi_proto::melee::AttackAnimation::RightAttack.to_wire()),
                     outcome: None,
                     first_value: None,
+                    first_resolution: None,
                 });
             world
                 .run_system_once(
@@ -16206,6 +16211,7 @@ mod pose_resolution_tests {
                     animation: Some(ffxi_proto::melee::AttackAnimation::RightAttack.to_wire()),
                     outcome: None,
                     first_value: None,
+                    first_resolution: None,
                 });
             world
                 .run_system_once(

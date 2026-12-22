@@ -4409,13 +4409,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family buta: Big Horn impact burst on the player",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.2"
-   ],
-   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/bighorn_ref.jpg, artifacts/implement-b978-w40/frames/bighorn_kuluu.jpg, artifacts/implement-b978-w40/frames/bighorn_both.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
-   "reason": "Skill 494 forced on a synmob (model 2920), two camera views: the reference draws an orange-white radial starburst on the player from about +3.0 to +3.8 s after the force (about 0.6 s) at skill resolve. Kuluu draws no burst. The charge, both chat lines and damage 24 match. No knockback was seen in either client."
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w39/popups/bighorn_ref.jpg, bighorn_kuluu_fixed.jpg; Kuluu cb2cc78e8, reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing; paired 2026-12-22 (implement-b978-w39)",
+   "reason": "Both clients draw the orange-white starburst on the player at skill resolve, then damage 24. The particle census shows the same pig_ generators (ch00 ht00 pp00 rn00 sl00 sl01 ut00), Kuluu 3.44-4.22 s and reference 3.18-4.14 s. The reference camera follows its knocked-back player, so burst size is not compared pixel for pixel."
   },
   {
    "family": "world-render",
@@ -5002,8 +4998,8 @@
    "needs": [
     "kuluu-next-w7r7.2"
    ],
-   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/saber_ref.jpg, artifacts/implement-b978-w40/frames/saber_kuluu.jpg, artifacts/implement-b978-w40/frames/mobskill_chat_ref_vs_kuluu.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
-   "reason": "The purple aura and orange pumpkin ring now match. The reference draws the drained number (3) over the player at about +4.9 to +5.4 s; Kuluu draws no number in three captures. Both chats print \"3 HP drained from Surveynat\". Cause from source: message 187 is not in main_text in kuluu-session/src/session/combat_popups.rs."
+   "evidence": "artifacts/implement-b978-w39/popups/saber_ref.jpg, saber_kuluu_fixed.jpg; Kuluu cb2cc78e8, reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing; paired 2026-12-22 (implement-b978-w39)",
+   "reason": "The drain number (3) now shows over the player in both clients, and the pumpkin ring matches. During the aura (about +4.5 to +5.5 s) Kuluu also draws a second, displaced copy of the player's body with the purple aura; the reference shows the aura on the one body. Cause not yet traced."
   },
   {
    "family": "world-render",

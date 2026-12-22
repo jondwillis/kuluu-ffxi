@@ -318,6 +318,7 @@ mod tests {
                 animation: None,
                 outcome: Some((ffxi_proto::melee::INFO_DEFEATED, 0, 0)),
                 first_value: None,
+                first_resolution: None,
             });
         app.update();
         let cache = app.world().resource::<ActionDatCache>();

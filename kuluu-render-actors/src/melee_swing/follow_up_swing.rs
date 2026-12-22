@@ -186,6 +186,7 @@ pub fn release_follow_up_swings(
             animation: Some(swing.result.1),
             outcome: Some(swing.outcome),
             first_value: Some(swing.value),
+            first_resolution: None,
         });
     }
     *last_seen = events.pushed_total;
@@ -217,6 +218,7 @@ mod tests {
             animation: Some(0),
             outcome: Some((0, 1, 0)),
             first_value: Some(30),
+            first_resolution: None,
         }
     }
 
@@ -292,6 +294,7 @@ mod tests {
                 result: Some((0, 1)),
                 outcome: Some((0, 1, 0)),
                 first_value: Some(25),
+                first_resolution: None,
                 ..
             }
         ));
@@ -313,6 +316,7 @@ mod tests {
             ViewerEvent::ActionStarted {
                 result: Some((0, 0)),
                 first_value: Some(31),
+                first_resolution: None,
                 ..
             }
         ));
@@ -403,6 +407,7 @@ mod tests {
             event,
             ViewerEvent::ActionStarted {
                 first_value: Some(25),
+                first_resolution: None,
                 ..
             }
         ));

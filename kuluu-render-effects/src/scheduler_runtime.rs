@@ -2714,6 +2714,7 @@ pub fn dispatch_action_started(
             animation,
             outcome,
             first_value,
+            first_resolution,
             ..
         } = *ev
         else {
@@ -2731,6 +2732,7 @@ pub fn dispatch_action_started(
         let action_result = ActionResultFields {
             info: outcome.map(|(info, _, _)| u32::from(info)),
             param: first_value,
+            resolution: first_resolution.map(u32::from),
         };
         let Some(file_id) = action_dat_file_id(
             action_id,
@@ -3898,7 +3900,8 @@ pub struct PendingHitReaction {
 }
 
 // ROM/0/0.DAT dam0/daml switch-test field selectors, as carried by CF_FIELD_SELECTOR_OP words.
-pub const HIT_FIELD_RESOLUTION: u32 = 0x28;
+pub const HIT_FIELD_RESOLUTION: u32 =
+    kuluu_render_actors::routine_timeline::ACTION_FIELD_RESOLUTION;
 // dam0's sb00..sb09 / cnt0 selector. No record establishes its client input, and the swing
 // animation is not it: a left swing reaches dam0 through HIT_FIELD_OFFHAND_CONTEXT. It reads as
 // HIT_FIELD_UNRESOLVED_VALUE so those blocks stay off instead of firing on the random fallback.
@@ -5780,6 +5783,7 @@ mod tests {
                 animation: Some(animation),
                 outcome: None,
                 first_value: Some(0),
+                first_resolution: None,
             });
     }
 

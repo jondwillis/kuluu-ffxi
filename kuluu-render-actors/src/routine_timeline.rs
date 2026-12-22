@@ -71,6 +71,13 @@ const MODEL_NO_PREVIOUS_MODE: u32 = 8;
 // these two fields.
 pub const ACTION_FIELD_INFO: u32 = 0x2b;
 pub const ACTION_FIELD_PARAM: u32 = 0x2d;
+/// The target result's resolution: 0 hit, 1 miss, 2 guard, 3 parry, 4 block. A mob skill DAT's
+/// `dami` switch picks its hit burst (`tgt0`) or a target reaction with it.
+pub const ACTION_FIELD_RESOLUTION: u32 = 0x28;
+/// The selector `dami` and `dam0` test before the resolution. No record establishes its client
+/// input, so it reads as [`ACTION_UNRESOLVED_FIELD_VALUE`] and its counter blocks stay off.
+pub const ACTION_FIELD_UNIDENTIFIED: u32 = 0x33;
+pub const ACTION_UNRESOLVED_FIELD_VALUE: u32 = 0;
 
 /// The action-result fields a routine started by an s2c 0x028 action reads. `None` marks a
 /// field the packet did not carry.
@@ -78,6 +85,7 @@ pub const ACTION_FIELD_PARAM: u32 = 0x2d;
 pub struct ActionResultFields {
     pub info: Option<u32>,
     pub param: Option<u32>,
+    pub resolution: Option<u32>,
 }
 
 impl ActionResultFields {
@@ -85,6 +93,8 @@ impl ActionResultFields {
         match selector {
             ACTION_FIELD_INFO => self.info,
             ACTION_FIELD_PARAM => self.param,
+            ACTION_FIELD_RESOLUTION => self.resolution,
+            ACTION_FIELD_UNIDENTIFIED => self.resolution.map(|_| ACTION_UNRESOLVED_FIELD_VALUE),
             _ => None,
         }
     }
@@ -108,6 +118,7 @@ impl DecidableFields {
         action_result: ActionResultFields {
             info: None,
             param: None,
+            resolution: None,
         },
     };
 

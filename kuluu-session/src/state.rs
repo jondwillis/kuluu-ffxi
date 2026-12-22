@@ -3351,6 +3351,9 @@ pub enum AgentEvent {
         outcome: Option<ffxi_proto::melee::ResultOutcome>,
         /// Complete received first-result value, independent from animation and outcome.
         first_value: Option<u32>,
+        /// First result's resolution bits, for every category.
+        #[serde(default)]
+        first_resolution: Option<u8>,
     },
 
     /// The self player began casting a spell (optimistic, on send). Drives the

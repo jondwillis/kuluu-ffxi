@@ -447,6 +447,7 @@ mod tests {
                 animation: None,
                 outcome: None,
                 first_value: None,
+                first_resolution: None,
             });
     }
 

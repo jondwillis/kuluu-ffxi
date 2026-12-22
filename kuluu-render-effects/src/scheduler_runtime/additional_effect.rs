@@ -176,6 +176,7 @@ mod tests {
             animation: Some(34),
             outcome: None,
             first_value: Some(591),
+            first_resolution: None,
         }
     }
 
