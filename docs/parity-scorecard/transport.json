@@ -251,9 +251,9 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.32",
    "identity": "november",
-   "evidence": "docs/port-jeuno-airship-admission-observations-20261122.json",
+   "evidence": "artifacts/implement-1462-w31/frames/p3_ref.png, artifacts/implement-1462-w31/frames/p4_kuluu.png, artifacts/implement-1462-w31/frames/e1_ref.png, artifacts/implement-1462-w31/frames/e1_kuluu.png, artifacts/implement-1462-w31/frames/e2_ref.png, artifacts/implement-1462-w31/frames/e2_kuluu.png, artifacts/implement-1462-w31/frames/y2_ref.png, artifacts/implement-1462-w31/frames/y2_kuluu.png, artifacts/implement-1462-w31/purequane-query-event.json",
    "reason_class": "needs-fix",
-   "reason": "The reference names the Airship Pass in the refusal and displays the fare in the confirmation. Kuluu omits the pass name and exposes an unresolved numeric marker. Both default to No and charge 200 gil after Yes."
+   "reason": "Refusal (airship pass, 200 gil), eligible greeting, default No, free cancel and 200-gil charge match. Only the query differs: Kuluu prints 'Pay 0 gil and head through?', the reference prints 200. reference 4cb22de1 baseline, game 30261102_0; Kuluu w22 build 12ade8fea (exe sha256 e5702372484556248...), baseline profile; local server slot 0 (--why inject, image 3177d4f6), chars Surveysevr/Surveysevn, 2026-12-22 implement-1462-w31"
   },
   {
    "family": "transport",

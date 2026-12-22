@@ -1,0 +1,18 @@
+{
+ "name": "rendezvous-780-call-menu-yxn4-60",
+ "specs": [
+  "menu_stack.top.title",
+  "menu_stack.top.row",
+  "menu_stack.top.length"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797948942,
+ "ref": {
+  "menu_stack.top.title": "query",
+  "menu_stack.top.row": 1,
+  "menu_stack.top.length": 3
+ },
+ "ref_missing": []
+}
