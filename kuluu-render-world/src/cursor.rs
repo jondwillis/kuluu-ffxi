@@ -120,18 +120,19 @@ fn trace_pointer_system(
     }
 }
 
-/// A drag that turns the camera shows the rotate cursor and locks the pointer. Behind the player a
-/// left drag walks instead ([`crate::mouse::pointer_walk_system`]), so the cursor stays free and
-/// visible; Type 2 steers by where it sits against the window centre. Whether the reference hides
+/// A drag that turns the camera shows the rotate cursor and locks the pointer. Where the left button
+/// walks ([`crate::mouse::pointer_walk_system`]) the cursor stays free and visible; Type 2 steers by where it sits against the window centre. Whether the reference hides
 /// the cursor during a walking drag is unobserved.
 fn rotate_writer_system(
     pointer: Res<MousePointer>,
     camera_mode: Option<Res<crate::camera::CameraMode>>,
+    roles: Option<Res<crate::mouse::MouseButtonRoles>>,
     mut req: ResMut<CursorRequests>,
 ) {
+    let roles = roles.as_deref().copied().unwrap_or_default();
     let left_aims = camera_mode
         .as_deref()
-        .is_some_and(|mode| *mode == crate::camera::CameraMode::FirstPerson);
+        .is_some_and(|mode| roles.left_aims(*mode));
     req.rotate = (left_aims && pointer.left && pointer.left_dragged)
         || (pointer.right && pointer.right_dragged);
 }
@@ -277,7 +278,8 @@ mod tests {
 
     #[test]
     fn only_a_camera_drag_asks_for_the_rotate_cursor() {
-        let rotate = |mode: crate::camera::CameraMode, left: bool| {
+        use crate::mouse::MouseButtonRoles::{LeftWalks, MiddleWalks};
+        let rotate = |mode: crate::camera::CameraMode, left: bool, roles| {
             let mut app = App::new();
             app.insert_resource(MousePointer {
                 left,
@@ -287,14 +289,19 @@ mod tests {
                 ..Default::default()
             })
             .insert_resource(mode)
+            .insert_resource::<crate::mouse::MouseButtonRoles>(roles)
             .init_resource::<CursorRequests>()
             .add_systems(Update, rotate_writer_system);
             app.update();
             app.world().resource::<CursorRequests>().rotate
         };
         use crate::camera::CameraMode::{Chase, FirstPerson};
-        assert!(!rotate(Chase, true), "a walking left drag keeps the cursor");
-        assert!(rotate(Chase, false));
-        assert!(rotate(FirstPerson, true));
+        assert!(
+            !rotate(Chase, true, LeftWalks),
+            "a walking left drag keeps the cursor"
+        );
+        assert!(rotate(Chase, true, MiddleWalks));
+        assert!(rotate(Chase, false, LeftWalks));
+        assert!(rotate(FirstPerson, true, LeftWalks));
     }
 }

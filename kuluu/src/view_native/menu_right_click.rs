@@ -1,26 +1,46 @@
 //! Right click cancels one menu level, like the cancel key. In the world it opens nothing; with a
 //! target the release only drops it (`right_release_clears_target_system`).
 //!
+//! A middle release opens the main menu where the middle button does not walk.
+//!
 //! `MousePointer::right_clicked` owns the click versus drag classification. This plugin
 //! only turns a click made while a menu is open into the cancel key the menu handlers
 //! already read, so a right drag never cancels and camera drag stays with `MousePlugin`.
 
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
+use kuluu_render::mouse::MouseButtonRoles;
 use kuluu_render::{Action, Bindings, InputMode, MousePointer};
 
-use super::gamepad_input::{emit_pad_key, gamepad_action_system, PadKeyEvent};
+use super::gamepad_input::{emit_pad_key, gamepad_action_system, PadKeyEvent, PadPressed};
 
 pub struct MenuRightClickCancelPlugin;
 
 impl Plugin for MenuRightClickCancelPlugin {
     fn build(&self, app: &mut App) {
-        app.add_message::<PadKeyEvent>().add_systems(
-            PreUpdate,
-            menu_right_click_cancel_system
-                .after(kuluu_render::mouse::collect_mouse_system)
-                .after(gamepad_action_system),
-        );
+        app.add_message::<PadKeyEvent>()
+            .init_resource::<PadPressed>()
+            .add_systems(
+                PreUpdate,
+                (menu_right_click_cancel_system, middle_release_menu_system)
+                    .after(kuluu_render::mouse::collect_mouse_system)
+                    .after(gamepad_action_system),
+            );
+    }
+}
+
+/// In Full and Compact 1 a middle release opens the main menu, with or without travel.
+fn middle_release_menu_system(
+    pointer: Res<MousePointer>,
+    roles: Option<Res<MouseButtonRoles>>,
+    mode: Res<InputMode>,
+    mut pressed: ResMut<PadPressed>,
+) {
+    if pointer.middle_released
+        && roles.is_some_and(|roles| *roles == MouseButtonRoles::LeftWalks)
+        && matches!(*mode, InputMode::World)
+    {
+        pressed.fire(Action::OpenMenu);
     }
 }
 
@@ -167,6 +187,33 @@ mod tests {
                 .drain()
                 .next()
                 .is_none());
+        }
+    }
+
+    #[test]
+    fn middle_release_opens_the_menu_only_where_the_left_button_walks() {
+        for (roles, opens) in [
+            (MouseButtonRoles::LeftWalks, true),
+            (MouseButtonRoles::MiddleWalks, false),
+        ] {
+            let mut app = app(true);
+            app.insert_resource(roles);
+            app.update();
+            for state in [ButtonState::Pressed, ButtonState::Released] {
+                app.world_mut().write_message(MouseButtonInput {
+                    button: MouseButton::Middle,
+                    state,
+                    window: Entity::PLACEHOLDER,
+                });
+                app.update();
+            }
+            assert_eq!(
+                app.world()
+                    .resource::<PadPressed>()
+                    .just_pressed(Action::OpenMenu),
+                opens,
+                "{roles:?}"
+            );
         }
     }
 

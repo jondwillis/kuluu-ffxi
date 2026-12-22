@@ -123,6 +123,11 @@ pub struct PadPressed {
 }
 
 impl PadPressed {
+    /// Fires `action` for this frame, as a pad button would.
+    pub(super) fn fire(&mut self, action: Action) {
+        self.fired.insert(action);
+    }
+
     pub fn just_pressed(&self, action: Action) -> bool {
         self.fired.contains(&action)
     }

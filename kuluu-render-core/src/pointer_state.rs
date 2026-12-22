@@ -32,6 +32,14 @@ pub struct MousePointer {
     pub left_track: DragTrack,
 
     pub right_track: DragTrack,
+
+    /// Middle drag engagement, by the same arms as the other two buttons.
+    pub middle_dragged: bool,
+
+    /// True for the one frame in which a held middle button came up.
+    pub middle_released: bool,
+
+    pub middle_track: DragTrack,
 }
 
 /// Where a held button measures from, and how long retail's two engagement arms have been running.
