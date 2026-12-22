@@ -18,7 +18,7 @@ use bevy::prelude::*;
 use crate::hud::dialog::{mog_house_menu_frame, DialogChoiceButton, MogHouseMenuOwned};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
-use crate::hud::style;
+use crate::hud::style::{self, theme};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::hud_hide::HudHidden;
 use kuluu_render_ui::input_mode::InputMode;
@@ -84,8 +84,8 @@ const DELIVERY_HELP_TITLE: &str = "Delivery Box";
 /// Entries of the menu help table that describe the Receive and Send rows.
 const DELIVERY_HELP_ENTRIES: [u16; 2] = [715, 716];
 
-/// Level colours of the job grid: the main job's level is yellow and the
-/// support job's level is blue.
+/// Level colours of the job grid: the main job's level is yellow, the support
+/// job's level is blue, and every other level has the text colour.
 const MAIN_LEVEL_TINT: Color = Color::srgb_u8(255, 214, 51);
 const SUB_LEVEL_TINT: Color = Color::srgb_u8(84, 168, 255);
 
@@ -518,15 +518,15 @@ fn job_grid_columns(
             .filter(|(_, level)| level.starts_with("L."))
             .unwrap_or((label.as_str(), ""));
         let tint = if has_run(colors, cell, JOB_RUN_MAIN_LEVEL) {
-            Some(MAIN_LEVEL_TINT)
+            MAIN_LEVEL_TINT
         } else if has_run(colors, cell, JOB_RUN_SUB_LEVEL) {
-            Some(SUB_LEVEL_TINT)
+            SUB_LEVEL_TINT
         } else {
-            None
+            theme::TEXT
         };
         columns[cell % JOB_GRID_COLUMNS].rows.push(MenuListRow {
             note: (!level.is_empty()).then(|| level.to_string()),
-            note_tint: tint,
+            note_tint: Some(tint),
             pill: true,
             ..MenuListRow::new(name)
         });
@@ -987,7 +987,7 @@ mod tests {
 
     #[test]
     fn the_job_grid_deals_cells_into_two_columns_with_tinted_levels() {
-        let cells: Vec<String> = ["Warrior L.75", "???", "White Mage L.37", "???"]
+        let cells: Vec<String> = ["Warrior L.75", "???", "White Mage L.37", "Black Mage L.7"]
             .map(String::from)
             .into();
         let run = |code, start, end| vec![ChoiceColorRun { start, end, code }];
@@ -1013,6 +1013,7 @@ mod tests {
         assert_eq!(left.rows[0].note.as_deref(), Some("L.75"));
         assert_eq!(left.rows[0].note_tint, Some(MAIN_LEVEL_TINT));
         assert_eq!(left.rows[1].note_tint, Some(SUB_LEVEL_TINT));
+        assert_eq!(right.rows[1].note_tint, Some(theme::TEXT));
         assert_eq!(right.rows[0].label, "???");
         assert_eq!(right.rows[0].note, None);
         assert_eq!((left.cursor, right.cursor), (Some(1), None));
