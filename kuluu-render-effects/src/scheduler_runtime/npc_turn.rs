@@ -7,11 +7,12 @@
 //! (`@tl0`) on a 0 to 128 jump.
 //! Observed in docs/motion-trace-paired-observations-20261204-w22.json, `-w33.json`, and
 //! Bead kuluu-next-4fpc.
-//! The actor-flag and caller gates that the reference tests before the selector are not
-//! modelled, and the routines are not stopped when the actor starts to move.
+//! The reference compares the heading with the last one at rest, and only while no arrival
+//! countdown runs ([`EntityPrediction::take_turn_at_rest`]). Its actor-flag gates are not modelled,
+//! and the routines are not stopped when the actor starts to move.
 
 use super::*;
-use kuluu_render_actors::combat_stance::{heading_turn_direction, TurnDirection};
+use kuluu_render_actors::combat_stance::{heading_turn_direction, EntityPrediction, TurnDirection};
 
 /// The turn routine a heading change selects, `None` when the change is too small.
 pub fn turn_routine_for(old: u8, new: u8) -> Option<[u8; 4]> {
@@ -21,7 +22,7 @@ pub fn turn_routine_for(old: u8, new: u8) -> Option<[u8; 4]> {
     }
 }
 
-/// Starts the turn routine of each tracked NPC or mob whose heading changed since the last frame.
+/// Starts the turn routine of each tracked NPC, mob or pet that turned at rest.
 /// Needs [`SchedulerRuntimePlugin`]. The wasm build has no routine cache, so there the plugin
 /// does nothing.
 pub struct NpcTurnRoutinePlugin;
@@ -51,30 +52,30 @@ pub(super) fn is_turn_routine(name: [u8; 4]) -> bool {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-/// Compares each NPC's and mob's heading with the one seen last frame and starts the selected turn
-/// routine. A first sighting has no old heading and starts nothing.
+/// Starts the routine that each heading change at rest selects. A first sighting has no old heading
+/// and starts nothing.
 pub fn dispatch_npc_turn_routines(
     scene: Res<kuluu_render_core::snapshot::SceneState>,
+    mut prediction: ResMut<EntityPrediction>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
     global: Option<Res<GlobalEffectDir>>,
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     mut q_scheds: Query<&mut ActiveSchedulers>,
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
-    mut headings: Local<HashMap<u32, u8>>,
     mut commands: Commands,
 ) {
-    let mut seen = HashSet::new();
     for wire in &scene.snapshot.entities {
         if !matches!(
             wire.kind,
-            kuluu_snapshot::EntityKind::Npc | kuluu_snapshot::EntityKind::Mob
+            kuluu_snapshot::EntityKind::Npc
+                | kuluu_snapshot::EntityKind::Mob
+                | kuluu_snapshot::EntityKind::Pet
         ) {
             continue;
         }
-        seen.insert(wire.id);
-        let old = headings.insert(wire.id, wire.heading);
-        let Some(routine) = old.and_then(|old| turn_routine_for(old, wire.heading)) else {
+        let turn = prediction.take_turn_at_rest(wire.id);
+        let Some(routine) = turn.and_then(|(old, new)| turn_routine_for(old, new)) else {
             continue;
         };
         let Some(&entity) = tracked.by_id.get(&wire.id) else {
@@ -92,7 +93,6 @@ pub fn dispatch_npc_turn_routines(
             &mut commands,
         );
     }
-    headings.retain(|id, _| seen.contains(id));
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
 }
 

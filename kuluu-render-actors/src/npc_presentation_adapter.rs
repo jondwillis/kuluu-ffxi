@@ -6,7 +6,7 @@ use kuluu_snapshot::Stage;
 
 use crate::combat_stance::{
     ground_remote_movers_system, predict_entities_system, track_entity_motion_system, EntityMotion,
-    EntityPrediction,
+    EntityPrediction, NPC_ARRIVAL_WARP_YALMS,
 };
 use crate::cutscene_actor_state::CutsceneActorState;
 use crate::ffxi_actor_render::{tick_live_ffxi_actors, FfxiRenderRoot};
@@ -34,7 +34,8 @@ impl PluginGroup for RemoteNpcMotionPlugins {
 ///
 /// Every unmounted Mob, Pet and NPC gets its walk or run pick from the speed filter
 /// (docs/actor-swing-and-gait-rules-implement-b978-w6-20261221.json). Drawn placement and the pose
-/// clock move to the filter only for the arrival-timed branch ([`NpcArrivalTiming::handles`]).
+/// clock move to the filter only for the branch that [`NpcArrivalTiming::draws_filtered_point`]
+/// selects.
 pub struct NpcPresentationAdapterPlugin;
 
 #[derive(Resource, Default)]
@@ -153,7 +154,9 @@ fn collect_frames(
         let Ok(render_actor) = roots.get(root.0) else {
             continue;
         };
-        let placed = policy.as_ref().is_some_and(|policy| policy.handles(entity))
+        let placed = policy
+            .as_ref()
+            .is_some_and(|policy| policy.draws_filtered_point(entity))
             && entity.animation == ffxi_proto::decode::animation::NONE
             && entity.bt_target_id == 0
             && rotation.is_none()
@@ -192,7 +195,9 @@ fn collect_frames(
         if !placed {
             let from = previous
                 .filter(|_| !fresh)
-                .map_or(transform.translation, |previous| previous.host_position);
+                .map(|previous| previous.host_position)
+                .filter(|from| from.distance(transform.translation) <= NPC_ARRIVAL_WARP_YALMS)
+                .unwrap_or(transform.translation);
             for frame in 0..frames.max(usize::from(fresh)) {
                 let fraction = (deadline(frame) / time.delta_secs().max(1e-4)).clamp(0.0, 1.0);
                 inputs.write(NpcMotionInput::Gait {
