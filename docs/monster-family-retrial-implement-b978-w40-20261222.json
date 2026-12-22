@@ -15,6 +15,8 @@
   "2674": "idle and death pose agree; rows already matched",
   "1074": "matched: idle, battle stance, gh00/gh10 death and removal",
   "2327": "matched: death lamp black in both, fade +16 s",
-  "2329": "matched: no tilt in either; streak in both; Kuluu plate about 2 s later in one leg"
+  "2329": "matched: no tilt in either; streak in both; Kuluu plate about 2 s later in one leg",
+  "1072/1073/2939": "matched: the reference also washes the screen during these effects; no camera dip",
+  "799/1309": "differs in zone 36 only: reference actors teal-blue and dim, Kuluu warm and bright; floor 41,54,91 vs 95,110,137. Matches in Bastok Mines"
  }
 }

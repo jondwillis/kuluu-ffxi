@@ -7541,8 +7541,8 @@
    "identity": "november",
    "scenario": "Monster family humes (Kamlanaut_Apoc_Nigh model 799): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
-   "reason": "Same armoured shape, shield, sword and sparkles in both clients, but the reference lights the armour teal-grey and Kuluu draws it cream and white with gold trim; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m799_1309_paradox.jpg, m799_1309_mines.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Same armoured body, shield, sword and sparkles. In Empyreal Paradox the reference lights actors dim teal-blue and Kuluu lights them warm and bright: armour crop mean RGB 57,87,112 vs 87,108,125, player hair 127,143,124 vs 177,167,142, floor 41,54,91 vs 95,110,137. In Bastok Mines the same models match. The cause is zone 36 lighting of actors and floor, not the model.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.28"
@@ -7564,8 +7564,8 @@
    "identity": "november",
    "scenario": "Monster family humes (Kamlanaut_Apoc_Nigh model 1309): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
-   "reason": "Same armoured body as model 799 in both clients with the same tone difference (reference teal-grey, Kuluu cream with gold); synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m799_1309_paradox.jpg, m799_1309_mines.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Same armoured body, shield, sword and sparkles. In Empyreal Paradox the reference lights actors dim teal-blue and Kuluu lights them warm and bright: armour crop mean RGB 57,87,112 vs 87,108,125, player hair 127,143,124 vs 177,167,142, floor 41,54,91 vs 95,110,137. In Bastok Mines the same models match. The cause is zone 36 lighting of actors and floor, not the model.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.28"
@@ -7586,13 +7586,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family promathia (Promathia_3205 model 1072): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
-   "reason": "The giant is framed from the legs down in both clients and the pale cyan-seamed legs and blade wings match, but Kuluu draws one idle frame with the whole screen washed pink and white that the reference does not; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.27"
-   ]
+   "status": "matched",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m1072_1073_2939_paradox_engaged.jpg, m107x_paradox_peak_wash.png, m2939_paradox_dense.png, m1073_paradox_dense.png; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Legs, blade wings, ring effects and melee clips agree. Both clients wash the screen pink-white during the same swing and special effects; 14 s paired dense captures in Empyreal Paradox and Bastok Mines show the reference doing it too, and no camera dip in either. Zone 36 itself lights actors and floor differently; that is recorded on the model 799 row."
   },
   {
    "family": "world-render",
@@ -7609,13 +7605,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family promathia (Promathia_5106 model 1073): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
-   "reason": "Legs, blade wings and pink ring effects match in both clients, but Kuluu draws a full-screen pink-white wash frame in melee and the camera dips to the floor for about 2 frames; the reference does neither; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.27"
-   ]
+   "status": "matched",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m1072_1073_2939_paradox_engaged.jpg, m107x_paradox_peak_wash.png, m2939_paradox_dense.png, m1073_paradox_dense.png; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Legs, blade wings, ring effects and melee clips agree. Both clients wash the screen pink-white during the same swing and special effects; 14 s paired dense captures in Empyreal Paradox and Bastok Mines show the reference doing it too, and no camera dip in either. Zone 36 itself lights actors and floor differently; that is recorded on the model 799 row."
   },
   {
    "family": "world-render",
@@ -7645,13 +7637,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family promathia (Promathia_5106 model 2939): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
-   "reason": "Black legs, pink sphere clusters and blade wings match in both clients, but Kuluu draws one frame with the screen washed pink and white that the reference does not; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.27"
-   ]
+   "status": "matched",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m1072_1073_2939_paradox_engaged.jpg, m107x_paradox_peak_wash.png, m2939_paradox_dense.png, m1073_paradox_dense.png; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Legs, blade wings, ring effects and melee clips agree. Both clients wash the screen pink-white during the same swing and special effects; 14 s paired dense captures in Empyreal Paradox and Bastok Mines show the reference doing it too, and no camera dip in either. Zone 36 itself lights actors and floor differently; that is recorded on the model 799 row."
   },
   {
    "family": "world-render",
@@ -15824,26 +15812,6 @@
    "needs": [
     "kuluu-next-w7r7.44"
    ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family mit (model 248) (group 94): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 248, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7.131",
-   "identity": "november",
-   "scenario": "Monster family dumm (model 523) (group 184): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/synmob-retrial-implement-b978-w22-20261222.json | artifacts/implement-b978-w22/w7r7.125/I523, E523_*.json",
-   "reason": "Paired on Kuluu e8bfbe25f: idle, engaged with server melee lines, and disengaged; frames and motion traces agree. One difference: the reference draws a ground shadow under the mob and Kuluu draws none (kuluu-next-w7r7.131).",
-   "reason_class": "needs-fix"
   }
  ]
 }
