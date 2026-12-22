@@ -135,6 +135,7 @@ pub struct ShadowCaster {
 }
 
 impl ShadowCaster {
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn from_skeleton(skeleton: &ffxi_dat::skel::Skeleton, model_scale: f32) -> Self {
         // Authored boxes are in model space, before the quarter turn that the root joint gives a pose.
         let basis = kuluu_render_gfx::skeleton_instance::pc_pivot_rotation();
