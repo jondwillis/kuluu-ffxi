@@ -234,6 +234,7 @@ pub(crate) mod tests {
                 quantity,
                 locked: false,
                 unselectable: false,
+                lock_flg: 0,
                 price: 0,
                 charges_remaining: None,
                 next_use_vana_ts: None,
@@ -314,6 +315,7 @@ pub(crate) mod tests {
                 index: 2,
                 quantity: 0,
                 locked: false,
+                lock_flg: 0,
             },
         );
         assert!(state.furnishings.is_empty(), "quantity zero");

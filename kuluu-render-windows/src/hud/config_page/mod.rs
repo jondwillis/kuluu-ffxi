@@ -116,7 +116,10 @@ pub trait ConfigKeyExt: Sized {
 
 impl ConfigKeyExt for ConfigKey {
     fn all() -> impl Iterator<Item = Self> {
-        all_fields().map(|field| field.key).chain(list::keys())
+        all_fields()
+            .map(|field| field.key)
+            .chain(list::keys())
+            .chain([Self::PARTY_INVITATION_SOUND])
     }
 
     fn from_name(name: &str) -> Option<Self> {
@@ -136,6 +139,10 @@ impl ConfigKeyExt for ConfigKey {
     }
 
     fn admit(self, value: u16) -> Option<u16> {
+        // Set from the Party menu, not from a Config page field.
+        if self == Self::PARTY_INVITATION_SOUND {
+            return (value <= 7).then_some(value);
+        }
         let Some(field) = self.field() else {
             let (_, row) = list::row_for(self)?;
             return row.states.admits(value).then_some(value);

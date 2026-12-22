@@ -276,9 +276,10 @@ impl Keepalive<'_> {
                             line: party_request_line(name),
                         });
                     } else if matches!(command, AgentCommand::PartyRespond { .. }) {
-                        let _ = self
-                            .event_tx
-                            .send(AgentEvent::PartyInvitation { from: None });
+                        let _ = self.event_tx.send(AgentEvent::PartyInvitation {
+                            from: None,
+                            alliance: false,
+                        });
                     } else if matches!(command, AgentCommand::PartyMemberList) {
                         let _ = self.event_tx.send(AgentEvent::PartyMemberListRequested);
                     }

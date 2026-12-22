@@ -262,6 +262,10 @@ pub enum PartyIntent {
     AutoGroup,
     /// Raise or lower request acceptance mode (Request row, every role).
     Request,
+    /// Open the list of party invitation alert sounds.
+    AlarmType,
+    /// A row of the alert sound list, OFF or 1 to 7.
+    AlarmTypeSelect(u8),
 }
 
 /// What the member picked on the party list receives.

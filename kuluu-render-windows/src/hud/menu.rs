@@ -851,6 +851,7 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::Party(role) => role.labels(),
         MenuKind::PartyDistribution => &super::party_menu::DISTRIBUTION_LABELS,
         MenuKind::PartyAlliance => &super::party_menu::ALLIANCE_LABELS,
+        MenuKind::PartyAlarmType => &super::party_menu::ALARM_TYPE_LABELS,
         MenuKind::Search => SEARCH_ENTRIES,
         MenuKind::ConfigCategories => CONFIG_CATEGORY_ENTRIES,
         // One blank per row: the currency panel draws the install's labels.
@@ -909,7 +910,10 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::FriendList => "Friend List",
         MenuKind::FriendView(_) => "Friend List",
         // The list frame reads "Party" for every role; the help bar has the role title.
-        MenuKind::Party(_) | MenuKind::PartyDistribution | MenuKind::PartyAlliance => "Party",
+        MenuKind::Party(_)
+        | MenuKind::PartyDistribution
+        | MenuKind::PartyAlliance
+        | MenuKind::PartyAlarmType => "Party",
         MenuKind::Search => "Search",
         MenuKind::ConfigCategories => "Config",
         MenuKind::Currencies { .. } => "Currencies",
@@ -1050,6 +1054,7 @@ fn is_root_column(kind: MenuKind) -> bool {
             | MenuKind::Party(_)
             | MenuKind::PartyDistribution
             | MenuKind::PartyAlliance
+            | MenuKind::PartyAlarmType
             | MenuKind::Search
             | MenuKind::ConfigCategories
             | MenuKind::ConfigSubmenu(_)
@@ -1240,7 +1245,7 @@ pub fn refresh_dynamic_menu_rows(
     equipment_order: Option<Res<super::equipment_screen::EquipmentItemOrder>>,
     mut dynamic: ResMut<DynamicMenu>,
 ) {
-    let active_kind = match &*mode {
+    let active_kind = match mode.menu_presentation() {
         InputMode::Menu(stack) => stack.current().and_then(|level| {
             if level.kind == MenuKind::EquipmentStorage {
                 stack
@@ -2070,8 +2075,9 @@ pub(super) fn update_main_menu(
     let Ok(mut node) = menu_q.single_mut() else {
         return;
     };
-    let (stack, takes_input) = match &*mode {
-        InputMode::Menu(stack) => (Some(stack), true),
+    let presented = mode.menu_presentation();
+    let (stack, takes_input) = match presented {
+        InputMode::Menu(stack) => (Some(stack), matches!(*mode, InputMode::Menu(_))),
         // The reference keeps Commands drawn behind the Mog House menus and
         // removes it for the safe chooser and the Layout view.
         InputMode::Dialog(cursor) => (
@@ -3427,6 +3433,7 @@ mod tests {
                         quantity,
                         locked: false,
                         unselectable: false,
+                        lock_flg: 0,
                         charges_remaining: None,
                         next_use_vana_ts: None,
                         use_delay_end_vana_ts: None,
@@ -4188,6 +4195,7 @@ mod tests {
                     quantity: 1,
                     locked,
                     unselectable: false,
+                    lock_flg: 0,
                     charges_remaining: None,
                     next_use_vana_ts: None,
                     use_delay_end_vana_ts: None,
@@ -4342,6 +4350,7 @@ mod tests {
                     quantity: 1,
                     locked: false,
                     unselectable: false,
+                    lock_flg: 0,
                     charges_remaining: None,
                     next_use_vana_ts: None,
                     use_delay_end_vana_ts: None,
@@ -4487,6 +4496,7 @@ mod equipment_storage_tests {
             quantity: 1,
             locked: false,
             unselectable: false,
+            lock_flg: 0,
             charges_remaining: None,
             next_use_vana_ts: None,
             use_delay_end_vana_ts: None,

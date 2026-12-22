@@ -385,6 +385,13 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
             .get(cursor)
             .map_or("", |row| row.help)
             .to_string(),
+        MenuKind::PartyAlarmType => {
+            if cursor == 0 {
+                crate::hud::party_menu::ALARM_OFF_HELP.to_string()
+            } else {
+                String::new()
+            }
+        }
         MenuKind::Search => search_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
         MenuKind::ConfigCategories => {
             config_category_help(menu::entry_label(kind, cursor, dynamic)).to_string()
@@ -2088,6 +2095,7 @@ mod tests {
             quantity: 1,
             locked: false,
             unselectable: false,
+            lock_flg: 0,
             charges_remaining: None,
             next_use_vana_ts: None,
             use_delay_end_vana_ts: None,
