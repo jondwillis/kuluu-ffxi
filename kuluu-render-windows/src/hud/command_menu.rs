@@ -199,23 +199,42 @@ pub struct MogHouseMenuAvailable;
 fn project_root_context(
     scene: Option<Res<kuluu_render_core::snapshot::SceneState>>,
     house_menu: Option<Res<MogHouseMenuAvailable>>,
+    status_text: Option<Res<crate::hud::status_text::StatusText>>,
     mut dynamic: ResMut<DynamicMenu>,
 ) {
-    let label = if house_menu.is_some() && scene.is_some_and(|s| s.snapshot.self_in_mog_house()) {
-        "Mog House"
+    let snapshot = scene.as_ref().map(|s| &s.snapshot);
+    let label = if house_menu.is_some() && snapshot.is_some_and(|s| s.self_in_mog_house()) {
+        HOUSE_ROW
     } else {
         "Map"
     };
     if dynamic.root.entries[11] != label {
         dynamic.root.entries[11] = label;
     }
+    let refusal = snapshot
+        .is_some_and(|s| s.self_in_another_mog_house())
+        .then(|| {
+            status_text
+                .and_then(|text| text.help.get(HOUSE_REFUSAL_HELP).map(str::to_owned))
+                .unwrap_or_default()
+        });
+    if dynamic.root.house_refusal != refusal {
+        dynamic.root.house_refusal = refusal;
+    }
 }
+
+const HOUSE_ROW: &str = "Mog House";
+/// Entry of the menu help table that refuses the Mog House row to a visitor.
+const HOUSE_REFUSAL_HELP: u16 = 42;
 
 #[derive(Debug, Clone)]
 pub(crate) struct RootMenuModel {
     entries: Vec<&'static str>,
     config_entries: Vec<&'static str>,
     page_hint: bool,
+    /// The help line of the Mog House row while it is refused, in another
+    /// player's house. Empty without an install.
+    house_refusal: Option<String>,
 }
 
 impl Default for RootMenuModel {
@@ -242,7 +261,13 @@ impl RootMenuModel {
             entries,
             config_entries,
             page_hint: profile == CommandMenuProfile::Enhanced,
+            house_refusal: None,
         }
+    }
+
+    /// The refusal help when `label` is the Mog House row of a visitor.
+    pub(crate) fn house_refusal(&self, label: &str) -> Option<&str> {
+        self.house_refusal.as_deref().filter(|_| label == HOUSE_ROW)
     }
 
     /// The reference help bar never draws a page-key hint, so only the enhanced profile does.
@@ -334,6 +359,41 @@ mod tests {
     use super::*;
     use crate::hud::menu::{entry_count, entry_label, DynamicMenuAction, DynamicMenuRow};
     use kuluu_render_ui::input_mode::{MenuKind, MenuStack};
+
+    #[test]
+    fn the_house_row_is_refused_in_another_players_house() {
+        let mut app = App::new();
+        app.init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<MogHouseMenuAvailable>()
+            .add_plugins(CommandMenuModelPlugin {
+                profile: CommandMenuProfile::Baseline,
+            });
+        app.insert_resource(crate::hud::status_text::StatusText {
+            help: crate::hud::status_text::test_table(&[(HOUSE_REFUSAL_HELP, "Refused.")]),
+            ..Default::default()
+        });
+        let snapshot = &mut app
+            .world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot;
+        snapshot.myroom = Some(kuluu_snapshot::MyRoom {
+            model: 1,
+            sub_map: 0,
+        });
+        snapshot.mh_guest = Some(true);
+        app.update();
+        let dynamic = app.world().resource::<DynamicMenu>();
+        assert!(dynamic.root_entry_disabled_at(11));
+        assert_eq!(dynamic.root.house_refusal(HOUSE_ROW), Some("Refused."));
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .mh_guest = Some(false);
+        app.update();
+        let dynamic = app.world().resource::<DynamicMenu>();
+        assert!(!dynamic.root_entry_disabled_at(11));
+        assert_eq!(dynamic.root.house_refusal(HOUSE_ROW), None);
+    }
 
     #[test]
     fn reopening_config_restores_the_last_category_row() {
