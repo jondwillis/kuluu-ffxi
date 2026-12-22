@@ -1,4 +1,5 @@
-// Screen-space lens flare at the sun, drawn over the processed frame.
+// Screen-space lens flare at the sun or the moon, drawn over the processed frame. "Sun" below
+// names the flaring body.
 //
 // A full-screen pass over the processed frame (lens_flare.rs draw_lens_flare). The sun's screen
 // position comes from the render-world view, so the flare cannot lag the camera. The chain
