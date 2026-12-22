@@ -279,9 +279,9 @@ fn flush_raw(out: &mut String, raw: &mut Vec<u8>) {
     }
 }
 
-/// What the receiver of `text` reads after it crosses the wire.
+/// The chat line the receiver of `text` decodes, phrase markers included.
 pub fn as_sent(text: &str) -> String {
-    crate::autotranslate::decode(&encode(text))
+    crate::autotranslate::decode_marked(&encode(text), &crate::autotranslate::FrozenNames)
 }
 
 #[cfg(test)]

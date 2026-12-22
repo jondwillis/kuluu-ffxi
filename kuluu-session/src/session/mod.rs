@@ -3347,7 +3347,8 @@ fn decode_gm_prompt(
     if data.len() < PREFIX || data[0] != MESSAGE_GMPROMPT {
         return None;
     }
-    let mut tokens = gm_prompt_tokens(&decode_chat_text(&data[PREFIX..], names)).into_iter();
+    let text = ffxi_proto::autotranslate::readable(&decode_chat_text(&data[PREFIX..], names));
+    let mut tokens = gm_prompt_tokens(&text).into_iter();
     let title = tokens.next().unwrap_or_default();
     let choices: Vec<String> = tokens.take(GM_PROMPT_MAX_CHOICES).collect();
     Some(
@@ -3424,9 +3425,10 @@ fn report_chat_truncation(text: &str, event_tx: &EventSender) {
     }
 }
 
+/// Chat-log text. Its phrases keep their `ffxi_proto::autotranslate` markers.
 fn decode_chat_text(bytes: &[u8], names: &impl ffxi_proto::autotranslate::NameResolver) -> String {
     let end = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
-    ffxi_proto::autotranslate::decode_with(&bytes[..end], names)
+    ffxi_proto::autotranslate::decode_marked(&bytes[..end], names)
 }
 
 fn trim_nul_string(bytes: &[u8]) -> String {

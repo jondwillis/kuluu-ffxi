@@ -115,7 +115,7 @@ pub(super) fn response(
                 &line.sender,
                 &line.text,
             );
-            serde_json::json!({"seq": seq, "mode": log_mode(line, *own), "text": text, "hidden": hidden})
+            serde_json::json!({"seq": seq, "mode": log_mode(line, *own), "text": ffxi_proto::autotranslate::readable(&text), "hidden": hidden})
         })
         .collect();
     serde_json::json!({"query": "chat_log", "status": "ok", "last": last, "lines": lines})

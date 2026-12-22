@@ -137,7 +137,7 @@ fn render_prose(
     out.push_str(&format_entity_counts(nearby_pcs, nearby_npcs, nearby_mobs));
 
     if let Some(last) = state.chat.last() {
-        let trimmed = trim_chat_text(&last.text, 60);
+        let trimmed = trim_chat_text(&ffxi_proto::autotranslate::readable(&last.text), 60);
         let channel = chat_channel_label(last.channel);
         out.push_str(" Last ");
         out.push_str(channel);

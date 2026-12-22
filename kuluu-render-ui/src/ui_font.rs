@@ -280,6 +280,7 @@ fn needs_folding(ch: char) -> bool {
         || ch == KATAKANA_MIDDLE_DOT
         || FULL_WIDTH_FORMS.contains(&ch)
         || ElementIcon::from_char(ch).is_some()
+        || ffxi_proto::autotranslate::shown_bracket(ch).is_some()
 }
 
 fn push_folded(out: &mut String, ch: char) {
@@ -342,16 +343,14 @@ pub fn drawable_runs(text: &str) -> Vec<TextRun> {
 }
 
 /// `text` as one drawable string, for a consumer that draws it in a single
-/// colour. Each element icon becomes its untinted [`ElementIcon::cell`].
+/// colour. Each element icon becomes its untinted [`ElementIcon::cell`], and
+/// each auto-translate marker its bracket.
 pub fn drawable_text(text: &str) -> std::borrow::Cow<'_, str> {
     if !text.chars().any(needs_folding) {
         return text.into();
     }
-    drawable_runs(text)
-        .iter()
-        .map(TextRun::drawn)
-        .collect::<String>()
-        .into()
+    let drawn: String = drawable_runs(text).iter().map(TextRun::drawn).collect();
+    ffxi_proto::autotranslate::readable(&drawn).into()
 }
 
 /// `text` split at its element icons, whether it still carries the decoded
