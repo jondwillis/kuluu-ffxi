@@ -954,7 +954,10 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(
             Update,
-            combat_stance::track_entity_motion_system
+            (
+                combat_stance::track_entity_motion_system,
+                ffxi_actor_render::feed_event_mouth,
+            )
                 .before(ffxi_actor_render::tick_live_ffxi_actors),
         );
 

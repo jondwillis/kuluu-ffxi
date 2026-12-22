@@ -3298,18 +3298,17 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "scenario": "Event actor name colour set (event opcode 0xAE sub 1): Metalworks event 930",
-   "evidence": "docs/event-ae-sub-effects-paired-implement-b978-w17-20261222.json; artifacts/implement-b978-w17/; ref pin 4cb22de1 baseline; Kuluu main 01f8cb519 (w15 debug build) baseline menus; shared xi-trial; implement-b978-w17 2026-12-22",
-   "reason": "State matches: name_colour 23 to 0 on actors 188, 189, 187 on both. Visible result differs: the reference draws a participant with a white name label, Kuluu draws no label and no model (kuluu-next-f6s0.67.65), and its nameplates do not read name_colour (kuluu-next-f6s0.67.64)."
+   "evidence": "docs/event-actors-draw-mouth-paired-implement-b978-w20-20261222.json; artifacts/implement-b978-w20/; ref pin 4cb22de1 baseline; Kuluu implement-b978-w20 branch build, baseline menus; shared xi-trial; 2026-12-22",
+   "reason": "State matches and both clients now draw the actors. The reference labels actor 188 with the player's name in white; Kuluu has no name for that actor (kuluu-next-f6s0.67.66), and its nameplates do not read name_colour (kuluu-next-f6s0.67.64)."
   },
   {
    "family": "npc",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.63",
-   "reason_class": "needs-fix",
    "identity": "november",
    "scenario": "Event actor motion tag set (event opcode 0xAE subs 3 and 4): Arrapago Reef event 13",
-   "evidence": "docs/event-ae-sub-effects-paired-implement-b978-w17-20261222.json; artifacts/implement-b978-w17/; ref pin 4cb22de1 baseline; Kuluu main 01f8cb519 (w15 debug build) baseline menus; shared xi-trial; implement-b978-w17 2026-12-22",
-   "reason": "State matches: actor 638 kut4, mou4, kut4, mou4 in the same order within 0.9 s. The reference plays slot 4 talk clips named by the tag (kut4, mou4); Kuluu plays no slot 4 clip."
+   "evidence": "docs/event-actors-draw-mouth-paired-implement-b978-w20-20261222.json; artifacts/implement-b978-w20/; ref pin 4cb22de1 baseline; Kuluu implement-b978-w20 branch build, baseline menus; shared xi-trial; 2026-12-22",
+   "reason": "State matches. Actor 638 starts the same slot 4 clips in the same order on both: kut4, kut4, kut4, mou4, mou4, mou4, kut4."
   },
   {
    "family": "npc",
