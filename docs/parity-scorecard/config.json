@@ -3231,31 +3231,28 @@
    "family": "config",
    "identity": "november",
    "bead": "kuluu-next-vxne.23.2",
-   "reason_class": "needs-fix",
-   "status": "different",
-   "evidence": "docs/area-cursor-target-expressions-paired-observations-20261208.json (survey-131d-w415, pin 4cb22de, game 30261102_0 baseline, local server slot 0, 2026-12-08)",
+   "status": "matched",
+   "evidence": "docs/area-cursor-paired-observations-20261222.json; artifacts/implement-1462-w40/s1",
    "scenario": "Config > Misc. 3: Target Expressions ON pulses actors inside the area spell cursor radius; OFF leaves them unchanged",
-   "reason": "Reference model brightness oscillates with Target Expressions ON (self red mean 61 to 84, other PC 101 to 122) and is flat OFF (sd 0.7 and 1.8). Kuluu opens the cursor but shows no oscillation in either state."
+   "reason": "Both pulse the caster and a party member 4.5 yalms away with ON and stay flat with OFF."
   },
   {
    "family": "config",
    "identity": "november",
    "bead": "kuluu-next-vxne.23.2",
-   "reason_class": "needs-fix",
-   "status": "different",
-   "evidence": "docs/area-cursor-target-expressions-paired-observations-20261208.json (survey-131d-w415, pin 4cb22de, game 30261102_0 baseline, local server slot 0, 2026-12-08)",
+   "status": "matched",
+   "evidence": "docs/area-cursor-paired-observations-20261222.json; artifacts/implement-1462-w40/curaga_lift_kuluu.png",
    "scenario": "Area spell cursor draws a blue ground ring at the spell radius around the sub-target (Curaga <stpc>)",
-   "reason": "Reference draws the ring in both Target Expressions states. Kuluu draws no ring."
+   "reason": "Level ring far edge lands on the same screen rows in both clients."
   },
   {
    "family": "config",
    "identity": "november",
    "bead": "kuluu-next-vxne.23.2",
-   "reason_class": "needs-fix",
-   "status": "different",
-   "evidence": "docs/area-cursor-hostile-stnpc-paired-observations-20261208.json (survey-131d-w428, pin 4cb22de, game 30261102_0 baseline, local server slot 0, 2026-12-08)",
+   "status": "matched",
+   "evidence": "docs/area-cursor-paired-observations-20261222.json; artifacts/implement-1462-w40/j_off",
    "scenario": "Area spell cursor on a hostile sub-target (Banishga <stnpc>) draws the blue ground disc and ring in both Target Expressions states",
-   "reason": "Reference draws a translucent blue disc and a ring (line RGB about 82, 85, 205) around the sub-target, ON and OFF. Kuluu opens sub_target but draws nothing."
+   "reason": "Both draw the ring and the looping disc with Target Expressions ON and OFF."
   },
   {
    "family": "config",
@@ -3270,11 +3267,10 @@
    "family": "config",
    "identity": "november",
    "bead": "kuluu-next-vxne.23.2",
-   "reason_class": "needs-fix",
-   "status": "different",
-   "evidence": "docs/area-cursor-hostile-radius-paired-observations-20261208.json (survey-131d-w435, pin 4cb22de, game 30261102_0 baseline, local server slot 0, 2026-12-08)",
+   "status": "matched",
+   "evidence": "docs/area-cursor-paired-observations-20261222.json; artifacts/implement-1462-w40/g_b_kuluu.png",
    "scenario": "Area spell cursor ring radius on a hostile sub-target (Banishga <stnpc>) is about 9 yalms and the disc grows to the ring",
-   "reason": "Reference ring radius lies between 8 and 10.5 yalms (a player 8.0 away is inside, 9.0 on the line, 10.5 outside) and the disc grows to the ring in about 1 s. Kuluu draws no ring or disc at any distance."
+   "reason": "Ring radius comes from the DAT record; the disc regrows from the centre each second in both."
   },
   {
    "family": "config",
@@ -3318,11 +3314,10 @@
    "family": "config",
    "identity": "november",
    "bead": "kuluu-next-vxne.23.2",
-   "status": "different",
-   "evidence": "docs/area-cursor-monster-pulse-paired-observations-20261208.json (survey-131d-w445, pin 4cb22de, game 30261102_0 baseline, local server slot 3, 2026-12-08)",
+   "status": "matched",
+   "evidence": "docs/area-cursor-paired-observations-20261222.json; artifacts/implement-1462-w40/j_on1",
    "scenario": "Config > Misc. 3: Target Expressions ON pulses a monster inside the hostile area cursor radius (Banishga <stnpc>); OFF leaves it unchanged",
-   "reason": "Reference Forest Hare at 6.4 yalms: red range 13.5 ON (periodic, about 4 frames) and 2.7 OFF. Kuluu ON 4.1 and OFF 3.2, a smooth lighting drift with no cycle, and no ring.",
-   "reason_class": "needs-fix"
+   "reason": "Hare pixel brightness swing is 1.86-2.15 in the reference and 1.85 in Kuluu with ON, flat with OFF."
   },
   {
    "family": "config",

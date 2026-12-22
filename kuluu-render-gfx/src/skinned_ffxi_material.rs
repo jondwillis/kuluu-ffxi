@@ -202,6 +202,9 @@ pub struct FfxiInstance {
     /// Multiplier of the body ambient lighting term from a routine colour stage: RGB over 128.
     /// One at rest. It does not scale the diffuse term.
     pub ambient_tint: Vec3,
+    /// How far into an area-cursor pulse the actor is, from 0 to 1. It brightens the lit
+    /// colour toward the pulse gain in the shader. Zero at rest.
+    pub area_pulse: f32,
 }
 
 impl Default for FfxiInstance {
@@ -219,6 +222,7 @@ impl Default for FfxiInstance {
             overlay_colour: Vec4::ZERO,
             overlay_offset: Vec2::ZERO,
             ambient_tint: Vec3::ONE,
+            area_pulse: 0.0,
         }
     }
 }

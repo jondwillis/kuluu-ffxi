@@ -24,6 +24,8 @@ pub struct SpellCatalogEntry<'a> {
     pub base_mp_cost: u16,
     pub cost_restriction_flags: u8,
     pub sort_rank: u16,
+    /// Radius of the circle around the target, when the spell has one.
+    pub area_circle_yalms: Option<u8>,
     pub name: &'a str,
     pub help: &'a str,
 }
@@ -141,6 +143,7 @@ impl OriginalSpellCatalog {
             base_mp_cost: metadata.base_mp_cost,
             cost_restriction_flags: metadata.cost_restriction_flags,
             sort_rank: metadata.sort_rank,
+            area_circle_yalms: metadata.area_circle_yalms(),
             name,
             help,
         })
@@ -327,6 +330,7 @@ mod tests {
                     base_mp_cost: 0,
                     cost_restriction_flags: 0,
                     sort_rank: 0,
+                    area_circle_yalms: None,
                     name,
                     help
                 })

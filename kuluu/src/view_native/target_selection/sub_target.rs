@@ -188,7 +188,8 @@ pub(crate) fn sub_target_open_system(
     let engaged = snap.self_server_status == ffxi_proto::decode::animation::ATTACK;
     let ended = cursor_ended(*seen, (snap.zone_generation, engaged));
     *seen = (snap.zone_generation, engaged);
-    if ended && cursor_is_up(&mode) {
+    let dead = kuluu_render::hud::death_prompt::is_dead(&scene_state);
+    if (ended || dead) && cursor_is_up(&mode) {
         *mode = InputMode::World;
     }
     sync_sub_target_open(&mode, &mut scene_state);

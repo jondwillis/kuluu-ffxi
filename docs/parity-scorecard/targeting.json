@@ -388,11 +388,10 @@
   {
    "family": "targeting",
    "scenario": "/groundtargetst ground cursor for /ma \"Geo-Regen\" <st>",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/config-targeting-paired-observations-20261202.json case B_groundtargetst; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/idx-survey-w35/debug/kuluu sha256 98ed9689 (repo 84bbd676) saved profile with explicit Reference Minimum 30 FPS settings; chars Banktrial (reference) and Readability (Kuluu), West Ronfaure, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w37/",
-   "reason_class": "needs-fix",
-   "reason": "Needs-fix: reference feature absent. Reference cursor moves with the Up and Down arrows along the view axis; Left and Right rotate the camera; Escape cancels. The movement did not depend on /groundtargetst (1, 10, 50 and 100 gave identical trajectories). Kuluu prints '...A command error occurred.' for /ma \"Geo-Regen\" <st>, shows no cursor, and Up pitches the camera.",
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w40/w0_kuluu.png",
+   "reason": "Ring, arrow and Ctrl/Alt moves match; both send the offset from the sub-target in 0x01A.",
    "identity": "november"
   },
   {
@@ -425,12 +424,11 @@
   {
    "family": "targeting",
    "scenario": "Ground-target point: one Ctrl+arrow tap moves the point by increment x 0.02 yalm along camera forward",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-3 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
-   "reason": "Reference moves 0.02/0.2/2.0 yalm at increments 1/10/100. Kuluu has no ground cursor; it shows a sub-target arrow.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w40/w2_kuluu.png",
+   "reason": "One tap moves increment x frame ticks x 0.01 yalm: 4 yalms at 100 and 15 FPS in both; unit tests cover 30 FPS.",
+   "identity": "november"
   },
   {
    "family": "targeting",
@@ -445,22 +443,20 @@
   {
    "family": "targeting",
    "scenario": "Ground-target point: Alt+arrows move the point like Ctrl+arrows; plain arrows change sub-target",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-5, gts-6 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
-   "reason": "Reference Alt+Up moves the point; Kuluu does not move.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w40/w2_kuluu.png",
+   "reason": "Alt+Up moves the point and plain Up sends a zero offset in both.",
+   "identity": "november"
   },
   {
    "family": "targeting",
    "scenario": "Ground-target point: Tab retargets another entity and reseeds the point",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-8 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
-   "reason": "Kuluu Tab keeps self as the target.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w40/w2_kuluu.png",
+   "reason": "Tab then Ctrl+Up sends offset x 4.0 in both.",
+   "identity": "november"
   },
   {
    "family": "targeting",
@@ -485,12 +481,11 @@
   {
    "family": "targeting",
    "scenario": "Ground-target point snaps to sloped ground (Y offset follows terrain)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/solo-gm-targeting-paired-observations-survey-5ef9-w35-20261203.json gts-12; pin 4cb22de, game 30261102_0, baseline, Kuluu debug build, La Theine Plateau xi-trial 2026-12-03; frames under artifacts/survey-5ef9/w35/",
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w40/w2_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference 0x01A offset Y varies with distance on the hillside (+0.61, -1.56, -3.49 at 10, 20, 40 yalm) and stays -0.269 on flat ground. Kuluu has no ground cursor and refuses the cast."
+   "reason": "Height offsets agree within 0.31 yalm (-0.179/-0.168 self, -0.76/-1.07 monster)."
   },
   {
    "family": "targeting",
@@ -515,11 +510,10 @@
   {
    "family": "targeting",
    "scenario": "/groundtargetst typed while the sub-target cursor is open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case gts-7",
-   "reason_class": "needs-fix",
-   "reason": "Reference rejects with text 123 and keeps the cursor; Kuluu opens a command menu, no message, cursor dismissed. Increment unchanged in both.",
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w40/gts7b_kuluu.png",
+   "reason": "Both print the sub-target refusal and keep the cursor.",
    "identity": "november"
   },
   {
@@ -657,13 +651,12 @@
   },
   {
    "scenario": "Ground sub-target cursor for /ma \"Geo-Regen\" <st>: Ctrl+Up and Ctrl+Down move the ground ring",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "reason_class": "needs-fix",
-   "reason": "Reference ring moved with Ctrl+Up and Ctrl+Down. Kuluu now enters sub_target mode for the cast, but draws no ground ring and Ctrl+Up and Ctrl+Down change nothing (input_mode stays sub_target, pitch constant).",
+   "reason": "The ring follows the point in both; Up and Left paired, Down covered by the direction unit test.",
    "family": "targeting",
    "identity": "november",
-   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json"
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w40/w2_kuluu.png"
   },
   {
    "scenario": "Untargeted idle player attacked by a monster: target switches to the attacker (Auto-target ON)",

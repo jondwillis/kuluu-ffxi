@@ -15,6 +15,8 @@ pub(super) fn filter_metadata() -> ffxi_dat::spell_info::SpellStatic {
         primary_icon_selector: 0,
         alternate_icon_selector: 65535,
         preparation_scalar: 0,
+        area_radius_code: 0,
+        area_shape: 0,
         cast_time_ms: 0,
         recast_ms: 0,
     }

@@ -660,11 +660,10 @@ pub(super) fn request_mount(
     }
     let chat_seen = scene.snapshot.chat_base_seq + scene.snapshot.chat.len() as u64;
     let entities = scene.snapshot.entities.clone();
-    let self_pos = scene.snapshot.self_pos.pos;
     let submitted = dispatch_dynamic_menu_action(
         kuluu_render::hud::menu::DynamicMenuAction::Mount { mount_id },
         None,
-        self_pos,
+        kuluu_snapshot::Vec3::default(),
         &entities,
         cmd,
         scene,

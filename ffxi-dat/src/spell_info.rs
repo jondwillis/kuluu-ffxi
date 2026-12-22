@@ -48,6 +48,12 @@ const OFF_SORT_RANK: usize = 62;
 // Literal icon selectors qualified in docs/catalogue-art-bindings-observations.json.
 const OFF_PRIMARY_ICON_SELECTOR: usize = 64;
 const OFF_ALTERNATE_ICON_SELECTOR: usize = 66;
+// Area fields, qualified against the server's `spell_list.radius` values and the
+// reference ring in docs/area-cursor-hostile-radius-paired-observations-20261208.json.
+const OFF_AREA_RADIUS_CODE: usize = 70;
+const OFF_AREA_SHAPE: usize = 71;
+/// Shape word of a circle centred on the target.
+const AREA_SHAPE_CIRCLE: u8 = 1;
 const ROTATE_KEY_BYTES: [usize; 3] = [0x02, 0x0B, 0x0C];
 
 // research/xim SpellListSection.kt MagicType — the client's own cast-animation class,
@@ -120,6 +126,10 @@ pub struct SpellStatic {
     pub alternate_icon_selector: u16,
     /// Literal preparation scalar, separate from the enhanced duration conversion.
     pub preparation_scalar: u8,
+    /// Index into the client's distance table. Zero is no area.
+    pub area_radius_code: u8,
+    /// Area form. Only the circle around the target is qualified.
+    pub area_shape: u8,
     pub cast_time_ms: u32,
     pub recast_ms: u32,
 }
@@ -238,12 +248,30 @@ pub fn parse_spell_table(dat_bytes: &[u8]) -> Result<BTreeMap<u16, SpellStatic>,
                     block[OFF_ALTERNATE_ICON_SELECTOR + 1],
                 ]),
                 preparation_scalar: block[OFF_CAST_TIME],
+                area_radius_code: block[OFF_AREA_RADIUS_CODE],
+                area_shape: block[OFF_AREA_SHAPE],
                 cast_time_ms,
                 recast_ms,
             },
         );
     }
     Ok(table)
+}
+
+impl SpellStatic {
+    /// Radius in yalms of the circle around the target, for the qualified codes.
+    pub fn area_circle_yalms(&self) -> Option<u8> {
+        if self.area_shape != AREA_SHAPE_CIRCLE {
+            return None;
+        }
+        match self.area_radius_code {
+            3 => Some(4),
+            4 => Some(5),
+            8 => Some(10),
+            11 => Some(16),
+            _ => None,
+        }
+    }
 }
 
 /// The retail spell table, keyed by spell id. Empty if the DAT is missing/malformed,
@@ -372,6 +400,39 @@ mod tests {
         out.extend_from_slice(body);
         out.extend(std::iter::repeat_n(0u8, padded_total - total));
         out
+    }
+
+    fn synthetic_static() -> SpellStatic {
+        SpellStatic {
+            magic_type: MagicType::None,
+            base_mp_cost: 0,
+            cost_restriction_flags: 0,
+            required_levels_by_job: [0; 24],
+            job_permission_mask: 0,
+            raw_target_specification: 0,
+            sort_rank: 0,
+            primary_icon_selector: 0,
+            alternate_icon_selector: 0,
+            preparation_scalar: 0,
+            area_radius_code: 0,
+            area_shape: 0,
+            cast_time_ms: 0,
+            recast_ms: 0,
+        }
+    }
+
+    #[test]
+    fn only_a_circle_around_the_target_has_a_radius() {
+        let spell = |area_radius_code, area_shape| SpellStatic {
+            area_radius_code,
+            area_shape,
+            ..synthetic_static()
+        };
+        assert_eq!(spell(8, 1).area_circle_yalms(), Some(10));
+        assert_eq!(spell(11, 1).area_circle_yalms(), Some(16));
+        assert_eq!(spell(3, 1).area_circle_yalms(), Some(4));
+        assert_eq!(spell(4, 3).area_circle_yalms(), None);
+        assert_eq!(spell(0, 0).area_circle_yalms(), None);
     }
 
     #[test]

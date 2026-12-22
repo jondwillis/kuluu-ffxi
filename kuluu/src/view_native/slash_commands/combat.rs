@@ -494,7 +494,7 @@ pub(super) fn parse_weaponskill(ctx: &SlashCtx) -> SlashOutcome {
 /// With a sub-target cursor up, `/attack` and `/lockon` print this refusal in
 /// chat mode 123 and change nothing (reference, docs/combat-attack-spell-aura-paired-observations-20261201.json,
 /// cases attack-second-mob-substarget and lockon).
-fn refuse_with_sub_target(c: &SlashCtx) -> Option<SlashOutcome> {
+pub(super) fn refuse_with_sub_target(c: &SlashCtx) -> Option<SlashOutcome> {
     c.facts.sub_target_open.then(|| {
         SlashOutcome::Feedback(CommandFeedback::ModeLine {
             log_mode: 123,

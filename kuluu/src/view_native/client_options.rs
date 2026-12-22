@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use kuluu_render::area_effect_indicator::AreaEffectDisplay;
+use kuluu_render::area_effect_indicator::{AreaEffectDisplay, TargetExpressions};
 use kuluu_render::audio::AudioMuteState;
 use kuluu_render::hud::config_page::{ConfigKey, ConfigPageId, ConfigPageIdExt};
 use kuluu_render::hud::party_frame::PartyFrameSettings;
@@ -347,6 +347,7 @@ pub struct OptionConsumers<'w> {
     party_frame: Option<ResMut<'w, PartyFrameSettings>>,
     scene: Option<ResMut<'w, SceneState>>,
     area_effect: Option<ResMut<'w, AreaEffectDisplay>>,
+    target_expressions: Option<ResMut<'w, TargetExpressions>>,
 }
 
 impl OptionConsumers<'_> {
@@ -382,6 +383,10 @@ impl OptionConsumers<'_> {
                 .area_effect
                 .as_mut()
                 .map(|display| &mut display.bypass_change_detection().0),
+            Switch::TargetEffects => self
+                .target_expressions
+                .as_mut()
+                .map(|on| &mut on.bypass_change_detection().0),
             _ => None,
         }
     }
@@ -411,6 +416,16 @@ impl OptionConsumers<'_> {
             Switch::PartyTp => {
                 if let Some(frame) = self.party_frame.as_mut() {
                     frame.set_changed();
+                }
+            }
+            Switch::AreaEffect => {
+                if let Some(display) = self.area_effect.as_mut() {
+                    display.set_changed();
+                }
+            }
+            Switch::TargetEffects => {
+                if let Some(on) = self.target_expressions.as_mut() {
+                    on.set_changed();
                 }
             }
             _ => {}

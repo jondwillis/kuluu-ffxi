@@ -77,6 +77,10 @@ struct FfxiLighting {
     fog_range: vec4<f32>,
 };
 
+// Extra brightness per channel at the top of an area-cursor pulse, fitted to the reference
+// pulse (docs/area-cursor-paired-observations-20261222.json).
+const AREA_PULSE_GAIN: vec3<f32> = vec3<f32>(0.85, 0.85, 0.85);
+
 // Mirror of `FfxiSkin` in skinned_ffxi_material.rs. 128 = MAX_JOINTS. One
 // record per live actor in the shared storage buffer, selected via the
 // per-submesh instance record's skin_slot.
@@ -105,6 +109,8 @@ struct FfxiInstance {
     overlay_offset: vec2<f32>,
     // Multiplier of the ambient lighting term from a routine colour stage: RGB over 128.
     ambient_tint: vec3<f32>,
+    // Phase of the area-cursor pulse, 0 at rest.
+    area_pulse: f32,
 };
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<storage, read> skins: array<FfxiSkin>;
@@ -363,6 +369,7 @@ fn shade_body(in: VertexOutput, rec: FfxiInstance) -> BodyShade {
     // flags.w is the target-strobe glow: an additive highlight pulsed onto the
     // currently-selected actor (driven by target_strobe.rs). 0 for everything else.
     let highlight = vec3<f32>(max(rec.flags.w, 0.0));
+    let pulse = vec3<f32>(1.0) + saturate(rec.area_pulse) * AREA_PULSE_GAIN;
     var texel = vec4<f32>(1.0);
     if (has_texture) {
         texel = textureSample(base_tex, base_samp, in.uv);
@@ -400,7 +407,7 @@ fn shade_body(in: VertexOutput, rec: FfxiInstance) -> BodyShade {
         let albedo = texel.rgb * in.color.rgb * rec.tint.rgb;
         let irr = skins[si].lighting.ambient.rgb
             + scene_light(si, n, in.world_position, 0.3, shadow_scale, receive_shadows, in.clip_position.xy);
-        let rgb = albedo * (irr * EXPOSURE + vec3<f32>(AMBIENT_FLOOR));
+        let rgb = albedo * (irr * EXPOSURE + vec3<f32>(AMBIENT_FLOOR)) * pulse;
         let colour = vec4<f32>(rgb + highlight + arrival_light, presented_alpha(rec));
         return BodyShade(apply_distance_fog(colour, in.world_position, skins[si].lighting.fog_range), kept);
     }
@@ -420,7 +427,7 @@ fn shade_body(in: VertexOutput, rec: FfxiInstance) -> BodyShade {
         );
     }
     // The stage runs on the gamma-encoded texel, as zone_ffxi.wesl's chain does.
-    let rgb = decode_srgb(saturate(D3D_MODULATE_2X * lit * encode_srgb(texel.rgb) * rec.tint.rgb));
+    let rgb = decode_srgb(saturate(D3D_MODULATE_2X * lit * encode_srgb(texel.rgb) * rec.tint.rgb * pulse));
     let colour = vec4<f32>(rgb + highlight + arrival_light, presented_alpha(rec));
     return BodyShade(apply_distance_fog(colour, in.world_position, skins[si].lighting.fog_range), kept);
 }
