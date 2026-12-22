@@ -116,7 +116,7 @@ pub fn sun_direction(hour: f32) -> Vec3 {
 ///
 /// The reference moon stays in the x/y plane opposite the untilted sun, whatever the phase.
 /// The disc follows the same path.
-pub(crate) fn moon_direction(hour: f32) -> Vec3 {
+pub fn moon_direction(hour: f32) -> Vec3 {
     -sun_direction(hour)
 }
 

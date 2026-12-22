@@ -370,6 +370,7 @@ impl SessionState {
             | AgentEvent::PartyMemberLowHp { .. }
             | AgentEvent::EngagedBy { .. }
             | AgentEvent::TellReceived { .. }
+            | AgentEvent::PartyCallCue { .. }
             | AgentEvent::SceneSummary { .. }
             | AgentEvent::ActionStarted { .. }
             | AgentEvent::EntityEmoted { .. }

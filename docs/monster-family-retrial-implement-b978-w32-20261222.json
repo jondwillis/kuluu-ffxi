@@ -1,0 +1,48 @@
+{
+ "bead": "kuluu-next-w7r7",
+ "actor": "implement-b978-w32",
+ "date": "2026-12-22",
+ "identity": "Kuluu 44dd5a8e4 (kuluu-main14), reference pin 4cb22de1, game 30261102_0; local slot 3, synmob (synthetic provider, not LSB-produced behaviour); both clients --timing",
+ "method": "Paired live legs. !synmob hold M, both clients 3 yalms beside the spawn point, one frame pair; then !synmob M attacking, two frames, setHP(0), frames at 2 s and 7 s; per-actor motion_trace on both. Plate and body timing: scripts/synmob_death_batch.py for 2745, 1336, 2291, 2292, 2293, 2413, 2796 (all pass, plate ends at 19.3 s). 763, 764, 769: trace of 80 s or more shows btl0 only on both. 2466: zone 36, !synmob hold, then addEnmity and setHP(0); both clients draw the body and clips idl0 only.",
+ "limits": "Kuluu frames show a target arrow because the mob attacks the Kuluu character. No speck is visible in either client for 52, 1336, 2291, 2292, 2293, 2796 and 3500; where the speck is in frame (1316, 2271, 2448) both draw it.",
+ "frames": "artifacts/implement-b978-w32/frames",
+ "traces": "artifacts/implement-b978-w32/traces",
+ "matched": [
+  "1074 death",
+  "2453",
+  "2786",
+  "1388",
+  "2745 death",
+  "763",
+  "769",
+  "1293",
+  "52",
+  "1316",
+  "1336",
+  "2291",
+  "2292",
+  "2293",
+  "2413",
+  "2422",
+  "2448",
+  "2796",
+  "3500",
+  "2271",
+  "2805"
+ ],
+ "differs_shadow_only": [
+  "1074",
+  "1243",
+  "1268",
+  "2332",
+  "2466",
+  "2673",
+  "2678",
+  "2745",
+  "450",
+  "764"
+ ],
+ "differs_other": {
+  "2404": "Re-check 2026-12-22: the mandala, orbs, colours and glow match. Kuluu still draws dark blade-like slivers across the ring (idle and attack frames) that the reference does not draw."
+ }
+}

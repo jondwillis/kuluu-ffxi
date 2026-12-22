@@ -1,6 +1,7 @@
 //! Target selection input mapping, request application, and lifecycle cleanup.
 
 use bevy::prelude::*;
+use kuluu_render::hud::chat_panel::DismissLogRow;
 use kuluu_render::hud::party_frame;
 use kuluu_render::{Action, InputMode, LastTalkTarget, LockOn, OperatorCamera, SceneState, Target};
 use kuluu_snapshot::ReactorGoal;
@@ -26,6 +27,7 @@ pub(crate) fn map_target_input_system(
     world_claim: Res<WorldInputClaim>,
     mut last_talk: Option<ResMut<LastTalkTarget>>,
     mut requests: MessageWriter<TargetRequest>,
+    mut dismiss_log: MessageWriter<DismissLogRow>,
 ) {
     if !matches!(*mode, InputMode::World)
         || world_claim.claimed_this_frame()
@@ -45,6 +47,9 @@ pub(crate) fn map_target_input_system(
 
     if !target_pinned && just(Action::ClearTarget) {
         requests.write(TargetRequest::Clear);
+        if target.id.is_none() {
+            dismiss_log.write(DismissLogRow);
+        }
     }
 
     let tab = just(Action::CycleTarget);

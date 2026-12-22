@@ -734,10 +734,14 @@ pub(super) fn select_motion(
             .then_some(*current_clip)
             .flatten()
             .filter(|&(held, held_battle)| {
-                !inputs.dead
-                    && (inputs.moving || inputs.engage_state.is_battle_idle())
-                    && is_gait_clip(held)
-                    && usable(&sets.matches(held_battle, held))
+                // A model with no death clip fails the corpse pick at death too, so the gait
+                // it dies in plays on (docs/death-held-gait-implement-b978-w29-20261222.json).
+                let keeps = if inputs.dead {
+                    !inputs.ships_death_routine
+                } else {
+                    inputs.moving || inputs.engage_state.is_battle_idle()
+                };
+                keeps && is_gait_clip(held) && usable(&sets.matches(held_battle, held))
             });
 
     // Terminal fallback: even the lowest tier resolved to nothing, so fall back to the idle family
@@ -746,7 +750,8 @@ pub(super) fn select_motion(
     // the frozen-mob signature CLIP_WARN reports.
     let (id, is_idle, tier) = match (chosen, held_gait) {
         (Some(c), _) => c,
-        (None, Some((held, _))) => (held, false, PoseTier::Locomotion),
+        // The reference plays a corpse's held gait at the authored rate, as it plays an idle.
+        (None, Some((held, _))) => (held, inputs.dead, PoseTier::Locomotion),
         (None, None) => {
             let fallback = fallback_idle_id(inputs, |id| usable(&resolve(id)));
             clip_warn_once(
@@ -773,7 +778,7 @@ pub(super) fn select_motion(
         engage_overlay,
         one_shot_rest,
         fishing,
-        holds_gait: held_gait.is_some() && !inputs.moving,
+        holds_gait: held_gait.is_some() && !inputs.moving && !inputs.dead,
     }
 }
 

@@ -2641,6 +2641,7 @@ impl SessionState {
             | AgentEvent::PartyMemberLowHp { .. }
             | AgentEvent::EngagedBy { .. }
             | AgentEvent::TellReceived { .. }
+            | AgentEvent::PartyCallCue { .. }
             | AgentEvent::SceneSummary { .. }
             | AgentEvent::ActionStarted { .. }
             | AgentEvent::EntityEmoted { .. }
@@ -3529,6 +3530,12 @@ pub enum AgentEvent {
     TellReceived {
         from: String,
         text: String,
+    },
+
+    /// A received party line's call token; see
+    /// [`kuluu_snapshot::party_call_variant`].
+    PartyCallCue {
+        variant: u8,
     },
 
     Reconnected {

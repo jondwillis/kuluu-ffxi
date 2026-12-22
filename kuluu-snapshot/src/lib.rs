@@ -264,14 +264,40 @@ pub use self_chat::*;
 // v168: ViewerEvent::GmTellPrompt - an s2c 0x017 kind 0x0C prompt; DialogState lost custom_menu.
 // v169: SceneSnapshot.quest_log - the current and completed quest bits (s2c 0x056).
 // v170: SceneSnapshot.mission_log - the current and completed mission values (s2c 0x056).
-// v171: SceneSnapshot.chocobet - the Chocobet odds board and entrant card (s2c 0x073/0x074).
-pub const PROTOCOL_VERSION: u32 = 171;
+// v171: ViewerEvent::PartyCallCue - the call sound of a party chat line.
+// v172: SceneSnapshot.chocobet - the Chocobet odds board and entrant card (s2c 0x073/0x074).
+pub const PROTOCOL_VERSION: u32 = 172;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
 /// reserves label width for the widest string inside the same bound, so the two
 /// cannot drift into a countdown nothing has room to draw.
 pub const MAX_STATUS_TIMER_SECS: u32 = 100 * 3600;
+
+/// The highest `<callN>` number that names a sound.
+pub const PARTY_CALL_MAX_VARIANT: u8 = 21;
+
+/// The sound variant of the first call token in a party chat line: `<call>` and
+/// `<call0>` are 0, `<callN>` is N up to [`PARTY_CALL_MAX_VARIANT`]. `<scall>`
+/// and `<ncall>` forms are equal to `<call>` ones. The token stays in the text.
+pub fn party_call_variant(text: &str) -> Option<u8> {
+    text.split('<').skip(1).find_map(|rest| {
+        let (token, _) = rest.split_once('>')?;
+        let number = token
+            .strip_prefix(['s', 'n'])
+            .unwrap_or(token)
+            .strip_prefix("call")?;
+        if number.is_empty() {
+            return Some(0);
+        }
+        let canonical = number.bytes().all(|b| b.is_ascii_digit())
+            && (number == "0" || !number.starts_with('0'));
+        number
+            .parse()
+            .ok()
+            .filter(|n| canonical && *n <= PARTY_CALL_MAX_VARIANT)
+    })
+}
 
 /// Legacy server-declared hide-name flag; overhead labels use their own presentation policy.
 pub const NAMEVIS_HIDE_NAME: u8 = 0x08;
@@ -4372,6 +4398,7 @@ pub enum GmTellOutcome {
     SlotsFull,
 }
 
+/// Postcard writes a variant as its position, so add new variants at the end.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum ViewerEvent {
     ZoneChanged {
@@ -4666,6 +4693,11 @@ pub enum ViewerEvent {
     },
     /// A multiple-choice prompt for the GM tell window (s2c 0x017 kind 0x0C).
     GmTellPrompt(GmTellPrompt),
+    /// A party chat line from another player carried a call token.
+    /// `variant` is [`party_call_variant`]'s answer.
+    PartyCallCue {
+        variant: u8,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -5694,7 +5726,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 171;
+        const VERSION: u32 = 172;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -6180,6 +6212,7 @@ mod tests {
             "storage_access",
             "self_vitals_ready",
             "spells_known_received",
+            "chocobet",
             "command_data_received",
             "job_traits_known",
             "received_self_server_status",
@@ -6365,7 +6398,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
@@ -6999,5 +7032,33 @@ mod unity_info_tests {
         values.points[1] = None;
         assert!(values.standing(2, true).is_none());
         assert!(values.standing(2, false).is_some());
+    }
+}
+
+#[cfg(test)]
+mod party_call_tests {
+    use super::party_call_variant;
+
+    #[test]
+    fn call_tokens_name_their_variant() {
+        for (text, expected) in [
+            ("<call>", Some(0)),
+            ("pull <call0> now", Some(0)),
+            ("<call1>", Some(1)),
+            ("<call21>", Some(21)),
+            ("<scall>", Some(0)),
+            ("<scall7>", Some(7)),
+            ("<ncall>", Some(0)),
+            ("<ncall21>", Some(21)),
+            ("<call22>", None),
+            ("<call01>", None),
+            ("<call+1>", None),
+            ("<callx>", None),
+            ("<recall>", None),
+            ("call5", None),
+            ("<t> then <call5>", Some(5)),
+        ] {
+            assert_eq!(party_call_variant(text), expected, "{text}");
+        }
     }
 }
