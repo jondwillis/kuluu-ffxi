@@ -29,7 +29,10 @@ impl ZoneNameResolver {
         let names = root
             .and_then(ffxi_dat::zone_short_names::read_zone_names)
             .unwrap_or_default();
-        Self::from_names(names, fallback)
+        let areas = root
+            .map(ffxi_dat::zone_short_names::read_area_names)
+            .unwrap_or_default();
+        Self::from_names(fill_unnamed(names, areas), fallback)
     }
 
     /// The resolver over an already-read name table.
@@ -52,6 +55,20 @@ impl ZoneNameResolver {
                 .or_else(|| fallback(zone))
         })
     }
+}
+
+/// `names` with each unnamed entry taken from `areas`, the table that also
+/// names zones above 255 ("Escha - Zi'Tah").
+fn fill_unnamed(mut names: Vec<String>, areas: Vec<String>) -> Vec<String> {
+    if areas.len() > names.len() {
+        names.resize(areas.len(), String::new());
+    }
+    for (name, area) in names.iter_mut().zip(areas) {
+        if matches!(name.trim(), "" | "none" | "unknown") {
+            *name = area;
+        }
+    }
+    names
 }
 
 #[cfg(test)]

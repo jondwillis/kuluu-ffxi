@@ -24,6 +24,9 @@ pub struct MapMarker {
     pub zone: u16,
     /// The sub-zone id of the zone map that holds the marker.
     pub sub_map: u8,
+    /// The bit of the marker's category in the registration mask block. It
+    /// equals `id` only for Home Points.
+    pub registration_bit: u8,
     /// World X and Z.
     pub position: [f32; 2],
 }
@@ -67,11 +70,19 @@ impl MapMarkerTable {
                     category: word(2),
                     zone: word(4),
                     sub_map: entry[6],
+                    registration_bit: entry[7],
                     position: [coordinate(8), coordinate(12)],
                 });
             }
         }
         Some(Self { markers })
+    }
+
+    /// Every marker placed on one map, in file order.
+    pub fn in_map(&self, zone: u16, sub_map: u8) -> impl Iterator<Item = &MapMarker> + '_ {
+        self.markers
+            .iter()
+            .filter(move |marker| marker.zone == zone && marker.sub_map == sub_map)
     }
 
     pub fn find(&self, category: u16, id: u16) -> Option<&MapMarker> {
@@ -102,7 +113,7 @@ mod tests {
         entry.extend(id.to_le_bytes());
         entry.extend(category.to_le_bytes());
         entry.extend(zone.to_le_bytes());
-        entry.extend([sub_map, 0]);
+        entry.extend([sub_map, id as u8]);
         entry.extend(x.to_le_bytes());
         entry.extend(z.to_le_bytes());
         entry.resize(ENTRY_LEN, 0);
@@ -124,6 +135,7 @@ mod tests {
         assert!((first.position[1] + 66.454).abs() < 1e-3);
         assert_eq!(table.on_map(0, 238, 1).count(), 1);
         assert!(table.find(1, 0).is_none());
+        assert_eq!(table.find(0, 17).map(|m| m.registration_bit), Some(17));
     }
 
     #[test]

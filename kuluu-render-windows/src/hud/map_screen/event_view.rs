@@ -23,6 +23,7 @@ impl MapScreenState {
         };
         self.mode = MapSubMode::Markers;
         self.marker_page = 1;
+        self.party_page = None;
         self.cursor = 0;
         self.event_view = true;
     }

@@ -10,7 +10,7 @@ mod placed_marker;
 mod route_chart;
 mod self_marker;
 use crate::hud::style::pt;
-use list_name::list_name;
+pub(crate) use list_name::list_name;
 pub(super) use marker_menu::update_map_marker_menu;
 use marker_menu::{spawn_page_arrows, spawn_slot_menu};
 pub use marker_menu::{MapPageArrow, MapSlotMenuRoot};
@@ -70,28 +70,32 @@ impl MapScreenPresentationPlugin {
 
 impl Plugin for MapScreenPresentationPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(self.spawn_schedule, spawn_map_screen)
-            .add_systems(
-                Update,
-                (
-                    load_viewed_map.after(MapRouteChartSet),
-                    update_map_view.after(load_viewed_map),
-                    update_map_screen_image.after(update_map_view),
-                    update_map_screen_markers
-                        .after(crate::hud::widescan_tracking::WideScanTrackingSet)
-                        .after(MapRouteChartSet),
-                    update_map_widescan_dots.after(update_map_view),
-                    update_map_placed_markers.after(update_map_view),
-                    update_map_self_marker.after(MapRouteChartSet),
-                    animate_map_self_marker,
-                    update_map_panel,
-                    update_map_marker_menu,
-                    update_map_side_menu.after(MapRouteChartSet),
-                    update_map_route_chart_layers.after(MapRouteChartSet),
-                    publish_stop_tracking_prompt,
-                    update_map_no_map_stamp.after(crate::minimap::retail::MapOwnershipSet),
-                ),
-            );
+        app.add_plugins((
+            crate::hud::map_party_markers::MapPartyMarkerPlugin,
+            crate::hud::map_teleport_markers::MapTeleportMarkerPlugin,
+        ))
+        .add_systems(self.spawn_schedule, spawn_map_screen)
+        .add_systems(
+            Update,
+            (
+                load_viewed_map.after(MapRouteChartSet),
+                update_map_view.after(load_viewed_map),
+                update_map_screen_image.after(update_map_view),
+                update_map_screen_markers
+                    .after(crate::hud::widescan_tracking::WideScanTrackingSet)
+                    .after(MapRouteChartSet),
+                update_map_widescan_dots.after(update_map_view),
+                update_map_placed_markers.after(update_map_view),
+                update_map_self_marker.after(MapRouteChartSet),
+                animate_map_self_marker,
+                update_map_panel,
+                update_map_marker_menu,
+                update_map_side_menu.after(MapRouteChartSet),
+                update_map_route_chart_layers.after(MapRouteChartSet),
+                publish_stop_tracking_prompt,
+                update_map_no_map_stamp.after(crate::minimap::retail::MapOwnershipSet),
+            ),
+        );
     }
 }
 
@@ -356,6 +360,10 @@ pub struct MapScreenState {
     pub map_cursor: Option<Vec2>,
     /// The Markers page the slot list shows.
     pub marker_page: usize,
+    /// The party page the Markers list shows; `None` shows `marker_page`.
+    pub party_page: Option<usize>,
+    /// Party members held by the open-time snapshot.
+    pub party_rows: usize,
     /// The slot list cursor, parked while the command menu owns `cursor`.
     /// The reference keeps it when the list closes.
     pub marker_cursor: usize,
@@ -942,6 +950,7 @@ fn panel_rows(
     snap: &SceneSnapshot,
     slots: &[Option<&MapMarker>],
     catalog: &ChangeMapCatalog,
+    party: &[crate::hud::map_party_markers::PartyPin],
 ) -> Vec<PanelRow> {
     let cursor = state.cursor;
     match state.mode {
@@ -975,6 +984,18 @@ fn panel_rows(
                     color: r.color,
                     is_cursor: i == cursor,
                     slot_icon: None,
+                })
+                .collect()
+        }
+        MapSubMode::Markers if state.party_page.is_some() => {
+            crate::hud::map_party_markers::party_page_rows(party, state)
+                .into_iter()
+                .map(|row| PanelRow {
+                    text: row.name,
+                    detail: String::new(),
+                    color: theme::TEXT,
+                    is_cursor: row.is_cursor,
+                    slot_icon: row.icon,
                 })
                 .collect()
         }
@@ -1516,6 +1537,11 @@ pub(crate) fn update_map_screen_markers(
     // The Map draws the player as its own bead and wedge (`MapSelfMarker`).
     let mut filters = *markers.filters;
     filters.set(overlay::MarkerCategory::SelfMarker, false);
+    // Party members come from the open-time snapshot (`map_party_markers`).
+    // The entity radar keeps its live dots.
+    if !filters.is_visible(overlay::MarkerCategory::Pc) {
+        filters.set(overlay::MarkerCategory::Party, false);
+    }
     let ctx = MarkerContext::new(
         &scene_state,
         &table,
@@ -1825,6 +1851,7 @@ pub(super) fn update_map_panel(
     scene_state: Res<SceneState>,
     map_markers: Res<MapMarkers>,
     catalog: Res<ChangeMapCatalog>,
+    party: Res<crate::hud::map_party_markers::MapPartySnapshot>,
     mut panel_root_q: Query<(&mut Node, &mut HudPlace, &mut MenuList), With<MapPanelRoot>>,
     mut title_q: Query<&mut Text, (With<MapPanelTitle>, Without<MapGridLabel>)>,
     mut grid_anchor_q: Query<&mut Node, (With<MapGridAnchor>, Without<MapPanelRoot>)>,
@@ -1836,7 +1863,7 @@ pub(super) fn update_map_panel(
     let want = shown.then(|| {
         let zone = map_state.displayed_zone(snap.zone_id).unwrap_or(0);
         let slots = map_markers.listed(zone, map_state.event_view);
-        let rows = panel_rows(&map_state, snap, &slots, &catalog);
+        let rows = panel_rows(&map_state, snap, &slots, &catalog, &party.pins);
         let visible = visible_rows(map_state.mode);
         panel_list(
             &map_state,
@@ -1947,6 +1974,7 @@ mod tests {
             &SceneSnapshot::default(),
             &by_zone.slots(0),
             &ChangeMapCatalog::default(),
+            &[],
         )
     }
 
@@ -2347,7 +2375,7 @@ mod tests {
             ..Default::default()
         };
         let snap = SceneSnapshot::default();
-        let rows = panel_rows(&state, &snap, &[], &ChangeMapCatalog::default());
+        let rows = panel_rows(&state, &snap, &[], &ChangeMapCatalog::default(), &[]);
         assert_eq!(rows.len(), 3);
         assert_eq!(rows[0].text, "Markers");
         assert!(rows[1].is_cursor, "cursor on Wide Scan");
@@ -2530,6 +2558,7 @@ mod tests {
                 .init_resource::<ViewedMap>()
                 .init_resource::<MapScreenDots>()
                 .init_resource::<MapMarkers>()
+                .init_resource::<crate::hud::map_party_markers::MapPartySnapshot>()
                 .init_resource::<ChangeMapCatalog>();
             app.world_mut().run_system_once(spawn_map_screen).unwrap();
             app
