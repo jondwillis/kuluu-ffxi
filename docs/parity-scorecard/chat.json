@@ -1020,7 +1020,7 @@
   },
   {
    "family": "chat",
-   "scenario": "Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, still ON after off, OFF under team 5 (synthetic provider, not LSB-produced behaviour)",
+   "scenario": "Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, OFF after off, literal under team 5 (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.13",
    "evidence": "artifacts/implement-b978-w38/tokens/chat-lines.json; docs/trial-goldens/conflict-chat-tokens-f6s0-27-2-13.json (paired 2026-12-22, synthetic provider (not LSB-produced behaviour), local server, reference baseline profile, Kuluu build 72ef5535d)",
