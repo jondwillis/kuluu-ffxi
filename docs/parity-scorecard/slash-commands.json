@@ -2348,12 +2348,11 @@
   {
    "family": "slash-commands",
    "scenario": "/target <me> selects self",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.75",
-   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json T10a deviation note (survey-4ce9-w10 2026-12-03, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; frames artifacts/survey-4ce9-w10/)",
-   "reason": "Reference '/target <me>' selects self; Kuluu does not retarget (targeting by own name works).",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/gap-731-header-icon-paired-observations-20261203.json T10a; artifacts/survey-4ce9-w10/ref/bobe-T10a-R.png; artifacts/implement-3471-w238/target_me_kuluu.png; kuluu-next-1yjl.75",
+   "reason": "Kuluu-only live check on a local slot, branch implement-3471-w238: typed /target <me> moved the target id from null to the own char id 8 and the Target window opened on Shadenative, as the stored reference frame T10a shows for the own name. Frame artifacts/implement-3471-w238/target_me_kuluu.png. Unit test target_me_selects_the_player.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
