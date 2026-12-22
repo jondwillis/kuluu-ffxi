@@ -6599,12 +6599,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 3 Elvaan M: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6621,12 +6621,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 8 Galka: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6643,12 +6643,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 1 Hume M: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6803,48 +6803,48 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a sword: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a great axe: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a staff: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a bow: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6861,12 +6861,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 2 Hume F: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6883,12 +6883,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 4 Elvaan F: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6905,12 +6905,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 5 Tarutaru M: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6927,24 +6927,24 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 6 Tarutaru F: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 7 Mithra: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -7036,72 +7036,72 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a hand to hand: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a dagger: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a polearm: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a katana: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a club: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Tarutaru F (gear): model draw and combat clips (repeat of race 6) (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -9267,36 +9267,36 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Monster weapon look great sword (Hume M): model, idle and melee clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Monster weapon look great katana (Hume M): model, idle and melee clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Monster weapon look scythe (Hume M): model, idle and melee clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json",
-   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
