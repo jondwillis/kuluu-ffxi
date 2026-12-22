@@ -295,9 +295,9 @@
    "scenario": "Targeted emotes (/wave <t>): text names the target and the character turns",
    "status": "different",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A4",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A4 | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/p90a_sheet.png, artifacts/implement-b978-w12/twa_sheet.png",
    "identity": "november",
-   "reason": "2026-12-02 w46 from a perpendicular heading: the reference performer turns toward the target in its own view (server rotation unchanged); Kuluu's performer does not turn. Supersedes 'no turn observed in either'.",
+   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Observer now keeps the performer heading, but the performer's own view still does not turn toward the target; reference turns locally. Fix in scheduler_runtime.rs (dispatch_entity_emoted, queue_turns_from_stages).",
    "reason_class": "needs-fix"
   },
   {
@@ -415,9 +415,9 @@
    "scenario": "Emote text variants: /point direction, /aim without a ranged weapon, /jobemote with no argument",
    "status": "different",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case emotes; frames artifacts/survey-8409-e/cases/emo-r-point, emo-k-point, emo-r-aim, emo-k-aim, emo-r-jobemote, emo-k-jobemote (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case emotes; frames artifacts/survey-8409-e/cases/emo-r-point, emo-k-point, emo-r-aim, emo-k-aim, emo-r-jobemote, emo-k-jobemote (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/aimnw_sheet.png",
    "identity": "november",
-   "reason": "Reference '/point' prints 'points east.' or 'points south.' by facing; Kuluu 'points.'. Reference '/aim' with no ranged weapon prints 'Failed to execute command.' on sender and observer; Kuluu 'X readies his weapon.'. Reference bare '/jobemote' prints '...A command error occurred.'; Kuluu prints nothing. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): /jobemote now prints '...A command error occurred.' like the reference; /point still prints 'points.' with no direction and /aim without a ranged weapon still prints 'readies his weapon.'.",
+   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): /point now prints all eight compass directions and bare /jobemote prints the command error, both as the reference. Only /aim without a ranged weapon differs. Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
    "reason_class": "needs-fix"
   },
   {
@@ -1125,11 +1125,9 @@
   {
    "family": "communication",
    "scenario": "Observer view of a targeted emote from a perpendicular heading: performer heading",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A4",
-   "reason_class": "needs-fix",
-   "reason": "Reference observer keeps the remote performer at its server heading for /point <t> and /wave <t>; Kuluu observer turns the remote performer toward the target and keeps it turned.",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A4 | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/p90pt_sheet.png, artifacts/implement-b978-w12/p90w_sheet.png",
    "identity": "november"
   },
   {
@@ -1137,9 +1135,9 @@
    "scenario": "Local avatar race: a character whose server look race is Tarutaru (5) draws as that race on its own client",
    "status": "different",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/two-client-social-assist-cde-20261202.json#cases.emote_motion_galka; artifacts/survey-social3 (ref 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35/debug/kuluu sha a1077cedd42f, xi-trial, Bastok Markets 235)",
+   "evidence": "docs/two-client-social-assist-cde-20261202.json#cases.emote_motion_galka; artifacts/survey-social3 (ref 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35/debug/kuluu sha a1077cedd42f, xi-trial, Bastok Markets 235) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/r5B_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws the local avatar Hume-sized with server race 5; the reference tracks the same character as a distinct entity. Reference own-view of a race-5 character was not captured; fixture pairs tp4 (Galka) and tp6 (Tarutaru) can supply it. survey-emote1 2026-12-02: race 6 and 8 characters draw correctly in Kuluu (see the matched row for those races), so the defect may be specific to race 5; the reference race 5 own view is still uncaptured.",
+   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Kuluu now draws a race-5 character as Tarutaru in its own view. Not paired: the reference own view of race 5 is still not captured.",
    "identity": "november"
   },
   {
@@ -1402,8 +1400,8 @@
    "scenario": "Observer view of a no-argument /aim by a reference Galka performer: reference no motion and a local error, Kuluu observer arm motion",
    "status": "different",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
-   "reason": "The reference performer's /aim prints 'Failed to execute command.' and the reference observer shows no motion. The Kuluu observer shows arm motion at 1 to 4 s in that window; its cause is not isolated (the previous emote was a no-motion /jobemote). Treated as a difference until a re-trial isolates it.",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/aimnw_sheet.png",
+   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Cause isolated. Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -1430,8 +1428,8 @@
    "scenario": "Observer motion of a received no-argument /aim from a reference Galka performer without a ranged weapon: reference none, Kuluu plays the aim arm pose",
    "status": "different",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/aim-observer-residual-am1-paired-observations-20261203.json (survey-19ec-am1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial Bastok Mines, reference Galka Trialdr performer, Kuluu Trialgk and reference Trialgr observers)",
-   "reason": "The Kuluu arm motion is a received emote: entity_emoted id 96 starts it, two sends 15 s apart each repeat it for about 4 s, and the idle control and /doubt show none. The reference observer gets the same 0x05A packet and draws no motion. Kuluu should refuse the aim emote when the reference refuses it.",
+   "evidence": "docs/aim-observer-residual-am1-paired-observations-20261203.json (survey-19ec-am1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial Bastok Mines, reference Galka Trialdr performer, Kuluu Trialgk and reference Trialgr observers) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/aimnw_sheet.png",
+   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -1440,8 +1438,8 @@
    "scenario": "Observer chat line for a received no-argument /aim without a ranged weapon: reference 'Failed to execute command.', Kuluu 'readies his weapon.'",
    "status": "different",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/aim-observer-residual-am1-paired-observations-20261203.json (survey-19ec-am1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial Bastok Mines, reference Galka Trialdr performer, Kuluu Trialgk and reference Trialgr observers)",
-   "reason": "Three sends: the reference observer prints 'Failed to execute command.' (mode 121) each time and no emote line; the Kuluu observer prints 'Trialdr readies his weapon.' each time.",
+   "evidence": "docs/aim-observer-residual-am1-paired-observations-20261203.json (survey-19ec-am1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial Bastok Mines, reference Galka Trialdr performer, Kuluu Trialgk and reference Trialgr observers) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/aimnw_sheet.png",
+   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -1459,8 +1457,8 @@
    "scenario": "Observer motion for a received /aim from a performer with a bow and ammo: reference draws a bow-aim pose with the bow prop, Kuluu raises an arm without a drawn bow",
    "status": "different",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/aim-observer-reference-observer-w1-paired-observations-20261203.json (survey-social-w1, ref 4cb22de baseline, game 30261102_0, xi-trial Bastok Mines; Kuluu half from docs/two-client-social-paired-observations-20261203-w28.json case a)",
-   "reason": "Reference observer shows a drawn bow held out for about 2 s (cap_c2, cap_c4b obs frames). The Kuluu observer plays emote 96 with the bow item id as param and shows a raised, extended arm without a visible drawn bow (w28 m_a1c.png).",
+   "evidence": "docs/aim-observer-reference-observer-w1-paired-observations-20261203.json (survey-social-w1, ref 4cb22de baseline, game 30261102_0, xi-trial Bastok Mines; Kuluu half from docs/two-client-social-paired-observations-20261203-w28.json case a) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/aimbow_sheet.png, artifacts/implement-b978-w12/aimbow2_sheet.png",
+   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): With shortbow and wooden arrows, the Kuluu observer draws the aim pose with no bow prop in the hands; reference draws the bow.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -1469,8 +1467,8 @@
    "scenario": "Observer /aim refusal depends only on the performer's ranged weapon and ammo, not the observer's: reference prints 'Failed to execute command.' and draws nothing with the observer wearing bow and ammo; Kuluu draws the aim pose and prints 'readies his weapon.'",
    "status": "different",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/aim-observer-reference-observer-w1-paired-observations-20261203.json (survey-social-w1, ref 4cb22de baseline, game 30261102_0, xi-trial Bastok Mines; Kuluu half from docs/two-client-social-paired-observations-20261203-w28.json case a)",
-   "reason": "Reference c1, c3 and c5 give the failure line and no motion for a performer without bow or without ammo, with or without an observer bow. Kuluu observer plays emote 96 in every combination (w28 a0-a2).",
+   "evidence": "docs/aim-observer-reference-observer-w1-paired-observations-20261203.json (survey-social-w1, ref 4cb22de baseline, game 30261102_0, xi-trial Bastok Mines; Kuluu half from docs/two-client-social-paired-observations-20261203-w28.json case a) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/aimnw_sheet.png, artifacts/implement-b978-w12/aimbow_sheet.png",
+   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
