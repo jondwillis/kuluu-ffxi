@@ -7119,16 +7119,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7.133",
+   "bead": "kuluu-next-w7r7.136",
    "identity": "november",
    "scenario": "Player-race look chasing the player 8 yalms away (race 6 gear and Hume M with hand to hand, dagger, polearm, katana, club): walk and run locomotion (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/race-chase-retrial-implement-b978-w25-20261222.json | artifacts/implement-b978-w25/chase, chase2 (Kuluu e8bfbe25f, reference pin 4cb22de1 game 30261102_0, synthetic provider synmob race mobs, Cirdas 270, paired motion_trace --timing)",
-   "reason": "Paired 8-yalm chase, all six looks: both start wlk0 first. The reference then runs (idl0, then run0 on top) until btl0. Kuluu starts run0, then idl0 about 0.1 s later replaces it and holds while the mob closes.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.133"
-   ]
+   "evidence": "docs/npc-arrival-placement-implement-b978-w30-20261222.json | artifacts/implement-b978-w30/a1, a2, a3 (Kuluu eceb225c8, reference pin 4cb22de1 game 30261102_0, synthetic provider synmob race mobs, Cirdas 270, paired motion_trace --timing)",
+   "reason": "Walk then run now shows on the approach in both clients for all six looks. The turn idl0 comes before run0 as in the reference for five looks; with dagger, and in some legs of others, Kuluu plays it after arrival, because a standing packet came 60 to 100 ms before the first move packet.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
