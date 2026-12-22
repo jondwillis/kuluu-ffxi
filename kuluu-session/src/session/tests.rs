@@ -12385,3 +12385,20 @@ fn a_dynamic_0x00e_wire_name_keeps_its_underscore() {
         Some("Zone Table Name")
     );
 }
+
+#[test]
+fn aim_without_a_usable_ranged_weapon_is_refused() {
+    let motion = |mes_num, param| ffxi_proto::decode::MotionMes {
+        cas_unique_no: 1,
+        tar_unique_no: 0,
+        cas_act_index: 1,
+        tar_act_index: 0,
+        mes_num,
+        param,
+        mode: ffxi_proto::map::emote::mode::ALL,
+        faith: Default::default(),
+    };
+    assert!(refused_emote(&motion(96, 65535)));
+    assert!(!refused_emote(&motion(96, 17174)), "a bow and ammunition");
+    assert!(!refused_emote(&motion(43, 65535)), "only /aim is refused");
+}
