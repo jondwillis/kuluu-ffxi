@@ -1003,11 +1003,43 @@ fn event_speech_with_a_log_mode_logs_as_that_game_message() {
     );
     assert_eq!(line.text, "Your  will be consumed.");
     dialog.log_mode = None;
+    dialog.npc_name = None;
     emit_event_speech_to_chat(&tx, &dialog, &items);
     let Ok(AgentEvent::ChatLine { line }) = rx.try_recv() else {
         panic!("the speech logs a chat line");
     };
     assert_eq!(line.channel, ChatChannel::Say);
+}
+
+#[test]
+fn event_speech_with_a_speaker_logs_as_prefixed_mode_152() {
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+    let items = crate::event_dialog::ItemWording::default();
+    let mut dialog = crate::state::DialogState {
+        prompt: Some("Good tidings to you.".into()),
+        npc_name: Some("Andreine".into()),
+        ..Default::default()
+    };
+    emit_event_speech_to_chat(&tx, &dialog, &items);
+    let Ok(AgentEvent::ChatLine { line }) = rx.try_recv() else {
+        panic!("the speech logs a chat line");
+    };
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(152)
+        }
+    );
+    assert_eq!(line.text, "Andreine : Good tidings to you.");
+    assert!(rx.try_recv().is_err(), "one visible line");
+
+    dialog.npc_name = Some(String::new());
+    emit_event_speech_to_chat(&tx, &dialog, &items);
+    let Ok(AgentEvent::ChatLine { line }) = rx.try_recv() else {
+        panic!("the speech logs a chat line");
+    };
+    assert_eq!(line.channel, ChatChannel::Say);
+    assert_eq!(line.text, "Good tidings to you.");
 }
 
 #[test]
