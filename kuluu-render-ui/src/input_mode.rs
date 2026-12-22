@@ -1,6 +1,7 @@
 use std::collections::VecDeque;
 
 use bevy::prelude::Resource;
+use ffxi_proto::assist_channel::AssistModeration;
 
 #[derive(Resource, Debug, Clone, Default)]
 pub enum InputMode {
@@ -1217,6 +1218,31 @@ pub struct PassiveCursorState {
 
     /// A Link row the key handler chose that the Link menu owner carries out.
     pub link_action: Option<LinkAction>,
+
+    /// What the open Link menu's line is, taken with its speaker.
+    pub link_line: LinkLine,
+
+    /// The moderation question open over the Link menu. Its owner opens it;
+    /// the key handler moves the choice and answers it.
+    pub link_confirm: Option<LinkConfirm>,
+}
+
+/// The facts of the line the Link menu opened on that its moderation rows are
+/// enabled by.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct LinkLine {
+    /// Another player's Assist line.
+    pub assist_received: bool,
+    /// Its speaker carries a rank icon.
+    pub ranked: bool,
+}
+
+/// A yes-or-no question about a moderation request.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LinkConfirm {
+    pub action: AssistModeration,
+    /// The cursor is on Yes. It starts on No.
+    pub yes: bool,
 }
 
 /// A player name held by value, so the passive cursor state stays `Copy`.
@@ -1254,6 +1280,11 @@ pub enum LinkAction {
     CancelRequest,
     /// Name search for the speaker.
     Search,
+    /// Warn Player, Thumbs Up or Mute Player was chosen; its owner opens the
+    /// question when the row is enabled.
+    Moderate(AssistModeration),
+    /// The moderation question was answered Yes.
+    SendModeration(AssistModeration),
 }
 
 impl PassiveCursorState {
@@ -1268,6 +1299,8 @@ impl PassiveCursorState {
             link_row: 0,
             link_speaker: None,
             link_action: None,
+            link_line: LinkLine::default(),
+            link_confirm: None,
         }
     }
 
@@ -1282,6 +1315,8 @@ impl PassiveCursorState {
             link_row: 0,
             link_speaker: None,
             link_action: None,
+            link_line: LinkLine::default(),
+            link_confirm: None,
         }
     }
 }

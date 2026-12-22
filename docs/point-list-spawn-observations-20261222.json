@@ -47,7 +47,9 @@
       "0x6A child (refreshed by sec3 0x46): frame rotation = the parent element's Euler rotation, then the inverse view rotation. The points stay in the screen plane for any caster heading.",
       "Both: origin = the parent element's world point; position scale = parent generator position scale x parent element scale on all three axes. The refresh runs once per parent update.",
       "The refresh always uses the default Euler order, also for a parent with setup bit 0x200.",
-      "The quad is separate: a screen billboard child stays screen-facing and takes no rotation from the frame."
+      "The quad is separate: a screen billboard child stays screen-facing and takes no rotation from the frame.",
+      "A child that also carries 0x45 adds the parent's local position to its own base and spread, in the frame above (docs/particle-child-parent-copy-track-seed-contracts-20261220.md, 0x45 in detail).",
+      "A live child element is drawn with the frame of the previous 30 Hz tick (screen_billboard_roll.child_frame_lag)."
     ],
     "provenance": [
       "creation VA 0x1004EE4A",
@@ -162,9 +164,15 @@
       }
     },
     "open": [
-      "The first emission of a 0x6A child happens before the first refresh and uses camera matrix +0xC10 with the parent frame; Kuluu uses the refresh rule for it.",
-      "A 0x53 or 0x6A child that also carries 0x45 adds the parent's local position in the reference; Kuluu places it at the parent. Both agree when the parent's local position is zero, as in Clarion Call."
-    ]
+      "The first emission of a 0x6A child happens before the first refresh and uses camera matrix +0xC10 with the parent frame; Kuluu uses the refresh rule for it."
+    ],
+    "paired_after": {
+      "date": "2026-12-22",
+      "evidence": "artifacts/implement-b978-w36/children/",
+      "Shell III mah2 (0x6A of mah3)": "4 children, parent ages 4 to 74: largest difference 0.022 yalm at equal parent age, 0.000 at rest",
+      "Blaze Spikes g001 (0x53 of g007, birth frame)": "53 bursts of 3, parent ages 0 to 54: largest difference 0.012 yalm",
+      "casting hand gn23 (0x44 + 0x45 of gn21)": "elements stay at their birth x and z in both clients and only fall"
+    }
   },
   "rotation_track": {
     "rule": "Rotation tracks (sec2 0x24-0x26 with sec3 0x12-0x14) hold half turns: angle = pi x fmod(sample, 2), brought into [-pi, pi]. The element's spawn angle divided by pi replaces key 0.",

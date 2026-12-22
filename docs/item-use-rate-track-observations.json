@@ -1,7 +1,8 @@
 {
   "schema_version": 1,
   "beads": [
-    "kuluu-next-f6s0.38.2"
+    "kuluu-next-f6s0.38.2",
+    "kuluu-next-dwfc.16"
   ],
   "reason_class": "needs-fix",
   "scope": "Potion4942 kir0 section1 opcode4 activation, local clock, linear sampling and emission controls. Identified original binary and installed data research only.",
@@ -400,5 +401,22 @@
       "The interval minimum formula is qualified to ordinary representable inputs; arbitrary huge inverse rates may lose high bits before the unsigned clamp.",
       "Static width evidence alone does not qualify larger item curves or all floating-point boundary cases."
     ]
+  },
+  "unscheduled_generators": {
+    "date": "2026-12-22",
+    "observer": "implement-b978-w36",
+    "rule": "The rate record does nothing while normalized age is 0. Normalized age is 0 for the whole life of a generator with window 0. Such a generator keeps its authored period and count.",
+    "provenance": [
+      "normalized age VA 0x10049713-0x10049759",
+      "skip at 0 VA 0x10049A10-0x10049A1F"
+    ],
+    "who": "Only a scheduled stage gives a clone a window. A child clone (sec2 0x44, 0x53, 0x6A) and an auto-run generator keep the source window, which is 0 in all 1021 shipped generators with a rate record.",
+    "scheduled": "A stage outside an item task graph follows the same rate_contract, with its authored duration as the window.",
+    "readings": {
+      "Shell III yur0 (0x6A child of yur1, authored period 4, y0gn 50 per second)": "reference element ages 0, 4, 8 .. 36 from the first burst to the last",
+      "Protect III pik3 (stage 90, authored period 8, p3gn 30 per second)": "reference element ages 4, 6, 10, 12, 16, 18, 22, 24, 28: interval 2, period 3, in 2-frame ticks",
+      "Shell III pik3 (p3gn 50 per second)": "reference element ages 2, 4, 6 .. 26: interval 1, period 2"
+    },
+    "kuluu_before": "Kuluu applied the track to child clones over the parent element's life, and emitted every interval frames instead of every interval plus 1."
   }
 }

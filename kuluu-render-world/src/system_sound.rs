@@ -3,7 +3,7 @@
 
 mod party_call;
 
-pub use party_call::ChatCallAudioPlugin;
+pub use party_call::{CallTagPlugin, CallTagReceived, CallTagSet, ChatCallAudioPlugin};
 
 use bevy::prelude::*;
 

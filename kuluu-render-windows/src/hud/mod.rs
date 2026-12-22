@@ -67,6 +67,7 @@ pub mod key_item_detail;
 pub mod key_item_window;
 #[cfg(test)]
 mod layout_features_tests;
+pub mod rank_icon;
 pub use kuluu_render_ui::ui_layout as layout;
 pub mod link_menu;
 pub mod linkshell;

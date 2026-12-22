@@ -1,8 +1,6 @@
 //! The rumble generator component and its camera-distance falloff, spawned by the particle
 //! generator and consumed by `rumble::update_rumble_system`.
 
-use bevy::ecs::message::MessageWriter;
-use bevy::input::gamepad::{Gamepad, GamepadRumbleRequest};
 use bevy::prelude::*;
 use ffxi_dat::particle_gen::{KeyFrameTrack, RumbleScale};
 
@@ -42,7 +40,6 @@ pub struct RumbleSource {
     /// Seconds of source life elapsed, counted in whole 60 Hz ticks per rendered frame.
     pub age_secs: f32,
     pub duration_secs: f32,
-    pub was_active: bool,
 }
 
 impl RumbleSource {
@@ -62,7 +59,6 @@ impl RumbleSource {
             scale_rule: None,
             age_secs: 0.0,
             duration_secs: (life_frames / ROUTINE_FPS).max(1.0 / ROUTINE_FPS),
-            was_active: false,
         }
     }
 
@@ -89,19 +85,5 @@ impl RumbleSource {
     /// The camera shake request, or `None` for a source with no camera factor.
     pub fn shake_request(&self, strength: f32) -> Option<f32> {
         (self.camera_factor != 0.0).then_some(strength * self.camera_factor)
-    }
-
-    pub fn stop(
-        &mut self,
-        pads: &Query<Entity, With<Gamepad>>,
-        requests: &mut MessageWriter<GamepadRumbleRequest>,
-    ) {
-        if !self.was_active {
-            return;
-        }
-        for pad in pads.iter() {
-            requests.write(GamepadRumbleRequest::Stop { gamepad: pad });
-        }
-        self.was_active = false;
     }
 }

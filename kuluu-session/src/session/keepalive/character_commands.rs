@@ -321,6 +321,27 @@ impl Keepalive<'_> {
                     request,
                 );
             }
+            AgentCommand::AssistModeration { action, name } => {
+                let header = build_subpacket_header(
+                    ffxi_proto::assist_channel::C2S_MODERATE,
+                    (ffxi_proto::assist_channel::SUBPACKET_LEN / 4) as u16,
+                    self.sub_seq,
+                );
+                let payload = ffxi_proto::assist_channel::encode_subpacket(header, action, &name);
+                tracing::info!(kind = action.kind(), name, "assist moderation send (0x0B7)");
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "assist moderation send failed");
+                }
+            }
             AgentCommand::BlacklistEdit {
                 op,
                 name,
