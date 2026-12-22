@@ -1,0 +1,18 @@
+{
+ "name": "event-ae-name-colour-zone237-cs930-w17",
+ "specs": [
+  "event_actors[index=187].name_colour",
+  "event_actors[index=188].name_colour",
+  "event_actors[index=189].name_colour"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "implement-b978-w17, after cs930",
+ "recorded_at": 1797926806,
+ "ref": {
+  "event_actors[index=187].name_colour": 0,
+  "event_actors[index=188].name_colour": 0,
+  "event_actors[index=189].name_colour": 0
+ },
+ "ref_missing": []
+}

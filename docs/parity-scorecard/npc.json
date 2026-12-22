@@ -3285,32 +3285,31 @@
   {
    "family": "npc",
    "scenario": "Event actor link set and cleared (event opcode 0xAE subs 5 and 6): Celennia Memorial Library event 7",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.67.20",
-   "evidence": "docs/event-opcode-witness-paired-survey-131d-w360-20261208.json; ref pin 4cb22de1 baseline; Kuluu main 07392add8 baseline menus; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-131d-w360 2026-12-08",
-   "reason_class": "needs-fix",
-   "reason": "Reference actor 32 reads link_index 15 from +21 s to +31 s of the scene, then null. Kuluu does not model the link (reference-only observation).",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.18",
+   "evidence": "docs/event-ae-sub-effects-paired-implement-b978-w17-20261222.json; artifacts/implement-b978-w17/; ref pin 4cb22de1 baseline; Kuluu main 01f8cb519 (w15 debug build) baseline menus; shared xi-trial; implement-b978-w17 2026-12-22",
+   "reason": "Actor 32 link_index reads null, 15 from about 30.3 to 42.0 s (Kuluu 30.9 to 42.3 s), then null on both, in two runs. Actor 32 plays aa70 in frame step with actor 15's ad00 in the window on both. Golden event-ae-link-zone284-cs7-idx32-w17.",
    "identity": "november"
   },
   {
    "family": "npc",
    "status": "different",
-   "bead": "kuluu-next-f6s0.67.20",
+   "bead": "kuluu-next-f6s0.67.64",
    "reason_class": "needs-fix",
    "identity": "november",
    "scenario": "Event actor name colour set (event opcode 0xAE sub 1): Metalworks event 930",
-   "evidence": "docs/event-opcode-witness-paired-survey-131d-w362-20261208.json; ref pin 4cb22de1 baseline; Kuluu main 1f6c6ceab baseline menus; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-131d-w362 2026-12-08",
-   "reason": "Reference actors 185, 186 and 187 read name_colour 23 then 0 at +2 s, +27 s and +49 s of the scene. Kuluu does not model the name colour (reference-only observation)."
+   "evidence": "docs/event-ae-sub-effects-paired-implement-b978-w17-20261222.json; artifacts/implement-b978-w17/; ref pin 4cb22de1 baseline; Kuluu main 01f8cb519 (w15 debug build) baseline menus; shared xi-trial; implement-b978-w17 2026-12-22",
+   "reason": "State matches: name_colour 23 to 0 on actors 188, 189, 187 on both. Visible result differs: the reference draws a participant with a white name label, Kuluu draws no label and no model (kuluu-next-f6s0.67.65), and its nameplates do not read name_colour (kuluu-next-f6s0.67.64)."
   },
   {
    "family": "npc",
    "status": "different",
-   "bead": "kuluu-next-f6s0.67.20",
+   "bead": "kuluu-next-f6s0.67.63",
    "reason_class": "needs-fix",
    "identity": "november",
    "scenario": "Event actor motion tag set (event opcode 0xAE subs 3 and 4): Arrapago Reef event 13",
-   "evidence": "docs/event-opcode-witness-paired-survey-131d-w362-20261208.json; ref pin 4cb22de1 baseline; Kuluu main 1f6c6ceab baseline menus; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-131d-w362 2026-12-08",
-   "reason": "Reference actor 638 reads motion_tag mou4, kut4 at +16 s, mou4 at +63 s, kut4 at +84 s, mou4 at +85 s. Kuluu does not model the motion tag (reference-only observation)."
+   "evidence": "docs/event-ae-sub-effects-paired-implement-b978-w17-20261222.json; artifacts/implement-b978-w17/; ref pin 4cb22de1 baseline; Kuluu main 01f8cb519 (w15 debug build) baseline menus; shared xi-trial; implement-b978-w17 2026-12-22",
+   "reason": "State matches: actor 638 kut4, mou4, kut4, mou4 in the same order within 0.9 s. The reference plays slot 4 talk clips named by the tag (kut4, mou4); Kuluu plays no slot 4 clip."
   },
   {
    "family": "npc",
