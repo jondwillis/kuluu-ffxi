@@ -61,6 +61,7 @@ impl Plugin for PickingPlugin {
                 Update,
                 (
                     click_to_target_system,
+                    right_drag_clears_target_system,
                     update_hovered_entity_system.in_set(kuluu_render_core::schedule_sets::PointerSet::Hover),
                     sync_entity_hitboxes
                         .after(kuluu_render_actors::npc_presentation_motion::NpcPresentationMotionSet::Apply)
@@ -392,6 +393,30 @@ pub enum ClickResolution {
     Ignored,
 }
 
+/// The reference drops the selected target once a right-button drag starts to turn the camera
+/// (kuluu-next-lg9.11). A short right release never becomes a drag, so it keeps the target and
+/// opens Commands as a click. An engage lock keeps its target.
+pub fn right_drag_clears_target_system(
+    pointer: Res<crate::mouse::MousePointer>,
+    scene: Res<kuluu_render_core::snapshot::SceneState>,
+    lock_on: Res<kuluu_render_core::lock_on::LockOn>,
+    mut target: ResMut<Target>,
+    mut was_dragging: Local<bool>,
+) {
+    let dragging = pointer.right && pointer.right_dragged;
+    let engaged = matches!(
+        scene.snapshot.current_goal,
+        Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
+    );
+    let locked = kuluu_render_core::lock_on::suppresses_retarget(engaged, &lock_on);
+    if dragging && !std::mem::replace(&mut *was_dragging, true) && !locked {
+        target.id = None;
+    }
+    if !dragging {
+        *was_dragging = false;
+    }
+}
+
 /// Self identity comes from the table's self slot, not a per-entity
 /// comparison against a snapshot field.
 pub fn click_to_target_system(
@@ -503,6 +528,34 @@ mod tests {
     use bevy::camera::NormalizedRenderTarget;
     use bevy::ecs::system::RunSystemOnce;
     use bevy::picking::pointer::Location;
+
+    #[test]
+    fn a_right_drag_clears_the_target_once_and_a_short_press_keeps_it() {
+        use crate::mouse::MousePointer;
+        let mut app = App::new();
+        app.insert_resource(MousePointer::default())
+            .init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<kuluu_render_core::lock_on::LockOn>()
+            .insert_resource(Target { id: Some(9) })
+            .add_systems(Update, right_drag_clears_target_system);
+        app.world_mut().resource_mut::<MousePointer>().right = true;
+        app.update();
+        assert_eq!(
+            app.world().resource::<Target>().id,
+            Some(9),
+            "a press alone keeps it"
+        );
+        app.world_mut().resource_mut::<MousePointer>().right_dragged = true;
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, None);
+        app.world_mut().resource_mut::<Target>().id = Some(4);
+        app.update();
+        assert_eq!(
+            app.world().resource::<Target>().id,
+            Some(4),
+            "only the engage edge clears"
+        );
+    }
 
     #[test]
     fn a_hit_on_a_mount_actor_selects_its_rider() {

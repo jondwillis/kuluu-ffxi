@@ -1,7 +1,7 @@
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::ecs::message::MessageCursor;
-use bevy::picking::events::PointerPress;
+use bevy::picking::events::{PointerClick, PointerPress};
 use bevy::picking::hover::Hovered;
 use bevy::picking::pointer::{PointerAction, PointerId, PointerInput};
 use bevy::picking::Pickable;
@@ -1714,6 +1714,8 @@ pub(crate) fn item_row_mouse_hover_system(
     }
 }
 
+/// Using an item waits for the release. The reference only moves the cursor to a pressed row,
+/// and a press that drags off the row onto the open world does nothing.
 pub(crate) fn item_row_mouse_click_system(
     mode: Res<InputMode>,
     viewport: Res<ItemListViewport>,
@@ -1723,10 +1725,10 @@ pub(crate) fn item_row_mouse_click_system(
     active_bag: Res<ItemScreenContainer>,
     rows: Query<&ItemListRow>,
     mut out: MessageWriter<MenuRowActivated>,
-    mut presses: MessageReader<PointerPress>,
+    mut clicks: MessageReader<PointerClick>,
     parents: Query<&ChildOf>,
 ) {
-    let pressed_rows = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let pressed_rows = super::primary_clicked_rows(&mut clicks, &rows, &parents);
     let Some(screen_mode) = item_screen_mode(&mode) else {
         return;
     };

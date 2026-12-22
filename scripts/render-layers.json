@@ -102,6 +102,7 @@
   "lens_flare": "world",
   "light_clustering": "gfx",
   "list_cursor": "ui",
+  "pointer_marks": "ui",
   "local_mount_view_visibility": "world",
   "lock_on": "core",
   "logout_flow": "core",
