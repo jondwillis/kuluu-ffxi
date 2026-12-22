@@ -107,7 +107,8 @@ impl Plugin for ChatPanelPlugin {
         #[cfg(not(target_arch = "wasm32"))]
         app.add_message::<kuluu_render_core::audio_state::SfxEvent>();
         crate::hud::icon_cell::add_icon_cells(app);
-        app.init_resource::<ActiveChatTab>()
+        app.add_message::<DismissLogRow>()
+            .init_resource::<ActiveChatTab>()
             .init_resource::<ChatLogSettings>()
             .init_resource::<ChatAutoSwitch>()
             .init_resource::<ChatUnread>()
@@ -138,6 +139,7 @@ impl Plugin for ChatPanelPlugin {
                         .before(update_chat_tab_visuals_system),
                     update_chat_tab_visuals_system,
                     apply_chat_layout.before(update_chat_panel),
+                    dismiss_log_rows.before(update_chat_panel),
                     update_chat_panel.in_set(kuluu_render_core::schedule_sets::ChatFeedSet::Sink),
                     (
                         super::speaker_panel::follow_speaker_holds,
@@ -167,6 +169,28 @@ impl ZoneEntry {
             generation: snapshot.zone_generation,
             zone_id: snapshot.zone_id?,
         })
+    }
+}
+
+/// The player dismissed the log: a cancel press in the world with no target to
+/// clear. The reference then hid the oldest shown line at once and the next one
+/// an idle interval later; a press that cleared a target hid none
+/// (docs/chat-log-escape-observations-20261222.json).
+#[derive(Message, Debug, Clone, Copy, Default)]
+pub struct DismissLogRow;
+
+fn dismiss_log_rows(
+    mut presses: MessageReader<DismissLogRow>,
+    time: Res<Time>,
+    mut panels: Query<(&ChatPanel, &mut ChatPanelDecay)>,
+) {
+    if presses.read().count() == 0 {
+        return;
+    }
+    for (panel, mut decay) in &mut panels {
+        if panel.kind == ChatKind::Social {
+            decay.dismiss_oldest(time.elapsed_secs());
+        }
     }
 }
 
@@ -261,6 +285,14 @@ impl ChatPanelDecay {
         if self.seen_zone_entry != Some(entry) {
             self.seen_zone_entry = Some(entry);
             self.hold(cap, now);
+        }
+    }
+
+    /// Makes the next idle hide due now. A panel without reactive sizing keeps
+    /// every row.
+    pub fn dismiss_oldest(&mut self, now: f32) {
+        if self.window.reactive {
+            self.next_drop_secs = now;
         }
     }
 
@@ -4332,6 +4364,25 @@ mod tests {
 
     /// The oldest row goes 5.1 s after the last line and then every 5.1 s;
     /// each removal takes 0.3 s; zero rows hides the log (kuluu-next-g54).
+    #[test]
+    fn a_dismissal_hides_the_oldest_line_and_restarts_the_interval() {
+        let mut decay = ChatPanelDecay::default();
+        decay.window.reactive = true;
+        decay.lines_arrived(4, false, 8, 0.0);
+        decay.tick(8, 1.0, 0.0, |_| 1);
+        assert_eq!(decay.shown_rows, 4);
+        decay.dismiss_oldest(1.0);
+        decay.tick(8, 1.0, 0.0, |_| 1);
+        assert_eq!(decay.shown_rows, 3);
+        decay.tick(8, 1.1, 0.0, |_| 1);
+        assert_eq!(decay.shown_rows, 3);
+
+        decay.window.reactive = false;
+        decay.dismiss_oldest(2.0);
+        decay.tick(8, 2.0, 0.0, |_| 1);
+        assert_eq!(decay.shown_rows, 8);
+    }
+
     #[test]
     fn idle_log_drops_one_row_per_interval_until_hidden() {
         let mut decay = ChatPanelDecay::default();
