@@ -9986,8 +9986,8 @@
    "identity": "november",
    "scenario": "NPC skeleton group toum (model 2404): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
    "status": "different",
-   "evidence": "docs/monster-family-npc-sample-b1-survey-8d0c-w53-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w53/kuluu sha256 2a13d95b saved profile, survey-8d0c-w53 2026-12-08, per-actor clip trace scripts/motion_trace.py, idle1 frames | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json",
-   "reason": "Re-check 2026-12-22: the mandala, orbs, colours and glow match. Kuluu still draws dark blade-like slivers across the ring (idle and attack frames) that the reference does not draw.",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m2404.jpg, m2404_wall_patch.png; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Mandala, orbs, colours, glow and melee clips match. In Kuluu a patch of wall with stair-stepped edges draws over the effect: it covers the lower half of the left orb and the tip of the left spike (1280x720 frame about x 60-370, y 265-450), stable across frames and gone with the mob. The reference draws the whole orb and spike over the wall. Engaged at the Bastok Mines wall (!pos 112 1 -70 234).",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.62"
