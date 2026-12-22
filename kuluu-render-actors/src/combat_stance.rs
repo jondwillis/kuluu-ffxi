@@ -797,10 +797,11 @@ pub fn track_entity_motion_system(
         let mut dx = pos.x - prev.last_pos.x;
         let mut dz = pos.z - prev.last_pos.z;
         // An event placement snaps the actor; that step is not travel. The reference starts no
-        // gait clip on a placement (docs/cs955-player-and-move-speed-20261221.json).
+        // gait clip on a placement, the local player's included
+        // (docs/cs955-player-and-move-speed-20261221.json).
         let placements = cutscene.as_ref().map_or(0, |c| c.placement_count(world.id));
         let placed = placements_seen.insert(world.id, placements).unwrap_or(0) != placements;
-        if cutscene_owned && (placed || (dx * dx + dz * dz).sqrt() / dt > EVENT_SNAP_YPS) {
+        if placed || (cutscene_owned && (dx * dx + dz * dz).sqrt() / dt > EVENT_SNAP_YPS) {
             dx = 0.0;
             dz = 0.0;
         }
@@ -3131,6 +3132,15 @@ mod tests {
     }
 
     fn cutscene_sampler_app() -> (App, Entity) {
+        let (mut app, actor) = sampler_app();
+        app.world_mut()
+            .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
+            .touch(9);
+        (app, actor)
+    }
+
+    /// Actor 9 with no cutscene ownership, as the local player stays during an event.
+    fn sampler_app() -> (App, Entity) {
         let mut app = App::new();
         app.init_resource::<Time>()
             .init_resource::<SceneState>()
@@ -3150,9 +3160,6 @@ mod tests {
                 Transform::default(),
             ))
             .id();
-        app.world_mut()
-            .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
-            .touch(9);
         (app, actor)
     }
 
@@ -3183,6 +3190,28 @@ mod tests {
             moving |= step_cutscene_actor(&mut app, actor, 0.05, 1.98);
         }
         assert!(!moving, "a placement must start no walk");
+    }
+
+    // cs 955: the event places the local player 3 yalm away in one frame. The reference starts
+    // no run clip on that step, though the player is not a cutscene-owned actor.
+    #[test]
+    fn an_event_placement_of_an_actor_the_cutscene_does_not_own_is_not_travel() {
+        let (mut app, actor) = sampler_app();
+        step_cutscene_actor(&mut app, actor, 0.05, 0.0);
+        app.world_mut()
+            .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
+            .record_placement(9);
+        let mut moving = step_cutscene_actor(&mut app, actor, 0.05, 3.0);
+        for _ in 0..20 {
+            moving |= step_cutscene_actor(&mut app, actor, 0.05, 3.0);
+        }
+        assert!(!moving, "a placement must start no run");
+        let moved = (1..=20)
+            .any(|frame| step_cutscene_actor(&mut app, actor, 0.05, 3.0 + frame as f32 * 0.25));
+        assert!(
+            moved,
+            "the actor's own travel after the placement still reads as moving"
+        );
     }
 
     // cs 955: the reference starts Amaura's wlk0 0.04 s after her first event step at 1.06

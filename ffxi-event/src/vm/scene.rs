@@ -1072,6 +1072,29 @@ impl EventVm {
         }
     }
 
+    /// Sets the event speed of the actor that `target` names, in MainSpeed units. The target may
+    /// be the executing actor. With no scene, the executing actor is the only context.
+    pub(super) fn set_actor_movement_speed(&mut self, target: ActorLookup, speed: i32) {
+        let Some(scene) = self.scene.as_ref() else {
+            self.set_movement_speed(speed);
+            return;
+        };
+        let Some(actor) = self.reqset_actor(target) else {
+            return;
+        };
+        let state = if actor == ZONE_PLAYER_ACTOR {
+            self.shared_player.clone()
+        } else {
+            scene
+                .scheduler
+                .get()
+                .map(|scheduler| scheduler.lock().unwrap().context(actor))
+        };
+        if let Some(state) = state {
+            state.lock().unwrap().movement.speed = speed;
+        }
+    }
+
     /// The scene actor's current work position, seeded at attach time.
     pub(super) fn actor_work_position(&self) -> Option<EventPosition> {
         self.actor_state.lock().unwrap().movement.position

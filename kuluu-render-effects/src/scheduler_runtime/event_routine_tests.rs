@@ -312,6 +312,33 @@ fn an_event_routine_start_releases_the_earlier_unlimited_hold() {
     assert!(!holds_unlimited(&app, child));
 }
 
+// cs 955: `tlk0` leaves the player holding tl10, and `tlk1` plays tl10 again before tl20. The
+// reference starts tl10 once, so the start of `tlk1` keeps the hold and its clip playing.
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn an_event_routine_whose_first_motion_is_the_held_clip_keeps_it_playing() {
+    let tlk1 = routine(
+        *b"tlk1",
+        vec![
+            marker(0),
+            stage(5, StageKind::Motion, 0x05, HOLD),
+            stage(10, StageKind::Motion, 0x05, RELEASE_MOTION),
+        ],
+        true,
+    );
+    let (mut app, device, child, instances) = motion_app(vec![tlk1]);
+    fire(&mut app, device, instances[0], 0, marker(0));
+    assert!(holds_unlimited(&app, child), "the held clip keeps playing");
+    let actor = app
+        .world()
+        .get::<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>(child)
+        .unwrap();
+    assert_eq!(
+        actor.active_action_clip(),
+        Some(&ffxi_dat::datid::DatId::from_name(&HOLD))
+    );
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
 fn only_an_event_routine_start_releases_the_hold() {

@@ -1663,13 +1663,23 @@ pub fn dispatch_motion_stages(
         // before `stp0` plays its own motion
         // (docs/waypoint-activation-scheduler-observations-20261129.json rule 4). The first stage
         // of a flattened routine is its own start marker.
+        // A routine whose first Motion stage names the held clip keeps it playing: the reference
+        // starts the player's tl10 once in cs 955, though tlk1 asks for it again
+        // (docs/cs955-player-and-move-speed-20261221.json).
         if ev.stage.stage.kind == StageKind::StartRoutineMarker
             && ev.identity.stage_slot == 0
             && event_routine()
         {
+            let first_motion = q_scheds
+                .get(ev.actor)
+                .ok()
+                .and_then(|s| s.first_motion_id(ev.identity.routine_instance))
+                .map(|id| ffxi_dat::datid::DatId::from_name(&id));
             for &child in q_children.get(ev.actor).into_iter().flatten() {
                 if let Ok(mut actor) = q_actors.get_mut(child) {
-                    actor.release_unlimited_motion();
+                    if first_motion.is_none_or(|clip| actor.active_action_clip() != Some(&clip)) {
+                        actor.release_unlimited_motion();
+                    }
                 }
             }
             continue;

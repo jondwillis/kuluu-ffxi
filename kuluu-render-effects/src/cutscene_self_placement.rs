@@ -28,6 +28,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use kuluu_snapshot::{CutsceneActor, CutsceneCue, ViewerEvent};
 
+use kuluu_render_actors::cutscene_actor_state::CutsceneActorState;
 use kuluu_render_actors::scene::TrackedEntities;
 use kuluu_render_core::components::{IsSelf, WorldEntity};
 use kuluu_render_core::entity_table::EntityTable;
@@ -172,6 +173,7 @@ pub struct PlacementSources<'w> {
 pub fn hold_cutscene_self_placement(
     sources: PlacementSources,
     mut placement: ResMut<CutsceneSelfPlacement>,
+    mut actor_state: Option<ResMut<CutsceneActorState>>,
     mut cursor: Local<u64>,
     mut q_self: Query<&mut Transform, With<IsSelf>>,
     q_others: Query<&Transform, (With<WorldEntity>, Without<IsSelf>)>,
@@ -215,6 +217,10 @@ pub fn hold_cutscene_self_placement(
                         crate::scheduler_runtime::event_heading_to_quat(heading),
                         pose,
                     );
+                    // The motion sampler then reads the snap as no travel.
+                    if let (Some(state), Some(id)) = (actor_state.as_mut(), self_id) {
+                        state.record_placement(id);
+                    }
                 }
                 CutsceneCue::ActorFace { actor, heading } if names_local_player(actor, self_id) => {
                     placement.face(crate::scheduler_runtime::event_heading_to_quat(heading));
@@ -365,6 +371,26 @@ mod tests {
             .translation = Vec3::ZERO;
         app.update();
         assert!((translation(&app, me) - want).length() < 1e-5);
+    }
+
+    /// cs 955 places the player at its start. The motion sampler must read that snap as no
+    /// travel, so the place records itself on the actor state under the player's id.
+    #[test]
+    fn an_event_place_marks_the_local_player_as_placed() {
+        let mut app = app();
+        app.init_resource::<CutsceneActorState>();
+        app.world_mut()
+            .resource_mut::<EntityTable>()
+            .set_self_id(Some(SELF_ID));
+        spawn_self(&mut app);
+        place_self(&mut app, -1000, 0);
+        app.update();
+        let state = app.world().resource::<CutsceneActorState>();
+        assert_eq!(state.placement_count(SELF_ID), 1);
+        assert!(
+            !state.is_touched(SELF_ID),
+            "the player's facing stays its own, not the cutscene's"
+        );
     }
 
     #[test]
