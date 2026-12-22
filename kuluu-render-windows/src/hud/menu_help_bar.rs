@@ -2213,6 +2213,8 @@ mod tests {
             link_row: 0,
             link_speaker: None,
             link_action: None,
+            link_line: Default::default(),
+            link_confirm: None,
         }));
 
         app.add_systems(Startup, spawn_menu_help_bar);

@@ -516,6 +516,12 @@ pub struct JobInfoState {
     /// Mastery rank shown on the Profile page; zero when not sent.
     #[serde(default)]
     pub mastery_rank: u8,
+    /// Above 0 when a non-mentor may rate Assist lines; zero when not sent.
+    #[serde(default)]
+    pub can_thumbs_up_mentor: u8,
+    /// The mentor rank behind the Assist rank icon; zero when not sent.
+    #[serde(default)]
+    pub mentor_rank: u8,
 }
 
 impl From<ffxi_proto::decode::JobInfo> for JobInfoState {
@@ -528,6 +534,8 @@ impl From<ffxi_proto::decode::JobInfo> for JobInfoState {
             job_levels: j.job_levels,
             equip_lock_slots: j.equip_lock_slots,
             mastery_rank: j.mastery_rank,
+            can_thumbs_up_mentor: j.can_thumbs_up_mentor,
+            mentor_rank: j.mentor_rank,
         }
     }
 }
@@ -5018,6 +5026,12 @@ pub enum AgentCommand {
         op: ffxi_proto::blacklist::BlacklistOp,
         name: String,
         account_id: u32,
+    },
+
+    /// The Assist channel moderation request c2s 0x0B7 about `name`.
+    AssistModeration {
+        action: ffxi_proto::assist_channel::AssistModeration,
+        name: String,
     },
 
     /// A list view that sends no query, such as the Mute List and Recruit

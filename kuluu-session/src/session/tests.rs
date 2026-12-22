@@ -6947,6 +6947,27 @@ fn item_use_with_nonzero_category_writes_full_u32() {
     );
 }
 
+/// The s2c 0x017 data word of an Assist line is mastery rank then mentor rank.
+#[test]
+fn chat_std_decoder_prefixes_the_assist_rank_icon() {
+    use ffxi_proto::assist_channel::RankIcon;
+    use ffxi_proto::map::chat_kind as k;
+    let decode = |kind: u8, attr: u8, ranks: [u8; 2]| {
+        let mut body = vec![0u8; 4 + 15];
+        body[..4].copy_from_slice(&[kind, attr, ranks[0], ranks[1]]);
+        body[4..9].copy_from_slice(b"Daisy");
+        body.extend_from_slice(b"hi\0");
+        decode_chat_std(&body, &ffxi_proto::autotranslate::FrozenNames)
+            .expect("well-formed body")
+            .sender
+    };
+    let marker = RankIcon::new(2, 6).marker();
+    assert_eq!(decode(k::ASSIST_J, 0, [6, 2]), format!("{marker}Daisy"));
+    assert_eq!(decode(k::ASSIST_E, 1, [6, 2]), format!("[GM]{marker}Daisy"));
+    assert_eq!(decode(k::ASSIST_J, 0, [0, 0]), "Daisy");
+    assert_eq!(decode(k::SAY, 0, [6, 2]), "Daisy");
+}
+
 #[test]
 fn chat_std_decoder_maps_each_channel() {
     use ffxi_proto::map::chat_kind as k;

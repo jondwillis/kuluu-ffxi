@@ -2185,6 +2185,8 @@ mod tests {
             job_levels,
             equip_lock_slots: 0,
             mastery_rank: 0,
+            can_thumbs_up_mentor: 0,
+            mentor_rank: 0,
         }
     }
 
