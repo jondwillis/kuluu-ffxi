@@ -319,9 +319,9 @@
   {
    "family": "instances",
    "scenario": "Ballista: zone 104 results, ceremony, reward and temporary-item texts 7417-7467 and 7494-7508 print the indexed entry (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.2.1",
-   "evidence": "docs/ballista-results-texts-and-scoreboard-allegiance-edges-paired-observations-survey-67d9-p92-20261205.json T1 | local lock server slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e8f33aeeab921031, survey-67d9-p92 2026-12-05",
+   "evidence": "Kuluu 05205052a (binary sha256 3b0aa2baacb4d01a, game 30261102_0, baseline, local slot 0, synthetic provider, not LSB-produced behaviour, implement-1462-w39 2026-12-22): each line equals the stored reference text in docs/ballista-survey-131d-w118-20261205.json raw.params_11_22_33_44, 66 of 66 ids print their own entry (nums 11,22,33,44, not the 5,7 of the earlier trial); artifacts/implement-1462-w39/kuluu-zone-text.json (121 of 121)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints entry N for each of the 66 ids. Kuluu prints another entry for 64: 7417-7426 the 7410 Petra line, 7427-7432 and 7454-7468 the entry three ahead, 7433-7453 the 7449 line, 7494-7508 a neighbouring temporary-item line. Only 7449 and 7505 match."
@@ -355,9 +355,9 @@
   {
    "family": "instances",
    "scenario": "Ballista: zone texts 7417-7467 and 7494-7508 injected with num[0] nonzero: Kuluu prints another message for 53 of 66 ids (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.30",
-   "evidence": "docs/ballista-survey-131d-w118-20261205.json (zone_texts_num_11_22_33_44; single-id check 7417 num[0]=1) (survey-131d-w118, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "evidence": "Kuluu 05205052a (binary sha256 3b0aa2baacb4d01a, game 30261102_0, baseline, local slot 0, synthetic provider, not LSB-produced behaviour, implement-1462-w39 2026-12-22): each line equals the stored reference text in docs/ballista-survey-131d-w118-20261205.json raw.params_11_22_33_44, 66 of 66 ids; artifacts/implement-1462-w39/kuluu-zone-text.json (121 of 121)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints the text of MesNum for every num[]; Kuluu changes the selected message when num[0] is nonzero."
@@ -365,9 +365,9 @@
   {
    "family": "instances",
    "scenario": "Ballista: zone texts 7449, 7451, 7453-7456 with zero parameters: Kuluu prints raw placeholder tokens (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.31",
-   "evidence": "docs/ballista-survey-131d-w118-20261205.json (zone_texts_param_zero.different) (survey-131d-w118, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "evidence": "Kuluu 05205052a (binary sha256 3b0aa2baacb4d01a, game 30261102_0, baseline, local slot 0, synthetic provider, not LSB-produced behaviour, implement-1462-w39 2026-12-22): each line equals the stored reference text in docs/ballista-survey-131d-w118-20261205.json raw.param_zero and docs/ballista-match-survey-131d-w122-20261206.json stage1_single_slot; artifacts/implement-1462-w39/kuluu-zone-text.json (121 of 121)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints 'You scored 0 Petras.' style text; Kuluu prints {Num:4} [Petra/Petras] and {KeyItemArticled:0}."
@@ -375,9 +375,9 @@
   {
    "family": "instances",
    "scenario": "Ballista: temporary-item texts 7496-7498 and 7503-7506 with item parameter 0: Kuluu prints 'a .' where the reference prints empty name and no article (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.31",
-   "evidence": "docs/ballista-survey-131d-w118-20261205.json (zone_texts_param_zero.different) (survey-131d-w118, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "evidence": "Kuluu 05205052a (binary sha256 3b0aa2baacb4d01a, game 30261102_0, baseline, local slot 0, synthetic provider, not LSB-produced behaviour, implement-1462-w39 2026-12-22): each line equals the stored reference text in docs/ballista-survey-131d-w118-20261205.json raw.param_zero and docs/ballista-match-survey-131d-w122-20261206.json stage1_single_slot; artifacts/implement-1462-w39/kuluu-zone-text.json (121 of 121)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference leaves the item slot and article empty; Kuluu prints an article before an empty name."
@@ -385,9 +385,9 @@
   {
    "family": "instances",
    "scenario": "Ballista: choice-menu zone texts 7499, 7501 and 7502 print the choice lines in the reference and the 7500 line in Kuluu (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.32",
-   "evidence": "docs/ballista-survey-131d-w118-20261205.json (zone_texts_param_zero.different) (survey-131d-w118, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "evidence": "Kuluu 05205052a (binary sha256 3b0aa2baacb4d01a, game 30261102_0, baseline, local slot 0, synthetic provider, not LSB-produced behaviour, implement-1462-w39 2026-12-22): each line equals the stored reference text in docs/ballista-survey-131d-w118-20261205.json and docs/ballista-match-survey-131d-w122-20261206.json (7499, 7501, 7502 with zero, single and valid item parameters); artifacts/implement-1462-w39/kuluu-zone-text.json (121 of 121)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu resolves all three ids to 'You throw away the Petra.'; the reference prints the full choice text."
@@ -403,9 +403,9 @@
   {
    "family": "instances",
    "scenario": "Ballista: zone texts 7449, 7503, 7505 and 7506 with one valid and one empty key item or item parameter: Kuluu prints a raw token or 'a .' for the empty slot (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.31",
-   "evidence": "docs/ballista-match-survey-131d-w122-20261206.json (stage1_single_slot) (survey-131d-w122, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "evidence": "Kuluu 05205052a (binary sha256 3b0aa2baacb4d01a, game 30261102_0, baseline, local slot 0, synthetic provider, not LSB-produced behaviour, implement-1462-w39 2026-12-22): each line equals the stored reference text in docs/ballista-survey-131d-w118-20261205.json raw.param_zero and docs/ballista-match-survey-131d-w122-20261206.json stage1_single_slot; artifacts/implement-1462-w39/kuluu-zone-text.json (121 of 121)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints an empty name with no article; Kuluu prints a raw {KeyItemArticled:n} token or an article before an empty item name, and 7505 gains an extra period."
@@ -413,9 +413,9 @@
   {
    "family": "instances",
    "scenario": "Ballista: zone text 7502 exchange list with valid item parameters: reference prints the item on its slot line, Kuluu prints another message (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.32",
-   "evidence": "docs/ballista-match-survey-131d-w122-20261206.json (stage1_single_slot 7502, stage2_valid_vectors 7502) (survey-131d-w122, local slot 0, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "evidence": "Kuluu 05205052a (binary sha256 3b0aa2baacb4d01a, game 30261102_0, baseline, local slot 0, synthetic provider, not LSB-produced behaviour, implement-1462-w39 2026-12-22): each line equals the stored reference text in docs/ballista-survey-131d-w118-20261205.json and docs/ballista-match-survey-131d-w122-20261206.json (7499, 7501, 7502 with zero, single and valid item parameters); artifacts/implement-1462-w39/kuluu-zone-text.json (121 of 121)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints 'Exchange with which item?' and one item per line; Kuluu prints the 7500 text, a placeholder, or a message chosen by num[0]."
