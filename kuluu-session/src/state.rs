@@ -3561,9 +3561,11 @@ pub enum AgentEvent {
     },
 
     /// A received party line's call token; see
-    /// [`kuluu_snapshot::party_call_variant`].
+    /// [`kuluu_snapshot::party_call_token`].
     PartyCallCue {
         variant: u8,
+        kind: kuluu_snapshot::PartyCallKind,
+        sender: String,
     },
 
     Reconnected {
