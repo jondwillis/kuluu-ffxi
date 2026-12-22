@@ -901,12 +901,11 @@
   },
   {
    "family": "input",
-   "scenario": "Attack key or /attack on a monster about 11 to 12 yalms away refuses with 'is too far away.'",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference printed 'The Forest Hare is too far away.' at 11 yalms. Kuluu re-check 2026-12-21 (implement-b978-w9, commit cfbb7852c, shared server) against the stored reference half. At 12 yalms Kuluu engaged and then printed 'The Forest Hare is out of range.'. Kuluu's local refusal starts at 30 yalms; the reference threshold is not measured.",
+   "scenario": "Attack key or /attack on a monster about 11 to 12 yalms away engages and prints 'is out of range.'; from 30 yalms it prints 'is too far away.' and stays out",
+   "status": "matched",
+   "reason": "Scenario text corrected 2026-12-21: the reference has no local range limit and sends the attack at any distance. Paired at 11 and 31 yalms on a pinned Forest Hare (implement-b978-w15, main 01f8cb519, shared server): same engage, same lines. The earlier 'too far away' at 11 to 21 yalms did not reproduce.",
    "bead": "kuluu-next-n2df.23",
-   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json ; docs/combat-world-nov-retrial-survey-131d-w450-20261208.json",
+   "evidence": "docs/attack-range-reference-observations-20261221.json; artifacts/implement-b978-w15/attack",
    "identity": "november"
   }
  ]
