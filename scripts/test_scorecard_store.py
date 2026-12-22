@@ -85,6 +85,13 @@ class SetRowTest(unittest.TestCase):
         self.assertNotIn('reason', changed)
         self.assertEqual(doc['rows'][1], row('b', 'y'))
 
+    def test_a_new_owner_drops_the_old_fix_beads(self):
+        doc = {'rows': [dict(row('a', 'x'), bead='k-1', needs=['k-9'])]}
+        self.assertEqual(store.set_row(doc, 'x', bead='k-1', status='different')['needs'], ['k-9'])
+        self.assertEqual(store.set_row(doc, 'x', bead='k-2', needs=['k-3'])['needs'], ['k-3'])
+        self.assertNotIn('needs', store.set_row(doc, 'x', bead='k-4'))
+        self.assertNotIn('needs', store.set_row(doc, 'x', needs=[]))
+
     def test_shared_scenario_needs_a_family(self):
         doc = {'rows': [row('a', 'x'), row('b', 'x')]}
         with self.assertRaisesRegex(ValueError, 'pass --family'):

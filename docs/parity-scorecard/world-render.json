@@ -10540,15 +10540,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family hina (model 759) (group 215): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json",
-   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. Live reference pair 2026-12-22.",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. Live reference pair 2026-12-22. The idle state was not compared: four of the seven models that were compared held idle lack a ground shadow in Kuluu. Next check: a paired '!synmob hold 759' frame."
   },
   {
    "family": "world-render",
@@ -11443,15 +11440,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7.47",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family u_ge (model 1097) (group 290): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json",
-   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. Held idle, both draw the same model; the reference ground shadow under it is scored under kuluu-next-ctw2.3.1. Live reference pair 2026-12-22.",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "reason": "Engaged, both clients draw no body. Held idle in a live pair 2026-12-22, the reference draws a dark ground patch with a hard polygon edge that Kuluu lacks.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -11555,15 +11550,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family eass (model 1387) (group 353): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json",
-   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. Live reference pair 2026-12-22.",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. Live reference pair 2026-12-22. The idle state was not compared: four of the seven models that were compared held idle lack a ground shadow in Kuluu. Next check: a paired '!synmob hold 1387' frame."
   },
   {
    "family": "world-render",
@@ -11577,15 +11569,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family earb (model 1388) (group 354): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json",
-   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records.",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. The idle state was not compared: four of the seven models that were compared held idle lack a ground shadow in Kuluu. Next check: a paired '!synmob hold 1388' frame."
   },
   {
    "family": "world-render",
@@ -11835,15 +11824,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family porl (model 1506) (group 383): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json",
-   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. Held idle, both draw the same model; the reference ground shadow under it is scored under kuluu-next-ctw2.3.1. Live reference pair 2026-12-22.",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "reason": "Engaged, both clients draw no body. Held idle in a live pair 2026-12-22, the reference draws a dark ground patch that Kuluu lacks.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -11919,15 +11906,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family hash (model 2332) (group 560): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier4-doubles-first-group-paired-observations-20261207-survey-131d-w300.json",
-   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records.",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. The idle state was not compared: four of the seven models that were compared held idle lack a ground shadow in Kuluu. Next check: a paired '!synmob hold 2332' frame."
   },
   {
    "family": "world-render",
@@ -12155,15 +12139,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family maho (model 1507) (group 384): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json",
-   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records.",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. The idle state was not compared: four of the seven models that were compared held idle lack a ground shadow in Kuluu. Next check: a paired '!synmob hold 1507' frame."
   },
   {
    "family": "world-render",
@@ -12966,15 +12947,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family unio (model 2314) (group 546): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json",
-   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. Live reference pair 2026-12-22.",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. Live reference pair 2026-12-22. The idle state was not compared: four of the seven models that were compared held idle lack a ground shadow in Kuluu. Next check: a paired '!synmob hold 2314' frame."
   },
   {
    "family": "world-render",
@@ -12988,15 +12966,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family brut (model 2316) (group 548): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json",
-   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. Live reference pair 2026-12-22.",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. Live reference pair 2026-12-22. The idle state was not compared: four of the seven models that were compared held idle lack a ground shadow in Kuluu. Next check: a paired '!synmob hold 2316' frame."
   },
   {
    "family": "world-render",
@@ -13088,15 +13063,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family douz (model 2336) (group 564): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json",
-   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records.",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. The idle state was not compared: four of the seven models that were compared held idle lack a ground shadow in Kuluu. Next check: a paired '!synmob hold 2336' frame."
   },
   {
    "family": "world-render",
@@ -13166,16 +13138,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family degu (model 2340) (group 567): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json",
-   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. Held idle, both draw the same model; the reference ground shadow under it is scored under kuluu-next-ctw2.3.1. Held idle shows no flat quad in either client. Live reference pair 2026-12-22.",
-   "needs": [
-    "kuluu-next-w7r7.34",
-    "kuluu-next-w7r7.39"
-   ]
+   "reason": "Engaged, both clients draw no body. Held idle in a live pair 2026-12-22, the reference draws a small round ground shadow under each arch that Kuluu lacks.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -13323,15 +13292,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family spri (model 2432) (group 597): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json",
-   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records.",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. The idle state was not compared: four of the seven models that were compared held idle lack a ground shadow in Kuluu. Next check: a paired '!synmob hold 2432' frame."
   },
   {
    "family": "world-render",
@@ -13412,15 +13378,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family houo (model 2455) (group 606): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json",
-   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records.",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. The idle state was not compared: four of the seven models that were compared held idle lack a ground shadow in Kuluu. Next check: a paired '!synmob hold 2455' frame."
   },
   {
    "family": "world-render",
@@ -13651,15 +13614,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family toum (group model 2300): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier4-toum-paired-observations-20261207-survey-131d-w304.json",
-   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records.",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. The idle state was not compared: four of the seven models that were compared held idle lack a ground shadow in Kuluu. Next check: a paired '!synmob hold 2300' frame."
   },
   {
    "family": "world-render",
@@ -14724,15 +14684,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family bonn (model 2817) (group 715): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json",
-   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records.",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. The idle state was not compared: four of the seven models that were compared held idle lack a ground shadow in Kuluu. Next check: a paired '!synmob hold 2817' frame."
   },
   {
    "family": "world-render",
@@ -14806,15 +14763,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family nyum (model 2832) (group 729): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json",
-   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records.",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. The idle state was not compared: four of the seven models that were compared held idle lack a ground shadow in Kuluu. Next check: a paired '!synmob hold 2832' frame."
   },
   {
    "family": "world-render",
@@ -14830,15 +14784,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family hahe (model 2834) (group 730): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json",
-   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records.",
-   "needs": [
-    "kuluu-next-w7r7.34"
-   ]
+   "reason": "Re-trial 2026-12-22: engaged, Kuluu draws no body, only the effects and marker the stored reference half records. The idle state was not compared: four of the seven models that were compared held idle lack a ground shadow in Kuluu. Next check: a paired '!synmob hold 2834' frame."
   },
   {
    "family": "world-render",
@@ -15912,15 +15863,6 @@
    "needs": [
     "kuluu-next-w7r7.124"
    ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family mit (model 233) (group 91): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 233, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json)."
   }
  ]
 }
