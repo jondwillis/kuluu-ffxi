@@ -116,6 +116,7 @@ pub enum Read {
     Effects,
     SunScreen,
     ModelDraws,
+    ActorJoints(u32),
     TransportPoses,
     FogRange,
     ScreenColour,
@@ -134,6 +135,7 @@ pub(super) fn reading(read: Read, controls: &super::HostControlRequests) -> serd
         ),
         Read::SunScreen => super::sun_screen::reading(controls),
         Read::ModelDraws => super::model_draws::reading(&controls.models),
+        Read::ActorJoints(id) => super::actor_joints::reading(&controls.joints, id),
         Read::FogRange => super::fog_range::reading(controls),
         Read::ScreenColour => super::screen_colour::reading(&controls.screen_colour),
         Read::TransportPoses => super::transport_pose::reading(
