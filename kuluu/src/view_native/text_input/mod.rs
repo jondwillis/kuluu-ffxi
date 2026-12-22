@@ -1945,9 +1945,10 @@ fn typed_cursor_key(
     if !state.typed_spell {
         return false;
     }
-    let bound = key_assignments
-        .as_deref()
-        .and_then(|k| k.persisted.assignments.target_cursor_key(key));
+    let bound = key_assignments.as_deref().and_then(|k| {
+        let tables = k.persisted.assignments_for(scene.snapshot.self_char_id);
+        tables.target_cursor_key(key)
+    });
     let which = bound;
     let tab = bindings.matches_logical(Action::CycleTarget, key);
     if which.is_none() && !tab {

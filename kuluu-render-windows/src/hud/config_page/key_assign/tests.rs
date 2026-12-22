@@ -9,6 +9,7 @@ fn tables(preset: Preset) -> KeyAssignTables {
     KeyAssignTables {
         assignments: KeyAssignments::default(),
         preset,
+        char_id: None,
     }
 }
 
@@ -56,6 +57,48 @@ fn the_list_clamps_and_scrolls_like_the_reference() {
     view.open(MOVEMENT_BUTTON);
     down(&mut view, &full, 40);
     assert_eq!(view.cursor.row, 27, "Full ends at Take Screenshot");
+}
+
+#[test]
+fn right_and_left_page_like_the_reference() {
+    let tables = tables(Preset::Compact2);
+    let mut view = KeyAssignView::default();
+    let press = |view: &mut KeyAssignView, key: PageKey| {
+        let code = match key {
+            PageKey::Left => KeyCode::ArrowLeft,
+            PageKey::Right => KeyCode::ArrowRight,
+            PageKey::Up => KeyCode::ArrowUp,
+            _ => KeyCode::ArrowDown,
+        };
+        view.press(&tables, code, Some(key));
+        (view.cursor.top, view.cursor.row)
+    };
+
+    view.open(COMMANDS_BUTTON);
+    assert_eq!(
+        press(&mut view, PageKey::Right),
+        (15, 15),
+        "no lone last row"
+    );
+    assert_eq!(press(&mut view, PageKey::Right), (15, 28));
+    assert_eq!(press(&mut view, PageKey::Right), (15, 28));
+    assert_eq!(press(&mut view, PageKey::Left), (1, 14));
+    assert_eq!(press(&mut view, PageKey::Left), (0, 13));
+    assert_eq!(press(&mut view, PageKey::Left), (0, 0));
+
+    view.open(MOVEMENT_BUTTON);
+    assert_eq!(press(&mut view, PageKey::Right), (14, 14));
+    assert_eq!(press(&mut view, PageKey::Right), (16, 16));
+    assert_eq!(press(&mut view, PageKey::Left), (2, 2));
+    assert_eq!(press(&mut view, PageKey::Up), (1, 1));
+    assert_eq!(press(&mut view, PageKey::Left), (0, 13), "top-row cursor");
+
+    view.open(MOVEMENT_BUTTON);
+    down(&mut view, &tables, 3);
+    assert_eq!(press(&mut view, PageKey::Right), (14, 17));
+    assert_eq!(press(&mut view, PageKey::Right), (16, 19));
+    assert_eq!(press(&mut view, PageKey::Left), (2, 5));
+    assert_eq!(press(&mut view, PageKey::Left), (0, 3));
 }
 
 #[test]

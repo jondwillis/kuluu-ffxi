@@ -6,6 +6,8 @@
 //!   top-bar title "Keyboard". Each row shows its key in brackets and its
 //!   action. The window shows 14 rows and one help line.
 //! - The list opens on its first row. Up and Down clamp at the ends.
+//! - Right and Left move the window by a page
+//!   (docs/key-assignment-accepted-keys-observations-20261221.json).
 //! - Pressing an assignable key on a row assigns it at once; Enter does
 //!   nothing. Escape returns to Misc. 2 on the button that opened the list.
 //! - Default asks "Reset keyboard assignment to default?" with the cursor on
@@ -66,6 +68,8 @@ pub struct KeyAssignView {
 pub struct KeyAssignTables {
     pub assignments: KeyAssignments,
     pub preset: Preset,
+    /// The character that owns `assignments`.
+    pub char_id: Option<u32>,
 }
 
 impl KeyAssignTables {
@@ -132,7 +136,7 @@ impl KeyAssignView {
                 let rows = tables.rows(list);
                 let last = rows.len().saturating_sub(1);
                 self.cursor.row = self.cursor.row.min(last);
-                if assign_label(key).is_some() {
+                if assign_label(list, key).is_some() {
                     return match rows.get(self.cursor.row) {
                         Some(row) => KeyAssignOutcome::Assign { list, row, key },
                         None => KeyAssignOutcome::Stay,
@@ -141,6 +145,8 @@ impl KeyAssignView {
                 match nav {
                     Some(PageKey::Up) => self.cursor.row = self.cursor.row.saturating_sub(1),
                     Some(PageKey::Down) => self.cursor.row = (self.cursor.row + 1).min(last),
+                    Some(PageKey::Right) => page_forward(&mut self.cursor, rows.len()),
+                    Some(PageKey::Left) => page_back(&mut self.cursor),
                     Some(PageKey::Cancel) => self.screen = None,
                     _ => {}
                 }
@@ -168,6 +174,44 @@ impl KeyAssignView {
             },
         }
     }
+}
+
+/// Right: the window moves down a page and the cursor keeps its place in it.
+/// A page that would leave one row below it takes that row too. On the last
+/// page the cursor goes to the last row.
+fn page_forward(cursor: &mut ListCursor, len: usize) {
+    let max_top = len.saturating_sub(VISIBLE_ROWS);
+    if cursor.top >= max_top {
+        cursor.row = len.saturating_sub(1);
+        return;
+    }
+    let slot = cursor.row.saturating_sub(cursor.top);
+    let mut top = (cursor.top + VISIBLE_ROWS).min(max_top);
+    if top + 1 == max_top {
+        top = max_top;
+    }
+    *cursor = ListCursor {
+        row: top + slot,
+        top,
+    };
+}
+
+/// Left: the same page up, and on the first page to the first row. The
+/// reference sends a cursor on the top row to the bottom of the window when
+/// less than a page is above it. This looks like a defect, and it is kept
+/// because it was observed twice.
+fn page_back(cursor: &mut ListCursor) {
+    let slot = cursor.row.saturating_sub(cursor.top);
+    let (top, slot) = match cursor.top {
+        0 => (0, 0),
+        top if top >= VISIBLE_ROWS => (top - VISIBLE_ROWS, slot),
+        _ if slot == 0 => (0, VISIBLE_ROWS - 1),
+        _ => (0, slot),
+    };
+    *cursor = ListCursor {
+        row: top + slot,
+        top,
+    };
 }
 
 /// Draws the Key Assignment windows. Registered by the Config page

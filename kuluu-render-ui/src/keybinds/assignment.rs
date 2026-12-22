@@ -176,67 +176,89 @@ static COMMANDS: [AssignRow; 29] = [
     key("chat_assist", "Chat: /AssistE or /AssistJ", KeyCode::KeyQ),
 ];
 
-/// The key text between a row's brackets, for the keys a row can hold.
-/// `None` means the key cannot be assigned: arrows, Enter and Escape drive the
-/// window, and other keys were not observed to assign.
-pub fn assign_label(key: KeyCode) -> Option<&'static str> {
-    const LETTERS: [(KeyCode, &str); 26] = [
-        (KeyCode::KeyA, "A"),
-        (KeyCode::KeyB, "B"),
-        (KeyCode::KeyC, "C"),
-        (KeyCode::KeyD, "D"),
-        (KeyCode::KeyE, "E"),
-        (KeyCode::KeyF, "F"),
-        (KeyCode::KeyG, "G"),
-        (KeyCode::KeyH, "H"),
-        (KeyCode::KeyI, "I"),
-        (KeyCode::KeyJ, "J"),
-        (KeyCode::KeyK, "K"),
-        (KeyCode::KeyL, "L"),
-        (KeyCode::KeyM, "M"),
-        (KeyCode::KeyN, "N"),
-        (KeyCode::KeyO, "O"),
-        (KeyCode::KeyP, "P"),
-        (KeyCode::KeyQ, "Q"),
-        (KeyCode::KeyR, "R"),
-        (KeyCode::KeyS, "S"),
-        (KeyCode::KeyT, "T"),
-        (KeyCode::KeyU, "U"),
-        (KeyCode::KeyV, "V"),
-        (KeyCode::KeyW, "W"),
-        (KeyCode::KeyX, "X"),
-        (KeyCode::KeyY, "Y"),
-        (KeyCode::KeyZ, "Z"),
-    ];
-    const OTHERS: [(KeyCode, &str); 21] = [
-        (KeyCode::Digit0, "0"),
-        (KeyCode::Digit1, "1"),
-        (KeyCode::Digit2, "2"),
-        (KeyCode::Digit3, "3"),
-        (KeyCode::Digit4, "4"),
-        (KeyCode::Digit5, "5"),
-        (KeyCode::Digit6, "6"),
-        (KeyCode::Digit7, "7"),
-        (KeyCode::Digit8, "8"),
-        (KeyCode::Digit9, "9"),
-        (KeyCode::Minus, "-"),
-        (KeyCode::Equal, "="),
-        (KeyCode::BracketLeft, "["),
-        (KeyCode::BracketRight, "]"),
-        (KeyCode::Backslash, "\\"),
-        (KeyCode::Semicolon, ";"),
-        (KeyCode::Quote, "'"),
-        (KeyCode::Comma, ","),
-        (KeyCode::Period, "."),
-        (KeyCode::Slash, "/"),
-        (KeyCode::Backquote, "`"),
-    ];
+/// The key text between a row's brackets. It covers every key a saved table
+/// can hold, which is more than [`assign_label`] now accepts.
+fn key_label(key: KeyCode) -> Option<&'static str> {
+    const REFUSED: [(KeyCode, &str); 2] = [(KeyCode::Slash, "/"), (KeyCode::Backquote, "`")];
     LETTERS
         .iter()
-        .chain(OTHERS.iter())
+        .chain(DIGITS.iter())
+        .chain(PUNCTUATION.iter())
+        .chain(REFUSED.iter())
         .find(|(code, _)| *code == key)
         .map(|(_, label)| *label)
 }
+
+/// The text of a key that a row of `list` accepts, `None` for a key that leaves
+/// the row unchanged. Both lists take letters and the same punctuation; only
+/// Movement takes digits
+/// (docs/key-assignment-accepted-keys-observations-20261221.json).
+pub fn assign_label(list: AssignList, key: KeyCode) -> Option<&'static str> {
+    let digits: &[(KeyCode, &str)] = match list {
+        AssignList::Movement => &DIGITS,
+        AssignList::Commands => &[],
+    };
+    LETTERS
+        .iter()
+        .chain(digits.iter())
+        .chain(PUNCTUATION.iter())
+        .find(|(code, _)| *code == key)
+        .map(|(_, label)| *label)
+}
+
+const LETTERS: [(KeyCode, &str); 26] = [
+    (KeyCode::KeyA, "A"),
+    (KeyCode::KeyB, "B"),
+    (KeyCode::KeyC, "C"),
+    (KeyCode::KeyD, "D"),
+    (KeyCode::KeyE, "E"),
+    (KeyCode::KeyF, "F"),
+    (KeyCode::KeyG, "G"),
+    (KeyCode::KeyH, "H"),
+    (KeyCode::KeyI, "I"),
+    (KeyCode::KeyJ, "J"),
+    (KeyCode::KeyK, "K"),
+    (KeyCode::KeyL, "L"),
+    (KeyCode::KeyM, "M"),
+    (KeyCode::KeyN, "N"),
+    (KeyCode::KeyO, "O"),
+    (KeyCode::KeyP, "P"),
+    (KeyCode::KeyQ, "Q"),
+    (KeyCode::KeyR, "R"),
+    (KeyCode::KeyS, "S"),
+    (KeyCode::KeyT, "T"),
+    (KeyCode::KeyU, "U"),
+    (KeyCode::KeyV, "V"),
+    (KeyCode::KeyW, "W"),
+    (KeyCode::KeyX, "X"),
+    (KeyCode::KeyY, "Y"),
+    (KeyCode::KeyZ, "Z"),
+];
+
+const DIGITS: [(KeyCode, &str); 10] = [
+    (KeyCode::Digit0, "0"),
+    (KeyCode::Digit1, "1"),
+    (KeyCode::Digit2, "2"),
+    (KeyCode::Digit3, "3"),
+    (KeyCode::Digit4, "4"),
+    (KeyCode::Digit5, "5"),
+    (KeyCode::Digit6, "6"),
+    (KeyCode::Digit7, "7"),
+    (KeyCode::Digit8, "8"),
+    (KeyCode::Digit9, "9"),
+];
+
+const PUNCTUATION: [(KeyCode, &str); 9] = [
+    (KeyCode::Minus, "-"),
+    (KeyCode::Equal, "="),
+    (KeyCode::BracketLeft, "["),
+    (KeyCode::BracketRight, "]"),
+    (KeyCode::Backslash, "\\"),
+    (KeyCode::Semicolon, ";"),
+    (KeyCode::Quote, "'"),
+    (KeyCode::Comma, ","),
+    (KeyCode::Period, "."),
+];
 
 /// The player's changes to both tables. A row absent here holds its
 /// default; a row mapped to `None` was cleared.
@@ -313,7 +335,7 @@ impl KeyAssignments {
     /// The text a row's key column shows: the key in brackets, or blank
     /// brackets when the row holds no key.
     pub fn key_text(&self, list: AssignList, row: &AssignRow) -> String {
-        let label = self.key(list, row).and_then(assign_label).unwrap_or(" ");
+        let label = self.key(list, row).and_then(key_label).unwrap_or(" ");
         format!("[{label}]")
     }
 
@@ -321,7 +343,7 @@ impl KeyAssignments {
     /// key cannot be assigned. Rows that the keyboard size hides still give up
     /// the key; the reference was not observed in that case.
     pub fn press(&mut self, list: AssignList, row: &AssignRow, pressed: KeyCode) -> bool {
-        if assign_label(pressed).is_none() {
+        if assign_label(list, pressed).is_none() {
             return false;
         }
         if self.key(list, row) == Some(pressed) {
@@ -502,6 +524,47 @@ mod tests {
         ] {
             assert!(!table.press(AssignList::Movement, row, key));
         }
+    }
+
+    #[test]
+    fn each_list_takes_the_keys_the_reference_takes() {
+        const DIGIT_KEYS: [KeyCode; 10] = [
+            KeyCode::Digit0,
+            KeyCode::Digit1,
+            KeyCode::Digit2,
+            KeyCode::Digit3,
+            KeyCode::Digit4,
+            KeyCode::Digit5,
+            KeyCode::Digit6,
+            KeyCode::Digit7,
+            KeyCode::Digit8,
+            KeyCode::Digit9,
+        ];
+        let punctuation = [
+            KeyCode::Minus,
+            KeyCode::Equal,
+            KeyCode::BracketLeft,
+            KeyCode::BracketRight,
+            KeyCode::Backslash,
+            KeyCode::Semicolon,
+            KeyCode::Quote,
+            KeyCode::Comma,
+            KeyCode::Period,
+        ];
+        for list in [AssignList::Movement, AssignList::Commands] {
+            for key in [KeyCode::Slash, KeyCode::Backquote, KeyCode::Insert] {
+                assert_eq!(assign_label(list, key), None, "{list:?} {key:?}");
+            }
+            for key in punctuation {
+                assert!(assign_label(list, key).is_some(), "{list:?} {key:?}");
+            }
+        }
+        for key in DIGIT_KEYS {
+            assert!(assign_label(AssignList::Movement, key).is_some());
+            assert_eq!(assign_label(AssignList::Commands, key), None);
+        }
+        let mut table = KeyAssignments::default();
+        let row = movement("camera_up");
         assert!(table.press(AssignList::Movement, row, KeyCode::Digit1));
         assert_eq!(table.key_text(AssignList::Movement, row), "[1]");
     }
