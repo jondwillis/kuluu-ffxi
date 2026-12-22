@@ -28,5 +28,12 @@
   "clear_to_rain": "fine (19 quads) and suny (18 quads) chains split TFACTOR alpha 0x80 linearly in the reference; Kuluu sun window within 17 levels at every sample.",
   "settled_controls": "Pre-change frames within 3 levels at the sun window; half-moon 20:00 east frame matches.",
   "stars_and_celestial": "Star and celestial generators already carry the transition weight in kuluu-render-effects (zone_clouds cloud_tint, celestial_particles); not changed here."
+ },
+ "sun_canopy_order": {
+  "bead": "kuluu-next-fk50.175",
+  "pose": "Selbina 248 !pos 44.5 1.04 -44.5, look-rot 138, pitch 0.09, standoff 3, HUD 16:25 at the jump; !setweather sent once, both clients on one server",
+  "reference": "Draw log, Selbina settled clod: the sun1 glow (184 triangles, SRCALPHA+ONE) draws before the two alpha-blended canopy layers (cld2 then cld1). In suny the canopy layers draw first and the sun glow last. Both orders are the reverse of the generator chunk order in the DAT (clod: cld1, cld2, sun1; suny: sun0, cld2, cld1).",
+  "kuluu_before": "The sun glow always drew after the canopy. Hiding sun1 lowered the sky at the sun by about 50 levels.",
+  "colour": "sun1 TEXTUREFACTOR matches: reference 0x33 per channel, Kuluu 51.4 at the same clock."
  }
 }

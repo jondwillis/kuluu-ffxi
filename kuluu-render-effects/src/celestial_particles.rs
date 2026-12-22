@@ -13,6 +13,7 @@ use crate::particle_sim::{
     ParticleSimulator, ZoneGeneratorOptions,
 };
 use crate::scheduler_runtime::{parse_action_bytes, parse_action_tree, ActionAssets};
+use crate::zone_clouds::CLOUD_CANOPY_GENERATOR_NAMES;
 use ffxi_dat::weather::find_weat_set;
 use kuluu_render_core::snapshot::{effective_zone_file_id, SceneState};
 use kuluu_render_gfx::action_assets::GlobalEffectDir;
@@ -117,6 +118,24 @@ fn collect_celestial_defs_at(
     out
 }
 
+/// Marks a sun generator that draws before the canopy sheets (see
+/// `kuluu_render_gfx::skybox::SKY_SORT_DEPTH_UNDER_CANOPY`).
+#[derive(Component)]
+struct UnderCanopy;
+
+// The DAT offset of the last canopy generator the set ships, `None` without a canopy.
+fn last_canopy_offset(weather_dir: &ChunkNode<'_>) -> Option<usize> {
+    weather_dir
+        .children
+        .iter()
+        .filter(|c| {
+            c.chunk.kind == ChunkKind::Generator as u8
+                && CLOUD_CANOPY_GENERATOR_NAMES.contains(&c.chunk.name)
+        })
+        .map(|c| c.chunk.offset)
+        .max()
+}
+
 // Keyframe, mesh and texture names repeat across weat/<weather> subtrees (Selbina's fine and
 // mist both author `ksr1`). Keyframes and generators resolve in the set's own subtree first.
 // Sprite sheets and textures resolve by name across the whole `weat` container, first match in
@@ -170,6 +189,7 @@ fn celestial_generator_options(name: [u8; 4]) -> ZoneGeneratorOptions {
 fn spawn_celestial_set(
     assets: &ActionAssets,
     defs: &[([u8; 4], ParticleGeneratorDef, usize)],
+    last_canopy: Option<usize>,
     scopes: Option<&ResourceScopes<'_>>,
     global: Option<&ActionAssets>,
     meshes: &mut Assets<Mesh>,
@@ -209,6 +229,11 @@ fn spawn_celestial_set(
                     commands,
                 ),
             };
+            let under_canopy = def.attach_type == AttachType::Sun
+                && last_canopy.is_some_and(|canopy| *offset > canopy);
+            if let Some(entity) = entity.filter(|_| under_canopy) {
+                commands.entity(entity).insert(UnderCanopy);
+            }
             if entity.is_none() {
                 debug!(
                     "celestial: {} has no resolvable mesh {}",
@@ -291,10 +316,12 @@ fn sync_celestial_particles(
             if store.sets.contains_key(&set) {
                 continue;
             }
+            let last_canopy = last_canopy_offset(weat_set.dir);
             let assets = celestial_assets(weat_set, bytes);
             let entities = spawn_celestial_set(
                 &assets,
                 &defs,
+                last_canopy,
                 scopes.as_ref(),
                 global.as_ref().map(|g| &g.assets),
                 &mut meshes,
@@ -387,7 +414,10 @@ fn track_celestial_bodies(
 fn mark_celestial_sky_layers(
     store: Res<CelestialParticles>,
     backdrop: Option<Res<kuluu_render_gfx::skybox::SkyBackdrop>>,
-    handles: Query<&MeshMaterial3d<crate::ffxi_particle_material::FfxiParticleMaterial>>,
+    handles: Query<(
+        &MeshMaterial3d<crate::ffxi_particle_material::FfxiParticleMaterial>,
+        Has<UnderCanopy>,
+    )>,
     mut mats: ResMut<Assets<crate::ffxi_particle_material::FfxiParticleMaterial>>,
 ) {
     let Some(backdrop) = backdrop else {
@@ -397,11 +427,15 @@ fn mark_celestial_sky_layers(
         return;
     }
     for entity in store.entities() {
-        let Ok(handle) = handles.get(entity) else {
+        let Ok((handle, under_canopy)) = handles.get(entity) else {
             continue;
         };
         if let Some(mut mat) = mats.get_mut(&handle.0) {
-            mat.set_sky_layer(&backdrop);
+            if under_canopy {
+                mat.set_sky_layer_under_canopy(&backdrop);
+            } else {
+                mat.set_sky_layer(&backdrop);
+            }
         }
     }
 }
@@ -599,6 +633,28 @@ mod tests {
             .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
     }
 
+    // Selbina's `clod` lists `sun1` after `cld1` and `cld2`; its `suny` lists `sun0` first.
+    #[test]
+    fn real_dat_sun_order_against_the_canopy_follows_the_chunk_order() {
+        const SELBINA: u16 = 248;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) = zone_dat(&root, SELBINA) else {
+            return;
+        };
+        let tree = ffxi_dat::chunk::walk_tree(&bytes);
+        for (weather, sun, under) in [(*b"clod", *b"sun1", true), (*b"suny", *b"sun0", false)] {
+            let set = find_weat_set(&tree, weather).expect("Selbina ships this weather");
+            let (.., offset) = collect_celestial_defs_at(set.dir)
+                .into_iter()
+                .find(|(name, ..)| *name == sun)
+                .expect("the weather ships this sun generator");
+            let canopy = last_canopy_offset(set.dir).expect("the weather ships a canopy");
+            assert_eq!(offset > canopy, under);
+        }
+    }
+
     // Every weather's `suns` and `sun2` is MMB model `sunsphere`, and a sun glow draws the
     // first `sunsphere` in the zone DAT. Reference drawlog boxes (kuluu-next-fk50.146): Attohwa
     // Chasm's fine `sun1` and dust `sun0` draw `clod/sun2` (x 0..11.35), not `fine/suns` or
@@ -774,6 +830,7 @@ mod tests {
             spawn_celestial_set(
                 &assets,
                 &[(MESH_ID, def, 0)],
+                None,
                 None,
                 None,
                 &mut meshes,
