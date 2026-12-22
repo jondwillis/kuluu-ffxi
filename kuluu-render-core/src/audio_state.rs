@@ -73,6 +73,8 @@ pub struct SystemSfxTable {
 
     pub swing_tick: Option<u32>,
 
+    /// A Tell from another player, while the Tell row of Chat Filters has its
+    /// chime.
     pub tell_received: Option<u32>,
 
     /// The sound of party call variant 0; variant N plays this id plus N.
@@ -119,6 +121,7 @@ impl SystemSfxTable {
             ui_menu_confirm: Some(2),
             ui_menu_cancel: Some(3),
             party_call: Some(17),
+            tell_received: Some(40),
             ..Self::default()
         }
     }

@@ -153,6 +153,12 @@ pub(super) fn handle(
                         let _ = event_tx.send(AgentEvent::PartyCallCue { variant });
                     }
                 }
+                if line.channel == ChatChannel::Tell {
+                    let _ = event_tx.send(AgentEvent::TellReceived {
+                        from: line.sender.clone(),
+                        text: line.text.clone(),
+                    });
+                }
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
         }

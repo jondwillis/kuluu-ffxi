@@ -8251,6 +8251,29 @@ fn system_chat_kinds_log_under_the_system_message_header() {
     );
 }
 
+/// The client writes its own outgoing Tell to the log itself, so a Tell in a
+/// packet is always one from another player.
+#[test]
+fn only_a_received_tell_publishes_its_cue() {
+    use ffxi_proto::map::chat_kind as k;
+    let cues = |kind: u8| {
+        let mut body = vec![0u8; 19];
+        body[0] = kind;
+        body[4..9].copy_from_slice(b"Other");
+        body.extend_from_slice(b"hello\0");
+        sub_packet_events(ffxi_proto::map::s2c::CHAT, &body)
+            .into_iter()
+            .filter_map(|event| match event {
+                AgentEvent::TellReceived { from, text } => Some((from, text)),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(cues(k::TELL), [("Other".to_owned(), "hello".to_owned())]);
+    assert!(cues(k::SAY).is_empty());
+    assert!(cues(k::PARTY).is_empty());
+}
+
 #[test]
 fn chat_packet_resolves_autotranslate_from_the_install() {
     let Some(root) = ffxi_dat::archive::open_test_install() else {

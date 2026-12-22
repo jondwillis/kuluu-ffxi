@@ -694,7 +694,13 @@ const DEFEATED_BY_COLOR: Color = Color::srgb_u8(255, 132, 187);
 // (docs/monster-skill-chat-modes-implement-b978-w21-20261222.json).
 const OTHERS_DAMAGE_COLOR: Color = Color::srgb_u8(255, 241, 253);
 const MEMBER_DEFEAT_COLOR: Color = Color::srgb_u8(240, 231, 199);
-const FAINT_GAME_MESSAGE_COLOR: Color = Color::srgb_u8(220, 214, 222);
+
+/// The glyph level of mode 161, which the reference adds to the log
+/// background. Its glyph cores less the background beside them measure 130 to
+/// 139 in each channel, centred near 135, over backgrounds from (25,23,31) to
+/// (46,43,75) (artifacts/survey-8409-n/ref/t01-tallystart.png and
+/// t02-control.png, artifacts/parity-survey-20261111/ref-sh69/kox8.png).
+const FAINT_GAME_MESSAGE_COLOR: Color = Color::srgb_u8(136, 136, 136);
 
 /// The event message that holds for input. Its newest matching log line ends
 /// with [`PROMPT_MARKER`]; the chat log is the marker's only owner. The event
@@ -1538,8 +1544,8 @@ fn line_level_color(channel: ChatChannel, palette: Option<&ChatPalette>) -> Colo
     palette.map_or_else(|| lit_default(channel), |p| p.color(channel))
 }
 
-/// The additive form of a line's base colour, for a Font Colors chat channel
-/// while the byte-space path is installed.
+/// The additive form of a line's base colour, for an additive channel while
+/// the byte-space path is installed.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct LitBase {
     /// The colour [`line_runs`] gives the runs that take the base colour.
@@ -1572,15 +1578,15 @@ impl ChatPaint<'_> {
     }
 }
 
-/// The additive base of `l`, or None when `l` is not on a Font Colors chat
-/// channel or the byte-space path is missing.
+/// The additive base of `l`, or None when `l` is not on an additive channel
+/// ([`is_additive_channel`]) or the byte-space path is missing.
 pub(crate) fn lit_base(
     l: &ChatLine,
     palette: Option<&ChatPalette>,
     byte_space: bool,
 ) -> Option<LitBase> {
     let channel = colour_channel(l.channel);
-    if !byte_space || !is_font_colors_channel(channel) {
+    if !byte_space || !is_additive_channel(channel) {
         return None;
     }
     let c = line_level_color(channel, palette).to_srgba();
@@ -1706,6 +1712,17 @@ fn is_font_colors_channel(channel: ChatChannel) -> bool {
     )
 }
 
+/// The channels whose glyphs the reference adds to the log background.
+fn is_additive_channel(channel: ChatChannel) -> bool {
+    is_font_colors_channel(channel)
+        || matches!(
+            channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(GAME_MESSAGE_FAINT_LOG_MODE)
+            }
+        )
+}
+
 /// A Font Colors channel's unclamped default: eight sRGB bytes per default
 /// level of the Chat row that colours it. A channel with no row keeps its
 /// drawn default.
@@ -1721,7 +1738,7 @@ fn lit_default(channel: ChatChannel) -> Color {
         )
 }
 
-/// The colour the reference draws a Font Colors channel's glyph core in. The
+/// The colour the reference draws an additive channel's glyph core in. The
 /// reference adds the glyph to the log background under it, so a core pixel is
 /// the channel colour plus the backdrop, clamped per channel. Other channels
 /// hold colours measured as drawn, so they pass through clamped.
@@ -1730,7 +1747,7 @@ fn lit_default(channel: ChatChannel) -> Color {
 /// additive blend, and Kuluu's own panel is darker than the reference's, so
 /// one resolved colour stands in for the blend.
 fn lit_over_log(channel: ChatChannel, color: Color) -> Color {
-    if !is_font_colors_channel(channel) {
+    if !is_additive_channel(channel) {
         let c = color.to_srgba();
         if c.red <= 1.0 && c.green <= 1.0 && c.blue <= 1.0 {
             return color;
@@ -4819,14 +4836,17 @@ mod tests {
         assert_eq!(battle.drawn_lines, 4.0);
     }
 
+    fn line_on(channel: ChatChannel) -> ChatLine {
+        ChatLine {
+            channel,
+            ..default()
+        }
+    }
+
     #[test]
     fn linkshell_messages_follow_the_font_colour_of_their_shell() {
         let edited = Color::srgb_u8(10, 20, 30);
         let palette = ChatPalette(vec![(ChatChannel::Linkshell, edited)]);
-        let line_on = |channel| ChatLine {
-            channel,
-            ..default()
-        };
         for (mode, shell) in [
             (205, ChatChannel::Linkshell),
             (217, ChatChannel::Linkshell2),
@@ -4843,6 +4863,20 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn a_faint_message_adds_its_grey_to_the_log_background() {
+        let line = line_on(ChatChannel::GameMessage {
+            log_mode: Some(GAME_MESSAGE_FAINT_LOG_MODE),
+        });
+        assert_eq!(
+            lit_base(&line, None, true).map(|base| base.tint.0),
+            Some([136, 136, 136])
+        );
+        assert_eq!(line_base(&line, None), Color::srgb_u8(176, 175, 189));
+        let white = line_on(ChatChannel::GameMessage { log_mode: None });
+        assert!(lit_base(&white, None, true).is_none());
     }
 
     #[test]
