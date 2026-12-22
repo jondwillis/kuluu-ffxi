@@ -14,6 +14,7 @@ pub(super) const OPCODES: &[u16] = &[
     0x014,
     0x016,
     s2c::SYSTEMMES,
+    s2c::LOCKSTYLE_ERROR,
     ffxi_proto::blacklist::S2C_LIST,
     ffxi_proto::blacklist::S2C_RESULT,
 ];
@@ -155,6 +156,19 @@ pub(super) fn handle(
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
         }
+        s2c::LOCKSTYLE_ERROR => {
+            if let Ok(refusal) = decode::LockstyleError::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                for line in refusal
+                    .item_ids
+                    .iter()
+                    .flat_map(|&item| lockstyle_refusal(sysmes, item, self_char_name))
+                {
+                    let _ = event_tx.send(AgentEvent::ChatLine { line });
+                }
+            }
+        }
         s2c::SYSTEMMES => {
             if let Ok(m) = decode::SystemMessage::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -205,4 +219,24 @@ pub(super) fn handle(
         _ => return false,
     }
     true
+}
+
+/// The system message the reference printed for each refused item of s2c
+/// 0x11C (docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json
+/// S3_lockstyle). The wording is the install's; without it nothing prints.
+const LOCKSTYLE_REFUSAL_MESSAGE: u16 = 294;
+
+fn lockstyle_refusal(
+    sysmes: &mut treasure::SysMesResolver,
+    item: u16,
+    player_name: &str,
+) -> Vec<ChatLine> {
+    let message = decode::SystemMessage {
+        para: u32::from(item),
+        para2: 0,
+        message_id: LOCKSTYLE_REFUSAL_MESSAGE,
+    };
+    sysmes
+        .system_message(&message, player_name)
+        .unwrap_or_default()
 }

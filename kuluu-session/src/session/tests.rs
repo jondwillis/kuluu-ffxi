@@ -5587,6 +5587,49 @@ fn dice_request_is_the_header_and_one_zero_word() {
     assert_eq!(packet, [0xa2, 0x04, 0x2e, 0x00, 0, 0, 0, 0]);
 }
 
+/// The two bodies the reference sent for `/volunteer`, without and with an NPC
+/// target (docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json).
+#[test]
+fn volunteer_requests_match_the_reference_bytes() {
+    assert_eq!(
+        build_subpacket_volunteer(0x00a8, "Looking for party"),
+        hex_bytes("1e0ca8004c6f6f6b696e6720666f72207061727479000000")
+    );
+    assert_eq!(
+        build_subpacket_volunteer(0x017a, "Need a healer T1 Lucretia"),
+        hex_bytes("1e107a014e6565642061206865616c6572205431204c75637265746961000000")
+    );
+}
+
+#[test]
+fn installed_lockstyle_refusal_names_each_item() {
+    let Some(dir) = std::env::var_os("FFXI_DAT_PATH") else {
+        return;
+    };
+    let root = std::sync::Arc::new(ffxi_dat::DatRoot::open(dir).expect("install"));
+    let mut sysmes = treasure::SysMesResolver::new(Some(root));
+    let lines: Vec<_> = [16450u32, 16535]
+        .iter()
+        .flat_map(|&item| {
+            let message = decode::SystemMessage {
+                para: item,
+                para2: 0,
+                message_id: 294,
+            };
+            sysmes.system_message(&message, "Surveyfoun").expect("line")
+        })
+        .collect();
+    for line in &lines {
+        println!("{:?} {}", line.channel, line.text);
+        assert!(
+            line.text.ends_with(" was unable to be locked."),
+            "{}",
+            line.text
+        );
+    }
+    assert_eq!(lines.len(), 2);
+}
+
 #[test]
 fn installed_dice_reply_composes_the_roll_line() {
     let Some(dir) = std::env::var_os("FFXI_DAT_PATH") else {

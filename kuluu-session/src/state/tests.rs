@@ -3398,6 +3398,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::RequestEmoteList { .. } => (),
         AgentCommand::RequestMapMarkers => (),
         AgentCommand::RollDice { .. } => (),
+        AgentCommand::Volunteer { .. } => (),
         AgentCommand::ReturnToHomePoint { .. } => (),
         AgentCommand::SetFps { .. } => (),
         AgentCommand::Follow { .. } => (),

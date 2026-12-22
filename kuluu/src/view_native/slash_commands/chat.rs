@@ -128,6 +128,13 @@ pub(crate) const CHAT_COMMANDS: &[Command] = &[
         handler: |c| chat_channel_or_error(c, kuluu_render::input_mode::ChatComposeChannel::Unity),
     },
     Command {
+        names: &["volunteer"],
+        set: CommandSet::Retail,
+        usage: "<text>",
+        summary: "offer to join a party",
+        handler: parse_volunteer,
+    },
+    Command {
         names: &["translate"],
         set: CommandSet::Retail,
         usage: "<term> [en|ja]",
@@ -180,6 +187,25 @@ pub(super) fn chat_channel_or_error(
             text: c.rest.into(),
         }
     }
+}
+
+/// `/volunteer <text>`. With a target selected the reference appended
+/// ` T1 <name>` to the text and sent no other line
+/// (docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json
+/// S1_S4_volunteer). Only an NPC target was observed.
+fn parse_volunteer(c: &SlashCtx) -> SlashOutcome {
+    if c.rest.is_empty() {
+        return command_error(c);
+    }
+    let target = c
+        .current_target
+        .and_then(|id| c.entities.iter().find(|entity| entity.id == id))
+        .and_then(|entity| entity.name.as_deref());
+    let text = match target {
+        Some(name) => format!("{} T1 {name}", c.rest),
+        None => c.rest.to_string(),
+    };
+    SlashOutcome::Command(AgentCommand::Volunteer { text })
 }
 
 /// `/translate <term> [language]`. One extra word names the language of the
