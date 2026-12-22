@@ -468,6 +468,11 @@ python3 scripts/synthetic_provider.py local N synmob --zone Z --model M [--pool 
 - The Lua command `!synmob` is installed when the slot is staged. It needs no hand edit of the staged files.
 - `--pos` only adds a `!pos` line to the printed GM lines. The mob appears 4 yalms east of the GM.
 - `!synmob` inserts one aggressive level 1 mob. `!synmob off` despawns it.
+- `!synmob <model>` sets the model before the spawn, so one seeded group serves many models without a map restart.
+- `!synmob hold [model]` inserts the mob idle: no enmity, not aggressive, fixed in place. Use it for every idle row.
+  The aggressive forms engage at once. The reference draws no body for a model that has played no clip since it was built.
+  A model that ships only `idl0` then shows nothing until it goes idle
+  ([observations](monster-motionless-body-observations-20261220.json)).
 - The model `M` is the 16-bit model id. Re-run the command with another `M` to change the model.
 - `--race R [--face F]` adds one static mob for each player race to the zone's `mobs.yaml` in the map container.
   `!synmob r3,1036,2005,3066,4066,5066,610c` then spawns race 3 with hex slot words head to ranged. One seeding serves every race and gear set.
@@ -563,7 +568,7 @@ The overlays mount on every local hold. Only the SQL trigger needs `stage-fixtur
 | Defect | Cause | Fix |
 |---|---|---|
 | Ru'Aun portal: no text, map log error at `eschan_portals.lua:118` | Image `Escha_RuAun/IDs.lua` lacks `BLINDING_LIGHT_OBSCURES_YOUR_VISION` and `YOU_HAVE_USED` | Overlay fixture `escha-ruaun-ids-text` |
-| Reisenjima droplet ??? 17969989 fires nothing | `npcs.yaml` binds script `qm`, and the image has no `Reisenjima/npcs/qm.lua` | Overlay `fixtures/reisenjima-droplet-qm/qm.lua`, a copy of the image `qm_ethereal_droplet.lua` |
+| Reisenjima droplet ??? 17969989 fires nothing | `npcs.yaml` binds script `qm`, and the image has no `Reisenjima/npcs/qm.lua` | Overlay `fixtures/geas-fete-qm-affi-register-9200-9708/Reis_qm.lua`, a copy of the image `qm_ethereal_droplet.lua` |
 | `char_unlocks.eschan_portals` saved as ASCII text, read back wrong | C++ `charutils::SaveTeleport` binds a `uint32` to a blob column as text, while `extractFromBlob` reads raw bytes | `BEFORE UPDATE` trigger `eschan_portals_blob` rewrites digit-only text to 4 little-endian bytes. The real fix is a blob bind in `SaveTeleport` (LSB `73e0151`) |
 
 The trigger does not repair rows that are already corrupt. Stage them with `UPDATE char_unlocks SET eschan_portals = UNHEX('<8 hex digits, little-endian>')`.

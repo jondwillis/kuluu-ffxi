@@ -189,6 +189,7 @@
   "ui_font": "ui",
   "ui_layout": "ui",
   "ui_style": "ui",
+  "unbuilt_travel": "actors",
   "vana_time": "core",
   "view_camera": "core",
   "water_ripple": "effects",

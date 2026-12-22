@@ -1550,9 +1550,9 @@
    "scenario": "/aim with no argument, outdoors",
    "status": "different",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/slash-command-november-retrial-observations.json, /aim; October MNK1 sweep in docs/command-sweep-20261111.json.; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json, /aim; October MNK1 sweep in docs/command-sweep-20261111.json.; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/aimnw_sheet.png",
    "reason_class": "needs-fix",
-   "reason": "In the November standing solo trial, the reference prints 'Failed to execute command.' and Kuluu prints 'readies his weapon.'. The October MNK1 trial separately recorded the same wording without a ranged weapon. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu still prints 'readies his weapon.' with no ranged weapon.",
+   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
    "identity": "november"
   },
   {

@@ -2,6 +2,9 @@
 -- SYNTHETIC PROVIDER OVERLAY (kuluu-next-f6s0.27.18.1). Not LSB-produced behaviour.
 -- Area: Reisenjima (291)
 --  NPCs: the twelve "???" Geas Fete points, actors 17969965 to 17969976 (published by data/zones/reisenjima/npcs.yaml)
+--  NPC: the droplet "???" 17969989 at 220, -66.4, 181 binds the same script name `qm`, so its touch is answered here
+--  (kuluu-next-f6s0.20.16). touchDroplet is copied from LandSandBoat server
+--  scripts/zones/Reisenjima/npcs/qm_ethereal_droplet.lua at 73e015192696 (GPL-3.0), which the other droplet actors bind.
 -- The image has no handler for these actors. This overlay starts original client event 9200 + (actor - 17969965) with the
 -- proffer bitmask in p0 and answers the client's option words with fixture data only. No eligibility, party, key-item
 -- or reward rules are implemented. Event layout: docs/geas-fete-research-20261202.md (pinned event DAT ROM/342/79.DAT block 54).
@@ -36,6 +39,7 @@
 ---@type TNpcEntity
 local entity = {}
 
+local DROPLET = 17969989 -- the droplet "???"
 local FIRST = 17969965 -- actor id of the first "???"; event id is 9200 plus the actor offset
 local OFF = 146 -- zone message id offset against the Zi'Tah ids (0 Zi'Tah, 119 Ru'Aun, 146 Reisenjima)
 local MASK = 0x0FFFFFFF
@@ -70,7 +74,21 @@ local function lv(player, name)
     return player:getLocalVar(name)
 end
 
+local function touchDroplet(player)
+    local text = zones[xi.zone.REISENJIMA].text
+    if player:hasItem(xi.item.ETHEREAL_DROPLET, xi.inv.TEMPITEMS) then
+        player:messageSpecial(text.NOTHING_OUT_OF_ORDINARY)
+    else
+        player:addTempItem(xi.item.ETHEREAL_DROPLET, 1)
+        player:messageSpecial(text.ITEM_OBTAINED, xi.item.ETHEREAL_DROPLET)
+    end
+end
+
 entity.onTrigger = function(player, npc)
+    if npc:getID() == DROPLET then
+        touchDroplet(player)
+        return
+    end
     if lv(player, 'gfClear') == 1 then
         holdClear(player, npc, lv(player, 'gfMob') == 0 and MOB or lv(player, 'gfMob'), 24)
     end

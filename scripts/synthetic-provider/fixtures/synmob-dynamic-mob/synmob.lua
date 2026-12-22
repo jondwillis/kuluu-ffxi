@@ -1,6 +1,6 @@
 -----------------------------------
 -- SYNTHETIC PROVIDER GM COMMAND (kuluu-next-w7r7.17). Not LSB-produced behaviour. Lock server only.
--- func: synmob [off|<model>|r<race>[,<gear word>...]]
+-- func: synmob [off|<model>|hold [model]|r<race>[,<gear word>...]]
 -- desc: Spawns a chaseable, killable level 1 dynamic mob beside the player in a zone without mob_spawn_points rows.
 -- `synthetic_provider.py local N synmob --zone Z --model M` seeds mob_groups group 990000+Z and a mob_pools copy
 -- with model M, then restarts the map. This command uses that group in the zone the player stands in.
@@ -9,6 +9,8 @@
 --   models without a map restart (scripts/synmob_death_batch.py relies on it).
 --   r<race> spawns the static race mob that `synmob --race` adds to the zone data, with up to eight hex slot
 --   words head..ranged: `!synmob r1,1036,2005,3066,4066,5066,610c`. A new line replaces that race's gear.
+--   hold [model] inserts the mob without enmity, not aggressive and fixed in place, so it stays idle.
+--     Use it for idle rows. The other forms chase at once, so the client never sees the idle state.
 --   off despawns every mob this command inserted.
 -- A GM chat line is limited to about 130 bytes, so a command replaces a long !exec line.
 -----------------------------------
@@ -18,7 +20,7 @@ local commandObj = {}
 commandObj.cmdprops =
 {
     permission = 4,
-    parameters = 's',
+    parameters = 'ss',
 }
 
 local GROUP_BASE = 990000
@@ -29,15 +31,21 @@ local GEAR_SLOTS = { 4, 5, 6, 7, 8, 0, 1, 2 }
 
 local mobs = {}
 
-local function engage(player, mob)
+local function engage(player, mob, hold)
     mob:setSpawn(player:getXPos() + 4, player:getYPos(), player:getZPos(), player:getRotPos())
     mob:setDropID(0)
+    if hold then
+        mob:setAggressive(false)
+        mob:setMobMod(xi.mobMod.NO_MOVE, 1)
+    end
     mob:spawn()
-    mob:addEnmity(player, 1, 1)
+    if not hold then
+        mob:addEnmity(player, 1, 1)
+    end
     table.insert(mobs, mob)
 end
 
-local function insert(player, model)
+local function insert(player, model, hold)
     local zoneId = player:getZoneID()
     local mob = player:getZone():insertDynamicEntity({
         objtype = xi.objType.MOB,
@@ -60,7 +68,7 @@ local function insert(player, model)
     if model then
         mob:setModelId(model)
     end
-    engage(player, mob)
+    engage(player, mob, hold)
     return mob
 end
 
@@ -85,7 +93,11 @@ local function spawnRace(player, race, words)
     player:printToPlayer(string.format('Spawned race %d as %d.', race, mob:getID()))
 end
 
-commandObj.onTrigger = function(player, mode)
+commandObj.onTrigger = function(player, mode, heldModel)
+    local hold = mode == 'hold'
+    if hold then
+        mode = heldModel
+    end
     if mode == 'off' then
         local count = #mobs
         for _, mob in ipairs(mobs) do
@@ -94,7 +106,7 @@ commandObj.onTrigger = function(player, mode)
         mobs = {}
         player:printToPlayer(string.format('Despawned %d mobs.', count))
     elseif mode == nil or mode == '' then
-        if insert(player) then
+        if insert(player, nil, hold) then
             player:printToPlayer(string.format('Spawned mobs: %d.', #mobs))
         end
     elseif mode:match('^r[1-8]$') or mode:match('^r[1-8],[%x,]+$') then
@@ -103,11 +115,11 @@ commandObj.onTrigger = function(player, mode)
         local model = math.floor(tonumber(mode))
         if model < 0 or model > 0xFFFF then
             player:printToPlayer('!synmob <model>: model is 0..65535')
-        elseif insert(player, model) then
+        elseif insert(player, model, hold) then
             player:printToPlayer(string.format('Spawned model %d; mobs: %d.', model, #mobs))
         end
     else
-        player:printToPlayer('!synmob [off|<model>|r<race>[,<gear word>...]]')
+        player:printToPlayer('!synmob [off|<model>|hold [model]|r<race>[,<gear word>...]]')
     end
 end
 

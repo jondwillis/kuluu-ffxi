@@ -4,6 +4,10 @@ use bevy::prelude::*;
 
 use crate::combat_stance::{EntityMotion, MotionSample};
 
+/// Upper bound on an actor motion speed; faster movement plays the run clip at most three times its
+/// authored rate.
+pub const MAX_MOTION_SPEED: f32 = 3.0;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ActorMotionIdentity {
     pub world_id: u32,
@@ -62,6 +66,15 @@ pub enum NpcMotionInput {
         animation_base_speed: f32,
         heading_radians: f32,
     },
+    /// A frame for an actor whose placement another owner writes. It feeds the same speed filter
+    /// and publishes only [`ActorMotionPresentations::gait`].
+    Gait {
+        zone_generation: u64,
+        actor: ActorMotionIdentity,
+        arrival_position: Vec3,
+        game_ticks: f32,
+        animation_base_speed: f32,
+    },
 }
 
 /// One gameplay-frame pose input. Nominal pose time is independent of host rendering.
@@ -77,6 +90,7 @@ pub struct ActorPoseFrame {
 pub struct ActorMotionPresentations {
     by_world_id: HashMap<u32, (ActorMotionIdentity, ActorMotionPresentation)>,
     pose_frames: HashMap<u32, Vec<ActorPoseFrame>>,
+    gaits: HashMap<u32, (ActorMotionIdentity, ActorMotionPresentation)>,
 }
 
 impl ActorMotionPresentations {
@@ -87,9 +101,19 @@ impl ActorMotionPresentations {
             .map(|(_, sample)| sample)
     }
 
+    /// The gait of an actor that keeps its own placement and pose clock. Its `render_position` is
+    /// the filter's internal point and places nothing.
+    pub fn gait(&self, actor: ActorMotionIdentity) -> Option<&ActorMotionPresentation> {
+        self.gaits
+            .get(&actor.world_id)
+            .filter(|(identity, _)| *identity == actor)
+            .map(|(_, sample)| sample)
+    }
+
     pub fn clear(&mut self) {
         self.by_world_id.clear();
         self.pose_frames.clear();
+        self.gaits.clear();
     }
 
     /// Frames published in this update for the matching actor; empty means hold the previous pose.
@@ -139,7 +163,7 @@ impl RenderMotionState {
             0.0
         } else {
             let speed = distance / (animation_base_speed * game_ticks / 60.0);
-            0.75 * self.normalized_speed + 0.25 * speed
+            (0.75 * self.normalized_speed + 0.25 * speed).min(MAX_MOTION_SPEED)
         };
         self.presentation()
     }
@@ -159,6 +183,41 @@ impl RenderMotionState {
 struct PresentationHistory {
     zone_generation: Option<u64>,
     actors: HashMap<u32, (ActorMotionIdentity, RenderMotionState)>,
+}
+
+impl PresentationHistory {
+    /// Steps one actor's filter. `None` rejects the frame: a stale zone generation or an input the
+    /// filter cannot take. The first frame of an incarnation seeds it at rest.
+    fn advance(
+        &mut self,
+        zone_generation: u64,
+        actor: ActorMotionIdentity,
+        arrival_position: Vec3,
+        game_ticks: f32,
+        animation_base_speed: f32,
+    ) -> Option<(Vec3, ActorMotionPresentation)> {
+        if self.zone_generation != Some(zone_generation)
+            || !arrival_position.is_finite()
+            || !game_ticks.is_finite()
+            || game_ticks <= 0.0
+            || !animation_base_speed.is_finite()
+            || animation_base_speed <= 0.0
+        {
+            return None;
+        }
+        let entry = self
+            .actors
+            .entry(actor.world_id)
+            .or_insert_with(|| (actor, RenderMotionState::seed(arrival_position)));
+        if entry.0 != actor {
+            *entry = (actor, RenderMotionState::seed(arrival_position));
+        }
+        let previous_position = entry.1.render_position;
+        let sample = entry
+            .1
+            .advance(arrival_position, game_ticks, animation_base_speed);
+        Some((previous_position, sample))
+    }
 }
 
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -196,8 +255,14 @@ fn publish_motion(
         match *input {
             NpcMotionInput::Reset { zone_generation } => {
                 history.zone_generation = Some(zone_generation);
-                for id in history.actors.keys() {
-                    motion.by_id.remove(id);
+                for id in motion
+                    .presentations
+                    .by_world_id
+                    .keys()
+                    .copied()
+                    .collect::<Vec<_>>()
+                {
+                    motion.by_id.remove(&id);
                 }
                 history.actors.clear();
                 motion.presentations.clear();
@@ -209,9 +274,37 @@ fn publish_motion(
                     .is_some_and(|(identity, _)| *identity == actor)
                 {
                     history.actors.remove(&actor.world_id);
-                    motion.presentations.by_world_id.remove(&actor.world_id);
+                    motion.presentations.gaits.remove(&actor.world_id);
                     motion.presentations.pose_frames.remove(&actor.world_id);
-                    motion.by_id.remove(&actor.world_id);
+                    if motion
+                        .presentations
+                        .by_world_id
+                        .remove(&actor.world_id)
+                        .is_some()
+                    {
+                        motion.by_id.remove(&actor.world_id);
+                    }
+                }
+            }
+            NpcMotionInput::Gait {
+                zone_generation,
+                actor,
+                arrival_position,
+                game_ticks,
+                animation_base_speed,
+            } => {
+                if let Some((_, sample)) = history.advance(
+                    zone_generation,
+                    actor,
+                    arrival_position,
+                    game_ticks,
+                    animation_base_speed,
+                ) {
+                    motion
+                        .presentations
+                        .gaits
+                        .insert(actor.world_id, (actor, sample));
+                    tracing::trace!(target: "motion", "ACTOR_GAIT id={:#x} normalized={:.6} gait={:?} playback={:.6}", actor.world_id, sample.normalized_speed, sample.gait, sample.playback_rate);
                 }
             }
             NpcMotionInput::Frame {
@@ -222,27 +315,25 @@ fn publish_motion(
                 animation_base_speed,
                 heading_radians,
             } => {
-                if history.zone_generation != Some(zone_generation)
-                    || !arrival_position.is_finite()
-                    || !heading_radians.is_finite()
-                    || !game_ticks.is_finite()
-                    || game_ticks <= 0.0
-                    || !animation_base_speed.is_finite()
-                    || animation_base_speed <= 0.0
-                {
+                if !heading_radians.is_finite() {
                     continue;
                 }
-                let entry = history
+                if history
                     .actors
-                    .entry(actor.world_id)
-                    .or_insert_with(|| (actor, RenderMotionState::seed(arrival_position)));
-                if entry.0 != actor {
-                    *entry = (actor, RenderMotionState::seed(arrival_position));
+                    .get(&actor.world_id)
+                    .is_some_and(|(identity, _)| *identity != actor)
+                {
                     motion.presentations.pose_frames.remove(&actor.world_id);
                 }
-                let state = &mut entry.1;
-                let previous_position = state.render_position;
-                let sample = state.advance(arrival_position, game_ticks, animation_base_speed);
+                let Some((previous_position, sample)) = history.advance(
+                    zone_generation,
+                    actor,
+                    arrival_position,
+                    game_ticks,
+                    animation_base_speed,
+                ) else {
+                    continue;
+                };
                 let seconds = game_ticks / 60.0;
                 let velocity = (sample.render_position - previous_position) / seconds;
                 let forward = Vec3::new(heading_radians.cos(), 0.0, heading_radians.sin());

@@ -1,4 +1,4 @@
-//! Immutable mission metadata scoped to the host's selected resource source.
+//! Immutable mission and quest metadata scoped to the host's selected resource source.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -6,7 +6,7 @@ use std::sync::Arc;
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
 use ffxi_dat::journal_metadata::{
-    JournalMetadataError, MissionMetadataTable, MISSION_METADATA_ASSETS,
+    JournalMetadataError, MissionMetadataTable, MISSION_METADATA_ASSETS, QUEST_METADATA_ASSETS,
 };
 use ffxi_dat::DatRoot;
 
@@ -94,6 +94,7 @@ fn refresh_journal_metadata(
         .map(|root| {
             MISSION_METADATA_ASSETS
                 .iter()
+                .chain(&QUEST_METADATA_ASSETS)
                 .map(|asset| {
                     (
                         asset.file_id,
@@ -234,7 +235,10 @@ mod tests {
         app.update();
         let cache = app.world().resource::<JournalMetadataCache>();
         assert_eq!(cache.generation(), first + 1);
-        assert_eq!(cache.tables.len(), 15);
+        assert_eq!(
+            cache.tables.len(),
+            MISSION_METADATA_ASSETS.len() + QUEST_METADATA_ASSETS.len()
+        );
         for asset in MISSION_METADATA_ASSETS {
             assert!(matches!(
                 cache.table(asset.file_id),

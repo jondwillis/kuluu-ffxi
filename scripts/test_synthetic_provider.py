@@ -4554,8 +4554,10 @@ class SynmobDynamicMob(unittest.TestCase):
     def run_synmob(self, modes, zone=270, insert_nil=False):
         lua = require_lua(self)
         mock_lua = (
-            "local out={} xi={objType={MOB=0}} "
+            "local out={} xi={objType={MOB=0},mobMod={NO_MOVE=11}} "
             "local function mk() local m={} "
+            "m.setAggressive=function(_,on) out[#out+1]='aggressive '..tostring(on) end "
+            "m.setMobMod=function(_,mod,v) out[#out+1]='mobmod '..mod..' '..v end "
             "for _,n in ipairs({'setSpawn','setDropID','spawn'}) do m[n]=function() out[#out+1]=n end end "
             "m.isSpawned=function() return false end "
             "m.setModelId=function(_,id,slot) out[#out+1]='model '..id..(slot and ' slot '..slot or '') end "
@@ -4571,7 +4573,7 @@ class SynmobDynamicMob(unittest.TestCase):
             "getZPos=function() return 3 end,printToPlayer=function(_,m) out[#out+1]=m end} "
             f"local c=dofile('{self.SCRIPT}') "
             "for _,m in ipairs({" + ','.join(json.dumps(m) for m in modes) + "}) do "
-            "if m=='' then m=nil end c.onTrigger(player,m) end "
+            "local a={} for w in m:gmatch('%S+') do a[#a+1]=w end c.onTrigger(player,a[1],a[2]) end "
             "print(table.concat(out,'|'))")
         done = subprocess.run([*lua, '-e', mock_lua], capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
@@ -4584,7 +4586,7 @@ class SynmobDynamicMob(unittest.TestCase):
         self.assertIn('despawn 900002', out)
         self.assertEqual(out[-1], 'Despawned 1 mobs.')
         self.assertTrue(any('returned nil' in line for line in self.run_synmob([''], insert_nil=True)))
-        self.assertEqual('|'.join(self.run_synmob(['bogus'])), '!synmob [off|<model>|r<race>[,<gear word>...]]')
+        self.assertEqual('|'.join(self.run_synmob(['bogus'])), '!synmob [off|<model>|hold [model]|r<race>[,<gear word>...]]')
 
     def test_race_argument_dresses_the_zone_mob_before_the_spawn(self):
         out = self.run_synmob(['r3,1036,2005,3066,4066,5066,610c', 'off'])
@@ -4601,6 +4603,17 @@ class SynmobDynamicMob(unittest.TestCase):
         self.assertEqual(out[-1], 'Spawned model 368; mobs: 1.')
         self.assertNotIn('model', '|'.join(self.run_synmob([''])).replace('Spawned mobs', ''))
         self.assertIn('0..65535', self.run_synmob(['70000'])[-1])
+
+    def test_hold_inserts_an_idle_mob_without_enmity(self):
+        for line, model in (('hold 2467', 'model 2467'), ('hold', None)):
+            out = self.run_synmob([line])
+            self.assertLess(out.index('aggressive false'), out.index('spawn'))
+            self.assertLess(out.index('mobmod 11 1'), out.index('spawn'))
+            self.assertNotIn('enmity 1 1', out)
+            self.assertEqual(model in out, model is not None)
+        out = self.run_synmob(['368'])
+        self.assertIn('enmity 1 1', out)
+        self.assertNotIn('aggressive false', out)
 
     def test_lua_syntax(self):
         luac = shutil.which('luac')

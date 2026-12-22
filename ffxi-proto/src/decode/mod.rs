@@ -28,6 +28,9 @@ pub use ballista::*;
 mod conquest;
 pub use conquest::*;
 
+mod quest_log;
+pub use quest_log::*;
+
 mod synthesis;
 pub use synthesis::*;
 

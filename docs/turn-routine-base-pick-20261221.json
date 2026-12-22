@@ -1,0 +1,10 @@
+{
+  "bead": "kuluu-next-w7r7.120",
+  "actor": "implement-b978-w14",
+  "date": "2026-12-21",
+  "method": "Static reading of the generated C of pin 4cb22de1 (game 30261102_0), evidence only. No client was launched for the rule. Checked against the 249 clip starts stored in docs/monster-family-siblings-batch1-survey-8d0c-w48-20261208.json.",
+  "rule": "A turn routine's Motion stage plays through the same player as the base clip (RVA 0xCD920, stage handler at RVA 0x5CD69) and leaves the base picker's stored id (actor+0x7D8) unchanged. The base switch (RVA 0xC83C0) compares its pick (RVA 0xC8BB0) with that id only, with no test for a running routine. So a changed walk, run or stance pick replaces the routine's clip, and an unchanged pick leaves it. A pick the model cannot play does not update the id and replaces nothing.",
+  "stored_support": "Model 249: wlk0 4.3, wlk0 4.4 (routine), idl0 4.6, run0 4.7, wlk0 5.3 (seconds).",
+  "scope": "Applied to @tl0 and @tr0 only. Other routines can take an animation lock (actor+0x840 bit 0x800000, which skips the switch), and that was not read for them.",
+  "not_read": "What a finished one-shot routine stage shows when the pick does not change again. Kuluu returns to its current pick then."
+}

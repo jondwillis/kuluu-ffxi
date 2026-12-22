@@ -1,0 +1,14 @@
+{
+ "name": "event-ae-link-zone284-cs7-idx32-w17",
+ "specs": [
+  "event_actors[index=32].link_index"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "implement-b978-w17 paired",
+ "recorded_at": 1797927428,
+ "ref": {
+  "event_actors[index=32].link_index": 15
+ },
+ "ref_missing": []
+}

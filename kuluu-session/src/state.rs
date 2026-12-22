@@ -754,6 +754,11 @@ pub struct SessionState {
     /// Counts the s2c 0x111 arrivals of this session, repeats included.
     #[serde(default)]
     pub roe_active_log_arrivals: u32,
+    /// The quest bits received by s2c 0x056 this session. The server resends
+    /// every area after a zone change, so only a character change or
+    /// disconnect drops it.
+    #[serde(default)]
+    pub quest_log: kuluu_snapshot::QuestLog,
     /// The Records of Eminence currencies, completed set and readiness;
     /// cleared on zone change and disconnect.
     #[serde(default)]
@@ -2703,6 +2708,7 @@ impl SessionState {
             | AgentEvent::MapMarkerMasksReceived { .. }
             | AgentEvent::JobPointBalancesReceived { .. }
             | AgentEvent::RoeActiveLogReceived { .. }
+            | AgentEvent::QuestLogReceived { .. }
             | AgentEvent::RoeCurrenciesReceived { .. }
             | AgentEvent::RoeCompletedPageReceived { .. }
             | AgentEvent::CurrenciesUpdated { .. }
@@ -2953,6 +2959,12 @@ pub enum AgentEvent {
         item_no: u16,
         count: u32,
         inv_index: u8,
+    },
+    /// s2c 0x056: one quest area's current or completed bits.
+    QuestLogReceived {
+        completed: bool,
+        area: u8,
+        bits: [u8; kuluu_snapshot::QUEST_AREA_BYTES],
     },
     /// s2c 0x111: the whole Records of Eminence log, in slot order.
     RoeActiveLogReceived {

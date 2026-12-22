@@ -1063,6 +1063,9 @@ pub mod s2c {
     pub const TALKNUMNAME: u16 = 0x043;
 
     pub const SCENARIO_ITEM: u16 = 0x055;
+    // GP_SERV_COMMAND_MISSION, vendor/server/src/map/packets/s2c/
+    // 0x056_mission_other.h. Quest and mission logs, one port per packet.
+    pub const MISSION: u16 = 0x056;
 
     // vendor/server/src/map/packets/s2c/0x057_weather.h
     pub const WEATHER: u16 = 0x057;

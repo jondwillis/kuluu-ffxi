@@ -564,8 +564,8 @@ pub(super) fn select_motion(
     name: Option<&str>,
 ) -> MotionSelection {
     let SteppedSelection {
-        action_id,
-        action_just_ended,
+        mut action_id,
+        mut action_just_ended,
         engage_overlay,
         fishing,
         special_clip_id,
@@ -581,6 +581,7 @@ pub(super) fn select_motion(
         rest_phase,
         engage,
         action,
+        base_pick,
         event_idle,
         action_clips,
         side_step_latch,
@@ -589,6 +590,45 @@ pub(super) fn select_motion(
         motion_slot,
         ..
     } = actor;
+    // The chooser reads travel through the side-step flip latch, which steps every frame whatever tier ends
+    // up owning the pose. It counts retail's rendered frames, so the skeleton-frame step is converted.
+    let travel = side_step_latch.advance(
+        inputs.travel(),
+        elapsed_frames * kuluu_render_core::frame_clock::RETAIL_FPS / FRAME_RATE,
+    );
+    // The reference keeps the id of its last successful base pick and plays a new pick over
+    // whatever holds the layers. A routine's Motion stage leaves that id unchanged
+    // (docs/turn-routine-base-pick-20261221.json).
+    let stance_sets = ClipSets {
+        animations,
+        battle_clips,
+        action_clips: &[],
+        role_admission: coordinator.role_admission(),
+    };
+    let in_battle =
+        !matches!(*engage, EngageMachine::NotEngaged) || inputs.engage_state.is_battle_idle();
+    let locomotion = actor_state::selected_animation(inputs, travel);
+    let pick = [
+        Some(locomotion.id),
+        other_gait_family(locomotion.id).filter(|_| !locomotion.idle),
+    ]
+    .into_iter()
+    .flatten()
+    .find(|&id| {
+        stance_sets
+            .matches(in_battle, id)
+            .iter()
+            .any(|a| is_usable_clip(a))
+    });
+    if let Some(pick) = pick {
+        let changed = base_pick.replace(pick).is_some_and(|last| last != pick);
+        if changed && action.as_ref().is_some_and(|a| a.yields_to_pick) {
+            *action = None;
+            action_clips.clear();
+            action_id = None;
+            action_just_ended = true;
+        }
+    }
     let sets = ClipSets {
         animations,
         battle_clips,
@@ -644,12 +684,6 @@ pub(super) fn select_motion(
             None
         }
     };
-    // The chooser reads travel through the side-step flip latch, which steps every frame whatever tier ends
-    // up owning the pose. It counts retail's rendered frames, so the skeleton-frame step is converted.
-    let travel = side_step_latch.advance(
-        inputs.travel(),
-        elapsed_frames * kuluu_render_core::frame_clock::RETAIL_FPS / FRAME_RATE,
-    );
     let chosen = collapse_id
         .and_then(|id| try_tier(id, false, PoseTier::Death))
         .or_else(|| action_id.and_then(|id| try_tier(id, false, PoseTier::Action)))
@@ -673,7 +707,7 @@ pub(super) fn select_motion(
             Some(chosen)
         })
         .or_else(|| {
-            let s = actor_state::selected_animation(inputs, travel);
+            let s = locomotion;
             s.idle
                 .then_some(*event_idle)
                 .flatten()

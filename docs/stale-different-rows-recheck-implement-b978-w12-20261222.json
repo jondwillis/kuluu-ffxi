@@ -1,0 +1,243 @@
+{
+ "observed": "2026-12-22",
+ "actor": "implement-b978-w12",
+ "kuluu": "3bd3f52ec",
+ "reference": "pin 4cb22de, game 30261102_0, baseline profile",
+ "server": "shared xi-trial",
+ "frames_dir": "artifacts/implement-b978-w12/",
+ "rows": [
+  {
+   "file": "chat.json",
+   "scenario": "Combat log colours for party members",
+   "status": "different",
+   "observed": "Kuluu observer still draws a monster hit on a party member pink; reference white. Own hits, party hits, party misses and cast lines look alike. Member critical, outsider lines and palette restyle are not paired.",
+   "frames": [
+    "r6_c.png",
+    "k6_c.png",
+    "r4_ref.png",
+    "k4_kuluu.png"
+   ]
+  },
+  {
+   "file": "chat.json",
+   "scenario": "Combat log colour: monster miss on a party member (mode 33)",
+   "status": "matched",
+   "observed": "Kuluu matches the reference half for the whole scenario.",
+   "frames": [
+    "r3_ref.png",
+    "k3_kuluu.png"
+   ]
+  },
+  {
+   "file": "chat.json",
+   "scenario": "Combat log colour: monster hit on a party member (mode 32)",
+   "status": "different",
+   "observed": "Reference white; Kuluu (255,200,238) from mode 32 in game_message_color (MONSTER_HIT_ON_MEMBER_COLOR). Fix: map 32 to white.",
+   "frames": [
+    "r3_ref.png",
+    "k3_kuluu.png",
+    "r6_c.png",
+    "k6_c.png"
+   ]
+  },
+  {
+   "file": "chat.json",
+   "scenario": "Combat log colour: status gain, wear-off and petrified lines from a monster ability",
+   "status": "different",
+   "observed": "Reference pure white (255,255,255) for 'uses Petro Eyes.' and 'is petrified.'; Kuluu yellow (255,255,51). Wear-off now white. battle_log_mode does not classify LSB message 242 (skill enfeeble 'is <status>'); check 186 and 243 too. 'readies' stays yellow in both.",
+   "frames": [
+    "r8_ref.png",
+    "k8_kuluu.png",
+    "r9_ref.png",
+    "k9_kuluu.png"
+   ]
+  },
+  {
+   "file": "chat.json",
+   "scenario": "Combat log colour: monster hit on self (mode 28)",
+   "status": "different",
+   "observed": "Reference salmon, mode (255,147,162); Kuluu (255,198,186). Fix: MONSTER_HIT_ON_PLAYER_COLOR near (255,148,160). The combat.json mode row recorded 255,198,186 as matched and needs a recheck.",
+   "frames": [
+    "r3_ref.png",
+    "k3_kuluu.png"
+   ]
+  },
+  {
+   "file": "chat.json",
+   "scenario": "Speaker panel: lifetime follows Window Resize Time (about 36-37 s at maximum, 3-4 s at minimum)",
+   "status": "different",
+   "observed": "Minimum Resize Time now measured: Kuluu pin lasts about 3.1-3.6 s, inside the reference 3-4 s. Maximum: Kuluu code gives 30.8 s and a level-27 Window 2 run saw 29.5-32.5 s, while the row claims 36-37 s. Other stored reference runs saw 29-36 s. Re-measure the reference Window 1 maximum before any code change.",
+   "frames": [
+    "mn_sheet.png",
+    "w3_sheet.png"
+   ]
+  },
+  {
+   "file": "chat.json",
+   "scenario": "Speaker panel: a held Party line is pinned as a bordered top row in cyan (100,255,255) once the log is full",
+   "status": "matched",
+   "observed": "Kuluu matches the reference half for the whole scenario.",
+   "frames": [
+    "pp1_kuluu.png"
+   ]
+  },
+  {
+   "file": "chat.json",
+   "scenario": "Speaker panel: a held Linkshell line is pinned as a bordered top row in the linkshell colour once the log is full (Resize Time maximum)",
+   "status": "different",
+   "observed": "Not observed: the linkshell fixture was not completed. Fixture steps are on kuluu-next-0v2r.6.",
+   "frames": []
+  },
+  {
+   "file": "chat.json",
+   "scenario": "Speaker panel (splmsg2): on Window 2 a held Say line is pinned as a bordered top row once Window 2 is full; Window 1 shows none",
+   "status": "matched",
+   "observed": "Kuluu matches the reference half for the whole scenario.",
+   "frames": [
+    "w2_sheet.png",
+    "w3_sheet.png"
+   ]
+  },
+  {
+   "file": "chat.json",
+   "scenario": "Speaker panel (splmsg2): the pinned Window 2 row returns after the full log closes (candidate reference defect)",
+   "status": "different",
+   "observed": "Kuluu clears the speaker panel when the full log opens (speaker.log.clear() in update_speaker_panel) and no pinned row returns within its lifetime; reference returns it.",
+   "frames": [
+    "w3_sheet.png"
+   ]
+  },
+  {
+   "file": "chat.json",
+   "scenario": "Speaker panel keeps its log from idle-shrinking while a held line is shown",
+   "status": "matched",
+   "observed": "Kuluu matches the reference half for the whole scenario.",
+   "frames": [
+    "w3_sheet.png"
+   ]
+  },
+  {
+   "file": "chat.json",
+   "scenario": "Window 2 idle shrink at maximum Resize Time: first row lost about 41-45 s after the last line, then about one row per 30 s",
+   "status": "different",
+   "observed": "Drop timing now matches (first drop 42-45 s after the last line, next about 33 s later), but Window 2 holds 9 rows while pinned (reference 10) and 8 after the pin expires (reference 10 until the first drop). chat_panel.rs subtracts the speaker panel pixel height from the row cap and ChatPanelDecay::tick keeps the clamp.",
+   "frames": [
+    "w2_sheet.png",
+    "w3_sheet.png"
+   ]
+  },
+  {
+   "file": "communication.json",
+   "scenario": "Targeted emotes (/wave <t>): text names the target and the character turns",
+   "status": "different",
+   "observed": "Observer now keeps the performer heading, but the performer's own view still does not turn toward the target; reference turns locally. Fix in scheduler_runtime.rs (dispatch_entity_emoted, queue_turns_from_stages).",
+   "frames": [
+    "p90a_sheet.png",
+    "twa_sheet.png"
+   ]
+  },
+  {
+   "file": "communication.json",
+   "scenario": "Emote text variants: /point direction, /aim without a ranged weapon, /jobemote with no argument",
+   "status": "different",
+   "observed": "/point now prints all eight compass directions and bare /jobemote prints the command error, both as the reference. Only /aim without a ranged weapon differs. Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
+   "frames": [
+    "aimnw_sheet.png"
+   ]
+  },
+  {
+   "file": "communication.json",
+   "scenario": "Observer view of a targeted emote from a perpendicular heading: performer heading",
+   "status": "matched",
+   "observed": "Kuluu matches the reference half for the whole scenario.",
+   "frames": [
+    "p90pt_sheet.png",
+    "p90w_sheet.png"
+   ]
+  },
+  {
+   "file": "communication.json",
+   "scenario": "Local avatar race: a character whose server look race is Tarutaru (5) draws as that race on its own client",
+   "status": "different",
+   "observed": "Kuluu now draws a race-5 character as Tarutaru in its own view. Not paired: the reference own view of race 5 is still not captured.",
+   "frames": [
+    "r5B_kuluu.png"
+   ]
+  },
+  {
+   "file": "communication.json",
+   "scenario": "Observer view of a no-argument /aim by a reference Galka performer: reference no motion and a local error, Kuluu observer arm motion",
+   "status": "different",
+   "observed": "Cause isolated. Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
+   "frames": [
+    "aimnw_sheet.png"
+   ]
+  },
+  {
+   "file": "communication.json",
+   "scenario": "Observer motion of a received no-argument /aim from a reference Galka performer without a ranged weapon: reference none, Kuluu plays the aim arm pose",
+   "status": "different",
+   "observed": "Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
+   "frames": [
+    "aimnw_sheet.png"
+   ]
+  },
+  {
+   "file": "communication.json",
+   "scenario": "Observer chat line for a received no-argument /aim without a ranged weapon: reference 'Failed to execute command.', Kuluu 'readies his weapon.'",
+   "status": "different",
+   "observed": "Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
+   "frames": [
+    "aimnw_sheet.png"
+   ]
+  },
+  {
+   "file": "communication.json",
+   "scenario": "Observer motion for a received /aim from a performer with a bow and ammo: reference draws a bow-aim pose with the bow prop, Kuluu raises an arm without a drawn bow",
+   "status": "different",
+   "observed": "With shortbow and wooden arrows, the Kuluu observer draws the aim pose with no bow prop in the hands; reference draws the bow.",
+   "frames": [
+    "aimbow_sheet.png",
+    "aimbow2_sheet.png"
+   ]
+  },
+  {
+   "file": "communication.json",
+   "scenario": "Observer /aim refusal depends only on the performer's ranged weapon and ammo, not the observer's: reference prints 'Failed to execute command.' and draws nothing with the observer wearing bow and ammo; Kuluu draws the aim pose and prints 'readies his weapon.'",
+   "status": "different",
+   "observed": "Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
+   "frames": [
+    "aimnw_sheet.png",
+    "aimbow_sheet.png"
+   ]
+  },
+  {
+   "file": "slash-commands.json",
+   "scenario": "/aim with no argument, outdoors",
+   "status": "different",
+   "observed": "Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
+   "frames": [
+    "aimnw_sheet.png"
+   ]
+  }
+ ],
+ "kuluu_only_checks_f6s0_28_5": {
+  "result": "pass",
+  "character": "Surveythrn",
+  "checks": {
+   "sparks_purchase": "sp7_kuluu.png",
+   "default_no_returns_to_list": "sp1_kuluu.png sp5_kuluu.png",
+   "exit_cleanup": "sp8_kuluu.png",
+   "conquest_guard_usual_window": "g1_kuluu.png g2_kuluu.png",
+   "home_point_choice_usual_window": "h1_kuluu.png"
+  },
+  "plugin_omission_tests_not_run": [
+   "omitting_the_plugin_never_enters_dialog_mode",
+   "omitting_model_or_dialog_provider_keeps_the_map_route"
+  ]
+ },
+ "other_observations": [
+  "With a shortbow equipped, a bow or arrow model lies at the performer's feet during /wave and /point.",
+  "A Southern San d'Oria weather forecast message prints unexpanded {Weather:0} and {Weather:1} placeholders."
+ ]
+}

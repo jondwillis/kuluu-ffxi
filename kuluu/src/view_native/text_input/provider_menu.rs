@@ -71,6 +71,8 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::progression::ProgressionMenuPlugin)
             .add(kuluu_render::hud::vanabout_list::VanaboutListPresentationPlugin)
             .add(super::quests_menu::QuestsMenuPlugin)
+            .add(kuluu_render::hud::quest_journal::QuestJournalPresentationPlugin)
+            .add(super::quest_journal::QuestJournalPlugin)
             .add(kuluu_render::hud::vanabout_detail::VanaboutDetailPresentationPlugin)
             .add(super::vanabout_removal::VanaboutRemovalPlugin)
             .add(super::eminence::EminencePlugin)
@@ -326,6 +328,30 @@ fn navigate(
         NavigationInput::Cancel | NavigationInput::Other => {}
     }
     result
+}
+
+/// Step the region arrows of a quest list with wrap. The new region opens
+/// with its cursor on the first row.
+fn step_quest_region(stack: &mut MenuStack, step: i64) -> bool {
+    let Some(level) = stack.current_mut() else {
+        return false;
+    };
+    let MenuKind::Provided {
+        route: MenuRoute::Quests,
+        page,
+    } = level.kind
+    else {
+        return false;
+    };
+    let Some(next) = kuluu_render::hud::quest_journal::step_region(page, step) else {
+        return false;
+    };
+    level.kind = MenuKind::Provided {
+        route: MenuRoute::Quests,
+        page: next,
+    };
+    level.cursor = 0;
+    true
 }
 
 /// Step the title arrows on a primer topic's entries page with wrap. The new
@@ -690,7 +716,7 @@ impl ProviderMenuBridge<'_> {
                 .as_deref()
                 .and_then(|data| data.primer.as_ref())
                 .map_or(0, |primer| primer.topics().len());
-            if step_help_desk_topic(stack, count, step) {
+            if step_help_desk_topic(stack, count, step) || step_quest_region(stack, step) {
                 return Some(None);
             }
         }
@@ -1179,6 +1205,23 @@ pub(super) mod tests {
             page: MenuPageId::ROOT,
         });
         (providers, stack)
+    }
+
+    #[test]
+    fn quest_region_arrows_replace_the_list_and_reset_the_cursor() {
+        use kuluu_render::hud::quest_journal::{detail_page, list_page};
+        let kind = |page| MenuKind::Provided {
+            route: MenuRoute::Quests,
+            page,
+        };
+        let mut stack = MenuStack::root();
+        stack.push(kind(list_page(true, 0)));
+        stack.current_mut().unwrap().cursor = 3;
+        assert!(step_quest_region(&mut stack, -1));
+        assert_eq!(stack.current().unwrap().kind, kind(list_page(true, 9)));
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        stack.current_mut().unwrap().kind = kind(detail_page(0, 4));
+        assert!(!step_quest_region(&mut stack, 1), "a card has no arrows");
     }
 
     #[test]
