@@ -69,17 +69,22 @@ impl EntityRecord {
     }
 
     /// Whether a running event shows this spawn or, without an event cue, whether
-    /// it has carried a status other than `CUTSCENE_ONLY` and is not an NPC in
-    /// `DISAPPEAR`.
+    /// it has carried a status other than `CUTSCENE_ONLY` and is not an NPC or a
+    /// living mob in `DISAPPEAR`.
     ///
     /// The reference draws no NPC in `DISAPPEAR` outside an event that shows it.
     /// The four actors of the Mog House first-talk event spawn in `DISAPPEAR`.
     /// The event shows the second Moogle and the reference draws it; after the
     /// event it is gone, though no status change arrives. The other three are
     /// never shown and never drawn (docs/event-mog-house-first-talk-observations.json).
+    ///
+    /// A living mob that the server removes with `DISAPPEAR` and no despawn keeps
+    /// its entity record in the reference, with no actor and no nameplate
+    /// (kuluu-next-w7r7.119).
     pub fn is_revealed(&self) -> bool {
-        self.cutscene_shown
-            .unwrap_or(!self.event_scene && self.revealed && !self.is_disappeared_npc())
+        self.cutscene_shown.unwrap_or(
+            !self.event_scene && self.revealed && !self.is_disappeared_npc_or_living_mob(),
+        )
     }
 
     /// The last show (`true`) or hide (`false`) cue of the running event for
@@ -88,12 +93,22 @@ impl EntityRecord {
         self.cutscene_shown
     }
 
-    /// Mobs are left out: a dead mob's `DISAPPEAR` ends its despawn sequence
-    /// ([`kuluu_render_actors::corpse_fade::DespawnPhase::Disappeared`]), which owns its body
+    /// Whether the reference holds no actor for this `DISAPPEAR` record, so
+    /// nothing attached to the actor draws either.
+    pub fn disappeared_without_actor(&self) -> bool {
+        self.entity.status == status_type::DISAPPEAR && !self.is_revealed()
+    }
+
+    /// Dead mobs are left out: their `DISAPPEAR` ends the despawn sequence
+    /// ([`kuluu_render_actors::corpse_fade::DespawnPhase::Disappeared`]), which owns their body
     /// and nameplate from then on.
-    fn is_disappeared_npc(&self) -> bool {
-        self.entity.kind == kuluu_snapshot::EntityKind::Npc
-            && self.entity.status == status_type::DISAPPEAR
+    fn is_disappeared_npc_or_living_mob(&self) -> bool {
+        let owned_here = match self.entity.kind {
+            kuluu_snapshot::EntityKind::Npc => true,
+            kuluu_snapshot::EntityKind::Mob => !self.entity.is_dead(),
+            _ => false,
+        };
+        owned_here && self.entity.status == status_type::DISAPPEAR
     }
 
     pub fn is_dead(&self) -> bool {
@@ -498,6 +513,28 @@ mod tests {
         assert!(t.get(2).unwrap().is_invisible());
     }
 
+    #[test]
+    fn a_living_mob_in_disappear_holds_no_actor_and_a_corpse_is_left_to_its_sequence() {
+        let mob = |status, hp_pct| Entity {
+            status,
+            hp_pct,
+            ..ent(1, 0.0)
+        };
+        let mut t = EntityTable::default();
+        t.upsert(&mob(status_type::NORMAL, Some(100)));
+        assert!(!t.get(1).unwrap().is_invisible());
+
+        t.upsert(&mob(status_type::DISAPPEAR, Some(100)));
+        assert!(t.get(1).unwrap().is_invisible());
+        assert!(t.get(1).unwrap().disappeared_without_actor());
+
+        t.upsert(&mob(status_type::DISAPPEAR, Some(0)));
+        assert!(!t.get(1).unwrap().is_invisible());
+
+        t.upsert(&mob(status_type::NORMAL, Some(100)));
+        assert!(!t.get(1).unwrap().is_invisible(), "a respawn draws again");
+    }
+
     /// The second Moogle of the Mog House first-talk event spawns in
     /// `DISAPPEAR`; it is drawn only between the event's show cue and its end.
     #[test]
@@ -527,17 +564,6 @@ mod tests {
         assert!(
             !t.get(moogle.id).unwrap().is_invisible(),
             "a normal status draws it"
-        );
-
-        let mob = Entity {
-            kind: kuluu_snapshot::EntityKind::Mob,
-            status: status_type::DISAPPEAR,
-            ..ent(2, 0.0)
-        };
-        t.upsert(&mob);
-        assert!(
-            !t.get(2).unwrap().is_invisible(),
-            "a mob's DISAPPEAR is not this rule"
         );
     }
 
