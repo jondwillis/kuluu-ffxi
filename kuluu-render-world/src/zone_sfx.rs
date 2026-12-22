@@ -49,6 +49,8 @@ pub struct ZonePlacedSfx {
     countdown_frames: f32,
     rng: u64,
     audio: Option<Entity>,
+    /// The camera is close enough to hear it, muted or not.
+    in_range: bool,
 }
 
 /// research/XIClient/src/XIClient/source/World/Weather/WeatherTransition.cpp WeatherTransition::WeatherTransition activates the generators
@@ -165,6 +167,7 @@ fn emitter(
         countdown_frames,
         rng,
         audio: None,
+        in_range: false,
     }
 }
 
@@ -383,17 +386,22 @@ fn update_zone_sfx(
         } else {
             (em.origin, UNATTACHED_VERTICAL_WEIGHT)
         };
+        // The SE mixer indexes the falloff through the reference curve. Beds stay centred
+        // and in front: their pan and behind-camera factor are unobserved.
+        let falloff = sfx_attenuation_calc3d(eye, origin, em.near, em.far, vertical_weight);
+        let index = se_mixer::volume_index(1.0, falloff, false, mute.effects);
         let gain = if mute.sfx {
             0.0
         } else {
-            // The SE mixer indexes the falloff through the reference curve. Beds stay centred
-            // and in front: their pan and behind-camera factor are unobserved.
-            let falloff = sfx_attenuation_calc3d(eye, origin, em.near, em.far, vertical_weight);
-            let index = se_mixer::volume_index(1.0, falloff, false, mute.effects);
             se_mixer::index_amplitude(index, se_mixer::CENTRE_PAN) * mute.master
         };
 
         if em.loops {
+            // A muted run still records each loop, so a silent verification run keeps its log.
+            if em.in_range != (index > 0) {
+                em.in_range = index > 0;
+                info!(target: "audio::sfx", se_id = em.se_id, in_range = em.in_range, index, "zone loop");
+            }
             match (em.audio, gain > 0.0) {
                 (Some(a), true) => {
                     if let Ok(mut sink) = sinks.get_mut(a) {

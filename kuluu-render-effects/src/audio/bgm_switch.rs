@@ -51,6 +51,8 @@ pub struct PendingBgm {
     pub(super) slot: u8,
     pub(super) track_id: u16,
     pub(super) ramp_in: bool,
+    /// The start time passed while music was muted.
+    pub(super) held: bool,
 }
 
 /// Whether a switch from `prev` to `new` is a return to the zone track after battle or
