@@ -39,21 +39,21 @@
   {
    "family": "session",
    "scenario": "Duplicate login: the newer client selecting an already logged-in character gets FFXI-3201",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case duplicate-login; Kuluu artifacts/dup-login-kuluu-20261130/b01.png, b02-after-ok.png (63bd95ba)",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case duplicate-login (written observation; its frames are not on this host); Kuluu bae5dd50b artifacts/implement-1462-w57/dup-b1_kuluu.png, dup-b2-after-ok_kuluu.png (2026-12-22)",
    "identity": "november",
-   "reason": "Re-trial 2026-11-30: Kuluu now shows the same box at once (Error code: FFXI-3201, the same sentence from the game error table, one OK). Only the return target differs: OK returns to the Kuluu character list because Kuluu has no title menu (the title menu is owned by kuluu-next-f6s0.32.1).",
+   "reason": "The newer Kuluu client shows FFXI-3201 with the reference sentence and one OK. OK now returns to the title menu, as the reference does.",
    "reason_class": "needs-fix"
   },
   {
    "family": "session",
    "scenario": "Duplicate login: the older session is dropped with a connection timeout notice",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.21",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case duplicate-login",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case duplicate-login (written observation; its frames are not on this host); Kuluu bae5dd50b artifacts/implement-1462-w57/dup-a2-t_kuluu.png, dup-a4-after-ok_kuluu.png (2026-12-22)",
    "identity": "november",
-   "reason": "Older reference shows FFXI-4001 after 'bad packet'; older Kuluu shows 'Login failed / Disconnected from server' after 60 s.",
+   "reason": "About a minute after a second client logs in the same character, the older Kuluu client shows FFXI-4001 with the reference sentence, 'Press OK to shut down.' and one OK, matching the written reference observation. OK returns to Kuluu's sign-in screen, the port's equivalent of the reference return to the title.",
    "reason_class": "needs-fix"
   },
   {
