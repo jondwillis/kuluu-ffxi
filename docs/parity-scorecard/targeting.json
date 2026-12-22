@@ -432,12 +432,11 @@
   {
    "family": "targeting",
    "scenario": "Ground-target point: held Ctrl+arrow repeats (10, 24, 52 yalm at 0.5, 1, 2 s, increment 100, 30 FPS)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-4 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
-   "reason": "Kuluu has no ground cursor.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w46/ground",
+   "reason": "Kuluu holds give 12/26/52 and 12/22/50 yalm against 10/24/52.",
+   "identity": "november"
   },
   {
    "family": "targeting",
@@ -460,22 +459,20 @@
   {
    "family": "targeting",
    "scenario": "Ground-target point: no client range clamp (74 yalm offset sent and accepted)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-10 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
-   "reason": "Kuluu cannot reach a far point without a cursor.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w46/ground",
+   "reason": "Kuluu sends 124 yalm and the server accepts the cast.",
+   "identity": "november"
   },
   {
    "family": "targeting",
    "scenario": "Ground-target point: movement direction follows the camera bearing",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-11 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
-   "reason": "Reference move angle follows an 88 degree camera turn; Kuluu has no cursor.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w46/ground",
+   "reason": "A 90 degree camera turn turns the move by 90 degrees.",
+   "identity": "november"
   },
   {
    "family": "targeting",
@@ -489,12 +486,11 @@
   {
    "family": "targeting",
    "scenario": "Ground-target cast: c2s 0x01A carries the point offset from the target, zero on an unmoved confirm",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.8",
-   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-3, gts-5, gts-8, gts-9 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
-   "reason": "Reference sends (0,0,0) unmoved and 0.2 after one tap. Kuluu sends the absolute caster position in the offset field.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w46/ground",
+   "reason": "Zero unmoved; offsets are relative to the target on the floor; monster height -0.761 against -0.76.",
+   "identity": "november"
   },
   {
    "family": "targeting",

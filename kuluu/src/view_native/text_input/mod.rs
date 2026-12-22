@@ -1144,6 +1144,38 @@ fn refuse_check_with_window_open(outcome: &mut SlashOutcome, check_window_open: 
     }
 }
 
+/// The refusal that stops a spell before target selection, for both the Magic
+/// list and a typed `/ma`
+/// (docs/spell-admission-action-state-restriction-observations.md). The
+/// reference restricts commands for the whole Mog House session.
+fn spell_admission_refusal(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+) -> Option<crate::view_native::command_surface::CommandFeedback> {
+    use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
+    snapshot.self_in_mog_house().then(|| {
+        CommandFeedback::game_message(MessageResource::Errors, error_message::CANNOT_USE_HERE)
+    })
+}
+
+fn refuse_spell_where_restricted(outcome: &mut SlashOutcome, scene_state: &SceneState) {
+    let casts = matches!(
+        outcome,
+        SlashOutcome::OpenSubTarget {
+            action: kuluu_render::input_mode::SubTargetAction::Spell(_),
+            ..
+        } | SlashOutcome::Command(AgentCommand::Action {
+            kind: kuluu_session::state::ActionKind::CastMagic { .. },
+            ..
+        })
+    );
+    if let Some(refusal) = casts
+        .then(|| spell_admission_refusal(&scene_state.snapshot))
+        .flatten()
+    {
+        *outcome = SlashOutcome::Feedback(refusal);
+    }
+}
+
 /// The retail command words the reference refused when typed while K.O.
 /// Chat to the party, a tell, either linkshell, Unity and `/shutdown` ran; other
 /// words are not observed (artifacts/implement-b978-w38/chat/ko_commands.txt).
@@ -1190,8 +1222,6 @@ fn retail_command_word(
     matches!(typed.surface, Surface::Retail).then(|| surface.canonical(&typed.word).to_owned())
 }
 
-/// While defeated the reference refuses these commands and every emote with
-/// the unconscious line and sends nothing (kuluu-next-kzl3).
 fn refuse_command_outcomes(
     outcome: &mut SlashOutcome,
     word: Option<&str>,
@@ -1200,8 +1230,11 @@ fn refuse_command_outcomes(
 ) {
     refuse_check_with_window_open(outcome, check_window_open);
     refuse_while_unconscious(outcome, word, scene_state);
+    refuse_spell_where_restricted(outcome, scene_state);
 }
 
+/// While defeated the reference refuses these commands and every emote with
+/// the unconscious line and sends nothing (kuluu-next-kzl3).
 fn refuse_while_unconscious(
     outcome: &mut SlashOutcome,
     word: Option<&str>,
@@ -2015,8 +2048,7 @@ fn ground_offset(
 ) -> kuluu_snapshot::Vec3 {
     let at = (state.candidate == Some(target))
         .then(|| kuluu_render::input_mode::GroundPoint::of(state))
-        .flatten()
-        .map(|p| p.at);
+        .flatten();
     let origin = ground_target::actor_pos(snapshot, target);
     ground_target::offset(at, origin)
 }
@@ -2068,7 +2100,9 @@ fn chat_over_cursor(
     if !bindings.matches_keycode(Action::OpenChatCommand, key_code) {
         return None;
     }
-    let mut line = ChatBuffer::from_world();
+    // The key that opens the line is not delivered to the editor.
+    let mut line = ChatBuffer::with_prefix("/");
+    line.origin = kuluu_render::input_mode::ChatOrigin::World;
     line.under_sub_target = Some(Box::new(state.clone()));
     Some(InputMode::Chat(line))
 }
@@ -3961,6 +3995,8 @@ mod chat_history_tests {
         else {
             panic!("the chat key opens a line over the cursor");
         };
+        // The key that opens the line stays in it, so `/echo` is a command.
+        assert_eq!((line.text.as_str(), line.cursor()), ("/", 1));
         assert!(chat_over_cursor(&bindings, KeyCode::Tab, &state).is_none());
         let mut scene = SceneState::default();
         sync_sub_target_open(&InputMode::Chat(line.clone()), &mut scene);

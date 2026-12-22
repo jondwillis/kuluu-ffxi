@@ -115,13 +115,14 @@ fn displacement(increment: u32, ticks: u32, direction: Vec2, forward: Vec2) -> V
         * (increment as f32 * ticks as f32 * YALMS_PER_TICK)
 }
 
-/// The offset from `origin` to the point, zero without a point.
-pub(crate) fn offset(point: Option<WireVec3>, origin: Option<WireVec3>) -> WireVec3 {
+/// The offset from `origin`, lifted onto the floor, to the point; zero without a
+/// point.
+pub(crate) fn offset(point: Option<GroundPoint>, origin: Option<WireVec3>) -> WireVec3 {
     match (point, origin) {
-        (Some(at), Some(origin)) => WireVec3 {
-            x: at.x - origin.x,
-            y: at.y - origin.y,
-            z: at.z - origin.z,
+        (Some(point), Some(origin)) => WireVec3 {
+            x: point.at.x - origin.x,
+            y: point.at.y - origin.y,
+            z: point.at.z - (origin.z + point.origin_lift),
         },
         _ => WireVec3::default(),
     }
@@ -208,6 +209,9 @@ pub(crate) fn ground_target_system(
         direction,
         Vec2::new(look.x, -look.z),
     );
+    let origin_lift = actor_pos(&scene.snapshot, candidate).map_or(0.0, |actor| {
+        snap_to_floor(actor, geom.as_deref()).z - actor.z
+    });
     let at = snap_to_floor(
         WireVec3 {
             x: from.x + moved.x,
@@ -219,6 +223,7 @@ pub(crate) fn ground_target_system(
     state.ground = Some(GroundPoint {
         seed: candidate,
         at,
+        origin_lift,
     });
 }
 
@@ -260,18 +265,22 @@ mod tests {
             y: 20.0,
             z: -5.0,
         };
-        let at = WireVec3 {
-            x: 12.0,
-            y: 19.0,
-            z: -6.0,
+        let point = GroundPoint {
+            seed: 1,
+            at: WireVec3 {
+                x: 12.0,
+                y: 19.0,
+                z: -6.0,
+            },
+            origin_lift: -0.25,
         };
         assert_eq!(offset(None, Some(origin)), WireVec3::default());
         assert_eq!(
-            offset(Some(at), Some(origin)),
+            offset(Some(point), Some(origin)),
             WireVec3 {
                 x: 2.0,
                 y: -1.0,
-                z: -1.0
+                z: -0.75
             }
         );
     }
