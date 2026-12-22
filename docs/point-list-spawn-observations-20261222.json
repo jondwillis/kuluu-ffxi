@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-22",
+  "bead": "kuluu-next-dwfc.5.7",
+  "observer": "implement-b978-w36",
+  "scope": "Element spawn offset of generator section-2 opcodes 0x4E and 0x4F. Behaviour descriptions only; no recomp output is reproduced.",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "static_sources": [
+      "reference/xi-on-anything/generated/all/funcs_005.c (disassembly comments of the element-generate opcode switch)",
+      "reference/xi-on-anything/generated/FFXiMain.unpacked.dll (math vtable at VA 0x1032c298)"
+    ],
+    "live": "artifacts/implement-b978-w36/spells/clarion_elements_3s3.json: Clarion Call census at 3.3 s."
+  },
+  "payload": "Word 0 is zero in the file (load-resolved list pointer). Word 1 is the point list name. Byte 0 of word 2, bit 0: lay the point out in the camera's frame.",
+  "point_list": "Chunk kind 0x3E: u32 count, 12 bytes of padding, then count records of four f32 (x, y, z, w). Every shipped w is 1.0.",
+  "rules": [
+    "A batched generator skips the handler and takes another path (not implemented in Kuluu).",
+    "0x4E takes a random index below the point count. 0x4F takes the generator's element counter modulo the point count.",
+    "The point is added to the element position in the generator's own (DAT) frame. No attach or facing rotation is applied to it when the flag is clear.",
+    "With the flag set, the point is multiplied by the element matrix with its translation cleared, then by the inverse of (view matrix times that same matrix). The element matrix cancels, which leaves the point turned by the inverse view.",
+    "Every shipped record follows its generator's 0x02, 0x03, 0x06, 0x07, 0x08, 0x1F, 0x41, 0x45 and 0x46 records, so the velocity records do not see the point and a copied parent position is moved by it."
+  ],
+  "provenance": {
+    "handler": "VA 0x1004EABA (opcodes 0x4E and 0x4F)",
+    "batched_skip": "VA 0x1004EAC4-0x1004EAD0, generator flag word +0xD8 bit 0x20000000",
+    "counted_index": "VA 0x1004EB10-0x1004EB18, generator field +0x9C",
+    "flag": "VA 0x1004EB53-0x1004EB5F",
+    "camera_transform": "VA 0x1004EB65-0x1004EBF9: transform (vtable +0x48), multiply (+0x24, view matrix at +0xB90), in-place inverse (+0x18), transform",
+    "add": "VA 0x1004EC00-0x1004EC24, element +0x54"
+  },
+  "data": {
+    "record_counts": "Installed DAT scan of 0x4E and 0x4F. Flag clear: 79 unbatched and 1 batched 0x4E, 562 unbatched and 1 batched 0x4F. Flag set: 3 batched 0x4E, 8 unbatched 0x4F (directory 0471, list 4731).",
+    "clarion_call": "File 4692 (ROM/287/84.DAT) directory brd_ generators ahm0, aar2, agc1, afl0 use 0x4F with list sann from the global effect DAT ROM/0/0.DAT: (0.5, 0, 0), (-0.25, 0, 0.433), (-0.25, 0, -0.433). The reference elements hold exactly these values while the caster faces yaw -2.43, so the flag-clear point takes no facing turn."
+  },
+  "unobserved": [
+    "No live capture of a flag-set record. Kuluu turns the point by the camera and applies no attach rotation at draw.",
+    "Batched generators (the 0x56 path) with a point list."
+  ],
+  "kuluu_before": "Kuluu parsed both opcodes and never read them, so every element spawned at the generator centre."
+}

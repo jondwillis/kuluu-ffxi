@@ -130,6 +130,12 @@ pub struct ActionAssets {
     pub weighted_meshes:
         HashMap<([u8; 4], [u8; 4]), std::sync::Arc<ffxi_dat::weighted_mesh::WeightedMesh>>,
     pub point_lists: HashMap<([u8; 4], [u8; 4]), std::sync::Arc<ffxi_dat::vehicle::Spline>>,
+    /// The raw points of each point list, which sec2 0x4E / 0x4F index by number. A list of
+    /// one point makes no spline, so `point_lists` does not hold it.
+    pub point_sets: HashMap<([u8; 4], [u8; 4]), std::sync::Arc<[[f32; 3]]>>,
+    /// The same lists by name alone, the first copy in file order, for a def whose own
+    /// directory holds none.
+    pub point_sets_by_name: HashMap<[u8; 4], std::sync::Arc<[[f32; 3]]>>,
     pub keyframes: HashMap<[u8; 4], ffxi_dat::particle_gen::KeyFrameTrack>,
     /// The same tracks keyed by (containing directory, name). Each key keeps the FIRST copy in
     /// file order: FFXiMain.dll links a generator's track name by scanning the generator's own
@@ -219,6 +225,8 @@ impl ActionAssets {
         merge_map!(particle_def_dirs);
         merge_map!(weighted_meshes);
         merge_map!(point_lists);
+        merge_map!(point_sets);
+        merge_map!(point_sets_by_name);
         merge_map!(keyframes);
         merge_map!(keyframes_by_dir);
         self.sph_names.extend(lower.sph_names.iter().copied());
@@ -614,13 +622,19 @@ pub fn parse_action_tree_reporting(
                 }
             }
             ChunkKind::PointList => {
-                if let Some(path) = ffxi_dat::vehicle::PointList::parse(c.data)
-                    .and_then(|points| ffxi_dat::vehicle::Spline::new(points.0))
-                {
+                if let Some(list) = ffxi_dat::vehicle::PointList::parse(c.data) {
+                    let points: std::sync::Arc<[[f32; 3]]> = list.0.as_slice().into();
                     assets
-                        .point_lists
+                        .point_sets
                         .entry((dir, c.name))
-                        .or_insert_with(|| path.into());
+                        .or_insert_with(|| points.clone());
+                    assets.point_sets_by_name.entry(c.name).or_insert(points);
+                    if let Some(path) = ffxi_dat::vehicle::Spline::new(list.0) {
+                        assets
+                            .point_lists
+                            .entry((dir, c.name))
+                            .or_insert_with(|| path.into());
+                    }
                 }
             }
             ChunkKind::KeyFrame => {
