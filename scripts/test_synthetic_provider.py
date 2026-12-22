@@ -4477,6 +4477,19 @@ class SynmobDynamicMob(unittest.TestCase):
         with self.assertRaises(ValueError):
             provider.zone_data_path(listing, 271)
 
+    def test_race_seed_copies_the_new_zone_data_into_the_map_container(self):
+        path, copied = '/server/data/zones/b/mobs.yaml', []
+
+        def run(command, text, **_):
+            if command[1] == 'cp':
+                copied.append((Path(command[2]).read_text(), command[3]))
+            return mock.Mock(stdout=self.STOCK_MOBS if 'cat' in command else f'{path}:  17883137:\n')
+
+        with mock.patch.object(provider.subprocess, 'run', side_effect=run):
+            self.assertEqual(provider.seed_race_mobs(270, 1), path)
+        self.assertEqual(copied, [(provider.synmob_race_zone_data(self.STOCK_MOBS, 270, 1),
+                                   f'{provider.PROJECT}-map-1:{path}')])
+
     def test_race_line_stays_inside_the_gm_chat_limit(self):
         line = provider.synmob_race_line(1, [0x1036, 0x2005, 0x3066, 0x4066, 0x5066, 0x610C, 0x7000, 0x8000])
         self.assertEqual(line, '!synmob r1,1036,2005,3066,4066,5066,610c,7000,8000')

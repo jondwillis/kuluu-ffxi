@@ -472,6 +472,7 @@ python3 scripts/synthetic_provider.py local N synmob --zone Z --model M [--pool 
 - `--race R [--face F]` adds one static mob for each player race to the zone's `mobs.yaml` in the map container.
   `!synmob r3,1036,2005,3066,4066,5066,610c` then spawns race 3 with hex slot words head to ranged. One seeding serves every race and gear set.
   A dynamic mob cannot carry gear: the server writes its name over the first look words. Race mobs have ids `0x1000000 + Z * 4096 + 1015 + R`.
+  Seen live in Kuluu 2026-12-21 (local slot 0, zone 270): races 1 and 7 draw the armour and sword, also in combat. Clients name the mob `NPC`.
 - A lock release restores the database baseline. Not run live yet: the next paired worker checks that the mob chases and dies in both clients.
 
 ## Aggressive mob in a city zone (`synaggro-mob-231`, kuluu-next-1xu0)

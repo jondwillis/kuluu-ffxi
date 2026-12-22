@@ -2131,9 +2131,9 @@ def seed_race_mobs(zone, face):
     container = f'{PROJECT}-map-1'
     listing = run_cmd(['docker', 'exec', container, 'sh', '-c',
                        "grep -HoE -m1 '^  [0-9]{8}:' /server/data/zones/*/mobs.yaml"],
-                      capture_output=True, text=True, check=True).stdout
+                      capture_output=True, check=True).stdout
     path = zone_data_path(listing, zone)
-    stock = run_cmd(['docker', 'exec', container, 'cat', path], capture_output=True, text=True, check=True).stdout
+    stock = run_cmd(['docker', 'exec', container, 'cat', path], capture_output=True, check=True).stdout
     with tempfile.TemporaryDirectory() as tmp:
         staged = Path(tmp) / 'mobs.yaml'
         staged.write_text(synmob_race_zone_data(stock, zone, face))
