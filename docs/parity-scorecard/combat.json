@@ -353,11 +353,11 @@
   {
    "family": "combat",
    "scenario": "/targetbnpc near a Tunnel Worm: initial selection",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-nhp9.1",
-   "evidence": "docs/combat-world-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0; Kuluu 201221857 artifacts/implement-3471-w237/targetbnpc/result.txt",
+   "evidence": "artifacts/implement-3471-w237/targetbnpc/paired-cases.log; docs/targetbnpc-paired-observations-20261221.json; ref 4cb22de game 30261102_0, Kuluu 5206e8b59",
    "reason_class": "needs-fix",
-   "reason": "Reference /targetbnpc selected nothing with a Forest Hare at 2.5 yalms (November) and at 2 and 18 yalms from a Tunnel Worm (October); Kuluu 201221857 selected Scarab Beetle 17186885 at 2.47 yalms (Kuluu-only check 2026-12-21).",
+   "reason": "Paired at focal 242 in zone 100: /targetbnpc picked the same actor on both clients in all six cases (hare 2.5 ahead, repeat, behind, off screen left, off screen right, claimed by the other player) and nothing with no monster ahead. Rule: nearest drawn monster ahead under 50, no cycling.",
    "identity": "november"
   },
   {
