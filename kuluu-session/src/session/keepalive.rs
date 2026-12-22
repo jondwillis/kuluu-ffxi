@@ -446,7 +446,8 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::Emote { .. }
             | AgentCommand::RequestEmoteList
             | AgentCommand::RequestMapMarkers
-            | AgentCommand::RollDice => self.action_command(cmd).await,
+            | AgentCommand::RollDice
+            | AgentCommand::Volunteer { .. } => self.action_command(cmd).await,
             AgentCommand::WidescanRequest
             | AgentCommand::WidescanTrack { .. }
             | AgentCommand::WidescanEnd

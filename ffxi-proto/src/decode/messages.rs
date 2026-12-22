@@ -22,6 +22,35 @@ impl SystemMessage {
     }
 }
 
+/// s2c 0x11C GP_SERV_COMMAND_LOCKSTYLE_ERROR: the items the server would not
+/// style lock. vendor/server/src/map/packets/s2c/0x11c_lockstyle_error.h.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LockstyleError {
+    pub item_ids: Vec<u16>,
+}
+
+impl LockstyleError {
+    const ITEMS_AT: usize = 4;
+    const MAX_ITEMS: usize = 16;
+
+    pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
+        let count = usize::from(*body.first().ok_or(DecodeError::Truncated(1, 0))?);
+        let count = count.min(Self::MAX_ITEMS);
+        let end = Self::ITEMS_AT + count * 2;
+        let items = body
+            .get(Self::ITEMS_AT..end)
+            .ok_or(DecodeError::Truncated(end, body.len()))?;
+        Ok(Self {
+            item_ids: items
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|&id| u16::from_le_bytes(id))
+                .collect(),
+        })
+    }
+}
+
 /// s2c 0x02A GP_SERV_COMMAND_TALKNUMWORK — a zone-dialog message (LSB lua
 /// `messageSpecial`) with up to 4 numeric parameters substituted into the
 /// zone's dialog DAT entry `MesNum`.
@@ -457,6 +486,17 @@ mod talk_num_work_tests {
 #[cfg(test)]
 mod system_message_tests {
     use super::*;
+
+    #[test]
+    fn lockstyle_refusal_lists_its_items_in_order() {
+        let mut body = [0u8; 36];
+        body[0] = 2;
+        body[4..6].copy_from_slice(&16450u16.to_le_bytes());
+        body[6..8].copy_from_slice(&16535u16.to_le_bytes());
+        let refusal = LockstyleError::decode(&body).expect("decode");
+        assert_eq!(refusal.item_ids, [16450, 16535]);
+        assert!(LockstyleError::decode(&body[..6]).is_err());
+    }
 
     #[test]
     fn system_message_decodes() {

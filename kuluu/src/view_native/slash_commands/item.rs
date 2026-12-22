@@ -18,6 +18,9 @@ pub(super) const COMMANDS: &[Command] = &[Command {
     handler: parse_item,
 }];
 
+/// The ranged position in the snapshot's equipment slots.
+const RANGED_EQUIP_SLOT: usize = 2;
+
 pub(super) const NUMERIC_ITEM_COMMAND: Command = Command {
     names: &["useitem"],
     set: CommandSet::Dev,
@@ -73,7 +76,12 @@ fn parse_item(ctx: &SlashCtx) -> SlashOutcome {
     }) else {
         return command_error(ctx);
     };
-    if Some(target_id) != ctx.self_char_id {
+    // The reference used the Soultrapper in the ranged slot on a monster
+    // (docs/solo-combat-paired-observations-20261128.json cases n01, n02).
+    let ranged = gear.equipped.get(RANGED_EQUIP_SLOT).copied().flatten();
+    let equipped_ranged = ranged
+        .is_some_and(|slot| slot.container == item.container && slot.container_index == item.index);
+    if Some(target_id) != ctx.self_char_id && !equipped_ranged {
         // The standard general-item DAT range uses the reference's offer branch.
         // Other descriptor families can carry an ordinary-use action.
         if item.container != 0 || !(1..0x1000).contains(&item.item_no) {

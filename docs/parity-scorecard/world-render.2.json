@@ -10689,14 +10689,10 @@
   {
    "family": "world-render",
    "scenario": "Cirdas Caverns ground light step in the morning (6:30 to 7:30)",
-   "needs": [
-    "kuluu-next-fk50.176"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Same colour before and after in both clients. Kuluu steps between 6:46 and 6:49, the reference between 7:03 and 7:14.",
+   "status": "matched",
+   "reason": "Paired 2026-12-22 (implement-1462, Kuluu 9168ff50e, pin 4cb22de1): both clients step in the same sample between 7:04 and 7:07, and in the same evening sample near 17:16. Ground colours agree within 0.1 of 255 on both sides of each step. Kuluu now blends stored colour bytes with truncation and the multiplier apart, as the live reference record does.",
    "bead": "kuluu-next-fk50.176",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json | artifacts/implement-1462/shadow19/2437_near_ref.png and 2437_near_kuluu.png (Kuluu 2f89edce1, reference 4cb22de1, game 30261102_0)",
+   "evidence": "docs/weather-record-blend-paired-implement-1462-20261222.json | artifacts/implement-1462/light/morning270b",
    "identity": "november"
   },
   {
@@ -10716,6 +10712,26 @@
    "status": "matched",
    "bead": "kuluu-next-w7r7.144",
    "evidence": "docs/zone-231-fog-distance-band-paired-implement-1462-w38-20261222.json; artifacts/implement-1462-w38/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mog House: the Moogle casts no ground shadow",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a blob under the Mog House Moogle; the reference floor is clean.",
+   "bead": "kuluu-next-f6s0.24.27",
+   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Moogle model 82 outdoors: ground shadow size",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference blob is about twice as wide as Kuluu's.",
+   "bead": "kuluu-next-f6s0.24.28",
+   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
    "identity": "november"
   }
  ]

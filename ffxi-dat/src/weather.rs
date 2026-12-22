@@ -54,6 +54,93 @@ pub struct WeatherRecord {
     pub skybox_colors: [[f32; 4]; 8],
 
     pub skybox_altitudes: [f32; 8],
+
+    /// The colours as the file stores them. [`sample_weather_at`] blends these and decodes the
+    /// result. A record built without them blends its decoded colours.
+    pub stored: Option<StoredColours>,
+}
+
+/// The colour bytes of a weather record, red first.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct StoredColours {
+    pub sun_entity: [u8; 4],
+    pub moon_entity: [u8; 4],
+    pub ambient_entity: [u8; 4],
+    pub fog_entity: [u8; 4],
+    pub sun_landscape: [u8; 4],
+    pub moon_landscape: [u8; 4],
+    pub ambient_landscape: [u8; 4],
+    pub fog_landscape: [u8; 4],
+    pub background: [u8; 4],
+    pub skybox: [[u8; 4]; 8],
+}
+
+impl StoredColours {
+    /// Reads the colours from a body of at least [`WEATHER_DATA_SIZE`] bytes.
+    fn from_body(body: &[u8]) -> Self {
+        let at = |off: usize| std::array::from_fn(|i| body[off + i]);
+        Self {
+            sun_entity: at(12),
+            moon_entity: at(16),
+            ambient_entity: at(20),
+            fog_entity: at(24),
+            sun_landscape: at(44),
+            moon_landscape: at(48),
+            ambient_landscape: at(52),
+            fog_landscape: at(56),
+            background: at(76),
+            skybox: std::array::from_fn(|i| at(108 + 4 * i)),
+        }
+    }
+
+    /// Moves each byte by `t` of the way to `other` and drops the fraction of the step, so a
+    /// blended colour changes in whole bytes
+    /// (docs/zhayolm-dusk-ring-blend-live-implement-3471-w183-20261221.json).
+    fn blend(&self, other: &Self, t: f32) -> Self {
+        let mix = |a: [u8; 4], b: [u8; 4]| {
+            std::array::from_fn(|i| {
+                let step = (f32::from(b[i]) - f32::from(a[i])) * t;
+                (i32::from(a[i]) + step as i32).clamp(0, 255) as u8
+            })
+        };
+        Self {
+            sun_entity: mix(self.sun_entity, other.sun_entity),
+            moon_entity: mix(self.moon_entity, other.moon_entity),
+            ambient_entity: mix(self.ambient_entity, other.ambient_entity),
+            fog_entity: mix(self.fog_entity, other.fog_entity),
+            sun_landscape: mix(self.sun_landscape, other.sun_landscape),
+            moon_landscape: mix(self.moon_landscape, other.moon_landscape),
+            ambient_landscape: mix(self.ambient_landscape, other.ambient_landscape),
+            fog_landscape: mix(self.fog_landscape, other.fog_landscape),
+            background: mix(self.background, other.background),
+            skybox: std::array::from_fn(|i| mix(self.skybox[i], other.skybox[i])),
+        }
+    }
+}
+
+impl WeatherRecord {
+    /// Sets every colour field from stored bytes and this record's diffuse multipliers.
+    fn decode_colours(&mut self, stored: StoredColours) {
+        let word = u32::from_le_bytes;
+        let rgb = |c: [u8; 4]| std::array::from_fn(|i| f32::from(c[i]) / 255.0);
+        let (entity, landscape) = (self.diffuse_mul_entity, self.diffuse_mul_landscape);
+        self.sunlight_diffuse_entity = diffuse_to_color(word(stored.sun_entity), entity);
+        self.moonlight_diffuse_entity = diffuse_to_color(word(stored.moon_entity), entity);
+        self.environment_light = EnvironmentLight {
+            sun: rgb(stored.sun_entity),
+            moon: rgb(stored.moon_entity),
+            ambient: rgb(stored.ambient_entity),
+        };
+        self.ambient_entity = ambient_to_color(word(stored.ambient_entity));
+        self.fog_entity = u32_to_rgba(word(stored.fog_entity));
+        self.sunlight_diffuse_landscape = diffuse_to_color(word(stored.sun_landscape), landscape);
+        self.moonlight_diffuse_landscape = diffuse_to_color(word(stored.moon_landscape), landscape);
+        self.ambient_landscape = ambient_to_color(word(stored.ambient_landscape));
+        self.fog_landscape = u32_to_rgba(word(stored.fog_landscape));
+        self.background_color = u32_to_rgba(word(stored.background));
+        self.skybox_colors = stored.skybox.map(|c| u32_to_rgba(word(c)));
+        self.stored = Some(stored);
+    }
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -83,15 +170,6 @@ pub struct EnvironmentLight {
 }
 
 impl EnvironmentLight {
-    fn from_bytes(body: &[u8]) -> Self {
-        let rgb = |at: usize| std::array::from_fn(|i| f32::from(body[at + i]) / 255.0);
-        Self {
-            sun: rgb(12),
-            moon: rgb(16),
-            ambient: rgb(20),
-        }
-    }
-
     /// The per-channel factor op 0x90 multiplies the element colour by: sun plus ambient, or
     /// moon plus ambient when that sum is brighter (by its squared length) and the record is
     /// not indoors.
@@ -132,56 +210,24 @@ pub fn parse_weather_record(name: &[u8; 4], body: &[u8]) -> Result<WeatherRecord
     let f32_at =
         |off: usize| f32::from_le_bytes([body[off], body[off + 1], body[off + 2], body[off + 3]]);
 
-    let diffuse_mul_entity = f32_at(36);
-    let diffuse_mul_landscape = f32_at(68);
-
-    Ok(WeatherRecord {
+    let mut record = WeatherRecord {
         time_minutes,
         indoors: u32_at(0) == 1,
-        sunlight_diffuse_entity: diffuse_to_color(u32_at(12), diffuse_mul_entity),
-        moonlight_diffuse_entity: diffuse_to_color(u32_at(16), diffuse_mul_entity),
-        environment_light: EnvironmentLight::from_bytes(body),
         indoor_light_dir_entity: indoor_light_direction(u32_at(16)),
-        ambient_entity: ambient_to_color(u32_at(20)),
-        fog_entity: u32_to_rgba(u32_at(24)),
         max_fog_dist_entity: f32_at(28),
         min_fog_dist_entity: f32_at(32),
-        diffuse_mul_entity,
-
-        sunlight_diffuse_landscape: diffuse_to_color(u32_at(44), diffuse_mul_landscape),
-        moonlight_diffuse_landscape: diffuse_to_color(u32_at(48), diffuse_mul_landscape),
+        diffuse_mul_entity: f32_at(36),
         indoor_light_dir_landscape: indoor_light_direction(u32_at(48)),
-        ambient_landscape: ambient_to_color(u32_at(52)),
-        fog_landscape: u32_to_rgba(u32_at(56)),
         max_fog_dist_landscape: f32_at(60),
         min_fog_dist_landscape: f32_at(64),
-        diffuse_mul_landscape,
-
+        diffuse_mul_landscape: f32_at(68),
         fog_offset: f32_at(80),
         max_far_clip: f32_at(88),
-        background_color: u32_to_rgba(u32_at(76)),
-
-        skybox_colors: [
-            u32_to_rgba(u32_at(108)),
-            u32_to_rgba(u32_at(112)),
-            u32_to_rgba(u32_at(116)),
-            u32_to_rgba(u32_at(120)),
-            u32_to_rgba(u32_at(124)),
-            u32_to_rgba(u32_at(128)),
-            u32_to_rgba(u32_at(132)),
-            u32_to_rgba(u32_at(136)),
-        ],
-        skybox_altitudes: [
-            f32_at(140),
-            f32_at(144),
-            f32_at(148),
-            f32_at(152),
-            f32_at(156),
-            f32_at(160),
-            f32_at(164),
-            f32_at(168),
-        ],
-    })
+        skybox_altitudes: std::array::from_fn(|i| f32_at(140 + 4 * i)),
+        ..WeatherRecord::default()
+    };
+    record.decode_colours(StoredColours::from_body(body));
+    Ok(record)
 }
 
 fn u32_to_rgba(c: u32) -> [f32; 4] {
@@ -790,12 +836,11 @@ pub fn sample_weather_at(records: &[WeatherRecord], time_minutes: f32) -> Option
     let span = ahead(key(lower), key(upper));
     let alpha = (ahead(key(lower), now) / span).clamp(0.0, 1.0);
 
-    Some(with_tinted_diffuse(lerp_records(
-        lower,
-        upper,
-        alpha,
-        time_minutes.rem_euclid(1440.0) as u32,
-    )))
+    let mut blended = lerp_records(lower, upper, alpha, time_minutes.rem_euclid(1440.0) as u32);
+    if let (Some(from), Some(to)) = (lower.stored, upper.stored) {
+        blended.decode_colours(from.blend(&to, alpha));
+    }
+    Some(with_tinted_diffuse(blended))
 }
 
 // Forms the per-frame sun and moon lights of both banks from the interpolated
@@ -868,6 +913,7 @@ fn lerp_records(a: &WeatherRecord, b: &WeatherRecord, t: f32, time_minutes: u32)
         background_color: lerp4(a.background_color, b.background_color),
         skybox_colors: sk_c,
         skybox_altitudes: sk_a,
+        stored: None,
     }
 }
 
@@ -1454,6 +1500,51 @@ mod tests {
         assert!((mid.sunlight_diffuse_entity[2] - 1.0).abs() < 1e-6);
     }
 
+    /// Cirdas Caverns (zone 270) in fine weather has these two terrain sun keys. The reference
+    /// drops the untinted light between 7:03 and 7:14
+    /// (docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json).
+    #[test]
+    fn a_slow_light_crosses_the_tint_threshold_on_a_whole_byte() {
+        let key = |name: &[u8; 4], sun: [u8; 3], mul: f32| {
+            let mut body = [0u8; WEATHER_DATA_SIZE];
+            body[44..47].copy_from_slice(&sun);
+            body[68..72].copy_from_slice(&mul.to_le_bytes());
+            parse_weather_record(name, &body).unwrap()
+        };
+        let records = [
+            key(b"0000", [119, 136, 119], 1.37),
+            key(b"1200", [131, 145, 128], 1.5),
+        ];
+        let green = |hour: u32, minute: u32| {
+            sample_weather(&records, hour * 60 + minute)
+                .unwrap()
+                .sunlight_diffuse_landscape[1]
+        };
+        assert_eq!(green(7, 3), 1.0, "the tint clamps before the switch");
+        assert!(green(7, 14) < 0.81, "untinted after the switch");
+        let switch = (0..720)
+            .find(|m| green(m / 60, m % 60) < 0.9)
+            .expect("the light switches before noon");
+        assert_eq!((switch / 60, switch % 60), (7, 6));
+    }
+
+    #[test]
+    fn stored_colours_blend_by_whole_steps_toward_the_next_key() {
+        let of = |c: [u8; 4]| StoredColours {
+            background: c,
+            ..Default::default()
+        };
+        let mid = of([10, 200, 0, 128]).blend(&of([20, 190, 1, 128]), 0.59);
+        assert_eq!(
+            mid.background,
+            [15, 195, 0, 128],
+            "each step drops its fraction"
+        );
+        let (a, b) = (of([10, 200, 0, 128]), of([20, 190, 1, 128]));
+        assert_eq!(a.blend(&b, 0.0), a);
+        assert_eq!(a.blend(&b, 1.0), b);
+    }
+
     #[test]
     fn sample_leaves_light_untinted_while_a_channel_is_above_threshold() {
         // Keys straddle 0.8 in blue: one key would be tinted alone, the other not.
@@ -1587,6 +1678,7 @@ mod tests {
             background_color: [0.0; 4],
             skybox_colors: [[0.0; 4]; 8],
             skybox_altitudes: [0.0; 8],
+            stored: None,
         }
     }
 

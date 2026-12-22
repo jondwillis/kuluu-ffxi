@@ -108,6 +108,10 @@ pub mod c2s {
 
     pub const CHAT: u16 = 0x0B5;
 
+    // The `/volunteer` offer: the text alone, from offset 4
+    // (docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json).
+    pub const VOLUNTEER: u16 = 0x01E;
+
     pub const SHOP_BUY: u16 = 0x083;
 
     // GP_CLI_COMMAND_SHOP_SELL_REQ, vendor/server/src/map/packets/c2s/0x084_shop_sell_req.h.
@@ -1042,6 +1046,9 @@ pub mod s2c {
     pub const MERIT_LIST: u16 = 0x08C;
 
     pub const SYSTEMMES: u16 = 0x053;
+    /// The items a style lock refused, vendor/server/src/map/packets/s2c/
+    /// 0x11c_lockstyle_error.h.
+    pub const LOCKSTYLE_ERROR: u16 = 0x11C;
 
     // The character's whole config word, sent at zone entry and after each
     // c2s CONFIG_FLAGS (docs/social-status-observations.json). The same

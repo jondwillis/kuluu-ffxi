@@ -1526,6 +1526,36 @@
    "bead": "kuluu-next-1yjl.94",
    "evidence": "artifacts/implement-b978-w23/pronoun-chat.json, artifacts/implement-b978-w23/pronoun_ref.png, artifacts/implement-b978-w23/pronoun_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell message lines draw in the linkshell chat colour",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws modes 205 in the Linkshell 1 colour; Kuluu draws the pale log yellow.",
+   "bead": "kuluu-next-0v2r.10",
+   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell message is not printed again after a zone change",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference prints it at login and for /lsmes; Kuluu prints it at every zone-in.",
+   "bead": "kuluu-next-0v2r.10",
+   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell message text line is indented under its header",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference indents the second line; Kuluu does not.",
+   "bead": "kuluu-next-0v2r.10",
+   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "identity": "november"
   }
  ]
 }
