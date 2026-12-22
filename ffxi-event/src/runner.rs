@@ -1526,7 +1526,12 @@ mod tests {
         };
         assert_eq!(serial(r.advance(None, &strings)), 1);
         assert_eq!(r.tick(0.5, &strings), DialogStep::Waiting);
-        assert_eq!(serial(r.advance(Some(0), &strings)), 2);
+        assert_eq!(
+            r.advance(Some(0), &strings),
+            DialogStep::Waiting,
+            "the taken choice yields"
+        );
+        assert_eq!(serial(r.tick(0.0, &strings)), 2);
     }
 
     /// The mask hides the second option. The shown rows keep their message
@@ -2014,6 +2019,12 @@ mod tests {
         )
         .unwrap();
         assert_eq!(r.advance(None, &strings), DialogStep::Waiting);
+        assert_eq!(
+            r.vm.exec_pointer(),
+            1,
+            "the bare QUERYWAIT steps past and yields"
+        );
+        assert_eq!(r.tick(0.0, &strings), DialogStep::Waiting);
         assert!(r.vm.waiting_for_completion_request());
     }
 
@@ -2120,7 +2131,8 @@ mod tests {
             menu.choices,
             ["I've changed my mind.", "Azouph Isle (Leujaoam Sanctum)."]
         );
-        let DialogStep::Frame(cost) = runner.advance(Some(1), &strings) else {
+        assert_eq!(runner.advance(Some(1), &strings), DialogStep::Waiting);
+        let DialogStep::Frame(cost) = runner.tick(0.0, &strings) else {
             panic!("the cost line follows the destination choice");
         };
         assert_eq!(cost.prompt, DialogPrompt::Manual);
@@ -2834,31 +2846,33 @@ mod tests {
         assert_eq!(runner.take_frames()[0].text, "last words");
         assert!(runner.take_frames().is_empty());
     }
+    /// A message with no MESWAIT, then a bare 0x25. The 0x25 tests the menu,
+    /// not the message frame, so it closes the frame and yields instead of
+    /// holding for input (docs/reference-citation-events-vm2-contracts.json).
     #[test]
-    fn message_publication_querywait_keeps_the_frame_until_user_input() {
-        let strings = strings_with(&[b"hold for input\x00"]);
+    fn message_publication_then_bare_querywait_closes_the_frame() {
+        let strings = strings_with(&[b"closed by the querywait\x00"]);
         let block = one_event_block(vec![OP_MESSAGE, 0, 0x80, 0x25, 0x21], vec![0]);
         let mut runner = DialogRunner::start(&block, 1, 5, vec![]).unwrap();
+        let first = runner.advance(None, &strings);
+        assert!(
+            !matches!(first, DialogStep::Ended { .. }),
+            "the 0x25 yields before END: {first:?}"
+        );
+        assert!(!runner.frame_displayed());
+        assert_eq!(runner.tick(0.0, &strings), DialogStep::Waiting);
         assert!(matches!(
-            runner.advance(None, &strings),
-            DialogStep::Frame(_)
-        ));
-        for _ in 0..3 {
-            assert_eq!(runner.tick(1.0, &strings), DialogStep::Waiting);
-            assert!(runner.frame_displayed());
-        }
-        assert!(matches!(
-            finish_after_input(&mut runner, &strings),
+            runner.tick(0.0, &strings),
             DialogStep::Ended { .. }
         ));
     }
 
     /// An outbox MESSAGE opens the shared message marker, then a 0xD4 menu
-    /// follows. On the choice, QUERYWAIT reports AwaitMessageAck while the
-    /// marker is still open. A scene root must surface that result so the
-    /// runner dismisses the marker and runs on to SENDTAG instead of parking.
+    /// follows and takes the choice. The QUERYWAIT behind it finds no menu,
+    /// closes the marker and yields, and the next pass runs on to SENDTAG
+    /// (docs/reference-citation-events-vm2-contracts.json).
     #[test]
-    fn a_scene_root_dismisses_an_open_message_before_querywait_sends_the_choice() {
+    fn a_scene_root_querywait_closes_an_open_message_before_the_choice_is_sent() {
         use crate::vm::scene::{EventPosition, SceneAction};
         use crate::vm::OP_SENDTAG;
 
@@ -2904,8 +2918,10 @@ mod tests {
         assert!(runner.frame_displayed());
 
         let tag = PendingTag::SendTag { end_para: 0 };
+        assert_eq!(runner.advance(Some(0), &strings), DialogStep::Waiting);
+        assert!(!runner.frame_displayed(), "the QUERYWAIT closed the marker");
         assert_eq!(
-            runner.advance(Some(0), &strings),
+            runner.tick(1.0 / 30.0, &strings),
             DialogStep::AwaitServerAck(tag.clone())
         );
         assert_eq!(runner.pending_tag(), Some(tag.clone()));

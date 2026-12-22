@@ -256,6 +256,7 @@ mod tests {
         assert_eq!(next_message(&mut e), 6741, "Gold World Pass introduction");
         assert_eq!(next_choice(&mut e), 6742, "How may we help you?");
         e.select_choice(Some(2));
+        assert_eq!(e.step(), StepResult::Waiting, "the taken choice yields");
         assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(
             e.take_scene_actions(),
@@ -294,6 +295,7 @@ mod tests {
         assert_eq!(next_message(&mut e), 6741);
         assert_eq!(next_choice(&mut e), 6742);
         e.select_choice(Some(2));
+        assert_eq!(e.step(), StepResult::Waiting, "the taken choice yields");
         assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(
             e.take_scene_actions(),
@@ -315,6 +317,7 @@ mod tests {
         assert_eq!(e.params()[3], 1000);
         assert_eq!(next_choice(&mut e), 6744, "Purchase a Gold World Pass?");
         e.select_choice(Some(1));
+        assert_eq!(e.step(), StepResult::Waiting, "the taken choice yields");
         assert_eq!(e.step(), StepResult::Waiting, "No ends the event");
         assert_eq!(e.step(), StepResult::Done);
         assert!(e.take_scene_actions().is_empty());
@@ -325,6 +328,7 @@ mod tests {
         assert_eq!(next_message(&mut e), 6741);
         assert_eq!(next_choice(&mut e), 6742);
         e.select_choice(Some(2));
+        assert_eq!(e.step(), StepResult::Waiting, "the taken choice yields");
         assert_eq!(e.step(), StepResult::Waiting);
         let _ = e.take_scene_actions();
         assert_eq!(e.step(), StepResult::Waiting);
@@ -340,6 +344,7 @@ mod tests {
         assert_eq!(next_message(&mut e), 6740);
         assert_eq!(next_choice(&mut e), 6744);
         e.select_choice(Some(0));
+        assert_eq!(e.step(), StepResult::Waiting, "the taken choice yields");
         assert_eq!(e.step(), StepResult::Waiting, "Yes sends the purchase");
         assert_eq!(
             e.take_scene_actions(),
