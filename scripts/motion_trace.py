@@ -453,12 +453,29 @@ def normalize_kuluu(doc, offset):
     return samples
 
 
+WRAP_FRAME_SLACK = 3.0  # frames: most forward travel across the clip end that still counts as one loop
+
+
 def restarted(prev, layer):
     """Whether `layer` replays its clip from the start: fewer completed loops, or its frame went back."""
     done, before = layer["loops_completed"], prev["loops_completed"]
     if done is None or before is None:
         return False
-    return done < before or (done == before and layer["frame"] < prev["frame"] - RESTART_FRAME_TOLERANCE)
+    if done < before:
+        return True
+    return done == before and layer["frame"] < prev["frame"] - RESTART_FRAME_TOLERANCE and not wrapped(prev, layer)
+
+
+def wrapped(prev, layer):
+    """Whether the frame fell because the clip looped: it ran off the end and came in near 0.
+
+    An unlimited clip keeps `loops_completed` unchanged at a wrap. The forward distance from the
+    old frame to the new one, through the clip end, must stay within a few playback steps.
+    """
+    extent = layer.get("extent")
+    if not extent or layer["frame"] >= prev["frame"]:
+        return False
+    return (extent - prev["frame"]) + layer["frame"] <= WRAP_FRAME_SLACK
 
 
 def transitions(samples):
@@ -484,6 +501,8 @@ def transitions(samples):
                                        seen_at_start=index == 0, restart=prev is not None))
                 elif (l["loops_completed"] or 0) > (prev["loops_completed"] or 0):
                     events.append(dict(base, event="loop"))
+                elif prev is not None and wrapped(prev, l):
+                    events.append(dict(base, event="loop", wrap=True))
                 if l["finished"] and not (prev or {}).get("finished"):
                     events.append(dict(base, event="finish"))
                 live[key] = l
