@@ -11,17 +11,20 @@
  "identity": {
   "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
   "kuluu_before": "branch implement-b978-w30",
-  "kuluu_after": "see the Bead notes for the commit; baseline profile, --timing"
+  "kuluu_after": "42428da25 sources: legs new, race, race2 (before the ledger and one-pass-swing edits), new2 and patrol2 (after the merge dd36c9910, sha256 af939b957195bc09). race3 and new3 add a 2-frame longer swing selection that was reverted."
  },
  "drawn_point": {
   "rule": "Every NPC, mob and pet with a counter-timed arrival is drawn at the filtered point (0.875 per tick), also when engaged. Kuluu evaluates the filter between gameplay frames, so a 60 or 120 FPS host shows no stair step. When an event takes the origin, the remaining lag closes at the filter rate.",
-  "paired": "Largest lag, reference and Kuluu, yalms: 498 at 18 yalms 1.61 and 1.65; 498 with a swing 1.54 and 1.58. Leg 498_8 gives 2.43 and 1.77 and 2703_8 gives 2.08 and 2.27; the arrival gap before the peak differs by packet timing there. All legs end at lag 0. No drawn step exceeds the filter step after a host hitch."
+  "paired": "Largest lag, reference and Kuluu, yalms: 498 at 18 yalms 1.61 and 1.65; 498 with a swing 1.54 and 1.58. Leg 498_8 gives 2.43 and 1.77 and 2703_8 gives 2.08 and 2.27; the arrival gap before the peak differs by packet timing there. All legs end at lag 0. The largest drawn steps in 498_swing follow host frames of 40 to 110 ms; no step appears at engage, disengage or arrival.",
+  "pet": "new3/pet: Carbuncle, largest lag 0.72 and 0.88, same clips.",
+  "not_covered": "Event take-over is checked by unit test only."
  },
  "swing_while_running": {
   "rule": "A moving attacker plays its travel routine. Its clip is upper body only (slot 1): atm1 for model 498, amf1 or amb1 for race looks. Slot 0 keeps run0. The 28 scanned melee monster models carry atf0 and no other travel routine.",
   "cause": "Kuluu gave a chasing actor zero travel velocity, so it always chose the standing routine, whose clip replaced run0.",
-  "paired": "498_swing: atm1 over run0 in both clients. Race legs wdag, wpol, wkat, wclub, n6: the same slot 0 sequence, and amf1 or amb1 in both.",
-  "not_covered": "A standing swing that is already playing when the mob starts to move: the reference replaces it with wlk0 about 0.4 s into the swing on race looks; Kuluu holds it to its end (legs race/wh2h_8, race/wkat_8, race2/wh2h_8)."
+  "paired": "498_swing: atm1 over run0 in both clients. Race legs with a swing in the run: amf1 or amb1 over run0 in both, and run0 stays until btl0.",
+  "not_covered": "A standing swing that is already playing when the mob starts to move: the reference replaces it with wlk0 about 0.4 s into the swing on race looks; Kuluu holds it to its end (legs race/wh2h_8, race/wkat_8, race2/wh2h_8). kuluu-next-w7r7.140.",
+  "remaining": "The upper-body clip ends at its last frame in both clients. The reference then asks for run0 again and drops the slot 1 layer (3.72 s). Kuluu holds the finished layer until the next gait change (4.93 s, new2/498_swing). kuluu-next-w7r7.142."
  },
  "upstream_position": {
   "question": "Does a client send 0x015 at once after !pos?",
@@ -31,7 +34,8 @@
   "zone_change": "After a zone change Kuluu kept the old server's unacknowledged datagram ids, so its send interval grew from 0.41 s to 3.4 s and NPC positions arrived every 2.9 s. The ledger is now cleared on a zone change."
  },
  "turn_flag": {
-  "rule": "Bit 30 of the 0x00E dword at 0x20 (Flags1) disables the turn routine."
+  "rule": "Bit 30 of the 0x00E dword at 0x20 (Flags1) disables the turn routine.",
+  "paired": "patrol2: Zon-Fobun shows no idl0 at three patrol turns in either client; mean track error 0.053 yalm."
  },
  "regression_of_w30": {
   "legs": "498 at 18 yalms, 2703 at 8 yalms, engaged turn of 498 and 2703, a Carbuncle that follows its owner over 22 yalms",
@@ -53,6 +57,12 @@
   "artifacts/implement-b978-w35/lag.py",
   "artifacts/implement-b978-w35/c2s_ref.py",
   "artifacts/implement-b978-w35/pet.py",
-  "artifacts/implement-b978-w35/routines.py"
- ]
+  "artifacts/implement-b978-w35/routines.py",
+  "artifacts/implement-b978-w35/new2",
+  "artifacts/implement-b978-w35/new3",
+  "artifacts/implement-b978-w35/race3"
+ ],
+ "turn_before_run": {
+  "result": "In 5 of 7 Kuluu 8-yalm legs without an overlapping swing the turn idl0 comes before run0, as in all reference legs, and none plays it after arrival. It is absent in race/wclub_8 and race3/wdag_8. Cause not established (kuluu-next-w7r7.141)."
+ }
 }

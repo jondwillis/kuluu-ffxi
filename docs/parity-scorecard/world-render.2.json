@@ -4,18 +4,6 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
-   "scenario": "Monster family huf (model 229) (group 90): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
-   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 10.7 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (10.7, 'idl0')].",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
    "scenario": "Monster family huf (model 229) (group 90): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 229, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -7109,13 +7097,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7.136",
+   "bead": "kuluu-next-w7r7.141",
    "identity": "november",
    "scenario": "Player-race look chasing the player 8 yalms away (race 6 gear and Hume M with hand to hand, dagger, polearm, katana, club): walk and run locomotion (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/npc-arrival-placement-implement-b978-w30-20261222.json | artifacts/implement-b978-w30/a1, a2, a3 (Kuluu eceb225c8, reference pin 4cb22de1 game 30261102_0, synthetic provider synmob race mobs, Cirdas 270, paired motion_trace --timing)",
-   "reason": "Walk then run now shows on the approach in both clients for all six looks. The turn idl0 comes before run0 as in the reference for five looks; with dagger, and in some legs of others, Kuluu plays it after arrival, because a standing packet came 60 to 100 ms before the first move packet.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/npc-drawn-point-implement-b978-w35-20261222.json | artifacts/implement-b978-w35/race, race2 (Kuluu 42428da25 sources, reference pin 4cb22de1 game 30261102_0, synthetic provider synmob race mobs, Cirdas 270, paired motion_trace --timing)",
+   "reason_class": "needs-fix",
+   "reason": "All six looks play the reference clips on the approach, and swing over run0 in both clients. In 2 of 7 Kuluu legs without an overlapping swing (club, dagger) the turn idl0 is absent before run0; the reference shows it in every leg."
   },
   {
    "family": "world-render",
@@ -10790,6 +10778,26 @@
    "reason": "Both clients run hit1 g010/g011/g012/g013 with the same element counts and both draw a straight-edged tinted rectangle behind the rays during the first frames of a hit, seen from the same default camera. The reference shows it, so the Kuluu rectangle is not a defect.",
    "bead": "kuluu-next-fk50.173",
    "evidence": "artifacts/implement-1462-w13/fk50173/pair_same_camera_enhanced.png, ref_r031.png, kuluu_f000048.png, refcensus.json, kuluu_census.json; Kuluu 68297b66f, local slot, Cirdas Caverns 270",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Player-race look chasing the player 8 yalms away: a standing swing that plays when the mob starts to move (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference replaces at?0 with wlk0 about 0.4 s into the swing. Kuluu holds at?0 to its end, 1.4 to 1.6 s, then runs.",
+   "bead": "kuluu-next-w7r7.140",
+   "evidence": "docs/npc-drawn-point-implement-b978-w35-20261222.json | artifacts/implement-b978-w35/race, race2 (Kuluu 42428da25 sources, reference pin 4cb22de1 game 30261102_0, synthetic provider synmob race mobs, Cirdas 270, paired motion_trace --timing)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster pursuit locomotion at 18 yalms (gob_ model 498): a melee swing that arrives during the run (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "atm1 plays over run0 in both clients. Kuluu holds its last frame until the next gait change; the reference drops it at once.",
+   "bead": "kuluu-next-w7r7.142",
+   "evidence": "docs/npc-drawn-point-implement-b978-w35-20261222.json | artifacts/implement-b978-w35/new2/498_swing",
    "identity": "november"
   }
  ]
