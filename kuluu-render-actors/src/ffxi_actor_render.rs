@@ -2320,6 +2320,9 @@ pub struct FfxiRenderActor {
     knockback: Option<KnockbackPlayback>,
 
     action: Option<ActionPlayback>,
+    /// The locomotion pick last seen that the model can play. A turn routine's clip ends when
+    /// the next one differs.
+    base_pick: Option<DatId>,
     event_idle: Option<DatId>,
     action_clips: Vec<SkeletonAnimation>,
 
@@ -2533,6 +2536,7 @@ impl FfxiRenderActor {
         self.last_clip = None;
         self.last_frame = 0.0;
         self.action = None;
+        self.base_pick = None;
         self.action_clips.clear();
         self.event_idle = None;
         self.rest_phase = RestPlayback::Inactive;
@@ -2927,6 +2931,16 @@ impl FfxiRenderActor {
         }
     }
 
+    /// Starts a Motion stage of a turn routine (`@tl0`, `@tr0`). The clip holds only while the
+    /// base pick stays the same: the next walk, run or stance pick the model can play replaces it
+    /// (docs/turn-routine-base-pick-20261221.json).
+    pub fn begin_turn_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        self.begin_completion_motion(clip_id, motion);
+        if let Some(action) = self.action.as_mut() {
+            action.yields_to_pick = true;
+        }
+    }
+
     /// Starts the final Motion stage of the `dead` routine. A dead actor keeps this clip as its
     /// idle after the stage ends, until another routine motion replaces it
     /// ([`actor_state::corpse_idle`]).
@@ -3114,6 +3128,7 @@ impl FfxiRenderActor {
             item_preparation: false,
             chain: [None; 2],
             elapsed: 0.0,
+            yields_to_pick: false,
         });
     }
 
@@ -3582,6 +3597,9 @@ struct ActionPlayback {
 
     /// Skeleton frames this action has run, which `chain` starts are measured on.
     elapsed: f32,
+
+    /// Whether a changed base pick ends this playback ([`FfxiRenderActor::begin_turn_motion`]).
+    yields_to_pick: bool,
 }
 
 /// One later Motion stage of a routine that plays several clips in a row.
@@ -4086,6 +4104,7 @@ pub fn make_render_actor(
         engage: EngageMachine::NotEngaged,
         knockback: None,
         action: None,
+        base_pick: None,
         event_idle: None,
         action_clips: Vec::new(),
         head_look: HeadLook::default(),
@@ -4934,6 +4953,7 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.rest_phase = RestPlayback::Inactive;
 
     actor.action = None;
+    actor.base_pick = None;
     actor.engage = EngageMachine::NotEngaged;
     actor.weapon_holds = WeaponHolds::default();
     actor.knockback = None;
@@ -8861,6 +8881,7 @@ pub fn dispatch_action_overlay(
                     item_preparation: action_kind == ffxi_proto::melee::CATEGORY_ITEM_START,
                     chain,
                     elapsed: 0.0,
+                    yields_to_pick: false,
 
                     clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                 });
@@ -15008,6 +15029,7 @@ mod pose_resolution_tests {
             item_preparation: true,
             chain: [None; 2],
             elapsed: 0.0,
+            yields_to_pick: false,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         });
@@ -15059,6 +15081,7 @@ mod pose_resolution_tests {
             item_preparation,
             chain: [None; 2],
             elapsed: 0.0,
+            yields_to_pick: false,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         };
@@ -18013,6 +18036,44 @@ mod pose_resolution_tests {
             starts.ends_with(&["wlk0".into(), "run0".into(), "wlk0".into()]),
             "an engaged mob without a stance clip holds its closing walk: {starts:?}"
         );
+    }
+
+    #[test]
+    fn a_changed_base_pick_replaces_a_turn_routine_clip() {
+        let mut actor = render_actor_stub(1);
+        actor.animations = Arc::new(vec![
+            keyed_test_anim(b"idl0", 0, 100),
+            keyed_test_anim(b"wlk0", 0, 100),
+            keyed_test_anim(b"run0", 0, 100),
+        ]);
+        let play = |actor: &mut FfxiRenderActor, pose| {
+            actor.inputs = inputs_for_pose(pose, true);
+            advance_actor_pose_standalone(actor, 1.0, None);
+            actor.current_clip_id().map(|id| id.as_str())
+        };
+        let turn = || CompletionMotion {
+            local_clips: &[],
+            duration_frames: 30.0,
+            max_loops: 1,
+            transition_in: HalfFrames::ZERO,
+            transition_out: HalfFrames::ZERO,
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        };
+
+        assert_eq!(play(&mut actor, PoseState::Walk).as_deref(), Some("wlk?"));
+        actor.begin_turn_motion(DatId::from_str("idl?"), turn());
+        assert_eq!(play(&mut actor, PoseState::Walk).as_deref(), Some("idl?"));
+        assert_eq!(play(&mut actor, PoseState::Run).as_deref(), Some("run?"));
+        assert_eq!(play(&mut actor, PoseState::Walk).as_deref(), Some("wlk?"));
+        assert_eq!(play(&mut actor, PoseState::Idle).as_deref(), Some("wlk?"));
+
+        // The missing stance clip is a failed pick, which replaces nothing.
+        actor.begin_turn_motion(DatId::from_str("idl?"), turn());
+        assert_eq!(play(&mut actor, PoseState::Idle).as_deref(), Some("idl?"));
+
+        // Another routine's Motion stage still owns the pose through a new pick.
+        actor.begin_completion_motion(DatId::from_str("idl?"), turn());
+        assert_eq!(play(&mut actor, PoseState::Run).as_deref(), Some("idl?"));
     }
 
     #[test]

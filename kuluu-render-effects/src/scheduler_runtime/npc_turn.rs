@@ -45,6 +45,12 @@ impl Plugin for NpcTurnRoutinePlugin {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+/// Whether `name` is one of the turn routines.
+pub(super) fn is_turn_routine(name: [u8; 4]) -> bool {
+    matches!(&name, b"@tl0" | b"@tr0")
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 /// Compares each NPC's and mob's heading with the one seen last frame and starts the selected turn
 /// routine. A first sighting has no old heading and starts nothing.
 pub fn dispatch_npc_turn_routines(
