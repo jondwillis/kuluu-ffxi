@@ -285,7 +285,7 @@
    "evidence": "artifacts/implement-3471-w235/hq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_kuluu.png artifacts/implement-3471-w235/dense_fire_sheet_ref.png artifacts/implement-3471-w235/dense_fire_sheet_kuluu.png artifacts/implement-3471-w235/fire_chat.txt; Kuluu build 5e75df7f0",
    "identity": "november",
    "reason": "HQ result line pairs. The reference HQ1 end burst (edxx) is a white spiral flash then a wider burst with a full-screen green wash, unlike its NQ burst. Kuluu NQ matches the reference NQ, but a Kuluu HQ end burst was not captured at density (host load held capture to 6-10 fps; repeat Kuluu runs were refused).",
-   "reason_class": "undecided"
+   "reason_class": "needs-fix"
   },
   {
    "family": "craft",
@@ -304,7 +304,7 @@
    "evidence": "artifacts/implement-3471-w235/hq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_kuluu.png artifacts/implement-3471-w235/dense_fire_sheet_ref.png artifacts/implement-3471-w235/dense_fire_sheet_kuluu.png artifacts/implement-3471-w235/fire_chat.txt; Kuluu build 5e75df7f0",
    "identity": "november",
    "reason": "Fire crafter view pairs (orange burst on both clients, Wind green on both). Observer view per element not separated: both characters stood at one spot. Follow-up pairs a Fire observer view.",
-   "reason_class": "undecided"
+   "reason_class": "needs-fix"
   },
   {
    "family": "craft",
