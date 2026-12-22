@@ -811,31 +811,25 @@ pub(super) fn spawn_char_create_ui(
         "Checking name and Gold World Pass.",
     );
     commands
-        .spawn((
-            CharCreateUiRoot,
-            Node {
-                width: Val::Percent(100.0),
-                height: Val::Percent(100.0),
-                flex_direction: FlexDirection::Column,
-                justify_content: JustifyContent::Center,
-                align_items: AlignItems::Center,
-                row_gap: Val::Px(20.0),
-                ..default()
-            },
-            BackgroundColor(crate::view_native::widgets::SCREEN_BG),
-        ))
-        .with_children(|parent| {
-            parent.spawn((
-                CharCreateStatusText,
-                Text::new(progress),
-                TextFont {
-                    font_size: 20.0.into(),
-                    ..default()
-                },
-                TextColor(crate::view_native::widgets::ACCENT_CYAN),
-            ));
+        .spawn((CharCreateUiRoot, super::common::screen_root()))
+        .with_children(|root| {
+            super::common::spawn_panel(root, PROGRESS_BOX_WIDTH_PX, |panel| {
+                panel.spawn((
+                    CharCreateStatusText,
+                    Text::new(progress),
+                    TextFont {
+                        font_size: 15.0.into(),
+                        ..default()
+                    },
+                    bevy::feathers::theme::ThemedText,
+                ));
+            });
         });
 }
+
+/// Width of the framed progress box, the same as the lobby notice box
+/// (the reference's box spans about 40% of a 1280 px frame).
+const PROGRESS_BOX_WIDTH_PX: f32 = 540.0;
 
 pub(super) fn despawn_char_create_ui(
     mut commands: Commands,
@@ -1332,5 +1326,36 @@ mod char_create_hold_tests {
             *app.world().resource::<State<LauncherState>>().get(),
             LauncherState::CharCreateError
         );
+    }
+
+    #[test]
+    fn the_progress_line_sits_in_the_lobby_panel_over_the_scene() {
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .add_systems(Update, spawn_char_create_ui);
+        app.update();
+        let world = app.world_mut();
+        let text = world
+            .query_filtered::<Entity, With<CharCreateStatusText>>()
+            .single(world)
+            .expect("one status line");
+        let root = world
+            .query_filtered::<Entity, With<CharCreateUiRoot>>()
+            .single(world)
+            .expect("one root");
+        assert!(
+            world
+                .get::<BackgroundColor>(root)
+                .is_none_or(|bg| bg.0.alpha() == 0.0),
+            "the scene stays visible behind the box"
+        );
+        let mut depth = 0;
+        let mut at = text;
+        while let Some(parent) = world.get::<ChildOf>(at) {
+            depth += 1;
+            at = parent.parent();
+        }
+        assert!(depth >= 2, "the line is inside a panel, not on the root");
+        assert_eq!(at, root);
     }
 }
