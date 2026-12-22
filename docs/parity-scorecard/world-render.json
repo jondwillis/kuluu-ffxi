@@ -4248,9 +4248,9 @@
    "scenario": "Ru'Lude Gardens zone event 104 holds at the stairs with Nuria beside the player",
    "status": "different",
    "bead": "kuluu-next-f6s0.67.5",
-   "evidence": "docs/event-vm-opcodes-paired-survey-67d9-p105-20261206.json; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu built 2026-12-05 22:46, baseline, Minimum 30 FPS; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-67d9-p105 2026-12-06 scenario world-render-ev104",
+   "evidence": "artifacts/implement-b978-w28/frames/cs104-walk-ref-kuluu.png, cs104-first-run-ref-kuluu.png; artifacts/implement-b978-w28/ev104-positions.log | Kuluu build of main df2c09871, baseline, shared xi-trial, 2026-12-22",
    "reason_class": "needs-fix",
-   "reason": "Reference spawns Nuria and keeps the player at the start while the scene waits; Kuluu shows no Nuria and the pinned player leaves the map and falls under the floor; the opcode at fault is not isolated.",
+   "reason": "Paired 2026-12-22: the event locks the player and walks it (0x5A) toward x 0, north 86.8 then 92.1. The reference walk is stopped by geometry (walks in place at the stairs beside Nuria; its position reading does not change). Kuluu walks through walls and off the map and keeps the walked position after the event. Nuria and the book are ordinary zone NPCs.",
    "identity": "november"
   },
   {
@@ -10340,12 +10340,11 @@
   {
    "family": "world-render",
    "scenario": "Event 518 in Wajaom Woodlands (opcode 0x60 sub 2 spawn): the Returned Soulflayer shot and its dialog line show as in the reference",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.15",
-   "evidence": "docs/event-opcode-witness-paired-survey-131d-w282-20261207.json (survey-131d-w282, ref 4cb22de baseline)",
-   "reason": "Reference holds a Soulflayer close shot with dialog for over 10 s. Kuluu shows empty scenery and no dialog line.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w28/frames/cs518-shot-ref-kuluu.png, cs518-lines-ref-kuluu.png | Kuluu build of main df2c09871, baseline profile, Surveyfivn against reference Surveyfivr, xi-trial !cs 518 zone 51, 2026-12-22",
+   "reason": "Paired 2026-12-22: both hold the same Returned Soulflayer close shot and print 'Returned Soulflayer : Do not...interfere...'; the next two lines and the tree shot also match. The dissolve between shots after confirming is outside this row (separate Bead).",
+   "identity": "november"
   },
   {
    "family": "world-render",

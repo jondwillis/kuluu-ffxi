@@ -120,8 +120,10 @@ A shared-mechanism opcode is a script mechanism that event rows exercise, not a 
 Corrections and width findings from the handler reads:
 
 - 0x36 is no longer width-skipped: Kuluu has an arm that moves the own actor and snaps it to the ground.
-- Operand widths that differ from the reference handlers: 0x60 (subs 0, 1, 2 read 4, 6 and 2 bytes; Kuluu steps 6), 0xAE sub 8 (6, Kuluu 10), 0xBF subs 0x00 and 0x60 (8, Kuluu 10).
-- Subs missing from the Kuluu width tables: 0x9D sub 7 (indexed gosub, return width 6) and sub 0xC (8), 0xB6 subs 0x16 (22) and 0x17 (4).
-- A wrong width desyncs the script. These are recorded on kuluu-next-f6s0.67 for an implement Bead.
+- Operand widths that differed from the reference handlers, all now matched in `opcode_meta::sub_size`:
+  0x60 (subs 0 and 1 advance 4, sub 2 advances 6, other subs 2; handler `f_100b73f0`), 0xAE sub 8 (6),
+  0xBF subs 0x00 and 0x60 (8), 0x9D subs 7 (return width 6) and 0xC (8), and 0xB6 subs 0x16 (22) and 0x17 (4).
+  An earlier form of this line gave the three 0x60 widths in the wrong order.
+- A wrong width desyncs the script.
 - 0x9E (2026-12-08, survey-131d-w386): the handler stores (byte @1 == 0) to a global flag and advances 2 bytes, as Kuluu does.
   A byte scan of the image finds four stores and one load. The load is in a 23-byte function (0x100bc260) that no call, pointer or export reaches.
