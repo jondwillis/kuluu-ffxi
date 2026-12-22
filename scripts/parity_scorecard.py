@@ -520,6 +520,8 @@ def main(argv):
         by_family = collections.Counter(row['family'] for row in queue)
         for family, count in by_family.most_common():
             out(f'  {family:16} {count}')
+        for row in queue:
+            out(f"    {row['family']}: {row['scenario'][:110]}  [{row.get('bead')}]")
         out(f'landed, awaiting a Kuluu check: {len(landed)} open Beads that a recent commit cites')
         for item in landed:
             out(f"  {item['id']:24} {item['commit']:9} rows {item['rows']:2}  {item['status']:11} {item['assignee']}")

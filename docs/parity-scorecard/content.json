@@ -719,7 +719,8 @@
    "bead": "kuluu-next-yxn4.60",
    "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-rp-02.png, artifacts/synthetic-provider-ww/ref-rp-780-1.png .. ref-rp-780-7.png, artifacts/synthetic-provider-ww/ref-rp-781-6.png, artifacts/synthetic-provider-ww/nat-rp-00.png .. nat-rp-02.png, artifacts/synthetic-provider-ww/nat-rp-780-a.png .. nat-rp-780-c.png, artifacts/synthetic-provider-ww/nat-rp-781-a.png .. nat-rp-781-c.png",
    "reason": "synthetic provider (not LSB-produced behaviour): fixture rendezvous-point-talk-779-781, Northern San d'Oria actor 17723650. Reference event 779 shows 'Call for Feliz?' Yes. / Not now.; 780 shows nothing and ends after about 2 s; 781 shows a menu. Kuluu 779 shows nothing and ends after about 4 s (ScriptEnded); 780 shows the Call for Feliz menu; 781 matches. Event ids read from reference 0x032 offset 0x0C.",
-   "identity": "november"
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "content",
