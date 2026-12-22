@@ -1,10 +1,10 @@
 //! The reply to a state query that the app could not answer: each query's empty reading with a status.
 
 use super::{
-    chat_log, chat_sources_response, clock_hold, config, distortion_draws, effect_draws, entities,
-    event_actors, event_state, fog_range, menu_stack, model_draws, particle_census, recasts,
-    routine_clock, screen_colour, sun_screen, transport_pose, unity_info, world_input_response,
-    zone_lod, StateQuery,
+    actor_joints, chat_log, chat_sources_response, clock_hold, config, distortion_draws,
+    effect_draws, entities, event_actors, event_state, fog_range, menu_stack, model_draws,
+    particle_census, recasts, routine_clock, screen_colour, sun_screen, transport_pose, unity_info,
+    world_input_response, zone_lod, StateQuery,
 };
 
 pub(super) fn response(query: StateQuery, status: &str) -> serde_json::Value {
@@ -22,6 +22,7 @@ pub(super) fn response(query: StateQuery, status: &str) -> serde_json::Value {
         StateQuery::EventActors => event_actors::unavailable(),
         StateQuery::RoutineClock => routine_clock::response(None),
         StateQuery::ModelDraws => model_draws::unavailable(),
+        StateQuery::ActorJoints(id) => actor_joints::status(id, "resources_unavailable"),
         StateQuery::TransportPose => transport_pose::unavailable(),
         StateQuery::FogRange => fog_range::unavailable(),
         StateQuery::ScreenColour => screen_colour::unavailable(),

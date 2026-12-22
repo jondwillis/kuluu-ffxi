@@ -16,27 +16,24 @@
 //! (artifacts/lockhold-572a-20261201/A/ref-aoe-log.json) adds a member's miss
 //! on a monster as 26 and a monster's miss on a member as 33. In the same
 //! trial a monster's area skill takes the hit modes: the skill line with the
-//! player's damage is 28 and a member's secondary damage line is 32. Lines
-//! between other third parties and recovery of others were not observed and
-//! stay unclassified, apart from hits and misses. A hit, with its critical
-//! hit form, by or on a character outside the party is mode 40 and a miss is
-//! mode 41 (docs/chat-filters-paired-observations-20261202.json, observer
-//! cases; docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json).
-//! The Chat Filters rows of those modes split on [`ActorRelation`], which
-//! follows the kind of the acting entity.
+//! player's damage is 28 and a member's secondary damage line is 32. A hit,
+//! with its critical hit form, by or on a character outside the party is mode
+//! 40 and a miss is mode 41
+//! (docs/chat-filters-paired-observations-20261202.json, observer cases;
+//! docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json). The
+//! Chat Filters rows of those modes split on [`ActorRelation`], which follows
+//! the kind of the acting entity.
 //!
-//! A starts-casting line is mode 52 and a "uses <ability> on <target>" line
-//! is mode 65, whether the player or another character outside the party
-//! acts (docs/config-chat-filters-paired-observations-w78-20261203.json,
-//! docs/config-chat-filters-foes-w99-20261203.json). The player's own two
-//! lines carry no relation. Another outside character's carry
-//! [`ActorRelation::OtherPc`], and the Chat Filters row follows it. Party
-//! members, monsters, NPCs and pets were not observed and stay
+//! The remaining messages take [`MODE_TABLE`], the reference modes of
+//! messages between player characters outside a party
+//! (docs/font-colors-reference-mode-table-implement-1462-w12-20261222.json).
+//! A third party's line from a monster, pet or NPC keeps the NPC rules below,
+//! and a party or alliance member's lines that were not observed stay
 //! unclassified.
 //!
 //! A paired RDM trial (docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json)
 //! refines the player's own lines. Starts casting on a monster is mode 50;
-//! the beneficial casts above stay 52. "<player> readies <weapon skill>." is
+//! the beneficial casts on the player stay 52. "<player> readies <weapon skill>." is
 //! 110. "Unable to see <target>." on a swing and "You cannot see <target>."
 //! on a weapon skill are 122. "casts <spell>." or "uses <weapon skill>." with
 //! the damage line under it is one log entry in mode 20, as own hits are.
@@ -151,6 +148,14 @@ const MSG_UNABLE_TO_SEE: u16 = 5;
 const MSG_CANNOT_SEE: u16 = 217;
 /// "<caster> uses <skill>, but misses <target>."
 const MSG_SKILL_MISS: u16 = 188;
+/// "<caster> casts <spell>. <target> resists the spell."
+const MSG_RESIST: u16 = 85;
+/// "<target> recovers N MP."
+const MSG_RECOVER_MP: u16 = 25;
+/// "<caster> casts <spell>. <target> gains the effect of <status>.", both wordings.
+const MSG_CAST_GAINS: [u16; 2] = [230, 266];
+/// "<target> is <status>." and "<target> receives the effect of <status>." under a spell.
+const MSG_CAST_AFFLICTS: [u16; 2] = [236, 237];
 /// "<caster> uses <skill>. <target> is <status>." and its sibling wordings.
 const MSG_STATUS_EFFECT: [u16; 4] = [127, 231, 242, 277];
 /// "<user> uses <ability> on <target>.", observed for Provoke.
@@ -333,14 +338,10 @@ const CHECK_LOG_MODE: u8 = 191;
 const THIRD_PARTY_HIT_MODE: u8 = 40;
 /// Miss lines between third parties outside the party.
 const THIRD_PARTY_MISS_MODE: u8 = 41;
-/// A starts-casting line of the player or a character outside the party.
+/// A starts-casting line of an outside character, or the player's own on themself.
 const STARTS_CASTING_MODE: u8 = 52;
 /// An ability-use line of the player or a character outside the party.
 const ABILITY_USE_MODE: u8 = 65;
-/// The player's own plain ability-use line.
-const OWN_ABILITY_USE_MODE: u8 = 101;
-/// The player's own starts-casting line on a monster.
-const OWN_CAST_ON_MONSTER_MODE: u8 = 50;
 /// The player's own weapon-skill readies line.
 const OWN_READIES_MODE: u8 = 110;
 /// The player's own action refused because the target is out of sight.
@@ -350,11 +351,11 @@ const OUT_OF_SIGHT_MODE: u8 = 122;
 /// A monster's readies and effect lines on another player use the same modes
 /// (docs/survey-4ce9-w2-chat-filters-20261203.json).
 const NPC_STATUS_EFFECT_MODE: u8 = 112;
-/// The resist line on the player, a party member and anyone else: "No effect
-/// on <target>." (docs/lock-bundle-obdg2-paired-observations-20261204-survey-0a90-w10.json,
+/// The "No effect on <target>." line on a party member; [`MODE_TABLE`] holds the
+/// player's (59) and anyone else's (69)
+/// (docs/lock-bundle-obdg2-paired-observations-20261204-survey-0a90-w10.json,
 /// docs/party-music-chat-filters-paired-observations-20261204-survey-0a90-w17.json,
 /// docs/survey-4ce9-w2-chat-filters-20261203.json).
-const SELF_RESIST_MODE: u8 = 59;
 const PARTY_RESIST_MODE: u8 = 63;
 const OTHER_RESIST_MODE: u8 = 69;
 /// Alliance member lines, observed from a party observer
@@ -371,6 +372,8 @@ const ALLY_DAMAGE_TAKEN_MODE: u8 = 185;
 const ALLY_EVADE_MODE: u8 = 186;
 /// The player's own hits, and own spell and weapon-skill damage, on another.
 const OWN_HIT_MODE: u8 = 20;
+/// The player's own recovery of another.
+const OWN_RECOVER_OTHER_MODE: u8 = 23;
 /// Another player's recovery line, observed on the reference for a character
 /// outside the party that casts Cure on itself (kuluu-next-vxne.14).
 const OTHER_RECOVER_MODE: u8 = 43;
@@ -438,6 +441,133 @@ fn ally_mode(message_num: u16, caster_ally: bool) -> Option<u8> {
     })
 }
 
+/// Who may act on others' lines for [`ModeRow::others`] to apply. The player as
+/// actor or target is not gated, except by [`ModeGate::OutsiderCaster`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ModeGate {
+    /// Any caster and target.
+    Anyone,
+    /// Both sides give a third-party relation.
+    KnownKinds,
+    /// A character or a non-character acts; a monster on a character was not observed.
+    PcOrNpc,
+    /// A character outside the party and alliance acts on one outside them.
+    OutsiderPc,
+    /// The line is observed only with the player or an outside character
+    /// acting, on any target.
+    OutsiderCaster,
+}
+
+/// One message group of the reference mode table: the mode when the player is
+/// affected, when others are, and when the player acts on another.
+struct ModeRow {
+    messages: &'static [u16],
+    on_you: u8,
+    others: u8,
+    by_you: Option<u8>,
+    gate: ModeGate,
+}
+
+const fn row(
+    messages: &'static [u16],
+    [on_you, others, by_you]: [u8; 3],
+    gate: ModeGate,
+) -> ModeRow {
+    ModeRow {
+        messages,
+        on_you,
+        others,
+        by_you: Some(by_you),
+        gate,
+    }
+}
+
+const MODE_TABLE: &[ModeRow] = &[
+    row(
+        &[MSG_HIT, MSG_CRITICAL_HIT],
+        [28, 40, 20],
+        ModeGate::KnownKinds,
+    ),
+    row(&[MSG_MISS], [29, 41, 21], ModeGate::KnownKinds),
+    row(
+        &[MSG_SPELL_DAMAGE, MSG_SKILL_DAMAGE],
+        [28, 40, 20],
+        ModeGate::PcOrNpc,
+    ),
+    ModeRow {
+        messages: &[MSG_SKILL_DAMAGE_SECONDARY],
+        on_you: 28,
+        others: 40,
+        by_you: None,
+        gate: ModeGate::PcOrNpc,
+    },
+    row(
+        &[MSG_MAGIC_RECOVERS_HP, MSG_RECOVER_HP, MSG_RECOVER_MP],
+        [31, 43, 23],
+        ModeGate::Anyone,
+    ),
+    row(&[MSG_SKILL_MISS], [104, 114, 114], ModeGate::OutsiderPc),
+    row(&MSG_USES_ABILITY, [101, 111, 101], ModeGate::OutsiderPc),
+    row(
+        &[MSG_USES_ABILITY_ON],
+        [57, 65, 65],
+        ModeGate::OutsiderCaster,
+    ),
+    row(&[MSG_RESIST], [59, 69, 67], ModeGate::OutsiderPc),
+    row(
+        &[MSG_NO_EFFECT, MSG_TARGET_NO_EFFECT],
+        [59, 69, 67],
+        ModeGate::Anyone,
+    ),
+    row(&MSG_CAST_GAINS, [56, 64, 64], ModeGate::OutsiderPc),
+    row(&MSG_CAST_AFFLICTS, [57, 65, 65], ModeGate::OutsiderPc),
+    row(&[127, 242, 277], [102, 112, 112], ModeGate::OutsiderPc),
+    row(&[MSG_STATUS_GAIN], [101, 111, 111], ModeGate::Anyone),
+    row(
+        &[MSG_STARTS_CASTING],
+        [52, 52, 50],
+        ModeGate::OutsiderCaster,
+    ),
+    row(&[MSG_READIES], [100, 110, 110], ModeGate::OutsiderPc),
+];
+
+/// The [`MODE_TABLE`] mode of a line, when its row applies to these sides.
+fn table_mode(
+    message_num: u16,
+    caster: u32,
+    target: u32,
+    self_id: u32,
+    party: &PartyRoster,
+    kinds: ActorKinds,
+) -> Option<u8> {
+    let row = MODE_TABLE
+        .iter()
+        .find(|row| row.messages.contains(&message_num))?;
+    let outside = |id| !party.contains(id) && !party.is_ally(id);
+    let outsider_caster =
+        caster == self_id || (outside(caster) && kinds.caster == Some(EntityKind::Pc));
+    if row.gate == ModeGate::OutsiderCaster && !outsider_caster {
+        return None;
+    }
+    if target == self_id {
+        return Some(row.on_you);
+    }
+    if caster == self_id {
+        return row.by_you;
+    }
+    let applies = match row.gate {
+        ModeGate::Anyone | ModeGate::OutsiderCaster => true,
+        ModeGate::KnownKinds => third_party_relation(kinds).is_some(),
+        ModeGate::PcOrNpc => match third_party_relation(kinds) {
+            Some(ActorRelation::Npc) => true,
+            Some(ActorRelation::OtherPc) => outside(caster) && outside(target),
+            _ => false,
+        },
+        ModeGate::OutsiderPc => outsider_caster && outside(target),
+    };
+    applies.then_some(row.others)
+}
+
 /// The mode of a line for `message_num` between `caster` and `target`, as the
 /// player `self_id` sees it. `kinds` is what the session knows of the caster
 /// and target entities.
@@ -450,7 +580,6 @@ pub(super) fn battle_log_mode(
     kinds: impl Into<ActorKinds>,
 ) -> Option<u8> {
     let kinds = kinds.into();
-    let caster_kind = kinds.caster;
     if super::is_check_message(message_num) {
         return Some(CHECK_LOG_MODE);
     }
@@ -488,23 +617,14 @@ pub(super) fn battle_log_mode(
         return None;
     }
     let on_self = target == self_id;
-    if message_num == MSG_NO_EFFECT || message_num == MSG_TARGET_NO_EFFECT {
-        return Some(if on_self {
-            SELF_RESIST_MODE
-        } else if party.contains(target) {
-            PARTY_RESIST_MODE
-        } else {
-            OTHER_RESIST_MODE
-        });
+    let no_effect = matches!(message_num, MSG_NO_EFFECT | MSG_TARGET_NO_EFFECT);
+    if no_effect && !on_self && party.contains(target) {
+        return Some(PARTY_RESIST_MODE);
     }
     if caster == self_id {
         match message_num {
-            MSG_STARTS_CASTING if kinds.target == Some(EntityKind::Mob) => {
-                return Some(OWN_CAST_ON_MONSTER_MODE)
-            }
             MSG_READIES => return Some(OWN_READIES_MODE),
             MSG_UNABLE_TO_SEE | MSG_CANNOT_SEE => return Some(OUT_OF_SIGHT_MODE),
-            n if MSG_USES_ABILITY.contains(&n) => return Some(OWN_ABILITY_USE_MODE),
             _ => {}
         }
     }
@@ -527,15 +647,6 @@ pub(super) fn battle_log_mode(
         if third_party && MSG_STATUS_EFFECT.contains(&message_num) {
             return Some(NPC_STATUS_EFFECT_MODE);
         }
-    }
-    if matches!(message_num, MSG_STARTS_CASTING | MSG_USES_ABILITY_ON) {
-        let observed_actor = caster == self_id
-            || (!party.contains(caster) && !caster_ally && caster_kind == Some(EntityKind::Pc));
-        return observed_actor.then_some(if message_num == MSG_STARTS_CASTING {
-            STARTS_CASTING_MODE
-        } else {
-            ABILITY_USE_MODE
-        });
     }
     if message_num == MSG_TIME_LEFT && caster == self_id && on_self {
         return Some(209);
@@ -583,42 +694,30 @@ pub(super) fn battle_log_mode(
     let by_self = caster == self_id && !on_self;
     let caster_in_party = caster != self_id && party.contains(caster);
     let target_in_party = !on_self && party.contains(target);
-    Some(match (message_num, on_self, by_self) {
-        (MSG_OBTAINS_GIL | MSG_OBTAINS_TABS, true, _) => 131,
-        (MSG_STATUS_GAIN, true, _) => 101,
-        (MSG_STATUS_GAIN, false, _) => 111,
-        (MSG_STATUS_NO_LONGER | MSG_STATUS_WEARS_OFF, _, _) => 191,
-        (MSG_HIT | MSG_CRITICAL_HIT, true, _) => 28,
-        (MSG_SKILL_DAMAGE | MSG_SKILL_DAMAGE_SECONDARY, true, _) if caster != self_id => 28,
-        (MSG_MISS, true, _) => 29,
-        (MSG_RECOVER_HP, true, _) => 31,
-        (MSG_MAGIC_RECOVERS_HP, true, _) if caster == self_id => 31,
-        (MSG_RECOVER_HP | MSG_MAGIC_RECOVERS_HP, false, false) if caster != self_id => {
-            OTHER_RECOVER_MODE
+    match message_num {
+        MSG_OBTAINS_GIL | MSG_OBTAINS_TABS if on_self => return Some(131),
+        MSG_STATUS_NO_LONGER | MSG_STATUS_WEARS_OFF => return Some(191),
+        _ => {}
+    }
+    if !on_self && !by_self {
+        let party_mode = match message_num {
+            MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE if caster_in_party => Some(25),
+            MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE if target_in_party => Some(32),
+            MSG_SKILL_DAMAGE | MSG_SKILL_DAMAGE_SECONDARY
+                if target_in_party && !caster_in_party =>
+            {
+                Some(32)
+            }
+            MSG_MISS if caster_in_party => Some(26),
+            MSG_MISS if target_in_party => Some(33),
+            MSG_DEFEATS if caster_in_party => Some(37),
+            _ => None,
+        };
+        if party_mode.is_some() {
+            return party_mode;
         }
-        (MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE | MSG_SKILL_DAMAGE, _, true) => OWN_HIT_MODE,
-        (MSG_MISS, _, true) => 21,
-        (MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE, false, false) if caster_in_party => 25,
-        (MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE, false, false) if target_in_party => 32,
-        (MSG_SKILL_DAMAGE | MSG_SKILL_DAMAGE_SECONDARY, false, false)
-            if target_in_party && !caster_in_party =>
-        {
-            32
-        }
-        (MSG_MISS, false, false) if caster_in_party => 26,
-        (MSG_MISS, false, false) if target_in_party => 33,
-        (MSG_DEFEATS, false, false) if caster_in_party => 37,
-        (MSG_HIT | MSG_CRITICAL_HIT, false, false) if third_party_relation(kinds).is_some() => {
-            THIRD_PARTY_HIT_MODE
-        }
-        (MSG_SPELL_DAMAGE | MSG_SKILL_DAMAGE | MSG_SKILL_DAMAGE_SECONDARY, false, false)
-            if third_party_relation(kinds) == Some(ActorRelation::Npc) =>
-        {
-            THIRD_PARTY_HIT_MODE
-        }
-        (MSG_MISS, false, false) if third_party_relation(kinds).is_some() => THIRD_PARTY_MISS_MODE,
-        _ => return None,
-    })
+    }
+    table_mode(message_num, caster, target, self_id, party, kinds)
 }
 
 /// Moves the battle lines of one message onto its log mode. Lines on another
@@ -667,7 +766,7 @@ pub(super) fn classify(
 /// damage into one log entry, rows split by a line break. The reference
 /// stores "casts <spell>." or "uses <skill>." and the damage line under it as
 /// one mode-20 entry. A spell that recovers HP joins the same way in mode 31
-/// (self) or 43 (another player). A third-party NPC action whose rows all take
+/// (self), 43 (another player) or 23 (the player's cure of another). A third-party NPC action whose rows all take
 /// mode 40 or 112 joins the same way: the reference holds "scores a critical
 /// hit!" with its damage row, and "uses <skill>." with its damage or effect
 /// row, as one entry (kuluu-next-1yjl.90). Other two-row messages keep one line
@@ -688,7 +787,7 @@ pub(super) fn join_own_damage_entry(lines: &mut Vec<ChatLine>, message_num: u16)
             && (matches!(message_num, MSG_SPELL_DAMAGE | MSG_SKILL_DAMAGE)
                 && lines.iter().all(|line| line.channel == own_hit)
                 || message_num == MSG_MAGIC_RECOVERS_HP
-                    && [31, OTHER_RECOVER_MODE]
+                    && [31, OTHER_RECOVER_MODE, OWN_RECOVER_OTHER_MODE]
                         .into_iter()
                         .any(|mode| lines.iter().all(|line| line.channel == recovery(mode))));
     if !joins {
@@ -838,12 +937,12 @@ mod tests {
         assert_eq!(mode(MSG_MAGIC_RECOVERS_HP, ME, ME), Some(31));
         assert_eq!(
             mode(MSG_MAGIC_RECOVERS_HP, ALLY, ME),
-            None,
+            Some(31),
             "another's healing spell"
         );
         assert_eq!(
             mode(MSG_MAGIC_RECOVERS_HP, ME, ALLY),
-            None,
+            Some(23),
             "own spell on another"
         );
         assert_eq!(mode(MSG_HIT, ME, MOB), Some(20));
@@ -976,7 +1075,11 @@ mod tests {
             battle_log_mode(message, caster, target, ME, &PartyRoster::default(), None)
         };
         assert_eq!(mode(MSG_HIT, ALLY, MOB), None, "third parties");
-        assert_eq!(mode(MSG_RECOVER_HP, ME, ALLY), None, "own cast on another");
+        assert_eq!(
+            mode(MSG_RECOVER_HP, ME, ALLY),
+            Some(23),
+            "own cast on another"
+        );
         assert_eq!(mode(MSG_MAGIC_RECOVERS_HP, ALLY, ALLY), Some(43));
         assert_eq!(mode(MSG_RECOVER_HP, ALLY, ALLY), Some(43));
         assert_eq!(mode(99, ME, MOB), None, "another message");
@@ -1171,6 +1274,86 @@ mod tests {
         assert_eq!(own.relation, None);
     }
 
+    /// docs/font-colors-reference-mode-table-implement-1462-w12-20261222.json,
+    /// one row for each case: message, you affected, two outside characters,
+    /// you acting on an outside character.
+    #[test]
+    fn outside_characters_take_the_reference_mode_table() {
+        const H: u32 = 26;
+        const K: u32 = 10;
+        let table: [(u16, u8, u8, u8); 25] = [
+            (1, 28, 40, 20),
+            (15, 29, 41, 21),
+            (67, 28, 40, 20),
+            (2, 28, 40, 20),
+            (7, 31, 43, 23),
+            (24, 31, 43, 23),
+            (25, 31, 43, 23),
+            (185, 28, 40, 20),
+            (188, 104, 114, 114),
+            (100, 101, 111, 101),
+            (119, 57, 65, 65),
+            (85, 59, 69, 67),
+            (189, 59, 69, 67),
+            (283, 59, 69, 67),
+            (230, 56, 64, 64),
+            (266, 56, 64, 64),
+            (236, 57, 65, 65),
+            (237, 57, 65, 65),
+            (127, 102, 112, 112),
+            (277, 102, 112, 112),
+            (280, 101, 111, 111),
+            (242, 102, 112, 112),
+            (327, 52, 52, 50),
+            (43, 100, 110, 110),
+            (101, 101, 111, 101),
+        ];
+        let party = PartyRoster::default();
+        let mode = |message, caster, target| {
+            let pcs = kinds(EntityKind::Pc, EntityKind::Pc);
+            battle_log_mode(message, caster, target, ME, &party, pcs)
+        };
+        for (message, on_you, others, by_you) in table {
+            assert_eq!(mode(message, H, ME), Some(on_you), "{message} on you");
+            assert_eq!(mode(message, H, K), Some(others), "{message} others");
+            assert_eq!(mode(message, K, H), Some(others), "{message} others");
+            assert_eq!(mode(message, ME, H), Some(by_you), "{message} by you");
+        }
+    }
+
+    /// A party member's and a monster's lines outside the observed table.
+    #[test]
+    fn the_table_leaves_unobserved_party_and_monster_lines_alone() {
+        const STRANGER: u32 = 21;
+        let mut party = PartyRoster::default();
+        party.replace([(ME, 0), (ALLY, 0)], ME);
+        for message in [25, 100, 188, 85, 230, 236] {
+            assert_eq!(
+                battle_log_mode(message, MOB, STRANGER, ME, &party, Some(EntityKind::Mob)),
+                (message == 25).then_some(43),
+                "{message} from a monster"
+            );
+        }
+        for message in [100, 188, 85, 230, 236] {
+            assert_eq!(
+                battle_log_mode(message, ALLY, STRANGER, ME, &party, Some(EntityKind::Pc)),
+                None,
+                "{message} from a party member"
+            );
+        }
+        assert_eq!(
+            battle_log_mode(
+                MSG_SKILL_DAMAGE,
+                ALLY,
+                MOB,
+                ME,
+                &party,
+                kinds(EntityKind::Pc, EntityKind::Mob)
+            ),
+            None
+        );
+    }
+
     #[test]
     fn starts_casting_and_ability_use_lines_take_modes_52_and_65() {
         const STRANGER: u32 = 21;
@@ -1178,7 +1361,7 @@ mod tests {
         party.replace([(ME, 0), (ALLY, 0)], ME);
         let mode =
             |message, caster, kind| battle_log_mode(message, caster, MOB, ME, &party, Some(kind));
-        assert_eq!(mode(MSG_STARTS_CASTING, ME, EntityKind::Pc), Some(52));
+        assert_eq!(mode(MSG_STARTS_CASTING, ME, EntityKind::Pc), Some(50));
         assert_eq!(mode(MSG_USES_ABILITY_ON, ME, EntityKind::Pc), Some(65));
         assert_eq!(mode(MSG_STARTS_CASTING, STRANGER, EntityKind::Pc), Some(52));
         assert_eq!(
@@ -1198,7 +1381,6 @@ mod tests {
     }
 
     /// The player's own plain "uses <ability>." lines take mode 101, white.
-    /// Other actors' plain uses lines were not observed and stay unclassified.
     #[test]
     fn own_plain_ability_use_lines_take_mode_101() {
         let party = PartyRoster::default();
@@ -1219,11 +1401,6 @@ mod tests {
                     log_mode: Some(101)
                 }
             );
-            assert_eq!(
-                battle_log_mode(message, 21, ME, ME, &party, Some(EntityKind::Pc)),
-                None,
-                "another character's message {message}"
-            );
         }
     }
 
@@ -1240,7 +1417,7 @@ mod tests {
             line
         };
         let own = run(MSG_STARTS_CASTING, ME, Some(EntityKind::Pc));
-        assert_eq!(own.channel, ChatChannel::GameMessage { log_mode: Some(52) });
+        assert_eq!(own.channel, ChatChannel::GameMessage { log_mode: Some(50) });
         assert_eq!(own.relation, None);
         let other = run(MSG_USES_ABILITY_ON, 21, Some(EntityKind::Pc));
         assert_eq!(
@@ -1270,8 +1447,8 @@ mod tests {
         assert_eq!(mode(MSG_CANNOT_SEE, ME, MOB, EntityKind::Mob), Some(122));
         assert_eq!(mode(MSG_SPELL_DAMAGE, ME, MOB, EntityKind::Mob), Some(20));
         assert_eq!(mode(MSG_SKILL_DAMAGE, ME, MOB, EntityKind::Mob), Some(20));
-        // A monster's readies and another's refusals were not observed.
-        assert_eq!(mode(MSG_READIES, MOB, ME, EntityKind::Pc), None);
+        // Another's refusals were not observed.
+        assert_eq!(mode(MSG_READIES, MOB, ME, EntityKind::Pc), Some(100));
         assert_eq!(mode(MSG_UNABLE_TO_SEE, 21, MOB, EntityKind::Mob), None);
     }
 

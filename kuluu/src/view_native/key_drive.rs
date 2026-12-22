@@ -50,6 +50,7 @@
 //!   {"query":"model_draws"} list actors with meshes, how many are in the main view's visible list, and the
 //!     Character Models Displayed and Clipping Plane settings, each nameplate's visibility and each dead mob's
 //!     despawn phase
+//!   {"query":"actor_joints","id":"<entity id>"} one actor's posed joint world matrices in guest coordinates
 //!   {"query":"transport_pose"} list transport entities (kind 0x3E): id, index, name, rendered pose pos and yaw, host_s
 //!   {"query":"fog_range"} read the fog start and end applied per draw class (landscape per zone and area, entity), with the terrain lights
 //!   {"query":"screen_colour"} read the event screen fade and added colour (base, flash, overlay display),
@@ -68,6 +69,7 @@
 //!
 //! Wait for the capture output before requesting closure. These are native host controls, not game commands.
 
+mod actor_joints;
 mod camera_pose;
 mod camera_set;
 mod chat_log;
@@ -344,14 +346,16 @@ impl KeyMsg {
                     None
                 }
                 _ if query.placement.is_some() && query.query != "zone_lod" => None,
-                _ if (query.id.is_some() || query.elements.is_some())
-                    && query.query != "particle_census" =>
+                _ if query.elements.is_some() && query.query != "particle_census" => None,
+                _ if query.id.is_some()
+                    && !matches!(query.query.as_str(), "particle_census" | "actor_joints") =>
                 {
                     None
                 }
                 "particle_census" => {
                     particle_census::parse_query(query.id, query.elements.unwrap_or(false))
                 }
+                "actor_joints" => actor_joints::parse_query(query.id),
                 "menu_stack" => Some(Self::Query(StateQuery::MenuStack)),
                 "unity_info" => Some(Self::Query(StateQuery::UnityInfo)),
                 "recasts" => Some(Self::Query(StateQuery::Recasts)),
@@ -573,6 +577,7 @@ pub enum StateQuery {
     EventActors,
     RoutineClock,
     ModelDraws,
+    ActorJoints(u32),
     TransportPose,
     FogRange,
     ScreenColour,
@@ -625,6 +630,9 @@ async fn queued_state_query_response(
             StateQuery::EffectDraws => KeyMsg::ReadDistortionDraws(Draw::Effects, reply),
             StateQuery::SunScreen => KeyMsg::ReadDistortionDraws(Draw::SunScreen, reply),
             StateQuery::ModelDraws => KeyMsg::ReadDistortionDraws(Draw::ModelDraws, reply),
+            StateQuery::ActorJoints(id) => {
+                KeyMsg::ReadDistortionDraws(Draw::ActorJoints(id), reply)
+            }
             StateQuery::TransportPose => KeyMsg::ReadDistortionDraws(Draw::TransportPoses, reply),
             StateQuery::FogRange => KeyMsg::ReadDistortionDraws(Draw::FogRange, reply),
             StateQuery::ScreenColour => KeyMsg::ReadDistortionDraws(Draw::ScreenColour, reply),
@@ -754,6 +762,7 @@ pub struct HostControlRequests<'w, 's> {
     vana_clock: Option<Res<'w, kuluu_render::vana_time::VanaClock>>,
     routine_clock: Option<Res<'w, kuluu_render::scheduler_runtime::RoutineClock>>,
     models: model_draws::Scene<'w, 's>,
+    joints: actor_joints::Scene<'w, 's>,
     event_fields: Query<
         'w,
         's,

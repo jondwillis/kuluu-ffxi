@@ -622,6 +622,10 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // readies (110) draw the same yellow as 52
         // (docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json).
         Some(40 | 41 | 50 | 52 | 65 | 110) => ACTION_TEXT_COLOR,
+        // The rows that colour these modes are not known
+        // (docs/font-colors-reference-mode-table-implement-1462-w12-20261222.json),
+        // so their lines keep the battle colour.
+        Some(23 | 56 | 57 | 64 | 67 | 100 | 102 | 104 | 114) => ACTION_TEXT_COLOR,
         // The player's own defeat line: bright glyph samples (255,255,94) to
         // (255,255,105) in the solo melee loop, paler than the battle yellow.
         Some(36) => OWN_DEFEAT_COLOR,
@@ -4711,6 +4715,9 @@ mod tests {
         };
         assert_eq!(resist(59), Color::WHITE);
         assert_eq!(resist(69), LOG_TEXT_COLOR);
+        for mode in [23, 56, 57, 64, 67, 100, 102, 104, 114] {
+            assert_eq!(resist(mode), ACTION_TEXT_COLOR, "{mode}");
+        }
         // The event overlap warning (mode 191) draws white like event dialogue.
         assert_eq!(
             channel_color(ChatChannel::GameMessage {
