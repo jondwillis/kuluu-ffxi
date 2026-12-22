@@ -366,7 +366,10 @@ fn a_message_row_routes_and_recolours_its_own_log_modes() {
     assert!(!log.route(LogWindow::One).shows(game(122)));
     assert!(!log.route(LogWindow::One).shows(game(90)));
     assert!(!log.route(LogWindow::One).shows(game(110)));
-    assert!(!log.route(LogWindow::One).shows(game(112)));
+    assert!(
+        log.route(LogWindow::One).shows(game(112)),
+        "112 is on Detrimental effects others receive"
+    );
     assert!(log.route(LogWindow::One).shows(game(129)));
     assert!(log.route(LogWindow::One).shows(game(40)));
     assert!(log.route(LogWindow::One).shows(game(41)));
@@ -500,11 +503,11 @@ fn log_window_routes_modes_by_their_rows_and_log_default_resets_them() {
     let log = chat_log_settings(&values);
     let one = |mode| log.route(LogWindow::One).shows(game(mode));
     let two = |mode| log.route(LogWindow::Two).shows(game(mode));
-    for mode in [69, 41] {
+    for mode in [69, 41, 112] {
         assert!(one(mode), "mode {mode} stays in Window 1");
         assert!(!two(mode), "mode {mode} stays out of Window 2");
     }
-    for mode in [40, 110, 112, 122] {
+    for mode in [40, 110, 122] {
         assert!(!one(mode), "mode {mode} leaves Window 1");
         assert!(two(mode), "mode {mode} goes to Window 2");
     }
