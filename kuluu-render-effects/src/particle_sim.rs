@@ -3879,6 +3879,9 @@ fn instantiate_child_generators(
                 let armed = match half_extent {
                     Some(half) => {
                         distortion.push(kuluu_render_gfx::distortion_pass::LiveField {
+                            center_rgb: Vec3::splat(
+                                kuluu_render_gfx::distortion_pass::FAN_RIM_VERTEX_RGB,
+                            ),
                             center: r.pos,
                             half_extent: *half,
                             roll: 0.0,

@@ -128,6 +128,9 @@ pub struct LiveField {
     /// `center` is in view space (x right, y up, -z forward) and the fan draws with
     /// [`element_clip`], not the scene camera. See [`field_projection`].
     pub camera_space: bool,
+    /// The center vertex colour in the half-scale the fan's doubled modulate reads, where
+    /// [`FAN_RIM_VERTEX_RGB`] leaves the scene copy untouched.
+    pub center_rgb: Vec3,
 }
 
 /// The cotangent of half the vertical field of view a camera-space element draws with: 350 / 192.
@@ -407,20 +410,19 @@ pub struct FanVertex {
     /// Where [`FanVertex::sample_ndc`] lands in the 256x256 copy of the fan's box.
     pub copy_uv: Vec2,
     pub vertex_alpha: f32,
-    pub vertex_rgb: f32,
+    pub vertex_rgb: Vec3,
 }
 
 /// Floats written per [`FanVertex`], and the attribute order `distortion.wesl` expects.
-pub const FAN_VERTEX_FLOATS: usize = 7;
+pub const FAN_VERTEX_FLOATS: usize = 9;
 const FAN_VERTEX_BYTES: usize = FAN_VERTEX_FLOATS * std::mem::size_of::<f32>();
 
-/// The vertex RGB a fan corner carries. Retail's four rim vertices and the closing vertex hold
-/// [128,128,128]; the center takes the element's own colour, which no g142 observation pins down.
-/// Until something grounds it the center carries the same value, because the fan's colour op is a
-/// doubled modulate of texture and vertex colour, so [128,128,128] leaves the scene copy untouched —
-/// coverage stays the only thing shaping what shows (same record, "Coverage, color and time").
+/// The vertex RGB of the four rim vertices and the closing vertex. The fan's colour op is a
+/// doubled modulate of the scene copy and the vertex colour, so this value leaves the copy
+/// untouched. The center takes [`LiveField::center_rgb`], the element's own colour: the reference's
+/// Atomos haze fans carry it in the center vertex
+/// (`docs/distortion-element-colour-implement-b978-w26-20261222.json`).
 pub const FAN_RIM_VERTEX_RGB: f32 = 128.0 / 255.0;
-pub const FAN_CENTER_VERTEX_RGB: f32 = FAN_RIM_VERTEX_RGB;
 
 fn fan_vertex_bytes(v: &FanVertex, out: &mut Vec<u8>) {
     for value in [
@@ -430,7 +432,9 @@ fn fan_vertex_bytes(v: &FanVertex, out: &mut Vec<u8>) {
         v.copy_uv.x,
         v.copy_uv.y,
         v.vertex_alpha,
-        v.vertex_rgb,
+        v.vertex_rgb.x,
+        v.vertex_rgb.y,
+        v.vertex_rgb.z,
     ] {
         out.extend_from_slice(&value.to_le_bytes());
     }
@@ -598,9 +602,9 @@ pub fn build_fan(
                 copy_uv: Vec2::ZERO,
                 vertex_alpha: if is_center { center_alpha } else { 0.0 },
                 vertex_rgb: if is_center {
-                    FAN_CENTER_VERTEX_RGB
+                    field.center_rgb
                 } else {
-                    FAN_RIM_VERTEX_RGB
+                    Vec3::splat(FAN_RIM_VERTEX_RGB)
                 },
             });
         }
@@ -764,7 +768,7 @@ fn fan_vertex_layout() -> VertexBufferLayout {
             VertexFormat::Float32x3,
             VertexFormat::Float32x2,
             VertexFormat::Float32,
-            VertexFormat::Float32,
+            VertexFormat::Float32x3,
         ],
     )
 }
@@ -1177,6 +1181,7 @@ mod tests {
 
     fn field(half: Vec2, haze: f32) -> LiveField {
         LiveField {
+            center_rgb: Vec3::splat(FAN_RIM_VERTEX_RGB),
             center: Vec3::ZERO,
             half_extent: half,
             roll: 0.0,
@@ -1187,6 +1192,23 @@ mod tests {
             follow: None,
             owned_by: None,
             camera_space: false,
+        }
+    }
+
+    #[test]
+    fn the_fan_center_takes_the_element_colour_and_the_rim_stays_neutral() {
+        let mut f = field(Vec2::ONE, 0.0);
+        f.center_rgb = Vec3::new(0.42, 0.38, 0.5);
+        let view = eye_ahead_of_origin();
+        let clip = bevy::math::proj::perspective(std::f32::consts::FRAC_PI_3, 1.0, 0.1, 500.0);
+        let fan = build_fan(view, clip, &f, f.started_at, Vec2::splat(1280.0)).expect("fan");
+        for v in fan {
+            let want = if v.vertex_alpha > 0.0 {
+                f.center_rgb
+            } else {
+                Vec3::splat(FAN_RIM_VERTEX_RGB)
+            };
+            assert_eq!(v.vertex_rgb, want);
         }
     }
 
@@ -1206,6 +1228,7 @@ mod tests {
             bevy::math::proj::perspective(2.0 * (1.0_f32 / 2.0142).atan(), aspect, 0.1, 500.0);
         let viewport = Vec2::new(1280.0, 720.0);
         let f = LiveField {
+            center_rgb: Vec3::splat(FAN_RIM_VERTEX_RGB),
             center: Vec3::new(0.06, 0.02, -0.12),
             camera_space: true,
             ..field(Vec2::splat(0.04), 0.0)
@@ -1228,6 +1251,7 @@ mod tests {
         // The haze offset 0.02 lands at the draw-matrix depth 0.20. At 1280x720 the reference
         // P[0] 1.0814 makes that 69 px right and 66 px up; a 16:9 aspect gives 66 px on both.
         let hazy = LiveField {
+            center_rgb: Vec3::splat(FAN_RIM_VERTEX_RGB),
             haze_offset: 0.02,
             ..f.clone()
         };
@@ -1244,6 +1268,7 @@ mod tests {
 
         // A world field keeps the scene pair.
         let world = LiveField {
+            center_rgb: Vec3::splat(FAN_RIM_VERTEX_RGB),
             camera_space: false,
             ..f.clone()
         };
@@ -1352,6 +1377,7 @@ mod tests {
         let mut early = field(Vec2::ONE, 0.02);
         early.envelope = Some(track.clone());
         let late = LiveField {
+            center_rgb: Vec3::splat(FAN_RIM_VERTEX_RGB),
             envelope: Some(track.clone()),
             ..field(Vec2::ONE, 0.02)
         };
@@ -1413,6 +1439,7 @@ mod tests {
         // Same field and same view with the track taken away: it is the alpha that produced no
         // geometry here, not the matrices.
         let untracked = LiveField {
+            center_rgb: Vec3::splat(FAN_RIM_VERTEX_RGB),
             envelope: None,
             ..f
         };
@@ -1663,6 +1690,7 @@ mod tests {
         let clip = bevy::math::proj::perspective(1.0, 1.0, 0.1, 500.0);
         let straight = field(Vec2::ONE, 0.02);
         let turned = LiveField {
+            center_rgb: Vec3::splat(FAN_RIM_VERTEX_RGB),
             roll: std::f32::consts::FRAC_PI_4,
             ..straight.clone()
         };
@@ -1691,7 +1719,7 @@ mod tests {
             sample_ndc: Vec2::new(9.0, 9.0),
             copy_uv: Vec2::new(0.25, 0.75),
             vertex_alpha: 0.48,
-            vertex_rgb: 1.0,
+            vertex_rgb: Vec3::new(1.0, 0.5, 0.25),
         };
         let mut bytes = Vec::new();
         fan_vertex_bytes(&v, &mut bytes);
@@ -1709,6 +1737,8 @@ mod tests {
             (4, 0.75),
             (5, 0.48),
             (6, 1.0),
+            (7, 0.5),
+            (8, 0.25),
         ];
         for (slot, want) in contract {
             assert_eq!(float_at(slot), want.to_le_bytes(), "slot {slot}");
