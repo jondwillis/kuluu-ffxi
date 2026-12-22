@@ -3840,6 +3840,7 @@ fn instantiate_child_generators(
                         distortion.push(kuluu_render_gfx::distortion_pass::LiveField {
                             center: r.pos,
                             half_extent: *half,
+                            roll: 0.0,
                             haze_offset: *haze_offset,
                             started_at: Instant::now(),
                             duration_secs: *life_frames / ROUTINE_FPS,

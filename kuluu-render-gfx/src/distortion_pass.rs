@@ -99,8 +99,13 @@ impl FieldFollow {
 pub struct LiveField {
     /// World-space anchor — the generator's attach-frame origin (hit site).
     pub center: Vec3,
-    /// Footprint half-size in world units: [`FOOTPRINT_LOCAL`]'s unit axes at the authored init scale.
+    /// Footprint half-size in world units: [`FOOTPRINT_LOCAL`]'s unit axes at the element's scale.
     pub half_extent: Vec2,
+    /// The element's rotation about the view axis in radians, counterclockwise on screen. It turns
+    /// the scaled footprint, not the haze offset: the reference's Barfira fans keep one scale and
+    /// vary from 0.75 to 1.0 of the unturned width
+    /// (`docs/world-render-retrial-observations-20261221.json`, row3_fan_0x22).
+    pub roll: f32,
     /// sec2 0x32 HazeOffsetInitializer's authored offset (g142: 0.02). It shifts the drawn fan by
     /// this many world units along the camera's right and up axes. The footprint scale does not
     /// multiply it, and it is not a pixel or viewport-UV amount: depth and projection set how far
@@ -440,13 +445,14 @@ fn project_footprint_point(
     clip: Mat4,
     center: Vec3,
     half: Vec2,
+    roll: f32,
     local: [f32; 2],
     offset: Vec2,
 ) -> Option<Vec3> {
     let right = world_from_view.col(0).truncate();
     let up = world_from_view.col(1).truncate();
-    let point =
-        center + right * (local[0] * half.x + offset.x) + up * (local[1] * half.y + offset.y);
+    let turned = Vec2::from_angle(roll).rotate(Vec2::from(local) * half);
+    let point = center + right * (turned.x + offset.x) + up * (turned.y + offset.y);
     let c = clip * world_from_view.inverse() * point.extend(1.0);
     if c.w <= 1e-6 {
         return None;
@@ -562,6 +568,7 @@ pub fn build_fan(
                 clip,
                 field.center,
                 field.half_extent,
+                field.roll,
                 FOOTPRINT_LOCAL[i],
                 offset,
             )
@@ -1172,6 +1179,7 @@ mod tests {
         LiveField {
             center: Vec3::ZERO,
             half_extent: half,
+            roll: 0.0,
             haze_offset: haze,
             started_at: Instant::now(),
             duration_secs: 1.0,
@@ -1633,6 +1641,7 @@ mod tests {
                 clip,
                 f.center,
                 f.half_extent,
+                f.roll,
                 local,
                 Vec2::ZERO,
             )
@@ -1644,6 +1653,32 @@ mod tests {
                 "corner {idx} projects to {expected:?}, which no fan vertex carries"
             );
         }
+    }
+
+    /// A turned diamond keeps its corners at one radius, so its box shrinks to cos(45 deg).
+    #[test]
+    fn a_rolled_fan_turns_the_footprint_and_not_the_haze_offset() {
+        let viewport = Vec2::splat(1000.0);
+        let view = eye_ahead_of_origin();
+        let clip = bevy::math::proj::perspective(1.0, 1.0, 0.1, 500.0);
+        let straight = field(Vec2::ONE, 0.02);
+        let turned = LiveField {
+            roll: std::f32::consts::FRAC_PI_4,
+            ..straight.clone()
+        };
+        let record = |f: &LiveField| {
+            let fan = build_fan(view, clip, f, f.started_at, viewport).expect("in front");
+            field_draw_record(f, f.started_at, Some(&fan), viewport)
+        };
+        let (a, b) = (record(&straight), record(&turned));
+        let ratio = b.footprint_px / a.footprint_px;
+        assert!(
+            (ratio - Vec2::splat(std::f32::consts::FRAC_1_SQRT_2))
+                .abs()
+                .max_element()
+                < 1e-3
+        );
+        assert!((a.displacement_px - b.displacement_px).length() < 1e-3);
     }
 
     /// The vertex stream is a wire contract with distortion.wesl: a vec3, a vec2, then two scalars,

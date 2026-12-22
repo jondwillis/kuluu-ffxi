@@ -112,6 +112,89 @@ pub(super) fn replaced_base_at_death(
     !ships_death_routine && action_slot.is_some() && action_slot == base_slot
 }
 
+fn ships_clip(
+    animations: &[SkeletonAnimation],
+    battle_clips: &[SkeletonAnimation],
+    id: DatId,
+) -> bool {
+    animations
+        .iter()
+        .chain(battle_clips)
+        .any(|clip| clip.id.parameterized_match(&id))
+}
+
+fn has_corpse_clip(animations: &[SkeletonAnimation], battle_clips: &[SkeletonAnimation]) -> bool {
+    ships_clip(animations, battle_clips, actor_state::corpse_pose_id())
+}
+
+/// The draw or sheathe owns the pose with every motion its routine has started by now, the routines it starts
+/// included ([`engage_timeline`]): with a weapon in each hand, both hands' routines at once. A routine that yields no
+/// motion at all names its miss.
+fn engage_overlay_motions(
+    engage: EngageMachine,
+    engage_routines: EngageRoutines,
+    routines: &HashMap<DatId, Scheduler>,
+    rejected_routines: &[ffxi_dat::resource_dir::RejectedRoutine],
+    battle_clips: &[SkeletonAnimation],
+    animations: &[SkeletonAnimation],
+    (world_id, name, model_dat): (u32, Option<&str>, &str),
+) -> Vec<DatId> {
+    match engage {
+        EngageMachine::Drawing { remaining } | EngageMachine::Sheathing { remaining } => {
+            let routine = if matches!(engage, EngageMachine::Drawing { .. }) {
+                engage_routines.draw
+            } else {
+                engage_routines.sheathe
+            };
+            let timeline = engage_timeline(routine, routines, engage_routines);
+            if timeline.motions.is_empty() {
+                if let Err(miss) =
+                    routine_motion_lookup(routines, rejected_routines, routine, false)
+                {
+                    routine_motion_miss(world_id, name.unwrap_or("-"), model_dat, routine, &miss);
+                }
+                Vec::new()
+            } else {
+                let elapsed =
+                    (engage_window(&timeline, battle_clips, animations) - remaining).max(0.0);
+                timeline
+                    .motions
+                    .iter()
+                    .filter(|&&(start, _)| start <= elapsed)
+                    .map(|&(_, clip)| clip)
+                    .collect()
+            }
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// Whether a swing that ends on a dying actor keeps its last frame: it replaced the base clip and
+/// no corpse clip can take over. The reference starts no clip at such a death
+/// (docs/world-render-retrial-observations-20261221.json, row2_selh_3094).
+fn swing_holds_at_death(
+    action_slot: Option<usize>,
+    base_slot: Option<usize>,
+    ships_death_routine: bool,
+    animations: &[SkeletonAnimation],
+    battle_clips: &[SkeletonAnimation],
+) -> bool {
+    replaced_base_at_death(action_slot, base_slot, ships_death_routine)
+        && !has_corpse_clip(animations, battle_clips)
+}
+
+fn end_layers_after_current_loop(coordinator: &mut SkeletonAnimationCoordinator, clip: DatId) {
+    for ctx in coordinator
+        .animations
+        .iter_mut()
+        .flatten()
+        .filter_map(|animator| animator.current_animation.as_mut())
+        .filter(|ctx| ctx.animation.id.parameterized_match(&clip))
+    {
+        ctx.loop_params.num_loops = Some(1);
+    }
+}
+
 /// Selection state stepped before the tier chain runs.
 struct SteppedSelection {
     action_id: Option<DatId>,
@@ -141,6 +224,7 @@ fn step_selection_state(
         routine_corpse,
         death_deferred,
         deferred_action_slot,
+        death_holds_action,
         dead_motion_by_mode,
         dead_effect_by_mode,
         seen_alive,
@@ -158,16 +242,18 @@ fn step_selection_state(
 
     // A model whose `dead` routine plays no clip has nothing to replace its pose at death, so it
     // keeps the idle of its last living frame (actor_state::corpse_idle). That covers a model
-    // with no `dead` routine and one whose branches fall away for its mode (hebi 1151, hen- 1554).
+    // with no `dead` routine, one whose branches fall away for its mode (hebi 1151, hen- 1554) and
+    // one whose `dead` routine names only clips the model lacks (selh 3094: `ded?`, `cor?`).
     // The update that reports the death can also drop the engage state, so the hold is taken
     // before that update applies.
     let mode = usize::from(inputs.special.sub & 3);
     inputs.ships_death_routine = *dead_motion_by_mode[mode].get_or_insert_with(|| {
         routines.contains_key(&actor_state::death_routine_id())
-            && crate::routine_timeline::routine_plays_motion(
+            && crate::routine_timeline::routine_plays_shipped_clip(
                 routines,
                 &actor_state::death_routine_id().0,
                 mode as u8,
+                |id| ships_clip(animations, battle_clips, id),
             )
     });
     *bodiless_corpse = apply_built_dead(inputs, seen_alive, corpse_hold, animations, battle_clips);
@@ -197,11 +283,13 @@ fn step_selection_state(
             deferred_action_slot.take(),
             base_slot,
             inputs.ships_death_routine,
-        ) {
+        ) && has_corpse_clip(animations, battle_clips)
+        {
             *corpse_hold = Some(actor_state::corpse_pose_id());
         }
     } else if !*death_deferred {
         *deferred_action_slot = None;
+        *death_holds_action = false;
     }
     inputs.corpse_hold = *corpse_hold;
     inputs.routine_corpse = *routine_corpse;
@@ -235,13 +323,31 @@ fn step_selection_state(
                         Some(settled)
                     }
                     None => {
-                        if *death_deferred {
-                            *deferred_action_slot =
-                                coordinator.role_admission().animation_slot(act.clip_id);
+                        let slot = coordinator.role_admission().animation_slot(act.clip_id);
+                        let base = corpse_hold
+                            .and_then(|hold| coordinator.role_admission().animation_slot(hold));
+                        if *death_deferred
+                            && swing_holds_at_death(
+                                slot,
+                                base,
+                                inputs.ships_death_routine,
+                                animations,
+                                battle_clips,
+                            )
+                        {
+                            *death_holds_action = true;
+                            act.remaining = f32::INFINITY;
+                            act.num_loops = Some(1);
+                            end_layers_after_current_loop(coordinator, act.clip_id);
+                            Some(act.clip_id)
+                        } else {
+                            if *death_deferred {
+                                *deferred_action_slot = slot;
+                            }
+                            *action = None;
+                            action_clips.clear();
+                            None
                         }
-                        *action = None;
-                        action_clips.clear();
-                        None
                     }
                 }
             } else {
@@ -255,43 +361,15 @@ fn step_selection_state(
     // finish looping, which a hold loop never does on its own.
     let action_just_ended = action_pre && action.is_none();
 
-    // The draw or sheathe owns the pose with every motion its routine has started by now, the routines it starts
-    // included ([`engage_timeline`]): with a weapon in each hand, both hands' routines at once. A routine that yields no
-    // motion at all names its miss.
-    let engage_overlay: Vec<DatId> = match *engage {
-        EngageMachine::Drawing { remaining } | EngageMachine::Sheathing { remaining } => {
-            let routine = if matches!(*engage, EngageMachine::Drawing { .. }) {
-                engage_routines.draw
-            } else {
-                engage_routines.sheathe
-            };
-            let timeline = engage_timeline(routine, routines, *engage_routines);
-            if timeline.motions.is_empty() {
-                if let Err(miss) =
-                    routine_motion_lookup(routines, rejected_routines, routine, false)
-                {
-                    routine_motion_miss(
-                        actor.world_id,
-                        name.unwrap_or("-"),
-                        model_dat,
-                        routine,
-                        &miss,
-                    );
-                }
-                Vec::new()
-            } else {
-                let elapsed =
-                    (engage_window(&timeline, battle_clips, animations) - remaining).max(0.0);
-                timeline
-                    .motions
-                    .iter()
-                    .filter(|&&(start, _)| start <= elapsed)
-                    .map(|&(_, clip)| clip)
-                    .collect()
-            }
-        }
-        _ => Vec::new(),
-    };
+    let engage_overlay = engage_overlay_motions(
+        *engage,
+        *engage_routines,
+        routines,
+        rejected_routines,
+        battle_clips,
+        animations,
+        (actor.world_id, name, model_dat),
+    );
 
     // research/xim Actor.kt (updateFishingState) — the fishing macro-pose overrides
     // locomotion/idle/rest. fsh0 (cast/wait) and fsh1 (fighting) loop; fsh2..fsh6

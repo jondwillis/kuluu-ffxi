@@ -156,6 +156,11 @@ pub(super) fn request_baseline_motion(
             return;
         }
         for &node in &state.nodes {
+            // A swing held at death stops at its end; a finished pass keeps speed 0.
+            if actor.death_holds_action {
+                prepared.queue.end_after_current_loop(node);
+                continue;
+            }
             // A retired node has nothing left to pace.
             let _ = prepared.queue.set_speed(node, paced);
         }

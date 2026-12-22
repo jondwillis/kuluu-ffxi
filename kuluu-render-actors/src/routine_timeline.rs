@@ -200,7 +200,22 @@ pub fn routine_plays_motion(
     name: &[u8; 4],
     mode: u8,
 ) -> bool {
-    routine_reaches_stage(routines, name, mode, StageKind::Motion)
+    routine_reaches_stage(routines, name, mode, |stage| {
+        stage.kind == StageKind::Motion
+    })
+}
+
+/// Whether routine `name` reaches an admitted Motion stage for `mode` that names a clip
+/// `has_clip` accepts. A stage that names a clip the model does not ship starts nothing.
+pub fn routine_plays_shipped_clip(
+    routines: &HashMap<ffxi_dat::datid::DatId, Scheduler>,
+    name: &[u8; 4],
+    mode: u8,
+    has_clip: impl Fn(ffxi_dat::datid::DatId) -> bool,
+) -> bool {
+    routine_reaches_stage(routines, name, mode, |stage| {
+        stage.kind == StageKind::Motion && has_clip(ffxi_dat::datid::DatId::from_name(&stage.id))
+    })
 }
 
 /// Whether routine `name` reaches an admitted SpellEffect stage for `mode`. The clips of such a
@@ -210,14 +225,16 @@ pub fn routine_plays_spell_effect(
     name: &[u8; 4],
     mode: u8,
 ) -> bool {
-    routine_reaches_stage(routines, name, mode, StageKind::SpellEffect)
+    routine_reaches_stage(routines, name, mode, |stage| {
+        stage.kind == StageKind::SpellEffect
+    })
 }
 
 fn routine_reaches_stage(
     routines: &HashMap<ffxi_dat::datid::DatId, Scheduler>,
     name: &[u8; 4],
     mode: u8,
-    kind: StageKind,
+    wanted: impl Fn(&ffxi_dat::scheduler::SchedulerStage) -> bool,
 ) -> bool {
     let lookup = RoutineLookup::new().with_actor(routines);
     let Some(mut routine) = ActiveScheduler::from_routine(&lookup, name) else {
@@ -234,7 +251,7 @@ fn routine_reaches_stage(
         });
     }
     routine.stages.iter().enumerate().any(|(index, timed)| {
-        timed.stage.kind == kind && routine.branches.stage_admitted(index) == Some(true)
+        wanted(&timed.stage) && routine.branches.stage_admitted(index) == Some(true)
     })
 }
 

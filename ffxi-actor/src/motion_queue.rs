@@ -398,6 +398,20 @@ impl MotionQueue {
         }
     }
 
+    /// Makes an endless node end at its next wrap and hold its last key, as a finite pass does.
+    /// A node with a loop count keeps it.
+    pub fn end_after_current_loop(&mut self, id: MotionNodeId) {
+        if let Some(node) = self
+            .roles
+            .iter_mut()
+            .flatten()
+            .find(|node| node.state.id == id && node.state.remaining_loops == 0)
+        {
+            node.state.remaining_loops = 1;
+            node.state.requested_loops = 1;
+        }
+    }
+
     /// Updates weights and cleanup before clocks within each descending role.
     /// Readiness is a caller-owned snapshot; unavailable nodes retain their chain position until retirement.
     /// Unsupported clock arithmetic retains that clock and returns an error after the preceding weight updates.
