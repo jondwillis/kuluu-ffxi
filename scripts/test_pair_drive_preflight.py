@@ -63,6 +63,12 @@ class FakeKuluu(pd.Kuluu):
     def query(self, name, **fields):
         return self.replies[name]
 
+    def drive(self, msgs, pause=0.05, read=0.0, sleep=None):
+        for m in msgs:
+            if isinstance(m, dict) and "camera" in m:
+                self.replies["world_input"]["camera"]["view_focal"] = m["camera"]["focal"]
+        return []
+
 
 def by_field(rows):
     return {r["field"]: r for r in rows}
@@ -95,6 +101,19 @@ class PreflightTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertEqual(result["failed"], ["focal"])
 
+    def test_match_focal_sets_kuluu_to_the_reference_focal_first(self):
+        kuluu = FakeKuluu(focal=350.0)
+        result = self.run_pair(FakeRef(focal=566.0), kuluu, match_focal=True)
+        self.assertTrue(result["ok"])
+        self.assertEqual(by_field(result["rows"])["focal"]["kuluu"], 566.0)
+
+    def test_match_focal_leaves_kuluu_when_the_reference_focal_is_unavailable(self):
+        ref = FakeRef()
+        ref.lua[MOON_CODE]["moonsig"] = [0] * len(ref.lua[MOON_CODE]["moonsig"])
+        kuluu = FakeKuluu(focal=350.0)
+        self.run_pair(ref, kuluu, match_focal=True)
+        self.assertEqual(kuluu.replies["world_input"]["camera"]["view_focal"], 350.0)
+
     def test_focal_within_tolerance_matches(self):
         self.assertTrue(self.run_pair(FakeRef(focal=242.0), FakeKuluu(focal=242.6))["ok"])
         self.assertFalse(self.run_pair(FakeRef(focal=242.0), FakeKuluu(focal=242.6), focal_tol=0.1)["ok"])
@@ -106,6 +125,11 @@ class PreflightTests(unittest.TestCase):
 
     def test_time_compares_across_midnight(self):
         self.assertTrue(self.run_pair(FakeRef(hour=23, minute=57), FakeKuluu(hour=0.02))["ok"])
+
+    def test_reference_zone_object_compares_by_id(self):
+        ref = FakeRef()
+        ref.zone = {"id": 230, "name": "Southern San d'Oria"}
+        self.assertEqual(by_field(self.run_pair(ref, FakeKuluu())["rows"])["zone"]["status"], "match")
 
     def test_zone_difference_fails(self):
         self.assertEqual(self.run_pair(FakeRef(zone=230), FakeKuluu(zone=231))["failed"], ["zone"])

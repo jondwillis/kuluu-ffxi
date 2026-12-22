@@ -92,6 +92,9 @@ A field that a side cannot report prints `unavailable`. It fails only with `--st
 Today the weekday and anon flag are unavailable on both sides. The Effects word is unavailable on Kuluu.
 Read those by hand: `!time` on both clients, `/anon` state in the nameplate colours, and Config > Effects.
 Fix a difference before you judge any Kuluu defect. A focal of 242 against 350 scales effects by 1.45.
+The reference restores each character's saved zoom (`USER/<hex charid>/cnf.dat` offset 0xF4 in the shared install).
+A `run-client.py` launch starts Kuluu at 350. Add `--match-focal` to set the Kuluu zoom to the reference focal first.
+Key-drive `{"camera":{"focal":F}}` sets it directly. Evidence: `docs/zone-in-focal-rule-observations-20261222.json`.
 
 Rules for `!addtime`:
 

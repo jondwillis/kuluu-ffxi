@@ -23,7 +23,8 @@
 //!   {"query":"world_input"} read local target/mode and published pose through the same queue;
 //!     `camera` adds the chase rig and operator view rotation (null outside the game)
 //!   {"camera":{"pitch":0.2,"yaw":1.5,"distance":4.5}} set the chase rig angles (radians) and standoff
-//!     (yalms); any field alone, pitch and distance clamp to range, `world_input` camera reads back
+//!     (yalms); any field alone, pitch and distance clamp to range, `world_input` camera reads back.
+//!     `"focal":242` sets the third-person view zoom, clamped to 242..900 (`view_focal` reads back)
 //!   {"camera_pose":{"yaw":1.5,"pitch":0.9,"distance":25}} place the camera on an orbit of the player's
 //!     anchor past the rig's pitch and distance limits (radial yalms, pitch short of vertical); omitted
 //!     fields keep their value. {"camera_pose":{"clear":true}} returns control. `world_input` camera
@@ -742,7 +743,7 @@ pub struct HostControlRequests<'w, 's> {
     config_cursors: Option<Res<'w, kuluu_render::hud::config_submenu::ConfigListCursors>>,
     graphics: Option<Res<'w, kuluu_render::graphics_settings::GraphicsSettings>>,
     pose: Option<ResMut<'w, CameraPoseOverride>>,
-    view_fov: Option<Res<'w, kuluu_render::ViewFov>>,
+    view_fov: Option<ResMut<'w, kuluu_render::ViewFov>>,
     sky: Option<Res<'w, kuluu_render::sun_moon::VanaSky>>,
     vana_clock: Option<Res<'w, kuluu_render::vana_time::VanaClock>>,
     routine_clock: Option<Res<'w, kuluu_render::scheduler_runtime::RoutineClock>>,
@@ -878,9 +879,7 @@ pub fn key_drive_system(
             continue;
         }
         if let KeyMsg::Camera(set) = msg {
-            if let Some(chase) = chase.as_deref_mut() {
-                set.apply(chase);
-            }
+            set.apply_to(chase.as_deref_mut(), controls.view_fov.as_deref_mut());
             continue;
         }
         if let KeyMsg::CameraPose(request) = msg {
