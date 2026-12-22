@@ -1,0 +1,45 @@
+{
+ "schema": "kuluu.paired-observation/1",
+ "bead": "kuluu-next-f6s0.67.18",
+ "actor": "implement-b978-w17",
+ "date": "2026-12-22",
+ "identity": {
+  "reference": "pin 4cb22de1, baseline profile, --timing, game 30261102_0 (build/reference-november)",
+  "kuluu": "debug build of the implement-b978-w15 tree (main 01f8cb519 plus one engage.rs change), baseline menu profile, --timing",
+  "server": "shared xi-trial; Shadecheck (reference), Shadenative (Kuluu)"
+ },
+ "method": "!zone Z, then !cs EV sent to both, Enter tapped on both every 4 s. reference_readback --event-ae and key-drive event_actors sampled every 0.3 s. motion_trace.py on both for the link and motion tag actors. Times are seconds after !cs (reference/Kuluu). Raw files: artifacts/implement-b978-w17/.",
+ "scenarios": [
+  {
+   "opcodes": "0xAE subs 5, 6 (link)",
+   "zone_event": "284 event 7",
+   "state": "Actor 32 link_index null to 15: 30.34/30.91 and 30.33/30.92 (two runs). Back to null: 41.98/42.26 and 42.00/42.26. Actor 15 stays null.",
+   "motion": "In the link window actor 32 plays aa70 in frame step with actor 15's ad00 on both clients.",
+   "golden": "docs/trial-goldens/event-ae-link-zone284-cs7-idx32-w17.json",
+   "result": "matched"
+  },
+  {
+   "opcodes": "0xAE sub 1 (name colour)",
+   "zone_event": "237 event 930",
+   "state": "name_colour 23 to 0 on actors 188 (7.44/6.44), 189 (35.68/36.15), 187 (58.09/58.59), same order on both.",
+   "visible": "The reference draws a participant with a white name label. Kuluu draws no participant label and no actor model, and no Kuluu nameplate code reads name_colour.",
+   "golden": "docs/trial-goldens/event-ae-name-colour-zone237-cs930-w17.json",
+   "result": "different",
+   "beads": ["kuluu-next-f6s0.67.64", "kuluu-next-f6s0.67.65"]
+  },
+  {
+   "opcodes": "0xAE subs 3, 4 (motion tag)",
+   "zone_event": "54 event 13",
+   "state": "Actor 638 kut4 (20.58/21.41), mou4 (68.34/68.58), kut4 (90.03/90.37), mou4 (92.17/92.68). Before the first write the reference reads mou4 and Kuluu null (never written). A second run gave the same order; Kuluu ran about 4 s late and its last write fell after the 100 s window.",
+   "motion": "The reference plays slot 4 clips named by the tag (kut4, mou4). Kuluu plays no slot 4 clip.",
+   "golden": "docs/trial-goldens/event-ae-motion-tag-zone54-cs13-idx638-w17.json",
+   "result": "different",
+   "beads": ["kuluu-next-f6s0.67.63"]
+  },
+  {
+   "opcodes": "0xAE subs 7, 8",
+   "result": "not run",
+   "note": "Write and clear fall in one VM tick; the recorded row stands."
+  }
+ ]
+}
