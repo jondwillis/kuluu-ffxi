@@ -2297,6 +2297,26 @@
    "bead": "kuluu-next-w7r7.122",
    "evidence": "artifacts/implement-1462-w17/ren_plate.png, artifacts/implement-1462-w17/ren_attack.png; artifacts/implement-1462-w13/w7r7122/stock_engaged_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: /echo while unconscious",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference refuses /echo while K.O. with 'You cannot use that command while unconscious.'; Kuluu prints the echo.",
+   "bead": "kuluu-next-kzl3",
+   "evidence": "artifacts/implement-b978-w38/ko.json : paired chat state, local server",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Raise cast line: chat mode of 'casts Raise on'",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu, as target, logs the cast line with no mode; the reference, as caster, logs it on mode 122. The reference mode for the target's view is not observed yet.",
+   "bead": "kuluu-next-4mp1",
+   "evidence": "artifacts/implement-b978-w38/raise.json : paired chat state, local server",
+   "identity": "november"
   }
  ]
 }
