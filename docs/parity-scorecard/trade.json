@@ -97,10 +97,10 @@
   {
    "family": "trade",
    "scenario": "NPC trade: menus closed after OK",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "docs/gathering-event-emote-observations-20261215.json, paired trial on local slot 3 (implement-6f5f-w77, 2026-12-15)",
-   "reason": "Needs a new paired trial. docs/gathering-event-emote-observations-20261215.json records the gathering motion and result line only. It records no menu state after OK on either client. Kuluu result: After OK at the Logging Point both return to the world with no menu open.",
+   "evidence": "docs/gathering-break-depletion-observations-20261222.json; golden docs/trial-goldens/npc-trade-gathering-menus-closed-f6s0-29-1.json",
+   "reason": "Paired: after OK at a Logging Point neither client has a menu open.",
    "identity": "november"
   },
   {
@@ -228,6 +228,16 @@
    "status": "matched",
    "bead": "kuluu-next-tbel.23",
    "reason": "Choosing Trade on the pending requester sends c2s 0x033 kind 0 as the reference does; the server's 0x022 Start opens the trade pane on both sides, matching the recorded reference half."
+  },
+  {
+   "family": "trade",
+   "scenario": "NPC trade: target cursor hidden while the trade window is open",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no overhead target cursor while the trade window is open; Kuluu keeps its arrow over the point.",
+   "bead": "kuluu-next-f6s0.29.24",
+   "evidence": "docs/gathering-break-depletion-observations-20261222.json; artifacts/implement-1462-w16/target-cursor-during-trade.png",
+   "identity": "november"
   }
  ]
 }
