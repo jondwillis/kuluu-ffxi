@@ -6250,10 +6250,6 @@ mod tests {
         assert_eq!(legacy.conquest_points, snapshot.conquest_points);
     }
 
-    /// Postcard is positional, not self-describing: field ORDER and TYPES are
-    /// the wire format. Any reorder/retype (and any append) changes these
-    /// bytes; consumers built from the same commit stay in sync, but the
-    /// change must be deliberate.
     #[test]
     fn play_time_sentence_uses_singular_units() {
         assert_eq!(
@@ -6274,6 +6270,10 @@ mod tests {
         );
     }
 
+    /// Postcard is positional, not self-describing: field ORDER and TYPES are
+    /// the wire format. Any reorder/retype (and any append) changes these
+    /// bytes; consumers built from the same commit stay in sync, but the
+    /// change must be deliberate.
     #[test]
     fn snapshot_default_postcard_bytes_are_pinned() {
         let bytes = postcard::to_allocvec(&SceneSnapshot::default()).unwrap();
