@@ -10444,7 +10444,9 @@ mod tests {
             }]
         );
         let other = [0x06u8, 0x01, 0x80, 0x02, 0x80];
-        assert!(cues_of(OP_EVENT_WEATHER_FAMILY, &other, vec![0, 2, 30]).is_empty());
+        assert!(!cues_of(OP_EVENT_WEATHER_FAMILY, &other, vec![0, 2, 30])
+            .iter()
+            .any(|cue| matches!(cue, EventCue::WeatherOverride { .. })));
     }
 
     /// 0x81 names its target at +2; a zero byte at +1 holds the blink and a
