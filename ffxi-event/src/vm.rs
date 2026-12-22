@@ -4798,13 +4798,14 @@ impl EventVm {
     }
 
     /// `XiEvent::GetActorIndex` (research/XiEvents/Event VM Functions.md): the
-    /// target index a baked entity lookup selects. The reserved lookups index a
+    /// target index a baked entity lookup selects. In a scene task the event
+    /// entity is that task's own actor. The other reserved lookups index a
     /// host entity table (local player, party slots) this dialog-only VM does
-    /// not model, so they resolve to the event entity; retail instead drops the
-    /// whole line when a lookup fails, which is the failure mode this VM exists
-    /// to avoid.
+    /// not model, so they resolve to the event speaker; retail instead drops
+    /// the whole line when a lookup fails, which is the failure mode this VM
+    /// exists to avoid.
     fn actor_index(&self, lookup: u32) -> u16 {
-        ActorLookup(lookup)
+        self.resolve_hold_actor(ActorLookup(lookup))
             .target_index()
             .unwrap_or(self.speaker_index)
     }
@@ -5335,6 +5336,33 @@ mod tests {
             owners.iter().map(|(_, entry)| *entry).collect::<Vec<_>>(),
             [0, 0, 1, 0, 0],
             "ordinals are positional within each participant directory"
+        );
+    }
+
+    #[test]
+    fn owner_task_message_actor_event_entity_speaks_as_the_owner() {
+        let mut ops = vec![OP_END, OP_MESSAGE_ACTOR, 0xF8, 0xFF, 0xFF, 0x7F];
+        ops.extend([REF0[0], REF0[1], OP_END]);
+        let mut owner = block(ops, vec![900]);
+        owner.actor = NPC_SERVER_ID;
+        owner.event_ids = vec![ffxi_dat::event_dat::EVENT_ID_WILDCARD, 7];
+        owner.event_offsets = vec![0, 1];
+        let dat = std::sync::Arc::new(ffxi_dat::event_dat::EventDat {
+            blocks: vec![block(vec![OP_END], vec![]), owner.clone()],
+        });
+        let mut e = vm(vec![OP_END], vec![]);
+        e.attach_scene(
+            dat,
+            ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
+            crate::vm::scene::EventPosition::default(),
+        );
+        e.spawn_owner(&owner, 1);
+        let StepResult::AwaitMessage(message) = e.step() else {
+            panic!("the owner task prints its message");
+        };
+        assert_eq!(
+            message.speaker_index,
+            ActorLookup(NPC_SERVER_ID).target_index()
         );
     }
 
