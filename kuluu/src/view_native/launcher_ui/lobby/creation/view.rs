@@ -12,6 +12,7 @@ use super::super::help_bar;
 use super::super::text::{label, lobby_entry, race_label};
 use super::input::confirm;
 use super::model::{self, CreationStage};
+use super::requests::{CreationRefusal, CreationWorlds, LobbyRequest};
 use super::CreationMessage;
 use crate::view_native::launcher_ui::char_create::name_entry;
 use crate::view_native::launcher_ui::common::DefaultFocusTarget;
@@ -43,6 +44,10 @@ pub(super) struct RaceTitle;
 #[derive(Component)]
 pub(super) struct MessageText;
 
+/// The progress or refusal box over the stage.
+#[derive(Component)]
+pub(super) struct BoxRoot;
+
 /// The heading and history of the chosen nation.
 #[derive(Component)]
 pub(super) struct NationText;
@@ -52,6 +57,10 @@ const NAME_HELP_ENTRY: usize = 4;
 const NAME_HELP_FALLBACK: &str = "Please enter a name (or press the numeric keypad's + key to have a \
      name auto-generated for you). Names over 8 letters long will be truncated in some game windows, \
      so short names are recommended.";
+const CHECKING: (usize, &str) = (
+    ffxi_dat::xistring::lobby_text::CHECKING_NAME_AND_PASS,
+    "Checking name and Gold World Pass.",
+);
 const PASS_EMPTY: (usize, &str) = (61, "Not specified.");
 /// Longest Gold World Pass the name check carries.
 const PASS_CHARS: usize = 16;
@@ -92,6 +101,7 @@ pub(super) fn rebuild_stage(
     stage: Res<CreationStage>,
     form: Res<CharCreateForm>,
     dat: Option<Res<DatRootRes>>,
+    worlds: Res<CreationWorlds>,
     roots: Query<Entity, With<CreationRoot>>,
     added: Query<(), Added<CreationRoot>>,
     old: Query<Entity, With<StageContent>>,
@@ -99,7 +109,8 @@ pub(super) fn rebuild_stage(
     let Ok(root) = roots.single() else {
         return;
     };
-    if !stage.is_changed() && added.is_empty() {
+    let listed = worlds.is_changed() && *stage == CreationStage::World;
+    if !stage.is_changed() && !listed && added.is_empty() {
         return;
     }
     for content in &old {
@@ -121,7 +132,7 @@ pub(super) fn rebuild_stage(
         .with_children(|body| {
             body.spawn(column(AlignItems::FlexStart))
                 .with_children(|left| {
-                    spawn_entry(left, stage, &form, dat.as_deref());
+                    spawn_entry(left, stage, &form, &worlds, dat.as_deref());
                     left.spawn((StatText, label("")));
                     left.spawn((SummaryText, label(model::summary(&form))));
                 });
@@ -190,6 +201,7 @@ fn spawn_entry(
     parent: &mut ChildSpawnerCommands,
     stage: CreationStage,
     form: &CharCreateForm,
+    worlds: &CreationWorlds,
     dat: Option<&DatRootRes>,
 ) {
     if let Some((_, table)) = stage.choices() {
@@ -202,6 +214,16 @@ fn spawn_entry(
     }
     match stage {
         CreationStage::Name => spawn_name_field(parent, &form.name),
+        CreationStage::World => {
+            let Some(list) = &worlds.0 else {
+                return;
+            };
+            parent.spawn(panel()).with_children(|rows| {
+                for (index, world) in list.iter().enumerate() {
+                    spawn_row(rows, index as u8, world.name.clone());
+                }
+            });
+        }
         CreationStage::Pass => spawn_pass_field(parent, &form.gold_world_pass, dat),
         _ => {}
     }
@@ -225,11 +247,23 @@ fn spawn_row(list: &mut ChildSpawnerCommands, value: u8, text: String) {
               mut stage: ResMut<CreationStage>,
               mut form: ResMut<CharCreateForm>,
               mut message: ResMut<CreationMessage>,
+              worlds: Res<CreationWorlds>,
+              refusal: Res<CreationRefusal>,
+              request: Res<LobbyRequest>,
               mut next: ResMut<NextState<LauncherState>>| {
+            if refusal.0.is_some() || !request.is_idle() {
+                return;
+            }
             if let Some((field, _)) = stage.choices() {
                 form.set_field(field, value);
-                confirm(&mut stage, &form, &mut message, &mut next);
+            } else if let Some(world) = worlds
+                .0
+                .as_ref()
+                .and_then(|list| list.get(usize::from(value)))
+            {
+                form.world_name = world.name.clone();
             }
+            confirm(&mut stage, &form, &mut message, &mut next);
         },
     );
 }
@@ -321,6 +355,7 @@ pub(super) fn redraw(
     form: Res<CharCreateForm>,
     message: Res<CreationMessage>,
     dat: Option<Res<DatRootRes>>,
+    worlds: Res<CreationWorlds>,
     mut rows: Query<(&StageRow, &mut BackgroundColor)>,
     mut texts: ParamSet<(
         Query<&mut Text, With<StatText>>,
@@ -334,15 +369,20 @@ pub(super) fn redraw(
     if !form.is_changed() && !message.is_changed() && added.is_empty() {
         return;
     }
-    if let Some((field, _)) = stage.choices() {
-        let chosen = form.field_selection(field);
-        for (row, mut fill) in &mut rows {
-            fill.set_if_neq(BackgroundColor(if row.0 == chosen {
-                theme::CURSOR_BG
-            } else {
-                Color::NONE
-            }));
-        }
+    let chosen = match stage.choices() {
+        Some((field, _)) => Some(form.field_selection(field)),
+        None => worlds.0.as_ref().and_then(|list| {
+            list.iter()
+                .position(|world| world.name == form.world_name)
+                .map(|at| at as u8)
+        }),
+    };
+    for (row, mut fill) in &mut rows {
+        fill.set_if_neq(BackgroundColor(if Some(row.0) == chosen {
+            theme::CURSOR_BG
+        } else {
+            Color::NONE
+        }));
     }
     set(
         &mut texts.p0(),
@@ -356,6 +396,73 @@ pub(super) fn redraw(
         set(&mut texts.p3(), format!("{heading}\n\n{history}"));
     }
     set(&mut texts.p4(), message.0.clone());
+}
+
+/// Shows the name-check progress line or the refusal with its OK.
+pub(super) fn redraw_box(
+    mut commands: Commands,
+    request: Res<LobbyRequest>,
+    refusal: Res<CreationRefusal>,
+    dat: Option<Res<DatRootRes>>,
+    roots: Query<Entity, With<CreationRoot>>,
+    old: Query<Entity, With<BoxRoot>>,
+    added: Query<(), Added<CreationRoot>>,
+) {
+    if !request.is_changed() && !refusal.is_changed() && added.is_empty() {
+        return;
+    }
+    for entity in &old {
+        commands.entity(entity).despawn();
+    }
+    let (text, ok) = match &refusal.0 {
+        Some(refusal) => (refusal.text.clone(), true),
+        None if request.is_checking() => (lobby_entry(dat.as_deref(), CHECKING), false),
+        None => return,
+    };
+    let Ok(root) = roots.single() else {
+        return;
+    };
+    commands.entity(root).with_children(|root| {
+        root.spawn((
+            BoxRoot,
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+        ))
+        .with_children(|screen| {
+            screen.spawn(panel()).with_children(|body| {
+                body.spawn(label(text));
+                if ok {
+                    body.spawn((
+                        Hovered::default(),
+                        Node {
+                            align_self: AlignSelf::Center,
+                            padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
+                            ..default()
+                        },
+                        BackgroundColor(theme::CURSOR_BG),
+                    ))
+                    .with_children(|button| {
+                        button.spawn((label("OK"), Pickable::IGNORE));
+                    })
+                    .observe(
+                        |_: On<PointerClick>,
+                         mut stage: ResMut<CreationStage>,
+                         mut refusal: ResMut<CreationRefusal>| {
+                            if let Some(back_to) = refusal.dismiss() {
+                                *stage = back_to;
+                            }
+                        },
+                    );
+                }
+            });
+        });
+    });
 }
 
 fn set<F: bevy::ecs::query::QueryFilter>(texts: &mut Query<&mut Text, F>, value: String) {
