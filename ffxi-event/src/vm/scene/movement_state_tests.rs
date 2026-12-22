@@ -806,33 +806,29 @@ fn a_look_and_talk_start_turns_the_body_but_a_lookat_sub_0_talk_start_does_not()
         .any(|cue| matches!(cue, EventCue::ActorLookAt { .. })));
 }
 
-// The two speed setters of Amaura's cs 955 script (zone 230, from script pc 632), without the
-// walk and hold between them: 0x32 with value-table entry 26 (8), then 0x59 case 4 on her own
-// server id with entry 30 (11). Her walk takes the later 1.1 yalm/s
+// Amaura's cs 955 walk request (zone 230, entry at script offset 752): 0x59 case 4 on the event
+// entity with value-table entry 30 (11), then the walk. Her root task stays parked at 629, so the
+// 0x32 that follows it never runs; the walk carries 1.1 yalm/s, not the 5.0 default
 // (docs/cs955-amaura-speed-source-20261221.json).
 #[test]
-fn entity_speed_case_4_sets_the_named_actor_speed_after_main_speed() {
+fn entity_speed_case_4_on_the_event_entity_sets_its_walk_speed() {
     const AMAURA: u32 = 0x010E_601F;
-    // 0x32 with value-table entry 26.
-    let mut data = vec![0x32, 0x1a, 0x80];
-    // 0x59 case 4 on Amaura's server id with entry 30.
-    data.extend([0x59, 0x04, 0x1f, 0x60, 0x0e, 0x01, 0x1e, 0x80]);
+    let mut data = vec![0x59, 0x04, 0xf8, 0xff, 0xff, 0x7f, 0x1e, 0x80];
     data.extend([
         OP_MOVE,
         0,
-        0x1f,
+        0x27,
         0x80,
-        0x20,
+        0x28,
         0x80,
         0x1d,
         0x80,
         OP_YIELD_FOREVER,
     ]);
-    let mut references = vec![0; 33];
-    references[26] = 8;
+    let mut references = vec![0; 41];
     references[30] = 11;
-    references[31] = 1000;
-    references[32] = 2000;
+    references[39] = 1000;
+    references[40] = 2000;
     let mut vm = controller(block(AMAURA, data, vec![0], references), vec![]);
     assert_eq!(vm.step(), StepResult::Waiting);
     let speeds: Vec<i32> = vm
@@ -846,7 +842,7 @@ fn entity_speed_case_4_sets_the_named_actor_speed_after_main_speed() {
     assert!(!speeds.is_empty(), "the walk must start");
     assert!(
         speeds.iter().all(|&speed| speed == 11),
-        "the walk carries the case 4 speed, not the 0x32 speed: {speeds:?}"
+        "the walk carries the case 4 speed: {speeds:?}"
     );
 }
 

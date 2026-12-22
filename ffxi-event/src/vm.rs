@@ -4623,8 +4623,8 @@ impl EventVm {
                             });
                         }
                         // 0x59 case 4 sets the event speed of the actor at +2, in the units
-                        // 0x32 uses. Amaura's cs 955 script runs it after her own 0x32, so
-                        // her walk takes the later value.
+                        // 0x32 uses. Amaura's cs 955 walk request runs it on the event entity
+                        // before her walk; no 0x32 runs on that path.
                         (OP_ENTITYSPEED, 0x04) => {
                             let target = ActorLookup(self.eventgetcode2(ACTOR_SPEED_TARGET_OFS));
                             let speed = self.getworkofs(ACTOR_SPEED_VALUE_OFS, 0);
