@@ -10738,10 +10738,19 @@
    "family": "world-render",
    "scenario": "Temenos Furnace (model 2348) idle effects in Temenos",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu drew a purple aura and a dark floor plane at Vana 17:00; the reference drew neither. Cause not traced.",
+   "reason_class": "undecided",
+   "reason": "Seen once: Kuluu drew a purple aura and dark floor plane at Vana 17:00 and the reference did not. Not reproduced on main or on the change at 17:00 or 7:30.",
    "bead": "kuluu-next-n7ll",
-   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json other_difference; artifacts/implement-b978-w41/furnace_*.png",
+   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json furnace_recheck; artifacts/implement-b978-w41/furnace_*.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Summoned Fire Spirit draws its full flame effect",
+   "status": "matched",
+   "reason": "Paired: both draw the full flame effect from the summon on; main drew only the ground flames. The first 3 s were not captured.",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json living_actor_alpha_0 (implement-b978-w41; local lock slot 1)",
    "identity": "november"
   }
  ]
