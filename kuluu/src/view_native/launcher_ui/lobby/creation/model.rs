@@ -2,6 +2,8 @@
 
 use bevy::prelude::Resource;
 
+use super::super::text::race_label;
+
 use crate::view_native::launcher_ui::char_create::{FACES, HAIRS, JOBS, NATIONS, RACES, SIZES};
 use crate::view_native::launcher_ui::{CharCreateField, CharCreateForm};
 
@@ -132,6 +134,16 @@ pub(super) fn race_symbol(race: u8) -> &'static str {
     }
 }
 
+/// The heading over the stat block. Unlike the roster, creation names the
+/// gender of the one-gender races too.
+pub(super) fn stat_heading(race: u8) -> &'static str {
+    match race {
+        7 => "Mithra Female",
+        8 => "Galka Male",
+        _ => race_label(race),
+    }
+}
+
 fn job_name(job: u8) -> &'static str {
     match job {
         1 => "Warrior",
@@ -240,5 +252,7 @@ mod tests {
             Some("DEX: 9")
         );
         assert!((1..=8).all(|race| stat_block(race).is_some()));
+        assert_eq!(stat_heading(form.race), "Mithra Female");
+        assert_eq!(stat_heading(1), "Hume Male");
     }
 }

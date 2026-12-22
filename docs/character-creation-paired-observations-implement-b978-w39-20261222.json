@@ -28,5 +28,18 @@
     "register_confirm": "'Register \"<name>\" / and begin play?' Yes or No, cursor on No",
     "per_stage_scene": "an animated character and moving camera in an open field, a different motion per stage and per race"
   },
-  "not_observed": ["Escape from the race stage in this run", "mouse input", "3316 and 3317 (recorded earlier)", "Register Yes"]
+  "not_observed": ["Escape from the race stage in this run", "mouse input", "3316 and 3317 (recorded earlier)", "Register Yes"],
+  "kuluu_pass_and_register_retrial": {
+    "kuluu": "branch implement-b978-w39 (merge of main c2ff1414d plus preview size and stat heading change), baseline profile, run-client.py",
+    "server": "local slot 0 straight (accounts xsw39a/xsw39b, char_world_passes 3100001501 valid and 3100001503 expired, inviter charid 1); released",
+    "reference_half": "docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json; Mithra and Galka stages survey-8409-m and survey-e1c4; second world docs/lobby-create-second-world-paired-observations-survey-67d9-p90-20261205.json",
+    "unknown_code": "3100009999 gives FFXI-3316; OK returns to the world stage and the pass is cleared",
+    "expired_code": "3100001503 gives FFXI-3317 'Gold World Pass expired.'",
+    "valid_code": "3100001501 passes, Register Yes, 'Player data registered.', zone-in; row invitee = 37, joined set",
+    "used_code": "3100001501 on a second character-less account gives FFXI-3316",
+    "mithra": "race 7, size 0, nation 0, zone 231; roster World Nameless, Mithra, Warrior, Level 1, area Northern San d'Oria",
+    "galka": "name, world, pass, nation (Bastok), Register; No returns to the nation stage",
+    "second_world": "synthetic provider two-worlds.json with create.zone=0 (lobby_provider answers 0x22 and 0x21): 0x22 world_name Kuluutwo; roster row World Kuluutwo, Hume Male, Warrior, Level 1, Area unknown",
+    "frames": "artifacts/implement-b978-w39/pass-retrial/"
+  }
 }

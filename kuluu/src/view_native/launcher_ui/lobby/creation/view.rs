@@ -9,7 +9,7 @@ use bevy::ui_widgets::ValueChange;
 use kuluu_render::hud::style::{space, theme};
 
 use super::super::help_bar;
-use super::super::text::{label, lobby_entry, race_label};
+use super::super::text::{label, lobby_entry};
 use super::input::confirm;
 use super::model::{self, CreationStage};
 use super::requests::{CreationRefusal, CreationWorlds, LobbyRequest, PASS_DIGITS};
@@ -431,7 +431,7 @@ pub(super) fn redraw(
     let stats = model::stat_block(form.race).unwrap_or_default();
     set(
         &mut texts.p0(),
-        format!("{}\n\n{stats}", race_label(form.race)),
+        format!("{}\n\n{stats}", model::stat_heading(form.race)),
     );
     set(&mut texts.p1(), model::summary(&form));
     set(&mut texts.p4(), form.world_name.clone());
