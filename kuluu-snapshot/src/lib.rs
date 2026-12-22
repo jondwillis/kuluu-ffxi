@@ -265,7 +265,8 @@ pub use self_chat::*;
 // v169: SceneSnapshot.quest_log - the current and completed quest bits (s2c 0x056).
 // v170: SceneSnapshot.mission_log - the current and completed mission values (s2c 0x056).
 // v171: ViewerEvent::PartyCallCue - the call sound of a party chat line.
-pub const PROTOCOL_VERSION: u32 = 171;
+// v173: CharFlags.no_turn_routine - the 0x0E Flags1 bit 30 that disables the turn routines.
+pub const PROTOCOL_VERSION: u32 = 173;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -608,6 +609,11 @@ pub struct CharFlags {
     /// transparent. ffxi-proto's `CharFlags::special_spawn` carries the decode citation.
     #[serde(default)]
     pub special_spawn: bool,
+
+    /// The actor turns without its turn routine. ffxi-proto's `CharFlags::no_turn_routine` carries
+    /// the decode citation.
+    #[serde(default)]
+    pub no_turn_routine: bool,
 }
 
 /// A mount being ridden. Retail draws the two arms from different model families
@@ -5668,7 +5674,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 171;
+        const VERSION: u32 = 173;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

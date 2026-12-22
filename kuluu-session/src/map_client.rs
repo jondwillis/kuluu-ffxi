@@ -350,6 +350,8 @@ impl MapClient {
         // so only the new server's answer sets this again.
         self.heard
             .store(false, std::sync::atomic::Ordering::Relaxed);
+        // The new server numbers datagrams afresh and never acknowledges an id of the old one.
+        *self.ledger_mut() = DatagramLedger::default();
         self.server = new_server;
         self.seed = new_seed;
         self.blowfish = derive_blowfish(&new_seed);
@@ -942,6 +944,19 @@ mod tests {
     }
 
     /// Use an ephemeral port so concurrent tests cannot collide with a configured DNAT pin.
+    #[tokio::test]
+    async fn a_zone_change_forgets_the_old_servers_unacknowledged_datagrams() {
+        let server = "127.0.0.1:9".parse().unwrap();
+        let mut client = MapClient::connect_with_local(server, [0; 20], "127.0.0.1:0")
+            .await
+            .unwrap();
+        client.ledger_mut().sent(1536);
+        client.retarget(server, [1; 20]);
+        client.ledger_mut().sent(7);
+        client.ledger_mut().acked(7);
+        assert_eq!(client.unacked_datagrams(), 0);
+    }
+
     #[tokio::test]
     async fn retarget_preserves_local_socket_port() {
         let server_a: SocketAddr = "127.0.0.1:1".parse().unwrap();

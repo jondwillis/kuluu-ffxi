@@ -31,9 +31,9 @@ impl NpcArrivalTiming {
         ) && entity.position_update.is_some()
     }
 
-    /// Whether the filtered point also draws the actor. Only the recorded equipped race-5 NPC
-    /// branch has this; the others draw at the arrival point.
-    pub(crate) fn draws_filtered_point(&self, entity: &kuluu_snapshot::Entity) -> bool {
+    /// Whether the filter's gameplay frames also drive the pose. Only the recorded equipped race-5
+    /// NPC branch has this; every handled actor is drawn at the filtered point.
+    pub(crate) fn paces_pose(&self, entity: &kuluu_snapshot::Entity) -> bool {
         self.handles(entity)
             && entity.kind == EntityKind::Npc
             && entity.mount.is_none()
@@ -285,7 +285,7 @@ mod tests {
     }
 
     #[test]
-    fn every_stamped_server_mover_is_timed_and_only_race_5_npcs_draw_filtered() {
+    fn every_stamped_server_mover_is_timed_and_only_race_5_npcs_pace_their_pose() {
         let policy = NpcArrivalTiming { _private: () };
         for race in 1..=8 {
             let mut entity = npc();
@@ -293,13 +293,13 @@ mod tests {
                 *current = race;
             }
             assert!(policy.handles(&entity));
-            assert_eq!(policy.draws_filtered_point(&entity), race == 5);
+            assert_eq!(policy.paces_pose(&entity), race == 5);
         }
         for kind in [EntityKind::Mob, EntityKind::Pet] {
             let mut entity = npc();
             entity.kind = kind;
             assert!(policy.handles(&entity));
-            assert!(!policy.draws_filtered_point(&entity));
+            assert!(!policy.paces_pose(&entity));
         }
         let mut entity = npc();
         entity.kind = EntityKind::Pc;

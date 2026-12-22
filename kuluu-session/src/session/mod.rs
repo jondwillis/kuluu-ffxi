@@ -3959,12 +3959,6 @@ impl EventActorLoad {
     }
 }
 
-/// Displacement since the last position packet that sends one ahead of the
-/// periodic datagram: a teleport or knockback, not walking. Running covers
-/// about 2.05 yalm between the reference's packets
-/// (docs/terrain-corner-packet-cadence-impl-cc-w-z-20261213.json), mounts more.
-const MOVE_BIG_JUMP_YALMS: f32 = 6.0;
-
 /// How long after a zone-in that out-of-order / duplicate self-position carriers
 /// from around the transition are still expected to arrive (the double-bootstrap
 /// re-floods, and pre-transition echoes can land late). Within this window a carrier
@@ -4028,14 +4022,6 @@ pub(super) fn in_event(
     pending_event_end: &[(u32, u16, u16)],
 ) -> bool {
     dialog.active_end().is_some() || !pending_event_end.is_empty()
-}
-
-/// Whether this tick sends a position update. The reference sends one on
-/// every periodic datagram, moving or still, 12 frames (0.41 s) apart, and a
-/// turn does not send early. Only a jump far past walking pace goes ahead of
-/// the datagram.
-fn should_emit_pos(pos_delta_yalms: f32, keepalive_due: bool) -> bool {
-    pos_delta_yalms > MOVE_BIG_JUMP_YALMS || keepalive_due
 }
 
 /// The name every surface shows for an entity. Names on the wire and in the

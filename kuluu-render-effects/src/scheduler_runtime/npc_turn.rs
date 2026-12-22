@@ -8,8 +8,8 @@
 //! Observed in docs/motion-trace-paired-observations-20261204-w22.json, `-w33.json`, and
 //! Bead kuluu-next-4fpc.
 //! The reference compares the heading with the last one at rest, and only while no arrival
-//! countdown runs. Its actor-flag gates are not modelled,
-//! and the routines are not stopped when the actor starts to move.
+//! countdown runs. An actor with [`kuluu_snapshot::CharFlags::no_turn_routine`] plays none.
+//! The other actor-flag gates of the reference are not modelled.
 
 use super::*;
 #[cfg(not(target_arch = "wasm32"))]
@@ -22,6 +22,16 @@ pub fn turn_routine_for(old: u8, new: u8) -> Option<[u8; 4]> {
         TurnDirection::Right => Some(*b"@tr0"),
         TurnDirection::Left => Some(*b"@tl0"),
     }
+}
+
+/// The routine for a turn at rest of one entity.
+#[cfg(not(target_arch = "wasm32"))]
+fn turn_routine_of(flags: &kuluu_snapshot::CharFlags, turn: Option<(u8, u8)>) -> Option<[u8; 4]> {
+    let (old, new) = turn?;
+    if flags.no_turn_routine {
+        return None;
+    }
+    turn_routine_for(old, new)
 }
 
 /// Starts the turn routine of each tracked NPC, mob or pet that turned at rest.
@@ -77,7 +87,7 @@ pub fn dispatch_npc_turn_routines(
             continue;
         }
         let turn = prediction.take_turn_at_rest(wire.id);
-        let Some(routine) = turn.and_then(|(old, new)| turn_routine_for(old, new)) else {
+        let Some(routine) = turn_routine_of(&wire.char_flags, turn) else {
             continue;
         };
         let Some(&entity) = tracked.by_id.get(&wire.id) else {
@@ -161,6 +171,15 @@ mod tests {
         assert_eq!(turn_routine_for(0, 224), None);
         assert_eq!(turn_routine_for(10, 10), None);
         assert_eq!(turn_routine_for(250, 5), None);
+    }
+
+    #[test]
+    fn a_flagged_npc_starts_no_turn_routine() {
+        let mut flags = kuluu_snapshot::CharFlags::default();
+        assert_eq!(turn_routine_of(&flags, Some((0, 128))), Some(*b"@tl0"));
+        assert_eq!(turn_routine_of(&flags, None), None);
+        flags.no_turn_routine = true;
+        assert_eq!(turn_routine_of(&flags, Some((0, 128))), None);
     }
 
     #[test]

@@ -43,9 +43,25 @@ pub fn locomotion_for_motion_speed(motion_speed: f32) -> (LocomotionGait, f32) {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ActorMotionPresentation {
     pub render_position: Vec3,
+    /// The arrival point that the next gameplay frame moves `render_position` toward.
+    pub arrival_position: Vec3,
     pub normalized_speed: f32,
     pub gait: LocomotionGait,
     pub playback_rate: f32,
+}
+
+impl ActorMotionPresentation {
+    /// The filtered point `game_ticks` after this gameplay frame. The next frame's step is already
+    /// fixed, so a host that renders between two frames moves the actor without a stair step.
+    pub(crate) fn render_position_after(&self, game_ticks: f32) -> Vec3 {
+        self.render_position
+            .lerp(self.arrival_position, filter_fraction(game_ticks))
+    }
+}
+
+/// Share of the gap to the arrival point that the filter closes in `game_ticks`.
+pub(crate) fn filter_fraction(game_ticks: f32) -> f32 {
+    1.0 - 0.875_f32.powf(game_ticks)
 }
 
 /// Ordered inputs from the owner of actor lifetime and gameplay-frame sampling.
@@ -66,8 +82,12 @@ pub enum NpcMotionInput {
         animation_base_speed: f32,
         heading_radians: f32,
     },
-    /// A frame for an actor whose placement another owner writes. It feeds the same speed filter
-    /// and publishes only [`ActorMotionPresentations::gait`].
+    /// Ends the pose frames of an actor that stays in the filter, so its drawn point does not jump.
+    ReleasePose {
+        actor: ActorMotionIdentity,
+    },
+    /// A frame for an actor that keeps its own pose clock. It feeds the same filter and publishes
+    /// only [`ActorMotionPresentations::gait`].
     Gait {
         zone_generation: u64,
         actor: ActorMotionIdentity,
@@ -101,13 +121,17 @@ impl ActorMotionPresentations {
             .map(|(_, sample)| sample)
     }
 
-    /// The gait of an actor that keeps its own placement and pose clock. Its `render_position` is
-    /// the filter's internal point and places nothing.
+    /// The filter output of an actor that keeps its own pose clock.
     pub fn gait(&self, actor: ActorMotionIdentity) -> Option<&ActorMotionPresentation> {
         self.gaits
             .get(&actor.world_id)
             .filter(|(identity, _)| *identity == actor)
             .map(|(_, sample)| sample)
+    }
+
+    /// The filter output of an actor, whoever owns its pose clock.
+    pub(crate) fn filtered(&self, actor: ActorMotionIdentity) -> Option<&ActorMotionPresentation> {
+        self.get(actor).or_else(|| self.gait(actor))
     }
 
     pub fn clear(&mut self) {
@@ -159,9 +183,9 @@ impl RenderMotionState {
             *self = Self::seed(arrival_position);
             return self.presentation();
         }
-        let fraction = 1.0 - 0.875_f32.powf(game_ticks);
         let previous_render = self.render_position;
-        self.render_position = previous_render.lerp(self.previous_arrival, fraction);
+        self.render_position =
+            previous_render.lerp(self.previous_arrival, filter_fraction(game_ticks));
         self.previous_arrival = arrival_position;
         let distance = self.render_position.distance(previous_render);
         self.normalized_speed = if distance <= 0.01 {
@@ -177,6 +201,7 @@ impl RenderMotionState {
         let (gait, playback_rate) = locomotion_for_motion_speed(self.normalized_speed);
         ActorMotionPresentation {
             render_position: self.render_position,
+            arrival_position: self.previous_arrival,
             normalized_speed: self.normalized_speed,
             gait,
             playback_rate,
@@ -291,6 +316,18 @@ fn publish_motion(
                     }
                 }
             }
+            NpcMotionInput::ReleasePose { actor } => {
+                let Some(sample) = motion.presentations.get(actor).copied() else {
+                    continue;
+                };
+                motion.presentations.by_world_id.remove(&actor.world_id);
+                motion.presentations.pose_frames.remove(&actor.world_id);
+                motion.by_id.remove(&actor.world_id);
+                motion
+                    .presentations
+                    .gaits
+                    .insert(actor.world_id, (actor, sample));
+            }
             NpcMotionInput::Gait {
                 zone_generation,
                 actor,
@@ -372,6 +409,7 @@ fn publish_motion(
                         motion: motion_sample,
                         elapsed_frames: game_ticks * 0.5,
                     });
+                motion.presentations.gaits.remove(&actor.world_id);
                 motion
                     .presentations
                     .by_world_id

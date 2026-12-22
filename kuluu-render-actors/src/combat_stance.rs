@@ -757,22 +757,22 @@ pub fn track_entity_motion_system(
                 dh += std::f32::consts::TAU;
             }
             let heading_rate = dh / dt;
+            let velocity = if chasing {
+                to_target / (chase.segment_duration - chase.segment_elapsed).max(1e-4)
+            } else {
+                Vec3::ZERO
+            };
             motion.by_id.insert(
                 world.id,
                 MotionSample {
                     last_pos: pos,
-                    speed: if chasing {
-                        let remaining = (chase.segment_duration - chase.segment_elapsed).max(1e-4);
-                        to_target.length() / remaining
-                    } else {
-                        0.0
-                    },
+                    speed: velocity.length(),
                     forward_component: to_target.dot(fwd),
                     strafe_component: to_target.dot(right),
                     last_heading_rad: heading_rad,
                     heading_rate,
-                    smooth_vx: 0.0,
-                    smooth_vz: 0.0,
+                    smooth_vx: velocity.x,
+                    smooth_vz: velocity.z,
                     moving: chasing,
                 },
             );
