@@ -117,12 +117,14 @@ impl ZoneWeather {
     // `selected` after the same fallback `select_records` applies, so a consumer walking the
     // DAT tree lands in the subtree whose records are live rather than one the zone omits.
     pub fn active_weather_type(&self) -> Option<WeatherTypeId> {
-        let want = self.selected?.0;
-        Some(
-            weather_type_preference(want)
-                .find(|id| self.sets.by_type.contains_key(id))
-                .unwrap_or(want),
-        )
+        Some(self.resolved_weather_type(self.selected?.0))
+    }
+
+    /// The `weat/<type>` set the zone reads for `want`: its own, else the fallback, else `want`.
+    pub fn resolved_weather_type(&self, want: WeatherTypeId) -> WeatherTypeId {
+        weather_type_preference(want)
+            .find(|id| self.sets.by_type.contains_key(id))
+            .unwrap_or(want)
     }
 
     /// The ambient beds for the live weather, resolved against the zone's own `weat`

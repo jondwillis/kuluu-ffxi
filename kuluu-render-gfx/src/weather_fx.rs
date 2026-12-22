@@ -1,11 +1,13 @@
 use std::f32::consts::PI;
 
+use bevy::color::Mix;
 use bevy::pbr::{DistanceFog, FogFalloff};
 use bevy::prelude::*;
 
 pub use kuluu_snapshot::Weather;
 
 use crate::sun_moon::IsSun;
+use crate::weather_transition::WeatherTransition;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::view_camera::OperatorCamera;
 
@@ -230,6 +232,9 @@ pub struct ActiveWeatherModifier {
 
     pub base_ambient_color: Color,
     pub base_ambient_brightness: f32,
+
+    /// The multipliers shown when the running weather transition began.
+    pub from: WeatherModifier,
 }
 
 #[derive(Resource, Default)]
@@ -262,11 +267,13 @@ pub fn update_weather_modifier_system(
     ambient: Res<GlobalAmbientLight>,
     mut lightning: ResMut<LightningState>,
     time: Res<Time>,
+    transition: Option<Res<WeatherTransition>>,
 ) {
     let new_weather = current.0;
     let changed = new_weather != active.last_weather;
     if changed {
         active.last_weather = new_weather;
+        active.from = active.modifier.clone();
         active.modifier = weather_modifier_for(new_weather.unwrap_or_default());
 
         active.base_ambient_color = ambient.color;
@@ -291,6 +298,9 @@ pub fn update_weather_modifier_system(
     }
     if panels.weather_off {
         active.modifier = WeatherModifier::default();
+    } else if let Some(progress) = transition.as_deref().filter(|t| t.is_transitioning()) {
+        let target = weather_modifier_for(new_weather.unwrap_or_default());
+        active.modifier = blend_modifier(&active.from, target, progress.w());
     }
 
     if let Some((lo, hi)) = active.modifier.lightning {
@@ -305,6 +315,22 @@ pub fn update_weather_modifier_system(
                 lightning.time_to_next = lo + r * (hi - lo);
             }
         }
+    }
+}
+
+// The multipliers `progress` of the way from `from` to `to`. The fog and lightning are the
+// target's: a zone with its own weather records fades its fog through those.
+fn blend_modifier(from: &WeatherModifier, to: WeatherModifier, progress: f32) -> WeatherModifier {
+    let mix = |a: f32, b: f32| a + (b - a) * progress;
+    WeatherModifier {
+        sun_illuminance_mul: mix(from.sun_illuminance_mul, to.sun_illuminance_mul),
+        ambient_brightness_mul: mix(from.ambient_brightness_mul, to.ambient_brightness_mul),
+        ambient_tint: Color::LinearRgba(
+            from.ambient_tint
+                .to_linear()
+                .mix(&to.ambient_tint.to_linear(), progress),
+        ),
+        ..to
     }
 }
 
@@ -465,6 +491,14 @@ mod tests {
             "different falloff variants must compare unequal"
         );
         assert!(distance_fog_eq(&exp, &exp.clone()));
+    }
+
+    #[test]
+    fn modifier_fades_with_the_transition() {
+        let from = weather_modifier_for(Weather::Sunshine);
+        let half = blend_modifier(&from, weather_modifier_for(Weather::Squall), 0.5);
+        assert!((half.sun_illuminance_mul - 0.675).abs() < 1e-6);
+        assert!((half.ambient_brightness_mul - 0.8).abs() < 1e-6);
     }
 
     #[test]

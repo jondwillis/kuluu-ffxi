@@ -1,0 +1,32 @@
+{
+ "bead": [
+  "kuluu-next-67jg"
+ ],
+ "actor": "implement-b978-w34",
+ "date": "2026-12-22",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "server": "local slot 0 (--why weather)",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline profile, host rebuilt with fog-light, material and tf-matrix draw-log patches (no game code change)",
+  "window": "1280x720"
+ },
+ "pose": "Selbina 248 !pos 44.5 1.04 -44.5, look-rot 138, pitch 0.09, standoff 3, HUD 16:25 at the jump; !setweather sent once, both clients on one server",
+ "clear_to_clouds": {
+  "flare_draws": "Two SRCALPHA+ONE chain draws during the fade: fine (19 quads, 18 meshes plus 1) and clod (27 quads). TFACTOR alpha at +4.6 s: fine 0x66, clod 0x19; at +17 s: fine 0x1f, clod 0x60; from +29 s: clod 0x80 alone. The two alphas sum to 0x7f, so each chain carries its weather share, linear in time.",
+  "vertex_alpha": "The chains keep their own authored and visibility alpha (fine 0x80, clod 0x60 to 0x64)."
+ },
+ "clear_to_rain": {
+  "zone": "Selbina (file 348) ships no weat/rain; the reference shows rain as suny.",
+  "observed": "The reference drew one suny chain: TFACTOR alpha 0x80 before, 0x04 at +2.1 s, rising linearly to 0x80 at +40 s. The sky fell to about half brightness at +0.7 s and rose with it. The pre-change weather object was not recorded, so the replaced-entry reading is an inference from the alpha ramp."
+ },
+ "kuluu_before": "main 731074968: the flare sheet switched to the new set at the 0x057 packet; at +2 s the fine chain's rays were gone.",
+ "rule_implemented": "One chain per live resolved weat set, TFACTOR alpha times the weather share; a newer weather reading the same set replaces the older share. The glare of each chain is scaled by the same share (assumption: the draw log does not record the overlay colour).",
+ "evidence": "artifacts/implement-b978-w34/ (tr_rain/, tr_clouds/ burst frames; drawlog/)",
+ "kuluu_after": {
+  "build": "implement-b978-w34 worktree, lens-flare crossfade and weather modifier fade",
+  "clear_to_clouds": "Kuluu draws both chains; rays persist past 9 s as the reference does. Sun window within 8 levels of the reference up to 14 s; settled weather 2 sky stays about 49 levels brighter (kuluu-next-fk50.175, present before the change).",
+  "clear_to_rain": "fine (19 quads) and suny (18 quads) chains split TFACTOR alpha 0x80 linearly in the reference; Kuluu sun window within 17 levels at every sample.",
+  "settled_controls": "Pre-change frames within 3 levels at the sun window; half-moon 20:00 east frame matches.",
+  "stars_and_celestial": "Star and celestial generators already carry the transition weight in kuluu-render-effects (zone_clouds cloud_tint, celestial_particles); not changed here."
+ }
+}
