@@ -205,6 +205,15 @@ pub enum NameColorSurface {
     TargetHeader,
 }
 
+/// The row an event's 0xAE sub 1 forces on an actor's plate, before every other
+/// rule. A word outside the table, including
+/// [`kuluu_snapshot::DEFAULT_EVENT_NAME_COLOUR`], forces nothing
+/// (docs/event-actor-name-colour-paired-implement-b978-w24-20261222.json).
+pub fn event_name_colour_choice(word: u16) -> Option<NameColorChoice> {
+    let row = usize::from(word);
+    (row < NAME_COLOR_COUNT).then_some(NameColorChoice::Row(row))
+}
+
 /// Name colour for one HUD surface. The Target window header draws the local
 /// player's plain PC name in the anonymous row; the own world plate keeps the
 /// PC row (docs/lock-bundle-ak76-bauw-paired-observations-20261204-w73.json,
@@ -228,8 +237,8 @@ pub fn name_color_choice_for(
 /// (research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp `NameColorSet`),
 /// keeping retail's precedence. The branches with no live LSB wire source are
 /// skipped, not guessed:
-/// - the forced `AUDIT_1D8` colour index — an event/cutscene override; no s2c
-///   field carries it in vendor/server;
+/// - the forced `AUDIT_1D8` colour index: no s2c field carries it. An event
+///   writes it, and the plate applies it through [`event_name_colour_choice`];
 /// - the `AUDIT_1D0 & 4` PvP team override — retail derives bit 4 from its party
 ///   walk and gates on MovementFlags.PvPFlag, which LSB never writes (char_update.cpp
 ///   hardcodes `Flags2.PvPFlag = 0`);
@@ -456,6 +465,18 @@ mod tests {
             self_id: Some(SELF_ID),
             party,
         }
+    }
+
+    #[test]
+    fn an_event_name_colour_forces_its_row_until_the_default_word() {
+        assert_eq!(
+            event_name_colour_choice(0),
+            Some(NameColorChoice::Row(ncol::PC))
+        );
+        assert_eq!(
+            event_name_colour_choice(kuluu_snapshot::DEFAULT_EVENT_NAME_COLOUR),
+            None
+        );
     }
 
     #[test]
