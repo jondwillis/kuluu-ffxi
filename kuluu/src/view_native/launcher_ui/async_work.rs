@@ -675,9 +675,28 @@ async fn run_char_create(
     })
 }
 
+/// The line of the creation progress box.
+#[derive(Component)]
+pub(super) struct CharCreateStatusText;
+
+/// Seconds the "Acquiring character list." line shows after the server
+/// accepts a new character, before the roster is fetched again.
+const ACQUIRE_HOLD_SECS: f64 = 0.6;
+
+/// The server accepted the character: the box now reads "Acquiring
+/// character list." until `ends_at`.
+#[derive(Resource)]
+pub(super) struct CharCreateAcquiring {
+    ends_at: f64,
+    created_name: String,
+}
+
 pub(super) fn poll_char_create_system(
     mut commands: Commands,
     mut chan: ResMut<CharCreateInFlightChan>,
+    acquiring: Option<Res<CharCreateAcquiring>>,
+    time: Res<Time<Real>>,
+    mut status: Query<&mut Text, With<CharCreateStatusText>>,
     mut next_state: ResMut<NextState<LauncherState>>,
     mut err: ResMut<CharCreateError>,
     creds: Res<Credentials>,
@@ -686,6 +705,27 @@ pub(super) fn poll_char_create_system(
     mut notice: ResMut<super::lobby_dialog::PendingLobbyNotice>,
     dat: Option<Res<crate::view_native::DatRootRes>>,
 ) {
+    if let Some(hold) = acquiring {
+        if time.elapsed_secs_f64() < hold.ends_at {
+            return;
+        }
+        let created_name = hold.created_name.clone();
+        commands.remove_resource::<CharCreateAcquiring>();
+        if let Ok(mut slot) = opened.0.lock() {
+            slot.handle = None;
+            slot.auth = None;
+        }
+        notice.0 = Some(super::lobby_dialog::PendingLobbyNotice::registered(
+            dat.as_deref(),
+            created_name,
+        ));
+        form.user = creds.user.clone();
+        form.pass = creds.pass.clone();
+        err.0.clear();
+        commands.remove_resource::<CharCreateInFlightChan>();
+        next_state.set(LauncherState::AuthInFlight);
+        return;
+    }
     match chan.rx.try_recv() {
         Ok(Ok(CharCreateOk::NameRefused {
             handle,
@@ -718,20 +758,18 @@ pub(super) fn poll_char_create_system(
                 "char-create: success - bouncing through AuthInFlight to clear server's justCreatedNewChar flag"
             );
 
-            if let Ok(mut slot) = opened.0.lock() {
-                slot.handle = None;
-                slot.auth = None;
-            }
-
-            notice.0 = Some(super::lobby_dialog::PendingLobbyNotice::registered(
+            let line = super::lobby_dialog::lobby_text(
                 dat.as_deref(),
+                ffxi_dat::xistring::lobby_text::ACQUIRING_CHARACTER_LIST,
+                "Acquiring character list.",
+            );
+            for mut text in &mut status {
+                text.0 = line.clone();
+            }
+            commands.insert_resource(CharCreateAcquiring {
+                ends_at: time.elapsed_secs_f64() + ACQUIRE_HOLD_SECS,
                 created_name,
-            ));
-            form.user = creds.user.clone();
-            form.pass = creds.pass.clone();
-            err.0.clear();
-            commands.remove_resource::<CharCreateInFlightChan>();
-            next_state.set(LauncherState::AuthInFlight);
+            });
         }
         Ok(Err(e)) => {
             tracing::error!(error = format!("{e:#}"), "char-create failed");
@@ -754,8 +792,8 @@ pub(super) fn spawn_char_create_ui(
 ) {
     let progress = super::lobby_dialog::lobby_text(
         dat.as_deref(),
-        ffxi_dat::xistring::lobby_text::ACQUIRING_CHARACTER_LIST,
-        "Acquiring character list.",
+        ffxi_dat::xistring::lobby_text::CHECKING_NAME_AND_PASS,
+        "Checking name and Gold World Pass.",
     );
     commands
         .spawn((
@@ -773,6 +811,7 @@ pub(super) fn spawn_char_create_ui(
         ))
         .with_children(|parent| {
             parent.spawn((
+                CharCreateStatusText,
                 Text::new(progress),
                 TextFont {
                     font_size: 20.0.into(),
@@ -1194,4 +1233,64 @@ pub(super) fn poll_keyring_prefill(
 
 pub(super) fn drop_keyring_prefill(mut commands: Commands) {
     commands.remove_resource::<KeyringPrefillChan>();
+}
+
+#[cfg(test)]
+mod char_create_hold_tests {
+    use super::*;
+
+    fn app_with_hold(ends_at: f64) -> App {
+        let (_tx, rx) = oneshot::channel();
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<LauncherState>()
+            .init_resource::<CharCreateError>()
+            .init_resource::<LoginForm>()
+            .init_resource::<OpenedLobby>()
+            .init_resource::<Credentials>()
+            .init_resource::<super::super::lobby_dialog::PendingLobbyNotice>()
+            .init_resource::<Time<Real>>()
+            .insert_resource(CharCreateInFlightChan { rx })
+            .insert_resource(CharCreateAcquiring {
+                ends_at,
+                created_name: "Holdname".into(),
+            })
+            .add_systems(
+                Update,
+                poll_char_create_system.run_if(in_state(LauncherState::CharCreateInFlight)),
+            );
+        app.world_mut()
+            .resource_mut::<NextState<LauncherState>>()
+            .set(LauncherState::CharCreateInFlight);
+        app.update();
+        app
+    }
+
+    #[test]
+    fn the_acquiring_line_holds_then_the_roster_refetch_starts() {
+        let mut app = app_with_hold(0.5);
+        app.update();
+        app.update();
+        assert_eq!(
+            *app.world().resource::<State<LauncherState>>().get(),
+            LauncherState::CharCreateInFlight
+        );
+        app.world_mut()
+            .resource_mut::<Time<Real>>()
+            .advance_by(std::time::Duration::from_secs(1));
+        app.update();
+        app.update();
+        assert_eq!(
+            *app.world().resource::<State<LauncherState>>().get(),
+            LauncherState::AuthInFlight
+        );
+        let notice = &app
+            .world()
+            .resource::<super::super::lobby_dialog::PendingLobbyNotice>()
+            .0;
+        assert_eq!(
+            notice.as_ref().and_then(|n| n.enter.as_deref()),
+            Some("Holdname")
+        );
+    }
 }

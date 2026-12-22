@@ -48,6 +48,9 @@ pub const LOBBY_TEXT_FILE_ID: u32 = 48;
 pub mod lobby_text {
     /// `Acquiring character list.`
     pub const ACQUIRING_CHARACTER_LIST: usize = 8;
+    /// `Checking name and Gold World Pass.`: progress while the server checks
+    /// a new character's name.
+    pub const CHECKING_NAME_AND_PASS: usize = 23;
     /// `Player data registered.`: OK after a character is created.
     pub const PLAYER_DATA_REGISTERED: usize = 130;
     /// `There are currently unused options on this ID.` and five more lines:
