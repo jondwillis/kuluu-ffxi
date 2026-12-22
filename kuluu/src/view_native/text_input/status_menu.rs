@@ -152,6 +152,7 @@ fn confirm_status_row(
         // The skill panels open like Job Levels.
         StatusEntryKind::CombatSkill => *page = StatusPageOpen::CombatSkills,
         StatusEntryKind::CraftSkill => *page = StatusPageOpen::CraftSkills,
+        StatusEntryKind::MagicSkill => *page = StatusPageOpen::MagicSkills,
         // Opens like Job Levels once 0x061 unlocks it (kuluu-next-f6s0.64).
         StatusEntryKind::MasterLevels => *page = StatusPageOpen::MasterLevels,
         // The lists open over the left panel; any Status page closes.
@@ -194,7 +195,7 @@ fn confirm_status_row(
                 page: MenuPageId::ROOT,
             });
         }
-        StatusEntryKind::MagicSkill | StatusEntryKind::Unity => {
+        StatusEntryKind::Unity => {
             kuluu_session::unimplemented::note(entry.label);
         }
     }
@@ -232,6 +233,7 @@ mod tests {
             (StatusEntryKind::JobLevels, StatusPageOpen::JobLevels),
             (StatusEntryKind::CombatSkill, StatusPageOpen::CombatSkills),
             (StatusEntryKind::CraftSkill, StatusPageOpen::CraftSkills),
+            (StatusEntryKind::MagicSkill, StatusPageOpen::MagicSkills),
         ] {
             let mut stack = status_at(kind);
             let mut page = StatusPageOpen::None;

@@ -101,9 +101,8 @@ pub const STATUS_ENTRIES: &[StatusEntry] = &[
 /// SAM, DRG, COR, PUP, DNC.
 const NO_MAGIC_JOBS: &[u8] = &[1, 2, 6, 9, 11, 12, 14, 17, 18, 19];
 
-/// Rows the reference draws dim: the
-/// disabled screens, and Magic Skl. for a main job without magic. Only a WAR
-/// main was observed; the sub-job case is unobserved.
+/// Rows the reference draws dim: the disabled screens, and Magic Skl. when
+/// neither job has a magic skill.
 pub fn status_entry_dimmed(entry: &StatusEntry, snap: &kuluu_snapshot::SceneSnapshot) -> bool {
     if entry.kind == StatusEntryKind::MasterLevels {
         return !master_levels_open(snap);
@@ -114,8 +113,20 @@ pub fn status_entry_dimmed(entry: &StatusEntry, snap: &kuluu_snapshot::SceneSnap
     if entry.kind == StatusEntryKind::JobPoints {
         return !job_points_open(snap);
     }
+    if entry.kind == StatusEntryKind::MagicSkill {
+        return !magic_skills_open(snap);
+    }
     !entry.enabled
-        || (entry.kind == StatusEntryKind::MagicSkill && NO_MAGIC_JOBS.contains(&snap.main_job))
+}
+
+/// The reference enables Magic Skl. when the main or support job has a magic
+/// skill. Before the skill table arrives only the main job is known.
+pub fn magic_skills_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
+    if snap.skill_base.is_empty() {
+        !NO_MAGIC_JOBS.contains(&snap.main_job)
+    } else {
+        !magic_skill_entries(snap).is_empty()
+    }
 }
 
 /// s2c 0x061 unlocked master levels and the main job is level 99 (the
@@ -158,6 +169,8 @@ pub enum StatusPageOpen {
     /// (kuluu-next-zdd.9.1). Escape closing only the panel is unobserved.
     CombatSkills,
     CraftSkills,
+    /// Opened by Enter on Magic Skl. like Combat Skl.
+    MagicSkills,
     /// Opened by Enter on Master Levels once s2c 0x061 unlocks it.
     MasterLevels,
 }
@@ -630,6 +643,8 @@ pub fn job_level_entries(
 const COMBAT_SKILL_IDS: [u8; 19] = [
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 25, 26, 27, 28, 29, 30, 31,
 ];
+/// Divine through Handbell.
+const MAGIC_SKILL_IDS: std::ops::RangeInclusive<u8> = 32..=45;
 /// Fishing through Synergy.
 pub(crate) const CRAFT_SKILL_IDS: std::ops::RangeInclusive<u8> = 48..=57;
 /// CLISTATUS2 bit 15: capped; alone, the job cannot use the skill.
@@ -662,9 +677,21 @@ pub(crate) const CRAFT_RANKS: [&str; 16] = [
 pub fn combat_skill_entries(
     snap: &kuluu_snapshot::SceneSnapshot,
 ) -> Vec<(&'static str, u16, bool)> {
-    COMBAT_SKILL_IDS
-        .iter()
-        .filter_map(|&id| {
+    skill_entries(snap, COMBAT_SKILL_IDS)
+}
+
+/// (name, level, capped) for each magic skill the job pair has, in skill id
+/// order.
+pub fn magic_skill_entries(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<(&'static str, u16, bool)> {
+    skill_entries(snap, MAGIC_SKILL_IDS)
+}
+
+fn skill_entries(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    ids: impl IntoIterator<Item = u8>,
+) -> Vec<(&'static str, u16, bool)> {
+    ids.into_iter()
+        .filter_map(|id| {
             let raw = *snap.skill_base.get(id as usize)?;
             if raw == SKILL_CAPPED {
                 return None;
@@ -828,6 +855,27 @@ fn pair_rows(
         .collect()
 }
 
+fn skill_grid(title: &'static str, entries: Vec<(&'static str, u16, bool)>) -> StatusPageGrid {
+    let mut rows = pair_rows(
+        entries
+            .iter()
+            .map(|&(name, level, _)| (name.to_string(), level.to_string(), RowEmphasis::Normal))
+            .collect(),
+    );
+    for (i, &(_, _, capped)) in entries.iter().enumerate() {
+        if capped {
+            rows[i / 2][i % 2 * 2 + 1].1 = RowEmphasis::Capped;
+        }
+    }
+    StatusPageGrid {
+        title,
+        widths: PAIR_WIDTHS,
+        panel_width: None,
+        profile: None,
+        rows,
+    }
+}
+
 pub fn status_page_grid(
     open: StatusPageOpen,
     snap: &kuluu_snapshot::SceneSnapshot,
@@ -872,28 +920,17 @@ pub fn status_page_grid(
             rows: Default::default(),
         }),
         StatusPageOpen::CombatSkills => {
-            let entries = combat_skill_entries(snap);
-            let mut rows = pair_rows(
-                entries
-                    .iter()
-                    .map(|&(name, level, _)| {
-                        (name.to_string(), level.to_string(), RowEmphasis::Normal)
-                    })
-                    .collect(),
-            );
-            for (i, &(_, _, capped)) in entries.iter().enumerate() {
-                if capped {
-                    rows[i / 2][i % 2 * 2 + 1].1 = RowEmphasis::Capped;
-                }
-            }
-            Some(StatusPageGrid {
-                title: "Combat Skills",
-                widths: PAIR_WIDTHS,
-                panel_width: None,
-                profile: None,
-                rows,
-            })
+            Some(skill_grid("Combat Skills", combat_skill_entries(snap)))
         }
+        StatusPageOpen::MagicSkills => Some(skill_grid(
+            "Magic Skills",
+            magic_skill_entries(snap)
+                .into_iter()
+                .map(|(name, level, capped)| {
+                    (name.strip_suffix(" Magic").unwrap_or(name), level, capped)
+                })
+                .collect(),
+        )),
         StatusPageOpen::CraftSkills => Some(StatusPageGrid {
             title: "Craft Skills",
             widths: CRAFT_WIDTHS,
@@ -1289,6 +1326,52 @@ mod tests {
     }
 
     /// Ten crafts, each "Amateur (0)".
+    /// A DNC99/BLM49 lists the support job's skills in id order, two per row
+    /// (reference observation, docs/target-status-paired-observations-20261120.json).
+    #[test]
+    fn magic_skills_grid_lists_the_support_job_skills() {
+        let mut skill_base = vec![SKILL_CAPPED; 64];
+        for (id, level) in [(34, 124), (35, 139), (36, 150), (37, 150)] {
+            skill_base[id] = level;
+        }
+        let snap = kuluu_snapshot::SceneSnapshot {
+            main_job: 19,
+            skill_base,
+            ..Default::default()
+        };
+        assert!(magic_skills_open(&snap), "support job grants magic");
+        let grid = status_page_grid(
+            StatusPageOpen::MagicSkills,
+            &snap,
+            &ActiveOverlay::default(),
+            &crate::hud::status_text::StatusText::default(),
+        )
+        .unwrap();
+        let cells: Vec<Vec<&str>> = grid
+            .rows
+            .iter()
+            .map(|r| r.iter().map(|c| c.0.as_str()).collect())
+            .collect();
+        assert_eq!(
+            cells,
+            [
+                ["Enhancing", "124", "Enfeebling", "139"],
+                ["Elemental", "150", "Dark", "150"],
+            ]
+        );
+    }
+
+    #[test]
+    fn magic_skills_stay_dim_without_a_magic_skill() {
+        let snap = kuluu_snapshot::SceneSnapshot {
+            main_job: 3,
+            skill_base: vec![SKILL_CAPPED; 64],
+            ..Default::default()
+        };
+        assert!(!magic_skills_open(&snap));
+        assert!(magic_skill_entries(&snap).is_empty());
+    }
+
     #[test]
     fn craft_skills_grid_matches_the_reference() {
         let mut skill_base = warrior_skills();
