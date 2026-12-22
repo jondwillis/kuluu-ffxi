@@ -602,11 +602,34 @@ pub(super) struct CharCreateInFlightChan {
 #[derive(Component)]
 pub(super) struct CharCreateUiRoot;
 
+/// The name the 0x22 check passed on this lobby session, so the confirm
+/// sends only the 0x21 register.
+#[derive(Resource)]
+pub(super) struct NameChecked(pub String);
+
+/// The creation the form describes.
+pub(super) fn char_create_spec(
+    form: &CharCreateForm,
+) -> kuluu_session::lobby_client::CharCreateSpec {
+    kuluu_session::lobby_client::CharCreateSpec {
+        name: form.name.clone(),
+        race: form.race,
+        job: form.job,
+        nation: form.nation,
+        size: form.size,
+        face: form.face,
+        world_name: form.world_name.clone(),
+        gold_world_pass: form.gold_world_pass.clone(),
+        skip_intro_cs: u8::from(form.skip_intro_cs),
+    }
+}
+
 pub(super) fn spawn_char_create_task(
     mut commands: Commands,
     runtime: Res<RuntimeHandle>,
     form: Res<CharCreateForm>,
     opened: Res<OpenedLobby>,
+    checked: Option<Res<NameChecked>>,
 ) {
     let (tx, rx) = oneshot::channel();
 
@@ -615,15 +638,9 @@ pub(super) fn spawn_char_create_task(
         Err(_) => (None, None),
     };
 
-    let spec = kuluu_session::lobby_client::CharCreateSpec {
-        name: form.name.clone(),
-        race: form.race,
-        job: form.job,
-        nation: form.nation,
-        size: form.size,
-        face: form.face,
-        skip_intro_cs: u8::from(form.skip_intro_cs),
-    };
+    let spec = char_create_spec(&form);
+    let checked = checked.is_some_and(|checked| checked.0 == spec.name);
+    commands.remove_resource::<NameChecked>();
 
     let (Some(handle), Some(auth)) = (handle, auth) else {
         runtime.0.spawn(async move {
@@ -636,7 +653,7 @@ pub(super) fn spawn_char_create_task(
     };
 
     runtime.0.spawn(async move {
-        let res = run_char_create(handle, auth, spec).await;
+        let res = run_char_create(handle, auth, spec, checked).await;
         let _ = tx.send(res);
     });
     commands.insert_resource(CharCreateInFlightChan { rx });
@@ -646,11 +663,19 @@ async fn run_char_create(
     handle: LobbyHandle,
     auth: kuluu_session::auth_client::AuthSession,
     spec: kuluu_session::lobby_client::CharCreateSpec,
+    checked: bool,
 ) -> Result<CharCreateOk> {
     let name = spec.name.clone();
     tracing::info!(name = %name, race = spec.race, job = spec.job, "char-create: sending");
     let outcome = Context::context(
-        handle.create_character(&auth, &spec).await,
+        if checked {
+            handle
+                .register_character(&auth, &spec)
+                .await
+                .map(CharCreateOutcome::Created)
+        } else {
+            handle.create_character(&auth, &spec).await
+        },
         "character creation",
     )?;
     let refreshed = match outcome {
@@ -682,7 +707,7 @@ pub(super) struct CharCreateStatusText;
 /// Seconds the name-check line shows at least, so a fast server still
 /// draws the box before its answer (the reference draws it before the
 /// refusal box).
-const CHECK_HOLD_SECS: f64 = 0.6;
+pub(super) const CHECK_HOLD_SECS: f64 = 0.6;
 
 /// When the creation request went out; the answer waits `CHECK_HOLD_SECS`.
 #[derive(Resource)]
@@ -807,13 +832,21 @@ pub(super) fn spawn_char_create_ui(
     mut commands: Commands,
     time: Res<Time<Real>>,
     dat: Option<Res<crate::view_native::DatRootRes>>,
+    checked: Option<Res<NameChecked>>,
 ) {
     commands.insert_resource(CharCreateCheckStart(time.elapsed_secs_f64()));
-    let progress = super::lobby_dialog::lobby_text(
-        dat.as_deref(),
-        ffxi_dat::xistring::lobby_text::CHECKING_NAME_AND_PASS,
-        "Checking name and Gold World Pass.",
-    );
+    let (entry, fallback) = if checked.is_some() {
+        (
+            ffxi_dat::xistring::lobby_text::REGISTERING_CHARACTER,
+            "Registering character data onto the lobby server.",
+        )
+    } else {
+        (
+            ffxi_dat::xistring::lobby_text::CHECKING_NAME_AND_PASS,
+            "Checking name and Gold World Pass.",
+        )
+    };
+    let progress = super::lobby_dialog::lobby_text(dat.as_deref(), entry, fallback);
     commands
         .spawn((CharCreateUiRoot, super::common::screen_root()))
         .with_children(|root| {

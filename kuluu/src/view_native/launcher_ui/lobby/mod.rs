@@ -6,6 +6,7 @@
 //! `docs/lobby-roster-observations-20261122.json` and
 //! `docs/lobby-session-paired-observations-20261128.json`.
 
+mod creation;
 mod help_bar;
 mod input;
 mod login_confirm;
@@ -17,6 +18,7 @@ mod title_menu;
 use bevy::app::{PluginGroup, PluginGroupBuilder};
 use bevy::ui::Node;
 
+pub(crate) use creation::CharacterCreationPlugin;
 pub(crate) use login_confirm::LoginConfirmPlugin;
 pub(crate) use roster::CharacterRosterPlugin;
 pub(crate) use title_config::{LogoutDestination, TitleConfigPlugin, TitleSettings};
@@ -34,6 +36,7 @@ impl PluginGroup for LobbyPlugins {
             .add(TitleConfigPlugin)
             .add(CharacterRosterPlugin)
             .add(LoginConfirmPlugin)
+            .add(CharacterCreationPlugin)
     }
 }
 

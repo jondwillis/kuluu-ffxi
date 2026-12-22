@@ -1670,21 +1670,19 @@
    "family": "world-render",
    "scenario": "Clarion Call (BRD 99): flash and rings",
    "status": "different",
-   "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.clarion; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
-   "reason": "Reference: a large white-gold flash with orbs and golden rings. Kuluu: a pink-lilac bubble ring with thin gold rings and no big flash.",
+   "bead": "kuluu-next-dwfc.5.7",
+   "evidence": "artifacts/implement-b978-w36/spells/clarion_call_after.jpg, artifacts/implement-b978-w36/spells/clarion_elements_3s3.json | 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, Vana 11:00, pin 4cb22de1 baseline game 30261102_0, Kuluu 988ad516a, 30 FPS, reference char casts, both clients view it",
+   "reason": "Stage order and ring now match. Reference: white-gold flash and two large white side orbs from 2.6 to 3.8 s. Kuluu: pink-white core, no side orbs. Census at 3.3 s: the three ahm0, aar2, agc1 and afl0 elements sit at 0.5 yalms on a 120 degree circle in the reference and all at the centre in Kuluu (point-list opcode 0x4F is parsed and never applied). The emission counts now match.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
    "scenario": "Astral Conduit (SMN 99): orb, flash and rings",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.astral; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
-   "reason": "Both show a purple orb and an orange glow. Reference adds a white star flash and a hexagon. Kuluu draws large pink pentagon rings and no white flash.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w36/spells/astral_conduit_after.jpg | 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, Vana 11:00, pin 4cb22de1 baseline game 30261102_0, Kuluu 988ad516a, 30 FPS, reference char casts, both clients view it",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -1727,7 +1725,7 @@
    "family": "world-render",
    "scenario": "Blaze Spikes cast: fire engulfing the caster",
    "status": "different",
-   "bead": "kuluu-next-dwfc.4.7",
+   "bead": "kuluu-next-dwfc.5.7",
    "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.blaze; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
    "reason": "Reference: large flames engulf the caster. Kuluu: two hand orbs, a fireball and red rings, with much less flame.",
    "identity": "november",
@@ -4424,8 +4422,8 @@
    "needs": [
     "kuluu-next-w7r7.2"
    ],
-   "evidence": "docs/world-render-mobskill-dense-paired-observations-survey-131d-w166-20261206.json | local slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu (built 2026-12-05 23:18), reference leg 25-30 fps, Kuluu key-drive burst 30 fps, survey-131d-w166 2026-12-06",
-   "reason": "Dense capture at 30 fps (reference and Kuluu): the calf charges in from the side in both clients, and the reference then draws an orange-white radial starburst on the player at 3.6 s, knocks the player back and shows damage 1. Kuluu shows the charge but no burst, no knockback and no damage number in 360 frames; frame difference after the charge stays under 1.6 of 255. Absence confirmed, not timing; owner kuluu-next-w7r7.2."
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/bighorn_ref.jpg, artifacts/implement-b978-w40/frames/bighorn_kuluu.jpg, artifacts/implement-b978-w40/frames/bighorn_both.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Skill 494 forced on a synmob (model 2920), two camera views: the reference draws an orange-white radial starburst on the player from about +3.0 to +3.8 s after the force (about 0.6 s) at skill resolve. Kuluu draws no burst. The charge, both chat lines and damage 24 match. No knockback was seen in either client."
   },
   {
    "family": "world-render",
@@ -5012,8 +5010,8 @@
    "needs": [
     "kuluu-next-w7r7.2"
    ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w173.json; frames build/survey-131d-w173 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w173 2026-12-06",
-   "reason": "Dense capture (reference 30.0 fps, Kuluu 29.8 fps): both show ready sparks and an orange pumpkin ring, but the reference then shows a strong purple aura around the player and floating damage 18 at about 4.5 to 6 s, while Kuluu shows only a faint pink tint and no number. Owned by kuluu-next-w7r7.2."
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/saber_ref.jpg, artifacts/implement-b978-w40/frames/saber_kuluu.jpg, artifacts/implement-b978-w40/frames/mobskill_chat_ref_vs_kuluu.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "The purple aura and orange pumpkin ring now match. The reference draws the drained number (3) over the player at about +4.9 to +5.4 s; Kuluu draws no number in three captures. Both chats print \"3 HP drained from Surveynat\". Cause from source: message 187 is not in main_text in kuluu-session/src/session/combat_popups.rs."
   },
   {
    "family": "world-render",
@@ -6514,13 +6512,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family blue_velkk (Ceizak Battlegrounds Velkk_Torturer 17846573): Death Spin (useMobAbility 2989), forced skill (dense 30 fps)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.2"
-   ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
-   "reason": "Reference: tan dust ring bursts around the mob, then a gold ring appears on the player. Kuluu: a vertical light column on the player and no dust ring."
+   "status": "matched",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/velkk_death_spin_ref.jpg, artifacts/implement-b978-w40/frames/velkk_death_spin_kuluu.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Dust burst, tan column, gold rings and purple swirl on the player match, about 0.3 s later in Kuluu. The old difference (light column, no dust) is gone. The 0 damage popup is judged on the separate self-popup occlusion row."
   },
   {
    "family": "world-render",
@@ -6546,13 +6540,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family leafkin (Ceizak Battlegrounds Mischievous_Leafkin 17846572): Sacred Caper (useMobAbility 2979), forced skill (dense 30 fps)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.2"
-   ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
-   "reason": "Reference: the mob glows green, then a gold-white starburst on the player. Kuluu: green sparkle then a green vine swirl on the player; effect colour and shape differ."
+   "status": "matched",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/leafkin_ref.jpg, artifacts/implement-b978-w40/frames/leafkin_kuluu.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Green glow, gold-green starburst on the player and vines match. The 0 damage popup is judged on the separate self-popup occlusion row."
   },
   {
    "family": "world-render",
@@ -7014,21 +7004,19 @@
   {
    "family": "world-render",
    "scenario": "Monster family belfrys (Allied_Mantelet 17133678, synmob model 2327, zone 253): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.23",
-   "evidence": "docs/monster-family-bastok-markets-s-paired-observations-20261206-survey-67d9-p133.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 4404f2be), survey-67d9-p133 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "A large dark shield wall with a yellow lamp notch at the top. Model, chase and engage match. At death the reference turns the notch black and removes the target ring; Kuluu keeps the notch yellow. The Kuluu camera frames the body larger than the reference camera in this zone. Bead kuluu-next-w7r7.23.",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m2327_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Idle, chase, melee, death lamp turning black at about +4 s on both, and the body fade at about +16 s on both agree at 10 yalms from the same camera. Neither client topples the body.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Monster family belfrys (Allied_Belfry 17133690, synmob model 2329, zone 254): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.23",
-   "evidence": "docs/monster-family-bastok-markets-s-paired-observations-20261206-survey-67d9-p133.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 4404f2be), survey-67d9-p133 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "A tall pole with a gold ring. Model, chase and engage match. The reference draws a wide additive gold streak across the ring in idle and damage that Kuluu lacks; at death the reference tilts the pole over and dims the ring while Kuluu keeps it upright and lit for 16 s. The first run at 9 yalms cut the head off in the crop and was discarded; the accepted run is at 14 yalms with a taller crop. Bead kuluu-next-w7r7.23.",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m2329_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Idle gold ring streak, chase, melee, death and body fade (+17 to +18 s, Kuluu up to 1 s earlier) agree at 8 yalms from the same camera. Neither client tilts the pole or dims the ring, so the recorded reference tilt did not reproduce. In one leg the Kuluu Synmob plate ended about 2 s after the reference plate.",
    "identity": "november"
   },
   {
@@ -7534,8 +7522,8 @@
    "identity": "november",
    "scenario": "Monster family humes (Kamlanaut_Apoc_Nigh model 799): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
-   "reason": "Same armoured shape, shield, sword and sparkles in both clients, but the reference lights the armour teal-grey and Kuluu draws it cream and white with gold trim; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m799_1309_paradox.jpg, m799_1309_mines.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Same armoured body, shield, sword and sparkles. In Empyreal Paradox the reference lights actors dim teal-blue and Kuluu lights them warm and bright: armour crop mean RGB 57,87,112 vs 87,108,125, player hair 127,143,124 vs 177,167,142, floor 41,54,91 vs 95,110,137. In Bastok Mines the same models match. The cause is zone 36 lighting of actors and floor, not the model.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.28"
@@ -7557,8 +7545,8 @@
    "identity": "november",
    "scenario": "Monster family humes (Kamlanaut_Apoc_Nigh model 1309): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
-   "reason": "Same armoured body as model 799 in both clients with the same tone difference (reference teal-grey, Kuluu cream with gold); synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m799_1309_paradox.jpg, m799_1309_mines.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Same armoured body, shield, sword and sparkles. In Empyreal Paradox the reference lights actors dim teal-blue and Kuluu lights them warm and bright: armour crop mean RGB 57,87,112 vs 87,108,125, player hair 127,143,124 vs 177,167,142, floor 41,54,91 vs 95,110,137. In Bastok Mines the same models match. The cause is zone 36 lighting of actors and floor, not the model.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.28"
@@ -7579,13 +7567,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family promathia (Promathia_3205 model 1072): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
-   "reason": "The giant is framed from the legs down in both clients and the pale cyan-seamed legs and blade wings match, but Kuluu draws one idle frame with the whole screen washed pink and white that the reference does not; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.27"
-   ]
+   "status": "matched",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m1072_1073_2939_paradox_engaged.jpg, m107x_paradox_peak_wash.png, m2939_paradox_dense.png, m1073_paradox_dense.png; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Legs, blade wings, ring effects and melee clips agree. Both clients wash the screen pink-white during the same swing and special effects; 14 s paired dense captures in Empyreal Paradox and Bastok Mines show the reference doing it too, and no camera dip in either. Zone 36 itself lights actors and floor differently; that is recorded on the model 799 row."
   },
   {
    "family": "world-render",
@@ -7602,13 +7586,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family promathia (Promathia_5106 model 1073): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
-   "reason": "Legs, blade wings and pink ring effects match in both clients, but Kuluu draws a full-screen pink-white wash frame in melee and the camera dips to the floor for about 2 frames; the reference does neither; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.27"
-   ]
+   "status": "matched",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m1072_1073_2939_paradox_engaged.jpg, m107x_paradox_peak_wash.png, m2939_paradox_dense.png, m1073_paradox_dense.png; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Legs, blade wings, ring effects and melee clips agree. Both clients wash the screen pink-white during the same swing and special effects; 14 s paired dense captures in Empyreal Paradox and Bastok Mines show the reference doing it too, and no camera dip in either. Zone 36 itself lights actors and floor differently; that is recorded on the model 799 row."
   },
   {
    "family": "world-render",
@@ -7634,13 +7614,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family promathia (Promathia_5106 model 2939): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06",
-   "reason": "Black legs, pink sphere clusters and blade wings match in both clients, but Kuluu draws one frame with the screen washed pink and white that the reference does not; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.27"
-   ]
+   "status": "matched",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m1072_1073_2939_paradox_engaged.jpg, m107x_paradox_peak_wash.png, m2939_paradox_dense.png, m1073_paradox_dense.png; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Legs, blade wings, ring effects and melee clips agree. Both clients wash the screen pink-white during the same swing and special effects; 14 s paired dense captures in Empyreal Paradox and Bastok Mines show the reference doing it too, and no camera dip in either. Zone 36 itself lights actors and floor differently; that is recorded on the model 799 row."
   },
   {
    "family": "world-render",
@@ -7996,11 +7972,10 @@
   {
    "family": "world-render",
    "scenario": "Monster family blue_sahagin (Mamook Mamool_Ja_Diver 17043598, synmob model 1299, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-r3wd",
-   "evidence": "docs/monster-flash-fade-retrial-survey-8d0c-w111-20261209.json | docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06 | Re-trial survey-8d0c-w111 2026-12-09: Kuluu build/survey-8d0c-w111/kuluu-bin sha256 b19e5227 (copy of w103 build 2026-12-08 22:29; later commits touch events, fonts and camera aspect only), --menu-profile baseline, minimal-ui, local slot 1 account xssv5nat1114; reference half reused from the stored 67d9 observation in evidence (same pin, baseline game 30261102_0); host load 25-45 gave 6-28 fps bursts, not 30 fps | Re-trial implement-3b15-w7 2026-12-12: paired synmob death burst model 1299, zone 270, local slot 0, Kuluu target/debug/kuluu HEAD 48fbd09f3 vs baseline reference; scratch build/implement-3b15-w7/b1299",
-   "reason_class": "needs-fix",
-   "reason": "A blue winged lizard-like body at 6 yalms. Same body in idle, chase arrival, melee with the purple burst and the same collapse at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18). Variants 3184 and 3571 were not run. 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 6 yalms): Dense whitescan (15 fps, every frame of damage, chase and death): 15 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different. Re-trial survey-8d0c-w111 (baseline): the white hit silhouette is gone (frame_scan white 0, body textured). The only open difference is the lingering Synmob nameplate, owned by kuluu-next-w7r7.18. Re-trial implement-3b15-w7 2026-12-12 (HEAD, paired burst after setHP(0)): the Synmob plate is gone at +25.5 s in the reference and +25.0 s in Kuluu, so the lingering plate is fixed. The body is gone at about +22.5 to +23 s in the reference and +19 to +19.5 s in Kuluu, 3.5 s earlier (kuluu-next-r3wd).",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m1299_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Body, hit burst, death collapse, body fade (reference +16.2 s and Kuluu +15.9 s after ded0 starts) and plate removal agree within 1 s. A 15 fps scan of the melee frames found no white silhouette.",
    "identity": "november"
   },
   {
@@ -8438,13 +8413,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family tulfaire (Tulfaire model 2595): model, idle and melee (Marjami Ravine, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-marjami-ravine-paired-observations-20261206-survey-131d-w202.json | local slot 1 on MacBookPro.lan (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w202 2026-12-06",
-   "reason": "Same winged purple bird flying and landing in both clients, but the reference body is dark violet with blue wings and Kuluu draws it pink-magenta with lighter wings. Kuluu melee burst frames were blank (window covered), so melee is not compared; idle and flight come from the death burst. synmob spawns the mob 5 yalms away; chase-in is not separately observed and no forced skill was run.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.28"
-   ]
+   "status": "matched",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m2595_mines.jpg, m2595_marjami.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Same violet body with blue-violet wings, flight, landing, death pose in both. Same-camera frames in Bastok Mines are identical in colour. In Marjami Ravine the reference camera sits differently, so only the wing colour was compared there; it is violet in both, not pink-magenta against dark violet."
   },
   {
    "family": "world-render",
@@ -8574,15 +8545,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family blue_sahagin variant (synmob model 3184, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-r3wd",
-   "evidence": "docs/monster-flash-fade-retrial-survey-8d0c-w111-20261209.json | docs/monster-family-variants-paired-observations-20261206-survey-67d9-p143.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p143 2026-12-06 | docs/monster-family-dense-recheck2-paired-observations-20261206-survey-67d9-p151.json survey-67d9-p151 2026-12-06 | Re-trial survey-8d0c-w111 2026-12-09: Kuluu build/survey-8d0c-w111/kuluu-bin sha256 b19e5227 (copy of w103 build 2026-12-08 22:29; later commits touch events, fonts and camera aspect only), --menu-profile baseline, minimal-ui, local slot 1 account xssv5nat1114; reference half reused from the stored 67d9 observation in evidence (same pin, baseline game 30261102_0); host load 25-45 gave 6-28 fps bursts, not 30 fps",
-   "reason_class": "needs-fix",
-   "reason": "A blue winged lizard-like body at 6 yalms. Same body in idle, chase arrival, melee with the purple burst and the same collapse at death in both clients. The Synmob nameplate lingers in Kuluu after the corpse (kuluu-next-w7r7.18). 2026-12-06 dense re-check (survey-67d9-p151, 15 fps, synmob zone 270 at 6 yalms): Dense whitescan (15 fps, every frame of damage, chase and death): 9 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling or its 40-frame count missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different. Re-trial survey-131d-w477 (baseline, local slot 1, 3.5 yalms): no white silhouette in 9 hit frames. The lingering Synmob plate (w7r7.18) was not read, the short leg has 3 death frames. Row stays different for the plate. Re-trial survey-8d0c-w111 (baseline): the white hit silhouette is gone (frame_scan white 0, body textured). The only open difference is the lingering Synmob nameplate, owned by kuluu-next-w7r7.18. | Re-trial implement-3b15-w10 2026-12-12 (baseline, local slot 1, zone 270 synmob, build/implement-3b15-w10/m3184b, git-ignored): plate gone +18.85 s Kuluu vs +19.3 s reference (0.5 s, within tolerance). Body fade ends +16.5 s Kuluu vs +17.6..18.0 s reference, about 1.1 s early; follow-up kuluu-next-r3wd owns the early body removal. | Re-pass implement-eccc-w5 2026-12-12 (no new capture; stored re-trials of the same day, no landed commit since changes the path): plate matched within 1 s; the remaining difference is body removal (Kuluu early or reference body not framed). Owner moved to kuluu-next-r3wd.",
-   "identity": "november",
-   "needs": [
-    "kuluu-next-r3wd"
-   ]
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m3184_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Body, melee, and death pose agree; the body fade and removal agree within 1 s (Kuluu up to 1 s earlier), and the Synmob plate ends at the same second. A 15 fps scan of the melee frames found no white silhouette beyond the reference.",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -8744,38 +8711,29 @@
   {
    "family": "world-render",
    "scenario": "Monster family qiqirn (Alzadaal Undersea Ruins Qiqirn_Poulterer 17072130, synmob model 1581, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-r3wd",
-   "evidence": "docs/monster-flash-fade-retrial-survey-8d0c-w111-20261209.json | docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06 | docs/monster-family-dense-recheck2-paired-observations-20261206-survey-67d9-p151.json survey-67d9-p151 2026-12-06 | Re-trial survey-8d0c-w111 2026-12-09: Kuluu build/survey-8d0c-w111/kuluu-bin sha256 b19e5227 (copy of w103 build 2026-12-08 22:29; later commits touch events, fonts and camera aspect only), --menu-profile baseline, minimal-ui, local slot 1 account xssv5nat1114; reference half reused from the stored 67d9 observation in evidence (same pin, baseline game 30261102_0); host load 25-45 gave 6-28 fps bursts, not 30 fps",
-   "reason_class": "needs-fix",
-   "reason": "A small brown qiqirn at 6 yalms. Same body, chase, melee with damage numbers, and the same body left at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18). 2026-12-06 dense re-check (survey-67d9-p151, 15 fps, synmob zone 270 at 6 yalms): Whitescan 7 Kuluu frames, 0 reference. By eye (damage frames 38 to 56), Kuluu shows the whole small qiqirn as a solid white silhouette; the reference body stays dark and small in the crop. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling or its 40-frame count missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different. Re-trial survey-8d0c-w111 (baseline): the white hit silhouette is gone (frame_scan white 0, body textured). The only open difference is the lingering Synmob nameplate, owned by kuluu-next-w7r7.18. | Re-trial implement-3b15-w17 2026-12-12 (baseline, local slot 0, zone 270 synmob, paired burst 10 fps, build/implement-3b15-w17/m1581, git-ignored): plate gone +28.5 s both (matches; server despawn +28.6 s). The reference body is not visible in the capture, so body removal cannot be scored; Kuluu body gone about +22.7 s. | Re-pass implement-eccc-w5 2026-12-12 (no new capture; stored re-trials of the same day, no landed commit since changes the path): plate matched within 1 s; the remaining difference is body removal (Kuluu early or reference body not framed). Owner moved to kuluu-next-r3wd.",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m1581_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Body, melee, and death pose agree; the body fade and removal agree within 1 s (Kuluu up to 1 s earlier), and the Synmob plate ends at the same second. A 15 fps scan of the melee frames found no white silhouette beyond the reference.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Monster family triple_cog (Alzadaal Undersea Ruins Apex_Archaic_Cogs 17072191, synmob model 1820, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-r3wd",
-   "evidence": "docs/monster-flash-fade-retrial-survey-8d0c-w111-20261209.json | docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06 | docs/monster-family-dense-recheck2-paired-observations-20261206-survey-67d9-p151.json survey-67d9-p151 2026-12-06 | Re-trial survey-8d0c-w111 2026-12-09: Kuluu build/survey-8d0c-w111/kuluu-bin sha256 b19e5227 (copy of w103 build 2026-12-08 22:29; later commits touch events, fonts and camera aspect only), --menu-profile baseline, minimal-ui, local slot 1 account xssv5nat1114; reference half reused from the stored 67d9 observation in evidence (same pin, baseline game 30261102_0); host load 25-45 gave 6-28 fps bursts, not 30 fps",
-   "reason_class": "needs-fix",
-   "reason": "Three dark cogs with cyan caps at 9 yalms. Same cogs, chase, melee with the blue hit burst and the same collapsed cogs at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18). 2026-12-06 dense re-check (survey-67d9-p151, 15 fps, synmob zone 270 at 6 yalms): Dense whitescan (15 fps, every frame of damage, chase and death): 28 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling or its 40-frame count missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different. Re-trial survey-8d0c-w111 (baseline): the white hit silhouette is gone (frame_scan white 0, body textured). The only open difference is the lingering Synmob nameplate, owned by kuluu-next-w7r7.18. | Re-trial implement-3b15-w17 2026-12-12 (baseline, local slot 0, zone 270 synmob, paired burst 10 fps, build/implement-3b15-w17/m1820, git-ignored): plate gone +28.0..28.5 s reference vs +27.5..28.0 s Kuluu (matches). Body gone about +25.0 s reference (fading from +24.5) vs about +22.9 s Kuluu (fade +22.0, gone +23.0): Kuluu removes the body about 2.1 s early while the server despawn is +28.1 s. Plate matches, body does not; body removal owned by kuluu-next-r3wd. | Re-pass implement-eccc-w5 2026-12-12 (no new capture; stored re-trials of the same day, no landed commit since changes the path): plate matched within 1 s; the remaining difference is body removal (Kuluu early or reference body not framed). Owner moved to kuluu-next-r3wd.",
-   "identity": "november",
-   "needs": [
-    "kuluu-next-r3wd"
-   ]
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m1820_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Body, melee, and death pose agree; the body fade and removal agree within 1 s (Kuluu up to 1 s earlier), and the Synmob plate ends at the same second. A 15 fps scan of the melee frames found no white silhouette beyond the reference.",
+   "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Monster family dvergr (Rakaznar Inner Court Powercrazed_Dvergr 17907838, synmob model 1839, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-r3wd",
-   "evidence": "docs/monster-flash-fade-retrial-survey-8d0c-w111-20261209.json | docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06 | Re-trial survey-8d0c-w111 2026-12-09: Kuluu build/survey-8d0c-w111/kuluu-bin sha256 b19e5227 (copy of w103 build 2026-12-08 22:29; later commits touch events, fonts and camera aspect only), --menu-profile baseline, minimal-ui, local slot 1 account xssv5nat1114; reference half reused from the stored 67d9 observation in evidence (same pin, baseline game 30261102_0); host load 25-45 gave 6-28 fps bursts, not 30 fps",
-   "reason_class": "needs-fix",
-   "reason": "A horned ogre-like body on a gold striped throne with orbiting skulls at 8 yalms. Same body, chase, melee and the same toppled pose at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18). 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 8 yalms): Dense whitescan (15 fps, every frame of damage, chase and death): 17 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different. Re-trial survey-8d0c-w111 (baseline): the white hit silhouette is gone (frame_scan white 0, body textured). The only open difference is the lingering Synmob nameplate, owned by kuluu-next-w7r7.18. | Re-trial implement-3b15-w17 2026-12-12 (baseline, local slot 0, zone 270 synmob, paired burst 10 fps, build/implement-3b15-w17/m1839, git-ignored): plate gone +27.5..28.0 s both (matches). Body gone about +25.5 s reference (fade from +25.0) vs about +23.7 s Kuluu: Kuluu body about 1.8 s early (server despawn +28.0 s). Body removal owned by kuluu-next-r3wd. | Re-pass implement-eccc-w5 2026-12-12 (no new capture; stored re-trials of the same day, no landed commit since changes the path): plate matched within 1 s; the remaining difference is body removal (Kuluu early or reference body not framed). Owner moved to kuluu-next-r3wd.",
-   "identity": "november",
-   "needs": [
-    "kuluu-next-r3wd"
-   ]
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m1839_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Body, melee, and death pose agree; the body fade and removal agree within 1 s (Kuluu up to 1 s earlier), and the Synmob plate ends at the same second. A 15 fps scan of the melee frames found no white silhouette beyond the reference.",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -11391,20 +11349,18 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family baha (model 1074) (group 286): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w288 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw a large dark winged body. The reference plays gh00 and gh10 and the body sweeps across the frame near the player; Kuluu plays idl0 and the wing stays at the right edge. Cause (clip set, placement or camera) is not yet known.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m1074_idle_stance.jpg, m1074_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Idle and battle stance (idl0 on both), death clips (gh00 then gh10, both within 0.2 s), wing sweep and body removal by about 3 s agree from the same camera at 13 yalms. The reference plays no layers on this mob while it is out of view during a chase; that is not a visible difference."
   },
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7.47",
    "identity": "november",
    "scenario": "Monster family baha (model 1074) (group 286): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w288 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both bodies are gone by death6; the placements differ so the removal is not comparable.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m1074_idle_stance.jpg, m1074_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "reason": "Idle and battle stance (idl0 on both), death clips (gh00 then gh10, both within 0.2 s), wing sweep and body removal by about 3 s agree from the same camera at 13 yalms. The reference plays no layers on this mob while it is out of view during a chase; that is not a visible difference."
   },
   {
    "family": "world-render",
@@ -15757,6 +15713,79 @@
    "needs": [
     "kuluu-next-w7r7.124"
    ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mit (model 233) (group 91): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 233, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json)."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tar (model 243) (group 92): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
+   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 14.3 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (14.3, 'idl0')].",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tar (model 243) (group 92): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 243, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tar (model 247) (group 93): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Both draw the same small Tarutaru in a beige outfit with a cap beside the player in the same upright pose; both play idl0. Class from the runsheet: player-race, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tar (model 247) (group 93): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 247, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mit (model 248) (group 94): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
+   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 12.7 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (12.7, 'idl0')].",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mit (model 248) (group 94): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 248, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
+   "reason_class": null
   }
  ]
 }

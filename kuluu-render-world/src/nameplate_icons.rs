@@ -170,7 +170,7 @@ pub(crate) fn plate_codes() -> Vec<u8> {
 
 /// Every glyph `nameplate_marker` can emit. Loading is one pass over the shape
 /// group, so the set is enumerated rather than faulted in per plate.
-pub(crate) fn marker_codes() -> [u8; 25] {
+pub(crate) fn marker_codes() -> [u8; 26] {
     use kuluu_render_ui::nameplate_marker::glyph::*;
     [
         PLAY_ONLINE,
@@ -196,6 +196,7 @@ pub(crate) fn marker_codes() -> [u8; 25] {
         BESIEGED_EVEN,
         BESIEGED_ODD,
         MONSTROSITY,
+        NPC_INFO,
         JOB_MASTER,
         JOB_MASTER_TAIL,
     ]

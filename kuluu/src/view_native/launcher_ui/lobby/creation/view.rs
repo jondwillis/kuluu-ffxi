@@ -1,0 +1,530 @@
+//! The creation screen: a stage's rows over the character preview, the stat
+//! block at the left, the race title at the top right and the help bar.
+
+use bevy::feathers::theme::ThemedText;
+use bevy::picking::events::PointerClick;
+use bevy::picking::hover::Hovered;
+use bevy::prelude::*;
+use bevy::ui_widgets::ValueChange;
+use kuluu_render::hud::style::{space, theme};
+
+use super::super::help_bar;
+use super::super::text::{label, lobby_entry, race_label};
+use super::input::confirm;
+use super::model::{self, CreationStage};
+use super::requests::{CreationRefusal, CreationWorlds, LobbyRequest, PASS_DIGITS};
+use crate::view_native::launcher_ui::char_create::name_entry;
+use crate::view_native::launcher_ui::char_create_preview::PreviewStyle;
+use crate::view_native::launcher_ui::common::DefaultFocusTarget;
+use crate::view_native::launcher_ui::{CharCreateForm, LauncherState};
+use crate::view_native::widgets::text_field::text_field;
+use crate::view_native::widgets::{TextField, TextFieldDisplay, TextFieldProps};
+use crate::view_native::DatRootRes;
+
+/// The screen for one visit to [`LauncherState::CharCreate`].
+#[derive(Component)]
+pub(super) struct CreationRoot;
+
+/// The content of one stage, rebuilt when the stage changes.
+#[derive(Component)]
+pub(super) struct StageContent;
+
+#[derive(Component)]
+pub(super) struct StageRow(u8);
+
+#[derive(Component)]
+pub(super) struct StatText;
+
+/// The header line naming the highlighted world on the world stage.
+#[derive(Component)]
+pub(super) struct WorldHeader;
+
+#[derive(Component)]
+pub(super) struct SummaryText;
+
+#[derive(Component)]
+pub(super) struct RaceTitle;
+
+/// The "Not specified." line shown while no pass is typed.
+#[derive(Component)]
+pub(super) struct PassHint;
+
+/// The progress or refusal box over the stage.
+#[derive(Component)]
+pub(super) struct BoxRoot;
+
+/// The heading and history of the chosen nation.
+#[derive(Component)]
+pub(super) struct NationText;
+
+const NAME_HELP_FILE_ID: u32 = 46;
+const NAME_HELP_ENTRY: usize = 4;
+const NAME_HELP_FALLBACK: &str = "Please enter a name (or press the numeric keypad's + key to have a \
+     name auto-generated for you). Names over 8 letters long will be truncated in some game windows, \
+     so short names are recommended.";
+const CHECKING: (usize, &str) = (
+    ffxi_dat::xistring::lobby_text::CHECKING_NAME_AND_PASS,
+    "Checking name and Gold World Pass.",
+);
+const PASS_EMPTY: (usize, &str) = (61, "Not specified.");
+
+/// The nation headings and history texts of the lobby text table.
+fn nation_entries(nation: u8) -> [(usize, &'static str); 2] {
+    match nation {
+        0 => [(29, "The Kingdom of San d'Oria"), (30, "")],
+        1 => [(40, "The Republic of Bastok"), (41, "")],
+        _ => [(51, "The Federation of Windurst"), (52, "")],
+    }
+}
+
+fn help_line(stage: CreationStage, dat: Option<&DatRootRes>) -> String {
+    match stage.help() {
+        Some(entry) => lobby_entry(dat, entry),
+        None => dat
+            .and_then(DatRootRes::get)
+            .and_then(|root| ffxi_dat::xistring::XiStringTable::open(root, NAME_HELP_FILE_ID))
+            .and_then(|table| table.text(NAME_HELP_ENTRY))
+            .unwrap_or_else(|| NAME_HELP_FALLBACK.to_owned()),
+    }
+}
+
+pub(super) fn spawn_root(mut commands: Commands) {
+    commands.spawn((CreationRoot, super::super::screen_root()));
+}
+
+pub(super) fn despawn_root(mut commands: Commands, roots: Query<Entity, With<CreationRoot>>) {
+    for root in &roots {
+        commands.entity(root).despawn();
+    }
+}
+
+/// Builds the current stage's content under the screen root.
+pub(super) fn rebuild_stage(
+    mut commands: Commands,
+    stage: Res<CreationStage>,
+    form: Res<CharCreateForm>,
+    dat: Option<Res<DatRootRes>>,
+    worlds: Res<CreationWorlds>,
+    roots: Query<Entity, With<CreationRoot>>,
+    added: Query<(), Added<CreationRoot>>,
+    old: Query<Entity, With<StageContent>>,
+) {
+    let Ok(root) = roots.single() else {
+        return;
+    };
+    let listed = worlds.is_changed() && *stage == CreationStage::World;
+    if !stage.is_changed() && !listed && added.is_empty() {
+        return;
+    }
+    for content in &old {
+        commands.entity(content).despawn();
+    }
+    let stage = *stage;
+    commands.entity(root).with_children(|root| {
+        root.spawn((
+            StageContent,
+            Node {
+                width: Val::Percent(100.0),
+                flex_grow: 1.0,
+                flex_direction: FlexDirection::Row,
+                justify_content: JustifyContent::SpaceBetween,
+                padding: UiRect::all(space::MARGIN.val()),
+                ..default()
+            },
+        ))
+        .with_children(|body| {
+            // The nation stage shows its rows and text alone.
+            let character = stage != CreationStage::Nation;
+            body.spawn(column(AlignItems::FlexStart))
+                .with_children(|left| {
+                    spawn_entry(left, stage, &form, &worlds, dat.as_deref());
+                    if character {
+                        // The reference's world list covers the stat block.
+                        if stage != CreationStage::World {
+                            left.spawn((StatText, label("")));
+                        }
+                        left.spawn((SummaryText, label(model::summary(&form))));
+                    }
+                });
+            body.spawn(column(AlignItems::Center))
+                .with_children(|middle| {
+                    if stage == CreationStage::Nation {
+                        middle.spawn((NationText, label("")));
+                    }
+                });
+            body.spawn(column(AlignItems::FlexEnd))
+                .with_children(|right| {
+                    if character {
+                        right.spawn((
+                            RaceTitle,
+                            Text::new(model::race_symbol(form.race)),
+                            TextFont {
+                                font_size: kuluu_render::hud::style::text_size::TITLE
+                                    .times(2.0)
+                                    .into(),
+                                ..default()
+                            },
+                            TextColor(Color::WHITE),
+                            TextShadow::default(),
+                        ));
+                    }
+                });
+        });
+        root.spawn((
+            StageContent,
+            Node {
+                width: Val::Percent(100.0),
+                flex_direction: FlexDirection::Column,
+                ..default()
+            },
+        ))
+        .with_children(|foot| {
+            help_bar::spawn(foot, &help_line(stage, dat.as_deref()));
+        });
+    });
+}
+
+fn column(align: AlignItems) -> Node {
+    Node {
+        flex_direction: FlexDirection::Column,
+        flex_basis: Val::Percent(0.0),
+        flex_grow: 1.0,
+        align_items: align,
+        row_gap: space::GUTTER.times(2.0).val(),
+        ..default()
+    }
+}
+
+fn panel() -> impl Bundle {
+    (
+        Node {
+            width: space::PANEL_WIDTH.times(1.5).val(),
+            flex_direction: FlexDirection::Column,
+            padding: UiRect::all(space::GUTTER.val()),
+            border: UiRect::all(space::PANEL_COLUMN_GAP.val()),
+            ..default()
+        },
+        BackgroundColor(theme::FRAME_BG),
+        BorderColor::all(theme::FRAME_EDGE),
+    )
+}
+
+/// The rows or the text field of `stage`.
+fn spawn_entry(
+    parent: &mut ChildSpawnerCommands,
+    stage: CreationStage,
+    form: &CharCreateForm,
+    worlds: &CreationWorlds,
+    dat: Option<&DatRootRes>,
+) {
+    if let Some((_, table)) = stage.choices() {
+        parent.spawn(panel()).with_children(|list| {
+            for &(value, short) in table {
+                spawn_row(list, value, model::row_label(stage, value, short));
+            }
+        });
+        return;
+    }
+    match stage {
+        CreationStage::Name => spawn_name_field(parent, &form.name),
+        CreationStage::World => {
+            spawn_entered(parent, "Name", &form.name);
+            let Some(list) = &worlds.0 else {
+                return;
+            };
+            parent.spawn(panel()).with_children(|header| {
+                header.spawn(label("World"));
+                header.spawn((WorldHeader, label(&form.world_name)));
+            });
+            parent.spawn(panel()).with_children(|rows| {
+                for (index, world) in list.iter().enumerate() {
+                    spawn_row(rows, index as u8, world.name.clone());
+                }
+            });
+        }
+        CreationStage::Pass => {
+            spawn_entered(parent, "Name", &form.name);
+            spawn_entered(parent, "World", &form.world_name);
+            spawn_pass_field(parent, &form.gold_world_pass, dat);
+        }
+        _ => {}
+    }
+}
+
+/// An earlier stage's answer, shown above the current one.
+fn spawn_entered(parent: &mut ChildSpawnerCommands, heading: &str, value: &str) {
+    parent.spawn(panel()).with_children(|list| {
+        list.spawn(label(heading));
+        list.spawn(label(value));
+    });
+}
+
+fn spawn_row(list: &mut ChildSpawnerCommands, value: u8, text: String) {
+    list.spawn((
+        StageRow(value),
+        Hovered::default(),
+        Node {
+            padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
+            ..default()
+        },
+        BackgroundColor(Color::NONE),
+    ))
+    .with_children(|row| {
+        row.spawn((label(text), Pickable::IGNORE));
+    })
+    .observe(
+        move |_: On<PointerClick>,
+              mut stage: ResMut<CreationStage>,
+              mut form: ResMut<CharCreateForm>,
+              worlds: Res<CreationWorlds>,
+              refusal: Res<CreationRefusal>,
+              request: Res<LobbyRequest>,
+              mut next: ResMut<NextState<LauncherState>>| {
+            if refusal.0.is_some() || !request.is_idle() {
+                return;
+            }
+            if let Some((field, _)) = stage.choices() {
+                form.set_field(field, value);
+            } else if let Some(world) = worlds
+                .0
+                .as_ref()
+                .and_then(|list| list.get(usize::from(value)))
+            {
+                form.world_name = world.name.clone();
+            }
+            confirm(&mut stage, &form, &mut next);
+        },
+    );
+}
+
+fn spawn_name_field(parent: &mut ChildSpawnerCommands, name: &str) {
+    parent.spawn(panel()).with_children(|list| {
+        list.spawn(label("Name"));
+        list.spawn(text_field(TextFieldProps {
+            initial: name.to_owned(),
+            ..default()
+        }))
+        .insert(DefaultFocusTarget)
+        .with_children(spawn_field_display)
+        .observe(
+            |ev: On<ValueChange<String>>,
+             mut form: ResMut<CharCreateForm>,
+             mut fields: Query<&mut TextField>| {
+                form.name = filtered_entry(&ev, name_entry(&ev.value), &mut fields);
+            },
+        );
+    });
+}
+
+fn spawn_pass_field(parent: &mut ChildSpawnerCommands, pass: &str, dat: Option<&DatRootRes>) {
+    let empty = lobby_entry(dat, PASS_EMPTY);
+    parent.spawn(panel()).with_children(|list| {
+        list.spawn(label("Gold World Pass"));
+        list.spawn(text_field(TextFieldProps {
+            initial: pass.to_owned(),
+            ..default()
+        }))
+        .insert(DefaultFocusTarget)
+        .with_children(spawn_field_display)
+        .with_children(|field| {
+            // The field is focused from the start, so its own placeholder
+            // would never show.
+            field.spawn((
+                PassHint,
+                Node {
+                    position_type: PositionType::Absolute,
+                    ..default()
+                },
+                label(empty),
+                Pickable::IGNORE,
+            ));
+        })
+        .observe(
+            |ev: On<ValueChange<String>>,
+             mut form: ResMut<CharCreateForm>,
+             mut fields: Query<&mut TextField>| {
+                form.gold_world_pass = filtered_entry(&ev, pass_entry(&ev.value), &mut fields);
+            },
+        );
+    });
+}
+
+/// The pass as entry keeps it: at most ten digits. The reference drops
+/// letters as they are typed.
+fn pass_entry(typed: &str) -> String {
+    typed
+        .chars()
+        .filter(char::is_ascii_digit)
+        .take(PASS_DIGITS)
+        .collect()
+}
+
+/// Writes the filtered text back to the field, so a dropped character never
+/// shows.
+fn filtered_entry(
+    ev: &ValueChange<String>,
+    filtered: String,
+    fields: &mut Query<&mut TextField>,
+) -> String {
+    if filtered != ev.value {
+        if let Ok(mut field) = fields.get_mut(ev.source) {
+            field.cursor = filtered.len();
+            field.value = filtered.clone();
+        }
+    }
+    filtered
+}
+
+fn spawn_field_display(field: &mut ChildSpawnerCommands) {
+    field.spawn((
+        Node {
+            flex_grow: 1.0,
+            ..default()
+        },
+        Text::new(String::new()),
+        TextColor(crate::view_native::widgets::BODY_TEXT),
+        TextFieldDisplay {
+            owner: Entity::PLACEHOLDER,
+        },
+        ThemedText,
+    ));
+}
+
+/// Moves the row highlight, stat block, summary, race title, nation text,
+/// pass hint and preview to the current choices.
+pub(super) fn redraw(
+    stage: Res<CreationStage>,
+    form: Res<CharCreateForm>,
+    dat: Option<Res<DatRootRes>>,
+    worlds: Res<CreationWorlds>,
+    refusal: Res<CreationRefusal>,
+    mut rows: Query<(&StageRow, &mut BackgroundColor)>,
+    mut texts: ParamSet<(
+        Query<&mut Text, With<StatText>>,
+        Query<&mut Text, With<SummaryText>>,
+        Query<&mut Text, With<RaceTitle>>,
+        Query<&mut Text, With<NationText>>,
+        Query<&mut Text, With<WorldHeader>>,
+    )>,
+    mut hints: Query<&mut Visibility, With<PassHint>>,
+    preview: Option<ResMut<PreviewStyle>>,
+    added: Query<(), Added<StageContent>>,
+) {
+    if !form.is_changed() && added.is_empty() {
+        return;
+    }
+    let chosen = match stage.choices() {
+        Some((field, _)) => Some(form.field_selection(field)),
+        None => worlds.0.as_ref().and_then(|list| {
+            list.iter()
+                .position(|world| world.name == form.world_name)
+                .map(|at| at as u8)
+        }),
+    };
+    for (row, mut fill) in &mut rows {
+        fill.set_if_neq(BackgroundColor(if Some(row.0) == chosen {
+            theme::CURSOR_BG
+        } else {
+            Color::NONE
+        }));
+    }
+    let stats = model::stat_block(form.race).unwrap_or_default();
+    set(
+        &mut texts.p0(),
+        format!("{}\n\n{stats}", race_label(form.race)),
+    );
+    set(&mut texts.p1(), model::summary(&form));
+    set(&mut texts.p4(), form.world_name.clone());
+    set(&mut texts.p2(), model::race_symbol(form.race).to_owned());
+    if let Some(mut preview) = preview {
+        preview.set_hidden(*stage == CreationStage::Nation);
+    }
+    for mut hint in &mut hints {
+        // A refused pass is cleared under its box, which the field still shows.
+        hint.set_if_neq(if form.gold_world_pass.is_empty() && refusal.0.is_none() {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
+    }
+    if *stage == CreationStage::Nation {
+        let [heading, history] =
+            nation_entries(form.nation).map(|entry| lobby_entry(dat.as_deref(), entry));
+        set(&mut texts.p3(), format!("{heading}\n\n{history}"));
+    }
+}
+
+/// Shows the name-check progress line or the refusal with its OK.
+pub(super) fn redraw_box(
+    mut commands: Commands,
+    request: Res<LobbyRequest>,
+    refusal: Res<CreationRefusal>,
+    dat: Option<Res<DatRootRes>>,
+    roots: Query<Entity, With<CreationRoot>>,
+    old: Query<Entity, With<BoxRoot>>,
+    added: Query<(), Added<CreationRoot>>,
+) {
+    if !request.is_changed() && !refusal.is_changed() && added.is_empty() {
+        return;
+    }
+    for entity in &old {
+        commands.entity(entity).despawn();
+    }
+    let (text, ok) = match &refusal.0 {
+        Some(refusal) => (refusal.text.clone(), true),
+        None if request.is_checking() => (lobby_entry(dat.as_deref(), CHECKING), false),
+        None => return,
+    };
+    let Ok(root) = roots.single() else {
+        return;
+    };
+    commands.entity(root).with_children(|root| {
+        root.spawn((
+            BoxRoot,
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+        ))
+        .with_children(|screen| {
+            screen.spawn(panel()).with_children(|body| {
+                body.spawn(label(text));
+                if ok {
+                    body.spawn((
+                        Hovered::default(),
+                        Node {
+                            align_self: AlignSelf::Center,
+                            padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
+                            ..default()
+                        },
+                        BackgroundColor(theme::CURSOR_BG),
+                    ))
+                    .with_children(|button| {
+                        button.spawn((label("OK"), Pickable::IGNORE));
+                    })
+                    .observe(
+                        |_: On<PointerClick>,
+                         mut stage: ResMut<CreationStage>,
+                         mut refusal: ResMut<CreationRefusal>| {
+                            if let Some(back_to) = refusal.dismiss() {
+                                *stage = back_to;
+                            }
+                        },
+                    );
+                }
+            });
+        });
+    });
+}
+
+fn set<F: bevy::ecs::query::QueryFilter>(texts: &mut Query<&mut Text, F>, value: String) {
+    for mut text in texts.iter_mut() {
+        if text.0 != value {
+            text.0 = value.clone();
+        }
+    }
+}

@@ -3,11 +3,11 @@
   {
    "family": "lobby",
    "scenario": "Create Character: world stage with two worlds lists both worlds, the cursor moves with Down and the header line shows the highlighted world",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "artifacts/survey-a0a0-w48/ (r3.png, r4.png reference; k3.png Kuluu); 2026-12-04 survey-a0a0-w48, pin 4cb22de, game 30261102_0, baseline, synthetic local slot 2 with scripts/lobby_provider.py two-worlds fixture",
+   "evidence": "artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/m-world1.png, m-world2.png, m-e1-name.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json",
    "reason_class": "needs-fix",
-   "reason": "Reference (Hume male, name typed): after the name stage a world stage shows a Name header line, a World header line, a list of Kuluuone and Kuluutwo with a cursor, and the help 'Choose the world on which you wish to create your character.'. Down moves the cursor and updates the World header to Kuluutwo; Escape returns to the name stage with the name kept. Kuluu shows one Create form with no world field, so the second world cannot be chosen. Creation on the second world stays unobserved: the provider forwards 0x21 to the one-world server.",
+   "reason": "Both worlds are listed, Down moves the cursor and the World header, the help matches and Escape keeps the name.",
    "identity": "november"
   },
   {
@@ -15,10 +15,10 @@
    "scenario": "Create Character: nation stage and final confirm",
    "status": "different",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w17/notes.md",
+   "evidence": "artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/m-nat.png, k4.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference shows a separate nation stage (3 rows, heading, history text, city preview, crest, help 'Select a country to start in.'; Escape returns to race keeping choices); Kuluu has an inline Nation row in one form."
+   "reason": "Rows, heading, history, help, Escape and confirm match. Kuluu lacks the nation city preview and the crest."
   },
   {
    "family": "lobby",
@@ -329,11 +329,11 @@
   {
    "family": "lobby",
    "scenario": "Create Character: first stage race and gender",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-d.png vs nat-tt1/tt-g.png",
+   "evidence": "artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/m-r1.png to m-r8.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json",
    "reason_class": "needs-fix",
-   "reason": "Reference starts character creation with a race and gender stage over an animated preview; Kuluu shows one form with all appearance fields.",
+   "reason": "Same rows, order, default, help text and stat block over a character preview. Motion and camera belong to the pose and camera row.",
    "identity": "november"
   },
   {
@@ -360,21 +360,21 @@
   {
    "family": "lobby",
    "scenario": "Create Character: face, hair, size and job as separate stages with help text",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-tt2 (reference only) vs nat-tt1 form, Kuluu build ca7b284b099aa9c5; ref-tt2/cc-b..e; Kuluu shows one form",
+   "evidence": "artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/m-face.png, m-hair.png, m-size.png, m-job.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json",
    "reason_class": "needs-fix",
-   "reason": "Reference presents face, hair, size and job as separate stages with help text; Kuluu puts them in one form.",
+   "reason": "Four separate stages with the same rows, defaults and help text.",
    "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Create Character: per-stage model pose and camera",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-tt2 (reference only) vs nat-tt1 form, Kuluu build ca7b284b099aa9c5; ref-tt2/cc-b..f",
+   "evidence": "artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/m2.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json",
    "reason_class": "needs-fix",
-   "reason": "The reference presented character previews in separate creation stages. The tested Kuluu creation form had no corresponding sequence of posed previews.",
+   "reason": "Kuluu shows one static front view; the reference animates the character and moves the camera per stage and race.",
    "identity": "november"
   },
   {
@@ -382,19 +382,19 @@
    "scenario": "Create Character: name stage with random-name callout and scrolling help",
    "status": "different",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-tt2 (reference only) vs nat-tt1 form, Kuluu build ca7b284b099aa9c5; ref-tt2/cc-f.png; Kuluu has a plain Name field",
+   "evidence": "artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/m-e1-name.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json",
    "reason_class": "needs-fix",
-   "reason": "Reference has a name stage with a random-name callout and scrolling help; Kuluu has a name field in the single form.",
+   "reason": "The name stage and help exist. Kuluu lacks the random-name callout, the + key generator and the scrolling help line.",
    "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Create Character: Escape steps back one stage at a time",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-tt2 (reference only) vs nat-tt1 form, Kuluu build ca7b284b099aa9c5; menu ids chmkname > chmkjobs > chmksize > chmkhair > chmkface > chmkrace > loby2win; Kuluu Escape leaves the form",
+   "evidence": "artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/m-e1-name.png to m-e7-title.png, k3.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json",
    "reason_class": "needs-fix",
-   "reason": "Reference Escape steps back one creation stage at a time; Kuluu's single form has no stages to step through.",
+   "reason": "World, name, job, size, hair, face, race and title each step back one stage; nation returns to race with choices kept.",
    "identity": "november"
   },
   {
@@ -789,12 +789,12 @@
   {
    "family": "lobby",
    "scenario": "Create Character on Hume, Elvaan, Tarutaru and Galka, both genders: each entry shows its model and the base-stat block",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "docs/lobby-creation-races-worlds-paired-observations-20261202.json (survey-e1c4-zz31, 84a96981; frames artifacts/survey-e1c4-zz31; Kuluu target/idx-pool-3/debug/kuluu sha256 7d34d9d0, main 7cc22b04; ref pin 4cb22de, game 30261102_0, baseline; xi-trial, no character created)",
+   "evidence": "artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/m-r1.png to m-r8.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Both clients reach every race and gender with the matching model. The reference race stage shows a STR..CHR base-stat block per race; Kuluu's single form has none. Missing information, so needs-fix."
+   "reason": "All eight entries show the matching model and the reference STR to CHR block."
   },
   {
    "family": "lobby",
@@ -1002,20 +1002,20 @@
    "scenario": "Create Character on a second world: the chosen world name travels in 0x22 and the new roster row shows that world, Level 1 and Area unknown",
    "status": "different",
    "bead": "kuluu-next-7m8.27.1.1",
-   "evidence": "docs/lobby-create-second-world-paired-observations-survey-67d9-p90-20261205.json; artifacts/survey-67d9-p90/ (ref-c7..c20_ref.png, k-c1..c11_kuluu.png, lp-ref.jsonl, lp-kuluu.jsonl); 2026-12-05 survey-67d9-p90, pin 4cb22de, game 30261102_0 with Viewer dictionaries, baseline, local slot 1 with scripts/lobby_provider.py two-worlds fixture",
+   "evidence": "artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/lp3.jsonl, m5.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference: the world stage picks Kuluutwo, c2s 0x22 carries world_name Kuluutwo, the provider creates the character on world 2 and the roster shows Zqwvab with World Kuluutwo, Hume Male, Warrior, Level 1, Area unknown. Kuluu: no world stage, 0x22 world_name is empty, the character lands on world 2 only because the fixture sets create.world_id, and its roster row reads '[3] Zqwvab (id 14)' with no world. Kuluu cannot choose a world."
+   "reason": "World name Kuluutwo travels in 0x22 and the roster row shows it. Level 1 and Area unknown are not confirmed: the provider aliased the new row to a level 99 character."
   },
   {
    "family": "lobby",
    "scenario": "Create Character: the 0x22 name check is sent when the pass stage ends, before the nation stage; 0x21 follows Yes at the Register confirm",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1.1",
-   "evidence": "docs/lobby-create-second-world-paired-observations-survey-67d9-p90-20261205.json; artifacts/survey-67d9-p90/ (ref-c7..c20_ref.png, k-c1..c11_kuluu.png, lp-ref.jsonl, lp-kuluu.jsonl); 2026-12-05 survey-67d9-p90, pin 4cb22de, game 30261102_0 with Viewer dictionaries, baseline, local slot 1 with scripts/lobby_provider.py two-worlds fixture",
+   "evidence": "artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/lp3.jsonl, m4.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference: 0x22 is sent at Enter on the pass stage, then the nation stage opens, and 0x21 is sent only after Yes at 'Register \"<name>\" and begin play?'. A name or pass refusal therefore appears before the nation stage. Kuluu: Create opens the Register confirm with nothing sent; Yes sends 0x22 and 0x21 4 ms apart, so a refusal could only appear after Yes. Refusal replies were not exercised."
+   "reason": "0x22 is sent at Enter on the pass stage before the nation stage; 0x21 is sent only after Yes."
   },
   {
    "family": "lobby",

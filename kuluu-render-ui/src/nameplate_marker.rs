@@ -67,6 +67,8 @@ pub mod glyph {
     pub const NPC_AWAY_7: u8 = 0xB0;
     /// Monstrosity marker — `MonstrosityFlags != 0` in the Model block.
     pub const MONSTROSITY: u8 = 0xAB;
+    /// The blue "i" of an NPC the server marks with [`super::NAMEVIS_ICON`].
+    pub const NPC_INFO: u8 = 0xB1;
     /// The job-master star, drawn as a pair with its tail. Retail keys it off
     /// `Flags3.LfgMasterFlag` (`AUDIT_140.BIT_3`,
     /// research/XIClient/src/XIClient/source/Game/Net/Packets/s2c/0x00D.cpp RecvCharPc),
@@ -109,6 +111,18 @@ const SECONDARY_ALLEGIANCE_MIN: u8 = 2;
 const SECONDARY_ALLEGIANCE_MAX: u8 = 0x63;
 const SECONDARY_ALLEGIANCE_GAP: std::ops::RangeInclusive<u8> = 0x28..=0x2B;
 
+/// The namevis bit that puts the "i" icon on a non-player, on its plate and in the Target window
+/// (kuluu-next-kege: in the reference, 0x00E byte 0x2B is 0x01 on the A.M.A.N. Liaison and 0 on
+/// the Greeter Moogle beside it).
+const NAMEVIS_ICON: u8 = 0x01;
+
+fn npc_info_marker(entity: &Entity) -> Option<u8> {
+    entity
+        .name_vis
+        .is_some_and(|flags| flags & NAMEVIS_ICON != 0)
+        .then_some(glyph::NPC_INFO)
+}
+
 /// The icon prefix for an actor's nameplate, in draw order (leftmost first).
 ///
 /// Retail's rule is a strict priority list, not a set: the primary marker is
@@ -116,14 +130,15 @@ const SECONDARY_ALLEGIANCE_GAP: std::ops::RangeInclusive<u8> = 0x28..=0x2B;
 /// `BuildTelemetryActorName` seeds the primary slot with the linkshell pearl,
 /// so the pearl shows unless a higher-priority state replaces it.
 ///
-/// Only players carry icons. On `CHAR_NPC` (0x0E) retail clears the flags every
+/// A non-player carries no player icon. On `CHAR_NPC` (0x0E) retail clears the flags every
 /// one of these markers reads — LFG, auto-party, anonymous, PlayOnline,
 /// linkshell and linkdead are all forced to 0
 /// (research/XIClient/src/XIClient/source/Game/Net/Packets/s2c/0x00E.cpp `RecvCharNpc`) — so NPCs, mobs, pets and trusts
-/// draw a bare name.
+/// draw a bare name unless [`npc_info_marker`] applies.
 pub fn nameplate_markers(entity: &Entity) -> Vec<u8> {
     let mut markers = Vec::new();
     if !matches!(entity.kind, EntityKind::Pc) {
+        markers.extend(npc_info_marker(entity));
         return markers;
     }
     let flags = &entity.char_flags;
@@ -165,6 +180,11 @@ pub fn nameplate_markers(entity: &Entity) -> Vec<u8> {
 pub fn header_marker(entity: &Entity, npc_away_sub: u8) -> Option<u8> {
     if matches!(entity.char_flags.allegiance, 8 | 9) {
         return Some(glyph::BELLIGERENT);
+    }
+    if !matches!(entity.kind, EntityKind::Pc) {
+        if let Some(info) = npc_info_marker(entity) {
+            return Some(info);
+        }
     }
     resolve_primary(entity, false, npc_away_sub)
 }
@@ -351,6 +371,20 @@ mod tests {
             char_flags: CharFlags::default(),
             monstrosity: false,
         }
+    }
+
+    #[test]
+    fn the_namevis_icon_bit_marks_a_non_player() {
+        let mut npc = pc();
+        npc.kind = EntityKind::Npc;
+        assert!(nameplate_markers(&npc).is_empty());
+        npc.name_vis = Some(NAMEVIS_ICON);
+        assert_eq!(nameplate_markers(&npc), [glyph::NPC_INFO]);
+        assert_eq!(header_marker(&npc, 0), Some(glyph::NPC_INFO));
+
+        let mut player = pc();
+        player.name_vis = Some(NAMEVIS_ICON);
+        assert!(!nameplate_markers(&player).contains(&glyph::NPC_INFO));
     }
 
     #[test]

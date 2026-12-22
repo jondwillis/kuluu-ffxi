@@ -218,7 +218,7 @@ A new entry copies bytes +0x2C..+0x8C from `appearance_from`, then sets the name
 | 0x14 delete | 0x34 | +0x1C content id | Answers `replies.delete` |
 | 0x1F get characters | 0x2C | none | Answers `login.list_error` |
 | 0x21 register | 0x90 (Kuluu 0x40) | +0x1C content id, +0x30 0x60-byte info block | Answers `replies.register`; adds the character |
-| 0x22 name check | 0x60 (Kuluu 0x40) | +0x20 name, +0x40 world name | Answers `replies.name_check`; keeps the name |
+| 0x22 name check | 0x60 | +0x20 name, +0x40 world name | Answers `replies.name_check`; keeps the name |
 | 0x24 get worlds | 0x2C | none | Forwards. Replaces the 0x23 reply with the fixture worlds. Answers `login.list_error` |
 | 0x26 login | 0x98 | none | Answers `login.error` |
 | 0x28 rename | 0x44 | +0x1C content id, +0x24 new name | Answers `replies.rename` |
@@ -230,8 +230,8 @@ Builder cases (jump table at `0x10116d90`, index at `0x10116db8`):
 - 0x21 at `0x101169de`: +0x1C slot content id, +0x20 password, +0x30 0x60 bytes from entry +0x2C.
 - So the reference sends the new character's appearance in the shape of a roster entry at +0x2C.
   The provider copies those 0x60 bytes to entry +0x2C of the new roster entry.
-- Kuluu sends 0x40-byte packets (`kuluu-session` `build_view_name_check`, `build_view_register_char`).
-  They have no content id and no world name. Race is at +0x30 and face at +0x3C.
+- Kuluu sends the 0x22 in the reference shape (`kuluu-session` `build_view_name_check`).
+  It sends the 0x21 as 0x40 bytes (`build_view_register_char`), with no content id. Race is at +0x30 and face at +0x3C.
   The provider copies +0x30..+0x40 to entry +0x2C..+0x3C. The rest of the entry comes from `appearance_from`.
 - LSB answers 0x21 only for the name that its 0x22 reserved. So `validate` rejects a local `name_check` with a forwarded `register`.
 
@@ -472,7 +472,7 @@ Answer: a local name check fails because the PlayOnline Viewer dictionary is mis
 - Does each client send 0x07 after a local 0x28 rename OK? LSB sets its selected character in 0x28; the provider does not.
 - After a local 0x21 OK the reference sends 0x1F 0.41 s later, reconnects and reads a new 0x20 (survey-67d9-p90, `docs/lobby-create-second-world-paired-observations-survey-67d9-p90-20261205.json`). Kuluu sends no 0x1F.
 - Does the reference world stage write the chosen world name into entry +0x1C before 0x22? The provider trusts 0x22 +0x40.
-- Kuluu sends no world name in 0x22. Its new characters always go to `create.world_id`.
+- Kuluu has no world stage, so its 0x22 world name is empty. Its new characters always go to `create.world_id`.
 - A local select error leaves an odd drift. Select after such an error can fail at zone-in.
 - Does the xi-trial relay upstream run the same key counter? The loopback test models `73e01519` only.
 - Settings backup: the Server slot needs a gamecore storage stand-in (`kuluu-next-wg6q`), not this provider.

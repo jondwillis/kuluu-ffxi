@@ -158,4 +158,11 @@ mod tests {
         );
         assert!(list[2]["model"].is_null());
     }
+
+    #[test]
+    fn a_known_hp_percent_is_reported() {
+        let mut hurt = entity(7, "Pc", None);
+        hurt.hp_pct = Some(9);
+        assert_eq!(entity_json(&hurt)["hp_pct"], 9);
+    }
 }
