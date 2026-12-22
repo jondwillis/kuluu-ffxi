@@ -56,11 +56,10 @@
   {
    "family": "craft",
    "scenario": "Gathering: hint line item name and target release",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "Kuluu 46cbe41e4, 2026-12-22 implement-1462-w53: artifacts/implement-1462-w53/07-hint_kuluu.png, artifacts/implement-1462-w53/19-hint2_kuluu.png; reference artifacts/parity-survey-20261111/sheets/l3_4.png",
-   "reason_class": "needs-fix",
-   "reason": "Remaining: the hint message does not release the target. The reference drops the Target box after 'Logging is possible here if you have a hatchet.'; Kuluu keeps it 4 s later (two of two tries). Likely from cdae3fbd8: a talk now releases the target only at an event start, and the hint is a message with no event. The hint text now matches.",
+   "evidence": "artifacts/parity-survey-20261111/sheets/l3_4.png; artifacts/implement-1462/b6/log1_kuluu.png and artifacts/implement-1462/b6/log2_kuluu.png (Kuluu 8282ec95e, trial server, 2026-12-22)",
+   "reason": "Enter on the Logging Point prints the hint with 'a hatchet' and leaves no target, as in the reference.",
    "identity": "november"
   },
   {
