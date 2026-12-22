@@ -510,11 +510,7 @@ pub fn strip_case_markers(text: &str) -> String {
     out
 }
 
-/// The markers whose `:param` indexes the message-parameter bank a TALKNUM
-/// packet carries in `num[]`. [`MARKER_CHOCOBO_NAME`] is excluded because its
-/// parameter selects a *name* the packet carries as a string, and
-/// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
-/// kind, not a parameter index.
+/// Markers whose parameter is a timestamp the client prints as a date or time.
 const TIMESTAMP_MARKERS: [&str; 13] = [
     MARKER_DATE_YEAR,
     MARKER_DATE_MONTH,
@@ -531,6 +527,11 @@ const TIMESTAMP_MARKERS: [&str; 13] = [
     MARKER_VANA_TIME,
 ];
 
+/// The markers whose `:param` indexes the message-parameter bank a TALKNUM
+/// packet carries in `num[]`. [`MARKER_CHOCOBO_NAME`] is excluded because its
+/// parameter selects a *name* the packet carries as a string, and
+/// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
+/// kind, not a parameter index.
 const NUM_PARAM_MARKERS: [&str; 31] = [
     MARKER_HEX_E,
     MARKER_ROE_OBJECTIVE,
