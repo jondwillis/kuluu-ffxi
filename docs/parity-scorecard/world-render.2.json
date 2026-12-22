@@ -10709,6 +10709,26 @@
    "evidence": "docs/actor-prop-lantern-verified-position-implement-1462-w34-20261222.json | artifacts/implement-1462-w34/pair/g_1285_ref.png and g_1285_kuluu.png (reference 4cb22de1, game 30261102_0, Kuluu branch implement-1462-w29)",
    "identity": "november",
    "intent": "reference-defect"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mog House: the Moogle casts no ground shadow",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a blob under the Mog House Moogle; the reference floor is clean.",
+   "bead": "kuluu-next-f6s0.24.27",
+   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Moogle model 82 outdoors: ground shadow size",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference blob is about twice as wide as Kuluu's.",
+   "bead": "kuluu-next-f6s0.24.28",
+   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "identity": "november"
   }
  ]
 }
