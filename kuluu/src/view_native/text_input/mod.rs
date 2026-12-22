@@ -1309,6 +1309,25 @@ fn info_facts<'a>(
     }
 }
 
+/// The information facts plus the player's own state that gates commands.
+fn self_state_facts<'a>(
+    scene_state: &'a SceneState,
+    slash_writers: &'a SlashWriters,
+) -> crate::view_native::slash_commands::SlashFacts<'a> {
+    let snapshot = &scene_state.snapshot;
+    crate::view_native::slash_commands::SlashFacts {
+        sub_target_open: scene_state.sub_target_open,
+        attack_stance: snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK,
+        mounted: snapshot.self_mount.is_some(),
+        costume: snapshot
+            .status_icons
+            .contains(&crate::view_native::slash_commands::COSTUME_EFFECT_ID),
+        in_event: snapshot.dialog.is_some(),
+        fishing: self_is_fishing(snapshot),
+        ..info_facts(scene_state, slash_writers)
+    }
+}
+
 fn apply_chat_action_in(
     action: ChatAction,
     mode: &mut InputMode,
@@ -1462,12 +1481,6 @@ fn apply_chat_action_in(
                                 pet: &scene_state.snapshot.pet_abilities_known,
                             },
                         ),
-                        sub_target_open: scene_state.sub_target_open,
-                        attack_stance: scene_state.snapshot.self_server_status
-                            == ffxi_proto::decode::animation::ATTACK,
-                        mounted: scene_state.snapshot.self_mount.is_some(),
-                        in_event: scene_state.snapshot.dialog.is_some(),
-                        fishing: self_is_fishing(&scene_state.snapshot),
                         focus_target: slash_writers.focus_target.as_deref().and_then(|f| f.id()),
                         nearest_non_player: nearest_non_player(scene_state, slash_writers),
                         nearest_player: nearest_player(scene_state, slash_writers),
@@ -1476,7 +1489,7 @@ fn apply_chat_action_in(
                             scene_state,
                             slash_writers,
                         ),
-                        ..info_facts(scene_state, slash_writers)
+                        ..self_state_facts(scene_state, slash_writers)
                     },
                 );
                 resolve_line_tokens(&mut outcome, trimmed, scene_state, target.id, slash_writers);

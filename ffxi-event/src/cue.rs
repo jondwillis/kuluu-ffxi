@@ -74,9 +74,10 @@ impl ActorLookup {
             .then_some(self.0 & !LOOKUP_MEMBER_TAG)
     }
 
-    /// The lookup for a roster member's server id. A player id has no high byte,
-    /// so it carries [`LOOKUP_MEMBER_TAG`] to stay a literal id.
-    pub(crate) fn member(server_id: u32) -> Self {
+    /// The lookup that names the literal entity `server_id`, such as a roster
+    /// member's. A player id has no high byte, so it carries
+    /// [`LOOKUP_MEMBER_TAG`] to stay a literal id.
+    pub fn member(server_id: u32) -> Self {
         if server_id & LOOKUP_SERVER_ID_MASK == 0 {
             Self(server_id | LOOKUP_MEMBER_TAG)
         } else {
@@ -452,6 +453,11 @@ pub enum EventCue {
         actor1: ActorLookup,
         actor2: ActorLookup,
     },
+    /// 0x51 ENDMAPSCHEDULOR: stop the zone-level routine `key` that a 0x2D
+    /// started. The stop goes through the zone, not an actor's motion, so it
+    /// names no actor; the host stops the routine where its 0x2D cue played it
+    /// (docs/reference-citation-events-vm2-contracts.json).
+    ZoneSchedulerStop { key: FourCc },
     /// 0x4E EVENTHIDE: set/clear the target's event-hide render flag
     /// (research/XiEvents/OpCodes/0x004E.md).
     ActorHide { target: ActorLookup, hide: bool },

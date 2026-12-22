@@ -554,6 +554,16 @@ const ENDLOADSCHED_TAG_OFS: usize = 11;
 const STOP_TAG_ZERO: FourCc = [0, 0, 0, 0];
 const STOP_TAG_SPACES: FourCc = *b"    ";
 
+/// The sub-table cases whose reference handler advances and then yields:
+/// 0xB4 cases 0, 1 and 0x13, and 0xB5 case 0
+/// (docs/reference-citation-events-vm3-contracts.json).
+fn sub_yields(op: u8, sub: u8) -> bool {
+    matches!(
+        (op, sub),
+        (OP_WINDOW, 0x00 | 0x01 | 0x13) | (OP_NAMESET, 0x00)
+    )
+}
+
 /// The stop family's tag operand as the cue's `key`.
 fn stop_action_key(tag: FourCc) -> Option<FourCc> {
     (tag != STOP_TAG_ZERO && tag != STOP_TAG_SPACES).then_some(tag)
@@ -1604,6 +1614,23 @@ impl EventVm {
             || self.message_open() == MESSAGE_OPEN_AWAITING
     }
 
+    /// Step past an instruction of `width` bytes and end this task's pass, the
+    /// way the reference handlers that advance and then set the yield flag do.
+    fn advance_and_yield(&mut self, width: usize) -> StepResult {
+        self.exec_pointer += width;
+        self.update_yielded = true;
+        StepResult::Waiting
+    }
+
+    /// The 0x25 and 0x7F path with no menu armed: close the talk window, step
+    /// past the opcode and yield. An open message frame is closed, not waited on.
+    fn querywait_without_menu(&mut self) -> StepResult {
+        if self.message_frame_open() {
+            self.dismiss_message();
+        }
+        self.advance_and_yield(QUERYWAIT_SIZE)
+    }
+
     /// Mark the open message invalid so the next MESWAIT force-cancels the
     /// event (research/XiEvents/OpCodes/0x0023.md) — the Esc-on-message path.
     pub fn cancel_message(&mut self) {
@@ -1898,6 +1925,21 @@ impl EventVm {
         let actor = self.resolve_hold_actor(actor);
         self.pending_action_holds
             .retain(|(a, k)| !(a == &actor && k == &key));
+    }
+
+    /// Drop every hold and same-pass start of the zone routine `key`, the
+    /// state 0x54 polls, after a 0x51 stopped that routine.
+    pub(crate) fn release_zone_routine(&mut self, key: FourCc) {
+        let zone_routine =
+            |actor: &ActorLookup, k: &FourCc| *actor == ActorLookup::ZONE && *k == key;
+        self.action_holds
+            .retain(|h| !zone_routine(&h.actor, &h.key));
+        self.pending_action_holds
+            .retain(|(a, k)| !zone_routine(a, k));
+        self.pending_action_starts
+            .retain(|(a, k)| !zone_routine(a, k));
+        self.sibling_action_starts
+            .retain(|(a, k)| !zone_routine(a, k));
     }
 
     /// Replace the entity Type table the `OP_LOADEXTSCHEDULER`/
@@ -3149,8 +3191,8 @@ impl EventVm {
                 // 0..=255 rotation scale (research/XiEvents/OpCodes/0x0047.md;
                 // vendor/server/src/common/utils.cpp radianToRotation).
                 // Execution continues into the following case-1 poll, which
-                // yields until the server acks; case 1 with no outstanding tag
-                // skips past.
+                // always yields: in place until the server acks, then past
+                // itself (docs/reference-citation-events-vm2-contracts.json).
                 OP_EVENTPOSSET => match self.byte_at(1) {
                     0 => {
                         // Retail evaluates left-to-right with its own literals
@@ -3170,7 +3212,7 @@ impl EventVm {
                     }
                     1 => match &self.pending_ack {
                         Some(tag) => return StepResult::AwaitServerAck(tag.clone()),
-                        None => self.exec_pointer += 2,
+                        None => return self.advance_and_yield(2),
                     },
                     _ => self.exec_pointer += 2,
                 },
@@ -3193,12 +3235,15 @@ impl EventVm {
                     _ => self.exec_pointer += 2,
                 },
                 // 0xA6: case 0 sends the header-only 0x0EB REQSUBMAPNUM and
-                // holds on the 0x10E answer; case 1 yields until it lands; case
-                // 2 writes the answered MapNum into the work slot its +2 operand
-                // selects. The server answers 0 when the char is npc-locked and
-                // nothing otherwise; the session cancels an unanswered request
-                // (research/XiEvents/OpCodes/0x00A6.md). Retail spins on any
-                // other case byte, so authored data cannot hold one.
+                // holds on the 0x10E answer; case 1 yields until it lands, then
+                // steps past itself and yields; case 2 writes the answered
+                // MapNum into the work slot its +2 operand selects and yields.
+                // The server answers 0 when the char is npc-locked and nothing
+                // otherwise; the session cancels an unanswered request
+                // (research/XiEvents/OpCodes/0x00A6.md,
+                // docs/reference-citation-events-vm2-contracts.json). The
+                // reference holds on any other case byte; no event DAT authors
+                // one, and this arm steps past it.
                 OP_A6_SUBMAP => match self.byte_at(1) {
                     0 => {
                         if self.pending_ack.is_none() {
@@ -3207,12 +3252,16 @@ impl EventVm {
                         let tag = self.pending_ack.clone().expect("armed above");
                         return StepResult::AwaitServerAck(tag);
                     }
-                    1 => {
-                        self.exec_pointer += 2;
-                    }
+                    1 => match &self.pending_ack {
+                        Some(PendingTag::SubMapNum) => {
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
+                        _ => return self.advance_and_yield(2),
+                    },
                     2 => {
                         self.setworkofs(2, self.a6_submap_num as i32, 0);
-                        self.exec_pointer += 4;
+                        return self.advance_and_yield(4);
                     }
                     _ => self.exec_pointer += 2,
                 },
@@ -3361,29 +3410,26 @@ impl EventVm {
                     self.selection_made = false;
                     self.exec_pointer += 7;
                 }
-                // With no menu armed and no message frame open, retail's
-                // `!PTR_TalkWinFlag` path steps past the opcode and yields;
-                // the script runs on with whatever Work_Zone[0] already holds
-                // (research/XiEvents/OpCodes/0x0025.md). A message frame that
-                // is still open keeps the ack yield so the host closes it first.
+                // QUERYWAIT: hold while the armed menu waits for the player. A
+                // made selection and the path with no menu both step past the
+                // opcode and yield. The no-menu path closes the talk window
+                // and makes no message-frame test, so Work_Zone[0] keeps the
+                // last selection (docs/reference-citation-events-vm2-contracts.json,
+                // 0x25 and 0x7F).
                 OP_QUERYWAIT => {
                     if !self.selection_made {
                         if let Some(choice) = self.pending_choice.clone() {
                             return StepResult::AwaitChoice(choice);
                         }
-                        if self.message_frame_open() {
-                            return StepResult::AwaitMessageAck;
-                        }
-                        self.exec_pointer += QUERYWAIT_SIZE;
-                    } else {
-                        self.selection_made = false;
-                        self.pending_choice = None;
-                        if self.work_zone.lock().unwrap()[0] == CHOICE_CANCELLED {
-                            self.finished = true;
-                            return StepResult::Cancelled;
-                        }
-                        self.exec_pointer += QUERYWAIT_SIZE;
+                        return self.querywait_without_menu();
                     }
+                    self.selection_made = false;
+                    self.pending_choice = None;
+                    if self.work_zone.lock().unwrap()[0] == CHOICE_CANCELLED {
+                        self.finished = true;
+                        return StepResult::Cancelled;
+                    }
+                    return self.advance_and_yield(QUERYWAIT_SIZE);
                 }
                 // XiEvent ReqSet/GetReqStatus family (research/XiEvents/OpCodes/
                 // 0x0027.md, 0x0028.md, 0x0029.md, 0x002A.md): actor-choreography
@@ -3631,18 +3677,32 @@ impl EventVm {
                     self.scheduler_started_in_run = true;
                     self.advance(op);
                 }
-                // The end-scheduler family: kill the tag-named action on
-                // actor1 (research/XiEvents/OpCodes/0x0050.md, 0x0051.md,
-                // 0x0052.md). Retail skips the kill when either actor does not
-                // resolve; this VM resolves reserved lookups to the event
-                // entity, so the cue goes out unconditionally and the consumer
-                // drops an unknown id, the way the other actor cues do.
-                OP_ENDSCHEDULOR | OP_ENDMAPSCHEDULOR => {
+                // 0x50 kills the tag-named action on actor1
+                // (research/XiEvents/OpCodes/0x0050.md). Retail skips the kill
+                // when either actor does not resolve; this VM resolves reserved
+                // lookups to the event entity, so the cue goes out
+                // unconditionally and the consumer drops an unknown id, the
+                // way the other actor cues do.
+                OP_ENDSCHEDULOR => {
                     let actor = ActorLookup(self.eventgetcode2(ENDSCHEDULOR_ACTOR1_OFS));
                     self.cues.push(EventCue::ActorStopAction {
                         actor,
                         key: stop_action_key(self.fourcc_at(ENDSCHEDULOR_TAG_OFS)),
                     });
+                    self.advance(op);
+                }
+                // 0x51 stops the zone routine that a 0x2D started under the +9
+                // key, through the zone rather than actor1's motion. It makes
+                // the same actor gates as 0x50 and skips the stop when either
+                // actor does not resolve (docs/reference-citation-events-vm2-contracts.json).
+                OP_ENDMAPSCHEDULOR => {
+                    let actor1 = ActorLookup(self.eventgetcode2(ENDSCHEDULOR_ACTOR1_OFS));
+                    let actor2 = ActorLookup(self.eventgetcode2(MAPSCHEDULOR_ACTOR2_OFS));
+                    if self.actor_resolved(actor1) && self.actor_resolved(actor2) {
+                        let key = self.fourcc_at(ENDSCHEDULOR_TAG_OFS);
+                        self.release_zone_routine(key);
+                        self.cues.push(EventCue::ZoneSchedulerStop { key });
+                    }
                     self.advance(op);
                 }
                 OP_ENDLOADSCHEDULER_MAIN
@@ -4267,13 +4327,15 @@ impl EventVm {
                     self.exec_pointer += TRANSPAR_SIZE;
                 }
                 OP_MAPLOAD | OP_MAPLOAD_KEEP => return self.map_load_pass(op),
-                // 0x9A yields in place until the music load runs out, then
-                // advances (docs/reference-citation-events-vm3-contracts.json).
+                // 0x9A always yields: in place until the music load runs out,
+                // then past itself (docs/reference-citation-events-vm3-contracts.json).
                 OP_MUSICREADWAIT if self.event_signals.lock().unwrap().music_load_units > 0.0 => {
                     self.update_yielded = true;
                     return StepResult::Waiting;
                 }
-                OP_MUSICREADWAIT | OP_YIELD => self.exec_pointer += YIELD_SIZE,
+                // 0x58 steps past itself and yields
+                // (docs/reference-citation-events-vm2-contracts.json).
+                OP_MUSICREADWAIT | OP_YIELD => return self.advance_and_yield(YIELD_SIZE),
                 // 0x98 yields while the zone is reading ext data; an event
                 // never starts before the zone is resident, so only the
                 // advance path is reachable (research/XiEvents/OpCodes/0x0098.md).
@@ -4316,18 +4378,14 @@ impl EventVm {
                         if let Some(choice) = self.pending_choice.clone() {
                             return StepResult::AwaitChoice(choice);
                         }
-                        if self.message_frame_open() {
-                            return StepResult::AwaitMessageAck;
-                        }
-                        self.exec_pointer += QUERYWAIT_SIZE;
-                    } else {
-                        self.selection_made = false;
-                        self.pending_choice = None;
-                        if self.work_zone.lock().unwrap()[0] == CHOICE_CANCELLED {
-                            self.work_zone.lock().unwrap()[0] = CHOICE_CANCELLED_QUERYWAIT2;
-                        }
-                        self.exec_pointer += QUERYWAIT_SIZE;
+                        return self.querywait_without_menu();
                     }
+                    self.selection_made = false;
+                    self.pending_choice = None;
+                    if self.work_zone.lock().unwrap()[0] == CHOICE_CANCELLED {
+                        self.work_zone.lock().unwrap()[0] = CHOICE_CANCELLED_QUERYWAIT2;
+                    }
+                    return self.advance_and_yield(QUERYWAIT_SIZE);
                 }
                 // The sub-byte-dispatched families. Their width is the case's,
                 // not the table's widest, so an undocumented sub stops the VM
@@ -4535,9 +4593,10 @@ impl EventVm {
                             self.setworkstr(2, name);
                         }
                         // [`OP_WINDOW`] case 1: the PENDINGSTR table entry the +4
-                        // work operand selects becomes that work string; an
-                        // out-of-range index reads slot 0, retail's clamp
-                        // (research/XiEvents/OpCodes/0x00B4.md).
+                        // work operand selects becomes that work string, with
+                        // byte 15 forced to NUL; an out-of-range index reads
+                        // slot 0, retail's clamp (research/XiEvents/OpCodes/0x00B4.md,
+                        // docs/reference-citation-events-vm2-contracts.json).
                         (OP_WINDOW, 0x01) => {
                             let idx = self.getworkofs(4, 0);
                             let idx = if (0..4).contains(&idx) {
@@ -4545,7 +4604,9 @@ impl EventVm {
                             } else {
                                 0
                             };
-                            self.setworkstr(2, self.event_strings()[idx]);
+                            let mut name = self.event_strings()[idx];
+                            name[15] = 0;
+                            self.setworkstr(2, name);
                         }
                         // [`OP_WINDOW`] case 9: the Casting Time pane's
                         // remaining units go to the +2 destination, or 0
@@ -4664,6 +4725,9 @@ impl EventVm {
                             self.set_item_card(self.getworkofs(ITEMINFO_ITEM_OFS, 0) as u16);
                         }
                         _ => {}
+                    }
+                    if sub_yields(op, sub) {
+                        return self.advance_and_yield(width as usize);
                     }
                     self.exec_pointer += width as usize;
                 }
@@ -5181,6 +5245,18 @@ mod tests {
     }
 
     /// The 16-byte string view of WorkLocal at integer slot `slot`.
+    /// Step until a result other than a yield, for tests about what a run
+    /// writes rather than where it yields. Bounded so a stuck VM fails.
+    fn step_through_yields(e: &mut EventVm) -> StepResult {
+        for _ in 0..32 {
+            let result = e.step();
+            if result != StepResult::Waiting {
+                return result;
+            }
+        }
+        panic!("the VM still yields after 32 steps");
+    }
+
     fn work_str(e: &EventVm, slot: usize) -> [u8; 16] {
         let state = e.actor_state.lock().unwrap();
         let mut text = [0u8; 16];
@@ -5503,9 +5579,10 @@ mod tests {
         e.acknowledge_event();
         assert_eq!(
             e.step(),
-            StepResult::Idle,
-            "the position ack releases 0x47 and lets the task retire"
+            StepResult::Waiting,
+            "the position ack releases 0x47, which steps past and yields"
         );
+        assert_eq!(e.step(), StepResult::Idle, "the task then retires");
     }
 
     #[test]
@@ -5804,11 +5881,22 @@ mod tests {
             "38 frames at 30 fps is 1.27 s"
         );
         e.tick(0.3);
+        assert_eq!(
+            e.step(),
+            StepResult::Waiting,
+            "the load ends: step past and yield"
+        );
         assert_eq!(e.step(), StepResult::Done);
 
         let script = [&SONG[..], &SONG[..], &[OP_MUSICREADWAIT, OP_END]].concat();
         let mut e = vm(script, vec![107]);
-        assert_eq!(e.step(), StepResult::Done, "the same song starts no load");
+        assert_eq!(
+            e.step(),
+            StepResult::Waiting,
+            "the same song starts no load"
+        );
+        assert_eq!(e.exec_pointer(), 9);
+        assert_eq!(e.step(), StepResult::Done);
     }
 
     /// A zero-length wait still yields once — retail sets RetFlag before
@@ -7476,6 +7564,10 @@ mod tests {
             data.extend(std::iter::repeat_n(0u8, size - 1));
             data.push(OP_END);
             let mut e = vm(data, vec![]);
+            if matches!(op, OP_MUSICREADWAIT | OP_YIELD) {
+                assert_eq!(e.step(), StepResult::Waiting, "op 0x{op:02X} yields");
+                assert_eq!(e.exec_pointer(), size, "op 0x{op:02X} steps past first");
+            }
             assert_eq!(
                 e.step(),
                 StepResult::Done,
@@ -7599,14 +7691,15 @@ mod tests {
         assert_eq!(e.step(), expected);
         assert_eq!(e.step(), expected, "still awaiting until a choice is made");
         e.select_choice(Some(1));
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Waiting, "a taken choice yields");
         assert_eq!(e.exec_pointer(), 8);
+        assert_eq!(e.step(), StepResult::Done);
     }
 
     /// 8700's favorites branch: a bare 0x25 after the menu that answered the
-    /// previous 0x25. Retail steps past it (`!PTR_TalkWinFlag`) and the IF
+    /// previous 0x25. The reference steps past it and yields, and the IF
     /// behind it reads the slot the player already picked
-    /// (research/XiEvents/OpCodes/0x0025.md). Layout: [0..7] QUERY,
+    /// (docs/reference-citation-events-vm2-contracts.json). Layout: [0..7] QUERY,
     /// [7] QUERYWAIT, [8] QUERYWAIT (bare), [9] END.
     #[test]
     fn op_25_querywait_with_no_menu_open_skips_and_keeps_the_last_selection() {
@@ -7625,38 +7718,46 @@ mod tests {
         let mut e = vm(data, vec![500, 0]);
         assert!(matches!(e.step(), StepResult::AwaitChoice(_)));
         e.select_choice(Some(2));
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 8);
+        assert_eq!(e.step(), StepResult::Waiting, "the bare QUERYWAIT yields");
         assert_eq!(e.exec_pointer(), 9, "the bare QUERYWAIT is one byte");
+        assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.work_zone(0), 2, "the earlier selection survives the skip");
     }
 
-    /// A 0x25 with nothing armed at all: the event starts on it and runs on.
+    /// A 0x25 with nothing armed at all: the event starts on it, steps past it
+    /// and yields once, then runs on.
     #[test]
-    fn op_25_querywait_as_the_first_opcode_runs_on() {
+    fn op_25_querywait_as_the_first_opcode_yields_once() {
         let mut e = vm(vec![OP_QUERYWAIT, OP_END], vec![]);
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.exec_pointer(), 1);
+        assert_eq!(e.step(), StepResult::Done);
     }
 
-    /// A message frame with no MESWAIT behind it, then a bare 0x25: the frame
-    /// shows, the host dismisses it, and the 0x25 skips instead of parking.
+    /// A message frame with no MESWAIT behind it, then a bare 0x25. The 0x25
+    /// tests the menu, not the message frame: it closes the frame, steps past
+    /// and yields, with no message ack
+    /// (docs/reference-citation-events-vm2-contracts.json).
     #[test]
-    fn op_25_querywait_after_a_dismissed_message_skips() {
+    fn op_25_querywait_after_an_open_message_closes_it_and_yields() {
         let data = vec![OP_MESSAGE, 0x00, 0x80, OP_QUERYWAIT, OP_END];
         let mut e = vm(data, vec![900]);
-        assert_eq!(e.step(), StepResult::AwaitMessageAck);
+        assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.take_message_publications().len(), 1);
-        e.dismiss_message();
-        assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.exec_pointer(), 4);
+        assert!(!e.message_frame_open(), "the no-menu path closes the frame");
+        assert_eq!(e.step(), StepResult::Done);
     }
 
-    /// 0x7F takes the same no-window exit as 0x25.
+    /// 0x7F takes the same no-menu exit as 0x25.
     #[test]
-    fn op_7f_querywait2_with_no_menu_open_skips() {
+    fn op_7f_querywait2_with_no_menu_open_yields_once() {
         let mut e = vm(vec![OP_QUERYWAIT2, OP_END], vec![]);
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.exec_pointer(), 1);
+        assert_eq!(e.step(), StepResult::Done);
     }
 
     /// Unlike 0x25, a cancelled menu stores 255 and the event runs on.
@@ -7676,9 +7777,10 @@ mod tests {
         let mut e = vm(data, vec![500, 0]);
         assert!(matches!(e.step(), StepResult::AwaitChoice(_)));
         e.select_choice(None);
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.exec_pointer(), 8);
         assert_eq!(e.work_zone(0), CHOICE_CANCELLED_QUERYWAIT2 as i32);
+        assert_eq!(e.step(), StepResult::Done);
     }
 
     #[test]
@@ -7762,6 +7864,13 @@ mod tests {
             data.extend(std::iter::repeat_n(0u8, width - 2));
             data.push(OP_END);
             let mut e = vm(data, vec![]);
+            if matches!((op, sub), (OP_EVENTPOSSET, 0x01) | (OP_NAMESET, 0x00)) {
+                assert_eq!(
+                    e.step(),
+                    StepResult::Waiting,
+                    "op 0x{op:02X} sub 0x{sub:02X} steps past and yields"
+                );
+            }
             assert_eq!(
                 e.step(),
                 StepResult::Done,
@@ -7871,6 +7980,7 @@ mod tests {
         assert_eq!(e.step(), expected);
         assert_eq!(e.step(), expected, "still awaiting until a choice is made");
         e.select_choice(Some(1));
+        assert_eq!(e.step(), StepResult::Waiting, "a taken choice yields");
         assert_eq!(e.step(), StepResult::Done);
     }
 
@@ -8041,6 +8151,7 @@ mod tests {
         let mut e = vm(data, vec![500, 0, 1]);
         assert!(matches!(e.step(), StepResult::AwaitChoice(_)));
         e.select_choice(Some(1)); // work_zone[0] = 1, matching ref2
+        assert_eq!(e.step(), StepResult::Waiting, "a taken choice yields");
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.exec_pointer(), 19);
     }
@@ -8463,6 +8574,144 @@ mod tests {
                 }]
             );
         }
+    }
+
+    /// A 0x2D, 0x51 or 0x54 instruction: `op`, actor1, actor2, then the key at +9.
+    fn zone_routine_op(op: u8, actor1: ActorLookup, actor2: ActorLookup, key: FourCc) -> Vec<u8> {
+        let mut data = vec![op];
+        data.extend_from_slice(&actor1.0.to_le_bytes());
+        data.extend_from_slice(&actor2.0.to_le_bytes());
+        data.extend_from_slice(&key);
+        data
+    }
+
+    /// 0x51 stops the zone routine that the 0x2D in the same pass started
+    /// under the same key, so the 0x54 behind it does not park. Its actor1 is
+    /// another actor, as in zone 170 event 42, and no actor stop goes out
+    /// (docs/reference-citation-events-vm2-contracts.json).
+    #[test]
+    fn end_map_schedulor_stops_the_zone_routine_not_an_actor_action() {
+        let key = *b"hshi";
+        let player = ActorLookup::LOCAL_PLAYER;
+        let entity = ActorLookup::EVENT_ENTITY;
+        let data = [
+            zone_routine_op(OP_MAPSCHEDULOR, entity, entity, key),
+            zone_routine_op(OP_ENDMAPSCHEDULOR, player, entity, key),
+            zone_routine_op(OP_WAITMAPSCHEDULOR, entity, entity, key),
+            vec![OP_END],
+        ]
+        .concat();
+        let mut e = vm(data, vec![]);
+        assert_eq!(e.step(), StepResult::Done, "the 0x54 finds no routine");
+        assert_eq!(e.exec_pointer(), 39);
+        assert_eq!(
+            e.take_cues(),
+            [
+                EventCue::ZoneScheduler {
+                    key,
+                    actor1: entity,
+                    actor2: entity,
+                },
+                EventCue::ZoneSchedulerStop { key },
+            ]
+        );
+    }
+
+    /// The stop also drops a zone hold the host armed, and only the hold of
+    /// its own key.
+    #[test]
+    fn end_map_schedulor_releases_only_the_armed_zone_hold_of_its_key() {
+        let entity = ActorLookup::EVENT_ENTITY;
+        let program = |stop: FourCc| {
+            let data = [
+                zone_routine_op(OP_ENDMAPSCHEDULOR, entity, entity, stop),
+                zone_routine_op(OP_WAITMAPSCHEDULOR, entity, entity, *b"kika"),
+                vec![OP_END],
+            ]
+            .concat();
+            let mut e = vm(data, vec![]);
+            e.hold_action(ActorLookup::ZONE, *b"kika", WAIT_UNITS_PER_SEC);
+            e
+        };
+        let mut e = program(*b"kika");
+        assert_eq!(e.step(), StepResult::Done);
+        let mut e = program(*b"izum");
+        assert_eq!(e.step(), StepResult::Waiting, "another key leaves the hold");
+        assert_eq!(e.exec_pointer(), 13);
+    }
+
+    /// The reference makes the stop only when both actors resolve; an actor
+    /// outside the pool skips it, and the 0x51 still steps past its 13 bytes.
+    #[test]
+    fn end_map_schedulor_with_an_unresolved_actor_skips_the_stop() {
+        /// A literal server id that no entity in the pool has.
+        const ABSENT: ActorLookup = ActorLookup(0x010E_6032);
+        let key = *b"kbas";
+        let entity = ActorLookup::EVENT_ENTITY;
+        for (actor1, actor2) in [(ABSENT, entity), (entity, ABSENT)] {
+            let data = [
+                zone_routine_op(OP_ENDMAPSCHEDULOR, actor1, actor2, key),
+                zone_routine_op(OP_WAITMAPSCHEDULOR, entity, entity, key),
+                vec![OP_END],
+            ]
+            .concat();
+            let mut e = vm(data, vec![]);
+            e.hold_action(ActorLookup::ZONE, key, WAIT_UNITS_PER_SEC);
+            assert_eq!(e.step(), StepResult::Waiting, "the zone hold stays");
+            assert_eq!(e.exec_pointer(), 13);
+            assert!(e.take_cues().is_empty());
+        }
+    }
+
+    /// 0xB4 case 1 copies the PENDINGSTR entry and forces its byte 15 to NUL,
+    /// like case 0 (docs/reference-citation-events-vm3-contracts.json).
+    #[test]
+    fn window_case_one_forces_the_sixteenth_byte_to_nul() {
+        let mut data = vec![OP_WINDOW, 0x01];
+        data.extend_from_slice(&0u16.to_le_bytes());
+        data.extend_from_slice(&0u16.to_le_bytes());
+        data.push(OP_END);
+        let mut pending = [[0u8; 16]; 4];
+        pending[0] = *b"Invincible@Shiel";
+        let mut e = vm(data, vec![]);
+        e.apply_pending_str(&pending);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(&work_str(&e, 0), b"Invincible@Shie\0");
+    }
+
+    /// The string sub-table cases 0xB4 0, 1 and 0x13 and 0xB5 0 step past
+    /// their width and yield in the same step; the next instruction runs on
+    /// the next step (docs/reference-citation-events-vm3-contracts.json).
+    #[test]
+    fn string_sub_cases_step_past_and_yield() {
+        for (op, sub, width) in [
+            (OP_WINDOW, 0x00u8, 20usize),
+            (OP_WINDOW, 0x01, 6),
+            (OP_WINDOW, 0x13, 20),
+            (OP_NAMESET, 0x00, 4),
+        ] {
+            let mut data = vec![op, sub];
+            data.extend(std::iter::repeat_n(0u8, width - 2));
+            data.push(OP_END);
+            let mut e = vm(data, vec![]);
+            assert_eq!(
+                e.step(),
+                StepResult::Waiting,
+                "op 0x{op:02X} sub 0x{sub:02X}"
+            );
+            assert_eq!(e.exec_pointer(), width, "op 0x{op:02X} sub 0x{sub:02X}");
+            assert_eq!(e.step(), StepResult::Done);
+        }
+    }
+
+    /// 0xA6 case 1 with no request outstanding steps past and yields
+    /// (docs/reference-citation-events-vm2-contracts.json).
+    #[test]
+    fn a6_case1_without_a_request_steps_past_and_yields() {
+        let mut e = vm(vec![OP_A6_SUBMAP, 0x01, OP_END], vec![]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 2);
+        assert_eq!(e.step(), StepResult::Done);
     }
 
     /// 0x52 ENDLOADSCHEDULER_Main: the same kill with the DAT-selector work
@@ -10481,8 +10730,8 @@ mod tests {
 
     /// 0xA6 pair: case 0 sends the 0x0EB request and holds on the 0x10E
     /// answer, case 1 yields until it lands, and case 2 writes the answered
-    /// MapNum into the work slot its +2 operand selects
-    /// (research/XiEvents/OpCodes/0x00A6.md).
+    /// MapNum into the work slot its +2 operand selects. Cases 1 and 2 each
+    /// step past and yield (docs/reference-citation-events-vm2-contracts.json).
     #[test]
     fn a6_pair_requests_and_writes_the_submap_num() {
         let mut data = vec![OP_A6_SUBMAP, 0x00, OP_A6_SUBMAP, 0x01, OP_A6_SUBMAP, 0x02];
@@ -10499,8 +10748,20 @@ mod tests {
 
         e.set_submap_num(77);
         e.ack_server();
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(
+            e.step(),
+            StepResult::Waiting,
+            "case 1 steps past and yields"
+        );
+        assert_eq!(e.exec_pointer(), 4);
+        assert_eq!(
+            e.step(),
+            StepResult::Waiting,
+            "case 2 steps past and yields"
+        );
+        assert_eq!(e.exec_pointer(), 8);
         assert_eq!(e.work_zone(0), 77, "case 2 writes the answered MapNum");
+        assert_eq!(e.step(), StepResult::Done);
     }
 
     /// A bare 0xA6 case-2 read with no outstanding request writes the zero
@@ -10512,9 +10773,10 @@ mod tests {
         data.extend_from_slice(&DST);
         data.push(OP_END);
         let mut e = vm(data, vec![]);
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.exec_pointer(), 4, "case 2 advances its 4-byte width");
         assert_eq!(e.work_zone(0), 0, "no answer means the zero MapNum");
+        assert_eq!(e.step(), StepResult::Done);
     }
 
     /// A program that seeds work_zone[0] from refs[1], then runs 0xB2 mode 0.
@@ -10726,11 +10988,13 @@ mod tests {
     }
 
     /// A bare case-1 poll of the position-tag opcode with no outstanding tag
-    /// skips past, like its send-tag twin.
+    /// steps past and yields (docs/reference-citation-events-vm2-contracts.json).
     #[test]
     fn xzy_tag_poll_without_pending_tag_skips() {
         let data = vec![OP_EVENTPOSSET, 0x01, OP_END];
         let mut e = vm(data, vec![]);
+        assert_eq!(e.step(), StepResult::Waiting, "case 1 always yields");
+        assert_eq!(e.exec_pointer(), 2);
         assert_eq!(e.step(), StepResult::Done);
     }
 
@@ -11616,7 +11880,7 @@ mod tests {
         data.extend_from_slice(&literal);
         data.push(OP_END);
         let mut e = vm(data, vec![]);
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(step_through_yields(&mut e), StepResult::Done);
         assert_eq!(e.exec_pointer(), 20);
         assert_eq!(work_str(&e, 3), literal);
     }
@@ -11650,7 +11914,7 @@ mod tests {
         data.extend_from_slice(&literal);
         data.push(OP_END);
         let mut e = vm(data, vec![]);
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(step_through_yields(&mut e), StepResult::Done);
         assert_eq!(&work_str(&e, 0), b"Invincible@Shie\0");
     }
 
@@ -11667,7 +11931,7 @@ mod tests {
         data.extend_from_slice(&0u16.to_le_bytes());
         data.push(OP_END);
         let mut e = vm(data, vec![]);
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(step_through_yields(&mut e), StepResult::Done);
         assert_eq!(e.exec_pointer(), 24);
         assert_eq!(
             e.take_cues(),
@@ -11691,7 +11955,7 @@ mod tests {
         pending[2] = *b"pending-two\0\0\0\0\0";
         let mut e = vm(data, vec![0, 0, 0, 0, 0, 0, 0, 2]);
         e.apply_pending_str(&pending);
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(step_through_yields(&mut e), StepResult::Done);
         assert_eq!(work_str(&e, 3), pending[2]);
     }
 
@@ -11708,7 +11972,7 @@ mod tests {
         pending[3] = *b"three\0\0\0\0\0\0\0\0\0\0\0";
         let mut e = vm(data, vec![]);
         e.apply_pending_str(&pending);
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(step_through_yields(&mut e), StepResult::Done);
         assert_eq!(work_str(&e, 3), pending[0], "out of range lands on entry 0");
     }
 
@@ -11725,7 +11989,7 @@ mod tests {
         data.extend_from_slice(&5u16.to_le_bytes());
         data.push(OP_END);
         let mut e = vm(data, vec![]);
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(step_through_yields(&mut e), StepResult::Done);
         assert_eq!(e.exec_pointer(), 24);
         assert_eq!(
             e.take_cues(),
@@ -11750,7 +12014,7 @@ mod tests {
         assert_eq!(data.len(), 37);
         data.push(OP_END);
         let mut e = vm(data, vec![0]);
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(step_through_yields(&mut e), StepResult::Done);
         let work_local = e.actor_state.lock().unwrap().work_local;
         assert_eq!(
             &work_local[4..8],
@@ -11897,7 +12161,7 @@ mod tests {
             return;
         }
         let mut e = EventVm::start_at(src, 17, 5, vec![]);
-        let _ = e.step();
+        let _ = step_through_yields(&mut e);
         let mut feliz = [0u8; 16];
         feliz[..5].copy_from_slice(b"Feliz");
         assert!(e.take_cues().contains(&EventCue::EntityName {
@@ -11918,7 +12182,7 @@ mod tests {
             data.extend_from_slice(&literal);
             data.push(OP_END);
             let mut e = vm(data, vec![0, 0, 0, 0]);
-            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(step_through_yields(&mut e), StepResult::Done);
             assert_eq!(
                 e.actor_state.lock().unwrap().work_local,
                 [0; WORK_LOCAL_LEN],
