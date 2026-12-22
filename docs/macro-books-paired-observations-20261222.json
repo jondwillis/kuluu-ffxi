@@ -1,0 +1,27 @@
+{
+ "id": "macro-books-paired-observations-20261222",
+ "date": "2026-12-22",
+ "worker": "implement-1462-w45",
+ "bead": "kuluu-next-zdd.20",
+ "kuluu": {"commit": "e51b761df", "binary_sha256_prefix": "9f4100d8cfa089b4", "launch": "run-client.py --timing --chat-keep-visible, baseline menu, shadow install"},
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "launch": "run-reference.py --timing, baseline profile, shadow install"},
+ "server": "xi-trial",
+ "fixture": "Trialmr charid 64 (reference), Trialmk charid 65 (Kuluu), each in its own Mog House, default macro folders created by this launch",
+ "inputs": "Menu > Macros > Edit Macro > Enter (book list); Enter (Options); Enter (Confirm, editor); Escape; Enter, Down x2, Enter (Copy); Down x2, Enter, Down x3, Enter (Paste prompt), Left, Enter; Enter, Enter (editor); Escape, Enter, Down, Enter (Change Name), type Test, Enter; Enter, Down x4, Enter (Delete prompt), Left, Enter; Enter, Enter (editor); Escape, Up x2",
+ "match": [
+  "Options rows Confirm, Change Name, Copy, Paste, Delete; Paste dim before a copy",
+  "Copy closes Options and keeps the cursor on Book01",
+  "Paste and Delete prompts: same text, Yes/No, cursor on No",
+  "Paste copies name and sets; Change Name appends typed text; Delete restores the default name and empty sets",
+  "Set files mcr20.dat to mcr29.dat have equal bodies on both sides after paste and after delete"
+ ],
+ "differences_within_tolerance": [
+  "Under a Yes/No prompt the reference help bar is blank; Kuluu keeps the option help line",
+  "Kuluu updates the help bar book name while typing and at commit; the reference keeps the old name until the cursor moves",
+  "After logout the reference mcr.ttl stores default names (Book01 to Book20); Kuluu stores empty names",
+  "Name edit caret and pointer arrow drawing differ"
+ ],
+ "other_branch_seen": "Macro editor Options with nothing copied: the reference draws the Paste row dim; Kuluu draws it like Delete (frames r72, r82, r90).",
+ "goldens": ["docs/trial-goldens/macro-book-options-w45.json", "docs/trial-goldens/macro-book-paste-cursor-w45.json", "docs/trial-goldens/macro-book-paste-prompt-w45.json", "docs/trial-goldens/macro-book-delete-prompt-w45.json"],
+ "frames": "artifacts/implement-1462-w45/macro/ (r70 to r91, _ref and _kuluu)"
+}
