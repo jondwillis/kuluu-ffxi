@@ -498,7 +498,6 @@ pub fn dialog_to_wire(d: &DialogState) -> wire::DialogState {
         text_entry: d.text_entry,
         text_max_len: d.text_max_len,
         grid: d.grid.as_ref().map(grid_to_wire),
-        custom_menu: d.custom_menu,
         cancel_armed: d.cancel_armed,
         speaker_index: d.speaker_index,
         contains_item: d.contains_item,
@@ -621,6 +620,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             Some(wire::ViewerEvent::ZoneLineEntered { line_id })
         }
         AgentEvent::ZoneLineRefused => Some(wire::ViewerEvent::ZoneLineRefused),
+        AgentEvent::GmTellPrompt { prompt } => Some(wire::ViewerEvent::GmTellPrompt(prompt)),
         AgentEvent::Knockbacks { actor_id, hits } => Some(wire::ViewerEvent::Knockbacks {
             actor_id,
             hits: hits.iter().map(|h| (h.target_id, h.level)).collect(),

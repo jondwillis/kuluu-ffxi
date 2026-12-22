@@ -716,6 +716,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         text_input::StatusMenuPlugin,
         text_input::KeyItemsMenuPlugin,
         text_input::EquipmentSetPlugin,
+        text_input::GmTellUiPlugin,
     ));
     app.add_plugins(
         text_input::provider_menu::NativeCommandMenuPlugins

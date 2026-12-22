@@ -129,20 +129,13 @@ pub(super) fn handle_map_key(
         change_map_rows, visible_rows, MapSubMode, COMMAND_ROWS, MARKER_SLOT_ROWS,
     };
 
-    if let Some(d) = scene_state.snapshot.dialog.as_ref() {
+    if scene_state.snapshot.dialog.is_some() {
         if bindings.matches_logical(Action::NavConfirm, key) {
             super::confirm_dialog_choice(0, scene_state, cmd_tx);
             return None;
         }
         if bindings.matches_logical(Action::NavCancel, key) {
-            if d.custom_menu {
-                let _ = cmd_tx.try_send(AgentCommand::CustomMenuRespond {
-                    title: d.prompt.clone().unwrap_or_default(),
-                    option: None,
-                });
-            } else {
-                let _ = cmd_tx.try_send(AgentCommand::EndEvent);
-            }
+            let _ = cmd_tx.try_send(AgentCommand::EndEvent);
             return None;
         }
     }

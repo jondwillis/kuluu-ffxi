@@ -4,6 +4,7 @@
 use kuluu_render::hud::config_submenu::{
     ColorEditor, ConfigListCursors, ConfigListId, EditorFocus,
 };
+use kuluu_render::hud::gm_tell::GmTellQueue;
 use kuluu_render::hud::menu::{self, DynamicMenu};
 use kuluu_render::input_mode::{InputMode, MenuKind, MenuLevel};
 use kuluu_render::ui_font::drawable_text;
@@ -211,13 +212,37 @@ pub(super) fn reading(
         .graphics
         .as_deref()
         .is_some_and(|graphics| graphics.dlss_supported);
-    response(
+    let mut reading = response(
         mode,
         controls.menu.as_deref(),
         dlss_supported,
         controls.config_cursors.as_deref(),
         dialog,
-    )
+    );
+    if let Some(level) = gm_tell_level(mode, controls.gm_tell.as_deref()) {
+        reading["status"] = "ok".into();
+        reading["top"] = level.clone();
+        if let Some(levels) = reading["levels"].as_array_mut() {
+            levels.push(level);
+        }
+    }
+    reading
+}
+
+/// The GM tell window as the reference-named `gmtell` level.
+fn gm_tell_level(
+    mode: Option<&InputMode>,
+    queue: Option<&GmTellQueue>,
+) -> Option<serde_json::Value> {
+    let (Some(InputMode::GmTell(row)), Some(prompt)) = (mode, queue?.front()) else {
+        return None;
+    };
+    Some(serde_json::json!({
+        "depth": 0, "kind": "GmTell", "title": "gmtell", "cursor": row,
+        "label": prompt.choices.get(*row).map(|choice| drawable_text(choice).into_owned()),
+        "length": prompt.choices.len(), "prompt": drawable_text(&prompt.title),
+        "queued": queue?.len(),
+    }))
 }
 
 /// Sets the top level's cursor to row 0. The Equipment item list keeps a second remembered row

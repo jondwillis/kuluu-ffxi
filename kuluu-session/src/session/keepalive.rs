@@ -444,7 +444,7 @@ impl<'a> Keepalive<'a> {
             }
             AgentCommand::Chat { .. }
             | AgentCommand::Tell { .. }
-            | AgentCommand::CustomMenuRespond { .. } => self.chat_command(cmd).await,
+            | AgentCommand::GmTellAnswer { .. } => self.chat_command(cmd).await,
             AgentCommand::Action { .. }
             | AgentCommand::Emote { .. }
             | AgentCommand::RequestEmoteList

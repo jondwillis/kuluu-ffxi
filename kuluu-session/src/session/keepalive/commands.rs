@@ -187,13 +187,14 @@ impl Keepalive<'_> {
                     });
                 }
             }
-            AgentCommand::CustomMenuRespond { title, option } => {
-                // The customMenu is fully client-driven: the server holds
-                // the context and only awaits the `_CUSTOM_MENU` tell, so
-                // clear the prompt locally rather than waiting for an event.
-                let text = custom_menu_reply(&self.character_name, &title, option.as_deref());
-                tracing::info!(self.sub_seq, reply = %text, "custom menu reply send (0x0B6)");
-                let payload = build_subpacket_tell(self.sub_seq, CUSTOM_MENU_SENDER, &text);
+            AgentCommand::GmTellAnswer {
+                sender,
+                title,
+                outcome,
+            } => {
+                let text = gm_tell_reply(&self.character_name, &title, &outcome);
+                tracing::info!(self.sub_seq, to = %sender, reply = %text, "GM tell reply send (0x0B6)");
+                let payload = build_subpacket_tell(self.sub_seq, &sender, &text);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
                     .map
@@ -204,13 +205,8 @@ impl Keepalive<'_> {
                     )
                     .await
                 {
-                    tracing::warn!(error = %e, "custom menu reply send failed");
+                    tracing::warn!(error = %e, "GM tell reply send failed");
                 }
-                self.ctx.cutscene.end(
-                    crate::event_dialog::EventSessionExit::ScriptEnded,
-                    &self.event_tx,
-                );
-                let _ = self.event_tx.send(AgentEvent::EventEnded);
             }
             _ => unreachable!("on_command routes no other command here"),
         }

@@ -63,15 +63,15 @@ pub fn visible_rows(dialog: &DialogState) -> usize {
 // The selection window in reference pixels on a 720-line frame, scaled with the viewport. The reference body
 // starts at the left margin, and its bottom rule is five rows above the chat
 // log's top rule. A two-row selection keeps this height.
-const WINDOW_SIZE: Vec2 = Vec2::new(366.0, 87.0);
+pub(crate) const WINDOW_SIZE: Vec2 = Vec2::new(366.0, 87.0);
 /// Rows between the window's box and the chat log's box.
-const CHAT_GAP_PX: f32 = 2.0;
+pub(crate) const CHAT_GAP_PX: f32 = 2.0;
 /// The window frame's edge; absolute children are placed inside it.
 const BORDER_PX: f32 = 1.0;
 
 /// Line box of the title and the rows, the chat log's size and pitch.
 const TEXT_PX: f32 = style::text_size::BODY.pt();
-const LINE_PX: f32 = 16.0;
+pub(crate) const LINE_PX: f32 = 16.0;
 /// Top-left of the title's line box from the window's outer corner.
 const TITLE_AT: Vec2 = Vec2::new(6.0, 7.0);
 /// Left edge of the row labels from the window's outer corner.
@@ -1000,13 +1000,6 @@ mod tests {
                 DialogState {
                     contains_item: true,
                     ..selection("Choose which item?", &["Never mind", "Orvail box key"])
-                },
-            ),
-            (
-                "custom menu",
-                DialogState {
-                    custom_menu: true,
-                    ..selection("Pick one", &["A", "B"])
                 },
             ),
             (

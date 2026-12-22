@@ -29,6 +29,7 @@ impl InputModeKind {
             kuluu_render_ui::input_mode::InputMode::Trade => Self::Overlay,
             kuluu_render_ui::input_mode::InputMode::SubTarget(_) => Self::Overlay,
             kuluu_render_ui::input_mode::InputMode::Dialog(_) => Self::Dialog,
+            kuluu_render_ui::input_mode::InputMode::GmTell(_) => Self::Dialog,
             kuluu_render_ui::input_mode::InputMode::DeliveryBox => Self::Dialog,
             kuluu_render_ui::input_mode::InputMode::Check
             | kuluu_render_ui::input_mode::InputMode::Bazaar
