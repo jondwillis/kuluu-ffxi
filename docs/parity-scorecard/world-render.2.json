@@ -10857,6 +10857,15 @@
    "bead": "kuluu-next-fk50.80",
    "evidence": "docs/motion-loop-zero-observations-20261221.json | ref 4cb22de1 baseline profile, game 30261102_0, stored half build-survey-131d-w546 out/k-369-sit0-ref.json; Kuluu 9371113ad build/implement-3471-w194, local slot 2 zone 238, Taru NPC 17752369, motion_trace 15 s; implement-3471-w194 2026-12-21",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Melee hit effect on the struck character (routine hit1, generators g010 to g013): flash, rays and the straight-edged glow quad",
+   "status": "matched",
+   "reason": "Both clients run hit1 g010/g011/g012/g013 with the same element counts and both draw a straight-edged tinted rectangle behind the rays during the first frames of a hit, seen from the same default camera. The reference shows it, so the Kuluu rectangle is not a defect.",
+   "bead": "kuluu-next-fk50.173",
+   "evidence": "artifacts/implement-1462-w13/fk50173/pair_same_camera_enhanced.png, ref_r031.png, kuluu_f000048.png, refcensus.json, kuluu_census.json; Kuluu 68297b66f, local slot, Cirdas Caverns 270",
+   "identity": "november"
   }
  ]
 }
