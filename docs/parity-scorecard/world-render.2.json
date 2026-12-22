@@ -7430,8 +7430,8 @@
    "identity": "november",
    "scenario": "Monster family e_me (model 2745) (group 678): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 678, model 2745)",
    "status": "matched",
-   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m2745_idle.jpg, m2745_fight_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
-   "reason": "Idle body, engaged pose, motion clip (wlk0 on both), and body fade (both about +16 to +18 s after setHP 0, within 1 s) agree. No wings or glow in either client."
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m2745_idle.jpg, m2745_fight_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566 | ground shadow: docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json",
+   "reason": "Ground shadow matches (kuluu-next-w7r7.131). Idle body, engaged pose, motion clip (wlk0 on both), and body fade (both about +16 to +18 s after setHP 0, within 1 s) agree. No wings or glow in either client."
   },
   {
    "family": "world-render",
@@ -9256,8 +9256,8 @@
    "identity": "november",
    "scenario": "NPC skeleton group h_ar (model 2678): melee clips, model and effects (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
    "status": "matched",
-   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m2678.jpg, m2678_fight_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
-   "reason": "Idle body and hand glow, melee casting pose, death collapse, fade and removal agree within 1 s. No orange glow blobs in Kuluu."
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m2678.jpg, m2678_fight_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566 | ground shadow: docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json",
+   "reason": "Ground shadow matches (kuluu-next-w7r7.131). Idle body and hand glow, melee casting pose, death collapse, fade and removal agree within 1 s. No orange glow blobs in Kuluu."
   },
   {
    "family": "world-render",
@@ -9265,8 +9265,8 @@
    "identity": "november",
    "scenario": "NPC skeleton group hade (model 2673): melee clips, model and effects (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
    "status": "matched",
-   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m2673.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
-   "reason": "Model, textures, melee motion, death collapse and body removal agree in paired frames; no glow or pink blades in Kuluu. The reference purple puff on one hit frame was not separately paired."
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m2673.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566 | ground shadow: docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json",
+   "reason": "Ground shadow matches (kuluu-next-w7r7.131). Model, textures, melee motion, death collapse and body removal agree in paired frames; no glow or pink blades in Kuluu. The reference purple puff on one hit frame was not separately paired."
   },
   {
    "family": "world-render",
@@ -9626,8 +9626,8 @@
    "identity": "november",
    "scenario": "NPC skeleton group baha (model 1074): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w54)",
    "status": "matched",
-   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m1074_idle_stance.jpg, m1074_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
-   "reason": "Idle and battle stance (idl0 on both), death clips (gh00 then gh10, both within 0.2 s), wing sweep and body removal by about 3 s agree from the same camera at 13 yalms. The reference plays no layers on this mob while it is out of view during a chase; that is not a visible difference."
+   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m1074_idle_stance.jpg, m1074_death.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566 | ground shadow: docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json",
+   "reason": "Ground shadow matches (kuluu-next-w7r7.131). Idle and battle stance (idl0 on both), death clips (gh00 then gh10, both within 0.2 s), wing sweep and body removal by about 3 s agree from the same camera at 13 yalms. The reference plays no layers on this mob while it is out of view during a chase; that is not a visible difference."
   },
   {
    "family": "world-render",
