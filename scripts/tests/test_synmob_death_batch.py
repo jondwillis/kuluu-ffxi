@@ -1,6 +1,7 @@
 import importlib.util
 from pathlib import Path
 import unittest
+from unittest import mock
 
 spec = importlib.util.spec_from_file_location("synmob_death_batch", Path(__file__).parents[1] / "synmob_death_batch.py")
 sdb = importlib.util.module_from_spec(spec)
@@ -13,13 +14,12 @@ def sample(t, status, meshes, plate=True):
 
 
 class RaceLookTests(unittest.TestCase):
-    def test_seed_command_carries_race_gear_and_no_restart(self):
-        argv = sdb.seed_race_command(3, 36, 7, '0x1036,0x2005')
-        self.assertIn('--race', argv)
-        self.assertEqual(argv[argv.index('--race') + 1], '7')
-        self.assertIn('--no-restart', argv)
-        self.assertEqual(argv[-2:], ['--gear', '0x1036,0x2005'])
-        self.assertNotIn('--gear', sdb.seed_race_command(3, 36, 7))
+    def test_race_mob_is_found_by_its_zone_id_once_the_look_arrives(self):
+        mob = 0x1000000 | 270 << 12 | 1016
+        replies = iter([[{'id': mob, 'model': 5}], [{'id': mob, 'model': {'race': 1}, 'status': 1}]])
+        client = mock.Mock(query=lambda _: {'entities': next(replies)})
+        with mock.patch.object(sdb.time, 'sleep'):
+            self.assertEqual(sdb.find_race_mob(client, 270, 1), mob)
 
     def test_server_ended_bare_body_counts_as_gone(self):
         self.assertTrue(sdb.body_drawn(sample(1.0, 1, 48)))

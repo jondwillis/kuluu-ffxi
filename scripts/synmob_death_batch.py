@@ -21,8 +21,8 @@ had the wrong model, or showed no plate before the kill.
 Output: one JSON file (--out) with the run identity and one record per model; reruns skip models
 already recorded unless --redo.
 
-Player-race looks: `--races 1,2 --slot N [--gear WORDS]` seeds the zone's Synmob group with each race through
-`synthetic_provider.py local N synmob --race`, spawns it by a bare `!synmob` and judges it the same way.
+Player-race looks: `--races 1,2 [--gear WORDS]` spawns each race mob by `!synmob r<race>,<words>` and judges it the
+same way. Seed the zone once with `synthetic_provider.py local N synmob --zone Z --race 1` before the login.
 """
 import argparse
 import json
@@ -31,6 +31,9 @@ from pathlib import Path
 import socket
 import sys
 import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from synthetic_provider import SYNRACE_ACT_INDEX, synmob_race_line  # noqa: E402
 
 # The server ends a dynamic mob with this wire status (LSB STATUS_TYPE::DISAPPEAR).
 STATUS_DISAPPEAR = 2
@@ -325,39 +328,30 @@ def run_batch(client, zone, models, window, interval, gap, particles=False):
     return list(records.values())
 
 
-def find_race_mob(client, race, known, timeout=15.0):
-    """Wait for a live Synmob entity with a player-race look of `race`; return its id or None."""
+def find_race_mob(client, zone, race, timeout=15.0):
+    """Wait for the zone's live race mob; return its id or None."""
+    mob = 0x1000000 | zone << 12 | SYNRACE_ACT_INDEX + race
     end = time.monotonic() + timeout
     while time.monotonic() < end:
-        dead = {d['id'] for d in client.query('model_draws').get('despawn') or []}
         for entity in client.query('entities').get('entities', []):
             model = entity.get('model')
-            if entity.get('name') == 'Synmob' and isinstance(model, dict) and model.get('race') == race \
-                    and entity['id'] not in dead | known and entity.get('status') != STATUS_DISAPPEAR:
-                return entity['id']
+            if entity.get('id') == mob and isinstance(model, dict) and model.get('race') == race \
+                    and entity.get('status') != STATUS_DISAPPEAR:
+                return mob
         time.sleep(0.5)
     return None
 
 
-def seed_race_command(slot, zone, race, gear=None):
-    """Return the synthetic_provider argv that seeds the zone's Synmob group with a player-race look."""
-    argv = [sys.executable, str(Path(__file__).with_name('synthetic_provider.py')), 'local', str(slot), 'synmob',
-            '--zone', str(zone), '--race', str(race), '--no-restart']
-    return argv + (['--gear', gear] if gear else [])
-
-
-def run_race(client, zone, label, race, slot, gear, window, interval, gap):
-    """Seed one race look, spawn it with a bare `!synmob`, kill and sample it; return one record."""
-    import subprocess
-    subprocess.run(seed_race_command(slot, zone, race, gear), check=True, capture_output=True)
+def run_race(client, zone, label, race, gear, window, interval, gap):
+    """Spawn one race mob in its gear, kill and sample it; return one record."""
     client.chat('!synmob off')
     time.sleep(gap)
-    client.chat('!synmob')
+    client.chat(synmob_race_line(race, gear))
     time.sleep(gap)
-    record = {'model': label, 'zone': zone, 'race': race, 'gear': gear}
-    mob = find_race_mob(client, race, known=set())
+    record = {'model': label, 'zone': zone, 'race': race, 'gear': [f'{word:#x}' for word in gear]}
+    mob = find_race_mob(client, zone, race)
     if mob is None:
-        record.update(verdict='void', why='no live Synmob entity with this race look appeared')
+        record.update(verdict='void', why='the race mob did not appear')
         return record
     kill_and_judge(client, {mob: label}, {label: record}, window, interval, gap, expect={mob: client_model(client, mob)})
     client.chat('!synmob off')
@@ -389,8 +383,7 @@ def main(argv=None):
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--identity', default='', help='executable and server identity for the record')
     parser.add_argument('--particles', action='store_true', help='also sample the live particle element count (use --batch 1)')
-    parser.add_argument('--races', help='comma separated player races 1..8 to seed with --slot and spawn by a bare !synmob; each race is one record keyed race<N>[+gear]')
-    parser.add_argument('--slot', type=int, help='local server slot, for --races')
+    parser.add_argument('--races', help='comma separated player races 1..8 to spawn; each race is one record keyed race<N>[+gear]')
     parser.add_argument('--gear', help='slot words head..ranged for every --races look')
     parser.add_argument('--redo', action='store_true', help='rerun models already recorded')
     args = parser.parse_args(argv)
@@ -404,11 +397,10 @@ def main(argv=None):
                    f'plate (+{BODY_AFTER_PLATE_SLACK} s); plate gone by {PLATE_DEADLINE} s after setHP 0')
     done = {(r['zone'], r['model']) for r in out['records'] if r.get('verdict') in ('pass', 'fail', 'body-only')}
     if args.races:
-        if args.slot is None:
-            parser.error('--races needs --slot')
+        gear = [int(word, 0) for word in (args.gear or '').split(',') if word]
         for race in (int(r) for r in args.races.split(',') if r):
             label = f'race{race}' + ('+gear' if args.gear else '')
-            record = run_race(client, args.zone, label, race, args.slot, args.gear, args.window, args.interval, args.gap)
+            record = run_race(client, args.zone, label, race, gear, args.window, args.interval, args.gap)
             out['records'] = [r for r in out['records'] if (r['zone'], r['model']) != (args.zone, label)] + [record]
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(json.dumps(out, indent=1) + '\n')

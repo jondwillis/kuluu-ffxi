@@ -54,6 +54,7 @@ import stat
 import struct
 import subprocess
 import sys
+import tempfile
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -2074,27 +2075,75 @@ SYNMOB_DEFAULT_POOL = 2385  # Leech: a plain, passive, level-agnostic base pool
 SYNMOB_ID_BASE = 990000  # group and pool id are this plus the zone id; synmob.lua uses the same base
 
 
-def synmob_race_look(race, face=1, gear=()):
-    """Return the 20-byte player-race look: size 1, face, race, then head..ranged as u16 little endian.
+SYNRACE_ACT_INDEX = 1015  # race mob R uses act index 1015 + R; synmob.lua uses the same base
+SYNRACE_MARK = '  # synmob race mobs'
 
-    `gear` holds up to eight u16 slot words (head, body, hands, legs, feet, main, sub, ranged); each word
-    carries its slot tag in the top nibble, as in scripts/globals/garrison_data.lua. Missing slots are empty.
-    Race 1..8 is Hume M/F, Elvaan M/F, Tarutaru M/F, Mithra, Galka.
+
+def synmob_race_line(race, gear=()):
+    """Return the GM line that spawns race mob `race` (1..8) with up to eight slot words head..ranged.
+
+    Each word carries its slot tag in the top nibble, as in scripts/globals/garrison_data.lua.
     """
     if not (isinstance(race, int) and 1 <= race <= 8):
         raise ValueError(f'race {race!r} is not 1..8')
-    if not (isinstance(face, int) and 0 <= face <= 0xFF):
-        raise ValueError(f'face {face!r} is not a byte')
     if len(gear) > 8 or not all(isinstance(g, int) and 0 <= g <= 0xFFFF for g in gear):
         raise ValueError('gear is at most eight 16-bit slot words')
-    words = list(gear) + [0] * (8 - len(gear))
-    return (1).to_bytes(2, 'little') + bytes([face, race]) + b''.join(w.to_bytes(2, 'little') for w in words)
+    return '!synmob ' + ','.join([f'r{race}'] + [f'{word:x}' for word in gear])
 
 
-def synmob_statements(zone, model, pool=SYNMOB_DEFAULT_POOL, look=None):
+def synmob_race_zone_data(text, zone, face=1):
+    """Return a zone's mobs.yaml `text` with one scripted level 1 mob for each player race. Idempotent.
+
+    A dynamic entity cannot carry gear: the server marks it renamed, and each later update writes its name
+    over look words 1 to 3 of a spawn packet that still waits in the queue. A zone mob is never renamed.
+    """
+    if not (isinstance(face, int) and 0 <= face <= 0xFF):
+        raise ValueError(f'face {face!r} is not a byte')
+    text = re.sub(rf'{SYNRACE_MARK} begin\n.*?{SYNRACE_MARK} end\n', '', text, flags=re.S)
+    if text.count('\nspawns:\n') != 1:
+        raise ValueError('mobs.yaml has no single spawns section')
+    base = 0x1000000 | zone << 12 | SYNRACE_ACT_INDEX
+    if any(f'  {base + race}:' in text for race in range(1, 9)):
+        raise ValueError(f'zone {zone} already uses act indexes {SYNRACE_ACT_INDEX + 1}..{SYNRACE_ACT_INDEX + 8}')
+    templates = ''.join(
+        f'  Synrace_{race}:\n    id:      356\n    species: humes\n    attributes:\n'
+        '      combat:\n        skill: great_axe\n'
+        f'      render:\n        look:\n          type: equipped\n          race: {race}\n          face: {face}\n'
+        '        entity_flags: 129\n        hitbox:       12\n'
+        '      spawn:\n        type: [scripted]\n\n' for race in range(1, 9))
+    spawns = ''.join(f'  {base + race}:\n    template: Synrace_{race}\n    at:       [1.000, 1.000, 1.000, 0]\n'
+                     '    level:    [1, 1]\n' for race in range(1, 9))
+    block = f'{SYNRACE_MARK} begin\n%s{SYNRACE_MARK} end\n'
+    return text.replace('\nspawns:\n', '\n' + block % templates + 'spawns:\n' + block % spawns)
+
+
+def zone_data_path(listing, zone):
+    """Pick the zone's mobs.yaml from `path:  <mob id>:` lines, one or more for each file."""
+    for line in listing.splitlines():
+        path, _, key = line.partition(':')
+        if int(key.strip(' :')) >> 12 & 0xFFF == zone:
+            return path
+    raise ValueError(f'the map image has no mob data for zone {zone}')
+
+
+def seed_race_mobs(zone, face):
+    """Add the race mobs to the zone data inside the slot's map container. The lock release drops the container."""
+    container = f'{PROJECT}-map-1'
+    listing = run_cmd(['docker', 'exec', container, 'sh', '-c',
+                       "grep -HoE -m1 '^  [0-9]{8}:' /server/data/zones/*/mobs.yaml"],
+                      capture_output=True, text=True, check=True).stdout
+    path = zone_data_path(listing, zone)
+    stock = run_cmd(['docker', 'exec', container, 'cat', path], capture_output=True, text=True, check=True).stdout
+    with tempfile.TemporaryDirectory() as tmp:
+        staged = Path(tmp) / 'mobs.yaml'
+        staged.write_text(synmob_race_zone_data(stock, zone, face))
+        staged.chmod(0o644)
+        run_cmd(['docker', 'cp', str(staged), f'{container}:{path}'], capture_output=True, check=True)
+    return path
+
+
+def synmob_statements(zone, model, pool=SYNMOB_DEFAULT_POOL):
     """Return the SQL that gives `zone` one mob group whose pool copies `pool` with model id `model`.
-
-    A 20-byte `look` replaces the model-id blob, so the mob carries a player-race look.
 
     Existing rows from an earlier run are replaced. The pool copy keeps the stock pool unchanged.
     """
@@ -2106,11 +2155,7 @@ def synmob_statements(zone, model, pool=SYNMOB_DEFAULT_POOL, look=None):
         raise ValueError(f'pool {pool!r} is not a stock mob_pools id')
     row_id = SYNMOB_ID_BASE + zone
     # modelid is binary(20): two zero bytes, the model id little endian, then sixteen zero bytes.
-    if look is None:
-        look = b'\0\0' + model.to_bytes(2, 'little') + bytes(16)
-    elif len(look) != 20:
-        raise ValueError('look is 20 bytes')
-    blob = bytes(look).hex().upper()
+    blob = (b'\0\0' + model.to_bytes(2, 'little') + bytes(16)).hex().upper()
     return [
         f'DELETE FROM mob_groups WHERE groupid={row_id};',
         f'DELETE FROM mob_pools WHERE poolid={row_id};',
@@ -2168,18 +2213,18 @@ def cmd_stage_fixture(args):
 
 
 def cmd_synmob(args):
-    """Seed a mob group with a chosen model on a local slot, restart the map, and print the GM lines."""
+    """Seed a chosen model or the player-race mobs on a local slot, restart the map, and print the GM lines."""
     if not LOCAL and not args.dry_run:
         sys.exit('synmob runs only on a local slot: use `local N synmob ...`')
     race = getattr(args, 'race', None)
-    look = None
     if race is not None:
-        gear = [int(w, 0) for w in (getattr(args, 'gear', None) or '').split(',') if w]
-        look = synmob_race_look(race, getattr(args, 'face', 1), gear)
+        statements = []
+        lines = [synmob_race_line(race, [int(w, 0) for w in (args.gear or '').split(',') if w])]
     elif args.model is None:
         sys.exit('synmob needs --model or --race')
-    statements = synmob_statements(args.zone, args.model or 0, args.pool, look)
-    lines = ['!synmob']
+    else:
+        statements = synmob_statements(args.zone, args.model, args.pool)
+        lines = ['!synmob']
     if args.pos:
         x, y, z = parse_synmob_pos(args.pos)
         lines.insert(0, f'!pos {x:g} {y:g} {z:g} {args.zone}')
@@ -2188,8 +2233,11 @@ def cmd_synmob(args):
     if args.dry_run:
         print('\n'.join(statements + [restart]))
     else:
-        private_sql('\n'.join(statements))
-        print(f'seeded group {SYNMOB_ID_BASE + args.zone} with model {args.model} from pool {args.pool}')
+        if race is not None:
+            print(f'seeded race mobs r1 to r8 with face {args.face} in {seed_race_mobs(args.zone, args.face)}')
+        else:
+            private_sql('\n'.join(statements))
+            print(f'seeded group {SYNMOB_ID_BASE + args.zone} with model {args.model} from pool {args.pool}')
         if not args.no_restart:
             compose('restart', 'map')
             if not wait_map(since=utc_now()):
@@ -2364,9 +2412,11 @@ def main():
     synmob = sub.add_parser('synmob', help='seed a killable dynamic mob with a chosen model on a local slot')
     synmob.add_argument('--zone', type=int, required=True)
     synmob.add_argument('--model', type=int, help='monster model id; use --race for a player-race look')
-    synmob.add_argument('--race', type=int, help='player race 1..8: Hume M/F, Elvaan M/F, Taru M/F, Mithra, Galka')
-    synmob.add_argument('--face', type=int, default=1, help='face byte for --race')
-    synmob.add_argument('--gear', help='up to eight comma separated slot words head..ranged for --race')
+    synmob.add_argument('--race', type=int, 
+                        help='seed one mob for each player race and print the line for this one: 1..8 Hume M/F, '
+                             'Elvaan M/F, Taru M/F, Mithra, Galka')
+    synmob.add_argument('--face', type=int, default=1, help='face byte of every race mob')
+    synmob.add_argument('--gear', help='up to eight comma separated slot words head..ranged for the printed --race line')
     synmob.add_argument('--pool', type=int, default=SYNMOB_DEFAULT_POOL, help='stock mob_pools id to copy')
     synmob.add_argument('--pos', help='x,y,z for the !pos line the tool prints')
     synmob.add_argument('--dry-run', action='store_true', help='print the SQL and restart command only')

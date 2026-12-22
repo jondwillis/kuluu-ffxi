@@ -1,12 +1,14 @@
 -----------------------------------
 -- SYNTHETIC PROVIDER GM COMMAND (kuluu-next-w7r7.17). Not LSB-produced behaviour. Lock server only.
--- func: synmob [off|<model>]
+-- func: synmob [off|<model>|r<race>[,<gear word>...]]
 -- desc: Spawns a chaseable, killable level 1 dynamic mob beside the player in a zone without mob_spawn_points rows.
 -- `synthetic_provider.py local N synmob --zone Z --model M` seeds mob_groups group 990000+Z and a mob_pools copy
 -- with model M, then restarts the map. This command uses that group in the zone the player stands in.
 --   no argument inserts the mob 4 yalms east of the player and makes it aggressive toward the player.
 --   a number does the same with that model id set before the spawn, so one seeded group serves many
 --   models without a map restart (scripts/synmob_death_batch.py relies on it).
+--   r<race> spawns the static race mob that `synmob --race` adds to the zone data, with up to eight hex slot
+--   words head..ranged: `!synmob r1,1036,2005,3066,4066,5066,610c`. A new line replaces that race's gear.
 --   off despawns every mob this command inserted.
 -- A GM chat line is limited to about 130 bytes, so a command replaces a long !exec line.
 -----------------------------------
@@ -20,20 +22,29 @@ commandObj.cmdprops =
 }
 
 local GROUP_BASE = 990000
+local RACE_ACT_INDEX = 1015
+
+-- Look words arrive in packet order: head, body, hands, legs, feet, main, sub, ranged.
+local GEAR_SLOTS = { 4, 5, 6, 7, 8, 0, 1, 2 }
 
 local mobs = {}
 
+local function engage(player, mob)
+    mob:setSpawn(player:getXPos() + 4, player:getYPos(), player:getZPos(), player:getRotPos())
+    mob:setDropID(0)
+    mob:spawn()
+    mob:addEnmity(player, 1, 1)
+    table.insert(mobs, mob)
+end
+
 local function insert(player, model)
     local zoneId = player:getZoneID()
-    local x = player:getXPos() + 4
-    local y = player:getYPos()
-    local z = player:getZPos()
     local mob = player:getZone():insertDynamicEntity({
         objtype = xi.objType.MOB,
         name = 'Synmob',
-        x = x,
-        y = y,
-        z = z,
+        x = player:getXPos() + 4,
+        y = player:getYPos(),
+        z = player:getZPos(),
         rotation = player:getRotPos(),
         groupId = GROUP_BASE + zoneId,
         groupZoneId = zoneId,
@@ -49,12 +60,29 @@ local function insert(player, model)
     if model then
         mob:setModelId(model)
     end
-    mob:setSpawn(x, y, z, player:getRotPos())
-    mob:setDropID(0)
-    mob:spawn()
-    mob:addEnmity(player, 1, 1)
-    table.insert(mobs, mob)
+    engage(player, mob)
     return mob
+end
+
+local function spawnRace(player, race, words)
+    local mob = GetMobByID(0x1000000 + player:getZoneID() * 4096 + RACE_ACT_INDEX + race)
+    if not mob then
+        player:printToPlayer('No race mob here: run synthetic_provider.py local N synmob --race first.')
+        return
+    end
+    if mob:isSpawned() then
+        player:printToPlayer('This race mob is up: run !synmob off first.')
+        return
+    end
+    local index = 0
+    for word in (words .. ',0,0,0,0,0,0,0,0'):gmatch('%x+') do
+        index = index + 1
+        if index <= #GEAR_SLOTS then
+            mob:setModelId(tonumber(word, 16), GEAR_SLOTS[index])
+        end
+    end
+    engage(player, mob)
+    player:printToPlayer(string.format('Spawned race %d as %d.', race, mob:getID()))
 end
 
 commandObj.onTrigger = function(player, mode)
@@ -69,6 +97,8 @@ commandObj.onTrigger = function(player, mode)
         if insert(player) then
             player:printToPlayer(string.format('Spawned mobs: %d.', #mobs))
         end
+    elseif mode:match('^r[1-8]$') or mode:match('^r[1-8],[%x,]+$') then
+        spawnRace(player, tonumber(mode:sub(2, 2)), mode:sub(4))
     elseif tonumber(mode) then
         local model = math.floor(tonumber(mode))
         if model < 0 or model > 0xFFFF then
@@ -77,7 +107,7 @@ commandObj.onTrigger = function(player, mode)
             player:printToPlayer(string.format('Spawned model %d; mobs: %d.', model, #mobs))
         end
     else
-        player:printToPlayer('!synmob [off|<model>]')
+        player:printToPlayer('!synmob [off|<model>|r<race>[,<gear word>...]]')
     end
 end
 

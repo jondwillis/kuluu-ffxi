@@ -4456,16 +4456,34 @@ class SynmobDynamicMob(unittest.TestCase):
         self.assertNotIn('UPDATE mob_pools', text)
         self.assertIn('poolid=17', '\n'.join(provider.synmob_statements(54, 1, 17)))
 
-    def test_race_look_replaces_the_model_blob(self):
-        look = provider.synmob_race_look(3, 12, [0x1000, 0x2026])
-        self.assertEqual(look.hex().upper(), '01000C0300102620000000000000000000000000')
-        text = '\n'.join(provider.synmob_statements(270, 0, look=look))
-        self.assertIn("modelid=UNHEX('01000C0300102620000000000000000000000000')", text)
-        for args in ((0,), (9,), (1, 256), (1, 1, [0] * 9), (1, 1, [0x10000])):
+    STOCK_MOBS = ('templates:\n\n  Rabbit:\n    id: 1\n\nspawns:\n  17883137:\n    template: Rabbit\n'
+                  '\nslots:\n  - id: 1\n')
+
+    def test_race_mobs_join_the_zone_data_once(self):
+        seeded = provider.synmob_race_zone_data(self.STOCK_MOBS, 270, 12)
+        self.assertEqual(provider.synmob_race_zone_data(seeded, 270, 12), seeded)
+        templates, spawns = seeded.split('\nspawns:\n')
+        self.assertIn('  Synrace_8:\n', templates)
+        self.assertIn('          race: 3\n          face: 12\n', templates)
+        self.assertIn('  17884152:\n    template: Synrace_1\n', spawns)
+        self.assertLess(spawns.index('Synrace_8'), spawns.index('slots:'))
+        for text, face in ((self.STOCK_MOBS, 256), (self.STOCK_MOBS.replace('17883137', '17884152'), 1), ('', 1)):
             with self.assertRaises(ValueError):
-                provider.synmob_race_look(*args)
+                provider.synmob_race_zone_data(text, 270, face)
+
+    def test_zone_data_path_reads_the_zone_from_the_first_mob_id(self):
+        listing = '/server/data/zones/a/mobs.yaml:  17002497:\n/server/data/zones/b/mobs.yaml:  17883137:\n'
+        self.assertEqual(provider.zone_data_path(listing, 270), '/server/data/zones/b/mobs.yaml')
         with self.assertRaises(ValueError):
-            provider.synmob_statements(270, 0, look=b'\0')
+            provider.zone_data_path(listing, 271)
+
+    def test_race_line_stays_inside_the_gm_chat_limit(self):
+        line = provider.synmob_race_line(1, [0x1036, 0x2005, 0x3066, 0x4066, 0x5066, 0x610C, 0x7000, 0x8000])
+        self.assertEqual(line, '!synmob r1,1036,2005,3066,4066,5066,610c,7000,8000')
+        self.assertLessEqual(len(line), 129)
+        for args in ((0,), (9,), (1, [0] * 9), (1, [0x10000])):
+            with self.assertRaises(ValueError):
+                provider.synmob_race_line(*args)
 
     def test_rejects_bad_input(self):
         for args in ((0, 1), (5000, 1), (270, 70000), (270, -1), (270, 1, 0), (270, 1, 990000)):
@@ -4526,9 +4544,11 @@ class SynmobDynamicMob(unittest.TestCase):
             "local out={} xi={objType={MOB=0}} "
             "local function mk() local m={} "
             "for _,n in ipairs({'setSpawn','setDropID','spawn'}) do m[n]=function() out[#out+1]=n end end "
-            "m.setModelId=function(_,id) out[#out+1]='model '..id end "
+            "m.isSpawned=function() return false end "
+            "m.setModelId=function(_,id,slot) out[#out+1]='model '..id..(slot and ' slot '..slot or '') end "
             "m.addEnmity=function(_,p,a,b) out[#out+1]='enmity '..a..' '..b end "
             "m.getID=function() return 900002 end return m end "
+            "function GetMobByID(id) out[#out+1]='get '..id return mk() end "
             "function DespawnMob(id) out[#out+1]='despawn '..id end "
             "local zone={insertDynamicEntity=function(_,t) "
             "out[#out+1]='insert '..t.groupId..' '..t.groupZoneId..' '..t.name return "
@@ -4551,7 +4571,16 @@ class SynmobDynamicMob(unittest.TestCase):
         self.assertIn('despawn 900002', out)
         self.assertEqual(out[-1], 'Despawned 1 mobs.')
         self.assertTrue(any('returned nil' in line for line in self.run_synmob([''], insert_nil=True)))
-        self.assertEqual('|'.join(self.run_synmob(['bogus'])), '!synmob [off|<model>]')
+        self.assertEqual('|'.join(self.run_synmob(['bogus'])), '!synmob [off|<model>|r<race>[,<gear word>...]]')
+
+    def test_race_argument_dresses_the_zone_mob_before_the_spawn(self):
+        out = self.run_synmob(['r3,1036,2005,3066,4066,5066,610c', 'off'])
+        self.assertEqual(out[0], 'get 17884154')
+        self.assertEqual(out[1:9], [f'model {word} slot {slot}' for word, slot in (
+            (0x1036, 4), (0x2005, 5), (0x3066, 6), (0x4066, 7), (0x5066, 8), (0x610C, 0), (0, 1), (0, 2))])
+        self.assertLess(out.index('spawn'), out.index('enmity 1 1'))
+        self.assertEqual(out[-1], 'Despawned 1 mobs.')
+        self.assertIn('model 0 slot 4', self.run_synmob(['r8']))
 
     def test_numeric_argument_sets_the_model_before_the_spawn(self):
         out = self.run_synmob(['368'])
