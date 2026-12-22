@@ -972,7 +972,7 @@ impl Entity {
     /// TargetOffFlag = LSB m_flags FLAG_UNTARGETABLE for NPC/MOB) — namevis
     /// never gates targeting upstream.
     pub fn is_targetable(&self) -> bool {
-        if !self.status_selectable() {
+        if !self.status_selectable() || self.marker_gated() {
             return false;
         }
         if self.char_flags.untargetable {
@@ -5620,6 +5620,9 @@ mod tests {
             name_vis: None,
         };
         assert!(marker(2423, MARKER_GATE_STATUS).is_invisible());
+        assert!(!marker(2423, MARKER_GATE_STATUS).is_targetable());
+        assert!(marker(2423, status_type::NORMAL).is_targetable());
+        assert!(marker(1336, MARKER_GATE_STATUS).is_targetable());
         assert!(marker(52, MARKER_GATE_STATUS).is_invisible());
         assert!(!marker(2423, status_type::NORMAL).is_invisible());
         assert!(!marker(1336, MARKER_GATE_STATUS).is_invisible());
