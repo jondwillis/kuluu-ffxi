@@ -67,6 +67,19 @@ PINS = {
         # ele_/ele0 element read scale [1.2, 1.2, 1.4] and colour 0x80808080, its DAT values.
         "element_scale": 0xEC,
         "element_color": 0xF8,
+        # Static reading (kuluu-next-dwfc.5.7). An element's frame is its own birth frame when it
+        # holds one, else the frame of the generator that owns it. The view position is the local
+        # position, times the position scale, through the frame and then the view matrix.
+        "element_view_position": 0x188,
+        "element_draw_matrix": 0xA0,
+        "element_birth_frame": 0x108,
+        "element_frame_owner": 0x100,
+        "element_generator": 0xFC,
+        "birth_scale": 0x40,  # position scale, relative to the birth frame
+        "generator_frame": 0xA4,
+        "generator_scale": 0x78,
+        "camera": 0x1047D158,  # pointer to the camera matrices
+        "camera_view": 0xB50,
         "max_elements": 4096,
         # Generator clone (VA 0x100536C0) copies its source, names the copy 'clon', stores the
         # source's handle as the copy's parent, and registers the copy in the handle table.
@@ -124,6 +137,16 @@ PINS = {
             (0x10059AC0, 0x00009268, 0xE8E88B00),  # opcode 2 clone gate reads option 0x92
             (0x10044DCB, 0x00EC8E8B, 0x968B0000),  # element draw: scale x at +0xEC
             (0x1004FE68, 0x00F8918B, 0x93890000),  # parent colour copy: colour at +0xF8
+            (0x10044FAD, 0xD158158B, 0x018B1047),  # camera object pointer
+            (0x100450AF, 0x0B50B98D, 0x8B500000),  # camera view matrix at +0xB50
+            (0x100450BE, 0x01888E8D, 0x51570000),  # element view position at +0x188
+            (0x100473F0, 0x0108818B, 0xC0850000),  # birth frame pointer at +0x108
+            (0x100473FA, 0x0100918B, 0xD2850000),  # frame owner at +0x100
+            (0x10047408, 0x00FC818B, 0xC0850000),  # generator link at +0xFC
+            (0x10047419, 0x00A4B08B, 0xF6850000),  # generator frame pointer at +0xA4
+            (0x1004745A, 0xC340C083, 0x0100818B),  # birth position scale at frame +0x40
+            (0x10047478, 0xC378C083, 0x78B8C033),  # generator position scale at +0x78
+            (0x10045F12, 0x00A0838D, 0x738D0000),  # element draw matrix at +0xA0
         ),
     },
 }
@@ -141,6 +164,17 @@ local root = m.read_uint32(@ROOT@)
 out.root = root
 if root == 0 then
   return out
+end
+-- Floats at a guest address as a list, or nil for a null pointer.
+local function floats(a, n)
+  if a < 65536 then
+    return nil
+  end
+  local r = {}
+  for i = 0, n - 1 do
+    r[i + 1] = m.read_float(a + i * 4)
+  end
+  return r
 end
 local filter = @FILTER@
 local want_elements = @WANT_ELEMENTS@
@@ -224,6 +258,9 @@ local function who(actor)
   end
   return r
 end
+if want_elements then
+  out.view = floats(rd(@CAMERA@) + @CAMERA_VIEW@, 16)
+end
 local rows, order = {}, {}
 for slot = root + @TABLE_LO@, root + @TABLE_HI@, 4 do
   local node = m.read_uint32(slot)
@@ -278,6 +315,22 @@ for slot = root + @TABLE_LO@, root + @TABLE_HI@, 4 do
             m.read_float(elem + @REMAINING@), m.read_float(elem + @LIFE@), instance,
             m.read_float(elem + @SCALE@), m.read_float(elem + @SCALE@ + 4),
             m.read_float(elem + @SCALE@ + 8), m.read_uint32(elem + @COLOR@) }
+          local frame = rd(elem + @E_BIRTH@)
+          local scale = frame + @BIRTH_SCALE@
+          if frame == 0 then
+            local owner = rd(elem + @E_OWNER@)
+            if owner == 0 then
+              owner = rd(elem + @E_GEN@)
+            end
+            local gen = rd(owner)
+            frame = rd(gen + @G_FRAME@)
+            scale = gen + @G_SCALE@
+          end
+          row.placement = row.placement or {}
+          row.placement[#row.elements] = {
+            view = floats(elem + @E_VIEW@, 3), draw = floats(elem + @E_DRAW@, 16),
+            birth = rd(elem + @E_BIRTH@) ~= 0, frame = floats(frame, 16),
+            scale = frame ~= 0 and floats(scale, 3) or nil }
         end
         count = count + 1
         elem = m.read_uint32(elem + @NEXT@)
@@ -384,6 +437,16 @@ def build_code(pin, filter_id=None, want_elements=False, want_routines=False):
         "@LIFE@": str(pin["element_life"]),
         "@SCALE@": str(pin["element_scale"]),
         "@COLOR@": str(pin["element_color"]),
+        "@E_VIEW@": str(pin["element_view_position"]),
+        "@E_DRAW@": str(pin["element_draw_matrix"]),
+        "@E_BIRTH@": str(pin["element_birth_frame"]),
+        "@E_OWNER@": str(pin["element_frame_owner"]),
+        "@E_GEN@": str(pin["element_generator"]),
+        "@BIRTH_SCALE@": str(pin["birth_scale"]),
+        "@G_FRAME@": str(pin["generator_frame"]),
+        "@G_SCALE@": str(pin["generator_scale"]),
+        "@CAMERA@": str(pin["camera"]),
+        "@CAMERA_VIEW@": str(pin["camera_view"]),
         "@CLONE_DEPTH@": str(pin["clone_depth"]),
         "@GEN_LINKS@": str(pin["generator_links"]),
         "@LINK_FIRST@": str(pin["link_first"]),
@@ -472,6 +535,43 @@ def decode_effect_filter(value):
     }
 
 
+def _row_transform(v, matrix, w):
+    """Multiply the row vector (v, w) by a row-major 4x4 matrix and keep three floats."""
+    return [sum(v[k] * matrix[4 * k + c] for k in range(3)) + w * matrix[12 + c] for c in range(3)]
+
+
+def _rigid_inverse(matrix):
+    """Invert a row-major view matrix: a rotation and a translation."""
+    out = [matrix[4 * c + r] if r < 3 and c < 3 else 0.0 for r in range(4) for c in range(4)]
+    out[15] = 1.0
+    back = _row_transform(matrix[12:15], out, 0.0)
+    out[12:15] = [-x for x in back]
+    return out
+
+
+def element_placement(raw, view):
+    """Return where the element is drawn, in game axes.
+
+    `drawn_world` and `world_axes` come from the element's view position and draw matrix,
+    taken back through the camera view. They are one update old while the camera moves.
+    `frame_axes` are the rows of the frame that places the element's local position.
+    """
+    raw = raw or {}
+    out = {"birth_frame": bool(raw.get("birth")), "drawn_world": None, "world_axes": None,
+           "frame_axes": None, "frame_origin": None, "position_scale": None}
+    if view and raw.get("view") and raw.get("draw"):
+        inverse = _rigid_inverse(view)
+        draw = _seq(raw["draw"])
+        out["drawn_world"] = _row_transform(_seq(raw["view"]), inverse, 1.0)
+        out["world_axes"] = [_row_transform(draw[4 * i:4 * i + 3], inverse, 0.0) for i in range(3)]
+    if raw.get("frame"):
+        frame = _seq(raw["frame"])
+        out["frame_axes"] = [frame[4 * i:4 * i + 3] for i in range(3)]
+        out["frame_origin"] = frame[12:15]
+        out["position_scale"] = _seq(raw.get("scale"))
+    return out
+
+
 def census_of(res, pin, want_elements=False, want_routines=False):
     if isinstance(res, str):
         res = json.loads(res)
@@ -495,18 +595,21 @@ def census_of(res, pin, want_elements=False, want_routines=False):
         }
         if want_elements:
             elements = []
+            view = _seq(res.get("view"))
+            placement = _seq(row.get("placement"))
             for i, e in enumerate(_seq(row.get("elements"))):
                 e = _seq(e)
                 elements.append({
                     "index": i,
                     "instance": int(e[5]) if len(e) > 5 else None,
-                    # The element's integrated vector. Its frame is unverified; values near
-                    # +-1 in survey-131d-w120 suggest an offset from the generator origin.
+                    # The element's integrated vector, local to its frame; `drawn_world` is
+                    # the world point.
                     "world": [e[0], e[1], e[2]],
                     "remaining_frames": e[3],
                     "age_frames": e[4] - e[3],
                     "scale": [e[6], e[7], e[8]] if len(e) > 9 else None,
                     "color_argb": f"{int(e[9]):08x}" if len(e) > 9 else None,
+                    **element_placement(placement[i] if i < len(placement) else None, view),
                 })
             out["elements"] = elements
             out["instance_list"] = [

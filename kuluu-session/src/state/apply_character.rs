@@ -103,6 +103,8 @@ impl SessionState {
                     merit_points: merit.merit_points,
                     max_merit_points: merit.max_merit_points,
                     limit_mode: merit.limit_mode,
+                    exp_capped: merit.exp_capped,
+                    can_use_merit: merit.can_use_merit,
                 });
                 let changed = self.progression.merit != next;
                 self.progression.merit = next;
@@ -435,6 +437,15 @@ impl SessionState {
                     contradicts_tuple || self.received_clistatus_main_job != Some(*main_job);
                 self.received_clistatus_main_job = Some(*main_job);
                 changed
+            }
+            AgentEvent::SelfConflictUpdated {
+                petra_count,
+                gate_breach,
+            } => {
+                let before = self.self_conflict;
+                self.self_conflict.petra_count = petra_count.unwrap_or(before.petra_count);
+                self.self_conflict.gate_breach = gate_breach.unwrap_or(before.gate_breach);
+                before != self.self_conflict
             }
             AgentEvent::SelfServerStatus { status, mount_id } => {
                 let scoped = self.char_id.is_some_and(|id| id != 0)

@@ -13,6 +13,9 @@ use bevy::prelude::*;
 use kuluu_snapshot::PartyMember;
 
 use kuluu_render_core::components::{InGameEntity, IsSelf, WorldEntity};
+use kuluu_render_core::map_state::{
+    MemberFloorMapNumbers, SelfFloorMapNumber, SelfFloorMapNumberSet,
+};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::InputMode;
 
@@ -82,18 +85,22 @@ impl Plugin for MapPartyMarkerPlugin {
             Update,
             (snapshot_map_party, draw_map_party_pins)
                 .chain()
-                .after(crate::hud::map_screen::reset_map_screen_on_open),
+                .after(crate::hud::map_screen::reset_map_screen_on_open)
+                .after(SelfFloorMapNumberSet),
         );
     }
 }
 
-/// The members to hold: those in the player's zone with a loaded actor, the
-/// player's own party first. The reference also skips a member without an
-/// actor on a server that answers no position request.
+/// The members to hold: those in the player's zone with a loaded actor on the
+/// player's map, the player's own party first. The reference also skips a member
+/// without an actor on a server that answers no position request, and one who
+/// stands on another map of the zone
+/// (docs/full-map-party-cases-paired-observations-implement-b978-w40-20261222.json).
 pub fn party_pins(
     party: &[PartyMember],
     self_id: Option<u32>,
     zone: u16,
+    on_players_map: impl Fn(u32) -> bool,
     position_of: impl Fn(u32) -> Option<Vec3>,
 ) -> Vec<PartyPin> {
     let own_party = party
@@ -104,6 +111,7 @@ pub fn party_pins(
         .iter()
         // The server sends zone 0 for a member in the player's own zone.
         .filter(|m| m.id != 0 && Some(m.id) != self_id && (m.zone_no == 0 || m.zone_no == zone))
+        .filter(|m| on_players_map(m.id))
         .filter_map(|m| {
             Some(PartyPin {
                 id: m.id,
@@ -142,6 +150,8 @@ fn snapshot_map_party(
     mode: Res<InputMode>,
     scene: Res<SceneState>,
     actors: Query<(&Transform, &WorldEntity), Without<IsSelf>>,
+    self_floor: Option<Res<SelfFloorMapNumber>>,
+    member_floors: Option<Res<MemberFloorMapNumbers>>,
     mut snapshot: ResMut<MapPartySnapshot>,
     mut state: ResMut<MapScreenState>,
     mut was_open: Local<bool>,
@@ -149,10 +159,15 @@ fn snapshot_map_party(
     let open = map_open(&mode);
     if open && !*was_open {
         let snap = &scene.snapshot;
+        let own_map = self_floor.map(|floor| floor.0);
         snapshot.pins = party_pins(
             &snap.party,
             snap.self_char_id,
             snap.zone_id.unwrap_or(0),
+            |id| {
+                let member_map = member_floors.as_ref().and_then(|f| f.0.get(&id).copied());
+                member_map.is_none() || own_map.is_none() || member_map == own_map
+            },
             |id| {
                 actors
                     .iter()
@@ -273,12 +288,20 @@ mod tests {
             member(5, 1, 234),
             member(6, 2, 0),
         ];
-        let pins = party_pins(&party, Some(1), 234, |id| (id != 5).then_some(Vec3::ZERO));
+        let placed = |id| (id != 5).then_some(Vec3::ZERO);
+        let pins = party_pins(&party, Some(1), 234, |_| true, placed);
         assert_eq!(
             pins.iter().map(|p| (p.id, p.allied)).collect::<Vec<_>>(),
             [(2, false), (3, true), (6, true)]
         );
         assert_ne!(pins[0].color(), pins[1].color());
+
+        let pins = party_pins(&party, Some(1), 234, |id| id != 2, placed);
+        assert_eq!(
+            pins.iter().map(|p| p.id).collect::<Vec<_>>(),
+            [3, 6],
+            "a member on another map of the zone is not listed"
+        );
     }
 
     #[test]

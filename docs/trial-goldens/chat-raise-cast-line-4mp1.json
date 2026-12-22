@@ -1,0 +1,18 @@
+{
+ "name": "chat-raise-cast-line-4mp1",
+ "specs": [
+  {
+   "name": "Raise cast line",
+   "path": "chat",
+   "contains": "casts Raise on Surveyfiv"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference as Raise target logs the line on mode 122 (artifacts/implement-b978-w38/chat/raise_reference.txt). Either trial character may cast.",
+ "recorded_at": 1797968746,
+ "ref": {
+  "Raise cast line": true
+ },
+ "ref_missing": []
+}

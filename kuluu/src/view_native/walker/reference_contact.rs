@@ -473,7 +473,13 @@ mod tests {
             .with_ansi(false)
             .with_writer(move || writer.clone())
             .finish();
+        // With one live subscriber, tracing lets the first thread to reach a
+        // callsite decide whether it is enabled. A second one makes it ask all.
+        let _second = tracing::Dispatch::new(tracing::subscriber::NoSubscriber::new());
         let result = tracing::subscriber::with_default(subscriber, || {
+            std::thread::scope(|scope| {
+                scope.spawn(|| resolve_contact(&wall, Vec3::ZERO, Vec3::X * 0.17));
+            });
             resolve_contact(&wall, Vec3::ZERO, Vec3::X * 0.17)
         });
         assert!(result.touched_wall);

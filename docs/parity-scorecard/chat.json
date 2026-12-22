@@ -608,22 +608,20 @@
   {
    "family": "chat",
    "scenario": "Conflict: <petra> chat token with PetraCount 3 in a Ballista zone (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.13",
-   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S4 (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "evidence": "artifacts/implement-b978-w38/tokens/chat-lines.json; docs/trial-goldens/conflict-chat-tokens-f6s0-27-2-13.json (paired 2026-12-22, synthetic provider (not LSB-produced behaviour), local server, reference baseline profile, Kuluu build 72ef5535d)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference /echo prints 3; Kuluu prints the literal <petra>. Missing token expansion is a feature gap."
+   "reason": "Both clients print 3 under allegiance 3 after the petra3 injection."
   },
   {
    "family": "chat",
    "scenario": "Conflict: <gatebreach> chat token OFF state in a Ballista zone (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.13",
-   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S5 (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "evidence": "artifacts/implement-b978-w38/tokens/chat-lines.json; docs/trial-goldens/conflict-chat-tokens-f6s0-27-2-13.json (paired 2026-12-22, synthetic provider (not LSB-produced behaviour), local server, reference baseline profile, Kuluu build 72ef5535d)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints OFF; Kuluu prints the literal <gatebreach>. ON state still unobserved (kuluu-next-f6s0.27.2.20)."
+   "reason": "Both clients print OFF under allegiance 3 before any Gate Breach packet."
   },
   {
    "family": "chat",
@@ -864,22 +862,20 @@
   {
    "family": "chat",
    "scenario": "Conflict: <gatebreach> chat token ON and OFF after a self 0x037 with Gate Breach (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.13",
-   "evidence": "docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "evidence": "artifacts/implement-b978-w38/tokens/chat-lines.json; docs/trial-goldens/conflict-chat-tokens-f6s0-27-2-13.json (paired 2026-12-22, synthetic provider (not LSB-produced behaviour), local server, reference baseline profile, Kuluu build 72ef5535d)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints OFF, ON, OFF following byte 0x2E bit 0 of the injected 0x037; Kuluu prints the literal token."
+   "reason": "Both clients print OFF, ON, OFF, ON following byte 0x2E bit 0 of the injected 0x037."
   },
   {
    "family": "chat",
    "scenario": "Conflict: <gatebreach> token suppressed under allegiance 5 (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.13",
-   "evidence": "docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "evidence": "artifacts/implement-b978-w38/tokens/chat-lines.json; docs/trial-goldens/conflict-chat-tokens-f6s0-27-2-13.json (paired 2026-12-22, synthetic provider (not LSB-produced behaviour), local server, reference baseline profile, Kuluu build 72ef5535d)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference leaves the literal token under allegiance 5 although the bit is set; Kuluu leaves it for every state."
+   "reason": "Both clients leave <gatebreach> literal under allegiance 5 although the bit was injected."
   },
   {
    "family": "chat",
@@ -987,12 +983,11 @@
   {
    "family": "chat",
    "scenario": "Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.13",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json ballista-scout-petra (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "evidence": "artifacts/implement-b978-w38/tokens/chat-lines.json; docs/trial-goldens/conflict-chat-tokens-f6s0-27-2-13.json (paired 2026-12-22, synthetic provider (not LSB-produced behaviour), local server, reference baseline profile, Kuluu build 72ef5535d)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference /echo prints 0 for PetraCount 0 and leaves <petra> unexpanded under allegiance 0. Kuluu prints the literal token in every state."
+   "reason": "Both clients print 0 for PetraCount 0 and leave both tokens literal under allegiance 0 and 1."
   },
   {
    "family": "chat",
@@ -1025,13 +1020,12 @@
   },
   {
    "family": "chat",
-   "scenario": "Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, still ON after off, OFF under team 5 (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "scenario": "Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, OFF after off, literal under team 5 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.13",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); reference chat_log in docs/lock-bundle-ak76-paired-observations-20261203-w54.json; artifacts/ak76-w54/kul-events.jsonl",
+   "evidence": "artifacts/implement-b978-w38/tokens/chat-lines.json; docs/trial-goldens/conflict-chat-tokens-f6s0-27-2-13.json (paired 2026-12-22, synthetic provider (not LSB-produced behaviour), local server, reference baseline profile, Kuluu build 72ef5535d)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints OFF at baseline, ON after on-team3, still ON after off-team3 and OFF after on-team5 (suppression). Kuluu printed no line for /echo <gatebreach> in any state (no chat_line event)."
+   "reason": "Same recipe on both clients: OFF, ON, OFF, ON, literal under team 5. The earlier \"still ON after off-team3\" and \"OFF under team 5\" reading did not recur here or in the lock1 run; it matches an echo typed before the packet arrived."
   },
   {
    "family": "chat",
@@ -1390,6 +1384,36 @@
    "evidence": "artifacts/implement-e757-w46/party-order-20261220 (published) | local slot 1 MacBookPro.lan, ref xi-ref-audio baseline --silent-audio FFXI_SOUND_LOG=1, Kuluu build kuluu-5d0d9ac49 baseline, Surveysixr/Surveysixn WHM99 party, implement-e757-w46 2026-12-20",
    "identity": "november-instrumented-audio",
    "reason": "Frames from a Kuluu party battle show only game log lines in the chat window. Engaged by is a toast event in source and no toast drew in baseline frames, so the reference has no counterpart to compare. No difference."
+  },
+  {
+   "family": "chat",
+   "scenario": "Say line with a Latin accent from a reference player shows the accent",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws two replacement characters for bytes 85 C8.",
+   "bead": "kuluu-next-1yjl.95",
+   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Say line with accented text sent by Kuluu reads correctly in the reference",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu sends UTF-8; the reference draws Shift-JIS garbage.",
+   "bead": "kuluu-next-1yjl.95",
+   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat: !where compass line at a negative coordinate",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows X:-60; Kuluu shows X:4294967236.",
+   "bead": "kuluu-next-mdjf",
+   "evidence": "docs/water-shadow-fellow-paired-observations-implement-1462-w42-20261222.json; artifacts/implement-1462-w42/water/p1_ref.png and p1_kuluu.png",
+   "identity": "november"
   }
  ]
 }

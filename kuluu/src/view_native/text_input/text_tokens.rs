@@ -14,6 +14,12 @@
 //! `<pethpp>` and `<petmpp>` `100%`. `<pettp>` printed `0` with no pet out,
 //! while the other pet tokens stayed literal.
 //!
+//! `<petra>` and `<gatebreach>` expand only while the player's allegiance marks
+//! a Conflict match (docs/ballista-brenner-match-research-20261202.md section
+//! 2.3): the reference left them literal under allegiance 0 and printed `3`,
+//! `0`, `OFF` and `ON` under allegiance 3, with `<gatebreach>` literal again
+//! under allegiance 5.
+//!
 //! Both input routes submit through `apply_chat_action`, so expansion has one
 //! call site there. It rewrites the text of the parsed outcome (chat, tell,
 //! echo), not the raw line: an action's target argument such as `/check <t>`
@@ -303,7 +309,22 @@ pub struct TokenValues {
     pub job: Option<String>,
     /// The own pet, or `None` with no pet out.
     pub pet: Option<PetTexts>,
+    /// The Petra count (`<petra>`), or `None` outside a Conflict match.
+    pub petra: Option<String>,
+    /// `ON` or `OFF` (`<gatebreach>`), or `None` outside a Conflict match and
+    /// for the two Brenner sides.
+    pub gate_breach: Option<&'static str>,
 }
+
+/// Whether an allegiance puts the player in a Conflict match, where `<petra>`
+/// and `<gatebreach>` expand. 0 (mob) and 1 (player) are outside one, as are 8,
+/// 9 and 0x28 to 0x2B.
+fn in_conflict(allegiance: u8) -> bool {
+    matches!(allegiance, 2..=99) && !matches!(allegiance, 8 | 9 | 0x28..=0x2b)
+}
+
+/// The Wyvern and Griffon sides, for which `<gatebreach>` stays literal.
+const BRENNER_ALLEGIANCES: std::ops::RangeInclusive<u8> = 5..=6;
 
 /// Vitals token texts as the reference printed them.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -396,7 +417,21 @@ impl TokenValues {
             mpp: format!("{}%", pet.mp_pct),
             tp: pet.tp.to_string(),
         });
+        let allegiance = snapshot
+            .self_char_id
+            .and_then(|id| snapshot.entities.iter().find(|e| e.id == id))
+            .map(|e| e.char_flags.allegiance)
+            .filter(|&a| in_conflict(a));
+        let petra = allegiance.map(|_| snapshot.self_conflict.petra_count.to_string());
+        let gate_breach = allegiance
+            .filter(|a| !BRENNER_ALLEGIANCES.contains(a))
+            .map(|_| match snapshot.self_conflict.gate_breach {
+                true => "ON",
+                false => "OFF",
+            });
         Self {
+            petra,
+            gate_breach,
             target_name,
             self_name,
             grid_cell,
@@ -446,6 +481,8 @@ impl TokenValues {
             "t" => Some(self.target_name.as_deref()),
             "me" => Some(self.self_name.as_deref()),
             "pos" => Some(self.grid_cell.as_deref()),
+            "petra" => Some(self.petra.as_deref()),
+            "gatebreach" => Some(self.gate_breach),
             "focust" => Some(self.focus_name.as_deref()),
             "bt" => Some(self.battle_name.as_deref()),
             "lastst" => Some(self.last_sub_target_name.as_deref()),
@@ -582,6 +619,33 @@ pub(crate) mod tests {
         };
         let values = TokenValues::from_scene(&snapshot, None, None);
         assert_eq!(expand("<p0> <p1>", &values).0, "Me Lead");
+    }
+
+    #[test]
+    fn conflict_tokens_follow_allegiance() {
+        let at = |allegiance: u8, gate_breach: bool| {
+            let mut me = named_entity(2, "Me");
+            me.char_flags.allegiance = allegiance;
+            let snapshot = SceneSnapshot {
+                self_char_id: Some(2),
+                entities: vec![me],
+                self_conflict: kuluu_snapshot::SelfConflict {
+                    petra_count: 3,
+                    gate_breach,
+                },
+                ..Default::default()
+            };
+            let values = TokenValues::from_scene(&snapshot, None, None);
+            expand("<petra> <GateBreach>", &values).0
+        };
+        assert_eq!(at(3, true), "3 ON");
+        assert_eq!(at(2, false), "3 OFF");
+        for brenner in [5, 6] {
+            assert_eq!(at(brenner, true), "3 <GateBreach>");
+        }
+        for outside in [0, 1, 8, 9, 0x28, 0x2b, 100] {
+            assert_eq!(at(outside, true), "<petra> <GateBreach>", "{outside}");
+        }
     }
 
     #[test]

@@ -7,9 +7,9 @@
 use bevy::prelude::*;
 
 use super::{
-    depth_scale, draw_distance_alpha, draw_distance_radius, element_orient,
+    depth_scale, draw_distance_alpha, draw_distance_radius, element_orient, element_view,
     is_axial_camera_billboard, particle_draw, particle_frame, particle_world, xz_billboard_basis,
-    CameraView, CelestialClock, LiveGenerator, ParticleBillboard, ParticleSimulator,
+    CelestialClock, LiveGenerator, ParticleBillboard, ParticleSimulator,
 };
 
 /// How a generator was started. The census groups generators of different kinds separately.
@@ -226,11 +226,11 @@ impl ParticleSimulator {
                     let axial = is_axial_camera_billboard(g);
                     let z = depth_scale(g, axial, &draw);
                     let scale = draw.scale.extend(z) * particle_frame(g, p).model_fit;
-                    let cam_rot = self.camera_rot.unwrap_or(Quat::IDENTITY);
-                    let cam = CameraView {
-                        rot: cam_rot,
-                        pos: self.camera_pos.unwrap_or(Vec3::ZERO),
-                    };
+                    let cam = element_view(
+                        g,
+                        self.camera_rot.unwrap_or(Quat::IDENTITY),
+                        self.camera_pos.unwrap_or(Vec3::ZERO),
+                    );
                     let eye = if g.actor_local {
                         g.entity_world.affine().inverse().transform_point3(cam.pos)
                     } else {

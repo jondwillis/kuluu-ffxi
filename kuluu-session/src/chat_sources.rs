@@ -68,8 +68,25 @@ pub(crate) struct ChatReceiptScope {
     /// releases them because their levellers leave with the zone.
     level_ups: crate::session::level_up_hold::LevelUpHold,
     defeat_tags: crate::session::DefeatTags,
+    /// Item index of each equipped shell, No.1 then No.2, whose message this
+    /// login has requested.
+    asked_shells: [Option<u8>; 2],
 }
 impl ChatReceiptScope {
+    /// Whether an equipped-shell report (s2c 0x0E0) calls for the shell's
+    /// message. The server repeats the report at every zone-in; the reference
+    /// showed the message at login only
+    /// (docs/chat-moogle-macro-paired-observations-20261222.json).
+    pub(crate) fn shell_message_due(
+        &mut self,
+        slot: &ffxi_proto::self_chat::LinkshellSlot,
+    ) -> bool {
+        let asked = &mut self.asked_shells[usize::from(slot.slot == 2)];
+        let equipped = (slot.index != 0).then_some(slot.index);
+        let due = equipped.is_some() && *asked != equipped;
+        *asked = equipped;
+        due
+    }
     pub(crate) fn defeat_tags_mut(&mut self) -> &mut crate::session::DefeatTags {
         &mut self.defeat_tags
     }
@@ -93,6 +110,7 @@ impl ChatReceiptScope {
             active: false,
             pending_source: fresh.then(|| initialized_source(epoch)),
             pending_items: BTreeMap::new(),
+            asked_shells: [None; 2],
             party: Default::default(),
             level_ups: Default::default(),
             defeat_tags: Default::default(),
@@ -569,6 +587,24 @@ mod tests {
             item_number: number,
             extdata,
         }
+    }
+
+    #[test]
+    fn a_shell_message_is_due_once_until_the_shell_changes() {
+        let mut scope = ChatReceiptScope::new(false);
+        let mut due = |slot, index| {
+            scope.shell_message_due(&ffxi_proto::self_chat::LinkshellSlot {
+                slot,
+                index,
+                container: 0,
+            })
+        };
+        assert!(due(1, 9));
+        assert!(!due(1, 9), "the zone-in report repeats the same shell");
+        assert!(due(2, 4), "the No.2 shell has its own message");
+        assert!(due(1, 7));
+        assert!(!due(1, 0));
+        assert!(due(1, 7), "equipped again after it was removed");
     }
 
     #[test]

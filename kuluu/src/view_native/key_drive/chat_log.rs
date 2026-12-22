@@ -40,13 +40,15 @@ fn log_mode(line: &ChatLine, own: bool) -> Option<u16> {
         ChatChannel::GameMessage { log_mode } => log_mode.map(u16::from),
         ChatChannel::Say => Some(9),
         ChatChannel::Shout => Some(10),
-        ChatChannel::Yell => Some(3),
+        ChatChannel::Yell => Some(11),
         ChatChannel::Tell => Some(12),
         ChatChannel::Party => Some(13),
         ChatChannel::Linkshell => Some(14),
         ChatChannel::Linkshell2 => Some(214),
         ChatChannel::Emote => Some(7),
         ChatChannel::Echo => Some(206),
+        ChatChannel::AssistJ => Some(220),
+        ChatChannel::AssistE => Some(222),
         _ => None,
     }
 }

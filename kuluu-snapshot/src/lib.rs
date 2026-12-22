@@ -269,6 +269,9 @@ pub use self_chat::*;
 // v173: CharFlags.no_turn_routine - the 0x0E Flags1 bit 30 that disables the turn routines.
 // v174: ChocobetEntrant.abilities and order; ChocobetView.refresh_ends_unix_ms.
 // v176: MogHouseMenuLevel::DeliveryChooser - the chooser frame has its own presentation.
+// v179: MeritValues.exp_capped and can_use_merit - the 0x063 type 2 bits 14 and 13.
+// v180: SceneSnapshot.party_status_effects - the other members' status icons (s2c 0x076).
+// v181: SceneSnapshot.self_conflict - the Petra count of 0x0E6 and the Gate Breach bit of 0x037.
 // v182: ViewerEvent::ActionStarted.first_resolution - mob skill `dami` switches branch on it.
 pub const PROTOCOL_VERSION: u32 = 182;
 
@@ -972,7 +975,7 @@ impl Entity {
     /// TargetOffFlag = LSB m_flags FLAG_UNTARGETABLE for NPC/MOB) — namevis
     /// never gates targeting upstream.
     pub fn is_targetable(&self) -> bool {
-        if !self.status_selectable() {
+        if !self.status_selectable() || self.marker_gated() {
             return false;
         }
         if self.char_flags.untargetable {
@@ -1520,6 +1523,12 @@ pub struct PartyMember {
     pub in_mog_house: bool,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PartyStatusEffects {
+    pub id: u32,
+    pub icons: Vec<u16>,
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Diagnostics {
     pub stage: Option<Stage>,
@@ -1578,6 +1587,14 @@ pub enum ReactorGoal {
 pub struct ReconnectInfo {
     pub downtime_ms: u64,
     pub at_unix_ms: u64,
+}
+
+/// The player's Conflict match values: s2c 0x0E6 mode 2 PetraCount and the
+/// Gate Breach bit of s2c 0x037.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SelfConflict {
+    pub petra_count: i32,
+    pub gate_breach: bool,
 }
 
 /// The player's own pet as 0x068 PetSync reports it to the owner.
@@ -1662,6 +1679,10 @@ pub struct SceneSnapshot {
     /// a zone change or logout.
     #[serde(default)]
     pub own_pet: Option<PetState>,
+
+    /// The player's Conflict match values.
+    #[serde(default)]
+    pub self_conflict: SelfConflict,
 
     /// Known masters of pets and charmed monsters, reconciled by the session.
     /// The player's own pet also has the dedicated `self_pet_targid` receipt.
@@ -2115,6 +2136,11 @@ pub struct SceneSnapshot {
     /// The Records of Eminence currencies, completed set and readiness.
     #[serde(default)]
     pub roe: RoeState,
+
+    /// The status icons of the other members of the own party in its zone, as
+    /// the last s2c 0x076 listed them. A member it did not list has none.
+    #[serde(default)]
+    pub party_status_effects: Vec<PartyStatusEffects>,
 }
 
 /// One crystal synthesis result as the server sent it (s2c 0x06F). The codes
@@ -5317,6 +5343,7 @@ mod tests {
 
     fn sample_snapshot() -> SceneSnapshot {
         SceneSnapshot {
+            party_status_effects: Vec::new(),
             stage: Stage::InZone,
             char_name: Some("Sylvie".into()),
             zone_id: Some(230),
@@ -5424,6 +5451,10 @@ mod tests {
             producer_monotonic_ms: 1_500,
             self_char_id: Some(0xCAFE_F00D),
             self_pet_targid: Some(0x010E),
+            self_conflict: SelfConflict {
+                petra_count: 3,
+                gate_breach: true,
+            },
             own_pet: Some(PetState {
                 act_index: 0x010E,
                 name: Some("Wyvern".into()),
@@ -5612,6 +5643,9 @@ mod tests {
             name_vis: None,
         };
         assert!(marker(2423, MARKER_GATE_STATUS).is_invisible());
+        assert!(!marker(2423, MARKER_GATE_STATUS).is_targetable());
+        assert!(marker(2423, status_type::NORMAL).is_targetable());
+        assert!(marker(1336, MARKER_GATE_STATUS).is_targetable());
         assert!(marker(52, MARKER_GATE_STATUS).is_invisible());
         assert!(!marker(2423, status_type::NORMAL).is_invisible());
         assert!(!marker(1336, MARKER_GATE_STATUS).is_invisible());
@@ -6352,6 +6386,7 @@ mod tests {
             "unity_info",
             "map_marker_masks",
             "mastery_rank",
+            "party_status_effects",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -6506,7 +6541,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
@@ -7002,6 +7037,12 @@ pub struct MeritValues {
     /// True while Limit Points are earned in place of experience points.
     #[serde(default)]
     pub limit_mode: bool,
+    /// Experience is at the level cap, or Limit Points mode is on.
+    #[serde(default)]
+    pub exp_capped: bool,
+    /// The server lets the character spend merit points.
+    #[serde(default)]
+    pub can_use_merit: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

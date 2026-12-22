@@ -1,0 +1,152 @@
+{
+ "schema": "paired-observations",
+ "observer": "implement-1462",
+ "date": "2026-12-22",
+ "beads": [
+  "kuluu-next-fk50.176"
+ ],
+ "question": "When does the zone light of Cirdas Caverns step, and how does the reference blend a weather record between two keys?",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline profile",
+  "kuluu": "9168ff50e, target/debug/kuluu sha256 prefix 26c1b07d3c4b5be6, baseline profile",
+  "server": "shared server, natural clock, own characters, zone 270 under a zone lease with its monsters despawned"
+ },
+ "rule": [
+  "The blended weather record holds colour bytes and the entity and landscape multipliers as separate fields.",
+  "Each colour byte is the lower key's byte plus the truncated share of the step to the upper key's byte.",
+  "Each multiplier is the plain interpolation of the two keys.",
+  "The light tint follows from the blended bytes and multiplier, so a slow light crosses its threshold on a whole byte."
+ ],
+ "live_record": {
+  "method": "Read-only control-port Lua, artifacts/implement-1462/light/blendread.py. Blended record at [env+0x18] with env at [0x1065DCBC]; keys from [env+0x10].",
+  "zone": 291,
+  "weather": "suny",
+  "result": "Six samples, Vana 14:51 to 15:02 and 04:04. The bytes of the sun, moon and actor light follow the rule in the first four; the later two were read just before their clock value and agree with the rule at that slightly earlier time. The multipliers agree within 0.0001 in the first four.",
+  "data": [
+   "artifacts/implement-1462/light/blend291_a.json",
+   "artifacts/implement-1462/light/blend291_dawn.json"
+  ]
+ },
+ "steps": {
+  "zone": 270,
+  "camera": "behind the player at (-223, 30.25, 111), focal 242 in both clients",
+  "measure": "mean ground colour of the box (430,480)-(560,520) at 1280x720",
+  "evening": [
+   {
+    "hour": "ref=17.183 kuluu=17.177 match",
+    "ref_ground": [
+     44.9,
+     36.1,
+     31.9
+    ],
+    "kuluu_ground": [
+     45.0,
+     36.2,
+     31.8
+    ]
+   },
+   {
+    "hour": "ref=17.267 kuluu=17.26 match",
+    "ref_ground": [
+     58.2,
+     42.9,
+     41.6
+    ],
+    "kuluu_ground": [
+     58.2,
+     42.9,
+     41.5
+    ]
+   }
+  ],
+  "morning_before": [
+   {
+    "hour": "ref=6.933 kuluu=6.94 match",
+    "ref_ground": [
+     57.9,
+     42.9,
+     41.6
+    ],
+    "kuluu_ground": [
+     58.0,
+     42.9,
+     41.5
+    ]
+   }
+  ],
+  "morning": [
+   {
+    "hour": "ref=7.067 kuluu=7.074 match",
+    "ref_ground": [
+     58.3,
+     42.9,
+     41.6
+    ],
+    "kuluu_ground": [
+     58.4,
+     42.9,
+     41.5
+    ]
+   },
+   {
+    "hour": "ref=7.1 kuluu=7.105 match",
+    "ref_ground": [
+     45.0,
+     36.0,
+     31.7
+    ],
+    "kuluu_ground": [
+     45.1,
+     36.1,
+     31.6
+    ]
+   }
+  ],
+  "result": "Both clients step in the same sample: evening after 17:11 and by the frame taken just after 17:16, morning between 7:04 and 7:07. Earlier Kuluu builds stepped between 6:46 and 6:49 in the morning."
+ },
+ "dawn_291": {
+  "weather": "suny",
+  "samples": [
+   {
+    "hour": "ref=2.9 kuluu=2.898 match",
+    "ref_ground": [
+     48.8,
+     56.3,
+     56.0
+    ],
+    "kuluu_ground": [
+     51.3,
+     59.6,
+     58.8
+    ]
+   },
+   {
+    "hour": "ref=3.517 kuluu=3.51 match",
+    "ref_ground": [
+     56.2,
+     64.0,
+     58.3
+    ],
+    "kuluu_ground": [
+     59.3,
+     67.6,
+     61.4
+    ]
+   },
+   {
+    "hour": "ref=4.05 kuluu=4.044 match",
+    "ref_ground": [
+     61.4,
+     67.6,
+     55.0
+    ],
+    "kuluu_ground": [
+     64.6,
+     71.2,
+     57.5
+    ]
+   }
+  ],
+  "result": "Both clients brighten alike from 02:54 to 04:03. Kuluu is about 5 percent brighter in every sample, before the sun light starts as well, so the offset does not come from the blend."
+ }
+}

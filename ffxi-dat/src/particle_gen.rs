@@ -509,6 +509,22 @@ impl PositionVariance {
     }
 }
 
+/// How sec2 0x4E / 0x4F choose a point of their list.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PointPick {
+    /// 0x4E: a random point for each element.
+    Random,
+    /// 0x4F: the generator's emission counter modulo the point count.
+    Counted,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PointSpawn {
+    pub list: [u8; 4],
+    pub pick: PointPick,
+    pub camera_frame: bool,
+}
+
 /// sec2 0x1F SphericalPositionVarianceFull: a spherical spawn spread whose ring azimuth is
 /// either a random draw or one of a fixed number of evenly spaced steps; the ring can be
 /// tilted, turned as a whole, and, with the camera flag, authored in the camera's frame
@@ -1245,17 +1261,9 @@ pub struct ParticleGeneratorDef {
     // and survives.
     pub random_velocity: Option<RandomVelocity>,
 
-    // sec2 0x4E FixedPointPositionVarianceSetup: [expectZero32, point list DAT id,
-    // expect32(0, 1)] — the point list whose points cycle as per-emitted-particle
-    // position offsets (research/xim ParticleInitializers.kt
-    // FixedPointPositionVarianceSetup). Retail's sec2 walk handles neither 0x4E nor 0x4F
-    // (research/XIClient CYyGenerator.cpp ElemGenerate), so the id is kept for
-    // reconstruction only.
-    pub fixed_point_position_variance: Option<[u8; 4]>,
-    // sec2 0x4F: the twin of 0x4E — xim maps both opcodes to the same class
-    // (research/xim ParticleGeneratorParser.kt sec2Handler); a second slot so a
-    // generator carrying both keeps both ids.
-    pub fixed_point_position_variance_2: Option<[u8; 4]>,
+    /// sec2 0x4E / 0x4F: each new element is offset by one point of a point list
+    /// (docs/point-list-spawn-observations-20261222.json).
+    pub point_spawn: Option<PointSpawn>,
 
     // sec2 0x53 ChildGeneratorSetup: [expectZero32, child generator DAT id] — xim maps
     // both 0x44 and 0x53 to the same class (research/xim ParticleGeneratorParser.kt
@@ -1521,8 +1529,8 @@ const SEC2_OPCODE_PARENT_ROTATE: u8 = 0x47;
 const SEC2_OPCODE_PARENT_COLOR: u8 = 0x48;
 const SEC2_OPCODE_PARENT_SCALE: u8 = 0x49;
 const SEC2_OPCODE_PARENT_TEX_COORD: u8 = 0x4A;
-const SEC2_OPCODE_FIXED_POINT_POSITION_VARIANCE: u8 = 0x4E;
-const SEC2_OPCODE_FIXED_POINT_POSITION_VARIANCE_2: u8 = 0x4F;
+const SEC2_OPCODE_POINT_SPAWN_RANDOM: u8 = 0x4E;
+const SEC2_OPCODE_POINT_SPAWN_COUNTED: u8 = 0x4F;
 const SEC2_OPCODE_VELOCITY_Y_TRACK: u8 = 0x51;
 const SEC2_OPCODE_CHILD_GENERATOR_2: u8 = 0x53;
 const SEC2_OPCODE_POINT_LIST_POSITION: u8 = 0x54;
@@ -1757,8 +1765,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) velocity_rotation_updater: bool,
     pub(crate) weather_weighted: bool,
     pub(crate) random_velocity: Option<RandomVelocity>,
-    pub(crate) fixed_point_position_variance: Option<[u8; 4]>,
-    pub(crate) fixed_point_position_variance_2: Option<[u8; 4]>,
+    pub(crate) point_spawn: Option<PointSpawn>,
     pub(crate) child_generator_2: Option<[u8; 4]>,
     pub(crate) specular_rot_z_track: Option<[u8; 4]>,
     pub(crate) specular_color_a_track: Option<[u8; 4]>,
@@ -1993,8 +2000,7 @@ impl ParticleGeneratorDef {
             velocity_rotation_updater: s.velocity_rotation_updater,
             weather_weighted: s.weather_weighted,
             random_velocity: s.random_velocity,
-            fixed_point_position_variance: s.fixed_point_position_variance,
-            fixed_point_position_variance_2: s.fixed_point_position_variance_2,
+            point_spawn: s.point_spawn,
             child_generator_2: s.child_generator_2,
             specular_rot_z_track: s.specular_rot_z_track,
             specular_color_a_track: s.specular_color_a_track,
@@ -2179,8 +2185,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut velocity_dampener_track = None;
     let mut velocity_dampener_curve = KeyFrameCurve::Linear;
     let mut random_velocity_block = None;
-    let mut fixed_point_position_variance = None;
-    let mut fixed_point_position_variance_2 = None;
+    let mut point_spawn = None;
     let mut foot_mark = false;
     let mut oscillation = false;
     let mut parent_position_copy = false;
@@ -2741,15 +2746,20 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     (cfg >> ALLOCATION_SHIFT) & ALLOCATION_MASK,
                 ));
             }
-            // research/xim ParticleInitializers.kt FixedPointPositionVarianceSetup: the
-            // point list a per-emitted-particle position offset cycles through.
-            SEC2_OPCODE_FIXED_POINT_POSITION_VARIANCE if payload + 12 <= body.len() => {
-                fixed_point_position_variance = track_id(body, payload + 4);
-            }
-            // research/xim ParticleGeneratorParser.kt sec2Handler: xim maps this opcode
-            // to the same FixedPointPositionVarianceSetup as 0x4E.
-            SEC2_OPCODE_FIXED_POINT_POSITION_VARIANCE_2 if payload + 12 <= body.len() => {
-                fixed_point_position_variance_2 = track_id(body, payload + 4);
+            // [zero, point list DAT id, flags]; flags bit 0 lays the point out in the camera's
+            // frame.
+            SEC2_OPCODE_POINT_SPAWN_RANDOM | SEC2_OPCODE_POINT_SPAWN_COUNTED
+                if payload + 12 <= body.len() =>
+            {
+                point_spawn = track_id(body, payload + 4).map(|list| PointSpawn {
+                    list,
+                    pick: if opcode == SEC2_OPCODE_POINT_SPAWN_RANDOM {
+                        PointPick::Random
+                    } else {
+                        PointPick::Counted
+                    },
+                    camera_frame: body[payload + 8] & 1 != 0,
+                });
             }
             // research/xim ParticleInitializers.kt OscillationAccelerationSetup (Z)
             // [acceleration, variance].
@@ -3426,8 +3436,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             velocity_rotation_updater,
             weather_weighted,
             random_velocity,
-            fixed_point_position_variance,
-            fixed_point_position_variance_2,
+            point_spawn,
             child_generator_2,
             specular_rot_z_track,
             specular_color_a_track,
@@ -6294,45 +6303,34 @@ mod tests {
         );
     }
 
-    // 0x4E FixedPointPositionVarianceSetup: [expectZero32, point list DAT id, expect32
-    // (0, 1)] (research/xim ParticleInitializers.kt FixedPointPositionVarianceSetup).
     #[test]
-    fn fixed_point_position_variance_reads_the_point_list_id() {
+    fn point_spawn_reads_the_list_the_pick_rule_and_the_camera_flag() {
         let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
-        let mut sec2 = setup.clone();
-        let mut payload = [0u8; 12];
-        payload[4..8].copy_from_slice(b"pts0");
-        payload[8..12].copy_from_slice(&1u32.to_le_bytes());
-        sec2.extend(op(0x4E, 4, &payload));
-        sec2.extend(op(OPCODE_END, 0, &[]));
-        let body = build(&sec2, 1, 1);
-        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
-        assert_eq!(def.fixed_point_position_variance, Some(*b"pts0"));
+        for (opcode, flags, pick, camera_frame) in [
+            (0x4E, 1u32, PointPick::Random, true),
+            (0x4F, 0u32, PointPick::Counted, false),
+        ] {
+            let mut sec2 = setup.clone();
+            let mut payload = [0u8; 12];
+            payload[4..8].copy_from_slice(b"pts0");
+            payload[8..12].copy_from_slice(&flags.to_le_bytes());
+            sec2.extend(op(opcode, 4, &payload));
+            sec2.extend(op(OPCODE_END, 0, &[]));
+            let body = build(&sec2, 1, 1);
+            let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+            assert_eq!(
+                def.point_spawn,
+                Some(PointSpawn {
+                    list: *b"pts0",
+                    pick,
+                    camera_frame
+                })
+            );
+        }
         let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
             .unwrap()
             .unwrap();
-        assert_eq!(plain.fixed_point_position_variance, None);
-    }
-
-    // 0x4F FixedPointPositionVarianceSetup: the twin of 0x4E — xim maps both opcodes to
-    // the same class (research/xim ParticleGeneratorParser.kt sec2Handler).
-    #[test]
-    fn fixed_point_position_variance_twin_reads_the_point_list_id() {
-        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
-        let mut sec2 = setup.clone();
-        let mut payload = [0u8; 12];
-        payload[4..8].copy_from_slice(b"pts1");
-        payload[8..12].copy_from_slice(&0u32.to_le_bytes());
-        sec2.extend(op(0x4F, 4, &payload));
-        sec2.extend(op(OPCODE_END, 0, &[]));
-        let body = build(&sec2, 1, 1);
-        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
-        assert_eq!(def.fixed_point_position_variance_2, Some(*b"pts1"));
-        assert_eq!(def.fixed_point_position_variance, None);
-        let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
-            .unwrap()
-            .unwrap();
-        assert_eq!(plain.fixed_point_position_variance_2, None);
+        assert_eq!(plain.point_spawn, None);
     }
 
     // 0x53 ChildGeneratorSetup: the 0x44 shape — xim maps both opcodes to the same class

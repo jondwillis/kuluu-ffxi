@@ -885,7 +885,10 @@ mod tests {
 
     fn snap_progression() -> kuluu_snapshot::ProgressionValues {
         kuluu_snapshot::ProgressionValues {
-            merit: Some(MeritValues::default()),
+            merit: Some(MeritValues {
+                can_use_merit: true,
+                ..Default::default()
+            }),
             job_points: Some(JobPointValues::default()),
             ..Default::default()
         }
@@ -901,7 +904,8 @@ mod tests {
             limit_points: 0,
             merit_points: 30,
             max_merit_points: 30,
-            limit_mode: false,
+            can_use_merit: true,
+            ..Default::default()
         });
         let mut jobs = vec![JobPointBalance::default(); 24];
         jobs[1].job_points = 500;
@@ -1251,12 +1255,28 @@ mod tests {
         assert_eq!(panel.description[0], "Max HP");
     }
 
+    /// docs/status-gates-and-job-line-colour-paired-implement-1462-w38-20261222.json.
     #[test]
-    fn pages_follow_the_received_balances() {
+    fn merits_follow_the_merit_word_and_job_points_the_main_level() {
         let mut snap = SceneSnapshot::default();
         assert!(!merit_points_open(&snap) && !job_points_open(&snap));
         snap.progression = snap_progression();
-        assert!(merit_points_open(&snap) && job_points_open(&snap));
+        for (main_level, can_use_merit, job_points) in [
+            (21, false, false),
+            (75, true, false),
+            (99, true, true),
+            (99, false, true),
+        ] {
+            snap.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+                main_job: 1,
+                main_level,
+                sub_job: 3,
+                sub_level: main_level / 2,
+            });
+            snap.progression.merit.as_mut().unwrap().can_use_merit = can_use_merit;
+            assert_eq!(merit_points_open(&snap), can_use_merit, "{main_level}");
+            assert_eq!(job_points_open(&snap), job_points, "{main_level}");
+        }
     }
 
     #[test]

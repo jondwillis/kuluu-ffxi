@@ -1,0 +1,67 @@
+{
+ "schema": "paired-observations",
+ "observer": "implement-1462-w41",
+ "date": "2026-12-22",
+ "beads": ["kuluu-next-0v2r.10", "kuluu-next-f6s0.24.27", "kuluu-next-f6s0.24.28", "kuluu-next-uohs", "kuluu-next-1yjl.95"],
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "kuluu_source": "9168ff50e",
+  "kuluu_sha256_prefix": "26c1b07d3c4b5be6",
+  "settings": "baseline profile both; 15 FPS launches, no timing evidence; focal 350 matched",
+  "server": "xi-trial (shared), Surveyfivr (reference) and Surveyfivn (Kuluu), accounts sv5ref1114 and sv5nat1114"
+ },
+ "linkshell_zone_in": {
+  "fixture": "Both hold linkshell item 513 'Surveyls' in bag slot 9 with identical extdata (colour 0xF777). The pearl is not the cause.",
+  "observed": [
+   "Login in zone 231: both clients print the two lines once, chat mode 205.",
+   "Later zone changes (230, 231, Mog House, same-zone !pos reload): the reference prints nothing; Kuluu prints both lines again each time.",
+   "linkshells.message changed between zones (then restored): the reference still prints nothing at zone-in; Kuluu prints the new text.",
+   "/lsmes prints both lines in both clients.",
+   "Reference draws mode 205 in the Linkshell 1 colour, the same as a /l line in the same frame. Kuluu draws it in the pale log yellow.",
+   "Reference indents the message line under the header by two characters. Kuluu does not."
+  ],
+  "cause": {
+   "colour": "kuluu-render-windows/src/hud/chat_panel.rs game_message_color has no arm for mode 205 or 217, so the line takes LOG_TEXT_COLOR.",
+   "repeat": "kuluu-session handle_sub_packet queues c2s 0x0E1 for each s2c 0x0E0 on every zone-in and prints every answer. Whether the reference sends 0x0E1 at a zone change and drops the answer is not observed."
+  },
+  "fix": {
+   "colour": "Draw mode 205 as the Linkshell chat channel and 217 as Linkshell2, including any Font Colors edit of those rows. 217 is inferred from the LS2 channel; it was not observed here.",
+   "repeat": "Keep the equipped (index, slot) asked for across zone changes for the whole session. Ask at login and when the shell changes (index 0 clears the memory); /lsmes is unchanged.",
+   "tests": [
+    "game message mode 205 takes LINKSHELL1_TEXT_COLOR and 217 takes LINKSHELL2_TEXT_COLOR",
+    "a second s2c 0x0E0 with the same index and slot after a zone change queues no request",
+    "0x0E0 with index 0 then the same index again queues a request"
+   ]
+  },
+  "frames": "artifacts/implement-1462-w41/ls/{login,zone230-changed,colour}_{ref,kuluu}.png"
+ },
+ "mog_house_moogle_shadow": {
+  "observed": [
+   "Mog House 1F, players at (2.2,0,-1) facing north, Moogle at (0,1.5) clear of both: Kuluu draws a dark blob under the Moogle; the reference floor is clean.",
+   "Outdoors the reference draws a blob under Explorer Moogle (model 981), Greeter Moogle (2419), Festive and Ancestry Moogle (model 82), so the model is not exempt.",
+   "Reference actor flag word +0x120 differs between the Mog House Moogle and an outdoor NPC only in bit 0x100000. Setting it on the outdoor NPC and clearing it on the Moogle changes neither frame.",
+   "Model 82 outdoors: the reference blob is about twice as wide as Kuluu's."
+  ],
+  "rule": "The reference draws no ground blob under the Moogle inside a Mog House. Only this NPC was observed there; visitors and the Symphonic Curator were not.",
+  "kuluu_rule": "character_shadow.rs update_character_shadows blobs every non-self, non-roster actor with a drawn body; it has no Mog House condition.",
+  "fix": {
+   "location": "kuluu-render-world/src/character_shadow.rs update_character_shadows: while the published scene is a Mog House, skip the blob and flat quad for NPC actors. The player silhouette stays.",
+   "tests": ["NPC actor in a Mog House scene adds no blob or quad", "the same actor outside adds one", "the player silhouette is unchanged in a Mog House"]
+  },
+  "frames": "artifacts/implement-1462-w41/mh/{aside2,anc82,explorer,port82}_{ref,kuluu}.png and aside3_bit20clear_ref.png"
+ },
+ "macro_and_chat_non_ascii": {
+  "observed": [
+   "Reference macro editor, line '/s cafe-acute+CJK' typed by SDL text events: stored 2F 73 20 63 61 66 85 C8 2B 3F 3F; Ctrl+5 sends a say line with no error.",
+   "Macro lines written into mcr.dat with 85 C8 alone, '??' alone, 81 48 alone and 85 C8 with '??': each sends, none prints a command error.",
+   "The chat line with the same texts also sends with no error.",
+   "Kuluu receives the reference's accent as two U+FFFD.",
+   "Kuluu '/s cafe-acute+CJK' reaches the reference as Shift-JIS garbage (UTF-8 bytes on the wire)."
+  ],
+  "rule": "Neither an accented Latin letter nor CJK text causes a command error. The 2026-12-01 command error did not reproduce by any of three routes.",
+  "codec": "Latin accent: 0x85 then Latin-1 byte minus 0x21. CJK typed in the English client: one '?' per character. 81 48: full-width question mark.",
+  "frames": "artifacts/implement-1462-w41/macro/{chatlines_ref,edit3_ref,menu4_ref}.png and saved_lines.txt"
+ },
+ "restoration": "linkshells row 5 message and messagetime restored by UPDATE and compared equal; reference USER/11 mcr files restored after exit (sha1 equal); both characters left in zone 231 at their starting position."
+}

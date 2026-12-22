@@ -23593,7 +23593,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "chat: Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, still ON after off, OFF under team 5 (synthetic provider, not LSB-produced behaviour)",
+       "ref": "chat: Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, OFF after off, literal under team 5 (synthetic provider, not LSB-produced behaviour)",
        "status": "different"
       },
       {
@@ -25870,7 +25870,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "chat: Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, still ON after off, OFF under team 5 (synthetic provider, not LSB-produced behaviour)",
+       "ref": "chat: Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, OFF after off, literal under team 5 (synthetic provider, not LSB-produced behaviour)",
        "status": "different"
       },
       {

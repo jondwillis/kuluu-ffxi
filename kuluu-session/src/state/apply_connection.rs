@@ -67,7 +67,8 @@ impl SessionState {
                     clears_status && self.received_self_server_status.take().is_some();
                 let mode_receipts_cleared = clears_status && self.clear_magic_mode_receipts();
                 let recasts_cleared = clears_status && self.clear_spell_recasts();
-                let effects_cleared = clears_status && self.clear_self_effect_receipt();
+                let effects_cleared = clears_status
+                    && (self.clear_self_effect_receipt() | self.clear_party_status_effects());
                 let conquest_cleared = if clears_status {
                     self.conquest_world.take().is_some() | self.conquest_points.take().is_some()
                 } else {
@@ -146,6 +147,7 @@ impl SessionState {
                 self.entity_index.clear();
                 self.entities.clear();
                 self.party.clear();
+                self.clear_party_status_effects();
                 self.self_vitals_ready = false;
                 self.zone_generation = self.zone_generation.wrapping_add(1);
 
@@ -206,7 +208,8 @@ impl SessionState {
                 let learned_cleared = self.clear_learned_receipts();
                 let mode_receipts_cleared = self.clear_magic_mode_receipts();
                 let recasts_cleared = self.clear_spell_recasts();
-                let effects_cleared = self.clear_self_effect_receipt();
+                let effects_cleared =
+                    self.clear_self_effect_receipt() | self.clear_party_status_effects();
                 let changed = learned_cleared
                     || mode_receipts_cleared
                     || recasts_cleared
@@ -1016,7 +1019,13 @@ impl SessionState {
                         });
                     }
                 }
-                invitation_answered || before != self.party
+                let effects_before = self.party_status_effects.len();
+                let party = &self.party;
+                self.party_status_effects
+                    .retain(|effects| party.iter().any(|m| m.id == effects.id));
+                invitation_answered
+                    || before != self.party
+                    || effects_before != self.party_status_effects.len()
             }
             AgentEvent::PartyMemberUpdated { member } => {
                 let readiness_changed = !self.self_vitals_ready
@@ -1077,6 +1086,11 @@ impl SessionState {
                     self.party.push(member.clone());
                     true
                 }
+            }
+            AgentEvent::PartyStatusEffectsUpdated { members } => {
+                let changed = self.party_status_effects != *members;
+                self.party_status_effects = members.clone();
+                changed
             }
             AgentEvent::LinkshellMessage { message } => {
                 if message.is_result() {
@@ -1353,7 +1367,8 @@ fn linkshell_message_log_mode(slot: u8) -> u8 {
 }
 
 /// The two linkshell message lines: the header with the equipped slot, shell
-/// name and poster, then the message with its post time in local time.
+/// name and poster, then the message, two spaces in, with its post time in
+/// local time.
 fn linkshell_message_lines(message: &ffxi_proto::decode::LinkshellMessage) -> [String; 2] {
     use chrono::{Datelike, TimeZone, Timelike};
     let when = chrono::Local
@@ -1379,6 +1394,6 @@ fn linkshell_message_lines(message: &ffxi_proto::decode::LinkshellMessage) -> [S
             message.shell.as_deref().unwrap_or_default(),
             message.poster
         ),
-        format!("{}{}", message.message, stamp),
+        format!("  {}{}", message.message, stamp),
     ]
 }

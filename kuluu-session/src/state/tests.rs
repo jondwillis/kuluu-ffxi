@@ -730,6 +730,50 @@ fn party_member(id: u32, name: &str, hp: u32) -> PartyMember {
 }
 
 #[test]
+fn party_status_effects_replace_and_clear_with_membership_and_zone() {
+    let effects = |ids: &[u32]| AgentEvent::PartyStatusEffectsUpdated {
+        members: ids
+            .iter()
+            .map(|&id| kuluu_snapshot::PartyStatusEffects {
+                id,
+                icons: vec![40],
+            })
+            .collect(),
+    };
+    let mut s = SessionState {
+        char_id: Some(42),
+        party: vec![
+            party_member(42, "Cleanup", 1500),
+            party_member(43, "Readability", 900),
+            party_member(44, "Scope", 900),
+        ],
+        ..Default::default()
+    };
+    assert!(s.apply_event(&effects(&[43, 44])));
+    assert!(!s.apply_event(&effects(&[43, 44])));
+    assert_eq!(s.party_status_effects.len(), 2);
+
+    let entry = |unique_no| ffxi_proto::decode::GroupTblEntry {
+        unique_no,
+        act_index: 1,
+        party_no: 0,
+        is_party_leader: false,
+        is_alliance_leader: false,
+        zone_no: 230,
+    };
+    assert!(s.apply_event(&AgentEvent::PartyTableReset {
+        members: vec![entry(42), entry(43)],
+    }));
+    assert_eq!(s.party_status_effects.len(), 1);
+    assert_eq!(s.party_status_effects[0].id, 43);
+
+    s.apply_event(&AgentEvent::Disconnected {
+        reason: String::new(),
+    });
+    assert!(s.party_status_effects.is_empty());
+}
+
+#[test]
 fn empty_party_roster_clears_membership_without_losing_self_stats() {
     let mut s = SessionState {
         char_id: Some(42),
@@ -3398,6 +3442,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::RequestEmoteList { .. } => (),
         AgentCommand::RequestMapMarkers => (),
         AgentCommand::RollDice { .. } => (),
+        AgentCommand::Volunteer { .. } => (),
         AgentCommand::ReturnToHomePoint { .. } => (),
         AgentCommand::SetFps { .. } => (),
         AgentCommand::Follow { .. } => (),
@@ -3588,6 +3633,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ShopSellAppraisal { .. } => (),
         AgentEvent::ShopClosed { .. } => (),
         AgentEvent::StatusIconsUpdated { .. } => (),
+        AgentEvent::PartyStatusEffectsUpdated { .. } => (),
         AgentEvent::AbilityRecastsUpdated { .. } => (),
         AgentEvent::JobInfoUpdated { .. } => (),
         AgentEvent::MonstrosityRecordReceived { .. } => (),
@@ -3735,7 +3781,8 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::MapMarkerRemoved { .. } => (),
         AgentEvent::MapClosed
         | AgentEvent::EventActorPlaced { .. }
-        | AgentEvent::EventActorModel { .. } => (),
+        | AgentEvent::EventActorModel { .. }
+        | AgentEvent::SelfConflictUpdated { .. } => (),
     }
 }
 
@@ -7626,7 +7673,7 @@ fn linkshell_message_renders_the_two_lines_with_the_local_post_time() {
     }));
     assert_eq!(s.chat.len(), 2);
     assert_eq!(s.chat[0].text, "[1]< Surveyls: Surveyref >");
-    assert_eq!(s.chat[1].text, "Survey message (2026, Nov. 12 23:46:28)");
+    assert_eq!(s.chat[1].text, "  Survey message (2026, Nov. 12 23:46:28)");
     for line in &s.chat {
         assert_eq!(
             line.channel,
@@ -7645,7 +7692,7 @@ fn linkshell_message_renders_the_two_lines_with_the_local_post_time() {
     };
     assert!(s.apply_event(&AgentEvent::LinkshellMessage { message: second }));
     assert_eq!(s.chat[2].text, "[2]< Surveyl2: Surveysixr >");
-    assert_eq!(s.chat[3].text, "Second message (2026, Nov. 12 23:46:28)");
+    assert_eq!(s.chat[3].text, "  Second message (2026, Nov. 12 23:46:28)");
     for line in &s.chat[2..] {
         assert_eq!(
             line.channel,

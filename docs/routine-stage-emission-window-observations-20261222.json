@@ -22,5 +22,9 @@
  "reference_observation": "brd_ element ages and instances: ahm0 has two live instances (the child of two ahy0 bursts); fl02 (duration 10, period 5) holds 2 bursts; fl01 (duration 6, period 2) 3; dst1 (duration 3, period 2) 2; aur1 (duration 40, period 20, two per burst) 4 elements 20 frames apart.",
  "kuluu_before": "ahm0 had one instance and ahy0 a live maximum of 1.",
  "contract": "A scheduled stage outside an item task graph uses the ordinary countdown with its authored duration as the emission window, end exclusive against the pre-update age. The item task graph window keeps one extra clock unit (docs/item-use-pie-generator-window-observations.json).",
- "exclusions": "Rate-tracked generators outside item task graphs, singleton, batched, continuous, auto-run, nonzero source clock and unknown resource ancestry keep the legacy clock."
+ "exclusions": "Rate-tracked generators outside item task graphs, singleton, batched, continuous, auto-run, nonzero source clock and unknown resource ancestry keep the legacy clock.",
+ "tick_boundary": {
+  "observation": "eis4/ge42 (ROM/0/0.DAT, stage duration 50, period 10, three per burst): the reference holds at most 15 elements (5 bursts) on Cure II and Protect III casts; Kuluu at cc8a9dd13 held 18 (6 bursts). The reference ages in whole 2-frame ticks at 30 fps, so the burst due at frame 50 is at the exclusive end.",
+  "contract": "A burst is judged at the reference tick boundary at or before the frame it is due, whatever fraction of a frame the client steps."
+ }
 }

@@ -366,8 +366,17 @@ mod progression_tests {
         stack.push(MenuKind::Status);
         stack.current_mut().unwrap().cursor = row;
         let mut scene = SceneState::default();
-        scene.snapshot.progression.merit = Some(Default::default());
+        scene.snapshot.progression.merit = Some(kuluu_snapshot::MeritValues {
+            can_use_merit: true,
+            ..Default::default()
+        });
         scene.snapshot.progression.job_points = Some(Default::default());
+        scene.snapshot.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+            main_job: 1,
+            main_level: 99,
+            sub_job: 0,
+            sub_level: 0,
+        });
         let mut page = StatusPageOpen::None;
         let bindings = kuluu_render::keybinds::presets::compact1();
         status_menu_key(

@@ -21,7 +21,8 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 
 use ffxi_dat::particle_gen::{
-    KeyFrameTrack, ParticleBillboard, ParticleGeneratorDef, ParticleMeshKind, TransformSlot,
+    KeyFrameTrack, ParticleBillboard, ParticleGeneratorDef, ParticleMeshKind, PointPick,
+    TransformSlot,
 };
 use ffxi_dat::sprite_sheet::ParticleSpriteSheet;
 use ffxi_dat::ChunkKind;
@@ -674,6 +675,8 @@ struct GeneratorTracks {
         std::sync::Arc<ffxi_dat::vehicle::Spline>,
         Option<KeyFrameTrack>,
     )>,
+    // The points sec2 0x4E / 0x4F spawn elements on (`with_point_spawn`).
+    spawn_points: Option<std::sync::Arc<[[f32; 3]]>>,
     // sec2 0x24..0x26 rotation tracks, armed per axis by sec3 0x12..0x14: each frame the
     // sample at life progress replaces that rotation axis outright.
     rotation: [Option<KeyFrameTrack>; 3],
@@ -724,6 +727,7 @@ impl GeneratorTracks {
             })
         };
         GeneratorTracks {
+            spawn_points: None,
             weights: std::array::from_fn(|i| {
                 def.weight_updaters[i]
                     .then(|| {
@@ -774,6 +778,31 @@ impl GeneratorTracks {
             emission_rate: resolve(def.emission_rate_track),
         }
     }
+
+    // The list often ships only in the global effect DAT (Clarion Call's `sann` is in
+    // ROM/0/0.DAT), so `shared` is that tier even where the keyframes resolve without it.
+    fn with_point_spawn(
+        mut self,
+        def: &ParticleGeneratorDef,
+        def_dir: [u8; 4],
+        assets: &ActionAssets,
+        shared: Option<&ActionAssets>,
+    ) -> Self {
+        self.spawn_points = def.point_spawn.and_then(|spawn| {
+            let tiers = std::iter::once(assets).chain(shared);
+            tiers
+                .clone()
+                .find_map(|tier| tier.point_sets.get(&(def_dir, spawn.list)))
+                .or_else(|| {
+                    tiers
+                        .clone()
+                        .find_map(|tier| tier.point_sets_by_name.get(&spawn.list))
+                })
+                .filter(|points| !points.is_empty())
+                .cloned()
+        });
+        self
+    }
 }
 
 #[derive(Clone)]
@@ -808,11 +837,25 @@ enum ChildPayload {
 // marks a sec4 0x01 binding — one burst when the parent particle dies (research/xim
 // ParticleExpirationHandlers.kt EmitChildHandler). `children` are this def's own bindings,
 // resolved recursively.
+/// The frame a child generator's elements sit in, by the parent op that binds it
+/// (docs/point-list-spawn-observations-20261222.json, child_frames).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum ChildPlacement {
+    /// sec2 0x44 and the sec4 expiry child: the parent generator's frame.
+    #[default]
+    Generator,
+    /// sec2 0x53 with sec3 0x33: the parent element's rotation inside its own frame.
+    Element,
+    /// sec2 0x6A with sec3 0x46: the parent element's rotation inside the camera's frame.
+    ElementInView,
+}
+
 #[derive(Clone)]
 struct ChildFactory {
     // The bound generator's name — the trace and diagnostics need it.
     name: [u8; 4],
     on_expiry: bool,
+    placement: ChildPlacement,
     payload: ChildPayload,
     children: Vec<ChildFactory>,
 }
@@ -927,6 +970,7 @@ struct LiveGenerator {
     // The anchor particle's state at the last sync; refreshed every frame while `parent` is
     // Some. None for top-level generators.
     anchor: Option<AnchorState>,
+    child_placement: ChildPlacement,
     // This def's child bindings, resolved at spawn (research/xim ParticleInitializers.kt
     // ChildGeneratorSetup + sec4 EmitChildHandler).
     child_factories: Vec<ChildFactory>,
@@ -1094,6 +1138,8 @@ impl OrdinaryEmission {
 // The window is checked against the pre-update age, and its end is exclusive. The countdown
 // drains only while strictly negative. Each update's drain also stops when a budget, which
 // starts at the full window and loses one period per burst, reaches the pre-update age.
+// The reference ages in whole ticks, so a burst due on the window's last frame is judged at the
+// tick boundary at or before it. A fractional frame step would add a burst there.
 fn advance_ordinary_emission(g: &mut LiveGenerator, pre_age: f32, frames: f32) {
     let window = g.emit_window_frames;
     if g.stopped || pre_age >= window {
@@ -1105,16 +1151,20 @@ fn advance_ordinary_emission(g: &mut LiveGenerator, pre_age: f32, frames: f32) {
         return;
     };
     clock.sample_rate((pre_age / window).min(1.0));
+    let tick = frames.round().clamp(1.0, ORDINARY_COUNTDOWN_CAP_FRAMES);
+    let mut due = pre_age + clock.countdown;
     clock.countdown -= frames.min(ORDINARY_COUNTDOWN_CAP_FRAMES);
     let mut budget = window;
     while clock.countdown < 0.0 {
         // A culled update skips its bursts but still advances the countdown and budget.
-        if !g.emit_culled {
+        let reference_age = (due.round() / tick).floor() * tick;
+        if !g.emit_culled && reference_age < window {
             for _ in 0..=clock.count {
                 emit_ordinary(g);
             }
         }
         clock.countdown += clock.period;
+        due += clock.period;
         budget -= clock.period;
         if budget <= pre_age {
             break;
@@ -1211,6 +1261,7 @@ impl LiveGenerator {
             bounds_half_extent: Vec3::ZERO,
             parent: None,
             anchor: None,
+            child_placement: ChildPlacement::Generator,
             child_factories: Vec::new(),
             next_particle_id: 0,
             dead_child_gens: Vec::new(),
@@ -1319,6 +1370,8 @@ struct Particle {
     // ProgressValueUpdater — initialValueOverride is set only while null), so it must not
     // drift with the 0x12 growth.
     scale_seed: Vec2,
+    /// The spawn angles that seed the rotation tracks.
+    rotation_seed: Vec3,
     // The 0x12 scale rate (x/y); zero while the generator's sec3 0x08 scale updater is off
     // (research/xim ParticleUpdaters.kt ScaleUpdater is the only integrator).
     scale_vel: Vec2,
@@ -2642,7 +2695,12 @@ pub fn spawn_particle_generators(
             start_stage: Some(message.id),
             ..LiveGenerator::new(
                 def,
-                GeneratorTracks::resolve(&def, def_dir, assets, None),
+                GeneratorTracks::resolve(&def, def_dir, assets, None).with_point_spawn(
+                    &def,
+                    def_dir,
+                    assets,
+                    global.as_ref().map(|g| &g.assets),
+                ),
                 template,
                 sprite_frames,
                 draw_path,
@@ -2699,7 +2757,8 @@ pub fn spawn_particle_generators(
             linked.setup_position = Vec3::from_array(linked_def.base_position);
             linked.orientation = particle_orientation(&linked_def);
             // .agents/skills/retail-observe/references/2026-10-04-immediate-generator-bindings.md Supported rule.
-            linked.tracks = GeneratorTracks::resolve(&linked_def, dir, assets, None);
+            linked.tracks = GeneratorTracks::resolve(&linked_def, dir, assets, None)
+                .with_point_spawn(&linked_def, dir, assets, global.as_ref().map(|g| &g.assets));
             linked.child_factories = resolve_child_factories(
                 &linked_def,
                 assets,
@@ -3282,7 +3341,12 @@ fn spawn_zone_generator(
         }),
         ..LiveGenerator::new(
             def,
-            GeneratorTracks::resolve(&def, opts.directory, assets, global),
+            GeneratorTracks::resolve(&def, opts.directory, assets, global).with_point_spawn(
+                &def,
+                opts.directory,
+                assets,
+                global,
+            ),
             template,
             sprite_frames,
             draw_path,
@@ -3313,6 +3377,21 @@ fn particle_orientation(def: &ParticleGeneratorDef) -> Option<Quat> {
     Some(Quat::from_euler(EulerRot::XYZ, r[0], r[1], r[2]))
 }
 
+// A rotation track's keys are half turns, and the angle the element spawned with replaces key 0
+// (FFXiMain.dll 30261102_0, seed store 0x10052B70 and sampler 0x1003DE80;
+// docs/point-list-spawn-observations-20261222.json, rotation_track).
+fn rotation_track_angle(track: &KeyFrameTrack, progress: f32, seed: f32) -> f32 {
+    use std::f32::consts::{PI, TAU};
+    let angle = (track.sample_from(progress, Some(seed / PI)) % 2.0) * PI;
+    if angle > PI {
+        angle - TAU
+    } else if angle < -PI {
+        angle + TAU
+    } else {
+        angle
+    }
+}
+
 // The live orientation of a fixed-orientation particle: its 0x09 seed plus whatever the spin
 // has added, in the same Euler order `particle_orientation` seeds with.
 fn particle_rotation(p: &Particle, moon_phase_sprite: bool) -> Quat {
@@ -3322,9 +3401,9 @@ fn particle_rotation(p: &Particle, moon_phase_sprite: bool) -> Quat {
         p.rotation.y
     };
     // The phase-sheet updater sets screen roll as well as selecting the frame.
-    // Clockwise in the viewport is negative Z in the Bevy camera basis.
+    // Clockwise in the viewport is positive Z in the DAT frame, whose Y points down.
     let z = if moon_phase_sprite {
-        -std::f32::consts::FRAC_PI_2
+        std::f32::consts::FRAC_PI_2
     } else {
         p.rotation.z
     };
@@ -3542,8 +3621,11 @@ pub fn tick_particle_simulator(
     let frames = time.delta_secs() * ROUTINE_FPS;
     // research/xim Particle.kt update — children read the parent's state before anything ages.
     anchor_children(&mut sim);
+    place_transform_children(&mut sim);
     advance_simulator(&mut sim, frames);
     detach_expired_parent_children(&mut sim);
+    // The drawn frame is the one the parent's update left behind.
+    place_transform_children(&mut sim);
     remove_dead_generators(&mut sim, &mut commands, std::collections::BTreeSet::new());
     instantiate_child_generators(
         &mut sim,
@@ -3695,6 +3777,62 @@ fn anchor_children(sim: &mut ParticleSimulator) {
     }
     for gi in orphans {
         detach_child(sim.generators.get_mut(gi));
+    }
+}
+
+// The frame a 0x53 or 0x6A child takes from its parent element: the element's world point, its
+// rotation, and its scale as the position fit. The child's own attach record is not read.
+// Reference census, Shell III and Blaze Spikes at two caster headings: the drawn child elements
+// spin and grow with the parent (docs/point-list-spawn-observations-20261222.json, child_frames).
+fn parent_element_frame(
+    parent: &LiveGenerator,
+    p: &Particle,
+    placement: ChildPlacement,
+    child_basis: Vec3,
+    clock: &CelestialClock,
+) -> AttachFrame {
+    let draw = particle_draw(parent, p, clock);
+    let scale_z = depth_scale(parent, is_axial_camera_billboard(parent), &draw);
+    let frame = particle_frame(parent, p);
+    let spin = Mat3::from_quat(particle_rotation(p, parent.def.moon_phase_sprite));
+    // The camera's axes are the view's own, so only the parent's frame needs its basis undone.
+    let outer = if placement == ChildPlacement::ElementInView {
+        Mat3::from_quat(parent.cam_view)
+    } else {
+        Mat3::from_quat(parent.actor_rot * frame.rotation) * Mat3::from_diagonal(parent.vel_basis)
+    };
+    AttachFrame {
+        translation: particle_world(parent, p),
+        rotation: Quat::from_mat3(&(outer * spin * Mat3::from_diagonal(child_basis))),
+        position_fit: parent.position_fit * draw.scale.extend(scale_z),
+        model_fit: frame.model_fit,
+    }
+}
+
+// Runs in index order: a parent is always pushed before its children, so a nested child reads a
+// frame that is already current.
+fn place_transform_children(sim: &mut ParticleSimulator) {
+    for i in 0..sim.generators.len() {
+        let g = &sim.generators[i];
+        if g.child_placement == ChildPlacement::Generator {
+            continue;
+        }
+        let Some((parent, id)) = g.parent else {
+            continue;
+        };
+        let frame = sim.generators.get(parent).and_then(|parent| {
+            let p = parent.particles.iter().find(|p| p.id == id)?;
+            Some(parent_element_frame(
+                parent,
+                p,
+                g.child_placement,
+                g.vel_basis,
+                &sim.clock,
+            ))
+        });
+        if let Some(frame) = frame {
+            sim.generators[i].place_in(&frame);
+        }
     }
 }
 
@@ -3881,6 +4019,7 @@ fn instantiate_child_generators(
         };
         // Clone the factory's payload out before pushing: the push shifts every index.
         let children = f.children.clone();
+        let placement = f.placement;
         // A child's field answers to the generator holding its factory, so a dampen on that generator
         // takes the haze with the rest of the effect instead of only its particles.
         let factory_origin = sim.generators[r.factory_owner].origin_routine;
@@ -4004,6 +4143,7 @@ fn instantiate_child_generators(
                 let mut child = LiveGenerator {
                     emit_window_frames: r.window,
                     parent: r.owner,
+                    child_placement: placement,
                     anchor: r.anchor,
                     child_label: Some(d.label),
                     child_factories: children,
@@ -4062,11 +4202,11 @@ fn resolve_child_bindings(
     // (id, on_expiry): the sec2 per-particle bindings in authored order, then the sec4 expiry
     // binding.
     let mut out = Vec::new();
-    for (id_opt, on_expiry) in [
-        (def.child_generator, false),
-        (def.child_generator_2, false),
-        (def.child_generator_3, false),
-        (def.emit_child_id, true),
+    for (id_opt, on_expiry, placement) in [
+        (def.child_generator, false, ChildPlacement::Generator),
+        (def.child_generator_2, false, ChildPlacement::Element),
+        (def.child_generator_3, false, ChildPlacement::ElementInView),
+        (def.emit_child_id, true, ChildPlacement::Generator),
     ] {
         let Some(id) = id_opt else { continue };
         // research/xim ParticleInitializers.kt ChildGeneratorSetup — the 0x44 family stays in
@@ -4092,6 +4232,7 @@ fn resolve_child_bindings(
                     out.push(ChildFactory {
                         name: id,
                         on_expiry,
+                        placement,
                         payload: ChildPayload::Sound {
                             se_id,
                             near: sound.near,
@@ -4117,6 +4258,7 @@ fn resolve_child_bindings(
                     out.push(ChildFactory {
                         name: id,
                         on_expiry,
+                        placement,
                         payload: ChildPayload::Distortion {
                             haze_offset: dist.haze_offset,
                             life_frames: dist.max_life_frames,
@@ -4157,6 +4299,7 @@ fn resolve_child_bindings(
             out.push(ChildFactory {
                 name: id,
                 on_expiry,
+                placement,
                 payload: ChildPayload::Rumble {
                     envelope,
                     scale: child_def
@@ -4194,6 +4337,7 @@ fn resolve_child_bindings(
                 child_def, tier, global, child_dir, images, mats, visited,
             ),
             on_expiry,
+            placement,
             payload: ChildPayload::Draw(Box::new(ChildDraw {
                 label: ChunkLabel {
                     directory: child_dir,
@@ -4204,7 +4348,8 @@ fn resolve_child_bindings(
                 sprite_frames,
                 mat,
                 draw_path,
-                tracks: GeneratorTracks::resolve(child_def, child_dir, tier, None),
+                tracks: GeneratorTracks::resolve(child_def, child_dir, tier, None)
+                    .with_point_spawn(child_def, child_dir, tier, global),
             })),
         });
     }
@@ -4450,7 +4595,7 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         let progress = (p.age_frames / p.life_frames).clamp(0.0, 1.0);
         for (axis, track) in g.tracks.rotation.iter().enumerate() {
             if let Some(track) = track {
-                p.rotation[axis] = track.sample(progress);
+                p.rotation[axis] = rotation_track_angle(track, progress, p.rotation_seed[axis]);
             }
         }
         if g.def.rotation_updater {
@@ -4795,6 +4940,27 @@ fn initial_scale_velocity(
     (scale_vel, scale_z_vel)
 }
 
+// The sec2 0x4E / 0x4F offset of the next element, in the frame `Particle::pos` holds. A camera
+// frame point is turned by the camera and taken out of the attach frame, as the reference
+// cancels the element matrix (docs/point-list-spawn-observations-20261222.json).
+fn point_spawn_offset(g: &mut LiveGenerator) -> Vec3 {
+    let (Some(spawn), Some(points)) = (g.def.point_spawn, &g.tracks.spawn_points) else {
+        return Vec3::ZERO;
+    };
+    let index = match spawn.pick {
+        PointPick::Counted => g.elements_emitted as usize % points.len(),
+        PointPick::Random => {
+            ((next_unit(&mut g.emit_rng) * points.len() as f32) as usize).min(points.len() - 1)
+        }
+    };
+    let point = Vec3::from_array(points[index]);
+    if spawn.camera_frame {
+        g.frame_rot.inverse() * (g.actor_rot.inverse() * (g.cam_view * point))
+    } else {
+        point * g.vel_basis
+    }
+}
+
 fn emit(g: &mut LiveGenerator, life_frames: f32) {
     // A batched sheet element skips the 0x06 spread but keeps the 0x07 one (FFXiMain.dll
     // 30261102_0 ElemGenerate VA 0x10051EA4 and 0x10051F53); its sub-particles carry the rest.
@@ -4836,6 +5002,11 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
             offset
         };
     }
+    let point_offset = if batched {
+        Vec3::ZERO
+    } else {
+        point_spawn_offset(g)
+    };
     g.elements_emitted += 1;
     let mut pos = (g.setup_position + pos_local) * g.vel_basis;
     // 0x03 VelocityVarianceSetup: a uniform [-v, v] draw per axis on top of the 0x02 base
@@ -5019,6 +5190,9 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
             scale = a.scale;
         }
     }
+    // Every shipped 0x4E / 0x4F record follows the spread, velocity and parent-copy records, so
+    // the point moves the element after all of them and steers no velocity.
+    pos += point_offset;
     let id = g.next_particle_id;
     g.next_particle_id += 1;
     // research/xim ParticleInitializers.kt ChildGeneratorSetup — each
@@ -5041,6 +5215,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         rgb,
         color_transform,
         scale,
+        rotation_seed: rotation,
         scale_seed: scale,
         scale_vel,
         scale_z,
@@ -5233,14 +5408,6 @@ pub fn sync_particle_meshes(
             };
             g.emit_culled = cull.out_of_range(cam_pos.distance(emitter), zone_draw);
         }
-        // In the actor-local frame a billboard must cancel the parent's
-        // FFXI->Bevy basis: parent_rot * rot == cam_rot. Fixed-orientation
-        // meshes use their DAT rotation directly in the local frame.
-        let rot = match (g.orientation, g.actor_local) {
-            (Some(q), _) => q,
-            (None, true) => entity_xf.rotation().inverse() * cam_rot,
-            (None, false) => cam_rot,
-        };
         // The tracked get_mut marks the mesh Modified and forces a full GPU re-upload, so it
         // only runs when the rebuilt vertex output would differ from the last built mesh
         // (kuluu-b5nt).
@@ -5283,15 +5450,7 @@ pub fn sync_particle_meshes(
         // its children and timing stay intact. The reference draws a ring of this class only
         // through a screen-space pass (kuluu_render_gfx::distortion_ring), so its triangles go there. The
         // mesh class has no Kuluu pass yet; its Heat Wave draw logs show no draw for it at all.
-        // A camera-space mesh is built in view space: the camera turn and position drop out.
-        let view = if g.camera_space {
-            CameraView {
-                rot: Quat::IDENTITY,
-                pos: Vec3::ZERO,
-            }
-        } else {
-            CameraView { rot, pos: cam_pos }
-        };
+        let view = element_view(g, cam_rot, cam_pos);
         // The ring pass bypasses Bevy visibility, so a hidden owner hides its ring here. The
         // owner's InheritedVisibility is last frame's; the element's own mesh stays Hidden.
         let owner_shown = q_owner
@@ -5964,12 +6123,33 @@ fn axial_depth_scale(g: &LiveGenerator, draw: &ParticleDraw) -> f32 {
         })
 }
 
+/// The camera as the element math of `g` sees it, in the frame its mesh is built in.
+fn element_view(g: &LiveGenerator, cam_rot: Quat, cam_pos: Vec3) -> CameraView {
+    // A camera-space mesh is built in view space: the camera turn and position drop out.
+    if g.camera_space {
+        return CameraView {
+            rot: Quat::IDENTITY,
+            pos: Vec3::ZERO,
+        };
+    }
+    // In the actor-local frame a billboard must cancel the parent's FFXI->Bevy basis:
+    // parent_rot * rot == cam_rot. Fixed-orientation meshes use their DAT rotation directly in
+    // the local frame.
+    let rot = match (g.orientation, g.actor_local) {
+        (Some(q), _) => q,
+        (None, true) => g.entity_world.rotation().inverse() * cam_rot,
+        (None, false) => cam_rot,
+    };
+    CameraView { rot, pos: cam_pos }
+}
+
 // How one element turns a mesh-local vector into its generator's frame: the orientation chain
 // `rebuild_mesh` applies to every template vertex. The census applies it to the unit axes.
 struct ElementOrient {
     xz_rot: Option<Mat3>,
-    screen_basis: bool,
     rot: Quat,
+    /// A screen billboard's camera rotation, and the DAT-to-view flip it applies after `rot`.
+    screen: Option<(Quat, Vec3)>,
     world_basis: bool,
     vel_basis: Vec3,
     frame_rot: Option<Quat>,
@@ -5980,12 +6160,10 @@ impl ElementOrient {
         if let Some(m) = self.xz_rot {
             return m * v;
         }
-        let v = if self.screen_basis {
-            v * self.vel_basis
-        } else {
-            v
-        };
         let v = self.rot * v;
+        if let Some((view, flip)) = self.screen {
+            return view * (v * flip);
+        }
         let v = if self.world_basis {
             v * self.vel_basis
         } else {
@@ -6031,11 +6209,9 @@ fn element_orient(
         }
         movement_orientation(vel_dat) * particle_rotation(p, g.def.moon_phase_sprite)
     } else {
-        // A screen billboard re-faces the camera every frame and keeps the element's full Euler in
-        // the view basis (research/xim GLDrawer.kt drawXimParticle XYZ branch). hit1's g010 authors
-        // a ±π z-variance, so its burst fans out into retail's starburst; without it every particle
-        // of a burst lies along the same line.
-        cam.rot * particle_rotation(p, g.def.moon_phase_sprite)
+        // A screen billboard keeps the element's full Euler: hit1's g010 authors a ±π z-variance, so
+        // its burst fans out into a starburst.
+        particle_rotation(p, g.def.moon_phase_sprite)
     };
     // Fixed-orientation zone sheets carry raw FFXI-frame geometry; apply the
     // generator's FFXI->Bevy basis (the same flip on origin/velocity, matching
@@ -6049,18 +6225,24 @@ fn element_orient(
     // An actor-local generator's frame rotation is identity unless `place_actor_auto_run`
     // set it in the root's frame, so it applies on both paths.
     let turned_by_frame = g.orientation.is_some();
-    // A screen billboard's template is DAT-frame geometry too (Y down: the campfire flame
-    // `hi12` rises toward negative y). An actor-local generator inherits the FFXI->Bevy basis
-    // from its parent transform; a world-space one folds it into the template before the
-    // view rotation, or the flame hangs below its wick (the same flip dat_mzb.rs to_bevy
-    // applies to zone origins).
-    let screen_basis = g.orientation.is_none() && !axial && !movement_bb && !g.actor_local;
+    // The reference turns a screen billboard by its Euler rotation, then half a turn about the
+    // view X axis, then by the inverse view (VA 0x10045D40): a positive DAT roll is clockwise on
+    // screen. `cam.rot` already cancels an actor root's own basis, so an actor-local element
+    // needs the same flip.
+    let screen = (g.orientation.is_none() && !axial && !movement_bb).then(|| {
+        let flip = if g.actor_local {
+            WORLD_PARTICLE_VEL_BASIS
+        } else {
+            g.vel_basis
+        };
+        (cam.rot, flip)
+    });
     let xz_rot =
         xz_basis.map(|m| m * Mat3::from_quat(particle_rotation(p, g.def.moon_phase_sprite)));
     ElementOrient {
         xz_rot,
-        screen_basis,
         rot,
+        screen,
         world_basis,
         vel_basis: g.vel_basis,
         frame_rot: turned_by_frame.then_some(particle_frame(g, p).rotation),
@@ -6631,6 +6813,7 @@ mod tests {
     mod birth_frame;
     mod camera_space_mesh;
     mod census;
+    mod child_frame;
     mod cleanup_capture;
     #[cfg(not(target_arch = "wasm32"))]
     mod distortion_ring;
@@ -6641,6 +6824,8 @@ mod tests {
     mod keyframe_scope;
     #[cfg(not(target_arch = "wasm32"))]
     mod ordinary_emission;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod point_spawn;
     #[cfg(not(target_arch = "wasm32"))]
     mod position_track;
     #[cfg(not(target_arch = "wasm32"))]
@@ -6834,8 +7019,7 @@ mod tests {
             velocity_rotation_updater: false,
             weather_weighted: false,
             random_velocity: None,
-            fixed_point_position_variance: None,
-            fixed_point_position_variance_2: None,
+            point_spawn: None,
             child_generator_2: None,
             child_generator_3: None,
             emit_child_id: None,
@@ -6906,6 +7090,7 @@ mod tests {
             bounds_half_extent: Vec3::ZERO,
             parent: None,
             anchor: None,
+            child_placement: ChildPlacement::Generator,
             child_factories: Vec::new(),
             next_particle_id: 0,
             dead_child_gens: Vec::new(),
@@ -7080,11 +7265,11 @@ mod tests {
         assert!(particle_draw(&g, &g.particles[0], &clock).world.y > SPAWN_UP);
     }
 
-    /// The campfire flame `hi12` rises toward negative DAT y; a world-space screen billboard
-    /// has to fold the FFXI->Bevy basis into that template itself, while an actor-local one
-    /// leaves it to the parent transform.
+    /// The campfire flame `hi12` rises toward negative DAT y, so every screen billboard turns its
+    /// template upright in the view. The home point's actor-local `tam0` draws its local Y down
+    /// in the reference too.
     #[test]
-    fn world_space_screen_billboard_folds_the_dat_basis_into_its_template() {
+    fn screen_billboard_turns_the_dat_template_upright() {
         fn built_vertex(actor_local: bool) -> [f32; 3] {
             let d = ParticleGeneratorDef {
                 auto_run: true,
@@ -7118,8 +7303,8 @@ mod tests {
         assert_eq!(built_vertex(false), [0.5, 1.0, 2.0], "zone flame rises");
         assert_eq!(
             built_vertex(true),
-            [0.5, -1.0, -2.0],
-            "actor-local template stays in the actor's DAT frame"
+            [0.5, 1.0, 2.0],
+            "an actor-local flame rises in the view"
         );
     }
 
@@ -8689,6 +8874,7 @@ mod tests {
                 rgb: Vec3::ONE,
                 color_transform: None,
                 scale: Vec2::ONE,
+                rotation_seed: Vec3::ZERO,
                 scale_seed: Vec2::ONE,
                 scale_vel: Vec2::ZERO,
                 scale_z: 1.0,
@@ -9624,9 +9810,8 @@ mod tests {
         assert!(g.particles.iter().all(|p| p.scale == Vec2::ZERO));
     }
 
-    // sec2 0x24..0x26 + sec3 0x12..0x14: the rotation axis follows its track at life progress
-    // and ignores the init rotation on that axis (FFXiMain.dll reference-november updater
-    // 0x1004bae8 stores the plain sample).
+    // sec2 0x24..0x26 + sec3 0x12..0x14: the track replaces its axis. Its keys are half turns and
+    // the init angle stands in for key 0.
     #[test]
     fn rotation_track_replaces_its_axis() {
         let mut d = def(10.0, 100.0, 1);
@@ -9642,8 +9827,31 @@ mod tests {
         let p = &g.particles[0];
         let progress = p.age_frames / p.life_frames;
         assert!(progress > 0.0);
-        assert!((p.rotation.z - progress).abs() < 1e-5, "{:?}", p.rotation);
+        let expected = 2.0 * (1.0 - progress) + std::f32::consts::PI * progress;
+        assert!((p.rotation.z - expected).abs() < 1e-5, "{:?}", p.rotation);
         assert!((p.rotation.x - 0.5).abs() < 1e-6, "other axes keep theirs");
+    }
+
+    // Reference census of Shell III's `mah3` (track `m3rz`, spawn roll -2.461): the frame its child
+    // takes is rolled -2.04 at age 8 and -1.026 at age 26 of 140.
+    #[test]
+    fn rotation_track_reads_half_turns_from_the_spawn_angle() {
+        let track = KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![
+                (0.0, 0.0),
+                (0.088, -0.58),
+                (0.189, -0.32),
+                (0.271, -0.16),
+                (1.0, 0.0),
+            ],
+        };
+        for (age, angle) in [(0.0, -2.461), (8.0, -2.04), (26.0, -1.026)] {
+            let sampled = rotation_track_angle(&track, age / 140.0, -2.461);
+            assert!((sampled - angle).abs() < 0.02, "age {age}: {sampled}");
+        }
+        let wrapped = rotation_track_angle(&track, 0.0, 3.5);
+        assert!((wrapped - (3.5 - std::f32::consts::TAU)).abs() < 1e-5);
     }
 
     // Reference helper 0x1003e500: c = clamp((c << 8) + trunc(t x step), 0, 0xffff) >> 8.
@@ -9791,6 +9999,7 @@ mod tests {
             life_frames: 1000.0,
             rgb: Vec3::ONE,
             scale: Vec2::ONE,
+            rotation_seed: Vec3::ZERO,
             scale_seed: Vec2::ONE,
             scale_vel: Vec2::ZERO,
             scale_z: 1.0,
@@ -9953,6 +10162,7 @@ mod tests {
                 rgb: Vec3::ONE,
                 color_transform: None,
                 scale: Vec2::ONE,
+                rotation_seed: Vec3::ZERO,
                 scale_seed: Vec2::ONE,
                 scale_vel: Vec2::ZERO,
                 scale_z: 1.0,
@@ -11151,6 +11361,7 @@ mod tests {
             rgb: Vec3::from_slice(&g.def.init_color[..3]),
             color_transform: None,
             scale: Vec2::ONE,
+            rotation_seed: Vec3::ZERO,
             scale_seed: Vec2::ONE,
             scale_vel: Vec2::ZERO,
             scale_z: 1.0,
@@ -12824,7 +13035,7 @@ mod tests {
 
         let camera = view(Quat::IDENTITY);
         let (ordinary, _) = rebuilt(&generator, camera);
-        let diagonal = (Vec3::X + Vec3::Y).normalize();
+        let diagonal = (Vec3::X - Vec3::Y).normalize();
         assert!(ordinary[0].abs_diff_eq(diagonal, 1e-5));
 
         generator.def.moon_phase_sprite = true;
@@ -12925,6 +13136,7 @@ mod tests {
             rgb: Vec3::ONE,
             color_transform: None,
             scale: Vec2::splat(0.1),
+            rotation_seed: Vec3::ZERO,
             scale_seed: Vec2::splat(0.1),
             scale_vel: Vec2::ZERO,
             scale_z: 1.0,
@@ -16282,6 +16494,7 @@ mod tests {
         ChildFactory {
             name: *b"tst1",
             on_expiry,
+            placement: ChildPlacement::Generator,
             payload: ChildPayload::Draw(Box::new(ChildDraw {
                 label: ChunkLabel {
                     directory: *b"tdir",
@@ -16783,6 +16996,7 @@ mod tests {
         parent.child_factories.push(ChildFactory {
             name: *b"ai90",
             on_expiry: false,
+            placement: ChildPlacement::Generator,
             payload: ChildPayload::Distortion {
                 haze_offset: 0.02,
                 life_frames: 60.0,
@@ -16839,6 +17053,7 @@ mod tests {
         parent.child_factories.push(ChildFactory {
             name: *b"g14s",
             on_expiry: false,
+            placement: ChildPlacement::Generator,
             payload: ChildPayload::Sound {
                 se_id: 5008,
                 near: 0.0,

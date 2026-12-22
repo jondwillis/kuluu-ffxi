@@ -546,6 +546,9 @@ pub struct SessionState {
     /// update range and clears on the despawn form, a zone change or logout.
     #[serde(default)]
     pub own_pet: Option<kuluu_snapshot::PetState>,
+    /// The player's Conflict match values, cleared by a zone change.
+    #[serde(default)]
+    pub self_conflict: kuluu_snapshot::SelfConflict,
     /// The character's own search comment lines, as last set or sent.
     #[serde(default)]
     pub own_search_comment: [String; 3],
@@ -838,6 +841,8 @@ pub struct SessionState {
     /// Empty slots remain distinct from unknown reception and MISCDATA icon data.
     #[serde(default)]
     pub received_self_status_effects: Option<[Option<u16>; 32]>,
+    #[serde(default)]
+    pub party_status_effects: Vec<kuluu_snapshot::PartyStatusEffects>,
 
     /// Coherent CLISTATUS job context, independent from legacy job information.
     #[serde(default)]
@@ -2461,6 +2466,7 @@ impl SessionState {
             || self.shop.is_some()
             || self.self_pet_targid.is_some()
             || self.own_pet.is_some()
+            || self.self_conflict != Default::default()
             || !self.entity_masters.is_empty()
             || !self.geo_indi.is_empty()
             || trade.partner.is_some()
@@ -2480,6 +2486,7 @@ impl SessionState {
         self.shop = None;
         self.self_pet_targid = None;
         self.own_pet = None;
+        self.self_conflict = Default::default();
         self.entity_masters.clear();
         self.geo_indi.clear();
         // A trade cannot survive a zone change; the counters stay so
@@ -2563,6 +2570,10 @@ impl SessionState {
         // Keep the epoch floor after clear, including same-zone replacement and self removal.
         self.spell_recast_version.1 = u64::MAX;
         self.spell_recasts.take().is_some()
+    }
+
+    fn clear_party_status_effects(&mut self) -> bool {
+        !std::mem::take(&mut self.party_status_effects).is_empty()
     }
 
     fn clear_self_effect_receipt(&mut self) -> bool {
@@ -2688,6 +2699,7 @@ impl SessionState {
             | AgentEvent::PartyTableReset { .. }
             | AgentEvent::PartyMemberUpdated { .. }
             | AgentEvent::PartyGroupId { .. }
+            | AgentEvent::PartyStatusEffectsUpdated { .. }
             | AgentEvent::PartyMemberListRequested
             | AgentEvent::LinkshellMessage { .. }
             | AgentEvent::PartyMemberListResults { .. }
@@ -2742,6 +2754,7 @@ impl SessionState {
             | AgentEvent::SelfJobSupplementReceived { .. }
             | AgentEvent::SelfCliStatusMainJobReceived { .. }
             | AgentEvent::SelfServerStatus { .. }
+            | AgentEvent::SelfConflictUpdated { .. }
             | AgentEvent::CsMountArmed { .. }
             | AgentEvent::SelfCastStarted { .. }
             | AgentEvent::SelfCastProgress { .. }
@@ -4051,6 +4064,18 @@ pub enum AgentEvent {
         crystal: u16,
         materials: [u16; 8],
     },
+
+    /// s2c 0x076: the status icons of the other members of the own party in
+    /// this zone. The list replaces the previous one.
+    PartyStatusEffectsUpdated {
+        members: Vec<kuluu_snapshot::PartyStatusEffects>,
+    },
+    /// One of the player's Conflict match values: the Petra count of s2c 0x0E6
+    /// mode 2 or the Gate Breach bit of s2c 0x037.
+    SelfConflictUpdated {
+        petra_count: Option<i32>,
+        gate_breach: Option<bool>,
+    },
 }
 
 pub const GROUND_CORRECTION_XY_EPSILON_YALMS: f32 = 0.05;
@@ -4436,6 +4461,12 @@ pub enum AgentCommand {
     /// c2s 0x0A2: roll the `/random` dice. The server answers every player in
     /// range with message 88.
     RollDice,
+
+    /// c2s 0x01E: offer to join a party. The text already holds the target
+    /// suffix the reference adds.
+    Volunteer {
+        text: String,
+    },
 
     ReturnToHomePoint,
 

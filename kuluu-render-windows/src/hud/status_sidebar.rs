@@ -27,33 +27,37 @@ const JOB_TEXT_SIZE: style::Length = style::Length::points(10.0);
 /// where the line matches the blue of the locked panel's "Level" line.
 const MASTER_HIGHLIGHT: Color = theme::PANEL_HIGHLIGHT;
 
-/// The reference emphasis of a sidebar job line. The reference draws the main
-/// job line and the Level readout in highlight blue and the support job line
-/// in body white (reference observation; see
-/// docs/status-lv-line-colour-impl-lv-w36-20261205.json).
+/// The emphasis of the main job line and the Level readout. The reference
+/// draws them blue, and the EXP and NEXT Level lines grey, while the merit word
+/// reports capped experience. Otherwise all of them are white, at any level
+/// (docs/status-gates-and-job-line-colour-paired-implement-1462-w38-20261222.json).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum JobLineEmphasis {
-    /// Highlight blue: the main job line.
     Highlight,
-    /// Body white: the support job line.
     Normal,
 }
 
 impl JobLineEmphasis {
-    /// The shared menu colour token for this emphasis.
+    fn of(snap: &kuluu_snapshot::SceneSnapshot) -> Self {
+        match snap.progression.merit {
+            Some(merit) if merit.exp_capped => Self::Highlight,
+            _ => Self::Normal,
+        }
+    }
+
     pub fn colour(self) -> Color {
         match self {
             Self::Highlight => theme::PANEL_HIGHLIGHT,
             Self::Normal => theme::TEXT,
         }
     }
-}
 
-/// The observed job line emphasis: the main job line is highlight blue at
-/// every level and job, and the support job line stays body white. The rule
-/// does not depend on level cap.
-pub fn job_line_emphasis() -> (JobLineEmphasis, JobLineEmphasis) {
-    (JobLineEmphasis::Highlight, JobLineEmphasis::Normal)
+    fn exp_colour(self) -> Color {
+        match self {
+            Self::Highlight => theme::NEUTRAL_GREY,
+            Self::Normal => theme::TEXT,
+        }
+    }
 }
 
 /// Shows the sidebar while the Status list is the current menu level.
@@ -84,10 +88,7 @@ pub struct StatusSidebarModel {
     pub job: String,
     /// The support job line, empty when no support job is set.
     pub sub_job: String,
-    /// Emphasis of the main job line.
     pub job_emphasis: JobLineEmphasis,
-    /// Emphasis of the support job line.
-    pub sub_job_emphasis: JobLineEmphasis,
     /// Label and value of each line under the job line.
     pub lines: [(&'static str, String); VALUE_LINES],
     pub level: String,
@@ -175,7 +176,6 @@ pub fn status_sidebar_model(
     let master_highlight = stats.is_some_and(|stats| {
         stats.mastery_flags & kuluu_snapshot::CharStats::MASTERY_HIGHLIGHT != 0
     });
-    let (job_emphasis, sub_job_emphasis) = job_line_emphasis();
     StatusSidebarModel {
         master,
         master_fill,
@@ -183,8 +183,7 @@ pub fn status_sidebar_model(
         name: summary.name,
         job: summary.job,
         sub_job: summary.sub_job,
-        job_emphasis,
-        sub_job_emphasis,
+        job_emphasis: JobLineEmphasis::of(snap),
         lines,
         level: jobs.map_or_else(
             || "Level —".to_string(),
@@ -273,19 +272,27 @@ fn text(parent: &mut ChildSpawnerCommands, role: StatusSidebarText, initial: &st
         role,
         Text::new(initial),
         style::text_font(TEXT_SIZE),
-        TextColor(text_colour(role)),
+        TextColor(theme::TEXT),
         style::text_outline(),
     ));
 }
 
-/// The reference draws the EXP and NEXT Level lines grey (kuluu-next-f6s0.79).
-fn text_colour(role: StatusSidebarText) -> Color {
+fn text_colour(role: StatusSidebarText, model: &StatusSidebarModel) -> Color {
     match role {
+        StatusSidebarText::Job | StatusSidebarText::Level => model.job_emphasis.colour(),
         StatusSidebarText::ExpLabel
         | StatusSidebarText::Exp
         | StatusSidebarText::NextLabel
-        | StatusSidebarText::Next => theme::NEUTRAL_GREY,
-        StatusSidebarText::Job | StatusSidebarText::Level => JobLineEmphasis::Highlight.colour(),
+        | StatusSidebarText::Next => model.job_emphasis.exp_colour(),
+        // While highlighted, the reference turns the M.Level line blue and
+        // dims the Exemplar Points and Next M.Level lines.
+        StatusSidebarText::MasterLabel(index) | StatusSidebarText::MasterValue(index) => {
+            match (model.master_highlight, index) {
+                (true, 0) => MASTER_HIGHLIGHT,
+                (true, _) => theme::MUTED,
+                (false, _) => theme::TEXT,
+            }
+        }
         _ => theme::TEXT,
     }
 }
@@ -330,17 +337,12 @@ fn spawn_status_sidebar(mut commands: Commands) {
                     style::spawn_title(row, (), "Status");
                 });
                 text(panel, StatusSidebarText::Name, "");
-                // The reference draws the main job line in the highlight blue
-                // at every level and job; the support job line stays white.
-                for (role, emphasis) in [
-                    (StatusSidebarText::Job, JobLineEmphasis::Highlight),
-                    (StatusSidebarText::SubJob, JobLineEmphasis::Normal),
-                ] {
+                for role in [StatusSidebarText::Job, StatusSidebarText::SubJob] {
                     panel.spawn((
                         role,
                         Text::new(""),
                         style::text_font(JOB_TEXT_SIZE),
-                        TextColor(emphasis.colour()),
+                        TextColor(theme::TEXT),
                         style::text_outline(),
                         super::typography::MenuLabelFace,
                     ));
@@ -370,12 +372,11 @@ fn spawn_status_sidebar(mut commands: Commands) {
                         },
                     ))
                     .with_children(|block| {
-                        // Always the highlight blue in the reference.
                         block.spawn((
                             StatusSidebarText::Level,
                             Text::new(""),
                             style::text_font(TEXT_SIZE),
-                            TextColor(JobLineEmphasis::Highlight.colour()),
+                            TextColor(theme::TEXT),
                             style::text_outline(),
                         ));
                         text(block, StatusSidebarText::ExpLabel, "EXP");
@@ -526,25 +527,7 @@ fn update_status_sidebar(
         }
     }
     for (role, mut text, mut color) in &mut texts {
-        let want_color = match *role {
-            StatusSidebarText::Job => model.job_emphasis.colour(),
-            StatusSidebarText::SubJob => model.sub_job_emphasis.colour(),
-            StatusSidebarText::Level => JobLineEmphasis::Highlight.colour(),
-            StatusSidebarText::ExpLabel
-            | StatusSidebarText::Exp
-            | StatusSidebarText::NextLabel
-            | StatusSidebarText::Next => theme::NEUTRAL_GREY,
-            // While highlighted, the reference turns the M.Level line blue and
-            // dims the Exemplar Points and Next M.Level lines.
-            StatusSidebarText::MasterLabel(index) | StatusSidebarText::MasterValue(index) => {
-                match (model.master_highlight, index) {
-                    (true, 0) => MASTER_HIGHLIGHT,
-                    (true, _) => theme::MUTED,
-                    (false, _) => theme::TEXT,
-                }
-            }
-            _ => theme::TEXT,
-        };
+        let want_color = text_colour(*role, &model);
         if color.0 != want_color {
             color.0 = want_color;
         }
@@ -626,47 +609,31 @@ mod tests {
         }
     }
 
-    /// The reported case: the party list carries zeros for the player while
-    /// CLISTATUS names Blue Mage 99 / White Mage 49.
-    /// kuluu-next-f6s0.64: fixture master-level-unlocked-0x061.
     #[test]
-    fn exp_and_next_lines_are_muted() {
+    fn capped_experience_turns_the_job_lines_blue_and_the_exp_lines_grey() {
         use StatusSidebarText::*;
-        for role in [ExpLabel, Exp, NextLabel, Next] {
-            assert_eq!(text_colour(role), theme::NEUTRAL_GREY);
-        }
-        assert_eq!(text_colour(SubJob), theme::TEXT);
-        assert_eq!(text_colour(Job), theme::PANEL_HIGHLIGHT);
-        assert_eq!(text_colour(Level), theme::PANEL_HIGHLIGHT);
-    }
-
-    /// The observed rule: WAR 22 / WHM 11 and SCH 99 / WHM 49 both draw the
-    /// main job line and the Level readout in highlight blue and the support
-    /// job line in body white. WAR 99 / WHM 49 and WAR 50 / WHM 25 agree.
-    #[test]
-    fn main_job_and_level_lines_are_highlight_blue_at_both_observed_levels() {
         let mut snap = snapshot();
-        for (main_job, main_level, sub_job, sub_level, main_text, sub_text) in [
-            (1u8, 22u8, 3u8, 11u8, "Lv22 Warrior", "Lv11 White Mage"),
-            (20, 99, 3, 49, "Lv99 Scholar", "Lv49 White Mage"),
+        for (merit, job, exp) in [
+            (None, theme::TEXT, theme::TEXT),
+            (Some(false), theme::TEXT, theme::TEXT),
+            (Some(true), theme::PANEL_HIGHLIGHT, theme::NEUTRAL_GREY),
         ] {
-            snap.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
-                main_job,
-                main_level,
-                sub_job,
-                sub_level,
+            snap.progression.merit = merit.map(|exp_capped| kuluu_snapshot::MeritValues {
+                exp_capped,
+                ..Default::default()
             });
             let model = status_sidebar_model(&snap, &Default::default());
-            assert_eq!(model.job, main_text);
-            assert_eq!(model.sub_job, sub_text);
-            assert_eq!(model.level, format!("Level {main_level}"));
-            assert_eq!(model.job_emphasis, JobLineEmphasis::Highlight);
-            assert_eq!(model.sub_job_emphasis, JobLineEmphasis::Normal);
-            assert_eq!(model.job_emphasis.colour(), theme::PANEL_HIGHLIGHT);
-            assert_eq!(model.sub_job_emphasis.colour(), theme::TEXT);
+            for role in [Job, Level] {
+                assert_eq!(text_colour(role, &model), job, "{merit:?} {role:?}");
+            }
+            for role in [ExpLabel, Exp, NextLabel, Next] {
+                assert_eq!(text_colour(role, &model), exp, "{merit:?} {role:?}");
+            }
+            assert_eq!(text_colour(SubJob, &model), theme::TEXT);
         }
     }
 
+    /// kuluu-next-f6s0.64: fixture master-level-unlocked-0x061.
     #[test]
     fn unlocked_master_levels_replace_the_level_lines() {
         let mut snap = snapshot();
@@ -692,6 +659,8 @@ mod tests {
         );
     }
 
+    /// The reported case: the party list carries zeros for the player while
+    /// CLISTATUS names Blue Mage 99 / White Mage 49.
     #[test]
     fn the_jobs_come_from_clistatus_when_the_party_entry_is_empty() {
         let mut snap = snapshot();
