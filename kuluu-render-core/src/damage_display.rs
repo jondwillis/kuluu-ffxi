@@ -33,8 +33,9 @@ pub const DAMAGE_DISPLAY_INITIAL: u16 = 1;
 
 /// Log modes the legacy Screen fallback drops for lines without result metadata: the
 /// player's, a party member's and an outsider's hits and misses (20, 21, 25, 26, 28, 29,
-/// 32, 33, 40, 41) and the player's HP recovery (31).
-const SCREEN_HIDDEN_MODES: [u8; 11] = [20, 21, 25, 26, 28, 29, 31, 32, 33, 40, 41];
+/// 32, 33, 40, 41), the player's HP recovery (31) and another player's (43,
+/// docs/party-battle-modes-implement-1462-w22-20261222.json).
+const SCREEN_HIDDEN_MODES: [u8; 12] = [20, 21, 25, 26, 28, 29, 31, 32, 33, 40, 41, 43];
 
 /// The reference eligibility class of a battle message id.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
