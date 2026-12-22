@@ -691,6 +691,12 @@ const EVENT_SNAP_YPS: f32 = 60.0;
 /// (docs/cs955-player-and-move-speed-20261221.json).
 const EVENT_WALK_TAIL_SECS: f32 = 0.4;
 
+/// Smallest one-frame ground displacement of a cutscene-moved actor that counts as an event step.
+/// The reference times the tail from the last position change, and an event walk's final step is
+/// the remainder of its distance, often a few thousandths of a yalm. The floor sits well above f32
+/// rounding at zone coordinates.
+const EVENT_STEP_MIN_YALM: f32 = 1e-4;
+
 pub fn track_entity_motion_system(
     time: Res<Time>,
     state: Res<SceneState>,
@@ -797,10 +803,11 @@ pub fn track_entity_motion_system(
         let mut dx = pos.x - prev.last_pos.x;
         let mut dz = pos.z - prev.last_pos.z;
         // An event placement snaps the actor; that step is not travel. The reference starts no
-        // gait clip on a placement (docs/cs955-player-and-move-speed-20261221.json).
+        // gait clip on a placement, the local player's included
+        // (docs/cs955-player-and-move-speed-20261221.json).
         let placements = cutscene.as_ref().map_or(0, |c| c.placement_count(world.id));
         let placed = placements_seen.insert(world.id, placements).unwrap_or(0) != placements;
-        if cutscene_owned && (placed || (dx * dx + dz * dz).sqrt() / dt > EVENT_SNAP_YPS) {
+        if placed || (cutscene_owned && (dx * dx + dz * dz).sqrt() / dt > EVENT_SNAP_YPS) {
             dx = 0.0;
             dz = 0.0;
         }
@@ -825,7 +832,7 @@ pub fn track_entity_motion_system(
         // fixed time past its last step, so neither end follows the smoothed speed.
         let moving = if cutscene_owned {
             let now = time.elapsed_secs();
-            if (dx * dx + dz * dz).sqrt() / dt > EntityMotion::MOVE_EXIT {
+            if (dx * dx + dz * dz).sqrt() > EVENT_STEP_MIN_YALM {
                 last_event_step.insert(world.id, now);
             }
             last_event_step
@@ -3131,6 +3138,15 @@ mod tests {
     }
 
     fn cutscene_sampler_app() -> (App, Entity) {
+        let (mut app, actor) = sampler_app();
+        app.world_mut()
+            .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
+            .touch(9);
+        (app, actor)
+    }
+
+    /// Actor 9 with no cutscene ownership, as the local player stays during an event.
+    fn sampler_app() -> (App, Entity) {
         let mut app = App::new();
         app.init_resource::<Time>()
             .init_resource::<SceneState>()
@@ -3150,9 +3166,6 @@ mod tests {
                 Transform::default(),
             ))
             .id();
-        app.world_mut()
-            .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
-            .touch(9);
         (app, actor)
     }
 
@@ -3185,6 +3198,28 @@ mod tests {
         assert!(!moving, "a placement must start no walk");
     }
 
+    // cs 955: the event places the local player 3 yalm away in one frame. The reference starts
+    // no run clip on that step, though the player is not a cutscene-owned actor.
+    #[test]
+    fn an_event_placement_of_an_actor_the_cutscene_does_not_own_is_not_travel() {
+        let (mut app, actor) = sampler_app();
+        step_cutscene_actor(&mut app, actor, 0.05, 0.0);
+        app.world_mut()
+            .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
+            .record_placement(9);
+        let mut moving = step_cutscene_actor(&mut app, actor, 0.05, 3.0);
+        for _ in 0..20 {
+            moving |= step_cutscene_actor(&mut app, actor, 0.05, 3.0);
+        }
+        assert!(!moving, "a placement must start no run");
+        let moved = (1..=20)
+            .any(|frame| step_cutscene_actor(&mut app, actor, 0.05, 3.0 + frame as f32 * 0.25));
+        assert!(
+            moved,
+            "the actor's own travel after the placement still reads as moving"
+        );
+    }
+
     // cs 955: the reference starts Amaura's wlk0 0.04 s after her first event step at 1.06
     // yalm/s and holds it 0.41 s past the last step.
     #[test]
@@ -3208,6 +3243,34 @@ mod tests {
             (tail - 0.41).abs() <= 0.1,
             "moving must hold about 0.4 s past the last step, held {tail:.2} s"
         );
+    }
+
+    // cs 955: an exit on the smoothed speed held a 4.1 yalm/s event walk 0.73 s past its last step,
+    // because a faster walk takes longer to decay below the exit speed. The reference holds 0.41 s
+    // (docs/cs955-player-and-move-speed-20261221.json), so the hold must not grow with walk speed or
+    // change with frame rate.
+    #[test]
+    fn an_event_walk_ends_the_same_time_after_its_last_step_at_any_speed_and_frame_rate() {
+        for (speed, fps) in [(1.06, 15.0), (1.06, 30.0), (4.1, 15.0), (4.1, 30.0)] {
+            let frame_secs = 1.0 / fps;
+            let (mut app, actor) = cutscene_sampler_app();
+            step_cutscene_actor(&mut app, actor, frame_secs, 0.0);
+            let mut x = 0.0;
+            while x < 1.98 {
+                x = (x + speed * frame_secs).min(1.98);
+                step_cutscene_actor(&mut app, actor, frame_secs, x);
+            }
+            // The walk ends on the first frame that reads as stopped, where the gait clip changes.
+            let mut end = frame_secs;
+            while step_cutscene_actor(&mut app, actor, frame_secs, 1.98) {
+                end += frame_secs;
+                assert!(end < 1.0, "the walk at {speed} yalm/s must end");
+            }
+            assert!(
+                (end - 0.41).abs() <= 0.1,
+                "{speed} yalm/s at {fps} fps ended {end:.2} s after the last step"
+            );
+        }
     }
 
     #[test]
