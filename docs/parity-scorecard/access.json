@@ -31,8 +31,8 @@
    "family": "access",
    "scenario": "Create Character: failed name-check presentation and recovery in asymmetric fixtures",
    "status": "matched",
-   "evidence": "artifacts/implement-3471-w236/a07b1_ref.png a07b3 a08after vs c1_kuluu.png c7_kuluu.png c8_kuluu.png (Kuluu build 64e16ecab)",
-   "reason": "2026-12-21 w236 paired re-check (reference pin 4cb22de baseline vs Kuluu 64e16ecab): reference shows 'Checking name and Gold World Pass.' then FFXI-3313 'That name is taken. Choose a different one.' with OK back to the name stage, name kept (a07b1..a08after). Kuluu shows the same progress line (held 0.6 s), then the same code and sentence, OK returns to the form with the name kept; the lobby session survives (c1, c7, c8). The old 3322 vs 313 difference came from a version-mismatched fixture; a real server refusal gives 313 in both. Chrome differs within tolerance: Kuluu draws the progress line on a plain backdrop, not in a framed box.",
+   "evidence": "artifacts/implement-3471-w236/a07b1_ref.png a07b3 a08after vs s1_kuluu.png c7_kuluu.png c8_kuluu.png (Kuluu build 377b884a6)",
+   "reason": "2026-12-21 w236 paired re-check (reference pin 4cb22de baseline vs Kuluu 377b884a6): reference shows 'Checking name and Gold World Pass.' in a framed lobby box, then FFXI-3313 'That name is taken. Choose a different one.' with OK back to the name stage, name kept (a07b1..a08after). Kuluu shows the same line in the shared lobby panel over the scene (s1), held 0.6 s, then the same code and sentence; OK returns to the form with the name kept and the lobby session survives (c7, c8). The old 3322 vs 313 difference came from a version-mismatched fixture. Within tolerance: no progress bar in the box; text left-aligned; box 540 px vs about 512.",
    "identity": "november"
   },
   {
