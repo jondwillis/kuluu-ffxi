@@ -348,7 +348,7 @@ pub fn bar_help(state: &MacroBarState, library: &MacroLibrary) -> Option<(String
     let row = state.row?;
     let title = library
         .active_macro(row.base() + usize::from(state.cursor))
-        .map(|m| m.name.clone())
+        .map(|m| ffxi_proto::text::display(&m.name))
         .filter(|n| !n.is_empty())
         .unwrap_or_else(|| BAR_EMPTY_TITLE.to_string());
     Some((title, library.set_caption()))

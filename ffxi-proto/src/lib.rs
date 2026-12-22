@@ -18,6 +18,7 @@ pub mod search;
 pub mod zlib;
 
 pub mod self_chat;
+pub mod text;
 
 pub mod current_job_sources;
 pub mod map_marker_masks;

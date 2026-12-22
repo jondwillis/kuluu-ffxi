@@ -438,15 +438,13 @@ impl ChatBuffer {
     }
 
     pub fn move_left(&mut self) {
-        self.cursor = self.text[..self.cursor()]
-            .char_indices()
-            .next_back()
-            .map_or(0, |(index, _)| index);
+        let cursor = self.cursor();
+        self.cursor = cursor - ffxi_proto::text::last_unit_len(&self.text[..cursor]);
     }
 
     pub fn move_right(&mut self) {
         let cursor = self.cursor();
-        self.cursor = cursor + self.text[cursor..].chars().next().map_or(0, char::len_utf8);
+        self.cursor = cursor + ffxi_proto::text::first_unit_len(&self.text[cursor..]);
     }
 
     pub fn move_home(&mut self) {
@@ -479,9 +477,8 @@ impl ChatBuffer {
 
     pub fn delete(&mut self) {
         self.cursor = self.cursor();
-        if self.cursor < self.text.len() {
-            self.text.remove(self.cursor);
-        }
+        let end = self.cursor + ffxi_proto::text::first_unit_len(&self.text[self.cursor..]);
+        self.text.drain(self.cursor..end);
     }
 
     /// Page one entry further back. No-op at the oldest entry or on an empty

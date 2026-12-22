@@ -29,6 +29,10 @@ class ReferenceTextTest(unittest.TestCase):
         self.assertIn("'text'", code)
         self.assertNotIn("@", code)
 
+    def test_non_ascii_goes_as_one_utf8_string(self):
+        code = rt.build_code("text", rt.text_items("é"))
+        self.assertIn("{ '\\195\\169' }", code)
+
     def test_keys_with_scancodes(self):
         code = rt.build_code("keys", rt.key_items(["backspace", "tab"]))
         self.assertIn("{ 42, 43 }", code)
@@ -38,7 +42,7 @@ class ReferenceTextTest(unittest.TestCase):
         self.assertIn("{ 56, 19, 44 }", code)
 
     def test_refusals(self):
-        for bad in ("", "x" * 65, "café", "a\nb"):
+        for bad in ("", "x" * 65, "a\nb"):
             with self.assertRaises(rt.TextError):
                 rt.build_code("text", rt.text_items(bad))
         with self.assertRaises(rt.TextError):

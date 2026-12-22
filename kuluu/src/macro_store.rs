@@ -1,9 +1,8 @@
 //! Retail macro files. The reference reads and writes
 //! them in `<install>/USER/<char id>/`: `mcr{n}.dat` per set (n = book * 10 + set, `mcr.dat` for 0),
 //! `mcr.ttl`/`mcr_2.ttl` for the book names. Each file starts with a u32
-//! version, a u32, and the MD5 of the rest. Text bytes map to Latin-1 chars so
-//! a later save writes the same bytes back (Shift-JIS and auto-translate are
-//! unobserved).
+//! version, a u32, and the MD5 of the rest. Text is in the game's coding
+//! (`ffxi_proto::text`), and a later save writes the same bytes back.
 use std::path::{Path, PathBuf};
 
 use anyhow::{bail, Result};
@@ -23,9 +22,9 @@ pub const SET_FILE_LEN: usize = HEADER_LEN + MACROS_PER_SET * MACRO_LEN;
 const BOOK_NAME_LEN: usize = 16;
 const BOOKS_PER_TITLE_FILE: usize = 20;
 
-fn latin1(bytes: &[u8]) -> String {
+fn field_text(bytes: &[u8]) -> String {
     let end = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
-    bytes[..end].iter().map(|&b| char::from(b)).collect()
+    ffxi_proto::text::decode_stored(&bytes[..end])
 }
 
 fn body(bytes: &[u8], expected_len: usize) -> Result<&[u8]> {
@@ -46,10 +45,10 @@ pub fn decode_set(bytes: &[u8]) -> Result<Vec<Macro>> {
             let mut lines: [String; MACRO_LINES] = Default::default();
             for (i, line) in lines.iter_mut().enumerate() {
                 let at = 4 + i * LINE_LEN;
-                *line = latin1(&m[at..at + LINE_LEN]);
+                *line = field_text(&m[at..at + LINE_LEN]);
             }
             Macro {
-                name: latin1(&m[4 + MACRO_LINES * LINE_LEN..]),
+                name: field_text(&m[4 + MACRO_LINES * LINE_LEN..]),
                 lines,
             }
         })
@@ -61,12 +60,8 @@ pub fn decode_set(bytes: &[u8]) -> Result<Vec<Macro>> {
 /// value; their meaning is unobserved.
 const HEADER_TAG: [u8; 4] = [0x5b, 0x84, 0xa8, 0xc4];
 
-fn latin1_bytes(text: &str, field_len: usize) -> Vec<u8> {
-    let mut bytes: Vec<u8> = text
-        .chars()
-        .filter_map(|c| u8::try_from(u32::from(c)).ok())
-        .take(field_len - 1)
-        .collect();
+fn field_bytes(text: &str, field_len: usize) -> Vec<u8> {
+    let mut bytes = ffxi_proto::text::encode_within(text, field_len - 1).0;
     bytes.resize(field_len, 0);
     bytes
 }
@@ -83,9 +78,9 @@ pub fn encode_set(macros: &[Macro]) -> Vec<u8> {
         let m = macros.get(slot).cloned().unwrap_or_default();
         body.extend_from_slice(&[0; 4]);
         for line in &m.lines {
-            body.extend(latin1_bytes(line, LINE_LEN));
+            body.extend(field_bytes(line, LINE_LEN));
         }
-        body.extend(latin1_bytes(&m.name, NAME_LEN));
+        body.extend(field_bytes(&m.name, NAME_LEN));
     }
     let mut bytes = Vec::with_capacity(SET_FILE_LEN);
     bytes.extend_from_slice(&1u32.to_le_bytes());
@@ -100,7 +95,7 @@ pub fn encode_book_names(names: &[String]) -> Vec<u8> {
     let mut body = Vec::with_capacity(BOOKS_PER_TITLE_FILE * BOOK_NAME_LEN);
     for slot in 0..BOOKS_PER_TITLE_FILE {
         let name = names.get(slot).map(String::as_str).unwrap_or("");
-        body.extend(latin1_bytes(name, BOOK_NAME_LEN));
+        body.extend(field_bytes(name, BOOK_NAME_LEN));
     }
     let mut bytes = Vec::with_capacity(HEADER_LEN + body.len());
     bytes.extend_from_slice(&1u32.to_le_bytes());
@@ -117,7 +112,7 @@ pub fn decode_book_names(bytes: &[u8]) -> Result<Vec<String>> {
         .as_chunks::<BOOK_NAME_LEN>()
         .0
         .iter()
-        .map(|name| latin1(name))
+        .map(|name| field_text(name))
         .collect())
 }
 
@@ -455,6 +450,19 @@ fn has_dat_root(root: Option<Res<ItemDatRoot>>) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_saved_set_keeps_the_reference_line_bytes() {
+        let stored: [&[u8]; 3] = [b"/s \xFD\x02\x02\x01\x11\xFD", b"/s caf\x85\xC8", b"/s ??"];
+        let mut bytes = set_file(&[]);
+        for (i, line) in stored.iter().enumerate() {
+            let at = HEADER_LEN + 4 + i * LINE_LEN;
+            bytes[at..at + line.len()].copy_from_slice(line);
+        }
+        let set = decode_set(&bytes).unwrap();
+        assert_eq!(set[0].lines[1], "/s caf\u{e9}");
+        assert_eq!(encode_set(&set)[HEADER_LEN..], bytes[HEADER_LEN..]);
+    }
 
     fn set_file(macros: &[(usize, &str, &[&str])]) -> Vec<u8> {
         let mut bytes = vec![0u8; SET_FILE_LEN];

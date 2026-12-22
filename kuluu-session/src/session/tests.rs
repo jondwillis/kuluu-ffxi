@@ -3188,23 +3188,20 @@ fn chat_and_tell_keep_ascii_at_the_byte_limit() {
 }
 
 #[test]
-fn chat_and_tell_never_split_a_multibyte_character() {
-    // 126 ASCII bytes leave one byte for a two-, three-, or four-byte character.
-    for ch in ["é", "あ", "😀"] {
-        let text = format!("{}{ch}tail", "a".repeat(126));
-        let chat = build_subpacket_chat(0, 0, &text);
-        let tell = build_subpacket_tell(0, "Vanari", &text);
-        for sent in [wire_text(&chat, 6), wire_text(&tell, 21)] {
-            assert_eq!(sent, "a".repeat(126).as_bytes(), "{ch}");
-            assert!(std::str::from_utf8(sent).is_ok());
-        }
+fn chat_and_tell_never_split_a_two_byte_character() {
+    // 126 ASCII bytes leave one byte for a two-byte accented letter.
+    let text = format!("{}étail", "a".repeat(126));
+    let chat = build_subpacket_chat(0, 0, &text);
+    let tell = build_subpacket_tell(0, "Vanari", &text);
+    for sent in [wire_text(&chat, 6), wire_text(&tell, 21)] {
+        assert_eq!(sent, "a".repeat(126).as_bytes());
     }
     // A character ending exactly on the limit is kept whole.
-    let text = format!("{}あb", "a".repeat(124));
+    let text = format!("{}éb", "a".repeat(125));
     let sent = build_subpacket_chat(0, 0, &text);
     assert_eq!(
         wire_text(&sent, 6),
-        format!("{}あ", "a".repeat(124)).as_bytes()
+        [b"a".repeat(125), vec![0x85, 0xC8]].concat()
     );
 }
 
@@ -3221,7 +3218,7 @@ fn chat_truncation_reports_sent_and_total_characters() {
     let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
     report_chat_truncation("short", &tx);
     assert!(rx.try_recv().is_err(), "no notice within the limit");
-    report_chat_truncation(&format!("{}あいう", "a".repeat(126)), &tx);
+    report_chat_truncation(&format!("{}ééé", "a".repeat(126)), &tx);
     match rx.try_recv() {
         Ok(AgentEvent::Error { message }) => {
             assert!(message.contains("126 of 129"), "{message}")
@@ -5560,9 +5557,9 @@ fn std_message_reads_its_text_parameters() {
     let mut data = std_message_body(0, 232);
     data.truncate(9);
     data.extend_from_slice(b"Para0 4148 Para1 2\0\0");
-    assert_eq!(std_message_params(&data), [4148, 2]);
-    assert_eq!(std_message_params(&std_message_body(0, 232)), [0, 0]);
-    assert_eq!(std_message_params(&[0u8; 4]), [0, 0]);
+    assert_eq!(std_message_params(&data), [4148, 2, 0, 0]);
+    assert_eq!(std_message_params(&std_message_body(0, 232)), [0; 4]);
+    assert_eq!(std_message_params(&[0u8; 4]), [0; 4]);
 }
 
 /// The s2c 0x009 body the pinned reference received for a bare `/random`
@@ -5595,7 +5592,7 @@ fn std_message_reads_its_string_parameters() {
     let data = hex_bytes(DICE_REPLY_BODY);
     assert_eq!(std_message_number(&data), Some(88));
     let params = std_message_text_params(&data);
-    assert_eq!(params.numbers, [0, 0]);
+    assert_eq!(params.numbers, [0; 4]);
     assert_eq!(params.strings[2].as_deref(), Some("Surveyref"));
     assert_eq!(params.strings[3].as_deref(), Some("364"));
     assert!(params.strings[0].is_none());
@@ -5665,7 +5662,7 @@ fn installed_dice_reply_composes_the_roll_line() {
         message_id: 88,
     };
     let lines = sysmes
-        .system_message_with_strings(&message, "Shadenative", &params.strings)
+        .system_message_with_strings(&message, "Shadenative", &params.strings, [0; 2])
         .expect("installed entry 88");
     let text: Vec<_> = lines.iter().map(|l| l.text.as_str()).collect();
     assert_eq!(text, ["Dice roll! Surveyref rolls 364!"]);
@@ -5675,6 +5672,30 @@ fn installed_dice_reply_composes_the_roll_line() {
             log_mode: Some(121)
         }
     );
+}
+
+/// The `!where` reply carries x, y, z and heading as unsigned words.
+#[test]
+fn installed_compass_line_prints_signed_coordinates() {
+    let Some(dir) = std::env::var_os("FFXI_DAT_PATH") else {
+        return;
+    };
+    let root = std::sync::Arc::new(ffxi_dat::DatRoot::open(dir).expect("install"));
+    let mut sysmes = treasure::SysMesResolver::new(Some(root));
+    let mut data = vec![0u8; 9];
+    data.extend_from_slice(b"Para0 4294967236 Para1 0 Para2 12 Para3 64\0");
+    let params = std_message_text_params(&data);
+    assert_eq!(params.numbers, [0xFFFF_FFC4, 0, 12, 64]);
+    let [para, para2, para3, para4] = params.numbers;
+    let message = decode::SystemMessage {
+        para,
+        para2,
+        message_id: 239,
+    };
+    let lines = sysmes
+        .system_message_with_strings(&message, "Shadenative", &params.strings, [para3, para4])
+        .expect("installed entry 239");
+    assert_eq!(lines[0].text, "The compass reads: X:-60 Y:0 Z:12 (64).");
 }
 
 #[test]

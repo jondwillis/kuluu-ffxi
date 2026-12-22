@@ -3,12 +3,10 @@
   {
    "family": "mog-house",
    "scenario": "Mog House menu: rows and help text",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.12",
-   "evidence": "docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments))",
-   "identity": "november",
-   "reason": "Rows and order match (Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel). The reference shows a per-row help line (for example 'Check all items in your Mog Safe and other storage systems.'); Kuluu shows a Moogle dialog and no per-row help line.",
-   "reason_class": "needs-fix"
+   "evidence": "Kuluu 127aafa14 (game 30261102_0, baseline, shared xi-trial, Surveyfivn, Mac mini, implement-1462 2026-12-22): artifacts/implement-1462/batch/z29_mh0_kuluu.png to artifacts/implement-1462/batch/z29_mh6_kuluu.png, seven rows, each with its help line. Reference text for Storage, Delivery Box and Open Mog: docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; Layout: docs/event-vm-mog-house-menu-states-paired-survey-131d-w164-20261206.json; Remodel: docs/mog-house-storage-paired-observations-20261201.json. Change Jobs and Gardening rest on the paired run of the row 'Main menu > Mog House list rows and help text' (ref-sh40, nat-sh39)",
+   "identity": "november"
   },
   {
    "family": "mog-house",
