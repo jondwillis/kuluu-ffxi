@@ -150,7 +150,13 @@ pub(super) fn handle(
                     let _ = event_tx.send(AgentEvent::ChatLine { line });
                 }
             }
-            Ok(Some(other)) => tracing::debug!(?other, "0x0E6 BALLISTA (stored by the HUD Bead)"),
+            Ok(Some(decode::BallistaPacket::Scoreboard(board))) => {
+                let _ = event_tx.send(AgentEvent::SelfConflictUpdated {
+                    petra_count: Some(board.petra_count),
+                    gate_breach: None,
+                });
+            }
+            Ok(Some(decode::BallistaPacket::Mode1 { .. })) => {}
             Ok(None) => {}
             Err(e) => warn_decode_err(sub.opcode, &e),
         },

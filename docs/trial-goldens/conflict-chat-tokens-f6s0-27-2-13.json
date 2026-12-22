@@ -1,0 +1,78 @@
+{
+ "name": "conflict-chat-tokens-f6s0-27-2-13",
+ "specs": [
+  {
+   "name": "1 <petra> <gatebreach>",
+   "path": "chat",
+   "contains": "1 <petra> <gatebreach>"
+  },
+  {
+   "name": "2 0 OFF",
+   "path": "chat",
+   "contains": "2 0 OFF"
+  },
+  {
+   "name": "3 3 OFF",
+   "path": "chat",
+   "contains": "3 3 OFF"
+  },
+  {
+   "name": "A 3 OFF",
+   "path": "chat",
+   "contains": "A 3 OFF"
+  },
+  {
+   "name": "B 3 ON",
+   "path": "chat",
+   "contains": "B 3 ON"
+  },
+  {
+   "name": "C 3 OFF",
+   "path": "chat",
+   "contains": "C 3 OFF"
+  },
+  {
+   "name": "D 3 ON",
+   "path": "chat",
+   "contains": "D 3 ON"
+  },
+  {
+   "name": "E 0 ON",
+   "path": "chat",
+   "contains": "E 0 ON"
+  },
+  {
+   "name": "F 0 <gatebreach>",
+   "path": "chat",
+   "contains": "F 0 <gatebreach>"
+  },
+  {
+   "name": "G <petra> <gatebreach>",
+   "path": "chat",
+   "contains": "G <petra> <gatebreach>"
+  },
+  {
+   "name": "H 0 OFF",
+   "path": "chat",
+   "contains": "H 0 OFF"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797972871,
+ "ref": {
+  "1 <petra> <gatebreach>": true,
+  "2 0 OFF": true,
+  "3 3 OFF": true,
+  "A 3 OFF": true,
+  "B 3 ON": true,
+  "C 3 OFF": true,
+  "D 3 ON": true,
+  "E 0 ON": true,
+  "F 0 <gatebreach>": true,
+  "G <petra> <gatebreach>": true,
+  "H 0 OFF": true
+ },
+ "ref_missing": []
+}
