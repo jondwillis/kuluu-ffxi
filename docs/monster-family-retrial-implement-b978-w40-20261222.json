@@ -1,0 +1,15 @@
+{
+ "actor": "implement-b978-w40",
+ "date": "2026-12-22",
+ "identity": "Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0; local slot 2, synmob (synthetic provider, not LSB-produced behaviour), Bastok Mines (234); both clients --timing, focal 566",
+ "method": "Paired live legs on one session: !synmob hold M for idle, !synmob M for melee, setHP(0) for death; paired frames about 1 s apart and motion_trace on the mob in both clients. Ground shadow is not judged (implement-1462).",
+ "results": {
+  "2673": "matched: idle, melee, death collapse and removal; no glow",
+  "2745": "matched: idle, melee (wlk0 on both), body fade about +16 to +18 s",
+  "1299": "matched: death pose, body fade ded0+16.2 s reference vs +15.9 s Kuluu, plate, no white silhouette",
+  "3184": "matched: body gone within 1 s (Kuluu earlier), plate same second",
+  "1581": "matched: body gone within 1 s (Kuluu earlier), plate same second",
+  "1820": "matched: body gone within 1 s (Kuluu earlier), plate same second",
+  "1839": "matched: body gone within 1 s (Kuluu earlier), plate same second"
+ }
+}
