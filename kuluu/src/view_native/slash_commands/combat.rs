@@ -36,6 +36,12 @@ pub(crate) const COMBAT_COMMANDS: &[Command] = &[
         usage: "",
         summary: "chocobo dig at current position (must be mounted on a chocobo)",
         handler: |c| {
+            if c.facts.dig_refused {
+                return SlashOutcome::Feedback(CommandFeedback::ModeLine {
+                    log_mode: 123,
+                    text: "You cannot dig here.".into(),
+                });
+            }
             let self_id = c.self_char_id.unwrap_or(0);
             let self_index = c
                 .entities

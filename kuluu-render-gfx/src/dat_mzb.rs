@@ -1345,9 +1345,15 @@ impl MzbCollisionGeometry {
         found
     }
 
-    /// Whether the nearest surface at or below `from_y`, within `reach`, is
-    /// water. Any facing counts as a surface, as a downward ray would find it.
-    pub fn water_first_below(&self, xz: Vec2, from_y: f32, reach: f32) -> bool {
+    /// The terrain of the nearest surface at or below `from_y`, within `reach`.
+    /// Any facing counts as a surface, as a downward ray would find it. `None`
+    /// means no surface, or a nibble outside the known terrain values.
+    pub fn terrain_first_below(
+        &self,
+        xz: Vec2,
+        from_y: f32,
+        reach: f32,
+    ) -> Option<mzb::TerrainType> {
         let mut best: Option<(f32, u8, usize)> = None;
         self.for_each_hit_in_column(xz, |slot, tri_id, hit_y, _| {
             if hit_y > from_y || hit_y < from_y - reach {
@@ -1357,13 +1363,18 @@ impl MzbCollisionGeometry {
                 best = Some((hit_y, slot, tri_id));
             }
         });
-        best.is_some_and(|(_, slot, tri_id)| {
-            self.block(slot)
-                .tri_terrain
-                .get(tri_id)
-                .and_then(|t| mzb::TerrainType::from_nibble(*t))
-                .is_some_and(mzb::TerrainType::is_water)
-        })
+        let (_, slot, tri_id) = best?;
+        self.block(slot)
+            .tri_terrain
+            .get(tri_id)
+            .and_then(|t| mzb::TerrainType::from_nibble(*t))
+    }
+
+    /// Whether the nearest surface at or below `from_y`, within `reach`, is
+    /// water. Any facing counts as a surface, as a downward ray would find it.
+    pub fn water_first_below(&self, xz: Vec2, from_y: f32, reach: f32) -> bool {
+        self.terrain_first_below(xz, from_y, reach)
+            .is_some_and(mzb::TerrainType::is_water)
     }
 
     /// Whether any unsuppressed triangle crosses the segment `from`..`to`.
@@ -1583,6 +1594,27 @@ pub fn facing_water(geom: &MzbCollisionGeometry, pos: Vec3, facing: Vec3) -> boo
         return false;
     }
     geom.water_first_below(Vec2::new(probe.x, probe.z), probe.y, FISH_PROBE_DOWN_REACH)
+}
+
+/// Height above the feet where the dig ground probe starts, in yalms.
+const DIG_PROBE_RAISE: f32 = 1.0;
+
+/// How far below the probe start the dig ground probe looks, in yalms.
+const DIG_PROBE_REACH: f32 = 10.0;
+
+/// Whether the ground under `pos` lets a chocobo dig: the highest surface from one yalm
+/// above to nine below the feet is path, grass, sand, snow or water
+/// (kuluu-next-yqoc; reference samples recorded there).
+pub fn ground_allows_dig(geom: &MzbCollisionGeometry, pos: Vec3) -> bool {
+    use mzb::TerrainType as T;
+    matches!(
+        geom.terrain_first_below(
+            Vec2::new(pos.x, pos.z),
+            pos.y + DIG_PROBE_RAISE,
+            DIG_PROBE_REACH
+        ),
+        Some(T::Path | T::Grass | T::Sand | T::Snow | T::ShallowWater | T::DeepWater)
+    )
 }
 
 fn build_cell_index(
@@ -3933,6 +3965,38 @@ pub mod ground_tests {
             lists: vec![vec![1, 2], vec![2, 3]],
         });
         MzbCollisionGeometry::from_block(block)
+    }
+
+    /// Terrain nibbles 1 to 4, 8 and 9 let a chocobo dig; stone, metal, wood and no
+    /// surface within nine yalms below the feet refuse (kuluu-next-yqoc).
+    #[test]
+    fn dig_ground_follows_the_terrain_of_the_surface_under_the_feet() {
+        let ground = |nibble: u8, y: f32| {
+            let mut block = slab_block(&[(y, Vec3::Y)]);
+            block.tri_terrain = vec![nibble; 2];
+            MzbCollisionGeometry::from_block(block)
+        };
+        for nibble in [1, 2, 3, 4, 8, 9] {
+            assert!(
+                ground_allows_dig(&ground(nibble, 0.0), Vec3::ZERO),
+                "{nibble}"
+            );
+        }
+        for nibble in [0, 5, 6, 7, 10, 12] {
+            assert!(
+                !ground_allows_dig(&ground(nibble, 0.0), Vec3::ZERO),
+                "{nibble}"
+            );
+        }
+        // The probe starts one yalm above the feet and ends nine yalms below.
+        assert!(ground_allows_dig(&ground(2, 0.9), Vec3::ZERO));
+        assert!(!ground_allows_dig(&ground(2, 1.5), Vec3::ZERO));
+        assert!(ground_allows_dig(&ground(2, -8.5), Vec3::ZERO));
+        assert!(!ground_allows_dig(&ground(2, -9.5), Vec3::ZERO));
+        assert!(!ground_allows_dig(
+            &ground(2, 0.0),
+            Vec3::new(50.0, 0.0, 0.0)
+        ));
     }
 
     #[test]

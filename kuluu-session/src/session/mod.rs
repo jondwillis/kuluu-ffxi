@@ -3156,8 +3156,6 @@ fn handle_eventucoff(data: &[u8], event_tx: &EventSender) {
 const CHAT_ATTR_GM: u8 = 0x01;
 /// Chat Attr bit 3: the text starts with a DAT message reference and five parameters.
 const CHAT_ATTR_MESSAGE_REF: u8 = 0x08;
-/// The shortest text a message-reference line can carry without overrunning the reference.
-const CHAT_MESSAGE_REF_MIN_TEXT: usize = 53;
 /// The reference shows at most this many text bytes of a chat packet (static survey
 /// survey-e1c4-xq, kuluu-next-1yjl.60).
 const CHAT_TEXT_CAP: usize = 150;
@@ -3186,9 +3184,9 @@ fn decode_chat_std(
         sender.insert_str(0, "[GM]");
     }
     let body = &data[PREFIX..];
-    // A message reference needs a full parameter block; the reference overruns on a shorter
-    // body (kuluu-next-axig), so Kuluu drops the line instead.
-    if attr & CHAT_ATTR_MESSAGE_REF != 0 && body.len() < CHAT_MESSAGE_REF_MIN_TEXT {
+    // The reference printed nothing for a well-formed message reference (f1 1..10, four ids)
+    // and died on a short one (kuluu-next-axig), so Kuluu drops every such line.
+    if attr & CHAT_ATTR_MESSAGE_REF != 0 {
         return None;
     }
     let body = &body[..body.len().min(CHAT_TEXT_CAP)];

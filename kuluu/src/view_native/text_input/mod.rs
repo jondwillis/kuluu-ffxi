@@ -276,6 +276,7 @@ pub struct SlashWriters<'w, 's> {
     pub trade_requests: Option<ResMut<'w, Messages<kuluu_render::hud::trade::TradeRequest>>>,
 
     pub fishing_spot: Res<'w, kuluu_render::fishing_spot::FishingSpot>,
+    pub dig_spot: Option<Res<'w, kuluu_render::fishing_spot::DigSpot>>,
 
     pub active_chat_tab: ResMut<'w, ActiveChatTab>,
     pub battle_scroll: ResMut<'w, kuluu_render::hud::chat_panel::BattleScroll>,
@@ -1290,6 +1291,7 @@ fn info_facts<'a>(
     let snapshot = &scene_state.snapshot;
     crate::view_native::slash_commands::SlashFacts {
         play_time_s: snapshot.play_time_total_s(kuluu_snapshot::recast_now_unix()),
+        dig_refused: slash_writers.dig_spot.as_deref().is_some_and(|d| d.refused),
         chat_mode_prefix: slash_writers
             .default_chat_mode
             .as_ref()

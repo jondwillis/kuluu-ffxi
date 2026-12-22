@@ -168,6 +168,8 @@ pub struct SlashFacts<'a> {
     pub mounted: bool,
     /// The Costume status effect is active. `/equip` and `/item` refuse then.
     pub costume: bool,
+    /// The ground under the player or the zone refuses a chocobo dig.
+    pub dig_refused: bool,
     /// An event frame is up.
     pub in_event: bool,
     /// The player is fishing: any fishing animation byte or an open fishing session.
@@ -4825,6 +4827,26 @@ pub(crate) mod tests {
             })
         ));
     }
+    /// The reference prints "You cannot dig here." in mode 123 and sends no action when the
+    /// ground refuses (kuluu-next-yqoc).
+    #[test]
+    fn dig_refused_ground_prints_the_refusal_and_sends_nothing() {
+        let entities = vec![ent(42, "Me", EntityKind::Pc, 0.0, 0.0)];
+        let outcome = parse_with_facts(
+            "/dig",
+            &entities,
+            SlashFacts {
+                dig_refused: true,
+                ..Default::default()
+            },
+        );
+        assert!(matches!(
+            outcome,
+            SlashOutcome::Feedback(CommandFeedback::ModeLine { log_mode: 123, ref text })
+                if text == "You cannot dig here."
+        ));
+    }
+
     #[test]
     fn dismount_targets_self() {
         let mut me = ent(42, "Me", EntityKind::Pc, 0.0, 0.0);
