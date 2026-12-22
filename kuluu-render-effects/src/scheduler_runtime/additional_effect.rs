@@ -216,6 +216,8 @@ mod tests {
     }
 
     fn world() -> World {
+        // Dispatching a stage starts its action DAT load on this pool.
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
         let mut world = World::new();
         world.init_resource::<Time>();
         world.init_resource::<kuluu_render_core::snapshot::EventLog>();

@@ -35,6 +35,9 @@ pub const CONTROL_FLOW_BRANCH_FALSE: u8 = 0x67;
 pub const CONTROL_FLOW_BLOCK_OPEN: u8 = 0x69;
 pub const CONTROL_FLOW_BLOCK_CLOSE: u8 = 0x6A;
 pub const CONTROL_FLOW_CONDITION: u8 = 0x6B;
+// FFXiMain.dll 30261102_0 handler VA 0x1005AA0F: an argument-less stage of a model's `atk0`
+// routine; see `StageKind::BearingSwing`.
+const BEARING_SWING_OPCODE: u8 = 0x5D;
 const ANIMATION_LOCK_OPCODE: u8 = 0x07;
 const ANIMATION_LOCK_MAGIC_OPCODE: u8 = 0x59;
 // research/xim EffectRoutineParser.kt parseSection2 — the argument-less stages: StartRoutineMarker,
@@ -1013,6 +1016,11 @@ pub struct ControlFlowArg {
 pub enum StageKind {
     Motion,
 
+    /// The attacker's swing is one of the eight `at??` routines, picked by the target's bearing
+    /// from the attacker, not a draw over the `ati?` routines
+    /// (docs/actor-swing-and-gait-rules-implement-b978-w6-20261221.json).
+    BearingSwing,
+
     // research/xim EffectRoutineParser.kt parseSection2 0x0C ModelTranslationRoutine / 0x0D
     // ModelRotationRoutine. Retail's swinging doors are these: `door/<BlockID>/open` rotates the
     // group's leaves to 80 degrees about Y, `clos` back to 0.
@@ -1373,6 +1381,7 @@ pub const fn argless_stage_opcode(raw_type: u8) -> bool {
             | ANIMATION_LOCK_MAGIC_OPCODE
             | SHOT_DISSOLVE_OPCODE
             | ADDITIONAL_EFFECT_OPCODE
+            | BEARING_SWING_OPCODE
     )
 }
 
@@ -1401,6 +1410,7 @@ impl StageKind {
             // stage; `id` is the kind 0x06 chunk name in the same file.
             0x04 => Self::CameraRoute,
             0x05 => Self::Motion,
+            BEARING_SWING_OPCODE => Self::BearingSwing,
             // research/xim EffectRoutineParser.kt parseSection2.
             0x09 => Self::SubRoutineOnTarget,
             0x0A if length_words == SOUND_EMITTER_LENGTH_WORDS => Self::SoundOnCaster,

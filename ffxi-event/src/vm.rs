@@ -5246,7 +5246,6 @@ mod tests {
         EventVm::start_at(&block(event_data, references), 0, 5, vec![])
     }
 
-    /// The 16-byte string view of WorkLocal at integer slot `slot`.
     /// Step until a result other than a yield, for tests about what a run
     /// writes rather than where it yields. Bounded so a stuck VM fails.
     fn step_through_yields(e: &mut EventVm) -> StepResult {
@@ -5259,6 +5258,7 @@ mod tests {
         panic!("the VM still yields after 32 steps");
     }
 
+    /// The 16-byte string view of WorkLocal at integer slot `slot`.
     fn work_str(e: &EventVm, slot: usize) -> [u8; 16] {
         let state = e.actor_state.lock().unwrap();
         let mut text = [0u8; 16];

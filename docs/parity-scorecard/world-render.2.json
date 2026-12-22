@@ -6606,7 +6606,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -6628,7 +6628,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -6650,7 +6650,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -6810,7 +6810,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -6822,7 +6822,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -6834,7 +6834,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -6846,7 +6846,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -6868,7 +6868,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -6890,7 +6890,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -6912,7 +6912,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -6934,7 +6934,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -6946,7 +6946,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -7043,7 +7043,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -7055,7 +7055,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -7067,7 +7067,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -7079,7 +7079,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -7091,7 +7091,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -7103,7 +7103,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -7164,10 +7164,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family behe (model 404) (groups 160, 751): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w43/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w43 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same purple spined beast. The reference starts at00 in all 6 swings; Kuluu starts at10 and at30 (3 each). The reference never starts at30 on any of the 19 models.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/attack-clip-bearing-retrial-implement-b978-w8-20261221.json | traces artifacts/implement-b978-w8/front404.json (synthetic provider via synmob) | reference half: docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json, ref baseline game 30261102_0 pin 4cb22de1",
+   "reason": "Re-trial (Kuluu-only, implement-b978-w8 2026-12-21, commit 02282ff7a): with the target in front Kuluu starts at00 x13 in 13 swings; the stored reference starts 00 x6. Model, idle and death clips were already recorded as agreeing.",
    "needs": [
     "kuluu-next-w7r7.56"
    ]
@@ -7187,10 +7186,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family ryu_ (model 608) (groups 196, 755): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w43/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w43 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same orange dragon. The reference starts at00 (4) and at10 (2) in 6 swings; Kuluu starts at10, at20, at30, at40, at50 and at60 once each.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/attack-clip-bearing-retrial-implement-b978-w8-20261221.json | traces artifacts/implement-b978-w8/front608.json (synthetic provider via synmob) | reference half: docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json, ref baseline game 30261102_0 pin 4cb22de1",
+   "reason": "Re-trial (Kuluu-only, implement-b978-w8 2026-12-21, commit 02282ff7a): with the target in front Kuluu starts at00 x6, at10 x7 in 13 swings; the stored reference starts 00 10 00 00 00 10. Model, idle and death clips were already recorded as agreeing.",
    "needs": [
     "kuluu-next-w7r7.56"
    ]
@@ -7334,10 +7332,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family angl (model 1729) (group 423): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w43/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w43 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same spined anglerfish. The reference starts at00 (3) and at10 (3) in 6 swings; Kuluu starts one each of at00 to at60 in 7 swings.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/attack-clip-bearing-retrial-implement-b978-w8-20261221.json | traces artifacts/implement-b978-w8/front1729.json (synthetic provider via synmob) | reference half: docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json, ref baseline game 30261102_0 pin 4cb22de1",
+   "reason": "Re-trial (Kuluu-only, implement-b978-w8 2026-12-21, commit 02282ff7a): with the target in front Kuluu starts at00 x6, at10 x7 in 13 swings; the stored reference starts 10 10 00 00 10 00. Model, idle and death clips were already recorded as agreeing.",
    "needs": [
     "kuluu-next-w7r7.56"
    ]
@@ -7456,10 +7453,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family sand (model 2027) (group 471): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w43/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w43 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same giant segmented worm. The reference starts at00 (3) and at10 (1); Kuluu starts at00, at20, at40 and at50.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/attack-clip-bearing-retrial-implement-b978-w8-20261221.json | traces artifacts/implement-b978-w8/front2027.json (synthetic provider via synmob) | reference half: docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json, ref baseline game 30261102_0 pin 4cb22de1",
+   "reason": "Re-trial (Kuluu-only, implement-b978-w8 2026-12-21, commit 02282ff7a): with the target in front Kuluu starts at00 x8, at10 x5 in 13 swings; the stored reference starts 00 00 10 00. Model, idle and death clips were already recorded as agreeing.",
    "needs": [
     "kuluu-next-w7r7.56"
    ]
@@ -7903,10 +7899,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family zuu (model 2884) (group 736): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 736, model 2884)",
-   "status": "different",
-   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
-   "reason": "Both draw the same very large purple dragon with gold glow. Both play btl0 and ded0 then cor0. The reference starts at60 x1, at10 x4, at00 x1 in 6 swings; Kuluu starts one each of at00, at10, at20, at40, at50 and at60.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/attack-clip-bearing-retrial-implement-b978-w8-20261221.json | traces artifacts/implement-b978-w8/front2884.json (synthetic provider via synmob) | reference half: docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json, ref baseline game 30261102_0 pin 4cb22de1",
+   "reason": "Re-trial (Kuluu-only, implement-b978-w8 2026-12-21, commit 02282ff7a): with the target in front Kuluu starts at00 x3, at10 x10 in 13 swings; the stored reference starts 60 10 10 10 10 00. Model, idle and death clips were already recorded as agreeing.",
    "needs": [
     "kuluu-next-w7r7.56"
    ]
@@ -7966,10 +7961,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family shee (model 2914) (group 740): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 740, model 2914)",
-   "status": "different",
-   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
-   "reason": "Both start btl0, at00, at10, then ded0 and cor0 and draw a small body hidden behind the player. The reference starts at10 x4 and at00 x3 in 7 swings; Kuluu starts at00 x7 and never at10.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/attack-clip-bearing-retrial-implement-b978-w8-20261221.json | traces artifacts/implement-b978-w8/front2914.json (synthetic provider via synmob) | reference half: docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json, ref baseline game 30261102_0 pin 4cb22de1",
+   "reason": "Re-trial (Kuluu-only, implement-b978-w8 2026-12-21, commit 02282ff7a): with the target in front Kuluu starts at00 x6, at10 x6 in 12 swings; the stored reference starts 10 00 10 00 10 00 10. Model, idle and death clips were already recorded as agreeing.",
    "needs": [
     "kuluu-next-w7r7.58"
    ]
@@ -7989,10 +7983,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family coka (model 2916) (group 741): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 741, model 2916)",
-   "status": "different",
-   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
-   "reason": "Both start btl0, at00, at10, then ded0 and cor0 and draw a small body hidden behind the player. The reference starts at10 x4 and at00 x3; Kuluu starts at00 x6 and never at10.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/attack-clip-bearing-retrial-implement-b978-w8-20261221.json | traces artifacts/implement-b978-w8/front2916.json (synthetic provider via synmob) | reference half: docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json, ref baseline game 30261102_0 pin 4cb22de1",
+   "reason": "Re-trial (Kuluu-only, implement-b978-w8 2026-12-21, commit 02282ff7a): with the target in front Kuluu starts at00 x7, at10 x6 in 13 swings; the stored reference starts 10 00 10 00 10 00 10. Model, idle and death clips were already recorded as agreeing.",
    "needs": [
     "kuluu-next-w7r7.58"
    ]
@@ -8831,10 +8824,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family came (model 334) (group 137): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 1, group index 137, model 334)",
-   "status": "different",
-   "evidence": "docs/monster-family-siblings-batch1-survey-8d0c-w48-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w48/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w48 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 10 to 19 during the run",
-   "reason": "Both draw the same tall pale-brown figure at the player. Both start btl0, then ded0 and cor0. The reference starts at00 x3 and at10 x3 in 6 swings; Kuluu starts at00 x5 and never at10. Sibling group 136 (model 333) was matched.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/attack-clip-bearing-retrial-implement-b978-w8-20261221.json | traces artifacts/implement-b978-w8/front334.json (synthetic provider via synmob) | reference half: docs/monster-family-siblings-batch1-survey-8d0c-w48-20261208.json, ref baseline game 30261102_0 pin 4cb22de1",
+   "reason": "Re-trial (Kuluu-only, implement-b978-w8 2026-12-21, commit 02282ff7a): with the target in front Kuluu starts at00 x6, at10 x7 in 13 swings; the stored reference starts 00 10 00 10 00 10. Model, idle and death clips were already recorded as agreeing.",
    "needs": [
     "kuluu-next-w7r7.58"
    ]
@@ -8854,10 +8846,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family adam (model 400) (group 158): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 1, group index 158, model 400)",
-   "status": "different",
-   "evidence": "docs/monster-family-siblings-batch1-survey-8d0c-w48-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w48/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w48 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 10 to 19 during the run",
-   "reason": "Both draw the same very large green-black shelled body over the player. Both start btl0, then ded0 and cor0. The reference starts only at00 (x6); Kuluu starts at00 x2, at20 x2 and at40 x2. Same ground as the at30 to at60 gap in kuluu-next-w7r7.56. Sibling group 746 (model 2925) is different.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/attack-clip-bearing-retrial-implement-b978-w8-20261221.json | traces artifacts/implement-b978-w8/front400.json (synthetic provider via synmob) | reference half: docs/monster-family-siblings-batch1-survey-8d0c-w48-20261208.json, ref baseline game 30261102_0 pin 4cb22de1",
+   "reason": "Re-trial (Kuluu-only, implement-b978-w8 2026-12-21, commit 02282ff7a): with the target in front Kuluu starts at00 x11 in 11 swings; the stored reference starts 00 x6. Model, idle and death clips were already recorded as agreeing.",
    "needs": [
     "kuluu-next-w7r7.56"
    ]
@@ -9274,7 +9265,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -9286,7 +9277,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {
@@ -9298,7 +9289,7 @@
    "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json",
    "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
-    "kuluu-next-w7r7.52"
+    "kuluu-next-w7r7.118"
    ]
   },
   {

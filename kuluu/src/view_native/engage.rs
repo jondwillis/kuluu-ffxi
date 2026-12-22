@@ -5,9 +5,15 @@
 //! vendor/server/src/map/ai/controllers/player_controller.cpp
 //! `CPlayerController::Engage`, entities/charentity.cpp `CanAttack`/`IsMobOwner`.
 
+use bevy::prelude::Message;
 use kuluu_snapshot::{Entity, PartyMember, Vec3};
 
 use crate::view_native::command_surface::{basic_message, CommandFeedback, MessageResource};
+
+/// The Attack key went down in world input. The owner of the engaged command
+/// menu answers it.
+#[derive(Message, Debug, Clone, Copy)]
+pub struct AttackKeyPressed;
 
 /// The server's engage range: Engage takes the target only while
 /// `distance < 30`, else MsgBasic::TooFarAway.

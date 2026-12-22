@@ -1,0 +1,128 @@
+{
+ "date": "2026-12-21",
+ "actor": "implement-b978-w7",
+ "beads": [
+  "kuluu-next-zdd.26",
+  "kuluu-next-f6s0.28.5"
+ ],
+ "kuluu": {
+  "sha256": "6a631ddbf510a29a609daa4be8e59083867f81527ca5cdea1742141973e74d21",
+  "built": "2026-12-21 08:47 from the main checkout; protocol 161 places the source before 4ae0298a6, at or near d28288095 (not provable from provenance)",
+  "settings": "run-client.py baseline menu profile, Reference Minimum, 15 FPS, 30261102_0"
+ },
+ "reference": {
+  "root": "build/reference-november",
+  "profile": "baseline",
+  "used_for": "Sparks and Trizek rows only"
+ },
+ "host": "MacBook, shared xi-trial; Kuluu Surveythrn (char 14), reference Surveythrr (char 13)",
+ "stored_reference_unavailable": [
+  "artifacts/parity-survey-61fc/g5/pairs/sp6c.png",
+  "artifacts/survey-485f/w12/pairs/p_d1.png"
+ ],
+ "scope_limits": "Journal verdicts are Kuluu-only against the written reference descriptions. No quest or mission state was changed. No purchase or exchange was completed.",
+ "rows": [
+  {
+   "scenario": "Pankration: Zandjarl two-jetton item list and selected-item card",
+   "status": "matched",
+   "observation": "Lower-left list with green names (A Soultrapper, 12 blank soul plates, Quit) and the Soultrapper card during the confirmation line, as in the stored reference frames.",
+   "frames": "artifacts/implement-b978-w7/zj4_kuluu.png; artifacts/implement-b978-w7/zj5_kuluu.png; artifacts/survey-root-42/pank44-list.png; artifacts/survey-root-42/pank44-confirm.png"
+  },
+  {
+   "scenario": "Festive Moogle: red Pell equipment list and selected-item card",
+   "status": "matched",
+   "observation": "Lower-left What equipment? list with green ring names and the Echad ring card during the confirmation line, as in the stored reference frames.",
+   "frames": "artifacts/implement-b978-w7/pl2_kuluu.png; artifacts/implement-b978-w7/pl3_kuluu.png; artifacts/survey-root-42/pell47-ref-equipment.png; artifacts/survey-root-42/pell47-ref-confirm.png"
+  },
+  {
+   "scenario": "Festive Moogle red Pell: Trizek ring confirmation, item card and 'Obtained: Trizek ring.' (synthetic provider)",
+   "status": "matched",
+   "observation": "A fresh reference launch and Kuluu both show the Trizek ring card during the confirmation line and no card on the Well, are you? query (default No). The receipt line matched in the 2026-12-01 pair and was not re-run.",
+   "frames": "artifacts/implement-b978-w7/tz1_kuluu.png; artifacts/implement-b978-w7/tz2_kuluu.png; artifacts/implement-b978-w7/r_tz1_ref.png; artifacts/implement-b978-w7/r_tz2_ref.png"
+  },
+  {
+   "scenario": "Sparks of Eminence exchange: reward-list layout, item card, and row text",
+   "status": "matched",
+   "observation": "A fresh reference launch and Kuluu show the same lower-left three-row list, green names, item card above it, and Copy of Rem's Tale, chapter 1. (7500). Both fixtures held 1000 Sparks. No purchase was made.",
+   "frames": "artifacts/implement-b978-w7/sp1_kuluu.png; artifacts/implement-b978-w7/sp2_kuluu.png; artifacts/implement-b978-w7/r_sp2_ref.png; artifacts/implement-b978-w7/r_sp3_ref.png"
+  },
+  {
+   "scenario": "Shami: 30-crest orb exchange list presentation",
+   "status": "matched",
+   "observation": "Lower-left Select an orb. (You have 30 crests.) list with Never mind, green phobos orb (30) and deimos orb (50), as in the stored reference frame.",
+   "frames": "artifacts/implement-b978-w7/sh3_kuluu.png; artifacts/survey-shami50/ref-exchange.png"
+  },
+  {
+   "scenario": "Shami: Deimos Orb selection item card",
+   "status": "matched",
+   "observation": "The Deimos orb card shows above the log with the You sure, now? line, as in the stored reference frame.",
+   "frames": "artifacts/implement-b978-w7/sh4_kuluu.png; artifacts/survey-shami51/ref-deimos.png"
+  },
+  {
+   "scenario": "Unity accolades exchange item list and selected-item card",
+   "status": "matched",
+   "observation": "Lower-left Which? (Up to 9) (100 acc.) three-row list with green names and the Instant Warp card, as in the stored reference frame. The warning line also waits for an advance. Kuluu opened event 3529 by GM startEvent.",
+   "frames": "artifacts/implement-b978-w7/un4_kuluu.png; artifacts/implement-b978-w7/un5_kuluu.png; artifacts/survey-u87c/ref/selected.png"
+  },
+  {
+   "scenario": "Root menu row Missions",
+   "status": "missing",
+   "observation": "Commands page 2 draws Missions greyed. Highlight shows the help Missions / View list of current missions. Enter opens no window and prints no line. The reference opens the category list (Nations, Zilart, Promathia, Aht Urhgan, Altana, Adoulin, Add-ons).",
+   "frames": "artifacts/implement-b978-w7/menu2_kuluu.png; artifacts/implement-b978-w7/missions_enter_kuluu.png"
+  },
+  {
+   "scenario": "Root menu row Quests",
+   "status": "different",
+   "observation": "Enter opens a Quests window with one list of eleven rows: Current, Completed, a Records of Eminence row, Current 0/30, Objective List, Vana'Bout, Plaudits, Sparks, Deeds, Unity Accolades, Number Completed. The reference groups Current and Completed above a Records of Eminence block with its own counter panel. Kuluu's help line is empty under the Quests title.",
+   "frames": "artifacts/implement-b978-w7/quests_root_kuluu.png"
+  },
+  {
+   "scenario": "Quests window root: Current, Completed and the Records of Eminence block",
+   "status": "different",
+   "observation": "Kuluu draws the heading and the five counters as ordinary list rows, with no block or panel. Enter on Current and on Completed does nothing. The reference opens a list from each.",
+   "frames": "artifacts/implement-b978-w7/quests_root_kuluu.png; artifacts/implement-b978-w7/quests_cur_kuluu.png; artifacts/implement-b978-w7/quests_comp_kuluu.png"
+  },
+  {
+   "scenario": "Quests > Current list for the home area",
+   "status": "missing",
+   "observation": "The Current row is drawn enabled, but Enter does nothing. Kuluu has no quest log: s2c 0x056 is not decoded.",
+   "frames": "artifacts/implement-b978-w7/quests_cur_kuluu.png"
+  },
+  {
+   "scenario": "Quests > Completed list for the home area",
+   "status": "missing",
+   "observation": "The Completed row is drawn enabled, but Enter does nothing. Kuluu has no quest log: s2c 0x056 is not decoded.",
+   "frames": "artifacts/implement-b978-w7/quests_comp_kuluu.png"
+  },
+  {
+   "scenario": "Quest progress: accept, update and complete an ordinary quest and re-open the journal",
+   "status": "missing",
+   "observation": "The quest events ran in both clients in the earlier pair. Kuluu cannot re-open the result: Current and Completed open nothing.",
+   "frames": "artifacts/implement-b978-w7/quests_cur_kuluu.png; artifacts/implement-b978-w7/quests_comp_kuluu.png"
+  },
+  {
+   "scenario": "Quests: other regions (Jeuno, Outlands, Aht Urhgan, Adoulin) and quest detail text",
+   "status": "missing",
+   "observation": "No quest list page opens, so Kuluu has no region paging and no quest detail text.",
+   "frames": "artifacts/implement-b978-w7/quests_cur_kuluu.png"
+  },
+  {
+   "scenario": "Missions: nation mission list, current mission and detail text",
+   "status": "missing",
+   "observation": "Missions Enter opens no window, so there is no category list, nation page or Mission Orders text.",
+   "frames": "artifacts/implement-b978-w7/missions_enter_kuluu.png"
+  },
+  {
+   "scenario": "Missions: expansion selector and journal arrow paging",
+   "status": "missing",
+   "observation": "Missions Enter opens no window, so there is no expansion selector or arrow paging.",
+   "frames": "artifacts/implement-b978-w7/missions_enter_kuluu.png"
+  },
+  {
+   "scenario": "Missions: Zilart, Promathia, Aht Urhgan and Altana categories",
+   "status": "missing",
+   "observation": "Missions Enter opens no window, so no expansion category page exists.",
+   "frames": "artifacts/implement-b978-w7/missions_enter_kuluu.png"
+  }
+ ]
+}

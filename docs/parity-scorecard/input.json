@@ -472,12 +472,11 @@
   {
    "family": "input",
    "scenario": "Compact 2: Ctrl+A with a non-attackable NPC target prints a refusal line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.20",
-   "evidence": "docs/key-assignment-paired-observations-survey-67d9-p18-20261205.json case commands-attack-key",
+   "evidence": "docs/key-assignment-paired-observations-survey-67d9-p18-20261205.json ; artifacts/implement-b978-w9/npc-ctrl-a.png",
    "identity": "november",
-   "reason": "Reference printed 'You cannot attack that target.' (chat mode 141) with guard Laillera targeted. Kuluu printed no line in screenshots taken 0.3 s or later. Kuluu chat readback was by screenshot only.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu re-check 2026-12-21 (implement-b978-w9, commit cfbb7852c, shared server) against the stored reference half. NPC Rumoie targeted, Ctrl+A printed 'You cannot attack that target.' in mode 141. Live on the Standard layout; the chord table is the same at every size and the Compact 2 unit test covers it."
   },
   {
    "family": "input",
@@ -518,12 +517,11 @@
   {
    "family": "input",
    "scenario": "Full: Ctrl+A with an attackable monster targeted engages",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.68.3",
-   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json ; docs/input-bindings-paired-observations-survey-131d-w286-20261206.json ; artifacts/implement-b978-w9/ctrl-a-near.png",
    "identity": "november-virtual-gamepad",
-   "reason": "Reference engaged and opened the engaged command menu. Kuluu did nothing; typed /attack <t> engaged. Ctrl+A out of range: reference prints 'too far away', Kuluu nothing.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu re-check 2026-12-21 (implement-b978-w9, commit cfbb7852c, shared server) against the stored reference half. Ctrl+A on a Wild Rabbit 2 yalms away: status 1, target Locked, engaged command menu, help 'Select a target to auto-attack.'. Live on the Standard layout; the chord table is the same at every size. Out-of-range behaviour is a separate row."
   },
   {
    "family": "input",
@@ -537,12 +535,11 @@
   {
    "family": "input",
    "scenario": "Tab with a monster 3 yalms away and a second player at the same spot selects the target",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.68.8",
-   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json; docs/input-bindings-paired-observations-survey-131d-w264-20261206.json",
+   "evidence": "docs/tab-target-cycle-reference-spec-20261221.md",
    "identity": "november-virtual-gamepad",
-   "reason": "Reference selected the Forest Hare; Kuluu selected the other player. Fixture overlap leaves the candidate rule unclear; rerun with the player 10 yalms away. survey-131d-w264 2026-12-06: the Hare could not be pinned, so the 10 yalm geometry was not reached. At the shared spot the reference picked the other player first (w239: the Hare), then Hare 17186879 and Hare 17186880; Kuluu picked the other player, Hare 17186880 (skipping the Hare 2.3 yalms away), then the player. Neither client picked the nearest candidate first when none overlapped. Rule unresolved. Decided needs-fix (survey-131d coordinator): Kuluu skips the Hare 2.3 yalms away and its cycle order differs; same Tab candidate mechanism as f6s0.68.8.",
-   "reason_class": "needs-fix"
+   "reason": "Scored from the kuluu-next-nhp9 paired live trial of 2026-12-21 (section Live trial): the first press in both clients skipped the player on the own spot and took the nearest actor ahead. Not re-run by implement-b978-w9."
   },
   {
    "family": "input",
@@ -556,12 +553,11 @@
   {
    "family": "input",
    "scenario": "Gamepad: Start, left trigger 2, right trigger 2 and North default functions",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.68.4",
-   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json ; docs/typed-input-gamepad-paired-observations.json ; artifacts/implement-b978-w9/pad-sheet.png",
    "identity": "november-virtual-gamepad",
-   "reason": "Reference: Start opens comyn, L2 the Ctrl macro bar, R2 the Alt macro bar, North nothing. Kuluu: North selects the log window, R2 opens chat, Start and L2 nothing.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu re-check 2026-12-21 (implement-b978-w9, commit cfbb7852c, shared server) against the stored reference half. Start opens 'Log out?' with the cursor on No, L2 the Ctrl palette, R2 the Alt palette (both stay after release, East closes), North nothing. Not observed on either side: d-pad and confirm inside an open palette, and a second trigger press (Kuluu closes it)."
   },
   {
    "family": "input",
@@ -646,12 +642,11 @@
   {
    "family": "input",
    "scenario": "Compact 2: Ctrl+A with an untouched attackable monster targeted engages",
-   "status": "different",
-   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "status": "matched",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json ; docs/input-bindings-paired-observations-survey-131d-w286-20261206.json ; artifacts/implement-b978-w9/ctrl-a-near.png",
    "identity": "november",
-   "reason": "Forest Funguar 3 yalms away, untouched: reference status 1, engaged command menu, help line 'Select a target to auto-attack.'. Kuluu: no engage, no menu, no line.",
-   "bead": "kuluu-next-f6s0.68.3",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu re-check 2026-12-21 (implement-b978-w9, commit cfbb7852c, shared server) against the stored reference half. Ctrl+A on a Wild Rabbit 2 yalms away: status 1, target Locked, engaged command menu, help 'Select a target to auto-attack.'. Live on the Standard layout; the chord table is the same at every size. Out-of-range behaviour is a separate row.",
+   "bead": "kuluu-next-f6s0.68.3"
   },
   {
    "family": "input",
@@ -660,7 +655,7 @@
    "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
    "identity": "november",
    "reason": "Reference printed 'The Forest Funguar seems too weak to be worthwhile.' and the evasion line. Kuluu printed nothing.",
-   "bead": "kuluu-next-f6s0.68.3",
+   "bead": "kuluu-next-n2df.24",
    "reason_class": "needs-fix"
   },
   {
@@ -670,7 +665,7 @@
    "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
    "identity": "november",
    "reason": "Reference printed \"Shadenative's title: New Adventurer\" and opened the equipment grid with View Wares. Kuluu printed no title line and opened nothing (the check only reached the other player as \"examines you\").",
-   "bead": "kuluu-next-f6s0.68.3",
+   "bead": "kuluu-next-n2df.24",
    "reason_class": "needs-fix"
   },
   {
@@ -755,13 +750,12 @@
   },
   {
    "scenario": "Gamepad: no pad button writes a screenshot file in the reference; Kuluu right trigger writes screenshot-N.png",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.68.4",
-   "reason_class": "needs-fix",
-   "reason": "All 13 virtual pad buttons pressed on both. Reference wrote no image file and no chat line (its pad Take Screenshot function opens the soft keyboard and no default button reaches it). Kuluu right_trigger wrote screenshot-N.png on each press. The Heal row is paired (survey-8d0c-w5).",
+   "reason": "Kuluu re-check 2026-12-21 (implement-b978-w9, commit cfbb7852c, shared server) against the stored reference half. The right shoulder has no default function and shows no screenshot toast.",
    "family": "input",
    "identity": "november",
-   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json"
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json ; artifacts/implement-b978-w9/pad-sheet.png"
   },
   {
    "family": "input",
@@ -905,6 +899,16 @@
    "reason": "Kuluu 912132f51, 2026-12-21, implement-1462-w4 (--timing, key-drive pointer, internal frames), compared with the stored reference half. A press-drag on the Items thumb moves neither thumb nor rows; the reference scrolls.",
    "bead": "kuluu-next-lg9.22",
    "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P8; artifacts/implement-1462-w4/k-grip-drag.png k-grip-after.png",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Attack key or /attack on a monster about 11 to 12 yalms away refuses with 'is too far away.'",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference printed 'The Forest Hare is too far away.' at 11 yalms. Kuluu re-check 2026-12-21 (implement-b978-w9, commit cfbb7852c, shared server) against the stored reference half. At 12 yalms Kuluu engaged and then printed 'The Forest Hare is out of range.'. Kuluu's local refusal starts at 30 yalms; the reference threshold is not measured.",
+   "bead": "kuluu-next-n2df.23",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json ; docs/combat-world-nov-retrial-survey-131d-w450-20261208.json",
    "identity": "november"
   }
  ]

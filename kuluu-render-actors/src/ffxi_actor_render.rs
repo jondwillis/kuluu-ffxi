@@ -558,6 +558,10 @@ pub struct LoadedActor {
 
     /// The routines and clips an s2c 0x038 name resolves against ([`ServerSearch`]).
     pub server_search: ServerSearch,
+
+    /// An NPC model's swing routine names in DAT order ([`crate::melee_swing::SwingModel`]). Empty for
+    /// every other actor, which draws in digit order.
+    swing_order: Arc<[DatId]>,
 }
 
 /// What an s2c 0x038 scheduler key searches on one actor. The reference reads the actor's motion-file part
@@ -686,6 +690,15 @@ fn derive_animation_sets(
         rejected_clips,
         rejected_routines,
     )
+}
+
+/// The swing routine names of `dirs` in DAT order.
+fn swing_dat_order<'a>(dirs: impl IntoIterator<Item = &'a ResourceDir>) -> Arc<[DatId]> {
+    dirs.into_iter()
+        .flat_map(|dir| dir.collect_schedulers())
+        .filter(|s| matches!(&s.name[..3], b"ati" | b"bti" | b"cti" | b"dti"))
+        .map(|s| DatId::from_name(&s.name))
+        .collect()
 }
 
 /// The CLIP_WARN `model=` label for a file id: `{rom_dir}/{dir}/{file}.DAT`, the same join as
@@ -1267,6 +1280,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8) -> Result<LoadedActor, String> 
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
         ranged_info: None,
+        swing_order: Default::default(),
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
         plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
@@ -1828,6 +1842,7 @@ pub fn load_pc_with_sub_model(
             weapon_mesh_slots.assign([main_weapon, sub_weapon, None]);
             weapon_mesh_slots
         },
+        swing_order: Default::default(),
         server_search: ServerSearch::new(
             &ResourceDir::from_bytes(skel_bytes),
             &motion_dirs.iter().collect::<Vec<_>>(),
@@ -2190,6 +2205,7 @@ pub struct FfxiRenderActor {
 
     routines: Arc<HashMap<DatId, Scheduler>>,
     server_search: ServerSearch,
+    swing_order: Arc<[DatId]>,
     action_assets: Arc<kuluu_render_gfx::action_assets::ActionAssets>,
     rejected_clips: Vec<DatId>,
     rejected_routines: Vec<ffxi_dat::resource_dir::RejectedRoutine>,
@@ -2694,6 +2710,13 @@ impl FfxiRenderActor {
 
     pub fn routines(&self) -> &HashMap<DatId, Scheduler> {
         &self.routines
+    }
+
+    pub fn swing_model(&self) -> crate::melee_swing::SwingModel<'_> {
+        crate::melee_swing::SwingModel {
+            routines: Some(&self.routines),
+            dat_order: &self.swing_order,
+        }
     }
 
     /// The routines an s2c 0x038 key searches: the skeleton and motion files, plus the battle files
@@ -4008,6 +4031,7 @@ pub fn make_render_actor(
         animations: loaded.all_animations(),
         battle_clips: loaded.all_battle_clips(),
         routines: loaded.all_routines(),
+        swing_order: Arc::clone(&loaded.swing_order),
         server_search: loaded.server_search.clone(),
         action_assets: Arc::clone(&loaded.action_assets),
         rejected_clips: loaded.rejected_clips.clone(),
@@ -4111,6 +4135,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
         ranged_info: None,
+        swing_order: Default::default(),
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
         plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
@@ -8694,7 +8719,7 @@ pub fn dispatch_action_overlay(
                         target_id,
                     );
                     // One answer for both consumers: this is the same `swing_routine_for` call the scheduler
-                    // arm made for this event — same limb/travel/seed (`event_index`, stamped by the log so it
+                    // arm made for this event — same limb/travel/bearing/seed (`event_index`, stamped by the log so it
                     // does not depend on how many entries either reader drained). A live RNG here would put one
                     // swing's sounds and damage over another swing's body. The fallbacks are inside it:
                     // travelling routine the model lacks → limb routine; limb missing (no bti0/cti0/dti0 Motion
@@ -8706,12 +8731,18 @@ pub fn dispatch_action_overlay(
                         routine = DatId::from_name(&melee_travel.swing_for_event(
                             event_index,
                             actor_id,
-                            |last| {
+                            |last_swing| {
                                 crate::melee_swing::swing_routine_for(
-                                    anim,
-                                    travel,
-                                    event_index,
-                                    last,
+                                    crate::melee_swing::Swing {
+                                        animation: anim,
+                                        travel,
+                                        sector: crate::melee_swing::swing_sector(
+                                            &motion, actor_id, target_id,
+                                        ),
+                                        seed: event_index,
+                                        last_swing,
+                                    },
+                                    actor.swing_model(),
                                     &|name: [u8; 4]| {
                                         routine_motion_clip(
                                             &actor.routines,
@@ -9349,6 +9380,7 @@ mod actor_texture_tests {
             engage_routines: EngageRoutines::default(),
             weapon_effects: Default::default(),
             ranged_info: None,
+            swing_order: Default::default(),
             server_search: ServerSearch::default(),
             weapon_mesh_slots: Default::default(),
             plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
@@ -9892,6 +9924,7 @@ mod mesh_dedup_tests {
             engage_routines: EngageRoutines::default(),
             weapon_effects: Default::default(),
             ranged_info: None,
+            swing_order: Default::default(),
             server_search: ServerSearch::default(),
             weapon_mesh_slots: Default::default(),
             plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,

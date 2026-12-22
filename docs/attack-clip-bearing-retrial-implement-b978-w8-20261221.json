@@ -1,0 +1,61 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.56",
+  "kuluu-next-w7r7.58"
+ ],
+ "actor": "implement-b978-w8",
+ "date": "2026-12-21",
+ "kuluu": "02282ff7a, game 30261102_0, run-client.py --timing --menu-profile baseline",
+ "server": "local lazy slot 1, synmob (synthetic provider, not LSB-produced behaviour), Cirdas Caverns 270; model switched live with setModelId; NO_MOVE",
+ "trace": "scripts/motion_trace.py kuluu; artifacts/implement-b978-w8/*.json. Clip names at00..at60 are written as 00..60.",
+ "reference": "stored halves in docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json and the siblings batch1 and batch3 surveys; no reference was launched",
+ "rule": "docs/actor-swing-and-gait-rules-implement-b978-w6-20261221.json",
+ "front_legs": {
+  "404": {
+   "kuluu_front": "00 00 00 00 00 00 00 00 00 00 00 00 00",
+   "reference_stored": "00 x6"
+  },
+  "400": {
+   "kuluu_front": "00 00 00 00 00 00 00 00 00 00 00",
+   "reference_stored": "00 x6"
+  },
+  "608": {
+   "kuluu_front": "00 00 10 00 10 10 10 00 00 10 10 00 10",
+   "reference_stored": "00 10 00 00 00 10"
+  },
+  "1729": {
+   "kuluu_front": "00 10 10 00 00 10 10 00 00 10 00 10 10",
+   "reference_stored": "10 10 00 00 10 00"
+  },
+  "2027": {
+   "kuluu_front": "10 00 00 10 00 00 00 10 00 00 10 00 10",
+   "reference_stored": "00 00 10 00"
+  },
+  "2884": {
+   "kuluu_front": "10 00 10 00 10 10 10 00 10 10 10 10 10",
+   "reference_stored": "60 10 10 10 10 00"
+  },
+  "2914": {
+   "kuluu_front": "10 00 10 00 10 00 10 00 10 00 10 00",
+   "reference_stored": "10 00 10 00 10 00 10"
+  },
+  "2916": {
+   "kuluu_front": "00 10 00 10 00 10 00 10 00 10 00 10 00",
+   "reference_stored": "10 00 10 00 10 00 10"
+  },
+  "334": {
+   "kuluu_front": "10 00 10 00 10 00 10 00 10 00 10 00 10",
+   "reference_stored": "00 10 00 10 00 10"
+  }
+ },
+ "fresh_mob_first_swings": {
+  "2916": "10 00 10 00 10 00",
+  "2914": "00 10 00 10 00 10"
+ },
+ "bearing_legs_not_scored": {
+  "note": "model 2884 with NO_TURN; no stored reference covers these, and the handedness is not checked against the reference",
+  "player_at_-178_-312": "20 20 20 20 20 20 20",
+  "player_at_-178_-316": "30 30 30 30 30 30 30",
+  "player_behind": "60 60 60 60 60 60 60"
+ }
+}

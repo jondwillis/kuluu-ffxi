@@ -5,9 +5,9 @@
    "scenario": "Quests window root: Current, Completed and the Records of Eminence block",
    "status": "different",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "evidence": "docs/journal-exchange-recheck-20261221.json; artifacts/implement-b978-w7/quests_root_kuluu.png; artifacts/implement-b978-w7/quests_cur_kuluu.png; artifacts/implement-b978-w7/quests_comp_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu now opens a Quests window with Current, Completed, Current, Objective List and Vana'Bout rows. The reference groups Current and Completed above a Records of Eminence block with Current 0/30 and a Sparks, Unity Accolades, Deeds panel. Kuluu has no section headers and no stats panel.",
+   "reason": "Kuluu draws the heading and the five counters as ordinary list rows, with no block or panel. Enter on Current and on Completed does nothing. The reference opens a list from each. Re-check 2026-12-21 implement-b978-w7: Kuluu sha256 6a631ddbf510 (protocol 161), baseline, 15 FPS, shared xi-trial.",
    "identity": "november"
   },
   {
@@ -15,9 +15,9 @@
    "scenario": "Quests > Current list for the home area",
    "status": "missing",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "evidence": "docs/journal-exchange-recheck-20261221.json; artifacts/implement-b978-w7/quests_cur_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "Current opens the home-region quest list in the reference. Kuluu's disabled Quests entry prevents access to the list.",
+   "reason": "The Current row is drawn enabled, but Enter does nothing. Kuluu has no quest log: s2c 0x056 is not decoded. Re-check 2026-12-21 implement-b978-w7: Kuluu sha256 6a631ddbf510 (protocol 161), baseline, 15 FPS, shared xi-trial.",
    "identity": "november"
   },
   {
@@ -25,9 +25,9 @@
    "scenario": "Quests > Completed list for the home area",
    "status": "missing",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "evidence": "docs/journal-exchange-recheck-20261221.json; artifacts/implement-b978-w7/quests_comp_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "Completed opens the home-region completed quest list in the reference. Kuluu's disabled Quests entry prevents access to that history.",
+   "reason": "The Completed row is drawn enabled, but Enter does nothing. Kuluu has no quest log: s2c 0x056 is not decoded. Re-check 2026-12-21 implement-b978-w7: Kuluu sha256 6a631ddbf510 (protocol 161), baseline, 15 FPS, shared xi-trial.",
    "identity": "november"
   },
   {
@@ -80,50 +80,50 @@
    "scenario": "Missions: nation mission list, current mission and detail text",
    "status": "missing",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "evidence": "docs/journal-exchange-recheck-20261221.json; artifacts/implement-b978-w7/missions_enter_kuluu.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference Missions (page 2 > Missions > Nations): box 'Missions' with arrows and nation title 'San d'Oria', 'Current:' list ('Smash the Orcish Scouts' after !addmission 0 0, else 'No current missions.'), 'Completed:' list; Enter shows 'Mission Orders: Hunt Orcs lurking outside San d'Oria and bring back one of their axes.'; Right pages to 'Bastok' ('Not allowed under current allegiance.'). Kuluu Missions row is dim, no window"
+   "reason": "Missions Enter opens no window, so there is no category list, nation page or Mission Orders text. Re-check 2026-12-21 implement-b978-w7: Kuluu sha256 6a631ddbf510 (protocol 161), baseline, 15 FPS, shared xi-trial."
   },
   {
    "family": "quests-roe",
    "scenario": "Quest progress: accept, update and complete an ordinary quest and re-open the journal",
    "status": "missing",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md (E17), g5/notes.md (journal); artifacts/survey-f643/craft/observer-journal-completed{,-detail}.png and observer-effective-settings.json",
+   "evidence": "docs/journal-exchange-recheck-20261221.json; artifacts/implement-b978-w7/quests_cur_kuluu.png; artifacts/implement-b978-w7/quests_comp_kuluu.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Both clients accepted Starting a Flame from Legata and received the scripted completion reward on turn-in. The same reference character later reopened Completed and found Starting a Flame with Legata’s summary. Kuluu’s Quests entry was dimmed in the paired journal trial."
+   "reason": "The quest events ran in both clients in the earlier pair. Kuluu cannot re-open the result: Current and Completed open nothing. Re-check 2026-12-21 implement-b978-w7: Kuluu sha256 6a631ddbf510 (protocol 161), baseline, 15 FPS, shared xi-trial."
   },
   {
    "family": "quests-roe",
    "scenario": "Missions: expansion selector and journal arrow paging",
    "status": "missing",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "evidence": "docs/journal-exchange-recheck-20261221.json; artifacts/implement-b978-w7/missions_enter_kuluu.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference mission categories after Nations: Zilart, Promathia, Aht Urhgan, Altana, Adoulin, Add-ons (menu 'missionm'); paging with Left/Right arrows; titles seen: Rise of the Zilart, Chains of Promathia, Treasures of Aht Urhgan, Wings of the Goddess, Seekers of Adoulin, Rhapsodies of Vana'diel. Kuluu has no Missions window"
+   "reason": "Missions Enter opens no window, so there is no expansion selector or arrow paging. Re-check 2026-12-21 implement-b978-w7: Kuluu sha256 6a631ddbf510 (protocol 161), baseline, 15 FPS, shared xi-trial."
   },
   {
    "family": "quests-roe",
    "scenario": "Missions: Zilart, Promathia, Aht Urhgan and Altana categories",
    "status": "missing",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "evidence": "docs/journal-exchange-recheck-20261221.json; artifacts/implement-b978-w7/missions_enter_kuluu.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference Zilart ('No current missions.'), Promathia (Current 'Ancient Flames Beckon', Completed same), Aht Urhgan ('Land of Sacred Serpents'), Altana/Wings of the Goddess ('Cavernous Maws') lists read from the trial characters mission log; Kuluu has no Missions window"
+   "reason": "Missions Enter opens no window, so no expansion category page exists. Re-check 2026-12-21 implement-b978-w7: Kuluu sha256 6a631ddbf510 (protocol 161), baseline, 15 FPS, shared xi-trial."
   },
   {
    "family": "quests-roe",
    "scenario": "Quests: other regions (Jeuno, Outlands, Aht Urhgan, Adoulin) and quest detail text",
    "status": "missing",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "evidence": "docs/journal-exchange-recheck-20261221.json; artifacts/implement-b978-w7/quests_cur_kuluu.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference Quests region pages by Right: San d'Oria, Bastok, Windurst, Jeuno, Other Areas, Outlands, Aht Urhgan, Crystal War, Abyssea (A Journey Begins), Adoulin, Coalition (Current Assignments); detail text per quest as for A Sentry's Peril. Kuluu has no Quests window"
+   "reason": "No quest list page opens, so Kuluu has no region paging and no quest detail text. Re-check 2026-12-21 implement-b978-w7: Kuluu sha256 6a631ddbf510 (protocol 161), baseline, 15 FPS, shared xi-trial."
   },
   {
    "family": "quests-roe",

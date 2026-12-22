@@ -166,12 +166,12 @@ impl FishRankingFetch {
         if end > MAX_ROW_BYTES {
             return RankingFragmentOutcome::Ignored;
         }
-        let available = data.len().saturating_sub(ROWS_AT);
-        let take = size.min(available);
+        let row_bytes = data.get(ROWS_AT..).unwrap_or(&[]);
+        let take = size.min(row_bytes.len());
         if self.rows.len() < offset {
             self.rows.resize(offset, 0);
         }
-        for (index, &byte) in data[ROWS_AT..ROWS_AT + take].iter().enumerate() {
+        for (index, &byte) in row_bytes[..take].iter().enumerate() {
             let at = offset + index;
             if at < self.rows.len() {
                 self.rows[at] = byte;
@@ -332,6 +332,18 @@ mod tests {
         assert_eq!(reply.rows[0].score, 500);
         assert_eq!(reply.rows[1].contest_rank, 2);
         assert!(!fetch.active());
+    }
+
+    #[test]
+    fn a_body_that_ends_before_the_rows_does_not_panic() {
+        let mut fetch = FishRankingFetch::default();
+        fetch.start(&request());
+        let mut body = fragment((1, 1, 77, 0, 0, 0, 0), &entry("Me", 9, 80), &[]);
+        body.truncate(24);
+        assert!(matches!(
+            fetch.on_fragment(&body),
+            RankingFragmentOutcome::Complete(_)
+        ));
     }
 
     #[test]
