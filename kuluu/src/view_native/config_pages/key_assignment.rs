@@ -2,14 +2,15 @@
 //!
 //! The buttons open the windows that `hud::config_page::KeyAssignView`
 //! draws. While a window is open it takes every key. Assignments and Default
-//! save through [`KeybindsStateRes`]; without the keybind store they last
-//! for the session. The tables do not drive the active key map yet
+//! save per character through [`KeybindsStateRes`]; without the keybind store
+//! they last for the session. The tables do not drive the active key map yet
 //! (kuluu-next-vxne.8.6).
 
 use bevy::ecs::system::SystemParam;
 use bevy::input::keyboard::KeyCode;
 use bevy::prelude::*;
 use kuluu_render::hud::config_page::{KeyAssignOutcome, KeyAssignTables, KeyAssignView, PageKey};
+use kuluu_render::snapshot::SceneState;
 
 use crate::keybinds_store::KeybindsStateRes;
 
@@ -44,7 +45,7 @@ impl KeyAssignOwner<'_> {
             KeyAssignOutcome::Reset => assignments.reset(),
         }
         if let Some(state) = self.state.as_mut() {
-            if let Err(e) = state.set_assignments(assignments.clone()) {
+            if let Err(e) = state.set_assignments(self.tables.char_id, assignments.clone()) {
                 tracing::warn!(error = %e, "Config: key assignment not saved");
             }
         }
@@ -52,16 +53,22 @@ impl KeyAssignOwner<'_> {
     }
 }
 
-/// Publishes the saved tables and keyboard size for the windows.
+/// Publishes the character's saved tables and the keyboard size for the windows.
 pub(super) fn publish_key_tables(
     state: Option<Res<KeybindsStateRes>>,
+    scene: Option<Res<SceneState>>,
     mut tables: ResMut<KeyAssignTables>,
 ) {
     let Some(state) = state else {
         return;
     };
-    if tables.assignments != state.persisted.assignments {
-        tables.assignments = state.persisted.assignments.clone();
+    let char_id = scene.and_then(|scene| scene.snapshot.self_char_id);
+    if tables.char_id != char_id {
+        tables.char_id = char_id;
+    }
+    let assignments = state.persisted.assignments_for(char_id);
+    if tables.assignments != *assignments {
+        tables.assignments = assignments.clone();
     }
     if tables.preset != state.persisted.preset {
         tables.preset = state.persisted.preset;
