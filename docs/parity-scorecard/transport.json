@@ -525,12 +525,11 @@
   {
    "family": "transport",
    "scenario": "Zi’Tah and Ru’Aun Eschan Portal preview without the zone map key item",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.20.9",
-   "evidence": "artifacts/portal-survey-portal/branches-zitah/{ref-settled,kuluu-settled}.png and branches-ruaun/{ref-settled,kuluu-settled}.png and map-key-bit-readback.tsv",
+   "evidence": "artifacts/portal-survey-portal/branches-zitah/{ref-settled,kuluu-settled}.png and branches-ruaun/{ref-settled,kuluu-settled}.png and map-key-bit-readback.tsv; Kuluu recheck 2026-12-22 implement-b978-w40 (binary kuluu-main30, commit ac5c7a4f1, baseline profile, Shadenative, shared server): artifacts/implement-b978-w40/recheck31/zitah-hover-49silt.png, zitah-after-refusal.png, ruaun-after-refusal.png, obtain-portal-chat.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "After advancing the low-silt refusal, the reference retains the destination list and reports the missing Escha map. Kuluu opens the zone sheet. The private character records lack the corresponding map key item in both pairs."
+   "reason": "With 49 silt against the 50-silt fare and no map key item (2307, 2308), both zones keep the destination list, draw no map sheet and print \"You do not possess a map of Escha - <zone>.\" on the destination and again after the refusal."
   },
   {
    "family": "transport",
@@ -801,12 +800,11 @@
   {
    "family": "transport",
    "scenario": "Reisenjima Ingress: missing map warning on destination preview",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.20.9",
-   "evidence": "docs/transport-paired-observations-20261128.json case reisenjima-cancel; artifacts/survey-8409-f/cases/rj/13-pick, rj/14-do-not-go",
+   "evidence": "docs/transport-paired-observations-20261128.json case reisenjima-cancel; artifacts/survey-8409-f/cases/rj/13-pick, rj/14-do-not-go; Kuluu recheck 2026-12-22 implement-b978-w40 (binary kuluu-main30, commit ac5c7a4f1, baseline profile, Shadenative, shared server): artifacts/implement-b978-w40/recheck31/reisenjima-select.png, reisenjima-return.png",
    "identity": "november",
-   "reason": "Reference prints 'You do not possess a map of Reisenjima.' on selecting a destination and on returning; Kuluu prints nothing.",
-   "reason_class": "needs-fix"
+   "reason": "Selecting a destination and returning with \"Do not go into the light!\" both print \"You do not possess a map of Reisenjima.\", as the stored reference case does."
   },
   {
    "family": "transport",
@@ -902,12 +900,11 @@
   {
    "family": "transport",
    "scenario": "Escha - Ru'Aun Eschan Portal: missing-map line when choosing a destination without the area map",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.20.9",
-   "evidence": "docs/npc-service-paired-observations-20261130.json#escha-missing-map-line; artifacts/survey-503c-t2/ref/e08-ref-portal-travelled.png; artifacts/survey-503c-t2/kuluu/e08b-kul-portal-confirm-fast.png",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#escha-missing-map-line; Kuluu recheck 2026-12-22 implement-b978-w40 (binary kuluu-main30, commit ac5c7a4f1, baseline profile): artifacts/implement-b978-w40/recheck31/ruaun-after-refusal.png, obtain-portal-chat.json",
    "identity": "november",
-   "reason": "Ru'Aun only: reference prints 'You do not possess a map of Escha - Ru'Aun.' on choosing Portal #2; Kuluu shows no such line (moderate confidence, no Kuluu log capture). Zi'Tah not run.",
-   "reason_class": "needs-fix"
+   "reason": "The line prints when the destination is focused, before \"Traverse the light?\", and again after the refusal."
   },
   {
    "family": "transport",

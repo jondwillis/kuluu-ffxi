@@ -1348,11 +1348,10 @@
   {
    "family": "world-render",
    "scenario": "Event end position after Qufim !cs 1",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.90",
-   "evidence": "docs/effects-cutscene-paired-observations-20261202.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference character returns to the start position; Kuluu stays at the event end position. Cause (server position update versus event end) not isolated. Decided needs-fix (survey-485f): the reference behavior is authoritative whichever source sets it; kuluu-next-yxn4.90 isolates the cause.",
+   "evidence": "docs/effects-cutscene-paired-observations-20261202.json; Kuluu recheck 2026-12-22 implement-b978-w40 (binary kuluu-main30, commit ac5c7a4f1, baseline profile, Shadenative, shared server): artifacts/implement-b978-w40/recheck31/qufim-cs1-after.png; position readback during the event (171.9, -22.6) then start",
+   "reason": "After !cs 1 the Kuluu character returns to the start (-286.3, 320.1, -20.0), as the stored reference does.",
    "identity": "november"
   },
   {
