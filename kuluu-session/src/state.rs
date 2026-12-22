@@ -4084,6 +4084,7 @@ pub enum AgentEvent {
     /// mode 2 or the Gate Breach bit of s2c 0x037.
     SelfConflictUpdated {
         petra_count: Option<i32>,
+        board: Option<kuluu_snapshot::ConflictBoard>,
         gate_breach: Option<bool>,
     },
 }

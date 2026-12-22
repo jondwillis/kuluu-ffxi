@@ -79,10 +79,13 @@
    "scenario": "Conflict: nation crest glyph on team nameplates",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.2.10",
-   "evidence": "docs/conflict-nameplate-paired-observations-20261202.json (97f90558, survey-e1c4-zz7; ref 4cb22de baseline, Kuluu target/idx-pool-1/debug/kuluu sha256 a834ab95, chars 17/18, xi-trial, !setallegiance staging) remote 2..6 glyph; docs/xi-trial-allegiance-pond-paired-observations-survey-5ef9-w11-20261203.json",
-   "reason": "The reference draws a crest on every team plate (2..6); Kuluu keeps the '?' marker (D8 crest half). The same crest-versus-'?' difference shows beside the target window 'Target' label (survey-5ef9-w11).",
+   "evidence": "docs/ballista-conflict-hud-paired-observations-20261222.json (synthetic provider, local server slot 1, pin 4cb22de1, game 30261102_0, baseline profile; frames artifacts/implement-b978-w41/conflict-hud/)",
+   "reason": "Remote plate crest and colour match under allegiance 2 to 6. The own plate differs: the reference draws another type glyph for itself (2 blue gear, 3 yellow tree, 4 wyvern, 5 griffon), Kuluu the allegiance glyph. Cause: BallistaInfo is not decoded (kuluu-next-f6s0.27.2.8).",
    "identity": "november",
-   "reason_class": "needs-fix"
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-f6s0.27.2.8"
+   ]
   },
   {
    "family": "nameplate",

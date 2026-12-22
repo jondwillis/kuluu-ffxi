@@ -300,12 +300,10 @@
   {
    "family": "hud",
    "scenario": "Brenner: Flamme burner widget from 0x0E6 mode 2 under allegiance 5 (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.12.1",
-   "evidence": "docs/ak76-lock2-paired-observations-20261202.json (survey-lock2, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile) D1",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "No widget in any of the five states under allegiance 5."
+   "evidence": "docs/ballista-conflict-hud-paired-observations-20261222.json (synthetic provider, local server slot 1, pin 4cb22de1, game 30261102_0, baseline profile; frames artifacts/implement-b978-w41/conflict-hud/)",
+   "identity": "november"
   },
   {
    "family": "hud",

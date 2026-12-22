@@ -75,6 +75,9 @@ impl HudRegion {
     /// progress rows) in [`Self::StatusIcons`]: after the engaged vitals,
     /// before the status icons.
     pub const OBJECTIVE_ORDER: i8 = -1;
+    /// Order of the Ballista and Brenner scoreboard in [`Self::StatusIcons`].
+    /// A match zone has no 0x075 objective, so the two never share the row.
+    pub const CONFLICT_ORDER: i8 = -1;
     /// Order of the chat log in [`Self::LowerLeft`].
     pub const CHAT_ORDER: i8 = 0;
     /// Order of the surfaces above [`Self::AboveChat`] in [`Self::LowerLeft`].

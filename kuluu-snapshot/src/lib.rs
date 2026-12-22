@@ -275,7 +275,8 @@ pub use self_chat::*;
 // v182: ViewerEvent::ActionStarted.first_resolution - mob skill `dami` switches branch on it.
 // v183: SceneSnapshot.mentor_rank and can_thumbs_up_mentor of 0x01B; ViewerEvent::PartyCallCue
 //       kind and sender - call tags pulse the controller.
-pub const PROTOCOL_VERSION: u32 = 183;
+// v184: SelfConflict.board - the 0x0E6 mode 2 scoreboard values.
+pub const PROTOCOL_VERSION: u32 = 184;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1611,12 +1612,28 @@ pub struct ReconnectInfo {
     pub at_unix_ms: u64,
 }
 
-/// The player's Conflict match values: s2c 0x0E6 mode 2 PetraCount and the
-/// Gate Breach bit of s2c 0x037.
+/// The player's Conflict match values: s2c 0x0E6 mode 2 and the Gate Breach
+/// bit of s2c 0x037.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SelfConflict {
     pub petra_count: i32,
     pub gate_breach: bool,
+    pub board: ConflictBoard,
+}
+
+/// The other s2c 0x0E6 mode 2 values the scoreboard shows. All zero before the
+/// first mode 2 packet and after a zone change.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ConflictBoard {
+    pub score: [i32; 3],
+    /// Entry 0 is the own team column (0..=2); the bits of entry 1 name the
+    /// nations in the match.
+    pub scoreboard: [u16; 2],
+    pub match_points: [u8; 3],
+    pub match_set: u8,
+    /// Brenner burner bits, one 16-bit half per team column.
+    pub flammes: u32,
+    pub flamme_flg: i32,
 }
 
 /// The player's own pet as 0x068 PetSync reports it to the owner.
@@ -5484,6 +5501,14 @@ mod tests {
             self_conflict: SelfConflict {
                 petra_count: 3,
                 gate_breach: true,
+                board: ConflictBoard {
+                    score: [120, 80, 40],
+                    scoreboard: [2, 1],
+                    match_points: [5, 4, 3],
+                    match_set: 1,
+                    flammes: 0x0008_0025,
+                    flamme_flg: 1,
+                },
             },
             own_pet: Some(PetState {
                 act_index: 0x010E,
@@ -5900,7 +5925,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 183;
+        const VERSION: u32 = 184;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -6576,7 +6601,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

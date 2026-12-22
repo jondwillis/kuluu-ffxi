@@ -2246,7 +2246,7 @@ fn zone_message_chat_line(
             crate::event_dialog::substitute_text_params(
                 crate::event_dialog::substitute_names(
                     crate::event_dialog::substitute_line_string(
-                        ffxi_event::clean_display(&raw, nums),
+                        ffxi_event::clean_log_line(&raw, nums),
                         msg.actor.as_deref(),
                     ),
                     player,

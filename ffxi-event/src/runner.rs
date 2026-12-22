@@ -1049,6 +1049,18 @@ pub fn clean_display(s: &str, params: &[i32]) -> String {
         .to_string()
 }
 
+/// [`clean_display`] for a zone-text log line, which the reference prints with
+/// its leading spaces (docs/ballista-conflict-hud-paired-observations-20261222.json).
+pub fn clean_log_line(s: &str, params: &[i32]) -> String {
+    let stripped = strip_marker(s, AUTO_MARKER_PREFIX);
+    let stripped = strip_marker(&stripped, SET_COLOR_MARKER_PREFIX);
+    let stripped = strip_marker(&stripped, MESSAGE_CUE_MARKER_PREFIX);
+    resolve_plural_brackets(&resolve_choice_brackets(&stripped, params), params)
+        .trim_start_matches(|c: char| c.is_whitespace() && c != ' ')
+        .trim_end()
+        .to_string()
+}
+
 /// First private-use character of the text-colour marks. Mark `COLOR_MARK_BASE
 /// + n` stands for the text colour code `n` that `{SetColor:n}` set.
 const COLOR_MARK_BASE: u32 = 0xE100;
@@ -1826,6 +1838,10 @@ mod tests {
 
     #[test]
     fn clean_display_strips_formatting_but_keeps_substitutions() {
+        assert_eq!(
+            clean_log_line("\n  Flamme{Auto:1} lit. \n", &[]),
+            "  Flamme lit."
+        );
         assert_eq!(clean_display("Nothing.{Auto:49}", &[]), "Nothing.");
         assert_eq!(clean_display("a{Auto:1}b{Auto:2}c", &[]), "abc");
         // {SetColor:N} is a text-color code, not visible text.

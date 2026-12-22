@@ -81,6 +81,7 @@ impl PluginGroup for HudPresentationPlugins {
             .add(treasure_window::TreasureWindowPlugin)
             .add(treasure_roll::TreasureRollPlugin)
             .add_group(crate::hud::objective_utility::ObjectiveUtilityPlugins)
+            .add(crate::hud::conflict_scoreboard::ConflictScoreboardPlugin)
             .add(status_ribbon::StatusRibbonPlugin::new(s))
             .add(chat_panel::ChatPanelPlugin::new(s))
             .add(crate::hud::log_view::LogViewPlugin)

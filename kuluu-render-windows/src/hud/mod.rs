@@ -29,6 +29,7 @@ pub use kuluu_render_ui::commands_context;
 pub mod compass;
 pub mod config_page;
 pub mod config_submenu;
+pub mod conflict_scoreboard;
 pub mod conquest_cursor;
 pub mod conquest_map;
 pub mod conquest_presenter;
