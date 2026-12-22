@@ -12,6 +12,7 @@ use kuluu_render::{
 };
 
 use super::debug_heights::DebugHeightsRequest;
+use crate::view_native::target_selection::ground_target;
 
 #[cfg(test)]
 use crate::view_native::target_selection::sub_target::{cursor_ended, sync_sub_target_open};
@@ -699,6 +700,9 @@ pub(crate) fn text_input_system(
                     .target_origin_valid(state.provider_origin.as_ref(), &scene_state.snapshot)
                 {
                     *mode = InputMode::World;
+                    continue;
+                }
+                if ground_target::consumes(state, &ev.logical_key, events.held.as_deref()) {
                     continue;
                 }
                 let keys = (&key_assignments, &*bindings, &events.held);
@@ -1947,6 +1951,21 @@ fn typed_party_ids(
         .collect()
 }
 
+/// The offset a confirm sends: the ground point relative to the target, and zero
+/// while no move key set a point.
+fn ground_offset(
+    state: &kuluu_render::input_mode::SubTargetState,
+    target: u32,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+) -> kuluu_snapshot::Vec3 {
+    let at = (state.candidate == Some(target))
+        .then(|| kuluu_render::input_mode::GroundPoint::of(state))
+        .flatten()
+        .map(|p| p.at);
+    let origin = ground_target::actor_pos(snapshot, target);
+    ground_target::offset(at, origin)
+}
+
 /// The key bindings and held keys a typed spell cursor reads.
 type TypedCursorInputs<'a, 'w> = (
     &'a Option<Res<'w, KeybindsStateRes>>,
@@ -2165,11 +2184,11 @@ fn handle_sub_target_key(
             state.pending_since = Some(std::time::Instant::now());
             return None;
         }
-        let self_pos = scene_state.snapshot.self_pos.pos;
+        let ground_offset = ground_offset(state, id, &scene_state.snapshot);
         let submitted = dispatch_dynamic_menu_action(
             dynamic_action_for(state.action),
             Some(id),
-            self_pos,
+            ground_offset,
             entities,
             cmd_tx,
             scene_state,
@@ -2224,7 +2243,8 @@ enum DynamicActionSubmission {
 fn dispatch_dynamic_menu_action(
     action: kuluu_render::hud::menu::DynamicMenuAction,
     target_id: Option<u32>,
-    self_pos: kuluu_snapshot::Vec3,
+    // The spell's ground point relative to its target; zero for any other action.
+    ground_offset: kuluu_snapshot::Vec3,
     entities: &[kuluu_snapshot::Entity],
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &mut SceneState,
@@ -2292,9 +2312,9 @@ fn dispatch_dynamic_menu_action(
                     target_index: tidx,
                     kind: ActionKind::CastMagic {
                         spell_id: spell_id as u32,
-                        pos_x: self_pos.x,
-                        pos_y: self_pos.y,
-                        pos_z: self_pos.z,
+                        pos_x: ground_offset.x,
+                        pos_y: ground_offset.y,
+                        pos_z: ground_offset.z,
                     },
                 },
             )

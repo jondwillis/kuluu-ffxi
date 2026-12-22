@@ -7,7 +7,7 @@ use crate::view_native::text_input;
 use crate::view_native::AppPhase;
 
 use super::model::TargetRequest;
-use super::{input as selection_input, sub_target};
+use super::{ground_target, input as selection_input, sub_target};
 
 /// The target selection stages, ordered after world input mapping and before
 /// text input, command dispatch, and the target HUD. Text input reads the
@@ -65,6 +65,7 @@ impl Plugin for TargetSelectionPlugin {
                 (
                     selection_input::apply_sub_target_start_system,
                     sub_target::sub_target_open_system,
+                    ground_target::ground_target_system,
                 )
                     .chain()
                     .in_set(SubTargetStartSet),

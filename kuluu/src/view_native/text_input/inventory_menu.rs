@@ -389,11 +389,10 @@ fn confirm_inventory_row(stack: &mut MenuStack, t: &mut InventoryTargets) -> Opt
     }
     let moved = matches!(action, DynamicMenuAction::MoveItem { .. });
     let entities = t.scene_state.snapshot.entities.clone();
-    let self_pos = t.scene_state.snapshot.self_pos.pos;
     dispatch_dynamic_menu_action(
         action,
         t.target_id,
-        self_pos,
+        kuluu_snapshot::Vec3::default(),
         &entities,
         t.cmd_tx,
         t.scene_state,

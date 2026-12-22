@@ -429,6 +429,13 @@ fn parse_vote_command(c: &SlashCtx) -> SlashOutcome {
 /// The first word after the command is the whole argument; the reference
 /// set ON for `/autotarget on zzz`.
 fn option_command(c: &SlashCtx, command: OptionCommand) -> SlashOutcome {
+    // The reference refuses the step command over a sub-target cursor and keeps
+    // the step (docs/pointer-groundtargetst-paired-observations-20261202.json gts-7).
+    if matches!(command, OptionCommand::SubtargetStep) {
+        if let Some(refusal) = combat::refuse_with_sub_target(c) {
+            return refusal;
+        }
+    }
     SlashOutcome::ClientOption(OptionRequest {
         command,
         word: c.rest.split_whitespace().next().map(str::to_owned),

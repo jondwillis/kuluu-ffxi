@@ -1619,7 +1619,9 @@ pub fn dispatch_movement_system(
     // handler clears: the key yaw (`FFXiMain.dll retail-2026-09` RVA 0x25E100 / 0x25E170) is taken only
     // when the actor's free-run byte holds (RVA 0x1EFC8), and no key reaches the tilt. The analog axes,
     // pad stick and mouse, keep turning a locked camera.
-    let camera_keys = !in_picker && lock_on.target_id.is_none();
+    let camera_keys = !in_picker
+        && lock_on.target_id.is_none()
+        && !crate::view_native::target_selection::ground_target::holds_camera_keys(&mode, keys);
     // During the fight a reel-bound key drives only the reel: it turns neither the camera nor
     // the character. The reference Full layout reels on Numpad4/6 with a still eye
     // (docs/fishing-paired-observations-implement-2660-w50-20261219.json). Other keys keep working.
