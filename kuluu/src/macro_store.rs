@@ -180,11 +180,14 @@ pub fn load_library(dir: &Path, char_id: u32) -> MacroLibrary {
 pub const CORRUPTION_NOTICE_FALLBACK: &str =
     "Macro Book %u Set %u contains invalid data and has been reset.";
 
+/// The errors-table record that holds the reset notice.
+const CORRUPTION_NOTICE_RECORD: u16 = 200;
+
 /// The reset notice template from the client's errors table.
 pub fn corruption_template(root: Option<&DatRoot>) -> String {
     root.and_then(|root| {
         ffxi_dat::MenuTextTable::open_from_root(root, ffxi_dat::menu_text::ERROR_MESSAGE_FILE_ID)
-            .get(200)
+            .get(CORRUPTION_NOTICE_RECORD)
             .map(str::to_owned)
     })
     .unwrap_or_else(|| CORRUPTION_NOTICE_FALLBACK.to_string())
@@ -203,7 +206,7 @@ pub fn corruption_notice(template: &str, book: u8, set: u8) -> String {
 fn notice_line(text: String) -> kuluu_snapshot::ChatLine {
     kuluu_snapshot::ChatLine {
         channel: kuluu_snapshot::ChatChannel::GameMessage {
-            log_mode: Some(123),
+            log_mode: Some(crate::view_native::command_surface::ERROR_MESSAGE_CHAT_MODE),
         },
         text,
         ..Default::default()
