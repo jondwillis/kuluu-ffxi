@@ -5997,11 +5997,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family wasp_nest (Ceizak Battlegrounds Wasp_Nest 17846604, model 2781, skeleton hach (unclassified)): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.143",
-   "evidence": "docs/monster-d3m-quad-retrial-20261219-implement-08ef-w31.json",
+   "evidence": "docs/effects-haze-nest-bio-paired-implement-b978-w33-20261222.json",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-19 (Kuluu 86a42d5c6): no gradient rectangle at idle or approach, and the nest is removed at the burst with a dust puff to about 5 s, as in the reference. Remaining: the death burst is long yellow spikes across most of a 640 px crop; the reference burst is compact (about 150 px) with small shards.",
+   "reason": "Re-trial 2026-12-22 paired death capture: the burst is compact with shards of the same footprint and timing and a like dust fade, after Movement-billboard meshes took their z scale. Idle and approach matched 2026-12-19; the nest makes no visible attack. Residual: a few fewer radial light streaks.",
    "identity": "november"
   },
   {

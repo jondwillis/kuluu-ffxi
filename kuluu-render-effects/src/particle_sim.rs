@@ -2071,19 +2071,6 @@ pub struct TestAlphaOverride(pub std::collections::HashSet<[u8; 4]>);
 // The non-drawable generator kinds share their track resolution (`authored_track`), sound
 // weight and arm_* dispatch between the routine scheduler and child bindings: a 0x02 stage and a
 // sec2 0x44/0x53/0x6A binding that name the same def must behave identically.
-fn rescale_track(
-    t: &ffxi_dat::particle_gen::KeyFrameTrack,
-) -> ffxi_dat::particle_gen::KeyFrameTrack {
-    ffxi_dat::particle_gen::KeyFrameTrack {
-        points: t
-            .points
-            .iter()
-            .map(|&(time, v)| (time, ffxi_dat::particle_gen::ps2_float_rescale(v)))
-            .collect(),
-        curve: t.curve,
-    }
-}
-
 // The footprint a 0x22 element draws: its built-in unit diamond (center plus four axis endpoints at
 // ±1) at the authored init scale. Nothing is resolved for it — no mesh, image or sprite sheet — so an
 // absent linked name is normal here and arms anyway (`kuluu-render-gfx/src/distortion_pass.rs`, record
@@ -5537,17 +5524,22 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
 
 // The depth-axis scale rebuild_mesh applies. A flat sprite quad has z = 0, so its depth scale
 // has no effect. A 3-D particle mesh keeps its DAT depth axis: a fixed-orientation one, a
-// screen (Xyz) billboard, or an axial camera billboard, which stays a world-oriented solid. Its scale is the armed time-of-day
-// z track when present, else the life-progress z track, else the init z-scale. FFXiMain.dll
-// (reference-november) writes the sampled z track into the element's scale z each frame, as
-// it does for x and y. The cast-finish column `ge30` grows its height from that track.
+// screen (Xyz) billboard, a velocity-oriented (Movement) solid such as the wasp nest's shards,
+// or an axial camera billboard, which stays a world-oriented solid. Its scale is the armed
+// time-of-day z track when present, else the life-progress z track, else the init z-scale.
+// FFXiMain.dll (reference-november) writes the sampled z track into the element's scale z each
+// frame, as it does for x and y. The cast-finish column `ge30` grows its height from that
+// track.
 fn depth_scale(g: &LiveGenerator, axial: bool, draw: &ParticleDraw) -> f32 {
     if axial {
         axial_depth_scale(g, draw)
     } else if g.orientation.is_some()
         || matches!(
             g.def.billboard,
-            ParticleBillboard::Xz | ParticleBillboard::Xyz
+            ParticleBillboard::Xz
+                | ParticleBillboard::Xyz
+                | ParticleBillboard::Movement
+                | ParticleBillboard::MovementHorizontal
         )
         || g.def.mesh_kind == ParticleMeshKind::WeightedMesh
     {
@@ -6365,7 +6357,8 @@ struct UnresolvedTrack;
 
 // An envelope the def names but no tier holds is a resolution failure, not an authoring choice:
 // the effect is dropped with an error instead of running on a curve no DAT supplies. A def that
-// names no track keeps its constant strength (Ok(None)).
+// names no track keeps its constant strength (Ok(None)). The values stay on the element's byte/255
+// scale, where the fan stage's 4x makes 0x80 full coverage.
 fn authored_envelope(
     assets: &ActionAssets,
     global: Option<&ActionAssets>,
@@ -6376,14 +6369,14 @@ fn authored_envelope(
 ) -> Result<Option<KeyFrameTrack>, UnresolvedTrack> {
     authored_track(assets, global, track, generator, dir).map(|t| {
         t.as_ref().map(|track| {
-            let mut track = rescale_track(track);
+            let mut track = track.clone();
             track.curve = curve;
             track
         })
     })
 }
 
-// The named track as authored, without the PS2 rescale. The sec3 0x5F element samples it raw.
+// The named track as authored. The sec3 0x5F element samples it raw.
 fn authored_track(
     assets: &ActionAssets,
     global: Option<&ActionAssets>,
@@ -12133,15 +12126,26 @@ mod tests {
             depth_scale(&g, is_axial_camera_billboard(&g), &draw),
             p.scale_z
         );
+    }
 
-        // A flat sprite keeps its depth at 1.0, so its mesh stays a billboard.
-        let mut flat = def(30.0, 1.0, 1);
-        flat.billboard = ParticleBillboard::Movement;
-        flat.init_scale = [0.015, 0.015, 0.025];
-        let mut g = live(flat, 1000.0);
-        advance(&mut g, 1.0);
-        let draw = particle_draw(&g, &g.particles[0], &clock);
-        assert_eq!(depth_scale(&g, is_axial_camera_billboard(&g), &draw), 1.0);
+    // The wasp nest's death shards (hive/hiv0) are solid meshes under a Movement billboard. The
+    // reference element scale reads 0.105 0.085 0.085: the depth axis is scaled like y, so an
+    // unscaled depth draws them as long spikes.
+    #[test]
+    fn movement_billboard_solid_takes_the_particle_z_scale() {
+        for billboard in [
+            ParticleBillboard::Movement,
+            ParticleBillboard::MovementHorizontal,
+        ] {
+            let mut d = def(30.0, 1.0, 1);
+            d.billboard = billboard;
+            d.init_scale = [0.09, 0.07, 0.07];
+            let mut g = live(d, 1000.0);
+            advance(&mut g, 1.0);
+            let clock = CelestialClock::default();
+            let draw = particle_draw(&g, &g.particles[0], &clock);
+            assert_eq!(depth_scale(&g, is_axial_camera_billboard(&g), &draw), 0.07);
+        }
     }
 
     // East Ronfaure's riverbed gyj2 generator draws its weighted-mesh fish through the

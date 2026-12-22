@@ -271,9 +271,9 @@ fn haze_center_rgb(factor_rgb: Vec3) -> Vec3 {
 /// The haze field one live element draws this frame, or `None` when it would draw nothing.
 ///
 /// The footprint is the built-in unit diamond at the element's current scale and z rotation. The alpha is
-/// PS2 half-scale, as the spell path reads it, so an authored 0x80 is full strength. The
-/// reference fan stage multiplies the vertex alpha by a 0x80 texture factor and then by 4, so a
-/// 0x80 centre alpha saturates (`docs/effects-haze-strength-reanalysis-impl-haze-w52-20261206.json`).
+/// the element's own byte/255 value, not doubled: the reference fan stage multiplies the vertex
+/// alpha by a 0x80 texture factor and then by 4, so a 0x80 centre alpha already saturates
+/// (`docs/effects-haze-strength-reanalysis-impl-haze-w52-20261206.json`).
 /// An element at zero alpha (bonfire haze by day) arms no field, so the pass takes no frame copy
 /// for it.
 fn element_field(
@@ -291,7 +291,7 @@ fn element_field(
     if half_extent.x == 0.0 || half_extent.y == 0.0 {
         return None;
     }
-    let alpha = ffxi_dat::particle_gen::ps2_float_rescale(draw.factor_alpha).max(0.0);
+    let alpha = draw.factor_alpha.max(0.0);
     if (alpha * f32::from(u8::MAX)) < 1.0 {
         return None;
     }
@@ -456,6 +456,12 @@ mod tests {
         sim
     }
 
+    /// `distortion.wesl`'s coverage at the fan center: 4 x vertex alpha x the 0x80 factor.
+    fn coverage(f: &LiveField) -> f32 {
+        let max = f32::from(u8::MAX);
+        (4.0 * f32::from(f.alpha_byte(f.started_at)) / max * 128.0 / max).min(1.0)
+    }
+
     fn step(sim: &mut ParticleSimulator, frames: f32) {
         for g in &mut sim.generators {
             super::super::advance_generator(g, frames);
@@ -473,12 +479,25 @@ mod tests {
         assert!(f.center.distance(origin) < 1e-4, "{:?}", f.center);
         assert_eq!(f.half_extent, Vec2::new(1.7, 2.0));
         assert_eq!(f.haze_offset, 0.02);
-        assert_eq!(
-            f.alpha_byte(Instant::now()),
-            u8::MAX,
-            "authored 0x80 is full"
-        );
+        assert_eq!(f.alpha_byte(f.started_at), 0x80, "authored 0x80");
+        assert_eq!(coverage(f), 1.0, "0x80 saturates the fan stage");
         assert!(f.follow.is_none());
+    }
+
+    #[test]
+    fn haze_coverage_follows_the_undoubled_element_alpha() {
+        for (alpha, want) in [(48_u8, 0.378), (127, 1.0)] {
+            let mut dist = haze_def();
+            dist.generator_view.init_color[3] = f32::from(alpha) / f32::from(u8::MAX);
+            dist.generator_view.tod_color_driven[3] = false;
+            let mut sim = haze_sim_of(dist, Entity::from_raw_u32(7).unwrap(), Vec3::ZERO, NIGHT);
+            step(&mut sim, 1.0);
+            let field = &sim.haze_fields(Instant::now())[0];
+            // At the field's start: a later sample of the flat envelope can truncate one byte low.
+            assert_eq!(field.alpha_byte(field.started_at), alpha);
+            let got = coverage(field);
+            assert!((got - want).abs() < 0.005, "alpha {alpha}: coverage {got}");
+        }
     }
 
     #[test]
@@ -498,7 +517,7 @@ mod tests {
         let mut sim = haze_sim(Entity::from_raw_u32(7).unwrap(), Vec3::ZERO, 21.1667 / 24.0);
         step(&mut sim, 1.0);
         let byte = sim.haze_fields(Instant::now())[0].alpha_byte(Instant::now());
-        assert!(byte > 0 && byte < u8::MAX, "{byte}");
+        assert!(byte > 0 && byte < 0x80, "{byte}");
     }
 
     #[test]
@@ -635,8 +654,8 @@ mod tests {
         );
         assert_eq!(f.half_extent, Vec2::new(1.7, 2.0));
         assert!((f.haze_offset - 0.02).abs() < 1e-6);
-        // 0x80 at half scale, times a kota key a few ulps under 1.
-        assert!(f.alpha_byte(Instant::now()) >= u8::MAX - 1);
+        // 0x80, times a kota key a few ulps under 1.
+        assert!(f.alpha_byte(Instant::now()) >= 0x80 - 1);
         assert_eq!(night.generator_census(Some(*b"dis1"))[0].live_particles, 1);
 
         let (noon, _) = west_ronfaure_dis1(NOON).expect("same DAT");
