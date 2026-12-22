@@ -139,12 +139,11 @@
   {
    "family": "equipment",
    "scenario": "Style Lock refusal: one line per item that cannot be locked (s2c 0x11C)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.79",
-   "evidence": "docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json S3; local lock slot 0 (synthetic provider where injected, not LSB-produced behaviour), pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu, survey-131d-w25 2026-12-05",
+   "evidence": "artifacts/implement-1462-w36/lockstyle_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints two mode 123 \"The apperance of your <item> was unable to be locked.\" lines for the two-item packet; Kuluu receives 0x11C and prints nothing."
+   "reason": "Client-injected 0x11C with two items (synthetic): two mode-123 lines in packet order from the install's system message 294, the reference wording. Kuluu checked on the implement-1462-w36 build, shared server, 2026-12-22."
   },
   {
    "family": "equipment",

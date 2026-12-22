@@ -468,6 +468,25 @@ impl Keepalive<'_> {
                     });
                 }
             }
+            AgentCommand::Volunteer { text } => {
+                report_chat_truncation(&text, &self.event_tx);
+                let payload = build_subpacket_volunteer(self.sub_seq, &text);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "volunteer send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("volunteer send: {e}"),
+                    });
+                }
+            }
             AgentCommand::RollDice => {
                 let payload = build_subpacket_dice(self.sub_seq);
                 self.sub_seq = self.sub_seq.wrapping_add(1);

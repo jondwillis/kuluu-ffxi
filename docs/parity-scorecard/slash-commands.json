@@ -2355,12 +2355,11 @@
   {
    "family": "slash-commands",
    "scenario": "/volunteer with text and with a target: request (c2s 0x01E), no reply line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.77",
-   "evidence": "docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json S1,S4; local lock slot 0 (synthetic provider where injected, not LSB-produced behaviour), pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu, survey-131d-w25 2026-12-05",
+   "evidence": "artifacts/implement-1462-w36/kuluu-outbound-volunteer-itemuse.txt",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference sends one 0x01E with the text (plus \" T1 <target name>\" with a target) and prints nothing; no-argument form prints the command error and sends nothing. Kuluu sends no 0x01E and prints \"/volunteer: not supported yet\"."
+   "reason": "Kuluu sends 0x01E with the reference bytes for the text form (sequence differs) and text plus ' T1 <target name>' with an NPC target; no reply line. Kuluu checked on the implement-1462-w36 build, shared server, 2026-12-22."
   },
   {
    "family": "slash-commands",
