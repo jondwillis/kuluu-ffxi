@@ -3007,11 +3007,12 @@
   {
    "family": "world-render",
    "scenario": "Sun fade after a weather change to rain (Selbina dock, 16:09 clear to rain, matched camera pitch 0.056)",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-67jg",
    "evidence": "docs/weather-flare-transition-paired-implement-b978-w34-20261222.json; artifacts/implement-b978-w34/fx_rain",
    "identity": "november",
-   "reason": "Paired 2026-12-22 (implement-b978-w34) on the lens-flare crossfade build, local server (synthetic provider), Selbina look-rot 138 pitch 0.09 HUD 16:25, !setweather 6 sent once. Rays and disc glow fade together over about 40 s; the sun window stays within 17 levels at every sample from -1 to 40 s."
+   "reason": "Paired 2026-12-22 (implement-b978-w34) on the lens-flare crossfade build, local server (synthetic provider), Selbina look-rot 138 pitch 0.09 HUD 16:25, !setweather 6 sent once. Rays and disc glow fade together over about 40 s; the sun window stays within 17 levels at every sample from -1 to 40 s. Coordinator review 2026-12-22 (implement-b978): the largest sample gap is 17 levels; the limit recorded in kuluu-next-67jg is 15.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -3795,11 +3796,12 @@
   {
    "family": "world-render",
    "scenario": "Sun-side sky glow with the sun low in the west, zone 291 Reisenjima open-sky pose (-250 -85 430), Vana 16:40 to 17:06, sun behind the body",
-   "status": "matched",
-   "bead": "kuluu-next-fk50.94",
+   "status": "different",
+   "bead": "kuluu-next-fk50.168",
    "evidence": "artifacts/implement-b978-w34/z291_low_*_{ref,kuluu}.png",
-   "reason": "Re-trial 2026-12-22 (implement-b978-w34), local server (synthetic provider, not LSB behavior), Kuluu main 731074968 build, reference pin 4cb22de1 game 30261102_0 baseline, both 1280x720, focal 386, HUD clocks equal. !pos -250 -85 430, weather 0, look-rot 123, distance 3, HUD 16:00 to 17:25. Upper 360 rows mean luma within 3 levels at all 10 times. 254+ pixel ratio Kuluu/reference 1.19 to 1.28 from 16:00 to 16:50, 1.05 at 17:00, 0.92 to 0.93 at 17:18 to 17:25 (the reference and Kuluu differ by under 4 levels in the near-white area). The old 8 to 15 times late clip is gone. Horizon band at 17:25 up to 11 levels less warm in Kuluu.",
-   "identity": "november"
+   "reason": "Re-trial 2026-12-22 (implement-b978-w34), local server (synthetic provider, not LSB behavior), Kuluu main 731074968 build, reference pin 4cb22de1 game 30261102_0 baseline, both 1280x720, focal 386, HUD clocks equal. !pos -250 -85 430, weather 0, look-rot 123, distance 3, HUD 16:00 to 17:25. Upper 360 rows mean luma within 3 levels at all 10 times. 254+ pixel ratio Kuluu/reference 1.19 to 1.28 from 16:00 to 16:50, 1.05 at 17:00, 0.92 to 0.93 at 17:18 to 17:25 (the reference and Kuluu differ by under 4 levels in the near-white area). The old 8 to 15 times late clip is gone. Horizon band at 17:25 up to 11 levels less warm in Kuluu. Coordinator review 2026-12-22 (implement-b978): still differs at weather 0. The reference keeps a warm peach band above the horizon, Kuluu draws it white to pale blue (16:50 upper-half mean blue 238.3 vs 242.1, 254+ pixels 298638 vs 378260, ratio 1.27).",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -3813,12 +3815,13 @@
   },
   {
    "family": "world-render",
-   "status": "matched",
+   "status": "different",
    "identity": "november",
    "evidence": "artifacts/implement-b978-w34/z291_w1_1646_{ref,kuluu}.png, z291_w0_1646_{ref,kuluu}.png",
    "scenario": "Sky around a 13 degree sun in zone 291 Reisenjima (open-sky pose -250 -85 430, look-rot 121, HUD 16:46 to 16:47, weather 0 and 1)",
    "bead": "kuluu-next-fk50.168",
-   "reason": "Re-trial 2026-12-22 (implement-b978-w34), local server (synthetic provider, not LSB behavior), Kuluu main 731074968 build, reference pin 4cb22de1 game 30261102_0 baseline, both 1280x720, focal 386, HUD clocks equal. Weather 1: 254+ share rows 60-230 ref 0.54 vs Kuluu 0.50, region means within 4 levels. Weather 0: upper luma 235.7 vs 236.9, 254+ share 0.85 vs 0.96; the reference keeps a peach horizon band on the right up to 21 levels warmer than Kuluu. Focal 386, not the focal 242 pose of kuluu-next-fk50.168."
+   "reason": "Re-trial 2026-12-22 (implement-b978-w34), local server (synthetic provider, not LSB behavior), Kuluu main 731074968 build, reference pin 4cb22de1 game 30261102_0 baseline, both 1280x720, focal 386, HUD clocks equal. Weather 1: 254+ share rows 60-230 ref 0.54 vs Kuluu 0.50, region means within 4 levels. Weather 0: upper luma 235.7 vs 236.9, 254+ share 0.85 vs 0.96; the reference keeps a peach horizon band on the right up to 21 levels warmer than Kuluu. Focal 386, not the focal 242 pose of kuluu-next-fk50.168. Coordinator review 2026-12-22 (implement-b978): weather 1 is within tolerance. Weather 0 still differs: the reference keeps a warm peach band above the horizon, Kuluu draws it white to pale blue (upper-half mean blue 233.4 vs 237.5, 254+ pixels 276904 vs 343102, ratio 1.24).",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -15870,16 +15873,6 @@
    "needs": [
     "kuluu-next-w7r7.44"
    ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family huf (model 229) (group 90): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 229, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
-   "reason_class": null
   }
  ]
 }
