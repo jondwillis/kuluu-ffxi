@@ -590,12 +590,14 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // Mode 157, the command error echo and error, reads white
         // (docs/slash-command-november-retrial-observations.json).
         // Status gain lines (101 self, 111 other) and status end lines (191)
-        // read pure white (docs/status-message-observations.json).
+        // read pure white (docs/status-message-observations.json). So does a
+        // monster skill's status on the player (102) and on a party member (107)
+        // (docs/monster-skill-chat-modes-implement-b978-w21-20261222.json).
         // The player's own resist line, "No effect on <player>." (59), reads
         // white; another's (69) keeps the pale log yellow
         // (docs/config-client-local-paired-observations-20261201.json).
         // Event dialogue (152) and narration (190) keep the white of a Say line.
-        None | Some(9 | 59 | 101 | 111 | 142 | 152 | 157 | 190 | 191) => Color::WHITE,
+        None | Some(9 | 59 | 101 | 102 | 107 | 111 | 142 | 152 | 157 | 190 | 191) => Color::WHITE,
         Some(10) => Color::srgb_u8(255, 184, 201),
         // Skill-up lines (129) share the option-line cream; the reward and
         // experience lines (131) are a shade paler, as sampled from the paired kill frames.
@@ -608,24 +610,24 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         Some(122 | 141) => Color::srgb_u8(255, 255, 114),
         Some(200 | 209) => SERVER_MESSAGE_TEXT_COLOR,
         // The fighter's own view (artifacts/parity-survey-20261111/sheets/r6.png,
-        // top): the player's hit (20) and a monster's miss on the player (29)
-        // are white, a monster's hit on the player (28) is salmon, and the
-        // player's own miss (21) is white. Recovery (31) is unobserved and
-        // keeps the battle colour.
-        Some(20 | 21 | 29) => Color::WHITE,
+        // top): a monster's miss on the player (29) is white, a monster's hit
+        // on the player (28) is salmon, and the player's own miss (21) is
+        // white. Recovery (31) is unobserved and keeps the battle colour.
+        Some(21 | 29) => Color::WHITE,
         Some(28) => MONSTER_HIT_ON_PLAYER_COLOR,
         Some(31) => ACTION_TEXT_COLOR,
-        // A third party's hits and misses (40, 41) were Battle lines and keep
-        // the battle colour; their colour was not observed.
+        // A monster's readies lines at the player (100), a party member (105)
+        // and anyone else (110), and its status line on anyone else (112),
+        // share the Standard battle messages row with the starts-casting lines.
         // The starts-casting (52) and ability-use (65) lines keep it too.
         // The player's own starts casting on a monster (50) and weapon-skill
         // readies (110) draw the same yellow as 52
         // (docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json).
-        Some(40 | 41 | 50 | 52 | 65 | 110) => ACTION_TEXT_COLOR,
+        Some(50 | 52 | 65 | 100 | 105 | 110 | 112) => ACTION_TEXT_COLOR,
         // The rows that colour these modes are not known
         // (docs/font-colors-reference-mode-table-implement-1462-w12-20261222.json),
         // so their lines keep the battle colour.
-        Some(23 | 56 | 57 | 64 | 67 | 100 | 102 | 104 | 114) => ACTION_TEXT_COLOR,
+        Some(23 | 56 | 57 | 64 | 67 | 104 | 114) => ACTION_TEXT_COLOR,
         // The player's own defeat line: bright glyph samples (255,255,94) to
         // (255,255,105) in the solo melee loop, paler than the battle yellow.
         Some(36) => OWN_DEFEAT_COLOR,
@@ -635,15 +637,15 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // Another player's "was defeated by" line: white glyph samples
         // (255,255,255) in the paired trial of kuluu-next-f6s0.19.8.
         Some(44) => Color::WHITE,
-        // Another party member's lines, read from a party observer
-        // (artifacts/parity-survey-61fc/u1/c3-log.png): the member's hits and
-        // spells (25) are white, a monster's on the member (32) near white with
-        // a faint pink, and the member's defeat line (37) pale yellow, a
-        // mid-glyph sample of the reference's top-to-bottom shading.
-        // A party member's miss (26) and a monster's miss on a member (33)
-        // read white (docs/combat-gm-paired-observations-20261201.json).
-        Some(25 | 26 | 33) => Color::WHITE,
-        Some(32) => MONSTER_HIT_ON_MEMBER_COLOR,
+        // Damage to anyone but the player shares the "HP/MP others lose" row:
+        // by the player (20), by a party member (25), to a member (32) and
+        // between outsiders (40).
+        Some(20 | 25 | 32 | 40) => OTHERS_DAMAGE_COLOR,
+        // The misses beside them (26, 33, 41) read white
+        // (docs/combat-gm-paired-observations-20261201.json).
+        Some(26 | 33 | 41) => Color::WHITE,
+        // A party member's defeat line, a mid-glyph sample of the reference's
+        // top-to-bottom shading (artifacts/parity-survey-61fc/u1/c3-log.png).
         Some(37) => MEMBER_DEFEAT_COLOR,
         // The party invitation line: dominant bright pixels (240,240,224) in
         // docs/party-trade-nov-retrial-survey-131d-w470a-20261208.json.
@@ -661,14 +663,15 @@ const GAME_MESSAGE_FAINT_LOG_MODE: u8 = 0xA1;
 // Mid-glyph colours of the observed game-message modes in `game_message_color`.
 const REFUSAL_MESSAGE_COLOR: Color = Color::srgb_u8(255, 127, 177);
 // Averages of the bright glyph pixels, red 250 or more, in one paired frame
-// (docs/stale-different-rows-recheck-implement-b978-w12-20261222.json, r3_ref.png):
-// (255,150,163) over 843 pixels, and (255,238,245) to (255,241,254) for the
-// member lines, against (255,251,255) for a white miss line beside them.
+// (docs/stale-different-rows-recheck-implement-b978-w12-20261222.json, r3_ref.png).
 const MONSTER_HIT_ON_PLAYER_COLOR: Color = Color::srgb_u8(255, 150, 163);
 const REWARD_MESSAGE_COLOR: Color = Color::srgb_u8(255, 255, 231);
 const OWN_DEFEAT_COLOR: Color = Color::srgb_u8(255, 255, 97);
 const DEFEATED_BY_COLOR: Color = Color::srgb_u8(255, 132, 187);
-const MONSTER_HIT_ON_MEMBER_COLOR: Color = Color::srgb_u8(255, 239, 248);
+// The same average over the lowest log rows of several frames, where the scene behind the
+// log is darkest: modes 25 and 40 both read this, against (254,253,255) for a miss
+// (docs/monster-skill-chat-modes-implement-b978-w21-20261222.json).
+const OTHERS_DAMAGE_COLOR: Color = Color::srgb_u8(255, 241, 253);
 const MEMBER_DEFEAT_COLOR: Color = Color::srgb_u8(240, 231, 199);
 const FAINT_GAME_MESSAGE_COLOR: Color = Color::srgb_u8(220, 214, 222);
 
@@ -2541,23 +2544,20 @@ mod tests {
 
     #[test]
     fn party_member_combat_lines_draw_by_observed_mode() {
-        assert_eq!(game_message_color(Some(25)), Some(Color::WHITE));
-        assert_eq!(
-            game_message_color(Some(32)),
-            Some(MONSTER_HIT_ON_MEMBER_COLOR)
-        );
+        for mode in [20, 25, 32, 40] {
+            assert_eq!(game_message_color(Some(mode)), Some(OTHERS_DAMAGE_COLOR));
+        }
         assert_eq!(game_message_color(Some(37)), Some(MEMBER_DEFEAT_COLOR));
-        for mode in [26, 33] {
+        for mode in [26, 33, 41, 102, 107] {
             assert_eq!(game_message_color(Some(mode)), Some(Color::WHITE));
         }
-        for mode in [25, 32, 37] {
-            assert_ne!(game_message_color(Some(mode)), Some(ACTION_TEXT_COLOR));
+        for mode in [100, 105, 110, 112] {
+            assert_eq!(game_message_color(Some(mode)), Some(ACTION_TEXT_COLOR));
         }
     }
 
     #[test]
     fn fighter_combat_lines_draw_by_observed_mode() {
-        assert_eq!(game_message_color(Some(20)), Some(Color::WHITE));
         for mode in [21, 29] {
             assert_eq!(game_message_color(Some(mode)), Some(Color::WHITE));
         }
@@ -4777,7 +4777,7 @@ mod tests {
         };
         assert_eq!(resist(59), Color::WHITE);
         assert_eq!(resist(69), LOG_TEXT_COLOR);
-        for mode in [23, 56, 57, 64, 67, 100, 102, 104, 114] {
+        for mode in [23, 56, 57, 64, 67, 100, 104, 114] {
             assert_eq!(resist(mode), ACTION_TEXT_COLOR, "{mode}");
         }
         // The event overlap warning (mode 191) draws white like event dialogue.
