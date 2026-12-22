@@ -193,10 +193,11 @@ def resolve_merge(root=None, take=None):
 ROW_FIELDS = ('status', 'reason_class', 'reason', 'bead', 'evidence', 'identity', 'intent')
 
 
-def set_row(doc, scenario, family=None, add=False, **fields):
+def set_row(doc, scenario, family=None, add=False, needs=None, **fields):
     """Set fields on the row with this exact scenario text and return it. A value of '' removes the field.
 
     `family` picks the row when two families share the scenario text. `add` appends a new row when none matches.
+    `needs` lists the fix Beads. A new `bead` drops the old list, because a closed fix Bead there queues a re-trial.
     """
     found = [row for row in doc['rows'] if row.get('scenario') == scenario
              and (family is None or row.get('family') == family)]
@@ -212,6 +213,12 @@ def set_row(doc, scenario, family=None, add=False, **fields):
         found = [{'family': family, 'scenario': scenario}]
         doc['rows'].append(found[0])
     row = found[0]
+    if needs is None and fields.get('bead') and fields['bead'] != row.get('bead'):
+        needs = []
+    if needs:
+        row['needs'] = list(needs)
+    elif needs is not None:
+        row.pop('needs', None)
     for key, value in fields.items():
         if value is None:
             continue
@@ -241,6 +248,7 @@ def _set_cli(argv):
     parser.add_argument('--add', action='store_true', help='append the row when no row has this scenario')
     for key in ROW_FIELDS:
         parser.add_argument('--' + key.replace('_', '-'), dest=key)
+    parser.add_argument('--needs', help="comma-separated fix Beads; '' removes them. A new --bead drops the old list")
     args = parser.parse_args(argv)
     if args.evidence:
         problem = evidence_problem(args.evidence)
@@ -249,6 +257,7 @@ def _set_cli(argv):
     doc = load()
     try:
         row = set_row(doc, args.scenario, family=args.family, add=args.add,
+                      needs=None if args.needs is None else [need for need in args.needs.split(',') if need],
                       **{key: getattr(args, key) for key in ROW_FIELDS})
     except ValueError as error:
         sys.exit(f'scorecard_store set: {error}')
