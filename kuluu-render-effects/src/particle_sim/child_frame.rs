@@ -24,6 +24,7 @@ pub(super) struct AnchorState {
     pub(super) rotation: Vec3,
     pub(super) rgb: Vec3,
     pub(super) scale: Vec2,
+    pub(super) scale_z: f32,
 }
 
 impl AnchorState {
@@ -48,6 +49,7 @@ impl AnchorState {
             rotation: p.rotation,
             rgb: p.rgb,
             scale: p.scale,
+            scale_z: p.scale_z,
         }
     }
 }

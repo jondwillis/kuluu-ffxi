@@ -5043,7 +5043,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         Some((TransformSlot::Rotation, draw)) if g.def.spin().is_some() => Vec3::splat(draw),
         _ => spin,
     };
-    let (mut scale, scale_z) = initial_scale(g);
+    let (mut scale, mut scale_z) = initial_scale(g);
     let (scale_vel, scale_z_vel) = initial_scale_velocity(g, random_velocity);
     // 0x17 ColorVarianceSetup (handler 0x10051daf): each rgb byte gains one integer draw in
     // 0..bound-1 (helper 0x1006bf60) with a wrapping byte add (0x1003e630/640/650), on top of
@@ -5114,6 +5114,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         }
         if g.def.parent_scale {
             scale = a.scale;
+            scale_z = a.scale_z;
         }
     }
     // Every shipped 0x4E / 0x4F record follows the spread, velocity and parent-copy records, so
@@ -5662,9 +5663,8 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
 // frame, as it does for x and y. The cast-finish column `ge30` grows its height from that
 // track.
 fn depth_scale(g: &LiveGenerator, axial: bool, draw: &ParticleDraw) -> f32 {
-    if axial {
-        axial_depth_scale(g, draw)
-    } else if g.orientation.is_some()
+    if axial
+        || g.orientation.is_some()
         || matches!(
             g.def.billboard,
             ParticleBillboard::Xz
@@ -6027,22 +6027,6 @@ fn movement_orientation(movement: Vec3) -> Quat {
     let up = m.cross(left).normalize();
     let angle = -up.dot(Vec3::Y).clamp(-1.0, 1.0).acos() * m.y.signum();
     Quat::from_rotation_y(-m.z.atan2(m.x)) * Quat::from_axis_angle(left, angle)
-}
-
-/// The z-axis scale of an axial camera billboard: the armed time-of-day track, else the
-/// life-progress track, else the init z-scale carried through the x-axis growth.
-fn axial_depth_scale(g: &LiveGenerator, draw: &ParticleDraw) -> f32 {
-    let [init_x, _, init_z] = g.def.init_scale;
-    draw.order_scale_z
-        .or(draw.tod_scale_z)
-        .or(draw.track_scale_z)
-        .unwrap_or_else(|| {
-            if init_x > 0.0 {
-                draw.scale.x * init_z / init_x
-            } else {
-                init_z
-            }
-        })
 }
 
 /// The camera as the element math of `g` sees it, in the frame its mesh is built in.
@@ -11349,6 +11333,7 @@ mod tests {
             colors: vec![Vec4::ONE],
             normals: Vec::new(),
         };
+        g.particles[0].scale_z = init_scale[2];
         g
     }
 
@@ -11689,6 +11674,22 @@ mod tests {
             },
         );
         assert!((positions[0].length() - Z_SCALE).abs() < 1e-3);
+    }
+
+    // Clarion Call's flare `fl01` authors scale (0, 0.4, 0.4) and grows y and z alike. The
+    // reference census reads (0, 1.48, 1.48) at age 16.
+    #[test]
+    fn a_camera_billboard_grows_its_own_z_scale() {
+        const RATE: f32 = 0.07;
+        let mut g = axial_celestial([0.0, 0.4, 0.4], Vec3::Z);
+        g.particles[0].scale_vel = Vec2::new(0.0, RATE);
+        g.particles[0].scale_z_vel = RATE;
+        g.def.max_life_frames = 70.0;
+        g.particles[0].life_frames = 70.0;
+        advance(&mut g, 16.0);
+        let draw = particle_draw(&g, &g.particles[0], &CelestialClock::default());
+        let z = depth_scale(&g, true, &draw);
+        assert!((z - (0.4 + 16.0 * RATE)).abs() < 1e-4, "{z}");
     }
 
     // The Enigmatic Footprints generator `kir0` (file 52621) links `kr_a`, a quad at x = 0
