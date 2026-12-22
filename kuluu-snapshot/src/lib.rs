@@ -269,7 +269,8 @@ pub use self_chat::*;
 // v173: CharFlags.no_turn_routine - the 0x0E Flags1 bit 30 that disables the turn routines.
 // v174: ChocobetEntrant.abilities and order; ChocobetView.refresh_ends_unix_ms.
 // v176: MogHouseMenuLevel::DeliveryChooser - the chooser frame has its own presentation.
-pub const PROTOCOL_VERSION: u32 = 176;
+// v180: SceneSnapshot.party_status_effects - the other members' status icons (s2c 0x076).
+pub const PROTOCOL_VERSION: u32 = 180;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1519,6 +1520,12 @@ pub struct PartyMember {
     pub in_mog_house: bool,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PartyStatusEffects {
+    pub id: u32,
+    pub icons: Vec<u16>,
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Diagnostics {
     pub stage: Option<Stage>,
@@ -2114,6 +2121,11 @@ pub struct SceneSnapshot {
     /// The Records of Eminence currencies, completed set and readiness.
     #[serde(default)]
     pub roe: RoeState,
+
+    /// The status icons of the other members of the own party in its zone, as
+    /// the last s2c 0x076 listed them. A member it did not list has none.
+    #[serde(default)]
+    pub party_status_effects: Vec<PartyStatusEffects>,
 }
 
 /// One crystal synthesis result as the server sent it (s2c 0x06F). The codes
@@ -5312,6 +5324,7 @@ mod tests {
 
     fn sample_snapshot() -> SceneSnapshot {
         SceneSnapshot {
+            party_status_effects: Vec::new(),
             stage: Stage::InZone,
             char_name: Some("Sylvie".into()),
             zone_id: Some(230),
@@ -5829,7 +5842,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 176;
+        const VERSION: u32 = 180;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -6347,6 +6360,7 @@ mod tests {
             "unity_info",
             "map_marker_masks",
             "mastery_rank",
+            "party_status_effects",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -6501,7 +6515,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

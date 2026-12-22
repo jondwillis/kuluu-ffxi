@@ -31,7 +31,7 @@ impl StatusIconCache {
         status_description_at(self.dat.as_ref()?, status_id)
     }
 
-    fn ensure(
+    pub(super) fn ensure(
         &mut self,
         status_id: u16,
         dat_root: &StatusIconDatRoot,
