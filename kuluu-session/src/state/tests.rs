@@ -3555,6 +3555,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::TradeSlot { .. } => (),
         AgentEvent::CurrenciesUpdated { .. } => (),
         AgentEvent::RoeActiveLogReceived { .. } => (),
+        AgentEvent::QuestLogReceived { .. } => (),
         AgentEvent::RoeCurrenciesReceived { .. } => (),
         AgentEvent::RoeCompletedPageReceived { .. } => (),
         AgentEvent::ConquestUpdated { .. } => (),
@@ -7361,6 +7362,48 @@ fn the_roe_objective_list_is_ready_only_after_all_three_packets() {
     assert!(!state.roe.is_completed(0));
     state.apply_event(&roe_page(3, 0));
     assert!(state.roe.ready);
+}
+
+#[test]
+fn the_quest_log_replaces_one_area_and_survives_a_zone_change() {
+    let mut state = SessionState::default();
+    let connected = |char_id, zone_id| AgentEvent::Connected {
+        account_id: 1,
+        char_id,
+        character: "Fixture".into(),
+        zone_id,
+    };
+    state.apply_event(&connected(7, 230));
+    let page = |completed, area, byte| {
+        let mut bits = [0u8; kuluu_snapshot::QUEST_AREA_BYTES];
+        bits[0] = byte;
+        AgentEvent::QuestLogReceived {
+            completed,
+            area,
+            bits,
+        }
+    };
+    assert!(state.apply_event(&page(false, 0, 1)));
+    assert!(!state.apply_event(&page(false, 0, 1)));
+    assert!(state.apply_event(&page(true, 0, 2)));
+    assert!(state.apply_event(&page(false, 0, 4)));
+    assert!(!state.apply_event(&page(false, 11, 1)));
+    assert_eq!(state.quest_log.current[0].map(|bits| bits[0]), Some(4));
+    assert_eq!(state.quest_log.completed[0].map(|bits| bits[0]), Some(2));
+    state.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(230),
+        to: 231,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert!(state.quest_log.current[0].is_some());
+    state.apply_event(&connected(8, 231));
+    assert_eq!(state.quest_log, Default::default());
+    state.apply_event(&page(false, 0, 1));
+    state.apply_event(&AgentEvent::Disconnected {
+        reason: String::new(),
+    });
+    assert_eq!(state.quest_log, Default::default());
 }
 
 #[test]

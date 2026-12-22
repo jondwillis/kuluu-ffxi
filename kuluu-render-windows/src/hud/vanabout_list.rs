@@ -76,11 +76,11 @@ const fn rgb8(r: u8, g: u8, b: u8) -> Color {
 }
 
 /// Row colours, sampled from reference frames (approximate brightest pixels).
-const CURSOR_ROW: Color = rgb8(255, 123, 184);
+pub(super) const CURSOR_ROW: Color = rgb8(255, 123, 184);
 const TEXT_COMPLETABLE: Color = rgb8(255, 255, 195);
 const TEXT_IN_LOG: Color = rgb8(194, 255, 243);
 const ORB_COMPLETABLE: Color = rgb8(207, 236, 174);
-const ORB_IN_LOG: Color = rgb8(255, 255, 179);
+pub(super) const ORB_IN_LOG: Color = rgb8(255, 255, 179);
 /// A partial fill is pink on every row class, including the cursor row.
 const GAUGE_FILL: Color = rgb8(255, 175, 215);
 /// The grey-blue track stays visible when the fill is a sliver (6/1000).

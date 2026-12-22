@@ -1,0 +1,623 @@
+//! The Quests window: its root with the Records of Eminence block, the
+//! regional Current and Completed quest lists and the quest card.
+//!
+//! The Quests owner publishes one provider row per selectable entry and
+//! describes the rest in [`QuestJournalView`]. The reference layout is
+//! described in docs/quest-journal-paired-observations-20261221.json: one
+//! window of the same size holds the root, a region list or a quest card. The
+//! root groups Current and Completed above a Records of Eminence block with
+//! its counters, and each region page has its title between two arrows over
+//! the quest rows or an empty-state line. Layout is flexbox with scalable
+//! units; no reference pixel positions are used.
+
+use bevy::picking::{events::PointerPress, hover::Hovered};
+use bevy::prelude::*;
+use bevy::ui_widgets::Button;
+
+use super::menu::{DynamicMenu, MenuRowActivated};
+use super::menu_navigation::{
+    MenuNavigationSet, MenuPageId, MenuProjection, MenuProjectionKey, MenuProviderHovered,
+    MenuRoute, MenuRowSelection,
+};
+use super::style::{self, space, text_size, theme, Length};
+use super::vanabout_list::{CURSOR_ROW, ORB_IN_LOG};
+use super::{chrome, item_screen::CoversCompassClock};
+use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+
+/// The areas the region arrows step through: San d'Oria to Adoulin. The
+/// Coalition area is not modelled.
+pub const REGIONS: [&str; 10] = [
+    "San d'Oria",
+    "Bastok",
+    "Windurst",
+    "Jeuno",
+    "Other Areas",
+    "Outlands",
+    "Aht Urhgan",
+    "Crystal War",
+    "Abyssea",
+    "Adoulin",
+];
+
+/// The visible quest rows before the list scrolls.
+pub const VISIBLE_ROWS: usize = 8;
+
+const CURRENT_BASE: u64 = 0x2_0000;
+const COMPLETED_BASE: u64 = 0x2_0100;
+const DETAIL_BASE: u64 = 0x3_0000;
+const DETAIL_AREA_STRIDE: u64 = 0x1_0000;
+
+/// The list page of `area`, Current or Completed.
+pub const fn list_page(completed: bool, area: usize) -> MenuPageId {
+    let base = if completed {
+        COMPLETED_BASE
+    } else {
+        CURRENT_BASE
+    };
+    MenuPageId(base + area as u64)
+}
+
+/// The kind and area of a quest list page.
+pub fn page_area(page: MenuPageId) -> Option<(bool, usize)> {
+    [(false, CURRENT_BASE), (true, COMPLETED_BASE)]
+        .into_iter()
+        .find_map(|(completed, base)| {
+            let area = usize::try_from(page.0.checked_sub(base)?).ok()?;
+            (area < REGIONS.len()).then_some((completed, area))
+        })
+}
+
+/// The card page of quest `id` in `area`.
+pub const fn detail_page(area: usize, id: u32) -> MenuPageId {
+    MenuPageId(DETAIL_BASE + area as u64 * DETAIL_AREA_STRIDE + id as u64)
+}
+
+/// The list page one region step from `page`, wrapping at both ends.
+pub fn step_region(page: MenuPageId, step: i64) -> Option<MenuPageId> {
+    let (completed, area) = page_area(page)?;
+    let next = (area as i64 + step).rem_euclid(REGIONS.len() as i64) as usize;
+    Some(list_page(completed, next))
+}
+
+/// The window title of a region page.
+pub fn region_title(completed: bool, area: usize) -> String {
+    let kind = if completed { "Completed" } else { "Current" };
+    format!(
+        "{}: {kind} Quests",
+        REGIONS.get(area).copied().unwrap_or_default()
+    )
+}
+
+/// What one quest page shows besides its provider rows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum QuestJournalPage {
+    /// A region list; `empty` is drawn when it has no rows.
+    List { title: String, empty: String },
+    /// The quest card.
+    Card { name: String, lines: Vec<String> },
+}
+
+/// The Records of Eminence block of the root.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct QuestsRootView {
+    pub heading: String,
+    /// The value drawn beside the Records of Eminence Current row.
+    pub current_count: String,
+    /// The counter panel's label and value lines.
+    pub counters: Vec<(String, String)>,
+}
+
+/// The first root rows drawn above the Records of Eminence heading.
+pub const ROOT_QUEST_ROWS: usize = 2;
+/// The root row that carries the Records of Eminence Current count.
+pub const ROOT_COUNT_ROW: usize = 2;
+
+/// What the owner says about the pages.
+#[derive(Resource, Default, Debug, Clone, PartialEq, Eq)]
+pub struct QuestJournalView {
+    pub root: Option<QuestsRootView>,
+    pub pages: Vec<(MenuPageId, QuestJournalPage)>,
+}
+
+impl QuestJournalView {
+    pub fn page(&self, page: MenuPageId) -> Option<&QuestJournalPage> {
+        self.pages
+            .iter()
+            .find(|(id, _)| *id == page)
+            .map(|(_, content)| content)
+    }
+}
+
+/// Present while this plugin draws the pages. The Quests owner publishes them
+/// as feature-owned only then.
+#[derive(Resource)]
+pub struct QuestJournalPresentationAvailable;
+
+const WINDOW_WIDTH: Length = Length::points(366.0);
+/// Title line, [`VISIBLE_ROWS`] rows and the padding twice.
+const WINDOW_HEIGHT: Length = ROW_HEIGHT
+    .times(VISIBLE_ROWS as f32 + 1.0)
+    .plus(space::GUTTER.times(2.0));
+const ROW_HEIGHT: Length = Length::points(25.0);
+const ROOT_ROW_HEIGHT: Length = Length::points(30.0);
+const COUNTER_HEIGHT: Length = Length::points(20.0);
+const HEADING_INSET: Length = Length::points(20.0);
+const NAME_INSET: Length = Length::points(56.0);
+const ORB_LEFT: Length = Length::points(40.0);
+const ORB: Length = Length::points(8.0);
+const CURSOR_ARROW_LEFT: Length = Length::points(14.0);
+const ARROW: Length = Length::points(7.0);
+const ARROW_STROKE: Length = Length::points(2.0);
+
+#[derive(Component)]
+struct Surface(DrawKey);
+
+#[derive(Clone, PartialEq)]
+struct DrawKey {
+    projection: MenuProjectionKey,
+    content: Drawn,
+    cursor: usize,
+    first: usize,
+}
+
+#[derive(Clone, PartialEq)]
+enum Drawn {
+    Root(QuestsRootView),
+    Page(QuestJournalPage),
+}
+
+#[derive(Component)]
+struct Row {
+    index: usize,
+    selection: MenuRowSelection,
+}
+
+pub struct QuestJournalPresentationPlugin;
+
+impl Plugin for QuestJournalPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.insert_resource(QuestJournalPresentationAvailable)
+            .init_resource::<QuestJournalView>()
+            .add_message::<PointerPress>()
+            .add_message::<MenuRowActivated>()
+            .add_message::<MenuProviderHovered>()
+            .add_systems(Update, pointer_intents.in_set(MenuNavigationSet::Pointer))
+            .add_systems(
+                Update,
+                update_surface
+                    .after(MenuNavigationSet::Presentation)
+                    .before(chrome::apply_panel_chrome),
+            );
+    }
+}
+
+/// The first row index shown after the cursor moves: the window keeps its
+/// place while the cursor stays inside it.
+pub fn first_visible_row(previous: usize, cursor: usize, rows: usize) -> usize {
+    let last_top = rows.saturating_sub(VISIBLE_ROWS);
+    previous
+        .clamp(cursor.saturating_sub(VISIBLE_ROWS - 1), cursor)
+        .min(last_top)
+}
+
+fn open_page<'a>(
+    mode: Option<&InputMode>,
+    dynamic: Option<&'a DynamicMenu>,
+    view: &QuestJournalView,
+) -> Option<(Drawn, usize, &'a MenuProjection)> {
+    let InputMode::Menu(stack) = mode? else {
+        return None;
+    };
+    let level = stack.current()?;
+    let MenuKind::Provided { route, page } = level.kind else {
+        return None;
+    };
+    if route != MenuRoute::Quests {
+        return None;
+    }
+    let content = if page == MenuPageId::ROOT {
+        Drawn::Root(view.root.clone()?)
+    } else {
+        Drawn::Page(view.page(page)?.clone())
+    };
+    let projection = dynamic?.provider_projection(level.kind)?;
+    Some((content, level.cursor, projection))
+}
+
+fn update_surface(
+    mut commands: Commands,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    view: Res<QuestJournalView>,
+    surfaces: Query<(Entity, &Surface)>,
+    mut first: Local<usize>,
+) {
+    let Some((content, cursor, projection)) = open_page(mode.as_deref(), dynamic.as_deref(), &view)
+    else {
+        *first = 0;
+        for (entity, _) in &surfaces {
+            commands.entity(entity).despawn();
+        }
+        return;
+    };
+    let key = DrawKey {
+        projection: projection.key,
+        content,
+        cursor,
+        first: first_visible_row(*first, cursor, projection.rows.len()),
+    };
+    *first = key.first;
+    if surfaces.iter().any(|(_, surface)| surface.0 == key) {
+        return;
+    }
+    for (entity, _) in &surfaces {
+        commands.entity(entity).despawn();
+    }
+    spawn_surface(&mut commands, key, projection);
+}
+
+fn line(text: impl Into<String>, colour: Color) -> impl Bundle {
+    (
+        Text::new(text),
+        style::text_font(text_size::BODY),
+        style::text_outline(),
+        TextColor(colour),
+    )
+}
+
+fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProjection) {
+    let cursor = key.cursor;
+    let first = key.first;
+    let content = key.content.clone();
+    let rows: Vec<(usize, MenuRowSelection, String, bool)> = projection
+        .rows
+        .iter()
+        .enumerate()
+        .map(|(index, row)| {
+            let selection = MenuRowSelection {
+                projection: projection.key,
+                row: row.id,
+            };
+            (index, selection, row.label.clone(), row.enabled)
+        })
+        .collect();
+    let (mut node, background, border) = chrome::menu_frame();
+    node.position_type = PositionType::Absolute;
+    node.left = space::MARGIN.val();
+    node.top = space::BELOW_TOP_ROW.val();
+    node.width = WINDOW_WIDTH.val();
+    node.min_height = WINDOW_HEIGHT.val();
+    node.flex_direction = FlexDirection::Column;
+    node.padding = UiRect::vertical(space::GUTTER.val());
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            Surface(key),
+            CoversCompassClock,
+            node,
+            background,
+            border,
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|panel| match content {
+            Drawn::Root(root) => spawn_root(panel, &root, &rows, cursor),
+            Drawn::Page(QuestJournalPage::List { title, empty }) => {
+                spawn_list(panel, &title, &empty, &rows, cursor, first)
+            }
+            Drawn::Page(QuestJournalPage::Card { name, lines }) => spawn_card(panel, &name, &lines),
+        });
+}
+
+/// A counter's label at the left of its column and its value at the right.
+fn spawn_counter(columns: &mut ChildSpawnerCommands, counter: Option<&(String, String)>) {
+    columns
+        .spawn(Node {
+            flex_direction: FlexDirection::Row,
+            justify_content: JustifyContent::SpaceBetween,
+            align_items: AlignItems::Center,
+            flex_basis: Val::Percent(50.0),
+            flex_grow: 1.0,
+            ..default()
+        })
+        .with_children(|column| {
+            if let Some((label, value)) = counter {
+                column.spawn(line(format!("{label} :"), theme::TEXT));
+                column.spawn(line(value.clone(), theme::TEXT));
+            }
+        });
+}
+
+fn counter_line() -> Node {
+    Node {
+        flex_direction: FlexDirection::Row,
+        height: COUNTER_HEIGHT.val(),
+        column_gap: space::GUTTER.times(2.0).val(),
+        padding: UiRect {
+            left: HEADING_INSET.val(),
+            right: space::GUTTER.val(),
+            ..default()
+        },
+        ..default()
+    }
+}
+
+/// The root: the quest rows, the Records of Eminence heading and rows with the
+/// first counter beside the last of them, then the other counters in pairs.
+fn spawn_root(
+    panel: &mut ChildSpawnerCommands,
+    root: &QuestsRootView,
+    rows: &[(usize, MenuRowSelection, String, bool)],
+    cursor: usize,
+) {
+    for row in rows.iter().take(ROOT_QUEST_ROWS) {
+        spawn_row(panel, row, cursor, ROOT_ROW_HEIGHT, None);
+    }
+    panel.spawn((
+        line(root.heading.clone(), theme::TEXT),
+        Node {
+            min_height: ROOT_ROW_HEIGHT.val(),
+            margin: UiRect::left(HEADING_INSET.val()),
+            align_self: AlignSelf::FlexStart,
+            ..default()
+        },
+    ));
+    let block: Vec<_> = rows.iter().skip(ROOT_QUEST_ROWS).collect();
+    for (position, row) in block.iter().enumerate() {
+        let beside = (position + 1 == block.len())
+            .then(|| root.counters.first())
+            .flatten();
+        let value = (row.0 == ROOT_COUNT_ROW).then_some(root.current_count.as_str());
+        spawn_row(
+            panel,
+            row,
+            cursor,
+            ROOT_ROW_HEIGHT,
+            Some(RowSide { value, beside }),
+        );
+    }
+    for pair in root.counters.get(1..).unwrap_or_default().chunks(2) {
+        panel.spawn(counter_line()).with_children(|columns| {
+            spawn_counter(columns, pair.first());
+            spawn_counter(columns, pair.get(1));
+        });
+    }
+}
+
+/// A chevron that points along `angle` (0 is right), drawn from two borders.
+fn chevron(angle: f32, colour: Color) -> impl Bundle {
+    (
+        Node {
+            width: ARROW.val(),
+            height: ARROW.val(),
+            border: UiRect {
+                top: ARROW_STROKE.val(),
+                right: ARROW_STROKE.val(),
+                ..default()
+            },
+            ..default()
+        },
+        BorderColor::all(colour),
+        UiTransform::from_rotation(Rot2::radians(angle + std::f32::consts::FRAC_PI_4)),
+    )
+}
+
+fn spawn_list(
+    panel: &mut ChildSpawnerCommands,
+    title: &str,
+    empty: &str,
+    rows: &[(usize, MenuRowSelection, String, bool)],
+    cursor: usize,
+    first: usize,
+) {
+    panel
+        .spawn(Node {
+            flex_direction: FlexDirection::Row,
+            justify_content: JustifyContent::SpaceBetween,
+            align_items: AlignItems::Center,
+            min_height: ROW_HEIGHT.val(),
+            padding: UiRect::horizontal(space::GUTTER.val()),
+            ..default()
+        })
+        .with_children(|header| {
+            header.spawn(chevron(std::f32::consts::PI, theme::DANGER));
+            header.spawn(line(title, theme::TEXT));
+            header.spawn(chevron(0.0, theme::DANGER));
+        });
+    if rows.is_empty() {
+        panel.spawn((
+            line(empty, theme::TEXT),
+            Node {
+                margin: UiRect::left(HEADING_INSET.val()),
+                align_self: AlignSelf::FlexStart,
+                ..default()
+            },
+        ));
+    }
+    for row in rows.iter().skip(first).take(VISIBLE_ROWS) {
+        spawn_row(panel, row, cursor, ROW_HEIGHT, None);
+    }
+}
+
+/// The round bullet before a row or a card's name.
+fn orb(row_height: Length) -> impl Bundle {
+    (
+        Node {
+            position_type: PositionType::Absolute,
+            left: ORB_LEFT.val(),
+            top: row_height.plus(ORB.times(-1.0)).times(0.5).val(),
+            width: ORB.val(),
+            height: ORB.val(),
+            border_radius: BorderRadius::all(Val::Percent(50.0)),
+            ..default()
+        },
+        BackgroundColor(ORB_IN_LOG),
+    )
+}
+
+fn spawn_card(panel: &mut ChildSpawnerCommands, name: &str, lines: &[String]) {
+    panel
+        .spawn(Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            height: ROW_HEIGHT.val(),
+            padding: UiRect::left(NAME_INSET.val()),
+            margin: UiRect::bottom(space::GUTTER.val()),
+            ..default()
+        })
+        .with_children(|title| {
+            title.spawn(orb(ROW_HEIGHT));
+            title.spawn(line(name, theme::TEXT));
+        });
+    for text in lines {
+        panel.spawn((
+            line(text.clone(), theme::TEXT),
+            Node {
+                margin: UiRect::left(ORB_LEFT.val()),
+                align_self: AlignSelf::FlexStart,
+                ..default()
+            },
+        ));
+    }
+}
+
+/// What a root Records of Eminence row carries to its right.
+struct RowSide<'a> {
+    value: Option<&'a str>,
+    beside: Option<&'a (String, String)>,
+}
+
+fn spawn_row(
+    panel: &mut ChildSpawnerCommands,
+    (index, selection, label, enabled): &(usize, MenuRowSelection, String, bool),
+    cursor: usize,
+    height: Length,
+    side: Option<RowSide>,
+) {
+    let selected = *index == cursor;
+    let colour = if selected {
+        CURSOR_ROW
+    } else if *enabled {
+        theme::TEXT
+    } else {
+        theme::MUTED
+    };
+    panel
+        .spawn((
+            Node {
+                flex_direction: FlexDirection::Row,
+                column_gap: space::GUTTER.val(),
+                height: height.val(),
+                padding: UiRect::right(space::GUTTER.val()),
+                ..default()
+            },
+            Row {
+                index: *index,
+                selection: *selection,
+            },
+            Button,
+            Hovered::default(),
+        ))
+        .with_children(|entry| {
+            if selected {
+                entry
+                    .spawn(Node {
+                        position_type: PositionType::Absolute,
+                        left: CURSOR_ARROW_LEFT.val(),
+                        top: height.plus(ARROW.times(-1.0)).times(0.5).val(),
+                        ..default()
+                    })
+                    .with_children(|slot| {
+                        slot.spawn(chevron(0.0, CURSOR_ROW));
+                    });
+            }
+            entry.spawn(orb(height));
+            entry
+                .spawn(Node {
+                    flex_direction: FlexDirection::Row,
+                    justify_content: JustifyContent::SpaceBetween,
+                    align_items: AlignItems::Center,
+                    flex_basis: Val::Percent(50.0),
+                    flex_grow: 1.0,
+                    padding: UiRect::left(NAME_INSET.val()),
+                    ..default()
+                })
+                .with_children(|name| {
+                    name.spawn(line(label.clone(), colour));
+                    if let Some(value) = side.as_ref().and_then(|side| side.value) {
+                        name.spawn(line(value.to_owned(), colour));
+                    }
+                });
+            if let Some(side) = side {
+                spawn_counter(entry, side.beside);
+            }
+        });
+}
+
+fn pointer_intents(
+    mut presses: MessageReader<PointerPress>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    view: Res<QuestJournalView>,
+    rows: Query<&Row>,
+    hovered: Query<(&Row, &Hovered), Changed<Hovered>>,
+    parents: Query<&ChildOf>,
+    mut hover: MessageWriter<MenuProviderHovered>,
+    mut activate: MessageWriter<MenuRowActivated>,
+) {
+    let pressed = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    if open_page(mode.as_deref(), dynamic.as_deref(), &view).is_none() {
+        return;
+    }
+    for (row, state) in &hovered {
+        if state.0 {
+            hover.write(MenuProviderHovered(row.selection));
+        }
+    }
+    for row in pressed {
+        activate.write(MenuRowActivated {
+            slot: row.index,
+            provider: Some(row.selection),
+        });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn list_pages_round_trip_and_the_arrows_wrap() {
+        for completed in [false, true] {
+            for area in 0..REGIONS.len() {
+                assert_eq!(
+                    page_area(list_page(completed, area)),
+                    Some((completed, area))
+                );
+            }
+            assert_eq!(
+                step_region(list_page(completed, 0), -1),
+                Some(list_page(completed, 9))
+            );
+            assert_eq!(
+                step_region(list_page(completed, 9), 1),
+                Some(list_page(completed, 0))
+            );
+        }
+        assert_eq!(page_area(MenuPageId::ROOT), None);
+        assert_eq!(page_area(detail_page(0, 4)), None);
+    }
+
+    #[test]
+    fn region_titles_name_the_area_and_the_kind() {
+        assert_eq!(region_title(false, 0), "San d'Oria: Current Quests");
+        assert_eq!(region_title(true, 9), "Adoulin: Completed Quests");
+    }
+
+    #[test]
+    fn the_window_scrolls_only_to_keep_the_cursor_visible() {
+        assert_eq!(first_visible_row(0, 7, 20), 0);
+        assert_eq!(first_visible_row(0, 8, 20), 1);
+        assert_eq!(first_visible_row(5, 2, 20), 2);
+        assert_eq!(first_visible_row(5, 0, 3), 0);
+    }
+}
