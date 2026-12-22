@@ -92,12 +92,11 @@ where
             let feet = ffxi_to_bevy(e.pos);
             let offset = feet - origin;
             let dist_sq = offset.length_squared();
-            let qualifies =
-                dist_sq < RANGE_SQ && offset.dot(forward) >= 0.0 && drawn(feet, project);
-            qualifies.then_some((e.id, dist_sq))
+            let qualifies = dist_sq < RANGE_SQ && offset.dot(forward) > 0.0 && drawn(feet, project);
+            qualifies.then_some((e.id, dist_sq, exact_tie_rank(e.kind)))
         })
-        .min_by(|a, b| a.1.total_cmp(&b.1))
-        .map(|(id, _)| id)
+        .min_by(|a, b| a.1.total_cmp(&b.1).then(a.2.cmp(&b.2)))
+        .map(|(id, _, _)| id)
 }
 
 /// The [`nearest_target`] choice for the player in `snapshot`, as seen
@@ -152,6 +151,38 @@ pub fn nearest_party_member_in_view(
         },
         |e| e.kind == EntityKind::Pc && party_ids.contains(&e.id),
     )
+}
+
+/// At an exactly equal distance a mob comes first, then a player, then an NPC.
+/// Roster order must not decide: the session appends a respawned mob after every
+/// player already present. The reference first Tab chose a Forest Funguar standing
+/// on the other player (holy_ii in
+/// docs/effects-particle-paired-observations-survey-0a90-w2-20261204.json) and the
+/// player over the NPC Fulchia at the same point
+/// (docs/first-tab-exact-overlap-paired-impl-tab-w51-20261206.json).
+fn exact_tie_rank(kind: EntityKind) -> u8 {
+    match kind {
+        EntityKind::Mob => 0,
+        EntityKind::Pc => 1,
+        _ => 2,
+    }
+}
+
+/// Whether the reference draws an actor whose feet stand at a world point, seen
+/// through `camera` at `camera_transform`. Tab steps use the same test as the
+/// nearest picks.
+pub fn drawn_from<'a>(
+    camera: &'a Camera,
+    camera_transform: &Transform,
+) -> impl Fn(Vec3) -> bool + 'a {
+    let camera_global = GlobalTransform::from(*camera_transform);
+    let to_view = camera_global.affine().inverse();
+    move |feet| {
+        drawn(feet, &|world_pos| {
+            let ndc = camera.world_to_ndc(&camera_global, world_pos);
+            reference_cull_window(to_view.transform_point3(world_pos), ndc)
+        })
+    }
 }
 
 /// The reference keeps drawing actors out to the screen-right side of the camera plane,
@@ -453,6 +484,53 @@ mod tests {
         assert_eq!(pick(&[near_npc.clone(), pc(5, 18.0), pc(6, 4.0)]), Some(6));
         assert_eq!(pick(&[pc(5, 18.0), pc(6, -4.0)]), Some(5));
         assert_eq!(pick(&[near_npc, pc(6, -4.0)]), None);
+    }
+
+    /// A player standing on the viewer's own spot is not ahead, so the nearest
+    /// actor ahead wins. The reference Tab first press skipped such a player
+    /// (kuluu-next-nhp9, `artifacts/implement-3471-w237/tab-ring-live/`).
+    #[test]
+    fn an_actor_on_the_viewer_spot_is_not_ahead() {
+        let mut beside = npc(5, 0.0, 0.0, 0.0);
+        beside.kind = EntityKind::Pc;
+        let viewer = Viewer {
+            pos: WireVec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            self_id: Some(1),
+        };
+        let ahead = npc(6, 8.0, 0.0, 0.0);
+        assert_eq!(
+            nearest_target(&[beside, ahead], viewer, Candidates::Everyone, everywhere),
+            Some(6)
+        );
+    }
+
+    #[test]
+    fn an_exact_tie_takes_a_mob_then_a_player_then_an_npc() {
+        let at = |id: u32, kind: EntityKind| {
+            let mut e = npc(id, 6.0, 0.0, 0.0);
+            e.kind = kind;
+            e
+        };
+        let viewer = Viewer {
+            pos: WireVec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            self_id: Some(1),
+        };
+        let pick =
+            |actors: &[Entity]| nearest_target(actors, viewer, Candidates::Everyone, everywhere);
+        let npc_first = [at(7, EntityKind::Npc), at(5, EntityKind::Pc)];
+        assert_eq!(pick(&npc_first), Some(5));
+        let player_first = [at(5, EntityKind::Pc), at(9, EntityKind::Mob)];
+        assert_eq!(pick(&player_first), Some(9));
     }
 
     fn party_scene(entities: Vec<Entity>) -> SceneSnapshot {
