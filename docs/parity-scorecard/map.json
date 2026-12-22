@@ -529,12 +529,12 @@
   },
   {
    "family": "map",
-   "scenario": "Full Map draws Waypoint icons in Western Adoulin and dims the unregistered ones",
+   "scenario": "Full Map holds registered Waypoint icons and blinks unregistered ones in Western Adoulin",
    "status": "matched",
    "bead": "kuluu-next-rvly.39",
    "identity": "november",
-   "evidence": "Reference: docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/z256b_kuluu.png",
-   "reason": "Registered icons are bright with a dark outline; unregistered ones are pale. Compared with the written observation."
+   "evidence": "Reference and Kuluu timed series: docs/map-teleport-marker-pulse-paired-observations-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/pulse/",
+   "reason": "Kuluu holds registered Waypoint and Home Point icons and blinks the rest on the reference's clock (period about 1.85 s)."
   },
   {
    "family": "map",
@@ -574,23 +574,21 @@
   },
   {
    "family": "map",
-   "scenario": "Full Map draws the Telepoint icon the same when its registered bit (block +0x30) is set or clear, La Theine Plateau",
-   "status": "different",
+   "scenario": "Full Map holds the Telepoint icon when its registered bit (block +0x30) is set and blinks it when clear, La Theine Plateau",
+   "status": "matched",
    "bead": "kuluu-next-rvly.39",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "evidence": "Reference: docs/map-teleport-markers-registered-state-survey-7861-w7-20261213.json. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/z102_kuluu.png, z81_kuluu.png",
-   "reason": "Kuluu draws the icon and ignores the bit (unit test). The pulse is implemented with a chosen 1.6 s period; it is not measured against the reference, and no Kuluu frame series shows it."
+   "evidence": "Reference and Kuluu timed series: docs/map-teleport-marker-pulse-paired-observations-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/pulse/",
+   "reason": "Same appear time, linear fall and rise, trough and period with the bit clear; steady with the bit set."
   },
   {
    "family": "map",
-   "scenario": "Full Map draws the Atmos(S) icon the same when its registered bit (block +0x34) is set or clear, East Ronfaure [S]",
-   "status": "different",
+   "scenario": "Full Map holds the Atmos(S) icon when its registered bit (block +0x34) is set and blinks it when clear, East Ronfaure [S]",
+   "status": "matched",
    "bead": "kuluu-next-rvly.39",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "evidence": "Reference: docs/map-teleport-markers-registered-state-survey-7861-w7-20261213.json. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/z102_kuluu.png, z81_kuluu.png",
-   "reason": "Kuluu draws the icon and ignores the bit (unit test). The pulse is implemented with a chosen 1.6 s period; it is not measured against the reference, and no Kuluu frame series shows it."
+   "evidence": "Reference and Kuluu timed series: docs/map-teleport-marker-pulse-paired-observations-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/pulse/",
+   "reason": "Same blink with the bit clear; steady after the set bit arrives."
   },
   {
    "family": "map",

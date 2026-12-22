@@ -1,0 +1,39 @@
+{
+  "title": "Full Map teleport marker blink: timed frame series (kuluu-next-rvly.39)",
+  "actor": "implement-b978-w36",
+  "date": "2026-12-22",
+  "identity": {
+    "reference": "pin 4cb22de baseline, game 30261102_0, --timing (30 FPS), 1280x720, control port 54301",
+    "server": "ephemeral local LSB slot 3, Surveyref (charid 9); GM lines !pos, !addkeyitem 385-390 1886 1904 2307 2309, !exec player:addTeleport, !inject synthetic/map-registration-0x063-type6-{none,all}.bin",
+    "capture": "scripts/capture_windows.py on the reference window, about 34 frames a second; artifacts/implement-b978-w36/pulse/"
+  },
+  "method": "Per frame the icon's difference from a frame without the icon was projected onto the difference at its brightest frame. Times are from the first frame that shows the map.",
+  "blink": {
+    "appear": "Nothing is drawn until about 0.5 s after the map appears. Every icon then rises from clear to opaque in about 0.37 s. There is no other fade-in.",
+    "registered": "The icon then holds at full opacity.",
+    "unregistered": "The icon falls linearly to clear in about 1.48 s, rises in about 0.37 s, and repeats. Period 1.84 to 1.86 s. Peaks at 0.84, 2.70 and 4.54 s after the map appears; troughs at 2.31 and 4.14 s.",
+    "one_clock": "All icons of one map share the phase, and two opens gave the same phase.",
+    "art": "The art and colour are the same at full opacity, registered or not."
+  },
+  "cases": {
+    "telepoint_la_theine_102": "Bit clear (LSB sends zero): blinks. Bit set by -all injected in the same frame as the reply: holds.",
+    "atmos_s_east_ronfaure_s_81": "Bit clear: blinks. Bit set by -all injected with the reply: holds. -all injected 0.4 s after the reply left the icon blinking.",
+    "waypoint_western_adoulin_256": "addTeleport bits 0,2,4,6,8: those hold, the others blink. The pale state recorded on 2026-12-13 is a phase of the blink.",
+    "home_point_western_adoulin_256": "Home Point 109 blinks until registered with addTeleport, then holds.",
+    "eschan_portal_escha_zitah_288": "All bits clear: blinks. -all injected with the reply: holds.",
+    "atmos_la_theine_102": "Category 6 has no bitset: holds."
+  },
+  "kuluu": {
+    "build": "the commit that adds this file; --timing, window capture about 35 frames a second, key items and unlocks of Surveyref on the same local slot",
+    "frames": "artifacts/implement-b978-w36/pulse/kuluu_*",
+    "telepoint_102": "Bit clear: first trace 0.56 s after the map, peaks 0.8 to 0.9 and 2.7 s, troughs 2.25 and 4.07 s. -all: holds.",
+    "atmos_s_81": "Bit clear: peak 0.91 s, trough 2.27 s. -all: blinks until the injected block arrives, then holds.",
+    "waypoint_256": "Registered Waypoints and Home Point hold; the others blink.",
+    "eschan_288": "Bits clear: blinks. The set bit was not checked in Kuluu."
+  },
+  "corrects": [
+    "docs/map-teleport-markers-registered-state-survey-7861-w7-20261213.json compared series peaks only, and its injections came after the icons were drawn. Registration does change the Telepoint and Atmos(S) icons.",
+    "docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json compared frames taken at the same time after the open, where the blink has the same phase. Home Point and Survival Guide icons blink when unregistered."
+  ],
+  "limits": "Whether a registration change while the icon is already drawn takes effect is not settled: a late -none left a registered Waypoint steady. LSB cannot send one without injection. Categories 4, 5, 7 and 8 were not observed. Ethereal Ingress blink was not observed."
+}

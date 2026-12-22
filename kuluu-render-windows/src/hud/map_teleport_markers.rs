@@ -2,13 +2,12 @@
 //! marker table.
 //!
 //! The reference lists the records of the shown zone and map and draws an icon
-//! for each observed category. Icons fade in after the open and pulse in alpha.
-//! Only a Waypoint changes with its registration bit: unregistered ones are
-//! pale and translucent
-//! (docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json,
-//! docs/map-teleport-markers-registered-state-survey-7861-w7-20261213.json).
-//! The icons are Kuluu's own shapes. The pulse and fade periods are not
-//! measured.
+//! for each observed category. The icons appear a moment after the open and
+//! rise from clear to opaque. A registered icon then holds; an unregistered one
+//! keeps falling to clear and rising again, on one clock from the open. The art
+//! does not change with registration
+//! (docs/map-teleport-marker-pulse-paired-observations-implement-b978-w36-20261222.json).
+//! The icons are Kuluu's own shapes.
 
 use std::path::PathBuf;
 
@@ -26,10 +25,15 @@ use crate::hud::style::pt;
 use crate::minimap::retail::{CurrentMapCell, MapCalibration, MapOwnership, MinimapDatRoot};
 
 const ICON_BOX: f32 = 12.0;
-const FADE_IN_SECS: f32 = 2.0;
-const PULSE_SECS: f32 = 1.6;
-const PULSE_FLOOR: f32 = 0.35;
-const UNREGISTERED_ALPHA: f32 = 0.45;
+/// From the open to the first trace of the icons.
+const APPEAR_SECS: f32 = 0.5;
+/// The climb from clear to opaque.
+const RISE_SECS: f32 = 0.37;
+/// One fall and rise of an unregistered icon.
+const PULSE_SECS: f32 = 1.85;
+/// The UI blends in linear light and the reference in gamma space. Raising an
+/// alpha to this power makes a part-faded icon read as strongly as there.
+const BLEND_GAMMA: f32 = 2.2;
 
 const BLUE: Color = Color::srgb_u8(62, 156, 224);
 const DEEP_BLUE: Color = Color::srgb_u8(34, 84, 150);
@@ -148,20 +152,31 @@ fn icon(category: u16) -> Option<&'static [Part]> {
     }
 }
 
-/// Whether the icon draws as registered. The masks read as all clear until the
-/// reply arrives.
-fn draws_registered(marker: &MapMarker, masks: Option<&MapMarkerMasks>) -> bool {
-    marker.category != WAYPOINT
-        || masks.is_some_and(|m| m.registered(WAYPOINT, u16::from(marker.registration_bit)))
+/// Whether the marker is registered. Until the reply arrives the masks read as
+/// all clear, so only the categories without a bitset are.
+fn is_registered(marker: &MapMarker, masks: Option<&MapMarkerMasks>) -> bool {
+    masks
+        .copied()
+        .unwrap_or_default()
+        .registered(marker.category, u16::from(marker.registration_bit))
 }
 
 /// The icon alpha `since` seconds after the open.
 fn icon_alpha(since: f32, registered: bool) -> f32 {
-    let fade = (since / FADE_IN_SECS).clamp(0.0, 1.0);
-    let wave = 0.5 + 0.5 * (since * std::f32::consts::TAU / PULSE_SECS).cos();
-    let pulse = PULSE_FLOOR + (1.0 - PULSE_FLOOR) * wave;
-    let state = if registered { 1.0 } else { UNREGISTERED_ALPHA };
-    fade * pulse * state
+    let shown = since - APPEAR_SECS;
+    if shown < RISE_SECS {
+        return (shown / RISE_SECS).max(0.0);
+    }
+    if registered {
+        return 1.0;
+    }
+    let fall = PULSE_SECS - RISE_SECS;
+    let phase = (shown - RISE_SECS) % PULSE_SECS;
+    if phase < fall {
+        1.0 - phase / fall
+    } else {
+        (phase - fall) / RISE_SECS
+    }
 }
 
 /// The marker's Bevy world position; the game's Z axis points the other way.
@@ -288,12 +303,12 @@ fn draw_teleport_markers(
     let at = |marker: &MapMarker| view.visible_aabb?.world_to_uv_or_offscreen(world(marker));
     let masks = scene.snapshot.map_marker_masks;
     let since = time.elapsed_secs() - markers.opened_at;
-    // The icon alpha and whether it draws registered.
     let look = |index: usize| {
-        markers.shown.get(index).map_or((0.0, false), |m| {
-            let registered = draws_registered(m, masks.as_ref());
-            (icon_alpha(since, registered), registered)
-        })
+        markers
+            .shown
+            .get(index)
+            .map_or(0.0, |m| icon_alpha(since, is_registered(m, masks.as_ref())))
+            .powf(BLEND_GAMMA)
     };
     let mut present = vec![false; markers.shown.len()];
     for (entity, drawn, mut node) in &mut icons {
@@ -323,11 +338,17 @@ fn draw_teleport_markers(
         }
     }
     for (part, mut fill, mut edge) in &mut parts {
-        let (alpha, registered) = look(part.index);
-        fill.0 = faded(part.fill, alpha);
-        // An unregistered icon has no outline.
-        let outline = if registered { part.edge } else { CLEAR };
-        *edge = BorderColor::all(faded(outline, alpha));
+        let alpha = look(part.index);
+        let (want_fill, want_edge) = (
+            faded(part.fill, alpha),
+            BorderColor::all(faded(part.edge, alpha)),
+        );
+        if fill.0 != want_fill {
+            fill.0 = want_fill;
+        }
+        if *edge != want_edge {
+            *edge = want_edge;
+        }
     }
     let (Ok(layer), Some(map)) = (layer.single(), markers.map) else {
         return;
@@ -403,14 +424,18 @@ mod tests {
     }
 
     #[test]
-    fn only_a_waypoint_reads_its_registration_bit() {
+    fn categories_with_a_bitset_read_their_bit() {
         let mut masks = MapMarkerMasks::default();
         masks.words[8] = 0x55;
-        assert!(draws_registered(&marker(WAYPOINT, 2), Some(&masks)));
-        assert!(!draws_registered(&marker(WAYPOINT, 1), Some(&masks)));
-        assert!(!draws_registered(&marker(WAYPOINT, 0), None));
-        for category in [HOME_POINT, TELEPOINT, ATMOS_S, ESCHAN_PORTAL] {
-            assert!(draws_registered(&marker(category, 1), None));
+        masks.words[12] = 1;
+        assert!(is_registered(&marker(WAYPOINT, 2), Some(&masks)));
+        assert!(!is_registered(&marker(WAYPOINT, 1), Some(&masks)));
+        assert!(is_registered(&marker(TELEPOINT, 0), Some(&masks)));
+        for category in [HOME_POINT, SURVIVAL_GUIDE, ATMOS_S, ESCHAN_PORTAL] {
+            assert!(!is_registered(&marker(category, 0), None), "{category}");
+        }
+        for category in [ATMOS, ETHEREAL_INGRESS] {
+            assert!(is_registered(&marker(category, 1), None), "{category}");
         }
     }
 
@@ -425,11 +450,20 @@ mod tests {
     }
 
     #[test]
-    fn icons_fade_in_then_pulse_and_unregistered_stay_paler() {
-        assert_eq!(icon_alpha(0.0, true), 0.0);
-        let peak = icon_alpha(PULSE_SECS * 2.0, true);
-        let trough = icon_alpha(PULSE_SECS * 2.5, true);
-        assert!(peak > 0.99 && (trough - PULSE_FLOOR).abs() < 0.01);
-        assert!(icon_alpha(PULSE_SECS * 2.0, false) < peak);
+    fn icons_rise_then_registered_hold_and_unregistered_pulse() {
+        let risen = APPEAR_SECS + RISE_SECS;
+        let trough = APPEAR_SECS + PULSE_SECS;
+        for registered in [true, false] {
+            assert_eq!(icon_alpha(0.0, registered), 0.0);
+            assert_eq!(icon_alpha(APPEAR_SECS, registered), 0.0);
+            assert!(icon_alpha(APPEAR_SECS + RISE_SECS * 0.5, registered) - 0.5 < 0.01);
+        }
+        for since in [risen, trough, trough + PULSE_SECS * 0.5] {
+            assert_eq!(icon_alpha(since, true), 1.0);
+        }
+        assert!(icon_alpha(risen, false) > 0.99);
+        assert!(icon_alpha(trough, false) < 0.01);
+        assert!(icon_alpha(trough + RISE_SECS, false) > 0.99);
+        assert!(icon_alpha(trough + PULSE_SECS, false) < 0.01);
     }
 }
