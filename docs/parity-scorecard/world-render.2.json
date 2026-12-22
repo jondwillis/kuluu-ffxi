@@ -1893,8 +1893,8 @@
    "identity": "november",
    "scenario": "Monster family san (model 1283) (group 326): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1283_a_ref.png | artifacts/implement-1462-w21/pair/1283_a_kuluu.png | artifacts/implement-1462-w21/pair/1283_b_ref.png | artifacts/implement-1462-w21/pair/1283_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json | artifacts/implement-1462-w25/live5/1283_a_kuluu.png",
-   "reason": "Paired held idle 2026-12-22. Body meshes and ground shadow agree. Kuluu 24d7da6b0 draws the same far ground shadow: 67 px against 66 at a pinned heading. The lantern glow is stronger in Kuluu (kuluu-next-w7r7.135). Engaged, neither client draws a body.",
+   "evidence": "docs/actor-prop-lantern-kuluu-check-implement-1462-w29-20261222.json | docs/actor-prop-lantern-paired-observations-implement-1462-w27-20261222.json | artifacts/implement-1462-w21/pair/1283_a_ref.png | artifacts/implement-1462-w29/pair/w21_1283_a_kuluu.png | artifacts/implement-1462-w21/pair/1283_b_ref.png | artifacts/implement-1462-w29/pair/w21_1283_b_kuluu.png",
+   "reason": "Paired held idle 2026-12-22 after the 0x48 band. Halo draw alpha matches (11/10). Red minus blue over the same area 6.5/8.8 (Kuluu/reference, -26 percent); -11 percent after aligning the prop, which sits about 16 px higher in Kuluu. Engaged, neither client draws a body.",
    "needs": [
     "kuluu-next-w7r7.135"
    ],
@@ -1916,8 +1916,8 @@
    "identity": "november",
    "scenario": "Monster family win (model 1285) (group 327): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1285_a_ref.png | artifacts/implement-1462-w21/pair/1285_a_kuluu.png | artifacts/implement-1462-w21/pair/1285_b_ref.png | artifacts/implement-1462-w21/pair/1285_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json | artifacts/implement-1462-w25/live2/1285_near_kuluu.png",
-   "reason": "Paired held idle 2026-12-22. Body meshes and ground shadow agree. Kuluu 04cca787f draws the same ground shadow at the near station, inside the 0.9 tolerance for width and darkness. Kuluu turns the tent about 45 degrees and its lantern glow is stronger (kuluu-next-w7r7.135). Engaged, neither client draws a body.",
+   "evidence": "docs/actor-prop-lantern-kuluu-check-implement-1462-w29-20261222.json | docs/actor-prop-lantern-paired-observations-implement-1462-w27-20261222.json | artifacts/implement-1462-w21/pair/1285_a_ref.png | artifacts/implement-1462-w29/pair/w21_1285_a_kuluu.png | artifacts/implement-1462-w21/pair/1285_b_ref.png | artifacts/implement-1462-w29/pair/w21_1285_b_kuluu.png",
+   "reason": "Paired held idle 2026-12-22. Tent face now matches; red minus blue 19.5/20.2 (Kuluu/reference). The reference frames show lit lanterns under the canopy near the ground and Kuluu shows none. Engaged, neither client draws a body.",
    "needs": [
     "kuluu-next-w7r7.135"
    ],
@@ -1938,13 +1938,9 @@
    "bead": "kuluu-next-w7r7.135",
    "identity": "november",
    "scenario": "Monster family win (model 1286) (group 328): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1286_a_ref.png | artifacts/implement-1462-w21/pair/1286_a_kuluu.png | artifacts/implement-1462-w21/pair/1286_b_ref.png | artifacts/implement-1462-w21/pair/1286_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json | artifacts/implement-1462-w25/live3/1286_a_kuluu.png",
-   "reason": "Paired held idle 2026-12-22. Body meshes and ground shadow agree. Kuluu 04cca787f draws the same small ground shadow in the matching frame, compared by eye. The lantern glow is stronger in Kuluu (kuluu-next-w7r7.135). Engaged, neither client draws a body.",
-   "needs": [
-    "kuluu-next-w7r7.135"
-   ],
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/actor-prop-lantern-kuluu-check-implement-1462-w29-20261222.json | docs/actor-prop-lantern-paired-observations-implement-1462-w27-20261222.json | artifacts/implement-1462-w21/pair/1286_a_ref.png | artifacts/implement-1462-w29/pair/w21_1286_a_kuluu.png | artifacts/implement-1462-w21/pair/1286_b_ref.png | artifacts/implement-1462-w29/pair/w21_1286_b_kuluu.png",
+   "reason": "Paired held idle 2026-12-22. Body, idle clip, ground shadow and glow agree: red minus blue 12.2/13.8 and 12.2/11.4 (Kuluu/reference), halo draw alpha within 1 byte. Engaged, neither client draws a body."
   },
   {
    "family": "world-render",
@@ -1961,13 +1957,9 @@
    "bead": "kuluu-next-w7r7.135",
    "identity": "november",
    "scenario": "Monster family tent (model 1295) (group 330): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1295_a_ref.png | artifacts/implement-1462-w21/pair/1295_a_kuluu.png | artifacts/implement-1462-w21/pair/1295_b_ref.png | artifacts/implement-1462-w21/pair/1295_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json | artifacts/implement-1462-w25/live3/1295_a_kuluu.png",
-   "reason": "Paired held idle 2026-12-22. Body meshes and ground shadow agree. Kuluu 04cca787f draws the same small ground shadow in the matching frame, compared by eye. The lantern glow is stronger in Kuluu (kuluu-next-w7r7.135). Engaged, neither client draws a body.",
-   "needs": [
-    "kuluu-next-w7r7.135"
-   ],
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/actor-prop-lantern-kuluu-check-implement-1462-w29-20261222.json | docs/actor-prop-lantern-paired-observations-implement-1462-w27-20261222.json | artifacts/implement-1462-w21/pair/1295_a_ref.png | artifacts/implement-1462-w29/pair/w21_1295_a_kuluu.png | artifacts/implement-1462-w21/pair/1295_b_ref.png | artifacts/implement-1462-w29/pair/w21_1295_b_kuluu.png",
+   "reason": "Paired held idle 2026-12-22. Body, idle clip, ground shadow and glow agree: red minus blue 6.2/5.9 and 6.2/6.3 (Kuluu/reference), halo draw alpha within 1 byte. The prop sits about 15 px higher at 30 yalms, inside tolerance. Engaged, neither client draws a body."
   },
   {
    "family": "world-render",

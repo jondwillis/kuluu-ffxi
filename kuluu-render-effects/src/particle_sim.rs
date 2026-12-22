@@ -5388,6 +5388,8 @@ struct ParticleDraw {
     factor_rgb: Vec3,
     factor_alpha: f32,
     world: Vec3,
+    // The actor fit of the particle's attach frame, which multiplies the drawn mesh.
+    model_fit: Vec3,
 }
 
 fn particle_progress(p: &Particle) -> f32 {
@@ -5533,6 +5535,7 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
     let factor_alpha = tfactor_alpha(&g.def, g.draw_path, alpha) * alpha_lift * g.alpha_scale;
 
     ParticleDraw {
+        model_fit: particle_frame(g, p).model_fit,
         flipbook_frame,
         scale: Vec2::new(sx, sy),
         scale_z: p.scale_z,
@@ -5737,7 +5740,7 @@ fn quantized(v: f32, quantum: f32) -> i32 {
 // 1.0 for a generator that carries no updater (research/xim ParticleUpdaters.kt
 // DrawDistanceUpdater — the multiplier lands on the element's colour alpha).
 /// The sec3 0x2E and 0x48 fades of one element at `world_pos`. The reference distance is the
-/// camera distance plus the linked resource's bounding radius after the element's scale
+/// camera distance plus the linked resource's bounding radius after the element's drawn scale
 /// (docs/port-water-draw-observations-20261129.json, observations.distance_fade;
 /// docs/actor-prop-lantern-paired-observations-implement-1462-w27-20261222.json).
 fn draw_distance_alpha(
@@ -5763,7 +5766,7 @@ fn draw_distance_alpha(
 fn draw_distance_radius(g: &LiveGenerator, draw: &ParticleDraw) -> f32 {
     let axial = is_axial_camera_billboard(g);
     let scale = draw.scale.extend(depth_scale(g, axial, draw));
-    (g.bounds_half_extent * scale).length()
+    (g.bounds_half_extent * scale * draw.model_fit).length()
 }
 
 fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshKey {
@@ -9228,6 +9231,12 @@ mod tests {
         g.bounds_half_extent = Vec3::new(3.0, 0.0, 4.0) / draw.scale.extend(1.0);
         assert!((at(&g, 10.0) - 0.5).abs() < 1e-5);
         assert_eq!(at(&g, 15.0), 0.0);
+
+        // An actor model fit scales the drawn mesh, so it scales the radius too.
+        g.bounds_half_extent /= 2.0;
+        g.model_fit = Vec3::splat(2.0);
+        let fitted = particle_draw(&g, &g.particles[0], &CelestialClock::default());
+        assert!((draw_distance_radius(&g, &fitted) - 5.0).abs() < 1e-5);
     }
 
     // DAT 332 (Port San d'Oria) sea ripple sheets: the reference fade fit a 28.79 radius per
