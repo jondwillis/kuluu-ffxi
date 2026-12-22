@@ -1,4 +1,5 @@
-//! Right click cancels one menu level, like the cancel key, and opens Commands in the world.
+//! Right click cancels one menu level, like the cancel key. In the world it opens Commands when
+//! nothing is targeted.
 //!
 //! `MousePointer::right_clicked` owns the click versus drag classification. This plugin
 //! only turns a click made while a menu is open into the cancel key the menu handlers
@@ -6,7 +7,7 @@
 
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
-use kuluu_render::{Action, Bindings, InputMode, MousePointer};
+use kuluu_render::{Action, Bindings, InputMode, MousePointer, Target};
 
 use super::gamepad_input::{emit_pad_key, gamepad_action_system, PadKeyEvent, PadPressed};
 
@@ -31,6 +32,7 @@ fn menu_right_click_cancel_system(
     pointer: Res<MousePointer>,
     mode: Res<InputMode>,
     bindings: Res<Bindings>,
+    target: Option<Res<Target>>,
     windows: Query<Entity, With<PrimaryWindow>>,
     mut writer: MessageWriter<PadKeyEvent>,
     mut pressed: ResMut<PadPressed>,
@@ -43,8 +45,10 @@ fn menu_right_click_cancel_system(
         return;
     }
     if matches!(*mode, InputMode::World) {
-        // The reference opens Commands on a short right release over the world.
-        pressed.fire(Action::OpenMenu);
+        // With a target the release only drops it (`right_release_clears_target_system`).
+        if target.is_none_or(|target| target.id.is_none()) {
+            pressed.fire(Action::OpenMenu);
+        }
         return;
     }
     if !in_menu || opened_now {
