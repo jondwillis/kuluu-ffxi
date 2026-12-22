@@ -259,16 +259,24 @@ pub fn point_light_arrays_for(lights: &[ZonePointLight], indices: &[u32]) -> Poi
     pack_point_light_arrays(indices.iter().filter_map(|&i| lights.get(i as usize)))
 }
 
-// FFXiMain.dll retail-2026-09 RVA 0xCB698 keeps one point light; RVA 0xCB845 converts it to directional.
-pub fn actor_directional_point_light(
+/// The point light that lights an actor most, as the reference ranks them.
+#[derive(Debug, Clone, Copy)]
+pub struct StrongestPointLight<'a> {
+    pub light: &'a ZonePointLight,
+    /// Unit vector from the actor toward the light.
+    pub direction: Vec3,
+    /// One over the attenuated squared distance.
+    pub strength: f32,
+}
+
+// FFXiMain.dll retail-2026-09 RVA 0xCB698 keeps one point light.
+pub fn strongest_point_light<'a>(
     pos: Vec3,
-    lights: &[ZonePointLight],
+    lights: &'a [ZonePointLight],
     indices: &[u32],
-) -> PointLightArrays {
+) -> Option<StrongestPointLight<'a>> {
     const MIN_ATTENUATION_DENOMINATOR: f32 = 0.0001;
-    const DIRECTIONAL_RANGE_MARKER: f32 = -1.0;
-    let mut strongest = None;
-    let mut strength = 0.0;
+    let mut strongest: Option<StrongestPointLight<'a>> = None;
     for &index in indices {
         let Some(light) = lights.get(index as usize) else {
             continue;
@@ -278,19 +286,32 @@ pub fn actor_directional_point_light(
         if light.range <= 0.0 || distance_sq > light.range * light.range {
             continue;
         }
-        let intensity = (distance_sq * light.attenuation)
+        let strength = (distance_sq * light.attenuation)
             .max(MIN_ATTENUATION_DENOMINATOR)
             .recip();
-        if intensity > strength {
-            strength = intensity;
-            strongest = Some((light, offset.normalize_or_zero()));
+        if strongest.is_none_or(|best| strength > best.strength) {
+            strongest = Some(StrongestPointLight {
+                light,
+                direction: offset.normalize_or_zero(),
+                strength,
+            });
         }
     }
+    strongest
+}
+
+// FFXiMain.dll retail-2026-09 RVA 0xCB845 converts the kept point light to directional.
+pub fn actor_directional_point_light(
+    pos: Vec3,
+    lights: &[ZonePointLight],
+    indices: &[u32],
+) -> PointLightArrays {
+    const DIRECTIONAL_RANGE_MARKER: f32 = -1.0;
     let mut positions = [Vec4::ZERO; MAX_POINT_LIGHTS];
     let mut colors = [Vec4::ZERO; MAX_POINT_LIGHTS];
-    if let Some((light, direction)) = strongest {
-        positions[0] = direction.extend(0.0);
-        colors[0] = (light.color * strength).extend(DIRECTIONAL_RANGE_MARKER);
+    if let Some(best) = strongest_point_light(pos, lights, indices) {
+        positions[0] = best.direction.extend(0.0);
+        colors[0] = (best.light.color * best.strength).extend(DIRECTIONAL_RANGE_MARKER);
     }
     (positions, colors, [Vec4::ZERO; MAX_POINT_LIGHTS])
 }
@@ -885,6 +906,25 @@ mod tests {
             theta_track: None,
             theta_multiplier: 1.0,
         }
+    }
+
+    /// The two lamps in range of a mob on the flat Cirdas floor
+    /// (docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json).
+    #[test]
+    fn the_strongest_light_weighs_distance_and_attenuation() {
+        let lamp = |offset, attenuation| ZonePointLight {
+            attenuation,
+            ..light(offset, 60.0)
+        };
+        let lamps = [
+            lamp(Vec3::new(2.8, 4.35, -50.82), 0.1667),
+            lamp(Vec3::new(-33.31, 5.74, 4.18), 0.0625),
+        ];
+        let best = strongest_point_light(Vec3::ZERO, &lamps, &[0, 1]).unwrap();
+        assert_eq!(best.light.world_pos, lamps[1].world_pos);
+        assert!((best.strength - 0.0138).abs() < 0.0005, "{}", best.strength);
+        assert!((best.direction - lamps[1].world_pos.normalize()).length() < 1e-6);
+        assert!(strongest_point_light(Vec3::ZERO, &lamps, &[]).is_none());
     }
 
     fn authored_light(id: &[u8; 4], pos: Vec3) -> ZonePointLight {

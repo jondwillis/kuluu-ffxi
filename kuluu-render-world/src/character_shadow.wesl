@@ -3,8 +3,10 @@ import bevy_pbr::render::view_transformations::position_world_to_clip;
 
 // Retail character ground shadow (character_shadow.rs). The fixed-function draw multiplies
 // the gamma-encoded frame by (1 - texel * vertex gray) with SRCBLEND ZERO / DESTBLEND
-// INVSRCCOLOR; the frame here is linear, so the factor is decoded before Bevy's multiply
-// blend applies it.
+// INVSRCCOLOR. The frame here is linear and shown through the sRGB curve, whose straight toe
+// makes the matching linear factor depend on the ground's own brightness. A blend cannot read
+// that, so it draws `ground * scale + lift`, fitted to within 5/255 of the encoded product for
+// ground from 6/255 to 220/255 (character_shadow.rs tests).
 
 struct ShadowParams {
     // x = 1 reads coverage from alpha (the silhouette target), 0 reads the blob's red.
@@ -17,7 +19,8 @@ struct ShadowParams {
 @group(constants::MATERIAL_BIND_GROUP) @binding(1) var shadow_samp: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(2) var<uniform> shadow: ShadowParams;
 
-const GAMMA: f32 = 2.2;
+const SCALE_POWER: f32 = 2.1;
+const LIFT: f32 = 0.0115;
 
 struct Vertex {
     @builtin(instance_index) instance_index: u32,
@@ -51,5 +54,8 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let alpha_gain = select(shadow.params.z, 1.0, shadow.params.z <= 0.0);
     let coverage = mix(texel.r, saturate(texel.a * alpha_gain), shadow.params.x);
     let keep = 1.0 - saturate(coverage * in.gray * shadow.params.y);
-    return vec4<f32>(vec3<f32>(pow(keep, GAMMA)), 1.0);
+    let scale = pow(keep, SCALE_POWER);
+    let lift = LIFT * keep * (1.0 - keep) * (1.0 - keep);
+    // Premultiplied blend: `rgb + ground * (1 - a)`.
+    return vec4<f32>(vec3<f32>(lift), 1.0 - scale);
 }

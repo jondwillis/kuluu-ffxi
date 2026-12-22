@@ -266,7 +266,7 @@ fn handle_markers_key(
     visible_aabb: Option<kuluu_render::minimap::MinimapAabb>,
 ) -> Option<InputMode> {
     use kuluu_render::hud::map_screen::{
-        slot_menu, MapMarker, SlotMenuAction, EMPTY_SLOT_MENU, MARKER_PAGES, MARKER_SLOT_ROWS,
+        slot_menu, MapMarker, SlotMenuAction, EMPTY_SLOT_MENU, MARKER_SLOT_ROWS,
     };
 
     let zone = scene_state.snapshot.zone_id;
@@ -397,11 +397,12 @@ fn handle_markers_key(
         return None;
     }
     if let Some(dir) = page_dir(bindings, key) {
-        map_state.marker_page = wrap_cursor(map_state.marker_page, MARKER_PAGES, dir);
+        map_state.turn_marker_page(dir);
         return None;
     }
     if bindings.matches_logical(Action::NavConfirm, key) {
-        map_state.marker_menu_open = true;
+        // A party row has no slot menu.
+        map_state.marker_menu_open = map_state.party_page.is_none();
         return None;
     }
     if bindings.matches_logical(Action::NavCancel, key) {
@@ -468,6 +469,7 @@ pub(super) fn enter_submode(
         // The reference keeps the slot cursor from the last visit.
         map_state.cursor = map_state.marker_cursor;
         map_state.marker_page = 0;
+        map_state.party_page = (map_state.party_rows > 0).then_some(0);
     }
 }
 

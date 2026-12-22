@@ -17,6 +17,7 @@ pub mod chat_log_settings;
 pub mod chat_mode_label;
 pub mod chat_panel;
 pub mod check_view;
+pub mod chocobet;
 pub mod chrome;
 #[cfg(test)]
 mod chrome_audit;
@@ -102,7 +103,11 @@ pub mod item_preparation;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod map_change;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod map_party_markers;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod map_screen;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod map_teleport_markers;
 pub mod menu;
 pub mod menu_help_bar;
 pub mod menu_navigation;

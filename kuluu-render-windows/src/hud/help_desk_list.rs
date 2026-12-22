@@ -17,6 +17,7 @@ use bevy::ui_widgets::Button;
 use super::help_desk::HelpDeskArt;
 use super::help_desk_page::PrimerPageView;
 use super::item_screen::CoversCompassClock;
+use super::list_view::{ScrollGripDrag, ScrollGripKey};
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_navigation::{
     MenuNavigationSet, MenuPageId, MenuProjection, MenuProviderHovered, MenuRoute, MenuRowSelection,
@@ -160,6 +161,52 @@ struct Row {
 #[derive(Component)]
 struct HandFrame(usize);
 
+const GRIP: ScrollGripKey = ScrollGripKey("help-desk");
+
+/// Pages the list while its scroll grip is held; the cursor keeps its drawn row.
+fn drag_grip(
+    mut mode: ResMut<InputMode>,
+    mut drag: ResMut<ScrollGripDrag>,
+    mut window: ResMut<ListWindow>,
+    dynamic: Option<Res<DynamicMenu>>,
+    pages: Res<HelpDeskListPages>,
+) {
+    let InputMode::Menu(stack) = mode.bypass_change_detection() else {
+        return;
+    };
+    let Some(level) = stack.current_mut() else {
+        return;
+    };
+    let MenuKind::Provided { page, .. } = level.kind else {
+        return;
+    };
+    let Some(visible) = pages
+        .0
+        .get(&page)
+        .map(|drawing| drawing.layout.metrics().visible)
+        .filter(|_| window.page == Some(page))
+    else {
+        return;
+    };
+    let Some(projection) = dynamic
+        .as_deref()
+        .and_then(|dynamic| dynamic.provider_projection(level.kind))
+    else {
+        return;
+    };
+    if let Some((start, cursor)) = drag.page_for(
+        GRIP,
+        window.start,
+        level.cursor,
+        projection.rows.len(),
+        visible,
+    ) {
+        window.start = start;
+        level.cursor = cursor;
+        mode.set_changed();
+    }
+}
+
 /// The first row in view; it follows the cursor and resets with the page.
 #[derive(Resource, Default)]
 struct ListWindow {
@@ -171,6 +218,7 @@ pub struct HelpDeskListPlugin;
 
 impl Plugin for HelpDeskListPlugin {
     fn build(&self, app: &mut App) {
+        list_view::add_scroll_grip(app);
         app.init_resource::<HelpDeskListPages>()
             .init_resource::<ListWindow>()
             .init_resource::<HelpDeskArt>()
@@ -178,6 +226,12 @@ impl Plugin for HelpDeskListPlugin {
             .add_message::<MenuRowActivated>()
             .add_message::<MenuProviderHovered>()
             .add_systems(Update, pointer_intents.in_set(MenuNavigationSet::Pointer))
+            .add_systems(
+                Update,
+                drag_grip
+                    .run_if(resource_exists::<InputMode>)
+                    .before(MenuNavigationSet::Presentation),
+            )
             .add_systems(
                 Update,
                 (update_surface, animate_hand)
@@ -437,7 +491,22 @@ fn spawn_surface(
                 ));
             }
             if scrolls {
-                spawn_scrollbar(panel, start, end, total);
+                list_view::spawn_page_scrollbar(
+                    panel,
+                    Node {
+                        position_type: PositionType::Absolute,
+                        right: Length::points(2.0).val(),
+                        top: Length::points(2.0).val(),
+                        bottom: Length::points(2.0).val(),
+                        width: SCROLLBAR_WIDTH.val(),
+                        ..default()
+                    },
+                    (TRACK, THUMB),
+                    GRIP,
+                    start,
+                    total,
+                    end - start,
+                );
             }
         });
 }
@@ -477,34 +546,6 @@ fn spawn_header(panel: &mut ChildSpawnerCommands, header: &str, left_aligned: bo
                 style::text_font(text_size::BODY),
                 style::text_outline(),
                 TextColor(theme::TEXT),
-            ));
-        });
-}
-
-fn spawn_scrollbar(panel: &mut ChildSpawnerCommands, start: usize, end: usize, total: usize) {
-    panel
-        .spawn((
-            Node {
-                position_type: PositionType::Absolute,
-                right: Length::points(2.0).val(),
-                top: Length::points(2.0).val(),
-                bottom: Length::points(2.0).val(),
-                width: SCROLLBAR_WIDTH.val(),
-                ..default()
-            },
-            BackgroundColor(TRACK),
-        ))
-        .with_children(|track| {
-            let count = total.max(1) as f32;
-            track.spawn((
-                Node {
-                    position_type: PositionType::Absolute,
-                    width: Val::Percent(100.0),
-                    top: Val::Percent(start as f32 / count * 100.0),
-                    height: Val::Percent((end - start) as f32 / count * 100.0),
-                    ..default()
-                },
-                BackgroundColor(THUMB),
             ));
         });
 }

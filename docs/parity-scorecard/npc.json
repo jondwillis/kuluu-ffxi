@@ -582,12 +582,11 @@
   {
    "family": "npc",
    "scenario": "Luto Mewrilah stays visible while choosing a fellow name",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.43",
-   "evidence": "artifacts/fellow-rendezvous-568a/trial.json and paired offer-final, pages and names captures.; female-page repetition artifacts/fellow-retrial94/{ref,kuluu}/female.png",
+   "evidence": "artifacts/fellow-rendezvous-568a/r-names.png vs artifacts/implement-1462-w26/fellow-face/{male,female,luto1,zoned}_kuluu.png; reference 4cb22de game 30261102_0, Kuluu 54dc5081d",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference keeps Luto visible in front of the building during race and name choices. Kuluu frames the building without her at those stages; exact centering was not measured. The Hume female page repeats the same visibility difference."
+   "reason": "Fresh Kuluu (54dc5081d) keeps Luto in front of the building on the page menu and both Hume name pages, with the reference composition; zoning clears the event."
   },
   {
    "family": "npc",
@@ -993,12 +992,11 @@
   {
    "family": "npc",
    "scenario": "Fellow face choice: selected 1A character preview",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.44",
-   "evidence": "artifacts/fellow-face94/{ref,kuluu}/face1a.png and selection captures; reference pin 4cb22de, game 30261102_0, live FX 36/36; Kuluu be28b1e6 from 2d765263. Fixture and identities: kuluu-next-f6s0.27.15.",
+   "evidence": "artifacts/fellow-face94/ref/{face1a,confirm}.png vs artifacts/implement-1462-w26/fellow-face/{face1a,confirm,face1b,ended}_kuluu.png; reference 4cb22de game 30261102_0, Kuluu 54dc5081d",
    "identity": "november",
-   "reason": "The reference shows a close-up face after selecting 1A; Kuluu shows only the background. Accepted quest and Fellow state were staged; other faces, rejection and final appearance remain untested.",
-   "reason_class": "needs-fix"
+   "reason": "Fresh Kuluu (54dc5081d, local lock server) draws the same Hume male close-up and framing as the reference after 1A, through 'This face?'; 1B shows its own face and event end removes the preview. Sky and light differ with Vana time."
   },
   {
    "family": "npc",

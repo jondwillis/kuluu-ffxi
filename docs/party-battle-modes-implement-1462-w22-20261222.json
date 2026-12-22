@@ -1,0 +1,211 @@
+{
+ "beads": [
+  "kuluu-next-vxne.74",
+  "kuluu-next-vxne.61"
+ ],
+ "actor": "implement-1462-w22",
+ "date": "2026-12-22",
+ "identity": "reference pin 4cb22de1 baseline, game 30261102_0, local server slot 1 (--why inject), West Ronfaure; observer Surveyref, member/other Surveynat (Kuluu build 4c29c2a0e client, reference chat_log read)",
+ "method": "synthetic 0x028 by !exec <actor>:injectActionPacket(target,category,...,message) with monster Forest Hare 17186880; party of two (/pcmd add, /join). Relations are from the observer: K party member, O observer, M monster.",
+ "relations": {
+  "K>M": "member acts on monster",
+  "M>K": "monster acts on member",
+  "K>K": "member on self",
+  "K>O": "member on observer",
+  "O>K": "observer on member"
+ },
+ "columns": [
+  "K>M",
+  "M>K",
+  "K>K",
+  "K>O",
+  "O>K"
+ ],
+ "modes_by_message": {
+  "1": [
+   25,
+   32,
+   25,
+   28,
+   20
+  ],
+  "15": [
+   26,
+   33,
+   26,
+   29,
+   21
+  ],
+  "67": [
+   25,
+   32,
+   25,
+   28,
+   20
+  ],
+  "2": [
+   25,
+   32,
+   25,
+   28,
+   20
+  ],
+  "7": [
+   24,
+   35,
+   24,
+   31,
+   23
+  ],
+  "24": [
+   24,
+   35,
+   24,
+   31,
+   23
+  ],
+  "25": [
+   24,
+   35,
+   24,
+   31,
+   23
+  ],
+  "185": [
+   25,
+   32,
+   25,
+   28,
+   20
+  ],
+  "264": [
+   25,
+   32,
+   25,
+   28,
+   20
+  ],
+  "188": [
+   114,
+   109,
+   114,
+   104,
+   114
+  ],
+  "100": [
+   106,
+   106,
+   106,
+   101,
+   101
+  ],
+  "119": [
+   65,
+   61,
+   65,
+   57,
+   65
+  ],
+  "85": [
+   68,
+   63,
+   68,
+   59,
+   67
+  ],
+  "189": [
+   68,
+   63,
+   68,
+   59,
+   67
+  ],
+  "283": [
+   68,
+   63,
+   68,
+   59,
+   67
+  ],
+  "230": [
+   64,
+   60,
+   64,
+   56,
+   64
+  ],
+  "266": [
+   64,
+   60,
+   64,
+   56,
+   64
+  ],
+  "236": [
+   65,
+   61,
+   65,
+   57,
+   65
+  ],
+  "237": [
+   65,
+   61,
+   65,
+   57,
+   65
+  ],
+  "127": [
+   112,
+   107,
+   112,
+   102,
+   112
+  ],
+  "277": [
+   112,
+   107,
+   112,
+   102,
+   112
+  ],
+  "280": [
+   111,
+   106,
+   111,
+   101,
+   111
+  ],
+  "242": [
+   112,
+   107,
+   112,
+   102,
+   112
+  ],
+  "327": [
+   51,
+   52,
+   51,
+   52,
+   50
+  ],
+  "43": [
+   110,
+   105,
+   110,
+   100,
+   110
+  ]
+ },
+ "entries": "The cast or skill row and its result row are one log entry with a line break in every relation.",
+ "note": "Lines of category 5 (messages 24 and 25) reach the log after the next injection; they were matched to their cases by text.",
+ "damage_display_screen": {
+  "scenario": "another player outside the party casts Cure on itself (message 7)",
+  "log": "mode 43, one entry 'X casts Cure. / X recovers 30 HP.'",
+  "both_and_log": "line shown",
+  "screen": "no line in the log or chat_log (two injections)",
+  "popup_both_and_screen": "blue-white 30 over the other player"
+ },
+ "artifacts": "artifacts/implement-1462-w22/ (matrix-party-ref.json, ref-screen-hides-other-cure.png, ref-screen-popup-other.png, kuluu-other-cure-popup.png)"
+}

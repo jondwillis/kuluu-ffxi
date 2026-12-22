@@ -297,6 +297,11 @@ pub mod c2s {
     // validation: docs/synthesis-observations.md "Wire formats".
     pub const COMBINE_ASK: u16 = 0x096;
 
+    // GP_CLI_COMMAND_CHOCOBO_RACE_REQ: Param u32 (board or race selector),
+    // Kind u32 (1 toteboard, 2 entrant list). Sizes read from the pinned
+    // client's senders (Bead kuluu-next-f6s0.27.8.1).
+    pub const CHOCOBO_RACE_REQ: u16 = 0x09B;
+
     // GP_CLI_COMMAND_BAZAAR_ITEMSET, vendor/server/src/map/packets/c2s/0x10a_bazaar_itemset.h
     // (XiPackets world/client/0x010A). ItemIndex u8, padding u8[3], Price u32.
     // Price 0 takes the item off sale; the validator caps it at 99,999,999.
@@ -885,6 +890,10 @@ pub mod s2c {
     // The objective utility: countdown box, progress rows, help line and fence
     // (docs/objective-utility-0x075-observations-20261201.json).
     pub const BATTLEFIELD: u16 = 0x075;
+    // vendor/server/src/map/packets/s2c/0x073_chocobo_toteboard.h
+    pub const CHOCOBO_TOTEBOARD: u16 = 0x073;
+    // vendor/server/src/map/packets/s2c/0x074_chocobo_list.h
+    pub const CHOCOBO_LIST: u16 = 0x074;
     // GP_SERV_COMMAND_ENTITY_VIS, vendor/server/src/map/packets/s2c/0x077_entity_vis.h.
     pub const ENTITY_VIS: u16 = 0x077;
 

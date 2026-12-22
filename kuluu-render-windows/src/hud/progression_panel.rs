@@ -6,6 +6,7 @@
 
 use bevy::prelude::*;
 
+use super::list_view::{self, ScrollGripDrag, ScrollGripKey};
 use super::menu::DynamicMenu;
 use super::menu_navigation::{MenuPageId, MenuProjectionKey, MenuRoute};
 use super::style::{self, space, text_size, theme, Length};
@@ -70,12 +71,20 @@ pub struct ProgressionPresentationPlugin;
 
 impl Plugin for ProgressionPresentationPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<ProgressionPanelView>().add_systems(
-            Update,
-            (update_surface, update_list)
-                .in_set(ProgressionPanelSystems)
-                .before(chrome::apply_panel_chrome),
-        );
+        list_view::add_scroll_grip(app);
+        app.init_resource::<ProgressionPanelView>()
+            .init_resource::<ListWindow>()
+            .add_systems(
+                Update,
+                (
+                    update_surface,
+                    drag_grip.run_if(resource_exists::<InputMode>),
+                    update_list,
+                )
+                    .chain()
+                    .in_set(ProgressionPanelSystems)
+                    .before(chrome::apply_panel_chrome),
+            );
     }
 }
 
@@ -188,8 +197,55 @@ struct ListKey {
     start: usize,
 }
 
+const GRIP: ScrollGripKey = ScrollGripKey("progression");
+
+/// Pages the list while its scroll grip is held; the cursor keeps its drawn row. A list
+/// drawn under a menu above it is not paged.
+fn drag_grip(
+    mut mode: ResMut<InputMode>,
+    mut drag: ResMut<ScrollGripDrag>,
+    mut window: ResMut<ListWindow>,
+    dynamic: Option<Res<DynamicMenu>>,
+    view: Res<ProgressionPanelView>,
+) {
+    if !view.list || view.is_empty() || view.levels_above > 0 {
+        return;
+    }
+    let InputMode::Menu(stack) = mode.bypass_change_detection() else {
+        return;
+    };
+    let Some(level) = stack.current_mut() else {
+        return;
+    };
+    let MenuKind::Provided {
+        route: MenuRoute::Progression,
+        page,
+    } = level.kind
+    else {
+        return;
+    };
+    let Some(projection) = dynamic
+        .as_deref()
+        .filter(|_| window.page == Some(page))
+        .and_then(|dynamic| dynamic.provider_projection(level.kind))
+    else {
+        return;
+    };
+    if let Some((start, cursor)) = drag.page_for(
+        GRIP,
+        window.start,
+        level.cursor,
+        projection.rows.len(),
+        LIST_ROWS,
+    ) {
+        window.start = start;
+        level.cursor = cursor;
+        mode.set_changed();
+    }
+}
+
 /// The first row in view; it follows the cursor and resets with the page.
-#[derive(Default)]
+#[derive(Resource, Default)]
 struct ListWindow {
     page: Option<MenuPageId>,
     start: usize,
@@ -201,7 +257,7 @@ fn update_list(
     mode: Option<Res<InputMode>>,
     dynamic: Option<Res<DynamicMenu>>,
     surfaces: Query<(Entity, &ListSurface)>,
-    mut window: Local<ListWindow>,
+    mut window: ResMut<ListWindow>,
 ) {
     let open = (view.list && !view.is_empty())
         .then(|| {
@@ -356,9 +412,22 @@ fn update_list(
                                 }
                             });
                         }
-                        if total > LIST_ROWS {
-                            spawn_scrollbar(list, key.start, end, total);
-                        }
+                        list_view::spawn_page_scrollbar(
+                            list,
+                            Node {
+                                position_type: PositionType::Absolute,
+                                right: Length::points(2.0).val(),
+                                top: Length::points(2.0).val(),
+                                bottom: Length::points(2.0).val(),
+                                width: SCROLLBAR_WIDTH.val(),
+                                ..default()
+                            },
+                            (TRACK, THUMB),
+                            GRIP,
+                            key.start,
+                            total,
+                            LIST_ROWS,
+                        );
                     });
                 root.spawn(Node {
                     flex_direction: FlexDirection::Row,
@@ -417,33 +486,6 @@ fn spawn_menu(root: &mut ChildSpawnerCommands, rows: &[String], cursor: usize) {
                 ));
             }
         });
-}
-
-fn spawn_scrollbar(list: &mut ChildSpawnerCommands, start: usize, end: usize, total: usize) {
-    list.spawn((
-        Node {
-            position_type: PositionType::Absolute,
-            right: Length::points(2.0).val(),
-            top: Length::points(2.0).val(),
-            bottom: Length::points(2.0).val(),
-            width: SCROLLBAR_WIDTH.val(),
-            ..default()
-        },
-        BackgroundColor(TRACK),
-    ))
-    .with_children(|track| {
-        let count = total.max(1) as f32;
-        track.spawn((
-            Node {
-                position_type: PositionType::Absolute,
-                width: Val::Percent(100.0),
-                top: Val::Percent(start as f32 / count * 100.0),
-                height: Val::Percent((end - start) as f32 / count * 100.0),
-                ..default()
-            },
-            BackgroundColor(THUMB),
-        ));
-    });
 }
 
 #[cfg(test)]
