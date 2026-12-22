@@ -70,7 +70,7 @@
   "result": "Kuluu has the reference step at the same row and sign; the old +15 level seam is gone"
  },
  "cause": "East-facing frames from 18:30 to 20:30 were darker because Kuluu drew no Moon-attached flare chain. The reference adds the moon's full-screen glare (about +11 neutral levels with the moon near the frame centre). West frames, and east frames with the moon off screen, already matched.",
- "drawlog": "Reference draw log at east 20:00: occlusion box 599..679 x 175..220, halo quad 319..959 x 18..378 (vertex colour 44808080), full-screen SRCALPHA+ONE overlay quad.",
+ "drawlog": "Reference draw log. East 20:00: occlusion box 599..679 x 175..220, halo quad 319..959 x 18..378 (vertex colour 44808080), full-screen SRCALPHA+ONE overlay quad. That file was overwritten. The preserved capture, artifacts/implement-b978-w27/ref-east-2030-draw.log, shows the same three draws at 20:30 (box 599..679 x 74..119, halo 319..959 x -83..277).",
  "full_moon": "East 20:00 with !addtime to a 92-100 percent moon: both clients show the moon halo; neither shows it at about half moon.",
  "uncertain": "TFACTOR was not in the draw log. The weekday, phase and time-of-day modulation of the halo comes from the kas1 generator data and the paired full and half moon frames. Glare colour is the default 0x80.",
  "frames": "artifacts/implement-b978-w27/ (prefix none, b, c: before fix; h: weather forced, first fix build without modulation; i, j, k, m: final build)",
