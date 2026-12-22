@@ -8,11 +8,13 @@
 //! Observed in docs/motion-trace-paired-observations-20261204-w22.json, `-w33.json`, and
 //! Bead kuluu-next-4fpc.
 //! The reference compares the heading with the last one at rest, and only while no arrival
-//! countdown runs ([`EntityPrediction::take_turn_at_rest`]). Its actor-flag gates are not modelled,
+//! countdown runs. Its actor-flag gates are not modelled,
 //! and the routines are not stopped when the actor starts to move.
 
 use super::*;
-use kuluu_render_actors::combat_stance::{heading_turn_direction, EntityPrediction, TurnDirection};
+#[cfg(not(target_arch = "wasm32"))]
+use kuluu_render_actors::combat_stance::EntityPrediction;
+use kuluu_render_actors::combat_stance::{heading_turn_direction, TurnDirection};
 
 /// The turn routine a heading change selects, `None` when the change is too small.
 pub fn turn_routine_for(old: u8, new: u8) -> Option<[u8; 4]> {
