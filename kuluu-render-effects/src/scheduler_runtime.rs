@@ -12903,6 +12903,7 @@ mod tests {
             let mut live = app.world_mut().resource_mut::<ActiveDistortion>();
             for (owner, gen) in [(actor, *b"gr01"), (other_actor, *b"gr02")] {
                 live.push(LiveField {
+                    center_rgb: Vec3::splat(kuluu_render_gfx::distortion_pass::FAN_RIM_VERTEX_RGB),
                     center: Vec3::ZERO,
                     half_extent: Vec2::ONE,
                     roll: 0.0,

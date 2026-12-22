@@ -1,0 +1,14 @@
+{
+ "actor": "implement-b978-w26",
+ "date": "2026-12-22",
+ "beads": ["kuluu-next-w7r7.43"],
+ "identity": "reference pin 4cb22de1, game 30261102_0, baseline, --timing. Draw log from a local copy of build/reference-november whose cap_draw prints render state 60, the stage ops and the raw vertices (diff artifacts/implement-b978-w26/w7r7.43/ref-capdraw-colours.diff, not committed). Local synthetic provider synmob, Cirdas Caverns 270, model 2325 held (not LSB-produced behaviour).",
+ "reference_fans": {
+  "count": "14 to 16 triangle fans per frame (FVF 0x142, 6 vertices, stride 24)",
+  "state": "blend SRCALPHA/INVSRCALPHA, z test on, no z write, stage 0 colour MODULATE2X(TEXTURE, CURRENT), alpha MODULATE4X(DIFFUSE, TFACTOR), TFACTOR 0x80808080, 256x256 screen-box copy taken before each fan",
+  "vertices": "unit diamond. Centre diffuse is the element colour (seen R 0x4d..0x7f, G 0x62..0x7c, B 0x80; element colours 0.42,0.42,0.50 and 0.38,0.38,0.50) with alpha 0x02..0x7f. Rim diffuse 0x00808080."
+ },
+ "kuluu_change": "LiveField carries center_rgb; 0x22 generator elements set it from their draw colour. Spell-routine and child-binding fields keep the neutral 128, which no capture covers.",
+ "result": "The silhouette rim is still absent in Kuluu after the change (artifacts/implement-b978-w26/w7r7.43/n2325b). The row stays different.",
+ "open": "Kuluu passes a haze element alpha doubled (ps2 rescale) into a stage that already multiplies by 4 x 128/255. The reference centre bytes stop at 0x7f, so partial alphas may cover about twice as much in Kuluu. Not compared per element."
+}

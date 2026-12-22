@@ -15,7 +15,7 @@ struct FanVertex {
     // more fills 255 texels, so a big field samples coarse.
     @location(1) copy_uv: vec2f,
     @location(2) vertex_alpha: f32,
-    @location(3) vertex_rgb: f32,
+    @location(3) vertex_rgb: vec3f,
 };
 
 @group(0) @binding(0) var copy_tex: texture_2d<f32>;
@@ -28,7 +28,7 @@ struct VsOut {
     @builtin(position) clip: vec4f,
     @location(1) copy_uv: vec2f,
     @location(2) vertex_alpha: f32,
-    @location(3) vertex_rgb: f32,
+    @location(3) vertex_rgb: vec3f,
 };
 
 @vertex
@@ -45,7 +45,7 @@ fn vs(in: FanVertex) -> VsOut {
 fn fs(
     @location(1) copy_uv: vec2f,
     @location(2) vertex_alpha: f32,
-    @location(3) vertex_rgb: f32,
+    @location(3) vertex_rgb: vec3f,
 ) -> @location(0) vec4f {
     // Coverage is 4 x interpolated vertex alpha x the copy pass's texture factor, clamped by the
     // pipeline. A rim texel has no alpha and costs nothing.

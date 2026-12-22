@@ -261,6 +261,13 @@ fn empty_template() -> SpriteTemplate {
     }
 }
 
+/// The fan's center vertex colour: the element's colour as the D3DCOLOR bytes the reference
+/// uploads.
+fn haze_center_rgb(factor_rgb: Vec3) -> Vec3 {
+    let byte = |c: f32| (c.clamp(0.0, 1.0) * f32::from(u8::MAX)).floor() / f32::from(u8::MAX);
+    Vec3::new(byte(factor_rgb.x), byte(factor_rgb.y), byte(factor_rgb.z))
+}
+
 /// The haze field one live element draws this frame, or `None` when it would draw nothing.
 ///
 /// The footprint is the built-in unit diamond at the element's current scale and z rotation. The alpha is
@@ -311,6 +318,7 @@ fn element_field(
                 .unwrap_or([0; 4]),
         }),
         camera_space: g.camera_space,
+        center_rgb: haze_center_rgb(draw.factor_rgb),
     })
 }
 
@@ -514,6 +522,7 @@ mod tests {
         step(&mut sim, 1.0);
         let mut distortion = ActiveDistortion::default();
         let spell = LiveField {
+            center_rgb: Vec3::splat(kuluu_render_gfx::distortion_pass::FAN_RIM_VERTEX_RGB),
             owned_by: Some(EffectHandle {
                 owner: caster,
                 generator: *b"g142",
@@ -828,6 +837,7 @@ mod tests {
         let (p0, p5, depth) = (1.0814_f32, 1.8229_f32, 8.81_f32);
         let clip = bevy::math::proj::perspective(2.0 * (1.0 / p5).atan(), p5 / p0, 0.1, 500.0);
         let field = LiveField {
+            center_rgb: Vec3::splat(kuluu_render_gfx::distortion_pass::FAN_RIM_VERTEX_RGB),
             center: Vec3::new(1.3600, 1.1214, -depth),
             ..night.haze_fields(Instant::now())[0].clone()
         };

@@ -1406,6 +1406,7 @@ mod zone_teardown_tests {
     fn live_field_fixture() -> kuluu_render::distortion_pass::LiveField {
         use std::time::Instant;
         kuluu_render::distortion_pass::LiveField {
+            center_rgb: Vec3::splat(kuluu_render::distortion_pass::FAN_RIM_VERTEX_RGB),
             center: Vec3::ZERO,
             half_extent: Vec2::ONE,
             roll: 0.0,
