@@ -166,6 +166,43 @@ Use the lock server (`server:lock`) and the existing staging recipe `docs/trial-
 9. Trade a ticket during an undecided race. Record whether the status 4 branch or plain message text appears.
 10. Capture c2s `0x05B` options and s2c `0x05C` replies on both sides. Restore the snapshot and release the leases.
 
+## Window presentation
+
+Observed 2026-12-22, pinned reference 4cb22de1, game 30261102_0, baseline profile, 15 FPS, shared trial server, stock LSB counter.
+Character Shadecheck, clerk Cadwyn (17064071, colour 1), race 149433 (C3). Evidence: `artifacts/implement-1462-w28/chocobet/`.
+
+Entrant card (`B4 11`), shown while message 9496 is up:
+
+- No title and no countdown. Eight rows in entry order, upper left.
+- Columns: entry number on its bib colour; name over `STR END DSC RCP` rank letters; sex mark on the plumage colour; weather icon; up to two ability names stacked; two arrows.
+- Bib colours 1-8: white grey, black, red, blue, yellow, green, magenta, tan.
+- Rank values 0-7 read F, E, D, C, B, A, S, SS. Colours: F purple, D blue, C cyan, B green, A pale yellow green, S orange, SS red. E was not seen.
+- Plumage values 0, 1, 4 drew yellow, black, green. Gender 1 is female.
+- Weather preference 0 draws nothing, 1 a flame, 2 a water drop.
+- Ability ids 3, 1, 5 read `Burrow`, `Gallop`, `Regen`. Ids 2, 4 and 6 were not seen.
+- Order (low nibble of record byte 0) 0 draws two grey up-right arrows, 1 two teal right arrows, 2 a blue down-right and a pink up arrow.
+- Temperament, size and the high nibble of byte 0 are not drawn.
+- Advancing the dialogue closes the card before the weather line.
+
+Odds board (`B4 0F`), shown while message 9455 is up:
+
+- Title `Chocobo Races`, then the race name and number, then `Betting ends in (m:ss)` right aligned.
+- Four columns. Column 1 holds entry 1's pairs; columns 2, 3, 4 stack entries 2 over 7, 3 over 6 and 4 over 5, the lower group bottom aligned.
+- Each group has a bib-coloured header; each row has the second entry in a grey blue chip and the odds.
+- Footer `Toteboard updated in (m:ss)`, right aligned.
+- After the close the countdown line reads `Bet placement closed`, the footer goes and the board stays until the dialogue advances.
+- Only the 50000 (orange) tier was seen. `Bet placement ending momentarily` was not seen.
+
+## Board refresh
+
+The board sends c2s `0x09B` (Param = attendant colour, Kind 1) at the open and again while it stays open. The server answers each with s2c `0x073`.
+Observed spacing: 30 s until under 3 minutes were left, then 15 s, then 10 s under 1 minute.
+The pinned handler's timer (`0x1020abc0`) agrees: 1800, 900 and 600 ticks at 60 per second.
+The reference also repeats some requests within 0.5 s, more often late in the run, and after the close it sends several per second.
+Kuluu sends one request per period and none after the close.
+
+The entrant card sends one `0x09B` with Kind 2 and gets `0x074` modes 1 to 4.
+
 ## Proposed rows
 
 All rows are proposals for family `activities`. The scorecard is not edited. The three existing rows stay in family `npc`: open-counter menu (matched), entrant card (missing, `.27.45`), toteboard (missing, `.27.46`).

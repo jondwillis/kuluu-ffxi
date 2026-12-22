@@ -1,3 +1,4 @@
+use crate::chocobet_refresh::BoardRefresh;
 use crate::event_bus::EventSender;
 use ffxi_event::vm::scene::{EventPosition, SceneAction, EVENT_COORD_UNITS, EVENT_HEADING_UNITS};
 
@@ -5,6 +6,7 @@ use super::codec::{build_subpacket_event_position, build_subpacket_pos};
 use crate::event_dialog::{Advance, DialogSession, ResolvedCue};
 use crate::map_client::MapClient;
 use crate::state::{AgentEvent, Position, Vec3};
+use std::time::{Duration, Instant};
 
 pub(crate) enum Drive {
     BackCancel,
@@ -261,6 +263,12 @@ pub(super) fn prepare(
         events,
         dialog,
     );
+    if tick.is_some() {
+        if let Some(packet) = chocobet_refresh_packet(dialog, *sequence, events) {
+            payload.extend(packet);
+            *sequence = sequence.wrapping_add(1);
+        }
+    }
     if let Advance::Ended { end_para, .. } = &advance {
         if pending.contains(&(actor, index, event)) {
             // vendor/server/src/map/map_networking.cpp MapNetworking::parse dispatches in payload order.
@@ -531,7 +539,13 @@ fn encode_scene_actions(
                         window.kind.request_kind(),
                     )
                 });
-                let view = window.map(chocobet_view);
+                let now = Instant::now();
+                dialog.chocobet_refresh = window
+                    .filter(|window| window.kind == ffxi_event::ChocobetKind::Toteboard)
+                    .map(|window| BoardRefresh::open(window.selector, betting_time(&window), now));
+                let view = window.map(|window| {
+                    chocobet_view(window, refresh_ends_unix_ms(dialog.chocobet_refresh, now))
+                });
                 let _ = events.send(AgentEvent::ChocobetWindow { window: view });
                 packet
             }
@@ -595,17 +609,51 @@ fn encode_scene_actions(
     payload
 }
 
-fn chocobet_view(window: ffxi_event::ChocobetWindow) -> kuluu_snapshot::ChocobetView {
-    let now_ms = std::time::SystemTime::now()
+/// The request an open odds board sends again when its refresh falls due.
+fn chocobet_refresh_packet(
+    dialog: &mut DialogSession,
+    sequence: u16,
+    events: &EventSender,
+) -> Option<Vec<u8>> {
+    let now = Instant::now();
+    let selector = dialog.chocobet_refresh.as_mut()?.take_due(now)?;
+    let _ = events.send(AgentEvent::ChocobetRefresh {
+        refresh_ends_unix_ms: refresh_ends_unix_ms(dialog.chocobet_refresh, now),
+    });
+    Some(super::codec::build_subpacket_chocobo_race_req(
+        sequence,
+        selector,
+        ffxi_event::ChocobetKind::Toteboard.request_kind(),
+    ))
+}
+
+fn unix_ms() -> u64 {
+    std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |elapsed| elapsed.as_millis() as u64);
-    let seconds = u64::try_from(window.betting_seconds).unwrap_or(0);
+        .map_or(0, |elapsed| elapsed.as_millis() as u64)
+}
+
+fn betting_time(window: &ffxi_event::ChocobetWindow) -> Duration {
+    Duration::from_secs(u64::try_from(window.betting_seconds).unwrap_or(0))
+}
+
+fn refresh_ends_unix_ms(refresh: Option<BoardRefresh>, now: Instant) -> u64 {
+    refresh
+        .and_then(|refresh| refresh.remaining(now))
+        .map_or(0, |left| unix_ms() + left.as_millis() as u64)
+}
+
+fn chocobet_view(
+    window: ffxi_event::ChocobetWindow,
+    refresh_ends_unix_ms: u64,
+) -> kuluu_snapshot::ChocobetView {
     kuluu_snapshot::ChocobetView {
         kind: match window.kind {
             ffxi_event::ChocobetKind::Toteboard => kuluu_snapshot::ChocobetKind::Toteboard,
             ffxi_event::ChocobetKind::Racecard => kuluu_snapshot::ChocobetKind::Racecard,
         },
-        betting_ends_unix_ms: now_ms + seconds * 1000,
+        betting_ends_unix_ms: unix_ms() + betting_time(&window).as_millis() as u64,
+        refresh_ends_unix_ms,
         ..Default::default()
     }
 }
