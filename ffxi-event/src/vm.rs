@@ -638,6 +638,10 @@ const ACTOR_FLAG_WORK_OFS: usize = 1;
 // 0x97: the wind base is work operand +1 and the wind width work operand +3.
 const WIND_BASE_OFS: usize = 1;
 const WIND_WIDTH_OFS: usize = 3;
+// 0x0059 case 4: the actor at +2 and its event speed, a value operand at +6
+// (docs/cs955-amaura-speed-source-20261221.json).
+const ACTOR_SPEED_TARGET_OFS: usize = 2;
+const ACTOR_SPEED_VALUE_OFS: usize = 6;
 const MODEL_HOLD_TARGET_OFS: usize = 2; // 0x0059 case 5
 const MODEL_HOLD_FLAG_OFS: usize = 6;
 const MODEL_HOLD_FLAG_MASK: u8 = 1;
@@ -4617,6 +4621,14 @@ impl EventVm {
                                 speed: self.movement_speed(),
                                 spatial: false,
                             });
+                        }
+                        // 0x59 case 4 sets the event speed of the actor at +2, in the units
+                        // 0x32 uses. Amaura's cs 955 script runs it after her own 0x32, so
+                        // her walk takes the later value.
+                        (OP_ENTITYSPEED, 0x04) => {
+                            let target = ActorLookup(self.eventgetcode2(ACTOR_SPEED_TARGET_OFS));
+                            let speed = self.getworkofs(ACTOR_SPEED_VALUE_OFS, 0);
+                            self.set_actor_movement_speed(target, speed);
                         }
                         // 0x59 case 5: the +6 flag byte sets or clears the
                         // model hold of the actor at +2.

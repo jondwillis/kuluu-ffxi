@@ -805,3 +805,63 @@ fn a_look_and_talk_start_turns_the_body_but_a_lookat_sub_0_talk_start_does_not()
         .iter()
         .any(|cue| matches!(cue, EventCue::ActorLookAt { .. })));
 }
+
+// The two speed setters of Amaura's cs 955 script (zone 230, from script pc 632), without the
+// walk and hold between them: 0x32 with value-table entry 26 (8), then 0x59 case 4 on her own
+// server id with entry 30 (11). Her walk takes the later 1.1 yalm/s
+// (docs/cs955-amaura-speed-source-20261221.json).
+#[test]
+fn entity_speed_case_4_sets_the_named_actor_speed_after_main_speed() {
+    const AMAURA: u32 = 0x010E_601F;
+    // 0x32 with value-table entry 26.
+    let mut data = vec![0x32, 0x1a, 0x80];
+    // 0x59 case 4 on Amaura's server id with entry 30.
+    data.extend([0x59, 0x04, 0x1f, 0x60, 0x0e, 0x01, 0x1e, 0x80]);
+    data.extend([
+        OP_MOVE,
+        0,
+        0x1f,
+        0x80,
+        0x20,
+        0x80,
+        0x1d,
+        0x80,
+        OP_YIELD_FOREVER,
+    ]);
+    let mut references = vec![0; 33];
+    references[26] = 8;
+    references[30] = 11;
+    references[31] = 1000;
+    references[32] = 2000;
+    let mut vm = controller(block(AMAURA, data, vec![0], references), vec![]);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    let speeds: Vec<i32> = vm
+        .take_cues()
+        .iter()
+        .filter_map(|cue| match cue {
+            EventCue::ActorMove { speed, .. } => Some(*speed),
+            _ => None,
+        })
+        .collect();
+    assert!(!speeds.is_empty(), "the walk must start");
+    assert!(
+        speeds.iter().all(|&speed| speed == 11),
+        "the walk carries the case 4 speed, not the 0x32 speed: {speeds:?}"
+    );
+}
+
+// Case 4 writes the named actor's context, so another actor's later walk carries the speed.
+#[test]
+fn entity_speed_case_4_sets_another_actor_speed() {
+    let mut root = vec![0x59, 0x04];
+    root.extend(OTHER.to_le_bytes());
+    root.extend([1, 0x80, OP_YIELD_FOREVER]);
+    let other = block(OTHER, move_program(0), vec![0, 0], vec![0, 10000, 0]);
+    let mut vm = controller(block(ACTOR, root, vec![0], vec![0, 30, 0]), vec![other]);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert!(vm.push_request(OTHER, 8, 1));
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert!(vm.take_cues().iter().any(|cue| matches!(cue,
+        EventCue::ActorMove { actor, speed: 30, .. } if *actor == ActorLookup(OTHER)
+    )));
+}
