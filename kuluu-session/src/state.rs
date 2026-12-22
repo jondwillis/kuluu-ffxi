@@ -2781,6 +2781,7 @@ impl SessionState {
             | AgentEvent::EventDialog { .. }
             | AgentEvent::FishRankingView { .. }
             | AgentEvent::ChocobetWindow { .. }
+            | AgentEvent::ChocobetRefresh { .. }
             | AgentEvent::ChocobetToteboard { .. }
             | AgentEvent::ChocobetList { .. }
             | AgentEvent::EventCancelPolicyChanged { .. }
@@ -3123,6 +3124,9 @@ pub enum AgentEvent {
         window: Option<kuluu_snapshot::ChocobetView>,
     },
     /// s2c 0x073: the open odds board's race and pair odds.
+    ChocobetRefresh {
+        refresh_ends_unix_ms: u64,
+    },
     ChocobetToteboard {
         race: kuluu_snapshot::ChocobetRace,
         odds: Vec<u16>,

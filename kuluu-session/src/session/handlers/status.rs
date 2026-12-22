@@ -253,6 +253,8 @@ fn chocobet_list_update(list: decode::ChocoboList) -> Option<kuluu_snapshot::Cho
                     gender: stats.gender,
                     color: stats.color,
                     weather: stats.weather,
+                    abilities: stats.abilities,
+                    order: stats.order,
                 })
                 .collect(),
         },

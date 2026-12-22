@@ -1,0 +1,24 @@
+{
+ "name": "port-jeuno-purequane-lines-yxn4-32",
+ "specs": [
+  {
+   "name": "refusal",
+   "path": "chat",
+   "contains": "an airship pass and 200 gil to board"
+  },
+  {
+   "name": "eligible",
+   "path": "chat",
+   "contains": "200 gil to board a flight"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797949568,
+ "ref": {
+  "refusal": true,
+  "eligible": true
+ },
+ "ref_missing": []
+}
