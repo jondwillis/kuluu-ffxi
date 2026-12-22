@@ -643,12 +643,11 @@
   {
    "family": "npc",
    "scenario": "Reisenjima Ingress and Zi’Tah Portal destination and fare panel placement",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.93",
-   "evidence": "artifacts/portal-568a/r3/{reopen-continued,selection}.png and k4/{choices,confirm}.png; artifacts/portal-survey-portal/branches-zitah/{ref-choices,kuluu-choices,ref-low-silt,kuluu-low-silt}.png",
+   "evidence": "Paired on local LSB slot 3, Kuluu 20c10a67e (implement-b978-w40), pinned November reference, game 30261102_0; Ethereal Ingress #1 and Eschan Portal #1; artifacts/implement-b978-w40/q/ingress_panel.png, zitah_portal_panels.png",
    "identity": "november",
-   "reason": "The reference anchors portal choice panels above the log at left. Kuluu centers them over the character and adds an actor title.",
-   "reason_class": "needs-fix"
+   "reason": "Reisenjima 'Travel to where?' and Zi'Tah destination list and 'Traverse the light?' fare window: both anchor them lower-left directly above the chat log with the same rows, order and default row, and no actor title."
   },
   {
    "family": "npc",
