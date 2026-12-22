@@ -546,6 +546,9 @@ pub struct SessionState {
     /// update range and clears on the despawn form, a zone change or logout.
     #[serde(default)]
     pub own_pet: Option<kuluu_snapshot::PetState>,
+    /// The player's Conflict match values, cleared by a zone change.
+    #[serde(default)]
+    pub self_conflict: kuluu_snapshot::SelfConflict,
     /// The character's own search comment lines, as last set or sent.
     #[serde(default)]
     pub own_search_comment: [String; 3],
@@ -2463,6 +2466,7 @@ impl SessionState {
             || self.shop.is_some()
             || self.self_pet_targid.is_some()
             || self.own_pet.is_some()
+            || self.self_conflict != Default::default()
             || !self.entity_masters.is_empty()
             || !self.geo_indi.is_empty()
             || trade.partner.is_some()
@@ -2482,6 +2486,7 @@ impl SessionState {
         self.shop = None;
         self.self_pet_targid = None;
         self.own_pet = None;
+        self.self_conflict = Default::default();
         self.entity_masters.clear();
         self.geo_indi.clear();
         // A trade cannot survive a zone change; the counters stay so
@@ -2749,6 +2754,7 @@ impl SessionState {
             | AgentEvent::SelfJobSupplementReceived { .. }
             | AgentEvent::SelfCliStatusMainJobReceived { .. }
             | AgentEvent::SelfServerStatus { .. }
+            | AgentEvent::SelfConflictUpdated { .. }
             | AgentEvent::CsMountArmed { .. }
             | AgentEvent::SelfCastStarted { .. }
             | AgentEvent::SelfCastProgress { .. }
@@ -3345,6 +3351,9 @@ pub enum AgentEvent {
         outcome: Option<ffxi_proto::melee::ResultOutcome>,
         /// Complete received first-result value, independent from animation and outcome.
         first_value: Option<u32>,
+        /// First result's resolution bits, for every category.
+        #[serde(default)]
+        first_resolution: Option<u8>,
     },
 
     /// The self player began casting a spell (optimistic, on send). Drives the
@@ -4060,6 +4069,12 @@ pub enum AgentEvent {
     /// this zone. The list replaces the previous one.
     PartyStatusEffectsUpdated {
         members: Vec<kuluu_snapshot::PartyStatusEffects>,
+    },
+    /// One of the player's Conflict match values: the Petra count of s2c 0x0E6
+    /// mode 2 or the Gate Breach bit of s2c 0x037.
+    SelfConflictUpdated {
+        petra_count: Option<i32>,
+        gate_breach: Option<bool>,
     },
 }
 

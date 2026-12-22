@@ -91,6 +91,7 @@ pub(super) fn handle(
                     result: h.first_result,
                     animation: h.animation,
                     first_value: h.first_value,
+                    first_resolution: h.first_resolution,
                     outcome: h.first_outcome,
                 });
                 spell_recasts.finish(

@@ -298,6 +298,7 @@ mod tests {
             animation: None,
             outcome: None,
             first_value: Some(1),
+            first_resolution: None,
         }
     }
     fn ready() -> Vec<AgentEvent> {

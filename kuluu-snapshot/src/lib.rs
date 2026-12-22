@@ -271,7 +271,9 @@ pub use self_chat::*;
 // v176: MogHouseMenuLevel::DeliveryChooser - the chooser frame has its own presentation.
 // v179: MeritValues.exp_capped and can_use_merit - the 0x063 type 2 bits 14 and 13.
 // v180: SceneSnapshot.party_status_effects - the other members' status icons (s2c 0x076).
-pub const PROTOCOL_VERSION: u32 = 180;
+// v181: SceneSnapshot.self_conflict - the Petra count of 0x0E6 and the Gate Breach bit of 0x037.
+// v182: ViewerEvent::ActionStarted.first_resolution - mob skill `dami` switches branch on it.
+pub const PROTOCOL_VERSION: u32 = 182;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1587,6 +1589,14 @@ pub struct ReconnectInfo {
     pub at_unix_ms: u64,
 }
 
+/// The player's Conflict match values: s2c 0x0E6 mode 2 PetraCount and the
+/// Gate Breach bit of s2c 0x037.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SelfConflict {
+    pub petra_count: i32,
+    pub gate_breach: bool,
+}
+
 /// The player's own pet as 0x068 PetSync reports it to the owner.
 /// The server keeps sending it while the pet is outside entity update range,
 /// so it stays when the pet entity leaves the scene.
@@ -1669,6 +1679,10 @@ pub struct SceneSnapshot {
     /// a zone change or logout.
     #[serde(default)]
     pub own_pet: Option<PetState>,
+
+    /// The player's Conflict match values.
+    #[serde(default)]
+    pub self_conflict: SelfConflict,
 
     /// Known masters of pets and charmed monsters, reconciled by the session.
     /// The player's own pet also has the dedicated `self_pet_targid` receipt.
@@ -4565,6 +4579,10 @@ pub enum ViewerEvent {
         /// Complete received first-result value; zero is present and absence is unknown.
         #[serde(default)]
         first_value: Option<u32>,
+        /// First result's `resolution` bits for every category, which `result` carries only for
+        /// a basic attack. Mob skill effect routines branch on it. Absent with no result block.
+        #[serde(default)]
+        first_resolution: Option<u8>,
     },
 
     /// The results after the first of one basic-attack 0x028 on its primary target, in packet
@@ -5433,6 +5451,10 @@ mod tests {
             producer_monotonic_ms: 1_500,
             self_char_id: Some(0xCAFE_F00D),
             self_pet_targid: Some(0x010E),
+            self_conflict: SelfConflict {
+                petra_count: 3,
+                gate_breach: true,
+            },
             own_pet: Some(PetState {
                 act_index: 0x010E,
                 name: Some("Wyvern".into()),
@@ -5846,7 +5868,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 180;
+        const VERSION: u32 = 182;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -6365,6 +6387,7 @@ mod tests {
             "map_marker_masks",
             "mastery_rank",
             "party_status_effects",
+            "self_conflict",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -6519,7 +6542,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
@@ -6907,6 +6930,7 @@ mod preparation_receipt_tests {
                 animation: Some(987),
                 outcome: None,
                 first_value: value,
+                first_resolution: None,
             };
             let encoded = postcard::to_allocvec(&event).unwrap();
             let decoded: ViewerEvent = postcard::from_bytes(&encoded).unwrap();

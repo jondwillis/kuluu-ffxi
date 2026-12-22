@@ -101,7 +101,7 @@
     "instances: Ballista: Scout Rook and no-Rook lines with PetraCount 3, PetraCount 0 and allegiance 0 (synthetic provider, not LSB-produced behaviour)",
     "instances: Ballista: scoreboard shield and Petra icon 'x 3' and 'x 0' under allegiance 3, hidden under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
     "chat: Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
-    "chat: Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, still ON after off, OFF under team 5 (synthetic provider, not LSB-produced behaviour)",
+    "chat: Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, OFF after off, literal under team 5 (synthetic provider, not LSB-produced behaviour)",
     "content: Ballista: s2c 0x027 zone texts 7453-7456 with Num:4..7 at +0x60..+0x6C (synthetic provider, not LSB-produced behaviour)",
     "content: Ballista: s2c 0x027 value at +0x50 only with ids 7453 and 7455 (synthetic provider, not LSB-produced behaviour)",
     "content: Ballista: s2c 0x05C persistent slots 4, 5 and 7 then 0x02A zone texts 7455 and 7453 (synthetic provider, not LSB-produced behaviour)"

@@ -10111,19 +10111,15 @@ fn received_preparation_value_survives_publication_and_truncation_without_using_
             matches!(decoded, kuluu_snapshot::ViewerEvent::ActionStarted { first_value: Some(received), .. } if received == value)
         );
         let mut legacy = encoded;
-        legacy
-            .as_object_mut()
-            .unwrap()
-            .get_mut("ActionStarted")
-            .unwrap()
-            .as_object_mut()
-            .unwrap()
-            .remove("first_value");
+        let fields = legacy["ActionStarted"].as_object_mut().unwrap();
+        fields.remove("first_value");
+        fields.remove("first_resolution");
         let decoded: kuluu_snapshot::ViewerEvent = serde_json::from_value(legacy).unwrap();
         assert!(matches!(
             decoded,
             kuluu_snapshot::ViewerEvent::ActionStarted {
                 first_value: None,
+                first_resolution: None,
                 ..
             }
         ));

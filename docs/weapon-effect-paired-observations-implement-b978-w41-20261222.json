@@ -1,0 +1,29 @@
+{
+ "schema": "weapon effect paired trial",
+ "bead": "kuluu-next-vxne.6.9",
+ "worker": "implement-b978-w41",
+ "date": "2026-12-22",
+ "identity": {
+  "host": "laptop",
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1",
+  "reference_profile": "baseline, --timing",
+  "kuluu_build": "6f103d3f2 (debug), baseline menu profile, --timing",
+  "server": "local slot 1 (lazy)",
+  "zone": "West Ronfaure",
+  "characters": "reference Surveythrr, Kuluu Surveythrn; Forest Funguar 17187261 and 17187262 held"
+ },
+ "cases": {
+  "on_draw_sheathe": "WAR99, Fermion Sword 20694 main, ON. Both: hilt drawn first, flash when the draw motion ends, looping winged white blade, glow gone with a sheathe flash at sheathe start (on_k_draw, on_k_sheathe, on_ref_sheathe).",
+  "off_while_drawn": "Config > Misc. 3 set OFF in game on both while drawn: both keep the loop (cfg_off_toggle, off_while_drawn).",
+  "redraw_off": "Sheathe and draw with OFF: hilt only on both (redraw_off).",
+  "on_again": "ON without redraw: hilt only on both (on_again_no_redraw). Sheathe and draw: glow returns on both (on_redraw).",
+  "weapon_skill": "PLD99, Fast Blade: ON keeps the glow through the skill on both (ws_on_*), OFF set before the draw shows the action visuals only (ws_off_*), ON restored returns it (ws_on2_*).",
+  "sub_hand": "NIN99, Bronze Sword 16535 main, Fermion Sword sub: only the sub blade flashes and glows on both (sub_draw_*, sub_drawn).",
+  "swap_while_drawn": "Kuluu equips Bronze Sword 16535 while drawn: its glow and loop end; re-equipping Fermion Sword starts it again (swap_while_drawn, swap_back, census_swap).",
+  "observer": "Kuluu OFF, reference ON: the reference view has the glow, the Kuluu census has no weapon generator for the partner's draw (observer_off, census_observer_off)."
+ },
+ "census": "Directory 00kk, live particles per generator id. Steady ON loop with two weapons in view: bld0 4 and sgl0..sgl3 6 on both clients. Sub-hand loop: bld3 4 and sgl6..sgl9 6 on both.",
+ "residual": "Kuluu's halo is brighter than the reference's. The reference census also shows a remote actor's one-shot draw generators again after its draw. Both: kuluu-next-vxne.6.17.",
+ "frames": "artifacts/implement-b978-w41/weapon-effect (git-ignored)"
+}
