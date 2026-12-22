@@ -25,7 +25,9 @@ impl Plugin for ShopUiPlugin {
                     (shop_mode_sync_system, shop_mouse_activate_system)
                         .chain()
                         .after(super::event_map_sync_system)
-                        .before(handle_input_system),
+                        .before(handle_input_system)
+                        // Reconcile first, so a list that a key opens keeps focus this frame.
+                        .before(shop_input_system),
                     // After the shared dispatcher, which ignores Shop mode: a key that
                     // closes the shop must not reach world handling in the same frame.
                     shop_input_system
