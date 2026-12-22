@@ -278,6 +278,7 @@ mod tests {
         app.insert_resource(state)
             .insert_resource(MzbCollisionGeometry::from_block(water))
             .init_resource::<FishingSpot>()
+            .init_resource::<DigSpot>()
             .add_systems(Update, update_fishing_spot);
 
         app.update();
