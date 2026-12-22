@@ -942,7 +942,11 @@ pub fn sync_aggro_system(
 /// look never requests a model, so its orb would stay for good. The Mog House
 /// exit door that the session synthesizes is one: it drew a yellow sphere by
 /// the door in the first-talk event's shots, where the reference draws nothing.
+/// A dynamic entity requests no model until its real spawn.
 fn spawns_placeholder_orb(wire: &kuluu_snapshot::Entity) -> bool {
+    if wire.is_unspawned_dynamic() {
+        return false;
+    }
     match wire.look {
         Some(EntityLook::Door { .. } | EntityLook::Transport { .. }) => false,
         None => wire.kind != EntityKind::Npc,

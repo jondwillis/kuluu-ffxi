@@ -104,36 +104,6 @@ fn gap_without_a_published_look_clears_after_the_timeout() {
     assert!(app.world().get::<LookChangeGap>(wire).is_none());
 }
 
-/// Runs a model change on an actor with a body and returns the app, the wire entity and the old root.
-fn model_change(withheld: bool) -> (App, Entity, Entity) {
-    let mut app = App::new();
-    let root = app.world_mut().spawn_empty().id();
-    let wire = app
-        .world_mut()
-        .spawn((FfxiRenderRoot(root), PublishedLookKey(npc(1))))
-        .id();
-    let mut commands = app.world_mut().commands();
-    begin_model_change(&mut commands, wire, Some(&FfxiRenderRoot(root)), withheld);
-    app.world_mut().flush();
-    (app, wire, root)
-}
-
-#[test]
-fn a_shown_actor_runs_the_gap_on_a_model_change() {
-    let (app, wire, root) = model_change(false);
-    assert!(app.world().get::<LookChangeGap>(wire).is_some());
-    assert!(app.world().get_entity(root).is_ok(), "the old body holds");
-}
-
-#[test]
-fn a_model_change_before_the_real_spawn_is_a_first_appearance() {
-    let (app, wire, root) = model_change(true);
-    assert!(app.world().get::<LookChangeGap>(wire).is_none());
-    assert!(app.world().get::<PublishedLookKey>(wire).is_none());
-    assert!(app.world().get::<FfxiRenderRoot>(wire).is_none());
-    assert!(app.world().get_entity(root).is_err());
-}
-
 #[test]
 fn travel_before_the_body_fills_the_slot_only_for_a_model_with_a_gait() {
     let clip = |id: &[u8; 4]| super::pose_resolution_tests::keyed_test_anim(id, 0, 10);

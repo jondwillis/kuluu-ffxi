@@ -16,7 +16,7 @@ use kuluu_render_core::snapshot::SceneState;
 /// Ground distance, in yalms, between two wire positions that counts as travel.
 const TRAVEL_MIN_YALMS: f32 = 0.1;
 
-/// The travel of a shown wire entity that has no body yet.
+/// The travel of a wire entity that has no body yet.
 #[derive(Component, Debug, Clone, Copy)]
 pub struct UnbuiltTravel {
     from: WirePos,
@@ -33,7 +33,8 @@ impl UnbuiltTravel {
     }
 }
 
-/// Follow each shown entity until its body publishes. A live model change is left out: its old
+/// Follow each entity until its body publishes. A `DISAPPEAR` record keeps the start of the travel
+/// at its own position, because the approach starts there. A live model change is left out: its old
 /// body played the travel, and the reference starts the new one with an empty slot.
 pub(crate) fn track_unbuilt_travel(
     mut commands: Commands,
@@ -55,8 +56,8 @@ pub(crate) fn track_unbuilt_travel(
             continue;
         };
         match travel {
-            _ if entity.status == DISAPPEAR => {
-                commands.entity(wire).try_remove::<UnbuiltTravel>();
+            Some(mut travel) if entity.status == DISAPPEAR => {
+                *travel = UnbuiltTravel::begin(entity.pos);
             }
             Some(mut travel) => {
                 if !travel.moved {

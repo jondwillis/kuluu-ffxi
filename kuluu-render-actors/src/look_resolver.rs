@@ -523,6 +523,17 @@ pub fn dispatch_look_driven_models(
         .iter()
         .map(|e| (e.id, (e.char_flags.graph_size, e.char_flags.npc_motion)))
         .collect();
+    // The server lists a dynamic mob with status DISAPPEAR, often with its pool's model, before the
+    // real spawn. The reference builds no actor for that record, and `init` runs with the first
+    // body it builds (docs/motionless-body-model-change-observations-20261221.json).
+    // The spawn record changes the status and the look together, but `LookComp` follows one dirty
+    // frame later. A first body waits for it, or the pool's model would load first.
+    let awaits_spawn_look = |id: u32, look: &EntityLook| {
+        state.snapshot.entities.iter().any(|e| {
+            e.id == id
+                && (e.is_unspawned_dynamic() || e.look.as_ref().is_some_and(|wire| wire != look))
+        })
+    };
     // Only the PC load path reads an event scale; the Ancestry Moogle sets it
     // on the local player, whose look the same event makes a PC look.
     let event_scale_by_id: std::collections::HashMap<u32, u16> = state
@@ -532,6 +543,9 @@ pub fn dispatch_look_driven_models(
         .map(|scale| (scale.id, scale.percent))
         .collect();
     for (we, look, current_model, render_root) in q_changed.iter() {
+        if render_root.is_none() && awaits_spawn_look(we.id, &look.0) {
+            continue;
+        }
         let mounted = mounted_riders.contains(&we.id);
         let (graph_size, npc_motion) = appearance_by_id.get(&we.id).copied().unwrap_or_default();
         let signature = EntityModel {
@@ -894,6 +908,37 @@ mod tests {
             state.dirty = true;
         }
         Some((app, wire))
+    }
+
+    #[test]
+    fn a_mob_record_before_the_real_spawn_dispatches_no_body() {
+        use bevy::ecs::message::Messages;
+        use kuluu_snapshot::status_type::{DISAPPEAR, UPDATE};
+        let look = EntityLook::Standard { modelid: 1996 };
+        let Some((mut app, wire)) = pc_dispatch_app("mob-unspawned", look) else {
+            return;
+        };
+        let spawned = EntityLook::Standard { modelid: 2704 };
+        // The last step repeats the spawn record after `LookComp` has caught up with it.
+        for (status, component, sent) in [
+            (DISAPPEAR, look, 0),
+            (UPDATE, look, 0),
+            (UPDATE, spawned, 1),
+        ] {
+            app.world_mut().entity_mut(wire).insert(LookComp(component));
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            state.dirty = true;
+            let mob = &mut state.snapshot.entities[0];
+            mob.kind = kuluu_snapshot::EntityKind::Npc;
+            mob.act_index = kuluu_snapshot::DYNAMIC_INDEX_START;
+            mob.status = status;
+            mob.look = Some(if status == DISAPPEAR { look } else { spawned });
+            app.update();
+            let requests = app
+                .world()
+                .resource::<Messages<crate::ffxi_actor_render::LoadActorRequest>>();
+            assert_eq!(requests.len(), sent, "status {status}, look {component:?}");
+        }
     }
 
     #[test]

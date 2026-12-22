@@ -204,57 +204,6 @@ impl LookChangeGap {
 #[derive(Component, Debug, Clone, Copy)]
 pub struct LookChangeAbsent;
 
-/// Marks a wire entity whose last seen status was `DISAPPEAR`. The server lists a dynamic mob with
-/// this status, and often with its pool's model, before the real spawn. The reference builds no
-/// actor for it, so a new model on the next status is a first appearance and not a model change
-/// (docs/motionless-body-model-change-observations-20261221.json).
-#[derive(Component, Debug, Clone, Copy)]
-pub struct LookWithheld;
-
-/// Keep [`LookWithheld`] in step with the snapshot. Runs after [`kick_load_actor_tasks`], which
-/// therefore reads the status that came before this frame's look request.
-pub fn track_withheld_looks(
-    mut commands: Commands,
-    state: Option<Res<kuluu_render_core::snapshot::SceneState>>,
-    tracked: Res<crate::scene::TrackedEntities>,
-    withheld: Query<(), With<LookWithheld>>,
-) {
-    let Some(state) = state else {
-        return;
-    };
-    for entity in &state.snapshot.entities {
-        let Some(&wire) = tracked.by_id.get(&entity.id) else {
-            continue;
-        };
-        let disappeared = entity.status == kuluu_snapshot::status_type::DISAPPEAR;
-        if disappeared && !withheld.contains(wire) {
-            commands.entity(wire).try_insert(LookWithheld);
-        } else if !disappeared && withheld.contains(wire) {
-            commands.entity(wire).try_remove::<LookWithheld>();
-        }
-    }
-}
-
-/// Start an in-place model change on `wire`. An actor that was never shown drops its old body at
-/// once and takes the new one as a first appearance; a shown one runs the [`LookChangeGap`].
-fn begin_model_change(
-    commands: &mut Commands,
-    wire: Entity,
-    root: Option<&FfxiRenderRoot>,
-    withheld: bool,
-) {
-    if !withheld {
-        commands.entity(wire).try_insert(LookChangeGap::begin());
-        return;
-    }
-    if let Some(FfxiRenderRoot(old_root)) = root {
-        commands.entity(*old_root).try_despawn();
-    }
-    commands
-        .entity(wire)
-        .try_remove::<(FfxiRenderRoot, PublishedLookKey)>();
-}
-
 /// Despawn the old root when the hold ends; the actor stays without a root until the gap
 /// elapses and the new look publishes.
 pub fn tick_look_change_gap(
@@ -6570,7 +6519,6 @@ impl Plugin for ActorLoadPlugin {
                     (
                         tick_look_change_gap,
                         kick_load_actor_tasks,
-                        track_withheld_looks,
                         crate::unbuilt_travel::track_unbuilt_travel,
                         poll_load_actor_tasks,
                     )
@@ -6597,7 +6545,6 @@ pub fn kick_load_actor_tasks(
     positions: Query<&Transform, With<kuluu_render_core::components::WorldEntity>>,
     published_keys: Query<&PublishedLookKey>,
     gaps: Query<(), With<LookChangeGap>>,
-    owners: Query<(Option<&FfxiRenderRoot>, Has<LookWithheld>)>,
 ) {
     let quality = settings.texture_quality();
     in_flight.retire_stale(&tracked);
@@ -6611,8 +6558,7 @@ pub fn kick_load_actor_tasks(
                 .get(owner)
                 .is_ok_and(|before| prep_key(&req.subject, quality).is_npc_model_change(&before.0))
         {
-            let (root, withheld) = owners.get(owner).unwrap_or_default();
-            begin_model_change(&mut commands, owner, root, withheld);
+            commands.entity(owner).try_insert(LookChangeGap::begin());
         }
         commands.entity(owner).remove::<Mesh3d>();
         in_flight.cancel(req.entity_id);

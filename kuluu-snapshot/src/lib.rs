@@ -688,6 +688,9 @@ pub struct Entity {
     pub name_vis: Option<u8>,
 }
 
+/// First slot index of server-created entities. Zone entities lie below 0x400 and players below 0x700.
+pub const DYNAMIC_INDEX_START: u16 = 0x700;
+
 // LSB STATUS_TYPE. vendor/server/data/enums/status.yaml.
 // Public so the renderer can hide models on INVISIBLE without re-declaring
 // the byte (single source of truth).
@@ -817,6 +820,15 @@ impl Entity {
             || (self.status == status_type::DISAPPEAR
                 && matches!(self.look, Some(EntityLook::Transport { .. })))
             || self.visibility_gated()
+    }
+
+    /// A server-created (dynamic) entity that the server lists before its real spawn. Its status is
+    /// `DISAPPEAR`, its look is often the pool's, and its kind is not yet the spawned kind, so the
+    /// slot index tells it apart. The reference builds no actor for it
+    /// (docs/motionless-body-model-change-observations-20261221.json). Static zone NPCs are left
+    /// out, because an event can show one while its status is `DISAPPEAR`.
+    pub fn is_unspawned_dynamic(&self) -> bool {
+        self.status == status_type::DISAPPEAR && self.act_index >= DYNAMIC_INDEX_START
     }
 
     /// A 0x00E actor whose General update sets bit 31 of the word at packet offset
