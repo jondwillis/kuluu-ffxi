@@ -1548,11 +1548,10 @@
   {
    "family": "slash-commands",
    "scenario": "/aim with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/slash-command-november-retrial-observations.json, /aim; October MNK1 sweep in docs/command-sweep-20261111.json.; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/aimnw_sheet.png",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
+   "evidence": "artifacts/implement-b978-w23/k-aim-none, artifacts/implement-b978-w23/k-aim-bow, artifacts/implement-b978-w23/c1-aim-none, artifacts/implement-b978-w23/c3-aim-bow-ammo",
+   "reason": "implement-b978-w23, Kuluu e6f3d8e53: Without bow and ammo both sides refuse with no motion; with them both draw the bow pose. The female pronoun is a separate row.",
    "identity": "november"
   },
   {
@@ -2319,11 +2318,10 @@
   {
    "family": "slash-commands",
    "scenario": "Dream Bell: a level 99 performer's /bell c4 shows the bell-ringing pose on a nearby listener",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.74",
-   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.dream_bell and artifacts/survey-soc6/cap/DBR_bell (survey-19ec-em1 and survey-19ec-soc6, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022)",
-   "reason_class": "needs-fix",
-   "reason": "The reference listener of a reference /bell draws a standing arm-swing of about 2.5 s. A Kuluu listener of the reference /bell c4 draws a 3 s crouch, the same pose as its /kneel. The Kuluu performer seen by a reference listener matches (separate row).",
+   "evidence": "artifacts/implement-b978-w23/c4-bell-c4, artifacts/implement-b978-w23/c4-bell-c4-kul.png, artifacts/implement-b978-w23/c4-bell-c4-ref.png",
+   "reason": "implement-b978-w23, Kuluu e6f3d8e53: Kuluu listener draws the standing bell arm swing with the bell, same bel clips as the reference.",
    "identity": "november"
   },
   {

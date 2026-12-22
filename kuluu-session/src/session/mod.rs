@@ -164,11 +164,34 @@ impl NpcNameResolver {
 struct EmoteTextResolver {
     root: Option<std::sync::Arc<ffxi_dat::DatRoot>>,
     table: Option<Option<ffxi_dat::dmsg::EmoteTextDat>>,
+    notices: Option<ffxi_dat::MenuTextTable>,
 }
 
 impl EmoteTextResolver {
     fn new(root: Option<std::sync::Arc<ffxi_dat::DatRoot>>) -> Self {
-        Self { root, table: None }
+        Self {
+            root,
+            table: None,
+            notices: None,
+        }
+    }
+
+    /// The install's notice "Failed to execute command.", None without the table.
+    fn command_failed(&mut self) -> Option<String> {
+        const COMMAND_FAILED: u16 = 102;
+        let root = self.root.as_ref();
+        self.notices
+            .get_or_insert_with(|| {
+                root.map(|r| {
+                    ffxi_dat::MenuTextTable::open_from_root(
+                        r,
+                        ffxi_dat::menu_text::NOTICE_MESSAGE_FILE_ID,
+                    )
+                })
+                .unwrap_or_default()
+            })
+            .get(COMMAND_FAILED)
+            .map(str::to_owned)
     }
 
     fn table(&mut self) -> Option<&ffxi_dat::dmsg::EmoteTextDat> {

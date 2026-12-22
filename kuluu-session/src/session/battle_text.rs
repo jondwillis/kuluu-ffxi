@@ -1824,6 +1824,32 @@ pub(super) fn battle_name_is_articleless(
     })
 }
 
+/// Log message type of the reference's "Failed to execute command." line
+/// (`docs/aim-observer-reference-observer-w1-paired-observations-20261203.json`).
+const COMMAND_FAILED_LOG_MODE: u8 = 121;
+
+/// Whether an s2c 0x05A refuses its own command: /aim from a performer without a usable ranged
+/// weapon. The performer and every observer print the refusal and nobody plays a motion.
+pub(super) fn refused_emote(m: &decode::MotionMes) -> bool {
+    m.mes_num == ffxi_vocab::emote_anim::AIM
+        && m.param == ffxi_vocab::emote_anim::AIM_WITHOUT_WEAPON
+}
+
+pub(super) fn refused_emote_line(emote_text: &mut EmoteTextResolver) -> Option<ChatLine> {
+    Some(ChatLine {
+        spans: Vec::new(),
+        channel: ChatChannel::GameMessage {
+            log_mode: Some(COMMAND_FAILED_LOG_MODE),
+        },
+        sender: String::new(),
+        text: emote_text.command_failed()?,
+        server_ts: 0,
+        relation: None,
+        result: None,
+        battle: None,
+    })
+}
+
 /// Compose a third-person chat line for 0x05A MOTIONMES from the emote DialogTable.
 /// The reference client's wording for self remains unverified (kuluu-d4u).
 /// Fall back to a name alone if the DAT or entry is absent.

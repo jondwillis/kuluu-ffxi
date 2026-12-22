@@ -113,6 +113,12 @@ pub(super) fn handle(
             if let Ok(m) =
                 decode::MotionMes::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
+                if refused_emote(&m) {
+                    if let Some(line) = refused_emote_line(emote_text) {
+                        let _ = event_tx.send(AgentEvent::ChatLine { line });
+                    }
+                    return true;
+                }
                 let _ = event_tx.send(AgentEvent::EntityEmoted {
                     actor_id: m.cas_unique_no,
                     actor_index: m.cas_act_index,

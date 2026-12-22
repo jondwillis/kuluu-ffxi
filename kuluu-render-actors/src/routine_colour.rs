@@ -95,6 +95,14 @@ impl RoutineActorColour {
         (self.current()[3] / NEUTRAL_CHANNEL).clamp(0.0, 1.0)
     }
 
+    /// Whether the task has ended on a colour that changes nothing: neutral RGB at full
+    /// opacity. The actor then draws as it does with no task, so it needs no composite.
+    pub fn settled_unchanged(&self) -> bool {
+        self.elapsed_frames >= f32::from(self.frames)
+            && self.alpha() >= 1.0
+            && self.ambient_multiplier() == Vec3::ONE
+    }
+
     /// Whether the body is not drawn at all.
     pub fn hides_body(&self) -> bool {
         self.alpha() <= 0.0
@@ -216,6 +224,19 @@ mod tests {
         assert!((task.alpha() - 0.5).abs() < 0.01, "{}", task.alpha());
         task.elapsed_frames = 100.0;
         assert!(task.hides_body());
+    }
+
+    #[test]
+    fn a_fade_back_to_neutral_settles_unchanged_when_it_ends() {
+        const NEUTRAL: [u8; 4] = [128, 128, 128, 128];
+        let mut back = RoutineActorColour::starting([128.0, 128.0, 128.0, 0.0], NEUTRAL, 30, false);
+        back.elapsed_frames = 29.0;
+        assert!(!back.settled_unchanged(), "still translucent");
+        back.elapsed_frames = 30.0;
+        assert!(back.settled_unchanged());
+        assert!(!RoutineActorColour::transparent().settled_unchanged());
+        let tinted = RoutineActorColour::starting(INITIAL_COLOUR, [0xF0, 128, 128, 128], 0, false);
+        assert!(!tinted.settled_unchanged());
     }
 
     #[test]

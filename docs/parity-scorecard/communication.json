@@ -413,12 +413,11 @@
   {
    "family": "communication",
    "scenario": "Emote text variants: /point direction, /aim without a ranged weapon, /jobemote with no argument",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case emotes; frames artifacts/survey-8409-e/cases/emo-r-point, emo-k-point, emo-r-aim, emo-k-aim, emo-r-jobemote, emo-k-jobemote (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/aimnw_sheet.png",
+   "evidence": "artifacts/implement-b978-w23/c1-aim-none, artifacts/implement-b978-w23/k-aim-none, artifacts/implement-b978-w23/k-aim-none-kul.png",
    "identity": "november",
-   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): /point now prints all eight compass directions and bare /jobemote prints the command error, both as the reference. Only /aim without a ranged weapon differs. Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
-   "reason_class": "needs-fix"
+   "reason": "implement-b978-w23, Kuluu e6f3d8e53: /aim without a usable ranged weapon now prints 'Failed to execute command.' on performer and observer; point and jobemote matched in the implement-b978-w12 re-check."
   },
   {
    "family": "communication",
@@ -823,10 +822,9 @@
   {
    "family": "communication",
    "scenario": "/jobemote whm: own-view job emote motion with the bandage prop",
-   "status": "different",
-   "evidence": "docs/config-command-leftovers-paired-observations-20261201.json; docs/config-command-leftovers-paired-observations-20261201.json case jobemote-whm",
-   "reason": "Reference raises an arm and shows a bandage prop with sparkles about two seconds after the command. Kuluu prints 'Surveysixn applies a bandage.' but shows no prop and no pose change over 14 frames.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w23/kj5-whm-own.png, artifacts/implement-b978-w23/j-whm6-ref.png",
+   "reason": "implement-b978-w23, Kuluu e6f3d8e53: Kuluu own view raises an arm and shows the bandage cross with sparkles, as the reference.",
    "identity": "november",
    "bead": "kuluu-next-1yjl.59"
   },
@@ -908,12 +906,11 @@
   {
    "family": "communication",
    "scenario": "/jobemote war, thf, blm and rdm: pose and prop effect, own and observer view",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.59",
-   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A1 A2 A3",
+   "evidence": "artifacts/implement-b978-w23/kj5all-own.png, artifacts/implement-b978-w23/kj5all-refobs.png, artifacts/implement-b978-w23/jobs-kul.png, artifacts/implement-b978-w23/jobs-ref.png, artifacts/implement-b978-w23/j-thf2",
    "identity": "november",
-   "reason": "2026-12-02 w46: reference draws the rdm pose and rose particles for Elvaan, Mithra and Kuluu performers; Kuluu observer draws nothing.",
-   "reason_class": "needs-fix"
+   "reason": "implement-b978-w23, Kuluu e6f3d8e53: Pose and effect match in the Kuluu own view, a reference observer, and a Kuluu observer of a reference performer."
   },
   {
    "family": "communication",
@@ -1434,12 +1431,11 @@
   {
    "family": "communication",
    "scenario": "Observer chat line for a received no-argument /aim without a ranged weapon: reference 'Failed to execute command.', Kuluu 'readies his weapon.'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/aim-observer-residual-am1-paired-observations-20261203.json (survey-19ec-am1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial Bastok Mines, reference Galka Trialdr performer, Kuluu Trialgk and reference Trialgr observers) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/aimnw_sheet.png",
-   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w23/c1-aim-none, artifacts/implement-b978-w23/c2-aim-bow-noammo",
+   "reason": "implement-b978-w23, Kuluu e6f3d8e53: Kuluu observer prints 'Failed to execute command.' in mode 121.",
+   "identity": "november"
   },
   {
    "family": "communication",
@@ -1453,22 +1449,20 @@
   {
    "family": "communication",
    "scenario": "Observer motion for a received /aim from a performer with a bow and ammo: reference draws a bow-aim pose with the bow prop, Kuluu raises an arm without a drawn bow",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/aim-observer-reference-observer-w1-paired-observations-20261203.json (survey-social-w1, ref 4cb22de baseline, game 30261102_0, xi-trial Bastok Mines; Kuluu half from docs/two-client-social-paired-observations-20261203-w28.json case a) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/aimbow_sheet.png, artifacts/implement-b978-w12/aimbow2_sheet.png",
-   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): With shortbow and wooden arrows, the Kuluu observer draws the aim pose with no bow prop in the hands; reference draws the bow.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w23/c3-aim-bow-ammo, artifacts/implement-b978-w23/c3-aim-bow-ammo-kul.png",
+   "reason": "implement-b978-w23, Kuluu e6f3d8e53: Kuluu observer draws the drawn-bow pose with the bow; same yu clips and timing.",
+   "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Observer /aim refusal depends only on the performer's ranged weapon and ammo, not the observer's: reference prints 'Failed to execute command.' and draws nothing with the observer wearing bow and ammo; Kuluu draws the aim pose and prints 'readies his weapon.'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "docs/aim-observer-reference-observer-w1-paired-observations-20261203.json (survey-social-w1, ref 4cb22de baseline, game 30261102_0, xi-trial Bastok Mines; Kuluu half from docs/two-client-social-paired-observations-20261203-w28.json case a) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/aimnw_sheet.png, artifacts/implement-b978-w12/aimbow_sheet.png",
-   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Kuluu has no ranged weapon plus ammo precondition for emote 96 (/aim): it still prints 'X readies his weapon.' and the observer draws an arm-raise pose; reference prints 'Failed to execute command.' and draws nothing. Fix on send and on receipt of 0x05A id 96, keyed on the performer's equipment.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w23/obsbow-aim-refused, artifacts/implement-b978-w23/obsbow-aim-refused-kul.png",
+   "reason": "implement-b978-w23, Kuluu e6f3d8e53: With the observer wearing bow and ammo and the performer none, Kuluu prints the refusal and draws nothing.",
+   "identity": "november"
   },
   {
    "family": "communication",
@@ -1525,6 +1519,16 @@
    "evidence": "docs/search-criteria-evidence-implement-2660-w46-20261219.json; build/implement-2660-w46/final_refine.png, final_results.png; prior docs/static-alias-reaudit-b0c-survey-8d0c-w72-20261208.json and build/survey-8d0c-w72/shots/srch3_ref.png",
    "reason_class": null,
    "reason": "2026-12-19 w46 Kuluu baseline on xi-trial zone 230 (Surveyfivn): with results open, Enter on Search rows opens the 15-row refine menu (Area..Comment; no Monstrosity or Edit Comment) with Area selected, help 'Refine search by area.' and results kept left; Down reaches Name with 'Refine search by character name.'; a criterion opens from refine and Escape returns to refine, then to Search rows; normal Search with results open shows 'Add condition to search.'.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote lines for a female performer use the female pronoun (/aim, /jobemote)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu e6f3d8e53: reference prints 'readies her weapon.' for a Mithra performer; Kuluu prints 'his'.",
+   "bead": "kuluu-next-1yjl.94",
+   "evidence": "artifacts/implement-b978-w23/c3-aim-bow-ammo, artifacts/implement-b978-w23/k-aim-bow",
    "identity": "november"
   }
  ]
