@@ -30,11 +30,11 @@
   {
    "family": "chat",
    "scenario": "Chat log rows drawn after a sequence of refused commands",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-cgwc",
-   "evidence": "docs/combat-world-nov-retrial-survey-131d-w450-20261208.json (survey-131d-w450)",
+   "evidence": "docs/chat-log-escape-observations-20261222.json; artifacts/implement-b978-w31/cgwc/after-fix/m.png and seq/m.png (paired, Kuluu df6b02bc6, reference 4cb22de1, game 30261102_0)",
    "reason_class": "needs-fix",
-   "reason": "After eight refused commands the reference log box shows only the latest line; Kuluu shows a ten-row box that keeps the earlier lines. Visible rows and retained history remain separate.",
+   "reason": "Eight refusals with two Escapes between leave only the latest command's two lines and then no box on both clients; each Escape with no target hides the oldest line.",
    "identity": "november"
   },
   {
@@ -362,9 +362,9 @@
   {
    "family": "chat",
    "scenario": "Call sounds <call1>-<call21> in party/linkshell chat play a sound",
-   "status": "different",
-   "evidence": "artifacts/survey-c8a2/wq/ref_p_call.times, k_p_call.times, ref_l.times, ref_s.times, ref-launch.final.log, kuluu-launch.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + silent-sound-diagnostics.patch + silent-sound-volume-log.patch, baseline, game 30261102_0; Kuluu 22d82199 --sound silent; 2026-12-01 survey-c8a2-wq)",
-   "reason": "Reference plays se(17+N) once on sender (~0.2 s after send) and receiver for <callN> in party chat only; <call> and <call0> play se000017; <call22> plays nothing and stays literal; say and linkshell play nothing. Kuluu requests no sound.",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w31/call-sounds-sfx.log (Kuluu 57a2bb7b6, shared server, headless partner; se(17+N) on own send and receive, none for /s, /l, <call22>) vs the reference sound logs recorded in Bead kuluu-next-zm81.21 (pin 4cb22de, game 30261102_0, survey-c8a2-wq)",
+   "reason": "Kuluu requests se(17+N) once per party line on sender and receiver, and nothing for say or linkshell, as the recorded reference.",
    "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-zm81.21"
@@ -372,9 +372,9 @@
   {
    "family": "chat",
    "scenario": "Sound-only and vibration-only call tokens (<scall>, <ncall> and numbered variants) in party chat",
-   "status": "different",
-   "evidence": "artifacts/survey-c8a2/wq/ref_p_sn.times, k_misc.times, ref-launch.final.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + silent-sound-diagnostics.patch + silent-sound-volume-log.patch, baseline, game 30261102_0; Kuluu 22d82199 --sound silent; 2026-12-01 survey-c8a2-wq)",
-   "reason": "Reference plays the same se(17+N) cue for <scallN>, <ncall> and <ncallN> in party chat. Kuluu plays none.",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w31/call-sounds-sfx.log (Kuluu 57a2bb7b6) vs the reference sound logs recorded in Bead kuluu-next-zm81.21 (pin 4cb22de, game 30261102_0, survey-c8a2-wq)",
+   "reason": "<scall>, <scallN>, <ncall> and <ncallN> request the same se(17+N) cue as <call>/<callN>, as the recorded reference.",
    "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-zm81.21"
@@ -1076,8 +1076,9 @@
    "bead": "kuluu-next-f6s0.27.70.5",
    "evidence": "docs/instance-content-sparkle-msg828-paired-observations-survey-a0a0-w54-20261204.json (survey-a0a0-w54; local lock server slot 2, MacBookPro; pin 4cb22de1 baseline, game 30261102_0; synthetic provider, not LSB-produced behaviour)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints the literal \"<category> attribute increased to 8.\" (0x7F 0xB7 not decoded, value taken from the first parameter). Reference text not observable here: see the crash row. Decode rule in docs/sysmes-7f-b7-research-20261202.md."
+   "reason_class": "intentional",
+   "reason": "The reference has no text here: it crashes on the unloaded category table. Kuluu always loads ROM/384/121.DAT and prints 'Max HP attribute increased to 4.'.",
+   "intent": "reference-defect"
   },
   {
    "family": "chat",
@@ -1234,11 +1235,11 @@
   {
    "family": "chat",
    "scenario": "Basic message 828 with fp_cat2 open (messageBasic(828, 8, 4)): 'Max HP attribute increased to 4.' (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.70.5",
-   "evidence": "docs/survey-131d-w109-lock-trials-20261205.json (survey-131d-w109, local slot 3)",
+   "evidence": "artifacts/implement-b978-w31/828/k-828_kuluu.png (Kuluu d1040f47d, shared server !exec messageBasic) vs docs/survey-131d-w109-lock-trials-20261205.json reference text",
    "reason_class": "needs-fix",
-   "reason": "Reference prints 'Max HP attribute increased to 4.' (parameter 0 category id, parameter 1 level). Kuluu prints '<category> attribute increased to 8.' (0x7F 0xB7 undecoded, level taken from parameter 0). Decode rule in docs/sysmes-7f-b7-research-20261202.md.",
+   "reason": "Kuluu prints 'Max HP attribute increased to 4.' and 'Combat Skills attribute increased to 3.'; an out-of-range category prints no line.",
    "identity": "november"
   },
   {
@@ -1270,11 +1271,11 @@
   {
    "family": "chat",
    "scenario": "Interaction pair: chat line opened over an event choice menu sends a real say line (Enter sends, choice stays)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.39",
-   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.5 trial A. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
+   "evidence": "artifacts/implement-b978-w31/say/sline_kuluu.png, after_kuluu.png, kuluu-chat-final.json, partner-say.log (Kuluu build be5d8d848 plus this branch) vs docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.5 A",
    "identity": "november",
-   "reason": "Explorer Moogle choice menu. Reference: '/' then 's hello' opens the Say line over the menu, Enter sends 'Shadecheck : hello' (mode 1) and the choice stays. Kuluu: keys consumed, the first Enter picks Nowhere and ends the event, no say line. Same defect as kuluu-next-f6s0.72.13.",
+   "reason": "'/' then 's hello' opens the Say line over the choice menu; Enter prints 'Surveyfivn : hello' (mode 1), the partner receives it, and the choice menu stays.",
    "reason_class": "needs-fix"
   },
   {
