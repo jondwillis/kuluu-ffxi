@@ -714,12 +714,11 @@
   {
    "family": "content",
    "scenario": "Rendezvous Point events 779-781 (zero params): 'Call for Feliz?' prompt and silent event",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.60",
-   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-rp-02.png, artifacts/synthetic-provider-ww/ref-rp-780-1.png .. ref-rp-780-7.png, artifacts/synthetic-provider-ww/ref-rp-781-6.png, artifacts/synthetic-provider-ww/nat-rp-00.png .. nat-rp-02.png, artifacts/synthetic-provider-ww/nat-rp-780-a.png .. nat-rp-780-c.png, artifacts/synthetic-provider-ww/nat-rp-781-a.png .. nat-rp-781-c.png",
-   "reason": "synthetic provider (not LSB-produced behaviour): fixture rendezvous-point-talk-779-781, Northern San d'Oria actor 17723650. Reference event 779 shows 'Call for Feliz?' Yes. / Not now.; 780 shows nothing and ends after about 2 s; 781 shows a menu. Kuluu 779 shows nothing and ends after about 4 s (ScriptEnded); 780 shows the Call for Feliz menu; 781 matches. Event ids read from reference 0x032 offset 0x0C.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-1462-w31/frames/t1_ref.png, artifacts/implement-1462-w31/frames/t1_kuluu.png, artifacts/implement-1462-w31/frames/t2_ref.png, artifacts/implement-1462-w31/frames/t2_kuluu.png, artifacts/implement-1462-w31/frames/t8_ref.png, artifacts/implement-1462-w31/frames/t8_kuluu.png, artifacts/implement-1462-w31/tap2.json, docs/trial-goldens/rendezvous-780-call-menu-yxn4-60.json",
+   "reason": "Fresh pair: events 779, 780 and 781 each open 'Call for Feliz?' Yes./Not now. with default Not now. in both clients (reference 0x032 event ids 779, 780, 781). No silent event occurred in either. The synthetic provider drives these events; not LSB-produced behaviour. reference 4cb22de1 baseline, game 30261102_0; Kuluu w22 build 12ade8fea (exe sha256 e5702372484556248...), baseline profile; local server slot 0 (--why inject, image 3177d4f6), chars Surveysevr/Surveysevn, 2026-12-22 implement-1462-w31",
+   "identity": "november"
   },
   {
    "family": "content",

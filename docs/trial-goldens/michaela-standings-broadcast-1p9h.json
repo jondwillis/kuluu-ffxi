@@ -1,0 +1,24 @@
+{
+ "name": "michaela-standings-broadcast-1p9h",
+ "specs": [
+  {
+   "name": "standings",
+   "path": "chat",
+   "contains": "Current Standings"
+  },
+  {
+   "name": "heading",
+   "path": "chat",
+   "contains": "latest team standings"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797949561,
+ "ref": {
+  "standings": true,
+  "heading": true
+ },
+ "ref_missing": []
+}

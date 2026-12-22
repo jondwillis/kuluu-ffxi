@@ -158,58 +158,62 @@ pub fn spawn_weather_icon_as_child(p: &mut ChildSpawnerCommands) {
                 bevy::picking::Pickable::IGNORE,
             ))
             .with_children(|cell| {
-                cell.spawn(part(
-                    slot,
-                    WeatherGlyph::Orb,
-                    Node {
-                        border_radius: BorderRadius::MAX,
-                        ..frac(0.08, 0.08, 0.84, 0.84)
-                    },
-                    0.0,
-                ));
-                // A rounded square turned so its square corner points up.
-                cell.spawn(part(
-                    slot,
-                    WeatherGlyph::Drop,
-                    Node {
-                        border_radius: BorderRadius {
-                            top_left: pt(0.0).into(),
-                            top_right: Val::Percent(50.0).into(),
-                            bottom_right: Val::Percent(50.0).into(),
-                            bottom_left: Val::Percent(50.0).into(),
-                        },
-                        ..frac(0.22, 0.32, 0.56, 0.56)
-                    },
-                    45.0,
-                ));
-                // A square turned on its corner.
-                cell.spawn(part(
-                    slot,
-                    WeatherGlyph::Gem,
-                    frac(0.22, 0.22, 0.56, 0.56),
-                    45.0,
-                ));
-                cell.spawn(part(
-                    slot,
-                    WeatherGlyph::Bolt,
-                    frac(0.46, 0.04, 0.24, 0.52),
-                    28.0,
-                ));
-                cell.spawn(part(
-                    slot,
-                    WeatherGlyph::Bolt,
-                    frac(0.30, 0.44, 0.24, 0.52),
-                    28.0,
-                ));
-                cell.spawn(part(
-                    slot,
-                    WeatherGlyph::Bolt,
-                    frac(0.26, 0.42, 0.50, 0.14),
-                    0.0,
-                ));
+                for (glyph, node, rotate) in glyph_parts() {
+                    cell.spawn(part(slot, glyph, node, rotate));
+                }
             });
         }
     });
+}
+
+/// The parts of every glyph, each placed in fractions of its square cell.
+fn glyph_parts() -> [(WeatherGlyph, Node, f32); 6] {
+    [
+        (
+            WeatherGlyph::Orb,
+            Node {
+                border_radius: BorderRadius::MAX,
+                ..frac(0.08, 0.08, 0.84, 0.84)
+            },
+            0.0,
+        ),
+        // A rounded square turned so its square corner points up.
+        (
+            WeatherGlyph::Drop,
+            Node {
+                border_radius: BorderRadius {
+                    top_left: pt(0.0).into(),
+                    top_right: Val::Percent(50.0).into(),
+                    bottom_right: Val::Percent(50.0).into(),
+                    bottom_left: Val::Percent(50.0).into(),
+                },
+                ..frac(0.22, 0.32, 0.56, 0.56)
+            },
+            45.0,
+        ),
+        // A square turned on its corner.
+        (WeatherGlyph::Gem, frac(0.22, 0.22, 0.56, 0.56), 45.0),
+        (WeatherGlyph::Bolt, frac(0.46, 0.04, 0.24, 0.52), 28.0),
+        (WeatherGlyph::Bolt, frac(0.30, 0.44, 0.24, 0.52), 28.0),
+        (WeatherGlyph::Bolt, frac(0.26, 0.42, 0.50, 0.14), 0.0),
+    ]
+}
+
+/// Spawns one element's icon, filling the square cell it is spawned into.
+pub(crate) fn spawn_element_icon(cell: &mut ChildSpawnerCommands, element: WeatherElement) {
+    for (glyph, node, rotate) in glyph_parts() {
+        if glyph == element.glyph() {
+            cell.spawn((
+                Node {
+                    position_type: PositionType::Absolute,
+                    ..node
+                },
+                BackgroundColor(element.color()),
+                UiTransform::from_rotation(Rot2::degrees(rotate)),
+                bevy::picking::Pickable::IGNORE,
+            ));
+        }
+    }
 }
 
 pub fn update_weather_icon(

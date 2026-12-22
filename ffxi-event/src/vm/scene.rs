@@ -871,7 +871,8 @@ impl EventVm {
                     self.scene_actions.extend(vm.take_scene_actions());
                     self.message_publications
                         .extend(vm.take_message_publications());
-                    self.param_len = vm.param_len;
+                    // Tasks share the parameter store, and a task that wrote none has length 0.
+                    self.param_len = self.param_len.max(vm.param_len);
                     if let Some(scene) = &mut self.scene {
                         scene.controls_position |= vm.controls_player_position();
                     }

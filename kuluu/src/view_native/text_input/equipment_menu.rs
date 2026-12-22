@@ -190,6 +190,12 @@ pub(super) fn confirm_equipment(stack: &mut MenuStack, submit: &mut EquipmentSub
         }
         // Slot-first confirmations return to the grid on submission,
         // including rejected attempts.
+        // A row the job or level cannot equip keeps the list and submits
+        // nothing (kuluu-next-da43).
+        Some(DynamicMenuAction::EquipItem { item_no, .. })
+            if ffxi_vocab::equip_info::lookup(item_no).is_some_and(|info| {
+                !kuluu_render::hud::menu::equipment_job_fits(&submit.scene_state.snapshot, &info)
+            }) => {}
         Some(action @ DynamicMenuAction::EquipItem { equip_slot, .. })
             if kind == MenuKind::EquipSlot(equip_slot) =>
         {
@@ -203,4 +209,47 @@ pub(super) fn confirm_equipment(stack: &mut MenuStack, submit: &mut EquipmentSub
         }
     }
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Confirm on a greyed row keeps the list open and sends nothing
+    /// (reference observation, kuluu-next-da43).
+    #[test]
+    fn confirm_on_an_unequippable_row_keeps_the_list_and_sends_nothing() {
+        let mut scene_state = SceneState::default();
+        scene_state.snapshot.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+            main_job: 1,
+            main_level: 21,
+            sub_job: 3,
+            sub_level: 10,
+        });
+        let mut dynamic = DynamicMenu::default();
+        dynamic.rows = vec![kuluu_render::hud::menu::DynamicMenuRow {
+            label: "Condemners".to_string(),
+            action: DynamicMenuAction::EquipItem {
+                container: 0,
+                container_index: 1,
+                equip_slot: 0,
+                item_no: 20505,
+            },
+        }];
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel(4);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::EquipSlot(0));
+        stack.current_mut().unwrap().cursor = 1;
+        let mut submit = EquipmentSubmit {
+            dynamic: &dynamic,
+            scene_state: &mut scene_state,
+            cmd_tx: &cmd_tx,
+            target_id: None,
+            item_boundary: None,
+        };
+
+        assert!(confirm_equipment(&mut stack, &mut submit));
+        assert_eq!(stack.current().unwrap().kind, MenuKind::EquipSlot(0));
+        assert!(cmd_rx.try_recv().is_err());
+    }
 }

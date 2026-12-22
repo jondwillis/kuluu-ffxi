@@ -3741,10 +3741,10 @@
    "status": "different",
    "identity": "november",
    "reason_class": "needs-fix",
-   "evidence": "docs/weather-flare-transition-paired-implement-b978-w34-20261222.json; artifacts/implement-b978-w34/fx_clouds",
+   "evidence": "docs/weather-flare-transition-paired-implement-b978-w34-20261222.json; artifacts/implement-b978-w34/s175_fade, s175_fade2",
    "scenario": "Sun fade after a weather change to clouds (Selbina dock, clear to !setweather 2, matched look-rot 138)",
-   "bead": "kuluu-next-fk50.175",
-   "reason": "Paired 2026-12-22 (implement-b978-w34), lens-flare crossfade build. The fade now matches: rays persist in both past 9 s and the sun window is within 8 levels up to 14 s. From 20 s Kuluu is 25 to 49 levels brighter around the sun, which is the settled weather 2 difference (kuluu-next-fk50.175), present before the fade change too."
+   "bead": "kuluu-next-67jg",
+   "reason": "Paired 2026-12-22 (implement-b978-w34) after the sun draws under the canopy (kuluu-next-fk50.175). Settled weather 2 is within 13 levels at 16:25 and the sun window is within 9 up to 45 s of the fade. From 60 s the reference keeps darkening and Kuluu does not: the sun window is 20 to 31 levels brighter in two runs (limit 15), while the whole upper sky stays within 12."
   },
   {
    "family": "world-render",
@@ -7631,16 +7631,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family promathia (Promathia_5106 model 2466): model, idle, melee and death (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w199 2026-12-06 | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json",
-   "reason": "Re-check 2026-12-22 (implement-b978-w32): the earlier model, effect and clip differences are gone. The reference draws a ground shadow under this mob and Kuluu draws none (kuluu-next-w7r7.131; frames artifacts/implement-b978-w32/frames/h2466_ref.jpg and _kuluu.jpg).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.131"
-   ]
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json | artifacts/implement-1462/shadow19/2466_near_ref.png and 2466_near_kuluu.png (Kuluu 2f89edce1) | docs/monster-family-empyreal-paradox-paired-observations-20261206-survey-131d-w199.json | docs/monster-family-retrial-implement-b978-w32-20261222.json",
+   "reason": "The ground shadow, the last open difference, now matches at idle: width 195 px against 186 px, darkest ground ratio 0.34 against 0.35. Melee, motion and effects were not rerun; they rest on the earlier paired records cited, whose frames are on the laptop host. Today the model stood in Cirdas Caverns, not Empyreal Paradox; its rings bob over the same range in both clients."
   },
   {
    "family": "world-render",
@@ -9651,10 +9647,9 @@
    "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family maou (model 1427) (group 362): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/synmob-retrial-implement-b978-w22-20261222.json | artifacts/implement-b978-w22/w7r7.125/I1427, E1427_*.json",
-   "reason": "Paired on Kuluu e8bfbe25f: idle, engaged with server melee lines, and disengaged; frames and motion traces agree. One difference: the reference draws a ground shadow under the mob and Kuluu draws none (kuluu-next-w7r7.131).",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json | artifacts/implement-1462/shadow19/1427_near_ref.png and 1427_near_kuluu.png (Kuluu 2f89edce1) | docs/synmob-retrial-implement-b978-w22-20261222.json",
+   "reason": "The ground shadow, the last open difference, now matches at idle: width 27 px against 27 px, darkest ground ratio 0.33 against 0.39. Melee, motion and effects were not rerun; they rest on the earlier paired records cited, whose frames are on the laptop host."
   },
   {
    "family": "world-render",
@@ -10192,10 +10187,9 @@
    "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family komo (model 2343) (group 569): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/synmob-retrial-implement-b978-w22-20261222.json | artifacts/implement-b978-w22/w7r7.125/I2343, E2343_*.json",
-   "reason": "Paired on Kuluu e8bfbe25f: idle, engaged with server melee lines, and disengaged; frames and motion traces agree. One difference: the reference draws a ground shadow under the mob and Kuluu draws none (kuluu-next-w7r7.131).",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json | artifacts/implement-1462/shadow19/2343_near_ref.png and 2343_near_kuluu.png (Kuluu 2f89edce1) | docs/synmob-retrial-implement-b978-w22-20261222.json",
+   "reason": "The ground shadow, the last open difference, now matches at idle: width 35 px against 34 px, darkest ground ratio 0.45 against 0.46. Melee, motion and effects were not rerun; they rest on the earlier paired records cited, whose frames are on the laptop host."
   },
   {
    "family": "world-render",
@@ -12097,10 +12091,9 @@
    "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family adam (model 2925) (group 746): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/synmob-retrial-implement-b978-w22-20261222.json | artifacts/implement-b978-w22/w7r7.125/I2925, E2925_*.json",
-   "reason": "Paired on Kuluu e8bfbe25f: idle, engaged with server melee lines, and disengaged; frames and motion traces agree. A return walk showed a short run0 in Kuluu only, and a later reference return showed run0 too. One difference: the reference draws a ground shadow under the mob and Kuluu draws none (kuluu-next-w7r7.131).",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json | artifacts/implement-1462/shadow19/2925_near_ref.png and 2925_near_kuluu.png (Kuluu 2f89edce1) | docs/synmob-retrial-implement-b978-w22-20261222.json",
+   "reason": "The ground shadow, the last open difference, now matches at idle: width 51 px against 51 px, darkest ground ratio 0.37 against 0.36. Melee, motion and effects were not rerun; they rest on the earlier paired records cited, whose frames are on the laptop host."
   },
   {
    "family": "world-render",
@@ -12162,10 +12155,9 @@
    "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family head (model 1519) (group 387): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/synmob-retrial-implement-b978-w22-20261222.json | artifacts/implement-b978-w22/w7r7.125/I1519, E1519_*.json",
-   "reason": "Paired on Kuluu e8bfbe25f: idle, engaged with server melee lines, and disengaged; frames and motion traces agree. One difference: the reference draws a ground shadow under the mob and Kuluu draws none (kuluu-next-w7r7.131).",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json | artifacts/implement-1462/shadow19/1519_near_ref.png and 1519_near_kuluu.png (Kuluu 2f89edce1) | docs/synmob-retrial-implement-b978-w22-20261222.json",
+   "reason": "The ground shadow, the last open difference, now matches at idle: width 57 px against 54 px, darkest ground ratio 0.34 against 0.35. Melee, motion and effects were not rerun; they rest on the earlier paired records cited, whose frames are on the laptop host."
   },
   {
    "family": "world-render",
@@ -13037,13 +13029,9 @@
    "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family douz (model 2336) (group 564): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/actor-battle-transition-routines-implement-b978-w22-20261222.json | artifacts/implement-b978-w22/w7r7.123/fixed/fx.jpg",
-   "reason": "Paired with the battle routine fix: fresh idle, engaged clips and disengaged frames agree, red eyes and base ring included. One difference: the reference draws a ground shadow under the mob and Kuluu draws none (kuluu-next-w7r7.131).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.131"
-   ]
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/2336_a_ref.png and artifacts/implement-1462-w25/live3/2336_a_kuluu.png | docs/actor-battle-transition-routines-implement-b978-w22-20261222.json",
+   "reason": "The ground shadow, the last open difference, now matches at idle: stored reference frame against a Kuluu frame at the same place and focal 422. Melee, motion and effects were not rerun; they rest on the earlier paired records cited, whose frames are on the laptop host."
   },
   {
    "family": "world-render",
@@ -14941,10 +14929,9 @@
    "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family choc (model 86) (group 55): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/synmob-retrial-implement-b978-w22-20261222.json | artifacts/implement-b978-w22/w7r7.125/I86, E86_*.json",
-   "reason": "Paired on Kuluu e8bfbe25f: idle, engaged with server melee lines, and disengaged; frames and motion traces agree. A return walk showed a short run0 in Kuluu only, and a later reference return showed run0 too. One difference: the reference draws a ground shadow under the mob and Kuluu draws none (kuluu-next-w7r7.131).",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json | artifacts/implement-1462/shadow19/86_near_ref.png and 86_near_kuluu.png (Kuluu 2f89edce1) | docs/synmob-retrial-implement-b978-w22-20261222.json",
+   "reason": "The ground shadow, the last open difference, now matches at idle: width 60 px against 63 px, darkest ground ratio 0.38 against 0.38. Melee, motion and effects were not rerun; they rest on the earlier paired records cited, whose frames are on the laptop host."
   },
   {
    "family": "world-render",
@@ -15757,6 +15744,16 @@
    "needs": [
     "kuluu-next-w7r7.44"
    ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family huf (model 229) (group 90): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 229, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
+   "reason_class": null
   }
  ]
 }

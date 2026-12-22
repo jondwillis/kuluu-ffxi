@@ -715,6 +715,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         fishing::FishingInputPlugin,
     ));
     app.add_plugins((
+        map_marker_request::MapMarkerRequestPlugin,
         text_input::CheckBazaarInputPlugin,
         focus_target::FocusTargetPlugin,
         target_selection::TargetSelectionPlugin,

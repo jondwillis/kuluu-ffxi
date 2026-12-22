@@ -346,7 +346,6 @@ impl Plugin for CommandFeedbackPlugin {
         // The no-map line prints through this presenter, so it joins it.
         app.add_plugins((
             super::map_ownership_notice::MapOwnershipNoticePlugin,
-            super::map_marker_request::MapMarkerRequestPlugin,
             super::conquest_area_notice::ConquestAreaNoticePlugin,
         ))
         .add_message::<CommandFeedbackEmitted>()

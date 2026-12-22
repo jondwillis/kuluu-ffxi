@@ -1,7 +1,7 @@
 use super::*;
 use crate::vm::{
-    OP_END, OP_EXECEND, OP_GET_STORE, OP_JUMP, OP_MESSAGE, OP_MESWAIT, OP_RETURN, OP_SENDTAG,
-    OP_SLEEP, OP_WAIT, OP_YIELD_FOREVER,
+    OP_END, OP_EXECEND, OP_GET_STORE, OP_JUMP, OP_MESSAGE, OP_MESWAIT, OP_QUERY, OP_QUERYWAIT,
+    OP_RETURN, OP_SENDTAG, OP_SLEEP, OP_WAIT, OP_YIELD_FOREVER,
 };
 use ffxi_dat::event_dat::EVENT_ID_WILDCARD;
 
@@ -418,4 +418,41 @@ fn wildcard_ordinal_and_end_context_survive_until_scope_disposal() {
     drop(scheduler);
     drop(vm);
     assert!(weak.upgrade().is_none());
+}
+
+/// The Purequane fare query (docs/trial-goldens/port-jeuno-purequane-fare-query-yxn4-32.json):
+/// the event writes the fare to parameter 7 before a message, and the query after the wait
+/// still shows it although another owner, which wrote no parameter, runs in every pass.
+#[test]
+fn another_running_participant_keeps_the_roots_message_parameters() {
+    const FARE: u32 = 200;
+    let query_after_wait = [
+        &[OP_GET_STORE, 0x09, 0x10, 0, 0x80][..],
+        &[OP_MESSAGE, 1, 0x80, OP_MESWAIT],
+        &[OP_QUERY, 1, 0x80, 1, 0x80, 0, 0, OP_QUERYWAIT, OP_END],
+    ]
+    .concat();
+    let root = participant(ROOT, &[OP_END], &query_after_wait, vec![FARE, 0]);
+    let other = participant(OTHER, &[OP_END], &[OP_YIELD_FOREVER], vec![]);
+    let mut vm = controller(root, vec![other.clone()], 7);
+    vm.spawn_owner(&other, 1);
+    let mut messages = Vec::new();
+    let mut query = None;
+    for _ in 0..8 {
+        if let StepResult::AwaitChoice(choice) = vm.step() {
+            query = Some(choice.params);
+            break;
+        }
+        messages.extend(
+            vm.take_message_publications()
+                .into_iter()
+                .map(|message| message.params),
+        );
+        if vm.frame_displayed() {
+            vm.dismiss_message();
+        }
+    }
+    let shown = vec![0, 0, 0, 0, 0, 0, 0, FARE as i32];
+    assert_eq!(messages, std::slice::from_ref(&shown));
+    assert_eq!(query, Some(shown));
 }
