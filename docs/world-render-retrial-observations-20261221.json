@@ -1,0 +1,45 @@
+{
+  "beads": ["kuluu-next-fk50.113", "kuluu-next-w7r7.116", "kuluu-next-fk50.31.6"],
+  "date": "2026-12-21",
+  "actor": "implement-1462-w3",
+  "runsheet": "docs/world-render-retrial-runsheet-20261222.md",
+  "identities": {
+    "kuluu": "target/debug/kuluu built at main 12f806bd5, sha256 prefix a21ebb11add18c98, --timing (30 FPS), baseline profile",
+    "reference_rows_1_2": "xi-on-anything 4cb22de1 baseline, game 30261102_0, --timing (30 FPS), unmodified app",
+    "reference_row_3": "labelled local modification: /Volumes/Kuluu/src/xi-ref-fog draw-log build (launch stamp c99668e; draw-log patches only, cap_draw), --timing, shared LSB server"
+  },
+  "deviations": "30 FPS on both clients, not the runsheet 60. burst_capture at --fps 30. Census by a PINS alias wrapper (c99668e has no address table).",
+  "row1_look_change": {
+    "provider": "local lock slot 0, synthetic provider, not LSB-produced behaviour; Bastok Markets, pose of the runsheet",
+    "packet_on_arrival": "reference xi.packets.last(false,0x0E): SendFlg byte 0x0A = 01, byte 0x0B = 20, u16 0x32 = 1534 or 2712, UniqueNo 17740776. The stored row text is correct.",
+    "captures": "fk50-113b/B (1534 to 2712, warm), C (2712 to 1534, warm), D (1534 to 2712, warm); fk50-113/A (2712 to 1534, first load; Kuluu side only 10 fps)",
+    "reference_absent_s": {"A_cold": 0.90, "B": 0.03, "C": 0.03, "D": 0.03},
+    "kuluu_absent_s": {"B": 0.80, "D": 0.81},
+    "reference_fade_s": {"A": 0.50, "B": 0.53, "C": 0.53, "D": 0.50},
+    "kuluu_fade_s": {"B": 0.28, "D": 0.47},
+    "reference_nameplate": "gone only in the one absent frame on warm changes; same screen height before and after",
+    "kuluu_nameplate": "hidden for the absent phase; returns partway into the fade; sits about 16 px lower above model 2712 than the reference plate",
+    "shimmer": "neither client: blue minus red rises monotonically from the empty-background value (ref -0.013 to -0.042, Kuluu -0.013 to -0.036). No cyan rise at full scale.",
+    "not_scored": "hold time: the send-to-arrival latency differs per client (Kuluu first change 2.2 to 2.8 s after the send, C later than 4 s), so send offsets do not compare holds",
+    "result": "different: the reference absent time is model load time (0.90 s first load, one frame after); Kuluu uses a fixed 0.8 s"
+  },
+  "row2_selh_3094": {
+    "provider": "local lock slot 0, synmob 3094 zone 270, synthetic provider, not LSB-produced behaviour",
+    "phase1_btl0_loop_period_s": {"reference_median": 2.160, "kuluu_median": 2.319, "samples": 17, "extent_frames": 19, "ratio": 0.93},
+    "phase2_at00_start_to_btl0_s": {"reference_median": 2.667, "kuluu_median": 2.579, "samples": 10, "extent_frames": 39, "ratio": 0.97},
+    "phase2_btl0_segment_s": {"reference_median": 1.362, "kuluu_median": 1.427, "samples": 10, "ratio": 0.95},
+    "stored_5_14_s": "not a loop period: the loop is 19 frames, 2.16 s",
+    "phase3_death": "setHP 0, two runs. Reference: no clip change; the playing clip continues (btl0 loops until removal at 19.3 s; at00 finishes and holds its last frame until 19.0 s). Kuluu: switches to idl0 0.8 s after the kill and loops it.",
+    "wing_colour": "white-pink and orange on both clients in these frames",
+    "result": "different: death clip order only"
+  },
+  "row3_fan_0x22": {
+    "provider": "shared server, Zeruhn Mines !pos -107.3 -1.32 18.3 172, both characters, focal 242 both (preflight --match-focal), Kuluu camera pitch 0.45 distance 4.0",
+    "casts": "4 per effect per client, both characters casting at once; reference draw-log frames about 1 per second",
+    "aquaveil": {"fans_per_frame_median_max": {"ref": [5, 10], "kuluu": [5, 10]}, "copy_width_px_median": {"ref": 103.5, "kuluu": 102.2}, "offset_px_median_abs": {"ref": [4.6, 4.4], "kuluu": [4.4, 4.2]}, "first_fan_s": {"ref": [3.1, 4.3], "kuluu": [3.3, 3.6]}, "last_fan_s": {"ref": [9.1, 9.9], "kuluu": [9.5, 9.8]}},
+    "meditate": {"fans_per_frame_median_max": {"ref": [39, 78], "kuluu": [40, 86]}, "copy_width_px_median": {"ref": 109.0, "kuluu": 103.9}, "offset_px_median_abs": {"ref": [4.3, 4.1], "kuluu": [4.2, 3.9]}},
+    "barfira": {"fans_per_frame_max": {"ref": 2, "kuluu": 2}, "reference_copy_widths_px": [260, 250, 221, 253, 216, 234, 194, 248, 230, 221, 260, 260, 230, 221, 211, 238], "reference_copy_width_median": 232, "kuluu_copy_size_px": [252, 239], "kuluu_note": "every live Barfira element in every sample", "median_ratio": 0.92, "ratio_at_age_4_4_5_3_6_3_s": [0.91, 0.875, 0.98], "offset_px_median_abs": {"ref": [5.5, 5.2], "kuluu": [5.3, 5.0]}},
+    "sign_note": "Kuluu displacement_px is NDC-up positive; reference offsets are screen-down positive. Both fans shift up and right.",
+    "result": "Aquaveil and Meditate match. Barfira copy size differs: constant in Kuluu, 194 to 260 px in the reference; below 0.9 at age 5.3 s."
+  }
+}
