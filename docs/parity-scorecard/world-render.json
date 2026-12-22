@@ -9369,8 +9369,8 @@
    "identity": "november",
    "scenario": "Monster family atmo Atomos (model 2325) (group 554): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2325_eng_ref.jpg, m2325_eng_kuluu.jpg, m2325_idle_ref.jpg, m2325_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
-   "reason": "On b098a4606 both clients draw the same dark body at idle and none while engaged. The reference also draws a purple outline glow around the whole body; Kuluu draws none.",
+   "evidence": "artifacts/implement-b978-w22/w7r7.43/at.jpg, rim.jpg | reference baseline game 30261102_0, local synthetic provider",
+   "reason": "On e8bfbe25f the bodies and the purple fog while engaged agree. The reference also draws a purple rim on silhouette edges at idle and after disengage; Kuluu draws none.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.43"
