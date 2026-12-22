@@ -1649,9 +1649,6 @@ pub(super) fn push_debug_chat_line(scene_state: &mut SceneState, text: String) {
     scene_state.push_local_toast(kuluu_render::snapshot::debug_chat_line(text));
 }
 
-/// Adds the player's own sent line to the chat log. The reference follows a
-/// party line sent outside a party with the no-members message
-/// (docs/command-sweep-20261111-b.json).
 /// The short name of the area the player stands in, as a yell prints it.
 fn own_area_short_name(scene_state: &SceneState, slash_writers: &SlashWriters) -> Option<String> {
     let zone = scene_state.snapshot.zone_id?;
@@ -1659,6 +1656,9 @@ fn own_area_short_name(scene_state: &SceneState, slash_writers: &SlashWriters) -
     names.get(zone).map(str::to_owned)
 }
 
+/// Adds the player's own sent line to the chat log. The reference follows a
+/// party line sent outside a party with the no-members message
+/// (docs/command-sweep-20261111-b.json).
 fn echo_sent_chat(
     scene_state: &mut SceneState,
     feedback: &mut MessageWriter<crate::view_native::command_feedback::CommandFeedbackEmitted>,

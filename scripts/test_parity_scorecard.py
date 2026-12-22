@@ -209,5 +209,24 @@ class RankedTests(unittest.TestCase):
         self.assertEqual(SCORECARD['top_counts'](forward, 2), SCORECARD['top_counts'](backward, 2))
 
 
+class StaleTrialTests(unittest.TestCase):
+    LOG = ('\x01ccc3333 Fix lines\x02\x02\nkuluu-session/src/a.rs\n'
+           '\x01bbb2222 Notes for kuluu-next-ab\x02\x02\ndocs/x.md\n'
+           '\x01aaa1111 First pass\x02kuluu-next-ab\x02\nkuluu-render/src/b.rs\n')
+
+    def test_newest_code_commit_reads_trailers_and_skips_docs_only_commits(self):
+        self.assertEqual(SCORECARD['newest_code_commits'](self.LOG), {'kuluu-next-ab': 'aaa1111'})
+
+    def test_a_matched_row_on_a_build_without_the_code_commit_is_stale(self):
+        rows = [row(bead='kuluu-next-ab', evidence='Kuluu commit 1234567 on 2026-12-01'),
+                row(bead='kuluu-next-ab', evidence='Kuluu commit 7654321'),
+                row(bead='kuluu-next-ab', evidence='no build named'),
+                row(bead='kuluu-next-ab', status='different', evidence='Kuluu commit 1234567')]
+        resolve = {'1234567': 'old', '7654321': 'new'}
+        stale = SCORECARD['stale_trials'](rows, {'kuluu-next-ab': 'aaa1111'}, resolve,
+                                          lambda code, build: build == 'new')
+        self.assertEqual([found for found, _ in stale], [rows[0]])
+
+
 if __name__ == '__main__':
     unittest.main()

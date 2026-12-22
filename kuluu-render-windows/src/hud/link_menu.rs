@@ -139,7 +139,8 @@ fn is_player_line(line: &ChatLine) -> bool {
 /// counts back from the newest.
 pub fn speaker_at<'a>(lines: &[&'a ChatLine], cursor: usize) -> Option<&'a str> {
     let line = lines.iter().rev().nth(cursor)?;
-    is_player_line(line).then_some(line.sender.as_str())
+    // A yell's sender carries its area: "Name[SSandOria]".
+    is_player_line(line).then(|| line.sender.split('[').next().unwrap_or_default())
 }
 
 /// The lines the full-screen log lists under tab `tab`, oldest first. The log
@@ -690,5 +691,11 @@ mod tests {
         assert_eq!(speaker_at(&lines, 1), None);
         assert_eq!(speaker_at(&lines, 2), Some("Alpha"));
         assert_eq!(speaker_at(&lines, 3), None);
+    }
+
+    #[test]
+    fn a_yell_line_names_the_speaker_without_the_area() {
+        let yell = line(ChatChannel::Yell, "Daisy[SSandOria]");
+        assert_eq!(speaker_at(&[&yell], 0), Some("Daisy"));
     }
 }
