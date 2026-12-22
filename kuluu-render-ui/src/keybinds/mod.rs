@@ -107,6 +107,8 @@ pub enum Action {
     ChordTargetNpc,
     /// Ctrl or Alt with A: the Attack command.
     ChordAttack,
+    /// Ctrl or Alt with C: the Check command.
+    ChordCheck,
 
     ConfirmAction,
 

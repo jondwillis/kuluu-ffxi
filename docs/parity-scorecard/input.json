@@ -651,22 +651,20 @@
   {
    "family": "input",
    "scenario": "Compact 2: Ctrl+C Check with a monster targeted prints the check lines",
-   "status": "different",
-   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "status": "matched",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json ; artifacts/implement-b978-w9/ctrl-c-mob.png",
    "identity": "november",
-   "reason": "Reference printed 'The Forest Funguar seems too weak to be worthwhile.' and the evasion line. Kuluu printed nothing.",
-   "bead": "kuluu-next-n2df.24",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu re-check 2026-12-21 (implement-b978-w9, commit 906bb2229, shared server, Compact 2) against the stored reference half: a Forest Hare gave the two mode 191 lines, weak and low evasion and defense.",
+   "bead": "kuluu-next-n2df.24"
   },
   {
    "family": "input",
    "scenario": "Compact 2: Ctrl+C Check with another player targeted prints the title line and opens the equipment view",
-   "status": "different",
-   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "status": "matched",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json ; artifacts/implement-b978-w9/ctrl-c-pc.png",
    "identity": "november",
-   "reason": "Reference printed \"Shadenative's title: New Adventurer\" and opened the equipment grid with View Wares. Kuluu printed no title line and opened nothing (the check only reached the other player as \"examines you\").",
-   "bead": "kuluu-next-n2df.24",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu re-check 2026-12-21 (implement-b978-w9, commit 906bb2229, shared server, Compact 2) against the stored reference half: the title line, and the equipment view with level, slot grid and View Wares.",
+   "bead": "kuluu-next-n2df.24"
   },
   {
    "family": "input",

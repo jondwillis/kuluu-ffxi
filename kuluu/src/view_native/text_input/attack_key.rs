@@ -3,15 +3,22 @@
 //! (docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json,
 //! commands-attack-monster; docs/key-assignment-paired-observations-survey-67d9-p18-20261205.json,
 //! commands-attack-key).
+//!
+//! The Check key likewise answers as a typed `/check <t>` does, with the
+//! equipment view for a player
+//! (docs/input-bindings-paired-observations-survey-131d-w286-20261206.json,
+//! ctrl_c_monster and ctrl_c_player).
 
 use bevy::prelude::*;
-use kuluu_render::{SceneState, Target};
+use kuluu_render::hud::check_view::CheckTarget;
+use kuluu_render::{InputMode, SceneState, Target};
+use kuluu_session::state::{AgentCommand, CheckKind};
 use kuluu_snapshot::{EntityKind, ReactorGoal};
 
 use super::engaged_action_menu::EngagedActionMenuOwner;
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use crate::view_native::command_surface::CommandSurface;
-use crate::view_native::engage::{cannot_attack_feedback, AttackKeyPressed};
+use crate::view_native::engage::{cannot_attack_feedback, AttackKeyPressed, CheckKeyPressed};
 use crate::view_native::input::{handle_input_system, CommandTx};
 use crate::view_native::slash_commands::{
     parse_slash_with, SlashCommandRegistry, SlashFacts, SlashOutcome,
@@ -22,13 +29,17 @@ pub(crate) struct AttackKeyPlugin;
 
 impl Plugin for AttackKeyPlugin {
     fn build(&self, app: &mut App) {
-        app.add_message::<AttackKeyPressed>().add_systems(
-            Update,
-            attack_key_system
-                .after(handle_input_system)
-                .before(super::text_input_system)
-                .run_if(on_message::<AttackKeyPressed>),
-        );
+        app.add_message::<AttackKeyPressed>()
+            .add_message::<CheckKeyPressed>()
+            .add_systems(
+                Update,
+                (
+                    attack_key_system.run_if(on_message::<AttackKeyPressed>),
+                    check_key_system.run_if(on_message::<CheckKeyPressed>),
+                )
+                    .after(handle_input_system)
+                    .before(super::text_input_system),
+            );
     }
 }
 
@@ -85,7 +96,7 @@ fn attack_key_system(
     );
     match outcome {
         SlashOutcome::AttackOnCurrentTarget { target_id } => {
-            let engage = kuluu_session::state::AgentCommand::Engage { target_id };
+            let engage = AgentCommand::Engage { target_id };
             if cmd_tx.0.try_send(engage).is_ok() {
                 if let Some(owner) = engaged_menu.as_deref_mut() {
                     owner.arm_slash(&state, target.id, target_id, fishing.is_ready());
@@ -95,6 +106,73 @@ fn attack_key_system(
         SlashOutcome::Command(command) => {
             if let Err(e) = cmd_tx.0.try_send(command) {
                 tracing::warn!("attack key command dropped: {e}");
+            }
+        }
+        SlashOutcome::Feedback(line) => {
+            feedback.write(CommandFeedbackEmitted(line));
+        }
+        _ => {}
+    }
+}
+
+fn check_key_system(
+    mut pressed: MessageReader<CheckKeyPressed>,
+    cmd_tx: Res<CommandTx>,
+    target: Res<Target>,
+    state: Res<SceneState>,
+    registry: Res<SlashCommandRegistry>,
+    surface: Res<CommandSurface>,
+    mut check_target: Option<ResMut<CheckTarget>>,
+    mut mode: ResMut<InputMode>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
+) {
+    pressed.clear();
+    let snapshot = &state.snapshot;
+    let Some(entity) = target
+        .id
+        .and_then(|id| snapshot.entities.iter().find(|e| e.id == id))
+    else {
+        return;
+    };
+    // With a guard targeted the reference printed nothing and opened no window
+    // (docs/key-assignment-paired-observations-survey-67d9-p18-20261205.json,
+    // commands-check-key).
+    if entity.kind == EntityKind::Npc {
+        return;
+    }
+    let outcome = parse_slash_with(
+        "/check <t>",
+        &registry,
+        &surface,
+        &snapshot.entities,
+        snapshot.self_pos.pos,
+        target.id,
+        snapshot.zone_id,
+        snapshot.self_char_id,
+        &snapshot.party,
+        Default::default(),
+        None,
+        snapshot.self_pet_targid,
+        SlashFacts::default(),
+    );
+    match outcome {
+        SlashOutcome::Command(command) => {
+            let opens_view = entity.kind == EntityKind::Pc
+                && matches!(
+                    command,
+                    AgentCommand::CheckTarget {
+                        kind: CheckKind::Check,
+                        ..
+                    }
+                );
+            if let Err(e) = cmd_tx.0.try_send(command) {
+                tracing::warn!("check key command dropped: {e}");
+            } else if let (true, Some(view)) = (opens_view, check_target.as_deref_mut()) {
+                view.open(
+                    entity.id,
+                    kuluu_render::hud::check_view::wares_enabled(snapshot, entity.id),
+                );
+                *mode = InputMode::Check;
             }
         }
         SlashOutcome::Feedback(line) => {
