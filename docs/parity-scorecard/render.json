@@ -4,7 +4,7 @@
    "family": "render",
    "scenario": "Platea Triumphus Waypoint: ring, orb and ground glow",
    "status": "different",
-   "bead": "kuluu-next-fk50.89",
+   "bead": "kuluu-next-dwfc.19",
    "evidence": "docs/zone-projected-footprint-observations-20261222.json; artifacts/implement-b978-w36/projected/waypoint_after.jpg",
    "identity": "november",
    "reason_class": "needs-fix",

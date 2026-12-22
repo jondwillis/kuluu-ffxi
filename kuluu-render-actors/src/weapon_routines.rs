@@ -84,10 +84,15 @@ pub fn hand_routines(bytes: &[u8], hand: WeaponHand) -> Option<HandRoutines> {
     if !has_routine {
         return None;
     }
-    let (schedulers, mut assets, _cameras) =
-        kuluu_render_gfx::action_assets::parse_action_bytes(bytes);
+    let (schedulers, assets, _cameras) = kuluu_render_gfx::action_assets::parse_action_bytes(bytes);
     // Weapon models load on demand, so the client keeps their authored vertex colour bytes.
-    assets.apply_d3m_load_context(kuluu_render_gfx::action_assets::EffectFileLoad::OutsideZoneLoad);
+    #[cfg(not(target_arch = "wasm32"))]
+    let assets = {
+        use kuluu_render_gfx::action_assets::EffectFileLoad;
+        let mut assets = assets;
+        assets.apply_d3m_load_context(EffectFileLoad::OutsideZoneLoad);
+        assets
+    };
     Some(HandRoutines {
         schedulers,
         assets: Arc::new(assets),
