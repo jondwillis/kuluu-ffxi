@@ -610,22 +610,11 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // The fighter's own view (artifacts/parity-survey-20261111/sheets/r6.png,
         // top): the player's hit (20) and a monster's miss on the player (29)
         // are white, a monster's hit on the player (28) is salmon, and the
-        // player's own miss (21) is white. Recovery (31) is unobserved and
-        // keeps the battle colour.
+        // player's own miss (21) is white.
         Some(20 | 21 | 29) => Color::WHITE,
         Some(28) => MONSTER_HIT_ON_PLAYER_COLOR,
-        Some(31) => ACTION_TEXT_COLOR,
-        // A third party's hits and misses (40, 41) were Battle lines and keep
-        // the battle colour; their colour was not observed.
-        // The starts-casting (52) and ability-use (65) lines keep it too.
-        // The player's own starts casting on a monster (50) and weapon-skill
-        // readies (110) draw the same yellow as 52
-        // (docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json).
-        Some(40 | 41 | 50 | 52 | 65 | 110) => ACTION_TEXT_COLOR,
-        // The rows that colour these modes are not known
-        // (docs/font-colors-reference-mode-table-implement-1462-w12-20261222.json),
-        // so their lines keep the battle colour.
-        Some(23 | 56 | 57 | 64 | 67 | 100 | 102 | 104 | 114) => ACTION_TEXT_COLOR,
+        // Another party member's resist line.
+        Some(69) => LOG_TEXT_COLOR,
         // The player's own defeat line: bright glyph samples (255,255,94) to
         // (255,255,105) in the solo melee loop, paler than the battle yellow.
         Some(36) => OWN_DEFEAT_COLOR,
@@ -1689,6 +1678,17 @@ fn lit_over_log(channel: ChatChannel, color: Color) -> Color {
     )
 }
 
+/// The default colour of the Font Colors message row that lists `channel`,
+/// for the log modes with no measured colour.
+fn message_row_default(channel: ChatChannel) -> Option<Color> {
+    use crate::hud::config_submenu::{unclamped_level_color, RowGroup, RowGroupExt};
+    [RowGroup::ForSelf, RowGroup::ForOthers, RowGroup::System]
+        .into_iter()
+        .flat_map(RowGroup::rows)
+        .find(|row| row.channels.contains(&channel))
+        .map(|row| unclamped_level_color(row.initial))
+}
+
 pub fn channel_color(c: ChatChannel) -> Color {
     match c {
         ChatChannel::Say => SAY_TEXT_COLOR,
@@ -1713,9 +1713,9 @@ pub fn channel_color(c: ChatChannel) -> Color {
         ChatChannel::Echo => ECHO_TEXT_COLOR,
         ChatChannel::ServerMessage => SERVER_MESSAGE_TEXT_COLOR,
         ChatChannel::Area => AREA_LINE_TEXT_COLOR,
-        ChatChannel::GameMessage { log_mode } => {
-            game_message_color(log_mode).unwrap_or(LOG_TEXT_COLOR)
-        }
+        ChatChannel::GameMessage { log_mode } => game_message_color(log_mode)
+            .or_else(|| message_row_default(c))
+            .unwrap_or(LOG_TEXT_COLOR),
     }
 }
 
@@ -2545,7 +2545,6 @@ mod tests {
             game_message_color(Some(28)),
             Some(MONSTER_HIT_ON_PLAYER_COLOR)
         );
-        assert_eq!(game_message_color(Some(31)), Some(ACTION_TEXT_COLOR));
         assert_eq!(game_message_color(Some(36)), Some(OWN_DEFEAT_COLOR));
         assert_eq!(
             game_message_color(Some(kuluu_snapshot::OWN_DEATH_LOG_MODE)),
@@ -4715,8 +4714,19 @@ mod tests {
         };
         assert_eq!(resist(59), Color::WHITE);
         assert_eq!(resist(69), LOG_TEXT_COLOR);
-        for mode in [23, 56, 57, 64, 67, 100, 102, 104, 114] {
-            assert_eq!(resist(mode), ACTION_TEXT_COLOR, "{mode}");
+        // A mode with no measured colour takes its row's default levels.
+        for (mode, levels) in [
+            (23, [36, 48, 60]),
+            (31, [24, 36, 48]),
+            (65, [32, 32, 32]),
+            (110, [32, 32, 4]),
+            (114, [28, 28, 28]),
+        ] {
+            assert_eq!(
+                resist(mode),
+                crate::hud::config_submenu::unclamped_level_color(levels),
+                "{mode}"
+            );
         }
         // The event overlap warning (mode 191) draws white like event dialogue.
         assert_eq!(

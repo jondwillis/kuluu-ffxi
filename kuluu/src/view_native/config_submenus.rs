@@ -129,12 +129,7 @@ pub(super) fn chat_log_settings(values: &ConfigFieldValues) -> ChatLogSettings {
             let routed: Vec<_> = RowGroup::ALL
                 .into_iter()
                 .flat_map(shown)
-                .flat_map(|row| {
-                    row.channels
-                        .iter()
-                        .copied()
-                        .chain(row.log_modes.iter().copied())
-                })
+                .flat_map(|row| row.channels.iter().copied())
                 .collect();
             LogRoute::new(
                 |channel| routed.contains(&channel),
