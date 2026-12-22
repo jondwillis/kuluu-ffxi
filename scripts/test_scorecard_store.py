@@ -42,6 +42,41 @@ class ScorecardStoreTest(unittest.TestCase):
             self.assertIn('big.2.json', names)
             self.assertEqual([r['scenario'] for r in store.load(target)['rows']], [str(n) for n in range(10)])
 
+    def test_rows_stay_in_their_part_until_it_is_too_large(self):
+        doc = {'rows': [row('big', str(n), 400) for n in range(6)]}
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / 'sc'
+
+            def save():
+                return store.save(doc, target, split_bytes=1300, keep_bytes=1900)
+
+            def parts():
+                return [[r['scenario'] for r in json.loads((target / name).read_text(encoding='utf-8'))['rows']]
+                        for name in sorted((p.name for p in target.glob('big*.json')), key=store.family_of)]
+
+            save()
+            before = parts()
+            self.assertEqual(before, [['0', '1'], ['2', '3'], ['4', '5']])
+            doc['rows'][0]['evidence'] = 'x' * 900
+            self.assertEqual(save(), ['big.json'])
+            self.assertEqual(parts(), before)
+            doc['rows'][0]['evidence'] = 'x'
+            self.assertEqual(save(), ['big.json'])
+            self.assertEqual(parts(), before)
+
+            doc['rows'].append(row('big', 'new', 400))
+            self.assertEqual(save(), ['big.4.json'])
+
+            conflicted = (target / 'big.2.json').read_text(encoding='utf-8')
+            (target / 'big.2.json').write_text('<<<<<<< ours\n' + conflicted, encoding='utf-8')
+            self.assertEqual(save(), ['big.2.json'])
+            self.assertEqual(parts(), before + [['new']])
+
+            doc['rows'][0]['evidence'] = 'x' * 1900
+            save()
+            self.assertEqual([r['scenario'] for r in store.load(target)['rows']],
+                             ['0', '1', '2', '3', '4', '5', 'new'])
+
     def test_family_names_survive_file_names(self):
         self.assertEqual(store.family_of(store.shard_file('a b/c.d', 3)), ('a b/c.d', 3))
         self.assertIsNone(store.family_of('_meta.json'))

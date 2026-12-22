@@ -28,6 +28,9 @@ LEGACY_FILE = 'docs/parity-scorecard.json'
 META_NAME = '_meta.json'
 # A family shard that would pass this size starts the next part. hub_push.py limits files to 2 MB.
 SPLIT_BYTES = 1_500_000
+# Rows stay in their part until it would pass this size, so a small edit does not move a row to another part.
+KEEP_BYTES = 1_900_000
+_SCENARIO = re.compile(r'^\s*"scenario": (".*"),?$', re.MULTILINE)
 _PART = re.compile(r'^(?P<family>.+?)(?:\.(?P<part>[0-9]+))?\.json$')
 
 
@@ -107,8 +110,35 @@ def split_parts(rows, split_bytes):
     return parts + [current]
 
 
-def save(doc, path=None, root=None, split_bytes=SPLIT_BYTES):
+def keep_parts(rows, current, split_bytes, keep_bytes):
+    """Split rows as `current` (one list of scenarios per part) does, or return None when that is not possible.
+
+    A new row follows the row before it. A row added after a last part of split_bytes starts the next part.
+    Return None when a part passes keep_bytes, or when the kept split would change the row order.
+    """
+    home = {scenario: number for number, part in enumerate(current) for scenario in part}
+    parts, sizes = [[]], [0]
+    for row in rows:
+        cost = len(dumps(row).encode('utf-8'))
+        number = home.get(row['scenario'])
+        if number is None:
+            full = len(parts) >= len(current) and sizes[-1] + cost > split_bytes and parts[-1]
+            number = len(parts) if full else len(parts) - 1
+        if number < len(parts) - 1:
+            return None
+        while len(parts) <= number:
+            if not parts[-1]:
+                return None
+            parts.append([])
+            sizes.append(0)
+        parts[number].append(row)
+        sizes[number] += cost
+    return parts if max(sizes) <= keep_bytes else None
+
+
+def save(doc, path=None, root=None, split_bytes=SPLIT_BYTES, keep_bytes=None):
     """Write the document as shards. Return the names of files written or removed."""
+    keep_bytes = keep_bytes or split_bytes * KEEP_BYTES // SPLIT_BYTES
     root, path = _resolve(path, root)
     path.mkdir(parents=True, exist_ok=True)
     families = {}
@@ -116,7 +146,8 @@ def save(doc, path=None, root=None, split_bytes=SPLIT_BYTES):
         families.setdefault(row['family'], []).append(row)
     wanted = {META_NAME: dumps({key: value for key, value in doc.items() if key != 'rows'})}
     for family, rows in families.items():
-        for number, part in enumerate(split_parts(rows, split_bytes), 1):
+        parts = keep_parts(rows, _parts_on_disk(path, family), split_bytes, keep_bytes)
+        for number, part in enumerate(parts or split_parts(rows, split_bytes), 1):
             wanted[shard_file(family, number)] = dumps({'rows': part})
     changed = []
     for name, text in wanted.items():
@@ -129,6 +160,14 @@ def save(doc, path=None, root=None, split_bytes=SPLIT_BYTES):
             stale.unlink()
             changed.append(stale.name)
     return changed
+
+
+def _parts_on_disk(path, family):
+    """Return the scenarios in each part file of a family. This also reads a file with Git conflict markers."""
+    parts = []
+    while (target := path / shard_file(family, len(parts) + 1)).exists():
+        parts.append([json.loads(text) for text in _SCENARIO.findall(target.read_text(encoding='utf-8'))])
+    return parts
 
 
 def _key(row):
