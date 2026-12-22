@@ -29,7 +29,7 @@ fn view(allegiance: u8, conflict: &SelfConflict) -> Option<ConflictView> {
 #[test]
 fn a_nation_match_shows_only_the_three_nations() {
     let conflict = scoreboard_fixture();
-    for allegiance in [0, 1, 5, 6, 0x28, 0x2B, 0x63, 0x64] {
+    for allegiance in [0, 1, 5, 6, 0x27, 0x28, 0x2B, 0x2C, 0x63, 0x64] {
         assert_eq!(view(allegiance, &conflict), None, "allegiance {allegiance}");
     }
     let san_doria = view(2, &conflict).unwrap();
@@ -53,7 +53,7 @@ fn a_nation_match_shows_only_the_three_nations() {
 #[test]
 fn an_empty_board_draws_on_every_match_allegiance() {
     let empty = SelfConflict::default();
-    for allegiance in [2, 4, 5, 6, 0x27, 0x2C, 0x62, 0x63, 0x64] {
+    for allegiance in [2, 4, 5, 6, 0x27, 0x2C, 0x62, 0x63] {
         let shown = view(allegiance, &empty).unwrap();
         assert_eq!(shown.set, None);
         assert_eq!(shown.score_line(), "0 -0");
@@ -62,7 +62,7 @@ fn an_empty_board_draws_on_every_match_allegiance() {
             (Crest::Wyverns, Crest::Griffons)
         );
     }
-    for allegiance in [0, 1, 8, 9, 0x28, 0x29, 0x2B, 0x65, 0xFF] {
+    for allegiance in [0, 1, 8, 9, 0x28, 0x29, 0x2B, 0x64, 0x65, 0xFF] {
         assert_eq!(view(allegiance, &empty), None, "allegiance {allegiance}");
     }
     assert!(ConflictView::new(8, Some(286), &empty).is_some());

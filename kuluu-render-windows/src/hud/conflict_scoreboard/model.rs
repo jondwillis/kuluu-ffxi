@@ -61,14 +61,13 @@ pub struct ConflictView {
     pub gate_breach: bool,
 }
 
-/// Whether the allegiance shows the scoreboard. The bounds come from the
-/// reference trials: 2 to 0x64 except 0x28 to 0x2B
-/// (docs/ballista-results-texts-and-scoreboard-allegiance-edges-paired-observations-survey-67d9-p92-20261205.json).
+/// Whether the allegiance shows the scoreboard: 2 to 0x63 except 0x28 to 0x2B
+/// (docs/ballista-conflict-hud-paired-observations-20261222.json).
 fn allegiance_shows(allegiance: u8, zone: Option<u16>) -> bool {
     match allegiance {
         8 | 9 => zone == Some(ALLEGIANCE_8_9_ZONE),
         0x28..=0x2B => false,
-        2..=0x64 => true,
+        2..=0x63 => true,
         _ => false,
     }
 }

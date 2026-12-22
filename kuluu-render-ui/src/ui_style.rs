@@ -521,10 +521,10 @@ pub mod theme {
     ];
     pub const CONFLICT_EMBLEM_INK: Color = Color::srgb_u8(245, 240, 219);
     pub const CONFLICT_MATCH_MARK: Color = Color::srgb_u8(245, 204, 76);
-    pub const CONFLICT_FLAME_LIT: Color = Color::srgb_u8(250, 143, 41);
-    pub const CONFLICT_FLAME_DARK: Color = Color::srgb_u8(87, 87, 102);
-    pub const CONFLICT_PETRA: Color = Color::srgb_u8(242, 189, 71);
-    pub const CONFLICT_GATE_BREACH: Color = Color::srgb_u8(230, 61, 51);
+    pub const CONFLICT_FLAME_LIT: Color = Color::srgb_u8(222, 48, 36);
+    pub const CONFLICT_FLAME_DARK: Color = Color::srgb_u8(92, 60, 76);
+    pub const CONFLICT_PETRA: Color = Color::srgb_u8(226, 214, 196);
+    pub const CONFLICT_GATE_BREACH: Color = Color::srgb_u8(214, 172, 56);
 
     pub const FRAME_BG: Color = Color::srgba(0.05, 0.07, 0.16, 0.88);
     /// Grey plate and dark lettering of the chat composer label tab.

@@ -11,8 +11,10 @@ use crate::hud::style::{self, space, text_size, theme, Length};
 const CREST_WIDTH: Length = Length::points(16.0);
 const CREST_HEIGHT: Length = Length::points(19.0);
 const MARK: Length = Length::points(5.0);
-const BURNER: Length = Length::points(10.0);
-const PETRA: Length = Length::points(9.0);
+const BURNER: Length = Length::points(7.0);
+const PETRA: Length = Length::points(10.0);
+const CREST_EMBLEM: Length = Length::points(9.0);
+const STAR_ARM: Length = Length::points(8.0);
 const COLUMN_GAP: Length = Length::points(4.0);
 const ROW_GAP: Length = Length::points(2.0);
 /// The indent of the set and Petra rows from the start of the score row.
@@ -151,8 +153,8 @@ fn spawn_scoreboard(commands: &mut Commands, view: ConflictView) {
                     PETRA,
                     PETRA,
                     theme::CONFLICT_PETRA,
-                    BorderRadius::ZERO,
-                    45.0,
+                    BorderRadius::MAX,
+                    0.0,
                 );
                 text(line, &format!("x {}", view.petra_count));
                 if view.gate_breach {
@@ -235,52 +237,19 @@ fn crest(line: &mut ChildSpawnerCommands, crest: Crest) {
     .with_children(|shield| {
         let dot = Length::points(7.0);
         let bar = Length::points(2.0);
+        let trunk = Length::points(4.0);
+        let ink = theme::CONFLICT_EMBLEM_INK;
         match crest {
-            // A banner: a pole and its cloth.
+            // A banner: a rod and the cloth that hangs from it.
             Crest::SanDoria => {
-                shape(
-                    shield,
-                    bar,
-                    dot,
-                    theme::CONFLICT_EMBLEM_INK,
-                    BorderRadius::ZERO,
-                    0.0,
-                );
-                shape(
-                    shield,
-                    dot,
-                    bar,
-                    theme::CONFLICT_EMBLEM_INK,
-                    BorderRadius::ZERO,
-                    0.0,
-                );
+                shape(shield, CREST_EMBLEM, bar, ink, BorderRadius::ZERO, 0.0);
+                shape(shield, dot, dot, ink, BorderRadius::ZERO, 0.0);
             }
-            Crest::Bastok => shape(
-                shield,
-                dot,
-                dot,
-                theme::CONFLICT_EMBLEM_INK,
-                BorderRadius::ZERO,
-                45.0,
-            ),
-            // A tree: a crown on a trunk.
+            Crest::Bastok => shape(shield, dot, dot, ink, BorderRadius::ZERO, 45.0),
+            // A tree: a wide crown on a trunk.
             Crest::Windurst => {
-                shape(
-                    shield,
-                    dot,
-                    dot,
-                    theme::CONFLICT_EMBLEM_INK,
-                    BorderRadius::MAX,
-                    0.0,
-                );
-                shape(
-                    shield,
-                    bar,
-                    bar,
-                    theme::CONFLICT_EMBLEM_INK,
-                    BorderRadius::ZERO,
-                    0.0,
-                );
+                shape(shield, CREST_EMBLEM, dot, ink, BorderRadius::MAX, 0.0);
+                shape(shield, bar, trunk, ink, BorderRadius::ZERO, 0.0);
             }
             Crest::Wyverns => {
                 shape(
@@ -330,33 +299,21 @@ fn crest(line: &mut ChildSpawnerCommands, crest: Crest) {
     });
 }
 
-/// A row of burner flames: lit ones bright, the rest dim.
+/// A row of burner gems: lit ones bright, the rest dim.
 fn burners(line: &mut ChildSpawnerCommands, lit: &[bool]) {
     line.spawn(row(ROW_GAP)).with_children(|cells| {
         for &on in lit {
-            // A square with one sharp corner, turned so the point is up.
-            shape(
-                cells,
-                BURNER,
-                BURNER,
-                if on {
-                    theme::CONFLICT_FLAME_LIT
-                } else {
-                    theme::CONFLICT_FLAME_DARK
-                },
-                BorderRadius {
-                    top_left: Val::ZERO.into(),
-                    top_right: Val::Percent(50.0).into(),
-                    bottom_right: Val::Percent(50.0).into(),
-                    bottom_left: Val::Percent(50.0).into(),
-                },
-                45.0,
-            );
+            let color = if on {
+                theme::CONFLICT_FLAME_LIT
+            } else {
+                theme::CONFLICT_FLAME_DARK
+            };
+            shape(cells, BURNER, BURNER, color, BorderRadius::MAX, 0.0);
         }
     });
 }
 
-/// The Gate Breach mark after the Petra count: two crossed bars.
+/// The Gate Breach mark after the Petra count: a gold star of two squares.
 fn gate_breach(line: &mut ChildSpawnerCommands) {
     line.spawn((
         Node {
@@ -369,12 +326,12 @@ fn gate_breach(line: &mut ChildSpawnerCommands) {
         Pickable::IGNORE,
     ))
     .with_children(|cell| {
-        for degrees in [45.0_f32, -45.0] {
+        for degrees in [0.0_f32, 45.0] {
             cell.spawn((
                 Node {
                     position_type: PositionType::Absolute,
-                    width: PETRA.val(),
-                    height: ROW_GAP.val(),
+                    width: STAR_ARM.val(),
+                    height: STAR_ARM.val(),
                     ..default()
                 },
                 BackgroundColor(theme::CONFLICT_GATE_BREACH),

@@ -1,0 +1,28 @@
+{
+  "actor": "implement-b978-w41",
+  "date": "2026-12-22",
+  "beads": ["kuluu-next-f6s0.27.2.4", "kuluu-next-f6s0.27.12.1", "kuluu-next-f6s0.27.2.10"],
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "identities": {
+    "host": "laptop (MacBook)",
+    "server": "local lock server slot 1, released",
+    "reference": "build/reference-november pin 4cb22de1, baseline profile, game 30261102_0, character Shadecheck (charid 7)",
+    "kuluu": "branch implement-b978-w41, dev build with native-window, character Shadenative (charid 8), run-client.py defaults (minimal-ui, 15 FPS)",
+    "zones": "Jugner Forest (104), then Abdhaljs Isle-Purgonorgo (44)"
+  },
+  "method": "!setallegiance N on both, !inject synthetic/<fixture>.bin on both, matched pair capture. Variant fixtures rendered with 'synthetic_provider.py local 1 render ballista-0x0e6-mode2-scoreboard --set ...'. Allegiance outside 0 to 6 through 'render ballista-0x037-self-gatebreach-on-team3 --base <reference 0x037> --set 0x24:u32=<charid> --set 0x34:u32=<allegiance shl 21> --bit 46:0=0'.",
+  "frames": "artifacts/implement-b978-w41/conflict-hud/ (contact sheets, reference left, Kuluu right)",
+  "scoreboard": {
+    "fixture_scoreboard_nation": "Allegiance 2, 3, 4: Set 1, two stacked marks, own crest of the nation, '40 -120', second crest red, two marks, Petra row 'x 3'. Allegiance 0, 1, 5, 6: hidden. Both clients agree.",
+    "set_and_columns": "MatchSet 1, 2, 3, 5, 7 give Set 1, 1, 2, 3, 4. Scoreboard 0,0 gives Wyvern and Griffon crests and '120 -80'. Scoreboard[0] 5 equals 2. petra0 gives '0 -0', 'x 0', no Set, no marks.",
+    "brenner": "Allegiance 5 and 6: burner row under the score, own side left, lit red and unlit dim, burner 0 nearest the centre; team0, team1, flammes and flammes-none match; suppressed (Scoreboard[1]=1) hides.",
+    "allegiance_edges": "With Scoreboard[0..1]=0 both draw at 0x27, 0x2C, 0x62, 0x63 and hide at 0x28-0x2B, 0x64, 0x65. The reference hid 0x64 in two repeats; the survey-67d9-p92 statement that 0x64 draws did not reproduce. With Scoreboard[1]=1 both hide at 0x27, 0x28, 0x2B, 0x2C, 0x63, 0x64.",
+    "zone_change": "After !zone 44 and !setallegiance 5 without a new 0x0E6 packet, both show '0 -0' and 'x 0'.",
+    "gate_breach": "Self 0x037 with the Gate Breach bit set: the reference draws a gold star after the Petra count; Kuluu draws a gold eight-point star."
+  },
+  "nameplates": "Remote plate crest and name colour under allegiance 2 to 6 agree. The own plate differs: the reference draws another type glyph for itself (2 blue gear, 3 yellow tree, 4 wyvern, 5 griffon), Kuluu the allegiance glyph. BallistaInfo is not decoded (kuluu-next-f6s0.27.2.8).",
+  "zone_text": "Brenner zone 44 lines 7440 and 7468 to 7484, injected on both: all 18 chat texts are identical, leading spaces included (artifacts/implement-b978-w41/conflict-hud/brenner_texts.json).",
+  "not_run": [
+    "Allegiance 8 and 9 in zone 286 (needs the shim image)."
+  ]
+}
