@@ -5190,6 +5190,23 @@ pub(crate) mod tests {
         let out = parse_slash_t("/target", &empty_entities(), origin(), Some(7), None);
         assert!(matches!(out, SlashOutcome::SetTarget(None)));
     }
+
+    /// `/target <me>` selects the player; the Target window then opens on the own name
+    /// (kuluu-next-1yjl.75, reference frame T10a).
+    #[test]
+    fn target_me_selects_the_player() {
+        let entities = vec![ent(8, "Shadenative", EntityKind::Pc, 0.0, 0.0)];
+        for line in ["/target <me>", "/ta <ME>"] {
+            let out = parse_slash_as(line, &entities, None, Some(8), &[], None, None);
+            assert!(
+                matches!(out, SlashOutcome::SetTarget(Some(8))),
+                "{line}: {out:?}"
+            );
+        }
+        let out = parse_slash_as("/target <me>", &entities, None, None, &[], None, None);
+        assert!(is_silent(&out), "{out:?}");
+    }
+
     #[test]
     fn logout_no_arg_toggles_and_chains_heal_on() {
         match parse_slash_t("/logout", &empty_entities(), origin(), None, None) {
