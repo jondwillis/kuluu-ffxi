@@ -26,6 +26,7 @@ use bevy::picking::{events::PointerPress, hover::Hovered};
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 
+use super::list_view::{self, ScrollGripDrag, ScrollGripKey};
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_navigation::{
     MenuNavigationSet, MenuPageId, MenuProjection, MenuProjectionKey, MenuProviderHovered,
@@ -230,7 +231,15 @@ pub struct VanaboutListPresentationPlugin;
 
 impl Plugin for VanaboutListPresentationPlugin {
     fn build(&self, app: &mut App) {
+        list_view::add_scroll_grip(app);
         app.insert_resource(VanaboutListPresentationAvailable)
+            .init_resource::<VanaboutWindow>()
+            .add_systems(
+                Update,
+                drag_grip
+                    .run_if(resource_exists::<InputMode>)
+                    .before(MenuNavigationSet::Presentation),
+            )
             .init_resource::<VanaboutListView>()
             .init_resource::<QuestsListPages>()
             .add_message::<PointerPress>()
@@ -243,6 +252,39 @@ impl Plugin for VanaboutListPresentationPlugin {
                     .after(MenuNavigationSet::Presentation)
                     .before(chrome::apply_panel_chrome),
             );
+    }
+}
+
+const GRIP: ScrollGripKey = ScrollGripKey("vanabout");
+
+/// The first row the open list shows.
+#[derive(Resource, Default)]
+struct VanaboutWindow(usize);
+
+/// Pages the list while its scroll grip is held; the cursor keeps its drawn row.
+fn drag_grip(
+    mut mode: ResMut<InputMode>,
+    mut drag: ResMut<ScrollGripDrag>,
+    mut first: ResMut<VanaboutWindow>,
+    dynamic: Option<Res<DynamicMenu>>,
+    pages: Option<Res<QuestsListPages>>,
+) {
+    let Some((_, cursor, projection)) =
+        open_page(Some(&mode), dynamic.as_deref(), pages.as_deref())
+    else {
+        return;
+    };
+    let Some((start, cursor)) =
+        drag.page_for(GRIP, first.0, cursor, projection.rows.len(), VISIBLE_ROWS)
+    else {
+        return;
+    };
+    let InputMode::Menu(stack) = &mut *mode else {
+        return;
+    };
+    if let Some(level) = stack.current_mut() {
+        first.0 = start;
+        level.cursor = cursor;
     }
 }
 
@@ -286,7 +328,7 @@ fn update_surface(
     pages: Option<Res<QuestsListPages>>,
     detail: Option<Res<VanaboutDetailView>>,
     surfaces: Query<(Entity, &Surface)>,
-    mut first: Local<usize>,
+    mut first: ResMut<VanaboutWindow>,
 ) {
     let open = open_page(mode.as_deref(), dynamic.as_deref(), pages.as_deref());
     // The detail takes the list's place on the Vana'Bout page.
@@ -294,7 +336,7 @@ fn update_surface(
         *page != VANABOUT_PAGE || detail.as_deref().is_none_or(|view| view.0.is_none())
     });
     let Some((page, cursor, projection)) = open else {
-        *first = 0;
+        first.0 = 0;
         for (entity, _) in &surfaces {
             commands.entity(entity).despawn();
         }
@@ -314,9 +356,9 @@ fn update_surface(
         empty,
         rows,
         cursor,
-        first: first_visible_row(*first, cursor, projection.rows.len()),
+        first: first_visible_row(first.0, cursor, projection.rows.len()),
     };
-    *first = key.first;
+    first.0 = key.first;
     if surfaces.iter().any(|(_, surface)| surface.0 == key) {
         return;
     }
@@ -405,7 +447,22 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
                         spawn_row(rows, index, selection, &row, index == cursor);
                     }
                 });
-            spawn_scrollbar(panel, first, total);
+            list_view::spawn_page_scrollbar(
+                panel,
+                Node {
+                    position_type: PositionType::Absolute,
+                    right: SCROLLBAR_INSET.val(),
+                    top: TOP_PADDING.plus(HEADING_HEIGHT).val(),
+                    width: SCROLLBAR_WIDTH.val(),
+                    height: ROW_HEIGHT.times(VISIBLE_ROWS as f32).val(),
+                    ..default()
+                },
+                (SCROLLBAR_TRACK, SCROLLBAR_THUMB),
+                GRIP,
+                first,
+                total,
+                VISIBLE_ROWS,
+            );
         });
 }
 
@@ -448,47 +505,6 @@ fn spawn_header_arrows(panel: &mut ChildSpawnerCommands, more_above: bool, more_
             slot.spawn(chevron(angle, colour));
         });
     }
-}
-
-/// The right-hand scrollbar, drawn only when the list does not fit.
-fn spawn_scrollbar(panel: &mut ChildSpawnerCommands, first: usize, total: usize) {
-    if total <= VISIBLE_ROWS {
-        return;
-    }
-    let (top, height) = scrollbar_thumb(first, total);
-    panel
-        .spawn((
-            Node {
-                position_type: PositionType::Absolute,
-                right: SCROLLBAR_INSET.val(),
-                top: TOP_PADDING.plus(HEADING_HEIGHT).val(),
-                width: SCROLLBAR_WIDTH.val(),
-                height: ROW_HEIGHT.times(VISIBLE_ROWS as f32).val(),
-                ..default()
-            },
-            BackgroundColor(SCROLLBAR_TRACK),
-        ))
-        .with_children(|track| {
-            track.spawn((
-                Node {
-                    position_type: PositionType::Absolute,
-                    top: Val::Percent(top * 100.0),
-                    width: Val::Percent(100.0),
-                    height: Val::Percent(height * 100.0),
-                    ..default()
-                },
-                BackgroundColor(SCROLLBAR_THUMB),
-            ));
-        });
-}
-
-/// The thumb's start and length as fractions of the track.
-pub fn scrollbar_thumb(first: usize, total: usize) -> (f32, f32) {
-    if total <= VISIBLE_ROWS {
-        return (0.0, 1.0);
-    }
-    let total = total as f32;
-    (first as f32 / total, VISIBLE_ROWS as f32 / total)
 }
 
 fn spawn_cursor_arrow(line: &mut ChildSpawnerCommands, selected: bool) {
@@ -706,6 +722,7 @@ mod tests {
                 ..default()
             })
             .insert_resource(VanaboutListView { rows })
+            .init_resource::<VanaboutWindow>()
             .add_systems(Update, update_surface);
         app
     }
@@ -778,13 +795,6 @@ mod tests {
         assert_eq!(done.text_colour(true), CURSOR_ROW);
         assert_eq!(log.text_colour(true), CURSOR_ROW);
         assert_eq!(done.text_colour(false), TEXT_COMPLETABLE);
-    }
-
-    #[test]
-    fn the_scrollbar_thumb_tracks_the_first_row() {
-        assert_eq!(scrollbar_thumb(0, 5), (0.0, 1.0));
-        assert_eq!(scrollbar_thumb(0, 16), (0.0, 0.5));
-        assert_eq!(scrollbar_thumb(8, 16), (0.5, 0.5));
     }
 
     #[test]
