@@ -48,12 +48,22 @@ impl ResourceSet {
 }
 
 /// A clip's role is its id's final digit, as the original resolver derives it for requested
-/// roles below five. A clip without a role digit is not a queue resource.
+/// roles below five. A name ending in a space, such as `idl `, plays on role 0
+/// (docs/actor-prop-lantern-paired-observations-implement-1462-w27-20261222.json). Such clips
+/// follow the digit clips, so a digit clip of the same name keeps its role. A clip with any
+/// other final character is not a queue resource.
 fn motion_resources(clips: &[SkeletonAnimation]) -> Vec<MotionResource> {
-    clips
+    let digit_roles = clips
         .iter()
-        .filter_map(|clip| {
-            let role = MotionRole::try_from(clip.id.final_digit()? as usize).ok()?;
+        .filter_map(|clip| Some((clip, clip.id.final_digit()? as usize)));
+    let space_roles = clips
+        .iter()
+        .filter(|clip| clip.id.final_char() == ' ')
+        .map(|clip| (clip, 0));
+    digit_roles
+        .chain(space_roles)
+        .filter_map(|(clip, role)| {
+            let role = MotionRole::try_from(role).ok()?;
             Some(MotionResource {
                 clip: Arc::new(clip.clone()),
                 role,
@@ -296,5 +306,40 @@ impl FfxiRenderActor {
             .nodes(body)
             .find(|node| self.baseline_motion.nodes.contains(&node.id))?;
         Some(node.remaining_loops < 0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn clip(name: &str) -> SkeletonAnimation {
+        ffxi_dat::skel_anim::parse(DatId::from_str(name), &[])
+    }
+
+    fn roles(names: &[&str]) -> Vec<(String, usize)> {
+        let clips: Vec<_> = names.iter().copied().map(clip).collect();
+        motion_resources(&clips)
+            .iter()
+            .map(|r| (r.clip.id.as_str().to_owned(), r.role.index()))
+            .collect()
+    }
+
+    #[test]
+    fn a_name_ending_in_a_space_takes_role_zero_after_the_digit_clips() {
+        assert_eq!(roles(&["idl "]), [("idl ".to_owned(), 0)]);
+        assert_eq!(
+            roles(&["ded ", "ded0", "wlk1"]),
+            [
+                ("ded0".to_owned(), 0),
+                ("wlk1".to_owned(), 1),
+                ("ded ".to_owned(), 0),
+            ]
+        );
+    }
+
+    #[test]
+    fn other_final_characters_are_not_queue_resources() {
+        assert!(roles(&["idl_", "idlb", "idl?"]).is_empty());
     }
 }

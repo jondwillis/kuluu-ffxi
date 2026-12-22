@@ -283,7 +283,12 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
             .map(|row| row.help.clone())
             .unwrap_or_default(),
         MenuKind::Root => {
-            if !dynamic.root_entry_disabled_at(cursor)
+            if let Some(refusal) = dynamic
+                .root
+                .house_refusal(menu::entry_label(kind, cursor, dynamic))
+            {
+                refusal.to_string()
+            } else if !dynamic.root_entry_disabled_at(cursor)
                 && dynamic.root_provider_route(cursor)
                     == Some(super::menu_navigation::MenuRoute::ViewHouse)
             {
