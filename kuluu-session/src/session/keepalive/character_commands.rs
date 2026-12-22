@@ -88,7 +88,8 @@ impl Keepalive<'_> {
                     let payload = build_subpacket_search_comment(
                         self.sub_seq,
                         &self.search_comment,
-                        self.session_started_unix,
+                        self.login,
+                        search_record_now(),
                     );
                     self.sub_seq = self.sub_seq.wrapping_add(1);
                     if let Err(e) = self
@@ -119,7 +120,8 @@ impl Keepalive<'_> {
                 let Some(payload) = build_subpacket_search_comment_for(
                     self.sub_seq,
                     &lines,
-                    self.session_started_unix,
+                    self.login,
+                    search_record_now(),
                     origin,
                 ) else {
                     tracing::warn!(?origin, "search comment origin has no observed wire form");
@@ -1186,4 +1188,11 @@ impl Keepalive<'_> {
             let _ = event_tx.send(event);
         });
     }
+}
+
+fn search_record_now() -> crate::search_record::SearchRecord {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| since.as_secs() as u32);
+    crate::search_record::for_process(now)
 }

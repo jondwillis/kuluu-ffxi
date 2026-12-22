@@ -6398,12 +6398,33 @@ fn option_packets_equal_the_reference_bytes() {
     assert_eq!(packet[16..20], 0x12_0000u32.to_le_bytes());
 }
 
+/// The login the reference trials ran under: every expansion registered and
+/// installed.
+fn full_login() -> crate::lobby_client::LoginMasks {
+    crate::lobby_client::LoginMasks {
+        server: crate::lobby_client::LobbyKey {
+            excode_server: 0x0FFF,
+            ..Default::default()
+        },
+        installed: 0x0FFF,
+    }
+}
+
+fn record(time: u32, byte: u8) -> crate::search_record::SearchRecord {
+    crate::search_record::SearchRecord { time, byte }
+}
+
 /// The search comment packets of the reference trial, sync and session time
 /// included (docs/social-status-observations.json).
 #[test]
 fn search_comment_packets_equal_the_reference_bytes() {
     let tail = "0000000013def56a57494e01ff0f0000ff0f000073000000";
-    let empty = codec::build_subpacket_search_comment(0x0100, &Default::default(), 0x6af5_de13);
+    let empty = codec::build_subpacket_search_comment(
+        0x0100,
+        &Default::default(),
+        full_login(),
+        record(0x6af5_de13, 1),
+    );
     assert_eq!(hex(&empty), format!("e04c0001{}{tail}", "00".repeat(124)));
 
     let lines = [
@@ -6411,11 +6432,37 @@ fn search_comment_packets_equal_the_reference_bytes() {
         String::new(),
         "ccc".to_owned(),
     ];
-    let packet = codec::build_subpacket_search_comment(0x0100, &lines, 0x6af5_de13);
+    let packet =
+        codec::build_subpacket_search_comment(0x0100, &lines, full_login(), record(0x6af5_de13, 1));
     let mut text = format!("{:<40}{:<40}{:<43}", lines[0], "", "ccc").into_bytes();
     text.push(0);
     assert_eq!(hex(&packet), format!("e04c0001{}{tail}", hex(&text)));
     assert_eq!(packet.len(), 152);
+}
+
+/// The account word at 140 is the lobby's 0x05 expansion word, and the word at
+/// 144 is the installed mask, not a constant.
+#[test]
+fn search_comment_carries_the_login_masks() {
+    for (registered, features) in [(0x0FF7, 0xFD), (0x0FFF, 0x01)] {
+        let login = crate::lobby_client::LoginMasks {
+            server: crate::lobby_client::LobbyKey {
+                excode_server: registered,
+                excode_server2: features,
+                key: 0,
+            },
+            installed: 0x0FFF,
+        };
+        let packet = codec::build_subpacket_search_comment(
+            1,
+            &Default::default(),
+            login,
+            record(0x6ad8_1341, 8),
+        );
+        assert_eq!(packet[139], 8, "the byte does not follow the features");
+        assert_eq!(packet[140..144], registered.to_le_bytes());
+        assert_eq!(packet[144..148], 0x0FFF_u32.to_le_bytes());
+    }
 }
 
 /// The menu-origin packets of the recorded reference trial, sync and session
@@ -6429,14 +6476,25 @@ fn menu_search_comment_packets_equal_the_reference_bytes() {
     };
     let after_escape = "e04c7e0120202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020207468726565202020202020202020202020202020202020202020202020202020202020202020202020202000000000004113d86a57494e08ff0f0000ff0f000011000000";
     let lines = [String::new(), String::new(), "three".to_owned()];
-    let packet = codec::build_subpacket_search_comment_for(0x017e, &lines, 0x6ad8_1341, origin)
-        .expect("observed origin");
+    let packet = codec::build_subpacket_search_comment_for(
+        0x017e,
+        &lines,
+        full_login(),
+        record(0x6ad8_1341, 8),
+        origin,
+    )
+    .expect("observed origin");
     assert_eq!(hex(&packet), after_escape);
 
     let cleanup = "e04cc20100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004113d86a57494e08ff0f0000ff0f000011000000";
-    let empty =
-        codec::build_subpacket_search_comment_for(0x01c2, &Default::default(), 0x6ad8_1341, origin)
-            .expect("observed origin");
+    let empty = codec::build_subpacket_search_comment_for(
+        0x01c2,
+        &Default::default(),
+        full_login(),
+        record(0x6ad8_1341, 8),
+        origin,
+    )
+    .expect("observed origin");
     assert_eq!(hex(&empty), cleanup);
 }
 
@@ -6452,7 +6510,8 @@ fn unobserved_menu_origins_have_no_search_comment_packet() {
                 codec::build_subpacket_search_comment_for(
                     1,
                     &Default::default(),
-                    0,
+                    full_login(),
+                    record(0, 1),
                     Origin::Menu { genre, subtype },
                 )
                 .is_none(),
@@ -7421,6 +7480,7 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
                 cert_sha256: None,
                 iteration: 1,
                 world_name: "",
+                login: Default::default(),
                 spawn_fallback: None,
                 event_tx: &events,
                 spell_table: None,
@@ -7567,6 +7627,7 @@ pub(super) fn login_race_recovers_through_the_resend() {
                         cert_sha256: None,
                         iteration: 1,
                         world_name: "",
+                        login: Default::default(),
                         spawn_fallback: None,
                         event_tx: &events,
                         spell_table: None,
@@ -7725,6 +7786,7 @@ async fn enterzone_in_gameok_reply() {
                 cert_sha256: None,
                 iteration: 1,
                 world_name: "",
+                login: Default::default(),
                 spawn_fallback: None,
                 event_tx: &events,
                 spell_table: None,
@@ -7882,6 +7944,7 @@ async fn slow_zone_load(delay: std::time::Duration) {
                 cert_sha256: None,
                 iteration: 1,
                 world_name: "",
+                login: Default::default(),
                 spawn_fallback: None,
                 event_tx: &events,
                 spell_table: None,
@@ -9055,6 +9118,7 @@ async fn key_item_late_table_scenario() {
                 cert_sha256: None,
                 iteration: 1,
                 world_name: "",
+                login: Default::default(),
                 spawn_fallback: None,
                 event_tx: &events,
                 spell_table: None,

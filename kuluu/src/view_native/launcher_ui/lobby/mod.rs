@@ -7,22 +7,28 @@
 //! `docs/lobby-session-paired-observations-20261128.json`.
 
 mod creation;
+mod expansion_notice;
+mod feature_icons;
 mod help_bar;
 mod input;
 mod login_confirm;
 mod roster;
 mod text;
+mod title_art;
 mod title_config;
 mod title_menu;
+mod world_entry;
 
 use bevy::app::{PluginGroup, PluginGroupBuilder};
 use bevy::ui::Node;
 
 pub(crate) use creation::CharacterCreationPlugin;
+pub(crate) use expansion_notice::ExpansionNoticePlugin;
 pub(crate) use login_confirm::LoginConfirmPlugin;
 pub(crate) use roster::CharacterRosterPlugin;
 pub(crate) use title_config::{LogoutDestination, TitleConfigPlugin, TitleSettings};
 pub(crate) use title_menu::{TitleCursor, TitleMenuPlugin};
+pub(crate) use world_entry::WorldEntryPlugin;
 
 /// The baseline lobby. Each screen is its own plugin, so a profile can
 /// replace one screen and keep the others.
@@ -37,6 +43,8 @@ impl PluginGroup for LobbyPlugins {
             .add(CharacterRosterPlugin)
             .add(LoginConfirmPlugin)
             .add(CharacterCreationPlugin)
+            .add(ExpansionNoticePlugin)
+            .add(WorldEntryPlugin)
     }
 }
 
@@ -70,6 +78,19 @@ fn screen_root() -> Node {
         padding: bevy::prelude::UiRect::bottom(super::footer::FOOTER_RESERVED),
         ..Default::default()
     }
+}
+
+/// Present when a plugin draws the screen of `LauncherState::ConnectInFlight`,
+/// so the plain progress panel stays away.
+#[derive(bevy::prelude::Resource)]
+pub(crate) struct OwnsConnectScreen;
+
+/// While present, a successful login does not leave the launcher itself; the
+/// screen that inserted it does, once it has finished. The connect task sets
+/// `connected`.
+#[derive(bevy::prelude::Resource, Default, Debug)]
+pub(crate) struct WorldEntryHold {
+    pub connected: bool,
 }
 
 /// The roster asks to log in with this character. The login confirmation

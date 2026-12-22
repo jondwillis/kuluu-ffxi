@@ -165,6 +165,7 @@ pub struct MapHandoff {
     pub server_port: u16,
 
     pub session_key_seed: [u8; 20],
+    pub login: LoginMasks,
 }
 
 pub struct LobbyClient {
@@ -193,6 +194,30 @@ pub struct LobbyKey {
     /// uint32 on the wire; LSB fills the low half from a uint16 bitmask.
     pub excode_server: u32,
     pub excode_server2: u32,
+}
+
+/// The bit positions checked at sign-in for a registered expansion that is
+/// not installed. Bits 5 to 10 (the add-on scenarios) never raise the notice
+/// (docs/lobby-expansion-notices-research-20261202.md).
+const NOTICE_BITS: u32 = 0x381F;
+
+/// What one lobby login established about the account and this install. The
+/// character list, the title screen and the search comment all read it from
+/// here.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct LoginMasks {
+    /// The S2C 0x05 reply: the account's expansion and feature words.
+    pub server: LobbyKey,
+    /// The installed expansion mask the C2S 0x26 advertised.
+    pub installed: u32,
+}
+
+impl LoginMasks {
+    /// Whether the account has an expansion that the install lacks and that
+    /// the sign-in notice reports.
+    pub fn expansion_notice_due(&self) -> bool {
+        self.server.excode_server & !self.installed & NOTICE_BITS != 0
+    }
 }
 
 /// The expansions an excode bitmask names, in either direction: the client's
@@ -314,7 +339,7 @@ pub struct LobbyHandle {
     create_content_id: u32,
     wire: LobbyWire,
     server_caps: u32,
-    key: LobbyKey,
+    login: LoginMasks,
 }
 
 /// A world the 0x23 list offers for a new character.
@@ -374,7 +399,11 @@ impl LobbyHandle {
     }
 
     pub fn key(&self) -> LobbyKey {
-        self.key
+        self.login.server
+    }
+
+    pub fn login_masks(&self) -> LoginMasks {
+        self.login
     }
 
     /// Caps word echoed by this lobby connection's char-list reply. Zero until
@@ -627,6 +656,7 @@ impl LobbyHandle {
         if let Some(slot) = self.chars.iter().find(|slot| slot.char_id == char_id) {
             handoff.world_name.clone_from(&slot.world_name);
         }
+        handoff.login = self.login;
         tracing::info!(
             server_port = handoff.server_port,
             "lobby: lpkt_next_login received"
@@ -753,7 +783,10 @@ impl LobbyClient {
             create_content_id,
             wire,
             server_caps,
-            key,
+            login: LoginMasks {
+                server: key,
+                installed: u32::from(excode_client),
+            },
         })
     }
 
@@ -1584,6 +1617,7 @@ async fn read_lpkt_next_login(
         server_ip,
         server_port,
         session_key_seed: *key3,
+        login: LoginMasks::default(),
     })
 }
 
@@ -1593,6 +1627,28 @@ mod tests {
     use crate::auth_client::LobbyAuthCode;
     use crate::lobby_wire::HEADER_IDENTIFIER_OFFSET;
     use tokio::net::TcpListener;
+
+    #[test]
+    fn the_expansion_notice_needs_a_registered_bit_the_install_lacks() {
+        let masks = |registered| LoginMasks {
+            server: LobbyKey {
+                excode_server: registered,
+                ..Default::default()
+            },
+            installed: 0x0FFF,
+        };
+        assert!(masks(0x3FFF).expansion_notice_due());
+        assert!(!masks(0x0FFF).expansion_notice_due());
+        assert!(
+            !masks(0x0001).expansion_notice_due(),
+            "unregistered is silent"
+        );
+        let add_on_scenarios_missing = LoginMasks {
+            installed: 0x001F,
+            ..masks(0x07FF)
+        };
+        assert!(!add_on_scenarios_missing.expansion_notice_due());
+    }
 
     #[test]
     fn the_roster_counts_empty_slots_as_unused_content_ids() {

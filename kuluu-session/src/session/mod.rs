@@ -594,6 +594,7 @@ pub async fn run(
                 cert_sha256: cert_sha256.clone(),
                 iteration,
                 world_name: &handoff.world_name,
+                login: handoff.login,
                 spawn_fallback: spawn_fallback.take(),
                 event_tx: &event_tx,
                 spell_table: spell_table.clone(),
@@ -661,6 +662,7 @@ struct MapSessionArgs<'a> {
     cert_sha256: Option<String>,
     iteration: u32,
     world_name: &'a str,
+    login: crate::lobby_client::LoginMasks,
     spawn_fallback: Option<Vec3>,
     event_tx: &'a EventSender,
     spell_table: Option<std::sync::Arc<ffxi_dat::spell_info::SpellTable>>,
@@ -680,6 +682,7 @@ async fn run_map_session(
         cert_sha256,
         iteration,
         world_name,
+        login,
         spawn_fallback,
         event_tx,
         spell_table,
@@ -956,6 +959,7 @@ async fn run_map_session(
                 port: cfg.search_port,
             },
             request_server_message: iteration == 1,
+            login,
         },
         cmd_rx,
         pending_key_items_seen,
@@ -1882,6 +1886,8 @@ struct KeepaliveStart {
     /// (artifacts/nameplate-size-20261110/reference-v30-mh). Its behaviour
     /// after a zone change is not observed, so only the login zone asks.
     request_server_message: bool,
+    /// The lobby login's masks, for c2s 0x0E0.
+    login: crate::lobby_client::LoginMasks,
 }
 
 fn parse_logout_addr(

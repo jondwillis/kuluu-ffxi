@@ -48,6 +48,11 @@ pub const LOBBY_TEXT_FILE_ID: u32 = 48;
 pub mod lobby_text {
     /// `Acquiring character list.`
     pub const ACQUIRING_CHARACTER_LIST: usize = 8;
+    /// `Resolving PlayOnline handle associations. (4)`: progress while a login
+    /// is answered.
+    pub const RESOLVING_HANDLE: usize = 15;
+    /// `Setting up PlayOnline active character. (2)`: progress once it is.
+    pub const SETTING_UP_CHARACTER: usize = 17;
     /// `Registering character data onto the lobby server.`
     pub const REGISTERING_CHARACTER: usize = 22;
     /// `Checking name and Gold World Pass.`: progress while the server checks
@@ -58,6 +63,8 @@ pub mod lobby_text {
     /// `There are currently unused options on this ID.` and five more lines:
     /// OK after a deletion leaves an unused content ID.
     pub const UNUSED_CONTENT_IDS: usize = 131;
+    /// `Expansion pack data has not been installed.` and one more sentence.
+    pub const EXPANSION_NOT_INSTALLED: usize = 215;
     /// The user agreement shown after sign-in, with its line breaks.
     pub const AGREEMENT: usize = 160;
     /// `Register "%s"`: first line of the final creation prompt.
