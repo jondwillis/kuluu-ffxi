@@ -248,12 +248,10 @@
   {
    "family": "transport",
    "scenario": "Port Jeuno departures: Airship Pass refusal and eligible 200-gil prompt",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.32",
    "identity": "november",
-   "evidence": "artifacts/implement-1462-w31/frames/p3_ref.png, artifacts/implement-1462-w31/frames/p4_kuluu.png, artifacts/implement-1462-w31/frames/e1_ref.png, artifacts/implement-1462-w31/frames/e1_kuluu.png, artifacts/implement-1462-w31/frames/e2_ref.png, artifacts/implement-1462-w31/frames/e2_kuluu.png, artifacts/implement-1462-w31/frames/y2_ref.png, artifacts/implement-1462-w31/frames/y2_kuluu.png, artifacts/implement-1462-w31/purequane-query-event.json",
-   "reason_class": "needs-fix",
-   "reason": "Refusal (airship pass, 200 gil), eligible greeting, default No, free cancel and 200-gil charge match. Only the query differs: Kuluu prints 'Pay 0 gil and head through?', the reference prints 200. reference 4cb22de1 baseline, game 30261102_0; Kuluu w22 build 12ade8fea (exe sha256 e5702372484556248...), baseline profile; local server slot 0 (--why inject, image 3177d4f6), chars Surveysevr/Surveysevn, 2026-12-22 implement-1462-w31"
+   "evidence": "artifacts/implement-1462-w32/purequane-query-kuluu.png and purequane-query-ref.png (Kuluu build 2f89edce1, exe 98bd52e8b75cc8fa): query 'Pay 200 gil and head through?', default No, golden port-jeuno-purequane-fare-query-yxn4-32 match. Refusal, lines, No/Yes charge: artifacts/implement-1462-w31/frames (reference 4cb22de, game 30261102_0)."
   },
   {
    "family": "transport",
