@@ -7520,6 +7520,8 @@ pub struct FrameScratch {
     /// order. Cross-frame memory like `prev_hp`: each runs once when its actor appears and is
     /// dropped when its entity leaves the tracked set.
     waiting_routines: Vec<(u32, [u8; 4])>,
+    /// The animation byte last observed per non-PC entity, for [`battle_transition_routine`].
+    prev_animation: HashMap<u32, u8>,
     /// The actor root on which each entity's load routine `init` last ran. Cross-frame memory
     /// like `special_mem`, pruned to the same live ids. See [`rebuilt_root_inits`].
     init_roots: HashMap<u32, Entity>,
@@ -7565,6 +7567,20 @@ fn rebuilt_root_inits(
 }
 
 const LOAD_ROUTINE: [u8; 4] = *b"init";
+
+/// The model routine a monster or NPC actor starts when its animation byte changes between idle
+/// and attack. The reference (30261102_0) starts `ntob` on engage and `bton` on disengage, both
+/// from the model DAT: a totem's `bton` lights its eyes again. A first observation and every
+/// other change, death included, start nothing.
+/// docs/actor-battle-transition-routines-implement-b978-w22-20261222.json
+fn battle_transition_routine(previous: Option<u8>, current: u8) -> Option<[u8; 4]> {
+    use ffxi_proto::decode::animation::{ATTACK, NONE};
+    match (previous?, current) {
+        (NONE, ATTACK) => Some(*b"ntob"),
+        (ATTACK, NONE) => Some(*b"bton"),
+        _ => None,
+    }
+}
 
 /// Moves the routines whose actor model is resident out of `waiting`, in trigger order. Newly
 /// triggered routines join the queue behind the ones already waiting. A routine whose entity is
@@ -7725,6 +7741,12 @@ pub fn tick_live_ffxi_actors(
                 e.char_flags.special_spawn,
             ) {
                 special_routines.push((e.id, routine));
+            }
+            if e.kind != kuluu_snapshot::EntityKind::Pc {
+                let previous = frame_scratch.prev_animation.insert(e.id, e.animation);
+                if let Some(routine) = battle_transition_routine(previous, e.animation) {
+                    special_routines.push((e.id, routine));
+                }
             }
             // A trigger changes the pose (ffxi-actor/src/actor_state.rs SpecialPoseStep), so a
             // changed-and-interesting state is the whole log condition: plain visible entities

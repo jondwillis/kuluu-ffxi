@@ -13124,13 +13124,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.123",
    "identity": "november",
    "scenario": "Monster family douz (model 2336) (group 564): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w299 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a carved dark-green totem pillar on a round stone base and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/actor-battle-transition-routines-implement-b978-w22-20261222.json | artifacts/implement-b978-w22/w7r7.123/fixed/fx.jpg",
+   "reason": "Paired with the battle routine fix: fresh idle, engaged clips and disengaged frames agree, red eyes and base ring included. The reference blob shadow is tracked by kuluu-next-w7r7.129.",
    "needs": [
     "kuluu-next-w7r7.34"
    ]
@@ -14693,13 +14692,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.123",
    "identity": "november",
    "scenario": "Monster family hdkc (model 2813) (group 711): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a small speck; Kuluu draws a small framed parchment notice standing at the frame edge and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w22/w7r7.123/n.jpg, D2813, I2813",
+   "reason": "Paired on e8bfbe25f: idle, engaged clips and disengaged frames agree; the reference body draws after disengage. The reference blob shadow is tracked by kuluu-next-w7r7.129.",
    "needs": [
     "kuluu-next-w7r7.34"
    ]
