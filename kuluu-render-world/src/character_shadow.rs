@@ -656,11 +656,31 @@ fn actor_toward_light(area: Option<&ffxi_dat::weather::WeatherRecord>, zone_ligh
     .unwrap_or(Vec3::Y)
 }
 
-/// The reference drew no ground shadow under the Moogle of a Mog House, and one under every
-/// Moogle seen outdoors (docs/chat-moogle-macro-paired-observations-20261222.json). Other
-/// characters inside a Mog House were not observed and keep theirs.
-fn no_shadow_in_mog_house(actor: &WorldEntity) -> bool {
-    actor.kind == kuluu_snapshot::EntityKind::Npc
+/// An event took this drawn model's ground shadow (opcode 0xC0). The reference
+/// keeps it off when the event clears the bit again, until the model is replaced.
+#[derive(Component)]
+struct ShadowTakenByEvent;
+
+/// How the ground shadow of an actor other than the player is drawn.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum BlobShape {
+    None,
+    FlatQuad,
+    Terrain,
+}
+
+/// The reference's order of choice
+/// (docs/actor-ground-shadow-place-code-rule-implement-1462-w43-20261222.json).
+/// `place_code` is the code of the collision object under the feet, set on
+/// arcade and Mog House floors among others.
+fn blob_shape(taken_by_event: bool, place_code: bool, deep: bool) -> BlobShape {
+    if taken_by_event {
+        BlobShape::None
+    } else if place_code || deep {
+        BlobShape::FlatQuad
+    } else {
+        BlobShape::Terrain
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -705,7 +725,11 @@ fn update_character_shadows(
         (Entity, &Aabb, &GlobalTransform, &InheritedVisibility),
         With<FfxiActorMeshChild>,
     >,
-    (parents, render_actors): (Query<&ChildOf>, Query<&FfxiRenderActor>),
+    (parents, render_actors, taken): (
+        Query<&ChildOf>,
+        Query<&FfxiRenderActor>,
+        Query<(), With<ShadowTakenByEvent>>,
+    ),
     self_worlds: Query<&WorldEntity, (DrawnActor, With<IsSelf>)>,
     mounts: Query<(Entity, &WorldEntity), (DrawnActor, Without<IsSelf>)>,
     mut visibility: Query<&mut Visibility>,
@@ -743,8 +767,6 @@ fn update_character_shadows(
         const MINUTES_PER_HOUR: f32 = 60.0;
         (kuluu_render_gfx::sun_moon::vana_sky_from_clock(&clock).hour * MINUTES_PER_HOUR) as u32
     });
-
-    let in_mog_house = scene.is_some_and(|scene| scene.snapshot.self_in_mog_house());
 
     // World bounds of each actor's drawn meshes.
     let mut bounds: HashMap<Entity, (Vec3, Vec3)> = HashMap::new();
@@ -786,9 +808,18 @@ fn update_character_shadows(
         world_entity,
     ) in &mut actors
     {
-        if in_mog_house && world_entity.is_some_and(no_shadow_in_mog_house) {
-            continue;
-        }
+        let model = root.map_or(entity, |root| root.0);
+        let taken_by_event = taken.contains(model)
+            || scene
+                .as_ref()
+                .zip(world_entity)
+                .is_some_and(|(scene, actor)| {
+                    let taken_now = scene.snapshot.event_actor_flags_of(actor.id).op_c0;
+                    if taken_now {
+                        commands.entity(model).try_insert(ShadowTakenByEvent);
+                    }
+                    taken_now
+                });
         // An actor whose body draws nothing casts nothing.
         let Some(&(mut min, mut max)) = bounds.get(&entity) else {
             continue;
@@ -851,11 +882,17 @@ fn update_character_shadows(
                 corners.map(|corner| transform.transform_point(corner))
             });
             let span = blob_span(&corners, dir);
-            if takes_flat_quad(&corners, eye, forward) {
-                push_flat_quad(feet, span, &mut quad);
-            } else {
-                let uv_of = |rel: Vec3| rel.xz() / span + Vec2::splat(0.5);
-                push_terrain_triangles(&geom, feet, span * 0.5, uv_of, &mut blob);
+            match blob_shape(
+                taken_by_event,
+                ground_memo.place_code_at(&geom, feet),
+                takes_flat_quad(&corners, eye, forward),
+            ) {
+                BlobShape::None => {}
+                BlobShape::FlatQuad => push_flat_quad(feet, span, &mut quad),
+                BlobShape::Terrain => {
+                    let uv_of = |rel: Vec3| rel.xz() / span + Vec2::splat(0.5);
+                    push_terrain_triangles(&geom, feet, span * 0.5, uv_of, &mut blob);
+                }
             }
         }
     }
@@ -1223,15 +1260,15 @@ mod tests {
     }
 
     #[test]
-    fn only_a_mog_house_npc_loses_its_ground_shadow() {
-        use kuluu_snapshot::EntityKind;
-        let actor = |kind| WorldEntity {
-            id: 1,
-            act_index: 1,
-            kind,
-        };
-        assert!(no_shadow_in_mog_house(&actor(EntityKind::Npc)));
-        assert!(!no_shadow_in_mog_house(&actor(EntityKind::Pc)));
+    fn an_event_then_the_place_code_then_the_depth_choose_the_blob_shape() {
+        for place_code in [false, true] {
+            for deep in [false, true] {
+                assert_eq!(blob_shape(true, place_code, deep), BlobShape::None);
+            }
+        }
+        assert_eq!(blob_shape(false, true, false), BlobShape::FlatQuad);
+        assert_eq!(blob_shape(false, false, true), BlobShape::FlatQuad);
+        assert_eq!(blob_shape(false, false, false), BlobShape::Terrain);
     }
 
     #[test]

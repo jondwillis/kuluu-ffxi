@@ -1922,11 +1922,10 @@
   {
    "family": "config",
    "scenario": "Chat Filters foes row 36 OFF hides the foe readies line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.76",
-   "evidence": "docs/survey-4ce9-w2-chat-filters-20261203.json gap 2 (survey-4ce9-w2 2026-12-03, reference xi-ref-chatwin 813fd32 on pin 4cb22de baseline, game 30261102_0, chars 9/10)",
-   "reason_class": "needs-fix",
-   "reason": "Reference hides the mode-110 readies line with row 36 OFF (2/2); Kuluu draws it under every setting. Re-trial survey-0a90-w13 2026-12-04 (Kuluu main a31086b7, exe sha256 b871e588, tree dirty from other sessions): no commit since the stored difference adds a consumer for this surface (chat_filter.rs battle_row_bit still maps only modes 20,21,25,26,28,29,32,33), so the stored paired result stands; no fresh two-client fight was run. Still different.",
+   "evidence": "docs/monster-skill-log-entries-and-row-36-implement-1462-w43-20261222.json (Kuluu 9168ff50e, local server); reference docs/survey-4ce9-w2-chat-filters-20261203.json gap 2",
+   "reason": "Kuluu with 'Special actions started on/by others' (row 36) filtering hides a monster's readies line (mode 110) on another player and keeps its uses line (mode 40); without the filter both lines draw. The reference hid the readies line 2 of 2. The line came from an injected 0x028 packet, category 7, message 43.",
    "identity": "november"
   },
   {
