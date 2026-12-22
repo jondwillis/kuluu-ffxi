@@ -1,8 +1,8 @@
 //! The talk mouth layer: while an event message is up, its speaker plays the clip named by the
 //! actor's motion tag (event opcode 0xAE subs 3 and 4) on role 4. A line of `n` characters gives
-//! `n / 20 + 1` starts, 142 routine frames (1/60 s) apart, and the first follows within 0.1 s. Dismissing the
-//! line stops the mouth. Read from the reference's speak start and per-actor tick (0x10087df0,
-//! 0x10087e80, 0x100ce0e0, pin 4cb22de1) and paired on zone 54 event 13
+//! `n / 20 + 1` starts, 142 routine frames (1/60 s) apart, and the first follows within 0.1 s.
+//! Dismissing the line stops the mouth. Read from the reference's speak start and per-actor tick
+//! (0x10087df0, 0x10087e80, 0x100ce0e0, pin 4cb22de1) and paired on zone 54 event 13
 //! (docs/event-actors-draw-mouth-paired-implement-b978-w20-20261222.json).
 
 use super::*;
