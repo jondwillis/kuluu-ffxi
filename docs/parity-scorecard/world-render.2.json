@@ -10302,11 +10302,11 @@
   {
    "family": "world-render",
    "scenario": "Spell cast hit phase on the target: Bio",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.133",
-   "evidence": "docs/spell-cast-residual-survey-131d-w547-20261209.json case bio2; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu target/debug/kuluu sha256 3d9825f2 (built 2026-12-09 15:10) baseline menus, --fps-cap 60, camera yaw -0.9 pitch 0.3 on the target; chars Surveyref/Surveynat RDM99/WHM49, West Ronfaure 100, ephemeral local slot 2, unkillable synmob 2 yalms away, 2026-12-09; aligned bursts from scripts/cast_capture.py under build/survey-131d-w547/",
+   "evidence": "docs/effects-haze-nest-bio-paired-implement-b978-w33-20261222.json",
    "reason_class": "needs-fix",
-   "reason": "Caster phase matches. At +3.4 to +3.9 s the reference shows a large pink-white glow around caster and target; Kuluu shows two small yellow-white sparks. Poison particles follow on both.",
+   "reason": "Re-trial 2026-12-22: one reference cast seen by both clients with the same camera and the target in view. bo00, vib0, sh00 and pp00 start and end within 0.25 s with equal counts, and send-aligned frames agree (caster pink-white glow, green motes, target tint). The earlier difference came from unequal camera framing.",
    "identity": "november"
   },
   {
