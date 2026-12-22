@@ -154,7 +154,7 @@ impl SysMesResolver {
         message: &ffxi_proto::decode::SystemMessage,
         player_name: &str,
     ) -> Option<Vec<ChatLine>> {
-        self.system_message_with_strings(message, player_name, &Default::default())
+        self.system_message_with_strings(message, player_name, &Default::default(), [0; 2])
     }
 
     /// [`Self::system_message`] with the text parameters the message carried.
@@ -166,17 +166,20 @@ impl SysMesResolver {
         message: &ffxi_proto::decode::SystemMessage,
         player_name: &str,
         strings: &[Option<String>; ffxi_dat::sysmes::PARAM_SLOTS],
+        tail: [u32; 2],
     ) -> Option<Vec<ChatLine>> {
         let item = u16::try_from(message.para)
             .ok()
             .and_then(|id| self.item_forms(id));
         let mut params = SysMesParams::default();
         // s2c 0x053 copies the two parameters into both the battle array B
-        // and the event array E.
-        params.b_numbers[0] = i64::from(message.para);
-        params.b_numbers[1] = i64::from(message.para2);
-        params.e_numbers[0] = i64::from(message.para);
-        params.e_numbers[1] = i64::from(message.para2);
+        // and the event array E. The reference prints them signed: the
+        // `!where` compass line of s2c 0x009 shows negative coordinates.
+        let numbers = [message.para, message.para2, tail[0], tail[1]];
+        for (slot, value) in numbers.into_iter().enumerate() {
+            params.b_numbers[slot] = i64::from(value.cast_signed());
+            params.e_numbers[slot] = i64::from(value.cast_signed());
+        }
         if let Some(item) = &item {
             item.fill(&mut params, 0);
         }

@@ -484,7 +484,7 @@ impl LinkshellMessage {
         let text = |range: std::ops::Range<usize>| {
             let field = &body[range];
             let end = field.iter().position(|b| *b == 0).unwrap_or(field.len());
-            String::from_utf8_lossy(&field[..end]).into_owned()
+            crate::autotranslate::decode(&field[..end])
         };
         Ok(Self {
             slot: ((body[1] >> 6) & 3) + 1,

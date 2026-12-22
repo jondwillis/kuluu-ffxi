@@ -321,10 +321,8 @@
    "scenario": "Ballista: zone 104 results, ceremony, reward and temporary-item texts 7417-7467 and 7494-7508 print the indexed entry (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.2.1",
-   "evidence": "Kuluu 05205052a (binary sha256 3b0aa2baacb4d01a, game 30261102_0, baseline, local slot 0, synthetic provider, not LSB-produced behaviour, implement-1462-w39 2026-12-22): each line equals the stored reference text in docs/ballista-survey-131d-w118-20261205.json raw.params_11_22_33_44, 66 of 66 ids print their own entry (nums 11,22,33,44, not the 5,7 of the earlier trial); artifacts/implement-1462-w39/kuluu-zone-text.json (121 of 121)",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints entry N for each of the 66 ids. Kuluu prints another entry for 64: 7417-7426 the 7410 Petra line, 7427-7432 and 7454-7468 the entry three ahead, 7433-7453 the 7449 line, 7494-7508 a neighbouring temporary-item line. Only 7449 and 7505 match."
+   "evidence": "docs/text-coding-paired-observations-20261222.json ballista_t1: nums 5,7, 66 of 66 ids equal the p92 reference lines; artifacts/implement-1462-w44/t1.json (synthetic provider, not LSB-produced behaviour)",
+   "identity": "november"
   },
   {
    "family": "instances",

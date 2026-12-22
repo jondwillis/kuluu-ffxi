@@ -826,7 +826,7 @@ fn run_line_option(
 
 /// One key while a field is under edit. Enter commits and edits the next
 /// field (line 6 stops editing); Escape discards the uncommitted text
-/// (unobserved). Typed text keeps to Latin-1 and the field limit.
+/// (unobserved). Typed text takes the game's coding and keeps to the field limit.
 fn edit_field_key(
     key: &Key,
     bindings: &Bindings,
@@ -875,15 +875,15 @@ fn edit_field_key(
     }
 }
 
+/// Stores each typed character as the reference codes it, up to `max` coded bytes.
 fn insert_limited(buffer: &mut kuluu_render::input_mode::ChatBuffer, text: &str, max: usize) {
-    for c in text
-        .chars()
-        .filter(|&c| u32::from(c) <= 0xFF && !c.is_control())
-    {
-        if buffer.text.chars().count() >= max {
+    use ffxi_proto::text::{decode, encode};
+    for c in text.chars().filter(|c| !c.is_control()) {
+        let coded = encode(&c.to_string());
+        if encode(&buffer.text).len() + coded.len() > max {
             return;
         }
-        buffer.insert_text(&c.to_string());
+        buffer.insert_text(&decode(&coded));
     }
 }
 
@@ -952,11 +952,15 @@ mod tests {
                 |_| {},
             );
         }
-        assert_eq!(draft.editing.as_ref().unwrap().text, "KTé", "Latin-1 only");
+        assert_eq!(
+            draft.editing.as_ref().unwrap().text,
+            "KTé?",
+            "a character without a code is stored as '?'"
+        );
         edit_field_key(&Key::Enter, &bindings, &mut draft, FIELD_NAME, false, |f| {
             moved = Some(f)
         });
-        assert_eq!(draft.draft.name, "KTé");
+        assert_eq!(draft.draft.name, "KTé?");
         assert_eq!(moved, Some(FIELD_LINE1));
         assert_eq!(draft.editing.as_ref().unwrap().text, "/echo kuluu macro");
         edit_field_key(

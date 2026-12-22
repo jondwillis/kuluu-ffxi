@@ -273,9 +273,14 @@ impl Keepalive<'_> {
                     AgentCommand::SetBazaarPrice { index, price } => {
                         build_subpacket_bazaar_itemset(self.sub_seq, *index, *price)
                     }
-                    AgentCommand::SetBazaarMessage { message } => {
-                        build_subpacket_bazaar_message(self.sub_seq, message.as_bytes())
-                    }
+                    AgentCommand::SetBazaarMessage { message } => build_subpacket_bazaar_message(
+                        self.sub_seq,
+                        &ffxi_proto::text::encode_within(
+                            message,
+                            super::super::codec::BAZAAR_MESSAGE_FIELD_LEN,
+                        )
+                        .0,
+                    ),
                     _ => build_subpacket_bazaar_open(self.sub_seq),
                 };
                 self.sub_seq = self.sub_seq.wrapping_add(1);

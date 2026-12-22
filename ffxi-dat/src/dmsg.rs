@@ -1083,53 +1083,8 @@ fn rd_u32(buf: &[u8], at: usize) -> u32 {
     u32::from_le_bytes([buf[at], buf[at + 1], buf[at + 2], buf[at + 3]])
 }
 
-pub(crate) fn is_sjis_lead(b: u8) -> bool {
-    matches!(b, 0x81..=0x9F | 0xE0..=0xFC)
-}
-
-/// First of eight private-use characters that stand for the game's element
-/// icons, in the order fire, ice, wind, earth, lightning, water, light, dark.
-/// Unicode has no characters for them; a display sink selects their drawing.
-pub const ELEMENT_ICON_BASE: char = '\u{E000}';
-pub const ELEMENT_ICON_COUNT: u32 = 8;
-
-const ELEMENT_ICON_LEAD: u8 = 0xEF;
-const ELEMENT_ICON_FIRST_TRAIL: u8 = 0x1F;
-pub(crate) const NAME_QUOTE_LEAD: u8 = 0x87;
-pub(crate) const NAME_QUOTE_OPEN_TRAIL: u8 = 0xB2;
-pub(crate) const NAME_QUOTE_CLOSE_TRAIL: u8 = 0xB3;
-
-/// The game's own drawing for a double-byte code outside the standard: the
-/// element icons and the curved double quotation marks around names.
-fn game_symbol(pair: [u8; 2]) -> Option<char> {
-    match pair {
-        [NAME_QUOTE_LEAD, NAME_QUOTE_OPEN_TRAIL] => Some('\u{201C}'),
-        [NAME_QUOTE_LEAD, NAME_QUOTE_CLOSE_TRAIL] => Some('\u{201D}'),
-        [ELEMENT_ICON_LEAD, trail] => {
-            let index = u32::from(trail.checked_sub(ELEMENT_ICON_FIRST_TRAIL)?);
-            (index < ELEMENT_ICON_COUNT)
-                .then(|| char::from_u32(ELEMENT_ICON_BASE as u32 + index))
-                .flatten()
-        }
-        _ => None,
-    }
-}
-
-/// The character a double-byte pair encodes: a game symbol, else the standard
-/// Shift-JIS character. `None` for a missing trail byte and for other pairs
-/// the standard leaves unassigned.
-pub(crate) fn sjis_pair(lead: u8, trail: Option<u8>) -> Option<char> {
-    let pair = [lead, trail?];
-    if let Some(symbol) = game_symbol(pair) {
-        return Some(symbol);
-    }
-    let (text, malformed) = encoding_rs::SHIFT_JIS.decode_without_bom_handling(&pair);
-    let mut chars = text.chars();
-    match (malformed, chars.next(), chars.next()) {
-        (false, Some(ch), None) => Some(ch),
-        _ => None,
-    }
-}
+pub(crate) use ffxi_proto::text::{is_sjis_lead, sjis_pair};
+pub use ffxi_proto::text::{ELEMENT_ICON_BASE, ELEMENT_ICON_COUNT};
 
 /// Decode an XOR-decoded dialog entry. Control codes per POLUtils
 /// `Things/DialogTableEntry.cs`; the parameterized ones consume a following byte.

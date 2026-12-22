@@ -87,7 +87,7 @@ pub fn decode(bytes: &[u8]) -> String {
 /// [`decode`], but resolving item and key-item tags through `names` first.
 pub fn decode_with(bytes: &[u8], names: &impl NameResolver) -> String {
     if !bytes.contains(&MARKER) {
-        return String::from_utf8_lossy(bytes).into_owned();
+        return crate::text::decode(bytes);
     }
     let mut out = String::with_capacity(bytes.len());
     let mut i = 0;
@@ -114,7 +114,7 @@ pub fn decode_with(bytes: &[u8], names: &impl NameResolver) -> String {
         while i < bytes.len() && bytes[i] != MARKER {
             i += 1;
         }
-        out.push_str(&String::from_utf8_lossy(&bytes[start..i]));
+        out.push_str(&crate::text::decode(&bytes[start..i]));
     }
     out
 }

@@ -7,6 +7,7 @@ description = "Protocol layer for the LSB/Phoenix FFXI private-server emulators.
 build = "build.rs"
 
 [dependencies]
+encoding_rs = "0.8"
 md-5.workspace = true
 serde.workspace = true
 thiserror.workspace = true

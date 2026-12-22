@@ -3410,12 +3410,11 @@ fn is_logout_start(text: &str) -> bool {
 
 /// Tells the player when outgoing text exceeds the wire budget; only whole characters are sent.
 fn report_chat_truncation(text: &str, event_tx: &EventSender) {
-    let sent = utf8_prefix_within(text, CHAT_TEXT_MAX_BYTES);
-    if sent.len() < text.len() {
+    let (_, sent) = ffxi_proto::text::encode_within(text, CHAT_TEXT_MAX_BYTES);
+    if sent < text.chars().count() {
         let _ = event_tx.send(AgentEvent::Error {
             message: format!(
-                "message truncated to {} of {} characters ({CHAT_TEXT_MAX_BYTES}-byte limit)",
-                sent.chars().count(),
+                "message truncated to {sent} of {} characters ({CHAT_TEXT_MAX_BYTES}-byte limit)",
                 text.chars().count()
             ),
         });

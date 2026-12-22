@@ -1400,7 +1400,7 @@ pub(super) fn std_message_number(data: &[u8]) -> Option<u16> {
 /// is zero or absent.
 #[derive(Debug, Default, PartialEq)]
 pub(super) struct StdMessageParams {
-    pub(super) numbers: [u32; 2],
+    pub(super) numbers: [u32; 4],
     pub(super) strings: [Option<String>; ffxi_dat::sysmes::PARAM_SLOTS],
 }
 
@@ -1426,9 +1426,9 @@ pub(super) fn std_message_text_params(data: &[u8]) -> StdMessageParams {
     params
 }
 
-/// The first two numeric parameters of an s2c 0x009 body.
+/// The numeric parameters of an s2c 0x009 body.
 #[cfg(test)]
-pub(super) fn std_message_params(data: &[u8]) -> [u32; 2] {
+pub(super) fn std_message_params(data: &[u8]) -> [u32; 4] {
     std_message_text_params(data).numbers
 }
 

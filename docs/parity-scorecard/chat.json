@@ -1394,31 +1394,25 @@
   {
    "family": "chat",
    "scenario": "Say line with a Latin accent from a reference player shows the accent",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws two replacement characters for bytes 85 C8.",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.95",
-   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "evidence": "docs/text-coding-paired-observations-20261222.json; Kuluu target/debug/kuluu sha256 4b84c29ece54f59c (implement-1462-w44), pin 4cb22de1, game 30261102_0, baseline, xi-trial; artifacts/implement-1462-w44/ chat_kuluu.png",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Say line with accented text sent by Kuluu reads correctly in the reference",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu sends UTF-8; the reference draws Shift-JIS garbage.",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.95",
-   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "evidence": "docs/text-coding-paired-observations-20261222.json; Kuluu target/debug/kuluu sha256 4b84c29ece54f59c (implement-1462-w44), pin 4cb22de1, game 30261102_0, baseline, xi-trial; artifacts/implement-1462-w44/ chat_ref.png, sweep_ref.png",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Chat: !where compass line at a negative coordinate",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows X:-60; Kuluu shows X:4294967236.",
+   "status": "matched",
    "bead": "kuluu-next-mdjf",
-   "evidence": "docs/water-shadow-fellow-paired-observations-implement-1462-w42-20261222.json; artifacts/implement-1462-w42/water/p1_ref.png and p1_kuluu.png",
+   "evidence": "docs/text-coding-paired-observations-20261222.json; Kuluu target/debug/kuluu sha256 4b84c29ece54f59c (implement-1462-w44), pin 4cb22de1, game 30261102_0, baseline, xi-trial; artifacts/implement-1462-w44/ macro_ref.png, macro_kuluu.png",
    "identity": "november"
   }
  ]

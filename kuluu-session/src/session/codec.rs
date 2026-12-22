@@ -703,12 +703,8 @@ pub fn build_subpacket_search_comment_for(
         text.fill(b' ');
         for (index, line) in lines.iter().enumerate() {
             let start = index * SEARCH_COMMENT_LINE_LEN;
-            for (slot, byte) in text[start..start + SEARCH_COMMENT_LINE_LEN]
-                .iter_mut()
-                .zip(line.bytes())
-            {
-                *slot = byte;
-            }
+            let bytes = ffxi_proto::text::encode_within(line, SEARCH_COMMENT_LINE_LEN).0;
+            text[start..start + bytes.len()].copy_from_slice(&bytes);
         }
     }
     buf[132..136].copy_from_slice(&session_started_unix.to_le_bytes());
@@ -1491,9 +1487,8 @@ pub(crate) fn build_subpacket_linkshell_set_message(sync: u16, index: u8, text: 
     ));
     buf[4] = 0x40;
     buf[7] = index;
-    let bytes = text.as_bytes();
-    let len = bytes.len().min(127);
-    buf[16..16 + len].copy_from_slice(&bytes[..len]);
+    let bytes = ffxi_proto::text::encode_within(text, CHAT_TEXT_MAX_BYTES).0;
+    buf[16..16 + bytes.len()].copy_from_slice(&bytes);
     buf
 }
 
@@ -1706,9 +1701,8 @@ fn build_poll_packet(opcode: u16, sync: u16, first: u8, text: &[u8]) -> Vec<u8> 
 /// c2s 0x0A0 for `/nominate` and `/propose`: kind byte 5, then the argument
 /// text unparsed. Bare, it is 8 bytes (reference capture, kuluu-next-1yjl.12).
 pub(crate) fn build_subpacket_poll_propose(sync: u16, text: &str) -> Vec<u8> {
-    let bytes = text.as_bytes();
-    let bytes = &bytes[..bytes.len().min(400)];
-    build_poll_packet(ffxi_proto::map::c2s::POLL_PROPOSE, sync, 5, bytes)
+    let bytes = ffxi_proto::text::encode_within(text, 400).0;
+    build_poll_packet(ffxi_proto::map::c2s::POLL_PROPOSE, sync, 5, &bytes)
 }
 
 /// c2s 0x0A1 for `/vote`: the choice byte, then the remembered proposer name.
@@ -1718,7 +1712,7 @@ pub(crate) fn build_subpacket_poll_vote(sync: u16, choice: u8, proposer: &str) -
         ffxi_proto::map::c2s::POLL_VOTE,
         sync,
         choice,
-        proposer.as_bytes(),
+        &ffxi_proto::text::encode(proposer),
     )
 }
 
@@ -1737,21 +1731,11 @@ pub(crate) fn build_subpacket_zone_transition(sync: u16) -> Vec<u8> {
 /// Byte budget for outgoing chat and tell text, before the NUL terminator.
 pub(crate) const CHAT_TEXT_MAX_BYTES: usize = 127;
 
-/// Longest prefix of `text` within `max` bytes that ends on a whole character.
-/// Outgoing text is UTF-8, matching `decode_chat_text` for incoming lines.
-pub(crate) fn utf8_prefix_within(text: &str, max: usize) -> &str {
-    let mut end = text.len().min(max);
-    while !text.is_char_boundary(end) {
-        end -= 1;
-    }
-    &text[..end]
-}
-
 /// c2s 0x01E: the text from offset 4, zero-terminated and padded to a word
 /// (docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json
 /// S1_S4_volunteer).
 pub(crate) fn build_subpacket_volunteer(sync: u16, text: &str) -> Vec<u8> {
-    let text = utf8_prefix_within(text, CHAT_TEXT_MAX_BYTES).as_bytes();
+    let text = ffxi_proto::text::encode_within(text, CHAT_TEXT_MAX_BYTES).0;
     let total = 4 + ((text.len() + 1 + 3) & !3);
     let mut buf = vec![0u8; total];
     buf[0..4].copy_from_slice(&build_subpacket_header(
@@ -1759,12 +1743,12 @@ pub(crate) fn build_subpacket_volunteer(sync: u16, text: &str) -> Vec<u8> {
         (total / 4) as u16,
         sync,
     ));
-    buf[4..4 + text.len()].copy_from_slice(text);
+    buf[4..4 + text.len()].copy_from_slice(&text);
     buf
 }
 
 pub(crate) fn build_subpacket_chat(sync: u16, kind: u8, text: &str) -> Vec<u8> {
-    let str_bytes = utf8_prefix_within(text, CHAT_TEXT_MAX_BYTES).as_bytes();
+    let str_bytes = ffxi_proto::text::encode_within(text, CHAT_TEXT_MAX_BYTES).0;
     let str_len = str_bytes.len();
     let body_unpadded = 2 + str_len + 1;
     let body_padded = (body_unpadded + 3) & !3;
@@ -1792,9 +1776,9 @@ pub(crate) const CHAT_NAME_SNAME_LEN: usize = 15;
 const CHAT_NAME_MESSAGE_OFFSET: usize = 4 + 1 + 1 + CHAT_NAME_SNAME_LEN;
 
 pub(crate) fn build_subpacket_tell(sync: u16, recipient: &str, text: &str) -> Vec<u8> {
-    let r_bytes = utf8_prefix_within(recipient, CHAT_NAME_SNAME_LEN).as_bytes();
+    let r_bytes = ffxi_proto::text::encode_within(recipient, CHAT_NAME_SNAME_LEN).0;
     let r_len = r_bytes.len();
-    let t_bytes = utf8_prefix_within(text, CHAT_TEXT_MAX_BYTES).as_bytes();
+    let t_bytes = ffxi_proto::text::encode_within(text, CHAT_TEXT_MAX_BYTES).0;
     let t_len = t_bytes.len();
 
     let body_unpadded = 1 + 1 + CHAT_NAME_SNAME_LEN + t_len + 1;
