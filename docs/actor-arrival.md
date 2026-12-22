@@ -10,7 +10,9 @@ Publication writes `ActorLookPublished` after the root and its parts spawn. `Act
 
 `BaselineActorFadePlugin` owns arrival unless the enhanced owner is selected. It presents the observed composite ramp below as a per-actor depth prepass. Each part gets a depth-only child draw, then draws blended where its surface is nearest. A render-world pass sorts all draws of one actor at its root position, depth draws first. The part's instance `composite_gain` carries the doubled composite vertex alpha. The publication frame uses vertex alpha 8, and each 1/30 s of elapsed time adds 8. After 15 steps the parts return to the opaque material and the depth draws despawn. Removal, replacement, and wire despawn perform the same cleanup.
 
-This approximation differs from an intermediate target. The actor's depth enters scene depth during the ramp. Other transparent draws order against the actor as one unit. Coplanar surfaces of one actor can blend twice. The second first-frame composite is not implemented. The ramp follows elapsed time, not counted frames; the reference basis is unresolved at other frame rates.
+A routine colour at alpha 0 also despawns the depth draws. When the colour rises again, the fade is inserted again with its clock kept, which rebuilds them.
+
+This approximation differs from an intermediate target. The reference also writes the actor's depth to the scene depth surface (docs/actor-fade-draw-order-implement-1462-w47-20261222.json). Other transparent draws order against the actor as one unit. Coplanar surfaces of one actor can blend twice. The second first-frame composite is not implemented. The ramp follows elapsed time, not counted frames; the reference basis is unresolved at other frame rates.
 
 `EnhancedActorArrivalPlugin` owns arrival while it is present and `enhanced_actor_arrival` is set. Its `MorphIn` timer changes reveal coverage while retaining the ordinary material. Completion restores reveal coverage only. Cutscene `TRANSPAR` owns opacity independently. Authored particle generators retain their own timing and blending.
 
