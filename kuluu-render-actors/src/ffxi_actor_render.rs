@@ -14672,6 +14672,38 @@ mod pose_resolution_tests {
             .is_some_and(|id| id.as_str().starts_with("btl")));
     }
 
+    // Adam 2925 ships `idl0`, `wlk0` and `run0` and no `dead` routine, `btl?` or `cor?`. The
+    // reference looped `wlk0` through its death
+    // (docs/death-held-gait-implement-b978-w29-20261222.json).
+    #[test]
+    fn a_corpse_with_no_death_clip_keeps_the_gait_it_held_engaged() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded = load_npc(&root, crate::look_resolver::npc_dat_id(2925)).expect("model 2925");
+        let walk = DatId::from_str("wlk?");
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        actor.inputs = inputs_for_pose(PoseState::Walk, true);
+        for _ in 0..10 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        actor.inputs = inputs_for_pose(PoseState::Idle, true);
+        for _ in 0..10 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        actor.inputs = inputs_for_pose(PoseState::Dead, false);
+        for frame in 0..600 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+            assert!(
+                actor
+                    .last_clip
+                    .is_some_and(|c| c.parameterized_match(&walk)),
+                "frame {frame}: the corpse keeps wlk0, got {:?}",
+                actor.last_clip.map(|c| c.as_str())
+            );
+        }
+    }
+
     /// A Raise is a 0 -> >0 transition of that entity's hp_pct on the snapshot: the wire owns
     /// death state again, so tick_live_ffxi_actors clears the Defeated latch that a killing
     /// result started (DeadFromAction) and the pose falls back to idle. Self's raise arrives

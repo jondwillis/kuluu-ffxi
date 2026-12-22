@@ -1,0 +1,10 @@
+{
+  "identity": "reference 4cb22de1, game 30261102_0; local synthetic provider (not LSB-produced behaviour), synmob model 2925 (clips idl0, wlk0, run0; no dead routine) in Cirdas Caverns 270",
+  "probes": "scripts/motion_trace.py reference, pair frames every 3 s after !exec GetMobByID(id):setHP(0)",
+  "observed": {
+    "engaged_before_death": "wlk0 at rate 0.55",
+    "after_death": "wlk0 keeps looping at rate 1.0 until the body is removed; no other clip starts"
+  },
+  "rule": "A model with no death clip keeps the gait clip it dies in, at the authored rate.",
+  "not_determined": "A side or back step held at death. A mover whose corpse_hold is idl? (killed idle while walking)."
+}
