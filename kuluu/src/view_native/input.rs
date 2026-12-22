@@ -139,6 +139,16 @@ pub struct HudCaptureParams<'w> {
     pub screenshot: Option<ResMut<'w, Messages<super::player_screenshot::PlayerScreenshotRequest>>>,
 }
 
+/// The reference's camera axis merge: a held camera key wins over the stick,
+/// and they never add (docs/virtual-gamepad-paired-observations-20261202.json).
+fn key_or_stick(key: f32, stick: f32) -> f32 {
+    if key == 0.0 {
+        stick
+    } else {
+        key
+    }
+}
+
 #[derive(SystemParam)]
 pub struct KeyActionSources<'w> {
     pub keys: Res<'w, ButtonInput<KeyCode>>,
@@ -1642,8 +1652,14 @@ pub fn dispatch_movement_system(
         let left = camera_keys && bindings.pressed_except(Action::CameraYawLeft, keys, reel_only);
         let right = camera_keys && bindings.pressed_except(Action::CameraYawRight, keys, reel_only);
         env.first_person_aim.as_deref_mut().unwrap().keyboard_pad = Vec2::new(
-            (i32::from(left) - i32::from(right)) as f32 * signs.x - pad_cam_signed.x,
-            (i32::from(pitch_up) - i32::from(pitch_down)) as f32 * signs.y + pad_cam_signed.y,
+            key_or_stick(
+                (i32::from(left) - i32::from(right)) as f32 * signs.x,
+                -pad_cam_signed.x,
+            ),
+            key_or_stick(
+                (i32::from(pitch_up) - i32::from(pitch_down)) as f32 * signs.y,
+                pad_cam_signed.y,
+            ),
         );
     } else {
         if pitch_up && pitch_down {
@@ -1653,8 +1669,10 @@ pub fn dispatch_movement_system(
                 + (PITCH_BOTH_KEYS_TARGET - chase.pitch) * PITCH_BOTH_KEYS_DECAY)
                 .clamp(pitch_lo, pitch_hi);
         } else {
-            let height_axis =
-                (i32::from(pitch_up) - i32::from(pitch_down)) as f32 * signs.y + pad_cam_signed.y;
+            let height_axis = key_or_stick(
+                (i32::from(pitch_up) - i32::from(pitch_down)) as f32 * signs.y,
+                pad_cam_signed.y,
+            );
             let height_d = camera_height_pitch_rate_rad_per_sec(height_axis, chase.pitch, aim_rig);
             if height_d != 0.0 {
                 chase.pitch =
@@ -1671,7 +1689,7 @@ pub fn dispatch_movement_system(
         let yaw_right =
             camera_keys && bindings.pressed_except(Action::CameraYawRight, keys, reel_only);
         let key_yaw = (i32::from(yaw_right) - i32::from(yaw_left)) as f32 * signs.x;
-        let yaw_d = (key_yaw + pad_cam_signed.x) * yaw_step;
+        let yaw_d = key_or_stick(key_yaw, pad_cam_signed.x) * yaw_step;
         if yaw_d != 0.0 {
             chase.yaw += yaw_d;
         }
@@ -6225,6 +6243,30 @@ mod tests {
             // The eye orbits toward +yaw, which turns the view left; a lowered eye tilts it up.
             assert_eq!(yaw < 0.0, axes.third_person_x == AxisSense::Inverted);
             assert_eq!(pitch < 0.0, axes.third_person_y == AxisSense::Inverted);
+        }
+    }
+
+    /// A held camera key replaces the stick on its own axis instead of adding to it.
+    #[test]
+    fn a_held_camera_key_wins_over_the_stick() {
+        use super::super::gamepad_input::PadStickIntent;
+        let turn = |key: KeyCode, stick: Vec2| {
+            let mut drive = MoveDrive::new();
+            let before = drive.app.world().resource::<ChaseCamera>().yaw;
+            drive.press(key);
+            drive
+                .app
+                .world_mut()
+                .resource_mut::<PadStickIntent>()
+                .camera = stick;
+            drive.tick();
+            drive.tick();
+            drive.app.world().resource::<ChaseCamera>().yaw - before
+        };
+        let alone = turn(KeyCode::ArrowLeft, Vec2::ZERO);
+        assert!(alone != 0.0);
+        for stick in [Vec2::X, Vec2::NEG_X, Vec2::X * 0.4] {
+            assert_eq!(turn(KeyCode::ArrowLeft, stick), alone, "{stick}");
         }
     }
 

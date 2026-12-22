@@ -299,41 +299,37 @@
   {
    "family": "input",
    "scenario": "Gamepad right stick small deflection (0.25 and 0.30) does not turn the third-person camera",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.5",
-   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case third-default dead zone)",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-02 (survey-485f-w64). The reference does not move the camera at right_x 0.25 or 0.30 (axial dead zone about 0.33 of range). Kuluu turns at -6.0 deg/s at 0.25 and -12.1 deg/s at 0.30 (radial 0.20 dead zone, renormalized). Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): fresh Kuluu capture on HEAD a31086b7 still shows the difference; no fix has landed.",
+   "evidence": "artifacts/implement-1462-w17/camera-readings.txt; docs/virtual-gamepad-paired-observations-20261202.json",
+   "reason": "Re-trial implement-1462-w17 2026-12-22, key-drive virtual gamepad: right_x 0.25 and 0.30 do not turn the camera.",
    "identity": "november-virtual-gamepad"
   },
   {
    "family": "input",
    "scenario": "Gamepad right stick diagonal 0.30 per axis does not move the third-person camera",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.5",
-   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case diag0.30)",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-02 (survey-485f-w64). Reference: no yaw or pitch change with right_x 0.30 and right_y 0.30 held 1.0 s (each axis is below its own threshold). Kuluu: yaw -19.2 deg/s and pitch +8.3 deg in the hold. At 0.40 per axis the reference turns 36.8 deg/s and Kuluu 31.3 deg/s. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): fresh Kuluu capture on HEAD a31086b7 still shows the difference; no fix has landed.",
+   "evidence": "artifacts/implement-1462-w17/camera-readings.txt; docs/virtual-gamepad-paired-observations-20261202.json",
+   "reason": "Re-trial implement-1462-w17 2026-12-22, key-drive virtual gamepad: 0.30 per axis moves neither yaw nor pitch; 0.40 per axis turns 38.6 deg/s (ref 36.8).",
    "identity": "november-virtual-gamepad"
   },
   {
    "family": "input",
    "scenario": "Gamepad right stick turn rate above the dead zone is linear in deflection without renormalization",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.5",
-   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case third-default rates)",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-02 (survey-485f-w64). Reference deg/s at 0.35, 0.40, 0.50: 32.2, 36.6, 46.1 (about 94 times deflection, starting at 0.33). Kuluu: 18.0, 23.8, 35.4 (renormalized from 0.20). First person at 0.40: reference 42 deg offset, Kuluu 27 deg; at 0.25 the reference stays 0 and Kuluu glances 6.7 deg. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): fresh Kuluu capture on HEAD a31086b7 still shows the difference; no fix has landed.",
+   "evidence": "artifacts/implement-1462-w17/camera-readings.txt; docs/virtual-gamepad-paired-observations-20261202.json",
+   "reason": "Re-trial implement-1462-w17 2026-12-22, key-drive virtual gamepad: 0.35/0.40/0.50 turn 33.1/35.9/50.0 deg/s (ref 32.2/36.6/46.1); first person 0.40 holds 42.1 deg (ref 42), 0.25 holds 0.",
    "identity": "november-virtual-gamepad"
   },
   {
    "family": "input",
    "scenario": "Camera keys held together with the right stick",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.5",
-   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case third-default keys with stick)",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-02 (survey-485f-w64), third person. Reference: stick right_x +1 with Left key turns left at 93.7 deg/s (key wins, no sum); with Right key 93.7 deg/s (no doubling); stick 0.25 with Left key 93.7 deg/s. Kuluu sums: Left plus stick +1 gives 0, Right plus stick +1 gives 190 deg/s, Left plus 0.25 gives 91 deg/s. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): fresh Kuluu capture on HEAD a31086b7 still shows the difference; no fix has landed.",
+   "evidence": "artifacts/implement-1462-w17/camera-readings.txt; docs/virtual-gamepad-paired-observations-20261202.json",
+   "reason": "Re-trial implement-1462-w17 2026-12-22, key-drive virtual gamepad: A held camera key wins over the stick and they do not add: 96/96/98/96 deg/s (ref 93.7).",
    "identity": "november-virtual-gamepad"
   },
   {

@@ -1610,11 +1610,10 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: third-person right-stick camera rate on a diagonal tilt",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.5",
-   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-02 (survey-f8a8-w28). Reference yaw on a full diagonal tilt equals the single-axis value (56.7 and 37.8 deg); Kuluu falls to 0.63-0.77 of its single-axis value because the stick is limited to the unit circle. Re-trial 2026-12-04 (survey-0a90-w14, docs/retrial-r7-input-observations-survey-0a90-w14-20261204.json): fresh Kuluu capture on HEAD a31086b7 still shows the difference; no fix has landed.",
+   "evidence": "artifacts/implement-1462-w17/camera-readings.txt; docs/virtual-gamepad-paired-observations-20261202.json",
+   "reason": "Re-trial implement-1462-w17 2026-12-22, key-drive virtual gamepad: Full diagonal yaw 100-101 deg/s against 94 single-axis (within 10 percent).",
    "identity": "november-virtual-gamepad-34d136d"
   },
   {
@@ -2145,12 +2144,11 @@
   {
    "family": "config",
    "bead": "kuluu-next-lg9.5",
-   "evidence": "docs/config-first-person-mouse-drag-paired-observations-survey-0a90-w39-20261205.json (survey-0a90-w39; MacBookPro, reference pin 4cb22de baseline launch baseline-gpz8zu2d, game 30261102_0, Kuluu target/debug/kuluu 89b634e4; Surveyref vs Surveynat, local slot 1, synthetic provider, zone 234)",
+   "evidence": "artifacts/implement-1462-w17/camera-readings.txt; docs/config-first-person-mouse-drag-paired-observations-survey-0a90-w39-20261205.json",
    "identity": "november",
    "scenario": "Config > Mouse/Cam.: first-person right-button mouse drag distance: view turn per pixel of travel",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference first-person drag turns about 0.42 degrees per pixel, proportional to travel (120 px = 50 degrees yaw, 70 pitch; 240 px = 101). Kuluu turns about 5 degrees yaw and 6.7 pitch for 120 px and the same for 240 px: only about one 12 px step registers. Third-person Kuluu drag accumulates. Fix target: first-person mouse drag path in kuluu-render mouse.rs and view_native input.rs (Bead kuluu-next-lg9.5)."
+   "status": "matched",
+   "reason": "Re-trial implement-1462-w17 2026-12-22: 120/240/-120 px drags hold 50.4/101.1/50.6 deg yaw and 120 px vertical 67.4 deg pitch (ref 50.4/101/50.9, 70.6). No code change: the earlier 5 deg reading came from posted events with no raw motion delta while the cursor was grabbed."
   },
   {
    "family": "config",

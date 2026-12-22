@@ -8,7 +8,7 @@ use bevy::window::PrimaryWindow;
 
 use bevy::input::gamepad::GamepadButton;
 use kuluu_render::hud::macro_bar::{MacroBarState, MacroRow};
-use kuluu_render::keybinds::pad::apply_stick_deadzone;
+use kuluu_render::keybinds::pad::{apply_camera_stick_deadzone, apply_stick_deadzone};
 use kuluu_render::{Action, Bindings, InputMode, PadAction, PadBindings};
 
 /// Owns gamepad device selection, stick and button reading, launcher
@@ -97,7 +97,8 @@ fn primary_gamepad<'a>(
     primary.primary.and_then(|e| gamepads.get(e).ok())
 }
 
-/// Deadzone-processed stick state, refreshed every render frame and consumed
+/// Deadzone-processed stick state (the camera stick by the reference's
+/// per-axis rule, movement by Kuluu's radial one), refreshed every render frame and consumed
 /// by `dispatch_movement_system` / `camera_polish_system` as true analog
 /// axes — never digitized into synthetic key holds. `movement` is
 /// (right, forward) in the camera/lock frame; `camera` is (yaw, pitch) with
@@ -387,7 +388,7 @@ pub(super) fn gamepad_stick_system(
         return;
     };
     let dz = pad_bindings.stick_deadzone;
-    let mut camera = apply_stick_deadzone(gamepad.right_stick(), dz);
+    let mut camera = apply_camera_stick_deadzone(gamepad.right_stick(), dz);
     if pad_bindings.invert_camera_y {
         camera.y = -camera.y;
     }

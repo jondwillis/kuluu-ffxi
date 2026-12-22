@@ -107,6 +107,27 @@ impl PadBindings {
     }
 }
 
+/// The reference's camera-stick dead zone: an axis under 42 of its 127
+/// steps reads as zero (docs/virtual-gamepad-trial-route-20261202.md).
+const CAMERA_STICK_DEAD_STEPS: f32 = 42.0;
+const CAMERA_STICK_STEPS: f32 = 127.0;
+
+/// The camera stick as the reference reads it: each axis has its own dead
+/// zone, keeps its deflection without renormalisation and has no diagonal
+/// limit. A `deadzone` above the reference's widens both axes' dead zones.
+pub fn apply_camera_stick_deadzone(v: bevy::math::Vec2, deadzone: f32) -> bevy::math::Vec2 {
+    let dead = (deadzone * CAMERA_STICK_STEPS).max(CAMERA_STICK_DEAD_STEPS);
+    let axis = |a: f32| {
+        let steps = a.clamp(-1.0, 1.0) * CAMERA_STICK_STEPS;
+        if steps.abs() < dead {
+            0.0
+        } else {
+            steps.trunc() / (CAMERA_STICK_STEPS + 1.0)
+        }
+    };
+    bevy::math::Vec2::new(axis(v.x), axis(v.y))
+}
+
 /// Radial deadzone with the live range renormalized: full deflection still
 /// reaches magnitude 1.0 and direction is preserved.
 pub fn apply_stick_deadzone(v: bevy::math::Vec2, deadzone: f32) -> bevy::math::Vec2 {
@@ -193,6 +214,22 @@ mod tests {
         assert_eq!(
             b.button(PadAction::OpenChat),
             Some(GamepadButton::RightTrigger2)
+        );
+    }
+
+    #[test]
+    fn camera_stick_is_axial_linear_and_unlimited() {
+        let dz = STICK_DEADZONE_DEFAULT;
+        for v in [0.25, 0.30, 0.33] {
+            assert_eq!(apply_camera_stick_deadzone(Vec2::splat(v), dz), Vec2::ZERO);
+        }
+        let low = apply_camera_stick_deadzone(Vec2::new(0.35, -0.40), dz);
+        assert!((low - Vec2::new(44.0, -50.0) / 128.0).abs().max_element() < 1e-6);
+        let full = apply_camera_stick_deadzone(Vec2::ONE, dz);
+        assert_eq!(full, Vec2::splat(127.0 / 128.0));
+        assert_eq!(
+            apply_camera_stick_deadzone(Vec2::new(0.5, 1.0), 0.6),
+            Vec2::new(0.0, 127.0 / 128.0)
         );
     }
 }
