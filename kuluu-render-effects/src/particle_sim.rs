@@ -2789,12 +2789,11 @@ pub enum AutoRunHold {
     /// (docs/actor-auto-run-generator-observations-20261129.json, rule `hidden-npc-gate`).
     Gated,
     /// The actor draws no body. A corpse whose despawn sequence no longer draws its body
-    /// ([`kuluu_render_actors::corpse_fade::DespawnPhase::draws_body`]) is hidden. So is an actor whose
-    /// routine colour has reached alpha 0
-    /// ([`crate::scheduler_runtime::RoutineActorColour::hides_body`]). This is not the
+    /// ([`kuluu_render_actors::corpse_fade::DespawnPhase::draws_body`]) is hidden. So is a corpse
+    /// whose routine colour has reached alpha 0
+    /// ([`crate::scheduler_runtime::RoutineActorColour::hides_effects`]). This is not the
     /// reference suspension, so the generators keep their started or stopped state, and the
-    /// actor's own stop stages still end them. Kuluu only stops drawing them. That an effect
-    /// on an invisible body draws nothing is inferred, not observed.
+    /// actor's own stop stages still end them. Kuluu only stops drawing them.
     Hidden,
 }
 
@@ -2829,7 +2828,7 @@ impl AutoRunSuspension<'_, '_> {
             || self
                 .q_colour
                 .get(owner)
-                .is_ok_and(|colour| colour.hides_body());
+                .is_ok_and(|colour| colour.hides_effects());
         hidden.then_some(AutoRunHold::Hidden)
     }
 
@@ -3367,10 +3366,31 @@ pub fn clear_routine_effects_of_disappeared_owners(
     }
 }
 
-/// Hides the effects of a `DISAPPEAR` record that holds no actor
-/// ([`kuluu_render_core::entity_table::EntityRecord::disappeared_without_actor`]). The model of
-/// a crate or a blade is often a routine-started mesh generator, which no hidden model root
-/// covers. A status that brings the actor back shows the same generators again.
+/// Ends what the old model of an in-place model change still runs: its routines and the
+/// generators they started, which the tracked entity owns and so outlive the model's root.
+/// The reference releases the old actor with all of them, and the new model's `init` starts
+/// its own. The [`kuluu_render_gfx::action_assets::ActionAssets`] go too, because the first
+/// writer keeps them and they are the old model's.
+pub fn release_effects_of_changed_models(
+    q_released: Query<Entity, Added<kuluu_render_actors::ffxi_actor_render::LookChangeAbsent>>,
+    mut sim: ResMut<ParticleSimulator>,
+    mut commands: Commands,
+) {
+    for owner in &q_released {
+        sim.clear_owner_routines(owner);
+        commands.entity(owner).try_remove::<(
+            kuluu_render_actors::routine_timeline::ActiveSchedulers,
+            kuluu_render_gfx::action_assets::ActionAssets,
+            kuluu_render_actors::routine_timeline::ActionTarget,
+        )>();
+    }
+}
+
+/// Hides the effects of a record that draws no actor: a `DISAPPEAR` record that holds none
+/// ([`kuluu_render_core::entity_table::EntityRecord::disappeared_without_actor`]) and an
+/// [`kuluu_snapshot::Entity::is_invisible`] one. A sparkle, or the model of a crate or a blade,
+/// is often a routine-started generator, which no hidden model root covers. A status that
+/// brings the actor back shows the same generators again.
 pub fn hide_effects_of_actorless_records(
     q_world: Query<(Entity, &kuluu_render_core::components::WorldEntity)>,
     table: Option<Res<kuluu_render_core::entity_table::EntityTable>>,
@@ -3381,7 +3401,9 @@ pub fn hide_effects_of_actorless_records(
         let actorless = table
             .as_ref()
             .and_then(|table| table.get(world.id))
-            .is_some_and(|record| record.disappeared_without_actor());
+            .is_some_and(|record| {
+                record.disappeared_without_actor() || record.entity.is_invisible()
+            });
         // A running routine can start a generator in any frame, so each frame hides again.
         if actorless {
             hidden.insert(owner);
@@ -14821,7 +14843,12 @@ mod tests {
             .resource_mut::<ParticleSimulator>()
             .generators
             .push(g);
-        for (status, hidden) in [(status_type::DISAPPEAR, true), (status_type::NORMAL, false)] {
+        for (status, hidden) in [
+            (status_type::DISAPPEAR, true),
+            (status_type::NORMAL, false),
+            (status_type::INVISIBLE, true),
+            (status_type::NORMAL, false),
+        ] {
             app.world_mut()
                 .resource_mut::<EntityTable>()
                 .upsert(&mob(status));

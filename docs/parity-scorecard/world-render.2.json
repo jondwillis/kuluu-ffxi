@@ -4,18 +4,6 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
-   "scenario": "Monster family mit (model 233) (group 91): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/actor-turn-routine-start-implement-b978-w16-20261222.json | docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | Kuluu e8bfbe25f, reference pin 4cb22de1 game 30261102_0, synmob local slot 1 (synthetic provider, not LSB-produced behaviour), artifacts/implement-b978-w16/w7r7.124/",
-   "reason": "Paired legs 2026-12-22: same body in idle and engaged frames; idl0, wlk0 and run0 play in both; the engaged, stopped actor holds wlk0 in Kuluu, and the reference holds wlk0 or idl0 by leg (idl0 in leg d). The reference starts the turn routine at the start of the approach, not after it; Kuluu plays it in fewer legs, a flash under 0.3 s, inside tolerance. No attack clip plays in either client while the mob swings.",
-   "needs": [
-    "kuluu-next-w7r7.124"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
    "scenario": "Monster family mit (model 233) (group 91): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 233, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -10752,6 +10740,25 @@
    "reason": "The reference draws a flat quad of twice the blob width; Kuluu draws the terrain blob.",
    "bead": "kuluu-next-f6s0.24.28",
    "evidence": "docs/water-shadow-fellow-paired-observations-implement-1462-w42-20261222.json (npc_blob)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Temenos Furnace (model 2348) idle effects in Temenos",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Seen once: Kuluu drew a purple aura and dark floor plane at Vana 17:00 and the reference did not. Not reproduced on main or on the change at 17:00 or 7:30.",
+   "bead": "kuluu-next-n7ll",
+   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json furnace_recheck; artifacts/implement-b978-w41/furnace_*.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Summoned Fire Spirit draws its full flame effect",
+   "status": "matched",
+   "reason": "Paired: both draw the full flame effect from the summon on; main drew only the ground flames. The first 3 s were not captured.",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json living_actor_alpha_0 (implement-b978-w41; local lock slot 1)",
    "identity": "november"
   }
  ]

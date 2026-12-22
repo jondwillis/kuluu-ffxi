@@ -1322,22 +1322,20 @@
   {
    "family": "world-render",
    "scenario": "Gathering sparkle model colours: 2423 amber, 2422 green, 2424 blue (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.46.3",
-   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Sparkle model colours' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json (implement-b978-w41; local lock slot 1; synthetic provider, not LSB-produced behaviour)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "2423 and 2422 match. Reference 2424 is blue; Kuluu draws it amber-white with a blue star."
+   "reason": "Paired: 2423 amber, 2422 green, 2424 blue on spawn and in-place change, no earlier colour left."
   },
   {
    "family": "world-render",
    "scenario": "Gathering sparkle 2423 hidden at status 3; removed on SendFlg 0x20 despawn (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.46.3",
-   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Sparkle hidden at status 3' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json (implement-b978-w41; local lock slot 1; synthetic provider, not LSB-produced behaviour)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Despawn matches. Reference hides the sparkle at status 3; Kuluu keeps it visible."
+   "reason": "Paired: both hide the sparkle at status 3 and restore it at 0; SendFlg 0x20 despawn removes it."
   },
   {
    "family": "world-render",
@@ -2130,12 +2128,11 @@
   {
    "family": "world-render",
    "scenario": "Temenos ??? marker in-place model change 2423 to 1336 and back (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.46.3",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json temenos-marker-gate (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json (implement-b978-w41; local lock slot 1; synthetic provider, not LSB-produced behaviour)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference removes the sparkle and shows the green '???' label for 1336. Kuluu shows the label but keeps the sparkle and halo at 3 s and 8 s. The change back to 2423 matches."
+   "reason": "Paired: both remove the sparkle and draw the green ??? label for 1336, and restore it for 2423."
   },
   {
    "family": "world-render",
@@ -2383,12 +2380,11 @@
   {
    "family": "world-render",
    "scenario": "Temenos ??? marker in-place model change 2423 to 2424 and 2422 replaces the sparkle colour (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.46.3",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w29.json b4_temenos | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 (built 2026-12-03, repo HEAD a5f94867), survey-a0a0-w29 2026-12-04",
+   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json (implement-b978-w41; local lock slot 1; synthetic provider, not LSB-produced behaviour)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: the amber sparkle is replaced by blue (2424) and green (2422) with no amber left at 3 s or 8 s. Kuluu shows the new colour with the old amber generator still running at 3 s and 8 s. Spawn colour 2423, anim1 and despawn match."
+   "reason": "Paired: the new colour replaces the old in both, including a 35 fps burst of 2424 to 2423."
   },
   {
    "family": "world-render",
@@ -2404,22 +2400,20 @@
   {
    "family": "world-render",
    "scenario": "Gathering sparkle 2423 hidden at status 7 and restored at status 0; sub-effect byte 1 (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.46.3",
-   "evidence": "docs/instance-content-sparkle-msg828-paired-observations-survey-a0a0-w54-20261204.json (survey-a0a0-w54; local lock server slot 2, MacBookPro; pin 4cb22de1 baseline, game 30261102_0; synthetic provider, not LSB-produced behaviour)",
+   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json (implement-b978-w41; local lock slot 1; synthetic provider, not LSB-produced behaviour)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference hides the sparkle at status 3 and status 7 and shows it again on status 0; Kuluu keeps it visible at 3 s and 8 s in every status. Animation sub byte 1 leaves the sparkle unchanged in both (matches)."
+   "reason": "Paired: both hide at status 3 and 7 and restore at 0; animationsub 1 leaves it unchanged."
   },
   {
    "family": "world-render",
    "scenario": "Gathering sparkle 2423 hidden at status 2 and restored at status 0; animation byte 1; respawn after despawn (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.46.3",
-   "evidence": "docs/trial-instance-paired-observations-survey-131d-w50-20261205.json (survey-131d-w50; local lock server slot 0, MacBookPro; pin 4cb22de1 baseline, game 30261102_0; synthetic provider, not LSB-produced behaviour)",
+   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json (implement-b978-w41; local lock slot 1; synthetic provider, not LSB-produced behaviour)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference hides the sparkle at status 2 and shows it at status 0; Kuluu keeps it visible at 3 s. Animation byte 1 leaves it unchanged and a respawn after despawn shows it again in both (match)."
+   "reason": "Paired: both hide at status 2 and restore at 0; animation 1 and a respawn leave it shown."
   },
   {
    "family": "world-render",
@@ -3892,31 +3886,28 @@
   {
    "family": "world-render",
    "scenario": "Gathering sparkle 2423 stopped by s2c 0x038 efof and dead (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.46.3",
-   "evidence": "docs/sparkle-0x038-survey-131d-w67-20261205.json (survey-131d-w67; local lock server slot 1, MacBookPro.lan; build/reference-november, game 30261102_0; synthetic provider, not LSB-produced behaviour)",
-   "reason_class": "needs-fix",
-   "reason": "Reference stops the haze and spark at 1.5 s and 5.5 s after either packet. Kuluu keeps drawing them; it has no 0x038 decoder.",
+   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json (implement-b978-w41; local lock slot 1; synthetic provider, not LSB-produced behaviour)",
+   "reason": "Paired: both remove haze and sparks after either packet.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Gathering sparkle 2423 restored by s2c 0x038 efon (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.46.3",
-   "evidence": "docs/sparkle-0x038-survey-131d-w67-20261205.json (survey-131d-w67; local lock server slot 1, MacBookPro.lan; build/reference-november, game 30261102_0; synthetic provider, not LSB-produced behaviour)",
-   "reason_class": "needs-fix",
-   "reason": "Reference brings the haze and spark back after efof or dead, with a larger flare at 5.5 s. Kuluu never stopped them, so no restore shows.",
+   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json (implement-b978-w41; local lock slot 1; synthetic provider, not LSB-produced behaviour)",
+   "reason": "Paired: both restore the sparkle after efof and after dead.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Gathering sparkle 2423 pop-in replay by s2c 0x038 pop0 (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.46.3",
-   "evidence": "docs/sparkle-0x038-survey-131d-w67-20261205.json (survey-131d-w67; local lock server slot 1, MacBookPro.lan; build/reference-november, game 30261102_0; synthetic provider, not LSB-produced behaviour)",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a bright flare with rays 1.5 s after pop0. Kuluu shows only the steady haze and spark.",
+   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json (implement-b978-w41; local lock slot 1; synthetic provider, not LSB-produced behaviour)",
+   "reason": "Paired 35 fps bursts: both keep haze and sparks through pop0 with no blank; the periodic flare runs in both.",
    "identity": "november"
   },
   {
@@ -15754,6 +15745,18 @@
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 229, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
    "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mit (model 233) (group 91): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/actor-turn-routine-start-implement-b978-w16-20261222.json | docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | Kuluu e8bfbe25f, reference pin 4cb22de1 game 30261102_0, synmob local slot 1 (synthetic provider, not LSB-produced behaviour), artifacts/implement-b978-w16/w7r7.124/",
+   "reason": "Paired legs 2026-12-22: same body in idle and engaged frames; idl0, wlk0 and run0 play in both; the engaged, stopped actor holds wlk0 in Kuluu, and the reference holds wlk0 or idl0 by leg (idl0 in leg d). The reference starts the turn routine at the start of the approach, not after it; Kuluu plays it in fewer legs, a flash under 0.3 s, inside tolerance. No attack clip plays in either client while the mob swings.",
+   "needs": [
+    "kuluu-next-w7r7.124"
+   ]
   }
  ]
 }
