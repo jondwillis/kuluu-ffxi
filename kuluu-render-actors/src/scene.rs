@@ -130,11 +130,14 @@ impl ContactSizeLocator {
 pub struct ShadowCaster {
     /// The corners in the wire entity's space at the model scale; absent without an authored box.
     pub corners: Option<[Vec3; 8]>,
+    /// A model of at most one triangle casts no shadow.
+    pub casts_nothing: bool,
 }
 
 impl ShadowCaster {
     pub fn from_skeleton(skeleton: &ffxi_dat::skel::Skeleton, model_scale: f32) -> Self {
-        let basis = kuluu_render_core::coords::ffxi_to_bevy_basis();
+        // Authored boxes are in model space, before the quarter turn that the root joint gives a pose.
+        let basis = kuluu_render_gfx::skeleton_instance::pc_pivot_rotation();
         let corners = skeleton.bounding_boxes.first().map(|b| {
             box_corners(
                 Vec3::new(b.x_min, b.y_min, b.z_min),
@@ -144,6 +147,14 @@ impl ShadowCaster {
         });
         Self {
             corners: corners.filter(|corners| corners.iter().all(|c| c.is_finite())),
+            casts_nothing: false,
+        }
+    }
+
+    pub fn with_triangles(self, triangles: usize) -> Self {
+        Self {
+            casts_nothing: triangles <= 1,
+            ..self
         }
     }
 }
@@ -1337,27 +1348,32 @@ mod tests {
             look_at_limits: Vec::new(),
         };
         assert_eq!(ShadowCaster::from_skeleton(&skeleton, 1.0).corners, None);
-        // The skeleton is y-down: the head is at the negative value.
+        // Model 1505's first box. The reference puts it at x -1.5..1 and z -6..6 at heading 0
+        // (docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json).
         let first = BoundingBox {
-            y_max: -2.0,
+            y_max: -6.2,
             y_min: 0.0,
-            x_max: 1.0,
-            x_min: -1.0,
-            z_max: 3.0,
-            z_min: -3.0,
+            x_max: 6.0,
+            x_min: -6.0,
+            z_max: 1.5,
+            z_min: -1.0,
         };
         let second = BoundingBox {
             x_max: 9.0,
             ..first
         };
         skeleton.bounding_boxes = vec![first, second];
-        let corners = ShadowCaster::from_skeleton(&skeleton, 2.0).corners.unwrap();
+        let caster = ShadowCaster::from_skeleton(&skeleton, 2.0);
+        assert!(caster.with_triangles(1).casts_nothing);
+        assert!(!caster.with_triangles(64).casts_nothing);
+        let corners = caster.corners.unwrap();
         let low = corners.into_iter().reduce(Vec3::min).unwrap();
         let high = corners.into_iter().reduce(Vec3::max).unwrap();
-        assert!((low.y - 0.0).abs() < 1e-5 && (high.y - 4.0).abs() < 1e-5);
-        let size = high - low;
-        let (long, short) = (size.x.max(size.z), size.x.min(size.z));
-        assert!((long - 12.0).abs() < 1e-5 && (short - 4.0).abs() < 1e-5);
+        assert!((low - Vec3::new(-3.0, 0.0, -12.0)).length() < 1e-4, "{low}");
+        assert!(
+            (high - Vec3::new(2.0, 12.4, 12.0)).length() < 1e-4,
+            "{high}"
+        );
     }
 
     #[test]

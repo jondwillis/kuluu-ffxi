@@ -123,6 +123,7 @@ impl Plugin for CharacterShadowPlugin {
 }
 
 #[derive(Asset, AsBindGroup, Clone, Debug, TypePath)]
+#[bind_group_data(CharacterShadowKey)]
 pub struct CharacterShadowMaterial {
     #[texture(0)]
     #[sampler(1)]
@@ -132,6 +133,32 @@ pub struct CharacterShadowMaterial {
     /// z = gain on the silhouette alpha before it is read as coverage; 0 reads as 1.
     #[uniform(2)]
     pub params: Vec4,
+    /// Drawn on the ground's own triangles, not as a quad that the ground can cover.
+    pub coplanar: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct CharacterShadowKey {
+    coplanar: bool,
+}
+
+impl From<&CharacterShadowMaterial> for CharacterShadowKey {
+    fn from(material: &CharacterShadowMaterial) -> Self {
+        Self {
+            coplanar: material.coplanar,
+        }
+    }
+}
+
+/// The slope term pulls a surface toward the camera by a whole pixel of its depth slope. The
+/// coplanar ground triangles need it. At a far quad's shallow angle it is worth half a yalm,
+/// which would show the part that rising ground covers.
+fn depth_bias(coplanar: bool) -> DepthBiasState {
+    DepthBiasState {
+        constant: 1,
+        slope_scale: if coplanar { 1.0 } else { 0.0 },
+        clamp: 0.0,
+    }
 }
 
 impl Material for CharacterShadowMaterial {
@@ -144,14 +171,14 @@ impl Material for CharacterShadowMaterial {
     }
 
     fn alpha_mode(&self) -> AlphaMode {
-        AlphaMode::Multiply
+        AlphaMode::Premultiplied
     }
 
     fn specialize(
         _pipeline: &MaterialPipeline,
         descriptor: &mut RenderPipelineDescriptor,
         _layout: &MeshVertexBufferLayoutRef,
-        _key: MaterialPipelineKey<Self>,
+        key: MaterialPipelineKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
         // The collision triangles keep their own winding; retail flips the cull mode per
         // object, which the shader cannot see, so draw both faces.
@@ -169,17 +196,13 @@ impl Material for CharacterShadowMaterial {
                 read_mask: 0,
                 write_mask: 0,
             },
-            bias: DepthBiasState {
-                constant: 1,
-                slope_scale: 1.0,
-                clamp: 0.0,
-            },
+            bias: depth_bias(key.bind_group_data.coplanar),
         });
         Ok(())
     }
 }
 
-/// The two shadow meshes, their materials, and the silhouette camera.
+/// The shadow meshes, their materials, and the silhouette camera.
 #[derive(Resource, Default)]
 pub struct CharacterShadowAssets {
     ready: Option<ShadowEntities>,
@@ -189,6 +212,8 @@ pub struct CharacterShadowAssets {
 struct ShadowEntities {
     blob_mesh: Handle<Mesh>,
     blob: Entity,
+    quad_mesh: Handle<Mesh>,
+    quad: Entity,
     silhouette_mesh: Handle<Mesh>,
     silhouette: Entity,
     silhouette_material: Handle<CharacterShadowMaterial>,
@@ -467,7 +492,7 @@ fn load_shadow_assets(
     let target = images.add(silhouette_target());
 
     let mut silhouette_material = None;
-    let mut spawn_mesh = |texture: Handle<Image>, coverage_from_alpha: f32| {
+    let mut spawn_mesh = |texture: Handle<Image>, coverage_from_alpha: f32, coplanar: bool| {
         let mesh = meshes.add(shadow_mesh());
         let material = materials.add(CharacterShadowMaterial {
             texture,
@@ -481,6 +506,7 @@ fn load_shadow_assets(
                 0.0,
                 0.0,
             ),
+            coplanar,
         });
         if coverage_from_alpha > 0.5 {
             silhouette_material = Some(material.clone());
@@ -498,8 +524,9 @@ fn load_shadow_assets(
             .id();
         (mesh, entity)
     };
-    let (blob_mesh, blob) = spawn_mesh(kage, 0.0);
-    let (silhouette_mesh, silhouette) = spawn_mesh(target.clone(), 1.0);
+    let (blob_mesh, blob) = spawn_mesh(kage.clone(), 0.0, true);
+    let (quad_mesh, quad) = spawn_mesh(kage, 0.0, false);
+    let (silhouette_mesh, silhouette) = spawn_mesh(target.clone(), 1.0, true);
 
     // Renders only the player's meshes; cleared to transparent so alpha is coverage.
     let camera = commands
@@ -528,6 +555,8 @@ fn load_shadow_assets(
     state.ready = Some(ShadowEntities {
         blob_mesh,
         blob,
+        quad_mesh,
+        quad,
         silhouette_mesh,
         silhouette,
         silhouette_material: silhouette_material.unwrap_or_default(),
@@ -684,7 +713,7 @@ fn update_character_shadows(
                 .is_some_and(|s| owners.character_shadow_cast(s))
     });
     let (Some(geom), Some((eye, _))) = (geom, eye) else {
-        set_shown(&mut visibility, entities, false, false);
+        set_shown(&mut visibility, entities, false, false, false);
         if let Ok((mut camera, _)) = cameras.get_mut(entities.camera) {
             if camera.is_active {
                 camera.is_active = false;
@@ -724,6 +753,7 @@ fn update_character_shadows(
     let mount_bounds = self_mount.and_then(|mount| bounds.remove(&mount));
 
     let mut blob = ShadowMeshData::default();
+    let mut quad = ShadowMeshData::default();
     let mut silhouette = ShadowMeshData::default();
     let mut silhouette_view = None;
     let mut coverage_gain = 1.0;
@@ -738,7 +768,8 @@ fn update_character_shadows(
             min = min.min(mount_min);
             max = max.max(mount_max);
         }
-        if !shown.get() {
+        let body = root.and_then(|root| render_actors.get(root.0).ok());
+        if !shown.get() || caster.is_some_and(|caster| caster.casts_nothing) {
             continue;
         }
         let feet = transform.translation();
@@ -753,8 +784,8 @@ fn update_character_shadows(
                     .lighting_at(&geom, feet)
                     .and_then(|ground| weather.sample_for_area(ground.area, minutes))
             });
-        let light = root
-            .and_then(|root| render_actors.get(root.0).ok()?.shadow_point_light())
+        let light = body
+            .and_then(FfxiRenderActor::shadow_point_light)
             .unwrap_or_else(|| actor_toward_light(area.as_ref(), zone_light));
         let dir = match shadow_light {
             Some(mut s) => s.advance(light, ticks),
@@ -792,7 +823,7 @@ fn update_character_shadows(
             });
             let span = blob_span(&corners, dir);
             if takes_flat_quad(&corners, eye, forward) {
-                push_flat_quad(feet, span, &mut blob);
+                push_flat_quad(feet, span, &mut quad);
             } else {
                 let uv_of = |rel: Vec3| rel.xz() / span + Vec2::splat(0.5);
                 push_terrain_triangles(&geom, feet, span * 0.5, uv_of, &mut blob);
@@ -809,8 +840,15 @@ fn update_character_shadows(
         }
     }
     let blob_shown = write_shown_once(blob, &mut meshes, &entities.blob_mesh);
+    let quad_shown = write_shown_once(quad, &mut meshes, &entities.quad_mesh);
     let silhouette_shown = write_shown_once(silhouette, &mut meshes, &entities.silhouette_mesh);
-    set_shown(&mut visibility, entities, blob_shown, silhouette_shown);
+    set_shown(
+        &mut visibility,
+        entities,
+        blob_shown,
+        quad_shown,
+        silhouette_shown,
+    );
     if let Ok((mut camera, mut transform)) = cameras.get_mut(entities.camera) {
         if camera.is_active != silhouette_shown {
             camera.is_active = silhouette_shown;
@@ -832,9 +870,14 @@ fn set_shown(
     visibility: &mut Query<&mut Visibility>,
     entities: &ShadowEntities,
     blob: bool,
+    quad: bool,
     silhouette: bool,
 ) {
-    for (entity, shown) in [(entities.blob, blob), (entities.silhouette, silhouette)] {
+    for (entity, shown) in [
+        (entities.blob, blob),
+        (entities.quad, quad),
+        (entities.silhouette, silhouette),
+    ] {
         if let Ok(mut v) = visibility.get_mut(entity) {
             v.set_if_neq(if shown {
                 Visibility::Inherited
@@ -982,6 +1025,7 @@ mod tests {
         world.insert_resource(kuluu_render_gfx::graphics::enhanced::EnhancedGraphicsOwners::all());
         world.spawn((crate::camera::OperatorCamera, GlobalTransform::default()));
         let blob = world.spawn(Visibility::Inherited).id();
+        let quad = world.spawn(Visibility::Inherited).id();
         let silhouette = world.spawn(Visibility::Inherited).id();
         let camera = world.spawn((Camera::default(), Transform::default())).id();
         world.init_resource::<Assets<CharacterShadowMaterial>>();
@@ -989,6 +1033,8 @@ mod tests {
             ready: Some(ShadowEntities {
                 blob_mesh: Handle::default(),
                 blob,
+                quad_mesh: Handle::default(),
+                quad,
                 silhouette_mesh: Handle::default(),
                 silhouette,
                 silhouette_material: Handle::default(),
@@ -998,6 +1044,7 @@ mod tests {
         });
         world.run_system_once(update_character_shadows).unwrap();
         assert_eq!(world.get::<Visibility>(blob), Some(&Visibility::Hidden));
+        assert_eq!(world.get::<Visibility>(quad), Some(&Visibility::Hidden));
         assert_eq!(
             world.get::<Visibility>(silhouette),
             Some(&Visibility::Hidden)
@@ -1230,6 +1277,35 @@ mod tests {
         let keep = 1.0 - KAGE_CENTRE_RED * shadow_gray(0.0) * BLOB_DARKENING_GAIN;
         assert!((keep - 0.26).abs() < 0.03, "{keep}");
         assert_eq!(shadow_gray(2.0), 0.0);
+    }
+
+    /// The shader's scale and lift against the reference's product on the encoded frame.
+    #[test]
+    fn the_blend_follows_the_encoded_product_on_dark_and_bright_ground() {
+        let shader = include_str!("character_shadow.wesl");
+        let constant = |name: &str| -> f32 {
+            let (_, rest) = shader.split_once(&format!("const {name}: f32 = ")).unwrap();
+            rest.split_once(';').unwrap().0.parse().unwrap()
+        };
+        let (power, lift) = (constant("SCALE_POWER"), constant("LIFT"));
+        for keep in [0.0, 0.1, 0.26, 0.5, 0.75, 0.9, 1.0_f32] {
+            for ground in (6..=220).step_by(2) {
+                let ground = ground as f32 / 255.0;
+                let linear = Srgba::gamma_function(ground);
+                let drawn = linear * keep.powf(power) + lift * keep * (1.0 - keep).powi(2);
+                let shown = Srgba::gamma_function_inverse(drawn);
+                assert!(
+                    (shown - keep * ground).abs() < 5.0 / 255.0,
+                    "keep {keep} on {ground}: {shown}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn only_ground_triangles_take_the_slope_bias() {
+        assert_eq!(depth_bias(false).slope_scale, 0.0);
+        assert_eq!(depth_bias(true).slope_scale, 1.0);
     }
 
     #[test]

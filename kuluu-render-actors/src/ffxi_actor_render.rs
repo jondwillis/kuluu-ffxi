@@ -706,6 +706,20 @@ pub struct PreparedParts {
     pub bounds: Option<(Vec3, Vec3)>,
 }
 
+impl PreparedParts {
+    fn triangle_count(&self) -> usize {
+        self.skel_built
+            .iter()
+            .map(|built| {
+                let mesh = &built.mesh;
+                mesh.indices()
+                    .map_or_else(|| mesh.count_vertices(), |indices| indices.len())
+                    / 3
+            })
+            .sum()
+    }
+}
+
 /// A finished load task's product. The images sit outside [`PreparedActor`]
 /// because the spawn path `Arc`-wraps that, and a `Vec` cannot move out of an `Arc`.
 struct PreparedLoad {
@@ -4268,7 +4282,8 @@ pub fn spawn_live_actor(
         ),
         crate::scene::StandingCameraLocator::from_skeleton(&prepared.loaded.skeleton, scale),
         crate::scene::ContactSizeLocator::from_skeleton(&prepared.loaded.skeleton, scale),
-        crate::scene::ShadowCaster::from_skeleton(&prepared.loaded.skeleton, scale),
+        crate::scene::ShadowCaster::from_skeleton(&prepared.loaded.skeleton, scale)
+            .with_triangles(prepared.parts.triangle_count()),
     ));
     let facing_dir = 0.0;
 
