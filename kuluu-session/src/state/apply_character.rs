@@ -438,6 +438,15 @@ impl SessionState {
                 self.received_clistatus_main_job = Some(*main_job);
                 changed
             }
+            AgentEvent::SelfConflictUpdated {
+                petra_count,
+                gate_breach,
+            } => {
+                let before = self.self_conflict;
+                self.self_conflict.petra_count = petra_count.unwrap_or(before.petra_count);
+                self.self_conflict.gate_breach = gate_breach.unwrap_or(before.gate_breach);
+                before != self.self_conflict
+            }
             AgentEvent::SelfServerStatus { status, mount_id } => {
                 let scoped = self.char_id.is_some_and(|id| id != 0)
                     && matches!(

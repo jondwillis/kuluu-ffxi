@@ -36,6 +36,9 @@ pub struct CharStatus {
     /// (vendor/server/src/map/zone_entities.cpp) — this packet is the only channel.
     /// vendor/server/src/map/packets/char_status.cpp.
     pub allegiance: u8,
+    /// Gate Breach of the player in a Conflict match (packet byte 0x2E bit 0),
+    /// which `<gatebreach>` reads.
+    pub gate_breach: bool,
     /// Self New Adventurer marker: `Flags3.NewCharacterFlag`
     /// (vendor/server/src/map/packets/char_status.cpp). Retail stores it in the
     /// same actor bit that 0x0D's `flags3::NEW_CHARACTER` feeds for other players
@@ -87,6 +90,8 @@ impl CharStatus {
     pub(crate) const DEAD_COUNTER1_OFFSET: usize = 0x38;
     pub(crate) const DEAD_COUNTER2_OFFSET: usize = 0x3C;
     pub(crate) const FISHING_TIMER_OFFSET: usize = 0x46;
+    pub(crate) const GATE_BREACH_OFFSET: usize = 0x2A;
+    pub(crate) const GATE_BREACH_BIT: u8 = 1;
     /// The `Flags2` word. Struct layout in char_status.cpp: BufStatus[32] @0x04,
     /// UniqueNo @0x24, Flags0 @0x28, Flags1 @0x2C, server_status/r/g/b
     /// @0x30..0x34, Flags2 @0x34 — the "Flags3 starts at 0x38" comment there is
@@ -142,6 +147,9 @@ impl CharStatus {
             mount_id: body.get(Self::MOUNT_ID_OFFSET).copied().unwrap_or(0),
             allegiance: ((rd(Self::FLAGS2_OFFSET) >> Self::BALLISTA_FLG_SHIFT)
                 & Self::BALLISTA_FLG_MASK) as u8,
+            gate_breach: body
+                .get(Self::GATE_BREACH_OFFSET)
+                .is_some_and(|b| b & Self::GATE_BREACH_BIT != 0),
             new_character: body[Self::FLAGS3_OFFSET] & Self::NEW_CHARACTER_BIT != 0,
             mentor: body[Self::FLAGS3_OFFSET] & Self::MENTOR_BIT != 0,
             anonymous: flags0 & Self::ANONYMOUS_BIT != 0,
@@ -842,6 +850,7 @@ mod char_status_tests {
                 speed: 0,
                 mount_id: 0,
                 allegiance: 0,
+                gate_breach: false,
                 new_character: false,
                 mentor: false,
                 anonymous: false,
@@ -999,6 +1008,15 @@ mod char_status_tests {
 
     /// BallistaFlg sits at bits 21..28 of Flags2, with a PetIndex (bits 3..18)
     /// that must not leak into the byte, so the fixture ORs noise into the word.
+    #[test]
+    fn char_status_decodes_gate_breach_from_packet_byte_0x2e() {
+        let mut body = [0u8; 92];
+        body[0x2A] = 0xFF;
+        assert!(CharStatus::decode(&body).unwrap().gate_breach);
+        body[0x2A] = 0xFE;
+        assert!(!CharStatus::decode(&body).unwrap().gate_breach);
+    }
+
     #[test]
     fn char_status_decodes_allegiance_from_flags2_ballista_flg() {
         const PET_INDEX_NOISE: u32 = 0x1234;
