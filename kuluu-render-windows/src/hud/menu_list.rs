@@ -82,6 +82,9 @@ pub(super) struct MenuListRow {
     /// Draws the row as a slot pill with a round icon of this colour at its
     /// left end, so a row with no label still shows its slot.
     pub slot_pill: Option<Color>,
+    /// Draws the slot pill icon as a bevelled square, as the party rows of the
+    /// reference Markers list do.
+    pub square_icon: bool,
     /// Draws the row as a pill button without an icon, as the reference Map
     /// menus do.
     pub pill: bool,
@@ -106,6 +109,7 @@ impl MenuListRow {
             detail_column: false,
             label_width: None,
             slot_pill: None,
+            square_icon: false,
             pill: false,
             leading_dot: None,
             underlined: false,
@@ -616,17 +620,7 @@ fn draw_menu_lists(
                             continue;
                         }
                         if let Ok((mut icon, mut icon_fill)) = icons.get_mut(part) {
-                            let shown = row.slot_pill.is_some();
-                            set_display(
-                                &mut icon,
-                                if shown { Display::Flex } else { Display::None },
-                            );
-                            if let Some(color) = row.slot_pill {
-                                let want = slot_pill::icon_fill(color);
-                                if *icon_fill != want {
-                                    *icon_fill = want;
-                                }
-                            }
+                            slot_pill::update_icon(row, &mut icon, &mut icon_fill);
                         }
                     }
                     // Each label sits in an outline holder beside the pointer.

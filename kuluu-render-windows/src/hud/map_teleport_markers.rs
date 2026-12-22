@@ -305,11 +305,18 @@ fn draw_teleport_markers(
                 present[drawn.index] = true;
                 match at(marker) {
                     Some(uv) => {
-                        node.left = Val::Percent(uv.x * 100.0);
-                        node.top = Val::Percent(uv.y * 100.0);
-                        node.display = Display::Flex;
+                        let (left, top) = (Val::Percent(uv.x * 100.0), Val::Percent(uv.y * 100.0));
+                        if node.left != left || node.top != top || node.display != Display::Flex {
+                            node.left = left;
+                            node.top = top;
+                            node.display = Display::Flex;
+                        }
                     }
-                    None => node.display = Display::None,
+                    None => {
+                        if node.display != Display::None {
+                            node.display = Display::None;
+                        }
+                    }
                 }
             }
             None => commands.entity(entity).despawn(),
