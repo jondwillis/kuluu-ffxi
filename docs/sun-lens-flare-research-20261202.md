@@ -349,3 +349,15 @@ Files: `.claude/worktrees/implement-3471-w164/build/implement-3471-w164/` (`draw
 - Green is within 0.01. The draw #30 green does not follow the blend weight.
 - Kuluu's light 1 direction has no zone tilt. In the reference, light 1 is the exact negative of light 0. This is a second, smaller difference.
 
+## Moon chain (2026-12-22, implement-b978-w27, kuluu-next-rq2o)
+
+Evidence: `docs/selbina-moon-flare-paired-implement-b978-w27-20261222.json`.
+
+- Selbina `weat/fine`, `suny`, `rain` and `dryw` each ship `kas1`, a Moon-attached 0x39 generator with sheet `molf` (two 640x360 quads at 1280x720).
+- The reference draws it through the flare path of sections 2 to 4: the W/16 by H/16 box, the halo quads and the full-screen glare overlay, all at the moon.
+- `kas1` carries a sec3 0x4E weekday table, a 0x4F moon-phase table and a sec2 0x63 alpha track (`k000`) that sec3 0x3F arms.
+- The 0x4F alpha is zero except in frames 5, 6 and 7 (around full). The reference showed no halo at about half moon and a halo at full.
+- The glare did not fade with phase. It added about 11 levels at about half moon.
+- Kuluu applies the two tables and the alpha track to the chain's TEXTUREFACTOR, and draws the glare at the default colour.
+  The captured draw log does not record TFACTOR, so this modulation is inferred from the generator data and the paired frames.
+

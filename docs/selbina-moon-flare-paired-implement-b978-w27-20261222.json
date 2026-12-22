@@ -1,0 +1,78 @@
+{
+ "bead": [
+  "kuluu-next-rq2o",
+  "kuluu-next-3ac9"
+ ],
+ "actor": "implement-b978-w27",
+ "date": "2026-12-22",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "server": "local slot 2 (--why weather)",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline profile",
+  "kuluu": "implement-b978-w27 worktree build: main 9b118697a (before) and the moon-flare commit (after), baseline profile, minimal-ui graphics, key-drive frames",
+  "window": "1280x720 (Kuluu 2560x1440 downsampled)",
+  "accounts": "local copies of jwref1102 (reference) and jwnat1102 (Kuluu)"
+ },
+ "recipe": "!exec player:setPos(46,1.04,-47.5,ROT,248); !setweather 0 after each zone-in; absolute !addtime from scripts/vana_time.py; pitch +0.3127 rad both clients, focal 386 both; west ROT 128, east ROT 0. HUD minute matched within 1 min on every scored pair.",
+ "regions": "Rec.709 luma Kuluu/reference of encoded pixels; upper x320:960 y0:108, w30 x300:900 y18:108, band x300:900 y100:300 at 1280x720",
+ "before_fix_upper_ratio": {
+  "west 17:20": 0.996,
+  "west 17:50": 1.0,
+  "west 19:00": 0.992,
+  "west 20:00": 1.0,
+  "west 21:00": 1.003,
+  "west 23:45": 1.04,
+  "west 00:00": 1.062,
+  "west 03:00": 0.98,
+  "west 05:23": 1.013,
+  "east 18:30": 0.931,
+  "east 19:00": 0.95,
+  "east 20:00": 0.77,
+  "east 20:30": 0.85,
+  "east 21:00": 0.972,
+  "east 00:00": 1.045,
+  "east 03:00": 1.022
+ },
+ "after_fix_upper_ratio": {
+  "west 06:00": 0.995,
+  "west 09:00": 0.999,
+  "west 12:00": 0.997,
+  "west 17:50": 1.004,
+  "west 20:00": 1.0,
+  "east 18:30": 0.966,
+  "east 19:00": 0.971,
+  "east 20:00": 0.992,
+  "east 20:30": 0.989,
+  "east 20:00 full moon": 0.972
+ },
+ "seam": {
+  "measure": "median step of three rows below minus above across eight 75 px blocks, largest full-width edge",
+  "west 17:20": {
+   "reference": [
+    52,
+    -3.1
+   ],
+   "kuluu": [
+    51,
+    -3.3
+   ]
+  },
+  "west 17:50": {
+   "reference": [
+    53,
+    -2.5
+   ],
+   "kuluu": [
+    52,
+    -2.6
+   ]
+  },
+  "result": "Kuluu has the reference step at the same row and sign; the old +15 level seam is gone"
+ },
+ "cause": "East-facing frames from 18:30 to 20:30 were darker because Kuluu drew no Moon-attached flare chain. The reference adds the moon's full-screen glare (about +11 neutral levels with the moon near the frame centre). West frames, and east frames with the moon off screen, already matched.",
+ "drawlog": "Reference draw log at east 20:00: occlusion box 599..679 x 175..220, halo quad 319..959 x 18..378 (vertex colour 44808080), full-screen SRCALPHA+ONE overlay quad.",
+ "full_moon": "East 20:00 with !addtime to a 92-100 percent moon: both clients show the moon halo; neither shows it at about half moon.",
+ "uncertain": "TFACTOR was not in the draw log. The weekday, phase and time-of-day modulation of the halo comes from the kas1 generator data and the paired full and half moon frames. Glare colour is the default 0x80.",
+ "frames": "artifacts/implement-b978-w27/ (prefix none, b, c: before fix; h: weather forced, first fix build without modulation; i, j, k, m: final build)",
+ "note": "The g-prefixed frames ran in suny weather and are not scored."
+}
