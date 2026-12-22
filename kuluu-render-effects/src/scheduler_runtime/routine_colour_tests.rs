@@ -266,7 +266,7 @@ fn a_later_stage_replaces_the_colour_from_the_value_it_had_reached() {
     let reached = restored.from[3];
     assert!(reached < 255.0 && reached > 0.0, "{reached}");
     assert_eq!(restored.alpha(), 1.0);
-    assert!(rig.gain() > 0.99, "opaque blended draw again");
+    assert_eq!(rig.gain(), 0.0, "the ordinary opaque draw again");
 }
 
 #[test]
