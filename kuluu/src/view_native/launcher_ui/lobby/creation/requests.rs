@@ -19,12 +19,16 @@ use crate::view_native::DatRootRes;
 /// FFXI-3111 'Gold World Pass too short to be valid.', FFXI-3316 'Incorrect
 /// Gold World Pass.' and FFXI-3317 'Gold World Pass expired.'
 /// (docs/gold-world-pass-paired-observations-survey-5ef9-w80-20261204.json).
-const PASS_REFUSALS: [u16; 3] = [PASS_TOO_SHORT, 316, 317];
+const PASS_REFUSALS: [u16; 3] = [PASS_TOO_SHORT, PASS_INCORRECT, PASS_EXPIRED];
 
 /// The two refusals the reference makes before it sends 0x22
 /// (docs/character-creation-paired-observations-implement-b978-w39-20261222.json).
 const NAME_TOO_SHORT: u16 = 110;
 const PASS_TOO_SHORT: u16 = 111;
+/// FFXI-3316 'Incorrect Gold World Pass.'
+const PASS_INCORRECT: u16 = 316;
+/// FFXI-3317 'Gold World Pass expired.'
+const PASS_EXPIRED: u16 = 317;
 const NAME_MIN: usize = 3;
 /// A Gold World Pass is ten digits.
 pub(super) const PASS_DIGITS: usize = 10;
