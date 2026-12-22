@@ -1,0 +1,20 @@
+{
+ "beads": ["kuluu-next-f6s0.68.1", "kuluu-next-f6s0.68.6", "kuluu-next-f6s0.68.7", "kuluu-next-f6s0.68.12"],
+ "worker": "implement-b978-w1",
+ "date": "2026-12-21",
+ "identity": "xi-on-anything pin 4cb22de1, game 30261102_0, build/reference-november, baseline profile, 15 FPS, shared xi-trial, Shadecheck (charid 7), Southern San d'Oria. One key press per capture through the control port.",
+ "frames": "artifacts/implement-b978-w1/ref/ (not committed)",
+ "accepted_keys": {
+  "movement": "Letters, digits (1, 2, 4, 7 pressed; Full and Compact 2), - = [ ] \\ ; ' , .",
+  "commands": "Letters, - [ ] , . (and ; = \\ ' from kuluu-next-f6s0.68 earlier trials). Digits leave the row unchanged: 1 to 9 and 0 under Full; 1, 7, 0, 5 under Compact 2; 3 under Full.",
+  "refused_both": "Slash and backtick leave the row unchanged (Movement pressed here; Commands in survey-131d-w264 and survey-8d0c-w5). Insert, Space, Tab, function and numpad keys from the same earlier trials.",
+  "control": "G assigned on the same rows before and after the refused presses.",
+  "correction": "key-assignment-observations-20261124.json recorded digits as assignable without naming the list. It holds for Movement only."
+ },
+ "paging": {
+  "window": "One scrolling list per window, 14 rows. Commands has 29 rows (no second list); Movement has 30 under Compact 2.",
+  "right": "Window down by 14 rows, clamped to the last window; the cursor keeps its place in the window. Commands goes from the first row to top row 15, so a single row is never left below. On the last window the cursor goes to the last row.",
+  "left": "Window up by 14 rows with the same cursor place. With less than 14 rows above, the window goes to the top and the cursor keeps its place, except that a cursor on the top window row goes to the bottom row (observed from top rows 2 and 1). On the first window the cursor goes to the first row.",
+  "observed_tops": "Commands: 0 -R-> 15 -L-> 1 -L-> 0. Movement: 0 -R-> 14 -R-> 16 -L-> 2 -L-> 0."
+ }
+}

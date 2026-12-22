@@ -594,7 +594,8 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // The player's own resist line, "No effect on <player>." (59), reads
         // white; another's (69) keeps the pale log yellow
         // (docs/config-client-local-paired-observations-20261201.json).
-        None | Some(9 | 59 | 101 | 111 | 142 | 157 | 191) => Color::WHITE,
+        // Event dialogue (152) keeps the white of a Say line.
+        None | Some(9 | 59 | 101 | 111 | 142 | 152 | 157 | 191) => Color::WHITE,
         Some(10) => Color::srgb_u8(255, 184, 201),
         // Skill-up lines (129) share the option-line cream; the reward and
         // experience lines (131) are a shade paler, as sampled from the paired kill frames.
@@ -683,7 +684,12 @@ impl HeldChatLine {
             line.channel,
             ChatChannel::Say | ChatChannel::GameMessage { .. }
         ) && line.sender == self.sender
-            && line.text == self.text
+            && (line.text == self.text
+                || line
+                    .text
+                    .strip_prefix(&self.sender)
+                    .and_then(|rest| rest.strip_prefix(" : "))
+                    == Some(self.text.as_str()))
     }
 }
 

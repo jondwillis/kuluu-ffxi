@@ -5810,10 +5810,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family e_de (model 67, group 39): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w13.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w13 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Body and plate: urn-like body with an eye, partly behind the player; plate visible in both clients. The reference plays only eye3, a 0.2 s blink about every 6 s, with no attack or death clip; Kuluu plays only idl0 and never eye3. Clips started: eye3 in the reference; idl0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored).",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w13.json",
+   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap (mean 4.0 s; stored reference gaps mean 4.4 s). The body draws as recorded before.",
    "needs": [
     "kuluu-next-w7r7.51"
    ]
@@ -5833,10 +5832,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family e_de (model 833, group 39): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w13.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w13 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Body and plate: same urn-like body with an eye behind the player. The reference plays only eye3, a 0.2 s blink about every 6 s, with no attack or death clip; Kuluu plays only idl0 and never eye3. Clips started: eye3 in the reference; idl0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored).",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w13.json",
+   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap (mean 4.0 s; stored reference gaps mean 4.4 s). The body draws as recorded before.",
    "needs": [
     "kuluu-next-w7r7.51"
    ]
@@ -6428,10 +6426,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race skeleton race 1 (Hume M): idle, engage and melee clips (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Race 1 Hume M (face 1, bare gear) read back as model.race 1 in both clients (game.entity), at 0 yalms in Cirdas Caverns. The mob stands behind the player in the frames, so the comparison rests on the clip trace plus the entity read-back; the Elvaan M body draws alike in both clients. The reference plays the eye3 blink clip on slot 3 (every 2 to 4 s); Kuluu starts no eye3 and runs a third layer on slot 2 (btl2, at*2) that the reference does not. Clips started: at10, at11, btl0, btl1, at00, at01, eye3, ded0, ded1, cor0, cor1 in the reference; at20, at21, btl2, btl0, btl1, at10, at11, at12, at00, at01, at02, otk0, otk1, otk2, ded0, ded1, ded2, cor0, cor1, cor2 in Kuluu. The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json",
+   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6451,10 +6448,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race skeleton race 2 (Hume F): idle, engage and melee clips (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Race 2 Hume F (face 1, bare gear) read back as model.race 2 in both clients (game.entity), at 0 yalms in Cirdas Caverns. The mob stands behind the player in the frames, so the comparison rests on the clip trace plus the entity read-back; the Elvaan M body draws alike in both clients. The reference plays the eye3 blink clip on slot 3 (every 2 to 4 s); Kuluu starts no eye3 and runs a third layer on slot 2 (btl2, at*2) that the reference does not. Clips started: at00, at01, btl0, btl1, eye3, at10, at11, ded0, ded1, cor0, cor1 in the reference; at20, at21, btl2, btl0, btl1, at10, at11, at12, at00, at01, at02, otk0, otk1, otk2, ded0, ded1, ded2, cor0, cor1, cor2 in Kuluu. The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json",
+   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6474,10 +6470,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race skeleton race 3 (Elvaan M): idle, engage and melee clips (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Race 3 Elvaan M (face 12, bare gear) read back as model.race 3 in both clients (game.entity), at 0 yalms in Cirdas Caverns. The mob stands behind the player in the frames, so the comparison rests on the clip trace plus the entity read-back; the Elvaan M body draws alike in both clients. The reference plays the eye3 blink clip on slot 3 (every 2 to 4 s); Kuluu starts no eye3 and runs a third layer on slot 2 (btl2, at*2) that the reference does not. Clips started: at20, at21, btl0, btl1, eye3, at10, at11, at00, at01, ded0, ded1, cor0, cor1 in the reference; at10, at11, at12, btl0, btl1, btl2, at00, at01, at02, at20, at21, at22, otk0, otk1, otk2, ded0, ded1, ded2, cor0, cor1, cor2 in Kuluu. The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json",
+   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6497,10 +6492,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race skeleton race 4 (Elvaan F): idle, engage and melee clips (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Race 4 Elvaan F (face 1, bare gear) read back as model.race 4 in both clients (game.entity), at 0 yalms in Cirdas Caverns. The mob stands behind the player in the frames, so the comparison rests on the clip trace plus the entity read-back; the Elvaan M body draws alike in both clients. The reference plays the eye3 blink clip on slot 3 (every 2 to 4 s); Kuluu starts no eye3 and runs a third layer on slot 2 (btl2, at*2) that the reference does not. Clips started: at00, at01, btl0, btl1, eye3, at10, at11, ded0, ded1, cor0, cor1 in the reference; at20, at21, btl2, btl0, btl1, at10, at11, at12, at00, at01, at02, ded0, ded1, ded2, cor0, cor1, cor2 in Kuluu. The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json",
+   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6520,10 +6514,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race skeleton race 5 (Tarutaru M): idle, engage and melee clips (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Race 5 Tarutaru M (face 1, bare gear) read back as model.race 5 in both clients (game.entity), at 0 yalms in Cirdas Caverns. The mob stands behind the player in the frames, so the comparison rests on the clip trace plus the entity read-back; the Elvaan M body draws alike in both clients. The reference plays the eye3 blink clip on slot 3 (every 2 to 4 s); Kuluu starts no eye3 and runs a third layer on slot 2 (btl2, at*2) that the reference does not. Clips started: eye3, btl0, btl1, at00, at01, at10, at11, at20, at21, ded0, ded1, cor0, cor1 in the reference; btl0, btl1, btl2, at20, at21, at22, at10, at11, at12, at00, at01, at02, ota0, ota1, ded0, ded1, ded2, cor2, cor0, cor1 in Kuluu. The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json",
+   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6543,10 +6536,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race skeleton race 6 (Tarutaru F): idle, engage and melee clips (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Race 6 Tarutaru F (face 1, bare gear) read back as model.race 6 in both clients (game.entity), at 0 yalms in Cirdas Caverns. The mob stands behind the player in the frames, so the comparison rests on the clip trace plus the entity read-back; the Elvaan M body draws alike in both clients. The reference plays the eye3 blink clip on slot 3 (every 2 to 4 s); Kuluu starts no eye3 and runs a third layer on slot 2 (btl2, at*2) that the reference does not. Clips started: at20, at21, btl0, btl1, eye3, at00, at01, ded0, ded1, cor0, cor1 in the reference; at00, at01, at02, btl0, btl1, btl2, at20, at21, at22, at10, at11, at12, ota0, ota1, ded0, ded1, ded2, cor2, cor0, cor1 in Kuluu. The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json",
+   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6566,10 +6558,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race skeleton race 7 (Mithra): idle, engage and melee clips (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Race 7 Mithra (face 1, bare gear) read back as model.race 7 in both clients (game.entity), at 0 yalms in Cirdas Caverns. The mob stands behind the player in the frames, so the comparison rests on the clip trace plus the entity read-back; the Elvaan M body draws alike in both clients. The reference plays the eye3 blink clip on slot 3 (every 2 to 4 s); Kuluu starts no eye3 and runs a third layer on slot 2 (btl2, at*2) that the reference does not. Clips started: btl0, btl1, at10, at11, eye3, at00, at01, ded0, ded1, cor0, cor1 in the reference; btl0, btl1, btl2, at10, at11, at12, at00, at01, at02, at20, at21, ot00, ot01, ot02, ded0, ded1, ded2, cor0, cor1, cor2 in Kuluu. The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json",
+   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6589,10 +6580,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player-race skeleton race 8 (Galka): idle, engage and melee clips (synmob race look, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Race 8 Galka (face 1, bare gear) read back as model.race 8 in both clients (game.entity), at 0 yalms in Cirdas Caverns. The mob stands behind the player in the frames, so the comparison rests on the clip trace plus the entity read-back; the Elvaan M body draws alike in both clients. The reference plays the eye3 blink clip on slot 3 (every 2 to 4 s); Kuluu starts no eye3 and runs a third layer on slot 2 (btl2, at*2) that the reference does not. Clips started: btl0, btl1, at10, at11, at00, at01, eye3, ded0, ded1, cor0, cor1 in the reference; btl0, btl1, btl2, at00, at01, at02, at40, at41, at10, at11, at12, ded0, ded1, ded2, cor0, cor1, cor2 in Kuluu. The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json",
+   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6609,13 +6599,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 3 Elvaan M: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w30 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 3 --face 12 --gear head 0x1000, body 0x2026, hands 0x3000, legs 0x403A, feet 0x503A, main 0x6108, sub 0x701B. Both clients read the entity as model.race 3, draw the same body, vest or armour and weapon-less stance in the frames (build/survey-8d0c-w30/f/g3, git-ignored), and play the same weapon-class clip families. Clips started: ref [at10 at11 btl0 btl1 at00 at01 eye3 at20 at21 otk0 otk1 idl0 idl1 ded0 ded1 cor0 cor1]; kul [at20 at21 at22 btl0 btl1 btl2 at10 at11 at12 at00 at01 at02 idl0 idl1 idl2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6632,13 +6621,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 8 Galka: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w30 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 8 --face 8 --gear head 0x103D, body 0x2024, hands 0x303D, legs 0x4010, feet 0x5010, main 0x6075, sub 0x7075. Both clients read the entity as model.race 8, draw the same body, vest or armour and weapon-less stance in the frames (build/survey-8d0c-w30/f/g8, git-ignored), and play the same weapon-class clip families. Clips started: ref [at10 at11 btl0 btl1 eye3 at00 at01 otk0 otk1 wlk0 wlk1 wlk2 idl0 idl1 idl2 ded0 ded1 ded2 cor0 cor1 cor2]; kul [at00 at01 at02 btl0 btl1 btl2 at40 at41 at10 at11 at12 idl0 idl1 idl2 wlk0 wlk1 wlk2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6655,13 +6643,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 1 Hume M: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w30 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 1 --face 1 --gear head 0x1036, body 0x2005, hands 0x3066, legs 0x4066, feet 0x5066, main 0x610C, sub 0x7029. Both clients read the entity as model.race 1, draw the same body, vest or armour and weapon-less stance in the frames (build/survey-8d0c-w30/f/g1, git-ignored), and play the same weapon-class clip families. Clips started: ref [at10 at11 btl0 btl1 at00 at01 eye3 wlk0 wlk1 idl0 idl1 ded0 ded1 cor0 cor1]; kul [at10 at11 at12 btl0 btl1 btl2 at00 at01 at02 at20 at21 idl0 idl1 idl2 wlk0 wlk1 wlk2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6797,10 +6784,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "NPC skeleton model 2712 (green-vest hume): model draw and clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w30 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both clients draw the same green-vest male standing beside the player (frames in build/survey-8d0c-w30/f/n2712) and both play idl0. The reference also plays the eye3 blink on slot 3 that Kuluu never starts (same root as w7r7.52). Death clips not played: this NPC model has no HP-driven reaction in the frames; setHP(0) left it standing in both clients.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json",
+   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap (mean 4.0 s; stored reference gaps mean 4.4 s). The body draws as recorded before.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6817,52 +6803,48 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a sword: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 1 --face 1 --gear head 0x1036, body 0x2005, hands 0x3066, legs 0x4066, feet 0x5066, main 0x610C (Bronze Sword model 268). No clip name differs by weapon in either client: both play the same at0x, at1x and btl clip families as the other weapon legs, and both draw no weapon and the same gloved-fist stance in 3x crops of the engaged frames (build/survey-8d0c-w34/f/wsword, git-ignored; reference standoff is fixed at 4.0, Kuluu set to the same default). Clips started: ref [at10 at11 btl0 btl1 at00 at01 eye3 ded0 ded1 cor0 cor1]; kul [at20 at21 btl2 btl0 btl1 at10 at11 at12 at00 at01 at02 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a great axe: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 1 --face 1 --gear head 0x1036, body 0x2005, hands 0x3066, legs 0x4066, feet 0x5066, main 0x605F (Greataxe model 95). No clip name differs by weapon in either client: both play the same at0x, at1x and btl clip families as the other weapon legs, and both draw no weapon and the same gloved-fist stance in 3x crops of the engaged frames (build/survey-8d0c-w34/f/waxe, git-ignored; reference standoff is fixed at 4.0, Kuluu set to the same default). Clips started: ref [at10 at11 btl0 btl1 at00 at01 eye3 ded0 ded1 cor0 cor1]; kul [at00 at01 at02 btl0 btl1 btl2 at20 at21 at10 at11 at12 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a staff: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 1 --face 1 --gear head 0x1036, body 0x2005, hands 0x3066, legs 0x4066, feet 0x5066, main 0x6121 (Elm Staff model 289). No clip name differs by weapon in either client: both play the same at0x, at1x and btl clip families as the other weapon legs, and both draw no weapon and the same gloved-fist stance in 3x crops of the engaged frames (build/survey-8d0c-w34/f/wstaff, git-ignored; reference standoff is fixed at 4.0, Kuluu set to the same default). Clips started: ref [at10 at11 eye3 btl0 btl1 at00 at01 ded0 ded1 cor0 cor1]; kul [at10 at11 at12 btl0 btl1 btl2 at00 at01 at02 at20 at21 otk0 otk1 otk2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a bow: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 1 --face 1 --gear head 0x1036, body 0x2005, hands 0x3066, legs 0x4066, feet 0x5066, ranged 0x8032 (Shortbow model 50). No clip name differs by weapon in either client: both play the same at0x, at1x and btl clip families as the other weapon legs, and both draw no weapon and the same gloved-fist stance in 3x crops of the engaged frames (build/survey-8d0c-w34/f/wbow, git-ignored; reference standoff is fixed at 4.0, Kuluu set to the same default). Clips started: ref [idl0 wlk1 btl0 btl1 at10 at11 at00 at01 eye3 ded0 ded1 cor0 cor1]; kul [at10 at11 at12 btl0 btl1 btl2 at00 at01 at02 at20 at21 otk0 otk1 otk2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6879,13 +6861,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 2 Hume F: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 2 --face 2 --gear head 0x1060, body 0x2024, hands 0x3060, legs 0x4060, feet 0x5060, main 0x60B5, sub 0x7000. Both clients read the entity as model.race 2, draw the same body, armour and weapon-less stance in the frames (build/survey-8d0c-w34/f/s2, git-ignored). Clips started: ref [at00 at01 eye3 btl0 btl1 at10 at11 otk0 otk1 idl0 ded0 idl1 ded1 cor0 cor1]; kul [at10 at11 at12 btl0 btl1 btl2 at00 at01 at02 at20 at21 otk0 otk1 otk2 idl0 idl1 idl2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6902,13 +6883,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 4 Elvaan F: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 4 --face 14 --gear head 0x1019, body 0x2019, hands 0x3019, legs 0x4019, feet 0x5019, main 0x606B, sub 0x701C. Both clients read the entity as model.race 4, draw the same body, armour and weapon-less stance in the frames (build/survey-8d0c-w34/f/r4, git-ignored). Clips started: ref [btl0 btl1 at00 at01 eye3 at10 at11 idl0 idl1 ded0 ded1 cor0 cor1]; kul [btl0 btl1 btl2 at10 at11 at12 at00 at01 at02 at20 at21 idl0 idl1 idl2 wlk0 wlk1 wlk2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6925,13 +6905,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 5 Tarutaru M: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 5 --face 15 --gear head 0x1014, body 0x2069, hands 0x3069, legs 0x4069, feet 0x5069, main 0x6065, sub 0x7028. Both clients read the entity as model.race 5, draw the same body, armour and weapon-less stance in the frames (build/survey-8d0c-w34/f/s5, git-ignored). Clips started: ref [btl0 at20 btl1 at21 eye3 at00 at01 at10 at11 idl0 ded0 idl1 ded1 cor0 cor1]; kul [at10 at11 at12 btl0 btl1 btl2 at00 at01 at02 at20 at21 at22 idl0 idl1 idl2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -6948,26 +6927,24 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 6 Tarutaru F: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 6 --face 13 --gear head 0x1034, body 0x206D, hands 0x306D, legs 0x406D, feet 0x506D, main 0x611A, sub 0x7023. Both clients read the entity as model.race 6, draw the same body, armour and weapon-less stance in the frames (build/survey-8d0c-w34/f/r6, git-ignored). Clips started: ref [at10 at11 btl0 btl1 eye3 at00 at01 at20 at21 cor0 cor1]; kul [at10 at11 at12 btl0 btl1 btl2 at00 at01 at02 at20 at21 at22 ota0 ota1 idl0 idl1 idl2 wlk0 wlk1 wlk2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look with gear, race 7 Mithra: model draw and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 7 --face 14 --gear head 0x1018, body 0x2018, hands 0x3018, legs 0x4015, feet 0x5018, main 0x60B7, sub 0x7024. Both clients read the entity as model.race 7, draw the same body, armour and weapon-less stance in the frames (build/survey-8d0c-w34/f/s7, git-ignored). Clips started: ref [at10 at11 btl0 btl1 at00 at01 eye3 idl0 ded0 idl1 ded1 idl2 ded2 cor0 cor1 cor2]; kul [at10 at11 at12 btl0 btl1 btl2 at00 at01 at02 at20 at21 ot00 ot01 ot02 idl0 idl1 idl2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored. The reference also plays a slot 2 layer (idl2, ded2, cor2) at the death, which the bare race 7 look of survey-8d0c-w27 did not; a single occurrence, left unscored pending a repeat.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -7059,78 +7036,72 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a hand to hand: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w41 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 1 --face 1 --gear head 0x1036, body 0x2005, hands 0x3066, legs 0x4066, feet 0x5066, main 0x6082 (Bronze Knuckles model 130). No clip name depends on the weapon beyond the ink note: both clients play the at0x, at1x and btl families, and both draw no weapon and the same gloved-fist stance in the engaged frames (build/survey-8d0c-w41/f/wh2h, git-ignored). Clips started: ref [at10 at11 eye3 btl0 btl1 at00 at01 wlk0 wlk1 idl0 run0 run1 ded0 ded1 cor0 cor1]; kul [at00 at01 at02 btl0 btl1 btl2 at20 at21 at10 at11 at12 run0 run1 run2 wlk0 wlk1 wlk2 otk0 otk1 otk2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a dagger: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w41 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 1 --face 1 --gear head 0x1036, body 0x2005, hands 0x3066, legs 0x4066, feet 0x5066, main 0x60A4 (Bronze Dagger model 164). No clip name depends on the weapon beyond the ink note: both clients play the at0x, at1x and btl families, and both draw no weapon and the same gloved-fist stance in the engaged frames (build/survey-8d0c-w41/f/wdag, git-ignored). Clips started: ref [btl0 btl1 at00 at01 at10 at11 eye3 wlk0 wlk1 idl0 run0 run1 ded0 ded1 cor0 cor1]; kul [btl0 btl1 btl2 at10 at11 at12 at00 at01 at02 at20 at21 run0 run1 run2 wlk0 wlk1 wlk2 otk0 otk1 otk2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored. The reference also starts ink0 and ink1 first on this leg (dagger, polearm, katana, club legs; not hand to hand, and not in the w34 sword, axe, staff, bow legs); Kuluu plays no ink clip. Cause unknown, unscored.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a polearm: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w41 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 1 --face 1 --gear head 0x1036, body 0x2005, hands 0x3066, legs 0x4066, feet 0x5066, main 0x60CD (Bronze Spear model 205). No clip name depends on the weapon beyond the ink note: both clients play the at0x, at1x and btl families, and both draw no weapon and the same gloved-fist stance in the engaged frames (build/survey-8d0c-w41/f/wpol, git-ignored). Clips started: ref [ink0 ink1 eye3 btl0 btl1 at00 at01 at10 at11 wlk0 wlk1 idl0 run0 run1 ded0 ded1 cor0 cor1]; kul [at00 at01 at02 btl0 btl1 btl2 at20 at21 at10 at11 at12 run0 run1 run2 wlk0 wlk1 wlk2 otk0 otk1 otk2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored. The reference also starts ink0 and ink1 first on this leg (dagger, polearm, katana, club legs; not hand to hand, and not in the w34 sword, axe, staff, bow legs); Kuluu plays no ink clip. Cause unknown, unscored.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a katana: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w41 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 1 --face 1 --gear head 0x1036, body 0x2005, hands 0x3066, legs 0x4066, feet 0x5066, main 0x6136 (Wakizashi model 310). No clip name depends on the weapon beyond the ink note: both clients play the at0x, at1x and btl families, and both draw no weapon and the same gloved-fist stance in the engaged frames (build/survey-8d0c-w41/f/wkat, git-ignored). Clips started: ref [ink0 btl0 ink1 btl1 eye3 at00 at01 at10 at11 wlk0 wlk1 idl0 run0 run1 ded0 ded1 cor0 cor1]; kul [btl0 btl1 btl2 at00 at01 at02 at20 at21 at10 at11 at12 run0 run1 run2 otk0 otk1 otk2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored. The reference also starts ink0 and ink1 first on this leg (dagger, polearm, katana, club legs; not hand to hand, and not in the w34 sword, axe, staff, bow legs); Kuluu plays no ink clip. Cause unknown, unscored.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a club: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w41 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 1 --face 1 --gear head 0x1036, body 0x2005, hands 0x3066, legs 0x4066, feet 0x5066, main 0x606C (Ash Club model 108). No clip name depends on the weapon beyond the ink note: both clients play the at0x, at1x and btl families, and both draw no weapon and the same gloved-fist stance in the engaged frames (build/survey-8d0c-w41/f/wclub, git-ignored). Clips started: ref [ink0 ink1 eye3 btl0 btl1 at00 at01 at10 at11 wlk0 wlk1 idl0 run0 run1 ded0 ded1 cor0 cor1]; kul [at00 at01 at02 btl0 btl1 btl2 at20 at21 at10 at11 at12 run0 run1 run2 wlk0 wlk1 wlk2 otk0 otk1 otk2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored. The reference also starts ink0 and ink1 first on this leg (dagger, polearm, katana, club legs; not hand to hand, and not in the w34 sword, axe, staff, bow legs); Kuluu plays no ink clip. Cause unknown, unscored.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Player-race look Tarutaru F (gear): model draw and combat clips (repeat of race 6) (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w41 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "synmob --race 6 --face 13 --gear head 0x1034, body 0x206D, hands 0x306D, legs 0x406D, feet 0x506D, main 0x611A, sub 0x7023. Clips started: ref [at20 at21 btl0 btl1 eye3 at00 at01 at10 at11 wlk0 wlk1 idl0 run0 run1 ded0 ded1 cor0 cor1]; kul [at00 at01 at02 btl0 btl1 btl2 at20 at21 at22 at10 at11 at12 run0 run1 run2 wlk0 wlk1 wlk2 ota0 ota1 ded0 ded1 ded2 cor2 cor0 cor1]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -7239,10 +7210,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family eld (model 976) (group 258): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w43/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w43 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same small humanoid figure in dark armour. The mob never engaged. The reference plays only eye3 blinks (6 starts in 14 s); Kuluu plays idl0 only.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json",
+   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap (mean 4.0 s; stored reference gaps mean 4.4 s). The body draws as recorded before.",
    "needs": [
     "kuluu-next-w7r7.51"
    ]
@@ -7322,10 +7292,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family rouj (model 1454) (group 372): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w43/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w43 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same small figure in a brown jacket. The mob never engaged. The reference plays only eye3 blinks (4 starts in 16 s); Kuluu plays idl0 only.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json",
+   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap (mean 4.0 s; stored reference gaps mean 4.4 s). The body draws as recorded before.",
    "needs": [
     "kuluu-next-w7r7.51"
    ]
@@ -7530,10 +7499,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family kiki (model 2911) (group 738): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w43/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w43 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same small brown creature. Both play btl0, at00, at10, at20, ded0 and cor0. The reference also starts the eye3 blink twice; Kuluu starts none.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json",
+   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap (mean 4.0 s; stored reference gaps mean 4.4 s). The body draws as recorded before.",
    "needs": [
     "kuluu-next-w7r7.51"
    ]
@@ -7555,7 +7523,7 @@
    "scenario": "Monster family e_me (model 2703) (group 658): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 658, model 2703)",
    "status": "different",
    "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
-   "reason": "Both draw the same armoured figure with pink hair behind the player. The reference plays wlk0 and run0 style locomotion with six eye3 blinks (clips wlk0 x1, eye3 x6) and no attack or battle clip, although the server logs hits. Kuluu plays idl0 x2 and run0 x1.",
+   "reason": "Both draw the same armoured figure with pink hair behind the player. The reference plays wlk0 and run0 style locomotion with six eye3 blinks (clips wlk0 x1, eye3 x6) and no attack or battle clip, although the server logs hits. Kuluu plays idl0 x2 and run0 x1. Re-trial 2026-12-21 (docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json): Kuluu now plays the eye3 blink at the reference rate, so the blink no longer differs. The start clip (w7r7.61) and any other difference named here were not re-checked.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.44",
@@ -7579,7 +7547,7 @@
    "scenario": "Monster family seka (model 2729) (group 668): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 668, model 2729)",
    "status": "different",
    "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
-   "reason": "Both draw the same green leafy plant at the player. The reference starts eye3 x5, wlk0 x2, run0 x1 and no attack clip; Kuluu starts idl0 x2 and run0 x1. Sibling group 642 (model 2615) has at00 and at10; this model has no attack clip in either client.",
+   "reason": "Both draw the same green leafy plant at the player. The reference starts eye3 x5, wlk0 x2, run0 x1 and no attack clip; Kuluu starts idl0 x2 and run0 x1. Sibling group 642 (model 2615) has at00 and at10; this model has no attack clip in either client. Re-trial 2026-12-21 (docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json): Kuluu now plays the eye3 blink at the reference rate, so the blink no longer differs. The start clip (w7r7.61) and any other difference named here were not re-checked.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.44",
@@ -7645,7 +7613,7 @@
    "scenario": "Monster family e_me (model 2745) (group 678): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 678, model 2745)",
    "status": "different",
    "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
-   "reason": "Both draw the armoured figure behind the player. Kuluu also draws large pink wing blades above it at idle; the reference draws none. The reference plays eye3 x6, wlk0 x3, idl0 x1, run0 x1 and no attack clip; Kuluu idl0 x2 and run0 x1.",
+   "reason": "Both draw the armoured figure behind the player. Kuluu also draws large pink wing blades above it at idle; the reference draws none. The reference plays eye3 x6, wlk0 x3, idl0 x1, run0 x1 and no attack clip; Kuluu idl0 x2 and run0 x1. Re-trial 2026-12-21 (docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json): Kuluu now plays the eye3 blink at the reference rate, so the blink no longer differs. The start clip (w7r7.61) and any other difference named here were not re-checked.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.57",
@@ -8691,7 +8659,7 @@
    "scenario": "Monster family rouj (model 95) (group 57): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 1, group index 57, model 95)",
    "status": "different",
    "evidence": "docs/monster-family-siblings-batch1-survey-8d0c-w48-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w48/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w48 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 10 to 19 during the run",
-   "reason": "Both draw the same small figure in a brown jacket beside the player. The mob does not engage. The reference starts eye3 x6, wlk0 x2 and idl0 x1; Kuluu starts only idl0 x1. Same clip gap as rouj 1454 (group 372), no attack clip in either.",
+   "reason": "Both draw the same small figure in a brown jacket beside the player. The mob does not engage. The reference starts eye3 x6, wlk0 x2 and idl0 x1; Kuluu starts only idl0 x1. Same clip gap as rouj 1454 (group 372), no attack clip in either. Re-trial 2026-12-21 (docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json): Kuluu now plays the eye3 blink at the reference rate, so the blink no longer differs. The start clip (w7r7.61) and any other difference named here were not re-checked.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.51"
@@ -8714,7 +8682,7 @@
    "scenario": "Monster family oba (model 103) (group 60): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 1, group index 60, model 103)",
    "status": "different",
    "evidence": "docs/monster-family-siblings-batch1-survey-8d0c-w48-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w48/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w48 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 10 to 19 during the run",
-   "reason": "Both draw the same small figure with a brown cap beside the player. The mob does not engage. The reference starts eye3 x7, wlk0 x2 and idl0; Kuluu starts only idl0. Sibling group 59 (model 102) was matched, so this model has a different motion set.",
+   "reason": "Both draw the same small figure with a brown cap beside the player. The mob does not engage. The reference starts eye3 x7, wlk0 x2 and idl0; Kuluu starts only idl0. Sibling group 59 (model 102) was matched, so this model has a different motion set. Re-trial 2026-12-21 (docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json): Kuluu now plays the eye3 blink at the reference rate, so the blink no longer differs. The start clip (w7r7.61) and any other difference named here were not re-checked.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.51"
@@ -8737,7 +8705,7 @@
    "scenario": "Monster family mit (model 249) (group 95): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 1, group index 95, model 249)",
    "status": "different",
    "evidence": "docs/monster-family-siblings-batch1-survey-8d0c-w48-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w48/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w48 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 10 to 19 during the run",
-   "reason": "Both draw the same small brown figure at the player. The mob does not engage. The reference starts eye3 x6, wlk0/wlk1/wlk2 x3 each, idl0/idl1/idl2 and run0/run1/run2; Kuluu starts idl0/idl1/idl2 x2 each and run0/run1/run2 once, no eye3 and no wlk. Sibling groups 91, 94 and 245 are different on the same ground.",
+   "reason": "Both draw the same small brown figure at the player. The mob does not engage. The reference starts eye3 x6, wlk0/wlk1/wlk2 x3 each, idl0/idl1/idl2 and run0/run1/run2; Kuluu starts idl0/idl1/idl2 x2 each and run0/run1/run2 once, no eye3 and no wlk. Sibling groups 91, 94 and 245 are different on the same ground. Re-trial 2026-12-21 (docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json): Kuluu now plays the eye3 blink at the reference rate, so the blink no longer differs. The start clip (w7r7.61) and any other difference named here were not re-checked.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.51",
@@ -9299,39 +9267,36 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Monster weapon look great sword (Hume M): model, idle and melee clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
-   "status": "different",
-   "evidence": "docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w49/kuluu sha256 2a13d95b (copy of the w47 build, main 297aee43) saved profile, survey-8d0c-w49 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Hume M gear plus one main-hand word 0x6042. Neither client draws a weapon at the standard view (white hand gear only). Both play btl0, at00, at10 and then ded0 and cor0 in a 6 to 7 swing fight. The reference plays only at00 and at10 on slots 0 and 1, with eye3 blinks on slot 3 (x7). Kuluu plays at00, at10 and at20 on three layers, no eye3, and an otk0 clip at the death line. Same differences as the other weapon looks (w7r7.52). Clip counts: reference {'btl0': 8, 'btl1': 8, 'eye3': 7, 'at10': 4, 'at11': 4, 'at00': 3, 'at01': 3, 'ded0': 1, 'ded1': 1, 'cor0': 1, 'cor1': 1}; Kuluu {'btl0': 8, 'btl1': 8, 'btl2': 5, 'at20': 3, 'at21': 3, 'at10': 2, 'at11': 2, 'at12': 2, 'at00': 2, 'at01': 2, 'at02': 2, 'otk0': 1, 'otk1': 1, 'otk2': 1, 'ded0': 1, 'ded1': 1, 'ded2': 1, 'cor0': 1, 'cor1': 1, 'cor2': 1}.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Monster weapon look great katana (Hume M): model, idle and melee clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
-   "status": "different",
-   "evidence": "docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w49/kuluu sha256 2a13d95b (copy of the w47 build, main 297aee43) saved profile, survey-8d0c-w49 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Hume M gear plus one main-hand word 0x609A. Neither client draws a weapon at the standard view (white hand gear only). Both play btl0, at00, at10 and then ded0 and cor0 in a 6 to 7 swing fight. The reference plays only at00 and at10 on slots 0 and 1, with eye3 blinks on slot 3 (x4). Kuluu plays at00, at10 and at20 on three layers, no eye3, and an otk0 clip at the death line. Same differences as the other weapon looks (w7r7.52). Clip counts: reference {'btl0': 8, 'btl1': 8, 'at10': 4, 'at11': 4, 'eye3': 4, 'at00': 3, 'at01': 3, 'ded0': 1, 'ded1': 1, 'cor0': 1, 'cor1': 1}; Kuluu {'btl0': 8, 'btl1': 8, 'btl2': 5, 'at20': 3, 'at21': 3, 'at10': 2, 'at11': 2, 'at12': 2, 'at00': 2, 'at01': 2, 'at02': 2, 'otk0': 1, 'otk1': 1, 'otk2': 1, 'ded0': 1, 'ded1': 1, 'ded2': 1, 'cor0': 1, 'cor1': 1, 'cor2': 1}.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.118",
    "identity": "november",
    "scenario": "Monster weapon look scythe (Hume M): model, idle and melee clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
-   "status": "different",
-   "evidence": "docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w49/kuluu sha256 2a13d95b (copy of the w47 build, main 297aee43) saved profile, survey-8d0c-w49 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Hume M gear plus one main-hand word 0x60C3. Neither client draws a weapon at the standard view (white hand gear only). Both play btl0, at00, at10 and then ded0 and cor0 in a 6 to 7 swing fight. The reference plays only at00 and at10 on slots 0 and 1, with eye3 blinks on slot 3 (x7). Kuluu plays at00, at10 and at20 on three layers, no eye3, and an otk0 clip at the death line. Same differences as the other weapon looks (w7r7.52). Clip counts: reference {'ink0': 1, 'ink1': 1, 'eye3': 7, 'btl0': 9, 'btl1': 9, 'at00': 4, 'wlk0': 1, 'at01': 4, 'wlk1': 1, 'idl0': 1, 'at10': 3, 'at11': 3, 'ded0': 1, 'ded1': 1, 'cor0': 1, 'cor1': 1}; Kuluu {'btl0': 8, 'btl1': 8, 'btl2': 6, 'at00': 3, 'at01': 3, 'at02': 3, 'at20': 2, 'at21': 2, 'at10': 2, 'at11': 2, 'at12': 2, 'otk0': 1, 'otk1': 1, 'otk2': 1, 'ded0': 1, 'ded1': 1, 'ded2': 1, 'cor0': 1, 'cor1': 1, 'cor2': 1}.",
-   "reason_class": "needs-fix",
+   "status": "unverified",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json",
+   "reason": "Clips agree. Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored. The gear and weapon named in this row were never compared: the synmob --race fixture overwrites the look words with the bytes of its name, so both clients drew the default body (kuluu-next-w7r7.118). Needs a new paired trial once the fixture is fixed.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -9449,7 +9414,7 @@
    "scenario": "NPC skeleton group rouj (model 90): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
    "status": "different",
    "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both clients draw the same humanoid NPC model in the idle frames. Reference trace: {'wlk0': 1, 'eye3': 6} (eye3 blinks on slot 3 about every 2 to 7 s). Kuluu trace: {'idl0': 1} (no blink). Same eye3 gap as the player-race groups (w7r7.52).",
+   "reason": "Both clients draw the same humanoid NPC model in the idle frames. Reference trace: {'wlk0': 1, 'eye3': 6} (eye3 blinks on slot 3 about every 2 to 7 s). Kuluu trace: {'idl0': 1} (no blink). Same eye3 gap as the player-race groups (w7r7.52). Re-trial 2026-12-21 (docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json): Kuluu now plays the eye3 blink at the reference rate, so the blink no longer differs. The start clip (w7r7.61) and any other difference named here were not re-checked.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.52"
@@ -9460,10 +9425,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "NPC skeleton group miko (model 75): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
-   "status": "different",
-   "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both clients draw the same humanoid NPC model in the idle frames. Reference trace: {'idl0': 1, 'eye3': 7} (eye3 blinks on slot 3 about every 2 to 7 s). Kuluu trace: {'idl0': 1} (no blink). Same eye3 gap as the player-race groups (w7r7.52).",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-more-branches-survey-8d0c-w50-20261208.json",
+   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap (mean 4.0 s; stored reference gaps mean 4.4 s). The body draws as recorded before.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -9475,7 +9439,7 @@
    "scenario": "NPC skeleton group tyun (model 98): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
    "status": "different",
    "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both clients draw the same humanoid NPC model in the idle frames. Reference trace: {'wlk0': 1, 'eye3': 7} (eye3 blinks on slot 3 about every 2 to 7 s). Kuluu trace: {'idl0': 1} (no blink). Same eye3 gap as the player-race groups (w7r7.52).",
+   "reason": "Both clients draw the same humanoid NPC model in the idle frames. Reference trace: {'wlk0': 1, 'eye3': 7} (eye3 blinks on slot 3 about every 2 to 7 s). Kuluu trace: {'idl0': 1} (no blink). Same eye3 gap as the player-race groups (w7r7.52). Re-trial 2026-12-21 (docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json): Kuluu now plays the eye3 blink at the reference rate, so the blink no longer differs. The start clip (w7r7.61) and any other difference named here were not re-checked.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.52"
@@ -9486,10 +9450,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "NPC skeleton group oba (model 102): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
-   "status": "different",
-   "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both clients draw the same humanoid NPC model in the idle frames. Reference trace: {'idl0': 1, 'eye3': 4} (eye3 blinks on slot 3 about every 2 to 7 s). Kuluu trace: {'idl0': 1} (no blink). Same eye3 gap as the player-race groups (w7r7.52).",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-more-branches-survey-8d0c-w50-20261208.json",
+   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap (mean 4.0 s; stored reference gaps mean 4.4 s). The body draws as recorded before.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]
@@ -9501,7 +9464,7 @@
    "scenario": "NPC skeleton group fuji (model 106): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
    "status": "different",
    "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both clients draw the same humanoid NPC model in the idle frames. Reference trace: {'eye3': 8, 'wlk0': 1} (eye3 blinks on slot 3 about every 2 to 7 s). Kuluu trace: {'idl0': 2, 'run0': 1} (no blink). Kuluu also flashes run0 at about 1.1 s (w7r7.61). Same eye3 gap as the player-race groups (w7r7.52).",
+   "reason": "Both clients draw the same humanoid NPC model in the idle frames. Reference trace: {'eye3': 8, 'wlk0': 1} (eye3 blinks on slot 3 about every 2 to 7 s). Kuluu trace: {'idl0': 2, 'run0': 1} (no blink). Kuluu also flashes run0 at about 1.1 s (w7r7.61). Same eye3 gap as the player-race groups (w7r7.52). Re-trial 2026-12-21 (docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json): Kuluu now plays the eye3 blink at the reference rate, so the blink no longer differs. The start clip (w7r7.61) and any other difference named here were not re-checked.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.52",
@@ -9979,7 +9942,7 @@
    "scenario": "NPC skeleton group m_le (model 2276): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w54)",
    "status": "different",
    "evidence": "docs/monster-family-npc-sample-b2-survey-8d0c-w54-20261208.json | local slot 2 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w54/kuluu sha256 2a13d95b (copy of the w50 build) saved profile, survey-8d0c-w54 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both clients draw the same small armed figure behind the player. Reference trace {'eye3': 7, 'wlk0': 1}. Kuluu trace {'idl0': 3, 'wlk0': 1, 'run0': 1}. Reference plays eye3 blinks about every 2 to 9 s and one wlk0 at start; Kuluu has no blink and flashes wlk0 and run0 (w7r7.52 and w7r7.61).",
+   "reason": "Both clients draw the same small armed figure behind the player. Reference trace {'eye3': 7, 'wlk0': 1}. Kuluu trace {'idl0': 3, 'wlk0': 1, 'run0': 1}. Reference plays eye3 blinks about every 2 to 9 s and one wlk0 at start; Kuluu has no blink and flashes wlk0 and run0 (w7r7.52 and w7r7.61). Re-trial 2026-12-21 (docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json): Kuluu now plays the eye3 blink at the reference rate, so the blink no longer differs. The start clip (w7r7.61) and any other difference named here were not re-checked.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.52",
@@ -10072,7 +10035,7 @@
    "scenario": "NPC skeleton group h_ho (model 2449): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w52)",
    "status": "different",
    "evidence": "docs/monster-family-npc-sample-b0-survey-8d0c-w52-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w52/kuluu sha256 2a13d95b (copy of the w50 build) saved profile, survey-8d0c-w52 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both clients draw the same armoured humanoid NPC beside the player. Reference trace {'eye3': 10, 'wlk0': 3, 'run0': 1, 'idl0': 1} (eye3 blinks on slot 3). Kuluu trace {'idl0': 2, 'run0': 1} (no blink, run0 flash at 4.1 s). Same eye3 gap as w7r7.52 and start-clip flash as w7r7.61. Kuluu also draws the egg-shaped sparkle cluster at the frame top that w50 noted.",
+   "reason": "Both clients draw the same armoured humanoid NPC beside the player. Reference trace {'eye3': 10, 'wlk0': 3, 'run0': 1, 'idl0': 1} (eye3 blinks on slot 3). Kuluu trace {'idl0': 2, 'run0': 1} (no blink, run0 flash at 4.1 s). Same eye3 gap as w7r7.52 and start-clip flash as w7r7.61. Kuluu also draws the egg-shaped sparkle cluster at the frame top that w50 noted. Re-trial 2026-12-21 (docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json): Kuluu now plays the eye3 blink at the reference rate, so the blink no longer differs. The start clip (w7r7.61) and any other difference named here were not re-checked.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.52",
@@ -10191,7 +10154,7 @@
    "scenario": "NPC skeleton group h_sv (model 2708): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
    "status": "different",
    "evidence": "docs/monster-family-npc-sample-b1-survey-8d0c-w53-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w53/kuluu sha256 2a13d95b saved profile, survey-8d0c-w53 2026-12-08, per-actor clip trace scripts/motion_trace.py, idle1 frames",
-   "reason": "Both clients show a small humanoid beside the player in the idle frames, but other mobs stand there, so the model is judged on clips. Reference starts wlk0 then eye3 blinks about every 1 to 7 s (8 in 18 s). Kuluu holds idl0 with no blink and plays no melee clip. Same eye3 and start-clip gaps as w7r7.52 and w7r7.61. Reference trace {'wlk0': 1, 'eye3': 8}. Kuluu trace {'idl0': 1}. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player.",
+   "reason": "Both clients show a small humanoid beside the player in the idle frames, but other mobs stand there, so the model is judged on clips. Reference starts wlk0 then eye3 blinks about every 1 to 7 s (8 in 18 s). Kuluu holds idl0 with no blink and plays no melee clip. Same eye3 and start-clip gaps as w7r7.52 and w7r7.61. Reference trace {'wlk0': 1, 'eye3': 8}. Kuluu trace {'idl0': 1}. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player. Re-trial 2026-12-21 (docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json): Kuluu now plays the eye3 blink at the reference rate, so the blink no longer differs. The start clip (w7r7.61) and any other difference named here were not re-checked.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.52",
@@ -10238,7 +10201,7 @@
    "scenario": "NPC skeleton group pri (model 1446): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
    "status": "different",
    "evidence": "docs/monster-family-npc-sample-b1-survey-8d0c-w53-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w53/kuluu sha256 2a13d95b saved profile, survey-8d0c-w53 2026-12-08, per-actor clip trace scripts/motion_trace.py, idle1 frames",
-   "reason": "Both clients show a small humanoid beside the player, judged on clips because other mobs stand there. Reference starts wlk0 then eye3 about every 2 to 7 s. Kuluu holds idl0 with no blink. Same gaps as w7r7.52 and w7r7.61. Reference trace {'wlk0': 1, 'eye3': 5}. Kuluu trace {'idl0': 1}. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player.",
+   "reason": "Both clients show a small humanoid beside the player, judged on clips because other mobs stand there. Reference starts wlk0 then eye3 about every 2 to 7 s. Kuluu holds idl0 with no blink. Same gaps as w7r7.52 and w7r7.61. Reference trace {'wlk0': 1, 'eye3': 5}. Kuluu trace {'idl0': 1}. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player. Re-trial 2026-12-21 (docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json): Kuluu now plays the eye3 blink at the reference rate, so the blink no longer differs. The start clip (w7r7.61) and any other difference named here were not re-checked.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.52",
@@ -10349,10 +10312,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Player race 7 gear and bare look: slot 2 layer at death and idle (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w34 single occurrence retried by w55)",
-   "status": "different",
-   "evidence": "docs/monster-family-death-rows-survey-8d0c-w55-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w55/kuluu (copy of the w49 build, sha256 2a13d95b), saved profile, survey-8d0c-w55 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The w34 leg s7 showed idl2, ded2 and cor2 on a reference slot 2 layer once. Six new race 7 legs did not reproduce it: Mithra gear fight twice (s7a, s7b), unengaged death (i7), chase (c7) and bare look (r7), plus Hume gear unengaged (i1). In all of them the reference plays ded0, ded1, cor0 and cor1 only (slots 0 and 1, eye3 on slot 3), while Kuluu plays ded2 and cor2 on a third layer in every leg. So the w34 reference slot 2 layer is a non-reproducible single occurrence, not a reference feature; the standing difference is the Kuluu third layer (w7r7.52).",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/monster-family-death-rows-survey-8d0c-w55-20261208.json",
+   "reason": "Re-trial 2026-12-21: Kuluu plays eye3 once on slot 3 at a random 0 to 8 s gap, as the reference does, and fills slots 0 and 1 only. The slot 2 layer and the extra short hit clip before ded0 are gone. The at clip choice is random and not scored.",
    "needs": [
     "kuluu-next-w7r7.52"
    ]

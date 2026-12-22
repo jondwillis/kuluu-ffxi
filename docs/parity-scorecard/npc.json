@@ -3112,9 +3112,9 @@
    "scenario": "Event actor motion setters (event opcode 0xD3): Ru'Lude Gardens event 10098 after a clean login",
    "status": "different",
    "bead": "kuluu-next-f6s0.67.11",
-   "evidence": "docs/event-10098-ru-lude-bare-cs-airship-paired-survey-131d-w241-20261207.json; ref pin 4cb22de1 baseline; Kuluu build main 3d22d4ac1, baseline menus, Minimum 30 FPS; local lock server slot 1 (synthetic provider, not LSB-produced behaviour); survey-131d-w241 2026-12-07",
-   "reason_class": "needs-fix",
-   "reason": "Both clients start the airship scene after bare !cs 10098 on a clean login. Reference: camera cuts to the Pherimociel indoor room, speaker line 'Pherimociel : The airship Endymion is all fueled up...' in the chat log, then menu rem4li2. Kuluu: black void backdrop and a centred box titled with the player name, no speaker prefix. Opcode 0xD3 itself is not isolated.",
+   "evidence": "docs/event-vm-kuluu-recheck-implement-b978-w4-20261221.json; docs/event-10098-ru-lude-bare-cs-airship-paired-survey-131d-w241-20261207.json; ref pin 4cb22de1 baseline (stored half); Kuluu 73debbcf0 baseline menus, local lock server slot 1 (synthetic provider, not LSB-produced behaviour)",
+   "reason_class": "undecided",
+   "reason": "Room, speaker line and continue prompt match at +25 and +40 s. Scene start timing is open: Kuluu fades out at +8.7 s after !cs, fades in at +10.5 s and prints at +10.7 s. The reference had not faded at +10 s (w241 frame) and started near +15 s in another run (cc5). One paired timed run decides it.",
    "identity": "november"
   },
   {
@@ -3270,21 +3270,21 @@
   {
    "family": "npc",
    "scenario": "Event dialogue message lines (event VM text ops, bare !cs): chat log mode and 'Speaker : ' prefix (zone 284 event 7 Andreine, zone 237 event 923 Ferghus) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.19",
-   "evidence": "docs/event-dialogue-speaker-prefix-paired-survey-131d-w347-20261208.json; docs/trial-goldens/event-dialogue-speaker-prefix-ferghus-w347.json; ref pin 4cb22de1 baseline, game 30261102_0 (build/reference-november); Kuluu target/debug/kuluu --menu-profile baseline; local lock server slot 1 (synthetic provider, not LSB-produced behaviour); Surveyfour/Surveyfoun; survey-131d-w347 2026-12-08",
-   "reason_class": "needs-fix",
-   "reason": "Zone 284 event 7: reference prints each of the 9 lines as 'Andreine : <text>' in modes 150 (once, with a trailing '1' terminator char) and 152 (twice); Kuluu prints the bare text once in mode 9 (Say). Text, order and player-name substitution match. Zone 237 event 923 shows the same on 'Ferghus : ...', so the prefix applies to event lines in general. Fix: prefix the speaker name and use the reference event message modes. Owner: kuluu-session event_dialog.rs speaker_name path.",
+   "evidence": "docs/event-vm-kuluu-recheck-implement-b978-w4-20261221.json; docs/event-dialogue-speaker-prefix-paired-survey-131d-w347-20261208.json; ref pin 4cb22de1 baseline (stored half); Kuluu 73debbcf0 baseline menus, local lock server slot 1 (synthetic provider, not LSB-produced behaviour)",
+   "reason_class": null,
+   "reason": "Kuluu prints each line once as 'Speaker : text' in mode 152, the reference's visible line. The reference's mode 150 copy goes to neither log window.",
    "identity": "november"
   },
   {
    "family": "npc",
    "scenario": "Event own actor pose is restored when a cutscene ends (zone 273 event 7)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.23",
-   "evidence": "docs/event-opcode-witness-paired-survey-131d-w360-20261208.json; ref pin 4cb22de1 baseline; Kuluu main 07392add8 baseline menus; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-131d-w360 2026-12-08; golden docs/trial-goldens/event-d3-z273-ev7-end-pose-w360.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference returns the own actor to the pre-event pose (x 479 y 139, heading -2.85) at scene end. Kuluu keeps the scene end pose (x 460.3 y 166.8, heading 169).",
+   "evidence": "docs/event-vm-kuluu-recheck-implement-b978-w4-20261221.json; docs/trial-goldens/event-d3-z273-ev7-end-pose-w360.json; ref pin 4cb22de1 baseline (stored half); Kuluu 73debbcf0 baseline menus, local lock server slot 1 (synthetic provider, not LSB-produced behaviour)",
+   "reason_class": null,
+   "reason": "Kuluu returns to x 479 y 139 heading -2.85 at event end, as the reference does.",
    "identity": "november"
   },
   {

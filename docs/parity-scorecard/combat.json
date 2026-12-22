@@ -1746,12 +1746,11 @@
   {
    "family": "combat",
    "identity": "november",
-   "evidence": "docs/motion-trace-paired-observations-20261204-w22.json | local lock server slot 2 (synthetic provider), ref pin 4cb22de1 baseline game 30261102_0, Kuluu HEAD 6ca51eb2, survey-a0a0-w22 2026-12-04",
+   "evidence": "docs/eye-blink-kuluu-retrial-implement-b978-w2-20261221.json | reference half docs/motion-trace-paired-observations-20261204-w22.json",
    "scenario": "Motion stage loop count: idle eye blink layer (eye3, loop limit 1)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ji98",
-   "reason_class": "needs-fix",
-   "reason": "Reference starts eye3 with loop limit 1 about every 3 to 4 s; Kuluu has no eye3 layer."
+   "reason": "Re-trial 2026-12-21 on model 2712: Kuluu starts eye3 on slot 3 with loop limit 1 at a random 0 to 8 s gap. One play lasts 2.05 s; the reference trace has 2.05 s."
   },
   {
    "family": "combat",

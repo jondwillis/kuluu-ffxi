@@ -1,0 +1,46 @@
+{
+ "beads": ["kuluu-next-w7r7.55", "kuluu-next-w7r7.56", "kuluu-next-w7r7.61"],
+ "actor": "implement-b978-w6",
+ "date": "2026-12-21",
+ "method": "Static reading of the November image (game 30261102_0, FFXiMain.unpacked.dll sha256 9ffe724c, image base 0x10000000) and of the installed 30261102_0 model DATs, checked against clip starts stored in docs/monster-family-*-survey-8d0c-*.json. No client was launched. The raw traces are on the Kuluu volume, which was not mounted; only the committed clip-start lists were used.",
+ "swing": {
+  "rule": "The attacker's atk0 routine selects the swing family. Opcode 0x24 (handler 0x1005a95e) is the ati? draw that docs/melee-swing-selection-rule-implement-ad37-w28-20261216.json gives. Opcode 0x5d (handler 0x1005aa0f) passes the prefix 'at' and, for a standing attacker, names the routine by the target's bearing; it does not draw over ati?.",
+  "sector": "0x100d6940 (standing branch 0x100d6aa1) calls 0x100a8490. The bearing is target minus attacker position, relative to the attacker heading. Eight 45 degree sectors, front centred on the heading: atnn front, atne, atee right, ates, atss behind, atsw, atww left, atwn. A 3D distance below 0.05 gives atnn. Compass letters are read with the attacker facing north; right means increasing heading.",
+  "moving": "A moving attacker (actor +0xf8) takes the at[fblr]? family in both opcodes.",
+  "last_swing": "A standing 0x5d pick clears the last-swing field (+0x7c4): 0x1005aa6b reads the moving flag and 0x1005aa78 pushes zero to the setter 0x1005e7a0. So the no-repeat step of the ati? draw does not apply and the same routine can play every swing.",
+  "random_block": "0x3d to 0x3e (handler 0x1005d7d9) counts the stages between them and starts one, by a draw without memory of the previous one.",
+  "count_at_0x100ce780": "It counts every type-7 resource whose masked name matches, over three scopes. For ati? it would return the counts below. The 0x5d standing path never calls it.",
+  "enumeration_order": "The ati? draw enumerates in DAT order, not digit order. Over the stored three-routine models (atk0 with 0x24) 93 of 145 successive swings step to the next routine in DAT order and 52 step two, against the 2 to 1 the rule gives. Models whose DAT order is not 0,1,2 show the opposite digit bias (50 of 82 step two digits). No first swing of those models is the last DAT member (0 of 14).",
+  "models": {
+   "404": {"atk0": "0x5d", "ati_dat_order": "0,1,2,3", "count": 4, "atnn": "ati0", "atne": "ati1", "atee": "ati1", "ates": "ati3", "atss": "ati3", "atsw": "ati3", "atww": "ati2", "atwn": "ati2", "reference_swings": "00 x6"},
+   "400": {"atk0": "0x5d", "ati_dat_order": "5,4,3,2,1,0", "count": 6, "atnn": "ati0", "atne": "ati1", "atee": "ati1", "ates": "ati2", "atss": "ati3", "atsw": "ati4", "atww": "ati5", "atwn": "ati5", "reference_swings": "00 x6"},
+   "608": {"atk0": "0x5d", "ati_dat_order": "5,4,3,2,1,0,6", "count": 7, "atnn": "random ati0 or ati1", "atne": "ati2", "atee": "ati2", "ates": "ati4", "atss": "ati6", "atsw": "ati5", "atww": "ati3", "atwn": "ati3", "reference_swings": "00 10 00 00 00 10"},
+   "1729": {"atk0": "0x5d", "ati_dat_order": "0,1,2,3,4,5,6", "count": 7, "sectors": "as 608", "reference_swings": "10 10 00 00 10 00"},
+   "2027": {"atk0": "0x5d", "ati_dat_order": "6,5,4,3,2,1,0", "count": 7, "sectors": "as 608", "reference_swings": "00 00 10 00"},
+   "2884": {"atk0": "0x5d", "ati_dat_order": "0,1,2,3,4,5,6", "count": 7, "sectors": "as 608", "reference_swings": "60 10 10 10 10 00"},
+   "2914": {"atk0": "0x24", "ati_dat_order": "0,1", "count": 2, "reference_swings": "10 00 10 00 10 00 10"},
+   "2916": {"atk0": "0x24", "ati_dat_order": "1,0", "count": 2, "reference_swings": "10 00 10 00 10 00 10"},
+   "334": {"atk0": "0x24", "ati_dat_order": "0,1", "count": 2, "reference_swings": "00 10 00 10 00 10"}
+  },
+  "clips": "In every listed model ati<n> starts clip at<n>?.",
+  "all_0x5d_models": [400, 401, 404, 405, 407, 420, 421, 608, 609, 610, 611, 783, 1077, 1079, 1148, 1149, 1307, 1729, 1730, 1731, 1781, 1787, 1788, 1793, 1794, 1796, 1797, 1805, 1806, 1807, 1821, 1822, 1823, 1824, 1825, 1829, 1830, 1834, 2027, 2028, 2029, 2058, 2060, 2092, 2174, 2222, 2233, 2367, 2376, 2382, 2383, 2391, 2635, 2636, 2866, 2880, 2884, 2885, 2906, 2929, 2940],
+  "scan": "Model ids 0 to 3499: 61 with 0x5d, 1349 with 0x24.",
+  "inferred": ["The one at60 of model 2884 is its first swing, before the mob had turned to the player: atss is ati6.", "The first stored swing of 2914 is at10, but the rule gives ati0 first. An earlier swing before the trace is assumed; the stored list does not show it."]
+ },
+ "gait": {
+  "motion_speed": "0x100c8930. Input is the actor's filtered displacement this frame; the caller zeroes a displacement below 0.01 (0x100c7100). Zero displacement gives speed 0 at once, with no decay. Otherwise speed = 0.75 * previous + 0.25 * displacement / (animation base speed * ticks / 60), at most 3. The previous value starts at 0 in the constructor.",
+  "pick": "0x100c8bb0. Speed above 1/3 has rate 3 * speed; if that rate is above 1.5 (speed above 0.5) the pick is run? at rate speed, else wlk? at rate 3 * speed. Speed from 0.0001 to 1/3 is wlk? at 3 * speed. At or below 0.0001 the pick is btl? for status 1 and idl? for status 0. Neither the packet speed byte nor the distance to the target selects walk or run.",
+  "switch": "0x100c83c0. A failed play keeps the old clip and the old current id (docs/engaged-stop-held-gait-20261221.json).",
+  "chase_cycle": "Speed starts at 0 and ramps, so a chase step is wlk?, run?, wlk?, then the stance. A replay of the filter for 5 yalms/s over 0.7 s gives wlk 0.07 s, run 0.23 s, wlk 0.93 s, stop 1.10 s. Model 498 in the reference: wlk0 15.0, run0 15.4, wlk0 16.1, btl0 16.3.",
+  "idl0_between": "It is not a stop. The in-place turn routine @tl0 or @tr0 (selector 0x1008af60, called when the heading changes) starts half of wlk? and, 15 ticks later, idl?. That gives the second wlk0 and the idl0 about 0.2 s after the chase starts.",
+  "idl0_check": {"stored_idl0_after_wlk0_and_model_has_tl0": [82, 95, 103, 249, 2449, 2745], "run0_without_idl0_and_model_has_no_tl0": [498, 2453, 2729, 2735, 2921], "exceptions": "None in the chase lists. Model 1361 has an idl0 at 0.0 s, the first sample of its trace."},
+  "start_clip": "The constructor (0x100c5d60) sets idl?/wlk?/run?/btl?, a current id of 0 and speed 0, so the first pick of a still actor is idl?. No code read starts wlk? at creation.",
+  "bead_61_premise": "Not supported. Every .61 leg set enmity with updateEnmity, so the mob was engaged and stepped to the player. A start at 0.0 s is the first trace sample (motion_trace.py seen_at_start), not actor creation. None of models 82, 90, 98, 106, 1446, 2276, 2359, 2449, 2453 and 2708 ships btl?. The approach ends on wlk?, the btl? play fails, and wlk0 stays until the engage ends."
+ },
+ "kuluu_382b5a24e": {
+  "swing": "kuluu-render-actors/src/melee_swing.rs swing_routine_for draws over every carried ati? for all models, in digit order. No code reads opcode 0x24 or 0x5d of atk0.",
+  "gait": "kuluu-render-actors/src/ffxi_actor_render.rs 8305: Mob, Pet and Npc actors without a published presentation take wire_walking (speed byte at or below speed base walks, above it runs) for the whole arrival segment; combat_stance.rs track_entity_motion_system sets moving from is_chasing. npc_presentation_motion.rs holds the reference speed filter and pick, but npc_arrival_timing.rs handles admits only Npc actors with race 5, and npc_presentation_adapter.rs refuses an engaged actor.",
+  "held_gait": "motion_selection.rs held_gait (41041c884, 2c71602ce) follows the failed-play rule.",
+  "turn": "kuluu-render-effects/src/scheduler_runtime/npc_turn.rs starts @tl0 and @tr0 for EntityKind::Npc only."
+ }
+}
