@@ -45,7 +45,7 @@
 //! Unobserved branches: pets, player characters (they lie until a raise or a home point and
 //! are not faded here), corpses already dead when they come into view, a despawn or a
 //! `DISAPPEAR` that arrives during the hold or the fade (Kuluu then hides the body at once),
-//! and a `DISAPPEAR` on a living mob (left to the actor visibility owners). The status value
+//! and a `DISAPPEAR` on a living mob (the entity table hides it). The status value
 //! of the late update is inferred from its timing and its effect; Kuluu logs it at the
 //! `corpse` debug target.
 

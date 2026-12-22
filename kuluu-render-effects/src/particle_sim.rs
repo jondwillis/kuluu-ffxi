@@ -370,6 +370,21 @@ impl ParticleSimulator {
         }
     }
 
+    /// Hides or shows every generator that `owner`'s model or routines started. Hiding clears
+    /// their live elements and stops none, so showing resumes them.
+    pub fn hide_owner(&mut self, owner: Entity, hidden: bool) {
+        for g in &mut self.generators {
+            let owned = g.auto_owner.is_some_and(|(o, _)| o == owner)
+                || g.origin_routine.is_some_and(|o| o.owner == owner);
+            if owned {
+                g.hidden = hidden;
+                if hidden {
+                    g.particles.clear();
+                }
+            }
+        }
+    }
+
     /// Ends every routine generator `owner` started, as the reference does when the actor's
     /// model is released. Finite elements play out; endless ones go with the model.
     pub fn end_owner_routines(&mut self, owner: Entity) {
@@ -3340,6 +3355,32 @@ pub fn clear_routine_effects_of_disappeared_owners(
             sim.clear_owner_routines(owner);
         }
     }
+}
+
+/// Hides the effects of a `DISAPPEAR` record that holds no actor
+/// ([`kuluu_render_core::entity_table::EntityRecord::disappeared_without_actor`]). The model of
+/// a crate or a blade is often a routine-started mesh generator, which no hidden model root
+/// covers. A status that brings the actor back shows the same generators again.
+pub fn hide_effects_of_actorless_records(
+    q_world: Query<(Entity, &kuluu_render_core::components::WorldEntity)>,
+    table: Option<Res<kuluu_render_core::entity_table::EntityTable>>,
+    mut hidden: Local<std::collections::HashSet<Entity>>,
+    mut sim: ResMut<ParticleSimulator>,
+) {
+    for (owner, world) in &q_world {
+        let actorless = table
+            .as_ref()
+            .and_then(|table| table.get(world.id))
+            .is_some_and(|record| record.disappeared_without_actor());
+        // A running routine can start a generator in any frame, so each frame hides again.
+        if actorless {
+            hidden.insert(owner);
+            sim.hide_owner(owner, true);
+        } else if hidden.remove(&owner) {
+            sim.hide_owner(owner, false);
+        }
+    }
+    hidden.retain(|owner| q_world.contains(*owner));
 }
 
 pub fn stop_generators_for_despawned_owners(
@@ -14667,6 +14708,71 @@ mod tests {
                     "the raise shows the same generator"
                 );
             }
+        }
+    }
+
+    // A crate or blade model is a routine-started mesh generator with no auto-run definition.
+    #[test]
+    fn an_actorless_disappear_record_hides_and_restores_the_owner_routines() {
+        use kuluu_render_core::components::WorldEntity;
+        use kuluu_render_core::entity_table::EntityTable;
+        use kuluu_snapshot::{status_type, Entity as Wire, EntityKind, Vec3 as WirePos};
+        let mob = |status| Wire {
+            id: 1,
+            act_index: 1,
+            kind: EntityKind::Mob,
+            name: None,
+            pos: WirePos {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status,
+            char_flags: Default::default(),
+            monstrosity: false,
+            name_vis: None,
+        };
+        let mut app = App::new();
+        app.init_resource::<ParticleSimulator>()
+            .init_resource::<EntityTable>()
+            .add_systems(Update, hide_effects_of_actorless_records);
+        let owner = app
+            .world_mut()
+            .spawn(WorldEntity {
+                id: 1,
+                act_index: 1,
+                kind: EntityKind::Mob,
+            })
+            .id();
+        let mut g = live(def(100.0, 1.0, 1), 5.0);
+        g.origin_routine = Some(RoutineOrigin {
+            owner,
+            gen_id: *b"box0",
+            routine: *b"init",
+        });
+        app.world_mut()
+            .resource_mut::<ParticleSimulator>()
+            .generators
+            .push(g);
+        for (status, hidden) in [(status_type::DISAPPEAR, true), (status_type::NORMAL, false)] {
+            app.world_mut()
+                .resource_mut::<EntityTable>()
+                .upsert(&mob(status));
+            app.update();
+            let g = &app.world().resource::<ParticleSimulator>().generators[0];
+            assert_eq!((g.hidden, g.stopped), (hidden, false));
         }
     }
 
