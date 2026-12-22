@@ -1,6 +1,6 @@
-//! The original ordinary countdown, lifetime draw and expiry for qualified item generators
-//! (docs/item-use-particle-lifetime-observations.json, item-use-pie-generator-window-observations.json
-//! and item-use-rate-track-observations.json).
+//! The original ordinary countdown, lifetime draw and expiry for qualified scheduled generators
+//! (docs/item-use-particle-lifetime-observations.json, item-use-pie-generator-window-observations.json,
+//! item-use-rate-track-observations.json and routine-stage-emission-window-observations-20261222.json).
 
 use super::*;
 use crate::scheduler_runtime::parse_action_bytes;
@@ -19,8 +19,9 @@ fn item_tier() -> ActionAssets {
 
 /// A generator with the ordinary clock and an explicit window, as the example contracts state it.
 fn ordinary(def: ParticleGeneratorDef, window: f32) -> LiveGenerator {
-    let clock = OrdinaryEmission::for_item_stage(&def, *b"kir3", *b"up_i", 1, Some(&item_tier()))
-        .expect("the ordinary item definition qualifies");
+    let clock =
+        OrdinaryEmission::for_scheduled_stage(&def, *b"kir3", *b"up_i", 1, Some(&item_tier()))
+            .expect("the ordinary item definition qualifies");
     let mut g = live(def, window);
     g.emission = EmissionClock::Ordinary(clock);
     g
@@ -139,13 +140,18 @@ fn stopped_ordinary_generators_do_not_emit() {
 fn unqualified_definitions_keep_the_legacy_clock() {
     let tier = item_tier();
     let qualifies = |def: &ParticleGeneratorDef, name: [u8; 4], tier: Option<&ActionAssets>| {
-        OrdinaryEmission::for_item_stage(def, name, *b"up_i", 24, tier).is_some()
+        OrdinaryEmission::for_scheduled_stage(def, name, *b"up_i", 24, tier).is_some()
     };
     let base = ordinary_def(36.0, 12.0);
     assert!(qualifies(&base, *b"kir3", Some(&tier)));
-    assert!(!qualifies(&base, *b"kir3", None), "not an item tier stage");
+    assert!(
+        qualifies(&base, *b"kir3", None),
+        "a stage outside an item task graph"
+    );
     assert!(!qualifies(&base, *b"~kir", Some(&tier)), "special name");
-    assert!(OrdinaryEmission::for_item_stage(&base, *b"kir3", *b"up_i", 0, Some(&tier)).is_none());
+    assert!(
+        OrdinaryEmission::for_scheduled_stage(&base, *b"kir3", *b"up_i", 0, Some(&tier)).is_none()
+    );
     let variants = [
         ParticleGeneratorDef {
             resource_scope: ParticleResourceScope::Unknown,
@@ -259,7 +265,7 @@ fn installed_pie_kir3_bursts_at_the_window_boundary() {
     assert_eq!(def.frames_per_emission, 12.0);
     assert_eq!(def.rate_track, None);
     let clock =
-        OrdinaryEmission::for_item_stage(def, *b"kir3", *b"up_i", 24, Some(&assets)).unwrap();
+        OrdinaryEmission::for_scheduled_stage(def, *b"kir3", *b"up_i", 24, Some(&assets)).unwrap();
     let mut g = live(*def, OrdinaryEmission::window(24));
     g.emission = EmissionClock::Ordinary(clock);
     let burst_ages: Vec<usize> = bursts(&mut g, 2.0, 20)
@@ -291,7 +297,7 @@ fn installed_potion_kir0_samples_its_rate_track() {
     assert_eq!((rate.track, rate.authored_initial_value), (*b"k0gn", 12.0));
     assert!(rate.qualified);
     let clock =
-        OrdinaryEmission::for_item_stage(def, *b"kir0", *b"poti", 140, Some(&assets)).unwrap();
+        OrdinaryEmission::for_scheduled_stage(def, *b"kir0", *b"poti", 140, Some(&assets)).unwrap();
     let rate = clock.rate.as_ref().unwrap();
     assert!(rate.curve.is_some(), "k0gn resolves in kir0's directory");
     assert_eq!(rate.initial, 0.0, "the clone uses the encoded count");
@@ -316,4 +322,31 @@ fn installed_potion_kir0_samples_its_rate_track() {
         .map(|i| 4 + i * 2)
         .unwrap();
     assert!(last_burst_age < 141, "last burst at age {last_burst_age}");
+}
+
+// Clarion Call's `ahy0` (DAT 4692, routine `cst2`): period 15 under a stage of duration 15. The
+// reference holds two instances of its child, so the generator bursts twice.
+#[test]
+fn a_routine_stage_bursts_again_at_the_end_of_its_authored_duration() {
+    let def = ordinary_def(85.0, 15.0);
+    let clock = OrdinaryEmission::for_scheduled_stage(&def, *b"ahy0", *b"brd_", 15, None)
+        .expect("a routine stage without a rate track qualifies");
+    let mut g = live(def, OrdinaryEmission::window(15));
+    g.emission = EmissionClock::Ordinary(clock);
+    assert_eq!(bursts(&mut g, 2.0, 16).iter().sum::<u32>(), 2);
+}
+
+// A rate track outside an item task graph has no recorded contract and keeps the legacy clock.
+#[test]
+fn a_rate_track_still_needs_the_item_tier() {
+    let def = ParticleGeneratorDef {
+        rate_track: Some(ParticleRateTrack {
+            track: *b"rat0",
+            selector: 0,
+            authored_initial_value: 0.0,
+            qualified: true,
+        }),
+        ..ordinary_def(85.0, 15.0)
+    };
+    assert!(OrdinaryEmission::for_scheduled_stage(&def, *b"ahy0", *b"brd_", 15, None).is_none());
 }

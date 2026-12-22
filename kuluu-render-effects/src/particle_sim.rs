@@ -1018,11 +1018,12 @@ const RATE_FRAMES_PER_SECOND: f32 = 60.0;
 const ORDINARY_EXPIRY_REMAINING_FRAMES: f32 = 1.0;
 
 impl OrdinaryEmission {
-    /// The qualified policy for a scheduled item stage, or `None` to keep the legacy policy.
-    /// The recorded contracts cover an item task graph stage whose definition came from the
-    /// item's own tier, with ordinary resource ancestry, a zero source clock, and fixed positive
-    /// life and period.
-    fn for_item_stage(
+    /// The qualified policy for a scheduled routine stage, or `None` to keep the legacy policy.
+    /// It takes ordinary resource ancestry, a zero source clock, and fixed positive life and
+    /// period. A rate track also needs the item's own tier (`item_tier`): the rate contract
+    /// covers item task graph stages only.
+    /// docs/routine-stage-emission-window-observations-20261222.json
+    fn for_scheduled_stage(
         def: &ParticleGeneratorDef,
         name: [u8; 4],
         def_dir: [u8; 4],
@@ -1030,7 +1031,6 @@ impl OrdinaryEmission {
         item_tier: Option<&ActionAssets>,
     ) -> Option<Self> {
         use ffxi_dat::particle_gen::ParticleResourceScope;
-        let item_tier = item_tier?;
         let qualified = def.resource_scope == ParticleResourceScope::Ordinary
             && name[0] != b'~'
             && duration_frames > 0
@@ -1045,13 +1045,13 @@ impl OrdinaryEmission {
             && def.immediate_generator.is_none()
             && def
                 .rate_track
-                .is_none_or(|r| r.qualified && r.selector == 0);
+                .is_none_or(|r| item_tier.is_some() && r.qualified && r.selector == 0);
         qualified.then(|| OrdinaryEmission {
             countdown: def.source_clock.countdown,
             period: def.frames_per_emission,
             count: def.particles_per_emission,
             rate: def.rate_track.map(|r| RateControl {
-                curve: item_tier.keyframe(def_dir, &r.track).cloned(),
+                curve: item_tier.and_then(|tier| tier.keyframe(def_dir, &r.track).cloned()),
                 initial: def.particles_per_emission as f32,
             }),
         })
@@ -2610,7 +2610,7 @@ pub fn spawn_particle_generators(
             &mut mats,
         );
 
-        // Item completion stages from the item's own tier select the original ordinary clock.
+        // Scheduled stages select the original ordinary clock; the item tier also qualifies rate tracks.
         let item_tier = local_assets.filter(|local| {
             std::ptr::eq(*local, assets)
                 && q_scheds
@@ -2618,7 +2618,8 @@ pub fn spawn_particle_generators(
                     .is_ok_and(|s| s.runs_item_tasks(ev.identity.routine_instance))
         });
         let duration = ev.stage.stage.duration_u16();
-        let ordinary = OrdinaryEmission::for_item_stage(&def, gen_id, def_dir, duration, item_tier);
+        let ordinary =
+            OrdinaryEmission::for_scheduled_stage(&def, gen_id, def_dir, duration, item_tier);
         // A zero-duration stage (hit1's g01x) emits exactly the primed first burst — the
         // flash — and stops; its particles live out their own max_life.
         let mut generator = LiveGenerator {
