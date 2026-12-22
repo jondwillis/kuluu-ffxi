@@ -355,6 +355,9 @@ impl DynamicMenu {
         let Some(label) = self.root.entries().get(cursor) else {
             return true;
         };
+        if self.root.house_refusal(label).is_some() {
+            return true;
+        }
         if let Some(route) = self.root_provider_route(cursor) {
             return !root_projection_ready(route, self.provider_roots.get(&route));
         }
