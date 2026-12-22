@@ -160,8 +160,8 @@ pub struct CursorLockRequest {
     pub locked: bool,
 }
 
-/// The Config > Mouse/Cam. Mouse Control choice: where a third-person left drag measures its walk
-/// direction from. Both types walk only while the drag is engaged and stop on release.
+/// The Config > Mouse/Cam. Mouse Control choice: where a third-person walk drag measures its
+/// direction from. Both types walk only while the walk button holds and stop on release.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MouseControl {
     /// From the press point: the drag's own displacement steers.

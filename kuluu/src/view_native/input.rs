@@ -36,7 +36,7 @@ pub struct MoveEnvParams<'w, 's> {
     pub minimap_hover: Option<Res<'w, kuluu_render::minimap::input::MinimapHoverGate>>,
     pub pointer: Res<'w, kuluu_render::MousePointer>,
     pub pad: Res<'w, super::gamepad_input::PadStickIntent>,
-    /// A third-person left drag's walk presses, taken where the stick is not deflected.
+    /// A third-person walk drag's presses, taken where the stick is not deflected.
     pub pointer_walk: Option<Res<'w, kuluu_render::mouse::PointerWalk>>,
     pub first_person_aim: Option<ResMut<'w, kuluu_render::first_person_aim::FirstPersonAimInput>>,
     pub camera_axes: Option<Res<'w, kuluu_render::camera::CameraAxes>>,
