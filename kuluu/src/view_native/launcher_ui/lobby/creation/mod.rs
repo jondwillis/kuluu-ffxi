@@ -3,6 +3,7 @@
 
 mod input;
 mod model;
+mod names;
 mod requests;
 mod view;
 
@@ -11,7 +12,7 @@ use bevy::prelude::*;
 use model::CreationStage;
 use requests::{CreationRefusal, CreationWorlds, LobbyRequest};
 
-use super::LobbyInputSet;
+use super::{help_bar, LobbyInputSet};
 use crate::view_native::launcher_ui::async_work::NameChecked;
 use crate::view_native::launcher_ui::char_create_preview::{self, PreviewStyle};
 use crate::view_native::launcher_ui::{CharCreateForm, LauncherState};
@@ -49,10 +50,12 @@ impl Plugin for CharacterCreationPlugin {
                 Update,
                 (
                     input::keys_system.in_set(LobbyInputSet::Screen),
+                    input::random_name_key,
                     requests::drive,
                     view::rebuild_stage,
                     view::redraw,
                     view::redraw_box,
+                    help_bar::scroll,
                 )
                     .chain()
                     .run_if(in_state(LauncherState::CharCreate)),

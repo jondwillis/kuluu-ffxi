@@ -940,6 +940,15 @@ fn actor_model_scale(subject: &ActorSubject, cib: Option<Cib>) -> f32 {
     cib.map_or(1.0, |cib| cib.scale_factor(graph_size))
 }
 
+/// The scale the race skeleton's CIB authors for a lobby size class (0 S, 1 M,
+/// 2 L). 1.0 when the install cannot tell.
+pub fn pc_size_scale(root: &DatRoot, race: u8, size: u8) -> f32 {
+    skeleton_file_id_for_race(main_dll_for_root(root.root()).as_deref(), race)
+        .and_then(|file_id| read_dat(root, file_id))
+        .and_then(|bytes| ResourceDir::from_bytes(bytes).first_cib())
+        .map_or(1.0, |cib| cib.scale_factor(size))
+}
+
 fn prep_key(
     subject: &ActorSubject,
     q: kuluu_render_gfx::zone_texture::TextureQuality,

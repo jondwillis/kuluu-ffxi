@@ -2,6 +2,7 @@ use std::time::{Duration, Instant};
 
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
+use kuluu_render::ffxi_actor_render::pc_size_scale;
 
 use super::char_preview::{entering, spawn_preview_pc};
 use super::{CharCreateForm, LauncherState};
@@ -22,6 +23,7 @@ struct PreviewRebakeState {
     dirty: bool,
     last_race: u8,
     last_face: u8,
+    last_size: Option<(u8, u8)>,
 }
 
 const DEBOUNCE: Duration = Duration::from_millis(150);
@@ -80,9 +82,11 @@ pub(super) fn register(app: &mut App, style: PreviewStyle) {
             (
                 mark_dirty_on_form_change,
                 rebake_if_debounced,
+                apply_size,
                 turntable,
                 apply_hidden,
             )
+                .chain()
                 .run_if(in_state(LauncherState::CharCreate)),
         );
 }
@@ -213,6 +217,7 @@ fn spawn_preview(
         dirty: false,
         last_race: form.race,
         last_face: form.face,
+        last_size: None,
     });
 }
 
@@ -294,6 +299,28 @@ fn rebake_if_debounced(
     state.dirty = false;
     state.last_race = form.race;
     state.last_face = form.face;
+}
+
+/// Scales the model to the chosen size class of its race.
+fn apply_size(
+    form: Res<CharCreateForm>,
+    state: Option<ResMut<PreviewRebakeState>>,
+    dat_root: Res<crate::view_native::DatRootRes>,
+    mut parents: Query<&mut Transform, With<CharCreatePreviewParent>>,
+) {
+    // The model and its scale change together, once the debounce has passed.
+    let Some(mut state) = state.filter(|state| !state.dirty) else {
+        return;
+    };
+    let chosen = (form.race, form.size);
+    if state.last_size == Some(chosen) {
+        return;
+    }
+    let (Some(dat), Ok(mut transform)) = (dat_root.0.as_deref(), parents.single_mut()) else {
+        return;
+    };
+    transform.scale = Vec3::splat(pc_size_scale(dat, form.race, form.size));
+    state.last_size = Some(chosen);
 }
 
 fn apply_hidden(
