@@ -7,8 +7,8 @@ use crate::combat_stance::{predict_entities_system, EntityPrediction, PredictSam
 use crate::scene::{ffxi_to_bevy, sync_entities_system};
 use kuluu_render_core::snapshot::SceneState;
 
-/// Selects counter timing for the recorded ordinary equipped race-5 NPC branch.
-/// Other races retain legacy prediction until their arrival behavior is qualified.
+/// Times the arrival of every NPC, mob and pet from its position packet counters. The reference has
+/// one placement rule for them (docs/npc-arrival-placement-implement-b978-w30-20261222.json).
 /// Omission retains the existing arrival policy; both policies share one transform writer.
 pub struct NpcArrivalTimingPlugin;
 
@@ -25,8 +25,17 @@ pub struct NpcArrivalTiming {
 
 impl NpcArrivalTiming {
     pub(crate) fn handles(&self, entity: &kuluu_snapshot::Entity) -> bool {
-        entity.kind == EntityKind::Npc
-            && entity.position_update.is_some()
+        matches!(
+            entity.kind,
+            EntityKind::Npc | EntityKind::Mob | EntityKind::Pet
+        ) && entity.position_update.is_some()
+    }
+
+    /// Whether the filter's gameplay frames also drive the pose. Only the recorded equipped race-5
+    /// NPC branch has this; every handled actor is drawn at the filtered point.
+    pub(crate) fn paces_pose(&self, entity: &kuluu_snapshot::Entity) -> bool {
+        self.handles(entity)
+            && entity.kind == EntityKind::Npc
             && entity.mount.is_none()
             && matches!(entity.look, Some(EntityLook::Equipped { race: 5, .. }))
     }
@@ -276,14 +285,21 @@ mod tests {
     }
 
     #[test]
-    fn only_recorded_equipped_npc_race_is_eligible() {
+    fn every_stamped_server_mover_is_timed_and_only_race_5_npcs_pace_their_pose() {
         let policy = NpcArrivalTiming { _private: () };
         for race in 1..=8 {
             let mut entity = npc();
             if let Some(EntityLook::Equipped { race: current, .. }) = entity.look.as_mut() {
                 *current = race;
             }
-            assert_eq!(policy.handles(&entity), race == 5);
+            assert!(policy.handles(&entity));
+            assert_eq!(policy.paces_pose(&entity), race == 5);
+        }
+        for kind in [EntityKind::Mob, EntityKind::Pet] {
+            let mut entity = npc();
+            entity.kind = kind;
+            assert!(policy.handles(&entity));
+            assert!(!policy.paces_pose(&entity));
         }
         let mut entity = npc();
         entity.kind = EntityKind::Pc;
@@ -330,12 +346,10 @@ mod tests {
     }
 
     #[test]
-    fn omission_unrelated_entities_and_missing_stamps_keep_legacy_timing() {
+    fn omission_players_and_missing_stamps_keep_legacy_timing() {
         for (enabled, kind, stamp) in [
             (false, EntityKind::Npc, true),
             (true, EntityKind::Pc, true),
-            (true, EntityKind::Mob, true),
-            (true, EntityKind::Pet, true),
             (true, EntityKind::Npc, false),
         ] {
             let mut app = app(enabled);
@@ -380,10 +394,8 @@ mod tests {
             .snapshot
             .zone_generation += 1;
         publish(&mut app, &entity, 2.0);
-        assert_eq!(
-            app.world().resource::<EntityPrediction>().by_id[&1].npc_arrival_remaining_ticks(),
-            None
-        );
+        let sample = &app.world().resource::<EntityPrediction>().by_id[&1];
+        assert_eq!(sample.rendered_pos, sample.server_pos);
         app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::Disconnected;
         app.update();
         assert!(!app
@@ -481,8 +493,13 @@ mod tests {
     }
 
     #[test]
-    fn vertical_moves_and_large_snaps_retain_the_unobserved_legacy_branch() {
-        for position in [[0.0, -0.2, 0.0], [100.0, 0.0, 0.0]] {
+    fn a_climb_spreads_over_the_countdown_and_a_gap_over_twelve_yalms_warps() {
+        let share = 2.0 / 61.0;
+        for (position, expected) in [
+            ([0.0, 2.0, 0.0], [0.0, 2.0 * share, 0.0]),
+            ([11.9, 0.0, 0.0], [11.9 * share, 0.0, 0.0]),
+            ([12.1, 0.0, 0.0], [12.1, 0.0, 0.0]),
+        ] {
             let mut app = app(true);
             let mut entity = npc();
             publish(&mut app, &entity, 0.0);
@@ -494,11 +511,56 @@ mod tests {
                 keeps_server_height: false,
             });
             publish(&mut app, &entity, 2.0);
-            assert_eq!(
-                app.world().resource::<EntityPrediction>().by_id[&1].npc_arrival_remaining_ticks(),
-                None
-            );
+            let sample = &app.world().resource::<EntityPrediction>().by_id[&1];
+            assert_eq!(sample.npc_arrival_remaining_ticks(), Some(59));
+            let error = sample.rendered_pos.distance(Vec3::from_array(expected));
+            assert!(error < 0.0001, "{position:?}: {:?}", sample.rendered_pos);
         }
+    }
+
+    #[test]
+    fn a_turn_waits_for_the_countdown_and_measures_from_the_last_rest() {
+        let mut app = app(true);
+        let mut entity = npc();
+        let turn = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<EntityPrediction>()
+                .take_turn_at_rest(1)
+        };
+        publish(&mut app, &entity, 0.0);
+        for _ in 0..5 {
+            publish(&mut app, &entity, 2.0);
+        }
+        assert_eq!(turn(&mut app), None);
+        let mut packet = |app: &mut App, heading, revision| {
+            entity.heading = heading;
+            entity.pos.x += 0.3;
+            entity.position_update = Some(PositionUpdate {
+                counter: 0,
+                previous_counter: Some(0),
+                revision,
+                keeps_server_height: false,
+            });
+            publish(app, &entity, 2.0);
+            entity.clone()
+        };
+        packet(&mut app, 40, 2);
+        assert_eq!(
+            turn(&mut app),
+            Some((0, 40)),
+            "a packet at rest turns at once"
+        );
+        packet(&mut app, 60, 3);
+        let last = packet(&mut app, 80, 4);
+        assert_eq!(turn(&mut app), None, "the countdown defers the check");
+        for _ in 0..3 {
+            publish(&mut app, &last, 2.0);
+        }
+        assert_eq!(turn(&mut app), None);
+        publish(&mut app, &last, 2.0);
+        assert_eq!(turn(&mut app), Some((40, 80)));
+        publish(&mut app, &last, 2.0);
+        assert_eq!(turn(&mut app), None);
     }
 
     #[test]

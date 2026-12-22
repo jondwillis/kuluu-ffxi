@@ -75,6 +75,14 @@ PINS = {
         "node_end": 0x38,  # float end override, used when positive
         "clip_frames": 0x34,  # int16 frame count in the clip node
         "max_nodes": 8,
+        # Arrival state, from static reading of the same build. The entity table holds one record pointer
+        # per target index; the record names its actor at +0xA0. The table moved between data layouts of
+        # one code image, so its address comes from the operand of the packet handler's load. The mover
+        # (VA 0x1008CD90) steps the point at +4 toward the packet position at +0x24 while the countdown at
+        # +0xF0 runs. The heading of the last frame without a countdown is at +0xE4, and the packet
+        # counter at +0x160. The actor's drawn point at +0x5FC follows the arrival point through the
+        # render filter (live, 2026-12-22).
+        "entity_table_operand": 0x10099FF8,
         "skel_resource": 0xC,  # resource handle; the handle holds the skeleton resource
         "skel_matrices": 0x14,  # pointer to the published joint matrix table
         "bone_count": 0x32,  # uint16 in the skeleton resource
@@ -83,6 +91,7 @@ PINS = {
         "matrix_stride": 0x40,
         # Code bytes that must match before install: address, two little-endian words.
         "signatures": (
+            (0x1008D338, 0x8E0F0000, 0x000000A3),  # arrival mover tests the countdown at +0xF0
             (0x1001A8E7, 0x8D34468B, 0xC085347E),  # node update reads the clip handle at +0x34
             (0x1001A9CE, 0x852C468B, 0x48607EC0),  # loop countdown at +0x2C
             (0x1001ADBE, 0x244CBE0F, 0x2C4E8920),  # loop count store at +0x2C
@@ -190,6 +199,17 @@ local function bones(actor)
   end
   return rows
 end
+local function point(at)
+  return { f4(m.read_float(at)), f4(m.read_float(at + 4)), f4(m.read_float(at + 8)) }
+end
+local function place(idx, actor)
+  local ent = m.read_uint32(m.read_uint32(@ENTITY_TABLE_OPERAND@) + idx * 4)
+  if ent == nil or ent == 0 or m.read_uint32(ent + 0xA0) ~= actor then return nil end
+  return { arrival = point(ent + 4), target = point(ent + 0x24),
+    drawn = point(actor + 0x5FC),
+    heading = f4(m.read_float(ent + 0x18)), rest_heading = f4(m.read_float(ent + 0xE4)),
+    ticks = m.read_int16(ent + 0xF0), counter = m.read_uint16(ent + 0x160) }
+end
 local function sample()
   local actors = {}
   for _, want in ipairs(T.ids) do
@@ -199,7 +219,8 @@ local function sample()
       local sid = g.entity(idx, 'ServerId')
       local actor = g.entity(idx, 'ActorPointer')
       if sid ~= nil and actor ~= nil and actor ~= 0 then
-        actors[#actors + 1] = { id = sid, layers = layers(sid, actor), bones = bones(actor) }
+        actors[#actors + 1] = { id = sid, layers = layers(sid, actor), bones = bones(actor),
+          place = place(idx, actor) }
       end
     end
   end
@@ -291,6 +312,7 @@ def install_code(pin, ids, max_samples=DEFAULT_MAX, joints=()):
         "@NODE_SPEED@": str(pin["node_speed"]),
         "@NODE_END@": str(pin["node_end"]),
         "@NODE_NEXT@": str(pin["node_next"]),
+        "@ENTITY_TABLE_OPERAND@": str(pin["entity_table_operand"]),
     }
     return substitute(INSTALL, subs)
 
@@ -390,6 +412,19 @@ def normalize_bones(rows):
     return out
 
 
+def bevy_point(raw):
+    """A reference point in the axes of the Kuluu trace: x, up, and the negated second ground axis."""
+    x, down, z = (float(v) for v in as_list(raw))
+    return [x, -down, -z]
+
+
+def normalize_place(raw):
+    turn = lambda angle: round(float(angle) * 128 / math.pi) % 256
+    return dict({k: bevy_point(raw[k]) for k in ("drawn", "arrival", "target")},
+                heading=turn(raw["heading"]), rest_heading=turn(raw["rest_heading"]),
+                ticks=int(raw["ticks"]), counter=int(raw["counter"]))
+
+
 def normalize_reference(doc, offset):
     """Return common samples from a reference ring. `offset` is xi_clock - time.monotonic()."""
     samples, wraps, last = [], {}, {}
@@ -427,6 +462,8 @@ def normalize_reference(doc, offset):
             entry = {"id": actor["id"], "stage": None, "layers": layers}
             if actor.get("bones"):
                 entry["bones"] = normalize_bones(actor["bones"])
+            if actor.get("place"):
+                entry["place"] = normalize_place(actor["place"])
             actors.append(entry)
         samples.append({"t_mono": float(raw["t"]) - offset, "frame": int(raw["frame"]), "actors": actors})
     return samples
@@ -448,7 +485,8 @@ def normalize_kuluu(doc, offset):
                     # Kuluu plays whole clips; a custom extent is the only range it can hold.
                     "clip_mode": "custom_end" if row["custom_extent"] else "whole",
                 })
-            actors.append({"id": actor["id"], "stage": actor.get("stage"), "layers": layers})
+            actors.append({"id": actor["id"], "stage": actor.get("stage"), "layers": layers,
+                           "place": actor.get("place")})
         samples.append({"t_mono": raw["host_s"] - offset, "frame": raw["frame"], "actors": actors})
     return samples
 

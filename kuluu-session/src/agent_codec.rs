@@ -491,6 +491,7 @@ mod tests {
             frame: 90,
             actors: vec![MotionTraceActor {
                 id: 17,
+                place: None,
                 stage: None,
                 layers: vec![MotionTraceLayer {
                     slot: 1,

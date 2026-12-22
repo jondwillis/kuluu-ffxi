@@ -315,7 +315,9 @@ fn cursor_tip(
 }
 
 /// Who the cursor marks and its colour gain: the sub-target candidate while
-/// an action asks for one, otherwise the current target, untinted.
+/// an action asks for one, otherwise the current target, untinted. The NPC
+/// trade window draws none, though the target stays for OK to submit to
+/// (docs/gathering-break-depletion-observations-20261222.json).
 pub fn cursor_subject(
     mode: Option<&kuluu_render_ui::input_mode::InputMode>,
     target: &Target,
@@ -329,6 +331,7 @@ pub fn cursor_subject(
             });
             Some((candidate, tint))
         }
+        Some(kuluu_render_ui::input_mode::InputMode::Trade) => None,
         _ => target.id.map(|id| (id, LinearRgba::WHITE)),
     }
 }
@@ -510,6 +513,20 @@ mod tests {
                 "a hung letter cell has its top on the anchor"
             );
         }
+    }
+
+    #[test]
+    fn the_trade_window_hides_the_cursor_and_keeps_the_target() {
+        use kuluu_render_ui::input_mode::InputMode;
+        let target = Target { id: Some(7) };
+        assert_eq!(
+            cursor_subject(Some(&InputMode::Trade), &target, |_| None),
+            None
+        );
+        assert_eq!(
+            cursor_subject(Some(&InputMode::World), &target, |_| None),
+            Some((7, LinearRgba::WHITE))
+        );
     }
 
     #[test]

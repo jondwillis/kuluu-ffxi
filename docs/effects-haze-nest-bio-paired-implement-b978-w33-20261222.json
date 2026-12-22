@@ -1,0 +1,33 @@
+{
+ "date": "2026-12-22",
+ "beads": ["kuluu-next-fk50.174", "kuluu-next-fk50.143", "kuluu-next-fk50.133"],
+ "setup": {
+  "host": "MacBook",
+  "server": "synthetic_provider.py local slot 2 (lazy); mobs staged with !spawnmob and !synmob, so their behaviour is not LSB-produced",
+  "accounts": "sv5ref1114 / sv5nat1114 pair credentials through local creds",
+  "reference": "build/reference-november (pin 4cb22de1), baseline, game 30261102_0, --timing",
+  "kuluu": "target/debug/kuluu from branch implement-b978-w33, baseline menus, --timing"
+ },
+ "haze_alpha": {
+  "model_2325_g003": "element alpha by age matches the reference element colour alpha; Kuluu fan alpha bytes peak at 127 (was 254)",
+  "slow_dis0": "reference element alpha 8..86 by age, Kuluu fan alpha bytes 7..85 (within one byte)",
+  "bonfire_dis1_night": "reference element 0x80, Kuluu fan alpha byte 127; both saturate the 4x stage",
+  "artifacts": "artifacts/implement-b978-w33/haze174"
+ },
+ "wasp_nest_death": {
+  "scenario": "Ceizak 261, mob 17846604 (model 2781), players at !pos 195 0 242, setHP(0)",
+  "cause": "Movement-billboard mesh elements (hive/hiv0, hiv1) drew with depth scale 1.0 instead of their z scale 0.02..0.09; the reference element scale carries z (hiv0 0.105 0.085 0.085)",
+  "before": "long yellow spikes across most of the view",
+  "after": "compact burst of shards of the same footprint and timing, dust fade alike",
+  "residual": "reference shows a few more radial light streaks at about +1.3 s; emit counts differ (hiv1 32 vs 20 live, shh0 2 vs 6); inside tolerance",
+  "artifacts": "artifacts/implement-b978-w33/nest143"
+ },
+ "bio_hit": {
+  "scenario": "one reference Bio cast on a synmob (model 276), both clients at !pos 147 -49.7 114.5 100 with the default camera, caster and target in view",
+  "census": "bo00, vib0, sh00 and pp00 start and end within 0.25 s of each other, with equal counts",
+  "frames": "send-aligned pairs agree: caster pink-white glow, green motes and target tint in the same order and at the same time",
+  "note": "Kuluu keeps thin blue caster streaks a little longer; that is the caster phase, not the target hit phase",
+  "capture_caveat": "an occluded Kuluu window renders only on screenshot requests, so capture_burst can fall short and draw logs go stale",
+  "artifacts": "artifacts/implement-b978-w33/bio133"
+ }
+}

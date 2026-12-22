@@ -3608,8 +3608,8 @@ pub struct DistortionGeneratorDef {
 
     /// sec2 0x2D KeyFrameValueSetup — the alpha track over life (g142 binds k143: 0 -> 0.48 hold ->
     /// 0.01), sampled linearly and kept in 8 bits. It fades how much displaced scene shows; in that
-    /// authored path it never scales the haze translation. A PS2 half-scale value like 0.502 is full
-    /// strength.
+    /// authored path it never scales the haze translation. The stored byte/255 value reaches the fan
+    /// undoubled; the fan stage's 4x makes 0.502 full strength.
     pub envelope_track: Option<[u8; 4]>,
 
     pub attach_type: AttachType,
@@ -3801,18 +3801,6 @@ impl ScreenFlash {
             },
         }
     }
-}
-
-/// PS2 colour convention for particle colour/alpha bytes: they are authored at half scale,
-/// 0x80 is full, not 0xFF. Raw bytes decode as `min(1, b / 128)`; keyframe chunks store the
-/// byte/255 float form of the same values (0.502 == full), so a stored value rescales as
-/// `min(1, v * 255 / 128)`. This is for consumers OUTSIDE the fixed-function stage chain,
-/// such as the distortion strength track. The rumble track stays raw (see `RumbleScale`).
-/// Rendered particle colour/alpha goes through ffxi_particle.wgsl's stages, which do this
-/// doubling themselves, so those stay raw byte/255 end to end. Scale tracks are genuine floats
-/// and must NOT go through this.
-pub fn ps2_float_rescale(v: f32) -> f32 {
-    (v * 255.0 / 128.0).min(1.0)
 }
 
 #[derive(Debug, Clone, PartialEq)]

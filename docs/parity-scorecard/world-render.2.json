@@ -4,18 +4,6 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
-   "scenario": "Monster family huf (model 229) (group 90): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
-   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 10.7 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (10.7, 'idl0')].",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
    "scenario": "Monster family huf (model 229) (group 90): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 229, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -1152,13 +1140,9 @@
    "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family san (model 1243) (group 314): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1243_a_ref.png | artifacts/implement-1462-w21/pair/1243_a_kuluu.png | artifacts/implement-1462-w21/pair/1243_b_ref.png | artifacts/implement-1462-w21/pair/1243_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w316.json",
-   "reason": "Paired held idle 2026-12-22, two angles. Body, pose and effects agree. The reference draws a 11.11 yalm dark ground shadow (flat quad, far); Kuluu draws none. Engaged, neither client draws a body.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.131"
-   ]
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1243_a_ref.png | artifacts/implement-1462-w21/pair/1243_a_kuluu.png | artifacts/implement-1462-w21/pair/1243_b_ref.png | artifacts/implement-1462-w21/pair/1243_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w316.json | artifacts/implement-1462-w25/live4/1243_near_kuluu.png",
+   "reason": "Paired held idle 2026-12-22. Body, pose and effects agree. Kuluu 04cca787f draws the same ground shadow at the near station, inside the 0.9 tolerance for width and darkness. Engaged, neither client draws a body."
   },
   {
    "family": "world-render",
@@ -1866,13 +1850,9 @@
    "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family san (model 1274) (group 324): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1274_a_ref.png | artifacts/implement-1462-w21/pair/1274_a_kuluu.png | artifacts/implement-1462-w21/pair/1274_b_ref.png | artifacts/implement-1462-w21/pair/1274_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json",
-   "reason": "Paired held idle 2026-12-22, two angles. Body, pose and effects agree. The reference draws a 14.44 yalm dark ground shadow (flat quad, far); Kuluu draws none. Engaged, neither client draws a body.",
-   "needs": [
-    "kuluu-next-w7r7.131"
-   ],
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1274_a_ref.png | artifacts/implement-1462-w21/pair/1274_a_kuluu.png | artifacts/implement-1462-w21/pair/1274_b_ref.png | artifacts/implement-1462-w21/pair/1274_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json | artifacts/implement-1462-w25/live3/1274_near_kuluu.png",
+   "reason": "Paired held idle 2026-12-22. Body, pose and effects agree. Kuluu 04cca787f draws the same ground shadow at the near station, inside the 0.9 tolerance for width and darkness. Engaged, neither client draws a body."
   },
   {
    "family": "world-render",
@@ -1909,14 +1889,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7.131",
+   "bead": "kuluu-next-w7r7.135",
    "identity": "november",
    "scenario": "Monster family san (model 1283) (group 326): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1283_a_ref.png | artifacts/implement-1462-w21/pair/1283_a_kuluu.png | artifacts/implement-1462-w21/pair/1283_b_ref.png | artifacts/implement-1462-w21/pair/1283_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json",
-   "reason": "Paired held idle 2026-12-22, two angles. Body meshes are the same. The reference draws a 3.99 yalm dark ground shadow (flat quad, far); Kuluu draws none. The lantern glow is also stronger in Kuluu (kuluu-next-w7r7.135). Engaged, neither client draws a body.",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1283_a_ref.png | artifacts/implement-1462-w21/pair/1283_a_kuluu.png | artifacts/implement-1462-w21/pair/1283_b_ref.png | artifacts/implement-1462-w21/pair/1283_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json | artifacts/implement-1462-w25/live5/1283_a_kuluu.png",
+   "reason": "Paired held idle 2026-12-22. Body meshes and ground shadow agree. Kuluu 24d7da6b0 draws the same far ground shadow: 67 px against 66 at a pinned heading. The lantern glow is stronger in Kuluu (kuluu-next-w7r7.135). Engaged, neither client draws a body.",
    "needs": [
-    "kuluu-next-w7r7.131",
     "kuluu-next-w7r7.135"
    ],
    "reason_class": "needs-fix"
@@ -1933,14 +1912,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7.131",
+   "bead": "kuluu-next-w7r7.135",
    "identity": "november",
    "scenario": "Monster family win (model 1285) (group 327): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1285_a_ref.png | artifacts/implement-1462-w21/pair/1285_a_kuluu.png | artifacts/implement-1462-w21/pair/1285_b_ref.png | artifacts/implement-1462-w21/pair/1285_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json",
-   "reason": "Paired held idle 2026-12-22, two angles. Body meshes are the same. The reference draws a 9.7 yalm dark ground shadow (flat quad, far); Kuluu draws none. Kuluu also turns the tent about 45 degrees and its lantern glow is stronger (kuluu-next-w7r7.135). Engaged, neither client draws a body.",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1285_a_ref.png | artifacts/implement-1462-w21/pair/1285_a_kuluu.png | artifacts/implement-1462-w21/pair/1285_b_ref.png | artifacts/implement-1462-w21/pair/1285_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json | artifacts/implement-1462-w25/live2/1285_near_kuluu.png",
+   "reason": "Paired held idle 2026-12-22. Body meshes and ground shadow agree. Kuluu 04cca787f draws the same ground shadow at the near station, inside the 0.9 tolerance for width and darkness. Kuluu turns the tent about 45 degrees and its lantern glow is stronger (kuluu-next-w7r7.135). Engaged, neither client draws a body.",
    "needs": [
-    "kuluu-next-w7r7.131",
     "kuluu-next-w7r7.135"
    ],
    "reason_class": "needs-fix"
@@ -1957,14 +1935,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7.131",
+   "bead": "kuluu-next-w7r7.135",
    "identity": "november",
    "scenario": "Monster family win (model 1286) (group 328): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1286_a_ref.png | artifacts/implement-1462-w21/pair/1286_a_kuluu.png | artifacts/implement-1462-w21/pair/1286_b_ref.png | artifacts/implement-1462-w21/pair/1286_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json",
-   "reason": "Paired held idle 2026-12-22, two angles. Body meshes are the same. The reference draws a 1.77 yalm dark ground shadow (on the terrain); Kuluu draws none. The glow also measures stronger in Kuluu (kuluu-next-w7r7.135). Engaged, neither client draws a body.",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1286_a_ref.png | artifacts/implement-1462-w21/pair/1286_a_kuluu.png | artifacts/implement-1462-w21/pair/1286_b_ref.png | artifacts/implement-1462-w21/pair/1286_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json | artifacts/implement-1462-w25/live3/1286_a_kuluu.png",
+   "reason": "Paired held idle 2026-12-22. Body meshes and ground shadow agree. Kuluu 04cca787f draws the same small ground shadow in the matching frame, compared by eye. The lantern glow is stronger in Kuluu (kuluu-next-w7r7.135). Engaged, neither client draws a body.",
    "needs": [
-    "kuluu-next-w7r7.131",
     "kuluu-next-w7r7.135"
    ],
    "reason_class": "needs-fix"
@@ -1981,14 +1958,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7.131",
+   "bead": "kuluu-next-w7r7.135",
    "identity": "november",
    "scenario": "Monster family tent (model 1295) (group 330): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1295_a_ref.png | artifacts/implement-1462-w21/pair/1295_a_kuluu.png | artifacts/implement-1462-w21/pair/1295_b_ref.png | artifacts/implement-1462-w21/pair/1295_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json",
-   "reason": "Paired held idle 2026-12-22, two angles. Body meshes are the same. The reference draws a 2.23 yalm dark ground shadow (flat quad, far); Kuluu draws none. The lantern glow is also stronger in Kuluu (kuluu-next-w7r7.135). Engaged, neither client draws a body.",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1295_a_ref.png | artifacts/implement-1462-w21/pair/1295_a_kuluu.png | artifacts/implement-1462-w21/pair/1295_b_ref.png | artifacts/implement-1462-w21/pair/1295_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json | artifacts/implement-1462-w25/live3/1295_a_kuluu.png",
+   "reason": "Paired held idle 2026-12-22. Body meshes and ground shadow agree. Kuluu 04cca787f draws the same small ground shadow in the matching frame, compared by eye. The lantern glow is stronger in Kuluu (kuluu-next-w7r7.135). Engaged, neither client draws a body.",
    "needs": [
-    "kuluu-next-w7r7.131",
     "kuluu-next-w7r7.135"
    ],
    "reason_class": "needs-fix"
@@ -2171,11 +2147,11 @@
    "identity": "november",
    "scenario": "Monster family evil (model 450) (group 177): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w329.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w329 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Kuluu draws no body and nothing at the mob spot; the reference draws only a small dark speck on the ground there (the body is not drawn in either client). No Synmob nameplate is readable in frame in either client, so there is no death row. Only the btl0 clip runs in both clients to the end of the capture (the mob did not fall). Same pattern as the effect-class models of kuluu-next-w7r7.49. Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored.",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w329.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w329 2026-12-07, per-actor clip trace scripts/motion_trace.py | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json",
+   "reason": "Re-check 2026-12-22 (implement-b978-w32): the earlier model, effect and clip differences are gone. The reference draws a ground shadow under this mob and Kuluu draws none (kuluu-next-w7r7.131; frames artifacts/implement-b978-w32/frames/i450_ref.jpg and _kuluu.jpg).",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.49"
+    "kuluu-next-w7r7.131"
    ]
   },
   {
@@ -3974,13 +3950,9 @@
    "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family chog (model 1505) (group 382): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1505_a_ref.png | artifacts/implement-1462-w21/pair/1505_a_kuluu.png | artifacts/implement-1462-w21/pair/1505_b_ref.png | artifacts/implement-1462-w21/pair/1505_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json",
-   "reason": "Paired held idle 2026-12-22, two angles. Body, pose and effects agree. The reference draws a 4.44 yalm dark ground shadow (flat quad, far); Kuluu draws none. Engaged, neither client draws a body.",
-   "needs": [
-    "kuluu-next-w7r7.131"
-   ],
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1505_a_ref.png | artifacts/implement-1462-w21/pair/1505_a_kuluu.png | artifacts/implement-1462-w21/pair/1505_b_ref.png | artifacts/implement-1462-w21/pair/1505_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | artifacts/implement-1462-w25/live5/1505_a_kuluu.png",
+   "reason": "Paired held idle 2026-12-22. Body, pose and effects agree. Kuluu 24d7da6b0 draws the same far ground shadow: 92 px against 91 at a pinned heading. Engaged, neither client draws a body."
   },
   {
    "family": "world-render",
@@ -4166,13 +4138,8 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family orb (model 2271) (group 526): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
-   "reason": "The reference draws a tiny speck beside the target arrow at the mob spot (on screen, idl0); Kuluu draws nothing visible there (Kuluu omits the body, kuluu-next-w7r7.49). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.49"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen) | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json"
   },
   {
    "family": "world-render",
@@ -4239,13 +4206,9 @@
    "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family flag (model 2310) (group 543): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/2310_a_ref.png | artifacts/implement-1462-w21/pair/2310_a_kuluu.png | artifacts/implement-1462-w21/pair/2310_b_ref.png | artifacts/implement-1462-w21/pair/2310_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json",
-   "reason": "Paired held idle 2026-12-22, two angles. Body, pose and effects agree. The reference draws a 1.2 yalm dark ground shadow (on the terrain); Kuluu draws none. Engaged, neither client draws a body.",
-   "needs": [
-    "kuluu-next-w7r7.131"
-   ],
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/2310_a_ref.png | artifacts/implement-1462-w21/pair/2310_a_kuluu.png | artifacts/implement-1462-w21/pair/2310_b_ref.png | artifacts/implement-1462-w21/pair/2310_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | artifacts/implement-1462-w25/live3/2310_a_kuluu.png",
+   "reason": "Paired held idle 2026-12-22. Body, pose and effects agree. Kuluu 04cca787f draws the same small ground shadow in the matching frame, compared by eye. Engaged, neither client draws a body."
   },
   {
    "family": "world-render",
@@ -4262,13 +4225,9 @@
    "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family flag (model 2311) (group 544): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/2311_a_ref.png | artifacts/implement-1462-w21/pair/2311_a_kuluu.png | artifacts/implement-1462-w21/pair/2311_b_ref.png | artifacts/implement-1462-w21/pair/2311_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json",
-   "reason": "Paired held idle 2026-12-22, two angles. Body, pose and effects agree. The reference draws a 1.2 yalm dark ground shadow (on the terrain); Kuluu draws none. Engaged, neither client draws a body.",
-   "needs": [
-    "kuluu-next-w7r7.131"
-   ],
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/2311_a_ref.png | artifacts/implement-1462-w21/pair/2311_a_kuluu.png | artifacts/implement-1462-w21/pair/2311_b_ref.png | artifacts/implement-1462-w21/pair/2311_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | artifacts/implement-1462-w25/live3/2311_a_kuluu.png",
+   "reason": "Paired held idle 2026-12-22. Body, pose and effects agree. Kuluu 04cca787f draws the same small ground shadow in the matching frame, compared by eye. Engaged, neither client draws a body."
   },
   {
    "family": "world-render",
@@ -4285,13 +4244,9 @@
    "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family flag (model 2313) (group 545): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/2313_a_ref.png | artifacts/implement-1462-w21/pair/2313_a_kuluu.png | artifacts/implement-1462-w21/pair/2313_b_ref.png | artifacts/implement-1462-w21/pair/2313_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json",
-   "reason": "Paired held idle 2026-12-22, two angles. Body, pose and effects agree. The reference draws a 1.31 yalm dark ground shadow (on the terrain); Kuluu draws none. Engaged, neither client draws a body.",
-   "needs": [
-    "kuluu-next-w7r7.131"
-   ],
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/2313_a_ref.png | artifacts/implement-1462-w21/pair/2313_a_kuluu.png | artifacts/implement-1462-w21/pair/2313_b_ref.png | artifacts/implement-1462-w21/pair/2313_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | artifacts/implement-1462-w25/live3/2313_a_kuluu.png",
+   "reason": "Paired held idle 2026-12-22. Body, pose and effects agree. Kuluu 04cca787f draws the same small ground shadow in the matching frame, compared by eye. Engaged, neither client draws a body."
   },
   {
    "family": "world-render",
@@ -5587,13 +5542,9 @@
    "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family baha (model 1074, group 286): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1074_a_ref.png | artifacts/implement-1462-w21/pair/1074_a_kuluu.png | artifacts/implement-1462-w21/pair/1074_b_ref.png | artifacts/implement-1462-w21/pair/1074_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json",
-   "reason": "Paired held idle 2026-12-22, two angles. Body, pose and effects agree. The reference draws a 7.7 yalm dark ground shadow (flat quad, far); Kuluu draws none. Engaged, neither client draws a body.",
-   "needs": [
-    "kuluu-next-w7r7.131"
-   ],
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/1074_a_ref.png | artifacts/implement-1462-w21/pair/1074_a_kuluu.png | artifacts/implement-1462-w21/pair/1074_b_ref.png | artifacts/implement-1462-w21/pair/1074_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | artifacts/implement-1462-w25/live4/1074_near_kuluu.png",
+   "reason": "Paired held idle 2026-12-22. Body, pose and effects agree. Kuluu 04cca787f draws the same ground shadow at the near station, inside the 0.9 tolerance for width and darkness. Engaged, neither client draws a body."
   },
   {
    "family": "world-render",
@@ -6625,10 +6576,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look with gear, race 3 Elvaan M: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w30 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Matched before on a fixture whose look words never reached the clients, so no gear or weapon was drawn on the corpse in either one (kuluu-next-w7r7.118). With the weapon drawn, race 1 corpses differ (kuluu-next-w7r7.121). Clips and body removal agreed; the corpse with gear needs a new paired kill.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/r3/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",
@@ -6647,10 +6597,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look with gear, race 8 Galka: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w30 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Matched before on a fixture whose look words never reached the clients, so no gear or weapon was drawn on the corpse in either one (kuluu-next-w7r7.118). With the weapon drawn, race 1 corpses differ (kuluu-next-w7r7.121). Clips and body removal agreed; the corpse with gear needs a new paired kill.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/r8/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",
@@ -6669,10 +6618,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look with gear, race 1 Hume M: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w30 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Matched before on a fixture whose look words never reached the clients, so no gear or weapon was drawn on the corpse in either one (kuluu-next-w7r7.118). With the weapon drawn, race 1 corpses differ (kuluu-next-w7r7.121). Clips and body removal agreed; the corpse with gear needs a new paired kill.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/r1/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",
@@ -6782,13 +6730,8 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "NPC skeleton model 1293: model draw (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w30 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Reference draws an orange flame effect beside the player and logs no clip. Kuluu draws a red pole with a chain and a hanging box in the top right corner and plays idl0 only. Earlier docs name model 1293 as the Valentione decoration model; the clients load different objects.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.54"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w30 2026-12-07, per-actor clip trace scripts/motion_trace.py | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json"
   },
   {
    "family": "world-render",
@@ -6865,10 +6808,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look Hume M holding a sword, great axe, staff or bow: death reaction and body removal (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Set to unverified 2026-12-21: the earlier match compared corpses with no weapon drawn in either client. With the fixed fixture the weapon on a corpse can differ (great sword, great katana, scythe: kuluu-next-w7r7.121). Sword, great axe, staff and bow corpses are not yet compared.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/{sword,axe,staff,bow}/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",
@@ -6887,10 +6829,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look with gear, race 2 Hume F: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Matched before on a fixture whose look words never reached the clients, so no gear or weapon was drawn on the corpse in either one (kuluu-next-w7r7.118). With the weapon drawn, race 1 corpses differ (kuluu-next-w7r7.121). Clips and body removal agreed; the corpse with gear needs a new paired kill.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/r2/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",
@@ -6909,10 +6850,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look with gear, race 4 Elvaan F: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Matched before on a fixture whose look words never reached the clients, so no gear or weapon was drawn on the corpse in either one (kuluu-next-w7r7.118). With the weapon drawn, race 1 corpses differ (kuluu-next-w7r7.121). Clips and body removal agreed; the corpse with gear needs a new paired kill.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/r4/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",
@@ -6931,10 +6871,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look with gear, race 5 Tarutaru M: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Matched before on a fixture whose look words never reached the clients, so no gear or weapon was drawn on the corpse in either one (kuluu-next-w7r7.118). With the weapon drawn, race 1 corpses differ (kuluu-next-w7r7.121). Clips and body removal agreed; the corpse with gear needs a new paired kill.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/r5/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",
@@ -6965,10 +6904,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look with gear, race 7 Mithra: death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Matched before on a fixture whose look words never reached the clients, so no gear or weapon was drawn on the corpse in either one (kuluu-next-w7r7.118). With the weapon drawn, race 1 corpses differ (kuluu-next-w7r7.121). Clips and body removal agreed; the corpse with gear needs a new paired kill.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/r7/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",
@@ -7021,9 +6959,9 @@
    "bead": "kuluu-next-w7r7.121",
    "identity": "november",
    "scenario": "Player-race look with gear, race 6 Tarutaru F: death reaction and corpse hold (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "unverified",
-   "evidence": "docs/monster-family-race-locomotion-survey-8d0c-w36-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w36 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load above 100 during the run, so only clip presence is scored",
-   "reason": "Matched before on a fixture whose look words never reached the clients, so no gear or weapon was drawn on the corpse in either one (kuluu-next-w7r7.118). With the weapon drawn, race 1 corpses differ (kuluu-next-w7r7.121). Clips and body removal agreed; the corpse with gear needs a new paired kill."
+   "status": "matched",
+   "evidence": "docs/race-look-gear-death-paired-observations-implement-1462-w24-20261222.json | artifacts/implement-1462-w24/r6/pair.png | local slot 3 synmob stand-in, ref baseline pin 4cb22de1, Kuluu 5af36b6af sha256 357e9dd9",
+   "reason": "Paired kill with gear on the corpse: ded and cor clips, cor end and body removal within 0.4 s, same root tilt and same weapon or shield above the floor from one camera; NPC name plate drawn in both."
   },
   {
    "family": "world-render",
@@ -7119,16 +7057,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7.133",
+   "bead": "kuluu-next-w7r7.141",
    "identity": "november",
    "scenario": "Player-race look chasing the player 8 yalms away (race 6 gear and Hume M with hand to hand, dagger, polearm, katana, club): walk and run locomotion (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/race-chase-retrial-implement-b978-w25-20261222.json | artifacts/implement-b978-w25/chase, chase2 (Kuluu e8bfbe25f, reference pin 4cb22de1 game 30261102_0, synthetic provider synmob race mobs, Cirdas 270, paired motion_trace --timing)",
-   "reason": "Paired 8-yalm chase, all six looks: both start wlk0 first. The reference then runs (idl0, then run0 on top) until btl0. Kuluu starts run0, then idl0 about 0.1 s later replaces it and holds while the mob closes.",
+   "evidence": "docs/npc-drawn-point-implement-b978-w35-20261222.json | artifacts/implement-b978-w35/race, race2 (Kuluu 42428da25 sources, reference pin 4cb22de1 game 30261102_0, synthetic provider synmob race mobs, Cirdas 270, paired motion_trace --timing)",
    "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.133"
-   ]
+   "reason": "All six looks play the reference clips on the approach, and swing over run0 in both clients. In 2 of 7 Kuluu legs without an overlapping swing (club, dagger) the turn idl0 is absent before run0; the reference shows it in every leg."
   },
   {
    "family": "world-render",
@@ -7617,13 +7552,11 @@
    "identity": "november",
    "scenario": "Monster family e_me (model 2745) (group 678): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 678, model 2745)",
    "status": "different",
-   "evidence": "docs/actor-chase-gait-retrial-implement-b978-w10-20261221.json | Kuluu 32ce61b6c, synmob on local slot 2 (synthetic provider, not LSB-produced behaviour), motion_trace 30 FPS --timing, implement-b978-w10 2026-12-21; stored reference half, no live reference",
-   "reason": "Re-trial 2026-12-21 of 32ce61b6c: eye3, wlk0 and run0 now play; no idl0 follows the first wlk0, where the stored reference has one. Kuluu drew pink wing blades when last framed (kuluu-next-w7r7.57); not re-checked.",
+   "evidence": "docs/actor-chase-gait-retrial-implement-b978-w10-20261221.json | Kuluu 32ce61b6c, synmob on local slot 2 (synthetic provider, not LSB-produced behaviour), motion_trace 30 FPS --timing, implement-b978-w10 2026-12-21; stored reference half, no live reference | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json",
+   "reason": "Re-check 2026-12-22 (implement-b978-w32): the earlier model, effect and clip differences are gone. The reference draws a ground shadow under this mob and Kuluu draws none (kuluu-next-w7r7.131; frames artifacts/implement-b978-w32/frames/d2745_ref.jpg and _kuluu.jpg).",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.57",
-    "kuluu-next-w7r7.44",
-    "kuluu-next-w7r7.51"
+    "kuluu-next-w7r7.131"
    ]
   },
   {
@@ -7631,14 +7564,8 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family e_me (model 2745) (group 678): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 678, model 2745)",
-   "status": "different",
-   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
-   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame. Kuluu also keeps the pink wing blades drawn at death6 and in the following legs.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18",
-    "kuluu-next-w7r7.57"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json"
   },
   {
    "family": "world-render",
@@ -8481,13 +8408,9 @@
    "bead": "kuluu-next-w7r7.131",
    "identity": "november",
    "scenario": "Monster family atmo (model 2445) (group 600): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/2445_a_ref.png | artifacts/implement-1462-w21/pair/2445_a_kuluu.png | artifacts/implement-1462-w21/pair/2445_b_ref.png | artifacts/implement-1462-w21/pair/2445_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json",
-   "reason": "Paired held idle 2026-12-22, two angles. Body, pose and effects agree. The reference draws a 0.24 yalm dark ground shadow (on the terrain); Kuluu draws none. Engaged, neither client draws a body.",
-   "needs": [
-    "kuluu-next-w7r7.131"
-   ],
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json | artifacts/implement-1462-w21/pair/2445_a_ref.png | artifacts/implement-1462-w21/pair/2445_a_kuluu.png | artifacts/implement-1462-w21/pair/2445_b_ref.png | artifacts/implement-1462-w21/pair/2445_b_kuluu.png | docs/synmob-retrial-implement-1462-w19-20261222.json | artifacts/implement-1462-w19/ (Kuluu 0c5ed69d2, synthetic provider synmob, Cirdas 270) | stored reference half: docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | artifacts/implement-1462-w25/live3/2445_a_kuluu.png",
+   "reason": "Paired held idle 2026-12-22. Body, pose and effects agree. Kuluu 04cca787f draws the same small ground shadow in the matching frame, compared by eye. Engaged, neither client draws a body."
   },
   {
    "family": "world-render",
@@ -9354,13 +9277,8 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "NPC skeleton group san_ (model 763): idle and clip timeline (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
-   "status": "different",
-   "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both clients draw the same decor prop (gazebo and pillars) in the idle frames. Reference trace: {'btl0': 1}. Kuluu trace: {'btl0': 1, 'idl0': 1}. The reference holds btl0 for the whole leg; Kuluu returns to idl0.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.60"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json"
   },
   {
    "family": "world-render",
@@ -9368,11 +9286,11 @@
    "identity": "november",
    "scenario": "NPC skeleton group bas_ (model 764): idle and clip timeline (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
    "status": "different",
-   "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both clients draw the same decor prop (gazebo, beads and tree) in the idle frames. Reference trace: {'btl0': 2}. Kuluu trace: {'idl0': 3, 'btl0': 2}. The reference holds btl0 for the whole leg; Kuluu returns to idl0.",
+   "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json",
+   "reason": "Re-check 2026-12-22 (implement-b978-w32): the earlier model, effect and clip differences are gone. The reference draws a ground shadow under this mob and Kuluu draws none (kuluu-next-w7r7.131; frames artifacts/implement-b978-w32/frames/i764_ref.jpg and _kuluu.jpg).",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.60"
+    "kuluu-next-w7r7.131"
    ]
   },
   {
@@ -9380,13 +9298,8 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "NPC skeleton group win_ (model 769): idle and clip timeline (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
-   "status": "different",
-   "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Frames not compared for 769 because 763 and 764 of the same group family draw the same prop in both clients; trace only. Reference trace: {'btl0': 1}. Kuluu trace: {'btl0': 1, 'idl0': 1}. The reference holds btl0 for the whole leg; Kuluu returns to idl0.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.60"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json"
   },
   {
    "family": "world-render",
@@ -9477,11 +9390,11 @@
    "identity": "november",
    "scenario": "NPC skeleton group h_ar (model 2678): melee clips, model and effects (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
    "status": "different",
-   "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both clients draw the same body and play at-clips in a 5 to 6 swing fight, then ded0 and cor0. Reference {'at20': 2, 'at10': 3, 'at00': 1, 'btl0': 2, 'at30': 1, 'ded0': 1, 'cor0': 1}; Kuluu {'at20': 4, 'at00': 3, 'btl0': 2, 'ded0': 1, 'cor0': 1} (random at choice not scored). Kuluu draws large orange glow blobs and sparkles in the idle frame; the reference draws none.",
+   "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json",
+   "reason": "Re-check 2026-12-22 (implement-b978-w32): the earlier model, effect and clip differences are gone. The reference draws a ground shadow under this mob and Kuluu draws none (kuluu-next-w7r7.131; frames artifacts/implement-b978-w32/frames/m2678_ref.jpg and _kuluu.jpg).",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.62"
+    "kuluu-next-w7r7.131"
    ]
   },
   {
@@ -9490,11 +9403,11 @@
    "identity": "november",
    "scenario": "NPC skeleton group hade (model 2673): melee clips, model and effects (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
    "status": "different",
-   "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both clients draw the same body and play at-clips in a 5 to 6 swing fight, then ded0 and cor0. Reference {'at10': 1, 'btl0': 3, 'at00': 3, 'at20': 3, 'ded0': 1, 'cor0': 1}; Kuluu {'at10': 3, 'btl0': 6, 'at00': 2, 'at20': 2, 'idl0': 1, 'ded0': 1, 'cor0': 1} (random at choice not scored). Kuluu draws large orange glow blobs and sparkles in the idle frame and pink-white glowing blades around the body where the reference blades are dark; the reference draws none.",
+   "evidence": "docs/monster-family-more-branches-survey-8d0c-w50-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w50/kuluu sha256 2a13d95b (copy of the w47 build) saved profile, survey-8d0c-w50 2026-12-08, per-actor clip trace scripts/motion_trace.py | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json",
+   "reason": "Re-check 2026-12-22 (implement-b978-w32): the earlier model, effect and clip differences are gone. The reference draws a ground shadow under this mob and Kuluu draws none (kuluu-next-w7r7.131; frames artifacts/implement-b978-w32/frames/i2673_ref.jpg and _kuluu.jpg).",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.62"
+    "kuluu-next-w7r7.131"
    ]
   },
   {
@@ -9855,11 +9768,11 @@
    "identity": "november",
    "scenario": "NPC skeleton group baha (model 1074): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w54)",
    "status": "different",
-   "evidence": "docs/monster-family-npc-sample-b2-survey-8d0c-w54-20261208.json | local slot 2 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w54/kuluu sha256 2a13d95b (copy of the w50 build) saved profile, survey-8d0c-w54 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Reference draws no visible body at the standoff in the idle frames; Kuluu draws a spiked mace chain at the top of the frame. Reference trace {'gh00': 1, 'gh10': 1}. Kuluu trace {'idl0': 2, 'gh00': 1, 'gh10': 1}. Reference plays gh00 and gh10 at actor start; Kuluu idles for 38 s and then plays gh00 and gh10.",
+   "evidence": "docs/monster-family-npc-sample-b2-survey-8d0c-w54-20261208.json | local slot 2 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w54/kuluu sha256 2a13d95b (copy of the w50 build) saved profile, survey-8d0c-w54 2026-12-08, per-actor clip trace scripts/motion_trace.py | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json",
+   "reason": "Re-check 2026-12-22 (implement-b978-w32): the earlier model, effect and clip differences are gone. The reference draws a ground shadow under this mob and Kuluu draws none (kuluu-next-w7r7.131; frames artifacts/implement-b978-w32/frames/i1074_ref.jpg and _kuluu.jpg).",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.63"
+    "kuluu-next-w7r7.131"
    ]
   },
   {
@@ -9867,14 +9780,8 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "NPC skeleton group dpie (model 2453): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w54)",
-   "status": "different",
-   "evidence": "docs/actor-chase-gait-retrial-implement-b978-w10-20261221.json | Kuluu 32ce61b6c, synmob on local slot 2 (synthetic provider, not LSB-produced behaviour), motion_trace 30 FPS --timing, implement-b978-w10 2026-12-21; stored reference half, no live reference",
-   "reason": "Re-trial 2026-12-21 of 32ce61b6c: clips now match (wlk0, run0, wlk0 held). Kuluu drew a large axe blade over the player when last framed (kuluu-next-w7r7.63); not re-checked.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.63",
-    "kuluu-next-w7r7.61"
-   ]
+   "status": "matched",
+   "evidence": "docs/actor-chase-gait-retrial-implement-b978-w10-20261221.json | Kuluu 32ce61b6c, synmob on local slot 2 (synthetic provider, not LSB-produced behaviour), motion_trace 30 FPS --timing, implement-b978-w10 2026-12-21; stored reference half, no live reference | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json"
   },
   {
    "family": "world-render",
@@ -9892,11 +9799,11 @@
    "identity": "november",
    "scenario": "NPC skeleton group hash (model 2332): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w54)",
    "status": "different",
-   "evidence": "docs/monster-family-npc-sample-b2-survey-8d0c-w54-20261208.json | local slot 2 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w54/kuluu sha256 2a13d95b (copy of the w50 build) saved profile, survey-8d0c-w54 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Reference draws no body (name tag only); Kuluu draws a ladder prop beside the player. Reference trace {}. Kuluu trace {'idl0': 1}. Reference logs no clip; Kuluu logs idl0.",
+   "evidence": "docs/monster-family-npc-sample-b2-survey-8d0c-w54-20261208.json | local slot 2 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w54/kuluu sha256 2a13d95b (copy of the w50 build) saved profile, survey-8d0c-w54 2026-12-08, per-actor clip trace scripts/motion_trace.py | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json",
+   "reason": "Re-check 2026-12-22 (implement-b978-w32): the earlier model, effect and clip differences are gone. The reference draws a ground shadow under this mob and Kuluu draws none (kuluu-next-w7r7.131; frames artifacts/implement-b978-w32/frames/i2332_ref.jpg and _kuluu.jpg).",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.63"
+    "kuluu-next-w7r7.131"
    ]
   },
   {
@@ -9904,13 +9811,8 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "NPC skeleton group isu (model 2786): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w54)",
-   "status": "different",
-   "evidence": "docs/monster-family-npc-sample-b2-survey-8d0c-w54-20261208.json | local slot 2 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w54/kuluu sha256 2a13d95b (copy of the w50 build) saved profile, survey-8d0c-w54 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Reference draws only a small orange gem at the player hand; Kuluu draws an ornate chair beside the player. Reference trace {}. Kuluu trace {'idl0': 1}. Reference logs no clip; Kuluu logs idl0.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.63"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-npc-sample-b2-survey-8d0c-w54-20261208.json | local slot 2 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w54/kuluu sha256 2a13d95b (copy of the w50 build) saved profile, survey-8d0c-w54 2026-12-08, per-actor clip trace scripts/motion_trace.py | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json"
   },
   {
    "family": "world-render",
@@ -9941,11 +9843,11 @@
    "identity": "november",
    "scenario": "NPC skeleton group san_ (model 1243): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w54)",
    "status": "different",
-   "evidence": "docs/monster-family-npc-sample-b2-survey-8d0c-w54-20261208.json | local slot 2 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w54/kuluu sha256 2a13d95b (copy of the w50 build) saved profile, survey-8d0c-w54 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Reference draws no body; Kuluu draws a black quad with glass cubes at the player and a large red band with sparkles at the right frame corner. Reference trace {}. Kuluu trace {'idl0': 1}. Reference logs no clip; Kuluu logs idl0.",
+   "evidence": "docs/monster-family-npc-sample-b2-survey-8d0c-w54-20261208.json | local slot 2 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w54/kuluu sha256 2a13d95b (copy of the w50 build) saved profile, survey-8d0c-w54 2026-12-08, per-actor clip trace scripts/motion_trace.py | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json",
+   "reason": "Re-check 2026-12-22 (implement-b978-w32): the earlier model, effect and clip differences are gone. The reference draws a ground shadow under this mob and Kuluu draws none (kuluu-next-w7r7.131; frames artifacts/implement-b978-w32/frames/i1243_ref.jpg and _kuluu.jpg).",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.63"
+    "kuluu-next-w7r7.131"
    ]
   },
   {
@@ -9984,11 +9886,11 @@
    "identity": "november",
    "scenario": "NPC skeleton group bas_ (model 1268): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w52)",
    "status": "different",
-   "evidence": "docs/monster-family-npc-sample-b0-survey-8d0c-w52-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w52/kuluu sha256 2a13d95b (copy of the w50 build) saved profile, survey-8d0c-w52 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Reference draws nothing beside the player (trace: no layers). Kuluu draws hanging banners and window panels at the top left of the frame.",
+   "evidence": "docs/monster-family-npc-sample-b0-survey-8d0c-w52-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w52/kuluu sha256 2a13d95b (copy of the w50 build) saved profile, survey-8d0c-w52 2026-12-08, per-actor clip trace scripts/motion_trace.py | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json",
+   "reason": "Re-check 2026-12-22 (implement-b978-w32): the earlier model, effect and clip differences are gone. The reference draws a ground shadow under this mob and Kuluu draws none (kuluu-next-w7r7.131; frames artifacts/implement-b978-w32/frames/i1268_ref.jpg and _kuluu.jpg).",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.63"
+    "kuluu-next-w7r7.131"
    ]
   },
   {
@@ -9996,13 +9898,8 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "NPC skeleton group earb (model 1388): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w52)",
-   "status": "different",
-   "evidence": "docs/monster-family-npc-sample-b0-survey-8d0c-w52-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w52/kuluu sha256 2a13d95b (copy of the w50 build) saved profile, survey-8d0c-w52 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Reference draws only faint translucent pink egg shapes at the top of the frame (trace: no layers). Kuluu draws an ornate metal stand holding the eggs and a plant.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.63"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-npc-sample-b0-survey-8d0c-w52-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w52/kuluu sha256 2a13d95b (copy of the w50 build) saved profile, survey-8d0c-w52 2026-12-08, per-actor clip trace scripts/motion_trace.py | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json"
   },
   {
    "family": "world-render",
@@ -10194,8 +10091,8 @@
    "identity": "november",
    "scenario": "NPC skeleton group toum (model 2404): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
    "status": "different",
-   "evidence": "docs/monster-family-npc-sample-b1-survey-8d0c-w53-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w53/kuluu sha256 2a13d95b saved profile, survey-8d0c-w53 2026-12-08, per-actor clip trace scripts/motion_trace.py, idle1 frames",
-   "reason": "Both clients draw the same large star mandala with two side orbs. The reference draws saturated yellow, red and blue rings; Kuluu draws it washed out to white with a bloom. Reference trace {}. Kuluu trace {'idl0': 1}. Neither client plays a melee clip. Same glow class as w7r7.62. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player.",
+   "evidence": "docs/monster-family-npc-sample-b1-survey-8d0c-w53-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w53/kuluu sha256 2a13d95b saved profile, survey-8d0c-w53 2026-12-08, per-actor clip trace scripts/motion_trace.py, idle1 frames | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json",
+   "reason": "Re-check 2026-12-22: the mandala, orbs, colours and glow match. Kuluu still draws dark blade-like slivers across the ring (idle and attack frames) that the reference does not draw.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.62"
@@ -10255,14 +10152,8 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family baha (model 1074): death clips and corpse (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w54 leg rescored by w55)",
-   "status": "different",
-   "evidence": "docs/monster-family-death-rows-survey-8d0c-w55-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w55/kuluu (copy of the w49 build, sha256 2a13d95b), saved profile, survey-8d0c-w55 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Reference plays gh00 and gh10 at spawn and nothing at death; Kuluu plays idl0, then gh00 and gh10 at 38.3 s and draws a blue spiked effect over the player through the first four death frames that the reference never draws. Same as the existing baha and geometry rows (w7r7.47, w7r7.63).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.47",
-    "kuluu-next-w7r7.63"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-death-rows-survey-8d0c-w55-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w55/kuluu (copy of the w49 build, sha256 2a13d95b), saved profile, survey-8d0c-w55 2026-12-08, per-actor clip trace scripts/motion_trace.py | Re-trial 2026-12-22 (implement-b978-w32, Kuluu 44dd5a8e4, paired live reference): docs/monster-family-retrial-implement-b978-w32-20261222.json"
   },
   {
    "family": "world-render",
@@ -10408,11 +10299,11 @@
   {
    "family": "world-render",
    "scenario": "Spell cast hit phase on the target: Bio",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.133",
-   "evidence": "docs/spell-cast-residual-survey-131d-w547-20261209.json case bio2; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu target/debug/kuluu sha256 3d9825f2 (built 2026-12-09 15:10) baseline menus, --fps-cap 60, camera yaw -0.9 pitch 0.3 on the target; chars Surveyref/Surveynat RDM99/WHM49, West Ronfaure 100, ephemeral local slot 2, unkillable synmob 2 yalms away, 2026-12-09; aligned bursts from scripts/cast_capture.py under build/survey-131d-w547/",
+   "evidence": "docs/effects-haze-nest-bio-paired-implement-b978-w33-20261222.json",
    "reason_class": "needs-fix",
-   "reason": "Caster phase matches. At +3.4 to +3.9 s the reference shows a large pink-white glow around caster and target; Kuluu shows two small yellow-white sparks. Poison particles follow on both.",
+   "reason": "Re-trial 2026-12-22: one reference cast seen by both clients with the same camera and the target in view. bo00, vib0, sh00 and pp00 start and end within 0.25 s with equal counts, and send-aligned frames agree (caster pink-white glow, green motes, target tint). The earlier difference came from unequal camera framing.",
    "identity": "november"
   },
   {
@@ -10843,6 +10734,26 @@
    "reason": "Both clients run hit1 g010/g011/g012/g013 with the same element counts and both draw a straight-edged tinted rectangle behind the rays during the first frames of a hit, seen from the same default camera. The reference shows it, so the Kuluu rectangle is not a defect.",
    "bead": "kuluu-next-fk50.173",
    "evidence": "artifacts/implement-1462-w13/fk50173/pair_same_camera_enhanced.png, ref_r031.png, kuluu_f000048.png, refcensus.json, kuluu_census.json; Kuluu 68297b66f, local slot, Cirdas Caverns 270",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Player-race look chasing the player 8 yalms away: a standing swing that plays when the mob starts to move (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference replaces at?0 with wlk0 about 0.4 s into the swing. Kuluu holds at?0 to its end, 1.4 to 1.6 s, then runs.",
+   "bead": "kuluu-next-w7r7.140",
+   "evidence": "docs/npc-drawn-point-implement-b978-w35-20261222.json | artifacts/implement-b978-w35/race, race2 (Kuluu 42428da25 sources, reference pin 4cb22de1 game 30261102_0, synthetic provider synmob race mobs, Cirdas 270, paired motion_trace --timing)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster pursuit locomotion at 18 yalms (gob_ model 498): a melee swing that arrives during the run (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "atm1 plays over run0 in both clients. Kuluu holds its last frame until the next gait change; the reference drops it at once.",
+   "bead": "kuluu-next-w7r7.142",
+   "evidence": "docs/npc-drawn-point-implement-b978-w35-20261222.json | artifacts/implement-b978-w35/new2/498_swing",
    "identity": "november"
   }
  ]

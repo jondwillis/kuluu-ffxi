@@ -93,7 +93,6 @@ struct Keepalive<'a> {
     /// Chat lines (kind, text) that wait for the next periodic send.
     queued_chat: Vec<(u8, String)>,
     trailing_own_request: trailing_request::TrailingOwnRequest,
-    last_emitted_pos: Vec3,
     cursor_target_index: u16,
     rubber_band_target: Option<Vec3>,
     last_rubber_band_step: std::time::Instant,
@@ -285,7 +284,6 @@ impl<'a> Keepalive<'a> {
         let last_move_emission: Option<std::time::Instant> = None;
         let send_cadence = send_cadence::SendCadence::default();
         let trailing_own_request = trailing_request::TrailingOwnRequest::default();
-        let last_emitted_pos: Vec3 = ctx.self_pos.pos;
 
         let cursor_target_index = 0;
 
@@ -379,7 +377,6 @@ impl<'a> Keepalive<'a> {
             send_cadence,
             queued_chat: Vec::new(),
             trailing_own_request,
-            last_emitted_pos,
             cursor_target_index,
             rubber_band_target,
             last_rubber_band_step,
@@ -1198,22 +1195,20 @@ impl<'a> Keepalive<'a> {
             );
         }
 
-        let dx = self.ctx.self_pos.pos.x - self.last_emitted_pos.x;
-        let dy = self.ctx.self_pos.pos.y - self.last_emitted_pos.y;
-        let dz = self.ctx.self_pos.pos.z - self.last_emitted_pos.z;
-        let pos_delta = (dx * dx + dy * dy + dz * dz).sqrt();
         // Hold the position back until the zone is actually in (0x008
         // ENTERZONE seen). Firing it on the first keepalive after the
         // LOGIN seed lands would write the client's own position back to
         // the server mid-login, and the server persists that to the DB —
         // clobbering whatever the operator set before the load.
+        // The reference sends the position on its periodic datagram only: a turn, a knockback or a
+        // teleport does not send early (docs/npc-drawn-point-implement-b978-w35-20261222.json).
         // A participant request walk sends one request per period, and those
         // requests take the place of the periodic datagram.
         let keepalive_due =
             !self.event_load_requesting() && self.send_cadence.due(std::time::Instant::now());
         let include_pos = self.enterzone_seen
             && self.ctx.self_pos_seeded
-            && (self.last_move_emission.is_none() || should_emit_pos(pos_delta, keepalive_due));
+            && (self.last_move_emission.is_none() || keepalive_due);
         if include_pos {
             if let Some(pos) = build_subpacket_pos(
                 self.sub_seq,
@@ -1226,7 +1221,6 @@ impl<'a> Keepalive<'a> {
                 payload.extend(pos);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 self.last_keepalive_pos = self.ctx.self_pos.pos;
-                self.last_emitted_pos = self.ctx.self_pos.pos;
                 self.last_move_emission = Some(std::time::Instant::now());
             }
         }

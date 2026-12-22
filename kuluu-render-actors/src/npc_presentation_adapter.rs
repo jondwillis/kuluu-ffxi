@@ -6,13 +6,14 @@ use kuluu_snapshot::Stage;
 
 use crate::combat_stance::{
     ground_remote_movers_system, predict_entities_system, track_entity_motion_system, EntityMotion,
-    EntityPrediction,
+    EntityPrediction, NPC_ARRIVAL_WARP_YALMS,
 };
 use crate::cutscene_actor_state::CutsceneActorState;
 use crate::ffxi_actor_render::{tick_live_ffxi_actors, FfxiRenderRoot};
 use crate::npc_arrival_timing::{NpcArrivalTiming, NpcArrivalTimingPlugin, NpcArrivalTrajectories};
 use crate::npc_presentation_motion::{
-    ActorMotionIdentity, NpcMotionInput, NpcPresentationMotionPlugin, NpcPresentationMotionSet,
+    filter_fraction, ActorMotionIdentity, NpcMotionInput, NpcPresentationMotionPlugin,
+    NpcPresentationMotionSet,
 };
 use kuluu_render_core::components::{ActorVisualPosition, WorldEntity};
 use kuluu_render_core::entity_table::EntityTable;
@@ -33,8 +34,10 @@ impl PluginGroup for RemoteNpcMotionPlugins {
 /// Each sampled frame supplies the two logical ticks observed in that baseline.
 ///
 /// Every unmounted Mob, Pet and NPC gets its walk or run pick from the speed filter
-/// (docs/actor-swing-and-gait-rules-implement-b978-w6-20261221.json). Drawn placement and the pose
-/// clock move to the filter only for the arrival-timed branch ([`NpcArrivalTiming::handles`]).
+/// (docs/actor-swing-and-gait-rules-implement-b978-w6-20261221.json). Each one with a
+/// counter-timed arrival is also drawn at the filtered point, behind its arrival point while it
+/// moves (docs/npc-arrival-placement-implement-b978-w30-20261222.json). The pose clock moves to
+/// the filter only for the branch that [`NpcArrivalTiming::paces_pose`] selects.
 pub struct NpcPresentationAdapterPlugin;
 
 #[derive(Resource, Default)]
@@ -46,8 +49,10 @@ struct FrameFeed {
 
 struct FedActor {
     identity: ActorMotionIdentity,
-    /// The filtered placement is drawn; otherwise only the gait is published.
-    placed: bool,
+    /// The filtered point places the model.
+    drawn: bool,
+    /// The filter's gameplay frames drive the pose; otherwise only the gait is published.
+    paced: bool,
     host_position: Vec3,
 }
 
@@ -153,16 +158,20 @@ fn collect_frames(
         let Ok(render_actor) = roots.get(root.0) else {
             continue;
         };
-        let placed = policy.as_ref().is_some_and(|policy| policy.handles(entity))
-            && entity.animation == ffxi_proto::decode::animation::NONE
-            && entity.bt_target_id == 0
-            && rotation.is_none()
-            && turn.is_none()
-            && render_actor.is_none_or(|actor| actor.prepared_motions().is_none())
+        let drawn = policy.as_ref().is_some_and(|policy| policy.handles(entity))
             && prediction
                 .by_id
                 .get(&world.id)
                 .is_some_and(|sample| sample.has_authored_npc_timing());
+        let paced = drawn
+            && policy
+                .as_ref()
+                .is_some_and(|policy| policy.paces_pose(entity))
+            && entity.animation == ffxi_proto::decode::animation::NONE
+            && entity.bt_target_id == 0
+            && rotation.is_none()
+            && turn.is_none()
+            && render_actor.is_none_or(|actor| actor.prepared_motions().is_none());
         let actor = ActorMotionIdentity {
             world_id: world.id,
             incarnation: root.0.to_bits(),
@@ -172,27 +181,34 @@ fn collect_frames(
             world.id,
             FedActor {
                 identity: actor,
-                placed,
+                drawn,
+                paced,
                 host_position: transform.translation,
             },
         );
         let fresh = previous
             .as_ref()
-            .is_none_or(|previous| previous.identity != actor || previous.placed != placed);
-        if let Some(previous) = previous.as_ref().filter(|_| fresh) {
-            inputs.write(NpcMotionInput::Remove {
-                actor: previous.identity,
-            });
+            .is_none_or(|previous| previous.identity != actor);
+        if let Some(previous) = previous.as_ref() {
+            if fresh {
+                inputs.write(NpcMotionInput::Remove {
+                    actor: previous.identity,
+                });
+            } else if previous.paced && !paced {
+                inputs.write(NpcMotionInput::ReleasePose { actor });
+            }
         }
         let deadline = |frame: usize| {
             (((frame + 1) as u128 * 1_000_000_000 - previous_clock_units) as f64 / 30_000_000_000.0)
                 as f32
         };
         let animation_base_speed = f32::from(entity.speed_base) * 0.1;
-        if !placed {
+        if !paced {
             let from = previous
                 .filter(|_| !fresh)
-                .map_or(transform.translation, |previous| previous.host_position);
+                .map(|previous| previous.host_position)
+                .filter(|from| from.distance(transform.translation) <= NPC_ARRIVAL_WARP_YALMS)
+                .unwrap_or(transform.translation);
             for frame in 0..frames.max(usize::from(fresh)) {
                 let fraction = (deadline(frame) / time.delta_secs().max(1e-4)).clamp(0.0, 1.0);
                 inputs.write(NpcMotionInput::Gait {
@@ -253,8 +269,23 @@ fn collect_frames(
     });
 }
 
+/// The placement written for one wire entity.
+struct OwnedPlacement {
+    root: Entity,
+    /// Drawn point minus the entity origin.
+    lag: Vec3,
+}
+
+/// A lag below this is dropped once no filter owns the actor.
+const RELEASED_LAG_YALMS: f32 = 0.01;
+
+/// Draws each filtered actor at its filtered point. When another owner takes the actor's origin,
+/// for example an event, the lag closes at the filter's rate, so the model does not jump.
 fn apply_placement(
     mut commands: Commands,
+    time: Res<Time>,
+    scene: Res<SceneState>,
+    feed: Res<FrameFeed>,
     motion: Res<EntityMotion>,
     mut wires: Query<(
         Entity,
@@ -264,8 +295,10 @@ fn apply_placement(
         Option<&mut ActorVisualPosition>,
     )>,
     mut roots: Query<&mut Transform, Without<WorldEntity>>,
-    mut owned: Local<HashMap<Entity, Entity>>,
+    mut owned: Local<HashMap<Entity, OwnedPlacement>>,
 ) {
+    let ticks_past_frame = (feed.clock_units as f64 / 1_000_000_000.0 * 2.0) as f32;
+    let in_zone = scene.snapshot.stage == Stage::InZone;
     let mut live = HashMap::new();
     for (wire, world, parent, root, visual) in &mut wires {
         let Some(root) = root else { continue };
@@ -273,27 +306,53 @@ fn apply_placement(
             world_id: world.id,
             incarnation: root.0.to_bits(),
         };
-        let Some(presentation) = motion.presentations.get(actor) else {
-            continue;
+        let filtered = feed
+            .actors
+            .get(&world.id)
+            .filter(|fed| fed.drawn && fed.identity == actor)
+            .and_then(|_| motion.presentations.filtered(actor))
+            .map(|presentation| presentation.render_position_after(ticks_past_frame));
+        let position = match filtered {
+            Some(position) => position,
+            None => {
+                let Some(placement) = owned
+                    .get(&wire)
+                    .filter(|placement| in_zone && placement.root == root.0)
+                else {
+                    continue;
+                };
+                let lag = placement.lag * (1.0 - filter_fraction(time.delta_secs() * 60.0));
+                if lag.length() < RELEASED_LAG_YALMS {
+                    continue;
+                }
+                parent.translation + lag
+            }
         };
         if let Ok(mut transform) = roots.get_mut(root.0) {
-            let position = ActorVisualPosition(presentation.render_position);
+            let position = ActorVisualPosition(position);
             transform.translation = position.local_offset(parent);
             if let Some(mut visual) = visual {
                 visual.set_if_neq(position);
             } else {
                 commands.entity(wire).insert(position);
             }
-            live.insert(wire, root.0);
+            live.insert(
+                wire,
+                OwnedPlacement {
+                    root: root.0,
+                    lag: position.0 - parent.translation,
+                },
+            );
         }
     }
-    for (wire, root) in owned.iter() {
-        if live.get(wire) != Some(root) {
-            if let Ok(mut transform) = roots.get_mut(*root) {
+    for (wire, placement) in owned.iter() {
+        let kept = live.get(wire).map(|live| live.root);
+        if kept != Some(placement.root) {
+            if let Ok(mut transform) = roots.get_mut(placement.root) {
                 transform.translation = Vec3::ZERO;
             }
         }
-        if !live.contains_key(wire) {
+        if kept.is_none() {
             if let Ok(mut entity) = commands.get_entity(*wire) {
                 entity.remove::<ActorVisualPosition>();
             }
@@ -454,9 +513,14 @@ mod tests {
             };
             let presentation = *motion.presentations.get(actor).unwrap();
             assert_eq!(motion.by_id[&1].last_pos, presentation.render_position);
-            assert_eq!(
-                app.world().get::<ActorVisualPosition>(wire).unwrap().0,
-                presentation.render_position
+            let drawn = app.world().get::<ActorVisualPosition>(wire).unwrap().0;
+            assert!(
+                drawn.distance(presentation.render_position)
+                    <= presentation
+                        .render_position
+                        .distance(presentation.render_position_after(2.0))
+                        + 0.00001,
+                "the drawn point is inside the next gameplay step"
             );
             assert!(motion.by_id[&1].moving);
             assert!(motion.by_id.contains_key(&2));
@@ -467,7 +531,7 @@ mod tests {
                 parent
                     .compute_affine()
                     .transform_point3(child.translation)
-                    .distance(presentation.render_position)
+                    .distance(drawn)
                     < 0.00001
             );
             assert_eq!(child.rotation, basis);
@@ -625,10 +689,19 @@ mod tests {
                 .length()
                 > 0.01
         );
+        let drawn = |app: &App| app.world().get::<ActorVisualPosition>(wire).unwrap().0;
+        let before = drawn(&app);
         app.world_mut()
             .resource_mut::<CutsceneActorState>()
             .touch(1);
-        app.update();
+        step(&mut app, wire, 0.5, 1.0 / 30.0);
+        assert!(
+            drawn(&app).distance(before) < 0.05,
+            "an event take-over does not jump the model"
+        );
+        for _ in 0..30 {
+            step(&mut app, wire, 0.5, 1.0 / 30.0);
+        }
         assert_eq!(
             app.world().get::<Transform>(root).unwrap().translation,
             Vec3::ZERO
@@ -681,15 +754,20 @@ mod tests {
     }
 
     #[test]
-    fn authored_rotation_owner_withdraws_visual_and_motion_outputs() {
+    fn authored_rotation_owner_withdraws_the_pose_and_keeps_the_drawn_point() {
         let (mut app, wire, _) = setup(true);
         step(&mut app, wire, 0.3, 1.0 / 30.0);
-        assert!(app.world().get::<ActorVisualPosition>(wire).is_some());
+        let drawn = |app: &App| app.world().get::<ActorVisualPosition>(wire).unwrap().0;
+        let before = drawn(&app);
         app.world_mut()
             .entity_mut(wire)
             .insert(crate::rotation_drives::ActorRotationDrives::default());
         app.update();
-        assert!(app.world().get::<ActorVisualPosition>(wire).is_none());
+        // The update repeats the last time step, so the filter closes one frame of the gap.
+        assert!(
+            drawn(&app).distance(before) <= 0.3 * filter_fraction(2.0) + 0.0001,
+            "the placement keeps its filter"
+        );
         assert!(app
             .world()
             .resource::<EntityMotion>()
@@ -701,20 +779,31 @@ mod tests {
             .remove::<crate::rotation_drives::ActorRotationDrives>();
         step(&mut app, wire, 0.4, 1.0 / 30.0);
         assert!(app.world().get::<ActorVisualPosition>(wire).is_some());
+        assert!(app
+            .world()
+            .resource::<EntityMotion>()
+            .presentations
+            .for_world_id(1)
+            .is_some());
         app.world_mut()
             .entity_mut(wire)
             .insert(crate::rotation_drives::PendingTurn::default());
         app.update();
-        assert!(app.world().get::<ActorVisualPosition>(wire).is_none());
+        assert!(app
+            .world()
+            .resource::<EntityMotion>()
+            .presentations
+            .for_world_id(1)
+            .is_none());
     }
 
     #[test]
-    fn prepared_motion_owner_withdraws_filtered_placement_and_preserves_its_queue() {
+    fn prepared_motion_owner_withdraws_the_pose_and_preserves_its_queue() {
         let (mut app, wire, root) = setup(true);
         for frame in 1..=10 {
             step(&mut app, wire, frame as f32 * 0.05, 1.0 / 30.0);
         }
-        assert!(app.world().get::<ActorVisualPosition>(wire).is_some());
+        let before = app.world().get::<ActorVisualPosition>(wire).unwrap().0;
         let mut actor = crate::ffxi_actor_render::render_actor_stub(1);
         actor.enable_prepared_motion().unwrap();
         app.world_mut().entity_mut(root).insert(actor);
@@ -728,11 +817,8 @@ mod tests {
                 incarnation: root.to_bits(),
             })
             .is_some());
-        assert!(app.world().get::<ActorVisualPosition>(wire).is_none());
-        assert_eq!(
-            app.world().get::<Transform>(root).unwrap().translation,
-            Vec3::ZERO
-        );
+        let after = app.world().get::<ActorVisualPosition>(wire).unwrap().0;
+        assert!((0.0..0.06).contains(&(after.x - before.x)));
         assert!(app
             .world()
             .resource::<EntityMotion>()
@@ -745,6 +831,73 @@ mod tests {
             .unwrap()
             .prepared_motions()
             .is_some());
+    }
+
+    #[test]
+    fn a_chasing_mob_is_drawn_behind_its_arrival_point_and_engaging_does_not_jump_it() {
+        for fps in [30, 60, 120] {
+            let (mut app, wire, root) = setup(true);
+            app.world_mut().get_mut::<WorldEntity>(wire).unwrap().kind = EntityKind::Mob;
+            let mut mob = npc();
+            mob.kind = EntityKind::Mob;
+            mob.look = None;
+            app.world_mut().resource_mut::<EntityTable>().upsert(&mob);
+            let speed = 5.0;
+            let step_yalms = speed / fps as f32;
+            let mut drawn = Vec::new();
+            for frame in 1..=2 * fps {
+                if frame == fps {
+                    mob.animation = ffxi_proto::decode::animation::ATTACK;
+                    mob.bt_target_id = 9;
+                    app.world_mut().resource_mut::<EntityTable>().upsert(&mob);
+                }
+                step(&mut app, wire, frame as f32 * step_yalms, 1.0 / fps as f32);
+                let parent = app.world().get::<Transform>(wire).unwrap();
+                let child = app.world().get::<Transform>(root).unwrap();
+                drawn.push(
+                    parent
+                        .compute_affine()
+                        .transform_point3(child.translation)
+                        .x,
+                );
+            }
+            // 0.875 per tick over 2-tick frames trails a steady mover by 1 / (1 - 0.875^2) frames.
+            let lag = 2.0 * speed - drawn.last().unwrap();
+            assert!((lag - 0.711).abs() < 0.02, "{fps} FPS lag {lag}");
+            for pair in drawn[fps / 2..].windows(2) {
+                let step = pair[1] - pair[0];
+                assert!(
+                    (step - step_yalms).abs() < 0.3 * step_yalms,
+                    "{fps} FPS step {step}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_running_mob_swings_with_the_forward_travel_routine_and_a_standing_one_does_not() {
+        use crate::melee_swing::swing_travel_direction;
+        use ffxi_actor::actor_state::Direction;
+        let (mut app, wire, _) = setup(true);
+        app.world_mut().get_mut::<WorldEntity>(wire).unwrap().kind = EntityKind::Mob;
+        let mut mob = npc();
+        mob.kind = EntityKind::Mob;
+        mob.look = None;
+        app.world_mut().resource_mut::<EntityTable>().upsert(&mob);
+        step(&mut app, wire, 0.1, 1.0 / 30.0);
+        step(&mut app, wire, 0.2, 1.0 / 30.0);
+        let travel =
+            |app: &App| swing_travel_direction(app.world().resource::<EntityMotion>(), 1, Some(2));
+        assert_eq!(travel(&app), Direction::Forward);
+        app.world_mut()
+            .resource_mut::<EntityPrediction>()
+            .by_id
+            .get_mut(&1)
+            .unwrap()
+            .server_pos
+            .x = 0.2;
+        step(&mut app, wire, 0.2, 1.0 / 30.0);
+        assert_eq!(travel(&app), Direction::None);
     }
 
     #[test]

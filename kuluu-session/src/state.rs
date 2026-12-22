@@ -666,6 +666,8 @@ pub struct SessionState {
     #[serde(default)]
     pub fish_ranking: Option<kuluu_snapshot::FishRankingView>,
 
+    pub chocobet: Option<kuluu_snapshot::ChocobetView>,
+
     #[serde(default)]
     pub shop: Option<ShopState>,
 
@@ -2454,6 +2456,7 @@ impl SessionState {
         let trade = &self.player_trade;
         let changed = self.dialog.is_some()
             || self.fish_ranking.is_some()
+            || self.chocobet.is_some()
             || self.player_search != PlayerSearch::Idle
             || self.shop.is_some()
             || self.self_pet_targid.is_some()
@@ -2471,6 +2474,7 @@ impl SessionState {
         self.event_actor_flags.clear();
         self.dialog = None;
         self.fish_ranking = None;
+        self.chocobet = None;
         // The search answers a query of the zone being left.
         self.player_search = PlayerSearch::Idle;
         self.shop = None;
@@ -2776,6 +2780,9 @@ impl SessionState {
             | AgentEvent::CutsceneEnded
             | AgentEvent::EventDialog { .. }
             | AgentEvent::FishRankingView { .. }
+            | AgentEvent::ChocobetWindow { .. }
+            | AgentEvent::ChocobetToteboard { .. }
+            | AgentEvent::ChocobetList { .. }
             | AgentEvent::EventCancelPolicyChanged { .. }
             | AgentEvent::DialogDismissed
             | AgentEvent::EventStatusReleased
@@ -3112,6 +3119,18 @@ pub enum AgentEvent {
     },
 
     /// The Fish Ranking list window opened with its rows, or closed with `None`.
+    ChocobetWindow {
+        window: Option<kuluu_snapshot::ChocobetView>,
+    },
+    /// s2c 0x073: the open odds board's race and pair odds.
+    ChocobetToteboard {
+        race: kuluu_snapshot::ChocobetRace,
+        odds: Vec<u16>,
+    },
+    /// s2c 0x074: one mode of the entrant list.
+    ChocobetList {
+        list: kuluu_snapshot::ChocobetListUpdate,
+    },
     FishRankingView {
         view: Option<kuluu_snapshot::FishRankingView>,
     },
