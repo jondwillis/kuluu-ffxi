@@ -30,6 +30,7 @@ pub struct TargetSelectionPlugin;
 impl Plugin for TargetSelectionPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<TargetRequest>()
+            .add_message::<kuluu_render::hud::chat_panel::DismissLogRow>()
             .configure_sets(
                 Update,
                 TargetSelectionSet

@@ -75,6 +75,9 @@ pub struct SystemSfxTable {
 
     pub tell_received: Option<u32>,
 
+    /// The sound of party call variant 0; variant N plays this id plus N.
+    pub party_call: Option<u32>,
+
     /// Played together, in order, on the level-up message.
     pub level_up: Vec<u32>,
 
@@ -115,6 +118,7 @@ impl SystemSfxTable {
             ui_menu_move: Some(1),
             ui_menu_confirm: Some(2),
             ui_menu_cancel: Some(3),
+            party_call: Some(17),
             ..Self::default()
         }
     }
