@@ -2298,6 +2298,16 @@
    "evidence": "artifacts/implement-e757-w62 (r1-r3 samples, f0 frames) | local slot 1 MacBookPro.lan, ref xi-ref-audio baseline, Kuluu build kuluu-5d0d9ac49 baseline, Surveysixr/Surveysixn party, Wild Sheep held with setUnkillable, implement-e757-w62 2026-12-20",
    "identity": "november-instrumented-audio",
    "reason": "Heading sampled every 0.15 s for 100 s in both clients (reference entity Heading, Kuluu entities heading). Both read 90 deg until first aggro then 218 deg, and neither changed after the mob switched to the reference member (Sheep Charge); the server sent no heading change, so no turn delay or rate exists to compare. Rendered turn of a server heading jump sampled in implement-846d-w7 (2026-12-20): entity heading byte snaps instantly in both clients; steady-state rendered facing agrees at headings 0, 64, 128, 192, 224; 90 degree jumps animate about 0.45-0.50 s with the same clip half; a 180 degree jump (delta 128) turns opposite ways (reference @tl0 left via heading 192, Kuluu @tr0 right via heading 64), child Bead kuluu-next-4fpc."
+  },
+  {
+   "family": "combat",
+   "scenario": "Name colour: unclaimed monster with an equipped (player-race) look, in the nameplate and Target box",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the monster cream on a stock equipped-look mob (Renfred, Gustav Tunnel) and on the synmob race mob; Kuluu draws NPC green on both, because every look-size 1 entity is EntityKind::Npc. In the reference the colour follows Flags1.MonsterFlag (server status bit 0): status 0 turns the synmob plate green, status 1 cream again.",
+   "bead": "kuluu-next-w7r7.122",
+   "evidence": "artifacts/implement-1462-w13/w7r7122/stock_engaged_ref.png, stock_engaged_kuluu.png, syn_plate_sheet.png; Kuluu 68297b66f",
+   "identity": "november"
   }
  ]
 }
