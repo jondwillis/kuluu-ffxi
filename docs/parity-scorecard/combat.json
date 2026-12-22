@@ -2301,21 +2301,19 @@
   {
    "family": "combat",
    "scenario": "Defeat: /echo while unconscious",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference refuses /echo while K.O. with 'You cannot use that command while unconscious.'; Kuluu prints the echo.",
+   "status": "matched",
+   "reason": "A typed /echo while K.O. prints the unconscious line in both clients.",
    "bead": "kuluu-next-kzl3",
-   "evidence": "artifacts/implement-b978-w38/ko.json : paired chat state, local server",
+   "evidence": "Reference pin 4cb22de and Kuluu 5819943b6, 2026-12-22, local server slot 1. artifacts/implement-b978-w38/chat/ko_commands.txt artifacts/implement-b978-w38/chat/ko_raise_kuluu.json",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Raise cast line: chat mode of 'casts Raise on'",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu, as target, logs the cast line with no mode; the reference, as caster, logs it on mode 122. The reference mode for the target's view is not observed yet.",
+   "status": "matched",
+   "reason": "Reference as target logs the cast line on mode 122; Kuluu as target logs mode 122.",
    "bead": "kuluu-next-4mp1",
-   "evidence": "artifacts/implement-b978-w38/raise.json : paired chat state, local server",
+   "evidence": "Kuluu 5819943b6, 2026-12-22, local server slot 1. artifacts/implement-b978-w38/chat/raise_reference.txt artifacts/implement-b978-w38/chat/ko_raise_kuluu.json",
    "identity": "november"
   }
  ]
