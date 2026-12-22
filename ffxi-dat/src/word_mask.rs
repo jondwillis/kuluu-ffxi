@@ -102,7 +102,7 @@ impl WordMask {
         let mut starts = Vec::with_capacity(text.len());
         for character in text.chars() {
             starts.push(bytes.len());
-            encode_shift_jis(character, &mut bytes);
+            encode_game_text(character, &mut bytes);
         }
         starts.push(bytes.len());
         let masked = self.masked_ranges(&bytes);
@@ -315,10 +315,10 @@ impl WordMask {
     }
 }
 
-fn encode_shift_jis(character: char, out: &mut Vec<u8>) {
+fn encode_game_text(character: char, out: &mut Vec<u8>) {
     let mut utf8 = [0; 4];
-    let (bytes, _, unmappable) = encoding_rs::SHIFT_JIS.encode(character.encode_utf8(&mut utf8));
-    if unmappable || bytes.is_empty() || bytes.len() > 2 {
+    let bytes = ffxi_proto::text::encode(character.encode_utf8(&mut utf8));
+    if bytes == b"?" && character != '?' {
         // A control byte that no listed word holds.
         out.push(0x7f);
     } else {
