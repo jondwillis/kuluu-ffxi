@@ -21,6 +21,9 @@ const CURSOR_SPEED: f32 = 2.61 / 0.0342 / 512.0;
 /// Where the cursor stands when the map opens, as fractions of the viewport.
 const OPEN_AT: Vec2 = Vec2::new(0.39, 0.5);
 
+/// Jeuno's place among the city markers.
+pub(super) const JEUNO_CITY: usize = 3;
+
 /// The cursor's vertical band, in viewport heights. The lower edge is
 /// observed. The upper edge mirrors it and is not observed.
 const BAND_Y: (f32, f32) = (0.4, 0.6);
@@ -71,11 +74,17 @@ pub struct MapView {
 }
 
 impl MapView {
-    /// Opens on the marker of `zone`, or on the map's middle without one.
+    /// Opens on the marker of `zone`. The reference opened Al Taieu, a zone
+    /// with no marker, on Jeuno. Without a zone it opens on the map's middle.
     /// `aspect` is the viewport's width over its height.
     pub fn open(locations: &ConquestMapLocations, zone: Option<u16>, aspect: f32) -> Self {
         let cursor = zone
-            .and_then(|zone| ConquestCursor::for_zone(locations, zone))
+            .and_then(|zone| {
+                ConquestCursor::for_zone(locations, zone).or_else(|| {
+                    let jeuno = locations.marker_position(ConquestMarker::City(JEUNO_CITY))?;
+                    Some(ConquestCursor::at(locations, jeuno))
+                })
+            })
             .unwrap_or_else(|| ConquestCursor::at(locations, Vec2::splat(0.5)));
         let origin = OPEN_AT * Vec2::new(aspect, 1.0) - cursor.position * MAP_SIDE;
         Self { cursor, origin }
@@ -128,6 +137,18 @@ mod tests {
         assert_eq!(cursor.unique_candidate(), Some(ConquestMarker::City(0)));
         cursor.candidates.push(ConquestMarker::Region(0));
         assert!(cursor.unique_candidate().is_none());
+    }
+
+    #[test]
+    fn a_zone_without_a_marker_opens_on_jeuno() {
+        let cities = [0.1, 0.2, 0.3, 0.7].map(Vec2::splat);
+        let locations = ConquestMapLocations::for_tests(&cities, &[]);
+        let view = MapView::open(&locations, Some(33), ASPECT);
+        assert_eq!(view.cursor.position, cities[JEUNO_CITY]);
+        assert_eq!(
+            view.cursor.unique_candidate(),
+            Some(ConquestMarker::City(JEUNO_CITY))
+        );
     }
 
     #[test]
