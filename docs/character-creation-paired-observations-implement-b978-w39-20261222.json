@@ -41,5 +41,12 @@
     "galka": "name, world, pass, nation (Bastok), Register; No returns to the nation stage",
     "second_world": "synthetic provider two-worlds.json with create.zone=0 (lobby_provider answers 0x22 and 0x21): 0x22 world_name Kuluutwo; roster row World Kuluutwo, Hume Male, Warrior, Level 1, Area unknown",
     "frames": "artifacts/implement-b978-w39/pass-retrial/"
+  },
+  "name_stage": {
+    "reference": "shared server, survey8-ref-login, --timing; artifacts/implement-b978-w39/name-stage/n3,n5,m1,m2,p3",
+    "callout": "under the name field, a leader line to 'Namingway' and 'Press the +Key to generate a random name.' with +Key highlighted",
+    "scrolling_help": "DAT 46 entry 4 scrolls right to left, about 60 px/s at 1280 wide, and repeats after a gap of about 70 px",
+    "reference_plus_key": "numeric keypad + (DIK_ADD) and typed '+' left the field unchanged in this install, with it empty and holding 'Abc'; the generator output was not observed",
+    "kuluu": "callout and marquee match; NumpadAdd filled a Kuluu-owned generated name ('Panahath'); kuluu-name, kuluu-scroll, kuluu-random.png. The span font size of '+ Key to' was corrected after these frames."
   }
 }

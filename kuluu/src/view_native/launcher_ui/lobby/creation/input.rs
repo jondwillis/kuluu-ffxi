@@ -1,16 +1,20 @@
 //! Stage input: Up and Down choose a row, Enter advances and Escape steps
 //! back.
 
+use std::time::SystemTime;
+
 use bevy::input::keyboard::KeyboardInput;
 use bevy::prelude::*;
 
 use super::super::input::{self, LobbyKey};
 use super::model::{self, CreationStage};
+use super::names;
 use super::requests::{CreationRefusal, CreationWorlds, LobbyRequest};
 use super::view::CreationRoot;
 use super::CreationFlow;
 use crate::view_native::gamepad_input::LauncherNav;
 use crate::view_native::launcher_ui::{CharCreateForm, LauncherState};
+use crate::view_native::widgets::TextField;
 
 pub(super) fn keys_system(
     mut keys: MessageReader<KeyboardInput>,
@@ -60,6 +64,32 @@ pub(super) fn keys_system(
         },
         LobbyKey::Left | LobbyKey::Right => {}
     }
+}
+
+/// The numeric keypad's `+` on the name stage puts a new name in the field.
+pub(super) fn random_name_key(
+    mut keys: MessageReader<KeyboardInput>,
+    stage: Res<CreationStage>,
+    mut form: ResMut<CharCreateForm>,
+    mut fields: Query<&mut TextField>,
+    request: Res<LobbyRequest>,
+    refusal: Res<CreationRefusal>,
+) {
+    let pressed = keys
+        .read()
+        .any(|key| key.state.is_pressed() && !key.repeat && key.key_code == KeyCode::NumpadAdd);
+    if !pressed || *stage != CreationStage::Name || !request.is_idle() || refusal.0.is_some() {
+        return;
+    }
+    let seed = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_nanos() as u64);
+    let name = names::random_name(seed);
+    for mut field in &mut fields {
+        field.cursor = name.len();
+        field.value.clone_from(&name);
+    }
+    form.name = name;
 }
 
 /// Moves the current stage's selection by `delta`.

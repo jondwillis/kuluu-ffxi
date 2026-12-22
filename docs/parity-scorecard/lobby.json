@@ -380,11 +380,11 @@
   {
    "family": "lobby",
    "scenario": "Create Character: name stage with random-name callout and scrolling help",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/m-e1-name.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json",
+   "evidence": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json | artifacts/implement-b978-w39/name-stage/",
    "reason_class": "needs-fix",
-   "reason": "The name stage and help exist. Kuluu lacks the random-name callout, the + key generator and the scrolling help line.",
+   "reason": "Callout and right-to-left repeating help match. Kuluu's + key fills a generated name; the reference's + key left the field unchanged in this install, so its output is unobserved.",
    "identity": "november"
   },
   {

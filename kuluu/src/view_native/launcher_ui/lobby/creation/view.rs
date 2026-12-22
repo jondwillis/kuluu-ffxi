@@ -179,7 +179,12 @@ pub(super) fn rebuild_stage(
             },
         ))
         .with_children(|foot| {
-            help_bar::spawn(foot, &help_line(stage, dat.as_deref()));
+            let line = help_line(stage, dat.as_deref());
+            if stage == CreationStage::Name {
+                help_bar::spawn_scrolling(foot, &line);
+            } else {
+                help_bar::spawn(foot, &line);
+            }
         });
     });
 }
@@ -226,7 +231,10 @@ fn spawn_entry(
         return;
     }
     match stage {
-        CreationStage::Name => spawn_name_field(parent, &form.name),
+        CreationStage::Name => {
+            spawn_name_field(parent, &form.name);
+            spawn_random_name_callout(parent);
+        }
         CreationStage::World => {
             spawn_entered(parent, "Name", &form.name);
             let Some(list) = &worlds.0 else {
@@ -314,6 +322,37 @@ fn spawn_name_field(parent: &mut ChildSpawnerCommands, name: &str) {
             },
         );
     });
+}
+
+/// The hint under the name field that names the key for a random name.
+fn spawn_random_name_callout(parent: &mut ChildSpawnerCommands) {
+    parent
+        .spawn((
+            Node {
+                flex_direction: FlexDirection::Column,
+                margin: UiRect::left(space::MARGIN.val()),
+                padding: UiRect::left(space::GUTTER.val()),
+                border: UiRect::left(space::PANEL_COLUMN_GAP.val()),
+                ..default()
+            },
+            BorderColor::all(Color::WHITE),
+        ))
+        .with_children(|callout| {
+            callout.spawn(label("Namingway"));
+            callout.spawn(label("Press the ")).with_children(|line| {
+                let size = TextFont {
+                    font_size: kuluu_render::hud::style::text_size::BODY.into(),
+                    ..default()
+                };
+                line.spawn((
+                    TextSpan::new("+ Key"),
+                    size.clone(),
+                    TextColor(theme::CURSOR),
+                ));
+                line.spawn((TextSpan::new(" to"), size, TextColor(Color::WHITE)));
+            });
+            callout.spawn(label("generate a random name."));
+        });
 }
 
 fn spawn_pass_field(parent: &mut ChildSpawnerCommands, pass: &str, dat: Option<&DatRootRes>) {
