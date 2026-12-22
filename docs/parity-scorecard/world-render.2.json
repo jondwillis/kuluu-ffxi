@@ -10698,6 +10698,17 @@
    "bead": "kuluu-next-fk50.176",
    "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json | artifacts/implement-1462/shadow19/2437_near_ref.png and 2437_near_kuluu.png (Kuluu 2f89edce1, reference 4cb22de1, game 30261102_0)",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "NPC model 1285 drawn after model 1274 loaded: under-canopy lanterns from the shared mesh name mn01 (Cirdas Caverns synmob stand-in)",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "Both models name a mesh mn01, and the reference draws the first one loaded for both, so 1285 gets the lanterns of 1274 or not by load order. Kuluu draws each model's own mesh, which equals the reference when 1285 loads alone.",
+   "bead": "kuluu-next-w7r7.135",
+   "evidence": "docs/actor-prop-lantern-verified-position-implement-1462-w34-20261222.json | artifacts/implement-1462-w34/pair/g_1285_ref.png and g_1285_kuluu.png (reference 4cb22de1, game 30261102_0, Kuluu branch implement-1462-w29)",
+   "identity": "november",
+   "intent": "reference-defect"
   }
  ]
 }
