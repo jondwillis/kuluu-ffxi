@@ -16,7 +16,9 @@ use crate::cursor::{resolve_cursor_style_system, CursorStyle};
 use crate::mouse::{DragTrack, MouseButtonRoles, MousePointer};
 use kuluu_render_ui::hud_hide::{HudHidden, HudHideExempt};
 use kuluu_render_ui::input_mode::InputMode;
-use kuluu_render_ui::pointer_marks::{FocusedRowCell, FocusedRowPointer, ScrollGrip};
+use kuluu_render_ui::pointer_marks::{
+    over_scroll_grip, FocusedRowCell, FocusedRowPointer, ScrollGrip,
+};
 use kuluu_render_ui::ui_style::Length;
 
 /// What the game pointer sprite shows this frame.
@@ -81,8 +83,6 @@ const DRAG_HEIGHT: f32 = ARROW_HEIGHT * 2.0;
 const GRIP_HALF_WIDTH: f32 = 5.0;
 const GRIP_HEAD: f32 = 6.0;
 const GRIP_GAP: f32 = 2.0;
-/// The scrollbar thumb is a few points wide, so the grip hit area reaches this far past each side.
-const GRIP_HIT_MARGIN: f32 = 4.0;
 /// The reference eases at 30 Hz: the timer starts at 18 and the distance halves each tick.
 const GLIDE_TICKS: f32 = 18.0;
 const GLIDE_TICK_HZ: f32 = 30.0;
@@ -419,12 +419,9 @@ fn pointer_over_scroll_grip(
     pointer: Vec2,
     grips: &Query<(&ComputedNode, &UiGlobalTransform, &InheritedVisibility), With<ScrollGrip>>,
 ) -> bool {
-    grips.iter().any(|(node, at, visible)| {
-        let scale = node.inverse_scale_factor();
-        let half = node.size() * scale / 2.0;
-        let offset = (pointer - at.translation * scale).abs();
-        visible.get() && half.y > 0.0 && offset.x <= half.x + GRIP_HIT_MARGIN && offset.y <= half.y
-    })
+    grips
+        .iter()
+        .any(|(node, at, visible)| over_scroll_grip(pointer, node, at, visible))
 }
 
 /// The drag that shows the drag arrow: a camera or walk drag, which only the world takes. A drag

@@ -67,9 +67,11 @@ impl Plugin for KeyItemWindowPlugin {
         app.world_mut()
             .resource_mut::<DynamicMenu>()
             .key_item_window = true;
+        list_view::add_scroll_grip(app);
         app.init_resource::<KeyItemViewport>()
             .add_message::<MenuRowActivated>()
             .add_systems(self.spawn_schedule, spawn_key_item_window)
+            .add_systems(Update, drag_key_item_grip.before(update_key_item_window))
             .add_systems(
                 Update,
                 (
@@ -143,6 +145,39 @@ impl KeyItemViewport {
             self.start = cursor + 1 - rows;
         }
         self.start = self.start.min(total.saturating_sub(rows));
+    }
+}
+
+/// Pages the key item list while its scroll grip is held.
+fn drag_key_item_grip(
+    mut mode: ResMut<InputMode>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    thumbs: Query<Entity, With<KeyItemScrollThumb>>,
+    mut viewport: ResMut<KeyItemViewport>,
+    scene: Res<SceneState>,
+    texts: Option<Res<KeyItemDescriptions>>,
+) {
+    let Ok(thumb) = thumbs.single() else {
+        return;
+    };
+    let InputMode::Menu(stack) = mode.bypass_change_detection() else {
+        return;
+    };
+    let Some((index, true)) = window_level(stack) else {
+        return;
+    };
+    let kind = stack.levels[index].kind;
+    if !is_key_item_list(kind) {
+        return;
+    }
+    let total = list_labels(kind, &scene.snapshot, texts.as_deref()).len();
+    let level = &mut stack.levels[index];
+    if let Some((start, cursor)) =
+        drag.page_for(thumb, viewport.start, level.cursor, total, PAGE_ROWS)
+    {
+        viewport.start = start;
+        level.cursor = cursor;
+        mode.set_changed();
     }
 }
 

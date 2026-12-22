@@ -111,6 +111,7 @@ impl ItemsWindowPlugin {
 impl Plugin for ItemsWindowPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
+        list_view::add_scroll_grip(app);
         app.init_resource::<ItemScreenContainer>()
             .init_resource::<ItemListViewport>()
             .init_resource::<ItemMenuFocus>()
@@ -137,7 +138,9 @@ impl Plugin for ItemsWindowPlugin {
                 Update,
                 (
                     update_item_screen_layout.in_set(ItemsWindowSet::Layout),
-                    reconcile_item_list_cursor.in_set(ItemsWindowSet::Cursor),
+                    (reconcile_item_list_cursor, drag_item_list_grip)
+                        .chain()
+                        .in_set(ItemsWindowSet::Cursor),
                     update_item_screen.in_set(ItemsWindowSet::Rows),
                     (
                         update_item_scrollbar,
@@ -604,6 +607,38 @@ pub(crate) fn reconcile_item_list_cursor(
         viewport.start = start;
     }
     if level.cursor != cursor {
+        level.cursor = cursor;
+        mode.set_changed();
+    }
+}
+
+/// Pages the item list while its scroll grip is held.
+fn drag_item_list_grip(
+    mut mode: ResMut<InputMode>,
+    state: Res<SceneState>,
+    sort: Res<SortOptions>,
+    active_bag: Res<ItemScreenContainer>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    thumbs: Query<Entity, With<ItemScrollThumb>>,
+    mut viewport: ResMut<ItemListViewport>,
+) {
+    let (Some(screen_mode), Ok(thumb)) = (item_screen_mode(&mode), thumbs.single()) else {
+        return;
+    };
+    let total = list_rows(&state.snapshot, screen_mode, active_bag.0, &sort).len();
+    let InputMode::Menu(stack) = mode.bypass_change_detection() else {
+        return;
+    };
+    let Some(level) = stack
+        .levels
+        .last_mut()
+        .filter(|level| !is_item_submenu(level.kind))
+    else {
+        return;
+    };
+    let page = list_view::LIST_ROWS;
+    if let Some((start, cursor)) = drag.page_for(thumb, viewport.start, level.cursor, total, page) {
+        viewport.start = start;
         level.cursor = cursor;
         mode.set_changed();
     }

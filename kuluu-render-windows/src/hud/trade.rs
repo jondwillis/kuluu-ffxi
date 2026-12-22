@@ -240,6 +240,8 @@ impl<L: bevy::ecs::schedule::ScheduleLabel + Clone> Plugin for TradePanelPlugin<
         if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
+        crate::hud::list_view::add_scroll_grip(app);
+        app.add_systems(Update, drag_trade_grip.before(update_trade_window));
         app.init_resource::<TradeState>()
             .add_systems(
                 Update,
@@ -1632,6 +1634,25 @@ pub(crate) fn update_trade_window(
             .then(|| icon_cache.ensure(slot.item_no, &dat_root, &mut images))
             .flatten();
         set_icon(&mut image, handle);
+    }
+}
+
+/// Pages the item picker while its scroll grip is held.
+fn drag_trade_grip(
+    state: Res<SceneState>,
+    mut trade: ResMut<TradeState>,
+    mut drag: ResMut<crate::hud::list_view::ScrollGripDrag>,
+    thumbs: Query<Entity, With<TradeScrollThumb>>,
+) {
+    let (Some(cursor), Ok(thumb)) = (trade.picker, thumbs.single()) else {
+        return;
+    };
+    let total = trade_item_rows(&state.snapshot).len();
+    let start = trade.list.start;
+    let page = crate::hud::list_view::LIST_ROWS;
+    if let Some((start, cursor)) = drag.page_for(thumb, start, cursor, total, page) {
+        trade.list.start = start;
+        trade.picker = Some(cursor);
     }
 }
 
