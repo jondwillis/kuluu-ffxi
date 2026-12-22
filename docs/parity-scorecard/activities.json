@@ -75,11 +75,10 @@
   {
    "family": "activities",
    "scenario": "Michaela (Chocobo Circuit 70) events 404/405: trophy stand greeting, menu and explanation lines (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1p9h",
-   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref mi2-404-a.png, mi2-404-c.png, mi-405_*.png; kuluu nat-mi-404-2.png, nat-mi-405-5.png",
-   "reason": "Text of event 405 (stand explanation, CS gold/mythril/bronze list, lost-stand warning) matches. Event 404 menu 'What will you do? Receive a trophy stand / Hear the details / Quit' matches with default on 'Hear the details'. Kuluu adds a '~Current Standings~ Team San d'Oria/Bastok/Windurst: ???' block after the greeting that the reference omits. needs-fix. The gap 'combine same-type race trophies into one display' is not reachable with Talk or startEvent and stays open.",
-   "reason_class": "needs-fix",
+   "evidence": "artifacts/implement-1462-w31/frames/m2_ref.png, artifacts/implement-1462-w31/frames/m2_kuluu.png, artifacts/implement-1462-w31/frames/m3_ref.png, artifacts/implement-1462-w31/frames/m3_kuluu.png, docs/trial-goldens/michaela-standings-broadcast-1p9h.json, docs/synthetic-overlay-paired-observations-20261201.json",
+   "reason": "Both clients print the Current Standings block between greeting and Furthermore. It is the LSB zone broadcast at 631 s into each 900 s Unix slot, not event 404 text. 404 menu and 405 text matched on 2026-12-01. reference 4cb22de1 baseline, game 30261102_0; Kuluu w22 build 12ade8fea (exe sha256 e5702372484556248...), baseline profile; local server slot 0 (--why inject, image 3177d4f6), chars Surveysevr/Surveysevn, 2026-12-22 implement-1462-w31",
    "identity": "november"
   },
   {
