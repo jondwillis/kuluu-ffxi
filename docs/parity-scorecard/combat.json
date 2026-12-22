@@ -2302,11 +2302,10 @@
   {
    "family": "combat",
    "scenario": "Name colour: unclaimed monster with an equipped (player-race) look, in the nameplate and Target box",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the monster cream on a stock equipped-look mob (Renfred, Gustav Tunnel) and on the synmob race mob; Kuluu draws NPC green on both, because every look-size 1 entity is EntityKind::Npc. In the reference the colour follows Flags1.MonsterFlag (server status bit 0): status 0 turns the synmob plate green, status 1 cream again.",
+   "status": "matched",
+   "reason": "Re-trial implement-1462-w17 2026-12-22: Renfred 17645810 (equipped look, monster flag) draws the cream unclaimed-monster plate and Target-box name in Kuluu, as the reference; the Kupipi trust keeps its own colour.",
    "bead": "kuluu-next-w7r7.122",
-   "evidence": "artifacts/implement-1462-w13/w7r7122/stock_engaged_ref.png, stock_engaged_kuluu.png, syn_plate_sheet.png; Kuluu 68297b66f",
+   "evidence": "artifacts/implement-1462-w17/ren_plate.png, artifacts/implement-1462-w17/ren_attack.png; artifacts/implement-1462-w13/w7r7122/stock_engaged_ref.png",
    "identity": "november"
   }
  ]
