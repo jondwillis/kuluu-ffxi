@@ -1172,6 +1172,7 @@ pub fn char_flags_to_wire(f: ffxi_proto::decode::CharFlags) -> wire::CharFlags {
         invis: f.invis,
         untargetable: f.untargetable,
         special_spawn: f.special_spawn,
+        no_turn_routine: f.no_turn_routine,
     }
 }
 

@@ -7057,16 +7057,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7.133",
+   "bead": "kuluu-next-w7r7.141",
    "identity": "november",
    "scenario": "Player-race look chasing the player 8 yalms away (race 6 gear and Hume M with hand to hand, dagger, polearm, katana, club): walk and run locomotion (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/race-chase-retrial-implement-b978-w25-20261222.json | artifacts/implement-b978-w25/chase, chase2 (Kuluu e8bfbe25f, reference pin 4cb22de1 game 30261102_0, synthetic provider synmob race mobs, Cirdas 270, paired motion_trace --timing)",
-   "reason": "Paired 8-yalm chase, all six looks: both start wlk0 first. The reference then runs (idl0, then run0 on top) until btl0. Kuluu starts run0, then idl0 about 0.1 s later replaces it and holds while the mob closes.",
+   "evidence": "docs/npc-drawn-point-implement-b978-w35-20261222.json | artifacts/implement-b978-w35/race, race2 (Kuluu 42428da25 sources, reference pin 4cb22de1 game 30261102_0, synthetic provider synmob race mobs, Cirdas 270, paired motion_trace --timing)",
    "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.133"
-   ]
+   "reason": "All six looks play the reference clips on the approach, and swing over run0 in both clients. In 2 of 7 Kuluu legs without an overlapping swing (club, dagger) the turn idl0 is absent before run0; the reference shows it in every leg."
   },
   {
    "family": "world-render",
@@ -10737,6 +10734,26 @@
    "reason": "Both clients run hit1 g010/g011/g012/g013 with the same element counts and both draw a straight-edged tinted rectangle behind the rays during the first frames of a hit, seen from the same default camera. The reference shows it, so the Kuluu rectangle is not a defect.",
    "bead": "kuluu-next-fk50.173",
    "evidence": "artifacts/implement-1462-w13/fk50173/pair_same_camera_enhanced.png, ref_r031.png, kuluu_f000048.png, refcensus.json, kuluu_census.json; Kuluu 68297b66f, local slot, Cirdas Caverns 270",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Player-race look chasing the player 8 yalms away: a standing swing that plays when the mob starts to move (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference replaces at?0 with wlk0 about 0.4 s into the swing. Kuluu holds at?0 to its end, 1.4 to 1.6 s, then runs.",
+   "bead": "kuluu-next-w7r7.140",
+   "evidence": "docs/npc-drawn-point-implement-b978-w35-20261222.json | artifacts/implement-b978-w35/race, race2 (Kuluu 42428da25 sources, reference pin 4cb22de1 game 30261102_0, synthetic provider synmob race mobs, Cirdas 270, paired motion_trace --timing)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster pursuit locomotion at 18 yalms (gob_ model 498): a melee swing that arrives during the run (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "atm1 plays over run0 in both clients. Kuluu holds its last frame until the next gait change; the reference drops it at once.",
+   "bead": "kuluu-next-w7r7.142",
+   "evidence": "docs/npc-drawn-point-implement-b978-w35-20261222.json | artifacts/implement-b978-w35/new2/498_swing",
    "identity": "november"
   }
  ]
