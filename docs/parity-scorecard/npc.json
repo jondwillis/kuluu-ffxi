@@ -3110,11 +3110,11 @@
   {
    "family": "npc",
    "scenario": "Event actor motion setters (event opcode 0xD3): Ru'Lude Gardens event 10098 after a clean login",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-f6s0.67.11",
    "evidence": "docs/event-vm-kuluu-recheck-implement-b978-w4-20261221.json; docs/event-10098-ru-lude-bare-cs-airship-paired-survey-131d-w241-20261207.json; ref pin 4cb22de1 baseline (stored half); Kuluu 73debbcf0 baseline menus, local lock server slot 1 (synthetic provider, not LSB-produced behaviour)",
-   "reason_class": null,
-   "reason": "Same room, same speaker line in chat, same continue prompt at +25 and +40 s. Opcode 0xD3 itself is not isolated.",
+   "reason_class": "undecided",
+   "reason": "Room, speaker line and continue prompt match at +25 and +40 s. Scene start timing is open: Kuluu fades out at +8.7 s after !cs, fades in at +10.5 s and prints at +10.7 s. The reference had not faded at +10 s (w241 frame) and started near +15 s in another run (cc5). One paired timed run decides it.",
    "identity": "november"
   },
   {
