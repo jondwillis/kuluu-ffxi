@@ -240,6 +240,8 @@ impl BazaarViewPresentationPlugin {
 impl Plugin for BazaarViewPresentationPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
+        list_view::add_scroll_grip(app);
+        app.add_systems(Update, drag_bazaar_grip.before(update_bazaar_view));
         app.add_systems(self.spawn_schedule, spawn_bazaar_view)
             .add_systems(
                 Update,
@@ -650,6 +652,27 @@ fn update_bazaar_view(
     if let Ok(mut image) = widgets.detail_icon_q.single_mut() {
         let handle = focused.and_then(|e| icon_cache.ensure(e.item_no, &dat_root, &mut images));
         set_icon(&mut image, handle);
+    }
+}
+
+/// Pages the wares list while its scroll grip is held.
+fn drag_bazaar_grip(
+    state: Res<SceneState>,
+    mut screen: ResMut<BazaarScreenState>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    thumbs: Query<Entity, With<BazaarScrollThumb>>,
+) {
+    let (Some(view), Ok(thumb)) = (state.snapshot.bazaar.as_ref(), thumbs.single()) else {
+        return;
+    };
+    if screen.quantity.is_some() || screen.pending.is_some() {
+        return;
+    }
+    let (start, cursor) = (screen.viewport.start, screen.cursor);
+    if let Some((start, cursor)) = drag.page_for(thumb, start, cursor, view.items.len(), LIST_ROWS)
+    {
+        screen.viewport.start = start;
+        screen.cursor = cursor;
     }
 }
 

@@ -114,7 +114,7 @@ pub struct PadStickIntent {
 /// matching OS release event, so it poisoned held-key state (kuluu-obha).
 #[derive(Resource, Default, Debug)]
 pub struct PadPressed {
-    pub(super) fired: BTreeSet<Action>,
+    fired: BTreeSet<Action>,
     cancel: bool,
     target_step: Option<super::dpad_target::TargetStep>,
     logout: bool,

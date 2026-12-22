@@ -537,7 +537,13 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             bevy::feathers::dark_theme::create_dark_theme(),
         ))
         .add_plugins(widgets::WidgetsPlugin)
-        .add_systems(Update, drive_feathers_cursor);
+        // The game pointer sprite replaces the OS icon, which then stays the plain arrow.
+        .add_systems(
+            Update,
+            drive_feathers_cursor.run_if(not(resource_exists::<
+                kuluu_render::game_pointer::GamePointerSpriteActive,
+            >)),
+        );
 
     if std::env::var_os("FFXI_WIDGET_DEMO").is_some() {
         app.add_systems(Startup, widgets::spawn_widget_demo);

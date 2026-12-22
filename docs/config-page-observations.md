@@ -587,7 +587,10 @@ to its reference chat-log mode.
 
 - The player's own hit and miss on a monster are For Others lines.
 - Lines of modes 0, 1, 38, 123, 142, 191 and 200 kept their own colour.
-- Not observed: For Self rows 3 to 5 and For Others rows 1 and 3 to 5.
+- The full mode set of each message row is in
+  docs/font-colors-mode-to-row-map-implement-1462-w15-20261222.json. It comes
+  from the build's fixed mode-to-colour table, checked live on 24 modes.
+  It covers colour only; Window 1 and 2 routing is inferred to fit it.
 - The battle message table carries no log mode. The reference derives modes
   20, 21, 28, 29 and 31 from who acts on whom. Kuluu colours and routes a
   line by these rows only when the line carries the mode; its battle lines

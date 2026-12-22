@@ -1,0 +1,888 @@
+{
+ "bead": "kuluu-next-vxne.14",
+ "actor": "implement-1462-w12",
+ "date": "2026-12-22",
+ "identity": "reference pin 4cb22de1 baseline, game 30261102_0, control 54310, Surveyref; Kuluu main 68297b66f sha256 9283ec354d76, run-client --menu-profile baseline, Surveynat; third PC Lobbyrone headless; local slot 0, West Ronfaure, non-party; synthetic provider 0x028 (injectActionPacket, not LSB-produced behaviour)",
+ "method": "Each message injected four times: H>R, H>K, R>H, K>H. Reference mode from chat_log, Kuluu mode from agent chat_line (null = plain battle channel, unclassified). Each cell pairs the same relation on each observer.",
+ "colour": "Row colours were not mapped: writing config options 0x23..0x31 (the row default values match) does not recolour drawn lines.",
+ "cases": [
+  {
+   "case": "hit",
+   "message": 1,
+   "category": 1,
+   "action_id": 0,
+   "param": 5,
+   "you_are_victim": {
+    "reference": 28,
+    "kuluu": [
+     28
+    ],
+    "line": "Lobbyrone hits Surveyref for 5 points of damage."
+   },
+   "others_only": {
+    "reference": 40,
+    "kuluu": [
+     40
+    ],
+    "line": "Lobbyrone hits Surveynat for 5 points of damage."
+   },
+   "you_are_actor": {
+    "reference": 20,
+    "kuluu": [
+     20
+    ],
+    "line": "Surveyref hits Lobbyrone for 5 points of damage."
+   },
+   "others_only_b": {
+    "reference": 40,
+    "kuluu": [
+     40
+    ],
+    "line": "Surveynat hits Lobbyrone for 5 points of damage."
+   }
+  },
+  {
+   "case": "miss",
+   "message": 15,
+   "category": 1,
+   "action_id": 0,
+   "param": 0,
+   "you_are_victim": {
+    "reference": 29,
+    "kuluu": [
+     29
+    ],
+    "line": "Lobbyrone misses Surveyref."
+   },
+   "others_only": {
+    "reference": 41,
+    "kuluu": [
+     41
+    ],
+    "line": "Lobbyrone misses Surveynat."
+   },
+   "you_are_actor": {
+    "reference": 21,
+    "kuluu": [
+     21
+    ],
+    "line": "Surveyref misses Lobbyrone."
+   },
+   "others_only_b": {
+    "reference": 41,
+    "kuluu": [
+     41
+    ],
+    "line": "Surveynat misses Lobbyrone."
+   }
+  },
+  {
+   "case": "crit",
+   "message": 67,
+   "category": 1,
+   "action_id": 0,
+   "param": 9,
+   "you_are_victim": {
+    "reference": 28,
+    "kuluu": [
+     28,
+     28
+    ],
+    "line": "Lobbyrone scores a critical hit!\nSurveyref takes 9 points of damage."
+   },
+   "others_only": {
+    "reference": 40,
+    "kuluu": [
+     40
+    ],
+    "line": "Lobbyrone scores a critical hit!\nSurveynat takes 9 points of damage."
+   },
+   "you_are_actor": {
+    "reference": 20,
+    "kuluu": [
+     20,
+     20
+    ],
+    "line": "Surveyref scores a critical hit!\nLobbyrone takes 9 points of damage."
+   },
+   "others_only_b": {
+    "reference": 40,
+    "kuluu": [
+     40
+    ],
+    "line": "Surveynat scores a critical hit!\nLobbyrone takes 9 points of damage."
+   }
+  },
+  {
+   "case": "spelldmg",
+   "message": 2,
+   "category": 4,
+   "action_id": 159,
+   "param": 30,
+   "you_are_victim": {
+    "reference": 28,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Lobbyrone casts Stone.\nSurveyref takes 30 points of damage."
+   },
+   "others_only": {
+    "reference": 40,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Lobbyrone casts Stone.\nSurveynat takes 30 points of damage."
+   },
+   "you_are_actor": {
+    "reference": 20,
+    "kuluu": [
+     20
+    ],
+    "line": "Surveyref casts Stone.\nLobbyrone takes 30 points of damage."
+   },
+   "others_only_b": {
+    "reference": 40,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Surveynat casts Stone.\nLobbyrone takes 30 points of damage."
+   }
+  },
+  {
+   "case": "cure",
+   "message": 7,
+   "category": 4,
+   "action_id": 1,
+   "param": 30,
+   "you_are_victim": {
+    "reference": 31,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Lobbyrone casts Cure.\nSurveyref recovers 30 HP."
+   },
+   "others_only": {
+    "reference": 43,
+    "kuluu": [
+     43
+    ],
+    "line": "Lobbyrone casts Cure.\nSurveynat recovers 30 HP."
+   },
+   "you_are_actor": {
+    "reference": 23,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Surveyref casts Cure.\nLobbyrone recovers 30 HP."
+   },
+   "others_only_b": {
+    "reference": 43,
+    "kuluu": [
+     43
+    ],
+    "line": "Surveynat casts Cure.\nLobbyrone recovers 30 HP."
+   }
+  },
+  {
+   "case": "rec_hp",
+   "message": 24,
+   "category": 5,
+   "action_id": 4112,
+   "param": 50,
+   "you_are_victim": {
+    "reference": 31,
+    "kuluu": [
+     31
+    ],
+    "line": "Surveyref recovers 50 HP."
+   },
+   "others_only": {
+    "reference": 43,
+    "kuluu": [
+     43
+    ],
+    "line": "Surveynat recovers 50 HP."
+   },
+   "you_are_actor": {
+    "reference": 23,
+    "kuluu": [
+     null
+    ],
+    "line": "Lobbyrone recovers 50 HP."
+   },
+   "others_only_b": {
+    "reference": 43,
+    "kuluu": [
+     43
+    ],
+    "line": "Lobbyrone recovers 50 HP."
+   }
+  },
+  {
+   "case": "rec_mp",
+   "message": 25,
+   "category": 5,
+   "action_id": 4128,
+   "param": 30,
+   "you_are_victim": {
+    "reference": 31,
+    "kuluu": [
+     null
+    ],
+    "line": "Surveyref recovers 30 MP."
+   },
+   "others_only": {
+    "reference": 43,
+    "kuluu": [
+     null
+    ],
+    "line": "Surveynat recovers 30 MP."
+   },
+   "you_are_actor": {
+    "reference": 23,
+    "kuluu": [
+     null
+    ],
+    "line": "Lobbyrone recovers 30 MP."
+   },
+   "others_only_b": {
+    "reference": 43,
+    "kuluu": [
+     null
+    ],
+    "line": "Lobbyrone recovers 30 MP."
+   }
+  },
+  {
+   "case": "ws_dmg",
+   "message": 185,
+   "category": 3,
+   "action_id": 32,
+   "param": 100,
+   "you_are_victim": {
+    "reference": 28,
+    "kuluu": [
+     28,
+     28
+    ],
+    "line": "Lobbyrone uses Fast Blade.\nSurveyref takes 100 points of damage."
+   },
+   "others_only": {
+    "reference": 40,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Lobbyrone uses Fast Blade.\nSurveynat takes 100 points of damage."
+   },
+   "you_are_actor": {
+    "reference": 20,
+    "kuluu": [
+     20
+    ],
+    "line": "Surveyref uses Fast Blade.\nLobbyrone takes 100 points of damage."
+   },
+   "others_only_b": {
+    "reference": 40,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Surveynat uses Fast Blade.\nLobbyrone takes 100 points of damage."
+   }
+  },
+  {
+   "case": "ws_miss",
+   "message": 188,
+   "category": 3,
+   "action_id": 32,
+   "param": 0,
+   "you_are_victim": {
+    "reference": 104,
+    "kuluu": [
+     null
+    ],
+    "line": "Lobbyrone uses Fast Blade, but misses Surveyref."
+   },
+   "others_only": {
+    "reference": 114,
+    "kuluu": [
+     null
+    ],
+    "line": "Lobbyrone uses Fast Blade, but misses Surveynat."
+   },
+   "you_are_actor": {
+    "reference": 114,
+    "kuluu": [
+     null
+    ],
+    "line": "Surveyref uses Fast Blade, but misses Lobbyrone."
+   },
+   "others_only_b": {
+    "reference": 114,
+    "kuluu": [
+     null
+    ],
+    "line": "Surveynat uses Fast Blade, but misses Lobbyrone."
+   }
+  },
+  {
+   "case": "ability",
+   "message": 100,
+   "category": 6,
+   "action_id": 35,
+   "param": 0,
+   "you_are_victim": {
+    "reference": 101,
+    "kuluu": [
+     null
+    ],
+    "line": "Lobbyrone uses Provoke."
+   },
+   "others_only": {
+    "reference": 111,
+    "kuluu": [
+     null
+    ],
+    "line": "Lobbyrone uses Provoke."
+   },
+   "you_are_actor": {
+    "reference": 101,
+    "kuluu": [
+     101
+    ],
+    "line": "Surveyref uses Provoke."
+   },
+   "others_only_b": {
+    "reference": 111,
+    "kuluu": [
+     null
+    ],
+    "line": "Surveynat uses Provoke."
+   }
+  },
+  {
+   "case": "ability_on",
+   "message": 119,
+   "category": 6,
+   "action_id": 35,
+   "param": 0,
+   "you_are_victim": {
+    "reference": 57,
+    "kuluu": [
+     65
+    ],
+    "line": "Lobbyrone uses Provoke on Surveyref."
+   },
+   "others_only": {
+    "reference": 65,
+    "kuluu": [
+     65
+    ],
+    "line": "Lobbyrone uses Provoke on Surveynat."
+   },
+   "you_are_actor": {
+    "reference": 65,
+    "kuluu": [
+     65
+    ],
+    "line": "Surveyref uses Provoke on Lobbyrone."
+   },
+   "others_only_b": {
+    "reference": 65,
+    "kuluu": [
+     65
+    ],
+    "line": "Surveynat uses Provoke on Lobbyrone."
+   }
+  },
+  {
+   "case": "resist",
+   "message": 85,
+   "category": 4,
+   "action_id": 23,
+   "param": 0,
+   "you_are_victim": {
+    "reference": 59,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Lobbyrone casts Dia.\nSurveyref resists the spell."
+   },
+   "others_only": {
+    "reference": 69,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Lobbyrone casts Dia.\nSurveynat resists the spell."
+   },
+   "you_are_actor": {
+    "reference": 67,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Surveyref casts Dia.\nLobbyrone resists the spell."
+   },
+   "others_only_b": {
+    "reference": 69,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Surveynat casts Dia.\nLobbyrone resists the spell."
+   }
+  },
+  {
+   "case": "noeff",
+   "message": 189,
+   "category": 4,
+   "action_id": 23,
+   "param": 0,
+   "you_are_victim": {
+    "reference": 59,
+    "kuluu": [
+     59,
+     59
+    ],
+    "line": "Lobbyrone uses Dancing Edge.\nNo effect on Surveyref."
+   },
+   "others_only": {
+    "reference": 69,
+    "kuluu": [
+     69,
+     69
+    ],
+    "line": "Lobbyrone uses Dancing Edge.\nNo effect on Surveynat."
+   },
+   "you_are_actor": {
+    "reference": 67,
+    "kuluu": [
+     69,
+     69
+    ],
+    "line": "Surveyref uses Dancing Edge.\nNo effect on Lobbyrone."
+   },
+   "others_only_b": {
+    "reference": 69,
+    "kuluu": [
+     69,
+     69
+    ],
+    "line": "Surveynat uses Dancing Edge.\nNo effect on Lobbyrone."
+   }
+  },
+  {
+   "case": "noeff_t",
+   "message": 283,
+   "category": 4,
+   "action_id": 23,
+   "param": 0,
+   "you_are_victim": {
+    "reference": 59,
+    "kuluu": [
+     59
+    ],
+    "line": "No effect on Surveyref."
+   },
+   "others_only": {
+    "reference": 69,
+    "kuluu": [
+     69
+    ],
+    "line": "No effect on Surveynat."
+   },
+   "you_are_actor": {
+    "reference": 67,
+    "kuluu": [
+     69
+    ],
+    "line": "No effect on Lobbyrone."
+   },
+   "others_only_b": {
+    "reference": 69,
+    "kuluu": [
+     69
+    ],
+    "line": "No effect on Lobbyrone."
+   }
+  },
+  {
+   "case": "gain230",
+   "message": 230,
+   "category": 4,
+   "action_id": 43,
+   "param": 40,
+   "you_are_victim": {
+    "reference": 56,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Lobbyrone casts Protect.\nSurveyref gains the effect of Protect."
+   },
+   "others_only": {
+    "reference": 64,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Lobbyrone casts Protect.\nSurveynat gains the effect of Protect."
+   },
+   "you_are_actor": {
+    "reference": 64,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Surveyref casts Protect.\nLobbyrone gains the effect of Protect."
+   },
+   "others_only_b": {
+    "reference": 64,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Surveynat casts Protect.\nLobbyrone gains the effect of Protect."
+   }
+  },
+  {
+   "case": "gain266",
+   "message": 266,
+   "category": 4,
+   "action_id": 43,
+   "param": 40,
+   "you_are_victim": {
+    "reference": 56,
+    "kuluu": [
+     null
+    ],
+    "line": "Surveyref gains the effect of Protect."
+   },
+   "others_only": {
+    "reference": 64,
+    "kuluu": [
+     null
+    ],
+    "line": "Surveynat gains the effect of Protect."
+   },
+   "you_are_actor": {
+    "reference": 64,
+    "kuluu": [
+     null
+    ],
+    "line": "Lobbyrone gains the effect of Protect."
+   },
+   "others_only_b": {
+    "reference": 64,
+    "kuluu": [
+     null
+    ],
+    "line": "Lobbyrone gains the effect of Protect."
+   }
+  },
+  {
+   "case": "aff236",
+   "message": 236,
+   "category": 4,
+   "action_id": 56,
+   "param": 4,
+   "you_are_victim": {
+    "reference": 57,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Lobbyrone casts Slow.\nSurveyref is paralyzed."
+   },
+   "others_only": {
+    "reference": 65,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Lobbyrone casts Slow.\nSurveynat is paralyzed."
+   },
+   "you_are_actor": {
+    "reference": 65,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Surveyref casts Slow.\nLobbyrone is paralyzed."
+   },
+   "others_only_b": {
+    "reference": 65,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Surveynat casts Slow.\nLobbyrone is paralyzed."
+   }
+  },
+  {
+   "case": "recv237",
+   "message": 237,
+   "category": 4,
+   "action_id": 56,
+   "param": 4,
+   "you_are_victim": {
+    "reference": 57,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Lobbyrone casts Slow.\nSurveyref receives the effect of paralysis."
+   },
+   "others_only": {
+    "reference": 65,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Lobbyrone casts Slow.\nSurveynat receives the effect of paralysis."
+   },
+   "you_are_actor": {
+    "reference": 65,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Surveyref casts Slow.\nLobbyrone receives the effect of paralysis."
+   },
+   "others_only_b": {
+    "reference": 65,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Surveynat casts Slow.\nLobbyrone receives the effect of paralysis."
+   }
+  },
+  {
+   "case": "e127",
+   "message": 127,
+   "category": 6,
+   "action_id": 35,
+   "param": 3,
+   "you_are_victim": {
+    "reference": 102,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Lobbyrone uses Provoke.\nSurveyref is poisoned."
+   },
+   "others_only": {
+    "reference": 112,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Lobbyrone uses Provoke.\nSurveynat is poisoned."
+   },
+   "you_are_actor": {
+    "reference": 112,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Surveyref uses Provoke.\nLobbyrone is poisoned."
+   },
+   "others_only_b": {
+    "reference": 112,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Surveynat uses Provoke.\nLobbyrone is poisoned."
+   }
+  },
+  {
+   "case": "e277",
+   "message": 277,
+   "category": 4,
+   "action_id": 56,
+   "param": 4,
+   "you_are_victim": {
+    "reference": 102,
+    "kuluu": [
+     null
+    ],
+    "line": "Surveyref is paralyzed."
+   },
+   "others_only": {
+    "reference": 112,
+    "kuluu": [
+     null
+    ],
+    "line": "Surveynat is paralyzed."
+   },
+   "you_are_actor": {
+    "reference": 112,
+    "kuluu": [
+     null
+    ],
+    "line": "Lobbyrone is paralyzed."
+   },
+   "others_only_b": {
+    "reference": 112,
+    "kuluu": [
+     null
+    ],
+    "line": "Lobbyrone is paralyzed."
+   }
+  },
+  {
+   "case": "e280",
+   "message": 280,
+   "category": 4,
+   "action_id": 43,
+   "param": 40,
+   "you_are_victim": {
+    "reference": 101,
+    "kuluu": [
+     101
+    ],
+    "line": "Surveyref gains the effect of Protect."
+   },
+   "others_only": {
+    "reference": 111,
+    "kuluu": [
+     111
+    ],
+    "line": "Surveynat gains the effect of Protect."
+   },
+   "you_are_actor": {
+    "reference": 111,
+    "kuluu": [
+     111
+    ],
+    "line": "Lobbyrone gains the effect of Protect."
+   },
+   "others_only_b": {
+    "reference": 111,
+    "kuluu": [
+     111
+    ],
+    "line": "Lobbyrone gains the effect of Protect."
+   }
+  },
+  {
+   "case": "e242",
+   "message": 242,
+   "category": 3,
+   "action_id": 32,
+   "param": 4,
+   "you_are_victim": {
+    "reference": 102,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Lobbyrone uses Fast Blade.\nSurveyref is paralyzed."
+   },
+   "others_only": {
+    "reference": 112,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Lobbyrone uses Fast Blade.\nSurveynat is paralyzed."
+   },
+   "you_are_actor": {
+    "reference": 112,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Surveyref uses Fast Blade.\nLobbyrone is paralyzed."
+   },
+   "others_only_b": {
+    "reference": 112,
+    "kuluu": [
+     null,
+     null
+    ],
+    "line": "Surveynat uses Fast Blade.\nLobbyrone is paralyzed."
+   }
+  },
+  {
+   "case": "cast",
+   "message": 327,
+   "category": 8,
+   "action_id": 23,
+   "param": 0,
+   "you_are_victim": {
+    "reference": 52,
+    "kuluu": [
+     52
+    ],
+    "line": "Lobbyrone starts casting (NULL) on Surveyref."
+   },
+   "others_only": {
+    "reference": 52,
+    "kuluu": [
+     52
+    ],
+    "line": "Lobbyrone starts casting (NULL) on Surveynat."
+   },
+   "you_are_actor": {
+    "reference": 50,
+    "kuluu": [
+     52
+    ],
+    "line": "Surveyref starts casting (NULL) on Lobbyrone."
+   },
+   "others_only_b": {
+    "reference": 52,
+    "kuluu": [
+     52
+    ],
+    "line": "Surveynat starts casting (NULL) on Lobbyrone."
+   }
+  },
+  {
+   "case": "ready",
+   "message": 43,
+   "category": 7,
+   "action_id": 32,
+   "param": 0,
+   "you_are_victim": {
+    "reference": 100,
+    "kuluu": [
+     null
+    ],
+    "line": "Lobbyrone readies ."
+   },
+   "others_only": {
+    "reference": 110,
+    "kuluu": [
+     null
+    ],
+    "line": "Lobbyrone readies ."
+   },
+   "you_are_actor": {
+    "reference": 110,
+    "kuluu": [
+     110
+    ],
+    "line": "Surveyref readies ."
+   },
+   "others_only_b": {
+    "reference": 110,
+    "kuluu": [
+     null
+    ],
+    "line": "Surveynat readies ."
+   }
+  }
+ ]
+}

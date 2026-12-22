@@ -178,6 +178,8 @@ impl Plugin for OwnBazaarPresentationPlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
+        list_view::add_scroll_grip(app);
+        app.add_systems(Update, drag_prices_grip.before(MenuListSet));
         app.insert_resource(OwnBazaarPresentationReady)
             .init_resource::<OwnBazaarScreen>()
             .init_resource::<PricesViewport>()
@@ -508,6 +510,39 @@ fn prices_cursor(mode: Option<&InputMode>) -> Option<usize> {
         (OwnBazaarPage::Prices, cursor) => Some(cursor),
         _ => None,
     }
+}
+
+/// Pages the price list while its scroll grip is held.
+fn drag_prices_grip(
+    mode: Option<ResMut<InputMode>>,
+    screen: Res<OwnBazaarScreen>,
+    mut viewport: ResMut<PricesViewport>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    thumbs: Query<Entity, With<PricesScrollThumb>>,
+) {
+    let (Some(mut mode), Ok(thumb)) = (mode, thumbs.single()) else {
+        return;
+    };
+    let Some(cursor) = prices_cursor(Some(&mode)) else {
+        return;
+    };
+    if screen.entry.is_some() {
+        return;
+    }
+    let InputMode::Menu(stack) = mode.bypass_change_detection() else {
+        return;
+    };
+    let total = screen.rows.len();
+    let Some((start, cursor)) = drag.page_for(thumb, viewport.0.start, cursor, total, LIST_ROWS)
+    else {
+        return;
+    };
+    let Some(level) = stack.levels.last_mut() else {
+        return;
+    };
+    viewport.0.start = start;
+    level.cursor = cursor;
+    mode.set_changed();
 }
 
 /// The answers, the card or price control, the cursor bar and the scrollbar.

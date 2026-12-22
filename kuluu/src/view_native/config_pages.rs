@@ -537,13 +537,15 @@ const MOUSE_CONTROL: ConfigKey = ConfigKey::new("mouse_control");
 const CAMERA_VIEW: ConfigKey = ConfigKey::new("camera_view");
 const KEYBOARD_SIZE_COMPACT_2: u16 = 2;
 
-/// Publishes committed mouse, camera-view and screen-edge choices to their existing input owners.
-/// Screen-edge input is suppressed only by the effective Keyboard Size Compact 2.
+/// Publishes committed mouse, camera-view, screen-edge and button-role choices to their existing
+/// input owners. The effective Keyboard Size Compact 2 suppresses screen-edge input and gives the
+/// middle button the walk.
 pub(super) fn apply_mouse_cam_modes(
     values: Res<ConfigFieldValues>,
     control: Option<ResMut<MouseControl>>,
     view: Option<ResMut<CameraView>>,
     edge: Option<ResMut<kuluu_render::mouse::ScreenEdgePanning>>,
+    roles: Option<ResMut<kuluu_render::mouse::MouseButtonRoles>>,
     keybinds: Option<Res<crate::keybinds_store::KeybindsStateRes>>,
     mut commands: Commands,
 ) {
@@ -569,6 +571,19 @@ pub(super) fn apply_mouse_cam_modes(
         enabled: values.get(ConfigKey::new("screen_edge_panning")) == 1,
         suppressed: effective_keyboard_size == KEYBOARD_SIZE_COMPACT_2,
     };
+    let want_roles = if effective_keyboard_size == KEYBOARD_SIZE_COMPACT_2 {
+        kuluu_render::mouse::MouseButtonRoles::MiddleWalks
+    } else {
+        kuluu_render::mouse::MouseButtonRoles::LeftWalks
+    };
+    match roles {
+        Some(mut roles) => {
+            if *roles != want_roles {
+                *roles = want_roles;
+            }
+        }
+        None => commands.insert_resource(want_roles),
+    }
     match edge {
         Some(mut edge) => {
             if *edge != want_edge {
@@ -819,7 +834,7 @@ mod tests;
 mod screen_edge_bridge_tests {
     use super::*;
     use bevy::ecs::system::RunSystemOnce;
-    use kuluu_render::mouse::ScreenEdgePanning;
+    use kuluu_render::mouse::{MouseButtonRoles, ScreenEdgePanning};
 
     #[test]
     fn config_pointer_and_first_person_owners_compose_with_late_native_input() {
@@ -979,6 +994,17 @@ mod screen_edge_bridge_tests {
             .set(ConfigKey::KEYBOARD_SIZE, 1);
         app.update();
         assert!(!app.world().resource::<ScreenEdgePanning>().suppressed);
+        for (size, roles) in [
+            (0, MouseButtonRoles::LeftWalks),
+            (1, MouseButtonRoles::LeftWalks),
+            (2, MouseButtonRoles::MiddleWalks),
+        ] {
+            app.world_mut()
+                .resource_mut::<ConfigFieldValues>()
+                .set(ConfigKey::KEYBOARD_SIZE, size);
+            app.update();
+            assert_eq!(*app.world().resource::<MouseButtonRoles>(), roles);
+        }
     }
 
     fn edge_integration_app(preset: kuluu_render::Preset) -> App {

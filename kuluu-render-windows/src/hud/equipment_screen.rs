@@ -187,6 +187,7 @@ impl Plugin for EquipmentUiPlugin {
         wardrobe_badges::install(app);
         captions::install(app);
         reticle::install(app);
+        super::list_view::add_scroll_grip(app);
         app.add_message::<super::menu::MenuRowActivated>()
             .add_systems(self.spawn_schedule, spawn_equipment_screen)
             .add_systems(
@@ -843,6 +844,8 @@ fn prepare_equipment_list(
             Without<EquipmentRow>,
         ),
     >,
+    drag: Option<ResMut<super::list_view::ScrollGripDrag>>,
+    grip: Query<Entity, With<EquipmentScrollThumb>>,
 ) {
     let active = match screen_state(&mode) {
         ScreenState::Closed => return,
@@ -887,7 +890,18 @@ fn prepare_equipment_list(
     let InputMode::Menu(stack) = mode.bypass_change_detection() else {
         return;
     };
-    let changed = stack.reconcile_equipment_items(total);
+    let mut changed = stack.reconcile_equipment_items(total);
+    // A held scroll grip pages the storage list; its entry count includes the header row.
+    if let (Some(mut drag), Ok(grip), Some(cursor)) =
+        (drag, grip.single(), stack.held_equipment_items_cursor())
+    {
+        let from = stack.equipment_viewport.start;
+        let page = super::list_view::LIST_ROWS;
+        if let Some((start, cursor)) = drag.page_for(grip, from, cursor, total, page) {
+            stack.drag_equipment_items(start, cursor);
+            changed = true;
+        }
+    }
     let start = stack.equipment_viewport.start;
     if changed {
         mode.set_changed();
