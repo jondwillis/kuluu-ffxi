@@ -927,12 +927,10 @@
   {
    "family": "lobby",
    "scenario": "Search comment 0x0E0 carries the account expansion mask under a staged mask",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.16",
-   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json (S13; reference packet tap c2s read, Kuluu KULUU_TRACE_OUT_IDS=0x0E0; mask 0x0FF7, features 0xFD; local server slot 0, lobby provider 27caa2a5, reference pin 4cb22de1, game 30261102_0, baseline; synthetic provider, not LSB behaviour)",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference sends +0x8C 0x0FF7 (account mask) and +0x8B 0x08; Kuluu sends 0x0FFF and 0x01 as constants."
+   "evidence": "docs/lobby-login-masks-observations-implement-1462-w48-20261222.json",
+   "identity": "november"
   },
   {
    "family": "lobby",
@@ -955,42 +953,34 @@
   {
    "family": "lobby",
    "scenario": "Select Character at mask 0x3FFF: 0xD7 expansion-not-installed box",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.17",
-   "evidence": "docs/lobby-masks-paired-observations-survey-131d-w49-20261205.json (synthetic provider, local slot 1, reference baseline, game 30261102_0)",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows one OK box before the roster; Kuluu shows none."
+   "evidence": "docs/lobby-login-masks-observations-implement-1462-w48-20261222.json",
+   "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Title feature-mask icons (Secured bit0, Mog Wardrobe 3-8 lit or dim)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.18",
-   "evidence": "docs/lobby-masks-paired-observations-survey-131d-w49-20261205.json (synthetic provider, local slot 1, reference baseline, game 30261102_0)",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws six wardrobe icons lit or dim by feature bits and a Secured icon for bit0; Kuluu draws none."
+   "evidence": "docs/lobby-login-masks-observations-implement-1462-w48-20261222.json",
+   "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "world entry after login Yes shows the hnbackwi backdrop behind the network wait text, then fades out before the world",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.19",
-   "evidence": "docs/lobby-world-entry-backdrop-paired-observations-survey-67d9-p47-20261205.json (shared LSB trial, reference baseline, game 30261102_0, 30 fps both sides) ; repeat docs/lobby-hnbackwi-survey-131d-w65-20261205.json (menu timeline and frames, same result)",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference fades in the title backdrop over 0.7 s, shows 'Resolving PlayOnline handle associations.' with a progress bar over it, then fades it out before the world. Kuluu cuts to a plain dark 'Selecting' panel and black, with no backdrop or progress text."
+   "evidence": "docs/lobby-login-masks-observations-implement-1462-w48-20261222.json",
+   "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "world entry after Create Character Register Yes and OK shows the title backdrop with progress bar, then the world",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.19",
-   "evidence": "docs/lobby-create-character-backdrop-paired-observations-survey-131d-w398-20261208.json (local lock server slot 1, real LSB lobby, reference baseline pin 4cb22de game 30261102_0 with Viewer dictionaries, Kuluu baseline menu profile)",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Enter on the 'Player data registered.' OK cuts to a dim title backdrop (beach, palms, FINAL FANTASY XI logo, thin progress bar), then the world with a 'Downloading data..' banner; no roster step. Kuluu: the OK goes straight to the world with no backdrop and no progress bar. Same gap as the login-Yes branch."
+   "evidence": "docs/lobby-login-masks-observations-implement-1462-w48-20261222.json",
+   "identity": "november"
   },
   {
    "family": "lobby",

@@ -19,13 +19,14 @@ pub(super) fn title_keys_system(
     mut next: ResMut<NextState<LauncherState>>,
     mut exit: MessageWriter<AppExit>,
     config: Option<Res<TitleConfigOpen>>,
+    prompt: Option<Res<super::super::LobbyPromptOpen>>,
     entered: Query<(), Added<TitleMenuRoot>>,
 ) {
     let pressed = input::read(&mut keys, &mut pad);
     // On the menu's first frame the reader still holds the press that opened
     // it, such as the OK of a refused select; acting on it would choose the
     // focused row at once.
-    if config.is_some() || !entered.is_empty() {
+    if config.is_some() || prompt.is_some_and(|prompt| prompt.0) || !entered.is_empty() {
         return;
     }
     for key in pressed {

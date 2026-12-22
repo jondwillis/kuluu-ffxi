@@ -86,7 +86,7 @@ struct Keepalive<'a> {
     search_comment: [String; 3],
     search_comment_sent: Option<[String; 3]>,
     inbound_injection: crate::inbound_injection::InboundInjection,
-    session_started_unix: u32,
+    login: crate::lobby_client::LoginMasks,
     last_keepalive_pos: Vec3,
     last_move_emission: Option<std::time::Instant>,
     send_cadence: send_cadence::SendCadence,
@@ -153,6 +153,7 @@ impl<'a> Keepalive<'a> {
             spell_table,
             search_endpoint,
             request_server_message,
+            login,
         } = start;
         let server_last_seq = ctx.server_last_seq;
         let enterzone_seen = ctx.enterzone_seen;
@@ -275,10 +276,6 @@ impl<'a> Keepalive<'a> {
         // again only while it was empty.
         let search_comment_sent: Option<[String; 3]> = None;
         let inbound_injection = crate::inbound_injection::InboundInjection::from_env();
-        let session_started_unix = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(0, |since| since.as_secs() as u32);
-
         let last_keepalive_pos: Vec3 = ctx.self_pos.pos;
 
         let last_move_emission: Option<std::time::Instant> = None;
@@ -371,7 +368,7 @@ impl<'a> Keepalive<'a> {
             search_comment,
             search_comment_sent,
             inbound_injection,
-            session_started_unix,
+            login,
             last_keepalive_pos,
             last_move_emission,
             send_cadence,

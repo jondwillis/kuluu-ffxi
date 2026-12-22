@@ -1,0 +1,44 @@
+{
+ "worker": "implement-1462-w48",
+ "date": "2026-12-22",
+ "beads": [
+  "kuluu-next-f6s0.32.16",
+  "kuluu-next-f6s0.32.17",
+  "kuluu-next-f6s0.32.18",
+  "kuluu-next-f6s0.32.19"
+ ],
+ "label": "synthetic provider (not LSB behaviour); local server slot 0 (--why inject); lobby provider fixture two-worlds copy with login.expansions 0x3FFF and login.features 0x01, keep_upstream roster; reference reference/xi-on-anything baseline profile at 15 FPS, game 30261102_0; account sv5ref1114, character Surveyfivr",
+ "reference": {
+  "sign_in": "With no key pressed after launch, the 0xD7 box ('Expansion pack data has not been installed.' and one more sentence, one OK) is on screen over the logo, before the title menu. Enter on OK opens the title menu.",
+  "select_character": "Select Character from the title menu then opens the roster with no box. The provider log shows no new lobby request: the roster was fetched at sign-in.",
+  "title_icons": "Features 0x01: six dim Mog Wardrobe cabinets numbered 3 to 8 in one row at the lower left, and below them a security token with the text 'Secured'.",
+  "roster_icons": "The Select Character roster draws neither the cabinets nor the token.",
+  "escape_during_login_wait": "Yes on the login confirm, Escape about 0.66 s later: the login continued and the world loaded.",
+  "login_wait_backdrop": "Menu state netbar; a title scene (not the roster field) with the FINAL FANTASY XI logo at the upper left, then black, then the world.",
+  "search_comment_0x0e0": "/seacom 1 hello then /seacomup, features 0x01: c2s 152 bytes, +0x84 41 13 d8 6a (0x6AD81341), +0x88 'WIN', +0x8B 0x08, +0x8C 0x3FFF, +0x90 0x0FFF, +0x94 0x73.",
+  "search_record": "SYS/ffxiusr.sys of the install holds 41 13 d8 6a ff ff ff ff, the time sent at +0x84. Static reading of the builder: a run that creates the file sends byte 1, a run that reads it back sends 8 (the length read). The byte does not follow the feature mask: 0x08 was seen under features 0xFD and 0x01, and 0x01 in trials on fresh installs."
+ },
+ "frames": "artifacts/implement-1462-w48/ref-*.png, ref-0x0e0-tap-features01.json, ref-provider.jsonl",
+ "corrections": [
+  "survey-131d-w49 recorded the 0xD7 box as opened by Select Character; it opens at sign-in.",
+  "The hypothesis in lock-bundle-2xn8 S13 that +0x8B follows the feature mask is wrong."
+ ],
+ "kuluu": {
+  "build": "the commit that adds this file, debug",
+  "setup": "same local server and provider, run-client.py baseline menu profile, account sv5nat1114; search-comment.dat seeded with the reference record; second launch with login.expansions 0x0FF7 and login.features 0xFD",
+  "sign_in": "At 0x3FFF the two-sentence 0xD7 box with one OK is over the logo on an opaque ground before the title menu; OK opens the menu. At 0x0FF7 there is no box.",
+  "title_icons": "0x01: six dim cabinets 3 to 8 at the lower left with 'Secured' below. 0xFD: the six cabinets are lit. The roster draws neither.",
+  "search_comment_0x0e0": "/seacom 1 hello then /seacomup: tail 4113d86a 57494e08 ff3f0000 ff0f0000 73000000, equal to the reference tap.",
+  "login_wait_backdrop": "Login Yes and, separately, Create Character then OK on 'Player data registered.': the scene darkens, fades back in with the logo, the progress text and a bar, fades out to black, holds black, then the world with 'Downloading data..'.",
+  "backdrop_limits": "Kuluu draws its title treatment (its own 3D title scene, tinted, with the logo from the install) rather than a reference frame. The reference's brief white-out flash at 2.3 s (survey-67d9-p47) is not drawn. Network wait timing is Kuluu's own.",
+  "frames": "artifacts/implement-1462-w48/kuluu-*"
+ },
+ "result": {
+  "matched": [
+   "kuluu-next-f6s0.32.16",
+   "kuluu-next-f6s0.32.17",
+   "kuluu-next-f6s0.32.18",
+   "kuluu-next-f6s0.32.19"
+  ]
+ }
+}

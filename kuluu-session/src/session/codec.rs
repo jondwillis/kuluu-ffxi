@@ -656,40 +656,42 @@ const SEARCH_COMMENT_TEXT_LEN: usize = 123;
 /// c2s 0x0E0 as the reference sent it for `/seacomup`
 /// (docs/social-status-observations.json). The three lines start at 0, 40 and
 /// 80 of a space-padded text; an empty comment is all zero bytes. The tail
-/// holds a time that stayed constant through a reference session and four
-/// values that never varied; which moment the time marks is unobserved, so
-/// the caller passes the time its own session began.
+/// holds the [`crate::search_record`] time and byte, the account's expansion
+/// word from the lobby's 0x05 and the installed mask of the 0x26
+/// (docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json).
 pub fn build_subpacket_search_comment(
     sync: u16,
     lines: &[String; 3],
-    session_started_unix: u32,
+    login: crate::lobby_client::LoginMasks,
+    record: crate::search_record::SearchRecord,
 ) -> Vec<u8> {
     build_subpacket_search_comment_for(
         sync,
         lines,
-        session_started_unix,
+        login,
+        record,
         ffxi_proto::map::search_comment::Origin::Slash,
     )
     .expect("the slash origin has a wire form")
 }
 
 /// c2s 0x0E0 for a typed origin. The Search > Edit Comment flow with EXP Party
-/// and Seek Party sends `WIN\x08` at 136 and 0x11 at 148 in the recorded
-/// reference packet. Other genre and subtype origins have no observed wire form
-/// yet.
+/// and Seek Party sends 0x11 at 148 in the recorded reference packet. Other
+/// genre and subtype origins have no observed wire form yet.
 pub fn build_subpacket_search_comment_for(
     sync: u16,
     lines: &[String; 3],
-    session_started_unix: u32,
+    login: crate::lobby_client::LoginMasks,
+    record: crate::search_record::SearchRecord,
     origin: ffxi_proto::map::search_comment::Origin,
 ) -> Option<Vec<u8>> {
     use ffxi_proto::map::search_comment::{Genre, Origin, Subtype};
-    let (tail, kind) = match origin {
-        Origin::Slash => (b"WIN\x01", 0x73_u32),
+    let kind = match origin {
+        Origin::Slash => 0x73_u32,
         Origin::Menu {
             genre: Genre::ExpParty,
             subtype: Subtype::SeekParty,
-        } => (b"WIN\x08", 0x11_u32),
+        } => 0x11_u32,
         Origin::Menu { .. } => return None,
     };
     let mut buf = vec![0u8; 152];
@@ -707,10 +709,11 @@ pub fn build_subpacket_search_comment_for(
             text[start..start + bytes.len()].copy_from_slice(&bytes);
         }
     }
-    buf[132..136].copy_from_slice(&session_started_unix.to_le_bytes());
-    buf[136..140].copy_from_slice(tail);
-    buf[140..144].copy_from_slice(&0x0fff_u32.to_le_bytes());
-    buf[144..148].copy_from_slice(&0x0fff_u32.to_le_bytes());
+    buf[132..136].copy_from_slice(&record.time.to_le_bytes());
+    buf[136..139].copy_from_slice(b"WIN");
+    buf[139] = record.byte;
+    buf[140..144].copy_from_slice(&login.server.excode_server.to_le_bytes());
+    buf[144..148].copy_from_slice(&login.installed.to_le_bytes());
     buf[148..152].copy_from_slice(&kind.to_le_bytes());
     Some(buf)
 }
