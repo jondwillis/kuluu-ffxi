@@ -224,11 +224,16 @@ fn actor_death_deferred(wire_dead: bool, is_self: bool, action_in_progress: bool
     wire_dead && !is_self && action_in_progress
 }
 
-/// Whether an entity's wire `hp_pct` marks it dead. The self entity never receives its own 0x00D,
-/// so its `hp_pct` keeps the login value after a Raise; its death comes from
+/// Whether the wire marks an entity dead: its `hp_pct` is 0, or a player character still
+/// carries the defeated status byte after a Raise gave it HP. A monster keeps the drawn stance
+/// through that byte until its HP reads 0 ([`engaged_through_death_byte`]). The self entity
+/// never receives its own 0x00D, so its death comes from
 /// [`kuluu_render_core::snapshot::self_knocked_out`] instead.
-fn entity_hp_reads_dead(hp_pct: Option<u8>, is_self: bool) -> bool {
-    !is_self && hp_pct == Some(0)
+fn entity_reads_dead(entity: &kuluu_snapshot::Entity, is_self: bool) -> bool {
+    !is_self
+        && (entity.hp_pct == Some(0)
+            || (entity.kind == kuluu_snapshot::EntityKind::Pc
+                && kuluu_render_core::snapshot::defeated_status(entity.animation)))
 }
 
 fn special_log_enabled() -> bool {
@@ -7586,7 +7591,7 @@ pub struct FrameScratch {
     mount_attach: HashMap<u32, MountAttach>,
     /// The entity hp_pct last observed per entity id. A 0 -> >0 transition on the next snapshot
     /// is a Raise and clears that entity's Defeated latch (DeadFromAction).
-    prev_hp: HashMap<u32, Option<u8>>,
+    prev_dead: HashMap<u32, bool>,
     /// Self's deadness as of the last snapshot (party row / homepoint timer channel; self's own
     /// entity hp_pct only updates when CHAR_PC carries UPDATE_HP). A true -> false transition is
     /// a Raise of self.
@@ -7601,7 +7606,7 @@ pub struct FrameScratch {
     pending_routine_inserts:
         std::collections::HashMap<Entity, Vec<crate::routine_timeline::ActiveScheduler>>,
     /// Special-pose and load routines triggered before their actor's model loaded, in trigger
-    /// order. Cross-frame memory like `prev_hp`: each runs once when its actor appears and is
+    /// order. Cross-frame memory like `prev_dead`: each runs once when its actor appears and is
     /// dropped when its entity leaves the tracked set.
     waiting_routines: Vec<(u32, [u8; 4])>,
     /// The animation byte last observed per non-PC entity, for [`battle_transition_routine`].
@@ -7609,6 +7614,21 @@ pub struct FrameScratch {
     /// The actor root on which each entity's load routine `init` last ran. Cross-frame memory
     /// like `special_mem`, pruned to the same live ids. See [`rebuilt_root_inits`].
     init_roots: HashMap<u32, Entity>,
+    /// The model assets that `init` ran with. A rebuilt root of another model owes `init`
+    /// whether or not it has auto-run effects.
+    init_models: HashMap<u32, std::sync::Arc<kuluu_render_gfx::action_assets::ActionAssets>>,
+}
+
+/// Whether `assets` are other model assets than the ones the last `init` of `world_id` ran
+/// with.
+fn model_changed(
+    init_models: &HashMap<u32, std::sync::Arc<kuluu_render_gfx::action_assets::ActionAssets>>,
+    world_id: u32,
+    assets: &std::sync::Arc<kuluu_render_gfx::action_assets::ActionAssets>,
+) -> bool {
+    init_models
+        .get(&world_id)
+        .is_some_and(|last| !std::sync::Arc::ptr_eq(last, assets))
 }
 
 /// The `init` routines owed to actor roots that were rebuilt after their load routine ran.
@@ -7620,7 +7640,8 @@ pub struct FrameScratch {
 /// generators again (an indrik's idle `ids0` stops its aura). So each rebuilt root owes one
 /// `init`.
 ///
-/// `actors` lists the visible actors that carry auto-run effects, as (world id, root). An
+/// `actors` lists the visible actors that carry auto-run effects or another model than at
+/// their last `init`, as (world id, root). An
 /// entity with no recorded root gets its first `init` from the special-pose trigger instead.
 /// `pending` is true for an entity whose `init` already waits or runs this frame. A world id
 /// listed twice is skipped until the old root is gone.
@@ -7810,12 +7831,12 @@ pub fn tick_live_ffxi_actors(
         let mut dead_now = std::collections::HashSet::<u32>::new();
         for e in &state.snapshot.entities {
             frame_scratch.live_ids.insert(e.id);
-            let prev_hp = frame_scratch.prev_hp.get(&e.id).copied();
-            frame_scratch.prev_hp.insert(e.id, e.hp_pct);
-            if matches!(prev_hp, Some(Some(0))) && e.hp_pct.is_some_and(|p| p > 0) {
+            let reads_dead = entity_reads_dead(e, self_id == Some(e.id));
+            let was_dead = frame_scratch.prev_dead.insert(e.id, reads_dead);
+            if was_dead == Some(true) && !reads_dead {
                 frame_scratch.raised.insert(e.id);
             }
-            if entity_hp_reads_dead(e.hp_pct, self_id == Some(e.id)) {
+            if reads_dead {
                 dead_now.insert(e.id);
             }
             let mounted = state.snapshot.mount_of(e).is_some();
@@ -7879,7 +7900,7 @@ pub fn tick_live_ffxi_actors(
                     animation: e.animation,
                     face_target: e.face_target,
                     engaged: e.animation == ffxi_proto::decode::animation::ATTACK,
-                    dead: entity_hp_reads_dead(e.hp_pct, self_id == Some(e.id)),
+                    dead: reads_dead,
                     disappeared: e.status == kuluu_snapshot::status_type::DISAPPEAR,
                     fishing_phase: ffxi_proto::decode::animation::fishing_phase(e.animation),
                     rest: observed_rest_kind(e.animation),
@@ -8003,6 +8024,9 @@ pub fn tick_live_ffxi_actors(
         frame_scratch
             .init_roots
             .retain(|id, _| live_ids.contains(id));
+        frame_scratch
+            .init_models
+            .retain(|id, _| live_ids.contains(id));
     }
 
     // Fire the queued routines on their wire entities (scheduler_runtime.rs ActiveScheduler):
@@ -8030,7 +8054,12 @@ pub fn tick_live_ffxi_actors(
                 special_mem
                     .get(&a.world_id)
                     .is_some_and(|pose| !pose.hidden)
-                    && has_auto_run_effects(a.action_assets())
+                    && (has_auto_run_effects(a.action_assets())
+                        || model_changed(
+                            &frame_scratch.init_models,
+                            a.world_id,
+                            &a.action_assets_arc(),
+                        ))
             })
             .map(|(root, a, _, _, _)| (a.world_id, root)),
         |world_id| {
@@ -8057,6 +8086,9 @@ pub fn tick_live_ffxi_actors(
         };
         if routine == LOAD_ROUTINE {
             frame_scratch.init_roots.insert(world_id, actor_root);
+            frame_scratch
+                .init_models
+                .insert(world_id, actor.action_assets_arc());
         }
         // The reference builds a spawn-flagged non-PC model transparent; the arrival burst's
         // caster fade stages then fade it in. A model with no `spop` of its own stays visible.
@@ -19041,19 +19073,76 @@ mod waiting_routine_tests;
 mod fixed_light_tests;
 
 #[cfg(test)]
-mod entity_hp_death_tests {
-    use super::entity_hp_reads_dead;
+mod entity_death_tests {
+    use super::entity_reads_dead;
+    use ffxi_proto::decode::animation;
+    use kuluu_snapshot::{Entity, EntityKind};
+
+    fn entity(kind: EntityKind, hp_pct: Option<u8>, animation: u8) -> Entity {
+        Entity {
+            kind,
+            hp_pct,
+            animation,
+            id: 1,
+            act_index: 1,
+            name: None,
+            pos: kuluu_snapshot::Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+            name_vis: None,
+        }
+    }
 
     #[test]
     fn a_remote_entity_at_zero_hp_reads_dead() {
-        assert!(entity_hp_reads_dead(Some(0), false));
-        assert!(!entity_hp_reads_dead(Some(40), false));
-        assert!(!entity_hp_reads_dead(None, false));
+        assert!(entity_reads_dead(
+            &entity(EntityKind::Pc, Some(0), 0),
+            false
+        ));
+        assert!(!entity_reads_dead(
+            &entity(EntityKind::Pc, Some(40), 0),
+            false
+        ));
+        assert!(!entity_reads_dead(&entity(EntityKind::Pc, None, 0), false));
+    }
+
+    #[test]
+    fn a_revived_player_reads_dead_until_the_status_byte_drops() {
+        let raised = entity(EntityKind::Pc, Some(9), animation::DEATH);
+        assert!(entity_reads_dead(&raised, false));
+        let standing = entity(EntityKind::Pc, Some(9), animation::NONE);
+        assert!(!entity_reads_dead(&standing, false));
+        let second_defeat = entity(EntityKind::Pc, Some(0), animation::DEATH);
+        assert!(entity_reads_dead(&second_defeat, false));
+    }
+
+    #[test]
+    fn a_monster_is_dead_only_at_zero_hp() {
+        let dying = entity(EntityKind::Mob, Some(5), animation::DEATH);
+        assert!(!entity_reads_dead(&dying, false));
     }
 
     #[test]
     fn the_self_entity_login_hp_never_reads_dead() {
-        assert!(!entity_hp_reads_dead(Some(0), true));
+        assert!(!entity_reads_dead(
+            &entity(EntityKind::Pc, Some(0), animation::DEATH),
+            true
+        ));
     }
 }
 

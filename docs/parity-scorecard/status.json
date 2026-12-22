@@ -104,9 +104,9 @@
   {
    "family": "status",
    "scenario": "Status > Magic Skills page",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-2mo6",
-   "evidence": "docs/target-status-paired-observations-20261120.json",
+   "evidence": "artifacts/implement-1462-w33/shots/magic_ref.png artifacts/implement-1462-w33/shots/magic2_kuluu.png artifacts/implement-1462-w33/shots/magic_dnc_kuluu.png",
    "reason_class": "needs-fix",
    "reason": "Enter on Magic Skl. opens the reference skill grid. Kuluu keeps the enabled row selected without opening a panel.",
    "identity": "november"

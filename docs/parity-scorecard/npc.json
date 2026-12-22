@@ -1037,22 +1037,20 @@
   {
    "family": "npc",
    "scenario": "Chocobet open counter: entrant list card",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.45",
-   "evidence": "artifacts/chocobet-open94/{ref,kuluu}/list.png and kuluu/list-ack.png; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and effective settings: kuluu-next-f6s0.27.6.",
+   "evidence": "artifacts/implement-1462-w28/chocobet/{list2_ref,list2_kuluu}.png (Laujaquetemps race 149436, same packets), list3_kuluu.png (final layout); reference 4cb22de1, game 30261102_0, Kuluu 2928d8971",
    "identity": "november",
-   "reason": "The reference displays an eight-row entrant card with names, sex and stat icons; Kuluu omits it and advances to weather after the introduction. Direct staging omitted the interior geometry; no wager or race settlement was tested.",
-   "reason_class": "needs-fix"
+   "reason": "Paired card: eight rows in the same order with bib number, name, STR/END/DSC/RCP letters, sex on plumage colour, weather icon, abilities and order arrows. Both close on advance. Kuluu draws its own shapes. Rank E was not seen."
   },
   {
    "family": "npc",
    "scenario": "Chocobet open counter: toteboard odds and countdowns",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.46",
-   "evidence": "artifacts/chocobet-tote94/{ref,kuluu}/tote.png; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.6.",
+   "evidence": "artifacts/implement-1462-w28/chocobet/{board_ref,board_kuluu}.png (Laujaquetemps race 149436), board3_kuluu.png (final layout), near40_ref.png, closed_ref.png; reference 4cb22de1, game 30261102_0, Kuluu 2928d8971",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference displays a colored pair-odds matrix with betting and refresh countdowns during the introduction; Kuluu displays the dialogue without the board. Direct staging omitted interior geometry; no wager or race settlement was tested."
+   "reason": "Paired board: same title, race line, betting countdown, four pair columns, bib headers, odds and refresh footer. Kuluu refreshes on 30/15/10 s and stops at the close; the reference's duplicate and post-close requests are not copied. Only the 50000 odds tier was seen."
   },
   {
    "family": "npc",

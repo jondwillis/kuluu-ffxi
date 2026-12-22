@@ -44,13 +44,30 @@ pub const SKY_SORT_ADDITIVE_OFFSET: f32 = -SKY_LAYER_SORT_STEP / 4.0;
 /// `SUN_DISTANCE`) adds to this, and two steps keep the sum behind every world transparent.
 pub const SKY_SORT_DEPTH_CELESTIAL: f32 = SKY_SORT_DEPTH_CLOUDS + 2.0 * SKY_LAYER_SORT_STEP;
 
+/// A sun whose generator follows the canopy generators in its weather set draws before the
+/// canopy, so the blended sheet covers part of its glow. The reference orders these equal-key
+/// elements in reverse chunk order: Selbina's `clod` draws `sun1`, then `cld2`, then `cld1`;
+/// `suny` lists its sun first and draws it last
+/// (docs/weather-flare-transition-paired-implement-b978-w34-20261222.json). The sun sits up to
+/// `SUN_DISTANCE` either side of the camera's view depth, so two steps keep it under them.
+pub const SKY_SORT_DEPTH_UNDER_CANOPY: f32 = SKY_SORT_DEPTH_STARS - 2.0 * SKY_LAYER_SORT_STEP;
+
 /// The authored op 0x30 offset of a celestial generator that [`celestial_sort_bias`] removes.
 pub const CELESTIAL_AUTHORED_OFFSET: f32 = 20000.0;
 
 /// Sort bias for a celestial element in the sky pass. The authored bias loses its offset, and
 /// the remainder (the chunk order, under 1000) keeps the elements in their authored order.
 pub fn celestial_sort_bias(authored_bias: f32) -> f32 {
-    SKY_SORT_DEPTH_CELESTIAL + (authored_bias + CELESTIAL_AUTHORED_OFFSET).clamp(0.0, 1000.0)
+    SKY_SORT_DEPTH_CELESTIAL + celestial_chunk_order(authored_bias)
+}
+
+/// [`celestial_sort_bias`] for a sun that draws before the canopy sheets.
+pub fn under_canopy_sort_bias(authored_bias: f32) -> f32 {
+    SKY_SORT_DEPTH_UNDER_CANOPY + celestial_chunk_order(authored_bias)
+}
+
+fn celestial_chunk_order(authored_bias: f32) -> f32 {
+    (authored_bias + CELESTIAL_AUTHORED_OFFSET).clamp(0.0, 1000.0)
 }
 
 /// The step must outweigh the spread of canopy AABB centres (the sheets sit at different
@@ -172,6 +189,14 @@ mod frustum_shell_tests {
             assert!(celestial_sort_bias(authored) < -SKY_LAYER_SORT_STEP);
         }
         const { assert!(SKY_SORT_DEPTH_STARS < SKY_SORT_DEPTH_FOGGED_CLOUDS + SKY_SORT_ADDITIVE_OFFSET) };
+        // A sun behind the camera adds up to +1000 view depth and still draws before every
+        // canopy sheet.
+        for authored in [-19342.643, -19351.652, -19332.615] {
+            assert!(
+                under_canopy_sort_bias(authored) + 1000.0
+                    < SKY_SORT_DEPTH_FOGGED_CLOUDS + SKY_SORT_ADDITIVE_OFFSET
+            );
+        }
     }
 }
 

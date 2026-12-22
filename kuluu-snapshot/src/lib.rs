@@ -267,7 +267,9 @@ pub use self_chat::*;
 // v171: ViewerEvent::PartyCallCue - the call sound of a party chat line.
 // v172: SceneSnapshot.chocobet - the Chocobet odds board and entrant card (s2c 0x073/0x074).
 // v173: CharFlags.no_turn_routine - the 0x0E Flags1 bit 30 that disables the turn routines.
-pub const PROTOCOL_VERSION: u32 = 173;
+// v174: ChocobetEntrant.abilities and order; ChocobetView.refresh_ends_unix_ms.
+// v176: MogHouseMenuLevel::DeliveryChooser - the chooser frame has its own presentation.
+pub const PROTOCOL_VERSION: u32 = 176;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -730,6 +732,20 @@ pub struct Entity {
 /// First slot index of server-created entities. Zone entities lie below 0x400 and players below 0x700.
 pub const DYNAMIC_INDEX_START: u16 = 0x700;
 
+/// The status byte, which LSB does not name, that hides a [`Entity::marker_gated`] actor.
+pub const MARKER_GATE_STATUS: u8 = 7;
+
+/// The model ids the reference's marker-class predicate accepts (30261102_0,
+/// `docs/temenos-qqq-marker-research-20261202.md`).
+const MARKER_CLASS_MODELS: [std::ops::RangeInclusive<u16>; 6] = [
+    50..=59,
+    814..=817,
+    960..=969,
+    1847..=1862,
+    2420..=2429,
+    2490..=2499,
+];
+
 // LSB STATUS_TYPE. vendor/server/data/enums/status.yaml.
 // Public so the renderer can hide models on INVISIBLE without re-declaring
 // the byte (single source of truth).
@@ -847,17 +863,31 @@ impl Entity {
             && (self.overhead_name_hidden() || self.char_flags.play_online)
     }
 
+    /// A marker-class NPC model (the gathering sparkles and `???` markers) at
+    /// [`MARKER_GATE_STATUS`]. The reference's model-id predicate and the test that reads it
+    /// (`docs/temenos-qqq-marker-research-20261202.md`) drop the actor at status 2 or 7;
+    /// status 2 is `DISAPPEAR`, which hides every actor.
+    pub fn marker_gated(&self) -> bool {
+        self.status == MARKER_GATE_STATUS
+            && matches!(
+                self.look,
+                Some(EntityLook::Standard { modelid })
+                    if MARKER_CLASS_MODELS.iter().any(|range| range.contains(&modelid))
+            )
+    }
+
     /// LSB STATUS_TYPE::INVISIBLE: the server hides the model entirely —
     /// worms between dive and surface (vendor/server/src/map/ai/controllers/
     /// mob_controller.cpp). The vendored source only sets it on mobs; players
     /// phase via namevis 0x80 instead. Hides model + nameplate; targeting is
     /// already gated by [`Entity::status_selectable`].
     ///
-    /// It also covers [`Self::visibility_gated`] actors.
+    /// It also covers [`Self::marker_gated`] and [`Self::visibility_gated`] actors.
     pub fn is_invisible(&self) -> bool {
         self.status == status_type::INVISIBLE
             || (self.status == status_type::DISAPPEAR
                 && matches!(self.look, Some(EntityLook::Transport { .. })))
+            || self.marker_gated()
             || self.visibility_gated()
     }
 
@@ -3374,6 +3404,8 @@ pub enum MogHouseMenuLevel {
     JobType,
     /// The grid of 22 job cells, two columns wide, under the chooser.
     JobGrid,
+    /// The Receive and Send chooser the Delivery Box row opens.
+    DeliveryChooser,
     /// The placed flowerpots of one safe, which the Gardening safe row opens.
     /// The view looks at the pot under the cursor. [`DialogState::nums`]
     /// holds the container, then the slot of each row.
@@ -3415,7 +3447,7 @@ pub const CHOICE_RUN_KEY_ITEM: u8 = 244;
 pub const CHOICE_RUN_OBJECTIVE: u8 = 245;
 
 impl MogHouseMenuLevel {
-    pub const ALL: [Self; 17] = [
+    pub const ALL: [Self; 18] = [
         Self::Root,
         Self::GardeningSafe,
         Self::Layout,
@@ -3427,6 +3459,7 @@ impl MogHouseMenuLevel {
         Self::LayoutRemoveAll,
         Self::JobType,
         Self::JobGrid,
+        Self::DeliveryChooser,
         Self::GardeningPotList,
         Self::GardeningPot,
         Self::GardeningSeedSafe,
@@ -3448,6 +3481,7 @@ impl MogHouseMenuLevel {
             Self::LayoutRemoveAll => "Mog Layout Remove All",
             Self::JobType => "Mog Change Jobs",
             Self::JobGrid => "Mog Job Grid",
+            Self::DeliveryChooser => DELIVERY_CHOOSER_PROMPT,
             Self::GardeningPotList => "Mog Gardening Pots",
             Self::GardeningPot => "Mog Gardening Pot",
             Self::GardeningSeedSafe => "Mog Gardening Seed Safe",
@@ -3469,6 +3503,15 @@ impl MogHouseMenuLevel {
                 | Self::GardeningSeedList
                 | Self::GardeningSowConfirm
                 | Self::GardeningEmptyConfirm
+        )
+    }
+
+    /// Whether the reference keeps the Commands column drawn behind this level
+    /// (docs/mog-house-services-observations.json).
+    pub fn keeps_commands(self) -> bool {
+        matches!(
+            self,
+            Self::Root | Self::JobType | Self::JobGrid | Self::DeliveryChooser
         )
     }
 
@@ -3989,7 +4032,12 @@ pub struct ChocobetEntrant {
     pub ranks: [u8; 4],
     pub gender: u8,
     pub color: u8,
+    /// The racing weather preference, 0 (none shown) to 8.
     pub weather: u8,
+    /// Two ability ids, 0 for none.
+    pub abilities: [u8; 2],
+    /// The racing order the card draws as two arrows.
+    pub order: u8,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -3997,6 +4045,8 @@ pub struct ChocobetView {
     pub kind: ChocobetKind,
     /// When betting closes, from the seconds the event passed.
     pub betting_ends_unix_ms: u64,
+    /// When the odds board next asks for data; 0 when it asks no more.
+    pub refresh_ends_unix_ms: u64,
     pub race: Option<ChocobetRace>,
     /// Quinella pair odds, empty until the board's data arrives.
     pub odds: Vec<u16>,
@@ -5483,6 +5533,22 @@ mod tests {
     }
 
     #[test]
+    fn commands_stay_drawn_behind_the_house_menus_only() {
+        use super::MogHouseMenuLevel as Level;
+        for level in [
+            Level::Root,
+            Level::JobType,
+            Level::JobGrid,
+            Level::DeliveryChooser,
+        ] {
+            assert!(level.keeps_commands(), "{level:?}");
+        }
+        for level in [Level::GardeningSafe, Level::Layout, Level::LayoutSafe] {
+            assert!(!level.keeps_commands(), "{level:?}");
+        }
+    }
+
+    #[test]
     fn self_in_mog_house_mirrors_producer_logic() {
         let mut snap = sample_snapshot();
         assert!(snap.self_in_mog_house(), "myroom cluster alone suffices");
@@ -5513,6 +5579,37 @@ mod tests {
             !snap.self_in_mog_house(),
             "the self party member's moghouse flag must not decide where we are"
         );
+    }
+
+    #[test]
+    fn a_marker_class_model_is_gated_at_status_seven_only() {
+        let marker = |modelid, status| Entity {
+            id: 1,
+            act_index: 1,
+            kind: EntityKind::Npc,
+            name: None,
+            pos: Vec3::default(),
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: Some(EntityLook::Standard { modelid }),
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status,
+            char_flags: Default::default(),
+            monstrosity: false,
+            name_vis: None,
+        };
+        assert!(marker(2423, MARKER_GATE_STATUS).is_invisible());
+        assert!(marker(52, MARKER_GATE_STATUS).is_invisible());
+        assert!(!marker(2423, status_type::NORMAL).is_invisible());
+        assert!(!marker(1336, MARKER_GATE_STATUS).is_invisible());
     }
 
     #[test]
@@ -5732,7 +5829,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 173;
+        const VERSION: u32 = 176;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

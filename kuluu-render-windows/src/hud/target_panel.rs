@@ -786,6 +786,7 @@ pub fn update_target_panel_system(
             kuluu_render_ui::nameplate_color::SelfContext {
                 self_id: snap.self_char_id,
                 party: &snap.party,
+                self_server_status: snap.self_server_status,
             },
             NameColorSurface::TargetHeader,
         )

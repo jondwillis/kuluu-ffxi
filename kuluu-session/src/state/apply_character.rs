@@ -1072,6 +1072,16 @@ impl SessionState {
                 self.chocobet = window.clone();
                 changed
             }
+            AgentEvent::ChocobetRefresh {
+                refresh_ends_unix_ms,
+            } => {
+                let Some(view) = self.chocobet.as_mut() else {
+                    return false;
+                };
+                let changed = view.refresh_ends_unix_ms != *refresh_ends_unix_ms;
+                view.refresh_ends_unix_ms = *refresh_ends_unix_ms;
+                changed
+            }
             AgentEvent::ChocobetToteboard { race, odds } => {
                 let Some(view) = self
                     .chocobet

@@ -13,21 +13,19 @@
   {
    "family": "mog-house",
    "scenario": "Mog House row refused in another person's house",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-q9fn",
-   "evidence": "docs/mog-house-nov-retrial-survey-131d-w436-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w436 2026-12-08 local slot 1",
-   "reason_class": "needs-fix",
-   "reason": "In another person's Mog House the reference dims the Mog House row with help 'You cannot open the Mog House menu while in another person's Mog House.' and Enter opens nothing; Kuluu shows 'Open the Mog House menu.' and opens the menu.",
+   "evidence": "artifacts/implement-1462-w35/frames (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): frames k1, k2",
+   "reason": "Guest house: both dim the row, show the same refusal help, and Enter keeps Commands. The own house still opens the menu (c1).",
    "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Delivery Box chooser rows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.3",
-   "evidence": "docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments))",
-   "reason_class": "needs-fix",
-   "reason": "Reference Delivery Box is a two-row menu (Receive, Send) with help 'Delivery Box | Use the delivery system.' and 'Receive items.'; Kuluu shows a dialog 'Use the delivery system.' with Receive, Send and Cancel rows.",
+   "evidence": "artifacts/implement-1462-w35/frames (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): frames f2, f3, f6, g2, g4, m1-m3",
+   "reason": "Both show the two-row Receive and Send menu with the same help line per row and Commands drawn. Escape returns to the Delivery Box row.",
    "identity": "november"
   },
   {
@@ -44,8 +42,8 @@
    "scenario": "Change Jobs chooser and job grid",
    "status": "matched",
    "bead": "kuluu-next-smjg.4",
-   "evidence": "docs/mog-house-change-jobs-observations-20261214.json; Kuluu commit ee5fe20e4 baseline profile, local slot 0, implement-6f5f-w64 2026-12-14, paired with a live reference (pin 4cb22de, game 30261102_0)",
-   "reason": "Main Job / Support Job menu, then a two-column 22-cell grid with 'L.n' and '???'.",
+   "evidence": "artifacts/implement-1462-w35/frames (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): frames h3, g1, g3, i1",
+   "reason": "Chooser and grid sit lower left above the log with Commands drawn and no compass or clock; labels, ??? cells and help match. A locked Support Job was not paired.",
    "identity": "november"
   },
   {
@@ -62,9 +60,9 @@
    "scenario": "Job change effect and Moogle line",
    "status": "different",
    "bead": "kuluu-next-smjg.4",
-   "evidence": "docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments))",
+   "evidence": "artifacts/implement-1462-w35/sheet_ref.png (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): sheet_ref.png sheet_kuluu.png fx-send-times.txt",
    "reason_class": "needs-fix",
-   "reason": "Reference prints the Moogle greeting 'Chaaange...job! Kupopopooo!' when the chooser opens; after an accepted job change it shows a light pillar and returns to the chooser. Kuluu prints no greeting, shows no pillar and closes to Commands.",
+   "reason": "Moogle line matches. Effect onset (about 1.3 s), player hidden (about 4.0-4.3 s) and reappearance (about 5.5 s) match. Kuluu draws no bubbles from about 2.7 to 4.5 s and draws a shadow under the Moogle while the player is hidden.",
    "identity": "november"
   },
   {
@@ -106,11 +104,9 @@
   {
    "family": "mog-house",
    "scenario": "Log, compass and clock visible with Mog House menus",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.6",
-   "evidence": "docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded)",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the chat log visible with Mog House menus and its menu covers the compass and clock; Kuluu keeps log, compass and clock all drawn (November: no longer hides them).",
+   "evidence": "artifacts/implement-1462-w32/moghouse (paired 2026-12-22, Kuluu 2f89edce1 exe 98bd52e8b75cc8fa, reference 4cb22de, game 30261102_0): log line visible in Mog Safe and Change Jobs windows, compass and clock agree at Commands and Mog House levels. Job grid placement is scored on its own row.",
    "identity": "november"
   },
   {
@@ -268,11 +264,10 @@
   {
    "family": "mog-house",
    "scenario": "Mog House: clock line without a map position",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.6",
-   "evidence": "Survey trials ref-sh40 and nat-sh39, 2026-11-13, November build, Kuluu build ff679b40, own Mog House; pair q4; the Moogle nameplate shows in both as owner",
-   "reason_class": "needs-fix",
-   "reason": "In the Mog House the reference clock line has no map position; Kuluu prints '(I-8)' after the clock.",
+   "evidence": "artifacts/implement-1462-w35/frames (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): frames a0, k1, n1",
+   "reason": "Both clocks show the time only in the house and the same grid cell (M-5) in Southern San d'Oria after leaving.",
    "identity": "november"
   },
   {
@@ -306,11 +301,10 @@
   {
    "family": "mog-house",
    "scenario": "Visitor: Mog House row refused in another person's Mog House",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-q9fn",
-   "evidence": "Survey trials ref-sh38 and nat-sh38, 2026-11-13; pair n5 (kuluu-next-zdd.37); reconfirmed with a real visit through Open Mog and the visit NPC: docs/social-visitor-lsbreak-paired-observations-20261201.json A1 A2, ref V7-V9, kuluu X5k X6k; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 minimal-ui 30 FPS baseline menus; chars Surveyref/Surveynat, Southern San d'Oria, xi-trial, 2026-12-01, survey-485f-w24; frames under artifacts/survey-485f/w24/",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws the Mog House row dim and Enter opens nothing and prints no line for a visitor (earlier trial recorded help 'You cannot open the Mog House menu while in another person's Mog House.'); Kuluu draws the row normally with help '- : page' and opens the full owner menu (Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel). 2026-12-01 survey-e1c4-xl (artifacts/survey-e1c4-xl/): reference row dim with help 'You cannot open the Mog House menu while in another person's Mog House.'; Kuluu row not dim, opens the full Mog Menu (Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel), and Layout opens the Mog Layout menu for a visitor.",
+   "evidence": "artifacts/implement-1462-w35/frames (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): frames k1, k2",
+   "reason": "Guest house: both dim the row, show the same refusal help, and Enter keeps Commands. The own house still opens the menu (c1).",
    "identity": "november"
   },
   {
@@ -326,19 +320,18 @@
    "family": "mog-house",
    "scenario": "Change Jobs: two-column job grid with levels and ??? cells",
    "status": "matched",
-   "bead": "kuluu-next-f6s0.24.2",
-   "evidence": "docs/mog-house-change-jobs-observations-20261214.json; Kuluu commit ee5fe20e4 baseline profile, local slot 0, implement-6f5f-w64 2026-12-14, paired with a live reference (pin 4cb22de, game 30261102_0)",
-   "reason": "Two-column grid of 22 cells with levels, '???' for locked jobs and the Change Jobs help.",
+   "bead": "kuluu-next-smjg.4",
+   "evidence": "artifacts/implement-1462-w35/frames (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): frames h3, g1, g3, i1",
+   "reason": "Chooser and grid sit lower left above the log with Commands drawn and no compass or clock; labels, ??? cells and help match. A locked Support Job was not paired.",
    "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Mog House > Delivery Box: Receive/Send menu and help",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.3",
-   "evidence": "Survey trials ref-sh43 and nat-sh43, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; pair r1 (kuluu-next-f6s0.24.2)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Delivery Box is a menu 'Receive', 'Send' with help 'Receive items.'; Kuluu shows a dialog box 'Use the delivery system.' with Receive, Send and an extra Cancel row.",
+   "evidence": "artifacts/implement-1462-w35/frames (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): frames f2, f3, f6, g2, g4, m1-m3",
+   "reason": "Both show the two-row Receive and Send menu with the same help line per row and Commands drawn. Escape returns to the Delivery Box row.",
    "identity": "november"
   },
   {
@@ -369,12 +362,10 @@
   {
    "family": "mog-house",
    "scenario": "Mog House > Open Mog / Close Mog toggle: row text, help and dim Layout row",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.13",
-   "evidence": "docs/targeting-rhapsodies-moghouse-nov-retrial-survey-131d-w465-20261208.json; ref 4cb22de1 game 30261102_0 baseline, Kuluu sha256 87cbf596 repo 0bb003a67, local slot 1 (synthetic provider), survey-131d-w465 2026-12-08",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Both flip Open Mog to Close Mog. Reference dims Layout and shows help 'Close your Mog House to visitors.'; Kuluu keeps Layout white (same as Storage) with no help line (kuluu-next-smjg.12) when the menu is opened from Commands > Mog House."
+   "evidence": "artifacts/implement-1462-w32/moghouse (paired 2026-12-22, Kuluu 2f89edce1 exe 98bd52e8b75cc8fa, reference 4cb22de, game 30261102_0): i2/i3 frames; Layout dim, help matches, Enter keeps the menu.",
+   "identity": "november"
   },
   {
    "family": "mog-house",
@@ -406,9 +397,9 @@
    "family": "mog-house",
    "scenario": "Change Jobs: menu stays open on Main Job / Support Job after a change",
    "status": "matched",
-   "bead": "kuluu-next-f6s0.24.2",
-   "evidence": "docs/mog-house-change-jobs-observations-20261214.json; Kuluu commit ee5fe20e4 baseline profile, local slot 0, implement-6f5f-w64 2026-12-14, paired with a live reference (pin 4cb22de, game 30261102_0)",
-   "reason": "A job pick returns to the Main Job / Support Job menu, which stays open with the cursor kept.",
+   "bead": "kuluu-next-smjg.4",
+   "evidence": "artifacts/implement-1462-w35/frames (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): frames i2, j2",
+   "reason": "After a support job change both cursors stay on Support Job; after a main job change both stay on Main Job.",
    "identity": "november"
   },
   {

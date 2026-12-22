@@ -861,6 +861,7 @@ pub fn update_nameplate_billboards_system(
         let ctx = kuluu_render_ui::nameplate_color::SelfContext {
             self_id: self_char_id,
             party: &state.snapshot.party,
+            self_server_status: state.snapshot.self_server_status,
         };
         let mut key = raster_key_for(
             &rec.entity,
@@ -2185,6 +2186,7 @@ mod tests {
                 kuluu_render_ui::nameplate_color::SelfContext {
                     self_id: None,
                     party: &[],
+                    self_server_status: 0,
                 },
                 &colors,
                 false,
@@ -2211,6 +2213,7 @@ mod tests {
             let ctx = kuluu_render_ui::nameplate_color::SelfContext {
                 self_id: None,
                 party: &[],
+                self_server_status: 0,
             };
             raster_key_for(e, ctx, &colors, false, None)
         };

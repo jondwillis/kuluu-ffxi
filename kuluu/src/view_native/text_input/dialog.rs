@@ -203,7 +203,16 @@ impl LockedFrameCursor {
     }
 }
 
+/// The Delivery Box screen takes the input mode from the chooser. This keeps
+/// the chooser's Commands parent until the session draws the chooser again.
+#[derive(Default)]
+pub struct ParkedMogHouseOrigin {
+    on_chooser: bool,
+    origin: Option<kuluu_render::input_mode::MogHouseMenuOrigin>,
+}
+
 pub fn dialog_mode_sync_system(
+    mut parked: Local<ParkedMogHouseOrigin>,
     state: Res<SceneState>,
     mut mode: ResMut<InputMode>,
     mut cursors: ResMut<DialogCursors>,
@@ -221,6 +230,9 @@ pub fn dialog_mode_sync_system(
             }
             if dialog.is_none() {
                 if origin.opened {
+                    if parked.on_chooser {
+                        parked.origin = Some(origin.clone());
+                    }
                     let parent = origin.parent.clone();
                     cursors.closed(cursor.cursor);
                     *mode = InputMode::Menu(*parent);
@@ -230,8 +242,22 @@ pub fn dialog_mode_sync_system(
             origin.opened = true;
         }
     }
+    let on_chooser = dialog.is_some_and(|dialog| dialog.is_delivery_chooser());
+    if dialog.is_some() {
+        parked.on_chooser = on_chooser;
+    }
     match (&*mode, dialog.is_some()) {
-        (InputMode::World, true) => *mode = InputMode::Dialog(DialogCursor::default()),
+        (InputMode::World, true) => {
+            let mog_house_origin = parked.origin.take().filter(|origin| {
+                on_chooser
+                    && origin.self_char_id == state.snapshot.self_char_id
+                    && origin.zone_generation == state.snapshot.zone_generation
+            });
+            *mode = InputMode::Dialog(DialogCursor {
+                mog_house_origin,
+                ..Default::default()
+            });
+        }
         (InputMode::Dialog(c), false) => {
             cursors.closed(c.cursor);
             *mode = InputMode::World;
@@ -621,6 +647,28 @@ mod plugin_tests {
         app.insert_resource(InputMode::Menu(stack));
         app.update();
         press(app, Key::Enter);
+    }
+
+    #[test]
+    fn the_chooser_keeps_its_commands_parent_across_the_delivery_screen() {
+        let (mut app, _rx) = app(true);
+        open_house_from_root(&mut app, true);
+        app.update();
+        open_frame(&mut app);
+        let chooser = kuluu_snapshot::DialogState {
+            npc_id: kuluu_snapshot::MOG_MENU_NPC_ID,
+            prompt: Some(kuluu_snapshot::DELIVERY_CHOOSER_PROMPT.into()),
+            ..Default::default()
+        };
+        let show = |app: &mut App, dialog| {
+            app.world_mut().resource_mut::<SceneState>().snapshot.dialog = dialog;
+            app.update();
+        };
+        show(&mut app, Some(chooser.clone()));
+        show(&mut app, None);
+        app.insert_resource(InputMode::World);
+        show(&mut app, Some(chooser));
+        assert!(matches!(mode(&app), InputMode::Dialog(ref c) if c.mog_house_origin.is_some()));
     }
 
     #[test]

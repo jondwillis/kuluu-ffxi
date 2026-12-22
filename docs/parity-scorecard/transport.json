@@ -248,12 +248,10 @@
   {
    "family": "transport",
    "scenario": "Port Jeuno departures: Airship Pass refusal and eligible 200-gil prompt",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.32",
    "identity": "november",
-   "evidence": "docs/port-jeuno-airship-admission-observations-20261122.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference names the Airship Pass in the refusal and displays the fare in the confirmation. Kuluu omits the pass name and exposes an unresolved numeric marker. Both default to No and charge 200 gil after Yes."
+   "evidence": "artifacts/implement-1462-w32/purequane-query-kuluu.png and purequane-query-ref.png (Kuluu build 2f89edce1, exe 98bd52e8b75cc8fa): query 'Pay 200 gil and head through?', default No, golden port-jeuno-purequane-fare-query-yxn4-32 match. Refusal, lines, No/Yes charge: artifacts/implement-1462-w31/frames (reference 4cb22de, game 30261102_0)."
   },
   {
    "family": "transport",

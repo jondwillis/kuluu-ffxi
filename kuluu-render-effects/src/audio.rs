@@ -372,6 +372,7 @@ fn party_claims(snap: &kuluu_snapshot::SceneSnapshot) -> (Vec<u32>, Vec<u32>) {
     let ctx = kuluu_render_core::name_claim::SelfContext {
         self_id: snap.self_char_id,
         party: &snap.party,
+        self_server_status: snap.self_server_status,
     };
     let claimed: Vec<_> = snap
         .entities

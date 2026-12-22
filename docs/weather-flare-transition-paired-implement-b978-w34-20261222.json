@@ -28,5 +28,23 @@
   "clear_to_rain": "fine (19 quads) and suny (18 quads) chains split TFACTOR alpha 0x80 linearly in the reference; Kuluu sun window within 17 levels at every sample.",
   "settled_controls": "Pre-change frames within 3 levels at the sun window; half-moon 20:00 east frame matches.",
   "stars_and_celestial": "Star and celestial generators already carry the transition weight in kuluu-render-effects (zone_clouds cloud_tint, celestial_particles); not changed here."
+ },
+ "sun_canopy_order": {
+  "bead": "kuluu-next-fk50.175",
+  "pose": "Selbina 248 !pos 44.5 1.04 -44.5, look-rot 138, pitch 0.09, standoff 3, HUD 16:25 at the jump; !setweather sent once, both clients on one server",
+  "reference": "Draw log, Selbina settled clod: the sun1 glow (184 triangles, SRCALPHA+ONE) draws before the two alpha-blended canopy layers (cld2 then cld1). In suny the canopy layers draw first and the sun glow last. Both orders are the reverse of the generator chunk order in the DAT (clod: cld1, cld2, sun1; suny: sun0, cld2, cld1).",
+  "kuluu_before": "The sun glow always drew after the canopy. Hiding sun1 lowered the sky at the sun by about 50 levels.",
+  "colour": "sun1 TEXTUREFACTOR matches: reference 0x33 per channel, Kuluu 51.4 at the same clock.",
+  "kuluu_after": {
+   "build": "9f3a8a565 tree",
+   "settled": "16:25 sun window 206/203 (reference/Kuluu luma), sky 167/162; 16:50 154/162; 17:05 134/138 and 109/123.",
+   "fade": "Two clear to clouds runs: sun window within 9 levels to 45 s, 20 to 31 levels from 60 s; upper sky within 12 at every sample."
+  }
+ },
+ "zone291_weather0_horizon": {
+  "bead": "kuluu-next-fk50.168",
+  "pose": "zone 291 -250 -85 430, look-rot 121, pitch 0.13, HUD 16:46, weather 0 (fine)",
+  "observed": "Reference order: cld2 (additive), cld1 (blend), sun1 (additive), the reverse chunk order. The TEXTUREFACTOR colours match Kuluu for sun1 (reference 54,35,18 alpha 84; Kuluu 55,36,20 alpha 84). Kuluu's dome alone is warm and near the reference; adding cld2 or sun1 raises blue more than red.",
+  "inference": "sky_layer_add forms each additive sum against the dome colour, where red is near 255 and clamps, not against the canopy-blended pixel the reference adds to. So the warm red is lost and only green and blue rise."
  }
 }

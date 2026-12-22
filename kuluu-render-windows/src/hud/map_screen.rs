@@ -6,6 +6,8 @@ pub use event_view::EventMapSelection;
 mod event_view_tests;
 mod marker_menu;
 mod no_map_stamp;
+#[cfg(test)]
+mod panel_list_tests;
 mod placed_marker;
 mod route_chart;
 mod self_marker;
@@ -941,6 +943,8 @@ struct PanelRow {
     is_cursor: bool,
     /// The slot icon colour of a marker slot row.
     slot_icon: Option<Color>,
+    /// A row of a party page: a pill even without an icon, and a square icon.
+    party: bool,
 }
 
 /// Build the top-right panel's title and rows for the current submode. Kept
@@ -963,6 +967,7 @@ fn panel_rows(
                 color: theme::TEXT,
                 is_cursor: i == cursor,
                 slot_icon: None,
+                party: false,
             })
             .collect(),
         MapSubMode::WideScan => {
@@ -974,6 +979,7 @@ fn panel_rows(
                     color: theme::MUTED,
                     is_cursor: false,
                     slot_icon: None,
+                    party: false,
                 }];
             }
             rows.into_iter()
@@ -984,6 +990,7 @@ fn panel_rows(
                     color: r.color,
                     is_cursor: i == cursor,
                     slot_icon: None,
+                    party: false,
                 })
                 .collect()
         }
@@ -996,6 +1003,7 @@ fn panel_rows(
                     color: theme::TEXT,
                     is_cursor: row.is_cursor,
                     slot_icon: row.icon,
+                    party: true,
                 })
                 .collect()
         }
@@ -1027,6 +1035,7 @@ fn panel_rows(
                         } else {
                             icon
                         }),
+                        party: false,
                     }
                 })
                 .collect()
@@ -1040,6 +1049,7 @@ fn panel_rows(
                 color: theme::TEXT,
                 is_cursor: i == cursor,
                 slot_icon: None,
+                party: false,
             })
             .collect(),
     }
@@ -1829,6 +1839,8 @@ fn panel_list(state: &MapScreenState, rows: &[PanelRow], start: usize, visible: 
                     || (!entry.is_cursor && entry.color != theme::TEXT))
                     .then_some(entry.color),
                 slot_pill: entry.slot_icon,
+                pill: entry.party,
+                square_icon: entry.party,
                 ..MenuListRow::new(&entry.text)
             })
             .collect(),
@@ -1932,31 +1944,6 @@ pub(super) fn update_map_panel(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_list_panel_marks_the_cursor_row_and_carries_the_detail_column() {
-        let row = |text: &str, detail: &str, is_cursor| PanelRow {
-            text: text.into(),
-            detail: detail.into(),
-            color: theme::TEXT,
-            is_cursor,
-            slot_icon: None,
-        };
-        let rows = [
-            row("a", "", false),
-            row("b", "[2]", true),
-            row("c", "", false),
-        ];
-        let mut state = MapScreenState::default();
-        let list = panel_list(&state, &rows, 1, 5);
-        assert_eq!(list.rows.len(), 2);
-        assert_eq!(list.cursor, Some(0));
-        assert!(list.focused);
-        assert_eq!(list.rows[0].note.as_deref(), Some("[2]"));
-        // A chosen Wide Scan row keeps its mark while its actions hold input.
-        state.widescan_action = Some(0);
-        assert!(!panel_list(&state, &rows, 0, 5).focused);
-    }
 
     fn origin() -> kuluu_snapshot::Vec3 {
         kuluu_snapshot::Vec3 {

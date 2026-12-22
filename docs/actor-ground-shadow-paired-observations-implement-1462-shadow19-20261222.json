@@ -1,0 +1,278 @@
+{
+ "schema_version": 1,
+ "observer": "implement-1462",
+ "date": "2026-12-22",
+ "beads": [
+  "kuluu-next-w7r7.131"
+ ],
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline",
+  "kuluu_commit": "2f89edce1",
+  "kuluu_sha256_prefix": "98bd52e8b75cc8fa",
+  "host": "JonathaMini8044"
+ },
+ "fixture": "Local slot 1 synthetic provider (not LSB-produced behaviour), zone 270, native mobs despawned, Surveyfour (reference) and Surveyfoun (Kuluu) at (-223,30.25,111) rot 0; !synmob hold M at (-218.66,30.28,114.37) rot 0. Each mob was read at the mark (0.0 yalm off) in both clients twice, 3 s apart, before its frame. Heading was set to 0 and judged from the frames, not read.",
+ "camera": "focal 350 in both clients (pair_drive.py preflight), standoff 4.0, pitch -0.277",
+ "measure": "Per client: near frame divided by the empty-ground frame of the same client. Dark means a ratio under 0.8 in a fixed region under the mob; width in pixels at 1280x720; min is the 5th percentile of the dark ratio.",
+ "void_run": "A first run with Kuluu at focal 422 against the reference at 350 is void (focal422-void/).",
+ "limits": [
+  "Models 2437 and 734: the reference light step fell between the empty and the near frame, so their reference width and area are not usable; they are judged from the frames.",
+  "Models 523, 1996 and 1997: the body hides most of the shadow in both clients.",
+  "Idle only. No melee, motion or death was run today."
+ ],
+ "models": [
+  {
+   "model": 523,
+   "ref": {
+    "width": 8,
+    "min": 0.43,
+    "area": 61
+   },
+   "kuluu": {
+    "width": 5,
+    "min": 0.36,
+    "area": 57
+   }
+  },
+  {
+   "model": 1456,
+   "ref": {
+    "width": 31,
+    "min": 0.16,
+    "area": 93
+   },
+   "kuluu": {
+    "width": 26,
+    "min": 0.22,
+    "area": 83
+   }
+  },
+  {
+   "model": 1996,
+   "ref": {
+    "width": 0,
+    "min": 0.76,
+    "area": 1
+   },
+   "kuluu": {
+    "width": 0,
+    "min": 0.75,
+    "area": 1
+   }
+  },
+  {
+   "model": 1591,
+   "ref": {
+    "width": 41,
+    "min": 0.27,
+    "area": 363
+   },
+   "kuluu": {
+    "width": 36,
+    "min": 0.29,
+    "area": 400
+   }
+  },
+  {
+   "model": 1997,
+   "ref": {
+    "width": 1,
+    "min": 0.29,
+    "area": 16
+   },
+   "kuluu": {
+    "width": 1,
+    "min": 0.38,
+    "area": 24
+   }
+  },
+  {
+   "model": 2437,
+   "ref": {
+    "width": 369,
+    "min": 0.38,
+    "area": 1773
+   },
+   "kuluu": {
+    "width": 71,
+    "min": 0.36,
+    "area": 748
+   },
+   "numbers_usable": false
+  },
+  {
+   "model": 734,
+   "ref": {
+    "width": 409,
+    "min": 0.42,
+    "area": 75859
+   },
+   "kuluu": {
+    "width": 325,
+    "min": 0.34,
+    "area": 16007
+   },
+   "numbers_usable": false
+  },
+  {
+   "model": 1519,
+   "ref": {
+    "width": 54,
+    "min": 0.35,
+    "area": 522
+   },
+   "kuluu": {
+    "width": 57,
+    "min": 0.34,
+    "area": 566
+   }
+  },
+  {
+   "model": 1427,
+   "ref": {
+    "width": 27,
+    "min": 0.39,
+    "area": 146
+   },
+   "kuluu": {
+    "width": 27,
+    "min": 0.33,
+    "area": 149
+   }
+  },
+  {
+   "model": 2343,
+   "ref": {
+    "width": 34,
+    "min": 0.46,
+    "area": 256
+   },
+   "kuluu": {
+    "width": 35,
+    "min": 0.45,
+    "area": 240
+   }
+  },
+  {
+   "model": 2925,
+   "ref": {
+    "width": 51,
+    "min": 0.36,
+    "area": 242
+   },
+   "kuluu": {
+    "width": 51,
+    "min": 0.37,
+    "area": 217
+   }
+  },
+  {
+   "model": 86,
+   "ref": {
+    "width": 63,
+    "min": 0.38,
+    "area": 598
+   },
+   "kuluu": {
+    "width": 60,
+    "min": 0.38,
+    "area": 568
+   }
+  },
+  {
+   "model": 2745,
+   "ref": {
+    "width": 48,
+    "min": 0.36,
+    "area": 430
+   },
+   "kuluu": {
+    "width": 50,
+    "min": 0.34,
+    "area": 470
+   }
+  },
+  {
+   "model": 450,
+   "ref": {
+    "width": 48,
+    "min": 0.35,
+    "area": 403
+   },
+   "kuluu": {
+    "width": 51,
+    "min": 0.34,
+    "area": 437
+   }
+  },
+  {
+   "model": 2466,
+   "ref": {
+    "width": 186,
+    "min": 0.35,
+    "area": 5354
+   },
+   "kuluu": {
+    "width": 195,
+    "min": 0.34,
+    "area": 5836
+   }
+  },
+  {
+   "model": 1268,
+   "ref": {
+    "width": 409,
+    "min": 0.32,
+    "area": 33074
+   },
+   "kuluu": {
+    "width": 397,
+    "min": 0.31,
+    "area": 33815
+   }
+  },
+  {
+   "model": 764,
+   "ref": {
+    "width": 203,
+    "min": 0.36,
+    "area": 3919
+   },
+   "kuluu": {
+    "width": 193,
+    "min": 0.35,
+    "area": 4180
+   }
+  },
+  {
+   "model": 2678,
+   "ref": {
+    "width": 14,
+    "min": 0.47,
+    "area": 161
+   },
+   "kuluu": {
+    "width": 16,
+    "min": 0.49,
+    "area": 185
+   }
+  },
+  {
+   "model": 2673,
+   "ref": {
+    "width": 148,
+    "min": 0.35,
+    "area": 3370
+   },
+   "kuluu": {
+    "width": 162,
+    "min": 0.33,
+    "area": 3611
+   }
+  }
+ ],
+ "rings_2466": "12 paired frames over 40 s (artifacts/implement-1462/rings2466): the rings bob over the same range in both clients at different phase.",
+ "light_step": "Ground colour steps once in both clients to the same levels: Kuluu between 6:46 and 6:49, reference between 7:03 and 7:14 (HUD clock and capture times)."
+}
