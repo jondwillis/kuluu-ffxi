@@ -1666,12 +1666,11 @@
   {
    "family": "world-render",
    "scenario": "Clarion Call (BRD 99): flash and rings",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.17",
-   "evidence": "artifacts/implement-b978-w36/points/clarion_h0_c163.jpg, clarion_h64_c163.jpg, meas_clarM.json | Kuluu c0b240933, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, matched camera and focal, pin 4cb22de baseline, game 30261102_0.",
-   "reason": "Side orbs, rings and wavy line now agree in place, spread and order at caster headings 0 and 64 (agc1 and aar2 offsets equal to 0.001 yalm at radius 1.11). Remaining: the first burst is a solid white-gold flash in the reference and a pink-white core with visible rays in Kuluu, and the orb flashes are dimmer.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w36/flare/clarion_matched_aligned.jpg, clarion_before_census.json | Kuluu 990877cc9, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, matched camera and focal, pin 4cb22de baseline, game 30261102_0.",
+   "reason": "Frames aligned on the flash peak agree: the first burst is a solid white-gold flash, and the orb flashes, rings, motes and wavy line agree in colour, brightness, place and order. Peak centre brightness 169 reference, 171 Kuluu. Kuluu starts about 0.18 s earlier in this cast. The held arms-out caster pose is outside this row (kuluu-next-8sqm).",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -15787,6 +15786,16 @@
    "status": "matched",
    "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json | artifacts/implement-1462/shadow19/523_near_ref.png and 523_near_kuluu.png (Kuluu 2f89edce1) | docs/synmob-retrial-implement-b978-w22-20261222.json",
    "reason": "The ground shadow, the last open difference, now matches at idle: the shadow is mostly hidden by the body in both. Melee, motion and effects were not rerun; they rest on the earlier paired records cited, whose frames are on the laptop host."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family dumm (model 523) (group 184): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Neither client draws a nameplate for this object model at any capture, alive or dead, so none lingers; the object (Kuluu) and the arrow speck (reference) are gone by death6 in both.",
+   "reason_class": null
   }
  ]
 }
