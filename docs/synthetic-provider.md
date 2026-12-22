@@ -567,7 +567,7 @@ The overlays mount on every local hold. Only the SQL trigger needs `stage-fixtur
 | Defect | Cause | Fix |
 |---|---|---|
 | Ru'Aun portal: no text, map log error at `eschan_portals.lua:118` | Image `Escha_RuAun/IDs.lua` lacks `BLINDING_LIGHT_OBSCURES_YOUR_VISION` and `YOU_HAVE_USED` | Overlay fixture `escha-ruaun-ids-text` |
-| Reisenjima droplet ??? 17969989 fires nothing | `npcs.yaml` binds script `qm`, and the image has no `Reisenjima/npcs/qm.lua` | Overlay `fixtures/reisenjima-droplet-qm/qm.lua`, a copy of the image `qm_ethereal_droplet.lua` |
+| Reisenjima droplet ??? 17969989 fires nothing | `npcs.yaml` binds script `qm`, and the image has no `Reisenjima/npcs/qm.lua` | Overlay `fixtures/geas-fete-qm-affi-register-9200-9708/Reis_qm.lua`, a copy of the image `qm_ethereal_droplet.lua` |
 | `char_unlocks.eschan_portals` saved as ASCII text, read back wrong | C++ `charutils::SaveTeleport` binds a `uint32` to a blob column as text, while `extractFromBlob` reads raw bytes | `BEFORE UPDATE` trigger `eschan_portals_blob` rewrites digit-only text to 4 little-endian bytes. The real fix is a blob bind in `SaveTeleport` (LSB `73e0151`) |
 
 The trigger does not repair rows that are already corrupt. Stage them with `UPDATE char_unlocks SET eschan_portals = UNHEX('<8 hex digits, little-endian>')`.
