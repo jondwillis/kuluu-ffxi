@@ -943,7 +943,6 @@ mod tests {
         assert_eq!(traced.matches("map subpacket").count(), 1);
     }
 
-    /// Use an ephemeral port so concurrent tests cannot collide with a configured DNAT pin.
     #[tokio::test]
     async fn a_zone_change_forgets_the_old_servers_unacknowledged_datagrams() {
         let server = "127.0.0.1:9".parse().unwrap();
@@ -957,6 +956,7 @@ mod tests {
         assert_eq!(client.unacked_datagrams(), 0);
     }
 
+    /// Use an ephemeral port so concurrent tests cannot collide with a configured DNAT pin.
     #[tokio::test]
     async fn retarget_preserves_local_socket_port() {
         let server_a: SocketAddr = "127.0.0.1:1".parse().unwrap();
