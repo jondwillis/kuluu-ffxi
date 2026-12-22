@@ -6875,7 +6875,7 @@ fn chat_std_decoder_extracts_sender_and_message() {
 }
 
 #[test]
-fn chat_std_attr_tags_gm_caps_text_and_drops_a_short_message_reference() {
+fn chat_std_attr_tags_gm_caps_text_and_drops_message_references() {
     let build = |attr: u8, text: &[u8]| {
         let mut body = vec![0u8; 4 + 15];
         body[0] = ffxi_proto::map::chat_kind::SAY;
@@ -6891,7 +6891,7 @@ fn chat_std_attr_tags_gm_caps_text_and_drops_a_short_message_reference() {
     assert_eq!(build(0x16, b"hi").unwrap().sender, "Sylvie");
     assert_eq!(build(0, &[b'a'; 200]).unwrap().text.len(), 150);
     assert!(build(0x08, b"short").is_none());
-    assert!(build(0x08, &[b'a'; 60]).is_some());
+    assert!(build(0x08, &[b'a'; 60]).is_none());
 }
 
 #[test]
@@ -12318,4 +12318,27 @@ fn style_lock_packet_sets_the_mode_and_nothing_else() {
         );
     }
     assert!(sub_packet_events(S2C_STATE, &[2, 0, 0, 0]).is_empty());
+}
+
+/// A dynamic actor whose 0x00E carries the wire name `Synth_Soldier` keeps the
+/// underscore, as the reference nameplate does. A static actor's zone-table
+/// name still goes through the display conversion
+/// (docs/entity-wire-name-underscore-observation-20261222.json).
+#[test]
+fn a_dynamic_0x00e_wire_name_keeps_its_underscore() {
+    let id = ffxi_dat::compose_id(100, 0x7D0);
+    let mut resolver = npc_name_resolver(100, &[(2, "Zone_Table_Name")]);
+    let mut state = crate::state::SessionState::default();
+    let mut body = npc_update_body(id, 0x7D0, 0x08, 0, 0x40);
+    body[0x30..0x30 + 13].copy_from_slice(b"Synth_Soldier");
+    apply_npc_packet(&mut state, &mut resolver, &body);
+    assert_eq!(entity_name(&state, id).as_deref(), Some("Synth_Soldier"));
+
+    let static_id = ffxi_dat::compose_id(100, 2);
+    let body = npc_update_body(static_id, 2, 0x1F, 0, 0x40);
+    apply_npc_packet(&mut state, &mut resolver, &body);
+    assert_eq!(
+        entity_name(&state, static_id).as_deref(),
+        Some("Zone Table Name")
+    );
 }

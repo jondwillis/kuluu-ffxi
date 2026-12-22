@@ -68,6 +68,19 @@ impl FishingGate {
 #[derive(Resource, Debug, Clone, Copy, Default)]
 pub struct FishingSpot(pub FishingGate);
 
+/// Whether the ground under the player refuses a chocobo dig. Recomputed with
+/// [`FishingSpot`]; it stays `false` (fail open) until zone collision loads.
+#[derive(Resource, Debug, Clone, Copy, Default)]
+pub struct DigSpot {
+    pub refused: bool,
+}
+
+/// Zones the reference treats as [S] zones for `/dig`. Its client refuses there unless the
+/// chocobo index is 2 to 4; the server sends 0.
+pub fn is_dig_refusing_zone(zone_id: u16) -> bool {
+    matches!(zone_id, 80..=99 | 136 | 137)
+}
+
 /// The equipment and busy-state half of the gate — everything that does not need
 /// zone collision, so it stays testable without a loaded zone.
 pub fn gate_from_snapshot(snapshot: &kuluu_snapshot::SceneSnapshot) -> FishingGate {
@@ -108,6 +121,7 @@ pub struct FishingEligibilityPlugin;
 impl Plugin for FishingEligibilityPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<FishingSpot>()
+            .init_resource::<DigSpot>()
             .add_systems(Update, update_fishing_spot.in_set(FishingEligibilitySet));
     }
 }
@@ -123,20 +137,31 @@ pub fn update_fishing_spot(
         Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>,
     >,
     mut spot: ResMut<FishingSpot>,
+    mut dig: ResMut<DigSpot>,
 ) {
     let snapshot = &state.snapshot;
     #[allow(unused_mut)]
     let mut gate = gate_from_snapshot(snapshot);
     #[cfg(not(target_arch = "wasm32"))]
-    if let Some(geom) = geom.filter(|g| g.tri_count() > 0) {
+    if let Some(geom) = geom.as_deref().filter(|g| g.tri_count() > 0) {
         use kuluu_render_actors::combat_stance::heading_forward;
         use kuluu_render_gfx::dat_mzb::facing_water;
         let pos = kuluu_render_actors::scene::ffxi_to_bevy(snapshot.self_pos.pos);
         if gate != FishingGate::Busy
-            && !facing_water(&geom, pos, heading_forward(snapshot.self_pos.heading))
+            && !facing_water(geom, pos, heading_forward(snapshot.self_pos.heading))
         {
             gate = FishingGate::NoWater;
         }
+    }
+    #[allow(unused_mut)]
+    let mut dig_refused = snapshot.zone_id.is_some_and(is_dig_refusing_zone);
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(geom) = geom.as_deref().filter(|g| g.tri_count() > 0) {
+        let pos = kuluu_render_actors::scene::ffxi_to_bevy(snapshot.self_pos.pos);
+        dig_refused |= !kuluu_render_gfx::dat_mzb::ground_allows_dig(geom, pos);
+    }
+    if dig.refused != dig_refused {
+        dig.refused = dig_refused;
     }
     if spot.0 != gate {
         spot.0 = gate;
@@ -147,6 +172,17 @@ pub fn update_fishing_spot(
 mod tests {
     use super::*;
     use kuluu_snapshot::SceneSnapshot;
+
+    #[test]
+    fn dig_refuses_in_the_s_zones_only() {
+        assert!(is_dig_refusing_zone(80));
+        assert!(is_dig_refusing_zone(99));
+        assert!(is_dig_refusing_zone(136));
+        assert!(is_dig_refusing_zone(137));
+        assert!(!is_dig_refusing_zone(100));
+        assert!(!is_dig_refusing_zone(79));
+        assert!(!is_dig_refusing_zone(135));
+    }
 
     /// vendor/server/sql/fishing_rod.sql fishing_rod 17011 "Ebisu Fishing Rod" and
     /// fishing_bait.sql fishing_bait 16992 "Slice of Bluetail". Both are SKILL_FISHING in
@@ -242,6 +278,7 @@ mod tests {
         app.insert_resource(state)
             .insert_resource(MzbCollisionGeometry::from_block(water))
             .init_resource::<FishingSpot>()
+            .init_resource::<DigSpot>()
             .add_systems(Update, update_fishing_spot);
 
         app.update();

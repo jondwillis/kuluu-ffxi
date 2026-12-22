@@ -99,21 +99,16 @@ pub(super) fn handle(
                 // static actor without a packet name takes the zone NPC-list
                 // record or `NPC` (rule E), and a dynamic actor keeps its
                 // previous name (rule F). Every accepted 0x00E re-resolves.
-                let name = if op == s2c::CHAR_NPC {
-                    match wire_name {
-                        Some(wire) => Some(wire),
-                        None if head.act_index < 0x400 => {
-                            Some(npc_name_resolver.static_name(head.unique_no))
-                        }
-                        None => None,
-                    }
-                } else {
-                    wire_name
-                };
+                let name = select_name(
+                    op,
+                    wire_name,
+                    head.act_index,
+                    head.unique_no,
+                    npc_name_resolver,
+                );
 
                 target_cache.insert(head.act_index, head.unique_no);
 
-                let name = name.as_deref().map(entity_display_name);
                 if let Some(n) = name.as_ref() {
                     name_cache.insert(head.unique_no, n.clone());
                 }
@@ -312,6 +307,29 @@ pub(super) fn handle(
 }
 
 /// Whether this update gives an NPC the status `CUTSCENE_ONLY`.
+/// A wire name stays verbatim: the reference draws the synthetic
+/// 'Synth_Soldier' with its underscore. Only a zone-table name goes through
+/// the display conversion
+/// (docs/entity-wire-name-underscore-observation-20261222.json).
+fn select_name(
+    op: u16,
+    wire_name: Option<String>,
+    act_index: u16,
+    unique_no: u32,
+    npc_name_resolver: &mut NpcNameResolver,
+) -> Option<String> {
+    if op != s2c::CHAR_NPC {
+        return wire_name;
+    }
+    match wire_name {
+        Some(wire) => Some(wire),
+        None if act_index < 0x400 => Some(entity_display_name(
+            &npc_name_resolver.static_name(unique_no),
+        )),
+        None => None,
+    }
+}
+
 fn spawned_cutscene_only(op: u16, body: &[u8]) -> bool {
     op == s2c::CHAR_NPC
         && decode::NpcState::decode_char_npc_status(body)

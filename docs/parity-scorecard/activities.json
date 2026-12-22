@@ -12,12 +12,12 @@
   {
    "family": "activities",
    "scenario": "Chocobo digging: no-dig area refusal",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yqoc",
-   "evidence": "artifacts/survey-f643/dig/{gatehouse,field}-{ref,kuluu}.png, gatehouse-packets.json, field-packets.json, effective-settings.json; kuluu-next-yqoc; earlier stocked trial in artifacts/parity-survey-61fc/w8/notes.md",
+   "evidence": "artifacts/implement-3471-w238/dig_samples.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "West Ronfaure, same zone and no greens: the reference refused at the gatehouse with “You cannot dig here.” Zero outgoing action packets. Outdoors it sent one and displayed the no-greens message. Kuluu displayed the no-greens message at both positions."
+   "reason": "Kuluu matches the reference at 5 zone-100 samples (2 stone refusals, 3 grass sends) after the terrain-under-feet gate"
   },
   {
    "family": "activities",
