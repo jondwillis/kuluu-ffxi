@@ -269,6 +269,12 @@ const LOCKED_BACK_STEP_DIVISOR_MOUNTED: f32 = 30.0;
 const PAD_BACK_CANCEL_DEFLECTION: f32 = 0.5;
 
 const PREDICTION_RESYNC_YALMS: f32 = 5.0;
+
+/// Smallest one-tick ground step of a scripted (dialog) walk that counts as travel. The floor lift
+/// leaves the predicted feet off the event's height, and the lerp back then moves the body by f32
+/// rounding, about 1e-5 yalm. The reference starts no gait when an event places the player
+/// (docs/cs955-player-and-move-speed-20261221.json), so such a step must not read as moving.
+const DIALOG_WALK_MIN_STEP_YALMS: f32 = 1e-3;
 /// A placement this close to the predicted position repeats it rather than moving the body.
 const SAME_PLACEMENT_YALMS: f32 = 1e-3;
 
@@ -922,7 +928,7 @@ impl DialogWalk {
         self.elapsed = (self.elapsed + dt).min(period);
         let position = self.from.lerp(self.target, self.elapsed / period);
         let horizontal = (position - current).truncate().length();
-        let speed = if dt > 0.0 && horizontal > f32::EPSILON {
+        let speed = if dt > 0.0 && horizontal > DIALOG_WALK_MIN_STEP_YALMS {
             horizontal / dt
         } else {
             0.0
@@ -4739,6 +4745,26 @@ mod tests {
     /// height sits below it, and hold the scripted height when the floor is at
     /// or below the feet (a downward snap would read as a fall the script did
     /// not author).
+    // cs 955 from a spot 6.2 yalm away: the event places the player, the floor lift leaves the
+    // feet 0.05 yalm off the event height, and the lerp back moved the body by f32 rounding. That
+    // read as a walk and started run0 for 0.1 s; the reference starts no gait.
+    #[test]
+    fn an_event_placement_of_the_local_player_reads_as_no_walk() {
+        const TICK: f32 = 1.0 / 60.0;
+        let start = Vec3::new(-84.0, 93.0, -12.403);
+        let placed = Vec3::new(-85.764, 89.679, -6.949);
+        let mut walk = DialogWalk::new(start);
+        let (position, speed) = walk.advance(start, placed, TICK);
+        assert_eq!((position, speed), (placed, 0.0), "a far placement snaps");
+        let lifted = Vec3::new(placed.x + 1e-5, placed.y, -7.000061);
+        for tick in 0..10 {
+            let (_, speed) = walk.advance(lifted, placed, TICK);
+            assert_eq!(speed, 0.0, "tick {tick} after the placement must not walk");
+        }
+        let (_, speed) = walk.advance(lifted, placed + Vec3::new(0.1, 0.0, 0.0), TICK);
+        assert!(speed > 0.5, "a scripted step still walks, speed {speed}");
+    }
+
     #[test]
     fn dialog_feet_lift_to_the_floor_when_the_scripted_height_sits_below_it() {
         // Floor at bevy y = 10.0 (wire z = -10.0).
