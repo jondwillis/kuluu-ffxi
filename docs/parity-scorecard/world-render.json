@@ -1304,12 +1304,10 @@
   {
    "family": "world-render",
    "scenario": "??? marker model 2423 at status 2 and status 7: hidden and not selectable (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.46.2",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json temenos-marker-gate (reference half); docs/trial-goldens/temenos-marker-gate-targetnpc-fk50-46-2.json; Kuluu main 20c10a67e, local slot 3, synthetic provider, not LSB-produced behaviour, frames artifacts/implement-b978-w40/m/sheet_marker.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 20c10a67e (implement-b978-w40): the sparkle is hidden at status 2, 3 and 7, and status 2 and 3 are unselectable by Tab and /targetnpc, matching the reference. At status 7 Tab and /targetnpc still select ??? (16929269) with no sparkle drawn; the reference selects the Temenos Furnace. Owner: Entity::is_targetable in kuluu-snapshot does not exclude marker_gated()."
+   "evidence": "Paired 2026-12-22 (implement-b978-w40): Kuluu 28a15b787 and reference (november), local slot 4, synthetic provider, not LSB-produced behaviour, !pos 587.5 0.5 64 37; artifacts/implement-b978-w40/live29/marker_sheet.png; docs/trial-goldens/temenos-marker-gate-targetnpc-fk50-46-2.json match at status 2, 3 and 7",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -2135,12 +2133,10 @@
   {
    "family": "world-render",
    "scenario": "Temenos ??? marker model 2423 with status 2, 3 and 7: sparkle hidden and not targetable (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.46.2",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json temenos-marker-gate (reference half); docs/trial-goldens/temenos-marker-gate-targetnpc-fk50-46-2.json; Kuluu main 20c10a67e, local slot 3, synthetic provider, not LSB-produced behaviour, frames artifacts/implement-b978-w40/m/sheet_marker.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 20c10a67e (implement-b978-w40): the sparkle is hidden at status 2, 3 and 7, and status 2 and 3 are unselectable by Tab and /targetnpc, matching the reference. At status 7 Tab and /targetnpc still select ??? (16929269) with no sparkle drawn; the reference selects the Temenos Furnace. Owner: Entity::is_targetable in kuluu-snapshot does not exclude marker_gated()."
+   "evidence": "Paired 2026-12-22 (implement-b978-w40): Kuluu 28a15b787 and reference (november), local slot 4, synthetic provider, not LSB-produced behaviour, !pos 587.5 0.5 64 37; artifacts/implement-b978-w40/live29/marker_sheet.png; docs/trial-goldens/temenos-marker-gate-targetnpc-fk50-46-2.json match at status 2, 3 and 7",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -15786,6 +15782,15 @@
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 248, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
    "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7.131",
+   "identity": "november",
+   "scenario": "Monster family dumm (model 523) (group 184): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json | artifacts/implement-1462/shadow19/523_near_ref.png and 523_near_kuluu.png (Kuluu 2f89edce1) | docs/synmob-retrial-implement-b978-w22-20261222.json",
+   "reason": "The ground shadow, the last open difference, now matches at idle: the shadow is mostly hidden by the body in both. Melee, motion and effects were not rerun; they rest on the earlier paired records cited, whose frames are on the laptop host."
   }
  ]
 }
