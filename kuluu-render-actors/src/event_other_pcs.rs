@@ -82,6 +82,11 @@ impl EventOtherPcHide {
         self.mode & (MODE_HIDES_OTHER_PCS | MODE_HIDES_NON_PARTICIPANTS) != 0
     }
 
+    /// Whether the running event lists the server id as a participant.
+    pub fn participates(&self, id: u32) -> bool {
+        self.in_event && self.participants.contains(&id)
+    }
+
     /// Whether the own player takes part in the running event. The session reports the own
     /// id as a participant in the step the own actor is admitted, which the reference marks
     /// by setting the own-actor participant flag.

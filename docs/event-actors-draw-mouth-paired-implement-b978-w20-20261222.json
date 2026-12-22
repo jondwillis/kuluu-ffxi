@@ -1,0 +1,38 @@
+{
+ "schema": "kuluu.paired-observation/1",
+ "beads": ["kuluu-next-f6s0.67.65", "kuluu-next-f6s0.67.63", "kuluu-next-f6s0.67.64"],
+ "actor": "implement-b978-w20",
+ "date": "2026-12-22",
+ "identity": {
+  "reference": "pin 4cb22de1, baseline profile, --timing, game 30261102_0 (build/reference-november)",
+  "kuluu": "debug build of branch implement-b978-w20, baseline menu profile, --timing",
+  "server": "shared xi-trial; Shadecheck (reference), Shadenative (Kuluu)"
+ },
+ "scenarios": [
+  {
+   "zone_event": "237 event 930",
+   "cause": "The player stays at zone position (-9, 0, 0). Salim, Luto Mewrilah and actor 188 are placed about 48 yalms away. The NPC 35 yalm actor radius removed their meshes. The reference draws them.",
+   "after": "Both clients draw Salim, the girl, Miledo-Shiraddo and Luto Mewrilah at the same lines.",
+   "remaining": "The reference names actor 188 after the player and draws that white label; Kuluu has no name for it (kuluu-next-f6s0.67.66).",
+   "result": "actor bodies matched; actor 188 label different",
+   "frames": "artifacts/implement-b978-w20/cs930-fixed-ref-kuluu.png, cs930-lines.png"
+  },
+  {
+   "zone_event": "54 event 13, actor 16999038",
+   "reference_rule": "Pinned binary: a message sets count = characters / 20 + 1 on the speaker (0x10087df0). The actor tick starts the clip named by the motion tag on role 4 every 142 routine frames while count > 0 (0x10087e80, 0x100ce0e0; fallback mou6 on role 6). Dismissing the message stops it (0x10087e40). 0x7C's clear of +0x128 bit 0x20000 mutes it.",
+   "slot4_starts": "Both, in order: kut4, kut4 (2.4 s apart, one line), kut4, mou4, mou4, mou4, kut4.",
+   "traces": "artifacts/implement-b978-w20/m54-ref.json, m54-k2.json",
+   "not_covered": "Choice prompts, the mou6 fallback, the 0x7C mute, and the reference's 8 frame fade on stop (Kuluu clears the role at once).",
+   "result": "matched"
+  },
+  {
+   "zone_event": "237 event 930 (name colour)",
+   "reference_rule": "Pinned binary NameColorSet (0x1008db40): a rendered actor whose word +0x1D8 is below 23 takes that name colour row before any other rule; 23 means no override.",
+   "result": "different; no Kuluu consumer yet"
+  },
+  {
+   "regression": "273 event 7 and 243 event 10098 still draw their actors on both clients.",
+   "frames": "artifacts/implement-b978-w20/reg-z273-cs7.png, reg-z243-cs10098.png"
+  }
+ ]
+}

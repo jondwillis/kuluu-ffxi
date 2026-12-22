@@ -2285,6 +2285,9 @@ pub struct FfxiRenderActor {
 
     /// The countdown to this actor's next blink ([`eye_blink`]).
     blink: BlinkTimer,
+    mouth: MouthTalk,
+    /// The motion tag the mouth clip is looked up by.
+    mouth_tag: [u8; 4],
 
     /// The motion-id families this actor's routines have switched it to (`StageKind::AnimationMode`;
     /// research/xim EffectRoutineInstance.kt handleAdjustAnimationModeRoutine keeps these per model, and
@@ -4074,6 +4077,8 @@ pub fn make_render_actor(
         side_step_latch: actor_state::SideStepFlipLatch::default(),
         wire_animation: ffxi_proto::decode::animation::NONE,
         blink: BlinkTimer::new(world_id),
+        mouth: MouthTalk::default(),
+        mouth_tag: mouth_talk::DEFAULT_MOUTH_TAG,
         anim_modes: ActorAnimModes::default(),
         look_at_tasks: Vec::new(),
         look_at_visibility_word: 0,
@@ -4983,6 +4988,7 @@ fn advance_actor_pose(
         if actor.motion_producer == crate::actor_pose::MotionProducer::Baseline {
             request_baseline_motion(actor, elapsed_frames, animation_locked, name);
             advance_blink(actor, elapsed_frames);
+            advance_mouth(actor, elapsed_frames);
         }
         advance_prepared_actor_pose(actor, elapsed_frames, look_state, look, mount);
         return;
@@ -18832,7 +18838,11 @@ mod baseline_motion;
 use baseline_motion::request_baseline_motion;
 #[path = "ffxi_actor_render/eye_blink.rs"]
 mod eye_blink;
+#[path = "ffxi_actor_render/mouth_talk.rs"]
+mod mouth_talk;
 use eye_blink::{advance_blink, BlinkTimer};
+pub use mouth_talk::feed_event_mouth;
+use mouth_talk::{advance_mouth, MouthTalk};
 #[path = "ffxi_actor_render/native_layers.rs"]
 mod native_layers;
 pub use motion_playback::{MotionLayerSample, MotionPlaybackSample, MotionStageSample};

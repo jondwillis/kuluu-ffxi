@@ -40,6 +40,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
 use crate::cutscene_actor_state::CutsceneActorState;
+use crate::event_other_pcs::EventOtherPcHide;
 use crate::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot};
 use kuluu_render_core::components::{IsSelf, WorldEntity};
 use kuluu_render_core::snapshot::EventLog;
@@ -51,6 +52,8 @@ pub const MIN_LIMIT: u16 = 25;
 pub const MAX_LIMIT: u16 = 50;
 
 /// Ground-plane distance from the local player beyond which an NPC has no body.
+/// The running event's participants keep theirs: Metalworks event 930 draws Salim
+/// 48 yalms from the player.
 pub const NPC_ACTOR_RADIUS: f32 = 35.0;
 
 /// Distance, in yalms, a body middle may sit outside the top plane and still draw.
@@ -256,6 +259,7 @@ struct BudgetInputs<'w> {
     log: Option<Res<'w, EventLog>>,
     cutscene: Option<Res<'w, CutsceneActorState>>,
     scene: Option<Res<'w, kuluu_render_core::snapshot::SceneState>>,
+    event: Option<Res<'w, EventOtherPcHide>>,
 }
 
 #[derive(SystemParam)]
@@ -302,6 +306,7 @@ fn apply_actor_draw_budget(
         log,
         cutscene,
         scene,
+        event,
     } = inputs;
     let scene_map = scene
         .as_deref()
@@ -386,6 +391,9 @@ fn apply_actor_draw_budget(
             };
             entity.kind == EntityKind::Npc
                 && !scene_map
+                && !event
+                    .as_deref()
+                    .is_some_and(|event| event.participates(entity.id))
                 && player.zip(at).is_some_and(|(p, at)| {
                     let flat = (at.translation() - p).with_y(0.0);
                     flat.length_squared() > NPC_ACTOR_RADIUS * NPC_ACTOR_RADIUS
@@ -833,6 +841,35 @@ mod tests {
         scene_state.snapshot.event_scene_zone = Some(540);
         s.app.insert_resource(scene_state);
         assert!(s.settle().is_empty(), "a scene map keeps the body");
+    }
+
+    /// Metalworks event 930 places its participant NPCs about 48 yalms from the
+    /// player.
+    #[test]
+    fn an_event_participant_keeps_its_body_beyond_the_radius() {
+        let mut s = scene(1);
+        s.app.world_mut().spawn((
+            WorldEntity {
+                id: 900,
+                act_index: 900,
+                kind: EntityKind::Pc,
+            },
+            IsSelf,
+            GlobalTransform::IDENTITY,
+        ));
+        s.app.world_mut().entity_mut(s.actors[0]).insert((
+            WorldEntity {
+                id: 1,
+                act_index: 1,
+                kind: EntityKind::Npc,
+            },
+            GlobalTransform::from_translation(Vec3::new(0.0, 0.0, -48.0)),
+        ));
+        s.app
+            .insert_resource(EventOtherPcHide::with_mode(0).with_participant(1));
+        assert!(s.settle().is_empty());
+        s.app.insert_resource(EventOtherPcHide::with_mode(0));
+        assert_eq!(s.settle(), vec![0]);
     }
 
     #[test]
