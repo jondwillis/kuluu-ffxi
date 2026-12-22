@@ -1608,17 +1608,6 @@ fn unstamped_line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(Stri
             // has no height.
             return vec![(BLANK_ROW.to_string(), base)];
         }
-        if l.channel == ChatChannel::Unity && !l.sender.is_empty() {
-            // The braces around the Unity speaker are plain text, not an
-            // auto-translate phrase marker, so they keep the line colour.
-            let prefix = format_chat_line(l.channel, &l.sender, "");
-            return std::iter::once((
-                kuluu_render_ui::ui_font::drawable_text(&prefix).into_owned(),
-                base,
-            ))
-            .chain(drawable_segments(&l.text, base))
-            .collect();
-        }
         return drawable_segments(&formatted, base);
     }
     // The channel's name prefix still belongs in front of the spans; it is
@@ -1673,8 +1662,10 @@ pub fn span_color(kind: ChatSpanKind, base: Color) -> Color {
     }
 }
 
+/// `line` split at its marked auto-translate phrases. Only the two brackets
+/// of a phrase take their own colours; braces a player typed do not.
 pub fn segment_chat_line(line: &str, base: Color) -> Vec<(String, Color)> {
-    use ffxi_proto::autotranslate::{PHRASE_CLOSE, PHRASE_OPEN};
+    use ffxi_proto::autotranslate::{PHRASE_CLOSE, PHRASE_OPEN, SHOWN_CLOSE, SHOWN_OPEN};
     let mut out: Vec<(String, Color)> = ffxi_proto::autotranslate::split_phrases(line)
         .into_iter()
         .flat_map(|span| {
@@ -1685,11 +1676,11 @@ pub fn segment_chat_line(line: &str, base: Color) -> Vec<(String, Color)> {
             let closed = body.ends_with(PHRASE_CLOSE);
             let body = body.strip_suffix(PHRASE_CLOSE).unwrap_or(body);
             let mut segments = vec![
-                (PHRASE_OPEN.to_string(), AUTOTRANSLATE_OPEN_COLOR),
+                (SHOWN_OPEN.to_string(), AUTOTRANSLATE_OPEN_COLOR),
                 (body.to_string(), base),
             ];
             if closed {
-                segments.push((PHRASE_CLOSE.to_string(), AUTOTRANSLATE_CLOSE_COLOR));
+                segments.push((SHOWN_CLOSE.to_string(), AUTOTRANSLATE_CLOSE_COLOR));
             }
             segments
         })
@@ -3889,8 +3880,7 @@ mod tests {
     #[test]
     fn autotranslate_still_splits_inside_a_span() {
         let mut l = drop_line();
-        l.spans[2].text = " on the {Rock Lizard}.".into();
-        l.text = "You find a Lizard Tail on the {Rock Lizard}.".into();
+        l.spans[2].text = " on the \u{E010}Rock Lizard\u{E011}.".into();
         let segs = segment_line(&l);
         assert!(
             segs.iter()
@@ -3997,8 +3987,10 @@ mod tests {
 
     #[test]
     fn auto_translate_colors_only_the_markers_and_preserves_text() {
-        let line = "hello {Looking for Party} {Experience points}";
-        let segments = segment_chat_line(line, theme::TEXT);
+        let line = "hello {x} {Looking for Party} {Experience points}";
+        let marked =
+            "hello {x} \u{E010}Looking for Party\u{E011} \u{E010}Experience points\u{E011}";
+        let segments = segment_chat_line(marked, theme::TEXT);
         assert_eq!(
             segments
                 .iter()
@@ -4025,7 +4017,7 @@ mod tests {
 
     #[test]
     fn segment_unclosed_brace_does_not_lose_tail() {
-        let segs = segment_chat_line("foo {open and never close", theme::TEXT);
+        let segs = segment_chat_line("foo \u{E010}open and never close", theme::TEXT);
         let joined: String = segs.iter().map(|(t, _)| t.as_str()).collect();
         assert!(joined.contains("open and never close"));
         assert!(joined.contains('{'));
@@ -4034,7 +4026,8 @@ mod tests {
     #[test]
     fn heavily_formatted_shout_keeps_every_phrase_and_tail() {
         let line = "{a}{b}{c}{d}{e}{f}{g} tail";
-        let segments = segment_chat_line(line, theme::TEXT);
+        let marked = line.replace('{', "\u{E010}").replace('}', "\u{E011}");
+        let segments = segment_chat_line(&marked, theme::TEXT);
         assert_eq!(
             segments
                 .iter()

@@ -12,11 +12,31 @@ const TAG_LEN: usize = 6;
 // English dictionary, so lookups drop it.
 const LANGUAGE_AGNOSTIC_KEY_MASK: u32 = 0xFFFF_00FF;
 
-/// `decode` wraps a resolved phrase in these; kuluu-render's chat panel colours
-/// spans delimited by them and must import rather than re-type them (no
-/// magic numbers: a wire/format contract lives with its emitter).
-pub const PHRASE_OPEN: char = '{';
-pub const PHRASE_CLOSE: char = '}';
+/// Private-use characters that [`decode_marked`] puts around a phrase, so that
+/// a display sink can tell a phrase from braces a player typed.
+pub const PHRASE_OPEN: char = '\u{E010}';
+pub const PHRASE_CLOSE: char = '\u{E011}';
+
+/// The brackets a reader sees around a phrase.
+pub const SHOWN_OPEN: char = '{';
+pub const SHOWN_CLOSE: char = '}';
+
+/// The bracket a phrase marker shows, or `None` for any other character.
+pub fn shown_bracket(c: char) -> Option<char> {
+    match c {
+        PHRASE_OPEN => Some(SHOWN_OPEN),
+        PHRASE_CLOSE => Some(SHOWN_CLOSE),
+        _ => None,
+    }
+}
+
+/// Marked text with each phrase marker as the bracket it shows.
+pub fn readable(marked: &str) -> String {
+    marked
+        .chars()
+        .map(|c| shown_bracket(c).unwrap_or(c))
+        .collect()
+}
 
 // research/XiPackets/world/server/0x0047/README.md "Additional Information"
 // builds an item's tag from the item id: the type byte says which halves of the
@@ -86,6 +106,12 @@ pub fn decode(bytes: &[u8]) -> String {
 
 /// [`decode`], but resolving item and key-item tags through `names` first.
 pub fn decode_with(bytes: &[u8], names: &impl NameResolver) -> String {
+    readable(&decode_marked(bytes, names))
+}
+
+/// [`decode_with`] for a chat line: each phrase stands between
+/// [`PHRASE_OPEN`] and [`PHRASE_CLOSE`].
+pub fn decode_marked(bytes: &[u8], names: &impl NameResolver) -> String {
     if !bytes.contains(&MARKER) {
         return crate::text::decode(bytes);
     }
@@ -119,20 +145,15 @@ pub fn decode_with(bytes: &[u8], names: &impl NameResolver) -> String {
     out
 }
 
-/// One run of a `decode`-produced string: either plain text or a resolved
-/// autotranslate phrase (the `text` includes its `PHRASE_OPEN`/`PHRASE_CLOSE`
-/// delimiters, as `decode` emitted them).
+/// One run of [`decode_marked`] text: plain text, or a phrase with its markers.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PhraseSpan {
     pub text: String,
     pub is_phrase: bool,
 }
 
-/// Splits a `decode`-produced (or otherwise `PHRASE_OPEN`/`PHRASE_CLOSE`
-/// delimited) string into plain-text and phrase spans, so a UI consumer does
-/// not re-match the delimiter chars itself. An unterminated `PHRASE_OPEN` runs
-/// to the end of the line, mirroring `decode`'s own tolerance for a lone
-/// marker.
+/// Splits [`decode_marked`] text into plain and phrase spans. A phrase without
+/// its closing marker runs to the end of the line.
 pub fn split_phrases(line: &str) -> Vec<PhraseSpan> {
     let mut out = Vec::new();
     let mut buf = String::new();
@@ -199,6 +220,26 @@ mod tests {
     #[test]
     fn passthrough_when_no_marker() {
         assert_eq!(decode(b"hello world"), "hello world");
+    }
+
+    #[test]
+    fn typed_braces_are_not_a_phrase() {
+        let mut bytes = b"{x} ".to_vec();
+        bytes.extend([0xFD, 0x02, 0x02, 0x01, 0x01, 0xFD]);
+        let marked = decode_marked(&bytes, &FrozenNames);
+        assert_eq!(marked, "{x} \u{E010}Nice to meet you.\u{E011}");
+        assert_eq!(readable(&marked), "{x} {Nice to meet you.}");
+        let spans: Vec<_> = split_phrases(&marked)
+            .into_iter()
+            .map(|span| (readable(&span.text), span.is_phrase))
+            .collect();
+        assert_eq!(
+            spans,
+            [
+                ("{x} ".to_string(), false),
+                ("{Nice to meet you.}".to_string(), true)
+            ]
+        );
     }
 
     #[test]
@@ -350,35 +391,5 @@ mod tests {
                 .all(|w| (w[0].0 & LANGUAGE_AGNOSTIC_KEY_MASK)
                     < (w[1].0 & LANGUAGE_AGNOSTIC_KEY_MASK))
         );
-    }
-
-    /// Guard: pins decode()'s PHRASE_OPEN/PHRASE_CLOSE contract against
-    /// split_phrases so a consumer (kuluu-render's chat panel) does not have
-    /// to re-type the delimiter chars itself.
-    #[test]
-    fn split_phrases_finds_exactly_the_decoded_phrase() {
-        let bytes = [b'h', b'i', b' ', 0xFD, 0x02, 0x02, 0x01, 0x01, 0xFD, b'!'];
-        let decoded = decode(&bytes);
-        assert_eq!(decoded, "hi {Nice to meet you.}!");
-
-        let spans = split_phrases(&decoded);
-        assert_eq!(
-            spans,
-            vec![
-                PhraseSpan {
-                    text: "hi ".to_string(),
-                    is_phrase: false,
-                },
-                PhraseSpan {
-                    text: "{Nice to meet you.}".to_string(),
-                    is_phrase: true,
-                },
-                PhraseSpan {
-                    text: "!".to_string(),
-                    is_phrase: false,
-                },
-            ]
-        );
-        assert_eq!(spans.iter().filter(|s| s.is_phrase).count(), 1);
     }
 }

@@ -8343,8 +8343,8 @@ fn chat_packet_resolves_autotranslate_from_the_install() {
         return;
     };
     let expected = match root.profile().name() {
-        "horizonxi-2023" => "{Onion Greataxe} {Zeruhn report}",
-        "retail-2026-09" => "{Mandau} {Zeruhn report}",
+        "horizonxi-2023" => "\u{E010}Onion Greataxe\u{E011} \u{E010}Zeruhn report\u{E011}",
+        "retail-2026-09" => "\u{E010}Mandau\u{E011} \u{E010}Zeruhn report\u{E011}",
         _ => return,
     };
     let names = ffxi_dat::autotranslate_names::InstalledNames::open_from_root(&root);

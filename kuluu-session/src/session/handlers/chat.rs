@@ -156,7 +156,7 @@ pub(super) fn handle(
                 if line.channel == ChatChannel::Tell {
                     let _ = event_tx.send(AgentEvent::TellReceived {
                         from: line.sender.clone(),
-                        text: line.text.clone(),
+                        text: ffxi_proto::autotranslate::readable(&line.text),
                     });
                 }
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
