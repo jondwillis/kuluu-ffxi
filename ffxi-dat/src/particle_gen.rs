@@ -1172,6 +1172,9 @@ pub struct ParticleGeneratorDef {
     pub draw_distance_near: Option<f32>,
     pub draw_distance_far: Option<f32>,
 
+    /// sec3 0x48: a second distance fade, over the same distance as 0x2E.
+    pub draw_distance_band: Option<DrawDistanceBand>,
+
     // sec2 0x32 HazeOffsetInitializer: two floats, of which xim applies only the second,
     // as particle.hazeOffset.x — a draw-time x translate the haze/distortion shader pass
     // offsets the previous-frame transform by (research/xim ParticleInitializers.kt
@@ -1419,6 +1422,31 @@ impl AssociationFollow {
     }
 }
 
+/// The sec3 0x48 updater: the element is invisible below `start`, fades in up to `full`, stays
+/// until `full_end`, and fades out up to `end`
+/// (docs/actor-prop-lantern-paired-observations-implement-1462-w27-20261222.json).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DrawDistanceBand {
+    pub start: f32,
+    pub full: f32,
+    pub full_end: f32,
+    pub end: f32,
+}
+
+impl DrawDistanceBand {
+    pub fn alpha(&self, distance: f32) -> f32 {
+        if distance < self.start || distance >= self.end {
+            0.0
+        } else if distance < self.full {
+            (distance - self.start) / (self.full - self.start)
+        } else if distance <= self.full_end {
+            1.0
+        } else {
+            1.0 - (distance - self.full_end) / (self.end - self.full_end)
+        }
+    }
+}
+
 impl EmitCull {
     pub fn out_of_range(&self, distance: f32, zone_draw_distance: f32) -> bool {
         let max = if self.max_distance == 0.0 {
@@ -1548,6 +1576,7 @@ const SEC3_OPCODE_VELOCITY_DAMPENER: u8 = 0x2C;
 // research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::ElemIdle
 // case 0x2E; research/xim ParticleUpdaters.kt DrawDistanceUpdater.
 pub const SEC3_OPCODE_DRAW_DISTANCE: u8 = 0x2E;
+pub const SEC3_OPCODE_DRAW_DISTANCE_BAND: u8 = 0x48;
 const SEC3_OPCODE_VELOCITY_ROTATION_UPDATER: u8 = 0x2F;
 const SEC3_OPCODE_WEATHER_WEIGHT: u8 = 0x50;
 const SEC3_OPCODE_CHILD_GENERATOR: u8 = 0x33;
@@ -1711,6 +1740,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) screen_flash: Option<ScreenFlash>,
     pub(crate) draw_distance_near: Option<f32>,
     pub(crate) draw_distance_far: Option<f32>,
+    pub(crate) draw_distance_band: Option<DrawDistanceBand>,
     pub(crate) haze_offset: Option<f32>,
     pub(crate) ring: Option<RingSetup>,
     pub(crate) environment_lit: bool,
@@ -1946,6 +1976,7 @@ impl ParticleGeneratorDef {
             screen_flash: s.screen_flash,
             draw_distance_near: s.draw_distance_near,
             draw_distance_far: s.draw_distance_far,
+            draw_distance_band: s.draw_distance_band,
             haze_offset: s.haze_offset,
             ring: s.ring,
             environment_lit: s.environment_lit,
@@ -2812,6 +2843,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut order_key_scale = None;
     let mut draw_distance_near = None;
     let mut draw_distance_far = None;
+    let mut draw_distance_band = None;
     let mut velocity_dampener = None;
     let mut velocity_rotator = None;
     let mut dampening_factor_applier = false;
@@ -2923,6 +2955,16 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 SEC3_OPCODE_DRAW_DISTANCE if payload + 8 <= body.len() => {
                     draw_distance_near = Some(f32_le(body, payload));
                     draw_distance_far = Some(f32_le(body, payload + 4));
+                }
+                // Four distances and a flag word. The flag was 0 in every block observed, so
+                // its meaning is unknown and it is not read.
+                SEC3_OPCODE_DRAW_DISTANCE_BAND if payload + 16 <= body.len() => {
+                    draw_distance_band = Some(DrawDistanceBand {
+                        start: f32_le(body, payload),
+                        full: f32_le(body, payload + 4),
+                        full_end: f32_le(body, payload + 8),
+                        end: f32_le(body, payload + 12),
+                    });
                 }
                 // research/xim ParticleUpdaters.kt ColorTransformModifier: the per-frame
                 // rate on the SEC2_OPCODE_COLOR_TRANSFORM_SETUP transform (particle_sim.rs).
@@ -3367,6 +3409,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             screen_flash,
             draw_distance_near,
             draw_distance_far,
+            draw_distance_band,
             haze_offset,
             ring,
             environment_lit,
@@ -5347,6 +5390,57 @@ mod tests {
             .unwrap();
         assert_eq!(plain.draw_distance_near, None);
         assert_eq!(plain.draw_distance_far, None);
+    }
+
+    #[test]
+    fn draw_distance_band_reads_four_distances() {
+        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let mut body = build(&setup, 1, 1);
+        body.extend_from_slice(&SEC2_TERMINATOR);
+        let sec3_body_index = body.len();
+        body[0x78..0x7C].copy_from_slice(&((sec3_body_index + 0x10) as u32).to_le_bytes());
+        let mut payload = [0u8; 20];
+        let distances = [50.0f32, 70.0, 90.0, 110.0];
+        payload[..16].copy_from_slice(distances.map(f32::to_le_bytes).as_flattened());
+        body.extend_from_slice(&op(SEC3_OPCODE_DRAW_DISTANCE_BAND, 6, &payload));
+        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+        assert_eq!(
+            def.draw_distance_band,
+            Some(DrawDistanceBand {
+                start: 50.0,
+                full: 70.0,
+                full_end: 90.0,
+                end: 110.0,
+            })
+        );
+        assert_eq!(def.draw_distance_near, None);
+
+        let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
+            .unwrap()
+            .unwrap();
+        assert_eq!(plain.draw_distance_band, None);
+    }
+
+    #[test]
+    fn draw_distance_band_ramps_in_holds_and_ramps_out() {
+        let band = DrawDistanceBand {
+            start: 10.0,
+            full: 40.0,
+            full_end: 50.0,
+            end: 70.0,
+        };
+        for (distance, alpha) in [
+            (0.0, 0.0),
+            (10.0, 0.0),
+            (25.0, 0.5),
+            (40.0, 1.0),
+            (50.0, 1.0),
+            (60.0, 0.5),
+            (70.0, 0.0),
+            (200.0, 0.0),
+        ] {
+            assert_eq!(band.alpha(distance), alpha, "distance {distance}");
+        }
     }
 
     // sec2 0x21/0x22/0x23 KeyFrameValueSetup (position.x/y/z) + the section-3 ProgressValueUpdater

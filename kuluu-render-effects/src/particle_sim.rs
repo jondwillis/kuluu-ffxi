@@ -3100,6 +3100,7 @@ pub fn spawn_actor_local_generator(
         FfxiParticleMaterial::for_def(&def, tex, NO_DAT_ORDER, draw_path).with_specular(specular),
     );
     let mesh = meshes.add(empty_mesh());
+    let bounds_half_extent = mmb_bounds_half_extent(draw_path, &def, assets, global);
 
     let entity = commands
         .spawn((
@@ -3135,6 +3136,7 @@ pub fn spawn_actor_local_generator(
     sim.generators.push(LiveGenerator {
         auto_run: true,
         auto_owner: Some((owner, name)),
+        bounds_half_extent,
         def_directory: def_dir,
         orientation: particle_orientation(&def),
         actor_local: true,
@@ -3157,6 +3159,24 @@ pub fn spawn_actor_local_generator(
         )
     });
     Some(entity)
+}
+
+/// The bounding half extents of the MMB a name-keyed lookup bound, or zero for another kind of
+/// mesh.
+fn mmb_bounds_half_extent(
+    draw_path: D3mDrawPath,
+    def: &ParticleGeneratorDef,
+    assets: &ActionAssets,
+    global: Option<&ActionAssets>,
+) -> Vec3 {
+    if !matches!(draw_path, D3mDrawPath::Mmb | D3mDrawPath::MmbUntextured) {
+        return Vec3::ZERO;
+    }
+    assets
+        .mmbs
+        .get(&def.mesh_id)
+        .or_else(|| global.and_then(|g| g.mmbs.get(&def.mesh_id)))
+        .map_or(Vec3::ZERO, |mmb| Vec3::from_array(mmb.bounds_half_extent))
 }
 
 // research/xim EnvironmentManager zone-static Generator: an auto-run particle
@@ -3255,16 +3275,10 @@ fn spawn_zone_generator(
         .id();
 
     let child_factories = resolve_child_factories(&def, assets, global, NO_LOCAL_DIR, images, mats);
-    let bounds_half_extent = match (draw_path, link.map(|l| &l.mesh)) {
-        (D3mDrawPath::Mmb | D3mDrawPath::MmbUntextured, Some(LinkedMesh::Mmb(mmb))) => {
-            Vec3::from_array(mmb.bounds_half_extent)
-        }
-        (D3mDrawPath::Mmb | D3mDrawPath::MmbUntextured, None) => assets
-            .mmbs
-            .get(&def.mesh_id)
-            .or_else(|| global.and_then(|g| g.mmbs.get(&def.mesh_id)))
-            .map_or(Vec3::ZERO, |mmb| Vec3::from_array(mmb.bounds_half_extent)),
-        _ => Vec3::ZERO,
+    let bounds_half_extent = match link.map(|l| &l.mesh) {
+        Some(LinkedMesh::Mmb(mmb)) => Vec3::from_array(mmb.bounds_half_extent),
+        Some(_) => Vec3::ZERO,
+        None => mmb_bounds_half_extent(draw_path, &def, assets, global),
     };
     sim.generators.push(LiveGenerator {
         auto_run: true,
@@ -5722,23 +5736,27 @@ fn quantized(v: f32, quantum: f32) -> i32 {
 // sec3 0x2E DrawDistanceUpdater's per-frame alpha multiplier from camera-to-particle distance;
 // 1.0 for a generator that carries no updater (research/xim ParticleUpdaters.kt
 // DrawDistanceUpdater — the multiplier lands on the element's colour alpha).
-/// The sec3 0x2E fade of one element at `world_pos`. The reference distance is the camera
-/// distance plus the linked resource's bounding radius after the element's scale
-/// (docs/port-water-draw-observations-20261129.json, observations.distance_fade).
+/// The sec3 0x2E and 0x48 fades of one element at `world_pos`. The reference distance is the
+/// camera distance plus the linked resource's bounding radius after the element's scale
+/// (docs/port-water-draw-observations-20261129.json, observations.distance_fade;
+/// docs/actor-prop-lantern-paired-observations-implement-1462-w27-20261222.json).
 fn draw_distance_alpha(
     g: &LiveGenerator,
     draw: &ParticleDraw,
     world_pos: Vec3,
     cam_pos: Vec3,
 ) -> f32 {
-    match (g.def.draw_distance_near, g.def.draw_distance_far) {
-        (Some(near), Some(far)) => crate::particle_sim::rumble_source::distance_falloff(
-            cam_pos.distance(world_pos) + draw_distance_radius(g, draw),
-            near,
-            far,
-        ),
+    let distance = cam_pos.distance(world_pos) + draw_distance_radius(g, draw);
+    let fade = match (g.def.draw_distance_near, g.def.draw_distance_far) {
+        (Some(near), Some(far)) => {
+            crate::particle_sim::rumble_source::distance_falloff(distance, near, far)
+        }
         _ => 1.0,
-    }
+    };
+    fade * g
+        .def
+        .draw_distance_band
+        .map_or(1.0, |band| band.alpha(distance))
 }
 
 /// The bounding-radius term `draw_distance_alpha` adds to the camera distance.
@@ -6771,6 +6789,7 @@ mod tests {
             screen_flash: None,
             draw_distance_near: None,
             draw_distance_far: None,
+            draw_distance_band: None,
             position_x_track: None,
             position_y_track: None,
             position_z_track: None,
@@ -14993,6 +15012,152 @@ mod tests {
             element.distance(expected) < FRAME_TOLERANCE,
             "element {element:?} must sit at {expected:?}, as a routine-started one does"
         );
+    }
+
+    // The held prop pair's far camera, in DAT coordinates, and its recorded element draws
+    // (docs/actor-prop-lantern-paired-observations-implement-1462-w27-20261222.json): each
+    // generator's element draws at the reference alpha byte, where Kuluu drew `unfaded`.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn real_dat_held_prop_fades_match_the_reference_alpha_bytes() {
+        use bevy::ecs::system::RunSystemOnce;
+        const FAR_CAMERA: Vec3 = Vec3::new(-227.0, 27.6, 111.0);
+        const NEAR_CAMERA: Vec3 = Vec3::new(-218.0, 27.45, 111.0);
+        const BYTE_TOLERANCE: f32 = 1.5;
+        let cases: [(u32, &[u8; 4], Vec3, Vec3, [f32; 3], f32, f32); 9] = [
+            (
+                2583,
+                b"alff",
+                FAR_CAMERA,
+                Vec3::new(-197.46, 22.44, 116.21),
+                [9.737; 3],
+                36.0,
+                10.0,
+            ),
+            (
+                2585,
+                b"alf1",
+                FAR_CAMERA,
+                Vec3::new(-191.0, 22.13, 113.39),
+                [10.0; 3],
+                14.0,
+                6.0,
+            ),
+            (
+                2585,
+                b"alf4",
+                FAR_CAMERA,
+                Vec3::new(-194.89, 22.13, 122.8),
+                [10.0; 3],
+                14.0,
+                4.0,
+            ),
+            (
+                2586,
+                b"sub1",
+                FAR_CAMERA,
+                Vec3::new(-197.46, 24.44, 116.21),
+                [4.316; 3],
+                29.0,
+                9.0,
+            ),
+            (
+                2595,
+                b"reg1",
+                FAR_CAMERA,
+                Vec3::new(-197.46, 27.03, 116.21),
+                [10.189; 3],
+                98.0,
+                83.0,
+            ),
+            (
+                2585,
+                b"af01",
+                FAR_CAMERA,
+                Vec3::new(-187.14, 21.63, 111.77),
+                [2.0; 3],
+                121.0,
+                32.0,
+            ),
+            (
+                2585,
+                b"af05",
+                FAR_CAMERA,
+                Vec3::new(-189.46, 25.13, 119.51),
+                [1.3, 1.3, 1.0],
+                121.0,
+                43.0,
+            ),
+            (
+                2586,
+                b"sub3",
+                FAR_CAMERA,
+                Vec3::new(-197.29, 24.65, 117.42),
+                [1.295; 3],
+                124.0,
+                20.0,
+            ),
+            (
+                2585,
+                b"alf1",
+                NEAR_CAMERA,
+                Vec3::new(-207.54, 22.68, 108.18),
+                [10.0; 3],
+                14.0,
+                0.0,
+            ),
+        ];
+        for (file_id, name, camera, world, scale, unfaded, reference) in cases {
+            let Some(assets) = retail_assets(file_id) else {
+                return;
+            };
+            let d = *assets.particle_defs.get(name).expect("shipped generator");
+            let mut app = particle_app();
+            let actor = app.world_mut().spawn(Transform::IDENTITY).id();
+            app.world_mut()
+                .run_system_once(
+                    move |mut meshes: ResMut<Assets<Mesh>>,
+                          mut mats: ResMut<Assets<FfxiParticleMaterial>>,
+                          mut images: ResMut<Assets<Image>>,
+                          mut sim: ResMut<ParticleSimulator>,
+                          mut commands: Commands| {
+                        spawn_actor_local_generator(
+                            ActorGenerator {
+                                name: *name,
+                                def: d,
+                                def_dir: NO_LOCAL_DIR,
+                                assets: &assets,
+                                global: None,
+                                actor_root: actor,
+                                owner: actor,
+                                attach_frame: false,
+                            },
+                            &mut meshes,
+                            &mut mats,
+                            &mut images,
+                            &mut sim,
+                            &mut commands,
+                        );
+                    },
+                )
+                .unwrap();
+            let mut sim = app.world_mut().resource_mut::<ParticleSimulator>();
+            let clock = sim.clock;
+            let g = &mut sim.generators[0];
+            advance_generator(g, 1.0);
+            let mut draw = particle_draw(g, &g.particles[0], &clock);
+            draw.scale = Vec2::new(scale[0], scale[1]);
+            // The recorded depth scale replaces the one the element would derive.
+            g.bounds_half_extent.z *=
+                scale[2] / depth_scale(g, is_axial_camera_billboard(g), &draw);
+            let alpha = unfaded * draw_distance_alpha(g, &draw, world, camera);
+            assert!(
+                (alpha - reference).abs() <= BYTE_TOLERANCE,
+                "{} {}: drew {alpha}, reference {reference}",
+                file_id,
+                String::from_utf8_lossy(name),
+            );
+        }
     }
 
     // A caller that places the mesh entity itself (the water ripple ring) keeps the setup
