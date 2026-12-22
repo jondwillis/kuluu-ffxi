@@ -1077,6 +1077,21 @@ impl ActiveSchedulers {
             .any(|r| r.instance == instance && r.fitted_motion)
     }
 
+    /// The stage id of the first Motion stage routine instance `instance` can play, skipping
+    /// stages its branches have ruled out.
+    pub fn first_motion_id(&self, instance: u64) -> Option<[u8; 4]> {
+        let routine = self.routines.iter().find(|r| r.instance == instance)?;
+        routine
+            .stages
+            .iter()
+            .enumerate()
+            .find(|(index, t)| {
+                t.stage.kind == StageKind::Motion
+                    && routine.branches.stage_admitted(*index) != Some(false)
+            })
+            .map(|(_, t)| t.stage.id)
+    }
+
     /// Whether the stage at `slot` is the last Motion stage routine instance `instance` will
     /// play: no later Motion stage remains that its branches have not ruled out.
     pub fn plays_final_motion(&self, instance: u64, slot: usize) -> bool {

@@ -75,12 +75,12 @@ Text entry numbers are d_msg records in ROM/165/70.DAT. The "LSB trigger" column
 | 215 | 3215 | 2 | 25 | Expansion pack area not installed. | Synthetic provider (S10/S11, 2026-12-04) | Title menu from select; login exits |
 | 305 | 3305 | 2 | 31 | Unable to connect to world server. / Specified operation failed. | Generic select or zone failure | Title menu (inferred; select path not traced) |
 | 308 | 3308 | 2 | 34 | Could not connect to world server. / Please check this title's news for announcements. | World unavailable | Title menu (inferred; select path not traced) |
-| 313 | 3313 | 2 | 39 (name buffer) | The character name you entered is unavailable. / Please choose another name. | Name taken | Creation stage |
+| 313 | 3313 | 2 | 39 (name buffer) | Observed 2026-12-21 (implement-3471-w236, artifacts/implement-3471-w236/a07b3_ref.png): "That name is taken. Choose a different one." The table entry reads other wording. | Name taken | Creation stage, name kept (observed) |
 | 314 | 3314 | 2 | 40 | Failed to register with name server. | Name registration failure | Creation stage |
 | 316 | 3316 | 2 | 42 | Incorrect Gold World Pass. | Creation refused (observed) | Creation stage (observed) |
 | 317 | 3317 | 2 | 43 | Gold World Pass expired. | Pass expired | Creation stage |
 | 321 | 3321 | 2 | 47 | Character's parameters are incorrect. | Bad creation parameters | Creation stage |
-| 322 | 3322 | 2 | 48 (name buffer) | The character name you entered is unavailable. / Please choose another name. | Name refused | Creation stage (observed) |
+| 322 | 3322 | 2 | 48 (name buffer) | "That name is taken. Choose a different one." (same box as 3313) | Name refused | Creation stage (observed) |
 | (none in LSB list) | 3327 | 2 | 52 | Unable to create a character on the specified world server. / Server population limit reached. | World population limit | Creation stage |
 | 331 | 3331 | 2 | 55 | The game's data has been updated. / Please return to the PlayOnline FINAL FANTASY XI / top page and download the latest version. | Version lock (see below) | Title menu |
 | 332 | 3332 | 2 | 56 | Could not connect to lobby server. / Please check this title's news for announcements. | Maintenance with an empty roster | Title menu |

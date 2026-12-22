@@ -700,12 +700,13 @@ pub(super) fn poll_char_create_system(
                 slot.handle = Some(handle);
                 slot.auth = Some(auth);
             }
-            err.0 = format!(
-                "Error code: FFXI-{:04}\n{refusal}",
-                refusal.ffxi_error_number()
-            );
+            notice.0 = Some(super::lobby_dialog::PendingLobbyNotice::name_refused(
+                dat.as_deref(),
+                refusal.code,
+            ));
+            err.0.clear();
             commands.remove_resource::<CharCreateInFlightChan>();
-            next_state.set(LauncherState::CharCreateError);
+            next_state.set(LauncherState::LobbyNotice);
         }
         Ok(Ok(CharCreateOk::Created {
             handle,

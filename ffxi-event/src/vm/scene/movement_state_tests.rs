@@ -805,3 +805,59 @@ fn a_look_and_talk_start_turns_the_body_but_a_lookat_sub_0_talk_start_does_not()
         .iter()
         .any(|cue| matches!(cue, EventCue::ActorLookAt { .. })));
 }
+
+// Amaura's cs 955 walk request (zone 230, entry at script offset 752): 0x59 case 4 on the event
+// entity with value-table entry 30 (11), then the walk. Her root task stays parked at 629, so the
+// 0x32 that follows it never runs; the walk carries 1.1 yalm/s, not the 5.0 default
+// (docs/cs955-amaura-speed-source-20261221.json).
+#[test]
+fn entity_speed_case_4_on_the_event_entity_sets_its_walk_speed() {
+    const AMAURA: u32 = 0x010E_601F;
+    let mut data = vec![0x59, 0x04, 0xf8, 0xff, 0xff, 0x7f, 0x1e, 0x80];
+    data.extend([
+        OP_MOVE,
+        0,
+        0x27,
+        0x80,
+        0x28,
+        0x80,
+        0x1d,
+        0x80,
+        OP_YIELD_FOREVER,
+    ]);
+    let mut references = vec![0; 41];
+    references[30] = 11;
+    references[39] = 1000;
+    references[40] = 2000;
+    let mut vm = controller(block(AMAURA, data, vec![0], references), vec![]);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    let speeds: Vec<i32> = vm
+        .take_cues()
+        .iter()
+        .filter_map(|cue| match cue {
+            EventCue::ActorMove { speed, .. } => Some(*speed),
+            _ => None,
+        })
+        .collect();
+    assert!(!speeds.is_empty(), "the walk must start");
+    assert!(
+        speeds.iter().all(|&speed| speed == 11),
+        "the walk carries the case 4 speed: {speeds:?}"
+    );
+}
+
+// Case 4 writes the named actor's context, so another actor's later walk carries the speed.
+#[test]
+fn entity_speed_case_4_sets_another_actor_speed() {
+    let mut root = vec![0x59, 0x04];
+    root.extend(OTHER.to_le_bytes());
+    root.extend([1, 0x80, OP_YIELD_FOREVER]);
+    let other = block(OTHER, move_program(0), vec![0, 0], vec![0, 10000, 0]);
+    let mut vm = controller(block(ACTOR, root, vec![0], vec![0, 30, 0]), vec![other]);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert!(vm.push_request(OTHER, 8, 1));
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert!(vm.take_cues().iter().any(|cue| matches!(cue,
+        EventCue::ActorMove { actor, speed: 30, .. } if *actor == ActorLookup(OTHER)
+    )));
+}

@@ -409,8 +409,10 @@ pub(super) fn handle_click_system() {}
 #[derive(Component)]
 pub(super) struct DeleteConfirmRoot;
 
-/// Seconds the deletion countdown starts from. A reference frame caught
-/// 25 seconds about 4 s after the start, so the countdown starts near 30 s.
+/// Seconds the deletion countdown starts from. The reference (pin 4cb22de,
+/// baseline) drew "deleted in 30 seconds" 0.6 s after Enter on Delete with
+/// the hold key down, and 13 seconds at 17.7 s, so it starts at 30 and
+/// falls one second at a time.
 pub(super) const DELETE_COUNTDOWN_SECS: f64 = 30.0;
 
 /// The reference's three delete steps: a Yes/No question, a Delete/Cancel

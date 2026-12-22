@@ -37,6 +37,12 @@ const TIME_OUT_CODE: u16 = 113;
 /// that formats the code line, "Error code: FFXI-%04d".
 const FFXI_ERROR_CODE_LINE: u16 = 1;
 
+/// The sentence the reference box shows for a refused creation name, codes
+/// 313 and 322. Observed on the shared server (pin 4cb22de, game 30261102_0):
+/// the box reads "Error code: FFXI-3313" over this line, though the error
+/// table entries for those two codes hold other wording.
+const NAME_TAKEN_SENTENCE: &str = "That name is taken. Choose a different one.";
+
 /// Error table entry that holds a code's sentence. This is the recorded
 /// number-to-entry layout of the reference table
 /// (docs/login-refusal-research-20261202.md); the sentences stay in the DAT.
@@ -108,9 +114,12 @@ impl RefusalNotice {
             .filter(|line| line.contains("%04d"))
             .map(|line| line.replace("%04d", &format!("{number:04}")))
             .unwrap_or_else(|| format!("Error code: FFXI-{number:04}"));
-        let sentence = sentence_entry(self.code.unwrap_or(TIME_OUT_CODE))
-            .and_then(entry)
-            .map(str::to_owned);
+        let sentence = match self.code {
+            Some(313 | 322) => Some(NAME_TAKEN_SENTENCE.to_owned()),
+            _ => sentence_entry(self.code.unwrap_or(TIME_OUT_CODE))
+                .and_then(entry)
+                .map(str::to_owned),
+        };
         (heading, sentence)
     }
 
@@ -152,6 +161,18 @@ mod tests {
         let (heading, sentence) = notice(RefusalPath::Select, 208).box_text(Some(&table()));
         assert_eq!(heading, "code line 3208");
         assert_eq!(sentence.as_deref(), Some("entry 22"));
+    }
+
+    #[test]
+    fn a_refused_name_reads_the_observed_taken_sentence() {
+        let (heading, sentence) = notice(RefusalPath::Select, 313).box_text(Some(&table()));
+        assert_eq!(heading, "code line 3313");
+        assert_eq!(
+            sentence.as_deref(),
+            Some("That name is taken. Choose a different one.")
+        );
+        let (_, local) = notice(RefusalPath::Select, 322).box_text(None);
+        assert_eq!(local, sentence);
     }
 
     #[test]

@@ -264,6 +264,16 @@ class Transitions(unittest.TestCase):
         self.assertEqual([e["restart"] for e in events if e["event"] == "start"], [False, True, True])
         self.assertEqual([e["seen_at_start"] for e in events if e["event"] == "start"], [True, False, False])
 
+    def test_an_unlimited_loop_wrap_is_a_loop_not_a_restart(self):
+        def sample(f, x):
+            smp = kuluu_sample(f, "tl10", x, 0)
+            smp["actors"][0]["layers"][0]["extent"] = 21.0
+            return smp
+        frames = [(0, 18.5), (1, 19.5), (2, 20.5), (3, 1.0), (4, 2.0), (5, 3.0), (6, 4.0), (7, 10.0), (8, 0.5)]
+        events = mt.transitions([sample(f, x) for f, x in frames])
+        self.assertEqual([(e["event"], e["frame"], e["restart"] if e["event"] == "start" else e.get("wrap"))
+                          for e in events], [("start", 0, False), ("loop", 3, True), ("start", 8, True)])
+
 
 class Transport(unittest.TestCase):
     def test_reference_read_over_control_port(self):
