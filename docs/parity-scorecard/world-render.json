@@ -1304,12 +1304,10 @@
   {
    "family": "world-render",
    "scenario": "??? marker model 2423 at status 2 and status 7: hidden and not selectable (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.46.2",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json temenos-marker-gate (reference half); docs/trial-goldens/temenos-marker-gate-targetnpc-fk50-46-2.json; Kuluu main 20c10a67e, local slot 3, synthetic provider, not LSB-produced behaviour, frames artifacts/implement-b978-w40/m/sheet_marker.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 20c10a67e (implement-b978-w40): the sparkle is hidden at status 2, 3 and 7, and status 2 and 3 are unselectable by Tab and /targetnpc, matching the reference. At status 7 Tab and /targetnpc still select ??? (16929269) with no sparkle drawn; the reference selects the Temenos Furnace. Owner: Entity::is_targetable in kuluu-snapshot does not exclude marker_gated()."
+   "evidence": "Paired 2026-12-22 (implement-b978-w40): Kuluu 28a15b787 and reference (november), local slot 4, synthetic provider, not LSB-produced behaviour, !pos 587.5 0.5 64 37; artifacts/implement-b978-w40/live29/marker_sheet.png; docs/trial-goldens/temenos-marker-gate-targetnpc-fk50-46-2.json match at status 2, 3 and 7",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -2133,12 +2131,10 @@
   {
    "family": "world-render",
    "scenario": "Temenos ??? marker model 2423 with status 2, 3 and 7: sparkle hidden and not targetable (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.46.2",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json temenos-marker-gate (reference half); docs/trial-goldens/temenos-marker-gate-targetnpc-fk50-46-2.json; Kuluu main 20c10a67e, local slot 3, synthetic provider, not LSB-produced behaviour, frames artifacts/implement-b978-w40/m/sheet_marker.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 20c10a67e (implement-b978-w40): the sparkle is hidden at status 2, 3 and 7, and status 2 and 3 are unselectable by Tab and /targetnpc, matching the reference. At status 7 Tab and /targetnpc still select ??? (16929269) with no sparkle drawn; the reference selects the Temenos Furnace. Owner: Entity::is_targetable in kuluu-snapshot does not exclude marker_gated()."
+   "evidence": "Paired 2026-12-22 (implement-b978-w40): Kuluu 28a15b787 and reference (november), local slot 4, synthetic provider, not LSB-produced behaviour, !pos 587.5 0.5 64 37; artifacts/implement-b978-w40/live29/marker_sheet.png; docs/trial-goldens/temenos-marker-gate-targetnpc-fk50-46-2.json match at status 2, 3 and 7",
+   "identity": "november"
   },
   {
    "family": "world-render",
