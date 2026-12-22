@@ -4,18 +4,6 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
-   "scenario": "Monster family huf (model 229) (group 90): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
-   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 10.7 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (10.7, 'idl0')].",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
    "scenario": "Monster family huf (model 229) (group 90): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 229, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -10358,11 +10346,11 @@
   {
    "family": "world-render",
    "scenario": "Spell cast hit phase on the target: Bio",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.133",
-   "evidence": "docs/spell-cast-residual-survey-131d-w547-20261209.json case bio2; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu target/debug/kuluu sha256 3d9825f2 (built 2026-12-09 15:10) baseline menus, --fps-cap 60, camera yaw -0.9 pitch 0.3 on the target; chars Surveyref/Surveynat RDM99/WHM49, West Ronfaure 100, ephemeral local slot 2, unkillable synmob 2 yalms away, 2026-12-09; aligned bursts from scripts/cast_capture.py under build/survey-131d-w547/",
+   "evidence": "docs/effects-haze-nest-bio-paired-implement-b978-w33-20261222.json",
    "reason_class": "needs-fix",
-   "reason": "Caster phase matches. At +3.4 to +3.9 s the reference shows a large pink-white glow around caster and target; Kuluu shows two small yellow-white sparks. Poison particles follow on both.",
+   "reason": "Re-trial 2026-12-22: one reference cast seen by both clients with the same camera and the target in view. bo00, vib0, sh00 and pp00 start and end within 0.25 s with equal counts, and send-aligned frames agree (caster pink-white glow, green motes, target tint). The earlier difference came from unequal camera framing.",
    "identity": "november"
   },
   {
