@@ -679,6 +679,15 @@ async fn run_char_create(
 #[derive(Component)]
 pub(super) struct CharCreateStatusText;
 
+/// Seconds the name-check line shows at least, so a fast server still
+/// draws the box before its answer (the reference draws it before the
+/// refusal box).
+const CHECK_HOLD_SECS: f64 = 0.6;
+
+/// When the creation request went out; the answer waits `CHECK_HOLD_SECS`.
+#[derive(Resource)]
+pub(super) struct CharCreateCheckStart(f64);
+
 /// Seconds the "Acquiring character list." line shows after the server
 /// accepts a new character, before the roster is fetched again.
 const ACQUIRE_HOLD_SECS: f64 = 0.6;
@@ -695,6 +704,7 @@ pub(super) fn poll_char_create_system(
     mut commands: Commands,
     mut chan: ResMut<CharCreateInFlightChan>,
     acquiring: Option<Res<CharCreateAcquiring>>,
+    check_start: Option<Res<CharCreateCheckStart>>,
     time: Res<Time<Real>>,
     mut status: Query<&mut Text, With<CharCreateStatusText>>,
     mut next_state: ResMut<NextState<LauncherState>>,
@@ -724,6 +734,9 @@ pub(super) fn poll_char_create_system(
         err.0.clear();
         commands.remove_resource::<CharCreateInFlightChan>();
         next_state.set(LauncherState::AuthInFlight);
+        return;
+    }
+    if check_start.is_some_and(|start| time.elapsed_secs_f64() < start.0 + CHECK_HOLD_SECS) {
         return;
     }
     match chan.rx.try_recv() {
@@ -788,8 +801,10 @@ pub(super) fn poll_char_create_system(
 
 pub(super) fn spawn_char_create_ui(
     mut commands: Commands,
+    time: Res<Time<Real>>,
     dat: Option<Res<crate::view_native::DatRootRes>>,
 ) {
+    commands.insert_resource(CharCreateCheckStart(time.elapsed_secs_f64()));
     let progress = super::lobby_dialog::lobby_text(
         dat.as_deref(),
         ffxi_dat::xistring::lobby_text::CHECKING_NAME_AND_PASS,
@@ -1291,6 +1306,31 @@ mod char_create_hold_tests {
         assert_eq!(
             notice.as_ref().and_then(|n| n.enter.as_deref()),
             Some("Holdname")
+        );
+    }
+
+    #[test]
+    fn a_fast_refusal_still_shows_the_name_check_line_first() {
+        let (tx, rx) = oneshot::channel();
+        drop(tx);
+        let mut app = app_with_hold(1.0e9);
+        app.world_mut().remove_resource::<CharCreateAcquiring>();
+        app.insert_resource(CharCreateInFlightChan { rx });
+        app.insert_resource(CharCreateCheckStart(0.0));
+        app.update();
+        assert_eq!(
+            *app.world().resource::<State<LauncherState>>().get(),
+            LauncherState::CharCreateInFlight,
+            "the answer waits while the check line shows"
+        );
+        app.world_mut()
+            .resource_mut::<Time<Real>>()
+            .advance_by(std::time::Duration::from_secs(1));
+        app.update();
+        app.update();
+        assert_eq!(
+            *app.world().resource::<State<LauncherState>>().get(),
+            LauncherState::CharCreateError
         );
     }
 }
