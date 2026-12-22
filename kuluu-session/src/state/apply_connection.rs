@@ -1353,7 +1353,8 @@ fn linkshell_message_log_mode(slot: u8) -> u8 {
 }
 
 /// The two linkshell message lines: the header with the equipped slot, shell
-/// name and poster, then the message with its post time in local time.
+/// name and poster, then the message, two spaces in, with its post time in
+/// local time.
 fn linkshell_message_lines(message: &ffxi_proto::decode::LinkshellMessage) -> [String; 2] {
     use chrono::{Datelike, TimeZone, Timelike};
     let when = chrono::Local
@@ -1379,6 +1380,6 @@ fn linkshell_message_lines(message: &ffxi_proto::decode::LinkshellMessage) -> [S
             message.shell.as_deref().unwrap_or_default(),
             message.poster
         ),
-        format!("{}{}", message.message, stamp),
+        format!("  {}{}", message.message, stamp),
     ]
 }

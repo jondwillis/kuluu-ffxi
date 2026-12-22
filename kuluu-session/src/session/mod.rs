@@ -1344,13 +1344,10 @@ fn handle_sub_packet(
     use ffxi_proto::map::s2c;
     chat_receipts.observe(self_char_id, sub.opcode, sub.data, event_tx);
     blue_magic_receipts.observe(sub.opcode, sub.data, event_tx);
-    // The reference asks for the message of every shell the server reports
-    // equipped (s2c 0x0E0 with a nonzero item index), at zone-in and on equip.
     if sub.opcode == ffxi_proto::self_chat::LINKSHELL_SLOT_OPCODE {
         if let Ok(slot) = ffxi_proto::self_chat::LinkshellSlot::decode(sub.data) {
-            let request = (slot.index, slot.slot == 2);
-            if slot.index != 0 && !pending_linkshell_requests.contains(&request) {
-                pending_linkshell_requests.push(request);
+            if chat_receipts.shell_message_due(&slot) {
+                pending_linkshell_requests.push((slot.index, slot.slot == 2));
             }
         }
     }

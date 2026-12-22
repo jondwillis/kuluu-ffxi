@@ -656,6 +656,13 @@ fn actor_toward_light(area: Option<&ffxi_dat::weather::WeatherRecord>, zone_ligh
     .unwrap_or(Vec3::Y)
 }
 
+/// The reference drew no ground shadow under the Moogle of a Mog House, and one under every
+/// Moogle seen outdoors (docs/chat-moogle-macro-paired-observations-20261222.json). Other
+/// characters inside a Mog House were not observed and keep theirs.
+fn no_shadow_in_mog_house(actor: &WorldEntity) -> bool {
+    actor.kind == kuluu_snapshot::EntityKind::Npc
+}
+
 #[allow(clippy::too_many_arguments)]
 fn update_character_shadows(
     mut commands: Commands,
@@ -664,7 +671,8 @@ fn update_character_shadows(
         Option<Res<kuluu_render_core::graphics_settings::GraphicsSettings>>,
         Option<Res<kuluu_render_gfx::graphics::enhanced::EnhancedGraphicsOwners>>,
     ),
-    (geom, weather, clock, mut ground_memo): (
+    (scene, geom, weather, clock, mut ground_memo): (
+        Option<Res<kuluu_render_core::snapshot::SceneState>>,
         Option<Res<MzbCollisionGeometry>>,
         Option<Res<ZoneWeather>>,
         Option<Res<kuluu_render_core::vana_time::VanaClock>>,
@@ -689,6 +697,7 @@ fn update_character_shadows(
             Option<&ActorVisibility>,
             Option<&ShadowCaster>,
             Option<&FfxiRenderRoot>,
+            Option<&WorldEntity>,
         ),
         Or<(DrawnActor, With<RosterShadow>)>,
     >,
@@ -735,6 +744,8 @@ fn update_character_shadows(
         (kuluu_render_gfx::sun_moon::vana_sky_from_clock(&clock).hour * MINUTES_PER_HOUR) as u32
     });
 
+    let in_mog_house = scene.is_some_and(|scene| scene.snapshot.self_in_mog_house());
+
     // World bounds of each actor's drawn meshes.
     let mut bounds: HashMap<Entity, (Vec3, Vec3)> = HashMap::new();
     for (mesh, aabb, transform, shown) in &actor_meshes {
@@ -762,9 +773,22 @@ fn update_character_shadows(
     let mut silhouette = ShadowMeshData::default();
     let mut silhouette_view = None;
     let mut coverage_gain = 1.0;
-    for (entity, transform, shown, is_self, roster, shadow_light, visibility, caster, root) in
-        &mut actors
+    for (
+        entity,
+        transform,
+        shown,
+        is_self,
+        roster,
+        shadow_light,
+        visibility,
+        caster,
+        root,
+        world_entity,
+    ) in &mut actors
     {
+        if in_mog_house && world_entity.is_some_and(no_shadow_in_mog_house) {
+            continue;
+        }
         // An actor whose body draws nothing casts nothing.
         let Some(&(mut min, mut max)) = bounds.get(&entity) else {
             continue;
@@ -1196,6 +1220,18 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn only_a_mog_house_npc_loses_its_ground_shadow() {
+        use kuluu_snapshot::EntityKind;
+        let actor = |kind| WorldEntity {
+            id: 1,
+            act_index: 1,
+            kind,
+        };
+        assert!(no_shadow_in_mog_house(&actor(EntityKind::Npc)));
+        assert!(!no_shadow_in_mog_house(&actor(EntityKind::Pc)));
     }
 
     #[test]
