@@ -3649,6 +3649,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ZoneLineRefused { .. } => (),
         AgentEvent::SetFps { .. } => (),
         AgentEvent::TellReceived { .. } => (),
+        AgentEvent::PartyCallCue { .. } => (),
         AgentEvent::Reconnected { .. } => (),
         AgentEvent::SceneSummary { .. } => (),
         AgentEvent::InventoryUpdated { .. } => (),

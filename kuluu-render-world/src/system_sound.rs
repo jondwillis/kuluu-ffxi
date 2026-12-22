@@ -1,6 +1,10 @@
 //! Menu and system sounds, and the [`AudioPlugins`] group that composes every sound feature.
 //! The menu cues read [`kuluu_render_ui::input_mode::InputMode`], so they sit above the audio player.
 
+mod party_call;
+
+pub use party_call::ChatCallAudioPlugin;
+
 use bevy::prelude::*;
 
 use kuluu_render_core::audio_state::{SfxEvent, SystemSfxTable};
@@ -164,6 +168,7 @@ impl PluginGroup for AudioPlugins {
             .add(footstep::FootstepSoundPlugin)
             .add(ZoneAmbiencePlugin)
             .add(weapon_draw::WeaponDrawSoundPlugin)
+            .add(ChatCallAudioPlugin)
     }
 }
 
