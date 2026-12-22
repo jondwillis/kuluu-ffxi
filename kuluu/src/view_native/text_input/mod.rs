@@ -3566,6 +3566,7 @@ mod chat_window_tests {
 
     #[test]
     fn link_rows_choose_their_actions_and_inert_rows_choose_none() {
+        use ffxi_proto::assist_channel::AssistModeration;
         use kuluu_render::input_mode::LinkAction;
         let bindings = kuluu_render::keybinds::presets::compact1();
         let mut scene = SceneState::default();
@@ -3582,9 +3583,9 @@ mod chat_window_tests {
             (3, None),
             (4, Some(LinkAction::Search)),
             (5, Some(LinkAction::Target)),
-            (6, None),
-            (7, None),
-            (8, None),
+            (6, Some(LinkAction::Moderate(AssistModeration::Warn))),
+            (7, Some(LinkAction::Moderate(AssistModeration::ThumbsUp))),
+            (8, Some(LinkAction::Moderate(AssistModeration::Mute))),
         ];
         for (row, want) in cases {
             let mut state = PassiveCursorState {
