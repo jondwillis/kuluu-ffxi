@@ -23,8 +23,8 @@
    "scenario": "Synthesis: OK with a valid recipe, result and skill lines",
    "status": "matched",
    "bead": "kuluu-next-zdd.23.5.2",
-   "evidence": "artifacts/implement-3471-w235/sheet1_ref.png artifacts/implement-3471-w235/sheet1_kuluu.png artifacts/implement-3471-w235/sheet2_ref.png artifacts/implement-3471-w235/sheet2_kuluu.png; Kuluu build 5e75df7f0",
-   "reason": "Paired Carve trial (Wind crystal + arrowwood log): both clients show kneel, ring, burst, stand and the same mode-121 result line plus observer line, same order. Skill-up line not forced at skill 20 and 250; its case and colour was fixed in ynvc.",
+   "evidence": "artifacts/implement-3471-w235/hq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_kuluu.png artifacts/implement-3471-w235/dense_fire_sheet_ref.png artifacts/implement-3471-w235/dense_fire_sheet_kuluu.png artifacts/implement-3471-w235/fire_chat.txt; Kuluu build 5e75df7f0",
+   "reason": "Paired runs: both clients print the skill-up line (mode 129, 'skill rises 0.1 points.') and the result line, skill line before result in both; failure path prints 'Synthesis failed. You lost the crystal you were using.' on both. Fire/Wind both paired.",
    "identity": "november"
   },
   {
@@ -280,11 +280,12 @@
   {
    "family": "craft",
    "scenario": "Synthesis: HQ result line and HQ flash",
-   "status": "matched",
-   "bead": "kuluu-next-zdd.23.5.2",
-   "evidence": "artifacts/implement-3471-w235/sheet1_ref.png artifacts/implement-3471-w235/sheet1_kuluu.png artifacts/implement-3471-w235/sheet2_ref.png artifacts/implement-3471-w235/sheet2_kuluu.png; Kuluu build 5e75df7f0",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.5.17",
+   "evidence": "artifacts/implement-3471-w235/hq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_kuluu.png artifacts/implement-3471-w235/dense_fire_sheet_ref.png artifacts/implement-3471-w235/dense_fire_sheet_kuluu.png artifacts/implement-3471-w235/fire_chat.txt; Kuluu build 5e75df7f0",
    "identity": "november",
-   "reason": "Paired HQ1 run: both print 'You synthesized 2 pieces of arrowwood lumber.' with observer line; both draw the large green end burst. NQ run end burst looks the same in both. Reference HQ flash is not separable from the burst in 4-frame spacing."
+   "reason": "HQ result line pairs. The reference HQ1 end burst (edxx) is a white spiral flash then a wider burst with a full-screen green wash, unlike its NQ burst. Kuluu NQ matches the reference NQ, but a Kuluu HQ end burst was not captured at density (host load held capture to 6-10 fps; repeat Kuluu runs were refused).",
+   "reason_class": "undecided"
   },
   {
    "family": "craft",
@@ -298,11 +299,12 @@
   {
    "family": "craft",
    "scenario": "Synthesis animation: crystal colour by element and observer view",
-   "status": "matched",
-   "bead": "kuluu-next-zdd.23.5.2",
-   "evidence": "artifacts/implement-3471-w235/sheet1_ref.png artifacts/implement-3471-w235/sheet1_kuluu.png artifacts/implement-3471-w235/sheet2_ref.png artifacts/implement-3471-w235/sheet2_kuluu.png; Kuluu build 5e75df7f0",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.5.17",
+   "evidence": "artifacts/implement-3471-w235/hq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_kuluu.png artifacts/implement-3471-w235/dense_fire_sheet_ref.png artifacts/implement-3471-w235/dense_fire_sheet_kuluu.png artifacts/implement-3471-w235/fire_chat.txt; Kuluu build 5e75df7f0",
    "identity": "november",
-   "reason": "Wind crystal: green effect on both clients; each client sees the other's kneel and effect plus observer line. Other elements not retried here (Fire/Wind difference seen in w227 evidence)."
+   "reason": "Fire crafter view pairs (orange burst on both clients, Wind green on both). Observer view per element not separated: both characters stood at one spot. Follow-up pairs a Fire observer view.",
+   "reason_class": "undecided"
   },
   {
    "family": "craft",
