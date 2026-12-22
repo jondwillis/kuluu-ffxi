@@ -26,6 +26,7 @@ Verbs (--side ref|kuluu|both, default both):
   compare --path P...  diff state paths across both sides; P, REF_PATH=KULUU_PATH, or a JSON spec
   preflight            first step of a paired trial: print zone, camera focal, Vana hour, weekday, Effects word and anon
                        flag for both sides, and exit 6 when a field differs (--time-tol, --focal-tol, --strict).
+                       --match-focal first sets the Kuluu zoom to the reference focal.
                        Unavailable: weekday and anon on both sides, the Effects word on Kuluu
   golden NAME          with the reference attached, record its values for --path into
                        docs/trial-goldens/NAME.json; with only Kuluu attached, check Kuluu against it
@@ -1014,6 +1015,9 @@ def ref_preflight(ref):
 
     def zone():
         value = ref.state().get("zone")
+        if isinstance(value, dict):
+            # The control port reports {"id": 100, "name": "West Ronfaure"}; Kuluu reports the id.
+            value = value.get("id")
         if value is None:
             raise Unavailable("state has no zone")
         return value
@@ -1538,15 +1542,21 @@ class Pair:
             values[path[0]] = value
         return values
 
-    def preflight(self, time_tol=0.1, focal_tol=1.0, strict=False):
+    def preflight(self, time_tol=0.1, focal_tol=1.0, strict=False, match_focal=False):
         """Read the setup fields that most often differ between the sides and compare them.
 
         `time_tol` is Vana'diel hours; `focal_tol` is reference focal units. A field a side cannot read is
-        `unavailable`, which fails only with `strict`. Both sides must be attached.
+        `unavailable`, which fails only with `strict`. Both sides must be attached. With `match_focal`,
+        Kuluu takes the reference focal first: the reference restores each character's saved zoom, and a
+        verification launch of Kuluu starts with no saved zoom
+        (docs/zone-in-focal-rule-observations-20261222.json).
         """
         if not (self.ref and self.kuluu):
             raise DriveError("preflight needs both sides attached (--ref-port and --agent or --key-drive)")
-        rows = preflight_rows(ref_preflight(self.ref), kuluu_preflight(self.kuluu), time_tol, focal_tol)
+        ref_values = ref_preflight(self.ref)
+        if match_focal and not isinstance(ref_values["focal"], Unavailable):
+            self.kuluu.drive([{"camera": {"focal": ref_values["focal"]}}, 0.3])
+        rows = preflight_rows(ref_values, kuluu_preflight(self.kuluu), time_tol, focal_tol)
         bad = [r["field"] for r in rows if r["status"] == "differ" or (strict and r["status"] == "unavailable")]
         return {"ok": not bad, "failed": bad, "rows": rows}
 
@@ -1868,6 +1878,8 @@ def build_parser():
     pf.add_argument("--time-tol", type=float, default=0.1, help="Vana'diel hours the clocks may differ (default 0.1, about 15 s)")
     pf.add_argument("--focal-tol", type=float, default=1.0, help="reference focal units the cameras may differ")
     pf.add_argument("--strict", action="store_true", help="fail on a field a side cannot report")
+    pf.add_argument("--match-focal", action="store_true",
+                    help="set the Kuluu view zoom to the reference focal before comparing (each reference character restores its saved zoom)")
     g = sub.add_parser("golden", parents=[common], help="record reference state, or check Kuluu against it")
     g.add_argument("name")
     g.add_argument("--path", action="append", help="as for compare; needed to record; ignored on check")
@@ -1958,7 +1970,7 @@ def _run_verb(args):
         elif args.verb == "compare":
             print(json.dumps(pair.compare(cli_path_specs(args.path), args.loose, args.require_match, args.tol)))
         elif args.verb == "preflight":
-            result = pair.preflight(args.time_tol, args.focal_tol, args.strict)
+            result = pair.preflight(args.time_tol, args.focal_tol, args.strict, args.match_focal)
             for row in result["rows"]:
                 print(f"{row['field']}: ref={row['ref']} kuluu={row['kuluu']} {row['status']}")
             if not result["ok"]:

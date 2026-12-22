@@ -1,0 +1,26 @@
+{
+  "bead": "kuluu-next-f7rd",
+  "date": "2026-12-22",
+  "observer": "implement-3471-w237",
+  "reference": {"identity": "november", "commit": "4cb22de", "game": "30261102_0", "profile": "baseline"},
+  "question": "Why the reference zone-in focal was seen at 542, 350, 242 and 566 in different trials.",
+  "rule": "The reference restores the character's own saved third-person zoom at each camera reset (zone-in, login, leaving first person). It keeps one value per character in the game install, USER/<hex charid>/cnf.dat, 32-bit LE at offset 0xF4, clamped 242..900. The value is written on zone change and on shutdown, not at each zoom step. With no saved value the focal is 350.",
+  "per_character_not_per_client": {
+    "evidence": "artifacts/implement-3471-w237/zoom-in-focal/cnf-dat-focal-20261222.json",
+    "summary": "The shared install holds 25 cnf.dat files with different values (242, 314, 350, 386, 422). Surveyref (char 9) holds 242, and its fresh launches on 2026-12-21 opened at focal 242. Surveynat (char 10, dir a) holds 350."
+  },
+  "survives_zone_change_and_relaunch": {
+    "result": "yes",
+    "evidence": "docs/camera-focal-paired-observations-20261201.json (survey-e1c4-we live check: zoom kept across two !zone changes and a full relaunch; cnf.dat mtime moved on zone change and /shutdown only)"
+  },
+  "launch_automation_sends_zoom_keys": {
+    "result": "no",
+    "evidence": "reference/xi-on-anything host/addons/lua/character_launch.lua sends only enter, left, right, up and down, and only in the lobby menus (loby2win, dbnamese, ptc6yesn). It stops at login status 2 (in world). control.lua auto_agreement sends only enter on ptc8lice. scripts/run-reference.py sends no keys and does not read or write USER."
+  },
+  "explains_the_values_seen": "542, 242 and 566 are saved zooms of the character used in that trial on that host's install (566 was Surveyfour on the MacBookPro install). 350 is the default or a saved 350.",
+  "kuluu": {
+    "behavior": "kuluu-next-ray3 (59c996295) restores a per-character saved focal from view-zoom.json at login and zone-in, default 350. That matches the rule.",
+    "paired_trial_gap": "scripts/run-client.py gives each verification launch a fresh settings directory, so Kuluu starts at 350 there. The reference keeps each character's saved zoom in the shared install, and paired trials log in two different characters. So the zone-in focal differs between the sides unless the harness matches it.",
+    "harness_fix": "pair_drive.py preflight --match-focal sets the Kuluu zoom to the reference focal through the key-drive request {\"camera\":{\"focal\":F}}."
+  }
+}

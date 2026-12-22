@@ -1,0 +1,24 @@
+{
+ "bead": "kuluu-next-nhp9.2",
+ "actor": "implement-3471-w237",
+ "date": "2026-12-21",
+ "identity": "Reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile. Kuluu built from branch implement-3471-w237 at c0e24fc77 plus the kuluu-next-f7rd key-drive focal change (no targeting change).",
+ "purpose": "Settle whether the reference, like Kuluu, selects an attacking monster again after Escape clears the target, and when.",
+ "setup": {
+  "server": "Shared xi-trial LSB, zone 100 West Ronfaure, zone:100 leased.",
+  "characters": "Reference Surveyref (charid 9), Kuluu Surveynat (charid 10), both at (-432,-50.2,368) heading 64; preflight zone 100 and focal 242 on both (Kuluu set with --match-focal).",
+  "mobs": "Forest Hare 17186877 claimed by and attacking Surveyref; Forest Hare 17186878 claimed by and attacking Surveynat (updateClaim). Both NO_MOVE and unkillable for the trial, restored and despawned after.",
+  "method": "build/implement-3471-w237/esc_poll.py (copy in artifacts): Escape on both clients at t=0, then every 0.5 s for 5 s read the reference target (scripts/reference_target.py --read; empty name = no target) and the Kuluu key-drive world_input target.id, and note the first new chat line naming the own player and the Forest Hare."
+ },
+ "idle_player": {
+  "runs": 5,
+  "result": "Escape clears the target on both clients. Each client then selects its own attacking hare again with no input. Reference re-target times: 0.68, 0.72, 3.65 s and 4.15, 3.7 s. Kuluu: 3.17, 2.68, 2.64 s and 2.74, 2.15 s.",
+  "timing_rule": "On both clients the re-target lands with the first hare attack message (hit, miss or dodge) processed after the Escape. In runs V1-1 (reference 0.68), V1-2 (reference 0.72, Kuluu 2.68) and V1-3 (Kuluu 2.64) the target appears in the same 0.5 s sample as the first attack line. A line seen at about 0.2 s belongs to an action already queued before the Escape and selects nothing on either client. The spread between clients follows each hare's attack phase (about 3 s apart)."
+ },
+ "engaged_player": {
+  "runs": 3,
+  "result": "Both players engaged (status 1) on their own hare, with the command menu open after /attack <t>. Escape leaves the target and the lock on both clients for the whole 5 s on all three presses (reference 17186877, Kuluu 17186878, Kuluu lock_on locked)."
+ },
+ "conclusion": "Match. Kuluu's attacker re-target after Escape is reference behaviour, timed by the next attack action on both clients. No Kuluu change.",
+ "evidence": "artifacts/implement-3471-w237/escape-retarget/ (escape-poll.log, esc_poll.py, v2-engaged_{ref,kuluu}.png, v2-after-3-escapes_{ref,kuluu}.png)"
+}
