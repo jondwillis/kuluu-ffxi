@@ -594,8 +594,8 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // The player's own resist line, "No effect on <player>." (59), reads
         // white; another's (69) keeps the pale log yellow
         // (docs/config-client-local-paired-observations-20261201.json).
-        // Event dialogue (152) keeps the white of a Say line.
-        None | Some(9 | 59 | 101 | 111 | 142 | 152 | 157 | 191) => Color::WHITE,
+        // Event dialogue (152) and narration (190) keep the white of a Say line.
+        None | Some(9 | 59 | 101 | 111 | 142 | 152 | 157 | 190 | 191) => Color::WHITE,
         Some(10) => Color::srgb_u8(255, 184, 201),
         // Skill-up lines (129) share the option-line cream; the reward and
         // experience lines (131) are a shade paler, as sampled from the paired kill frames.
@@ -2508,6 +2508,11 @@ mod tests {
             game_message_color(Some(135)),
             Some(Color::srgb_u8(240, 240, 224))
         );
+    }
+
+    #[test]
+    fn event_narration_lines_draw_white() {
+        assert_eq!(game_message_color(Some(190)), Some(Color::WHITE));
     }
 
     #[test]
