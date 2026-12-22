@@ -1,0 +1,326 @@
+{
+ "schema_version": 1,
+ "worker": "implement-1462-w16",
+ "date": "2026-12-22",
+ "beads": [
+  "kuluu-next-f6s0.29.13",
+  "kuluu-next-f6s0.29.1"
+ ],
+ "identity": {
+  "reference": "reference-profile baseline, --timing, game 30261102_0",
+  "kuluu_source": "1b36d1d7e",
+  "kuluu_sha256": "cdd38a0ba29e90c9ce2b1374761a0061468cbab9f1250e14b5383e0bbca866c0",
+  "server": "local lock server slot 0 (private LSB copy of xi-trial), zone 101 East Ronfaure"
+ },
+ "fixture": "Trialmr (64, reference) and Trialmk (65, Kuluu), 40 Hatchets (1021) each in slot 1 of the private database. Logging points 17191530 and 17191532. GM !exec changed only xi.helm.dataTable[LOGGING] zone[101] obtainRate, breakRate, points and relocateRate on the private server; every line came from event 901.",
+ "message_ids": {
+  "source": "constant table of event 901, block actor 0x0106526A, ROM/20/38.DAT: [40,1021,0,7516,7514,7513,7515,7517]; roles follow the order in docs/feature-census-gathering.json",
+  "break_only": 7513,
+  "yield": 7514,
+  "yield_and_break": 7515,
+  "nothing": 7516,
+  "inventory_full": 7517
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "client": "reference",
+   "rates": {
+    "obtain": 100,
+    "break": 0
+   },
+   "hatchets_before": 40,
+   "hatchets_after": 40,
+   "line": "You successfully cut off a Ronfaure chestnut!",
+   "message_id": 7514,
+   "note": "menu Trade, OK, frame burst"
+  },
+  {
+   "attempt": 1,
+   "client": "kuluu",
+   "rates": {
+    "obtain": 100,
+    "break": 0
+   },
+   "hatchets_before": 40,
+   "hatchets_after": 40,
+   "line": "You successfully cut off an arrowwood log!",
+   "message_id": 7514,
+   "note": "menu Trade, OK, frame burst"
+  },
+  {
+   "attempt": "nothing",
+   "client": "kuluu",
+   "rates": {
+    "obtain": 0,
+    "break": 0
+   },
+   "hatchets_before": 40,
+   "hatchets_after": 40,
+   "line": "You are unable to log anything.",
+   "message_id": 7516,
+   "note": "agent npc_trade"
+  },
+  {
+   "attempt": "break_only",
+   "client": "reference",
+   "rates": {
+    "obtain": 0,
+    "break": 100
+   },
+   "hatchets_before": 40,
+   "hatchets_after": 39,
+   "line": "Your hatchet breaks!",
+   "message_id": 7513,
+   "note": "reference_trade.py run by hand"
+  },
+  {
+   "attempt": "break_only",
+   "client": "kuluu",
+   "rates": {
+    "obtain": 0,
+    "break": 100
+   },
+   "hatchets_before": 40,
+   "hatchets_after": 39,
+   "line": "Your hatchet breaks!",
+   "message_id": 7513,
+   "note": "agent npc_trade"
+  },
+  {
+   "attempt": "nothing",
+   "client": "reference",
+   "rates": {
+    "obtain": 0,
+    "break": 0
+   },
+   "hatchets_before": 39,
+   "hatchets_after": 39,
+   "line": "You are unable to log anything.",
+   "message_id": 7516
+  },
+  {
+   "attempt": "yield_and_break",
+   "client": "reference",
+   "rates": {
+    "obtain": 100,
+    "break": 100
+   },
+   "hatchets_before": 39,
+   "hatchets_after": 38,
+   "line": "You cut off a yew log, but your hatchet breaks in the process.",
+   "message_id": 7515
+  },
+  {
+   "attempt": "yield_and_break",
+   "client": "kuluu",
+   "rates": {
+    "obtain": 100,
+    "break": 100
+   },
+   "hatchets_before": 39,
+   "hatchets_after": 38,
+   "line": "You cut off a maple log, but your hatchet breaks in the process.",
+   "message_id": 7515,
+   "note": "agent npc_trade"
+  },
+  {
+   "attempt": "nothing_repeat1",
+   "client": "kuluu",
+   "rates": {
+    "obtain": 0,
+    "break": 0
+   },
+   "hatchets_before": 38,
+   "hatchets_after": 38,
+   "line": "You are unable to log anything.",
+   "message_id": 7516,
+   "note": "agent npc_trade"
+  },
+  {
+   "attempt": "nothing_repeat2",
+   "client": "kuluu",
+   "rates": {
+    "obtain": 0,
+    "break": 0
+   },
+   "hatchets_before": 38,
+   "hatchets_after": 38,
+   "line": "You are unable to log anything.",
+   "message_id": 7516,
+   "note": "agent npc_trade"
+  },
+  {
+   "attempt": "nothing_repeat3",
+   "client": "kuluu",
+   "rates": {
+    "obtain": 0,
+    "break": 0
+   },
+   "hatchets_before": 38,
+   "hatchets_after": 38,
+   "line": "You are unable to log anything.",
+   "message_id": 7516,
+   "note": "agent npc_trade"
+  },
+  {
+   "attempt": "nothing_repeat1",
+   "client": "reference",
+   "rates": {
+    "obtain": 0,
+    "break": 0
+   },
+   "hatchets_before": 38,
+   "hatchets_after": 38,
+   "line": "You are unable to log anything.",
+   "message_id": 7516
+  },
+  {
+   "attempt": "nothing_repeat2",
+   "client": "reference",
+   "rates": {
+    "obtain": 0,
+    "break": 0
+   },
+   "hatchets_before": 38,
+   "hatchets_after": 38,
+   "line": "You are unable to log anything.",
+   "message_id": 7516
+  },
+  {
+   "attempt": "natural1",
+   "client": "kuluu",
+   "rates": {
+    "obtain": 73.22,
+    "break": 7.1
+   },
+   "hatchets_before": 38,
+   "hatchets_after": 38,
+   "line": "You are unable to log anything.",
+   "message_id": 7516,
+   "note": "agent npc_trade"
+  },
+  {
+   "attempt": "natural1",
+   "client": "reference",
+   "rates": {
+    "obtain": 73.22,
+    "break": 7.1
+   },
+   "hatchets_before": 38,
+   "hatchets_after": 38,
+   "line": "You successfully cut off an ash log!",
+   "message_id": 7514
+  },
+  {
+   "attempt": "natural2",
+   "client": "kuluu",
+   "rates": {
+    "obtain": 73.22,
+    "break": 7.1
+   },
+   "hatchets_before": 38,
+   "hatchets_after": 38,
+   "line": "You are unable to log anything.",
+   "message_id": 7516,
+   "note": "agent npc_trade"
+  },
+  {
+   "attempt": "natural2",
+   "client": "reference",
+   "rates": {
+    "obtain": 73.22,
+    "break": 7.1
+   },
+   "hatchets_before": 38,
+   "hatchets_after": 38,
+   "line": "You successfully cut off an ash log!",
+   "message_id": 7514
+  },
+  {
+   "attempt": "natural3",
+   "client": "kuluu",
+   "rates": {
+    "obtain": 73.22,
+    "break": 7.1
+   },
+   "hatchets_before": 38,
+   "hatchets_after": 38,
+   "line": "You successfully cut off an arrowwood log!",
+   "message_id": 7514,
+   "note": "agent npc_trade"
+  },
+  {
+   "attempt": "natural3",
+   "client": "reference",
+   "rates": {
+    "obtain": 73.22,
+    "break": 7.1
+   },
+   "hatchets_before": 38,
+   "hatchets_after": 38,
+   "line": "You are unable to log anything.",
+   "message_id": 7516
+  },
+  {
+   "attempt": "natural4",
+   "client": "kuluu",
+   "rates": {
+    "obtain": 73.22,
+    "break": 7.1
+   },
+   "hatchets_before": 38,
+   "hatchets_after": 38,
+   "line": "You are unable to log anything.",
+   "message_id": 7516,
+   "note": "agent npc_trade"
+  },
+  {
+   "attempt": "natural4",
+   "client": "reference",
+   "rates": {
+    "obtain": 73.22,
+    "break": 7.1
+   },
+   "hatchets_before": 38,
+   "hatchets_after": 38,
+   "line": "You successfully cut off a Ronfaure chestnut!",
+   "message_id": 7514
+  }
+ ],
+ "wait_restriction": "None observed in either client. ENABLE_HELM_WAIT is false in the server defaults. Kuluu trades about 10 s apart all produced an event and a line. The 3 s server wait was not switched on.",
+ "point_lifecycle": {
+  "removal": "The server hides the point when the trade is accepted, before the event ends. Reference burst: sparkle last seen at +0.4 s after OK, absent from +0.7 s. Kuluu observer of the same trade: last seen at +1.1 s, absent from +1.4 s. The sparkle pulses, so one trial does not resolve a difference under 1 s. Kuluu entity table dropped the point 0.7 s after its own trade request. The reference entity list keeps a stale record; reference_target.py cannot target it.",
+  "reappearance": "After a reference trade: Kuluu entity back at +61.2 s from OK, reference targetable at +62.7 s (about 1.5 s poll). After a Kuluu trade: Kuluu entity back 60.6 s after removal. Server data: respawnTime 60 s.",
+  "relocation": "Point 17191532 moved from (434.16, -81.57) to (289.7, 41.65) after the yield-and-break cut; both clients drew it there after !gotoid. Timing trials then pinned the point list to that one position."
+ },
+ "menus_after_ok": "Reference: menu name empty. Kuluu: input_mode world, menu_stack none, target none. Golden docs/trial-goldens/npc-trade-gathering-menus-closed-f6s0-29-1.json.",
+ "motion_and_point_effect": "Matched camera (preflight --match-focal, focal 350). Both draw the sparkle at the point with no dome, and a hatchet in the hand of the chopping character, as trader and as observer. Tool shown about +1.7 to +3.5 s after OK in both.",
+ "differences": {
+  "target_cursor_in_trade": "With the point targeted, both clients draw the overhead target cursor. With the trade window open the reference draws none; Kuluu keeps its arrow. After the window closes Kuluu has no target."
+ },
+ "not_covered": [
+  "inventory-full line (7517) is not paired",
+  "harvesting, mining, excavation break and depletion"
+ ],
+ "evidence": {
+  "after-ok-kuluu.png": "dfaef5f391251198d7317244763efbec5af674cba7e191085762cdcea96aeca7",
+  "after-ok-ref.png": "cdc70e8bb587d621aa650396459f17ca7690acf8dd5d36b4b4105095052d13c8",
+  "attempts.jsonl": "aca3726ab296b3c8f5948a693ba84b91d2b48df1963c71bdf07701937191486b",
+  "logging-motion-kuluu.png": "555483e015bdb5b47b5f91affee30af4cc6cd69714a1c8f60b1e167492c6ad2a",
+  "logging-motion-ref.png": "dd3e47e3c4c001c849eeea096260815f63cbda6c8bb74e18f4e5b19165f9c598",
+  "point-kuluu.png": "6d6f0446fd0fc0164ac1c0a5b2b5d4827c740e3a529255b73cb0426d50369efe",
+  "point-ref.png": "32015773156656a2862bae0e3298054dd3f08b61b6ad3235501d291f15143448",
+  "point-removal-kuluu-observer.png": "9a9b2974accb63693c2864dd90d6f27db2eea53c79e8f6dc9e1fb63d2d0a39f0",
+  "point-removal-ref.png": "541db2060d117ce0421102c439b2a1ba6119a123ad4ef0b81afab3db2824e30e",
+  "relocated-kuluu.png": "2037ec085061062e0e8f801d6a2a5b7b461bd0f31a27636f483ab01a04a68056",
+  "relocated-ref.png": "8a4a39ca543fb773d0ad6268207778a3bf8372aa9d4fcd1dd9a893334013fed1",
+  "result-line-kuluu.jpg": "581cc3d2175a088c689f79c89bb4590a052e6acc6fa2e2580a6228c1547d3ee2",
+  "target-cursor-during-trade.png": "8058d8f0d69524aa35c60b176d88843be3193191d8e5d2f0ae931ce7ecc7420f",
+  "trade-ok-kuluu.png": "5e9039fcea832c27294aca47462e6c282bdd137e3fbd84b02c1c9162d568594a",
+  "trade-ok-ref.png": "d387898681bef10f64202761280d130e4b50060008073cddba63f417192a49be",
+  "watch.jsonl": "99454bff6c24eb1a77047860480a9562394bd63d736e5d25fa5a4966dc167494",
+  "yield-and-break-ref.png": "c11172808eb4d4e519877911f824ed3620c7831697456719dea705082264098a"
+ },
+ "evidence_dir": "artifacts/implement-1462-w16"
+}
