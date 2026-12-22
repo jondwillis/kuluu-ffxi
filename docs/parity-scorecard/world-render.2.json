@@ -7074,7 +7074,7 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7.127",
+   "bead": "kuluu-next-w7r7.132",
    "identity": "november",
    "scenario": "Player-race look chasing the player 8 yalms away (race 6 gear and Hume M with hand to hand, dagger, polearm, katana, club): walk and run locomotion (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "unverified",
