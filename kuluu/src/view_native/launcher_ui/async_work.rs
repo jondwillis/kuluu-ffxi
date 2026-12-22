@@ -707,6 +707,7 @@ pub(super) fn poll_char_create_system(
     check_start: Option<Res<CharCreateCheckStart>>,
     time: Res<Time<Real>>,
     mut status: Query<&mut Text, With<CharCreateStatusText>>,
+    mut fill: Query<&mut Node, With<CharCreateProgressFill>>,
     mut next_state: ResMut<NextState<LauncherState>>,
     mut err: ResMut<CharCreateError>,
     creds: Res<Credentials>,
@@ -779,6 +780,9 @@ pub(super) fn poll_char_create_system(
             for mut text in &mut status {
                 text.0 = line.clone();
             }
+            for mut node in &mut fill {
+                node.width = Val::Percent(100.0);
+            }
             commands.insert_resource(CharCreateAcquiring {
                 ends_at: time.elapsed_secs_f64() + ACQUIRE_HOLD_SECS,
                 created_name,
@@ -817,15 +821,54 @@ pub(super) fn spawn_char_create_ui(
                 panel.spawn((
                     CharCreateStatusText,
                     Text::new(progress),
+                    TextLayout {
+                        justify: Justify::Center,
+                        ..default()
+                    },
                     TextFont {
                         font_size: 15.0.into(),
                         ..default()
                     },
                     bevy::feathers::theme::ThemedText,
                 ));
+                panel
+                    .spawn((
+                        Node {
+                            width: Val::Px(PROGRESS_BAR_WIDTH_PX),
+                            height: Val::Px(PROGRESS_BAR_HEIGHT_PX),
+                            align_self: AlignSelf::Center,
+                            ..default()
+                        },
+                        BackgroundColor(Color::srgba(0.45, 0.5, 0.7, 0.45)),
+                    ))
+                    .with_children(|bar| {
+                        bar.spawn((
+                            CharCreateProgressFill,
+                            Node {
+                                width: Val::Percent(CHECK_BAR_FILL * 100.0),
+                                height: Val::Percent(100.0),
+                                ..default()
+                            },
+                            BackgroundColor(Color::srgb(0.78, 0.85, 0.98)),
+                        ));
+                    });
             });
         });
 }
+
+/// The filled part of the progress bar under the line.
+#[derive(Component)]
+pub(super) struct CharCreateProgressFill;
+
+/// Bar geometry read off the reference frame a07b1: about 270 x 15 px on a
+/// 1280 x 720 frame, centred under the line.
+const PROGRESS_BAR_WIDTH_PX: f32 = 270.0;
+const PROGRESS_BAR_HEIGHT_PX: f32 = 15.0;
+
+/// Fill of the bar in the one name-check frame the reference gave (a07b1,
+/// about 85%). How it advances is unobserved; the "Acquiring character
+/// list." frame (h77) shows it full.
+const CHECK_BAR_FILL: f32 = 0.85;
 
 /// Width of the framed progress box, the same as the lobby notice box
 /// (the reference's box spans about 40% of a 1280 px frame).
@@ -1357,5 +1400,14 @@ mod char_create_hold_tests {
         }
         assert!(depth >= 2, "the line is inside a panel, not on the root");
         assert_eq!(at, root);
+        assert_eq!(
+            world.get::<TextLayout>(text).map(|l| l.justify),
+            Some(Justify::Center)
+        );
+        let fill = world
+            .query_filtered::<&Node, With<CharCreateProgressFill>>()
+            .single(world)
+            .expect("one bar fill");
+        assert_eq!(fill.width, Val::Percent(CHECK_BAR_FILL * 100.0));
     }
 }
