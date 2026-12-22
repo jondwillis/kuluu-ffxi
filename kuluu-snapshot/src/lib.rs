@@ -732,6 +732,20 @@ pub struct Entity {
 /// First slot index of server-created entities. Zone entities lie below 0x400 and players below 0x700.
 pub const DYNAMIC_INDEX_START: u16 = 0x700;
 
+/// The status byte, which LSB does not name, that hides a [`Entity::marker_gated`] actor.
+pub const MARKER_GATE_STATUS: u8 = 7;
+
+/// The model ids the reference's marker-class predicate accepts (30261102_0,
+/// `docs/temenos-qqq-marker-research-20261202.md`).
+const MARKER_CLASS_MODELS: [std::ops::RangeInclusive<u16>; 6] = [
+    50..=59,
+    814..=817,
+    960..=969,
+    1847..=1862,
+    2420..=2429,
+    2490..=2499,
+];
+
 // LSB STATUS_TYPE. vendor/server/data/enums/status.yaml.
 // Public so the renderer can hide models on INVISIBLE without re-declaring
 // the byte (single source of truth).
@@ -849,17 +863,31 @@ impl Entity {
             && (self.overhead_name_hidden() || self.char_flags.play_online)
     }
 
+    /// A marker-class NPC model (the gathering sparkles and `???` markers) at
+    /// [`MARKER_GATE_STATUS`]. The reference's model-id predicate and the test that reads it
+    /// (`docs/temenos-qqq-marker-research-20261202.md`) drop the actor at status 2 or 7;
+    /// status 2 is `DISAPPEAR`, which hides every actor.
+    pub fn marker_gated(&self) -> bool {
+        self.status == MARKER_GATE_STATUS
+            && matches!(
+                self.look,
+                Some(EntityLook::Standard { modelid })
+                    if MARKER_CLASS_MODELS.iter().any(|range| range.contains(&modelid))
+            )
+    }
+
     /// LSB STATUS_TYPE::INVISIBLE: the server hides the model entirely —
     /// worms between dive and surface (vendor/server/src/map/ai/controllers/
     /// mob_controller.cpp). The vendored source only sets it on mobs; players
     /// phase via namevis 0x80 instead. Hides model + nameplate; targeting is
     /// already gated by [`Entity::status_selectable`].
     ///
-    /// It also covers [`Self::visibility_gated`] actors.
+    /// It also covers [`Self::marker_gated`] and [`Self::visibility_gated`] actors.
     pub fn is_invisible(&self) -> bool {
         self.status == status_type::INVISIBLE
             || (self.status == status_type::DISAPPEAR
                 && matches!(self.look, Some(EntityLook::Transport { .. })))
+            || self.marker_gated()
             || self.visibility_gated()
     }
 
@@ -5551,6 +5579,37 @@ mod tests {
             !snap.self_in_mog_house(),
             "the self party member's moghouse flag must not decide where we are"
         );
+    }
+
+    #[test]
+    fn a_marker_class_model_is_gated_at_status_seven_only() {
+        let marker = |modelid, status| Entity {
+            id: 1,
+            act_index: 1,
+            kind: EntityKind::Npc,
+            name: None,
+            pos: Vec3::default(),
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: Some(EntityLook::Standard { modelid }),
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status,
+            char_flags: Default::default(),
+            monstrosity: false,
+            name_vis: None,
+        };
+        assert!(marker(2423, MARKER_GATE_STATUS).is_invisible());
+        assert!(marker(52, MARKER_GATE_STATUS).is_invisible());
+        assert!(!marker(2423, status_type::NORMAL).is_invisible());
+        assert!(!marker(1336, MARKER_GATE_STATUS).is_invisible());
     }
 
     #[test]

@@ -726,4 +726,27 @@ mod server_routine_tests {
             "zone DAT generators place in zone coordinates"
         );
     }
+
+    // The sparkle models switch their effect by s2c 0x038: each tag is a routine of the
+    // actor's own model (docs/temenos-qqq-marker-research-20261202.md).
+    #[test]
+    fn each_sparkle_tag_starts_from_the_actors_own_routines() {
+        for key in [*b"efon", *b"efof", *b"pop0", *b"dead"] {
+            let routines = HashMap::from([(
+                ffxi_dat::datid::DatId::from_name(&key),
+                Scheduler {
+                    name: key,
+                    stages: Vec::new(),
+                },
+            )]);
+            assert_eq!(
+                server_routine_source(false, Some(&routines), &[], &key, || None),
+                ServerRoutineSource::ActorOrGlobal
+            );
+            assert_eq!(
+                server_routine_source(false, None, &[], &key, || None),
+                ServerRoutineSource::Missing
+            );
+        }
+    }
 }

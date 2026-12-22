@@ -70,6 +70,20 @@ fn a_rebuilt_actor_root_owes_one_init() {
 }
 
 #[test]
+fn only_other_model_assets_than_at_the_last_init_are_a_model_change() {
+    let old = std::sync::Arc::new(kuluu_render_gfx::action_assets::ActionAssets::default());
+    let new = std::sync::Arc::new(kuluu_render_gfx::action_assets::ActionAssets::default());
+    let mut init_models = HashMap::new();
+    assert!(
+        !model_changed(&init_models, 7, &new),
+        "no init has run yet, so the special-pose trigger owes the first"
+    );
+    init_models.insert(7, old.clone());
+    assert!(!model_changed(&init_models, 7, &old));
+    assert!(model_changed(&init_models, 7, &new));
+}
+
+#[test]
 fn engage_and_disengage_start_the_model_battle_routines() {
     use ffxi_proto::decode::animation::{ATTACK, DEATH, NONE};
     assert_eq!(
