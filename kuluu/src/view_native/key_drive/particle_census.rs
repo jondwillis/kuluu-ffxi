@@ -182,6 +182,7 @@ mod tests {
         let field = |generator: &[u8; 4]| LiveField {
             center: bevy::math::Vec3::new(1.0, 2.0, 3.0),
             half_extent: bevy::math::Vec2::ONE,
+            roll: 0.0,
             haze_offset: 0.0,
             started_at: bevy::platform::time::Instant::now(),
             duration_secs: 1.0,
