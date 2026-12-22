@@ -136,7 +136,6 @@ pub mod gm_tell;
 pub mod party_frame;
 pub mod party_member_list;
 pub mod party_menu;
-pub mod party_pick_label;
 pub mod pet_gauge;
 pub mod player_search;
 pub mod pool_marker;
@@ -151,6 +150,7 @@ pub mod status_sidebar;
 pub mod status_text;
 pub use kuluu_render_ui::ui_style as style;
 pub mod quest_journal;
+pub mod selected_party_icons;
 pub mod target_panel;
 pub mod trade;
 #[cfg(feature = "enhanced-treasure-list")]
@@ -305,7 +305,6 @@ pub fn spawn_bottom_left_stack(
                     },
                 ));
             });
-            party_pick_label::spawn_party_pick_label_as_child(row);
         });
 }
 

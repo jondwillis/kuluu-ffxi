@@ -1037,6 +1037,14 @@
    "reason": "Safe filled to 50/50 with Potion rows (fixture rows, removed after). Enter on Hume M Boots (single) and on Fire Crystal x12 (stack): no quantity step, no move, no chat line in both clients; DB counts unchanged (inventory 17 rows incl. gil, safe 50).",
    "identity": "november",
    "bead": "kuluu-next-f6s0.24.1.2"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Job change fade-in from behind: only the near body surfaces show",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.177",
+   "evidence": "artifacts/implement-1462/jobfx/sck/kuluu frames 4.96 s to 5.85 s after the pick (Kuluu 46cbe41e4, 2026-12-22, Surveysixn, own Mog House) against artifacts/implement-1462-w45/fx/fx1/sck/ref (reference 4cb22de, game 30261102_0)",
+   "identity": "november"
   }
  ]
 }

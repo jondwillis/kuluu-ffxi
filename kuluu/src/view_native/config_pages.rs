@@ -74,6 +74,7 @@ mod character_models;
 mod clipping_plane;
 mod key_assignment;
 mod keyboard_size;
+mod language_filter;
 mod server_fields;
 mod term_filter;
 
@@ -92,6 +93,7 @@ impl Plugin for ConfigPagesPlugin {
             .add_message::<OptionSwitchSet>()
             .add_message::<ChatFilterSwitched>()
             .add_plugins(term_filter::TermFilterPlugin::default())
+            .add_plugins(language_filter::ChatLanguageFilterPlugin)
             .init_resource::<ClientOptions>()
             .init_resource::<AudioMuteState>()
             .init_resource::<MacroPaletteLayout>()

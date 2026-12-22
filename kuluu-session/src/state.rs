@@ -671,11 +671,18 @@ pub struct SessionState {
     #[serde(default)]
     pub shop: Option<ShopState>,
 
+    /// The ribbon: the effect ids of s2c 0x037 in slot order, without the empty
+    /// slots. See [`status_ribbon`].
     #[serde(default)]
     pub status_icons: Vec<u16>,
 
     #[serde(default)]
     pub status_icon_expiries: Vec<u32>,
+
+    /// The effect id and absolute Unix expiry of each s2c 0x063 type 9 slot, in
+    /// packet order. Expiry 0 marks an effect without a timer.
+    #[serde(default)]
+    pub status_timer_slots: Vec<(u16, u32)>,
 
     #[serde(default)]
     pub ability_recasts: Vec<(u16, u32)>,
@@ -838,6 +845,8 @@ pub struct SessionState {
     /// Empty slots remain distinct from unknown reception and MISCDATA icon data.
     #[serde(default)]
     pub received_self_status_effects: Option<[Option<u16>; 32]>,
+    #[serde(default)]
+    pub party_status_effects: Vec<kuluu_snapshot::PartyStatusEffects>,
 
     /// Coherent CLISTATUS job context, independent from legacy job information.
     #[serde(default)]
@@ -2288,6 +2297,25 @@ pub struct PartyMember {
 
 const CHAT_HISTORY_CAP: usize = 256;
 
+/// The ribbon icons and expiries. The ids come from the s2c 0x037 slots, and a
+/// timer shows only when 0x063 type 9 has the same id in the same slot. The
+/// server packs an id of 768 or more as id - 256 in 0x037, so its icon has no
+/// timer (docs/status-ribbon-icon-source-implement-1462-w49-20261222.json).
+fn status_ribbon(effects: &[Option<u16>; 32], timers: &[(u16, u32)]) -> (Vec<u16>, Vec<u32>) {
+    effects
+        .iter()
+        .enumerate()
+        .filter_map(|(slot, effect)| {
+            let id = effect.filter(|&id| id != 0)?;
+            let expiry = timers
+                .get(slot)
+                .filter(|&&(timer_id, _)| timer_id == id)
+                .map_or(0, |&(_, expiry)| expiry);
+            Some((id, expiry))
+        })
+        .unzip()
+}
+
 impl SessionState {
     /// Keeps [`Self::furnishings`] in step with the container slots.
     fn apply_furnishing_update(&mut self, container: u8, update: &InventoryUpdate) {
@@ -2559,10 +2587,27 @@ impl SessionState {
         self.roe != before
     }
 
+    /// Rebuild the ribbon after either status packet. Without a CHAR_STATUS
+    /// receipt in this zone the last ribbon stays.
+    fn refresh_status_icons(&mut self) -> bool {
+        let Some(effects) = &self.received_self_status_effects else {
+            return false;
+        };
+        let (icons, expiries) = status_ribbon(effects, &self.status_timer_slots);
+        let changed = self.status_icons != icons || self.status_icon_expiries != expiries;
+        self.status_icons = icons;
+        self.status_icon_expiries = expiries;
+        changed
+    }
+
     fn clear_spell_recasts(&mut self) -> bool {
         // Keep the epoch floor after clear, including same-zone replacement and self removal.
         self.spell_recast_version.1 = u64::MAX;
         self.spell_recasts.take().is_some()
+    }
+
+    fn clear_party_status_effects(&mut self) -> bool {
+        !std::mem::take(&mut self.party_status_effects).is_empty()
     }
 
     fn clear_self_effect_receipt(&mut self) -> bool {
@@ -2688,6 +2733,7 @@ impl SessionState {
             | AgentEvent::PartyTableReset { .. }
             | AgentEvent::PartyMemberUpdated { .. }
             | AgentEvent::PartyGroupId { .. }
+            | AgentEvent::PartyStatusEffectsUpdated { .. }
             | AgentEvent::PartyMemberListRequested
             | AgentEvent::LinkshellMessage { .. }
             | AgentEvent::PartyMemberListResults { .. }
@@ -2719,7 +2765,7 @@ impl SessionState {
             | AgentEvent::RoeCurrenciesReceived { .. }
             | AgentEvent::RoeCompletedPageReceived { .. }
             | AgentEvent::CurrenciesUpdated { .. }
-            | AgentEvent::StatusIconsUpdated { .. }
+            | AgentEvent::StatusTimerSlotsReceived { .. }
             | AgentEvent::AbilityRecastsUpdated { .. }
             | AgentEvent::JobInfoUpdated { .. }
             | AgentEvent::MonstrosityRecordReceived { .. }
@@ -3216,10 +3262,9 @@ pub enum AgentEvent {
         item_no: u16,
     },
 
-    StatusIconsUpdated {
-        icons: Vec<u16>,
-        #[serde(default)]
-        expiries: Vec<u32>,
+    /// Every s2c 0x063 type 9 slot, as [`SessionState::status_timer_slots`] holds it.
+    StatusTimerSlotsReceived {
+        slots: Vec<(u16, u32)>,
     },
 
     AbilityRecastsUpdated {
@@ -4047,6 +4092,12 @@ pub enum AgentEvent {
         item_no: u16,
         crystal: u16,
         materials: [u16; 8],
+    },
+
+    /// s2c 0x076: the status icons of the other members of the own party in
+    /// this zone. The list replaces the previous one.
+    PartyStatusEffectsUpdated {
+        members: Vec<kuluu_snapshot::PartyStatusEffects>,
     },
 }
 

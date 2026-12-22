@@ -1,0 +1,214 @@
+{
+ "id": "event-text-name-slot-codes-implement-1462-w47-20261222",
+ "date": "2026-12-22",
+ "worker": "implement-1462-w47",
+ "bead": "kuluu-next-f6s0.27.7.13",
+ "kind": "Implementation specification from static reference reading, DAT bytes and stored paired observations",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "image_read": "reference/xi-on-anything/generated/FFXiMain.unpacked.dll (2026-11-02 build) and its generated/all tree, sha256 prefix 9ffe724c",
+  "kuluu_source_read": "main b7a4231fe",
+  "host": "Mac mini",
+  "clients_launched": "none",
+  "event_dats": "ROM/21/39.DAT, ROM/21/43.DAT, ROM/21/50.DAT",
+  "dialog_dats": "ROM/25/39.DAT, ROM/25/43.DAT, ROM/25/50.DAT"
+ },
+ "answer": "Event opcode 0xC3 stores a 16-byte name and an integer in one of eight name slots. Text tag 0x84 prints the name of a slot and tag 0x85 picks a bracket alternative by its integer. The tag's operand names a message parameter, and that parameter's value is the slot number. The name and sex both come from the s2c 0x033 start packet; the event script copies them.",
+ "opcode_0xC3": {
+  "handler": "0x100bc000",
+  "size": 7,
+  "layout": [
+   {
+    "offset": 0,
+    "size": 1,
+    "meaning": "0xC3"
+   },
+   {
+    "offset": 1,
+    "size": 2,
+    "meaning": "integer operand: slot number, valid 0 to 7"
+   },
+   {
+    "offset": 3,
+    "size": 2,
+    "meaning": "string operand: the 16-byte name"
+   },
+   {
+    "offset": 5,
+    "size": 2,
+    "meaning": "integer operand: the slot's number, a sex flag in the raising events"
+   }
+  ],
+  "operands": "Little-endian u16 work operands, resolved like those of every other opcode. A string operand is four consecutive words of its bank; byte 15 reads as NUL (0x100af970).",
+  "string_banks": "Local words at 0x0000, zone words at 0x1000, 0x1100 bank, and extended parameters at 0x1700. A References operand (0x8000 and up) reads an empty string. The write side (0x100af800) accepts start words below 0x40 local, 0x50 zone, 0x30 in the 0x1100 bank and 0x10 extended.",
+  "effect": "Writes the slot and advances 7. It does not yield.",
+  "bad_slot": "A slot outside 0 to 7 writes nothing and does not advance, so the script stays on the instruction. No shipped raising event does this.",
+  "lifetime": "One static table of 8 records (0x104893c0, 0x14 bytes each), read only by the two text tags. No direct reset was found."
+ },
+ "text_tags": {
+  "processor": "0x100c1650 dispatches code 0x01; kinds 0x81 to 0x8A go to 0x100bdc50",
+  "layout": [
+   {
+    "offset": 0,
+    "size": 1,
+    "meaning": "0x01"
+   },
+   {
+    "offset": 1,
+    "size": 1,
+    "meaning": "length L, counts the bytes after itself; 5 for these kinds"
+   },
+   {
+    "offset": 2,
+    "size": 1,
+    "meaning": "kind"
+   },
+   {
+    "offset": 3,
+    "size": 1,
+    "meaning": "0x82, a word operand"
+   },
+   {
+    "offset": 4,
+    "size": 3,
+    "meaning": "n0 n1 n2: the parameter index p = (n0 & 0x7F) | (n1 & 0x7F) << 7 | n2 << 14, truncated to 16 bits"
+   }
+  ],
+  "size": "The processor always advances L + 2 bytes from the 0x01, whatever the kind (0x100c1745). So kinds 0x84 and 0x85 are 7 bytes.",
+  "kind_0x84": "If p < 8, slot s = message parameter p, and the slot's name is appended as it is. If p >= 8, nothing is printed.",
+  "kind_0x85": "If p < 8, slot s = message parameter p, and the low byte of the slot's number selects from the next bracket after the tag. If p >= 8, nothing is selected and the bracket stays as text.",
+  "bracket_rule": "0x100bdad0, the picker of code 0x0C too: alternatives are split by '/', numbered from 0. 0 gives the first, 1 the second. A number past the last alternative prints nothing. The bracket is consumed.",
+  "not_the_same_as": "Code 0x1C <n> prints one of the four event string slots. 0x7F 0x85 uses the player's own sex. Neither reads the name slots.",
+  "dat_census": "In each of the three stable dialog files: 428 tags of kind 0x84 and 5 of kind 0x85, all with L = 5 and operand 0x82. Kind 0x85 texts: [male/female] three times, [brother/sister], [Male/Female]."
+ },
+ "where_the_values_come_from": {
+  "start": "At entry event 823 runs 0xB4 case 1 to copy event string slot 0 into zone words 0x103F to 0x1042, copies message parameter 2 (word 0x1004) to word 0x1043, then runs 0xC3 with slot 0, string 0x103F and number 0x1043 (block 17719570, offsets 0x6A9 to 0x6B4 and 0xD26 to 0xD31).",
+  "message": "Before a message with the tag it sets parameter p to a slot number, usually parameter 0 to 0.",
+  "after_naming": "On the 'seems to like its new name' path (0x14E6) it repeats the copy and the 0xC3. Slot 0 of the event strings then holds the first word, so the name is the first word only. This agrees with the paired text 'Retire G?' for the name 'G G'. The other naming line does not refresh the slot.",
+  "second_chocobo": "Scenes with another chocobo store slot 1 from event string slot 1, with the literal number 1, after a server reply (15 or more sites).",
+  "server": "s2c 0x033 strings: full name, first word, last word, empty. An unnamed chocobo sends 'Chocobo' from the server; the client has no default. Number 2 is the sex, 0 male and 1 female. Contract hint from the trial server scripts, consistent with the paired text."
+ },
+ "kuluu_cause": [
+  "ffxi-event/src/vm.rs has no 0xC3 handler; it steps 7 bytes by the width table.",
+  "getworkstr and setworkstr know only the local words and the 0x1700 bank. A string write to 0x103F is dropped, so 0xB4 case 1 loses the name before 0xC3 could read it.",
+  "ffxi-dat/src/dmsg.rs parse_inline_tag has no marker for 0x84 or 0x85 and adds the two header bytes only for 0x86 and 0x87. The two bytes left over are 0x80 and are dropped, so the visible faults are the empty name and the literal bracket."
+ ],
+ "already_on_main": "No. 05205052a (implement-1462-w39) changed the number table, empty names and out-of-range choices in the same formatter. It adds no name slots. Its rules agree with this specification: a choice past the last alternative prints nothing.",
+ "change": [
+  {
+   "owner": "ffxi-event/src/vm.rs",
+   "do": "Add string access to zone words 0x1000 to 0x105F in getworkstr and setworkstr. Write only for start words below 0x50. Update param_len for words 2 to 9 as setworkofs does. Words past the bank read 0."
+  },
+  {
+   "owner": "ffxi-event/src/vm.rs",
+   "do": "Add name_slots: [(name 16 bytes, number i32); 8] to EventSignals, so every actor task shares it. Handle 0xC3: write the slot, advance 7, no yield. For a bad slot return Waiting without an advance."
+  },
+  {
+   "owner": "ffxi-dat/src/dmsg.rs",
+   "do": "Add INLINE_KIND_SLOT_NAME 0x84 and INLINE_KIND_SLOT_CHOICE 0x85 with markers {SlotName:p} and {SlotChoice:p}. Include both kinds in the header-length rule and in the four-byte word operand decode. Add both to NUM_PARAM_MARKERS, because p indexes message parameters. Leave the length rule of kinds below 0x81 alone."
+  },
+  {
+   "owner": "ffxi-event/src/runner.rs",
+   "do": "Carry a snapshot of the 8 slots on DialogFrame beside string_slots, for the message, published and choice frames. Add a bracket resolver for {SlotChoice:p} next to resolve_gender_brackets, on resolve_brackets."
+  },
+  {
+   "owner": "kuluu-session/src/event_dialog.rs",
+   "do": "Resolve both markers beside substitute_event_strings, for the text and for the choices: slot = params[p], then the slot's name up to its first NUL, or the alternative given by the low byte of its number. A missing parameter reads 0. A slot number past 7 prints nothing."
+  },
+  {
+   "note": "Clear the slots at event start or keep them; each traced event writes a slot before it prints it. The reference keeps them."
+  }
+ ],
+ "unit_tests": [
+  {
+   "crate": "ffxi-dat",
+   "input": "01 05 84 82 80 80 80 then \"'s\"",
+   "expect": "{SlotName:0}'s"
+  },
+  {
+   "crate": "ffxi-dat",
+   "input": "01 05 84 82 81 80 80 then '!'",
+   "expect": "{SlotName:1}!"
+  },
+  {
+   "crate": "ffxi-dat",
+   "input": "01 05 84 82 82 80 80 then 'x'",
+   "expect": "{SlotName:2}x; an operand byte equal to 0x82 is not a second reference"
+  },
+  {
+   "crate": "ffxi-dat",
+   "input": "'a ' 01 05 85 82 80 80 80 '[male/female]!'",
+   "expect": "a {SlotChoice:0}[male/female]!; the parsed tag length is 7"
+  },
+  {
+   "crate": "ffxi-dat, install gated",
+   "input": "zone 230 entries 11194, 11196, 11226, 11273",
+   "expect": "11194 'Let us analyze {SlotName:0}'s current condition...'; 11196 '...a {SlotChoice:0}[male/female]!'; 11226 'If you watch over {SlotName:0}, it will...'; 11273 prompt 'Retire {SlotName:0}?' with rows 'Yes.' and 'Not yet!'"
+  },
+  {
+   "crate": "ffxi-event",
+   "input": "event strings [Ace, , , ], parameter 2 = 1; B4 01 3F 10 <ref 0>; 03 43 10 04 10; C3 <ref 0> 3F 10 43 10; END",
+   "expect": "slot 0 = ('Ace', 1); slots 1 to 7 empty; the VM reaches END"
+  },
+  {
+   "crate": "ffxi-event",
+   "input": "C3 <ref 5> 17 00 03 10 with the local string at 0x17 = 'Rival' and word 0x1003 = 0",
+   "expect": "slot 5 = ('Rival', 0)"
+  },
+  {
+   "crate": "ffxi-event",
+   "input": "C3 with slot 8",
+   "expect": "no slot written; the instruction pointer does not move"
+  },
+  {
+   "crate": "ffxi-event",
+   "input": "setworkstr at 0x103F, then getworkofs 0x103F",
+   "expect": "the first four name bytes, little-endian"
+  },
+  {
+   "crate": "kuluu-session",
+   "input": "'Let us analyze {SlotName:0}'s current condition...', params [0], slot 0 ('Chocobo', 0)",
+   "expect": "Let us analyze Chocobo's current condition..."
+  },
+  {
+   "crate": "kuluu-session",
+   "input": "'...a {SlotChoice:0}[male/female]!', params [0], slot 0 number 0, 1, 2",
+   "expect": "...a male! / ...a female! / ...a !"
+  },
+  {
+   "crate": "kuluu-session",
+   "input": "'winner is...{SlotName:0}!', params [1], slot 0 'Ace', slot 1 'Rival'",
+   "expect": "winner is...Rival!; the parameter's value selects the slot, not the tag operand"
+  }
+ ],
+ "check": {
+  "kind": "Kuluu only, local server slot, against the stored reference frames",
+  "reference_frames": "python3 scripts/artifact_store.py fetch build-survey-131d-w260, then artifacts/build-survey-131d-w260/shots r61, r67, r108, r160; build-survey-131d-w331 for the retire prompts",
+  "steps": [
+   "Fixture of docs/chocobo-raising-retrial-paired-20261206-w260.json: trade egg 2312 to Hantileon (17719570, zone 230), set created back 4 days, skip the report.",
+   "Unnamed, sex 0: Ask about chocobo's condition; Care for your chocobo, Watch over the chocobo. Repeat with sex 1.",
+   "Name it Ace Air in the event. Repeat the condition and care texts in the same talk.",
+   "At stage 4, open the retire prompt and choose Not yet!."
+  ],
+  "expect": {
+   "unnamed": "Let us analyze Chocobo's current condition... / ...a male! or ...a female! by sex / Chocobo has been receiving plenty of affection... / If you watch over Chocobo, it will gradually return your affection.",
+   "named Ace Air, same talk": "Let us analyze Ace's current condition... / Ace has been receiving... / If you watch over Ace, ...",
+   "retire": "Retire <name>? with rows Yes. and Not yet!"
+  },
+  "rows": [
+   "Chocobo raising: condition report name and sex slots (251)",
+   "Chocobo raising: care watch-over text name slot",
+   "Chocobo raising: retire choice flow (11273 prompts, unnamed refusal, accept)"
+  ],
+  "row_not_covered": "'Chocobo raising: naming from the trainer menu at stage 4, accepted-name line' has another cause. Event 823 (0x1454) picks the line from the reply to server command 46: condition mask AND 0xDCF equal to 0 gives 'seems to like its new name', else 'should grow accustomed'. The name slots do not choose it. Check char_chocobos.conditions on both rows first; Kuluu already runs these opcodes."
+ },
+ "inferred": [
+  "The bracket and name texts for kinds 0x84 and 0x85 are tied to the paired frames by message id; the slot table was not read live.",
+  "The absence of a slot reset is from direct address references only; a bulk clear of the region would not show."
+ ],
+ "unobserved": [
+  "Reference output for a parameter value past 7, which reads outside the table.",
+  "The case-mode code 0x7F 0x80 before a name slot. Zone 230 entry 13256 is the only such text there. Names already start with a capital, so the expected text is 'Look at that! Ace's stride...'; the {Capitalize} marker must not show."
+ ]
+}

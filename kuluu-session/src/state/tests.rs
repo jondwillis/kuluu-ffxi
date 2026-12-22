@@ -730,6 +730,50 @@ fn party_member(id: u32, name: &str, hp: u32) -> PartyMember {
 }
 
 #[test]
+fn party_status_effects_replace_and_clear_with_membership_and_zone() {
+    let effects = |ids: &[u32]| AgentEvent::PartyStatusEffectsUpdated {
+        members: ids
+            .iter()
+            .map(|&id| kuluu_snapshot::PartyStatusEffects {
+                id,
+                icons: vec![40],
+            })
+            .collect(),
+    };
+    let mut s = SessionState {
+        char_id: Some(42),
+        party: vec![
+            party_member(42, "Cleanup", 1500),
+            party_member(43, "Readability", 900),
+            party_member(44, "Scope", 900),
+        ],
+        ..Default::default()
+    };
+    assert!(s.apply_event(&effects(&[43, 44])));
+    assert!(!s.apply_event(&effects(&[43, 44])));
+    assert_eq!(s.party_status_effects.len(), 2);
+
+    let entry = |unique_no| ffxi_proto::decode::GroupTblEntry {
+        unique_no,
+        act_index: 1,
+        party_no: 0,
+        is_party_leader: false,
+        is_alliance_leader: false,
+        zone_no: 230,
+    };
+    assert!(s.apply_event(&AgentEvent::PartyTableReset {
+        members: vec![entry(42), entry(43)],
+    }));
+    assert_eq!(s.party_status_effects.len(), 1);
+    assert_eq!(s.party_status_effects[0].id, 43);
+
+    s.apply_event(&AgentEvent::Disconnected {
+        reason: String::new(),
+    });
+    assert!(s.party_status_effects.is_empty());
+}
+
+#[test]
 fn empty_party_roster_clears_membership_without_losing_self_stats() {
     let mut s = SessionState {
         char_id: Some(42),
@@ -3588,7 +3632,8 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ShopUpdated { .. } => (),
         AgentEvent::ShopSellAppraisal { .. } => (),
         AgentEvent::ShopClosed { .. } => (),
-        AgentEvent::StatusIconsUpdated { .. } => (),
+        AgentEvent::StatusTimerSlotsReceived { .. } => (),
+        AgentEvent::PartyStatusEffectsUpdated { .. } => (),
         AgentEvent::AbilityRecastsUpdated { .. } => (),
         AgentEvent::JobInfoUpdated { .. } => (),
         AgentEvent::MonstrosityRecordReceived { .. } => (),
@@ -6154,9 +6199,8 @@ fn self_effect_receipt_uses_conservative_context_lifetime_without_icon_or_mode_c
     effects[31] = Some(583);
     state.received_self_status_effects = Some(effects);
     state.apply_event(&AgentEvent::EntityRemoved { id: 8 });
-    state.apply_event(&AgentEvent::StatusIconsUpdated {
-        icons: vec![229],
-        expiries: vec![],
+    state.apply_event(&AgentEvent::StatusTimerSlotsReceived {
+        slots: vec![(229, 0)],
     });
     state.apply_event(&AgentEvent::SelfLoginFormReceived {
         char_id: 7,
@@ -6178,6 +6222,56 @@ fn self_effect_receipt_uses_conservative_context_lifetime_without_icon_or_mode_c
         .remove("received_self_status_effects");
     let legacy: SessionState = serde_json::from_value(json).unwrap();
     assert_eq!(legacy.received_self_status_effects, None);
+}
+
+fn effect_slots(ids: &[Option<u16>]) -> [Option<u16>; 32] {
+    std::array::from_fn(|slot| ids.get(slot).copied().flatten())
+}
+
+/// The trial server sends 777 in 0x063 and 521 in 0x037; the reference ribbon
+/// shows icon 521 without a timer.
+#[test]
+fn the_ribbon_takes_ids_from_the_effect_slots_and_timers_from_equal_slots() {
+    const E: u32 = 1_800_000_000;
+    let cases: [(&[Option<u16>], &[(u16, u32)], &[u16], &[u32]); 5] = [
+        (&[Some(521)], &[(777, E)], &[521], &[0]),
+        (&[Some(40)], &[(40, E)], &[40], &[E]),
+        (
+            &[Some(40), Some(512), Some(521)],
+            &[(40, E), (768, E), (777, E)],
+            &[40, 512, 521],
+            &[E, 0, 0],
+        ),
+        (&[None, Some(40)], &[(40, E), (255, 0)], &[40], &[0]),
+        (&[Some(511), Some(0)], &[], &[511], &[0]),
+    ];
+    for (effects, timers, icons, expiries) in cases {
+        let received = AgentEvent::SelfStatusEffectsReceived {
+            char_id: 7,
+            effects: effect_slots(effects),
+        };
+        let timed = AgentEvent::StatusTimerSlotsReceived {
+            slots: timers.to_vec(),
+        };
+        for order in [[&received, &timed], [&timed, &received]] {
+            let mut state = magic_receipt_state();
+            for event in order {
+                state.apply_event(event);
+            }
+            assert_eq!(state.status_icons, icons);
+            assert_eq!(state.status_icon_expiries, expiries);
+        }
+    }
+}
+
+#[test]
+fn timer_slots_alone_show_no_icon() {
+    let mut state = magic_receipt_state();
+    state.received_self_status_effects = None;
+    assert!(!state.apply_event(&AgentEvent::StatusTimerSlotsReceived {
+        slots: vec![(40, 9)],
+    }));
+    assert!(state.status_icons.is_empty());
 }
 
 #[test]
@@ -6541,9 +6635,8 @@ fn legacy_vectors_and_other_receipts_do_not_populate_or_clear_admission_sources(
                 recasts: vec![(1, 999)],
             },
             AgentEvent::AbilityRecastsUpdated { recasts: vec![] },
-            AgentEvent::StatusIconsUpdated {
-                icons: vec![47],
-                expiries: vec![],
+            AgentEvent::StatusTimerSlotsReceived {
+                slots: vec![(47, 0)],
             },
             AgentEvent::SelfServerStatus {
                 status: 1,

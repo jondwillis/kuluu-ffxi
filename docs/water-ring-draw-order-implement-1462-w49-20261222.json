@@ -1,0 +1,112 @@
+{
+ "id": "water-ring-draw-order-implement-1462-w49-20261222",
+ "date": "2026-12-22",
+ "worker": "implement-1462-w49",
+ "bead": "kuluu-next-f6s0.29.25",
+ "kind": "Implementation specification from a stored reference draw log, DAT bytes and static reference reading",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "image_read": "reference/xi-on-anything/generated/FFXiMain.unpacked.dll and generated/all",
+  "kuluu_source_read": "main f261820d5",
+  "host": "Mac mini",
+  "clients_launched": "none"
+ },
+ "answer": "Confirmed for the order, by draw log and DAT. The alpha-blended water sheet col1 has a constant order key of 10, and the reference draws the largest key first. A ring nearer than 10 yalms of view depth therefore draws after the sheet. Kuluu puts every pinned element after all depth-sorted ones, so col1 covers the ring. Kuluu's source already blends both on stored bytes, so the blend space is not the likely cause.",
+ "observed_reference": {
+  "frame": "artifacts/implement-1462-w42/water/drawlog.txt, frame 6780, Port Jeuno, ring view depth 5.31",
+  "draws": [
+   {
+    "draw": 267,
+    "element": "down",
+    "blend": "SRCALPHA / INVSRCALPHA",
+    "z_write": true
+   },
+   {
+    "draw": 268,
+    "element": "col1",
+    "blend": "SRCALPHA / INVSRCALPHA, untextured, alpha = diffuse x TFACTOR x 4, TFACTOR 4e183029, diffuse alpha 0 to 127",
+    "z_write": false
+   },
+   {
+    "draw": "299 to 304",
+    "element": "i900 rings of two actors",
+    "blend": "SRCALPHA / ONE, TFACTOR rgb 32322e, alpha 0x25 to 0x75",
+    "z_write": false
+   },
+   {
+    "draw": "308, 309",
+    "element": "sea2 and sea1",
+    "blend": "SRCALPHA / ONE, TFACTOR 35808080",
+    "z_write": false
+   }
+  ],
+  "key_rule": "0x100450cf to 0x10045170: pinned (render state 0x0040) key = authored offset; depth key = offset + view depth; low priority (0x0800) key = offset + view depth + 400.",
+  "dat": "File 346 (ROM/1/42.DAT), effe/sea: down low priority offset 10; col1 pinned offset 10; sea2 and sea1 pinned offset 1. fses/fefs i900: render state 0x0080, depth key, offset 0.",
+  "agreement": "Keys in this frame: down over 410, col1 10, ring 5.31, sea2 and sea1 1. The logged order is the same."
+ },
+ "observed_kuluu": {
+  "sort": "transparent_sort_bias (kuluu-render-core/src/element_sort.rs) gives a pinned element 512 - offset + chunk order, added to its view z. Every pinned element then sorts after every depth-sorted one. col1 lands behind the ring in the draw list and paints over it.",
+  "blend": "byte_space_eligible (ffxi_particle_material.rs) accepts both the ring and col1. Both blend on stored bytes, as in the reference.",
+  "existing_rule": "ParticleGeneratorDef::order_key already states the reference key. The material sort does not use it."
+ },
+ "inferred": {
+  "contrast": "col1 at full vertex alpha has alpha 0x4e/255 x 127/255 x 4 = 0.61, so it leaves 0.39 of a ring below it. Measured Kuluu/reference contrast is 0.31 (two actors) and 0.58 (one actor), with ring phases not aligned. The size of the loss agrees; it is not an exact fit.",
+  "sea_sheets": "sea1 and sea2 are additive, so their order against the additive ring has no effect.",
+  "shallow_row": "The matched Selbina ring is consistent: its sheets have offsets of 2800 and more, which Kuluu clamps to the first position.",
+  "prediction": "With the camera more than 10 yalms of view depth from the ring, the reference draws the ring before col1 and is dim too."
+ },
+ "change": [
+  "Sort a pinned element that has 0 < offset < 512, and is not in the sky pass, at the constant key -offset, with no contribution from its own view depth.",
+  "A material depth bias cannot do this, because Bevy adds the mesh centre's view z. Override the phase item before the transparent sort, as pin_whole_actor_fade_sort (kuluu-render-actors/src/actor_arrival.rs) does: mesh centre = view position, bias = -offset.",
+  "Keep chunk order for equal keys with a small ordinal step (generator ordinal x 1e-5). The current byte-offset step reaches 151 in this 9.9 MB file and would cross the key.",
+  "Leave these as they are: offset 0, offset 512 and more, sky-pass and lamp-halo elements, low priority.",
+  "Do not change water_ripple.rs, the ring's offset, or any blend state."
+ ],
+ "also_reorders": {
+  "rule": "Only a depth-sorted element nearer than K yalms moves, from below a pinned sheet of offset K to above it. A farther element stays below the sheet, as today.",
+  "census": "300 zone files, pinned offset by (name, offset, blend): 1313 groups between 0 and 50, 1272 from 50 to 512, 802 at 512 and more. 474 groups in the first band alpha-blend.",
+  "water": "col1 offset 10 in zones 240, 244, 245, 246; 5 in 220, 221, 227, 228; 1 in 186, 188, 234, 243; 20 in 233. sea sheets 200 and 250 in zones 50 and 61, 60 in zone 70.",
+  "largest_risk": "Offsets from 200 to 512 include large additive or subtractive sheets in zones 138 to 206 (smjn, smh, mmjn) and 24 to 98 (1a01, 4a01). Almost every depth-sorted element moves above them. The key rule is the same, but these scenes need their own frames.",
+  "not_moved": "Nameplates and the on-top Mog layout keep large positive biases. Actor fade draws and shadows at a view depth under K do move above the sheet.",
+  "evidence": "artifacts/implement-1462-w49/pinned-offset-census.txt, census.py"
+ },
+ "unit_cases": [
+  {
+   "case": "Port Jeuno keys with the ring at view depth 5.31",
+   "expect": "down, col1, ring, sea2, sea1"
+  },
+  {
+   "case": "the same with the ring at view depth 12",
+   "expect": "down, ring, col1, sea2, sea1"
+  },
+  {
+   "case": "col1 with its mesh centre at view depth 2 and at 200",
+   "expect": "the same sort key, -10"
+  },
+  {
+   "case": "two pinned sheets of offset 1 in chunk order sea2, sea1",
+   "expect": "sea2 first"
+  },
+  {
+   "case": "pinned offset 0 against a depth element at 0.2",
+   "expect": "the pinned element last"
+  },
+  {
+   "case": "pinned offset 2800, and a celestial element of offset 20000",
+   "expect": "keys unchanged from today"
+  },
+  {
+   "case": "real DAT 346: col1, sea1, i900",
+   "expect": "Pinned 10, Pinned 1, Depth 0"
+  }
+ ],
+ "test_to_correct": "lower_jeuno_sea_group_draws_bottom_up gives col1 an offset of 0. The shipped value is 10, and a depth-sorted element nearer than 10 draws after col1.",
+ "check": "Paired, Port Jeuno !pos -60 11 76 246, one actor, the w42 camera. Take 25 frames over a full ring period in each client. Row 'Water rings around a character submerged to the neck: brightness' matches when p97 minus median gray in the 90x30 crop is within 0.9 of the reference (stored single-actor value 20.0). Repeat with the camera more than 10 yalms away: both rings must dim. Recheck the Selbina shallow ring and one zone with a pinned offset from 200 to 512.",
+ "unobserved": [
+  "Kuluu's sorted draw list was read from source, not captured.",
+  "The far-camera case in either client.",
+  "The effect of the change on the sheets with offsets from 200 to 512.",
+  "Knee-deep pose and the ring period in seconds."
+ ]
+}

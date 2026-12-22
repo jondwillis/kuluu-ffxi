@@ -31,6 +31,34 @@ const STATUS_DESCRIPTION_MODE_OFFSET: usize = 0x10;
 const STATUS_DESCRIPTION_MODE_RIGHT: u8 = 0x02;
 const STATUS_DESCRIPTION_MODE_LEFT: u8 = 0x80;
 
+/// Record byte that hides the effect's countdown when it decodes to 0xFF.
+const STATUS_TIMER_HIDDEN_OFFSET: usize = 3;
+const STATUS_TIMER_HIDDEN: u8 = 0xFF;
+
+fn decode_status_byte(mode: u8, byte: u8) -> Option<u8> {
+    match mode {
+        STATUS_DESCRIPTION_MODE_RIGHT => Some(byte.rotate_right(1)),
+        STATUS_DESCRIPTION_MODE_LEFT => Some(byte.rotate_left(1)),
+        _ => None,
+    }
+}
+
+/// Whether the record of a status effect hides its countdown and its expiry pulse
+/// (docs/status-ribbon-icon-source-implement-1462-w49-20261222.json).
+pub fn status_timer_hidden_at(dat_bytes: &[u8], status_id: u16) -> bool {
+    let id = status_id as usize;
+    let byte = |offset| {
+        dat_bytes
+            .get(id * STATUS_ICON_BLOCK_STRIDE + offset)
+            .copied()
+    };
+    id < STATUS_ICON_COUNT
+        && byte(STATUS_DESCRIPTION_MODE_OFFSET)
+            .zip(byte(STATUS_TIMER_HIDDEN_OFFSET))
+            .and_then(|(mode, flag)| decode_status_byte(mode, flag))
+            == Some(STATUS_TIMER_HIDDEN)
+}
+
 /// The English help text for a status effect, such as "Defense is enhanced."
 /// for Protect. Each record stores its text with every byte rotated one bit,
 /// the direction named by the mode byte at 0x10 of the record. `None` for an
@@ -46,11 +74,7 @@ pub fn status_description_at(dat_bytes: &[u8], status_id: u16) -> Option<String>
     let len = field.iter().position(|&b| b == 0).unwrap_or(field.len());
     let decoded: Vec<u8> = field[..len]
         .iter()
-        .map(|&b| match mode {
-            STATUS_DESCRIPTION_MODE_RIGHT => b.rotate_right(1),
-            STATUS_DESCRIPTION_MODE_LEFT => b.rotate_left(1),
-            _ => 0,
-        })
+        .map(|&b| decode_status_byte(mode, b).unwrap_or(0))
         .collect();
     if decoded.is_empty()
         || !decoded
@@ -544,6 +568,40 @@ mod tests {
             status_description_at(&bytes, 42).as_deref(),
             Some("HP are gradually restored.")
         );
+    }
+
+    /// Records 187 and 254 hide their timer. Protect (40) and the prowess icon
+    /// (521) do not.
+    #[test]
+    fn installed_status_records_name_their_hidden_timers() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) = root
+            .resolve(STATUS_ICON_FILE_ID)
+            .ok()
+            .and_then(|loc| std::fs::read(loc.path_under(&root)).ok())
+        else {
+            return;
+        };
+        let hidden = [40, 187, 254, 521].map(|id| status_timer_hidden_at(&bytes, id));
+        assert_eq!(hidden, [false, true, true, false]);
+    }
+
+    #[test]
+    fn a_status_record_hides_its_timer_through_its_rotation() {
+        let mut sheet = vec![0u8; 3 * STATUS_ICON_BLOCK_STRIDE];
+        for (id, mode, flag) in [
+            (0, STATUS_DESCRIPTION_MODE_LEFT, 0xFFu8),
+            (1, STATUS_DESCRIPTION_MODE_RIGHT, 0x01),
+            (2, 0x00, 0xFF),
+        ] {
+            let record = &mut sheet[id * STATUS_ICON_BLOCK_STRIDE..];
+            record[STATUS_DESCRIPTION_MODE_OFFSET] = mode;
+            record[STATUS_TIMER_HIDDEN_OFFSET] = flag;
+        }
+        let hidden = [0, 1, 2, 3].map(|id| status_timer_hidden_at(&sheet, id));
+        assert_eq!(hidden, [true, false, false, false]);
     }
 
     #[test]

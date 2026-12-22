@@ -10,6 +10,7 @@
 pub mod audio_state;
 pub mod battle_tables;
 pub mod chat_filter;
+pub mod chat_mask;
 pub mod components;
 pub mod config_values;
 pub mod coords;
