@@ -152,13 +152,18 @@ fn ui_hover_writer_system(
     interactions: Query<(Entity, &Hovered)>,
     pointers: Option<Res<PointerState>>,
     parents: Query<&ChildOf>,
+    mouse: Option<Res<MousePointer>>,
     mut req: ResMut<CursorRequests>,
 ) {
+    // A press keeps its element's hand only until it becomes a drag: a drag that leaves the element
+    // shows the pointer of what it is over, as the reference's item drag does.
+    let dragged = mouse.is_some_and(|mouse| mouse.left_dragged);
     for (entity, hovered) in &interactions {
         if hovered.0
-            || pointers
-                .as_ref()
-                .is_some_and(|pointers| primary_pointer_is_held(entity, pointers, &parents))
+            || !dragged
+                && pointers
+                    .as_ref()
+                    .is_some_and(|pointers| primary_pointer_is_held(entity, pointers, &parents))
         {
             req.hand = true;
             return;
