@@ -4,6 +4,16 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
+   "scenario": "Monster family huf (model 228) (group 89): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 228, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 17.35 s, plate gone 18.87 s, server end 18.87 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
    "scenario": "Monster family huf (model 229) (group 90): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
@@ -113,12 +123,12 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family dumm (model 523) (group 184): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m523_eng_ref.jpg, m523_eng_kuluu.jpg, m523_idle_ref.jpg, m523_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
-   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 4012 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
+   "reason": "Paired pass on b098a4606. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 4012 and Kuluu draws a body at the same place. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass. The player or the frame edge hides most of the body in both frames; the visible fragment agrees. A frame with the whole body in view is still needed.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.34"
+    "kuluu-next-w7r7.125"
    ]
   },
   {
@@ -3031,12 +3041,12 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family cube (model 1456) (group 374): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1456_eng_ref.jpg, m1456_eng_kuluu.jpg, m1456_idle_ref.jpg, m1456_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
-   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1992 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
+   "reason": "Paired pass on b098a4606. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1992 and Kuluu draws a body at the same place. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass. The player or the frame edge hides most of the body in both frames; the visible fragment agrees. A frame with the whole body in view is still needed.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.34"
+    "kuluu-next-w7r7.125"
    ]
   },
   {
@@ -4058,12 +4068,12 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family egg (model 1996) (group 463): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1996_eng_ref.jpg, m1996_eng_kuluu.jpg, m1996_idle_ref.jpg, m1996_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
-   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 192 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
+   "reason": "Paired pass on b098a4606. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 192 and Kuluu draws a body at the same place. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass. The player or the frame edge hides most of the body in both frames; the visible fragment agrees. A frame with the whole body in view is still needed.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.34"
+    "kuluu-next-w7r7.125"
    ]
   },
   {
@@ -8327,12 +8337,12 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family auto (model 1591) (group 409): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1591_eng_ref.jpg, m1591_eng_kuluu.jpg, m1591_idle_ref.jpg, m1591_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
-   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1502 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
+   "reason": "Paired pass on b098a4606. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1502 and Kuluu draws a body at the same place. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass. The player or the frame edge hides most of the body in both frames; the visible fragment agrees. A frame with the whole body in view is still needed.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.34"
+    "kuluu-next-w7r7.125"
    ]
   },
   {
@@ -8413,12 +8423,12 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family hina (model 1997) (group 464): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1997_eng_ref.jpg, m1997_eng_kuluu.jpg, m1997_idle_ref.jpg, m1997_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
-   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 844 body primitives and Kuluu draws the body; after disengage to idle, the reference submits 844 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
+   "reason": "Paired pass on b098a4606. Spawned engaged, the reference submits 844 body primitives and Kuluu draws the body; after disengage to idle, the reference submits 844 and Kuluu draws a body at the same place. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass. The body is drawn while engaged, so melee and motion clips can play. The pass recorded no clip trace, so those clips are not compared.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.34"
+    "kuluu-next-w7r7.125"
    ]
   },
   {
@@ -8519,12 +8529,12 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family ston (model 2437) (group 598): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m2437_eng_ref.jpg, m2437_eng_kuluu.jpg, m2437_idle_ref.jpg, m2437_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
-   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 3584 body primitives and Kuluu draws the body; after disengage to idle, the reference submits 3584 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
+   "reason": "Paired pass on b098a4606. Spawned engaged, the reference submits 3584 body primitives and Kuluu draws the body; after disengage to idle, the reference submits 3584 and Kuluu draws a body at the same place. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass. The body is drawn while engaged, so melee and motion clips can play. The pass recorded no clip trace, so those clips are not compared.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.34"
+    "kuluu-next-w7r7.125"
    ]
   },
   {
@@ -9172,12 +9182,12 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family saku (model 734) (group 210): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 1, group index 210, model 734)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m734_eng_ref.jpg, m734_eng_kuluu.jpg, m734_idle_ref.jpg, m734_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
-   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1340 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
+   "reason": "Paired pass on b098a4606. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 1340 and Kuluu draws a body at the same place. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass. The player or the frame edge hides most of the body in both frames; the visible fragment agrees. A frame with the whole body in view is still needed.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.34"
+    "kuluu-next-w7r7.125"
    ]
   },
   {
@@ -10106,12 +10116,12 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "NPC skeleton group head (model 1519): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w52)",
-   "status": "matched",
+   "status": "unverified",
    "evidence": "artifacts/implement-b978-w3/sweep-b098a4606/m1519_eng_ref.jpg, m1519_eng_kuluu.jpg, m1519_idle_ref.jpg, m1519_idle_kuluu.jpg, out.json | Kuluu b098a4606, reference baseline game 30261102_0, local synthetic provider",
-   "reason": "Matched on b098a4606 in a paired pass. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 5472 and Kuluu draws the same body. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass.",
+   "reason": "Paired pass on b098a4606. Spawned engaged, the reference submits 0 body primitives and Kuluu draws no body; after disengage to idle, the reference submits 5472 and Kuluu draws a body at the same place. The earlier one-sided body came from the fixture spawning the mob engaged (kuluu-next-w7r7.34). Death and time-of-day effects are not in this pass. The ring is tilted in the reference frame and upright in the Kuluu frame. The pass does not show whether this is idle phase or a pose difference.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.63"
+    "kuluu-next-w7r7.125"
    ]
   },
   {
