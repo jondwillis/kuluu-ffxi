@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use bevy::prelude::*;
 
-use crate::combat_stance::{EntityMotion, MotionSample};
+use crate::combat_stance::{EntityMotion, MotionSample, NPC_ARRIVAL_WARP_YALMS};
 
 /// Upper bound on an actor motion speed; faster movement plays the run clip at most three times its
 /// authored rate.
@@ -154,6 +154,11 @@ impl RenderMotionState {
         game_ticks: f32,
         animation_base_speed: f32,
     ) -> ActorMotionPresentation {
+        // A warp places the filtered point too, so the actor stands still after it.
+        if arrival_position.distance(self.previous_arrival) > NPC_ARRIVAL_WARP_YALMS {
+            *self = Self::seed(arrival_position);
+            return self.presentation();
+        }
         let fraction = 1.0 - 0.875_f32.powf(game_ticks);
         let previous_render = self.render_position;
         self.render_position = previous_render.lerp(self.previous_arrival, fraction);

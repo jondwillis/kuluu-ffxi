@@ -1,0 +1,71 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.133",
+  "kuluu-next-w7r7.124"
+ ],
+ "actor": "implement-b978-w30",
+ "recorded": "2026-12-22",
+ "label": "synthetic provider synmob (local slot 1; not LSB-produced behaviour), Cirdas Caverns 270; Bastok Markets 235 and La Theine Plateau 102 use the ordinary server NPCs and mobs",
+ "identity": {
+  "kuluu": "eceb225c8, debug build sha256 68e1080623bc8b7a, baseline profile, --timing (legs a2 and a3). Legs a1, s1, tele, patrol and roam used a build of the same source before that commit.",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "accounts": "svref1111/svnat1111 local copies"
+ },
+ "rule": {
+  "scope": "Every entity of s2c 0x00E. The static reading shows no test of kind, race, engagement or height.",
+  "countdown": "ticks = counter - previous counter when it does not decrease, else the new counter; plus 8. The first packet uses previous counter 0. A packet that repeats the counter gives 8 ticks.",
+  "step": "Each frame the point moves by gap * elapsed ticks / remaining ticks in all three axes, and lands on the target when the countdown cannot cover the step.",
+  "warp": "A gap above 12 yalms places the actor on the target and resets the render filter.",
+  "turn": "The turn check runs before a new countdown loads and only at 0 ticks or less. It compares the heading with the last one at rest. So a first move packet turns the actor at once, and turns during a movement wait until its end.",
+  "static_source": "evidence only: mover VA 0x1008CD90, counter VA 0x1008CD20, turn start VA 0x1008AF60, warp VA 0x100929A0"
+ },
+ "checks": {
+  "reference_fit": "fit.py replays the rule per reference frame. Ten 8-yalm legs: 0 to 2 countdown mismatches in about 575 frames each; the largest point errors, 0.03 to 0.28 yalm, are at the spawn and at arrival, where the actor stands on sloped ground.",
+  "teleport": "tele: a 5-yalm setPos plays wlk0, run0, wlk0, idl0 over 8 ticks in both clients; a 20-yalm setPos warps in both with idl0 unbroken.",
+  "patrol": "Zon-Fobun (race 5): mean track error 0.065 yalm. Kuluu adds idl0 for 0.2 s at each patrol turn (kuluu-next-w7r7.138). The flag gate was missing before this change too.",
+  "roam": "Two Steppe Hares: mean track error 0.001 yalm, same clips. Two Akbabas: the reference ran where Kuluu walked, because one client missed a position packet (counter step 106 in place of 53).",
+  "spawn_turn": "s1 (models 233, 1443, 249): when the heading changes during the first countdown, both clients turn after arrival (1443 leg 1, 249 leg 5). When the first move packet carries the turn, the reference plays it only if the model exists; Kuluu's model came up to 6 frames after that packet in all four such legs, so it lost the turn.",
+  "melee_stop": "All chase legs end on btl0 in both clients."
+ },
+ "chase_legs": {
+  "idl0_before_run0_in_both": [
+   "a1/wpol_8",
+   "a1/n6_8",
+   "a2/wclub_8",
+   "a2/wkat_8",
+   "a3/wh2h_8"
+  ],
+  "kuluu_turn_after_arrival": [
+   "a2/wdag_8",
+   "a2/wh2h_8",
+   "a3/wdag_8",
+   "a3/wpol_8"
+  ],
+  "swing_overlaps_start": [
+   "a2/wpol_8",
+   "a2/n6_8",
+   "a3/n6_8"
+  ],
+  "cause": "Kuluu received the first move packet 60 to 100 ms after a standing packet, within its 8 ticks (kuluu-next-w7r7.136). a3/kuluu_countdowns.log shows this for a3/wdag_8 and a3/wpol_8; it is inferred for the two a2 legs, which have no countdown log. wdag has no leg without this."
+ },
+ "other_findings": {
+  "kuluu-next-w7r7.137": "Mobs draw at the arrival point in Kuluu and at the filtered point in the reference.",
+  "kuluu-next-w7r7.139": "A swing during the run plays in Kuluu only."
+ },
+ "artifacts": [
+  "artifacts/implement-b978-w30/a1",
+  "artifacts/implement-b978-w30/a2",
+  "artifacts/implement-b978-w30/a3",
+  "artifacts/implement-b978-w30/s1",
+  "artifacts/implement-b978-w30/tele",
+  "artifacts/implement-b978-w30/patrol",
+  "artifacts/implement-b978-w30/roam",
+  "artifacts/implement-b978-w30/arr.py",
+  "artifacts/implement-b978-w30/spawn.py",
+  "artifacts/implement-b978-w30/tele.py",
+  "artifacts/implement-b978-w30/patrol.py",
+  "artifacts/implement-b978-w30/fit.py",
+  "artifacts/implement-b978-w30/packets.py",
+  "artifacts/implement-b978-w30/pair_track.py"
+ ]
+}
