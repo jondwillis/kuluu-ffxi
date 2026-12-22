@@ -3401,9 +3401,9 @@ fn particle_rotation(p: &Particle, moon_phase_sprite: bool) -> Quat {
         p.rotation.y
     };
     // The phase-sheet updater sets screen roll as well as selecting the frame.
-    // Clockwise in the viewport is negative Z in the Bevy camera basis.
+    // Clockwise in the viewport is positive Z in the DAT frame, whose Y points down.
     let z = if moon_phase_sprite {
-        -std::f32::consts::FRAC_PI_2
+        std::f32::consts::FRAC_PI_2
     } else {
         p.rotation.z
     };
@@ -5408,14 +5408,6 @@ pub fn sync_particle_meshes(
             };
             g.emit_culled = cull.out_of_range(cam_pos.distance(emitter), zone_draw);
         }
-        // In the actor-local frame a billboard must cancel the parent's
-        // FFXI->Bevy basis: parent_rot * rot == cam_rot. Fixed-orientation
-        // meshes use their DAT rotation directly in the local frame.
-        let rot = match (g.orientation, g.actor_local) {
-            (Some(q), _) => q,
-            (None, true) => entity_xf.rotation().inverse() * cam_rot,
-            (None, false) => cam_rot,
-        };
         // The tracked get_mut marks the mesh Modified and forces a full GPU re-upload, so it
         // only runs when the rebuilt vertex output would differ from the last built mesh
         // (kuluu-b5nt).
@@ -5458,15 +5450,7 @@ pub fn sync_particle_meshes(
         // its children and timing stay intact. The reference draws a ring of this class only
         // through a screen-space pass (kuluu_render_gfx::distortion_ring), so its triangles go there. The
         // mesh class has no Kuluu pass yet; its Heat Wave draw logs show no draw for it at all.
-        // A camera-space mesh is built in view space: the camera turn and position drop out.
-        let view = if g.camera_space {
-            CameraView {
-                rot: Quat::IDENTITY,
-                pos: Vec3::ZERO,
-            }
-        } else {
-            CameraView { rot, pos: cam_pos }
-        };
+        let view = element_view(g, cam_rot, cam_pos);
         // The ring pass bypasses Bevy visibility, so a hidden owner hides its ring here. The
         // owner's InheritedVisibility is last frame's; the element's own mesh stays Hidden.
         let owner_shown = q_owner
@@ -6139,12 +6123,33 @@ fn axial_depth_scale(g: &LiveGenerator, draw: &ParticleDraw) -> f32 {
         })
 }
 
+/// The camera as the element math of `g` sees it, in the frame its mesh is built in.
+fn element_view(g: &LiveGenerator, cam_rot: Quat, cam_pos: Vec3) -> CameraView {
+    // A camera-space mesh is built in view space: the camera turn and position drop out.
+    if g.camera_space {
+        return CameraView {
+            rot: Quat::IDENTITY,
+            pos: Vec3::ZERO,
+        };
+    }
+    // In the actor-local frame a billboard must cancel the parent's FFXI->Bevy basis:
+    // parent_rot * rot == cam_rot. Fixed-orientation meshes use their DAT rotation directly in
+    // the local frame.
+    let rot = match (g.orientation, g.actor_local) {
+        (Some(q), _) => q,
+        (None, true) => g.entity_world.rotation().inverse() * cam_rot,
+        (None, false) => cam_rot,
+    };
+    CameraView { rot, pos: cam_pos }
+}
+
 // How one element turns a mesh-local vector into its generator's frame: the orientation chain
 // `rebuild_mesh` applies to every template vertex. The census applies it to the unit axes.
 struct ElementOrient {
     xz_rot: Option<Mat3>,
-    screen_basis: bool,
     rot: Quat,
+    /// A screen billboard's camera rotation, and the DAT-to-view flip it applies after `rot`.
+    screen: Option<(Quat, Vec3)>,
     world_basis: bool,
     vel_basis: Vec3,
     frame_rot: Option<Quat>,
@@ -6155,12 +6160,10 @@ impl ElementOrient {
         if let Some(m) = self.xz_rot {
             return m * v;
         }
-        let v = if self.screen_basis {
-            v * self.vel_basis
-        } else {
-            v
-        };
         let v = self.rot * v;
+        if let Some((view, flip)) = self.screen {
+            return view * (v * flip);
+        }
         let v = if self.world_basis {
             v * self.vel_basis
         } else {
@@ -6206,11 +6209,9 @@ fn element_orient(
         }
         movement_orientation(vel_dat) * particle_rotation(p, g.def.moon_phase_sprite)
     } else {
-        // A screen billboard re-faces the camera every frame and keeps the element's full Euler in
-        // the view basis (research/xim GLDrawer.kt drawXimParticle XYZ branch). hit1's g010 authors
-        // a ±π z-variance, so its burst fans out into retail's starburst; without it every particle
-        // of a burst lies along the same line.
-        cam.rot * particle_rotation(p, g.def.moon_phase_sprite)
+        // A screen billboard keeps the element's full Euler: hit1's g010 authors a ±π z-variance, so
+        // its burst fans out into a starburst.
+        particle_rotation(p, g.def.moon_phase_sprite)
     };
     // Fixed-orientation zone sheets carry raw FFXI-frame geometry; apply the
     // generator's FFXI->Bevy basis (the same flip on origin/velocity, matching
@@ -6224,18 +6225,24 @@ fn element_orient(
     // An actor-local generator's frame rotation is identity unless `place_actor_auto_run`
     // set it in the root's frame, so it applies on both paths.
     let turned_by_frame = g.orientation.is_some();
-    // A screen billboard's template is DAT-frame geometry too (Y down: the campfire flame
-    // `hi12` rises toward negative y). An actor-local generator inherits the FFXI->Bevy basis
-    // from its parent transform; a world-space one folds it into the template before the
-    // view rotation, or the flame hangs below its wick (the same flip dat_mzb.rs to_bevy
-    // applies to zone origins).
-    let screen_basis = g.orientation.is_none() && !axial && !movement_bb && !g.actor_local;
+    // The reference turns a screen billboard by its Euler rotation, then half a turn about the
+    // view X axis, then by the inverse view (VA 0x10045D40): a positive DAT roll is clockwise on
+    // screen. `cam.rot` already cancels an actor root's own basis, so an actor-local element
+    // needs the same flip.
+    let screen = (g.orientation.is_none() && !axial && !movement_bb).then(|| {
+        let flip = if g.actor_local {
+            WORLD_PARTICLE_VEL_BASIS
+        } else {
+            g.vel_basis
+        };
+        (cam.rot, flip)
+    });
     let xz_rot =
         xz_basis.map(|m| m * Mat3::from_quat(particle_rotation(p, g.def.moon_phase_sprite)));
     ElementOrient {
         xz_rot,
-        screen_basis,
         rot,
+        screen,
         world_basis,
         vel_basis: g.vel_basis,
         frame_rot: turned_by_frame.then_some(particle_frame(g, p).rotation),
@@ -7258,11 +7265,11 @@ mod tests {
         assert!(particle_draw(&g, &g.particles[0], &clock).world.y > SPAWN_UP);
     }
 
-    /// The campfire flame `hi12` rises toward negative DAT y; a world-space screen billboard
-    /// has to fold the FFXI->Bevy basis into that template itself, while an actor-local one
-    /// leaves it to the parent transform.
+    /// The campfire flame `hi12` rises toward negative DAT y, so every screen billboard turns its
+    /// template upright in the view. The home point's actor-local `tam0` draws its local Y down
+    /// in the reference too.
     #[test]
-    fn world_space_screen_billboard_folds_the_dat_basis_into_its_template() {
+    fn screen_billboard_turns_the_dat_template_upright() {
         fn built_vertex(actor_local: bool) -> [f32; 3] {
             let d = ParticleGeneratorDef {
                 auto_run: true,
@@ -7296,8 +7303,8 @@ mod tests {
         assert_eq!(built_vertex(false), [0.5, 1.0, 2.0], "zone flame rises");
         assert_eq!(
             built_vertex(true),
-            [0.5, -1.0, -2.0],
-            "actor-local template stays in the actor's DAT frame"
+            [0.5, 1.0, 2.0],
+            "an actor-local flame rises in the view"
         );
     }
 
@@ -13028,7 +13035,7 @@ mod tests {
 
         let camera = view(Quat::IDENTITY);
         let (ordinary, _) = rebuilt(&generator, camera);
-        let diagonal = (Vec3::X + Vec3::Y).normalize();
+        let diagonal = (Vec3::X - Vec3::Y).normalize();
         assert!(ordinary[0].abs_diff_eq(diagonal, 1e-5));
 
         generator.def.moon_phase_sprite = true;

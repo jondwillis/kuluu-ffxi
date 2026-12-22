@@ -173,5 +173,14 @@
       "sampler VA 0x1003DE80"
     ],
     "reading": "Shell III mah3, spawn roll -2.461, track m3rz: roll -2.04 at age 8, -1.026 at age 26, -0.20 at age 46 of 140. Kuluu read the keys as radians without the seed and drew -0.34 at age 25."
+  },
+  "screen_billboard_roll": {
+    "bead": "kuluu-next-dwfc.4.41",
+    "rule": "A screen billboard's drawn axes are its Euler rotation, then a half turn about view X, then the inverse view. A positive DAT roll is clockwise on screen. The same holds for an element an actor's auto-run start began.",
+    "provenance": [
+      "draw matrix VA 0x10045D40"
+    ],
+    "readings": "Shell III mah3, both spawn rolls equal, angle of the drawn X axis from screen right: reference 135.1 at age 2, 85.5 at 18, 58.9 at 26, 6.9 at 48, 0 from 54; Kuluu 134.6 at 2.2, 84.6 at 18.3, 57.5 at 26.5, 10.1 at 46.5, 0 from 54.5. Home point tam0 (actor auto-run), same camera: X (0, 0, -1), Y (-0.35, 0.94, 0) in both clients.",
+    "child_frame_lag": "Shell III mah2 (0x6A of mah3), offsets taken in each client's own view: Kuluu at parent age N - 2 equals the reference at parent age N within 0.013 yalm; at equal parent age the largest difference is 0.096. At rest (age 54 on) both are 0.000. The reference places a child from the parent state of the previous 30 Hz tick. The earlier 0.14 also held a 0.15 rad camera yaw mismatch between the clients."
   }
 }
