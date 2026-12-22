@@ -23,12 +23,11 @@
   {
    "family": "menus",
    "scenario": "Config list reopens on the last used page",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.38",
-   "evidence": "docs/config-client-local-paired-observations-20261130.json case config-list-cursor-memory",
+   "evidence": "artifacts/implement-1462-w55/config/cfgre3_kuluu.png, cfgre4_kuluu.png; reference docs/config-client-local-paired-observations-20261130.json case config-list-cursor-memory; Kuluu bae5dd50b --timing, shared xi-trial, Surveysevn, implement-1462-w55 2026-12-22",
    "identity": "november",
-   "reason": "Reference reopens Config on the last page used; Kuluu always opens on Gameplay. Not a register gap: incidental finding.",
-   "reason_class": "needs-fix"
+   "reason": "After Misc. then Escape to the world, Config reopens with the cursor on Misc. and Enter opens the page on its last row (Weather Effects), as the reference observation."
   },
   {
    "family": "menus",
