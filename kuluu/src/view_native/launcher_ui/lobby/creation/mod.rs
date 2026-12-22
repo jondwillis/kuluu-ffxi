@@ -1,0 +1,187 @@
+//! Baseline character creation: the reference's ordered stages over the
+//! character preview. The enhanced profile keeps the one-page form instead.
+
+mod input;
+mod model;
+mod view;
+
+use bevy::prelude::*;
+
+use model::CreationStage;
+
+use super::LobbyInputSet;
+use crate::view_native::launcher_ui::char_create_preview::{self, PreviewStyle};
+use crate::view_native::launcher_ui::{CharCreateForm, LauncherState};
+
+/// Whether a creation is under way. It spans the confirm, progress and
+/// notice screens, so returning from them keeps the stage and choices.
+#[derive(Resource, Default, Debug)]
+struct CreationFlow {
+    active: bool,
+}
+
+impl CreationFlow {
+    /// Leaves creation. The world and pass do not outlive it.
+    fn end(&mut self, form: &mut CharCreateForm) {
+        self.active = false;
+        form.clear_world_and_pass();
+    }
+}
+
+/// The line that says why Enter did not advance.
+#[derive(Resource, Default, Debug)]
+struct CreationMessage(String);
+
+pub(crate) struct CharacterCreationPlugin;
+
+impl Plugin for CharacterCreationPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<CreationStage>()
+            .init_resource::<CreationFlow>()
+            .init_resource::<CreationMessage>()
+            .add_systems(
+                OnEnter(LauncherState::CharCreate),
+                (begin, view::spawn_root).chain(),
+            )
+            .add_systems(OnExit(LauncherState::CharCreate), view::despawn_root)
+            .add_systems(OnEnter(LauncherState::LobbyNotice), return_to_name)
+            .add_systems(
+                Update,
+                (
+                    input::keys_system.in_set(LobbyInputSet::Screen),
+                    view::rebuild_stage,
+                    view::redraw,
+                )
+                    .chain()
+                    .run_if(in_state(LauncherState::CharCreate)),
+            );
+        for left in [
+            LauncherState::TitleMenu,
+            LauncherState::CharList,
+            LauncherState::AuthInFlight,
+            LauncherState::Login,
+        ] {
+            app.add_systems(OnEnter(left), abandon);
+        }
+        char_create_preview::register(app, PreviewStyle::STAGED);
+    }
+}
+
+/// A fresh visit starts at the race stage with the default choices.
+fn begin(
+    mut flow: ResMut<CreationFlow>,
+    mut stage: ResMut<CreationStage>,
+    mut message: ResMut<CreationMessage>,
+    form: Option<ResMut<CharCreateForm>>,
+) {
+    let Some(mut form) = form else {
+        return;
+    };
+    if flow.active {
+        return;
+    }
+    flow.active = true;
+    *form = model::initial_form();
+    *stage = CreationStage::default();
+    message.0.clear();
+}
+
+fn abandon(mut flow: ResMut<CreationFlow>, form: Option<ResMut<CharCreateForm>>) {
+    if let Some(mut form) = form.filter(|_| flow.active) {
+        flow.end(&mut form);
+    }
+}
+
+/// A notice during a creation is a refused name.
+fn return_to_name(flow: Res<CreationFlow>, mut stage: ResMut<CreationStage>) {
+    if flow.active {
+        *stage = CreationStage::Name;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::input::keyboard::{Key, KeyboardInput, NativeKey};
+    use bevy::input::ButtonState;
+    use bevy::state::app::StatesPlugin;
+
+    fn creation_app() -> App {
+        let mut app = App::new();
+        app.add_plugins(StatesPlugin)
+            .init_state::<LauncherState>()
+            .add_message::<KeyboardInput>()
+            .add_message::<crate::view_native::gamepad_input::LauncherNav>()
+            .init_resource::<CreationStage>()
+            .init_resource::<CreationFlow>()
+            .init_resource::<CreationMessage>()
+            .insert_resource(CharCreateForm::default())
+            .add_systems(
+                OnEnter(LauncherState::CharCreate),
+                (begin, view::spawn_root).chain(),
+            )
+            .add_systems(OnExit(LauncherState::CharCreate), view::despawn_root)
+            .add_systems(Update, input::keys_system);
+        goto(&mut app, LauncherState::CharCreate);
+        app
+    }
+
+    fn goto(app: &mut App, state: LauncherState) {
+        app.world_mut()
+            .resource_mut::<NextState<LauncherState>>()
+            .set(state);
+        app.update();
+    }
+
+    fn press(app: &mut App, key_code: KeyCode) {
+        app.world_mut().write_message(KeyboardInput {
+            key_code,
+            logical_key: Key::Unidentified(NativeKey::Unidentified),
+            state: ButtonState::Pressed,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+        app.update();
+    }
+
+    fn stage(app: &App) -> CreationStage {
+        *app.world().resource::<CreationStage>()
+    }
+
+    #[test]
+    fn cancel_leaves_creation_and_clears_the_pass() {
+        let mut app = creation_app();
+        assert_eq!(app.world().resource::<CharCreateForm>().size, 0);
+        press(&mut app, KeyCode::Enter);
+        assert_eq!(stage(&app), CreationStage::Face);
+        app.world_mut()
+            .resource_mut::<CharCreateForm>()
+            .gold_world_pass = "ZZZZ".into();
+        press(&mut app, KeyCode::Escape);
+        assert_eq!(stage(&app), CreationStage::Race);
+        press(&mut app, KeyCode::Escape);
+        app.update();
+        assert_eq!(
+            *app.world().resource::<State<LauncherState>>().get(),
+            LauncherState::TitleMenu
+        );
+        assert!(app
+            .world()
+            .resource::<CharCreateForm>()
+            .gold_world_pass
+            .is_empty());
+    }
+
+    #[test]
+    fn a_return_from_the_confirm_keeps_the_stage_and_choices() {
+        let mut app = creation_app();
+        *app.world_mut().resource_mut::<CreationStage>() = CreationStage::Nation;
+        press(&mut app, KeyCode::ArrowDown);
+        press(&mut app, KeyCode::Enter);
+        app.update();
+        goto(&mut app, LauncherState::CharCreate);
+        assert_eq!(stage(&app), CreationStage::Nation);
+        assert_eq!(app.world().resource::<CharCreateForm>().nation, 1);
+    }
+}
