@@ -706,6 +706,20 @@ pub struct PreparedParts {
     pub bounds: Option<(Vec3, Vec3)>,
 }
 
+impl PreparedParts {
+    fn triangle_count(&self) -> usize {
+        self.skel_built
+            .iter()
+            .map(|built| {
+                let mesh = &built.mesh;
+                mesh.indices()
+                    .map_or_else(|| mesh.count_vertices(), |indices| indices.len())
+                    / 3
+            })
+            .sum()
+    }
+}
+
 /// A finished load task's product. The images sit outside [`PreparedActor`]
 /// because the spawn path `Arc`-wraps that, and a `Vec` cannot move out of an `Arc`.
 struct PreparedLoad {
@@ -2340,6 +2354,9 @@ pub struct FfxiRenderActor {
 
     point_light_selection: Option<ActorPointLightSelection>,
 
+    /// Toward the point light that beats the area's directional light, for the ground shadow.
+    shadow_point_light: Option<Vec3>,
+
     /// The model's fixed-ambient rule ([`LoadedActor::fixed_light`]), applied by
     /// [`update_ffxi_render_actor_lighting`] and [`update_ffxi_actor_point_lights`].
     fixed_light: Option<FixedLight>,
@@ -2386,6 +2403,11 @@ pub struct RoleAdmissionChangeError {
 }
 
 impl FfxiRenderActor {
+    /// Toward the point light that lights this actor more than the area's directional light does.
+    pub fn shadow_point_light(&self) -> Option<Vec3> {
+        self.shadow_point_light
+    }
+
     /// The main-hand weapon's Info byte 0x03 this model loaded with, None with no main-hand weapon.
     pub fn main_weapon_motion_index(&self) -> Option<u8> {
         self.engage_routines.main_motion_index
@@ -4146,6 +4168,7 @@ pub fn make_render_actor(
         weapon_effects: loaded.weapon_effects.clone(),
         ranged_info: loaded.ranged_info,
         point_light_selection: None,
+        shadow_point_light: None,
         fixed_light: loaded.fixed_light,
     }
 }
@@ -4264,6 +4287,8 @@ pub fn spawn_live_actor(
         ),
         crate::scene::StandingCameraLocator::from_skeleton(&prepared.loaded.skeleton, scale),
         crate::scene::ContactSizeLocator::from_skeleton(&prepared.loaded.skeleton, scale),
+        crate::scene::ShadowCaster::from_skeleton(&prepared.loaded.skeleton, scale)
+            .with_triangles(prepared.parts.triangle_count()),
     ));
     let facing_dir = 0.0;
 
@@ -9187,6 +9212,10 @@ impl ActorPointLightSelection {
     }
 }
 
+/// The strength at which the reference ranks the area's directional light among the point lights
+/// (docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json).
+const AREA_LIGHT_STRENGTH: f32 = 0.001;
+
 pub fn update_ffxi_actor_point_lights(
     active: Res<kuluu_render_gfx::zone_point_lights::ActiveSceneLights>,
     settings: kuluu_render_gfx::graphics::enhanced::GraphicsLevers,
@@ -9196,10 +9225,16 @@ pub fn update_ffxi_actor_point_lights(
     mut registry: ResMut<FfxiSkinRegistry>,
 ) {
     if active.lights.is_empty() {
+        for (mut actor, _) in &mut q_actors {
+            if actor.shadow_point_light.is_some() {
+                actor.shadow_point_light = None;
+            }
+        }
         return;
     }
     let count = settings.model_light_count as usize;
     for (mut actor, gt) in &mut q_actors {
+        actor.shadow_point_light = None;
         if actor.fixed_light.is_some_and(|fixed| !fixed.keeps_lights) {
             continue;
         }
@@ -9238,6 +9273,13 @@ pub fn update_ffxi_actor_point_lights(
         let Some(sel) = actor.point_light_selection.as_ref() else {
             continue;
         };
+        let shadow_point_light = kuluu_render_gfx::zone_point_lights::strongest_point_light(
+            pos,
+            &active.lights,
+            &sel.indices,
+        )
+        .filter(|best| best.strength >= AREA_LIGHT_STRENGTH)
+        .map(|best| best.direction);
         let (point_pos, point_color, point_atten) = if settings.point_shadows() {
             kuluu_render_gfx::zone_point_lights::point_light_arrays_for(
                 &active.lights,
@@ -9252,6 +9294,7 @@ pub fn update_ffxi_actor_point_lights(
         };
 
         registry.set_skin_point_lights(actor.skin_slot, point_pos, point_color, point_atten);
+        actor.shadow_point_light = shadow_point_light;
     }
 }
 

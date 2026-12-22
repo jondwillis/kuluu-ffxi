@@ -4,7 +4,7 @@
 
 mod grip;
 mod plates;
-pub(crate) use grip::{add_scroll_grip, ScrollGripDrag};
+pub(crate) use grip::{add_scroll_grip, ScrollGripDrag, ScrollGripKey};
 pub(crate) use plates::{
     compact_count_node, compact_row_bar, compact_row_node, compact_slot_plate, row_value,
     set_slot_icon, spawn_compact_item_row,
@@ -512,6 +512,39 @@ pub fn spawn_scrollbar(parent: &mut ChildSpawnerCommands, track: impl Bundle, th
                     ..default()
                 },
                 BackgroundColor(theme::FRAME_EDGE),
+            ));
+        });
+}
+
+/// The shared grip on a window that redraws its whole list: `track` places the bar, and the
+/// thumb covers `page` of `total` rows from `start`. A list that fits gets no bar.
+pub(crate) fn spawn_page_scrollbar(
+    parent: &mut ChildSpawnerCommands,
+    track: Node,
+    (track_color, thumb_color): (Color, Color),
+    key: ScrollGripKey,
+    start: usize,
+    total: usize,
+    page: usize,
+) {
+    let Some((top, height)) = thumb_geometry_for(start, total, page) else {
+        return;
+    };
+    parent
+        .spawn((track, BackgroundColor(track_color)))
+        .with_children(|track| {
+            track.spawn((
+                key,
+                kuluu_render_ui::pointer_marks::ScrollGrip,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: pt(0.0),
+                    width: Val::Percent(100.0),
+                    top: Val::Percent(top * 100.0),
+                    height: Val::Percent(height * 100.0),
+                    ..default()
+                },
+                BackgroundColor(thumb_color),
             ));
         });
 }

@@ -232,11 +232,11 @@
   {
    "family": "trade",
    "scenario": "NPC trade: target cursor hidden while the trade window is open",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference draws no overhead target cursor while the trade window is open; Kuluu keeps its arrow over the point.",
+   "reason": "Reference player trade window draws no overhead cursor; Kuluu drops its arrow while the trade window is open (InputMode::Trade, shared with NPC trade; unit test). Kuluu implement-1462-w22 builds up to the lg9.23 commit, reference pin 4cb22de1, game 30261102_0, local server, 2026-12-22.",
    "bead": "kuluu-next-f6s0.29.24",
-   "evidence": "docs/gathering-break-depletion-observations-20261222.json; artifacts/implement-1462-w16/target-cursor-during-trade.png",
+   "evidence": "artifacts/implement-1462-w22/kuluu-trade-nocursor.png",
    "identity": "november"
   }
  ]
