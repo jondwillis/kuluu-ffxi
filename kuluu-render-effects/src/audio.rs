@@ -1202,7 +1202,6 @@ pub fn fire_system_sfx_events(
             ViewerEvent::ZoneChanged { .. } => table.zone_changed,
             ViewerEvent::LowHp { .. } => table.low_hp,
             ViewerEvent::EngagedBy { .. } => table.engaged_by,
-            ViewerEvent::TellReceived { .. } => table.tell_received,
             ViewerEvent::SkillLevelUp { .. } => table.skill_level_up,
             _ => None,
         };

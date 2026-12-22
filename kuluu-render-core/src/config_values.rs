@@ -25,6 +25,7 @@ impl ConfigKey {
     pub const INVENTORY_SORT_TYPE: Self = Self("inventory_sort_type");
     pub const KEYBOARD_SIZE: Self = Self("keyboard_size");
     pub const AUTO_DISCONNECT: Self = Self("auto_disconnect");
+    pub const CHAT_FILTER_TELL: Self = Self("chat_filter_tell");
 
     /// A key for page data. Each name must belong to one field.
     pub const fn new(name: &'static str) -> Self {
@@ -36,6 +37,15 @@ impl ConfigKey {
         self.0
     }
 }
+
+/// The Tell row's chime choice, stored with its state: OFF or Hold plus this
+/// bit. Older stores hold only OFF and Hold.
+pub const STATE_CHIME: u16 = 4;
+
+/// The Tell row before any edit: Hold with the chime. The reference keeps the
+/// chime in its own option, which starts at 1
+/// (docs/config-option-ids-static-research-20261204.md, option `0x47`).
+pub const TELL_FILTER_INITIAL: u16 = 2 | STATE_CHIME;
 
 /// The current value of every key, as the owners report it. The host writes
 /// it before the presenter runs; a key it does not report shows its initial
