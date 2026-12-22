@@ -57,9 +57,9 @@
    "scenario": "Combat log colours by message class",
    "status": "matched",
    "bead": "kuluu-next-ynvc",
-   "evidence": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug sha256 40ea89e5f691, survey-131d-w444 2026-12-08 local slot 1; artifacts/implement-ad37-w46",
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug sha256 40ea89e5f691, survey-131d-w444 2026-12-08 local slot 1; unpublished set implement-ad37-w46  | Re-check 2026-12-22 (implement-b978-w21): docs/linkshell-lifetime-partychat-observations-implement-b978-w21-20261222.json; frames artifacts/implement-b978-w21/x2_sheepsong_kuluu.png, artifacts/implement-b978-w21/t2.png",
    "reason_class": "needs-fix",
-   "reason": "Paired kill frames: damage taken pink, own hits white, defeat yellow, EXP and level-up white, loot item names green in both. Skill-rise colour not observed; the skill-case row stays open under kuluu-next-ynvc. | 2026-12-16 implement-ad37-w46: own miss white, damage taken (255,198,186), skill rise (255,255,218), defeat (255,255,97), experience (255,255,231) set by log mode in chat_panel.rs; frame b1_kuluu.",
+   "reason": "Paired kill frames: damage taken pink, own hits white, defeat yellow, EXP and level-up white, loot item names green in both. Skill-rise colour not observed; the skill-case row stays open under kuluu-next-ynvc. | 2026-12-16 implement-ad37-w46: own miss white, damage taken (255,198,186; corrected 2026-12-22 to salmon (255,150,163), Kuluu 066ace0e7, matching the reference), skill rise (255,255,218), defeat (255,255,97), experience (255,255,231) set by log mode in chat_panel.rs; frame b1_kuluu.",
    "identity": "november"
   },
   {

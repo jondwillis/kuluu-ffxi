@@ -1,0 +1,37 @@
+{
+  "bead": "kuluu-next-zdd.108.1",
+  "date": "2026-12-22",
+  "reference": "pin 4cb22de, game 30261102_0, baseline profile, --timing, xi-trial",
+  "kuluu": {"3bd3f52ec": "main build", "kuluu-chatfix": "branch implement-b978-c1 commit 066ace0e7"},
+  "frames": "artifacts/implement-b978-w21/",
+  "cases": {
+    "linkshell_pin": {
+      "setup": "Chat Filters Linkshell 2 = Hold (Kuluu chat_filter_linkshell_2=2), Window 1 Resize Time maximum, Southern San d'Oria",
+      "reference": "m2_010.png: held [2] line pinned as a bordered top row over 9 log rows. Bright pixels: log row (47,255,86) n=1103 (c1.png y686-699), pinned row (29,255,57) n=840 (y541-555), backdrop (23,17,50)",
+      "kuluu_3bd3f52ec": "k1_005.png, kc_kuluu.png: bordered pinned row over 8 log rows. Pinned (15,255,43) n=1701 (y1112-1134), backdrop (15,19,43); log row (34,255,70) n=1946 (y1373-1396)"
+    },
+    "maximum_lifetime_window1": {
+      "method": "screenshots timed from the line entering chat_log, two reference trials (m2.json, m3.json) and one Kuluu trial (k1.json)",
+      "reference_last_shown_s": ["30.62-30.79", "30.36-30.53"],
+      "reference_first_gone_s": ["31.2-31.38", "30.94-31.08"],
+      "kuluu_3bd3f52ec": {"last_shown_s": 30.63, "first_gone_s": 31.19},
+      "minimum": "implement-b978-w12: Kuluu 3.1-3.6 s, reference 3-4 s"
+    },
+    "pinned_row_count": {
+      "reference": "Maximum lines 10, Window 1 (m2_010.png) and Window 2 (w4_002.png): 9 log rows under one pin",
+      "kuluu_chatfix_window1": "pr_005.png: 9 log rows under one pin; pr_030.png: 10 log rows after the pin expires",
+      "kuluu_chatfix_window2": "not observed: no line was routed to Window 2"
+    },
+    "party_combat_chat": {
+      "modes": "docs/monster-skill-chat-modes-implement-b978-w21-20261222.json (branch implement-b978-c1) lists the reference modes",
+      "kuluu_chatfix_colours": {"hit_member_32": [255, 241, 253], "hit_self_28": [255, 150, 163], "crit_member_25": [255, 241, 253], "hit_outsider_40": [255, 241, 253], "miss_and_status_26_33_41_102_107": [255, 255, 255], "readies_100_105_110": [255, 255, 51], "additional_effect_34": [255, 255, 51], "status_outsider_112": [255, 255, 51]},
+      "gaps": "Additional effect lines and the outsider damage-skill line carry no mode in Kuluu; reference draws Additional effect white or light blue (p5.png, q6.png, u3.png); no reference frame shows a mode 112 line",
+      "palette": "Reference Font Colors 'HP/MP others lose' recolours modes 25, 32, 40 and member damage taken, including lines already in the log (fe4.png, fe8.png). Kuluu 3bd3f52ec did not restyle them (m4_kuluu.png, m5_kuluu.png); not re-tested on chatfix"
+    },
+    "race5_emote_own_view": {
+      "character": "server look race 5, South Gustaberg",
+      "reference": "n8.png: Tarutaru model waving, 'Trialgr waves.'",
+      "kuluu_3bd3f52ec": "kr1_kuluu.png: the same model, pose and line colour"
+    }
+  }
+}

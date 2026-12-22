@@ -96,9 +96,9 @@
    "scenario": "Combat log colours for party members",
    "status": "different",
    "bead": "kuluu-next-zdd.108",
-   "evidence": "artifacts/parity-survey-61fc/u1/notes.md (reference observer) and artifacts/parity-survey-20261111/sheets/r6.png and g1.png (Kuluu observer) Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/w34-zdd42/watcher-log.png and fighter-log-after-fix.png against artifacts/parity-survey-61fc/u1/pairs/c3-log.png and artifacts/parity-survey-20261111/sheets/r6.png. Observer hits white, mob hits pink, defeats pale yellow and cast start yellow agree. Reference 'casts Stone' result lines draw white/pink while Kuluu draws them yellow; member miss, critical, outsider lines and palette-edit restyle unpaired. | docs/combat-gm-paired-observations-20261201.json part_a party lines; frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/r6_c.png, artifacts/implement-b978-w12/k6_c.png, artifacts/implement-b978-w12/r4_ref.png, artifacts/implement-b978-w12/k4_kuluu.png",
+   "evidence": "artifacts/parity-survey-61fc/u1/notes.md (reference observer) and artifacts/parity-survey-20261111/sheets/r6.png and g1.png (Kuluu observer) Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/w34-zdd42/watcher-log.png and fighter-log-after-fix.png against artifacts/parity-survey-61fc/u1/pairs/c3-log.png and artifacts/parity-survey-20261111/sheets/r6.png. Observer hits white, mob hits pink, defeats pale yellow and cast start yellow agree. Reference 'casts Stone' result lines draw white/pink while Kuluu draws them yellow; member miss, critical, outsider lines and palette-edit restyle unpaired. | docs/combat-gm-paired-observations-20261201.json part_a party lines; frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/r6_c.png, artifacts/implement-b978-w12/k6_c.png, artifacts/implement-b978-w12/r4_ref.png, artifacts/implement-b978-w12/k4_kuluu.png | Re-check 2026-12-22 (implement-b978-w21): docs/linkshell-lifetime-partychat-observations-implement-b978-w21-20261222.json; frames artifacts/implement-b978-w21/p5.png, artifacts/implement-b978-w21/q6.png, artifacts/implement-b978-w21/u3.png, artifacts/implement-b978-w21/x2_sheepsong_kuluu.png, artifacts/implement-b978-w21/x7_petro_outsider_kuluu.png, artifacts/implement-b978-w21/fe4.png, artifacts/implement-b978-w21/fe8.png, artifacts/implement-b978-w21/m5_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Kuluu observer still draws a monster hit on a party member pink; reference white. Own hits, party hits, party misses and cast lines look alike. Member critical, outsider lines and palette restyle are not paired.",
+   "reason": "Re-check 2026-12-22 (implement-b978-w21, Kuluu 066ace0e7): Member critical, party and outsider hits and misses match. Still differs: 'Additional effect' draws yellow (reference white or light blue, no Kuluu mode); the outsider damage-skill line has no mode; the outsider status line (112) draws yellow with no reference frame; the Font Colors restyle of 'HP/MP others lose' failed on 3bd3f52ec and was not re-tested.",
    "identity": "november"
   },
   {
@@ -437,32 +437,28 @@
   {
    "family": "chat",
    "scenario": "Combat log colour: monster hit on a party member (mode 32)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.108",
-   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a monster hit on a party member (mode 32); frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/r3_ref.png, artifacts/implement-b978-w12/k3_kuluu.png, artifacts/implement-b978-w12/r6_c.png, artifacts/implement-b978-w12/k6_c.png",
-   "identity": "november",
-   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Reference white; Kuluu (255,200,238) from mode 32 in game_message_color (MONSTER_HIT_ON_MEMBER_COLOR). Fix: map 32 to white.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a monster hit on a party member (mode 32); frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/r3_ref.png, artifacts/implement-b978-w12/k3_kuluu.png, artifacts/implement-b978-w12/r6_c.png, artifacts/implement-b978-w12/k6_c.png | Re-check 2026-12-22 (implement-b978-w21): docs/linkshell-lifetime-partychat-observations-implement-b978-w21-20261222.json; frames artifacts/implement-b978-w21/p5.png, artifacts/implement-b978-w21/x2_sheepsong_kuluu.png",
+   "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Combat log colour: status gain, wear-off and petrified lines from a monster ability",
    "status": "different",
    "bead": "kuluu-next-zdd.108",
-   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a status gain, wear-off and petrified lines from a monster ability; frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/r8_ref.png, artifacts/implement-b978-w12/k8_kuluu.png, artifacts/implement-b978-w12/r9_ref.png, artifacts/implement-b978-w12/k9_kuluu.png",
+   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a status gain, wear-off and petrified lines from a monster ability; frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/r8_ref.png, artifacts/implement-b978-w12/k8_kuluu.png, artifacts/implement-b978-w12/r9_ref.png, artifacts/implement-b978-w12/k9_kuluu.png | Re-check 2026-12-22 (implement-b978-w21): docs/linkshell-lifetime-partychat-observations-implement-b978-w21-20261222.json; frames artifacts/implement-b978-w21/v1.png, artifacts/implement-b978-w21/x2_sheepsong_kuluu.png, artifacts/implement-b978-w21/x7_petro_outsider_kuluu.png",
    "identity": "november",
-   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Reference pure white (255,255,255) for 'uses Petro Eyes.' and 'is petrified.'; Kuluu yellow (255,255,51). Wear-off now white. battle_log_mode does not classify LSB message 242 (skill enfeeble 'is <status>'); check 186 and 243 too. 'readies' stays yellow in both.",
-   "reason_class": "needs-fix"
+   "reason": "Re-check 2026-12-22 (implement-b978-w21, Kuluu 066ace0e7): Self and party-member status and petrified lines draw white, as observed in the reference; wear-off was already white. An outsider's status line (mode 112) draws yellow and no reference frame shows that line. Next: capture !mobskill 648 on a non-party player in the reference and sample 'is petrified.'.",
+   "reason_class": "undecided"
   },
   {
    "family": "chat",
    "scenario": "Combat log colour: monster hit on self (mode 28)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.108",
-   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a monster hit on self (mode 28); frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/r3_ref.png, artifacts/implement-b978-w12/k3_kuluu.png",
-   "identity": "november",
-   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Reference salmon, mode (255,147,162); Kuluu (255,198,186). Fix: MONSTER_HIT_ON_PLAYER_COLOR near (255,148,160). The combat.json mode row recorded 255,198,186 as matched and needs a recheck.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a monster hit on self (mode 28); frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/r3_ref.png, artifacts/implement-b978-w12/k3_kuluu.png | Re-check 2026-12-22 (implement-b978-w21): docs/linkshell-lifetime-partychat-observations-implement-b978-w21-20261222.json; frames artifacts/implement-b978-w21/t2.png, artifacts/implement-b978-w21/x2_sheepsong_kuluu.png",
+   "identity": "november"
   },
   {
    "family": "chat",
@@ -587,11 +583,9 @@
   {
    "family": "chat",
    "scenario": "Speaker panel: lifetime follows Window Resize Time (about 36-37 s at maximum, 3-4 s at minimum)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r.6",
-   "evidence": "docs/speaker-panel-paired-observations-20261202.json (survey-e1c4-yn, eb8759fa); frames artifacts/survey-e1c4-yn/; S3 ref/s3_m, s3.json; Kuluu has no panel",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Minimum Resize Time now measured: Kuluu pin lasts about 3.1-3.6 s, inside the reference 3-4 s. Maximum: Kuluu code gives 30.8 s and a level-27 Window 2 run saw 29.5-32.5 s, while the row claims 36-37 s. Other stored reference runs saw 29-36 s. Re-measure the reference Window 1 maximum before any code change.",
+   "evidence": "docs/speaker-panel-paired-observations-20261202.json (survey-e1c4-yn, eb8759fa); frames unpublished set survey-e1c4-yn ; S3 ref/s3_m, s3.json; Kuluu has no panel | Re-check 2026-12-22 (implement-b978-w21): docs/linkshell-lifetime-partychat-observations-implement-b978-w21-20261222.json; frames artifacts/implement-b978-w21/m2_010.png, artifacts/implement-b978-w21/m3_058.png, artifacts/implement-b978-w21/k1_056.png",
    "identity": "november"
   },
   {
@@ -810,11 +804,9 @@
   {
    "family": "chat",
    "scenario": "Speaker panel: a held Linkshell line is pinned as a bordered top row in the linkshell colour once the log is full (Resize Time maximum)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r.6",
-   "evidence": "docs/speaker-panel-linkshell-paired-observations-20261202.json (survey-f8a8-w1); frames artifacts/survey-f8a8-w1/ref/t4.png vs kuluu/jAB.png; pin 4cb22de1, game 30261102_0, xi-trial",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Not observed: the linkshell fixture was not completed. Fixture steps are on kuluu-next-0v2r.6.",
+   "evidence": "docs/speaker-panel-linkshell-paired-observations-20261202.json (survey-f8a8-w1); frames unpublished set survey-f8a8-w1 ref/t4.png vs kuluu/jAB.png; pin 4cb22de1, game 30261102_0, xi-trial | Re-check 2026-12-22 (implement-b978-w21): docs/linkshell-lifetime-partychat-observations-implement-b978-w21-20261222.json; frames artifacts/implement-b978-w21/m2_010.png, artifacts/implement-b978-w21/c1.png, artifacts/implement-b978-w21/k1_005.png, artifacts/implement-b978-w21/kc_kuluu.png",
    "identity": "november"
   },
   {
@@ -856,9 +848,9 @@
    "scenario": "Window 2 idle shrink at maximum Resize Time: first row lost about 41-45 s after the last line, then about one row per 30 s",
    "status": "different",
    "bead": "kuluu-next-0v2r.6",
-   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/w2_sheet.png, artifacts/implement-b978-w12/w3_sheet.png",
+   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/w2_sheet.png, artifacts/implement-b978-w12/w3_sheet.png | Re-check 2026-12-22 (implement-b978-w21): docs/linkshell-lifetime-partychat-observations-implement-b978-w21-20261222.json; frames artifacts/implement-b978-w21/pr_005.png, artifacts/implement-b978-w21/pr_030.png, artifacts/implement-b978-w21/w4_002.png",
    "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Drop timing now matches (first drop 42-45 s after the last line, next about 33 s later), but Window 2 holds 9 rows while pinned (reference 10) and 8 after the pin expires (reference 10 until the first drop). chat_panel.rs subtracts the speaker panel pixel height from the row cap and ChatPanelDecay::tick keeps the clamp.",
+   "reason": "Re-check 2026-12-22 (implement-b978-w21, Kuluu 066ace0e7): Drop timing matched on 3bd3f52ec (implement-b978-w12). Window 1 now holds 9 rows under a pin and 10 after expiry; Window 2 was not observed on this build because no line was routed to it. Next: set Window 2 Say routing in Config, pin a line, count rows and time the first two drops.",
    "identity": "november"
   },
   {
