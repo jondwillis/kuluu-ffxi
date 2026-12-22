@@ -1,0 +1,195 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.132"
+ ],
+ "actor": "implement-b978-w25",
+ "recorded": "2026-12-22",
+ "label": "synthetic provider synmob race mobs (local slot 0; not LSB-produced behaviour), Cirdas Caverns 270",
+ "identity": {
+  "kuluu": "e8bfbe25f, sha256 5a5cdc1e079f0b74, baseline profile, --timing",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "accounts": "svref1111/svnat1111 local copies"
+ },
+ "method": "Both players '!pos -180 30 -314', '!synmob r1,<Hume M gear>,<main>' or r6 gear from Kuluu, 10 s to melee, motion_trace on both, then both '!pos -180 30 -306' without a zone argument (8 yalms). Mains: wh2h 6082, wdag 60a4, wpol 60cd, wkat 6136, wclub 606c; n6 gear 1000,2063,3063,4063,5063,6105,7022. Sequences are slot 0 clip starts, seconds after the teleport.",
+ "legs": {
+  "chase/wdag": {
+   "ref": [
+    "wlk0@0.25",
+    "wlk0@0.28",
+    "idl0@0.49",
+    "run0@0.52",
+    "btl0@3.18",
+    "btl0@7.67"
+   ],
+   "kuluu": [
+    "wlk0@0.69",
+    "run0@0.83",
+    "idl0@0.92",
+    "wlk0@2.14",
+    "btl0@3.93",
+    "btl0@7.34"
+   ]
+  },
+  "chase/wpol": {
+   "ref": [
+    "wlk0@0.29",
+    "wlk0@0.33",
+    "idl0@0.53",
+    "run0@0.57",
+    "btl0@2.66",
+    "btl0@7.51"
+   ],
+   "kuluu": [
+    "wlk0@0.39",
+    "run0@0.48",
+    "idl0@0.65",
+    "btl0@3.13",
+    "btl0@7.45"
+   ]
+  },
+  "chase/wkat": {
+   "ref": [
+    "wlk0@0.78",
+    "wlk0@0.81",
+    "idl0@1.02",
+    "run0@1.05",
+    "btl0@2.62",
+    "btl0@7.38"
+   ],
+   "kuluu": [
+    "wlk0@0.99",
+    "run0@1.12",
+    "idl0@1.22",
+    "btl0@3.12",
+    "btl0@7.37"
+   ]
+  },
+  "chase/wclub": {
+   "ref": [
+    "wlk0@0.43",
+    "wlk0@0.47",
+    "idl0@0.67",
+    "run0@0.71",
+    "wlk0@2.62",
+    "btl0@2.69",
+    "btl0@7.04"
+   ],
+   "kuluu": [
+    "wlk0@0.61",
+    "run0@0.67",
+    "idl0@0.8",
+    "wlk0@1.46",
+    "btl0@3.38",
+    "btl0@7.26"
+   ]
+  },
+  "chase/wh2h": {
+   "ref": [
+    "wlk0@0.63",
+    "wlk0@0.67",
+    "idl0@0.87",
+    "run0@0.91",
+    "btl0@2.45",
+    "btl0@6.73"
+   ],
+   "kuluu": [
+    "wlk0@0.79",
+    "run0@0.91",
+    "idl0@1.0",
+    "btl0@2.94",
+    "btl0@6.72"
+   ]
+  },
+  "chase/n6": {
+   "ref": [
+    "wlk0@0.88",
+    "wlk0@0.92",
+    "idl0@1.12",
+    "run0@1.16",
+    "btl0@2.8",
+    "btl0@7.34"
+   ],
+   "kuluu": [
+    "wlk0@0.85",
+    "run0@1.01",
+    "idl0@1.07",
+    "btl0@3.27",
+    "btl0@7.36"
+   ]
+  },
+  "chase2/n6": {
+   "ref": [
+    "wlk0@0.58",
+    "wlk0@0.62",
+    "idl0@0.82",
+    "run0@0.86",
+    "btl0@2.5",
+    "btl0@7.32"
+   ],
+   "kuluu": [
+    "wlk0@0.92",
+    "run0@1.09",
+    "idl0@1.16",
+    "btl0@3.46",
+    "btl0@7.19"
+   ]
+  },
+  "chase2/wpol": {
+   "ref": [
+    "wlk0@0.7",
+    "wlk0@0.73",
+    "idl0@0.93",
+    "run0@0.97",
+    "btl0@3.02",
+    "btl0@7.3"
+   ],
+   "kuluu": [
+    "wlk0@0.88",
+    "run0@0.99",
+    "idl0@1.18",
+    "wlk0@1.71",
+    "btl0@1.79",
+    "btl0@3.94",
+    "btl0@7.25"
+   ]
+  },
+  "chase2/wkat": {
+   "ref": [
+    "wlk0@0.31",
+    "wlk0@0.34",
+    "idl0@0.55",
+    "run0@0.58",
+    "btl0@2.5",
+    "btl0@7.05"
+   ],
+   "kuluu": [
+    "wlk0@0.33",
+    "run0@0.46",
+    "idl0@0.57",
+    "wlk0@1.04",
+    "run0@1.49",
+    "btl0@3.52",
+    "btl0@7.22"
+   ]
+  },
+  "chase2/wclub": {
+   "ref": [
+    "wlk0@0.15",
+    "wlk0@0.18",
+    "idl0@0.38",
+    "run0@0.42",
+    "btl0@3.01",
+    "btl0@7.48"
+   ],
+   "kuluu": [
+    "wlk0@0.22",
+    "run0@0.37",
+    "idl0@0.46",
+    "wlk0@1.75",
+    "btl0@3.33",
+    "btl0@7.42"
+   ]
+  }
+ },
+ "finding": "Every leg starts wlk0 first in both clients. The reference then pushes idl0 and, one tick later, run0 on top, and runs until btl0 (visible layer: run0 about 1 s to 2.4 s). Kuluu starts run0 first and idl0 about 0.1 s later; idl0 replaces run0 and holds while the mob closes, until at10/at20 or a later pick change (12 of 13 legs end that run stretch in idl0 or a late wlk0)."
+}
