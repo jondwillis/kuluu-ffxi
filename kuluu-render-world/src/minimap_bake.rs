@@ -4,9 +4,10 @@ use bevy::camera::{ClearColorConfig, RenderTarget};
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
 
-use kuluu_render_core::components::{InGameEntity, IsSelf};
+use kuluu_render_core::components::{InGameEntity, IsSelf, WorldEntity};
 use kuluu_render_core::map_state::{
-    MinimapAabb, MinimapState, SelfFloorMapNumber, SelfFloorMapNumberSet, MINIMAP_TEX_SIZE,
+    MemberFloorMapNumbers, MinimapAabb, MinimapState, SelfFloorMapNumber, SelfFloorMapNumberSet,
+    MINIMAP_TEX_SIZE,
 };
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_gfx::dat_mzb::{LoadMzbInFlight, MzbCollisionGeometry, ZONE_SLOT_MAIN};
@@ -90,19 +91,24 @@ impl Plugin for TopdownBackendPlugin {
     }
 }
 
-/// Writes [`SelfFloorMapNumber`] from the zone collision under the player. The
-/// baseline map selection reads it, so this stays enabled when the top-down
-/// backend is omitted.
+/// Writes [`SelfFloorMapNumber`] and [`MemberFloorMapNumbers`] from the zone
+/// collision. The baseline map selection reads them, so this stays enabled when
+/// the top-down backend is omitted.
 pub struct SelfFloorMapPlugin;
 
 impl Plugin for SelfFloorMapPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<SelfFloorMapNumber>().add_systems(
-            Update,
-            update_self_floor_map_number
-                .in_set(SelfFloorMapNumberSet)
-                .after(kuluu_render_core::schedule_sets::ActorPresentationSet::Camera),
-        );
+        app.init_resource::<SelfFloorMapNumber>()
+            .init_resource::<MemberFloorMapNumbers>()
+            .add_systems(
+                Update,
+                (
+                    update_self_floor_map_number,
+                    update_member_floor_map_numbers,
+                )
+                    .in_set(SelfFloorMapNumberSet)
+                    .after(kuluu_render_core::schedule_sets::ActorPresentationSet::Camera),
+            );
     }
 }
 
@@ -132,6 +138,38 @@ pub fn update_self_floor_map_number(
     floor.set_if_neq(SelfFloorMapNumber(
         collision.map_or(0, |c| c.map_number_at(feet)),
     ));
+}
+
+/// Re-queries a member's map number when the member moves or the loaded collision
+/// changes. A member without an actor has no entry.
+pub fn update_member_floor_map_numbers(
+    scene_state: Res<SceneState>,
+    collision: Option<Res<MzbCollisionGeometry>>,
+    actors: Query<(&Transform, &WorldEntity), Without<IsSelf>>,
+    mut floors: ResMut<MemberFloorMapNumbers>,
+    mut evaluated: Local<std::collections::HashMap<u32, (Vec3, u8)>>,
+) {
+    if collision.as_ref().is_some_and(|c| c.is_changed()) {
+        evaluated.clear();
+    }
+    let party = &scene_state.snapshot.party;
+    let mut next = MemberFloorMapNumbers::default();
+    if party.len() > 1 {
+        for (transform, actor) in &actors {
+            if !party.iter().any(|member| member.id == actor.id) {
+                continue;
+            }
+            let feet = transform.translation;
+            let number = match evaluated.get(&actor.id) {
+                Some(&(at, number)) if at == feet => number,
+                _ => collision.as_ref().map_or(0, |c| c.map_number_at(feet)),
+            };
+            evaluated.insert(actor.id, (feet, number));
+            next.0.insert(actor.id, number);
+        }
+    }
+    evaluated.retain(|id, _| next.0.contains_key(id));
+    floors.set_if_neq(next);
 }
 
 pub fn bake_topdown_on_zone_or_policy_change(

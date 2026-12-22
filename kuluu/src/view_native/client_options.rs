@@ -16,6 +16,7 @@ use kuluu_render::area_effect_indicator::{AreaEffectDisplay, TargetExpressions};
 use kuluu_render::audio::AudioMuteState;
 use kuluu_render::hud::config_page::{ConfigKey, ConfigPageId, ConfigPageIdExt};
 use kuluu_render::hud::party_frame::PartyFrameSettings;
+use kuluu_render::hud::selected_party_icons::PartyIconDisplay;
 use kuluu_render::hud::status_ribbon::StatusTimerDisplay;
 use kuluu_render::nameplate_billboard::OverheadNames;
 use kuluu_render::snapshot::ChatTimestamp;
@@ -342,6 +343,7 @@ impl KeptOptions {
 pub struct OptionConsumers<'w> {
     audio: Option<ResMut<'w, AudioMuteState>>,
     status_timers: Option<ResMut<'w, StatusTimerDisplay>>,
+    party_icons: Option<ResMut<'w, PartyIconDisplay>>,
     auto_attack: Option<ResMut<'w, AutoAttack>>,
     names: Option<ResMut<'w, OverheadNames>>,
     party_frame: Option<ResMut<'w, PartyFrameSettings>>,
@@ -367,6 +369,10 @@ impl OptionConsumers<'_> {
                 .status_timers
                 .as_mut()
                 .map(|timers| &mut timers.bypass_change_detection().0),
+            Switch::PartyStatusIcons => self
+                .party_icons
+                .as_mut()
+                .map(|display| &mut display.bypass_change_detection().0),
             Switch::AutoTarget => self
                 .auto_attack
                 .as_mut()
@@ -401,6 +407,11 @@ impl OptionConsumers<'_> {
             Switch::StatusTimers => {
                 if let Some(timers) = self.status_timers.as_mut() {
                     timers.set_changed();
+                }
+            }
+            Switch::PartyStatusIcons => {
+                if let Some(display) = self.party_icons.as_mut() {
+                    display.set_changed();
                 }
             }
             Switch::AutoTarget => {
@@ -1046,6 +1057,13 @@ mod tests {
             notice(317)
         );
         assert!(!app.world().resource::<StatusTimerDisplay>().0);
+        app.insert_resource(PartyIconDisplay::default());
+        send(
+            &mut app,
+            OptionCommand::Switch(Switch::PartyStatusIcons),
+            "/statusparty off",
+        );
+        assert!(!app.world().resource::<PartyIconDisplay>().0);
         send(
             &mut app,
             OptionCommand::Switch(Switch::MuteSfx),

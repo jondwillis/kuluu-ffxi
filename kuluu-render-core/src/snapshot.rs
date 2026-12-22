@@ -219,6 +219,10 @@ pub struct SceneState {
     /// with the deleted-message text. A new snapshot carries the original
     /// text again, so the replacement is applied after each one.
     pub chat_term_replaced: std::collections::BTreeSet<u64>,
+    /// The Chat Language Filter dictionary that judges lines admitted now.
+    pub chat_word_mask: crate::chat_mask::ChatWordMask,
+    /// The lines that were masked when they arrived, by history index.
+    pub chat_masked: std::collections::BTreeMap<u64, ChatLine>,
 
     /// When the player answered a dialog frame manually (Enter, or a click on a
     /// choice row). The auto-enter clock (view_native text_input
@@ -361,12 +365,19 @@ impl SceneState {
             // The history restarted; its indices name other lines now.
             self.chat_hidden.clear();
             self.chat_term_replaced.clear();
+            self.chat_masked.clear();
             self.chat_admitted = base;
         }
         self.chat_hidden = self.chat_hidden.split_off(&base);
         self.chat_term_replaced = self.chat_term_replaced.split_off(&base);
         for &seq in self.chat_term_replaced.range(base..total) {
             replace_with_deleted(&mut self.snapshot.chat[(seq - base) as usize]);
+        }
+        self.chat_masked = self.chat_masked.split_off(&base);
+        for (&seq, masked) in self.chat_masked.range(base..total) {
+            let line = &mut self.snapshot.chat[(seq - base) as usize];
+            line.text.clone_from(&masked.text);
+            line.spans.clone_from(&masked.spans);
         }
         let filter =
             crate::chat_filter::BattleMessageFilter::from_snapshot(policy.words, &self.snapshot);
@@ -384,7 +395,15 @@ impl SceneState {
                 continue;
             }
             match terms.verdict(&self.snapshot.chat[index]) {
-                crate::term_filter::TermVerdict::Keep => {}
+                crate::term_filter::TermVerdict::Keep => {
+                    let masked = self.chat_word_mask.0.as_deref().and_then(|mask| {
+                        crate::chat_mask::masked_line(mask, &self.snapshot.chat[index])
+                    });
+                    if let Some(masked) = masked {
+                        self.snapshot.chat[index] = masked.clone();
+                        self.chat_masked.insert(seq, masked);
+                    }
+                }
                 crate::term_filter::TermVerdict::Drop => {
                     self.chat_hidden.insert(seq);
                 }
@@ -620,7 +639,10 @@ pub fn ingest_system<
     policy: Option<Res<crate::chat_filter::ChatFilterPolicy>>,
     damage_display: Option<Res<crate::damage_display::DamageDisplayPolicy>>,
     terms: Option<Res<crate::term_filter::TermFilterRules>>,
+    word_mask: Option<Res<crate::chat_mask::ChatWordMask>>,
 ) {
+    state.bypass_change_detection().chat_word_mask =
+        word_mask.as_deref().cloned().unwrap_or_default();
     let no_terms = crate::term_filter::TermFilterRules::default();
     let terms = terms.as_deref().unwrap_or(&no_terms);
     let host_policy = policy.as_deref().copied().unwrap_or_default();

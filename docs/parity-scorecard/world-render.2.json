@@ -10690,6 +10690,16 @@
    "bead": "kuluu-next-w7r7",
    "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/velkk_death_spin_ref.jpg, artifacts/implement-b978-w40/frames/velkk_popup_behind_head_kuluu.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Eschan Portal #1 flare in Escha - Zi'Tah: round light with ring halo and no square backdrop",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the flare inside a hard-edged dark square; the reference draws a round flare with a ring halo.",
+   "bead": "kuluu-next-f6s0.20.41",
+   "evidence": "Paired on local LSB slot 3, Kuluu 20c10a67e (implement-b978-w40), pinned November reference, game 30261102_0; artifacts/implement-b978-w40/q/zitah_portal_quad_pair.png",
+   "identity": "november"
   }
  ]
 }

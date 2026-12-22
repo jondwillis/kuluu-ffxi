@@ -1,0 +1,43 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.16"
+ ],
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0",
+  "kuluu_source": "static reading of main and origin/kuluu-main on 2026-12-22; no build and no client run",
+  "actor": "implement-1462-w51"
+ },
+ "row": "Monster family gargouille (Gargouille 17813569): model, idle, chase-in and melee: wing pose (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+ "cause": null,
+ "finding": "No cause is established. The stored frames that remain do not show the defect.",
+ "observed": [
+  "survey-67d9-p126 took frames of the same actor on the same day. Both clients show the same arched wings in idle and chase. Its row is matched.",
+  "The survey-131d-w183 frames that support this row are not on this host. Its document says that the raw frames were deleted.",
+  "DAT: models 2147, 2225 and 2934 have three modes. Routines init, ini1 and ini2 link to mse0, mse1 and mse2.",
+  "DAT, posed clips of model 2147: idl0 is the ground stance, 1dl0 a raised flying stance, 2dl0 a one-frame statue stance.",
+  "Staging differs. The spawn data has animation_sub 4. w183 then set it to 0; the p126 script does not."
+ ],
+ "inferred": [
+  "Values 0 and 4 both select mode 0, so both clients should play idl0. Static reading gives no reason for a difference."
+ ],
+ "unobserved": [
+  "The clip each client played in the w183 trial."
+ ],
+ "deciding_value": "The body clip id of actor 17813569 in idle, in both clients, after setAnimationSub(0). If both are idl0, the row is stale. If the reference plays 1dl0, the mode choice after the 4 to 0 change is the cause.",
+ "kuluu_check": {
+  "steps": "Abyssea - Uleguerand (253), private local slot. !spawnmob 17813569, setAnimationSub(0), setPos 4.5 yalms ahead. Trace the clip with scripts/motion_trace.py. Capture idle and melee.",
+  "reference_frames": [
+   "artifacts/implement-1462-w51/gargouille/idle_ref_f000002.jpg",
+   "artifacts/implement-1462-w51/gargouille/chase_ref_f000013.jpg"
+  ],
+  "kuluu_before": [
+   "artifacts/implement-1462-w51/gargouille/idle_kuluu_f000002.jpg",
+   "artifacts/implement-1462-w51/gargouille/chase_kuluu_f000013.jpg"
+  ],
+  "limit": "These frames come from p126 staging, without setAnimationSub(0)."
+ },
+ "related": [
+  "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-67d9-p126.json",
+  "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json"
+ ]
+}

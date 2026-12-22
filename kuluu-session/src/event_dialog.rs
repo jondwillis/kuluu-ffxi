@@ -3235,6 +3235,7 @@ fn frame_to_dialog(
         item_card,
         query_serial,
         string_slots,
+        name_slots,
         log_mode,
     } = frame;
     let substitute = |text: String| {
@@ -3244,6 +3245,7 @@ fn frame_to_dialog(
         );
         let text = substitute_entity_names(text, &params, items);
         let text = substitute_event_strings(text, &string_slots);
+        let text = substitute_name_slots(text, &params, &name_slots);
         let text = substitute_title_names(text, &params, items);
         let text = substitute_roe_objective_names(text, &params, items);
         let text = substitute_naming_words(text, &params, items);
@@ -3483,6 +3485,24 @@ fn substitute_event_strings(text: String, slots: &[String; 4]) -> String {
     substitute_param_marker(text, MARKER_CHOCOBO_NAME, &|index| {
         Some(slots.get(index).cloned().unwrap_or_default())
     })
+}
+
+/// Print the event name slots in the `{SlotName:N}` and `{SlotChoice:N}[a/b]`
+/// markers of dialog text. The value of parameter N is the slot number; a number
+/// outside the slots prints nothing
+/// (docs/event-text-name-slot-codes-implement-1462-w47-20261222.json).
+pub fn substitute_name_slots(
+    text: String,
+    params: &[i32],
+    slots: &[ffxi_event::NameSlot; ffxi_event::NAME_SLOTS],
+) -> String {
+    let text = substitute_param_marker(text, ffxi_dat::dmsg::MARKER_SLOT_NAME, &|index| {
+        let slot = (index < ffxi_event::NAME_SLOT_PARAMS)
+            .then(|| ffxi_event::name_slot(index, params, slots))
+            .flatten();
+        Some(slot.map(ffxi_event::NameSlot::text).unwrap_or_default())
+    });
+    ffxi_event::resolve_slot_choice_brackets(&text, params, slots)
 }
 
 /// Resolve the parameterized number markers the dmsg decoder leaves in dialog
@@ -5766,6 +5786,7 @@ pub(crate) mod tests {
                         item_card: None,
                         query_serial: 0,
                         string_slots: Default::default(),
+                        name_slots: Default::default(),
                         log_mode: None,
                     },
                     ticks_left: Some(450),
@@ -8587,6 +8608,7 @@ pub(crate) mod tests {
             item_card: None,
             query_serial: 0,
             string_slots: Default::default(),
+            name_slots: Default::default(),
             log_mode: Some(123),
         };
         let dialog = frame_to_dialog(
@@ -8625,6 +8647,7 @@ pub(crate) mod tests {
             item_card: None,
             query_serial: 1,
             string_slots: Default::default(),
+            name_slots: Default::default(),
             log_mode: None,
         };
         let dialog = frame_to_dialog(
@@ -8670,6 +8693,7 @@ pub(crate) mod tests {
             item_card: None,
             query_serial: 1,
             string_slots: Default::default(),
+            name_slots: Default::default(),
             log_mode: None,
         };
         let dialog = frame_to_dialog(
@@ -8716,6 +8740,7 @@ pub(crate) mod tests {
             item_card: Some(10022),
             query_serial: 0,
             string_slots: Default::default(),
+            name_slots: Default::default(),
             log_mode: None,
         };
         let dialog = frame_to_dialog(
@@ -8756,6 +8781,7 @@ pub(crate) mod tests {
             item_card: None,
             query_serial: 1,
             string_slots: Default::default(),
+            name_slots: Default::default(),
             log_mode: None,
         };
         let dialog = frame_to_dialog(
@@ -8816,6 +8842,7 @@ pub(crate) mod tests {
             item_card: None,
             query_serial: 1,
             string_slots: Default::default(),
+            name_slots: Default::default(),
             log_mode: None,
         };
         let dialog = frame_to_dialog(
@@ -8866,6 +8893,7 @@ pub(crate) mod tests {
                 String::new(),
                 String::new(),
             ],
+            name_slots: Default::default(),
             log_mode: None,
         };
         let dialog = frame_to_dialog(
@@ -9060,6 +9088,7 @@ pub(crate) mod tests {
             item_card: None,
             query_serial: 1,
             string_slots: Default::default(),
+            name_slots: Default::default(),
             log_mode: None,
         };
         let wording = chocobo_license_wording();
@@ -9130,6 +9159,7 @@ pub(crate) mod tests {
             item_card: None,
             query_serial: 1,
             string_slots: Default::default(),
+            name_slots: Default::default(),
             log_mode: None,
         };
         let dialog = frame_to_dialog(
@@ -10346,6 +10376,57 @@ pub(crate) mod tests {
             substitute_title_names("{Title:0}!".to_string(), &[0x8000_0001u32 as i32], &wording),
             "Fodderchief Flayer!"
         );
+    }
+
+    fn name_slots(named: &[(&str, i32)]) -> [ffxi_event::NameSlot; ffxi_event::NAME_SLOTS] {
+        let mut slots = [ffxi_event::NameSlot::default(); ffxi_event::NAME_SLOTS];
+        for (slot, &(name, number)) in slots.iter_mut().zip(named) {
+            slot.name[..name.len()].copy_from_slice(name.as_bytes());
+            slot.number = number;
+        }
+        slots
+    }
+
+    /// Zone 230 entries 11194 and 11196, for an unnamed chick of each sex.
+    #[test]
+    fn name_slot_markers_print_the_chocobo_name_and_sex() {
+        let line = |text: &str, params: &[i32], slots: &[(&str, i32)]| {
+            substitute_name_slots(text.to_string(), params, &name_slots(slots))
+        };
+        assert_eq!(
+            line(
+                "Let us analyze {SlotName:0}'s current condition...",
+                &[0],
+                &[("Chocobo", 0)]
+            ),
+            "Let us analyze Chocobo's current condition..."
+        );
+        for (number, sex) in [(0, "male"), (1, "female"), (2, ""), (0x100, "male")] {
+            assert_eq!(
+                line(
+                    "a {SlotChoice:0}[male/female]!",
+                    &[0],
+                    &[("Chocobo", number)]
+                ),
+                format!("a {sex}!")
+            );
+        }
+    }
+
+    /// The parameter's value is the slot, not the tag operand.
+    #[test]
+    fn a_name_slot_marker_reads_the_slot_its_parameter_numbers() {
+        let slots = name_slots(&[("Ace", 0), ("Rival", 1)]);
+        let line =
+            |text: &str, params: &[i32]| substitute_name_slots(text.to_string(), params, &slots);
+        assert_eq!(
+            line("winner is...{SlotName:0}!", &[1]),
+            "winner is...Rival!"
+        );
+        assert_eq!(line("{SlotName:2}{SlotChoice:2}[a/b]", &[1]), "Acea");
+        assert_eq!(line("{SlotName:0}{SlotChoice:0}[a/b].", &[8]), ".");
+        assert_eq!(line("{SlotName:0}{SlotChoice:0}[a/b].", &[-1]), ".");
+        assert_eq!(line("{SlotName:8}{SlotChoice:8}[a/b].", &[1]), "[a/b].");
     }
 
     #[test]

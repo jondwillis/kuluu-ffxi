@@ -20,6 +20,7 @@
 
 pub mod cancel_enable;
 pub mod cue;
+mod dialog_text;
 pub mod opcode_meta;
 pub mod runner;
 pub mod server_cancel;
@@ -37,15 +38,17 @@ pub use cue::{
     SOUND_TYPE_MASTER, SOUND_TYPE_SPECIAL_CHAT, SOUND_TYPE_SYSTEM, SOUND_TYPE_ZONE,
     STATUS_EVENT_CHOCOBO, STATUS_EVENT_IDLE, STATUS_EVENT_MOUNT, TPC_PACKAGE_OUT_OF_RANGE,
 };
-pub use ffxi_vocab::casting_time_readout::CastingTimeReadout;
-pub use runner::{
-    clean_display, color_mark, resolve_gender_brackets, split_color_runs, ColorRun, DialogFrame,
-    DialogRunner, DialogStep, FrameSegment, EVENT_CANCELLED_END_PARA,
+pub use dialog_text::{
+    clean_display, color_mark, name_slot, resolve_gender_brackets, resolve_slot_choice_brackets,
+    split_color_runs, ColorRun, NAME_SLOT_PARAMS,
 };
+pub use ffxi_vocab::casting_time_readout::CastingTimeReadout;
+pub use runner::{DialogFrame, DialogRunner, DialogStep, FrameSegment, EVENT_CANCELLED_END_PARA};
 pub use server_cancel::{EventControl, SERVER_CANCEL_CASE};
 pub use vm::{
     ChocobetKind, ChocobetWindow, DeliveryClockTicks, DeliveryReadiness, EventChoice, EventMessage,
-    EventTextInput, EventTextInputKind, EventVm, MapMarkerRef, MotionResidency, Park, PendingTag,
-    RankingEntry, RankingReply, RankingRequest, RankingView, RecipeReply, RecipeRequest,
-    StepResult, WorldPassReply, WorldPassRequest, OPCODE_BUDGET_PER_STEP,
+    EventTextInput, EventTextInputKind, EventVm, MapMarkerRef, MotionResidency, NameSlot, Park,
+    PendingTag, RankingEntry, RankingReply, RankingRequest, RankingView, RecipeReply,
+    RecipeRequest, StepResult, WorldPassReply, WorldPassRequest, NAME_SLOTS,
+    OPCODE_BUDGET_PER_STEP,
 };

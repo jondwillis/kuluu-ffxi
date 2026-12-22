@@ -414,3 +414,13 @@ fn untouched_window_two_holds_then_drops_slowly() {
     run(&mut after, 10, 0.0, 6.0);
     assert_eq!(after.shown_rows, 9, "an edited Window 2 follows the level");
 }
+
+#[test]
+fn the_examine_notice_follows_the_emotes_row() {
+    let examine = ChatChannel::GameMessage {
+        log_mode: Some(EXAMINE_LOG_MODE),
+    };
+    assert!(LogRoute::initial(LogWindow::Two).shows(examine));
+    assert!(!LogRoute::initial(LogWindow::One).shows(examine));
+    assert!(!LogRoute::new(|channel| channel != ChatChannel::Emote, true).shows(examine));
+}

@@ -88,6 +88,7 @@ pub use kuluu_render_actors::skeleton_authority;
 pub use kuluu_render_actors::teleport_body;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::weapon_routines;
+pub use kuluu_render_core::chat_mask;
 pub use kuluu_render_core::config_values;
 pub use kuluu_render_core::coords;
 pub use kuluu_render_core::cutscene_mode;

@@ -136,6 +136,21 @@ fn popup_push(lateral: f32, depth: f32) -> f32 {
     POPUP_PUSH * lateral / (depth - POPUP_PUSH_DEPTH_BIAS).max(POPUP_PUSH_MIN_DEPTH)
 }
 
+/// How much nearer to the camera than its anchor a popup is drawn, in yalms of view depth. The
+/// player's head then does not hide the player's own popup, and scenery in front still does
+/// (docs/combat-popup-depth-implement-1462-w51-20261222.json).
+const POPUP_NEARER: f32 = 0.85;
+/// Smallest view depth the pull toward the camera leaves, in yalms.
+const POPUP_MIN_DEPTH: f32 = 0.5;
+
+/// The factor that moves a quad at view depth `depth` along its line to the eye until it is
+/// [`POPUP_NEARER`] in front of an anchor at `anchor_depth`. The same factor on the quad's size
+/// keeps its place and size on the screen.
+fn popup_pull(depth: f32, anchor_depth: f32) -> f32 {
+    let nearer = (anchor_depth - POPUP_NEARER).max(POPUP_MIN_DEPTH);
+    (nearer / depth).min(1.0)
+}
+
 /// Vertical world offset per 30 fps frame from the first visible frame, up positive. The last
 /// value holds for the rest of the popup's life. Measured at the player's depth, where one
 /// world unit spans about 130 pixels of a 720-pixel frame.
@@ -650,9 +665,12 @@ fn layout_combat_popups(
                 let center = world
                     + Vec3::from(cam.up()) * lift
                     + Vec3::from(cam.right()) * popup_push(lateral, anchor_depth);
-                let behind = anchor_depth - (center - cam.translation).dot(forward);
+                let center_depth = (center - cam.translation).dot(forward);
+                let pull = popup_pull(center_depth, anchor_depth);
+                let behind = anchor_depth - center_depth * pull;
+                let em = em * pull;
                 let placement = Transform {
-                    translation: center,
+                    translation: cam.translation + (center - cam.translation) * pull,
                     rotation: cam.rotation,
                     scale: Vec3::new(
                         extent.width_em * em * popup.style.stretch(),

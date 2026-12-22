@@ -540,7 +540,7 @@ impl Reactor {
 
         // A lock that cancels travel intent (Bind) ends /follow when its icon lands. Other locks only
         // suspend the follow step in `tick_goal`.
-        if matches!(ev, AgentEvent::StatusIconsUpdated { .. })
+        if matches!(ev, AgentEvent::SelfStatusEffectsReceived { .. })
             && matches!(self.goal, Goal::Following { .. })
             && self.movement_lock().cancels_travel_intent()
         {
