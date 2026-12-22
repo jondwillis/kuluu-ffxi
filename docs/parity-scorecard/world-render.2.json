@@ -9213,10 +9213,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family orks (model 1057) (group 275): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 1, group index 275, model 1057)",
-   "status": "different",
-   "evidence": "docs/monster-family-siblings-batch1-survey-8d0c-w48-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w48/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w48 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 10 to 19 during the run",
-   "reason": "Both draw the same large dark body behind the player. Kuluu also draws a flat black quad at the player where the reference draws none. Both start btl0, then ded0 and cor0. The reference starts at00 x3 and at10 x3 in 6 swings; Kuluu starts at00 x5 and never at10.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "artifacts/implement-1462/swing-1057.json; artifacts/implement-1462/m1057_kuluu.png; reference half docs/monster-family-siblings-batch1-survey-8d0c-w48-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob), Kuluu 68297b66f, 2026-12-21",
+   "reason": "Kuluu now alternates at00 and at10 on every swing (21 swings), like the reference (6 swings, strict alternation), with btl0 between swings. The flat black quad at the player is gone. Kuluu-only re-check against the stored reference trace; the death clips already agreed.",
    "needs": [
     "kuluu-next-w7r7.29",
     "kuluu-next-w7r7.58"
@@ -9237,10 +9236,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family yags (model 1061) (group 279): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 1, group index 279, model 1061)",
-   "status": "different",
-   "evidence": "docs/monster-family-siblings-batch1-survey-8d0c-w48-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w48/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w48 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 10 to 19 during the run",
-   "reason": "Both draw the same large dark body behind the player. Kuluu also draws a flat black quad at the player where the reference draws none. Both start btl0, then ded0 and cor0. The reference starts at00 x3 and at10 x3 in 6 swings; Kuluu starts at00 x6 and never at10.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "artifacts/implement-1462/swing-1061.json; artifacts/implement-1462/m1061_kuluu.png; reference half docs/monster-family-siblings-batch1-survey-8d0c-w48-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob), Kuluu 68297b66f, 2026-12-21",
+   "reason": "Kuluu now alternates at00 and at10 on every swing (19 swings), like the reference (6 swings, strict alternation), with btl0 between swings. The flat black quad at the player is gone. Kuluu-only re-check against the stored reference trace; the death clips already agreed.",
    "needs": [
     "kuluu-next-w7r7.29",
     "kuluu-next-w7r7.58"
