@@ -10826,11 +10826,10 @@
   {
    "family": "world-render",
    "scenario": "Distortion fan (0x22) per-fan copy and offset on self-cast: Aquaveil, Barfira, Meditate",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired re-trial at focal 242, 4 casts each: Aquaveil (fans 5/10 both, width 103.5 against 102.2 px, offset alike) and Meditate (39/78 against 40/86, 109 against 104 px) match. Barfira copy size differs: Kuluu draws 252x239 px for every element; reference widths are 194 to 260 px (median 232), ratio 0.875 at age 5.3 s.",
+   "status": "matched",
+   "reason": "Kuluu now turns the fan footprint by the particle z rotation. Barfira copy width median 236 px (181 to 253) against reference 232 (194 to 260), width/offset 44.8 against 42.5. Aquaveil width/offset 20.2 against 21.7, fans median 5 and max 10 in both. Meditate width/offset 25.0 in both. Aquaveil raw width 88 against 104 px: the Kuluu camera stood at 4.55 yalms this run, 4.0 in the reference.",
    "bead": "kuluu-next-fk50.31.6",
-   "evidence": "docs/world-render-retrial-observations-20261221.json | artifacts/implement-1462-w3/ | Kuluu main 12f806bd5 build (sha256 a21ebb11add18c98), reference 4cb22de1 baseline game 30261102_0, implement-1462-w3 2026-12-21; row 3 on xi-ref-fog draw-log build (stamp c99668e), shared server",
+   "evidence": "docs/world-render-retrial-observations-20261221.json | reference half: artifacts/implement-1462-w3/ (pin 4cb22de1, baseline game 30261102_0) | artifacts/implement-1462-w6/fk50-31-6/ | Kuluu 78234c0de, implement-1462-w6 2026-12-21, Kuluu-only re-trial against the stored reference half (shared server)",
    "identity": "november"
   },
   {
