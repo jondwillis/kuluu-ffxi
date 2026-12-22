@@ -9139,6 +9139,7 @@ pub(crate) mod tests {
             source_row: progress_id,
             progress_id,
             title: title.to_string(),
+            detail: String::new(),
         };
         let mut groups: Vec<Option<MissionMetadataTable>> = vec![None; 5];
         groups.push(Some(MissionMetadataTable::from_rows(
@@ -9194,6 +9195,7 @@ pub(crate) mod tests {
             source_row: progress_id,
             progress_id,
             title: title.to_string(),
+            detail: String::new(),
         };
         let mut areas: Vec<Option<MissionMetadataTable>> = vec![None; 7];
         areas.push(Some(MissionMetadataTable::from_rows(

@@ -261,7 +261,8 @@ pub use self_chat::*;
 // v166: CutsceneCue::PresentationKeep - opcode 0x30 keeps the screen colour past the event end.
 // v167: CutsceneCue::ActorEventField (0xAE subs 1-8) added; CutsceneCue::ActorModelHidden
 // removed, since 0x59 case 5 is the floor-snap hold.
-pub const PROTOCOL_VERSION: u32 = 167;
+// v168: SceneSnapshot.quest_log - the current and completed quest bits (s2c 0x056).
+pub const PROTOCOL_VERSION: u32 = 168;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2014,6 +2015,9 @@ pub struct SceneSnapshot {
     /// sees a refresh that left the log unchanged. Zero before the first one.
     #[serde(default)]
     pub roe_active_log_arrivals: u32,
+    /// The quest log received this session (s2c 0x056).
+    #[serde(default)]
+    pub quest_log: QuestLog,
     /// The Unity Information values received this session.
     #[serde(default)]
     pub unity_info: UnityInfoValues,
@@ -2073,6 +2077,23 @@ pub struct ConquestWorld {
 pub struct RoeLogSlot {
     pub id: u16,
     pub count: u32,
+}
+
+/// The quest areas of s2c 0x056, in the order [`QuestLog`] indexes them: San
+/// d'Oria, Bastok, Windurst, Jeuno, Other Areas, Outlands, Aht Urhgan,
+/// Crystal War, Abyssea, Adoulin, Coalition.
+pub const QUEST_AREAS: usize = 11;
+
+/// The bytes of one area's quest bit set; quest `N` is bit `N & 7` of byte
+/// `N >> 3`.
+pub const QUEST_AREA_BYTES: usize = 32;
+
+/// The current and completed quest bits of each area. `None` until that
+/// area's s2c 0x056 port arrived.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct QuestLog {
+    pub current: [Option<[u8; QUEST_AREA_BYTES]>; QUEST_AREAS],
+    pub completed: [Option<[u8; QUEST_AREA_BYTES]>; QUEST_AREAS],
 }
 
 /// The Records of Eminence log, one entry per log slot in slot order.
@@ -5241,6 +5262,7 @@ mod tests {
             zones_visited: Vec::new(),
             roe_active_log: None,
             roe_active_log_arrivals: 0,
+            quest_log: QuestLog::default(),
             unity_info: UnityInfoValues::default(),
             containers: Vec::new(),
             furnishings: Vec::new(),
@@ -5553,7 +5575,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 167;
+        const VERSION: u32 = 168;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -6065,6 +6087,7 @@ mod tests {
             "roe_active_log",
             "roe_active_log_arrivals",
             "roe",
+            "quest_log",
             "unity_info",
             "map_marker_masks",
             "mastery_rank",

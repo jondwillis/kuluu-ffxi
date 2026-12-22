@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-21",
+  "actor": "implement-b978-w13",
+  "beads": [
+    "kuluu-next-zdd.26"
+  ],
+  "reference": {
+    "root": "build/reference-november",
+    "profile": "baseline",
+    "game": "30261102_0",
+    "character": "Surveyfivr (char 17), shared xi-trial"
+  },
+  "observations": [
+    "Commands > Quests opens one window (menu quest00) under the help-bar title Quests, with an empty help line. The Commands menu stays drawn at the right.",
+    "The root rows are Current, Completed, the heading Records of Eminence, Current 0/30, Objective List and Vana'Bout. The cursor skips the heading. Plaudits sits beside Vana'Bout; Sparks and Unity Accolades, then Deeds and Number Completed, follow as two lines of two.",
+    "The region list and the quest card use the same window at the same size. A list has its title between two red arrows, one orb and name per quest, and the cursor on the first row. An empty list draws No current quests. or No completed quests. at the left.",
+    "Right steps San d'Oria, Bastok, Windurst, Jeuno, Other Areas, Outlands, Aht Urhgan, Crystal War, Abyssea, Adoulin, Coalition (title Current Assignments) and wraps to San d'Oria. Left from San d'Oria reaches Coalition.",
+    "A list follows the order of the quest table rows, not the quest ids: Jeuno shows id 166 (All in the Cards) before id 11 (The Old Monument), and Adoulin id 62 before id 54.",
+    "A title stored with a leading + (All in the Cards, The Firebloom Tree, Finding Faults) draws without it.",
+    "Enter on a row draws the card: orb and name, then the table's client and summary text with its own line breaks and indents. Escape returns to the list with the cursor on the same row.",
+    "Opening Current again from the root starts at San d'Oria."
+  ],
+  "frames": "artifacts/implement-b978-w13/ (r_*_ref.png, m_*_ref.png, sheet1.png to sheet4.png)",
+  "quest_state": "Before: San d'Oria current [4] completed [77], Abyssea current [160], on both fixtures. Added during the trial: San d'Oria quest 0 (then completed), Jeuno 11 and 166, Outlands 1, Aht Urhgan 8, Adoulin 62 and 54.",
+  "kuluu": {
+    "build": "branch implement-b978-w13, the commit that adds this file, without the later counter column gap change; sha256 c60a0f44ca10",
+    "profile": "run-client.py baseline menu profile, Reference Minimum, 15 FPS",
+    "character": "Surveyfivr (char 17), the same character and quest state as the reference, after the reference exited",
+    "result": "Root, San d'Oria Current and Completed, the nine further regions (Current), the A Sentry's Peril, Father and Son and Breaking the Ice cards, both empty-state lines, table order, the dropped +, cursor return after a card, and Current and Completed after !addquest and !completequest match the observations.",
+    "difference": "The region arrows step Adoulin to San d'Oria and back; Coalition is not listed (kuluu-next-zdd.26.3).",
+    "frames": "artifacts/implement-b978-w13/ (k_*_kuluu.png, ksheet1.png to ksheet3.png)"
+  }
+}

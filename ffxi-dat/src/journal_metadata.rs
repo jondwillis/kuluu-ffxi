@@ -59,6 +59,9 @@ pub struct MissionMetadataRow {
     pub source_row: u32,
     pub progress_id: u32,
     pub title: String,
+    /// The quest card text (client and summary), with the table's own line
+    /// breaks. Empty for a row without that column, as mission rows are.
+    pub detail: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -221,10 +224,12 @@ pub fn parse_mission_metadata(
             return Err(invalid_row());
         }
         let title = text(entry, 1).ok_or_else(invalid_row)?;
+        let detail = text(entry, 2).unwrap_or_default();
         rows.push(MissionMetadataRow {
             source_row,
             progress_id,
             title,
+            detail,
         });
     }
     Ok(MissionMetadataTable { file_id, rows })
@@ -282,17 +287,20 @@ mod tests {
                     MissionMetadataRow {
                         source_row: 0,
                         progress_id: 110,
-                        title: "Capital".into()
+                        title: "Capital".into(),
+                        detail: String::new()
                     },
                     MissionMetadataRow {
                         source_row: 1,
                         progress_id: 110,
-                        title: "__Rumor".into()
+                        title: "__Rumor".into(),
+                        detail: String::new()
                     },
                     MissionMetadataRow {
                         source_row: 2,
                         progress_id: 0,
-                        title: String::new()
+                        title: String::new(),
+                        detail: String::new()
                     },
                 ]
             );

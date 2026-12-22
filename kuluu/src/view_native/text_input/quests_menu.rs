@@ -19,13 +19,15 @@
 //! they open nothing. Objective List opens only once the session's RoE state
 //! is ready.
 //!
-//! The root draws the Records of Eminence heading, the Current count out of
-//! 30 and the Plaudits, Sparks, Deeds, Unity Accolades and Number Completed
-//! values from the session's RoE state. The reference shows 0 for every
-//! value before s2c 0x110 arrives. Unity Accolades has no decoded source
-//! yet and stays 0.
+//! The root has one row per selectable entry. The Records of Eminence
+//! heading, the Current count out of 30 and the Plaudits, Sparks, Deeds,
+//! Unity Accolades and Number Completed values from the session's RoE state
+//! go to the quest journal presentation through [`QuestJournalView`]. The
+//! reference shows 0 for every value before s2c 0x110 arrives. Unity
+//! Accolades has no decoded source yet and stays 0.
 //!
-//! Not modelled yet: the quest log and the quest-log open gate.
+//! The quest Current and Completed rows open the region lists that
+//! `quest_journal` publishes; they open nothing until those pages exist.
 
 use std::ops::RangeInclusive;
 
@@ -35,6 +37,9 @@ use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
     MenuVerticalPolicy, ProviderMenuInputAvailable,
+};
+use kuluu_render::hud::quest_journal::{
+    list_page, QuestJournalPresentationAvailable, QuestJournalView, QuestsRootView,
 };
 use kuluu_render::hud::vanabout_list::{
     VanaboutListPresentationAvailable, VanaboutListRow, VanaboutListView, VanaboutRowClass,
@@ -63,14 +68,8 @@ const COMPLETED_QUESTS: MenuRowId = MenuRowId(2);
 const CURRENT_OBJECTIVES: MenuRowId = MenuRowId(3);
 const OBJECTIVE_LIST: MenuRowId = MenuRowId(4);
 const VANABOUT: MenuRowId = MenuRowId(5);
-const HEADING: MenuRowId = MenuRowId(6);
-const PLAUDITS: MenuRowId = MenuRowId(7);
-const SPARKS: MenuRowId = MenuRowId(8);
-const DEEDS: MenuRowId = MenuRowId(9);
-const UNITY_ACCOLADES: MenuRowId = MenuRowId(10);
-const NUMBER_COMPLETED: MenuRowId = MenuRowId(11);
-const OBJECTIVE_LIST_ROW: usize = 4;
-const VANABOUT_ROW: usize = 5;
+const OBJECTIVE_LIST_ROW: usize = 3;
+const VANABOUT_ROW: usize = 4;
 
 /// The install's Records of Eminence objectives. Empty when the install's
 /// table is unavailable.
@@ -88,6 +87,7 @@ impl Plugin for QuestsMenuPlugin {
             .expect("Quests requires one route owner");
         app.init_resource::<RoeObjectives>()
             .init_resource::<VanaboutListView>()
+            .init_resource::<QuestJournalView>()
             .add_systems(
                 Update,
                 load_objectives.run_if(resource_exists_and_changed::<DatRootRes>),
@@ -110,9 +110,14 @@ fn load_objectives(root: Res<DatRootRes>, mut objectives: ResMut<RoeObjectives>)
         .unwrap_or_default();
 }
 
-fn reset(mut providers: ResMut<MenuProviders>, mut view: ResMut<VanaboutListView>) {
+fn reset(
+    mut providers: ResMut<MenuProviders>,
+    mut view: ResMut<VanaboutListView>,
+    mut journal_view: ResMut<QuestJournalView>,
+) {
     providers.clear_route(MenuRoute::Quests);
     view.rows.clear();
+    journal_view.root = None;
 }
 
 /// The Vana'Bout objectives of the log: each non-empty slot 43 to 62 with
@@ -190,42 +195,39 @@ fn page(title: &str, rows: Vec<MenuProviderRow>, surface: MenuSurface) -> MenuPa
 
 /// The Quests root. The Vana'Bout row is dim until [`vanabout_available`].
 /// `eminence` gives the pages the Records of Eminence rows open, with the
-/// Objective List page only once the session's RoE state is ready.
+/// Objective List page only once the session's RoE state is ready. With
+/// `owned` the quest journal presentation draws the page.
 fn root_page(
     vanabout: bool,
     eminence: (Option<MenuPageId>, Option<MenuPageId>),
-    roe: &RoeState,
     current: usize,
+    owned: bool,
 ) -> MenuPageContent {
     let open =
         |page: Option<MenuPageId>| page.map_or(MenuRowAction::ReadOnly, MenuRowAction::OpenPage);
-    let currencies = roe.currencies.unwrap_or_default();
-    let completed = roe.completed.iter().map(|byte| byte.count_ones()).sum();
-    let valued = |mut row: MenuProviderRow, value: String| {
-        row.note = Some(value);
-        row
+    let mut current_objectives = row(CURRENT_OBJECTIVES, "Current", true, open(eminence.0));
+    current_objectives.note = Some(format!("{current}/{}", RoeActiveLog::SET_SLOTS));
+    let surface = if owned {
+        MenuSurface::FeatureOwned
+    } else {
+        MenuSurface::Generic
     };
-    let stat = |id, label: &str, value: u32| {
-        valued(
-            row(id, label, false, MenuRowAction::ReadOnly),
-            value.to_string(),
-        )
-    };
-    page(
+    let mut content = page(
         "Quests",
         vec![
-            row(CURRENT_QUESTS, "Current", true, MenuRowAction::ReadOnly),
-            row(COMPLETED_QUESTS, "Completed", true, MenuRowAction::ReadOnly),
             row(
-                HEADING,
-                "Records of Eminence",
-                false,
-                MenuRowAction::ReadOnly,
+                CURRENT_QUESTS,
+                "Current",
+                true,
+                MenuRowAction::OpenPage(list_page(false, 0)),
             ),
-            valued(
-                row(CURRENT_OBJECTIVES, "Current", true, open(eminence.0)),
-                format!("{current}/{}", RoeActiveLog::SET_SLOTS),
+            row(
+                COMPLETED_QUESTS,
+                "Completed",
+                true,
+                MenuRowAction::OpenPage(list_page(true, 0)),
             ),
+            current_objectives,
             row(OBJECTIVE_LIST, "Objective List", true, open(eminence.1)),
             row(
                 VANABOUT,
@@ -233,14 +235,32 @@ fn root_page(
                 vanabout,
                 MenuRowAction::OpenPage(VANABOUT_PAGE),
             ),
-            stat(PLAUDITS, "Plaudits", currencies.plaudits.into()),
-            stat(SPARKS, "Sparks", currencies.sparks),
-            stat(DEEDS, "Deeds", currencies.deeds.into()),
-            stat(UNITY_ACCOLADES, "Unity Accolades", 0),
-            stat(NUMBER_COMPLETED, "Number Completed", completed),
         ],
-        MenuSurface::Generic,
-    )
+        surface,
+    );
+    content.presentation.retain_root_backdrop = owned;
+    content
+}
+
+/// The Records of Eminence block beside the root rows.
+fn root_view(roe: &RoeState, current: usize) -> QuestsRootView {
+    let currencies = roe.currencies.unwrap_or_default();
+    let completed: u32 = roe.completed.iter().map(|byte| byte.count_ones()).sum();
+    let counters = [
+        ("Plaudits", currencies.plaudits.into()),
+        ("Sparks", currencies.sparks),
+        ("Unity Accolades", 0),
+        ("Deeds", currencies.deeds.into()),
+        ("Number Completed", completed),
+    ];
+    QuestsRootView {
+        heading: "Records of Eminence".into(),
+        current_count: format!("{current}/{}", RoeActiveLog::SET_SLOTS),
+        counters: counters
+            .into_iter()
+            .map(|(label, value): (&str, u32)| (label.to_owned(), value.to_string()))
+            .collect(),
+    }
 }
 
 /// The Vana'Bout list page. With `owned` the list window draws the names,
@@ -287,6 +307,8 @@ fn publish(
     eminence: Option<Res<EminenceEntry>>,
     mut view: ResMut<VanaboutListView>,
     mut providers: ResMut<MenuProviders>,
+    journal: Option<Res<QuestJournalPresentationAvailable>>,
+    mut journal_view: ResMut<QuestJournalView>,
 ) {
     let snapshot = scene
         .as_deref()
@@ -298,6 +320,9 @@ fn publish(
         });
     let Some(snapshot) = snapshot else {
         providers.clear_route(MenuRoute::Quests);
+        if journal_view.root.is_some() {
+            journal_view.root = None;
+        }
         return;
     };
     let log = snapshot.roe_active_log.as_ref();
@@ -305,6 +330,11 @@ fn publish(
         .map(|log| vanabout_rows(log, &objectives.0))
         .unwrap_or_default();
     view.set_if_neq(VanaboutListView { rows });
+    let current = log.map_or(0, |log| log.current_slots().len());
+    let block = Some(root_view(&snapshot.roe, current));
+    if journal_view.root != block {
+        journal_view.root = block;
+    }
     let pages = [
         (
             MenuPageId::ROOT,
@@ -317,8 +347,8 @@ fn publish(
                         .filter(|_| snapshot.roe.ready)
                         .map(|entry| entry.objective_list),
                 ),
-                &snapshot.roe,
-                log.map_or(0, |log| log.current_slots().len()),
+                current,
+                journal.is_some(),
             ),
         ),
         (
@@ -506,16 +536,14 @@ mod tests {
             [
                 "Current",
                 "Completed",
-                "Records of Eminence",
                 "Current",
                 "Objective List",
                 "Vana'Bout",
-                "Plaudits",
-                "Sparks",
-                "Deeds",
-                "Unity Accolades",
-                "Number Completed",
             ]
+        );
+        assert_eq!(
+            root.rows[0].action,
+            MenuRowAction::OpenPage(list_page(false, 0))
         );
         assert_eq!(
             root.rows[VANABOUT_ROW].action,
@@ -534,18 +562,19 @@ mod tests {
             }),
             ..default()
         };
-        let notes = |page: MenuPageContent| {
-            page.rows
-                .into_iter()
-                .map(|row| row.note)
-                .collect::<Vec<_>>()
+        let values = |view: QuestsRootView| {
+            let mut values = vec![view.current_count];
+            values.extend(view.counters.into_iter().map(|(_, value)| value));
+            values
         };
-        let fresh = notes(root_page(false, (None, None), &RoeState::default(), 0));
-        let values: Vec<_> = fresh.iter().flatten().map(String::as_str).collect();
-        assert_eq!(values, ["0/30", "0", "0", "0", "0", "0"]);
-        let filled = notes(root_page(false, (None, None), &roe, 2));
-        let values: Vec<_> = filled.iter().flatten().map(String::as_str).collect();
-        assert_eq!(values, ["2/30", "789", "1234", "56", "0", "0"]);
+        assert_eq!(
+            values(root_view(&RoeState::default(), 0)),
+            ["0/30", "0", "0", "0", "0", "0"]
+        );
+        assert_eq!(
+            values(root_view(&roe, 2)),
+            ["2/30", "789", "1234", "0", "56", "0"]
+        );
     }
 
     #[test]
