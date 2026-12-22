@@ -1237,6 +1237,10 @@ fn classify_char_npc(
                 EntityKind::Npc
             }
         }
+        // An equipped (player-race) look with the flag set draws as a monster
+        // in the reference (Renfred 17645810, kuluu-next-w7r7.122). Pets
+        // owned by a player and the chocobo look (7) were not observed.
+        Some(1) if monster_flag && !owned_by_pc => EntityKind::Mob,
         Some(1) | Some(7) => EntityKind::Npc,
         Some(2) | Some(3) | Some(4) => EntityKind::Other,
 

@@ -180,6 +180,7 @@ mod tests {
     fn a_live_distortion_field_is_a_census_row_of_its_generator() {
         use kuluu_render::distortion_pass::{EffectHandle, LiveField};
         let field = |generator: &[u8; 4]| LiveField {
+            center_rgb: bevy::math::Vec3::splat(kuluu_render::distortion_pass::FAN_RIM_VERTEX_RGB),
             center: bevy::math::Vec3::new(1.0, 2.0, 3.0),
             half_extent: bevy::math::Vec2::ONE,
             roll: 0.0,

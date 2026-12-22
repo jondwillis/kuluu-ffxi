@@ -1214,6 +1214,29 @@ const STATIC_TARGID: u16 = 0x123;
 const DYNAMIC_TARGID: u16 = 0x712;
 
 #[test]
+fn equipped_look_is_a_mob_only_with_the_monster_flag() {
+    assert_eq!(
+        classify_char_npc(Some(1), STATIC_TARGID, false, true),
+        EntityKind::Mob
+    );
+    assert_eq!(
+        classify_char_npc(Some(1), STATIC_TARGID, false, false),
+        EntityKind::Npc,
+        "trusts, fellows and plain NPCs have status NORMAL"
+    );
+    assert_eq!(
+        classify_char_npc(Some(1), DYNAMIC_TARGID, false, false),
+        EntityKind::Npc,
+        "no dynamic-targid shortcut for equipped looks"
+    );
+    assert_eq!(
+        classify_char_npc(Some(1), DYNAMIC_TARGID, true, true),
+        EntityKind::Npc,
+        "an equipped pet of a player was not observed"
+    );
+}
+
+#[test]
 fn standard_model_with_monster_flag_is_a_mob() {
     for look in [0u16, 5, 6] {
         assert_eq!(
@@ -1254,9 +1277,9 @@ fn pc_owned_standard_model_is_a_pet() {
 }
 
 #[test]
-fn equipped_models_are_npcs_and_furniture_is_other() {
+fn chocobo_models_are_npcs_and_furniture_is_other() {
     assert_eq!(
-        classify_char_npc(Some(1), STATIC_TARGID, false, true),
+        classify_char_npc(Some(7), STATIC_TARGID, false, true),
         EntityKind::Npc
     );
     assert_eq!(

@@ -831,9 +831,10 @@
    "status": "different",
    "bead": "kuluu-next-0v2r.6",
    "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked) | Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): docs/stale-different-rows-recheck-implement-b978-w12-20261222.json; frames artifacts/implement-b978-w12/w3_sheet.png",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-22 (implement-b978-w12, Kuluu 3bd3f52ec): Kuluu clears the speaker panel when the full log opens (speaker.log.clear() in update_speaker_panel) and no pinned row returns within its lifetime; reference returns it.",
-   "identity": "november"
+   "reason_class": "intentional",
+   "reason": "Kuluu matches the reference Window 1, where the full log closes the panel and nothing returns. Only the reference Window 2 brings the pinned row back within its lifetime; the two windows disagree, so Kuluu keeps the Window 1 rule. Decision implement-b978 2026-12-22.",
+   "identity": "november",
+   "intent": "reference-defect"
   },
   {
    "family": "chat",
