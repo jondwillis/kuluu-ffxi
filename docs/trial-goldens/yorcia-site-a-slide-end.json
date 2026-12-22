@@ -1,0 +1,16 @@
+{
+ "name": "yorcia-site-a-slide-end",
+ "specs": [
+  "published_self_pose.pos.x",
+  "published_self_pose.pos.y"
+ ],
+ "loose": false,
+ "tol": 1.0,
+ "note": "kuluu-next-0cy.15. Reference end of two stored runs (artifacts/zz49/ref/A_run0.txt, run1). Stage: !pos -510.0 0.15 -33.62 263, facing 0, camera yaw -1.5708, hold numpad8 7.0 s. A GM move, then this check, needs no reference.",
+ "recorded_at": 1797941736,
+ "ref": {
+  "published_self_pose.pos.x": -479.27,
+  "published_self_pose.pos.y": -46.64
+ },
+ "ref_missing": []
+}

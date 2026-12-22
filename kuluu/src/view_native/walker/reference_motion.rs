@@ -1,5 +1,5 @@
 //! Frame motion specified by kuluu-next-0cy.1.2.
-use super::reference_contact::{resolve_contact, ContactSource, ContactStatus};
+use super::reference_contact::{resolve_contact, ContactSource, ContactStatus, CONTACT_TRACE};
 use bevy::prelude::*;
 
 pub const FRAME_SECONDS: f64 = 1.0 / 30.0;
@@ -308,6 +308,20 @@ impl ReferenceMotion {
                 && feet.y < start.y - 0.01;
             self.grounded = vertical.grounded || pushed;
             wall |= vertical.touched_wall;
+            tracing::trace!(
+                target: CONTACT_TRACE,
+                phase = "frame",
+                wall = horizontal.touched_wall || vertical.touched_wall,
+                status = ?horizontal.status,
+                from_x = start.x,
+                from_y = start.y,
+                from_z = start.z,
+                request_x = requested.x,
+                request_z = requested.z,
+                x = feet.x,
+                y = feet.y,
+                z = feet.z,
+            );
         }
         (feet, self.grounded, wall)
     }
