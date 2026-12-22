@@ -21,11 +21,10 @@
   {
    "family": "craft",
    "scenario": "Synthesis: OK with a valid recipe, result and skill lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.5.2",
-   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref chatlog seq 23-24, kul k57b Re-trial 2026-12-01 (implement-cf72): Kuluu binary 43f6d172 (main 00a6933d, includes 237256dc and 489b1f0a), baseline menus, game 30261102_0, Surveynat Bastok Mines; artifacts/live-cf72-w13/t3/n-1.png and synthesis-opcodes.txt against reference rule in artifacts/synthesis-cf72/notes.md (w4, pin 4cb22de baseline).",
-   "reason_class": "needs-fix",
-   "reason": "Request, menu close and line order match: on success both clients print the skill line, then the product line, in one frame. Kuluu's skill line is still bright yellow and capitalised (kuluu-next-ynvc). Kuluu draws no crafter kneel or element effect (kuluu-next-zdd.23.5.2).",
+   "evidence": "artifacts/implement-3471-w235/hq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_kuluu.png artifacts/implement-3471-w235/dense_fire_sheet_ref.png artifacts/implement-3471-w235/dense_fire_sheet_kuluu.png artifacts/implement-3471-w235/fire_chat.txt; Kuluu build 5e75df7f0",
+   "reason": "Paired runs: both clients print the skill-up line (mode 129, 'skill rises 0.1 points.') and the result line, skill line before result in both; failure path prints 'Synthesis failed. You lost the crystal you were using.' on both. Fire/Wind both paired.",
    "identity": "november"
   },
   {
@@ -282,11 +281,11 @@
    "family": "craft",
    "scenario": "Synthesis: HQ result line and HQ flash",
    "status": "different",
-   "bead": "kuluu-next-zdd.23.5.2",
-   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5)",
+   "bead": "kuluu-next-zdd.23.5.17",
+   "evidence": "artifacts/implement-3471-w235/hq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_kuluu.png artifacts/implement-3471-w235/dense_fire_sheet_ref.png artifacts/implement-3471-w235/dense_fire_sheet_kuluu.png artifacts/implement-3471-w235/fire_chat.txt; Kuluu build 5e75df7f0",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws no synthesis effect, so the HQ flash is absent. A Kuluu HQ result was not reached (kuluu-next-zdd.23.5.8)."
+   "reason": "HQ result line pairs. The reference HQ1 end burst (edxx) is a white spiral flash then a wider burst with a full-screen green wash, unlike its NQ burst. Kuluu NQ matches the reference NQ, but a Kuluu HQ end burst was not captured at density (host load held capture to 6-10 fps; repeat Kuluu runs were refused).",
+   "reason_class": "undecided"
   },
   {
    "family": "craft",
@@ -301,11 +300,11 @@
    "family": "craft",
    "scenario": "Synthesis animation: crystal colour by element and observer view",
    "status": "different",
-   "bead": "kuluu-next-zdd.23.5.2",
-   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref-anim.png, ref-obs.png, kul k20a",
+   "bead": "kuluu-next-zdd.23.5.17",
+   "evidence": "artifacts/implement-3471-w235/hq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_kuluu.png artifacts/implement-3471-w235/dense_fire_sheet_ref.png artifacts/implement-3471-w235/dense_fire_sheet_kuluu.png artifacts/implement-3471-w235/fire_chat.txt; Kuluu build 5e75df7f0",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference crafter kneels inside green bands, and the reference draws the same effect on the Kuluu crafter. Kuluu draws neither pose nor effect, and prints no observer result lines (kuluu-next-zdd.23.5.7)."
+   "reason": "Fire crafter view pairs (orange burst on both clients, Wind green on both). Observer view per element not separated: both characters stood at one spot. Follow-up pairs a Fire observer view.",
+   "reason_class": "undecided"
   },
   {
    "family": "craft",
