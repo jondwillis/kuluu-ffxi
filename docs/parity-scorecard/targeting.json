@@ -698,11 +698,11 @@
   {
    "family": "targeting",
    "scenario": "Interaction pair: NPC trade window open when the NPC moves beyond 50 yalms: the window closes to the Commands menu",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.36",
-   "evidence": "build/survey-7861-w11/f (a1 open, a2 after); local LSB slot 1, Northern San d'Oria, jw pair, Arlenne 17723446 setPos 80 yalms, 2026-12-13, kuluu-next-f6s0.72.34; golden docs/trial-goldens/trade-npc-target-lost.json. Reference: trade grid closes, Commands menu stays on the Trade row, no target. Kuluu: trade grid and Commands menu both close, world input.",
+   "evidence": "artifacts/implement-1462-w54/g-trade-moved_kuluu.png (Tavourine 17723447 setPos 80 yalms); Kuluu debug build of commits f84e50f66..858f60155, shared xi-trial, Surveysixn, baseline 1280x720, implement-1462-w54 2026-12-22",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps the Commands menu under the trade window and returns to it. Kuluu drops to the world.",
+   "reason": "Kuluu closes the pane and keeps the Commands menu on Trade with no target, as the recorded reference.",
    "identity": "november"
   },
   {
@@ -717,11 +717,11 @@
   {
    "family": "targeting",
    "scenario": "Interaction pair: NPC trade window open when the NPC despawns (status disappear): the window closes to the Commands menu",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.36",
-   "evidence": "build/survey-7861-w13/f (tr1 open, tr3 after); local LSB slot 1, Northern San d'Oria, jw pair both WAR99, 2026-12-13, kuluu-next-f6s0.72.34; golden docs/trial-goldens/trade-npc-despawn-lost.json. Arlenne 17723446 setStatus(DISAPPEAR). Reference: trade window closes, Commands menu stays on the Trade row, no target. Kuluu: trade window and Commands menu both close, world input.",
+   "evidence": "artifacts/implement-1462-w54/f-trade-despawn_kuluu.png (Tavourine 17723447 setStatus DISAPPEAR); Kuluu debug build of commits f84e50f66..858f60155, shared xi-trial, Surveysixn, baseline 1280x720, implement-1462-w54 2026-12-22",
    "reason_class": "needs-fix",
-   "reason": "Same end state as the NPC move case: reference returns to the Commands menu, Kuluu drops to the world.",
+   "reason": "Kuluu closes the pane and keeps the Commands menu on Trade with no target, as the recorded reference.",
    "identity": "november"
   },
   {

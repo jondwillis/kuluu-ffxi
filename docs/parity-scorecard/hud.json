@@ -200,11 +200,11 @@
   {
    "family": "hud",
    "scenario": "Region Info > Conquest in Lower Jeuno: help line 'This region is currently under the control of Jeuno.'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.87",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-w-region",
+   "evidence": "artifacts/implement-1462-w54/c-conquest-jeuno_kuluu.png, artifacts/implement-1462-w54/d-conquest-altaieu_kuluu.png; reference text docs/solo-items-commands-paired-observations-20261128.json l-w-region, label colour artifacts/parity-survey-20261111/ref-z1/k01-conq.png; Kuluu debug build of commits f84e50f66..858f60155, shared xi-trial, Surveysixn, baseline 1280x720, implement-1462-w54 2026-12-22",
    "identity": "november",
-   "reason": "Reference shows the control help line and a purple region label. Kuluu leaves the help line blank and the label white.",
+   "reason": "Kuluu prints the help line and a purple Jeuno label; Al Taieu also opens on Jeuno with the non-conquest notice.",
    "reason_class": "needs-fix"
   },
   {

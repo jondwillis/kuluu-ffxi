@@ -533,6 +533,10 @@ pub mod error_message {
     /// "You must wait longer before repeating that action." Entry 100 holds
     /// the same text; the reference's choice between them is unobserved.
     pub const WAIT_BEFORE_REPEATING: u16 = 193;
+    /// "You are not authorized to perform that action." The reference printed
+    /// it for `/pcmd add` with an alter ego in the party
+    /// (docs/trust-abyssea-paired-observations-zz81-20261202.json).
+    pub const NOT_AUTHORIZED: u16 = 158;
     /// "Current area is not subject to conquest." Region Info > Conquest
     /// prints it in an area outside the conquest regions
     /// (docs/conquest-november-observations.md).

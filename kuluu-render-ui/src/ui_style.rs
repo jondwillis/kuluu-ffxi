@@ -523,6 +523,9 @@ pub mod theme {
     pub const FRAME_EDGE: Color = Color::srgb(0.60, 0.69, 0.85);
     pub const TITLE: Color = Color::srgb(0.80, 0.89, 1.0);
     pub const TEXT: Color = Color::srgb(0.91, 0.92, 0.95);
+    /// The purple city label of the reference Conquest map
+    /// (artifacts/parity-survey-20261111/ref-z1/k01-conq.png).
+    pub const CITY_LABEL: Color = Color::srgb_u8(158, 138, 255);
     /// The pale-blue item usage line, sampled from the reference Erudite
     /// reward card frame.
     pub const TIMER: Color = Color::srgb_u8(166, 255, 255);

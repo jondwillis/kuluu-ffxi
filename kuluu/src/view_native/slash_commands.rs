@@ -150,6 +150,9 @@ struct SlashCtx<'a> {
 pub struct SlashFacts<'a> {
     /// Spells the player has learned. `None` until the server's list arrives.
     pub spells_known: Option<&'a [u16]>,
+    /// Whether the job and level rule refuses the spell. `None`, or an input
+    /// the rule lacks, refuses nothing.
+    pub job_refuses_spell: Option<&'a dyn Fn(u16) -> bool>,
     /// What `/equip` reads. `None` makes every `/equip` silent.
     pub gear: Option<GearFacts<'a>>,
     /// The entity picked for a held line's `<st>`. A check's sub-target
@@ -2227,6 +2230,15 @@ fn parse_party_command(c: &SlashCtx) -> SlashOutcome {
     if args.next().is_none() {
         if operation.eq_ignore_ascii_case("add") {
             if let Some(name) = name {
+                // A leader with an alter ego out was refused by the reference,
+                // and no invitation reached the target (kuluu-next-f6s0.51.1).
+                // Whether it sends the request first was not captured.
+                if c.party.iter().any(|member| is_trust_id(member.id)) {
+                    return SlashOutcome::Feedback(CommandFeedback::game_message(
+                        MessageResource::Errors,
+                        error_message::NOT_AUTHORIZED,
+                    ));
+                }
                 return SlashOutcome::Command(AgentCommand::PartyInvite { name: name.into() });
             }
         } else if name.is_none() {
@@ -2749,6 +2761,14 @@ fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
         .facts
         .spells_known
         .is_some_and(|known| !u16::try_from(spell_id).is_ok_and(|id| known.contains(&id)))
+    {
+        return command_error(ctx);
+    }
+    // A learned spell the job cannot cast fails the same way.
+    if ctx
+        .facts
+        .job_refuses_spell
+        .is_some_and(|refuses| u16::try_from(spell_id).is_ok_and(refuses))
     {
         return command_error(ctx);
     }
@@ -3819,6 +3839,14 @@ pub(crate) mod tests {
     }
 
     fn parse_knowing(line: &str, spells_known: Option<&[u16]>) -> SlashOutcome {
+        parse_casting(line, spells_known, None)
+    }
+
+    fn parse_casting(
+        line: &str,
+        spells_known: Option<&[u16]>,
+        job_refuses_spell: Option<&dyn Fn(u16) -> bool>,
+    ) -> SlashOutcome {
         let entities = vec![ent(1, "Self", EntityKind::Pc, 0.0, 0.0)];
         parse_slash_with(
             line,
@@ -3835,9 +3863,37 @@ pub(crate) mod tests {
             None,
             SlashFacts {
                 spells_known,
+                job_refuses_spell,
                 ..Default::default()
             },
         )
+    }
+
+    /// A learned spell the job cannot cast fails under all three words and
+    /// sends nothing; a spell the job can cast still casts.
+    #[test]
+    fn a_spell_the_job_cannot_cast_is_a_command_error() {
+        for (word, spell, id) in [
+            ("magic", "Cure", 1),
+            ("ninjutsu", "Utsusemi: Ichi", 338),
+            ("song", "Valor Minuet", 394),
+        ] {
+            let line = format!("/{word} \"{spell}\" <me>");
+            let known = [id];
+            let refused = parse_casting(&line, Some(&known), Some(&|spell| spell == id));
+            assert!(is_command_error(&refused, &line), "{line}: {refused:?}");
+            let cast = parse_casting(&line, Some(&known), Some(&|_| false));
+            assert!(
+                matches!(
+                    cast,
+                    SlashOutcome::Command(AgentCommand::Action {
+                        kind: ActionKind::CastMagic { .. },
+                        ..
+                    })
+                ),
+                "{line}: {cast:?}"
+            );
+        }
     }
 
     /// The reference printed the command error for a spell the player had
@@ -4571,6 +4627,36 @@ pub(crate) mod tests {
             second.is_err(),
             "a second PartyInteractionPlugin must not register"
         );
+    }
+
+    /// With an alter ego out the reference refused the invitation and sent
+    /// none to the target; a party of players invites as before.
+    #[test]
+    fn an_invite_with_an_alter_ego_out_is_refused() {
+        let invite = |party: &[kuluu_snapshot::PartyMember]| {
+            parse_slash_as(
+                "/pcmd add Readability",
+                &empty_entities(),
+                None,
+                Some(4),
+                party,
+                None,
+                None,
+            )
+        };
+        let player = party_member(5, 50, 0);
+        assert!(matches!(
+            invite(&[party_member(4, 40, 0), player.clone()]),
+            SlashOutcome::Command(AgentCommand::PartyInvite { .. })
+        ));
+        let alter_ego = party_member(0x0106_4007, 7, 0);
+        assert!(matches!(
+            invite(&[party_member(4, 40, 0), alter_ego]),
+            SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                index: error_message::NOT_AUTHORIZED,
+                ..
+            })
+        ));
     }
 
     #[test]

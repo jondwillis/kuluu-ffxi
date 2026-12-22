@@ -522,12 +522,12 @@
   {
    "family": "party",
    "scenario": "Party invite sent by a leader with an alter ego out: reference refuses with 'You are not authorized to perform that action.'",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.51.1",
-   "evidence": "docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0) gap 672; frames artifacts/zz81/",
+   "evidence": "artifacts/implement-1462-w54/kuluu-chat-log.json, artifacts/implement-1462-w54/invite-partner.log; reference docs/trust-abyssea-paired-observations-zz81-20261202.json gap 672; Kuluu debug build of commits f84e50f66..858f60155, shared xi-trial, Surveysixn, baseline 1280x720, implement-1462-w54 2026-12-22",
    "identity": "november",
-   "reason": "The reference prints the refusal and sends no invite; Kuluu sends the invite and the target receives it. Packet order not captured yet. The Kuluu 'While inviting a party member, you must wait...' line on a following trust cast versus reference 'Unable to cast spells at this time.' is unconfirmed (key-injection artefact suspected) and not scored."
+   "reason": "Kuluu prints the line (mode 123) and a headless partner receives no invitation; after /refa all the same command reaches it. Reference packet order not captured."
   },
   {
    "family": "party",
