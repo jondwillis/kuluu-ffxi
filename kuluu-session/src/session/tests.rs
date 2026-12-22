@@ -6875,6 +6875,26 @@ fn chat_std_decoder_extracts_sender_and_message() {
 }
 
 #[test]
+fn chat_std_attr_tags_gm_caps_text_and_drops_a_short_message_reference() {
+    let build = |attr: u8, text: &[u8]| {
+        let mut body = vec![0u8; 4 + 15];
+        body[0] = ffxi_proto::map::chat_kind::SAY;
+        body[1] = attr;
+        body[4..10].copy_from_slice(b"Sylvie");
+        body.extend_from_slice(text);
+        body.push(0);
+        decode_chat_std(&body, &ffxi_proto::autotranslate::FrozenNames)
+    };
+    assert_eq!(build(0x01, b"hi").unwrap().sender, "[GM]Sylvie");
+    assert_eq!(build(0x00, b"hi").unwrap().sender, "Sylvie");
+    // Bits other than 0 and 3 are never tested.
+    assert_eq!(build(0x16, b"hi").unwrap().sender, "Sylvie");
+    assert_eq!(build(0, &[b'a'; 200]).unwrap().text.len(), 150);
+    assert!(build(0x08, b"short").is_none());
+    assert!(build(0x08, &[b'a'; 60]).is_some());
+}
+
+#[test]
 fn chat_std_decoder_rejects_truncated_body() {
     assert!(decode_chat_std(&[0u8; 5], &ffxi_proto::autotranslate::FrozenNames).is_none());
     assert!(decode_chat_std(&[0u8; 18], &ffxi_proto::autotranslate::FrozenNames).is_none());

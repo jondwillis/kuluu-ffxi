@@ -1466,6 +1466,10 @@ fn apply_chat_action_in(
                         attack_stance: scene_state.snapshot.self_server_status
                             == ffxi_proto::decode::animation::ATTACK,
                         mounted: scene_state.snapshot.self_mount.is_some(),
+                        costume: scene_state
+                            .snapshot
+                            .status_icons
+                            .contains(&crate::view_native::slash_commands::COSTUME_EFFECT_ID),
                         in_event: scene_state.snapshot.dialog.is_some(),
                         fishing: self_is_fishing(&scene_state.snapshot),
                         focus_target: slash_writers.focus_target.as_deref().and_then(|f| f.id()),

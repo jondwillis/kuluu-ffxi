@@ -65,6 +65,20 @@ const ARG_QUOTE: char = '"';
 const TARGET_TOKEN_OPEN: char = '<';
 const TARGET_TOKEN_CLOSE: char = '>';
 const SELF_TARGET_TOKEN: &str = "<me>";
+
+/// The status effect id of Costume; its icon id on the wire is the same.
+pub(crate) const COSTUME_EFFECT_ID: u16 = 127;
+
+/// The refusal `/equip` and `/item` print under the Costume effect, in chat mode 123
+/// (docs/survey-485f-w25-harvest-festival-observations-20261201.json).
+fn refuse_under_costume(c: &SlashCtx) -> Option<SlashOutcome> {
+    c.facts.costume.then(|| {
+        SlashOutcome::Feedback(CommandFeedback::ModeLine {
+            log_mode: 123,
+            text: "That command cannot be performed while wearing a costume.".into(),
+        })
+    })
+}
 const CURRENT_TARGET_TOKEN: &str = "<t>";
 const STNPC_FLAGS: TargetFlags = TargetFlags(TargetFlags::NPC | TargetFlags::ENEMY);
 
@@ -152,6 +166,8 @@ pub struct SlashFacts<'a> {
     pub sub_target_open: bool,
     /// The player rides a mount, as the server's own status reports it.
     pub mounted: bool,
+    /// The Costume status effect is active. `/equip` and `/item` refuse then.
+    pub costume: bool,
     /// An event frame is up.
     pub in_event: bool,
     /// The player is fishing: any fishing animation byte or an open fishing session.
@@ -5298,6 +5314,52 @@ pub(crate) mod tests {
 
     /// Typed while engaged, `/logout` prints and sends nothing in the
     /// reference. Its `/shutdown` refusal was not observed, so that arms.
+    /// Under Costume the reference refuses `/equip` and `/item` with one mode-123 line
+    /// and sends nothing (kuluu-next-m6m8).
+    #[test]
+    fn equip_and_item_refuse_under_the_costume_effect() {
+        let parse = |line: &str, costume: bool| {
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                &empty_entities(),
+                origin(),
+                None,
+                None,
+                Some(1),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    costume,
+                    ..Default::default()
+                },
+            )
+        };
+        for line in [
+            "/equip head \"Pumpkin Head\"",
+            "/equip main \"Trick Staff\"",
+            "/item \"Pumpkin Pie\" <t>",
+        ] {
+            let SlashOutcome::Feedback(CommandFeedback::ModeLine { log_mode, text }) =
+                parse(line, true)
+            else {
+                panic!("{line}: expected the refusal");
+            };
+            assert_eq!(log_mode, 123, "{line}");
+            assert_eq!(
+                text,
+                "That command cannot be performed while wearing a costume."
+            );
+            assert!(
+                !matches!(parse(line, false), SlashOutcome::Feedback(CommandFeedback::ModeLine { log_mode: 123, ref text }) if text.contains("costume")),
+                "{line}: no refusal without the effect"
+            );
+        }
+    }
+
     #[test]
     fn logout_is_silent_while_engaged_but_shutdown_still_arms() {
         let parse = |line: &str| {
