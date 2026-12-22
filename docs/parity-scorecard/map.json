@@ -598,6 +598,15 @@
    "identity": "november",
    "evidence": "Reference: docs/map-teleport-markers-paired-observations-survey-7861-w6-20261213.json, reference frames copied to artifacts/implement-b978-w36/ref/ (map2_icons, map2_ref). Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/z291_kuluu.png",
    "reason": "Small blue ring at the record position."
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map holds registered Eschan Portal icons and blinks unregistered ones in Escha - Zi'Tah (synthetic s2c 0x063)",
+   "status": "matched",
+   "reason": "Bits clear: the Eschan icons blink to clear; bits set: they hold at full colour over ten frames. Compared with the written reference observation.",
+   "bead": "kuluu-next-rvly.43",
+   "evidence": "Reference: docs/map-teleport-marker-pulse-paired-observations-implement-b978-w36-20261222.json eschan_portal_escha_zitah_288. Kuluu 20c10a67e, local slot 3, injections map-registration-0x063-type6-none and -all (synthetic provider, not LSB-produced behaviour), artifacts/implement-b978-w40/e/eschan_sheet.png, eschan_map.png",
+   "identity": "november"
   }
  ]
 }
