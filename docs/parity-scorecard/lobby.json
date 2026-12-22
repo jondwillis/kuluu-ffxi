@@ -40,7 +40,7 @@
    "family": "lobby",
    "scenario": "Delete Character: real deletion sequence (Yes/No, hold-D Delete/Cancel, 24-second countdown, unused-options notice)",
    "status": "different",
-   "bead": "kuluu-next-7m8.27.12",
+   "bead": "kuluu-next-7m8.27.15",
    "evidence": "artifacts/implement-3471-w236/e00_ref.png e39_ref.png d01..d04 f0..f2 vs m03_kuluu.png m06_kuluu.png m07_kuluu.png (Kuluu build 15b78418a)",
    "identity": "november",
    "reason_class": "needs-fix",
