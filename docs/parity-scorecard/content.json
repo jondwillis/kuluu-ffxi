@@ -469,12 +469,11 @@
   {
    "family": "content",
    "scenario": "Synergy furnace: End synergy completion and retrieval lines (Smooth synergizing! A galley kitchen ..., You remove a galley kitchen from the furnace.)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.55",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/se4-crop.png artifacts/parity-survey-61fc/w16/pairs/se6.png",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/se4-crop.png artifacts/parity-survey-61fc/w16/pairs/se6.png; Kuluu recheck 2026-12-22 implement-b978-w40 (binary kuluu-main30, commit ac5c7a4f1, baseline profile, Shadenative, shared server): artifacts/implement-b978-w40/recheck31/obtain-synergy.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu uses 'Galley Kitchen' and drops the article ('You remove  Galley Kitchen ...')."
+   "reason": "Kuluu prints \"A galley kitchen has been successfully synergized!\" and \"You remove a galley kitchen from the furnace.\" with article and log name. Staged with messageSpecial 32932 and 169, the ids LSB synergy.lua sends; synergy itself is disabled on the shared server."
   },
   {
    "family": "content",

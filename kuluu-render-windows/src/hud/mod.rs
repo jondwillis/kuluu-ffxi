@@ -29,6 +29,7 @@ pub use kuluu_render_ui::commands_context;
 pub mod compass;
 pub mod config_page;
 pub mod config_submenu;
+pub mod conflict_scoreboard;
 pub mod conquest_cursor;
 pub mod conquest_map;
 pub mod conquest_presenter;
@@ -66,6 +67,7 @@ pub mod key_item_detail;
 pub mod key_item_window;
 #[cfg(test)]
 mod layout_features_tests;
+pub mod rank_icon;
 pub use kuluu_render_ui::ui_layout as layout;
 pub mod link_menu;
 pub mod linkshell;

@@ -335,6 +335,8 @@ fn job_info_and_2f_unlock_fold() {
         job_levels,
         equip_lock_slots: 0,
         mastery_rank: 0,
+        can_thumbs_up_mentor: 0,
+        mentor_rank: 0,
     };
     s.apply_event(&AgentEvent::JobInfoUpdated { info });
     assert_eq!(s.job_info, Some(info));
@@ -369,6 +371,8 @@ fn monstrosity_state_folds_and_clears_when_main_job_changes() {
         job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
         equip_lock_slots: 0,
         mastery_rank: 0,
+        can_thumbs_up_mentor: 0,
+        mentor_rank: 0,
     };
     s.apply_event(&AgentEvent::JobInfoUpdated { info: info(23) });
     assert!(s.monstrosity.main().is_some());
@@ -3397,6 +3401,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::PlayerSearch { .. } => (),
         AgentCommand::PlayerSearchEmptyList { .. } => (),
         AgentCommand::BlacklistEdit { .. } => (),
+        AgentCommand::AssistModeration { .. } => (),
         AgentCommand::NpcTrade { .. } => (),
         AgentCommand::TradeRequest { .. } => (),
         AgentCommand::TradeRespond { .. } => (),
@@ -6014,6 +6019,8 @@ fn magic_receipts_legacy_json_defaults_unknown_and_legacy_job_does_not_substitut
             job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
             equip_lock_slots: 0,
             mastery_rank: 0,
+            can_thumbs_up_mentor: 0,
+            mentor_rank: 0,
         },
     });
     assert_eq!(
@@ -6572,6 +6579,8 @@ fn legacy_vectors_and_other_receipts_do_not_populate_or_clear_admission_sources(
                     job_levels: [255; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
                     equip_lock_slots: 0,
                     mastery_rank: 0,
+                    can_thumbs_up_mentor: 0,
+                    mentor_rank: 0,
                 },
             },
             AgentEvent::PartyMemberUpdated {
@@ -7301,6 +7310,8 @@ mod automaton_tests {
             job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
             equip_lock_slots: 0,
             mastery_rank: 0,
+            can_thumbs_up_mentor: 0,
+            mentor_rank: 0,
         };
         assert!(state.apply_event(&AgentEvent::JobInfoUpdated { info }));
         assert_eq!(state.self_automaton, None);

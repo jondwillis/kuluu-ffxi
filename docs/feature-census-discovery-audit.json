@@ -23633,7 +23633,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "instances: Ballista: scoreboard HUD hidden in both clients under a rendered self 0x037 with allegiance 0x27, 0x28, 0x2B, 0x2C, 0x63 and 0x64 (synthetic provider, not LSB-produced behaviour)",
+       "ref": "instances: Ballista: scoreboard HUD hidden in both clients under a rendered self 0x037 with Scoreboard[1] = 1 and allegiance 0x27, 0x28, 0x2B, 0x2C, 0x63 and 0x64 (synthetic provider, not LSB-produced behaviour)",
        "status": "matched"
       },
       {
@@ -25910,7 +25910,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "instances: Ballista: scoreboard HUD hidden in both clients under a rendered self 0x037 with allegiance 0x27, 0x28, 0x2B, 0x2C, 0x63 and 0x64 (synthetic provider, not LSB-produced behaviour)",
+       "ref": "instances: Ballista: scoreboard HUD hidden in both clients under a rendered self 0x037 with Scoreboard[1] = 1 and allegiance 0x27, 0x28, 0x2B, 0x2C, 0x63 and 0x64 (synthetic provider, not LSB-produced behaviour)",
        "status": "matched"
       },
       {
