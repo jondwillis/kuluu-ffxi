@@ -353,6 +353,7 @@ fn update_menu_pointer(
             commands
                 .spawn((
                     MenuPointer { side },
+                    kuluu_render_ui::pointer_marks::FocusedRowPointer,
                     Node {
                         position_type: PositionType::Absolute,
                         ..default()
@@ -438,6 +439,7 @@ fn update_owned_list_pointer(
             commands
                 .spawn((
                     OwnedListMenuPointer,
+                    kuluu_render_ui::pointer_marks::FocusedRowPointer,
                     Node {
                         position_type: PositionType::Absolute,
                         left: Length::points(-26.0).val(),

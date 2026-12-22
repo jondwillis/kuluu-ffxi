@@ -19,11 +19,10 @@
   {
    "family": "input",
    "scenario": "Long right drag: Target bar and highlight after the drag",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.11",
-   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (p03 pair; one observation)",
-   "reason_class": "needs-fix",
-   "reason": "After a 160-logical-pixel right drag, the reference no longer shows the Target bar or highlight; Kuluu retains both. The capture does not establish when they disappeared or whether the target identifier was cleared.",
+   "evidence": "artifacts/implement-1462-w1/ref/ (before_ref.png, clear.py); artifacts/implement-1462-w1/kuluu/ (rdrag160_held, rdrag160_released)",
+   "reason": "Both clients keep the Target bar while the right button is held and drop it at release; reference confirmed a second time 2026-12-21, Kuluu checked live at 912132f51 (target id null after release).",
    "identity": "november"
   },
   {

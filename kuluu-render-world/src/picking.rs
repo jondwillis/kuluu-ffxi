@@ -61,6 +61,7 @@ impl Plugin for PickingPlugin {
                 Update,
                 (
                     click_to_target_system,
+                    right_release_clears_target_system,
                     update_hovered_entity_system.in_set(kuluu_render_core::schedule_sets::PointerSet::Hover),
                     sync_entity_hitboxes
                         .after(kuluu_render_actors::npc_presentation_motion::NpcPresentationMotionSet::Apply)
@@ -392,6 +393,39 @@ pub enum ClickResolution {
     Ignored,
 }
 
+/// The reference drops the selected target when the right button comes up over the world, after a
+/// camera drag and after a plain click alike; the Target bar stays while the button is held
+/// (kuluu-next-lg9.11). A click made while a menu is open cancels that menu instead. An engage lock
+/// keeps its target, and so does a gesture that focus loss cancels (the pointer is reset).
+pub fn right_release_clears_target_system(
+    pointer: Res<crate::mouse::MousePointer>,
+    input_mode: Res<InputMode>,
+    scene: Res<kuluu_render_core::snapshot::SceneState>,
+    lock_on: Res<kuluu_render_core::lock_on::LockOn>,
+    mut target: ResMut<Target>,
+    mut was_dragging: Local<bool>,
+    mut was_world: Local<bool>,
+) {
+    let dragging = pointer.right && pointer.right_dragged;
+    let drag_released = std::mem::replace(&mut *was_dragging, dragging)
+        && !dragging
+        && !pointer.right
+        && pointer.cursor_pos.is_some();
+    let world = matches!(*input_mode, InputMode::World);
+    let clicked = pointer.right_clicked && world && std::mem::replace(&mut *was_world, world);
+    *was_world = world;
+    if !(drag_released || clicked) || target.id.is_none() {
+        return;
+    }
+    let engaged = matches!(
+        scene.snapshot.current_goal,
+        Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
+    );
+    if !kuluu_render_core::lock_on::suppresses_retarget(engaged, &lock_on) {
+        target.id = None;
+    }
+}
+
 /// Self identity comes from the table's self slot, not a per-entity
 /// comparison against a snapshot field.
 pub fn click_to_target_system(
@@ -503,6 +537,38 @@ mod tests {
     use bevy::camera::NormalizedRenderTarget;
     use bevy::ecs::system::RunSystemOnce;
     use bevy::picking::pointer::Location;
+
+    #[test]
+    fn a_right_release_over_the_world_clears_the_target() {
+        use crate::mouse::MousePointer;
+        let mut app = App::new();
+        app.insert_resource(MousePointer {
+            cursor_pos: Some(Vec2::ZERO),
+            ..default()
+        })
+        .init_resource::<InputMode>()
+        .init_resource::<kuluu_render_core::snapshot::SceneState>()
+        .init_resource::<kuluu_render_core::lock_on::LockOn>()
+        .insert_resource(Target { id: Some(9) })
+        .add_systems(Update, right_release_clears_target_system);
+        let set = |app: &mut App, held: bool, dragged: bool, clicked: bool| {
+            let mut pointer = app.world_mut().resource_mut::<MousePointer>();
+            (pointer.right, pointer.right_dragged, pointer.right_clicked) =
+                (held, dragged, clicked);
+            app.update();
+            app.world().resource::<Target>().id
+        };
+        assert_eq!(set(&mut app, true, false, false), Some(9), "press keeps it");
+        assert_eq!(set(&mut app, true, true, false), Some(9), "drag keeps it");
+        assert_eq!(set(&mut app, false, false, false), None, "release clears");
+        app.world_mut().resource_mut::<Target>().id = Some(4);
+        assert_eq!(set(&mut app, false, false, true), None, "click clears");
+
+        app.world_mut().resource_mut::<Target>().id = Some(5);
+        set(&mut app, true, true, false);
+        app.world_mut().resource_mut::<MousePointer>().cursor_pos = None;
+        assert_eq!(set(&mut app, false, false, false), Some(5), "focus loss");
+    }
 
     #[test]
     fn a_hit_on_a_mount_actor_selects_its_rider() {

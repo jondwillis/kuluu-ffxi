@@ -163,7 +163,10 @@ pub mod world_commands;
 pub mod zone_flash;
 
 use crate::hud::style::pt;
-use bevy::picking::{events::PointerPress, pointer::PointerButton};
+use bevy::picking::{
+    events::{PointerClick, PointerPress},
+    pointer::PointerButton,
+};
 use bevy::prelude::*;
 
 pub(crate) fn primary_pressed_rows<'a, T: Component>(
@@ -178,6 +181,26 @@ pub(crate) fn primary_pressed_rows<'a, T: Component>(
         .filter_map(|press| {
             std::iter::once(press.entity)
                 .chain(parents.iter_ancestors(press.entity))
+                .find_map(|entity| rows.get(entity).ok().map(|row| (entity, row)))
+        })
+        .filter_map(|(entity, row)| seen.insert(entity).then_some(row))
+        .collect()
+}
+
+/// Rows whose primary button press and release both landed on them. A press that drags off the
+/// row and releases elsewhere is no click, so it activates nothing.
+pub(crate) fn primary_clicked_rows<'a, T: Component>(
+    clicks: &mut MessageReader<PointerClick>,
+    rows: &'a Query<&T>,
+    parents: &Query<&ChildOf>,
+) -> Vec<&'a T> {
+    let mut seen = bevy::platform::collections::HashSet::<Entity>::default();
+    clicks
+        .read()
+        .filter(|click| click.button == PointerButton::Primary)
+        .filter_map(|click| {
+            std::iter::once(click.entity)
+                .chain(parents.iter_ancestors(click.entity))
                 .find_map(|entity| rows.get(entity).ok().map(|row| (entity, row)))
         })
         .filter_map(|(entity, row)| seen.insert(entity).then_some(row))
