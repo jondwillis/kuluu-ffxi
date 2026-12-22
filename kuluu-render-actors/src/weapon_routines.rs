@@ -39,6 +39,15 @@ pub struct HandRoutines {
 }
 
 impl HandRoutines {
+    /// Routines with no DAT behind them, for tests in crates layered above this one.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn for_test(schedulers: Vec<Scheduler>) -> Self {
+        Self {
+            schedulers,
+            assets: Arc::new(ActionAssets::default()),
+        }
+    }
+
     pub fn schedulers(&self) -> &[Scheduler] {
         &self.schedulers
     }
