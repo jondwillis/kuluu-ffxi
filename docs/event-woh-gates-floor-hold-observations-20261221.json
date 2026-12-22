@@ -1,0 +1,26 @@
+{
+ "schema": "kuluu.paired-observation/1",
+ "bead": "kuluu-next-f6s0.67.17",
+ "actor": "implement-b978-w11",
+ "date": "2026-12-21",
+ "identity": {
+  "host": "MacBookPro",
+  "reference": "pin 4cb22de (build/reference-november), baseline profile, --timing, game 30261102_0",
+  "kuluu": "workspace build on a476f8914 with the 0x59 case 5 change, --timing, baseline menu profile",
+  "server": "local ephemeral lock-server slot 1 (synthetic provider, not LSB-produced behaviour)",
+  "characters": "Surveyref (reference), Surveynat (Kuluu)"
+ },
+ "scenario": "!zone 273, 20 s settle, bare !cs 7; Enter every 4 s after 8 s",
+ "method": "Entity Render.Flags0, Status and position of indices 459 (Arciela) and 460 (Darrcuiln) read with xi.game.entity about every second through the control port, with a frame at each sample. Kuluu: key-drive model_draws and screenshots.",
+ "reference_observed": [
+  "Flags0 of index 459 is 0x40644380 from +4.3 s: bit 0x00200000 set, hide bits 0x30000 clear. Arciela is drawn from then on, in close shots and wide shots.",
+  "Flags0 of index 460 is 0x40674380 from +4.3 s (bit 0x00200000 set, hidden) and 0x40644380 from +28.4 s. Darrcuiln is drawn from then on, with bit 0x00200000 still set.",
+  "Both words lose bit 0x00200000 only at the end of the event (+51.9 s, 0x40c54000)."
+ ],
+ "event_code": "The zone 273 event DAT (ROM9/5/70.DAT) runs 59 05 <actor> 01 on the event actors at the start of event 7 and writes no 0 for Darrcuiln.",
+ "conclusion": "Opcode 0x59 case 5 does not hide a model. Its bit is the +0x120 bit 0x200000 that opcode 0x33 writes on the event entity, the floor-snap hold (docs/remote-actor-grounding-observations.md rule 5). The earlier Mog House reading of it as a model hold (docs/event-mog-house-first-talk-observations.json step1_model_hold) is superseded.",
+ "kuluu_before": "a476f8914: both actors were held undrawn by the model hold; the camera cut to empty shots.",
+ "kuluu_after": "Arciela and Darrcuiln are drawn in the same shots and in the same order as the reference. Darrcuiln appears after the 0x4E show, as in the reference.",
+ "artifacts": "artifacts/implement-b978-w11/ (ref7-*.png, ref7-entities.json, ku7-*.png, ku7-queries.json, refsheet.png, kusheet.png)",
+ "not_compared": "The own character's pose after the event (kuluu-next-f6s0.67.23). Exact shot timing: the two runs sent !cs by different routes."
+}

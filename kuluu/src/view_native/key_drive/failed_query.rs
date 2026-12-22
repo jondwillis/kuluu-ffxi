@@ -2,9 +2,9 @@
 
 use super::{
     chat_log, chat_sources_response, clock_hold, config, distortion_draws, effect_draws, entities,
-    event_state, fog_range, menu_stack, model_draws, particle_census, recasts, routine_clock,
-    screen_colour, sun_screen, transport_pose, unity_info, world_input_response, zone_lod,
-    StateQuery,
+    event_actors, event_state, fog_range, menu_stack, model_draws, particle_census, recasts,
+    routine_clock, screen_colour, sun_screen, transport_pose, unity_info, world_input_response,
+    zone_lod, StateQuery,
 };
 
 pub(super) fn response(query: StateQuery, status: &str) -> serde_json::Value {
@@ -19,6 +19,7 @@ pub(super) fn response(query: StateQuery, status: &str) -> serde_json::Value {
         StateQuery::EffectDraws => effect_draws::response(None, None),
         StateQuery::SunScreen => sun_screen::response(None, None),
         StateQuery::ClockHold => clock_hold::response(None),
+        StateQuery::EventActors => event_actors::unavailable(),
         StateQuery::RoutineClock => routine_clock::response(None),
         StateQuery::ModelDraws => model_draws::unavailable(),
         StateQuery::TransportPose => transport_pose::unavailable(),

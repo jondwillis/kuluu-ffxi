@@ -24,8 +24,8 @@ Both sides map into one schema, so one path reads the same on each:
             up: reference, loaded slots; Kuluu, the rendered Transform of each entity with a mesh
             (model_draws query), indexed by the low 12 bits of its id
   event_actors [{"index", "server_id", "name_colour", "name_colour_default", "motion_tag", "field_20c",
-            "drawn", "link_index"}]  reference, loaded slots: the fields event opcode 0xAE subs 1-8 write;
-            Kuluu rows carry its server id and "not_modelled" in every 0xAE field
+            "drawn", "link_index"}]  the fields event opcode 0xAE subs 1-8 write: reference, loaded slots;
+            Kuluu, every entity (key-drive event_actors), or "not_modelled" from a client without that query
   clock_hold {"active", "override_ticks", "hour", "minute"}  held scene clock; override_ticks is 1/60 Vana-second
             since midnight, -1 when the clock runs; Kuluu adds "origin" (cutscene, debug_row, ...)
   recasts   {"spells": [{"id","remaining_seconds"}], "abilities": [...]}  running timers, sorted by id
@@ -784,18 +784,26 @@ EVENT_AE_FIELDS = ("name_colour", "name_colour_default", "motion_tag", "field_20
 
 
 def kuluu_event_actors(query):
-    """One row per Kuluu entity with its server id and not_modelled in every event 0xAE field.
+    """One row per Kuluu entity from the key-drive event_actors query.
 
-    The Kuluu event VM steps over opcode 0xAE subs 1 to 8 by width and keeps none of their state.
+    A client without that query leaves every 0xAE field not_modelled.
     """
+    reply = query("event_actors")
+    if reply.get("status") != "ok":
+        rows = []
+        for e in kuluu_entities(query):
+            eid = e.get("id")
+            known = isinstance(eid, int) and not isinstance(eid, bool)
+            row = {"index": eid & TARGET_INDEX_MASK if known else None, "server_id": eid if known else None}
+            row.update({field: NOT_MODELLED for field in EVENT_AE_FIELDS})
+            rows.append(row)
+        return sorted(rows, key=lambda r: (r["index"] is None, r["index"] or 0))
     rows = []
-    for e in kuluu_entities(query):
-        eid = e.get("id")
-        known = isinstance(eid, int) and not isinstance(eid, bool)
-        row = {"index": eid & TARGET_INDEX_MASK if known else None, "server_id": eid if known else None}
-        row.update({field: NOT_MODELLED for field in EVENT_AE_FIELDS})
+    for a in reply.get("actors", []):
+        row = {"index": a.get("index"), "server_id": a.get("id")}
+        row.update({field: a.get(field) for field in EVENT_AE_FIELDS})
         rows.append(row)
-    return sorted(rows, key=lambda r: (r["index"] is None, r["index"] or 0))
+    return sorted(rows, key=lambda r: r["index"])
 
 
 KULUU_READERS = {"unity_info": kuluu_unity_info, "entities": kuluu_entities, "chat": kuluu_chat, "config": kuluu_config,

@@ -21,8 +21,8 @@ use ffxi_dat::event_dat::EventBlock;
 
 use crate::cancel_enable::CancelEnable;
 use crate::cue::{
-    dat_id_helper, event_motion_dat_id, scheduler_twin_base, tpc_motion_packages, ActorLookup,
-    EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, EMOTE_ANIMATION_KEY,
+    dat_id_helper, event_motion_dat_id, scheduler_twin_base, tpc_motion_packages, ActorFieldChange,
+    ActorLookup, EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, EMOTE_ANIMATION_KEY,
     LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE, MAGIC_DAT_ID_BASE, MAGIC_ROUTINE_TAG, MUSIC_VOLUME_MAX,
     NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE, SCHEDULER_DURATION_FROM_DAT, STATUS_EVENT_CHOCOBO,
     STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_OPEN, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE,
@@ -652,9 +652,8 @@ const WIND_WIDTH_OFS: usize = 3;
 // (docs/cs955-amaura-speed-source-20261221.json).
 const ACTOR_SPEED_TARGET_OFS: usize = 2;
 const ACTOR_SPEED_VALUE_OFS: usize = 6;
-const MODEL_HOLD_TARGET_OFS: usize = 2; // 0x0059 case 5
-const MODEL_HOLD_FLAG_OFS: usize = 6;
-const MODEL_HOLD_FLAG_MASK: u8 = 1;
+const SNAP_HOLD_TARGET_OFS: usize = 2; // 0x0059 case 5
+const SNAP_HOLD_VALUE_OFS: usize = 6;
 const MUSICVOLUME_LEVEL_OFS: usize = 1; // 0x005D
 const MUSICVOLUME_FADE_OFS: usize = 3;
 // 0x005C: the low band (0x00-0x07) is 4 bytes, the 0x80-0x87 and 0xA0/0xA1
@@ -671,9 +670,21 @@ const STOP_CLOCK_WEATHER_OFS: usize = 3;
 /// `OP_STOP_CLOCK`'s "no change" sentinel for either operand.
 const STOP_CLOCK_NO_CHANGE: i32 = 255;
 /// 0xAE sub 0: the weather number is work operand +2 and the fade, in
-/// Vana'diel seconds, work operand +4. The other 0xAE subs keep their
-/// width-only step.
+/// Vana'diel seconds, work operand +4. Subs 1 to 8 name an actor by the 32-bit operand at +2;
+/// subs 1 and 3 read a work operand at +6, sub 5 a second actor and sub 7 a raw word there.
 const EVENT_WEATHER_SUB: u8 = 0;
+const AE_NAME_COLOUR_SUB: u8 = 1;
+const AE_NAME_COLOUR_RESET_SUB: u8 = 2;
+const AE_MOTION_TAG_SUB: u8 = 3;
+const AE_MOTION_TAG_RESET_SUB: u8 = 4;
+const AE_FOLLOW_SUB: u8 = 5;
+const AE_UNFOLLOW_SUB: u8 = 6;
+const AE_WORD_20C_SUB: u8 = 7;
+const AE_WORD_20C_CLEAR_SUB: u8 = 8;
+const AE_ACTOR_OFS: usize = 2;
+const AE_VALUE_OFS: usize = 6;
+/// The motion tags sub 3 picks by operand; larger operands write nothing.
+const AE_MOTION_TAGS: [FourCc; 2] = [*b"mou4", *b"kut4"];
 const EVENT_WEATHER_NUMBER_OFS: usize = 2;
 const EVENT_WEATHER_FADE_OFS: usize = 4;
 /// 0x81 names its target at +2 and takes the byte at +1 (zero holds the
@@ -4175,6 +4186,12 @@ impl EventVm {
                     });
                     self.advance(op);
                 }
+                OP_EVENT_WEATHER_FAMILY => {
+                    if let Some(cue) = self.actor_field_cue() {
+                        self.cues.push(cue);
+                    }
+                    self.advance(op);
+                }
                 OP_ACTOR_BLINK => {
                     self.cues.push(EventCue::ActorFlag {
                         target: ActorLookup(self.eventgetcode2(ACTOR_BLINK_TARGET_OFS)),
@@ -4691,13 +4708,14 @@ impl EventVm {
                             let speed = self.getworkofs(ACTOR_SPEED_VALUE_OFS, 0);
                             self.set_actor_movement_speed(target, speed);
                         }
-                        // 0x59 case 5: the +6 flag byte sets or clears the
-                        // model hold of the actor at +2.
+                        // 0x59 case 5: the +6 flag byte sets or clears the floor-snap hold
+                        // of the actor at +2, the bit 0x33 writes on the event entity
+                        // (docs/event-woh-gates-floor-hold-observations-20261221.json).
                         (OP_ENTITYSPEED, 0x05) => {
-                            self.cues.push(EventCue::ActorModelHidden {
-                                target: ActorLookup(self.eventgetcode2(MODEL_HOLD_TARGET_OFS)),
-                                hidden: self.byte_at(MODEL_HOLD_FLAG_OFS) & MODEL_HOLD_FLAG_MASK
-                                    != 0,
+                            self.cues.push(EventCue::ActorFlag {
+                                target: ActorLookup(self.eventgetcode2(SNAP_HOLD_TARGET_OFS)),
+                                flag: EventActorFlag::FloorSnapHold,
+                                set: self.byte_at(SNAP_HOLD_VALUE_OFS) & 1 != 0,
                             });
                         }
                         (OP_MOVE, 0x01) => {
@@ -4808,6 +4826,34 @@ impl EventVm {
         self.resolve_hold_actor(ActorLookup(lookup))
             .target_index()
             .unwrap_or(self.speaker_index)
+    }
+
+    /// The cue of a 0xAE sub 1 to 8 at the program counter, or `None` for a sub that writes
+    /// nothing. The reference writes only while the slot of the +2 operand holds that actor, so
+    /// the host drops a cue that names no live actor.
+    fn actor_field_cue(&self) -> Option<EventCue> {
+        let mut actor = ActorLookup(self.eventgetcode2(AE_ACTOR_OFS));
+        let change = match self.byte_at(1) {
+            AE_NAME_COLOUR_SUB => {
+                ActorFieldChange::NameColour(self.getworkofs(AE_VALUE_OFS, 0) as u16)
+            }
+            AE_NAME_COLOUR_RESET_SUB => ActorFieldChange::ResetNameColour,
+            AE_MOTION_TAG_SUB => {
+                let choice = usize::try_from(self.getworkofs(AE_VALUE_OFS, 0)).ok()?;
+                ActorFieldChange::MotionTag(*AE_MOTION_TAGS.get(choice)?)
+            }
+            AE_MOTION_TAG_RESET_SUB => ActorFieldChange::MotionTag(AE_MOTION_TAGS[0]),
+            AE_FOLLOW_SUB => {
+                let leader = actor;
+                actor = ActorLookup(self.eventgetcode2(AE_VALUE_OFS));
+                ActorFieldChange::Follow(leader)
+            }
+            AE_UNFOLLOW_SUB => ActorFieldChange::Unfollow,
+            AE_WORD_20C_SUB => ActorFieldChange::Word20c(self.eventgetcode2(AE_VALUE_OFS)),
+            AE_WORD_20C_CLEAR_SUB => ActorFieldChange::Word20c(0),
+            _ => return None,
+        };
+        Some(EventCue::ActorEventField { actor, change })
     }
 
     /// The four ASCII operand bytes at `ExecPointer + index`, in file order —
@@ -9146,21 +9192,88 @@ mod tests {
         }
     }
 
-    /// 0x59 case 5 holds or releases the model of the actor at +2. Event 30023
-    /// holds the second Mog House Moogle through its black raindrop shot, then
-    /// releases it before the next shot.
+    /// 0x59 case 5 sets or clears the floor-snap hold of the actor at +2. Woh Gates event 7 sets it
+    /// on Arciela and Darrcuiln and the reference draws both while it holds.
     #[test]
-    fn model_hold_case_emits_both_directions() {
-        for (flag, hidden) in [(1u8, true), (0, false)] {
+    fn actor_floor_hold_case_sets_and_clears_the_snap_hold() {
+        for (value, set) in [(1u8, true), (0, false)] {
             let mut operands = vec![0x05];
             operands.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
-            operands.push(flag);
+            operands.push(value);
             assert_eq!(
                 cues_of(OP_ENTITYSPEED, &operands, vec![]),
-                [EventCue::ActorModelHidden {
+                [EventCue::ActorFlag {
                     target: ActorLookup(NPC_SERVER_ID),
-                    hidden,
+                    flag: EventActorFlag::FloorSnapHold,
+                    set,
                 }]
+            );
+        }
+    }
+
+    #[test]
+    fn actor_event_field_subs_emit_their_cues_and_advance_by_reference_width() {
+        const LEADER: u32 = NPC_SERVER_ID + 1;
+        let actor = ActorLookup(NPC_SERVER_ID);
+        let id = NPC_SERVER_ID.to_le_bytes();
+        let ops = |sub: u8, tail: &[u8]| [&[sub][..], &id, tail].concat();
+        let field = |actor, change| vec![EventCue::ActorEventField { actor, change }];
+        let cases = [
+            (
+                1,
+                ops(1, &REF0),
+                vec![5],
+                field(actor, ActorFieldChange::NameColour(5)),
+            ),
+            (
+                2,
+                ops(2, &REF0),
+                vec![5],
+                field(actor, ActorFieldChange::ResetNameColour),
+            ),
+            (
+                3,
+                ops(3, &REF0),
+                vec![1],
+                field(actor, ActorFieldChange::MotionTag(*b"kut4")),
+            ),
+            (3, ops(3, &REF0), vec![2], vec![]),
+            (
+                4,
+                ops(4, &REF0),
+                vec![1],
+                field(actor, ActorFieldChange::MotionTag(*b"mou4")),
+            ),
+            (
+                5,
+                ops(5, &LEADER.to_le_bytes()),
+                vec![],
+                field(ActorLookup(LEADER), ActorFieldChange::Follow(actor)),
+            ),
+            (
+                6,
+                ops(6, &[]),
+                vec![],
+                field(actor, ActorFieldChange::Unfollow),
+            ),
+            (
+                7,
+                ops(7, &0x8000_0001u32.to_le_bytes()),
+                vec![],
+                field(actor, ActorFieldChange::Word20c(0x8000_0001)),
+            ),
+            (
+                8,
+                ops(8, &[]),
+                vec![],
+                field(actor, ActorFieldChange::Word20c(0)),
+            ),
+        ];
+        for (sub, operands, refs, expected) in cases {
+            assert_eq!(
+                cues_of(OP_EVENT_WEATHER_FAMILY, &operands, refs),
+                expected,
+                "sub {sub}"
             );
         }
     }
