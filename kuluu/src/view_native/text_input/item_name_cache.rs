@@ -260,7 +260,8 @@ mod tests {
 
     #[test]
     fn a_received_line_offers_its_phrases_without_delimiters() {
-        let found: Vec<String> = phrase_texts("Bob : {Bronze Sword} ok").collect();
-        assert_eq!(found, ["Bronze Sword"]);
+        let line = format!("Bob : {{typed}} {PHRASE_OPEN}Bronze Sword{PHRASE_CLOSE} ok");
+        let found: Vec<String> = phrase_texts(&line).collect();
+        assert_eq!(found, ["Bronze Sword"], "typed braces are plain text");
     }
 }

@@ -97,6 +97,11 @@ pub(super) async fn pbx_result(
                     },
                 });
             }
+            for refusal in &out.refusals {
+                let _ = event_tx.send(AgentEvent::ChatLine {
+                    line: ctx.sysmes_resolver.delivery_refusal(*refusal),
+                });
+            }
             for parcel in &out.parcel_lines {
                 let lines = ctx.sysmes_resolver.parcel_line(parcel).unwrap_or_else(|| {
                     vec![ChatLine::plain(

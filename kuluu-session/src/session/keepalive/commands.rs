@@ -214,6 +214,37 @@ impl Keepalive<'_> {
     }
 
     /// Battle actions, emotes and dice.
+    /// Sends one /jump or /sitchair sub-packet and advances the sequence.
+    async fn send_chair_or_jump(&mut self, cmd: &AgentCommand) {
+        let (payload, what) = match *cmd {
+            AgentCommand::Jump => {
+                let act_index = self.ctx.self_act_index.unwrap_or(0);
+                let payload = build_subpacket_jump(self.sub_seq, self.self_char_id, act_index);
+                (payload, "jump")
+            }
+            AgentCommand::SitChair { mode, chair } => (
+                build_subpacket_sitchair(self.sub_seq, mode, chair),
+                "sitchair",
+            ),
+            _ => return,
+        };
+        self.sub_seq = self.sub_seq.wrapping_add(1);
+        if let Err(e) = self
+            .map
+            .send_encrypted(
+                &payload,
+                datagram_header_id(self.sub_seq),
+                self.server_last_seq,
+            )
+            .await
+        {
+            tracing::warn!(error = %e, "{what} send failed");
+            let _ = self.event_tx.send(AgentEvent::Error {
+                message: format!("{what} send: {e}"),
+            });
+        }
+    }
+
     pub(super) async fn action_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
         match cmd {
             AgentCommand::Action {
@@ -486,6 +517,9 @@ impl Keepalive<'_> {
                         message: format!("volunteer send: {e}"),
                     });
                 }
+            }
+            AgentCommand::Jump | AgentCommand::SitChair { .. } => {
+                self.send_chair_or_jump(&cmd).await;
             }
             AgentCommand::RollDice => {
                 let payload = build_subpacket_dice(self.sub_seq);

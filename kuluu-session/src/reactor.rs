@@ -201,6 +201,10 @@ const ENGAGE_ACCEPT_TIMEOUT: Duration = Duration::from_secs(2);
 /// the player, as the screen's fade to black nears full black.
 pub const ZONE_LINE_REQUEST_DELAY: Duration = Duration::from_millis(1200);
 
+/// The wait between a stand-up `/sitchair` and its mode 2 request. The reference sent it
+/// 3.7 to 4.1 s after the line (docs/action-shorthand-observations.json).
+const CHAIR_OFF_DELAY: Duration = Duration::from_millis(3800);
+
 const FIELD_BAG_CONTAINERS: [u8; 4] = [0, 5, 6, 7];
 
 #[derive(Debug, Default)]
@@ -291,6 +295,9 @@ pub struct Reactor {
     /// `ENGAGE_ACCEPT_TIMEOUT`.
     engage_wait: Duration,
 
+    /// The time left until a chair ends with a mode 2 request.
+    chair_off: Option<Duration>,
+
     fishing: FishingMachine,
     fishing_phase_pub: Option<u8>,
     fishing_pending: Vec<AgentCommand>,
@@ -327,6 +334,7 @@ impl Reactor {
             target_locked: automates_player_input,
             follow_leader_seen: false,
             engage_wait: Duration::ZERO,
+            chair_off: None,
             fishing: FishingMachine::new(automates_player_input),
             fishing_phase_pub: None,
             fishing_pending: Vec::new(),
@@ -853,6 +861,14 @@ impl Reactor {
                     CommandRouting::forward(cmd)
                 }
             }
+            AgentCommand::SitChair { mode: 0, .. } => {
+                // Seated: the reference sends the toggle again and ends the chair with a
+                // mode 2 request about 3.8 s later (docs/action-shorthand-observations.json).
+                self.chair_off =
+                    ffxi_proto::decode::animation::chair_index(self.state.self_server_status)
+                        .map(|_| CHAIR_OFF_DELAY);
+                CommandRouting::forward(cmd)
+            }
             AgentCommand::Snapshot => {
                 let summary = crate::scene::SceneSummary::from_state(&self.state);
                 CommandRouting {
@@ -893,8 +909,24 @@ impl Reactor {
             out
         };
         out.commands.extend(request);
+        out.commands.extend(self.advance_chair_off(elapsed));
         self.tick_fishing(&mut out, elapsed);
         out
+    }
+
+    /// The mode 2 request that ends a chair, once its wait is over.
+    fn advance_chair_off(&mut self, elapsed: Duration) -> Option<AgentCommand> {
+        let left = self.chair_off?;
+        match left.checked_sub(elapsed).filter(|left| !left.is_zero()) {
+            Some(left) => {
+                self.chair_off = Some(left);
+                None
+            }
+            None => {
+                self.chair_off = None;
+                Some(AgentCommand::SitChair { mode: 2, chair: 0 })
+            }
+        }
     }
 
     /// Advance the fishing mini-game machine and fold its outputs into this tick.
@@ -958,6 +990,7 @@ impl Reactor {
     fn revoke_session_bound_work(&mut self) -> Vec<AgentEvent> {
         self.reactor_override = None;
         self.zoneline_request = None;
+        self.chair_off = None;
         self.fishing.abort();
         self.fishing_pending.clear();
         let (_, events) = self.translate_fishing(Vec::new());

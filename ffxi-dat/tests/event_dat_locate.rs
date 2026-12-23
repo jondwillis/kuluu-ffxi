@@ -152,3 +152,21 @@ fn mog_garden_event_2047_has_ninety_participants_ending_at_142() {
     assert_eq!(actors[0], ffxi_dat::event_dat::ZONE_PLAYER_ACTOR);
     assert_eq!(actors.last().map(|a| a & 0x3FF), Some(142));
 }
+
+/// Table ids above the zone ids: the shared tables and the instance tables, with
+/// the file ids docs/ui-quad-zone-string-resolver-static-research-20261202.md lists.
+#[test]
+fn table_ids_from_1000_up_resolve_to_event_dats_that_parse() {
+    const PINNED: &[(u16, u32)] = &[(1000, 57881), (1001, 57882), (2000, 67611), (2032, 67643)];
+    for &(table, file_id) in PINNED {
+        assert_eq!(event_dat_file_id(table), file_id, "table {table}");
+    }
+    let Some(root) = install() else { return };
+    for &(table, file_id) in PINNED {
+        let location = root
+            .resolve(file_id)
+            .unwrap_or_else(|e| panic!("table {table}: {e}"));
+        let bytes = std::fs::read(location.path_under(&root)).expect("read event DAT");
+        EventDat::parse(&bytes).unwrap_or_else(|e| panic!("table {table}: {e}"));
+    }
+}

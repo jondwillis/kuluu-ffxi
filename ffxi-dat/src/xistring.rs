@@ -31,6 +31,10 @@ pub mod refusal_text {
     /// `You must specify the correct materials.`: OK on an empty synthesis
     /// grid (docs/synthesis-observations.md).
     pub const NO_SYNTHESIS_MATERIALS: usize = 98;
+    /// `Recipient's delivery box is full.`: the line a refused Delivery Box
+    /// Send prints (docs/craft-commerce-paired-observations-20261128.json,
+    /// case delivery-cap).
+    pub const RECIPIENT_DELIVERY_BOX_FULL: usize = 134;
     /// The ending dialog's text, with its line breaks: `There was no input
     /// within set time, so the program automatically disconnected itself from
     /// the game server. Now ending FINAL FANTASY XI and returning to

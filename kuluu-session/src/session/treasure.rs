@@ -237,7 +237,7 @@ impl SysMesResolver {
         params.b_numbers[1] = i64::from(quantity);
         params.e_numbers[0] = i64::from(item_id);
         params.e_numbers[1] = i64::from(quantity);
-        let line = self.table()?.message(92, &params)?;
+        let line = self.table()?.message(sysmes::bazaar::SALE, &params)?;
         let lines = chat_lines(&line);
         (!lines.is_empty()).then_some(lines)
     }
@@ -262,6 +262,29 @@ impl SysMesResolver {
         let line = self.table()?.message(message, &params)?;
         let lines = chat_lines(&line);
         (!lines.is_empty()).then_some(lines)
+    }
+
+    /// The line a Delivery Box refusal prints, from the install's client
+    /// strings.
+    pub(super) fn delivery_refusal(
+        &mut self,
+        refusal: crate::delivery_box::DeliveryRefusal,
+    ) -> ChatLine {
+        use ffxi_dat::xistring::{XiStringTable, FORMAT_TEXT_CLIENTS, REFUSAL_TEXT_FILE_ID};
+        let text = self
+            .root
+            .as_deref()
+            .filter(|root| FORMAT_TEXT_CLIENTS.contains(&root.profile().name()))
+            .and_then(|root| XiStringTable::open(root, REFUSAL_TEXT_FILE_ID))
+            .and_then(|table| table.text(refusal.table_entry()))
+            .unwrap_or_else(|| refusal.fallback_text().to_string());
+        ChatLine::plain(
+            ChatChannel::GameMessage {
+                log_mode: Some(crate::delivery_box::REFUSAL_LOG_MODE),
+            },
+            "",
+            text,
+        )
     }
 
     /// The line a taken or returned Receive-box parcel prints, such as "You

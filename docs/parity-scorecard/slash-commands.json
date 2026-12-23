@@ -303,21 +303,21 @@
   {
    "family": "slash-commands",
    "scenario": "/sitchair with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.11.1",
-   "evidence": "docs/slash-command-november-followup-observations.json",
+   "evidence": "artifacts/implement-b978-w38/sit/sitchair-ref-own-vs-kuluu-observer.png; artifacts/implement-b978-w38/sit/sitchair-ref-observer-vs-kuluu-own.png; artifacts/implement-b978-w38/sit/sitchair-rise-kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "Standing, the reference entered the chair pose and a second command returned it to standing. While healing it printed the refusal without sending a chair request. Kuluu reported the command as unsupported.",
+   "reason": "2026-12-22 paired (Hume): Kuluu and the reference seat the actor on the same chair prop, lower the camera look point, hide the own nameplate, and a second command stands up. No chat line. Refusal while healing is covered by a unit test. Sit and rise timing not measured.",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/jump with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.11.1",
-   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A1 A2 A3",
+   "evidence": "artifacts/implement-b978-w38/sit/jump-reference-own.png; artifacts/implement-b978-w38/sit/jump-kuluu-own.png; artifacts/implement-b978-w38/sit/jump-reference-seen-by-kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "2026-12-02 w46: reference jumps in own view (Elvaan, Mithra). Kuluu prints '/jump: not supported yet' and shows no motion for a jumping reference performer.",
+   "reason": "2026-12-22 paired (Hume): own jumps show the same crouch and hop in both clients, and Kuluu draws the jump of a reference performer. No chat line. Seated refusal text matches. Jump duration not measured; other races and the engaged variant not checked.",
    "identity": "november"
   },
   {

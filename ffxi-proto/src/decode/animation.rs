@@ -19,6 +19,17 @@ pub const SYNTH: u8 = 44;
 
 pub const SIT: u8 = 47;
 
+/// The first and last byte of the chair run (`/sitchair`): chair 0 to chair 20.
+pub const SITCHAIR_FIRST: u8 = 63;
+pub const SITCHAIR_LAST: u8 = 83;
+
+/// The chair number of a seated animation byte, or `None` off the chair run.
+pub fn chair_index(animation: u8) -> Option<u8> {
+    (SITCHAIR_FIRST..=SITCHAIR_LAST)
+        .contains(&animation)
+        .then(|| animation - SITCHAIR_FIRST)
+}
+
 /// A ranged attack in flight (`enum ANIMATIONTYPE`, vendor/server/data/enums/animation.yaml `ranged`).
 pub const RANGED: u8 = 48;
 
