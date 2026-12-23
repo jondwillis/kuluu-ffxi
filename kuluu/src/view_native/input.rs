@@ -1543,14 +1543,15 @@ pub fn dispatch_movement_system(
             .is_some_and(|hold| hold.holds_player());
     let snapshot_driven =
         snapshot_drives_movement(state.snapshot.current_goal.as_ref()) || dialog_driven;
+    // While an event holds the player, its drawn pose stands in for the player's own
+    // position. The two can be any distance apart.
+    let self_pos = if dialog_driven {
+        state.snapshot.drawn_self_pos()
+    } else {
+        state.snapshot.self_pos
+    };
     if snapshot_driven || prediction.snapshot_driven {
-        // The event draws the player only while it holds it.
-        let pose = if dialog_driven {
-            state.snapshot.drawn_self_pos()
-        } else {
-            state.snapshot.self_pos
-        };
-        let target = Vec3::new(pose.pos.x, pose.pos.y, pose.pos.z);
+        let target = Vec3::new(self_pos.pos.x, self_pos.pos.y, self_pos.pos.z);
         if dialog_driven && prediction.initialized {
             let current = prediction.pos;
             let walk = prediction
@@ -2152,7 +2153,6 @@ pub fn dispatch_movement_system(
     if !steer_in_chase || ((ps != 0.0 || camera_panning) && qe == 0.0) {
         locals.steer_latch = None;
     }
-    let self_pos = state.snapshot.self_pos;
 
     let mounted = state.snapshot.self_mount.is_some();
     let run_yps = move_speed_yps(self_pos.speed, mounted);
@@ -4280,6 +4280,52 @@ mod tests {
             .resource::<LocalPlayerPrediction>()
             .dialog_walk
             .is_none());
+        assert!(commands.try_recv().is_err());
+    }
+
+    /// The event draws the player far from its own position, which stays where the
+    /// event began (docs/event-player-end-position-implement-b978-w36-20261223.json).
+    #[test]
+    fn an_event_walk_draws_the_player_beyond_the_resync_distance() {
+        const STEP: f32 = 0.5;
+        const STEPS: usize = 30;
+        let (mut app, mut commands) = movement_app();
+        app.update();
+        app.world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = true;
+        let own = app.world().resource::<SceneState>().snapshot.self_pos;
+        for step in 1..=STEPS {
+            let mut drawn = own;
+            drawn.pos.x += STEP * step as f32;
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .self_drawn_pos = Some(drawn);
+            app.world_mut()
+                .resource_mut::<Time<Fixed>>()
+                .advance_by(kuluu_session::session::SESSION_TICK_PERIOD);
+            app.world_mut().run_schedule(Update);
+            let shown = app.world().resource::<LocalPlayerPrediction>().pos.x;
+            assert!(
+                (shown - drawn.pos.x).abs() < STEP,
+                "step {step}: drawn at {}, shown at {shown}",
+                drawn.pos.x
+            );
+        }
+        app.world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = false;
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_drawn_pos = None;
+        app.world_mut().run_schedule(Update);
+        assert_eq!(
+            app.world().resource::<LocalPlayerPrediction>().pos.x,
+            own.pos.x,
+            "the player is drawn at its own position after the event"
+        );
         assert!(commands.try_recv().is_err());
     }
 
