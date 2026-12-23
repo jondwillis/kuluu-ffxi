@@ -9315,8 +9315,8 @@
    "identity": "november",
    "scenario": "Monster family sinr Shinryu (model 2367) (group 581): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-motion-and-shadow-measurements-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/death",
-   "reason": "The green body sheen matches (kuluu-next-w7r7.146). Five paired deaths at identical cameras: the violet flash is 0.97 of the reference, inside the spread between repeats of one client (kuluu-next-w7r7.46). The Kuluu plate ends with the entity at 19.2 s. Kuluu keeps the dead mob's ground shadow from the body hide to about 17.7 s; the reference does not (kuluu-next-w7r7.150).",
+   "evidence": "docs/monster-motion-and-shadow-measurements-implement-1462-w69-20261222.json; docs/shadow-and-swing-order-fixes-paired-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/death; artifacts/implement-1462-w69/fixed/death",
+   "reason": "The green body sheen matches (kuluu-next-w7r7.146). The corpse ground shadow now leaves with the body on both clients (kuluu-next-w7r7.150). The violet flash is 0.97 of the reference over five paired deaths, inside the spread between repeats of one client (kuluu-next-w7r7.46). Nameplate (kuluu-next-w7r7.18) not re-checked.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.18",

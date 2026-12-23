@@ -10696,21 +10696,19 @@
   {
    "family": "world-render",
    "scenario": "Player-race look with two katanas: which standing swing routine (ati4 or ati5) each swing plays (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Out of phase from swing 1: the reference takes the DAT order (ati5 first), Kuluu player-race actors sort by digit.",
+   "status": "matched",
+   "reason": "Paired on the w69 build: 14 of 14 swings play the same clip, starting ati5. Unarmed also matches, 9 of 9.",
    "bead": "kuluu-next-w7r7.148",
-   "evidence": "docs/monster-motion-and-shadow-measurements-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/swings",
+   "evidence": "docs/shadow-and-swing-order-fixes-paired-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/swings/fixed",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Al'Taieu: ground shadows of actors on the green floor (terrain type 8)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no shadow of any form on terrain type 8 or 9 in zone 33; Kuluu draws the silhouette and the blob.",
+   "status": "matched",
+   "reason": "Paired on the w69 build: no shadow on either client on the green floor; the platform and West Ronfaure still draw it on both. Terrain type 9 not visited.",
    "bead": "kuluu-next-fk50.178",
-   "evidence": "docs/monster-motion-and-shadow-measurements-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/shadow",
+   "evidence": "docs/shadow-and-swing-order-fixes-paired-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/fixed/shadow",
    "identity": "november"
   }
  ]

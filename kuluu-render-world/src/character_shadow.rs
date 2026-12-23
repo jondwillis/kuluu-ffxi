@@ -30,8 +30,10 @@ use bevy::render::render_resource::{
 };
 use bevy::shader::ShaderRef;
 
+use ffxi_dat::mzb::TerrainType;
 use kuluu_render_actors::actor_visibility::ActorVisibility;
 use kuluu_render_actors::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot};
+use kuluu_render_actors::routine_colour::RoutineActorColour;
 use kuluu_render_actors::scene::{box_corners, BakedActor, ShadowCaster};
 use kuluu_render_core::components::{IsSelf, WorldEntity};
 use kuluu_render_gfx::dat_mzb::{GroundLightingMemo, MzbCollisionGeometry};
@@ -368,6 +370,36 @@ fn write_shown_once(
     data.write_shown(meshes, handle)
 }
 
+/// Al'Taieu, where an actor on a water-type floor casts no ground shadow of any kind
+/// (docs/monster-motion-and-shadow-measurements-implement-1462-w69-20261222.json).
+const AL_TAIEU_ZONE: u16 = 33;
+
+/// Where the floor query under an actor starts above the feet, and how far down it reaches.
+const SHADOW_FLOOR_PROBE_UP: f32 = 0.51;
+const SHADOW_FLOOR_PROBE_REACH: f32 = 10.0;
+
+/// Whether the floor under an actor takes its shadow away.
+fn floor_casts_no_shadow(zone: Option<u16>, terrain: Option<TerrainType>) -> bool {
+    zone == Some(AL_TAIEU_ZONE)
+        && matches!(
+            terrain,
+            Some(TerrainType::ShallowWater | TerrainType::DeepWater)
+        )
+}
+
+/// The opacity below which a routine colour starts to thin the shadow.
+const SHADOW_FULL_ALPHA: f32 = 0.8;
+
+/// The smallest share of the gray that still draws: one step of the reference's alpha byte.
+const SHADOW_MIN_GAIN: f32 = 1.0 / 128.0;
+
+/// The share of its full gray a shadow keeps while a routine colour holds the body at `alpha`:
+/// all of it down to 0.8, then in proportion, and nothing at 0. A death routine hides the body
+/// this way, and the shadow leaves with it. Invisible does not come through here.
+fn routine_shadow_gain(alpha: f32) -> f32 {
+    (alpha / SHADOW_FULL_ALPHA).clamp(0.0, 1.0)
+}
+
 /// Lays the collision triangles around `feet` into `out`, as `DrawTerrainShadow` and
 /// `DrawProjectedTextureShadow` do: down-facing triangles and triangles with every vertex
 /// beyond the gray falloff are skipped; `uv_of` maps a vertex's offset from the feet.
@@ -375,6 +407,7 @@ fn push_terrain_triangles(
     geom: &MzbCollisionGeometry,
     feet: Vec3,
     half_span: f32,
+    gain: f32,
     uv_of: impl Fn(Vec3) -> Vec2,
     out: &mut ShadowMeshData,
 ) {
@@ -389,15 +422,15 @@ fn push_terrain_triangles(
             return;
         }
         for (v, g) in tri.into_iter().zip(gray) {
-            out.push(v, uv_of(v - feet), g);
+            out.push(v, uv_of(v - feet), g * gain);
         }
     });
 }
 
 /// `DrawSystemShadow`: the blob as one quad at the feet, `±span` wide, gray 0x60.
-fn push_flat_quad(feet: Vec3, span: f32, out: &mut ShadowMeshData) {
+fn push_flat_quad(feet: Vec3, span: f32, gain: f32, out: &mut ShadowMeshData) {
     const LIFT: f32 = 0.001;
-    let gray = GRAY_AT_FEET / 255.0;
+    let gray = gain * GRAY_AT_FEET / 255.0;
     let corner = |sx: f32, sz: f32| feet + Vec3::new(sx * span, LIFT, sz * span);
     let quad = [
         (corner(-1.0, 1.0), Vec2::new(0.0, 0.0)),
@@ -718,6 +751,7 @@ fn update_character_shadows(
             Option<&ShadowCaster>,
             Option<&FfxiRenderRoot>,
             Option<&WorldEntity>,
+            Option<&RoutineActorColour>,
         ),
         Or<(DrawnActor, With<RosterShadow>)>,
     >,
@@ -806,6 +840,7 @@ fn update_character_shadows(
         caster,
         root,
         world_entity,
+        colour,
     ) in &mut actors
     {
         let model = root.map_or(entity, |root| root.0);
@@ -856,6 +891,18 @@ fn update_character_shadows(
                 dir
             }
         };
+        let gain = colour.map_or(1.0, |colour| routine_shadow_gain(colour.alpha()));
+        let zone = scene
+            .as_ref()
+            .and_then(|scene| scene.snapshot.area_zone.or(scene.snapshot.zone_id));
+        let terrain = geom.terrain_first_below(
+            feet.xz(),
+            feet.y + SHADOW_FLOOR_PROBE_UP,
+            SHADOW_FLOOR_PROBE_REACH,
+        );
+        if gain < SHADOW_MIN_GAIN || floor_casts_no_shadow(zone, terrain) {
+            continue;
+        }
         let drawn = box_corners(min, max);
         if is_self || roster == Some(&RosterShadow::Silhouette) {
             let extent = light_view_extent(&drawn, dir).max(MIN_MSS);
@@ -872,7 +919,7 @@ fn update_character_shadows(
                 .unwrap_or(-dir.with_y(0.0));
             let uv_of =
                 |rel: Vec3| Vec2::new(0.5 + rel.dot(right) / span, 0.5 - rel.dot(away) / span);
-            push_terrain_triangles(&geom, feet, span * 0.5, uv_of, &mut silhouette);
+            push_terrain_triangles(&geom, feet, span * 0.5, gain, uv_of, &mut silhouette);
             silhouette_view = Some(camera);
             if is_self {
                 coverage_gain = silhouette_coverage_gain(visibility.copied());
@@ -888,10 +935,10 @@ fn update_character_shadows(
                 takes_flat_quad(&corners, eye, forward),
             ) {
                 BlobShape::None => {}
-                BlobShape::FlatQuad => push_flat_quad(feet, span, &mut quad),
+                BlobShape::FlatQuad => push_flat_quad(feet, span, gain, &mut quad),
                 BlobShape::Terrain => {
                     let uv_of = |rel: Vec3| rel.xz() / span + Vec2::splat(0.5);
-                    push_terrain_triangles(&geom, feet, span * 0.5, uv_of, &mut blob);
+                    push_terrain_triangles(&geom, feet, span * 0.5, gain, uv_of, &mut blob);
                 }
             }
         }
@@ -972,6 +1019,24 @@ mod tests {
         );
         assert_eq!(silhouette_coverage_gain(Some(ActorVisibility::Shown)), 1.0);
         assert_eq!(silhouette_coverage_gain(None), 1.0);
+    }
+
+    #[test]
+    fn a_water_floor_in_al_taieu_takes_the_shadow() {
+        let none = floor_casts_no_shadow;
+        assert!(none(Some(AL_TAIEU_ZONE), Some(TerrainType::ShallowWater)));
+        assert!(none(Some(AL_TAIEU_ZONE), Some(TerrainType::DeepWater)));
+        assert!(!none(Some(AL_TAIEU_ZONE), Some(TerrainType::Stone)));
+        assert!(!none(Some(AL_TAIEU_ZONE), None));
+        assert!(!none(Some(100), Some(TerrainType::ShallowWater)));
+    }
+
+    #[test]
+    fn a_shadow_leaves_with_a_body_that_a_routine_colour_hides() {
+        assert_eq!(routine_shadow_gain(1.0), 1.0);
+        assert_eq!(routine_shadow_gain(SHADOW_FULL_ALPHA), 1.0);
+        assert!((routine_shadow_gain(0.4) - 0.5).abs() < 1e-6);
+        assert!(routine_shadow_gain(0.0) < SHADOW_MIN_GAIN);
     }
 
     #[test]
@@ -1414,7 +1479,7 @@ mod tests {
     #[test]
     fn flat_quad_spans_twice_the_blob_span_at_gray_0x60() {
         let mut out = ShadowMeshData::default();
-        push_flat_quad(Vec3::new(10.0, 2.0, -4.0), 0.5, &mut out);
+        push_flat_quad(Vec3::new(10.0, 2.0, -4.0), 0.5, 1.0, &mut out);
         assert_eq!(out.positions.len(), 6);
         let xs: Vec<f32> = out.positions.iter().map(|p| p[0]).collect();
         assert_eq!(xs.iter().cloned().fold(f32::MAX, f32::min), 9.5);
