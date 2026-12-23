@@ -10674,11 +10674,10 @@
   {
    "family": "world-render",
    "scenario": "Engaged player-race monster that turns toward the player during a standing swing: idle after the turn routine (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference returns to btl0 when the orientation hold ends; Kuluu keeps idl0 until the next swing.",
+   "status": "matched",
+   "reason": "Kuluu 03ca5b03e returns to btl0 in 16 of 16 turns: 0.38 to 0.56 s after wlk0 for late turns (reference 0.45 to 0.46) and 1.24 to 1.31 s after the swing for early turns (reference 1.34 to 1.35). No idl1.",
    "bead": "kuluu-next-w7r7.147",
-   "evidence": "docs/race-standing-swing-release-paired-implement-1462-w65-20261222.json | artifacts/implement-1462-w65/stand_b (Kuluu c73538ce3, reference pin 4cb22de1 game 30261102_0, --timing, synthetic provider synmob Cirdas 270)",
+   "evidence": "docs/landed-check-implement-8d80-w4-20261223.json | reference half: docs/race-standing-swing-release-paired-implement-1462-w65-20261222.json, artifacts/implement-1462-w65/stand_b",
    "identity": "november"
   },
   {

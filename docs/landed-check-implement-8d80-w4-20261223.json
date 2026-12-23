@@ -1,0 +1,33 @@
+{
+ "actor": "implement-8d80-w4 (captures), implement-8d80 (evaluation after the worker stopped on a usage limit)",
+ "date": "2026-12-23",
+ "host": "JonathaMini8044",
+ "label": "private local server, synmob and spawned mobs are synthetic provider, not LSB-produced behaviour. The reference was not launched; stored halves were used.",
+ "cases": [
+  {
+   "bead": "kuluu-next-w7r7.147",
+   "kuluu": "WIP 03ca5b03e, executable implement-1462-w91/kuluu-w91",
+   "evidence": ["artifacts/implement-8d80-w4/stand_w91b", "artifacts/implement-8d80-w4/stand_early"],
+   "tool": "artifacts/implement-1462-w91/ksum.py DIR ref",
+   "reference": "btl0 at wlk0 + 0.45 to 0.46 s for a late turn, swing + 1.34 to 1.35 s for an early turn; no idl1",
+   "late_turns_btl0_after_wlk0_s": [0.46, 0.38, 0.56, 0.46, 0.45, 0.49, 0.46, 0.53],
+   "early_run": {
+    "wlk0_after_swing_s": [0.89, 1.27, 0.83, 1.29, 1.30, 1.25, 0.85, 1.19],
+    "btl0_after_swing_s": [1.27, 1.76, 1.31, 1.75, 1.66, 1.74, 1.24, 1.62],
+    "note": "Reps with wlk0 at 0.83 to 0.89 s are early turns: btl0 at 1.24 to 1.31 s. The other five start later and follow wlk0 by 0.36 to 0.49 s."
+   },
+   "limits": "Trace rate 7 to 27 samples per second, so one sample is 0.04 to 0.14 s.",
+   "result": "matched: 16 of 16 turns return to btl0, no idl1, every offset within 0.1 s to the trace resolution"
+  },
+  {
+   "bead": "kuluu-next-fk50.125",
+   "kuluu": "d9fb4591a, executable build implement-1462 batch33",
+   "evidence": ["artifacts/implement-8d80-w4/corse", "artifacts/implement-8d80/corse_sheet.jpg"],
+   "reference": "artifacts/implement-1462-w51/corse/idle_ref_f000001.jpg and chase_ref_f000007.jpg",
+   "height": "At (-19,-678) the server height is 44.46 and Kuluu draws 43.25, the collision floor value in docs/flying-mob-floor-height-implement-1462-w51-20261222.json.",
+   "result": "idle matches: full body, robe to the ground. Chase, melee, damage and death were not captured: another monster fills the chase frames.",
+   "open": "chase, melee, damage and death frames; one bat or bee on flat ground whose hover must not change; the yellow-green pillar at 1 to 3 s of the death"
+  }
+ ],
+ "not_run": ["kuluu-next-w7r7.145"]
+}
