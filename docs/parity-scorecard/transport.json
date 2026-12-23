@@ -193,11 +193,10 @@
   {
    "family": "transport",
    "scenario": "Warp from West Ronfaure: vortex and chat before zoning",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-nz4q",
-   "evidence": "artifacts/parity-survey-20261111/pairs/wp-sheet.jpg and wp-after.png (ref-sh92 / nat-sh92). Other travel routes are tracked in kuluu-next-yxn4.30 and kuluu-next-yxn4.31.",
-   "reason_class": "needs-fix",
-   "reason": "The sampled Kuluu vortex includes an opaque white disc. The sampled reference vortex is translucent purple. Kuluu also prints a cast and a disappearance line before zoning. The reference log shows only the start line before the area line. Higher-cadence observation is needed to establish brief effect stages and message order.",
+   "evidence": "docs/warp-zone-change-log-paired-b978-w41-20261223.json; docs/zone-out-hold-observation-b978-w41-20261223.json; artifacts/implement-b978-w41/spell-20261223/warp-ref.png, warp-kuluu-after.png, warp-kuluu-sparkles.png",
+   "reason": "Kuluu 028cd773e logs only 'starts casting' for its own Warp, as the reference does, draws the purple vortex, the collapse ring and green sparkles, and goes black 0.6-0.8 s after the zone-change packet (reference 0.56-0.9 s).",
    "identity": "november"
   },
   {
