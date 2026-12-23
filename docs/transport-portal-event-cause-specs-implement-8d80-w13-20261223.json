@@ -200,6 +200,89 @@
    "kuluu_check": "Kuluu only: ship docked, !pos 20 2 152 50, hold the camera-up key until the horizon is near 0.73 of the frame height, capture, compare with the top half of 05-in-boarding-area/rk.png. Pass: superstructure, mast and deck rail overhead. For the camera question, record chase_pitch in Kuluu and camera eye and target in the reference directly after the same !pos, with no camera input.",
    "proven_or_inferred": "Proven: the hull drawn in 04 and 09, the packet content, the path end, and the horizon heights. Inferred: that the superstructure lies above the Kuluu frame after the zone reload. One capture with the camera up decides it.",
    "row_reason_text": "Needs correction: 'docked ship not drawn' is not supported. Say that both clients draw the docked hull and that the boarding shot differs in camera pitch. Do not move the row before the capture."
+  },
+  "kuluu-next-f6s0.20.17": {
+   "status": "Cause proven, still present on current source. One missing case in the log order rule.",
+   "evidence_alignment": "Sound. docs/npc-exchange-paired-observations-20261201.json case runic-assault-orders records the same inputs and the same prompt in both clients.",
+   "cause": [
+    "The server sends the 'Confirming' line first (s2c 0x02A family) and then the event start, in one handler call (Runic_Portal onTrigger). They normally share a datagram.",
+    "The transport notice is not a system line. It is the first message of event 120 (zone 50, block 10, entry 2009, message id 4620), printed when the event starts."
+   ],
+   "kuluu_cause": "kuluu-session/src/session/battle_log_mode.rs log_order holds the 0x02A family until the end of the datagram so that chat goes first. zone_lines_print_before in session/mod.rs names the packets that release the held lines: 0x029, 0x02D, 0x009 and 0x053. It does not name an event start. The event starts and prints its message, and then the held line prints. The trial build 22d82199 had the same hold without any release list.",
+   "reference_rule": [
+    "Recorded: 'Confirming Leujaoam Assault orders...', then the notice, then the Yes / Not yet prompt. Only chat moves ahead of a zone line."
+   ],
+   "kuluu_change": [
+    "Add the three event start opcodes (s2c 0x032, 0x033, 0x034) to zone_lines_print_before, and name this observation in its doc comment.",
+    "Do not move the notice, and do not add an ordering rule in the dialog or transport plugins. The Bead design text that asks for this is not needed."
+   ],
+   "tests": [
+    "log_order: [0x02A, 0x034] keeps arrival order; [0x02A, 0x017, 0x034] gives 0x017, 0x02A, 0x034.",
+    "Session: that datagram for event 120 logs 'Confirming' before message 4620."
+   ],
+   "kuluu_check": "Kuluu only, shared server: Whitegate (125, -4.213, 62.5), KI 762, addTeleport runic_portal bit 0x02, talk to the Runic Portal, choose Not yet. Pass: log order Confirming, notice, prompt. Compare artifacts/survey-c8a2/wm/ref.",
+   "proven_or_inferred": "Proven: server order, event bytecode, hold rule and missing case. Inferred: that both packets share a datagram, which the server send pattern and the recorded wrong order both support.",
+   "row_reason_text": "Accurate. Add the cause: the zone line hold has no release on event start."
+  },
+  "kuluu-next-f6s0.38.1": {
+   "status": "Both residual differences are explained. The late idle is an unhandled DAT stage; the gap is a held pose released before its successor exists.",
+   "evidence_alignment": "Sound. artifacts/implement-b978-w68/{shield,potion}-{ref,kuluu}.json were re-read frame by frame.",
+   "cause": [
+    "Late idle: Hatchling Shield finishes with result animation 55, item DAT 0x1330 + 55. Its main routine calls the caster finish routine shit (blocking), then 14 units later runs stage 0x28 TransitionToIdle with a time of 20.0. The Potion DAT (animation 30) has no 0x28 stage.",
+    "Trace: the reference shield starts idl0 over mi30 at 3.94 s, 82 units after mi20 starts. The blend counts down from 20 by 2 units per frame and mi30 is removed at 4.25 s. That countdown equals the DAT value. The reference potion plays mi30 to its end and starts idle 121 units after mi20, its natural 40 + 80 units.",
+    "Idle gap: the reference keeps mi10 until mi20 starts and then blends them (2.57 to 2.70 s). Kuluu shows idl0 between mi10 and mi20 for 0.09 to 0.14 s in both items (2.32 to 2.42 s and 1.22 to 1.38 s)."
+   ],
+   "reference_rule": [
+    "0x28: begin the idle motion on the routine's actor now, with a blend of the payload time in 60 Hz units. The current motion keeps advancing under the blend and is removed when the blend ends.",
+    "The preparation pose stays until the finish routine starts its first motion. The finish packet does not end it."
+   ],
+   "kuluu_cause": [
+    "ffxi-dat/src/scheduler.rs parses the stage (StageKind::TransitionToIdle, idle_transition_time), but no code in kuluu-render-effects or kuluu-render-actors reads it.",
+    "kuluu-render-actors/src/ffxi_actor_render.rs dispatch_action_overlay: a category 5 finish has no start routine, so action_routine returns None and the arm clears a held action at once. The finish motion comes later from scheduler_runtime.rs (CompletionExecutor::ItemTasks), after the item DAT load and dispatch."
+   ],
+   "kuluu_change": [
+    "Handle TransitionToIdle in the scheduler task executor: on the routine's actor, fade the current body clip out and the idle clip in over idle_transition_time / 60 s. Use the actor renderer's existing action transition-out path, with this time.",
+    "In dispatch_action_overlay, do not clear an item_preparation action on category 5. Let the first Motion stage of the finish replace it with the authored blend (10 units for mi20). Clear it if the item DAT has no motion or fails to load, and on the existing interrupt, movement, death and zone paths."
+   ],
+   "tests": [
+    "Executor: a main with 0x3C, wait 14, 0x28 (20.0) starts idle 14 units after the sub-routine ends, with a 20 unit blend, and mi30 does not reach its end.",
+    "The Potion DAT main still plays mi30 to its end.",
+    "Start then Finish with the item DAT load delayed by 5 frames: the pose stays mi10 on every frame, never idle.",
+    "Start then Finish with no loadable DAT: the preparation pose is released."
+   ],
+   "kuluu_check": "Kuluu motion trace on a local server, 30 FPS, --timing, the b978-w68 recipe. Compare with shield-ref.json and potion-ref.json. Pass: shield idle blend starts 1.37 s after mi20 (within 0.3 s) and lasts 0.33 s; potion idle starts 2.0 s after mi20; no idl0 between mi10 and mi20. Measure from mi20, because the finish packet time is server timing.",
+   "proven_or_inferred": "Proven: DAT stages, trace times, the matching 20 unit countdown, the unread stage and the early clear. Inferred: that the main routine resumes when shit and its blocking wash routine end; the 82 unit interval requires about 68 units for them.",
+   "row_reason_text": "Accurate. Add: 'Kuluu ignores stage 0x28 of the dispenser finish DAT'."
+  },
+  "kuluu-next-f6s0.20.15": {
+   "status": "The missing 6 s, the off-centre player and the tumbling camera are explained. The starter of the idle glyph is not established. A later build may already fix part of this, so one Kuluu run comes first.",
+   "evidence_alignment": "Sound. artifacts/survey-8409-f/cases/rp/07-accept sheets show the same event in both clients.",
+   "cause": [
+    "Length: event 101 (zone 50, block 10) has fixed waits of 60 + 300 + 150 units, the 60 unit fade who1 and 30 units. That is 600 units = 10 s, which is Kuluu's length (10.6 s with the zone change). The other time comes from three blocking requests (0x29) to the player's own event block (block 0, 0x7FFFFFF0).",
+    "Request ordinal 5, before the camera starts: place the player at (125.0, 61.154, -4.213). Ordinal 6, after the 300 unit wait: set speed 13 and walk to (125.0, 64.400). Ordinal 24: play motion sha0 (kneel) and wait for it.",
+    "The reference frames agree: the player is centred from 3 s, walks into the circle, kneels at about 11.4 s, and route z50b starts at about 13.5 s. Kuluu left the player off-centre, showed no walk or kneel, and started z50b at about 6.2 s. So these requests had no effect and took no time.",
+    "Tumbling camera: z50b is meant to roll. Its three points have roll 0.674, -0.859 and 0. Kuluu shows it with the opposite tilt, which is the roll sign defect already specified on kuluu-next-dwfc.5.47. Without the walk, the player is also outside the shot.",
+    "Stray frame at 10.87 s: the free camera and HUD show after 0x46 DEFCAMERA 0 and player control return, before the zone change goes black. The fade fdo0 ends 30 units before that, and whi1 then clears it."
+   ],
+   "glyph": [
+    "The zone DAT holds the glyph in directory t_gu/effe/1pba. Routine 1pb1 starts generators g0b1 and g0c1 (the idle glyph). 1pb2 is the departure: lgt6, se01 and g0a1, then at 100 units stage 0x3F hands g0b1 to g0b2, then at 300 units 0x73 loops twrg, s103 and s102, s104 and g0c2. 1pbk ends them.",
+    "It is not the NPC model. The portal's own event block has no idle script that starts 1pb1.",
+    "Stage 0x3F support (b481e7d1f, 2026-11-29) and zone routine auto-start (90746da43, 2026-12-06) landed after the trial. g0a1 is a plain 0x02 stage, but Kuluu did not draw it either, so 0x3F alone does not explain the missing departure glyph."
+   ],
+   "kuluu_change": [
+    "Do not change event timing constants.",
+    "Requests: ffxi-event/src/vm/scene.rs enqueue_request resolves the tag as an ordinal in the target block, which is right for block 0. Check that the zone player block is accepted at this event (actor_has_current_publication) and that 0x29 blocks until the 0x1F walk and the 0x53 wait end.",
+    "Stray frame: in kuluu/src/view_native/zone_transition.rs keep the black that an event fade left when the event ends, until the server zone change arrives. Give it a short limit for events that do not zone.",
+    "Glyph: decide after the run below."
+   ],
+   "tests": [
+    "VM test on the zone 50 bytes: event 101 with option Azouph takes 600 units plus the walk and motion waits, and emits the player placement, the walk goal and sha0 in that order.",
+    "Overlay: an event that ends faded out and is followed by a zone change shows no undimmed frame."
+   ],
+   "live_value": "Kuluu, current build, before any fix: time of the player walk cue and of the z50b start after 'Yes, proceed.' (reference 13.5 s on the sheet clock). For the glyph read, in both clients while idle at the portal, whether generators g0b1 and g0c1 of zone file 150 are live. Then find in the reference what starts routine 1pb1.",
+   "kuluu_check": "Shared server: char_unlocks.runic_portal=2, 400 Imperial Standing, !pos 122 -4.2 64.4 50, idle capture, then talk, Azouph Isle, Yes, and burst for 20 s. Pass: floor glyph at idle; player centred, walk, kneel, glyph brightens; camera rolls the reference way after dwfc.5.47; zone change at 16 s within 1.5 s; no free-camera frame. Compare rp/01-talk/rk.png and rp/07-accept/sheet-r.png.",
+   "proven_or_inferred": "Proven: event bytecode, waits, player requests, camera rolls, zone routines. Inferred: why the requests had no effect in the 2026-11-28 build (not traced), that current source runs them, and the exact source of the stray frame.",
+   "row_reason_text": "Extend: 'the player placement, walk and kneel requests did not run, so the event was 6 s shorter'. 'Tumbling camera' should say 'authored roll with the wrong sign'. Consider separate rows for the idle glyph and the departure event."
   }
  }
 }
