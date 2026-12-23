@@ -272,7 +272,7 @@
    "family": "nameplate",
    "scenario": "NPC allegiance bytes 2-6 on s2c 0x00E (Ceraule, npc-allegiance-0x00e-ceraule-a0..a6): team glyph before the name (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.2.9",
+   "bead": "kuluu-next-f6s0.27.2.38",
    "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/n1_a2_ref.png..n1_a0_ref.png n1k_a2_kul.png..n1k_a0_kul.png",
    "identity": "november",
    "reason_class": "needs-fix",
