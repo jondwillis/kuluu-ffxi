@@ -22,6 +22,7 @@ pub mod self_chat;
 
 pub mod current_job_sources;
 pub mod map_marker_masks;
+pub mod maze;
 pub mod monstrosity;
 pub mod progression;
 pub mod self_blue_magic;

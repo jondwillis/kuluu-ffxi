@@ -72,6 +72,29 @@ fn sub_packet_events(opcode: u16, body: &[u8]) -> Vec<AgentEvent> {
     )
 }
 
+/// s2c 0x0AD reaches the snapshot and survives a zone change; the tail of the
+/// 0x84-byte packet is not read.
+#[test]
+fn maze_unlocks_reach_the_snapshot() {
+    use crate::state::SessionState;
+    use crate::wire_translate::state_to_snapshot;
+
+    let mut body = [0xffu8; 128];
+    body[..72].fill(0);
+    body[0] = 0b11;
+    body[8] = 0b111;
+    let events = sub_packet_events(ffxi_proto::map::s2c::DUNGEON, &body);
+    let mut state = SessionState::default();
+    for event in &events {
+        assert!(state.apply_event(event));
+    }
+    let unlocks = state_to_snapshot(&state).maze_unlocks.expect("decoded");
+    assert_eq!(unlocks.vouchers, 0b11);
+    assert_eq!(unlocks.runes[0], 0b111);
+    assert_eq!(unlocks.runes[1..], [0; 7]);
+    assert!(sub_packet_events(ffxi_proto::map::s2c::DUNGEON, &body[..68]).is_empty());
+}
+
 #[test]
 fn equipped_npc_partial_packets_preserve_folded_and_published_appearance() {
     use crate::state::SessionState;

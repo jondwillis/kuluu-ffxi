@@ -16,6 +16,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::MISCDATA,
     s2c::MERIT_LIST,
     s2c::BATTLEFIELD,
+    s2c::DUNGEON,
     s2c::CHOCOBO_TOTEBOARD,
     s2c::CHOCOBO_LIST,
 ];
@@ -152,6 +153,17 @@ pub(super) fn handle(
                 });
             }
         }
+        s2c::DUNGEON => match ffxi_proto::maze::Unlocks::decode(sub.data) {
+            Some(unlocks) => {
+                let _ = event_tx.send(AgentEvent::MazeUnlocksReceived(
+                    kuluu_snapshot::MazeUnlocks {
+                        vouchers: unlocks.vouchers,
+                        runes: unlocks.runes,
+                    },
+                ));
+            }
+            None => tracing::warn!(len = sub.data.len(), "s2c 0x0AD: short Maze unlock sets"),
+        },
         s2c::MERIT_LIST => {
             if let Ok(entries) = ffxi_proto::progression::MeritEntry::decode_list(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))

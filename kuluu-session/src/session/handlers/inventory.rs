@@ -252,6 +252,16 @@ pub(super) fn handle(
                         },
                     },
                 });
+                if ffxi_proto::maze::tabula_editable(a.item_no).is_some() {
+                    let _ = event_tx.send(AgentEvent::InventoryUpdated {
+                        container: a.category,
+                        update: InventoryUpdate::MazeTabulaChanged {
+                            index: a.index,
+                            item_no: a.item_no,
+                            exdata: a.extdata,
+                        },
+                    });
+                }
                 if crate::furnishing::is_furnishing_item(a.item_no) {
                     let _ = event_tx.send(AgentEvent::InventoryUpdated {
                         container: a.category,

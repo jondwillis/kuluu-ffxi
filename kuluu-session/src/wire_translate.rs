@@ -137,6 +137,8 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         unity_info: s.unity_info.clone(),
         progression: s.progression.clone(),
         map_marker_masks: s.map_marker_masks,
+        maze_unlocks: s.maze_unlocks,
+        maze_tabulae: s.maze_tabulae.clone(),
         roe: s.roe.clone(),
 
         containers: project_containers(s),
@@ -514,6 +516,7 @@ pub fn dialog_to_wire(d: &DialogState) -> wire::DialogState {
         query_serial: d.query_serial,
         item_rows: d.item_rows.clone(),
         item_card: d.item_card,
+        maze_view: d.maze_view,
         choice_item_tags: d.choice_item_tags.clone(),
         prompt_item_tag: d.prompt_item_tag,
         choice_colors: d.choice_colors.clone(),

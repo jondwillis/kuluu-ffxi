@@ -79,6 +79,8 @@ pub struct DialogFrame {
     /// The item the event's item-information card shows (opcode 0x93 and
     /// 0xCC cases 0/1/3), or `None` when the card is closed.
     pub item_card: Option<u16>,
+    /// The Maze tabula the event shows view only.
+    pub maze_view: Option<crate::vm::MazeTabulaView>,
     /// Counts the selections this event has opened, from 1. A script can
     /// open the same question again; the count tells the two apart. Zero for
     /// a frame with no choices.
@@ -790,6 +792,7 @@ impl DialogRunner {
                     map_rows: Vec::new(),
                     item_rows: Vec::new(),
                     item_card: self.vm.item_card(),
+                    maze_view: self.vm.maze_view(),
                     query_serial: 0,
                     string_slots: string_slots.clone(),
                     log_mode: message_log_mode(strings, m.message_id, m.narration),
@@ -826,6 +829,7 @@ impl DialogRunner {
                         map_rows: Vec::new(),
                         item_rows: Vec::new(),
                         item_card: self.vm.item_card(),
+                        maze_view: self.vm.maze_view(),
                         query_serial: 0,
                         string_slots,
                         log_mode: message_log_mode(strings, m.message_id, m.narration),
@@ -894,6 +898,7 @@ impl DialogRunner {
                         map_rows,
                         item_rows,
                         item_card: self.vm.item_card(),
+                        maze_view: self.vm.maze_view(),
                         query_serial,
                         string_slots,
                         log_mode: None,

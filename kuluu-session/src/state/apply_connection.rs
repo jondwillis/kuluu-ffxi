@@ -239,6 +239,8 @@ impl SessionState {
                     || self.unity_info != Default::default()
                     || self.progression != Default::default()
                     || self.map_marker_masks.is_some()
+                    || self.maze_unlocks.is_some()
+                    || !self.maze_tabulae.is_empty()
                     || self.net_stats != NetStats::default();
                 self.net_stats = NetStats::default();
                 self.clear_roe();
@@ -246,6 +248,8 @@ impl SessionState {
                 self.mission_log = Default::default();
                 self.unity_info = Default::default();
                 self.progression = Default::default();
+                self.maze_unlocks = None;
+                self.maze_tabulae.clear();
                 self.map_marker_masks = None;
                 self.conquest_world = None;
                 self.conquest_points = None;
