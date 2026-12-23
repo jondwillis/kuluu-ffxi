@@ -5393,10 +5393,12 @@ pub fn sync_particle_meshes(
             .emit_cull
             .filter(|_| !g.camera_relative && !g.camera_space)
         {
+            // A routine generator from a zone DAT keeps origin at the zone origin and carries its
+            // authored position as the element setup position.
             let emitter = if g.actor_local {
                 entity_xf.transform_point(g.origin)
             } else {
-                g.origin
+                g.origin + g.setup_position * g.vel_basis
             };
             g.emit_culled = cull.out_of_range(cam_pos.distance(emitter), zone_draw);
         }
@@ -7351,6 +7353,44 @@ mod tests {
         assert!(
             !world.resource::<ParticleSimulator>().generators[0].emit_culled,
             "30 units: back in band"
+        );
+    }
+
+    #[test]
+    fn emit_cull_measures_from_the_authored_position_of_a_zone_space_routine_generator() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.insert_resource(Time::<()>::default());
+        world.insert_resource(Assets::<Mesh>::default());
+        world.spawn((
+            OperatorCamera,
+            GlobalTransform::from_translation(Vec3::new(-137.0, 0.0, -133.0)),
+        ));
+        let mesh_entity = world
+            .spawn((Mesh3d(Handle::default()), GlobalTransform::IDENTITY))
+            .id();
+
+        let mut d = def(600.0, 1.0, 1);
+        d.emit_cull = Some(ffxi_dat::particle_gen::EmitCull {
+            max_distance: 60.0,
+            min_distance: 0.0,
+            unlink_out_of_range: false,
+        });
+        let mut g = live(d, 0.0);
+        g.entity = mesh_entity;
+        g.origin = Vec3::ZERO;
+        g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+        g.setup_position = Vec3::new(-133.0, 3.0, 133.0);
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(g);
+        world.insert_resource(sim);
+        world.insert_resource(kuluu_render_gfx::distortion_pass::ActiveDistortion::default());
+
+        world.run_system_once(sync_particle_meshes).unwrap();
+        assert!(
+            !world.resource::<ParticleSimulator>().generators[0].emit_culled,
+            "the camera is 5 units from the authored position, not 190"
         );
     }
 

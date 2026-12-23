@@ -4230,9 +4230,9 @@
    "scenario": "Dangruf Wadi geyser cuboid trigger 1 (startEvent 10): e_ev kkj2 steam routine census over 20 s",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.33",
-   "evidence": "docs/trial-scripts/dangruf-geyser-triggers.jsonl; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe built from main af0786f0 (sha256 prefix a78152cb0433e235), --menu-profile baseline --graphics-profile saved; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06; docs/trial-scripts/dangruf-geyser-triggers.jsonl; scratch build/survey-131d-w147 (survey-131d-w147)",
+   "evidence": "artifacts/implement-b978-w41/geyser-0x039-20261222.json; Kuluu 7b1908096",
    "reason_class": "needs-fix",
-   "reason": "Reference receives s2c 0x032 event 10 and no 0x038; routine e_ev/kkj2 runs about 8 s with generators kkj2+kks2+kkb2 live. Kuluu census lists no e_ev generator after the same walk (trigger 1 re-sampled on the current build). Kuluu must start the geyser routine from the event path; kuluu-next-dwfc.5.33.",
+   "reason": "Server starts the routine with s2c 0x039 beside event 10. Kuluu starts e_ev/kkj2 and, since 7b1908096, emits past the first burst, but emits for about 3 s against about 8 s and has lower peak live counts than the reference; kuluu-next-dwfc.5.33.",
    "identity": "november"
   },
   {
@@ -4240,9 +4240,9 @@
    "scenario": "Dangruf Wadi geyser cuboid trigger 2 (startEvent 11): e_ev kkj1 steam routine census over 20 s",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.33",
-   "evidence": "docs/trial-scripts/dangruf-geyser-triggers.jsonl; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe built from main af0786f0 (sha256 prefix a78152cb0433e235), --menu-profile baseline --graphics-profile saved; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06; docs/trial-scripts/dangruf-geyser-triggers.jsonl; scratch build/survey-131d-w147 (survey-131d-w147)",
+   "evidence": "artifacts/implement-b978-w41/geyser-0x039-20261222.json; Kuluu 7b1908096",
    "reason_class": "needs-fix",
-   "reason": "Reference receives s2c 0x032 event 11 and no 0x038; routine e_ev/kkj1 runs about 8 s with generators kkj1+kks1+kbu1+kkb1 live. Kuluu census lists no e_ev generator after the same walk (trigger 1 re-sampled on the current build). Kuluu must start the geyser routine from the event path; kuluu-next-dwfc.5.33.",
+   "reason": "Server starts the routine with s2c 0x039 beside event 11. Kuluu starts e_ev/kkj1 and, since 7b1908096, emits past the first burst, but emits for about 3 s against about 8 s and has lower peak live counts than the reference; kuluu-next-dwfc.5.33.",
    "identity": "november"
   },
   {
@@ -4250,9 +4250,9 @@
    "scenario": "Dangruf Wadi geyser cuboid trigger 3 (startEvent 12): e_ev kkj3 steam routine census over 20 s",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.33",
-   "evidence": "docs/trial-scripts/dangruf-geyser-triggers.jsonl; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe built from main af0786f0 (sha256 prefix a78152cb0433e235), --menu-profile baseline --graphics-profile saved; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06; docs/trial-scripts/dangruf-geyser-triggers.jsonl; scratch build/survey-131d-w147 (survey-131d-w147)",
+   "evidence": "artifacts/implement-b978-w41/geyser-0x039-20261222.json; Kuluu 7b1908096",
    "reason_class": "needs-fix",
-   "reason": "Reference receives s2c 0x032 event 12 and no 0x038; routine e_ev/kkj3 runs about 8 s with generators kkj3+kks3+kbu3+kkb3 live. Kuluu census lists no e_ev generator after the same walk (trigger 1 re-sampled on the current build). Kuluu must start the geyser routine from the event path; kuluu-next-dwfc.5.33.",
+   "reason": "Server starts the routine with s2c 0x039 beside event 12. Kuluu starts e_ev/kkj3 and, since 7b1908096, emits past the first burst, but emits for about 3 s against about 8 s and has lower peak live counts than the reference; kuluu-next-dwfc.5.33.",
    "identity": "november"
   },
   {
@@ -15815,6 +15815,16 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "The stand is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bas (model 765) (group 219): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Both draw the same red and green banners hung from a pole frame at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
    "reason_class": null
   }
  ]
