@@ -1299,6 +1299,8 @@ struct EventSignals {
     world_pass_pending: bool,
     /// The 0xB3 descriptor and ranking window flags shared by the event's tasks.
     ranking: ranking::RankingState,
+    /// The source 0x12 and 0x13 draw from, one sequence for all the event's tasks.
+    random: EventRandom,
 }
 
 /// A 0x9D case 2 table: the registering block's event data from the
@@ -1338,6 +1340,7 @@ impl Default for EventSignals {
             recipe_pending: false,
             world_pass_pending: false,
             ranking: ranking::RankingState::default(),
+            random: EventRandom::default(),
         }
     }
 }
@@ -1431,11 +1434,27 @@ const MAGIC_CAST_START_DELAY_SECS: f32 = 4.0 / 30.0;
 /// (research/XiEvents/OpCodes/0x006F.md).
 const SLEEP_WAIT_UNITS: f32 = 16.0;
 
-/// A random number from 0 to [`EVENT_RAND_MAX`].
-fn event_rand() -> i32 {
-    use std::hash::{BuildHasher, Hasher};
-    let hasher = std::collections::hash_map::RandomState::new().build_hasher();
-    hasher.finish() as i32 & EVENT_RAND_MAX
+/// The event random number source. It is seeded from the host's hash
+/// randomness unless [`EventVm::seed_random`] replaces the seed.
+struct EventRandom(u64);
+
+impl Default for EventRandom {
+    fn default() -> Self {
+        use std::hash::{BuildHasher, Hasher};
+        let hasher = std::collections::hash_map::RandomState::new().build_hasher();
+        Self(hasher.finish())
+    }
+}
+
+impl EventRandom {
+    /// A SplitMix64 step, cut to 0..=[`EVENT_RAND_MAX`].
+    fn draw(&mut self) -> i32 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut mixed = self.0;
+        mixed = (mixed ^ (mixed >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        mixed = (mixed ^ (mixed >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        (mixed ^ (mixed >> 31)) as i32 & EVENT_RAND_MAX
+    }
 }
 
 impl EventVm {
@@ -3213,14 +3232,17 @@ impl EventVm {
                 // operand, truncated toward zero; the sine is negated.
                 OP_SIN => self.store_trig(|angle| -angle.sin()),
                 OP_COS => self.store_trig(f64::cos),
-                OP_RAND => self.store_unary(event_rand(), 3),
+                OP_RAND => {
+                    let value = self.draw_random();
+                    self.store_unary(value, 3);
+                }
                 // Operand 3 is the highest result.
                 OP_RAND_BELOW => {
                     let count = self.getworkofs(3, 0).wrapping_add(1);
                     let value = if count == 0 {
                         0
                     } else {
-                        event_rand().wrapping_rem(count)
+                        self.draw_random().wrapping_rem(count)
                     };
                     self.store_unary(value, 5);
                 }
@@ -5018,6 +5040,15 @@ impl EventVm {
         self.eventgetcode2(index).to_le_bytes()
     }
 
+    /// Fix the sequence 0x12 and 0x13 draw, for this VM and its request tasks.
+    pub fn seed_random(&mut self, seed: u64) {
+        self.event_signals.lock().unwrap().random = EventRandom(seed);
+    }
+
+    fn draw_random(&mut self) -> i32 {
+        self.event_signals.lock().unwrap().random.draw()
+    }
+
     /// The door opcodes' `StatusEvent` write, on 0x7E's Mount cue: same field,
     /// so the session and wire paths 0x7E already owns carry it
     /// (research/XiEvents/OpCodes/0x004C.md).
@@ -6037,6 +6068,25 @@ mod tests {
         let mut e = vm(vec![OP_RAND, DST[0], DST[1], OP_END], vec![]);
         assert_eq!(e.step(), StepResult::Done);
         assert!((0..=EVENT_RAND_MAX).contains(&e.work_zone(0)));
+    }
+
+    #[test]
+    fn a_seeded_source_repeats_its_random_numbers() {
+        let draws = |seed| {
+            let mut data = Vec::new();
+            for slot in 0..8u8 {
+                data.extend_from_slice(&[OP_RAND_BELOW, slot, DST[1], 0x00, 0x80]);
+            }
+            data.push(OP_END);
+            let mut e = vm(data, vec![999]);
+            e.seed_random(seed);
+            assert_eq!(e.step(), StepResult::Done);
+            (0..8).map(|slot| e.work_zone(slot)).collect::<Vec<_>>()
+        };
+        let first = draws(7);
+        assert_eq!(first, draws(7));
+        assert_ne!(first, draws(8));
+        assert!(first.iter().all(|v| (0..=999).contains(v)), "{first:?}");
     }
 
     #[test]
