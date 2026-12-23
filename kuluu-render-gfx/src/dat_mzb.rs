@@ -3721,6 +3721,13 @@ pub fn update_active_zone_visibility(
     }
 }
 
+/// Whether a placement carrying `link` is hidden: it stands in for the interior
+/// now active, or the Mog House Layout view is open and hides it.
+fn placement_suppressed(link: u32, active_sub_area: Option<u32>, in_layout: bool) -> bool {
+    mzb::is_suppressed_placeholder(link, active_sub_area)
+        || (in_layout && link == mzb::LAYOUT_HIDDEN_LINK)
+}
+
 /// research/XIClient/src/XIClient/source/Rendering/ZoneRenderer.cpp ZoneRenderer::RenderChunk2 —
 /// `RenderChunk2` measures from the camera eye to the placement translation, culls
 /// on the squared Lod far distance when the chunk is flagged `UsesLodRendering`,
@@ -3734,6 +3741,7 @@ pub fn select_zone_mmb_lod(
     active: Res<crate::sub_area_activation::SubAreaActivation>,
     listed: Res<ActiveZoneVisibility>,
     cull: ZoneChunkCullSettings,
+    layout: Option<Res<kuluu_render_core::mog_view_state::MogLayoutView>>,
     mut lod_q: Query<(
         &GlobalTransform,
         &ZoneMeshLod,
@@ -3748,8 +3756,11 @@ pub fn select_zone_mmb_lod(
     let eye = camera_t.translation();
     let cull = cull.cull();
 
+    let in_layout = layout.is_some_and(|view| view.active);
+
     for (chunk_t, lod, link, slot, mut vis) in lod_q.iter_mut() {
-        let suppressed = link.is_some_and(|l| mzb::is_suppressed_placeholder(l.0, active.active()));
+        let suppressed =
+            link.is_some_and(|l| placement_suppressed(l.0, active.active(), in_layout));
         let hidden =
             crate::zone_hide_filter::hides_placement(&lod.placement, chunk_t.translation());
         let unlisted = !listed.admits(slot.map_or(ZONE_SLOT_MAIN, |s| s.0), lod.placement_index);
@@ -4335,6 +4346,16 @@ pub mod ground_tests {
                 .collect();
             assert_eq!(world_positions, expected);
         }
+    }
+
+    #[test]
+    fn the_layout_view_hides_its_linked_placements() {
+        let roof = mzb::LAYOUT_HIDDEN_LINK;
+        assert!(placement_suppressed(roof, None, true));
+        assert!(!placement_suppressed(roof, None, false));
+        assert!(!placement_suppressed(0, None, true));
+        assert!(!placement_suppressed(7, None, true));
+        assert!(placement_suppressed(7, Some(7), false));
     }
 
     /// `tri_sub_area` fans out per *placed* triangle like `camera_skip`: one

@@ -1468,6 +1468,13 @@ pub fn is_suppressed_placeholder(sub_area_link: u32, active_sub_area: Option<u32
     active_sub_area.is_some_and(|a| a != NO_SUB_AREA_LINK && sub_area_link == a)
 }
 
+/// The [`MmbPlacement::sub_area_link`] that names no interior: the Mog House
+/// Layout view hides the placements carrying it, which in the home nation rooms
+/// are the roof beams. The reference writes the hidden state to each of them when
+/// its layout editor opens and restores it on close (`FFXiMain.dll`
+/// 30261102_0 VA 0x1017BB60, called from 0x101D4950).
+pub const LAYOUT_HIDDEN_LINK: u32 = 999;
+
 /// A [`MzbPlacement::sub_area_link`] / [`MmbPlacement::sub_area_link`] of `0`:
 /// ordinary zone geometry, standing in for no interior
 /// (research/xi-tools/docs/zone/subareas.md "2. The placeholder link (`0x1C` object `0x50`)").
@@ -1898,6 +1905,15 @@ mod tests {
         }
 
         buf
+    }
+
+    #[test]
+    fn the_layout_view_link_is_no_interior_placeholder_outside_it() {
+        assert!(!is_suppressed_placeholder(LAYOUT_HIDDEN_LINK, None));
+        assert!(is_suppressed_placeholder(
+            LAYOUT_HIDDEN_LINK,
+            Some(LAYOUT_HIDDEN_LINK)
+        ));
     }
 
     #[test]
