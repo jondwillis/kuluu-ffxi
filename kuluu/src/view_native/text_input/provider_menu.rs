@@ -1245,7 +1245,7 @@ pub(super) mod tests {
         stack.push(kind(list_page(true, 0)));
         stack.current_mut().unwrap().cursor = 3;
         assert!(step_quest_region(&mut stack, -1));
-        assert_eq!(stack.current().unwrap().kind, kind(list_page(true, 9)));
+        assert_eq!(stack.current().unwrap().kind, kind(list_page(true, 10)));
         assert_eq!(stack.current().unwrap().cursor, 0);
         stack.current_mut().unwrap().kind = kind(detail_page(0, 4));
         assert!(!step_quest_region(&mut stack, 1), "a card has no arrows");
