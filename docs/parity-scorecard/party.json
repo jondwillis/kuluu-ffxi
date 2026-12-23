@@ -382,7 +382,6 @@
    "status": "matched",
    "evidence": "docs/two-client-social-paired-observations-20261201.json case party_request_receiver; artifacts/implement-3417-w4 (received, viewreq, o2, del, party frames); Kuluu at 49dc6d98a and its parents",
    "reason": "Kuluu receiver (sender: a second Kuluu client) prints the received line, View Request lists the requester with job, level and race and the count line, Options hold the five rows, Delete Request prints both reference lines and shows [0], Invite makes the sender print the invite line and /join forms the party.",
-   "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-1yjl.12.1"
   },
