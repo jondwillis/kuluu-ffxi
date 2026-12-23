@@ -2073,8 +2073,9 @@ fn read_only_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneVi
 }
 
 fn rendered_generic_view(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneView> {
-    // A command opens the Search Results window without the Search rows.
-    if super::player_search::hides_search_rows(stack) {
+    // A command opens the Search Results window without the Search rows, and
+    // an Options box replaces the rows it opened from.
+    if super::player_search::hides_search_rows(stack) || super::row_options::replaces_rows(stack) {
         return None;
     }
     let view = current_view(stack)?;

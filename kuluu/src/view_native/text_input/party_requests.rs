@@ -123,6 +123,11 @@ fn apply_row_action(
         }
     }
     if let Some(rows) = out.reopen {
+        // The refilled list starts on its title row. A window opened by
+        // `/recruitlist` can stay up across the refill.
+        if let Some(focus) = stack.search_results.as_mut() {
+            focus.cursor = 0;
+        }
         searches.write(PlayerSearchSubmit {
             scope: PlayerSearchScope::World,
             origin,

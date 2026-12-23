@@ -43,26 +43,15 @@ const TELL: OptionRow = option(
     "Tell",
     "Chat with selected character privately using \"Tell.\"",
 );
-const SEND_MESSAGE: OptionRow = option(RowAction::SendMessage, "Send Message", "Send a message.");
-const INVITE: OptionRow = option(
-    RowAction::Invite,
-    "Invite",
-    "Invite selected character to your party.",
-);
+/// An empty help line marks a row whose reference line is not yet read.
+const SEND_MESSAGE: OptionRow = option(RowAction::SendMessage, "Send Message", "");
+const INVITE: OptionRow = option(RowAction::Invite, "Invite", "");
 
 /// The View Request list's rows.
 pub const REQUEST_ROWS: [OptionRow; 5] = [
     TELL,
-    option(
-        RowAction::ClearHistory,
-        "Clear History",
-        "Delete all requests to join.",
-    ),
-    option(
-        RowAction::DeleteRequest,
-        "Delete Request",
-        "Delete the selected request.",
-    ),
+    option(RowAction::ClearHistory, "Clear History", ""),
+    option(RowAction::DeleteRequest, "Delete Request", ""),
     SEND_MESSAGE,
     INVITE,
 ];
@@ -108,6 +97,14 @@ pub fn open_box(mode: &InputMode) -> Option<(&'static [OptionRow], usize, bool)>
         }
         RequestOption::ClearHistory { .. } => Some((&REQUEST_ROWS, 1, false)),
     }
+}
+
+/// True while a box stands where the menu rows were.
+pub fn replaces_rows(stack: &kuluu_render_ui::input_mode::MenuStack) -> bool {
+    stack.member_options.is_some()
+        || stack
+            .search_results
+            .is_some_and(|focus| focus.request_option.is_some())
 }
 
 /// The help-bar line while a box is open.
