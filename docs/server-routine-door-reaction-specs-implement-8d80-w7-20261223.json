@@ -9,11 +9,12 @@
   "status": "Cause established. Kuluu never starts the routine; the generators and meshes are not the gap.",
   "data": {
    "file": "Zone 16 is file 116 (ROM3/0/15.DAT), directory d_ho/door/_0g1.",
-   "open": "At frame 50 it calls snwg/ws0s and wg01/ws01.",
-   "ws0s": "Frame 0: sound se01, mar1 (mesh maru), kra1 (mesh eis2). Frame 80: krb1 (mesh eis2) and lph1.",
+   "open": "It calls snwg/ws0s at frame 0 and wg01/ws01 at frame 50.",
+   "ws0s": "Frame 0: sound se01, mar1 (mesh maru), kra1 and krb1 (mesh eis2). Frame 80: lph1.",
    "lph1": "Loops lpa1 to lpa5 with stage 0x73: tama (tam1) every 70 frames, sen2 then sen1 (ei31) every 60, nuzu (asi1) every 100, nsen (hi21) every 70, mawa (wpw1) every 300.",
    "ws01": "Starts f010, a point light at (-280, -3, 280), with stages 0x6F and 0x70 on it.",
-   "clos": "wk0s stops emission of mar1, krb1, kra1 and mawa (0x2D) and the five loops (0x5F), then plays se02 at frame 50. wk01 runs stage 0x6F on f010 at frame 200."
+   "frames": "A stage's delay runs after that stage, so each frame here is the sum of the delays before it.",
+   "clos": "wk0s stops emission of mar1, krb1, kra1 and mawa (0x2D) and the five loops (0x5F), and plays se02, all at frame 0. wk01 runs stage 0x6F on f010 for 200 frames."
   },
   "which_generator_is_the_sheet": "Not isolated. The stored frames show vertical streaks, thin moving bands and bright pillars. Earlier trials tie the vertical streams to mar1 and mawa: Kuluu drew no streams until 7cef3407 started those two. f010 is a light and draws no sheet; it may explain the bright pillars.",
   "reference_rule": {
@@ -45,7 +46,7 @@
   "do_not": "Do not route the door through the 0x039 zone-file path. Particle definitions key on (directory name, generator name). d_ho/effe/snwg and d_ho/door/_0g1/snwg both hold mar1 and kra1, so one replaces the other. DoorDir assets hold only the door's own.",
   "not_covered": "A key that no door directory holds, such as a zone effect routine, still starts nothing on a door. Record it when an observation needs it.",
   "unit_cases": [
-   "Real DAT 116, door _0g1 at animation 9: a 0x038 open starts mar1 and kra1 by frame 51, and krb1 and the loops lpa1 to lpa5 by frame 131.",
+   "Real DAT 116, door _0g1 at animation 9: a 0x038 open starts mar1, kra1 and krb1 at frame 0 and the loops lpa1 to lpa5 at frame 80.",
    "The same door then gets 0x038 clos: 0x2D reaches mar1, krb1, kra1 and mawa, and no loop remains.",
    "After 0x038 open, ZoneDoorNpc.animation is still 9, and an animation 8 packet still starts open.",
    "0x038 with a key no door directory holds starts nothing, even when the global DAT holds the key.",
@@ -55,7 +56,7 @@
   "live_check": [
    "Kuluu only, local server (synthetic provider), --timing, zone 16. Stand at (-276.5, 0.54, 277.7), camera_view.py kuluu --look-rot 128. Pitch the camera so the lower half of the doorway is in frame; the stored Kuluu frames cut it off.",
    "Render sched-0x038-routine with offsets 4 and 8 = 16843054, 12 = the key open or clos, 16 and 18 = 302. Inject open, capture for 7 s, inject clos, capture for 5 s, twice.",
-   "particle_census must show mar1 and kra1 about 0.83 s after open, and mar1, kra1 and krb1 with no emission after clos.",
+   "particle_census must show mar1, kra1 and krb1 within 0.5 s of open and the loop generators about 1.3 s later, and mar1, kra1 and krb1 with no emission after clos.",
    "Compare with build/survey-8d0c-w136/sheet1.png and shots: reference luma rises from 70 to about 90 in 5 s and returns to 70 within about 2 s of clos. Judge the pillar brightness apart from the sheet: Kuluu decodes no StageKind for 0x6F or 0x70, and whether it lights f010 is not established.",
    "With a reference: inject open on _0g2 while _0g1 is in view. The rule predicts the _0g1 routine."
   ]
@@ -64,9 +65,8 @@
   "bead": "kuluu-next-w7r7.2",
   "status": "Answered: level 0, which plays no flinch.",
   "data": {
-   "file": "Skill 485 is file 4129 (ROM/14/85.DAT), directory sk_b. main calls sub1 at frame 45.",
-   "stage": "sub1 holds one 0x25 flinch at its frame 130 (duration 23; values 1.0, 1.0, 1, 2.0, 48.0, 0). The routine has no 0x21 and no 0x5E stage. The colour stages 0x2A at frames 30 and 138 are separate and must stay.",
-   "frame_note": "These frames come from the summed stage delays. The Bead's note gives main frame 42 and sub1 frame 79 for the same stages; the difference was not resolved and does not affect the change."
+   "file": "Skill 485 is file 4129 (ROM/14/85.DAT), directory sk_b. main calls sub1 at frame 42.",
+   "stage": "sub1 holds one 0x25 flinch at its frame 79 (duration 23; values 1.0, 1.0, 1, 2.0, 48.0, 0). The routine has no 0x21 and no 0x5E stage. The colour stages 0x2A at frames 13 and 130 are separate and must stay."
   },
   "reference_rules": {
    "level": "The flinch level is the low 2 bits of the result's 5-bit scale field, which are the hit distortion. The upper 3 bits are the knockback level.",
