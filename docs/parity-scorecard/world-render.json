@@ -235,11 +235,10 @@
   {
    "family": "world-render",
    "scenario": "Metalworks: ground effect patch and smoke columns",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.4",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; crops of el-c",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws an opaque black and violet rectangle under the lower-floor apparatus and tall pale smoke columns in the upper hall; the reference shows neither.",
+   "evidence": "artifacts/implement-b978-w41/metalworks-20261223/metalworks-sheet.png",
+   "reason": "Re-checked 2026-12-23 on Kuluu 6e470d44b (main 0436b7f54, xi-trial, zone 237): upper hall behind the lift has dark stone and no smoke columns (reference el-c: same), and the Synergy Furnace apparatus stands on bare floor with no black or violet rectangle after repeated zone reloads. Sheet tiles: reference el-c, old Kuluu el-c, Kuluu lift pose, Kuluu upward view, Kuluu furnace.",
    "identity": "november"
   },
   {
