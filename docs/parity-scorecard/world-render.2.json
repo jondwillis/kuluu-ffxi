@@ -4,16 +4,6 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
-   "scenario": "Monster family bas (model 766) (group 220): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The prop is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
    "scenario": "Monster family san (model 767) (group 221): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -10454,9 +10444,9 @@
    "scenario": "Distortion mesh class on self-targeted effects (Paralyze, Bind, Barfire/Barblizzard)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the mesh class copy (returns 10043027, 1004350E/1004351F). Kuluu draws nothing. Barfire not castable in this trial; evidence carried from Paralyze and Bind.",
+   "reason": "implement-b978-w41 2026-12-23: the mesh class now draws in Kuluu and Barfire matches (own row). Barblizzard, Paralyze and Bind have no Kuluu comparison yet, so this row stays different until they are cast paired.",
    "bead": "kuluu-next-fk50.31.2",
-   "evidence": "docs/effects-distortion-paired-observations-survey-67d9-p38-20261205.json",
+   "evidence": "docs/distortion-mesh-barfire-contract-implement-b978-w41-20261223.md; artifacts/implement-b978-w41/dist-20261223/",
    "identity": "november"
   },
   {
@@ -10667,6 +10657,15 @@
    "reason": "Both clients draw the player at (90.80, -54.93), hold the own position and c2s 0x015 at the start, and draw the player at the start again after the event.",
    "bead": "kuluu-next-ovky",
    "evidence": "docs/event-player-end-position-implement-b978-w36-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Barfire self-cast distortion-mesh lenses: displaced scene copy drawn over the caster",
+   "status": "matched",
+   "reason": "implement-b978-w41 2026-12-23: paired Zeruhn casts at focal 446. Both clients draw soft displaced copies of the caster and floor inside the lenses, at the same sizes and brightness. Kuluu frames came from the branch build before commit.",
+   "bead": "kuluu-next-fk50.31.2",
+   "evidence": "artifacts/implement-b978-w41/dist-20261223/barfire-ref-top-kuluu-bottom.png; docs/distortion-mesh-barfire-contract-implement-b978-w41-20261223.md",
    "identity": "november"
   }
  ]

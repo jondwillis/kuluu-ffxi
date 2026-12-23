@@ -8,7 +8,7 @@ use bevy::prelude::*;
 use ffxi_dat::particle_gen::RingSetup;
 
 use super::{rebuild_mesh, CameraView, CelestialClock, LiveGenerator, SpriteTemplate};
-use kuluu_render_gfx::distortion_ring::{DistortionRingDraws, RingVertex};
+use kuluu_render_gfx::distortion_ring::{DistortionRingDraws, RingElementKind, RingVertex};
 
 /// Builds the ring as a triangle list in the element's own frame.
 ///
@@ -116,11 +116,14 @@ pub(super) fn collect(
     };
     let vertex = |i: u32| {
         let i = i as usize;
+        let world = g
+            .entity_world
+            .transform_point(Vec3::from_array(positions[i]));
         RingVertex {
-            world: g
-                .entity_world
-                .transform_point(Vec3::from_array(positions[i])),
+            world,
+            sample: world,
             diffuse: reference_diffuse(Vec4::from_array(colors[i]), Vec4::from_array(factors[i])),
+            factor: [0.0; 4],
         }
     };
     let mut triangles = Vec::new();
@@ -133,5 +136,5 @@ pub(super) fn collect(
         }
         triangles.extend(verts);
     }
-    out.push_element(triangles);
+    out.push_element(RingElementKind::Ring, triangles);
 }

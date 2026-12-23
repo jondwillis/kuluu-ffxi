@@ -1,5 +1,7 @@
 //! Screen-space pass for a distortion-model ring element (link kind 0x24 with the distortion
-//! render-state bit), such as the expanding ring of a Blizzaga cast (eis3/ge34).
+//! render-state bit), such as the expanding ring of a Blizzaga cast (eis3/ge34), and for a
+//! distortion-model mesh element (link kinds 0x0B and 0x1D), such as the lenses of a Barfire cast
+//! (docs/distortion-mesh-barfire-contract-implement-b978-w41-20261223.md).
 //!
 //! The reference copies the whole frame into a 256x256 texture, then draws the ring's triangles
 //! with that copy as their texture. Each vertex samples the copy at its own screen position, so
@@ -8,8 +10,9 @@
 //! is a bright, slightly blurred band over whatever lies behind the ring
 //! (docs/distortion-ring-ge34-contract-implement-6f5f-w49-20261214.json).
 //!
-//! `particle_sim` writes the ring triangles of each frame into [`DistortionRingDraws`] in world
-//! space with the reference diffuse colour, grouped by element. Each element queues one
+//! `particle_sim` writes the ring and mesh triangles of each frame into [`DistortionRingDraws`]
+//! in world space, grouped by element. A ring adds the modulated copy to the frame; a mesh
+//! blends it over the frame, sampling the copy at the screen position of its unshifted vertex. Each element queues one
 //! [`SceneCopyClass::Ring`] draw at its view depth among the transparent items
 //! (`kuluu_render_core::scene_copy`). The draw takes an exact copy of the scene drawn so far and a
 //! 256x256 linear downsample, then draws the ring over the view with a depth test and no depth
@@ -47,11 +50,35 @@ use kuluu_render_core::scene_copy::{
 /// The edge of the square texture that the reference copies the frame into.
 pub const RING_COPY_EDGE: u32 = 256;
 
-/// One ring vertex in world space. `diffuse` is the reference vertex colour as byte/255.
+/// One vertex in world space.
+///
+/// A ring vertex carries the reference vertex colour in `diffuse` as byte/255, samples the copy
+/// at its own place (`sample == world`) and ignores `factor`. A mesh vertex carries the particle
+/// shader's two arguments: the doubled vertex colour in `diffuse` and the generator's texture
+/// factor in `factor`. It samples the copy at the screen position of `sample`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RingVertex {
     pub world: Vec3,
+    pub sample: Vec3,
     pub diffuse: [f32; 4],
+    pub factor: [f32; 4],
+}
+
+/// How one element's triangles combine with the scene copy.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum RingElementKind {
+    /// Adds the modulated copy to the frame.
+    #[default]
+    Ring,
+    /// Blends the modulated copy over the frame by its alpha.
+    Mesh,
+}
+
+/// The vertex range of one element and how it draws.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RingElement {
+    pub range: Range<u32>,
+    pub kind: RingElementKind,
 }
 
 /// The ring triangles of the current frame, three vertices each, and the vertex range of each
@@ -59,8 +86,8 @@ pub struct RingVertex {
 #[derive(Resource, Clone, Default, Debug)]
 pub struct DistortionRingDraws {
     pub vertices: Vec<RingVertex>,
-    /// One range of `vertices` per ring element. Each element takes its own scene copy.
-    pub elements: Vec<Range<u32>>,
+    /// One entry per element. Each element takes its own scene copy.
+    pub elements: Vec<RingElement>,
 }
 
 impl DistortionRingDraws {
@@ -70,12 +97,19 @@ impl DistortionRingDraws {
     }
 
     /// Adds one element's triangles. An element with no triangles adds nothing.
-    pub fn push_element(&mut self, triangles: impl IntoIterator<Item = RingVertex>) {
+    pub fn push_element(
+        &mut self,
+        kind: RingElementKind,
+        triangles: impl IntoIterator<Item = RingVertex>,
+    ) {
         let start = self.vertices.len() as u32;
         self.vertices.extend(triangles);
         let end = self.vertices.len() as u32;
         if end > start {
-            self.elements.push(start..end);
+            self.elements.push(RingElement {
+                range: start..end,
+                kind,
+            });
         }
     }
 }
@@ -102,6 +136,7 @@ fn extract_rings(
 /// What one ring element drew in the last frame that drew any. Harness readout only.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RingDrawRecord {
+    pub kind: RingElementKind,
     pub vertices: u32,
     /// View-space z of the element's vertex centroid, the key it sorts by among the transparent
     /// items.
@@ -158,7 +193,7 @@ pub fn ring_element_records(
     draws
         .elements
         .iter()
-        .map(|range| {
+        .map(|RingElement { range, kind }| {
             let verts = &draws.vertices[range.start as usize..range.end as usize];
             let centroid = verts.iter().map(|v| v.world).sum::<Vec3>() / verts.len().max(1) as f32;
             let mut box_px: Option<[f32; 4]> = None;
@@ -182,6 +217,7 @@ pub fn ring_element_records(
                 }));
             }
             RingDrawRecord {
+                kind: *kind,
                 vertices: range.end - range.start,
                 distance: view_from_world.transform_point3(centroid).z,
                 box_px,
@@ -191,8 +227,9 @@ pub fn ring_element_records(
         .collect()
 }
 
-/// Floats per GPU vertex: the clip position, then the diffuse colour.
-const GPU_VERTEX_FLOATS: usize = 8;
+/// Floats per GPU vertex: the clip position, the diffuse colour, the clip position of the copy
+/// sample, then the texture factor.
+const GPU_VERTEX_FLOATS: usize = 16;
 const GPU_VERTEX_BYTES: usize = GPU_VERTEX_FLOATS * std::mem::size_of::<f32>();
 
 /// Projects the ring vertices to clip space and packs them for `distortion_ring.wesl`.
@@ -200,7 +237,14 @@ pub fn pack_ring_vertices(clip_from_world: Mat4, vertices: &[RingVertex], out: &
     out.clear();
     for v in vertices {
         let clip = clip_from_world * v.world.extend(1.0);
-        for f in clip.to_array().into_iter().chain(v.diffuse) {
+        let sample = clip_from_world * v.sample.extend(1.0);
+        for f in clip
+            .to_array()
+            .into_iter()
+            .chain(v.diffuse)
+            .chain(sample.to_array())
+            .chain(v.factor)
+        {
             out.extend_from_slice(&f.to_le_bytes());
         }
     }
@@ -401,17 +445,16 @@ const RING_BLEND: BlendState = BlendState {
 };
 
 fn ring_vertex_layout() -> VertexBufferLayout {
-    VertexBufferLayout::from_vertex_formats(
-        VertexStepMode::Vertex,
-        [VertexFormat::Float32x4, VertexFormat::Float32x4],
-    )
+    VertexBufferLayout::from_vertex_formats(VertexStepMode::Vertex, [VertexFormat::Float32x4; 4])
 }
 
-type RingPipelines = (
-    CachedRenderPipelineId,
-    CachedRenderPipelineId,
-    CachedRenderPipelineId,
-);
+#[derive(Clone, Copy)]
+struct RingPipelines {
+    copy: CachedRenderPipelineId,
+    down: CachedRenderPipelineId,
+    ring: CachedRenderPipelineId,
+    mesh: CachedRenderPipelineId,
+}
 
 fn fullscreen_pass(
     ctx: &mut RenderContext,
@@ -442,21 +485,40 @@ fn fullscreen_pass(
     pass.draw(0..3, 0..1);
 }
 
+/// The mesh shader returns the blended colour and its alpha. The frame's alpha stays as drawn.
+const MESH_BLEND: BlendState = BlendState {
+    color: BlendComponent {
+        src_factor: BlendFactor::SrcAlpha,
+        dst_factor: BlendFactor::OneMinusSrcAlpha,
+        operation: BlendOperation::Add,
+    },
+    alpha: BlendComponent {
+        src_factor: BlendFactor::Zero,
+        dst_factor: BlendFactor::One,
+        operation: BlendOperation::Add,
+    },
+};
+
 /// The ring draw states the reference uses: depth tested, no depth write. Bevy's depth is
 /// reversed.
 fn ring_pipeline_descriptor(
     gpu: &DistortionRingGpu,
     format: TextureFormat,
     samples: u32,
+    kind: RingElementKind,
 ) -> RenderPipelineDescriptor {
+    let (label, fragment, blend) = match kind {
+        RingElementKind::Ring => ("distortion_ring_draw", "fs_ring", RING_BLEND),
+        RingElementKind::Mesh => ("distortion_mesh_draw", "fs_mesh", MESH_BLEND),
+    };
     let mut descriptor = pipeline_descriptor(
-        "distortion_ring_draw",
+        label,
         &gpu.shader,
         &gpu.ring_bgl,
         format,
-        ("vs_ring", "fs_ring"),
+        ("vs_ring", fragment),
         vec![ring_vertex_layout()],
-        Some(RING_BLEND),
+        Some(blend),
     );
     descriptor.depth_stencil = Some(DepthStencilState {
         format: CORE_3D_DEPTH_FORMAT,
@@ -475,8 +537,8 @@ struct RingBatch {
     /// Render-world entity of the view the rings belong to.
     view: Option<Entity>,
     pipelines: Option<RingPipelines>,
-    /// The vertex range of each queued element in the uploaded buffer.
-    elements: Vec<Range<u32>>,
+    /// Each queued element's range in the uploaded buffer.
+    elements: Vec<RingElement>,
 }
 
 /// Pipelines by view colour format and sample count.
@@ -520,8 +582,8 @@ fn prepare_distortion_rings(
     {
         Some(&(.., ids)) => ids,
         None => {
-            let ids = (
-                pipeline_cache.queue_render_pipeline(pipeline_descriptor(
+            let ids = RingPipelines {
+                copy: pipeline_cache.queue_render_pipeline(pipeline_descriptor(
                     "distortion_ring_copy",
                     &gpu.shader,
                     &gpu.copy_bgl,
@@ -530,7 +592,7 @@ fn prepare_distortion_rings(
                     Vec::new(),
                     None,
                 )),
-                pipeline_cache.queue_render_pipeline(pipeline_descriptor(
+                down: pipeline_cache.queue_render_pipeline(pipeline_descriptor(
                     "distortion_ring_down",
                     &gpu.shader,
                     &gpu.down_bgl,
@@ -539,9 +601,19 @@ fn prepare_distortion_rings(
                     Vec::new(),
                     None,
                 )),
-                pipeline_cache
-                    .queue_render_pipeline(ring_pipeline_descriptor(&gpu, format, samples)),
-            );
+                ring: pipeline_cache.queue_render_pipeline(ring_pipeline_descriptor(
+                    &gpu,
+                    format,
+                    samples,
+                    RingElementKind::Ring,
+                )),
+                mesh: pipeline_cache.queue_render_pipeline(ring_pipeline_descriptor(
+                    &gpu,
+                    format,
+                    samples,
+                    RingElementKind::Mesh,
+                )),
+            };
             pipelines.0.push((format, samples, ids));
             ids
         }
@@ -599,14 +671,14 @@ fn draw_ring(world: &World, view: Entity, index: u32, slot: PhaseSlot, ctx: &mut
     if batch.view != Some(view) {
         return;
     }
-    let (Some(target), Some(depth), Some(range)) = (
+    let (Some(target), Some(depth), Some(element)) = (
         world.get::<ViewTarget>(view),
         world.get::<ViewDepthStencilTexture>(view),
         batch.elements.get(index as usize),
     ) else {
         return;
     };
-    let Some((copy_id, down_id, ring_id)) = batch.pipelines else {
+    let Some(ids) = batch.pipelines else {
         return;
     };
     let (
@@ -617,9 +689,12 @@ fn draw_ring(world: &World, view: Entity, index: u32, slot: PhaseSlot, ctx: &mut
         Some(small_copy),
         Some((buffer, _)),
     ) = (
-        cache.get_render_pipeline(copy_id),
-        cache.get_render_pipeline(down_id),
-        cache.get_render_pipeline(ring_id),
+        cache.get_render_pipeline(ids.copy),
+        cache.get_render_pipeline(ids.down),
+        cache.get_render_pipeline(match element.kind {
+            RingElementKind::Ring => ids.ring,
+            RingElementKind::Mesh => ids.mesh,
+        }),
         gpu.frame_copy.as_ref(),
         gpu.small_copy.as_ref(),
         gpu.vertices.as_ref(),
@@ -668,6 +743,7 @@ fn draw_ring(world: &World, view: Entity, index: u32, slot: PhaseSlot, ctx: &mut
     });
     pass.set_render_pipeline(ring_pipeline);
     pass.set_bind_group(0, &ring_bg, &[]);
+    let range = &element.range;
     let bytes = GPU_VERTEX_BYTES as u64;
     pass.set_vertex_buffer(
         0,
@@ -725,17 +801,26 @@ mod tests {
     fn vertex(world: Vec3) -> RingVertex {
         RingVertex {
             world,
+            sample: world,
             diffuse: [0.5; 4],
+            factor: [0.0; 4],
         }
     }
 
     #[test]
     fn each_element_keeps_its_own_vertex_range() {
         let mut draws = DistortionRingDraws::default();
-        draws.push_element([vertex(Vec3::X); 6]);
-        draws.push_element([]);
-        draws.push_element([vertex(Vec3::Y); 3]);
-        assert_eq!(draws.elements, [0..6, 6..9]);
+        draws.push_element(RingElementKind::Ring, [vertex(Vec3::X); 6]);
+        draws.push_element(RingElementKind::Ring, []);
+        draws.push_element(RingElementKind::Ring, [vertex(Vec3::Y); 3]);
+        assert_eq!(
+            draws
+                .elements
+                .iter()
+                .map(|e| e.range.clone())
+                .collect::<Vec<_>>(),
+            [0..6, 6..9]
+        );
         draws.clear();
         assert!(draws.vertices.is_empty() && draws.elements.is_empty());
     }
@@ -745,12 +830,18 @@ mod tests {
     #[test]
     fn element_records_carry_view_depth_and_screen_box() {
         let mut draws = DistortionRingDraws::default();
-        draws.push_element([
-            vertex(Vec3::new(-1.0, -1.0, -4.0)),
-            vertex(Vec3::new(1.0, 1.0, -4.0)),
-            vertex(Vec3::new(0.0, 0.0, -4.0)),
-        ]);
-        draws.push_element([vertex(Vec3::new(0.0, 0.0, -10.0)); 3]);
+        draws.push_element(
+            RingElementKind::Ring,
+            [
+                vertex(Vec3::new(-1.0, -1.0, -4.0)),
+                vertex(Vec3::new(1.0, 1.0, -4.0)),
+                vertex(Vec3::new(0.0, 0.0, -4.0)),
+            ],
+        );
+        draws.push_element(
+            RingElementKind::Ring,
+            [vertex(Vec3::new(0.0, 0.0, -10.0)); 3],
+        );
         // An orthographic-like clip that keeps x and y and puts w at 1.
         let clip = Mat4::from_cols(Vec4::X * 0.25, Vec4::Y * 0.25, Vec4::ZERO, Vec4::W);
         let records = ring_element_records(&draws, Mat4::IDENTITY, clip, Vec2::new(800.0, 600.0));
@@ -766,17 +857,19 @@ mod tests {
     #[test]
     fn element_behind_the_eye_has_no_box() {
         let mut draws = DistortionRingDraws::default();
-        draws.push_element([vertex(Vec3::new(0.0, 0.0, 2.0)); 3]);
+        draws.push_element(RingElementKind::Ring, [vertex(Vec3::new(0.0, 0.0, 2.0)); 3]);
         let clip = Mat4::from_cols(Vec4::X, Vec4::Y, -Vec4::W, Vec4::ZERO);
         let records = ring_element_records(&draws, Mat4::IDENTITY, clip, Vec2::splat(100.0));
         assert_eq!(records[0].box_px, None);
     }
 
     #[test]
-    fn packed_vertices_carry_the_clip_position_then_the_diffuse() {
+    fn packed_vertices_carry_position_diffuse_sample_and_factor() {
         let v = RingVertex {
             world: Vec3::new(1.0, 2.0, 3.0),
+            sample: Vec3::new(3.0, 2.0, 1.0),
             diffuse: [0.5, 0.25, 0.125, 1.0],
+            factor: [1.0, 0.5, 0.25, 0.125],
         };
         let mut out = Vec::new();
         pack_ring_vertices(Mat4::from_scale(Vec3::splat(2.0)), &[v, v], &mut out);
@@ -789,7 +882,10 @@ mod tests {
             .collect();
         assert_eq!(
             floats[..GPU_VERTEX_FLOATS],
-            [2.0, 4.0, 6.0, 1.0, 0.5, 0.25, 0.125, 1.0]
+            [
+                2.0, 4.0, 6.0, 1.0, 0.5, 0.25, 0.125, 1.0, 6.0, 4.0, 2.0, 1.0, 1.0, 0.5, 0.25,
+                0.125
+            ]
         );
     }
 }

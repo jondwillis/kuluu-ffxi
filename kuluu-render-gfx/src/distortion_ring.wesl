@@ -40,11 +40,15 @@ fn fs_down(in: FullOut) -> @location(0) vec4f {
 struct RingIn {
     @location(0) clip: vec4f,
     @location(1) diffuse: vec4f,
+    @location(2) sample_clip: vec4f,
+    @location(3) factor: vec4f,
 };
 
 struct RingOut {
     @builtin(position) pos: vec4f,
     @location(0) diffuse: vec4f,
+    @location(1) sample_clip: vec4f,
+    @location(2) factor: vec4f,
 };
 
 @vertex
@@ -52,6 +56,8 @@ fn vs_ring(in: RingIn) -> RingOut {
     var out: RingOut;
     out.pos = in.clip;
     out.diffuse = in.diffuse;
+    out.sample_clip = in.sample_clip;
+    out.factor = in.factor;
     return out;
 }
 
@@ -83,4 +89,20 @@ fn fs_ring(in: RingOut) -> @location(0) vec4f {
     let alpha = min(ALPHA_GAIN * d.a * COPY_ALPHA, 1.0);
     let out_g = min(encode_srgb(base) + color * alpha, vec3f(1.0));
     return vec4f(max(srgb_to_linear(out_g) - base, vec3f(0.0)), 0.0);
+}
+
+// The distortion-model mesh runs the particle shader's textured stages with the scene copy as the
+// texture: stage 0 MODULATE2X(diffuse, copy), stage 1 MODULATE2X rgb and MODULATE4X alpha with the
+// texture factor. The stages act on stored (sRGB-encoded) values and saturate after each.
+@fragment
+fn fs_mesh(in: RingOut) -> @location(0) vec4f {
+    let ndc = in.sample_clip.xy / max(in.sample_clip.w, 1e-6);
+    let uv = vec2f(0.5 * ndc.x + 0.5, 0.5 - 0.5 * ndc.y);
+    let src = textureSampleLevel(small_tex, copy_sampler, uv, 0.0);
+    let src_g = encode_srgb(clamp(src.rgb, vec3f(0.0), vec3f(1.0)));
+    let stage0 = min(2.0 * in.diffuse.rgb * src_g, vec3f(1.0));
+    let color = min(2.0 * stage0 * in.factor.rgb, vec3f(1.0));
+    let alpha0 = min(2.0 * in.diffuse.a * COPY_ALPHA, 1.0);
+    let alpha = min(ALPHA_GAIN * alpha0 * in.factor.a, 1.0);
+    return vec4f(srgb_to_linear(color), alpha);
 }
