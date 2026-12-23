@@ -277,6 +277,8 @@ pub(super) fn spawn_ui(
         });
 }
 
+const ENUM_ROW_GAP: Val = Val::Px(6.0);
+
 fn spawn_enum_row(
     parent: &mut ChildSpawnerCommands,
     label: &str,
@@ -289,7 +291,7 @@ fn spawn_enum_row(
             width: Val::Percent(100.0),
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::Center,
-            column_gap: Val::Px(6.0),
+            column_gap: ENUM_ROW_GAP,
             ..default()
         })
         .with_children(|row| {
@@ -303,10 +305,11 @@ fn spawn_enum_row(
             ));
             row.spawn(Node {
                 flex_grow: 1.0,
+                flex_basis: Val::ZERO,
                 min_width: Val::ZERO,
                 flex_wrap: FlexWrap::Wrap,
-                column_gap: Val::Px(6.0),
-                row_gap: Val::Px(6.0),
+                column_gap: ENUM_ROW_GAP,
+                row_gap: ENUM_ROW_GAP,
                 ..default()
             })
             .with_children(|choices| {

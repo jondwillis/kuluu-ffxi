@@ -23,6 +23,7 @@ use kuluu_session::lobby_client::CharSlot;
 
 use super::char_list::CharCursor;
 use super::common::{hint, row, screen_root, spawn_panel, title, DefaultFocusTarget};
+use super::lobby::{LobbyInputSet, LobbyPromptOpen};
 use super::lobby_dialog::{lobby_text, DialogChoice, LobbyNotice, PendingLobbyNotice};
 use super::{CharListData, DefaultCharName, LauncherState};
 use crate::settings_backup::{self, SettingsPaths, Slot};
@@ -172,7 +173,11 @@ impl Plugin for SettingsManagementPlugin {
             )
             .add_systems(
                 Update,
-                (list_keys_system, list_help_system).run_if(in_state(LauncherState::CharList)),
+                (
+                    list_keys_system.in_set(LobbyInputSet::Screen),
+                    list_help_system,
+                )
+                    .run_if(in_state(LauncherState::CharList)),
             )
             .init_resource::<ReturnToOptions>()
             .add_systems(
@@ -284,15 +289,21 @@ fn start(
 }
 
 /// Numpad + moves focus to Load, and Left and Right move within the pair.
-/// Shift+Alt+Ctrl+D asks to reset the highlighted character's settings.
+/// Shift+Alt+Ctrl+D asks to reset the highlighted character's settings. A
+/// prompt over the roster takes these keys, and its name entry uses Numpad +.
 fn list_keys_system(
     mut events: MessageReader<KeyboardInput>,
+    prompt: Option<Res<LobbyPromptOpen>>,
     keys: Res<ButtonInput<KeyCode>>,
     buttons: Query<(Entity, &ListButton)>,
     mut focus: ResMut<InputFocus>,
     mut visible: ResMut<InputFocusVisible>,
     mut commands: Commands,
 ) {
+    if prompt.is_some_and(|prompt| prompt.0) {
+        events.clear();
+        return;
+    }
     let held = |a: KeyCode, b: KeyCode| keys.pressed(a) || keys.pressed(b);
     for ev in events.read() {
         if ev.state != ButtonState::Pressed || ev.repeat {
@@ -766,6 +777,31 @@ fn despawn_root(mut commands: Commands, q: Query<Entity, With<SettingsRoot>>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn numpad_plus_focuses_load_unless_a_prompt_is_open() {
+        for prompt_open in [false, true] {
+            let mut app = App::new();
+            app.add_message::<KeyboardInput>()
+                .init_resource::<ButtonInput<KeyCode>>()
+                .init_resource::<InputFocus>()
+                .init_resource::<InputFocusVisible>()
+                .insert_resource(LobbyPromptOpen(prompt_open))
+                .add_systems(Update, list_keys_system);
+            let load = app.world_mut().spawn(ListButton(SettingsMode::Load)).id();
+            app.world_mut().write_message(KeyboardInput {
+                key_code: KeyCode::NumpadAdd,
+                logical_key: bevy::input::keyboard::Key::Character("+".into()),
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+            app.update();
+            let focused = app.world().resource::<InputFocus>().get();
+            assert_eq!(focused, (!prompt_open).then_some(load));
+        }
+    }
 
     #[test]
     fn the_slot_line_names_the_saver_and_time_or_shows_dashes() {
