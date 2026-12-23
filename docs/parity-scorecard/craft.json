@@ -553,12 +553,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: Enter or Esc during the bite wait ends the cast",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.4",
-   "evidence": "docs/fishing-paired-observations-20261202.json case W; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
-   "reason": "Reference ends the cast (status 62) 3.8 s after 56 for Enter at 1 s, and about 1.3 s after an Enter or Esc at 5 s. Kuluu ignores both and the wait runs to its normal end.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-paired-observations-20261202.json case W; artifacts/implement-3417-w3/early-reel.txt (Kuluu 77dc35fa1, local slot 0 and xi-trial)",
+   "reason": "Enter and Esc end the cast with 'You give up.', held through the 3 s lockout. Local server: Enter at 1 s gives 62 at 3.57 s after 56 (reference 3.79); after 5 s it takes 0.35-0.62 s (reference 1.33, on xi-trial with slower turnaround). xi-trial turnaround was 3-5 s on the re-trial day, so the offsets there do not compare.",
+   "identity": "november"
   },
   {
    "family": "craft",
@@ -1033,10 +1032,10 @@
    "scenario": "Fishing fight (synthetic provider shim): shown time of an unpressed arrow equals window ticks at 60 ticks per second",
    "status": "different",
    "bead": "kuluu-next-dwfc.2.10",
-   "evidence": "docs/fishing-arrow-window-paired-observations-20261205.json (reference docs/fishing-arrow-clock-observations-20261205.json); ref 4cb22de game 30261102_0 baseline, Kuluu main working tree 2026-12-05 baseline menu profile, local slot 0 shim xi-survey-shim:73e01519 fishing-0x115-fight-serve-known, survey-131d-w92 and survey-131d-w95 2026-12-05; docs/fishing-arrow-visible-span-paired-observations-20261205.json (survey-131d-w96, per-frame captures both clients)",
+   "evidence": "docs/fishing-arrow-visible-span-paired-observations-20261205.json; artifacts/implement-3417-w3/arrow-burst1-spans.txt (Kuluu 77dc35fa1, local slot 0 shim, 30 FPS capture_burst)",
    "reason_class": "needs-fix",
    "identity": "november",
-   "reason": "Per-frame captures (survey-131d-w96): the reference draws the arrow 2 frames after the first phase-2 frame and removes it 1 frame after the last, so its visible span is (10k-6)/60 s (k=4: 0.567 s, k=9: 1.4 s). Kuluu shows 10k/60 s (0.65 s, 1.475 s). Kuluu is 0.075-0.1 s (about 3 reference frames) longer on screen, outside one frame. Kuluu must shorten the visible arrow by 6 ticks."
+   "reason": "Re-capture after e9ab2f2d9: three clean unpressed arrows show 1.405 s (k=9, reference 1.400), 1.066 s (k=7, 1.067) and 0.204 s (k=2, 0.233), each within one 30 fps frame. k=4 and k=6 are not yet captured (the host screen locked, so capture_burst returned black frames)."
   },
   {
    "family": "craft",
