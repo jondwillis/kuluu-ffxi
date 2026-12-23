@@ -771,6 +771,12 @@ const SET_CLOCK_DATE_HOUR: u32 = 0;
 const MAP_OPEN_ID_OFS: usize = 1; // 0x00C8
 const MAP_OPEN_SUBMAP_OFS: usize = 3;
 const MAP_OPEN_TUTORIAL_OFS: usize = 5;
+const MAP_VIEW: u8 = 0x14;
+const MAP_VIEW_X_OFS: usize = 2;
+const MAP_VIEW_Y_OFS: usize = 4;
+const MAP_VIEW_ZOOM_OFS: usize = 6;
+const MAP_VIEW_RATE_OFS: usize = 8;
+const MAP_VIEW_CURVE_OFS: usize = 10;
 const MAP_MARKER_ID_OFS: usize = 1; // 0x008B, 0x00B8
 /// 0x8B's slot operand. 0xB8 puts its page operand here and its slot two bytes later.
 const MAP_MARKER_SLOT_OFS: usize = 3;
@@ -4882,6 +4888,17 @@ impl EventVm {
                                 .and_then(crate::CastingTimeReadout::remaining)
                                 .unwrap_or(0);
                             self.setworkofs(2, i32::try_from(units).unwrap_or(i32::MAX), 0);
+                        }
+                        // Case 0x14 moves the open map window's view
+                        // (docs/event-picture-view-implement-b978-w36-20261223.json).
+                        (OP_WINDOW, MAP_VIEW) => {
+                            self.cues.push(EventCue::MapView {
+                                x_milli: self.getworkofs(MAP_VIEW_X_OFS, 0),
+                                y_milli: self.getworkofs(MAP_VIEW_Y_OFS, 0),
+                                zoom_milli: self.getworkofs(MAP_VIEW_ZOOM_OFS, 0),
+                                rate_milli: self.getworkofs(MAP_VIEW_RATE_OFS, 0),
+                                curve: self.getworkofs(MAP_VIEW_CURVE_OFS, 0) as u8,
+                            });
                         }
                         (OP_WINDOW, AUTO_CONFIRM) => {
                             match self.event_data.get(self.exec_pointer + 2) {

@@ -251,6 +251,16 @@ pub struct ZoneMapRecord {
     pub y_offset: i16,
 }
 
+impl ZoneMapRecord {
+    /// A full-screen picture an event shows through the map window: a row with
+    /// a negative id whose image comes from the third file table. The negative
+    /// ids of the other tables are maps
+    /// (docs/event-picture-view-implement-b978-w36-20261223.json).
+    pub fn is_event_picture(&self) -> bool {
+        (self.zone_id as i16) < 0 && self.file_id >= ZONE_MAP_FILE_TABLE_BASES[2]
+    }
+}
+
 pub struct MainDll {
     bytes: Vec<u8>,
     weapon_skill_base: usize,

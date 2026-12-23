@@ -1,0 +1,384 @@
+//! The full-screen picture an event shows through the map window.
+//!
+//! The reference draws the picture and the chat only: no Markers list, help
+//! bar, grid label or self marker. The event pans and zooms the picture with
+//! the map window's view command
+//! (docs/event-picture-view-implement-b978-w36-20261223.json).
+
+use bevy::prelude::*;
+use ffxi_dat::main_dll::ZoneMapRecord;
+use kuluu_snapshot::MapViewCommand;
+
+use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::style;
+use crate::minimap::retail::{load_zone_map_image, MinimapDatRoot};
+use kuluu_render_core::components::InGameEntity;
+use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_ui::hud_hide::HudHideExempt;
+
+/// The view command measures its centre on a sheet this many units wide, which
+/// is the whole picture width at zoom 1.
+const SHEET_UNITS: f32 = 512.0;
+
+/// The reference advances a view animation by `rate / 1000 * 0.005` of the way
+/// per 60 Hz tick.
+const PROGRESS_PER_TICK_PER_RATE_MILLI: f32 = 0.000_005;
+const TICKS_PER_SEC: f32 = 60.0;
+
+/// The eased curves add this to their progress term, so they still move at the
+/// ends of the range.
+const EASE_FLOOR: f32 = 0.02;
+const CURVE_EASE_OUT: u8 = 2;
+const CURVE_EASE_IN: u8 = 3;
+
+/// The brightness the reference draws a picture at, against the image itself.
+const PICTURE_SHADE: u8 = 131;
+
+/// The reference keeps the screen black for this long after the picture opens,
+/// then brings the picture up over [`FADE_IN_SECS`]. Frames a quarter second
+/// apart bound both.
+const FADE_IN_DELAY_SECS: f32 = 2.1;
+const FADE_IN_SECS: f32 = 1.3;
+
+/// The picture's tint `age` seconds after it opened, as a grey that ramps in
+/// screen space.
+fn picture_shade(age: f32) -> Color {
+    let lit = ((age - FADE_IN_DELAY_SECS) / FADE_IN_SECS).clamp(0.0, 1.0);
+    let grey = (f32::from(PICTURE_SHADE) * lit).round() as u8;
+    Color::srgb_u8(grey, grey, grey)
+}
+
+/// Where the picture sits: its centre offset from the sheet centre in sheet
+/// units, and its zoom.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PicturePose {
+    pub center: Vec2,
+    pub zoom: f32,
+}
+
+impl Default for PicturePose {
+    fn default() -> Self {
+        Self {
+            center: Vec2::ZERO,
+            zoom: 1.0,
+        }
+    }
+}
+
+impl PicturePose {
+    fn lerp(self, to: Self, t: f32) -> Self {
+        Self {
+            center: self.center.lerp(to.center, t),
+            zoom: self.zoom + (to.zoom - self.zoom) * t,
+        }
+    }
+}
+
+/// The view and its running animation.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct PictureView {
+    from: PicturePose,
+    to: PicturePose,
+    progress: f32,
+    per_tick: f32,
+    curve: u8,
+}
+
+impl PictureView {
+    pub fn pose(&self) -> PicturePose {
+        if self.per_tick <= 0.0 {
+            return self.to;
+        }
+        self.from.lerp(self.to, self.progress)
+    }
+
+    /// A rate of 0 moves at once; any other starts from the current pose.
+    pub fn command(&mut self, command: MapViewCommand) {
+        let from = self.pose();
+        *self = Self {
+            from,
+            to: PicturePose {
+                center: Vec2::new(command.x_milli as f32, command.y_milli as f32) / 1000.0,
+                zoom: command.zoom_milli as f32 / 1000.0,
+            },
+            progress: 0.0,
+            per_tick: command.rate_milli as f32 * PROGRESS_PER_TICK_PER_RATE_MILLI,
+            curve: command.curve,
+        };
+    }
+
+    pub fn advance(&mut self, secs: f32) {
+        if self.per_tick <= 0.0 || self.progress >= 1.0 {
+            return;
+        }
+        let term = match self.curve {
+            CURVE_EASE_OUT => 1.0 - self.progress + EASE_FLOOR,
+            CURVE_EASE_IN => self.progress + EASE_FLOOR,
+            _ => 1.0,
+        };
+        self.progress = (self.progress + term * self.per_tick * secs * TICKS_PER_SEC).min(1.0);
+    }
+}
+
+/// The picture on screen. `None` while no event shows one.
+#[derive(Resource, Default)]
+pub struct EventPicture {
+    shown: Option<ZoneMapRecord>,
+    view: PictureView,
+    /// Seconds since the picture opened.
+    age: f32,
+    image: Option<(u32, Handle<Image>)>,
+}
+
+impl EventPicture {
+    pub fn open(&mut self, record: ZoneMapRecord) {
+        if self.shown.map(|shown| shown.file_id) != Some(record.file_id) {
+            self.view = PictureView::default();
+            self.age = 0.0;
+        }
+        self.shown = Some(record);
+    }
+
+    pub fn close(&mut self) {
+        self.shown = None;
+        self.view = PictureView::default();
+    }
+
+    pub fn is_open(&self) -> bool {
+        self.shown.is_some()
+    }
+
+    pub fn command(&mut self, command: MapViewCommand) {
+        if self.is_open() {
+            self.view.command(command);
+        }
+    }
+
+    pub fn pose(&self) -> PicturePose {
+        self.view.pose()
+    }
+}
+
+#[derive(Component)]
+struct PictureRoot;
+
+#[derive(Component)]
+struct PictureImage;
+
+pub struct EventPicturePlugin;
+
+impl Plugin for EventPicturePlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<EventPicture>().add_systems(
+            Update,
+            (
+                close_outside_zone,
+                load_picture,
+                spawn_picture,
+                draw_picture,
+            )
+                .chain(),
+        );
+    }
+}
+
+/// A zone change or a lost session ends the picture with the event.
+fn close_outside_zone(
+    scene: Res<SceneState>,
+    mut picture: ResMut<EventPicture>,
+    mut zone: Local<Option<u16>>,
+) {
+    let live = scene.snapshot.zone_id;
+    if *zone != live {
+        *zone = live;
+        if picture.is_open() {
+            picture.close();
+        }
+    }
+}
+
+fn load_picture(
+    mut picture: ResMut<EventPicture>,
+    root: Option<Res<MinimapDatRoot>>,
+    mut images: ResMut<Assets<Image>>,
+) {
+    let Some(record) = picture.shown else {
+        return;
+    };
+    if picture
+        .image
+        .as_ref()
+        .is_some_and(|(file_id, _)| *file_id == record.file_id)
+    {
+        return;
+    }
+    let Some(root) = root.as_deref().and_then(|root| root.0.as_ref()) else {
+        return;
+    };
+    match load_zone_map_image(root, &record, &mut images) {
+        Some((handle, _)) => picture.image = Some((record.file_id, handle)),
+        None => picture.close(),
+    }
+}
+
+fn spawn_picture(
+    mut commands: Commands,
+    picture: Res<EventPicture>,
+    root_q: Query<(), With<PictureRoot>>,
+) {
+    if !picture.is_open() || !root_q.is_empty() {
+        return;
+    }
+    commands
+        .spawn((
+            InGameEntity,
+            PictureRoot,
+            HudHideExempt,
+            HudPlace::at(HudRegion::Window),
+            Node {
+                display: Display::None,
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                overflow: Overflow::clip(),
+                ..default()
+            },
+            BackgroundColor(Color::BLACK),
+            ZIndex(style::WINDOW_Z - 3),
+        ))
+        .with_children(|root| {
+            root.spawn((
+                PictureImage,
+                ImageNode {
+                    color: picture_shade(0.0),
+                    image_mode: NodeImageMode::Stretch,
+                    ..default()
+                },
+                Node {
+                    position_type: PositionType::Absolute,
+                    ..default()
+                },
+            ));
+        });
+}
+
+/// The picture node's left, top, width and height, each as a percentage of the
+/// window's width or height. `window_aspect` and `image_aspect` are height
+/// over width.
+fn picture_rect(pose: PicturePose, window_aspect: f32, image_aspect: f32) -> [f32; 4] {
+    let width = pose.zoom;
+    let height = pose.zoom * image_aspect / window_aspect;
+    let shift = pose.center * pose.zoom / SHEET_UNITS;
+    [
+        0.5 - width / 2.0 - shift.x,
+        0.5 - height / 2.0 - shift.y / window_aspect,
+        width,
+        height,
+    ]
+    .map(|fraction| fraction * 100.0)
+}
+
+fn draw_picture(
+    time: Res<Time>,
+    mut picture: ResMut<EventPicture>,
+    images: Res<Assets<Image>>,
+    mut root_q: Query<(&mut Node, &ComputedNode), (With<PictureRoot>, Without<PictureImage>)>,
+    mut image_q: Query<(&mut Node, &mut ImageNode), With<PictureImage>>,
+) {
+    let Ok((mut root, computed)) = root_q.single_mut() else {
+        return;
+    };
+    let loaded = picture
+        .shown
+        .zip(picture.image.clone())
+        .and_then(|(record, (file_id, handle))| (record.file_id == file_id).then_some(handle));
+    let display = match loaded {
+        Some(_) => Display::Flex,
+        None => Display::None,
+    };
+    if root.display != display {
+        root.display = display;
+    }
+    let Some(handle) = loaded else {
+        return;
+    };
+    picture.view.advance(time.delta_secs());
+    picture.age += time.delta_secs();
+    let Ok((mut node, mut image_node)) = image_q.single_mut() else {
+        return;
+    };
+    let shade = picture_shade(picture.age);
+    if image_node.color != shade {
+        image_node.color = shade;
+    }
+    if image_node.image != handle {
+        image_node.image = handle.clone();
+    }
+    let size = computed.size();
+    let (Some(image), true) = (images.get(&handle), size.x > 0.0) else {
+        return;
+    };
+    let [left, top, width, height] = picture_rect(
+        picture.pose(),
+        size.y / size.x,
+        image.height() as f32 / image.width() as f32,
+    );
+    node.left = Val::Percent(left);
+    node.top = Val::Percent(top);
+    node.width = Val::Percent(width);
+    node.height = Val::Percent(height);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn command(x: i32, y: i32, zoom: i32, rate: i32, curve: u8) -> MapViewCommand {
+        MapViewCommand {
+            x_milli: x,
+            y_milli: y,
+            zoom_milli: zoom,
+            rate_milli: rate,
+            curve,
+        }
+    }
+
+    /// Event 225 of zone 102: an immediate view, then a linear pan to the
+    /// centre. The reference frames 27.8 s apart bound the duration.
+    #[test]
+    fn a_rate_of_120_pans_to_the_centre_in_about_28_seconds() {
+        let mut view = PictureView::default();
+        view.command(command(80_000, -80_000, 1500, 0, 1));
+        assert_eq!(view.pose().center, Vec2::new(80.0, -80.0));
+        view.command(command(0, 0, 1000, 120, 1));
+        view.advance(13.9);
+        let half = view.pose();
+        assert!((half.zoom - 1.25).abs() < 0.01, "{half:?}");
+        assert!((half.center.x - 40.0).abs() < 0.5, "{half:?}");
+        view.advance(14.0);
+        assert_eq!(view.pose(), PicturePose::default());
+    }
+
+    #[test]
+    fn the_picture_stays_black_then_fades_in() {
+        assert_eq!(picture_shade(2.0), Color::srgb_u8(0, 0, 0));
+        assert_eq!(picture_shade(4.0), Color::srgb_u8(131, 131, 131));
+    }
+
+    #[test]
+    fn the_picture_scales_about_the_window_centre_and_moves_against_the_view() {
+        let fit = picture_rect(PicturePose::default(), 0.5625, 1.0);
+        assert_eq!(fit[0], 0.0);
+        assert_eq!(fit[2], 100.0);
+        assert!((fit[1] + 38.888_89).abs() < 0.001);
+        let right = picture_rect(
+            PicturePose {
+                center: Vec2::new(64.0, 0.0),
+                zoom: 2.0,
+            },
+            0.5625,
+            1.0,
+        );
+        assert_eq!(right[0], -75.0);
+    }
+}
