@@ -2114,9 +2114,9 @@
    "scenario": "A.M.A.N. Trove: win exit clear-time and record lines after the Terminal Coffer opens (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.22.2",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w20-20261204.json (identity block in file)",
+   "evidence": "artifacts/implement-b978-w40/recheck40/trove-win-exit-lines.jpg; docs/lock-bundle-4y3c-paired-observations-w20-20261204.json",
    "reason_class": "needs-fix",
-   "reason": "Decided needs-fix (survey-a0a0): the channel differs (reference modes 151/190, Kuluu say), whatever the duplicate count proves. Reference control log shows 'Battlefield clear time: 3 minutes, 15 seconds!' and 'You have broken the clear time record for A.M.A.N. Trove (Mars)!' at modes 151 and 190 (three copies at 190). Kuluu prints each line once in the say channel and also shows event 32001 dialogs. The control log is a pre-filter buffer, so whether the visible window differs is not established. Question: capture the visible reference log window after a win.",
+   "reason": "Kuluu a7167a980 now prints each line once at mode 190 (no longer say). The reference control log, a pre-filter buffer, held copies at modes 151 and 190. Open: capture the visible reference log window after a win and compare count and colour.",
    "identity": "november"
   },
   {
@@ -3108,11 +3108,11 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: opened chest vanishes about 15 s after the open (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.22.9",
-   "evidence": "docs/trove-chest-residual-survey-131d-w558-20261209.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference hides the opened chest between 15.8 s and 18.9 s after Enter. Kuluu still draws the opened chest at 21.6 s and keeps an opened chest in its entity table 200 s after the open. Capture latency is 1 to 3 s.",
+   "evidence": "artifacts/implement-b978-w40/recheck40/trove-open-chest-vanish.jpg; docs/trove-chest-residual-survey-131d-w558-20261209.json",
+   "reason_class": "none",
+   "reason": "Kuluu a7167a980 draws the opened chest at 16.3 s after Enter and not at 17.8 s; kesu arrives at +15 s and the entity table drops it between 20.8 s and 22.8 s. The stored reference half hides it between 15.8 s and 18.9 s.",
    "identity": "november"
   },
   {
@@ -3172,19 +3172,19 @@
    "scenario": "A.M.A.N. Trove: mimic model look close-up after the reveal (open toothed mouth and chomp in the reference) (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-a4p0",
-   "evidence": "docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
+   "evidence": "artifacts/implement-b978-w40/recheck40/trove-mimic-258-sub-toggle.jpg; docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
    "reason_class": "needs-fix",
-   "reason": "The reference mimic has the lid wide open with a pink toothed interior and a chomp cycle. Kuluu draws a closed lid. Reference output is the target.",
+   "reason": "Kuluu a7167a980 draws the revealed mimic closed: init replays on the rebuilt model 258 actor and the animationsub 5 routine ini1 is lost with the old model. Re-toggling the sub on the live actor gives the open toothed mouth and chomp.",
    "identity": "november"
   },
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: unopened chests vanish at the mimic reveal (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-8g2j",
-   "evidence": "docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference hides the chests when the kesu packet arrives. Kuluu receives it and keeps drawing the chests for 6 s or more.",
+   "evidence": "artifacts/implement-b978-w40/recheck40/trove-kesu-reveal-timed.png; artifacts/implement-b978-w40/recheck40/trove-kesu-reveal.jpg; docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
+   "reason_class": "none",
+   "reason": "Kuluu a7167a980: the unopened chests are opaque 0.65 s after the s2c 0x038 kesu, fading at 0.9 s and gone by 1.45 s. The stored reference half has them gone about 0.7 s after the packet; the earlier 6 s to 12 s lag is gone.",
    "identity": "november"
   },
   {

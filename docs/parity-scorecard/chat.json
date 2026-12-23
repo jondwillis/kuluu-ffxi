@@ -553,11 +553,11 @@
   {
    "family": "chat",
    "scenario": "Auto-translate: Items category lists recently seen items in name order",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-kg6z",
-   "evidence": "Reference: live alphabetical Items list (survey-portal) and static rule docs/auto-translate-items-research-20261202.md (survey-e1c4-yj, pin 4cb22de, game 30261102_0). Kuluu 43744207 has no picker or Items category (Tab is CycleTarget). Live reference producers: artifacts/survey-e1c4-ym/ (s1-s6; login bag+safe 42 entries, !additem on 'Obtained:', AH category adds all items, received token adds, survives relogin, restart resets, outbound tokens fd 07/09/0a 02 hi lo fd with 0xFF substitution).",
-   "reason_class": "needs-fix",
-   "reason": "Reference picker offers an Items category of recently looked-up items, sorted by name; Kuluu has no picker, cache or item-token encoder.",
+   "evidence": "artifacts/implement-b978-w38/at/sheet-items-keys.png; artifacts/implement-b978-w38/at/ref-survey-e1c4-ym-s1_02_items_open.png; docs/auto-translate-items-research-20261202.md",
+   "reason_class": "none",
+   "reason": "Live check 2026-12-22 (implement-b978-w38, Kuluu ea03737ab, Shadenative): Items lists the inventory items in name order under a row/total header as the stored reference frame of survey-e1c4-ym does; a chosen item sends and echoes as its item token. The auction, received-token and 200-entry rules are covered by unit tests, not this check.",
    "identity": "november"
   },
   {
