@@ -32,9 +32,15 @@ struct Rig {
 
 impl Rig {
     fn new(effects: WeaponEffects) -> Self {
+        Self::composed(effects, true)
+    }
+
+    fn composed(effects: WeaponEffects, with_plugin: bool) -> Self {
         let mut app = App::new();
-        app.init_resource::<ConfigFieldValues>()
-            .add_plugins(WeaponEffectPlugin);
+        app.init_resource::<ConfigFieldValues>();
+        if with_plugin {
+            app.add_plugins(WeaponEffectPlugin);
+        }
         let wire = app.world_mut().spawn_empty().id();
         let mut rig = Self {
             app,
@@ -155,4 +161,27 @@ fn a_model_rebuilt_while_drawn_starts_the_routine_again_on_the_new_root() {
     rig.app.update();
     rig.app.update();
     assert_eq!(rig.take_queued(), [(*b"!w01", Some(rig.root))]);
+}
+
+/// The engage state the draw motion and sounds read.
+fn engage_state(rig: &Rig) -> (bool, bool, bool) {
+    let actor = rig.app.world().get::<FfxiRenderActor>(rig.root).unwrap();
+    (
+        actor.weapons_fully_drawn(),
+        actor.engage_transition_in_progress(),
+        actor.has_due_engage_sounds(),
+    )
+}
+
+#[test]
+fn without_the_plugin_a_draw_queues_no_effect_and_leaves_the_engage_state_alone() {
+    let mut with = Rig::new(effects(true, true));
+    let mut without = Rig::composed(effects(true, true), false);
+    for drawn in [true, false, true] {
+        with.set_drawn(drawn);
+        without.set_drawn(drawn);
+        assert_eq!(engage_state(&without), engage_state(&with), "drawn {drawn}");
+        assert!(without.queued_names().is_empty(), "drawn {drawn}");
+        assert!(!with.queued_names().is_empty(), "drawn {drawn}");
+    }
 }

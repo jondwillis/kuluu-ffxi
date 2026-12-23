@@ -202,7 +202,7 @@ fn stop_zone_ambient_routines(
             continue;
         }
         for (entity, host, mut scheds) in &mut q_host {
-            // The host's own stop stages are handled by dispatch_stop_routine_stages.
+            // The host's own stop stages are handled by dispatch_routine_control_stages.
             if entity != ev.actor && host.zone_routines.contains(&ev.scheduler) {
                 scheds.remove_routine_named(&ev.stage.stage.id);
             }
@@ -281,7 +281,7 @@ mod zone_ambient_tests {
                 poll_action_dat_tasks,
                 sync_zone_ambient_routines,
                 tick_active_schedulers,
-                dispatch_stop_routine_stages,
+                dispatch_routine_control_stages,
                 stop_zone_ambient_routines,
             )
                 .chain(),
