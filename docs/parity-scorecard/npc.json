@@ -1336,8 +1336,8 @@
    "family": "npc",
    "scenario": "Lucky Roll: the event ends on its last line and charges 100 gil at once",
    "status": "different",
-   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr1-end.png; artifacts/survey-c8a2/xb/kuluu/lr1-end.png; artifacts/survey-c8a2/xb/kuluu/lr1-end2.png",
-   "reason": "The reference shows the last line without a wait marker and ends the event at once: 100 gil charged and the daily flag set. Kuluu shows the last line with the wait marker and sends the event end after a second Enter, so the charge lands one key press later.",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/implement-b978-w44/lrp2.png",
+   "reason": "Kuluu 781bb1f29 still shows the last line with the wait marker: after 8 s gil is unchanged (8309) and [LuckyRoll]Played unset. One more Enter charges 100 gil and sets it.",
    "identity": "november",
    "bead": "kuluu-next-f6s0.27.13.1",
    "reason_class": "needs-fix"

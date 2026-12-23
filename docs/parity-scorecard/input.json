@@ -57,10 +57,10 @@
    "scenario": "Gamepad mapping and confirm/cancel swap with the documented controller seed",
    "status": "different",
    "bead": "kuluu-next-g7j8.8",
-   "evidence": "docs/typed-input-gamepad-paired-observations.json; docs/reference-input-pad-consumption.json",
+   "evidence": "docs/typed-input-gamepad-paired-observations.json; artifacts/implement-b978-w44/gp-grid.png; artifacts/implement-b978-w44/gp-grid2.png",
    "identity": "november-virtual-gamepad",
    "reason_class": "needs-fix",
-   "reason": "All 17 buttons and eight stick directions were delivered in both clients. Recorded differences include trigger palettes, active-window focus, logout, and autorun from rest. Reference swapping was observed; Kuluu swapping remains unverified. The seed does not establish retail defaults."
+   "reason": "Kuluu 781bb1f29 synthetic pad now matches the recorded reference for Start (Log out? on No, East cancels), the Ctrl and Alt trigger palettes with East dismissal, and left shoulder at rest (no autorun). Still differs: North in the main menu shows no Log Window focus. The A/B swap was not run in Kuluu."
   },
   {
    "family": "input",

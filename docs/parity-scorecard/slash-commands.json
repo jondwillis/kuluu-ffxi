@@ -2291,20 +2291,20 @@
    "scenario": "Dream Bell: a nearby listener hears the performed note (C4 se006142, C5 se006169) and nothing with /bellsw off",
    "status": "different",
    "bead": "kuluu-next-i828",
-   "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case C",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json; kuluu-next-jcwm notes 2026-12-23",
    "reason_class": "needs-fix",
    "identity": "november",
-   "reason": "Reference listener plays the note sound for each pitch and nothing with /bellsw off; a Kuluu listener requests no sound. Missing feature, so needs-fix."
+   "reason": "Kuluu 781bb1f29 requests no sound for /bell C4 or C5: effect DAT 10069 routine em00 stage opcode 0xB3 (the bell Sep stage) has no handler. Performer and listener share this path. The earlier 101005 requests were footsteps. The reference plays the note's se and nothing with /bellsw off."
   },
   {
    "family": "slash-commands",
    "scenario": "Dream Bell: performer's own bell sound follows the note and /bellsw off silences it",
    "status": "different",
    "bead": "kuluu-next-jcwm",
-   "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case C",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json; kuluu-next-jcwm notes 2026-12-23",
    "reason_class": "needs-fix",
    "identity": "november",
-   "reason": "Reference performer sound follows the note (C4 se006142, C5 se006149) and /bellsw off silences it; Kuluu plays fixed se 101005 for every pitch, also after /bellsw off. Wrong mapping, so needs-fix."
+   "reason": "Kuluu 781bb1f29 requests no sound for /bell C4 or C5: effect DAT 10069 routine em00 stage opcode 0xB3 (the bell Sep stage) has no handler. Performer and listener share this path. The earlier 101005 requests were footsteps. The reference plays the note's se and nothing with /bellsw off."
   },
   {
    "family": "slash-commands",
