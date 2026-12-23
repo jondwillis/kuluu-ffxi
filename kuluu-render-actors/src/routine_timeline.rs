@@ -792,6 +792,14 @@ impl ActiveScheduler {
         self
     }
 
+    /// Marks a routine that was compiled as usual as one with no action request, as s2c 0x03A
+    /// casts other than types 6 and 9 are. Its open condition fields then read 0, and its
+    /// knockback stage takes level 1.
+    pub fn marked_without_action_request(mut self) -> Self {
+        self.no_action_request = true;
+        self
+    }
+
     /// Marks the routine as started by an s2c 0x028 action with these result fields. A routine
     /// compiled through [`Self::from_action_routine`] already carries them.
     pub fn with_action_result(mut self, action_result: ActionResultFields) -> Self {
