@@ -37,6 +37,13 @@ It collects stored reference observations. It adds no new reference capture.
 7. OK with an empty grid prints "You must specify the correct materials." in chat mode 123. The window stays open on OK.
 8. OK with materials closes all synthesis windows to Commands with Synthesis selected.
 
+## Full inventory (kuluu-next-dd51)
+
+Observed 2026-12-23 (reference 4cb22de baseline, game 30261102_0, xi-trial, main bag 30/30).
+Items > crystal > Use prints error table entry 140, "Unable to execute that command. Your inventory is full.", in chat mode 123.
+No grid opens and the Use menu stays open.
+Commands > Synthesis > Crystal Synthesis > crystal prints the same line and stays on the crystal list.
+
 ## Server results
 
 The server answers each accepted request. The result is authoritative; the client does not change inventory itself.

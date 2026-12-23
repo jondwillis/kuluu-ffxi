@@ -27,7 +27,7 @@ use kuluu_snapshot::{SceneSnapshot, Stage, SynthesisResult};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use super::{KeyEventStreams, WorldKeyClaims};
 use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
-use crate::view_native::command_surface::{CommandFeedback, MessageResource};
+use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
 use crate::view_native::gamepad_input::PadKeyEvent;
 use crate::view_native::input::{handle_input_system, CommandTx};
 use crate::view_native::AppPhase;
@@ -281,11 +281,29 @@ fn publish(
     }
 }
 
+/// The reference refuses to open the grid while the main bag has no free
+/// slot, on both routes, and leaves the menu as it was
+/// (docs/synthesis-observations.md).
+fn refuse_full_bag(
+    screen: &SynthesisScreen,
+    feedback: &mut MessageWriter<CommandFeedbackEmitted>,
+) -> bool {
+    let full = screen.capacity > 0 && screen.rows.len() >= screen.capacity;
+    if full {
+        feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::INVENTORY_FULL,
+        )));
+    }
+    full
+}
+
 /// Enter on a crystal opens the Synthesis window on it. Enter on a History
 /// row moves the cursor to OK, dim or not.
 fn apply_actions(
     mut actions: MessageReader<ProviderMenuAction>,
     providers: Res<MenuProviders>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
     mut mode: Option<ResMut<InputMode>>,
     mut screen: Option<ResMut<SynthesisScreen>>,
 ) {
@@ -307,6 +325,9 @@ fn apply_actions(
             else {
                 continue;
             };
+            if refuse_full_bag(screen, &mut feedback) {
+                continue;
+            }
             screen.grid = Some(SynthesisGrid::open(crystal));
             if let Some(InputMode::Menu(stack)) = mode.as_deref_mut() {
                 stack.push(SynthesisPage::Grid.kind());
@@ -323,6 +344,7 @@ fn open_requested(
     mut request: ResMut<SynthesisOpenRequest>,
     mut mode: Option<ResMut<InputMode>>,
     mut screen: Option<ResMut<SynthesisScreen>>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
 ) {
     let Some(index) = request.0.take() else {
         return;
@@ -338,6 +360,9 @@ fn open_requested(
     else {
         return;
     };
+    if refuse_full_bag(screen, &mut feedback) {
+        return;
+    }
     screen.grid = Some(SynthesisGrid::open(crystal));
     if stack
         .current()
@@ -808,6 +833,48 @@ mod tests {
             stack.push(page.kind());
         }
         *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+    }
+
+    fn a_full_bag() -> ContainerView {
+        ContainerView {
+            id: 0,
+            capacity: 3,
+            items: vec![
+                item(1, 16534, true),
+                item(7, WIND, false),
+                item(8, LOG, false),
+            ],
+        }
+    }
+
+    #[test]
+    fn a_full_bag_refuses_both_routes_to_the_grid() {
+        let (mut app, _rx) = fixture();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .containers = vec![a_full_bag()];
+        app.update();
+
+        choose_crystal(&mut app);
+        assert_eq!(page_now(&app), Some(SynthesisPage::Crystals));
+        assert!(app.world().resource::<SynthesisScreen>().grid.is_none());
+
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Items);
+        stack.push(MenuKind::ItemAction {
+            container: 0,
+            index: 7,
+            item_no: WIND,
+        });
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.world_mut().resource_mut::<SynthesisOpenRequest>().0 = Some(7);
+        app.update();
+        assert!(app.world().resource::<SynthesisScreen>().grid.is_none());
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("menu open");
+        };
+        assert_eq!(stack.levels.len(), 3, "the item action menu stays open");
     }
 
     fn page_now(app: &App) -> Option<SynthesisPage> {
