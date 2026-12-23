@@ -156,6 +156,62 @@
       "provenance": "synthetic provider (not LSB-produced behaviour)"
     },
     {
+      "id": "eventnum-0x034-table-band",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Zone string and event DAT resolver: ids 1000+ and the EventNum2 table-id rule"
+      ],
+      "owner_bead": "kuluu-next-dwfc.5.15",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x034",
+        "name": "GP_SERV_COMMAND_EVENTNUM",
+        "size": 52,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 16982156
+          },
+          {
+            "offset": 40,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 140
+          },
+          {
+            "offset": 42,
+            "type": "u16",
+            "name": "EventNum",
+            "value": 50
+          },
+          {
+            "offset": 44,
+            "type": "u16",
+            "name": "EventPara",
+            "value": 3000
+          },
+          {
+            "offset": 46,
+            "type": "u16",
+            "name": "Mode",
+            "value": 8
+          },
+          {
+            "offset": 48,
+            "type": "u16",
+            "name": "EventNum2",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x034_eventnum.h (LSB; UniqueNo, num[8], ActIndex, EventNum, EventPara, Mode, EventNum2, EventPara2). Kuluu decode_event_0x034 reads the same body offsets.",
+      "values_note": "Defaults are probes: Naja Salaheem in Aht Urhgan Whitegate (zone 50), EventNum 50, EventNum2 1. Override with render --set.",
+      "limits": "Only the event start. LSB holds no event for it, so the client's 0x05B ends nothing on the server.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
       "id": "group-solicit-no-reason0",
       "kind": "packet-injection",
       "census_gaps": [
