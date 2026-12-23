@@ -530,6 +530,7 @@ mod tests {
             item_menu_focus: &mut focus,
             sort_options: &mut sort,
             item_viewport: &mut viewport,
+            maze_request: None,
         };
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Items);
