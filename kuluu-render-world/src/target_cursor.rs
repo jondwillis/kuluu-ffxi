@@ -11,7 +11,9 @@
 //! pick, the main-target cursor stays on the current target beside the
 //! blue sub-target arrow (kuluu-next-1yjl.31).
 
+use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
+use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 use crate::camera::{nameplate_anchor, OperatorCamera};
 use kuluu_render_actors::scene::{NameplateLocator, Target};
@@ -78,12 +80,18 @@ pub struct TargetCursor(CursorRole);
 #[derive(Component, Clone, Copy, PartialEq, Eq)]
 struct TargetCursorProvider(HudCursorArt);
 
-/// A shape of the owned arrow. Its colour follows the sub-target tint: the fill
-/// shows the tint and the outline stays dark.
+/// One layer of the owned arrow. The halves take the sub-target tint; the outline stays dark.
 #[derive(Component)]
 struct TargetCursorOwnedPart {
-    fill: bool,
+    layer: OwnedLayer,
     role: CursorRole,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OwnedLayer {
+    Outline,
+    Left,
+    Right,
 }
 
 #[derive(Component)]
@@ -108,86 +116,144 @@ impl Plugin for TargetCursorPlugin {
     }
 }
 
-/// The owned arrow's measured box: the reference draws about 2.8% by 4.4% of
-/// the viewport height, which is 20 by 32 points at the 720-line design size.
-const OWNED_ARROW_WIDTH: f32 = 20.0;
-const OWNED_HEAD_HEIGHT: f32 = 15.0;
-const OWNED_SHAFT_WIDTH: f32 = 8.0;
-const OWNED_SHAFT_HEIGHT: f32 = 14.0;
-const OWNED_OUTLINE: f32 = 2.0;
+/// The owned arrow's box, in points at the 720-line design size: the reference draws about 2.8%
+/// by 4.4% of the viewport height, a small diamond over a notched arrowhead with a gap above the
+/// name (kuluu-next-f6s0.19.21).
+const OWNED_HEIGHT: f32 = 32.0;
+const OWNED_WIDTH: f32 = 18.0;
+const OWNED_GAP: f32 = 2.5;
+const OWNED_OUTLINE: f32 = 1.0;
+/// Texture pixels per point, so the art stays sharp at large UI scales.
+const OWNED_TEXELS: f32 = 8.0;
 /// Rise of the arrow above its resting tip on each of the six frames.
 const OWNED_BOB: [f32; POINTER_FRAMES] = [0.0, 2.0, 4.0, 5.0, 4.0, 2.0];
 
-fn owned_fill(tint: LinearRgba) -> Color {
-    if tint == SUB_TARGET_IN_RANGE {
+/// The two convex halves' outlines in points from the tip, y up, left of the centre line; the
+/// right half mirrors them.
+const DIAMOND_HALF: [Vec2; 3] = [
+    Vec2::new(0.0, 32.0),
+    Vec2::new(-4.5, 27.5),
+    Vec2::new(0.0, 19.0),
+];
+const HEAD_HALF: [Vec2; 3] = [
+    Vec2::new(0.0, 0.0),
+    Vec2::new(-9.0, 21.5),
+    Vec2::new(0.0, 17.0),
+];
+
+fn owned_colors(tint: LinearRgba) -> (Color, Color) {
+    let base = if tint == SUB_TARGET_IN_RANGE {
         theme::TRACK_ARROW
     } else if tint == SUB_TARGET_OUT_OF_RANGE {
         theme::DANGER
     } else {
-        theme::CURSOR
-    }
+        return (theme::TARGET_ARROW_SHADE, theme::TARGET_ARROW_LIGHT);
+    };
+    (base, base.mix(&Color::WHITE, 0.55))
 }
 
-fn spawn_owned_arrow(cursor: &mut ChildSpawnerCommands, role: CursorRole) {
-    let arrow = |parent: &mut ChildSpawnerCommands, fill: bool, grow: f32| {
-        let color = if fill {
-            theme::CURSOR
-        } else {
-            theme::FRAME_BG.with_alpha(1.0)
-        };
-        let part = || TargetCursorOwnedPart { fill, role };
-        let head_width = OWNED_ARROW_WIDTH + 2.0 * grow;
-        let head_height = OWNED_HEAD_HEIGHT + 1.5 * grow;
-        // The head is a zero-size node whose top border mitres into a triangle.
-        parent.spawn((
-            part(),
-            Node {
-                position_type: PositionType::Absolute,
-                left: Length::points(-head_width / 2.0).val(),
-                top: Length::points(-head_height + 0.75 * grow).val(),
-                border: UiRect {
-                    left: Length::points(head_width / 2.0).val(),
-                    right: Length::points(head_width / 2.0).val(),
-                    top: Length::points(head_height).val(),
-                    bottom: Val::ZERO,
-                },
-                ..default()
-            },
-            BorderColor {
-                top: color,
-                left: Color::NONE,
-                right: Color::NONE,
-                bottom: Color::NONE,
-            },
-        ));
-        let shaft_width = OWNED_SHAFT_WIDTH + 2.0 * grow;
-        parent.spawn((
-            part(),
-            Node {
-                position_type: PositionType::Absolute,
-                left: Length::points(-shaft_width / 2.0).val(),
-                top: Length::points(-OWNED_HEAD_HEIGHT - OWNED_SHAFT_HEIGHT - grow).val(),
-                width: Length::points(shaft_width).val(),
-                height: Length::points(OWNED_SHAFT_HEIGHT + 2.0 * grow).val(),
-                ..default()
-            },
-            BackgroundColor(color),
-        ));
+/// Whether `p` lies inside the triangle grown by `grow` points.
+fn in_triangle(p: Vec2, tri: [Vec2; 3], grow: f32) -> bool {
+    let winding = (tri[1] - tri[0]).perp_dot(tri[2] - tri[0]).signum();
+    (0..3).all(|i| {
+        let (a, b) = (tri[i], tri[(i + 1) % 3]);
+        let edge = (b - a).normalize();
+        winding * edge.perp_dot(p - a) >= -grow
+    })
+}
+
+/// A white coverage mask of one layer over the arrow's box grown by the outline.
+fn owned_mask(layer: OwnedLayer, images: &mut Assets<Image>) -> Handle<Image> {
+    let pad = OWNED_OUTLINE;
+    let size = Vec2::new(OWNED_WIDTH + 2.0 * pad, OWNED_HEIGHT + 2.0 * pad);
+    let (width, height) = (
+        (size.x * OWNED_TEXELS) as u32,
+        (size.y * OWNED_TEXELS) as u32,
+    );
+    let inside = |p: Vec2| {
+        let mirrored = Vec2::new(-p.x, p.y);
+        [DIAMOND_HALF, HEAD_HALF]
+            .into_iter()
+            .any(|tri| match layer {
+                OwnedLayer::Outline => in_triangle(p, tri, pad) || in_triangle(mirrored, tri, pad),
+                OwnedLayer::Left => in_triangle(p, tri, 0.0),
+                OwnedLayer::Right => in_triangle(mirrored, tri, 0.0),
+            })
     };
+    const SAMPLES: u32 = 4;
+    let mut data = Vec::with_capacity((width * height * 4) as usize);
+    for y in 0..height {
+        for x in 0..width {
+            let mut covered = 0;
+            for sy in 0..SAMPLES {
+                for sx in 0..SAMPLES {
+                    let at = Vec2::new(
+                        x as f32 + (sx as f32 + 0.5) / SAMPLES as f32,
+                        y as f32 + (sy as f32 + 0.5) / SAMPLES as f32,
+                    ) / OWNED_TEXELS;
+                    let p = Vec2::new(at.x - size.x / 2.0, size.y - pad - at.y);
+                    covered += u32::from(inside(p));
+                }
+            }
+            let alpha = (covered * 255 / (SAMPLES * SAMPLES)) as u8;
+            data.extend_from_slice(&[255, 255, 255, alpha]);
+        }
+    }
+    images.add(Image::new(
+        Extent3d {
+            width,
+            height,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        data,
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::default(),
+    ))
+}
+
+fn spawn_owned_arrow(
+    cursor: &mut ChildSpawnerCommands,
+    role: CursorRole,
+    masks: &[(OwnedLayer, Handle<Image>)],
+) {
     for (step, bob) in OWNED_BOB.into_iter().enumerate() {
         cursor
             .spawn((
                 TargetCursorFrame(step, role),
                 Node {
                     position_type: PositionType::Absolute,
-                    top: Length::points(-bob).val(),
+                    top: Length::points(-bob - OWNED_GAP).val(),
                     ..default()
                 },
                 Visibility::Hidden,
             ))
             .with_children(|frame| {
-                arrow(frame, false, OWNED_OUTLINE);
-                arrow(frame, true, 0.0);
+                for (layer, mask) in masks {
+                    let color = match layer {
+                        OwnedLayer::Outline => theme::TARGET_ARROW_EDGE,
+                        OwnedLayer::Left => theme::TARGET_ARROW_SHADE,
+                        OwnedLayer::Right => theme::TARGET_ARROW_LIGHT,
+                    };
+                    frame.spawn((
+                        TargetCursorOwnedPart {
+                            layer: *layer,
+                            role,
+                        },
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: Length::points(-OWNED_WIDTH / 2.0 - OWNED_OUTLINE).val(),
+                            top: Length::points(-OWNED_HEIGHT - OWNED_OUTLINE).val(),
+                            width: Length::points(OWNED_WIDTH + 2.0 * OWNED_OUTLINE).val(),
+                            height: Length::points(OWNED_HEIGHT + 2.0 * OWNED_OUTLINE).val(),
+                            ..default()
+                        },
+                        ImageNode {
+                            color,
+                            ..ImageNode::new(mask.clone())
+                        },
+                    ));
+                }
             });
     }
 }
@@ -212,6 +278,11 @@ fn load_target_cursor(
         return;
     }
     if art == HudCursorArt::Owned {
+        let Some(mut images) = images else {
+            return;
+        };
+        let masks = [OwnedLayer::Outline, OwnedLayer::Left, OwnedLayer::Right]
+            .map(|layer| (layer, owned_mask(layer, &mut images)));
         for role in [CursorRole::Beside, CursorRole::Subject] {
             commands
                 .spawn((
@@ -224,7 +295,7 @@ fn load_target_cursor(
                     GlobalZIndex(1),
                     Visibility::Hidden,
                 ))
-                .with_children(|cursor| spawn_owned_arrow(cursor, role));
+                .with_children(|cursor| spawn_owned_arrow(cursor, role, &masks));
         }
         return;
     }
@@ -373,12 +444,8 @@ fn place_target_cursor(
     )>,
     mut cursors: Query<(&TargetCursor, &mut Node, &mut Visibility)>,
     mut frames: Query<(&TargetCursorFrame, &mut Visibility), Without<TargetCursor>>,
-    mut quads: Query<(&TargetCursorQuad, &mut ImageNode)>,
-    mut owned: Query<(
-        &TargetCursorOwnedPart,
-        Option<&mut BackgroundColor>,
-        Option<&mut BorderColor>,
-    )>,
+    mut quads: Query<(&TargetCursorQuad, &mut ImageNode), Without<TargetCursorOwnedPart>>,
+    mut owned: Query<(&TargetCursorOwnedPart, &mut ImageNode), Without<TargetCursorQuad>>,
 ) {
     let position = |id: u32| {
         actors
@@ -435,16 +502,15 @@ fn place_target_cursor(
                 });
             }
         }
-        for (part, background, border) in &mut owned {
-            if part.role != role || !part.fill {
-                continue;
-            }
-            let want = owned_fill(tint);
-            if let Some(mut background) = background {
-                background.set_if_neq(BackgroundColor(want));
-            }
-            if let Some(mut border) = border {
-                border.top = want;
+        let (left, right) = owned_colors(tint);
+        for (part, mut image) in &mut owned {
+            let want = match part.layer {
+                OwnedLayer::Left => left,
+                OwnedLayer::Right => right,
+                OwnedLayer::Outline => continue,
+            };
+            if part.role == role && image.color != want {
+                image.color = want;
             }
         }
         for (quad, mut image) in &mut quads {
@@ -753,24 +819,39 @@ mod tests {
 
     #[test]
     fn the_owned_arrow_takes_the_sub_target_colour() {
-        assert_eq!(owned_fill(LinearRgba::WHITE), theme::CURSOR);
-        assert_eq!(owned_fill(SUB_TARGET_IN_RANGE), theme::TRACK_ARROW);
-        assert_eq!(owned_fill(SUB_TARGET_OUT_OF_RANGE), theme::DANGER);
+        assert_eq!(
+            owned_colors(LinearRgba::WHITE),
+            (theme::TARGET_ARROW_SHADE, theme::TARGET_ARROW_LIGHT)
+        );
+        assert_eq!(owned_colors(SUB_TARGET_IN_RANGE).0, theme::TRACK_ARROW);
+        assert_eq!(owned_colors(SUB_TARGET_OUT_OF_RANGE).0, theme::DANGER);
         let (mut app, _) = owned_world();
         app.world_mut().resource_mut::<Target>().id = Some(7);
         app.update();
-        let mut fills = app
+        let mut parts = app
             .world_mut()
-            .query::<(&TargetCursorOwnedPart, Option<&BackgroundColor>)>();
-        let shaft = fills
+            .query::<(&TargetCursorOwnedPart, &ImageNode)>();
+        let left = parts
             .iter(app.world())
-            .find_map(|(p, bg)| {
-                (p.fill && p.role == CursorRole::Subject)
-                    .then_some(bg)
-                    .flatten()
-            })
-            .expect("a filled shaft");
-        assert_eq!(shaft.0, theme::CURSOR);
+            .find(|(p, _)| p.layer == OwnedLayer::Left && p.role == CursorRole::Subject)
+            .expect("a left half")
+            .1
+            .color;
+        assert_eq!(left, theme::TARGET_ARROW_SHADE);
+    }
+
+    /// The notch between the halves' wings and the gap between diamond and head are empty.
+    #[test]
+    fn the_owned_arrow_is_a_diamond_over_a_notched_head() {
+        let filled = |p: Vec2| {
+            [DIAMOND_HALF, HEAD_HALF]
+                .into_iter()
+                .any(|tri| in_triangle(p, tri, 0.0))
+        };
+        assert!(filled(Vec2::new(-0.5, 1.5)), "tip");
+        assert!(filled(Vec2::new(-1.0, 27.0)), "diamond");
+        assert!(filled(Vec2::new(-7.0, 19.0)), "wing");
+        assert!(!filled(Vec2::new(-0.2, 18.0)), "notch and gap");
     }
 
     #[test]
