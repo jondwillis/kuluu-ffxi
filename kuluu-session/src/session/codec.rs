@@ -1776,7 +1776,7 @@ pub(crate) fn build_subpacket_chat(sync: u16, kind: u8, text: &str) -> Vec<u8> {
     ));
     buf[4] = kind;
 
-    buf[6..6 + str_len].copy_from_slice(&str_bytes[..str_len]);
+    buf[6..6 + str_len].copy_from_slice(&str_bytes);
 
     buf
 }
@@ -1809,8 +1809,7 @@ pub(crate) fn build_subpacket_tell(sync: u16, recipient: &str, text: &str) -> Ve
 
     buf[6..6 + r_len].copy_from_slice(&r_bytes[..r_len]);
 
-    buf[CHAT_NAME_MESSAGE_OFFSET..CHAT_NAME_MESSAGE_OFFSET + t_len]
-        .copy_from_slice(&t_bytes[..t_len]);
+    buf[CHAT_NAME_MESSAGE_OFFSET..CHAT_NAME_MESSAGE_OFFSET + t_len].copy_from_slice(&t_bytes);
     buf
 }
 

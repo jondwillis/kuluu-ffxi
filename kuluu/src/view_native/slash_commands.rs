@@ -1402,34 +1402,28 @@ fn is_trust_id(id: u32) -> bool {
     id >= 0x0100_0000
 }
 
-/// `book N` (1..40) and `set N` (1..10) switch the active macro palette
-/// without a chat line (survey-485f-h23). Numbers past the range print
-/// nothing and change nothing.
+/// `book N` and `set N` switch the active macro palette without a chat line
+/// (survey-485f-h23). A number past the last book or set wraps: book 43 is
+/// book 3 and set 13 is set 3. Zero is a command error.
 fn macro_palette(c: &SlashCtx) -> SlashOutcome {
+    use kuluu_render::hud::macro_bar::{BOOKS, SETS_PER_BOOK};
     let args = split_command_args(c.rest);
-    match (args.first().map(String::as_str), args.get(1)) {
-        (Some("book"), Some(number)) => match number.parse::<u32>() {
-            Ok(n) if (1..=u32::from(kuluu_render::hud::macro_bar::BOOKS)).contains(&n) => {
-                SlashOutcome::MacroPalette {
-                    book: Some((n - 1) as u8),
-                    set: None,
-                }
-            }
-            Ok(n) if n >= 1 => SILENT,
-            _ => command_error(c),
-        },
-        (Some("set"), Some(number)) => match number.parse::<u32>() {
-            Ok(n) if (1..=u32::from(kuluu_render::hud::macro_bar::SETS_PER_BOOK)).contains(&n) => {
-                SlashOutcome::MacroPalette {
-                    book: None,
-                    set: Some((n - 1) as u8),
-                }
-            }
-            Ok(n) if n >= 1 => SILENT,
-            _ => command_error(c),
-        },
-        _ => command_error(c),
+    let wrapped = |count: u8| {
+        let number = args.get(1)?.parse::<u32>().ok()?;
+        u8::try_from(number.checked_sub(1)? % u32::from(count)).ok()
+    };
+    match args.first().map(String::as_str) {
+        Some("book") => wrapped(BOOKS).map(|book| SlashOutcome::MacroPalette {
+            book: Some(book),
+            set: None,
+        }),
+        Some("set") => wrapped(SETS_PER_BOOK).map(|set| SlashOutcome::MacroPalette {
+            book: None,
+            set: Some(set),
+        }),
+        _ => None,
     }
+    .unwrap_or_else(|| command_error(c))
 }
 
 /// Each Region Info map command opens its page directly, without a chat line.
@@ -4077,19 +4071,14 @@ pub(crate) mod tests {
             let out = parse_knowing(line, None);
             assert!(is_command_error(&out, line), "{line}: {out:?}");
         }
-        for line in [
-            "/returntrust all",
-            "/returnfaith all",
-            "/macro book 41",
-            "/macro set 11",
-        ] {
+        for line in ["/returntrust all", "/returnfaith all"] {
             let out = parse_knowing(line, None);
             assert!(is_silent(&out), "{line}: {out:?}");
         }
     }
 
     /// `/macro book N` and `/macro set N` switch the active zero-based book
-    /// or set; a number past the range prints nothing and switches nothing.
+    /// or set; a number past the range wraps.
     #[test]
     fn macro_book_and_set_switch_the_palette() {
         for (line, want_book, want_set) in [
@@ -4097,6 +4086,13 @@ pub(crate) mod tests {
             ("/macro book 40", Some(39), None),
             ("/macro set 1", None, Some(0)),
             ("/macro set 10", None, Some(9)),
+            ("/macro book 41", Some(0), None),
+            ("/macro book 43", Some(2), None),
+            ("/macro book 80", Some(39), None),
+            ("/macro book 003", Some(2), None),
+            ("/macro set 11", None, Some(0)),
+            ("/macro set 13", None, Some(2)),
+            ("/macro set 20", None, Some(9)),
         ] {
             match parse_knowing(line, None) {
                 SlashOutcome::MacroPalette { book, set } => {
@@ -5318,9 +5314,23 @@ pub(crate) mod tests {
         }
     }
 
+    /// The reference follows the selected player for the typed `<t>`.
+    #[test]
+    fn follow_t_uses_the_current_target() {
+        let entities = vec![ent(101, "Bob", EntityKind::Pc, 0.0, 0.0)];
+        for line in ["/follow <t>", "/follow <T>"] {
+            match parse_slash_t(line, &entities, origin(), Some(101), None) {
+                SlashOutcome::Command(AgentCommand::Follow { target_id, .. }) => {
+                    assert_eq!(target_id, 101, "{line}");
+                }
+                other => panic!("{line}: {other:?}"),
+            }
+        }
+    }
+
     #[test]
     fn follow_without_anyone_to_follow_is_a_command_error() {
-        for line in ["/follow", "/follow Zzzqq"] {
+        for line in ["/follow", "/follow <t>", "/follow Zzzqq"] {
             let out = parse_slash_t(line, &empty_entities(), origin(), None, None);
             assert!(is_command_error(&out, line), "{line}: {out:?}");
         }

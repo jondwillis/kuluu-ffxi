@@ -333,11 +333,10 @@
   {
    "family": "combat",
    "scenario": "Battle action menu rows after engaging",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-bb9t",
-   "evidence": "artifacts/parity-survey-61fc/g2/notes.md, pairs/m2-crop.png, s4.png and s5.png; kuluu-next-bb9t",
-   "reason_class": "needs-fix",
-   "reason": "Both clients engaged with /attack <t>. The reference immediately opened seven Commands rows. Kuluu needed another Enter and omitted the Disengage submenu arrow.",
+   "evidence": "artifacts/implement-b978-w40/recheck34/engage-menu.png; artifacts/implement-b978-w40/recheck34/engage-ref.png; earlier: artifacts/parity-survey-61fc/g2/notes.md, pairs/m2-crop.png, s4.png and s5.png; kuluu-next-bb9t",
+   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: paired with Kuluu 9783a022d (main35). Both open the same seven rows at once, with submenu marks on Magic and Disengage. Row chrome is scored separately.",
    "identity": "november"
   },
   {
@@ -961,12 +960,10 @@
   {
    "family": "combat",
    "scenario": "Melee lines name the attacker (two mob families attacking at a reive)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.5",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/rv1.png, artifacts/parity-survey-61fc/w8/pairs/rv2.png, artifacts/parity-survey-61fc/w8/ref-chatlog-reive.json, artifacts/parity-survey-61fc/w8/nat-chatlog-reive.json",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Same damage values, but Kuluu names every Knotted Root attack 'The Bounding Chapuli'."
+   "evidence": "artifacts/implement-b978-w40/recheck37/reive-chat-log.json, reive-action-events.jsonl and reive-names.png: Kuluu on 4c9df2602 names Knotted Root and Bounding Chapuli lines by the acting entity (33 Root and 103 Chapuli miss lines, no mismatch; Root and Chapuli hit and defeat lines); reference half ref-chatlog-reive.json in artifacts/parity-survey-61fc/w8",
+   "identity": "november"
   },
   {
    "family": "combat",
@@ -2317,6 +2314,16 @@
    "status": "matched",
    "bead": "kuluu-next-vxne.76",
    "evidence": "docs/monster-skill-log-entries-and-row-36-implement-1462-w43-20261222.json (reference chat_log, 6 of 6: one mode 28 entry, two rows) against Kuluu 127aafa14 (game 30261102_0, baseline, local slot 0, Shadenative, JonathaMini8044, implement-1462 2026-12-22): 3 of 3 injections give one mode 28 entry with both rows; artifacts/implement-1462/batch/frogkick_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Engaged battle menu row chrome",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: paired with Kuluu 9783a022d (main35). The reference draws choice bars and solid submenu triangles; Kuluu draws flat text rows and a small \">\".",
+   "bead": "kuluu-next-rdqp",
+   "evidence": "artifacts/implement-b978-w40/recheck34/engage-menu.png",
    "identity": "november"
   }
  ]

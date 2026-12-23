@@ -74,6 +74,7 @@ pub mod linkshell;
 pub mod list_view;
 pub mod log_view;
 pub mod own_bazaar;
+pub mod phrase_picker;
 pub mod region_maps;
 pub mod search_comment;
 pub mod search_criteria;
@@ -96,6 +97,7 @@ pub mod logout_countdown;
 pub mod macro_bar;
 pub mod macro_editor;
 pub mod macro_menu;
+pub mod maze_monger;
 mod menu_list;
 // Depends on `crate::minimap`, which is itself gated off wasm (lib.rs).
 #[cfg(not(target_arch = "wasm32"))]

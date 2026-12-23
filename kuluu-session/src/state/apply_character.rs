@@ -91,6 +91,11 @@ impl SessionState {
                 *slot = Some(record.words);
                 changed
             }
+            AgentEvent::MazeUnlocksReceived(unlocks) => {
+                let changed = self.maze_unlocks != Some(*unlocks);
+                self.maze_unlocks = Some(*unlocks);
+                changed
+            }
             AgentEvent::MapMarkerMasksReceived { words } => {
                 let next = Some(kuluu_snapshot::MapMarkerMasks { words: *words });
                 let changed = self.map_marker_masks != next;
@@ -522,6 +527,7 @@ impl SessionState {
             }
             AgentEvent::InventoryUpdated { container, update } => {
                 self.apply_furnishing_update(*container, update);
+                self.apply_maze_tabula_update(*container, update);
                 self.apply_equipment_detail_update(*container, update);
                 let entry = self.inventory.containers.entry(*container).or_default();
                 match update {
@@ -590,7 +596,8 @@ impl SessionState {
                         }
                     }
                     InventoryUpdate::FurnishingChanged { .. }
-                    | InventoryUpdate::EquipmentDetailChanged { .. } => {}
+                    | InventoryUpdate::EquipmentDetailChanged { .. }
+                    | InventoryUpdate::MazeTabulaChanged { .. } => {}
                 }
                 true
             }

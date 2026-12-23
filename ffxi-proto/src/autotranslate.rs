@@ -53,6 +53,39 @@ pub const TAG_KEY_ITEM_HIGH_BYTE: u8 = 0x16;
 #[cfg(test)]
 const TAG_HALF_ABSENT: u8 = 0xFF;
 
+// A phrase of a typed draft is one private-use character, so the editor's
+// cursor, history and length limit treat it as one unit. The dictionary's
+// entries are all type 2, language 2 (ROM/168/25.DAT).
+const DRAFT_TOKEN_BASE: u32 = 0x000F_0000;
+const DICTIONARY_TAG_TYPE: u8 = 0x02;
+const DICTIONARY_TAG_LANGUAGE: u8 = 0x02;
+
+/// The draft character that stands for the dictionary entry `category`, `index`.
+pub fn draft_token(category: u8, index: u8) -> char {
+    let id = u32::from(u16::from_be_bytes([category, index]));
+    char::from_u32(DRAFT_TOKEN_BASE + id).unwrap_or('\u{FFFD}')
+}
+
+/// The six wire bytes of a draft token, or `None` for an ordinary character.
+pub fn draft_token_tag(c: char) -> Option<[u8; TAG_LEN]> {
+    let id = u32::from(c).checked_sub(DRAFT_TOKEN_BASE)?;
+    let [category, index] = u16::try_from(id).ok()?.to_be_bytes();
+    Some([
+        MARKER,
+        DICTIONARY_TAG_TYPE,
+        DICTIONARY_TAG_LANGUAGE,
+        category,
+        index,
+        MARKER,
+    ])
+}
+
+/// The phrase a draft token stands for, without delimiters.
+pub fn draft_token_text(c: char) -> Option<String> {
+    let [_, ty, lang, category, index, _] = draft_token_tag(c)?;
+    Some(resolve(ty, lang, category, index, &FrozenNames))
+}
+
 /// What a tag whose text is an id's name, rather than a dictionary phrase,
 /// names.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -374,6 +407,23 @@ mod tests {
         let names = OneName(TagTarget::Item(0x0102), "not a phrase");
         let bytes = [0xFD, 0x02, 0x02, 0x01, 0x01, 0xFD];
         assert_eq!(decode_with(&bytes, &names), "{Nice to meet you.}");
+    }
+
+    // The reference stores Greetings' "All right!" as FD 02 02 01 11 FD in a
+    // macro line (docs/config-macro-anim-paired-observations-20261201.json).
+    #[test]
+    fn a_draft_token_encodes_the_dictionary_tag() {
+        let draft = format!("hi {}", draft_token(1, 0x11));
+        let bytes = crate::text::encode(&draft);
+        assert_eq!(
+            bytes,
+            [b'h', b'i', b' ', 0xFD, 0x02, 0x02, 0x01, 0x11, 0xFD]
+        );
+        assert_eq!(
+            crate::text::as_sent(&draft),
+            "hi \u{E010}All right!\u{E011}"
+        );
+        assert_eq!(crate::text::encode_within(&draft, 8), (b"hi ".to_vec(), 3));
     }
 
     #[test]

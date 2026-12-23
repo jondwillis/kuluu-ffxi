@@ -272,11 +272,10 @@
   {
    "family": "items",
    "scenario": "Items list: newly obtained items listed at the end",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.54",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-07r.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference appends new Potions after the last row; Kuluu lists them in slot order",
+   "evidence": "artifacts/implement-b978-w40/recheck34/arr.png; artifacts/implement-b978-w40/recheck34/arr2.png; earlier: artifacts/parity-survey-61fc/w2/pairs/it-07r.png",
+   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: Kuluu ac5c7a4f1 (main30) against the recorded reference observation (artifacts/parity-survey-61fc/w2/pairs/it-07r.png). A new Potion in a freed middle slot lists last, before and after close and reopen.",
    "identity": "november"
   },
   {
@@ -310,10 +309,13 @@
    "scenario": "Items: Recycle Bin view of dropped items",
    "status": "different",
    "bead": "kuluu-next-zdd.73",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md; re-trial 2026-11-23 Kuluu 194d5269: artifacts/zdd.71-c7a1/rb-kuluu-final.png",
+   "evidence": "artifacts/implement-b978-w38/quick/recycle-bin-open.png; artifacts/implement-b978-w40/recheck34/rb.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-11-23 (194d5269): title, help, bin list beside the inventory list and the item card now match rb8c. Still different: Kuluu anchors the item card above the log instead of directly under the lists, and keeps the Options panel open on the right (kuluu-next-zdd.73)."
+   "reason": "2026-12-22 implement-b978-w38, Kuluu 4c9df2602 (main37), against the stored reference observation (4cb22de baseline, game 30261102_0): the bin now opens, stays open and lists the dropped items (kuluu-next-tw93); Kuluu still shows the Options box beside the two lists, which the reference hides.",
+   "needs": [
+    "kuluu-next-tw93"
+   ]
   },
   {
    "family": "items",
@@ -419,10 +421,13 @@
    "scenario": "Recycle Bin: retrieve part of a stacked item with the quantity selector",
    "status": "different",
    "bead": "kuluu-next-zdd.88",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-q-drop-recycle",
+   "evidence": "artifacts/implement-b978-w40/recheck34/rb.png; earlier: docs/solo-items-commands-paired-observations-20261128.json case l-q-drop-recycle",
    "identity": "november",
-   "reason": "Reference: Enter on 12 fire crystals in the bin opens a quantity selector; 5 return and 7 stay, with no log line. Kuluu: Enter opens a different menu and retrieves nothing.",
-   "reason_class": "needs-fix"
+   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: Kuluu ac5c7a4f1 (main30) cannot open the bin (kuluu-next-tw93), and the source has no quantity selector for a bin row (confirm opens the item submenu).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-tw93"
+   ]
   },
   {
    "family": "items",
@@ -611,12 +616,11 @@
   {
    "family": "items",
    "scenario": "Maze Tabula M01 from the item menu opens the editable maze picker (prvdungp)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.58.5",
-   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "evidence": "artifacts/implement-b978-w39/maze: open_ref.png; kuluu/k3.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Opens picker on confirm. Kuluu: /item gives 'Unable to use item.'; menu path unconfirmed. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+   "reason": "Items > Use on M01 opens the picker on the voucher list. Kuluu 72d3037dc, ref 4cb22de game 30261102_0 baseline, local server slot (unlocks by GM Lua, 0x0AD from LSB learn calls), 2026-12-22."
   },
   {
    "family": "items",
@@ -714,12 +718,11 @@
   {
    "family": "items",
    "scenario": "Key Items list and Examine prompt: right end of the help bar",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-mphj",
-   "evidence": "docs/feature-census-layout-witnesses-t6.json (frames ki2_ref.png, k-ki-perm_small.png, ref-evitem01_ref.png, k-evitem01_small.png under build/survey-131d-w442/f, local).",
+   "evidence": "artifacts/implement-b978-w40/recheck34/ki-sheet.png; artifacts/implement-b978-w40/recheck34/ki3-sheet.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference leaves the right end of the help bar empty. Kuluu shows '- : page' on the item list and on the Examine prompt."
+   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: paired with Kuluu ac5c7a4f1 (main30). Category list, item list and Examine prompt: the right end of the help bar is empty on both."
   },
   {
    "scenario": "Interaction pair: Item list with the item information card open when a playable event starts (!cs 324): list and card close, the menu key opens nothing during the lock, nothing reopens after !release",

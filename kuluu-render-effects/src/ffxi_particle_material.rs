@@ -426,8 +426,11 @@ impl FfxiParticleMaterial {
     ///   wall loses the same amount as a bright floor and can reach zero. In linear light
     ///   the same subtraction removes much less from the dark wall.
     ///
-    /// These keep their own analytic additive form: sky layers, the projected class, and
-    /// the enhanced soft lamp glow.
+    /// - Elements of the projected class: their zone pass also adds to the stored ground. The
+    ///   Stone ground puff adds about a quarter of white over lit paving, and its linear value
+    ///   is nearly invisible there (kuluu-next-dwfc.18).
+    ///
+    /// These keep their own analytic additive form: sky layers and the enhanced soft lamp glow.
     pub fn byte_space_eligible(&self) -> bool {
         if self.reverse_subtract {
             return self.textured_path();
@@ -437,7 +440,6 @@ impl FfxiParticleMaterial {
             AlphaMode::Add => {
                 (self.textured_path() || self.untextured_path())
                     && !self.sky_layer
-                    && !self.zone_projected
                     && !self.soft_glow
             }
             _ => false,

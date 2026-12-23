@@ -67,9 +67,11 @@ pub use search_criteria::SearchCriteriaPlugin;
 pub use search_menu::SearchMenuPlugin;
 mod assist_moderation;
 mod link_menu_session;
+mod phrase_picker;
 mod player_search;
 pub use assist_moderation::AssistModerationPlugin;
 pub use link_menu_session::LinkMenuSessionPlugin;
+pub use phrase_picker::PhrasePickerPlugin;
 pub use player_search::{PlayerSearchSubmit, PlayerSearchUiPlugin, SearchFilter, SearchOrigin};
 
 mod settings_menu;
@@ -78,6 +80,7 @@ pub use settings_menu::SettingsMenuPlugin;
 mod automaton_menu;
 mod blue_spells_menu;
 mod equipment_menu;
+pub(super) mod maze_monger;
 pub use equipment_menu::EquipmentMenuPlugin;
 
 mod inventory_menu;

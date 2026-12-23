@@ -77,35 +77,29 @@
   {
    "family": "nameplate",
    "scenario": "Conflict: nation crest glyph on team nameplates",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.10",
-   "evidence": "docs/ballista-conflict-hud-paired-observations-20261222.json (synthetic provider, local server slot 1, pin 4cb22de1, game 30261102_0, baseline profile; frames artifacts/implement-b978-w41/conflict-hud/)",
-   "reason": "Remote plate crest and colour match under allegiance 2 to 6. The own plate differs: the reference draws another type glyph for itself (2 blue gear, 3 yellow tree, 4 wyvern, 5 griffon), Kuluu the allegiance glyph. Cause: BallistaInfo is not decoded (kuluu-next-f6s0.27.2.8).",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-f6s0.27.2.8"
-   ]
+   "evidence": "docs/conflict-team-state-recheck-20261222.json (reference halves stored, Kuluu ec8816a5d; frames artifacts/implement-b978-w41/conflict-teams/)",
+   "reason": "Own and remote plates draw the reference crest under !setallegiance 2 to 6, without a Flamme flag.",
+   "identity": "november"
   },
   {
    "family": "nameplate",
    "scenario": "Conflict: party member with a team allegiance takes the party colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.9",
-   "evidence": "docs/conflict-nameplate-paired-observations-20261202.json (97f90558, survey-e1c4-zz7; ref 4cb22de baseline, Kuluu target/idx-pool-1/debug/kuluu sha256 a834ab95, chars 17/18, xi-trial, !setallegiance staging) party step",
-   "reason": "Reference remote party member name turns cyan-white and keeps the crest; Kuluu keeps team red (D2).",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/conflict-team-state-recheck-20261222.json (reference halves stored, Kuluu ec8816a5d; frames artifacts/implement-b978-w41/conflict-teams/)",
+   "reason": "A party mate with allegiance 2 takes the party colour and keeps the crest; the own name keeps the team colour.",
+   "identity": "november"
   },
   {
    "family": "nameplate",
    "scenario": "Conflict: own nameplate colour under allegiance 2..6",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.8",
-   "evidence": "docs/conflict-nameplate-paired-observations-20261202.json (97f90558, survey-e1c4-zz7; ref 4cb22de baseline, Kuluu target/idx-pool-1/debug/kuluu sha256 a834ab95, chars 17/18, xi-trial, !setallegiance staging) self 2..6",
-   "reason": "The reference self plate shows a different team colour from the staged value (2 blue, 3 yellow, 4 blue, 5 green, 6 blue), so it reads its own allegiance from another source than the remote plate; Kuluu shows the staged colour. Byte source (0x037 0x34..0x39 or 0x00D 0x29/0x32) still to be logged.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/conflict-team-state-recheck-20261222.json (reference halves stored, Kuluu ec8816a5d; frames artifacts/implement-b978-w41/conflict-teams/)",
+   "reason": "Own plate reads BallistaInfo from 0x037: 2 blue, 3 yellow, 4 blue, 5 green, 6 blue, as the reference.",
+   "identity": "november"
   },
   {
    "family": "nameplate",
@@ -120,12 +114,11 @@
   {
    "family": "nameplate",
    "scenario": "Conflict: remote plate glyph and colour per BallistaInfo 1..7 under allegiance 6 (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.10",
-   "evidence": "docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "evidence": "docs/conflict-team-state-recheck-20261222.json (reference halves stored, Kuluu ec8816a5d; frames artifacts/implement-b978-w41/conflict-teams/)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference glyph and name colour vary with BallistaInfo (blue, red, yellow-green, green); Kuluu shows the same green griffon for every value."
+   "reason": "BallistaInfo 1 to 7 pick the reference glyph and name colour (synthetic provider, not LSB-produced behaviour)."
   },
   {
    "family": "nameplate",
@@ -252,11 +245,10 @@
    "family": "nameplate",
    "identity": "november",
    "scenario": "Target window name colour and crest when targeting the own character (allegiance 2..6)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.8",
-   "evidence": "docs/trial-allegiance-staging-paired-observations-survey-5ef9-w49-20261203.json; artifacts/survey-5ef9-w49/ (git-ignored); frames g1-a2..a6, g1-montage.png",
-   "reason": "Reference own target name takes the own-plate colour with a crest (2 blue, 3 yellow, 4 blue-teal, 5 green, 6 blue-teal); Kuluu uses the remote mapping (2 red, 3 blue, 4 yellow-green, 5 blue-teal, 6 green) with the '?' marker (survey-5ef9-w49).",
-   "reason_class": "needs-fix"
+   "evidence": "docs/conflict-team-state-recheck-20261222.json (reference halves stored, Kuluu ec8816a5d; frames artifacts/implement-b978-w41/conflict-teams/)",
+   "reason": "Own Target window draws the reference name colour and crest under 2 to 6."
   },
   {
    "family": "nameplate",
@@ -284,7 +276,7 @@
    "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/n1_a2_ref.png..n1_a0_ref.png n1k_a2_kul.png..n1k_a0_kul.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps the green NPC name colour and adds a nation or team glyph (a2, a3 San d'Oria emblem; a4 blue Bastok-style emblem; a5 yellow Windurst tree; a6 blue horse emblem; a0 none). Kuluu draws no glyph and recolours the name (a2 pale green, a3 pink, a4 and a5 yellow, a6 green, a0 pale green)."
+   "reason": "The reference keeps the green NPC name and adds a team glyph. Kuluu ec8816a5d keeps the NPC colour (unit test, no fresh capture) and still draws no glyph on non-players."
   },
   {
    "family": "nameplate",
@@ -359,13 +351,12 @@
   },
   {
    "family": "nameplate",
-   "evidence": "docs/lock-bundle-ak76-plate-bi-paired-observations-20261204-w59.json (survey-a0a0-w59, local server slot 0, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 362d1e9b3601da55, chars Shadecheck/Shadenative); run sheet docs/lock-bundle-ak76-plate-bi-runsheet-20261204-w59.md; frames build/w59 local not committed",
+   "evidence": "docs/conflict-team-state-recheck-20261222.json (reference halves stored, Kuluu ec8816a5d; frames artifacts/implement-b978-w41/conflict-teams/)",
    "identity": "november",
    "scenario": "Conflict: remote plate marker under allegiance 6 with BallistaInfo 1, 2, 3, 4 and 6 (synthetic provider (not LSB-produced behaviour))",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.10",
-   "reason_class": "needs-fix",
-   "reason": "Reference glyph and name colour follow BallistaInfo: 1 red banner and red, 2 blue crest and blue, 3 yellow tree and yellow, 4 and 6 blue wyvern shield and cyan. Kuluu shows the green lion shield and green name for each."
+   "reason": "BallistaInfo 1, 2, 3, 4 and 6 draw red banner, blue gear, yellow tree, cyan wyvern, cyan wyvern (synthetic provider, not LSB-produced behaviour)."
   },
   {
    "family": "nameplate",

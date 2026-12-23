@@ -5,6 +5,8 @@ use crate::hud::style::{self, theme};
 use crate::hud::world_commands::{ChatModeDetail, ChatModeDetails, WorldChatMode};
 use kuluu_render_ui::input_mode::InputMode;
 
+use crate::hud::phrase_picker::PhrasePickerView;
+
 #[derive(Component)]
 pub struct ChatInputBar;
 
@@ -34,6 +36,37 @@ const TAB_RADIUS: style::Length = style::Length::points(3.0);
 /// The reference draws the tab as a grey filled plate with dark lettering.
 const TAB_FILL: Color = theme::CHAT_TAB_FILL;
 const TAB_TEXT: Color = theme::CHAT_TAB_TEXT;
+
+/// The draft as coloured runs, with the caret and the preview at `cursor`.
+fn draft_runs(
+    prefix: &str,
+    text: &str,
+    cursor: usize,
+    preview: Option<&str>,
+) -> Vec<(String, Color)> {
+    fn push(runs: &mut Vec<(String, Color)>, text: &str, colour: Color) {
+        match runs.last_mut() {
+            Some((run, last)) if *last == colour => run.push_str(text),
+            _ => runs.push((text.to_owned(), colour)),
+        }
+    }
+    fn draft(runs: &mut Vec<(String, Color)>, text: &str) {
+        for c in text.chars() {
+            match ffxi_proto::autotranslate::draft_token_text(c) {
+                Some(phrase) => push(runs, &phrase, theme::CHAT_DRAFT_PHRASE),
+                None => push(runs, c.encode_utf8(&mut [0; 4]), theme::TEXT),
+            }
+        }
+    }
+    let mut runs = vec![(prefix.to_owned(), theme::TEXT)];
+    draft(&mut runs, &text[..cursor]);
+    push(&mut runs, "_", theme::TEXT);
+    if let Some(preview) = preview {
+        push(&mut runs, preview, theme::CHAT_DRAFT_PREVIEW);
+    }
+    draft(&mut runs, &text[cursor..]);
+    runs
+}
 
 /// The channel word the reference tab reads. The selector pill and the plain
 /// prefix keep `ChatComposeChannel::label`.
@@ -263,14 +296,17 @@ pub fn update_chat_input(
             Without<TabPart>,
         ),
     >,
-    mut text_q: Query<&mut Text, (With<ChatInputText>, Without<TabPart>)>,
+    mut text_q: Query<(Entity, &mut Text), (With<ChatInputText>, Without<TabPart>)>,
     mut tab_q: TabNodes,
     mut parts: TabParts,
+    picker: Option<Res<PhrasePickerView>>,
+    mut shown_spans: Local<Vec<(String, Color)>>,
+    mut commands: Commands,
 ) {
     let Ok((mut node, computed)) = bar_q.single_mut() else {
         return;
     };
-    let Ok(mut text) = text_q.single_mut() else {
+    let Ok((text_entity, mut text)) = text_q.single_mut() else {
         return;
     };
 
@@ -278,16 +314,25 @@ pub fn update_chat_input(
         InputMode::Chat(buffer) => {
             node.display = Display::Flex;
 
-            let (before, after) = buffer.text.split_at(buffer.cursor());
             let tab = tab_content(buffer, details.as_deref());
             let prefix = match (buffer.channel, &tab) {
                 (_, Some(_)) => String::new(),
                 (Some(channel), None) => format!("{}> ", channel.label()),
                 (None, None) => "> ".to_string(),
             };
-            let want = format!("{prefix}{before}_{after}");
+            let preview = picker.as_ref().and_then(|view| view.preview.as_deref());
+            let mut runs = draft_runs(&prefix, &buffer.text, buffer.cursor(), preview);
+            let spans = runs.split_off(1);
+            let want = runs.pop().map_or_else(String::new, |(run, _)| run);
             if **text != want {
                 **text = want;
+            }
+            if *shown_spans != spans {
+                respawn_spans(&mut commands, text_entity, &spans);
+                *shown_spans = spans;
+                // Losing the last span removes `Children`, which Bevy's text
+                // change detection does not see.
+                text.set_changed();
             }
             if let Ok(mut line) = line_q.single_mut() {
                 let offset = computed.map_or(0.0, |computed| {
@@ -299,7 +344,11 @@ pub fn update_chat_input(
                     let visible_width = (computed.size.x - chrome) * scale;
                     caret_follow_offset(
                         prefix.chars().count(),
-                        before.chars().count(),
+                        draft_runs("", &buffer.text[..buffer.cursor()], buffer.cursor(), None)
+                            .iter()
+                            .map(|(run, _)| run.chars().count())
+                            .sum::<usize>()
+                            - 1,
                         visible_width,
                         chat_input_advance(),
                     )
@@ -318,6 +367,21 @@ pub fn update_chat_input(
             show_tab(&mut tab_q, &mut parts, None);
         }
     }
+}
+
+fn respawn_spans(commands: &mut Commands, text: Entity, spans: &[(String, Color)]) {
+    commands
+        .entity(text)
+        .despawn_related::<Children>()
+        .with_children(|line| {
+            for (run, colour) in spans {
+                line.spawn((
+                    TextSpan::new(run.clone()),
+                    style::text_font(style::text_size::BODY),
+                    TextColor(*colour),
+                ));
+            }
+        });
 }
 
 fn show_tab(tab_q: &mut TabNodes, parts: &mut TabParts, tab: Option<TabContent>) {
@@ -408,6 +472,32 @@ mod tests {
             panic!("chat editor");
         };
         assert_eq!(buffer.text, "hello");
+    }
+
+    /// Closing the phrase picker removes the preview span without touching the
+    /// leading run, so the line must still be laid out again.
+    #[test]
+    fn removing_the_picker_preview_marks_the_line_changed() {
+        #[derive(Resource, Default)]
+        struct Changed(bool);
+        fn watch(text: Query<Ref<Text>, With<ChatInputText>>, mut changed: ResMut<Changed>) {
+            changed.0 = text.single().is_ok_and(|text| text.is_changed());
+        }
+        let mut app = App::new();
+        app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix("/p ")))
+            .init_resource::<Changed>()
+            .insert_resource(PhrasePickerView {
+                preview: Some("Hello!".into()),
+                ..default()
+            })
+            .add_systems(Startup, spawn_chat_input)
+            .add_systems(Update, (update_chat_input, watch).chain());
+        app.update();
+        app.update();
+        assert!(!app.world().resource::<Changed>().0);
+        app.world_mut().resource_mut::<PhrasePickerView>().preview = None;
+        app.update();
+        assert!(app.world().resource::<Changed>().0);
     }
 
     /// The reference composer shows a label tab with the pearl and shell

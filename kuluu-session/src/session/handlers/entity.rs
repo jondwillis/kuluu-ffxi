@@ -63,6 +63,8 @@ pub(super) fn handle(
                             kind: None,
                             hp_pct: None,
                             allegiance: None,
+                            ballista_info: None,
+                            team_word: None,
                             new_character: None,
                             mentor: None,
                             anonymous: None,
@@ -78,6 +80,7 @@ pub(super) fn handle(
                 if let Ok(sync) = decode::CharSync::decode(sub.data)
                     .inspect_err(|e| warn_decode_err(sub.opcode, e))
                 {
+                    send_team_word(event_tx, &sync);
                     // The 2F bit is meaningful only on the SELF sync
                     // (vendor/server/src/map/packets/char_sync.cpp CCharSyncPacket::CCharSyncPacket).
                     if sync.id == self_char_id {
@@ -95,7 +98,14 @@ pub(super) fn handle(
             _ => {}
         },
         s2c::ENTITY_UPDATE2 => {
-            if let Ok(pet) =
+            // The reference runs one handler for both opcodes and reads the record type.
+            if sub.data.first() == Some(&decode::CharSync::SUB_TYPE) {
+                if let Ok(sync) = decode::CharSync::decode(sub.data)
+                    .inspect_err(|e| warn_decode_err(sub.opcode, e))
+                {
+                    send_team_word(event_tx, &sync);
+                }
+            } else if let Ok(pet) =
                 decode::PetSync::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
                 send_own_pet(event_tx, &pet);
@@ -186,6 +196,8 @@ pub(super) fn handle(
                         kind: None,
                         hp_pct: None,
                         allegiance: Some(cs.allegiance),
+                        ballista_info: Some(cs.ballista_info),
+                        team_word: None,
                         new_character: Some(cs.new_character),
                         mentor: Some(cs.mentor),
                         anonymous: Some(cs.anonymous),
@@ -343,6 +355,30 @@ fn publish_motion_message(
     }
 }
 
+/// Patches the team word of the actor a type-2 record names.
+fn send_team_word(event_tx: &EventSender, sync: &decode::CharSync) {
+    let Some(team_word) = sync.team_word else {
+        return;
+    };
+    let _ = event_tx.send(AgentEvent::EntityPatched {
+        id: Some(sync.id),
+        act_index: None,
+        name: None,
+        kind: None,
+        hp_pct: None,
+        allegiance: None,
+        ballista_info: None,
+        team_word: Some(team_word),
+        new_character: None,
+        mentor: None,
+        anonymous: None,
+        away: None,
+        gm_level: None,
+        gm_icon: None,
+        job_master_display: None,
+    });
+}
+
 /// Publishes one 0x068 PetSync: the own pet state, and the pet entity's name
 /// and HP while the entity is in the scene.
 fn send_own_pet(event_tx: &EventSender, pet: &decode::PetSync) {
@@ -365,6 +401,8 @@ fn send_own_pet(event_tx: &EventSender, pet: &decode::PetSync) {
             kind: Some(EntityKind::Pet),
             hp_pct: Some(pet.hp_pct),
             allegiance: None,
+            ballista_info: None,
+            team_word: None,
             new_character: None,
             mentor: None,
             anonymous: None,

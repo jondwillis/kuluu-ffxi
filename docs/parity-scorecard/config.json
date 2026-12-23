@@ -1167,12 +1167,11 @@
   {
    "family": "config",
    "scenario": "Config > Misc. 3 Weapon Effect ON: a weapon with a drawn-weapon effect routine (Fermion Sword 20694, WAR 99) shows a draw flash then a looping blade glow while engaged, and the glow ends on sheathe",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.6.17",
-   "evidence": "docs/weapon-effect-paired-observations-implement-b978-w41-20261222.json",
-   "reason": "Flash, loop and sheathe order, blade shape and per-generator live counts match. The glow does not: the reference blade is thin with almost no halo, and Kuluu draws a wide, bright cyan halo around it (coordinator review of artifacts/implement-b978-w41/weapon-effect/halo_compare.jpg).",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/weapon-effect-flash-paired-observations-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/weapon/fermion_draw_sheathe_kuluu_ref.jpg; artifacts/implement-b978-w36/weapon/fermion_held_halo_dark.jpg",
+   "reason": "Paired 2026-12-22 on a build with the weapon mesh vertex colour fix: draw flash, held loop and sheathe agree in order, colour and halo. The flash peak size was compared by eye only.",
+   "identity": "november"
   },
   {
    "family": "config",

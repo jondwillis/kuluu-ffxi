@@ -221,7 +221,9 @@ pub fn accessible_containers(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<u8> {
 /// Whether the Items window offers `id` as a pane. Outside the Mog House the
 /// reference shows no Mog Case, Wardrobe or Temporary pane even when the
 /// server grants them. Mog House
-/// panes are unobserved and keep the server rule.
+/// panes are unobserved and keep the server rule. The Recycle Bin shows once
+/// the Options box opened it; it is no flip target, so it has no place in
+/// [`BAG_DISPLAY_ORDER`].
 pub fn items_window_shows(snap: &kuluu_snapshot::SceneSnapshot, id: u8) -> bool {
     use ffxi_proto::map::container as c;
     let hidden_outside = matches!(
@@ -238,6 +240,7 @@ pub fn items_window_shows(snap: &kuluu_snapshot::SceneSnapshot, id: u8) -> bool 
             | c::LOC_TEMPITEMS
     );
     id == c::LOC_INVENTORY
+        || (id == c::LOC_RECYCLEBIN && container_accessible(snap, id))
         || (container_accessible(snap, id)
             && (snap.myroom.is_some() || !hidden_outside)
             && super::item_container_access::ContainerAccess::from_snapshot(snap).browsable(id))
@@ -1104,11 +1107,10 @@ pub(crate) fn update_item_screen(
     }
 
     let mut rows = list_rows(snap, screen_mode, active_bag.0, &sort);
-    // The bag and the pool list items by their DAT menu name ("Adventurer
-    // Cpn."; the pool shows "Hare Meat"). The Usable list is unobserved.
+    // These lists name items by their DAT menu name ("Adventurer Cpn.", "Hare Meat").
     if matches!(
         screen_mode,
-        ItemScreenMode::Inventory | ItemScreenMode::Treasure
+        ItemScreenMode::Inventory | ItemScreenMode::Treasure | ItemScreenMode::Usable
     ) {
         let table = icon_cache.table(&dat_root);
         for row in &mut rows {
@@ -2241,6 +2243,23 @@ mod tests {
             sub_map: 0,
         });
         assert!(items_window_bags(&snap).contains(&c::LOC_MOGCASE));
+    }
+
+    /// The window snaps a pane it does not show back to the Inventory.
+    #[test]
+    fn the_opened_recycle_bin_stays_shown_and_is_no_flip_target() {
+        use ffxi_proto::map::container as c;
+        let snap = snapshot_with_bags(&[(c::LOC_INVENTORY, 30), (c::LOC_RECYCLEBIN, 10)]);
+        let mut active = ItemScreenContainer(c::LOC_INVENTORY);
+        assert!(open_recycle_bin(
+            &snap,
+            &mut active,
+            &mut ItemMenuFocus::default()
+        ));
+        assert!(items_window_shows(&snap, active.0));
+        assert_eq!(items_window_bags(&snap), [c::LOC_INVENTORY]);
+        let no_bin = snapshot_with_bags(&[(c::LOC_INVENTORY, 30)]);
+        assert!(!items_window_shows(&no_bin, c::LOC_RECYCLEBIN));
     }
 
     #[test]

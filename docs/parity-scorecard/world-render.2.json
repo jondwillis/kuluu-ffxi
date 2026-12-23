@@ -10677,11 +10677,10 @@
   {
    "family": "world-render",
    "scenario": "Stone (BLM 99) on a monster: ground puff after the hit",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference keeps a white puff on the ground under the target for over 1 s; Kuluu shows only faint arcs. exp0 and exp1 agree in age, scale, colour, alpha and position, so the difference starts after element state. The tumbling rocks (sto0) agree.",
+   "status": "matched",
+   "reason": "Paired re-trial 2026-12-22 on 7953cb993 plus the projected-footprint fix: at one camera and focal the white swirl covers the same ellipse, brightness and time (3.2 to 4.5 s) at noon and at dusk. Thin upright smoke wisps in Kuluu are a separate difference.",
    "bead": "kuluu-next-dwfc.18",
-   "evidence": "artifacts/implement-b978-w36/stone/stone2.jpg, meas_stone.json | Kuluu 990877cc9, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, pin 4cb22de baseline, game 30261102_0.",
+   "evidence": "docs/zone-projected-footprint-observations-20261222.json; artifacts/implement-b978-w36/projected/stone_final_build.jpg, stone_puff_zoom.jpg",
    "identity": "november"
   },
   {

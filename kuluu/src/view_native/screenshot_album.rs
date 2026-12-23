@@ -16,7 +16,8 @@ use bevy::prelude::Resource;
 use chrono::NaiveDateTime;
 use image::codecs::jpeg::JpegEncoder;
 use image::imageops::FilterType;
-use image::{DynamicImage, ExtendedColorType};
+use image::{DynamicImage, ExtendedColorType, RgbImage};
+use kuluu_render::ui_font::raster_line;
 
 /// The album holds at most this many captures.
 pub const ALBUM_CAPACITY: u32 = 200;
@@ -26,6 +27,15 @@ pub const ALBUM_HEIGHT: u32 = 382;
 /// Text of the JPEG comment segment the reference writes.
 pub const ALBUM_COPYRIGHT: &str = "(C) SQUARE ENIX";
 const ALBUM_QUALITY: u8 = 85;
+/// The mark the reference draws into the lower-right pixels of every capture. Its place and
+/// size are read from a 512x382 reference capture
+/// (artifacts/sv4u-album-failures-20261212/album-final-tree).
+const ALBUM_MARK: &str = "\u{00A9} SQUARE ENIX";
+const MARK_CAP_PX: f32 = 6.0;
+const MARK_WIDTH_PX: f32 = 37.0;
+const MARK_RIGHT_MARGIN_PX: u32 = 6;
+const MARK_BOTTOM_MARGIN_PX: u32 = 10;
+const MARK_LEVEL: f32 = 225.0;
 
 #[derive(Debug)]
 pub enum AlbumError {
@@ -115,9 +125,10 @@ impl ScreenshotAlbumWriter {
 
 /// Resizes to the album size, encodes a JPEG and adds the copyright comment.
 fn encode_album_jpeg(frame: &DynamicImage) -> Result<Vec<u8>, AlbumError> {
-    let rgb = frame
+    let mut rgb = frame
         .resize_exact(ALBUM_WIDTH, ALBUM_HEIGHT, FilterType::Triangle)
         .to_rgb8();
+    draw_mark(&mut rgb);
     let mut jpeg = Vec::new();
     JpegEncoder::new_with_quality(&mut jpeg, ALBUM_QUALITY)
         .encode(
@@ -128,6 +139,23 @@ fn encode_album_jpeg(frame: &DynamicImage) -> Result<Vec<u8>, AlbumError> {
         )
         .map_err(AlbumError::Encode)?;
     Ok(with_comment(jpeg, ALBUM_COPYRIGHT))
+}
+
+/// Blends [`ALBUM_MARK`] into the lower-right corner.
+fn draw_mark(rgb: &mut RgbImage) {
+    let left = (rgb.width() - MARK_RIGHT_MARGIN_PX) as i32 - MARK_WIDTH_PX as i32;
+    let baseline = (rgb.height() - MARK_BOTTOM_MARGIN_PX) as i32;
+    raster_line(ALBUM_MARK, MARK_CAP_PX, MARK_WIDTH_PX, |x, y, coverage| {
+        let (x, y) = (left + x, baseline + y);
+        let inside = |v: i32, side: u32| u32::try_from(v).ok().filter(|&v| v < side);
+        let (Some(x), Some(y)) = (inside(x, rgb.width()), inside(y, rgb.height())) else {
+            return;
+        };
+        for channel in &mut rgb.get_pixel_mut(x, y).0 {
+            let under = f32::from(*channel);
+            *channel = (under + (MARK_LEVEL - under) * coverage.clamp(0.0, 1.0)).round() as u8;
+        }
+    });
 }
 
 /// Inserts a COM segment right after the SOI marker.
@@ -191,6 +219,22 @@ mod tests {
         assert!(bytes
             .windows(ALBUM_COPYRIGHT.len())
             .any(|w| w == ALBUM_COPYRIGHT.as_bytes()));
+    }
+
+    #[test]
+    fn the_mark_is_drawn_in_the_lower_right_pixels() {
+        let mut rgb = RgbImage::new(ALBUM_WIDTH, ALBUM_HEIGHT);
+        draw_mark(&mut rgb);
+        let lit: Vec<(u32, u32)> = rgb
+            .enumerate_pixels()
+            .filter(|(_, _, p)| p.0[0] > 0)
+            .map(|(x, y, _)| (x, y))
+            .collect();
+        assert!(!lit.is_empty());
+        let left = ALBUM_WIDTH - MARK_RIGHT_MARGIN_PX - MARK_WIDTH_PX as u32;
+        assert!(lit
+            .iter()
+            .all(|&(x, y)| x >= left - 1 && x < ALBUM_WIDTH - 4 && y > 360 && y < 376));
     }
 
     #[test]

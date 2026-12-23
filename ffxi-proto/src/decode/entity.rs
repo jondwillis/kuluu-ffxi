@@ -91,6 +91,20 @@ impl PosHead {
         })
     }
 
+    /// BallistaInfo of a non-despawn CHAR_PC packet, carried outside the send-flag blocks. A
+    /// short packet supplies no update.
+    pub fn ballista_info(body: &[u8]) -> Option<u8> {
+        body.get(Self::BALLISTA_INFO_OFFSET).copied()
+    }
+
+    const BALLISTA_INFO_OFFSET: usize = 0x2E;
+
+    /// The Gate Breach bit of the General block (packet byte 0x27 bit 0), which the reference
+    /// copies into the actor (docs/ballista-brenner-match-research-20261202.md section 2.3).
+    pub fn gate_breach(&self) -> bool {
+        bit(self.flags2, flags2::GATE_BREACH)
+    }
+
     /// The pet index in a non-despawn CHAR_PC packet, including position-only updates.
     /// Zero clears ownership; a short packet supplies no update.
     /// See `docs/pet-target-owner-observations.json` for the captured wire contract.
@@ -400,6 +414,14 @@ pub struct CharFlags {
     pub new_character: bool,
     pub mentor: bool,
 
+    /// BallistaInfo (0x0D body 0x2E, 0x037 body 0x35), 0 for none. It selects the team colour
+    /// and glyph ahead of `allegiance` (docs/conflict-nameplate-colour-research-20261202.md F3).
+    /// It rides outside the General block, so the session folds it in, not this word decode.
+    pub ballista_info: u8,
+    /// The u32 an s2c 0x067 or 0x068 type-2 record writes for this actor (body 0x10), 0 for
+    /// none (same spec; its meaning is open).
+    pub team_word: u32,
+
     /// `Flags4.JobMasterFlag` (bit 6 of the u8 at body offset 0x2F): LSB's
     /// job-master display toggle — `SUPERIOR_LEVEL == 5 && m_jobMasterDisplay`
     /// (vendor/server/src/map/packets/char_update.cpp CCharUpdatePacket::updateWith). Written on every
@@ -468,6 +490,8 @@ impl CharFlags {
             allegiance: field(f3, flags3::BALLISTA_TEAM, flags3::BALLISTA_TEAM_BITS) as u8,
             new_character: bit(f3, flags3::NEW_CHARACTER),
             mentor: bit(f3, flags3::MENTOR),
+            ballista_info: 0,
+            team_word: 0,
             job_master_display: flags4_job_master.unwrap_or(false),
             invis: bit(f1, flags1::INVIS),
             untargetable: bit(f1, flags1::TARGET_OFF),
@@ -523,6 +547,7 @@ mod flags2 {
     /// `Fenced content ID`); only 0x0D CHAR_PC carries a full linkshell colour.
     pub const LS_B: u32 = 16;
     pub const CHANNEL_BITS: u32 = 8;
+    pub const GATE_BREACH: u32 = 24;
     pub const CHARM: u32 = 27;
     pub const GM_ICON: u32 = 28;
     pub const AUTO_PARTY: u32 = 31;
@@ -1020,6 +1045,8 @@ pub struct CharSync {
     /// (docs/storage-command-observations.json). `None` when the packet
     /// does not carry the byte.
     pub mog_house_guest: Option<bool>,
+    /// The actor's team word (body 0x10). `None` when the record stops short of it.
+    pub team_word: Option<u32>,
 }
 
 impl CharSync {
@@ -1028,6 +1055,7 @@ impl CharSync {
 
     pub(crate) const MH_2F_UNLOCKED_OFFSET: usize = 0x23;
     pub(crate) const MOG_HOUSE_GUEST_OFFSET: usize = 0x1C;
+    const TEAM_WORD_OFFSET: usize = 0x10;
 
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
         if body.len() < Self::SIZE {
@@ -1038,6 +1066,9 @@ impl CharSync {
             id: u32::from_le_bytes(body[4..8].try_into().unwrap()),
             mh_2f_unlocked: body.get(Self::MH_2F_UNLOCKED_OFFSET).map(|&b| b & 1 != 0),
             mog_house_guest: body.get(Self::MOG_HOUSE_GUEST_OFFSET).map(|&b| b != 0),
+            team_word: body
+                .get(Self::TEAM_WORD_OFFSET..Self::TEAM_WORD_OFFSET + 4)
+                .map(|b| u32::from_le_bytes(b.try_into().unwrap())),
         })
     }
 }
@@ -1293,6 +1324,22 @@ mod char_flags_tests {
                 "flags2 bit {shift} bled into the pearl colour"
             );
         }
+    }
+
+    #[test]
+    fn team_fields_come_from_their_packet_bytes() {
+        let mut body = [0u8; 0x40];
+        assert_eq!(PosHead::ballista_info(&body), Some(0));
+        assert!(!PosHead::decode(&body).unwrap().gate_breach());
+        // Packet bytes 0x32 and 0x27 are body 0x2E and 0x23.
+        body[0x2E] = 5;
+        body[0x23] = 1;
+        assert_eq!(PosHead::ballista_info(&body), Some(5));
+        assert!(PosHead::decode(&body).unwrap().gate_breach());
+
+        body[0x10] = 7;
+        assert_eq!(CharSync::decode(&body).unwrap().team_word, Some(7));
+        assert_eq!(CharSync::decode(&body[..8]).unwrap().team_word, None);
     }
 
     #[test]

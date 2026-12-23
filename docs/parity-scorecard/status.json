@@ -294,12 +294,11 @@
   {
    "family": "status",
    "scenario": "Status list: Magic Skl. enabled for a WAR main with a magic support job",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.23.2",
-   "evidence": "artifacts/parity-survey-61fc/w10/pairs/tb4.png",
+   "evidence": "artifacts/implement-b978-w40/recheck36/status-magic-skl-war99-whm49.jpg",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "WAR99/WHM49: reference draws Magic Skl. enabled, Kuluu dims it (main-job-only rule)."
+   "reason": "Kuluu 9783a022d: WAR99/WHM49 draws Magic Skl. enabled, as the November reference did."
   },
   {
    "family": "status",
