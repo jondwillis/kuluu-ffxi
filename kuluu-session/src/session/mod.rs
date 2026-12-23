@@ -2376,6 +2376,7 @@ fn decode_event_0x032(data: &[u8]) -> Option<crate::state::DialogState> {
         map_rows: Vec::new(),
         item_rows: Vec::new(),
         item_card: None,
+        maze_view: None,
         choice_item_tags: Vec::new(),
         prompt_item_tag: None,
         choice_colors: Vec::new(),
@@ -2452,6 +2453,7 @@ fn decode_event_0x033(data: &[u8]) -> Option<crate::state::DialogState> {
         map_rows: Vec::new(),
         item_rows: Vec::new(),
         item_card: None,
+        maze_view: None,
         choice_item_tags: Vec::new(),
         prompt_item_tag: None,
         choice_colors: Vec::new(),
@@ -2505,6 +2507,7 @@ fn decode_event_0x034(data: &[u8]) -> Option<crate::state::DialogState> {
         map_rows: Vec::new(),
         item_rows: Vec::new(),
         item_card: None,
+        maze_view: None,
         choice_item_tags: Vec::new(),
         prompt_item_tag: None,
         choice_colors: Vec::new(),
@@ -4219,6 +4222,7 @@ fn mh_door_entity(model: u16) -> Entity {
         mount_id: None,
         monstrosity: None,
         job_master_display: None,
+        ballista_info: None,
     }
 }
 

@@ -984,6 +984,7 @@ fn apply_event_folds_in_documented_order() {
             mount_id: None,
             monstrosity: None,
             job_master_display: None,
+            ballista_info: None,
         },
         pos_present: true,
     });
@@ -1016,6 +1017,7 @@ fn apply_event_folds_in_documented_order() {
             mount_id: None,
             monstrosity: None,
             job_master_display: None,
+            ballista_info: None,
         },
         pos_present: true,
     });
@@ -1153,6 +1155,7 @@ fn make_test_entity(id: u32, name: Option<&str>, kind: EntityKind) -> Entity {
         mount_id: None,
         monstrosity: None,
         job_master_display: None,
+        ballista_info: None,
     }
 }
 
@@ -1293,6 +1296,46 @@ fn entity_upserted_preserves_hp_pct_across_position_only_update() {
         Some(0),
         "Some(0) (mob died) must overwrite, not get preserved as Some(50)"
     );
+}
+
+#[test]
+fn team_state_survives_a_general_update_and_folds_ballista_info_in() {
+    let mut state = SessionState::default();
+    let team = |state: &SessionState| {
+        let flags = state.entities[0].char_flags.unwrap_or_default();
+        (flags.ballista_info, flags.team_word)
+    };
+    let mut entity = make_test_entity(7, Some("Teamed"), EntityKind::Pc);
+    entity.ballista_info = Some(3);
+    state.apply_event(&AgentEvent::EntityUpserted {
+        entity: entity.clone(),
+        pos_present: true,
+    });
+    assert_eq!(team(&state), (3, 0));
+    state.apply_event(&AgentEvent::EntityPatched {
+        id: Some(7),
+        act_index: None,
+        name: None,
+        kind: None,
+        hp_pct: None,
+        allegiance: None,
+        ballista_info: None,
+        team_word: Some(1),
+        new_character: None,
+        mentor: None,
+        anonymous: None,
+        away: None,
+        gm_level: None,
+        gm_icon: None,
+        job_master_display: None,
+    });
+    entity.ballista_info = None;
+    entity.char_flags = Some(Default::default());
+    state.apply_event(&AgentEvent::EntityUpserted {
+        entity,
+        pos_present: true,
+    });
+    assert_eq!(team(&state), (3, 1));
 }
 
 #[test]
@@ -1535,6 +1578,8 @@ fn entity_patched_by_id_sets_name_on_existing_entity() {
         gm_level: None,
         gm_icon: None,
         job_master_display: None,
+        ballista_info: None,
+        team_word: None,
     });
     assert_eq!(s.entities[0].name.as_deref(), Some("Mihli Aliapoh"));
     assert_eq!(s.entities[0].kind, EntityKind::Pet);
@@ -1563,6 +1608,8 @@ fn entity_patched_by_act_index_resolves_when_id_unknown() {
         gm_level: None,
         gm_icon: None,
         job_master_display: None,
+        ballista_info: None,
+        team_word: None,
     });
     assert_eq!(s.entities[0].name.as_deref(), Some("Crab Familiar"));
     assert_eq!(s.entities[0].kind, EntityKind::Pet);
@@ -1595,6 +1642,8 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         gm_level: None,
         gm_icon: None,
         job_master_display: None,
+        ballista_info: None,
+        team_word: None,
     });
     assert!(changed);
     let flags = s.entities[0].char_flags.expect("materialized by the patch");
@@ -1615,6 +1664,8 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
             gm_level: None,
             gm_icon: None,
             job_master_display: None,
+            ballista_info: None,
+            team_word: None,
         }),
         "a repeat of the same value is a no-op fold"
     );
@@ -1633,6 +1684,8 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         gm_level: None,
         gm_icon: None,
         job_master_display: None,
+        ballista_info: None,
+        team_word: None,
     });
     let flags = s.entities[0].char_flags.expect("still materialized");
     assert_eq!(
@@ -1664,6 +1717,8 @@ fn entity_patched_away_and_anonymous_reach_the_self_flags() {
         gm_level: None,
         gm_icon: None,
         job_master_display: None,
+        ballista_info: None,
+        team_word: None,
     };
     assert!(s.apply_event(&patch(false, true)));
     let flags = s.entities[0].char_flags.expect("materialized by the patch");
@@ -1698,6 +1753,8 @@ fn entity_patched_new_character_sets_and_clears_the_self_marker() {
         gm_level: None,
         gm_icon: None,
         job_master_display: None,
+        ballista_info: None,
+        team_word: None,
     };
 
     assert!(s.apply_event(&patch(true)));
@@ -1733,6 +1790,8 @@ fn entity_patched_job_master_display_sets_and_clears_the_self_flag() {
         gm_level: None,
         gm_icon: None,
         job_master_display: Some(job_master_display),
+        ballista_info: None,
+        team_word: None,
     };
 
     assert!(s.apply_event(&patch(true)));
@@ -1808,6 +1867,8 @@ fn entity_patched_for_unknown_entity_is_dropped() {
         gm_level: None,
         gm_icon: None,
         job_master_display: None,
+        ballista_info: None,
+        team_word: None,
     });
     assert!(s.entities.is_empty());
 }
@@ -1940,6 +2001,7 @@ fn self_position_returns_self_entity_pos() {
             mount_id: None,
             monstrosity: None,
             job_master_display: None,
+            ballista_info: None,
         },
         pos_present: true,
     });
@@ -3220,6 +3282,7 @@ fn apply_event_dedupes_identical_entity_upserts() {
         mount_id: None,
         monstrosity: None,
         job_master_display: None,
+        ballista_info: None,
     };
 
     // First upsert inserts.
@@ -3276,6 +3339,7 @@ fn visibility_list_releases_the_named_gated_actor() {
         mount_id: None,
         monstrosity: None,
         job_master_display: None,
+        ballista_info: None,
     };
     for id in [17736072, 17736073] {
         s.apply_event(&AgentEvent::EntityUpserted {
@@ -3353,6 +3417,7 @@ fn apply_event_dedupes_identical_self_position() {
             mount_id: None,
             monstrosity: None,
             job_master_display: None,
+            ballista_info: None,
         },
         pos_present: true,
     });
@@ -3465,6 +3530,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::PathTo { .. } => (),
         AgentCommand::Cancel { .. } => (),
         AgentCommand::UseItem { .. } => (),
+        AgentCommand::MazeTabulaCommit { .. } => (),
         AgentCommand::Equip { .. } => (),
         AgentCommand::StackInventory { .. } => (),
         AgentCommand::DeliveryBox { .. } => (),
@@ -3657,6 +3723,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::MeritBalancesReceived { .. } => (),
         AgentEvent::MeritLevelsReceived { .. } => (),
         AgentEvent::MapMarkerMasksReceived { .. } => (),
+        AgentEvent::MazeUnlocksReceived(_) => (),
         AgentEvent::JobPointBalancesReceived { .. } => (),
         AgentEvent::MogHouse2fUnlockUpdated { .. } => (),
         AgentEvent::MogHouseGuestUpdated { .. } => (),

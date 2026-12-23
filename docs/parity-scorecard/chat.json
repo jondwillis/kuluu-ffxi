@@ -175,12 +175,12 @@
   {
    "family": "chat",
    "scenario": "Auto-translate: Tab in the chat line opens the phrase picker (category list, phrase list) and inserts the phrase",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-3l5b",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-7); ref1/at1c.png at2c.png at3c.png; nat1/at5nc.png",
+   "evidence": "artifacts/implement-b978-w38/quick/picker-escape-fixed.png; artifacts/implement-b978-w40/recheck31/ref-picker-categories.png; artifacts/implement-b978-w40/recheck31/ref-picker-enter-greetings.png; artifacts/implement-b978-w40/recheck31/ref-picker-prefix-hel-atomic.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference Tab shows a category list ([Greetings], [Questions], [Answers], [Check], [Tactics], [Controller], [Keyboard]) then phrases and inserts '{All right!}'; Kuluu Tab does nothing in the chat line."
+   "reason": "2026-12-22 implement-b978-w38 against the stored reference observation (4cb22de baseline, game 30261102_0): Tab opens the 44-category list at lower left above the input line, Greetings lists 20 and Questions 12, the highlighted entry previews on the line, Enter inserts one token without sending, two Escape levels, typed 'hel' gives 7 rows, and Escape keeps the draft without the typed word. The Key Items and Items categories list nothing yet (kuluu-next-kg6z)."
   },
   {
    "family": "chat",

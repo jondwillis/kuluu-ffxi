@@ -85,8 +85,45 @@ pub fn hand_routines(bytes: &[u8], hand: WeaponHand) -> Option<HandRoutines> {
         return None;
     }
     let (schedulers, assets, _cameras) = kuluu_render_gfx::action_assets::parse_action_bytes(bytes);
+    // Weapon models load on demand, so the client keeps their authored vertex colour bytes.
+    #[cfg(not(target_arch = "wasm32"))]
+    let assets = {
+        use kuluu_render_gfx::action_assets::EffectFileLoad;
+        let mut assets = assets;
+        assets.apply_d3m_load_context(EffectFileLoad::OutsideZoneLoad);
+        assets
+    };
     Some(HandRoutines {
         schedulers,
         assets: Arc::new(assets),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// ROM/352/3.DAT, the Fermion Sword weapon model.
+    const FERMION_SWORD_FILE: u32 = 81859;
+    /// The authored vertex colour byte of the halo sheet `pous`.
+    const HALO_VERTEX_BYTE: f32 = 128.0;
+
+    #[test]
+    fn installed_weapon_effect_meshes_keep_raw_vertex_colors() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loc = root.resolve(FERMION_SWORD_FILE).expect("weapon model id");
+        let bytes = std::fs::read(loc.path_under(&root)).expect("installed weapon model");
+        let routines = hand_routines(&bytes, WeaponHand::Main).expect("weapon effect routines");
+        let halo = &routines.assets.d3ms[b"pous"];
+        let raw = HALO_VERTEX_BYTE / ffxi_dat::d3m::RAW_VERTEX_COLOR_DIVISOR;
+        for v in &halo.vertices {
+            assert!(
+                v.color.iter().all(|c| (c - raw).abs() < 1e-6),
+                "{:?}",
+                v.color
+            );
+        }
+    }
 }

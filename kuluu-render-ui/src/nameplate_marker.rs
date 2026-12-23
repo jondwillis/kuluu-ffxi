@@ -7,6 +7,7 @@
 //! `BuildTelemetryActorName` assembles the prefix; :204
 //! `GetPrimaryActorNameMarker` and :296 `GetSecondaryActorNameMarker` choose it.
 
+use kuluu_render_core::name_claim::in_team_block;
 use kuluu_snapshot::{CharFlags, Entity, EntityKind};
 
 /// Glyph codes retail uses for the nameplate icons, indexed into the shape
@@ -104,13 +105,6 @@ const GM_MARKERS: [u8; 8] = [
     glyph::GM_8,
 ];
 
-/// The secondary marker slot only fills for an actor in the allegiance range
-/// retail treats as a ballista/besieged combatant.
-/// `GetSecondaryActorNameMarker`.
-const SECONDARY_ALLEGIANCE_MIN: u8 = 2;
-const SECONDARY_ALLEGIANCE_MAX: u8 = 0x63;
-const SECONDARY_ALLEGIANCE_GAP: std::ops::RangeInclusive<u8> = 0x28..=0x2B;
-
 /// The namevis bit that puts the "i" icon on a non-player, on its plate and in the Target window
 /// (kuluu-next-kege: in the reference, 0x00E byte 0x2B is 0x01 on the A.M.A.N. Liaison and 0 on
 /// the Greeter Moogle beside it).
@@ -206,7 +200,7 @@ fn resolve_primary(entity: &Entity, pearl_seed: bool, npc_away_sub: u8) -> Optio
     flags.lfg_master = false;
     flags.mentor = false;
     flags.new_character = false;
-    if flags.away && !in_team_range(flags.allegiance) {
+    if flags.away && !in_team_block(flags.allegiance) {
         return match npc_away_sub {
             5 => Some(glyph::NPC_AWAY_5),
             6 => Some(glyph::NPC_AWAY_6),
@@ -250,14 +244,11 @@ fn primary_marker(flags: &CharFlags, monstrosity: bool, pearl_seed: bool) -> Opt
         return Some(glyph::MONSTROSITY);
     }
 
-    // The team/conflict block (Flags3.BallistaTeam). For an allegiance in the
-    // combatant range it always returns, so nothing below can show: the nation
-    // marker, or the besieged markers for 0x20 through 0x27 (reference
-    // precedence table, bead kuluu-next-bobe). BallistaInfo and the 0x29c flag
-    // are not decoded (kuluu-next-f6s0.27.2.8).
-    let status = flags.allegiance;
-    if in_team_range(status) {
-        return team_marker(status);
+    // The team/conflict block. For an allegiance in the combatant range it always returns, so
+    // nothing below can show: the team glyph, or the seed without one
+    // (docs/conflict-nameplate-colour-research-20261202.md F6).
+    if in_team_block(flags.allegiance) {
+        return team_marker(flags).or(seed);
     }
 
     if flags.away {
@@ -296,28 +287,29 @@ fn primary_marker(flags: &CharFlags, monstrosity: bool, pearl_seed: bool) -> Opt
     seed
 }
 
-/// Allegiance values the team/conflict block claims (`2..=0x63` minus `0x28..=0x2B`).
-fn in_team_range(allegiance: u8) -> bool {
-    (SECONDARY_ALLEGIANCE_MIN..=SECONDARY_ALLEGIANCE_MAX).contains(&allegiance)
-        && !SECONDARY_ALLEGIANCE_GAP.contains(&allegiance)
-}
-
-/// The glyph of the team/conflict block, or none. The type is `allegiance - 1`
-/// for allegiance up to 6 (BallistaInfo is not decoded): types 1 to 5 take the
-/// five nation glyphs, type 6 takes the fourth. Besieged codes 0x20 to 0x27
-/// alternate by parity.
-fn team_marker(allegiance: u8) -> Option<u8> {
-    match allegiance {
-        2 => Some(glyph::NATION_SAN_DORIA),
-        3 => Some(glyph::NATION_BASTOK),
-        4 => Some(glyph::NATION_WINDURST),
-        5 | 7 => Some(glyph::NATION_BEAUFORT),
-        6 => Some(glyph::NATION_RABANASTRE),
-        0x20..=0x27 => Some(if allegiance & 1 == 0 {
+/// The glyph of the team/conflict block, or none. The type is BallistaInfo, or
+/// `allegiance - 1` for allegiance up to 6 without it. Types 1 to 5 take the five nation
+/// glyphs; types 6 and 7 repeat the last two. Besieged codes 0x20 to 0x27 override the type
+/// and alternate by parity. The Flamme-holder glyph of types 6 and 7 with a non-zero team word
+/// is not drawn (kuluu-next-f6s0.27.2.14).
+fn team_marker(flags: &CharFlags) -> Option<u8> {
+    if matches!(flags.allegiance, 0x20..=0x27) {
+        return Some(if flags.allegiance & 1 == 0 {
             glyph::BESIEGED_EVEN
         } else {
             glyph::BESIEGED_ODD
-        }),
+        });
+    }
+    let kind = match flags.ballista_info {
+        0 if flags.allegiance <= 6 => flags.allegiance - 1,
+        info => info,
+    };
+    match kind {
+        1 => Some(glyph::NATION_SAN_DORIA),
+        2 => Some(glyph::NATION_BASTOK),
+        3 => Some(glyph::NATION_WINDURST),
+        4 | 6 => Some(glyph::NATION_BEAUFORT),
+        5 | 7 => Some(glyph::NATION_RABANASTRE),
         _ => None,
     }
 }
@@ -327,7 +319,7 @@ fn team_marker(allegiance: u8) -> Option<u8> {
 /// (or is a pet, which rides a packet we do not decode), so ordinary play draws
 /// one icon, not two.
 fn secondary_marker(flags: &CharFlags) -> Option<u8> {
-    if !in_team_range(flags.allegiance) {
+    if !in_team_block(flags.allegiance) {
         return None;
     }
     if flags.lfg_master {
@@ -346,6 +338,10 @@ fn secondary_marker(flags: &CharFlags) -> Option<u8> {
 mod tests {
     use super::*;
     use kuluu_snapshot::Vec3;
+
+    /// The first allegiance of the team block, and the first of the gap inside it.
+    const SECONDARY_ALLEGIANCE_MIN: u8 = 2;
+    const SECONDARY_ALLEGIANCE_GAP: std::ops::RangeInclusive<u8> = 0x28..=0x2B;
 
     fn pc() -> Entity {
         Entity {
@@ -844,7 +840,7 @@ mod tests {
         for (allegiance, want) in [
             (2u8, Some(glyph::NATION_SAN_DORIA)),
             (6, Some(glyph::NATION_RABANASTRE)),
-            (7, Some(glyph::NATION_BEAUFORT)),
+            (7, None),
             (0x10, None),
             (0x20, Some(glyph::BESIEGED_EVEN)),
             (0x27, Some(glyph::BESIEGED_ODD)),
@@ -904,5 +900,28 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn ballista_info_picks_the_team_glyph_over_the_allegiance() {
+        let mut e = pc();
+        e.char_flags.allegiance = 2;
+        e.char_flags.away = true;
+        for (info, glyph) in [
+            (1, glyph::NATION_SAN_DORIA),
+            (2, glyph::NATION_BASTOK),
+            (3, glyph::NATION_WINDURST),
+            (4, glyph::NATION_BEAUFORT),
+            (5, glyph::NATION_RABANASTRE),
+            (6, glyph::NATION_BEAUFORT),
+            (7, glyph::NATION_RABANASTRE),
+        ] {
+            e.char_flags.ballista_info = info;
+            assert_eq!(nameplate_markers(&e), vec![glyph], "BallistaInfo {info}");
+        }
+        e.char_flags.ballista_info = 8;
+        assert!(nameplate_markers(&e).is_empty(), "no type shows no mark");
+        e.char_flags.linkshell = true;
+        assert_eq!(nameplate_markers(&e), vec![glyph::LINKSHELL]);
     }
 }

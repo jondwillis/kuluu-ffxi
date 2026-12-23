@@ -222,6 +222,8 @@ pub fn first_unit_len(text: &str) -> usize {
 fn encode_into(out: &mut Vec<u8>, c: char) {
     if let Some(b) = raw_byte(c) {
         out.push(b);
+    } else if let Some(tag) = crate::autotranslate::draft_token_tag(c) {
+        out.extend(tag);
     } else if c.is_ascii() {
         out.push(c as u8);
     } else if let Some(trail) = latin_trail(c) {

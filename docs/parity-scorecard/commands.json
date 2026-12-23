@@ -38,12 +38,12 @@
   {
    "family": "commands",
    "scenario": "/follow <t> with a player targeted",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.4",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-fk01.png",
+   "evidence": "artifacts/implement-b978-w38/quick/follow-t.png; artifacts/implement-b978-w38/quick/follow-notarget.png; artifacts/parity-survey-61fc/w6/pairs/c-fk01.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu prints '...A command error occurred.'; the reference follows."
+   "reason": "2026-12-22 implement-b978-w38, Kuluu 4c9df2602 (main37), against the stored reference observation (4cb22de baseline, game 30261102_0): /follow <t> with a player targeted walks to the player and prints no command error; bare and by-name forms still follow."
   }
  ]
 }

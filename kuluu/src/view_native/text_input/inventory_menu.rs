@@ -54,6 +54,7 @@ struct InventoryWriters<'w> {
     sort_options: ResMut<'w, kuluu_render::hud::item_detail::SortOptions>,
     item_viewport: ResMut<'w, kuluu_render::hud::item_screen::ItemListViewport>,
     detail_page: ResMut<'w, kuluu_render::hud::item_detail::ItemDetailPage>,
+    maze_request: Option<ResMut<'w, super::maze_monger::MazePickerRequest>>,
 }
 
 impl InventoryWriters<'_> {
@@ -70,6 +71,7 @@ impl InventoryWriters<'_> {
             item_menu_focus: &mut self.item_menu_focus,
             sort_options: &mut self.sort_options,
             item_viewport: &mut self.item_viewport,
+            maze_request: self.maze_request.as_deref_mut(),
         }
     }
 }
@@ -87,6 +89,8 @@ pub(super) struct InventoryTargets<'a> {
     pub item_menu_focus: &'a mut kuluu_render::hud::item_detail::ItemMenuFocus,
     pub sort_options: &'a mut kuluu_render::hud::item_detail::SortOptions,
     pub item_viewport: &'a mut kuluu_render::hud::item_screen::ItemListViewport,
+    /// Present when the tabula picker is installed.
+    pub maze_request: Option<&'a mut super::maze_monger::MazePickerRequest>,
 }
 
 /// What a key did on an Items level.
@@ -359,8 +363,27 @@ fn confirm_inventory_row(stack: &mut MenuStack, t: &mut InventoryTargets) -> Opt
             return None;
         }
         DynamicMenuAction::UseItem {
-            container, index, ..
+            container,
+            index,
+            item_no,
+            ..
         } => {
+            // A tabula in the inventory opens its picker: c2s 0x0D8 names only
+            // an inventory slot.
+            if container == ffxi_proto::map::container::LOC_INVENTORY
+                && ffxi_proto::maze::tabula_editable(item_no).is_some()
+            {
+                if let Some(request) = t.maze_request.as_deref_mut() {
+                    request.0 = Some(super::maze_monger::PickerTarget {
+                        container,
+                        index,
+                        item_no,
+                    });
+                    stack.pop();
+                    stack.push(MenuKind::MazeTabula);
+                    return None;
+                }
+            }
             let snap = &t.scene_state.snapshot;
             let usable = kuluu_render::hud::item_meta::find_slot(snap, container, index)
                 .is_some_and(|slot| {

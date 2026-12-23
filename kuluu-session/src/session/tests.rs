@@ -72,6 +72,29 @@ fn sub_packet_events(opcode: u16, body: &[u8]) -> Vec<AgentEvent> {
     )
 }
 
+/// s2c 0x0AD reaches the snapshot and survives a zone change; the tail of the
+/// 0x84-byte packet is not read.
+#[test]
+fn maze_unlocks_reach_the_snapshot() {
+    use crate::state::SessionState;
+    use crate::wire_translate::state_to_snapshot;
+
+    let mut body = [0xffu8; 128];
+    body[..72].fill(0);
+    body[0] = 0b11;
+    body[8] = 0b111;
+    let events = sub_packet_events(ffxi_proto::map::s2c::DUNGEON, &body);
+    let mut state = SessionState::default();
+    for event in &events {
+        assert!(state.apply_event(event));
+    }
+    let unlocks = state_to_snapshot(&state).maze_unlocks.expect("decoded");
+    assert_eq!(unlocks.vouchers, 0b11);
+    assert_eq!(unlocks.runes[0], 0b111);
+    assert_eq!(unlocks.runes[1..], [0; 7]);
+    assert!(sub_packet_events(ffxi_proto::map::s2c::DUNGEON, &body[..68]).is_empty());
+}
+
 #[test]
 fn equipped_npc_partial_packets_preserve_folded_and_published_appearance() {
     use crate::state::SessionState;
@@ -5375,12 +5398,13 @@ fn check_lines_are_composed_from_the_installed_tables() {
         eprintln!("skipping: install has no basic-message table");
         return;
     };
+    const HARE: u32 = 0x0106_4002;
     let names: HashMap<u32, String> =
-        [(1u32, "Me".to_string()), (2, "Forest Hare".to_string())].into();
+        [(1u32, "Me".to_string()), (HARE, "Forest Hare".to_string())].into();
     let kinds = HashMap::new();
     let decode = |message: u16, data1: u32, data2: u32| -> Vec<String> {
         super::decode_battle_message(
-            &check_message(message, data1, data2, 1, 2),
+            &check_message(message, data1, data2, 1, HARE),
             &names,
             &kinds,
             true,
@@ -8752,6 +8776,7 @@ async fn event_folder_applies_every_event_when_observers_overflow() {
                 mount_id: None,
                 monstrosity: None,
                 job_master_display: None,
+                ballista_info: None,
             },
             pos_present: true,
         },
@@ -9262,6 +9287,7 @@ async fn event_folder_publishes_self_readiness_clear_without_losing_entity_fast_
                     mount_id: None,
                     monstrosity: None,
                     job_master_display: None,
+                    ballista_info: None,
                 },
                 pos_present: true,
             });

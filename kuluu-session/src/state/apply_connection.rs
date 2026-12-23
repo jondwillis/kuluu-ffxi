@@ -239,6 +239,8 @@ impl SessionState {
                     || self.unity_info != Default::default()
                     || self.progression != Default::default()
                     || self.map_marker_masks.is_some()
+                    || self.maze_unlocks.is_some()
+                    || !self.maze_tabulae.is_empty()
                     || self.net_stats != NetStats::default();
                 self.net_stats = NetStats::default();
                 self.clear_roe();
@@ -246,6 +248,8 @@ impl SessionState {
                 self.mission_log = Default::default();
                 self.unity_info = Default::default();
                 self.progression = Default::default();
+                self.maze_unlocks = None;
+                self.maze_tabulae.clear();
                 self.map_marker_masks = None;
                 self.conquest_world = None;
                 self.conquest_points = None;
@@ -525,6 +529,13 @@ impl SessionState {
                         }),
                         _ => base_char_flags,
                     };
+                    // A General update rebuilds the flag words, which carry neither team
+                    // value.
+                    let preserved_char_flags = with_team_state(
+                        preserved_char_flags,
+                        existing.char_flags,
+                        entity.ballista_info,
+                    );
                     let preserved_mount_id = entity.mount_id.or(existing.mount_id);
                     // Model-block-gated at the source (char_update.cpp), so merge
                     // like mount_id — never off pos_present.
@@ -598,6 +609,8 @@ impl SessionState {
                     }
                 } else {
                     let mut inserted = entity.clone();
+                    inserted.char_flags =
+                        with_team_state(inserted.char_flags, None, inserted.ballista_info);
                     inserted.look = inserted.look.or(latched_self_look);
                     inserted.position_update = if *pos_present {
                         inserted
@@ -788,6 +801,8 @@ impl SessionState {
                 kind,
                 hp_pct,
                 allegiance,
+                ballista_info,
+                team_word,
                 new_character,
                 mentor,
                 anonymous,
@@ -830,6 +845,20 @@ impl SessionState {
                         if existing.char_flags.as_ref().map(|f| f.allegiance) != Some(*a) {
                             let flags = existing.char_flags.get_or_insert_with(Default::default);
                             flags.allegiance = *a;
+                            changed = true;
+                        }
+                    }
+                    if let Some(v) = ballista_info {
+                        if existing.char_flags.as_ref().map(|f| f.ballista_info) != Some(*v) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.ballista_info = *v;
+                            changed = true;
+                        }
+                    }
+                    if let Some(v) = team_word {
+                        if existing.char_flags.map_or(0, |f| f.team_word) != *v {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.team_word = *v;
                             changed = true;
                         }
                     }
@@ -1396,4 +1425,17 @@ fn linkshell_message_lines(message: &ffxi_proto::decode::LinkshellMessage) -> [S
         ),
         format!("  {}{}", message.message, stamp),
     ]
+}
+
+/// Carries BallistaInfo and the team word over a rebuild of the flag words.
+fn with_team_state(
+    flags: Option<ffxi_proto::decode::CharFlags>,
+    previous: Option<ffxi_proto::decode::CharFlags>,
+    ballista_info: Option<u8>,
+) -> Option<ffxi_proto::decode::CharFlags> {
+    let mut flags = flags.or_else(|| ballista_info.map(|_| Default::default()))?;
+    let previous = previous.unwrap_or_default();
+    flags.ballista_info = ballista_info.unwrap_or(previous.ballista_info);
+    flags.team_word = previous.team_word;
+    Some(flags)
 }

@@ -530,6 +530,10 @@ pub mod theme {
     /// Grey plate and dark lettering of the chat composer label tab.
     pub const CHAT_TAB_FILL: Color = Color::Srgba(css::DARK_GRAY);
     pub const CHAT_TAB_TEXT: Color = Color::Srgba(css::BLACK);
+    /// A phrase token in the chat draft, and the phrase picker's preview of
+    /// the entry under its cursor (kuluu-next-3l5b).
+    pub const CHAT_DRAFT_PHRASE: Color = Color::Srgba(css::LIGHT_SKY_BLUE);
+    pub const CHAT_DRAFT_PREVIEW: Color = Color::Srgba(css::LIMEGREEN);
     // Opaque FRAME_BG for map surfaces only: a translucent backing behind the
     // minimap/map image shimmers where the map texture is transparent, because
     // the alpha composites over the live moving 3D scene as the player walks

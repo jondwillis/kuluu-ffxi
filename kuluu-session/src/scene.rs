@@ -276,6 +276,7 @@ mod tests {
                 mount_id: None,
                 monstrosity: None,
                 job_master_display: None,
+                ballista_info: None,
             },
             pos_present: true,
         });
@@ -307,6 +308,7 @@ mod tests {
                 mount_id: None,
                 monstrosity: None,
                 job_master_display: None,
+                ballista_info: None,
             },
             pos_present: true,
         });
@@ -334,6 +336,7 @@ mod tests {
                 mount_id: None,
                 monstrosity: None,
                 job_master_display: None,
+                ballista_info: None,
             },
             pos_present: true,
         });
@@ -361,6 +364,7 @@ mod tests {
                 mount_id: None,
                 monstrosity: None,
                 job_master_display: None,
+                ballista_info: None,
             },
             pos_present: true,
         });

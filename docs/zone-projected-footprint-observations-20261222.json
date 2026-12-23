@@ -1,0 +1,272 @@
+{
+  "date": "2026-12-22",
+  "worker": "implement-b978-w36",
+  "beads": [
+    "kuluu-next-dwfc.18",
+    "kuluu-next-vxne.6.17"
+  ],
+  "supersedes": "The composition gain and footprint size in docs/waypoint-projected-glow-observations-20261201.json (kuluu_model, unresolved items 1 and 2).",
+  "reference": {
+    "pin": "4cb22de1",
+    "game": "30261102_0",
+    "profile": "baseline, --timing",
+    "server": "local slot 3, lazy"
+  },
+  "stone_ground_puff": {
+    "fixture": "BLM 99, Stone on a held Synmob in West Ronfaure at -120.5,-63,273. Generators ston/exp0 and ston/exp1 (ROM/11/32.DAT), mesh exp2, additive, setup bit 0x00200000 (zone-projected class).",
+    "offscreen_pass": "Draw at stack 10040ef1: 256x256 A8R8G8B8 target, blend 5/2, stage 0 colour MODULATE2X(CURRENT, TEXTURE), alpha MODULATE2X(DIFFUSE, TEXTURE), stage 1 MODULATE2X. The scene projection is in force (1.5264, 2.5729 at focal 494; 1.0814, 1.8229 at focal 350) and the view stands 2 yalms above the element. The element is drawn at a quarter of its size.",
+    "zone_pass": "Draws at stack 10040f7c: zone triangles near the element, same stages and blend, vertex diffuse 0xff808080. The texture coordinate is (vertex xz - element xz) / 10 + 0.5, so the target covers 10 by 10 yalms.",
+    "footprint": "Element extent in the target: 91 by 153 texels, ratio 0.595. The projection ratio 1.5264 / 2.5729 is 0.593. A footprint is the element size times 0.625 * projection x scale along world x and 0.625 * projection y scale along world z.",
+    "composition": "The target holds rgb * a and a * a. The zone pass adds that rgb, times twice the element colour, times min(2 * a * a, 1). Target centre 82, 81, 80, alpha 55. The measured back buffer lift peaks at 39 of 255 per element; its value distribution (10th to 97th percentile 10, 13, 18, 26, 31, 34) fits a gain of 1.8 over rgb * a^3 (gain 2 less fog).",
+    "evidence": "artifacts/implement-b978-w36/projected/stone_drawlog.txt, reference_offscreen_and_lift.png"
+  },
+  "waypoint": {
+    "fixture": "Western Adoulin at 6.5,0,-3.6, Vana 21:48. Generator grz1 (DAT 52715), element colour about 0.03, 0.2, 0.306.",
+    "seen": "Blue minus red over the floor peaks at 35 against a base of 17 in the reference. The same rule without the element colour in the zone pass gave 50 in Kuluu. The earlier record's +20 blue and +5 green for one element also fit twice the element colour: 33 * 0.61 = 20 and 17 * 0.4 = 7."
+  },
+  "kuluu_before": {
+    "stone": "The projected class kept a linear-light additive blend with gain rgb * a^3 at the element's own size. A stored lift of 60 bytes over lit paving became about 12.",
+    "fermion": "ROM/352/3.DAT meshes kept the zone-load vertex colour scale (byte / 128). The client loads weapon models on demand and keeps byte / 255, so the halo sheet pous drew at twice its colour in five overlapping generators."
+  },
+  "fermion_after": "WAR 99, Fermion Sword 20694 main, both drawn and held out of range at one Vana time. Mean colour in rings 2-6, 6-12, 12-20 and 20-30 pixels outside the blade: reference 157,148,178 / 147,136,161 / 146,131,153 / 152,134,155; Kuluu 161,148,176 / 156,137,163 / 155,131,155 / 141,120,143 (artifacts/implement-b978-w36/halo/fermion_after.jpg).",
+  "scope": "1255 shipped additive generators carry the projected class. 287 weapon model DATs carry a draw effect; they hold 432 D3m meshes.",
+  "limits": "Kuluu lays the footprint on one floor plane under the first element, with slopes up to 45 degrees. It does not follow steps or edges inside the footprint. The reference cut at 10 by 10 yalms, and its height limit for the floor, are not modelled. The 222 Blend-mode projected elements are not observed.",
+  "regression_pass": {
+    "method": "Local slot 0, one Vana time, West Ronfaure -126,-63,273. injectActionPacket category 4 plays one spell effect on the reference character in three clients at once: the reference, Kuluu 9783a022d (before) and Kuluu with this rule. The value is the mean RGB lift over the pre-send frame in a fixed 320x205 box of the 640x360 frame, averaged over the effect after one time shift per client.",
+    "noon": {
+      "Stone IV 192": {
+        "reference": [
+          12.1,
+          11.1,
+          9.7
+        ],
+        "before": [
+          10.4,
+          9.1,
+          7.8
+        ],
+        "after": [
+          12.2,
+          10.8,
+          9.0
+        ]
+      },
+      "Blizzard IV 152": {
+        "reference": [
+          14.2,
+          14.1,
+          20.2
+        ],
+        "before": [
+          13.2,
+          13.2,
+          18.8
+        ],
+        "after": [
+          13.9,
+          13.4,
+          19.7
+        ]
+      },
+      "Stone 159": {
+        "reference": [
+          14.2,
+          12.5,
+          13.3
+        ],
+        "before": [
+          10.2,
+          8.4,
+          8.1
+        ],
+        "after": [
+          14.7,
+          11.9,
+          12.7
+        ]
+      },
+      "Freeze II 207": {
+        "reference": [
+          9.7,
+          9.4,
+          13.4
+        ],
+        "before": [
+          10.1,
+          9.3,
+          13.4
+        ],
+        "after": [
+          10.0,
+          9.3,
+          12.9
+        ]
+      },
+      "Waterga V 203": {
+        "reference": [
+          31.1,
+          34.7,
+          44.1
+        ],
+        "before": [
+          24.4,
+          27.6,
+          36.8
+        ],
+        "after": [
+          27.4,
+          31.1,
+          42.2
+        ]
+      },
+      "Meteor 241": {
+        "reference": [
+          32.7,
+          22.8,
+          19.6
+        ],
+        "before": [
+          40.1,
+          25.0,
+          18.3
+        ],
+        "after": [
+          36.0,
+          22.4,
+          18.3
+        ]
+      },
+      "Tractor 262": {
+        "reference": [
+          10.6,
+          9.9,
+          10.6
+        ],
+        "before": [
+          8.3,
+          7.1,
+          8.1
+        ],
+        "after": [
+          9.5,
+          8.3,
+          9.1
+        ]
+      },
+      "Raise 12": {
+        "reference": [
+          15.0,
+          15.0,
+          16.2
+        ],
+        "before": [
+          9.7,
+          9.7,
+          10.1
+        ],
+        "after_at_element_height": [
+          11.2,
+          11.3,
+          12.0
+        ],
+        "after_on_floor": [
+          12.8,
+          12.7,
+          13.7
+        ]
+      }
+    },
+    "night": {
+      "Stone IV 192": {
+        "reference": [
+          13.5,
+          13.3,
+          10.3
+        ],
+        "before": [
+          12.1,
+          11.9,
+          8.1
+        ],
+        "after": [
+          14.6,
+          14.0,
+          10.6
+        ]
+      },
+      "Blizzard IV 152": {
+        "reference": [
+          13.2,
+          14.1,
+          16.9
+        ],
+        "before": [
+          14.5,
+          16.3,
+          20.0
+        ],
+        "after": [
+          14.4,
+          16.0,
+          20.1
+        ]
+      },
+      "Stone 159": {
+        "reference": [
+          14.0,
+          12.1,
+          11.9
+        ],
+        "before": [
+          11.7,
+          9.2,
+          8.9
+        ],
+        "after": [
+          14.0,
+          11.6,
+          11.1
+        ]
+      },
+      "Meteor 241": {
+        "reference": [
+          34.1,
+          24.4,
+          14.4
+        ],
+        "before": [
+          54.7,
+          40.5,
+          23.2
+        ],
+        "after": [
+          53.3,
+          38.4,
+          23.5
+        ]
+      },
+      "Tractor 262": {
+        "reference": [
+          10.6,
+          9.5,
+          11.1
+        ],
+        "before": [
+          9.0,
+          7.4,
+          10.2
+        ],
+        "after": [
+          8.5,
+          8.1,
+          8.7
+        ]
+      }
+    },
+    "floor": "The Raise disc element sits at the target's waist. The reference shows its light on the floor at the feet. A footprint at the element height floated there, so Kuluu now lays the footprint on the floor plane under the element.",
+    "camera_note": "The camera focal was not matched between the clients, so the box covers a slightly different floor area in Kuluu. Before and after share one camera.",
+    "build_note": "Only the Raise after_on_floor value is from the floor build. A re-shot Waterga V, Blizzard IV and Stone IV on the floor build in a wider box kept the same order.",
+    "limits": "Night Meteor is brighter than the reference in both Kuluu builds, so this rule is not its cause. The reference did not draw the Waypoint in this session; Kuluu's floor blue minus red peaks at 37 there against the recorded 35.",
+    "evidence": "artifacts/implement-b978-w36/regression/"
+  }
+}

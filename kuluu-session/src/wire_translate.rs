@@ -137,6 +137,8 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         unity_info: s.unity_info.clone(),
         progression: s.progression.clone(),
         map_marker_masks: s.map_marker_masks,
+        maze_unlocks: s.maze_unlocks,
+        maze_tabulae: s.maze_tabulae.clone(),
         roe: s.roe.clone(),
 
         containers: project_containers(s),
@@ -515,6 +517,7 @@ pub fn dialog_to_wire(d: &DialogState) -> wire::DialogState {
         query_serial: d.query_serial,
         item_rows: d.item_rows.clone(),
         item_card: d.item_card,
+        maze_view: d.maze_view,
         choice_item_tags: d.choice_item_tags.clone(),
         prompt_item_tag: d.prompt_item_tag,
         choice_colors: d.choice_colors.clone(),
@@ -1185,6 +1188,8 @@ pub fn char_flags_to_wire(f: ffxi_proto::decode::CharFlags) -> wire::CharFlags {
         lfg_master: f.lfg_master,
         pet: f.pet,
         allegiance: f.allegiance,
+        ballista_info: f.ballista_info,
+        team_word: f.team_word,
         new_character: f.new_character,
         mentor: f.mentor,
         job_master_display: f.job_master_display,
@@ -1752,6 +1757,7 @@ mod tests {
                 mount_id: None,
                 monstrosity: None,
                 job_master_display: None,
+                ballista_info: None,
             },
             pos_present: true,
         });
@@ -2874,6 +2880,7 @@ mod tests {
             mount_id: None,
             monstrosity: None,
             job_master_display: None,
+            ballista_info: None,
         };
         let mut s = SessionState::default();
         s.apply_event(&AgentEvent::Connected {

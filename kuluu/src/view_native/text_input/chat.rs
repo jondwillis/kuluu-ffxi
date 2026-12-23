@@ -179,6 +179,7 @@ fn chat_input_system(
     session_gates: SessionGates,
     mut slash_writers: SlashWriters,
     mut outcomes: FeatureOutcomes,
+    mut picker: Option<ResMut<super::phrase_picker::PhrasePicker>>,
 ) {
     let skip = slash_writers
         .chat_handoff
@@ -245,6 +246,12 @@ fn chat_input_system(
         let InputMode::Chat(buffer) = &mut *mode else {
             return;
         };
+        if picker
+            .as_deref_mut()
+            .is_some_and(|picker| picker.handle_key(&ev.logical_key, &bindings, buffer))
+        {
+            continue;
+        }
         let action = handle_chat_key(
             &ev.logical_key,
             &bindings,

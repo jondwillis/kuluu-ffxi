@@ -1,6 +1,8 @@
 //! Bevy UI for the scoreboard. Every icon is built from Kuluu-owned shapes.
 
+use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
+use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use kuluu_render_core::components::InGameEntity;
 use kuluu_render_core::snapshot::SceneState;
 
@@ -14,7 +16,13 @@ const MARK: Length = Length::points(5.0);
 const BURNER: Length = Length::points(7.0);
 const PETRA: Length = Length::points(10.0);
 const CREST_EMBLEM: Length = Length::points(9.0);
-const STAR_ARM: Length = Length::points(8.0);
+/// The side of the rasterized Gate Breach star, in texels. The node scales it to [`PETRA`].
+const STAR_TEXELS: usize = 64;
+const STAR_POINTS: usize = 5;
+/// The radius of the star's inner corners over that of its points: a regular five-point star.
+const STAR_INNER_RATIO: f32 = 0.382;
+/// The coverage samples along each axis of one texel.
+const STAR_SAMPLES: usize = 4;
 const COLUMN_GAP: Length = Length::points(4.0);
 const ROW_GAP: Length = Length::points(2.0);
 /// The indent of the set and Petra rows from the start of the score row.
@@ -54,6 +62,8 @@ pub(super) fn sync_scoreboard(
     mut commands: Commands,
     state: Option<Res<SceneState>>,
     boards: Query<(Entity, &ConflictScoreboard)>,
+    images: Option<ResMut<Assets<Image>>>,
+    mut star: Local<Option<Handle<Image>>>,
 ) {
     let want = state.as_deref().and_then(wanted);
     let mut current = false;
@@ -67,7 +77,10 @@ pub(super) fn sync_scoreboard(
     let Some(view) = want.filter(|_| !current) else {
         return;
     };
-    spawn_scoreboard(&mut commands, view);
+    if let Some(mut images) = images {
+        star.get_or_insert_with(|| images.add(star_image()));
+    }
+    spawn_scoreboard(&mut commands, view, star.clone());
 }
 
 fn row(gap: Length) -> (Node, Pickable) {
@@ -99,7 +112,7 @@ fn text(parent: &mut ChildSpawnerCommands, value: &str) {
     );
 }
 
-fn spawn_scoreboard(commands: &mut Commands, view: ConflictView) {
+fn spawn_scoreboard(commands: &mut Commands, view: ConflictView, star: Option<Handle<Image>>) {
     commands
         .spawn((
             InGameEntity,
@@ -157,8 +170,8 @@ fn spawn_scoreboard(commands: &mut Commands, view: ConflictView) {
                     0.0,
                 );
                 text(line, &format!("x {}", view.petra_count));
-                if view.gate_breach {
-                    gate_breach(line);
+                if let Some(star) = star.filter(|_| view.gate_breach) {
+                    gate_breach(line, star);
                 }
             });
         });
@@ -313,31 +326,71 @@ fn burners(line: &mut ChildSpawnerCommands, lit: &[bool]) {
     });
 }
 
-/// The Gate Breach mark after the Petra count: a gold star of two squares.
-fn gate_breach(line: &mut ChildSpawnerCommands) {
+/// Whether a point, in half-sides from the centre with y down, is inside the star.
+fn in_star(point: Vec2) -> bool {
+    let corner = |i: usize| {
+        let angle = std::f32::consts::PI * i as f32 / STAR_POINTS as f32;
+        let radius = if i.is_multiple_of(2) {
+            1.0
+        } else {
+            STAR_INNER_RATIO
+        };
+        Vec2::new(angle.sin(), -angle.cos()) * radius
+    };
+    let corners = STAR_POINTS * 2;
+    let mut inside = false;
+    for i in 0..corners {
+        let (a, b) = (corner(i), corner((i + 1) % corners));
+        if (a.y > point.y) != (b.y > point.y)
+            && point.x < a.x + (b.x - a.x) * (point.y - a.y) / (b.y - a.y)
+        {
+            inside = !inside;
+        }
+    }
+    inside
+}
+
+/// A white five-point star with antialiased edges, for tinting.
+fn star_image() -> Image {
+    let mut data = Vec::with_capacity(STAR_TEXELS * STAR_TEXELS * 4);
+    let samples = STAR_TEXELS * STAR_SAMPLES;
+    let at = |sample: usize| (sample as f32 + 0.5) / samples as f32 * 2.0 - 1.0;
+    for y in 0..STAR_TEXELS {
+        for x in 0..STAR_TEXELS {
+            let hits = (0..STAR_SAMPLES * STAR_SAMPLES)
+                .filter(|i| {
+                    in_star(Vec2::new(
+                        at(x * STAR_SAMPLES + i % STAR_SAMPLES),
+                        at(y * STAR_SAMPLES + i / STAR_SAMPLES),
+                    ))
+                })
+                .count();
+            let alpha = hits * usize::from(u8::MAX) / (STAR_SAMPLES * STAR_SAMPLES);
+            data.extend([u8::MAX, u8::MAX, u8::MAX, alpha as u8]);
+        }
+    }
+    Image::new(
+        Extent3d {
+            width: STAR_TEXELS as u32,
+            height: STAR_TEXELS as u32,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        data,
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::default(),
+    )
+}
+
+/// The Gate Breach mark after the Petra count: a gold five-point star.
+fn gate_breach(line: &mut ChildSpawnerCommands, star: Handle<Image>) {
     line.spawn((
         Node {
             width: PETRA.val(),
             height: PETRA.val(),
-            align_items: AlignItems::Center,
-            justify_content: JustifyContent::Center,
             ..default()
         },
+        ImageNode::new(star).with_color(theme::CONFLICT_GATE_BREACH),
         Pickable::IGNORE,
-    ))
-    .with_children(|cell| {
-        for degrees in [0.0_f32, 45.0] {
-            cell.spawn((
-                Node {
-                    position_type: PositionType::Absolute,
-                    width: STAR_ARM.val(),
-                    height: STAR_ARM.val(),
-                    ..default()
-                },
-                BackgroundColor(theme::CONFLICT_GATE_BREACH),
-                UiTransform::from_rotation(Rot2::degrees(degrees)),
-                Pickable::IGNORE,
-            ));
-        }
-    });
+    ));
 }
