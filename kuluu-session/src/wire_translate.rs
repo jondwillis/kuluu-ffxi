@@ -146,6 +146,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         containers: project_containers(s),
         furnishings: s.furnishings.clone(),
         item_augments: s.item_augments.clone(),
+        item_help_lines: s.item_help_lines.clone(),
         item_augment_headers: s.item_augment_headers.clone(),
         item_escutcheons: s.item_escutcheons.clone(),
         inventory_initial_load_complete: s.inventory.all_loaded,
@@ -189,9 +190,11 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
             }),
         }),
 
-        self_server_status: s.self_server_status,
+        self_server_status: s.presented_server_status(),
 
-        self_mount: mount_to_wire(s.self_server_status, s.self_mount_id),
+        self_mount: mount_to_wire(s.presented_server_status(), s.self_mount_id),
+
+        event_ko_deferred: s.event_ko_deferred(),
 
         self_casting: s.self_casting.as_ref().map(|c| wire::SelfCasting {
             name: c.name.clone(),

@@ -21,6 +21,7 @@ use kuluu_render::hud::party_frame::PartyFrameSettings;
 use kuluu_render::hud::selected_party_icons::PartyIconDisplay;
 use kuluu_render::hud::status_ribbon::StatusTimerDisplay;
 use kuluu_render::nameplate_billboard::OverheadNames;
+use kuluu_render::scheduler_runtime::BellSounds;
 use kuluu_render::snapshot::ChatTimestamp;
 use kuluu_render::target_strobe::TargetExpressions;
 use kuluu_render::SceneState;
@@ -362,6 +363,7 @@ pub struct OptionConsumers<'w> {
     scene: Option<ResMut<'w, SceneState>>,
     area_effect: Option<ResMut<'w, AreaEffectDisplay>>,
     target_expressions: Option<ResMut<'w, TargetExpressions>>,
+    bell: Option<ResMut<'w, BellSounds>>,
 }
 
 impl OptionConsumers<'_> {
@@ -405,6 +407,10 @@ impl OptionConsumers<'_> {
                 .target_expressions
                 .as_mut()
                 .map(|applied| &mut applied.bypass_change_detection().0),
+            Switch::BellSounds => self
+                .bell
+                .as_mut()
+                .map(|bell| &mut bell.bypass_change_detection().0),
             _ => None,
         }
     }

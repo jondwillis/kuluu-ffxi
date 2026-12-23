@@ -95,8 +95,9 @@ pub fn self_jobs(snap: &SceneSnapshot) -> Option<SelfJobs> {
 /// timer instead, which the CHAR_STATUS and LOGIN packets publish only at hpp 0
 /// (ffxi-proto/src/map.rs), or a zero HP in the local player's party row.
 pub fn self_knocked_out(snapshot: &SceneSnapshot) -> bool {
-    snapshot.death_homepoint_secs.is_some()
-        || resolve_self(&snapshot.party, snapshot.self_char_id).is_some_and(|m| m.hp_pct == 0)
+    !snapshot.event_ko_deferred
+        && (snapshot.death_homepoint_secs.is_some()
+            || resolve_self(&snapshot.party, snapshot.self_char_id).is_some_and(|m| m.hp_pct == 0))
 }
 
 pub fn resolve_self(party: &[PartyMember], self_char_id: Option<u32>) -> Option<&PartyMember> {
@@ -117,9 +118,8 @@ pub fn defeated_status(status: u8) -> bool {
 
 pub fn is_dead(state: &SceneState) -> bool {
     let snap = &state.snapshot;
-    resolve_self(&snap.party, snap.self_char_id)
-        .map(|m| m.hp_pct == 0)
-        .unwrap_or(false)
+    !snap.event_ko_deferred
+        && resolve_self(&snap.party, snap.self_char_id).is_some_and(|m| m.hp_pct == 0)
 }
 
 /// Whether a new chat line takes an arrival stamp. `/timestamp` steps it;
@@ -816,6 +816,17 @@ fn upsert_party(list: &mut Vec<PartyMember>, ups: &[PartyMember]) {
 mod tests {
     use super::*;
     use kuluu_snapshot::{ChatChannel, ChatLine, EntityKind, Position, Stage, Vec3};
+
+    #[test]
+    fn a_deferred_knock_out_reads_as_standing() {
+        let mut snapshot = SceneSnapshot {
+            death_homepoint_secs: Some(3600),
+            ..Default::default()
+        };
+        assert!(self_knocked_out(&snapshot));
+        snapshot.event_ko_deferred = true;
+        assert!(!self_knocked_out(&snapshot));
+    }
 
     fn on(channel: ChatChannel) -> ChatLine {
         ChatLine {

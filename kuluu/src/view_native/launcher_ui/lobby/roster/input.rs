@@ -34,10 +34,11 @@ pub(super) fn roster_keys_system(
         return;
     }
     for key in pressed {
-        // Load and Save take Enter themselves while one holds focus. Any
-        // other key hands the keys back to the grid.
+        // Load and Save take Enter themselves while one holds focus, and
+        // Left and Right move between them. Any other key hands the keys back
+        // to the grid.
         if focus.get().is_some() {
-            if key == LobbyKey::Confirm {
+            if matches!(key, LobbyKey::Confirm | LobbyKey::Left | LobbyKey::Right) {
                 continue;
             }
             focus.clear();
@@ -166,5 +167,38 @@ mod tests {
             *app.world().resource::<NextState<LauncherState>>(),
             NextState::Pending(LauncherState::CharDeleteConfirm)
         ));
+    }
+
+    /// Left and Right move between Load and Save, so the roster leaves their
+    /// focus alone; another key takes it back.
+    #[test]
+    fn left_and_right_leave_the_focused_button_to_the_pair() {
+        let mut app = roster_app();
+        goto(&mut app, LauncherState::CharList);
+        app.update();
+        let button = app.world_mut().spawn_empty().id();
+        for (key_code, logical_key, kept) in [
+            (KeyCode::ArrowRight, Key::ArrowRight, true),
+            (KeyCode::ArrowLeft, Key::ArrowLeft, true),
+            (KeyCode::ArrowDown, Key::ArrowDown, false),
+        ] {
+            app.world_mut()
+                .resource_mut::<InputFocus>()
+                .set(button, bevy::input_focus::FocusCause::Navigated);
+            app.world_mut().write_message(KeyboardInput {
+                key_code,
+                logical_key,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+            app.update();
+            assert_eq!(
+                app.world().resource::<InputFocus>().get().is_some(),
+                kept,
+                "{key_code:?}"
+            );
+        }
     }
 }

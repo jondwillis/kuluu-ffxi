@@ -290,7 +290,9 @@ pub use self_chat::*;
 // v202: ViewerEvent::MapViewSet - the event's map window view (script 0xB4 case 0x14).
 // v205: CheckResult.ballista - the chevron block of s2c 0x0C9 - with ConquestWorld.besieged
 // (s2c 0x05E) and SceneSnapshot.campaign (s2c 0x071 mode 2).
-pub const PROTOCOL_VERSION: u32 = 205;
+// v214: SceneSnapshot.item_help_lines - the item help's exdata line (Chocobet tickets).
+// v218: SceneSnapshot.event_ko_deferred - a K.O. presentation waiting for the event end.
+pub const PROTOCOL_VERSION: u32 = 218;
 
 /// One view change of an event's map window: the offset of the view centre from
 /// the sheet centre in thousandths of a unit of a 512-unit window, the zoom in
@@ -1851,6 +1853,11 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub weather: Option<Weather>,
 
+    /// An open event holds back the K.O. presentation: the pose, the K.O. window and
+    /// its input wait for the event end. The HP values are current.
+    #[serde(default)]
+    pub event_ko_deferred: bool,
+
     /// How long the change to `weather` fades, in Vana'diel minutes (s2c 0x057
     /// WeatherOffsetTime). Zero shows the weather at once.
     #[serde(default)]
@@ -1939,6 +1946,10 @@ pub struct SceneSnapshot {
 
     #[serde(default)]
     pub item_escutcheons: Vec<ItemEscutcheon>,
+
+    /// The extra item help line of a held item, in container and slot order.
+    #[serde(default)]
+    pub item_help_lines: Vec<ItemHelpLine>,
 
     #[serde(default)]
     pub stats: Option<CharStats>,
@@ -3556,6 +3567,15 @@ pub struct FurnishingPlacement {
     pub row: i8,
     /// Quarter turns, 0 to 3.
     pub rotation: i8,
+}
+
+/// The extra line one held item's help shows, from its exdata.
+#[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
+pub struct ItemHelpLine {
+    pub container: u8,
+    pub slot: u8,
+    pub item: u16,
+    pub line: String,
 }
 
 /// The standard augments of one item instance: five packed words, augment id
@@ -5752,6 +5772,7 @@ mod tests {
             death_homepoint_secs: None,
             weather: None,
             weather_transition_minutes: 0,
+            event_ko_deferred: false,
             equipped: [None; 16],
             equipped_refs: [None; 16],
             spells_known: Vec::new(),
@@ -5784,6 +5805,7 @@ mod tests {
             item_augments: Vec::new(),
             item_augment_headers: Vec::new(),
             item_escutcheons: Vec::new(),
+            item_help_lines: Vec::new(),
             stats: None,
             bazaar: None,
             auction: sample_auction(),
@@ -6142,7 +6164,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 205;
+        const VERSION: u32 = 218;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -6573,6 +6595,7 @@ mod tests {
             "logout_countdown",
             "death_homepoint_secs",
             "weather",
+            "event_ko_deferred",
             "weather_transition_minutes",
             "equipped",
             "equipped_refs",
@@ -6653,6 +6676,7 @@ mod tests {
             "item_augments",
             "item_augment_headers",
             "item_escutcheons",
+            "item_help_lines",
             "synthesis_result",
             "zones_visited",
             "roe_active_log",
@@ -6823,7 +6847,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

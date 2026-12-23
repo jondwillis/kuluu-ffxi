@@ -574,6 +574,9 @@ impl Reactor {
         // Feed the fishing machine its server-side inputs and publish any resulting phase
         // change / immediate progress. Commands (e.g. the hook check after a bite) queue
         // for the next tick.
+        if let AgentEvent::SelfServerStatus { status, .. } = ev {
+            self.fishing.on_server_status(*status);
+        }
         let fishing_outs = match ev {
             AgentEvent::FishingCast { hook_delay } => {
                 self.fishing.on_cast(*hook_delay);

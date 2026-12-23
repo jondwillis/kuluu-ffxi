@@ -1979,12 +1979,11 @@
   {
    "family": "combat",
    "scenario": "Interaction pair: K.O. arriving at the start of a playable event (K.O. presentation deferred to event end)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.21",
-   "evidence": "Local slot 2 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w370 2026-12-08; one run per side, timings indicative. docs/interaction-pairs-paired-observations-survey-131d-w370-20261208.json block ko; golden docs/trial-goldens/w370-ko-during-event-ref.json.",
+   "evidence": "artifacts/implement-b978-w56/ko-during-event-kuluu.png, ko-after-event-kuluu.png; reference half docs/interaction-pairs-paired-observations-survey-131d-w370-20261208.json block ko (ref 4cb22de1 baseline); local server slot 1, laptop, 2026-12-23, hidden Kuluu window; stills, no sub-second timing.",
    "identity": "november",
-   "reason": "Explorer Moogle event, HP set to 0 on the first page. Reference: event continues, status 0 and the standing pose until the event ends, then status 3 and the K.O. window. Kuluu: status 3, fallen pose and the Back to Home Point window at once over the dialogue. Defect kuluu-next-f6s0.72.21.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu 92c3e05b4 keeps the character standing with no K.O. window while event 862 runs, then shows the fallen pose and the K.O. window with the countdown after the last page, as the stored reference half does."
   },
   {
    "family": "combat",
@@ -2072,11 +2071,10 @@
   {
    "family": "combat",
    "scenario": "Interaction pair: NPC shop window open when the player engages a mob: the shop closes and the engaged command menu opens",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.37",
-   "evidence": "build/survey-7861-w10/f (e1_ref, v0_kuluu); local LSB slot 0, West Ronfaure, Forest Hare held, shop opened with exec xi.shop.general, 2026-12-13, kuluu-next-f6s0.72.34. A real Arlenne shop (survey-7861-w11, zone 231) blocks mob targeting on both clients, so engage from a real NPC shop is not drivable by input. Reference: shop closes, engaged command menu and Locked target window open. Kuluu: Buy/Sell stays open, no engaged menu.",
-   "reason_class": "needs-fix",
-   "reason": "Reference closes the shop at engage and opens the engaged command menu. Kuluu keeps the shop and shows no engaged menu.",
+   "evidence": "artifacts/implement-b978-w56/shop-at-engage-kuluu.png; reference half: recorded observation in kuluu-next-f6s0.72.37 (survey-7861-w10, e1_ref on the MacBookPro); local server slot 1, West Ronfaure, synmob, shop by exec xi.shop.general, 2026-12-23.",
+   "reason": "Kuluu engage closes the Buy/Sell window and opens the engaged command menu (Switch Target, Magic, Abilities, Trust, Items, Disengage, Check) with the locked target window, as the recorded reference does.",
    "identity": "november"
   },
   {

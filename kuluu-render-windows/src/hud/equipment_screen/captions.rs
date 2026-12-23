@@ -176,7 +176,7 @@ fn load_captions(
                             },
                             MaterialNode(layers.add(material)),
                         ));
-                    } else if quad.additive {
+                    } else if quad.additive() {
                         ink.insert(MaterialNode(
                             materials.add(UiAdditiveMaterial::for_quad(&quad)),
                         ));

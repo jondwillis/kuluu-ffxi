@@ -1,0 +1,93 @@
+{
+ "actor": "implement-b978-w60",
+ "date": "2026-12-23",
+ "identity": "Kuluu build/implement-b978/bin/kuluu-main59 (9da95619d) --timing, baseline; reference pin 4cb22de --timing, game 30261102_0; xi-trial, tp1 pair Trialar (reference) / Trialak (Kuluu), West Ronfaure, NIN99/WHM49 (Utsusemi) and RDM99 (Phalanx).",
+ "method": "Agent key-drive particle_census and scripts/reference_particle_census.py sampled through each cast (Kuluu about 25 Hz, reference about 3.5 Hz). Times are seconds from sampler start. Raw series: artifacts/implement-b978-w60/{uts*,ph*}.json.",
+ "utsusemi_interrupted": {
+  "kuluu": {
+   "sent": 1.9,
+   "moved": 3.44,
+   "interrupt_line": [
+    6.43
+   ],
+   "eis5_first_last": [
+    1.97,
+    4.94
+   ]
+  },
+  "ref": {
+   "sent": 0.32,
+   "moved": 2.47,
+   "interrupt_line": [
+    4.67
+   ],
+   "eis5_first_last": [
+    0.0,
+    5.41
+   ]
+  },
+  "result": "different: Kuluu removes the eis5 casting emitters about 1.3 to 1.5 s after the movement input and before the interrupt line; the reference keeps them until the interrupt line, and they end 0.4 to 0.7 s after it.",
+  "first_run": "uts_int_k.json / uts_int_r.json gave the same pattern (Kuluu eis5 2.02-4.57 with movement at 3.05; reference 0.37-5.6 with movement at 1.49)."
+ },
+ "phalanx": {
+  "kuluu": [
+   {
+    "neri_first_last": [
+     1.8,
+     5.49
+    ],
+    "eis4_first": 4.13,
+    "ens1_first": 5.32,
+    "neri_after_eis4_start_s": 1.36
+   },
+   {
+    "neri_first_last": [
+     2.24,
+     6.61
+    ],
+    "eis4_first": 5.15,
+    "ens1_first": 6.37,
+    "neri_after_eis4_start_s": 1.46
+   },
+   {
+    "neri_first_last": [
+     4.41,
+     7.42
+    ],
+    "eis4_first": 5.79,
+    "ens1_first": 6.98,
+    "neri_after_eis4_start_s": 1.63
+   }
+  ],
+  "ref": [
+   {
+    "neri_first_last": [
+     0.68,
+     3.97
+    ],
+    "eis4_first": 3.15,
+    "ens1_first": 4.24,
+    "neri_after_eis4_start_s": 0.82
+   },
+   {
+    "neri_first_last": [
+     2.6,
+     6.84
+    ],
+    "eis4_first": 5.75,
+    "ens1_first": 6.84,
+    "neri_after_eis4_start_s": 1.09
+   },
+   {
+    "neri_first_last": [
+     3.28,
+     7.31
+    ],
+    "eis4_first": 5.88,
+    "ens1_first": 7.0,
+    "neri_after_eis4_start_s": 1.43
+   }
+  ],
+  "result": "matched: the generators that outlive the cast are neri gn20, gn21 and gn23 (orbit sprites). They stay 1.36 to 1.63 s (Kuluu) and 0.82 to 1.43 s (reference) after the eis4 finish burst starts, then none remain; difference inside the reference sampling resolution. No per-generator count above the reference by more than one."
+ }
+}

@@ -26,8 +26,8 @@ use bevy::render::render_resource::{
 use bevy::shader::ShaderRef;
 use bevy::ui_render::prelude::{UiMaterial, UiMaterialKey, UiMaterialPlugin};
 use ffxi_dat::ui_element::{
-    crop_sprite, find_texture, find_ui_element_group, ui_sprite, BlendFactor as ShapeBlend,
-    UiSprite, UI_SHEET_FILE_ID,
+    crop_sprite, find_texture, find_ui_element_group, ui_sprite, UiQuadBlend, UiSprite,
+    UI_SHEET_FILE_ID,
 };
 use ffxi_dat::DatRoot;
 
@@ -99,8 +99,9 @@ pub struct UiElementQuad {
     pub image: Handle<Image>,
     pub rect: Rect,
     pub color: Color,
-    /// Draw with [`UiAdditiveMaterial`] instead of an alpha-blended `ImageNode`.
-    pub additive: bool,
+    /// The shape's blend bytes. An `Opaque` quad's image already has alpha 0
+    /// or 255, so an ordinary `ImageNode` draws it.
+    pub blend: UiQuadBlend,
     /// Clockwise turn of a quad whose corners are not axis-aligned; `rect`
     /// is then the unturned quad around its centre. Spawn it with
     /// [`UiElementQuad::transform`].
@@ -108,6 +109,10 @@ pub struct UiElementQuad {
 }
 
 impl UiElementQuad {
+    pub fn additive(&self) -> bool {
+        self.blend == UiQuadBlend::SourceAlphaAdditive
+    }
+
     pub fn transform(&self) -> UiTransform {
         UiTransform {
             rotation: self.rotation,
@@ -327,6 +332,7 @@ impl UiElementAtlas {
                         component.uv_height,
                         component.flip_mode,
                     )?;
+                    let blend = component.blend().unwrap_or(UiQuadBlend::SourceAlphaOver);
                     let mut color = crate::nameplate_color::quad_color(component.colors[0]);
                     if gradient {
                         modulate_corner_gradient(&mut sprite, component.colors);
@@ -335,8 +341,10 @@ impl UiElementAtlas {
                         modulate_ui_alpha(&mut sprite, color.alpha());
                         color.set_alpha(1.0);
                     }
-                    let additive = component.alpha_blend_enabled
-                        && component.dest_blend_factor == ShapeBlend::Zero;
+                    if blend == UiQuadBlend::Opaque {
+                        make_opaque(&mut sprite);
+                        color.set_alpha(1.0);
+                    }
                     let (rect, rotation) = quad_layout(
                         component
                             .positions
@@ -346,7 +354,7 @@ impl UiElementAtlas {
                         image: upload_sprite(sprite, images),
                         rect,
                         color,
-                        additive,
+                        blend,
                         rotation,
                     })
                 })
@@ -564,7 +572,7 @@ pub fn merge_flush_quads(
             unscaled(&quad)
                 && unscaled(last)
                 && last.color == quad.color
-                && last.additive == quad.additive
+                && last.blend == quad.blend
                 && last.rotation == Rot2::IDENTITY
                 && quad.rotation == Rot2::IDENTITY
                 && run.iter().all(|q| q.rect.intersect(quad.rect).is_empty())
@@ -607,15 +615,125 @@ pub fn merge_flush_quads(
                 ),
                 rect: bounds,
                 color: run[0].color,
-                additive: run[0].additive,
+                blend: run[0].blend,
                 rotation: Rot2::IDENTITY,
             }
         })
         .collect()
 }
 
+/// Discard texels the alpha test discards and write the others opaque: the UI
+/// pass tests alpha greater than zero (docs/combat-vitals-observations.json).
+fn make_opaque(sprite: &mut UiSprite) {
+    for pixel in sprite.rgba.as_chunks_mut::<4>().0 {
+        pixel[3] = if pixel[3] == 0 { 0 } else { u8::MAX };
+    }
+}
+
+/// Marks an `ImageNode` whose quad needs a blend an `ImageNode` cannot draw.
+/// [`UiElementAtlasPlugin`] swaps it for a [`UiBlendMaterial`], so consumers
+/// need no material store of their own.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct UiBlendedQuad(UiQuadBlend);
+
+impl UiBlendedQuad {
+    pub fn of(blend: UiQuadBlend) -> Option<Self> {
+        matches!(
+            blend,
+            UiQuadBlend::SourceAlphaReverseSubtract | UiQuadBlend::SourceAlphaReplace
+        )
+        .then_some(Self(blend))
+    }
+}
+
+/// Reverse subtract (`destination - source * alpha`) or replace
+/// (`source * alpha`) of one shape quad. Like [`UiAdditiveMaterial`] it forms
+/// the reference's gamma-space result against the menu body.
+#[derive(Asset, AsBindGroup, TypePath, Debug, Clone)]
+#[bind_group_data(UiBlendKey)]
+pub struct UiBlendMaterial {
+    #[uniform(0)]
+    pub color: LinearRgba,
+    #[texture(1)]
+    #[sampler(2)]
+    pub texture: Handle<Image>,
+    #[uniform(3)]
+    pub body: Vec4,
+    /// Nonzero selects the replace equation.
+    #[uniform(4)]
+    pub replace: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+pub struct UiBlendKey {
+    replace: bool,
+}
+
+impl From<&UiBlendMaterial> for UiBlendKey {
+    fn from(material: &UiBlendMaterial) -> Self {
+        Self {
+            replace: material.replace != 0,
+        }
+    }
+}
+
+impl UiMaterial for UiBlendMaterial {
+    fn fragment_shader() -> ShaderRef {
+        "embedded://kuluu_render_ui/ui_blend.wesl".into()
+    }
+
+    fn specialize(descriptor: &mut RenderPipelineDescriptor, key: UiMaterialKey<Self>) {
+        let Some(fragment) = descriptor.fragment.as_mut() else {
+            return;
+        };
+        let (dst_factor, operation) = if key.bind_group_data.replace {
+            (BlendFactor::Zero, BlendOperation::Add)
+        } else {
+            (BlendFactor::One, BlendOperation::ReverseSubtract)
+        };
+        for target in fragment.targets.iter_mut().flatten() {
+            target.blend = Some(BlendState {
+                color: BlendComponent {
+                    src_factor: BlendFactor::One,
+                    dst_factor,
+                    operation,
+                },
+                alpha: BlendComponent {
+                    src_factor: BlendFactor::Zero,
+                    dst_factor: BlendFactor::One,
+                    operation: BlendOperation::Add,
+                },
+            });
+        }
+    }
+}
+
+fn draw_blended_quads(
+    mut commands: Commands,
+    materials: Option<ResMut<Assets<UiBlendMaterial>>>,
+    quads: Query<(Entity, &UiBlendedQuad, &ImageNode), Added<UiBlendedQuad>>,
+) {
+    let Some(mut materials) = materials else {
+        return;
+    };
+    for (entity, blend, image) in &quads {
+        let material = materials.add(UiBlendMaterial {
+            color: image.color.into(),
+            texture: image.image.clone(),
+            body: ADDITIVE_BODY,
+            replace: u32::from(blend.0 == UiQuadBlend::SourceAlphaReplace),
+        });
+        commands
+            .entity(entity)
+            .remove::<ImageNode>()
+            .insert(MaterialNode(material));
+    }
+}
+
 /// Spawns an element's quads as absolute children: additive ones through
-/// [`UiAdditiveMaterial`], the rest as tinted `ImageNode`s.
+/// [`UiAdditiveMaterial`], the rest as tinted `ImageNode`s, marked with
+/// [`UiBlendedQuad`] where the blend needs a material.
 pub fn spawn_element_quads(
     parent: &mut ChildSpawnerCommands,
     quads: Vec<UiElementQuad>,
@@ -634,18 +752,22 @@ pub fn spawn_element_quads(
             quad.transform(),
         );
         match additive.as_deref_mut() {
-            Some(materials) if quad.additive => {
+            Some(materials) if quad.additive() => {
                 let material = materials.add(UiAdditiveMaterial::for_quad(&quad));
                 parent.spawn((node, MaterialNode(material)));
             }
             _ => {
-                parent.spawn((
+                let blend = UiBlendedQuad::of(quad.blend);
+                let mut drawn = parent.spawn((
                     node,
                     ImageNode {
                         color: quad.color,
                         ..ImageNode::new(quad.image)
                     },
                 ));
+                if let Some(blend) = blend {
+                    drawn.insert(blend);
+                }
             }
         }
     }
@@ -658,10 +780,18 @@ impl Plugin for UiElementAtlasPlugin {
         embedded_asset!(app, "ui_additive.wesl");
         embedded_asset!(app, "ui_layered_additive.wesl");
         embedded_asset!(app, "ui_alpha.wesl");
+        embedded_asset!(app, "ui_blend.wesl");
+        app.add_systems(
+            PostUpdate,
+            draw_blended_quads.before(bevy::ui::UiSystems::Layout),
+        );
         app.init_resource::<UiElementDatRoot>()
             .init_resource::<UiElementAtlas>();
         if !app.is_plugin_added::<UiMaterialPlugin<UiAlphaMaterial>>() {
             app.add_plugins(UiMaterialPlugin::<UiAlphaMaterial>::default());
+        }
+        if !app.is_plugin_added::<UiMaterialPlugin<UiBlendMaterial>>() {
+            app.add_plugins(UiMaterialPlugin::<UiBlendMaterial>::default());
         }
         if !app.is_plugin_added::<UiMaterialPlugin<UiAdditiveMaterial>>() {
             app.add_plugins(UiMaterialPlugin::<UiAdditiveMaterial>::default());
@@ -721,7 +851,7 @@ mod tests {
             image: handle.clone(),
             rect: Rect::new(0.0, 0.0, 1.0, 1.0),
             color: Color::WHITE,
-            additive: false,
+            blend: UiQuadBlend::SourceAlphaOver,
             rotation: Rot2::IDENTITY,
         };
         let mut elements = HashMap::new();
@@ -908,7 +1038,7 @@ mod tests {
             ),
             rect,
             color,
-            additive: true,
+            blend: UiQuadBlend::SourceAlphaAdditive,
             rotation: Rot2::IDENTITY,
         }
     }

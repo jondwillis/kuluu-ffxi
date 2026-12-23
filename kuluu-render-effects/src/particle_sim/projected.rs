@@ -18,13 +18,18 @@ const PROJECTION_GROUND_SPAN: f32 = 10.0;
 const PROJECTION_NEAR: f32 = 0.1;
 
 /// The footprint size over the element's own size along world x and z.
-pub(super) fn footprint_spread(camera: Option<&Projection>) -> Vec2 {
+pub(super) fn footprint_spread(
+    camera: Option<&Projection>,
+    background: kuluu_render_core::view_camera::BackgroundAspectRatio,
+) -> Vec2 {
     let Some(Projection::Perspective(p)) = camera else {
         return Vec2::ONE;
     };
     let y_scale = 1.0 / (p.fov * 0.5).tan();
-    let x_scale =
-        y_scale / kuluu_render_core::view_camera::reference_projection_aspect(p.aspect_ratio);
+    let x_scale = y_scale
+        / kuluu_render_core::view_camera::reference_projection_aspect(
+            background.scene_aspect(p.aspect_ratio),
+        );
     Vec2::new(x_scale, y_scale) * PROJECTION_ELEMENT_SCALE / PROJECTION_EYE_HEIGHT
         * (PROJECTION_GROUND_SPAN * 0.5)
 }
@@ -146,15 +151,18 @@ mod tests {
     #[test]
     fn the_footprint_follows_the_scene_projection() {
         let spread = |focal: f32| {
-            footprint_spread(Some(&Projection::Perspective(PerspectiveProjection {
-                fov: 2.0 * (192.0 / focal).atan(),
-                aspect_ratio: 1280.0 / 720.0,
-                ..default()
-            })))
+            footprint_spread(
+                Some(&Projection::Perspective(PerspectiveProjection {
+                    fov: 2.0 * (192.0 / focal).atan(),
+                    aspect_ratio: 1280.0 / 720.0,
+                    ..default()
+                })),
+                Default::default(),
+            )
         };
         assert!(spread(350.0).abs_diff_eq(Vec2::new(0.6759, 1.1393), 1e-3));
         assert!(spread(494.0).abs_diff_eq(Vec2::new(0.9540, 1.6081), 1e-3));
-        assert_eq!(footprint_spread(None), Vec2::ONE);
+        assert_eq!(footprint_spread(None, Default::default()), Vec2::ONE);
     }
 
     #[test]

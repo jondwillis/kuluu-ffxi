@@ -101,7 +101,7 @@ fn compose(quads: &[UiElementQuad], images: &mut Assets<Image>) -> Option<UiElem
     if quads.is_empty()
         || quads
             .iter()
-            .any(|quad| !quad.additive || quad.rotation != Rot2::IDENTITY)
+            .any(|quad| !quad.additive() || quad.rotation != Rot2::IDENTITY)
     {
         return None;
     }
@@ -167,7 +167,7 @@ fn compose(quads: &[UiElementQuad], images: &mut Assets<Image>) -> Option<UiElem
         image: images.add(image),
         rect: Rect::from_corners(min, max),
         color: Color::WHITE,
-        additive: true,
+        blend: ffxi_dat::ui_element::UiQuadBlend::SourceAlphaAdditive,
         rotation: Rot2::IDENTITY,
     })
 }
@@ -220,7 +220,7 @@ mod tests {
             image,
             rect,
             color: Color::WHITE,
-            additive: true,
+            blend: ffxi_dat::ui_element::UiQuadBlend::SourceAlphaAdditive,
             rotation: Rot2::IDENTITY,
         }
     }
@@ -245,7 +245,7 @@ mod tests {
             assert_eq!(pixel[3], 255);
         }
         let mut unsupported = emission;
-        unsupported.additive = false;
+        unsupported.blend = ffxi_dat::ui_element::UiQuadBlend::SourceAlphaOver;
         assert!(compose(&[unsupported], &mut images).is_none());
     }
 

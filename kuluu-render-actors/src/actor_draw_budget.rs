@@ -44,7 +44,9 @@ use crate::event_other_pcs::EventOtherPcHide;
 use crate::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot};
 use kuluu_render_core::components::{IsSelf, WorldEntity};
 use kuluu_render_core::snapshot::EventLog;
-use kuluu_render_core::view_camera::{reference_projection_aspect, OperatorCamera};
+use kuluu_render_core::view_camera::{
+    reference_projection_aspect, BackgroundAspectRatio, OperatorCamera,
+};
 use kuluu_snapshot::EntityKind;
 
 /// Slider range of the Config > Misc. field.
@@ -260,6 +262,7 @@ struct BudgetInputs<'w> {
     cutscene: Option<Res<'w, CutsceneActorState>>,
     scene: Option<Res<'w, kuluu_render_core::snapshot::SceneState>>,
     event: Option<Res<'w, EventOtherPcHide>>,
+    background_aspect: Option<Res<'w, BackgroundAspectRatio>>,
 }
 
 #[derive(SystemParam)]
@@ -307,6 +310,7 @@ fn apply_actor_draw_budget(
         cutscene,
         scene,
         event,
+        background_aspect,
     } = inputs;
     let scene_map = scene
         .as_deref()
@@ -349,8 +353,10 @@ fn apply_actor_draw_budget(
         up: cam.up().as_vec3(),
         right: cam.right().as_vec3(),
         half_tan: perspective.map(|p| (p.fov * 0.5).tan()),
-        half_tan_x: perspective
-            .map(|p| (p.fov * 0.5).tan() * reference_projection_aspect(p.aspect_ratio)),
+        half_tan_x: perspective.map(|p| {
+            let aspect = background_aspect.map_or_else(Default::default, |a| *a);
+            (p.fov * 0.5).tan() * reference_projection_aspect(aspect.scene_aspect(p.aspect_ratio))
+        }),
     };
     let player = owners
         .iter()

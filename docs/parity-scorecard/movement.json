@@ -409,11 +409,10 @@
   {
    "family": "movement",
    "scenario": "Auto-run: holding A or D steers the run smoothly at up to about 120 deg/s and keeps the new heading after release",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.7.6",
-   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-02 (survey-485f-w48). Reference eases in to about 120 deg/s, turns 105-111 deg in a 1 s hold and keeps the heading. Kuluu offsets travel 45 deg at once, the camera follows at about 27 deg/s, and travel snaps back on release.",
+   "evidence": "artifacts/implement-b978-w55/steer/steer1.json",
+   "reason": "Compact 2 key-drive 1 s holds in Bastok Mines: A turned the run 109.7 deg and D 109.7 deg back (reference 105-111), heading kept after release, run continued; stored reference half in docs/movement-contact-turn-diagonal-paired-observations-20261202.json auto_run_steer. Kuluu build 98d0d9aa5 merged on 3663eb050.",
    "identity": "november"
   },
   {
@@ -824,11 +823,10 @@
   {
    "family": "movement",
    "scenario": "Keyboard Size Full: Numpad 5 toggles first person and bare V does nothing",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference 2026-12-23: Numpad 5 enters and leaves first person and bare V does nothing. Kuluu bound bare V only; the fix awaits a live check.",
+   "status": "matched",
+   "reason": "Numpad 5 enters and leaves first person, bare V does nothing, Ctrl+V still toggles.",
    "bead": "kuluu-next-ee5n",
-   "evidence": "artifacts/implement-b978/keys-full/ref-full-numpad5-v-0.png; artifacts/implement-b978/keys-full/ref-full-numpad5-v-1.png; artifacts/implement-b978/keys-full/ref-full-numpad5-v-2.png",
+   "evidence": "artifacts/implement-b978/keys-full/ (reference); artifacts/implement-b978-w51/ee5n/ (Kuluu 3663eb050)",
    "identity": "november"
   }
  ]

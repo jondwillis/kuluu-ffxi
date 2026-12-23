@@ -206,6 +206,17 @@ pub fn compose_item_detail(
                 .find(|s| s.item_no == item_no)
         });
 
+    let dat = dat.map(|mut item| {
+        if let Some(extra) = slot.and_then(|s| {
+            snapshot
+                .item_help_lines
+                .iter()
+                .find(|l| (l.container, l.slot, l.item) == (s.container, s.index, item_no))
+        }) {
+            item.description = format!("{}\n{}", item.description.trim_end(), extra.line);
+        }
+        item
+    });
     let now_vana = now_vana_ts();
     let charges_remaining = slot.and_then(|s| s.charges_remaining);
     let recast = dat.as_ref().and_then(|d| d.recast_base).map(|base| {

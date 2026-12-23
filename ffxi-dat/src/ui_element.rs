@@ -57,6 +57,40 @@ impl BlendFactor {
     }
 }
 
+/// How a kind 0x31 quad meets the frame, decoded from its blend bytes
+/// (docs/ui-quad-zone-string-resolver-static-research-20261202.md).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum UiQuadBlend {
+    /// Blending off: the quad's colour replaces the frame.
+    Opaque,
+    SourceAlphaOver,
+    SourceAlphaAdditive,
+    SourceAlphaReverseSubtract,
+    /// Writes source times source alpha.
+    SourceAlphaReplace,
+    /// The reference writes no blend factors, so the quad keeps the previous draw's.
+    Inherited,
+}
+
+impl UiQuadBlend {
+    /// `None` for an enabled tuple that no client UI DAT holds.
+    pub fn decode(enabled: bool, a: BlendFactor, b: BlendFactor, c: BlendFactor) -> Option<Self> {
+        use BlendFactor::{Frame as F, Texture as T, Zero as Z};
+        if !enabled {
+            return Some(Self::Opaque);
+        }
+        Some(match (a, b, c) {
+            (T, Z, F) => Self::SourceAlphaAdditive,
+            (T, F, F) => Self::SourceAlphaOver,
+            (Z, T, F) | (F, T, F) => Self::SourceAlphaReverseSubtract,
+            (T, Z, Z) => Self::SourceAlphaReplace,
+            (T, Z, T) => Self::Opaque,
+            (Z, T, T) | (Z, T, Z) => Self::Inherited,
+            _ => return None,
+        })
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct UiElementComponent {
     pub positions: [(i16, i16); 4],
@@ -71,6 +105,17 @@ pub struct UiElementComponent {
     pub source_blend_factor: BlendFactor,
     pub dest_blend_factor: BlendFactor,
     pub blend_operation: BlendFactor,
+}
+
+impl UiElementComponent {
+    pub fn blend(&self) -> Option<UiQuadBlend> {
+        UiQuadBlend::decode(
+            self.alpha_blend_enabled,
+            self.source_blend_factor,
+            self.dest_blend_factor,
+            self.blend_operation,
+        )
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -258,6 +303,43 @@ pub fn ui_component_sprite(
 mod tests {
     use super::*;
     use crate::texture::TexFormat;
+
+    #[test]
+    fn every_shipped_blend_tuple_decodes() {
+        use UiQuadBlend::*;
+        let decode = |[enabled, a, b, c]: [u8; 4]| {
+            UiQuadBlend::decode(
+                enabled != 0,
+                BlendFactor::from_raw(a).unwrap(),
+                BlendFactor::from_raw(b).unwrap(),
+                BlendFactor::from_raw(c).unwrap(),
+            )
+        };
+        for (tuple, blend) in [
+            ([1, 0, 2, 1], SourceAlphaAdditive),
+            ([1, 0, 1, 1], SourceAlphaOver),
+            ([1, 2, 0, 1], SourceAlphaReverseSubtract),
+            ([1, 1, 0, 1], SourceAlphaReverseSubtract),
+            ([1, 0, 2, 2], SourceAlphaReplace),
+            ([0, 0, 2, 1], Opaque),
+            ([0, 0, 1, 1], Opaque),
+            ([0, 0, 2, 2], Opaque),
+            ([0, 1, 2, 2], Opaque),
+            ([1, 0, 2, 0], Opaque),
+            ([1, 2, 0, 0], Inherited),
+            ([1, 2, 0, 2], Inherited),
+        ] {
+            assert_eq!(decode(tuple), Some(blend), "{tuple:?}");
+        }
+        for a in 0..3 {
+            for b in 0..3 {
+                for c in 0..3 {
+                    assert_eq!(decode([0, a, b, c]), Some(Opaque));
+                }
+            }
+        }
+        assert_eq!(decode([1, 2, 2, 1]), None);
+    }
     use sha2::{Digest, Sha256};
 
     const FRAMES_JP: &str = "menu    frames  ";

@@ -432,6 +432,16 @@
    "reason_class": "",
    "reason": "Remove All row opens the separate Yes/No prompt Remove all attachments? with No default and Left to Yes; Yes sends one c2s 0x102 request carrying every previous attachment byte, empties the grid, restores capacity 0/5 and keeps the list open with (Remove All) selected at top. Both clients match.",
    "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Ninjutsu: interrupted Utsusemi: Ichi keeps the casting sparkles until the interrupt line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-23 implement-b978-w60: Kuluu removes the eis5 emitters about 1.4 s after movement, before the interrupt line; the reference keeps them until the line.",
+   "bead": "kuluu-next-ptu4.2",
+   "evidence": "docs/cast-effect-census-implement-b978-w60-20261223.json",
+   "identity": "november"
   }
  ]
 }

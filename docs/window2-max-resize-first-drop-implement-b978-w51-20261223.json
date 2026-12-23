@@ -1,0 +1,33 @@
+{
+ "actor": "implement-b978-w51",
+ "date": "2026-12-23",
+ "bead": "kuluu-next-c9hy",
+ "identities": {
+  "reference": "scripts/run-reference.py --reference-profile baseline, Surveyfour, game 30261102_0",
+  "kuluu": "build/implement-b978/bin/kuluu-win2 (main 4693ce7b0 Window 2 shrink change), --menu-profile baseline, Surveyfoun",
+  "server": "shared xi-trial, Bastok Markets"
+ },
+ "settings": "Both clients, set on screen in the session: Shared Multi-window Vertical; Window 2 Resize Time slider at maximum (Kuluu config log2_resize_time 27), Maximum 15, Minimum 3, Reactive ON. Say filter OFF for the non-Hold run, Hold for the Hold runs (reference chat_filter_1 and Kuluu chat_filter_say both 2).",
+ "method": "16 Say lines about 1.5 s apart, then both clients captured about every 5.5 s (times are seconds from the last send to the start of the capture; resolution about 6 s). Rows read from the frames.",
+ "runs": {
+  "non_hold_lines_from_reference": {
+   "reference_first_drop_s": "29.5 to 34.5",
+   "kuluu_first_drop_s": "29.5 to 34.5",
+   "later_drops": "about every 30 s on both (reference 61, 94, 125, 154, 184; Kuluu 68, 94, 124, 155, 186); both show rows 07-16 at about 182-186 s"
+  },
+  "say_hold_lines_from_reference": {
+   "reference_first_drop_s": "about 31 (own lines), then about 31 s per row",
+   "kuluu_first_drop_s": "about 66 (another player's lines), then about 31 s per row"
+  },
+  "say_hold_lines_from_kuluu": {
+   "reference_first_drop_s": "about 34 (another player's lines)",
+   "kuluu_first_drop_s": "about 63 (own lines)"
+  }
+ },
+ "result": "Non-Hold matches. With Say Hold the reference Window 2 did not double the first drop in either direction; Kuluu did in both.",
+ "not_covered": [
+  "Why docs/emote-yell-chat-filters-paired-observations-20261202.json B3 measured 60 s for Hold (Window 1, collapsed bar, log emptied first) is not isolated: a Hold line into an empty log was not repeated here.",
+  "A level kept across a relaunch was not compared."
+ ],
+ "frames_dir": "artifacts/implement-b978-w51/c9hy/"
+}

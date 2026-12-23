@@ -590,6 +590,10 @@ pub mod theme {
     pub const STRONGHOLD_EMBLEM: [Color; 2] =
         [Color::srgb_u8(217, 77, 71), Color::srgb_u8(107, 26, 26)];
     pub const CURSOR: Color = Color::srgb(1.0, 0.84, 0.36);
+    /// The overhead target arrow's shaded and lit halves and its edge.
+    pub const TARGET_ARROW_SHADE: Color = Color::Srgba(css::DARK_GOLDENROD);
+    pub const TARGET_ARROW_LIGHT: Color = Color::Srgba(css::WHEAT);
+    pub const TARGET_ARROW_EDGE: Color = Color::Srgba(css::SADDLE_BROWN);
     pub const CURSOR_BG: Color = Color::srgba(0.20, 0.28, 0.45, 0.65);
     pub const CELL_BG: Color = Color::srgba(0.10, 0.13, 0.24, 0.85);
     /// Violet tile behind a Blue Magic slot number.
