@@ -1,0 +1,115 @@
+{
+ "title": "s2c 0x038 on a door, and the reaction level of an action finish: causes and specifications",
+ "actor": "implement-8d80-w7",
+ "date": "2026-12-23",
+ "beads": ["kuluu-next-z8nz", "kuluu-next-w7r7.2"],
+ "method": "Static only: game 30261102_0 DAT data, Kuluu source at e483ab81e, stored observations, and the pinned reference binary read as evidence. No client was launched and nothing was built. Neither spec is checked live.",
+ "door_open_close_by_0x038": {
+  "bead": "kuluu-next-z8nz",
+  "status": "Cause established. Kuluu never starts the routine; the generators and meshes are not the gap.",
+  "data": {
+   "file": "Zone 16 is file 116 (ROM3/0/15.DAT), directory d_ho/door/_0g1.",
+   "open": "At frame 50 it calls snwg/ws0s and wg01/ws01.",
+   "ws0s": "Frame 0: sound se01, mar1 (mesh maru), kra1 (mesh eis2). Frame 80: krb1 (mesh eis2) and lph1.",
+   "lph1": "Loops lpa1 to lpa5 with stage 0x73: tama (tam1) every 70 frames, sen2 then sen1 (ei31) every 60, nuzu (asi1) every 100, nsen (hi21) every 70, mawa (wpw1) every 300.",
+   "ws01": "Starts f010, a point light at (-280, -3, 280), with stages 0x6F and 0x70 on it.",
+   "clos": "wk0s stops emission of mar1, krb1, kra1 and mawa (0x2D) and the five loops (0x5F), then plays se02 at frame 50. wk01 runs stage 0x6F on f010 at frame 200."
+  },
+  "which_generator_is_the_sheet": "Not isolated. The stored frames show vertical streaks, thin moving bands and bright pillars. Earlier trials tie the vertical streams to mar1 and mawa: Kuluu drew no streams until 7cef3407 started those two. f010 is a light and draws no sheet; it may explain the bright pillars.",
+  "reference_rule": {
+   "door_actor": "For a door actor (look type 2), 0x038 searches the zone model DAT tree in file order and starts the first routine with that name. It has no global fallback. The packet's target is the routine's target, and the routine has no action request.",
+   "in_zone_16": "The first open and the first clos in file 116 are those of _0g1, so this trial starts the door's own routines.",
+   "other_doors": "The same rule predicts that 0x038 open on _0g2 also starts the _0g1 routine. No observation covers this.",
+   "correction": "docs/s2c-038-routine-lookup-research-20261206.md rule 4 says the class searches the model's own resource root. For a door that root is the zone model DAT."
+  },
+  "kuluu_cause": "dispatch_server_actor_routines looks in the actor's FfxiRenderActor routines, then in the global DAT. A door has no FfxiRenderActor, and the global DAT holds no open or clos. The source is Missing, so only a debug line is written.",
+  "landed": "No commit up to e483ab81e starts a door routine from 0x038. 7cef3407 fixed mar1 and mawa for the animation 8 and 9 path, which already draws the streams in Kuluu (docs/retrial-dwfc417-promyvion-door-survey-67d9-p155-20261206.json).",
+  "changes": [
+   {
+    "file": "kuluu-render-world/src/zone_doors.rs",
+    "function": "new system beside trigger_event_doors, in ZoneDoorsPlugin, before tick_active_schedulers",
+    "rule": "Read ViewerEvent::ActorRoutineStarted with zone_dat false. Continue only when the actor's look is EntityLook::Door and both actors are tracked. Take the first DoorDir in file order that holds the key, and enqueue its routine on the actor with the packet's target and the directory's assets, as swing_door does. swing_door passes the door itself as target, so give it a target argument.",
+    "state": "Leave ZoneDoorNpc.animation and event_animation unchanged, so the next 0x00E still acts."
+   },
+   {
+    "file": "kuluu-render-world/src/zone_doors.rs",
+    "function": "DoorDir and door_dirs",
+    "rule": "ZoneDoors.dirs is a HashMap, so keep each directory's file order in DoorDir."
+   },
+   {
+    "file": "kuluu-render-effects/src/scheduler_runtime/server_routine.rs",
+    "function": "dispatch_server_actor_routines",
+    "rule": "For a 0x038 on an actor with a door look, continue without the actor and global search. This prevents a second start."
+   }
+  ],
+  "do_not": "Do not route the door through the 0x039 zone-file path. Particle definitions key on (directory name, generator name). d_ho/effe/snwg and d_ho/door/_0g1/snwg both hold mar1 and kra1, so one replaces the other. DoorDir assets hold only the door's own.",
+  "not_covered": "A key that no door directory holds, such as a zone effect routine, still starts nothing on a door. Record it when an observation needs it.",
+  "unit_cases": [
+   "Real DAT 116, door _0g1 at animation 9: a 0x038 open starts mar1 and kra1 by frame 51, and krb1 and the loops lpa1 to lpa5 by frame 131.",
+   "The same door then gets 0x038 clos: 0x2D reaches mar1, krb1, kra1 and mawa, and no loop remains.",
+   "After 0x038 open, ZoneDoorNpc.animation is still 9, and an animation 8 packet still starts open.",
+   "0x038 with a key no door directory holds starts nothing, even when the global DAT holds the key.",
+   "0x038 on an equipped actor keeps its present source order.",
+   "Two door directories that both hold open: the first in file order runs."
+  ],
+  "live_check": [
+   "Kuluu only, local server (synthetic provider), --timing, zone 16. Stand at (-276.5, 0.54, 277.7), camera_view.py kuluu --look-rot 128. Pitch the camera so the lower half of the doorway is in frame; the stored Kuluu frames cut it off.",
+   "Render sched-0x038-routine with offsets 4 and 8 = 16843054, 12 = the key open or clos, 16 and 18 = 302. Inject open, capture for 7 s, inject clos, capture for 5 s, twice.",
+   "particle_census must show mar1 and kra1 about 0.83 s after open, and mar1, kra1 and krb1 with no emission after clos.",
+   "Compare with build/survey-8d0c-w136/sheet1.png and shots: reference luma rises from 70 to about 90 in 5 s and returns to 70 within about 2 s of clos. Judge the pillar brightness apart from the sheet: Kuluu decodes no StageKind for 0x6F or 0x70, and whether it lights f010 is not established.",
+   "With a reference: inject open on _0g2 while _0g1 is in view. The rule predicts the _0g1 routine."
+  ]
+ },
+ "mob_skill_finish_reaction_level": {
+  "bead": "kuluu-next-w7r7.2",
+  "status": "Answered: level 0, which plays no flinch.",
+  "data": {
+   "file": "Skill 485 is file 4129 (ROM/14/85.DAT), directory sk_b. main calls sub1 at frame 45.",
+   "stage": "sub1 holds one 0x25 flinch at its frame 130 (duration 23; values 1.0, 1.0, 1, 2.0, 48.0, 0). The routine has no 0x21 and no 0x5E stage. The colour stages 0x2A at frames 30 and 138 are separate and must stay.",
+   "frame_note": "These frames come from the summed stage delays. The Bead's note gives main frame 42 and sub1 frame 79 for the same stages; the difference was not resolved and does not affect the change."
+  },
+  "reference_rules": {
+   "level": "The flinch level is the low 2 bits of the result's 5-bit scale field, which are the hit distortion. The upper 3 bits are the knockback level.",
+   "source": "s2c 0x028 passes category 11 to the action start with the parsed results. A routine started by a sub-routine stage inherits them, so sub1 reads the same level as main.",
+   "zero": "Level 0 plays no clip. With no action request the level is 1.",
+   "scale": "Levels 1, 2 and 3 multiply the stage's first value by 0.25, 0.5 and 1.0. Its visible meaning is not established.",
+   "support": "The Blood Saber finish carried hit distortion 0, and the scorecard records that the reference sheet shows the player standing still. That sheet is not on this host and was not viewed again."
+  },
+  "kuluu_cause": "apply_action_dispatch starts the finish routine without a level. dispatch_flinch_stages skips a stage only when the routine is marked without_flinch, and only 0x03A types 6 and 9 set that mark (80640bf3c). ActionStarted.outcome already carries the hit distortion.",
+  "landed": "No commit up to e483ab81e applies the level to a 0x028 finish.",
+  "changes": [
+   {
+    "file": "kuluu-render-actors/src/routine_timeline.rs",
+    "function": "ActionResultFields",
+    "rule": "Add hit_distortion: Option<u8>. It answers no condition selector, so field() is unchanged."
+   },
+   {
+    "file": "kuluu-render-effects/src/scheduler_runtime.rs",
+    "function": "dispatch_action_started",
+    "rule": "Fill hit_distortion from the second value of outcome. PendingActionDispatch::Action already carries ActionResultFields, so a finish that waits for its DAT keeps it."
+   },
+   {
+    "file": "kuluu-render-effects/src/scheduler_runtime.rs",
+    "function": "apply_action_dispatch",
+    "rule": "When hit_distortion is Some(0), call without_flinch() on the routine. None keeps the present behaviour, because the reference level for a finish with no result was not established."
+   }
+  ],
+  "scope": "The rule holds for each finish that goes through apply_action_dispatch, not only category 11. Weapon skills and spells with hit distortion 0 also lose their flinch stage. Kuluu reads the first result of the primary target only. The basic-attack path, the level scaling and the clip choice stay with kuluu-next-dwfc.7.4.",
+  "fit_with_kuluu_next_adg9": "without_flinch acts before the clip is chosen, so it does not conflict with the adg9 changes to clip fallback and knockback. An adg9 routine has no action request, so its level is 1 and it must not get this mark.",
+  "unit_cases": [
+   "Category 11 finish with outcome (0, 0, 0) and a FlinchOnTarget stage inside a called sub-routine: the target starts no reaction clip.",
+   "The same finish with hit distortion 1, 2 or 3: the target starts its reaction clip.",
+   "Hit distortion 0 with knockback 3: the knockback stage still plays.",
+   "outcome None: unchanged.",
+   "A finish deferred until its DAT loads gives the same result as a cached one.",
+   "Hit distortion 0 leaves the 0x2A target colour stages running."
+  ],
+  "live_check": [
+   "Kuluu only, local server (synthetic provider), --timing, Bastok Mines 234: synmob --model 564 and !synmob hold 564, about 5 yalms from the player, then force mob skill 485 three times as in the w39 trial.",
+   "motion_trace.py on the player must show no dfi, dbi, dfm or dbm clip for 8 s after each use. The purple tint, pumpkin ring and drain number must remain.",
+   "Read the hit distortion from the COMBAT_ACT debug line (target combat). If it is not 0, that use does not test the rule.",
+   "Compare with artifacts/implement-b978-w39/popups/saber_ref.jpg (on the host that ran w39). Score the Blood Saber row from that comparison.",
+   "Control: a hit with distortion 1 or more must still flinch."
+  ]
+ }
+}
