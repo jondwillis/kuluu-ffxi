@@ -787,9 +787,9 @@
    "scenario": "Visitor in another player's Open Mog sees the owner's placed furniture",
    "status": "different",
    "bead": "kuluu-next-db1t",
-   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json A_orchestrion.furniture_visibility; ref v2_ref_b.png v3_ref.png; kuluu v1.png; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile sound-log null sink, Kuluu target/debug/kuluu sha256 a626c108 (repo 3b704645) saved graphics master 0.0; chars Shadecheck/Shadenative, Southern San d'Oria Mog House, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w29/",
+   "evidence": "artifacts/implement-1462-w68/a4/pair_ref.png",
    "reason_class": "needs-fix",
-   "reason": "A reference visitor sees the Kuluu owner's Orchestrion and tree. A Kuluu visitor sees an empty room in the reference owner's furnished house; the Kuluu owner of the same layout sees it. No design reason to hide the owner's furniture from visitors. One entry observed.",
+   "reason": "A reference visitor with nothing placed sees the host's furniture (artifacts/implement-1462-w68/a4). Kuluu no longer filters it out; not yet seen in a Kuluu visitor.",
    "identity": "november"
   },
   {
