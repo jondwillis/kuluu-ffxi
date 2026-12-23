@@ -18,6 +18,12 @@
       "inputs": "/ma \"Cura\" <me> once per client",
       "observation": "Both show the column and rings, a violet-white sphere with a bright pulsing core and radial rays, a cyan-white ring of similar diameter, violet wisps and sparkles, in the same order.",
       "artifacts": "artifacts/implement-b978-w41/spell-20261223/cura-ref.png, cura-kuluu.png"
+    },
+    "phalanx_radial_spread": {
+      "bead": "kuluu-next-dwfc.5.4",
+      "inputs": "/ma \"Phalanx\" <me> once per client, both focal 446; Kuluu build 9691cc694",
+      "observation": "Changed pixels against the post-effect frame, 1280x720, crop 380,150,900,650, threshold 20: reference peak 80641 (p90 |dx| 165), Kuluu peak 81679 (p90 |dx| 147). Both clouds are a hollow shell around the body.",
+      "artifacts": "artifacts/implement-b978-w41/spell-20261223/phalanx-pair-after.png, phalanx-ref.png, phalanx-kuluu-after.png"
     }
   }
 }
