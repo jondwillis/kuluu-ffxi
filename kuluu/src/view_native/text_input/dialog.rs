@@ -305,6 +305,12 @@ pub(crate) fn dialog_input_system(
         if ev.state != ButtonState::Pressed {
             continue;
         }
+        if scene_state.snapshot.fish_ranking.is_some()
+            && !matches!(*mode, InputMode::Chat(_))
+            && ranking_window_key(ev, events.held.as_deref(), &bindings, &mut cancel_input)
+        {
+            continue;
+        }
         let locked = cutscene_input_locked(&cutscene_mode, &scene_state);
         let cursor = match &mut *mode {
             InputMode::Chat(_) => continue,
@@ -339,6 +345,31 @@ pub(crate) fn dialog_input_system(
     if cancel_input {
         let _ = cmd_tx.0.try_send(AgentCommand::EventCancelInput);
     }
+}
+
+/// Keys while the Fish Ranking list is up. Cancel closes the list; confirm and
+/// the arrows do not reach the event behind it. Returns whether the list took
+/// the key.
+fn ranking_window_key(
+    ev: &KeyboardInput,
+    held: Option<&ButtonInput<KeyCode>>,
+    bindings: &Bindings,
+    cancel_input: &mut bool,
+) -> bool {
+    if is_event_cancel_key(ev, held, bindings) {
+        *cancel_input = true;
+        return true;
+    }
+    [
+        Action::NavCancel,
+        Action::NavConfirm,
+        Action::NavUp,
+        Action::NavDown,
+        Action::NavLeft,
+        Action::NavRight,
+    ]
+    .into_iter()
+    .any(|action| bindings.matches_logical(action, &ev.logical_key))
 }
 
 /// Keys of the Mog House Layout placement grid

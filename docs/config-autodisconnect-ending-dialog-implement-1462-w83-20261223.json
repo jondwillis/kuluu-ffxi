@@ -1,0 +1,23 @@
+{
+  "bead": "kuluu-next-vxne.43",
+  "actor": "implement-1462-w83",
+  "date": "2026-12-23",
+  "identity": "reference/xi-on-anything pin 4cb22de1 (runtime 0.2.40, build 2026-11-02, no activity or idle patch; this Mac mini has no build/reference-november), baseline profile launches/baseline-y9osc3__, --timing, game 30261102_0, shared xi-trial, Shadecheck (jwref1102), control port 54300",
+  "method": "Config > Global > Auto-Disconnect set to 10 in the reference menu, menus closed with Escape at 04:03:52 local, then no input. Frames by pair_drive capture.",
+  "observed": {
+    "dialog_up": "frame at T0+631 s: the ending dialog with an OK button over the live world",
+    "dialog_still_up": "frame at T0+867 s: the same dialog, process alive",
+    "after_ok": "Enter sent at T0+873 s; the process ended with 'GameStart returned 00000000; exit code 0'"
+  },
+  "reading": "The unpatched reference waits for OK. It agrees with the idle-patch run of 2026-12-03 (survey-19ec-ud3). The 2026-11-28 run that ended with the dialog open was not reproduced; its cause is unknown.",
+  "frames": [
+    "artifacts/implement-1462-w83/autodisc_ref_dialog_t631.png",
+    "artifacts/implement-1462-w83/autodisc_ref_dialog_t867.png",
+    "artifacts/implement-1462-w83/autodisc_ref.log"
+  ],
+  "kuluu_after_fix": {
+    "build": "branch implement-1462-w83 on 2d95e2af9, --timing, --config-set auto_disconnect=0, local synthetic provider",
+    "result": "Ending dialog at 14:19:22 UTC, still up at 14:22:33 with the process alive; Enter ended the process.",
+    "frame": "artifacts/implement-1462-w83/autodisc_kuluu_dialog_wait.png"
+  }
+}
