@@ -661,21 +661,21 @@
   {
    "family": "mog-house",
    "scenario": "Placed mannequin menu Equip / Rearrange / Remove / Layout / Remove All and the Equip slot grid",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.3.2",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Mannequin'; frames artifacts/survey-8409-n/ref/f09-mqplaced.png..f12-mqbody.png; kul/f05-list.png, f06-list.png",
+   "evidence": "docs/mog-house-mannequin-dress-paired-implement-1462-w84-20261223.json; frames q12 q13 u10-u12 w12 w13 in artifacts/implement-1462-w84",
    "identity": "november",
-   "reason": "Reference opens the mannequin menu and a Main/Sub/Range/Head/Body/Hands/Legs/Feet grid with Unequip All; Kuluu Layout has no furnishing list, so no mannequin can be placed.",
+   "reason": "Menu rows, help lines, dim Remove All, grid, gear list, slot list, card, wear, take off and Unequip All matched in a paired launch of commit 4e6b1e34e before its last changes: the close view's opening turn and the Down wrap from Unequip All.",
    "reason_class": "needs-fix"
   },
   {
    "family": "mog-house",
    "scenario": "Placed wall furnishing menu Rearrange / Remove / Layout / Remove All and the wall-plane Rearrange frame",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.3.2",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Furniture layout: rotate wall furnishing'; frames artifacts/survey-8409-n/ref/g05-clockplaced.png..g07-rearr.png",
+   "evidence": "docs/mog-house-mannequin-dress-paired-implement-1462-w84-20261223.json; frames q4 q6 q7 q8 q9 in artifacts/implement-1462-w84",
    "identity": "november",
-   "reason": "Reference wall clock menu has no rotate row and Rearrange draws a wall-plane frame; Kuluu cannot place furniture.",
+   "reason": "Menu, view, wall outlines, slot step and stored slot matched in a paired launch. The redder cursor outline and the blue free-slot outlines were added after that launch and are not yet seen in Kuluu.",
    "reason_class": "needs-fix"
   },
   {
@@ -718,9 +718,9 @@
   {
    "family": "mog-house",
    "scenario": "Mannequin: dress a mannequin and its pose",
-   "status": "missing",
-   "evidence": "artifacts/survey-c8a2/wr/ref/f01.png; artifacts/survey-c8a2/wr/ref/i02.png; docs/mog-house-storage-paired-observations-20261201.json case mannequin",
-   "reason": "Reference opens the placed-mannequin Equip grid with an item pane and a mannequin close-up; Kuluu has no Equip row or grid. LSB c2s 0x03B dresses a mannequin, so the dressed result can be observed.",
+   "status": "different",
+   "evidence": "docs/mog-house-mannequin-dress-paired-implement-1462-w84-20261223.json",
+   "reason": "Dressing matches the reference (Equip grid, c2s 0x03B, identical extdata). The pose choice is not implemented or observed.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-f6s0.24.3.2"
