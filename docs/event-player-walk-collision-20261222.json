@@ -1,28 +1,29 @@
 {
-  "bead": "kuluu-next-f6s0.67.5",
-  "reference_pin": "4cb22de1",
-  "game_version": "30261102_0",
-  "case": "zone 243, !cs 104: 20 01, 5A 00 (x 0, north 86783, y -5999), 5A 01, 5A 00 (x 0, north 92108, y -7996), 5A 01, 21, 00",
-  "live_observation": {
-    "by": "implement-b978-w28 2026-12-22 (Bead notes)",
-    "result": "The reference player walks in place at the stairs. The position stays at (45.2, -73, 9.98) for 140 s and the event does not end."
-  },
-  "static_handler_read": {
-    "by": "implement-1462-w70",
-    "handler": "November image, opcode table 0x100bc960, 0x5A handler 0x100b31f0",
-    "behaviour": [
-      "Sub 0 stores the goal and calls no collision routine.",
-      "Sub 1 steps the actor's event position along the three-dimensional line to the goal by speed times frame delta, or snaps to the goal and advances.",
-      "Each step starts from the actor's current position, so whatever stops the actor between frames also stops the walk."
-    ]
-  },
-  "rules": [
-    "The local player's event walk meets the zone's ground and walls; the next step starts from the collided place.",
-    "A walk that cannot reach its goal holds the event.",
-    "The place the client reports to the server during and after the walk is the collided place."
-  ],
-  "not_observed": [
-    "Which reference routine applies the collision, and whether it slides along a wall.",
-    "The reference c2s 0x015 bytes during the walk."
+ "bead": "kuluu-next-f6s0.67.5",
+ "reference_pin": "4cb22de1",
+ "game_version": "30261102_0",
+ "case": "zone 243, !cs 104: 20 01, 5A 00 (x 0, north 86783, y -5999), 5A 01, 5A 00 (x 0, north 92108, y -7996), 5A 01, 21, 00",
+ "live_observation": {
+  "by": "implement-b978-w28 2026-12-22 (Bead notes)",
+  "result": "The reference player walks in place at the stairs. The position stays at (45.2, -73, 9.98) for 140 s and the event does not end."
+ },
+ "static_handler_read": {
+  "by": "implement-1462-w70",
+  "handler": "November image, opcode table 0x100bc960, 0x5A handler 0x100b31f0",
+  "behaviour": [
+   "Sub 0 stores the goal and calls no collision routine.",
+   "Sub 1 steps the actor's event position along the three-dimensional line to the goal by speed times frame delta, or snaps to the goal and advances.",
+   "Each step starts from the actor's current position, so whatever stops the actor between frames also stops the walk."
   ]
+ },
+ "rules": [
+  "The local player's event walk meets the zone's ground and walls; the next step starts from the collided place.",
+  "A walk that cannot reach its goal holds the event.",
+  "The place the client reports to the server during and after the walk is the collided place."
+ ],
+ "not_observed": [
+  "Which reference routine applies the collision, and whether it slides along a wall.",
+  "The reference c2s 0x015 bytes during the walk."
+ ],
+ "open_difference": "2026-12-22 reference, zone 243 !cs 104: the player walks to the west parapet and walks in place there; !where during the walk still reads the start position (X 47, Y 9). Kuluu reports the walked position. Not yet fixed."
 }

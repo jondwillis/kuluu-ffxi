@@ -1127,7 +1127,7 @@ pub fn play_sfx_system(
             continue;
         };
         if !pool.claim() {
-            info!(target: "audio::sfx", se_id = ev.se_id, busy = pool.busy(), "sfx refused, voices full");
+            debug!(target: "audio::sfx", se_id = ev.se_id, busy = pool.busy(), "sfx refused, voices full");
             continue;
         }
         let voice = ev.emitter.map(|_| SfxVoice {
@@ -1143,7 +1143,7 @@ pub fn play_sfx_system(
                 handle = pcm_assets.add(panned);
             }
         }
-        info!(target: "audio::sfx", se_id = ev.se_id, busy = pool.busy(), "sfx voice started");
+        debug!(target: "audio::sfx", se_id = ev.se_id, busy = pool.busy(), "sfx voice started");
         let mut player = commands.spawn((
             InGameEntity,
             voice_pool::SeVoice,

@@ -24,8 +24,8 @@ impl Keepalive<'_> {
                 }
             }
             // The event still owns the walk, so this reports where it got to. The
-            // reference's player holds the collided place, and so sends it
-            // (docs/event-player-walk-collision-20261222.json).
+            // reference's server position stayed at the start of one blocked walk
+            // (docs/event-player-walk-collision-20261222.json, open_difference).
             AgentCommand::EventWalkResolved { x, y, z, blocked } => {
                 if self.dialog_session.active_end().is_none() {
                     return Ok(Flow::Next);
@@ -36,10 +36,15 @@ impl Keepalive<'_> {
                 };
                 self.dialog_session
                     .correct_player_walk(event_transport::event_position(resolved), blocked);
-                self.ctx.self_pos = resolved;
                 let _ = self
                     .event_tx
                     .send(AgentEvent::PositionChanged { pos: resolved });
+                // A walk after a drawn snap is staging: the real position stays
+                // where the event began, and the event's end restores it.
+                if self.dialog_session.snap_shown() {
+                    return Ok(Flow::Next);
+                }
+                self.ctx.self_pos = resolved;
                 if let Some(payload) = build_subpacket_pos(
                     self.sub_seq,
                     resolved.pos.x,
