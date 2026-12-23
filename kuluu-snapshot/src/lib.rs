@@ -283,7 +283,8 @@ pub use self_chat::*;
 // v187: CharFlags.ballista_info and team_word - the team state of 0x0D, 0x037 and 0x067.
 // v189: CharFlags.npc_away_sub - the away glyph sub-value of an NPC. PlayerSearchRow.seeking,
 //       .auto_party, .away and .languages - the result row's marks and language letters.
-pub const PROTOCOL_VERSION: u32 = 189;
+// v191: ViewerEvent::ChocoboDigStarted - the dig motion of s2c 0x02F.
+pub const PROTOCOL_VERSION: u32 = 191;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -4898,6 +4899,10 @@ pub enum ViewerEvent {
         kind: PartyCallKind,
         sender: String,
     },
+    /// s2c 0x02F: play the chocobo dig motion on `actor_id` and its mount.
+    ChocoboDigStarted {
+        actor_id: u32,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -5993,7 +5998,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 189;
+        const VERSION: u32 = 191;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

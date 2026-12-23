@@ -29,6 +29,7 @@ impl Plugin for ServerActorRoutinePlugin {
                     .after(dispatch_level_up)
                     .before(dispatch_cutscene_motion),
                 dispatch_equipment_motion_stages.after(dispatch_target_routine_stages),
+                dispatch_chocobo_dig_motion.after(dispatch_server_actor_routines),
             ),
         );
         #[cfg(target_arch = "wasm32")]
@@ -333,6 +334,53 @@ pub fn dispatch_server_actor_routines(
         }
     }
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+/// The rider and the chocobo each hold the dig clip in their own animation set; neither has a
+/// routine that names it.
+const CHOCOBO_DIG_CLIP: &str = "chh?";
+
+#[cfg(not(target_arch = "wasm32"))]
+const CHOCOBO_DIG_TRANSITION: kuluu_render_actors::ffxi_actor_render::HalfFrames =
+    kuluu_render_actors::ffxi_actor_render::HalfFrames::from_dat(8);
+
+#[cfg(not(target_arch = "wasm32"))]
+/// Plays the dig clip once on a digger's actor and on the chocobo under it (s2c 0x02F). A
+/// digger with no chocobo actor plays nothing.
+fn dispatch_chocobo_dig_motion(
+    events: Res<kuluu_render_core::snapshot::EventLog>,
+    mut q_actors: Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    mut last_seen: Local<u64>,
+) {
+    let new_count =
+        (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
+    *last_seen = events.pushed_total;
+    for ev in events.recent.iter().rev().take(new_count).rev() {
+        let kuluu_snapshot::ViewerEvent::ChocoboDigStarted { actor_id } = *ev else {
+            continue;
+        };
+        let mount_id = kuluu_render_actors::scene::mount_actor_id(actor_id);
+        if !q_actors.iter().any(|a| a.world_id == mount_id) {
+            continue;
+        }
+        for mut actor in q_actors
+            .iter_mut()
+            .filter(|a| a.world_id == actor_id || a.world_id == mount_id)
+        {
+            actor.begin_completion_motion(
+                ffxi_dat::datid::DatId::from_str(CHOCOBO_DIG_CLIP),
+                kuluu_render_actors::ffxi_actor_render::CompletionMotion {
+                    local_clips: &[],
+                    duration_frames: 0.0,
+                    max_loops: 1,
+                    transition_in: CHOCOBO_DIG_TRANSITION,
+                    transition_out: CHOCOBO_DIG_TRANSITION,
+                    clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                },
+            );
+        }
+    }
 }
 
 #[cfg(not(target_arch = "wasm32"))]

@@ -61,6 +61,8 @@ mod magic_schedulor;
 pub use magic_schedulor::*;
 mod schedulor;
 pub use schedulor::*;
+mod dig;
+pub use dig::*;
 mod weather;
 pub use weather::*;
 mod key_items;

@@ -679,12 +679,11 @@
   {
    "family": "activities",
    "scenario": "Chocobo dig motion (s2c 0x02F) on the named mounted actor, self and observer (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.4",
-   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
-   "reason": "Reference plays chh0/chh1; Kuluu plays none.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w39/dig/motion-trace.json; artifacts/implement-b978-w39/dig/self-dig-frames.png; docs/packet-handlers-paired-survey-131d-w240-20261206.json",
+   "reason": "implement-b978-w39 2026-12-22: injected 0x02F on two mounted actors; Kuluu plays chh0 (chh1 on the rider) on the digger and its chocobo, self and observer, as the reference motion names. Frames show the chocobo bending to dig.",
+   "identity": "november"
   },
   {
    "family": "activities",

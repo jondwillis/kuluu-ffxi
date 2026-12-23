@@ -913,6 +913,9 @@ pub mod s2c {
     // GP_SERV_COMMAND_EFFECT, vendor/server/src/map/packets/s2c/0x030_effect.h.
     pub const EFFECT: u16 = 0x030;
 
+    // GP_SERV_COMMAND_DIG, vendor/server/src/map/packets/s2c/0x02f_dig.h.
+    pub const DIG: u16 = 0x02F;
+
     // GP_SERV_COMMAND_SCHEDULOR, vendor/server/src/map/packets/s2c/0x038_schedulor.h.
     pub const SCHEDULOR: u16 = 0x038;
 

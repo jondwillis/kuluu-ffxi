@@ -14,6 +14,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::WPOS,
     s2c::WPOS2,
     s2c::EFFECT,
+    s2c::DIG,
     s2c::SCHEDULOR,
     s2c::MAGIC_SCHEDULOR,
     s2c::MAP_SCHEDULOR,
@@ -266,6 +267,7 @@ pub(super) fn handle(
             }
         }
         s2c::EFFECT => forward_synthesis_effect(sub, event_tx),
+        s2c::DIG => forward_chocobo_dig(sub, event_tx),
         s2c::MAP_SCHEDULOR => {
             if let Ok(p) = decode::MapSchedulor::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -414,6 +416,14 @@ fn send_own_pet(event_tx: &EventSender, pet: &decode::PetSync) {
             gm_level: None,
             gm_icon: None,
             job_master_display: None,
+        });
+    }
+}
+
+fn forward_chocobo_dig(sub: &framing::SubPacket<'_>, event_tx: &EventSender) {
+    if let Ok(p) = decode::Dig::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e)) {
+        let _ = event_tx.send(AgentEvent::ChocoboDigStart {
+            actor_id: p.unique_no_target,
         });
     }
 }
