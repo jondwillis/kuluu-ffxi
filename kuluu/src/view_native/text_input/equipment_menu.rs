@@ -97,6 +97,7 @@ impl EquipmentSubmit<'_> {
         dispatch_dynamic_menu_action(
             action,
             self.target_id,
+            kuluu_snapshot::Vec3::default(),
             &entities,
             self.cmd_tx,
             self.scene_state,

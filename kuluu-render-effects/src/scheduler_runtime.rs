@@ -1773,6 +1773,9 @@ pub fn dispatch_motion_stages(
         let speed = q_scheds
             .get(ev.actor)
             .map_or(1.0, |s| s.routine_speed(ev.identity.routine_instance));
+        let swing_motion = q_scheds
+            .get(ev.actor)
+            .is_ok_and(|s| s.runs_melee_swing(ev.identity.routine_instance));
         let event_motion = event_routine();
         // The `dead` routine's last Motion stage is the corpse pose a dead actor keeps
         // (actor_state::corpse_idle): `cor?` for a PC, `1cr?` for a mode-0 iron giant.
@@ -1839,6 +1842,8 @@ pub fn dispatch_motion_stages(
                     actor.begin_corpse_motion(clip, motion);
                 } else if turn_motion {
                     actor.begin_turn_motion(clip, motion);
+                } else if swing_motion {
+                    actor.begin_swing_motion(clip, motion);
                 } else {
                     actor.begin_completion_motion(clip, motion);
                 }
@@ -3373,8 +3378,45 @@ fn apply_actor_event_field(
             ActorFieldChange::MotionTag(tag) => fields.motion_tag = Some(tag),
             ActorFieldChange::Word20c(word) => fields.word_20c = word,
             ActorFieldChange::Follow(_) | ActorFieldChange::Unfollow => fields.leader = leader,
+            ActorFieldChange::Rotation(axes) => {
+                for (held, axis) in fields.rotation.iter_mut().zip(axes) {
+                    *held = axis.unwrap_or(*held);
+                }
+            }
+            ActorFieldChange::ResetRotation => fields.rotation = [0; 3],
         });
 }
+
+/// Turns each drawn model by its 0xD8 rotation. A model can load after the write.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn apply_event_actor_rotation(
+    actors: Query<(&EventActorFields, &Children)>,
+    mut models: Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+) {
+    for (fields, children) in &actors {
+        let rotation = event_model_rotation(fields.rotation);
+        for &child in children {
+            if let Ok(mut model) = models.get_mut(child) {
+                if model.event_rotation() != rotation {
+                    model.set_event_rotation(rotation);
+                }
+            }
+        }
+    }
+}
+
+/// The rotation 0xD8 operands name, in the engine's own axes, which the skeleton is posed in.
+/// The reference turns operand `n` by `n * 6.283 / 4096` radians. The order in which the
+/// three axes compose is not observed.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn event_model_rotation(operands: [i32; 3]) -> Quat {
+    let [x, y, z] = operands.map(|n| n as f32 * EVENT_ROTATION_TURN_RADIANS / 4096.0);
+    Quat::from_euler(EulerRot::XYZ, x, y, z)
+}
+
+/// The turn the reference's 0xD8 handler scales by, which is short of 2 pi.
+#[allow(clippy::approx_constant)]
+pub const EVENT_ROTATION_TURN_RADIANS: f32 = 6.283;
 
 /// Clears the leader link of an actor whose leader despawned.
 #[cfg(not(target_arch = "wasm32"))]
@@ -5066,6 +5108,12 @@ impl Plugin for SchedulerRuntimePlugin {
                 follow_up_swing::release_follow_up_swings
                     .before(kuluu_render_actors::ffxi_actor_render::dispatch_action_overlay),
             );
+            app.add_systems(
+                Update,
+                kuluu_render_actors::melee_swing::forget_departed_swingers
+                    .before(kuluu_render_actors::ffxi_actor_render::dispatch_action_overlay)
+                    .before(dispatch_melee_action_started),
+            );
             // Ordered ahead of the poll so a root change landing on the same frame as an
             // in-flight dll cannot have the poll's `remove_resource::<ActionMainDllTask>`
             // applied over the freshly spawned one (Bevy applies commands per system,
@@ -5249,6 +5297,7 @@ impl Plugin for SchedulerRuntimePlugin {
                 (
                     apply_cutscene_actor_cues,
                     drop_despawned_event_leaders,
+                    apply_event_actor_rotation,
                     close_opened_objects,
                     release_cutscene_actors,
                 )
@@ -11467,6 +11516,17 @@ mod tests {
 
     #[test]
     #[cfg(not(target_arch = "wasm32"))]
+    fn actor_event_rotation_turns_each_axis_by_4096ths_of_the_reference_turn() {
+        let quarter = event_model_rotation([0, 1024, 0]);
+        assert!(quarter.abs_diff_eq(Quat::from_rotation_y(1.570_75), 1e-5));
+        assert!(
+            event_model_rotation([1, 0, 0]).abs_diff_eq(Quat::from_rotation_x(0.001_533_9), 1e-6)
+        );
+        assert_eq!(event_model_rotation([0; 3]), Quat::IDENTITY);
+    }
+
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
     fn actor_event_fields_write_only_to_live_actors_and_drop_a_despawned_leader() {
         const LEADER: u32 = 0x0100_0001;
         const FOLLOWER: u32 = 0x0100_0002;
@@ -11502,6 +11562,7 @@ mod tests {
                 motion_tag: None,
                 word_20c: 7,
                 leader: Some(LEADER),
+                rotation: [0; 3],
             })
         );
         assert!(app.world().get::<EventActorFields>(leader).is_none());

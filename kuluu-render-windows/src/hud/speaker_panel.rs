@@ -47,7 +47,7 @@ const FRAME_PADDING: style::Length = style::Length::points(3.0);
 const HOLD_KEYS: [(ChatChannel, ConfigKey); 10] = [
     (ChatChannel::Say, ConfigKey::new("chat_filter_say")),
     (ChatChannel::Shout, ConfigKey::new("chat_filter_shout")),
-    (ChatChannel::Tell, ConfigKey::new("chat_filter_tell")),
+    (ChatChannel::Tell, ConfigKey::CHAT_FILTER_TELL),
     (ChatChannel::Party, ConfigKey::new("chat_filter_party")),
     (
         ChatChannel::Linkshell,

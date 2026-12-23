@@ -15,6 +15,7 @@ use ffxi_dat::weather::find_weat_type;
 use kuluu_render_actors::scene::mzb_to_bevy;
 use kuluu_render_core::components::InGameEntity;
 use kuluu_render_core::snapshot::{effective_zone_file_id, SceneState};
+use kuluu_render_effects::audio::voice_pool::{SeVoice, SeVoicePool};
 use kuluu_render_effects::audio::{
     se_mixer, sfx_attenuation_calc3d, AudioMuteState, BgmSlots, PcmAudio, SfxCache,
     ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT,
@@ -49,6 +50,8 @@ pub struct ZonePlacedSfx {
     countdown_frames: f32,
     rng: u64,
     audio: Option<Entity>,
+    /// The camera is close enough to hear it, muted or not.
+    in_range: bool,
 }
 
 /// research/XIClient/src/XIClient/source/World/Weather/WeatherTransition.cpp WeatherTransition::WeatherTransition activates the generators
@@ -165,6 +168,7 @@ fn emitter(
         countdown_frames,
         rng,
         audio: None,
+        in_range: false,
     }
 }
 
@@ -356,6 +360,7 @@ fn update_zone_sfx(
     mut emitters: Query<(Entity, &mut ZonePlacedSfx, Option<&GlobalTransform>)>,
     mut sinks: Query<&mut bevy::audio::AudioSink>,
     playing: Query<(), With<AudioPlayer<PcmAudio>>>,
+    mut pool: ResMut<SeVoicePool>,
     mut commands: Commands,
 ) {
     if emitters.is_empty() {
@@ -383,17 +388,22 @@ fn update_zone_sfx(
         } else {
             (em.origin, UNATTACHED_VERTICAL_WEIGHT)
         };
+        // The SE mixer indexes the falloff through the reference curve. Beds stay centred
+        // and in front: their pan and behind-camera factor are unobserved.
+        let falloff = sfx_attenuation_calc3d(eye, origin, em.near, em.far, vertical_weight);
+        let index = se_mixer::volume_index(1.0, falloff, false, mute.effects);
         let gain = if mute.sfx {
             0.0
         } else {
-            // The SE mixer indexes the falloff through the reference curve. Beds stay centred
-            // and in front: their pan and behind-camera factor are unobserved.
-            let falloff = sfx_attenuation_calc3d(eye, origin, em.near, em.far, vertical_weight);
-            let index = se_mixer::volume_index(1.0, falloff, false, mute.effects);
             se_mixer::index_amplitude(index, se_mixer::CENTRE_PAN) * mute.master
         };
 
         if em.loops {
+            // A muted run still records each loop, so a silent verification run keeps its log.
+            if em.in_range != (index > 0) {
+                em.in_range = index > 0;
+                info!(target: "audio::sfx", se_id = em.se_id, in_range = em.in_range, index, "zone loop");
+            }
             match (em.audio, gain > 0.0) {
                 (Some(a), true) => {
                     if let Ok(mut sink) = sinks.get_mut(a) {
@@ -406,11 +416,15 @@ fn update_zone_sfx(
                 }
                 (None, true) => {
                     let se_id = em.se_id;
-                    if let Some(handle) = cache.handle(&install, &mut pcm_assets, se_id, true) {
+                    if let Some(handle) = cache
+                        .handle(&install, &mut pcm_assets, se_id, true)
+                        .filter(|_| pool.claim())
+                    {
                         em.audio = Some(
                             commands
                                 .spawn((
                                     ChildOf(emitter),
+                                    SeVoice,
                                     AudioPlayer(handle),
                                     PlaybackSettings::ONCE
                                         .with_volume(bevy::audio::Volume::Linear(gain)),
@@ -441,10 +455,14 @@ fn update_zone_sfx(
             continue;
         }
         let se_id = em.se_id;
-        if let Some(handle) = cache.handle(&install, &mut pcm_assets, se_id, false) {
+        if let Some(handle) = cache
+            .handle(&install, &mut pcm_assets, se_id, false)
+            .filter(|_| pool.claim())
+        {
             let cue = commands
                 .spawn((
                     ChildOf(emitter),
+                    SeVoice,
                     AudioPlayer(handle),
                     PlaybackSettings::DESPAWN.with_volume(bevy::audio::Volume::Linear(gain)),
                 ))

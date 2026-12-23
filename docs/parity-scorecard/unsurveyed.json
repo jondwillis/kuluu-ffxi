@@ -183,21 +183,19 @@
   {
    "family": "unsurveyed",
    "scenario": "Level Sync member window",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.26.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh67 vs nat-sh67, Kuluu build 684f2f58f294bb42, two-member party",
-   "reason_class": "needs-fix",
-   "reason": "Party Leader > Level Sync opened the reference member picker. Kuluu printed an unimplemented message and stayed in the menu.",
+   "evidence": "Kuluu branch implement-1462-w76 (the commit with trailer Bead: kuluu-next-f6s0.26.x, built from that tree), game 30261102_0, shared xi-trial, implement-1462-w76 2026-12-23: artifacts/implement-1462-w76/f2.png against artifacts/implement-1462-w76/ref2.png",
+   "reason": "Party Leader > Level Sync opens the member window.",
    "identity": "november"
   },
   {
    "family": "unsurveyed",
    "scenario": "Logging Point: hint, tool trade and return to world",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "artifacts/implement-b978-w40/logging-hint-target-kuluu-main50.png; artifacts/implement-b978-w40/logging-hint-ref-and-old-kuluu.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu main50 (implement-b978-w40, 2026-12-23, shared server) against the stored reference frames. Hint article, dome and menu left open are fixed. Only difference left: Kuluu keeps the Logging Point target after the hint; the reference clears it.",
+   "evidence": "artifacts/parity-survey-20261111/sheets/l3_4.png; artifacts/implement-1462/b6/log1_kuluu.png and artifacts/implement-1462/b6/log2_kuluu.png (Kuluu 8282ec95e, trial server, 2026-12-22); artifacts/implement-1462-w53/07-hint_kuluu.png",
+   "reason": "The hint, article, prop and menu close matched on 46cbe41e4 (w53). The hint now also releases the target.",
    "identity": "november"
   }
  ]

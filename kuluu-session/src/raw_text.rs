@@ -33,7 +33,7 @@ pub(crate) fn raw_text_line(opcode: u16, body: &[u8]) -> Option<ChatLine> {
     if end == 0 {
         return None;
     }
-    let mut text = String::from_utf8_lossy(&rest[..end]).into_owned();
+    let mut text = ffxi_proto::text::decode(&rest[..end]);
     if newline {
         text.push('\n');
     }

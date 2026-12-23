@@ -123,6 +123,25 @@ impl ItemListOrigin {
     }
 }
 
+/// Where a ground-target spell will land, in wire yalms.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GroundPoint {
+    /// The sub-target the point started from. Another one discards the point.
+    pub seed: u32,
+    pub at: kuluu_snapshot::Vec3,
+    /// The floor height under the seed actor less its server height, in wire z.
+    /// The reference's sent height agrees with an offset from the actor on the floor
+    /// (docs/ground-target-confirm-observations-20261222.json).
+    pub origin_lift: f32,
+}
+
+impl GroundPoint {
+    /// The point of `state` while it still belongs to the cursor's candidate.
+    pub fn of(state: &SubTargetState) -> Option<Self> {
+        state.ground.filter(|p| Some(p.seed) == state.candidate)
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct SubTargetState {
     pub provider_origin: Option<ProviderTargetOrigin>,
@@ -142,6 +161,13 @@ pub struct SubTargetState {
     /// Entity currently under the sub-target cursor. None when no valid
     /// candidate exists in range (cursor parks on self only if SELF is valid).
     pub candidate: Option<u32>,
+
+    /// The pending spell lands on the ground, so Ctrl or Alt with an arrow moves its
+    /// point instead of the camera. Set by the selection plugin once the cursor is up.
+    pub ground_spell: bool,
+
+    /// The ground point of a ground-target spell, once a move key set it.
+    pub ground: Option<GroundPoint>,
 
     /// Mode to restore on Esc (retail: back to the menu, cursor preserved).
     pub return_to: Box<InputMode>,
@@ -237,6 +263,8 @@ impl SubTargetState {
             candidate_filter: None,
             typed_spell: false,
             candidate: None,
+            ground_spell: false,
+            ground: None,
             return_to: Box::new(return_to),
             pending_switch: None,
             pending_since: None,
@@ -435,15 +463,13 @@ impl ChatBuffer {
     }
 
     pub fn move_left(&mut self) {
-        self.cursor = self.text[..self.cursor()]
-            .char_indices()
-            .next_back()
-            .map_or(0, |(index, _)| index);
+        let cursor = self.cursor();
+        self.cursor = cursor - ffxi_proto::text::last_unit_len(&self.text[..cursor]);
     }
 
     pub fn move_right(&mut self) {
         let cursor = self.cursor();
-        self.cursor = cursor + self.text[cursor..].chars().next().map_or(0, char::len_utf8);
+        self.cursor = cursor + ffxi_proto::text::first_unit_len(&self.text[cursor..]);
     }
 
     pub fn move_home(&mut self) {
@@ -504,9 +530,8 @@ impl ChatBuffer {
 
     pub fn delete(&mut self) {
         self.cursor = self.cursor();
-        if self.cursor < self.text.len() {
-            self.text.remove(self.cursor);
-        }
+        let end = self.cursor + ffxi_proto::text::first_unit_len(&self.text[self.cursor..]);
+        self.text.drain(self.cursor..end);
     }
 
     /// Page one entry further back. No-op at the oldest entry or on an empty
@@ -953,6 +978,7 @@ pub struct MenuStack {
     pub party_pick: Option<crate::menu_nav::PartyMemberPick>,
     /// Selected search result while the Member List is open above the Party menu.
     pub party_member_list: Option<usize>,
+    pub level_sync: Option<Box<crate::menu_nav::LevelSyncState>>,
     /// The Search > Area list's cursor and scroll while the list is open
     /// beside the Search rows.
     pub search_area: Option<crate::menu_nav::ListFocus>,
@@ -1016,6 +1042,7 @@ impl MenuStack {
             party_request: None,
             party_pick: None,
             party_member_list: None,
+            level_sync: None,
             search_area: None,
             search_zones: None,
             search_results: None,
@@ -1165,6 +1192,11 @@ impl MenuStack {
         })
     }
 
+    /// The member picker, the Member List or the Level Sync window owns the keys.
+    pub fn party_window_open(&self) -> bool {
+        self.party_pick.is_some() || self.party_member_list.is_some() || self.level_sync.is_some()
+    }
+
     pub fn pop(&mut self) -> bool {
         if self.levels.len() > 1 {
             if let Some(level) = self.current() {
@@ -1181,6 +1213,7 @@ impl MenuStack {
                     MenuKind::Party(_) => {
                         self.party_pick = None;
                         self.party_member_list = None;
+                        self.level_sync = None;
                     }
                     MenuKind::Search => {
                         self.search_area = None;

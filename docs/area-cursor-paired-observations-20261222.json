@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-22",
+  "beads": ["kuluu-next-vxne.23.2", "kuluu-next-f6s0.37.5"],
+  "reference": "xi-on-anything pinned build (reference/baseline.json), shared trial server, West Ronfaure (zone 100)",
+  "scenario": "WHM99 /ma \"Banishga\" <stnpc> on a Forest Hare held 6 yalms ahead, second hare 17 yalms ahead; GEO99 /ma \"Geo-Regen\" <st>",
+  "observed": {
+    "switch": "With Area Display off the reference draws no ring or disc. /areaeffect on draws both.",
+    "ring_shape": "The ring and disc are level. Their plane fits about 0.7 yalm above the centre's feet: far and near rim screen rows at the same camera. Rising terrain cuts into them.",
+    "disc_cycle": "The disc grows from the centre to the ring, fades as it grows, and repeats. A fixed point sampled at 0.2 s brightened at 0.96, 1.97 and 3.0 s: period 1.0 s.",
+    "actor_pulse": "Actors of the cursor's side inside the radius brighten multiplicatively with a period of about 0.72 s. At 18:00 game time the moving hare pixels went from median RGB (42,30,24) to (124,80,65), and from (90,55,41) to (198,136,97) at 16:00. The hare 17 yalms away and the player stayed flat for the hostile cursor.",
+    "friendly_side": "Curaga <stpc> on self, second PC 4.5 yalms away. Out of party it stayed flat (red range 1.1) while the caster pulsed (28.2). In party it pulsed (28.1) with the caster (28.3).",
+    "ground_spell": "A GEO ground spell draws a ring of about 6 yalms and pulses no actor."
+  }
+}

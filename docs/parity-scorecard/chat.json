@@ -996,21 +996,19 @@
   {
    "family": "chat",
    "scenario": "Assist notice 317: zone-in lines 'You will be able to use the Assist Channel until <JST date>.' and 'You will no longer be able to chat in this channel in N minutes.'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.35.1",
-   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap2_assist_warnings; artifacts/implement-b978-w18/refalthold_ref.png and fixassist_kuluu.png",
-   "reason_class": "needs-fix",
-   "reason": "The first line now matches: with the same 0x02A parameters (expiry, now, 1, 0) both clients print the date line, also as a fresh Kuluu client's first zone message (kuluu-next-f6s0.67.62). The second line was not re-trialled: Kuluu printed '...0 [minute/hour]s.' twice (kuluu-next-1yjl.35.1).",
+   "evidence": "docs/system-message-rows-and-zone-line-retrial-implement-1462-w75-20261222.json; docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "reason": "Both clients print the date line first, then the 'no longer' line, once each, mode 121.",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Assist notice 318: expired eligibility line with the concierge area list",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.35.1",
-   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap2_assist_warnings; reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, exe sha256 e098cdd3512ca14289aa1d33335bff6fb444738467c0955706414c3256cec65d verified, game 30261102_0, baseline profile; Kuluu target/debug/kuluu (not rebuilt), Minimum 15 FPS; chars Surveyref 9 / Surveynat 10, Bastok Mines, xi-trial (survey-5ef9-w55 2026-12-03)",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints one wrapped mode 121 line ending 'Northern San d'Oria, Bastok Mines, and Windurst Walls.' Kuluu draws the text twice and the area list as '÷, ÷, and ÷.' (names unresolved).",
+   "evidence": "docs/system-message-rows-and-zone-line-retrial-implement-1462-w75-20261222.json; docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "reason": "Text, area names and mode match; both clients log one entry holding the newline.",
    "identity": "november"
   },
   {
@@ -1382,31 +1380,25 @@
   {
    "family": "chat",
    "scenario": "Say line with a Latin accent from a reference player shows the accent",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws two replacement characters for bytes 85 C8.",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.95",
-   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "evidence": "docs/text-coding-paired-observations-20261222.json; Kuluu target/debug/kuluu sha256 4b84c29ece54f59c (implement-1462-w44), pin 4cb22de1, game 30261102_0, baseline, xi-trial; artifacts/implement-1462-w44/ chat_kuluu.png",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Say line with accented text sent by Kuluu reads correctly in the reference",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu sends UTF-8; the reference draws Shift-JIS garbage.",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.95",
-   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "evidence": "docs/text-coding-paired-observations-20261222.json; Kuluu target/debug/kuluu sha256 4b84c29ece54f59c (implement-1462-w44), pin 4cb22de1, game 30261102_0, baseline, xi-trial; artifacts/implement-1462-w44/ chat_ref.png, sweep_ref.png",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Chat: !where compass line at a negative coordinate",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows X:-60; Kuluu shows X:4294967236.",
+   "status": "matched",
    "bead": "kuluu-next-mdjf",
-   "evidence": "docs/water-shadow-fellow-paired-observations-implement-1462-w42-20261222.json; artifacts/implement-1462-w42/water/p1_ref.png and p1_kuluu.png",
+   "evidence": "docs/text-coding-paired-observations-20261222.json; Kuluu target/debug/kuluu sha256 4b84c29ece54f59c (implement-1462-w44), pin 4cb22de1, game 30261102_0, baseline, xi-trial; artifacts/implement-1462-w44/ macro_ref.png, macro_kuluu.png",
    "identity": "november"
   },
   {
@@ -1426,6 +1418,14 @@
    "reason": "2026-12-23 (implement-b978-w51): with Say Hold the reference dropped the first row at about 31-34 s; Kuluu doubled it to 63-66 s. A stored Window 1 observation shows the reference doubling, so the condition is open.",
    "bead": "kuluu-next-buf2",
    "evidence": "docs/window2-max-resize-first-drop-implement-b978-w51-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Compact window: 25 lines one per second, 10 visible lines and per-line lifetime",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.97",
+   "evidence": "docs/compact-chat-window-line-lifetime-20261223.json; artifacts/implement-1462-w79/",
    "identity": "november"
   }
  ]

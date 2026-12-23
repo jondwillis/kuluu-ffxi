@@ -1,0 +1,38 @@
+{
+ "id": "mog-house-job-change-timeline-paired-20261222",
+ "date": "2026-12-22",
+ "worker": "implement-1462-w45",
+ "bead": "kuluu-next-fk50.139",
+ "identities": {"kuluu_commit": "e51b761df", "kuluu_sha256_prefix": "9f4100d8cfa089b4", "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0"},
+ "scenario": "Own Mog House (zone 230), 30 fps both, focal 350 both, Change Jobs > Main Job grid, Enter. Run 1 WHM/COR to BLM (the Kuluu character loses weapons). Run 2 BLM to THF (no look change).",
+ "method": "ScreenCaptureKit on both windows at about 20 fps (run 2 Kuluu 12 fps); particle_census with elements on both sides about every 0.08 s; reference player colour word read each sample. The reference census load may slow the reference, so its later stages vary by up to 0.45 s between runs.",
+ "seconds_from_enter": {
+  "columns": "[first, last] for run 1 and run 2",
+  "reference": {"g001": [[0.14, 2.48], [0.18, 2.95]], "g006": [[1.10, 3.71], [1.21, 4.11]], "g004": [[1.65, 3.03], [1.86, 3.47]], "g005_bubbles": [[1.65, 4.53], [1.86, 4.98]], "g010_distortion": [[0.83, 3.98], [0.89, 4.43]], "player_fade_out": [[2.6, 3.78], [2.9, 4.22]], "player_fade_in": [[4.95, 5.43], [5.4, 5.89]]},
+  "kuluu": {"g001": [[0.17, 2.77], [0.38, 2.61]], "g006": [[1.32, 3.86], [1.22, 3.60]], "g004": [[1.84, 3.26], [1.79, 3.32]], "g005_bubbles": [[1.84, 4.70], [1.89, 4.72]], "g010_distortion": [[0.76, 4.19], [0.73, 3.98]], "player_fade_in_from_frames": [[5.2, 5.6], [5.1, 5.6]]}
+ },
+ "routine": "Both sides play routine main of directory jobc (ROM/16/100.DAT, file 5038) with generators g000 to g010. The stage schedule in the DAT is: player lock 250 ticks; g001 at 0; 2a at tick 1; g002 10; g003 20; g000 30; g010 40; g006 60; g007 75; g009 76; g008 85; g004 90; 29 fade-out at tick 145 over 65 ticks; 29 fade-in at tick 287 over 26 ticks; end 313. No schedule line is missing in Kuluu.",
+ "bubble_ring": {
+  "reference_observation": "g005 elements sit 0.50 (+-0.06) from their origin at three azimuths 0, 120 and -120 degrees, used in turn. Frames show a wide ring of bubbles around the player, about 2.4 s to 4.4 s after Enter.",
+  "kuluu_observation": "Same element count (max 261 to 267, reference 258 to 270), same times, but radius 0.00 to 0.24 (median 0.03): only a small cluster at the head.",
+  "resource": "Generator jobc/g005 opcode 0x4F names point list 'sann' (chunk type 0x3E, ROM/0/0.DAT): 3 points (0.5,0,0), (-0.25,0,0.433), (-0.25,0,-0.433). g005 is the child generator of jobc/g004 (child emission opcode 0x33); g004 scales x and z from 0.2 by 0.025 a frame and turns 0.094 rad a frame about y.",
+  "missing_stage": "Kuluu parses fixed_point_position_variance and fixed_point_position_variance_2 (ffxi-dat/src/particle_gen.rs) but no spawn code reads them.",
+  "fix_location": "kuluu-render-effects/src/particle_sim.rs, the spawn offset beside position_variance and spherical_full; kuluu-render-gfx/src/action_assets.rs keeps only a Spline for PointList chunks and must keep the raw points. The list lives in the global effect file, so look it up by name across directories, not by the generator directory.",
+  "inference_to_confirm": "The on-screen ring radius is about 1.2 yalms, near 0.5 times the g004 scale of 2.45. So the offset takes the parent particle's scale and rotation at emission. Confirm with paired frames.",
+  "unit_tests": [
+   "A generator with a 3-point list and no other variance emits particle n at point n modulo 3 (six emissions give each point twice).",
+   "position_variance adds to the point offset: each particle stays within radius_variance of its point.",
+   "A child of a parent with scale (2,1,2) and no rotation places point (0.5,0,0) at 1.0 from the parent; a parent yaw turns the offset.",
+   "The point list resolves from the global tier when the generator directory has none.",
+   "A missing point list leaves the offset at zero and reports it.",
+   "Install-gated: jobc g005 resolves 'sann' to 3 points at radius 0.5."
+  ]
+ },
+ "other_differences": [
+  "Run 1 only: on the server's look change (weapons removed) the Kuluu player vanishes at 0.55 s and fades back in by 1.28 s. The reference shows no change.",
+  "During the Kuluu fade-in the face shows through the back of the head and the Moogle shows through the chest (5.3 s to 5.5 s): the far surfaces draw over the near ones. The reference fade shows the back only.",
+  "The reference Moogle turns and shows its side and wings; the Kuluu Moogle faces the camera.",
+  "No dark smoke burst appeared in Kuluu in either run."
+ ],
+ "frames": "artifacts/implement-1462-w45/fx/ (fx1, fx2, samples.json, sheet-ref.jpg, sheet-kuluu.jpg)"
+}

@@ -4,6 +4,7 @@
 
 use super::list::{ListPage, ListRow, ListStates};
 use super::{ConfigKey, ConfigPage, HelpEntry};
+use kuluu_render_core::config_values::TELL_FILTER_INITIAL;
 
 /// Config > Chat Filters: 55 rows; Tell, Party and Linkshell start Hold, which the server never stores.
 pub static CHAT_FILTERS_PAGE: ConfigPage = ConfigPage {
@@ -19,7 +20,7 @@ pub static CHAT_FILTERS: ListPage = ListPage {
         ListRow::new(ConfigKey::new("chat_filter_say"), "Say", 0)
             .states(ListStates::Tri)
             .low_filter_bit(0),
-        ListRow::new(ConfigKey::new("chat_filter_tell"), "Tell", 2)
+        ListRow::new(ConfigKey::CHAT_FILTER_TELL, "Tell", TELL_FILTER_INITIAL)
             .states(ListStates::TellChime)
             .sound(),
         ListRow::new(ConfigKey::new("chat_filter_party"), "Party", 2).states(ListStates::OffHold),

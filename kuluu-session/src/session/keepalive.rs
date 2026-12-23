@@ -92,7 +92,7 @@ struct Keepalive<'a> {
     search_comment: [String; 3],
     search_comment_sent: Option<[String; 3]>,
     inbound_injection: crate::inbound_injection::InboundInjection,
-    session_started_unix: u32,
+    login: crate::lobby_client::LoginMasks,
     last_keepalive_pos: Vec3,
     last_move_emission: Option<std::time::Instant>,
     send_cadence: send_cadence::SendCadence,
@@ -159,6 +159,7 @@ impl<'a> Keepalive<'a> {
             spell_table,
             search_endpoint,
             request_server_message,
+            login,
         } = start;
         let server_last_seq = ctx.server_last_seq;
         let enterzone_seen = ctx.enterzone_seen;
@@ -281,10 +282,6 @@ impl<'a> Keepalive<'a> {
         // again only while it was empty.
         let search_comment_sent: Option<[String; 3]> = None;
         let inbound_injection = crate::inbound_injection::InboundInjection::from_env();
-        let session_started_unix = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(0, |since| since.as_secs() as u32);
-
         let last_keepalive_pos: Vec3 = ctx.self_pos.pos;
 
         let last_move_emission: Option<std::time::Instant> = None;
@@ -377,7 +374,7 @@ impl<'a> Keepalive<'a> {
             search_comment,
             search_comment_sent,
             inbound_injection,
-            session_started_unix,
+            login,
             last_keepalive_pos,
             last_move_emission,
             send_cadence,
@@ -432,6 +429,7 @@ impl<'a> Keepalive<'a> {
         };
         match cmd {
             AgentCommand::GroundCorrection { .. }
+            | AgentCommand::EventWalkResolved { .. }
             | AgentCommand::InjectInbound { .. }
             | AgentCommand::SetCursorTarget { .. }
             | AgentCommand::Move { .. }
@@ -441,6 +439,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::EndEvent
             | AgentCommand::EventCancelInput
             | AgentCommand::PlaceFurniture { .. }
+            | AgentCommand::SelectFurniture { .. }
             | AgentCommand::EndEventChoice { .. } => self.event_command(cmd).await,
             AgentCommand::Disconnect | AgentCommand::ReqLogout { .. } | AgentCommand::Snapshot => {
                 self.session_command(cmd).await
@@ -510,6 +509,11 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::PartyBreakup
             | AgentCommand::PartyKick { .. }
             | AgentCommand::PartyLeader { .. }
+            | AgentCommand::PartyLevelSync { .. }
+            | AgentCommand::AllianceLeader { .. }
+            | AgentCommand::AllianceKick { .. }
+            | AgentCommand::AllianceLeave
+            | AgentCommand::AllianceBreakup
             | AgentCommand::PartyMemberList
             | AgentCommand::PartyPollPropose { .. }
             | AgentCommand::PartyPollVote { .. }
@@ -1460,9 +1464,7 @@ impl<'a> Keepalive<'a> {
                         .owns_key_item(ffxi_proto::map::myroom_remodel::PATIO_KEY_ITEM),
                 );
                 self.local_menu
-                    .set_layout_floor(self.ctx.mog.myroom.map_or(0, |room| {
-                        u8::from(room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F)
-                    }));
+                    .set_layout_floor(self.ctx.mog.layout_floor());
                 let dialog = self.local_menu.open_mog_menu(self.ctx.mog.job_info);
                 let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
             }
@@ -1743,6 +1745,9 @@ impl<'a> Keepalive<'a> {
                 self.local_menu
                     .furnishings_mut()
                     .classify(|item| resolver.item_type(item));
+                self.local_menu
+                    .furnishings_mut()
+                    .classify_gear(|item| resolver.gear_fit(item));
                 if l.category == 0 {
                     if l.item_no == 0 || l.quantity == 0 {
                         self.inv_mirror.remove(&l.index);
@@ -1759,6 +1764,9 @@ impl<'a> Keepalive<'a> {
                 self.local_menu
                     .furnishings_mut()
                     .classify(|item| resolver.item_type(item));
+                self.local_menu
+                    .furnishings_mut()
+                    .classify_gear(|item| resolver.gear_fit(item));
                 if a.category == 0 {
                     if a.item_no == 0 || a.quantity == 0 {
                         self.inv_mirror.remove(&a.index);

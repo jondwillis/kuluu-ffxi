@@ -1,0 +1,65 @@
+{
+ "beads": ["kuluu-next-w7r7.46", "kuluu-next-w7r7.141", "kuluu-next-w7r7.148", "kuluu-next-fk50.178", "kuluu-next-w7r7.150"],
+ "actor": "implement-1462-w69",
+ "date": "2026-12-22",
+ "method": "Measurement only, no client change. Reference pin 4cb22de1, game 30261102_0, baseline, --timing. Kuluu --menu-profile baseline --timing. Local server slot 0 from a read-only xi-trial copy; Shadecheck (reference) and Shadenative (Kuluu). Synmob mobs are a synthetic provider, not LSB-produced behaviour. Drivers: artifacts/implement-1462-w69/drivers.",
+ "kuluu_builds": {
+  "swing_chase_shadow": "c73538ce3, build/implement-1462/kuluu-w65b, sha256 847ca49d6cbcee81",
+  "shinryu": "worktree implement-1462-w67 build, sha256 31781af7ead79fe6"
+ },
+ "camera_match": "The reference view matrix (reference_readback sun reading) is rigid-inverted to the eye and axes; Kuluu is set with key-drive camera_pose and read back from world_input. Axes are negated in y and z between the frames, and the reference view z axis points backwards. Static shots match to 0.00 yalm and 0.05 degrees. cam.py.",
+ "shinryu_death_tint": {
+  "cameras": "eye difference 0.0 yalm, axes within 0.05 degrees, focal 242 on both, for all deaths",
+  "deaths": "5 paired deaths, a new held mob each time; one more from a far spot for the nameplate",
+  "measure": "mean of the upper 55 percent of the 3D view minus the frame 0.2 s before the kill, per channel, averaged over RGB",
+  "peak_by_death": {"reference": [69.3, 59.3, 49.7, 44.5, 27.2], "kuluu": [71.8, 59.7, 70.9, 21.1, 19.7]},
+  "peak_mean": {"reference": 50.0, "kuluu": 48.6},
+  "integral_5_to_10_s_mean_sd": {"reference": [93.0, 31.2], "kuluu": [90.7, 52.3]},
+  "mean_by_offset_s": {
+   "offset": [6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5],
+   "reference": [4.5, 9.4, 18.2, 29.6, 44.8, 37.7, 15.2, 7.5],
+   "reference_range": ["2.8..8.1", "3.2..21.9", "5.8..39.9", "9.7..55.7", "13.8..69.3", "25.3..49.5", "5.2..22.6", "1.0..13.7"],
+   "kuluu": [6.9, 15.2, 25.1, 26.6, 37.9, 36.3, 18.9, 1.2],
+   "kuluu_range": ["3.2..11.6", "2.4..44.8", "7.1..62.6", "9.4..45.9", "6.8..59.8", "6.5..71.8", "1.8..60.9", "-2.0..7.9"]
+  },
+  "particles": {
+   "pp00": "live 1 in both; peak element alpha 0.176 (reference byte 45 of 255) and 0.18; first emission mean 4.57 s (4.18 to 5.06) reference, 4.26 s (3.88 to 4.79) Kuluu",
+   "pp01": "live 3 in both; same peak alpha; first emission mean 5.24 s (4.87 to 5.72) reference, 4.88 s (4.62 to 5.33) Kuluu"
+  },
+  "verdict": "The brightness difference (0.97 of the reference) is far inside the spread between repeats of one client (2.6x in the reference, 3.6x in Kuluu). The 1.5x and 0.83x of the earlier runs were single deaths."
+ },
+ "shinryu_body_and_plate": {
+  "kuluu": "body colour hidden 8.62 s after the kill, nameplate ends 19.24 s with the server end of the entity (synmob_death_batch.py verdict pass). The reference half for plate timing is the stored w7r7.18 rule (18.0 to 19.4 s); the plate of this model is above every reference view tried.",
+  "new_difference": "kuluu-next-w7r7.150: Kuluu keeps a large ground shadow from the body hide to the despawn fade, about 8.6 to 17.7 s. The reference shadow leaves with the body."
+ },
+ "chase_turn": {
+  "legs": "8-yalm teleport of the reference player, mob at rest. race1 club (wclub) and race3 dagger (wdag_b, 3.3 s after a swing start). Even legs start with the mob standing at its attack range.",
+  "result": "8 of 8 even legs: idl0 before run0 in both clients, base clip btl0 at the send in both. Reference 29.1 to 29.2 fps, Kuluu 28.3 to 28.5 fps.",
+  "idl0_to_run0_s": "reference wlk0 0.53 to 1.62, Kuluu 0.35 to 1.45 after the send",
+  "other_start": "Odd legs start with the mob standing on the player (it stops 0.07 yalm from the teleport point and does not swing). There the reference does not show idl0 before run0 either: idl0 starts in the same frame as run0, or later. Kuluu shows no idl0 in 4 of those 12 legs, or 0.03 to 0.04 s after run0.",
+  "artifacts": "artifacts/implement-1462-w69/legs"
+ },
+ "swing_side": {
+  "setup": "race 1, katana main and sub (0x6136, 0x7136). 0x028 animation id logged per result on both clients.",
+  "packets": "A: 15, C (both clients relaunched): 15, B (same mob id respawned): 8. Every packet reached both clients with animation 0.",
+  "result": "The clients part at swing 1 in all three passes and stay apart: reference ati5, ati4, ati5 (clips ar50, ar40); Kuluu ar40, ar50. Both alternate strictly. No missed packet, no extra swing, same swing count.",
+  "cause": "ROM/108/115.DAT (file 40822, the only hm_ DAT with ati4/ati5) lists ati5 before ati4. The reference enumerates candidates in DAT order and a first swing cannot take the last one (docs/melee-swing-selection-rule-implement-ad37-w28-20261216.json), so it starts with ati5. Kuluu load_pc leaves swing_order empty (ffxi_actor_render.rs, swing_order: Default::default()), so standing_swing_routine sorts by digit and starts with ati4. NPC loads already pass swing_dat_order.",
+  "also_affected": "race weapon blocks list other variants out of digit order too: ROM/32/13.DAT gives ati2, ati1, ati0. With three variants this changes which follower is likely.",
+  "artifacts": "artifacts/implement-1462-w69/swings, logs"
+ },
+ "altaieu_shadow": {
+  "reference_setting": "Shadows option reads Normal on both (pair_state config.shadows 1); control in West Ronfaure draws the silhouette in both at matched cameras.",
+  "places": [
+   {"at": "control, zone 100 !pos -116 -60 246", "terrain_type": 2, "reference_mode": 0, "reference": "shadow", "kuluu": "shadow"},
+   {"at": "!pos 133 -0.5 718 33", "terrain_type": 8, "reference_mode": 3, "reference": "none for player and Aw'euvhi", "kuluu": "silhouette and blob"},
+   {"at": "!pos -278.4 0 -463", "terrain_type": 8, "reference_mode": 3, "reference": "none", "kuluu": "silhouette"},
+   {"at": "!pos -652 0 -78.7", "terrain_type": 8, "reference_mode": 3, "reference": "none (player behind an Om'hpemde; six mobs read type 8)", "kuluu": "silhouette"},
+   {"at": "!pos 0.1 -13.3 -430, platform", "terrain_type": 5, "reference_mode": 0, "reference": "silhouette", "kuluu": "silhouette"}
+  ],
+  "rule": "In zone 33 an actor whose floor terrain type is 8 or 9 gets no ground shadow of any form: no silhouette, no blob, no flat quad.",
+  "evidence": "Static (reference image, evidence only): the actor shadow setup at 0x100cbf80 compares the zone id with 0x21, then calls the actor vfunc +0x218 (returns actor +0x174) and takes the none mode (word 0x1045c92a = 3, at 0x100cc2dc) for 8 or 9. Live: actor +0x174 read 8 at the three floor places, 5 on the platform and 2 in the control, and the mode followed. Terrain type 9 was not visited. No draw-order or place-code input (place code 0 everywhere).",
+  "kuluu_owner": "kuluu-render-world character_shadow.rs update_character_shadows; the terrain type of the floor under the actor is MzbCollisionGeometry's terrain nibble, which water_ripple.rs already reads.",
+  "side_observation": "At !pos -652 0 -78.7 the camera sits inside an Om'hpemde: Kuluu draws it translucent, the reference opaque. One frame, not examined.",
+  "artifacts": "artifacts/implement-1462-w69/shadow"
+ }
+}

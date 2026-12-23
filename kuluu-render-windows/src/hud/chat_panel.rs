@@ -645,7 +645,11 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // The player's own resist line, "No effect on <player>." (59), reads
         // white; another's reads cream with its row, below.
         // Event dialogue (152) and narration (190) keep the white of a Say line.
-        None | Some(9 | 59 | 101 | 102 | 107 | 111 | 142 | 152 | 157 | 190 | 191) => Color::WHITE,
+        // The Abyssea visitant light rows and zone-in notice (146) read white
+        // (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json).
+        None | Some(9 | 59 | 101 | 102 | 107 | 111 | 142 | 146 | 152 | 157 | 190 | 191) => {
+            Color::WHITE
+        }
         Some(10) => Color::srgb_u8(255, 184, 201),
         // Skill-up lines (129) share the option-line cream; the reward and
         // experience lines (131) are a shade paler, as sampled from the paired kill frames.
@@ -716,7 +720,15 @@ const OTHERS_DAMAGE_COLOR: Color = Color::srgb_u8(255, 241, 253);
 const OTHERS_RECOVER_COLOR: Color = Color::srgb_u8(248, 255, 255);
 const OTHERS_RESIST_COLOR: Color = Color::srgb_u8(255, 246, 198);
 const MEMBER_DEFEAT_COLOR: Color = Color::srgb_u8(240, 231, 199);
-const FAINT_GAME_MESSAGE_COLOR: Color = Color::srgb_u8(220, 214, 222);
+
+/// The glyph level of mode 161, which the reference adds to the log
+/// background, inferred as 128. Its glyph cores less the background beside
+/// them measure 130 to 139 in each channel, centred near 135, over backgrounds
+/// from (25,23,31) to (46,43,75) (artifacts/survey-8409-n/ref/t01-tallystart.png
+/// and t02-control.png, artifacts/parity-survey-20261111/ref-sh69/kox8.png).
+/// The same measurement reads about 6 above the level Kuluu adds
+/// (artifacts/implement-1462/b6/conq_kuluu.png).
+const FAINT_GAME_MESSAGE_COLOR: Color = Color::srgb_u8(128, 128, 128);
 
 /// The event message that holds for input. Its newest matching log line ends
 /// with [`PROMPT_MARKER`]; the chat log is the marker's only owner. The event
@@ -1230,7 +1242,8 @@ pub fn update_chat_panel(
             // The row's own border box is the panel's text width, so the share
             // the face's narrower cell would add comes off the right edge.
             let row_width = row_computed.size().x * row_computed.inverse_scale_factor();
-            let want_reserve = pt(want_indent + row_width * (1.0 - CHAT_WRAP_WIDTH_FRACTION));
+            let slack = row_width * (1.0 - CHAT_WRAP_WIDTH_FRACTION);
+            let want_reserve = pt(line.map_or(0.0, indent_reserve_px) + slack);
             if row_node.padding.right != want_reserve {
                 row_node.padding.right = want_reserve;
             }
@@ -1483,10 +1496,14 @@ const CONTINUATION_INDENT_PX: f32 = 2.0 * style::text_size::BODY.pt() * style::M
 /// The log mode of a zone dialog message, such as a shop greeting.
 const ZONE_MESSAGE_LOG_MODE: u8 = 142;
 
+/// The log mode of event dialogue with a speaker, drawn as "Name : text".
+const EVENT_DIALOGUE_LOG_MODE: u8 = 152;
+
 /// Later-line indent for `line`. The reference indents the later lines of
-/// attributed player chat and of zone messages by two cells. Other
-/// unattributed lines (echo, server and event text, system messages, a blank
-/// sender) start at the left edge, and
+/// attributed player chat, of zone messages and of event dialogue with a
+/// speaker by two cells. Other unattributed lines (echo, server text,
+/// speakerless event text, system messages, a blank sender) start at the left
+/// edge, and
 /// they get no right reserve either, so their break falls where the
 /// reference's does (docs/chat-log-reveal-observations.md).
 fn continuation_indent_px(line: &ChatLine) -> f32 {
@@ -1503,18 +1520,37 @@ fn continuation_indent_px(line: &ChatLine) -> f32 {
             | ChatChannel::Other
     );
     // The reference indents the second row of a zone message (log mode 142,
-    // `messageSpecial`) by two cells and leaves event text (mode 151) flush
-    // left (docs/element-icon-text-observations.json, message_special_layout).
-    let zone_message = matches!(
+    // `messageSpecial`) by two cells and leaves speakerless event text (mode
+    // 151) flush left (docs/element-icon-text-observations.json,
+    // message_special_layout). Dialogue lines that open "Name : " (mode 152)
+    // indent like a zone message.
+    let indented_game_message = matches!(
         line.channel,
         ChatChannel::GameMessage {
-            log_mode: Some(ZONE_MESSAGE_LOG_MODE)
+            log_mode: Some(ZONE_MESSAGE_LOG_MODE | EVENT_DIALOGUE_LOG_MODE)
         }
     );
-    if (attributed_channel && !line.sender.is_empty()) || zone_message {
+    if (attributed_channel && !line.sender.is_empty()) || indented_game_message {
         CONTINUATION_INDENT_PX
     } else {
         0.0
+    }
+}
+
+/// Width to take off a row for its shifted later lines. Event dialogue keeps
+/// its wrap points: its indent fits the slack that the narrower Kuluu cell
+/// already leaves at the right edge.
+fn indent_reserve_px(line: &ChatLine) -> f32 {
+    let event_dialogue = matches!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(EVENT_DIALOGUE_LOG_MODE)
+        }
+    );
+    if event_dialogue {
+        0.0
+    } else {
+        continuation_indent_px(line)
     }
 }
 
@@ -1560,8 +1596,8 @@ fn line_level_color(channel: ChatChannel, palette: Option<&ChatPalette>) -> Colo
     palette.map_or_else(|| lit_default(channel), |p| p.color(channel))
 }
 
-/// The additive form of a line's base colour, for a Font Colors chat channel
-/// while the byte-space path is installed.
+/// The additive form of a line's base colour, for an additive channel while
+/// the byte-space path is installed.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct LitBase {
     /// The colour [`line_runs`] gives the runs that take the base colour.
@@ -1594,15 +1630,15 @@ impl ChatPaint<'_> {
     }
 }
 
-/// The additive base of `l`, or None when `l` is not on a Font Colors chat
-/// channel or the byte-space path is missing.
+/// The additive base of `l`, or None when `l` is not on an additive channel
+/// ([`is_additive_channel`]) or the byte-space path is missing.
 pub(crate) fn lit_base(
     l: &ChatLine,
     palette: Option<&ChatPalette>,
     byte_space: bool,
 ) -> Option<LitBase> {
     let channel = colour_channel(l.channel);
-    if !byte_space || !is_font_colors_channel(channel) {
+    if !byte_space || !is_additive_channel(channel) {
         return None;
     }
     let c = line_level_color(channel, palette).to_srgba();
@@ -1621,17 +1657,6 @@ fn unstamped_line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(Stri
             // A blank message line still takes a log row. An empty text node
             // has no height.
             return vec![(BLANK_ROW.to_string(), base)];
-        }
-        if l.channel == ChatChannel::Unity && !l.sender.is_empty() {
-            // The braces around the Unity speaker are plain text, not an
-            // auto-translate phrase marker, so they keep the line colour.
-            let prefix = format_chat_line(l.channel, &l.sender, "");
-            return std::iter::once((
-                kuluu_render_ui::ui_font::drawable_text(&prefix).into_owned(),
-                base,
-            ))
-            .chain(drawable_segments(&l.text, base))
-            .collect();
         }
         return drawable_segments(&formatted, base);
     }
@@ -1687,8 +1712,10 @@ pub fn span_color(kind: ChatSpanKind, base: Color) -> Color {
     }
 }
 
+/// `line` split at its marked auto-translate phrases. Only the two brackets
+/// of a phrase take their own colours; braces a player typed do not.
 pub fn segment_chat_line(line: &str, base: Color) -> Vec<(String, Color)> {
-    use ffxi_proto::autotranslate::{PHRASE_CLOSE, PHRASE_OPEN};
+    use ffxi_proto::autotranslate::{PHRASE_CLOSE, PHRASE_OPEN, SHOWN_CLOSE, SHOWN_OPEN};
     let mut out: Vec<(String, Color)> = ffxi_proto::autotranslate::split_phrases(line)
         .into_iter()
         .flat_map(|span| {
@@ -1699,11 +1726,11 @@ pub fn segment_chat_line(line: &str, base: Color) -> Vec<(String, Color)> {
             let closed = body.ends_with(PHRASE_CLOSE);
             let body = body.strip_suffix(PHRASE_CLOSE).unwrap_or(body);
             let mut segments = vec![
-                (PHRASE_OPEN.to_string(), AUTOTRANSLATE_OPEN_COLOR),
+                (SHOWN_OPEN.to_string(), AUTOTRANSLATE_OPEN_COLOR),
                 (body.to_string(), base),
             ];
             if closed {
-                segments.push((PHRASE_CLOSE.to_string(), AUTOTRANSLATE_CLOSE_COLOR));
+                segments.push((SHOWN_CLOSE.to_string(), AUTOTRANSLATE_CLOSE_COLOR));
             }
             segments
         })
@@ -1728,6 +1755,17 @@ fn is_font_colors_channel(channel: ChatChannel) -> bool {
     )
 }
 
+/// The channels whose glyphs the reference adds to the log background.
+fn is_additive_channel(channel: ChatChannel) -> bool {
+    is_font_colors_channel(channel)
+        || matches!(
+            channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(GAME_MESSAGE_FAINT_LOG_MODE)
+            }
+        )
+}
+
 /// A Font Colors channel's unclamped default: eight sRGB bytes per default
 /// level of the Chat row that colours it. A channel with no row keeps its
 /// drawn default.
@@ -1743,7 +1781,7 @@ fn lit_default(channel: ChatChannel) -> Color {
         )
 }
 
-/// The colour the reference draws a Font Colors channel's glyph core in. The
+/// The colour the reference draws an additive channel's glyph core in. The
 /// reference adds the glyph to the log background under it, so a core pixel is
 /// the channel colour plus the backdrop, clamped per channel. Other channels
 /// hold colours measured as drawn, so they pass through clamped.
@@ -1752,7 +1790,7 @@ fn lit_default(channel: ChatChannel) -> Color {
 /// additive blend, and Kuluu's own panel is darker than the reference's, so
 /// one resolved colour stands in for the blend.
 fn lit_over_log(channel: ChatChannel, color: Color) -> Color {
-    if !is_font_colors_channel(channel) {
+    if !is_additive_channel(channel) {
         let c = color.to_srgba();
         if c.red <= 1.0 && c.green <= 1.0 && c.blue <= 1.0 {
             return color;
@@ -2605,8 +2643,9 @@ mod tests {
     }
 
     #[test]
-    fn event_narration_lines_draw_white() {
+    fn event_narration_and_visitant_light_lines_draw_white() {
         assert_eq!(game_message_color(Some(190)), Some(Color::WHITE));
+        assert_eq!(game_message_color(Some(146)), Some(Color::WHITE));
     }
 
     #[test]
@@ -2768,6 +2807,11 @@ mod tests {
             continuation_indent_px(&game(Some(ZONE_MESSAGE_LOG_MODE))),
             CONTINUATION_INDENT_PX
         );
+        assert_eq!(
+            continuation_indent_px(&game(Some(EVENT_DIALOGUE_LOG_MODE))),
+            CONTINUATION_INDENT_PX
+        );
+        assert_eq!(indent_reserve_px(&game(Some(EVENT_DIALOGUE_LOG_MODE))), 0.0);
         assert_eq!(continuation_indent_px(&game(Some(151))), 0.0);
         assert_eq!(continuation_indent_px(&game(None)), 0.0);
     }
@@ -3892,8 +3936,7 @@ mod tests {
     #[test]
     fn autotranslate_still_splits_inside_a_span() {
         let mut l = drop_line();
-        l.spans[2].text = " on the {Rock Lizard}.".into();
-        l.text = "You find a Lizard Tail on the {Rock Lizard}.".into();
+        l.spans[2].text = " on the \u{E010}Rock Lizard\u{E011}.".into();
         let segs = segment_line(&l);
         assert!(
             segs.iter()
@@ -4000,8 +4043,10 @@ mod tests {
 
     #[test]
     fn auto_translate_colors_only_the_markers_and_preserves_text() {
-        let line = "hello {Looking for Party} {Experience points}";
-        let segments = segment_chat_line(line, theme::TEXT);
+        let line = "hello {x} {Looking for Party} {Experience points}";
+        let marked =
+            "hello {x} \u{E010}Looking for Party\u{E011} \u{E010}Experience points\u{E011}";
+        let segments = segment_chat_line(marked, theme::TEXT);
         assert_eq!(
             segments
                 .iter()
@@ -4028,7 +4073,7 @@ mod tests {
 
     #[test]
     fn segment_unclosed_brace_does_not_lose_tail() {
-        let segs = segment_chat_line("foo {open and never close", theme::TEXT);
+        let segs = segment_chat_line("foo \u{E010}open and never close", theme::TEXT);
         let joined: String = segs.iter().map(|(t, _)| t.as_str()).collect();
         assert!(joined.contains("open and never close"));
         assert!(joined.contains('{'));
@@ -4037,7 +4082,8 @@ mod tests {
     #[test]
     fn heavily_formatted_shout_keeps_every_phrase_and_tail() {
         let line = "{a}{b}{c}{d}{e}{f}{g} tail";
-        let segments = segment_chat_line(line, theme::TEXT);
+        let marked = line.replace('{', "\u{E010}").replace('}', "\u{E011}");
+        let segments = segment_chat_line(&marked, theme::TEXT);
         assert_eq!(
             segments
                 .iter()
@@ -4148,7 +4194,8 @@ mod tests {
             ..Default::default()
         };
         let runs = unstamped_line_runs(&line, None);
-        assert_eq!(runs[0].0, "{Daisy} ");
+        let drawn: String = runs.iter().map(|(text, _)| text.as_str()).collect();
+        assert_eq!(drawn, "{Daisy} hi");
         let want = lit_over_log(ChatChannel::Unity, UNITY_TEXT_COLOR);
         assert!(runs.iter().all(|(_, c)| *c == want));
     }
@@ -4854,14 +4901,17 @@ mod tests {
         assert_eq!(battle.drawn_lines, 4.0);
     }
 
+    fn line_on(channel: ChatChannel) -> ChatLine {
+        ChatLine {
+            channel,
+            ..default()
+        }
+    }
+
     #[test]
     fn linkshell_messages_follow_the_font_colour_of_their_shell() {
         let edited = Color::srgb_u8(10, 20, 30);
         let palette = ChatPalette(vec![(ChatChannel::Linkshell, edited)]);
-        let line_on = |channel| ChatLine {
-            channel,
-            ..default()
-        };
         for (mode, shell) in [
             (205, ChatChannel::Linkshell),
             (217, ChatChannel::Linkshell2),
@@ -4878,6 +4928,20 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn a_faint_message_adds_its_grey_to_the_log_background() {
+        let line = line_on(ChatChannel::GameMessage {
+            log_mode: Some(GAME_MESSAGE_FAINT_LOG_MODE),
+        });
+        assert_eq!(
+            lit_base(&line, None, true).map(|base| base.tint.0),
+            Some([128, 128, 128])
+        );
+        assert_eq!(line_base(&line, None), Color::srgb_u8(168, 167, 181));
+        let white = line_on(ChatChannel::GameMessage { log_mode: None });
+        assert!(lit_base(&white, None, true).is_none());
     }
 
     #[test]

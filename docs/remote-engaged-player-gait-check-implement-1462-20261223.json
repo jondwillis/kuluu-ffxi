@@ -1,0 +1,23 @@
+{
+ "beads": ["kuluu-next-w7r7.152"],
+ "actor": "implement-1462",
+ "date": "2026-12-23",
+ "kuluu_build": "41cb4c1a2 (holds ae620a399), --menu-profile baseline --timing",
+ "reference": {"pin": "4cb22de1", "game": "30261102_0", "profile": "baseline, --timing"},
+ "server": "xi-trial, West Ronfaure, a Wild Rabbit held unkillable under lease zone:100",
+ "method": "The reference player is engaged and locked on and holds numpad4, numpad6, numpad2 and numpad8 in turn, 24 segments. motion_trace records it in both clients. slide.py gives the clip share for the time that the drawn body moves faster than 0.5 yalm/s.",
+ "fighter_in_its_own_client": {"clip_starts": {"mvl0": 8, "mvr0": 9, "mvb0": 3, "run0": 4}},
+ "kuluu_observes_the_fighter": {
+  "frame_rate": "20 to 28.5 fps",
+  "samples": 3014,
+  "clip_starts": {"wlk0": 31, "run0": 20, "btl0": 33, "at00": 4, "at10": 4, "mvl0": 0, "mvr0": 0, "mvb0": 0},
+  "clip_share_while_moving": {"walk_or_run": 0.88, "swing": 0.09, "stance": 0.04}
+ },
+ "reference_observes_a_remote_player": {
+  "source": "docs/remote-engaged-player-strafe-paired-implement-1462-w80-20261223.json, leg1c",
+  "clip_share_while_moving": {"walk_or_run": 0.85, "swing": 0.15}
+ },
+ "rejected_run": "An earlier run of the same build at about 7 fps also started no side or back step, but showed the stance for 41 % of the moving time. It is not used as evidence for the gait.",
+ "not_observed": ["The reference holds walk or run for 12 to 33 % of the still time; Kuluu holds it for 3 %. The moves of the two runs differ, so this is not scored.", "Another race or weapon type.", "The name of the swing routine in Kuluu. The swing clips are at00 and at10, as in the reference."],
+ "evidence": "artifacts/implement-1462/strafe19/ (leg4*, slide.py, cont.py)"
+}

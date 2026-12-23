@@ -13,6 +13,8 @@ Rules recorded by earlier trials (kuluu-next-e4n2, kuluu-next-0x8c.9):
   reference_text.py --port P text 'Surveyls'
   reference_text.py --port P text --keys '/p '      # key down/up around each character
   reference_text.py --port P keys enter tab backspace
+
+A non-ASCII character goes as one text event. The host passes Latin-1 to the game and '?' for the rest.
 """
 import argparse
 import sys
@@ -68,7 +70,7 @@ for i, v in ipairs(items) do
     key(v, true); key(v, false)
   else
     if with_keys then key(scans[i], true) end
-    text(string.char(v))
+    text(type(v) == 'number' and string.char(v) or v)
     if with_keys then key(scans[i], false) end
   end
   pushed = pushed + 1
@@ -82,24 +84,32 @@ class TextError(Exception):
 
 
 def build_code(mode, items, with_keys=False):
-    """Return the Lua for `text` (list of UTF-8 bytes, one char per event) or `keys` (scancodes)."""
+    """Return the Lua for `text` (one character per event; ints are ASCII codes, str items are
+    other characters) or `keys` (scancodes)."""
     if mode not in ("text", "keys"):
         raise TextError(f"unknown mode {mode!r}")
     if not items or len(items) > MAX_TEXT:
         raise TextError(f"need 1 to {MAX_TEXT} items")
-    if any(not isinstance(i, int) or not 0 < i < 256 for i in items):
+    if any(not (mode == "text" and isinstance(i, str)) and not (isinstance(i, int) and 0 < i < 256)
+           for i in items):
         raise TextError("items must be ints in 1..255")
-    scans = [scancode_for(chr(i)) for i in items] if mode == "text" else []
+    scans = [scancode_for(i if isinstance(i, str) else chr(i)) for i in items] if mode == "text" else []
     if with_keys and 0 in scans:
         raise TextError("--keys needs characters with a known scancode: a-z 0-9 space / - .")
     return (TEMPLATE.replace("@MODE@", mode).replace("@WITHKEYS@", "true" if with_keys else "false")
-            .replace("@ITEMS@", ", ".join(str(i) for i in items)).replace("@SCANS@", ", ".join(map(str, scans))))
+            .replace("@ITEMS@", ", ".join(lua_item(i) for i in items)).replace("@SCANS@", ", ".join(map(str, scans))))
+
+
+def lua_item(item):
+    if isinstance(item, int):
+        return str(item)
+    return "'" + "".join(f"\\{b}" for b in item.encode("utf-8")) + "'"
 
 
 def text_items(text):
-    if not text.isascii() or not text.isprintable():
-        raise TextError("text must be printable ASCII")
-    return [ord(c) for c in text]
+    if not all(c.isprintable() or c == "\xa0" or c == "\xad" for c in text):
+        raise TextError("text must be printable")
+    return [ord(c) if c.isascii() else c for c in text]
 
 
 def key_items(names):

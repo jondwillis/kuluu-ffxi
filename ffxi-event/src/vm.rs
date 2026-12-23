@@ -340,6 +340,13 @@ const OP_SCHED_TWIN_D5: u8 = 0xD5;
 // The 0x73 twin: the spell cast with a case byte, wider than 0x73 by that
 // byte (research/XiEvents/OpCodes/0x00C4.md).
 const OP_MAGIC_TWIN: u8 = 0xC4;
+const OP_ACTOR_EFFECT: u8 = 0xAD;
+const OP_ACTOR_ROTATION: u8 = 0xD8;
+const OP_SOUND_LIMIT: u8 = 0xD9;
+/// `<n> <ws> <v>`: writes work string ws and value v to event name slot n.
+const OP_NAME_SLOT: u8 = 0xC3;
+/// Event name slots, one table for the client.
+pub const NAME_SLOTS: usize = 8;
 // The end-scheduler family: kill the tag-named action on actor1, actor2
 // riding along (research/XiEvents/OpCodes/0x0050.md, 0x0051.md, 0x0052.md).
 // 0x50/0x51 are 13 bytes; 0x52 and its seven twins are 15.
@@ -589,6 +596,16 @@ const LOADEVENTSCHEDULER2_DURATION_OFS: usize = 15;
 const MAGICSCHEDULOR_KEY_OFS: usize = 1;
 const MAGICSCHEDULOR_ACTOR1_OFS: usize = 3;
 const MAGICSCHEDULOR_ACTOR2_OFS: usize = 7;
+// 0xAD: the sub byte at +1, the effect number as a work operand at +2, and the
+// two actors at +4 and +8. A sub with a high nibble does nothing
+// (docs/event-actor-effect-and-rotation-20261222.json).
+const ACTOR_EFFECT_KEY_OFS: usize = 2;
+const ACTOR_EFFECT_ACTOR1_OFS: usize = 4;
+const ACTOR_EFFECT_ACTOR2_OFS: usize = 8;
+// 0xD8: the sub byte at +1, the actor at +2 and one work operand per written
+// axis from +6.
+const ROTATION_ACTOR_OFS: usize = 2;
+const ROTATION_VALUE_OFS: usize = 6;
 // 0x0050/0x0051: actor1 at +1, the tag at +9 (research/XiEvents/OpCodes/
 // 0x0050.md, 0x0051.md).
 const ENDSCHEDULOR_ACTOR1_OFS: usize = 1;
@@ -814,6 +831,8 @@ const WORK_LOCAL_LEN: usize = 80;
 // Functions.md; the int view bounds the same table at 80 slots).
 const WORK_STR_WRITE_LEN: usize = 64;
 const WORK_ZONE_LEN: usize = 96;
+/// String writes start below this zone word, as the reference limits them.
+const WORK_ZONE_STR_WRITE_LEN: usize = 0x50;
 const WORK_ZONE_BASE: u32 = 4096;
 /// [`OP_WINDOW`] case 9: read the Casting Time pane's remaining units.
 const CASTING_TIME_READ: u8 = 0x09;
@@ -1260,6 +1279,15 @@ pub struct EventVm {
     routine_lengths: std::collections::HashMap<(u32, FourCc, u16), Option<u32>>,
 }
 
+/// One event name slot: a name for `{SlotName:N}` text and a number that picks a
+/// `{SlotChoice:N}` alternative
+/// (docs/event-text-name-slot-codes-implement-1462-w47-20261222.json).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct NameSlot {
+    pub name: [u8; 16],
+    pub number: i32,
+}
+
 struct EventSignals {
     completion: EventCompletion,
     /// The integer delivery clock one update published; every task reads the same value.
@@ -1300,6 +1328,10 @@ struct EventSignals {
     /// traced writer writes both, so one table models them
     /// (docs/chocobo-raising-research-20261202.md, section 8.2).
     event_strings: [[u8; 16]; EVENT_STRING_SLOTS],
+    /// The slots [`OP_NAME_SLOT`] writes. The reference keeps them across
+    /// events; Kuluu starts each event clear, and each traced event writes a
+    /// slot before it prints it.
+    name_slots: [NameSlot; NAME_SLOTS],
     /// The 0x9D case 2 tables. The master and its request tasks share them;
     /// event start clears them.
     string_tables: [Option<RegisteredTable>; STRING_TABLE_COUNT],
@@ -1362,6 +1394,7 @@ impl Default for EventSignals {
             list_window: None,
             list_pick: None,
             event_strings: [[0; 16]; EVENT_STRING_SLOTS],
+            name_slots: [NameSlot::default(); NAME_SLOTS],
             string_tables: std::array::from_fn(|_| None),
             item_card: None,
             maze_view: None,
@@ -2836,6 +2869,10 @@ impl EventVm {
         self.event_signals.lock().unwrap().event_strings
     }
 
+    pub fn name_slots(&self) -> [NameSlot; NAME_SLOTS] {
+        self.event_signals.lock().unwrap().name_slots
+    }
+
     fn event_strings_mut(&self, f: impl FnOnce(&mut [[u8; 16]; EVENT_STRING_SLOTS])) {
         f(&mut self.event_signals.lock().unwrap().event_strings);
     }
@@ -3017,7 +3054,9 @@ impl EventVm {
     /// A fresh press of the event cancel input, logical binding 15.
     /// The next owner [`Self::step`] reads it after the actor pass and drops it.
     pub fn press_cancel_input(&mut self) {
-        self.cancel_input = true;
+        if !self.dismiss_ranking_window() {
+            self.cancel_input = true;
+        }
     }
 
     /// Whether a cancel input press waits for the next owner pass.
@@ -3202,6 +3241,22 @@ impl EventVm {
             match op {
                 OP_ITEM_CARD => {
                     self.set_item_card(self.getworkofs(ITEM_CARD_WORK_OFS, 0) as u16);
+                    self.advance(op);
+                }
+                // A slot outside the table leaves the script on the instruction,
+                // as the reference does.
+                OP_NAME_SLOT => {
+                    let slot = usize::try_from(self.getworkofs(1, 0))
+                        .ok()
+                        .filter(|&n| n < NAME_SLOTS);
+                    let Some(slot) = slot else {
+                        self.update_yielded = true;
+                        return StepResult::Waiting;
+                    };
+                    let mut name = self.getworkstr(3);
+                    name[15] = 0;
+                    let number = self.getworkofs(5, 0);
+                    self.event_signals.lock().unwrap().name_slots[slot] = NameSlot { name, number };
                     self.advance(op);
                 }
                 OP_END | 0xCA | 0xCB => {
@@ -3960,6 +4015,26 @@ impl EventVm {
                 }
                 // Unsupported cases skip the declared width to avoid decoding operands as
                 // opcodes; this fallback is not retail's non-advancing unknown-case path.
+                OP_ACTOR_EFFECT => {
+                    if let Some(cue) = self.actor_effect_cue() {
+                        self.cues.push(cue);
+                    }
+                    self.advance(op);
+                }
+                OP_ACTOR_ROTATION => {
+                    if let Some(cue) = self.actor_rotation_cue() {
+                        self.cues.push(cue);
+                    }
+                    self.advance(op);
+                }
+                // Operand 0 raises the sound-effect limit; any other value restores it
+                // (docs/se-mixer-reference-observations-20261201.md, Voice limit).
+                OP_SOUND_LIMIT => {
+                    self.cues.push(EventCue::SoundEffectLimit {
+                        raised: self.byte_at(1) == 0,
+                    });
+                    self.advance(op);
+                }
                 OP_MAGIC_TWIN => {
                     let case = self.byte_at(MAGIC_TWIN_CASE_OFS);
                     let actor1 = ActorLookup(self.eventgetcode2(MAGIC_TWIN_ACTOR1_OFS));
@@ -5142,6 +5217,41 @@ impl EventVm {
         Some(EventCue::ActorEventField { actor, change })
     }
 
+    /// The effect a 0xAD plays at the program counter: the `main` routine of the effect
+    /// file its sub and number name, from the first actor onto the second.
+    fn actor_effect_cue(&self) -> Option<EventCue> {
+        let kind = ffxi_vocab::action_anim::event_actor_effect_kind(self.byte_at(1))?;
+        let number = u16::try_from(self.getworkofs(ACTOR_EFFECT_KEY_OFS, 0)).ok()?;
+        Some(EventCue::Scheduler {
+            dat_id: ffxi_vocab::action_anim::magic_schedulor_file_id(kind, number)?,
+            actor1: ActorLookup(self.eventgetcode2(ACTOR_EFFECT_ACTOR1_OFS)),
+            actor2: ActorLookup(self.eventgetcode2(ACTOR_EFFECT_ACTOR2_OFS)),
+            tag: MAGIC_ROUTINE_TAG,
+            duration: SCHEDULER_DURATION_FROM_DAT,
+        })
+    }
+
+    /// The model rotation a 0xD8 writes at the program counter, or `None` for a sub that
+    /// writes nothing. Sub 0 returns the actor to its own rotation; subs 1 to 3 write one
+    /// axis; sub 4 writes all three.
+    fn actor_rotation_cue(&self) -> Option<EventCue> {
+        let value = |axis: usize| self.getworkofs(ROTATION_VALUE_OFS + 2 * axis, 0);
+        let change = match self.byte_at(1) {
+            0 => ActorFieldChange::ResetRotation,
+            sub @ 1..=3 => {
+                let mut axes = [None; 3];
+                axes[usize::from(sub - 1)] = Some(value(0));
+                ActorFieldChange::Rotation(axes)
+            }
+            4 => ActorFieldChange::Rotation([Some(value(0)), Some(value(1)), Some(value(2))]),
+            _ => return None,
+        };
+        Some(EventCue::ActorEventField {
+            actor: ActorLookup(self.eventgetcode2(ROTATION_ACTOR_OFS)),
+            change,
+        })
+    }
+
     /// The four ASCII operand bytes at `ExecPointer + index`, in file order —
     /// the scheduler/action keys are tags, not numbers.
     fn fourcc_at(&self, index: usize) -> FourCc {
@@ -5397,14 +5507,19 @@ impl EventVm {
         if (WORK_ZONE_BASE..WORK_ZONE_BASE + WORK_ZONE_LEN as u32).contains(&val) {
             let index = (val - WORK_ZONE_BASE) as usize;
             self.work_zone.lock().unwrap()[index] = value as u32;
-            if (EVENT_PARAM_WORK_BASE..EVENT_PARAM_WORK_BASE + EVENT_PARAM_COUNT).contains(&index) {
-                self.param_len = self.param_len.max(index - EVENT_PARAM_WORK_BASE + 1);
-            }
+            self.note_param_write(index);
         }
         if (PARAM_EXT_BASE..PARAM_EXT_BASE + PARAM_EXT_LEN as u32).contains(&val) {
             let mut store = self.work_zone.lock().unwrap();
             store[PARAM_EXT_STORE + (val - PARAM_EXT_BASE) as usize] = value as u32;
             store[PARAM_EXT_WRITTEN] = 1;
+        }
+    }
+
+    /// Count a message parameter that a write to zone word `index` fills.
+    fn note_param_write(&mut self, index: usize) {
+        if (EVENT_PARAM_WORK_BASE..EVENT_PARAM_WORK_BASE + EVENT_PARAM_COUNT).contains(&index) {
+            self.param_len = self.param_len.max(index - EVENT_PARAM_WORK_BASE + 1);
         }
     }
 
@@ -5415,7 +5530,13 @@ impl EventVm {
         (offset < PARAM_EXT_LEN).then_some(PARAM_EXT_STORE + offset)
     }
 
-    /// A work string spans four little-endian words in local or extended
+    /// The shared-store index of the zone word `val` selects.
+    fn zone_string_start(val: u32) -> Option<usize> {
+        let offset = val.checked_sub(WORK_ZONE_BASE)? as usize;
+        (offset < WORK_ZONE_LEN).then_some(offset)
+    }
+
+    /// A work string spans four little-endian words in local, zone or extended
     /// parameter storage. See docs/venture-roll-research-20261202.md for local operands.
     /// Unknown operands and bytes beyond either bank read as zero.
     fn getworkstr(&self, index: usize) -> [u8; 16] {
@@ -5428,6 +5549,16 @@ impl EventVm {
                 .0
                 .iter_mut()
                 .zip(&store[start..PARAM_EXT_WRITTEN])
+            {
+                *chunk = word.to_le_bytes();
+            }
+        } else if let Some(start) = Self::zone_string_start(val) {
+            let store = self.work_zone.lock().unwrap();
+            for (chunk, word) in text
+                .as_chunks_mut::<4>()
+                .0
+                .iter_mut()
+                .zip(&store[start..WORK_ZONE_LEN])
             {
                 *chunk = word.to_le_bytes();
             }
@@ -5446,7 +5577,8 @@ impl EventVm {
     }
 
     /// Write the words that [`Self::getworkstr`] reads. Only the first
-    /// [`WORK_STR_WRITE_LEN`] local slots can start a write.
+    /// [`WORK_STR_WRITE_LEN`] local slots and [`WORK_ZONE_STR_WRITE_LEN`] zone
+    /// words can start a write.
     fn setworkstr(&mut self, index: usize, src: [u8; 16]) {
         let val = self.eventgetcode(index) as u32;
         if let Some(start) = Self::extension_string_start(val) {
@@ -5458,6 +5590,21 @@ impl EventVm {
                 *word = u32::from_le_bytes(*chunk);
             }
             store[PARAM_EXT_WRITTEN] = 1;
+            return;
+        }
+        if let Some(start) = Self::zone_string_start(val) {
+            if start >= WORK_ZONE_STR_WRITE_LEN {
+                return;
+            }
+            let words = src.as_chunks::<4>().0;
+            let mut store = self.work_zone.lock().unwrap();
+            for (word, chunk) in store[start..].iter_mut().zip(words) {
+                *word = u32::from_le_bytes(*chunk);
+            }
+            drop(store);
+            for index in start..start + words.len() {
+                self.note_param_write(index);
+            }
             return;
         }
         if val & REFERENCE_FLAG != 0 || val as usize >= WORK_STR_WRITE_LEN {
@@ -9222,6 +9369,47 @@ mod tests {
             assert_eq!(e.exec_pointer(), 13);
             assert!(e.take_cues().is_empty());
         }
+    }
+
+    /// Hantileon event 823 at its start: event string 0 to zone words
+    /// 0x103F..0x1042, parameter 2 to word 0x1043, then both to name slot 0.
+    #[test]
+    fn a_name_slot_takes_its_name_through_the_zone_words() {
+        let mut data = vec![OP_WINDOW, 0x01, 0x3F, 0x10, 0x00, 0x80];
+        data.extend_from_slice(&[0x03, 0x43, 0x10, 0x04, 0x10]);
+        data.extend_from_slice(&[OP_NAME_SLOT, 0x00, 0x80, 0x3F, 0x10, 0x43, 0x10]);
+        data.push(OP_END);
+        let mut pending = [[0u8; 16]; 4];
+        pending[0][..3].copy_from_slice(b"Ace");
+        let mut e = EventVm::start_at(&block(data, vec![0]), 0, 5, vec![0, 0, 1]);
+        e.apply_pending_str(&pending);
+        assert_eq!(step_through_yields(&mut e), StepResult::Done);
+        let mut expected = [NameSlot::default(); NAME_SLOTS];
+        expected[0].name[..3].copy_from_slice(b"Ace");
+        expected[0].number = 1;
+        assert_eq!(e.name_slots(), expected);
+        assert_eq!(
+            e.work_zone.lock().unwrap()[0x3F],
+            u32::from_le_bytes(*b"Ace\0")
+        );
+    }
+
+    #[test]
+    fn a_name_slot_past_the_table_holds_the_script() {
+        let mut data = vec![OP_NAME_SLOT, 0x00, 0x80, 0x17, 0x00, 0x01, 0x80];
+        data.push(OP_END);
+        let mut e = vm(data.clone(), vec![5, 7]);
+        set_work_str(&e, 0x17, *b"Rival\0\0\0\0\0\0\0\0\0\0\0");
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(&e.name_slots()[5].name[..6], b"Rival\0");
+        assert_eq!(e.name_slots()[5].number, 7);
+
+        let mut e = vm(data, vec![NAME_SLOTS as u32, 7]);
+        for _ in 0..3 {
+            assert_eq!(e.step(), StepResult::Waiting);
+        }
+        assert_eq!(e.exec_pointer, 0);
+        assert_eq!(e.name_slots(), [NameSlot::default(); NAME_SLOTS]);
     }
 
     /// 0xB4 case 1 copies the PENDINGSTR entry and forces its byte 15 to NUL,
@@ -12999,27 +13187,62 @@ mod tests {
         );
     }
 
-    /// A walk child REQSET'd after a 0x37 snap starts from the snapped
-    /// position (the shared cell), not the zeroed origin its sibling owner
-    /// scene carries: the first lerp step is a small move off the snap, not a
-    /// jump from the world origin (research/XiEvents/Event VM Functions.md).
+    /// A player walk asks the host to open its collision, and each collided
+    /// place the host reports is where the next step starts.
     #[test]
-    fn a_reqset_walk_child_starts_from_the_snapped_shared_position() {
-        use crate::vm::scene::SceneAction;
-        const P: crate::vm::scene::EventPosition = crate::vm::scene::EventPosition {
-            x: -365_250,
-            y: -10_501,
-            z: -184_858,
-            heading: 3584,
-        };
-        const G: crate::vm::scene::EventPosition = crate::vm::scene::EventPosition {
-            x: -356_714,
-            y: -10_000,
-            z: -176_372,
+    fn a_collided_player_walk_steps_from_where_the_host_left_it() {
+        use crate::vm::scene::EventPosition;
+        const P: EventPosition = EventPosition {
+            x: 10_000,
+            y: 0,
+            z: 0,
             heading: 0,
         };
-        const SPEED: u32 = 13;
-        // The 0x8000 reference flag selects the block's References table.
+        const G: EventPosition = EventPosition {
+            x: 20_000,
+            y: 0,
+            z: 0,
+            heading: 0,
+        };
+        let mut e = snapped_player_walk_vm(P, G, 40);
+        e.step();
+        let mut cues = e.take_cues();
+        for _ in 0..5 {
+            e.tick(0.1);
+            e.step();
+            cues.extend(e.take_cues());
+        }
+        assert!(
+            cues.iter().any(|cue| matches!(
+                cue,
+                EventCue::ActorMove {
+                    actor: ActorLookup::LOCAL_PLAYER,
+                    ..
+                }
+            )),
+            "the walk tells the host it began"
+        );
+        let wall = EventPosition { x: 10_100, ..P };
+        for _ in 0..50 {
+            e.correct_player_walk(wall, true);
+            e.tick(0.1);
+            e.step();
+        }
+        let held = e.shared_player_position().expect("the walk is running");
+        assert!(held.x < 11_000, "the wall holds the walk, not {held:?}");
+
+        e.correct_player_walk(EventPosition { y: 500, ..P }, false);
+        let lifted = e.shared_player_position().expect("the walk is running");
+        assert_eq!((lifted.x, lifted.y), (held.x, 500));
+    }
+
+    /// A master script that snaps the player to `p` and then REQSETs a child
+    /// that walks the player to `g`.
+    fn snapped_player_walk_vm(
+        p: crate::vm::scene::EventPosition,
+        g: crate::vm::scene::EventPosition,
+        speed: u32,
+    ) -> EventVm {
         let ref16 = |i: u32| ((i | 0x8000) as u16).to_le_bytes();
         let mut event0 = vec![
             0x37,
@@ -13063,14 +13286,14 @@ mod tests {
             event_ids: vec![0, 0, 0, 0],
             event_offsets: vec![0, 0, 0, walk_offset as u16],
             references: vec![
-                P.x as u32,
-                P.z as u32,
-                P.y as u32,
-                P.heading as u32,
-                SPEED,
-                G.x as u32,
-                G.z as u32,
-                G.y as u32,
+                p.x as u32,
+                p.z as u32,
+                p.y as u32,
+                p.heading as u32,
+                speed,
+                g.x as u32,
+                g.z as u32,
+                g.y as u32,
             ],
             event_data,
         };
@@ -13082,6 +13305,31 @@ mod tests {
             ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
             crate::vm::scene::EventPosition::default(),
         );
+        e
+    }
+
+    /// A walk child REQSET'd after a 0x37 snap starts from the snapped
+    /// position (the shared cell), not the zeroed origin its sibling owner
+    /// scene carries: the first lerp step is a small move off the snap, not a
+    /// jump from the world origin (research/XiEvents/Event VM Functions.md).
+    #[test]
+    fn a_reqset_walk_child_starts_from_the_snapped_shared_position() {
+        use crate::vm::scene::SceneAction;
+        const P: crate::vm::scene::EventPosition = crate::vm::scene::EventPosition {
+            x: -365_250,
+            y: -10_501,
+            z: -184_858,
+            heading: 3584,
+        };
+        const G: crate::vm::scene::EventPosition = crate::vm::scene::EventPosition {
+            x: -356_714,
+            y: -10_000,
+            z: -176_372,
+            heading: 0,
+        };
+        const SPEED: u32 = 13;
+        // The 0x8000 reference flag selects the block's References table.
+        let mut e = snapped_player_walk_vm(P, G, SPEED);
         // Master: 0x37 snap (shared cell -> P), REQSET (walk child starts at P), END.
         e.step();
         // Tick the walk child: it lerps one step off the snapped start.

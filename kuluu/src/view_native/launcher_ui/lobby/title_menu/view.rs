@@ -6,6 +6,7 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use kuluu_render::hud::style::space;
 
+use super::super::feature_icons::spawn_feature_icons;
 use super::super::help_bar;
 use super::super::text::{label, lobby_entry};
 use super::super::title_config::TitleConfigOpen;
@@ -65,6 +66,7 @@ pub(super) fn spawn_title_menu(
                 spawn_version(column, stamp.as_deref());
             });
             spawn_banners(root, &opened);
+            spawn_feature_icons(root, &opened);
             help_bar::spawn(root, &help);
         });
 }

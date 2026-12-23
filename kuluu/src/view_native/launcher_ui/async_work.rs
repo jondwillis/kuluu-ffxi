@@ -480,7 +480,7 @@ async fn reopen_and_select(
 
 pub(super) fn poll_connect_system(
     mut commands: Commands,
-    mut chan: ResMut<ConnectInFlightChan>,
+    chan: Option<ResMut<ConnectInFlightChan>>,
     mut next_state: ResMut<NextState<LauncherState>>,
     mut err: ResMut<LoginErrorMsg>,
     mut err_return: ResMut<LoginErrorReturn>,
@@ -489,7 +489,11 @@ pub(super) fn poll_connect_system(
     sel: Res<SelectedChar>,
     creds: Res<Credentials>,
     mut pending: ResMut<PendingConnect>,
+    mut entry: Option<ResMut<super::lobby::WorldEntryHold>>,
 ) {
+    // A successful login drops the channel while a screen plugin still holds
+    // this state.
+    let Some(mut chan) = chan else { return };
     match chan.rx.try_recv() {
         Ok(Ok(ok)) => {
             let slot = sel
@@ -507,7 +511,10 @@ pub(super) fn poll_connect_system(
                 },
             });
             commands.remove_resource::<ConnectInFlightChan>();
-            next_state.set(LauncherState::Done);
+            match entry.as_deref_mut() {
+                Some(entry) => entry.connected = true,
+                None => next_state.set(LauncherState::Done),
+            }
         }
         Ok(Err(e)) => {
             err.0 = e.msg;

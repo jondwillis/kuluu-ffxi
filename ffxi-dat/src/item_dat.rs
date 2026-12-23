@@ -806,34 +806,10 @@ fn read_inline_string(block: &[u8], at: usize) -> Option<String> {
     Some(decode_text(&block[text_start..end]))
 }
 
-/// Item text is single-byte, except that `0xEF` plus a selector in
-/// `0x1F..=0x26` is an element icon. It decodes to the private-use character
-/// [`crate::dmsg::ELEMENT_ICON_BASE`] plus the selector offset, as in dialog text.
+/// Item text is the game's coding: ASCII, Shift-JIS pairs such as the range separator `0x8160`,
+/// the accented Latin row and the element icons. [`ffxi_proto::text`] owns it.
 fn decode_text(bytes: &[u8]) -> String {
-    const LEAD: u8 = 0xEF;
-    const FIRST: u8 = 0x1F;
-    let mut out = String::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        let icon = (bytes[i] == LEAD)
-            .then(|| bytes.get(i + 1).and_then(|t| t.checked_sub(FIRST)))
-            .flatten()
-            .filter(|index| u32::from(*index) < crate::dmsg::ELEMENT_ICON_COUNT)
-            .and_then(|index| {
-                char::from_u32(crate::dmsg::ELEMENT_ICON_BASE as u32 + u32::from(index))
-            });
-        match icon {
-            Some(ch) => {
-                out.push(ch);
-                i += 2;
-            }
-            None => {
-                out.push(bytes[i] as char);
-                i += 1;
-            }
-        }
-    }
-    out
+    ffxi_proto::text::decode(bytes)
 }
 
 #[inline]
@@ -884,8 +860,17 @@ mod tests {
                 format!("a{want}+40")
             );
         }
-        assert_eq!(decode_text(&[0xEF, 0x27, b'+']), "\u{ef}'+");
-        assert_eq!(decode_text(&[b'x', 0xEF]), "x\u{ef}");
+        assert_eq!(decode_text(&[0xEF, 0x27, b'+']), "\u{fffd}+");
+        assert_eq!(decode_text(&[b'x', 0xEF]), "x\u{fffd}");
+    }
+
+    #[test]
+    fn a_range_separator_decodes_as_one_wide_tilde() {
+        // Tamas Ring (item 15545) description bytes.
+        assert_eq!(
+            decode_text(b"MP+15\x81\x6030 INT+2\x81\x605"),
+            "MP+15\u{ff5e}30 INT+2\u{ff5e}5"
+        );
     }
 
     #[test]

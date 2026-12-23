@@ -1,0 +1,96 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.145",
+  "kuluu-next-w7r7"
+ ],
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0",
+  "kuluu_source": "static reading of main and origin/kuluu-main on 2026-12-22; no build and no client run",
+  "actor": "implement-1462-w51"
+ },
+ "row": "Combat popup over the local player: drawn in front of the player's own head (chase camera)",
+ "cause": "The reference draws a popup about 0.85 yalm nearer to the camera than its actor. Kuluu copies only the sideways effect of that and leaves the quad at the actor's own depth, so the player's head passes the depth test in front of it.",
+ "confidence": "Medium high. The recorded offsets give the nearer depth without a live depth reading.",
+ "observed": [
+  "docs/monster-family-retrial-implement-b978-w40-20261222.json: same screen height in both clients. The reference popup covers the head; Kuluu's is hidden or half covered.",
+  "docs/combat-popup-observations.md: in the reference a tree trunk hides part of a number. So the reference tests popup depth against scenery.",
+  "The same document: the number sits farther from the screen centre than the name, by a share that falls with depth.",
+  "Kuluu: popups are hardware depth-tested in the final nameplate pass, with no depth write. FinalPassQuad.sort_behind changes only the blend order."
+ ],
+ "derived": {
+  "method": "A point moved n yalms toward the camera along the view axis shifts by n/(depth-n) of its distance from the screen centre. Solve for n.",
+  "samples": [
+   {
+    "depth": 9.44,
+    "offset_px": 48.5,
+    "name_from_centre_px": 463.5,
+    "n": 0.89
+   },
+   {
+    "depth": 9.35,
+    "offset_px": 21.5,
+    "name_from_centre_px": 237,
+    "n": 0.78
+   },
+   {
+    "depth": 15.15,
+    "offset_px": 15.5,
+    "name_from_centre_px": 235.5,
+    "n": 0.94
+   },
+   {
+    "depth": 15.0,
+    "offset_px": 15.5,
+    "name_from_centre_px": 288.5,
+    "n": 0.76
+   },
+   {
+    "depth": 20.09,
+    "offset_px": 16.0,
+    "name_from_centre_px": 353,
+    "n": 0.87
+   }
+  ],
+  "result": "n is 0.76 to 0.94, mean 0.85, with no trend from 9 to 20 yalms."
+ },
+ "inferred": [
+  "The head surface is a few tenths of a yalm in front of the actor's axis, so 0.85 yalm clears it in the chase camera."
+ ],
+ "unobserved": [
+  "The popup depth of the reference on the local player at about 4 yalms. All samples are on monsters at 9 yalms or more.",
+  "The reference code that sets the offset."
+ ],
+ "deciding_value": "If the check fails, read the view depth of the popup vertices and of the player's root in one reference draw log. Their difference is n.",
+ "change": {
+  "owner": "kuluu-render-world/src/combat_popup.rs: layout_combat_popups",
+  "rule": "After the current placement, move the quad along the line to the eye until its view depth is the anchor depth less 0.85. Scale it by new depth / old depth. The screen position and size then stay the same.",
+  "keep": "Compute sort_behind from the moved centre, so names still blend over the popup. Keep POPUP_PUSH; it is the measured sideways offset. Do not turn off the depth test."
+ },
+ "unit_cases": [
+  {
+   "given": "level camera at (0,2.64,4) facing -Z, anchor (0,2,0)",
+   "expect": "anchor depth 4.0, quad depth 3.15"
+  },
+  {
+   "given": "the same",
+   "expect": "the projected corners equal those of the current placement within 0.0001 NDC"
+  },
+  {
+   "given": "an occluder 0.4 yalm in front of the anchor",
+   "expect": "the quad is nearer, so it draws"
+  },
+  {
+   "given": "an occluder 1.5 yalms in front of the anchor",
+   "expect": "the quad is farther, so it is hidden"
+  },
+  {
+   "given": "any anchor",
+   "expect": "sort depth stays greater than the anchor depth"
+  }
+ ],
+ "kuluu_check": {
+  "steps": "Chase camera behind the local player, a monster in melee with the player. Capture Miss!, a one-digit and a two-digit number.",
+  "reference_frames": "artifacts/implement-b978-w40/frames/velkk_death_spin_ref.jpg, cited by the w40 document. That file is not on this host (checked 2026-12-22).",
+  "pass": "Every glyph draws over the head and body. A tree nearer than the player still hides the popup. The name still draws over the number."
+ }
+}

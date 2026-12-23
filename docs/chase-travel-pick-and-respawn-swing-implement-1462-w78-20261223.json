@@ -1,0 +1,39 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.149",
+  "kuluu-next-w7r7.147",
+  "kuluu-next-w7r7.151"
+ ],
+ "actor": "implement-1462-w78",
+ "date": "2026-12-23",
+ "label": "synthetic provider synmob (local slot 0; not LSB-produced behaviour), Cirdas Caverns 270, Hume M look with a katana",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "6b06a2b02 (chase legs); ec3a8b422 plus this change and the rejected stance patch (standing turns, respawn)"
+ },
+ "artifacts": "artifacts/implement-1462-w78 (drive.py, standsum.py; reference probes probe*.json, stand_probe*.json)",
+ "travel_pick_rule": {
+  "method": "Static reading of the generated C of the pin (evidence only) and a per-frame read of the live reference mob (actor +0xfb, +0x598, +0xe8).",
+  "rule": "The reference classifies travel into side and back steps only while the actor's face-target flag (actor +0xfb) is set, against the actor's own facing. The only setters of that flag act on the local player. For any other actor the bucket stays 0 (forward gait) and the facing turns to the travel direction.",
+  "observed": "Mob chasing over 4 legs: flag 0, bucket 0 on every frame; the facing equalled the travel direction from the first moving frame.",
+  "kuluu": "Only the local player and, unverified, engaged remote PCs read travel against the facing. Monsters and NPCs keep run or walk."
+ },
+ "standing_turn_stance": {
+  "status": "cause not found; no client change",
+  "observed": "Reference, 6 standing-turn reps: btl0 is added over the turn routine's idl0 at wlk0+0.45 s to wlk0+0.50 s (1.27 to 1.28 s after the swing clip for at1?, 1.71 s for at0?, when the turn starts late). The stored base pick (actor +0x7d8) reads btl? on every frame. In the w65 reps with an early turn, btl0 came at 1.34 s. Plain swings return to btl0 when the swing ends (1.48 s at1?, 1.70 to 1.74 s at0?).",
+  "rejected_fix": "Ending the turn clip when Kuluu's animation lock lapses: Kuluu drew btl0 at the lapse (1.02 to 1.36 s), then the turn routine's idl? stage started after it and replaced btl0.",
+  "shipped_routine": "@tr0 and @tl0 (file 7072): Motion wlk? delay 15, Motion idl? duration 240, end. No btl stage in @tr0, ati0, ati1 or atk0.",
+  "next_question": "Which caller of the motion player (RVA 0xCD920) starts btl? on the mob about 0.2 s after the turn's idl? starts?"
+ },
+ "respawn_swing": {
+  "rule": "The last swing name (actor +0x7c4) is zeroed by the actor constructor only.",
+  "paired": "3 of 3: killed just after an at0? swing, respawned under the same id 17884152. Reference +0x7c4 read 0 on the new actor and the first swing was at0?. Kuluu first swing at0?. A carried record would give at1?.",
+  "kuluu_build": "ec3a8b422 plus the 6b06a2b02 change and the rejected stance patch",
+  "kuluu_change": "melee_swing::forget_departed_swingers drops the record of an entity that left the list or has status DISAPPEAR."
+ },
+ "race_chase_legs": {
+  "result": "No mvl0 or mvr0 before run0 in 8 of 8 legs in both clients, Kuluu 28.3 to 28.5 fps, reference 29.1 fps.",
+  "artifacts": "artifacts/implement-1462-w78/wkat (8 legs, drive.py chase, mvsum.py from implement-1462-w77)",
+  "loaded_run": "wkat_loaded: also 8 of 8, but Kuluu fell to 12 fps in 6 legs."
+ }
+}

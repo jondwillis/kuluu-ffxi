@@ -1,4 +1,5 @@
 use super::*;
+use crate::view_native::spell_permission::{self, SpellPermissionUnknown};
 
 pub(super) const MAGIC: MenuProviderId = MenuProviderId("native-root-magic");
 pub(super) const ABILITIES: MenuProviderId = MenuProviderId("native-root-abilities");
@@ -607,28 +608,15 @@ pub(super) fn contextual_spell_included(
     let jobs = snapshot
         .received_clistatus_jobs
         .ok_or(ContextSpellUnavailable::Jobs)?;
-    let required = |job| {
-        metadata
-            .required_level_for_job(job)
-            .ok_or(ContextSpellUnavailable::Jobs)
-    };
-    let main_required = required(jobs.main_job)?;
-    let accepted = if metadata.job_permission_mask & (1u32 << jobs.main_job) != 0 {
-        if jobs.main_level < 99 {
-            false
-        } else {
-            let operand = snapshot
-                .received_miscdata_job_operands
-                .as_ref()
-                .and_then(|words| words.get(usize::from(jobs.main_job)))
-                .copied()
-                .ok_or(ContextSpellUnavailable::Supplementary)?;
-            main_required <= operand
-        }
-    } else {
-        main_required <= u16::from(jobs.main_level)
-            || required(jobs.sub_job)? <= u16::from(jobs.sub_level)
-    };
+    let accepted = spell_permission::job_permits(
+        metadata,
+        jobs,
+        snapshot.received_miscdata_job_operands.as_ref(),
+    )
+    .map_err(|unknown| match unknown {
+        SpellPermissionUnknown::Jobs => ContextSpellUnavailable::Jobs,
+        SpellPermissionUnknown::Supplementary => ContextSpellUnavailable::Supplementary,
+    })?;
     if !accepted {
         return Ok(false);
     }

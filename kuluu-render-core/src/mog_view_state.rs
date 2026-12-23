@@ -11,4 +11,8 @@ pub struct MogLayoutView {
     /// Offset from the room centre. The placement cursor's owner moves it so
     /// the cursor stays at the frame centre, as the reference camera did.
     pub centre: Vec3,
+    /// Whether the room is the second floor, whose view stands higher.
+    pub upper_floor: bool,
+    /// Where the cursor mark stands in this view, if it draws one.
+    pub cursor_mark: Option<Vec3>,
 }

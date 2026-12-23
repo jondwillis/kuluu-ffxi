@@ -27,6 +27,7 @@ use ffxi_dat::zone_interaction::ZoneInteraction;
 use ffxi_proto::decode::animation;
 use kuluu_render::{
     components::{IsSelf, WorldEntity},
+    mog_house::FurnitureCollisionBox,
     scene::ContactSizeLocator,
     zone_doors::{DoorPose, ZoneDoorLeaf, ZoneDoors},
 };
@@ -46,6 +47,26 @@ pub(crate) fn rid_door_closed(rect: &ZoneInteraction, entities: &[WireEntity]) -
 }
 
 pub(crate) fn rid_obstacle(rect: &ZoneInteraction) -> DoorObstacle {
+    // research/XIClient/src/XIClient/source/World/Zone/Triggers/RidManager.cpp RidManager::InitUnderscoreRid.
+    box_obstacle(kuluu_render::dat_mzb::placement_bevy_transform(
+        Vec3::from_array(rect.size).abs(),
+        Vec3::new(0.0, rect.orientation[1], 0.0),
+        Vec3::from_array(rect.position),
+    ))
+}
+
+/// The solid faces of a drawn furnishing's box.
+pub(crate) fn furniture_obstacle(
+    transform: &Transform,
+    solid: &FurnitureCollisionBox,
+) -> DoorObstacle {
+    let cube = Mat4::from_translation((solid.min + solid.max) / 2.0)
+        * Mat4::from_scale(solid.max - solid.min);
+    box_obstacle(transform.to_matrix() * cube)
+}
+
+/// The solid faces of the unit cube centred on the origin, placed by `matrix`.
+fn box_obstacle(matrix: Mat4) -> DoorObstacle {
     const HALF: f32 = 0.5;
     const CORNERS: [[f32; 3]; 8] = [
         [-HALF, -HALF, -HALF],
@@ -65,12 +86,6 @@ pub(crate) fn rid_obstacle(rect: &ZoneInteraction) -> DoorObstacle {
         [0, 1, 5, 4],
         [2, 6, 7, 3],
     ];
-    // research/XIClient/src/XIClient/source/World/Zone/Triggers/RidManager.cpp RidManager::InitUnderscoreRid.
-    let matrix = kuluu_render::dat_mzb::placement_bevy_transform(
-        Vec3::from_array(rect.size).abs(),
-        Vec3::new(0.0, rect.orientation[1], 0.0),
-        Vec3::from_array(rect.position),
-    );
     let vertices = CORNERS.map(|v| matrix.transform_point3(Vec3::from_array(v)));
     let mut tris = Vec::new();
     for [a, b, c, d] in FACES {
@@ -134,7 +149,8 @@ impl Default for ActorBlockPolicy {
 /// One tick's dynamic obstacle set (bevy space: xz horizontal, y up).
 #[derive(Resource, Default)]
 pub struct ObstacleSet {
-    /// Enabled RID boxes and fallback leaves, in Bevy space.
+    /// Enabled RID boxes, fallback leaves and placed furniture boxes, in Bevy
+    /// space.
     pub doors: Vec<DoorObstacle>,
     /// Mobs that body-block this tick: circle-vs-circle in xz.
     pub mobs: Vec<MobObstacle>,
@@ -143,6 +159,7 @@ pub struct ObstacleSet {
 }
 
 /// An enabled door's solid geometry.
+#[derive(Clone)]
 pub struct DoorObstacle {
     /// World-space triangles through the authored (closed) pose, each with its
     /// winding-derived face normal (world space, bevy up).
@@ -256,6 +273,10 @@ fn drawn_mesh_in(
 /// A leaf that is neither a door-routine group nor a platform is MZB-only:
 /// the zone collision mesh owns it, not this set.
 ///
+/// Furniture: a placed Mog House furnishing's box is solid like a door box.
+/// The reference adds it to the same contact pass (`FFXiMain.dll` 30261102_0
+/// VA 0x1016FF00).
+///
 /// Mobs: body-block rules, in order. Dead entities drop out on the tick they
 /// die, no grace period: the wire 0x0E HPP byte is the server's HP truth
 /// (vendor/server/src/map/packets/entity_update.cpp), so a corpse does not
@@ -268,6 +289,7 @@ pub fn rebuild_obstacles_system(
     doors_res: Res<ZoneDoors>,
     scene: Res<kuluu_render::snapshot::SceneState>,
     meshes: Res<Assets<Mesh>>,
+    furniture_q: Query<(&Transform, &FurnitureCollisionBox)>,
     leaf_q: Query<(&ZoneDoorLeaf, &Children)>,
     mesh_children: Query<&Mesh3d>,
     mob_q: Query<
@@ -294,6 +316,11 @@ pub fn rebuild_obstacles_system(
         .filter(|rect| rid_door_closed(rect, &scene.snapshot.entities))
         .map(rid_obstacle)
         .collect();
+    doors.extend(
+        furniture_q
+            .iter()
+            .map(|(transform, solid)| furniture_obstacle(transform, solid)),
+    );
     for (leaf, kids) in leaf_q.iter() {
         if doors_res
             .collision_rects()
@@ -592,6 +619,31 @@ pub(crate) mod tests {
         let set = app.world().resource::<ObstacleSet>();
         assert_eq!(set.mobs.len(), 1, "only the live mob blocks");
         assert_eq!(set.mobs[0].id, 8);
+    }
+
+    #[test]
+    fn a_placed_furnishing_box_is_solid_until_it_despawns() {
+        let mut app = app_with_mobs(Vec::new());
+        let bed = app
+            .world_mut()
+            .spawn((
+                Transform::from_xyz(-4.8, 0.0, 1.8)
+                    .with_rotation(Quat::from_rotation_x(std::f32::consts::PI)),
+                FurnitureCollisionBox {
+                    min: Vec3::new(-1.2, -1.0, -1.8),
+                    max: Vec3::new(1.2, 0.35, 1.8),
+                },
+            ))
+            .id();
+        app.update();
+        let set = app.world().resource::<ObstacleSet>();
+        assert_eq!(set.doors.len(), 1);
+        assert_eq!(set.doors[0].tris.len(), 12);
+        assert!((set.doors[0].max - Vec3::new(-3.6, 1.0, 3.6)).length() < 1e-5);
+        assert!((set.doors[0].min - Vec3::new(-6.0, -0.35, 0.0)).length() < 1e-5);
+        app.world_mut().despawn(bed);
+        app.update();
+        assert!(app.world().resource::<ObstacleSet>().doors.is_empty());
     }
 
     /// The baseline policy follows the paired reference trials: NPCs and

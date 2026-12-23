@@ -1,0 +1,28 @@
+{
+  "actor": "implement-1462-w88",
+  "beads": ["kuluu-next-f6s0.24.3.2"],
+  "identity": "reference pin 4cb22de1, game 30261102_0, baseline 1280x720; private local server, Southern San d'Oria Mog House 1F and 2F; characters Lobbyrone (reference) and Lobbykone (Kuluu)",
+  "fixture": "Mog Safe: a bed, a wall clock (item 3706), seven placed mannequins (items 256-262, poses 0, 1, 2, 3, 4, 8, 16) on 1F; a bureau, a cupboard, a commode and a second clock on 2F",
+  "frames": "artifacts/implement-1462-w88/",
+  "reference": {
+    "layout_entry": "With furnishings on the floor, Layout opens the view from above with no menu (a3, e0). Escape there returns to the Mog Menu on Layout (a4).",
+    "object_cursor": "The target arrow stands over the selected furnishing, first the bed. An arrow key takes the nearest furnishing in that direction; the view follows it inside a room limit (b1-b11). Enter opens its menu (b12, e2) and Escape returns with the same furnishing selected (b13). The arrow stays drawn over the furnishing on the wall grid (e6, q7).",
+    "item_menu": "The next furnishing menu starts on the row last chosen: after Remove it starts on Remove (f4). Remove returns to the view with no menu (f2).",
+    "upper_floor": "Rearrange of the 2F clock draws small outlines, red on the current slot and blue on free ones, on the side wall (e3-e8). The Mog Safe list on 2F held only the four furnishings that were unplaced or on 2F; the bed and mannequins on 1F were left out (f6).",
+    "mannequin_pose": "No menu row offers a pose. LSB has only the GM command !posemannequin. Pose 8 and pose 16 draw their own stances (c1)."
+  },
+  "cases": [
+    {"case": "w84 close view opening turn, wall outlines, Down from Unequip All", "result": "matched", "frames": "x1-x3, q10, v2"},
+    {"case": "Layout entry, object cursor, arrow steps, camera follow", "result": "matched", "frames": "k2, kb1-kb5 against a3, b1-b5"},
+    {"case": "item menu on a furnishing and the remembered row", "result": "matched", "frames": "q9, s8 against b12, f4"},
+    {"case": "2F view from above", "result": "matched", "frames": "kf1, kf2 against e0, e1"},
+    {"case": "2F wall Rearrange: slot outlines, one step, stored slot", "result": "matched", "frames": "w3, w5 against e3; both clients stored slot 18 from slot 17"},
+    {"case": "2F placement and the Mog Safe list", "result": "matched", "frames": "x21 against f6; the server accepted the placement once the request carried floor byte 1", "note": "Before, Kuluu sent floor byte 0 and the server refused every 2F placement and wall move."},
+    {"case": "all seven mannequin poses", "result": "matched", "frames": "p2 against c1"},
+    {"case": "1F view from above: roof beams", "result": "different", "frames": "kb1-kb5 against b1-b5", "note": "Kuluu draws crossbeams and posts over the floor. The reference does not. 2F matches. Both clients draw the beams in the chase view. The reference world projection near plane read 0.1 in both views, so near clipping is not the rule. Cause unknown."}
+  ],
+  "not_matched": [
+    "The reference camera eases 0.3 per frame toward the selection; Kuluu jumps.",
+    "The reference has further tilted view modes on a key; Kuluu has one view."
+  ]
+}

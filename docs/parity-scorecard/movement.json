@@ -92,11 +92,10 @@
   {
    "family": "movement",
    "scenario": "Placed furniture blocks movement in the Mog House",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.3.4",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; A 1 s: x -3.05 reference vs -4.36 Kuluu",
-   "reason_class": "needs-fix",
-   "reason": "The placed bed stopped the reference character. The same one-second movement in Kuluu continued through its position (x −4.36 versus −3.05).",
+   "evidence": "reference artifacts/parity-survey-20261111 ref-sh50; Kuluu 794f37bc5 artifacts/implement-1462-w68/k6-bed-held.png, k7-pot-near.png",
+   "reason": "Kuluu stops at the placed Simple Bed at x -2.90 and holds there; the reference stopped at x -3.05 (bed face -3.6).",
    "identity": "november"
   },
   {

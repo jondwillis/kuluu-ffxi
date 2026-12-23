@@ -62,9 +62,9 @@ pub const TREASURE_CASKET_EVENT_FIRST: u32 = 1000;
 /// Last Treasure Casket event id.
 pub const TREASURE_CASKET_EVENT_LAST: u32 = 1050;
 
-/// Whether `event_id` is a locked Treasure Casket event, which keeps the
-/// target. The event id carries the acting entity in its high bits and the
-/// script event id in its low 16 bits. After a wrong combination the reference
+/// Whether `event_id` is a locked Treasure Casket event, which takes back the
+/// target that the talk released. The event id carries the acting entity in
+/// its high bits and the script event id in its low 16 bits. After a wrong combination the reference
 /// keeps the target and Enter reopens the casket
 /// (docs/casket-number-input-paired-observations-20261206.json). An unlocked
 /// casket event drops the target: the blue temporary-item event ends with no
@@ -77,7 +77,7 @@ fn is_locked_treasure_casket_event(event_id: u32) -> bool {
 }
 
 /// Drops the target when an event starts, and again when the event of the
-/// targeted NPC ends.
+/// targeted NPC ends. A locked casket's event holds the casket as the target.
 ///
 /// The pinned reference draws no Target box, target cursor or floor ring while
 /// an event runs, and holds no target after it. It dropped the Moogle target
@@ -109,7 +109,9 @@ pub fn clear_event_target_system(
                 if is_locked_treasure_casket_event(event_id) =>
             {
                 *keep_target = true;
-                last_talk.0 = None;
+                if let Some(casket) = last_talk.0.take() {
+                    target.id = Some(casket);
+                }
             }
             kuluu_snapshot::ViewerEvent::CutsceneStarted { .. } => {
                 *keep_target = false;
@@ -215,18 +217,12 @@ mod tests {
         );
     }
 
-    /// The casket target stays through its event, so Enter reopens it.
+    /// The casket is the target again through its event, so Enter reopens it.
     #[test]
-    fn a_treasure_casket_event_keeps_the_target_and_the_lock() {
+    fn a_treasure_casket_event_takes_back_the_target_of_its_talk() {
         const CASKET: u32 = 17_191_481;
         let mut app = event_target_app();
-        app.world_mut().resource_mut::<Target>().id = Some(CASKET);
-        app.world_mut()
-            .resource_mut::<kuluu_render_core::lock_on::LockOn>()
-            .target_id = Some(CASKET);
-        app.world_mut()
-            .resource_mut::<LastTalkTarget>()
-            .remember_for_talk(CASKET);
+        app.insert_resource(LastTalkTarget(Some(CASKET)));
 
         push_event(
             &mut app,
@@ -236,12 +232,6 @@ mod tests {
         );
         app.update();
         assert_eq!(app.world().resource::<Target>().id, Some(CASKET));
-        assert_eq!(
-            app.world()
-                .resource::<kuluu_render_core::lock_on::LockOn>()
-                .target_id,
-            Some(CASKET)
-        );
         assert_eq!(
             *app.world().resource::<LastTalkTarget>(),
             LastTalkTarget(None)

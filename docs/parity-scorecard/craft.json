@@ -55,11 +55,10 @@
   {
    "family": "craft",
    "scenario": "Gathering: hint line item name and target release",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "artifacts/implement-b978-w40/logging-hint-target-kuluu-main50.png; artifacts/implement-b978-w40/logging-hint-ref-and-old-kuluu.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu main50 (implement-b978-w40, 2026-12-23, shared server) against the stored reference frames. Item name now matches: 'Logging is possible here if you have a hatchet.' Still different: the reference clears the target after the hint; Kuluu keeps the Logging Point target box and arrow 3 s later.",
+   "evidence": "artifacts/parity-survey-20261111/sheets/l3_4.png; artifacts/implement-1462/b6/log1_kuluu.png and artifacts/implement-1462/b6/log2_kuluu.png (Kuluu 8282ec95e, trial server, 2026-12-22)",
+   "reason": "Enter on the Logging Point prints the hint with 'a hatchet' and leaves no target, as in the reference.",
    "identity": "november"
   },
   {
@@ -120,8 +119,8 @@
    "scenario": "Mining point effect",
    "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "artifacts/implement-b978-w40/mining-sparkle-kuluu-main50-vs-ref.png",
-   "reason": "Kuluu main50 (implement-b978-w40, 2026-12-23, shared server) against the stored reference frames. Both draw a small blue sparkle with a soft glow at the Zeruhn Mines point; no sheet or disc.",
+   "evidence": "Kuluu 46cbe41e4, 2026-12-22 implement-1462-w53: artifacts/implement-1462-w53/burst-minepoint-sheet.png, artifacts/implement-1462-w53/21-mine_kuluu.png; reference artifacts/parity-survey-20261111/ref-sh23/m2.png",
+   "reason": "Kuluu draws a small blue sparkle with a faint glow at the Zeruhn Mining Point and no pale sheet.",
    "identity": "november"
   },
   {
@@ -172,26 +171,26 @@
    "scenario": "Logging point hint and tool presentation in the earlier trial",
    "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "artifacts/implement-b978-w40/logging-hint-target-kuluu-main50.png; docs/gathering-break-depletion-observations-20261222.json",
+   "evidence": "Kuluu 46cbe41e4, 2026-12-22 implement-1462-w53: artifacts/implement-1462-w53/07-hint_kuluu.png, artifacts/implement-1462-w53/burst-chop2-sheet.png; reference artifacts/parity-survey-20261111/sheets/l3_4.png, artifacts/implement-1462-w16/logging-motion-ref.png",
    "identity": "november",
-   "reason": "Kuluu main50 (implement-b978-w40, 2026-12-23, shared server) against the stored reference frames. Hint reads 'if you have a hatchet.' and no dome is drawn. The hatchet in the hand was paired on 2026-12-22."
+   "reason": "Kuluu draws the point sparkle with no dome, prints 'Logging is possible here if you have a hatchet.' and draws the hatchet in hand during the chop."
   },
   {
    "family": "craft",
    "scenario": "Mining point",
    "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "artifacts/implement-b978-w40/mining-sparkle-kuluu-main50-vs-ref.png; kuluu-next-7m8.13.2",
+   "evidence": "Kuluu 46cbe41e4, 2026-12-22 implement-1462-w53: artifacts/implement-1462-w53/burst-minepoint-sheet.png, artifacts/implement-1462-w53/burst-mine-sheet.png, artifacts/implement-1462-w53/22-mined_kuluu.png; reference artifacts/parity-survey-20261111/sheets/p4_7.png",
    "identity": "november",
-   "reason": "Kuluu main50 (implement-b978-w40, 2026-12-23, shared server) against the stored reference frames. The disc is gone: both draw a small blue sparkle. /item with a gathering tool on the point NPC is now accepted (checked on the East Ronfaure Logging Point: the server ran the trade and replied with the inventory-full line)."
+   "reason": "Kuluu draws a small blue sparkle with no disc, and /item \"Pickaxe\" <t> on the Mining Point is accepted: the pickaxe swing plays and the ore line prints."
   },
   {
    "family": "craft",
    "scenario": "Harvesting point hint and effect",
    "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "artifacts/implement-b978-w40/harvesting-kuluu-main50-vs-ref.png",
-   "reason": "Kuluu main50 (implement-b978-w40, 2026-12-23, shared server) against the stored reference frames. Both print 'Harvesting is possible here if you have a sickle.' and draw a small green sparkle; no dome.",
+   "evidence": "Kuluu 46cbe41e4, 2026-12-22 implement-1462-w53: artifacts/implement-1462-w53/26-harvest-hint_kuluu.png, artifacts/implement-1462-w53/burst-harvest2-sheet.png; reference artifacts/parity-survey-61fc/w4/pairs/hv2.png",
+   "reason": "Kuluu prints 'Harvesting is possible here if you have a sickle.' and draws a green sparkle with no dome (Giddeus, the zone of the reference frames).",
    "identity": "november"
   },
   {
@@ -349,12 +348,11 @@
   {
    "family": "craft",
    "scenario": "Forced Escutcheon assignment replay names West Ronfaure",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.7",
-   "evidence": "docs/escutcheon-proximity-observations-20261122.json",
+   "evidence": "docs/escutcheon-proximity-observations-20261122.json; artifacts/implement-1462/b5/cs2_kuluu.png and cs3_kuluu.png (Kuluu bae5dd50b, --timing, Lobbykone, trial server, 2026-12-22)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "For the same replay event, the reference fills the destination with West Ronfaure. Kuluu leaves the area blank in the delivery assignment."
+   "reason": "The same !cs 3581 replay names West Ronfaure in the delivery line, as the reference does, and the event ends after the choice."
   },
   {
    "family": "craft",
@@ -651,7 +649,7 @@
    "bead": "kuluu-next-f6s0.29.7",
    "evidence": "Paired 2026-12-03 (survey-f8a8-w77), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu at 764c2b94 --menu-profile baseline, game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w77-20261202.json; artifacts/survey-f8a8-w77/w6r_*.png (reference), kul_events.jsonl.",
    "reason_class": "needs-fix",
-   "reason": "Both clients start event 3581 from Talk and show the same four lines. The reference ends the delivery line with 'Diadonour at the watch tower in West Ronfaure.'. Kuluu prints 'in .' with the zone name missing, as in the existing replay row. Owner f6s0.29.7.",
+   "reason": "The reference ends the delivery line with 'Diadonour at the watch tower in West Ronfaure.'. Kuluu printed 'in .' on 764c2b94. On bae5dd50b the forced replay of the same event names the zone; the natural Talk start is not rechecked (needs the synthetic order fixture).",
    "identity": "november"
   },
   {

@@ -37,6 +37,7 @@ pub mod pol_inhouse;
 pub mod reactor;
 pub mod scene;
 pub mod search_client;
+pub mod search_record;
 pub mod server_message;
 pub mod session;
 pub mod state;

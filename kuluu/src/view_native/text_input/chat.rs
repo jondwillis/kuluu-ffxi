@@ -743,6 +743,7 @@ mod plugin_tests {
                 is_party_leader: false,
                 is_alliance_leader: false,
                 party_no: 0,
+                is_level_sync: false,
                 in_mog_house: false,
             }];
         }
@@ -788,6 +789,56 @@ mod plugin_tests {
                 MessageResource::Errors,
                 error_message::WHILE_UNCONSCIOUS
             ))
+        );
+    }
+
+    #[test]
+    fn a_typed_spell_is_refused_in_the_mog_house_and_cast_outside() {
+        use crate::test_support::SELF_ID;
+        let (mut app, mut rx) = app(true);
+        app.insert_resource(crate::view_native::slash_commands::all_plugin_commands());
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.self_char_id = Some(SELF_ID);
+            scene.snapshot.entities = vec![super::super::sub_target_pick_tests::ent(
+                SELF_ID,
+                kuluu_snapshot::EntityKind::Pc,
+                0.0,
+            )];
+            scene.snapshot.myroom = Some(kuluu_snapshot::MyRoom {
+                model: 257,
+                sub_map: 0,
+            });
+        }
+        for line in ["/magic \"Cure\" <me>", "/magic \"Cure\""] {
+            submit_line(&mut app, line);
+            assert_eq!(
+                emitted_feedback(&mut app),
+                [CommandFeedback::game_message(
+                    MessageResource::Errors,
+                    error_message::CANNOT_USE_HERE
+                )],
+                "{line}"
+            );
+            assert!(matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+        }
+        assert!(sent(&mut rx).is_empty());
+
+        app.world_mut().resource_mut::<SceneState>().snapshot.myroom = None;
+        submit_line(&mut app, "/magic \"Cure\" <me>");
+        let commands = sent(&mut rx);
+        assert!(
+            matches!(
+                commands.as_slice(),
+                [AgentCommand::Action {
+                    kind: kuluu_session::state::ActionKind::CastMagic { .. },
+                    ..
+                }]
+            ),
+            "{commands:?}"
         );
     }
 
@@ -912,6 +963,7 @@ mod plugin_tests {
             is_party_leader: false,
             is_alliance_leader: false,
             party_no: 0,
+            is_level_sync: false,
             in_mog_house: false,
         };
         app.world_mut().resource_mut::<SceneState>().snapshot.party = vec![member(3), member(4)];

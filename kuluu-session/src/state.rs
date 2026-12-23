@@ -647,6 +647,12 @@ pub struct SessionState {
     /// item keeps its entry; a different item or an emptied slot drops it.
     #[serde(default)]
     pub furnishings: Vec<kuluu_snapshot::FurnishingPlacement>,
+    /// The s2c 0x026 look words by container and slot, kept apart from
+    /// [`Self::furnishings`] because either packet can come first. A zone change
+    /// keeps them: the server sends the looks of the room entered before its
+    /// s2c 0x00A (vendor/server/src/map/packets/c2s/0x00a_login.cpp).
+    #[serde(default)]
+    pub mannequin_looks: Vec<(u8, u8, [u16; 9])>,
 
     /// Standard augments, one per augmented container slot, in container and
     /// slot order. Only s2c 0x020 carries extdata, so a later 0x01F for the
@@ -687,11 +693,18 @@ pub struct SessionState {
     #[serde(default)]
     pub shop: Option<ShopState>,
 
+    /// The ribbon: the effect ids of s2c 0x037 in slot order, without the empty
+    /// slots. See [`status_ribbon`].
     #[serde(default)]
     pub status_icons: Vec<u16>,
 
     #[serde(default)]
     pub status_icon_expiries: Vec<u32>,
+
+    /// The effect id and absolute Unix expiry of each s2c 0x063 type 9 slot, in
+    /// packet order. Expiry 0 marks an effect without a timer.
+    #[serde(default)]
+    pub status_timer_slots: Vec<(u16, u32)>,
 
     #[serde(default)]
     pub ability_recasts: Vec<(u16, u32)>,
@@ -1887,6 +1900,10 @@ pub enum CutsceneCue {
     /// 0x30: keep the screen colour after the event ends, until the next event
     /// start, a zone change or session loss.
     PresentationKeep,
+    /// 0xD9: raise the sound-effect concurrency limit, or restore it.
+    SoundEffectLimit {
+        raised: bool,
+    },
 }
 
 /// Number of music slots [`AgentEvent::MusicVolumeChanged::slot`] can name
@@ -2068,6 +2085,12 @@ pub enum InventoryUpdate {
         index: u8,
         item_no: u16,
         placement: Option<kuluu_snapshot::FurnishingPlacement>,
+    },
+
+    /// The look of the mannequin in this slot, from s2c 0x026.
+    MannequinLook {
+        index: u8,
+        words: [u16; 9],
     },
 
     /// Equipment detail fields from an authoritative ITEM_ATTR for this slot.
@@ -2356,11 +2379,34 @@ pub struct PartyMember {
     #[serde(default)]
     pub party_no: u8,
 
+    /// The member is the Level Sync designee (`GAttr.LevelSyncFlg` of 0x0DD).
+    #[serde(default)]
+    pub is_level_sync: bool,
+
     #[serde(default)]
     pub in_mog_house: bool,
 }
 
 const CHAT_HISTORY_CAP: usize = 256;
+
+/// The ribbon icons and expiries. The ids come from the s2c 0x037 slots, and a
+/// timer shows only when 0x063 type 9 has the same id in the same slot. The
+/// server packs an id of 768 or more as id - 256 in 0x037, so its icon has no
+/// timer (docs/status-ribbon-icon-source-implement-1462-w49-20261222.json).
+fn status_ribbon(effects: &[Option<u16>; 32], timers: &[(u16, u32)]) -> (Vec<u16>, Vec<u32>) {
+    effects
+        .iter()
+        .enumerate()
+        .filter_map(|(slot, effect)| {
+            let id = effect.filter(|&id| id != 0)?;
+            let expiry = timers
+                .get(slot)
+                .filter(|&&(timer_id, _)| timer_id == id)
+                .map_or(0, |&(_, expiry)| expiry);
+            Some((id, expiry))
+        })
+        .unzip()
+}
 
 impl SessionState {
     /// Keeps [`Self::furnishings`] in step with the container slots.
@@ -2372,6 +2418,11 @@ impl SessionState {
             InventoryUpdate::Capacities { .. }
             | InventoryUpdate::EquipmentDetailChanged { .. }
             | InventoryUpdate::MazeTabulaChanged { .. } => {}
+            InventoryUpdate::MannequinLook { index, words } => {
+                self.mannequin_looks
+                    .retain(|&(c, s, _)| (c, s) != (container, *index));
+                self.mannequin_looks.push((container, *index, *words));
+            }
             InventoryUpdate::SlotChanged { slot } => {
                 let kept = slot.quantity != 0;
                 self.furnishings
@@ -2605,10 +2656,17 @@ impl SessionState {
 
     /// NPC dialogue, vendor stock, and the owned pet's target index belong to
     /// one map connection; a zone change or disconnect ends them. The pet
-    /// returns with the next authoritative owner sync.
+    /// returns with the next authoritative owner sync. Placed furnishings end
+    /// with it too.
     fn clear_zone_scoped_interactions(&mut self) -> bool {
+        // The server sends the safes again at every zone-in, and a Mog House
+        // visitor gets only the host's placed items, in other slots. Placements
+        // kept from the zone left would mix the two rooms (LSB charutils
+        // SendInventory).
+        let furnished = !std::mem::take(&mut self.furnishings).is_empty();
         let trade = &self.player_trade;
-        let changed = self.dialog.is_some()
+        let changed = furnished
+            || self.dialog.is_some()
             || self.fish_ranking.is_some()
             || self.chocobet.is_some()
             || self.player_search != PlayerSearch::Idle
@@ -2713,6 +2771,19 @@ impl SessionState {
         }
         self.refresh_roe_ready();
         self.roe != before
+    }
+
+    /// Rebuild the ribbon after either status packet. Without a CHAR_STATUS
+    /// receipt in this zone the last ribbon stays.
+    fn refresh_status_icons(&mut self) -> bool {
+        let Some(effects) = &self.received_self_status_effects else {
+            return false;
+        };
+        let (icons, expiries) = status_ribbon(effects, &self.status_timer_slots);
+        let changed = self.status_icons != icons || self.status_icon_expiries != expiries;
+        self.status_icons = icons;
+        self.status_icon_expiries = expiries;
+        changed
     }
 
     fn clear_spell_recasts(&mut self) -> bool {
@@ -2843,6 +2914,7 @@ impl SessionState {
             | AgentEvent::OwnPetSynced { .. }
             | AgentEvent::NameExtractionMiss { .. } => self.apply_entity_event(event),
             AgentEvent::EntityPatched { .. }
+            | AgentEvent::ActorLevelSyncUpdated { .. }
             | AgentEvent::PositionChanged { .. }
             | AgentEvent::SelfDrawnPositionChanged { .. }
             | AgentEvent::ForcedMove { .. }
@@ -2886,7 +2958,7 @@ impl SessionState {
             | AgentEvent::RoeCurrenciesReceived { .. }
             | AgentEvent::RoeCompletedPageReceived { .. }
             | AgentEvent::CurrenciesUpdated { .. }
-            | AgentEvent::StatusIconsUpdated { .. }
+            | AgentEvent::StatusTimerSlotsReceived { .. }
             | AgentEvent::AbilityRecastsUpdated { .. }
             | AgentEvent::JobInfoUpdated { .. }
             | AgentEvent::MonstrosityRecordReceived { .. }
@@ -3197,6 +3269,12 @@ pub enum AgentEvent {
         id: u32,
     },
 
+    /// The Level Sync icon bit of an actor's s2c 0x067 type-2 record.
+    ActorLevelSyncUpdated {
+        id: u32,
+        level_sync: bool,
+    },
+
     /// 0x068 PetSync is sent to the pet's owner only, so every one we receive
     /// describes our own pet: `Some` is the up variant carrying the pet's
     /// targid, name and vitals, `None` the despawn shape. The server redirects
@@ -3402,10 +3480,9 @@ pub enum AgentEvent {
         item_no: u16,
     },
 
-    StatusIconsUpdated {
-        icons: Vec<u16>,
-        #[serde(default)]
-        expiries: Vec<u32>,
+    /// Every s2c 0x063 type 9 slot, as [`SessionState::status_timer_slots`] holds it.
+    StatusTimerSlotsReceived {
+        slots: Vec<(u16, u32)>,
     },
 
     AbilityRecastsUpdated {
@@ -4398,6 +4475,14 @@ pub enum AgentCommand {
     /// The identity and horizontal coordinates identify the position whose
     /// height was diagnosed; the session applies `z` only while they still
     /// match.
+    /// The place the host's collision left the local player during a scripted
+    /// event walk. `blocked` says a wall or obstacle shortened the step.
+    EventWalkResolved {
+        x: f32,
+        y: f32,
+        z: f32,
+        blocked: bool,
+    },
     GroundCorrection {
         #[serde(default)]
         zone_id: u16,
@@ -4524,6 +4609,14 @@ pub enum AgentCommand {
         column: i8,
         row: i8,
         rotation: i8,
+    },
+
+    /// Enter in the Mog House Layout view with no menu, on the furnishing
+    /// under the viewer's object cursor. The session opens that furnishing's
+    /// menu.
+    SelectFurniture {
+        container: u8,
+        slot: u8,
     },
 
     /// Answer a GM tell prompt. The session builds the reply tell to `sender`.
@@ -4954,6 +5047,28 @@ pub enum AgentCommand {
         name: String,
     },
 
+    /// '/acmd leader <name>' (c2s 0x077, alliance kind).
+    AllianceLeader {
+        name: String,
+    },
+
+    /// '/acmd kick <name>' (c2s 0x071, alliance kind).
+    AllianceKick {
+        name: String,
+    },
+
+    /// '/acmd leave' (c2s 0x06F, alliance kind).
+    AllianceLeave,
+
+    /// Party Leader > Alliance > Dissolve (c2s 0x070, alliance kind).
+    AllianceBreakup,
+
+    /// Level Sync the party to the named member, or remove the sync (c2s 0x077).
+    PartyLevelSync {
+        name: String,
+        on: bool,
+    },
+
     /// Pass party leadership to a member (c2s 0x077). The name goes to the
     /// server as typed.
     PartyLeader {
@@ -5310,6 +5425,7 @@ impl AgentCommand {
         let fields: &[(&'static str, f32)] = match self {
             AgentCommand::Move { x, y, z, .. }
             | AgentCommand::GroundCorrection { x, y, z, .. }
+            | AgentCommand::EventWalkResolved { x, y, z, .. }
             | AgentCommand::PathTo { x, y, z, .. } => &[("x", *x), ("y", *y), ("z", *z)],
             AgentCommand::Follow { distance, .. } => &[("distance", *distance)],
             AgentCommand::Action {

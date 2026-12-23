@@ -457,19 +457,40 @@ fn place_target_cursor(
         .as_deref()
         .and_then(|t| t.self_id())
         .and_then(position);
-    // The reference Mog House Layout view drew no target cursor
-    // (docs/mog-layout-reference-observations-20261216.json).
-    let layout = layout.as_deref().is_some_and(|layout| layout.active);
-    let subject = cursor_subject(mode.as_deref(), &target, |id| {
-        Some(self_pos?.distance(position(id)?))
-    })
-    .filter(|_| !layout);
-    let beside = beside_subject(mode.as_deref(), &target);
+    // In the Mog House Layout view the cursor marks a furnishing, not the target.
+    let view = layout.as_deref().filter(|view| view.active);
+    let layout = view.is_some();
+    let marker = view.and_then(|view| view.cursor_mark);
+    let subject = if layout {
+        marker.map(|_| (0, LinearRgba::WHITE))
+    } else {
+        cursor_subject(mode.as_deref(), &target, |id| {
+            Some(self_pos?.distance(position(id)?))
+        })
+    };
+    let beside = beside_subject(mode.as_deref(), &target).filter(|_| !layout);
     let viewport_to_window = settings.map_or(1.0, |s| 1.0 / s.render_scale());
     let lettering = lettering.as_deref().copied().unwrap_or_default();
-    let tip_of = |subject: Option<(u32, LinearRgba)>| {
+    // A ground-target spell's arrow leaves the actor for the point once a move
+    // key set one (docs/area-cursor-paired-observations-20261222.json).
+    let ground = match mode.as_deref() {
+        Some(kuluu_render_ui::input_mode::InputMode::SubTarget(st)) => {
+            kuluu_render_ui::input_mode::GroundPoint::of(st)
+                .map(|p| kuluu_render_core::coords::ffxi_to_bevy(p.at))
+        }
+        _ => None,
+    }
+    .filter(|_| !layout)
+    .or(marker);
+    let tip_of = |role: CursorRole, subject: Option<(u32, LinearRgba)>| {
         let (id, _) = subject?;
         let (camera, cam_t) = cameras.single().ok()?;
+        if let Some(point) = ground.filter(|_| role == CursorRole::Subject) {
+            return camera
+                .world_to_viewport(&GlobalTransform::from(*cam_t), point)
+                .ok()
+                .map(|screen| screen * viewport_to_window);
+        }
         let anchor = actors.iter().find(|(_, w, ..)| w.id == id).and_then(
             |(t, _, locator, visual, mounted)| {
                 let placement = visual.map_or(*t, |position| position.transform(t));
@@ -485,7 +506,7 @@ fn place_target_cursor(
             CursorRole::Subject => subject,
             CursorRole::Beside => beside,
         };
-        let (Some(tip), Some((_, tint))) = (tip_of(subject), subject) else {
+        let (Some(tip), Some((_, tint))) = (tip_of(role, subject), subject) else {
             shown.set_if_neq(Visibility::Hidden);
             continue;
         };

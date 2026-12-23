@@ -1,0 +1,41 @@
+{
+  "bead": "kuluu-next-yxn4.50",
+  "date": "2026-12-23",
+  "setup": {
+    "reference": "xi-on-anything pinned baseline, --timing, local synthetic provider",
+    "kuluu": "Kuluu 6e470d44b, --timing",
+    "scene": "zone 248 Selbina, NPC Chenon, event 10006, contest status 4 (presenting), 15 entries"
+  },
+  "reference_window": {
+    "placement": "list window at the upper left, about a quarter of the frame wide",
+    "arrow_keys": "Down moves a list cursor; the window stays open",
+    "confirm": "Enter leaves the window open",
+    "cancel": "Escape closes the window; the event continues with 'These are the most recent results.'",
+    "columns_seen": "number, fishing rank title, name, bracketed number",
+    "columns_caveat": "Rows past the second show string bytes as numbers, so the column sources are not established. The row layout of the synthetic provider packet against the reference list is an open check.",
+    "frames": [
+      "artifacts/implement-1462-w83/chenon_board_ref.png",
+      "artifacts/implement-1462-w83/chenon_board_after_down_ref.png",
+      "artifacts/implement-1462-w83/chenon_board_after_enter_ref.png",
+      "artifacts/implement-1462-w83/chenon_board_after_escape_ref.png",
+      "artifacts/implement-1462-w83/chenon_board_0x04d_ref.json"
+    ]
+  },
+  "kuluu_before_fix": {
+    "result": "View ranking board, Yes: the event was cancelled with 'stalled at 0x02 (offset 1471, unsupported opcode)'",
+    "cause": "Offsets 1471-1486 loop on 0x02 and 0xB3 case 9 while the window is active. Kuluu did not yield on the 0xB3 window cases, so the loop used the whole opcode budget.",
+    "frame": "artifacts/implement-1462-w83/chenon_board_kuluu.png"
+  },
+  "other_branches_on_kuluu_batch17": {
+    "award_history": "Same lines as the reference frames of kuluu-next-4y3c; Receive award granted the item and gil of the private server's share data",
+    "confirm_entry": "With an entry: 'You currently have an entry worth 176 points registered.' Without one: 'You currently have no entries registered for Fish Ranking.'",
+    "withdraw_entry": "'Withdraw this entry?' Yes: 'Your entry has been withdrawn.'; the server entry was removed",
+    "registration": "Examination lines, 500 gil fee, register query, registration lines, 500 gil taken, entry stored; a second trade asked to overwrite",
+    "shared_difference": "The reference indents the continuation lines of a 'Chenon :' event line. Kuluu prints them flush left."
+  },
+  "kuluu_after_fix": {
+    "result": "View ranking board opens the list, the event does not stall, and Escape prints 'These are the most recent results.'. A first build left the list drawn after Escape; the cancel press now also removes the view (unit test).",
+    "open_difference": "The Kuluu rows show unreadable names and large numbers. The reference rows are also not readable past the second. The server packet puts 4 bytes after totalEntries; Kuluu reads the own entry at body offset 24 and the rows at 60, the server writes them at 28 and 64. The reference row layout must be established before either offset changes.",
+    "frame": "artifacts/implement-1462-w83/chenon_board_fixed_kuluu.png"
+  }
+}

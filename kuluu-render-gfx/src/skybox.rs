@@ -420,6 +420,51 @@ mod sky_blend_space_tests {
         assert!((out - gamma_mix).abs() < (linear_mix - gamma_mix).abs() / 4.0);
     }
 
+    // sky_backdrop.wesl `sky_layer_subtract` for one grey channel, blended over `dst`.
+    fn subtracted(behind_g: f32, taken_g: f32, dst: f32) -> f32 {
+        let left = decode((behind_g - taken_g).max(0.0));
+        let lifted = behind_g + 0.4;
+        let keep = ((decode((lifted - taken_g).max(0.0)) - left)
+            / (decode(lifted) - decode(behind_g)))
+        .clamp(0.0, 1.0);
+        left - keep * decode(behind_g) + keep * dst
+    }
+
+    #[test]
+    fn a_subtracting_sheet_takes_its_gamma_value_from_the_dome() {
+        for (dome, taken) in [(0.12, 0.05), (0.5, 0.05), (0.03, 0.05)] {
+            let out = subtracted(dome, taken, decode(dome));
+            assert!((out - decode((dome - taken).max(0.0))).abs() < 1e-6);
+        }
+    }
+
+    // A star drawn before the sheet loses about as much as in the reference's gamma frame.
+    #[test]
+    fn a_star_behind_a_subtracting_sheet_dims_in_gamma() {
+        let (dome, taken) = (0.12, 0.05);
+        for star in [0.2, 0.35, 0.52, 0.7] {
+            let out = subtracted(dome, taken, decode(star));
+            let expected = decode(star - taken);
+            assert!(out < decode(star));
+            assert!(
+                (out - expected).abs() < (decode(star) - expected) * 0.5,
+                "{star}: {out} vs {expected}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_shader_forms_the_premultiplied_gamma_difference() {
+        let src = include_str!("sky_backdrop.wesl");
+        for line in [
+            "const SUBTRACT_LIFT: f32 = 0.4;",
+            "let left = decode(max(behind - taken, vec3<f32>(0.0)));",
+            "return vec4<f32>(left - keep * decode(behind), 1.0 - keep);",
+        ] {
+            assert!(src.contains(line), "sky_backdrop.wesl lost `{line}`");
+        }
+    }
+
     #[test]
     fn the_shader_forms_the_premultiplied_gamma_mix() {
         let src = include_str!("sky_backdrop.wesl");

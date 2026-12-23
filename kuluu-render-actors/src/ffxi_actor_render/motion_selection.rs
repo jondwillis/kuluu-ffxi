@@ -647,7 +647,9 @@ pub(super) fn select_motion(
     );
     // The reference keeps the id of its last successful base pick and plays a new pick over
     // whatever holds the layers. A routine's Motion stage leaves that id unchanged
-    // (docs/turn-routine-base-pick-20261221.json).
+    // (docs/turn-routine-base-pick-20261221.json). No base pick is played while the actor is
+    // animation-locked, so the last played id stays and the change is seen when the lock lapses
+    // (docs/race-standing-swing-release-implement-1462-w65-20261222.json).
     let stance_sets = ClipSets {
         animations,
         battle_clips,
@@ -669,9 +671,10 @@ pub(super) fn select_motion(
             .iter()
             .any(|a| is_usable_clip(a))
     });
-    if let Some(pick) = pick {
+    if let Some(pick) = pick.filter(|_| !animation_locked) {
         let changed = base_pick.replace(pick).is_some_and(|last| last != pick);
-        if changed && action.as_ref().is_some_and(|a| a.yields_to_pick) {
+        // A dying actor keeps its swing: the death that waits for it decides what follows.
+        if changed && !inputs.dead && action.as_ref().is_some_and(|a| a.yields_to_pick) {
             *action = None;
             action_clips.clear();
             action_id = None;

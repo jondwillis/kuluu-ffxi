@@ -387,37 +387,30 @@ fn observed_slot_tag(slot_mask: u32) -> Option<&'static str> {
     }
 }
 
+/// The race line, one entry per mask. The words are the 14 race strings of the client table
+/// ROM/97/40.DAT, and every equipment mask in the item DATs is one of them.
 fn format_races(races_mask: u16) -> String {
     // The item DAT races field is 1-indexed by race id (bit 0 = race None):
     // Hume M/F = bits 1/2, Elvaan M/F = 3/4, Taru M/F = 5/6, Mithra = 7, Galka = 8.
     // Checked against the DAT of an identified retail-2026 install: Mithran Gaiters = 0x0080 (bit 7), Galkan Sandals =
     // 0x0100 (bit 8). "All races" is 0x01FE (bits 1..=8), not 0.
-    const ALL_RACE_BITS: u16 = 0x01FE;
-    if races_mask == 0 || races_mask & ALL_RACE_BITS == ALL_RACE_BITS {
-        return ALL_RACES.to_string();
+    match races_mask {
+        0x012A => "All \u{2642}",
+        0x00D4 => "All \u{2640}",
+        0x0006 => "H",
+        0x0002 => "H\u{2642}",
+        0x0004 => "H\u{2640}",
+        0x0018 => "E",
+        0x0008 => "E\u{2642}",
+        0x0010 => "E\u{2640}",
+        0x0060 => "T",
+        0x0020 => "T\u{2642}",
+        0x0040 => "T\u{2640}",
+        0x0080 => "M",
+        0x0100 => "G",
+        _ => ALL_RACES,
     }
-    // Hume male gear. Other single-race marks are unobserved.
-    if races_mask == 0x0002 {
-        return "H\u{2642}".to_string();
-    }
-
-    const RACES: &[(u16, &str)] = &[
-        (0x0006, "Hume"),
-        (0x0018, "Elvaan"),
-        (0x0060, "Tarutaru"),
-        (0x0080, "Mithra"),
-        (0x0100, "Galka"),
-    ];
-    let parts: Vec<&str> = RACES
-        .iter()
-        .filter(|(mask, _)| races_mask & mask != 0)
-        .map(|(_, name)| *name)
-        .collect();
-    if parts.is_empty() {
-        ALL_RACES.to_string()
-    } else {
-        parts.join("/")
-    }
+    .to_string()
 }
 
 /// Defaults to Manual: the baseline reference (Config Inventory Sort OFF) lists
@@ -1529,9 +1522,12 @@ mod tests {
             "all 8 race bits set; 1-indexed race ids: Hume M = bit 1, Mithra = bit 7, Galka = bit 8"
         );
         assert_eq!(format_races(0x0002), "H\u{2642}");
-        assert_eq!(format_races(0x0006), "Hume");
-        assert_eq!(format_races(0x0080), "Mithra"); // Mithran Gaiters, not Galka
-        assert_eq!(format_races(0x0100), "Galka");
+        assert_eq!(format_races(0x00D4), "All \u{2640}");
+        assert_eq!(format_races(0x012A), "All \u{2642}");
+        assert_eq!(format_races(0x0006), "H");
+        assert_eq!(format_races(0x0040), "T\u{2640}");
+        assert_eq!(format_races(0x0080), "M"); // Mithran Gaiters, not Galka
+        assert_eq!(format_races(0x0100), "G");
     }
 
     #[test]

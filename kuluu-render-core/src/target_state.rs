@@ -4,6 +4,8 @@ use std::collections::HashMap;
 
 use bevy::prelude::*;
 
+use crate::lock_on::LockOn;
+
 #[derive(Resource, Default)]
 pub struct Target {
     pub id: Option<u32>,
@@ -16,9 +18,13 @@ pub struct Target {
 pub struct LastTalkTarget(pub Option<u32>);
 
 impl LastTalkTarget {
-    /// Remembers the NPC of a sent talk. Its event start releases the target.
-    pub fn remember_for_talk(&mut self, npc: u32) {
+    /// Releases the target for a talk to `npc` and remembers it. A reply that
+    /// starts no event, such as a gathering point's hint, also leaves no
+    /// target (artifacts/parity-survey-20261111/sheets/l3_4.png).
+    pub fn release_for_talk(&mut self, npc: u32, target: &mut Target, lock_on: &mut LockOn) {
         self.0 = Some(npc);
+        target.id = None;
+        lock_on.target_id = None;
     }
 
     /// Takes the remembered NPC while it is still in the scene and targetable.

@@ -20,6 +20,11 @@ use kuluu_render_core::view_camera::OperatorCamera;
 /// hanging lamp box, about 5.5 units above it.
 const EYE_HEIGHT: f32 = 7.3;
 
+/// The second floor's eye height: the reference keeps the eye 9 yalms from
+/// its target there and 7 on the ground floor (`FFXiMain.dll` 30261102_0 VA
+/// 0x101D5650, table 0x1037FC90).
+const UPPER_EYE_HEIGHT: f32 = EYE_HEIGHT + 2.0;
+
 /// How far south of the floor point the eye sits. The reference frames show a
 /// slight tilt: cells near the top of the frame measured smaller than cells
 /// near the bottom, and the lamp box sat north of the rug centre by the
@@ -72,10 +77,15 @@ fn track_layout_view(state: Res<SceneState>, mut view: ResMut<MogLayoutView>) {
 
 /// The pose that looks down at `centre`, an offset from the room's floor
 /// centre, from slightly south of it.
-pub fn layout_camera_pose(centre: Vec3) -> Transform {
+pub fn layout_camera_pose(centre: Vec3, upper_floor: bool) -> Transform {
     let target = ROOM_CENTRE + centre;
+    let height = if upper_floor {
+        UPPER_EYE_HEIGHT
+    } else {
+        EYE_HEIGHT
+    };
     // Bevy south is +Z.
-    let eye = target + Vec3::new(0.0, EYE_HEIGHT, EYE_SOUTH);
+    let eye = target + Vec3::new(0.0, height, EYE_SOUTH);
     Transform::from_translation(eye).looking_at(target, FRAME_UP)
 }
 
@@ -86,7 +96,7 @@ fn place_layout_camera(
     if !view.active {
         return;
     }
-    let pose = layout_camera_pose(view.centre);
+    let pose = layout_camera_pose(view.centre, view.upper_floor);
     for mut transform in &mut cameras {
         transform.translation = pose.translation;
         transform.rotation = pose.rotation;
@@ -179,7 +189,10 @@ mod tests {
         ] {
             show(&mut app, Some(level));
             let pose = app.world().get::<Transform>(camera).unwrap();
-            assert_eq!(pose.translation, layout_camera_pose(Vec3::ZERO).translation);
+            assert_eq!(
+                pose.translation,
+                layout_camera_pose(Vec3::ZERO, false).translation
+            );
             assert!(pose.forward().dot(Vec3::NEG_Y) > 0.999);
             assert!(pose.forward().z < 0.0, "the eye looks slightly north");
             assert!((fov(&app) - LAYOUT_FOV_DEG.to_radians()).abs() < 1e-6);

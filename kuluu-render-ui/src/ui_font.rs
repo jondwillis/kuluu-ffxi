@@ -338,6 +338,7 @@ fn needs_folding(ch: char) -> bool {
         || ch == CLOSE_LENTICULAR
         || punctuation_fallback(ch).is_some()
         || ElementIcon::from_char(ch).is_some()
+        || ffxi_proto::autotranslate::shown_bracket(ch).is_some()
 }
 
 fn push_folded(out: &mut String, ch: char) {
@@ -410,16 +411,14 @@ pub fn drawable_runs(text: &str) -> Vec<TextRun> {
 }
 
 /// `text` as one drawable string, for a consumer that draws it in a single
-/// colour. Each element icon becomes its untinted [`ElementIcon::cell`].
+/// colour. Each element icon becomes its untinted [`ElementIcon::cell`], and
+/// each auto-translate marker its bracket.
 pub fn drawable_text(text: &str) -> std::borrow::Cow<'_, str> {
     if !text.chars().any(needs_folding) {
         return text.into();
     }
-    drawable_runs(text)
-        .iter()
-        .map(TextRun::drawn)
-        .collect::<String>()
-        .into()
+    let drawn: String = drawable_runs(text).iter().map(TextRun::drawn).collect();
+    ffxi_proto::autotranslate::readable(&drawn).into()
 }
 
 /// `text` split at its element icons, whether it still carries the decoded
@@ -574,6 +573,9 @@ mod tests {
             "Teleport where? (Southern San d'Oria)"
         );
         assert_eq!(drawable_text("a\u{FF09}b"), "a) b");
+        let ranges = drawable_text("MP+15\u{FF5E}30 INT+2\u{FF5E}5");
+        assert_eq!(ranges, "MP+15~30 INT+2~5");
+        assert!(ranges.chars().all(|ch| font.glyph_id(ch).0 != 0));
         assert!(matches!(
             drawable_text("plain"),
             std::borrow::Cow::Borrowed("plain")

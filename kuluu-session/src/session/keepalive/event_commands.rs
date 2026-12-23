@@ -76,6 +76,11 @@ impl Keepalive<'_> {
                     let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
                 }
             }
+            AgentCommand::SelectFurniture { container, slot } => {
+                if let Some(dialog) = self.local_menu.select_placed(container, slot) {
+                    let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
+                }
+            }
             // A client-local menu is not an event, so the press has no reader.
             AgentCommand::EventCancelInput => {
                 if !self.local_menu.active() {
@@ -487,6 +492,13 @@ impl Keepalive<'_> {
                     .event_tx
                     .send(AgentEvent::EventDialog { dialog: frame });
             }
+            crate::local_menu::Advance::Dress { dress, frame } => {
+                let payload = build_subpacket_mannequin_dress(self.sub_seq, dress);
+                self.send_layout_request(&payload).await;
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::EventDialog { dialog: frame });
+            }
             crate::local_menu::Advance::LayoutRemoved { removed, frame } => {
                 for placed in removed {
                     let payload = build_subpacket_layout_remove(
@@ -651,21 +663,10 @@ impl Keepalive<'_> {
 
     /// Prints the step's Moogle lines, sends its request and shows its frame.
     async fn gardening_step(&mut self, step: crate::local_menu::GardeningStep) {
-        for text in step.lines {
-            let _ = self.event_tx.send(AgentEvent::ChatLine {
-                line: ChatLine {
-                    spans: Vec::new(),
-                    channel: ChatChannel::GameMessage {
-                        log_mode: Some(LAYOUT_LINE_LOG_MODE),
-                    },
-                    sender: String::new(),
-                    text: text.into(),
-                    server_ts: 0,
-                    relation: None,
-                    result: None,
-                    battle: None,
-                },
-            });
+        for line in step.lines {
+            if let Some(line) = self.ctx.sysmes_resolver.moogle_line(line) {
+                let _ = self.event_tx.send(AgentEvent::ChatLine { line });
+            }
         }
         if let Some(request) = step.request {
             let payload = build_subpacket_gardening(self.sub_seq, request);

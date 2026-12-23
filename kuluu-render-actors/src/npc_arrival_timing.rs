@@ -559,6 +559,39 @@ mod tests {
     }
 
     #[test]
+    fn a_held_facing_still_turns_and_catches_up_at_the_release() {
+        let mut app = app(true);
+        let mut entity = npc();
+        publish(&mut app, &entity, 0.0);
+        for _ in 0..5 {
+            publish(&mut app, &entity, 2.0);
+        }
+        app.world_mut()
+            .resource_mut::<EntityPrediction>()
+            .by_id
+            .get_mut(&1)
+            .unwrap()
+            .orientation_hold_frames = 6.0;
+        entity.heading = 40;
+        entity.pos.x += 0.3;
+        entity.position_update = Some(PositionUpdate {
+            counter: 0,
+            previous_counter: Some(0),
+            revision: 2,
+            keeps_server_height: false,
+        });
+        publish(&mut app, &entity, 2.0);
+        let mut prediction = app.world_mut().resource_mut::<EntityPrediction>();
+        assert_eq!(prediction.take_turn_at_rest(1), Some((0, 40)));
+        assert_eq!(prediction.by_id[&1].target_heading, 0, "the drawn facing");
+        for _ in 0..5 {
+            publish(&mut app, &entity, 2.0);
+        }
+        let sample = &app.world().resource::<EntityPrediction>().by_id[&1];
+        assert_eq!(sample.target_heading, 40, "no further packet is needed");
+    }
+
+    #[test]
     fn logical_arrival_clock_is_independent_of_render_frequency() {
         for fps in [30, 60, 120] {
             let mut app = app(true);

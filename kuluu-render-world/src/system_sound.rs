@@ -3,8 +3,10 @@
 
 mod party_call;
 pub mod party_invite;
+mod tell_chime;
 
 pub use party_call::{CallTagPlugin, CallTagReceived, CallTagSet, ChatCallAudioPlugin};
+pub use tell_chime::TellChimePlugin;
 
 use bevy::prelude::*;
 
@@ -171,6 +173,7 @@ impl PluginGroup for AudioPlugins {
             .add(ZoneAmbiencePlugin)
             .add(weapon_draw::WeaponDrawSoundPlugin)
             .add(ChatCallAudioPlugin)
+            .add(TellChimePlugin)
     }
 }
 

@@ -8,6 +8,7 @@
 
 use crate::event_bus::EventSender;
 use ffxi_proto::decode::{TrophyEntryKind, TrophyJudge, TrophyList, TrophySolution};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crate::state::{
@@ -26,6 +27,7 @@ pub(super) struct SysMesResolver {
     titles: Option<Option<TitleText>>,
     ballista: Option<Option<super::ballista::BallistaText>>,
     area_short_names: Option<Vec<String>>,
+    area_names: Option<Arc<[String]>>,
     /// Lines held until the end of the datagram that carried them.
     pub(super) held: Vec<ChatLine>,
 }
@@ -98,6 +100,7 @@ impl SysMesResolver {
             titles: None,
             ballista: None,
             area_short_names: None,
+            area_names: None,
             held: Vec::new(),
         }
     }
@@ -181,7 +184,7 @@ impl SysMesResolver {
         message: &ffxi_proto::decode::SystemMessage,
         player_name: &str,
     ) -> Option<Vec<ChatLine>> {
-        self.system_message_with_strings(message, player_name, &Default::default())
+        self.system_message_with_strings(message, player_name, &Default::default(), [0; 2])
     }
 
     /// [`Self::system_message`] with the text parameters the message carried.
@@ -193,20 +196,25 @@ impl SysMesResolver {
         message: &ffxi_proto::decode::SystemMessage,
         player_name: &str,
         strings: &[Option<String>; ffxi_dat::sysmes::PARAM_SLOTS],
+        tail: [u32; 2],
     ) -> Option<Vec<ChatLine>> {
         let item = u16::try_from(message.para)
             .ok()
             .and_then(|id| self.item_forms(id));
         let mut params = SysMesParams::default();
         // s2c 0x053 copies the two parameters into both the battle array B
-        // and the event array E.
-        params.b_numbers[0] = i64::from(message.para);
-        params.b_numbers[1] = i64::from(message.para2);
-        params.e_numbers[0] = i64::from(message.para);
-        params.e_numbers[1] = i64::from(message.para2);
+        // and the event array E. The reference prints them signed: the
+        // `!where` compass line of s2c 0x009 shows negative coordinates.
+        let numbers = [message.para, message.para2, tail[0], tail[1]];
+        for (slot, value) in numbers.into_iter().enumerate() {
+            params.b_numbers[slot] = i64::from(value.cast_signed());
+            params.e_numbers[slot] = i64::from(value.cast_signed());
+        }
         if let Some(item) = &item {
             item.fill(&mut params, 0);
         }
+        let area_names = self.area_names();
+        params.area_names = &area_names;
         params.strings[0] = Some(player_name);
         for (slot, carried) in params.strings.iter_mut().zip(strings) {
             if let Some(carried) = carried {
@@ -216,8 +224,22 @@ impl SysMesResolver {
         let line = self
             .table()?
             .message(usize::from(message.message_id), &params)?;
-        let lines = chat_lines(&line);
+        // The reference logs a message with several rows as one entry
+        // (docs/system-message-rows-and-zone-line-retrial-implement-1462-w75-20261222.json).
+        let mut lines = chat_lines(&line);
+        super::battle_log_mode::join_rows(&mut lines);
         (!lines.is_empty()).then_some(lines)
+    }
+
+    fn area_names(&mut self) -> Arc<[String]> {
+        let root = self.root.as_ref();
+        self.area_names
+            .get_or_insert_with(|| {
+                root.map(|r| ffxi_dat::zone_short_names::read_area_names(r))
+                    .unwrap_or_default()
+                    .into()
+            })
+            .clone()
     }
 
     /// The install the resolver reads, for callers that compose from other
@@ -355,6 +377,31 @@ impl SysMesResolver {
         (!lines.is_empty()).then_some(lines)
     }
 
+    /// A Gardening line of the Moogle, from the system-message table. The
+    /// table holds the sentence alone and the reference puts the speaker
+    /// before it. `Either` picks one of its two entries at random. `None`
+    /// without the table or its entry.
+    pub(super) fn moogle_line(&mut self, line: crate::local_menu::MoogleLine) -> Option<ChatLine> {
+        use crate::local_menu::MoogleLine;
+        let entry = match line {
+            MoogleLine::Entry(entry) => entry,
+            MoogleLine::Either(first) => first + u16::from(coin_flip()),
+        };
+        let composed = self
+            .table()?
+            .message(usize::from(entry), &SysMesParams::default())?;
+        let mut line = chat_lines(&composed).into_iter().next()?;
+        line.text.insert_str(0, MOOGLE_PREFIX);
+        line.spans.insert(
+            0,
+            ChatSpan {
+                text: MOOGLE_PREFIX.to_string(),
+                kind: ChatSpanKind::Text,
+            },
+        );
+        Some(line)
+    }
+
     fn item_table(&mut self) -> Option<&ffxi_dat::item_dat::ItemTable> {
         let root = self.root.as_ref();
         self.items
@@ -367,6 +414,15 @@ impl SysMesResolver {
         Some(self.item_table()?.lookup(item_id)?.item_type)
     }
 
+    /// Where the item can be worn, which lists the mannequin's gear.
+    pub(super) fn gear_fit(&mut self, item_id: u16) -> Option<crate::furnishing::GearFit> {
+        let item = self.item_table()?.lookup(item_id)?;
+        Some(crate::furnishing::GearFit {
+            slot_mask: item.slot_mask,
+            races_mask: item.races_mask,
+        })
+    }
+
     pub(super) fn item_forms(&mut self, item_id: u16) -> Option<ItemForms> {
         let table = self.item_table()?;
         let item = table.lookup(item_id)?;
@@ -376,6 +432,15 @@ impl SysMesResolver {
             article: table.log_article(item_id).map(|a| a.word()),
         })
     }
+}
+
+const MOOGLE_PREFIX: &str = "Moogle : ";
+
+fn coin_flip() -> bool {
+    use rand::TryRng as _;
+    rand::rngs::SysRng
+        .try_next_u32()
+        .is_ok_and(|bits| bits & 1 == 1)
 }
 
 /// The log forms of one item name.
@@ -903,6 +968,40 @@ mod tests {
             .any(|s| s.kind == ChatSpanKind::Item && s.text == "bunches of gysahl greens"));
     }
 
+    /// The assist channel notices as the reference printed them
+    /// (docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json).
+    /// Entry 318 names its three zones itself.
+    #[test]
+    fn the_assist_channel_notices_name_their_unit_and_zones() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut resolver = SysMesResolver::new(Some(std::sync::Arc::new(root)));
+        let mut text = |message_id| {
+            resolver
+                .system_message(
+                    &ffxi_proto::decode::SystemMessage {
+                        para: 0,
+                        para2: 0,
+                        message_id,
+                    },
+                    "Shadecheck",
+                )
+                .expect("entry composes")
+                .iter()
+                .map(|line| line.text.clone())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            text(317),
+            ["You will no longer be able to chat in this channel in 0 minutes."]
+        );
+        assert_eq!(text(318).len(), 1, "one entry with a line break");
+        assert!(text(318).join("\n").ends_with(
+            "following areas: \nNorthern San d'Oria, Bastok Mines, and Windurst Walls."
+        ));
+    }
+
     /// Reference texts from reference-v32-sysmodes with parameters 1 and 2.
     #[test]
     fn reference_system_messages_compose_with_their_lines_and_modes() {
@@ -928,10 +1027,7 @@ mod tests {
         let logout = compose(7);
         assert_eq!(
             texts(&logout),
-            [
-                "Executing logout in 1 seconds.",
-                "Cancel healing to remain logged in."
-            ]
+            ["Executing logout in 1 seconds.\nCancel healing to remain logged in."]
         );
         assert_eq!(
             logout[0].channel,

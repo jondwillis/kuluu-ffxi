@@ -166,6 +166,7 @@ pub(super) fn existing_sender_receipt_distinguishes_enqueue_and_channel_failure(
         dispatch_dynamic_menu_action(
             kuluu_render::hud::menu::DynamicMenuAction::CastSpell { spell_id: 1 },
             Some(7),
+            kuluu_snapshot::Vec3::default(),
             &entities,
             tx,
             scene,

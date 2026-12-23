@@ -23,6 +23,31 @@ impl Keepalive<'_> {
                     });
                 }
             }
+            // The event still owns the walk, so this moves its position and the
+            // drawn player. The player's own position waits where the event began.
+            AgentCommand::EventWalkResolved { x, y, z, blocked } => {
+                if self.dialog_session.active_end().is_none() {
+                    return Ok(Flow::Next);
+                }
+                let resolved = Position {
+                    pos: Vec3 { x, y, z },
+                    ..self.ctx.self_pos
+                };
+                let corrected = self
+                    .dialog_session
+                    .correct_player_walk(event_transport::event_position(resolved), blocked);
+                if let Some(corrected) = corrected {
+                    let (_, heading) = event_transport::entity_coordinates(corrected);
+                    let drawn = Position {
+                        heading,
+                        ..resolved
+                    };
+                    self.dialog_session.set_drawn_self(drawn);
+                    let _ = self
+                        .event_tx
+                        .send(AgentEvent::SelfDrawnPositionChanged { pos: Some(drawn) });
+                }
+            }
             AgentCommand::InjectInbound { hex } => match self.inbound_injection.queue_hex(&hex) {
                 Ok(opcodes) => tracing::info!(
                     target: "inbound_injection",
@@ -855,6 +880,8 @@ impl Keepalive<'_> {
                         ),
                         self.ctx.mog.house_open,
                     );
+                    self.local_menu
+                        .set_layout_floor(self.ctx.mog.layout_floor());
                     let dialog = self.local_menu.open_mog_menu(self.ctx.mog.job_info);
                     let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
                 }

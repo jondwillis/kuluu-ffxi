@@ -12,7 +12,9 @@ use bevy::prelude::*;
 use kuluu_snapshot::SceneSnapshot;
 
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
-pub use kuluu_render_ui::menu_nav::{PartyIntent, PartyMemberPick, PartyPickAction, PartyRole};
+pub use kuluu_render_ui::menu_nav::{
+    LevelSyncQuestion, LevelSyncState, PartyIntent, PartyMemberPick, PartyPickAction, PartyRole,
+};
 
 /// The config word bits the solo Party rows read: seek party (raised by
 /// Seek Party) and autogroup (raised by Autogroup).
@@ -53,6 +55,9 @@ fn project_party_config_flags(
     scene: Option<Res<kuluu_render_core::snapshot::SceneState>>,
     mut dynamic: ResMut<super::menu::DynamicMenu>,
 ) {
+    let scene_synced = scene
+        .as_ref()
+        .is_some_and(|scene| level_sync_designee(&scene.snapshot).is_some());
     let word = scene
         .and_then(|scene| scene.snapshot.config_word)
         .unwrap_or(0);
@@ -63,6 +68,10 @@ fn project_party_config_flags(
     }
     if dynamic.party_auto_party != auto_party {
         dynamic.party_auto_party = auto_party;
+    }
+    let synced = scene_synced;
+    if dynamic.party_level_synced != synced {
+        dynamic.party_level_synced = synced;
     }
     let request = word & REQUEST_FLAG != 0;
     if dynamic.party_request != request {
@@ -172,7 +181,14 @@ pub trait PartyRoleRows: Sized {
     /// The label a row draws with the server's seek and autogroup bits. On a
     /// solo player the Seek Party row reads "Play Solo" while seek is raised,
     /// and the Autogroup row reads "Play Solo" while autogroup is raised.
-    fn label(self, index: usize, seek: bool, auto_party: bool, request: bool) -> &'static str;
+    fn label(
+        self,
+        index: usize,
+        seek: bool,
+        auto_party: bool,
+        request: bool,
+        synced: bool,
+    ) -> &'static str;
 }
 
 impl PartyRoleRows for PartyRole {
@@ -198,7 +214,21 @@ impl PartyRoleRows for PartyRole {
         self.rows().get(index)
     }
 
-    fn label(self, index: usize, seek: bool, auto_party: bool, request: bool) -> &'static str {
+    fn label(
+        self,
+        index: usize,
+        seek: bool,
+        auto_party: bool,
+        request: bool,
+        synced: bool,
+    ) -> &'static str {
+        if synced
+            && self
+                .row(index)
+                .is_some_and(|row| row.intent == PartyIntent::LevelSync)
+        {
+            return SYNC_OFF_LABEL;
+        }
         if request
             && self
                 .row(index)
@@ -301,6 +331,14 @@ const SOLO_SEEK_ROW: usize = 0;
 /// The solo Autogroup row.
 const SOLO_AUTOGROUP_ROW: usize = 4;
 const PLAY_SOLO_LABEL: &str = "Play Solo";
+/// The Level Sync row while a member is the designee.
+const SYNC_OFF_LABEL: &str = "Lvl. Sync Off";
+pub const SYNC_OFF_HELP: &str = "Remove your level synchronization.";
+
+/// The Level Sync designee of the party table.
+pub fn level_sync_designee(snap: &SceneSnapshot) -> Option<&kuluu_snapshot::PartyMember> {
+    snap.party.iter().find(|member| member.is_level_sync)
+}
 
 const SOLO_ROWS: &[PartyRow] = &[
     PartyRow {
@@ -376,10 +414,13 @@ const LEADER_ROWS: &[PartyRow] = &[
         intent: PartyIntent::Alliance,
         ..row("Alliance", "Form an alliance with another party.")
     },
-    row(
-        "Level Sync",
-        "Synchronize the levels of all characters in a party to match that of a designated party member.",
-    ),
+    PartyRow {
+        intent: PartyIntent::LevelSync,
+        ..row(
+            "Level Sync",
+            "Synchronize the levels of all characters in a party to match that of a designated party member.",
+        )
+    },
 ];
 
 /// The leader rows with no other member. The reference drew the two member
@@ -483,6 +524,7 @@ mod tests {
             is_party_leader: leader,
             is_alliance_leader: false,
             party_no: 0,
+            is_level_sync: false,
             in_mog_house: false,
         }
     }
@@ -782,27 +824,33 @@ mod tests {
     #[test]
     fn solo_seek_and_autogroup_labels_follow_the_config_word() {
         let role = PartyRole::Solo;
-        assert_eq!(role.label(0, false, false, false), "Seek Party");
-        assert_eq!(role.label(4, false, false, false), "Autogroup");
-        assert_eq!(role.label(0, true, false, false), "Play Solo");
-        assert_eq!(role.label(4, true, false, false), "Autogroup");
-        assert_eq!(role.label(0, false, true, false), "Seek Party");
-        assert_eq!(role.label(4, false, true, false), "Play Solo");
-        assert_eq!(role.label(0, true, true, false), "Play Solo");
-        assert_eq!(role.label(4, true, true, false), "Play Solo");
+        assert_eq!(role.label(0, false, false, false, false), "Seek Party");
+        assert_eq!(role.label(4, false, false, false, false), "Autogroup");
+        assert_eq!(role.label(0, true, false, false, false), "Play Solo");
+        assert_eq!(role.label(4, true, false, false, false), "Autogroup");
+        assert_eq!(role.label(0, false, true, false, false), "Seek Party");
+        assert_eq!(role.label(4, false, true, false, false), "Play Solo");
+        assert_eq!(role.label(0, true, true, false, false), "Play Solo");
+        assert_eq!(role.label(4, true, true, false, false), "Play Solo");
         let request_row = (0..role.rows().len())
             .find(|&i| role.row(i).unwrap().intent == PartyIntent::Request)
             .expect("the Request row has its intent");
-        assert_eq!(role.label(request_row, false, false, false), "Request");
-        assert_eq!(role.label(request_row, false, false, true), "Stop Request");
+        assert_eq!(
+            role.label(request_row, false, false, false, false),
+            "Request"
+        );
+        assert_eq!(
+            role.label(request_row, false, false, true, false),
+            "Stop Request"
+        );
         for other in [PartyRole::Member, PartyRole::Leader, PartyRole::LeaderAlone] {
             let row = (0..other.rows().len())
                 .find(|&i| other.row(i).unwrap().intent == PartyIntent::Request)
                 .expect("every role has a Request row");
-            assert_eq!(other.label(row, false, false, true), "Stop Request");
+            assert_eq!(other.label(row, false, false, true, false), "Stop Request");
         }
-        assert_eq!(role.label(1, true, true, false), "Find Member");
-        assert_eq!(role.label(6, true, true, false), "Alarm Type");
+        assert_eq!(role.label(1, true, true, false, false), "Find Member");
+        assert_eq!(role.label(6, true, true, false, false), "Alarm Type");
         assert_eq!(role.row(0).unwrap().intent, PartyIntent::SeekParty);
         assert_eq!(role.row(4).unwrap().intent, PartyIntent::AutoGroup);
     }

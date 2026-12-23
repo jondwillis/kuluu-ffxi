@@ -305,6 +305,12 @@ pub(crate) fn dialog_input_system(
         if ev.state != ButtonState::Pressed {
             continue;
         }
+        if scene_state.snapshot.fish_ranking.is_some()
+            && !matches!(*mode, InputMode::Chat(_))
+            && ranking_window_key(ev, events.held.as_deref(), &bindings, &mut cancel_input)
+        {
+            continue;
+        }
         let locked = cutscene_input_locked(&cutscene_mode, &scene_state);
         let cursor = match &mut *mode {
             InputMode::Chat(_) => continue,
@@ -341,11 +347,38 @@ pub(crate) fn dialog_input_system(
     }
 }
 
-/// Keys of the Mog House Layout placement grid
-/// (docs/mog-layout-reference-observations-20261216.json). An arrow moves the
-/// furnishing one cell: Right is east and Up is north. Enter places it unless
-/// the cell is blocked, and then does nothing. Other keys, Escape among them,
-/// go to the dialog handler. Returns whether the grid took the key.
+/// Keys while the Fish Ranking list is up. Cancel closes the list; confirm and
+/// the arrows do not reach the event behind it. Returns whether the list took
+/// the key.
+fn ranking_window_key(
+    ev: &KeyboardInput,
+    held: Option<&ButtonInput<KeyCode>>,
+    bindings: &Bindings,
+    cancel_input: &mut bool,
+) -> bool {
+    if is_event_cancel_key(ev, held, bindings) {
+        *cancel_input = true;
+        return true;
+    }
+    [
+        Action::NavCancel,
+        Action::NavConfirm,
+        Action::NavUp,
+        Action::NavDown,
+        Action::NavLeft,
+        Action::NavRight,
+    ]
+    .into_iter()
+    .any(|action| bindings.matches_logical(action, &ev.logical_key))
+}
+
+/// Keys of the Mog House Layout placement grid and of the view with no menu
+/// (docs/mog-layout-reference-observations-20261216.json). On the grid an arrow
+/// moves the furnishing one cell: Right is east and Up is north. Enter places
+/// it unless the cell is blocked, and then does nothing. In the view with no
+/// menu an arrow moves the object cursor and Enter opens that furnishing's
+/// menu. Other keys, Escape among them, go to the dialog handler. Returns
+/// whether the key was taken here.
 fn layout_placing_key(
     key: &Key,
     bindings: &Bindings,
@@ -353,15 +386,16 @@ fn layout_placing_key(
     layout: &mut kuluu_render::mog_layout::MogLayoutCursor,
     cmd_tx: &Sender<AgentCommand>,
 ) -> bool {
-    let placing = scene_state
+    let level = scene_state
         .snapshot
         .dialog
         .as_ref()
-        .and_then(|dialog| dialog.mog_house_menu_level())
-        == Some(kuluu_snapshot::MogHouseMenuLevel::LayoutPlacing);
-    if !placing {
-        return false;
-    }
+        .and_then(|dialog| dialog.mog_house_menu_level());
+    let selecting = match level {
+        Some(kuluu_snapshot::MogHouseMenuLevel::LayoutPlacing) => false,
+        Some(kuluu_snapshot::MogHouseMenuLevel::LayoutPlace) => true,
+        _ => return false,
+    };
     let step = [
         (Action::NavUp, (0, 1)),
         (Action::NavDown, (0, -1)),
@@ -371,11 +405,22 @@ fn layout_placing_key(
     .into_iter()
     .find(|(action, _)| bindings.matches_logical(*action, key));
     if let Some((_, (columns, rows))) = step {
-        layout.step(columns, rows);
+        if selecting {
+            layout.step_object(columns, rows);
+        } else {
+            layout.step(columns, rows);
+        }
         return true;
     }
     if !bindings.matches_logical(Action::NavConfirm, key) {
         return false;
+    }
+    if selecting {
+        let Some((container, slot)) = layout.selected() else {
+            return false;
+        };
+        let _ = cmd_tx.try_send(AgentCommand::SelectFurniture { container, slot });
+        return true;
     }
     if let Some(cell) = layout.target() {
         let _ = cmd_tx.try_send(AgentCommand::PlaceFurniture {

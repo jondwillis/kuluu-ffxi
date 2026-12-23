@@ -20,7 +20,7 @@ use kuluu_render_gfx::ffxi_zone_material::{zone_fog_flag, FfxiZoneMaterial, SkyC
 use kuluu_render_gfx::weather_transition::{WeatherTransition, WeatherTransitionSet};
 // The reference adds the UV velocity once per 1/60 s of frame time (docs/cloud-uv-scroll-time-base-research-20261203.md).
 use crate::scheduler_runtime::ROUTINE_FPS;
-use kuluu_render_gfx::zone_texture::{decoded_canopy_texture_to_image, TextureQuality};
+use kuluu_render_gfx::zone_texture::decoded_canopy_texture_to_image;
 
 // research/xim EnvironmentManager.kt updateWeatherEffects reads weat/<type>/.
 // The persistent camera-follow sky sheets are drawn here (see `is_sky_sheet`); the sun
@@ -337,7 +337,6 @@ fn link_mesh(set: &WeatSet, link: [u8; 4]) -> Option<(Mesh, f32, Option<String>)
 // resolve by name across the whole `weat` container (WeatSet).
 fn build_cloud_layers(
     set: WeatSet,
-    quality: TextureQuality,
     meshes: &mut Assets<Mesh>,
     images: &mut Assets<Image>,
     materials: &mut Assets<FfxiZoneMaterial>,
@@ -351,7 +350,7 @@ fn build_cloud_layers(
             .or_insert_with(|| {
                 decode_texture(chunk.chunk.data)
                     .ok()
-                    .map(|tex| images.add(decoded_canopy_texture_to_image(&tex, quality)))
+                    .map(|tex| images.add(decoded_canopy_texture_to_image(&tex)))
             })
             .clone()
     };
@@ -423,7 +422,7 @@ fn build_cloud_layers(
             .iter()
             .filter(|c| c.chunk.kind == ChunkKind::Generator as u8)
         {
-            build_star_generator(c, star_dir, quality, meshes, images, materials, &mut out);
+            build_star_generator(c, star_dir, meshes, images, materials, &mut out);
         }
     }
     out
@@ -438,7 +437,6 @@ fn build_cloud_layers(
 fn build_star_generator(
     c: &ChunkNode,
     star_dir: &ChunkNode,
-    quality: TextureQuality,
     meshes: &mut Assets<Mesh>,
     images: &mut Assets<Image>,
     materials: &mut Assets<FfxiZoneMaterial>,
@@ -486,7 +484,7 @@ fn build_star_generator(
                         == Some(model.texture_name.as_str())
             })
             .and_then(|t| decode_texture(t.chunk.data).ok())
-            .map(|t| images.add(decoded_canopy_texture_to_image(&t, quality)));
+            .map(|t| images.add(decoded_canopy_texture_to_image(&t)));
         let material = materials.add(
             cloud_material(texture, def.fog_enabled, ParticleBlend::Additive, false)
                 .with_sort_depth_bias(kuluu_render_gfx::skybox::SKY_SORT_DEPTH_STARS),
@@ -569,7 +567,9 @@ fn id_str(id: [u8; 4]) -> String {
 // The canopy runs unlit through the MMB stage table with the ToD tint as its
 // TEXTUREFACTOR, blended as its generator says. An alpha-blended sheet that is not a
 // named canopy takes the generator stage table instead. Alpha-blended sheets emit their
-// gamma-space mix premultiplied (sky_backdrop.wesl sky_layer_blend). The reference draws the fogged
+// gamma-space mix premultiplied (sky_backdrop.wesl sky_layer_blend), and reverse-subtract sheets
+// their gamma-space difference (sky_layer_subtract). A darkening sheet still mixes as an
+// alpha-blended one: no reference draw of one was observed. The reference draws the fogged
 // layer before the unfogged one, so the fogged layer sorts a half step farther, and the
 // additive sheet before the alpha-blended one of its fog class.
 fn cloud_material(
@@ -581,10 +581,14 @@ fn cloud_material(
     let has_texture = if texture.is_some() { 1.0 } else { 0.0 };
     let (alpha_mode, sky_canopy) = match blend {
         ParticleBlend::Additive => (AlphaMode::Add, SkyCanopyChain::Add),
-        ParticleBlend::Blend | ParticleBlend::Subtract | ParticleBlend::Darken if named_canopy => {
+        ParticleBlend::Subtract if named_canopy => {
+            (AlphaMode::Premultiplied, SkyCanopyChain::Subtract)
+        }
+        ParticleBlend::Subtract => (AlphaMode::Premultiplied, SkyCanopyChain::SubtractGenerator),
+        ParticleBlend::Blend | ParticleBlend::Darken if named_canopy => {
             (AlphaMode::Premultiplied, SkyCanopyChain::Blend)
         }
-        ParticleBlend::Blend | ParticleBlend::Subtract | ParticleBlend::Darken => {
+        ParticleBlend::Blend | ParticleBlend::Darken => {
             (AlphaMode::Premultiplied, SkyCanopyChain::BlendGenerator)
         }
     };
@@ -625,7 +629,6 @@ fn rebuild_zone_clouds(
     scene_state: Res<kuluu_render_core::snapshot::SceneState>,
     transition: Res<WeatherTransition>,
     mut state: ResMut<ZoneCloudState>,
-    settings: kuluu_render_gfx::graphics::enhanced::GraphicsLevers,
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut images: ResMut<Assets<Image>>,
@@ -671,7 +674,6 @@ fn rebuild_zone_clouds(
             }
             Some(bytes) => {
                 let tree = walk_tree(&bytes);
-                let quality = settings.texture_quality();
                 for weather in missing {
                     let weat_set = find_weat_set(&tree, weather);
                     let set = weat_set.map(|found| found.dir.chunk.name);
@@ -689,13 +691,8 @@ fn rebuild_zone_clouds(
                     }
                     // An empty result is content-correct for the shipped DATs whose tags
                     // author no canopy.
-                    let layers = build_cloud_layers(
-                        weat_set,
-                        quality,
-                        &mut meshes,
-                        &mut images,
-                        &mut materials,
-                    );
+                    let layers =
+                        build_cloud_layers(weat_set, &mut meshes, &mut images, &mut materials);
                     let entities =
                         spawn_cloud_layers(&mut commands, set, layers, time.elapsed_secs());
                     info!(
@@ -788,14 +785,14 @@ fn tint_from_tracks(
     star: bool,
 ) -> Vec4 {
     let mut tint = tracks.sample(day_fraction);
-    // The `ksta` track peaks at 1.34 and the reference multiplies the initial alpha by
-    // all of it (0x80 x 1.10 = 0x8C at 1:43), so a star's track is not clamped to 1.
-    let track = if star {
-        tint.w.max(0.0)
+    // The `ksta` track peaks at 1.34. The reference applies the weather weight to all of it
+    // and clamps the product, so a star holds full alpha while its share is above 1/1.34.
+    let share = if star {
+        (tint.w * weight).clamp(0.0, 1.0)
     } else {
-        tint.w.clamp(0.0, 1.0)
+        tint.w.clamp(0.0, 1.0) * weight
     };
-    tint.w = track * weight * tfactor_alpha;
+    tint.w = share * tfactor_alpha;
     tint
 }
 
@@ -938,7 +935,6 @@ mod tests {
         let set = find_weat_set(&tree, *b"fine")?;
         let layers = build_cloud_layers(
             set,
-            TextureQuality::default(),
             &mut Assets::default(),
             &mut Assets::default(),
             &mut Assets::default(),
@@ -978,7 +974,8 @@ mod tests {
     }
 
     /// The `ksta` track is the whole star fade: 0 through the day, 1.34 at midnight, and
-    /// the tint alpha is the generator's initial alpha times it.
+    /// the tint alpha is the generator's initial alpha times it, clamped after the weather
+    /// weight.
     #[test]
     fn real_dat_star_alpha_follows_the_ksta_track() {
         let Some(layers) = real_dat_star_layers() else {
@@ -987,8 +984,12 @@ mod tests {
         let sta1 = layers.iter().find(|l| l.name == *b"sta1").unwrap();
         let alpha = |day: f32| tint_from_tracks(&sta1.tracks, sta1.tfactor_alpha, day, 1.0, true).w;
         assert_eq!(alpha(0.5), 0.0);
-        // The track is not clamped to 1: the initial alpha scales its whole 1.34 peak.
-        assert!((alpha(0.0) - 0x80 as f32 / 255.0 * 1.34).abs() < 0.005);
+        let full = 0x80 as f32 / 255.0;
+        assert!((alpha(0.0) - full).abs() < 0.005);
+        // Midnight's 1.34 keeps full alpha down to a 0.75 weather share, and fades below it.
+        let weighted = |w: f32| tint_from_tracks(&sta1.tracks, sta1.tfactor_alpha, 0.0, w, true).w;
+        assert!((weighted(0.75) - full).abs() < 0.005);
+        assert!((weighted(0.5) - full * 0.67).abs() < 0.005);
         let mid = alpha(0.125);
         assert!(mid > 0.0 && mid < 0x80 as f32 / 255.0);
     }
@@ -1055,6 +1056,14 @@ mod tests {
         assert_eq!(blend.render_key.sky_canopy, SkyCanopyChain::Blend);
         let sheet = cloud_material(None, false, ParticleBlend::Blend, false);
         assert_eq!(sheet.render_key.sky_canopy, SkyCanopyChain::BlendGenerator);
+        assert_eq!(sheet.alpha_mode(), AlphaMode::Premultiplied);
+        let canopy = cloud_material(None, false, ParticleBlend::Subtract, true);
+        assert_eq!(canopy.render_key.sky_canopy, SkyCanopyChain::Subtract);
+        let sheet = cloud_material(None, false, ParticleBlend::Subtract, false);
+        assert_eq!(
+            sheet.render_key.sky_canopy,
+            SkyCanopyChain::SubtractGenerator
+        );
         assert_eq!(sheet.alpha_mode(), AlphaMode::Premultiplied);
         assert!(!blend.render_key.generator_stage_chain);
     }
@@ -1133,13 +1142,7 @@ mod tests {
         let mut meshes = Assets::<Mesh>::default();
         let mut images = Assets::<Image>::default();
         let mut materials = Assets::<FfxiZoneMaterial>::default();
-        let layers = build_cloud_layers(
-            set,
-            TextureQuality::default(),
-            &mut meshes,
-            &mut images,
-            &mut materials,
-        );
+        let layers = build_cloud_layers(set, &mut meshes, &mut images, &mut materials);
         let alphas: Vec<(String, u32)> = layers
             .iter()
             .map(|l| (id_str(l.name), (l.tfactor_alpha * 255.0).round() as u32))
@@ -1156,6 +1159,33 @@ mod tests {
         assert_eq!(tint_alpha(b"cld3", 8.0), 0x13);
         assert_eq!(tint_alpha(b"cld4", 8.0), 0x13);
         assert_eq!(layers.iter().filter(|l| !l.star).count(), 4, "{alphas:?}");
+    }
+
+    /// The reference draws Riverne B01's `map1` with a reverse subtract over its night sky.
+    #[test]
+    fn real_dat_riverne_map1_subtracts_from_the_sky() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) =
+            ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(RIVERNE_B01_ZONE), None)
+                .and_then(|id| read_zone_dat(&root, id))
+        else {
+            return;
+        };
+        let tree = walk_tree(&bytes);
+        let set = find_weat_set(&tree, *b"fine").expect("fine");
+        let mut meshes = Assets::<Mesh>::default();
+        let mut images = Assets::<Image>::default();
+        let mut materials = Assets::<FfxiZoneMaterial>::default();
+        let layers = build_cloud_layers(set, &mut meshes, &mut images, &mut materials);
+        let chain = |name: &[u8; 4]| {
+            let layer = layers.iter().find(|l| &l.name == name).expect("layer");
+            let material = materials.get(&layer.material).expect("material");
+            material.render_key.sky_canopy
+        };
+        assert_eq!(chain(b"map1"), SkyCanopyChain::SubtractGenerator);
+        assert_eq!(chain(b"mapf"), SkyCanopyChain::BlendGenerator);
     }
 
     // Pushing the rim out must not move the canopy across the sky: each authored point keeps
@@ -1379,7 +1409,7 @@ mod tests {
                 .expect("canopy set ships");
             let chunk = set.first_texture(texture).expect("canopy texture ships");
             let decoded = decode_texture(chunk.chunk.data).expect("decodes");
-            let image = decoded_canopy_texture_to_image(&decoded, TextureQuality::default());
+            let image = decoded_canopy_texture_to_image(&decoded);
             (decoded, image.data.expect("CPU texels"))
         };
 

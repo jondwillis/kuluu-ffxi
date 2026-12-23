@@ -2457,6 +2457,7 @@ mod tests {
                 is_party_leader: true,
                 is_alliance_leader: false,
                 party_no: 0,
+                is_level_sync: false,
                 in_mog_house: false,
             }];
             snapshot.entities = vec![super::super::sub_target_pick_tests::ent(

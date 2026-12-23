@@ -118,6 +118,16 @@ pub struct EventPosition {
     pub heading: i32,
 }
 
+impl EventPosition {
+    fn distance(self, to: Self) -> f64 {
+        [(self.x, to.x), (self.y, to.y), (self.z, to.z)]
+            .map(|(a, b)| (f64::from(b) - f64::from(a)).powi(2))
+            .iter()
+            .sum::<f64>()
+            .sqrt()
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum SceneAction {
     RequestActor(ActorLookup),
@@ -648,6 +658,14 @@ impl EventVm {
             .or_else(|| self.entity_positions.get(&actor).copied())
     }
 
+    /// The distance between the two actors `OP_ACTOR_DISTANCE` names, or 0 when
+    /// one is not loaded.
+    fn actor_distance(&self) -> i32 {
+        let from = self.loaded_position(ActorLookup(self.eventgetcode2(3)));
+        let to = self.loaded_position(ActorLookup(self.eventgetcode2(7)));
+        from.zip(to).map_or(0.0, |(from, to)| from.distance(to)) as i32
+    }
+
     /// Update the shared local-player cell: the zone block's 0x37/0x39 snaps
     /// write here so every sibling VM that walks or reads the local player
     /// sees the new position.
@@ -655,6 +673,26 @@ impl EventVm {
         if let Some(p) = &self.shared_player {
             p.lock().unwrap().movement.position = Some(position);
         }
+    }
+
+    /// Takes the place the host's collision left the player at, so the next walk
+    /// step starts there. A free step keeps the walk's own ground position and
+    /// takes only the floor height, since the host reports while it still
+    /// interpolates toward that position.
+    /// Returns the corrected position.
+    pub fn correct_player_walk(
+        &mut self,
+        resolved: EventPosition,
+        blocked: bool,
+    ) -> Option<EventPosition> {
+        let mut position = self.shared_player_position()?;
+        if blocked {
+            position.x = resolved.x;
+            position.z = resolved.z;
+        }
+        position.y = resolved.y;
+        self.set_shared_player_position(position);
+        Some(position)
     }
 
     pub(super) fn movement_speed(&self) -> i32 {
@@ -1752,18 +1790,9 @@ impl EventVm {
                 }
                 self.advance(op);
             }
-            // The distance between two actors, or 0 when one is not loaded.
             OP_ACTOR_DISTANCE => {
-                let from = self.loaded_position(ActorLookup(self.eventgetcode2(3)));
-                let to = self.loaded_position(ActorLookup(self.eventgetcode2(7)));
-                let distance = from.zip(to).map_or(0.0, |(from, to)| {
-                    [(from.x, to.x), (from.y, to.y), (from.z, to.z)]
-                        .map(|(a, b)| (f64::from(b) - f64::from(a)).powi(2))
-                        .iter()
-                        .sum::<f64>()
-                        .sqrt()
-                });
-                self.setworkofs(1, distance as i32, 0);
+                let distance = self.actor_distance();
+                self.setworkofs(1, distance, 0);
                 self.advance(op);
             }
             OP_MOVE | OP_CODE_MOVE2 if self.scene.as_ref().unwrap().actor == ZONE_PLAYER_ACTOR => {
@@ -1773,6 +1802,14 @@ impl EventVm {
                     scene.motion = Some(goal);
                     scene.motion_spatial = op == OP_CODE_MOVE2;
                     scene.controls_position = true;
+                    // The host resolves the player's steps against its collision while
+                    // this walk runs, and the cue tells it that a walk began.
+                    self.cues.push(EventCue::ActorMove {
+                        actor: ActorLookup::LOCAL_PLAYER,
+                        goal,
+                        speed: self.movement_speed(),
+                        spatial: op == OP_CODE_MOVE2,
+                    });
                     self.advance(op);
                 } else if self.byte_at(1) == 1 {
                     if self.scene.as_ref().unwrap().motion.is_some() {

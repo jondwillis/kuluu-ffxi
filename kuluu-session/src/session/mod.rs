@@ -64,13 +64,14 @@ pub use codec::{
     build_subpacket_house_open, build_subpacket_house_remodel, build_subpacket_item_move,
     build_subpacket_item_search, build_subpacket_item_stack, build_subpacket_item_use,
     build_subpacket_job_mastery_display, build_subpacket_layout_end, build_subpacket_layout_place,
-    build_subpacket_layout_remove, build_subpacket_map_markers_req, build_subpacket_motion,
-    build_subpacket_myroom_job, build_subpacket_pbx, build_subpacket_recipe,
-    build_subpacket_remove_objective, build_subpacket_reqlogout, build_subpacket_reqsubmapnum,
-    build_subpacket_roe_request, build_subpacket_search_comment, build_subpacket_shop_buy,
-    build_subpacket_shop_sell_req, build_subpacket_shop_sell_set, build_subpacket_sit,
-    build_subpacket_style_lock, build_subpacket_tracking_end, build_subpacket_tracking_list,
-    build_subpacket_tracking_start, build_subpacket_world_pass, log_action_sent,
+    build_subpacket_layout_remove, build_subpacket_mannequin_dress,
+    build_subpacket_map_markers_req, build_subpacket_motion, build_subpacket_myroom_job,
+    build_subpacket_pbx, build_subpacket_recipe, build_subpacket_remove_objective,
+    build_subpacket_reqlogout, build_subpacket_reqsubmapnum, build_subpacket_roe_request,
+    build_subpacket_search_comment, build_subpacket_shop_buy, build_subpacket_shop_sell_req,
+    build_subpacket_shop_sell_set, build_subpacket_sit, build_subpacket_style_lock,
+    build_subpacket_tracking_end, build_subpacket_tracking_list, build_subpacket_tracking_start,
+    build_subpacket_world_pass, log_action_sent,
 };
 
 struct NpcNameResolver {
@@ -259,6 +260,13 @@ impl SelfMogState {
         let (table, bit) = (id / per_table, id % per_table);
         self.key_item_tables.get(table).is_some_and(|flags| {
             flags.get_flags[bit / u32::BITS as usize] & (1 << (bit % u32::BITS as usize)) != 0
+        })
+    }
+
+    /// The floor of the room the Layout menus edit: 1 on the second floor.
+    fn layout_floor(&self) -> u8 {
+        self.myroom.map_or(0, |room| {
+            u8::from(room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F)
         })
     }
 
@@ -604,6 +612,7 @@ pub async fn run(
                 cert_sha256: cert_sha256.clone(),
                 iteration,
                 world_name: &handoff.world_name,
+                login: handoff.login,
                 spawn_fallback: spawn_fallback.take(),
                 event_tx: &event_tx,
                 spell_table: spell_table.clone(),
@@ -671,6 +680,7 @@ struct MapSessionArgs<'a> {
     cert_sha256: Option<String>,
     iteration: u32,
     world_name: &'a str,
+    login: crate::lobby_client::LoginMasks,
     spawn_fallback: Option<Vec3>,
     event_tx: &'a EventSender,
     spell_table: Option<std::sync::Arc<ffxi_dat::spell_info::SpellTable>>,
@@ -690,6 +700,7 @@ async fn run_map_session(
         cert_sha256,
         iteration,
         world_name,
+        login,
         spawn_fallback,
         event_tx,
         spell_table,
@@ -968,6 +979,7 @@ async fn run_map_session(
                 port: cfg.search_port,
             },
             request_server_message: iteration == 1,
+            login,
         },
         cmd_rx,
         pending_key_items_seen,
@@ -1909,6 +1921,8 @@ struct KeepaliveStart {
     /// (artifacts/nameplate-size-20261110/reference-v30-mh). Its behaviour
     /// after a zone change is not observed, so only the login zone asks.
     request_server_message: bool,
+    /// The lobby login's masks, for c2s 0x0E0.
+    login: crate::lobby_client::LoginMasks,
 }
 
 fn parse_logout_addr(
@@ -2058,6 +2072,21 @@ pub(crate) const ZONE_MESSAGE_OPCODES: [u16; 4] = [
     ffxi_proto::map::s2c::TALKNUM,
     ffxi_proto::map::s2c::TALKNUMNAME,
 ];
+
+/// Whether the datagram's held zone-text lines print before this sub-packet.
+/// Only chat moves ahead of them: the reference logged the Vorseal wanes line
+/// (0x02A) before the wears-off battle message that followed it (0x029)
+/// (docs/escha-provider-paired-observations-survey-67d9-p91-20261206.json), and
+/// the assist channel's date line (0x02A) before the system message 317 (0x009)
+/// (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json).
+fn zone_lines_print_before(opcode: u16) -> bool {
+    matches!(
+        opcode,
+        ffxi_proto::map::s2c::BATTLE_MESSAGE
+            | ffxi_proto::map::s2c::BATTLE_MESSAGE2
+            | ffxi_proto::map::s2c::MESSAGE
+    )
+}
 
 /// One TALKNUM-family message flattened to what rendering a chat line needs.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -2248,6 +2277,9 @@ fn zone_message_chat_line(
         };
     };
 
+    // The name slots belong to events, so a line outside one reads empty slots.
+    let raw = crate::event_dialog::substitute_name_slots(raw, nums, &Default::default());
+
     // Item names stay their own span so the HUD can colour them apart, the way
     // retail does for every line that substitutes one — the fished-up catch
     // included (`.agents/skills/retail-observe/references/treasure-pool-chat.md`).
@@ -2270,7 +2302,7 @@ fn zone_message_chat_line(
         nums,
         items,
     );
-    let mut spans: Vec<crate::state::ChatSpan> =
+    let spans: Vec<crate::state::ChatSpan> =
         crate::event_dialog::spanned_entity_names(&substituted, nums, items)
             .into_iter()
             .map(|s| crate::state::ChatSpan {
@@ -2283,6 +2315,7 @@ fn zone_message_chat_line(
                 },
             })
             .collect();
+    let mut spans = split_highlight_runs(spans);
     if let Some(name) = speaker.as_deref().filter(|name| !name.is_empty()) {
         let prefix = format!("{name} : ");
         match spans.first_mut() {
@@ -2300,6 +2333,47 @@ fn zone_message_chat_line(
     }
 
     ChatLine::spanned(channel, spans)
+}
+
+/// Takes the colour marks out of a zone line and makes each run of text colour
+/// 5 a highlight span. A run lasts until the next mark, and a name keeps its
+/// own colour inside it (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json).
+fn split_highlight_runs(spans: Vec<crate::state::ChatSpan>) -> Vec<crate::state::ChatSpan> {
+    use crate::state::{ChatSpan, ChatSpanKind};
+    const HIGHLIGHT_COLOR_CODE: u8 = 5;
+    let mut out: Vec<ChatSpan> = Vec::with_capacity(spans.len());
+    let mut highlighted = false;
+    for span in spans {
+        if span.kind != ChatSpanKind::Text {
+            out.push(span);
+            continue;
+        }
+        let mut rest = span.text.as_str();
+        while !rest.is_empty() {
+            let mark = rest
+                .char_indices()
+                .find_map(|(at, c)| Some((at, c, ffxi_event::text_color_code(c)?)));
+            let (run, after) = match mark {
+                Some((at, c, _)) => (&rest[..at], &rest[at + c.len_utf8()..]),
+                None => (rest, ""),
+            };
+            if !run.is_empty() {
+                out.push(ChatSpan {
+                    text: run.to_string(),
+                    kind: if highlighted {
+                        ChatSpanKind::Highlight
+                    } else {
+                        ChatSpanKind::Text
+                    },
+                });
+            }
+            if let Some((_, _, code)) = mark {
+                highlighted = code == HIGHLIGHT_COLOR_CODE;
+            }
+            rest = after;
+        }
+    }
+    out
 }
 
 fn build_system_message_line(m: decode::SystemMessage) -> ChatLine {
@@ -2787,13 +2861,12 @@ fn decode_miscdata_status_icons(
     data: &[u8],
     vana_now: u32,
     now_unix: u64,
-) -> Option<(Vec<u16>, Vec<u32>)> {
+) -> Option<Vec<(u16, u32)>> {
     const TYPE_OFFSET: usize = 0;
     const ICONS_OFFSET: usize = 4;
     const ICONS_COUNT: usize = 32;
     const ICONS_BYTES: usize = ICONS_COUNT * 2;
     const TS_OFFSET: usize = ICONS_OFFSET + ICONS_BYTES;
-    const PLACEHOLDER: u16 = 0x00FF;
     // vendor/server/src/map/packets/s2c/0x063_miscdata_status_icons.h GP_SERV_COMMAND_MISCDATA::STATUS_ICONS
     const KIND_STATUS_ICONS: u16 = 0x0009;
 
@@ -2804,24 +2877,19 @@ fn decode_miscdata_status_icons(
     if kind != KIND_STATUS_ICONS {
         return None;
     }
-    let mut icons = Vec::new();
-    let mut expiries = Vec::new();
+    let mut slots = Vec::with_capacity(ICONS_COUNT);
     for i in 0..ICONS_COUNT {
         let off = ICONS_OFFSET + i * 2;
         let icon = u16::from_le_bytes(data[off..off + 2].try_into().unwrap());
-        if icon == PLACEHOLDER || icon == 0 {
-            continue;
-        }
         let ts_off = TS_OFFSET + i * 4;
         let timestamp = if data.len() >= ts_off + 4 {
             u32::from_le_bytes(data[ts_off..ts_off + 4].try_into().unwrap())
         } else {
             0
         };
-        icons.push(icon);
-        expiries.push(status_icon_expiry_unix(timestamp, vana_now, now_unix));
+        slots.push((icon, status_icon_expiry_unix(timestamp, vana_now, now_unix)));
     }
-    Some((icons, expiries))
+    Some(slots)
 }
 
 // vendor/server/src/map/packets/s2c/0x119_abil_recast.h recasttimer_t: Timer
@@ -3380,7 +3448,8 @@ fn decode_gm_prompt(
     if data.len() < PREFIX || data[0] != MESSAGE_GMPROMPT {
         return None;
     }
-    let mut tokens = gm_prompt_tokens(&decode_chat_text(&data[PREFIX..], names)).into_iter();
+    let text = ffxi_proto::autotranslate::readable(&decode_chat_text(&data[PREFIX..], names));
+    let mut tokens = gm_prompt_tokens(&text).into_iter();
     let title = tokens.next().unwrap_or_default();
     let choices: Vec<String> = tokens.take(GM_PROMPT_MAX_CHOICES).collect();
     Some(
@@ -3446,30 +3515,21 @@ fn is_logout_start(text: &str) -> bool {
 
 /// Tells the player when outgoing text exceeds the wire budget; only whole characters are sent.
 fn report_chat_truncation(text: &str, event_tx: &EventSender) {
-    let full = ffxi_proto::autotranslate::encode_draft(text, usize::MAX).len();
-    if full > CHAT_TEXT_MAX_BYTES {
-        let sent = text
-            .chars()
-            .scan(0, |bytes, c| {
-                *bytes += ffxi_proto::autotranslate::draft_token_tag(c)
-                    .map_or(c.len_utf8(), |tag| tag.len());
-                Some(*bytes)
-            })
-            .take_while(|&bytes| bytes <= CHAT_TEXT_MAX_BYTES)
-            .count();
+    let (_, sent) = ffxi_proto::text::encode_within(text, CHAT_TEXT_MAX_BYTES);
+    if sent < text.chars().count() {
         let _ = event_tx.send(AgentEvent::Error {
             message: format!(
-                "message truncated to {} of {} characters ({CHAT_TEXT_MAX_BYTES}-byte limit)",
-                sent,
+                "message truncated to {sent} of {} characters ({CHAT_TEXT_MAX_BYTES}-byte limit)",
                 text.chars().count()
             ),
         });
     }
 }
 
+/// Chat-log text. Its phrases keep their `ffxi_proto::autotranslate` markers.
 fn decode_chat_text(bytes: &[u8], names: &impl ffxi_proto::autotranslate::NameResolver) -> String {
     let end = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
-    ffxi_proto::autotranslate::decode_with(&bytes[..end], names)
+    ffxi_proto::autotranslate::decode_marked(&bytes[..end], names)
 }
 
 fn trim_nul_string(bytes: &[u8]) -> String {
@@ -3742,6 +3802,7 @@ fn party_member_from_attrs(
         // GROUP_ATTR carries no GAttr; NO_PARTY keeps an attrs-only update from
         // claiming party 0 until the next GROUP_LIST refreshes it.
         party_no: extra.map(|e| e.party_no).unwrap_or(decode::NO_PARTY),
+        is_level_sync: extra.is_some_and(|e| e.is_level_sync),
         in_mog_house: attrs.moghouse_flg != 0,
     }
 }

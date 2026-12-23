@@ -44,6 +44,16 @@
    "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro15.png, ro16.png | Fresh Kuluu 2026-12-20/21 (implement-846d-w18, commit cec202c1c for completion runs; commit 69fb062f4 for 704/705, binary target/debug/kuluu sha256 21bb5f96a5c41c438b603828b57975c2cb66b8dc82a160d28bdc7824a0c1c440), shared server xi-trial, Surveynat charid 10 (account svnat1111), zone 130, baseline profile, 15 FPS; worktree build/implement-846d-w18/roe_completion2.png, roe_timed_completion2.png, roe_704_705_fixed.png, roe_704_705_state.json. Reference: pin 4cb22de, game 30261102_0, baseline profile 1280x720, stored frames ro15.png, ro16.png and worktree roe_completion2.png. Kuluu printed sparks, reward line, green 'strip of meat jerky x6' and violet 'Obtained key item: Memorandoll.' in reference order; reference limit points vs Kuluu experience points reflects fixture level.",
    "reason": "Fresh Kuluu build matched the reference reward text, order, green item span and violet key-item span; the limit-points vs experience line reflects the fixture level difference and is not scored.",
    "identity": "november"
+  },
+  {
+   "family": "roe",
+   "scenario": "Records of Eminence: a completed non-repeatable objective in the Objective List and its detail",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Checked 2026-12-23 against the recorded reference: 1/1 and Number Required 1/1 with no prompt now match. Kuluu does not draw the dim title of the completed objective.",
+   "bead": "kuluu-next-zdd.26.2",
+   "evidence": "docs/feature-census-october-first-objective.json; docs/fish-ranking-row-layout-observations-implement-1462-w87-20261223.json; artifacts/implement-1462-w87/kg1_basics_kuluu.png, artifacts/implement-1462-w87/kg2_detail_kuluu.png",
+   "identity": "october"
   }
  ]
 }

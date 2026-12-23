@@ -1,0 +1,776 @@
+[
+ {
+  "id": "kuluu-next-zdd",
+  "title": "Close observed reference UI and menu capability gaps",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.104",
+  "title": "Live context-switch check of the quick Commands menu: no target, self, NPC, enemy, mounted self",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.107",
+  "title": "Help Desk support list: requests 2-4, answers, Return depth and header placement",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.108",
+  "title": "Classify the remaining combat chat modes: member miss, critical hit, cast-start, outsider lines",
+  "verdict": "check-only",
+  "citations": [
+   "Code: 066ace0e7, 44dd5a8e4; row evidence 5ef6cd607; six of seven zdd.108 rows matched",
+   "docs/additional-effect-chat-modes-implement-b978-w21-20261222.json, docs/chat-colour-retrial-implement-b978-w37-20261222.json (the w21/w37 frames are not on this host)"
+  ],
+  "check": "One live member drain line (mode 34, message 162; Endrain on a party member) in Kuluu, compare colour with the w21 record, then score 'Combat log colours for party members'."
+ },
+ {
+  "id": "kuluu-next-zdd.109",
+  "title": "/regionmap opening panel: reference opens Balance of Power at first sample, Kuluu opens Regional Control",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.110",
+  "title": "Player search: pair the remaining Search > Area and /sea cases",
+  "verdict": "restate",
+  "citations": [],
+  "remaining": "Matched: non-anonymous job rows, equal-population All Areas, Escape. Left: area-list scroll up, mouse, >14 zones with a captured long frame replayed in ffxi-proto, Current Region zones 156/277/282."
+ },
+ {
+  "id": "kuluu-next-zdd.111",
+  "title": "Help Desk follow-up evidence: primer page data provenance, mentor search wire, Cancel New Adventurer Yes packet",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.113",
+  "title": "Search results rows: party and self name colours and the anonymous 'E' marker",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.114",
+  "title": "Usable-items list (target menu and Commands > Items): use short log item names without 'Slice of', 'Strip of', 'Bottle of', 'Serving of' prefixes",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.117",
+  "title": "Research remaining extdata detail builders (kind 2 sub-kind 0x80/0x10/0x20, kind 3 sub-kind 0x80)",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.118",
+  "title": "Item detail summary field: show the bracketed one-line extdata summary",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.119",
+  "title": "Item detail: Evolith slot lines and Evolith item text from extdata",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.120",
+  "title": "Item detail: world serial summary for kind 2 sub-kind 0x10",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.121",
+  "title": "Item detail: rank augments with cap 15 for kind 2 sub-kind 0x20",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.122",
+  "title": "Item detail: ranked augments with variable cap for kind 3 sub-kind 0x80 (file 81 mnc2)",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.123",
+  "title": "Item description: show contest fish size and weight '<80[Im]/60[Pz]>' and the '(Ranking:×)' mark from exdata",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.124",
+  "title": "Battle messages: no article before a proper-name mob (Kuluu writes 'The Cerane I Virgaut')",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.125",
+  "title": "Load main menu root help text from the menu help DAT instead of literals",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.20",
+  "title": "Observe and implement remaining macro branches: book/set options, multi-line timing, pad bar",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.20.1",
+  "title": "Macro editor Options: Paste is not dim while nothing is copied",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.23.10",
+  "title": "Conquest map: refresh data while open and verify the pan band edges",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.23.15",
+  "title": "Decode the Besieged block of s2c 0x05E with the 0x9C gate and the client bit layout",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.23.5.11",
+  "title": "[bug] Synthesis c2s 0x096: order equal item ids (separate bag stacks) as the reference does",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.23.5.12",
+  "title": "Synthesis menus: material list cursor stays on the last placed row; crystal list order matches the reference",
+  "verdict": "restate",
+  "citations": [
+   "b1edd49f5"
+  ],
+  "remaining": "Material cursor memory is done (b1edd49f5). Left: crystal list order."
+ },
+ {
+  "id": "kuluu-next-zdd.23.5.17",
+  "title": "Pair the Kuluu HQ end burst and a Fire observer view of synthesis at dense fps",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.23.5.6",
+  "title": "Synthesis menus: cursor memory, page step, scrollbar, crystal detail placement, side-menu title",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.23.9",
+  "title": "Conquest map: draw Regional Influence bars and cover the remaining influence and control values",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.26",
+  "title": "Implement the observed Missions and Quests journal browse slice",
+  "verdict": "restate",
+  "citations": [],
+  "remaining": "Own slice published and scored; only children zdd.26.2 and zdd.26.3 remain."
+ },
+ {
+  "id": "kuluu-next-zdd.26.2",
+  "title": "Support undertaking First Step Forward and reconciling its guide reward",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.26.3",
+  "title": "Quest journal: Coalition area (0x056 ports 0x100/0x108) and the full ready mask",
+  "verdict": "restate",
+  "citations": [],
+  "remaining": "Port decode exists (4f2bcfefe). Left: Coalition region pages, waiting for the Coalition ready bits (quest_journal.rs does not wait for it), and the Kuluu capture."
+ },
+ {
+  "id": "kuluu-next-zdd.27.8",
+  "title": "Identify storage opening feedback ownership",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.29",
+  "title": "Restore observed Magic and Abilities category navigation",
+  "verdict": "check-only",
+  "citations": [
+   "8 Magic / 6 Abilities categories: matched 'Magic: school menu rows, dim state and help', 'Abilities: six rows and the Job Traits list with help'",
+   "Empty White/Trust, Mighty Strikes, return contexts: matched zdd.29.28 and zdd.29.28.3 rows; a832a4655, 801a3bafd",
+   "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "The G1A frames (artifacts/gameplay-breadth-20261105/G1A-reference/) are NOT on this host"
+  ],
+  "check": "Live WAR1 Kuluu check: Commands > Magic and > Abilities, category labels/order/default, empty White/Trust/Traits/Weapon Skills, Mighty Strikes list without activation; pair_drive.py golden. Compare with the matched-row evidence."
+ },
+ {
+  "id": "kuluu-next-zdd.29.39",
+  "title": "Qualify Magic Auto rank collisions and unsupported sources",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.29.65.1",
+  "title": "Observe charge profiles beyond Scholar 99: other levels, Quick Draw, Ready, Calc2 reductions",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.30",
+  "title": "Resolve unexplained menu input during native before-state capture",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.32.26",
+  "title": "Establish the zone rule for the Dig row on a chocobo",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.32.44",
+  "title": "Quick Commands > Magic: confirm submenu row count (Kuluu 7; old note says 8 with Trust)",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.34",
+  "title": "Draw the event prompt marker and selection scrollbar with the reference art",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.36",
+  "title": "Qualify chat log idle hiding while an event selection is open",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.38",
+  "title": "Remember the list cursor and scroll position when a menu list is reopened",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.54",
+  "title": "Items list: show newly obtained items at the end of the list, as the reference does",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.6",
+  "title": "Observe and implement Party submenu actions",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.6.2",
+  "title": "Party > Member List: open the member details window",
+  "verdict": "covered",
+  "citations": [
+   "Title, columns, row order, help, Escape: scorecard matched 'Party Leader: Member List window' (bead zdd.6.2)",
+   "Code and tests: f49673f90 (zdd.6.2.1), 50bfde6e4 (zdd.6.2.2); party_member_list_* tests in kuluu-session/src/state/tests.rs",
+   "No '[menu] Member List' stub line left in Rust sources; the row Options window is zdd.6.2.5 (separate, still missing)"
+  ]
+ },
+ {
+  "id": "kuluu-next-zdd.6.2.4",
+  "title": "Decide which bracketed client lines ([trade], [delivery], [auction], [widescan], [debug]) belong in the baseline chat log",
+  "verdict": "restate",
+  "citations": [],
+  "remaining": "Only part (d): observe the delivery notices in both clients; '[delivery]' prefixes remain in keepalive.rs, character_commands.rs, delivery.rs (1665f5115 did the rest)."
+ },
+ {
+  "id": "kuluu-next-zdd.6.2.5",
+  "title": "Party Member List: open the row Options window (Tell, Request, Cancel Request, Send Message, Invite)",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.7",
+  "title": "Observe and implement player Search queries, results and comment editing",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.7.4",
+  "title": "Show selected player Search comment when opening result options",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.70",
+  "title": "Home Point map preview: fade in/out, green player dots and pointer glyph",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.73",
+  "title": "Place the Recycle Bin item card beneath its lists and hide Options",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.75",
+  "title": "Items window: Numpad+ pane cycle in the Mog House and list cursor kept on reopen",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.80",
+  "title": "Moogle nameplate drawn on top of the local player's name in the Mog House",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.86",
+  "title": "Mog Satchel, Sack and Case windows outdoors: Enter moves the selected item between the bag and Inventory",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.87",
+  "title": "Region Info > Conquest: show the region control help line and region label colour",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.88",
+  "title": "Recycle Bin: Enter on a bin item opens the quantity selector and retrieves that amount",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.9",
+  "title": "Observe and implement remaining Status pages, row labels and StatusUiPlugin ownership",
+  "verdict": "restate",
+  "citations": [],
+  "remaining": "Only children zdd.9.3 and zdd.9.6 remain open (16 matched rows cover the pages)."
+ },
+ {
+  "id": "kuluu-next-zdd.9.3",
+  "title": "Show the observed Unity submenu",
+  "verdict": "restate",
+  "citations": [],
+  "remaining": "Submenu rows and help matched (row 'Status > Unity submenu and points box', e5c0c9f3f). Left: paired Escape, help for Ranking Info / Unity Lists (empty, ReadOnly in unity.rs), and their subpages."
+ },
+ {
+  "id": "kuluu-next-zdd.9.6",
+  "title": "Match the Currencies animated side pointer",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.93",
+  "title": "Search Results title row: open the 'Refine search by area.' menu (scsibori)",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zdd.99",
+  "title": "Qualify controller admission for the Options box Sort binding (Items, Magic List)",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-7m8",
+  "title": "Extract existing client integration into selectable Bevy plugins",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-jkv",
+  "title": "Delivery Return notice wording differs from reference",
+  "verdict": "covered",
+  "citations": [
+   "Acceptance 'wording matches the reference': commit 7b9aebec7 (zdd.40) prints 'You return the <item> in delivery slot <n> to its sender.' (kuluu-session/src/delivery_box.rs)",
+   "Tests: a_returned_parcel_prints_the_return_line (delivery_box.rs), ffxi-dat/tests/sysmes_delivery.rs; the old 'was returned to' text is gone from the tree"
+  ]
+ },
+ {
+  "id": "kuluu-next-maa",
+  "title": "Investigate AH Open WorkCheck and Sales Status request timing vs reference",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-7m8.9",
+  "title": "Extract selectable HUD presentation plugins and shared skin ownership",
+  "verdict": "restate",
+  "citations": [],
+  "remaining": "Child 7m8.9.22 is now closed (43a6194c1 extracted panels). Left: zone/disconnect/resize cleanup tests and a baseline vs enhanced rendered check."
+ },
+ {
+  "id": "kuluu-next-7ox",
+  "title": "Finish the verified idle ship-flicker correction and retain event comparison",
+  "verdict": "check-only",
+  "citations": [
+   "Code: 7545c4cf3 hides CUTSCENE_ONLY spawns; test cutscene_only_spawn_stays_hidden_until_revealed (kuluu-render-core/src/entity_table.rs); transport.rs CUTSCENE_ONLY tests",
+   "Reference result (no ship at the spot) is recorded in the Bead; artifacts/7ox-boat-20261029/ is NOT on this host and not in the shared index"
+  ],
+  "check": "One Kuluu baseline launch in Southern San d'Oria at the reported spot: entities 17719850/17719852 are not drawn (no flicker) and an ordinary transport still draws. No new reference capture needed."
+ },
+ {
+  "id": "kuluu-next-7m8.13",
+  "title": "Extract targeting policy and action dispatch from shared native input",
+  "verdict": "restate",
+  "citations": [],
+  "remaining": "Target selection extracted (3dc5d6ca8, n2df.18; open child 7m8.13.6). Left: audit headless coverage for pad, retarget, death/zone cleanup, auto-retarget omission; action dispatch ownership, child 7m8.13.6."
+ },
+ {
+  "id": "kuluu-next-7m8.14",
+  "title": "Separate feature settings from the monolithic GraphicsSettings resource",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-7m8.16",
+  "title": "Extract configuration loading and persistence from native bootstrap",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-7m8.17",
+  "title": "Extract camera policies and collision composition with explicit transform ownership",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-7m8.22",
+  "title": "Separate environment sampling from visual and ambient consumers",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-7m8.23",
+  "title": "Extract movement intent, prediction, and locomotion policy ownership",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-7m8.24",
+  "title": "Expose scheduler stage outputs through composable effect consumers",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-7m8.27",
+  "title": "Compose launcher workflows around shared session and authentication adapters",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-rmo",
+  "title": "Restore original Config categories separately from enhanced client settings",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-29v",
+  "title": "Compare native UTF-8 chat wire encoding with reference non-ASCII input",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-03q",
+  "title": "Chat log renders Japanese characters as missing-glyph boxes",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-dqg",
+  "title": "Record live zone and disconnect cleanup evidence for reactor forced movement and fishing",
+  "verdict": "restate",
+  "citations": [
+   "matched rows 'Fishing cleanup: ...' (bead dqg)"
+  ],
+  "remaining": "Zone and disconnect fishing cleanup rows matched (4 rows). Left: server-forced-movement boundary and its packet log."
+ },
+ {
+  "id": "kuluu-next-8k3",
+  "title": "Observe reference delivery recipient lookup sequencing",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-bls",
+  "title": "Align delivery Work/Check/Recv sequencing with the reference",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-wws",
+  "title": "First and third person transitions mismatch zoom and break combat camera settling",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-wws.1",
+  "title": "Observe toggle, zoom, combat orientation, and camera settling transitions",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-opq",
+  "title": "Investigate native shutdown stall after socket camera captures",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-bz2",
+  "title": "Reference Mog House exit door does not trigger in xi-on-anything",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-66t",
+  "title": "Upstream: keep the reference game loop running during macOS menu tracking",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-wws.7",
+  "title": "Remove experimental camera controls from normal settings",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-wws.16",
+  "title": "Match measured first-person eye pose without mesh-height guesses",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-cpc",
+  "title": "Assess gamma vs linear colour for textured and additive particle paths",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-0cy",
+  "title": "Match player terrain collision to the pinned reference solver",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-0cy.5",
+  "title": "Observe RID doors and translated area contact grids",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-0cy.6",
+  "title": "Observe full actor terrain timing and packets at corners",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-0cy.7",
+  "title": "Verify linked MZB contact sections before enabling their adapter",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-558",
+  "title": "Verify Rare/Alt/Ex badge placement on Auction, Check, Delivery, Shop and Equipment detail cards",
+  "verdict": "covered",
+  "citations": [
+   "Equipment placement: matched 'Equipment detail card badges (Alt, Ex)' (position inside layout tolerance)",
+   "Check: matched 'Check detail card badges (Alt, Ex on Aspir Knife)'",
+   "Shop, Auction, Delivery: matched 'Shop, Auction and Delivery detail cards: single-badge and Alt+Ex presence'",
+   "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json"
+  ]
+ },
+ {
+  "id": "kuluu-next-5gx",
+  "title": "Target cursor and change-target animation: reference-faithful art, motion, and plugin owner",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-5gx.1",
+  "title": "Select the target ground ring as an explicit enhancement outside the baseline profile",
+  "verdict": "covered",
+  "citations": [
+   "Baseline has no ring, enhanced has it, cursor unaffected: commit 5af1c3265; test baseline_target_presentation_is_the_arrow_alone (kuluu/src/view_native/mod.rs)",
+   "Omission and single ownership: TargetRingPlugin composition test (kuluu-render-world/src/target_ring.rs, count 0 without, 1 with)"
+  ]
+ },
+ {
+  "id": "kuluu-next-5gx.2",
+  "title": "Observe target cursor placement for name-hidden targets and first-person self-target",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-8s0",
+  "title": "Optional party-invitation notification sound (reference config option 0xC7)",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-tyq",
+  "title": "Unfocused menu windows use the gray body gradient in the reference",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-lg9",
+  "title": "Restore mouse behavior and implement Config Mouse/Cam controls",
+  "verdict": "restate",
+  "citations": [],
+  "remaining": "Most Mouse/Cam and pointer rows matched. Left: open children (lg9.8, lg9.9.1, lg9.15.1, lg9.17, lg9.18.x); differing Mouse/Cam rows belong to vxne.18 and vxne.21.2."
+ },
+ {
+  "id": "kuluu-next-8dq",
+  "title": "Honor reference nameplate suppression for Home Points and other objects",
+  "verdict": "restate",
+  "citations": [],
+  "remaining": "Model-class suppression done (918c64fef). Left: General-only flag overrides, spawn/partial-update propagation, more object/zone controls, zone transition."
+ },
+ {
+  "id": "kuluu-next-caxl",
+  "title": "Correct Veridical Conflux cutout and glow without changing other materials",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-7vt4",
+  "title": "Selbina night sea reads brighter than reference with vertical panel bands",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-l6k1",
+  "title": "Outline compass cardinal fallback text when DAT art is unavailable",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-b9m5",
+  "title": "Audit italic entity-name typography against reference",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-b9m5.1",
+  "title": "Expose entity typography in selectable client compositions",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-sfv4",
+  "title": "Complete help-toolbar first-use and selectable composition acceptance",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-sfv4.1",
+  "title": "Extract help-toolbar lifecycle and marquee ownership into a plugin",
+  "verdict": "restate",
+  "citations": [],
+  "remaining": "MenuHelpBarPlugin already owns toolbar and marquee (281203db2, in HudPresentationPlugins). Left: paired native before/after render checks and omission check."
+ },
+ {
+  "id": "kuluu-next-hspn",
+  "title": "Keep native page-key help separate from the baseline toolbar",
+  "verdict": "check-only",
+  "citations": [
+   "Code: 281203db2 hides MenuHelpPaneSwitch on baseline; tests provider_page_hint_is_hidden_without_changing_header_or_legacy_controls, enhanced_profile_keeps_the_page_hint_on_root (menu_help_bar.rs)",
+   "Reference frame: artifacts/survey-f643-btl/ref-status-skillcursor.png (published in the shared index; run artifact_store.py fetch survey-f643-btl)"
+  ],
+  "check": "Kuluu baseline: open Root, Items, Config, Status at 1280x720 and 960x540; no '- : page' segment, page key still pages, long help uses the freed width; compare Status with the fetched frame."
+ },
+ {
+  "id": "kuluu-next-onwb",
+  "title": "Complete observed HUD typography and authored-label coverage",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-onwb.2",
+  "title": "Map authored italic menu lettering to original DAT assets",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-xgt2",
+  "title": "Match original network indicator tints and health bands",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-onwb.3",
+  "title": "Match Status sidebar lifetime, EXP display and page geometry",
+  "verdict": "restate",
+  "citations": [],
+  "remaining": "Sidebar, job lines and EXP rows matched. Left: record panel bounds, Profile and Job Levels persistence, and 100%/150% paired renders."
+ },
+ {
+  "id": "kuluu-next-7m8.11.1",
+  "title": "Extract actor lifecycle and appearance integration from ViewerCorePlugin",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-46om",
+  "title": "Reuse original scrollbar art for compact item lists",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-vyzg",
+  "title": "Match Items Options frame and original choice bars",
+  "verdict": "restate",
+  "citations": [],
+  "remaining": "Options box frame, rows and Auto focus matched (5wwh). Left: 'Items Options header shows + :Sort at Compact 2', Manual/Recycle Bin focus, confirm/disabled states, 150%."
+ },
+ {
+  "id": "kuluu-next-f9jx",
+  "title": "Match item charge-line formatting and semantic presentation",
+  "verdict": "restate",
+  "citations": [],
+  "remaining": "Format, colour and alignment are implemented and tested (format_charge_line; matched 'Enchanted item charge, delay and recast line'). Left: cooldown countdown variant and Items plus second consumer at 150%."
+ },
+ {
+  "id": "kuluu-next-b851",
+  "title": "Restore original icon plates on Items detail cards",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-zy7y",
+  "title": "Observe and render item signature rows in shared detail cards",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-mfkx",
+  "title": "Render semantic elemental icons inside item descriptions",
+  "verdict": "restate",
+  "citations": [],
+  "remaining": "Typed element icons shipped (0403f91d4, 40565b255; matched 'Item description with an element icon'). Left: Equipment card and negative-stat case at 100% and 150% UI scale."
+ },
+ {
+  "id": "kuluu-next-wws.16.3",
+  "title": "Derive the locked-camera target anchor from observed actor semantics",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-wws.16.3.1",
+  "title": "Resolve reference idle-pose differences for equipped Elvaan male NPCs",
+  "verdict": "open",
+  "citations": []
+ },
+ {
+  "id": "kuluu-next-9omj",
+  "title": "Diagnose map restart during local NPC path verification",
+  "verdict": "open",
+  "citations": []
+ }
+]

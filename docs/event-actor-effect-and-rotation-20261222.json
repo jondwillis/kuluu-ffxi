@@ -1,0 +1,32 @@
+{
+  "beads": ["kuluu-next-f6s0.67.14", "kuluu-next-f6s0.67.25"],
+  "reference_pin": "4cb22de1",
+  "game_version": "30261102_0",
+  "source": "Static read of the November image by implement-1462-w70; live rotation readings by survey-131d-w364 (docs/event-opcode-witness-paired-survey-131d-w364-20261208.json); live effect frames by survey-131d-w272 and w291.",
+  "opcode_0xAD": {
+    "handler": "0x100bb340",
+    "layout": "sub at +1, effect number work operand at +2, first actor at +4, second actor at +8, 12 bytes",
+    "rules": [
+      "A sub with a high nibble does nothing.",
+      "Both actors must exist with a loaded model.",
+      "The first actor starts the main routine of one effect file, aimed at the second actor. The handler does not wait.",
+      "Subs 0 to 9 select the effect types 1, 0, 2, 3, 4, 5, 8, 10, 11 and 12 of s2c 0x03A, with the same file bases."
+    ],
+    "witness": "Zone 230 event 3550 (Ephemeral Moogle, index 716): sub 2, number 91 (file 4503) twice and number 201 (file 4613), both actors the event entity."
+  },
+  "opcode_0xD8": {
+    "handler": "0x100bc060",
+    "layout": "sub at +1, actor at +2, work operands from +6",
+    "rules": [
+      "Subs 1 to 3 write one model rotation axis (x, y, z) as operand * 6.283 / 4096 radians.",
+      "Sub 4 writes all three axes. The fourth word stays 1.0.",
+      "Sub 0 copies the four words at record +0x34 into the model rotation; no sub writes the entity heading."
+    ],
+    "kuluu_choices": [
+      "The rotation turns the posed model under its heading; sub 0 returns it to no rotation.",
+      "The composition order of the three axes is x, y, z.",
+      "The rotation stays with the actor until it despawns."
+    ],
+    "not_observed": ["The drawn turn: the witness model is blank.", "The composition order.", "Lifetime after the event."]
+  }
+}

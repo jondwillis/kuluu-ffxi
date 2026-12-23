@@ -275,6 +275,10 @@ fn root_entry_help(label: &str) -> &'static str {
     }
 }
 
+const LEVEL_SYNC_TITLE: &str = "Level Sync";
+const LEVEL_SYNC_HELP: &str =
+    "Please select the player to whom you would like to synchronize your level.";
+
 fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
     match kind {
         MenuKind::Provided { .. } => dynamic
@@ -353,14 +357,7 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
         }
         MenuKind::EquipmentStorage => format!(
             "Display equipment in your {}.",
-            if cursor == 0 {
-                "inventory"
-            } else {
-                menu::EQUIPMENT_STORAGE_LABELS
-                    .get(cursor)
-                    .copied()
-                    .unwrap_or("Mog Wardrobe")
-            }
+            equipment_storage_phrase(cursor)
         ),
         // Use / Drop wording per docs/items-window-observations.md;
         // the move rows have no reference counterpart in that capture's bag layout.
@@ -377,7 +374,18 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
         MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => String::new(),
         // The help text on the prompt was not recorded.
         MenuKind::SessionExitConfirm { .. } => String::new(),
-        MenuKind::Party(role) => role.row(cursor).map_or("", |row| row.help).to_string(),
+        MenuKind::Party(role) => role
+            .row(cursor)
+            .map_or("", |row| {
+                if dynamic.party_level_synced
+                    && row.intent == crate::hud::party_menu::PartyIntent::LevelSync
+                {
+                    crate::hud::party_menu::SYNC_OFF_HELP
+                } else {
+                    row.help
+                }
+            })
+            .to_string(),
         MenuKind::PartyDistribution => crate::hud::party_menu::DISTRIBUTION_ROWS
             .get(cursor)
             .map_or("", |row| row.help)
@@ -692,6 +700,27 @@ pub fn update_menu_help_bar(
                 title: String::new(),
                 counter: None,
                 hint: String::new(),
+            }),
+            false,
+        ),
+        // The reference bar is empty behind the removal question.
+        InputMode::Menu(stack) if stack.level_sync.as_ref().is_some_and(|s| !s.shows_window()) => (
+            Some(BarContent {
+                title: String::new(),
+                counter: None,
+                hint: String::new(),
+            }),
+            false,
+        ),
+        InputMode::Menu(stack) if stack.level_sync.is_some() => (
+            Some(BarContent {
+                title: LEVEL_SYNC_TITLE.to_string(),
+                counter: None,
+                hint: stack
+                    .level_sync
+                    .as_ref()
+                    .filter(|s| s.question.is_none())
+                    .map_or(String::new(), |_| LEVEL_SYNC_HELP.to_string()),
             }),
             false,
         ),
@@ -1495,8 +1524,42 @@ fn buff_bar_content(
     })
 }
 
+/// The storage named by an Equipment > Storage Options help line. The reference numbers the
+/// later wardrobes with ordinals, though the rows themselves read "Mog Wardrobe 2" to "8".
+fn equipment_storage_phrase(cursor: usize) -> String {
+    const ORDINALS: [&str; 7] = [
+        "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth",
+    ];
+    match cursor {
+        0 => "inventory".to_string(),
+        _ => match cursor.checked_sub(2).and_then(|i| ORDINALS.get(i)) {
+            Some(ordinal) => format!("{ordinal} Mog Wardrobe"),
+            None => "Mog Wardrobe".to_string(),
+        },
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn storage_options_help_numbers_the_later_wardrobes_with_ordinals() {
+        let phrases: Vec<String> = (0..9).map(super::equipment_storage_phrase).collect();
+        assert_eq!(
+            phrases,
+            [
+                "inventory",
+                "Mog Wardrobe",
+                "second Mog Wardrobe",
+                "third Mog Wardrobe",
+                "fourth Mog Wardrobe",
+                "fifth Mog Wardrobe",
+                "sixth Mog Wardrobe",
+                "seventh Mog Wardrobe",
+                "eighth Mog Wardrobe",
+            ]
+        );
+    }
+
     use super::*;
 
     /// No help line, for any Root row, carries development status or a

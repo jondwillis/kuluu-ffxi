@@ -102,6 +102,11 @@ pub enum SkyCanopyChain {
     /// An alpha-blended sky sheet that is not a named canopy, drawn through the
     /// generator stage table instead (Mount Zhayolm's `ring`, `wlt1`, `bkc1`, `bkc2`).
     BlendGenerator,
+    /// A named canopy drawn with a reverse subtract.
+    Subtract,
+    /// A reverse-subtract sheet through the generator stage table, such as `map1` in the
+    /// Riverne night sky.
+    SubtractGenerator,
 }
 
 impl FfxiZoneMaterialKey {
@@ -124,6 +129,7 @@ pub const GENERATOR_STAGE_CHAIN_DEF: &str = "FFXI_GENERATOR_STAGE_CHAIN";
 /// Shader defs `specialize` pushes for [`FfxiZoneMaterialKey::sky_canopy`].
 pub const SKY_CANOPY_CHAIN_DEF: &str = "FFXI_SKY_CANOPY_CHAIN";
 pub const SKY_CANOPY_ADD_DEF: &str = "FFXI_SKY_CANOPY_ADD";
+pub const SKY_CANOPY_SUBTRACT_DEF: &str = "FFXI_SKY_CANOPY_SUBTRACT";
 pub const SKY_SHEET_GENERATOR_DEF: &str = "FFXI_SKY_SHEET_GENERATOR";
 /// Shader def for [`FfxiZoneMaterialKey::vertex_blend`], on both vertex stages.
 pub const VERTEX_BLEND_DEF: &str = "FFXI_VERTEX_BLEND";
@@ -635,6 +641,13 @@ impl Material for FfxiZoneMaterial {
                     SkyCanopyChain::BlendGenerator => {
                         fragment.shader_defs.push(SKY_SHEET_GENERATOR_DEF.into())
                     }
+                    SkyCanopyChain::Subtract => {
+                        fragment.shader_defs.push(SKY_CANOPY_SUBTRACT_DEF.into())
+                    }
+                    SkyCanopyChain::SubtractGenerator => {
+                        fragment.shader_defs.push(SKY_CANOPY_SUBTRACT_DEF.into());
+                        fragment.shader_defs.push(SKY_SHEET_GENERATOR_DEF.into());
+                    }
                     SkyCanopyChain::Off | SkyCanopyChain::Blend => {}
                 }
             }
@@ -1126,6 +1139,24 @@ mod tests {
         let body = &src[start..end];
         assert!(body.contains("D3D_MODULATE_2X * stage1.rgb"), "{body}");
         assert!(body.contains("D3D_MODULATE_4X * stage1.a"), "{body}");
+    }
+
+    // The reference draws the untextured star mesh with one stage. Through the textured
+    // canopy's two stages its points came out up to four times too bright.
+    #[test]
+    fn an_untextured_canopy_mesh_takes_one_stage() {
+        let src = include_str!("zone_ffxi.wesl");
+        let start = src
+            .find("@if(!FFXI_SKY_SHEET_GENERATOR)\nfn sky_canopy_stages")
+            .expect("zone_ffxi.wesl no longer has the canopy stages");
+        let end = start + src[start..].find("\n}").expect("unterminated function");
+        let body = &src[start..end];
+        let plain = body
+            .find("if (material_flags.flags.x < 0.5) {")
+            .expect("no untextured branch");
+        assert!(plain < body.find("let stage0").expect("no first stage"));
+        assert!(body.contains("D3D_MODULATE_2X * plain.rgb"), "{body}");
+        assert!(body.contains("D3D_MODULATE_4X * plain.a"), "{body}");
     }
 
     // The lane crosses into WGSL, where no type holds the two sides together: if the

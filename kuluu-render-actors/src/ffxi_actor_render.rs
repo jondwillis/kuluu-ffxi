@@ -1,7 +1,9 @@
 #![cfg(not(target_arch = "wasm32"))]
 
 mod npc;
+mod prop;
 pub use npc::{load_initialized_npc, load_npc, load_npc_init_look, load_npc_model_redirect};
+pub use prop::{spawn_prop_actors, tick_prop_actors, PropActor, PropActorLoad};
 
 use std::collections::HashMap;
 use std::fs;
@@ -10,6 +12,7 @@ use std::sync::Arc;
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::primitives::Aabb;
 use bevy::camera::visibility::NoAutoAabb;
+use bevy::image::{ImageAddressMode, ImageSampler, ImageSamplerDescriptor};
 use bevy::mesh::{Indices, MeshTag, PrimitiveTopology, VertexAttributeValues};
 use bevy::prelude::*;
 use bevy::tasks::futures_lite::future;
@@ -1842,7 +1845,7 @@ pub fn load_pc_with_sub_model(
             weapon_mesh_slots.assign([main_weapon, sub_weapon, None]);
             weapon_mesh_slots
         },
-        swing_order: Default::default(),
+        swing_order: swing_dat_order(&battle_dirs),
         server_search: ServerSearch::new(
             &ResourceDir::from_bytes(skel_bytes),
             &motion_dirs.iter().collect::<Vec<_>>(),
@@ -2226,6 +2229,8 @@ pub struct FfxiRenderActor {
     /// The floor under the root and the eased alignment to it ([`root_transform`]).
     ground: GroundFollow,
 
+    event_rotation: Quat,
+
     /// The model's Cib Info movement byte (Unset when the DAT carries no CIB). Gates whether
     /// the wire AnimationSpeed stride scale applies to locomotion clip playback.
     movement_type: MovementType,
@@ -2432,7 +2437,7 @@ fn root_transform(actor: &mut FfxiRenderActor, elapsed_frames: f32) -> RootTrans
     };
     RootTransform {
         facing_dir: actor.facing_dir,
-        tilt,
+        tilt: tilt * actor.event_rotation,
         scale: Vec3::splat(actor.scale),
     }
 }
@@ -2458,6 +2463,15 @@ impl FfxiRenderActor {
     /// The ranged slot model's Info range byte, None with no ranged model.
     pub fn ranged_range_byte(&self) -> Option<u8> {
         self.ranged_info
+    }
+
+    /// The turn an event's 0xD8 gives the model, under its heading and floor tilt.
+    pub fn event_rotation(&self) -> Quat {
+        self.event_rotation
+    }
+
+    pub fn set_event_rotation(&mut self, rotation: Quat) {
+        self.event_rotation = rotation;
     }
 
     /// Whether the root follows the floor at the actor's current server status.
@@ -3014,6 +3028,16 @@ impl FfxiRenderActor {
     /// base pick stays the same: the next walk, run or stance pick the model can play replaces it
     /// (docs/turn-routine-base-pick-20261221.json).
     pub fn begin_turn_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        self.begin_completion_motion(clip_id, motion);
+        if let Some(action) = self.action.as_mut() {
+            action.yields_to_pick = true;
+        }
+    }
+
+    /// Starts a Motion stage of a melee swing routine. It plays to its end unless the base pick
+    /// changes after the actor's animation lock lapses, which replaces it
+    /// (docs/race-standing-swing-release-implement-1462-w65-20261222.json).
+    pub fn begin_swing_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         self.begin_completion_motion(clip_id, motion);
         if let Some(action) = self.action.as_mut() {
             action.yields_to_pick = true;
@@ -3702,7 +3726,8 @@ struct ActionPlayback {
     /// Skeleton frames this action has run, which `chain` starts are measured on.
     elapsed: f32,
 
-    /// Whether a changed base pick ends this playback ([`FfxiRenderActor::begin_turn_motion`]).
+    /// Whether a changed base pick ends this playback ([`FfxiRenderActor::begin_turn_motion`],
+    /// [`FfxiRenderActor::begin_swing_motion`]).
     yields_to_pick: bool,
 }
 
@@ -4176,6 +4201,7 @@ pub fn make_render_actor(
         facing_dir,
         scale,
         ground: GroundFollow::default(),
+        event_rotation: Quat::IDENTITY,
         movement_type: loaded
             .cib
             .map(|c| c.movement_type)
@@ -4446,6 +4472,11 @@ pub fn track_joint_nameplate_offsets(
 /// Nothing reads actor texels back on the CPU, and a Texture Filtering change reloads the look
 /// through `ActorPrepKey` rather than patching the asset, so the main-world copy is dropped at
 /// upload (`RenderAssetUsages::RENDER_WORLD`).
+///
+/// The reference draws every skinned actor mesh with clamp addressing on both axes
+/// (docs/actor-texture-clamp-and-weather-layers-implement-1462-w89-20261223.json). Mirrored
+/// head halves put their midline at `u = 0`, so repeat addressing filters in the opposite
+/// atlas column and draws a bright seam down the face.
 fn decoded_texture_to_image(
     t: DecodedTexture,
     q: kuluu_render_gfx::zone_texture::TextureQuality,
@@ -4458,8 +4489,18 @@ fn decoded_texture_to_image(
         q,
         cutout,
     );
+    img.sampler = ImageSampler::Descriptor(actor_sampler_descriptor(q.anisotropy));
     img.asset_usage = RenderAssetUsages::RENDER_WORLD;
     img
+}
+
+fn actor_sampler_descriptor(anisotropy: u16) -> ImageSamplerDescriptor {
+    ImageSamplerDescriptor {
+        address_mode_u: ImageAddressMode::ClampToEdge,
+        address_mode_v: ImageAddressMode::ClampToEdge,
+        address_mode_w: ImageAddressMode::ClampToEdge,
+        ..kuluu_render_gfx::zone_texture::sampler_descriptor(anisotropy)
+    }
 }
 
 /// Pose one actor outside the live snapshot path, for the offline render
@@ -4484,8 +4525,17 @@ pub fn advance_actor_pose_standalone(
 /// Register this pose owner in `ActorMotionSystems::Pose` when using ordered motion providers.
 pub fn tick_ffxi_render_actors(
     context: crate::actor_pose::ActorPoseContext,
+    registry: ResMut<FfxiSkinRegistry>,
+    actors: Query<&mut FfxiRenderActor>,
+) {
+    tick_untracked_actors(context, registry, actors);
+}
+
+/// Poses the actors of `q_actors` outside the live snapshot path.
+fn tick_untracked_actors<F: bevy::ecs::query::QueryFilter>(
+    context: crate::actor_pose::ActorPoseContext,
     mut registry: ResMut<FfxiSkinRegistry>,
-    mut q_actors: Query<&mut FfxiRenderActor>,
+    mut q_actors: Query<&mut FfxiRenderActor, F>,
 ) {
     let elapsed_frames = context.time.delta_secs() * FRAME_RATE;
     let policy = context.policy();
@@ -8548,9 +8598,12 @@ pub fn tick_live_ffxi_actors(
                 } else {
                     (self_move_forward, self_move_strafe)
                 }
-            } else if engaged {
-                (sample.forward_component, sample.strafe_component)
             } else {
+                // The reference classifies travel only for an actor that keeps its face on a locked
+                // target, and sets that for the local player alone. Other engaged players, monsters
+                // and NPCs keep the forward gait
+                // (docs/chase-travel-pick-and-respawn-swing-implement-1462-w78-20261223.json,
+                // docs/remote-engaged-player-strafe-paired-implement-1462-w80-20261223.json).
                 (0.0, 0.0)
             };
 
@@ -9674,6 +9727,21 @@ mod actor_texture_tests {
     }
 
     #[test]
+    fn actor_images_clamp_on_both_axes() {
+        let img = decoded_texture_to_image(
+            tex(2, 2),
+            kuluu_render_gfx::zone_texture::TextureQuality::default(),
+        );
+        let ImageSampler::Descriptor(sampler) = img.sampler else {
+            panic!("actor images carry their own sampler");
+        };
+        assert!(matches!(
+            (sampler.address_mode_u, sampler.address_mode_v),
+            (ImageAddressMode::ClampToEdge, ImageAddressMode::ClampToEdge)
+        ));
+    }
+
+    #[test]
     fn actor_images_are_render_world_only() {
         let img = decoded_texture_to_image(
             tex(2, 2),
@@ -10442,6 +10510,37 @@ mod pose_resolution_tests {
             loaded.motion_admission(),
             Err(MotionAdmissionError::UnsupportedResource { resource: 0, .. })
         ));
+    }
+
+    /// The Hume male katana block lists `ati5` before `ati4`, so an actor with no previous swing
+    /// swings `ati5` first.
+    #[test]
+    fn a_weapon_block_that_lists_ati5_first_swings_ati5_first() {
+        use crate::melee_swing::{swing_routine_for, Swing, SwingModel};
+        const HUME_M_KATANA_BLOCK: u32 = 40822;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let dir = ResourceDir::from_bytes(read_dat(&root, HUME_M_KATANA_BLOCK).expect("block"));
+        let order = swing_dat_order([&dir]);
+        assert_eq!(&*order, &[DatId(*b"ati5"), DatId(*b"ati4")]);
+        for seed in 0..8 {
+            let pick = swing_routine_for(
+                Swing {
+                    animation: ffxi_proto::melee::AttackAnimation::RightAttack,
+                    travel: ffxi_actor::actor_state::Direction::None,
+                    sector: 0,
+                    seed,
+                    last_swing: None,
+                },
+                SwingModel {
+                    routines: None,
+                    dat_order: &order,
+                },
+                &|name| order.contains(&DatId(name)),
+            );
+            assert_eq!(pick.routine, *b"ati5");
+        }
     }
 
     fn load_hume_m() -> Option<LoadedActor> {
@@ -15189,6 +15288,7 @@ mod pose_resolution_tests {
             sub_job_lv: 0,
             is_party_leader: false,
             is_alliance_leader: false,
+            is_level_sync: false,
             in_mog_house: false,
             party_no: 0,
         });
@@ -18270,6 +18370,17 @@ mod pose_resolution_tests {
     }
 
     fn chased_mob_clip_starts(clips: &[&[u8; 4]], step_yps: f32) -> Vec<String> {
+        engaged_clip_starts(kuluu_snapshot::EntityKind::Mob, Vec3::X, clips, step_yps)
+    }
+
+    /// The clips an engaged actor starts while it travels toward `direction`
+    /// with a fixed heading.
+    fn engaged_clip_starts(
+        kind: kuluu_snapshot::EntityKind,
+        direction: Vec3,
+        clips: &[&[u8; 4]],
+        step_yps: f32,
+    ) -> Vec<String> {
         use crate::npc_presentation_adapter::NpcPresentationAdapterPlugin;
         use crate::npc_presentation_motion::{
             NpcPresentationMotionPlugin, NpcPresentationMotionSet,
@@ -18302,7 +18413,7 @@ mod pose_resolution_tests {
         let mob = kuluu_snapshot::Entity {
             id: 1,
             act_index: 1,
-            kind: kuluu_snapshot::EntityKind::Mob,
+            kind,
             name: Some("Chaser".into()),
             pos: Default::default(),
             heading: 0,
@@ -18356,7 +18467,7 @@ mod pose_resolution_tests {
                 kuluu_render_core::components::WorldEntity {
                     id: 1,
                     act_index: 1,
-                    kind: kuluu_snapshot::EntityKind::Mob,
+                    kind,
                 },
                 Transform::default(),
                 FfxiRenderRoot(root),
@@ -18368,8 +18479,7 @@ mod pose_resolution_tests {
             app.world_mut()
                 .get_mut::<Transform>(wire)
                 .unwrap()
-                .translation
-                .x = travelled;
+                .translation = direction * travelled;
             app.world_mut()
                 .resource_mut::<Time>()
                 .advance_by(std::time::Duration::from_secs_f32(1.0 / 30.0));
@@ -18404,6 +18514,27 @@ mod pose_resolution_tests {
             starts.ends_with(&["wlk0".into(), "run0".into(), "wlk0".into()]),
             "an engaged mob without a stance clip holds its closing walk: {starts:?}"
         );
+    }
+
+    #[test]
+    fn an_engaged_actor_seen_by_the_player_never_side_steps() {
+        use kuluu_snapshot::EntityKind;
+        let clips: &[&[u8; 4]] = &[
+            b"idl0", b"wlk0", b"run0", b"btl0", b"mvl0", b"mvr0", b"mvb0",
+        ];
+        for kind in [EntityKind::Pc, EntityKind::Mob] {
+            for direction in [Vec3::X, Vec3::NEG_X, Vec3::Z, Vec3::NEG_Z] {
+                let starts = engaged_clip_starts(kind, direction, clips, 5.0);
+                assert!(
+                    starts.iter().any(|id| id == "run0" || id == "wlk0"),
+                    "{kind:?} toward {direction}: {starts:?}"
+                );
+                assert!(
+                    !starts.iter().any(|id| id.starts_with("mv")),
+                    "{kind:?} toward {direction}: {starts:?}"
+                );
+            }
+        }
     }
 
     #[test]
@@ -18442,6 +18573,55 @@ mod pose_resolution_tests {
         // Another routine's Motion stage still owns the pose through a new pick.
         actor.begin_completion_motion(DatId::from_str("idl?"), turn());
         assert_eq!(play(&mut actor, PoseState::Run).as_deref(), Some("idl?"));
+    }
+
+    #[test]
+    fn a_locked_swing_holds_and_the_new_gait_replaces_it_when_the_lock_lapses() {
+        let mut actor = render_actor_stub(1);
+        actor.animations = Arc::new(vec![
+            keyed_test_anim(b"btl0", 0, 100),
+            keyed_test_anim(b"at00", 0, 100),
+            keyed_test_anim(b"run0", 0, 100),
+        ]);
+        let play = |actor: &mut FfxiRenderActor, pose, locked| {
+            actor.inputs = inputs_for_pose(pose, true);
+            super::test_support::advance_actor_pose_standalone_locked(actor, 1.0, locked);
+            actor.current_clip_id().map(|id| id.as_str())
+        };
+        let swing = || CompletionMotion {
+            local_clips: &[],
+            duration_frames: 200.0,
+            max_loops: 1,
+            transition_in: HalfFrames::ZERO,
+            transition_out: HalfFrames::ZERO,
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        };
+
+        play(&mut actor, PoseState::Idle, false);
+        actor.begin_swing_motion(DatId::from_str("at0?"), swing());
+        assert_eq!(
+            play(&mut actor, PoseState::Idle, true).as_deref(),
+            Some("at0?")
+        );
+        assert_eq!(
+            play(&mut actor, PoseState::Run, true).as_deref(),
+            Some("at0?"),
+            "no base pick is played under the lock"
+        );
+        assert_eq!(
+            play(&mut actor, PoseState::Run, false).as_deref(),
+            Some("run?"),
+            "the pick that changed under the lock is played when it lapses"
+        );
+
+        // A standing actor's pick does not change, so its swing outlasts the lock.
+        play(&mut actor, PoseState::Idle, false);
+        actor.begin_swing_motion(DatId::from_str("at0?"), swing());
+        play(&mut actor, PoseState::Idle, true);
+        assert_eq!(
+            play(&mut actor, PoseState::Idle, false).as_deref(),
+            Some("at0?")
+        );
     }
 
     #[test]

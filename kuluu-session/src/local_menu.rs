@@ -10,12 +10,20 @@ use ffxi_proto::decode::ServerLoginMyroom;
 use ffxi_proto::map::pbx;
 
 mod gardening;
+mod layout;
+mod mannequin;
 mod remodel;
 pub use gardening::{
-    GardeningRequest, GardeningStep, SeedStack, EMPTY_LINES, EMPTY_POT_ROW, EXAMINE_EMPTY_LINE,
-    EXAMINE_ROW, EXAMINE_SOWN_LINE, EXIT_ROW, PLANT_SEEDS_ROW, POT_LIST_LINE, SEED_SAFE_LINE,
-    SOW_LINE,
+    examine_line, GardeningRequest, GardeningStep, MoogleLine, PotMenu, SeedStack,
+    CRYSTAL_SAFE_LINE, DRY_FLOWERS_ROW, DRY_LINES, EMPTY_LINES, EMPTY_POT_ROW, EXAMINE_ROW,
+    EXIT_ROW, FEED_CRYSTAL_ROW, FEED_LINE, HARVEST_LINES, HARVEST_ROW, PLANT_SEEDS_ROW,
+    POT_LIST_LINE, SEED_SAFE_LINE, SOW_LINE,
 };
+use layout::{
+    layout_list_menu, layout_menu, layout_place_menu, placed_item_menu, placing_menu,
+    remove_all_menu,
+};
+pub use mannequin::UNEQUIP_ALL_ROW;
 use remodel::{remodel_confirm_menu, remodel_menu, unavailable_colour};
 pub use remodel::{NO_CHANGES_ROW, REMODEL_STYLE_ROWS};
 
@@ -132,6 +140,8 @@ pub const MOG_SAFE2_ROW: &str = "Mog Safe 2";
 
 /// The rows of the placed-furnishing menu, after Enter over a placed item
 /// (docs/mog-layout-reference-observations-20261216.json).
+/// The first row of a placed mannequin's menu.
+pub const EQUIP_ROW: &str = "Equip";
 pub const REARRANGE_ROW: &str = "Rearrange";
 pub const REMOVE_ROW: &str = "Remove";
 
@@ -314,6 +324,8 @@ enum Action {
     ObjectSelect,
     /// A row of a Gardening level.
     Gardening(gardening::GardeningAction),
+    /// A row of the mannequin's Equip levels.
+    Mannequin(mannequin::MannequinAction),
 }
 
 /// What a frame carries beyond its rows: the grid of the job cells and the
@@ -395,6 +407,12 @@ pub enum Advance {
         removed: Vec<FurnishingPlacement>,
         frame: DialogState,
     },
+    /// The mannequin wears something else: the session sends c2s 0x03B and
+    /// shows `frame`, the slot grid.
+    Dress {
+        dress: crate::furnishing::MannequinDress,
+        frame: DialogState,
+    },
     /// A Gardening step: the session prints its lines, sends its request and
     /// shows its frame.
     Gardening(GardeningStep),
@@ -471,7 +489,11 @@ pub struct LocalMenuSession {
     layout_floor: u8,
     /// The pot menu rows last chosen, for empty and for sown pots. The
     /// reference starts each pot menu on its row until the session ends.
-    garden_rows: [u32; 2],
+    garden_rows: [u32; PotMenu::COUNT],
+    /// The row last chosen on a placed furnishing's menu. The reference starts
+    /// the next such menu on it
+    /// (docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json).
+    item_row: Option<String>,
 }
 
 impl LocalMenuSession {
@@ -553,7 +575,9 @@ impl LocalMenuSession {
             Some(MogHouseMenuLevel::LayoutPlace) if !self.suspended => {
                 Back::LayoutLeft(self.leave_layout())
             }
-            Some(MogHouseMenuLevel::LayoutPlacing) if !self.suspended => {
+            Some(MogHouseMenuLevel::LayoutPlacing | MogHouseMenuLevel::MannequinEquip)
+                if !self.suspended =>
+            {
                 Back::Frame(self.object_select())
             }
             _ => self.pop().map_or(Back::Close, Back::Frame),
@@ -611,6 +635,7 @@ impl LocalMenuSession {
         }
         let edit = LayoutEdit::from_nums(&menu.view.nums)?;
         let placement = LayoutPlacement {
+            floor: self.layout_floor,
             container: edit.container,
             slot: edit.slot,
             item: edit.item,
@@ -619,6 +644,33 @@ impl LocalMenuSession {
             rotation: cell.rotation,
         };
         Some((placement, self.object_select()))
+    }
+
+    /// Enter in the view with no menu, on the furnishing in `container` and
+    /// `slot`: its menu. `None` when that view is not open or the furnishing
+    /// does not stand on this floor.
+    pub fn select_placed(&mut self, container: u8, slot: u8) -> Option<DialogState> {
+        if self.suspended || self.levels.last()?.level != Some(MogHouseMenuLevel::LayoutPlace) {
+            return None;
+        }
+        let placed = self
+            .furniture
+            .placed(self.layout_floor)
+            .into_iter()
+            .find(|placed| (placed.container, placed.slot) == (container, slot))?;
+        let menu = self.item_menu(placed);
+        Some(self.push(menu))
+    }
+
+    /// The menu of `placed`, on the row last chosen.
+    fn item_menu(&self, placed: FurnishingPlacement) -> Menu {
+        let mut menu = placed_item_menu(placed, self.furniture.storage_holds_items());
+        menu.view.default_choice = self
+            .item_row
+            .as_ref()
+            .and_then(|last| menu.rows.iter().position(|(label, _)| label == last))
+            .map(|row| row as u32);
+        menu
     }
 
     /// Unwinds to the Mog Menu, which the reference reopened on Layout.
@@ -960,7 +1012,12 @@ impl LocalMenuSession {
             return Advance::Close;
         };
         let action = match choice.and_then(|c| menu.rows.get(c as usize)) {
-            Some((_, action)) => action.clone(),
+            Some((label, action)) => {
+                if menu.level == Some(MogHouseMenuLevel::LayoutItem) {
+                    self.item_row = Some(label.clone());
+                }
+                action.clone()
+            }
             // An empty Layout or Gardening list, or the grid, keeps the view open.
             None if menu
                 .level
@@ -1088,22 +1145,38 @@ impl LocalMenuSession {
             },
             Action::Inert => Advance::Frame(frame(self.levels.last().expect("menu still active"))),
             Action::OpenSafeChooser(level) => Advance::Frame(self.push(safe_chooser_menu(level))),
-            Action::EnterLayout => Advance::LayoutEntered {
-                frame: self.push(layout_menu()),
-            },
+            Action::EnterLayout => {
+                // With furnishings on the floor the reference opens the view
+                // with no menu.
+                let menu = if self.furniture.placed(self.layout_floor).is_empty() {
+                    self.layout_menu()
+                } else {
+                    layout_place_menu()
+                };
+                Advance::LayoutEntered {
+                    frame: self.push(menu),
+                }
+            }
             Action::LeaveLayout => Advance::LayoutLeft {
                 frame: self.leave_layout(),
             },
-            Action::OpenLayoutList { container } => Advance::Frame(
-                self.push(layout_list_menu(container, &self.furniture.rows(container))),
-            ),
+            Action::OpenLayoutList { container } => Advance::Frame(self.push(layout_list_menu(
+                container,
+                &self.furniture.rows(container, self.layout_floor),
+            ))),
             Action::StartPlacing(edit) => Advance::Frame(self.push(placing_menu(edit))),
             Action::SelectPlaced => {
-                // Assumption: the first placed furnishing in slot order. The
-                // reference picks the one under its object cursor.
+                // Without a viewer's object cursor: the first placed
+                // furnishing in slot order, where the cursor starts.
                 match self.furniture.placed(self.layout_floor).first() {
-                    Some(placed) => Advance::Frame(self.push(placed_item_menu(*placed))),
-                    None => Advance::Frame(self.set(layout_menu())),
+                    Some(placed) => {
+                        let menu = self.item_menu(*placed);
+                        Advance::Frame(self.push(menu))
+                    }
+                    None => {
+                        let menu = self.layout_menu();
+                        Advance::Frame(self.set(menu))
+                    }
                 }
             }
             Action::RemovePlaced(placed) => Advance::LayoutRemoved {
@@ -1120,6 +1193,7 @@ impl LocalMenuSession {
             },
             Action::ObjectSelect => Advance::Frame(self.object_select()),
             Action::Gardening(action) => self.gardening(action, choice),
+            Action::Mannequin(action) => self.mannequin(action),
             Action::OpenRemodel => Advance::Frame(self.push(remodel_menu(self.patio_plan))),
             Action::CloseRemodel => Advance::Frame(self.return_to_remodel_row()),
             Action::AskRemodel(style) => {
@@ -1158,6 +1232,18 @@ impl LocalMenuSession {
         self.levels.pop();
         self.levels.push(menu);
         f
+    }
+
+    /// [`Self::set`], numbered as the level it replaces.
+    fn replace_top(&mut self, menu: Menu) -> DialogState {
+        let mut f = self.set(menu);
+        f.query_serial = self.levels.len() as u32 - 1;
+        f
+    }
+
+    /// The Layout menu, with Remove All dim while Storage holds items.
+    fn layout_menu(&self) -> Menu {
+        layout_menu(self.furniture.storage_holds_items())
     }
 
     /// Drill one level down; [`Self::pop`] is what comes back up.
@@ -1333,99 +1419,6 @@ fn safe_chooser_menu(level: MogHouseMenuLevel) -> Menu {
             (MOG_SAFE2_ROW.to_string(), open(safe2)),
         ],
     )
-}
-
-fn layout_menu() -> Menu {
-    mog_level(
-        MogHouseMenuLevel::Layout,
-        vec![
-            (
-                LAYOUT_ROW.to_string(),
-                Action::OpenSafeChooser(MogHouseMenuLevel::LayoutSafe),
-            ),
-            (REMOVE_ALL_ROW.to_string(), Action::AskRemoveAll),
-            (BACK_ROW.to_string(), Action::LeaveLayout),
-        ],
-    )
-}
-
-/// The Layout view with no menu drawn. Its one row has no label.
-fn layout_place_menu() -> Menu {
-    mog_level(
-        MogHouseMenuLevel::LayoutPlace,
-        vec![(String::new(), Action::SelectPlaced)],
-    )
-}
-
-/// The furnishings of `container` in slot order, as (slot, item). The viewer
-/// draws each row's name and icon from [`DialogState::item_rows`].
-fn layout_list_menu(container: u8, rows: &[(u8, u16)]) -> Menu {
-    let mut menu = mog_level(
-        MogHouseMenuLevel::LayoutList,
-        rows.iter()
-            .map(|&(slot, item)| {
-                (
-                    item_name(item),
-                    Action::StartPlacing(LayoutEdit {
-                        container,
-                        slot,
-                        item,
-                        from: None,
-                    }),
-                )
-            })
-            .collect(),
-    );
-    menu.view.nums = vec![i32::from(container)];
-    menu.view.item_rows = rows.iter().map(|&(_, item)| Some(item)).collect();
-    menu
-}
-
-/// The placement grid, with no menu. The viewer moves the cell and answers
-/// with [`LocalMenuSession::place`].
-fn placing_menu(edit: LayoutEdit) -> Menu {
-    let mut menu = mog_level(MogHouseMenuLevel::LayoutPlacing, Vec::new());
-    menu.view.nums = edit.to_nums();
-    menu
-}
-
-/// The menu of a placed furnishing. The cursor starts on Rearrange.
-fn placed_item_menu(placed: FurnishingPlacement) -> Menu {
-    let edit = LayoutEdit {
-        container: placed.container,
-        slot: placed.slot,
-        item: placed.item,
-        from: Some(LayoutCell {
-            column: placed.column,
-            row: placed.row,
-            rotation: placed.rotation,
-        }),
-    };
-    mog_level(
-        MogHouseMenuLevel::LayoutItem,
-        vec![
-            (REARRANGE_ROW.to_string(), Action::StartPlacing(edit)),
-            (REMOVE_ROW.to_string(), Action::RemovePlaced(placed)),
-            (
-                LAYOUT_ROW.to_string(),
-                Action::OpenSafeChooser(MogHouseMenuLevel::LayoutSafe),
-            ),
-            (REMOVE_ALL_ROW.to_string(), Action::AskRemoveAll),
-        ],
-    )
-}
-
-/// Remove All's question. The cursor starts on No, and Escape is No.
-fn remove_all_menu() -> Menu {
-    let mut menu = mog_level(
-        MogHouseMenuLevel::LayoutRemoveAll,
-        vec![
-            (CONFIRM_YES_ROW.to_string(), Action::RemoveAll),
-            (CONFIRM_NO_ROW.to_string(), Action::ObjectSelect),
-        ],
-    );
-    menu.view.default_choice = Some(1);
-    menu
 }
 
 fn delivery_menu() -> Menu {
@@ -2090,6 +2083,7 @@ mod tests {
         assert_eq!(
             placement,
             LayoutPlacement {
+                floor: 0,
                 container: 1,
                 slot: 1,
                 item: 2,
@@ -2114,6 +2108,12 @@ mod tests {
             other => panic!("{other:?}"),
         };
         assert_eq!(layout_level(&place), Some(MogHouseMenuLevel::LayoutPlace));
+        assert_eq!(s.select_placed(1, 9), None);
+        let chosen = s
+            .select_placed(1, 1)
+            .expect("the object cursor's furnishing");
+        assert_eq!(layout_level(&chosen), Some(MogHouseMenuLevel::LayoutItem));
+        assert!(matches!(s.back(), Back::Frame(_)));
         let item = match s.advance(Some(0)) {
             Advance::Frame(frame) => frame,
             other => panic!("{other:?}"),
@@ -2158,6 +2158,28 @@ mod tests {
             }
             other => panic!("{other:?}"),
         }
+
+        // The next furnishing's menu starts on the row last chosen.
+        let again = s.select_placed(1, 1).expect("the furnishing still stands");
+        assert_eq!(again.default_choice, Some(1));
+    }
+
+    #[test]
+    fn layout_opens_with_no_menu_over_placed_furnishings() {
+        use crate::furnishing::tests::{attr, BED};
+        let mut s = LocalMenuSession::new();
+        s.set_house(true, false);
+        s.furnishings_mut().apply_attr(&attr(1, 1, 2, BED));
+        let root = s.open_mog_menu(Some(job_info()));
+        let place = match pick(&mut s, &root, LAYOUT_ROW) {
+            Advance::LayoutEntered { frame } => frame,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(layout_level(&place), Some(MogHouseMenuLevel::LayoutPlace));
+        assert!(matches!(
+            s.back(),
+            Back::LayoutLeft(frame) if frame.choices == root.choices
+        ));
     }
 
     #[test]
