@@ -1,0 +1,34 @@
+{
+ "beads": ["kuluu-next-w7r7.152"],
+ "actor": "implement-1462-w80",
+ "date": "2026-12-23",
+ "reference": {"pin": "4cb22de1", "game": "30261102_0", "profile": "baseline, --timing"},
+ "kuluu_build": "batch16 (5d6a28194), --menu-profile baseline; --timing for the observing leg",
+ "server": "xi-trial, West Ronfaure, Wild Rabbit 17186822 held unkillable under lease zone:100",
+ "method": "motion_trace on both clients and reference_routine_trace. The actor is engaged and locked on and holds numpad4, numpad6, numpad2 and numpad8 in turn. Then the clients are exchanged.",
+ "reference_observes_remote_kuluu_actor": {
+  "segments": 48,
+  "samples": 5008,
+  "clip_starts": {"wlk0": 162, "run0": 86, "btl0": 82, "at00": 9, "at10": 11},
+  "mvl0_mvr0_mvb0_samples": 0,
+  "swing_routines_atk0": 15,
+  "swing_clip_routines": {"ati0": 7, "ati1": 8, "atl0": 0, "atr0": 0, "atb0": 0}
+ },
+ "reference_own_player_control": {
+  "segments": 24,
+  "samples": 6608,
+  "clip_starts": {"mvl0": 9, "mvr0": 10, "mvb0": 3, "run0": 3, "btl0": 28},
+  "swing_routines_atk0": 14,
+  "swing_clip_routines": {"ati0": 3, "ati1": 6, "atl0": 3, "atr0": 2}
+ },
+ "kuluu_observes_remote_reference_actor": {
+  "segments": 24,
+  "samples": 2566,
+  "clip_starts": {"mvl0": 8, "mvr0": 13, "mvb0": 38, "wlk0": 35, "run0": 2, "btl0": 30},
+  "swing_routine": "not traced in Kuluu"
+ },
+ "rule": "The reference does not side step or back step a remote engaged player. It plays wlk0 or run0, and the swing uses ati0 or ati1.",
+ "difference": "Kuluu plays mvl0, mvr0 and mvb0 on the remote engaged player.",
+ "not_observed": ["A remote player of another race or weapon type.", "The Kuluu swing routine of the remote player."],
+ "evidence": "artifacts/implement-1462-w80/ (leg1*, leg2c*, sum.py, cont.py)"
+}
