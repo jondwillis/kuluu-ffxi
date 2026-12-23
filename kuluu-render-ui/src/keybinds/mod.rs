@@ -214,7 +214,7 @@ impl KeyBind {
 #[derive(Resource, Debug, Clone)]
 pub struct Bindings {
     map: BTreeMap<Action, KeyBind>,
-    alternates: BTreeMap<Action, KeyBind>,
+    alternates: BTreeMap<Action, Vec<KeyBind>>,
     /// Modifier-required binds for logical actions such as NavCancel. Logical
     /// matching sees only a `Key`, so these resolve on the key event itself
     /// through [`Bindings::logical_chord_action`].
@@ -256,8 +256,60 @@ impl Bindings {
         if !self.map.contains_key(&action) {
             return false;
         }
-        self.alternates.insert(action, bind);
+        self.alternates.insert(action, vec![bind]);
         true
+    }
+
+    /// Gives `action` one more unmodified key beside the ones it has.
+    pub(crate) fn add_key(&mut self, action: Action, key: KeyCode) {
+        match self.map.entry(action) {
+            std::collections::btree_map::Entry::Vacant(slot) => {
+                slot.insert(KeyBind::new(key));
+            }
+            std::collections::btree_map::Entry::Occupied(_) => {
+                self.alternates
+                    .entry(action)
+                    .or_default()
+                    .push(KeyBind::new(key));
+            }
+        }
+    }
+
+    /// Moves each bind of `action` that `moves` selects from the key `from`
+    /// to `to`, or drops it when `to` is `None`. The action's other binds
+    /// stay, and the first one left becomes the primary.
+    pub(crate) fn move_binds(
+        &mut self,
+        action: Action,
+        from: KeyCode,
+        to: Option<KeyCode>,
+        moves: impl Fn(&Modifiers) -> bool,
+    ) {
+        let change = |bind: KeyBind| {
+            if bind.key == from && moves(&bind.mods) {
+                to.map(|key| KeyBind { key, ..bind })
+            } else {
+                Some(bind)
+            }
+        };
+        let mut binds: Vec<KeyBind> = self
+            .action_binds(action)
+            .copied()
+            .filter_map(change)
+            .collect();
+        if binds.is_empty() {
+            self.map.remove(&action);
+            self.alternates.remove(&action);
+        } else {
+            self.map.insert(action, binds.remove(0));
+            self.alternates.insert(action, binds);
+        }
+        self.logical_chords.retain_mut(|(owner, bind)| {
+            if *owner != action {
+                return true;
+            }
+            change(*bind).map(|moved| *bind = moved).is_some()
+        });
     }
 
     /// Adds a modifier-required bind for a logical action. See [`Self::logical_chord_action`].
@@ -330,12 +382,8 @@ impl Bindings {
         keys: &ButtonInput<KeyCode>,
         blocked: &[Action],
     ) -> bool {
-        match self.map.get(&action) {
-            Some(b) if !b.mods.ctrl && !b.mods.alt => {
-                self.allows(b, blocked) && bind_held_with_ctrl_alt(b, keys)
-            }
-            _ => self.pressed_except(action, keys, blocked),
-        }
+        self.action_binds(action)
+            .any(|b| self.allows(b, blocked) && bind_held_with_ctrl_alt(b, keys))
     }
 
     fn allows(&self, bind: &KeyBind, blocked: &[Action]) -> bool {
@@ -400,7 +448,7 @@ impl Bindings {
         self.map
             .get(&action)
             .into_iter()
-            .chain(self.alternates.get(&action))
+            .chain(self.alternates.get(&action).into_iter().flatten())
     }
 
     /// Short display name for the key bound to `action`, for UI hints like
