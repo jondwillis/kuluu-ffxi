@@ -26,6 +26,8 @@ use kuluu_render_gfx::skinned_ffxi_material::FfxiSkinRegistry;
 use kuluu_render_ui::input_mode::{GroundPoint, InputMode, SubTargetAction};
 use kuluu_snapshot::EntityKind;
 
+use crate::target_strobe::{sub_target_pulse_system, TargetExpressions};
+
 /// Yalms the ring and disc stand above the centre's feet, fitted to paired frames
 /// (docs/area-cursor-paired-observations-20261222.json).
 const GROUND_LIFT: f32 = 0.7;
@@ -55,17 +57,6 @@ const MAX_PULSE_HEIGHT_GAP: f32 = 8.0;
 pub struct AreaEffectDisplay(pub bool);
 
 impl Default for AreaEffectDisplay {
-    fn default() -> Self {
-        Self(true)
-    }
-}
-
-/// Applied Target Expressions switch. `ClientOptions` reads and writes it through its
-/// consumer slot.
-#[derive(Resource, Debug, Clone, Copy, PartialEq, Eq)]
-pub struct TargetExpressions(pub bool);
-
-impl Default for TargetExpressions {
     fn default() -> Self {
         Self(true)
     }
@@ -156,7 +147,8 @@ impl Plugin for AreaEffectIndicatorPlugin {
                 (
                     publish_preview_system,
                     draw_indicator_system,
-                    pulse_area_actors_system,
+                    // An actor that both pulses mark shows the area pulse.
+                    pulse_area_actors_system.after(sub_target_pulse_system),
                 )
                     .chain()
                     .in_set(AreaEffectPreviewSet)

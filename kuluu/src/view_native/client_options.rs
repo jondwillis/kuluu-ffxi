@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use kuluu_render::area_effect_indicator::{AreaEffectDisplay, TargetExpressions};
+use kuluu_render::area_effect_indicator::AreaEffectDisplay;
 use kuluu_render::audio::AudioMuteState;
 use kuluu_render::hud::config_page::{
     ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageId, ConfigPageIdExt,

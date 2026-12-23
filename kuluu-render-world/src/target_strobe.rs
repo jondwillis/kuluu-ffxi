@@ -89,7 +89,7 @@ fn pulsed_actor(mode: Option<&InputMode>, enabled: bool) -> Option<u32> {
     }
 }
 
-fn sub_target_pulse_system(
+pub(crate) fn sub_target_pulse_system(
     time: Res<Time>,
     mode: Option<Res<InputMode>>,
     enabled: Res<TargetExpressions>,
