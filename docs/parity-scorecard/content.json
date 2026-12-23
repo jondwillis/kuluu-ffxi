@@ -1209,8 +1209,8 @@
    "scenario": "Abyssea: /heal on visitant wear-off line and light block",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.76",
-   "evidence": "Kuluu implement-1462-w66 (tree of this commit), baseline menus, shared server, 2026-12-22: artifacts/implement-1462-w66/abyssea-heal.png against artifacts/w5/ref/w6.png",
-   "reason": "Both lines now print in the reference order. Colour differs: the reference draws the light block header magenta and its rows white; Kuluu draws the block yellow (mode 146).",
+   "evidence": "docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "reason": "Text, order, entries and modes (142, 146) match. Colour differs: the reference draws the header magenta (DAT code 1E 05) and the rows white; Kuluu draws the whole mode 146 block yellow.",
    "reason_class": "needs-fix",
    "identity": "november"
   },
@@ -3250,6 +3250,16 @@
    "evidence": "docs/synergy-furnace-states-effects-paired-implement-08ef-w25-20261219.json; build/implement-08ef-w25/f/ (paired frames p5, e6, e5, fx_ef91, fx_ef81, fx_efa0, 2026-12-19, GM setAnimationSub / entityAnimationPacket on Bastok Markets furnaces)",
    "identity": "november",
    "reason": "Paired 2026-12-19: entityAnimationPacket(\"ef81\") on both furnaces shows the same aura in both clients."
+  },
+  {
+   "family": "content",
+   "scenario": "Chat-log mode 146 zone messages draw white",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The Abyssea zone-in ejection notice (mode 146) is white in the reference and yellow in Kuluu.",
+   "bead": "kuluu-next-f6s0.27.76",
+   "evidence": "docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "identity": "november"
   }
  ]
 }

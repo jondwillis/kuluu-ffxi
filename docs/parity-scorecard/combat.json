@@ -2322,6 +2322,24 @@
    "bead": "kuluu-next-rdqp",
    "evidence": "artifacts/implement-b978-w41/menus37/engaged-menu.jpg; reference artifacts/implement-b978-w40/recheck34/engage-menu.png",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "K.O. by a mob (plain hit or mob skill): the defeat line prints before the killing hit lines",
+   "status": "matched",
+   "reason": "Victim and observer views match for both kill kinds.",
+   "bead": "kuluu-next-f6s0.27.96",
+   "evidence": "docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "K.O. by a mob: the target clears and Enter opens the Return to Home Point prompt",
+   "status": "matched",
+   "reason": "Both clients clear the target, cannot Tab-target while K.O., and open the Yes/No prompt with No selected.",
+   "bead": "kuluu-next-f6s0.27.96",
+   "evidence": "docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "identity": "november"
   }
  ]
 }
