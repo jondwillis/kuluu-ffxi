@@ -226,7 +226,7 @@ pub struct MenuTextFocus(pub bool);
 // client. The reference rate is not yet observed.
 pub const HEADING_TURN_RATE: f32 = 0.86;
 
-// First-person Q/E (and A/D) view-rotate rate: retail's character-yaw rate of
+// First-person A/D view-rotate rate: retail's character-yaw rate of
 // two degrees per movement tick
 // (research/XIClient/src/XIClient/source/World/Actor/ControllableActor.cpp,
 // ControllableActor::HandleThirdPersonControl, is_auto_running branch). Behind
@@ -552,7 +552,7 @@ pub struct ResolvedMoveInputs {
 /// video of an unidentified client:
 /// W/A/S/D pick a run direction in the camera frame and the character turns
 /// into it at full speed — S runs toward the camera, A/D never rotate in place
-/// (that's Q/E, and A/D only in first person), and there is no unlocked
+/// (that's Q/E, which first person ignores, and A/D in first person), and there is no unlocked
 /// backpedal. Locked on, the character faces the target: A/D strafe and S
 /// backpedals instead, and Q/E do nothing.
 #[allow(clippy::too_many_arguments)]
@@ -598,17 +598,15 @@ fn qe_dir(rotate_left: bool, rotate_right: bool, locked: bool) -> i32 {
     }
 }
 
-/// The chase-yaw turn Q/E make over `dt` for a `rotate_dir` (Q negative): behind the player the camera
-/// orbit law's rate, which the body turns and a run steers at too; in first person, where the view is
-/// the facing, the view-rotate rate.
-fn qe_sweep(rotate_dir: i32, first_person: bool, distance: f32, dt: f32) -> f32 {
-    let axis = -rotate_dir as f32;
-    let rate = if first_person {
-        axis * ROTATE_KEY_RATE_RAD_PER_SEC
-    } else {
-        camera_orbit_yaw_rate_rad_per_sec(axis, FOLLOW_ACTOR_FREE_RUN_DEFAULT, Some(distance))
-    };
-    rate * dt
+/// The chase-yaw turn Q/E make over `dt` for a `rotate_dir` (Q negative): the camera orbit law's
+/// rate, which the body turns and a run steers at too. The reference ignores Q/E in first person
+/// (docs/movement-contact-turn-diagonal-paired-observations-20261202.json), so callers pass 0 there.
+fn qe_sweep(rotate_dir: i32, distance: f32, dt: f32) -> f32 {
+    camera_orbit_yaw_rate_rad_per_sec(
+        -rotate_dir as f32,
+        FOLLOW_ACTOR_FREE_RUN_DEFAULT,
+        Some(distance),
+    ) * dt
 }
 
 /// Whether a Q/E sweep turns a player that `lock` holds in place. The reference turns the body under
@@ -629,14 +627,10 @@ fn held_keeps_autorun(lock: kuluu_render::movement_lock::MovementLock, dead: boo
     lock.holds_in_place() && lock.keeps_travel_intent() && !dead
 }
 
-/// A Q/E `sweep` the player cannot take, so the camera turns alone: behind the player it follows round
-/// at the catch ([`ChaseCamera::turn_owed`]), in first person the view turns at once.
-fn turn_camera_alone(chase: &mut ChaseCamera, first_person: bool, sweep: f32) {
-    if first_person {
-        chase.yaw += sweep;
-    } else {
-        chase.turn_owed += sweep;
-    }
+/// A Q/E `sweep` the player cannot take, so the camera turns alone and follows round at the catch
+/// ([`ChaseCamera::turn_owed`]).
+fn turn_camera_alone(chase: &mut ChaseCamera, sweep: f32) {
+    chase.turn_owed += sweep;
 }
 
 /// Which quadrant, relative to the direction the actor is aimed at, a movement
@@ -1446,7 +1440,7 @@ fn snapshot_drives_movement(goal: Option<&kuluu_snapshot::ReactorGoal>) -> bool 
 /// Holding both axes adds two body-aligned components, so each takes
 /// 1/sqrt(2) of the direction's speed to leave the resultant at that speed.
 ///
-/// In first person the view is the facing: rotation (Q/E and A/D alike)
+/// In first person the view is the facing: A/D rotation
 /// moves the camera rigidly and forward motion follows the view (mouse-look
 /// included).
 ///
@@ -1858,8 +1852,7 @@ pub fn dispatch_movement_system(
         };
     if held_in_place {
         let sweep = qe_sweep(
-            qe_dir(rotate_left, rotate_right, locked),
-            first_person,
+            qe_dir(rotate_left, rotate_right, locked || first_person),
             chase.orbit_radius(),
             time.delta_secs(),
         );
@@ -1907,7 +1900,7 @@ pub fn dispatch_movement_system(
                 }
             }
         }
-        turn_camera_alone(&mut chase, first_person, sweep);
+        turn_camera_alone(&mut chase, sweep);
         if !held_keeps_autorun(status_lock, dead) {
             autorun.phantom_forward = false;
         }
@@ -1966,6 +1959,9 @@ pub fn dispatch_movement_system(
         autorun.phantom_forward,
         locked,
     );
+    if first_person {
+        resolved.rotate_dir = 0;
+    }
     let mut forward = resolved.forward;
     let mut strafe = resolved.strafe;
     // Focus-less GUI driving (kuluu-0pof): a socket `debug_drive` overrides the
@@ -2013,7 +2009,7 @@ pub fn dispatch_movement_system(
     }
     // In chase mode steer is always a camera-relative run component (solo A/D
     // runs sideways); only first person keeps the arrow-turn pivot.
-    // In first person A/D (and the stick's x axis) rotate the view like Q/E.
+    // In first person A/D (and the stick's x axis) rotate the view; Q/E do nothing there.
     let fp_rotate = if first_person {
         pick_mag(resolved.steer as f32, pad_steer_x)
     } else {
@@ -2069,16 +2065,11 @@ pub fn dispatch_movement_system(
     let qe = if first_person {
         0.0
     } else {
-        qe_sweep(
-            resolved.rotate_dir,
-            false,
-            chase.orbit_radius(),
-            time.delta_secs(),
-        )
+        qe_sweep(resolved.rotate_dir, chase.orbit_radius(), time.delta_secs())
     };
     let move_held = engage_transition || knockback.active;
     if move_held {
-        turn_camera_alone(&mut chase, first_person, qe);
+        turn_camera_alone(&mut chase, qe);
     }
     // A deliberate camera turn re-aims a pure W/S run in the live camera
     // frame: the yaw keys and the mouse drag steer the body with the eye. The
@@ -3446,15 +3437,15 @@ mod tests {
         let (mut app, mut commands) = movement_app_with_schedule(FixedUpdate);
         app.insert_resource(CameraMode::FirstPerson)
             .insert_resource(Bindings::from_pairs([(
-                Action::RotateLeft,
-                KeyBind::new(KeyCode::KeyQ),
+                Action::TurnLeft,
+                KeyBind::new(KeyCode::KeyA),
             )]))
             .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
                 Duration::from_secs_f64(1.0 / 30.0),
             ));
         app.world_mut()
             .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyQ);
+            .press(KeyCode::KeyA);
         let mut headings = Vec::new();
         for _ in 0..8 {
             app.update();
@@ -3472,7 +3463,7 @@ mod tests {
         assert!(total >= 8, "turns were lost before feedback: {headings:?}");
         app.world_mut()
             .resource_mut::<ButtonInput<KeyCode>>()
-            .release(KeyCode::KeyQ);
+            .release(KeyCode::KeyA);
         app.update();
         app.world_mut()
             .resource_mut::<SceneState>()
@@ -3481,7 +3472,7 @@ mod tests {
             .heading = 64;
         app.world_mut()
             .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyQ);
+            .press(KeyCode::KeyA);
         app.update();
         let resumed = std::iter::from_fn(|| commands.try_recv().ok())
             .filter_map(|command| match command {
@@ -7000,7 +6991,7 @@ mod tests {
     }
 
     /// Bind (11) admits the stationary Q/E body turn; the hard locks and death refuse it, and first
-    /// person keeps its own view turn (kuluu-next-f6s0.35.6 recorded chase view only).
+    /// person ignores Q/E (kuluu-next-dwfc.7.6).
     #[test]
     fn held_qe_body_turn_admission_follows_each_effect() {
         use kuluu_render::movement_lock::MovementLock;
@@ -7027,6 +7018,22 @@ mod tests {
                 "first person {effects:?}"
             );
         }
+    }
+
+    #[test]
+    fn first_person_ignores_q_and_e_and_turns_with_a() {
+        let mut drive = MoveDrive::new();
+        drive.app.insert_resource(CameraMode::FirstPerson);
+        let before = drive.tick();
+        let yaw = drive.camera_yaw();
+        drive.press(KeyCode::KeyQ);
+        let held = drive.run(ROTATE_TICKS).pop().unwrap();
+        drive.release(KeyCode::KeyQ);
+        assert_eq!(held.0, before.0, "Q turned the body in first person");
+        assert_eq!(drive.camera_yaw(), yaw, "Q turned the first-person view");
+        drive.press(KeyCode::KeyA);
+        let turned_a = drive.run(ROTATE_TICKS).pop().unwrap();
+        assert_ne!(turned_a.0, before.0, "A turns in first person");
     }
 
     /// Held Q then E under each holding effect: Bind turns the body both ways at a fixed position, the

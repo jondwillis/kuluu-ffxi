@@ -811,6 +811,15 @@
    "status": "matched",
    "evidence": "python3 scripts/wall_contact_check.py run --slot N --credentials FILE --character NAME --executable PATH (kuluu-next-0cy.9, 2026-12-16, local slot, baseline profile, 30 FPS, build of main 0a33e9bed): 4 of 4 cases pass on each of 4 runs. Port San d'Oria head-on and rot 215 oblique; Bastok Mines head-on and oblique at a 61 yalm stone wall. Head-on: rendered and published facing change 0.0 rad and 0 units on contact frames, positions alternate within 0.17 yalm. Oblique: slides with 0.60 to 0.89 rad total turn, no backward steps beyond the corner, position steps 0.19 yalm or less. Thresholds from reference traces artifacts/0cy9-ref/trace1, trace2 and artifacts/0cy9-w19/ref-obl2 (pin 4cb22de); the same script fails the pre-fix log artifacts/0cy9-wall-c9e1/nat-before (27 facing flips, 230 degree span). Port San rows were paired-matched earlier; the Bastok cases have no reference trace.",
    "reason": "The original recording is replaced by the repeatable check (user decision 2026-12-16). Residual: in the Port San corner pocket the blocked-end snap turned 0.55 rad in one frame in 1 of 4 oblique runs (reference 0.22 rad); owned by kuluu-next-0cy.11."
+  },
+  {
+   "family": "movement",
+   "scenario": "First person: held Q and E do not turn; A and D turn at about 120 deg/s",
+   "status": "matched",
+   "reason": "Compact 2, 1 s holds: Kuluu Q/E 0 deg, A about 115 deg, D returns. Reference Q/E 0, A +106.8, D -118.8.",
+   "bead": "kuluu-next-dwfc.7.6",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json; artifacts/implement-b978-w38/fp/kuluu.txt",
+   "identity": "november"
   }
  ]
 }
