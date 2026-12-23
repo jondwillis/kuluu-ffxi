@@ -1141,12 +1141,12 @@
   {
    "family": "transport",
    "scenario": "Ship bound for Selbina (227) cabin first frames: camera distance and lamp glow",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.12",
-   "evidence": "artifacts/survey-67d9-p9/ride/ and map1/map2 (untracked); docs/ferry-paired-observations-survey-67d9-p9-20261205.json; Kuluu target/debug/kuluu built 2026-12-04 19:41 at main 64b9fd22, minimal-ui profile",
+   "evidence": "docs/ferry-arrival-docking-and-cabin-paired-implement-b978-w40-20261223.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference camera sits at normal distance behind the character with both characters in view and lit lamps with a glow halo. Kuluu camera sits very close behind the character and the lamps show no glow."
+   "reason": "Real boarding: distance 4.0, same character height and lamp halos. Camera facing is a separate row."
   },
   {
    "family": "transport",
@@ -1498,6 +1498,16 @@
    "reason": "Both clients list Nowhere for now and Ethereal Ingress #1, ask Traverse the light, then travel and print You have used an ethereal droplet. Both land at the same destination, item 9202 is consumed, silt stays 200 and the mask stays 00008001.",
    "bead": "kuluu-next-f6s0.20.5",
    "evidence": "artifacts/implement-3471-w217/n-03_ref.png,artifacts/implement-3471-w217/n-03_kuluu.png,artifacts/implement-3471-w217/n-05_ref.png,artifacts/implement-3471-w217/n-05_kuluu.png,artifacts/implement-3471-w217/n-07_ref.png,artifacts/implement-3471-w217/n-07_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry boarding zone-in: the camera sits behind the character's new facing at the resting pitch",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps the previous zone's yaw (3 of 5) and pitch (3 of 7) after some boardings.",
+   "bead": "kuluu-next-f302",
+   "evidence": "docs/ferry-arrival-docking-and-cabin-paired-implement-b978-w40-20261223.json",
    "identity": "november"
   }
  ]

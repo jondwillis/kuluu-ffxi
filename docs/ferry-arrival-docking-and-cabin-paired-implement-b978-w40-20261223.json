@@ -1,0 +1,13 @@
+{
+ "actor": "implement-b978-w40",
+ "date": "2026-12-23",
+ "beads": ["kuluu-next-yxn4.133", "kuluu-next-f6s0.30.12"],
+ "identity": "Kuluu build/implement-b978/bin/kuluu-main46 (571ac5576), baseline menu profile, --timing, window hidden; reference pin 4cb22de1 build/reference-november baseline, --timing; game 30261102_0; local server slot 0 --why transport; Kuluu Lobbykone, reference Lobbyrone",
+ "method": "Both clients stand in the Mhaura boarding area with a ferry ticket; !addtime walks the schedule (artifacts/implement-b978-w40/ship/cycle.py); the scheduled departure boards both, then a jump to 14:25 runs the arrival at Selbina. Docking events counted as s2c 0x032 (reference packet tap; Kuluu sub_opcodes log) and checked against the chat lines. Zone 227 forced with !exec GetZone(249):setLocalVar(\"[Pirate]Zone\",227).",
+ "docking_events_per_arrival": {"reference": [2, 1, 1, 1, 1, 2, 2], "kuluu": [1, 2, 1, 2, 1, 1, 2], "note": "reference 3 duplicate arrivals of 7, Kuluu 3 of 7"},
+ "cabin": {
+  "frames": "artifacts/implement-b978-w40/ship/boarding-220-ref-left-kuluu-right.png and boarding-227-ref-left-kuluu-right.png",
+  "result": "chase distance 4.0 and the character height on screen agree; the lamps have a glow halo in both, in zones 220 and 227",
+  "camera_facing_difference": "Reference cabin frames are behind the character. Kuluu chase_yaw at zone-in was -1.5708 (behind the previous Mhaura heading 0) in 3 of 5 logged boardings and -3.1416 (behind the new heading 64) in 2; chase_pitch was 0.040 or 0.0004 in 3 of 7 and 0.3588 in 4."
+ }
+}
