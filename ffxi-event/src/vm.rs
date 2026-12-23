@@ -263,6 +263,11 @@ const OP_OR: u8 = 0x0E;
 const OP_XOR: u8 = 0x0F;
 const OP_SHL: u8 = 0x10;
 const OP_SHR: u8 = 0x11;
+const OP_SIN: u8 = 0x16;
+const OP_COS: u8 = 0x17;
+/// The reference's 4096-per-turn angle unit in radians
+/// (docs/reference-citation-events-vm2-contracts.json).
+const EVENT_ANGLE_RADIANS: f32 = 0.001_533_935_5;
 const OP_MUL: u8 = 0x14;
 const OP_DIV: u8 = 0x15;
 const OP_SWAP: u8 = 0x19;
@@ -3188,6 +3193,10 @@ impl EventVm {
                 OP_AND => self.store_binary(|a, b| a & b),
                 OP_OR => self.store_binary(|a, b| a | b),
                 OP_XOR => self.store_binary(|a, b| a ^ b),
+                // The magnitude operand times the sine or cosine of the angle
+                // operand, truncated toward zero; the sine is negated.
+                OP_SIN => self.store_trig(|angle| -angle.sin()),
+                OP_COS => self.store_trig(f64::cos),
                 // `wrapping_shl`/`shr` mask the shift to 5 bits, which is what
                 // the x86 shift retail compiles to already does
                 // (research/XiEvents/OpCodes/0x0010.md, 0x0011.md).
@@ -5295,6 +5304,14 @@ impl EventVm {
         self.store_unary(f(v1, v2), 5);
     }
 
+    /// 0x16 and 0x17: operand 1 takes operand 5 scaled by `f` of operand 3.
+    fn store_trig(&mut self, f: impl Fn(f64) -> f64) {
+        let angle = self.getworkofs(3, 0) as f32 * EVENT_ANGLE_RADIANS;
+        let magnitude = f64::from(self.getworkofs(5, 0));
+        self.setworkofs(1, (magnitude * f(f64::from(angle))) as i32, 0);
+        self.exec_pointer += 7;
+    }
+
     /// 0x40 writes and 0x41 reads the bit field `[first, last]` of a work
     /// value (docs/event-map-query-observations.md). The mask holds exactly
     /// those bits and both shifts are logical, so a field that starts at bit 0
@@ -5930,6 +5947,28 @@ mod tests {
 
             assert_eq!(e.step(), StepResult::Done, "op 0x{op:02X} must reach END");
             assert_eq!(e.work_zone(0), want, "op 0x{op:02X}({a}, {b})");
+        }
+    }
+
+    /// Dangruf Wadi's geyser events compute the player's arc with 0x16 and
+    /// 0x17; 4096 angle units are one turn, the sine is negated, and the
+    /// result truncates toward zero, so a quarter turn falls just short of the
+    /// magnitude through the reference's rounded angle unit.
+    #[test]
+    fn sine_and_cosine_scale_the_magnitude_by_the_angle() {
+        for (op, angle, magnitude, want) in [
+            (OP_SIN, 512i32, 120i32, -84i32),
+            (OP_SIN, 1024, 120, -119),
+            (OP_SIN, 3072, 120, 119),
+            (OP_COS, 0, 500, 500),
+            (OP_COS, 512, 500, 353),
+            (OP_COS, 2048, 500, -499),
+        ] {
+            let data = vec![op, DST[0], DST[1], 0x00, 0x80, SRC[0], SRC[1], OP_END];
+            let mut e = vm(data, vec![angle as u32, magnitude as u32]);
+
+            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(e.work_zone(0), want, "op 0x{op:02X}({angle}, {magnitude})");
         }
     }
 
