@@ -452,6 +452,22 @@ fn member_names_draw_white_and_dim_when_away() {
     }
 }
 
+/// Pair 2026-12-23: the reference cuts a ten-letter absent name to seven
+/// letters and draws the zone in the name's dim colour.
+#[test]
+fn an_absent_member_with_no_hp_truncates_and_dims() {
+    let mut away = test_member("Surveyfour");
+    away.hp = 0;
+    let parts = reference_row_parts(away, 231);
+    let (_, name, name_color) = &parts[0];
+    let (_, _, zone_color) = parts
+        .iter()
+        .find(|(role, ..)| *role == RefRowText::Zone)
+        .unwrap();
+    assert_eq!(name, "Surveyf…");
+    assert_eq!((*name_color, *zone_color), (theme::MUTED, theme::MUTED));
+}
+
 /// GROUP_LIST/ATTR zone 0 and GROUP_TBL's own zone both mean "here";
 /// another nonzero zone puts the zone under the name instead of bars.
 #[test]
@@ -985,7 +1001,9 @@ fn the_alliance_leader_row_draws_a_white_mark_left_of_the_yellow_one() {
     assert_eq!(yellow.2, LEADER_DOT);
     assert_eq!(order, vec![white.0, yellow.0], "white sits left of yellow");
 
+    // The mark stays when the leader is in another zone (pair 2026-12-23).
     leader.is_alliance_leader = false;
+    leader.zone_no = 230;
     app.world_mut().resource_mut::<SceneState>().snapshot.party = vec![leader, member];
     app.update();
     let world = app.world_mut();

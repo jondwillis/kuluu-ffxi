@@ -124,11 +124,10 @@
   {
    "family": "party",
    "scenario": "Party panel rows: name text, leader mark, row height",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-8nu9",
-   "evidence": "docs/survey-485f-w1-paired-observations-20261201.json party_panel; ref/10_party_crop.png, ref/12_refB_panel_crop.png against kuluu/10_party_crop.png (reference pin 4cb22de, game 30261102_0, baseline; Kuluu c1cb93a1 binary, Minimum 30 FPS; 2026-12-02)",
-   "reason_class": "needs-fix",
-   "reason": "Name truncation (seven letters plus ellipsis, solo and party), row order and leader marker placement now match. Row pitch (about 4.9% against 2.95% of window height) and panel height (about 10.1% against 7.5%) still differ: Kuluu rows are about 1.65x the reference's.",
+   "evidence": "artifacts/implement-b978/party-panel/after.png | artifacts/implement-b978/party-panel/absent-leader.png (reference left, Kuluu right)",
+   "reason": "Paired 2026-12-23, two members: row pitch 3.0% of the window height in both (83 against 85 px of the crop), panel height within 5%, seven-letter names with an ellipsis, leader mark on the frame edge, dim name and zone for an absent member, leader mark kept for an absent leader. Transfer and breakup also match.",
    "identity": "november"
   },
   {
