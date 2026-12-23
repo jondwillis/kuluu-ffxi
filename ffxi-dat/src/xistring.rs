@@ -401,6 +401,12 @@ mod tests {
                 .as_deref(),
             Some("You must specify the correct materials.")
         );
+        assert_eq!(
+            refusals
+                .text(refusal_text::RECIPIENT_DELIVERY_BOX_FULL)
+                .as_deref(),
+            Some("Recipient's delivery box is full.")
+        );
     }
 
     #[test]
