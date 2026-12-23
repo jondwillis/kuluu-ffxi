@@ -104,12 +104,11 @@
   {
    "family": "nameplate",
    "scenario": "Conflict: FlammeFlg Flamme-holder glyph on a remote plate via 0x067 (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.14",
-   "evidence": "docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "evidence": "artifacts/implement-b978-w41/plates/flamme-plate.jpg; artifacts/implement-b978-w41/plates/flamme-header.jpg",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference swaps the BallistaInfo 6 or 7 glyph for the Flamme glyph on set and restores it on clear; Kuluu shows no change."
+   "reason": "reference 4cb22de1 baseline and Kuluu branch implement-b978-w41 (protocol 189), local server slot with synthetic injection (not LSB-produced behaviour), 2026-12-22: same Flamme shape and colour on both clients."
   },
   {
    "family": "nameplate",
@@ -234,12 +233,11 @@
   {
    "family": "nameplate",
    "scenario": "Allegiance 8 and 9 marker glyph on the plate and the Target window header",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.26",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w6.json; artifacts/ohhb-w6/ (git-ignored)",
+   "evidence": "artifacts/implement-b978-w41/plates/alleg89-plate.jpg; artifacts/implement-b978-w41/plates/alleg89-header.jpg",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a small crossed-weapon glyph before the plate name and at the right of the Target header for injected allegiance 8 and 9; Kuluu draws nothing on either (survey-a0a0-w6)."
+   "reason": "reference 4cb22de1 baseline and Kuluu branch implement-b978-w41 (protocol 189), local server slot with synthetic injection (not LSB-produced behaviour), 2026-12-22: crossed weapons before the white plate name and at the header corner for 8 and 9, none for 0. Kuluu art is its own."
   },
   {
    "family": "nameplate",
@@ -271,12 +269,11 @@
   {
    "family": "nameplate",
    "scenario": "NPC allegiance bytes 2-6 on s2c 0x00E (Ceraule, npc-allegiance-0x00e-ceraule-a0..a6): team glyph before the name (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.27.2.9",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/n1_a2_ref.png..n1_a0_ref.png n1k_a2_kul.png..n1k_a0_kul.png",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.38",
+   "evidence": "artifacts/implement-b978-w41/plates/npc-allegiance.jpg",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference keeps the green NPC name and adds a team glyph. Kuluu ec8816a5d keeps the NPC colour (unit test, no fresh capture) and still draws no glyph on non-players."
+   "reason": "Reference 4cb22de1 baseline and Kuluu branch implement-b978-w41, local server slot, 2026-12-22 (synthetic): bytes 2 to 6 draw San d'Oria, Bastok, Windurst, Beaufort and Rabanastre glyphs with the green name on both clients, 0 draws none. The w54 frames that read 2 and 3 alike do not reproduce."
   },
   {
    "family": "nameplate",

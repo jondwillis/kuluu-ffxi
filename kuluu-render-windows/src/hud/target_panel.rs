@@ -413,6 +413,21 @@ const MARKER_ICON_TOP_PX: f32 = -11.0;
 #[derive(Component, Clone, Copy, PartialEq, Eq)]
 pub struct TargetMarkerGlyph(u8);
 
+fn owned_marker_image(code: u8) -> Option<Image> {
+    use kuluu_render_ui::owned_marker_art::{owned_marker_rgba, OWNED_MARKER_SIZE};
+    Some(Image::new(
+        bevy::render::render_resource::Extent3d {
+            width: OWNED_MARKER_SIZE,
+            height: OWNED_MARKER_SIZE,
+            depth_or_array_layers: 1,
+        },
+        bevy::render::render_resource::TextureDimension::D2,
+        owned_marker_rgba(code)?,
+        bevy::render::render_resource::TextureFormat::Rgba8UnormSrgb,
+        bevy::asset::RenderAssetUsages::default(),
+    ))
+}
+
 /// Shows the header marker the shared resolver picks for the current target
 /// (`nameplate_marker::header_marker`). The glyph is recomputed from the
 /// snapshot each frame, so it follows despawn and zone change with the entity.
@@ -432,23 +447,29 @@ pub fn update_target_marker_system(
             .entities
             .iter()
             .find(|e| e.id == id)
-            .and_then(|e| kuluu_render_ui::nameplate_marker::header_marker(e, 0))
+            .and_then(kuluu_render_ui::nameplate_marker::header_marker)
     });
     for (entity, loaded, mut visibility) in &mut icons {
         let mut loaded_glyph = loaded.map(|g| g.0);
         if let Some(code) = wanted.filter(|code| loaded_glyph != Some(*code)) {
-            let index = usize::from(code - kuluu_render_ui::nameplate_marker::FIRST_GLYPH_CODE);
-            if let Some(quad) = atlas
-                .ensure_element(MARKER_ICON_GROUP, index, &dat_root, &mut images)
-                .and_then(|quads| quads.into_iter().next())
-            {
-                commands.entity(entity).insert((
-                    ImageNode {
-                        color: quad.color,
-                        ..ImageNode::new(quad.image)
-                    },
-                    TargetMarkerGlyph(code),
-                ));
+            let node = match owned_marker_image(code) {
+                Some(image) => Some(ImageNode::new(images.add(image))),
+                None => {
+                    let index =
+                        usize::from(code - kuluu_render_ui::nameplate_marker::FIRST_GLYPH_CODE);
+                    atlas
+                        .ensure_element(MARKER_ICON_GROUP, index, &dat_root, &mut images)
+                        .and_then(|quads| quads.into_iter().next())
+                        .map(|quad| ImageNode {
+                            color: quad.color,
+                            ..ImageNode::new(quad.image)
+                        })
+                }
+            };
+            if let Some(node) = node {
+                commands
+                    .entity(entity)
+                    .insert((node, TargetMarkerGlyph(code)));
                 loaded_glyph = Some(code);
             }
         }

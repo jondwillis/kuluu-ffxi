@@ -141,6 +141,7 @@
   "npc_presentation_adapter": "actors",
   "npc_presentation_motion": "actors",
   "original_numeric_art": "ui",
+  "owned_marker_art": "ui",
   "particle_sim": "effects",
   "perf_probe": "core",
   "phase_steps": "core",

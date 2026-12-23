@@ -152,6 +152,14 @@ pub(super) fn handle(
                 }
             }
             Ok(Some(decode::BallistaPacket::Scoreboard(board))) => {
+                // The reference writes FlammeFlg to the same actor field as the team word of
+                // 0x067 and 0x068, so the player's marker follows it too
+                // (docs/ballista-brenner-match-research-20261202.md section 2.4).
+                super::entity::send_actor_team_word(
+                    event_tx,
+                    self_char_id,
+                    board.flamme_flg as u32,
+                );
                 let _ = event_tx.send(AgentEvent::SelfConflictUpdated {
                     petra_count: Some(board.petra_count),
                     board: Some(kuluu_snapshot::ConflictBoard {
