@@ -45,14 +45,21 @@ pub fn decoded_sky_texture_to_image(t: &DecodedTexture, q: TextureQuality) -> Im
     convert(t, q, true, true)
 }
 
-/// [`decoded_sky_texture_to_image`] with texel alpha at the stored DAT scale. The
-/// cloud canopy's stage table doubles texel alpha itself, so the zone remap's doubling
-/// and its cutout floor would apply twice.
+/// The texture of the weather sky layers (cloud canopy, star dome), whose stage chain runs on
+/// stored bytes: unorm texels, so the sampler filters the stored values, in one level.
 ///
-/// DXT3 canopies already decode at the stored scale. Palettized canopies decode with
-/// doubled alpha, so this converter reads the stored alpha ([`DecodedTexture::stored_rgba`]).
-pub fn decoded_canopy_texture_to_image(t: &DecodedTexture, q: TextureQuality) -> Image {
-    convert(t, q, true, false)
+/// The stars pin this. Their dots are a texel or two wide and drawn about two texels to the
+/// pixel; filtering decoded light widens them, and mips average them away
+/// (docs/night-sky-filter-space-implement-1462-w85-20261223.json).
+///
+/// Alpha stays at the stored DAT scale: the canopy's stage table doubles it itself, so the
+/// zone remap's doubling and its cutout floor would apply twice. DXT3 canopies already decode
+/// at that scale. Palettized canopies decode with doubled alpha, so this reads the stored
+/// alpha ([`DecodedTexture::stored_rgba`]).
+pub fn decoded_canopy_texture_to_image(t: &DecodedTexture) -> Image {
+    let mut img = convert(t, TextureQuality::default(), true, false);
+    img.texture_descriptor.format = TextureFormat::Rgba8Unorm;
+    img
 }
 
 fn convert(t: &DecodedTexture, q: TextureQuality, undither: bool, remap_alpha: bool) -> Image {
@@ -309,8 +316,17 @@ mod tests {
     #[test]
     fn canopy_receives_stored_alpha_from_a_palettized_texture() {
         let t = DecodedTexture::palettized(2, 2, rgba_with_alpha(&STORED_ALPHA));
-        let img = decoded_canopy_texture_to_image(&t, TextureQuality::default());
+        let img = decoded_canopy_texture_to_image(&t);
         assert_eq!(image_alpha(&img), STORED_ALPHA);
+    }
+
+    #[test]
+    fn canopy_texels_stay_stored_bytes_in_one_level() {
+        let t = DecodedTexture::palettized(2, 2, rgba_with_alpha(&STORED_ALPHA));
+        let img = decoded_canopy_texture_to_image(&t);
+        assert_eq!(img.texture_descriptor.format, TextureFormat::Rgba8Unorm);
+        assert_eq!(img.texture_descriptor.mip_level_count, 1);
+        assert_eq!(&img.data.as_ref().expect("texels")[..3], [90, 100, 110]);
     }
 
     #[test]
@@ -322,7 +338,7 @@ mod tests {
             alpha_scale: AlphaScale::Stored,
             rgba: rgba_with_alpha(&STORED_ALPHA),
         };
-        let img = decoded_canopy_texture_to_image(&t, TextureQuality::default());
+        let img = decoded_canopy_texture_to_image(&t);
         assert_eq!(image_alpha(&img), STORED_ALPHA);
     }
 
