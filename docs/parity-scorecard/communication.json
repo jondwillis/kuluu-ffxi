@@ -48,12 +48,11 @@
   {
    "family": "communication",
    "scenario": "Link List with several members: '[ / ]' job column, italic names, zone column (blank for own zone)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-mwmc.3.6",
-   "evidence": "artifacts/implement-b978-w40/recheck30/sheet-linklist.png; reference half: artifacts/communications-568a/linkshell-two.png",
+   "evidence": "artifacts/implement-b978-w38/linklist-tell.png; artifacts/communications-568a/linkshell-two.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Badge, job and race, rank and italic name match. Still missing: the reference fills the rest of the page with empty member cells (slot squares, 10 cells per page counting members); Kuluu draws none. Tint and the other-zone column were not requalified here. (Kuluu 28a15b787, 2026-12-22, Kuluu alone against the stored reference half, implement-b978-w40.)"
+   "reason": "Kuluu c7cb28149 on a local server, against the stored reference observation: members listed with ten slots; the anonymous holder shows '[ / ]' and italic name, the other zone is shown."
   },
   {
    "family": "communication",
@@ -121,11 +120,10 @@
   {
    "family": "communication",
    "scenario": "Link List > Tell overlay and return focus",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-mwmc.3.6",
-   "evidence": "artifacts/implement-b978-w40/recheck30/sheet-linklist.png (frames 2-4); reference half: artifacts/communications-568a/linkshell-member-options.png, linkshell-member-tell-draft.png, linkshell-member-tell-canceled.png",
-   "reason_class": "needs-fix",
-   "reason": "Still differs. Stored reference frames: member Tell closes the member menu and the Link List, but the Commands menu and the held-item list stay drawn behind the '/tell <name>' draft, and stay after Escape with a 'Say' line open. Kuluu closes every window on Tell (draft and 'Say>' after Escape match). The older 'roster stays behind the draft' wording does not match these frames. (Kuluu 28a15b787, 2026-12-22, Kuluu alone against the stored reference half, implement-b978-w40.)",
+   "evidence": "artifacts/implement-b978-w38/linklist-tell.png; artifacts/communications-568a/linkshell-member-tell-draft.png",
+   "reason": "Kuluu c7cb28149 on a local server, against the stored reference observation: Tell keeps the held list behind the draft and Escape leaves the Say line open over it.",
    "identity": "november"
   },
   {
