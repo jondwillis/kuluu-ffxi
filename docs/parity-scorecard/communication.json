@@ -999,11 +999,10 @@
   {
    "family": "communication",
    "scenario": "Linkshell window row order with a linkshell or pearlsack and a linkpearl held",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-mwmc.6",
-   "evidence": "artifacts/implement-b978-w40/recheck30/sheet-order.png; reference half: observation survey-e1c4-wz (ref 4cb22de, 2026-12-01) recorded in the earlier text of this row",
-   "reason_class": "needs-fix",
-   "reason": "Still differs. With the Linkpearl in inventory slot 14 and the equipped Linkshell in slot 52, Kuluu lists the pearl first (rows sort by inventory index, kuluu/src/view_native/text_input/linkshell.rs held rows). The reference lists shell or sack above the pearl; its full sort key is unobserved. (Kuluu 28a15b787, 2026-12-22, Kuluu alone against the stored reference half, implement-b978-w40.)",
+   "evidence": "artifacts/implement-b978-w38/linkshell-order.png",
+   "reason": "Kuluu c7cb28149 on a local server, against the stored reference observation: shell in slot 25 lists above pearl in slot 14 (sack order covered by unit test).",
    "identity": "november"
   },
   {
