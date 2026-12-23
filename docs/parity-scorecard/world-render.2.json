@@ -10718,6 +10718,15 @@
    "bead": "kuluu-next-0a3l",
    "evidence": "docs/riverne-warp-streamer-star-view-implement-1462-w86-20261223.json; artifacts/implement-1462-w86/spin_15.png, m_t200_ref.png, spin_13.png, south29_new_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Actor face close-up, mirrored head halves (Southern San d'Oria !cs 955, Amaura model 144): no seam down the midline",
+   "status": "matched",
+   "reason": "Reference draws every skinned actor mesh with clamp addressing and shows no seam; Kuluu matches after actor textures clamp.",
+   "bead": "kuluu-next-fk50.171",
+   "evidence": "docs/actor-texture-clamp-and-weather-layers-implement-1462-w89-20261223.json; artifacts/implement-1462-w89/amaura-ref.png, amaura-kuluu-clamp.png",
+   "identity": "november"
   }
  ]
 }

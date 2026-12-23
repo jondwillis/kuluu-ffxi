@@ -12,6 +12,7 @@ use std::sync::Arc;
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::primitives::Aabb;
 use bevy::camera::visibility::NoAutoAabb;
+use bevy::image::{ImageAddressMode, ImageSampler, ImageSamplerDescriptor};
 use bevy::mesh::{Indices, MeshTag, PrimitiveTopology, VertexAttributeValues};
 use bevy::prelude::*;
 use bevy::tasks::futures_lite::future;
@@ -4471,6 +4472,11 @@ pub fn track_joint_nameplate_offsets(
 /// Nothing reads actor texels back on the CPU, and a Texture Filtering change reloads the look
 /// through `ActorPrepKey` rather than patching the asset, so the main-world copy is dropped at
 /// upload (`RenderAssetUsages::RENDER_WORLD`).
+///
+/// The reference draws every skinned actor mesh with clamp addressing on both axes
+/// (docs/actor-texture-clamp-and-weather-layers-implement-1462-w89-20261223.json). Mirrored
+/// head halves put their midline at `u = 0`, so repeat addressing filters in the opposite
+/// atlas column and draws a bright seam down the face.
 fn decoded_texture_to_image(
     t: DecodedTexture,
     q: kuluu_render_gfx::zone_texture::TextureQuality,
@@ -4483,8 +4489,18 @@ fn decoded_texture_to_image(
         q,
         cutout,
     );
+    img.sampler = ImageSampler::Descriptor(actor_sampler_descriptor(q.anisotropy));
     img.asset_usage = RenderAssetUsages::RENDER_WORLD;
     img
+}
+
+fn actor_sampler_descriptor(anisotropy: u16) -> ImageSamplerDescriptor {
+    ImageSamplerDescriptor {
+        address_mode_u: ImageAddressMode::ClampToEdge,
+        address_mode_v: ImageAddressMode::ClampToEdge,
+        address_mode_w: ImageAddressMode::ClampToEdge,
+        ..kuluu_render_gfx::zone_texture::sampler_descriptor(anisotropy)
+    }
 }
 
 /// Pose one actor outside the live snapshot path, for the offline render
@@ -9707,6 +9723,21 @@ mod actor_texture_tests {
             plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
             collision_spheres: Vec::new(),
         }
+    }
+
+    #[test]
+    fn actor_images_clamp_on_both_axes() {
+        let img = decoded_texture_to_image(
+            tex(2, 2),
+            kuluu_render_gfx::zone_texture::TextureQuality::default(),
+        );
+        let ImageSampler::Descriptor(sampler) = img.sampler else {
+            panic!("actor images carry their own sampler");
+        };
+        assert!(matches!(
+            (sampler.address_mode_u, sampler.address_mode_v),
+            (ImageAddressMode::ClampToEdge, ImageAddressMode::ClampToEdge)
+        ));
     }
 
     #[test]
