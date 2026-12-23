@@ -1,0 +1,23 @@
+{
+ "schema": "weapon effect paired trial",
+ "bead": "kuluu-next-vxne.6.9",
+ "worker": "implement-b978-w36",
+ "date": "2026-12-22",
+ "identity": {
+  "host": "laptop",
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1",
+  "reference_profile": "baseline, --timing",
+  "kuluu_build": "a7167a980 plus the ordered loop stop/start dispatch of this commit (debug), baseline menu profile, --timing",
+  "server": "local slot 0 (lazy, synthetic provider: held Synmob; not LSB-produced behaviour)",
+  "zone": "West Ronfaure",
+  "characters": "reference Shadecheck, Kuluu Shadenative, MNK 99, Girru 18786"
+ },
+ "cause_found": "The Girru main weapon DAT (ROM/268/52.DAT) !w01 ends lop0 and starts it again on frame 0. Kuluu applied every start of a tick before every stop, so the stop removed the new loop and no glow drew. The Fermion Sword starts its loop on frame 20, so it did not show this.",
+ "cases": {
+  "on": "Both: hilt only until the draw motion ends, then an orange flame glow on both fists, on the player and on the partner; no glow after the sheathe. Before the fix Kuluu drew none.",
+  "off": "Both: no glow at any point of draw, engaged and sheathe."
+ },
+ "limits": "Frames are stills at 3 to 4 per second (reference backbuffer capture and Kuluu key-drive screenshot); the screen was locked. Flame flicker timing was not compared.",
+ "frames": "artifacts/implement-b978-w36/girru (git-ignored)"
+}

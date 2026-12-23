@@ -3430,6 +3430,15 @@
    "bead": "kuluu-next-vxne.61",
    "evidence": "docs/party-battle-modes-implement-1462-w22-20261222.json",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3 Weapon Effect ON and OFF with a hand-to-hand effect weapon (Girru 18786, MNK 99): ON shows a flame glow on both fists from the end of the draw until the sheathe, OFF shows none",
+   "status": "matched",
+   "reason": "Paired 2026-12-22 after ordered loop stop/start dispatch: ON glow on both fists and OFF no glow agree, player and partner. Stills only; flame flicker timing not compared.",
+   "bead": "kuluu-next-vxne.6.9",
+   "evidence": "docs/weapon-effect-girru-paired-observations-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/girru/on_ref_kuluu.jpg; artifacts/implement-b978-w36/girru/off_ref.jpg; artifacts/implement-b978-w36/girru/off_kuluu.jpg",
+   "identity": "november"
   }
  ]
 }
