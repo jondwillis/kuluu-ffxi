@@ -2552,10 +2552,17 @@ impl SessionState {
     /// downstream consumers (NativeSource scene rebuilds) skip no-op events.
     /// NPC dialogue, vendor stock, and the owned pet's target index belong to
     /// one map connection; a zone change or disconnect ends them. The pet
-    /// returns with the next authoritative owner sync.
+    /// returns with the next authoritative owner sync. Placed furnishings end
+    /// with it too.
     fn clear_zone_scoped_interactions(&mut self) -> bool {
+        // The server sends the safes again at every zone-in, and a Mog House
+        // visitor gets only the host's placed items, in other slots. Placements
+        // kept from the zone left would mix the two rooms (LSB charutils
+        // SendInventory).
+        let furnished = !std::mem::take(&mut self.furnishings).is_empty();
         let trade = &self.player_trade;
-        let changed = self.dialog.is_some()
+        let changed = furnished
+            || self.dialog.is_some()
             || self.fish_ranking.is_some()
             || self.chocobet.is_some()
             || self.player_search != PlayerSearch::Idle

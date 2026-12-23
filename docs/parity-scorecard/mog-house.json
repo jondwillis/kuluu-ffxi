@@ -785,11 +785,11 @@
   {
    "family": "mog-house",
    "scenario": "Visitor in another player's Open Mog sees the owner's placed furniture",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-db1t",
-   "evidence": "artifacts/implement-1462-w68/a4/pair_ref.png",
+   "evidence": "artifacts/implement-1462-w74/g01_kuluu.png, g02_kuluu.png, g01_ref.png, v00_kuluu.png, h05_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "A reference visitor with nothing placed sees the host's furniture (artifacts/implement-1462-w68/a4). Kuluu no longer filters it out; not yet seen in a Kuluu visitor.",
+   "reason": "Kuluu visitor in a reference host's Open Mog (2026-12-22, private local server): the host's items stand at the host's positions and none of the visitor's own items remain, including safe slot 30. After leaving, the visitor's own room shows its own furnishing again.",
    "identity": "november"
   },
   {
@@ -1053,12 +1053,31 @@
   {
    "family": "mog-house",
    "scenario": "Gardening: mature plant flowers glow",
-   "status": "different",
-   "reason": "At Vana 21:5x the reference draws only the faint fl halo generators (kah1 has no instance); Kuluu also draws the kah points of light and a brighter halo. The reference drew points in the c20 frame, so what gates kah is not established.",
+   "status": "matched",
+   "reason": "Paired at the same Vana hour (about 22:00) after a reference zone-in: both draw the fl halo and the kah points of light, all seven generators running in both. The hour does not gate them. Open: after one zone-in near 3:03 the reference had no instance of any of the seven, and an earlier 21:5x session had fl00 only; cause not established.",
    "bead": "kuluu-next-88dy",
-   "evidence": "artifacts/implement-1462-w68/r6, r7, glow3.png; reference artifacts/survey-8409-n/ref/c20-mature.png; Kuluu 4c269fbb6",
+   "evidence": "artifacts/implement-1462-w74/t02_ref.png, t03_kuluu.png (Vana 22h), a09_ref.png; reference 4cb22de, game 30261102_0",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: placed mannequin drawn in the room",
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws no mannequin (items 0x100-0x107): needs the extdata look and pose in the snapshot and a PC-look actor.",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "evidence": "artifacts/implement-1462-w74/a01_ref.png (statues only); specification on kuluu-next-f6s0.24.3.2",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: placed statue furnishing drawn in the room",
+   "status": "matched",
+   "reason": "Atomos statue (floor rotation 3) and behemoth statue (rotation 2) stand at the reference positions and facings; bed rotation 2, table and clock rotation 3 and the flowerpot also match. Items 0x108-0x11A share the skeleton file layout; campfire and bonfire not checked.",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "evidence": "artifacts/implement-1462-w74/a01_ref.png, artifacts/implement-1462-w74/a01_kuluu.png, artifacts/implement-1462-w74/a04_ref.png, artifacts/implement-1462-w74/a04_kuluu.png; reference 4cb22de, game 30261102_0",
+   "identity": "november"
   }
  ]
 }

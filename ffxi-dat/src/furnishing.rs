@@ -63,6 +63,17 @@ const COLLISION_FLOOR_Y: f32 = -0.1;
 /// do not block (VA 0x101CE980, 0x1016FF00).
 const SKELETON_FURNISHINGS: std::ops::RangeInclusive<u16> = 0x100..=0x12B;
 
+/// Items the reference draws as mannequins (item type 14), dressed from their
+/// extdata.
+const MANNEQUINS: std::ops::RangeInclusive<u16> = 0x100..=0x107;
+
+/// Whether the reference draws `item` as a skeleton model from its static
+/// model file, such as a statue or a campfire (VA 0x101CE980). Mannequins are
+/// skeleton actors too, but their look comes from the item's extdata.
+pub fn is_skeleton_prop(item: u16) -> bool {
+    SKELETON_FURNISHINGS.contains(&item) && !MANNEQUINS.contains(&item)
+}
+
 /// The ground-floor room models whose furniture blocks movement
 /// (VA 0x100F9790).
 const SOLID_GROUND_ROOM_MODELS: std::ops::RangeInclusive<u16> = 0x121..=0x123;
@@ -326,6 +337,15 @@ fn parse_plants(data: &[u8]) -> Option<Vec<Vec<u32>>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn statues_are_skeleton_props_and_mannequins_and_furniture_are_not() {
+        assert!(is_skeleton_prop(0x108));
+        assert!(is_skeleton_prop(0x12B));
+        assert!(!is_skeleton_prop(0x107), "mannequin");
+        assert!(!is_skeleton_prop(2), "bed");
+        assert!(!is_skeleton_prop(0x12C));
+    }
 
     fn row(flags: u8, item: u16, width: u8, depth: u8) -> [u8; RECORD_LEN] {
         let [lo, hi] = item.to_le_bytes();

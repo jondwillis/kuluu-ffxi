@@ -1,7 +1,9 @@
 #![cfg(not(target_arch = "wasm32"))]
 
 mod npc;
+mod prop;
 pub use npc::{load_initialized_npc, load_npc, load_npc_init_look, load_npc_model_redirect};
+pub use prop::{spawn_prop_actors, tick_prop_actors, PropActor, PropActorLoad};
 
 use std::collections::HashMap;
 use std::fs;
@@ -4481,8 +4483,17 @@ pub fn advance_actor_pose_standalone(
 /// Register this pose owner in `ActorMotionSystems::Pose` when using ordered motion providers.
 pub fn tick_ffxi_render_actors(
     context: crate::actor_pose::ActorPoseContext,
+    registry: ResMut<FfxiSkinRegistry>,
+    actors: Query<&mut FfxiRenderActor>,
+) {
+    tick_untracked_actors(context, registry, actors);
+}
+
+/// Poses the actors of `q_actors` outside the live snapshot path.
+fn tick_untracked_actors<F: bevy::ecs::query::QueryFilter>(
+    context: crate::actor_pose::ActorPoseContext,
     mut registry: ResMut<FfxiSkinRegistry>,
-    mut q_actors: Query<&mut FfxiRenderActor>,
+    mut q_actors: Query<&mut FfxiRenderActor, F>,
 ) {
     let elapsed_frames = context.time.delta_secs() * FRAME_RATE;
     let policy = context.policy();

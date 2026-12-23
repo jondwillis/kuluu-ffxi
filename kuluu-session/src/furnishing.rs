@@ -344,6 +344,19 @@ pub(crate) mod tests {
         assert!(state.furnishings.is_empty(), "taken down in Layout");
     }
 
+    #[test]
+    fn a_zone_change_drops_every_placement() {
+        let mut state = SessionState::default();
+        furnishing(&mut state, &attr(1, 7, 2, BED));
+        state.apply_event(&AgentEvent::ZoneChanged {
+            from: Some(230),
+            to: 230,
+            myroom: None,
+            mog_zone_flag: false,
+        });
+        assert!(state.furnishings.is_empty());
+    }
+
     fn list(category: u8, index: u8, item_no: u16, quantity: u32) -> ItemList {
         let mut body = [0u8; 12];
         body[0..4].copy_from_slice(&quantity.to_le_bytes());
