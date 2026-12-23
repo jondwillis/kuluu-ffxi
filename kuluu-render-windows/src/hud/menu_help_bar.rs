@@ -746,6 +746,22 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
+        // A tabula an event shows keeps its title, with no help line.
+        mode if !matches!(mode, InputMode::Menu(_))
+            && sources
+                .maze
+                .as_ref()
+                .is_some_and(|view| view.window.is_some()) =>
+        {
+            (
+                Some(BarContent {
+                    title: crate::hud::maze_monger::LIST_TITLE.to_string(),
+                    counter: None,
+                    hint: String::new(),
+                }),
+                false,
+            )
+        }
         // A primer page fills the screen and hides the help bar.
         InputMode::Menu(_) if page_view.as_ref().is_some_and(|view| view.is_open()) => {
             (None, false)
@@ -936,6 +952,11 @@ pub fn update_menu_help_bar(
                                     .blue_spells
                                     .as_ref()
                                     .map(|view| crate::hud::blue_spell_editor::help_text(view))
+                                    .unwrap_or_default(),
+                                MenuKind::MazeTabula => sources
+                                    .maze
+                                    .as_ref()
+                                    .map(|view| view.help.clone())
                                     .unwrap_or_default(),
                                 MenuKind::Automaton => sources
                                     .automaton
@@ -1216,7 +1237,7 @@ pub fn update_menu_help_bar(
     }
 
     let no_page_action = !dynamic.root.page_hint()
-        || matches!(presented, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Map | MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipmentChoice | MenuKind::Automaton | MenuKind::BlueSpells | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
+        || matches!(presented, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Map | MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipmentChoice | MenuKind::Automaton | MenuKind::MazeTabula | MenuKind::BlueSpells | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
     for (mut node, page, counter) in &mut views.controls {
         let shown = if page {
             is_menu && !no_page_action
@@ -1290,6 +1311,7 @@ pub struct HelpBarViews<'w, 's> {
 /// parameter limit.
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct HelpSources<'w> {
+    maze: Option<Res<'w, crate::hud::maze_monger::MazePickerView>>,
     providers: Option<Res<'w, super::menu_navigation::MenuProviders>>,
     provider_input: Option<Res<'w, super::menu_navigation::ProviderMenuInputAvailable>>,
     currency_text: Option<Res<'w, crate::hud::currencies::CurrencyText>>,

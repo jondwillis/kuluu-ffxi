@@ -797,6 +797,22 @@ const INDEXED_CALL: u8 = 0x07;
 const INDEXED_CALL_TABLE_OFS: usize = 2;
 const INDEXED_CALL_INDEX_OFS: usize = 4;
 const INDEXED_CALL_SIZE: usize = 6;
+/// 0x71 case 0x20 shows a Maze tabula view only; case 0x21 closes it
+/// (docs/maze-monger-research-20261202.md, F3).
+const MAZE_VIEW_OPEN: u8 = 0x20;
+const MAZE_VIEW_CLOSE: u8 = 0x21;
+/// Case 0x20 reads the tabula item id and six extdata dwords from u16 operands
+/// at +2, +4, ... +0xE.
+const MAZE_VIEW_ITEM_OFS: usize = 2;
+const MAZE_VIEW_EXDATA_DWORDS: usize = 6;
+
+/// The tabula an event shows view only.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MazeTabulaView {
+    pub item: u16,
+    pub exdata: [u8; MAZE_VIEW_EXDATA_DWORDS * 4],
+}
+
 /// 0x71 cases that open the numeric text-input window: 0x10 with a fixed
 /// limit, 0x12 with a limit operand. Cases 0x11 and 0x13 poll it.
 const TEXT_INPUT_OPEN: u8 = 0x10;
@@ -1234,6 +1250,8 @@ struct EventSignals {
     /// is closed. 0x93 and 0xCC cases 0/1/3 write it; the reference keeps one
     /// item-info window for the whole client, so every task shares it.
     item_card: Option<u16>,
+    /// The tabula view 0x71 case 0x20 opened, until case 0x21 or event end.
+    maze_view: Option<MazeTabulaView>,
     /// Wait units left on the music load the last song change started.
     /// 0x9A MUSICREADWAIT holds every task that reaches it until zero.
     music_load_units: f32,
@@ -1280,6 +1298,7 @@ impl Default for EventSignals {
             event_strings: [[0; 16]; EVENT_STRING_SLOTS],
             string_tables: std::array::from_fn(|_| None),
             item_card: None,
+            maze_view: None,
             music_track: None,
             music_load_units: 0.0,
             map_load_passes: 0,
@@ -1684,6 +1703,22 @@ impl EventVm {
         self.event_signals.lock().unwrap().item_card = (item != 0).then_some(item);
     }
 
+    /// The Maze tabula view the event has open.
+    pub fn maze_view(&self) -> Option<MazeTabulaView> {
+        self.event_signals.lock().unwrap().maze_view
+    }
+
+    /// 0x71 case 0x20: read the seven operands and open the view.
+    fn open_maze_view(&self) {
+        let item = self.getworkofs(MAZE_VIEW_ITEM_OFS, 0) as u16;
+        let mut exdata = [0u8; MAZE_VIEW_EXDATA_DWORDS * 4];
+        for (i, chunk) in exdata.chunks_mut(4).enumerate() {
+            let value = self.getworkofs(MAZE_VIEW_ITEM_OFS + 2 * (i + 1), 0);
+            chunk.copy_from_slice(&value.to_le_bytes());
+        }
+        self.event_signals.lock().unwrap().maze_view = Some(MazeTabulaView { item, exdata });
+    }
+
     /// Answer the open text-input window. `Some` stores the first 16 bytes
     /// of the typed text; `None` is the cancel path, which zeroes the buffer
     /// as the window callback does. Either way the window closes, the player
@@ -1857,6 +1892,7 @@ impl EventVm {
         self.selection_made = false;
         self.event_signals.lock().unwrap().message_open = MESSAGE_OPEN_NONE;
         self.event_signals.lock().unwrap().item_card = None;
+        self.event_signals.lock().unwrap().maze_view = None;
         let mut cancel = |child: &mut EventVm| child.force_cancel();
         self.for_each_child_vm(&mut cancel);
     }
@@ -2971,7 +3007,9 @@ impl EventVm {
         if matches!(result, StepResult::Done | StepResult::Cancelled)
             && (self.scene.is_none() || self.completion_result().is_some())
         {
-            self.event_signals.lock().unwrap().item_card = None;
+            let mut signals = self.event_signals.lock().unwrap();
+            signals.item_card = None;
+            signals.maze_view = None;
         }
         self.step_elapsed = None;
         self.last_waiting = matches!(result, StepResult::Waiting);
@@ -4499,6 +4537,10 @@ impl EventVm {
                             });
                         }
                         (OP_STATUSSET, 2..=4) => self.update_actor_retention(sub),
+                        (OP_MENU, MAZE_VIEW_OPEN) => self.open_maze_view(),
+                        (OP_MENU, MAZE_VIEW_CLOSE) => {
+                            self.event_signals.lock().unwrap().maze_view = None;
+                        }
                         // 0x71 numeric open: type is the work operand + 1.
                         (OP_MENU, TEXT_INPUT_OPEN | TEXT_INPUT_OPEN_LIMITED) => {
                             let window = self.getworkofs(TEXT_INPUT_WORK_OFS, 0).wrapping_add(1);
@@ -7181,6 +7223,28 @@ mod tests {
 
     /// Event 6003's close operand `93 00 80` is reference 0; its value 0
     /// closes the card (docs/voidwatch-6003-params-20261203.md).
+    /// 0x71 sub 0x20 resolves the tabula item and six extdata dwords and opens
+    /// the view; sub 0x21 closes it (Shopfront event 20001).
+    #[test]
+    fn maze_view_opens_with_resolved_operands_and_closes() {
+        let mut data = vec![OP_MENU, 0x20];
+        for i in 0u8..7 {
+            data.extend([i, 0x80]);
+        }
+        data.extend([OP_MESSAGE, 0x07, 0x80, OP_MESWAIT, OP_MENU, 0x21]);
+        data.extend([OP_MESSAGE, 0x07, 0x80, OP_MESWAIT, OP_END]);
+        let references = vec![28672, 0x0100_0201, 0, 0, 0, 0, 0, 0];
+        let mut e = vm(data, references);
+        assert_eq!(e.step(), StepResult::Waiting);
+        let view = e.maze_view().expect("the view is open at the message");
+        assert_eq!(view.item, 28672);
+        assert_eq!(view.exdata[..4], [0x01, 0x02, 0x00, 0x01]);
+        assert_eq!(view.exdata[4..], [0; 20]);
+        e.dismiss_message();
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.maze_view(), None);
+    }
+
     #[test]
     fn item_card_high_byte_0x80_is_a_reference_index() {
         let data = vec![

@@ -947,72 +947,65 @@
   {
    "family": "content",
    "scenario": "Maze picker voucher list: unlocked vouchers, current-voucher emphasis, help 677 and item descriptions",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.58.4",
-   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "evidence": "artifacts/implement-b978-w39/maze: open_ref.png notice_ref.png; kuluu/k3.png kuluu/k20.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Observed as described. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+   "reason": "Unlocked vouchers with icons, current voucher green, help 677 and item description match the reference. Kuluu 72d3037dc, ref 4cb22de game 30261102_0 baseline, local server slot (unlocks by GM Lua, 0x0AD from LSB learn calls), 2026-12-22."
   },
   {
    "family": "content",
    "scenario": "Maze picker rune list: filter row, grey incompatible runes, held emphasis",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.58.4",
-   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "evidence": "artifacts/implement-b978-w39/maze: grey_ref.png ref2/r6.png; kuluu/k13.png kuluu/k19.png kuluu/k22.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Filter row first, 038 grey under voucher 02. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+   "reason": "Type row first, 10 rows, forbidden rune 038 grey with help 679 (voucher 01), held rune orange, attached runes green. Kuluu 72d3037dc, ref 4cb22de game 30261102_0 baseline, local server slot (unlocks by GM Lua, 0x0AD from LSB learn calls), 2026-12-22."
   },
   {
    "family": "content",
    "scenario": "Maze picker type filter sub-list narrows the rune list",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.58.4",
-   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "evidence": "artifacts/implement-b978-w39/maze: filt_ref.png filt2_ref.png; kuluu/k17.png kuluu/k52-filtered.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Observed. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+   "reason": "Eleven shape rows open at the right; a choice narrows the list and keeps the cursor on the Type row. Kuluu 72d3037dc, ref 4cb22de game 30261102_0 baseline, local server slot (unlocks by GM Lua, 0x0AD from LSB learn calls), 2026-12-22."
   },
   {
    "family": "content",
    "scenario": "Maze picker rune help text for the selected voucher",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.58.2",
-   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "evidence": "artifacts/implement-b978-w39/maze: ref2/r6.png after_ref.png; kuluu/k13.png kuluu/k22.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Per-rune type text observed. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+   "reason": "DAT 55691 text for the rune and voucher matches the reference panel. Kuluu 72d3037dc, ref 4cb22de game 30261102_0 baseline, local server slot (unlocks by GM Lua, 0x0AD from LSB learn calls), 2026-12-22."
   },
   {
    "family": "content",
    "scenario": "Maze tabula 5x5 grid: blocked cells and rune placement (rotation and error sound not observed)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.58.4",
-   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "evidence": "artifacts/implement-b978-w39/maze: after_ref.png; kuluu/k12.png kuluu/k13.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Placement works, blocked cell refuses; rotation key not found. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+   "reason": "Blocked cells 6 and 18; three placed runes cover the same cells and colours as the reference. Kuluu 72d3037dc, ref 4cb22de game 30261102_0 baseline, local server slot (unlocks by GM Lua, 0x0AD from LSB learn calls), 2026-12-22."
   },
   {
    "family": "content",
    "scenario": "Maze voucher change asks notice 246 and clears runes on Yes",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.58.4",
-   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "evidence": "artifacts/implement-b978-w39/maze: notice_ref.png yes_ref.png; kuluu/k20.png kuluu/k22.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Observed, No keeps, Yes clears. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+   "reason": "Notice 246 Yes/No with default No and no help line; Yes changes the voucher and clears the runes. Kuluu 72d3037dc, ref 4cb22de game 30261102_0 baseline, local server slot (unlocks by GM Lua, 0x0AD from LSB learn calls), 2026-12-22."
   },
   {
    "family": "content",
    "scenario": "Maze picker close sends c2s 0x0D8 only after a change",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.58.3",
-   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "evidence": "artifacts/implement-b978-w39/maze: ref-0x0d8-tap.json; kuluu/0x0d8-trace.txt",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: One 0x0D8 after change, none after unchanged reopen. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+   "reason": "Live send exdata is byte identical to the reference placement run; an unchanged close sends nothing. Kuluu 72d3037dc, ref 4cb22de game 30261102_0 baseline, local server slot (unlocks by GM Lua, 0x0AD from LSB learn calls), 2026-12-22."
   },
   {
    "family": "content",
@@ -1557,12 +1550,11 @@
   {
    "family": "content",
    "scenario": "Maze Mongers Shopfront order prompt (event 20001)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.58",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/maze-*",
+   "evidence": "artifacts/implement-b978-w39/maze: ref2/k43.png ref2/k44.png; kuluu/k45.png kuluu/k47.png",
    "identity": "november",
-   "reason": "Reference only: Lower Jeuno, !inject synthetic/maze-0x0ad-vouchers-runes.bin, Maze Mongers Shopfront event 20001 prints 'You are about to order a maze with your specified settings.' then 'Proceed? (You have accumulated 5 C.C. points.)'. Kuluu half not run; the picker lists were not reached.",
-   "reason_class": "needs-fix"
+   "reason": "Event overlay fixture (synthetic provider). Both clients print the order lines and the Yes/No query. Kuluu 72d3037dc, ref 4cb22de game 30261102_0 baseline, local server slot (unlocks by GM Lua, 0x0AD from LSB learn calls), 2026-12-22."
   },
   {
    "family": "content",
@@ -1829,11 +1821,10 @@
   {
    "family": "content",
    "scenario": "Maze Monger Shopfront tabula view and messages 9767/9768 (Lower Jeuno, s2c 0x0AD) (synthetic provider, not LSB-produced behaviour)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.58.5",
-   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (L1)",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens the Shopfront tabula view and prints 9767/9768; Kuluu has no 0x0AD view or picker.",
+   "evidence": "artifacts/implement-b978-w39/maze: ref2/k43.png; kuluu/k47.png",
+   "reason": "Event overlay fixture (synthetic provider). View-only picker with the attached rune, its help text and title; it closes on advance. Kuluu 72d3037dc, ref 4cb22de game 30261102_0 baseline, local server slot (unlocks by GM Lua, 0x0AD from LSB learn calls), 2026-12-22.",
    "identity": "november"
   },
   {
@@ -2282,32 +2273,29 @@
   {
    "family": "content",
    "scenario": "Maze Tabula R01 opens the view-only tabula (empty list, grid, no help line)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.58.4",
-   "evidence": "docs/instance-content-residual-observations-survey-a0a0-w49-20261204.json (survey-a0a0-w49; local lock-server copy, pin 4cb22de, game 30261102_0, baseline)",
+   "evidence": "artifacts/implement-b978-w39/maze: open3_ref.png; kuluu/k53-r01.png kuluu/k54-r01-escape.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Use on R01 opens the Tabula window with an empty list pane and the 5x5 grid with two blocked cells; Enter and arrows do nothing and Escape returns to Items. Kuluu: '/item' prints 'Unable to use item.' and no view exists."
+   "reason": "Empty list, grid with two blocked cells, no help line; Enter and arrows do nothing and Escape returns to Items. Kuluu 72d3037dc, ref 4cb22de game 30261102_0 baseline, local server slot (unlocks by GM Lua, 0x0AD from LSB learn calls), 2026-12-22."
   },
   {
    "family": "content",
    "scenario": "Maze tabula held rune: the Minus key rotates it with se000015",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.58.4",
-   "evidence": "docs/instance-content-residual-observations-survey-a0a0-w49-20261204.json (survey-a0a0-w49; local lock-server copy, pin 4cb22de, game 30261102_0, baseline)",
+   "evidence": "artifacts/implement-b978-w39/maze: held_ref.png; kuluu/k31.png kuluu/sfx-trace.txt",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: the main-row Minus key rotates the held two-cell rune tile and plays se000015.spw; a second press turns it back. Kuluu: no picker and no rotation."
+   "reason": "Main-row Minus and numpad minus rotate the held tile and request se 15. This run's reference rotated on numpad minus only. Kuluu 72d3037dc, ref 4cb22de game 30261102_0 baseline, local server slot (unlocks by GM Lua, 0x0AD from LSB learn calls), 2026-12-22."
   },
   {
    "family": "content",
    "scenario": "Maze tabula: confirm over a blocked cell plays the error buffer from se000004",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.58.4",
-   "evidence": "docs/instance-content-residual-observations-survey-a0a0-w49-20261204.json (survey-a0a0-w49; local lock-server copy, pin 4cb22de, game 30261102_0, baseline)",
+   "evidence": "artifacts/implement-b978-w39/maze: docs/maze-monger-paired-observations-20261202.json; kuluu/k23.png kuluu/sfx-trace.txt",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: confirm over the blocked cell plays the confirm buffer then a buffer from se000004.spw, and places nothing (2 of 2); a free cell plays only the confirm buffer. Kuluu: no picker and no sound."
+   "reason": "Confirm over a blocked cell requests se 2 then se 4 and places nothing; the tile stays held. Kuluu 72d3037dc, ref 4cb22de game 30261102_0 baseline, local server slot (unlocks by GM Lua, 0x0AD from LSB learn calls), 2026-12-22."
   },
   {
    "family": "content",

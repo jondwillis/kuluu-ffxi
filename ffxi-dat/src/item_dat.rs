@@ -497,11 +497,65 @@ impl ItemTable {
         decode_icon(&self.block(item_id)?.1)
     }
 
+    /// The Maze fields of a tabula, voucher or rune item.
+    pub fn maze_data(&self, item_id: u16) -> Option<MazeItemData> {
+        let (layout, block) = self.block(item_id)?;
+        decode_maze(&block, layout)
+    }
+
     /// The automaton fields of a puppet item (heads, frames and attachments).
     /// `None` for other items and for layouts whose puppet block is unmeasured.
     pub fn puppet(&self, item_id: u16) -> Option<PuppetItem> {
         let (layout, block) = self.block(item_id)?;
         decode_puppet(&block, layout)
+    }
+}
+
+/// Item types of the Maze items (research F6,
+/// docs/maze-monger-research-20261202.md).
+const ITEM_TYPE_MAZE_TABULA: [u16; 2] = [0x16, 0x17];
+const ITEM_TYPE_MAZE_VOUCHER: u16 = 0x18;
+const ITEM_TYPE_MAZE_RUNE: u16 = 0x19;
+/// The type-specific data of the Maze items, before the header shift.
+const MAZE_DATA_OFFSET: usize = 0x12;
+/// A tabula cell that takes no rune.
+pub const MAZE_CELL_BLOCKED: u8 = 0xfe;
+/// The rune element byte of a rune with no element.
+pub const MAZE_ELEMENT_NONE: u8 = 0xff;
+
+/// What a Maze item block carries beyond names and icon.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MazeItemData {
+    /// The 5x5 cell map, row-major: open, blocked or an element 0 to 7.
+    Tabula { cells: [u8; 25] },
+    /// Bit i allows rune item 28800 + i.
+    Voucher { rune_mask: [u64; 8] },
+    /// The element (0 to 7, or [`MAZE_ELEMENT_NONE`]) and the piece shape.
+    Rune { element: u8, shape: u8 },
+}
+
+fn decode_maze(block: &[u8], layout: ItemBlockLayout) -> Option<MazeItemData> {
+    let item_type = read_u16_le(block, ITEM_TYPE_OFFSET + layout.header_shift())?;
+    let data = block.get(MAZE_DATA_OFFSET + layout.header_shift()..)?;
+    if ITEM_TYPE_MAZE_TABULA.contains(&item_type) {
+        return Some(MazeItemData::Tabula {
+            cells: data.get(..25)?.try_into().ok()?,
+        });
+    }
+    match item_type {
+        ITEM_TYPE_MAZE_VOUCHER => {
+            let bytes = data.get(..64)?;
+            Some(MazeItemData::Voucher {
+                rune_mask: std::array::from_fn(|i| {
+                    u64::from_le_bytes(bytes[i * 8..i * 8 + 8].try_into().expect("8 bytes"))
+                }),
+            })
+        }
+        ITEM_TYPE_MAZE_RUNE => Some(MazeItemData::Rune {
+            element: *data.first()?,
+            shape: *data.get(1)?,
+        }),
+        _ => None,
     }
 }
 

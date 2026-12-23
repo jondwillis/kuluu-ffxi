@@ -836,7 +836,7 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::EquipmentStorage => &EQUIPMENT_STORAGE_LABELS,
         MenuKind::EquipmentChoice => &super::automaton_equipment::CHOICE_ROWS,
         // Drawn by `hud::automaton_equipment`.
-        MenuKind::Automaton => &[],
+        MenuKind::Automaton | MenuKind::MazeTabula => &[],
         // Drawn by `hud::blue_spell_editor`.
         MenuKind::BlueSpells => &[],
 
@@ -891,6 +891,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::Debug => "Debug",
         MenuKind::Graphics => "Graphics",
         MenuKind::Equipment | MenuKind::EquipmentChoice | MenuKind::Automaton => "Equipment",
+        MenuKind::MazeTabula => crate::hud::maze_monger::LIST_TITLE,
         MenuKind::Magic => "Magic",
         MenuKind::BlueSpells => "Blue Magic",
         MenuKind::Abilities => "Abilities",
@@ -969,6 +970,7 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
         kind,
         MenuKind::Equipment
             | MenuKind::Automaton
+            | MenuKind::MazeTabula
             | MenuKind::EquipSlot(_)
             | MenuKind::EquipInventory
             | MenuKind::Items

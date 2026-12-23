@@ -1,0 +1,546 @@
+//! The Maze tabula picker window (kuluu-next-f6s0.27.58.4): the voucher or rune
+//! list, the 5x5 tabula grid, the description panel and the shape filter. It
+//! draws [`MazePickerView`]; the client's `MazeMongerPlugin` owns the keys and
+//! the state. Without this plugin the picker takes keys and shows nothing.
+
+use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
+use bevy::ecs::system::SystemParam;
+use bevy::picking::hover::Hovered;
+use bevy::prelude::*;
+use bevy::ui_widgets::{Activate, Button};
+
+use crate::hud::chrome::menu_frame;
+use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
+use crate::hud::item_ui::{text_font, theme, EQUIPPED};
+use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::style::{space, Length, WINDOW_Z};
+use kuluu_render_core::components::InGameEntity;
+
+/// Cells along one side of the tabula.
+pub const SIDE: usize = 5;
+/// Rows the voucher and rune list shows at once.
+pub const LIST_ROWS: usize = 10;
+pub const LIST_TITLE: &str = "Tabula";
+
+const LIST_WIDTH: Length = Length::points(176.0);
+const GRID_PANE_WIDTH: Length = Length::points(176.0);
+const ROW_HEIGHT: Length = Length::points(16.0);
+const ICON: Length = Length::points(14.0);
+const HEADER_ICON: Length = Length::points(28.0);
+const CELL: Length = Length::points(24.0);
+const FILTER_CELL: Length = Length::points(5.0);
+const DETAIL_HEIGHT: Length = Length::points(80.0);
+const FONT: f32 = 11.0;
+
+/// How a list row is drawn: the current voucher and attached runes are
+/// emphasised, the held rune differs from them, a forbidden rune is grey.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum RowTone {
+    #[default]
+    Plain,
+    Current,
+    Held,
+    Disabled,
+}
+
+impl RowTone {
+    fn color(self) -> Color {
+        match self {
+            Self::Plain => theme::TEXT,
+            Self::Current => EQUIPPED,
+            Self::Held => Color::srgb_u8(255, 140, 90),
+            Self::Disabled => theme::MUTED,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ListRow {
+    /// The shape filter row, first in the rune list.
+    Filter,
+    Item {
+        item_no: u16,
+        label: String,
+        tone: RowTone,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum CellState {
+    #[default]
+    Open,
+    Blocked,
+    /// A cell of its own element (0 to 7).
+    Element(u8),
+}
+
+/// A rune on the grid: its cells and element (8 is none).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Piece {
+    pub cells: Vec<u8>,
+    pub element: u8,
+    /// A rune on a cell of its own element.
+    pub matched: bool,
+    pub held: bool,
+}
+
+/// What the picker shows. `None` in [`MazePickerView::window`] hides it.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Window {
+    pub rows: Vec<ListRow>,
+    /// The highlighted row of `rows`.
+    pub cursor: Option<usize>,
+    /// Scrollbar: first row on screen and the total row count.
+    pub top: usize,
+    pub total: usize,
+    pub voucher: Option<(u16, String)>,
+    pub cells: [CellState; SIDE * SIDE],
+    pub pieces: Vec<Piece>,
+    pub detail: Vec<String>,
+    /// The open shape filter's highlighted row.
+    pub filter: Option<u8>,
+    /// The shapes the filter lists, each as cell offsets.
+    pub filter_shapes: Vec<Vec<(u8, u8)>>,
+}
+
+#[derive(Resource, Debug, Default, Clone, PartialEq, Eq)]
+pub struct MazePickerView {
+    pub window: Option<Window>,
+    /// The help bar line.
+    pub help: String,
+}
+
+/// A clicked list row of the visible page.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MazeRowClicked(pub usize);
+/// A clicked grid cell.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MazeCellClicked(pub u8);
+/// A clicked row of the shape filter.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MazeFilterClicked(pub u8);
+
+#[derive(Component)]
+struct PickerRoot;
+#[derive(Component)]
+struct FilterRoot;
+#[derive(Component, Clone, Copy)]
+struct RowButton(usize);
+#[derive(Component, Clone, Copy)]
+struct CellButton(u8);
+#[derive(Component, Clone, Copy)]
+struct FilterButton(u8);
+/// A held rune's cell, which pulses.
+#[derive(Component)]
+struct HeldCell(Color);
+
+fn element_color(element: u8) -> Color {
+    match element {
+        0 => Color::srgb_u8(190, 60, 60),
+        1 => Color::srgb_u8(140, 200, 230),
+        2 => Color::srgb_u8(90, 180, 110),
+        3 => Color::srgb_u8(190, 160, 70),
+        4 => Color::srgb_u8(170, 110, 200),
+        5 => Color::srgb_u8(70, 110, 200),
+        6 => Color::srgb_u8(215, 215, 210),
+        7 => Color::srgb_u8(95, 70, 115),
+        _ => Color::srgb_u8(80, 160, 140),
+    }
+}
+
+/// Draws [`MazePickerView`]. `schedule` spawns the windows; the host despawns
+/// `InGameEntity` roots.
+pub struct MazeMongerUiPlugin {
+    spawn_schedule: InternedScheduleLabel,
+}
+
+impl MazeMongerUiPlugin {
+    pub fn new(schedule: impl ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for MazeMongerUiPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<MazePickerView>()
+            .add_message::<MazeRowClicked>()
+            .add_message::<MazeCellClicked>()
+            .add_message::<MazeFilterClicked>()
+            .add_observer(activate)
+            .add_systems(self.spawn_schedule, spawn_roots)
+            .add_systems(Update, (draw, pulse).chain());
+    }
+}
+
+fn spawn_roots(mut commands: Commands) {
+    commands.spawn((
+        InGameEntity,
+        PickerRoot,
+        GlobalZIndex(WINDOW_Z),
+        HudPlace::at(HudRegion::LeftStack),
+        Node {
+            flex_direction: FlexDirection::Column,
+            display: Display::None,
+            ..default()
+        },
+    ));
+    commands.spawn((
+        InGameEntity,
+        FilterRoot,
+        GlobalZIndex(WINDOW_Z),
+        HudPlace::at(HudRegion::RightMenus),
+        Node {
+            display: Display::None,
+            ..default()
+        },
+    ));
+}
+
+fn activate(
+    event: On<Activate>,
+    rows: Query<&RowButton>,
+    cells: Query<&CellButton>,
+    filters: Query<&FilterButton>,
+    mut row_clicks: MessageWriter<MazeRowClicked>,
+    mut cell_clicks: MessageWriter<MazeCellClicked>,
+    mut filter_clicks: MessageWriter<MazeFilterClicked>,
+) {
+    if let Ok(row) = rows.get(event.entity) {
+        row_clicks.write(MazeRowClicked(row.0));
+    }
+    if let Ok(cell) = cells.get(event.entity) {
+        cell_clicks.write(MazeCellClicked(cell.0));
+    }
+    if let Ok(filter) = filters.get(event.entity) {
+        filter_clicks.write(MazeFilterClicked(filter.0));
+    }
+}
+
+/// What the row and header icons are loaded from.
+#[derive(SystemParam)]
+struct IconSource<'w> {
+    dat_root: Res<'w, ItemDatRoot>,
+    cache: ResMut<'w, ItemIconCache>,
+    images: ResMut<'w, Assets<Image>>,
+}
+
+fn draw(
+    mut commands: Commands,
+    view: Res<MazePickerView>,
+    mut icons: IconSource,
+    mut root: Query<(Entity, &mut Node), (With<PickerRoot>, Without<FilterRoot>)>,
+    mut filter_root: Query<(Entity, &mut Node), (With<FilterRoot>, Without<PickerRoot>)>,
+) {
+    if !view.is_changed() {
+        return;
+    }
+    let (Ok((root, mut node)), Ok((filter_root, mut filter_node))) =
+        (root.single_mut(), filter_root.single_mut())
+    else {
+        return;
+    };
+    commands.entity(root).despawn_children();
+    commands.entity(filter_root).despawn_children();
+    let Some(window) = &view.window else {
+        node.display = Display::None;
+        filter_node.display = Display::None;
+        return;
+    };
+    node.display = Display::Flex;
+    let mut icon = |item_no: u16| {
+        icons
+            .cache
+            .ensure(item_no, &icons.dat_root, &mut icons.images)
+    };
+    let row_icons: Vec<Option<Handle<Image>>> = window
+        .rows
+        .iter()
+        .map(|row| match row {
+            ListRow::Item { item_no, .. } => icon(*item_no),
+            ListRow::Filter => None,
+        })
+        .collect();
+    let header_icon = window.voucher.as_ref().and_then(|(item, _)| icon(*item));
+    commands.entity(root).with_children(|root| {
+        root.spawn(Node {
+            flex_direction: FlexDirection::Row,
+            ..default()
+        })
+        .with_children(|top| {
+            build_list(top, window, &row_icons);
+            build_grid(top, window, header_icon);
+        });
+        build_detail(root, &window.detail);
+    });
+    match window.filter {
+        Some(cursor) => {
+            filter_node.display = Display::Flex;
+            commands.entity(filter_root).with_children(|parent| {
+                build_filter(parent, &window.filter_shapes, cursor);
+            });
+        }
+        None => filter_node.display = Display::None,
+    }
+}
+
+fn panel(width: Length) -> (Node, BackgroundColor, impl Bundle) {
+    let (mut node, background, border) = menu_frame();
+    node.width = width.val();
+    node.flex_direction = FlexDirection::Column;
+    node.padding = UiRect::all(space::GUTTER.val());
+    (node, background, border)
+}
+
+fn text(value: impl Into<String>, color: Color) -> impl Bundle {
+    (Text::new(value), text_font(FONT), TextColor(color))
+}
+
+fn icon_node(handle: Option<Handle<Image>>, size: Length) -> impl Bundle {
+    (
+        Node {
+            width: size.val(),
+            height: size.val(),
+            flex_shrink: 0.0,
+            ..default()
+        },
+        handle.map(ImageNode::new).unwrap_or_default(),
+    )
+}
+
+fn build_list(parent: &mut ChildSpawnerCommands, window: &Window, icons: &[Option<Handle<Image>>]) {
+    let (mut node, background, border) = panel(LIST_WIDTH);
+    node.min_height = ROW_HEIGHT
+        .times(LIST_ROWS as f32)
+        .plus(space::GUTTER.times(2.0))
+        .val();
+    node.flex_direction = FlexDirection::Row;
+    parent
+        .spawn((node, background, border))
+        .with_children(|pane| {
+            pane.spawn(Node {
+                flex_direction: FlexDirection::Column,
+                flex_grow: 1.0,
+                ..default()
+            })
+            .with_children(|list| {
+                for (slot, row) in window.rows.iter().enumerate() {
+                    let cursor = window.cursor == Some(slot);
+                    let mut entry = list.spawn((
+                        RowButton(slot),
+                        Button,
+                        Hovered::default(),
+                        Node {
+                            height: ROW_HEIGHT.val(),
+                            align_items: AlignItems::Center,
+                            column_gap: space::GUTTER.val(),
+                            ..default()
+                        },
+                        BackgroundColor(if cursor {
+                            theme::CURSOR_BG
+                        } else {
+                            Color::NONE
+                        }),
+                    ));
+                    entry.with_children(|line| match row {
+                        ListRow::Filter => {
+                            line.spawn(Node {
+                                flex_grow: 1.0,
+                                justify_content: JustifyContent::FlexEnd,
+                                ..default()
+                            })
+                            .with_child(text("Type \u{25b8}", theme::TEXT));
+                        }
+                        ListRow::Item { label, tone, .. } => {
+                            line.spawn(icon_node(icons[slot].clone(), ICON));
+                            line.spawn(text(label.clone(), tone.color()));
+                        }
+                    });
+                }
+            });
+            if window.total > LIST_ROWS {
+                let span = window.total as f32;
+                pane.spawn(Node {
+                    width: space::GUTTER.val(),
+                    height: Val::Percent(100.0),
+                    flex_direction: FlexDirection::Column,
+                    ..default()
+                })
+                .with_children(|bar| {
+                    bar.spawn(Node {
+                        height: Val::Percent(100.0 * window.top as f32 / span),
+                        ..default()
+                    });
+                    bar.spawn((
+                        Node {
+                            height: Val::Percent(100.0 * LIST_ROWS as f32 / span),
+                            ..default()
+                        },
+                        BackgroundColor(theme::MUTED),
+                    ));
+                });
+            }
+        });
+}
+
+fn build_grid(parent: &mut ChildSpawnerCommands, window: &Window, icon: Option<Handle<Image>>) {
+    let (mut node, background, border) = panel(GRID_PANE_WIDTH);
+    node.align_items = AlignItems::Center;
+    node.row_gap = space::GUTTER.val();
+    parent
+        .spawn((node, background, border))
+        .with_children(|pane| {
+            pane.spawn(Node {
+                width: Val::Percent(100.0),
+                height: HEADER_ICON.val(),
+                align_items: AlignItems::Center,
+                column_gap: space::GUTTER.val(),
+                ..default()
+            })
+            .with_children(|header| {
+                let empty = window.voucher.is_none();
+                let mut slot = header.spawn(icon_node(icon, HEADER_ICON));
+                if empty {
+                    slot.insert(BackgroundColor(Color::srgb_u8(168, 168, 176)));
+                }
+                if let Some((_, name)) = &window.voucher {
+                    header.spawn(text(name.clone(), RowTone::Current.color()));
+                }
+            });
+            build_cells(pane, window);
+        });
+}
+
+fn build_cells(parent: &mut ChildSpawnerCommands, window: &Window) {
+    parent
+        .spawn(Node {
+            display: Display::Grid,
+            grid_template_columns: RepeatedGridTrack::px(SIDE as u16, CELL.pt()),
+            grid_template_rows: RepeatedGridTrack::px(SIDE as u16, CELL.pt()),
+            column_gap: space::BADGE_OVERLAP.val(),
+            row_gap: space::BADGE_OVERLAP.val(),
+            ..default()
+        })
+        .with_children(|grid| {
+            for index in 0..SIDE * SIDE {
+                let cell = index as u8;
+                let base = match window.cells[index] {
+                    CellState::Open => Color::srgb_u8(126, 122, 112),
+                    CellState::Blocked => Color::srgb_u8(20, 18, 14),
+                    CellState::Element(element) => element_color(element).mix(&Color::BLACK, 0.45),
+                };
+                // A held rune draws over an attached one.
+                let piece = window
+                    .pieces
+                    .iter()
+                    .filter(|p| p.cells.contains(&cell))
+                    .max_by_key(|p| p.held);
+                let mut entry = grid.spawn((
+                    CellButton(cell),
+                    Button,
+                    Node {
+                        border: UiRect::all(space::BADGE_OVERLAP.val()),
+                        ..default()
+                    },
+                    BackgroundColor(base),
+                    BorderColor::all(Color::srgb_u8(72, 68, 60)),
+                ));
+                if let Some(piece) = piece {
+                    let mut color = element_color(piece.element);
+                    if piece.matched {
+                        color = color.mix(&Color::WHITE, 0.3);
+                    }
+                    entry.insert((
+                        BackgroundColor(color),
+                        BorderColor::all(if piece.matched {
+                            Color::WHITE
+                        } else {
+                            color.mix(&Color::BLACK, 0.55)
+                        }),
+                    ));
+                    if piece.held {
+                        entry.insert(HeldCell(color));
+                    }
+                }
+            }
+        });
+}
+
+fn build_detail(parent: &mut ChildSpawnerCommands, lines: &[String]) {
+    let (mut node, background, border) = panel(LIST_WIDTH.plus(GRID_PANE_WIDTH));
+    node.min_height = DETAIL_HEIGHT.val();
+    parent
+        .spawn((node, background, border))
+        .with_children(|pane| {
+            for line in lines {
+                pane.spawn(text(line.clone(), theme::TEXT));
+            }
+        });
+}
+
+fn build_filter(parent: &mut ChildSpawnerCommands, shapes: &[Vec<(u8, u8)>], cursor: u8) {
+    let (mut node, background, border) = menu_frame();
+    node.flex_direction = FlexDirection::Column;
+    node.row_gap = space::BADGE_OVERLAP.val();
+    node.padding = UiRect::all(space::GUTTER.val());
+    parent
+        .spawn((node, background, border))
+        .with_children(|list| {
+            for (index, shape) in shapes.iter().enumerate() {
+                let index = index as u8;
+                list.spawn((
+                    FilterButton(index),
+                    Button,
+                    Node {
+                        width: FILTER_CELL.times(10.0).val(),
+                        height: FILTER_CELL.times(4.0).val(),
+                        justify_content: JustifyContent::Center,
+                        align_items: AlignItems::Center,
+                        border_radius: BorderRadius::MAX,
+                        ..default()
+                    },
+                    BackgroundColor(if index == cursor {
+                        theme::CURSOR_BG
+                    } else {
+                        theme::CELL_BG
+                    }),
+                ))
+                .with_children(|button| build_shape(button, shape));
+            }
+        });
+}
+
+fn build_shape(parent: &mut ChildSpawnerCommands, shape: &[(u8, u8)]) {
+    let columns = shape.iter().map(|c| c.0 + 1).max().unwrap_or(1);
+    let rows = shape.iter().map(|c| c.1 + 1).max().unwrap_or(1);
+    parent
+        .spawn(Node {
+            display: Display::Grid,
+            grid_template_columns: RepeatedGridTrack::px(u16::from(columns), FILTER_CELL.pt()),
+            grid_template_rows: RepeatedGridTrack::px(u16::from(rows), FILTER_CELL.pt()),
+            ..default()
+        })
+        .with_children(|grid| {
+            for y in 0..rows {
+                for x in 0..columns {
+                    let filled = shape.contains(&(x, y));
+                    grid.spawn((
+                        Node::default(),
+                        BackgroundColor(if filled {
+                            Color::srgb_u8(130, 235, 240)
+                        } else {
+                            Color::NONE
+                        }),
+                    ));
+                }
+            }
+        });
+}
+
+fn pulse(time: Res<Time>, mut held: Query<(&HeldCell, &mut BackgroundColor)>) {
+    let alpha = 0.55 + 0.45 * (time.elapsed_secs() * std::f32::consts::TAU).cos().abs();
+    for (cell, mut background) in &mut held {
+        background.0 = cell.0.with_alpha(alpha);
+    }
+}

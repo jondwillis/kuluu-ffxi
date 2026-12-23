@@ -29,6 +29,11 @@ pub const JOB_NAME_FILE_ID: u32 = 55467;
 /// retail-2026-09 install): Currencies row labels among others.
 pub const MENU_LABEL_FILE_ID: u32 = 55653;
 
+/// VTABLE/FTABLE file id of the Maze rune help lines (`ROM/219/86.DAT`,
+/// game 30261102_0): entry `rune_index * 64 + voucher_index`, both counted from
+/// the first item of their range.
+pub const MAZE_RUNE_HELP_FILE_ID: u32 = 55691;
+
 /// VTABLE/FTABLE file id of the table of command and action refusals
 /// (`ROM/165/70.DAT` on the retail-2026-09 and retail-2026-10 installs),
 /// such as "You cannot use that command while healing." Its census is
