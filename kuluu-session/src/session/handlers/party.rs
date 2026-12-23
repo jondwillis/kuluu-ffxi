@@ -87,6 +87,7 @@ pub(super) fn handle(
                 });
                 let _ = event_tx.send(AgentEvent::PartyInvitation {
                     from: Some(inviter),
+                    alliance: is_alliance_invitation(sub.data),
                 });
             }
         }

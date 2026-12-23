@@ -377,6 +377,7 @@ fn project_containers(s: &SessionState) -> Vec<wire::ContainerView> {
                     quantity: slot.quantity,
                     locked: slot.locked,
                     unselectable: slot.unselectable,
+                    lock_flg: slot.lock_flg,
                     charges_remaining: slot.charges_remaining,
                     next_use_vana_ts: slot.next_use_vana_ts,
                     use_delay_end_vana_ts: slot.use_delay_end_vana_ts,
@@ -600,6 +601,10 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         AgentEvent::TellReceived { from, text } => {
             Some(wire::ViewerEvent::TellReceived { from, text })
         }
+        AgentEvent::PartyInvitation {
+            from: Some(_),
+            alliance: false,
+        } => Some(wire::ViewerEvent::PartyInvitationCue),
         AgentEvent::PartyCallCue {
             variant,
             kind,
@@ -1859,6 +1864,7 @@ mod tests {
                     quantity: 3,
                     locked: false,
                     unselectable: false,
+                    lock_flg: 0,
                     price: 0,
                     charges_remaining: None,
                     next_use_vana_ts: None,
@@ -1936,6 +1942,7 @@ mod tests {
                 quantity: 2,
                 locked: false,
                 unselectable: false,
+                lock_flg: 0,
                 price: 0,
                 charges_remaining: None,
                 next_use_vana_ts: None,
@@ -2462,6 +2469,7 @@ mod tests {
             quantity: 1,
             locked: false,
             unselectable: false,
+            lock_flg: 0,
             price: 0,
             charges_remaining: None,
             next_use_vana_ts: None,

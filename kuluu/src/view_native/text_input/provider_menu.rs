@@ -256,6 +256,18 @@ fn activate(
             }
         }
         MenuRowAction::ClosePage => result.close = !stack.pop(),
+        MenuRowAction::ReturnToRoot => {
+            let route = selection.projection.route;
+            while stack.current().is_some_and(|level| {
+                matches!(level.kind, MenuKind::Provided { route: at, page }
+                    if at == route && page != MenuPageId::ROOT)
+            }) {
+                if !stack.pop() {
+                    result.close = true;
+                    break;
+                }
+            }
+        }
         MenuRowAction::Domain(action) => {
             result.action = Some(ProviderMenuAction { selection, action })
         }
@@ -276,6 +288,20 @@ fn navigate(
         return result;
     };
     let side_back = matches!(input, NavigationInput::Left) && stack.current_is_side();
+    if matches!(input, NavigationInput::Cancel) {
+        let return_row = providers.projection(route, page).and_then(|projection| {
+            projection
+                .rows
+                .iter()
+                .position(|row| row.action == MenuRowAction::ReturnToRoot)
+        });
+        if let Some(index) = return_row {
+            if let Some(level) = stack.current_mut() {
+                level.cursor = index;
+            }
+            return result;
+        }
+    }
     if side_back || matches!(input, NavigationInput::Cancel) {
         result.close = !stack.pop();
         return result;
@@ -1452,6 +1478,43 @@ pub(super) mod tests {
             );
             assert_eq!(reopened.levels.len(), 1);
         }
+    }
+
+    #[test]
+    fn cancel_moves_to_the_return_row_which_leaves_every_page() {
+        let (mut providers, _) = fixture();
+        const ROUTE: MenuRoute = MenuRoute::HelpDesk;
+        providers.register(ROUTE, MenuProviderId("test")).unwrap();
+        let pages = [
+            (MenuPageId::ROOT, MenuRowAction::ReadOnly),
+            (MenuPageId(2), MenuRowAction::OpenPage(MenuPageId(3))),
+            (MenuPageId(3), MenuRowAction::ReadOnly),
+        ];
+        for (page, first) in pages {
+            let mut rows = vec![row(1, true, first)];
+            if page != MenuPageId::ROOT {
+                rows.push(row(2, true, MenuRowAction::ReturnToRoot));
+            }
+            providers
+                .publish(
+                    ROUTE,
+                    MenuProviderId("test"),
+                    page,
+                    MenuVerticalPolicy::Clamp,
+                    "Help".into(),
+                    rows,
+                )
+                .unwrap();
+        }
+        let provided = |page| MenuKind::Provided { route: ROUTE, page };
+        let mut stack = MenuStack::direct(provided(MenuPageId::ROOT));
+        stack.push(provided(MenuPageId(2)));
+        stack.push(provided(MenuPageId(3)));
+        assert!(!navigate(&providers, &mut stack, NavigationInput::Cancel).close);
+        assert_eq!(stack.current().unwrap().kind, provided(MenuPageId(3)));
+        assert_eq!(stack.current().unwrap().cursor, 1);
+        assert!(!navigate(&providers, &mut stack, NavigationInput::Confirm).close);
+        assert_eq!(stack.current().unwrap().kind, provided(MenuPageId::ROOT));
     }
 
     #[test]

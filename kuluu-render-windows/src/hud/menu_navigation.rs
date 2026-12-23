@@ -30,6 +30,9 @@ pub enum MenuRowAction {
     OpenPage(MenuPageId),
     /// Return through the current stack origin without submitting a domain action.
     ClosePage,
+    /// Pop every page of this route down to its root page. A page that holds
+    /// such a row sends Cancel to it instead of popping.
+    ReturnToRoot,
     /// The route owner interprets this identifier and validates any domain effects.
     Domain(MenuActionId),
 }

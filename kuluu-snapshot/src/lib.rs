@@ -276,7 +276,9 @@ pub use self_chat::*;
 // v183: SceneSnapshot.mentor_rank and can_thumbs_up_mentor of 0x01B; ViewerEvent::PartyCallCue
 //       kind and sender - call tags pulse the controller.
 // v184: SelfConflict.board - the 0x0E6 mode 2 scoreboard values.
-pub const PROTOCOL_VERSION: u32 = 184;
+// v185: InventoryItem.lock_flg - the raw lock flag, for the delivery send list rule;
+// ViewerEvent::PartyInvitationCue.
+pub const PROTOCOL_VERSION: u32 = 185;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3330,6 +3332,9 @@ pub struct InventoryItem {
     /// equipped or reserved item carries all the time.
     #[serde(default)]
     pub unselectable: bool,
+    /// The raw lock flag of s2c 0x01F / 0x020 (`ffxi_proto::decode::lock_flg`).
+    #[serde(default)]
+    pub lock_flg: u8,
     /// Current charges of a charged (usable/enchanted) item; `None` for
     /// non-charged items. From item extdata
     /// (vendor/server/src/map/items/exdata/timer_info.h ItemTimerInfo Header, memcpy'd at
@@ -4827,6 +4832,8 @@ pub enum ViewerEvent {
     GmTellPrompt(GmTellPrompt),
     /// A party chat line from another player carried a call token.
     /// `variant` and `kind` are [`party_call_token`]'s answer.
+    /// An inbound party invitation arrived; the alert sound follows it.
+    PartyInvitationCue,
     PartyCallCue {
         variant: u8,
         kind: PartyCallKind,
@@ -5925,7 +5932,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 184;
+        const VERSION: u32 = 185;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

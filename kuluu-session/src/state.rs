@@ -1984,6 +1984,9 @@ pub struct ItemSlot {
     /// [`ffxi_proto::decode::lock_flg::NO_SELECT`].
     #[serde(default)]
     pub unselectable: bool,
+    /// The raw lock flag of s2c 0x01F / 0x020.
+    #[serde(default)]
+    pub lock_flg: u8,
     pub price: u32,
     #[serde(default)]
     pub charges_remaining: Option<u8>,
@@ -2010,6 +2013,8 @@ pub enum InventoryUpdate {
         index: u8,
         quantity: u32,
         locked: bool,
+        #[serde(default)]
+        lock_flg: u8,
     },
 
     /// The extdata layout of a furnishing in this slot; `None` when it is
@@ -2936,6 +2941,9 @@ pub enum AgentEvent {
     /// A party invitation arrived (`Some(inviter)`) or was answered (`None`).
     PartyInvitation {
         from: Option<String>,
+        /// An alliance invitation (s2c 0x0DC kind 5).
+        #[serde(default)]
+        alliance: bool,
     },
 
     Connected {

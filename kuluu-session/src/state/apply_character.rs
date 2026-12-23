@@ -579,6 +579,7 @@ impl SessionState {
                         index,
                         quantity,
                         locked,
+                        lock_flg,
                     } => {
                         if *quantity == 0 {
                             entry.slots.retain(|s| s.index != *index);
@@ -587,6 +588,7 @@ impl SessionState {
                         {
                             existing.quantity = *quantity;
                             existing.locked = *locked;
+                            existing.lock_flg = *lock_flg;
                         }
                     }
                     InventoryUpdate::FurnishingChanged { .. }

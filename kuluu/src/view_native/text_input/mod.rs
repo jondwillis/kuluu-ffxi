@@ -964,10 +964,12 @@ fn handle_chat_key(
             ChatAction::Exit
         } else {
             let under_link_menu = buffer.under_link_menu;
+            let under_menu = buffer.under_menu.take();
             let under_sub_target = buffer.under_sub_target.take();
             let dialog_return = buffer.dialog_return.take();
             *buffer = ChatBuffer::empty();
             buffer.under_link_menu = under_link_menu;
+            buffer.under_menu = under_menu;
             buffer.under_sub_target = under_sub_target;
             buffer.dialog_return = dialog_return;
             ChatAction::Stay
@@ -1325,9 +1327,13 @@ fn apply_chat_action(
 ) {
     // A line opened from the Link menu leaves with the menu still under it,
     // whether the line was sent or given up, as the reference does.
-    let (under, under_cursor) = match mode {
-        InputMode::Chat(buffer) => (buffer.under_link_menu, buffer.under_sub_target.clone()),
-        _ => (None, None),
+    let (under, under_cursor, under_menu) = match mode {
+        InputMode::Chat(buffer) => (
+            buffer.under_link_menu,
+            buffer.under_sub_target.clone(),
+            buffer.under_menu.clone(),
+        ),
+        _ => (None, None, None),
     };
     apply_chat_action_in(
         action,
@@ -1352,6 +1358,9 @@ fn apply_chat_action(
     }
     if let (Some(cursor), InputMode::World) = (under_cursor, &*mode) {
         *mode = InputMode::SubTarget(*cursor);
+    }
+    if let (Some(menu), InputMode::World) = (under_menu, &*mode) {
+        *mode = *menu;
     }
 }
 

@@ -7,6 +7,8 @@
 //! party or the zone changes.
 
 use bevy::prelude::*;
+use kuluu_render::audio::SfxEvent;
+use kuluu_render::hud::config_page::{ConfigFieldEdited, ConfigFieldValues, ConfigKey};
 use kuluu_render::hud::party_menu::{
     PartyIntent, PartyMemberPick, PartyMemberPickRows, PartyPickAction, PartyRole,
 };
@@ -25,14 +27,17 @@ pub struct PartyMenuActionsPlugin;
 
 impl Plugin for PartyMenuActionsPlugin {
     fn build(&self, app: &mut App) {
-        app.add_message::<CommandFeedbackEmitted>().add_systems(
-            Update,
-            (apply_party_request, apply_party_pick)
-                .chain()
-                .after(super::text_input_system)
-                .after(super::mouse_nav_dispatch_system)
-                .before(CommandFeedbackSet),
-        );
+        app.add_message::<CommandFeedbackEmitted>()
+            .add_message::<ConfigFieldEdited>()
+            .add_message::<SfxEvent>()
+            .add_systems(
+                Update,
+                (apply_party_request, apply_party_pick)
+                    .chain()
+                    .after(super::text_input_system)
+                    .after(super::mouse_nav_dispatch_system)
+                    .before(CommandFeedbackSet),
+            );
     }
 }
 
@@ -44,6 +49,9 @@ fn apply_party_request(
     cmd_tx: Option<Res<CommandTx>>,
     target: Option<Res<kuluu_render::Target>>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
+    values: Option<Res<ConfigFieldValues>>,
+    mut config_edits: MessageWriter<ConfigFieldEdited>,
+    mut sfx: MessageWriter<SfxEvent>,
 ) {
     let (Some(mut mode), Some(scene)) = (mode, scene) else {
         return;
@@ -67,6 +75,28 @@ fn apply_party_request(
     };
     match intent {
         PartyIntent::Unobserved => {}
+        PartyIntent::AlarmType => {
+            stack.push(MenuKind::PartyAlarmType);
+            if let Some(level) = stack.current_mut() {
+                level.cursor = usize::from(values.as_ref().map_or(0, |values| {
+                    values.get_or(ConfigKey::PARTY_INVITATION_SOUND, 0)
+                }));
+            }
+        }
+        // The reference played the chosen sound on selection
+        // (docs/social-sounds-paired-observations-20261201.json).
+        PartyIntent::AlarmTypeSelect(choice) => {
+            config_edits.write(ConfigFieldEdited {
+                key: ConfigKey::PARTY_INVITATION_SOUND,
+                value: u16::from(choice),
+            });
+            if let Some(se_id) =
+                kuluu_render::audio_state::party_invitation_sound(u16::from(choice))
+            {
+                sfx.write(SfxEvent::new(se_id));
+            }
+            stack.pop();
+        }
         // The menu returns to Commands only when the command left the client.
         PartyIntent::Leave => {
             if send(AgentCommand::PartyLeave) {
@@ -275,6 +305,8 @@ mod tests {
         let (tx, rx) = tokio::sync::mpsc::channel(4);
         let mut app = App::new();
         app.add_message::<CommandFeedbackEmitted>()
+            .add_message::<ConfigFieldEdited>()
+            .add_message::<SfxEvent>()
             .insert_resource(CommandTx(tx))
             .add_systems(Update, (apply_party_request, apply_party_pick).chain());
         let mut scene = kuluu_render::SceneState::default();
@@ -529,6 +561,8 @@ mod tests {
             let (tx, mut rx) = tokio::sync::mpsc::channel(4);
             let mut app = App::new();
             app.add_message::<CommandFeedbackEmitted>()
+                .add_message::<ConfigFieldEdited>()
+                .add_message::<SfxEvent>()
                 .insert_resource(CommandTx(tx))
                 .add_systems(Update, (apply_party_request, apply_party_pick).chain());
             let mut scene = kuluu_render::SceneState::default();
@@ -549,5 +583,48 @@ mod tests {
             assert!(rx.try_recv().is_err(), "one flag command per activation");
             assert_eq!(top(&app), MenuKind::Party(PartyRole::Solo));
         }
+    }
+
+    /// Alarm Type opens on the stored choice; picking a row stores it, previews
+    /// its sound and returns to the Party rows.
+    #[test]
+    fn alarm_type_stores_the_picked_row_and_previews_it() {
+        let mut app = App::new();
+        app.add_message::<CommandFeedbackEmitted>()
+            .add_message::<ConfigFieldEdited>()
+            .add_message::<SfxEvent>()
+            .init_resource::<ConfigFieldValues>()
+            .init_resource::<kuluu_render::SceneState>()
+            .add_systems(Update, apply_party_request);
+        app.world_mut()
+            .resource_mut::<ConfigFieldValues>()
+            .set(ConfigKey::PARTY_INVITATION_SOUND, 3);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Party(PartyRole::Solo));
+        stack.party_request = Some(PartyIntent::AlarmType);
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        assert_eq!(top(&app), MenuKind::PartyAlarmType);
+        let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() else {
+            panic!("menu");
+        };
+        assert_eq!(stack.current().unwrap().cursor, 3);
+        stack.party_request = Some(PartyIntent::AlarmTypeSelect(5));
+        app.update();
+        assert_eq!(top(&app), MenuKind::Party(PartyRole::Solo));
+        let edits: Vec<_> = app
+            .world_mut()
+            .resource_mut::<Messages<ConfigFieldEdited>>()
+            .drain()
+            .map(|edit| (edit.key, edit.value))
+            .collect();
+        assert_eq!(edits, [(ConfigKey::PARTY_INVITATION_SOUND, 5)]);
+        let played: Vec<_> = app
+            .world_mut()
+            .resource_mut::<Messages<SfxEvent>>()
+            .drain()
+            .map(|event| event.se_id)
+            .collect();
+        assert_eq!(played, [38]);
     }
 }

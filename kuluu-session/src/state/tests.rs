@@ -2047,6 +2047,7 @@ fn inventory_fold_slot_changed_inserts_then_updates_then_removes() {
         quantity: 5,
         locked: false,
         unselectable: false,
+        lock_flg: 0,
         price: 0,
         charges_remaining: None,
         next_use_vana_ts: None,
@@ -2090,6 +2091,7 @@ fn zone_change_drops_temporary_items_only() {
         quantity: 1,
         locked: false,
         unselectable: false,
+        lock_flg: 0,
         price: 0,
         charges_remaining: None,
         next_use_vana_ts: None,
@@ -2136,6 +2138,7 @@ fn inventory_fold_keeps_slots_in_index_order() {
                     quantity: 1,
                     locked: false,
                     unselectable: false,
+                    lock_flg: 0,
                     price: 0,
                     charges_remaining: None,
                     next_use_vana_ts: None,
@@ -2162,6 +2165,7 @@ fn inventory_fold_item_list_after_item_attr_keeps_charge_state() {
         quantity: 1,
         locked: false,
         unselectable: false,
+        lock_flg: 0,
         price: 0,
         charges_remaining: Some(1),
         next_use_vana_ts: Some(1_000),
@@ -2228,6 +2232,7 @@ fn inventory_fold_no_select_covers_a_use_until_its_recast_lands() {
         quantity: 1,
         locked: true,
         unselectable: false,
+        lock_flg: 0,
         price: 0,
         charges_remaining: Some(1),
         next_use_vana_ts: Some(0),
@@ -2244,6 +2249,7 @@ fn inventory_fold_no_select_covers_a_use_until_its_recast_lands() {
 
     let bare = |unselectable| ItemSlot {
         unselectable,
+        lock_flg: 0,
         charges_remaining: None,
         next_use_vana_ts: None,
         use_delay_end_vana_ts: None,
@@ -2286,6 +2292,7 @@ fn inventory_fold_quantity_changed_updates_existing_slot_only() {
             index: 7,
             quantity: 99,
             locked: false,
+            lock_flg: 0,
         },
     });
 
@@ -2307,6 +2314,7 @@ fn inventory_fold_quantity_changed_updates_existing_slot_only() {
                 quantity: 1,
                 locked: false,
                 unselectable: false,
+                lock_flg: 0,
                 price: 0,
                 charges_remaining: None,
                 next_use_vana_ts: None,
@@ -2321,6 +2329,7 @@ fn inventory_fold_quantity_changed_updates_existing_slot_only() {
             index: 7,
             quantity: 25,
             locked: true,
+            lock_flg: 0,
         },
     });
     let slot = &s.inventory.containers[&0].slots[0];
@@ -4733,13 +4742,18 @@ fn delivery_box_clears_on_zone_change_and_disconnect() {
 fn party_invitation_is_set_answered_and_cleared_by_a_formed_party() {
     let mut s = SessionState::default();
     assert!(s.apply_event(&AgentEvent::PartyInvitation {
-        from: Some("Launchtwo".into())
+        from: Some("Launchtwo".into()),
+        alliance: false,
     }));
     assert_eq!(s.party_invite.as_deref(), Some("Launchtwo"));
-    assert!(s.apply_event(&AgentEvent::PartyInvitation { from: None }));
+    assert!(s.apply_event(&AgentEvent::PartyInvitation {
+        from: None,
+        alliance: false,
+    }));
     assert_eq!(s.party_invite, None);
     s.apply_event(&AgentEvent::PartyInvitation {
         from: Some("Launchtwo".into()),
+        alliance: false,
     });
     s.apply_event(&AgentEvent::ZoneChanged {
         from: Some(230),
@@ -4794,6 +4808,7 @@ fn party_invitation_clears_on_disconnect_and_reports_a_state_change() {
     state.apply_event(&disconnect);
     state.apply_event(&AgentEvent::PartyInvitation {
         from: Some("Leader".into()),
+        alliance: false,
     });
     assert!(state.apply_event(&disconnect));
     assert!(state.party_invite.is_none());
@@ -4822,6 +4837,7 @@ fn party_invitation_clears_when_an_unchanged_roster_confirms_self_membership() {
     state.apply_event(&roster);
     state.apply_event(&AgentEvent::PartyInvitation {
         from: Some("Leader".into()),
+        alliance: false,
     });
     assert!(
         state.apply_event(&roster),
@@ -7161,6 +7177,7 @@ fn augment_slot(index: u8, item_no: u16, quantity: u32) -> InventoryUpdate {
             quantity,
             locked: false,
             unselectable: false,
+            lock_flg: 0,
             price: 0,
             charges_remaining: None,
             next_use_vana_ts: None,
