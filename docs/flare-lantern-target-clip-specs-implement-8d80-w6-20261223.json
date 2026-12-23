@@ -1,0 +1,113 @@
+{
+ "title": "Eschan Portal flare, Selbina pier lanterns and s2c 0x03A target clips: causes and specifications",
+ "actor": "implement-8d80-w6",
+ "date": "2026-12-23",
+ "beads": ["kuluu-next-f6s0.20.41", "kuluu-next-f6s0.31.13", "kuluu-next-adg9"],
+ "method": "Static only: game 30261102_0 DAT data, Kuluu source at e483ab81e, stored observations, and the pinned reference binary read as evidence. No client was launched and nothing was built.",
+ "eschan_portal_flare": {
+  "bead": "kuluu-next-f6s0.20.41",
+  "status": "Square: generator not established. Ring halo: probable cause found, and its fix is on main.",
+  "data": {
+   "file": "Model 2491 is file 52786 (ROM/333/58.DAT), directory yami/iner, started by routine efon.",
+   "common": "All visible generators sit at actor offset (0, -2, 0).",
+   "alpha_blended": {
+    "bou0": "mesh bou, half width 1.6, scale 1.5, blend byte 0x44, colour (0.133, 0.165, 0.110), alpha track b0ca peaks at 0.22",
+    "bou1": "mesh bou, scale 0.7, blend byte 0x44, colour (0.047, 0.078, 0.031), alpha track b1ca peaks at 0.20"
+   },
+   "distortion": "ds00: haze field with blend byte 0x44, life 120, one per 20 frames, haze offset 0.02, alpha track d0ca",
+   "additive": "pk00, pk01 and glw0 have blend byte 0x48. nij0 (mesh njw), nij1 (mesh wa70), sri0 (mesh gra0) and sri1 (mesh gras) have no blend opcode; Kuluu draws them as Additive.",
+   "bou_texture": "64x64, palettized. Decoded alpha is high at the quad centre and about 0 at the quad edge, so the authored bou quad has no hard edge."
+  },
+  "dark_square": {
+   "deduction": "An additive draw cannot darken the scene. The candidates are bou0, bou1 and the ds00 distortion copy. With its own texture alpha bou has no visible edge, so a square from bou would mean a wrong texture or a lost alpha.",
+   "not_established": "Which of the three drew the square in build 20c10a67e, and whether main still draws it. The reference blend state was not read live. The w40 frames are not on this host.",
+   "later_commits_that_touch_these_paths": ["6a0a5e48e (distortion-model meshes)", "4a7070201 (weighted meshes)"]
+  },
+  "ring_halo": {
+   "generators": "sri0 (gra0) and nij1 (wa70) are the weighted meshes with the distance morph.",
+   "rule": "sec3 opcode 0x6E holds distances 11, 13, 60, 70 in both. Below 11 yalms from the camera only pose 1 draws; from 13 to 60 only pose 0 draws. The rule is recorded in docs/riverne-warp-morph-sky-implement-1462-w86-20261223.json.",
+   "poses": "Pose 0 is a quad of half width 0.32. Pose 1 is a quad of half width 1.6, five times larger.",
+   "inference": "Before 4a7070201 Kuluu drew pose 0 at every distance, so near the portal both layers were five times too small. This probably explains the missing halo. No frame confirms it. Model 2492 (file 52787) holds generators of the same names; its opcodes were not compared."
+  },
+  "live_check": [
+   "Kuluu only, current main, --timing, Escha - Zi'Tah: !pos -344.5 -0.07 -171 288. Record the camera distance to the portal; the large pose needs less than 11 yalms.",
+   "Compare with artifacts/implement-b978-w40/q/zitah_portal_quad_pair.png (on the host that ran w40).",
+   "If the square remains, isolate bou0, bou1 and ds00 in turn with KULUU_PARTICLE_DRAW_FILTER_FILE. If ds00 draws it, inspect the distortion pass; if bou draws it, inspect the texture binding and stage alpha."
+  ],
+  "code_change": "None specified until the isolation names the generator."
+ },
+ "selbina_lanterns": {
+  "bead": "kuluu-next-f6s0.31.13",
+  "status": "Cause not established. The premise is narrower than the Bead states.",
+  "data": {
+   "file": "Zone 248 is file 348, directory t_se/effe/ligh.",
+   "lt01": "Mesh ltcu, a flat quad of half width 5, camera billboard, scale 1, colour (0.384, 0.345, 0.306), no blend opcode (Kuluu: Additive), life 80, one per 40 frames, depth offset -3, no distance fade, at (-33.3, -5.77, -55.9).",
+   "nearest_to_pose": "From (-42, -2, -62): lt02 7.1 yalms, lt01 11.3, lt03 11.9, lt04 16.4, lt05 23.7.",
+   "lfr": "Mesh ltcu at scale 0.3 with a 20 to 25 yalm fade. fir uses another mesh with the same fade."
+  },
+  "candidates": {
+   "below_a_pixel": "Excluded. The quad is 10 yalms wide at 7 to 24 yalms.",
+   "zone_or_time_gate": "Unlikely. A paired trial on 2026-12-20 (b7bfc30c7, row 'Selbina dock lamp glare halo at 17:50') shows the lamp halo in the reference at Vana 17:25 from (46, 1.04, -47.5), and an older row records lamps lit at night. No parsed lt field differs by time.",
+   "other_lamp": "lfr and fir had no live particles at the pose, so they do not explain the Kuluu flare.",
+   "depth_occlusion": "Open. The pose is in the water below the pier, and the depth offset decides whether the quad passes in front of the pier."
+  },
+  "later_commits_that_may_change_the_kuluu_half": ["85c00aea1 (measured depth-offset curve, 2026-12-21)", "7b1908096 (emit cull from the authored position, 2026-12-22)"],
+  "live_check": [
+   "Kuluu only, current main, local server with --why time, --timing: !pos -42 -2 -62 248, camera pitched up, Vana 18:44 and 21:49. Compare with e3_pair.png and e4_pair.png of implement-6f5f-w60 (not found on this host).",
+   "If Kuluu still draws the halo, take a reference FFXI_DRAWLOG at the same pose. Look for the additive two-triangle draw with texture 'light   lt'. Absent means a cull; present means the depth test rejects it, so compare its depth range with Kuluu's."
+  ],
+  "code_change": "None specified. The draw log decides between a cull and the depth test."
+ },
+ "magic_schedulor_target_clips": {
+  "bead": "kuluu-next-adg9",
+  "status": "Cause established from DAT data and the pinned binary. Not checked live.",
+  "data": {
+   "file_200": "File 3000 (ROM/11/73.DAT), routine tgt0: two 0x25 flinch stages (loops 4, duration 32) and no knockback stage.",
+   "file_1000": "File 3800 (ROM/335/22.DAT), routine tgt0: a 0x5E knockback stage (+8 = 0, +10 = 0, +12 = 12.0, +16 = 0.125), then a 0x25 flinch stage (loops 2, duration 28).",
+   "clips": "Tarutaru files: the skeleton file 19776 holds bf00, bf01, bf10, bf11, bb00, bb01, bb10, bb11, dfm1 and dbm1. Only the battle files 19779 and 19780 hold dfi6 and dbi6."
+  },
+  "reference_rules": {
+   "flinch": "With no action request the flinch level is 1, so a flinch is requested. Outside the m-family state it asks for dfi? (source ahead) or dbi? (source behind) and never falls back to dfm?. A player-race NPC that is not engaged has no battle files, so it plays nothing. A PC target plays dbi6, as survey-131d-w546 saw.",
+   "knockback": "0x5E with +8 = 0 takes the level from the action request. Level 0 plays nothing. With no request the level is 1. The clip is bf0? with the source ahead and bb0? with the source behind; a nonzero +10 swaps them. This gives bf00-bf11 on Zelala and bb00-bb11 on the PC target of w546.",
+   "flinch_after_knockback": "While the actor is knocked back the 0x25 stage plays nothing."
+  },
+  "landed": "a2476bde3 (2026-12-20) removed the battle clips from an idle player-race NPC, so dfi6 should no longer start. Two differences remain in source.",
+  "changes": [
+   {
+    "file": "kuluu-render-effects/src/scheduler_runtime.rs",
+    "function": "dispatch_flinch_stages",
+    "cause": "When request_reaction finds no clip, the code falls through to flinch_clip. That falls back from dfi to dfm, and dfm1 is in the skeleton file, so by source reading Zelala now plays dfm1.",
+    "rule": "For an actor with prepared motions, a FlinchOnCaster or FlinchOnTarget stage ends after request_reaction, whether or not it registered a clip. Keep the fallback for actors without prepared motions and for the parry pose."
+   },
+   {
+    "file": "kuluu-render-effects/src/scheduler_runtime.rs",
+    "function": "dispatch_knockback_stages",
+    "cause": "The stage plays only when a 0x028 left levels in PendingKnockbacks. A 0x03A cast leaves none.",
+    "rule": "When the routine runs with no action request and no levels are pending, use the routine's target with level 1. A routine with a request and no level still plays nothing, which covers 0x03A types 6 and 9."
+   },
+   {
+    "file": "kuluu-render-effects/src/scheduler_runtime/server_routine.rs",
+    "function": "dispatch_server_actor_routines",
+    "rule": "Mark 0x03A routines other than types 6 and 9 as having no action request. ActiveScheduler already has no_action_request, but PendingActionDispatch::Routine does not carry it. Setting it also makes the routine's conditions decide, so check that effect."
+   },
+   {
+    "file": "kuluu-render-actors/src/ffxi_actor_render.rs",
+    "function": "begin_knockback",
+    "cause": "It always plays bf0? and then bf1?.",
+    "rule": "Take the facing: bf0? then bf1? with the source ahead, bb0? then bb1? with the source behind."
+   }
+  ],
+  "unit_cases": [
+   "Idle player-race NPC with prepared motions, dfm1 in its own clips and no battle clips: a FlinchOnTarget stage starts no clip.",
+   "The same actor with a battle set that is open: the stage starts dfi6 (ahead) or dbi6 (behind) on slot 5.",
+   "No-request routine with a 0x5E stage and no pending levels: the target starts bf0? ahead and bb0? behind, at level 1, then bf1? or bb1?.",
+   "0x03A type 6 or 9 routine with a 0x5E stage: no knockback clip.",
+   "Two pending 0x028 levels still reach their two targets."
+  ],
+  "live_check": [
+   "Kuluu only, local server (synthetic provider), Windurst Waters 238. Render fixture magic-sched-0x03a-cast with caster 17752590 (index 526), target 17752335 (index 271), type 0, fileNum 200 and then 1000. Inject each three times with !inject.",
+   "Read motion_trace.py on 17752335. Expect no clip for 200, and bf00, bf01, bf10, bf11 on slots 0 and 1 with no dfi6 or dfm1 for 1000.",
+   "Stored reference half: docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md."
+  ]
+ }
+}
