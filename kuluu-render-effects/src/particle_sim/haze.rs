@@ -385,7 +385,7 @@ pub fn project_zone_haze_fields(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::particle_sim::CelestialClock;
+    use crate::particle_sim::{expected_factor_alpha, CelestialClock};
     use ffxi_dat::particle_gen::{KeyFrameTrack, ParticleGeneratorDef};
 
     /// West Ronfaure's `kota` alpha track (DAT 200): full from 21:18 to 04:22, zero by day.
@@ -406,6 +406,9 @@ mod tests {
     const NIGHT: f32 = 22.0 / 24.0;
     const NOON: f32 = 0.5;
 
+    /// An authored 0x80 as byte/255, rounded to three places.
+    const AUTHORED_ALPHA: f32 = 0.502;
+
     fn haze_def() -> DistortionGeneratorDef {
         let mut view = ParticleGeneratorDef {
             auto_run: true,
@@ -415,7 +418,7 @@ mod tests {
             mesh_id: *b"dist",
             ..Default::default()
         };
-        view.init_color = [0.502; 4];
+        view.init_color = [AUTHORED_ALPHA; 4];
         view.tod_color_driven[3] = true;
         DistortionGeneratorDef {
             auto_run: true,
@@ -462,18 +465,15 @@ mod tests {
         (4.0 * f32::from(f.alpha_byte(f.started_at)) / max * 128.0 / max).min(1.0)
     }
 
+    /// The vertex alpha byte that this feature set draws for an authored alpha.
+    fn drawn_byte(authored: f32) -> u8 {
+        (expected_factor_alpha(authored) * f32::from(u8::MAX)) as u8
+    }
+
     fn step(sim: &mut ParticleSimulator, frames: f32) {
         for g in &mut sim.generators {
             super::super::advance_generator(g, frames);
         }
-    }
-
-    /// The alpha byte of an element authored at `raw`, with the enhanced particle lift if built in.
-    fn expected_alpha_byte(raw: u8) -> u8 {
-        let max = f32::from(u8::MAX);
-        let lifted = super::super::expected_factor_alpha(f32::from(raw) / max) * max;
-        // A flat retail alpha must not truncate one byte low.
-        (lifted + 1e-3) as u8
     }
 
     #[test]
@@ -489,7 +489,7 @@ mod tests {
         assert_eq!(f.haze_offset, 0.02);
         assert_eq!(
             f.alpha_byte(f.started_at),
-            expected_alpha_byte(0x80),
+            drawn_byte(AUTHORED_ALPHA),
             "authored 0x80"
         );
         assert_eq!(coverage(f), 1.0, "0x80 saturates the fan stage");
@@ -499,20 +499,18 @@ mod tests {
     #[test]
     fn haze_coverage_follows_the_undoubled_element_alpha() {
         for (alpha, want) in [(48_u8, 0.378), (127, 1.0)] {
+            let authored = f32::from(alpha) / f32::from(u8::MAX);
             let mut dist = haze_def();
-            dist.generator_view.init_color[3] = f32::from(alpha) / f32::from(u8::MAX);
+            dist.generator_view.init_color[3] = authored;
             dist.generator_view.tod_color_driven[3] = false;
             let mut sim = haze_sim_of(dist, Entity::from_raw_u32(7).unwrap(), Vec3::ZERO, NIGHT);
             step(&mut sim, 1.0);
             let field = &sim.haze_fields(Instant::now())[0];
             // At the field's start: a later sample of the flat envelope can truncate one byte low.
-            assert_eq!(
-                field.alpha_byte(field.started_at),
-                expected_alpha_byte(alpha)
-            );
+            assert_eq!(field.alpha_byte(field.started_at), drawn_byte(authored));
             let got = coverage(field);
-            let want = super::super::expected_factor_alpha(want);
-            assert!((got - want).abs() < 0.006, "alpha {alpha}: coverage {got}");
+            let want = expected_factor_alpha(want);
+            assert!((got - want).abs() < 0.005, "alpha {alpha}: coverage {got}");
         }
     }
 
