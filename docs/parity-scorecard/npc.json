@@ -3221,11 +3221,11 @@
    "family": "npc",
    "scenario": "Chocobo raising: naming from the trainer menu at stage 4, accepted-name line",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.7.13",
+   "bead": "kuluu-next-f6s0.27.7.19",
    "evidence": "docs/chocobo-retire-and-ack-wait-paired-20261208-survey-8d0c-w18.json (survey-8d0c-w18, local slot 0, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe, baseline menu profile) section part1_retire_11273.naming_via_trainer_menu",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Name your chocobo from the trainer menu on a stage 4 chocobo (same server row, personality 0): category lists, word list and 'G G? Yes!' confirm equal; after Yes the reference prints 'Your chocobo seems to like its new name!' and Kuluu prints 'Your chocobo should grow accustomed to its name in no time.' First-time naming at the report matched on both earlier (w240, w260). Kuluu's chocobo name slot is also empty (f6s0.27.7.13), so the naming state path differs; the line choice follows that."
+   "reason": "On 2026-12-08 the reference printed 'Your chocobo seems to like its new name!' and Kuluu 'should grow accustomed'. Kuluu d9fb4591a printed the first line once on 2026-12-23. The event picks the line from char_chocobos.conditions, which neither run compared, so this may be a fixture difference."
   },
   {
    "family": "npc",
