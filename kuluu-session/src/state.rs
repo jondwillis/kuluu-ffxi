@@ -3881,10 +3881,11 @@ pub enum AgentEvent {
         results: Vec<kuluu_snapshot::CombatPopupResult>,
     },
 
-    /// Self has cast a line: the server set FISHING_START with this hook delay (frames).
-    /// Decoded from 0x037 GP_SERV_SERVERSTATUS.
+    /// A 0x037 GP_SERV_SERVERSTATUS carried a fishing-start status with this hook delay
+    /// (seconds). Precedes the [`Self::SelfServerStatus`] of the same packet, so a reader
+    /// can tell a change into the status from a repeat.
     FishingCast {
-        hook_delay: u8,
+        hook_delay: u16,
     },
 
     /// A fish bit; the mini-game can begin. Decoded from 0x115 GP_SERV_COMMAND_FISH.
