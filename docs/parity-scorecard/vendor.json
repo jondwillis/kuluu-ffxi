@@ -470,12 +470,11 @@
   {
    "family": "vendor",
    "scenario": "Guild shop partial sale displays stock-full and sale feedback",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.28.21",
-   "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/ref/s2-r-sold1.png vs artifacts/survey-503c-t3/kuluu/s2-k-sold1.png, s2-k-after1.png; server state matched; 2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r20-partial-after.png, artifacts/implement-846d-w14/kuluu/k15-partial-after.png, artifacts/implement-846d-w14/packets/kuluu-agent-events-guild.json; golden docs/trial-goldens/guild-kueh-partial-sale-feedback.json check: stock_full_notice false",
+   "evidence": "docs/implement-b978-w58-observations-20261223.json; docs/npc-exchange-paired-observations-20261201.json; artifacts/implement-b978-w58/kuluu/guild-partial.png; artifacts/implement-b978-w58/kuluu/guild-partial-chat.txt",
    "identity": "november",
-   "reason": "Reference prints 'The guild could not purchase the full amount.' and 'Its stock of that item became full.' in red (log mode 123) then 'You sell a wolf hide to the guild.' (mode 121, item span); Kuluu emits no chat lines for the partial receipt (0x084 trade -1) and its frame shows no chat strip. Needs-fix.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu prints both refusal-colour notices and then the one-item sale line, as the reference did at Kueh; Kuluu was sampled at Chaupire. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23."
   },
   {
    "family": "vendor",
@@ -534,10 +533,9 @@
   {
    "family": "vendor",
    "scenario": "Guild shop sale at zero remaining capacity: no change and 'You were unable to carry out that transaction.' line",
-   "status": "different",
-   "evidence": "docs/npc-exchange-paired-observations-20261201.json case guild-sale (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm); 2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r25-zero-after.png, artifacts/implement-846d-w14/kuluu/k17-zero-after.png, artifacts/implement-846d-w14/packets/ref-tap-s2c-zero.json, artifacts/implement-846d-w14/packets/kuluu-trace-guild.json",
-   "reason": "Both leave gil and the bag unchanged; the reference prints 'You were unable to carry out that transaction.' in red and Kuluu prints nothing. Kueh 2026-12-21: stock 120, sell qty 1; both received 0x084 item 0 count 0 trade -4; Kuluu emits no chat line and shows no chat strip. Needs-fix.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/implement-b978-w58-observations-20261223.json; docs/npc-exchange-paired-observations-20261201.json; artifacts/implement-b978-w58/kuluu/guild-full.png; artifacts/implement-b978-w58/kuluu/guild-full-chat.txt",
+   "reason": "Kuluu prints the reference line and changes no inventory or gil; Kuluu was sampled at Chaupire. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23.",
    "identity": "november",
    "bead": "kuluu-next-f6s0.28.21"
   },
