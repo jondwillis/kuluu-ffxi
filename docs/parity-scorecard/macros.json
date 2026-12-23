@@ -192,10 +192,10 @@
    "family": "macros",
    "scenario": "Edit Macros line editor: RB opens the software keyboard with the auto-translate menu key",
    "status": "different",
-   "bead": "kuluu-next-vxne.8.9",
+   "bead": "kuluu-next-vxne.8.10",
    "evidence": "docs/macro-picker-gamepad-survey-131d-w532-20261209.json; reference vpad build xi-ref-vpad baseline, Kuluu target/debug/kuluu baseline profile, Shadecheck/Shadenative xi-trial, 2026-12-09, scratch build/survey-131d-w532",
    "reason_class": "needs-fix",
-   "reason": "Reference RB opens the Keyboard window and its menu key opens the auto-translate category and phrase lists; Kuluu RB takes a screenshot.",
+   "reason": "Reference RB opens the Keyboard window and its menu key opens the auto-translate category and phrase lists. Kuluu RB no longer takes a screenshot (26ec8c1a2), but no software keyboard is drawn until kuluu-next-vxne.8.10.",
    "identity": "november"
   },
   {

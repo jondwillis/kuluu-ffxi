@@ -31,7 +31,11 @@ pub use self_marker::{self_marker_blink, MapSelfFacing, MapSelfMarker, MapSelfPa
 use std::collections::HashMap;
 
 use bevy::prelude::*;
+use kuluu_render_ui::list_cursor::ListViewport;
+
+mod widescan_scroll;
 use kuluu_snapshot::SceneSnapshot;
+pub use widescan_scroll::{widescan_rows, MapScrollThumb, MapScrollTrack, WidescanRow};
 
 use crate::hud::layout::{HudPlace, HudRegion};
 pub use crate::hud::map_change::{
@@ -78,7 +82,17 @@ impl Plugin for MapScreenPresentationPlugin {
             crate::hud::map_party_markers::MapPartyMarkerPlugin,
             crate::hud::map_teleport_markers::MapTeleportMarkerPlugin,
         ))
-        .add_systems(self.spawn_schedule, spawn_map_screen)
+        .add_systems(self.spawn_schedule, spawn_map_screen);
+        crate::hud::list_view::add_scroll_grip(app);
+        app.add_systems(
+            Update,
+            (
+                widescan_scroll::drag_widescan_grip,
+                widescan_scroll::update_widescan_scrollbar,
+            )
+                .chain()
+                .before(update_map_panel),
+        )
         .add_systems(
             Update,
             (
@@ -399,6 +413,9 @@ pub struct MapScreenState {
     /// The player's map zoom while an event view overrides it. The event view
     /// ends by restoring it.
     pub zoom_before_event: Option<MapZoom>,
+    /// The first row of the Wide Scan list, which scrolls only when the cursor
+    /// leaves the page.
+    pub list_view: ListViewport,
     /// The cursor on [`WIDESCAN_ACTIONS`] after the player chooses a Wide Scan
     /// row. `None` while the list owns `cursor`.
     pub widescan_action: Option<usize>,
@@ -742,57 +759,6 @@ pub fn map_open(mode: &InputMode) -> bool {
         mode,
         InputMode::Menu(stack) if stack.current().map(|l| l.kind) == Some(MenuKind::Map)
     )
-}
-
-/// One wide-scan list row for display, in the server's reply order. Shared by the
-/// renderer and the client's confirm handler so the cursor index and the
-/// `WidescanTrack(act_index)` it fires stay in lockstep.
-#[derive(Debug, Clone, PartialEq)]
-pub struct WidescanRow {
-    pub act_index: u16,
-    pub label: String,
-    pub color: Color,
-}
-
-/// Build the wide-scan rows from the snapshot in the order the server sent
-/// them, colored by kind. The reference lists the entries in that order, which
-/// for the server's NPC list is ascending target index: Northern San d'Oria
-/// starts Nonterene (1), Guilerme (5), Bacherume (6). Names come from the entry itself
-/// (server `sName` or the session's zone NPC-name DAT enrichment), then the
-/// local entity keyed on `act_index`, then a generic kind label — except CHAR
-/// entries, which the reference hides (unverified lead) entirely when unnamed (research/XiPackets
-/// world/server/0x00F4; `widescan_entry_hidden`).
-pub fn widescan_rows(snap: &SceneSnapshot) -> Vec<WidescanRow> {
-    let mut entries: Vec<_> = snap
-        .widescan
-        .entries
-        .iter()
-        .filter(|e| !widescan_entry_hidden(e, snap))
-        .collect();
-    // The reference lists the creatures first and every other entry after them,
-    // each group in reply order.
-    entries.sort_by_key(|e| e.kind != ffxi_proto::map::tracking::kind::MOB);
-    entries
-        .into_iter()
-        .map(|e| {
-            let name = if !e.name.is_empty() {
-                e.name.clone()
-            } else {
-                snap.entities
-                    .iter()
-                    .find(|ent| ent.act_index == e.act_index)
-                    .and_then(|ent| ent.name.clone())
-                    .unwrap_or_else(|| widescan_kind_label(e.kind).to_string())
-            };
-            WidescanRow {
-                act_index: e.act_index,
-                // The reference rows carry no level.
-                label: name,
-                // The reference lists NPC and mob rows in the ordinary list white.
-                color: theme::TEXT,
-            }
-        })
-        .collect()
 }
 
 /// Retail hides a CHAR-typed entry with no name — no list row, no map dot
@@ -1280,6 +1246,10 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             menu_list::spawn_slots(col, PANEL_ROWS, |_, _| {});
             spawn_page_arrows(col);
             spawn_slot_menu(col);
+            col.spawn(crate::hud::list_view::scrollbar_dock())
+                .with_children(|dock| {
+                    crate::hud::list_view::spawn_scrollbar(dock, MapScrollTrack, MapScrollThumb);
+                });
         });
 
     let (n, bg, bd) = panel_frame();
@@ -1892,12 +1862,12 @@ pub(super) fn update_map_panel(
         let slots = map_markers.listed(zone, map_state.event_view);
         let rows = panel_rows(&map_state, snap, &slots, &catalog, &party.pins);
         let visible = visible_rows(map_state.mode);
-        panel_list(
-            &map_state,
-            &rows,
-            panel_scroll_start(map_state.cursor, visible),
-            visible,
-        )
+        let start = if map_state.mode == MapSubMode::WideScan {
+            map_state.list_view.start
+        } else {
+            panel_scroll_start(map_state.cursor, visible)
+        };
+        panel_list(&map_state, &rows, start, visible)
     });
     if let Ok((mut node, mut place, mut list)) = panel_root_q.single_mut() {
         let region = panel_region(map_state.mode);
