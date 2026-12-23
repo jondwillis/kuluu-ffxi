@@ -928,6 +928,21 @@ pub struct SessionState {
     #[serde(default)]
     pub event_status_released: bool,
 
+    /// An event session is open (`AgentEvent::CutsceneStarted` to `CutsceneEnded`).
+    #[serde(default)]
+    pub event_active: bool,
+
+    /// The player was not K.O.'d when the open event began, so a K.O. that arrives
+    /// during it waits for the event end (see [`Self::event_ko_deferred`]).
+    #[serde(default)]
+    pub event_ko_deferrable: bool,
+
+    /// The last s2c 0x057 weather and fade length that arrived during the open event.
+    /// The reference keeps the old sky until the event ends
+    /// (docs/interaction-pairs-paired-observations-survey-131d-w379-20261208.json).
+    #[serde(default)]
+    pub pending_weather: Option<(u16, u16)>,
+
     /// Latched self appearance from 0x00A LOGIN / 0x051 GRAP_LIST. Ordering
     /// proof: 0x051 can land before self's entity exists, and `ZoneChanged`
     /// clears `entities`, so the last-known look is re-applied on upsert.
@@ -2539,6 +2554,48 @@ impl SessionState {
     /// actually mutated. Paired with `watch::Sender::send_if_modified` in the
     /// session loop so the watch channel only signals real changes and
     /// downstream consumers (NativeSource scene rebuilds) skip no-op events.
+    /// Whether the local player's K.O. has arrived: the home point timer, a zero HP
+    /// in the own party row, or a defeated status byte.
+    pub fn self_knocked_out(&self) -> bool {
+        self.death_homepoint_secs.is_some()
+            || self
+                .party
+                .iter()
+                .any(|m| Some(m.id) == self.char_id && m.hp_pct == 0)
+            || Self::defeated_status(self.self_server_status)
+    }
+
+    fn defeated_status(status: u8) -> bool {
+        matches!(status, 2 | ffxi_proto::decode::animation::DEATH)
+    }
+
+    /// Whether the K.O. presentation waits for the event end. The reference keeps the
+    /// character standing and opens the K.O. window after the last page
+    /// (docs/interaction-pairs-paired-observations-survey-131d-w370-20261208.json).
+    pub fn event_ko_deferred(&self) -> bool {
+        self.event_active && self.event_ko_deferrable
+    }
+
+    /// The status byte the renderer draws: a K.O. byte is held back while it is deferred.
+    pub fn presented_server_status(&self) -> u8 {
+        if self.event_ko_deferred() && Self::defeated_status(self.self_server_status) {
+            ffxi_proto::decode::animation::NONE
+        } else {
+            self.self_server_status
+        }
+    }
+
+    /// Show the weather that arrived during the event.
+    fn apply_pending_weather(&mut self) -> bool {
+        let Some((weather, minutes)) = self.pending_weather.take() else {
+            return false;
+        };
+        let changed = self.current_weather != Some(weather);
+        self.current_weather = Some(weather);
+        self.current_weather_transition_minutes = minutes;
+        changed
+    }
+
     /// NPC dialogue, vendor stock, and the owned pet's target index belong to
     /// one map connection; a zone change or disconnect ends them. The pet
     /// returns with the next authoritative owner sync.

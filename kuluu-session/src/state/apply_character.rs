@@ -1015,8 +1015,14 @@ impl SessionState {
                 self.self_server_status = ffxi_proto::decode::animation::NONE;
                 changed
             }
+            AgentEvent::CutsceneStarted { .. } => {
+                if !self.event_active {
+                    self.event_active = true;
+                    self.event_ko_deferrable = !self.self_knocked_out();
+                }
+                false
+            }
             AgentEvent::KeyRotated { .. }
-            | AgentEvent::CutsceneStarted { .. }
             | AgentEvent::MapOpen { .. }
             | AgentEvent::MapMarkerPlaced { .. }
             | AgentEvent::MapMarkerRemoved { .. }
@@ -1106,7 +1112,12 @@ impl SessionState {
                 self.event_scales.insert(id, *percent) != Some(*percent)
             }
             AgentEvent::CutsceneEnded => {
-                let changed = self.cs_mount_armed
+                let ko_released = self.event_ko_deferred() && self.self_knocked_out();
+                self.event_active = false;
+                let weather_released = self.apply_pending_weather();
+                let changed = ko_released
+                    || weather_released
+                    || self.cs_mount_armed
                     || self.event_scene_zone.is_some()
                     || self.event_scene_sub_area.is_some()
                     || self.event_wind.is_some()
