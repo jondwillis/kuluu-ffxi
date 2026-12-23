@@ -376,16 +376,18 @@ impl Keepalive<'_> {
                     });
                 }
             }
-            AgentCommand::PlayerSearchEmptyList { revision, scope } => {
+            AgentCommand::PartyRequestDelete { id } => {
+                let _ = self.event_tx.send(AgentEvent::PartyRequestsRemoved { id });
+                let _ = self.event_tx.send(AgentEvent::ChatLine {
+                    line: crate::session::battle_text::party_request_removed_line(id.is_none()),
+                });
+            }
+            AgentCommand::PlayerSearchIds { revision, ids } => {
+                let scope = kuluu_snapshot::PlayerSearchScope::World;
                 let _ = self
                     .event_tx
                     .send(AgentEvent::PlayerSearchRequested { revision, scope });
-                let _ = self.event_tx.send(AgentEvent::PlayerSearchResults {
-                    revision,
-                    scope,
-                    total: 0,
-                    players: Vec::new(),
-                });
+                self.spawn_id_list(revision, scope, ids);
             }
             AgentCommand::MuteListSearch { revision } => {
                 let scope = kuluu_snapshot::PlayerSearchScope::World;
@@ -1251,6 +1253,42 @@ impl Keepalive<'_> {
             return;
         };
         self.spawn_search_request(revision, scope, request);
+    }
+
+    /// The server answers no frame for an empty id list, so the empty View
+    /// Request list is answered here.
+    fn spawn_id_list(
+        &self,
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
+        ids: Vec<u32>,
+    ) {
+        let endpoint = self.search_endpoint.clone();
+        let event_tx = self.event_tx.clone();
+        if ids.is_empty() {
+            let _ = event_tx.send(AgentEvent::PlayerSearchResults {
+                revision,
+                scope,
+                total: 0,
+                players: Vec::new(),
+            });
+            return;
+        }
+        tokio::spawn(async move {
+            let event = match crate::search_client::id_list(&endpoint, &ids).await {
+                Ok(page) => AgentEvent::PlayerSearchResults {
+                    revision,
+                    scope,
+                    total: page.total,
+                    players: page.players,
+                },
+                Err(e) => {
+                    tracing::warn!(error = %format!("{e:#}"), revision, "id list unavailable");
+                    AgentEvent::PlayerSearchUnavailable { revision, scope }
+                }
+            };
+            let _ = event_tx.send(event);
+        });
     }
 
     fn spawn_search_request(

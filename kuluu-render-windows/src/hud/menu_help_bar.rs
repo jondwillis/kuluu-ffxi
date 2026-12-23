@@ -724,6 +724,22 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
+        // An Options box keeps the title of the window it opened from and
+        // helps the row under its cursor.
+        mode if crate::hud::row_options::help_line(mode).is_some() => (
+            Some(BarContent {
+                title: if crate::hud::party_member_list::window_open(mode) {
+                    "Party".to_string()
+                } else {
+                    crate::hud::player_search::results_title(mode).to_string()
+                },
+                counter: None,
+                hint: crate::hud::row_options::help_line(mode)
+                    .unwrap_or_default()
+                    .to_string(),
+            }),
+            false,
+        ),
         mode if crate::hud::party_member_list::window_open(mode) => (
             Some(BarContent {
                 title: "Party".to_string(),

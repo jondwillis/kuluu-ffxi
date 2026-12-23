@@ -56,6 +56,7 @@ mod key_items_menu;
 pub use key_items_menu::KeyItemsMenuPlugin;
 
 mod party_menu_input;
+mod party_requests;
 pub use party_menu_input::PartyMenuInputPlugin;
 
 mod blacklist_menu;
@@ -75,10 +76,11 @@ mod player_search;
 pub use assist_moderation::AssistModerationPlugin;
 pub use item_name_cache::ItemNameCachePlugin;
 pub use link_menu_session::LinkMenuSessionPlugin;
+pub use party_requests::PartyRequestsPlugin;
 pub use phrase_picker::PhrasePickerPlugin;
 pub use player_search::{
-    MuteRemovalRequest, PlayerSearchSubmit, PlayerSearchUiPlugin, SearchFilter, SearchList,
-    SearchOrigin,
+    MuteRemovalRequest, PlayerSearchSubmit, PlayerSearchUiPlugin, RequestRows, SearchFilter,
+    SearchList, SearchOrigin,
 };
 
 mod settings_menu;

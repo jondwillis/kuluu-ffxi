@@ -1092,6 +1092,9 @@ pub struct SessionState {
     /// keeps the last answer until the next request.
     #[serde(default)]
     pub party_member_list: PartyMemberList,
+    /// Received party requests, newest last. It outlives a zone change and
+    /// is cleared on disconnect; the reference's own retention is unobserved.
+    pub party_requests: Vec<kuluu_snapshot::PartyRequestRow>,
     pub linkshell_roster: LinkshellRoster,
     /// The player search of this zone. A zone change or a disconnect drops it.
     #[serde(default)]
@@ -2927,6 +2930,9 @@ impl SessionState {
             | AgentEvent::LinkshellMessage { .. }
             | AgentEvent::PartyMemberListResults { .. }
             | AgentEvent::PartyMemberListUnavailable { .. } => self.apply_party_event(event),
+            AgentEvent::PartyRequestReceived { .. } | AgentEvent::PartyRequestsRemoved { .. } => {
+                self.apply_party_requests(event)
+            }
             AgentEvent::TradeRequested { .. }
             | AgentEvent::TradeResult { .. }
             | AgentEvent::TradeLeft
@@ -3719,6 +3725,18 @@ pub enum AgentEvent {
     /// malformed reply). Detail goes to tracing only.
     PartyMemberListUnavailable {
         group_id: u32,
+    },
+
+    /// s2c 0x11D: `name` asked to join the party.
+    PartyRequestReceived {
+        id: u32,
+        index: u16,
+        name: String,
+    },
+    /// Received requests were dropped by the player: one, or all when `id` is
+    /// `None`.
+    PartyRequestsRemoved {
+        id: Option<u32>,
     },
 
     /// A Link List query for `shell_id` left the client. Rows of an earlier
@@ -5400,13 +5418,15 @@ pub enum AgentCommand {
         name: String,
     },
 
-    /// A list view that sends no query, such as the Mute List and Recruit
-    /// List: the session answers at once with an empty result for `scope`.
-    /// The reference sends a filtered query whose answer is empty in every
-    /// observed fixture; its filter bytes are not recorded.
-    PlayerSearchEmptyList {
+    /// The characters with these ids, for the View Request list. No ids
+    /// answers at once with an empty result.
+    PlayerSearchIds {
         revision: u64,
-        scope: kuluu_snapshot::PlayerSearchScope,
+        ids: Vec<u32>,
+    },
+    /// Drop one received party request, or all of them when `id` is `None`.
+    PartyRequestDelete {
+        id: Option<u32>,
     },
     /// `/mutelist`: a player search for the muted characters.
     MuteListSearch {

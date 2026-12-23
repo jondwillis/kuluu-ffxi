@@ -186,11 +186,19 @@ pub fn zone_rows(table: &SearchAreas, region: usize, snapshot: &SceneSnapshot) -
 
 fn search_stack(mode: &InputMode) -> Option<&kuluu_render_ui::input_mode::MenuStack> {
     match mode {
-        InputMode::Menu(stack) if stack.current().is_some_and(|l| l.kind == MenuKind::Search) => {
-            Some(stack)
-        }
+        InputMode::Menu(stack) if holds_results_level(stack) => Some(stack),
         _ => None,
     }
+}
+
+/// The Search level holds these windows. The View Request list also stands on
+/// the Party level, whose rows stay drawn beside it.
+pub fn holds_results_level(stack: &kuluu_render_ui::input_mode::MenuStack) -> bool {
+    stack.current().is_some_and(|level| match level.kind {
+        MenuKind::Search => true,
+        MenuKind::Party(_) => stack.search_results.is_some_and(|focus| focus.requests),
+        _ => false,
+    })
 }
 
 /// True while the Search level is on top with its area list open.
@@ -212,7 +220,7 @@ pub fn results_help(mode: &InputMode, may_remove: bool) -> &'static str {
             Some(MuteRemoval::Options) if may_remove => REMOVE_HELP,
             Some(MuteRemoval::Options) => CANNOT_REMOVE_HELP,
             Some(MuteRemoval::Confirm { .. }) => "",
-            None if focus.cursor > 0 => "",
+            None if focus.cursor > 0 || focus.request_option.is_some() => "",
             None => RESULTS_HELP,
         },
         None => RESULTS_HELP,

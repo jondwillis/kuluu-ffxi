@@ -13,8 +13,9 @@ use crate::hud::{
     auction, automaton_equipment, bazaar_view, blue_spell_editor, chat_mode_label, chat_panel,
     check_view, currencies, death_prompt, delivery, dialog, equipment_screen, item_grid,
     item_screen, key_item_window, maze_monger, menu, menu_help_bar, navigation_hud, network_status,
-    party_frame, party_member_list, pet_gauge, player_search, self_fishing, shop, status_panel,
-    status_ribbon, status_sidebar, target_panel, treasure_roll, treasure_window, yes_no_prompt,
+    party_frame, party_member_list, pet_gauge, player_search, row_options, self_fishing, shop,
+    status_panel, status_ribbon, status_sidebar, target_panel, treasure_roll, treasure_window,
+    yes_no_prompt,
 };
 
 /// The HUD's panel and window presentation plugins, each spawning on one
@@ -53,6 +54,7 @@ impl PluginGroup for HudPresentationPlugins {
             .add(delivery::DeliveryPresentationPlugin::new(s))
             .add(key_item_window::KeyItemWindowPlugin::new(s))
             .add(party_member_list::PartyMemberListWindowPlugin::new(s))
+            .add(row_options::RowOptionsPlugin::new(s))
             .add(player_search::PlayerSearchPresentationPlugin::new(s))
             .add(crate::hud::search_comment::SearchCommentPresentationPlugin::new(s))
             .add(crate::hud::search_criteria::SearchCriteriaPresentationPlugin::new(s))

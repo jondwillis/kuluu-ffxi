@@ -91,7 +91,8 @@ pub(super) fn search_menu_input_system(
 /// A Mute List player row, or its Delete flow, takes Enter itself; the title
 /// row still opens the refine menu.
 fn mute_row_owns_confirm(focus: SearchResultsFocus) -> bool {
-    focus.mute_list && (focus.cursor > 0 || focus.removal.is_some())
+    (focus.mute_list && (focus.cursor > 0 || focus.removal.is_some()))
+        || (focus.requests && (focus.cursor > 0 || focus.request_option.is_some()))
 }
 
 fn confirm_search_row(stack: &MenuStack, dynamic: &DynamicMenu) -> SearchRowConfirmed {

@@ -1,4 +1,5 @@
 use super::*;
+use kuluu_render::hud::row_options::MEMBER_ROWS;
 
 use kuluu_render::hud::menu::{DynamicMenu, MenuRowActivated};
 use kuluu_render::hud::party_menu::{
@@ -115,8 +116,20 @@ fn party_menu_key(
         level_sync_key(key, bindings, stack, scene_state);
         return true;
     }
+    if stack.member_options.is_some() {
+        member_options_key(key, bindings, stack, scene_state);
+        return true;
+    }
     if let Some(cursor) = stack.party_member_list.as_mut() {
-        if bindings.matches_logical(Action::NavCancel, key) {
+        if bindings.matches_logical(Action::NavConfirm, key) {
+            if *cursor
+                < kuluu_render::hud::party_member_list::row_count(
+                    &scene_state.snapshot.party_member_list,
+                )
+            {
+                stack.member_options = Some(0);
+            }
+        } else if bindings.matches_logical(Action::NavCancel, key) {
             stack.party_member_list = None;
         } else if bindings.matches_logical(Action::NavDown, key) {
             let last = kuluu_render::hud::party_member_list::row_count(
@@ -136,6 +149,32 @@ fn party_menu_key(
         return true;
     }
     false
+}
+
+/// The Member List row's Options box. Escape returns to the same list row; a
+/// dim row does nothing. Tell closes the box and the list with it.
+fn member_options_key(key: &Key, bindings: &Bindings, stack: &mut MenuStack, scene: &SceneState) {
+    let Some(cursor) = stack.member_options.map(usize::from) else {
+        return;
+    };
+    let len = MEMBER_ROWS.len();
+    let moved = |to: usize| Some(u8::try_from(to % len).unwrap_or(0));
+    if bindings.matches_logical(Action::NavCancel, key) {
+        stack.member_options = None;
+    } else if bindings.matches_logical(Action::NavDown, key) {
+        stack.member_options = moved(cursor + 1);
+    } else if bindings.matches_logical(Action::NavUp, key) {
+        stack.member_options = moved(cursor + len - 1);
+    } else if bindings.matches_logical(Action::NavConfirm, key) {
+        let row = MEMBER_ROWS[cursor.min(len - 1)];
+        let member = stack
+            .party_member_list
+            .and_then(|index| scene.snapshot.party_member_list.rows.get(index));
+        if let Some(member) = member.filter(|_| row.enabled) {
+            stack.row_action = Some(Box::new((row.action, member.name.clone())));
+            stack.member_options = None;
+        }
+    }
 }
 
 /// The Level Sync window and its question own every key. Enter on a member who
@@ -374,7 +413,30 @@ mod tests {
         press(Key::ArrowDown, &mut stack, &mut scene);
         press(Key::Enter, &mut stack, &mut scene);
         assert_eq!(stack.party_member_list, Some(1));
+        assert_eq!(stack.member_options, Some(0));
         assert_eq!(stack.party_request, None);
+        // Escape closes the box and stays on the same row.
+        press(Key::Escape, &mut stack, &mut scene);
+        assert_eq!(stack.member_options, None);
+        assert_eq!(stack.party_member_list, Some(1));
+        press(Key::Enter, &mut stack, &mut scene);
+        // Send Message is dim; Tell is confirmed for the row's name.
+        for _ in 0..3 {
+            press(Key::ArrowDown, &mut stack, &mut scene);
+        }
+        press(Key::Enter, &mut stack, &mut scene);
+        assert_eq!(stack.row_action, None);
+        for _ in 0..2 {
+            press(Key::ArrowDown, &mut stack, &mut scene);
+        }
+        press(Key::Enter, &mut stack, &mut scene);
+        assert_eq!(
+            stack.row_action,
+            Some(Box::new((
+                kuluu_render::hud::row_options::RowAction::Tell,
+                String::new(),
+            )))
+        );
         press(Key::Escape, &mut stack, &mut scene);
         assert!(stack.party_member_list.is_none());
         assert_eq!(

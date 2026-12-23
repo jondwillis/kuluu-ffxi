@@ -1211,6 +1211,11 @@ pub mod s2c {
 
     pub const GROUP_LIST: u16 = 0x0DD;
 
+    // Another character asked to join your party,
+    // [`crate::decode::PartyRequestReceived`]
+    // (docs/party-request-packets-20261220.json).
+    pub const PARTY_REQUEST_RECEIVED: u16 = 0x11D;
+
     // A poll started by /nominate or /propose, [`crate::decode::PollStart`]
     // (docs/party-poll-packets-20261219.json).
     pub const POLL_START: u16 = 0x078;

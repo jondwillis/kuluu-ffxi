@@ -214,6 +214,24 @@ pub async fn player_search(
     .context("player search timed out")?
 }
 
+/// The characters with the given ids (TCP_ID_LIST), on a fresh connection.
+pub async fn id_list(endpoint: &SearchEndpoint, ids: &[u32]) -> Result<PlayerSearchPage> {
+    tokio::time::timeout(SEARCH_TIMEOUT, async {
+        let mut stream = connect(endpoint).await?;
+        let mut crypto = SearchCrypto::new();
+        let frame = crypto.encode_id_list_request(ids, next_client_key());
+        stream
+            .write_all(&frame)
+            .await
+            .context("sending id list request")?;
+        let answer = read_frame(&mut stream).await?;
+        let body = crypto.decrypt_response(&answer)?;
+        Ok(search::parse_player_search(&body)?)
+    })
+    .await
+    .context("id list search timed out")?
+}
+
 /// One player search round trip. Every observed answer was one final frame;
 /// a frame without the final flag is reported, since its follow-up is
 /// unobserved.

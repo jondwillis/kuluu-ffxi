@@ -1387,6 +1387,29 @@ pub(super) fn party_invitation_line(data: &[u8], inviter: &str) -> ChatLine {
     }
 }
 
+/// The line a received party request prints, in [`PARTY_INVITATION_LOG_MODE`]
+/// (docs/party-request-packets-20261220.json).
+pub(super) fn party_request_received_line(sender: &str) -> ChatLine {
+    let mut line = party_request_line(sender);
+    line.text = format!("You have received a request to join your party from {sender}.");
+    line
+}
+
+/// The system line after a View Request option drops requests. The log mode
+/// is unobserved; it follows the search result lines.
+pub(super) fn party_request_removed_line(all: bool) -> ChatLine {
+    let mut line = party_request_line("");
+    line.channel = ChatChannel::GameMessage {
+        log_mode: Some(121),
+    };
+    line.text = if all {
+        "All requests to join have been deleted.".into()
+    } else {
+        "The request has been deleted.".into()
+    };
+    line
+}
+
 /// The sender line after a party request, in [`PARTY_INVITATION_LOG_MODE`].
 /// The line is local: the server sends the sender nothing
 /// (docs/party-request-packets-20261220.json).

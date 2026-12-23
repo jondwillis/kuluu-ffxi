@@ -1286,6 +1286,15 @@ pub struct LinkshellRosterRow {
     pub linkshell_rank: Option<u8>,
 }
 
+/// One character who asked to join the party, newest last.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PartyRequestRow {
+    pub id: u32,
+    /// The entity index the request carried.
+    pub index: u16,
+    pub name: String,
+}
+
 /// Where a player search looks.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PlayerSearchScope {
@@ -1996,6 +2005,9 @@ pub struct SceneSnapshot {
     /// Party > Member List: the search server's answer for the last request.
     #[serde(default)]
     pub party_member_list: PartyMemberListView,
+    /// Received party requests, the View Request list.
+    #[serde(default)]
+    pub party_requests: Vec<PartyRequestRow>,
 
     /// Linkshell > Link List: the search server's answer for the last request.
     #[serde(default)]
@@ -5843,6 +5855,7 @@ mod tests {
             widescan: WidescanList::default(),
             death_menu_offer: None,
             party_member_list: PartyMemberListView::default(),
+            party_requests: Vec::new(),
             linkshell_roster: LinkshellRosterView::default(),
             player_search: PlayerSearchView::default(),
             progression: ProgressionValues::default(),
@@ -6620,6 +6633,7 @@ mod tests {
             "currencies_1",
             "currencies_2",
             "party_member_list",
+            "party_requests",
             "linkshell_roster",
             "player_search",
             "containers",
@@ -6856,7 +6870,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

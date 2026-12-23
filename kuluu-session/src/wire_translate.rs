@@ -125,6 +125,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         currencies_1: s.currencies_1.clone(),
         currencies_2: s.currencies_2.clone(),
         party_member_list: party_member_list_to_wire(&s.party_member_list),
+        party_requests: s.party_requests.clone(),
         linkshell_roster: linkshell_roster_to_wire(&s.linkshell_roster),
         player_search: player_search_to_wire(&s.player_search),
         conquest_world: s.conquest_world.clone(),

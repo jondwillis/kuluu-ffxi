@@ -20,6 +20,7 @@ use kuluu_render::hud::player_search::{
     self as view, AreaRow, ListFocus, MuteRemoval, MuteRemoveGate, SearchArea, SearchAreaTable,
     SearchResultsFocus, ZoneListFocus,
 };
+use kuluu_render::hud::row_options::{RequestOption, RowAction, REQUEST_ROWS};
 use kuluu_snapshot::{PlayerSearchScope, PlayerSearchState};
 
 use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
@@ -47,11 +48,22 @@ pub enum SearchList {
     /// A player search.
     #[default]
     Query,
-    /// A list view with no query of its own, the Recruit List. The window
-    /// opens at once with an empty World result.
-    Empty,
+    /// The View Request list, which `/recruitlist` also opens: the characters
+    /// whose requests are held.
+    Requests(RequestRows),
     /// The Mute List: a query for the muted characters.
     Mute,
+}
+
+/// Which held requests a [`SearchList::Requests`] query asks for. A removal
+/// the session has not applied yet is left out here.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum RequestRows {
+    #[default]
+    All,
+    Without(u32),
+    /// Clear History: nothing is left.
+    Cleared,
 }
 
 /// A Delete the player answered Yes to on the Mute List. The owner of the
@@ -77,6 +89,8 @@ pub enum SearchOrigin {
     Menu,
     /// On its own from the world. Escape returns to the world.
     Command,
+    /// Over the Party rows, from View Request. Escape returns to them.
+    PartyMenu,
 }
 
 /// A Search row the shell confirmed. The shell sends nothing itself; an
@@ -105,6 +119,7 @@ struct PendingSearch {
     /// prints the area wording the reference shows.
     line_scope: PlayerSearchScope,
     mute_list: bool,
+    requests: bool,
 }
 
 /// Owns Search > Area, the area list, the results window and the player
@@ -207,6 +222,14 @@ pub(super) fn player_search_input_system(
                     }
                     close_to_world = true;
                 }
+                KeyOutcome::Act(action, row) => {
+                    claims.claim(&key);
+                    if let Some(row) = scene.snapshot.player_search.rows.get(row) {
+                        stack.row_action = Some(Box::new((action, row.name.clone())));
+                    } else if action == RowAction::ClearHistory {
+                        stack.row_action = Some(Box::new((action, String::new())));
+                    }
+                }
                 KeyOutcome::CloseToWorld => {
                     claims.claim(&key);
                     close_to_world = true;
@@ -231,6 +254,8 @@ enum KeyOutcome {
     Submit(PlayerSearchScope, Option<u16>),
     /// Remove the player of this row and close the Mute List.
     RemoveMute(usize),
+    /// A View Request option, for the player of this row.
+    Act(RowAction, usize),
     CloseToWorld,
 }
 
@@ -249,7 +274,7 @@ fn search_key(
     snapshot: &kuluu_snapshot::SceneSnapshot,
     may_remove: bool,
 ) -> KeyOutcome {
-    if !stack.current().is_some_and(|l| l.kind == MenuKind::Search) {
+    if !view::holds_results_level(stack) {
         return KeyOutcome::Unused;
     }
     if stack.search_criteria.is_some() || stack.search_refine.is_some() {
@@ -300,6 +325,9 @@ fn search_key(
         if let Some(removal) = focus.removal {
             return removal_key(key, bindings, stack, focus, removal, may_remove);
         }
+        if let Some(option) = focus.request_option {
+            return request_option_key(key, bindings, stack, focus, option);
+        }
         if bindings.matches_logical(Action::NavCancel, key) {
             if focus.direct {
                 if stack.levels.len() > 1 {
@@ -321,12 +349,81 @@ fn search_key(
                 && focus.cursor > 0
             {
                 focus.removal = Some(MuteRemoval::Options);
+            } else if bindings.matches_logical(Action::NavConfirm, key)
+                && focus.requests
+                && focus.cursor > 0
+            {
+                focus.request_option = Some(RequestOption::Rows { cursor: 0 });
             }
         }
         // Enter on the title or a search row opens unobserved pages, so it stays inert.
         return KeyOutcome::Used;
     }
     KeyOutcome::Unused
+}
+
+/// One key while the View Request Options box or the Clear History question
+/// is up. Escape goes back one step.
+fn request_option_key(
+    key: &Key,
+    bindings: &Bindings,
+    stack: &mut MenuStack,
+    mut focus: SearchResultsFocus,
+    option: RequestOption,
+) -> KeyOutcome {
+    let confirm = bindings.matches_logical(Action::NavConfirm, key);
+    let cancel = bindings.matches_logical(Action::NavCancel, key);
+    let row = focus.cursor.saturating_sub(1);
+    let mut chosen = None;
+    match option {
+        RequestOption::Rows { .. } if cancel => focus.request_option = None,
+        RequestOption::Rows { cursor } if confirm => {
+            let picked = REQUEST_ROWS[cursor.min(REQUEST_ROWS.len() - 1)];
+            if picked.action == RowAction::ClearHistory {
+                focus.request_option = Some(RequestOption::ClearHistory { yes: false });
+            } else if picked.enabled {
+                focus.request_option = None;
+                chosen = Some(picked.action);
+            }
+        }
+        RequestOption::Rows { cursor } => {
+            let len = REQUEST_ROWS.len();
+            if bindings.matches_logical(Action::NavDown, key) {
+                focus.request_option = Some(RequestOption::Rows {
+                    cursor: (cursor + 1) % len,
+                });
+            } else if bindings.matches_logical(Action::NavUp, key) {
+                focus.request_option = Some(RequestOption::Rows {
+                    cursor: (cursor + len - 1) % len,
+                });
+            }
+        }
+        RequestOption::ClearHistory { yes: true } if confirm => {
+            focus.request_option = None;
+            chosen = Some(RowAction::ClearHistory);
+        }
+        RequestOption::ClearHistory { yes } if !confirm && !cancel => {
+            if [
+                Action::NavUp,
+                Action::NavDown,
+                Action::NavLeft,
+                Action::NavRight,
+            ]
+            .into_iter()
+            .any(|action| bindings.matches_logical(action, key))
+            {
+                focus.request_option = Some(RequestOption::ClearHistory { yes: !yes });
+            }
+        }
+        RequestOption::ClearHistory { .. } => {
+            focus.request_option = Some(RequestOption::Rows { cursor: 1 });
+        }
+    }
+    stack.search_results = Some(focus);
+    match chosen {
+        Some(action) => KeyOutcome::Act(action, row),
+        None => KeyOutcome::Used,
+    }
 }
 
 /// One key while the Mute List's Delete option or its question is up.
@@ -446,9 +543,9 @@ fn submit_player_search(
         };
         let revision = queries.last_revision + 1;
         let command = match submit.list {
-            SearchList::Empty => AgentCommand::PlayerSearchEmptyList {
+            SearchList::Requests(rows) => AgentCommand::PlayerSearchIds {
                 revision,
-                scope: submit.scope,
+                ids: request_ids(&scene.snapshot, rows),
             },
             SearchList::Mute => AgentCommand::MuteListSearch { revision },
             SearchList::Query => AgentCommand::PlayerSearch {
@@ -480,8 +577,22 @@ fn submit_player_search(
             zone: scene.snapshot.zone_id,
             line_scope,
             mute_list: submit.list == SearchList::Mute,
+            requests: matches!(submit.list, SearchList::Requests(_)),
         });
     }
+}
+
+fn request_ids(snapshot: &kuluu_snapshot::SceneSnapshot, rows: RequestRows) -> Vec<u32> {
+    snapshot
+        .party_requests
+        .iter()
+        .map(|request| request.id)
+        .filter(|id| match rows {
+            RequestRows::All => true,
+            RequestRows::Without(gone) => *id != gone,
+            RequestRows::Cleared => false,
+        })
+        .collect()
 }
 
 /// The format entry of the result line for `scope`.
@@ -505,6 +616,7 @@ enum Reconciled {
         total: u16,
         origin: SearchOrigin,
         mute_list: bool,
+        requests: bool,
     },
     /// Drop the query without output.
     Dropped,
@@ -524,6 +636,7 @@ fn reconcile(pending: PendingSearch, snapshot: &kuluu_snapshot::SceneSnapshot) -
             total: answer.total,
             origin: pending.origin,
             mute_list: pending.mute_list,
+            requests: pending.requests,
         },
         PlayerSearchState::Unavailable => Reconciled::Dropped,
         PlayerSearchState::Idle | PlayerSearchState::Pending => Reconciled::Wait,
@@ -548,10 +661,19 @@ fn reconcile_player_search(
                 total,
                 origin,
                 mute_list,
+                requests,
             } => {
                 queries.pending = None;
                 feedback.write(CommandFeedbackEmitted(result_line(scope, total)));
-                open_results(&mut mode, origin, mute_list);
+                open_results(
+                    &mut mode,
+                    origin,
+                    SearchResultsFocus {
+                        mute_list,
+                        requests,
+                        ..Default::default()
+                    },
+                );
             }
         }
     }
@@ -564,25 +686,27 @@ fn reconcile_player_search(
 
 /// Opens the window where the query came from, unless the player has since
 /// moved to another menu.
-fn open_results(mode: &mut InputMode, origin: SearchOrigin, mute_list: bool) {
+fn open_results(mode: &mut InputMode, origin: SearchOrigin, window: SearchResultsFocus) {
     match (origin, &mut *mode) {
         (SearchOrigin::Menu, InputMode::Menu(stack))
             if stack.current().is_some_and(|l| l.kind == MenuKind::Search)
                 && stack.search_area.is_none() =>
         {
             let direct = stack.search_mentor;
-            stack.search_results = Some(SearchResultsFocus {
-                direct,
-                mute_list,
-                ..Default::default()
-            });
+            stack.search_results = Some(SearchResultsFocus { direct, ..window });
+        }
+        (SearchOrigin::PartyMenu, InputMode::Menu(stack))
+            if stack
+                .current()
+                .is_some_and(|l| matches!(l.kind, MenuKind::Party(_))) =>
+        {
+            stack.search_results = Some(window);
         }
         (SearchOrigin::Command, InputMode::World) => {
             let mut stack = MenuStack::direct(MenuKind::Search);
             stack.search_results = Some(SearchResultsFocus {
                 direct: true,
-                mute_list,
-                ..Default::default()
+                ..window
             });
             *mode = InputMode::Menu(stack);
         }
@@ -872,6 +996,7 @@ mod tests {
         stack.search_results = Some(SearchResultsFocus {
             direct: true,
             mute_list: true,
+            requests: false,
             ..Default::default()
         });
         stack
@@ -935,6 +1060,7 @@ mod tests {
             zone: Some(107),
             line_scope: scope,
             mute_list: false,
+            requests: false,
         }
     }
 
@@ -970,6 +1096,7 @@ mod tests {
                 total: 2,
                 origin: SearchOrigin::Command,
                 mute_list: false,
+                requests: false,
             }
         );
         assert_eq!(
@@ -1026,7 +1153,11 @@ mod tests {
     #[test]
     fn a_command_answer_opens_from_the_world_only() {
         let mut mode = InputMode::World;
-        open_results(&mut mode, SearchOrigin::Command, false);
+        open_results(
+            &mut mode,
+            SearchOrigin::Command,
+            SearchResultsFocus::default(),
+        );
         let InputMode::Menu(stack) = &mode else {
             panic!("menu expected");
         };
@@ -1035,14 +1166,18 @@ mod tests {
         assert!(matches!(mode, InputMode::World));
 
         let mut busy = InputMode::Menu(MenuStack::root());
-        open_results(&mut busy, SearchOrigin::Command, false);
+        open_results(
+            &mut busy,
+            SearchOrigin::Command,
+            SearchResultsFocus::default(),
+        );
         let InputMode::Menu(stack) = &busy else {
             panic!("menu expected");
         };
         assert_eq!(stack.search_results, None);
 
         let mut menu = InputMode::Menu(search_stack());
-        open_results(&mut menu, SearchOrigin::Menu, false);
+        open_results(&mut menu, SearchOrigin::Menu, SearchResultsFocus::default());
         let InputMode::Menu(stack) = &menu else {
             panic!("menu expected");
         };
@@ -1055,7 +1190,7 @@ mod tests {
         stack.search_mentor = true;
         assert!(view::hides_search_rows(&stack));
         let mut mode = InputMode::Menu(stack);
-        open_results(&mut mode, SearchOrigin::Menu, false);
+        open_results(&mut mode, SearchOrigin::Menu, SearchResultsFocus::default());
         let InputMode::Menu(stack) = &mode else {
             panic!("menu expected");
         };
@@ -1074,5 +1209,63 @@ mod tests {
         };
         assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
         assert_eq!(stack.search_results, None);
+    }
+
+    /// View Request: Enter on a row opens Options, Clear History asks with No
+    /// first, and each confirmed row names the player row.
+    #[test]
+    fn request_rows_open_options_and_clear_history_asks_with_no() {
+        let (table, snapshot) = areas();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Party(
+            kuluu_render::hud::party_menu::PartyRole::Solo,
+        ));
+        stack.search_results = Some(SearchResultsFocus {
+            requests: true,
+            cursor: 1,
+            ..Default::default()
+        });
+        let key = |key: Key, stack: &mut MenuStack| {
+            search_key(
+                &key,
+                &Bindings::default(),
+                stack,
+                1,
+                Some(&table),
+                &snapshot,
+                false,
+            )
+        };
+        let option = |stack: &MenuStack| stack.search_results.unwrap().request_option;
+        key(Key::Enter, &mut stack);
+        assert_eq!(option(&stack), Some(RequestOption::Rows { cursor: 0 }));
+        key(Key::ArrowDown, &mut stack);
+        key(Key::Enter, &mut stack);
+        assert_eq!(
+            option(&stack),
+            Some(RequestOption::ClearHistory { yes: false })
+        );
+        key(Key::Enter, &mut stack);
+        assert_eq!(option(&stack), Some(RequestOption::Rows { cursor: 1 }));
+        key(Key::Enter, &mut stack);
+        key(Key::ArrowUp, &mut stack);
+        assert_eq!(
+            key(Key::Enter, &mut stack),
+            KeyOutcome::Act(RowAction::ClearHistory, 0)
+        );
+        key(Key::Enter, &mut stack);
+        key(Key::ArrowDown, &mut stack);
+        key(Key::ArrowDown, &mut stack);
+        assert_eq!(
+            key(Key::Enter, &mut stack),
+            KeyOutcome::Act(RowAction::DeleteRequest, 0)
+        );
+        // Escape leaves the box, then the window, and keeps the Party rows.
+        key(Key::Enter, &mut stack);
+        key(Key::Escape, &mut stack);
+        assert_eq!(option(&stack), None);
+        key(Key::Escape, &mut stack);
+        assert!(stack.search_results.is_none());
+        assert!(matches!(stack.current().unwrap().kind, MenuKind::Party(_)));
     }
 }

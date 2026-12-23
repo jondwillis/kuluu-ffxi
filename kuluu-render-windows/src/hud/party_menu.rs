@@ -317,10 +317,13 @@ const REQUEST: PartyRow = PartyRow {
     intent: PartyIntent::Request,
     ..row("Request", "Enter request acceptance mode.")
 };
-const VIEW_REQUEST: PartyRow = row(
-    "View Request",
-    "Display players currently requesting to join.",
-);
+const VIEW_REQUEST: PartyRow = PartyRow {
+    intent: PartyIntent::ViewRequest,
+    ..row(
+        "View Request",
+        "Display players currently requesting to join.",
+    )
+};
 const CHANGE_LEADER_HELP: &str = "Transfer leadership to another party member.";
 const REMOVE_MEMBER_HELP: &str = "Remove member from party.";
 const REARRANGE: PartyRow = row("Rearrange", "Rearrange the party list.");

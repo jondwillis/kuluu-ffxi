@@ -806,7 +806,7 @@ pub(crate) const SEARCH_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "",
         summary: "open the Recruit List",
-        handler: empty_list_search,
+        handler: request_list_search,
     },
 ];
 
@@ -887,14 +887,15 @@ fn mute_list_search(c: &SlashCtx) -> SlashOutcome {
     unsupported(c)
 }
 
-/// `/recruitlist` opens Search Results with the World count line. Every
-/// observed fixture answers zero people, so the window opens empty and no
-/// query leaves (docs/slash-command-november-retrial-observations.json).
-fn empty_list_search(c: &SlashCtx) -> SlashOutcome {
+/// `/recruitlist` opens the list of held party requests, the View Request
+/// window, with the World count line.
+fn request_list_search(c: &SlashCtx) -> SlashOutcome {
     if !c.rest.trim().is_empty() {
         return unsupported(c);
     }
-    list_view(crate::view_native::text_input::SearchList::Empty)
+    list_view(crate::view_native::text_input::SearchList::Requests(
+        Default::default(),
+    ))
 }
 
 fn list_view(list: crate::view_native::text_input::SearchList) -> SlashOutcome {
@@ -4547,8 +4548,8 @@ pub(crate) mod tests {
         for (line, list) in [
             ("/mutelist", SearchList::Mute),
             ("/mlist", SearchList::Mute),
-            ("/recruitlist", SearchList::Empty),
-            ("/rlist", SearchList::Empty),
+            ("/recruitlist", SearchList::Requests(Default::default())),
+            ("/rlist", SearchList::Requests(Default::default())),
         ] {
             let want = PlayerSearchSubmit {
                 scope: kuluu_snapshot::PlayerSearchScope::World,

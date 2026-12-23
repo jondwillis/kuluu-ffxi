@@ -13087,3 +13087,27 @@ fn an_empty_zone_zero_event_start_prints_no_line() {
     assert!(matches!(rx.try_recv(), Ok(AgentEvent::ChatLine { .. })));
     assert!(matches!(rx.try_recv(), Ok(AgentEvent::Error { .. })));
 }
+
+#[test]
+fn party_request_received_and_removed_lines_read_as_the_reference() {
+    use super::battle_text::{party_request_received_line, party_request_removed_line};
+    let line = party_request_received_line("Shadecheck");
+    assert_eq!(
+        line.text,
+        "You have received a request to join your party from Shadecheck."
+    );
+    assert!(matches!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(135)
+        }
+    ));
+    assert_eq!(
+        party_request_removed_line(false).text,
+        "The request has been deleted."
+    );
+    assert_eq!(
+        party_request_removed_line(true).text,
+        "All requests to join have been deleted."
+    );
+}

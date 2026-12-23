@@ -372,6 +372,30 @@ fn poll_text(body: &[u8], offset: usize, end: usize) -> String {
     String::from_utf8_lossy(&raw[..len]).into_owned()
 }
 
+/// s2c 0x11D: a party request. Body offsets from the reference capture
+/// (docs/party-request-packets-20261220.json): sender id u32 at 0, sender
+/// entity index u32 at 4, name (16 bytes) at 8, the sender id again at 24.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PartyRequestReceived {
+    pub sender_id: u32,
+    pub sender_index: u16,
+    pub sender: String,
+}
+
+impl PartyRequestReceived {
+    pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
+        const FIXED: usize = 24;
+        if body.len() < FIXED {
+            return Err(DecodeError::Truncated(FIXED, body.len()));
+        }
+        Ok(Self {
+            sender_id: u32::from_le_bytes(body[0..4].try_into().unwrap()),
+            sender_index: u16::from_le_bytes(body[4..6].try_into().unwrap()),
+            sender: poll_text(body, 8, FIXED),
+        })
+    }
+}
+
 /// s2c 0x078: a player started a poll. Body offsets from the reference
 /// capture (docs/party-poll-packets-20261219.json): proposer id u32 at 0,
 /// a constant u32 at 4, target index u16 at 8, proposer name at 10 (15
@@ -896,5 +920,24 @@ mod poll_tests {
         assert_eq!(done.phase, PollPhase::Final);
         assert_eq!(done.text, text);
         assert!(PollResults::decode(&[0; 30]).is_err());
+    }
+}
+
+#[cfg(test)]
+mod party_request_tests {
+    use super::PartyRequestReceived;
+
+    #[test]
+    fn decodes_the_captured_request() {
+        let mut body = vec![0u8; 28];
+        body[0] = 7;
+        body[4..8].copy_from_slice(&0x0401_u32.to_le_bytes());
+        body[8..18].copy_from_slice(b"Shadecheck");
+        body[24] = 7;
+        let request = PartyRequestReceived::decode(&body).expect("body");
+        assert_eq!(request.sender_id, 7);
+        assert_eq!(request.sender_index, 0x0401);
+        assert_eq!(request.sender, "Shadecheck");
+        assert!(PartyRequestReceived::decode(&body[..20]).is_err());
     }
 }

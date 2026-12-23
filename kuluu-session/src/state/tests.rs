@@ -3551,8 +3551,9 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::LinkshellKick { .. } => (),
         AgentCommand::LinkshellRoster { .. } => (),
         AgentCommand::PlayerSearch { .. } => (),
-        AgentCommand::PlayerSearchEmptyList { .. } => (),
         AgentCommand::MuteListSearch { .. } => (),
+        AgentCommand::PlayerSearchIds { .. } => (),
+        AgentCommand::PartyRequestDelete { .. } => (),
         AgentCommand::BlacklistEdit { .. } => (),
         AgentCommand::AssistModeration { .. } => (),
         AgentCommand::NpcTrade { .. } => (),
@@ -3848,6 +3849,8 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::PartyMemberUpdated { .. } => (),
         AgentEvent::PartyTableReset { .. } => (),
         AgentEvent::PartyMemberListRequested => (),
+        AgentEvent::PartyRequestReceived { .. } => (),
+        AgentEvent::PartyRequestsRemoved { .. } => (),
         AgentEvent::LinkshellMessage { .. } => (),
         AgentEvent::PartyGroupId { .. } => (),
         AgentEvent::PartyMemberListResults { .. } => (),
@@ -8199,4 +8202,29 @@ fn a_knock_out_during_an_event_waits_for_the_event_end() {
         !s.event_ko_deferred(),
         "a K.O. that precedes the event is presented through it"
     );
+}
+
+#[test]
+fn party_requests_keep_one_entry_per_sender_and_clear_on_disconnect() {
+    let mut s = SessionState::default();
+    let request = |id: u32, name: &str| AgentEvent::PartyRequestReceived {
+        id,
+        index: 0x400,
+        name: name.into(),
+    };
+    for event in [request(7, "One"), request(9, "Two"), request(7, "One")] {
+        assert!(s.apply_event(&event));
+    }
+    let ids: Vec<u32> = s.party_requests.iter().map(|row| row.id).collect();
+    assert_eq!(ids, [9, 7]);
+    assert!(s.apply_event(&AgentEvent::PartyRequestsRemoved { id: Some(9) }));
+    assert!(!s.apply_event(&AgentEvent::PartyRequestsRemoved { id: Some(9) }));
+    assert_eq!(s.party_requests.len(), 1);
+    s.apply_event(&AgentEvent::PartyRequestsRemoved { id: None });
+    assert!(s.party_requests.is_empty());
+    s.apply_event(&request(7, "One"));
+    s.apply_event(&AgentEvent::Disconnected {
+        reason: "test".into(),
+    });
+    assert!(s.party_requests.is_empty());
 }

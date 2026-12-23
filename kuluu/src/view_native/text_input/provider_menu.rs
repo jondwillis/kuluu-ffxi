@@ -37,6 +37,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::friend_list_menu::FriendListMenuPlugin)
             .add(super::blacklist_menu::BlacklistMenuPlugin)
             .add(super::player_search::PlayerSearchUiPlugin)
+            .add(super::party_requests::PartyRequestsPlugin)
             .add(super::link_menu_session::LinkMenuSessionPlugin)
             .add(super::assist_moderation::AssistModerationPlugin)
             .add(crate::view_native::slash_commands::SearchCommandsPlugin)
