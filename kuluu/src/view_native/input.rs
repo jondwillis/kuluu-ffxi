@@ -319,6 +319,8 @@ pub fn reset_interaction_flags_on_zone_change(
     mut prev_zone: Local<Option<Option<u16>>>,
     mut next_event: Local<u64>,
     mut mog_house_pose: Local<Option<(f32, f32)>>,
+    // A camera reseat waiting for the new zone's position; true once the zone id changed.
+    mut reseat: Local<Option<bool>>,
     mut autorun: ResMut<AutoRun>,
     mut lock_on: ResMut<LockOn>,
     mut target: ResMut<Target>,
@@ -342,23 +344,36 @@ pub fn reset_interaction_flags_on_zone_change(
     }
     let in_mog_house = state.snapshot.myroom.is_some();
     let facing_yaw = kuluu_render::yaw_for_heading(state.snapshot.self_pos.heading);
-    if !(switched || zoned_in) {
+    if switched || zoned_in {
+        *autorun = AutoRun::default();
+        lock_on.target_id = None;
+        target.id = None;
+        *rest = kuluu_render::combat_stance::RestStance::default();
+        *reseat = Some(switched || *reseat == Some(true));
+    }
+    // The zone change empties the entity table before the new self record arrives, and until then
+    // `self_pos` is the default pose (kuluu-next-f302).
+    let positioned = state
+        .snapshot
+        .self_char_id
+        .is_none_or(|id| state.snapshot.entities.iter().any(|e| e.id == id));
+    let Some(zone_changed) = *reseat else {
         if in_mog_house {
             *mog_house_pose = Some((chase.yaw - facing_yaw, chase.distance));
         } else if zone.is_some() {
             *mog_house_pose = None;
         }
         return;
+    };
+    if zone.is_none() || !positioned {
+        return;
     }
+    *reseat = None;
     // Leaving a Mog House keeps the camera's turn from the character and its standoff; a floor
     // change and every other zone-in do not
     // (docs/mog-house-camera-exit-paired-implement-b978-w38-20261223.json).
     // Zone-out publishes no zone and no Mog House, so the pose outlives it.
-    let kept = mog_house_pose.filter(|_| zone.is_some() && !in_mog_house);
-    *autorun = AutoRun::default();
-    lock_on.target_id = None;
-    target.id = None;
-    *rest = kuluu_render::combat_stance::RestStance::default();
+    let kept = mog_house_pose.filter(|_| !in_mog_house);
     // Except for that exit, every zone-in puts the reference camera back to its login pose: behind
     // the character's new facing at the resting pitch and distance. Its zoom is kept.
     // Snap rather than smooth: the player teleported, so a lerp would smear the eye across the
@@ -380,7 +395,7 @@ pub fn reset_interaction_flags_on_zone_change(
     }
     chase.snap_to_anchor = true;
     // A repeated zone-in to the same zone keeps the seat of the placement it repeats.
-    if switched {
+    if zone_changed {
         chase.seat_rise = 0.0;
     }
 }
@@ -5355,6 +5370,47 @@ mod tests {
             .zone_id = Some(SELBINA + 1);
         app.update();
         assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 0.0);
+    }
+
+    // The zone-in snapshot arrives before the new self record, with a default heading.
+    #[test]
+    fn a_zone_in_reseats_once_the_new_self_record_arrives() {
+        const SELBINA: u16 = 248;
+        const SELF_ID: u32 = 1;
+        let mut app = App::new();
+        app.init_resource::<kuluu_render::EventLog>()
+            .init_resource::<SceneState>()
+            .init_resource::<CameraMode>()
+            .init_resource::<AutoRun>()
+            .init_resource::<LockOn>()
+            .init_resource::<Target>()
+            .init_resource::<kuluu_render::combat_stance::RestStance>()
+            .insert_resource(ChaseCamera::default())
+            .add_systems(Update, reset_interaction_flags_on_zone_change);
+        {
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            state.snapshot.self_char_id = Some(SELF_ID);
+            state.snapshot.zone_id = Some(SELBINA - 1);
+            state.snapshot.entities.push(ent(SELF_ID, 0.0, 0.0));
+        }
+        app.update();
+        {
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            state.snapshot.zone_id = Some(SELBINA);
+            state.snapshot.entities.clear();
+        }
+        app.update();
+        let before = app.world().resource::<ChaseCamera>().yaw;
+        {
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            state.snapshot.self_pos.heading = 192;
+            state.snapshot.entities.push(ent(SELF_ID, 0.0, 0.0));
+        }
+        app.update();
+        let chase = app.world().resource::<ChaseCamera>();
+        assert_ne!(before, kuluu_render::yaw_for_heading(192));
+        assert_eq!(chase.yaw, kuluu_render::yaw_for_heading(192));
+        assert!(chase.snap_to_anchor);
     }
 
     #[test]

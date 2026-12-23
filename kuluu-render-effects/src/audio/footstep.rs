@@ -16,17 +16,28 @@
 //! cadence. The idle and battle-stance clips keep both feet on the ground, so a stopped
 //! player is silent. A stance change that lifts a foot steps too.
 //!
+//! A routine pose change on a standing actor lifts feet as well, and the reference requests
+//! nothing for it. A landing therefore steps only while the actor moves or is engaged; the
+//! retail routine tests the motion against the idle motion and some further actor state.
+//!
+//! A routine can request a step itself (stage [`ffxi_dat::scheduler::FOOTSTEP_SOUND_OPCODE`],
+//! the `dead` routine's body fall). That step serves every actor and reads terrain
+//! [`BODY_FALL_TERRAIN`], not the surface under it.
+//!
 //! Not reproduced: the engage step, because Kuluu's idle-to-battle blend slides the foot
 //! without lifting it; and the reference volume (-557..-643 mB). Not reproduced and not
 //! observed in a trial: the wet `fser` table in rain, squall and thunder; footsteps of
-//! other actors, which the routine plays within 30 yalms of the camera; and the retail
-//! gate that admits a stationary actor's step only after certain motion changes.
+//! the motion footsteps of other actors, which the routine plays within 30 yalms of the
+//! camera.
 
 use bevy::prelude::*;
-use ffxi_dat::footstep::{footstep_dat_id, FootstepTables};
+use ffxi_dat::footstep::{footstep_dat_id, FootstepTables, BODY_FALL_TERRAIN};
+use ffxi_dat::scheduler::StageKind;
 use ffxi_dat::skel::standard_position;
 
 use super::SfxEvent;
+use crate::scheduler_runtime::SchedulerStageEvent;
+use ffxi_actor::actor_state::EngageAnimationState;
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderActor;
 use kuluu_render_core::components::{IsSelf, LookComp};
 
@@ -147,15 +158,69 @@ pub fn resolve_self_foot_info(
         return;
     };
     foot.key = Some(key);
-    foot.info = kuluu_render_actors::look_resolver::equipment_dat_id(dll, FEET_SLOT, *feet, *race)
+    foot.info = equipped_foot_info(dll, root, *race, *feet);
+    info!(target: "audio::footstep", race, feet, info = ?foot.info, "self foot info");
+}
+
+/// The feet Info of an equipped look, from the model its feet slot resolves to.
+fn equipped_foot_info(
+    dll: &ffxi_dat::main_dll::MainDll,
+    root: &ffxi_dat::archive::DatRoot,
+    race: u8,
+    feet: u16,
+) -> Option<FootInfo> {
+    kuluu_render_actors::look_resolver::equipment_dat_id(dll, FEET_SLOT, feet, race)
         .and_then(|file_id| root.resolve(file_id).ok())
         .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
         .and_then(|bytes| ffxi_dat::resource_dir::ResourceDir::from_bytes(bytes).first_cib())
         .map(|cib| FootInfo {
             material: cib.footstep_material,
             size: cib.footstep_size,
-        });
-    info!(target: "audio::footstep", race, feet, info = ?foot.info, "self foot info");
+        })
+}
+
+/// Requests the footstep of each routine [`StageKind::FootstepSound`] stage, for any actor.
+pub fn emit_routine_footsteps(
+    mut events: MessageReader<SchedulerStageEvent>,
+    tables: Res<ZoneFootstepTables>,
+    dll: Option<Res<crate::scheduler_runtime::ActionMainDll>>,
+    dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
+    q_actor: Query<(&Transform, Option<&LookComp>, Option<&Children>)>,
+    q_render: Query<&FfxiRenderActor>,
+    mut writer: MessageWriter<SfxEvent>,
+) {
+    for ev in events.read() {
+        if ev.stage.stage.kind != StageKind::FootstepSound {
+            continue;
+        }
+        let Ok((transform, look, children)) = q_actor.get(ev.actor) else {
+            continue;
+        };
+        let info = match look {
+            Some(LookComp(kuluu_snapshot::EntityLook::Equipped { race, feet, .. })) => {
+                match (dll.as_ref().and_then(|d| d.0.as_deref()), dat_root.get()) {
+                    (Some(dll), Some(root)) => equipped_foot_info(dll, root, *race, *feet),
+                    _ => None,
+                }
+            }
+            _ => children
+                .into_iter()
+                .flat_map(|c| c.iter())
+                .find_map(|child| q_render.get(child).ok())
+                .and_then(FfxiRenderActor::primary_footstep)
+                .map(|(material, size)| FootInfo { material, size }),
+        };
+        if let Some(se_id) =
+            info.and_then(|info| footstep_sound(&tables.tables, BODY_FALL_TERRAIN, info))
+        {
+            writer.write(SfxEvent::at(se_id, transform.translation));
+        }
+    }
+}
+
+/// Whether the actor's motion admits a landing as a step.
+fn admits_motion_step(actor: &FfxiRenderActor) -> bool {
+    actor.inputs.moving || actor.inputs.engage_state != EngageAnimationState::NotEngaged
 }
 
 /// Requests a footstep for each landing of the local player's feet.
@@ -194,7 +259,7 @@ pub fn emit_self_footsteps(
     let landed = steps
         .contacts
         .update(FEET.map(|slot| actor.standard_point(slot).map(|p| p.y)));
-    if !landed.contains(&true) {
+    if !landed.contains(&true) || !admits_motion_step(actor) {
         return;
     }
     let (Some(info), Some(geometry), Ok(xf)) = (steps.info, geometry, q_self.single()) else {
@@ -220,6 +285,7 @@ pub struct FootstepSoundPlugin;
 impl Plugin for FootstepSoundPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<crate::footmark::FootLanded>()
+            .add_message::<SchedulerStageEvent>()
             .init_resource::<ZoneFootstepTables>()
             .init_resource::<SelfFootsteps>()
             .add_systems(
@@ -228,6 +294,7 @@ impl Plugin for FootstepSoundPlugin {
                     load_zone_footstep_tables,
                     resolve_self_foot_info,
                     emit_self_footsteps,
+                    emit_routine_footsteps,
                 )
                     .chain()
                     .run_if(kuluu_render_core::view_camera::in_game)

@@ -45,6 +45,10 @@ const MATERIAL_MAX: u8 = 27;
 const TERRAIN_MIN: u8 = 1;
 const TERRAIN_MAX: u8 = 10;
 
+/// The terrain nibble the routine footstep stage composes with, whatever surface the actor
+/// stands on ([`crate::scheduler::FOOTSTEP_SOUND_OPCODE`]).
+pub const BODY_FALL_TERRAIN: u8 = 10;
+
 /// The last character is `size + 1`, so a size of 0 is authored as `'1'`.
 const SIZE_MAX: u8 = 2;
 const SIZE_CHAR_BIAS: u8 = 1;

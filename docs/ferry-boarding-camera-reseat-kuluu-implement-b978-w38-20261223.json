@@ -1,0 +1,11 @@
+{
+ "actor": "implement-b978-w38",
+ "date": "2026-12-23",
+ "beads": ["kuluu-next-f302"],
+ "identity": "Kuluu baseline menu profile, --timing, window hidden; local server slot 3 --why transport; character Surveythrn",
+ "cause": "A temporary trace (not committed) showed the zone-in reseat running while the snapshot had the new zone_id and no self entity: zone=Some(248) switched=true zoned_in=true self_present=false heading=0, then self_present=true heading=192 on the next frame with no reseat. The default heading 0 gives chase_yaw -1.5708.",
+ "fix": "reset_interaction_flags_on_zone_change holds the camera reseat until the zone is known and the self entity is in the snapshot.",
+ "after": "Ferry boardings from Mhaura with the fix: 6 of 6 logged boardings (zones 220 and 227) read chase_yaw -3.1416 and chase_pitch 0.3588 at heading 64; one arrival at Selbina read chase_yaw -6.2832 (the same facing as 0) at heading 192.",
+ "evidence": ["artifacts/implement-b978-w38/f302/boarding_readbacks.log", "artifacts/implement-b978-w38/f302/board7_kuluu.png"],
+ "reference": "docs/ferry-arrival-docking-and-cabin-paired-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/ship/boarding-220-ref-left-kuluu-right.png (reference frames are behind the character)"
+}

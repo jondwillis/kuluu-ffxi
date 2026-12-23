@@ -95,6 +95,14 @@ pub enum EventTextInputKind {
     Text,
 }
 
+/// The pick in a 0x71 0x40 list window: what 0x71 0x41 stores for the script.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ListSelection {
+    /// The chosen entry's linkshell group id; the script branches on it being
+    /// non-zero.
+    pub group_id: u32,
+}
+
 /// An open event text-input window (0x71). The host shows an input bar and
 /// answers with [`EventVm::submit_text_input`]. The reference keeps one window
 /// and one 16-byte reply buffer for the whole client.
@@ -832,6 +840,14 @@ const INDEXED_CALL: u8 = 0x07;
 const INDEXED_CALL_TABLE_OFS: usize = 2;
 const INDEXED_CALL_INDEX_OFS: usize = 4;
 const INDEXED_CALL_SIZE: usize = 6;
+/// 0x71 case 0x40 opens a list window over the concierge records and case 0x41
+/// polls its pick (docs/linkshell-concierge-listing-paired-observations-20261206-w275.json).
+const LIST_WINDOW_OPEN: u8 = 0x40;
+const LIST_WINDOW_POLL: u8 = 0x41;
+/// The operand the open case passes to the window.
+const LIST_WINDOW_ARGUMENT_OFS: usize = 2;
+/// The three destinations of the poll.
+const LIST_WINDOW_RESULT_OFS: [usize; 3] = [2, 4, 6];
 /// 0x71 case 0x20 shows a Maze tabula view only; case 0x21 closes it
 /// (docs/maze-monger-research-20261202.md, F3).
 const MAZE_VIEW_OPEN: u8 = 0x20;
@@ -1267,6 +1283,11 @@ struct EventSignals {
     /// A 0x71 string window waits for the server. Case 0x02 holds on this
     /// flag; s2c 0x052 case 3 (CancelInput) clears it.
     text_server_wait: bool,
+    /// The 0x71 0x40 list window is open: the operand passed to it, which case
+    /// 0x41 writes back beside the pick.
+    list_window: Option<i32>,
+    /// The pick 0x71 0x41 stores once the window closes.
+    list_pick: Option<(i32, Option<ListSelection>)>,
     /// The four event string slots. s2c 0x033 and 0x05D fill all four,
     /// [`OP_WINDOW`] case 4 writes one, case 1 reads one, and a `<1c><n>`
     /// text code prints slot n. The reference keeps two tables here, but every
@@ -1332,6 +1353,8 @@ impl Default for EventSignals {
             text_reply: [0; TEXT_INPUT_LEN],
             text_input_pending: false,
             text_server_wait: false,
+            list_window: None,
+            list_pick: None,
             event_strings: [[0; 16]; EVENT_STRING_SLOTS],
             string_tables: std::array::from_fn(|_| None),
             item_card: None,
@@ -1794,6 +1817,21 @@ impl EventVm {
         }
         signals.text_input = None;
         signals.text_input_pending = false;
+    }
+
+    /// Whether 0x71 0x40 has a list window open that the player has not
+    /// answered.
+    pub fn list_window_open(&self) -> bool {
+        self.event_signals.lock().unwrap().list_window.is_some()
+    }
+
+    /// Close the open list window. `None` is the cancel path, which leaves the
+    /// three destinations zero.
+    pub fn submit_list_selection(&mut self, pick: Option<ListSelection>) {
+        let mut signals = self.event_signals.lock().unwrap();
+        if let Some(argument) = signals.list_window.take() {
+            signals.list_pick = Some((argument, pick));
+        }
     }
 
     /// s2c 0x052 case 3 (CancelInput) clears the string window's server wait
@@ -4589,6 +4627,7 @@ impl EventVm {
                                 | TEXT_STRING_SEND
                                 | TEXT_STRING_WAIT
                                 | TEXT_STRING_READ
+                                | LIST_WINDOW_POLL
                         );
                     if crate::opcode_meta::is_input_wait(op, sub) && !text_poll {
                         return StepResult::Unimplemented(op);
@@ -4636,6 +4675,45 @@ impl EventVm {
                             });
                         }
                         (OP_STATUSSET, 2..=4) => self.update_actor_retention(sub),
+                        (OP_MENU, LIST_WINDOW_OPEN) => {
+                            let argument = self.getworkofs(LIST_WINDOW_ARGUMENT_OFS, 0);
+                            {
+                                let mut signals = self.event_signals.lock().unwrap();
+                                signals.list_window = Some(argument);
+                                signals.list_pick = None;
+                            }
+                            self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
+                        // Holds until the window closes, then writes the
+                        // argument, the picked group id and a third record
+                        // word to the three destinations; a cancel writes zero.
+                        (OP_MENU, LIST_WINDOW_POLL) => {
+                            let pick = {
+                                let mut signals = self.event_signals.lock().unwrap();
+                                if signals.list_window.is_some() {
+                                    None
+                                } else {
+                                    Some(signals.list_pick.take())
+                                }
+                            };
+                            let Some(pick) = pick else {
+                                self.update_yielded = true;
+                                return StepResult::Waiting;
+                            };
+                            let (argument, group_id) = match pick {
+                                Some((argument, Some(pick))) => (argument, pick.group_id as i32),
+                                _ => (0, 0),
+                            };
+                            let [argument_ofs, group_ofs, record_ofs] = LIST_WINDOW_RESULT_OFS;
+                            self.setworkofs(argument_ofs, argument, 0);
+                            self.setworkofs(group_ofs, group_id, 0);
+                            self.setworkofs(record_ofs, 0, 0);
+                            self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
                         (OP_MENU, MAZE_VIEW_OPEN) => self.open_maze_view(),
                         (OP_MENU, MAZE_VIEW_CLOSE) => {
                             self.event_signals.lock().unwrap().maze_view = None;
@@ -8331,26 +8409,48 @@ mod tests {
     /// 0x00B4.md). The string cases 0x01, 0x02 and 0x31 have typed steps;
     /// the `text_input` tests cover them.
     #[test]
+    fn a_list_window_holds_until_the_pick_and_stores_it() {
+        let mut data = vec![OP_MENU, LIST_WINDOW_OPEN, 0x00, 0x80];
+        data.extend_from_slice(&[OP_MENU, LIST_WINDOW_POLL, 1, 0, 2, 0, 3, 0, OP_END]);
+        let mut e = vm(data.clone(), vec![7]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert!(e.list_window_open());
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 4);
+        e.submit_list_selection(Some(ListSelection { group_id: 101 }));
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.step(), StepResult::Done);
+        let local = e.actor_state.lock().unwrap().work_local;
+        assert_eq!([local[1], local[2], local[3]], [7, 101, 0]);
+
+        let mut e = vm(data, vec![7]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        e.submit_list_selection(None);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.actor_state.lock().unwrap().work_local[2], 0);
+    }
+
+    #[test]
     fn input_wait_polls_stop_rather_than_advancing_unanswered() {
-        for (op, sub) in [(OP_MENU, 0x41u8), (OP_ITEMINFO, 0x11)] {
-            let width = crate::opcode_meta::sub_size(op, sub)
-                .unwrap_or_else(|| panic!("op 0x{op:02X} sub 0x{sub:02X} has a documented width"))
-                as usize;
-            let mut data = vec![op, sub];
-            data.extend(std::iter::repeat_n(0u8, width - 2));
-            data.push(OP_END);
-            let mut e = vm(data, vec![]);
-            assert_eq!(
-                e.step(),
-                StepResult::Unimplemented(op),
-                "op 0x{op:02X} sub 0x{sub:02X} must stop for input"
-            );
-            assert_eq!(
-                e.exec_pointer(),
-                0,
-                "op 0x{op:02X} sub 0x{sub:02X} must not advance"
-            );
-        }
+        let (op, sub) = (OP_ITEMINFO, 0x11u8);
+        let width = crate::opcode_meta::sub_size(op, sub)
+            .unwrap_or_else(|| panic!("op 0x{op:02X} sub 0x{sub:02X} has a documented width"))
+            as usize;
+        let mut data = vec![op, sub];
+        data.extend(std::iter::repeat_n(0u8, width - 2));
+        data.push(OP_END);
+        let mut e = vm(data, vec![]);
+        assert_eq!(
+            e.step(),
+            StepResult::Unimplemented(op),
+            "op 0x{op:02X} sub 0x{sub:02X} must stop for input"
+        );
+        assert_eq!(
+            e.exec_pointer(),
+            0,
+            "op 0x{op:02X} sub 0x{sub:02X} must not advance"
+        );
     }
 
     /// An unhandled non-jumping opcode of size 1 is skipped by its size and

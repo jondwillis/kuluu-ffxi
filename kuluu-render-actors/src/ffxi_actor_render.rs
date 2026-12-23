@@ -672,7 +672,8 @@ fn model_dat_label(root: &DatRoot, file_id: u32) -> String {
 // melee sound set lives: `skaz`/`shit` in the equipped weapon's DAT, `atk1..atk4`/`dam1..dam4`
 // in the FACE model DAT. Only Sep and Generator chunks are collected; the Img/D3M/MMB decode
 // that `parse_action_bytes` also does is the actor loader's expensive tail and is not needed to
-// turn a stage id into an se_id (ffxi_dat::action::resolve_stage_to_se).
+// turn a stage id into an se_id (ffxi_dat::action::resolve_stage_to_se). A generator that
+// spawns a sound (the face DAT's `vsng`) plays only through its `sound_defs` entry.
 fn collect_sound_assets(dirs: &[&[ResourceDir]]) -> kuluu_render_gfx::action_assets::ActionAssets {
     let mut assets = kuluu_render_gfx::action_assets::ActionAssets::default();
     for dir in dirs.iter().flat_map(|d| d.iter()) {
@@ -686,6 +687,9 @@ fn collect_sound_assets(dirs: &[&[ResourceDir]]) -> kuluu_render_gfx::action_ass
                 Some(ffxi_dat::kind::ChunkKind::Generator) => {
                     if let Ok(Some(g)) = ffxi_dat::generator::Generator::parse(c.name, c.data) {
                         assets.generators.entry(c.name).or_insert(g);
+                    }
+                    if let Ok(Some(d)) = ffxi_dat::particle_gen::SoundGeneratorDef::parse(c.data) {
+                        assets.sound_defs.entry(c.name).or_insert(d);
                     }
                 }
                 _ => {}
@@ -2230,6 +2234,10 @@ pub struct FfxiRenderActor {
     /// package's two tag-2 containers the renderer loads.
     body_armour_waist: u8,
 
+    /// The footstep material and size bytes of the primary model DAT's Cib Info. An equipped
+    /// look names its feet slot model's Info instead.
+    primary_footstep: Option<(u8, u8)>,
+
     /// The model's Cib Info carries waist byte 0. The reference then drops the waist role of every
     /// named motion; an absent or unset (0xFF) byte leaves the role open.
     waist_role_closed: bool,
@@ -2648,6 +2656,11 @@ impl FfxiRenderActor {
     /// The clip id the pose pass currently has selected (None before its first run).
     pub fn current_clip_id(&self) -> Option<&DatId> {
         self.current_clip.as_ref().map(|(id, _)| id)
+    }
+
+    /// The footstep material and size bytes of the primary model DAT, if it carries an Info.
+    pub fn primary_footstep(&self) -> Option<(u8, u8)> {
+        self.primary_footstep
     }
 
     /// The Cib Info movement byte this model was loaded with (Unset when the DAT carries no
@@ -4175,6 +4188,7 @@ pub fn make_render_actor(
             .body_waist
             .or(loaded.cib.map(|c| c.body_armour_waist))
             == Some(0),
+        primary_footstep: loaded.cib.map(|c| (c.footstep_material, c.footstep_size)),
         current_clip: None,
         motion_slot: MotionSlot::Unrequested,
         locomotion_starts: 0,
@@ -10438,6 +10452,20 @@ mod pose_resolution_tests {
         let root = ffxi_dat::archive::open_test_install()?;
 
         Some(load_pc(&root, 1, false, &[], None, None, None).expect("load Hume M"))
+    }
+
+    #[test]
+    fn a_pc_plays_its_face_dat_voice_generator_through_a_sound_def() {
+        let Some(loaded) = load_hume_m() else { return };
+        let assets = &loaded.action_assets;
+        let def = assets
+            .sound_defs
+            .get(b"vsng")
+            .expect("the face DAT's vsng generator has a sound def");
+        assert_eq!(
+            assets.seps.get(&def.sep_id).map(|sep| sep.se_id),
+            Some(21005)
+        );
     }
 
     const MITHRA: u8 = 7;
