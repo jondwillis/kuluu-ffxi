@@ -9524,11 +9524,10 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered scheduler routine (s2c 0x038 key dead) plays the second sound of the corpse stage 1.5 s after the first (synthetic provider)",
-   "status": "different",
-   "evidence": "docs/s2c-dead-and-standing-footstep-paired-implement-b978-w40-20261223.json",
-   "reason": "Reference requests fses entry 0a12 (se101010) 1.55 s after the dead voice; Kuluu requests stone se101005 0.77 s after it. Cause: footstep.rs takes terrain from collision only.",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w39/footstep-kuluu.txt",
+   "reason": "Matches: se101010 (PC) and se107010 (NPC) 1.52-1.56 s after the dead voice; routine stage 0x78.",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.66.15"
   },
   {
@@ -10657,11 +10656,10 @@
   {
    "family": "world-render",
    "scenario": "A standing character requests no footstep while a server-triggered routine changes its pose (s2c 0x038 / 0x03A, synthetic provider)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu requests se101005 after casm, shge, shwh and 0x03A types 0 and 4; the reference requests none.",
+   "status": "matched",
+   "reason": "Matches: no se101005 after casm, shge, shwh, 0x03A types 0 and 4; running still steps every 0.34 s.",
    "bead": "kuluu-next-36jm",
-   "evidence": "docs/s2c-dead-and-standing-footstep-paired-implement-b978-w40-20261223.json",
+   "evidence": "artifacts/implement-b978-w39/footstep-kuluu.txt",
    "identity": "november-instrumented-audio"
   },
   {

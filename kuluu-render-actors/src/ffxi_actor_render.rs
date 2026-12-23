@@ -2234,6 +2234,10 @@ pub struct FfxiRenderActor {
     /// package's two tag-2 containers the renderer loads.
     body_armour_waist: u8,
 
+    /// The footstep material and size bytes of the primary model DAT's Cib Info. An equipped
+    /// look names its feet slot model's Info instead.
+    primary_footstep: Option<(u8, u8)>,
+
     /// The model's Cib Info carries waist byte 0. The reference then drops the waist role of every
     /// named motion; an absent or unset (0xFF) byte leaves the role open.
     waist_role_closed: bool,
@@ -2652,6 +2656,11 @@ impl FfxiRenderActor {
     /// The clip id the pose pass currently has selected (None before its first run).
     pub fn current_clip_id(&self) -> Option<&DatId> {
         self.current_clip.as_ref().map(|(id, _)| id)
+    }
+
+    /// The footstep material and size bytes of the primary model DAT, if it carries an Info.
+    pub fn primary_footstep(&self) -> Option<(u8, u8)> {
+        self.primary_footstep
     }
 
     /// The Cib Info movement byte this model was loaded with (Unset when the DAT carries no
@@ -4179,6 +4188,7 @@ pub fn make_render_actor(
             .body_waist
             .or(loaded.cib.map(|c| c.body_armour_waist))
             == Some(0),
+        primary_footstep: loaded.cib.map(|c| (c.footstep_material, c.footstep_size)),
         current_clip: None,
         motion_slot: MotionSlot::Unrequested,
         locomotion_starts: 0,
