@@ -205,6 +205,9 @@ pub const OVERLAY_U_OPCODE: u8 = 0x42;
 pub const OVERLAY_V_OPCODE: u8 = 0x43;
 pub const OVERLAY_COLOUR_OPCODE: u8 = 0x46;
 pub const OVERLAY_TEXTURE_OPCODE: u8 = 0x54;
+// FFXiMain.dll 4cb22de1 recomp: 0x40 goes to handler VA 0x1005BC51, which joins the 0x54 handler with the fixed
+// dword 0x48 and the same routine-actor lookup. The Shinryu death cast (ROM/258/122.DAT `cst0`) uses it.
+pub const OVERLAY_TEXTURE_DEFAULT_OPCODE: u8 = 0x40;
 
 // research/xim EffectRoutineParser.kt — parseSection2 reads delay(+4) and duration(+6)
 // for EVERY opcode before dispatching, so the shortest stage the encoding admits is 8 bytes.
@@ -1303,7 +1306,7 @@ pub enum StageKind {
     ActorFadeOnCaster,
     ActorFadeOnTarget,
 
-    /// 0x54 - attach the texture named by [`OverlayStage::Texture`] to the routine's actor as its
+    /// 0x54, or 0x40 which omits the record's trailing dword - attach the texture named by [`OverlayStage::Texture`] to the routine's actor as its
     /// body overlay for `duration_frames`. While a texture is attached, each body mesh is drawn
     /// again, unlit and additive, with texture coordinates from its view-space normal. At expiry
     /// the stage removes the overlay only if the actor still holds the texture it attached. The
@@ -1534,7 +1537,7 @@ impl StageKind {
             MODEL_REDIRECT_OPCODE => Self::ModelRedirect,
             DEATH_MOTION_SCOPE_OPCODE => Self::DeathMotionScope,
             PLATE_REFERENCE_OPCODE => Self::PlateReference,
-            OVERLAY_TEXTURE_OPCODE => Self::OverlayTexture,
+            OVERLAY_TEXTURE_OPCODE | OVERLAY_TEXTURE_DEFAULT_OPCODE => Self::OverlayTexture,
             OVERLAY_COLOUR_OPCODE => Self::OverlayColour,
             OVERLAY_U_OPCODE | OVERLAY_V_OPCODE => Self::OverlayOffset,
             _ => Self::Unknown,
@@ -3228,10 +3231,18 @@ mod tests {
         body.extend_from_slice(b"hit3");
         body.extend_from_slice(&0u32.to_le_bytes());
         body.extend_from_slice(&0x48u32.to_le_bytes());
+        body.extend(timed_stage_bytes(
+            OVERLAY_TEXTURE_DEFAULT_OPCODE,
+            COLOUR_WORDS,
+            0,
+            480,
+        ));
+        body.extend_from_slice(b"un  ");
+        body.extend_from_slice(&0u32.to_le_bytes());
 
         let s = Scheduler::parse(*b"main", &body).unwrap();
         let stages: Vec<_> = s.stages.iter().map(|t| t.stage).collect();
-        assert_eq!(stages.len(), 4);
+        assert_eq!(stages.len(), 5);
         assert_eq!(stages[0].kind, StageKind::OverlayColour);
         assert_eq!(stages[0].delay_frames, 5);
         assert_eq!(stages[0].duration_frames, 20);
@@ -3260,6 +3271,9 @@ mod tests {
         assert_eq!(stages[3].duration_frames, 90);
         assert_eq!(&stages[3].id, b"hit3");
         assert_eq!(stages[3].overlay, None);
+        assert_eq!(stages[4].kind, StageKind::OverlayTexture);
+        assert_eq!(stages[4].duration_frames, 480);
+        assert_eq!(&stages[4].id, b"un  ");
     }
 
     // Opcodes cross-checked against research/xim EffectRoutineParser.kt parseSection2 on a
