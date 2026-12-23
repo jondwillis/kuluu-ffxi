@@ -499,6 +499,7 @@ fn an_action_result_switch_inlines_and_decides_from_the_result_fields() {
         info: Some(2),
         param: Some(12),
         resolution: None,
+        hit_distortion: None,
     };
     let mut routine =
         ActiveScheduler::from_action_routine(&lookup, b"main", fields).expect("main flattens");
@@ -521,6 +522,7 @@ fn a_missing_result_field_keeps_its_switch_as_a_marker() {
         info: Some(2),
         param: None,
         resolution: None,
+        hit_distortion: None,
     };
     let mut routine =
         ActiveScheduler::from_action_routine(&lookup, b"main", fields).expect("main flattens");
@@ -596,6 +598,7 @@ fn an_action_routine_reads_its_result_info_and_value() {
             info: Some(5),
             param: Some(11),
             resolution: None,
+            hit_distortion: None,
         },
         ..Default::default()
     };
@@ -639,6 +642,7 @@ fn installed_big_horn_spawns_its_hit_burst_on_a_hit() {
             info: Some(0),
             param: Some(30),
             resolution: Some(0),
+            hit_distortion: None,
         },
     )
     .expect("main flattens");
@@ -666,6 +670,7 @@ fn installed_ninja_roll_spawns_the_card_and_roll_total_effects() {
             info: Some(3),
             param: Some(5),
             resolution: None,
+            hit_distortion: None,
         },
     )
     .expect("main flattens");
