@@ -276,7 +276,8 @@ pub use self_chat::*;
 // v183: SceneSnapshot.mentor_rank and can_thumbs_up_mentor of 0x01B; ViewerEvent::PartyCallCue
 //       kind and sender - call tags pulse the controller.
 // v184: SelfConflict.board - the 0x0E6 mode 2 scoreboard values.
-pub const PROTOCOL_VERSION: u32 = 184;
+// v187: CharFlags.ballista_info and team_word - the team state of 0x0D, 0x037 and 0x067.
+pub const PROTOCOL_VERSION: u32 = 187;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -611,6 +612,12 @@ pub struct CharFlags {
     pub allegiance: u8,
     pub new_character: bool,
     pub mentor: bool,
+    /// BallistaInfo, 0 for none; ffxi-proto's `CharFlags::ballista_info` carries the citation.
+    #[serde(default)]
+    pub ballista_info: u8,
+    /// The team word of s2c 0x067/0x068, 0 for none; ffxi-proto's `CharFlags::team_word`.
+    #[serde(default)]
+    pub team_word: u32,
 
     /// `Flags4.JobMasterFlag` (bit 6 of the u8 at body offset 0x2F): LSB's
     /// job-master display toggle — `SUPERIOR_LEVEL == 5 && m_jobMasterDisplay`
@@ -5925,7 +5932,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 184;
+        const VERSION: u32 = 187;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

@@ -423,6 +423,7 @@ mod tests {
                 mount_id: None,
                 monstrosity: None,
                 job_master_display: None,
+                ballista_info: None,
             },
             Entity {
                 id: 0x1000_0102,
@@ -454,6 +455,7 @@ mod tests {
                 mount_id: None,
                 monstrosity: None,
                 job_master_display: None,
+                ballista_info: None,
             },
         ];
 
@@ -628,6 +630,7 @@ mod tests {
             mount_id: None,
             monstrosity: None,
             job_master_display: None,
+            ballista_info: None,
         }
     }
 

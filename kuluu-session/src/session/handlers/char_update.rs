@@ -280,34 +280,60 @@ pub(super) fn handle(
                         job_master_display: (op == s2c::CHAR_PC)
                             .then(|| decode::PosHead::flags4_job_master(sub.data))
                             .flatten(),
+                        // BallistaInfo rides every non-despawn 0x0D as well.
+                        ballista_info: (op == s2c::CHAR_PC)
+                            .then(|| decode::PosHead::ballista_info(sub.data))
+                            .flatten(),
                     },
                     pos_present,
                 });
-                // The reference reads the aura byte only inside the General block.
-                let geo_indi = (op == s2c::CHAR_PC && send_flag & UPDATE_HP != 0)
-                    .then(|| decode::GeoIndi::from_char_pc(sub.data))
-                    .flatten();
-                if let Some(indi) = geo_indi {
-                    let _ = event_tx.send(AgentEvent::GeoIndiUpdated {
-                        id: head.unique_no,
-                        element: indi.element,
-                        size: indi.size,
-                        active: indi.active,
-                    });
-                }
-                if op == s2c::CHAR_PC {
-                    if let Some(pet) = decode::PosHead::pc_pet_index(sub.data) {
-                        let _ = event_tx.send(AgentEvent::EntityPetSet {
-                            owner_act_index: head.act_index,
-                            pet_act_index: (pet != 0).then_some(pet),
-                        });
-                    }
-                }
+                send_pc_extras(event_tx, op, sub.data, &head, self_char_id);
             }
         }
         _ => return false,
     }
     true
+}
+
+/// Publishes what a CHAR_PC update carries beside the entity record itself.
+fn send_pc_extras(
+    event_tx: &crate::event_bus::EventSender,
+    op: u16,
+    body: &[u8],
+    head: &decode::PosHead,
+    self_char_id: u32,
+) {
+    if op != s2c::CHAR_PC {
+        return;
+    }
+    let general = body.get(6).copied().unwrap_or(0) & UPDATE_HP != 0;
+    // The reference reads the aura byte only inside the General block.
+    if let Some(indi) = general
+        .then(|| decode::GeoIndi::from_char_pc(body))
+        .flatten()
+    {
+        let _ = event_tx.send(AgentEvent::GeoIndiUpdated {
+            id: head.unique_no,
+            element: indi.element,
+            size: indi.size,
+            active: indi.active,
+        });
+    }
+    // The server sends no 0x0D for the own character; the reference still applies the Gate
+    // Breach bit of one (docs/ballista-brenner-match-research-20261202.md section 2.3).
+    if general && head.unique_no == self_char_id {
+        let _ = event_tx.send(AgentEvent::SelfConflictUpdated {
+            petra_count: None,
+            board: None,
+            gate_breach: Some(head.gate_breach()),
+        });
+    }
+    if let Some(pet) = decode::PosHead::pc_pet_index(body) {
+        let _ = event_tx.send(AgentEvent::EntityPetSet {
+            owner_act_index: head.act_index,
+            pet_act_index: (pet != 0).then_some(pet),
+        });
+    }
 }
 
 /// Whether this update gives an NPC the status `CUTSCENE_ONLY`.

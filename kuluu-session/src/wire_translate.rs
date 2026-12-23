@@ -1180,6 +1180,8 @@ pub fn char_flags_to_wire(f: ffxi_proto::decode::CharFlags) -> wire::CharFlags {
         lfg_master: f.lfg_master,
         pet: f.pet,
         allegiance: f.allegiance,
+        ballista_info: f.ballista_info,
+        team_word: f.team_word,
         new_character: f.new_character,
         mentor: f.mentor,
         job_master_display: f.job_master_display,
@@ -1747,6 +1749,7 @@ mod tests {
                 mount_id: None,
                 monstrosity: None,
                 job_master_display: None,
+                ballista_info: None,
             },
             pos_present: true,
         });
@@ -2866,6 +2869,7 @@ mod tests {
             mount_id: None,
             monstrosity: None,
             job_master_display: None,
+            ballista_info: None,
         };
         let mut s = SessionState::default();
         s.apply_event(&AgentEvent::Connected {
