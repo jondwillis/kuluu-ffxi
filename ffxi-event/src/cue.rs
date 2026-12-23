@@ -686,6 +686,18 @@ pub enum EventCue {
     /// size, in place of the size its look selects. Case 0x17 scales the local
     /// player and case 0x0F the event actor.
     ActorScale { actor: ActorLookup, percent: u16 },
+    /// 0xB4 case 0x14: set the open map window's view. `x_milli` and
+    /// `y_milli` are the view centre's offset from the sheet centre, in
+    /// thousandths of a unit of a 512-unit window. `zoom_milli` 1000 shows the
+    /// sheet width in the window. `rate_milli` 0 applies at once; `curve` 1 is
+    /// linear, 2 eases out and 3 eases in.
+    MapView {
+        x_milli: i32,
+        y_milli: i32,
+        zoom_milli: i32,
+        rate_milli: i32,
+        curve: u8,
+    },
     /// 0xC8 and 0x8D name a signed submap; 0x89 leaves it unspecified.
     MapOpen {
         map_id: i32,

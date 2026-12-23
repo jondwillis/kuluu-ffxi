@@ -287,7 +287,21 @@ pub use self_chat::*;
 // v194: ViewerEvent::ChocoboDigStarted - the dig motion of s2c 0x02F.
 // v198: SceneSnapshot.self_drawn_pos and SceneDelta.self_drawn_pos - the event's drawn player pose.
 // v199: SceneSnapshot.concierge_listing - the s2c 0x048 linkshell list; DialogState.concierge_list.
-pub const PROTOCOL_VERSION: u32 = 199;
+// v202: ViewerEvent::MapViewSet - the event's map window view (script 0xB4 case 0x14).
+pub const PROTOCOL_VERSION: u32 = 202;
+
+/// One view change of an event's map window: the offset of the view centre from
+/// the sheet centre in thousandths of a unit of a 512-unit window, the zoom in
+/// thousandths, the rate in thousandths (0 applies at once) and the curve (1
+/// linear, 2 ease out, 3 ease in).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MapViewCommand {
+    pub x_milli: i32,
+    pub y_milli: i32,
+    pub zoom_milli: i32,
+    pub rate_milli: i32,
+    pub curve: u8,
+}
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -4953,6 +4967,8 @@ pub enum ViewerEvent {
     ChocoboDigStarted {
         actor_id: u32,
     },
+    /// Event script 0xB4 case 0x14: set or animate the open map window's view.
+    MapViewSet(MapViewCommand),
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -6050,7 +6066,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 199;
+        const VERSION: u32 = 202;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

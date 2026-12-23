@@ -4331,6 +4331,15 @@
    "bead": "kuluu-next-f6s0.27.44",
    "evidence": "docs/water-shadow-fellow-paired-observations-implement-1462-w42-20261222.json (fellow_face)",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event picture pages (event 225, zone 102): picture without map chrome, panned and zoomed",
+   "status": "matched",
+   "reason": "No map chrome; same framing, pan and zoom within 0.05 at equal elapsed time; brightness within 1 luma.",
+   "bead": "kuluu-next-dwfc.3.16",
+   "evidence": "docs/event-picture-view-implement-b978-w36-20261223.json",
+   "identity": "november"
   }
  ]
 }
