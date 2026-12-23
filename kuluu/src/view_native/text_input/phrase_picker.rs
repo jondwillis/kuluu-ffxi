@@ -3,19 +3,24 @@
 //! cursor. Enter opens a category or puts one token in the draft. The keys
 //! and the lists are those observed for kuluu-next-3l5b.
 
+use super::item_name_cache::ItemNameCache;
 use super::*;
 use crate::view_native::DatRootRes;
 
+use ffxi_dat::key_item::KeyItemTable;
 use ffxi_dat::phrase_dictionary::PhraseGroup;
-use ffxi_proto::autotranslate::draft_token;
+use ffxi_proto::autotranslate::{draft_item_token, draft_key_item_token, draft_token};
 use kuluu_render::hud::phrase_picker::{PhrasePickerView, PHRASE_PAGE_ROWS};
 
 /// Columns of a list label; a longer one ends in `...`.
 const LABEL_COLUMNS: usize = 24;
 const ELLIPSIS: &str = "...";
-/// The two categories after the dictionary's own. Their entries are not yet
-/// observed, so they open nothing (kuluu-next-kg6z).
+/// The two categories after the dictionary's own, built from the character and
+/// the item-name cache.
 const RUNTIME_CATEGORIES: [&str; 2] = ["Key Items", "Items"];
+/// The Key Items list leaves these ids out and holds no more than this.
+const HIDDEN_KEY_ITEMS: std::ops::RangeInclusive<u16> = 0x181..=0x183;
+const KEY_ITEM_ROWS_MAX: usize = 254;
 
 /// Owns picker focus, navigation and confirmation while the list is open.
 /// Without it Tab does nothing in the chat line.
@@ -26,10 +31,14 @@ impl Plugin for PhrasePickerPlugin {
         use crate::view_native::AppPhase;
         app.init_resource::<PhrasePicker>()
             .init_resource::<PhrasePickerView>()
+            .init_resource::<ItemNameCache>()
             .add_systems(
                 Update,
                 (
                     load_dictionary,
+                    snapshot_runtime_lists
+                        .before(super::chat::ChatInputDispatchSet)
+                        .run_if(in_state(AppPhase::InGame)),
                     (close_without_a_chat_line, publish_view)
                         .chain()
                         .after(super::chat::ChatInputDispatchSet)
@@ -45,6 +54,8 @@ impl Plugin for PhrasePickerPlugin {
 enum Row {
     Category(usize),
     Phrase { category: u8, index: u8 },
+    Item(u16),
+    KeyItem(u16),
     Typed,
 }
 
@@ -68,6 +79,18 @@ pub struct PhrasePicker {
     groups: Vec<PhraseGroup>,
     open: Option<OpenList>,
     zone_generation: u64,
+    /// The runtime categories as they were while the picker was closed.
+    key_items: Vec<(u16, String)>,
+    items: Vec<(u16, String)>,
+}
+
+fn key_item_rows(owned: &[u16], name: impl Fn(u16) -> Option<String>) -> Vec<(u16, String)> {
+    owned
+        .iter()
+        .filter(|id| !HIDDEN_KEY_ITEMS.contains(id))
+        .filter_map(|&id| Some((id, name(id)?)))
+        .take(KEY_ITEM_ROWS_MAX)
+        .collect()
 }
 
 fn bracketed(name: &str) -> String {
@@ -112,9 +135,25 @@ impl PhrasePicker {
             .collect()
     }
 
+    /// A runtime category keeps the order of its list: key items are in id
+    /// order and items are already in name order.
+    fn runtime_rows(&self, category: usize) -> Vec<Item> {
+        let (list, row): (_, fn(u16) -> Row) = match category.checked_sub(self.groups.len()) {
+            Some(0) => (&self.key_items, Row::KeyItem),
+            Some(1) => (&self.items, Row::Item),
+            _ => return Vec::new(),
+        };
+        list.iter()
+            .map(|(id, name)| Item {
+                text: name.clone(),
+                row: row(*id),
+            })
+            .collect()
+    }
+
     fn phrases(&self, category: usize) -> Vec<Item> {
         let Some(group) = self.groups.get(category) else {
-            return Vec::new();
+            return self.runtime_rows(category);
         };
         sorted(
             group
@@ -215,6 +254,14 @@ impl PhrasePicker {
             }
             Row::Phrase { category, index } => {
                 buffer.insert_text(&draft_token(category, index).to_string());
+                self.open = None;
+            }
+            Row::Item(id) => {
+                buffer.insert_text(&draft_item_token(id).to_string());
+                self.open = None;
+            }
+            Row::KeyItem(id) => {
+                buffer.insert_text(&draft_key_item_token(id).to_string());
                 self.open = None;
             }
             Row::Typed => {
@@ -332,6 +379,33 @@ fn load_dictionary(root: Option<Res<DatRootRes>>, mut picker: ResMut<PhrasePicke
         .unwrap_or_default();
 }
 
+/// Takes the runtime lists while the picker is closed, so an open list does not
+/// change under the cursor.
+fn snapshot_runtime_lists(
+    root: Option<Res<DatRootRes>>,
+    state: Res<SceneState>,
+    cache: Res<ItemNameCache>,
+    mut key_names: Local<Option<KeyItemTable>>,
+    mut picker: ResMut<PhrasePicker>,
+) {
+    if picker.open.is_some() {
+        return;
+    }
+    let root = root.as_ref().and_then(|root| root.0.as_deref());
+    if key_names.is_none() {
+        *key_names = root.map(KeyItemTable::open_from_root);
+    }
+    let picker = picker.bypass_change_detection();
+    if cache.is_changed() {
+        picker.items = cache.listed();
+    }
+    if let Some(table) = key_names.as_ref().filter(|_| state.is_changed()) {
+        picker.key_items = key_item_rows(&state.snapshot.key_items, |id| {
+            table.lookup(id).map(str::to_owned)
+        });
+    }
+}
+
 fn close_without_a_chat_line(
     mode: Res<InputMode>,
     state: Res<SceneState>,
@@ -395,6 +469,33 @@ mod tests {
         for key in keys {
             assert!(picker.handle_key(key, &bindings, buffer), "{key:?}");
         }
+    }
+
+    #[test]
+    fn runtime_categories_insert_item_and_key_item_tokens() {
+        let mut picker = picker();
+        picker.items = vec![(16535, "Bronze Sword".into())];
+        picker.key_items = key_item_rows(&[1, 0x182, 2], |id| Some(format!("Key {id}")));
+        assert_eq!(picker.key_items.len(), 2);
+        let mut buffer = ChatBuffer::with_prefix("");
+        keys(
+            &mut picker,
+            &mut buffer,
+            &[Key::Tab, Key::ArrowUp, Key::Enter],
+        );
+        assert_eq!(picker.view().rows, ["Bronze Sword"]);
+        keys(&mut picker, &mut buffer, &[Key::Enter]);
+        keys(
+            &mut picker,
+            &mut buffer,
+            &[Key::Tab, Key::ArrowUp, Key::ArrowUp, Key::Enter],
+        );
+        assert_eq!(picker.view().rows, ["Key 1", "Key 2"]);
+        keys(&mut picker, &mut buffer, &[Key::Enter]);
+        assert_eq!(
+            buffer.text,
+            format!("{}{}", draft_item_token(16535), draft_key_item_token(1))
+        );
     }
 
     #[test]
