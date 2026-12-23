@@ -83,10 +83,10 @@
    "scenario": "Help Desk: support request 2-4 question and answer trees",
    "status": "different",
    "bead": "kuluu-next-zdd.107",
-   "evidence": "docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1) q2-q4",
+   "evidence": "artifacts/implement-b978-w38/hd2/sheet-ref-support.png; artifacts/implement-b978-w38/hd/sheet-hd-q4q1.png",
    "reason_class": "needs-fix",
    "identity": "november",
-   "reason": "Kuluu 736dbd04d opens all three trees (artifacts/implement-b978-w38/hd/sheet-hd-long.png, sheet-hd-q4q1.png). Request 4 shows four answers from the DAT; the stored observation text lists three and its frames are not on this host. Next: compare the q4 reference frame in artifacts/survey-d4e1/w1."
+   "reason": "Paired 2026-12-23: the reference and Kuluu list the same rows for requests 2 and 3. Under request 4 the reference lists three answers and Kuluu four: slot 6 'My keyboard is not responding.' (DISP win) is absent in the reference, cause unknown. The reference window scrolls long lists; Kuluu shows them at full height."
   },
   {
    "family": "help-desk",

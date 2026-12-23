@@ -867,12 +867,11 @@
   {
    "family": "communication",
    "scenario": "/sitchair 1-7, own view: actor seated on the chair prop with no chat line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.11.1",
-   "evidence": "artifacts/implement-b978-w38/sit/sitchair-ref-observer-vs-kuluu-own.png",
+   "evidence": "artifacts/implement-b978-w38/sit2/; docs/sitchair-camera-observations-20261222.json",
    "identity": "november",
-   "reason": "2026-12-22: Kuluu now sends /sitchair and seats the actor on the chair prop (checked with no argument only). Numbers 1-7, 0, 99 and the key item case are not paired yet.",
-   "reason_class": "needs-fix"
+   "reason": "Paired 2026-12-23: chairs 1-7 and 9 (key items added) seat on the same prop per number, and 0, 99 and no-key-item on the default chair, with no chat line; the own name stays up at the reference height. Sit and rise timing were not scored. The reference camera climbs with each sit cycle (own Bead), so frames were compared on a fresh camera."
   },
   {
    "family": "communication",
@@ -1372,12 +1371,11 @@
   {
    "family": "communication",
    "scenario": "Observer view of /jump by a reference Galka performer: the reference observer draws a jump, the Kuluu observer no motion",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.11.1",
-   "evidence": "artifacts/implement-b978-w38/sit/jump-reference-seen-by-kuluu.png",
-   "reason": "2026-12-22: Kuluu now draws the jump of a reference Hume performer. A Galka performer is not checked.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w38/sit2/sheet-galka-jump-ref-own-over-kuluu-observer.png; docs/sitchair-camera-observations-20261222.json",
+   "reason": "Paired 2026-12-23: the Kuluu observer draws the Galka's leap, same pose and about the same height as the reference's own view, at the time of the echoed request.",
+   "identity": "november"
   },
   {
    "family": "communication",

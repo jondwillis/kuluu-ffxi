@@ -42,11 +42,10 @@
   {
    "family": "menus-level-2",
    "scenario": "Map > Wide Scan list and dots",
-   "status": "different",
-   "bead": "kuluu-next-8nzq.2",
-   "evidence": "artifacts/implement-b978-w39/wide-scan/pair_two_down.png",
-   "reason_class": "needs-fix",
-   "reason": "Paired live 2026-12-22 (implement-b978-w39): list rows, order and dot set now match. Kuluu still shows a zoomed map crop where the reference shows the whole zone map.",
+   "status": "matched",
+   "bead": "kuluu-next-iofd",
+   "evidence": "artifacts/implement-b978-w41/wide-scan/ref-top-end-vs-kuluu.jpg; artifacts/implement-b978-w39/wide-scan/pair_two_down.png; Kuluu 7237a6f4b, local slot 1 (not LSB-produced server state)",
+   "reason": "Rows, order, dot set, whole zone map (w39) and the scroll bar with a full last page match; row spacing and track tint differ within tolerance.",
    "identity": "november"
   },
   {
