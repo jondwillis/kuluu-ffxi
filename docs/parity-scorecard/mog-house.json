@@ -637,9 +637,9 @@
    "scenario": "Gardening: Harvest prompt and 'Gather current plant yields?' confirm",
    "status": "matched",
    "bead": "kuluu-next-f6s0.24.4.1",
-   "evidence": "artifacts/implement-1462-w58/m2_examine_kuluu.png, h0_hover_kuluu.png, h1_confirm_kuluu.png, h2_no_kuluu.png; reference artifacts/survey-8409-n/ref/c20-mature.png, c21-harvest.png; Kuluu 22e62d518 build (frames taken before the rustfmt-only pass), game 30261102_0, --timing, shared xi-trial, Trialmk (tp13nat1206), staged Brass Flowerpot, implement-1462-w58 2026-12-22",
+   "evidence": "artifacts/implement-1462-w58/h_ref1_ref.png, artifacts/implement-1462-w58/h_ref2_ref.png, artifacts/implement-1462-w58/h_ref3_ref.png, artifacts/implement-1462-w58/h_ref4_ref.png, artifacts/implement-1462-w58/h_k1_kuluu.png, artifacts/implement-1462-w58/h_k2_kuluu.png, artifacts/implement-1462-w58/h_k3_kuluu.png, artifacts/implement-1462-w58/h_k4_kuluu.png, artifacts/implement-1462-w58/h1_confirm_kuluu.png; reference artifacts/survey-8409-n/ref/c21-harvest.png; local slot 0 (--why db), strength 0 fixture, Kuluu 6f599f2ba build, ref game 30261102_0, implement-1462-w58 2026-12-22",
    "identity": "november",
-   "reason": "Same Harvest menu row, two Moogle lines and 'Gather current plant yields?' with default No. Only No was answered; result lines are unobserved in the reference too."
+   "reason": "Same prompt with default No. Yes: both print 'Your moogle picked 16 chunks of rock salt from the plant!', add stacks of 12 and 4 to the Mog Safe, keep the flowerpot list, and the pot then shows Examine / Plant Seeds / Exit."
   },
   {
    "family": "mog-house",
@@ -1044,11 +1044,20 @@
   {
    "family": "mog-house",
    "scenario": "Gardening: the planted pot shows its plant model",
+   "status": "matched",
+   "reason": "Same herb models at stages 4, 5, 6, 10, dried 6 and withered 11, and none at stage 1. The mature glow is its own row.",
+   "bead": "kuluu-next-r0cb",
+   "evidence": "artifacts/implement-1462-w58/p4_kuluu.png, artifacts/implement-1462-w58/p5_kuluu.png, artifacts/implement-1462-w58/p6_kuluu.png, artifacts/implement-1462-w58/p6dried_kuluu.png, artifacts/implement-1462-w58/p10_kuluu.png, artifacts/implement-1462-w58/p11_kuluu.png, artifacts/implement-1462-w58/p1_kuluu.png; reference artifacts/survey-8409-n/ref/c07-examine.png, artifacts/survey-8409-n/ref/c14-feed.png, artifacts/survey-8409-n/ref/c17-fed.png, artifacts/survey-8409-n/ref/c20-mature.png, artifacts/survey-8409-n/ref/d13-dry.png; artifacts/implement-1462-w58/h_ref1_ref.png. Kuluu 6f599f2ba build, game 30261102_0, --timing, shared xi-trial and local slot 0, Trialmk, implement-1462-w58 2026-12-22",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: mature plant flowers glow",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the plant in the pot, by growth stage; Kuluu draws the empty pot.",
-   "bead": "kuluu-next-r0cb",
-   "evidence": "artifacts/implement-1462-w58/s4_menu_kuluu.png, m2_examine_kuluu.png; reference artifacts/survey-8409-n/ref/c15-crystals.png, c20-mature.png, d15-driedmenu.png; Kuluu 22e62d518 build (frames taken before the rustfmt-only pass), game 30261102_0, --timing, shared xi-trial, Trialmk (tp13nat1206), staged Brass Flowerpot, implement-1462-w58 2026-12-22",
+   "reason": "Reference draws a yellow glow around the stage 10 herb flowers; Kuluu draws the model without it.",
+   "bead": "kuluu-next-88dy",
+   "evidence": "artifacts/implement-1462-w58/h_ref1_ref.png, artifacts/implement-1462-w58/p10_kuluu.png; reference artifacts/survey-8409-n/ref/c20-mature.png; Kuluu 6f599f2ba build",
    "identity": "november"
   }
  ]
