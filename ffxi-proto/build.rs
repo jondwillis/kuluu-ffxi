@@ -626,6 +626,16 @@ const MAP_RS: &str = "src/map.rs";
 const REFERENCE_ONLY_S2C: &[(u32, &str)] = &[
     // Handler f_10210b30 closes the open shop menu (docs/census/packet-handlers.json).
     (0x040, "SHOP_CLOSE"),
+    // The vendored enum names it GP_SERV_PACKET_ALTER_EGO_POINTS, outside the
+    // scraped prefix (docs/trust-ascension-spend-research-20261202.md).
+    (0x08E, "ALTER_EGO_POINTS"),
+];
+
+/// c2s opcodes the pinned reference sends that the vendored LSB enum does not
+/// name, under the same rule.
+const REFERENCE_ONLY_C2S: &[(u32, &str)] = &[
+    // Sender 0x100e5180 (docs/trust-ascension-spend-research-20261202.md).
+    (0x0C2, "ALTER_EGO_POINTS_REQUEST"),
 ];
 
 fn check_map_opcodes_against_lsb(
@@ -642,10 +652,14 @@ fn check_map_opcodes_against_lsb(
     ] {
         let known: std::collections::HashSet<u32> = upstream.iter().map(|(id, _)| *id).collect();
         for (name, id) in parse_module_u16_consts(&src, module)? {
-            let reference_only = module == "s2c"
-                && REFERENCE_ONLY_S2C
-                    .iter()
-                    .any(|(known_id, known_name)| *known_id == id && *known_name == name);
+            let listed = if module == "s2c" {
+                REFERENCE_ONLY_S2C
+            } else {
+                REFERENCE_ONLY_C2S
+            };
+            let reference_only = listed
+                .iter()
+                .any(|(known_id, known_name)| *known_id == id && *known_name == name);
             if !known.contains(&id) && !reference_only {
                 bail!(
                     "{MAP_RS} `{module}::{name} = {id:#05X}` is not in the scraped \

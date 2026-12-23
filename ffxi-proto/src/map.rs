@@ -46,6 +46,12 @@ pub mod c2s {
     // (docs/merit-spend-packets-20261214.md); see [`crate::progression::merit_spend_body`].
     pub const MERIT_SPEND: u16 = 0x0BE;
 
+    // Alter ego points (docs/trust-ascension-spend-research-20261202.md). The
+    // spend body is [`crate::alter_ego::spend_body`]; the request is the header
+    // alone and is answered with s2c 0x08E.
+    pub const ALTER_EGO_SPEND: u16 = 0x0C1;
+    pub const ALTER_EGO_POINTS_REQUEST: u16 = 0x0C2;
+
     pub const GAMEOK: u16 = 0x00C;
     pub const NETEND: u16 = 0x00D;
     pub const ZONE_TRANSITION: u16 = 0x011;
@@ -1075,6 +1081,9 @@ pub mod s2c {
     // Merit levels and next costs, observed on the pinned reference
     // (docs/merit-spend-packets-20261214.md); see [`crate::progression::MeritEntry`].
     pub const MERIT_LIST: u16 = 0x08C;
+    // Alter ego points, levels and next costs; see
+    // [`crate::alter_ego::AlterEgoPoints`].
+    pub const ALTER_EGO_POINTS: u16 = 0x08E;
 
     pub const SYSTEMMES: u16 = 0x053;
     /// The items a style lock refused, vendor/server/src/map/packets/s2c/
