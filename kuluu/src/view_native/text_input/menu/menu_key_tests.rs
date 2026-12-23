@@ -1612,6 +1612,7 @@ fn item_use_on_a_tabula_opens_the_maze_picker() {
                 item_no: TABULA,
                 quantity: 1,
                 locked: false,
+                lock_flg: 0,
                 unselectable: false,
                 charges_remaining: None,
                 next_use_vana_ts: None,
