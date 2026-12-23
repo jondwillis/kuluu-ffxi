@@ -116,8 +116,7 @@ impl EventVm {
             *current
         };
         if player {
-            self.scene_actions
-                .push(SceneAction::PlayerPosition(position));
+            self.scene_actions.push(SceneAction::PlayerWalk(position));
         } else {
             self.cues.push(EventCue::ActorTransform {
                 actor: ActorLookup::EVENT_ENTITY,

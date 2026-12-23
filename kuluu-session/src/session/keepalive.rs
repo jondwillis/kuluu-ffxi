@@ -668,8 +668,8 @@ impl<'a> Keepalive<'a> {
                 }
             }
         }
-        // An authored snap drew the player elsewhere without moving the
-        // real position; draw it back once the event is gone.
+        // An authored snap or walk drew the player elsewhere without moving
+        // the real position; draw it back once the event is gone.
         if self.dialog_session.take_snap_release() {
             let _ = self.event_tx.send(AgentEvent::PositionChanged {
                 pos: self.ctx.self_pos,

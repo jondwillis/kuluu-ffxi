@@ -44,21 +44,21 @@ impl WalkPacer {
     fn pace(&mut self, actions: &mut Vec<SceneAction>, tick: Option<f32>) {
         let only_positions = actions
             .iter()
-            .all(|action| matches!(action, SceneAction::PlayerPosition(_)));
+            .all(|action| matches!(action, SceneAction::PlayerWalk(_)));
         let Some(dt) = tick.filter(|_| only_positions) else {
             if let Some(position) = self.held.take() {
-                actions.insert(0, SceneAction::PlayerPosition(position));
+                actions.insert(0, SceneAction::PlayerWalk(position));
             }
             self.since_sample = 0.0;
             return;
         };
         self.since_sample += dt;
-        if let Some(SceneAction::PlayerPosition(position)) = actions.pop() {
+        if let Some(SceneAction::PlayerWalk(position)) = actions.pop() {
             self.held = Some(position);
         }
         actions.clear();
         if self.held.is_some() && self.since_sample + f32::EPSILON >= WALK_SAMPLE_PERIOD {
-            actions.extend(self.held.take().map(SceneAction::PlayerPosition));
+            actions.extend(self.held.take().map(SceneAction::PlayerWalk));
             self.since_sample = 0.0;
         }
     }
@@ -238,8 +238,7 @@ pub(super) fn prepare(
     // The reference keeps the real player where it stood through an authored
     // snap: the entity position and the c2s POS stay put for the whole event.
     // A snap only moves what is drawn, so the event's final position is not
-    // applied unless a server-confirmed position replaced the snap. A walk
-    // after the snap stays drawn only (see `encode_scene_actions`).
+    // applied unless a server-confirmed position replaced the snap.
     let snapped = actions
         .iter()
         .fold(dialog.snap_shown(), |snapped, action| match action {
@@ -565,22 +564,24 @@ fn encode_scene_actions(
                 let _ = events.send(AgentEvent::PositionChanged { pos: drawn });
                 None
             }
-            // A walk that starts from an authored snap moves only the drawn
-            // player. In zone 102 event 205 the player walks about 2 yalms
-            // after its snap; the reference player stayed at (-559, 680) and
-            // Kuluu's real position moved to the walk's end
+            // The reference reports the start position through a whole walk, so
+            // a walk moves only the drawn player
+            // (docs/monster-plate-chase-and-event-walk-checks-implement-1462-w77-20261222.json).
+            // After a snap it stayed at the start past the event too
             // (docs/event-vm-trace-cs205-implement-0013-w2-20261212.json,
             // `post_event_position`).
-            SceneAction::PlayerPosition(next) if dialog.snap_shown() => {
+            SceneAction::PlayerWalk(next) => {
+                dialog.set_walk_shown(true);
                 let drawn = session_position(next, *position);
                 let _ = events.send(AgentEvent::PositionChanged { pos: drawn });
                 None
             }
             SceneAction::PlayerPosition(next) => {
+                dialog.set_walk_shown(false);
                 *position = session_position(next, *position);
                 let _ = events.send(AgentEvent::PositionChanged { pos: *position });
                 // vendor/server/src/map/packets/c2s/0x015_pos.cpp GP_CLI_COMMAND_POS::process
-                // accepts scripted walking in-event; the final POS must precede EVENTEND.
+                // accepts a position in an event; the final POS must precede EVENTEND.
                 build_subpacket_pos(
                     *sequence,
                     position.pos.x,
@@ -739,11 +740,12 @@ fn encode_pending_tag(
 
 #[cfg(test)]
 mod tests {
-    use super::contracts::NPC;
+    use super::contracts::{ACCEPTED, EVENT, INDEX, INITIAL, NPC};
     use super::*;
+    use crate::test_support::ZONE;
 
     fn walk_sample(x: i32) -> SceneAction {
-        SceneAction::PlayerPosition(EventPosition {
+        SceneAction::PlayerWalk(EventPosition {
             x,
             y: 0,
             z: 0,
@@ -776,6 +778,34 @@ mod tests {
         let mut actions = Vec::new();
         pacer.pace(&mut actions, Some(1.0));
         assert!(actions.is_empty());
+    }
+
+    #[test]
+    fn an_event_walk_moves_only_the_drawn_player() {
+        let (events, mut receiver) = crate::event_bus::EventSender::channel(16);
+        let mut sequence = 10;
+        let mut position = INITIAL;
+        let mut dialog = DialogSession::new(None, String::new());
+        let payload = encode_scene_actions(
+            vec![SceneAction::PlayerWalk(event_position(ACCEPTED))],
+            (NPC, INDEX, EVENT),
+            ZONE,
+            &mut sequence,
+            &mut position,
+            &events,
+            &mut dialog,
+        );
+        assert!(payload.is_empty(), "a walk step reports no position");
+        assert_eq!(position, INITIAL, "the real position is unchanged");
+        assert!(matches!(
+            receiver.try_recv(),
+            Ok(AgentEvent::PositionChanged { pos }) if pos == ACCEPTED
+        ));
+        assert!(
+            dialog.take_snap_release(),
+            "the tick republishes the real position once the event is gone"
+        );
+        assert!(!dialog.take_snap_release(), "released once");
     }
 
     /// The fixture heading, in event units; the value coincides with

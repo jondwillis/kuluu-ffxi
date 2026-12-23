@@ -23,9 +23,9 @@ impl Keepalive<'_> {
                     });
                 }
             }
-            // The event still owns the walk, so this reports where it got to. The
-            // reference's server position stayed at the start of one blocked walk
-            // (docs/event-player-walk-collision-20261222.json, open_difference).
+            // The event still owns the walk, so this moves its position and the
+            // drawn player. The server keeps the real position until the event
+            // ends (docs/monster-plate-chase-and-event-walk-checks-implement-1462-w77-20261222.json).
             AgentCommand::EventWalkResolved { x, y, z, blocked } => {
                 if self.dialog_session.active_end().is_none() {
                     return Ok(Flow::Next);
@@ -34,33 +34,17 @@ impl Keepalive<'_> {
                     pos: Vec3 { x, y, z },
                     ..self.ctx.self_pos
                 };
-                self.dialog_session
+                let corrected = self
+                    .dialog_session
                     .correct_player_walk(event_transport::event_position(resolved), blocked);
-                let _ = self
-                    .event_tx
-                    .send(AgentEvent::PositionChanged { pos: resolved });
-                // A walk after a drawn snap is staging: the real position stays
-                // where the event began, and the event's end restores it.
-                if self.dialog_session.snap_shown() {
-                    return Ok(Flow::Next);
-                }
-                self.ctx.self_pos = resolved;
-                if let Some(payload) = build_subpacket_pos(
-                    self.sub_seq,
-                    resolved.pos.x,
-                    resolved.pos.y,
-                    resolved.pos.z,
-                    resolved.heading,
-                    0,
-                ) {
-                    self.sub_seq = self.sub_seq.wrapping_add(1);
-                    self.map
-                        .send_encrypted(
-                            &payload,
-                            datagram_header_id(self.sub_seq),
-                            self.server_last_seq,
-                        )
-                        .await?;
+                if let Some(corrected) = corrected {
+                    let (_, heading) = event_transport::entity_coordinates(corrected);
+                    let _ = self.event_tx.send(AgentEvent::PositionChanged {
+                        pos: Position {
+                            heading,
+                            ..resolved
+                        },
+                    });
                 }
             }
             AgentCommand::InjectInbound { hex } => match self.inbound_injection.queue_hex(&hex) {

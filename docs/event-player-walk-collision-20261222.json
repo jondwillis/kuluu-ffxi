@@ -19,11 +19,11 @@
  "rules": [
   "The local player's event walk meets the zone's ground and walls; the next step starts from the collided place.",
   "A walk that cannot reach its goal holds the event.",
-  "The place the client reports to the server during and after the walk is the collided place."
+  "The client reports the start position to the server for the whole walk. Only the drawn player moves (docs/monster-plate-chase-and-event-walk-checks-implement-1462-w77-20261222.json)."
  ],
  "not_observed": [
   "Which reference routine applies the collision, and whether it slides along a wall.",
-  "The reference c2s 0x015 bytes during the walk."
+  "The position the reference reports when a walk with no snap before it completes and the event ends. Kuluu reports the walk's end then."
  ],
- "open_difference": "2026-12-22 reference, zone 243 !cs 104: the player walks to the west parapet and walks in place there; !where during the walk still reads the start position (X 47, Y 9). Kuluu reports the walked position. Not yet fixed."
+ "open_difference": "Port Bastok event 236:1: the reference reported 127.7,-12.9 once, in one step at 197.8 s, and kept it after the event. Kuluu stays at the start. The opcode is not known; one run."
 }

@@ -12979,7 +12979,7 @@ mod tests {
             .take_scene_actions()
             .into_iter()
             .find_map(|a| match a {
-                SceneAction::PlayerPosition(p) | SceneAction::PlayerSnap(p) => Some(p),
+                SceneAction::PlayerWalk(p) | SceneAction::PlayerSnap(p) => Some(p),
                 _ => None,
             })
             .expect("the walk publishes its position");
