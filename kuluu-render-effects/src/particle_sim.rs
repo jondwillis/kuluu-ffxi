@@ -3400,7 +3400,16 @@ fn particle_orientation(def: &ParticleGeneratorDef) -> Option<Quat> {
         return None;
     }
     let r = def.init_rotation;
-    Some(Quat::from_euler(EulerRot::XYZ, r[0], r[1], r[2]))
+    Some(element_euler(def, r[0], r[1], r[2]))
+}
+
+// The element's angles in the order its billboard word selects.
+fn element_euler(def: &ParticleGeneratorDef, x: f32, y: f32, z: f32) -> Quat {
+    if def.euler_zyx {
+        Quat::from_euler(EulerRot::ZYX, z, y, x)
+    } else {
+        Quat::from_euler(EulerRot::XYZ, x, y, z)
+    }
 }
 
 // A rotation track's keys are half turns, and the angle the element spawned with replaces key 0
@@ -3420,7 +3429,7 @@ fn rotation_track_angle(track: &KeyFrameTrack, progress: f32, seed: f32) -> f32 
 
 // The live orientation of a fixed-orientation particle: its 0x09 seed plus whatever the spin
 // has added, in the same Euler order `particle_orientation` seeds with.
-fn particle_rotation(p: &Particle, moon_phase_sprite: bool) -> Quat {
+fn particle_rotation(p: &Particle, def: &ParticleGeneratorDef) -> Quat {
     let y = if p.negate_rotation_y {
         -p.rotation.y
     } else {
@@ -3428,12 +3437,12 @@ fn particle_rotation(p: &Particle, moon_phase_sprite: bool) -> Quat {
     };
     // The phase-sheet updater sets screen roll as well as selecting the frame.
     // Clockwise in the viewport is positive Z in the DAT frame, whose Y points down.
-    let z = if moon_phase_sprite {
+    let z = if def.moon_phase_sprite {
         std::f32::consts::FRAC_PI_2
     } else {
         p.rotation.z
     };
-    Quat::from_euler(EulerRot::XYZ, p.rotation.x, y, z)
+    element_euler(def, p.rotation.x, y, z)
 }
 
 // Distinct per generator so two emitters sharing a def do not spawn identical particle clouds;
@@ -6176,10 +6185,9 @@ fn element_orient(
         ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
     );
     let rot = if axial {
-        axial_camera_rotation(draw.world, eye, g.vel_basis)
-            * particle_rotation(p, g.def.moon_phase_sprite)
+        axial_camera_rotation(draw.world, eye, g.vel_basis) * particle_rotation(p, &g.def)
     } else if g.orientation.is_some() {
-        particle_rotation(p, g.def.moon_phase_sprite)
+        particle_rotation(p, &g.def)
     } else if movement_bb {
         let mut velocity = particle_frame(g, p).rotation * p.vel;
         if g.def.point_list_updater && g.tracks.point_path.is_some() {
@@ -6190,11 +6198,11 @@ fn element_orient(
         if g.def.billboard == ParticleBillboard::MovementHorizontal {
             vel_dat.y = 0.0;
         }
-        movement_orientation(vel_dat) * particle_rotation(p, g.def.moon_phase_sprite)
+        movement_orientation(vel_dat) * particle_rotation(p, &g.def)
     } else {
         // A screen billboard keeps the element's full Euler: hit1's g010 authors a ±π z-variance, so
         // its burst fans out into a starburst.
-        particle_rotation(p, g.def.moon_phase_sprite)
+        particle_rotation(p, &g.def)
     };
     // Fixed-orientation zone sheets carry raw FFXI-frame geometry; apply the
     // generator's FFXI->Bevy basis (the same flip on origin/velocity, matching
@@ -6220,8 +6228,7 @@ fn element_orient(
         };
         (cam.rot, flip)
     });
-    let xz_rot =
-        xz_basis.map(|m| m * Mat3::from_quat(particle_rotation(p, g.def.moon_phase_sprite)));
+    let xz_rot = xz_basis.map(|m| m * Mat3::from_quat(particle_rotation(p, &g.def)));
     ElementOrient {
         xz_rot,
         rot,
@@ -6888,6 +6895,7 @@ mod tests {
             follow_camera: false,
             camera_attached_base: false,
             element_projection: false,
+            euler_zyx: false,
             position_variance: None,
             spherical_full: None,
             continuous: false,
@@ -11312,7 +11320,7 @@ mod tests {
             assert_eq!(p.rotation, Vec3::new(0.0, y, 0.0));
             assert!(p.negate_rotation_y);
             assert_eq!(
-                particle_rotation(p, g.def.moon_phase_sprite),
+                particle_rotation(p, &g.def),
                 Quat::from_euler(EulerRot::XYZ, 0.0, -y, 0.0)
             );
         }
@@ -12553,6 +12561,24 @@ mod tests {
         assert_eq!(at(30.0), (1.0, 0.0));
         assert_eq!(at(65.0), (0.5, 0.5));
         assert_eq!(at(80.0), (0.0, 1.0));
+    }
+
+    // Riverne B01's warp streamer `bqm2` sets billboard bit 0x200 with rotation x -90 degrees and
+    // a z spin. The reference draws its XZ mesh in the screen plane at every spin angle
+    // (docs/riverne-warp-streamer-star-view-implement-1462-w86-20261223.json).
+    #[test]
+    fn zyx_euler_order_keeps_the_streamer_mesh_in_the_screen_plane() {
+        use std::f32::consts::FRAC_PI_2;
+        let mut streamer = def(60.0, 1.0, 1);
+        for spin in [0.0, 1.92, 4.0] {
+            streamer.euler_zyx = true;
+            let turned = element_euler(&streamer, -FRAC_PI_2, 0.0, spin);
+            assert!((turned * Vec3::X).z.abs() < 1e-6, "{spin}");
+            assert!((turned * Vec3::Z).z.abs() < 1e-6, "{spin}");
+        }
+        streamer.euler_zyx = false;
+        let turned = element_euler(&streamer, -FRAC_PI_2, 0.0, 1.92);
+        assert!((turned * Vec3::X).z.abs() > 0.5);
     }
 
     // At V10:44 the reference sets D3DRS_AMBIENT 00686771 for the East Ronfaure terrain and

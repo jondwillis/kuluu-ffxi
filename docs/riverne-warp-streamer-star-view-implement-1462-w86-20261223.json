@@ -1,0 +1,30 @@
+{
+ "title": "Riverne warp streamer (billboard bit 0x200) and the zone 29 south star view",
+ "actor": "implement-1462-w86",
+ "date_utc": "2026-12-23",
+ "beads": ["kuluu-next-0a3l", "kuluu-next-fk50.167"],
+ "identities": {
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with the fog-light draw log patch (/Volumes/Kuluu/src/xi-ref-fog), game 30261102_0, baseline, focal 242",
+  "server": "private local slot 2 (--why time), !addtime set before both logins",
+  "pose": "zone 29 !pos -612.8 1.75 693.19, weather 1, camera south at the upward limit, look-rot 64",
+  "frames_and_logs": "artifacts/implement-1462-w86/m_t{130,200,230}_{ref,kuluu}.png and draw_t{130,200,230}.txt (Vana 1:33, 1:58, 2:28)"
+ },
+ "streamer": {
+  "draw": "Generators bqm1 and bqm2 in d_ba/effe/warp/bw17, MMB mesh bqm1 (109 triangles), 64x64 texture, additive, colour 283c14. The live alpha is 0x63 at 1:58 (bright in the frame) and 0x2f plus 0x0a at 2:28 (faint).",
+  "shape": "The draw matrix puts the mesh XZ plane in the screen plane. The mesh turns about the view axis, so the arc sweeps around the warp.",
+  "kuluu_before": "bqm2 was live and drawn with the same colour. Its census axes put the mesh in a plane with depth, turned about the vertical axis.",
+  "cause": "Billboard word bit 0x200 selects the Euler order. Kuluu always used XYZ. docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md records the bit (kuluu-next-dwfc.4.32).",
+  "terrain_tint": "The same draw. In both clients the ground tint appears with the bright streamer and leaves with it; the Kuluu fix brings both.",
+  "after": "Kuluu only, against the stored reference frames: spin_15.png against m_t200_ref.png and spin_13.png against south29_new_ref.png. Hue, sweep and ground tint agree. The arc turns, so the frames were picked at a like angle.",
+  "other_effect": "Zone 114 kiga te03 (word 0x200, three rotating axes) draws in Kuluu with the new order. It was not compared with the reference."
+ },
+ "south_star_view": {
+  "dome": "Three star draws at all three times: sta1 3991 textured triangles, sta1 1125 untextured, star 1775 textured. The rotation and position are the same at 1:33, 1:58 and 2:28: yaw -0.873 and -0.785 rad, height 174 and 144. Kuluu reads the same values from the DAT.",
+  "alpha_colour": "Reference texture factor: 80626262 and 80808080 at 1:33 and 1:58, 6d626262 and 6d808080 at 2:28. The ksta track is 1.13, 1.07 and 0.85 there, so the reference holds the alpha at 0x80. Kuluu does not clamp the star track: 0x90 at 1:33, 0x88 at 1:58, 0x6d at 2:28.",
+  "same_part_of_dome": "Yes. After one image offset of about (-7,-2) px on the left and (-6,+2) px on the right, 35 to 51 of the reference peaks (contrast over 16) per box have a Kuluu peak within 2 px (star_shift.txt).",
+  "cover": "Green excess covers 0 to 6 percent of the reference boxes and 0 to 9 percent of the Kuluu boxes (star_match.txt). It does not explain the ratio.",
+  "ratio": "Points per 1e5 px at contrast 12, Kuluu/reference: 1.47 at 1:33, 1.40 at 1:58, 1.21 at 2:28.",
+  "brightness": "Matched stars in the right box are 1.2 to 2.1 times brighter in Kuluu; in the left box mid-brightness stars are near 1.0 (star_pairs.txt). The excess is local, not one global value.",
+  "conclusion": "No single value explains the ratio. The alpha clamp is a real difference before about 2:10 and is zero at 2:28. Not tested: the cloud and reverse-subtract sheets over the south sky."
+ }
+}

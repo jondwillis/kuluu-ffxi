@@ -10361,9 +10361,9 @@
    "scenario": "Riverne - Site #B01 (zone 29) night sky, weather sunshine, Vana 0:23: star points over the sky (d_ba weat fine/suny star/sta1, stored 0xFF)",
    "status": "different",
    "bead": "kuluu-next-fk50.167",
-   "evidence": "docs/riverne-warp-morph-sky-implement-1462-w86-20261223.json; artifacts/implement-1462-w86/south29_new_ref.png, south29_new_kuluu.png",
+   "evidence": "docs/riverne-warp-streamer-star-view-implement-1462-w86-20261223.json; artifacts/implement-1462-w86/m_t230_ref.png, m_t230_kuluu.png, star_pairs.txt",
    "identity": "november",
-   "reason": "South view at Vana 2:28 fails: Kuluu/reference star points 1.51, 1.49, 1.47, 1.60 at contrast 12/16/20/30 (clean right box 1.9 to 3.2). A 2:51 sample reads 1.10, 1.12, 0.95, 0.60 in the clean left box. The west view of implement-1462-w85 passed. Cause not isolated (implement-1462-w86).",
+   "reason": "South view fails: Kuluu/reference star points 1.47, 1.40, 1.21 at contrast 12 at Vana 1:33, 1:58, 2:28 (earlier run 1.51 at 2:28). Same part of the dome in both. Matched stars are brighter in Kuluu in the right box. Kuluu also does not clamp the ksta alpha at 0x80 before about 2:10. Cause of the ratio not isolated (implement-1462-w86).",
    "reason_class": "needs-fix"
   },
   {
@@ -10713,11 +10713,10 @@
   {
    "family": "world-render",
    "scenario": "Riverne - Site #B01 (zone 29) warp point, night: green streamer from the swirl to the ground",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows a moving green streamer and terrain tint; Kuluu shows a faint brown glow (implement-1462-w86).",
+   "status": "matched",
+   "reason": "Billboard bit 0x200 now selects the ZYX Euler order. Hue, sweep and ground tint agree with the stored reference frames (implement-1462-w86).",
    "bead": "kuluu-next-0a3l",
-   "evidence": "docs/riverne-warp-morph-sky-implement-1462-w86-20261223.json; artifacts/implement-1462-w86/south29_b_ref.png, south29_b_kuluu.png",
+   "evidence": "docs/riverne-warp-streamer-star-view-implement-1462-w86-20261223.json; artifacts/implement-1462-w86/spin_15.png, m_t200_ref.png, spin_13.png, south29_new_ref.png",
    "identity": "november"
   }
  ]
