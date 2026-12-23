@@ -542,6 +542,14 @@ pub mod theme {
     /// Opaque FRAME_BG for any panel that must hide the rows it overlaps.
     pub const OPAQUE_FRAME_BG: Color = MAP_BACKING;
     pub const FRAME_EDGE: Color = Color::srgb(0.60, 0.69, 0.85);
+    /// Search result names of the player and of the player's party, sampled from the reference
+    /// result window.
+    pub const SEARCH_SELF_NAME: Color = Color::srgb_u8(255, 255, 194);
+    pub const SEARCH_PARTY_NAME: Color = Color::srgb_u8(195, 255, 255);
+    /// Search result mark fills of a seeking player, an auto-party player and an away player.
+    pub const SEARCH_SEEK_MARK: Color = Color::srgb_u8(72, 156, 60);
+    pub const SEARCH_AUTO_PARTY_MARK: Color = Color::srgb_u8(196, 92, 40);
+    pub const SEARCH_AWAY_MARK: Color = Color::srgb_u8(84, 164, 220);
     pub const TITLE: Color = Color::srgb(0.80, 0.89, 1.0);
     pub const TEXT: Color = Color::srgb(0.91, 0.92, 0.95);
     /// The purple city label of the reference Conquest map

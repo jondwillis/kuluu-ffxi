@@ -100,9 +100,9 @@ pub use kuluu_render_actors::routine_timeline::enqueue_routine;
 #[cfg(test)]
 use kuluu_render_actors::routine_timeline::routine_tasks;
 pub use kuluu_render_actors::routine_timeline::{
-    advance_routine_clock, dispatch_start_looping_routine_stages, dispatch_stop_routine_stages,
-    flush_active_scheduler_inserts, queue_active_scheduler, routine_delta_secs, stage_dat_assets,
-    tick_active_schedulers, ActionResultFields, ActionTarget, ActiveScheduler, ActiveSchedulers,
+    advance_routine_clock, dispatch_routine_control_stages, flush_active_scheduler_inserts,
+    queue_active_scheduler, routine_delta_secs, stage_dat_assets, tick_active_schedulers,
+    ActionResultFields, ActionTarget, ActiveScheduler, ActiveSchedulers,
     BaselineRoutineClockPlugin, CutsceneMotionDone, ExpansionEntitlement, MotionStages,
     PacedRoutineClock, RoutineClock, RoutineLookup, RoutineSource, RoutineStageIdentity,
     SchedulerStageEvent, CASTER_BLOCKING_LINK_OPCODE, DADA_IMPACT_MARKER,
@@ -4996,8 +4996,7 @@ impl Plugin for SchedulerRuntimePlugin {
             (
                 sync_expansion_entitlement,
                 tick_active_schedulers,
-                dispatch_start_looping_routine_stages,
-                dispatch_stop_routine_stages,
+                dispatch_routine_control_stages,
             )
                 .chain(),
         );
@@ -5104,11 +5103,7 @@ impl Plugin for SchedulerRuntimePlugin {
                     // emits its StopRoutine stage (ffxi-dat/src/scheduler.rs StageKind).
                     tick_active_schedulers
                         .after(kuluu_render_actors::ffxi_actor_render::tick_live_ffxi_actors),
-                    (
-                        dispatch_start_looping_routine_stages,
-                        dispatch_stop_routine_stages,
-                    )
-                        .chain(),
+                    dispatch_routine_control_stages,
                     crate::particle_sim::spawn_actor_auto_run_particles,
                     crate::particle_sim::spawn_particle_generators,
                     dispatch_stop_particle_stages,
@@ -7022,7 +7017,7 @@ mod tests {
             .init_resource::<Time>()
             .add_systems(
                 Update,
-                (tick_active_schedulers, dispatch_stop_routine_stages).chain(),
+                (tick_active_schedulers, dispatch_routine_control_stages).chain(),
             );
 
         let init = make_scheduler(
@@ -7085,7 +7080,7 @@ mod tests {
             .init_resource::<Time>()
             .add_systems(
                 Update,
-                (tick_active_schedulers, dispatch_stop_routine_stages).chain(),
+                (tick_active_schedulers, dispatch_routine_control_stages).chain(),
             );
 
         let lop1 = make_scheduler(
@@ -7157,6 +7152,52 @@ mod tests {
         assert!(ActiveScheduler::from_tree(tree, from, b"lop1").is_some());
     }
 
+    // A weapon DAT's draw routine (`!w01` of model 498) ends `lop0` and starts it again on
+    // frame 0, so the two apply in the order they are written.
+    #[test]
+    fn a_stop_and_a_start_of_one_loop_on_the_same_frame_leave_it_running() {
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .add_systems(
+                Update,
+                (tick_active_schedulers, dispatch_routine_control_stages).chain(),
+            );
+        let mut assets = ActionAssets::default();
+        assets.routine_tree.push(
+            vec![*b"_w00"],
+            make_scheduler(*b"lop0", vec![stage(9, StageKind::Unknown, 0x00, [0; 4])]),
+        );
+        let draw = make_scheduler(
+            *b"!w01",
+            vec![
+                stage(0, StageKind::StopLinkedRoutine, 0x85, *b"lop0"),
+                stage(0, StageKind::StartLoopingRoutine, 0x73, *b"lop0"),
+            ],
+        );
+        let actor = app
+            .world_mut()
+            .spawn((
+                assets,
+                ActiveSchedulers::one(ActiveScheduler::from_scheduler(&draw)),
+            ))
+            .id();
+        for _ in 0..3 {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(1.0 / ROUTINE_FPS));
+            app.update();
+        }
+        let running: Vec<[u8; 4]> = app
+            .world()
+            .entity(actor)
+            .get::<ActiveSchedulers>()
+            .map(|s| s.routine_names().collect())
+            .unwrap_or_default();
+        assert!(running.contains(b"lop0"), "{running:?}");
+    }
+
     // Stage 0x73 starts the routine it names as a looping entry that restarts at its end
     // frame, and 0x5F ends the loop (docs/door-type-lamp-light-routines-static-research-20261205.md
     // rules 4 and 6). The name resolves through the entity's routine tree here.
@@ -7173,8 +7214,7 @@ mod tests {
                 Update,
                 (
                     tick_active_schedulers,
-                    dispatch_start_looping_routine_stages,
-                    dispatch_stop_routine_stages,
+                    dispatch_routine_control_stages,
                     count_looped_particles,
                 )
                     .chain(),
@@ -7277,7 +7317,7 @@ mod tests {
                 Update,
                 (
                     tick_active_schedulers,
-                    dispatch_stop_routine_stages,
+                    dispatch_routine_control_stages,
                     spawn_actor_rotation_drives,
                     tick_actor_rotation_drives,
                 )

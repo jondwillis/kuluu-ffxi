@@ -1,0 +1,15 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-22",
+ "owner": "implement-b978-w41",
+ "bead": "kuluu-next-zdd.113",
+ "label": "reference observation on a local server slot, synthetic chars.settings and chars.languages rows",
+ "identity": "reference pin 4cb22de1, game 30261102_0, baseline profile; 127.0.0.1:54002 relayed to the slot search port",
+ "method": "/sea all from Shadecheck after writing Shadenative's chars.settings and chars.languages. Settings 0x1, 0x2, 0x4 and 0x8000 give search flags1 0x8000 (seeking), 0x0100 (away), 0x4000 (anonymous) and 0x0020 (auto party)",
+ "observations": {
+  "language_letters": "A row of a seeking or auto-party player (search flags1 0x8000 or 0x0020) prints letters right of the name column. Bit 1 prints J, 2 E, 4 G, 8 F, each in its own fixed position. Other rows print none, whatever the languages column holds. Anonymous rows with the auto-party flag print the letters too.",
+  "marks": "In the column of the anonymous '?' mark: a green orb for seeking, an orange orb for auto party, a pale blue round mark for away. Only one flag was set at a time, so their order is not observed.",
+  "party_colours": "With a party, the player's own name is pale yellow (255,255,194) and a party member's name pale cyan (195,255,255). Without a party both are white. Alliance rows were not observed."
+ },
+ "frames": "artifacts/implement-b978-w41/search/"
+}

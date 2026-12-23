@@ -43,10 +43,10 @@
    "family": "menus-level-2",
    "scenario": "Map > Wide Scan list and dots",
    "status": "different",
-   "bead": "kuluu-next-8nzq.1",
-   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
+   "bead": "kuluu-next-8nzq.2",
+   "evidence": "artifacts/implement-b978-w39/wide-scan/pair_two_down.png",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71, pin 4cb22de, Kuluu f4e85855, West Ronfaure sv5 17/18, WHM/RDM 99). Still differs: reference lists only creatures (Wild Rabbit, Tunnel Worm, Ding Bats) without level text; Kuluu lists NPCs (Gachemage, Adalefont, Colmaie, Laillera) first and adds (Lv1) suffixes. Map crop also zoomed differently. Dots drawn on both.",
+   "reason": "Paired live 2026-12-22 (implement-b978-w39): list rows, order and dot set now match. Kuluu still shows a zoomed map crop where the reference shows the whole zone map.",
    "identity": "november"
   },
   {
