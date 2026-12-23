@@ -526,9 +526,9 @@
   {
    "family": "lobby",
    "scenario": "Character list: rename-required entry drawn in yellow",
-   "status": "different",
-   "evidence": "docs/lobby-session-paired-observations-20261201.json; artifacts/lobby-roster-wx/ref/r2-01-roster.png; artifacts/lobby-roster-wx/kuluu/r2-01-roster.png",
-   "reason": "Reference draws the flagged entry in yellow; Kuluu draws it like any other entry.",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261201.json; artifacts/implement-b978-w39/lobby/kuluu-roster.png",
+   "reason": "Kuluu 7d34ee57d draws the flagged name yellow, as the recorded reference does.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-7m8.27.7"
@@ -536,9 +536,9 @@
   {
    "family": "lobby",
    "scenario": "Character list: race-change eligible entry shows a gold star",
-   "status": "different",
-   "evidence": "docs/lobby-session-paired-observations-20261201.json; artifacts/lobby-roster-wx/ref/r2-02-down.png; artifacts/lobby-roster-wx/kuluu/r2-02-down.png",
-   "reason": "Reference draws a gold star left of the eligible name; Kuluu draws no marker.",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261201.json; artifacts/implement-b978-w39/lobby/kuluu-roster.png; artifacts/implement-b978-w39/lobby/kuluu-racechange-confirm.png",
+   "reason": "Kuluu 7d34ee57d draws a gold star left of the eligible name; selection gives the ordinary login prompt.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-7m8.27.10"
@@ -547,8 +547,8 @@
    "family": "lobby",
    "scenario": "Character login: rename-required character shows the rename prompt and name entry; Escape returns to the roster (also the World Transfer name collision entry)",
    "status": "different",
-   "evidence": "docs/lobby-session-paired-observations-20261201.json; artifacts/lobby-roster-wx/ref/r2-03-rename-prompt.png, r2-04-rename-entry.png, r2-05-rename-esc.png; artifacts/lobby-roster-wx/kuluu/r2-03-rename-enter.png",
-   "reason": "Reference shows 'You need to change this character's name.' then the name entry and does not log in; Kuluu logs in at once.",
+   "evidence": "docs/lobby-session-paired-observations-20261201.json; artifacts/implement-b978-w39/lobby/kuluu-rename.png",
+   "reason": "Fixed in 7d34ee57d: Kuluu shows the prompt with OK, the name entry, and Escape to the roster. The name entry layout is not yet compared with reference frame r2-04 (Kuluu storage volume not mounted).",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-7m8.27.7"
