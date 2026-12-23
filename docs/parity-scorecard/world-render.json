@@ -1387,11 +1387,10 @@
   {
    "family": "world-render",
    "scenario": "Trust summon (Curilla) appearance burst",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.14",
-   "evidence": "docs/effects-particle-w9-paired-observations-20261202.json; artifacts/survey-f8a8-w9/cur_cmp.png, artifacts/survey-f8a8-w9/ref/cur_r_012.png, artifacts/survey-f8a8-w9/kuluu/cur_k_013.png",
-   "reason": "Reference shows a large white-gold radial flash with swirling rings and the trust fading in inside it. Kuluu shows the same sparkle column and rings but only a small glow, and the trust is already solid under the rings. Sampled at 2 to 3 frames per second.",
-   "reason_class": "needs-fix",
+   "evidence": "docs/effects-recheck-b978-w41-20261223.json; artifacts/implement-b978-w41/spell-20261223/curilla-ref.png, curilla-kuluu.png",
+   "reason": "Kuluu 5713dd58a shows the large white-gold radial flash, swirling rings and the trust fading in inside it, in the reference order and rough size; flash length about 1.6 s against 1.7 s.",
    "identity": "november"
   },
   {
@@ -1462,13 +1461,12 @@
   },
   {
    "family": "world-render",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "identity": "november",
    "scenario": "Spell effect particles: Cura self-cast burst core flash",
    "bead": "kuluu-next-dwfc.4.14",
-   "evidence": "docs/effects-particle-paired-observations-20261202.json fx6_trial_20261202.cases.cura_self_burst; artifacts/survey-fx6/c2_a.png",
-   "reason": "Reference ends the cast in a dense violet-white sphere with a bright pulsing core. Kuluu shows only thin violet swirl arcs with no sphere or core. Cause not isolated."
+   "evidence": "docs/effects-recheck-b978-w41-20261223.json; artifacts/implement-b978-w41/spell-20261223/cura-ref.png, cura-kuluu.png",
+   "reason": "Kuluu 5713dd58a ends the cast in the violet-white sphere with bright pulsing core, cyan ring and violet wisps as the reference does, ring diameter within 0.9."
   },
   {
    "family": "world-render",
