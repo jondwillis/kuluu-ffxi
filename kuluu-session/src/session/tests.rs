@@ -12946,3 +12946,11 @@ fn installed_gardening_lines_carry_the_moogle_as_speaker() {
         assert_eq!(text(entry), format!("Moogle : {want}"), "{entry}");
     }
 }
+
+#[test]
+fn zone_text_stays_behind_chat_and_ahead_of_battle_messages() {
+    use ffxi_proto::map::s2c;
+    assert!(super::zone_lines_print_before(s2c::BATTLE_MESSAGE));
+    assert!(super::zone_lines_print_before(s2c::BATTLE_MESSAGE2));
+    assert!(!super::zone_lines_print_before(s2c::CHAT));
+}
