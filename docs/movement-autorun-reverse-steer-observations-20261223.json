@@ -1,0 +1,38 @@
+{
+  "beads": ["kuluu-next-o2ba"],
+  "date": "2026-12-23",
+  "reference": "pinned build of reference/baseline.json, baseline profile, 30 FPS (--timing), Keyboard Size Compact 2, account Surveyref on a local synthetic server, East Sarutabaruta flat field at !pos -85 -4.07 -523",
+  "method": "W and R start auto-run; A and D are held for the listed seconds with the listed gap between release and press. Position and heading are polled from the control state about 20 times a second, and the camera forward direction is read from the newest FFXI_MOTIONLOG row. Angles carry about 3 degrees of sampling error.",
+  "offset": "Run heading minus camera forward at the second press, positive toward the A side.",
+  "cases": [
+    {"keys": "A 1.0, gap 0.2, D", "offset": 79, "result": "ends"},
+    {"keys": "A 1.0, gap 0.45, D", "offset": 77, "result": "ends"},
+    {"keys": "A 1.0, gap 0.55, D", "offset": 73, "result": "ends"},
+    {"keys": "A 1.0, gap 0.6, D", "offset": 73, "result": "ends"},
+    {"keys": "A 1.0, gap 0.65, D, run 2", "offset": 70, "result": "keeps"},
+    {"keys": "A 1.0, gap 0.68, D", "offset": 69, "result": "keeps"},
+    {"keys": "A 1.0, gap 0.7, D", "offset": 69, "result": "keeps"},
+    {"keys": "A 1.0, gap 1.0, D", "offset": 58, "result": "keeps"},
+    {"keys": "A 0.25, gap 0.65, D", "offset": 23, "result": "keeps"},
+    {"keys": "A 2.0, gap 1.0, D", "offset": 163, "result": "ends"},
+    {"keys": "A 2.0, gap 1.5, D", "offset": 135, "result": "ends"},
+    {"keys": "A 2.0, gap 3.0, D", "offset": 28, "result": "keeps"},
+    {"keys": "D 2.0, gap 1.0, A", "offset": -163, "result": "ends"},
+    {"keys": "D 1.0, gap 1.0, A", "offset": -56, "result": "keeps"},
+    {"keys": "A 1.0, gap 0.3, A", "offset": 82, "result": "keeps"},
+    {"keys": "A 1.4, gap 0.3, A", "offset": 110, "result": "keeps"},
+    {"keys": "A 1.7, gap 0.3, A", "offset": 136, "result": "keeps"},
+    {"keys": "A 2.0, gap 0.65, A", "offset": 171, "result": "ends, once the run passes straight back"},
+    {"keys": "A held 4.0", "offset": 0, "result": "ends while held, once the run passes straight back toward the camera"},
+    {"keys": "A 1.0 alone; D 1.0 alone", "offset": 0, "result": "keeps"}
+  ],
+  "rule": "A steer key that is pressed or held while the run heading is past about 71 degrees from the camera forward toward the other key's side ends auto-run. The key then moves the character as it does without auto-run: a fast turn to the camera-relative direction, running while held, and a stop on release. The release-to-press gap matters only through how far the camera has swung back.",
+  "kuluu": {
+    "build": "branch implement-b978-w68, Compact 2 first-run keyboard, same field and start point, key-drive",
+    "ends": ["A 1.18, gap 0.2, D (offset 95)", "A 1.18, gap 0.55, D (offset 81)", "A 1.18, gap 0.7, D (offset 76)", "D 1.18, gap 0.55, A", "A held 4.0"],
+    "keeps": ["A 1.18, gap 1.0, D (offset 62)", "A 1.18, gap 0.3, A (offset 90)", "D 1.0 alone"],
+    "after_end": "The held key runs camera-relative and the character stops on release.",
+    "remaining": "The Kuluu camera swings back a few degrees later than the reference, so the gap at which the outcome changes is longer: at 0.7 s the reference keeps (offset 69) and Kuluu ends (offset 76)."
+  },
+  "not_established": "The exact threshold between 70 and 73 degrees. Whether a gamepad stick follows the rule. Standard and Compact 1 keyboards."
+}

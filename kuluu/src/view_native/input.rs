@@ -807,6 +807,20 @@ fn chase_run_yaw(
 const AUTORUN_STEER_EASE_IN_SECS: f32 = 0.25;
 const AUTORUN_STEER_EASE_OUT_SECS: f32 = 0.05;
 
+/// A steer key pressed, or held, while the auto-run direction is past this angle from the camera
+/// forward toward the other key's side ends auto-run. The reference ended it at 73 degrees and
+/// more and kept it at 70 degrees and less
+/// (`docs/movement-autorun-reverse-steer-observations-20261223.json`).
+const AUTORUN_REVERSE_STEER_RAD: f32 = 71.0 * std::f32::consts::PI / 180.0;
+
+/// Whether `input` (+1 toward the left key, -1 toward the right) ends an auto-run that runs at
+/// `run_yaw` under a camera facing `camera_yaw`.
+fn steer_key_ends_autorun(run_yaw: f32, camera_yaw: f32, input: f32) -> bool {
+    use std::f32::consts::{PI, TAU};
+    let offset = (run_yaw - camera_yaw + PI).rem_euclid(TAU) - PI;
+    input * offset < -AUTORUN_REVERSE_STEER_RAD
+}
+
 /// Stored run direction of a steered auto-run, in chase-yaw coordinates, and its current turn rate.
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct AutoRunSteer {
@@ -1997,6 +2011,18 @@ pub fn dispatch_movement_system(
     let turn_right = bindings.pressed_except(Action::TurnRight, keys, reel_only);
     let pad_steer_x = pad_move.x;
 
+    // The press that ends auto-run this way moves as it would without auto-run, from this tick.
+    let steer_input = f32::from(i8::from(turn_left) - i8::from(turn_right));
+    if autorun.phantom_forward
+        && locals
+            .autorun_steer
+            .is_some_and(|steer| steer_key_ends_autorun(steer.yaw, chase.yaw, steer_input))
+    {
+        autorun.phantom_forward = false;
+        locals.autorun_steer = None;
+        locals.steer_latch = None;
+    }
+
     let mut resolved = resolve_move_inputs(
         bindings.pressed_except(Action::MoveForward, keys, reel_only),
         bindings.pressed_except(Action::MoveBackward, keys, reel_only),
@@ -3093,6 +3119,31 @@ mod tests {
     use super::*;
     use kuluu_render::KeyBind;
     use kuluu_snapshot::{Entity as WireEntity, EntityKind, Vec3 as WireVec3};
+
+    /// Offsets of the run direction from the camera forward, with the outcome each key had in the
+    /// reference (docs/movement-autorun-reverse-steer-observations-20261223.json). Positive
+    /// offsets are toward the left key's side.
+    #[test]
+    fn a_steer_key_against_a_turned_auto_run_ends_it() {
+        let ends = |offset_degrees: f32, input: f32| {
+            let camera = 0.4_f32;
+            steer_key_ends_autorun(camera + offset_degrees.to_radians(), camera, input)
+        };
+        // Left turn, then the right key.
+        assert!(ends(73.0, -1.0));
+        assert!(ends(163.0, -1.0));
+        assert!(!ends(69.0, -1.0));
+        assert!(!ends(23.0, -1.0));
+        // The same key again, and the mirrored cases.
+        assert!(!ends(136.0, 1.0));
+        assert!(ends(-174.0, 1.0));
+        assert!(ends(-163.0, 1.0));
+        assert!(!ends(-56.0, 1.0));
+        // A held key that carries the run past straight back ends it.
+        assert!(ends(185.0, 1.0));
+        assert!(!ends(175.0, 1.0));
+        assert!(!ends(163.0, 0.0));
+    }
 
     #[test]
     fn autorun_steer_turns_about_108_degrees_in_a_one_second_hold_and_keeps_it() {
