@@ -1,0 +1,49 @@
+{
+ "worker": "implement-1462-w72",
+ "date": "2026-12-22",
+ "label": "local server slot 0 from a read-only xi-trial dump, synthetic provider overlays (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, --timing (group 3 only)",
+  "kuluu": "build/implement-1462/kuluu-batch11 (c6c663ae1), baseline menu profile; --timing in group 3",
+  "characters": "Surveynat (Kuluu), Surveyref (reference), private local copies"
+ },
+ "members": [
+  {
+   "id": "Vorseal wears-off order",
+   "setup": "dremi-talk-9700-9704, zone 289, vsScen 12 intro, vsStatus 1 then Talk, vsStatus 3 then Talk. Kuluu only; reference stored in survey-67d9-p91.",
+   "kuluu": "Drawn frame and chat log: 'The power of your vorseal wanes...' (mode 142), then 'Surveynat's Vorseal effect wears off.' (mode 191). One datagram: 0x02A, 0x029, 0x052.",
+   "frames": "artifacts/implement-1462-w72/vorseal_kuluu.png",
+   "verdict": "matched"
+  },
+  {
+   "id": "Real combat kill payout order",
+   "setup": "Zone 288, ??? 17957437, Wepwawet's tooth, gfOutcome 1 gfAfter 0, mob 17957298 HP 1, MNK99 melee. Kuluu only; reference stored in survey-67d9-p58.",
+   "kuluu": "silt, beads, critical hit and 'takes 9 points of damage', 'Surveynat defeats Wepwawet.'. Wire: 0x028 action datagram stamp 547, 0x02A payout datagram stamp 548 (0.4 s later), 0x029 stamp 551. The hit line waits for the damage callback, so the payout prints first.",
+   "frames": "artifacts/implement-1462-w72/k2_kuluu.png (silt line is above the frame; it is in the chat log before beads); artifacts/implement-1462-w72/nat-group12-packets.log",
+   "verdict": "matched against the stored reference order; one Kuluu kill"
+  },
+  {
+   "id": "A monster appears! order with two party members",
+   "setup": "geas-fete-qm-affi-register-9200-9708, zone 288, both clients in one party at the ???, each Talks and answers Yes. Run three times: reference first, Kuluu first, reference first.",
+   "packet_order": {
+    "note": "All three lines are s2c 0x02A, including the npc:showText monster line (actor 17957437, message 7711). No 0x036 was received. Datagram number is the subpacket sync field.",
+    "reference_first": {
+     "reference": "datagram 509: 7709, 7702, 7711; datagram 620: 7711",
+     "kuluu": "datagram 548: 7711; datagram 664: 7709, 7702, 7711"
+    },
+    "kuluu_first": {
+     "kuluu": "datagram 896: 7709, 7702, 7711; datagram 1049: 7711",
+     "reference": "datagram 842: 7711; datagram 989: 7709, 7702, 7711"
+    }
+   },
+   "printed_order": {
+    "first_talker": "disappear, time limit, '??? : A monster appears!', '??? : A monster appears!'",
+    "second_talker": "'??? : A monster appears!', disappear, time limit, '??? : A monster appears!'",
+    "note": "Same on the reference and on Kuluu in both roles (chat log). Drawn frames of the third run agree."
+   },
+   "specification": "A client prints 0x02A lines in arrival order: datagram order, then subpacket order. The first talker receives its three lines, then the other player's monster line. The second talker receives the other player's monster line first. The earlier difference came from which client talked first.",
+   "files": "artifacts/implement-1462-w72/tap_a_first.json, tap_a_second.json, tap_b_first.json, tap_b_second.json, st_a.json, st_b.json, nat-group3-packets.log, b3_ref.png, c1_ref.png, c1_kuluu.png, c2_ref.png, c2_kuluu.png",
+   "verdict": "matched"
+  }
+ ]
+}

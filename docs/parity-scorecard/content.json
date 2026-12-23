@@ -2385,12 +2385,11 @@
   {
    "family": "content",
    "scenario": "Escha Ru'Aun Vorseal: effect wears-off line after the power wanes (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.17.5",
-   "evidence": "docs/escha-provider-paired-observations-survey-67d9-p36-20261205.json member 'Dremi vorseal wanes'; survey-67d9-p36 2026-12-05: ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu (2026-12-05 00:58) baseline profile, Mac mini local lock server slot 1 (load 12 to 32), synthetic provider and real Zurim.lua; re-trial docs/escha-provider-paired-observations-survey-67d9-p87-20261206.json (survey-67d9-p87 2026-12-06, Kuluu built from main 13afda57, local lock server slot 1); re-trial docs/escha-provider-paired-observations-survey-67d9-p91-20261206.json (survey-67d9-p91 2026-12-06, Kuluu built from main 57df5951 plus 40520eb2 wanes-first overlay, local lock server slot 2)",
+   "evidence": "docs/geas-fete-vorseal-retrial-implement-1462-w72-20261222.json member Vorseal wears-off order; docs/escha-provider-paired-observations-survey-67d9-p91-20261206.json (stored reference)",
    "identity": "november",
-   "reason": "Reference logs 'The power of your vorseal wanes...' (mode 142) then '<name>'s Vorseal effect wears off.' (mode 191). With the overlay now sending the wanes message first, Kuluu still prints wears-off first, then wanes, in the frame wane_kuluu.png (three of three trials across p87 and p91). Kuluu's received Talk bundle is 0x02A, 0x029, 0x052, so wanes precedes wears-off on the wire and Kuluu reorders on display. The packet-order hypothesis of p87 is ruled out; the defect is in Kuluu's chat routing or queueing of the 0x029 row versus the 0x02A row. Reference order is the target.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu from c6c663ae1 prints wanes (mode 142) then wears off (mode 191), as the stored reference does."
   },
   {
    "family": "content",
@@ -2509,22 +2508,20 @@
   {
    "family": "content",
    "scenario": "Geas Fete: real combat kill prints the silt and beads lines in the same order as the hit and defeat lines (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.18.8",
-   "evidence": "docs/geas-fete-outcome-survey-67d9-p58-20261205.json member Real combat kill; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p58/kuluu baseline minimal-ui profile, local lock server slot 0 (synthetic provider, not LSB-produced behaviour), survey-67d9-p58 2026-12-05; build/survey-67d9-p58/kill_kul.txt",
+   "evidence": "docs/geas-fete-vorseal-retrial-implement-1462-w72-20261222.json member Real combat kill payout order; docs/geas-fete-outcome-survey-67d9-p58-20261205.json (stored reference)",
    "identity": "november",
-   "reason": "Reference order: silt, beads, hit, defeat (chat_log seq 738 to 741). Kuluu order: hit at 20.27 s, silt and beads at 20.63 s, defeat at 21.79 s. One observation per client; the Bead's first step repeats both.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu from c6c663ae1 prints silt, beads, hit, defeat, as the stored reference does. One Kuluu kill."
   },
   {
    "family": "content",
    "scenario": "Geas Fete: 'A monster appears!' printed once or twice after the time limit line (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.105",
-   "evidence": "docs/geas-fete-outcome-survey-131d-w75-20261205.json member Win by timer; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w75/kuluu baseline menu profile, local lock server slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w75 2026-12-05 ; docs/geas-fete-loss-survey-131d-w83-20261205.json member 'A monster appears!' line order (survey-131d-w83, build/survey-131d-w83/ev-mode.jsonl and ref_chat_mode.json)",
+   "evidence": "docs/geas-fete-vorseal-retrial-implement-1462-w72-20261222.json member A monster appears! order with two party members",
    "identity": "november",
-   "reason": "Kuluu printed the say-channel monster line twice, 0.8 s apart, in the survey-131d-w43 and survey-131d-w75 runs. The reference printed it once after the time limit line here, and twice (one before the tooth line) in the w43 run. The reference count varies with the spawn state; retail order is unobserved. Decided 2026-12-05 (survey-131d coordinator): reference runs print it once (w75) or once before the tooth line (w43); Kuluu printed two copies 0.8 s apart in one run, which no reference run shows. Kuluu duplicate print: needs-fix on kuluu-next-f6s0.27.18.4. survey-131d-w83: with two players on the server both clients print two monster lines (reference one before the tooth line and one after the time limit; Kuluu both after it). A single Kuluu player printed one line (winK). The count follows the number of Talk events; only the first line's position differs.",
-   "reason_class": "needs-fix"
+   "reason": "Both clients print in 0x02A arrival order. The first talker and the second talker see different orders on either client."
   },
   {
    "family": "content",
