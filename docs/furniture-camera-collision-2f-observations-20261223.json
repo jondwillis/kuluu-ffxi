@@ -1,0 +1,12 @@
+{
+ "bead": "kuluu-next-vxne.24.2",
+ "actor": "implement-b978-w39",
+ "date": "2026-12-23",
+ "identities": {"game": "30261102_0", "reference": "pinned baseline profile, FFXI_MOTIONLOG", "kuluu": "branch implement-b978-w39 at 5cd030dde", "server": "xi-trial", "characters": "Trialyr (reference), Trialyk (Kuluu), Southern San d'Oria Mog House"},
+ "layout": {"1F": "Wardrobe 124 at cell (10,10), Oak Table 24 at (13,13), Bookshelf 77 at (4,11)", "2F": "Wardrobe 124 at (10,11), Oak Table 24 at (13,14)"},
+ "method": "Player at the spawn, pitch 0, distance 3.0. Hold the left arrow, then the right arrow, for 9 s on each client. Read the reference eye from the motion log and the Kuluu eye from world_input. Azimuth is atan2(dx, dz) of the eye from the player, in degrees.",
+ "2F": {"furcc_on": "Both pull in on the same arcs: left hold -6..-20 and 170..-31, right hold 93..-62 and -76..-63. Binned medians agree.", "furcc_off": "3.0 at every azimuth on both."},
+ "1F": {"furcc_on": "Both pull in on the bookshelf arc -55..-125 and on the wardrobe arc, and both jump through the pivot at the same azimuths. At -80..-120 the reference eye stands 0.6..2.9 (median 2.5 at -90, 0.6 at -100) while Kuluu stays 0.23..0.25. No pull-in toward the table on either client.", "furcc_off": "3.0 at every azimuth on both (discrete taps)."},
+ "follow_up": "kuluu-next-vxne.24.5",
+ "evidence": ["artifacts/implement-b978-w39/furcc"]
+}

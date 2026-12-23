@@ -9,17 +9,18 @@
 use bevy::ecs::system::SystemParam;
 use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::prelude::*;
+use kuluu_render::hud::item_detail::SortOptions;
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
 use kuluu_render::hud::synthesis::{
-    bag_rows, plan, record_history, BagRow, GridFocus, Recipe, SynthesisGrid, SynthesisPage,
-    SynthesisPresentationReady, SynthesisScreen, CRYSTALS_HELP, CRYSTAL_SYNTHESIS,
+    bag_rows, plan, record_history, sort_bag_rows, BagRow, GridFocus, Recipe, SynthesisGrid,
+    SynthesisPage, SynthesisPresentationReady, SynthesisScreen, CRYSTALS_HELP, CRYSTAL_SYNTHESIS,
     CRYSTAL_SYNTHESIS_HELP, HISTORY, HISTORY_HELP, ITEMS_TITLE, MENU_TITLE, SLOTS,
 };
-use kuluu_render::{Action, Bindings, InputMode, SceneState};
+use kuluu_render::{Action, Bindings, InputMode, MenuKind, SceneState};
 use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::{SceneSnapshot, Stage, SynthesisResult};
 
@@ -48,6 +49,7 @@ impl Plugin for SynthesisPlugin {
             .expect("Synthesis requires one route owner");
         app.init_resource::<WorldKeyClaims>()
             .init_resource::<SynthesisRequests>()
+            .init_resource::<SynthesisOpenRequest>()
             .add_message::<ProviderMenuAction>()
             .add_message::<CommandFeedbackEmitted>()
             .add_message::<KeyboardInput>()
@@ -60,7 +62,7 @@ impl Plugin for SynthesisPlugin {
                         .after(handle_input_system)
                         .before(super::text_input_system)
                         .before(CommandFeedbackSet),
-                    (apply_actions, track)
+                    (apply_actions, open_requested, track)
                         .chain()
                         .in_set(NativeProviderMenuSet::Effects),
                 )
@@ -69,6 +71,10 @@ impl Plugin for SynthesisPlugin {
             .add_systems(OnExit(AppPhase::InGame), reset);
     }
 }
+
+/// The inventory index of a crystal another window asked to open the grid on.
+#[derive(Resource, Default)]
+pub(super) struct SynthesisOpenRequest(pub Option<u8>);
 
 /// The request in flight and the session it belongs to.
 #[derive(Resource, Default)]
@@ -243,6 +249,7 @@ fn publish(
     input: Option<Res<ProviderMenuInputAvailable>>,
     presenter: Option<Res<SynthesisPresentationReady>>,
     mut screen: Option<ResMut<SynthesisScreen>>,
+    sort: Option<Res<SortOptions>>,
     mut providers: ResMut<MenuProviders>,
 ) {
     let snapshot = scene
@@ -254,7 +261,10 @@ fn publish(
         providers.clear_route(MenuRoute::Synthesis);
         return;
     };
-    let rows = bag_rows(snapshot);
+    let mut rows = bag_rows(snapshot);
+    if let Some(sort) = sort.as_deref() {
+        sort_bag_rows(&mut rows, &sort.order);
+    }
     if screen.rows != rows {
         screen.rows = rows;
     }
@@ -305,6 +315,37 @@ fn apply_actions(
             screen.history_focus = Some(GridFocus::Ok);
         }
     }
+}
+
+/// Items > crystal > Use opens the grid on that crystal above the Items list;
+/// Cancel returns to the list, as in the reference.
+fn open_requested(
+    mut request: ResMut<SynthesisOpenRequest>,
+    mut mode: Option<ResMut<InputMode>>,
+    mut screen: Option<ResMut<SynthesisScreen>>,
+) {
+    let Some(index) = request.0.take() else {
+        return;
+    };
+    let (Some(screen), Some(InputMode::Menu(stack))) = (screen.as_deref_mut(), mode.as_deref_mut())
+    else {
+        return;
+    };
+    let Some(crystal) = screen
+        .crystals()
+        .into_iter()
+        .find(|crystal| crystal.index == index && !crystal.locked)
+    else {
+        return;
+    };
+    screen.grid = Some(SynthesisGrid::open(crystal));
+    if stack
+        .current()
+        .is_some_and(|level| matches!(level.kind, MenuKind::ItemAction { .. }))
+    {
+        stack.pop();
+    }
+    stack.push(SynthesisPage::Grid.kind());
 }
 
 /// Result codes that add a History row (docs/synthesis-observations.md
@@ -802,6 +843,27 @@ mod tests {
             action: MenuActionId(7),
         });
         app.update();
+    }
+
+    #[test]
+    fn use_on_a_crystal_opens_the_grid_that_closes_to_commands() {
+        let (mut app, _rx) = fixture();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Items);
+        stack.push(MenuKind::ItemAction {
+            container: 0,
+            index: 7,
+            item_no: WIND,
+        });
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.world_mut().resource_mut::<SynthesisOpenRequest>().0 = Some(7);
+        app.update();
+        assert_eq!(page_now(&app), Some(SynthesisPage::Grid));
+        assert!(app.world().resource::<SynthesisScreen>().grid.is_some());
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("menu open");
+        };
+        assert_eq!(stack.levels.len(), 3, "Items stays under the grid");
     }
 
     fn feedback_count(app: &mut App) -> usize {

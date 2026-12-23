@@ -201,11 +201,13 @@ pub struct EventQueryScrollTrack;
 #[derive(Component)]
 pub struct EventQueryScrollThumb;
 
-/// First choice the window draws. It moves only as far as the cursor needs,
-/// and a new selection starts from its first row.
+/// First choice the window draws. A cursor move of exactly one window is a
+/// Left or Right page and moves the window with it; any other move scrolls only
+/// as far as the cursor needs. A new selection starts from its first row.
 #[derive(Resource, Debug, Default)]
 pub struct EventQueryViewport {
     pub start: usize,
+    cursor: usize,
     frame: Option<(u32, Option<String>, Vec<String>)>,
 }
 
@@ -222,9 +224,18 @@ impl EventQueryViewport {
                 dialog.choices.clone(),
             ));
             self.start = 0;
+            self.cursor = cursor.min(dialog.choices.len().saturating_sub(1));
         }
         let total = dialog.choices.len();
         let cursor = cursor.min(total.saturating_sub(1));
+        if cursor.abs_diff(self.cursor) == visible {
+            self.start = if cursor > self.cursor {
+                self.start + visible
+            } else {
+                self.start.saturating_sub(visible)
+            };
+        }
+        self.cursor = cursor;
         if cursor < self.start {
             self.start = cursor;
         } else if cursor >= self.start + visible {
@@ -1397,6 +1408,36 @@ mod tests {
             })
             .collect();
         assert_eq!(named, [(2, "Change floors.".to_string(), theme::MUTED)]);
+    }
+
+    #[test]
+    fn a_page_move_carries_the_window_and_keeps_the_cursor_slot() {
+        let mut app = app(true);
+        let menu = selection("Menu", &["r0", "r1", "r2", "r3", "r4", "r5", "r6", "r7"]);
+        let labels = |app: &mut App| -> Vec<String> {
+            drawn_rows(app)
+                .into_iter()
+                .map(|(_, label)| label)
+                .collect()
+        };
+        for (cursor, first, slot) in [
+            (0, 0, 0),
+            (3, 3, 0),
+            (6, 5, 1),
+            (7, 5, 2),
+            (4, 2, 2),
+            (1, 0, 1),
+            (0, 0, 0),
+        ] {
+            show(&mut app, Some(menu.clone()), cursor);
+            let drawn: Vec<_> = (first..first + 3).map(|i| format!("r{i}")).collect();
+            assert_eq!(labels(&mut app), drawn, "cursor {cursor}");
+            assert_eq!(
+                pointer_top(&mut app),
+                Some(slot_top(slot)),
+                "cursor {cursor}"
+            );
+        }
     }
 
     #[test]
