@@ -709,9 +709,9 @@ pub fn ground_merge_pace_yps(move_yps: f32, step_yps: f32) -> f32 {
 /// walker turns the body onto travel each tick (camera_relative_motion_heading), so free motion is
 /// always the Forward bucket — run clip, never a side strafe — and once the locked body has
 /// squared to the target its input axes are already target-relative, which is what the buckets see.
-pub fn pose_intent(locked: bool, moving: bool, forward: i32, strafe: i32) -> (f32, f32) {
+pub fn pose_intent(locked: bool, moving: bool, forward: f32, strafe: f32) -> (f32, f32) {
     if locked {
-        (forward as f32, strafe as f32)
+        (forward, strafe)
     } else if moving {
         (1.0, 0.0)
     } else {
@@ -778,9 +778,8 @@ pub fn pick_mag(keyboard: f32, pad: f32) -> f32 {
     }
 }
 
-/// [`pick_mag`] quantized for the digital movement paths (locked-on strafe /
-/// backpedal and first-person forward), which step at full speed per
-/// direction like held keys.
+/// [`pick_mag`] reduced to a sign, for the gates that ask whether an axis is
+/// held (locked-on strafe and backpedal, first-person forward).
 pub fn merge_dir(keyboard: i32, pad: f32) -> i32 {
     if pad.abs() > keyboard.abs() as f32 {
         if pad > 0.0 {
@@ -803,6 +802,19 @@ fn mode_blocks_walking(mode: &InputMode) -> bool {
 pub fn mode_cancels_autorun(mode: &InputMode) -> bool {
     mode_blocks_walking(mode)
         || matches!(mode, InputMode::Check | InputMode::Bazaar | InputMode::Shop)
+}
+
+/// The unit travel direction `(forward, strafe)` of one locked-on or
+/// first-person step. The reference follows the stick angle while locked on and
+/// steps at the full speed of the sector it falls in
+/// (artifacts/implement-b978-w40/recheck43/), so only the direction counts.
+pub fn travel_direction(forward: f32, strafe: f32) -> (f32, f32) {
+    let length = forward.hypot(strafe);
+    if length > 0.0 {
+        (forward / length, strafe / length)
+    } else {
+        (0.0, 0.0)
+    }
 }
 
 /// The sender of the newest incoming Tell, whom the reply chord addresses.
@@ -1938,14 +1950,19 @@ pub fn dispatch_movement_system(
     }
     // Pad-vs-keyboard analog resolution is retail's larger-magnitude rule
     // (pick_mag). `pf`/`ps` keep the stick's direction ratio for the
-    // camera-relative run; the locked and first-person paths step digitally,
-    // so the stick quantizes to a direction there (merge_dir).
+    // camera-relative run, and `locked_axes` keeps it for the locked walk.
     let pf = pick_mag(forward as f32, pad_move.y);
     let ps = if first_person || locked {
         0.0
     } else {
         pick_mag(resolved.steer as f32, pad_steer_x)
     };
+    let locked_axes = locked.then(|| {
+        (
+            pick_mag(forward as f32, pad_move.y),
+            pick_mag(strafe as f32, pad_steer_x),
+        )
+    });
     if locked {
         forward = merge_dir(forward, pad_move.y);
         strafe = merge_dir(strafe, pad_steer_x);
@@ -2324,7 +2341,13 @@ pub fn dispatch_movement_system(
     }
 
     let moving = forward != 0 || strafe != 0 || steer_in_chase;
-    let (intent_forward, intent_strafe) = pose_intent(locked, moving, forward, strafe);
+    // A hold (engage, knockback, chase steer) has zeroed both signs by now.
+    let (travel_forward, travel_strafe) = match locked_axes {
+        Some((f, s)) if forward != 0 || strafe != 0 => travel_direction(f, s),
+        _ => travel_direction(forward as f32, strafe as f32),
+    };
+    let (intent_forward, intent_strafe) =
+        pose_intent(locked, moving, travel_forward, travel_strafe);
     // The lock flag travels with the intent: it is what arms the locked look-at downstream
     // (kuluu-render's `locked_on`), so a tick where this fell back to its default left the head and
     // chest off the target through the crossfade.
@@ -2392,18 +2415,13 @@ pub fn dispatch_movement_system(
     // rotation - a point one unit ahead of itself, never the target's position
     // (research/XIClient/src/XIClient/source/World/Actor/ControllableActor.cpp,
     // ControllableActor::HandleThirdPersonControl) - behind the IsParallelMove
-    // flag alone. `forward`/`strafe` are that vector in the actor frame, which
+    // flag alone. `travel_forward`/`travel_strafe` are that vector in the actor frame, which
     // lock-on has aimed at the target, so the flag that picks the strafe pose
     // above picks the scaling here; a target the snapshot has dropped leaves
     // the last aimed heading, still the frame we move along.
-    let locked_dir = locked.then(|| move_vec_dir_id(forward as f32, strafe as f32));
-    let diagonal_scale = if forward != 0 && strafe != 0 {
-        std::f32::consts::FRAC_1_SQRT_2
-    } else {
-        1.0
-    };
+    let locked_dir = locked.then(|| move_vec_dir_id(travel_forward, travel_strafe));
     let step_yps = move_step_speed_yps(locked_dir, self_pos.speed, walk_mode.scale(), mounted);
-    let step = step_yps * time.delta_secs() * diagonal_scale;
+    let step = step_yps * time.delta_secs();
     let ground_pace_yps = ground_merge_pace_yps(speed_yps, step_yps);
     let mut x = basis_pos.x;
     let mut y = basis_pos.y;
@@ -2425,18 +2443,19 @@ pub fn dispatch_movement_system(
     if forward != 0 && step > 0.0 {
         let (fwd_x, fwd_y) = heading_to_forward(heading);
 
+        let along = step * travel_forward.abs();
         let fwd_step = match (forward > 0, lock_forward_allowance) {
-            (true, Some(allowed)) => step.min(allowed),
-            _ => step,
+            (true, Some(allowed)) => along.min(allowed),
+            _ => along,
         };
-        x += fwd_x * fwd_step * forward as f32;
-        y += fwd_y * fwd_step * forward as f32;
+        x += fwd_x * fwd_step * travel_forward.signum();
+        y += fwd_y * fwd_step * travel_forward.signum();
     }
     if strafe != 0 && step > 0.0 {
         let right_heading = heading.wrapping_add(64);
         let (right_x, right_y) = heading_to_forward(right_heading);
-        x += right_x * step * strafe as f32;
-        y += right_y * step * strafe as f32;
+        x += right_x * step * travel_strafe;
+        y += right_y * step * travel_strafe;
     }
 
     if locals.placement_holds_travel() {
@@ -7343,6 +7362,26 @@ mod tests {
         assert_eq!(pick_mag(0.0, 0.0), 0.0);
     }
 
+    /// The reference changes the motion set at 45 and 135 degrees of stick
+    /// angle, mirrored to the left.
+    #[test]
+    fn locked_stick_angle_picks_the_sector_at_45_and_135_degrees() {
+        for (degrees, sector) in [
+            (44.0f32, MoveDirId::Forward),
+            (46.0, MoveDirId::Side),
+            (134.0, MoveDirId::Side),
+            (136.0, MoveDirId::Backward),
+        ] {
+            for side in [1.0f32, -1.0] {
+                let (sin, cos) = degrees.to_radians().sin_cos();
+                let (f, s) = travel_direction(0.8 * cos, 0.8 * sin * side);
+                assert_eq!(move_vec_dir_id(f, s), sector, "{degrees} {side}");
+                let angle = s.atan2(f).to_degrees().abs();
+                assert!(close(angle, degrees), "{angle} for {degrees}");
+            }
+        }
+    }
+
     #[test]
     fn merge_dir_quantizes_a_winning_stick() {
         assert_eq!(merge_dir(0, 0.8), 1);
@@ -7361,10 +7400,10 @@ mod tests {
     fn pose_intent_frames_locked_movement_in_the_target_frame() {
         // Locked: input is the target frame — W runs toward, A strafes left,
         // S backpedals, D strafes right.
-        assert_eq!(pose_intent(true, true, 1, 0), (1.0, 0.0));
-        assert_eq!(pose_intent(true, true, 0, -1), (0.0, -1.0));
-        assert_eq!(pose_intent(true, true, -1, 0), (-1.0, 0.0));
-        assert_eq!(pose_intent(true, true, 0, 1), (0.0, 1.0));
+        assert_eq!(pose_intent(true, true, 1.0, 0.0), (1.0, 0.0));
+        assert_eq!(pose_intent(true, true, 0.0, -1.0), (0.0, -1.0));
+        assert_eq!(pose_intent(true, true, -1.0, 0.0), (-1.0, 0.0));
+        assert_eq!(pose_intent(true, true, 0.0, 1.0), (0.0, 1.0));
     }
 
     #[test]
@@ -7373,14 +7412,14 @@ mod tests {
         // (camera_relative_motion_heading), so whatever the camera-relative
         // axes are, the body travels forward of its heading — the run clip,
         // never a side strafe.
-        assert_eq!(pose_intent(false, true, 1, 0), (1.0, 0.0));
-        assert_eq!(pose_intent(false, true, 0, -1), (1.0, 0.0));
-        assert_eq!(pose_intent(false, true, -1, 0), (1.0, 0.0));
-        assert_eq!(pose_intent(false, true, 1, 1), (1.0, 0.0));
+        assert_eq!(pose_intent(false, true, 1.0, 0.0), (1.0, 0.0));
+        assert_eq!(pose_intent(false, true, 0.0, -1.0), (1.0, 0.0));
+        assert_eq!(pose_intent(false, true, -1.0, 0.0), (1.0, 0.0));
+        assert_eq!(pose_intent(false, true, 1.0, 1.0), (1.0, 0.0));
         // Not moving is always the standstill: the keys are zero, and the
         // free branch never reports travel without it.
-        assert_eq!(pose_intent(true, false, 0, 0), (0.0, 0.0));
-        assert_eq!(pose_intent(false, false, 1, -1), (0.0, 0.0));
+        assert_eq!(pose_intent(true, false, 0.0, 0.0), (0.0, 0.0));
+        assert_eq!(pose_intent(false, false, 1.0, -1.0), (0.0, 0.0));
     }
 
     #[test]
