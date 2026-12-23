@@ -7752,6 +7752,9 @@ pub struct FrameScratch {
     /// order. Cross-frame memory like `prev_dead`: each runs once when its actor appears and is
     /// dropped when its entity leaves the tracked set.
     waiting_routines: Vec<(u32, [u8; 4])>,
+    /// Engaged actors that died and whose `bton` has not started yet. Cross-frame memory: see
+    /// [`take_due_death_routines`].
+    dying_routines: Vec<u32>,
     /// The animation byte last observed per non-PC entity, for [`battle_transition_routine`].
     prev_animation: HashMap<u32, u8>,
     /// The actor root on which each entity's load routine `init` last ran. Cross-frame memory
@@ -7832,13 +7835,15 @@ const BATTLE_TRANSITION_ROUTINES: [[u8; 4]; 2] = [ENGAGE_ROUTINE, DISENGAGE_ROUT
 
 /// The timeline a model routine runs as. The engage and disengage routines also name a clip
 /// (`ina?`, `in0?`, `ot0?`), which the reference plays. The other model routines only drive
-/// effects here: their pose comes from the special-pose state.
+/// effects here: their pose comes from the special-pose state. So does the pose of a `bton`
+/// started by a death (`at_death`): which pose wins there is not observed.
 /// docs/actor-battle-transition-motion-implement-b978-w29-20261222.json
 fn model_routine_timeline(
     lookup: &crate::routine_timeline::RoutineLookup,
     routine: &[u8; 4],
+    at_death: bool,
 ) -> Option<crate::routine_timeline::ActiveScheduler> {
-    if BATTLE_TRANSITION_ROUTINES.contains(routine) {
+    if !at_death && BATTLE_TRANSITION_ROUTINES.contains(routine) {
         crate::routine_timeline::ActiveScheduler::from_routine(lookup, routine)
     } else {
         crate::routine_timeline::ActiveScheduler::effects_only(lookup, routine)
@@ -7846,17 +7851,35 @@ fn model_routine_timeline(
 }
 
 /// The model routine a monster or NPC actor starts when its animation byte changes between idle
-/// and attack. The reference (30261102_0) starts `ntob` on engage and `bton` on disengage, both
-/// from the model DAT: a totem's `bton` lights its eyes again. A first observation and every
-/// other change, death included, start nothing.
+/// and attack, or from attack to death. The reference (30261102_0) starts `ntob` on engage and
+/// `bton` when an actor in a battle state leaves the attack status, from the model DAT: a totem's
+/// `bton` lights its eyes again, also as it dies. A first observation and every other change
+/// start nothing.
 /// docs/actor-battle-transition-routines-implement-b978-w22-20261222.json
+/// docs/atomos-douz-stone-cause-specs-implement-8d80-w5-20261223.json
 fn battle_transition_routine(previous: Option<u8>, current: u8) -> Option<[u8; 4]> {
-    use ffxi_proto::decode::animation::{ATTACK, NONE};
+    use ffxi_proto::decode::animation::{ATTACK, DEATH, NONE};
     match (previous?, current) {
         (NONE, ATTACK) => Some(ENGAGE_ROUTINE),
-        (ATTACK, NONE) => Some(DISENGAGE_ROUTINE),
+        (ATTACK, NONE | DEATH) => Some(DISENGAGE_ROUTINE),
         _ => None,
     }
+}
+
+/// Takes the deaths whose `bton` starts now out of `dying`. It waits for the actor's model and
+/// for the local death, which [`actor_death_deferred`] holds while an action runs. A death that
+/// no longer applies, by a raise or a despawn, is dropped.
+fn take_due_death_routines(
+    dying: &mut Vec<u32>,
+    still_dead: impl Fn(u32) -> bool,
+    due: impl Fn(u32) -> bool,
+) -> Vec<u32> {
+    dying.retain(|&world_id| still_dead(world_id));
+    let (ready, held) = std::mem::take(dying)
+        .into_iter()
+        .partition(|&world_id| due(world_id));
+    *dying = held;
+    ready
 }
 
 /// Moves the routines whose actor model is resident out of `waiting`, in trigger order. Newly
@@ -8022,7 +8045,11 @@ pub fn tick_live_ffxi_actors(
             if e.kind != kuluu_snapshot::EntityKind::Pc {
                 let previous = frame_scratch.prev_animation.insert(e.id, e.animation);
                 if let Some(routine) = battle_transition_routine(previous, e.animation) {
-                    special_routines.push((e.id, routine));
+                    if e.animation == ffxi_proto::decode::animation::DEATH {
+                        frame_scratch.dying_routines.push(e.id);
+                    } else {
+                        special_routines.push((e.id, routine));
+                    }
                 }
             }
             // A trigger changes the pose (ffxi-actor/src/actor_state.rs SpecialPoseStep), so a
@@ -8224,7 +8251,36 @@ pub fn tick_live_ffxi_actors(
         |world_id| special_mem.get(&world_id).map_or(0, |pose| pose.sub),
     );
     ready_routines.extend(rebuilt);
-    for (world_id, routine) in ready_routines {
+    let death_routines = take_due_death_routines(
+        &mut frame_scratch.dying_routines,
+        |world_id| {
+            tracked.by_id.contains_key(&world_id)
+                && index
+                    .by_id
+                    .get(&world_id)
+                    .is_some_and(|s| s.animation == ffxi_proto::decode::animation::DEATH)
+        },
+        |world_id| {
+            let wire_dead = index.by_id.get(&world_id).is_some_and(|s| s.dead);
+            q_actors.iter().any(|(_, a, ..)| {
+                a.world_id == world_id
+                    && !actor_death_deferred(
+                        wire_dead,
+                        self_id == Some(world_id),
+                        a.action.is_some() && !a.death_holds_action,
+                    )
+            })
+        },
+    );
+    let ready_routines = ready_routines
+        .into_iter()
+        .map(|(world_id, routine)| (world_id, routine, false))
+        .chain(
+            death_routines
+                .into_iter()
+                .map(|world_id| (world_id, DISENGAGE_ROUTINE, true)),
+        );
+    for (world_id, routine, at_death) in ready_routines {
         let Some(&wire_e) = tracked.by_id.get(&world_id) else {
             continue;
         };
@@ -8242,7 +8298,7 @@ pub fn tick_live_ffxi_actors(
                 .init_models
                 .insert(world_id, actor.action_assets_arc());
         }
-        let Some(active) = model_routine_timeline(&lookup, &routine) else {
+        let Some(active) = model_routine_timeline(&lookup, &routine, at_death) else {
             continue;
         };
         // The reference builds a spawn-flagged non-PC model transparent; the arrival burst's

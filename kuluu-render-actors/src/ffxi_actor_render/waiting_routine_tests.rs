@@ -114,8 +114,55 @@ fn engage_and_disengage_start_the_model_battle_routines() {
     assert_eq!(battle_transition_routine(None, NONE), None);
     assert_eq!(battle_transition_routine(None, ATTACK), None);
     assert_eq!(battle_transition_routine(Some(ATTACK), ATTACK), None);
-    assert_eq!(battle_transition_routine(Some(ATTACK), DEATH), None);
+    assert_eq!(
+        battle_transition_routine(Some(ATTACK), DEATH),
+        Some(*b"bton")
+    );
+    assert_eq!(battle_transition_routine(Some(NONE), DEATH), None);
+    assert_eq!(battle_transition_routine(None, DEATH), None);
+    assert_eq!(battle_transition_routine(Some(DEATH), DEATH), None);
     assert_eq!(battle_transition_routine(Some(DEATH), NONE), None);
+}
+
+#[test]
+fn a_deferred_death_holds_its_routine_until_the_action_ends() {
+    let mut dying = vec![7, 8];
+    assert_eq!(
+        take_due_death_routines(&mut dying, |_| true, |id| id == 8),
+        [8]
+    );
+    assert_eq!(dying, [7], "the action still runs");
+    assert_eq!(take_due_death_routines(&mut dying, |_| true, |_| true), [7]);
+    assert!(take_due_death_routines(&mut dying, |_| true, |_| true).is_empty());
+
+    let mut raised = vec![7];
+    assert!(take_due_death_routines(&mut raised, |_| false, |_| true).is_empty());
+    assert!(raised.is_empty());
+}
+
+#[test]
+fn a_death_runs_the_disengage_routine_for_its_effects_only() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let bton = |model: u16| {
+        let loaded = load_npc(&root, crate::look_resolver::npc_dat_id(model)).expect("model");
+        let routines = loaded.all_routines();
+        let lookup = crate::routine_timeline::RoutineLookup::new().with_actor(&routines);
+        model_routine_timeline(&lookup, b"bton", true).expect("the model ships bton")
+    };
+    assert!(bton(2932)
+        .stages
+        .iter()
+        .all(|t| t.stage.kind != ffxi_dat::scheduler::StageKind::Motion));
+    let douz = bton(2336);
+    for id in [b"eye1", b"lin1", b"kmr1"] {
+        assert!(
+            douz.stages.iter().any(|t| &t.stage.id == id),
+            "{}",
+            String::from_utf8_lossy(id)
+        );
+    }
 }
 
 // Effect-only model 2932 names `ntb?` in `ntob` and `btn?` in `bton`; the reference plays both
@@ -130,7 +177,7 @@ fn the_battle_transition_routines_keep_their_motion_stages() {
     let routines = loaded.all_routines();
     let lookup = crate::routine_timeline::RoutineLookup::new().with_actor(&routines);
     let plays_motion = |routine: &[u8; 4]| {
-        model_routine_timeline(&lookup, routine)
+        model_routine_timeline(&lookup, routine, false)
             .expect("the model ships the routine")
             .stages
             .iter()
