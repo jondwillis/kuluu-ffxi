@@ -2050,10 +2050,10 @@
    "scenario": "Home Point set: event end (c2s 0x05B) order relative to the bind sound effect start",
    "status": "different",
    "bead": "kuluu-next-f6s0.20.19",
-   "evidence": "docs/home-point-bind-effect-paired-observations-2-20261202.json",
+   "evidence": "artifacts/implement-b978-w40/homepoint-05b-order-kuluu-main52.txt; docs/home-point-bind-effect-paired-observations-2-20261202.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference sends the event end 0.02-0.67 s after SE 16023 starts; Kuluu ends the event before it requests the SE in all three trials."
+   "reason": "Kuluu 0436b7f54 emits the event end 0.05 to 0.06 s before it requests SE 16023 (2 of 2 trials; earlier builds 0.1 to 0.2 s before). The reference sends 0x05B 0.02 to 0.67 s after the SE starts."
   },
   {
    "family": "npc",
