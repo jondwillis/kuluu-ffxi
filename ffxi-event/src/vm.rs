@@ -27,8 +27,8 @@ use crate::cue::{
     ActorLookup, EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, EMOTE_ANIMATION_KEY,
     LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE, MAGIC_DAT_ID_BASE, MAGIC_ROUTINE_TAG, MUSIC_VOLUME_MAX,
     NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE, SCHEDULER_DURATION_FROM_DAT, STATUS_EVENT_CHOCOBO,
-    STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_OPEN, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE,
-    STATUS_EVENT_MOUNT,
+    STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_CLOSE2, STATUS_EVENT_DOOR_OPEN,
+    STATUS_EVENT_DOOR_OPEN2, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE, STATUS_EVENT_MOUNT,
 };
 use crate::opcode_meta::{
     OPCODE_META, OP_B7, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET,
@@ -455,8 +455,11 @@ const OP_WAITMAPSCHEDULOR: u8 = 0x54;
 const OP_WAITLOADSCHEDULER: u8 = 0x55;
 // 0x55's WAITLOADSCHEDULER twins: the same hold, each on its own scheduler
 // DAT base (research/XiEvents/OpCodes/0x00A0.md, 0x00BC.md, 0x00C6.md,
-// 0x00CE.md, 0x00D1.md, 0x00D6.md).
+// 0x00CE.md, 0x00D1.md, 0x00D6.md). 0xA2 pairs with the 0x9F load: its
+// handler 0x100b4970 calls the same wait body
+// (docs/reference-citation-events-vm-contracts.json).
 const OP_WAITLOADSCHED_TWIN_A0: u8 = 0xA0;
+const OP_WAITLOADSCHED_TWIN_A2: u8 = 0xA2;
 const OP_WAITLOADSCHED_TWIN_BC: u8 = 0xBC;
 const OP_WAITLOADSCHED_TWIN_C6: u8 = 0xC6;
 const OP_WAITLOADSCHED_TWIN_CE: u8 = 0xCE;
@@ -1320,6 +1323,8 @@ struct EventSignals {
     world_pass_pending: bool,
     /// The 0xB3 descriptor and ranking window flags shared by the event's tasks.
     ranking: ranking::RankingState,
+    /// The source 0x12 and 0x13 draw from, one sequence for all the event's tasks.
+    random: EventRandom,
 }
 
 /// A 0x9D case 2 table: the registering block's event data from the
@@ -1361,6 +1366,7 @@ impl Default for EventSignals {
             recipe_pending: false,
             world_pass_pending: false,
             ranking: ranking::RankingState::default(),
+            random: EventRandom::default(),
         }
     }
 }
@@ -1454,11 +1460,27 @@ const MAGIC_CAST_START_DELAY_SECS: f32 = 4.0 / 30.0;
 /// (research/XiEvents/OpCodes/0x006F.md).
 const SLEEP_WAIT_UNITS: f32 = 16.0;
 
-/// A random number from 0 to [`EVENT_RAND_MAX`].
-fn event_rand() -> i32 {
-    use std::hash::{BuildHasher, Hasher};
-    let hasher = std::collections::hash_map::RandomState::new().build_hasher();
-    hasher.finish() as i32 & EVENT_RAND_MAX
+/// The event random number source. It is seeded from the host's hash
+/// randomness unless [`EventVm::seed_random`] replaces the seed.
+struct EventRandom(u64);
+
+impl Default for EventRandom {
+    fn default() -> Self {
+        use std::hash::{BuildHasher, Hasher};
+        let hasher = std::collections::hash_map::RandomState::new().build_hasher();
+        Self(hasher.finish())
+    }
+}
+
+impl EventRandom {
+    /// A SplitMix64 step, cut to 0..=[`EVENT_RAND_MAX`].
+    fn draw(&mut self) -> i32 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut mixed = self.0;
+        mixed = (mixed ^ (mixed >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        mixed = (mixed ^ (mixed >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        (mixed ^ (mixed >> 31)) as i32 & EVENT_RAND_MAX
+    }
 }
 
 impl EventVm {
@@ -3251,14 +3273,17 @@ impl EventVm {
                 // operand, truncated toward zero; the sine is negated.
                 OP_SIN => self.store_trig(|angle| -angle.sin()),
                 OP_COS => self.store_trig(f64::cos),
-                OP_RAND => self.store_unary(event_rand(), 3),
+                OP_RAND => {
+                    let value = self.draw_random();
+                    self.store_unary(value, 3);
+                }
                 // Operand 3 is the highest result.
                 OP_RAND_BELOW => {
                     let count = self.getworkofs(3, 0).wrapping_add(1);
                     let value = if count == 0 {
                         0
                     } else {
-                        event_rand().wrapping_rem(count)
+                        self.draw_random().wrapping_rem(count)
                     };
                     self.store_unary(value, 5);
                 }
@@ -3379,8 +3404,10 @@ impl EventVm {
                     0 => {
                         self.arm_pending_tag(PendingTag::SendXzy {
                             x: self.getworkofs(2, 0) as f32 * XZY_COORD_SCALE,
-                            y: self.getworkofs(4, 0) as f32 * XZY_COORD_SCALE,
-                            z: self.getworkofs(6, 0) as f32 * XZY_COORD_SCALE,
+                            // Wire order: the height is operand word 6 and z is
+                            // word 4, as in `position_operands`.
+                            y: self.getworkofs(6, 0) as f32 * XZY_COORD_SCALE,
+                            z: self.getworkofs(4, 0) as f32 * XZY_COORD_SCALE,
                             dir: heading_wire_byte(self.getworkofs(8, 0)),
                             end_para: self.work_zone(1) as u32,
                         });
@@ -3696,12 +3723,13 @@ impl EventVm {
                 }
                 // XiEvent WAITLOADSCHEDULER (research/XiEvents/OpCodes/0x0055.md):
                 // same hold, keyed on the actor1/key pair a 0x45 or 0x5B started.
-                // The six twins run the identical hold on their own scheduler
+                // The seven twins run the identical hold on their own scheduler
                 // DAT base, which names no file in this model: the loader that
                 // armed the hold already chose the DAT and the routine
                 // (research/XiEvents/OpCodes/0x00A0.md and kin).
                 OP_WAITLOADSCHEDULER
                 | OP_WAITLOADSCHED_TWIN_A0
+                | OP_WAITLOADSCHED_TWIN_A2
                 | OP_WAITLOADSCHED_TWIN_BC
                 | OP_WAITLOADSCHED_TWIN_C6
                 | OP_WAITLOADSCHED_TWIN_CE
@@ -4473,7 +4501,14 @@ impl EventVm {
                     self.emit_status_event_cue(status);
                     self.advance(op);
                 }
-                OP_DOOR_OPEN2 | OP_DOOR_CLOSE2 => self.advance(op),
+                OP_DOOR_OPEN2 => {
+                    self.emit_status_event_cue(STATUS_EVENT_DOOR_OPEN2);
+                    self.advance(op);
+                }
+                OP_DOOR_CLOSE2 => {
+                    self.emit_status_event_cue(STATUS_EVENT_DOOR_CLOSE2);
+                    self.advance(op);
+                }
                 // The Flags1 half of 0x90 has no tier-named meaning, so the cue
                 // carries only the hide write (research/XiEvents/OpCodes/0x0090.md).
                 OP_EVENT_HIDE_ALWAYS => {
@@ -5094,6 +5129,15 @@ impl EventVm {
     /// the scheduler/action keys are tags, not numbers.
     fn fourcc_at(&self, index: usize) -> FourCc {
         self.eventgetcode2(index).to_le_bytes()
+    }
+
+    /// Fix the sequence 0x12 and 0x13 draw, for this VM and its request tasks.
+    pub fn seed_random(&mut self, seed: u64) {
+        self.event_signals.lock().unwrap().random = EventRandom(seed);
+    }
+
+    fn draw_random(&mut self) -> i32 {
+        self.event_signals.lock().unwrap().random.draw()
     }
 
     /// The door opcodes' `StatusEvent` write, on 0x7E's Mount cue: same field,
@@ -6118,6 +6162,25 @@ mod tests {
     }
 
     #[test]
+    fn a_seeded_source_repeats_its_random_numbers() {
+        let draws = |seed| {
+            let mut data = Vec::new();
+            for slot in 0..8u8 {
+                data.extend_from_slice(&[OP_RAND_BELOW, slot, DST[1], 0x00, 0x80]);
+            }
+            data.push(OP_END);
+            let mut e = vm(data, vec![999]);
+            e.seed_random(seed);
+            assert_eq!(e.step(), StepResult::Done);
+            (0..8).map(|slot| e.work_zone(slot)).collect::<Vec<_>>()
+        };
+        let first = draws(7);
+        assert_eq!(first, draws(7));
+        assert_ne!(first, draws(8));
+        assert!(first.iter().all(|v| (0..=999).contains(v)), "{first:?}");
+    }
+
+    #[test]
     fn arc_tangent_negates_its_first_operand_and_counts_4096_to_a_half_turn() {
         for (across, along, want) in [
             (0i32, 10i32, 0i32),
@@ -6646,6 +6709,7 @@ mod tests {
     fn waitloadsched_twin_falls_through_without_a_hold() {
         for op in [
             OP_WAITLOADSCHED_TWIN_A0,
+            OP_WAITLOADSCHED_TWIN_A2,
             OP_WAITLOADSCHED_TWIN_BC,
             OP_WAITLOADSCHED_TWIN_C6,
             OP_WAITLOADSCHED_TWIN_CE,
@@ -6674,7 +6738,11 @@ mod tests {
         /// A literal server id with no References entry: it resolves to itself.
         const ACTOR: u32 = 0x010E_6032;
         let key: [u8; 4] = *b"abcd";
-        for op in [OP_WAITLOADSCHED_TWIN_A0, OP_WAITLOADSCHED_TWIN_D1] {
+        for op in [
+            OP_WAITLOADSCHED_TWIN_A0,
+            OP_WAITLOADSCHED_TWIN_A2,
+            OP_WAITLOADSCHED_TWIN_D1,
+        ] {
             let mut data = vec![op];
             data.extend(std::iter::repeat_n(0u8, 2));
             data.extend_from_slice(&ACTOR.to_le_bytes());
@@ -7390,6 +7458,41 @@ mod tests {
             StepResult::Waiting,
             "0x55 must read actor @3 and key @11"
         );
+    }
+
+    #[test]
+    fn scheduler_load_folds_a_file_of_900_into_the_top_band() {
+        let mut data = vec![OP_LOADEVENTSCHEDULER2, 0x00, 0x80];
+        data.extend_from_slice(&[0; 8]);
+        data.extend_from_slice(b"abcd");
+        data.extend_from_slice(&[0x01, 0x80, OP_END]);
+        let mut e = vm(data, vec![900, 0]);
+        e.step();
+        let cues = e.take_cues();
+        assert!(
+            matches!(cues[..], [EventCue::Scheduler { dat_id, .. }] if dat_id == 30704 + 900 + 77797),
+            "{cues:?}"
+        );
+    }
+
+    /// 0x9F starts a routine and 0xA2 waits for it in the same pass.
+    #[test]
+    fn a_9f_load_holds_the_following_a2_wait() {
+        const ACTOR: u32 = 0x010E_6032;
+        let operands = |op: u8| {
+            let mut data = vec![op];
+            data.extend_from_slice(&[0x00, 0x80]);
+            data.extend_from_slice(&ACTOR.to_le_bytes());
+            data.extend_from_slice(&ACTOR.to_le_bytes());
+            data.extend_from_slice(b"abcd");
+            data
+        };
+        let mut data = operands(OP_SCHED_TWIN_9F);
+        data.extend_from_slice(&[0x01, 0x80]);
+        data.extend(operands(OP_WAITLOADSCHED_TWIN_A2));
+        data.push(OP_END);
+        let mut e = vm(data, vec![0, 0]);
+        assert_eq!(e.step(), StepResult::Waiting);
     }
 
     /// A `OP_MESSAGE` whose ref index selects References[0] (900), then
@@ -11130,11 +11233,14 @@ mod tests {
             cues_of(OP_DOOR_CLOSE, &[], vec![]),
             door(STATUS_EVENT_DOOR_CLOSE)
         );
-        for op in [OP_DOOR_OPEN2, OP_DOOR_CLOSE2] {
-            let mut e = vm(vec![op, OP_END], vec![]);
-            assert_eq!(e.step(), StepResult::Done);
-            assert!(e.take_cues().is_empty());
-        }
+        assert_eq!(
+            cues_of(OP_DOOR_OPEN2, &[], vec![]),
+            door(STATUS_EVENT_DOOR_OPEN2)
+        );
+        assert_eq!(
+            cues_of(OP_DOOR_CLOSE2, &[], vec![]),
+            door(STATUS_EVENT_DOOR_CLOSE2)
+        );
         assert_eq!(
             cues_of(OP_STATUS_EVENT, &REF1, vec![0, 3]),
             door(STATUS_EVENT_MOTION_BASE as u8 + 3)
@@ -11415,7 +11521,7 @@ mod tests {
     /// c2s payload (coordinates times 0.001; heading through LSB's
     /// radianToRotation scale) and holds on the following case-1 poll until
     /// ack_server releases it (research/XiEvents/OpCodes/0x0047.md).
-    /// refs[1..5] hold the raw work values: x, y, z, dir (1/4096-turn units);
+    /// refs[1..5] hold the raw work values: x, z, height, dir (1/4096-turn units);
     /// each is a refs[i] operand, the index with the REFERENCE_FLAG marker
     /// byte. A quarter turn lands at 63.998 on the wire's 0..=255 scale:
     /// retail's f32 literals fall just short of exactly a quarter and the
@@ -11433,8 +11539,8 @@ mod tests {
             e.step(),
             StepResult::AwaitServerAck(PendingTag::SendXzy {
                 x: 2.048,
-                y: -0.512,
-                z: 4.096,
+                y: 4.096,
+                z: -0.512,
                 dir: 63,
                 end_para: 0,
             })
@@ -13183,6 +13289,34 @@ mod tests {
         e.dismiss_message();
         assert_eq!(e.step(), StepResult::Idle);
         assert_eq!([e.work_zone(2), e.work_zone(3)], [1, 1]);
+    }
+
+    /// On an NPC block 0x7F00 to 0x7F03 read that NPC, not the player.
+    #[test]
+    fn entity_position_operands_read_the_npc_blocks_own_actor() {
+        use crate::vm::scene::EventPosition;
+        let dat = std::sync::Arc::new(ffxi_dat::event_dat::EventDat {
+            blocks: vec![block(vec![OP_END], vec![])],
+        });
+        let player = EventPosition {
+            x: 1,
+            y: 2,
+            z: 3,
+            heading: 4,
+        };
+        let npc = EventPosition {
+            x: 5,
+            y: 6,
+            z: 7,
+            heading: 8,
+        };
+        let mut e = vm(vec![OP_END], vec![]);
+        e.attach_scene(dat, NPC, player);
+        assert_eq!(e.operand_value(0x7F00, &[]), 0, "position unknown");
+        e.set_entity_positions(&std::collections::HashMap::from([(NPC, npc)]));
+        let read = |base: u32| [0, 1, 2, 3, 4].map(|i| e.operand_value(base + i, &[]));
+        assert_eq!(read(0x7F00), [5, 6, 7, 8, 0]);
+        assert_eq!(read(0x7F80), [1, 2, 3, 4, 0]);
     }
 
     /// 0x7F07 reads the event entity's race. On the zone player block that

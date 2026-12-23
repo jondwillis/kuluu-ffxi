@@ -1626,23 +1626,28 @@ impl EventVm {
             })
     }
 
-    /// The entity/player position accessor a `getworkofs` value selects, when a
-    /// scene is attached: the entity-position base on the zone block and the
-    /// player-position base anywhere read x, y, z, heading of the tracked
-    /// player position (research/XiEvents/Event VM Functions.md).
+    /// The position a `getworkofs` value selects when a scene is attached: x,
+    /// y, z and heading. The entity-position base reads the task's own actor,
+    /// which on the zone block is the player, and the player-position base
+    /// reads the player. The other fields of each base are not modelled
+    /// (reference reader 0x100af4c0,
+    /// docs/event-vm-work-actor-fields-implement-b978-w36-20261223.json).
     pub(super) fn scene_operand(&self, operand: u32) -> Option<i32> {
         let scene = self.scene.as_ref()?;
-        let index = if scene.actor == ZONE_PLAYER_ACTOR
-            && (ENTITY_POSITION_BASE..ENTITY_POSITION_BASE + 4).contains(&operand)
-        {
-            operand - ENTITY_POSITION_BASE
-        } else if (PLAYER_POSITION_BASE..PLAYER_POSITION_BASE + 4).contains(&operand) {
-            operand - PLAYER_POSITION_BASE
+        let fields = |base: u32| (base..base + 4).contains(&operand).then(|| operand - base);
+        let (index, position) = if let Some(index) = fields(ENTITY_POSITION_BASE) {
+            let position = if scene.actor == ZONE_PLAYER_ACTOR {
+                self.shared_player_position()
+            } else {
+                let scripted = self.actor_state.lock().unwrap().movement.position;
+                scripted.or_else(|| self.entity_positions.get(&scene.actor).copied())
+            };
+            (index, position)
         } else {
-            return None;
+            (fields(PLAYER_POSITION_BASE)?, self.shared_player_position())
         };
-        let player = self.shared_player_position()?;
-        Some([player.x, player.y, player.z, player.heading][index as usize])
+        let position = position?;
+        Some([position.x, position.y, position.z, position.heading][index as usize])
     }
 
     pub(super) fn scene_opcode(&mut self, op: u8) -> Option<StepResult> {
