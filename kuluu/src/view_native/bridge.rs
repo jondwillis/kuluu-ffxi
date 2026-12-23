@@ -131,6 +131,7 @@ fn translate_frame(
             // a default Position would snap the walker to 0,0,0.
             if guard.char_id.is_some_and(|cid| upserts.contains(&cid)) {
                 delta.self_pos = guard.self_position().map(position_to_wire);
+                delta.self_drawn_pos = guard.self_drawn_pos.map(position_to_wire);
             }
             delta.entities_removed.extend(removals);
             (TranslatedFrame::Delta(delta), entity_count)
