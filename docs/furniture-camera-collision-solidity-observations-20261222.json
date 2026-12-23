@@ -1,0 +1,30 @@
+{
+ "bead": "kuluu-next-vxne.24.2",
+ "actor": "implement-b978-w36",
+ "date": "2026-12-22",
+ "game": "30261102_0",
+ "server": "private local slot (lazy), Southern San d'Oria Mog House 1F, Surveyfour",
+ "method": "Reference camera eye from FFXI_MOTIONLOG, third person 3.0 behind a player at (0,1.17) facing north, arrow-key yaw sweep, /furcc on and off. Furnishings staged in char_inventory location 1 extdata.",
+ "runs": [
+  {
+   "sweep": "on_a/off_a",
+   "items": "armoire 61 (flags 2) at cell (10,10); elshimo palm 99 (flags 4) at cell (4,11)",
+   "result": "on: pull-in at azimuth -38..-81 (armoire, down to 0.67); none toward the palm. off: 3.0 at every yaw."
+  },
+  {
+   "sweep": "on_b/off_b",
+   "items": "model synergy furnace II 3741 (flags 4) at cell (10,10); armoire 61 at cell (4,11)",
+   "result": "on: pull-ins toward both, -58..-77 (furnace, to 0.95) and -152..-167 (armoire, to 1.50). off: 3.0 at every yaw."
+  },
+  {
+   "sweep": "on_c/off_c/on_c2",
+   "items": "orchestrion 426 (flags 0) at cell (10,10); birch tree 3717 (flags 0) at cell (8,10); 6 to 7 degree yaw steps",
+   "result": "on: narrow pull-ins at -93 (2.40, orchestrion) and -117 (2.81, birch tree). off: 3.0 at every yaw."
+  }
+ ],
+ "rule": "/furcc collides the camera with every placed furnishing by its own mesh. The furnishing table flags byte does not decide it: the table bits separate beds and large items (0), surfaces (2), small items placeable on surfaces (4) and pots (12).",
+ "correction": "Birch tree and orchestrion were recorded as non-solid (docs/moghouse-orchestrion-furcc-paired-observations-20261201.json). Those items stood 2 to 5 yalms from the player with thin geometry; placed in the camera's path they pull it in.",
+ "evidence": [
+  "artifacts/implement-b978-w36/furcc"
+ ]
+}
