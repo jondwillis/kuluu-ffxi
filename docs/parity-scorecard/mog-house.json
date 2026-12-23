@@ -617,42 +617,38 @@
   {
    "family": "mog-house",
    "scenario": "Gardening: Feed Crystal list, 'Nourish the plant with this crystal?' and the fed line",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.4.1",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening'; frames artifacts/survey-8409-n/ref/c14-feed.png..c17-fed.png; Kuluu kul/c04-gard.png..c13-pot-s4.png",
+   "evidence": "artifacts/implement-1462-w58/f1_safe_kuluu.png, artifacts/implement-1462-w58/f2_list_kuluu.png, artifacts/implement-1462-w58/f3_confirm_kuluu.png, artifacts/implement-1462-w58/f4_fed_kuluu.png, artifacts/implement-1462-w58/f6_examine_kuluu.png; reference artifacts/survey-8409-n/ref/c14-feed.png, artifacts/survey-8409-n/ref/c15-crystals.png, artifacts/survey-8409-n/ref/c16-feedconfirm.png, artifacts/survey-8409-n/ref/c17-fed.png; Kuluu 22e62d518 build (frames taken before the rustfmt-only pass), game 30261102_0, --timing, shared xi-trial, Trialmk (tp13nat1206), staged Brass Flowerpot, implement-1462-w58 2026-12-22",
    "identity": "november",
-   "reason": "Reference feeds a fire crystal ('Your moogle uses the fire crystal on the plant.') and drops Feed Crystal from the menu; Kuluu opens no flowerpot.",
-   "reason_class": "needs-fix"
+   "reason": "Same safe chooser, crystal list, two Moogle lines, question with default No, fed line and pot menu without Feed Crystal. The missing plant model is its own row (kuluu-next-r0cb)."
   },
   {
    "family": "mog-house",
    "scenario": "Gardening: Examine growth stage lines (struggling, doing well, ready to be picked, dried)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.4.1",
-   "evidence": "artifacts/implement-1462-w55/gardening/; reference artifacts/survey-8409-n/ref/c07-examine.png, c18-examine-fed.png, c20-mature.png and docs/world-npc-mog-house-paired-observations-20261128.json; Kuluu bae5dd50b --timing, shared xi-trial, Surveysevn, implement-1462-w55 2026-12-22",
+   "evidence": "artifacts/implement-1462-w58/s4_examine_kuluu.png, f6_examine_kuluu.png, m2_examine_kuluu.png, d5_examine_kuluu.png, w1_examine_kuluu.png; reference artifacts/survey-8409-n/ref/c07-examine.png, c18-examine-fed.png, c20-mature.png, d15-driedmenu.png and docs/world-npc-mog-house-paired-observations-20261128.json; Kuluu 22e62d518 build (frames taken before the rustfmt-only pass), game 30261102_0, --timing, shared xi-trial, Trialmk (tp13nat1206), staged Brass Flowerpot, implement-1462-w58 2026-12-22",
    "identity": "november",
-   "reason": "The pot now opens and Examine prints the seed lines, but the stage line is always 'There are seeds in this pot, kupo.' (checked at exdata step 10) and step 10 offers no Harvest or Dry Flowers. The reference prints the stage lines (dry and withered, not doing well, doing well, ready to be picked, dried). The Kuluu pot also shows no plant model.",
-   "reason_class": "needs-fix"
+   "reason": "Stages 4, 5, 10, 11 and dried print the matching Moogle lines from the install; stage 10 has two wordings picked at random, as the reference does."
   },
   {
    "family": "mog-house",
    "scenario": "Gardening: Harvest prompt and 'Gather current plant yields?' confirm",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.4.1",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening'; frames artifacts/survey-8409-n/ref/c20-mature.png, c21-harvest.png; Kuluu kul/c04-gard.png..c13-pot-s4.png",
+   "evidence": "artifacts/implement-1462-w58/m2_examine_kuluu.png, h0_hover_kuluu.png, h1_confirm_kuluu.png, h2_no_kuluu.png; reference artifacts/survey-8409-n/ref/c20-mature.png, c21-harvest.png; Kuluu 22e62d518 build (frames taken before the rustfmt-only pass), game 30261102_0, --timing, shared xi-trial, Trialmk (tp13nat1206), staged Brass Flowerpot, implement-1462-w58 2026-12-22",
    "identity": "november",
-   "reason": "Reference offers Harvest at maturity with the empty-pot warning and Yes/No; result lines unobserved (map crash). Kuluu opens no flowerpot.",
-   "reason_class": "needs-fix"
+   "reason": "Same Harvest menu row, two Moogle lines and 'Gather current plant yields?' with default No. Only No was answered; result lines are unobserved in the reference too."
   },
   {
    "family": "mog-house",
    "scenario": "Gardening: Dry Flowers confirm, dried line and reduced pot menu",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.4.1",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening'; frames artifacts/survey-8409-n/ref/d13-dry.png..d15-driedmenu.png; Kuluu kul/c04-gard.png..c13-pot-s4.png",
+   "evidence": "artifacts/implement-1462-w58/d1_menu_kuluu.png, artifacts/implement-1462-w58/d2_confirm_kuluu.png, artifacts/implement-1462-w58/d3_dried_kuluu.png, artifacts/implement-1462-w58/d5_examine_kuluu.png; reference artifacts/survey-8409-n/ref/d13-dry.png, artifacts/survey-8409-n/ref/d14-dried.png, artifacts/survey-8409-n/ref/d15-driedmenu.png; Kuluu 22e62d518 build (frames taken before the rustfmt-only pass), game 30261102_0, --timing, shared xi-trial, Trialmk (tp13nat1206), staged Brass Flowerpot, implement-1462-w58 2026-12-22",
    "identity": "november",
-   "reason": "Reference 'Dry out this plant?' then 'Your moogle dries the plant in the brass flowerpot.' and menu Examine / Empty Pot / Exit; Kuluu opens no flowerpot.",
-   "reason_class": "needs-fix"
+   "reason": "Same two Moogle lines, 'Dry out this plant?' with default No, dried line and menu Examine / Empty Pot / Exit."
   },
   {
    "family": "mog-house",
@@ -1043,6 +1039,16 @@
    "status": "matched",
    "bead": "kuluu-next-fk50.177",
    "evidence": "artifacts/implement-1462/jobfx/sck/kuluu frames 4.96 s to 5.85 s after the pick (Kuluu 46cbe41e4, 2026-12-22, Surveysixn, own Mog House) against artifacts/implement-1462-w45/fx/fx1/sck/ref (reference 4cb22de, game 30261102_0)",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: the planted pot shows its plant model",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the plant in the pot, by growth stage; Kuluu draws the empty pot.",
+   "bead": "kuluu-next-r0cb",
+   "evidence": "artifacts/implement-1462-w58/s4_menu_kuluu.png, m2_examine_kuluu.png; reference artifacts/survey-8409-n/ref/c15-crystals.png, c20-mature.png, d15-driedmenu.png; Kuluu 22e62d518 build (frames taken before the rustfmt-only pass), game 30261102_0, --timing, shared xi-trial, Trialmk (tp13nat1206), staged Brass Flowerpot, implement-1462-w58 2026-12-22",
    "identity": "november"
   }
  ]
