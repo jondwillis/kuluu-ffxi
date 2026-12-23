@@ -316,6 +316,27 @@
   "timing_note": "ref_seconds_after_send counts from just before the GM line was sent, so the packet arrived later. Compare layers against the fog end of the same frame. Kuluu fog_range was read 0.1 to 4 s after the reference draw log, so its end runs ahead by up to that much.",
   "rule": "Fog range and colour, flare, sun glow and cloud TFACTOR alpha are each the settled value times the weather share that the fog end shows. Star alpha is min(0x80, ksta x 0x80 x share): with ksta 1.2 it stays 0x80 until the share falls below 0.83.",
   "kuluu_before": "Measured live: Kuluu's fog end follows the reference curve within about 1 s by day and at night, and the rain to clear sky frames track it (artifacts back/). Flare, cloud and star weights come from the same WeatherTransition in code (850951ceb) and were not read back in Kuluu. The star alpha alone was unclamped: ksta x 0x80 x share, so 0x9A at 22:00 and 0xAB at midnight where the reference draws 0x80.",
-  "unchecked": "The star clamp has unit tests against the DAT ksta track and no live Kuluu frame. Kuluu showed rain streaks at 34 s and 44 s of the rain to clear change where the reference frames showed none."
+  "unchecked": "The star clamp has unit tests against the DAT ksta track and no live Kuluu frame. The rain streaks seen in Kuluu at 34 s and 44 s are not a timing difference (followup_20261223.rain_end); their visibility in frames was not measured."
+ },
+ "followup_20261223": {
+  "server": "private local slot 0 (--why weather, --from trial), build 821c654bd plus temporary uncommitted alpha log lines",
+  "rain_end": {
+   "pose": "La Theine !pos -559 -80 680, about 16:30, !setweather 6 settled then !setweather 1",
+   "generators": "Streaks are ~1ra (mesh rain, life 60 frames, weather weighted, camera follow, shelter gated); mist is rai2; ~1h1..~1h5 splashes are unweighted.",
+   "result": "Both clients remove the last ~1ra and rai2 elements between 32 s and 38 s. Settled ~1ra matches: 2 elements, alpha 0x26, scale 0.3 x 2 x 1. No code change.",
+   "evidence": "artifacts/implement-1462-w89/rain_end.json"
+  },
+  "flare_cloud_alpha": {
+   "source": "temporary log lines in Kuluu (no existing probe)",
+   "result": "Flare 128 x share (31, 64, 98 at shares 0.24, 0.50, 0.76); outgoing rain cloud ~4cl 60 x share and cld2 30 x share; incoming suny cld1/cld2 68 x share (15, 34, 52). Same rule as the reference draw logs.",
+   "evidence": "artifacts/implement-1462-w89/probe-lines.txt"
+  },
+  "selbina_sun_fade": {
+   "pose": "Selbina !pos 44.5 1.04 -44.5, look-rot 138",
+   "luma": "mean gray of a 160 x 160 window at Kuluu's sun screen position, and of rows 60-180",
+   "clouds": "!setweather 2 from clear at 16:36-17:11: sun window -11 to +3, upper sky -9 to +7 over 80 s (limit 15). Row matched.",
+   "rain": "!setweather 6 at about 17:16-17:45, reference view aligned by 60 px: sun window -10 to +6 and upper sky -15 to +8, except +26 and +21 at the 5 s sample, where the reference draw log has the flare at 0x04 and Kuluu at about 0x0a to 0x13. The two sides were not captured at one instant. Row stays different.",
+   "evidence": "artifacts/implement-1462-w89/clouds, rain"
+  }
  }
 }
