@@ -68,6 +68,26 @@ impl BallistaText {
 }
 
 impl SysMesResolver {
+    /// The message an s2c 0x0C9 record asks for, with its five parameters in
+    /// both parameter arrays as s2c 0x053 fills them.
+    pub(super) fn check_ballista_lines(
+        &mut self,
+        check: &ffxi_proto::decode::BallistaCheck,
+    ) -> Vec<ChatLine> {
+        let Some(message) = check.printed_message() else {
+            return Vec::new();
+        };
+        let mut params = ffxi_dat::sysmes::SysMesParams::default();
+        for (slot, &value) in check.params.iter().enumerate() {
+            params.b_numbers[slot] = i64::from(value);
+            params.e_numbers[slot] = i64::from(value);
+        }
+        self.table()
+            .and_then(|t| t.message(message as usize, &params))
+            .map(|line| super::treasure::chat_lines(&line))
+            .unwrap_or_default()
+    }
+
     /// `None` without the install's tables, so a missing install prints
     /// nothing rather than invented words.
     pub(super) fn ballista_line(
@@ -103,6 +123,42 @@ mod tests {
             rook_pos: pos,
             distance: 25.0,
         }
+    }
+
+    #[test]
+    fn message_219_prints_once_with_the_five_counts() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut sysmes = SysMesResolver::new(Some(std::sync::Arc::new(root)));
+        let check = ffxi_proto::decode::BallistaCheck {
+            chevron_count: 12,
+            chevron_flags: 3,
+            team: 2,
+            message_no: 219,
+            params: [1, 2, 3, 4, 5],
+        };
+        let lines = sysmes.check_ballista_lines(&check);
+        assert!(lines.iter().all(|l| l.channel
+            == ChatChannel::GameMessage {
+                log_mode: Some(121)
+            }));
+        let text = lines
+            .iter()
+            .map(|l| l.text.clone())
+            .collect::<Vec<_>>()
+            .join(" ");
+        assert_eq!(text.matches("Chevrons earned").count(), 1, "{text}");
+        assert!(
+            text.contains("Gold: 1 Mythril: 2 Silver: 3 Bronze: 4 Job: 5"),
+            "{text}"
+        );
+        assert!(sysmes
+            .check_ballista_lines(&ffxi_proto::decode::BallistaCheck {
+                chevron_flags: 1,
+                ..check
+            })
+            .is_empty());
     }
 
     #[test]

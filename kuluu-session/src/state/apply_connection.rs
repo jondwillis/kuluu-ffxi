@@ -212,6 +212,7 @@ impl SessionState {
                 let recasts_cleared = self.clear_spell_recasts();
                 let effects_cleared =
                     self.clear_self_effect_receipt() | self.clear_party_status_effects();
+                let region_cleared = self.clear_region_data();
                 let changed = learned_cleared
                     || mode_receipts_cleared
                     || recasts_cleared
@@ -231,8 +232,7 @@ impl SessionState {
                     || self.mh_2f_unlocked.is_some()
                     || self.mh_guest.is_some()
                     || self.cs_mount_armed
-                    || self.conquest_world.is_some()
-                    || self.conquest_points.is_some()
+                    || region_cleared
                     || self.synthesis_result.is_some()
                     || self.roe_active_log.is_some()
                     || self.roe != Default::default()
@@ -253,8 +253,6 @@ impl SessionState {
                 self.maze_unlocks = None;
                 self.maze_tabulae.clear();
                 self.map_marker_masks = None;
-                self.conquest_world = None;
-                self.conquest_points = None;
                 self.synthesis_result = None;
                 self.cs_mount_armed = false;
                 self.event_status_released = false;
