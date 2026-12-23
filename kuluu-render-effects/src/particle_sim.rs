@@ -1,6 +1,7 @@
 mod census;
 mod child_frame;
 use child_frame::{refresh_child, AnchorState, FrameTrail, REFERENCE_TICK_FRAMES};
+mod distortion_mesh;
 pub(crate) mod draw_filter;
 mod haze;
 mod projected;
@@ -5441,9 +5442,9 @@ pub fn sync_particle_meshes(
         // `BackdropCamera`, so behind the character-select screen `frusta` is empty.
         //
         // A distortion-model element never draws its mesh as a surface. It keeps simulating so
-        // its children and timing stay intact. The reference draws a ring of this class only
-        // through a screen-space pass (kuluu_render_gfx::distortion_ring), so its triangles go there. The
-        // mesh class has no Kuluu pass yet; its Heat Wave draw logs show no draw for it at all.
+        // its children and timing stay intact. The reference draws its ring and its spell mesh
+        // only through a screen-space pass (kuluu_render_gfx::distortion_ring), so their
+        // triangles go there.
         let view = element_view(g, cam_rot, cam_pos);
         // The ring pass bypasses Bevy visibility, so a hidden owner hides its ring here. The
         // owner's InheritedVisibility is last frame's; the element's own mesh stays Hidden.
@@ -5455,11 +5456,14 @@ pub fn sync_particle_meshes(
         if let Some(rings) = rings.as_mut().filter(|_| {
             owner_shown
                 && g.def.distortion_model
-                && g.def.mesh_kind == ParticleMeshKind::RingMesh
                 && g.haze_offset.is_none()
                 && draw_filter::filter_draws(g)
         }) {
-            ring::collect(g, view, &clock, rings);
+            if g.def.mesh_kind == ParticleMeshKind::RingMesh {
+                ring::collect(g, view, &clock, rings);
+            } else if distortion_mesh::draws(g) {
+                distortion_mesh::collect(g, view, &clock, rings);
+            }
         }
         let drawable = !g.def.distortion_model
             && g.haze_offset.is_none()
@@ -6221,6 +6225,18 @@ fn element_orient(
 }
 
 fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh: &mut Mesh) {
+    rebuild_mesh_shifted(g, cam, clock, Vec2::ZERO, mesh);
+}
+
+/// [`rebuild_mesh`] with every template vertex moved by `shift` in the element's local x and y,
+/// before the element's scale and orientation. Only the distortion-model mesh shifts its mesh.
+fn rebuild_mesh_shifted(
+    g: &LiveGenerator,
+    cam: CameraView,
+    clock: &CelestialClock,
+    shift: Vec2,
+    mesh: &mut Mesh,
+) {
     let verts_per = g.template.positions.len();
     let n = g.particles.len();
     let mut positions = Vec::with_capacity(n * verts_per);
@@ -6283,8 +6299,11 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
                     }
                     None => (*tp, tpl.normals.get(i).copied()),
                 };
-                let local = Vec3::new(tp.x * draw.scale.x, tp.y * draw.scale.y, tp.z * sz)
-                    * frame.model_fit;
+                let local = Vec3::new(
+                    (tp.x + shift.x) * draw.scale.x,
+                    (tp.y + shift.y) * draw.scale.y,
+                    tp.z * sz,
+                ) * frame.model_fit;
                 let mut oriented = orient(local);
                 if let Some(footprint) = g.footprint {
                     oriented = footprint.offset(&g.entity_world, centre, oriented);

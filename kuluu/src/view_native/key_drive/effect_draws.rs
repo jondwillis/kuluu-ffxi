@@ -7,7 +7,7 @@
 //! them. Kuluu draws no mesh-class distortion copies, so that class never appears.
 
 use kuluu_render::distortion_pass::DistortionDrawLog;
-use kuluu_render::distortion_ring::RingDrawLog;
+use kuluu_render::distortion_ring::{RingDrawLog, RingElementKind};
 use kuluu_render::particle_sim::ParticleSimulator;
 
 fn text(id: [u8; 4]) -> String {
@@ -85,8 +85,8 @@ pub(super) fn response(
     })
 }
 
-/// Adds the ring elements of the last frame that queued any, with class `screen-copy-ring`, and
-/// `ring_draw_seq`, which shows whether that frame advanced.
+/// Adds the ring and distortion-mesh elements of the last frame that queued any, with class
+/// `screen-copy-ring` or `screen-copy-mesh`, and `ring_draw_seq`, which shows whether that frame advanced.
 fn with_rings(mut value: serde_json::Value, rings: Option<&RingDrawLog>) -> serde_json::Value {
     let Some(frame) = rings.and_then(RingDrawLog::snapshot) else {
         return value;
@@ -95,7 +95,10 @@ fn with_rings(mut value: serde_json::Value, rings: Option<&RingDrawLog>) -> serd
     if let Some(elements) = value["elements"].as_array_mut() {
         elements.extend(frame.elements.iter().map(|ring| {
             serde_json::json!({
-                "class": "screen-copy-ring",
+                "class": match ring.kind {
+                    RingElementKind::Ring => "screen-copy-ring",
+                    RingElementKind::Mesh => "screen-copy-mesh",
+                },
                 "vertices": ring.vertices,
                 "view_z": ring.distance,
                 "box_px": ring.box_px,
