@@ -9506,11 +9506,10 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered scheduler routine (s2c 0x038 keys lc00 and shge) plays the reference sound effects (synthetic provider)",
-   "status": "different",
-   "evidence": "docs/s2c-sched-sound-kuluu-check-implement-b978-w40-20261223.json vs docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json",
-   "reason": "shge now plays se5054 (4 of 4). lc00 still plays nothing (0 of 4; reference se21005): PC action_assets hold no sound_defs, so the face DAT generator vsng cannot play.",
+   "status": "matched",
+   "evidence": "docs/s2c-038-lc00-kuluu-check-implement-b978-w39-20261223.json vs docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json",
+   "reason": "lc00 plays se21005 on a Hume male PC 1.28 to 1.52 s after inject and se21006 on Fulchia and Rumoie (1.41 to 1.60 s); shge plays se5054 on the PC and both NPCs, as the reference does.",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.66.13"
   },
   {
