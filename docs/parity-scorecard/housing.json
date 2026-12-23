@@ -11,9 +11,9 @@
   {
    "family": "housing",
    "scenario": "Mog House 1F to 2F arrival after rotating the camera to profile",
-   "status": "different",
-   "evidence": "artifacts/implement-b978-w40/mog-ref-2f-settled.png; artifacts/implement-b978-w40/mog-kuluu-floor-arrivals.png",
-   "reason": "Reference settles behind the actor. Kuluu 06ff448f3 settled in profile in 2 of 3 arrivals (chase_yaw -1.571 with actor heading 192; behind is -6.283). Commit 3d2f3320f (kuluu-next-f302) is not in this build.",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w40/mog-ref-2f-settled.png; artifacts/implement-b978-w40/mog-kuluu-main52-1f-rotated-to-2f.png",
+   "reason": "Kuluu 0436b7f54 (kuluu-main52) against the stored reference half: in three 1F to 2F arrivals from a profile view (chase_yaw about -8.2), the camera settles behind the actor (chase_yaw -6.283, heading 192). Fade timing not scored.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-f6s0.24.13.1"
