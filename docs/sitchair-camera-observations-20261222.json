@@ -4,21 +4,90 @@
   "scope": "Reference camera while the player sits on a chair from /sitchair, read from the camera motion log.",
   "reference": {
     "profile": "baseline",
-    "window": [1280, 720],
+    "window": [
+      1280,
+      720
+    ],
     "character": "Surveyref, Hume male",
     "zone": "Southern San d'Oria",
     "method": "FFXI_MOTIONLOG with --timing"
   },
   "standing": {
-    "player": [159.5, -2.0, 159.68],
-    "eye": [155.5, -4.6398, 159.68],
-    "look": [159.5, -3.14, 159.68]
+    "player": [
+      159.5,
+      -2.0,
+      159.68
+    ],
+    "eye": [
+      155.5,
+      -4.6398,
+      159.68
+    ],
+    "look": [
+      159.5,
+      -3.14,
+      159.68
+    ]
   },
   "seated": {
     "look_y": -2.57,
     "eye": "unchanged",
-    "ease_samples_look_y": [-2.8906, -2.7504, -2.6714, -2.6271],
+    "ease_samples_look_y": [
+      -2.8906,
+      -2.7504,
+      -2.6714,
+      -2.6271
+    ],
     "ease": "Each 30 fps frame closes about 44 percent of the remaining gap."
   },
-  "note": "The vertical axis points down. The look point height above the player drops from 1.14 to 0.57 yalm."
+  "note": "The vertical axis points down. The look point height above the player drops from 1.14 to 0.57 yalm.",
+  "own_nameplate": {
+    "date": "2026-12-23",
+    "reference": {
+      "profile": "baseline",
+      "window": [
+        1280,
+        720
+      ],
+      "character": "Surveythrr, Hume male",
+      "zone": "Southern San d'Oria"
+    },
+    "observed": "The own nameplate stays drawn while seated. A remote character's nameplate does the same.",
+    "anchor_height_above_feet_yalm": {
+      "standing": 1.96,
+      "chair_0": 2.47,
+      "chair_3": 2.47,
+      "chair_5": 2.46,
+      "chair_9": 2.46
+    },
+    "method": "Plate marker row in the frames, projected with the logged eye and look points and focal 302.",
+    "frames": "artifacts/implement-b978-w38/sit2/sheet-plate-rise-ref.png, sheet-own-seated-fixed.png"
+  },
+  "camera_ratchet": {
+    "date": "2026-12-23",
+    "observed": "Each sit and stand cycle leaves the eye 0.57 yalm higher than before it. The eye stays while seated; on standing it rises with the look point. A zone change or !pos restores the default eye.",
+    "eye_y_after_cycles": [
+      -4.6398,
+      -5.2097,
+      -5.7795,
+      -6.3493
+    ]
+  },
+  "pair_numbers": {
+    "date": "2026-12-23",
+    "observed": "With key items 2826-2832 and 2834, /sitchair 1-7 and 9 seat each client on the same chair prop per number (status 64-70 and 72). Without them, 1, 0 and 99 seat on the default chair. No chat line in any case.",
+    "evidence": [
+      "artifacts/implement-b978-w38/sit2/sheet-chairs-ref-over-kuluu.png",
+      "artifacts/implement-b978-w38/sit2/sheet-fallback-0-99.png",
+      "artifacts/implement-b978-w38/sit2/sheet-chair7-fresh-camera.png"
+    ]
+  },
+  "jump": {
+    "date": "2026-12-23",
+    "observed": "A reference Galka's own view draws two hops per /jump: one at once and one 0.7 to 1.4 s later. A Kuluu observer draws one hop, at the time of the second.",
+    "evidence": [
+      "artifacts/implement-b978-w38/sit2/sheet-galka-jump-ref-own-over-kuluu-observer.png",
+      "artifacts/implement-b978-w38/sit2/sheet-galka-jump-ref-two-hops.png"
+    ]
+  }
 }

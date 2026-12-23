@@ -1979,6 +1979,7 @@ pub async fn run_event_folder_with_action_receipts(
             AgentEvent::EntityUpserted { .. }
                 | AgentEvent::EntityRemoved { .. }
                 | AgentEvent::PositionChanged { .. }
+                | AgentEvent::SelfDrawnPositionChanged { .. }
                 | AgentEvent::ForcedMove { .. }
                 | AgentEvent::SelfLookUpdated { .. }
                 | AgentEvent::EntityPatched { .. }

@@ -285,6 +285,7 @@ pub use self_chat::*;
 //       .auto_party, .away and .languages - the result row's marks and language letters.
 // v193: ViewerEvent::EntityJumped, s2c 0x11E.
 // v194: ViewerEvent::ChocoboDigStarted - the dig motion of s2c 0x02F.
+// v198: SceneSnapshot.self_drawn_pos and SceneDelta.self_drawn_pos - the event's drawn player pose.
 // v199: SceneSnapshot.concierge_listing - the s2c 0x048 linkshell list; DialogState.concierge_list.
 pub const PROTOCOL_VERSION: u32 = 199;
 
@@ -1728,6 +1729,10 @@ pub struct SceneSnapshot {
     pub char_name: Option<String>,
     pub zone_id: Option<u16>,
     pub self_pos: Position,
+    /// Where a running event draws the player. The player's own position in
+    /// [`Self::self_pos`] stays where the event began.
+    #[serde(default)]
+    pub self_drawn_pos: Option<Position>,
     pub entities: Vec<Entity>,
     pub party: Vec<PartyMember>,
 
@@ -2715,6 +2720,11 @@ impl SceneSnapshot {
 }
 
 impl SceneSnapshot {
+    /// Where the player is drawn: the running event's pose, else its own position.
+    pub fn drawn_self_pos(&self) -> Position {
+        self.self_drawn_pos.unwrap_or(self.self_pos)
+    }
+
     /// The scene wind pair in force: the running event's override, else
     /// [`EventWind::REST`].
     pub fn scene_wind(&self) -> EventWind {
@@ -4327,6 +4337,10 @@ pub struct SceneDelta {
     pub stage: Option<Stage>,
     pub zone_id: Option<u16>,
     pub self_pos: Option<Position>,
+    /// Valid only with [`Self::self_pos`], which it accompanies. `None` then
+    /// ends the event's drawn pose.
+    #[serde(default)]
+    pub self_drawn_pos: Option<Position>,
     pub entities_upserted: Vec<Entity>,
     pub entities_removed: Vec<u32>,
     pub party_upserted: Vec<PartyMember>,
@@ -5513,6 +5527,7 @@ mod tests {
                 speed: 25,
                 speed_base: 25,
             },
+            self_drawn_pos: None,
             entities: vec![Entity {
                 id: 0x1701234,
                 act_index: 7,
@@ -6435,6 +6450,7 @@ mod tests {
             "char_name",
             "zone_id",
             "self_pos",
+            "self_drawn_pos",
             "entities",
             "party",
             "zone_generation",
@@ -6714,7 +6730,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

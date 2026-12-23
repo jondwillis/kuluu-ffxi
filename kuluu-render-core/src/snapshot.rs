@@ -739,6 +739,7 @@ pub fn apply_delta(snap: &mut SceneSnapshot, delta: &SceneDelta) {
     }
     if let Some(pos) = delta.self_pos {
         snap.self_pos = pos;
+        snap.self_drawn_pos = delta.self_drawn_pos;
     }
 
     upsert_entities(&mut snap.entities, &delta.entities_upserted);

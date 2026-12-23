@@ -15,6 +15,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         sub_area: s.sub_area,
         voyage: s.voyage,
         self_pos,
+        self_drawn_pos: s.self_drawn_pos.map(position_to_wire),
         entities: s.entities.iter().map(|e| entity_to_wire_in(s, e)).collect(),
         party: s.party.iter().map(party_to_wire).collect(),
         zone_generation: s.zone_generation,

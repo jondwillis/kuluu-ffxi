@@ -101,7 +101,7 @@
    "words": [
     "/sitchair"
    ],
-   "observed": "Standing: sends 0x113 with u32 0 and u32 chair number; status becomes 63 about 0.7 s later. The camera pulls back, a chair fades in and the character sits within about 2.2 s; the nameplate is hidden while seated. The chair number is the argument; bare, 'zzz' and 99 send 0. Seated: any form sends 0x113 with u32 0 and the argument's chair number again, the character stands up (rising at about 2 s, chair gone by about 3 s, nameplate back at about 3.6 s), and 3.7 to 4.1 s after the line the client sends 0x113 with u32 2 and chair 0; status then returns to 0. One of eight seated trials sent the mode 2 packet twice (0.8 s and 4.5 s after the line). No line in any case.",
+   "observed": "Standing: sends 0x113 with u32 0 and u32 chair number; status becomes 63 about 0.7 s later. The camera pulls back, a chair fades in and the character sits within about 2.2 s; the nameplate is hidden while seated (superseded 2026-12-23: the plate stays drawn, 0.5 yalm above its standing height; docs/sitchair-camera-observations-20261222.json own_nameplate). The chair number is the argument; bare, 'zzz' and 99 send 0. Seated: any form sends 0x113 with u32 0 and the argument's chair number again, the character stands up (rising at about 2 s, chair gone by about 3 s, nameplate back at about 3.6 s), and 3.7 to 4.1 s after the line the client sends 0x113 with u32 2 and chair 0; status then returns to 0. One of eight seated trials sent the mode 2 packet twice (0.8 s and 4.5 s after the line). No line in any case.",
    "unobserved": "Chairs 1 to 10 with their key items (chairs 1 and 2 were sent but the server showed the same chair); moving while seated; other characters' view."
   }
  ],

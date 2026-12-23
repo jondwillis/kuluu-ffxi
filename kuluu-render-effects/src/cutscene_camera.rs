@@ -929,7 +929,7 @@ pub fn advance_cutscene_camera_task(
     let self_attach = state.as_deref().map(|state| {
         crate::scheduler_runtime::self_attach_transform(
             placement.as_deref(),
-            &state.snapshot.self_pos,
+            &state.snapshot.drawn_self_pos(),
         )
     });
     let live = tasks.live_attach_matrix(&q_attach, &q_self, self_attach, &q_children, &q_render);

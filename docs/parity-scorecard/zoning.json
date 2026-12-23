@@ -11,11 +11,11 @@
   {
    "family": "zoning",
    "scenario": "Ferry arrival: docking lines and automatic zone to the port",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.133",
-   "evidence": "Paired check 2026-12-21 implement-846d-w41 (local LSB server --why transport, natural clock, baseline): scheduled Mhaura-to-Selbina arrival frames build/implement-846d-w41/arr/arr_d_{ref,kuluu}.png, arr_i_{ref,kuluu}.png and build/implement-846d-w41/kul.log (07:34:57-07:35:02Z); direct !zone 220 arrival frames build/implement-846d-w41/direct2/d00..d02_{ref,kuluu}.png and chat dumps direct2_{ref,kul}_state.json; traced Kuluu run build/implement-846d-w41/kul2.log (07:54:09-07:54:12Z); docker logs xi-local-map-1 07:35:00.075-07:35:00.682 and 07:54:12.316-12.326; reference pin 4cb22de baseline. Earlier: docs/trial-goldens/ferry-docking-line-count-by-route-implement-6da8-w20-20261211.json",
+   "evidence": "docs/ferry-arrival-docking-and-cabin-paired-implement-b978-w40-20261223.json",
    "reason_class": "undecided",
-   "reason": "Re-checked 2026-12-21 (implement-846d-w41, then implement-3471-w210). The docking line shows once in both clients on the direct route; the automatic zone matches on both routes. On the scheduled route Kuluu once opened event 255 twice. w210 measured the reference end of event 255 at 2.65-2.75 s from 0x032 (fdo2 0x55 hold, 60 frames at 30 fps); Kuluu ends at about 2.63 s, within the 0.13 s event tolerance. The repeat comes from LSB DisembarkAll re-sending startEvent(255) every 400 ms to a character unlocked by EVENT_END but still queued to change zone, which either client can hit. Undecided until kuluu-next-yxn4.133 counts repeats per client over repeated arrivals.",
+   "reason": "7 scheduled arrivals: 10 docking events and 3 duplicate arrivals in each client.",
    "identity": "november"
   },
   {

@@ -11,9 +11,8 @@
 //!
 //! A list follows the table's row order, not the quest ids, and drops a
 //! title's leading `+` (docs/quest-journal-paired-observations-20261221.json).
-//! Not modelled: the Coalition region, whose ports and titles are decoded but
-//! not listed. Not observed: what a quest without a table row shows (it is
-//! left out here).
+//! The Coalition region lists the assignment table the same way. Not
+//! observed: what a quest without a table row shows (it is left out here).
 
 use bevy::prelude::*;
 use ffxi_dat::journal_metadata::{quest_area_file_id, MissionMetadataRow, MissionMetadataTable};
@@ -289,7 +288,7 @@ mod tests {
         assert!(!log_ready(&log));
         log.completed[9] = Some(bits(&[]));
         log.current[10] = None;
-        assert!(log_ready(&log), "Coalition is not waited for");
+        assert!(!log_ready(&log), "Coalition is waited for");
     }
 
     #[test]

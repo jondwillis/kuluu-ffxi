@@ -76,7 +76,7 @@ fn snap_entities_to_mzb_floor_system(
     >,
 ) {
     if collision_geom.tri_count() == 0 {
-        let wire_self_y = kuluu_render::ffxi_to_bevy(scene.snapshot.self_pos.pos).y;
+        let wire_self_y = kuluu_render::ffxi_to_bevy(scene.snapshot.drawn_self_pos().pos).y;
         for (_entity, _world, mut t, is_self) in &mut q {
             if is_self && ground_snap_needed(t.translation.y, wire_self_y) {
                 t.translation.y = wire_self_y;

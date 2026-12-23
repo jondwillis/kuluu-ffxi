@@ -8,7 +8,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::image::{Image, ImageSampler};
 use bevy::light::{NotShadowCaster, NotShadowReceiver};
 use bevy::prelude::*;
-use kuluu_snapshot::EntityKind;
+use kuluu_snapshot::{EntityKind, SceneSnapshot};
 
 use crate::camera::{plate_anchor, CameraMode, OperatorCamera};
 use kuluu_render_actors::scene::{NameplateLocator, Target};
@@ -493,6 +493,36 @@ impl Plugin for NameplateBillboardPlugin {
     }
 }
 
+/// How far a character seated on a chair carries its name above the standing
+/// anchor. The reference raises the plate by this for chairs 0, 1, 3, 5 and 9
+/// (docs/sitchair-camera-observations-20261222.json; a Hume male).
+const CHAIR_PLATE_RISE: f32 = 0.5;
+
+/// Each entity's animation byte. The local character's own status byte decides
+/// for it.
+fn seated_status(snapshot: &SceneSnapshot) -> std::collections::HashMap<u32, u8> {
+    snapshot
+        .entities
+        .iter()
+        .map(|entity| {
+            let status = if Some(entity.id) == snapshot.self_char_id {
+                snapshot.self_server_status
+            } else {
+                entity.animation
+            };
+            (entity.id, status)
+        })
+        .collect()
+}
+
+fn seated_anchor(anchor: Vec3, animation: u8) -> Vec3 {
+    if ffxi_proto::decode::animation::chair_index(animation).is_some() {
+        anchor + Vec3::Y * CHAIR_PLATE_RISE
+    } else {
+        anchor
+    }
+}
+
 /// Drives every nameplate billboard each frame. Plate existence is owned
 /// here, not by sync_entities_system: every frame, any table record with a
 /// name whose model exists (a position) but which has no billboard gets one,
@@ -630,6 +660,7 @@ pub fn update_nameplate_billboards_system(
     // under Invisible, a character the running event withholds.
     let mut visibility_withheld = std::collections::HashSet::new();
     let mut event_colours = std::collections::HashMap::new();
+    let seated = seated_status(&state.snapshot);
     for (t, w, locator, visual, mounted, sequence, visibility, event_fields) in &world_q {
         if let Some(fields) = event_fields {
             event_colours.insert(w.id, fields.name_colour);
@@ -644,7 +675,10 @@ pub fn update_nameplate_billboards_system(
                 anchor = ?anchor, below_root = placement.translation.y - anchor.y,
                 "plate anchored at its reference point");
         }
-        pos_by_id.insert(w.id, anchor);
+        pos_by_id.insert(
+            w.id,
+            anchor.map(|anchor| seated_anchor(anchor, seated.get(&w.id).copied().unwrap_or(0))),
+        );
         if sequence.is_some_and(|sequence| !sequence.phase.draws_nameplate()) {
             sequence_ended.insert(w.id);
         }
@@ -725,9 +759,6 @@ pub fn update_nameplate_billboards_system(
         .as_ref()
         .and_then(|dialog| dialog.mog_house_menu_level())
         .is_some_and(|level| level.is_layout_view());
-    // The reference draws no own name while the player sits on a chair.
-    let on_chair =
-        ffxi_proto::decode::animation::chair_index(state.snapshot.self_server_status).is_some();
     for (ui_entity, mut np, mut aspect, mut transform, mut vis, mat) in &mut billboards {
         total += 1;
         if !names_shown {
@@ -743,9 +774,7 @@ pub fn update_nameplate_billboards_system(
                     arrival.withholds_others()
                 }
             });
-        if self_plate_hidden(is_self, *camera_mode)
-            || (is_self && (layout_view || on_chair))
-            || arrival_withheld
+        if self_plate_hidden(is_self, *camera_mode) || (is_self && layout_view) || arrival_withheld
         {
             hide_self += 1;
             *vis = Visibility::Hidden;
@@ -2129,6 +2158,17 @@ mod icon_raster_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_plate_rises_only_over_a_chair() {
+        let anchor = Vec3::new(1.0, 2.0, 3.0);
+        let chair = ffxi_proto::decode::animation::SITCHAIR_FIRST;
+        assert_eq!(
+            seated_anchor(anchor, chair),
+            anchor + Vec3::Y * CHAIR_PLATE_RISE
+        );
+        assert_eq!(seated_anchor(anchor, 0), anchor);
+    }
 
     fn keyed_entity(status: u8, hp_pct: Option<u8>) -> kuluu_snapshot::Entity {
         kuluu_snapshot::Entity {
