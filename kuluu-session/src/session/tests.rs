@@ -11347,6 +11347,20 @@ fn an_ability_without_a_name_prints_empty_text() {
     assert_eq!(super::ability_display_name(None, 1), "");
 }
 
+/// The install names ability 1 "."; it reads as empty text.
+#[test]
+fn an_install_ability_named_with_a_period_reads_as_empty_text() {
+    use ffxi_dat::command_text::{CommandOrdinal, OriginalCommandTextTable};
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let text = OriginalCommandTextTable::open(&root).expect("command text");
+    assert_eq!(text.entry(CommandOrdinal(513)).map(|e| e.name), Some("."));
+    let install = super::install_ability_names(&root);
+    assert_eq!(super::ability_display_name(install.as_ref(), 1), "");
+}
+
 /// Spell finish category of a 0x028 action packet (cast completes).
 const SPELL_FINISH_CATEGORY: u8 = 4;
 
