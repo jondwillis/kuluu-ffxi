@@ -1818,7 +1818,7 @@ pub fn load_pc_with_sub_model(
             weapon_mesh_slots.assign([main_weapon, sub_weapon, None]);
             weapon_mesh_slots
         },
-        swing_order: Default::default(),
+        swing_order: swing_dat_order(&battle_dirs),
         server_search: ServerSearch::new(
             &ResourceDir::from_bytes(skel_bytes),
             &motion_dirs.iter().collect::<Vec<_>>(),
@@ -10368,6 +10368,37 @@ mod pose_resolution_tests {
             loaded.motion_admission(),
             Err(MotionAdmissionError::UnsupportedResource { resource: 0, .. })
         ));
+    }
+
+    /// The Hume male katana block lists `ati5` before `ati4`, so an actor with no previous swing
+    /// swings `ati5` first.
+    #[test]
+    fn a_weapon_block_that_lists_ati5_first_swings_ati5_first() {
+        use crate::melee_swing::{swing_routine_for, Swing, SwingModel};
+        const HUME_M_KATANA_BLOCK: u32 = 40822;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let dir = ResourceDir::from_bytes(read_dat(&root, HUME_M_KATANA_BLOCK).expect("block"));
+        let order = swing_dat_order([&dir]);
+        assert_eq!(&*order, &[DatId(*b"ati5"), DatId(*b"ati4")]);
+        for seed in 0..8 {
+            let pick = swing_routine_for(
+                Swing {
+                    animation: ffxi_proto::melee::AttackAnimation::RightAttack,
+                    travel: ffxi_actor::actor_state::Direction::None,
+                    sector: 0,
+                    seed,
+                    last_swing: None,
+                },
+                SwingModel {
+                    routines: None,
+                    dat_order: &order,
+                },
+                &|name| order.contains(&DatId(name)),
+            );
+            assert_eq!(pick.routine, *b"ati5");
+        }
     }
 
     fn load_hume_m() -> Option<LoadedActor> {
