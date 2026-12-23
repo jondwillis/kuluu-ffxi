@@ -22,7 +22,7 @@ pub const SLOT_HEAD: usize = 0;
 pub const SLOT_FRAME: usize = 1;
 pub const SLOT_COUNT: usize = 14;
 /// Attachment slots, from the first after the frame to the last grid cell.
-pub const ATTACHMENT_COUNT: usize = 12;
+pub const ATTACHMENT_COUNT: usize = ffxi_proto::automaton::ATTACHMENT_SLOTS;
 pub const GRID_COLUMNS: usize = 4;
 /// Rows the list pane shows at once.
 pub const LIST_ROWS: usize = 10;
@@ -187,7 +187,9 @@ pub fn list_rows(
             .collect();
     }
     let mut rows = Vec::new();
-    if slot_family(slot) == SlotFamily::Attachment {
+    // The Element filter lives on through the slot list, but only attachments carry it.
+    let attachment = slot_family(slot) == SlotFamily::Attachment;
+    if attachment {
         rows.push(ListRow::Filter);
         rows.push(ListRow::RemoveAll);
     }
@@ -196,8 +198,10 @@ pub fn list_rows(
             .of_slot(slot)
             .filter(unlocked)
             .filter(|entry| {
-                filter
-                    .is_none_or(|element| entry.elements.get(element).is_some_and(|&cost| cost > 0))
+                !attachment
+                    || filter.is_none_or(|element| {
+                        entry.elements.get(element).is_some_and(|&cost| cost > 0)
+                    })
             })
             .map(|entry| ListRow::Item(entry.id)),
     );
@@ -534,6 +538,11 @@ mod tests {
         assert_eq!(
             list_rows(&catalog, &automaton, 2, true, Some(1)),
             vec![ListRow::Filter, ListRow::RemoveAll]
+        );
+        assert_eq!(
+            list_rows(&catalog, &automaton, SLOT_HEAD, true, Some(1)),
+            vec![ListRow::Item(0x2001), ListRow::Item(0x2002)],
+            "an attachment filter leaves the head list whole"
         );
     }
 

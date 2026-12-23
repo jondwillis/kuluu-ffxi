@@ -127,7 +127,7 @@ fn focused_sender<'a>(d: &'a DeliveryBoxState, screen: &DeliveryScreenState) -> 
 }
 
 /// The gil amount is the same control, title and help as the auction's Price Set.
-const PRICE_SET_HELP: (&str, &str) = ("Price Set", "Specify the price.");
+const PRICE_SET_HELP: (&str, &str) = ("Price Set", crate::hud::auction::HELP_PRICE_SET);
 
 const SEND_HELP: (&str, &str) = (
     "Deliveries",

@@ -418,7 +418,7 @@ impl ListFocus {
 /// A region's zone list, open over the area list.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ZoneListFocus {
-    /// The region's index in [`SearchAreas::regions`].
+    /// The region's index in the Search area table's `regions` (`hud::player_search::SearchAreas`).
     pub region: usize,
     pub list: ListFocus,
 }
