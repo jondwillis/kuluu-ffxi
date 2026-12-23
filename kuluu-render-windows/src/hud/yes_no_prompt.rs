@@ -8,6 +8,7 @@
 use bevy::prelude::*;
 
 use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::menu_cell_art;
 use crate::hud::menu_list::{self, MenuList, MenuListRow, WrappedQuestion};
 use crate::hud::style::{self, space};
 use kuluu_render_core::components::InGameEntity;
@@ -19,6 +20,11 @@ const WINDOW_WIDTH_PX: f32 = 250.0;
 /// Height above the window bottom over the full-screen log, as a share of the
 /// window height.
 const OVER_LOG_BOTTOM: Val = Val::Percent(26.0);
+
+/// Above the full-screen log, which draws with a global order, and below the
+/// side pointer, which hangs inside this window.
+const PROMPT_Z: i32 = style::WINDOW_Z + 1;
+const _: () = assert!(PROMPT_Z < menu_cell_art::POINTER_Z);
 
 /// The question on show and the highlighted choice (0 = Yes, 1 = No).
 /// `None` hides the window. The owner of the prompt sets and clears it.
@@ -43,8 +49,7 @@ fn spawn_yes_no_prompt(mut commands: Commands) {
             fill,
             border,
             WrappedQuestion,
-            // Above the full-screen log, which draws with a global order.
-            GlobalZIndex(style::WINDOW_Z + 1),
+            GlobalZIndex(PROMPT_Z),
         ))
         .with_children(|window| menu_list::spawn_slots(window, 2, |_, _| {}));
 }
