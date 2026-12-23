@@ -279,6 +279,9 @@ pub struct DynamicMenu {
     pub rows: Vec<DynamicMenuRow>,
     pub(crate) root: RootMenuModel,
     pub(crate) provider: Option<MenuProjection>,
+    /// The route root list a page keeps drawn under it
+    /// ([`super::menu_navigation::MenuPresentation::retain_route_root`]).
+    pub(crate) provider_parent: Option<MenuProjection>,
     pub(crate) provider_roots: std::collections::BTreeMap<MenuRoute, MenuProjectionKey>,
     pub(crate) provider_owners: std::collections::BTreeMap<MenuRoute, MenuProviderId>,
     /// The Key Items window plugin draws the key-item lists, so the general
@@ -316,9 +319,10 @@ impl DynamicMenu {
         let MenuKind::Provided { route, page } = kind else {
             return None;
         };
-        self.provider
-            .as_ref()
-            .filter(|projection| projection.key.route == route && projection.key.page == page)
+        [&self.provider, &self.provider_parent]
+            .into_iter()
+            .flatten()
+            .find(|projection| projection.key.route == route && projection.key.page == page)
     }
 
     /// The page a Config category row opens. `None` without the page
@@ -2021,6 +2025,27 @@ fn retained_progression_status(stack: &MenuStack) -> Option<PaneView> {
     })
 }
 
+/// A provider page that keeps its route's root list draws that list in place
+/// of Commands, with the cursor on the row that was opened.
+fn retained_route_root(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneView> {
+    let parent = dynamic.provider_parent.as_ref()?;
+    let kind = MenuKind::Provided {
+        route: parent.key.route,
+        page: parent.key.page,
+    };
+    dynamic.provider_projection(stack.current()?.kind)?;
+    stack
+        .levels
+        .iter()
+        .rev()
+        .skip(1)
+        .find(|level| level.kind == kind)
+        .map(|level| PaneView {
+            kind: level.kind,
+            cursor: level.cursor,
+        })
+}
+
 /// The retained backdrop never receives input intended for its child.
 fn read_only_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneView> {
     retained_currency_status(stack)
@@ -2029,6 +2054,7 @@ fn read_only_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneVi
         .or_else(|| retained_config_categories(stack))
         .or_else(|| retained_equip_set_list(stack))
         .or_else(|| retained_macro_book_list(stack))
+        .or_else(|| retained_route_root(stack, dynamic))
         .or_else(|| retained_root_backdrop(stack, dynamic))
 }
 
@@ -2838,6 +2864,7 @@ mod tests {
                         retain_root_backdrop,
                         counter: None,
                         underlined_row: None,
+                        retain_route_root: false,
                     },
                 },
             )
@@ -2953,6 +2980,35 @@ mod tests {
                 assert_eq!(main_menu_display(&mut app), Display::None);
             }
         }
+    }
+
+    #[test]
+    fn a_page_keeps_its_route_root_list_on_the_opened_row() {
+        let mut app = root_menu_app(0);
+        let root = install_feature_owned_projection(&mut app, true);
+        let MenuKind::Provided { route, .. } = root else {
+            panic!("provider root");
+        };
+        let mut dynamic = app.world().resource::<DynamicMenu>().clone();
+        let parent = dynamic.provider.clone().unwrap();
+        let mut page = parent.clone();
+        page.key.page = super::super::menu_navigation::MenuPageId(1);
+        let child = MenuKind::Provided {
+            route,
+            page: page.key.page,
+        };
+        dynamic.provider = Some(page);
+        let mut stack = MenuStack::root();
+        stack.push(root);
+        stack.current_mut().unwrap().cursor = 3;
+        stack.push(child);
+
+        let without = read_only_backdrop(&stack, &dynamic).unwrap();
+        assert_eq!(without.kind, MenuKind::Root);
+        dynamic.provider_parent = Some(parent);
+        let with = read_only_backdrop(&stack, &dynamic).unwrap();
+        assert_eq!((with.kind, with.cursor), (root, 3));
+        assert!(dynamic.provider_projection(with.kind).is_some());
     }
 
     #[test]

@@ -132,6 +132,7 @@ fn page(
             retain_root_backdrop: false,
             counter,
             underlined_row: None,
+            retain_route_root: false,
         },
     }
 }

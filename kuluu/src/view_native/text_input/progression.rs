@@ -359,6 +359,7 @@ fn list_page(
             retain_root_backdrop,
             counter: None,
             underlined_row: None,
+            retain_route_root: false,
         },
         ..page(title, rows)
     }
@@ -434,6 +435,7 @@ fn merit_pages(snap: &SceneSnapshot) -> Vec<(MenuPageId, MenuPageContent)> {
     let mode = MenuPageContent {
         presentation: MenuPresentation {
             underlined_row: Some(MenuRowId(if limit_mode { 301 } else { 300 })),
+            retain_route_root: false,
             ..default()
         },
         ..page(
