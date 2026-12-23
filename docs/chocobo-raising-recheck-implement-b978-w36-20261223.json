@@ -1,0 +1,24 @@
+{
+ "title": "Chocobo raising event 823 and 826 re-check, paired on current main",
+ "actor": "implement-b978-w36",
+ "date": "2026-12-23",
+ "beads": ["kuluu-next-f6s0.27.7.6", "kuluu-next-f6s0.27.7.7", "kuluu-next-f6s0.27.7.14", "kuluu-next-f6s0.27.7.15"],
+ "identity": {
+  "host": "MacBook",
+  "server": "ephemeral local server slot 0 (synthetic_provider.py local, --why db)",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, launcher baseline profile 1280x720, Surveythrr (charid 13)",
+  "kuluu": "main 0af9be05e (build/implement-b978/bin/kuluu-main55), baseline menu profile, minimal-ui, hidden window, Surveythrn (charid 14)"
+ },
+ "fixture": "Egg traded by agent npc_trade, then char_chocobos created minus 4 day (hatch) or 30 day (catch-up), stage 1, last_update_age 1. The reference row was the same columns for charid 13. The reference re-zoned after a direct SQL change (the server caches raising info).",
+ "observations": {
+  "intro_and_menu": "Both show 'Hello, <name>. I have some information to relay to you regarding your egg.' and the 'Hear the report?' menu (detailed, brief, Skip). The 2026-12-02 record that the reference shows no menu is wrong. Frame intro-ref-kuluu.jpg.",
+  "report": "Detailed report runs through without a stall on both: fade to black, egg and Hantileon, egg close-up, white fade, chick, condition pages and trainer menu. Kuluu keeps the known blank name and '[male/female]' slots (kuluu-next-f6s0.27.7.13). Frames egg-report-ref-kuluu.jpg, chick-ref-kuluu.jpg, hatch-fade-flash-ref-top-kuluu-bottom.jpg. Offsets under 0.5 s were not judged.",
+  "scene": "Both draw the raised straw bed, stable walls, egg or chick and Hantileon with the same placement. Kuluu is about 3x brighter on zone geometry (kuluu-next-f6s0.27.7.16).",
+  "catch_up": "30 days: both show 'Hear the report?' again after each stage over black, and keep the cursor on the last row chosen. Checked through Day 7; the final trainer menu after the whole loop was not compared. Frame catchup-day7-menu-ref-kuluu.jpg.",
+  "other_differences": [
+   "The reference keeps sub-area 328 loaded after the event ends; Kuluu drops it (kuluu-next-f6s0.27.7.17).",
+   "Kuluu keeps the HP/MP status icons during event scenes (kuluu-next-f6s0.27.7.18)."
+  ]
+ },
+ "evidence_dir": "artifacts/implement-b978-w36"
+}
