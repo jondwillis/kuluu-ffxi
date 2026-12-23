@@ -41,7 +41,10 @@ pub use list::{
     STATE_CHIME, STATE_HOLD, STATE_MASK,
 };
 pub use list_presenter::ListPagePresenterPlugin;
-pub use presenter::{ConfigPagePresenterPlugin, ConfigPagePresenterSet, ConfigPageText};
+pub use presenter::{
+    ConfigPagePointer, ConfigPagePointerSet, ConfigPagePresenterPlugin, ConfigPagePresenterSet,
+    ConfigPageText, ConfigSliderTrack,
+};
 
 pub use kuluu_render_core::config_values::{ConfigFieldValues, ConfigKey};
 

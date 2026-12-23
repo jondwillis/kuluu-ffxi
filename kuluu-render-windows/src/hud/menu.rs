@@ -2127,8 +2127,10 @@ pub(super) fn update_main_menu(
 
     let key_item_texts = key_item_texts.as_deref();
     let want_title = match view.kind {
-        // The reference Master / Automaton choice box has no frame title.
+        // The reference Master / Automaton choice box has no frame title, and
+        // neither has the Synthesis side menu. Its help bar keeps the name.
         MenuKind::EquipmentChoice => String::new(),
+        kind if kind == crate::hud::synthesis::SynthesisPage::Root.kind() => String::new(),
         MenuKind::KeyItemExamine { id } => {
             super::key_item_detail::key_item_examine_prompt(id, key_item_texts)
         }
