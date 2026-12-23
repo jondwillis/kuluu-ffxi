@@ -197,8 +197,8 @@ impl SysMesResolver {
         let line = self
             .table()?
             .message(usize::from(message.message_id), &params)?;
-        // The reference logs message 318, whose text breaks before the area
-        // names, as one entry.
+        // The reference logs a message with several rows as one entry
+        // (docs/system-message-rows-and-zone-line-retrial-implement-1462-w75-20261222.json).
         let mut lines = chat_lines(&line);
         super::battle_log_mode::join_rows(&mut lines);
         (!lines.is_empty()).then_some(lines)
@@ -964,8 +964,8 @@ mod tests {
         };
         let logout = compose(7);
         assert_eq!(
-            texts(&logout).join("\n"),
-            "Executing logout in 1 seconds.\nCancel healing to remain logged in."
+            texts(&logout),
+            ["Executing logout in 1 seconds.\nCancel healing to remain logged in."]
         );
         assert_eq!(
             logout[0].channel,
