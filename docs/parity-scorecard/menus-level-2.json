@@ -619,11 +619,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Usable-items list: item name form",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.114",
-   "evidence": "docs/survey-485f-w1-paired-observations-20261201.json items_target_menu; kuluu-render-windows/src/hud/item_screen.rs at ac5c7a4f1",
+   "evidence": "artifacts/implement-b978-w38/quick/usable-items.png; docs/survey-485f-w1-paired-observations-20261201.json items_target_menu",
    "reason_class": "needs-fix",
-   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: source check at ac5c7a4f1, not trialed: item_screen.rs relabels rows from the DAT list name only for Inventory and Treasure modes, not Usable.",
+   "reason": "2026-12-22 implement-b978-w38, Kuluu 4c9df2602 (main37), against the stored reference observation (4cb22de baseline, game 30261102_0): self target > Items lists Hare Meat, Lethe Water, Meat Jerky and Salmon Eggs by short menu name, none clipped.",
    "identity": "november"
   },
   {
