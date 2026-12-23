@@ -1335,12 +1335,11 @@
   {
    "family": "npc",
    "scenario": "Lucky Roll: the event ends on its last line and charges 100 gil at once",
-   "status": "different",
-   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/implement-b978-w44/lrp2.png",
-   "reason": "Kuluu 781bb1f29 still shows the last line with the wait marker: after 8 s gil is unchanged (8309) and [LuckyRoll]Played unset. One more Enter charges 100 gil and sets it.",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w59/lr/w2_ref.png, w2_kuluu.png, g1.jpg, g2.jpg (paired, Mileon, Rabao, Kuluu 9da95619d with the g7j8.8 and ptu4.31 changes of this branch, which do not touch events)",
+   "reason": "Paired 2026-12-23: both clients draw the final line with the wait marker, charge nothing and leave [LuckyRoll]Played at 0 until one more Enter, then charge 100 gil and set Played. The 2026-12-01 reference observation (no marker, one Enter) did not repeat; event 100 runs MESWAIT after message 10344, which ends in 7F 31.",
    "identity": "november",
-   "bead": "kuluu-next-f6s0.27.13.1",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-f6s0.27.13.1"
   },
   {
    "family": "npc",
