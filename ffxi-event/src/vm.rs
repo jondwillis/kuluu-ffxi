@@ -447,8 +447,11 @@ const OP_WAITMAPSCHEDULOR: u8 = 0x54;
 const OP_WAITLOADSCHEDULER: u8 = 0x55;
 // 0x55's WAITLOADSCHEDULER twins: the same hold, each on its own scheduler
 // DAT base (research/XiEvents/OpCodes/0x00A0.md, 0x00BC.md, 0x00C6.md,
-// 0x00CE.md, 0x00D1.md, 0x00D6.md).
+// 0x00CE.md, 0x00D1.md, 0x00D6.md). 0xA2 pairs with the 0x9F load: its
+// handler 0x100b4970 calls the same wait body
+// (docs/reference-citation-events-vm-contracts.json).
 const OP_WAITLOADSCHED_TWIN_A0: u8 = 0xA0;
+const OP_WAITLOADSCHED_TWIN_A2: u8 = 0xA2;
 const OP_WAITLOADSCHED_TWIN_BC: u8 = 0xBC;
 const OP_WAITLOADSCHED_TWIN_C6: u8 = 0xC6;
 const OP_WAITLOADSCHED_TWIN_CE: u8 = 0xCE;
@@ -3680,12 +3683,13 @@ impl EventVm {
                 }
                 // XiEvent WAITLOADSCHEDULER (research/XiEvents/OpCodes/0x0055.md):
                 // same hold, keyed on the actor1/key pair a 0x45 or 0x5B started.
-                // The six twins run the identical hold on their own scheduler
+                // The seven twins run the identical hold on their own scheduler
                 // DAT base, which names no file in this model: the loader that
                 // armed the hold already chose the DAT and the routine
                 // (research/XiEvents/OpCodes/0x00A0.md and kin).
                 OP_WAITLOADSCHEDULER
                 | OP_WAITLOADSCHED_TWIN_A0
+                | OP_WAITLOADSCHED_TWIN_A2
                 | OP_WAITLOADSCHED_TWIN_BC
                 | OP_WAITLOADSCHED_TWIN_C6
                 | OP_WAITLOADSCHED_TWIN_CE
@@ -6618,6 +6622,7 @@ mod tests {
     fn waitloadsched_twin_falls_through_without_a_hold() {
         for op in [
             OP_WAITLOADSCHED_TWIN_A0,
+            OP_WAITLOADSCHED_TWIN_A2,
             OP_WAITLOADSCHED_TWIN_BC,
             OP_WAITLOADSCHED_TWIN_C6,
             OP_WAITLOADSCHED_TWIN_CE,
@@ -6646,7 +6651,11 @@ mod tests {
         /// A literal server id with no References entry: it resolves to itself.
         const ACTOR: u32 = 0x010E_6032;
         let key: [u8; 4] = *b"abcd";
-        for op in [OP_WAITLOADSCHED_TWIN_A0, OP_WAITLOADSCHED_TWIN_D1] {
+        for op in [
+            OP_WAITLOADSCHED_TWIN_A0,
+            OP_WAITLOADSCHED_TWIN_A2,
+            OP_WAITLOADSCHED_TWIN_D1,
+        ] {
             let mut data = vec![op];
             data.extend(std::iter::repeat_n(0u8, 2));
             data.extend_from_slice(&ACTOR.to_le_bytes());
@@ -7362,6 +7371,26 @@ mod tests {
             StepResult::Waiting,
             "0x55 must read actor @3 and key @11"
         );
+    }
+
+    /// 0x9F starts a routine and 0xA2 waits for it in the same pass.
+    #[test]
+    fn a_9f_load_holds_the_following_a2_wait() {
+        const ACTOR: u32 = 0x010E_6032;
+        let operands = |op: u8| {
+            let mut data = vec![op];
+            data.extend_from_slice(&[0x00, 0x80]);
+            data.extend_from_slice(&ACTOR.to_le_bytes());
+            data.extend_from_slice(&ACTOR.to_le_bytes());
+            data.extend_from_slice(b"abcd");
+            data
+        };
+        let mut data = operands(OP_SCHED_TWIN_9F);
+        data.extend_from_slice(&[0x01, 0x80]);
+        data.extend(operands(OP_WAITLOADSCHED_TWIN_A2));
+        data.push(OP_END);
+        let mut e = vm(data, vec![0, 0]);
+        assert_eq!(e.step(), StepResult::Waiting);
     }
 
     /// A `OP_MESSAGE` whose ref index selects References[0] (900), then
