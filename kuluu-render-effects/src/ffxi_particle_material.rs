@@ -949,7 +949,7 @@ mod tests {
     }
 
     #[test]
-    fn textured_d3m_at_blend_42_reverse_subtracts_the_premultiplied_source() {
+    fn textured_d3m_and_mmb_at_blend_42_reverse_subtract_the_premultiplied_source() {
         let mut def = ParticleGeneratorDef {
             blend: ParticleBlend::Subtract,
             blend_byte: 0x42,
@@ -966,8 +966,8 @@ mod tests {
             BlendOperation::ReverseSubtract
         );
         let mmb = FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::Mmb);
-        assert!(!FfxiParticleMaterialKey::from(&mmb).reverse_subtract);
-        assert_eq!(mmb.data.params.x, PREMULTIPLY_MULTIPLY);
+        assert!(FfxiParticleMaterialKey::from(&mmb).reverse_subtract);
+        assert_eq!(mmb.data.params.x, PREMULTIPLY_REVERSE_SUBTRACT);
         def.blend_byte = 0x41;
         let other = FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::D3m);
         assert!(!FfxiParticleMaterialKey::from(&other).reverse_subtract);

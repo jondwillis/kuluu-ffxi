@@ -485,6 +485,16 @@ pub const MAP_FOCUS_ANCHOR: Vec2 = Vec2::new(200.0 / 512.0, 0.5);
 /// (artifacts/survey-67d9-p9/map1_ref.png against map file 5470).
 const OPAQUE_MAP_ALPHAS: (f32, f32) = (0.408, 0.909);
 
+/// The reference shows the whole zone map while the Wide Scan list is open
+/// (artifacts/implement-b978-w39/wide-scan/pair_two_down.png). The player's zoom stays.
+fn drawn_map_zoom(state: &MapScreenState) -> f32 {
+    if state.mode == MapSubMode::WideScan {
+        MapZoom::MIN
+    } else {
+        state.zoom.get()
+    }
+}
+
 /// Window height over width when the map surface has no layout yet.
 const MAP_FALLBACK_ASPECT: f32 = 9.0 / 16.0;
 
@@ -636,7 +646,7 @@ pub(crate) fn update_map_view(
             Some(Vec2::new(player.translation.x, player.translation.z))
         })
         .unwrap_or((full.min + full.max) * 0.5);
-    let visible = map_visible_window(full, focus, map_state.zoom.get(), aspect);
+    let visible = map_visible_window(full, focus, drawn_map_zoom(&map_state), aspect);
     let held = visible.min + MAP_FOCUS_ANCHOR * (visible.max - visible.min);
     if map_state.focus != Some(held) {
         map_state.focus = Some(held);

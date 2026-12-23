@@ -2741,6 +2741,7 @@ impl SessionState {
             | AgentEvent::VanaTimeSynced { .. }
             | AgentEvent::ZoneRoutineStart { .. }
             | AgentEvent::ActorRoutineStart { .. }
+            | AgentEvent::ChocoboDigStart { .. }
             | AgentEvent::MagicRoutineStart { .. }
             | AgentEvent::SynthesisEffectStart { .. }
             | AgentEvent::JobChangeEffectStart { .. }
@@ -3377,6 +3378,11 @@ pub enum AgentEvent {
     /// player. The session sends it with the c2s 0x100 request, not on the server reply.
     JobChangeEffectStart {
         player_id: u32,
+    },
+
+    /// s2c 0x02F: play the dig motion on `actor_id` and its chocobo.
+    ChocoboDigStart {
+        actor_id: u32,
     },
 
     /// s2c 0x03A: play the cast animation effect file chosen by `kind` and `file_num` on
@@ -5138,6 +5144,10 @@ pub enum AgentCommand {
     PlayerSearchEmptyList {
         revision: u64,
         scope: kuluu_snapshot::PlayerSearchScope,
+    },
+    /// `/mutelist`: a player search for the muted characters.
+    MuteListSearch {
+        revision: u64,
     },
 
     /// Ask the search server for the players in `scope`. The session reads

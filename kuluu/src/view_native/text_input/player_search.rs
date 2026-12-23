@@ -17,8 +17,8 @@ use super::*;
 
 use ffxi_dat::search_regions::SearchAreas;
 use kuluu_render::hud::player_search::{
-    self as view, AreaRow, ListFocus, SearchArea, SearchAreaTable, SearchResultsFocus,
-    ZoneListFocus,
+    self as view, AreaRow, ListFocus, MuteRemoval, MuteRemoveGate, SearchArea, SearchAreaTable,
+    SearchResultsFocus, ZoneListFocus,
 };
 use kuluu_snapshot::{PlayerSearchScope, PlayerSearchState};
 
@@ -38,9 +38,27 @@ pub struct PlayerSearchSubmit {
     pub zone: Option<u16>,
     /// A player name condition of a World search: the Link menu's Search row.
     pub name: Option<String>,
-    /// A list view with no query of its own: the Mute List and Recruit
-    /// List. The window opens at once with an empty World result.
-    pub empty_list: bool,
+    pub list: SearchList,
+}
+
+/// Which list the request fills.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum SearchList {
+    /// A player search.
+    #[default]
+    Query,
+    /// A list view with no query of its own, the Recruit List. The window
+    /// opens at once with an empty World result.
+    Empty,
+    /// The Mute List: a query for the muted characters.
+    Mute,
+}
+
+/// A Delete the player answered Yes to on the Mute List. The owner of the
+/// removal sends it.
+#[derive(Message, Debug, Clone, PartialEq, Eq)]
+pub struct MuteRemovalRequest {
+    pub name: String,
 }
 
 /// The job and level conditions of one Current Area search.
@@ -86,6 +104,7 @@ struct PendingSearch {
     /// The result line's format entry. A menu Name query asks by name but
     /// prints the area wording the reference shows.
     line_scope: PlayerSearchScope,
+    mute_list: bool,
 }
 
 /// Owns Search > Area, the area list, the results window and the player
@@ -99,6 +118,7 @@ impl Plugin for PlayerSearchUiPlugin {
         app.init_resource::<PlayerSearchQueries>()
             .add_message::<PlayerSearchSubmit>()
             .add_message::<SearchRowConfirmed>()
+            .add_message::<MuteRemovalRequest>()
             .add_message::<CommandFeedbackEmitted>()
             .add_systems(
                 Update,
@@ -135,7 +155,10 @@ pub(super) fn player_search_input_system(
     mut mode: ResMut<InputMode>,
     mut submits: MessageWriter<PlayerSearchSubmit>,
     mut claims: ResMut<WorldKeyClaims>,
+    gate: Option<Res<MuteRemoveGate>>,
+    mut removals: MessageWriter<MuteRemovalRequest>,
 ) {
+    let may_remove = gate.is_some_and(|gate| gate.0);
     let table = table.as_deref().and_then(|table| table.0.as_ref());
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
@@ -153,7 +176,15 @@ pub(super) fn player_search_input_system(
             if claims.contains(&key) {
                 continue;
             }
-            match search_key(&key, &bindings, stack, rows, table, &scene.snapshot) {
+            match search_key(
+                &key,
+                &bindings,
+                stack,
+                rows,
+                table,
+                &scene.snapshot,
+                may_remove,
+            ) {
                 KeyOutcome::Unused => {}
                 KeyOutcome::Used => claims.claim(&key),
                 KeyOutcome::Submit(scope, zone) => {
@@ -164,8 +195,17 @@ pub(super) fn player_search_input_system(
                         filter: SearchFilter::default(),
                         zone,
                         name: None,
-                        empty_list: false,
+                        list: SearchList::Query,
                     });
+                }
+                KeyOutcome::RemoveMute(row) => {
+                    claims.claim(&key);
+                    if let Some(row) = scene.snapshot.player_search.rows.get(row) {
+                        removals.write(MuteRemovalRequest {
+                            name: row.name.clone(),
+                        });
+                    }
+                    close_to_world = true;
                 }
                 KeyOutcome::CloseToWorld => {
                     claims.claim(&key);
@@ -189,6 +229,8 @@ enum KeyOutcome {
     Used,
     /// Send a search, for the zone row's zone when there is one.
     Submit(PlayerSearchScope, Option<u16>),
+    /// Remove the player of this row and close the Mute List.
+    RemoveMute(usize),
     CloseToWorld,
 }
 
@@ -205,6 +247,7 @@ fn search_key(
     rows: usize,
     table: Option<&SearchAreas>,
     snapshot: &kuluu_snapshot::SceneSnapshot,
+    may_remove: bool,
 ) -> KeyOutcome {
     if !stack.current().is_some_and(|l| l.kind == MenuKind::Search) {
         return KeyOutcome::Unused;
@@ -254,6 +297,9 @@ fn search_key(
         return KeyOutcome::Used;
     }
     if let Some(focus) = stack.search_results {
+        if let Some(removal) = focus.removal {
+            return removal_key(key, bindings, stack, focus, removal, may_remove);
+        }
         if bindings.matches_logical(Action::NavCancel, key) {
             if focus.direct {
                 if stack.levels.len() > 1 {
@@ -270,12 +316,59 @@ fn search_key(
                 focus.cursor = (focus.cursor + 1).min(rows);
             } else if bindings.matches_logical(Action::NavUp, key) {
                 focus.cursor = focus.cursor.saturating_sub(1);
+            } else if bindings.matches_logical(Action::NavConfirm, key)
+                && focus.mute_list
+                && focus.cursor > 0
+            {
+                focus.removal = Some(MuteRemoval::Options);
             }
         }
-        // Enter on the title or a row opens unobserved pages, so it stays inert.
+        // Enter on the title or a search row opens unobserved pages, so it stays inert.
         return KeyOutcome::Used;
     }
     KeyOutcome::Unused
+}
+
+/// One key while the Mute List's Delete option or its question is up.
+/// Escape goes back one step. A dimmed Delete ignores Enter.
+fn removal_key(
+    key: &Key,
+    bindings: &Bindings,
+    stack: &mut MenuStack,
+    mut focus: SearchResultsFocus,
+    removal: MuteRemoval,
+    may_remove: bool,
+) -> KeyOutcome {
+    let confirm = bindings.matches_logical(Action::NavConfirm, key);
+    let cancel = bindings.matches_logical(Action::NavCancel, key);
+    match removal {
+        MuteRemoval::Options if cancel => focus.removal = None,
+        MuteRemoval::Options if confirm && may_remove => {
+            focus.removal = Some(MuteRemoval::Confirm { yes: false });
+        }
+        MuteRemoval::Confirm { .. } if cancel => focus.removal = Some(MuteRemoval::Options),
+        MuteRemoval::Confirm { yes: true } if confirm => {
+            return KeyOutcome::RemoveMute(focus.cursor.saturating_sub(1));
+        }
+        MuteRemoval::Confirm { yes: false } if confirm => {
+            focus.removal = Some(MuteRemoval::Options);
+        }
+        MuteRemoval::Confirm { yes }
+            if [
+                Action::NavUp,
+                Action::NavDown,
+                Action::NavLeft,
+                Action::NavRight,
+            ]
+            .into_iter()
+            .any(|action| bindings.matches_logical(action, key)) =>
+        {
+            focus.removal = Some(MuteRemoval::Confirm { yes: !yes });
+        }
+        _ => {}
+    }
+    stack.search_results = Some(focus);
+    KeyOutcome::Used
 }
 
 fn step_zones(zones: ZoneListFocus, down: bool, len: usize) -> ZoneListFocus {
@@ -352,20 +445,20 @@ fn submit_player_search(
             _ => submit.zone.into_iter().collect(),
         };
         let revision = queries.last_revision + 1;
-        let command = if submit.empty_list {
-            AgentCommand::PlayerSearchEmptyList {
+        let command = match submit.list {
+            SearchList::Empty => AgentCommand::PlayerSearchEmptyList {
                 revision,
                 scope: submit.scope,
-            }
-        } else {
-            AgentCommand::PlayerSearch {
+            },
+            SearchList::Mute => AgentCommand::MuteListSearch { revision },
+            SearchList::Query => AgentCommand::PlayerSearch {
                 revision,
                 scope: submit.scope,
                 job: submit.filter.job,
                 levels: submit.filter.levels,
                 zones,
                 name: submit.name.clone(),
-            }
+            },
         };
         if !cmd_tx
             .as_ref()
@@ -386,6 +479,7 @@ fn submit_player_search(
             origin: submit.origin,
             zone: scene.snapshot.zone_id,
             line_scope,
+            mute_list: submit.list == SearchList::Mute,
         });
     }
 }
@@ -410,6 +504,7 @@ enum Reconciled {
         scope: PlayerSearchScope,
         total: u16,
         origin: SearchOrigin,
+        mute_list: bool,
     },
     /// Drop the query without output.
     Dropped,
@@ -428,6 +523,7 @@ fn reconcile(pending: PendingSearch, snapshot: &kuluu_snapshot::SceneSnapshot) -
             scope: pending.line_scope,
             total: answer.total,
             origin: pending.origin,
+            mute_list: pending.mute_list,
         },
         PlayerSearchState::Unavailable => Reconciled::Dropped,
         PlayerSearchState::Idle | PlayerSearchState::Pending => Reconciled::Wait,
@@ -451,10 +547,11 @@ fn reconcile_player_search(
                 scope,
                 total,
                 origin,
+                mute_list,
             } => {
                 queries.pending = None;
                 feedback.write(CommandFeedbackEmitted(result_line(scope, total)));
-                open_results(&mut mode, origin);
+                open_results(&mut mode, origin, mute_list);
             }
         }
     }
@@ -467,20 +564,25 @@ fn reconcile_player_search(
 
 /// Opens the window where the query came from, unless the player has since
 /// moved to another menu.
-fn open_results(mode: &mut InputMode, origin: SearchOrigin) {
+fn open_results(mode: &mut InputMode, origin: SearchOrigin, mute_list: bool) {
     match (origin, &mut *mode) {
         (SearchOrigin::Menu, InputMode::Menu(stack))
             if stack.current().is_some_and(|l| l.kind == MenuKind::Search)
                 && stack.search_area.is_none() =>
         {
             let direct = stack.search_mentor;
-            stack.search_results = Some(SearchResultsFocus { cursor: 0, direct });
+            stack.search_results = Some(SearchResultsFocus {
+                direct,
+                mute_list,
+                ..Default::default()
+            });
         }
         (SearchOrigin::Command, InputMode::World) => {
             let mut stack = MenuStack::direct(MenuKind::Search);
             stack.search_results = Some(SearchResultsFocus {
-                cursor: 0,
                 direct: true,
+                mute_list,
+                ..Default::default()
             });
             *mode = InputMode::Menu(stack);
         }
@@ -549,7 +651,15 @@ mod tests {
         table: &SearchAreas,
         snapshot: &SceneSnapshot,
     ) -> KeyOutcome {
-        search_key(&key, &Bindings::default(), stack, 0, Some(table), snapshot)
+        search_key(
+            &key,
+            &Bindings::default(),
+            stack,
+            0,
+            Some(table),
+            snapshot,
+            false,
+        )
     }
 
     #[test]
@@ -674,7 +784,8 @@ mod tests {
                 &mut menu,
                 2,
                 None,
-                &SceneSnapshot::default()
+                &SceneSnapshot::default(),
+                false,
             ),
             KeyOutcome::Used
         );
@@ -685,6 +796,7 @@ mod tests {
         direct.search_results = Some(SearchResultsFocus {
             cursor: 0,
             direct: true,
+            ..Default::default()
         });
         assert_eq!(
             search_key(
@@ -693,7 +805,8 @@ mod tests {
                 &mut direct,
                 2,
                 None,
-                &SceneSnapshot::default()
+                &SceneSnapshot::default(),
+                false,
             ),
             KeyOutcome::CloseToWorld
         );
@@ -703,6 +816,7 @@ mod tests {
         mentor.search_results = Some(SearchResultsFocus {
             cursor: 0,
             direct: true,
+            ..Default::default()
         });
         assert_eq!(
             search_key(
@@ -711,7 +825,8 @@ mod tests {
                 &mut mentor,
                 2,
                 None,
-                &SceneSnapshot::default()
+                &SceneSnapshot::default(),
+                false,
             ),
             KeyOutcome::Used
         );
@@ -733,6 +848,7 @@ mod tests {
                 2,
                 None,
                 &SceneSnapshot::default(),
+                false,
             );
         }
         assert_eq!(stack.search_results.unwrap().cursor, 2);
@@ -743,11 +859,72 @@ mod tests {
                 &mut stack,
                 2,
                 None,
-                &SceneSnapshot::default()
+                &SceneSnapshot::default(),
+                false,
             ),
             KeyOutcome::Used
         );
         assert!(stack.search_results.is_some(), "Enter stays inert");
+    }
+
+    fn mute_list_stack() -> MenuStack {
+        let mut stack = MenuStack::direct(MenuKind::Search);
+        stack.search_results = Some(SearchResultsFocus {
+            direct: true,
+            mute_list: true,
+            ..Default::default()
+        });
+        stack
+    }
+
+    fn mute_press(key: Key, stack: &mut MenuStack, may_remove: bool) -> KeyOutcome {
+        search_key(
+            &key,
+            &Bindings::default(),
+            stack,
+            2,
+            None,
+            &SceneSnapshot::default(),
+            may_remove,
+        )
+    }
+
+    fn removal(stack: &MenuStack) -> Option<MuteRemoval> {
+        stack.search_results.unwrap().removal
+    }
+
+    #[test]
+    fn a_mute_list_row_asks_before_it_removes() {
+        let mut stack = mute_list_stack();
+        mute_press(Key::ArrowDown, &mut stack, true);
+        mute_press(Key::ArrowDown, &mut stack, true);
+        mute_press(Key::Enter, &mut stack, true);
+        assert_eq!(removal(&stack), Some(MuteRemoval::Options));
+        mute_press(Key::Enter, &mut stack, true);
+        assert_eq!(removal(&stack), Some(MuteRemoval::Confirm { yes: false }));
+        mute_press(Key::Enter, &mut stack, true);
+        assert_eq!(removal(&stack), Some(MuteRemoval::Options), "No goes back");
+        mute_press(Key::Enter, &mut stack, true);
+        mute_press(Key::ArrowLeft, &mut stack, true);
+        assert_eq!(
+            mute_press(Key::Enter, &mut stack, true),
+            KeyOutcome::RemoveMute(1)
+        );
+    }
+
+    #[test]
+    fn a_dimmed_delete_ignores_enter_and_escape_goes_back_a_step() {
+        let mut stack = mute_list_stack();
+        mute_press(Key::ArrowDown, &mut stack, false);
+        mute_press(Key::Enter, &mut stack, false);
+        mute_press(Key::Enter, &mut stack, false);
+        assert_eq!(removal(&stack), Some(MuteRemoval::Options));
+        mute_press(Key::Escape, &mut stack, false);
+        assert_eq!(removal(&stack), None);
+        assert_eq!(
+            mute_press(Key::Escape, &mut stack, false),
+            KeyOutcome::CloseToWorld
+        );
     }
 
     fn pending(scope: PlayerSearchScope) -> PendingSearch {
@@ -757,6 +934,7 @@ mod tests {
             origin: SearchOrigin::Command,
             zone: Some(107),
             line_scope: scope,
+            mute_list: false,
         }
     }
 
@@ -791,6 +969,7 @@ mod tests {
                 scope: PlayerSearchScope::CurrentArea,
                 total: 2,
                 origin: SearchOrigin::Command,
+                mute_list: false,
             }
         );
         assert_eq!(
@@ -847,7 +1026,7 @@ mod tests {
     #[test]
     fn a_command_answer_opens_from_the_world_only() {
         let mut mode = InputMode::World;
-        open_results(&mut mode, SearchOrigin::Command);
+        open_results(&mut mode, SearchOrigin::Command, false);
         let InputMode::Menu(stack) = &mode else {
             panic!("menu expected");
         };
@@ -856,14 +1035,14 @@ mod tests {
         assert!(matches!(mode, InputMode::World));
 
         let mut busy = InputMode::Menu(MenuStack::root());
-        open_results(&mut busy, SearchOrigin::Command);
+        open_results(&mut busy, SearchOrigin::Command, false);
         let InputMode::Menu(stack) = &busy else {
             panic!("menu expected");
         };
         assert_eq!(stack.search_results, None);
 
         let mut menu = InputMode::Menu(search_stack());
-        open_results(&mut menu, SearchOrigin::Menu);
+        open_results(&mut menu, SearchOrigin::Menu, false);
         let InputMode::Menu(stack) = &menu else {
             panic!("menu expected");
         };
@@ -876,7 +1055,7 @@ mod tests {
         stack.search_mentor = true;
         assert!(view::hides_search_rows(&stack));
         let mut mode = InputMode::Menu(stack);
-        open_results(&mut mode, SearchOrigin::Menu);
+        open_results(&mut mode, SearchOrigin::Menu, false);
         let InputMode::Menu(stack) = &mode else {
             panic!("menu expected");
         };
@@ -885,6 +1064,7 @@ mod tests {
             Some(SearchResultsFocus {
                 cursor: 0,
                 direct: true,
+                ..Default::default()
             })
         );
         assert!(view::hides_search_rows(stack));

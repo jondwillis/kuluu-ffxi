@@ -553,7 +553,7 @@ fn open_mentor_search(
             filter: SearchFilter::default(),
             zone: None,
             name: None,
-            empty_list: false,
+            list: crate::view_native::text_input::SearchList::Query,
         });
     }
 }
@@ -1189,7 +1189,7 @@ mod tests {
                 filter: SearchFilter::default(),
                 zone: None,
                 name: None,
-                empty_list: false,
+                list: crate::view_native::text_input::SearchList::Query,
             }]
         );
     }

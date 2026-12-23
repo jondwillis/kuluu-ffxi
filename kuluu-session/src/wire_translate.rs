@@ -729,6 +729,9 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             zone_id,
             zone_dat,
         }),
+        AgentEvent::ChocoboDigStart { actor_id } => {
+            Some(wire::ViewerEvent::ChocoboDigStarted { actor_id })
+        }
         AgentEvent::MagicRoutineStart {
             caster_id,
             target_id,
