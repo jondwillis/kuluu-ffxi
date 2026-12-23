@@ -13174,6 +13174,34 @@ mod tests {
         assert_eq!([e.work_zone(2), e.work_zone(3)], [1, 1]);
     }
 
+    /// On an NPC block 0x7F00 to 0x7F03 read that NPC, not the player.
+    #[test]
+    fn entity_position_operands_read_the_npc_blocks_own_actor() {
+        use crate::vm::scene::EventPosition;
+        let dat = std::sync::Arc::new(ffxi_dat::event_dat::EventDat {
+            blocks: vec![block(vec![OP_END], vec![])],
+        });
+        let player = EventPosition {
+            x: 1,
+            y: 2,
+            z: 3,
+            heading: 4,
+        };
+        let npc = EventPosition {
+            x: 5,
+            y: 6,
+            z: 7,
+            heading: 8,
+        };
+        let mut e = vm(vec![OP_END], vec![]);
+        e.attach_scene(dat, NPC, player);
+        assert_eq!(e.operand_value(0x7F00, &[]), 0, "position unknown");
+        e.set_entity_positions(&std::collections::HashMap::from([(NPC, npc)]));
+        let read = |base: u32| [0, 1, 2, 3, 4].map(|i| e.operand_value(base + i, &[]));
+        assert_eq!(read(0x7F00), [5, 6, 7, 8, 0]);
+        assert_eq!(read(0x7F80), [1, 2, 3, 4, 0]);
+    }
+
     /// 0x7F07 reads the event entity's race. On the zone player block that
     /// entity is the local player; zone 230 event 955 builds its player 0x66
     /// talk-motion package from it.
