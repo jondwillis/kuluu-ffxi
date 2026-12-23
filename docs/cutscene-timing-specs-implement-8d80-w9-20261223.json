@@ -1,0 +1,284 @@
+{
+ "schema": "cutscene-timing-specs/1",
+ "date": "2026-12-23",
+ "actor": "implement-8d80-w9",
+ "beads": [
+  "kuluu-next-dwfc.5.47",
+  "kuluu-next-dwfc.5.48",
+  "kuluu-next-dwfc.5.49"
+ ],
+ "scope": "Causes and implementation specification from stored evidence, DAT data, Kuluu source at e483ab81e, and the generated reference code read as evidence only. No build, no client, no code change, no scorecard change.",
+ "inputs": {
+  "r50": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json, artifacts/dwfc-5-1-retrial-846d-r50-20261221 (Kuluu 10ab880a4, reference pin 4cb22de, game 30261102_0)",
+  "w56": "docs/cs955-player-talk-motion-paired-implement-846d-w56-20261221.json",
+  "event_dat": "game 30261102_0, zone 48 block 0x1030206 (events 5, 6, 12, 13) and zone 230 block 0x10e6143 (event 955)",
+  "scripts": [
+   "artifacts/implement-8d80-w9/align.py (pose alignment)",
+   "artifacts/implement-8d80-w9/vislist.py (zone MZB visibility lists)"
+  ]
+ },
+ "r50_reading_error": {
+  "statement": "The r50 zone 48 timing differences are not client differences. seq_capture.py waited for Kuluu's event to close, not the reference's, so the reference was still in the previous event when the next !cs line was sent.",
+  "proof": [
+   "cs13_t0.3_ref.png shows the cs 12 'Syaid :' lines followed by 'Surveyref : !cs 13'. The eye (-69.826,1.043,31.299) is the last cs 12 shot, and Kuluu shows the same eye at the end of its own cs 12.",
+   "The 'held exterior/interior' reference eyes (48.61,-2.64,-51.86), (-28.75,-2.64,-138.67) and (-28.82,-2.64,-138.81) have height 2.64 and pitch sine 0.3511, the same as Kuluu's idle chase camera. They are the reference's world view before the event; its character stood elsewhere.",
+   "The reference file for cs 7 opens with the last cs 6 shots, cs 8 with the cs 7 shots, cs 10 with the last cs 9 shot."
+  ],
+  "aligned_offsets_reference_minus_kuluu_s": {
+   "cs5": "-10.5 (11 of 12 comparable samples)",
+   "cs8": "+10.6 (9 of 12)",
+   "cs11": "about +4 to +6 (8 of 11 at +4.1)",
+   "cs12": "about +6",
+   "cs13": "+5.8 (first scene sample: reference 13.1 s and Kuluu 7.3 s after the line)"
+  },
+  "clock_note": "The t values in r50 are targets. Each paired capture took 1 s or more, so real sample times lag; use t_mid. All offsets here use t_mid.",
+  "consequence": "Inside each event the shots, their order and their lengths agree within the 2 s sampling (about 1.1 s for cs 13). The 'extra' shots fall between or outside the reference samples. The start offset is not measured by r50: 15 FPS without --timing, and the reference was busy."
+ },
+ "dwfc_5_48": {
+  "answer": "Nothing delays Kuluu's first shot. The reference does not show a scene shot at 0.3 s.",
+  "script": {
+   "cs13": "Fade-out fdo1 and its wait; actor requests and load waits (0x80); 1C 15; 'corp' motions; 1C 30; music 111 and the 0x9A wait; 1C 120; then scheduler bl00 (first scene shot); 1C 15; fade-in fdi1 and its wait. Authored waits before bl00 are 165/60 = 2.75 s plus the fade and the loads.",
+   "cs12": "Param 0 skips the menu. Fade-out; load waits; sta0 motions; music 179 and 0x9A; 1C 180; 1C 180; then bl00; 1C 15; fade-in. Authored waits before bl00 are 360/60 = 6.0 s plus the fade and the loads."
+  },
+  "black_first_shot": "Correct behavior: bl00 starts 0.25 s before the fade-in. The reference is black at the same eye too (cs13 sheet, t=9, eye (51.58,-10.15,119.89)).",
+  "kuluu_change": "None for this Bead. The missing scene geometry in these events is the dwfc.5.47 cause.",
+  "live_check": {
+   "setup": "Kuluu only, shared xi-trial, one leased account, 30 FPS: scripts/run-client.py --timing, then '!pos 54.229 0 119.506 48', wait for the zone to settle. Before each !cs, wait for 'cutscene session closed' of the previous event in the Kuluu log plus 2 s.",
+   "drive": [
+    "!cs 13, poll world_input camera at 10 Hz for 20 s",
+    "wait for close, then !cs 12, poll for 30 s"
+   ],
+   "pass": [
+    "Before the first shot: world chase view, then black.",
+    "Let T be the first cs 13 poll with eye within 0.3 of (51.58,-10.15,119.89). The reference eyes, seconds after its own first such sample (screenshot mid times): +1.1 (52.00,-8.10,119.89), +2.3 (52.41,-6.17,119.90), +3.5 (75.12,-0.19,119.96), +4.7 (79.70,0.16,119.94), +5.8 (112.11,0.96,120.03), +6.8 (116.31,0.85,120.02). Kuluu passes each eye within 0.3 yalm at that offset within 0.7 s.",
+    "Projection focal (proj5 x 192) at those eyes: 510, 558, 603, 606, 606, 577, 546.",
+    "T minus the event open log time is at least 2.75 s for cs 13 and at least 6.0 s for cs 12.",
+    "cs 12 ends on eye (-69.83,1.04,31.30), focal 622."
+   ]
+  },
+  "row": "'Al Zahbi siege cutscenes 12 and 13: scene view at the first frame' can be scored from this Kuluu-only check against the r50 poses. The acceptance 'pose at t=0.3 s matches the reference eye' is void; replace it with the check above."
+ },
+ "dwfc_5_47": {
+  "shares_timing_cause_with_5_48": true,
+  "timing": {
+   "cause": "The r50 reading error above. No Kuluu cue-timing change is specified.",
+   "later_related_commits": [
+    "8cd3e3760 yields where the reference handlers yield",
+    "85013cf4e charges a negative stage delay once",
+    "f1f6e5a01 fades scene shots in from event-DAT 0x0F stages"
+   ]
+  },
+  "scene_geometry": {
+   "cause": "Kuluu selects the zone placement visibility list from the floor under the player. The scene cameras are 60 to 220 yalms from the player, so the walls and ground there are not on that list and are hidden. Sky, fog and stray listed pieces remain. This is the 'grey fog'.",
+   "reference_rule": [
+    "Each frame, just before the world is drawn, the reference probes the collision map vertically at the camera eye.",
+    "First segment: from 0.51 yalm above the eye down to 100 yalms below it. On a miss, second segment: from 0.51 below the eye up to 15 yalms above it.",
+    "The hit collision object's visibility list becomes the list for that frame. The world pass draws only placements on it.",
+    "No hit, or an object with no list, means no list restriction.",
+    "This holds for the chase camera too, not only in events. It answers the open question of kuluu-next-fk50.157."
+   ],
+   "evidence_level": "Camera eye and segment lengths: read from the generated reference code (the probe point is the same field r50 used as the measured camera eye). Effect in zone 48: DAT computation below plus the r50 frames. Not yet confirmed by a Kuluu run.",
+   "dat_values_zone_48": {
+    "collision_objects": 2400,
+    "objects_with_list": 1979,
+    "player": {
+     "at": [
+      54.23,
+      0,
+      119.5
+     ],
+     "list_offset": "0x3dd90",
+     "entries": 613
+    },
+    "placements_within_40_yalms_of_scene_eye": [
+     {
+      "eye": [
+       -69.83,
+       1.04,
+       31.3
+      ],
+      "list": "0x3a9a4",
+      "total": 147,
+      "on_camera_list": 140,
+      "on_player_list": 4
+     },
+     {
+      "eye": [
+       -67.04,
+       1.11,
+       105.33
+      ],
+      "list": "0x3a9a4",
+      "total": 99,
+      "on_camera_list": 99,
+      "on_player_list": 2
+     },
+     {
+      "eye": [
+       -72.73,
+       1.55,
+       128.18
+      ],
+      "list": "0x3a9a4",
+      "total": 59,
+      "on_camera_list": 59,
+      "on_player_list": 0
+     },
+     {
+      "eye": [
+       -34.44,
+       -1.06,
+       -103.19
+      ],
+      "list": "0x3e728",
+      "total": 304,
+      "on_camera_list": 286,
+      "on_player_list": 0
+     },
+     {
+      "eye": [
+       128.38,
+       2.07,
+       119.97
+      ],
+      "list": "0x3f6fc",
+      "total": 200,
+      "on_camera_list": 200,
+      "on_player_list": 61
+     }
+    ]
+   },
+   "kuluu_change": [
+    "kuluu-render-gfx/src/dat_mzb.rs update_active_zone_visibility: query ZoneViewCamera instead of IsSelf and pass the eye position.",
+    "MzbCollisionGeometry::visibility_list_at: use PLACE_QUERY_START_OFFSET, PLACE_QUERY_DOWN_REACH and PLACE_QUERY_UP_REACH instead of the MAP_QUERY_* segments. The 9.49 reach is too short for a high scene camera.",
+    "Update the docs of ActiveVisibilityList, ActiveZoneVisibility and visibility_list_at from 'under the player' to 'under the camera eye'.",
+    "Keep the no-list fallback, the slot rule and the order before select_zone_mmb_lod. Leave resolve_zone_area on the player; its reference source was not examined."
+   ],
+   "unit_cases": [
+    "Rename the_world_pass_draws_only_placements_on_the_list_under_the_player to ..._under_the_camera. Move the camera, not the player: over list 0, placement 1 is drawn and 3 is not; over list 1, the reverse; off the map, both are drawn.",
+    "Player over list 0 and camera over list 1: list 1 decides.",
+    "Eye 60 yalms above a listed floor finds its list; eye 101 yalms above finds none.",
+    "Eye 5 yalms below a floor with nothing under it finds that floor's list; 16 yalms below finds none.",
+    "Real DAT, zone 48: eye (-69.83,1.04,31.30) y-down selects the 786-entry list and (54.23,0,119.5) the 613-entry list."
+   ],
+   "regression_checks": [
+    "Mount Zhayolm dusk pose of fk50.156 ('!pos 682 -24 363 61'): zone_lod back_4_m stays drawn=false.",
+    "Zone 230 four-yaw view keeps all walls."
+   ]
+  },
+  "placeholder_names": {
+   "cause": "The 'blank' labels are the names of event actors whose bodies were removed by the 35 yalm NPC body radius.",
+   "status": "989499f14 (after r50's build) keeps participants' bodies. Expected fixed; check live.",
+   "remaining_risk": "kuluu-render-gfx/src/dat_mzb.rs cull_entities_by_distance still measures from the player unless an event scene map is loaded. The reference draws the gate guards about 144 yalms from its own player. If zone 48 actors stay hidden after the list fix, exempt the running event's participants (EventOtherPcHide::participates) from that distance; add a unit case with a participant beyond draw.mob."
+  },
+  "roll_sign": {
+   "cause": "A separate defect found while aligning the poses: Kuluu applies a camera route's roll with the opposite sign.",
+   "observations_right_axis_height": [
+    {
+     "shot": "cs 5 eye (-68.46,1.38,116.02)",
+     "reference": -0.056,
+     "kuluu": 0.055
+    },
+    {
+     "shot": "cs 5 near (-69.8,1.24,124.1)",
+     "reference": 0.03,
+     "kuluu": -0.031
+    },
+    {
+     "shot": "cs 8 near (-103.1,1.74,72.6)",
+     "reference": -0.162,
+     "kuluu": 0.163
+    },
+    {
+     "shot": "cs 11 eye (-113.85,-0.73,68.95)",
+     "reference": 0.14,
+     "kuluu": -0.136
+    },
+    {
+     "shot": "zone 230 cs 955 k070 (-90.16,-10.51,87.85)",
+     "reference": -0.0123,
+     "kuluu": 0.0107
+    }
+   ],
+   "convention": "Height of the camera's right axis, up positive, both sides in the Kuluu frame.",
+   "rule": "A positive route roll raises the camera's right side.",
+   "kuluu_change": "kuluu-render-effects/src/cutscene_camera.rs CameraFrame::apply: twist the up axis by -roll about the view direction. No other user of roll changes.",
+   "unit_case": "Eye at the origin, target (0,0,-1), roll 0.1: the camera's right axis has y = +sin(0.1). Roll 0 stays level."
+  },
+  "live_check": {
+   "setup": "Kuluu only, shared xi-trial, one leased account, 30 FPS: scripts/run-client.py --timing, then '!pos 54.229 0 119.506 48', wait for the zone to settle. Before each !cs, wait for 'cutscene session closed' of the previous event in the Kuluu log plus 2 s.",
+   "drive": [
+    "!cs 6 and !cs 8, then !cs 5 and !cs 11, no key presses",
+    "at 5 Hz record world_input camera; take a screenshot at each listed eye and read zone_lod there"
+   ],
+   "pass": [
+    "At eye (-67.04,1.11,105.33) of cs 5: walls, doorway and the actors are drawn; no 'blank' label without a body. Compare frames2/cs5_a.png reference t=14 to 18.",
+    "At eye (-69.83,1.04,31.30) of cs 6: gate wall and three guards. Compare frames3/cs13_t0.3_ref.png, which is this same shot.",
+    "Shot order and spacing equal the r50 reference eyes after one constant offset per event (align.py), each within 1 s.",
+    "Right-axis height has the reference sign and is within 0.02 at the roll shots above."
+   ]
+  },
+  "row": "'Al Zahbi siege cutscenes 5 to 11: scene view while the cutscene plays' can be scored by this Kuluu-only check after the list and roll fixes."
+ },
+ "dwfc_5_49": {
+  "status_on_e483ab81e": [
+   {
+    "item": "Event runs ahead and ends early",
+    "state": "fixed",
+    "by": "04f50e6c3",
+    "evidence": "w56: event end 83.12 vs 82.78 s"
+   },
+   {
+    "item": "First k010 cut time after the GM line",
+    "state": "not a stable client difference",
+    "evidence": "r50 (t_mid): the reference cut fell between the 3.5 and 4.9 s samples and Kuluu's between 5.5 and 6.7 s, so Kuluu was later. w56: reference 5.04 s, Kuluu 4.05 to 4.13 s. The sign reverses. The script before k010 holds only a fade-out wait, the 0x75 interior 342 load, three 0x80 actor load waits, 1C 10 (0.17 s) and the 0x9A music wait. No authored wait is missing; the rest is load time and server latency."
+   },
+   {
+    "item": "Dialog typewriter",
+    "state": "premise wrong",
+    "evidence": "cs955_a.png reference t=2.5 s shows whole log rows gliding up with the top row clipped and 'Amaura : Hello, young man!' complete; at t=3 s both rows stand. The reference does not type characters. Row glide of the log window is a separate presentation matter; the evidence here is one frame."
+   },
+   {
+    "item": "Speaker prefix and chat mode",
+    "state": "fixed",
+    "by": "f229534f3, 0843ca9ab",
+    "evidence": "one mode 152 line per speaker message; kuluu-next-f6s0.67.19 is closed"
+   },
+   {
+    "item": "Brightness",
+    "state": "fixed, pending one frame on main",
+    "by": "b05e9935f, c4bf5b15b",
+    "evidence": "Mean RGB percent of the 1280x500 crop at y 60: r50 t=20 reference 28.6/21.8/13.9, Kuluu 49.9/38.7/29.3. Pair of 2026-12-23 in artifacts/implement-1462-w89: reference 26.6/19.8/12.0, Kuluu 29.0/21.3/17.2."
+   },
+   {
+    "item": "Focal 350 vs 494 outside the event",
+    "state": "trial setup",
+    "by": "a337e0414",
+    "evidence": "the reference restores the character's saved zoom; Kuluu trial launches start at 350"
+   },
+   {
+    "item": "View after the event",
+    "state": "open, unmeasured on main",
+    "evidence": "w56: the reference returns to its pre-event eye (-88.40,9.59,-91.10). Kuluu ended at (-89.76,9.64,-89.68), 5.5 yalms out and 0.26 rad round. Commits 69167ab19, 129b52069 and 76c1a4b8c later changed the drawn player's return to the start."
+   }
+  ],
+  "if_the_post_event_view_still_differs": {
+   "likely_cause": "The script releases the camera lock (0x46 case 0 at 10985) before the event end (0x21 at 11004). The free chase eye then starts while the player is still drawn at the scene spot, and is dragged when the player returns to the start. Inferred from source, not observed.",
+   "rule": "When an event ends and the player is back at the start position, the camera shows the pre-event yaw, pitch and standoff.",
+   "kuluu_change": "kuluu/src/view_native/camera_collision.rs, the CutsceneMode::camera_locked branch: keep ChaseCamera yaw, pitch and distance as at the lock, and set snap_to_anchor when the drawn player returns to the start at the event end.",
+   "unit_case": "Lock with the player at A; draw the player at B; unlock; return to A two frames later. The eye equals the pre-lock eye within 0.05 yalm, and chase.yaw is unchanged."
+  },
+  "live_check": {
+   "setup": "Kuluu only, shared xi-trial, zone 230, scripts/run-client.py --timing, '!pos -84.4 -6.9 91.1 230'. Record the idle eye and focal.",
+   "drive": "'!cs 955 649992904 0 0 0 156286100 19935 0 4', then 22 Enter presses 4 s apart starting after message 1.",
+   "pass": [
+    "Eye x order: -85.55, -90.16, -83.83, -87.22, -85.55, -88.60, -86.29, -90.10, -86.29, -89.98, -83.63, world.",
+    "From press 1, within 0.5 s: k100 cut 3.12, message 2 5.21, message 9 52.49, event end 82.78.",
+    "Close-up mean RGB of the 1280x500 crop within 10 percent of full scale of 28.6/21.8/13.9.",
+    "Each speaker message logs one mode 152 line.",
+    "2 s after the event end the eye is within 0.3 yalm of the idle eye before the event."
+   ]
+  },
+  "row": "'Southern San d'Oria !cs 955 (Amaura, camera k020 scene): scene camera shots' can be settled by this Kuluu-only check against the w56 reference run. Drop the 't=1.5 and 2.0 s after the GM line' acceptance. The k070 shot also needs the roll-sign fix of dwfc.5.47."
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-w7r7.43", "kuluu-next-w7r7.48", "kuluu-next-w7r7.70"],
+ "actor": "implement-8d80-w5",
+ "date": "2026-12-23",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0",
+  "kuluu": "static reading of e483ab81e; no build and no client run",
+  "method": "DAT decode of the pinned install, stored paired frames, traces and particle census, and the pinned recomp read as evidence only"
+ },
+ "evidence_dir": "artifacts/implement-8d80-w5 (a29.jpg, a2321.jpg, douz.jpg, stonez.jpg, dw.py, ops.py, scan.py, scan.txt)",
+ "models_29_and_2321": {
+  "bead": "kuluu-next-w7r7.43",
+  "finding": "No model or DAT property suppresses the body of model 29. The two rows compare different actor states. No mesh-suppression change is needed.",
+  "model_29": {
+   "file": "1329 ROM/317/121.DAT",
+   "clips": ["idl0", "btl0", "ma00", "ma10", "ma20", "ded0", "cor0"],
+   "dead_routine": "One SpellEffect stage, spell animation index 628: file 3428 ROM/317/123.DAT, routine main. It plays ma1? through mot0, fades the caster to alpha 0, and starts in00 (purple streaks, init colour 48,38,128), pp00 (gold, 138,79,12), ds00 and kn00.",
+   "observed_stored": "The reference draws the dark body in all five engaged frames (idle0 to idle4, btl0). The pillar and ma10 first show in death0, after setHP(0); the chat line 'falls to the ground' is in the same frame. So the pillar is the death effect, not an engaged state.",
+   "trace": "Reference btl0 until 15.74 s, then ma10, then cor0 at 18.71 s; Kuluu ma10 at 15.38 s and cor0 at 18.27 s, on the 2026-12-06 build.",
+   "status": "The death row is already matched by the dense paired re-trial docs/synmob-corpse-removal-dense-implement-e757-w41-20261220.json. The engaged body that the 4c9df2602 re-check reports is the state that the reference shows."
+  },
+  "model_2321": {
+   "file": "52616 ROM5/8/92.DAT",
+   "clips": ["idl0"],
+   "meshes": "hf_a and hf_1 to hf_7 with texture crys: the dark shards are the model body.",
+   "effects": "atwp generators, all auto-run, attach mode 1. init is empty, so nothing stops them and the column shows in every state.",
+   "observed_stored": "The reference frames come from an aggressive !synmob: the mob hits and misses the player in the chat, and the motion trace holds no layer.",
+   "rule": "The reference draws a body only after the base motion slot has held a clip (docs/motionless-body-model-change-observations-20261221.json). A mob engaged from spawn that ships only idl0 never fills it. Model 2325 (52620, also idl0 only) follows the same rule.",
+   "why_kuluu_still_differs": "The 4c9df2602 re-check held the mob idle (!synmob hold). idl0 fills the slot there, so the body draws. MotionSlot already covers 2321 when it is engaged from spawn.",
+   "inferred": "The reference also draws the shards when 2321 is held idle. No reference frame of that state exists."
+  },
+  "kuluu_change": "None from this evidence.",
+  "open_detail": "The stored reference shows a swirling floor disc under the 2321 column. The 2026-12-08 Kuluu frames do not show it. Compare it in the next check."
+ },
+ "model_2336": {
+  "bead": "kuluu-next-w7r7.48",
+  "file": "52631 ROM5/8/107.DAT, directory obj_/md_d",
+  "routine": "bton starts 1081 (sound), kmr1, kmr2, eye1, lin1, grw1 to grw5, dst1 at frame 0 and dst2 after 365 frames. btof stops them. The model has no dead routine and no clip except idl0.",
+  "picture": "The stored death frames show two red eye marks at head height, one red ring at the base, a red floor glow and drifting smoke. These are the same parts that bton lights on a disengage (docs/actor-battle-transition-routines-implement-b978-w22-20261222.json).",
+  "rule": "The reference starts bton when an actor in a battle state leaves the attack status, whatever the new status is. Death from the attack status is such a change. bton starts first, then the routine of the new status (dead, if the model ships one).",
+  "basis": "Static reading of the status-change handler, plus the stored death frames. No routine trace of an engaged death exists.",
+  "duration": "The effect shows in death0 to death4 (file times 03:25:06 to 03:25:21) and is gone in death5 (03:25:25) together with the nameplate, so it ends with the entity.",
+  "kuluu_cause": "battle_transition_routine in kuluu-render-actors/src/ffxi_actor_render.rs returns bton only for ATTACK to NONE. Its comment and the test engage_and_disengage_start_the_model_battle_routines pin ATTACK to DEATH as no routine. The earlier spec lists the engaged death as not determined, so that pin had no evidence.",
+  "models_with_bton": [1367, 1368, 1369, 1370, 1371, 1372, 1373, 1374, 1375, 1376, 1377, 1378, 2011, 2182, 2336, 2339, 2371, 2671, 2672, 2675, 2932, 2938],
+  "not_determined": "Which pose wins at death for the models whose bton also has a Motion stage. 2336 and 2339 have none."
+ },
+ "stone_ge31": {
+  "bead": "kuluu-next-w7r7.70",
+  "finding": "No colour operation causes the hue difference. ge31 has no colour updater: 0x15 and 0x16 apply scale x and y from track ke32 (seed 0, end 0.45), 0x26 turns the velocity, and 0x27 and 0x28 only bind ke32 to the two scale axes.",
+  "colours": {"ge31": [91, 56, 67, 128], "ge32_child_per_frame": [128, 80, 65, 90], "ge33_child_at_expiry": [91, 57, 37, 128], "ge34_ring_mid": [128, 74, 123, 128]},
+  "observed_stored": "Both clients draw near-white ge31 heads. In the reference they curl back to the worm, so the orange ge32 trail and the ge34 halo surround them and the group reads yellow-white. In Kuluu 574ba03a5 they fly outward in straight lines, the trail is a short rod, and no halo shows.",
+  "cause": "0x26 velocity rotator, payload z -0.19198611 per 30 FPS frame. Kuluu 574ba03a5 did not turn the velocity in place.",
+  "radius_check": {
+   "note": "Distance from the emission axis at each age (60 FPS frames). Reference: stored cast3 census. Rule: speed 0.02 per frame, 2-frame step, velocity turned in place after the position step.",
+   "age": [8, 20, 32, 44, 56],
+   "reference": [0.1563, 0.3419, 0.4171, 0.3577, 0.1830],
+   "rule": [0.1563, 0.3419, 0.4171, 0.3577, 0.1829],
+   "axial_reference": [0.032, 0.080, 0.128, 0.176, 0.224]
+  },
+  "kuluu_fixes_already_on_main": {
+   "7018c5b94": "2026-12-19, turns the velocity in place by the 0x26 matrix",
+   "821b41d67": "2026-12-20, draws plain ring elements; ge34 is one",
+   "cdddba352": "2026-12-22, places child elements from the parent state"
+  },
+  "reason_class": "needs-fix; the fixes above postdate the trial, and no Stone cast was compared after them"
+ }
+}
