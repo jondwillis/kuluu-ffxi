@@ -703,8 +703,11 @@ class Evidence(SharedCase):
             self.assertEqual(store.main(['evidence-dir', '--actor', 'impl-w1']), 0)
         self.assertEqual(out.getvalue().strip(), str(self.artifacts / 'impl-w1'))
         self.assertEqual((self.worktree / 'artifacts/impl-w1').resolve(), self.artifacts / 'impl-w1')
-        with patch.dict(os.environ, {'BEADS_ACTOR': ''}), patch('sys.stderr', io.StringIO()):
-            self.assertEqual(store.main(['evidence-dir', '--actor', '']), 1)
+        out, err = io.StringIO(), io.StringIO()
+        with patch.dict(os.environ, {'BEADS_ACTOR': ''}), patch('sys.stdout', out), patch('sys.stderr', err):
+            self.assertEqual(store.main(['evidence-dir']), 1)
+        self.assertEqual(out.getvalue(), '')
+        self.assertIn('BEADS_ACTOR', err.getvalue())
 
     def test_locate_finds_a_live_worktree_and_a_retired_one(self):
         live = self.worktree / 'build/impl-w1/f.png'

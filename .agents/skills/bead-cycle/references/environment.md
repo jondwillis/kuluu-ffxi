@@ -125,6 +125,8 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
   The hourly hygiene job tiers idle artifacts when free space falls below the reserve. Mount Kuluu so it can.
   Run `python3 scripts/storage_hygiene.py --apply` to act at once.
   Preserve active sessions and evidence. Record the recovery and the next verification check in Beads.
+- Evidence: check the exit status of `artifact_store.py evidence-dir` before you use its output.
+  Never chain a delete of raw captures after their copy in one command.
 
 ### Host reservations
 

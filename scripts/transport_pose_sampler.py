@@ -36,6 +36,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import reference_readback  # noqa: E402
 
 FIELDS = ("Movement.LocalPosition.X", "Movement.LocalPosition.Y", "Movement.LocalPosition.Z")
 YAW = "Movement.LocalPosition.Yaw"
@@ -94,6 +95,7 @@ PINS = {
 # The december candidate (cee185c, upstream v0.4.28 with the fork patches) maps the same game DLL at the
 # same base. A live probe on 2026-12-19 matched every signature above and read sane values (kuluu-next-kva4.2).
 PINS[("cee185c448bb2f2b0b2b3991d84532d819d8b327", "30261102_0")] = PINS[("4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "30261102_0")]
+reference_readback.alias_drawlog_pins(PINS)
 
 TAP = "kuluu_transport_pose"
 HOOK_MAX = 8192

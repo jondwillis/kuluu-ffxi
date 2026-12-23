@@ -15,6 +15,11 @@ class SamplerTests(unittest.TestCase):
         self.assertNotIn("@", code)
         self.assertIn("3,4", code)
 
+    def test_drawlog_build_uses_the_plain_pin_table(self):
+        pins = S["PINS"]
+        self.assertIs(pins[("c99668e86582bf24cc076e8a42fbabf72325cb6b", "30261102_0")],
+                      pins[("4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "30261102_0")])
+
     def test_pick_ships_matches_name(self):
         ents = [{"name": "Airship"}, {"name": "Guard"}, {"name": None}]
         self.assertEqual(S["pick_ships"](ents, "air|ferry"), [{"name": "Airship"}])

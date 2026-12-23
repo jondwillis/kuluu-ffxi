@@ -123,7 +123,8 @@
     {"date": "2026-12-22", "change": "reference_readback accepts the three xi-ref-fog draw-log commits, so pair_drive preflight can match focal and read the hour against a draw-log reference. Measure: redo entries about captures at an unmatched zoom on draw-log builds."},
     {"date": "2026-12-22", "change": "scorecard_store.py keeps each row in its shard file on save, up to 1.9 MB a file. Before, each save repacked a split family and moved a row between the two world-render files, and every worker brief told workers to revert it. Measure: scorecard commits that touch a world-render shard without a world-render row change, and shard merge conflicts."},
     {"date": "2026-12-22", "change": "Workers run the full kuluu-snapshot and kuluu-session lib tests after a kuluu-snapshot layout change. Measure: batch passes that fail on a snapshot or session pin."},
-    {"date": "2026-12-22", "change": "Workers filter their pre-commit test by the changed module, not by new test names. Measure: batch passes that fail on an older test in a changed module."}
+    {"date": "2026-12-22", "change": "Workers filter their pre-commit test by the changed module, not by new test names. Measure: batch passes that fail on an older test in a changed module."},
+    {"date": "2026-12-23", "change": "Script fixes from friction notes: scorecard set writes only changed families, camera_view scales yaw by frame rate, sql.sh takes a query argument, draw-log builds share pins, evidence-dir exit checked (kuluu-next-2jj0). Measure: repeat friction notes on these five."}
   ],
   "verdict": {"decision": "keep", "date": "2026-12-15"},
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",
