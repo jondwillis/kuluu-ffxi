@@ -3165,11 +3165,10 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: mimic model look close-up after the reveal (open toothed mouth and chomp in the reference) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-a4p0",
-   "evidence": "artifacts/implement-b978-w40/recheck40/trove-mimic-258-sub-toggle.jpg; docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu a7167a980 draws the revealed mimic closed: init replays on the rebuilt model 258 actor and the animationsub 5 routine ini1 is lost with the old model. Re-toggling the sub on the live actor gives the open toothed mouth and chomp.",
+   "evidence": "artifacts/implement-b978-w39/a4p0/reveal-after-model-change.png; docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
+   "reason": "implement-b978-w39 2026-12-22: after a model 967 to 258 reveal (setModelId, animationsub 5, engaged) Kuluu draws the open lid with pink toothed interior and chomps, as the stored reference close-up does.",
    "identity": "november"
   },
   {

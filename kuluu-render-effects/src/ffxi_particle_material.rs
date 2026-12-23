@@ -38,13 +38,15 @@ const PREMULTIPLY_REVERSE_SUBTRACT: f32 = 3.0;
 // destination loses `src.rgb * src.a` per channel and clamps at zero. The Attohwa Chasm dark
 // smoke `effe/dark/bm01..bm20` (mesh `dkrs`, texture `dkrsmk`) is this element
 // (docs/world-render-attohwa-pit-revsubtract-layer-implement-e757-w14-20261219.json,
-// darkening_layer). The other subtract bytes keep the multiply approximation; no reference
+// darkening_layer). A textured MMB at the same byte draws the Ru'Aun Gardens warp ring
+// glyphs the same way (docs/zone-immediate-generator-observations-20261222.json). The other
+// subtract bytes keep the multiply approximation; no reference
 // draw covers them yet.
 const D3M_BLEND_BYTE_42: u8 = 0x42;
 
 /// Whether an element subtracts from the destination as blend byte 0x42 does.
 pub(crate) fn d3m_reverse_subtract_blend(def: &ParticleGeneratorDef, path: D3mDrawPath) -> bool {
-    path == D3mDrawPath::D3m
+    matches!(path, D3mDrawPath::D3m | D3mDrawPath::Mmb)
         && def.blend == ParticleBlend::Subtract
         && def.blend_byte == D3M_BLEND_BYTE_42
 }
@@ -1034,7 +1036,7 @@ mod tests {
     }
 
     #[test]
-    fn textured_d3m_at_blend_42_reverse_subtracts_the_premultiplied_source() {
+    fn textured_d3m_and_mmb_at_blend_42_reverse_subtract_the_premultiplied_source() {
         let mut def = ParticleGeneratorDef {
             blend: ParticleBlend::Subtract,
             blend_byte: 0x42,
@@ -1051,8 +1053,8 @@ mod tests {
             BlendOperation::ReverseSubtract
         );
         let mmb = FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::Mmb);
-        assert!(!FfxiParticleMaterialKey::from(&mmb).reverse_subtract);
-        assert_eq!(mmb.data.params.x, PREMULTIPLY_MULTIPLY);
+        assert!(FfxiParticleMaterialKey::from(&mmb).reverse_subtract);
+        assert_eq!(mmb.data.params.x, PREMULTIPLY_REVERSE_SUBTRACT);
         def.blend_byte = 0x41;
         let other = FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::D3m);
         assert!(!FfxiParticleMaterialKey::from(&other).reverse_subtract);

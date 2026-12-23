@@ -688,7 +688,7 @@ pub fn update_menu_help_bar(
         // owns the keys, with the window's own line.
         mode if crate::hud::search_criteria::active(mode) => (
             Some(BarContent {
-                title: crate::hud::search_criteria::HELP_TITLE.to_string(),
+                title: crate::hud::player_search::results_title(mode).to_string(),
                 counter: None,
                 hint: crate::hud::search_criteria::active_help(
                     mode,
@@ -709,9 +709,13 @@ pub fn update_menu_help_bar(
         ),
         mode if crate::hud::player_search::results_open(mode) => (
             Some(BarContent {
-                title: "Search".to_string(),
+                title: crate::hud::player_search::results_title(mode).to_string(),
                 counter: None,
-                hint: crate::hud::player_search::results_help(mode).to_string(),
+                hint: crate::hud::player_search::results_help(
+                    mode,
+                    sources.mute_gate.as_deref().is_some_and(|gate| gate.0),
+                )
+                .to_string(),
             }),
             false,
         ),
@@ -1303,6 +1307,7 @@ pub struct HelpBarViews<'w, 's> {
 /// parameter limit.
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct HelpSources<'w> {
+    mute_gate: Option<Res<'w, crate::hud::player_search::MuteRemoveGate>>,
     maze: Option<Res<'w, crate::hud::maze_monger::MazePickerView>>,
     providers: Option<Res<'w, super::menu_navigation::MenuProviders>>,
     provider_input: Option<Res<'w, super::menu_navigation::ProviderMenuInputAvailable>>,

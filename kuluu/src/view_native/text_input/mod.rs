@@ -74,7 +74,10 @@ pub use assist_moderation::AssistModerationPlugin;
 pub use item_name_cache::ItemNameCachePlugin;
 pub use link_menu_session::LinkMenuSessionPlugin;
 pub use phrase_picker::PhrasePickerPlugin;
-pub use player_search::{PlayerSearchSubmit, PlayerSearchUiPlugin, SearchFilter, SearchOrigin};
+pub use player_search::{
+    MuteRemovalRequest, PlayerSearchSubmit, PlayerSearchUiPlugin, SearchFilter, SearchList,
+    SearchOrigin,
+};
 
 mod settings_menu;
 pub use settings_menu::SettingsMenuPlugin;

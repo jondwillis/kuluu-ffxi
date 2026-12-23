@@ -373,6 +373,17 @@ pub struct SearchResultsFocus {
     /// hidden. Escape closes the window to its parent level, or to the world
     /// when it has none.
     pub direct: bool,
+    /// The window is the Mute List, whose rows open a Delete option.
+    pub mute_list: bool,
+    /// The Mute List's Delete option or its question, while one is up.
+    pub removal: Option<MuteRemoval>,
+}
+
+/// The Mute List's row flow: the Options box, then its question.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MuteRemoval {
+    Options,
+    Confirm { yes: bool },
 }
 
 /// The cursor of a list that scrolls, and the first row it draws. The cursor

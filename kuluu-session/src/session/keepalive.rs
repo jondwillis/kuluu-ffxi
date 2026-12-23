@@ -516,6 +516,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::LinkshellRoster { .. }
             | AgentCommand::PlayerSearch { .. }
             | AgentCommand::PlayerSearchEmptyList { .. }
+            | AgentCommand::MuteListSearch { .. }
             | AgentCommand::AssistModeration { .. }
             | AgentCommand::BlacklistEdit { .. }
             | AgentCommand::SetUnityChat { .. }
