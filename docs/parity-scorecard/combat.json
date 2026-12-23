@@ -962,12 +962,10 @@
   {
    "family": "combat",
    "scenario": "Melee lines name the attacker (two mob families attacking at a reive)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.5",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/rv1.png, artifacts/parity-survey-61fc/w8/pairs/rv2.png, artifacts/parity-survey-61fc/w8/ref-chatlog-reive.json, artifacts/parity-survey-61fc/w8/nat-chatlog-reive.json",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Same damage values, but Kuluu names every Knotted Root attack 'The Bounding Chapuli'."
+   "evidence": "artifacts/implement-b978-w40/recheck37/reive-chat-log.json, reive-action-events.jsonl and reive-names.png: Kuluu on 4c9df2602 names Knotted Root and Bounding Chapuli lines by the acting entity (33 Root and 103 Chapuli miss lines, no mismatch; Root and Chapuli hit and defeat lines); reference half ref-chatlog-reive.json in artifacts/parity-survey-61fc/w8",
+   "identity": "november"
   },
   {
    "family": "combat",

@@ -330,6 +330,9 @@ pub fn update_chat_input(
             if *shown_spans != spans {
                 respawn_spans(&mut commands, text_entity, &spans);
                 *shown_spans = spans;
+                // Losing the last span removes `Children`, which Bevy's text
+                // change detection does not see.
+                text.set_changed();
             }
             if let Ok(mut line) = line_q.single_mut() {
                 let offset = computed.map_or(0.0, |computed| {
@@ -469,6 +472,32 @@ mod tests {
             panic!("chat editor");
         };
         assert_eq!(buffer.text, "hello");
+    }
+
+    /// Closing the phrase picker removes the preview span without touching the
+    /// leading run, so the line must still be laid out again.
+    #[test]
+    fn removing_the_picker_preview_marks_the_line_changed() {
+        #[derive(Resource, Default)]
+        struct Changed(bool);
+        fn watch(text: Query<Ref<Text>, With<ChatInputText>>, mut changed: ResMut<Changed>) {
+            changed.0 = text.single().is_ok_and(|text| text.is_changed());
+        }
+        let mut app = App::new();
+        app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix("/p ")))
+            .init_resource::<Changed>()
+            .insert_resource(PhrasePickerView {
+                preview: Some("Hello!".into()),
+                ..default()
+            })
+            .add_systems(Startup, spawn_chat_input)
+            .add_systems(Update, (update_chat_input, watch).chain());
+        app.update();
+        app.update();
+        assert!(!app.world().resource::<Changed>().0);
+        app.world_mut().resource_mut::<PhrasePickerView>().preview = None;
+        app.update();
+        assert!(app.world().resource::<Changed>().0);
     }
 
     /// The reference composer shows a label tab with the pearl and shell

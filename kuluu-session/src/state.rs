@@ -788,6 +788,12 @@ pub struct SessionState {
     /// The map marker registration masks; cleared on zone change and disconnect.
     #[serde(default)]
     pub map_marker_masks: Option<kuluu_snapshot::MapMarkerMasks>,
+    /// The Maze unlock sets of s2c 0x0AD; cleared on disconnect.
+    #[serde(default)]
+    pub maze_unlocks: Option<kuluu_snapshot::MazeUnlocks>,
+    /// The extdata of each held Maze Tabula, in container and slot order.
+    #[serde(default)]
+    pub maze_tabulae: Vec<kuluu_snapshot::MazeTabulaItem>,
     #[serde(default)]
     pub synthesis_receipt: u64,
 
@@ -1574,6 +1580,8 @@ pub struct DialogState {
     /// cases 0, 1 and 3), or `None` when the card is closed.
     #[serde(default)]
     pub item_card: Option<u16>,
+    #[serde(default)]
+    pub maze_view: Option<kuluu_snapshot::MazeTabulaView>,
     /// For each choice row whose label carries an item tag, the item it names;
     /// `None` for a row without one. The query window draws that item's name
     /// in the item colour. Empty when no row has an item tag.
@@ -2040,6 +2048,14 @@ pub enum InventoryUpdate {
         #[serde(default)]
         augment_header: Option<[u8; 2]>,
     },
+
+    /// The extdata of a Maze Tabula from an authoritative ITEM_ATTR for this
+    /// slot.
+    MazeTabulaChanged {
+        index: u8,
+        item_no: u16,
+        exdata: [u8; 24],
+    },
 }
 
 /// GP_CLI_COMMAND_PBX_BOXNO (vendor/server/src/map/packets/c2s/0x04d_pbx.h).
@@ -2316,8 +2332,9 @@ impl SessionState {
             p.container == container && p.slot == slot
         };
         match update {
-            InventoryUpdate::Capacities { .. } | InventoryUpdate::EquipmentDetailChanged { .. } => {
-            }
+            InventoryUpdate::Capacities { .. }
+            | InventoryUpdate::EquipmentDetailChanged { .. }
+            | InventoryUpdate::MazeTabulaChanged { .. } => {}
             InventoryUpdate::SlotChanged { slot } => {
                 let kept = slot.quantity != 0;
                 self.furnishings
@@ -2349,6 +2366,43 @@ impl SessionState {
                     self.furnishings.insert(pos, placement);
                 }
             }
+        }
+    }
+
+    /// Keeps [`Self::maze_tabulae`] in step with the container slots.
+    fn apply_maze_tabula_update(&mut self, container: u8, update: &InventoryUpdate) {
+        let in_slot = |t: &kuluu_snapshot::MazeTabulaItem, index: u8| {
+            t.container == container && t.index == index
+        };
+        match update {
+            InventoryUpdate::SlotChanged { slot } => {
+                let kept = slot.quantity != 0;
+                self.maze_tabulae
+                    .retain(|t| !in_slot(t, slot.index) || (kept && t.item_no == slot.item_no));
+            }
+            InventoryUpdate::QuantityChanged {
+                index, quantity: 0, ..
+            } => self.maze_tabulae.retain(|t| !in_slot(t, *index)),
+            InventoryUpdate::MazeTabulaChanged {
+                index,
+                item_no,
+                exdata,
+            } => {
+                self.maze_tabulae.retain(|t| !in_slot(t, *index));
+                let at = self
+                    .maze_tabulae
+                    .partition_point(|t| (t.container, t.index) < (container, *index));
+                self.maze_tabulae.insert(
+                    at,
+                    kuluu_snapshot::MazeTabulaItem {
+                        container,
+                        index: *index,
+                        item_no: *item_no,
+                        exdata: *exdata,
+                    },
+                );
+            }
+            _ => {}
         }
     }
 
@@ -2740,6 +2794,7 @@ impl SessionState {
             | AgentEvent::MeritBalancesReceived { .. }
             | AgentEvent::MeritLevelsReceived { .. }
             | AgentEvent::MapMarkerMasksReceived { .. }
+            | AgentEvent::MazeUnlocksReceived(_)
             | AgentEvent::JobPointBalancesReceived { .. }
             | AgentEvent::RoeActiveLogReceived { .. }
             | AgentEvent::QuestLogReceived { .. }
@@ -4104,6 +4159,9 @@ pub enum AgentEvent {
         board: Option<kuluu_snapshot::ConflictBoard>,
         gate_breach: Option<bool>,
     },
+
+    /// The unlock sets of s2c 0x0AD.
+    MazeUnlocksReceived(kuluu_snapshot::MazeUnlocks),
 }
 
 pub const GROUND_CORRECTION_XY_EPSILON_YALMS: f32 = 0.05;
@@ -5085,6 +5143,13 @@ pub enum AgentCommand {
         /// menu's Search row.
         #[serde(default)]
         name: Option<String>,
+    },
+
+    /// Send the edited Maze tabula in inventory slot `slot` (c2s 0x0D8).
+    MazeTabulaCommit {
+        item_no: u16,
+        slot: u8,
+        exdata: [u8; 24],
     },
 }
 

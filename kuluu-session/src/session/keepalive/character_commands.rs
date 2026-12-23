@@ -982,6 +982,39 @@ impl Keepalive<'_> {
                     });
                 }
             }
+            AgentCommand::MazeTabulaCommit {
+                item_no,
+                slot,
+                exdata,
+            } => {
+                let body = ffxi_proto::maze::commit_body(
+                    self.ctx.self_act_index.unwrap_or(0),
+                    item_no,
+                    slot,
+                    self.ctx.self_char_id,
+                    &exdata,
+                );
+                let mut payload = build_subpacket_header(
+                    ffxi_proto::map::c2s::DUNGEON_PARAM,
+                    ((body.len() + 4) / 4) as u16,
+                    self.sub_seq,
+                )
+                .to_vec();
+                payload.extend_from_slice(&body);
+                tracing::info!(item_no, slot, "maze tabula commit send (0x0D8)");
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "maze tabula commit send failed");
+                }
+            }
             AgentCommand::UseItem {
                 container,
                 slot,

@@ -272,12 +272,10 @@
   {
    "family": "world-render",
    "scenario": "Fort Ghelsba lift: ride on the deck",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.8",
-   "evidence": "artifacts/parity-survey-e366/g11/n1/b3.png; bd comment on kuluu-next-f6s0.31.8; reference w12/notes.md",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "After the lever pull the deck now travels but Kuluu does not carry the player: pose stays at -28.00 for 33 s while the reference carries it to -52.19. Deck phase is fixed; the ride is still open under the follow-up Bead."
+   "evidence": "artifacts/implement-b978-w40/recheck37/ghelsba-ride-heights.txt and ghelsba-ride-ends.png: Kuluu on 4c9df2602 carries the player on the deck from -28.01 to -52.19 (reference -52.19); height only, timing not measured here; reference half w12/notes.md",
+   "identity": "november"
   },
   {
    "family": "world-render",

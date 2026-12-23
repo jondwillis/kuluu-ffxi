@@ -45,6 +45,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::equipment_menu::EquipmentMenuPlugin)
             .add(super::automaton_menu::AutomatonEquipmentMenuPlugin)
             .add(super::inventory_menu::InventoryMenuPlugin)
+            .add(super::maze_monger::MazeMongerPlugin)
             .add(kuluu_render::hud::world_commands::WorldCommandsPresentationPlugin)
             .add(super::world_commands::WorldCommandsPlugin)
             .add(super::chat_availability::ChatAvailabilityPlugin)

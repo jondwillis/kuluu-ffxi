@@ -709,6 +709,8 @@ pub enum MenuKind {
     /// The automaton equipment screen; its cursor lives in
     /// `hud::automaton_equipment::AutomatonScreen`.
     Automaton,
+    /// The Maze tabula picker, over the Items list. `MazeMongerPlugin` owns it.
+    MazeTabula,
 
     /// The Blue Magic Set Spells editor, pushed over the Blue Magic Options page. Its
     /// cursor and data live in `hud::blue_spell_editor::BlueSpellView`.

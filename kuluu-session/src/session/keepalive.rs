@@ -544,6 +544,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::MoveItem { .. }
             | AgentCommand::DropItem { .. }
             | AgentCommand::UseItem { .. }
+            | AgentCommand::MazeTabulaCommit { .. }
             | AgentCommand::TreasureLot { .. }
             | AgentCommand::TreasurePass { .. } => self.inventory_command(cmd).await,
             AgentCommand::TextInput { .. }

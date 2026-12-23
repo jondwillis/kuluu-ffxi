@@ -85,12 +85,11 @@
   {
    "family": "session",
    "scenario": "Server-ended session after Shut Down: the client process exits",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-opq",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case shut-down",
+   "evidence": "artifacts/implement-b978-w40/recheck36/shutdown-exit.log",
    "identity": "november",
-   "reason": "Reference exits about 4 s after a gmlevel 5 Shut Down. Kuluu closed its window but hung in pipelined render teardown and was ended by signal.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu 9783a022d: /shutdown, server shutdown state 1, winit loop exits and the process ends about 1.5 s after the request (with in-app screenshots taken earlier in the session). The November reference also exits."
   },
   {
    "family": "session",
