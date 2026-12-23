@@ -1,4 +1,5 @@
 pub mod action;
+pub mod alter_ego;
 pub mod anim;
 pub mod archive;
 pub mod augment_text;
