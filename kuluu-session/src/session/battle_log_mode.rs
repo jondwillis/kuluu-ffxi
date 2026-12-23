@@ -122,6 +122,8 @@ const MSG_MAGIC_RECOVERS_HP: u16 = 7;
 const MSG_CRITICAL_HIT: u16 = 67;
 /// "<player> gains N experience points."
 const MSG_EXP_GAINED: u16 = 8;
+/// "EXP chain #n!" and the experience line, two rows of one entry.
+pub(super) const MSG_EXP_CHAIN: u16 = 253;
 /// "<player> attains level N!"
 const MSG_LEVEL_UP: u16 = 9;
 /// "<player> falls to level N.", which the reference logged as mode 133 for the
@@ -262,7 +264,12 @@ const BATTLE_MESSAGE_CASTER_OFFSET: usize = 0;
 const BATTLE_MESSAGE_TARGET_OFFSET: usize = 4;
 
 /// Messages that report a kill's reward after its "defeats" line.
-const KILL_REWARD_MESSAGES: [u16; 3] = [MSG_EXP_GAINED, MSG_LIMIT_POINTS, MSG_OBTAINS_GIL];
+const KILL_REWARD_MESSAGES: [u16; 4] = [
+    MSG_EXP_GAINED,
+    MSG_EXP_CHAIN,
+    MSG_LIMIT_POINTS,
+    MSG_OBTAINS_GIL,
+];
 /// Targets [`DefeatTags`] remembers before it forgets them all. A target that dies is
 /// forgotten at once, so only targets hit and never killed fill it.
 const REMEMBERED_TARGETS: usize = 512;
@@ -354,6 +361,10 @@ pub(super) fn defeat_messages_first<'a>(
     subs
 }
 
+/// The reference logged the player's chain entry as mode 121 and the player's
+/// parry as mode 29 (docs/combat-world-nov-retrial-survey-131d-w444-20261208.json).
+const EXP_CHAIN_MODE: u8 = 121;
+const PARRY_ON_SELF_MODE: u8 = 29;
 /// The mode of `/check` and `/checkparam` result lines, observed in the
 /// reference log whoever the target is.
 const CHECK_LOG_MODE: u8 = 191;
@@ -758,9 +769,15 @@ pub(super) fn battle_log_mode(
     if caster == self_id || on_self {
         match message_num {
             MSG_EXP_GAINED => return Some(131),
+            MSG_EXP_CHAIN => return Some(EXP_CHAIN_MODE),
             MSG_SKILL_RISES | MSG_SKILL_REACHES_LEVEL => return Some(129),
             _ => {}
         }
+    }
+    // The player parrying reads as a miss against the player
+    // (docs/combat-world-nov-retrial-survey-131d-w444-20261208.json).
+    if message_num == MSG_PARRIES && on_self {
+        return Some(PARRY_ON_SELF_MODE);
     }
     if message_num == MSG_DEFEATS && caster == self_id && !on_self {
         return Some(36);
@@ -920,7 +937,12 @@ pub(super) fn join_own_damage_entry(lines: &mut Vec<ChatLine>, message_num: u16)
         && JOINED_MODES
             .into_iter()
             .any(|mode| lines.iter().all(|line| line.channel == recovery(mode)));
+    let chain = message_num == MSG_EXP_CHAIN
+        && lines
+            .iter()
+            .all(|line| line.channel == recovery(EXP_CHAIN_MODE));
     let joins = other_entry
+        || lines.len() > 1 && chain
         || lines.len() > 1
             && (matches!(message_num, MSG_SPELL_DAMAGE | MSG_SKILL_DAMAGE)
                 && lines.iter().all(|line| line.channel == own_hit)
@@ -966,6 +988,30 @@ mod tests {
     const ME: u32 = 7;
     const MOB: u32 = 0x0100_4001;
     const ALLY: u32 = 9;
+
+    #[test]
+    fn an_exp_chain_is_one_entry_and_the_players_parry_logs_as_a_miss_on_them() {
+        let party = PartyRoster::default();
+        assert_eq!(
+            battle_log_mode(MSG_PARRIES, MOB, ME, ME, &party, None),
+            Some(29)
+        );
+        let mut lines: Vec<ChatLine> = ["EXP chain #1!", "Me gains 240 experience points."]
+            .map(|text| ChatLine::plain(ChatChannel::Battle, "Me", text))
+            .into();
+        classify(&mut lines, MSG_EXP_CHAIN, ME, ME, ME, &party, None);
+        join_own_damage_entry(&mut lines, MSG_EXP_CHAIN);
+        let [entry] = lines.as_slice() else {
+            panic!("one entry: {lines:?}");
+        };
+        assert_eq!(entry.text, "EXP chain #1!\nMe gains 240 experience points.");
+        assert_eq!(
+            entry.channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(121)
+            }
+        );
+    }
 
     #[test]
     fn a_kill_and_its_rewards_take_the_killing_result() {
@@ -1463,7 +1509,7 @@ mod tests {
                 [Some(114), Some(114), Some(114)],
                 [Some(104), Some(109), Some(114)],
             ),
-            (70, [None, None, None], [None, None, Some(41)]),
+            (70, [None, None, None], [Some(29), None, Some(41)]),
         ];
         for (message, hitting, hit) in cases {
             for (index, who) in [ME, ALLY, STRANGER].into_iter().enumerate() {
