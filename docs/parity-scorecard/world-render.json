@@ -2140,12 +2140,11 @@
   {
    "family": "world-render",
    "scenario": "Spriggan Spark use: dust burst and screen-wide streaks",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.11",
-   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_spriggan.png",
+   "evidence": "artifacts/implement-b978-w41/spriggan-20261223/pair.png; artifacts/implement-b978-w41/spriggan-20261223/kuluu-sheet.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu adds full-width horizontal purple and white bands over the same plume; the reference has sparse purple dust and the plume only."
+   "reason": "Re-checked 2026-12-23 on Kuluu a2acd08ee (xi-trial, West Ronfaure, one /item use, 27 frames at about 3 fps): no full-width bands; sparkle at the raised hand, sparkle at the lowered hand, then purple dust and the dark plume, as in the stored reference half (sheet survey-5ef9-w2, pin 4cb22de1). Time of day differs (Kuluu sunrise, reference night)."
   },
   {
    "family": "world-render",
