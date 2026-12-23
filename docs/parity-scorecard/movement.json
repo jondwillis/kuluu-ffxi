@@ -824,11 +824,10 @@
   {
    "family": "movement",
    "scenario": "Keyboard Size Full: Numpad 5 toggles first person and bare V does nothing",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference 2026-12-23: Numpad 5 enters and leaves first person and bare V does nothing. Kuluu bound bare V only; the fix awaits a live check.",
+   "status": "matched",
+   "reason": "Numpad 5 enters and leaves first person, bare V does nothing, Ctrl+V still toggles.",
    "bead": "kuluu-next-ee5n",
-   "evidence": "artifacts/implement-b978/keys-full/ref-full-numpad5-v-0.png; artifacts/implement-b978/keys-full/ref-full-numpad5-v-1.png; artifacts/implement-b978/keys-full/ref-full-numpad5-v-2.png",
+   "evidence": "artifacts/implement-b978/keys-full/ (reference); artifacts/implement-b978-w51/ee5n/ (Kuluu 3663eb050)",
    "identity": "november"
   }
  ]
