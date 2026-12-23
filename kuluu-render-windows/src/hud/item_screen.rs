@@ -1376,7 +1376,11 @@ pub(crate) fn update_item_screen(
         screen_mode,
     );
 
-    let list_focused = matches!(*focus, ItemMenuFocus::List | ItemMenuFocus::Move { .. });
+    // The reference marks the row an amount is being set for by its orange
+    // name, with no cursor bar.
+    let amount_row = retrieve_count(&mode).map(|_| cursor);
+    let list_focused =
+        matches!(*focus, ItemMenuFocus::List | ItemMenuFocus::Move { .. }) && amount_row.is_none();
     for (bar, mut visibility) in presentation.bars.iter_mut() {
         let want = if list_focused && start + bar.0 == cursor && cursor < total {
             Visibility::Inherited
@@ -1436,6 +1440,7 @@ pub(crate) fn update_item_screen(
         let line_color = match tag.0 {
             ItemRole::DetailRow(i) if extra_rows.contains(&i) => AUGMENT_LINE,
             ItemRole::DetailRow(i) if charge_row == Some(i) => theme::TIMER,
+            ItemRole::ListRowText(i) if amount_row == Some(start + i) => PICKED,
             _ => value.color,
         };
         if color.0 != line_color {

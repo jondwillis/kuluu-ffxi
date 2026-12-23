@@ -27,8 +27,36 @@ pub struct PbxOutcome {
     pub updates: Vec<(DeliveryBoxNo, DeliveryBoxUpdate)>,
     pub notices: Vec<String>,
     pub parcel_lines: Vec<ParcelLine>,
+    pub refusals: Vec<DeliveryRefusal>,
     pub settled: bool,
 }
+
+/// A refusal the reference words from the install's client strings, in its
+/// own log colour.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DeliveryRefusal {
+    RecipientFull,
+}
+
+impl DeliveryRefusal {
+    /// The entry of the install's refusal table
+    /// ([`ffxi_dat::xistring::REFUSAL_TEXT_FILE_ID`]).
+    pub fn table_entry(self) -> usize {
+        match self {
+            Self::RecipientFull => ffxi_dat::xistring::refusal_text::RECIPIENT_DELIVERY_BOX_FULL,
+        }
+    }
+
+    /// The same words for an install without that table.
+    pub fn fallback_text(self) -> &'static str {
+        match self {
+            Self::RecipientFull => "Recipient's delivery box is full.",
+        }
+    }
+}
+
+/// The log mode the reference gives these refusals.
+pub const REFUSAL_LOG_MODE: u8 = 123;
 
 /// What the player did with a Receive-box parcel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -386,6 +414,17 @@ impl DeliveryBoxSession {
             out.settled = true;
             return;
         }
+        // LSB's refused Send carries the parcel with its undispatched state
+        // (dboxutils.cpp SendConfirmation), which the window labels.
+        if r.command == pbx::command::SEND && r.state.is_some() {
+            let slot = r.post_work_no.max(0) as u8;
+            self.set_slot(box_no, slot, item_of(r), out);
+        }
+        if r.result == pbx::result::RECIPIENT_FULL {
+            out.refusals.push(DeliveryRefusal::RecipientFull);
+            out.settled = true;
+            return;
+        }
         let text = match r.result {
             pbx::result::INVENTORY_FULL => "Your inventory is full.".to_string(),
             // Reference text for a Get of an owned Rare item, which LSB fails
@@ -394,9 +433,6 @@ impl DeliveryBoxSession {
                 "You can only hold one item of that type.".to_string()
             }
             pbx::result::NO_SUCH_CHAR => "That character does not exist.".to_string(),
-            pbx::result::RECIPIENT_FULL => {
-                "The recipient's delivery box is at capacity.".to_string()
-            }
             pbx::result::BACKLOGGED => "Delivery orders are currently backlogged.".to_string(),
             code => format!(
                 "Delivery box request failed (command 0x{:02X}, result 0x{code:02X}).",
@@ -735,6 +771,40 @@ mod tests {
         let out = s.on_result(&done);
         assert!(out.sends.is_empty());
         assert!(out.settled, "zero Check settles the flow");
+    }
+
+    /// LSB refuses a Send at the recipient's cap with the parcel attached
+    /// and marked undispatched; the window keeps it labelled canceled and the
+    /// refusal is worded from the install, not as a client notice.
+    #[test]
+    fn a_refused_send_keeps_the_parcel_canceled_and_refuses_in_the_reference_words() {
+        let mut s = DeliveryBoxSession {
+            open: Some(DeliveryBoxNo::Outgoing),
+            ..Default::default()
+        };
+        let mut r = with_item(
+            result(
+                pbx::command::SEND,
+                DeliveryBoxNo::Outgoing,
+                pbx::result::RECIPIENT_FULL,
+            ),
+            3,
+            ffxi_proto::map::GIL_ITEM_NO,
+            3,
+            "Shadenative",
+        );
+        r.state.as_mut().unwrap().stat = pbx::stat::CANCELED;
+        let out = s.on_result(&r);
+        assert_eq!(out.refusals, vec![DeliveryRefusal::RecipientFull]);
+        assert!(out.notices.is_empty());
+        assert_eq!(
+            s.slots()[3].as_ref().map(|i| (i.quantity, i.stat)),
+            Some((3, pbx::stat::CANCELED))
+        );
+        assert_eq!(
+            DeliveryRefusal::RecipientFull.fallback_text(),
+            "Recipient's delivery box is full."
+        );
     }
 
     /// Take chains Accept → Get; Get success clears the slot.
