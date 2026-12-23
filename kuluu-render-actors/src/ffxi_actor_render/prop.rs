@@ -30,6 +30,10 @@ impl PropActorLoad {
     }
 }
 
+/// The face the reference gives every mannequin, in place of the face word of
+/// s2c 0x026 (`FFXiMain.dll` 30261102_0 VA 0x101CE980 passes it to VA 0x100AB590).
+const MANNEQUIN_FACE: u8 = 30;
+
 fn load_mannequin(root: &DatRoot, look: kuluu_snapshot::Mannequin) -> Result<LoadedActor, String> {
     let race = look.race;
     let motion_file = race
@@ -39,9 +43,7 @@ fn load_mannequin(root: &DatRoot, look: kuluu_snapshot::Mannequin) -> Result<Loa
     let dll = main_dll_for_root(root.root()).ok_or("FFXiMain.dll unreadable")?;
     let [_, head, body, hands, legs, feet, main, sub, ranged] = look.look;
     let equipped = EntityLook::Equipped {
-        // Word 0 of the packet names face 1, which the reference does not draw.
-        // Face 0 matches its Hume male; the other races still differ.
-        face: 0,
+        face: MANNEQUIN_FACE,
         race,
         head,
         body,
