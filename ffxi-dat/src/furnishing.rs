@@ -72,11 +72,22 @@ pub fn is_mannequin(item: u16) -> bool {
     MANNEQUINS.contains(&item)
 }
 
-/// The motion file of each playable race's mannequin poses, race 1 first: the
-/// clips `mq0?` to `mq4?` (`FFXiMain.dll` 30261102_0 VA 0x1037F0F0 names them
-/// by the low three bits of the pose byte; the files are those of the install).
-pub const MANNEQUIN_MOTION_FILES: [u32; 8] =
-    [10088, 13264, 16440, 19616, 22792, 23016, 26192, 29368];
+/// The first motion file of each playable race's mannequin poses, race 1
+/// first; the files are those of the install.
+const MANNEQUIN_MOTION_FILES: [u32; 8] = [10088, 13264, 16440, 19616, 22792, 23016, 26192, 29368];
+
+/// The clip the reference plays for pose 8.
+const HURRAY_CLIP: u8 = 6;
+
+/// The motion file and clip number of `pose` for `race`. The clip number names
+/// the clips `mq{clip}{part}`: the low three bits of the pose byte pick it and
+/// the rest pick the file after the race's first (`FFXiMain.dll` 30261102_0 VA
+/// 0x101CE980, names at VA 0x1037F0F0). `None` for a race that is not playable.
+pub fn mannequin_pose_clip(race: u8, pose: u8) -> Option<(u32, u8)> {
+    let base = *MANNEQUIN_MOTION_FILES.get(usize::from(race.checked_sub(1)?))?;
+    let clip = if pose == 8 { HURRAY_CLIP } else { pose & 7 };
+    Some((base + u32::from(pose >> 3), clip))
+}
 
 /// Whether the reference draws `item` as a skeleton model from its static
 /// model file, such as a statue or a campfire (VA 0x101CE980). Mannequins are
@@ -202,6 +213,207 @@ pub fn ground_wall_step(slot: u8, east: i8, north: i8) -> u8 {
         None
     };
     target.map_or(slot, |(index, _)| index as u8)
+}
+
+/// The arrow of a wall slot step: Up, Right, Down or Left in the layout view.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum WallArrow {
+    Up,
+    Right,
+    Down,
+    Left,
+}
+
+/// The wall slot the reference moves to from second-floor `slot`, the rule of
+/// its adjacency table (`FFXiMain.dll` 30261102_0 VA 0x1037E8B8, 92 rows).
+/// Slots run in fours, the highest first, so a step toward the floor on a side
+/// wall ends on the opposite side wall. The cursor stays where no slot lies
+/// that way.
+fn upper_wall_step(slot: u8, arrow: WallArrow) -> u8 {
+    const WEST: u8 = 0;
+    const NORTH: u8 = 36;
+    const EAST: u8 = 48;
+    const SOUTH: u8 = 84;
+    const END: u8 = 92;
+    const SIDE_PLACES: u8 = 9;
+    if slot >= END {
+        return slot;
+    }
+    let start = match slot {
+        s if s < NORTH => WEST,
+        s if s < EAST => NORTH,
+        s if s < SOUTH => EAST,
+        _ => SOUTH,
+    };
+    let (place, height) = ((slot - start) / 4, slot % 4);
+    let at = |start: u8, place: u8, height: u8| start + place * 4 + height;
+    match (start, arrow) {
+        (WEST | EAST, WallArrow::Up) if place + 1 < SIDE_PLACES => at(start, place + 1, height),
+        (WEST, WallArrow::Up) => at(NORTH, 0, height),
+        (EAST, WallArrow::Up) => at(NORTH, 2, height),
+        (WEST | EAST, WallArrow::Down) if place > 0 => at(start, place - 1, height),
+        (WEST, WallArrow::Down) => at(SOUTH, 0, height),
+        (EAST, WallArrow::Down) => at(SOUTH, 1, height),
+        (WEST, WallArrow::Left) | (EAST, WallArrow::Right) => {
+            at(start, place, height.saturating_sub(1))
+        }
+        (WEST, WallArrow::Right) | (EAST, WallArrow::Left) if height < 3 => {
+            at(start, place, height + 1)
+        }
+        (WEST, WallArrow::Right) => at(EAST, place, height),
+        (EAST, WallArrow::Left) => at(WEST, place, height),
+        (NORTH, WallArrow::Up) => at(start, place, height.saturating_sub(1)),
+        (SOUTH, WallArrow::Down) => at(start, place, height.saturating_sub(1)),
+        (NORTH, WallArrow::Down) | (SOUTH, WallArrow::Up) if height < 3 => {
+            at(start, place, height + 1)
+        }
+        (NORTH, WallArrow::Down) => match place {
+            0 => at(SOUTH, 0, height),
+            2 => at(SOUTH, 1, height),
+            _ => slot,
+        },
+        (SOUTH, WallArrow::Up) => at(NORTH, place * 2, height),
+        (NORTH, WallArrow::Left) if place > 0 => at(start, place - 1, height),
+        (NORTH, WallArrow::Left) => at(WEST, SIDE_PLACES - 1, height),
+        (NORTH, WallArrow::Right) if place < 2 => at(start, place + 1, height),
+        (NORTH, WallArrow::Right) => at(EAST, SIDE_PLACES - 1, height),
+        (SOUTH, WallArrow::Left) if place > 0 => at(start, place - 1, height),
+        (SOUTH, WallArrow::Left) => at(WEST, 0, height),
+        (SOUTH, WallArrow::Right) if place < 1 => at(start, place + 1, height),
+        (SOUTH, WallArrow::Right) => at(EAST, 0, height),
+        _ => slot,
+    }
+}
+
+/// The wall slot the cursor moves to from `slot` on `floor`. `east` and
+/// `north` are the arrow pressed, as -1, 0 or 1.
+pub fn wall_step(floor: u8, slot: u8, east: i8, north: i8) -> u8 {
+    if floor == 0 {
+        return ground_wall_step(slot, east, north);
+    }
+    let arrow = match (east.signum(), north.signum()) {
+        (_, 1) => WallArrow::Up,
+        (_, -1) => WallArrow::Down,
+        (1, _) => WallArrow::Right,
+        (-1, _) => WallArrow::Left,
+        _ => return slot,
+    };
+    upper_wall_step(slot, arrow)
+}
+
+/// The facing, in quarter turns, the layout editor gives wall `slot` on
+/// `floor` (`FFXiMain.dll` 30261102_0 VA 0x1037EA28 and 0x1037EA30).
+pub fn wall_rotation(floor: u8, slot: u8) -> Option<i8> {
+    match floor {
+        0 => ground_wall_rotation(slot),
+        1 => match slot {
+            0..36 => Some(3),
+            36..48 => Some(0),
+            48..84 => Some(1),
+            84..92 => Some(2),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// DAT-space position of wall `slot` on `floor` in the room of `room_model`.
+pub fn wall_position(room_model: u16, floor: u8, slot: u8) -> Option<[f32; 3]> {
+    wall_slot(room_model, floor, slot)
+}
+
+/// The number of wall slots on `floor`.
+pub fn wall_slot_count(floor: u8) -> u8 {
+    match floor {
+        0 => GROUND_WALL_SLOT_COUNT,
+        1 => 92,
+        _ => 0,
+    }
+}
+
+/// One placed furnishing as the layout view's object cursor reads it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CursorObject {
+    /// DAT-space position.
+    pub position: [f32; 3],
+    /// A wall furnishing's facing, which unfolds its wall onto the floor plan.
+    pub wall_rotation: Option<i8>,
+    /// Half of the rotated footprint along x and z, in yalms. Zero for a wall
+    /// furnishing.
+    pub half: [f32; 2],
+    /// Stacking level; 0 stands on the floor.
+    pub level: i8,
+    /// Whether other furnishings stand on this one.
+    pub carries: bool,
+}
+
+/// Two objects closer than this, by the sum of their offsets, share a spot.
+const SAME_SPOT: f32 = 0.1;
+
+impl CursorObject {
+    /// The floor-plan point, with a wall furnishing's height laid out past its
+    /// wall.
+    fn plan(&self) -> [f32; 2] {
+        let [x, y, z] = self.position;
+        let height = -y;
+        match self.wall_rotation.map(|turn| turn.rem_euclid(4)) {
+            None => [x, z],
+            Some(0) => [x, z + height],
+            Some(1) => [x + height, z],
+            Some(2) => [x, z - height],
+            Some(_) => [x - height, z],
+        }
+    }
+}
+
+/// The object the layout view's cursor moves to from `current` for an arrow,
+/// `east` and `north` as -1, 0 or 1 (`FFXiMain.dll` 30261102_0 VA
+/// 0x101D6CE0). The nearest object wins among those past the current one's
+/// half footprint in the arrow's direction and no further off that axis than
+/// along it. An object that shares a floor object's spot is taken at once,
+/// and a floor-level object wins over a stacked one at the same distance.
+pub fn cursor_step(objects: &[CursorObject], current: usize, east: i8, north: i8) -> usize {
+    let Some(from) = objects.get(current) else {
+        return current;
+    };
+    if east == 0 && north == 0 {
+        return current;
+    }
+    let [from_x, from_z] = from.plan();
+    let [half_x, half_z] = match from.wall_rotation {
+        None if !from.carries => from.half,
+        _ => [0.0, 0.0],
+    };
+    let mut best: Option<(usize, f32)> = None;
+    let mut plain: Option<(usize, f32)> = None;
+    for (index, object) in objects.iter().enumerate() {
+        if index == current {
+            continue;
+        }
+        let [x, z] = object.plan();
+        let (dx, dz) = (x - from_x, z - from_z);
+        if from.level == 0 && dx.abs() + dz.abs() < SAME_SPOT {
+            return index;
+        }
+        if east != 0 && (dx * f32::from(east) <= half_x || dx.abs() < dz.abs()) {
+            continue;
+        }
+        if north != 0 && (dz * f32::from(north) <= half_z || dz.abs() < dx.abs()) {
+            continue;
+        }
+        let distance = dx * dx + dz * dz;
+        if best.is_none_or(|(_, nearest)| distance < nearest) {
+            best = Some((index, distance));
+        }
+        if object.level == 0 && plain.is_none_or(|(_, nearest)| distance < nearest) {
+            plain = Some((index, distance));
+        }
+    }
+    match (plain, best) {
+        (Some((index, plain)), Some((_, best))) if (plain - best).abs() < SAME_SPOT => index,
+        (_, Some((index, _))) => index,
+        _ => current,
+    }
 }
 
 /// The cell at the DAT-space origin for each floor index, as (column, level,
@@ -631,5 +843,85 @@ mod tests {
         assert_eq!(ground_wall_rotation(0), Some(1));
         assert_eq!(ground_wall_rotation(3), Some(3));
         assert_eq!(ground_wall_rotation(5), None);
+    }
+
+    /// Rows of the reference's second-floor adjacency table, as (slot, up,
+    /// right, down, left).
+    #[test]
+    fn a_pose_picks_its_file_and_clip() {
+        assert_eq!(mannequin_pose_clip(1, 4), Some((10088, 4)));
+        assert_eq!(mannequin_pose_clip(6, 8), Some((23017, 6)));
+        assert_eq!(mannequin_pose_clip(7, 16), Some((26194, 0)));
+        assert_eq!(mannequin_pose_clip(0, 0), None);
+    }
+
+    #[test]
+    fn the_upper_wall_cursor_follows_the_reference_table() {
+        for (slot, up, right, down, left) in [
+            (0, 4, 1, 84, 0),
+            (3, 7, 51, 87, 2),
+            (35, 39, 83, 31, 34),
+            (36, 36, 40, 37, 32),
+            (39, 38, 43, 87, 35),
+            (43, 42, 47, 43, 39),
+            (47, 46, 83, 91, 43),
+            (48, 52, 48, 88, 49),
+            (51, 55, 50, 91, 3),
+            (80, 44, 80, 76, 81),
+            (84, 85, 88, 84, 0),
+            (87, 39, 91, 86, 3),
+            (91, 47, 51, 90, 87),
+        ] {
+            let step = |east, north| wall_step(1, slot, east, north);
+            assert_eq!(
+                (step(0, 1), step(1, 0), step(0, -1), step(-1, 0)),
+                (up, right, down, left),
+                "slot {slot}"
+            );
+        }
+        assert_eq!(wall_rotation(1, 36), Some(0));
+        assert_eq!(wall_rotation(1, 84), Some(2));
+        assert_eq!(wall_rotation(1, 92), None);
+    }
+
+    fn floor_object(x: f32, z: f32) -> CursorObject {
+        CursorObject {
+            position: [x, 0.0, z],
+            wall_rotation: None,
+            half: [0.6, 0.6],
+            level: 0,
+            carries: false,
+        }
+    }
+
+    #[test]
+    fn the_object_cursor_takes_the_nearest_object_in_the_arrows_cone() {
+        let objects = [
+            floor_object(0.0, 0.0),
+            floor_object(2.0, 1.0),
+            floor_object(4.0, 0.0),
+            floor_object(1.0, 3.0),
+            floor_object(-0.3, -2.0),
+        ];
+        assert_eq!(cursor_step(&objects, 0, 1, 0), 1);
+        assert_eq!(cursor_step(&objects, 0, 0, 1), 3);
+        assert_eq!(cursor_step(&objects, 0, 0, -1), 4);
+        assert_eq!(cursor_step(&objects, 0, -1, 0), 0, "nothing to the west");
+        assert_eq!(cursor_step(&objects, 1, 1, 0), 2);
+    }
+
+    #[test]
+    fn a_wall_object_lies_past_its_wall_by_its_height() {
+        let wall = CursorObject {
+            position: [6.5, -3.0, 0.0],
+            wall_rotation: Some(1),
+            half: [0.0, 0.0],
+            level: 0,
+            carries: false,
+        };
+        let objects = [floor_object(5.0, 0.0), wall];
+        assert_eq!(cursor_step(&objects, 0, 1, 0), 1);
+        assert_eq!(cursor_step(&objects, 1, -1, 0), 0);
+        assert_eq!(wall.plan(), [9.5, 0.0]);
     }
 }

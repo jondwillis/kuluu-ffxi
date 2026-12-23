@@ -4523,6 +4523,14 @@ pub enum AgentCommand {
         rotation: i8,
     },
 
+    /// Enter in the Mog House Layout view with no menu, on the furnishing
+    /// under the viewer's object cursor. The session opens that furnishing's
+    /// menu.
+    SelectFurniture {
+        container: u8,
+        slot: u8,
+    },
+
     /// Answer a GM tell prompt. The session builds the reply tell to `sender`.
     GmTellAnswer {
         sender: String,
