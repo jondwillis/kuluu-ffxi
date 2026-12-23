@@ -827,35 +827,45 @@ pub fn build_subpacket_layout_remove(sync: u16, item: u16, slot: u8, container: 
     buf
 }
 
-/// c2s 0x0FC, 0x0FD or 0x0FE for a Gardening request, laid out as the
+/// c2s 0x0FC, 0x0FD, 0x0FE or 0x0FF for a Gardening request, laid out as the
 /// reference sent them
 /// (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
-/// Sow ends with two container bytes, both 1 in every observed sow. Which
-/// one is the seed container is not known; this sends the pot's first. Empty
-/// sends 1 after the container, which was the only value seen.
+/// Harvest and Dry were not captured: their layouts come from static reading
+/// of the pinned FFXiMain senders (functions 0x100f0fb0 and 0x100f1010).
+/// Sow and Feed share the 0x0FC sender. It ends with two container bytes, both
+/// 1 in every observed sow; this sends the pot's first. The byte after the
+/// 0x0FE container is 0 for Harvest and 1 for Empty Pot.
 pub fn build_subpacket_gardening(
     sync: u16,
     request: crate::local_menu::GardeningRequest,
 ) -> Vec<u8> {
     use crate::local_menu::GardeningRequest;
-    use ffxi_proto::map::c2s::{MYROOM_PLANT_EMPTY, MYROOM_PLANT_EXAMINE, MYROOM_PLANT_SOW};
+    use ffxi_proto::map::c2s::{
+        MYROOM_PLANT_DRY, MYROOM_PLANT_EMPTY, MYROOM_PLANT_EXAMINE, MYROOM_PLANT_SOW,
+    };
     let (opcode, pot, len) = match request {
         GardeningRequest::Examine(pot) => (MYROOM_PLANT_EXAMINE, pot, 8),
-        GardeningRequest::Sow { pot, .. } => (MYROOM_PLANT_SOW, pot, 12),
-        GardeningRequest::Empty(pot) => (MYROOM_PLANT_EMPTY, pot, 12),
+        GardeningRequest::Add { pot, .. } => (MYROOM_PLANT_SOW, pot, 12),
+        GardeningRequest::Harvest(pot) | GardeningRequest::Empty(pot) => {
+            (MYROOM_PLANT_EMPTY, pot, 12)
+        }
+        GardeningRequest::Dry(pot) => (MYROOM_PLANT_DRY, pot, 8),
     };
     let mut buf = vec![0u8; len];
     buf[0..4].copy_from_slice(&build_subpacket_header(opcode, (len / 4) as u16, sync));
     buf[4..6].copy_from_slice(&pot.item.to_le_bytes());
     match request {
-        GardeningRequest::Sow { seed, .. } => {
-            buf[6..8].copy_from_slice(&seed.item.to_le_bytes());
+        GardeningRequest::Add { item, .. } => {
+            buf[6..8].copy_from_slice(&item.item.to_le_bytes());
             buf[8] = pot.slot;
-            buf[9] = seed.slot;
+            buf[9] = item.slot;
             buf[10] = pot.container;
-            buf[11] = seed.container;
+            buf[11] = item.container;
         }
-        GardeningRequest::Examine(_) | GardeningRequest::Empty(_) => {
+        GardeningRequest::Examine(_)
+        | GardeningRequest::Harvest(_)
+        | GardeningRequest::Empty(_)
+        | GardeningRequest::Dry(_) => {
             buf[6] = pot.slot;
             buf[7] = pot.container;
         }
@@ -2173,12 +2183,20 @@ mod tests {
             [0xfd, 0x04, 0x1c, 0x01, 0xd9, 0x00, 0x01, 0x01]
         );
         assert_eq!(
-            build(GardeningRequest::Sow { pot, seed }),
+            build(GardeningRequest::Add { pot, item: seed }),
             [0xfc, 0x06, 0x1c, 0x01, 0xd9, 0x00, 0x3c, 0x02, 0x01, 0x02, 0x01, 0x01]
         );
         assert_eq!(
             build(GardeningRequest::Empty(GardeningPot { slot: 3, ..pot })),
             [0xfe, 0x06, 0x1c, 0x01, 0xd9, 0x00, 0x03, 0x01, 0x01, 0x00, 0x00, 0x00]
+        );
+        assert_eq!(
+            build(GardeningRequest::Harvest(pot)),
+            [0xfe, 0x06, 0x1c, 0x01, 0xd9, 0x00, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00]
+        );
+        assert_eq!(
+            build(GardeningRequest::Dry(pot)),
+            [0xff, 0x04, 0x1c, 0x01, 0xd9, 0x00, 0x01, 0x01]
         );
     }
 

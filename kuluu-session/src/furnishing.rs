@@ -42,6 +42,9 @@ pub struct LayoutPlacement {
     pub rotation: i8,
 }
 
+/// Fire Crystal to Dark Crystal.
+const GARDENING_CRYSTALS: std::ops::RangeInclusive<u16> = 4096..=4103;
+
 /// What Gardening does with an item, from its DAT item type. In the item DAT
 /// of game build 30261102_0 the flowerpots 216 to 221 have type 12 and the
 /// Herb, Vegetable, Fruit, Grain and Wildgrass Seeds have type 11. The
@@ -203,11 +206,24 @@ impl SafeFurnishings {
             .collect()
     }
 
-    /// Whether the flowerpot `pot` holds a plant, so its menu offers Empty Pot.
-    pub fn pot_is_sown(&self, pot: GardeningPot) -> bool {
+    /// The crystals in `container` as (slot, item), in slot order. The pinned
+    /// FFXiMain lets only item ids 0x1000 to 0x1007 be picked
+    /// (function 0x10208860).
+    pub fn crystals(&self, container: u8) -> Vec<(u8, u16)> {
+        self.slots
+            .range((container, 0)..=(container, u8::MAX))
+            .filter(|(_, slot)| GARDENING_CRYSTALS.contains(&slot.item))
+            .map(|(&(_, index), slot)| (index, slot.item))
+            .collect()
+    }
+
+    /// The planting state of the flowerpot `pot`, or `None` when its slot no
+    /// longer holds it.
+    pub fn pot_state(&self, pot: GardeningPot) -> Option<FlowerpotExtdata> {
         self.slots
             .get(&(pot.container, pot.slot))
-            .is_some_and(|slot| slot.item == pot.item && slot.pot.is_sown())
+            .filter(|slot| slot.item == pot.item)
+            .map(|slot| slot.pot)
     }
 }
 
@@ -388,12 +404,19 @@ pub(crate) mod tests {
         assert_eq!(safes.seeds(1), [(3, 572)]);
         assert_eq!(safes.seeds(9), [(5, 572)]);
 
-        assert!(!safes.pot_is_sown(pot));
+        assert_eq!(safes.pot_state(pot).map(|pot| pot.stage), Some(0));
         let sown = [1, 0x40, 0, 0, 2, 0x19, 8, 0, 9];
         safes.apply_attr(&attr(1, 1, 217, &sown));
-        assert!(safes.pot_is_sown(pot));
+        assert_eq!(safes.pot_state(pot).map(|pot| pot.stage), Some(1));
         safes.apply_attr(&attr(1, 1, 217, &placed_pot));
-        assert!(!safes.pot_is_sown(pot), "Empty Pot clears byte 0");
+        assert_eq!(
+            safes.pot_state(pot).map(|pot| pot.stage),
+            Some(0),
+            "Empty Pot clears byte 0"
+        );
+        safes.apply_attr(&attr(1, 7, 4096, &[]));
+        safes.apply_attr(&attr(1, 8, 4104, &[]));
+        assert_eq!(safes.crystals(1), [(7, 4096)], "a cluster is not offered");
 
         // A seed stack that runs out leaves the list.
         let mut num = [0u8; 8];

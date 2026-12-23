@@ -282,6 +282,31 @@ impl SysMesResolver {
         (!lines.is_empty()).then_some(lines)
     }
 
+    /// A Gardening line of the Moogle, from the system-message table. The
+    /// table holds the sentence alone and the reference puts the speaker
+    /// before it. `Either` picks one of its two entries at random. `None`
+    /// without the table or its entry.
+    pub(super) fn moogle_line(&mut self, line: crate::local_menu::MoogleLine) -> Option<ChatLine> {
+        use crate::local_menu::MoogleLine;
+        let entry = match line {
+            MoogleLine::Entry(entry) => entry,
+            MoogleLine::Either(first) => first + u16::from(coin_flip()),
+        };
+        let composed = self
+            .table()?
+            .message(usize::from(entry), &SysMesParams::default())?;
+        let mut line = chat_lines(&composed).into_iter().next()?;
+        line.text.insert_str(0, MOOGLE_PREFIX);
+        line.spans.insert(
+            0,
+            ChatSpan {
+                text: MOOGLE_PREFIX.to_string(),
+                kind: ChatSpanKind::Text,
+            },
+        );
+        Some(line)
+    }
+
     fn item_table(&mut self) -> Option<&ffxi_dat::item_dat::ItemTable> {
         let root = self.root.as_ref();
         self.items
@@ -303,6 +328,15 @@ impl SysMesResolver {
             article: table.log_article(item_id).map(|a| a.word()),
         })
     }
+}
+
+const MOOGLE_PREFIX: &str = "Moogle : ";
+
+fn coin_flip() -> bool {
+    use rand::TryRng as _;
+    rand::rngs::SysRng
+        .try_next_u32()
+        .is_ok_and(|bits| bits & 1 == 1)
 }
 
 /// The log forms of one item name.
