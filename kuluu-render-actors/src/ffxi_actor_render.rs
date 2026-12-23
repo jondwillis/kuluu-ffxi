@@ -2882,9 +2882,12 @@ impl FfxiRenderActor {
     /// EffectRoutineInterpolatedEffects.kt KnockBackInstance init): the
     /// knock-down clip for `animation_frames`, the lock for the whole run. It
     /// deliberately consults neither the pose-idle nor the scheduler lock a
-    /// flinch checks: a knockback lands over a swing, a cast pose or the draw.
-    pub fn begin_knockback(&mut self, dir: Vec2, level: u8, animation_frames: f32) {
+    /// flinch checks: a knockback lands over a swing, a cast pose or the draw. `rear` picks
+    /// the `bb0?`/`bb1?` clips of a source behind the actor
+    /// (docs/flare-lantern-target-clip-specs-implement-8d80-w6-20261223.json).
+    pub fn begin_knockback(&mut self, dir: Vec2, level: u8, animation_frames: f32, rear: bool) {
         let kb = KnockbackPlayback {
+            rear,
             dir,
             magnitude: level as f32 / KNOCKBACK_LEVEL_DIVISOR,
             animation_frames: animation_frames.max(0.0),
@@ -2893,7 +2896,11 @@ impl FfxiRenderActor {
         };
         self.knockback = Some(kb);
         self.begin_completion_motion(
-            DatId::from_str(KNOCKBACK_DOWN_CLIP),
+            DatId::from_str(if rear {
+                KNOCKBACK_BACK_DOWN_CLIP
+            } else {
+                KNOCKBACK_DOWN_CLIP
+            }),
             CompletionMotion {
                 local_clips: &[],
                 duration_frames: kb.total_frames(),
@@ -2916,7 +2923,11 @@ impl FfxiRenderActor {
         if !kb.stand_up_started && kb.run_time > kb.animation_frames {
             kb.stand_up_started = true;
             self.begin_completion_motion(
-                DatId::from_str(KNOCKBACK_STAND_UP_CLIP),
+                DatId::from_str(if kb.rear {
+                    KNOCKBACK_BACK_STAND_UP_CLIP
+                } else {
+                    KNOCKBACK_STAND_UP_CLIP
+                }),
                 CompletionMotion {
                     local_clips: &[],
                     duration_frames: KNOCKBACK_STAND_UP_FRAMES,
@@ -3617,6 +3628,8 @@ enum EngageMachine {
 // (scheduler_runtime::ROUTINE_FPS), the clock xim's interpolated effects tick on.
 const KNOCKBACK_DOWN_CLIP: &str = "bf0?";
 const KNOCKBACK_STAND_UP_CLIP: &str = "bf1?";
+const KNOCKBACK_BACK_DOWN_CLIP: &str = "bb0?";
+const KNOCKBACK_BACK_STAND_UP_CLIP: &str = "bb1?";
 pub const KNOCKBACK_STAND_UP_FRAMES: f32 = 8.0;
 const KNOCKBACK_LEVEL_DIVISOR: f32 = 2.0;
 const KNOCKBACK_VELOCITY_DIVISOR: f32 = 8.0;
@@ -3636,6 +3649,8 @@ pub struct KnockbackPlayback {
     pub animation_frames: f32,
     pub run_time: f32,
     pub stand_up_started: bool,
+    /// The source was behind the actor when the knockback began.
+    rear: bool,
 }
 
 impl KnockbackPlayback {
@@ -17574,7 +17589,7 @@ mod pose_resolution_tests {
         let mut actor = render_actor_for_test(skeleton, Vec::new());
         assert!(actor.advance_knockback(1.0).is_none());
 
-        actor.begin_knockback(Vec2::new(1.0, 0.0), 4, 10.0);
+        actor.begin_knockback(Vec2::new(1.0, 0.0), 4, 10.0, false);
         assert!(actor.knockback_active());
         assert!(
             actor
@@ -17612,6 +17627,12 @@ mod pose_resolution_tests {
         assert!(last.x > 0.0, "the shove keeps going during the stand-up");
         assert!(!actor.knockback_active(), "18 frames in, the run is over");
         assert!(actor.advance_knockback(1.0).is_none());
+
+        actor.begin_knockback(Vec2::new(1.0, 0.0), 1, 10.0, true);
+        let clip = |actor: &FfxiRenderActor| actor.action.map(|a| a.clip_id);
+        assert_eq!(clip(&actor), Some(DatId::from_str("bb0?")));
+        let _ = actor.advance_knockback(11.0);
+        assert_eq!(clip(&actor), Some(DatId::from_str("bb1?")));
     }
 
     #[test]
@@ -19402,7 +19423,7 @@ pub mod test_support;
 pub use test_support::{
     advance_actor_pose_standalone_locked, motionless_render_actor_for_test, render_actor_for_test,
     render_actor_with_routines_for_test, render_actor_with_skeleton_clips,
-    set_weapon_effects_for_test,
+    set_weapon_effects_for_test, settle_baseline_idle_for_test,
 };
 
 #[cfg(test)]

@@ -237,6 +237,7 @@ fn dispatch_synthesis_effects(
                     cutscene_actor: None,
                     fit_motion: false,
                     motion_key: None,
+                    no_action_request: false,
                 },
             );
         };

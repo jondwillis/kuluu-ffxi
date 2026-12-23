@@ -415,6 +415,9 @@ enum PendingActionDispatch {
         /// The key the end report names when it is not `routine`
         /// ([`ActiveScheduler::cutscene_motion_key`]).
         motion_key: Option<[u8; 4]>,
+        /// True for an s2c 0x03A cast that starts no action request
+        /// ([`ActiveScheduler::marked_without_action_request`]).
+        no_action_request: bool,
     },
     /// A routine whose schedulers live in container A (the pending vec's file id) and whose
     /// clips may also come from container B: a Tpc routine (the LOADEXTSCHEDULER cue,
@@ -481,6 +484,7 @@ impl ActionDatCache {
                 cutscene_actor: None,
                 fit_motion: false,
                 motion_key: None,
+                no_action_request: false,
             },
         );
     }
@@ -840,6 +844,22 @@ fn flatten_file_routine(
         lookup = lookup.with_dat(&g.schedulers);
     }
     ActiveScheduler::from_routine_with_caster(&lookup, &own, routine)
+}
+
+/// Applies the flags a [`PendingActionDispatch::Routine`] carries to its flattened routine.
+#[cfg(not(target_arch = "wasm32"))]
+fn apply_dispatch_flags(
+    mut active: ActiveScheduler,
+    fit_motion: bool,
+    no_action_request: bool,
+) -> ActiveScheduler {
+    if fit_motion {
+        active = active.fitting_motion_loops();
+    }
+    if no_action_request {
+        active = active.marked_without_action_request();
+    }
+    active
 }
 
 /// Scales each shot-dissolve stage of a cue-started routine by the cue's 0x45 duration
@@ -1414,6 +1434,7 @@ pub fn poll_action_dat_tasks(
                 cutscene_actor,
                 fit_motion,
                 motion_key,
+                no_action_request,
             } => {
                 let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
                     // Report even when the actor is not tracked: the session's pending hold
@@ -1478,9 +1499,7 @@ pub fn poll_action_dat_tasks(
                 scale_shot_dissolves(&parsed.schedulers, routine, duration, &mut active.stages);
                 active.cutscene_motion_actor = cutscene_actor;
                 active.cutscene_motion_key = motion_key;
-                if fit_motion {
-                    active = active.fitting_motion_loops();
-                }
+                active = apply_dispatch_flags(active, fit_motion, no_action_request);
                 // Own DAT assets: the entity keeps its first ActionAssets while `dead` runs.
                 active.assets = Some(Arc::clone(&parsed.assets));
                 if !active.stages.is_empty() {
@@ -1914,6 +1933,14 @@ pub fn dispatch_flinch_stages(
             let Ok(mut actor) = q_render.get_mut(child) else {
                 continue;
             };
+            let flinch = matches!(
+                stage.kind,
+                StageKind::FlinchOnCaster | StageKind::FlinchOnTarget
+            );
+            if flinch && actor.knockback_active() {
+                tracing::debug!(target: "combat", "COMBAT_FLINCH host={} skip-knockback", host.index());
+                continue;
+            }
             if !actor.is_pose_idle() {
                 tracing::debug!(target: "combat", "COMBAT_FLINCH host={} skip-not-idle", host.index());
                 continue;
@@ -1925,33 +1952,36 @@ pub fn dispatch_flinch_stages(
                     Some(ev.actor)
                 };
                 let rear = source.is_some_and(|source| {
-                    let (Ok(from), Ok(to), Ok(world), Some(state)) = (
-                        positions.get(source),
-                        positions.get(host),
-                        q_kind.get(host),
+                    source_is_behind(
+                        source,
+                        host,
+                        &positions,
+                        &q_kind,
                         state.as_deref(),
-                    ) else {
-                        return false;
-                    };
-                    live_actor_heading(state, prediction.as_deref(), world.id).is_some_and(
-                        |angle| {
-                            kuluu_render_actors::combat_stance::forward_from_rad(angle)
-                                .dot(from.translation - to.translation)
-                                <= 0.0
-                        },
+                        prediction.as_deref(),
                     )
                 });
-                let reaction = match stage.defend_pose {
-                    Some(pose) if pose.motion == ffxi_dat::scheduler::DefendMotion::Guard => {
-                        Some((true, pose.animation_duration))
+                match stage.defend_pose {
+                    // A flinch asks for `dfi?` or `dbi?` and never falls back to `dfm?`: an
+                    // idle player-race NPC has no battle files, so it plays nothing
+                    // (docs/flare-lantern-target-clip-specs-implement-8d80-w6-20261223.json).
+                    None => {
+                        let duration = stage.flinch_duration.unwrap_or(0.0);
+                        actor.request_reaction(rear, false, stage.max_loops, duration);
+                        continue;
                     }
-                    None => stage.flinch_duration.map(|duration| (false, duration)),
-                    _ => None,
-                };
-                if reaction.is_some_and(|(guard, duration)| {
-                    actor.request_reaction(rear, guard, stage.max_loops, duration)
-                }) {
-                    continue;
+                    Some(pose)
+                        if pose.motion == ffxi_dat::scheduler::DefendMotion::Guard
+                            && actor.request_reaction(
+                                rear,
+                                true,
+                                stage.max_loops,
+                                pose.animation_duration,
+                            ) =>
+                    {
+                        continue;
+                    }
+                    Some(_) => {}
                 }
             }
             let (clip, anim_dur) = match stage.defend_pose {
@@ -2048,11 +2078,42 @@ fn knockback_xy(snap: &kuluu_snapshot::SceneSnapshot, id: u32) -> Option<Vec2> {
         .map(|e| Vec2::new(e.pos.x, e.pos.y))
 }
 
+/// Whether `source` stands behind `host`, by `host`'s live heading. False without the
+/// transforms or the heading.
+#[cfg(not(target_arch = "wasm32"))]
+fn source_is_behind(
+    source: Entity,
+    host: Entity,
+    positions: &Query<&Transform>,
+    q_kind: &Query<&kuluu_render_core::components::WorldEntity>,
+    state: Option<&kuluu_render_core::snapshot::SceneState>,
+    prediction: Option<&kuluu_render_actors::combat_stance::EntityPrediction>,
+) -> bool {
+    let (Ok(from), Ok(to), Ok(world), Some(state)) = (
+        positions.get(source),
+        positions.get(host),
+        q_kind.get(host),
+        state,
+    ) else {
+        return false;
+    };
+    live_actor_heading(state, prediction, world.id).is_some_and(|angle| {
+        kuluu_render_actors::combat_stance::forward_from_rad(angle)
+            .dot(from.translation - to.translation)
+            <= 0.0
+    })
+}
+
+/// The knockback level of a routine that runs with no action request
+/// (docs/flare-lantern-target-clip-specs-implement-8d80-w6-20261223.json).
+const NO_REQUEST_KNOCKBACK_LEVEL: u8 = 1;
+
 /// The routine's knockback stage (ffxi-dat StageKind::Knockback, xim 0x5E /
 /// 0xBF): every victim the 0x028 marked shoves away from the attacker, faces
 /// it, and plays the knock-down (EffectRoutineInstance.kt
 /// handleKnockBackRoutine, KnockBackInstance). The self victim's facing goes
-/// to the walker through SelfKnockback so it rides the next Move.
+/// to the walker through SelfKnockback so it rides the next Move. A routine with no action
+/// request and no pending levels knocks its own target back at level 1, which it does not turn.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_knockback_stages(
     mut events: MessageReader<SchedulerStageEvent>,
@@ -2063,6 +2124,10 @@ pub fn dispatch_knockback_stages(
     q_kind: Query<&kuluu_render_core::components::WorldEntity>,
     q_roots: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderRoot>,
     mut q_render: Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    prediction: Option<Res<kuluu_render_actors::combat_stance::EntityPrediction>>,
+    positions: Query<&Transform>,
+    q_scheds: Query<&ActiveSchedulers>,
+    q_target: Query<&ActionTarget>,
 ) {
     for ev in events.read() {
         if ev.stage.stage.kind != StageKind::Knockback {
@@ -2071,9 +2136,21 @@ pub fn dispatch_knockback_stages(
         let Ok(caster) = q_kind.get(ev.actor) else {
             continue;
         };
-        let Some((hits, _)) = pending.by_actor.remove(&caster.id) else {
-            tracing::debug!(target: "combat", "KNOCKBACK stage caster={} no-pending-levels", caster.id);
-            continue;
+        let (hits, requested) = match pending.by_actor.remove(&caster.id) {
+            Some((hits, _)) => (hits, true),
+            None => {
+                let target = q_scheds
+                    .get(ev.actor)
+                    .is_ok_and(|s| s.routine_without_action_request(ev.identity.routine_instance))
+                    .then(|| ev.target.or_else(|| q_target.get(ev.actor).ok()?.0))
+                    .flatten()
+                    .and_then(|target| q_kind.get(target).ok());
+                let Some(target) = target else {
+                    tracing::debug!(target: "combat", "KNOCKBACK stage caster={} no-pending-levels", caster.id);
+                    continue;
+                };
+                (vec![(target.id, NO_REQUEST_KNOCKBACK_LEVEL)], false)
+            }
         };
         let snap = &state.snapshot;
         let Some(source) = knockback_xy(snap, caster.id) else {
@@ -2097,9 +2174,19 @@ pub fn dispatch_knockback_stages(
             let Ok(mut actor) = q_render.get_mut(root.0) else {
                 continue;
             };
-            tracing::debug!(target: "combat", "KNOCKBACK caster={} target={} level={} frames={}", caster.id, target_id, level, animation_frames);
-            actor.begin_knockback(dir.normalize(), level, animation_frames);
-            if snap.self_char_id == Some(target_id) {
+            let turns_to_source = requested && snap.self_char_id == Some(target_id);
+            let rear = !turns_to_source
+                && source_is_behind(
+                    ev.actor,
+                    wire,
+                    &positions,
+                    &q_kind,
+                    Some(&state),
+                    prediction.as_deref(),
+                );
+            tracing::debug!(target: "combat", "KNOCKBACK caster={} target={} level={} frames={} rear={}", caster.id, target_id, level, animation_frames, rear);
+            actor.begin_knockback(dir.normalize(), level, animation_frames, rear);
+            if turns_to_source {
                 self_kb.face_toward = Some(source);
             }
         }
@@ -3030,6 +3117,7 @@ pub fn dispatch_cutscene_motion(
                         cutscene_actor: Some(actor),
                         fit_motion: false,
                         motion_key: None,
+                        no_action_request: false,
                     },
                 );
             }
@@ -3114,6 +3202,7 @@ pub fn dispatch_cutscene_motion(
                                 cutscene_actor: Some(actor),
                                 fit_motion: false,
                                 motion_key: None,
+                                no_action_request: false,
                             },
                         );
                     }
@@ -3180,6 +3269,7 @@ pub fn dispatch_cutscene_motion(
                         cutscene_actor: Some(actor),
                         fit_motion: false,
                         motion_key: None,
+                        no_action_request: false,
                     },
                 );
             }
@@ -4757,6 +4847,7 @@ pub fn dispatch_spell_effect_stages(
                 cutscene_actor: None,
                 fit_motion: false,
                 motion_key: None,
+                no_action_request: false,
             },
         );
     }
@@ -4903,6 +4994,7 @@ pub fn dispatch_entity_emoted(
                                 cutscene_actor: event_actor,
                                 fit_motion: true,
                                 motion_key: Some(motion_key),
+                                no_action_request: false,
                             },
                         );
                         continue;
@@ -4954,6 +5046,7 @@ pub fn dispatch_level_up(
                 cutscene_actor: None,
                 fit_motion: false,
                 motion_key: None,
+                no_action_request: false,
             },
         );
     }
@@ -5205,9 +5298,9 @@ impl Plugin for SchedulerRuntimePlugin {
                     crate::particle_sim::sync_particle_meshes,
                     dispatch_sound_stages,
                     dispatch_motion_stages,
-                    dispatch_flinch_stages,
                     collect_knockback_hits,
                     dispatch_knockback_stages,
+                    dispatch_flinch_stages,
                     tick_knockbacks,
                     (dispatch_damage_callback_stages, settle_dead_from_action).chain(),
                     dispatch_target_routine_stages,
@@ -5342,6 +5435,10 @@ fn trace_actor_yaw(
         tracing::info!(target: "yaw_trace", id, yaw, x = t.translation.x, z = t.translation.z, "actor yaw");
     }
 }
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+#[path = "scheduler_runtime/target_clip_tests.rs"]
+mod target_clip_tests;
 
 #[cfg(test)]
 mod tests {
@@ -6170,6 +6267,7 @@ mod tests {
                 cutscene_actor: None,
                 fit_motion: false,
                 motion_key: None,
+                no_action_request: false,
             },
         ));
         app.update();
@@ -13147,7 +13245,7 @@ mod tests {
             .entity_mut(remote_actor)
             .get_mut::<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>()
             .expect("the remote's render actor")
-            .begin_knockback(Vec2::X, 4, 12.0);
+            .begin_knockback(Vec2::X, 4, 12.0, false);
         run(&mut app);
         assert!(
             app.world().entity(remote_actor).contains::<ActorAirborne>(),
