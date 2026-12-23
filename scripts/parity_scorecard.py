@@ -11,6 +11,8 @@ With --check-beads, count re-trials for unsettled rows whose owning Bead, or eve
 It also lists landed Beads: ones a commit cites that are still open and wait for their Kuluu check.
 With --check-trials, list matched rows whose paired trial ran on a build that lacks the newest client-source
 commit of the row's Bead. Each is a WARN line to re-trial; it does not fail the check.
+Only rows that went stale after the last automated review are listed. The review-ledger branch gives that time.
+--trials-since REVISION_OR_DATE sets another start, and --all-trials lists every row. The summary counts all of them.
 With --check-census, also check the census gap register next to the scorecard.
 Open census gaps are the remaining survey work, not register errors; they are counted by family and fixture group.
 A `retail-only` gap waits for input that only a retail server can supply. It is counted apart and is not survey work.
@@ -28,6 +30,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import census_gaps_store  # noqa: E402
 import census_wait  # noqa: E402
+import review_ledger  # noqa: E402
 import scorecard_store  # noqa: E402
 
 STATUSES = {'matched', 'different', 'missing', 'unverified', 'excluded'}
@@ -358,19 +361,27 @@ def open_breakdown(unresolved, records):
     return reachable, lock, other, residual
 
 
-def period_gaps(since):
-    """Return the register at the last commit before `since` (a revision, or a date such as `2026-12-04`), or None."""
+def commit_at(since):
+    """Return the commit of `since`: a revision, or the last one before a date such as `2026-12-04`. None without one."""
     for args in (['rev-parse', '--verify', '--quiet', f'{since}^{{commit}}'],
                  ['rev-list', '-1', f'--before={since}', 'HEAD']):
         result = subprocess.run(['git', *args], capture_output=True, text=True, cwd=census_wait.ROOT)
         revision = result.stdout.strip()
         if result.returncode == 0 and revision:
-            try:
-                doc = census_gaps_store.load_at(revision, root=census_wait.ROOT)
-            except (subprocess.SubprocessError, ValueError, KeyError, OSError):
-                return None
-            return doc['gaps'] if doc else None
+            return revision
     return None
+
+
+def period_gaps(since):
+    """Return the register at the last commit before `since` (a revision, or a date such as `2026-12-04`), or None."""
+    revision = commit_at(since)
+    if not revision:
+        return None
+    try:
+        doc = census_gaps_store.load_at(revision, root=census_wait.ROOT)
+    except (subprocess.SubprocessError, ValueError, KeyError, OSError):
+        return None
+    return doc['gaps'] if doc else None
 
 
 def ranked(counter):
@@ -438,6 +449,37 @@ def stale_trials(rows, newest, resolve, is_ancestor):
     return stale
 
 
+def newly_stale(stale, base_rows, in_base):
+    """Drop the stale trials that were already stale at an earlier commit.
+
+    A trial was stale there when its code commit was in that history and the row had the same evidence.
+    """
+    def key(row):
+        return row.get('family'), row.get('scenario'), row.get('status'), row.get('evidence')
+
+    before = {key(row) for row in base_rows}
+    return [(row, code) for row, code in stale if key(row) not in before or not in_base(code)]
+
+
+def last_review_time():
+    """The time of the last automated review, or None when this clone has no ledger."""
+    try:
+        return review_ledger.last_review_time(review_ledger.read())
+    except (subprocess.SubprocessError, ValueError, KeyError):
+        return None
+
+
+def git_newly_stale(stale, since):
+    """Run `newly_stale` against the last commit at or before `since`."""
+    revision = commit_at(since)
+    if not revision:
+        sys.exit(f'no commit at or before {since}')
+    base_rows = scorecard_store.load_at(revision)['rows']
+    history = set(subprocess.run(['git', 'rev-list', revision], capture_output=True, text=True,
+                                 check=True).stdout.split())
+    return newly_stale(stale, base_rows, history.__contains__)
+
+
 def git_stale_trials(rows):
     """Run `stale_trials` against this repository's history."""
     log = subprocess.run(['git', 'log', '--no-merges', '--name-only',
@@ -471,6 +513,13 @@ def main(argv):
         index = argv.index('--since')
         since = argv[index + 1] if index + 1 < len(argv) else since
         argv = argv[:index] + argv[index + 2:]
+    trials_since = None
+    if '--trials-since' in argv:
+        index = argv.index('--trials-since')
+        if index + 1 == len(argv):
+            sys.exit('--trials-since needs a revision or a date')
+        trials_since = argv[index + 1]
+        argv = argv[:index] + argv[index + 2:]
     check_census = '--check-census' in argv
     check_beads = '--check-beads' in argv or check_census
     summary_only = '--summary' in argv
@@ -490,6 +539,13 @@ def main(argv):
             errors.append(f"{row['scenario']!r}: owning Bead {row['bead']} is unknown")
     gaps, unresolved, warnings, dangling = [], [], [], []
     stale = git_stale_trials(doc['rows']) if check_trials else []
+    listed = stale
+    if check_trials and '--all-trials' not in argv:
+        trials_since = trials_since or last_review_time()
+        if trials_since:
+            listed = git_newly_stale(stale, trials_since)
+        else:
+            warnings.append('no review-ledger branch in this clone, so every stale trial is listed')
     if check_census:
         census_path = path.with_name('feature-census-gaps')
         try:
@@ -538,7 +594,7 @@ def main(argv):
             print('ERROR', error)
         for warning in warnings:
             print('WARN', warning)
-        for row, code in stale:
+        for row, code in listed:
             print('WARN', f"{row['family']}: {row['scenario']!r} matched on a build without {code[:9]} of {row['bead']}")
 
     print('SUMMARY')
@@ -546,7 +602,8 @@ def main(argv):
           f"intentional {totals['intentional']}, different {totals['different']}, missing {totals['missing']}, "
           f"unverified {totals['unverified']}; undecided reason class {totals['undecided']}")
     if check_trials:
-        print(f'  matched rows to re-trial on a newer build: {len(stale)}')
+        scope = f'; {len(listed)} new since {trials_since}' if trials_since else ''
+        print(f'  matched rows to re-trial on a newer build: {len(stale)}{scope}')
     if check_beads:
         print(f'  re-trial queue {len(queue)}; landed awaiting a Kuluu check {len(landed)}')
     if check_census:

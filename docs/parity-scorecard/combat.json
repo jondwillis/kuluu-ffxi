@@ -355,7 +355,7 @@
    "bead": "kuluu-next-nhp9.1",
    "evidence": "artifacts/implement-3471-w237/targetbnpc/paired-cases.log; docs/targetbnpc-paired-observations-20261221.json; ref 4cb22de game 30261102_0, Kuluu 5206e8b59",
    "reason_class": "needs-fix",
-   "reason": "Paired at focal 242 in zone 100: /targetbnpc picked the same actor on both clients in all six cases (hare 2.5 ahead, repeat, behind, off screen left, off screen right, claimed by the other player) and nothing with no monster ahead. Rule: nearest drawn monster ahead under 50, no cycling.",
+   "reason": "The trial used a Forest Hare; no Tunnel Worm was present, so the row holds for the selection rule only. Paired at focal 242 in zone 100: /targetbnpc picked the same actor on both clients in all six cases (hare 2.5 ahead, repeat, behind, off screen left, off screen right, claimed by the other player) and nothing with no monster ahead. Rule: nearest drawn monster ahead under 50, no cycling.",
    "identity": "november"
   },
   {
