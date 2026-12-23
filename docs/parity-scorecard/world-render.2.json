@@ -8199,7 +8199,7 @@
    "scenario": "Monster family atmo (model 2321) (group 551): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w46/kuluu sha256 2a13d95b (same binary as survey-8d0c-w43, main 297aee43) saved profile, survey-8d0c-w46 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws a purple light column with no skeleton layers; Kuluu draws the same column with dark crystal shards inside it and starts idl0. Same pattern as group 554 on kuluu-next-w7r7.43.",
+   "reason": "Re-checked Kuluu-only on 4c9df2602 (held idle): Kuluu still draws dark crystal shards inside the purple light column; the recorded reference draws the column with no skeleton layers. Kuluu evidence artifacts/implement-b978-w40/recheck39/atomos-29-2321.jpg.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.43"

@@ -432,6 +432,12 @@ struct HeldRow {
 /// The item-kind byte of linkshell item data for a broken item.
 const BROKEN_ITEM_KIND: u8 = 4;
 
+/// Linkpearls list below shells and sacks. Within a group the inventory slot
+/// order stands.
+fn sort_held_rows(rows: &mut [HeldRow]) {
+    rows.sort_by_key(|row| (row.kind == HeldKind::Pearl, row.index));
+}
+
 fn held_rows(snapshot: &SceneSnapshot) -> Option<Vec<HeldRow>> {
     let self_id = snapshot.self_char_id.filter(|id| *id != 0)?;
     let receipts = snapshot.held_linkshell_items.as_ref()?;
@@ -489,7 +495,7 @@ fn held_rows(snapshot: &SceneSnapshot) -> Option<Vec<HeldRow>> {
             broken,
         });
     }
-    rows.sort_by_key(|row| row.index);
+    sort_held_rows(&mut rows);
     Some(rows)
 }
 
@@ -1388,6 +1394,28 @@ mod tests {
             }),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn a_linkpearl_lists_below_a_shell_in_a_later_slot() {
+        let row = |index, kind| HeldRow {
+            index,
+            kind,
+            name: None,
+            metadata: None,
+            equipped: None,
+            broken: false,
+        };
+        let mut rows = vec![
+            row(5, HeldKind::Pearl),
+            row(9, HeldKind::Shell),
+            row(7, HeldKind::Sack),
+        ];
+        sort_held_rows(&mut rows);
+        assert_eq!(
+            rows.iter().map(|row| row.index).collect::<Vec<_>>(),
+            vec![7, 9, 5]
+        );
     }
 
     #[test]

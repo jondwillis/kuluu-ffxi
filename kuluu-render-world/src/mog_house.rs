@@ -12,8 +12,8 @@
 //! [`ffxi_dat::vehicle::static_model_file_id`], the reference's furniture
 //! model map. The model file's auto-run generators run on the drawn
 //! furnishing. A furnishing that is not raised carries a
-//! [`FurnitureCollisionBox`], which the walker treats as solid. Mannequins and the other special builders are not
-//! drawn yet, and a guest sees no furniture.
+//! [`FurnitureCollisionBox`], which the walker treats as solid. Mannequins and
+//! the other special builders are not drawn yet, and a guest sees no furniture.
 //!
 //! [`SceneSnapshot::furnishings`]: kuluu_snapshot::SceneSnapshot::furnishings
 

@@ -221,22 +221,20 @@
   {
    "family": "delivery",
    "scenario": "Delivery send list marks an Alt Rare item (Seal of Genbu)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-i0cp",
-   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
+   "evidence": "artifacts/implement-b978-w38/delivery-send-grey.png; docs/delivery-fixture-paired-observations-survey-5ef9-w27-20261203.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference greys Seal of Genbu (0xB054): Alt with a recipient on another account. Kuluu shows it white. Rule recorded on kuluu-next-i0cp from the recomp (survey-5ef9-w16, w24)."
+   "reason": "Kuluu c7cb28149, recipient on another account: Seal of Genbu is grey."
   },
   {
    "family": "delivery",
    "scenario": "Delivery send list marks an Alt item without Rare ('A' Egg) for a recipient on another account",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-i0cp",
-   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ref-55-genbu.png, ref-56-bronze.png, kul-56-bronze.png; docs/item-badge-research-20261202.md (w24 send-list rule)",
+   "evidence": "artifacts/implement-b978-w38/delivery-send-grey.png; docs/delivery-fixture-paired-observations-survey-5ef9-w27-20261203.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference greys 'A' Egg (0x3050, Alt) in ref-55/ref-56 (the w16 read used ref-53, where the cursor covers the row); Kuluu shows it white (survey-5ef9-w24 re-read)."
+   "reason": "Kuluu c7cb28149, recipient on another account: 'A' Egg is grey."
   },
   {
    "family": "delivery",
@@ -250,22 +248,20 @@
   {
    "family": "delivery",
    "scenario": "Delivery send list: Ex-only item (Wing Egg) white and NODELIVERY-only item (Bonbori) grey",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-i0cp",
-   "evidence": "Paired 2026-12-03 (survey-5ef9-w27), xi-trial chars 9 (reference) and 10 (Kuluu) on accounts svref1111/svnat1111, WAR 21, reference pin 4cb22de baseline port 54527, Kuluu /tmp/w27/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w27-20261203.json; Mog House send list with a recipient on another account; frames ref-37b, kul-37b, kul-37c, ref-39b (Wing Egg placed in slot 1)",
-   "reason": "Reference: Wing Egg white and selectable, Bonbori grey. Kuluu: Wing Egg grey, Bonbori white. Both rows are inverted.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w38/delivery-send-grey.png; docs/delivery-fixture-paired-observations-survey-5ef9-w27-20261203.json",
+   "reason": "Kuluu c7cb28149, recipient on another account: Wing Egg is white and Bonbori grey.",
+   "identity": "november"
   },
   {
    "family": "delivery",
    "scenario": "Delivery send list: augmented non-Ex Bronze Cap greyed",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-i0cp",
-   "evidence": "Paired 2026-12-03 (survey-5ef9-w27), xi-trial chars 9 (reference) and 10 (Kuluu) on accounts svref1111/svnat1111, WAR 21, reference pin 4cb22de baseline port 54527, Kuluu /tmp/w27/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w27-20261203.json; frames ref-37a, kul-37a",
-   "reason": "Reference greys the augmented Bronze Cap (extdata 02 03 and 02 01) in the send list. Kuluu shows both white.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w38/delivery-send-grey.png; docs/delivery-fixture-paired-observations-survey-5ef9-w27-20261203.json",
+   "reason": "Kuluu c7cb28149, recipient on another account: the augmented Bronze Cap is grey.",
+   "identity": "november"
   },
   {
    "family": "delivery",
@@ -289,12 +285,11 @@
   {
    "family": "delivery",
    "scenario": "Auction sell list: augmented non-Ex Bronze Cap greyed",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-i0cp",
-   "evidence": "Paired 2026-12-03 (survey-5ef9-w46), xi-trial chars 13 (reference) and 14 (Kuluu) on accounts sv3ref1114/sv3nat1114, reference pin 4cb22de baseline port 54546, Kuluu /tmp/w46/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w46-20261203.json; frames ref-a5, ref-pages, kul-a4 (git-ignored)",
+   "evidence": "artifacts/implement-b978-w38/auction-sell-augmented-grey.png; docs/delivery-fixture-paired-observations-survey-5ef9-w46-20261203.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference greys the augmented non-Ex Bronze Cap in the Auction sell list. Kuluu shows it white. Same rule as the delivery send list row on kuluu-next-i0cp."
+   "reason": "Kuluu (branch implement-b978-w38): the augmented Bronze Cap is grey in the Auction sell list and the plain one is bright."
   },
   {
    "family": "delivery",

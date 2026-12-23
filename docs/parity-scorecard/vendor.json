@@ -225,11 +225,10 @@
   {
    "family": "vendor",
    "scenario": "Limited-stock guild shop: weekly Iceday holiday notice",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.28.10",
-   "evidence": "Reference artifacts/guild-branches-survey-portal/holiday-talk.json and holiday-talk.png; Kuluu artifacts/guild-branches-kuluu-survey-portal/holiday-clock-confirm.png, holiday-correct.png and client.log.",
-   "reason_class": "needs-fix",
-   "reason": "The isolated fixture enables guild holidays for both trials. Both stay outside the shop during otherwise open hours on Iceday. The reference names the weekly holiday. Kuluu e1d1dfe1 receives 0x086 and stays silent.",
+   "evidence": "artifacts/guild-branches-survey-portal/holiday-talk.png and holiday-talk.json (stored reference half, pin 4cb22de1, game 30261102_0) | artifacts/implement-b978-w40/recheck39/guild-holiday.jpg and guild-holiday-chat.json (Kuluu built from 4c9df2602, local slot 1 server, GUILD_SHOP_HOLIDAYS set by !exec, Iceday by !addtime, Talk to Kueh Igunahmori)",
+   "reason": "2026-12-22 re-trial on 4c9df2602: on Iceday Kuluu prints 'The shop is closed.' and \"Iceday is this shop's weekly holiday.\" in mode 121 and opens no shop window, as the reference does.",
    "identity": "november"
   },
   {

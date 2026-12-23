@@ -1676,44 +1676,59 @@ async fn begin_server_event(
             );
             cutscene.end(crate::event_dialog::EventSessionExit::Cancelled, event_tx);
             auto_event_end.push((unique_no, act_index, event_id, 0));
-            let _ = event_tx.send(AgentEvent::ChatLine {
-                line: ChatLine {
-                    spans: Vec::new(),
-                    channel: ChatChannel::System,
-                    sender: "client".into(),
-                    text: match stopped_op {
-                        Some(op) => format!(
-                            "[event] cutscene {event_id} {EVENT_AUTO_SKIPPED_MARKER} (unimplemented opcode 0x{op:02X})"
-                        ),
-                        None => format!(
-                            "[event] cutscene {event_id} {EVENT_AUTO_SKIPPED_MARKER} ({})",
-                            reason.as_str()
-                        ),
-                    },
-                    server_ts: 0,
-                    relation: None,
-                    result: None,
-                    battle: None,
-                },
-            });
-            // The error line the player sees: the auto-skip system line above
-            // is the operator's marker, this is the cancel reason.
-            let _ = event_tx.send(AgentEvent::Error {
-                message: crate::event_dialog::cutscene_error_line(
-                    event_id,
-                    zone_id,
-                    stopped_op.unwrap_or(0),
-                    0,
-                    match reason {
-                        crate::event_dialog::UndriveableReason::StoppedOnOpcode => {
-                            crate::event_dialog::StallReason::UnsupportedOpcode
-                        }
-                        _ => crate::event_dialog::StallReason::NoScriptForEvent,
-                    },
-                ),
-            });
+            report_undriveable_event(event_tx, zone_id, event_id, stopped_op, reason);
         }
     }
+}
+
+/// Zone 0 with event 0 and no program is a placeholder start (instance entry
+/// sends one), so it closes silently: the reference prints nothing there.
+fn report_undriveable_event(
+    event_tx: &EventSender,
+    zone_id: u16,
+    event_id: u16,
+    stopped_op: Option<u8>,
+    reason: crate::event_dialog::UndriveableReason,
+) {
+    if zone_id == 0 && event_id == 0 && stopped_op.is_none() {
+        return;
+    }
+    let _ = event_tx.send(AgentEvent::ChatLine {
+        line: ChatLine {
+            spans: Vec::new(),
+            channel: ChatChannel::System,
+            sender: "client".into(),
+            text: match stopped_op {
+                Some(op) => format!(
+                    "[event] cutscene {event_id} {EVENT_AUTO_SKIPPED_MARKER} (unimplemented opcode 0x{op:02X})"
+                ),
+                None => format!(
+                    "[event] cutscene {event_id} {EVENT_AUTO_SKIPPED_MARKER} ({})",
+                    reason.as_str()
+                ),
+            },
+            server_ts: 0,
+            relation: None,
+            result: None,
+            battle: None,
+        },
+    });
+    // The error line the player sees: the auto-skip system line above
+    // is the operator's marker, this is the cancel reason.
+    let _ = event_tx.send(AgentEvent::Error {
+        message: crate::event_dialog::cutscene_error_line(
+            event_id,
+            zone_id,
+            stopped_op.unwrap_or(0),
+            0,
+            match reason {
+                crate::event_dialog::UndriveableReason::StoppedOnOpcode => {
+                    crate::event_dialog::StallReason::UnsupportedOpcode
+                }
+                _ => crate::event_dialog::StallReason::NoScriptForEvent,
+            },
+        ),
+    });
 }
 
 /// Header id (u16 at datagram offset 0) for an outbound bundle, given the
