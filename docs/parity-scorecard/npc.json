@@ -2058,12 +2058,11 @@
   {
    "family": "npc",
    "scenario": "Home Point set: bind sound effect volume and pan follow the player walking away",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zm81.29",
-   "evidence": "docs/home-point-bind-effect-paired-observations-2-20261202.json",
+   "evidence": "artifacts/implement-1462/b8/voice16023.txt; Kuluu 181492fa2 --timing, shared xi-trial, Lobbykone, implement-1462 2026-12-22",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference updates volume and pan every frame during the walk; Kuluu mixes the SE once at request time."
+   "reason": "Kuluu remixes the bind sound every frame: over a 3 s walk away its volume index falls from 87 to 31 and its pan moves from 58 to 61."
   },
   {
    "family": "npc",
