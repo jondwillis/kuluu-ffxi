@@ -2972,9 +2972,9 @@
    "scenario": "Sun fade after a weather change to rain (Selbina dock, 16:09 clear to rain, matched camera pitch 0.056)",
    "status": "different",
    "bead": "kuluu-next-67jg",
-   "evidence": "docs/weather-flare-transition-paired-implement-b978-w34-20261222.json; artifacts/implement-b978-w34/fx_rain",
+   "evidence": "docs/actor-texture-clamp-and-weather-layers-implement-1462-w89-20261223.json; artifacts/implement-1462-w89/rain",
    "identity": "november",
-   "reason": "Paired 2026-12-22 (implement-b978-w34) on the lens-flare crossfade build, local server (synthetic provider), Selbina look-rot 138 pitch 0.09 HUD 16:25, !setweather 6 sent once. Rays and disc glow fade together over about 40 s; the sun window stays within 17 levels at every sample from -1 to 40 s. Coordinator review 2026-12-22 (implement-b978): the largest sample gap is 17 levels; the limit recorded in kuluu-next-67jg is 15.",
+   "reason": "Paired 2026-12-23 (implement-1462-w89) at HUD 17:16 to 17:45: within the 15 limit after 10 s; 26 levels at the sun window at the 5 s sample. Captures were not at one instant and the clock was later than the row's 16:09. Re-measure the first 10 s at 16:09.",
    "reason_class": "needs-fix"
   },
   {
@@ -3701,13 +3701,13 @@
   },
   {
    "family": "world-render",
-   "status": "different",
+   "status": "matched",
    "identity": "november",
    "reason_class": "needs-fix",
-   "evidence": "docs/weather-flare-transition-paired-implement-b978-w34-20261222.json; artifacts/implement-b978-w34/s175_fade, s175_fade2",
+   "evidence": "docs/actor-texture-clamp-and-weather-layers-implement-1462-w89-20261223.json; artifacts/implement-1462-w89/clouds",
    "scenario": "Sun fade after a weather change to clouds (Selbina dock, clear to !setweather 2, matched look-rot 138)",
    "bead": "kuluu-next-67jg",
-   "reason": "Paired 2026-12-22 (implement-b978-w34) after the sun draws under the canopy (kuluu-next-fk50.175). Settled weather 2 is within 13 levels at 16:25 and the sun window is within 9 up to 45 s of the fade. From 60 s the reference keeps darkening and Kuluu does not: the sun window is 20 to 31 levels brighter in two runs (limit 15), while the whole upper sky stays within 12."
+   "reason": "Paired 2026-12-23 (implement-1462-w89): sun window within 11 levels and upper sky within 9 over 80 s of the fade (limit 15)."
   },
   {
    "family": "world-render",
