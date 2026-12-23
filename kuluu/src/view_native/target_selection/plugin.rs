@@ -177,7 +177,7 @@ mod tests {
         ));
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
 
-        tap(&mut app, KeyCode::Minus);
+        tap(&mut app, KeyCode::NumpadSubtract);
         assert!(matches!(
             *app.world().resource::<InputMode>(),
             InputMode::Menu(_)

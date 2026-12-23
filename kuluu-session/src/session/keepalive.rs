@@ -1449,6 +1449,17 @@ impl<'a> Keepalive<'a> {
                     ),
                     self.ctx.mog.house_open,
                 );
+                let on_second_floor = self
+                    .ctx
+                    .mog
+                    .myroom
+                    .is_some_and(|room| room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F);
+                self.local_menu.set_remodel(
+                    on_second_floor || self.ctx.mog.mh_2f_unlocked == Some(true),
+                    self.ctx
+                        .mog
+                        .owns_key_item(ffxi_proto::map::myroom_remodel::PATIO_KEY_ITEM),
+                );
                 self.local_menu
                     .set_layout_floor(self.ctx.mog.myroom.map_or(0, |room| {
                         u8::from(room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F)

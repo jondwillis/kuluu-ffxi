@@ -155,7 +155,7 @@ This explains the Selbina transect. The reference refused at x40 and x43 and acc
 3. Arrow wait: an accumulator grows by (ticks × arrow rate). When it reaches 6000, an arrow appears.
 4. The arrow direction is random (left or right).
 5. The arrow window is (rand mod (2 × arrow delay) + 2) × 10 ticks. A golden arrow window is × 0.7.
-6. Idle recovery: if more than 30 ticks pass with no direction input before an arrow, stamina += ticks × miss heal × 0.5.
+6. Early-input recovery: after 30 ticks of waiting, each frame with a direction input adds stamina: ticks × miss heal × 0.5. Corrected 2026-12-23 (`docs/fishing-november-arithmetic-20261223.json`).
 7. While the arrow shows, the first frame with a direction input decides it:
    - correct direction: stamina −= success damage (× 2 if golden);
    - wrong direction: stamina += max(miss heal (× 0.25 if golden), 1).

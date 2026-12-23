@@ -292,6 +292,10 @@ const GARDENING_FEED_QUESTION: u16 = 50;
 const GARDENING_HARVEST_QUESTION: u16 = 51;
 const GARDENING_EMPTY_QUESTION: u16 = 52;
 
+/// The question of the Remodel confirm
+/// (docs/world-npc-mog-house-paired-observations-20261128.json).
+pub const REMODEL_QUESTION: &str = "Make changes?";
+
 /// The question a Mog House Yes | No frame writes to the shared window.
 fn yes_no_question(dialog: &DialogState, menu: Option<&MenuTextTable>) -> Option<String> {
     use kuluu_snapshot::MogHouseMenuLevel;
@@ -301,6 +305,7 @@ fn yes_no_question(dialog: &DialogState, menu: Option<&MenuTextTable>) -> Option
     let entry = match dialog.mog_house_menu_level()? {
         MogHouseMenuLevel::LayoutRemoveAll => return Some(LAYOUT_REMOVE_ALL_QUESTION.to_string()),
         MogHouseMenuLevel::MannequinUnequipAll => return Some(UNEQUIP_ALL_QUESTION.to_string()),
+        MogHouseMenuLevel::RemodelConfirm => return Some(REMODEL_QUESTION.to_string()),
         MogHouseMenuLevel::GardeningSowConfirm => GARDENING_SOW_QUESTION,
         MogHouseMenuLevel::GardeningDryConfirm => GARDENING_DRY_QUESTION,
         MogHouseMenuLevel::GardeningFeedConfirm => GARDENING_FEED_QUESTION,

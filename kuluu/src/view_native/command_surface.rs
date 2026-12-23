@@ -588,6 +588,8 @@ pub enum CommandFeedback {
     /// The reference's two-line refusal of a command it cannot use. `echo` is
     /// the line exactly as typed, alias and spacing included.
     CommandError { echo: String },
+    /// The refusal of a line that a key ran: the reference prints no echo.
+    KeyCommandError,
     /// The command error after a [`MessageResource::Notices`] line that names
     /// its cause. The reference printed the cause line in the command error's
     /// chat mode.

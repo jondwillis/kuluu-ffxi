@@ -11,6 +11,7 @@ use ffxi_proto::map::pbx;
 
 mod gardening;
 mod mannequin;
+mod remodel;
 pub use gardening::{
     examine_line, GardeningRequest, GardeningStep, MoogleLine, PotMenu, SeedStack,
     CRYSTAL_SAFE_LINE, DRY_FLOWERS_ROW, DRY_LINES, EMPTY_LINES, EMPTY_POT_ROW, EXAMINE_ROW,
@@ -18,6 +19,8 @@ pub use gardening::{
     POT_LIST_LINE, SEED_SAFE_LINE, SOW_LINE,
 };
 pub use mannequin::UNEQUIP_ALL_ROW;
+use remodel::{remodel_confirm_menu, remodel_menu, unavailable_colour};
+pub use remodel::{NO_CHANGES_ROW, REMODEL_STYLE_ROWS};
 
 use crate::delivery_box::item_name;
 use crate::furnishing::{LayoutPlacement, SafeFurnishings};
@@ -283,6 +286,13 @@ enum Action {
     Inert,
     /// Open Mog or Close Mog: open or close the house to visitors.
     ToggleHouse,
+    OpenRemodel,
+    /// The No changes row: back to the Mog Menu with Remodel selected.
+    CloseRemodel,
+    AskRemodel(u16),
+    Remodel(u16),
+    /// No on the remodel question: back to the style list.
+    KeepStyle,
     /// The Gardening row, or the first row of the Layout menu: the safe
     /// chooser.
     OpenSafeChooser(MogHouseMenuLevel),
@@ -366,6 +376,12 @@ pub enum Advance {
     },
     /// Open Mog or Close Mog picked: the session tells the server and shows
     /// `frame`, the menu with the other label.
+    /// Remodel was confirmed: the session sends the style, and the menu is
+    /// the Mog Menu again.
+    Remodel {
+        style: u16,
+        frame: DialogState,
+    },
     HouseOpen {
         open: bool,
         frame: DialogState,
@@ -449,6 +465,10 @@ pub struct LocalMenuSession {
     home_house: bool,
     /// The house is open to visitors.
     house_open: bool,
+    /// The second floor is unlocked.
+    second_floor: bool,
+    /// The player holds the Mog Patio design plan.
+    patio_plan: bool,
     /// The menu was opened by a Nomad Moogle outside any Mog House.
     nomad: bool,
     /// Snapshot behind the open box-content menu, so slot submenus can offer
@@ -559,6 +579,28 @@ impl LocalMenuSession {
     fn object_select(&mut self) -> DialogState {
         self.levels.truncate(1);
         self.push(layout_place_menu())
+    }
+
+    fn root_menu(&self) -> Menu {
+        mog_menu(
+            self.nomad,
+            self.home_house,
+            self.house_open,
+            self.second_floor,
+        )
+    }
+
+    /// Back to the Mog Menu with the Remodel row selected.
+    fn return_to_remodel_row(&mut self) -> DialogState {
+        self.levels.truncate(1);
+        let root = self.levels.last().expect("menu still active");
+        let mut dialog = frame(root);
+        dialog.default_choice = root
+            .rows
+            .iter()
+            .position(|(label, _)| label == REMODEL_ROW)
+            .map(|row| row as u32);
+        dialog
     }
 
     /// The items of the Layout safes, which the session loop keeps current.
@@ -737,7 +779,8 @@ impl LocalMenuSession {
     /// The Mog Menu (opened by s2c 0x02E or `AgentCommand::OpenMogMenu`).
     pub fn open_mog_menu(&mut self, job_info: Option<JobInfoState>) -> DialogState {
         self.job_info = job_info;
-        self.open_root(mog_menu(self.nomad, self.home_house, self.house_open))
+        let menu = self.root_menu();
+        self.open_root(menu)
     }
 
     /// Takes the newest job data the server sent, so the grid shows a change
@@ -752,6 +795,11 @@ impl LocalMenuSession {
     /// nation, and whether it is open to visitors. The next Mog Menu enables
     /// Layout and Open Mog only in a home nation house, and shows Close Mog
     /// with a dim Layout row while the house is open.
+    pub fn set_remodel(&mut self, second_floor: bool, patio_plan: bool) {
+        self.second_floor = second_floor;
+        self.patio_plan = patio_plan;
+    }
+
     pub fn set_house(&mut self, home_house: bool, house_open: bool) {
         self.home_house = home_house;
         self.house_open = house_open;
@@ -1097,9 +1145,21 @@ impl LocalMenuSession {
             Action::ObjectSelect => Advance::Frame(self.object_select()),
             Action::Gardening(action) => self.gardening(action, choice),
             Action::Mannequin(action) => self.mannequin(action),
+            Action::OpenRemodel => Advance::Frame(self.push(remodel_menu(self.patio_plan))),
+            Action::CloseRemodel => Advance::Frame(self.return_to_remodel_row()),
+            Action::AskRemodel(style) => {
+                Advance::Frame(self.push(remodel_confirm_menu(style, self.patio_plan)))
+            }
+            Action::Remodel(style) => Advance::Remodel {
+                style,
+                frame: self.return_to_remodel_row(),
+            },
+            Action::KeepStyle => {
+                Advance::Frame(self.pop().unwrap_or_else(|| self.return_to_remodel_row()))
+            }
             Action::ToggleHouse => {
                 self.house_open = !self.house_open;
-                let menu = mog_menu(self.nomad, self.home_house, self.house_open);
+                let menu = self.root_menu();
                 let dialog = frame(&menu);
                 *self.levels.last_mut().expect("menu still active") = menu;
                 Advance::HouseOpen {
@@ -1222,7 +1282,7 @@ fn areas_menu(exit_bit: u8) -> Menu {
 
 /// The root has seven rows and no Cancel row in the pinned reference
 /// (docs/mog-house-services-observations.json). Escape closes it.
-fn mog_menu(nomad: bool, home_house: bool, house_open: bool) -> Menu {
+fn mog_menu(nomad: bool, home_house: bool, house_open: bool, second_floor: bool) -> Menu {
     // The reference draws Layout and Open Mog dim outside the home nation and
     // Remodel dim in both observed houses
     // (docs/mog-house-row-availability-observations.json).
@@ -1243,6 +1303,13 @@ fn mog_menu(nomad: bool, home_house: bool, house_open: bool) -> Menu {
     } else {
         Action::Inert
     };
+    // The server refuses a remodel while the house is open
+    // (vendor/server/src/map/packets/c2s/0x0cb_myroom_is.cpp).
+    let remodel = if home_house && second_floor && !house_open {
+        Action::OpenRemodel
+    } else {
+        Action::Inert
+    };
     let mut rows = vec![
         (STORAGE_ROW.to_string(), Action::OpenStorageList),
         (DELIVERY_BOX_ROW.to_string(), Action::OpenDeliveryBox),
@@ -1258,9 +1325,20 @@ fn mog_menu(nomad: bool, home_house: bool, house_open: bool) -> Menu {
         ),
         (LAYOUT_ROW.to_string(), layout),
         (open_row.to_string(), toggle),
-        (REMODEL_ROW.to_string(), Action::Inert),
+        (REMODEL_ROW.to_string(), remodel),
     ]);
-    mog_level(MogHouseMenuLevel::Root, rows)
+    let colors = rows
+        .iter()
+        .map(|(label, action)| {
+            unavailable_colour(
+                label,
+                label == REMODEL_ROW && matches!(action, Action::Inert),
+            )
+        })
+        .collect();
+    let mut menu = mog_level(MogHouseMenuLevel::Root, rows);
+    menu.view.colors = colors;
+    menu
 }
 
 fn mog_level(level: MogHouseMenuLevel, rows: Vec<(String, Action)>) -> Menu {

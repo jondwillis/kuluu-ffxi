@@ -137,11 +137,10 @@
   {
    "family": "mog-house",
    "scenario": "Remodel: row enabled, style list, confirm and result line",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.6",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27",
-   "reason_class": "needs-fix",
-   "reason": "With the same second-floor unlocks, the reference enables Remodel, lists house styles and confirms a choice. Kuluu keeps Remodel dim.",
+   "evidence": "artifacts/implement-b978-w61/remodel/k_help_kuluu.png, k_list_kuluu.png, k_confirm_kuluu.png, k_result_kuluu.png vs artifacts/parity-survey-remodel-reference/*-verified.png",
+   "reason": "Paired 2026-12-23 against the stored reference frames: Remodel active with its help, five rows with Mog Patio dim without the plan, Make changes? with No focused, the result line once and the Moogle menu with Remodel selected.",
    "identity": "november"
   },
   {
@@ -708,12 +707,11 @@
   {
    "family": "mog-house",
    "scenario": "Mog Patio: open eligible remodel selection",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.6",
    "identity": "november",
-   "evidence": "artifacts/survey-8409-n/ref/h00-remodel.png; artifacts/survey-8409-n/ref/h01-patio.png; artifacts/survey-root-43/patio72/moogle.png; artifacts/survey-root-43/patio72/up.png; kuluu-next-f6s0.24.9",
-   "reason_class": "needs-fix",
-   "reason": "Stored November reference evidence shows an eligible Mog Patio selection and successful second-floor remodel. Fresh Kuluu baseline with second floor unlocked and Patio design document shows Remodel dim and cannot open the selection. The Kuluu confirmation and room result remain unobserved; use a normally granted plan for the post-fix re-trial."
+   "evidence": "artifacts/implement-b978-w61/remodel/p_list_kuluu.png, p_result_kuluu.png vs docs/world-npc-mog-house-paired-observations-20261128.json case Mog Patio",
+   "reason": "With key item 3051 the Mog Patio row is selectable, asks Make changes? and prints the result line, as the recorded reference does."
   },
   {
    "family": "mog-house",
@@ -738,10 +736,9 @@
   {
    "family": "mog-house",
    "scenario": "Mog Patio: use a design plan, select the eligible style and visit the remodeled second floor",
-   "status": "missing",
-   "evidence": "artifacts/survey-c8a2/wr/ref/r00.png; artifacts/survey-c8a2/wr/ref/r04.png; artifacts/survey-c8a2/wr/ref/w04.png; artifacts/survey-c8a2/wr/kuluu/x11.png",
-   "reason": "Reference with KI 3051 lists a fifth Mog Patio style, confirms with 'Make changes?', prints 'Your second floor has been successfully remodeled.' and the 2F becomes a brick room with grass and a flagstone path. Kuluu Remodel is not implemented (owner open); the Kuluu 2F result was not compared.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w61/remodel/f2_kuluu.png vs docs/mog-house-storage-paired-observations-20261201.json case mog-patio",
+   "reason": "After the Patio remodel, Change floors enters a brick-walled 2F with a grass floor and a flagstone path, as the recorded reference does.",
    "identity": "november",
    "bead": "kuluu-next-f6s0.24.6"
   },

@@ -296,9 +296,10 @@ pub use self_chat::*;
 // (s2c 0x05E) and SceneSnapshot.campaign (s2c 0x071 mode 2).
 // v214: SceneSnapshot.item_help_lines - the item help's exdata line (Chocobet tickets).
 // v218: SceneSnapshot.event_ko_deferred - a K.O. presentation waiting for the event end.
-// v219: FishRankingRow.fish_rank - the rank title of a Fish Ranking row.
-// v220: FurnishingPlacement.mannequin - the look and pose of a mannequin.
-pub const PROTOCOL_VERSION: u32 = 220;
+// v219: MogHouseMenuLevel::RemodelStyles and RemodelConfirm.
+// v220: FishRankingRow.fish_rank - the rank title of a Fish Ranking row.
+// v221: FurnishingPlacement.mannequin - the look and pose of a mannequin.
+pub const PROTOCOL_VERSION: u32 = 221;
 
 /// One view change of an event's map window: the offset of the view centre from
 /// the sheet centre in thousandths of a unit of a 512-unit window, the zoom in
@@ -3746,6 +3747,11 @@ pub enum MogHouseMenuLevel {
     GardeningSowConfirm,
     /// The Yes / No question before a sown flowerpot is emptied.
     GardeningEmptyConfirm,
+    /// The second floor style list the Remodel row opens.
+    RemodelStyles,
+    /// The Yes / No question over the style list. [`DialogState::nums`]
+    /// holds 1 when the Mog Patio row is available, else 0.
+    RemodelConfirm,
     /// The safe chooser that Feed Crystal opens, over the pot menu.
     GardeningCrystalSafe,
     /// The crystals of one safe, laid out as
@@ -3782,7 +3788,7 @@ pub const CHOICE_RUN_KEY_ITEM: u8 = 244;
 pub const CHOICE_RUN_OBJECTIVE: u8 = 245;
 
 impl MogHouseMenuLevel {
-    pub const ALL: [Self; 26] = [
+    pub const ALL: [Self; 28] = [
         Self::Root,
         Self::GardeningSafe,
         Self::Layout,
@@ -3804,6 +3810,8 @@ impl MogHouseMenuLevel {
         Self::GardeningSeedList,
         Self::GardeningSowConfirm,
         Self::GardeningEmptyConfirm,
+        Self::RemodelStyles,
+        Self::RemodelConfirm,
         Self::GardeningCrystalSafe,
         Self::GardeningCrystalList,
         Self::GardeningFeedConfirm,
@@ -3834,6 +3842,8 @@ impl MogHouseMenuLevel {
             Self::GardeningSeedList => "Mog Gardening Seeds",
             Self::GardeningSowConfirm => "Mog Gardening Sow",
             Self::GardeningEmptyConfirm => "Mog Gardening Empty",
+            Self::RemodelStyles => "Mog Remodel",
+            Self::RemodelConfirm => "Mog Remodel Confirm",
             Self::GardeningCrystalSafe => "Mog Gardening Crystal Safe",
             Self::GardeningCrystalList => "Mog Gardening Crystals",
             Self::GardeningFeedConfirm => "Mog Gardening Feed",
@@ -4194,6 +4204,7 @@ impl DialogState {
                         | MogHouseMenuLevel::MannequinUnequipAll
                         | MogHouseMenuLevel::GardeningSowConfirm
                         | MogHouseMenuLevel::GardeningEmptyConfirm
+                        | MogHouseMenuLevel::RemodelConfirm
                         | MogHouseMenuLevel::GardeningFeedConfirm
                         | MogHouseMenuLevel::GardeningDryConfirm
                         | MogHouseMenuLevel::GardeningHarvestConfirm
@@ -6381,7 +6392,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 220;
+        const VERSION: u32 = 221;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

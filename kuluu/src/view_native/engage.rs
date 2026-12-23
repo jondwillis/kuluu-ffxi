@@ -19,6 +19,10 @@ pub struct AttackKeyPressed;
 #[derive(Message, Debug, Clone, Copy)]
 pub struct CheckKeyPressed;
 
+/// A command key that answers as its typed line does.
+#[derive(Message, Debug, Clone, Copy)]
+pub struct CommandKeyPressed(pub &'static str);
+
 /// The server's engage range: Engage takes the target only while
 /// `distance < 30`. Auto-target picks inside it; an attack is not gated on it.
 pub const ENGAGE_RANGE: f32 = 30.0;

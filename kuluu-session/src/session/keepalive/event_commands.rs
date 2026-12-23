@@ -412,6 +412,24 @@ impl Keepalive<'_> {
             crate::local_menu::Advance::Frame(dialog) => {
                 let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
             }
+            crate::local_menu::Advance::Remodel { style, frame } => {
+                let payload = build_subpacket_house_remodel(self.sub_seq, style);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, style, "remodel send failed");
+                }
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::EventDialog { dialog: frame });
+            }
             crate::local_menu::Advance::HouseOpen { open, frame } => {
                 let payload = build_subpacket_house_open(self.sub_seq, open);
                 self.sub_seq = self.sub_seq.wrapping_add(1);

@@ -855,6 +855,16 @@ pub fn build_subpacket_house_open(sync: u16, open: bool) -> Vec<u8> {
     buf
 }
 
+/// c2s 0x0CB: remodel the second floor to `style`.
+pub fn build_subpacket_house_remodel(sync: u16, style: u16) -> Vec<u8> {
+    use ffxi_proto::map::{c2s::MYROOM_OPEN, myroom_remodel};
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(MYROOM_OPEN, 2, sync));
+    buf[4] = myroom_remodel::KIND;
+    buf[6..8].copy_from_slice(&style.to_le_bytes());
+    buf
+}
+
 /// c2s 0x0FA as the reference sent it on leaving the Layout view with no
 /// furnishing moved: a zero body.
 pub fn build_subpacket_layout_end(sync: u16) -> Vec<u8> {

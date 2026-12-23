@@ -304,7 +304,7 @@
    "family": "npc",
    "scenario": "Treasure chest with a key: trade flow and result lines",
    "status": "different",
-   "bead": "kuluu-next-0x8c.3",
+   "bead": "kuluu-next-7b3c",
    "evidence": "artifacts/parity-survey-61fc/w3/pairs/p131-open.png; artifacts/survey-chest84/ref-result.png; artifacts/survey-chest84/kul-result.png; kuluu-next-0x8c.11",
    "reason_class": "needs-fix",
    "reason": "Same-gil November isolated-provider trial: reference displays unlock before gil award; Kuluu displays gil award before unlock. Amounts differ because provider rewards are random. Kuluu used typed trade in this trial, so its trade-menu behavior and packet order were not re-established; prior trade-flow evidence remains separate.",

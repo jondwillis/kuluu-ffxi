@@ -24,7 +24,8 @@ use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::hud_hide::HudHidden;
 use kuluu_render_ui::input_mode::InputMode;
 use kuluu_snapshot::{
-    ChoiceColorRun, MogHouseMenuLevel, JOB_RUN_DIM, JOB_RUN_MAIN_LEVEL, JOB_RUN_SUB_LEVEL,
+    ChoiceColorRun, MogHouseMenuLevel, CHOICE_RUN_UNAVAILABLE, JOB_RUN_DIM, JOB_RUN_MAIN_LEVEL,
+    JOB_RUN_SUB_LEVEL,
 };
 
 /// Row slots. The observed root has seven rows; a longer frame is clipped.
@@ -154,11 +155,22 @@ const SAFE_HELP: [(&str, &str, &str); 2] = [
     ),
 ];
 
-/// Rows the reference drew dim in a house outside the player's home nation.
-/// In a home nation house only Remodel was dim
-/// (docs/mog-house-row-availability-observations.json).
-const AWAY_DIM_ROWS: [&str; 3] = ["Layout", "Open Mog", "Remodel"];
-const HOME_DIM_ROWS: [&str; 1] = ["Remodel"];
+/// Rows the reference drew dim in a house outside the player's home nation
+/// (docs/mog-house-row-availability-observations.json). Remodel is dim there
+/// and wherever the frame marks it unavailable.
+const AWAY_DIM_ROWS: [&str; 2] = ["Layout", "Open Mog"];
+
+/// Help of the Remodel style list, and its rows for the question drawn over it
+/// (docs/world-npc-mog-house-paired-observations-20261128.json).
+const REMODEL_LIST_HELP: (&str, &str) = ("Remodel", "Select house style.");
+const REMODEL_ROWS: [&str; 5] = [
+    "No changes",
+    "San d'Orian style",
+    "Bastokan style",
+    "Windurstian style",
+    "Mog Patio",
+];
+const PATIO_ROW: usize = 4;
 
 /// Help bar content for the focused Mog House menu row: title and line.
 #[derive(Resource, Debug, Default, PartialEq)]
@@ -367,6 +379,7 @@ fn presentation(
     list_title: Option<String>,
     delivery_help: [&str; 2],
     pot_help: impl Fn(u16) -> Option<String>,
+    patio_plan: bool,
 ) -> Presentation {
     let label = cursor.and_then(|cursor| choices.get(cursor));
     let labels = || choices.iter().map(String::as_str);
@@ -391,7 +404,7 @@ fn presentation(
     let feed_rows = || FEED_POT_ROWS.iter().copied();
     match level {
         MogHouseMenuLevel::Root => Presentation {
-            lower: Some(menu_rows(choices, cursor, home_house)),
+            lower: Some(menu_rows(choices, colors, cursor, home_house)),
             chooser: None,
             help: label.map(|label| row_help(label)),
             ..Presentation::default()
@@ -521,6 +534,24 @@ fn presentation(
             help: Some((String::new(), String::new())),
             ..Presentation::default()
         },
+        MogHouseMenuLevel::RemodelStyles => Presentation {
+            lower: Some(remodel_rows(labels(), cursor, |row| {
+                has_run(colors, row, CHOICE_RUN_UNAVAILABLE)
+            })),
+            help: Some((
+                REMODEL_LIST_HELP.0.to_string(),
+                REMODEL_LIST_HELP.1.to_string(),
+            )),
+            ..Presentation::default()
+        },
+        // The style list stays behind the question, and the help bar is blank.
+        MogHouseMenuLevel::RemodelConfirm => Presentation {
+            lower: Some(remodel_rows(REMODEL_ROWS.into_iter(), None, |row| {
+                row == PATIO_ROW && !patio_plan
+            })),
+            help: Some((String::new(), String::new())),
+            ..Presentation::default()
+        },
     }
 }
 
@@ -533,6 +564,19 @@ fn layout_list(
     let mut list = plain_rows(choices.iter().map(String::as_str), cursor, cursor.is_some());
     for (row, entry) in list.rows.iter_mut().enumerate() {
         entry.enabled = !has_run(colors, row, kuluu_snapshot::CHOICE_RUN_UNAVAILABLE);
+    }
+    list
+}
+
+/// The Remodel style list, with the rows `locked` names dim.
+fn remodel_rows<'a>(
+    labels: impl Iterator<Item = &'a str>,
+    cursor: Option<usize>,
+    locked: impl Fn(usize) -> bool,
+) -> MenuList {
+    let mut list = plain_rows(labels, cursor, cursor.is_some());
+    for (row, entry) in list.rows.iter_mut().enumerate() {
+        entry.enabled = !locked(row);
     }
     list
 }
@@ -624,11 +668,16 @@ fn name_jobs_from_install(
 }
 
 /// The rows of the menu, with the rows the reference drew dim disabled.
-fn menu_rows(choices: &[String], cursor: Option<usize>, home_house: bool) -> MenuList {
+fn menu_rows(
+    choices: &[String],
+    colors: &[Vec<ChoiceColorRun>],
+    cursor: Option<usize>,
+    home_house: bool,
+) -> MenuList {
     // Layout is dim while the house is open, which the Close Mog label shows.
     let open = choices.iter().any(|label| label == "Close Mog");
     let dim: &[&str] = if home_house && !open {
-        &HOME_DIM_ROWS
+        &[]
     } else {
         &AWAY_DIM_ROWS
     };
@@ -637,8 +686,10 @@ fn menu_rows(choices: &[String], cursor: Option<usize>, home_house: bool) -> Men
         rows: choices
             .iter()
             .take(MOG_MENU_ROWS)
-            .map(|label| MenuListRow {
-                enabled: !dim.contains(&label.as_str()),
+            .enumerate()
+            .map(|(row, label)| MenuListRow {
+                enabled: !dim.contains(&label.as_str())
+                    && !has_run(colors, row, CHOICE_RUN_UNAVAILABLE),
                 // The reference draws the root rows as pill buttons.
                 pill: true,
                 ..MenuListRow::new(label.as_str())
@@ -735,6 +786,7 @@ fn update_mog_house_menu(
                         .and_then(|text| text.help.get(entry))
                         .map(str::to_string)
                 },
+                dialog.nums.first() == Some(&1),
             )
         })
         .unwrap_or_default();
@@ -773,21 +825,21 @@ mod tests {
     #[test]
     fn the_cursor_row_has_focus_and_the_dim_rows_are_disabled() {
         let choices: Vec<String> = ["Storage", "Layout"].map(String::from).into();
-        let list = menu_rows(&choices, Some(1), false);
+        let list = menu_rows(&choices, &[], Some(1), false);
         assert_eq!(list.cursor, Some(1));
         assert!(list.focused);
         assert!(list.rows[0].enabled);
         assert!(list.rows.iter().all(|row| row.pill));
         assert!(!list.rows[1].enabled);
-        assert!(!menu_rows(&choices, None, false).focused);
-        assert!(menu_rows(&choices, Some(1), true).rows[1].enabled);
+        assert!(!menu_rows(&choices, &[], None, false).focused);
+        assert!(menu_rows(&choices, &[], Some(1), true).rows[1].enabled);
         let open: Vec<String> = ["Layout", "Close Mog", "Remodel"].map(String::from).into();
-        let enabled: Vec<bool> = menu_rows(&open, None, true)
+        let enabled: Vec<bool> = menu_rows(&open, &[], None, true)
             .rows
             .iter()
             .map(|row| row.enabled)
             .collect();
-        assert_eq!(enabled, [false, true, false]);
+        assert_eq!(enabled, [false, true, true]);
     }
 
     #[test]
@@ -805,6 +857,7 @@ mod tests {
             None,
             ["", ""],
             |_| None,
+            false,
         );
         assert!(gardening.lower.is_none());
         assert_eq!(gardening.chooser.unwrap().cursor, Some(1));
@@ -826,6 +879,7 @@ mod tests {
             None,
             ["", ""],
             |_| None,
+            false,
         );
         assert!(layout.chooser.is_none());
         assert!(layout.lower.unwrap().focused);
@@ -843,6 +897,7 @@ mod tests {
             None,
             ["", ""],
             |_| None,
+            false,
         );
         let behind = chooser.lower.unwrap();
         assert_eq!(behind.rows.len(), 3);
@@ -858,6 +913,7 @@ mod tests {
             None,
             ["", ""],
             |_| None,
+            false,
         );
         assert!(place.lower.is_none() && place.chooser.is_none());
         assert_eq!(
@@ -877,6 +933,7 @@ mod tests {
             Some("Mog Safe 3/50".into()),
             ["", ""],
             |_| None,
+            false,
         );
         assert!(list.lower.is_none() && list.chooser.is_none());
         assert_eq!(
@@ -888,7 +945,7 @@ mod tests {
             MogHouseMenuLevel::LayoutPlacing,
             MogHouseMenuLevel::LayoutRemoveAll,
         ] {
-            let grid = presentation(level, &[], &[], None, true, None, ["", ""], |_| None);
+            let grid = presentation(level, &[], &[], None, true, None, ["", ""], |_| None, false);
             assert!(grid.lower.is_none() && grid.chooser.is_none());
             assert_eq!(grid.help, place.help);
         }
@@ -903,6 +960,7 @@ mod tests {
             None,
             ["", ""],
             |_| None,
+            false,
         );
         assert_eq!(item.lower.unwrap().rows.len(), 4);
         assert_eq!(
@@ -927,6 +985,7 @@ mod tests {
                 title.map(String::from),
                 ["", ""],
                 |entry| (entry == 370).then(|| "Sow seeds into this flowerpot.".to_string()),
+                false,
             )
         };
         let pots = labels(&["Brass Flowerpot"]);
@@ -1039,6 +1098,7 @@ mod tests {
                 None,
                 lines,
                 |_| None,
+                false,
             );
             let list = shown.lower.expect("the chooser draws in the menu window");
             assert_eq!(list.rows.len(), 2);
@@ -1067,6 +1127,7 @@ mod tests {
             None,
             ["", ""],
             |_| None,
+            false,
         );
         let list = locked.lower.expect("the chooser draws in the menu window");
         assert!(list.rows[0].enabled && !list.rows[1].enabled);
@@ -1083,6 +1144,7 @@ mod tests {
             None,
             ["", ""],
             |_| None,
+            false,
         );
         assert!(open.lower.unwrap().rows.iter().all(|row| row.enabled));
         assert_eq!(
@@ -1112,6 +1174,7 @@ mod tests {
             None,
             ["", ""],
             |_| None,
+            false,
         );
         assert!(grid.lower.is_none() && grid.chooser.is_none());
         let [left, right] = grid.grid.expect("the grid window");
@@ -1152,7 +1215,10 @@ mod tests {
     #[test]
     fn a_frame_longer_than_the_slots_is_clipped() {
         let choices = vec!["Storage".to_string(); MOG_MENU_ROWS + 2];
-        assert_eq!(menu_rows(&choices, None, false).rows.len(), MOG_MENU_ROWS);
+        assert_eq!(
+            menu_rows(&choices, &[], None, false).rows.len(),
+            MOG_MENU_ROWS
+        );
     }
 
     #[test]
