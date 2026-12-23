@@ -318,6 +318,7 @@ pub fn reset_interaction_flags_on_zone_change(
     camera_mode: Res<CameraMode>,
     mut prev_zone: Local<Option<Option<u16>>>,
     mut next_event: Local<u64>,
+    mut mog_house_pose: Local<Option<(f32, f32)>>,
     mut autorun: ResMut<AutoRun>,
     mut lock_on: ResMut<LockOn>,
     mut target: ResMut<Target>,
@@ -336,25 +337,45 @@ pub fn reset_interaction_flags_on_zone_change(
         *next_event = events.pushed_total;
         seen
     });
+    if state.snapshot.stage == kuluu_snapshot::Stage::Disconnected {
+        *mog_house_pose = None;
+    }
+    let in_mog_house = state.snapshot.myroom.is_some();
+    let facing_yaw = kuluu_render::yaw_for_heading(state.snapshot.self_pos.heading);
     if !(switched || zoned_in) {
+        if in_mog_house {
+            *mog_house_pose = Some((chase.yaw - facing_yaw, chase.distance));
+        } else if zone.is_some() {
+            *mog_house_pose = None;
+        }
         return;
     }
+    // Leaving a Mog House keeps the camera's turn from the character and its standoff; a floor
+    // change and every other zone-in do not
+    // (docs/mog-house-camera-exit-paired-implement-b978-w38-20261223.json).
+    // Zone-out publishes no zone and no Mog House, so the pose outlives it.
+    let kept = mog_house_pose.filter(|_| zone.is_some() && !in_mog_house);
     *autorun = AutoRun::default();
     lock_on.target_id = None;
     target.id = None;
     *rest = kuluu_render::combat_stance::RestStance::default();
-    // The reference puts the camera back to its login pose on every zone-in: behind the
-    // character's new facing at the resting pitch and distance. Its zoom is kept.
+    // Except for that exit, every zone-in puts the reference camera back to its login pose: behind
+    // the character's new facing at the resting pitch and distance. Its zoom is kept.
     // Snap rather than smooth: the player teleported, so a lerp would smear the eye across the
     // two zones' coordinates.
-    chase.yaw = kuluu_render::yaw_for_heading(state.snapshot.self_pos.heading);
+    chase.yaw = facing_yaw + kept.map_or(0.0, |(turn, _)| turn);
     match *camera_mode {
         CameraMode::FirstPerson => {
             chase.pitch = kuluu_render::camera::first_person_default_pitch();
         }
         _ => {
-            (chase.distance, chase.pitch) =
-                ChaseCamera::zone_in_seat(state.snapshot.myroom.is_some());
+            (chase.distance, chase.pitch) = ChaseCamera::zone_in_seat(in_mog_house);
+            if let Some((_, standoff)) = kept {
+                // The eye keeps the resting rise over the anchor at the kept standoff.
+                let (resting, resting_pitch) = ChaseCamera::zone_in_seat(false);
+                chase.distance = standoff;
+                chase.pitch = (resting * resting_pitch.tan()).atan2(standoff);
+            }
         }
     }
     chase.snap_to_anchor = true;
@@ -5205,6 +5226,64 @@ mod tests {
             radius_for_wire_kind(EntityKind::Pet),
             kuluu_session::state::MODEL_RADIUS_PET
         );
+    }
+
+    #[test]
+    fn leaving_a_mog_house_keeps_the_camera_turn_and_a_floor_change_drops_it() {
+        const TOWN: u16 = 230;
+        const TURN: f32 = 2.74;
+        let mut app = App::new();
+        app.init_resource::<kuluu_render::EventLog>()
+            .init_resource::<SceneState>()
+            .init_resource::<CameraMode>()
+            .init_resource::<AutoRun>()
+            .init_resource::<LockOn>()
+            .init_resource::<Target>()
+            .init_resource::<kuluu_render::combat_stance::RestStance>()
+            .insert_resource(ChaseCamera::default())
+            .add_systems(Update, reset_interaction_flags_on_zone_change);
+        let room = kuluu_snapshot::MyRoom {
+            model: 0,
+            sub_map: 0,
+        };
+        let publish = |app: &mut App,
+                       zone: Option<u16>,
+                       myroom: Option<kuluu_snapshot::MyRoom>,
+                       heading: u8| {
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            state.snapshot.stage = kuluu_snapshot::Stage::InZone;
+            state.snapshot.zone_id = zone;
+            state.snapshot.myroom = myroom;
+            state.snapshot.self_pos.heading = heading;
+        };
+        let turned_in_house = |app: &mut App| {
+            publish(app, Some(TOWN), Some(room), 192);
+            app.update();
+            let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+            chase.yaw = kuluu_render::yaw_for_heading(192) + TURN;
+            chase.distance = ChaseCamera::MOG_HOUSE_STANDOFF;
+            app.update();
+        };
+        let cross = |app: &mut App, myroom: Option<kuluu_snapshot::MyRoom>| {
+            publish(app, None, None, 0);
+            app.update();
+            app.update();
+            publish(app, Some(TOWN), myroom, 95);
+            app.update();
+            app.world().resource::<ChaseCamera>().yaw - kuluu_render::yaw_for_heading(95)
+        };
+
+        turned_in_house(&mut app);
+        assert!((cross(&mut app, None) - TURN).abs() < 1e-4);
+        let chase = app.world().resource::<ChaseCamera>();
+        assert_eq!(chase.distance, ChaseCamera::MOG_HOUSE_STANDOFF);
+        assert!(chase.pitch > ChaseCamera::default().pitch);
+        turned_in_house(&mut app);
+        assert_eq!(cross(&mut app, Some(room)), 0.0);
+        // A town zone-in that follows a town frame starts behind the character again.
+        publish(&mut app, Some(TOWN), None, 95);
+        app.update();
+        assert_eq!(cross(&mut app, None), 0.0);
     }
 
     // An in-place re-zone keeps zone_id, so only the ZoneChanged event can trigger the
