@@ -11,9 +11,10 @@
 //! ref-r1/r08r.png, pairs/r16-hd2.png, artifacts/implement-846d-r20). Enter on
 //! an entry with pages opens its illustrated page in the viewer
 //! (`kuluu_render::hud::help_desk_page::PrimerPageView`); the pages are the
-//! install's `cg_e` page images (see `ffxi_dat::primer`). Rows whose reference
-//! result was not observed stay read-only: support requests after the first
-//! and the answers of a question.
+//! install's `cg_e` page images (see `ffxi_dat::primer`). A support row with no
+//! child node stays read-only, because its reference result was not observed.
+//! Cancel in the support tree moves the cursor to Return, and Return leaves the
+//! tree in one step (docs/help-desk-paired-observations-20261201.json).
 //!
 //! The Config rows follow the config word the page showed when it opened: the
 //! rows stay as they were until the menu is entered again
@@ -358,62 +359,52 @@ fn primer_pages(primer: &PrimerTables) -> Vec<Page> {
 
 fn support_pages(tree: &SupportTree, go_back: &str, return_: &str) -> Vec<Page> {
     let mut pages = Vec::new();
-    let Some(root) = tree.node(ROOT_NODE) else {
+    if tree.node(ROOT_NODE).is_none() {
         return pages;
-    };
-    let mut rows: Vec<MenuProviderRow> = root
-        .slots
-        .iter()
-        .enumerate()
-        .map(|(index, slot)| {
-            // Only the first request was opened in the reference.
-            let action = match (index, slot.target) {
-                (0, Some(node)) if tree.node(node).is_some() => {
-                    MenuRowAction::OpenPage(support_page(node))
-                }
-                _ => MenuRowAction::ReadOnly,
-            };
-            row(index, &slot.text, action)
-        })
-        .collect();
-    let mut bullets = vec![true; rows.len()];
-    rows.push(row(rows.len(), return_, MenuRowAction::ClosePage));
-    bullets.push(false);
-    pages.push(Page {
-        id: SUPPORT_LIST,
-        content: content(rows),
-        drawing: HelpDeskListPage {
-            layout: ListLayout::Wrapped,
-            header: None,
-            intro: None,
-            notice: None,
-            bullets,
-        },
-    });
-    if let Some(node) = root
-        .slots
-        .first()
-        .and_then(|slot| slot.target)
-        .and_then(|target| tree.node(target))
-    {
+    }
+    let mut queue = vec![ROOT_NODE];
+    let mut seen = std::collections::BTreeSet::from([ROOT_NODE]);
+    while let Some(id) = queue.pop() {
+        let Some(node) = tree.node(id) else {
+            continue;
+        };
+        let is_root = id == ROOT_NODE;
         let mut rows: Vec<MenuProviderRow> = node
             .slots
             .iter()
             .enumerate()
-            // The answers were not activated in the reference.
-            .map(|(index, slot)| row(index, &slot.text, MenuRowAction::ReadOnly))
+            .map(|(index, slot)| {
+                // What Confirm on a row without a child node does is unobserved.
+                let action = match slot.target.filter(|target| tree.node(*target).is_some()) {
+                    Some(target) => {
+                        if seen.insert(target) {
+                            queue.push(target);
+                        }
+                        MenuRowAction::OpenPage(support_page(target))
+                    }
+                    None => MenuRowAction::ReadOnly,
+                };
+                row(index, &slot.text, action)
+            })
             .collect();
         let mut bullets = vec![true; rows.len()];
-        rows.push(row(rows.len(), go_back, MenuRowAction::ClosePage));
-        rows.push(row(rows.len(), return_, MenuRowAction::ClosePage));
-        bullets.extend([false, false]);
+        if !is_root {
+            rows.push(row(rows.len(), go_back, MenuRowAction::ClosePage));
+            bullets.push(false);
+        }
+        rows.push(row(rows.len(), return_, MenuRowAction::ReturnToRoot));
+        bullets.push(false);
         pages.push(Page {
-            id: support_page(node.id),
+            id: if is_root {
+                SUPPORT_LIST
+            } else {
+                support_page(id)
+            },
             content: content(rows),
             drawing: HelpDeskListPage {
                 layout: ListLayout::Wrapped,
                 header: None,
-                intro: Some(node.header.clone()),
+                intro: (!is_root).then(|| node.header.clone()),
                 notice: None,
                 bullets,
             },
@@ -798,28 +789,27 @@ mod tests {
     }
 
     #[test]
-    fn only_the_first_request_opens_and_every_list_ends_with_return() {
+    fn every_linked_row_opens_and_every_list_ends_with_return() {
         let tree = SupportTree::parse(TREE.as_bytes()).unwrap();
         let pages = support_pages(&tree, "Go back.", "Return.");
         assert_eq!(pages.len(), 2);
         let list = &pages[0];
+        assert_eq!(list.id, SUPPORT_LIST);
         assert_eq!(
             labels(list),
             ["First request.", "Second request.", "Return."]
         );
-        assert_eq!(
-            list.content.rows[0].action,
-            MenuRowAction::OpenPage(support_page(1))
-        );
-        assert_eq!(list.content.rows[1].action, MenuRowAction::ReadOnly);
-        assert_eq!(list.content.rows[2].action, MenuRowAction::ClosePage);
+        for row in &list.content.rows[..2] {
+            assert_eq!(row.action, MenuRowAction::OpenPage(support_page(1)));
+        }
+        assert_eq!(list.content.rows[2].action, MenuRowAction::ReturnToRoot);
         assert_eq!(list.drawing.bullets, [true, true, false]);
         let question = &pages[1];
         assert_eq!(labels(question), ["Yes.", "Go back.", "Return."]);
         assert_eq!(question.drawing.intro.as_deref(), Some("Have you read it?"));
         assert_eq!(question.content.rows[0].action, MenuRowAction::ReadOnly);
         assert_eq!(question.content.rows[1].action, MenuRowAction::ClosePage);
-        assert_eq!(question.content.rows[2].action, MenuRowAction::ClosePage);
+        assert_eq!(question.content.rows[2].action, MenuRowAction::ReturnToRoot);
     }
 
     #[test]

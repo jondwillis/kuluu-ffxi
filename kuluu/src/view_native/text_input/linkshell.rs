@@ -1130,7 +1130,12 @@ fn apply_member_action(
     match action {
         MemberAction::Tell => {
             // The draft only fills the chat line; nothing leaves before the player submits it.
-            if let Some(draft) = tell_draft(&roster, key) {
+            if let Some(mut draft) = tell_draft(&roster, key) {
+                // The reference closes the member menu and the Link List, and
+                // keeps the Commands menu and the held-item list under the line
+                // (artifacts/communications-568a/linkshell-member-tell-draft.png).
+                return_to_list(mode);
+                draft.under_menu = Some(Box::new(mode.clone()));
                 *mode = InputMode::Chat(draft);
             }
             return;
@@ -1402,6 +1407,7 @@ mod tests {
             quantity: 1,
             locked: false,
             unselectable: false,
+            lock_flg: 0,
             charges_remaining: None,
             next_use_vana_ts: None,
             use_delay_end_vana_ts: None,
@@ -1420,6 +1426,7 @@ mod tests {
             quantity: 1,
             locked: false,
             unselectable: false,
+            lock_flg: 0,
             charges_remaining: None,
             next_use_vana_ts: None,
             use_delay_end_vana_ts: None,
@@ -1451,6 +1458,7 @@ mod tests {
             quantity: 1,
             locked: false,
             unselectable: false,
+            lock_flg: 0,
             charges_remaining: None,
             next_use_vana_ts: None,
             use_delay_end_vana_ts: None,
@@ -2203,6 +2211,7 @@ mod tests {
             quantity: 1,
             locked: false,
             unselectable: false,
+            lock_flg: 0,
             charges_remaining: None,
             next_use_vana_ts: None,
             use_delay_end_vana_ts: None,
@@ -2468,6 +2477,7 @@ mod tests {
                 quantity: 1,
                 locked: false,
                 unselectable: false,
+                lock_flg: 0,
                 charges_remaining: None,
                 next_use_vana_ts: None,
                 use_delay_end_vana_ts: None,

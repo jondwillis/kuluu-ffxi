@@ -156,6 +156,7 @@ pub(super) fn handle(
                         index: n.index,
                         quantity: n.quantity,
                         locked: n.lock_flg != 0,
+                        lock_flg: n.lock_flg,
                     },
                 });
             }
@@ -189,6 +190,7 @@ pub(super) fn handle(
                             quantity: l.quantity,
                             locked: l.lock_flg != 0,
                             unselectable: slot_unselectable(l.lock_flg),
+                            lock_flg: l.lock_flg,
 
                             price: 0,
                             charges_remaining: None,
@@ -224,6 +226,7 @@ pub(super) fn handle(
                             quantity: a.quantity,
                             locked: a.lock_flg != 0,
                             unselectable: slot_unselectable(a.lock_flg),
+                            lock_flg: a.lock_flg,
                             price: a.price,
                             charges_remaining: ci.map(|c| c.charges),
                             next_use_vana_ts: ci.map(|c| c.next_use_vana_ts),

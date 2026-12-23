@@ -218,6 +218,9 @@ impl InputMode {
             Self::SubTarget(state) if state.action == SubTargetAction::TypedAttack => {
                 &state.return_to
             }
+            Self::Chat(buffer) if buffer.under_menu.is_some() => {
+                buffer.under_menu.as_deref().unwrap_or(self)
+            }
             mode => mode,
         }
     }
@@ -361,6 +364,10 @@ pub struct ChatBuffer {
     /// The full log and Link menu that stay on screen under this line. Tell
     /// from the Link menu sets it; the reference keeps both beneath the line.
     pub under_link_menu: Option<PassiveCursorState>,
+
+    /// The menu that stays drawn, unfocused, under this line, and that the
+    /// keys return to when the line closes. Tell from a Link List member sets it.
+    pub under_menu: Option<Box<InputMode>>,
 
     /// The sub-target cursor that stays up under this line. Typing a slash line
     /// does not close it; closing the line returns to it.
@@ -703,6 +710,8 @@ pub enum MenuKind {
 
     /// The Form and Dissolve rows, opened from the leader's Alliance row.
     PartyAlliance,
+    /// The party invitation alert sound list.
+    PartyAlarmType,
 
     /// Player Search criteria menu (reference searchma): observed rows and
     /// help; queries stay unavailable until specified (kuluu-next-cfv).

@@ -951,7 +951,7 @@ impl SessionState {
     /// Party invitations, the party table and party member lists.
     pub(super) fn apply_party_event(&mut self, event: &AgentEvent) -> bool {
         match event {
-            AgentEvent::PartyInvitation { from } => {
+            AgentEvent::PartyInvitation { from, .. } => {
                 let changed = self.party_invite != *from;
                 self.party_invite = from.clone();
                 changed

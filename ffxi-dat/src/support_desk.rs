@@ -23,6 +23,23 @@ pub const SUPPORT_TREE_CLIENTS: &[&str] = &["retail-2026-11"];
 /// The root node of the tree.
 pub const ROOT_NODE: u32 = 0;
 
+/// The values the `DISP` conditions test, as this client is: the Windows build,
+/// in the field. A slot whose condition fails is not listed.
+const DISPLAY_FACTS: [(&str, &str); 2] = [("GENERIC.PLATFORM", "win"), ("GAME.INFIELD", "on")];
+
+/// Whether a `DISP slot "name" "S:eq|S:ne" "value"` line lists its slot. A
+/// name outside [`DISPLAY_FACTS`] lists it.
+fn displayed(line: &str) -> bool {
+    let fields = quoted(line);
+    let [name, op, value] = &fields[..] else {
+        return true;
+    };
+    DISPLAY_FACTS
+        .iter()
+        .find(|(fact, _)| *fact == name.as_str())
+        .is_none_or(|(_, held)| (*held == value.as_str()) == (op == "S:eq"))
+}
+
 /// Position of the English text among the four languages.
 const ENGLISH: usize = 1;
 
@@ -48,9 +65,24 @@ pub struct SupportTree {
     nodes: BTreeMap<u32, SupportNode>,
 }
 
-/// The quoted fields of one line. The file has no escaped quotes.
-fn quoted(line: &str) -> Vec<&str> {
-    line.split('"').skip(1).step_by(2).collect()
+/// The quoted fields of one line. A quote inside a field is written `\"`.
+fn quoted(line: &str) -> Vec<String> {
+    let mut fields = Vec::new();
+    let mut field = None::<String>;
+    let mut chars = line.chars().peekable();
+    while let Some(c) = chars.next() {
+        match (&mut field, c) {
+            (None, '"') => field = Some(String::new()),
+            (None, _) => {}
+            (Some(text), '\\') if chars.peek() == Some(&'"') => {
+                text.push('"');
+                chars.next();
+            }
+            (Some(_), '"') => fields.extend(field.take()),
+            (Some(text), c) => text.push(c),
+        }
+    }
+    fields
 }
 
 fn english(line: &str) -> Option<String> {
@@ -101,6 +133,12 @@ impl SupportTree {
                         });
                     }
                 }
+            } else if let Some(rest) = line.strip_prefix("DISP ") {
+                if let (Some(node), Some(&slot)) = (current.as_mut(), numbers(rest).first()) {
+                    if !displayed(rest) {
+                        node.slots.retain(|row| row.slot != slot);
+                    }
+                }
             } else if let Some(rest) = line.strip_prefix("UP ") {
                 if let [slot, node, target] = numbers(rest)[..] {
                     links.push((node, slot, target));
@@ -147,6 +185,28 @@ mod tests {
         assert_eq!(root.slots[0].target, Some(1));
         assert_eq!(root.slots[1].target, None);
         assert_eq!(tree.node(1).unwrap().header, "Have you read it?");
+    }
+
+    #[test]
+    fn a_slot_is_listed_only_when_its_display_condition_holds() {
+        let text = "DEF DATASET 1\n  DEF SELECTNODE 0\n    SLOT 1 \"j\" \"Console.\"\n    DISP 1 \"GENERIC.PLATFORM\" \"S:eq\" \"ps2\"\n    SLOT 2 \"j\" \"Windows.\"\n    DISP 2 \"GENERIC.PLATFORM\" \"S:eq\" \"win\"\n    SLOT 3 \"j\" \"Lobby.\"\n    DISP 3 \"GAME.INFIELD\" \"S:ne\" \"on\"\n  END NODE\nEND DATASET\n";
+        let tree = SupportTree::parse(text.as_bytes()).unwrap();
+        let rows: Vec<_> = tree
+            .node(ROOT_NODE)
+            .unwrap()
+            .slots
+            .iter()
+            .map(|slot| slot.text.as_str())
+            .collect();
+        assert_eq!(rows, ["Windows."]);
+    }
+
+    #[test]
+    fn escaped_quotes_stay_inside_their_field() {
+        assert_eq!(
+            quoted(r#"SLOT 1 "a" "Why \"????\"?" "c""#),
+            ["a", "Why \"????\"?", "c"]
+        );
     }
 
     #[test]

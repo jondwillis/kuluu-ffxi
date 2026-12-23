@@ -690,6 +690,7 @@ fn item_use_from_the_items_window_returns_to_its_list() {
             quantity: 1,
             locked: false,
             unselectable: false,
+            lock_flg: 0,
             charges_remaining: None,
             next_use_vana_ts: None,
             use_delay_end_vana_ts: None,
