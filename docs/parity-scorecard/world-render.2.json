@@ -9526,8 +9526,8 @@
    "family": "world-render",
    "scenario": "Server-triggered scheduler routine (s2c 0x038 key dead) plays the second sound of the corpse stage 1.5 s after the first (synthetic provider)",
    "status": "different",
-   "evidence": "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json | ref 4cb22de1 on xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --sound master 0.0, RUST_LOG audio=info; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; sound identity from the log lines on both sides; survey-131d-w410 2026-12-08",
-   "reason": "Reference plays se101010 (PC) or se107010 (NPC) 1.5 s after the first dead sound; Kuluu plays only the first.",
+   "evidence": "docs/s2c-dead-and-standing-footstep-paired-implement-b978-w40-20261223.json",
+   "reason": "Reference requests fses entry 0a12 (se101010) 1.55 s after the dead voice; Kuluu requests stone se101005 0.77 s after it. Cause: footstep.rs takes terrain from collision only.",
    "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.66.15"
@@ -10654,6 +10654,16 @@
    "bead": "kuluu-next-f2yc",
    "evidence": "docs/zone-immediate-generator-observations-20261222.json",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "A standing character requests no footstep while a server-triggered routine changes its pose (s2c 0x038 / 0x03A, synthetic provider)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu requests se101005 after casm, shge, shwh and 0x03A types 0 and 4; the reference requests none.",
+   "bead": "kuluu-next-36jm",
+   "evidence": "docs/s2c-dead-and-standing-footstep-paired-implement-b978-w40-20261223.json",
+   "identity": "november-instrumented-audio"
   }
  ]
 }
