@@ -6,6 +6,7 @@ use bevy::input_focus::InputFocus;
 use bevy::picking::events::{PointerClick, PointerOver};
 use bevy::prelude::*;
 use kuluu_render::hud::style::{space, text_size};
+use kuluu_session::lobby_client::CharSlot;
 
 use super::super::help_bar::{self, LobbyHelpText};
 use super::super::text::{entry, label, lobby_entry, RosterNames};
@@ -37,6 +38,9 @@ pub(super) struct RosterSlotPointer;
 #[derive(Component)]
 pub(super) struct RosterSlotName;
 
+#[derive(Component)]
+pub(super) struct RaceChangeMark;
+
 /// Install names, read once per roster visit.
 #[derive(Resource, Default)]
 pub(super) struct RosterNameCache(RosterNames);
@@ -45,6 +49,18 @@ const SLOT_FILL: Color = kuluu_render::hud::style::theme::CELL_BG;
 const SLOT_CURSOR_FILL: Color = kuluu_render::hud::style::theme::CURSOR_BG;
 const POINTER_COLOR: Color = kuluu_render::hud::style::theme::CURSOR;
 const OPTIONS_FILL: Color = kuluu_render::hud::style::theme::FRAME_BG;
+const RENAME_NAME_COLOR: Color = kuluu_render::hud::style::theme::ROSTER_RENAME_NAME;
+const MARK_COLOR: Color = kuluu_render::hud::style::theme::ROSTER_RACE_CHANGE_MARK;
+const RACE_CHANGE_MARK: &str = "\u{2605}";
+
+/// A roster entry's name colour: yellow while it must be renamed.
+pub(super) fn name_color(character: Option<&CharSlot>) -> Color {
+    if character.is_some_and(|c| c.rename_required) {
+        RENAME_NAME_COLOR
+    } else {
+        Color::WHITE
+    }
+}
 
 pub(super) fn spawn_roster(
     mut commands: Commands,
@@ -167,17 +183,17 @@ fn spawn_grid(middle: &mut ChildSpawnerCommands, chars: &CharListData) {
                 .with_children(|cells| {
                     for row in 0..SLOTS_PER_COLUMN {
                         let slot = column * SLOTS_PER_COLUMN + row;
-                        let name = character_at(&chars.0, slot)
-                            .map(|i| chars.0[i].name.clone())
-                            .unwrap_or_default();
-                        spawn_slot(cells, slot, name);
+                        let character = character_at(&chars.0, slot).map(|i| &chars.0[i]);
+                        spawn_slot(cells, slot, character);
                     }
                 });
             }
         });
 }
 
-fn spawn_slot(cells: &mut ChildSpawnerCommands, slot: usize, name: String) {
+fn spawn_slot(cells: &mut ChildSpawnerCommands, slot: usize, character: Option<&CharSlot>) {
+    let name = character.map(|c| c.name.clone()).unwrap_or_default();
+    let marked = character.is_some_and(|c| c.race_change);
     cells
         .spawn((
             RosterSlot(slot),
@@ -206,7 +222,37 @@ fn spawn_slot(cells: &mut ChildSpawnerCommands, slot: usize, name: String) {
                 Visibility::Hidden,
                 Pickable::IGNORE,
             ));
-            cell.spawn((RosterSlotName, label(name), Pickable::IGNORE));
+            // The mark hangs left of the name and leaves the names aligned.
+            cell.spawn((
+                RaceChangeMark,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: space::GUTTER.val(),
+                    ..default()
+                },
+                Text::new(RACE_CHANGE_MARK),
+                TextFont {
+                    font_size: text_size::BODY.into(),
+                    ..default()
+                },
+                TextColor(MARK_COLOR),
+                if marked {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                },
+                Pickable::IGNORE,
+            ));
+            cell.spawn((
+                RosterSlotName,
+                Node {
+                    margin: UiRect::left(text_size::BODY.val()),
+                    ..default()
+                },
+                label(name),
+                Pickable::IGNORE,
+            ))
+            .insert(TextColor(name_color(character)));
         })
         .observe(
             move |_: On<PointerOver>,
@@ -294,6 +340,38 @@ pub(super) fn redraw_roster_slots_system(
     }
 }
 
+/// Rewrites the names and marks when the roster changes under an open screen,
+/// as a rename does.
+pub(super) fn redraw_roster_names_system(
+    chars: Res<CharListData>,
+    slots: Query<(&RosterSlot, &Children)>,
+    mut names: Query<(&mut Text, &mut TextColor), With<RosterSlotName>>,
+    mut marks: Query<&mut Visibility, With<RaceChangeMark>>,
+) {
+    if !chars.is_changed() {
+        return;
+    }
+    for (slot, children) in &slots {
+        let character = character_at(&chars.0, slot.0).map(|i| &chars.0[i]);
+        for child in children {
+            if let Ok((mut text, mut color)) = names.get_mut(*child) {
+                let name = character.map(|c| c.name.clone()).unwrap_or_default();
+                if text.0 != name {
+                    text.0 = name;
+                }
+                color.set_if_neq(TextColor(name_color(character)));
+            }
+            if let Ok(mut visibility) = marks.get_mut(*child) {
+                visibility.set_if_neq(if character.is_some_and(|c| c.race_change) {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                });
+            }
+        }
+    }
+}
+
 /// Refills the info block with the character under the cursor, or empties
 /// it on an unoccupied slot.
 pub(super) fn redraw_roster_info_system(
@@ -304,7 +382,7 @@ pub(super) fn redraw_roster_info_system(
     added: Query<(), Added<RosterRoot>>,
     mut commands: Commands,
 ) {
-    if added.is_empty() && !cursor.is_changed() {
+    if added.is_empty() && !cursor.is_changed() && !chars.is_changed() {
         return;
     }
     let block = character_at(&chars.0, cursor.0).map(|i| InfoBlock::of(&chars.0[i], &names.0));

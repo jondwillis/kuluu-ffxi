@@ -400,7 +400,7 @@ fn pass_entry(typed: &str) -> String {
 
 /// Writes the filtered text back to the field, so a dropped character never
 /// shows.
-fn filtered_entry(
+pub(in super::super) fn filtered_entry(
     ev: &ValueChange<String>,
     filtered: String,
     fields: &mut Query<&mut TextField>,
@@ -414,7 +414,7 @@ fn filtered_entry(
     filtered
 }
 
-fn spawn_field_display(field: &mut ChildSpawnerCommands) {
+pub(in super::super) fn spawn_field_display(field: &mut ChildSpawnerCommands) {
     field.spawn((
         Node {
             flex_grow: 1.0,

@@ -10,6 +10,7 @@ mod creation;
 mod help_bar;
 mod input;
 mod login_confirm;
+mod rename;
 mod roster;
 mod text;
 mod title_config;
@@ -20,6 +21,7 @@ use bevy::ui::Node;
 
 pub(crate) use creation::CharacterCreationPlugin;
 pub(crate) use login_confirm::LoginConfirmPlugin;
+pub(crate) use rename::RosterRenamePlugin;
 pub(crate) use roster::CharacterRosterPlugin;
 pub(crate) use title_config::{LogoutDestination, TitleConfigPlugin, TitleSettings};
 pub(crate) use title_menu::{TitleCursor, TitleMenuPlugin};
@@ -36,6 +38,7 @@ impl PluginGroup for LobbyPlugins {
             .add(TitleConfigPlugin)
             .add(CharacterRosterPlugin)
             .add(LoginConfirmPlugin)
+            .add(RosterRenamePlugin)
             .add(CharacterCreationPlugin)
     }
 }
@@ -47,6 +50,7 @@ impl bevy::prelude::Plugin for LobbyContractsPlugin {
     fn build(&self, app: &mut bevy::prelude::App) {
         use bevy::prelude::IntoScheduleConfigs;
         app.add_message::<LoginRequested>()
+            .add_message::<RenameRequested>()
             .init_resource::<LobbyPromptOpen>()
             .init_resource::<RosterMode>()
             .configure_sets(
@@ -76,6 +80,11 @@ fn screen_root() -> Node {
 /// reads it and asks Yes or No; it alone submits the login.
 #[derive(bevy::prelude::Message, Clone, Debug)]
 pub(crate) struct LoginRequested(pub kuluu_session::lobby_client::CharSlot);
+
+/// The roster asks for a new name for this rename-required character. The
+/// rename prompt reads it; the character cannot log in until it is renamed.
+#[derive(bevy::prelude::Message, Clone, Debug)]
+pub(crate) struct RenameRequested(pub kuluu_session::lobby_client::CharSlot);
 
 /// True while a prompt over the roster takes the lobby keys. The roster
 /// reads keys before the prompt, in [`LobbyInputSet`] order, and ignores them

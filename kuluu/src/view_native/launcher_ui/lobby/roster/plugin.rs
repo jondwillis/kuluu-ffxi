@@ -4,7 +4,8 @@ use super::super::LobbyInputSet;
 use super::input::roster_keys_system;
 use super::view::{
     despawn_roster_after_prompt, despawn_roster_unless_prompting, redraw_roster_help_system,
-    redraw_roster_info_system, redraw_roster_slots_system, spawn_roster,
+    redraw_roster_info_system, redraw_roster_names_system, redraw_roster_slots_system,
+    spawn_roster,
 };
 use crate::view_native::launcher_ui::LauncherState;
 
@@ -33,6 +34,7 @@ impl Plugin for CharacterRosterPlugin {
                         redraw_roster_help_system,
                         redraw_roster_slots_system,
                         redraw_roster_info_system,
+                        redraw_roster_names_system,
                     )
                         .after(LobbyInputSet::Prompt),
                 )
