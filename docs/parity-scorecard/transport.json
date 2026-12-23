@@ -1503,11 +1503,10 @@
   {
    "family": "transport",
    "scenario": "Ferry boarding zone-in: the camera sits behind the character's new facing at the resting pitch",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu keeps the previous zone's yaw (3 of 5) and pitch (3 of 7) after some boardings.",
+   "status": "matched",
+   "reason": "Kuluu reads chase_yaw -3.1416 and chase_pitch 0.3588 on 6 of 6 boardings at heading 64, behind the character as the reference frames show.",
    "bead": "kuluu-next-f302",
-   "evidence": "docs/ferry-arrival-docking-and-cabin-paired-implement-b978-w40-20261223.json",
+   "evidence": "docs/ferry-boarding-camera-reseat-kuluu-implement-b978-w38-20261223.json,artifacts/implement-b978-w38/f302/board7_kuluu.png,artifacts/implement-b978-w40/ship/boarding-220-ref-left-kuluu-right.png",
    "identity": "november"
   }
  ]
