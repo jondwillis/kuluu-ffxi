@@ -1210,7 +1210,6 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
-        // reference-v30-mh 13-enter: the bar names the focused Mog House row.
         InputMode::Dialog(_)
             if scene
                 .snapshot
@@ -1227,6 +1226,7 @@ pub fn update_menu_help_bar(
                 false,
             )
         }
+        // reference-v30-mh 13-enter: the bar names the focused Mog House row.
         InputMode::Dialog(_) => (
             sources
                 .mog_house

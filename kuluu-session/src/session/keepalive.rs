@@ -1217,8 +1217,9 @@ impl<'a> Keepalive<'a> {
         // LOGIN seed lands would write the client's own position back to
         // the server mid-login, and the server persists that to the DB —
         // clobbering whatever the operator set before the load.
-        // The reference sends the position on its periodic datagram only: a turn, a knockback or a
-        // teleport does not send early (docs/npc-drawn-point-implement-b978-w35-20261222.json).
+        // The reference sends the position on its periodic datagram only: a turn or a teleport
+        // does not send early (docs/npc-drawn-point-implement-b978-w35-20261222.json). A knockback
+        // was not observed there.
         // A participant request walk sends one request per period, and those
         // requests take the place of the periodic datagram.
         let keepalive_due =

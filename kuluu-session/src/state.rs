@@ -4635,7 +4635,7 @@ pub enum AgentCommand {
     /// Clear every attachment slot in one request. `attachments` holds each attachment
     /// slot's current value, from slot 2 to slot 13.
     RemoveAllAutomatonAttachments {
-        attachments: [u8; 12],
+        attachments: [u8; ffxi_proto::automaton::ATTACHMENT_SLOTS],
         sub: bool,
         opaque_prefix: [u8; 2],
     },
