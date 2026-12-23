@@ -1807,6 +1807,8 @@ pub(super) struct CachedEntityKind {
     pub(super) heading: Option<u8>,
     /// Whether the last appearance that named a race named a female one.
     pub(super) female: bool,
+    /// The General update named the entity without an article ([`decode::PosHead::PROPER_NAME`]).
+    pub(super) proper_name: bool,
 }
 
 impl From<crate::state::EntityKind> for CachedEntityKind {
@@ -1819,6 +1821,7 @@ impl From<crate::state::EntityKind> for CachedEntityKind {
             cutscene_only: false,
             heading: None,
             female: false,
+            proper_name: false,
         }
     }
 }
@@ -1828,15 +1831,6 @@ pub(super) fn entity_kind(
     kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
 ) -> Option<crate::state::EntityKind> {
     kind_cache.get(&id).map(|cached| cached.kind)
-}
-
-pub(super) fn is_pc(
-    id: u32,
-    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
-) -> bool {
-    kind_cache
-        .get(&id)
-        .is_some_and(|cached| cached.kind == crate::state::EntityKind::Pc)
 }
 
 /// Whether the entity's last appearance has a female race. Models without a race are not female.
@@ -1879,11 +1873,22 @@ pub(super) fn battle_name_is_articleless(
     name: &str,
     kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
 ) -> bool {
-    kind_cache.get(&id).is_some_and(|cached| {
-        cached.kind == crate::state::EntityKind::Pc
-            || cached.trust
-            || (cached.kind == crate::state::EntityKind::Pet && pet_name_is_articleless(name))
-    })
+    match kind_cache.get(&id) {
+        Some(cached) => {
+            cached.kind == crate::state::EntityKind::Pc
+                || cached.proper_name
+                || cached.trust
+                || (cached.kind == crate::state::EntityKind::Pet && pet_name_is_articleless(name))
+        }
+        None => is_player_id(id),
+    }
+}
+
+/// A server id with a zero top byte is a player character, which the reference names without an
+/// article whether or not it has an update for it (message setup of the 2026-11-02 FFXiMain,
+/// VA 0x100c12ae). Id zero names nobody.
+fn is_player_id(id: u32) -> bool {
+    id != 0 && id >> 24 == 0
 }
 
 /// Log message type of the reference's "Failed to execute command." line
@@ -1946,8 +1951,13 @@ pub(super) fn emote_chat_line(
         Some(race) => crate::event_dialog::race_is_female(race) == Some(true),
         None => is_female(m.cas_unique_no, kind_cache),
     };
-    // The "[the /]" article: NPCs/mobs keep "the ", player characters drop it.
-    let target_article = targeted && !is_pc(m.tar_unique_no, kind_cache);
+    // The "[the /]" article: the same rule as battle lines.
+    let target_article = targeted
+        && !battle_name_is_articleless(
+            m.tar_unique_no,
+            tar_name.as_deref().unwrap_or_default(),
+            kind_cache,
+        );
     let text = emote_text
         .table()
         .and_then(|t| {

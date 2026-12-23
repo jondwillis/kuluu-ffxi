@@ -392,6 +392,8 @@ fn cache_entity_kind(
     kind: EntityKind,
     trust: Option<bool>,
 ) {
+    let proper_name = (op == s2c::CHAR_NPC && head.send_flag & UPDATE_HP != 0)
+        .then_some(head.flags2 & decode::PosHead::PROPER_NAME != 0);
     kind_cache
         .entry(head.unique_no)
         .and_modify(|existing| {
@@ -403,6 +405,9 @@ fn cache_entity_kind(
             } else if let Some(trust) = trust {
                 existing.trust = trust;
             }
+            if let Some(proper_name) = proper_name {
+                existing.proper_name = proper_name;
+            }
             existing.act_index = head.act_index;
             existing.heading = positioned_heading(head, existing.heading);
             existing.spawn_bits |= head.send_flag;
@@ -410,6 +415,7 @@ fn cache_entity_kind(
         })
         .or_insert(CachedEntityKind {
             kind,
+            proper_name: proper_name.unwrap_or(false),
             trust: trust.unwrap_or(false),
             act_index: head.act_index,
             heading: positioned_heading(head, None),

@@ -11855,7 +11855,7 @@ fn battle_articles_follow_fresh_trust_receipts_and_despawn() {
     let mut kinds = std::collections::HashMap::new();
     sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
     assert!(battle_name_is_articleless(actor, "", &kinds));
-    assert!(!is_pc(actor, &kinds));
+    assert_ne!(entity_kind(actor, &kinds), Some(EntityKind::Pc));
     assert!(!battle_name_is_articleless(target, "", &kinds));
 
     body[6] = 0x01;
@@ -11869,6 +11869,38 @@ fn battle_articles_follow_fresh_trust_receipts_and_despawn() {
     body[6] = 0x04;
     sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
     assert!(!battle_name_is_articleless(actor, "", &kinds));
+}
+
+/// The General update's proper-name bit decides the article for a mob, and a player that has no
+/// update yet is named without one.
+#[test]
+fn battle_articles_follow_the_proper_name_bit_and_the_player_id_range() {
+    let mut body = [0_u8; 72];
+    let notorious = 0x0112_0042_u32;
+    body[..4].copy_from_slice(&notorious.to_le_bytes());
+    body[6] = 0x04;
+    body[32..36].copy_from_slice(&PosHead::PROPER_NAME.to_le_bytes());
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    let mut kinds = std::collections::HashMap::new();
+    sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
+    assert!(battle_name_is_articleless(notorious, "Wepwawet", &kinds));
+    assert_ne!(entity_kind(notorious, &kinds), Some(EntityKind::Pc));
+
+    body[6] = 0x01;
+    body[32..36].fill(0);
+    sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
+    assert!(battle_name_is_articleless(notorious, "Wepwawet", &kinds));
+
+    body[6] = 0x04;
+    sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
+    assert!(!battle_name_is_articleless(notorious, "Wepwawet", &kinds));
+
+    let uncached_player = 0x0000_1234;
+    assert!(battle_name_is_articleless(
+        uncached_player,
+        "Surveyref",
+        &kinds
+    ));
 }
 
 #[test]
@@ -11904,7 +11936,7 @@ fn battle_article_policy_keeps_trust_and_target_roles_distinct() {
         BattleNames {
             cas: "Unknown",
             tar: "Forest Hare",
-            cas_articleless: battle_name_is_articleless(30, "", &kinds),
+            cas_articleless: battle_name_is_articleless(0x0106_4040, "", &kinds),
             tar_articleless: battle_name_is_articleless(20, "", &kinds),
             cas_female: false,
             tar_female: false,
