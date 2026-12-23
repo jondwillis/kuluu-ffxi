@@ -10561,21 +10561,19 @@
   {
    "family": "world-render",
    "scenario": "Player-race look chasing the player 8 yalms away: a standing swing that plays when the mob starts to move (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference replaces at?0 with wlk0 about 0.4 s into the swing. Kuluu holds at?0 to its end, 1.4 to 1.6 s, then runs.",
+   "status": "matched",
+   "reason": "wlk0, idl0 and run0 follow the standing swing at the reference offsets within 0.1 s (race 1, hand to hand and katana).",
    "bead": "kuluu-next-w7r7.140",
-   "evidence": "docs/npc-drawn-point-implement-b978-w35-20261222.json | artifacts/implement-b978-w35/race, race2 (Kuluu 42428da25 sources, reference pin 4cb22de1 game 30261102_0, synthetic provider synmob race mobs, Cirdas 270, paired motion_trace --timing)",
+   "evidence": "docs/race-standing-swing-release-paired-implement-1462-w65-20261222.json | artifacts/implement-1462-w65/wh2h_q_b, wkat_q_b (Kuluu c73538ce3, reference pin 4cb22de1 game 30261102_0, --timing, synthetic provider synmob Cirdas 270)",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Monster pursuit locomotion at 18 yalms (gob_ model 498): a melee swing that arrives during the run (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "atm1 plays over run0 in both clients. Kuluu holds its last frame until the next gait change; the reference drops it at once.",
+   "status": "matched",
+   "reason": "atm1 plays over run0 and slot 1 empties within 0.1 s of its end in both clients, also when the mob stops first.",
    "bead": "kuluu-next-w7r7.142",
-   "evidence": "docs/npc-drawn-point-implement-b978-w35-20261222.json | artifacts/implement-b978-w35/new2/498_swing",
+   "evidence": "docs/race-standing-swing-release-paired-implement-1462-w65-20261222.json | artifacts/implement-1462-w65/far_q_b, cont_b (Kuluu c73538ce3, reference pin 4cb22de1 game 30261102_0, --timing, synthetic provider synmob Cirdas 270)",
    "identity": "november"
   },
   {
@@ -10685,6 +10683,16 @@
    "reason": "The reference keeps a white puff on the ground under the target for over 1 s; Kuluu shows only faint arcs. exp0 and exp1 agree in age, scale, colour, alpha and position, so the difference starts after element state. The tumbling rocks (sto0) agree.",
    "bead": "kuluu-next-dwfc.18",
    "evidence": "artifacts/implement-b978-w36/stone/stone2.jpg, meas_stone.json | Kuluu 990877cc9, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, pin 4cb22de baseline, game 30261102_0.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Engaged player-race monster that turns toward the player during a standing swing: idle after the turn routine (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference returns to btl0 when the orientation hold ends; Kuluu keeps idl0 until the next swing.",
+   "bead": "kuluu-next-w7r7.147",
+   "evidence": "docs/race-standing-swing-release-paired-implement-1462-w65-20261222.json | artifacts/implement-1462-w65/stand_b (Kuluu c73538ce3, reference pin 4cb22de1 game 30261102_0, --timing, synthetic provider synmob Cirdas 270)",
    "identity": "november"
   }
  ]
