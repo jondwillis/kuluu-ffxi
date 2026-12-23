@@ -9,6 +9,9 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy::tasks::{futures_lite::future, AsyncComputeTaskPool, Task};
 
+use ffxi_dat::furnishing::MANNEQUIN_MOTION_FILES;
+use kuluu_snapshot::EntityLook;
+
 use super::*;
 
 /// A prop model that is being read.
@@ -19,7 +22,95 @@ impl PropActorLoad {
     pub fn start(root: Arc<DatRoot>, file_id: u32) -> Self {
         Self(AsyncComputeTaskPool::get().spawn(async move { load_npc(&root, file_id) }))
     }
+
+    /// A mannequin: the playable race's skeleton in the gear of its look,
+    /// held in its pose.
+    pub fn mannequin(root: Arc<DatRoot>, look: kuluu_snapshot::Mannequin) -> Self {
+        Self(AsyncComputeTaskPool::get().spawn(async move { load_mannequin(&root, look) }))
+    }
 }
+
+fn load_mannequin(root: &DatRoot, look: kuluu_snapshot::Mannequin) -> Result<LoadedActor, String> {
+    let race = look.race;
+    let motion_file = race
+        .checked_sub(1)
+        .and_then(|row| MANNEQUIN_MOTION_FILES.get(usize::from(row)))
+        .ok_or_else(|| format!("mannequin race {race}"))?;
+    let dll = main_dll_for_root(root.root()).ok_or("FFXiMain.dll unreadable")?;
+    let [_, head, body, hands, legs, feet, main, sub, ranged] = look.look;
+    let equipped = EntityLook::Equipped {
+        // Word 0 of the packet names face 1, which the reference does not draw.
+        // Face 0 matches its Hume male; the other races still differ.
+        face: 0,
+        race,
+        head,
+        body,
+        hands,
+        legs,
+        feet,
+        main,
+        sub,
+        ranged,
+    };
+    let Some(ActorSubject::Pc {
+        equipment,
+        body,
+        main_weapon,
+        sub_weapon,
+        sub_model,
+        ..
+    }) = crate::look_resolver::equipped_subject(&dll, 0, equipped, false, 0, false, None)
+    else {
+        return Err(format!("mannequin race {race} is no playable race"));
+    };
+    let mut loaded = load_pc_with_sub_model(
+        root,
+        race,
+        false,
+        &equipment,
+        body,
+        main_weapon,
+        sub_weapon,
+        sub_model,
+    )?;
+    let bytes = read_dat(root, *motion_file)
+        .ok_or_else(|| format!("read mannequin motion dat {motion_file}"))?;
+    hold_pose(&mut loaded, &ResourceDir::from_bytes(bytes), look.pose);
+    Ok(loaded)
+}
+
+/// Holds the pose of the clips `mq{pose}{part}` over the idle clips of the same
+/// body parts (`FFXiMain.dll` 30261102_0 VA 0x101CE980). A pose clip is one
+/// frame, so it is written into every frame of the idle clip. The weapon handle
+/// joints keep their idle frames, which stow the weapons.
+fn hold_pose(loaded: &mut LoadedActor, motions: &ResourceDir, pose: u8) {
+    let poses = motions.collect_animations();
+    let stowed: Vec<usize> = loaded.weapon_handles.iter().map(|h| h.handle).collect();
+    let mut clips: Vec<SkeletonAnimation> = loaded.animations.to_vec();
+    for clip in &mut clips {
+        let [b'i', b'd', b'l', part] = clip.id.0 else {
+            continue;
+        };
+        let id = [b'm', b'q', b'0' + (pose & POSE_MASK), part];
+        let Some(posed) = poses.iter().find(|posed| posed.id.0 == id) else {
+            continue;
+        };
+        for (&joint, frames) in &posed.key_frame_sets {
+            let Some(&frame) = frames.first() else {
+                continue;
+            };
+            if stowed.contains(&(joint as usize)) {
+                continue;
+            }
+            clip.key_frame_sets
+                .insert(joint, vec![frame; clip.num_frames]);
+            clip.channel_markers.remove(&joint);
+        }
+    }
+    loaded.animations = Arc::new(clips);
+}
+
+const POSE_MASK: u8 = 7;
 
 /// The drawn actor of a [`PropActorLoad`].
 #[derive(Component)]
@@ -81,4 +172,43 @@ pub fn tick_prop_actors(
     actors: Query<&mut FfxiRenderActor, With<PropActor>>,
 ) {
     tick_untracked_actors(context, registry, actors);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ELVAAN_MALE: u8 = 3;
+
+    /// Skips without an install, as the other DAT tests of this crate do.
+    #[test]
+    fn a_mannequin_holds_its_pose_on_every_idle_frame() {
+        let Ok(root) = DatRoot::from_env() else {
+            return;
+        };
+        let pose = |pose| {
+            let look = kuluu_snapshot::Mannequin {
+                race: ELVAAN_MALE,
+                pose,
+                look: [0; 9],
+            };
+            let loaded = load_mannequin(&root, look).expect("installed mannequin");
+            let upper = loaded
+                .animations
+                .iter()
+                .find(|clip| clip.id.0 == *b"idl1")
+                .expect("upper body idle clip")
+                .clone();
+            upper
+        };
+        let (standing, pointing) = (pose(0), pose(3));
+        assert!(pointing.num_frames > 1);
+        assert!(pointing
+            .key_frame_sets
+            .values()
+            .all(|frames| frames.len() == pointing.num_frames));
+        assert!(standing.key_frame_sets.iter().any(|(joint, frames)| {
+            format!("{:?}", frames[0]) != format!("{:?}", pointing.key_frame_sets[joint][0])
+        }));
+    }
 }

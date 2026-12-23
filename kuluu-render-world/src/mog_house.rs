@@ -11,12 +11,12 @@
 //! [`ffxi_dat::furnishing::FurnishingRecord::placed_pose`] and the model from
 //! [`ffxi_dat::vehicle::static_model_file_id`], the reference's furniture model
 //! map. A statue, campfire or other skeleton furnishing is drawn as a prop
-//! actor that plays its idle motion; other models are drawn from their static
-//! meshes. The model file's auto-run generators run on the drawn furnishing. In
-//! the rooms the reference blocks in, a furnishing that is not raised carries a
-//! [`FurnitureCollisionBox`], which the walker treats as solid. Mannequins are
-//! not drawn yet. A guest sees the host's furniture, which the server sends in
-//! the guest's safes.
+//! actor that plays its idle motion; a mannequin is a prop actor built as a PC
+//! look holding its pose; other models are drawn from their static meshes. The
+//! model file's auto-run generators run on the drawn furnishing. In the rooms
+//! the reference blocks in, a furnishing that is not raised carries a
+//! [`FurnitureCollisionBox`], which the walker treats as solid. A guest sees
+//! the host's furniture, which the server sends in the guest's safes.
 //!
 //! [`SceneSnapshot::furnishings`]: kuluu_snapshot::SceneSnapshot::furnishings
 
@@ -329,7 +329,9 @@ fn sync_placed_furniture(
             furniture.insert(solid);
         }
         if let Some(root) = dat_root.get().cloned() {
-            if is_skeleton_prop(placement.item) {
+            if let Some(look) = placement.mannequin {
+                furniture.insert(PropActorLoad::mannequin(root.clone(), look));
+            } else if is_skeleton_prop(placement.item) {
                 furniture.insert(PropActorLoad::start(root, file_id));
             } else {
                 furniture.insert(LoadingFurnitureModel::start(root, file_id));
@@ -446,6 +448,7 @@ mod tests {
             rotation: 0,
             growth: 0,
             seed: 0,
+            mannequin: None,
         }
     }
 
@@ -571,6 +574,7 @@ mod tests {
             item: 217,
             growth,
             seed: 1,
+            mannequin: None,
             ..bed()
         };
         let plants = |app: &mut App| {

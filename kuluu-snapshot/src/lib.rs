@@ -290,7 +290,8 @@ pub use self_chat::*;
 // v199: FurnishingPlacement.growth and seed - the plant of a flowerpot. CutsceneCue::
 //       SoundEffectLimit (0xD9). ActorFieldChange::Rotation and ResetRotation (0xD8).
 // v200: CharFlags.level_sync and PartyMember.is_level_sync - Level Sync marker and designee.
-pub const PROTOCOL_VERSION: u32 = 200;
+// v201: FurnishingPlacement.mannequin - the look and pose of a mannequin.
+pub const PROTOCOL_VERSION: u32 = 201;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3460,6 +3461,20 @@ pub struct FurnishingPlacement {
     pub growth: u8,
     /// Extdata byte 4, the seed kind of a flowerpot.
     pub seed: u8,
+    /// Set for a mannequin.
+    pub mannequin: Option<Mannequin>,
+}
+
+/// How a placed mannequin looks.
+#[derive(Debug, Clone, Copy, Default, Eq, PartialEq, Serialize, Deserialize)]
+pub struct Mannequin {
+    /// Extdata byte 18, the race as in a PC look.
+    pub race: u8,
+    /// Extdata byte 19. Its low three bits pick the pose.
+    pub pose: u8,
+    /// The words of s2c 0x026: the face, then the eight equipment model ids in
+    /// PC look order.
+    pub look: [u16; 9],
 }
 
 /// The standard augments of one item instance: five packed words, augment id
@@ -6074,7 +6089,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 200;
+        const VERSION: u32 = 201;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

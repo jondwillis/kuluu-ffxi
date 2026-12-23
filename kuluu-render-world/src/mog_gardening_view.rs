@@ -145,6 +145,7 @@ mod tests {
                 rotation: 0,
                 growth: 0,
                 seed: 0,
+                mannequin: None,
             }),
             Transform::from_xyz(-0.9, 0.0, 1.5),
         ));

@@ -597,7 +597,8 @@ impl SessionState {
                     }
                     InventoryUpdate::FurnishingChanged { .. }
                     | InventoryUpdate::EquipmentDetailChanged { .. }
-                    | InventoryUpdate::MazeTabulaChanged { .. } => {}
+                    | InventoryUpdate::MazeTabulaChanged { .. }
+                    | InventoryUpdate::MannequinLook { .. } => {}
                 }
                 true
             }

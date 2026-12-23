@@ -143,7 +143,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         roe: s.roe.clone(),
 
         containers: project_containers(s),
-        furnishings: s.furnishings.clone(),
+        furnishings: project_furnishings(s),
         item_augments: s.item_augments.clone(),
         item_augment_headers: s.item_augment_headers.clone(),
         item_escutcheons: s.item_escutcheons.clone(),
@@ -360,6 +360,26 @@ fn check_to_wire(c: &crate::state::CheckResult) -> wire::CheckResult {
         linkshell: c.linkshell.clone(),
         linkshell_icon: c.linkshell_icon,
     }
+}
+
+/// The placed furnishings, each mannequin with its s2c 0x026 look.
+fn project_furnishings(s: &SessionState) -> Vec<kuluu_snapshot::FurnishingPlacement> {
+    s.furnishings
+        .iter()
+        .map(|placement| {
+            let mut placement = *placement;
+            if let Some(mannequin) = &mut placement.mannequin {
+                if let Some(&(.., words)) =
+                    s.mannequin_looks.iter().find(|&&(container, slot, _)| {
+                        (container, slot) == (placement.container, placement.slot)
+                    })
+                {
+                    mannequin.look = words;
+                }
+            }
+            placement
+        })
+        .collect()
 }
 
 fn project_containers(s: &SessionState) -> Vec<wire::ContainerView> {

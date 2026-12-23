@@ -1063,11 +1063,11 @@
   {
    "family": "mog-house",
    "scenario": "Mog House: placed mannequin drawn in the room",
-   "status": "missing",
+   "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws no mannequin (items 0x100-0x107): needs the extdata look and pose in the snapshot and a PC-look actor.",
-   "bead": "kuluu-next-f6s0.24.3.2",
-   "evidence": "artifacts/implement-1462-w74/a01_ref.png (statues only); specification on kuluu-next-f6s0.24.3.2",
+   "reason": "Position, facing, race, three or more worn pieces, stowed weapon and poses 0 and 3 match the reference. Hair and face differ on the Hume female and Elvaan male.",
+   "bead": "kuluu-next-f6s0.24.32",
+   "evidence": "artifacts/implement-1462-w74/r01_ref.png, artifacts/implement-1462-w74/r03_kuluu.png; reference 4cb22de, game 30261102_0",
    "identity": "november"
   },
   {
@@ -1077,6 +1077,24 @@
    "reason": "Atomos statue (floor rotation 3) and behemoth statue (rotation 2) stand at the reference positions and facings; bed rotation 2, table and clock rotation 3 and the flowerpot also match. Items 0x108-0x11A share the skeleton file layout; campfire and bonfire not checked.",
    "bead": "kuluu-next-f6s0.24.3.2",
    "evidence": "artifacts/implement-1462-w74/a01_ref.png, artifacts/implement-1462-w74/a01_kuluu.png, artifacts/implement-1462-w74/a04_ref.png, artifacts/implement-1462-w74/a04_kuluu.png; reference 4cb22de, game 30261102_0",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: furnishing placed on 2F drawn in the room",
+   "status": "matched",
+   "reason": "A maple table on 2F stands at the same cell and size in both.",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "evidence": "artifacts/implement-1462-w74/q10_ref.png, artifacts/implement-1462-w74/q11_kuluu.png; reference 4cb22de, game 30261102_0",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: placed campfire drawn with its flame",
+   "status": "matched",
+   "reason": "Campfire (item 0x126) is a tripod brazier with flame at the same cell in both.",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "evidence": "artifacts/implement-1462-w74/r02_ref.png, artifacts/implement-1462-w74/r02_kuluu.png; reference 4cb22de, game 30261102_0",
    "identity": "november"
   }
  ]

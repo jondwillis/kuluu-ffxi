@@ -67,6 +67,17 @@ const SKELETON_FURNISHINGS: std::ops::RangeInclusive<u16> = 0x100..=0x12B;
 /// extdata.
 const MANNEQUINS: std::ops::RangeInclusive<u16> = 0x100..=0x107;
 
+/// Whether `item` is drawn as a mannequin.
+pub fn is_mannequin(item: u16) -> bool {
+    MANNEQUINS.contains(&item)
+}
+
+/// The motion file of each playable race's mannequin poses, race 1 first: the
+/// clips `mq0?` to `mq4?` (`FFXiMain.dll` 30261102_0 VA 0x1037F0F0 names them
+/// by the low three bits of the pose byte; the files are those of the install).
+pub const MANNEQUIN_MOTION_FILES: [u32; 8] =
+    [10088, 13264, 16440, 19616, 22792, 23016, 26192, 29368];
+
 /// Whether the reference draws `item` as a skeleton model from its static
 /// model file, such as a statue or a campfire (VA 0x101CE980). Mannequins are
 /// skeleton actors too, but their look comes from the item's extdata.

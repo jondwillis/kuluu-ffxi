@@ -116,6 +116,37 @@ impl ItemNum {
     }
 }
 
+/// The look words of a placed mannequin (s2c 0x026). `words[0]` holds the face
+/// in its low byte; `words[1..9]` are the head, body, hands, legs, feet, main,
+/// sub and ranged model ids. All are zero for another item.
+/// vendor/server/src/map/packets/s2c/0x026_item_subcontainer.h.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ItemSubContainer {
+    pub category: u8,
+    pub index: u8,
+    pub words: [u16; 9],
+}
+
+impl ItemSubContainer {
+    const WORDS_AT: usize = 6;
+    pub(crate) const SIZE: usize = Self::WORDS_AT + 18;
+    pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
+        if body.len() < Self::SIZE {
+            return Err(DecodeError::Truncated(Self::SIZE, body.len()));
+        }
+        let mut words = [0u16; 9];
+        let (raw, _) = body[Self::WORDS_AT..Self::SIZE].as_chunks::<2>();
+        for (word, raw) in words.iter_mut().zip(raw) {
+            *word = u16::from_le_bytes(*raw);
+        }
+        Ok(Self {
+            category: body[1],
+            index: body[2],
+            words,
+        })
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct ItemList {
     pub quantity: u32,

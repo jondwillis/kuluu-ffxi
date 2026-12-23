@@ -13,6 +13,11 @@ pub fn is_furnishing_item(item_no: u16) -> bool {
     matches!(item_no, 1..0x200 | 0xE00..0x1000)
 }
 
+/// Where a mannequin's extdata holds its race and pose
+/// (vendor/server/src/map/items/exdata/mannequin.h).
+const MANNEQUIN_RACE_AT: usize = 18;
+const MANNEQUIN_POSE_AT: usize = 19;
+
 /// The placed cell of the item in `attr`, or `None` when it is not placed.
 pub fn placement(attr: &ItemAttr) -> Option<FurnishingPlacement> {
     let cell = FurnishingExtdata::decode(&attr.extdata)?;
@@ -28,6 +33,13 @@ pub fn placement(attr: &ItemAttr) -> Option<FurnishingPlacement> {
         rotation: cell.rotation,
         growth: pot.stage,
         seed: pot.seed,
+        mannequin: ffxi_dat::furnishing::is_mannequin(attr.item_no).then(|| {
+            kuluu_snapshot::Mannequin {
+                race: attr.extdata[MANNEQUIN_RACE_AT],
+                pose: attr.extdata[MANNEQUIN_POSE_AT],
+                look: [0; 9],
+            }
+        }),
     })
 }
 
@@ -342,6 +354,21 @@ pub(crate) mod tests {
         furnishing(&mut state, &attr(1, 2, 2, BED));
         furnishing(&mut state, &attr(1, 2, 2, &[]));
         assert!(state.furnishings.is_empty(), "taken down in Layout");
+    }
+
+    #[test]
+    fn a_placed_mannequin_takes_race_and_pose_from_its_extdata() {
+        let mut extdata = [0u8; 24];
+        extdata[1] = 0x40;
+        extdata[MANNEQUIN_RACE_AT] = 3;
+        extdata[MANNEQUIN_POSE_AT] = 2;
+        let placed = placement(&attr(1, 4, 258, &extdata)).expect("placed");
+        let mannequin = placed.mannequin.expect("a mannequin");
+        assert_eq!((mannequin.race, mannequin.pose), (3, 2));
+        assert!(placement(&attr(1, 4, 2, &extdata))
+            .expect("placed")
+            .mannequin
+            .is_none());
     }
 
     #[test]
