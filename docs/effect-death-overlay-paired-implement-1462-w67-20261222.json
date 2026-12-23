@@ -1,0 +1,68 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.146",
+  "kuluu-next-w7r7.46"
+ ],
+ "actor": "implement-1462-w67",
+ "date": "2026-12-22",
+ "setup": {
+  "server": "local slot 1 (synthetic provider synmob, model 2367, Cirdas Caverns; not LSB-produced behaviour)",
+  "kuluu": "worktree commit 49e4c59f3 build, sha256 31781af7ead79fe6..., --menu-profile baseline --timing, camera set to pitch 0.05 distance 4.35 to frame like the reference",
+  "reference": "/Volumes/Kuluu/src/xi-ref-fog (pin 4cb22de1 plus host-only draw-log patches), game 30261102_0, baseline profile, --timing",
+  "characters": "local copies of Shadecheck (reference) and Shadenative (Kuluu)",
+  "method": "burst_capture, mob held NO_MOVE, one paired death; a second death for the reference draw log and a Kuluu particle census at 7 s"
+ },
+ "green_overlay": {
+  "verdict": "matched",
+  "detail": "both clients draw the green body sheen over the same window (frames at 3.0, 3.3, 3.6, 4.3, 4.6, 5.5 s after the kill)"
+ },
+ "pillars": {
+  "verdict": "not scored",
+  "upper_frame_excess_rgb": {
+   "method": "mean of the upper 55 percent of the 640 px frames minus the first frame",
+   "ref_peak": [
+    52,
+    32,
+    69
+   ],
+   "kuluu_peak": [
+    43,
+    25,
+    57
+   ]
+  },
+  "violet_window_s": {
+   "ref": [
+    6.5,
+    9.4
+   ],
+   "kuluu": [
+    7.15,
+    9.25
+   ]
+  },
+  "note": "w64 measured Kuluu about 1.5x brighter from another view; this view measures 0.83x at the peak and a later onset in one run"
+ },
+ "draw_log_pp_sheets": {
+  "at_s_after_kill": "about 7 to 8",
+  "quads": 3,
+  "state": "SRCALPHA/ONE ADD; depth test LESSEQUAL, no write; alpha test enabled with func ALWAYS; linear table fog 5 to 113.9, black; lighting off; vertex diffuse 0x80808080; stage 0 colour MODULATE2X(diffuse, texture), alpha MODULATE2X(diffuse, texture); stage 1 colour MODULATE2X(current, TFACTOR), alpha MODULATE4X; 64x64 DXT3; linear filter",
+  "tfactor_argb": [
+   "286c306c",
+   "1d6c306c",
+   "016c306c"
+  ],
+  "quad_width_view_units": [
+   45.4,
+   30.7,
+   23.0
+  ],
+  "view_depth": [
+   12.8,
+   9.4,
+   6.6
+  ],
+  "verdict": "matches the Kuluu material state for these sheets; no differing blend or byte-space state"
+ },
+ "artifacts": "artifacts/implement-1462-w67/m2367 (burst/, green.png, green2.png, peak.png, drawlog.txt, census_kuluu_7s.json)"
+}

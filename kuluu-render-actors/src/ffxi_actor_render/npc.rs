@@ -520,6 +520,18 @@ mod tests {
         );
     }
 
+    /// The model 2367 death cast `cst0` attaches the texture `un` to the body with stage 0x40. The
+    /// overlay resolves it by DatId from the model DAT.
+    #[test]
+    fn installed_shinryu_death_overlay_texture_is_in_the_model_dat() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded =
+            load_npc(&root, crate::look_resolver::npc_dat_id(2367)).expect("installed model");
+        assert!(loaded.action_assets.images.contains_key(b"un  "));
+    }
+
     /// Seed Mandragora (model 2352), the lamia (model 1640) and the plated troll (model 1680) hold
     /// D3m meshes beside their skeletal body. As static parts, those meshes drew a gradient
     /// rectangle, a white half-disc and a flat quad. The reference draws D3m meshes only through
