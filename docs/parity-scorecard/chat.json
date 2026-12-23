@@ -1415,9 +1415,9 @@
    "scenario": "Window 2 at maximum Resize Time with Hold on the last line's channel: time to the first row drop",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "2026-12-23 (implement-b978-w51): with Say Hold the reference dropped the first row at about 31-34 s; Kuluu doubled it to 63-66 s. A stored Window 1 observation shows the reference doubling, so the condition is open.",
+   "reason": "The reference doubles the first interval only when a Hold line opens an empty window; a later line keeps the pending time or restarts one interval, whichever is later. Kuluu scales by the newest line's channel: Hold then OFF dropped at 30-37 s against 53-63 s.",
    "bead": "kuluu-next-buf2",
-   "evidence": "docs/window2-max-resize-first-drop-implement-b978-w51-20261223.json",
+   "evidence": "docs/window2-hold-lifetime-rule-observations-20261223.json; artifacts/implement-b978-w64/buf2/",
    "identity": "november"
   },
   {

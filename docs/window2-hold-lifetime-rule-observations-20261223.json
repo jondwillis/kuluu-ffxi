@@ -1,0 +1,22 @@
+{
+ "actor": "implement-b978-w64",
+ "date": "2026-12-23",
+ "bead": "kuluu-next-buf2",
+ "identities": {
+  "reference": "run-reference.py --timing, baseline profile, Shadecheck, game 30261102_0",
+  "kuluu": "build/implement-b978/bin/kuluu-main60 (commit 6006c28a9), Shadenative",
+  "server": "shared xi-trial, Ru'Lude Gardens"
+ },
+ "settings": "Both clients: Multi-window Vertical, Window 2 Reactive ON, Resize Time maximum, Minimum lines 0. Say filter Hold, Shout filter OFF. Maximum lines: reference 10, Kuluu 15. All lines sent by the reference character; two-line runs send the second about 5 s after the first.",
+ "method": "Paired screenshots every 6 to 10 s. A time is seconds from the start of the first send to the start of the capture pair. Claim nothing finer than the sample gap.",
+ "drops_seconds": {
+  "one_off_line": {"reference": "between 27 and 38", "kuluu": "between 28 and 37"},
+  "one_hold_line": {"reference": "between 60 and 66", "kuluu": "between 60 and 71"},
+  "hold_then_hold_first_drop": {"reference": "between 60 and 66", "kuluu": "between 66 and 72"},
+  "off_then_hold": {"reference": "first between 35 and 41, second between 61 and 68", "kuluu": "first between 61 and 68, second before 116"},
+  "hold_then_off": {"reference": "first between 53 and 63, second after 88", "kuluu": "first between 30 and 37, second between 63 and 70"}
+ },
+ "reading": "The reference doubles the first interval only when a Hold line opens an empty window. A later line does not inherit its own channel scale and does not shorten the pending time. Inferred rule, consistent with all five runs and with docs/window2-max-resize-first-drop-implement-b978-w51-20261223.json: a Hold line into an empty window sets next drop = now + 2 intervals; every other arrival sets next drop = max(next drop, now + 1 interval). Kuluu scales by the channel of the newest line.",
+ "not_covered": ["Lines that overflow Maximum lines.", "Window 1.", "Resize Time below maximum."],
+ "frames_dir": "artifacts/implement-b978-w64/buf2/"
+}
