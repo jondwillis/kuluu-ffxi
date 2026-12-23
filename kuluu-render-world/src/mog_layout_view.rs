@@ -89,14 +89,34 @@ pub fn layout_camera_pose(centre: Vec3, upper_floor: bool) -> Transform {
     Transform::from_translation(eye).looking_at(target, FRAME_UP)
 }
 
+/// The share of the remaining way the reference view moves toward the selection
+/// each frame, at its [`REFERENCE_FPS`].
+const EASE_PER_REFERENCE_FRAME: f32 = 0.3;
+const REFERENCE_FPS: f32 = 30.0;
+
+/// `from` moved toward `to` by the reference's ease over `seconds`, the same
+/// path at any frame rate.
+fn eased(from: Vec3, to: Vec3, seconds: f32) -> Vec3 {
+    let left = (1.0 - EASE_PER_REFERENCE_FRAME).powf(seconds * REFERENCE_FPS);
+    to + (from - to) * left
+}
+
 fn place_layout_camera(
     view: Res<MogLayoutView>,
+    time: Res<Time>,
+    mut shown: Local<Option<Vec3>>,
     mut cameras: Query<&mut Transform, With<OperatorCamera>>,
 ) {
     if !view.active {
+        *shown = None;
         return;
     }
-    let pose = layout_camera_pose(view.centre, view.upper_floor);
+    // The view opens on its target and eases only between selections.
+    let centre = shown.map_or(view.centre, |from| {
+        eased(from, view.centre, time.delta_secs())
+    });
+    *shown = Some(centre);
+    let pose = layout_camera_pose(centre, view.upper_floor);
     for mut transform in &mut cameras {
         transform.translation = pose.translation;
         transform.rotation = pose.rotation;
@@ -144,6 +164,7 @@ mod tests {
     fn app() -> App {
         let mut app = App::new();
         app.init_resource::<SceneState>()
+            .init_resource::<Time>()
             .add_plugins(MogLayoutViewPlugin);
         app
     }
@@ -156,6 +177,19 @@ mod tests {
                 ..Default::default()
             });
         app.update();
+    }
+
+    #[test]
+    fn the_view_eases_by_time_not_by_frame_count() {
+        let (from, to) = (Vec3::ZERO, Vec3::new(4.0, 0.0, -2.0));
+        let step = 1.0 / REFERENCE_FPS;
+        let one = eased(from, to, step);
+        assert!(one.distance(to * EASE_PER_REFERENCE_FRAME) < 1e-5);
+        // Two reference frames, taken as two steps, one step or four.
+        let two = eased(one, to, step);
+        assert!(eased(from, to, 2.0 * step).distance(two) < 1e-5);
+        let quarters = (0..4).fold(from, |at, _| eased(at, to, step / 2.0));
+        assert!(quarters.distance(two) < 1e-5);
     }
 
     #[test]

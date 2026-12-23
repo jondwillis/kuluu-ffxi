@@ -1101,11 +1101,9 @@
   {
    "family": "mog-house",
    "scenario": "Layout view from above on the ground floor: roof beams",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws crossbeams and posts over the 1F floor; the reference does not. 2F matches. Near clipping is not the rule.",
-   "bead": "kuluu-next-f6s0.24.3.2",
-   "evidence": "artifacts/implement-1462-w88/kb3_kuluu.png against artifacts/implement-1462-w88/b3_ref.png; docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.36",
+   "evidence": "The 1F view from above shows no beam or post, as the reference; 2F keeps its beams (artifacts/implement-1462-w88/y4_kuluu.png against artifacts/implement-1462-w88/a3_ref.png; artifacts/implement-1462-w88/z8_kuluu.png against artifacts/implement-1462-w88/e0_ref.png); docs/mog-house-layout-roof-paired-implement-1462-w88-20261223.json",
    "identity": "november"
   },
   {
