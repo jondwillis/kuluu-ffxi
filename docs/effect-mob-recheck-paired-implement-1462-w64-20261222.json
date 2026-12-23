@@ -1,0 +1,100 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.71",
+  "kuluu-next-w7r7.46",
+  "kuluu-next-w7r7.5"
+ ],
+ "actor": "implement-1462-w64",
+ "date": "2026-12-22",
+ "setup": {
+  "server": "local slot 0, lazy (synthetic provider synmob for 2825 and 2367, not LSB-produced behaviour; Om'yovra 16912620 is the stock mob)",
+  "kuluu": "commit 2c7db367b build (kuluu-batch9, sha256 ca62a56868a1b1da), --menu-profile baseline --timing",
+  "reference": "pinned baseline, game 30261102_0, --timing",
+  "characters": "Shadecheck (reference), Shadenative (Kuluu)",
+  "camera": "Kuluu focal matched to 242 (pair_drive preflight --match-focal); pitch 0 in Cirdas Caverns, -0.403 in Al'Taieu"
+ },
+ "m2825": {
+  "idle": "orb, wash and red bolts match at mob headings 0/64/128/192",
+  "melee": "four paired frames agree",
+  "death": {
+   "method": "burst_capture, orange pixel area in a 90x110 crop of the 640x374 frames",
+   "ref": {
+    "onset_s": 1.07,
+    "peak_s": 2.08,
+    "peak_px": 4486,
+    "end_s": 2.66
+   },
+   "kuluu_aligned": {
+    "onset_s": 1.04,
+    "peak_s": 1.89,
+    "peak_px": 5070,
+    "end_s": 2.47
+   }
+  },
+  "verdict": "matched"
+ },
+ "m2367_death": {
+  "wash": "translucent violet pillars with streaks and a violet screen tint in both; no white or saturated wash",
+  "mean_rgb_640x300": {
+   "background": {
+    "ref": [
+     40,
+     35,
+     31
+    ],
+    "kuluu": [
+     41,
+     35,
+     32
+    ]
+   },
+   "peak": {
+    "ref": [
+     117,
+     70,
+     112
+    ],
+    "kuluu": [
+     160,
+     89,
+     153
+    ]
+   },
+   "plateau": {
+    "ref": [
+     107,
+     67,
+     107
+    ],
+    "kuluu": [
+     122,
+     73,
+     118
+    ]
+   }
+  },
+  "census_at_peak": "sin_ generators: counts, element colours and drawn world axes of pp00, pp01, in00, tub0 agree",
+  "other_difference": "about 3 s to 6 s after the kill line the reference draws the dying dragon tinted green; Kuluu draws it in its dark base colour",
+  "verdict": "different"
+ },
+ "yovra": {
+  "approach": "live engage from 18 yalms: the body descends into the frame and closes in both clients",
+  "sub5_default_view": "identical: fins at the right edge, no nameplate in either",
+  "plate_y_at_360p": {
+   "ref": [
+    103,
+    104,
+    104,
+    104
+   ],
+   "kuluu": [
+    98,
+    94,
+    90,
+    91
+   ]
+  },
+  "reference_only": "for about 1.5 s of the approach a near mantle fin covers the left of the reference frame",
+  "verdict": "matched within tolerance; plate 1.4 to 5 percent of frame height higher and bobbing"
+ }
+}
