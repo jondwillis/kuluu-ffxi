@@ -41,9 +41,9 @@
    "scenario": "Weather particles: rain (forced)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.39",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p07-rainfield-crop.png",
+   "evidence": "artifacts/implement-b978-w41/regress-spread-20261223/rain102-pair.png; artifacts/parity-survey-61fc/w3/pairs/p07-rainfield-crop.png",
    "identity": "november",
-   "reason": " FM-C2: confirm the rain generators use no 0x07 rotation and no 0x06 base radius (dwfc.5.4)."
+   "reason": "Re-checked 2026-12-23 after 9691cc694 (paired, local server, La Theine 102, !setweather 6): no drops visible in either; splash ~1h4 has 30 live in both with the same ellipse (x +-40, z +-22); the only other 0x06/0x07 change is 0x06 axis and nonzero 0x07 rotation."
   },
   {
    "family": "world-render",
@@ -15835,16 +15835,6 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Both draw the same hanging beaded garland cage at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family bas (model 766) (group 220): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The prop is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
    "reason_class": null
   }
  ]
