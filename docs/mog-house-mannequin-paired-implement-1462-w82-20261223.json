@@ -1,0 +1,24 @@
+{
+  "actor": "implement-1462-w82",
+  "beads": ["kuluu-next-f6s0.24.32", "kuluu-next-f6s0.24.33", "kuluu-next-f6s0.24.34", "kuluu-next-f6s0.24.3.2"],
+  "identity": "reference pin 4cb22de1, game 30261102_0, baseline 1280x720; Kuluu 2d95e2af9 plus the mannequin face change; private local server, Southern San d'Oria Mog House 1F; Hume male characters Lobbyrone (reference) and Lobbykone (Kuluu)",
+  "frames": "artifacts/implement-1462-w82/",
+  "cases": [
+    {
+      "case": "mannequin face and hair",
+      "static": "FFXiMain 30261102_0 VA 0x101CE980 passes 30 to the actor constructor at VA 0x100AB590, which writes it over look word 0. The face word 1 of s2c 0x026 has no effect.",
+      "observed": "r01, r03: Hume female, Hume male and Elvaan male mannequins have the same head, hair, gear and pose in both clients."
+    },
+    {
+      "case": "camera after walking south",
+      "observed": "At equal player positions (r03 against the south wall, r04 at about 5.2, r05 at 6.2 to 6.6) both clients hold the camera at the same place, and both put it inside the player's back in r05. r02 differs because the same key hold moved the clients 5.09 and 6.93.",
+      "outcome": "no camera difference"
+    },
+    {
+      "case": "Remove All",
+      "static": "LSB c2s 0x0FB refuses a removal when the free Storage slots are fewer than the capacity the furnishing gives (a mannequin gives 28). The reference Remove All (VA 0x101D5290) sends one 0x0FB for each placed slot and does not check Storage.",
+      "observed": "Kuluu with six items in Storage: every furnishing but the last mannequin (safe slot 13) was unplaced, and the server logged 'furnishing can't be removed'. With Storage empty: all five 1F furnishings were unplaced in char_inventory.",
+      "not_observed": "The reference Remove All row highlighted but did not open its confirmation under control-port key enter."
+    }
+  ]
+}

@@ -720,7 +720,7 @@
    "scenario": "Mannequin: dress a mannequin and its pose",
    "status": "missing",
    "evidence": "artifacts/survey-c8a2/wr/ref/f01.png; artifacts/survey-c8a2/wr/ref/i02.png; docs/mog-house-storage-paired-observations-20261201.json case mannequin",
-   "reason": "Reference opens the placed-mannequin Equip grid with an item pane and a mannequin close-up; Kuluu Layout cannot place a mannequin, so no Equip flow exists. Dressed result and pose stay unobserved because LSB has no persistence path for them.",
+   "reason": "Reference opens the placed-mannequin Equip grid with an item pane and a mannequin close-up; Kuluu has no Equip row or grid. LSB c2s 0x03B dresses a mannequin, so the dressed result can be observed.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-f6s0.24.3.2"
@@ -1062,11 +1062,10 @@
   {
    "family": "mog-house",
    "scenario": "Mog House: placed mannequin drawn in the room",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Position, facing, race, three or more worn pieces, stowed weapon and poses 0 and 3 match the reference. Hair and face differ on the Hume female and Elvaan male.",
+   "status": "matched",
+   "reason": "Paired frames show the same position, facing, gear, pose, face and hair for Hume female, Hume male and Elvaan male mannequins.",
    "bead": "kuluu-next-f6s0.24.32",
-   "evidence": "artifacts/implement-1462-w74/r01_ref.png, artifacts/implement-1462-w74/r03_kuluu.png; reference 4cb22de, game 30261102_0",
+   "evidence": "docs/mog-house-mannequin-paired-implement-1462-w82-20261223.json; artifacts/implement-1462-w82/r01_ref.png, r01_kuluu.png, r03_ref.png, r03_kuluu.png",
    "identity": "november"
   },
   {
