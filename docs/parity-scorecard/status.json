@@ -963,12 +963,11 @@
   {
    "family": "status",
    "scenario": "Status > Trust Ascension > Alter Ego Points: categories, point rows, spend dialog with No default and post-spend refresh (synthetic 0x08E)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.70.4",
-   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey); docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 791 (reconfirms: reference opens Alter Ego Points and the Tank page; Kuluu opens nothing) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
+   "evidence": "Kuluu dbbb5b05e, local server slot (--why inject, fixtures trust-ascension-points-0x08e, -after-spend, -cap), frames artifacts/implement-b978-w69/{fp_cat,hpmp,dialog,maxmp,after_yes}.png; reference half docs/survey-131d-w109-lock-trials-20261205.json and docs/lock-bundle-ak76-paired-observations-w103-20261203.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens HP/MP, Attributes, Skills; Max HP row 3/60 NEXT 4 P, header 50/1000; spend dialog defaults to No; Yes refreshes from the server 0x08E; maxed row ignores Enter. Kuluu: the enabled row opens nothing."
+   "reason": "HP/MP, Attributes, Skills; Max HP 3/60 NEXT 4 P with 50/1000; the question defaults to No; Yes redraws from the server 0x08E (0/60, 0/1000); Enter on the maxed row does nothing, as the reference."
   },
   {
    "family": "status",
@@ -983,12 +982,11 @@
   {
    "family": "status",
    "scenario": "Status > Trust Ascension > Alter Ego Points outside the Mog House and the c2s 0x0C1 spend request (synthetic provider, not LSB-produced behaviour)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.70.4",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json trust-ascension-aep (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "evidence": "Kuluu dbbb5b05e, local server slot (--why inject, fixtures trust-ascension-points-0x08e, -after-spend, -cap), frame artifacts/implement-b978-w69/out_refuse.png and artifacts/implement-b978-w69/kuluu-0x0c1-trace.txt; reference half docs/survey-131d-w109-lock-trials-20261205.json and docs/lock-bundle-ak76-paired-observations-w103-20261203.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Yes sends c2s 0x0C1 category 8 and the 0x08E echo refreshes the view; outside, rows are grey and Enter prints the Mog House refusal. Kuluu opens no Trust Ascension window."
+   "reason": "Yes sends c2s 0x0C1 category 8 (c104 5e00 0800 0000; bytes 6-7 are zero, the reference leaves them unwritten) and the echo refreshes the view. Outside, the rows are dim with no NEXT and Enter prints the Mog House refusal with no question."
   },
   {
    "family": "status",
@@ -1044,7 +1042,7 @@
    "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/trust-ascension-row-after-enter-kuluu.png; earlier: docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b1_status_ref.png b1_status_kul.png b1_ta2_ref.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-23 (main 700509b01): the Status row stays dim at level 99 with key items 3361 and 3375; Enter opens nothing. Earlier: Reference enables the Trust Ascension row and opens fe_main (Alter Ego Points, Tank to Support). Kuluu keeps the row dim with the same key items and level and opens no window."
+   "reason": "Kuluu dbbb5b05e opens the menu with the seven rows and Alter Ego Points works with key item 3361 (artifacts/implement-b978-w69/fe_main.png). The six type rows stay dim with key item 3375 (kuluu-next-f6s0.27.2.5.4), where the reference enables them."
   },
   {
    "family": "status",
@@ -1133,21 +1131,19 @@
   {
    "family": "status",
    "scenario": "Status > Trust Ascension > Alter Ego Points colours and no-ops: maxed row blue without cost, unaffordable row dims only the cost column, Enter on either does nothing, balance blue at 1000/1000 (synthetic provider, not LSB-produced behaviour)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.70.4",
-   "evidence": "docs/survey-131d-w109-lock-trials-20261205.json (survey-131d-w109, local slot 3)",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Max MP 60/60 blue with no cost; Magic Skills NEXT 75 P dim with a normal name; Enter opens no dialog; 1000/1000 in the highlight colour. Kuluu opens no Trust Ascension window.",
+   "evidence": "Kuluu dbbb5b05e, local server slot (--why inject, fixtures trust-ascension-points-0x08e, -after-spend, -cap), frames artifacts/implement-b978-w69/{hpmp,skills,cap}.png; reference half docs/survey-131d-w109-lock-trials-20261205.json and docs/lock-bundle-ak76-paired-observations-w103-20261203.json",
+   "reason": "Max MP 60/60 blue with no cost; Magic Skills NEXT 75 P dim with a normal name; Enter on either opens no question; 1000/1000 blue, as the reference.",
    "identity": "november"
   },
   {
    "family": "status",
    "scenario": "Status > Trust Ascension > Alter Ego Points: a new s2c 0x08E redraws the list and balance at once, and an open spend dialog stays with its old text (synthetic provider, not LSB-produced behaviour)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.70.4",
-   "evidence": "docs/survey-131d-w109-lock-trials-20261205.json (survey-131d-w109, local slot 3)",
-   "reason_class": "needs-fix",
-   "reason": "Reference: after-spend inject changes Max HP to 4/60 NEXT 5 P and 46/1000 while the dialog (cost 4) stays open. Kuluu opens no window and ignores 0x08E.",
+   "evidence": "Kuluu dbbb5b05e, local server slot (--why inject, fixtures trust-ascension-points-0x08e, -after-spend, -cap), frame artifacts/implement-b978-w69/refresh_open.png; reference half docs/survey-131d-w109-lock-trials-20261205.json and docs/lock-bundle-ak76-paired-observations-w103-20261203.json",
+   "reason": "The after-spend inject redraws Max HP 4/60 NEXT 5 P and 46/1000 while the question (cost 4) stays open, as the reference.",
    "identity": "november"
   },
   {
