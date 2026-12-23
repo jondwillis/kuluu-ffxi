@@ -60,12 +60,34 @@ impl SessionState {
                     influence: data.influence,
                     tally_days: data.tally_days,
                     receipt,
+                    besieged: data.besieged,
                 });
                 self.conquest_points = Some(kuluu_snapshot::ConquestPoints {
                     value: data.points,
                     receipt,
                 });
                 true
+            }
+            AgentEvent::CampaignInfluenceReceived {
+                zone_offset,
+                completes_table,
+                allied_notes,
+                controlled,
+                nations,
+                zones,
+            } => {
+                let mut next = self.campaign.clone().unwrap_or_default();
+                next.allied_notes = *allied_notes;
+                next.controlled = *controlled;
+                next.nations = *nations;
+                let start = usize::from(*zone_offset).min(next.zones.len());
+                for (cell, zone) in next.zones[start..].iter_mut().zip(zones) {
+                    *cell = Some(*zone);
+                }
+                next.refresh = next.refresh.wrapping_add(u64::from(*completes_table));
+                let changed = self.campaign.as_ref() != Some(&next);
+                self.campaign = Some(next);
+                changed
             }
             AgentEvent::UnityEvaluationReceived { evaluation } => {
                 let info = &mut self.unity_info;

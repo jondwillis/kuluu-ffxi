@@ -759,6 +759,8 @@ pub struct SessionState {
     pub conquest_points: Option<kuluu_snapshot::ConquestPoints>,
     #[serde(default)]
     pub conquest_receipt: u64,
+    /// The Campaign block; it lasts until logout, across map changes.
+    pub campaign: Option<kuluu_snapshot::CampaignInfluence>,
 
     /// The zones the character has visited, from the last zone-in.
     #[serde(default)]
@@ -2806,6 +2808,7 @@ impl SessionState {
             | AgentEvent::SkillsUpdated { .. }
             | AgentEvent::SynthesisResultReceived { .. }
             | AgentEvent::ConquestUpdated { .. }
+            | AgentEvent::CampaignInfluenceReceived { .. }
             | AgentEvent::UnityEvaluationReceived { .. }
             | AgentEvent::UnityRankingReceived { .. }
             | AgentEvent::MeritBalancesReceived { .. }
@@ -4182,6 +4185,16 @@ pub enum AgentEvent {
     },
     ConquestUpdated {
         data: kuluu_snapshot::ConquestData,
+    },
+    /// One part of the Campaign block (s2c 0x071 mode 2). `zones` starts at
+    /// `zone_offset`.
+    CampaignInfluenceReceived {
+        zone_offset: u8,
+        completes_table: bool,
+        allied_notes: i32,
+        controlled: [u8; 4],
+        nations: [kuluu_snapshot::CampaignNation; 7],
+        zones: Vec<kuluu_snapshot::CampaignZone>,
     },
     /// The crafter's synthesis result (s2c 0x06F).
     SynthesisResultReceived {

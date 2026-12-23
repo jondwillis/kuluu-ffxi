@@ -896,6 +896,9 @@ pub mod s2c {
     // GP_SERV_COMMAND_COMBINE_INF, vendor/server/src/map/packets/s2c/0x070_combine_inf.h:
     // another player's synthesis result, sent to the players near the crafter.
     pub const COMBINE_INF: u16 = 0x070;
+    // GP_SERV_COMMAND_INFLUENCE, vendor/server/src/map/packets/s2c/0x071_influence_campaign.h;
+    // LSB builds the Colonization mode of it only for retail.
+    pub const INFLUENCE: u16 = 0x071;
     pub const ENTERZONE: u16 = 0x008;
     pub const MESSAGE: u16 = 0x009;
     pub const LOGIN: u16 = 0x00A;

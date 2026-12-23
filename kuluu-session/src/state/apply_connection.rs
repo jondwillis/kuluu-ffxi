@@ -233,6 +233,7 @@ impl SessionState {
                     || self.cs_mount_armed
                     || self.conquest_world.is_some()
                     || self.conquest_points.is_some()
+                    || self.campaign.is_some()
                     || self.synthesis_result.is_some()
                     || self.roe_active_log.is_some()
                     || self.roe != Default::default()
@@ -255,6 +256,7 @@ impl SessionState {
                 self.map_marker_masks = None;
                 self.conquest_world = None;
                 self.conquest_points = None;
+                self.campaign = None;
                 self.synthesis_result = None;
                 self.cs_mount_armed = false;
                 self.event_status_released = false;

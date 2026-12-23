@@ -27,6 +27,10 @@ pub use ballista::*;
 
 mod conquest;
 pub use conquest::*;
+mod besieged;
+pub use besieged::*;
+mod campaign;
+pub use campaign::*;
 
 mod quest_log;
 pub use quest_log::*;
