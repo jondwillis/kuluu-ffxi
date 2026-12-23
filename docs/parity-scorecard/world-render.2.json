@@ -10665,6 +10665,15 @@
    "bead": "kuluu-next-4cz2",
    "evidence": "docs/ruaun-floor-subarea-textures-observations-20261222.json",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ru'Aun Gardens warp ring at 0,-56,-590: purple glow, light beam and purple ring glyphs",
+   "status": "matched",
+   "reason": "Paired frames at the same camera: ring glow, beam and glyph colour alike; reference left, Kuluu right.",
+   "bead": "kuluu-next-f2yc",
+   "evidence": "docs/zone-immediate-generator-observations-20261222.json",
+   "identity": "november"
   }
  ]
 }

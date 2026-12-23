@@ -1,4 +1,5 @@
 use super::*;
+use bevy::ecs::system::RunSystemOnce;
 
 const SOURCE: [u8; 4] = *b"src1";
 const LINK: [u8; 4] = *b"lnk1";
@@ -43,7 +44,7 @@ fn assets(link_bindings: bool) -> ActionAssets {
     source.mesh_id = MESH;
     source.base_position = Vec3::ZERO.to_array();
     source.init_velocity = Vec3::X.to_array();
-    source.immediate_generator = Some(LINK);
+    source.immediate_generators[0] = Some(LINK);
     source.position_x_track = Some(SOURCE_TRACKS[0]);
     source.position_y_track = Some(SOURCE_TRACKS[1]);
     source.position_z_track = Some(SOURCE_TRACKS[2]);
@@ -52,7 +53,7 @@ fn assets(link_bindings: bool) -> ActionAssets {
     source.velocity_dampener = Some([ONE_FRAME, 0.0]);
     source.child_generator = Some(SOURCE_CHILD);
     let mut linked = source;
-    linked.immediate_generator = None;
+    linked.immediate_generators = [None; ffxi_dat::particle_gen::MAX_IMMEDIATE_GENERATORS];
     linked.position_x_track = link_bindings.then_some(LINK_TRACKS[0]);
     linked.position_y_track = link_bindings.then_some(LINK_TRACKS[1]);
     linked.position_z_track = link_bindings.then_some(LINK_TRACKS[2]);
@@ -60,7 +61,7 @@ fn assets(link_bindings: bool) -> ActionAssets {
     linked.dampening_factor_applier = link_bindings;
     linked.child_generator = link_bindings.then_some(LINK_CHILD);
     let mut descendant = source;
-    descendant.immediate_generator = None;
+    descendant.immediate_generators = [None; ffxi_dat::particle_gen::MAX_IMMEDIATE_GENERATORS];
     descendant.child_generator = None;
     for (id, definition) in [
         (SOURCE, source),
@@ -154,6 +155,52 @@ fn immediate_link_uses_its_own_tracks_and_child_bindings() {
         let expected_descendants = if bindings { vec![LINK_CHILD] } else { vec![] };
         assert_eq!(descendants, expected_descendants);
     }
+}
+
+#[test]
+fn a_zone_generator_starts_every_immediate_link() {
+    const SECOND: [u8; 4] = *b"lnk9";
+    let mut app = App::new();
+    app.add_plugins(bevy::asset::AssetPlugin::default())
+        .init_asset::<Mesh>()
+        .init_asset::<Image>()
+        .init_asset::<FfxiParticleMaterial>()
+        .init_resource::<ParticleSimulator>();
+    let mut zone = assets(true);
+    let second = zone.particle_defs[&LINK];
+    zone.particle_defs.insert(SECOND, second);
+    let mut source = zone.particle_defs[&SOURCE];
+    source.immediate_generators[1] = Some(SECOND);
+    app.world_mut()
+        .run_system_once(
+            move |mut meshes: ResMut<Assets<Mesh>>,
+                  mut mats: ResMut<Assets<FfxiParticleMaterial>>,
+                  mut images: ResMut<Assets<Image>>,
+                  mut sim: ResMut<ParticleSimulator>,
+                  mut commands: Commands| {
+                spawn_zone_particle_generator(
+                    source,
+                    &zone,
+                    None,
+                    Vec3::ZERO,
+                    ZoneGeneratorOptions::default(),
+                    &mut meshes,
+                    &mut mats,
+                    &mut images,
+                    &mut sim,
+                    &mut commands,
+                );
+            },
+        )
+        .unwrap();
+    let mut sim = app.world_mut().resource_mut::<ParticleSimulator>();
+    assert_eq!(sim.generators.len(), 3);
+    assert!(sim.generators[1..]
+        .iter()
+        .all(|g| g.stopped && g.immediate_parent == Some(sim.generators[0].entity)));
+    advance_simulator(&mut sim, ONE_FRAME);
+    let births: Vec<usize> = sim.generators.iter().map(|g| g.particles.len()).collect();
+    assert_eq!(births, [1, 1, 1]);
 }
 
 #[test]
