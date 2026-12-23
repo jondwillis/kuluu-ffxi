@@ -717,6 +717,19 @@ pub mod myroom_open {
     pub const CLOSE: u8 = 2;
 }
 
+/// The second floor remodel request of c2s 0x0CB MYROOM_OPEN
+/// (vendor/server/src/map/packets/c2s/0x0cb_myroom_is.h
+/// GP_CLI_COMMAND_MYROOM_IS_KIND and GP_CLI_COMMAND_MYROOM_IS_PARAM2).
+pub mod myroom_remodel {
+    pub const KIND: u8 = 5;
+    pub const SANDORIAN: u16 = 615;
+    pub const BASTOKAN: u16 = 616;
+    pub const WINDURSTIAN: u16 = 617;
+    pub const MOG_PATIO: u16 = 618;
+    /// The key item that makes the Mog Patio style selectable.
+    pub const PATIO_KEY_ITEM: u16 = 3051;
+}
+
 /// Mode byte of c2s 0x053 LOCK_STYLE, as the reference sent it for
 /// `/lockstyle off`, `/lockstyle` and `/lockstyle on`.
 pub mod style_lock {
