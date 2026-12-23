@@ -881,11 +881,10 @@ pub fn update_menu_help_bar(
                                 .flatten()
                             {
                                 title.to_string()
-                            } else if matches!(
-                                l.kind,
-                                MenuKind::Items | MenuKind::ItemRetrieve { .. }
-                            ) && active_bag.0
-                                == ffxi_proto::map::container::LOC_RECYCLEBIN
+                            } else if matches!(l.kind, MenuKind::ItemRetrieve { .. }) {
+                                crate::hud::view_house::QUANTITY_TITLE.to_string()
+                            } else if l.kind == MenuKind::Items
+                                && active_bag.0 == ffxi_proto::map::container::LOC_RECYCLEBIN
                             {
                                 RECYCLE_BIN_TITLE.to_string()
                             } else if l.kind == MenuKind::Items

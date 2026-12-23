@@ -1197,6 +1197,7 @@ pub fn char_flags_to_wire(f: ffxi_proto::decode::CharFlags) -> wire::CharFlags {
         untargetable: f.untargetable,
         special_spawn: f.special_spawn,
         no_turn_routine: f.no_turn_routine,
+        npc_away_sub: f.npc_away_sub,
     }
 }
 
@@ -1360,6 +1361,10 @@ pub fn player_search_to_wire(search: &crate::state::PlayerSearch) -> wire::Playe
                 race: p.race,
                 nation: p.nation,
                 nation_rank: p.rank,
+                seeking: p.has_flag(player_flag::SEEKING_PARTY),
+                auto_party: p.has_flag(player_flag::AUTO_PARTY),
+                away: p.has_flag(player_flag::AWAY),
+                languages: p.languages,
             })
             .collect(),
     }
