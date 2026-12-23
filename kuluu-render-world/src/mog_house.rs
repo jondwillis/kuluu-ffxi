@@ -9,13 +9,14 @@
 //!
 //! The pose of a furnishing comes from
 //! [`ffxi_dat::furnishing::FurnishingRecord::placed_pose`] and the model from
-//! [`ffxi_dat::vehicle::static_model_file_id`], the reference's furniture
-//! model map. The model file's auto-run generators run on the drawn
-//! furnishing. In the rooms the reference blocks in, a furnishing that is not
-//! raised carries a [`FurnitureCollisionBox`], which the walker treats as
-//! solid. Mannequins, statues and the other skeleton furnishings are not drawn
-//! yet. A guest sees the host's furniture, which the server sends in the
-//! guest's safes.
+//! [`ffxi_dat::vehicle::static_model_file_id`], the reference's furniture model
+//! map. A statue, campfire or other skeleton furnishing is drawn as a prop
+//! actor that plays its idle motion; other models are drawn from their static
+//! meshes. The model file's auto-run generators run on the drawn furnishing. In
+//! the rooms the reference blocks in, a furnishing that is not raised carries a
+//! [`FurnitureCollisionBox`], which the walker treats as solid. Mannequins are
+//! not drawn yet. A guest sees the host's furniture, which the server sends in
+//! the guest's safes.
 //!
 //! [`SceneSnapshot::furnishings`]: kuluu_snapshot::SceneSnapshot::furnishings
 
@@ -24,11 +25,13 @@ use std::sync::Arc;
 use bevy::prelude::*;
 use bevy::tasks::{futures_lite::future, AsyncComputeTaskPool, Task};
 use ffxi_dat::furnishing::{
-    room_blocks_movement, FurnishingCell, FurnishingTable, FURNISHING_DATA_FILE_ID,
+    is_skeleton_prop, room_blocks_movement, FurnishingCell, FurnishingTable,
+    FURNISHING_DATA_FILE_ID,
 };
 use ffxi_dat::vehicle::static_model_file_id;
 use kuluu_snapshot::{FurnishingPlacement, SceneSnapshot};
 
+use kuluu_render_actors::ffxi_actor_render::{spawn_prop_actors, tick_prop_actors, PropActorLoad};
 use kuluu_render_gfx::action_assets::{parse_action_bytes, ActionAssets, ActorAutoRunEffects};
 use kuluu_render_gfx::dat_mmb::LoadMmbRequest;
 
@@ -57,7 +60,12 @@ impl Plugin for PlacedFurnitureViewPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<FurnishingTableSource>().add_systems(
             Update,
-            (sync_placed_furniture, request_furniture_models)
+            (
+                sync_placed_furniture,
+                request_furniture_models,
+                spawn_prop_actors,
+                tick_prop_actors,
+            )
                 .chain()
                 .in_set(PlacedFurnitureSet)
                 .after(kuluu_render_actors::scene::sync_entities_system),
@@ -65,7 +73,7 @@ impl Plugin for PlacedFurnitureViewPlugin {
     }
 }
 
-/// One drawn furnishing. The model's MMB meshes are its children.
+/// One drawn furnishing. The model's meshes or prop actor are its children.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PlacedFurniture(pub FurnishingPlacement);
 
@@ -321,7 +329,11 @@ fn sync_placed_furniture(
             furniture.insert(solid);
         }
         if let Some(root) = dat_root.get().cloned() {
-            furniture.insert(LoadingFurnitureModel::start(root, file_id));
+            if is_skeleton_prop(placement.item) {
+                furniture.insert(PropActorLoad::start(root, file_id));
+            } else {
+                furniture.insert(LoadingFurnitureModel::start(root, file_id));
+            }
         }
         let Some((transform, file_id)) = plant_transform(&table, &placement, transform) else {
             continue;
