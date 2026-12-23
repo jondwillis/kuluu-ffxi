@@ -2111,11 +2111,11 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: win exit clear-time and record lines after the Terminal Coffer opens (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.22.2",
-   "evidence": "artifacts/implement-b978-w40/recheck40/trove-win-exit-lines.jpg; docs/lock-bundle-4y3c-paired-observations-w20-20261204.json",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu a7167a980 now prints each line once at mode 190 (no longer say). The reference control log, a pre-filter buffer, held copies at modes 151 and 190. Open: capture the visible reference log window after a win and compare count and colour.",
+   "evidence": "Re-trial 2026-12-22 implement-b978-w40, local server, fixture aman-trove-horlais-139, reference pin 4cb22de1 baseline, game 30261102_0: artifacts/implement-b978-w40/recheck42/trove-win-log-window-ref.jpg, trove-win-sequence-ref.jpg, trove-win-chat-ref.json against Kuluu a7167a980 artifacts/implement-b978-w40/recheck40/trove-win-exit-lines.jpg.",
+   "reason_class": "none",
+   "reason": "Both clients show the clear-time line and the record line once each, white, after the exit. The reference mode 151/190 copies are pre-filter control-log entries and are not visible.",
    "identity": "november"
   },
   {
@@ -3164,9 +3164,9 @@
    "scenario": "A.M.A.N. Trove: mimic attack lines in the chat log (hits and misses) (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-htdd",
-   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'monster attack lines in the chat log'",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints mode 28 and 29 lines for each mimic hit and miss. The reference log shows none while its HP falls. Cause unknown (chat filter default or lines never emitted). Decided needs-fix (survey-8d0c, 2026-12-10): on baseline settings the reference output is the target; Kuluu differs, so Kuluu changes to match. The Bead resolves the cause before it implements.",
+   "evidence": "Re-trial 2026-12-22 implement-b978-w40, local server, fixture aman-trove-horlais-139, reference pin 4cb22de1 baseline, game 30261102_0: artifacts/implement-b978-w40/recheck42/trove-mimic-lines-ref.jpg, trove-mimic-chat-ref.json against Kuluu a7167a980 artifacts/implement-b978-w40/recheck40/trove-win-exit-lines.jpg.",
+   "reason_class": "undecided",
+   "reason": "The reference DOES print mimic lines: hits (mode 28, same template as Kuluu), Ka-thwack, and 'Surveyref dodges the attack.' (mode 29, under godmode). The earlier 'shows none' does not reproduce. Not yet compared: the plain 'The Chest O'Plenty misses <name>.' line from the mimic, so no client change is wanted and the row is not yet matched.",
    "identity": "november"
   },
   {
@@ -3199,11 +3199,11 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: Terminal Coffer drawn before the reveal (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-uenc",
-   "evidence": "docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws a gold chest at the ring centre. The reference draws nothing there at the same range. Cause unknown; the Bead reads the reference actor fields first.",
+   "evidence": "Re-trial 2026-12-22 implement-b978-w40, local server, fixture aman-trove-horlais-139, reference pin 4cb22de1 baseline, game 30261102_0: artifacts/implement-b978-w40/recheck42/trove-coffer-before-reveal-ref.jpg and trove-entry-tap-0x00E.json against Kuluu a7167a980 artifacts/implement-b978-w40/recheck40/trove-coffer-before-reveal.jpg.",
+   "reason_class": "none",
+   "reason": "Both clients draw the gold Terminal Coffer at the ring centre before any chest is opened. The reference receives s2c 0x00E id 17347045 (mask 0x0F, model 969) and draws it.",
    "identity": "november"
   },
   {

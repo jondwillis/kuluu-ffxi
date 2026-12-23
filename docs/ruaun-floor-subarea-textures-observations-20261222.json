@@ -1,0 +1,15 @@
+{
+ "bead": "kuluu-next-4cz2",
+ "actor": "implement-b978-w36",
+ "date": "2026-12-22",
+ "game": "30261102_0",
+ "scenario": "Ru'Aun Gardens (zone 130), !exec player:setPos(0,-56,-590,128,130), Vana about 03:00 to 03:30, camera behind the structure to the north",
+ "cause": "Sub-area interior DAT 624 (sub-area 524) names textures (tur_*, turia_w, war, tou_t1) that only the zone DAT 230 holds; the per-file lookup borrowed the interior's first texture (a foliage card).",
+ "shared_zones": [33, 122, 130, 237, 289],
+ "evidence": [
+  "artifacts/implement-b978-w36/ruaun/floor_ref_kuluu_0300.jpg (before: reference left, Kuluu right)",
+  "artifacts/implement-b978-w36/ruaun/floor_ref_kuluu_fixed_0330.jpg (after: stored reference left, Kuluu c4bf5b15b right)"
+ ],
+ "result": "Pale stone, grass and vine patches match the reference layout. Stone tint differs by about 14 levels in red and blue (Vana 03:13 reference, 03:36 Kuluu, weather not recorded).",
+ "not_scored": "The purple glow on the ring at the right edge of the reference frame is not in the Kuluu frame."
+}

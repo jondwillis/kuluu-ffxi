@@ -246,13 +246,24 @@ fn wire_to_client_box(
 
 const RECIPIENT_NAME_MAX: usize = 15;
 
-/// The system line for a staged item taken back out; `slot` is 0-based.
-fn take_out_line(log_name: &str, slot: usize) -> kuluu_snapshot::ChatLine {
+/// The reference's log mode for the take line.
+const TAKE_LINE_LOG_MODE: u8 = 121;
+
+/// The system line for a staged item taken back out; `slot` is 0-based. The
+/// reference colours an item's name and not a gil amount.
+fn take_out_line(name: &str, gil: bool, slot: usize) -> kuluu_snapshot::ChatLine {
     use kuluu_snapshot::{ChatSpan, ChatSpanKind};
     let span = |text: String, kind| ChatSpan { text, kind };
     let spans = vec![
         span("You take the ".into(), ChatSpanKind::Text),
-        span(log_name.to_string(), ChatSpanKind::Item),
+        span(
+            name.to_string(),
+            if gil {
+                ChatSpanKind::Text
+            } else {
+                ChatSpanKind::Item
+            },
+        ),
         span(
             format!(" out of delivery slot {}.", slot + 1),
             ChatSpanKind::Text,
@@ -260,6 +271,10 @@ fn take_out_line(log_name: &str, slot: usize) -> kuluu_snapshot::ChatLine {
     ];
     let mut line =
         kuluu_render::snapshot::system_chat_line(spans.iter().map(|s| s.text.as_str()).collect());
+    line.channel = kuluu_snapshot::ChatChannel::GameMessage {
+        log_mode: Some(TAKE_LINE_LOG_MODE),
+    };
+    line.sender.clear();
     line.spans = spans;
     line
 }
@@ -516,13 +531,17 @@ pub(super) fn handle_delivery_key(
                     box_no: kuluu_session::state::DeliveryBoxNo::Outgoing,
                     slot: i as u8,
                 });
-                let name = inv
-                    .slot_log_names
-                    .get(i)
-                    .cloned()
-                    .flatten()
-                    .unwrap_or_else(|| format!("item #{}", item.item_no));
-                scene_state.push_local_toast(take_out_line(&name, i));
+                let name = if item.item_no == delivery::GIL_ITEM_NO {
+                    format!("{} gil", ffxi_vocab::gil::group_digits(item.quantity))
+                } else {
+                    inv.slot_log_names
+                        .get(i)
+                        .cloned()
+                        .flatten()
+                        .unwrap_or_else(|| format!("item #{}", item.item_no))
+                };
+                let gil = item.item_no == delivery::GIL_ITEM_NO;
+                scene_state.push_local_toast(take_out_line(&name, gil, i));
             }
         },
         DeliveryFocus::Slot(i) => {
@@ -589,6 +608,7 @@ pub(super) fn handle_delivery_key(
                     send(kuluu_session::state::DeliveryBoxOp::Send { slot });
                 }
                 screen.focus = DeliveryFocus::Recipient;
+                screen.resting_send_ok = true;
             }
         }
         // Observed: OK with a committed name checks it, and the result moves
@@ -1007,7 +1027,7 @@ mod plugin_tests {
             ]
         );
         assert_eq!(
-            take_out_line("adventurer coupon", 2).text,
+            take_out_line("adventurer coupon", false, 2).text,
             "You take the adventurer coupon out of delivery slot 3."
         );
     }

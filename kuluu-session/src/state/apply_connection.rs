@@ -381,6 +381,7 @@ impl SessionState {
             | AgentEvent::SceneSummary { .. }
             | AgentEvent::ActionStarted { .. }
             | AgentEvent::EntityEmoted { .. }
+            | AgentEvent::EntityJumped { .. }
             | AgentEvent::HumanInControl { .. }
             | AgentEvent::HumanReleased
             | AgentEvent::MusicChanged { .. }

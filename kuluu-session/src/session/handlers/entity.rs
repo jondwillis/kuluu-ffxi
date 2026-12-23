@@ -9,6 +9,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::ENTITY_UPDATE2,
     s2c::ASSIST,
     s2c::MOTIONMES,
+    s2c::JUMP,
     s2c::CHAR_STATUS,
     s2c::DEATH_MENU,
     s2c::WPOS,
@@ -41,6 +42,7 @@ pub(super) fn handle(
         mog,
         spell_recasts,
         self_race,
+        self_act_index,
         ..
     } = ctx;
     let self_char_id = *self_char_id;
@@ -112,15 +114,7 @@ pub(super) fn handle(
                 send_own_pet(event_tx, &pet);
             }
         }
-        s2c::ASSIST => {
-            if let Ok(a) =
-                decode::Assist::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
-            {
-                let _ = event_tx.send(AgentEvent::TargetChanged {
-                    target_id: a.target(),
-                });
-            }
-        }
+        s2c::ASSIST => publish_assist(sub.data, sub.opcode, event_tx),
         s2c::MOTIONMES => {
             if let Ok(m) =
                 decode::MotionMes::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -134,6 +128,13 @@ pub(super) fn handle(
                 publish_motion_message(&m, &me, event_tx, name_cache, kind_cache, emote_text);
             }
         }
+        s2c::JUMP => publish_jump(
+            sub.data,
+            self_char_id,
+            *self_act_index,
+            kind_cache,
+            event_tx,
+        ),
         s2c::CHAR_STATUS => {
             if let Ok(cs) =
                 decode::CharStatus::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -320,6 +321,35 @@ pub(super) fn handle(
         _ => return false,
     }
     true
+}
+
+/// Publishes one s2c 0x058 ASSIST as the retarget it asks for.
+fn publish_assist(data: &[u8], opcode: u16, event_tx: &EventSender) {
+    if let Ok(a) = decode::Assist::decode(data).inspect_err(|e| warn_decode_err(opcode, e)) {
+        let _ = event_tx.send(AgentEvent::TargetChanged {
+            target_id: a.target(),
+        });
+    }
+}
+
+/// Publishes one s2c 0x11E JUMP (`GP_SERV_COMMAND_JUMP`, the jumper's entity index).
+fn publish_jump(
+    data: &[u8],
+    self_char_id: u32,
+    self_act_index: Option<u16>,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
+    event_tx: &EventSender,
+) {
+    let [lo, hi, ..] = *data else { return };
+    let act_index = u16::from_le_bytes([lo, hi]);
+    let actor_id = kind_cache
+        .iter()
+        .find(|(_, cached)| cached.act_index == act_index)
+        .map(|(&id, _)| id)
+        .or((Some(act_index) == self_act_index).then_some(self_char_id));
+    if let Some(actor_id) = actor_id {
+        let _ = event_tx.send(AgentEvent::EntityJumped { actor_id });
+    }
 }
 
 /// Publishes one s2c 0x05A: the emote motion and its chat line, or the refusal line of a

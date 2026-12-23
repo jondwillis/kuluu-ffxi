@@ -1,0 +1,13 @@
+{
+ "bead": "kuluu-next-dwfc.5.28",
+ "actor": "implement-b978-w36",
+ "date": "2026-12-22",
+ "kuluu": "target/debug/kuluu at 67d91284b, --graphics-profile minimal-ui, shared xi-trial, Surveythrn (sv3nat1114)",
+ "reference_half": "docs/zone47-fade-push-survey-131d-w127-20261206.json (pin 4cb22de baseline)",
+ "readback": "published_self_pose.pos x,y; !pos from zone 246",
+ "results": [
+  {"input": "!pos -1.2 -8.0 -1.3 47, first zone-in after login", "kuluu": [-0.7013, -1.7899], "reference": [-0.7013, -1.7899]},
+  {"input": "!pos -1.7 -8.0 -1.3 47, later arrival", "kuluu": [-1.8632, -1.6506], "reference": [-1.8632, -1.65056]},
+  {"input": "!pos -1.7 -8.0 -1.3 47, first zone-in after login", "kuluu": [-1.8632, -1.6506], "reference": [-1.8632, -1.65056]}
+ ]
+}

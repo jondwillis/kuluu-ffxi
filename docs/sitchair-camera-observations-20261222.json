@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-1yjl.11.1",
+  "scope": "Reference camera while the player sits on a chair from /sitchair, read from the camera motion log.",
+  "reference": {
+    "profile": "baseline",
+    "window": [1280, 720],
+    "character": "Surveyref, Hume male",
+    "zone": "Southern San d'Oria",
+    "method": "FFXI_MOTIONLOG with --timing"
+  },
+  "standing": {
+    "player": [159.5, -2.0, 159.68],
+    "eye": [155.5, -4.6398, 159.68],
+    "look": [159.5, -3.14, 159.68]
+  },
+  "seated": {
+    "look_y": -2.57,
+    "eye": "unchanged",
+    "ease_samples_look_y": [-2.8906, -2.7504, -2.6714, -2.6271],
+    "ease": "Each 30 fps frame closes about 44 percent of the remaining gap."
+  },
+  "note": "The vertical axis points down. The look point height above the player drops from 1.14 to 0.57 yalm."
+}

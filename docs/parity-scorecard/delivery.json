@@ -84,12 +84,11 @@
   {
    "family": "delivery",
    "scenario": "Delivery Box Send: gil amount selector help and layout",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.28.2",
-   "evidence": "docs/delivery-capacity-observations-20261122.json; artifacts/delivery-capacity-568a/{ref,kuluu}-amount-{prompt,seven}.png; Kuluu source revision unqualified",
+   "evidence": "docs/delivery-capacity-observations-20261122.json; artifacts/delivery-capacity-568a; artifacts/implement-b978-w41/delivery/{price0,price7,staged3,scale15-price}.jpg; Kuluu branch implement-b978-w41, the commit with trailer Bead: kuluu-next-f6s0.28.2",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference shows the Price Set help and a wide selector beside Current Gil. Kuluu omits the help and places its short amount control on a separate row below Current Gil."
+   "reason": "Both show the Price Set help and a wide selector beside Current Gil (All, field, G, digits, +/- and the wallet limit). Escape sends no request and keeps the wallet. Staging 7 and then 3 gil reserves each amount once."
   },
   {
    "family": "delivery",
@@ -121,12 +120,11 @@
   {
    "family": "delivery",
    "scenario": "Delivery Box Send at the backlog cap: refusal line, canceled label and reclaim line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.28.13",
-   "evidence": "docs/craft-commerce-paired-observations-20261128.json case delivery-cap; artifacts/survey-8409-j/cases/mh2-send, mh3-slot4, mh3-enter",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case delivery-cap; artifacts/survey-8409-j/cases/mh2-send, mh3-slot4, mh3-enter; artifacts/implement-b978-w41/delivery/{rcpt,cancel,reclaim}.jpg; Kuluu branch implement-b978-w41, the commit with trailer Bead: kuluu-next-f6s0.28.13",
    "identity": "november",
-   "reason": "Reference prints 'Recipient's delivery box is full.' (mode 123), labels 'Recipient (canceled)' and prints 'You take the 3 gil out of delivery slot 4.'. Kuluu prints '[delivery] The recipient's delivery box is at capacity.', keeps '(preparing)' and prints no take line.",
-   "reason_class": "needs-fix"
+   "reason": "Both print 'Recipient's delivery box is full.' (mode 123), label the refused slot 'Recipient (canceled)' and print 'You take the 3 gil out of delivery slot N.' on Enter, with the gil credited once."
   },
   {
    "family": "delivery",
