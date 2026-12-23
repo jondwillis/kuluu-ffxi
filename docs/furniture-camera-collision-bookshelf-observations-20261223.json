@@ -1,0 +1,11 @@
+{
+ "bead": "kuluu-next-vxne.24.5",
+ "actor": "implement-b978-w48",
+ "date": "2026-12-23",
+ "game": "30261102_0",
+ "scene": "Southern San d'Oria Mog House 1F, Bookshelf (item 77, model file 33004) at cell (4,11), player at the world origin beside its end, /furcc on, third person 3.0, pitch 0",
+ "method": "Reference eye from the stored held-turn motion log (artifacts/implement-b978-w39/furcc). Replayed offline as rays from the look point, 1.14 above the floor, against every triangle of the model placed at its furnishing-table pose.",
+ "observed": "At azimuth -75, -81, -94, -101 and -107 the reference eye distances match the farthest triangle hit on the look-to-eye segment minus 0.5, not the nearest one. The end post faces at 0.725 and 1.10 yalms from the player give the two repeated distances.",
+ "rule": "For a furnishing the reference keeps the hit nearest the eye end of the segment it tests.",
+ "limits": "Only the eye clip on a furnishing was compared. The zone grid order is not established here."
+}
