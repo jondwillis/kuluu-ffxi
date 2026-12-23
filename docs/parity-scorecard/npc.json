@@ -331,22 +331,21 @@
   {
    "family": "npc",
    "scenario": "NPC Trade window: item list keeps its position after placing an item",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.40.1",
-   "evidence": "artifacts/parity-survey-61fc/w10/ref1/tr7.png, pairs/ke6.png; docs/logging-trade-observations-20261122.json",
+   "evidence": "artifacts/implement-b978-w40/trade-ref-tr7.png; artifacts/implement-b978-w40/trade-kuluu-placed.png; docs/logging-trade-observations-20261122.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the list at the placed key and marks it red; Kuluu scrolls the list back to the top."
+   "reason": "Kuluu 06ff448f3 against the stored reference half: after placing an item from row 30 of the list, the list stays on that item and draws it red."
   },
   {
    "family": "npc",
    "scenario": "NPC Trade window: OK returns to the world with no menu open",
    "status": "different",
    "bead": "kuluu-next-f6s0.40.1",
-   "evidence": "artifacts/parity-survey-61fc/w10/pairs/tr10.png, pairs/ke8.png",
+   "evidence": "artifacts/implement-b978-w40/trade-pair-tr10.png; artifacts/implement-b978-w40/trade-kuluu-after-ok.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference closes all menus after the trade; Kuluu returns to the Commands menu with Trade focused."
+   "reason": "Reference closes all menus after the trade. Kuluu 06ff448f3 still reopens the Commands menu with Trade focused (input_mode menu, one level) after OK on an NPC trade."
   },
   {
    "family": "npc",
@@ -2575,11 +2574,10 @@
   {
    "family": "npc",
    "scenario": "Trade picker scroll position after selecting an item",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.28.26",
-   "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the list at the chosen item; Kuluu resets to the top. No remaster rationale.",
+   "evidence": "artifacts/implement-b978-w40/trade-ref-ancestry-staged.png; artifacts/implement-b978-w40/trade-kuluu-placed.png",
+   "reason": "Kuluu 06ff448f3 against the stored reference half: the trade picker keeps its scroll position at the chosen item and draws it red. The check used the same picker on Habitox.",
    "identity": "november"
   },
   {
