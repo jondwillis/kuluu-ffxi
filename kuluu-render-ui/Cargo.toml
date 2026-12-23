@@ -27,5 +27,6 @@ wgpu = { version = "30", default-features = false, features = ["std"] }
 uuid = { version = "1", default-features = false }
 
 [dev-dependencies]
+encoding_rs = "0.8"
 serde_json = { workspace = true }
 kuluu-render-core = { path = "../kuluu-render-core", features = ["test-support"] }

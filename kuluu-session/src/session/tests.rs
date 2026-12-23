@@ -8612,6 +8612,7 @@ async fn event_folder_applies_every_event_when_observers_overflow() {
                 mount_id: None,
                 monstrosity: None,
                 job_master_display: None,
+                ballista_info: None,
             },
             pos_present: true,
         },
@@ -9121,6 +9122,7 @@ async fn event_folder_publishes_self_readiness_clear_without_losing_entity_fast_
                     mount_id: None,
                     monstrosity: None,
                     job_master_display: None,
+                    ballista_info: None,
                 },
                 pos_present: true,
             });

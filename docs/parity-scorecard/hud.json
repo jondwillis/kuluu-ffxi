@@ -159,11 +159,10 @@
   {
    "family": "hud",
    "scenario": "Screenshot key with windows hidden: album file and save confirmation",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.1",
-   "evidence": "artifacts/implement-b978-w40/recheck31/kuluu-main30-album.jpg vs artifacts/sv4u-album-failures-20261212/album-final-tree/pub/home00/open/ScreenShots/FinalFantasyXI/Sur261212090805b.jpg; Kuluu recheck 2026-12-22 implement-b978-w40 (binary kuluu-main30, commit ac5c7a4f1, baseline profile, Shadenative, shared server)",
-   "reason_class": "needs-fix",
-   "reason": "The file name form, 512x382 JPEG, \"(C) SQUARE ENIX\" JPEG comment and \"Screenshot saved. (1/200)\" in mode 121 match. The reference also draws a small \"(C) SQUARE ENIX\" mark in the lower-right corner of the image pixels; Kuluu draws none.",
+   "evidence": "artifacts/implement-b978-w41/album/mark_ref_kuluu.png; artifacts/implement-b978-w40/recheck31/kuluu-main30-album.jpg vs the sv4u album tree",
+   "reason": "File name, 512x382 JPEG, comment, message 121 and the lower-right (C) SQUARE ENIX mark match. The 20261222 mark capture had a black frame (covered window); the image content was compared with the main30 build.",
    "identity": "november"
   },
   {
