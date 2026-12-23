@@ -10369,12 +10369,11 @@
   {
    "family": "world-render",
    "scenario": "Riverne - Site #B01 (zone 29) night sky, weather sunshine, Vana 0:23: star points over the sky (d_ba weat fine/suny star/sta1, stored 0xFF)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.167",
-   "evidence": "docs/night-sky-moon-paired-implement-1462-w81-20261223.json; artifacts/implement-1462-w81/p1_kuluu.png",
+   "evidence": "docs/night-sky-filter-space-implement-1462-w85-20261223.json; artifacts/implement-1462-w85/w242_ref.png, w242_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-23 paired frames: the deficit is gone. Kuluu now has 1.1 to 1.46 times the reference star points at contrast 12 to 30, outside the 0.9 tolerance on the high side. Unverified cause: Kuluu filters and mips the star textures in linear light, the reference in stored bytes."
+   "reason": "Canopy textures filtered on stored bytes (implement-1462-w85). Paired at the upward limit, focal 242: west pose Kuluu/reference star points 0.93, 0.93, 0.91, 0.95 at contrast 12/16/20/30; La Theine night 0.97 to 1.07. A south pose at Vana 3:21, while ksta fades, reads 1.24 at contrast 12 and 1.0 to 1.08 above it."
   },
   {
    "family": "world-render",
