@@ -24,8 +24,7 @@ impl Keepalive<'_> {
                 }
             }
             // The event still owns the walk, so this moves its position and the
-            // drawn player. The server keeps the real position until the event
-            // ends (docs/monster-plate-chase-and-event-walk-checks-implement-1462-w77-20261222.json).
+            // drawn player. The player's own position waits where the event began.
             AgentCommand::EventWalkResolved { x, y, z, blocked } => {
                 if self.dialog_session.active_end().is_none() {
                     return Ok(Flow::Next);
@@ -39,12 +38,14 @@ impl Keepalive<'_> {
                     .correct_player_walk(event_transport::event_position(resolved), blocked);
                 if let Some(corrected) = corrected {
                     let (_, heading) = event_transport::entity_coordinates(corrected);
-                    let _ = self.event_tx.send(AgentEvent::PositionChanged {
-                        pos: Position {
-                            heading,
-                            ..resolved
-                        },
-                    });
+                    let drawn = Position {
+                        heading,
+                        ..resolved
+                    };
+                    self.dialog_session.set_drawn_self(drawn);
+                    let _ = self
+                        .event_tx
+                        .send(AgentEvent::SelfDrawnPositionChanged { pos: Some(drawn) });
                 }
             }
             AgentCommand::InjectInbound { hex } => match self.inbound_injection.queue_hex(&hex) {
@@ -64,6 +65,17 @@ impl Keepalive<'_> {
                 if zone_id == self.ctx.current_zone_id {
                     self.cursor_target_index =
                         face_target_for(target_index, self.ctx.self_act_index);
+                }
+            }
+            // The viewer stands at the drawn pose, and the player's own position waits
+            // where the event began.
+            AgentCommand::Move { x, y, heading, .. }
+                if self.dialog_session.drawn_self().is_some() =>
+            {
+                if let Some(drawn) = self.dialog_session.turn_drawn_self(x, y, heading) {
+                    let _ = self
+                        .event_tx
+                        .send(AgentEvent::SelfDrawnPositionChanged { pos: Some(drawn) });
                 }
             }
             AgentCommand::Move { x, y, z, heading } => {

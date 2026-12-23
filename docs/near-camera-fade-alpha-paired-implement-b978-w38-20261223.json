@@ -1,0 +1,54 @@
+{
+  "bead": "kuluu-next-dwfc.5.35",
+  "actor": "implement-b978-w38",
+  "date": "2026-12-23",
+  "title": "Drawn alpha of a near-camera faded player, reference against Kuluu",
+  "identity": {
+    "reference_pin": "reference/xi-on-anything 4cb22de, launcher baseline",
+    "game_install": "30261102_0",
+    "server": "shared xi-trial",
+    "characters": "sv3ref1114 Surveythrr (reference), sv3nat1114 Surveythrn (Kuluu)",
+    "host": "MacBookPro",
+    "scene": "Carpenters' Landing bank, !pos X -1.9 -131.4 2, rot 0"
+  },
+  "method": "Each pose is captured in both clients. The reference alpha is a least-squares fit over dark torso pixels of R = a*O + (1-a)*B. O is the reference frame at factor 1.0 (X -180.95). B is solved from the Kuluu frame of the same camera, so the values are estimates, about +/-0.05. The factor comes from the motion-log eye and feet positions, factor = (h - 0.2) / 0.3.",
+  "reference": [
+    {
+      "frame": "s181.06_ref.png",
+      "horizontal": 0.413,
+      "factor": 0.71,
+      "display_alpha_estimate": 0.89
+    },
+    {
+      "frame": "bank55_ref.png",
+      "horizontal": 0.39,
+      "factor": 0.63,
+      "display_alpha_estimate": 0.8
+    },
+    {
+      "frame": "s181.02_ref.png",
+      "horizontal": 0.448,
+      "factor": 0.83,
+      "display_alpha_estimate": 0.975
+    },
+    {
+      "frame": "bank_ref.png",
+      "horizontal": 0.465,
+      "factor": 0.885,
+      "display_alpha_estimate": 1.0,
+      "note": "No background shows through the torso."
+    }
+  ],
+  "fit": "display alpha = min(1, 1.25 * factor). The cause of the gain is not established.",
+  "frames_dir": "artifacts/implement-b978-w38/fade",
+  "after": {
+    "kuluu": "main 8156a933b plus this change, debug build",
+    "frames": [
+      "artifacts/implement-b978-w38/fade/after181.0_ref.png",
+      "artifacts/implement-b978-w38/fade/after181.0_kuluu.png",
+      "artifacts/implement-b978-w38/fade/after181.06_ref.png",
+      "artifacts/implement-b978-w38/fade/after181.06_kuluu.png"
+    ],
+    "result": "At factor 0.885 both torsos are opaque. At factor 0.71 both show one near surface with faint background."
+  }
+}

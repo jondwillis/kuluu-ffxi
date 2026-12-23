@@ -112,7 +112,7 @@ fn resumed_player_goal_uses_the_latest_actor_transform_and_speed() {
         .take_scene_actions()
         .into_iter()
         .filter_map(|action| match action {
-            SceneAction::PlayerWalk(position) | SceneAction::PlayerSnap(position) => {
+            SceneAction::PlayerPosition(position) | SceneAction::PlayerSnap(position) => {
                 Some(position.x)
             }
             _ => None,
@@ -232,7 +232,7 @@ fn competing_player_goals_publish_only_the_selected_position() {
         .take_scene_actions()
         .into_iter()
         .filter_map(|a| match a {
-            SceneAction::PlayerWalk(p) => Some(p.x),
+            SceneAction::PlayerPosition(p) => Some(p.x),
             _ => None,
         })
         .collect();
@@ -860,4 +860,37 @@ fn entity_speed_case_4_sets_another_actor_speed() {
     assert!(vm.take_cues().iter().any(|cue| matches!(cue,
         EventCue::ActorMove { actor, speed: 30, .. } if *actor == ActorLookup(OTHER)
     )));
+}
+
+/// 0x3A, 0x3B and 0x65 read any loaded actor. An actor that is not loaded
+/// leaves the 0x3A and 0x3B work values and gives the distance 0.
+#[test]
+fn position_reads_cover_every_loaded_actor() {
+    const ABSENT: u32 = OTHER + 1;
+    const SENTINEL: i32 = -7;
+    let position = EventPosition {
+        x: 3_000,
+        y: -4_000,
+        z: 12_000,
+        heading: 5_000,
+    };
+    let run = |target: u32| {
+        let mut data = vec![OP_GET_POSITION];
+        data.extend(target.to_le_bytes());
+        data.extend([0, 0, 1, 0, 2, 0, OP_GET_HEADING]);
+        data.extend(target.to_le_bytes());
+        data.extend([3, 0, OP_ACTOR_DISTANCE, 4, 0]);
+        data.extend(ZONE_PLAYER_ACTOR.to_le_bytes());
+        data.extend(target.to_le_bytes());
+        data.push(OP_YIELD_FOREVER);
+        let mut vm = controller(block(ACTOR, data, vec![0], vec![]), vec![]);
+        vm.set_entity_positions(&std::collections::HashMap::from([(OTHER, position)]));
+        vm.actor_state.lock().unwrap().work_local[..5].fill(SENTINEL as u32);
+        assert_eq!(vm.step(), StepResult::Waiting);
+        let state = vm.actor_state.lock().unwrap();
+        std::array::from_fn::<i32, 5, _>(|slot| state.work_local[slot] as i32)
+    };
+    assert_eq!(run(OTHER), [3_000, 12_000, -4_000, 904, 13_000]);
+    assert_eq!(run(ZONE_PLAYER_ACTOR), [0; 5]);
+    assert_eq!(run(ABSENT), [SENTINEL, SENTINEL, SENTINEL, SENTINEL, 0]);
 }

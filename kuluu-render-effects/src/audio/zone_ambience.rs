@@ -78,13 +78,13 @@ pub fn latch_zone_place_code(
     if !self_present {
         return;
     }
-    let feet = kuluu_render_core::coords::ffxi_to_bevy(snapshot.self_pos.pos);
+    let feet = kuluu_render_core::coords::ffxi_to_bevy(snapshot.drawn_self_pos().pos);
     let place_code = collision.is_some_and(|c| c.place_code_at(feet));
     latched.place_code = Some(place_code);
     info!(
         "audio: zone place code {} at {:?} in DAT {:?}",
         u8::from(place_code),
-        snapshot.self_pos.pos,
+        snapshot.drawn_self_pos().pos,
         zone_file,
     );
 }

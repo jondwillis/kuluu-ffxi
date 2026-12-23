@@ -3680,6 +3680,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ZoneAreaSynced { .. } => (),
         AgentEvent::VoyageSynced { .. } => (),
         AgentEvent::PositionChanged { .. } => (),
+        AgentEvent::SelfDrawnPositionChanged { .. } => (),
         AgentEvent::CharStatsUpdated { .. } => (),
         AgentEvent::SkillsUpdated { .. } => (),
         AgentEvent::TradeRequested { .. } => (),

@@ -668,12 +668,11 @@ impl<'a> Keepalive<'a> {
                 }
             }
         }
-        // An authored snap or walk drew the player elsewhere without moving
-        // the real position; draw it back once the event is gone.
-        if self.dialog_session.take_snap_release() {
-            let _ = self.event_tx.send(AgentEvent::PositionChanged {
-                pos: self.ctx.self_pos,
-            });
+        // Once no event draws the player, it is drawn at its own position.
+        if self.dialog_session.take_drawn_release() {
+            let _ = self
+                .event_tx
+                .send(AgentEvent::SelfDrawnPositionChanged { pos: None });
         }
         // Carry a scene holding on a timed wait (0x1C/0x6F). Without
         // this the VM runs a ctx.cutscene to its end in the tick the player

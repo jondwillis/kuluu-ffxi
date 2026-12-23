@@ -1138,7 +1138,7 @@ pub fn fire_queued_camera_routes(
     if due.is_empty() {
         return;
     }
-    let self_attach = self_attach_transform(placement.as_deref(), &state.snapshot.self_pos);
+    let self_attach = self_attach_transform(placement.as_deref(), &state.snapshot.drawn_self_pos());
     for route in &due {
         start_camera_route(
             route,
@@ -1327,7 +1327,7 @@ pub fn poll_action_dat_tasks(
 ) {
     use bevy::tasks::futures_lite::future;
     let tracing = trace.is_some_and(|t| t.0);
-    let self_attach = self_attach_transform(placement.as_deref(), &state.snapshot.self_pos);
+    let self_attach = self_attach_transform(placement.as_deref(), &state.snapshot.drawn_self_pos());
     if cache.tasks.is_empty() && cache.pending.is_empty() {
         return;
     }
@@ -2011,7 +2011,8 @@ pub fn collect_knockback_hits(
 /// FFXI x/y of a snapshot entity; the self entity reads the self position.
 fn knockback_xy(snap: &kuluu_snapshot::SceneSnapshot, id: u32) -> Option<Vec2> {
     if snap.self_char_id == Some(id) {
-        return Some(Vec2::new(snap.self_pos.pos.x, snap.self_pos.pos.y));
+        let drawn = snap.drawn_self_pos().pos;
+        return Some(Vec2::new(drawn.x, drawn.y));
     }
     snap.entities
         .iter()
@@ -2456,7 +2457,7 @@ fn live_actor_heading(
 ) -> Option<f32> {
     if state.snapshot.self_char_id == Some(id) {
         return Some(kuluu_render_actors::combat_stance::heading_to_rad(
-            state.snapshot.self_pos.heading,
+            state.snapshot.drawn_self_pos().heading,
         ));
     }
     prediction?
@@ -3267,7 +3268,7 @@ impl SelfLookTarget {
         Self(
             placement
                 .zip(snapshot)
-                .and_then(|(p, s)| p.held_for_pose(&s.self_pos))
+                .and_then(|(p, s)| p.held_for_pose(&s.drawn_self_pos()))
                 .map(|(translation, _)| translation),
         )
     }

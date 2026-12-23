@@ -40,7 +40,9 @@ impl Default for super::ActorMovement {
 /// Persistent task slots per actor, including unused records.
 const REQUEST_STACK_LIMIT: usize = 16;
 const OP_SPEED: u8 = 0x32;
+const OP_GET_HEADING: u8 = 0x3A;
 const OP_GET_POSITION: u8 = 0x3B;
+const OP_ACTOR_DISTANCE: u8 = 0x65;
 const OP_REQSET: u8 = 0x27;
 const OP_REQSET_CHECKED: u8 = 0x28;
 const OP_REQUEST_WAIT: u8 = 0x29;
@@ -116,18 +118,24 @@ pub struct EventPosition {
     pub heading: i32,
 }
 
+impl EventPosition {
+    fn distance(self, to: Self) -> f64 {
+        [(self.x, to.x), (self.y, to.y), (self.z, to.z)]
+            .map(|(a, b)| (f64::from(b) - f64::from(a)).powi(2))
+            .iter()
+            .sum::<f64>()
+            .sqrt()
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum SceneAction {
     RequestActor(ActorLookup),
     PendingTag(PendingTag),
-    /// The server acknowledged a position for the player. The host treats it
-    /// as the player's real position.
+    /// The tracked player position changed through a walk or a server
+    /// acknowledgement. Like a snap, it moves only the drawn player while the
+    /// event runs.
     PlayerPosition(EventPosition),
-    /// A walk or a turn of the event moved the player. The reference reports
-    /// its start position to the server for the whole walk, so a host only
-    /// draws this
-    /// (docs/monster-plate-chase-and-event-walk-checks-implement-1462-w77-20261222.json).
-    PlayerWalk(EventPosition),
     /// An authored snap (`OP_SET_EVENT_POS`, `OP_SET_FACING`) placed the event
     /// player. The reference keeps the real player where it stood and sends no
     /// scripted position while the event runs, so a host draws the snap
@@ -626,6 +634,30 @@ impl EventVm {
             .and_then(|p| p.lock().unwrap().movement.position)
     }
 
+    /// Where the event has a loaded actor: its scripted position, else the
+    /// position the server gave it.
+    fn loaded_position(&self, target: ActorLookup) -> Option<EventPosition> {
+        let actor = self.reqset_actor(target)?;
+        if actor == ZONE_PLAYER_ACTOR {
+            return self.shared_player_position();
+        }
+        let scene = self.scene.as_ref()?;
+        let state = if actor == scene.actor {
+            Some(self.actor_state.clone())
+        } else {
+            scene.scheduler.get().and_then(|scheduler| {
+                let scheduler = scheduler.lock().unwrap();
+                scheduler
+                    .actors
+                    .get(&actor)
+                    .map(|queue| queue.state.clone())
+            })
+        };
+        state
+            .and_then(|state| state.lock().unwrap().movement.position)
+            .or_else(|| self.entity_positions.get(&actor).copied())
+    }
+
     /// Update the shared local-player cell: the zone block's 0x37/0x39 snaps
     /// write here so every sibling VM that walks or reads the local player
     /// sees the new position.
@@ -1064,7 +1096,8 @@ impl EventVm {
             *current
         };
         if player {
-            self.scene_actions.push(SceneAction::PlayerWalk(position));
+            self.scene_actions
+                .push(SceneAction::PlayerPosition(position));
         } else {
             self.cues.push(EventCue::ActorTransform {
                 actor: ActorLookup::EVENT_ENTITY,
@@ -1075,7 +1108,7 @@ impl EventVm {
 
     /// A 0xBA placement of the local player draws the player at the place
     /// without a server move, as the 0x37 player snap does. Later walks start
-    /// from the place, and the end of the event restores the real pose.
+    /// from the place, and the end of the event settles or drops it.
     /// Returns false when the target is not the local player.
     pub(super) fn snap_placed_player(
         &mut self,
@@ -1727,14 +1760,29 @@ impl EventVm {
             }
             OP_GET_POSITION => {
                 let target = ActorLookup(self.eventgetcode2(1));
-                if target.is_local_player() {
-                    let p = self.shared_player_position().unwrap_or_default();
+                // An actor that is not loaded leaves the work values.
+                if let Some(p) = self.loaded_position(target) {
                     // The reference writes x, then the ground coordinate, then the height:
                     // the order the 0x37 operands read them back.
                     self.setworkofs(5, p.x, 0);
                     self.setworkofs(7, p.z, 0);
                     self.setworkofs(9, p.y, 0);
                 }
+                self.advance(op);
+            }
+            OP_GET_HEADING => {
+                let target = ActorLookup(self.eventgetcode2(1));
+                if let Some(p) = self.loaded_position(target) {
+                    self.setworkofs(5, p.heading.rem_euclid(EVENT_HEADING_UNITS as i32), 0);
+                }
+                self.advance(op);
+            }
+            // The distance between two actors, or 0 when one is not loaded.
+            OP_ACTOR_DISTANCE => {
+                let from = self.loaded_position(ActorLookup(self.eventgetcode2(3)));
+                let to = self.loaded_position(ActorLookup(self.eventgetcode2(7)));
+                let distance = from.zip(to).map_or(0.0, |(from, to)| from.distance(to));
+                self.setworkofs(1, distance as i32, 0);
                 self.advance(op);
             }
             OP_MOVE | OP_CODE_MOVE2 if self.scene.as_ref().unwrap().actor == ZONE_PLAYER_ACTOR => {
@@ -2019,7 +2067,9 @@ impl EventVm {
                     | OP_REQUEST_WAIT
                     | OP_REQWAIT
                     | OP_SPEED
+                    | OP_GET_HEADING
                     | OP_GET_POSITION
+                    | OP_ACTOR_DISTANCE
                     | OP_MOVE
                     | OP_CODE_MOVE2
                     | OP_SMOVE

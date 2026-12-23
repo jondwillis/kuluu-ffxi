@@ -1080,7 +1080,7 @@ pub fn self_visual_yaw_system(
         return;
     };
     let position = Vec2::new(t.translation.x, t.translation.z);
-    let heading = state.snapshot.self_pos.heading;
+    let heading = state.snapshot.drawn_self_pos().heading;
     let owner = (entity, state.snapshot.zone_id);
     let changed_owner = history.owner != Some(owner);
     let displacement = position.distance_squared(history.position);

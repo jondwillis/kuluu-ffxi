@@ -951,6 +951,9 @@ pub struct SessionState {
     /// event's own zone, event end and zone change.
     #[serde(default)]
     pub event_scene_zone: Option<u16>,
+    /// Where a running event draws the player, apart from its own position.
+    #[serde(default)]
+    pub self_drawn_pos: Option<Position>,
 
     /// The zone whose model DAT the terrain comes from, when the 0x00A `MapNumber`
     /// names another zone than `zone_id`. Cleared on zone change.
@@ -2814,6 +2817,7 @@ impl SessionState {
             | AgentEvent::NameExtractionMiss { .. } => self.apply_entity_event(event),
             AgentEvent::EntityPatched { .. }
             | AgentEvent::PositionChanged { .. }
+            | AgentEvent::SelfDrawnPositionChanged { .. }
             | AgentEvent::ForcedMove { .. }
             | AgentEvent::TargetChanged { .. }
             | AgentEvent::VisibilityListReplaced { .. } => self.apply_position_event(event),
@@ -3091,6 +3095,11 @@ pub enum AgentEvent {
     },
     PositionChanged {
         pos: Position,
+    },
+    /// A running event moved the drawn player, or `None` when the event no
+    /// longer draws it apart from its position.
+    SelfDrawnPositionChanged {
+        pos: Option<Position>,
     },
     CharStatsUpdated {
         stats: CharStatsRaw,

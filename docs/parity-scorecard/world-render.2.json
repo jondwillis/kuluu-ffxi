@@ -9525,8 +9525,8 @@
    "family": "world-render",
    "scenario": "Server-triggered scheduler routine (s2c 0x038 key dead) plays the second sound of the corpse stage 1.5 s after the first (synthetic provider)",
    "status": "different",
-   "evidence": "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json | ref 4cb22de1 on xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --sound master 0.0, RUST_LOG audio=info; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; sound identity from the log lines on both sides; survey-131d-w410 2026-12-08",
-   "reason": "Reference plays se101010 (PC) or se107010 (NPC) 1.5 s after the first dead sound; Kuluu plays only the first.",
+   "evidence": "docs/s2c-dead-and-standing-footstep-paired-implement-b978-w40-20261223.json",
+   "reason": "Reference requests fses entry 0a12 (se101010) 1.55 s after the dead voice; Kuluu requests stone se101005 0.77 s after it. Cause: footstep.rs takes terrain from collision only.",
    "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.66.15"
@@ -10686,6 +10686,25 @@
    "reason": "8 of 8 legs: neither client plays mvl0 or mvr0 before run0; Kuluu 28.3 to 28.5 fps, reference 29.1 fps.",
    "bead": "kuluu-next-w7r7.149",
    "evidence": "docs/chase-travel-pick-and-respawn-swing-implement-1462-w78-20261223.json | Kuluu 6b06a2b02, --timing",
+    "identity": "november"
+   },
+   {
+    "family": "world-render",
+   "scenario": "A standing character requests no footstep while a server-triggered routine changes its pose (s2c 0x038 / 0x03A, synthetic provider)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu requests se101005 after casm, shge, shwh and 0x03A types 0 and 4; the reference requests none.",
+   "bead": "kuluu-next-36jm",
+   "evidence": "docs/s2c-dead-and-standing-footstep-paired-implement-b978-w40-20261223.json",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event end position after the Dangruf Wadi geyser events 11 and 12: own position and c2s 0x015",
+   "status": "matched",
+   "reason": "Both clients hold the start position and its c2s 0x015 for the whole event, then take the landing position: (-215.04, 95.81) after event 11 and (-64.19, 535.21) after event 12. Horizontal positions are equal. One c2s 0x015 in Kuluu carries a height 0.6 yalm above the landing for about 0.5 s.",
+   "bead": "kuluu-next-dwfc.5.55",
+   "evidence": "docs/event-player-end-position-implement-b978-w36-20261223.json",
    "identity": "november"
   },
   {
@@ -10695,6 +10714,15 @@
    "reason": "3 of 3 kills after an at0? swing: both clients play at0? first after the respawn; the reference record reads 0 on the new actor.",
    "bead": "kuluu-next-w7r7.151",
    "evidence": "docs/chase-travel-pick-and-respawn-swing-implement-1462-w78-20261223.json | Kuluu ec3a8b422 plus the 6b06a2b02 change, --timing",
+    "identity": "november"
+   },
+   {
+    "family": "world-render",
+   "scenario": "Own position and c2s 0x015 during and after Southern San d'Oria event 2000, which draws the player elsewhere and returns it",
+   "status": "matched",
+   "reason": "Both clients draw the player at (90.80, -54.93), hold the own position and c2s 0x015 at the start, and draw the player at the start again after the event.",
+   "bead": "kuluu-next-ovky",
+   "evidence": "docs/event-player-end-position-implement-b978-w36-20261223.json",
    "identity": "november"
   }
  ]

@@ -62,7 +62,7 @@ fn player_positions(vm: &mut EventVm) -> Vec<EventPosition> {
     vm.take_scene_actions()
         .into_iter()
         .filter_map(|action| match action {
-            SceneAction::PlayerWalk(position) => Some(position),
+            SceneAction::PlayerPosition(position) => Some(position),
             _ => None,
         })
         .collect()

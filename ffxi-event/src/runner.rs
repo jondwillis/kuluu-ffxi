@@ -2446,7 +2446,7 @@ mod tests {
             let step = runner.advance(response.take(), &strings);
             cues.extend(runner.take_cues());
             for action in runner.take_scene_actions() {
-                if let crate::vm::scene::SceneAction::PlayerWalk(p)
+                if let crate::vm::scene::SceneAction::PlayerPosition(p)
                 | crate::vm::scene::SceneAction::PlayerSnap(p) = action
                 {
                     last_player = track(p);
@@ -2469,7 +2469,7 @@ mod tests {
                     let step = runner.tick(DT, &strings);
                     cues.extend(runner.take_cues());
                     for action in runner.take_scene_actions() {
-                        if let crate::vm::scene::SceneAction::PlayerWalk(p)
+                        if let crate::vm::scene::SceneAction::PlayerPosition(p)
                         | crate::vm::scene::SceneAction::PlayerSnap(p) = action
                         {
                             last_player = track(p);
