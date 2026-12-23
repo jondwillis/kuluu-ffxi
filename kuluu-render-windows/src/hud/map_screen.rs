@@ -31,6 +31,7 @@ pub use self_marker::{self_marker_blink, MapSelfFacing, MapSelfMarker, MapSelfPa
 use std::collections::HashMap;
 
 use bevy::prelude::*;
+use kuluu_render_ui::list_cursor::ListViewport;
 use kuluu_snapshot::SceneSnapshot;
 
 use crate::hud::layout::{HudPlace, HudRegion};
@@ -78,7 +79,14 @@ impl Plugin for MapScreenPresentationPlugin {
             crate::hud::map_party_markers::MapPartyMarkerPlugin,
             crate::hud::map_teleport_markers::MapTeleportMarkerPlugin,
         ))
-        .add_systems(self.spawn_schedule, spawn_map_screen)
+        .add_systems(self.spawn_schedule, spawn_map_screen);
+        crate::hud::list_view::add_scroll_grip(app);
+        app.add_systems(
+            Update,
+            (drag_widescan_grip, update_widescan_scrollbar)
+                .chain()
+                .before(update_map_panel),
+        )
         .add_systems(
             Update,
             (
@@ -399,6 +407,9 @@ pub struct MapScreenState {
     /// The player's map zoom while an event view overrides it. The event view
     /// ends by restoring it.
     pub zoom_before_event: Option<MapZoom>,
+    /// The first row of the Wide Scan list, which scrolls only when the cursor
+    /// leaves the page.
+    pub list_view: ListViewport,
     /// The cursor on [`WIDESCAN_ACTIONS`] after the player chooses a Wide Scan
     /// row. `None` while the list owns `cursor`.
     pub widescan_action: Option<usize>,
@@ -723,6 +734,12 @@ pub struct MapPanelRoot;
 
 #[derive(Component)]
 pub struct MapPanelTitle;
+
+#[derive(Component)]
+pub struct MapScrollTrack;
+
+#[derive(Component)]
+pub struct MapScrollThumb;
 
 /// The parent Map menu that stays open top-right while the Wide Scan list
 /// has focus at the left edge.
@@ -1280,6 +1297,10 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             menu_list::spawn_slots(col, PANEL_ROWS, |_, _| {});
             spawn_page_arrows(col);
             spawn_slot_menu(col);
+            col.spawn(crate::hud::list_view::scrollbar_dock())
+                .with_children(|dock| {
+                    crate::hud::list_view::spawn_scrollbar(dock, MapScrollTrack, MapScrollThumb);
+                });
         });
 
     let (n, bg, bd) = panel_frame();
@@ -1838,6 +1859,64 @@ pub(super) fn update_map_side_menu(
     }
 }
 
+/// Pages the Wide Scan list while its scroll grip is held.
+fn drag_widescan_grip(
+    mode: Res<InputMode>,
+    mut drag: ResMut<crate::hud::list_view::ScrollGripDrag>,
+    thumbs: Query<Entity, With<MapScrollThumb>>,
+    scene_state: Res<SceneState>,
+    mut map_state: ResMut<MapScreenState>,
+) {
+    let Ok(thumb) = thumbs.single() else {
+        return;
+    };
+    if !map_open(&mode)
+        || map_state.mode != MapSubMode::WideScan
+        || map_state.widescan_action.is_some()
+    {
+        return;
+    }
+    let total = widescan_rows(&scene_state.snapshot).len();
+    let (start, cursor) = (map_state.list_view.start, map_state.cursor);
+    if let Some((start, cursor)) = drag.page_for(thumb, start, cursor, total, WIDESCAN_VISIBLE_ROWS)
+    {
+        map_state.list_view.start = start;
+        map_state.cursor = cursor;
+    }
+}
+
+/// Scrolls the Wide Scan list to its cursor and draws its scroll bar, which a
+/// list of one page does not have.
+fn update_widescan_scrollbar(
+    mode: Res<InputMode>,
+    scene_state: Res<SceneState>,
+    mut map_state: ResMut<MapScreenState>,
+    mut tracks: Query<&mut Node, (With<MapScrollTrack>, Without<MapScrollThumb>)>,
+    mut thumbs: Query<&mut Node, (With<MapScrollThumb>, Without<MapScrollTrack>)>,
+) {
+    let listed = map_open(&mode) && map_state.mode == MapSubMode::WideScan;
+    let total = if listed {
+        let total = widescan_rows(&scene_state.snapshot).len();
+        let mut view = map_state.list_view;
+        view.follow(map_state.cursor, total);
+        if view != map_state.list_view {
+            map_state.list_view = view;
+        }
+        total
+    } else {
+        0
+    };
+    if let (Ok(mut track), Ok(mut thumb)) = (tracks.single_mut(), thumbs.single_mut()) {
+        crate::hud::list_view::apply_scrollbar_page(
+            &mut track,
+            &mut thumb,
+            map_state.list_view.start,
+            total,
+            WIDESCAN_VISIBLE_ROWS,
+        );
+    }
+}
+
 /// The list panel's rows for the scroll window starting at `start`, with the
 /// cursor row relative to the window. A Wide Scan row that opened its actions
 /// keeps the cursor mark, but the side menu holds the pointer.
@@ -1892,12 +1971,12 @@ pub(super) fn update_map_panel(
         let slots = map_markers.listed(zone, map_state.event_view);
         let rows = panel_rows(&map_state, snap, &slots, &catalog, &party.pins);
         let visible = visible_rows(map_state.mode);
-        panel_list(
-            &map_state,
-            &rows,
-            panel_scroll_start(map_state.cursor, visible),
-            visible,
-        )
+        let start = if map_state.mode == MapSubMode::WideScan {
+            map_state.list_view.start
+        } else {
+            panel_scroll_start(map_state.cursor, visible)
+        };
+        panel_list(&map_state, &rows, start, visible)
     });
     if let Ok((mut node, mut place, mut list)) = panel_root_q.single_mut() {
         let region = panel_region(map_state.mode);
@@ -2751,6 +2830,48 @@ mod tests {
                 .enumerate()
                 .map(|(i, row)| (row.label.clone(), list.cursor == Some(i)))
                 .collect()
+        }
+
+        fn scroll_bar(app: &mut App, entries: u16, cursor: usize) -> (Display, Val) {
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .widescan
+                .entries = (1..=entries).map(|i| named_entry(i, 1, 2, 1, 1)).collect();
+            app.world_mut().resource_mut::<MapScreenState>().cursor = cursor;
+            app.world_mut()
+                .run_system_once(update_widescan_scrollbar)
+                .unwrap();
+            let world = app.world_mut();
+            let display = world
+                .query_filtered::<&Node, With<MapScrollTrack>>()
+                .single(world)
+                .expect("track spawned")
+                .display;
+            let top = world
+                .query_filtered::<&Node, With<MapScrollThumb>>()
+                .single(world)
+                .expect("thumb spawned")
+                .top;
+            (display, top)
+        }
+
+        #[test]
+        fn a_wide_scan_list_of_more_than_one_page_has_a_scroll_bar() {
+            let mut app = app_with_map();
+            *app.world_mut().resource_mut::<InputMode>() = map_mode();
+            app.world_mut().resource_mut::<MapScreenState>().mode = MapSubMode::WideScan;
+
+            assert_eq!(scroll_bar(&mut app, 10, 9).0, Display::None);
+            assert_eq!(
+                scroll_bar(&mut app, 20, 9),
+                (Display::Flex, Val::Percent(0.0))
+            );
+            // The list scrolls only past the last drawn row, and the grip
+            // follows its first row.
+            assert_eq!(scroll_bar(&mut app, 20, 14).1, Val::Percent(25.0));
+            assert_eq!(scroll_bar(&mut app, 20, 6).1, Val::Percent(25.0));
+            assert_eq!(scroll_bar(&mut app, 20, 0).1, Val::Percent(0.0));
         }
 
         #[test]
