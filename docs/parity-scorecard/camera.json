@@ -191,10 +191,9 @@
    "identity": "november",
    "bead": "kuluu-next-dwfc.5.35",
    "scenario": "Near-camera faded player at eye distance 0.47: one depth-resolved translucent body (Carpenters’ Landing !pos -181.0 -1.9 -131.4 2)",
-   "status": "different",
-   "evidence": "docs/camera-reeds-zeruhn-paired-implement-6f5f-w61-20261214.json case \"Reeds, bank 0.75 behind\" (implement-6f5f-w61, 2026-12-14, MacBookPro local slot 0; reference pin 4cb22de baseline; game 30261102_0; Kuluu sha256 95e16703 baseline menu profile)",
-   "reason_class": "needs-fix",
-   "reason": "Both eyes are 0.47 behind (fade factor about 0.89). The reference draws only the near surface of the back. Kuluu shows the far-side chest, arms and belt through it, a ghosted double body."
+   "status": "matched",
+   "evidence": "docs/near-camera-fade-alpha-paired-implement-b978-w38-20261223.json \"after\" (implement-b978-w38, 2026-12-23, MacBookPro, shared trial server; reference pin 4cb22de baseline; game 30261102_0)",
+   "reason": "Fresh paired frames 2026-12-23: at factor 0.885 both torsos draw one near surface, opaque; at factor 0.71 both show it with faint background. The reference draws the near factor at alpha min(1, 1.25 f)."
   },
   {
    "family": "camera",
