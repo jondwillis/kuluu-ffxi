@@ -3,6 +3,10 @@
 //! kuluu-next-zm81.20): every change, whether zone, battle or mount, runs one fade-out of
 //! 1.0 s, a 0.2 s gap, then the new track at full level.
 
+use std::path::Path;
+
+use bevy::tasks::Task;
+
 use super::*;
 
 /// Seconds the reference fades the old track out when any music change starts. The fade is
@@ -44,13 +48,43 @@ pub fn db_fade_level(from: f32, t: f32) -> f32 {
     10f32.powf(db / 20.0)
 }
 
-/// A track chosen by a switch whose start waits for the old track's fade-out.
-#[derive(Debug, Clone, Copy)]
+/// A track chosen by a switch whose start waits for the old track's fade-out and for its own
+/// decode, which runs on a task from the switch on. Dropping it cancels the decode.
+#[derive(Debug)]
 pub struct PendingBgm {
     pub(super) start_at: f32,
     pub(super) slot: u8,
     pub(super) track_id: u16,
     pub(super) ramp_in: bool,
+    pub(super) decode: Task<Option<DecodedBgm>>,
+}
+
+/// A track ready to play.
+#[derive(Debug)]
+pub(super) struct DecodedBgm {
+    pub(super) pcm: PcmAudio,
+    pub(super) frames: usize,
+}
+
+/// Finds and decodes a track. A whole track can take longer than a frame.
+pub(super) fn decode_bgm(install: &Path, track_id: u16) -> Option<DecodedBgm> {
+    let Some(path) = find_audio(install, AudioKind::Bgm, u32::from(track_id)) else {
+        warn!(
+            "audio: bgm {track_id} not found under {}",
+            install.display()
+        );
+        return None;
+    };
+    match decode_file(&path) {
+        Ok(decoded) => Some(DecodedBgm {
+            frames: decoded.frames(),
+            pcm: PcmAudio::from_decoded(decoded),
+        }),
+        Err(e) => {
+            warn!("audio: bgm {track_id} decode failed: {e}");
+            None
+        }
+    }
 }
 
 /// Whether a switch from `prev` to `new` is a return to the zone track after battle or
@@ -71,7 +105,7 @@ pub(super) fn bgm_start_time(now: f32, fade_clear_at: f32) -> f32 {
 
 /// Seconds Kuluu holds the player's own engage before it changes the music. The reference
 /// opens the new track 1.95 s after the engage ack (kuluu-next-f6s0.19.20); the 1.2 s
-/// fade-out and gap plus about 0.15 s of frame and decode time make up the rest.
+/// fade-out and gap plus the frame and audio output delay make up the rest.
 pub const BATTLE_ON_LAG_SECS: f32 = 0.6;
 
 /// Seconds Kuluu holds the player's own battle end before it changes the music. The battle
@@ -114,7 +148,7 @@ pub const PARTY_RETURN_LAG_SECS: f32 = 0.45;
 
 /// Seconds Kuluu holds a battle start when another party member engages. The reference opens
 /// the party battle track about 4.7 s after that member's engage (kuluu-next-f6s0.19.20); the
-/// fade-out, gap and about 0.15 s of frame and decode time make up the rest.
+/// fade-out, gap and the frame and audio output delay make up the rest.
 pub const PARTY_ENGAGE_LAG_SECS: f32 = 3.35;
 
 /// Whether the player's own battle drives the music. The selector reads the applied battle status
