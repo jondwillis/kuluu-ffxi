@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "actor": "implement-b978-w38",
+ "date": "2026-12-22",
+ "beads": [
+  "kuluu-next-1yjl.69"
+ ],
+ "label": "ephemeral local LSB lock server slot 2; no synthetic packets",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, baseline profile, 15 FPS",
+  "chars": "Surveyfour (char 15, reference, gmlevel 5) and Surveyfoun (char 16, muted: char_flags.muted=1 and [ASSIST]Muted var, online as a headless Kuluu partner), both in zone 230"
+ },
+ "fixture": "scripts/assist_mute_sql.py stage on char 16 while offline; a loopback forwarder 127.0.0.1:54002 to the slot search port logs the frames",
+ "reference": {
+  "list": "/mutelist opens a window titled 'Mute List' with the 'Search Results [1]' header, help 'Add condition to search.', and one row for Surveyfoun; the log prints mode 121 'Search result: Only one person found in the entire world.' (artifacts/implement-b978-w38/mutelist/ref_r1.png)",
+  "query": "TCP_SEARCH_ALL with the flags2 condition 0x20000000 and no end tag (ffxi-proto/testdata/search/player_search_mute_list.hex)",
+  "row": "Enter on a row opens a side box 'Options' with one row, Delete; the list stays behind it",
+  "gate": "With gmlevel 5 and the GM flag off, and after !setmentor 1 (unlocked but inactive), Delete is dimmed, help 'You do not have the ability to remove someone from the Mute list.', and Enter does nothing (ref_r5.png). With !togglegm on, help 'Remove from the Mute list.' (ref_r7.png)",
+  "question": "Enter on the enabled Delete asks 'Remove from the Mute list?' with Yes and No, cursor on No (ref_r8.png). No returns to the Options box; Escape returns to the list, and a second Escape closes it",
+  "answer_yes": "Every window closes; the log prints mode 123 'An error has occurred.' from the server reply, and char_flags.muted of the muted character stays 1 (ref_r9.png)"
+ },
+ "uncertainty": "Escape on the question, the list after a successful removal, and the mastery rank 6 and mentor-active gate branches are unobserved",
+ "kuluu": {
+  "build": "this commit (implement-b978-w38), hidden window, same slot and fixture, char 15 alone plus the muted headless partner",
+  "result": "title, count line, row, dimmed and enabled Delete with both help lines, the dimmed list behind the Options box, the question with cursor on No, No back to Options, Escape back one step, and Yes closing every window with 'An error has occurred.' match the reference; the empty list still shows Search Results [0]. Enter on the title row opens the refine menu as before",
+  "evidence": [
+   "artifacts/implement-b978-w38/mutelist/sheet_ref_kuluu.png",
+   "artifacts/implement-b978-w38/mutelist/sheet_options_dimmed_list.png",
+   "artifacts/implement-b978-w38/mutelist/kuluu_empty.png"
+  ],
+  "differences": "The Options caption sits left of the box, not centred on its rule; shared menu chrome, inside tolerance"
+ }
+}

@@ -1,13 +1,15 @@
-//! The Assist channel moderation of the Link character menu: which of Warn
-//! Player, Thumbs Up and Mute Player are enabled, their questions, and the
-//! c2s 0x0B7 request. The rules are in
+//! The Assist channel moderation of the Link character menu and the Mute
+//! List: which of Warn Player, Thumbs Up, Mute Player and the list's Delete
+//! are enabled, their questions, and the c2s 0x0B7 request. The rules are in
 //! docs/assist-channel-research-20261202.md, Finding 7. The server sends the
 //! replies and they print as other system messages do.
 
 use super::*;
 
+use super::MuteRemovalRequest;
 use ffxi_proto::assist_channel::AssistModeration;
 use kuluu_render::hud::link_menu::LinkRowGates;
+use kuluu_render::hud::player_search::MuteRemoveGate;
 use kuluu_render::input_mode::{LinkAction, LinkConfirm, LinkLine, PassiveCursorState};
 use kuluu_snapshot::SceneSnapshot;
 
@@ -24,13 +26,22 @@ pub struct AssistModerationPlugin;
 impl Plugin for AssistModerationPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::AppPhase;
-        app.init_resource::<LinkRowGates>().add_systems(
-            Update,
-            (close_on_zone_change, update_gates, run_moderation)
-                .chain()
-                .after(super::text_input_system)
-                .run_if(in_state(AppPhase::InGame)),
-        );
+        app.init_resource::<LinkRowGates>()
+            .init_resource::<MuteRemoveGate>()
+            .add_message::<MuteRemovalRequest>()
+            .add_systems(
+                Update,
+                (
+                    close_on_zone_change,
+                    update_gates,
+                    update_remove_gate,
+                    run_moderation,
+                    run_mute_removal,
+                )
+                    .chain()
+                    .after(super::text_input_system)
+                    .run_if(in_state(AppPhase::InGame)),
+            );
     }
 }
 
@@ -66,12 +77,37 @@ impl Moderator {
             AssistModeration::ThumbsUp => {
                 line.ranked && (self.mentor || CAN_THUMBS_UP.contains(&self.can_thumbs_up_mentor))
             }
-            AssistModeration::Mute | AssistModeration::Unmute => {
-                self.mentor
-                    || self.mastery_rank >= MUTE_MASTERY_RANK
-                    || self.gm_level >= MUTE_GM_LEVEL
-            }
+            AssistModeration::Mute | AssistModeration::Unmute => self.may_mute(),
         }
+    }
+
+    /// Whether the player may add a name to the Mute List or remove one.
+    fn may_mute(self) -> bool {
+        self.mentor || self.mastery_rank >= MUTE_MASTERY_RANK || self.gm_level >= MUTE_GM_LEVEL
+    }
+}
+
+fn update_remove_gate(state: Res<SceneState>, mut gate: ResMut<MuteRemoveGate>) {
+    gate.set_if_neq(MuteRemoveGate(Moderator::of(&state.snapshot).may_mute()));
+}
+
+fn send_moderation(cmd_tx: Option<&CommandTx>, action: AssistModeration, name: String) {
+    let command = AgentCommand::AssistModeration { action, name };
+    if !cmd_tx.is_some_and(|tx| tx.0.try_send(command).is_ok()) {
+        tracing::warn!(?action, "assist moderation: the session took no command");
+    }
+}
+
+fn run_mute_removal(
+    mut removals: MessageReader<MuteRemovalRequest>,
+    cmd_tx: Option<Res<CommandTx>>,
+) {
+    for removal in removals.read() {
+        send_moderation(
+            cmd_tx.as_deref(),
+            AssistModeration::Unmute,
+            removal.name.clone(),
+        );
     }
 }
 
@@ -113,16 +149,7 @@ fn run_moderation(
             .then_some(LinkConfirm { action, yes: false }),
         LinkAction::SendModeration(action) => {
             if let Some(name) = speaker {
-                let command = AgentCommand::AssistModeration {
-                    action,
-                    name: name.as_str().to_owned(),
-                };
-                if !cmd_tx
-                    .as_ref()
-                    .is_some_and(|tx| tx.0.try_send(command).is_ok())
-                {
-                    tracing::warn!(?action, "assist moderation: the session took no command");
-                }
+                send_moderation(cmd_tx.as_deref(), action, name.as_str().to_owned());
             }
             None
         }

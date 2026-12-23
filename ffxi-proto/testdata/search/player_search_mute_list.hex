@@ -1,0 +1,5 @@
+# TCP Search exchange of the reference /mutelist with one muted character online, 2026-12-22.
+# Reference pin 4cb22de, game 30261102_0, baseline profile; captured by a loopback forwarder to a local LSB search server.
+# Encrypted frames as sent and received; docs/assist-mute-list-paired-observations-implement-b978-w38-20261222.json.
+request 4c00000049584646d8a0ecd06bb52fa6efc23bd33f43ff10cf2f52d8955c81cdcf2f52d8955c81cdcf2f52d8955c81cd7e6b7f5c4d731059c5e1a7c1ad18a82a279b2d0f29284a54b7581a19
+response 4b00000049584646940981f7cfc4ef036def94154778969f69c941ba5d8dda9f399253f9c1db30d3576bb60e3f3ed5853fd6c84c32844d4f0af10b5f2b1ac7f21a6bf3e66ad2c2b7581a19

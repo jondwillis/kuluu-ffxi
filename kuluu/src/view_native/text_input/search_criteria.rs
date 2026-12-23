@@ -183,7 +183,7 @@ fn submit_for(outcome: &CriteriaOutcome) -> Option<PlayerSearchSubmit> {
             filter: SearchFilter::default(),
             zone: None,
             name: Some(name.clone()),
-            empty_list: false,
+            list: crate::view_native::text_input::SearchList::Query,
         }),
         CriteriaOutcome::SubmitJob(job) => Some(PlayerSearchSubmit {
             scope: PlayerSearchScope::CurrentArea,
@@ -194,7 +194,7 @@ fn submit_for(outcome: &CriteriaOutcome) -> Option<PlayerSearchSubmit> {
             },
             zone: None,
             name: None,
-            empty_list: false,
+            list: crate::view_native::text_input::SearchList::Query,
         }),
         CriteriaOutcome::SubmitLevels(min, max) => Some(PlayerSearchSubmit {
             scope: PlayerSearchScope::CurrentArea,
@@ -205,7 +205,7 @@ fn submit_for(outcome: &CriteriaOutcome) -> Option<PlayerSearchSubmit> {
             },
             zone: None,
             name: None,
-            empty_list: false,
+            list: crate::view_native::text_input::SearchList::Query,
         }),
         CriteriaOutcome::None | CriteriaOutcome::Close => None,
     }

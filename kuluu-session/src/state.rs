@@ -5135,6 +5135,10 @@ pub enum AgentCommand {
         revision: u64,
         scope: kuluu_snapshot::PlayerSearchScope,
     },
+    /// `/mutelist`: a player search for the muted characters.
+    MuteListSearch {
+        revision: u64,
+    },
 
     /// Ask the search server for the players in `scope`. The session reads
     /// the current zone when the request leaves. `revision` is the caller's

@@ -29,16 +29,27 @@ use super::menu_list::{
     self, MenuList, MenuListRow, MenuListSet, FRAME_PADDING, ROW_END, ROW_HEIGHT,
 };
 use super::style::{self, space, theme, Length};
+use super::yes_no_prompt::YesNoPrompt;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 pub use kuluu_render_ui::menu_nav::{
-    ListFocus, SearchResultsFocus, ZoneListFocus, AREA_VISIBLE_ROWS,
+    ListFocus, MuteRemoval, SearchResultsFocus, ZoneListFocus, AREA_VISIBLE_ROWS,
 };
 
 /// The help line while the area list is open.
 pub const AREA_HELP: &str = "Select area to search.";
 /// The help line while the results window is open.
 pub const RESULTS_HELP: &str = "Add condition to search.";
+pub const MUTE_LIST_TITLE: &str = "Mute List";
+pub const REMOVE_QUESTION: &str = "Remove from the Mute list?";
+pub const REMOVE_HELP: &str = "Remove from the Mute list.";
+pub const CANNOT_REMOVE_HELP: &str =
+    "You do not have the ability to remove someone from the Mute list.";
+
+/// Whether the player may remove a name from the Mute List. The owner of the
+/// removal writes it; without one the Delete option stays dimmed.
+#[derive(Resource, Debug, Default, PartialEq, Eq)]
+pub struct MuteRemoveGate(pub bool);
 /// One side of a shown row's details when that job is unset, as the
 /// reference draws a player without a support job: the brackets stay and
 /// the side is blank, as wide as a code and level such as "BLM49".
@@ -192,12 +203,27 @@ pub fn results_open(mode: &InputMode) -> bool {
     search_stack(mode).is_some_and(|stack| stack.search_results.is_some())
 }
 
-/// The help line while the results window is open: the title row's line,
-/// and none while the cursor is on a player row, as the reference shows.
-pub fn results_help(mode: &InputMode) -> &'static str {
+/// The help line while the results window is open: the title row's line, and
+/// none while the cursor is on a player row, as the reference shows. The Mute
+/// List's Delete option states whether it can act.
+pub fn results_help(mode: &InputMode, may_remove: bool) -> &'static str {
     match search_stack(mode).and_then(|stack| stack.search_results) {
-        Some(focus) if focus.cursor > 0 => "",
-        _ => RESULTS_HELP,
+        Some(focus) => match focus.removal {
+            Some(MuteRemoval::Options) if may_remove => REMOVE_HELP,
+            Some(MuteRemoval::Options) => CANNOT_REMOVE_HELP,
+            Some(MuteRemoval::Confirm { .. }) => "",
+            None if focus.cursor > 0 => "",
+            None => RESULTS_HELP,
+        },
+        None => RESULTS_HELP,
+    }
+}
+
+/// The help-bar title over the results window.
+pub fn results_title(mode: &InputMode) -> &'static str {
+    match search_stack(mode).and_then(|stack| stack.search_results) {
+        Some(focus) if focus.mute_list => MUTE_LIST_TITLE,
+        _ => "Search",
     }
 }
 
@@ -386,11 +412,108 @@ impl Plugin for PlayerSearchPresentationPlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
-        app.add_systems(self.spawn_schedule, (spawn_area_list, spawn_results_window))
+        app.init_resource::<MuteRemoveGate>()
+            .add_systems(
+                self.spawn_schedule,
+                (spawn_area_list, spawn_results_window, spawn_remove_option),
+            )
             .add_systems(
                 Update,
-                (update_area_list.before(MenuListSet), update_results_window),
+                (
+                    update_area_list.before(MenuListSet),
+                    update_results_window,
+                    update_remove_option.before(MenuListSet),
+                    update_remove_question.before(MenuListSet),
+                ),
             );
+    }
+}
+
+#[derive(Component)]
+struct RemoveOption;
+#[derive(Component)]
+struct RemoveOptionList;
+
+/// The Mute List's Options box: one Delete row at the right of the frame.
+fn spawn_remove_option(mut commands: Commands) {
+    let (list, mut body, fill, border) = menu_list::frame();
+    body.width = Val::Percent(100.0);
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            RemoveOption,
+            Node {
+                position_type: PositionType::Absolute,
+                top: space::BELOW_TOP_ROW.val(),
+                right: space::MARGIN.val(),
+                width: space::PANEL_WIDTH.val(),
+                flex_direction: FlexDirection::Column,
+                display: Display::None,
+                ..default()
+            },
+            GlobalZIndex(style::WINDOW_Z + 1),
+        ))
+        .with_children(|panel| {
+            style::spawn_title(panel, (), super::blacklist::OPTIONS_TITLE);
+            panel
+                .spawn((RemoveOptionList, list, body, fill, border))
+                .with_children(|list| menu_list::spawn_slots(list, 1, |_, _| {}));
+        });
+}
+
+fn update_remove_option(
+    mode: Res<InputMode>,
+    gate: Res<MuteRemoveGate>,
+    mut panel: Query<&mut Node, (With<RemoveOption>, Without<RemoveOptionList>)>,
+    mut lists: Query<(&mut MenuList, &mut Node), (With<RemoveOptionList>, Without<RemoveOption>)>,
+) {
+    let removal = search_stack(&mode)
+        .and_then(|stack| stack.search_results)
+        .and_then(|focus| focus.removal);
+    let want = if removal.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if let Ok(mut node) = panel.single_mut() {
+        if node.display != want {
+            node.display = want;
+        }
+    }
+    let want = removal.map(|removal| MenuList {
+        question: None,
+        rows: vec![MenuListRow {
+            enabled: gate.0,
+            ..MenuListRow::pill(super::blacklist::DELETE_LABEL)
+        }],
+        cursor: Some(0),
+        focused: matches!(removal, MuteRemoval::Options),
+    });
+    for (mut list, mut node) in &mut lists {
+        menu_list::present(&mut node, &mut list, want.clone());
+    }
+}
+
+/// Shows the removal question in the shared prompt while it is up, and clears
+/// only this question.
+fn update_remove_question(mode: Res<InputMode>, prompt: Option<ResMut<YesNoPrompt>>) {
+    let Some(mut prompt) = prompt else {
+        return;
+    };
+    let want = search_stack(&mode)
+        .and_then(|stack| stack.search_results)
+        .and_then(|focus| match focus.removal {
+            Some(MuteRemoval::Confirm { yes }) => {
+                Some((REMOVE_QUESTION.to_owned(), usize::from(!yes)))
+            }
+            _ => None,
+        });
+    let owned = prompt
+        .0
+        .as_ref()
+        .is_some_and(|(text, _)| text == REMOVE_QUESTION);
+    if (want.is_some() || owned) && prompt.0 != want {
+        prompt.0 = want;
     }
 }
 
@@ -741,6 +864,8 @@ fn update_results_window(
         texts,
         children: children_q,
     } = &mut parts;
+    // The list behind the Options box draws no cursor and dims its text.
+    let dimmed = focus_state.removal.is_some();
     for (slot, mut node, mut fill, row_children) in slots.iter_mut() {
         let content = if slot.0 == 0 {
             Some(SlotContent::Title(view.total))
@@ -758,7 +883,7 @@ fn update_results_window(
         let Some(content) = content else {
             continue;
         };
-        let lit = menu_list::focus_cell(slot.0 == focus_state.cursor).1;
+        let lit = menu_list::focus_cell(!dimmed && slot.0 == focus_state.cursor).1;
         if *fill != lit {
             *fill = lit;
         }
@@ -789,12 +914,17 @@ fn update_results_window(
                 let Ok((part, mut text, mut text_color)) = texts.get_mut(descendant) else {
                     continue;
                 };
+                let plain = if dimmed { theme::MUTED } else { theme::TEXT };
+                let badge = matches!(part, Part::MarkGlyph | Part::EmblemRank);
+                if !badge && text_color.0 != plain {
+                    text_color.0 = plain;
+                }
                 let want = match (&content, part) {
                     (SlotContent::Title(total), Part::Count) => format!("[{total}]"),
                     (SlotContent::Title(_), Part::More) => MORE_MARK.to_string(),
                     (SlotContent::Player(row), Part::Details) => row.details.clone(),
                     (SlotContent::Player(row), Part::Name) => {
-                        let color = row.relation.color();
+                        let color = if dimmed { plain } else { row.relation.color() };
                         if text_color.0 != color {
                             text_color.0 = color;
                         }
@@ -968,13 +1098,18 @@ mod tests {
         stack.search_results = Some(SearchResultsFocus {
             cursor: 0,
             direct: true,
+            ..Default::default()
         });
-        assert_eq!(results_help(&InputMode::Menu(stack.clone())), RESULTS_HELP);
+        assert_eq!(
+            results_help(&InputMode::Menu(stack.clone()), false),
+            RESULTS_HELP
+        );
         stack.search_results = Some(SearchResultsFocus {
             cursor: 2,
             direct: true,
+            ..Default::default()
         });
-        assert_eq!(results_help(&InputMode::Menu(stack)), "");
+        assert_eq!(results_help(&InputMode::Menu(stack), false), "");
     }
 
     #[test]
@@ -1151,6 +1286,7 @@ mod tests {
         stack.search_results = Some(SearchResultsFocus {
             cursor: 0,
             direct: true,
+            ..Default::default()
         });
         assert!(hides_search_rows(&stack));
         let mut menu = MenuStack::root();
@@ -1182,6 +1318,7 @@ mod tests {
         stack.search_results = Some(SearchResultsFocus {
             cursor: 0,
             direct: true,
+            ..Default::default()
         });
         app.insert_resource(InputMode::Menu(stack));
         app.update();

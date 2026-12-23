@@ -1,4 +1,5 @@
 use super::*;
+use kuluu_render::hud::player_search::SearchResultsFocus;
 
 use kuluu_render::hud::menu::{DynamicMenu, MenuRowActivated};
 
@@ -55,9 +56,10 @@ pub(super) fn search_menu_input_system(
     let InputMode::Menu(stack) = &mut *mode else {
         return;
     };
-    // The area list, a criterion window, the refine menu and the
-    // edit-comment flow own the keys while open.
-    if stack.search_area.is_some()
+    // The area list, a criterion window, the refine menu, the edit-comment
+    // flow and a Mute List row own the keys while open.
+    if stack.search_results.is_some_and(mute_row_owns_confirm)
+        || stack.search_area.is_some()
         || stack.search_comment.is_some()
         || stack.search_criteria.is_some()
         || stack.search_refine.is_some()
@@ -86,6 +88,12 @@ pub(super) fn search_menu_input_system(
     }
 }
 
+/// A Mute List player row, or its Delete flow, takes Enter itself; the title
+/// row still opens the refine menu.
+fn mute_row_owns_confirm(focus: SearchResultsFocus) -> bool {
+    focus.mute_list && (focus.cursor > 0 || focus.removal.is_some())
+}
+
 fn confirm_search_row(stack: &MenuStack, dynamic: &DynamicMenu) -> SearchRowConfirmed {
     let label = stack
         .current()
@@ -99,6 +107,23 @@ fn confirm_search_row(stack: &MenuStack, dynamic: &DynamicMenu) -> SearchRowConf
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_mute_list_row_keeps_enter_from_the_refine_menu() {
+        let title = SearchResultsFocus {
+            mute_list: true,
+            ..Default::default()
+        };
+        assert!(!mute_row_owns_confirm(title));
+        assert!(mute_row_owns_confirm(SearchResultsFocus {
+            cursor: 1,
+            ..title
+        }));
+        assert!(!mute_row_owns_confirm(SearchResultsFocus {
+            cursor: 1,
+            ..Default::default()
+        }));
+    }
 
     /// A Search row stays put and names itself for its owner.
     #[test]
