@@ -515,7 +515,10 @@ impl Plugin for SynthesisPresentationPlugin {
             .init_resource::<CrystalViewport>()
             .add_systems(
                 Update,
-                (spawn_surfaces, (update_crystal_list, update_window).chain())
+                (
+                    spawn_surfaces,
+                    (update_crystal_list, update_window, update_scrollbar).chain(),
+                )
                     .chain()
                     .after(MenuNavigationSet::Presentation)
                     .before(super::chrome::apply_panel_chrome),
@@ -529,6 +532,12 @@ struct CrystalViewport(ListViewport);
 
 #[derive(Component)]
 struct CrystalSurface;
+
+#[derive(Component)]
+struct SynthScrollTrack;
+
+#[derive(Component)]
+struct SynthScrollThumb;
 
 #[derive(Component)]
 struct WindowSurface;
@@ -685,9 +694,27 @@ fn spawn_crystal_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
             list.width = LIST_WIDTH.val();
             list.flex_direction = FlexDirection::Column;
             list.padding = list_padding();
-            root.spawn((list, fill, border))
-                .with_children(|rows| spawn_rows(rows, placeholder));
-            spawn_detail(root, placeholder, DETAIL_WIDTH);
+            root.spawn((list, fill, border)).with_children(|rows| {
+                spawn_rows(rows, placeholder);
+                spawn_list_scrollbar(rows);
+            });
+        });
+    // The card stands on the chat log, apart from the list.
+    commands
+        .spawn((
+            CrystalSurface,
+            super::item_screen::CoversCompassClock,
+            HudPlace::at(HudRegion::AboveChat),
+            Node::default(),
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|root| spawn_detail(root, placeholder, DETAIL_WIDTH));
+}
+
+fn spawn_list_scrollbar(list: &mut ChildSpawnerCommands) {
+    list.spawn(list_view::scrollbar_dock())
+        .with_children(|dock| {
+            list_view::spawn_scrollbar(dock, SynthScrollTrack, SynthScrollThumb);
         });
 }
 
@@ -856,9 +883,10 @@ fn spawn_window_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
                 list.width = LIST_WIDTH.val();
                 list.flex_direction = FlexDirection::Column;
                 list.padding = list_padding();
-                upper
-                    .spawn((list, fill, border))
-                    .with_children(|rows| spawn_rows(rows, placeholder));
+                upper.spawn((list, fill, border)).with_children(|rows| {
+                    spawn_rows(rows, placeholder);
+                    spawn_list_scrollbar(rows);
+                });
             });
             root.spawn(Node {
                 flex_direction: FlexDirection::Row,
@@ -1227,6 +1255,32 @@ fn update_crystal_list(
     set_text(&mut texts, SynthText::DetailBody, body, theme::TEXT);
     if let Ok(mut image) = detail_icon.single_mut() {
         set_icon(&mut image, focused.and_then(|item_no| art.icon(item_no)));
+    }
+}
+
+/// The scrollbar of whichever list is on screen: the crystals, the materials
+/// or History.
+fn update_scrollbar(
+    mode: Option<Res<InputMode>>,
+    screen: Res<SynthesisScreen>,
+    viewport: Res<CrystalViewport>,
+    mut track: Query<&mut Node, (With<SynthScrollTrack>, Without<SynthScrollThumb>)>,
+    mut thumb: Query<&mut Node, (With<SynthScrollThumb>, Without<SynthScrollTrack>)>,
+) {
+    let Some((page, _)) = SynthesisPage::current(mode.as_deref()) else {
+        return;
+    };
+    let (start, total) = match page {
+        SynthesisPage::Crystals => (viewport.0.start, screen.crystals().len()),
+        SynthesisPage::Grid => (
+            screen.grid.as_ref().map_or(0, |grid| grid.viewport.start),
+            screen.rows.len(),
+        ),
+        SynthesisPage::History => (viewport.0.start, screen.history.len()),
+        SynthesisPage::Root => return,
+    };
+    if let (Ok(mut track), Ok(mut thumb)) = (track.single_mut(), thumb.single_mut()) {
+        list_view::apply_scrollbar(&mut track, &mut thumb, start, total);
     }
 }
 

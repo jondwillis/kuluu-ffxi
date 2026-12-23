@@ -13,9 +13,9 @@
    "scenario": "Synthesis: crystal list and eight-slot material window",
    "status": "different",
    "bead": "kuluu-next-zdd.23.5.6",
-   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r04-r11, r54, kul k04-k11, k54",
+   "evidence": "artifacts/implement-b978-w38/ssheet.png; artifacts/implement-b978-w38/rsheet.png",
    "reason_class": "needs-fix",
-   "reason": "Rows, slots, OK/Cancel, dimming and help match. Kuluu has no quantity box for stacks (kuluu-next-zdd.23.5.5), lists items by server slot (kuluu-next-oh87), reopens the crystal list at the top, steps pages differently at the last page, draws no scrollbar and puts the crystal card under the list.",
+   "reason": "Kuluu c7cb28149 reopens the side menu and crystal list on their rows, pages and scrolls the picker, draws no side-menu title and stands the card on the chat log. Card placement is not yet compared with the stored reference frames.",
    "identity": "november"
   },
   {
