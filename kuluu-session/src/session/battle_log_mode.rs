@@ -207,6 +207,9 @@ const MSG_MERIT_RAISED: u16 = 380;
 const MSG_MERIT_LOWERED: u16 = 381;
 const MERIT_RAISED_MODE: u8 = 132;
 const MERIT_LOWERED_MODE: u8 = 123;
+/// The job point result line shares the merit raise mode
+/// (docs/job-points-observations-20261223.md).
+const MSG_JOB_POINT_CATEGORY_RAISED: u16 = 720;
 /// "You have undertaken <objective>." for a Records of Eminence set
 /// (vendor/server/src/map/enums/msg_basic.h ROEStart, server contract).
 pub(super) const MSG_ROE_START: u16 = 704;
@@ -731,7 +734,7 @@ pub(super) fn battle_log_mode(
         return Some(ROE_START_MODE);
     }
     match message_num {
-        MSG_MERIT_RAISED => return Some(MERIT_RAISED_MODE),
+        MSG_MERIT_RAISED | MSG_JOB_POINT_CATEGORY_RAISED => return Some(MERIT_RAISED_MODE),
         MSG_MERIT_LOWERED => return Some(MERIT_LOWERED_MODE),
         _ => {}
     }

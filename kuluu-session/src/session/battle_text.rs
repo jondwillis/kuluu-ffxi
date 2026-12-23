@@ -269,7 +269,7 @@ pub(super) fn decode_battle_message_lines(
     }
     // An entry the install table has but the composer cannot render fails the
     // reference expander, so the line is dropped rather than replaced by the
-    // scraped wording (basic messages 380, 381 and 720 outside their menus).
+    // scraped wording (for example a menu name its caller did not supply).
     if mes_basic.is_some_and(|t| t.has_entry(message_num as usize)) {
         return Vec::new();
     }
@@ -907,7 +907,7 @@ pub(super) fn build_battle2_line(
     }
     // An entry the install table has but the composer cannot render fails the
     // reference expander, so the line is dropped rather than replaced by the
-    // scraped wording (basic messages 380, 381 and 720 outside their menus).
+    // scraped wording (for example a menu name its caller did not supply).
     if mes_basic.is_some_and(|t| t.has_entry(message_num as usize)) {
         return Vec::new();
     }
@@ -963,6 +963,8 @@ pub(super) const MES_PARAM_SPIKES_VALUE: usize = 3;
 pub(super) const MSG_TRUST_PARTY: u16 = 711;
 /// "<category> attribute increased to N." (Trust Ascension spend).
 const MSG_ALTER_EGO_ATTRIBUTE_INCREASED: u16 = 828;
+/// "Your <category> modification has risen to level <n>."
+const MSG_JOB_POINT_CATEGORY_INCREASED: u16 = 720;
 
 /// Chat-log mode of a trust's line: cyan in the reference
 /// (artifacts/parity-survey-61fc/w2/pairs/tr-01.png, "(Shantotto) It's far too late ...").
@@ -1044,6 +1046,13 @@ pub(super) fn compose_mes_basic(
         .then(|| merit_name_known(numbers[0] as u32))
         .flatten();
     params.merit_names[0] = merit_label.as_deref();
+    // The server sends 720 only in answer to a spend from the Job Points page.
+    if message_num == MSG_JOB_POINT_CATEGORY_INCREASED {
+        params.job_point_names[0] = tables
+            .job_points
+            .category_by_id(u16::try_from(numbers[0]).unwrap_or(0))
+            .map(|category| category.name);
+    }
     if message_num == MSG_ALTER_EGO_ATTRIBUTE_INCREASED {
         params.category_names[0] = tables.alter_ego_category_name(numbers[0] as u32);
     }
@@ -1142,6 +1151,8 @@ pub(crate) struct MesBasicTables {
     mob_skill_names: Option<sysmes::MobSkillNameDat>,
     /// The install's alter ego category names, for basic message 828.
     alter_ego_categories: Option<sysmes::AlterEgoCategoryDat>,
+    /// The install's job point category names, for basic message 720.
+    job_points: ffxi_dat::job_points::JobPointTable,
     /// The install's Records of Eminence objective names, for inline kind 0x41.
     roe_objectives: ffxi_dat::roe_objective::RoeObjectiveTable,
 }
@@ -1216,6 +1227,7 @@ impl MesBasicTables {
             ability_names: install_ability_names(root),
             status_names: sysmes::StatusNameDat::open(root),
             skill_names: sysmes::SkillNameDat::open(root),
+            job_points: ffxi_dat::job_points::JobPointTable::open(root),
             mob_skill_names: sysmes::MobSkillNameDat::open(root),
             alter_ego_categories: sysmes::AlterEgoCategoryDat::open(root),
             roe_objectives: ffxi_dat::roe_objective::RoeObjectiveTable::open_from_root(root),
@@ -1234,6 +1246,7 @@ impl MesBasicTables {
             skill_names: None,
             mob_skill_names: None,
             alter_ego_categories: None,
+            job_points: Default::default(),
             roe_objectives: Default::default(),
         }
     }

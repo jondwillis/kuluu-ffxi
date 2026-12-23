@@ -1,5 +1,6 @@
 //! Merit and Job Point balances: s2c 0x063 MISCDATA types 2 and 5. Merit
-//! levels: s2c 0x08C. Merit Raise and Lower: c2s 0x0BE.
+//! levels: s2c 0x08C. Merit Raise and Lower: c2s 0x0BE. Job point levels:
+//! s2c 0x08D. Job point spend: c2s 0x0BF.
 //!
 //! Offsets count from the start of the sub-packet body, which excludes the
 //! 4-byte header. The layouts are the server's packet definitions; the
@@ -112,6 +113,51 @@ impl JobPointBalances {
     pub fn job(&self, job_id: u8) -> Option<&JobPointBalance> {
         self.jobs.get(usize::from(job_id)).filter(|_| job_id != 0)
     }
+}
+
+const JOB_POINT_SLOTS: usize = 64;
+const JOB_POINT_SLOT_BYTES: usize = 4;
+const JOB_POINT_SPEND_BYTES: usize = 4;
+const JOB_POINT_NEXT_BITS: u16 = 10;
+
+/// One category of s2c 0x08D: its id (`job << 5 | category`), the cost of its
+/// next level, and its level.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct JobPointEntry {
+    pub id: u16,
+    pub next_cost: u16,
+    pub level: u8,
+}
+
+impl JobPointEntry {
+    /// The body of s2c 0x08D: 64 slots of u16 id and u16 holding the next cost
+    /// in the low 10 bits and the level above them. Empty slots have id 0.
+    pub fn decode_list(body: &[u8]) -> Result<Vec<Self>, DecodeError> {
+        let want = JOB_POINT_SLOTS * JOB_POINT_SLOT_BYTES;
+        if body.len() < want {
+            return Err(DecodeError::Truncated(want, body.len()));
+        }
+        Ok(body[..want]
+            .as_chunks::<JOB_POINT_SLOT_BYTES>()
+            .0
+            .iter()
+            .filter_map(|&[id_low, id_high, low, high]| {
+                let id = u16::from_le_bytes([id_low, id_high]);
+                let word = u16::from_le_bytes([low, high]);
+                (id != 0).then_some(Self {
+                    id,
+                    next_cost: word & ((1 << JOB_POINT_NEXT_BITS) - 1),
+                    level: (word >> JOB_POINT_NEXT_BITS) as u8,
+                })
+            })
+            .collect())
+    }
+}
+
+/// The body of c2s 0x0BF: the category id as u16 and two zero bytes.
+pub fn job_point_spend_body(id: u16) -> [u8; JOB_POINT_SPEND_BYTES] {
+    let [low, high] = id.to_le_bytes();
+    [low, high, 0, 0]
 }
 
 const MERIT_COUNT: usize = 0;
@@ -282,5 +328,21 @@ mod tests {
         );
         assert!(points.job(0).is_none());
         assert!(JobPointBalances::decode(&body[..20]).is_err());
+    }
+
+    #[test]
+    fn job_point_levels_skip_empty_slots() {
+        let mut body = vec![0u8; 256];
+        body[4..8].copy_from_slice(&[0x20, 0x00, 0x02, 0x04]);
+        assert_eq!(
+            JobPointEntry::decode_list(&body).unwrap(),
+            vec![JobPointEntry {
+                id: 32,
+                next_cost: 2,
+                level: 1
+            }]
+        );
+        assert!(JobPointEntry::decode_list(&body[..100]).is_err());
+        assert_eq!(job_point_spend_body(32), [0x20, 0, 0, 0]);
     }
 }

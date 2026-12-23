@@ -527,11 +527,10 @@
   {
    "family": "status",
    "scenario": "Status > Job Points > job: category rows with n/20 and description",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.23.1.4",
-   "evidence": "ref-sh90/nat-sh90 pairs/mj-a.png, mj-bc.png",
-   "reason_class": "needs-fix",
-   "reason": "Selecting an eligible job opened the reference category rows with n/20 values and descriptions. Kuluu could not reach a job category.",
+   "evidence": "artifacts/implement-b978-w67/ (r5/r6/m1-m3/z2-z4 _ref.png vs k4/k6/m2/m3/z2/z4 _kuluu.png), reference half 2026-12-23 game 30261102_0 baseline, Kuluu commit 0db455778; docs/job-points-observations-20261223.md",
+   "reason": "Warrior: the same ten categories in the same order with n/20, NEXT cost inside the Mog House, description box, counters and Status menu. The Gifts side arrows are tracked in kuluu-next-f6s0.23.1.6.",
    "identity": "november"
   },
   {
@@ -638,12 +637,11 @@
   {
    "family": "status",
    "scenario": "Job Points: spend a point in a category and refusal",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.23.1.4",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "evidence": "artifacts/implement-b978-w67/ (r5/r6/m1-m3/z2-z4 _ref.png vs k4/k6/m2/m3/z2/z4 _kuluu.png), reference half 2026-12-23 game 30261102_0 baseline, Kuluu commit 0db455778; docs/job-points-observations-20261223.md",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference Status > Job Points > Warrior > category: outside the Mog House Enter prints 'That command cannot be used outside of your Mog House.' (mode 123); inside the Mog House Enter asks 'Use 1 job point to raise your \"Mighty Strikes Effect\" by one level?' Yes/No, Yes prints 'Your Mighty Strikes Effect modification has risen to level 1.' (mode 132) and the row reads 1/20 NEXT 2 P with Job Points 29/500. Kuluu Job Points row is dim in and out of the Mog House"
+   "reason": "Outdoors refusal, Yes | No question on No, result line, 1/20 NEXT 2 P with 29/500, and no response with 0 or too few points all match. The empty help bar under the question is tracked in kuluu-next-f6s0.23.1.7."
   },
   {
    "family": "status",

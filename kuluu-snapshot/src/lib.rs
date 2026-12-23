@@ -301,7 +301,8 @@ pub use self_chat::*;
 // v221: FurnishingPlacement.mannequin - the look and pose of a mannequin.
 // v222: SceneSnapshot.self_frozen - 0x037's freeze flag - and ItemHelpLine.item_type, the
 //       item DAT type a help line belongs to (contest fish measurements).
-pub const PROTOCOL_VERSION: u32 = 222;
+// v223: ProgressionValues.job_point_levels - the job point levels of s2c 0x08D.
+pub const PROTOCOL_VERSION: u32 = 223;
 
 /// One view change of an event's map window: the offset of the view centre from
 /// the sheet centre in thousandths of a unit of a 512-unit window, the zoom in
@@ -6402,7 +6403,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 222;
+        const VERSION: u32 = 223;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -7086,7 +7087,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
@@ -7544,6 +7545,9 @@ pub struct ProgressionValues {
     /// The merits of s2c 0x08C in arrival order, one entry per merit id.
     #[serde(default)]
     pub merit_levels: Vec<MeritLevel>,
+    /// The job point categories of s2c 0x08D, one entry per category id.
+    #[serde(default)]
+    pub job_point_levels: Vec<JobPointLevel>,
 }
 
 impl ProgressionValues {
@@ -7565,6 +7569,33 @@ impl ProgressionValues {
     pub fn merit_level(&self, id: u16) -> Option<&MeritLevel> {
         self.merit_levels.iter().find(|m| m.id == id)
     }
+
+    /// Stores one job point category. True when it changed.
+    pub fn set_job_point_level(&mut self, next: JobPointLevel) -> bool {
+        match self.job_point_levels.iter_mut().find(|l| l.id == next.id) {
+            Some(held) if *held == next => false,
+            Some(held) => {
+                *held = next;
+                true
+            }
+            None => {
+                self.job_point_levels.push(next);
+                true
+            }
+        }
+    }
+
+    pub fn job_point_level(&self, id: u16) -> Option<&JobPointLevel> {
+        self.job_point_levels.iter().find(|l| l.id == id)
+    }
+}
+
+/// One job point category of s2c 0x08D; the id is `job << 5 | category`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct JobPointLevel {
+    pub id: u16,
+    pub next_cost: u16,
+    pub level: u8,
 }
 
 /// One merit of s2c 0x08C.
