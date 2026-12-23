@@ -19,7 +19,7 @@ use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::style::{self, theme};
 use crate::minimap::retail::{load_zone_map_image, MapCalibration, MapOwnership, MinimapDatRoot};
 use crate::minimap::{MapImagePlacement, MinimapAabb};
-use kuluu_render_core::components::InGameEntity;
+use kuluu_render_core::components::{InGameEntity, IsSelf};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::hud_hide::HudHideExempt;
 use kuluu_render_ui::input_mode::InputMode;
@@ -32,6 +32,16 @@ const MARKER_ANCHOR: Vec2 = Vec2::new(425.0 / 1280.0, 284.0 / 720.0);
 /// Where a Survival Guide marker sits on the window. The reference drew the
 /// observed guide here (docs/survival-guide-cancel-paths-paired-observations-d933-w15-20261213.json).
 const GUIDE_MARKER_ANCHOR: Vec2 = Vec2::new(445.0 / 1280.0, 321.0 / 720.0);
+
+/// How long the sheet takes to leave after the event ends with it on screen.
+/// The reference fades it linearly over ten frames at 30 a second; a cursor
+/// move to a row without a map removes it at once, and it arrives at once
+/// (docs/home-point-preview-paired-observations-implement-b978-w39-20261223.json).
+const FADE_OUT_SECS: f32 = 10.0 / 30.0;
+
+/// The brightness the reference draws a Home Point sheet at, against the map
+/// image itself (the same record).
+const HOME_POINT_SHEET_SHADE: Color = Color::srgb_u8(170, 170, 170);
 
 /// Where the faint character-name watermark sits, as a fraction of the window.
 const WATERMARK_ANCHOR: Vec2 = Vec2::new(0.43, 0.37);
@@ -79,6 +89,7 @@ impl Plugin for EventMapPreviewPlugin {
                 load_preview_map,
                 spawn_preview_when_first_shown,
                 draw_preview_map,
+                fade_preview,
             )
                 .chain()
                 .in_set(EventMapPreviewSet)
@@ -108,6 +119,8 @@ pub struct EventMapPreview {
     refusals: u32,
     watermark_name: String,
     data: Option<(PathBuf, Arc<PreviewData>)>,
+    /// Seconds since the event closed with the sheet shown.
+    fading: Option<f32>,
 }
 
 /// What the install says about markers and areas.
@@ -166,6 +179,12 @@ impl EventMapPreview {
         }
     }
 
+    /// The sheet's opacity: 1 until the closing fade.
+    pub fn opacity(&self) -> f32 {
+        self.fading
+            .map_or(1.0, |secs| (1.0 - secs / FADE_OUT_SECS).clamp(0.0, 1.0))
+    }
+
     /// The marker of the row under the dialog cursor.
     pub fn marker(&self) -> Option<EventMapMarker> {
         self.marker
@@ -204,10 +223,20 @@ struct ShownMap {
     /// The name drawn faintly over the sheet. Only the Survival Guide preview
     /// draws it.
     watermark: bool,
+    /// The sheet's brightness.
+    shade: Color,
 }
 
 #[derive(Component)]
 struct PreviewRoot;
+
+#[derive(Component)]
+struct PreviewBackdrop;
+
+/// The player's own bead on the sheet. The Map screen's marker system leaves
+/// it alone.
+#[derive(Component)]
+pub(crate) struct PreviewSelfMarker;
 
 #[derive(Component)]
 struct PreviewImage;
@@ -316,6 +345,7 @@ fn spawn_preview_when_first_shown(
             root.spawn((
                 layer(),
                 // The preview hides the scene, unlike the see-through Map screen.
+                PreviewBackdrop,
                 BackgroundColor(Color::BLACK),
             ));
             root.spawn((
@@ -372,6 +402,7 @@ fn spawn_preview_when_first_shown(
                     BorderColor::all(Color::WHITE),
                 ));
             }
+            crate::hud::map_screen::spawn_preview_self_marker(root);
             root.spawn((
                 PreviewWatermark,
                 Node {
@@ -419,6 +450,7 @@ fn tick_node(display: Display) -> Node {
 pub fn follow_dialog_cursor(
     mode: Res<InputMode>,
     scene: Res<SceneState>,
+    time: Res<Time>,
     mut preview: ResMut<EventMapPreview>,
 ) {
     let marker = match mode.dialog_cursor() {
@@ -431,6 +463,17 @@ pub fn follow_dialog_cursor(
         }),
         _ => None,
     };
+    let closed = mode.dialog_cursor().is_none() || scene.snapshot.dialog.is_none();
+    if marker.is_none() && closed && preview.shown.is_some() {
+        let secs = preview.fading.map_or(0.0, |secs| secs + time.delta_secs());
+        if secs < FADE_OUT_SECS {
+            preview.fading = Some(secs);
+            return;
+        }
+    }
+    if preview.fading.is_some() {
+        preview.fading = None;
+    }
     if preview.marker != marker {
         preview.marker = marker;
     }
@@ -509,11 +552,14 @@ fn load_preview_map(
     // the s2c 0x063 type 6 mask block, which reads as all clear until it
     // arrives. The bit index of a Home Point is its marker id.
     let masks = scene.snapshot.map_marker_masks.unwrap_or_default();
-    let others = if is_guide {
-        sheet_ticks(&data.markers, entry.zone, entry.sub_map, &masks)
-    } else {
-        Vec::new()
-    };
+    let mut others = sheet_ticks(&data.markers, entry.zone, entry.sub_map, &masks);
+    if !is_guide {
+        // A Home Point sheet draws its other crystals pale, like the hovered one.
+        others.retain(|tick| tick.at != focus);
+        for tick in others.iter_mut().filter(|tick| tick.color == TICK_BLUE) {
+            tick.color = theme::TEXT;
+        }
+    }
     preview.shown = Some(ShownMap {
         map,
         image,
@@ -522,6 +568,11 @@ fn load_preview_map(
         anchor: marker_anchor(marker.category),
         others,
         watermark: is_guide && !self_name.is_empty(),
+        shade: if is_guide {
+            Color::WHITE
+        } else {
+            HOME_POINT_SHEET_SHADE
+        },
         area: data
             .areas
             .get(usize::from(entry.zone))
@@ -567,6 +618,20 @@ fn preview_window(full: MinimapAabb, focus: Vec2, anchor: Vec2, aspect: f32) -> 
 
 fn draw_preview_map(
     preview: Res<EventMapPreview>,
+    scene: Res<SceneState>,
+    self_q: Query<&Transform, With<IsSelf>>,
+    mut self_marker_q: Query<
+        &mut Node,
+        (
+            With<PreviewSelfMarker>,
+            Without<PreviewMarker>,
+            Without<PreviewRoot>,
+            Without<PreviewImage>,
+            Without<PreviewCrystal>,
+            Without<PreviewTick>,
+            Without<PreviewWatermark>,
+        ),
+    >,
     mut root_q: Query<(&mut Node, &ComputedNode), With<PreviewRoot>>,
     mut image_q: Query<(&mut ImageNode, &mut Node), (With<PreviewImage>, Without<PreviewRoot>)>,
     mut label_q: Query<&mut Text, (With<PreviewLabel>, Without<PreviewWatermark>)>,
@@ -652,6 +717,15 @@ fn draw_preview_map(
             };
             node.display = display;
         }
+        // Only the zone the player stands in has a live position. No other
+        // player appears on the sheet.
+        let at = (scene.snapshot.zone_id == Some(shown.map.0))
+            .then(|| self_q.single().ok())
+            .flatten()
+            .map(|t| (t.translation.xz() - window.min) / span);
+        for mut node in &mut self_marker_q {
+            crate::hud::map_screen::set_overlay_marker(&mut node, at);
+        }
     }
     if let Ok(mut node) = marker_q.single_mut() {
         node.left = Val::Percent(shown.anchor.x * 100.0);
@@ -683,6 +757,65 @@ fn draw_preview_map(
         if label.0 != shown.label {
             label.0 = shown.label.to_string();
         }
+    }
+}
+
+type BackdropOnly = (
+    With<PreviewBackdrop>,
+    Without<PreviewCrystal>,
+    Without<PreviewTick>,
+);
+
+/// Applies the sheet's shade and the closing fade to every part of it.
+fn fade_preview(
+    preview: Res<EventMapPreview>,
+    mut backdrop_q: Query<&mut BackgroundColor, BackdropOnly>,
+    mut image_q: Query<&mut ImageNode, With<PreviewImage>>,
+    mut crystal_q: Query<
+        (&mut BackgroundColor, &mut BorderColor),
+        (With<PreviewCrystal>, Without<PreviewTick>),
+    >,
+    mut tick_q: Query<
+        (&PreviewTick, &mut BackgroundColor, &mut BorderColor),
+        (Without<PreviewCrystal>, Without<PreviewBackdrop>),
+    >,
+    mut label_q: Query<&mut TextColor, With<PreviewLabel>>,
+    mut watermark_q: Query<&mut TextColor, (With<PreviewWatermark>, Without<PreviewLabel>)>,
+) {
+    let Some(shown) = &preview.shown else {
+        return;
+    };
+    let alpha = preview.opacity();
+    let faded = |color: Color| color.with_alpha(color.alpha() * alpha);
+    for mut fill in &mut backdrop_q {
+        fill.set_if_neq(BackgroundColor(faded(Color::BLACK)));
+    }
+    for mut image in &mut image_q {
+        let want = faded(shown.shade);
+        if image.color != want {
+            image.color = want;
+        }
+    }
+    for (mut fill, mut rim) in &mut crystal_q {
+        let body = if shown.watermark {
+            TICK_BLUE
+        } else {
+            theme::TEXT
+        };
+        fill.set_if_neq(BackgroundColor(faded(body)));
+        rim.set_if_neq(BorderColor::all(faded(theme::FAINT)));
+    }
+    for (tick, mut fill, mut rim) in &mut tick_q {
+        if let Some(other) = shown.others.get(tick.0) {
+            fill.set_if_neq(BackgroundColor(faded(other.color)));
+            rim.set_if_neq(BorderColor::all(faded(Color::WHITE)));
+        }
+    }
+    for mut color in &mut label_q {
+        color.set_if_neq(TextColor(faded(theme::FAINT)));
+    }
+    for mut color in &mut watermark_q {
+        color.set_if_neq(TextColor(faded(theme::TEXT.with_alpha(0.16))));
     }
 }
 
@@ -812,6 +945,7 @@ mod tests {
     fn app_with_dialog(map_rows: Vec<Option<EventMapMarker>>, cursor: u32) -> App {
         let mut app = App::new();
         app.init_resource::<EventMapPreview>()
+            .init_resource::<Time>()
             .add_systems(Update, follow_dialog_cursor);
         let mut scene = SceneState::default();
         scene.snapshot.dialog = Some(kuluu_snapshot::DialogState {
@@ -850,5 +984,44 @@ mod tests {
         app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
         app.update();
         assert_eq!(app.world().resource::<EventMapPreview>().marker, None);
+    }
+
+    #[test]
+    fn a_shown_sheet_fades_out_when_the_event_closes() {
+        let marker = EventMapMarker { category: 0, id: 3 };
+        let mut app = app_with_dialog(vec![Some(marker)], 0);
+        app.update();
+        app.world_mut().resource_mut::<EventMapPreview>().shown = Some(ShownMap {
+            map: (230, 0),
+            image: Handle::default(),
+            full: MinimapAabb {
+                min: Vec2::ZERO,
+                max: Vec2::ONE,
+            },
+            focus: Vec2::ZERO,
+            anchor: MARKER_ANCHOR,
+            label: "",
+            area: None,
+            others: Vec::new(),
+            watermark: false,
+            shade: HOME_POINT_SHEET_SHADE,
+        });
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
+        let step = |app: &mut App, secs: f32| {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(secs));
+            app.update();
+        };
+        step(&mut app, 0.0);
+        step(&mut app, FADE_OUT_SECS / 2.0);
+        let preview = app.world().resource::<EventMapPreview>();
+        assert_eq!(preview.marker(), Some(marker));
+        assert!((preview.opacity() - 0.5).abs() < 1e-3);
+
+        step(&mut app, FADE_OUT_SECS);
+        let preview = app.world().resource::<EventMapPreview>();
+        assert_eq!(preview.marker(), None);
+        assert_eq!(preview.opacity(), 1.0);
     }
 }

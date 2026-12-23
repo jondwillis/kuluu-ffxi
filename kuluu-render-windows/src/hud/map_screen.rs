@@ -23,7 +23,9 @@ pub(crate) use route_chart::publish_map_route_chart;
 use route_chart::update_map_route_chart_layers;
 pub use route_chart::MapRouteChartSet;
 use self_marker::spawn_self_marker;
-pub(crate) use self_marker::{animate_map_self_marker, update_map_self_marker};
+pub(crate) use self_marker::{
+    animate_map_self_marker, spawn_preview_self_marker, update_map_self_marker,
+};
 pub use self_marker::{self_marker_blink, MapSelfFacing, MapSelfMarker, MapSelfPaint};
 
 use std::collections::HashMap;
@@ -1731,7 +1733,7 @@ pub(crate) fn update_map_widescan_dots(
     }
 }
 
-fn set_overlay_marker(node: &mut Mut<Node>, uv: Option<Vec2>) {
+pub(crate) fn set_overlay_marker(node: &mut Mut<Node>, uv: Option<Vec2>) {
     match uv {
         Some(uv) => {
             let (left, top) = (Val::Percent(uv.x * 100.0), Val::Percent(uv.y * 100.0));
