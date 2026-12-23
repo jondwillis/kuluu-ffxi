@@ -3755,6 +3755,33 @@ fn ready_stop_routine(ready: [u8; 4]) -> [u8; 4] {
     [b's', b't', ready[2], ready[3]]
 }
 
+/// Ends a cast routine: drops its pending stages, so none spawns a generator afterwards, and stops
+/// the generators it spawned. The charge routine the cast named runs as its own entry; the reference
+/// interrupt `spge` fades the glow that a Geomancer's `lc10` started.
+#[cfg(not(target_arch = "wasm32"))]
+fn end_cast_routine(
+    actor: Entity,
+    routine: [u8; 4],
+    q_children: &Query<&Children>,
+    q_render: &Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    sim: &mut crate::particle_sim::ParticleSimulator,
+    commands: &mut Commands,
+) {
+    let charge = q_children
+        .get(actor)
+        .ok()
+        .and_then(|children| children.iter().find_map(|c| q_render.get(c).ok()))
+        .and_then(|a| a.equipment_routine_of(ffxi_dat::datid::DatId::from_name(&routine)));
+    for name in [Some(routine), charge.map(|c| c.0)].into_iter().flatten() {
+        sim.stop_routine(actor, name);
+        commands
+            .entity(actor)
+            .entry::<ActiveSchedulers>()
+            .and_modify(move |mut scheds| scheds.remove_routine_named(&name));
+    }
+    commands.entity(actor).remove::<CastRoutine>();
+}
+
 // research/xim Actor.kt startCasting — a cast start runs the caster's full `ca<suffix>` model routine
 // (the `ner1` aura, its sounds, its sub-routines). Only the magic-start category and a skill
 // readying with its mob-skill finish are routed here: the melee `ati0` routine carries its own
@@ -3789,6 +3816,8 @@ pub fn dispatch_cast_routine_started(
     if new_count == 0 {
         return;
     }
+    // A quick cast starts and finishes in one batch, before the CastRoutine insert lands.
+    let mut started_now: HashMap<Entity, [u8; 4]> = HashMap::new();
     for ev in events.recent.iter().rev().take(new_count).rev() {
         let kuluu_snapshot::ViewerEvent::ActionStarted {
             actor_id,
@@ -3800,10 +3829,13 @@ pub fn dispatch_cast_routine_started(
         else {
             continue;
         };
-        use ffxi_proto::melee::{CATEGORY_MOB_SKILL_FINISH, CATEGORY_SKILL_START};
+        use ffxi_proto::melee::{
+            CATEGORY_MAGIC_FINISH, CATEGORY_MOB_SKILL_FINISH, CATEGORY_SKILL_START,
+        };
         let routed = matches!(
             action_kind,
             kuluu_render_actors::ffxi_actor_render::MAGIC_START_CATEGORY
+                | CATEGORY_MAGIC_FINISH
                 | CATEGORY_SKILL_START
                 | CATEGORY_MOB_SKILL_FINISH
         );
@@ -3813,6 +3845,22 @@ pub fn dispatch_cast_routine_started(
         let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
             continue;
         };
+        if action_kind == CATEGORY_MAGIC_FINISH {
+            let started = started_now
+                .remove(&actor_entity)
+                .or_else(|| q_cast.get(actor_entity).ok().map(|c| c.routine));
+            if let Some(cast) = started {
+                end_cast_routine(
+                    actor_entity,
+                    cast,
+                    &q_children,
+                    &q_render,
+                    &mut sim,
+                    &mut commands,
+                );
+            }
+            continue;
+        }
         if matches!(
             action_kind,
             CATEGORY_SKILL_START | CATEGORY_MOB_SKILL_FINISH
@@ -3861,22 +3909,19 @@ pub fn dispatch_cast_routine_started(
         // an interrupt on the same category (interrupts.cpp MagicInterrupt) and must tear the cast down.
         let magic = ffxi_vocab::magic::magic_start_routine(action_id);
         if magic.is_some_and(|m| m.interrupt) {
-            if let Ok(cast) = q_cast.get(actor_entity) {
-                sim.stop_routine(actor_entity, cast.routine);
-                // The charge routine the cast named runs as its own entry. The reference
-                // interrupt `spge` fades the glow that a Geomancer's `lc10` started.
-                let charge = q_children
-                    .get(actor_entity)
-                    .ok()
-                    .and_then(|children| children.iter().find_map(|c| q_render.get(c).ok()))
-                    .and_then(|actor| {
-                        actor.equipment_routine_of(ffxi_dat::datid::DatId::from_name(&cast.routine))
-                    });
-                if let Some(charge) = charge {
-                    sim.stop_routine(actor_entity, charge.0);
-                }
+            let cast = started_now
+                .remove(&actor_entity)
+                .or_else(|| q_cast.get(actor_entity).ok().map(|c| c.routine));
+            if let Some(cast) = cast {
+                end_cast_routine(
+                    actor_entity,
+                    cast,
+                    &q_children,
+                    &q_render,
+                    &mut sim,
+                    &mut commands,
+                );
             }
-            commands.entity(actor_entity).remove::<CastRoutine>();
             continue;
         }
         let routine = match magic {
@@ -3911,6 +3956,7 @@ pub fn dispatch_cast_routine_started(
             actor_entity,
             active.with_target(target_id.and_then(|id| tracked.by_id.get(&id).copied())),
         );
+        started_now.insert(actor_entity, name);
         commands
             .entity(actor_entity)
             .try_insert(CastRoutine {
@@ -5320,6 +5366,58 @@ mod tests {
         let (plain_id, exempt_id) = (running.routines[0].instance, running.routines[1].instance);
         assert!(!running.routine_relation_exempt(plain_id));
         assert!(running.routine_relation_exempt(exempt_id));
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn ending_a_cast_drops_its_pending_stages_and_keeps_other_routines() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut app = App::new();
+        app.init_resource::<crate::particle_sim::ParticleSimulator>();
+        let named = |name: [u8; 4]| {
+            ActiveScheduler::from_scheduler(&Scheduler {
+                name,
+                stages: Vec::new(),
+            })
+        };
+        let mut running = ActiveSchedulers::one(named(*b"cabk"));
+        running.push(named(*b"idl0"));
+        let actor = app
+            .world_mut()
+            .spawn((
+                running,
+                CastRoutine {
+                    routine: *b"cabk",
+                    posed: false,
+                },
+            ))
+            .id();
+
+        app.world_mut()
+            .run_system_once(
+                move |q_children: Query<&Children>,
+                      q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+                      mut sim: ResMut<crate::particle_sim::ParticleSimulator>,
+                      mut commands: Commands| {
+                    end_cast_routine(
+                        actor,
+                        *b"cabk",
+                        &q_children,
+                        &q_render,
+                        &mut sim,
+                        &mut commands,
+                    );
+                },
+            )
+            .expect("system runs");
+
+        let left = app.world().get::<ActiveSchedulers>(actor).expect("kept");
+        assert_eq!(
+            left.routines.iter().map(|r| r.name).collect::<Vec<_>>(),
+            vec![*b"idl0"]
+        );
+        assert!(app.world().get::<CastRoutine>(actor).is_none());
     }
 
     #[cfg(not(target_arch = "wasm32"))]

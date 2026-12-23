@@ -4,6 +4,16 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
+   "scenario": "Monster family bas (model 766) (group 220): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The prop is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
    "scenario": "Monster family san (model 767) (group 221): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -10557,11 +10567,10 @@
   {
    "family": "world-render",
    "scenario": "Temenos Furnace (model 2348) idle effects in Temenos",
-   "status": "different",
-   "reason_class": "undecided",
-   "reason": "Seen once: Kuluu drew a purple aura and dark floor plane at Vana 17:00 and the reference did not. Not reproduced on main or on the change at 17:00 or 7:30.",
+   "status": "matched",
+   "reason": "Reference and Kuluu pairs at Vana 7:30, 16:50 and 17:07 (2026-12-22, local server) show the same plain Furnace with no aura and no floor plane. The one aura came from an unfinished branch build and did not recur in nine later captures.",
    "bead": "kuluu-next-n7ll",
-   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json furnace_recheck; artifacts/implement-b978-w41/furnace_*.png",
+   "evidence": "artifacts/implement-b978/furnace/pairs.jpg | docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json furnace_recheck",
    "identity": "november"
   },
   {

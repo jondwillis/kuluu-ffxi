@@ -232,6 +232,27 @@ mod plugin_tests {
     }
 
     #[test]
+    fn menu_key_opens_nothing_while_the_rod_is_out() {
+        use ffxi_proto::decode::animation::{FISHING_FISH, FISHING_START, FISHING_STOP};
+        let (mut app, _rx) = app(true);
+        let key = app
+            .world()
+            .resource::<Bindings>()
+            .get(Action::OpenMenu)
+            .expect("menu key")
+            .key;
+        for status in [FISHING_START, FISHING_FISH, FISHING_STOP, 0] {
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .self_server_status = status;
+            press(&mut app, key);
+            let menu_open = matches!(app.world().resource::<InputMode>(), InputMode::Menu(_));
+            assert_eq!(menu_open, status == 0, "status {status}");
+        }
+    }
+
+    #[test]
     fn unclaimed_keys_keep_world_behavior_during_a_cast() {
         let (mut app, mut rx) = app(true);
         start_cast(&mut app);
