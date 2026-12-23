@@ -14,8 +14,8 @@
 //! furnishing. In the rooms the reference blocks in, a furnishing that is not
 //! raised carries a [`FurnitureCollisionBox`], which the walker treats as
 //! solid. Mannequins, statues and the other skeleton furnishings are not drawn
-//! yet. A guest
-//! sees the host's furniture, which the server sends in the guest's safes.
+//! yet. A guest sees the host's furniture, which the server sends in the
+//! guest's safes.
 //!
 //! [`SceneSnapshot::furnishings`]: kuluu_snapshot::SceneSnapshot::furnishings
 
