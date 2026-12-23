@@ -3671,17 +3671,13 @@ pub fn apply_cutscene_actor_cues(
     }
 }
 
-// The routine the caster's cast-start effects were flattened from, so an interrupt can stop the
-// generators it spawned. research/xim Actor.kt startCasting enqueues the whole model
-// routine, not just its Motion stage.
-// `posed` latches once the caster is observed in the looping cast pose. Cast routines with no
-// Motion stage (retail `caso`/`calg`/`cage`) never set it, so the heuristic teardown below must
-// not read "not posing" as "cast over" — for those the 0x2D stops and the interrupt signal are
-// the only correct ends.
+/// The routine the caster's cast-start effects were flattened from, held until the server's finish or
+/// interrupt stops the generators it spawned. The caster's pose does not end it: a caster who moves
+/// drops the pose at once, while the reference keeps the casting particles until the interrupt
+/// arrives (docs/cast-effect-interrupt-census-implement-b978-w65-20261223.json).
 #[derive(Component, Debug, Clone, Copy)]
 pub struct CastRoutine {
     pub routine: [u8; 4],
-    pub posed: bool,
 }
 
 /// The `ca??` FourCC a monster's readying (category 7) started, held until the finish or the next
@@ -3928,10 +3924,7 @@ pub fn dispatch_cast_routine_started(
         started_now.insert(actor_entity, name);
         commands
             .entity(actor_entity)
-            .try_insert(CastRoutine {
-                routine: name,
-                posed: false,
-            })
+            .try_insert(CastRoutine { routine: name })
             .try_insert(ActionTarget(
                 target_id.and_then(|id| tracked.by_id.get(&id).copied()),
             ));
@@ -4638,32 +4631,6 @@ pub fn stage_summary(active: &ActiveScheduler) -> String {
     }
 }
 
-// Belt-and-braces stop for the case retail's 0x2D StopParticle stages cannot reach: an
-// interrupted cast never runs the spell DAT's `main`. Only a cast that was OBSERVED posing and
-// then stopped counts as ended — see CastRoutine::posed.
-#[cfg(not(target_arch = "wasm32"))]
-pub fn stop_cast_effects_when_cast_ends(
-    mut q_cast: Query<(Entity, &mut CastRoutine, &Children)>,
-    q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
-    mut sim: ResMut<crate::particle_sim::ParticleSimulator>,
-    mut commands: Commands,
-) {
-    for (entity, mut cast, children) in &mut q_cast {
-        let Some(actor) = children.iter().find_map(|c| q_render.get(c).ok()) else {
-            continue;
-        };
-        if actor.cast_posing() {
-            cast.posed = true;
-            continue;
-        }
-        if !cast.posed {
-            continue;
-        }
-        sim.stop_routine(entity, cast.routine);
-        commands.entity(entity).remove::<CastRoutine>();
-    }
-}
-
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_stop_particle_stages(
     mut events: MessageReader<SchedulerStageEvent>,
@@ -5276,11 +5243,6 @@ impl Plugin for SchedulerRuntimePlugin {
                     .after(kuluu_render_actors::combat_stance::predict_entities_system)
                     .after(kuluu_render_actors::combat_stance::ground_remote_movers_system),
             );
-            app.add_systems(
-                Update,
-                stop_cast_effects_when_cast_ends
-                    .after(kuluu_render_actors::ffxi_actor_render::tick_live_ffxi_actors),
-            );
             app.add_systems(Last, trace_actor_yaw);
         }
     }
@@ -5348,13 +5310,7 @@ mod tests {
         running.push(named(*b"idl0"));
         let actor = app
             .world_mut()
-            .spawn((
-                running,
-                CastRoutine {
-                    routine: *b"cabk",
-                    posed: false,
-                },
-            ))
+            .spawn((running, CastRoutine { routine: *b"cabk" }))
             .id();
 
         app.world_mut()
@@ -5891,6 +5847,40 @@ mod tests {
                 first_value: Some(0),
                 first_resolution: None,
             });
+    }
+
+    #[test]
+    fn a_started_cast_keeps_its_effects_until_the_server_interrupt() {
+        let mut app = App::new();
+        app.init_resource::<kuluu_render_core::snapshot::EventLog>()
+            .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
+            .init_resource::<crate::particle_sim::ParticleSimulator>()
+            .init_resource::<kuluu_render_actors::ffxi_actor_render::SpellSuffixCache>()
+            .insert_resource(kuluu_render_actors::ffxi_actor_render::ActorDatRoot(None))
+            .add_systems(Update, dispatch_cast_routine_started);
+        let running = ActiveScheduler::from_scheduler(&Scheduler {
+            name: *b"cani",
+            stages: Vec::new(),
+        });
+        let actor = app
+            .world_mut()
+            .spawn((
+                ActiveSchedulers::one(running),
+                CastRoutine { routine: *b"cani" },
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
+            .by_id
+            .insert(ITEM_USER, actor);
+        let start = kuluu_render_actors::ffxi_actor_render::MAGIC_START_CATEGORY;
+        app.update();
+        assert!(app.world().entity(actor).contains::<CastRoutine>());
+        push_item_action(&mut app, start, u32::from_le_bytes(*b"spni"), 0);
+        app.update();
+        assert!(!app.world().entity(actor).contains::<CastRoutine>());
+        let left = app.world().get::<ActiveSchedulers>(actor).expect("kept");
+        assert!(left.routines.is_empty());
     }
 
     // A movement interruption delivers category 9 `spit` and no finish
