@@ -4130,14 +4130,17 @@ fn resolve_child_bindings(
     visited: &mut std::collections::HashSet<([u8; 4], [u8; 4])>,
 ) -> Vec<ChildFactory> {
     // (id, on_expiry): the sec2 per-particle bindings in authored order, then the sec4 expiry
-    // binding.
+    // bindings.
     let mut out = Vec::new();
-    for (id_opt, on_expiry, placement) in [
+    let per_particle = [
         (def.child_generator, false, ChildPlacement::Generator),
         (def.child_generator_2, false, ChildPlacement::Element),
         (def.child_generator_3, false, ChildPlacement::ElementInView),
-        (def.emit_child_id, true, ChildPlacement::Generator),
-    ] {
+    ];
+    let on_expiry = def
+        .emit_child_ids
+        .map(|id| (id, true, ChildPlacement::Generator));
+    for (id_opt, on_expiry, placement) in per_particle.into_iter().chain(on_expiry) {
         let Some(id) = id_opt else { continue };
         // research/xim ParticleInitializers.kt ChildGeneratorSetup — the 0x44 family stays in
         // the parent's tier.
@@ -6943,7 +6946,7 @@ mod tests {
             point_spawn: None,
             child_generator_2: None,
             child_generator_3: None,
-            emit_child_id: None,
+            emit_child_ids: [None; ffxi_dat::particle_gen::MAX_EXPIRY_CHILDREN],
             child_emit_basic: false,
             child_emit_full: false,
             child_emit_billboard: false,

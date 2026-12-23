@@ -828,6 +828,7 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
 
         MenuKind::ItemAction { .. } => &[],
         MenuKind::ItemDropConfirm { .. } => DROP_CONFIRM_ENTRIES,
+        MenuKind::ItemRetrieve { .. } => &[],
         MenuKind::KeyItemExamine { .. } => DROP_CONFIRM_ENTRIES,
         MenuKind::SessionExitConfirm { .. } => DROP_CONFIRM_ENTRIES,
         // Rendered from `key_item_detail_lines`; the pane has no cursor rows.
@@ -895,7 +896,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::Magic => "Magic",
         MenuKind::BlueSpells => "Blue Magic",
         MenuKind::Abilities => "Abilities",
-        MenuKind::Items => "Items",
+        MenuKind::Items | MenuKind::ItemRetrieve { .. } => "Items",
         MenuKind::KeyItemCategories | MenuKind::KeyItems { .. } => "Key Items",
         MenuKind::UsableItems => "Items",
         MenuKind::TreasurePool | MenuKind::TreasureAction { .. } => TREASURE_POOL_TITLE,
@@ -974,6 +975,7 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
             | MenuKind::EquipSlot(_)
             | MenuKind::EquipInventory
             | MenuKind::Items
+            | MenuKind::ItemRetrieve { .. }
             | MenuKind::UsableItems
             | MenuKind::TreasurePool
             | MenuKind::Map

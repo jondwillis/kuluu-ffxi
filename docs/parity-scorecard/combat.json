@@ -2315,11 +2315,10 @@
   {
    "family": "combat",
    "scenario": "Engaged battle menu row chrome",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: paired with Kuluu 9783a022d (main35). The reference draws choice bars and solid submenu triangles; Kuluu draws flat text rows and a small \">\".",
+   "status": "matched",
+   "reason": "2026-12-22 implement-b978-w41: Kuluu branch implement-b978-w41 (baseline, game 30261102_0) against the stored reference 4cb22de frame. Same seven rows as choice bars, orange focused bar, solid triangles inside Magic and Disengage.",
    "bead": "kuluu-next-rdqp",
-   "evidence": "artifacts/implement-b978-w40/recheck34/engage-menu.png",
+   "evidence": "artifacts/implement-b978-w41/menus37/engaged-menu.jpg; reference artifacts/implement-b978-w40/recheck34/engage-menu.png",
    "identity": "november"
   }
  ]

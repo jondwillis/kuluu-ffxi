@@ -52,6 +52,7 @@ impl Plugin for TargetPanelPlugin {
                 Update,
                 (
                     update_target_panel_system,
+                    fit_target_name_system.after(update_target_panel_system),
                     // The party frame loads its art from the same atlas first.
                     (update_target_marker_system, update_target_lock_art_system)
                         .after(crate::hud::party_frame::update_party_frame_system),
@@ -807,8 +808,54 @@ pub fn update_target_panel_system(
     gauge.apply(!hidden, pct);
 }
 
+const HEADER_FONT_PX: f32 = 11.0;
+/// Below this size a name is hard to read, so a longer one wraps instead.
+const HEADER_MIN_FONT_PX: f32 = 6.5;
+/// Advance of the bundled monospaced face, in ems.
+const HEADER_ADVANCE_EM: f32 = 0.602;
+const HEADER_LETTER_SPACING_PX: f32 = 0.4;
+/// Width the name has inside the panel: the column, less the border, the side
+/// padding and the continuation indent.
+const HEADER_TEXT_WIDTH_PX: f32 = style::space::PANEL_WIDTH.pt() - 2.0 - 8.0 - 4.0;
+
+/// The size that keeps the longest line of `header` on one line. The
+/// reference fits its names on one line with a narrower face.
+fn header_font_size(header: &str) -> f32 {
+    let chars = header
+        .lines()
+        .map(|line| line.chars().filter(|&c| c != '\u{200B}').count())
+        .max()
+        .unwrap_or(0);
+    if chars == 0 {
+        return HEADER_FONT_PX;
+    }
+    let fit = (HEADER_TEXT_WIDTH_PX / chars as f32 - HEADER_LETTER_SPACING_PX) / HEADER_ADVANCE_EM;
+    fit.clamp(HEADER_MIN_FONT_PX, HEADER_FONT_PX)
+}
+
+/// Resizes the name and its outline copies when the name changes.
+fn fit_target_name_system(
+    headers: Query<(&Text, &ChildOf), (Changed<Text>, With<TargetHeader>)>,
+    children: Query<&Children>,
+    mut fonts: Query<&mut TextFont>,
+) {
+    for (text, parent) in &headers {
+        let size = FontSize::from(header_font_size(text));
+        let Ok(layers) = children.get(parent.parent()) else {
+            continue;
+        };
+        for layer in layers.iter() {
+            if let Ok(mut font) = fonts.get_mut(layer) {
+                if font.font_size != size {
+                    font.font_size = size;
+                }
+            }
+        }
+    }
+}
+
 /// The header is the name, as on the reference, with the master's name in
-/// parentheses on a second line for a pet or charmed monster.
+/// parentheses on a second line for a pet, Trust or charmed monster.
 fn format_header(ent: &WireEntity, master: Option<&str>) -> String {
     let raw = ent.name.as_deref().unwrap_or("?");
     let name = if ent.is_door() {
@@ -853,7 +900,8 @@ fn master_name<'a>(snap: &'a kuluu_snapshot::SceneSnapshot, ent: &WireEntity) ->
     if snap.self_pet_targid == Some(ent.act_index) {
         return snap.char_name.as_deref();
     }
-    if ent.kind != EntityKind::Pet {
+    // A Trust with a player-race look classifies as an NPC.
+    if !matches!(ent.kind, EntityKind::Pet | EntityKind::Npc) {
         return None;
     }
     let master = snap
@@ -876,6 +924,17 @@ mod header_tests {
         assert_eq!(door_name_lines("Door: Back to Town"), "Door:\nBack to Town");
         assert_eq!(door_name_lines("Door:Mage Guild"), "Door:\nMage Guild");
         assert_eq!(door_name_lines("Door"), "Door");
+    }
+
+    #[test]
+    fn a_long_name_shrinks_to_one_line_and_a_short_one_keeps_its_size() {
+        assert_eq!(header_font_size("Mandy"), HEADER_FONT_PX);
+        for name in ["A.M.A.N. Liaison", "Speleological Handbook"] {
+            let size = header_font_size(name);
+            let width = name.len() as f32 * (size * HEADER_ADVANCE_EM + HEADER_LETTER_SPACING_PX);
+            assert!(width <= HEADER_TEXT_WIDTH_PX + 0.01, "{name}: {width}");
+        }
+        assert_eq!(header_font_size(&"a".repeat(60)), HEADER_MIN_FONT_PX);
     }
 
     #[test]
@@ -1578,6 +1637,10 @@ mod tests {
         hare.kind = EntityKind::Mob;
         assert_eq!(master_name(&snap, &hare), None);
         hare.kind = EntityKind::Pet;
+        let mut trust = ent("Shantotto", EntityKind::Npc, Some(100), 0.0);
+        trust.act_index = 0x0111;
+        assert_eq!(master_name(&snap, &trust), Some("Surveyref"));
+
         snap.entity_masters.clear();
         snap.char_name = Some("Shadenative".into());
         snap.self_pet_targid = Some(0x0111);

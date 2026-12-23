@@ -308,15 +308,11 @@
   {
    "family": "items",
    "scenario": "Items: Recycle Bin view of dropped items",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.73",
-   "evidence": "artifacts/implement-b978-w38/quick/recycle-bin-open.png; artifacts/implement-b978-w40/recheck34/rb.png",
+   "evidence": "artifacts/implement-b978-w41/menus37/bin-title.jpg; reference artifacts/implement-b978-w40/recheck34/rb.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-22 implement-b978-w38, Kuluu 4c9df2602 (main37), against the stored reference observation (4cb22de baseline, game 30261102_0): the bin now opens, stays open and lists the dropped items (kuluu-next-tw93); Kuluu still shows the Options box beside the two lists, which the reference hides.",
-   "needs": [
-    "kuluu-next-tw93"
-   ]
+   "reason": "2026-12-22 implement-b978-w41: Kuluu branch implement-b978-w41 (baseline, game 30261102_0) against the stored reference 4cb22de frame. Title Recycling Bin with 1/10, both lists, the card directly below them and no Options box."
   },
   {
    "family": "items",
@@ -422,13 +418,10 @@
    "scenario": "Recycle Bin: retrieve part of a stacked item with the quantity selector",
    "status": "different",
    "bead": "kuluu-next-zdd.88",
-   "evidence": "artifacts/implement-b978-w40/recheck34/rb.png; earlier: docs/solo-items-commands-paired-observations-20261128.json case l-q-drop-recycle",
+   "evidence": "artifacts/implement-b978-w41/menus37/bin-qty.jpg, artifacts/implement-b978-w41/menus37/bin-took5.jpg; docs/solo-items-commands-paired-observations-20261128.json case l-q-drop-recycle",
    "identity": "november",
-   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: Kuluu ac5c7a4f1 (main30) cannot open the bin (kuluu-next-tw93), and the source has no quantity selector for a bin row (confirm opens the item submenu).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-tw93"
-   ]
+   "reason": "2026-12-22 implement-b978-w41: Enter on a stacked bin row now opens the count selector; 5 retrieved, 7 left, no log line, as the recorded reference behaviour. Not compared: selector placement and help line (the reference frames are on the unmounted Kuluu volume).",
+   "reason_class": "needs-fix"
   },
   {
    "family": "items",

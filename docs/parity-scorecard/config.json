@@ -680,12 +680,11 @@
   {
    "family": "config",
    "scenario": "Config > Misc. 2 Compact previews, Key Assignment windows and active key map effects",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.9",
-   "evidence": "docs/config-client-local-paired-observations-20261130.json cases compact-previews-key-assignment and compact-keyboard-keys",
+   "evidence": "artifacts/implement-b978-w39/compact/compact1.txt, artifacts/implement-b978-w39/compact/compact2.txt (Kuluu ac2e7eb35, live); reference half docs/config-page-observations.md 'Compact keyboard key table' and docs/config-client-local-paired-observations-20261130.json case compact-keyboard-keys",
    "identity": "november",
-   "reason": "Compact 1 preview, no Compact 2 preview, Movement and Commands windows match; the active compact key map lacks Numpad movement and Numpad 5.",
-   "reason_class": "needs-fix"
+   "reason": "Previews and Key Assignment windows matched; the active compact key map now moves with Numpad 8/4/2/6 and toggles first person with Numpad 5."
   },
   {
    "family": "config",

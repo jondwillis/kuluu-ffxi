@@ -34,6 +34,16 @@ pub struct EngagedCommandMemory {
     pub command: Option<WorldCommand>,
 }
 
+/// The inventory row and scroll position the Items list reopens on. The
+/// reference reopens on the last row used
+/// (artifacts/implement-b978-w40/recheck34). A new character starts on row 1.
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ItemsRowMemory {
+    pub row: usize,
+    pub start: usize,
+    owner: Option<u32>,
+}
+
 #[derive(Default)]
 struct EngagedWatch {
     open: bool,
@@ -107,6 +117,7 @@ impl Plugin for CommandsRowMemoryPlugin {
             .init_resource::<MagicCategoryRowMemory>()
             .init_resource::<ConfigCategoryRowMemory>()
             .init_resource::<SynthesisRowMemory>()
+            .init_resource::<ItemsRowMemory>()
             .add_systems(
                 Update,
                 (
@@ -116,6 +127,7 @@ impl Plugin for CommandsRowMemoryPlugin {
                     remember_magic_category_row,
                     remember_config_category_row,
                     remember_synthesis_rows,
+                    remember_items_row,
                 )
                     .after(handle_input_system)
                     .after(super::text_input_system)
@@ -226,6 +238,50 @@ fn remember_synthesis_rows(
         crystal_open,
         |kind| kind == SynthesisPage::Crystals.kind(),
     );
+}
+
+/// Reopens the Items list of the inventory where it was left.
+fn remember_items_row(
+    mut mode: ResMut<InputMode>,
+    scene: Res<SceneState>,
+    bag: Option<Res<kuluu_render::hud::item_screen::ItemScreenContainer>>,
+    viewport: Option<ResMut<kuluu_render::hud::item_screen::ItemListViewport>>,
+    mut memory: ResMut<ItemsRowMemory>,
+    mut was_open: Local<bool>,
+) {
+    let (Some(bag), Some(mut viewport)) = (bag, viewport) else {
+        return;
+    };
+    let owner = scene.snapshot.self_char_id;
+    if memory.owner != owner {
+        *memory = ItemsRowMemory {
+            owner,
+            ..Default::default()
+        };
+    }
+    // A target step keeps the list underneath and returns to it.
+    if matches!(&*mode, InputMode::SubTarget(_)) {
+        return;
+    }
+    let level = match &mut *mode {
+        InputMode::Menu(stack) => stack
+            .levels
+            .iter_mut()
+            .find(|level| level.kind == MenuKind::Items),
+        _ => None,
+    };
+    let Some(level) = level else {
+        *was_open = false;
+        return;
+    };
+    let inventory = bag.0 == ffxi_proto::map::container::LOC_INVENTORY;
+    if !std::mem::replace(&mut *was_open, true) && inventory && level.cursor == 0 {
+        level.cursor = memory.row;
+        viewport.0.start = memory.start;
+    }
+    if inventory {
+        (memory.row, memory.start) = (level.cursor, viewport.0.start);
+    }
 }
 
 /// Restores `row` into the first open level `is_list` accepts when that
@@ -681,5 +737,38 @@ mod tests {
         app.update();
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
+    }
+
+    #[test]
+    fn the_items_list_reopens_on_its_last_row_and_scroll() {
+        use kuluu_render::hud::item_screen::{ItemListViewport, ItemScreenContainer};
+        let mut app = App::new();
+        app.init_resource::<ItemsRowMemory>()
+            .init_resource::<ItemScreenContainer>()
+            .init_resource::<ItemListViewport>()
+            .insert_resource(InputMode::World)
+            .insert_resource(SceneState::default())
+            .add_systems(Update, remember_items_row);
+        let open = |app: &mut App| {
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::Items);
+            *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+            app.update();
+        };
+        open(&mut app);
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.levels.last_mut().unwrap().cursor = 14;
+        }
+        app.world_mut().resource_mut::<ItemListViewport>().0.start = 5;
+        app.update();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.world_mut().resource_mut::<ItemListViewport>().0.start = 0;
+        app.update();
+        open(&mut app);
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            unreachable!()
+        };
+        assert_eq!(stack.levels.last().unwrap().cursor, 14);
+        assert_eq!(app.world().resource::<ItemListViewport>().start, 5);
     }
 }

@@ -313,7 +313,7 @@ Abilities, because the reference opened the same window for all three. S, P,
 T, L, R, U, X and Q open the chat line with the observed prefix. H, V, F and Y add
 heal, first person, the log window and the nearest NPC target. R prefills the
 sender of the newest incoming Tell. Compact A and D run camera-relative without turning
-the camera. Kuluu still lacks the reference Numpad movement at compact size.
+the camera. Numpad 8/4/2/6 move and Numpad 5 toggles first person at both compact sizes.
 - Entries 146 and 154 hold the same text, as do 152 and 278.
 
 ### Misc. 3
