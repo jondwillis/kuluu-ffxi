@@ -11,9 +11,10 @@
 //! [`ffxi_dat::furnishing::FurnishingRecord::placed_pose`] and the model from
 //! [`ffxi_dat::vehicle::static_model_file_id`], the reference's furniture
 //! model map. The model file's auto-run generators run on the drawn
-//! furnishing. A furnishing that is not raised carries a
-//! [`FurnitureCollisionBox`], which the walker treats as solid. Mannequins and
-//! the other special builders are not drawn yet, and a guest sees no furniture.
+//! furnishing. In the rooms the reference blocks in, a furnishing that is not
+//! raised carries a [`FurnitureCollisionBox`], which the walker treats as
+//! solid. Mannequins, statues and the other skeleton furnishings are not drawn
+//! yet, and a guest sees no furniture.
 //!
 //! [`SceneSnapshot::furnishings`]: kuluu_snapshot::SceneSnapshot::furnishings
 
@@ -21,7 +22,9 @@ use std::sync::Arc;
 
 use bevy::prelude::*;
 use bevy::tasks::{futures_lite::future, AsyncComputeTaskPool, Task};
-use ffxi_dat::furnishing::{FurnishingCell, FurnishingTable, FURNISHING_DATA_FILE_ID};
+use ffxi_dat::furnishing::{
+    room_blocks_movement, FurnishingCell, FurnishingTable, FURNISHING_DATA_FILE_ID,
+};
 use ffxi_dat::vehicle::static_model_file_id;
 use kuluu_snapshot::{FurnishingPlacement, SceneSnapshot};
 
@@ -224,6 +227,7 @@ fn placed_furnishing(
     let transform = crate::transport::native_model_transform(Vec3::from_array(position), yaw);
     let solid = record
         .collision_box(position[1])
+        .filter(|_| room_blocks_movement(room_model, placement.floor))
         .map(|(min, max)| FurnitureCollisionBox {
             min: Vec3::from_array(min),
             max: Vec3::from_array(max),
@@ -517,7 +521,12 @@ mod tests {
 
     #[test]
     fn a_drawn_floor_furnishing_is_solid_until_it_leaves() {
-        let mut app = app(snapshot(vec![bed()], Some(0)));
+        let mut home = snapshot(vec![bed()], Some(0));
+        home.myroom = home.myroom.map(|room| MyRoom {
+            model: 0x0121,
+            ..room
+        });
+        let mut app = app(home);
         app.update();
         let boxes = |app: &mut App| {
             let mut query = app.world_mut().query::<&FurnitureCollisionBox>();
