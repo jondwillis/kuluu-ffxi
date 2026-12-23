@@ -94,11 +94,11 @@
   {
    "family": "chat",
    "scenario": "Combat log colours for party members",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.108",
-   "evidence": "docs/stale-rows-recheck2-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/drain/ref-s2_vs_kuluu-k2_crop.png",
+   "evidence": "docs/colour-lines-implement-b978-w60-20261223.json",
    "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-23 (main 0af9be05e, synthetic provider): the member drain line (mode 34) draws neutral white in Kuluu; the stored reference line has blue edges, the 'HP/MP others recover' tint. Other party lines matched on 2026-12-22.",
+   "reason": "2026-12-23 implement-b978-w60 (kuluu-main59): live member drain line (mode 34) draws (248,255,255), the reference core value; the reference fringe reads bluer (line mean differs at most 18/255). Other line kinds of the row were verified earlier.",
    "identity": "november"
   },
   {

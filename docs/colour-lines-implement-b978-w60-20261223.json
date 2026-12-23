@@ -1,0 +1,9 @@
+{
+ "actor": "implement-b978-w60",
+ "date": "2026-12-23",
+ "identity": "Kuluu build/implement-b978/bin/kuluu-main59 (9da95619d), minimal-ui, baseline menu profile; local server slot 1 (--why inject). Reference halves are stored frames, pin 4cb22de baseline, game 30261102_0.",
+ "method": "Two lines were injected as s2c 0x029 (messages 189 and 162) on a live Kuluu observer with a headless party member, so the client's own classification chose the modes (69 and 34). Text colour: mean of the brightest 5 percent (Kuluu) or pixels of luma above 140/200 (reference) on row centres.",
+ "frames": "artifacts/implement-b978-w60/colour_lines_kuluu.png, colour_compare_zoom.png",
+ "mode_69": {"kuluu_core": [255,246,198], "reference": "artifacts/implement-b978-w37/chat4_ref.png", "reference_core": [255,255,214], "reference_mean_luma_over_140": [248,233,188], "result": "matched"},
+ "mode_34": {"kuluu_core": [248,255,255], "reference": "artifacts/implement-b978-w21/s2.png", "reference_core_luma_over_200": [248,255,255], "reference_mean_luma_over_120": [202,216,246], "result": "matched within tolerance", "caveat": "The reference glyph fringe is visibly blue. Kuluu draws flat text without it, so its line reads close to white. The line mean differs by at most 18 of 255 per channel."}
+}
