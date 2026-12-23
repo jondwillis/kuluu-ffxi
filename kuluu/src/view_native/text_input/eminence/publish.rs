@@ -241,7 +241,7 @@ pub(super) fn publish_detail(
         let detail = VanaboutDetail {
             title: objective.name.clone(),
             description: objective.description.clone(),
-            count: status.count(),
+            count: status.count(objective.required),
             required: objective.required,
             rewards: rewards_text(objective),
             repeatable: objective.repeatable,

@@ -292,8 +292,9 @@ pub use self_chat::*;
 //       SoundEffectLimit (0xD9). ActorFieldChange::Rotation and ResetRotation (0xD8).
 // v201: CharFlags.level_sync and PartyMember.is_level_sync - Level Sync marker and designee.
 // v202: ViewerEvent::MapViewSet - the event's map window view (script 0xB4 case 0x14).
-// v203: FurnishingPlacement.mannequin - the look and pose of a mannequin.
-pub const PROTOCOL_VERSION: u32 = 203;
+// v206: FishRankingRow.fish_rank - the rank title of a Fish Ranking row.
+// v207: FurnishingPlacement.mannequin - the look and pose of a mannequin.
+pub const PROTOCOL_VERSION: u32 = 207;
 
 /// One view change of an event's map window: the offset of the view centre from
 /// the sheet centre in thousandths of a unit of a 512-unit window, the zoom in
@@ -4391,8 +4392,10 @@ pub struct DeliveryBoxState {
 /// One row of the Fish Ranking list window.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FishRankingRow {
-    /// The entry's contest rank, or its row position when the server sends 0.
+    /// The entry's contest rank. A row of rank 0 is not drawn.
     pub rank: u32,
+    /// The 0-based fishing rank; the row draws its rank title.
+    pub fish_rank: u8,
     pub name: String,
     pub score: u32,
 }
@@ -6280,7 +6283,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 203;
+        const VERSION: u32 = 207;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

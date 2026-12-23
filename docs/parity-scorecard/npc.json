@@ -2377,9 +2377,9 @@
    "scenario": "Chenon Fish Ranking: ranking board list in the PRESENTING stage (synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-yxn4.50",
-   "evidence": "docs/fish-ranking-window-observations-implement-1462-w83-20261223.json; artifacts/implement-1462-w83/chenon_board_ref.png, chenon_board_fixed_kuluu.png",
+   "evidence": "docs/fish-ranking-row-layout-observations-implement-1462-w87-20261223.json; artifacts/implement-1462-w87/r5_stock_ref.png, artifacts/implement-1462-w87/r9_synth_ref.png, artifacts/implement-1462-w87/r11_synth2_ref.png, artifacts/implement-1462-w87/k4_board_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "The list now opens and Escape ends it as on the reference. Its rows differ: Kuluu shows unreadable names and large numbers, the reference shows number, title, name and bracketed columns. The row layout against the server packet is not established.",
+   "reason": "Same 0x04D offsets and columns as the reference; rank, name and score of stock LSB rows match. Stock LSB rows are shifted four bytes, so fish_rank reads 49: the reference draws 'Enhancing' there and Kuluu draws no title past rank 15. The reference also draws one row from bytes past the packet, which Kuluu omits.",
    "identity": "november"
   },
   {
@@ -4330,11 +4330,10 @@
   {
    "family": "npc",
    "scenario": "Chat log: continuation lines of a 'Name :' event line are indented",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference indents the wrapped or second lines of an NPC event line such as 'Chenon : ...'. Kuluu indents only attributed chat and log mode 142, so event lines continue flush left.",
+   "status": "matched",
+   "reason": "Checked 2026-12-23 on two dialogs (Chenon and Rolandienne) at several lengths: later lines of a 'Name : ' line start two cells right in both clients, after a break and after a wrap. Wrap words differ with the font, within tolerance.",
    "bead": "kuluu-next-yxn4.50",
-   "evidence": "docs/fish-ranking-window-observations-implement-1462-w83-20261223.json | Kuluu 6e470d44b; artifacts/implement-1462-w83/chenon_board_ref.png, chenon_history_kuluu.png",
+   "evidence": "docs/fish-ranking-row-layout-observations-implement-1462-w87-20261223.json; artifacts/implement-1462-w87/fs_end_ref.png, artifacts/implement-1462-w87/r16_what_ref.png, artifacts/implement-1462-w87/kf_mid_kuluu.png, artifacts/implement-1462-w87/kf_q2_kuluu.png",
    "identity": "november"
   },
   {
