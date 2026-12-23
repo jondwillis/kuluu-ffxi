@@ -8,8 +8,8 @@ Layout:
   docs/parity-scorecard/<family>.<n>.json  overflow part n >= 2, used when a family passes SPLIT_BYTES
 The row schema is unchanged. `load()` returns the old document shape: meta keys plus `rows`.
 Rows keep their order inside a family. Families load in file name order.
-`save()` writes `json.dumps(obj, indent=1, ensure_ascii=False) + "\\n"`, drops shards of vanished families,
-and leaves unchanged files untouched.
+`save()` writes `json.dumps(obj, indent=1, ensure_ascii=False) + "\\n"` and drops shards of vanished families.
+It does not rewrite a family whose rows are unchanged, even when its files are split or formatted differently.
 `python3 scripts/scorecard_store.py merge` resolves a conflicted Git merge of the shards row by row.
 `python3 scripts/scorecard_store.py set SCENARIO --status ... --evidence ...` scores one row by its exact scenario text.
 It refuses evidence that cites a path under build/ or inside a worktree. A cited artifacts/ path must be in the main
@@ -144,9 +144,18 @@ def save(doc, path=None, root=None, split_bytes=SPLIT_BYTES, keep_bytes=None):
     families = {}
     for row in doc['rows']:
         families.setdefault(row['family'], []).append(row)
-    wanted = {META_NAME: dumps({key: value for key, value in doc.items() if key != 'rows'})}
+    wanted = {}
+    meta = {key: value for key, value in doc.items() if key != 'rows'}
+    if _read_json(path / META_NAME) != meta:
+        wanted[META_NAME] = dumps(meta)
+    kept = {META_NAME}
     for family, rows in families.items():
-        parts = keep_parts(rows, _parts_on_disk(path, family), split_bytes, keep_bytes)
+        current = _parts_on_disk(path, family)
+        names = [shard_file(family, number) for number in range(1, len(current) + 1)]
+        if _holds(path, names, rows, keep_bytes):
+            kept.update(names)
+            continue
+        parts = keep_parts(rows, current, split_bytes, keep_bytes)
         for number, part in enumerate(parts or split_parts(rows, split_bytes), 1):
             wanted[shard_file(family, number)] = dumps({'rows': part})
     changed = []
@@ -156,10 +165,28 @@ def save(doc, path=None, root=None, split_bytes=SPLIT_BYTES, keep_bytes=None):
             target.write_text(text, encoding='utf-8')
             changed.append(name)
     for stale in path.glob('*.json'):
-        if stale.name not in wanted:
+        if stale.name not in wanted and stale.name not in kept:
             stale.unlink()
             changed.append(stale.name)
     return changed
+
+
+def _read_json(target):
+    """Return the parsed file, or None when it is absent or is not JSON."""
+    try:
+        return json.loads(target.read_text(encoding='utf-8'))
+    except (FileNotFoundError, ValueError):
+        return None
+
+
+def _holds(path, names, rows, keep_bytes):
+    """Report whether these part files already hold exactly these rows, each part within keep_bytes."""
+    parts = [_read_json(path / name) for name in names]
+    if not parts or None in parts:
+        return False
+    if any(sum(len(dumps(row).encode('utf-8')) for row in part['rows']) > keep_bytes for part in parts):
+        return False
+    return [row for part in parts for row in part['rows']] == rows
 
 
 def _parts_on_disk(path, family):
