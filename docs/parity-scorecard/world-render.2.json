@@ -10654,6 +10654,24 @@
    "bead": "kuluu-next-f2yc",
    "evidence": "docs/zone-immediate-generator-observations-20261222.json",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event end position after the Dangruf Wadi geyser events 11 and 12: own position and c2s 0x015",
+   "status": "matched",
+   "reason": "Both clients hold the start position and its c2s 0x015 for the whole event, then take the landing position: (-215.04, 95.81) after event 11 and (-64.19, 535.21) after event 12. Horizontal positions are equal. One c2s 0x015 in Kuluu carries a height 0.6 yalm above the landing for about 0.5 s.",
+   "bead": "kuluu-next-dwfc.5.55",
+   "evidence": "docs/event-player-end-position-implement-b978-w36-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Own position and c2s 0x015 during and after Southern San d'Oria event 2000, which draws the player elsewhere and returns it",
+   "status": "matched",
+   "reason": "Both clients draw the player at (90.80, -54.93), hold the own position and c2s 0x015 at the start, and draw the player at the start again after the event.",
+   "bead": "kuluu-next-ovky",
+   "evidence": "docs/event-player-end-position-implement-b978-w36-20261223.json",
+   "identity": "november"
   }
  ]
 }

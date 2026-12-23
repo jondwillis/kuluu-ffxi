@@ -156,13 +156,15 @@
         "method": "xi-trial, run-client.py --timing, key-drive world_input (published and drawn pose) and the c2s 0x015 trace",
         "dangruf_191_event_11": "own position holds (-213.10,2.94,93.30); after the end (-215.04,0.18,95.81)",
         "dangruf_191_event_12": "own position holds (-66.80,2.94,533.40); after the end (-64.19,0.08,535.21)",
-        "la_theine_102_event_205": "own position and c2s 0x015 hold (-559,0,680) while the model is drawn at (-179.16,8.90,252.83)",
+        "la_theine_102_event_205": "own position and c2s 0x015 hold (-559,0,680) while the model is drawn at (-179.16,8.90,252.83). The run stopped at a dialog, so the return after the end was not seen in Kuluu",
         "sandoria_230_event_2000": "model drawn at (90.80,-54.93), own position holds and returns to (89.04,-53.40)",
         "bastok_236_event_306": "model drawn at (-43.76,-57.66), returns to (-75,-6) as in docs/trial-goldens/startevent-bastok306-position-after-end.json",
         "jugner_104_event_31": "model drawn at (-156.29,474.70), returns to (-170.23,66.09)",
         "differences": [
             "The first c2s 0x015 after event 11 or 12 carries height -0.43. The next one, about 0.5 s later, carries the reference height.",
             "Event 11: the Kuluu camera eye rises to height -4.13. The reference eye stays at -0.39."
-        ]
+        ],
+        "qufim_126_event_1": "model drawn at (171.93,-22.58), returns to (-286.30,320.10), as the stored reference does",
+        "bastok_236_event_1": "own position holds (64.0,-239.0) for 349 s, then becomes (127.70,-12.86). The reference took 127.7,-12.9 at its end and kept it (kuluu-next-f6s0.67.5)"
     }
 }
