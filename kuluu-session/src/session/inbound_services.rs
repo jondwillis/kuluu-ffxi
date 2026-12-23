@@ -211,8 +211,11 @@ pub(super) async fn auction_packet(
     match decode::Auction::decode(sub.data) {
         Ok(a) => {
             let out = auction.on_packet(&a);
+            let now = std::time::Instant::now();
             for ev in out.events {
-                let _ = event_tx.send(ev);
+                if let Some(ev) = auction.hold_bid_result(ev, now) {
+                    let _ = event_tx.send(ev);
+                }
             }
             if out.send_work_check {
                 let payload = build_subpacket_auc_work_check(*sub_seq);

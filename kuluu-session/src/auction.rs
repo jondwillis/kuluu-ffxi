@@ -27,6 +27,13 @@ pub const AUCTION_BID_WORK_INDEX: i8 = 0;
 /// (kuluu-next-uiy); the same bound as delivery Take.
 pub const SELL_REPLY_TIMEOUT: Duration = Duration::from_secs(10);
 
+/// The reference prints a bid line this long after the s2c 0x04C result, and keeps
+/// "Placing bid ..." up until then; a zone change first prints no line. Measured in the
+/// pinned reference on a local LSB (kuluu-next-56mk.11): bought 3.19 to 3.26 s, refused
+/// 4.44 to 4.48 s.
+pub const BID_BOUGHT_HOLD: Duration = Duration::from_millis(3200);
+pub const BID_REFUSED_HOLD: Duration = Duration::from_millis(4400);
+
 /// GP_AUC_PARAM ItemStacks wire form for a single-vs-stack flag.
 pub fn stacks_wire(stack: bool) -> u32 {
     if stack {
@@ -85,6 +92,9 @@ pub enum SellRefusal {
 
 #[derive(Debug, Default)]
 pub struct AuctionFlow {
+    /// The bid result waiting out its hold. The flow dies with the zone's map
+    /// connection, which drops the line.
+    held_bid: Option<(Instant, AgentEvent)>,
     intent: Option<SellIntent>,
     sales_filled: [bool; AUCTION_SLOTS],
 }
@@ -158,6 +168,29 @@ impl AuctionFlow {
         intent.stage = SellStage::Listing { requested_at: now };
         let sell = intent.sell;
         Ok((sell, self.first_free_slot()))
+    }
+
+    /// Holds a bid result until its line is due; gives every other event back.
+    pub fn hold_bid_result(&mut self, event: AgentEvent, now: Instant) -> Option<AgentEvent> {
+        let AgentEvent::AuctionBidResult { ok, .. } = event else {
+            return Some(event);
+        };
+        let hold = if ok {
+            BID_BOUGHT_HOLD
+        } else {
+            BID_REFUSED_HOLD
+        };
+        self.held_bid = Some((now + hold, event));
+        None
+    }
+
+    /// The held bid result, once its hold is over.
+    pub fn release_bid_result(&mut self, now: Instant) -> Option<AgentEvent> {
+        let (due, _) = self.held_bid.as_ref()?;
+        if now < *due {
+            return None;
+        }
+        self.held_bid.take().map(|(_, event)| event)
     }
 
     // ProofOfPurchase ignores the c2s AucWorkIndex (validate only ranges it
@@ -322,6 +355,32 @@ mod tests {
         AuctionAskCommit, AuctionBid, AuctionSaleSlot, AUCTION_RESULT_STATUS_FEE,
         AUCTION_SALE_STAT_LISTED, AUCTION_WORK_INDEX_NONE,
     };
+
+    #[test]
+    fn a_bid_result_waits_out_its_hold() {
+        let mut flow = AuctionFlow::default();
+        let now = Instant::now();
+        for (ok, hold) in [(true, BID_BOUGHT_HOLD), (false, BID_REFUSED_HOLD)] {
+            let event = AgentEvent::AuctionBidResult {
+                ok,
+                item_no: 2952,
+                price: 100,
+                quantity: 1,
+                result: u8::from(ok),
+            };
+            assert!(flow.hold_bid_result(event.clone(), now).is_none());
+            assert!(flow
+                .release_bid_result(now + hold - Duration::from_millis(1))
+                .is_none());
+            assert!(matches!(
+                flow.release_bid_result(now + hold),
+                Some(AgentEvent::AuctionBidResult { .. })
+            ));
+            assert!(flow.release_bid_result(now + hold).is_none());
+        }
+        let other = AgentEvent::AuctionMenuOpened;
+        assert!(flow.hold_bid_result(other, now).is_some());
+    }
 
     fn push(command: AuctionCommand, work_index: i8, result: u8) -> Auction {
         Auction {
