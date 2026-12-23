@@ -1,0 +1,27 @@
+{
+ "bead": "kuluu-next-vxne.8.6",
+ "date": "2026-12-23",
+ "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+ "game": "30261102_0",
+ "reference_profile": "baseline (scripts/run-reference.py --reference-profile baseline), 15 FPS; no timing claims",
+ "character": "Surveyref (char 9), Southern San d'Oria, saved Keyboard Size Full at the start",
+ "inputs": "control `keys`; 1 s holds for movement and camera; position from control `state`",
+ "frames": "artifacts/implement-b978-w38/keyassign/",
+ "observed": {
+  "compact1": "Move Up rebound W to O: holding O moved the character 2.4 yalms from an open spot; W did not move it (also W at the start spot). Move Camera Up, unbound, assigned P: holding P pitched the camera (c1-p-before, c1-p-after).",
+  "full": "Same tables under Full: O, W and P changed neither position nor view (full-o-before, full-w-after, full-p-after).",
+  "commands_full": "Items rebound I to G: Ctrl+G and Alt+G opened Items (menu inventor); Ctrl+I opened nothing (full-ctrl-g, full-ctrl-i, full-alt-g).",
+  "compact2_prior": "docs/config-client-local-paired-observations-20261128.json case compact-preview-key-assignment: Move Up rebound to O moves under Compact 2 and W stops."
+ },
+ "not_observed": "Commands chords under Compact 1 and Compact 2 (the chord table is the same at every size); Movement rows other than Move Up and Move Camera Up.",
+ "restoration": "Default with Yes cleared both tables; Keyboard Size left at Full; position restored with !pos 150 -2 164 230.",
+ "kuluu_check": {
+  "build": "branch implement-b978-w38 (run-client default minimal-ui profile, KULUU_WINDOW_HIDDEN=1, key-drive)",
+  "character": "Surveynat",
+  "results": {
+   "compact2": "Move Up O moved 2.6 yalms, W did not; unbound Move Camera Up P pitched; I and K pitched",
+   "compact1": "O moved 2.4 yalms, W did not",
+   "full": "O, W, P changed nothing; Ctrl+G opened Items, Ctrl+I did not"
+  }
+ }
+}

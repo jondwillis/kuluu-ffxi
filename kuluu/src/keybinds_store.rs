@@ -2,8 +2,8 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
-use bevy::prelude::Resource;
-use kuluu_render::{Action, Bindings, KeyAssignments, KeyBind, Preset};
+use bevy::prelude::{App, DetectChanges, Local, Plugin, PreUpdate, Res, ResMut, Resource};
+use kuluu_render::{Action, Bindings, KeyAssignments, KeyBind, Preset, SceneState};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -35,12 +35,20 @@ impl PersistedKeybinds {
             .unwrap_or(&self.assignments)
     }
 
-    pub fn into_bindings(self) -> Bindings {
+    /// The preset, then the character's Key Assignment tables, then the
+    /// per-action overrides.
+    pub fn bindings_for(&self, char_id: Option<u32>) -> Bindings {
         let mut bindings = self.preset.bindings();
-        for (action, bind) in self.overrides {
+        self.assignments_for(char_id)
+            .apply(self.preset, &mut bindings);
+        for (&action, &bind) in &self.overrides {
             bindings.insert(action, bind);
         }
         bindings
+    }
+
+    pub fn into_bindings(self) -> Bindings {
+        self.bindings_for(None)
     }
 
     pub fn from_preset(preset: Preset) -> Self {
@@ -51,6 +59,33 @@ impl PersistedKeybinds {
             characters: BTreeMap::new(),
         }
     }
+}
+
+/// Keeps [`Bindings`] in step with the saved preset and the current
+/// character's Key Assignment tables.
+pub struct KeyAssignmentBindingsPlugin;
+
+impl Plugin for KeyAssignmentBindingsPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(PreUpdate, refresh_bindings);
+    }
+}
+
+fn refresh_bindings(
+    state: Option<Res<KeybindsStateRes>>,
+    scene: Option<Res<SceneState>>,
+    bindings: Option<ResMut<Bindings>>,
+    mut applied_to: Local<Option<u32>>,
+) {
+    let (Some(state), Some(mut bindings)) = (state, bindings) else {
+        return;
+    };
+    let char_id = scene.and_then(|scene| scene.snapshot.self_char_id);
+    if !state.is_changed() && *applied_to == char_id {
+        return;
+    }
+    *applied_to = char_id;
+    *bindings = state.persisted.bindings_for(char_id);
 }
 
 #[derive(Debug, Clone)]
@@ -263,6 +298,39 @@ mod tests {
             bindings.get(Action::RotateLeft),
             Some(KeyBind::new(KeyCode::KeyQ))
         );
+    }
+
+    #[test]
+    fn bindings_follow_the_saved_tables_of_the_character_in_play() {
+        use kuluu_render::AssignList;
+        let row = &AssignList::Movement.all_rows()[0];
+        let mut table = KeyAssignments::default();
+        assert!(table.press(AssignList::Movement, row, KeyCode::KeyO));
+        let mut persisted = PersistedKeybinds::from_preset(Preset::Compact2);
+        persisted.characters.insert(7, table);
+
+        let mut app = App::new();
+        app.add_plugins(KeyAssignmentBindingsPlugin)
+            .init_resource::<SceneState>()
+            .insert_resource(persisted.clone().into_bindings())
+            .insert_resource(KeybindsStateRes {
+                store: KeybindsStore::new(tmp_path()),
+                persisted,
+            });
+        let moves_on = |app: &App, key| {
+            app.world()
+                .resource::<Bindings>()
+                .matches_keycode(Action::MoveForward, key)
+        };
+        app.update();
+        assert!(moves_on(&app, KeyCode::KeyW));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(7);
+        app.update();
+        assert!(moves_on(&app, KeyCode::KeyO));
+        assert!(!moves_on(&app, KeyCode::KeyW));
     }
 
     #[test]
