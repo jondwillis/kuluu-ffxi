@@ -785,14 +785,14 @@ fn tint_from_tracks(
     star: bool,
 ) -> Vec4 {
     let mut tint = tracks.sample(day_fraction);
-    // The `ksta` track peaks at 1.34 and the reference multiplies the initial alpha by
-    // all of it (0x80 x 1.10 = 0x8C at 1:43), so a star's track is not clamped to 1.
-    let track = if star {
-        tint.w.max(0.0)
+    // The `ksta` track peaks at 1.34. The reference applies the weather weight to all of it
+    // and clamps the product, so a star holds full alpha while its share is above 1/1.34.
+    let share = if star {
+        (tint.w * weight).clamp(0.0, 1.0)
     } else {
-        tint.w.clamp(0.0, 1.0)
+        tint.w.clamp(0.0, 1.0) * weight
     };
-    tint.w = track * weight * tfactor_alpha;
+    tint.w = share * tfactor_alpha;
     tint
 }
 
@@ -974,7 +974,8 @@ mod tests {
     }
 
     /// The `ksta` track is the whole star fade: 0 through the day, 1.34 at midnight, and
-    /// the tint alpha is the generator's initial alpha times it.
+    /// the tint alpha is the generator's initial alpha times it, clamped after the weather
+    /// weight.
     #[test]
     fn real_dat_star_alpha_follows_the_ksta_track() {
         let Some(layers) = real_dat_star_layers() else {
@@ -983,8 +984,12 @@ mod tests {
         let sta1 = layers.iter().find(|l| l.name == *b"sta1").unwrap();
         let alpha = |day: f32| tint_from_tracks(&sta1.tracks, sta1.tfactor_alpha, day, 1.0, true).w;
         assert_eq!(alpha(0.5), 0.0);
-        // The track is not clamped to 1: the initial alpha scales its whole 1.34 peak.
-        assert!((alpha(0.0) - 0x80 as f32 / 255.0 * 1.34).abs() < 0.005);
+        let full = 0x80 as f32 / 255.0;
+        assert!((alpha(0.0) - full).abs() < 0.005);
+        // Midnight's 1.34 keeps full alpha down to a 0.75 weather share, and fades below it.
+        let weighted = |w: f32| tint_from_tracks(&sta1.tracks, sta1.tfactor_alpha, 0.0, w, true).w;
+        assert!((weighted(0.75) - full).abs() < 0.005);
+        assert!((weighted(0.5) - full * 0.67).abs() < 0.005);
         let mid = alpha(0.125);
         assert!(mid > 0.0 && mid < 0x80 as f32 / 255.0);
     }

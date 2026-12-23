@@ -10735,6 +10735,15 @@
    "bead": "kuluu-next-dwfc.23",
    "evidence": "docs/cast-effect-census-implement-b978-w60-20261223.json",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Actor face close-up, mirrored head halves (Southern San d'Oria !cs 955, Amaura model 144): no seam down the midline",
+   "status": "matched",
+   "reason": "Reference draws every skinned actor mesh with clamp addressing and shows no seam; Kuluu matches after actor textures clamp.",
+   "bead": "kuluu-next-fk50.171",
+   "evidence": "docs/actor-texture-clamp-and-weather-layers-implement-1462-w89-20261223.json; artifacts/implement-1462-w89/amaura-ref.png, amaura-kuluu-clamp.png",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,321 @@
+{
+ "title": "Actor texture clamp addressing, and the reference curves of each sky layer over a weather change",
+ "actor": "implement-1462-w89",
+ "date_utc": "2026-12-23",
+ "beads": [
+  "kuluu-next-fk50.171",
+  "kuluu-next-67jg"
+ ],
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, /Volumes/Kuluu/src/xi-ref-fog (1a0bd9a) with a temporary 'addr <ADDRESSU>/<ADDRESSV>' draw-log field (reverted after capture)",
+  "kuluu": "branch implement-1462-w89, dev build",
+  "servers": "fk50.171 on shared xi-trial; 67jg on private local slot 2 (--why weather, --from trial)",
+  "raw": "artifacts/implement-1462-w89/"
+ },
+ "actor_texture_addressing": {
+  "reference": "Every skinned actor draw of the !cs 955 frame has ADDRESSU/V = 3 (clamp); zone draws have 1 (wrap). 134 of 134 draws with a two-digit skinning vertex shader are 3/3.",
+  "cause": "Texture sampling. Model 144 head (hh_h, ef_h11_1 128x128) mirrors its midline vertices with u = 0; atlas column 127 is much brighter than column 0, and Kuluu's repeat sampler filtered it in. Bind-pose midline positions of the two halves agree to under 1e-6, so it is not a geometry gap.",
+  "rule": "Actor textures clamp on both axes.",
+  "other_faces": "Offline production-material renders, repeat against clamp (artifacts/implement-1462-w89/faces-repeat-top-clamp-bottom.png): Amaura shows the seam only with repeat; Hume NPC model 62, Mithra NPC model 233 and a Hume male player face show no visible seam either way.",
+  "paired": "Live Kuluu !cs 955 on shared xi-trial (amaura-kuluu-clamp.png) against amaura-ref.png: no seam in either. Kuluu's room behind her is lighter and her face a little darker; not measured."
+ },
+ "weather_change": {
+  "day": {
+   "zone": "La Theine (102), 16:30 Vana'diel, !setweather 1 -> 6",
+   "rows": [
+    {
+     "tag": "pre",
+     "ref_seconds_after_send": null,
+     "ref_fog_end": 396.0,
+     "ref_fog_color": "00695447",
+     "kuluu_fog_end": 396.0,
+     "flare_tf_alpha": 128,
+     "sun_glow_tf_alpha": 180,
+     "outgoing_cloud_tf_alpha": 68,
+     "incoming_cloud_tf_alpha": 0
+    },
+    {
+     "tag": "t02",
+     "ref_seconds_after_send": 3.6,
+     "ref_fog_end": 396.0,
+     "ref_fog_color": "00695446",
+     "kuluu_fog_end": 396.0,
+     "flare_tf_alpha": 128,
+     "sun_glow_tf_alpha": 180,
+     "outgoing_cloud_tf_alpha": 68,
+     "incoming_cloud_tf_alpha": 0
+    },
+    {
+     "tag": "t08",
+     "ref_seconds_after_send": 26.2,
+     "ref_fog_end": 290.468,
+     "ref_fog_color": "005b4e45",
+     "kuluu_fog_end": 285.9,
+     "flare_tf_alpha": 72,
+     "sun_glow_tf_alpha": 101,
+     "outgoing_cloud_tf_alpha": 38,
+     "incoming_cloud_tf_alpha": 26
+    },
+    {
+     "tag": "t15",
+     "ref_seconds_after_send": 34.4,
+     "ref_fog_end": 245.56,
+     "ref_fog_color": "00544b45",
+     "kuluu_fog_end": 239.5,
+     "flare_tf_alpha": 48,
+     "sun_glow_tf_alpha": 68,
+     "outgoing_cloud_tf_alpha": 25,
+     "incoming_cloud_tf_alpha": 37
+    },
+    {
+     "tag": "t22",
+     "ref_seconds_after_send": 55.1,
+     "ref_fog_end": 153.5,
+     "ref_fog_color": "00444444",
+     "kuluu_fog_end": 153.5,
+     "flare_tf_alpha": 0,
+     "sun_glow_tf_alpha": 0,
+     "outgoing_cloud_tf_alpha": 0,
+     "incoming_cloud_tf_alpha": 60
+    },
+    {
+     "tag": "t30",
+     "ref_seconds_after_send": 61.2,
+     "ref_fog_end": 153.5,
+     "ref_fog_color": "00444444",
+     "kuluu_fog_end": 153.5,
+     "flare_tf_alpha": 0,
+     "sun_glow_tf_alpha": 0,
+     "outgoing_cloud_tf_alpha": 0,
+     "incoming_cloud_tf_alpha": 60
+    },
+    {
+     "tag": "t40",
+     "ref_seconds_after_send": 67.3,
+     "ref_fog_end": 153.5,
+     "ref_fog_color": "00434343",
+     "kuluu_fog_end": 153.5,
+     "flare_tf_alpha": 0,
+     "sun_glow_tf_alpha": 0,
+     "outgoing_cloud_tf_alpha": 0,
+     "incoming_cloud_tf_alpha": 60
+    },
+    {
+     "tag": "t50",
+     "ref_seconds_after_send": 73.5,
+     "ref_fog_end": 153.5,
+     "ref_fog_color": "00434343",
+     "kuluu_fog_end": 153.5,
+     "flare_tf_alpha": 0,
+     "sun_glow_tf_alpha": 0,
+     "outgoing_cloud_tf_alpha": 0,
+     "incoming_cloud_tf_alpha": 60
+    },
+    {
+     "tag": "t62",
+     "ref_seconds_after_send": 79.7,
+     "ref_fog_end": 153.5,
+     "ref_fog_color": "00424242",
+     "kuluu_fog_end": 153.5,
+     "flare_tf_alpha": 0,
+     "sun_glow_tf_alpha": 0,
+     "outgoing_cloud_tf_alpha": 0,
+     "incoming_cloud_tf_alpha": 60
+    },
+    {
+     "tag": "t75",
+     "ref_seconds_after_send": 87.9,
+     "ref_fog_end": 153.5,
+     "ref_fog_color": "00424242",
+     "kuluu_fog_end": 153.5,
+     "flare_tf_alpha": 0,
+     "sun_glow_tf_alpha": 0,
+     "outgoing_cloud_tf_alpha": 0,
+     "incoming_cloud_tf_alpha": 60
+    }
+   ]
+  },
+  "night": {
+   "zone": "La Theine (102), 22:00 Vana'diel, !setweather 1 -> 6",
+   "rows": [
+    {
+     "tag": "pre",
+     "ref_seconds_after_send": null,
+     "ref_fog_end": 396.0,
+     "ref_fog_color": "0020202e",
+     "kuluu_fog_end": 396.0,
+     "star_sta1_tf_alpha": 128,
+     "star_star_tf_alpha": 128,
+     "sun_layer_tf_alpha": 180,
+     "outgoing_cloud_tf_alpha": 68,
+     "incoming_cloud_tf_alpha": 0
+    },
+    {
+     "tag": "t06",
+     "ref_seconds_after_send": 7.6,
+     "ref_fog_end": 368.47,
+     "ref_fog_color": "001f202c",
+     "kuluu_fog_end": 360.3,
+     "star_sta1_tf_alpha": 128,
+     "star_star_tf_alpha": 128,
+     "sun_layer_tf_alpha": 159,
+     "outgoing_cloud_tf_alpha": 60,
+     "incoming_cloud_tf_alpha": 6
+    },
+    {
+     "tag": "t14",
+     "ref_seconds_after_send": 15.7,
+     "ref_fog_end": 333.325,
+     "ref_fog_color": "001f1f2a",
+     "kuluu_fog_end": 323.7,
+     "star_sta1_tf_alpha": 115,
+     "star_star_tf_alpha": 115,
+     "sun_layer_tf_alpha": 133,
+     "outgoing_cloud_tf_alpha": 50,
+     "incoming_cloud_tf_alpha": 15
+    },
+    {
+     "tag": "t24",
+     "ref_seconds_after_send": 25.9,
+     "ref_fog_end": 289.394,
+     "ref_fog_color": "001f2028",
+     "kuluu_fog_end": 276.3,
+     "star_sta1_tf_alpha": 87,
+     "star_star_tf_alpha": 87,
+     "sun_layer_tf_alpha": 100,
+     "outgoing_cloud_tf_alpha": 38,
+     "incoming_cloud_tf_alpha": 26
+    },
+    {
+     "tag": "t34",
+     "ref_seconds_after_send": 36.2,
+     "ref_fog_end": 245.463,
+     "ref_fog_color": "001f1f25",
+     "kuluu_fog_end": 235.4,
+     "star_sta1_tf_alpha": 59,
+     "star_star_tf_alpha": 59,
+     "sun_layer_tf_alpha": 68,
+     "outgoing_cloud_tf_alpha": 25,
+     "incoming_cloud_tf_alpha": 37
+    },
+    {
+     "tag": "t44",
+     "ref_seconds_after_send": 44.3,
+     "ref_fog_end": 210.318,
+     "ref_fog_color": "00202024",
+     "kuluu_fog_end": 194.9,
+     "star_sta1_tf_alpha": 36,
+     "star_star_tf_alpha": 36,
+     "sun_layer_tf_alpha": 42,
+     "outgoing_cloud_tf_alpha": 15,
+     "incoming_cloud_tf_alpha": 45
+    },
+    {
+     "tag": "t75",
+     "ref_seconds_after_send": 77.0,
+     "ref_fog_end": 153.5,
+     "ref_fog_color": "00202020",
+     "kuluu_fog_end": 153.5,
+     "star_sta1_tf_alpha": 0,
+     "star_star_tf_alpha": 0,
+     "sun_layer_tf_alpha": 0,
+     "outgoing_cloud_tf_alpha": 0,
+     "incoming_cloud_tf_alpha": 60
+    }
+   ]
+  },
+  "night_settled_clear": {
+   "note": "Settled suny from 23:00 to 00:07",
+   "rows": [
+    {
+     "tag": "pre",
+     "ref_seconds_after_send": null,
+     "ref_fog_end": 324.597,
+     "ref_fog_color": "00191a1f",
+     "kuluu_fog_end": 396.0,
+     "star_sta1_tf_alpha": 116,
+     "star_star_tf_alpha": 116,
+     "sun_layer_tf_alpha": 127,
+     "outgoing_cloud_tf_alpha": 47,
+     "incoming_cloud_tf_alpha": 17
+    },
+    {
+     "tag": "t14",
+     "ref_seconds_after_send": 14.8,
+     "ref_fog_end": 396.0,
+     "ref_fog_color": "0014161e",
+     "kuluu_fog_end": 396.0,
+     "star_sta1_tf_alpha": 128,
+     "star_star_tf_alpha": 128,
+     "sun_layer_tf_alpha": 180,
+     "outgoing_cloud_tf_alpha": 68,
+     "incoming_cloud_tf_alpha": 0
+    },
+    {
+     "tag": "t26",
+     "ref_seconds_after_send": 27.0,
+     "ref_fog_end": 396.0,
+     "ref_fog_color": "0014161e",
+     "kuluu_fog_end": 396.0,
+     "star_sta1_tf_alpha": 128,
+     "star_star_tf_alpha": 128,
+     "sun_layer_tf_alpha": 180,
+     "outgoing_cloud_tf_alpha": 68,
+     "incoming_cloud_tf_alpha": 0
+    },
+    {
+     "tag": "t38",
+     "ref_seconds_after_send": 39.2,
+     "ref_fog_end": 396.0,
+     "ref_fog_color": "0013151d",
+     "kuluu_fog_end": 396.0,
+     "star_sta1_tf_alpha": 128,
+     "star_star_tf_alpha": 128,
+     "sun_layer_tf_alpha": 180,
+     "outgoing_cloud_tf_alpha": 68,
+     "incoming_cloud_tf_alpha": 0
+    },
+    {
+     "tag": "t50",
+     "ref_seconds_after_send": 51.4,
+     "ref_fog_end": 396.0,
+     "ref_fog_color": "0013141c",
+     "kuluu_fog_end": 396.0,
+     "star_sta1_tf_alpha": 128,
+     "star_star_tf_alpha": 128,
+     "sun_layer_tf_alpha": 180,
+     "outgoing_cloud_tf_alpha": 68,
+     "incoming_cloud_tf_alpha": 0
+    },
+    {
+     "tag": "t62",
+     "ref_seconds_after_send": 63.6,
+     "ref_fog_end": 396.0,
+     "ref_fog_color": "0012141b",
+     "kuluu_fog_end": 396.0,
+     "star_sta1_tf_alpha": 128,
+     "star_star_tf_alpha": 128,
+     "sun_layer_tf_alpha": 180,
+     "outgoing_cloud_tf_alpha": 68,
+     "incoming_cloud_tf_alpha": 0
+    },
+    {
+     "tag": "t80",
+     "ref_seconds_after_send": 82.0,
+     "ref_fog_end": 395.252,
+     "ref_fog_color": "0011131a",
+     "kuluu_fog_end": 395.3,
+     "star_sta1_tf_alpha": 128,
+     "star_star_tf_alpha": 128,
+     "sun_layer_tf_alpha": 180,
+     "outgoing_cloud_tf_alpha": 68,
+     "incoming_cloud_tf_alpha": 0
+    }
+   ]
+  },
+  "timing_note": "ref_seconds_after_send counts from just before the GM line was sent, so the packet arrived later. Compare layers against the fog end of the same frame. Kuluu fog_range was read 0.1 to 4 s after the reference draw log, so its end runs ahead by up to that much.",
+  "rule": "Fog range and colour, flare, sun glow and cloud TFACTOR alpha are each the settled value times the weather share that the fog end shows. Star alpha is min(0x80, ksta x 0x80 x share): with ksta 1.2 it stays 0x80 until the share falls below 0.83.",
+  "kuluu_before": "Measured live: Kuluu's fog end follows the reference curve within about 1 s by day and at night, and the rain to clear sky frames track it (artifacts back/). Flare, cloud and star weights come from the same WeatherTransition in code (850951ceb) and were not read back in Kuluu. The star alpha alone was unclamped: ksta x 0x80 x share, so 0x9A at 22:00 and 0xAB at midnight where the reference draws 0x80.",
+  "unchecked": "The star clamp has unit tests against the DAT ksta track and no live Kuluu frame. Kuluu showed rain streaks at 34 s and 44 s of the rain to clear change where the reference frames showed none."
+ }
+}
