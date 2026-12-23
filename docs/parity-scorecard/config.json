@@ -2498,11 +2498,10 @@
   {
    "family": "config",
    "scenario": "Battle log: the Time Bomb's Self-Destruct line names the move as the reference does",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.23",
-   "evidence": "docs/config-chat-filters-lv3-countdown-paired-observations-survey-67d9-p72-20261205.json (survey-67d9-p72; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, HEAD eda4089b, minimal-ui chat-keep-visible; chars Lobbyrone 26 (reference) / Lobbykone 28 (Kuluu), Waughroon Shrine battlefield '3, 2, 1...', local lock server slot 0 on JonathaMini8044)",
-   "reason_class": "needs-fix",
-   "reason": "Reference: 'The Time Bomb uses Self-Destruct.' (mode 28). Kuluu: 'The Time Bomb uses Self-destruct Bomb 321.' Kuluu names the move from the LSB mob_skills identifier; same cause as kuluu-next-0x8c.13.",
+   "evidence": "docs/config-chat-filters-lv3-countdown-paired-observations-survey-67d9-p72-20261205.json (stored reference half, self_destruct_after_last_line) | artifacts/implement-b978-w40/recheck39/timebomb-chat.json and timebomb.jpg (Kuluu built from 4c9df2602, local slot 1 server, Waughroon Shrine '3, 2, 1...')",
+   "reason": "2026-12-22 re-trial on 4c9df2602: after the countdown, Kuluu logs 'The Time Bomb uses Self-Destruct.' in chat mode 28, the same text and mode as the reference.",
    "identity": "november"
   },
   {
