@@ -633,21 +633,10 @@ impl Keepalive<'_> {
 
     /// Prints the step's Moogle lines, sends its request and shows its frame.
     async fn gardening_step(&mut self, step: crate::local_menu::GardeningStep) {
-        for text in step.lines {
-            let _ = self.event_tx.send(AgentEvent::ChatLine {
-                line: ChatLine {
-                    spans: Vec::new(),
-                    channel: ChatChannel::GameMessage {
-                        log_mode: Some(LAYOUT_LINE_LOG_MODE),
-                    },
-                    sender: String::new(),
-                    text: text.into(),
-                    server_ts: 0,
-                    relation: None,
-                    result: None,
-                    battle: None,
-                },
-            });
+        for line in step.lines {
+            if let Some(line) = self.ctx.sysmes_resolver.moogle_line(line) {
+                let _ = self.event_tx.send(AgentEvent::ChatLine { line });
+            }
         }
         if let Some(request) = step.request {
             let payload = build_subpacket_gardening(self.sub_seq, request);

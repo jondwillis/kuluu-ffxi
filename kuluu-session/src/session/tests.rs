@@ -12852,3 +12852,32 @@ mod ballista_zone_text {
         );
     }
 }
+
+#[test]
+fn installed_gardening_lines_carry_the_moogle_as_speaker() {
+    use crate::local_menu::MoogleLine;
+    let Some(dir) = std::env::var_os("FFXI_DAT_PATH") else {
+        return;
+    };
+    let root = std::sync::Arc::new(ffxi_dat::DatRoot::open(dir).expect("install"));
+    let mut sysmes = treasure::SysMesResolver::new(Some(root));
+    let mut text = |entry| {
+        sysmes
+            .moogle_line(MoogleLine::Entry(entry))
+            .expect("line")
+            .text
+    };
+    for (entry, want) in [
+        (61, "Choose a flowerpot, kupo."),
+        (64, "There are seeds in this pot, kupo."),
+        (66, "It's doing well, kupo.\u{266a}"),
+        (71, "Kupo! This plant is ready to be picked, kupo!"),
+        (74, "It's so dry and withered... I'm sorry, kupo..."),
+        (84, "Use this crystal, kupo?"),
+        (85, "Pick this, kupo?"),
+        (86, "Make it into a dried flower, kupo?"),
+        (139, "This plant has been dried, kupo."),
+    ] {
+        assert_eq!(text(entry), format!("Moogle : {want}"), "{entry}");
+    }
+}

@@ -276,7 +276,8 @@ pub use self_chat::*;
 // v183: SceneSnapshot.mentor_rank and can_thumbs_up_mentor of 0x01B; ViewerEvent::PartyCallCue
 //       kind and sender - call tags pulse the controller.
 // v184: SelfConflict.board - the 0x0E6 mode 2 scoreboard values.
-pub const PROTOCOL_VERSION: u32 = 184;
+// v185: MogHouseMenuLevel - the crystal chooser, crystal list and the Feed, Dry and Harvest questions.
+pub const PROTOCOL_VERSION: u32 = 185;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3482,7 +3483,8 @@ pub enum MogHouseMenuLevel {
     /// The view looks at the pot under the cursor. [`DialogState::nums`]
     /// holds the container, then the slot of each row.
     GardeningPotList,
-    /// The menu of one flowerpot: Examine, Plant Seeds or Empty Pot, Exit.
+    /// The menu of one flowerpot. Its rows depend on the growth stage and the
+    /// dried flag of the pot.
     /// [`DialogState::nums`] holds the [`GardeningPot`].
     GardeningPot,
     /// The safe chooser that Plant Seeds opens, over the pot menu.
@@ -3494,6 +3496,17 @@ pub enum MogHouseMenuLevel {
     GardeningSowConfirm,
     /// The Yes / No question before a sown flowerpot is emptied.
     GardeningEmptyConfirm,
+    /// The safe chooser that Feed Crystal opens, over the pot menu.
+    GardeningCrystalSafe,
+    /// The crystals of one safe, laid out as
+    /// [`Self::GardeningSeedList`].
+    GardeningCrystalList,
+    /// The Yes / No question before a crystal is fed to the plant.
+    GardeningFeedConfirm,
+    /// The Yes / No question before the plant is dried.
+    GardeningDryConfirm,
+    /// The Yes / No question before the plant is picked.
+    GardeningHarvestConfirm,
 }
 
 /// Text colour run codes of the Change Jobs frames. The job grid marks the
@@ -3519,7 +3532,7 @@ pub const CHOICE_RUN_KEY_ITEM: u8 = 244;
 pub const CHOICE_RUN_OBJECTIVE: u8 = 245;
 
 impl MogHouseMenuLevel {
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 23] = [
         Self::Root,
         Self::GardeningSafe,
         Self::Layout,
@@ -3538,6 +3551,11 @@ impl MogHouseMenuLevel {
         Self::GardeningSeedList,
         Self::GardeningSowConfirm,
         Self::GardeningEmptyConfirm,
+        Self::GardeningCrystalSafe,
+        Self::GardeningCrystalList,
+        Self::GardeningFeedConfirm,
+        Self::GardeningDryConfirm,
+        Self::GardeningHarvestConfirm,
     ];
 
     pub fn prompt(self) -> &'static str {
@@ -3560,6 +3578,11 @@ impl MogHouseMenuLevel {
             Self::GardeningSeedList => "Mog Gardening Seeds",
             Self::GardeningSowConfirm => "Mog Gardening Sow",
             Self::GardeningEmptyConfirm => "Mog Gardening Empty",
+            Self::GardeningCrystalSafe => "Mog Gardening Crystal Safe",
+            Self::GardeningCrystalList => "Mog Gardening Crystals",
+            Self::GardeningFeedConfirm => "Mog Gardening Feed",
+            Self::GardeningDryConfirm => "Mog Gardening Dry",
+            Self::GardeningHarvestConfirm => "Mog Gardening Harvest",
         }
     }
 
@@ -3575,6 +3598,11 @@ impl MogHouseMenuLevel {
                 | Self::GardeningSeedList
                 | Self::GardeningSowConfirm
                 | Self::GardeningEmptyConfirm
+                | Self::GardeningCrystalSafe
+                | Self::GardeningCrystalList
+                | Self::GardeningFeedConfirm
+                | Self::GardeningDryConfirm
+                | Self::GardeningHarvestConfirm
         )
     }
 
@@ -3780,15 +3808,20 @@ impl DialogState {
                     MogHouseMenuLevel::LayoutRemoveAll
                         | MogHouseMenuLevel::GardeningSowConfirm
                         | MogHouseMenuLevel::GardeningEmptyConfirm
+                        | MogHouseMenuLevel::GardeningFeedConfirm
+                        | MogHouseMenuLevel::GardeningDryConfirm
+                        | MogHouseMenuLevel::GardeningHarvestConfirm
                 )
             )
     }
 
-    /// The safe and row slots of the open Gardening pot list or seed list.
+    /// The safe and row slots of the open Gardening pot, seed or crystal list.
     pub fn gardening_list(&self) -> Option<GardeningList> {
         let rows = match self.mog_house_menu_level()? {
             MogHouseMenuLevel::GardeningPotList => &self.nums[..],
-            MogHouseMenuLevel::GardeningSeedList => self.nums.get(3..)?,
+            MogHouseMenuLevel::GardeningSeedList | MogHouseMenuLevel::GardeningCrystalList => {
+                self.nums.get(3..)?
+            }
             _ => return None,
         };
         let (&container, slots) = rows.split_first()?;
@@ -5925,7 +5958,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 184;
+        const VERSION: u32 = 185;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

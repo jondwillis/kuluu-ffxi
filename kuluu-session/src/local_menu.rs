@@ -11,9 +11,10 @@ use ffxi_proto::map::pbx;
 
 mod gardening;
 pub use gardening::{
-    GardeningRequest, GardeningStep, SeedStack, EMPTY_LINES, EMPTY_POT_ROW, EXAMINE_EMPTY_LINE,
-    EXAMINE_ROW, EXAMINE_SOWN_LINE, EXIT_ROW, PLANT_SEEDS_ROW, POT_LIST_LINE, SEED_SAFE_LINE,
-    SOW_LINE,
+    examine_line, GardeningRequest, GardeningStep, MoogleLine, PotMenu, SeedStack,
+    CRYSTAL_SAFE_LINE, DRY_FLOWERS_ROW, DRY_LINES, EMPTY_LINES, EMPTY_POT_ROW, EXAMINE_ROW,
+    EXIT_ROW, FEED_CRYSTAL_ROW, FEED_LINE, HARVEST_LINES, HARVEST_ROW, PLANT_SEEDS_ROW,
+    POT_LIST_LINE, SEED_SAFE_LINE, SOW_LINE,
 };
 
 use crate::delivery_box::item_name;
@@ -451,7 +452,7 @@ pub struct LocalMenuSession {
     layout_floor: u8,
     /// The pot menu rows last chosen, for empty and for sown pots. The
     /// reference starts each pot menu on its row until the session ends.
-    garden_rows: [u32; 2],
+    garden_rows: [u32; PotMenu::COUNT],
 }
 
 impl LocalMenuSession {

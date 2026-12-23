@@ -105,19 +105,32 @@ const LAYOUT_ITEM_ROWS: [(&str, &str); 4] = [
     LAYOUT_ROWS[1],
 ];
 
-/// Rows of the menu of an empty flowerpot with their help lines, under the
-/// title Gardening
+/// Pot menu rows with the menu help table entry of each help line, under the
+/// title Gardening. Frames showed the Examine and Plant Seeds lines
 /// (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
-/// A sown pot shows Empty Pot in place of Plant Seeds. No frame showed the
-/// help of Empty Pot, so that row has an empty help line.
-const POT_ROWS: [(&str, &str); 3] = [
-    ("Examine", "Check on how this plant is growing."),
-    ("Plant Seeds", "Sow seeds into this flowerpot."),
-    ("Exit", "Return."),
+/// The other entries sit beside them in the table and no frame showed them.
+const POT_ROW_HELP: [(&str, u16); 6] = [
+    ("Examine", 369),
+    ("Plant Seeds", 370),
+    ("Dry Flowers", 372),
+    ("Empty Pot", 373),
+    ("Feed Crystal", 375),
+    ("Harvest", 376),
 ];
+const POT_EXIT_HELP: &str = "Return.";
 const POT_HELP_TITLE: &str = "Gardening";
-/// The row of [`POT_ROWS`] that opened the seed chooser.
+/// The pot menus behind the seed chooser and the crystal chooser, and the row
+/// that opened each.
+const SOW_POT_ROWS: [&str; 3] = ["Examine", "Plant Seeds", "Exit"];
+const FEED_POT_ROWS: [&str; 5] = [
+    "Examine",
+    "Feed Crystal",
+    "Dry Flowers",
+    "Empty Pot",
+    "Exit",
+];
 const PLANT_SEEDS: usize = 1;
+const FEED_CRYSTAL: usize = 1;
 
 /// Help bar title and line of the safe chooser rows.
 const SAFE_HELP: [(&str, &str, &str); 2] = [
@@ -343,6 +356,7 @@ fn presentation(
     home_house: bool,
     list_title: Option<String>,
     delivery_help: [&str; 2],
+    pot_help: impl Fn(u16) -> Option<String>,
 ) -> Presentation {
     let label = cursor.and_then(|cursor| choices.get(cursor));
     let labels = || choices.iter().map(String::as_str);
@@ -363,7 +377,8 @@ fn presentation(
         })
     };
     let place_help = || Some(("Layout".to_string(), LAYOUT_PLACE_HELP.to_string()));
-    let pot_rows = || POT_ROWS.iter().map(|(row, _)| *row);
+    let sow_rows = || SOW_POT_ROWS.iter().copied();
+    let feed_rows = || FEED_POT_ROWS.iter().copied();
     match level {
         MogHouseMenuLevel::Root => Presentation {
             lower: Some(menu_rows(choices, cursor, home_house)),
@@ -432,39 +447,56 @@ fn presentation(
             ..Presentation::default()
         },
         // The list module draws the pots and the seeds and their card.
-        MogHouseMenuLevel::GardeningPotList | MogHouseMenuLevel::GardeningSeedList => {
-            Presentation {
-                help: Some((list_title.unwrap_or_default(), LAYOUT_LIST_HELP.to_string())),
-                ..Presentation::default()
-            }
-        }
+        MogHouseMenuLevel::GardeningPotList
+        | MogHouseMenuLevel::GardeningSeedList
+        | MogHouseMenuLevel::GardeningCrystalList => Presentation {
+            help: Some((list_title.unwrap_or_default(), LAYOUT_LIST_HELP.to_string())),
+            ..Presentation::default()
+        },
         MogHouseMenuLevel::GardeningPot => Presentation {
             lower: Some(pill_rows(labels(), cursor, cursor.is_some())),
             help: label.map(|label| {
-                let line = POT_ROWS
+                let line = POT_ROW_HELP
                     .iter()
                     .find(|(row, _)| row == label)
-                    .map_or("", |(_, line)| line);
-                (POT_HELP_TITLE.to_string(), line.to_string())
+                    .and_then(|&(_, entry)| pot_help(entry))
+                    .or_else(|| (label == "Exit").then(|| POT_EXIT_HELP.to_string()));
+                (POT_HELP_TITLE.to_string(), line.unwrap_or_default())
             }),
             ..Presentation::default()
         },
         // The pot menu stays behind the seed chooser and the Sow question
-        // with Plant Seeds marked.
+        // with Plant Seeds marked, and behind the crystal chooser and the
+        // Feed question with Feed Crystal marked.
         MogHouseMenuLevel::GardeningSeedSafe => Presentation {
-            lower: Some(pill_rows(pot_rows(), Some(PLANT_SEEDS), false)),
+            lower: Some(pill_rows(sow_rows(), Some(PLANT_SEEDS), false)),
             chooser: Some(pill_rows(labels(), cursor, cursor.is_some())),
             help: safe_help(),
             ..Presentation::default()
         },
         // The questions are in the shared Yes | No window. The help bar is
-        // blank. The reference drew no pot menu behind Throw this away?.
+        // blank.
         MogHouseMenuLevel::GardeningSowConfirm => Presentation {
-            lower: Some(pill_rows(pot_rows(), Some(PLANT_SEEDS), false)),
+            lower: Some(pill_rows(sow_rows(), Some(PLANT_SEEDS), false)),
             help: Some((String::new(), String::new())),
             ..Presentation::default()
         },
-        MogHouseMenuLevel::GardeningEmptyConfirm => Presentation {
+        MogHouseMenuLevel::GardeningCrystalSafe => Presentation {
+            lower: Some(pill_rows(feed_rows(), Some(FEED_CRYSTAL), false)),
+            chooser: Some(pill_rows(labels(), cursor, cursor.is_some())),
+            help: safe_help(),
+            ..Presentation::default()
+        },
+        MogHouseMenuLevel::GardeningFeedConfirm => Presentation {
+            lower: Some(pill_rows(feed_rows(), Some(FEED_CRYSTAL), false)),
+            help: Some((String::new(), String::new())),
+            ..Presentation::default()
+        },
+        // The reference drew no pot menu behind the Empty, Dry and Harvest
+        // questions.
+        MogHouseMenuLevel::GardeningEmptyConfirm
+        | MogHouseMenuLevel::GardeningDryConfirm
+        | MogHouseMenuLevel::GardeningHarvestConfirm => Presentation {
             help: Some((String::new(), String::new())),
             ..Presentation::default()
         },
@@ -663,6 +695,12 @@ fn update_mog_house_menu(
                         })
                     }),
                 delivery_help,
+                |entry| {
+                    status_text
+                        .as_ref()
+                        .and_then(|text| text.help.get(entry))
+                        .map(str::to_string)
+                },
             )
         })
         .unwrap_or_default();
@@ -732,6 +770,7 @@ mod tests {
             true,
             None,
             ["", ""],
+            |_| None,
         );
         assert!(gardening.lower.is_none());
         assert_eq!(gardening.chooser.unwrap().cursor, Some(1));
@@ -752,6 +791,7 @@ mod tests {
             true,
             None,
             ["", ""],
+            |_| None,
         );
         assert!(layout.chooser.is_none());
         assert!(layout.lower.unwrap().focused);
@@ -768,6 +808,7 @@ mod tests {
             true,
             None,
             ["", ""],
+            |_| None,
         );
         let behind = chooser.lower.unwrap();
         assert_eq!(behind.rows.len(), 3);
@@ -782,6 +823,7 @@ mod tests {
             true,
             None,
             ["", ""],
+            |_| None,
         );
         assert!(place.lower.is_none() && place.chooser.is_none());
         assert_eq!(
@@ -800,6 +842,7 @@ mod tests {
             true,
             Some("Mog Safe 3/50".into()),
             ["", ""],
+            |_| None,
         );
         assert!(list.lower.is_none() && list.chooser.is_none());
         assert_eq!(
@@ -811,7 +854,7 @@ mod tests {
             MogHouseMenuLevel::LayoutPlacing,
             MogHouseMenuLevel::LayoutRemoveAll,
         ] {
-            let grid = presentation(level, &[], &[], None, true, None, ["", ""]);
+            let grid = presentation(level, &[], &[], None, true, None, ["", ""], |_| None);
             assert!(grid.lower.is_none() && grid.chooser.is_none());
             assert_eq!(grid.help, place.help);
         }
@@ -825,6 +868,7 @@ mod tests {
             true,
             None,
             ["", ""],
+            |_| None,
         );
         assert_eq!(item.lower.unwrap().rows.len(), 4);
         assert_eq!(
@@ -848,6 +892,7 @@ mod tests {
                 true,
                 title.map(String::from),
                 ["", ""],
+                |entry| (entry == 370).then(|| "Sow seeds into this flowerpot.".to_string()),
             )
         };
         let pots = labels(&["Brass Flowerpot"]);
@@ -910,6 +955,30 @@ mod tests {
         );
         assert!(empty.lower.is_none() && empty.chooser.is_none());
         assert_eq!(empty.help, blank);
+
+        let crystals = at(
+            MogHouseMenuLevel::GardeningCrystalSafe,
+            &safes,
+            Some(0),
+            None,
+        );
+        let behind = crystals.lower.unwrap();
+        assert_eq!(behind.rows.len(), 5);
+        assert_eq!(behind.cursor, Some(1), "Feed Crystal stays marked");
+        let feed = at(
+            MogHouseMenuLevel::GardeningFeedConfirm,
+            &yes_no,
+            Some(1),
+            None,
+        );
+        assert!(feed.lower.is_some());
+        for level in [
+            MogHouseMenuLevel::GardeningDryConfirm,
+            MogHouseMenuLevel::GardeningHarvestConfirm,
+        ] {
+            let asked = at(level, &yes_no, Some(1), None);
+            assert!(asked.lower.is_none() && asked.chooser.is_none());
+        }
     }
 
     #[test]
@@ -935,6 +1004,7 @@ mod tests {
                 true,
                 None,
                 lines,
+                |_| None,
             );
             let list = shown.lower.expect("the chooser draws in the menu window");
             assert_eq!(list.rows.len(), 2);
@@ -962,6 +1032,7 @@ mod tests {
             true,
             None,
             ["", ""],
+            |_| None,
         );
         let list = locked.lower.expect("the chooser draws in the menu window");
         assert!(list.rows[0].enabled && !list.rows[1].enabled);
@@ -977,6 +1048,7 @@ mod tests {
             true,
             None,
             ["", ""],
+            |_| None,
         );
         assert!(open.lower.unwrap().rows.iter().all(|row| row.enabled));
         assert_eq!(
@@ -1005,6 +1077,7 @@ mod tests {
             true,
             None,
             ["", ""],
+            |_| None,
         );
         assert!(grid.lower.is_none() && grid.chooser.is_none());
         let [left, right] = grid.grid.expect("the grid window");

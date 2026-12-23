@@ -157,6 +157,11 @@ mod tests {
             MogHouseMenuLevel::GardeningSeedList,
             MogHouseMenuLevel::GardeningSowConfirm,
             MogHouseMenuLevel::GardeningEmptyConfirm,
+            MogHouseMenuLevel::GardeningCrystalSafe,
+            MogHouseMenuLevel::GardeningCrystalList,
+            MogHouseMenuLevel::GardeningFeedConfirm,
+            MogHouseMenuLevel::GardeningDryConfirm,
+            MogHouseMenuLevel::GardeningHarvestConfirm,
         ] {
             show(&mut app, Some(level));
             let pose = app.world().get::<Transform>(camera).unwrap();
