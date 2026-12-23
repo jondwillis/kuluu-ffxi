@@ -292,7 +292,8 @@ pub use self_chat::*;
 //       SoundEffectLimit (0xD9). ActorFieldChange::Rotation and ResetRotation (0xD8).
 // v201: CharFlags.level_sync and PartyMember.is_level_sync - Level Sync marker and designee.
 // v202: FurnishingPlacement.mannequin - the look and pose of a mannequin.
-pub const PROTOCOL_VERSION: u32 = 202;
+// v206: FishRankingRow.fish_rank - the rank title of a Fish Ranking row.
+pub const PROTOCOL_VERSION: u32 = 206;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -4233,8 +4234,10 @@ pub struct DeliveryBoxState {
 /// One row of the Fish Ranking list window.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FishRankingRow {
-    /// The entry's contest rank, or its row position when the server sends 0.
+    /// The entry's contest rank. A row of rank 0 is not drawn.
     pub rank: u32,
+    /// The 0-based fishing rank; the row draws its rank title.
+    pub fish_rank: u8,
     pub name: String,
     pub score: u32,
 }
@@ -6120,7 +6123,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 202;
+        const VERSION: u32 = 206;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

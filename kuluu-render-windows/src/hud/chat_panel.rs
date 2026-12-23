@@ -1246,7 +1246,8 @@ pub fn update_chat_panel(
             // The row's own border box is the panel's text width, so the share
             // the face's narrower cell would add comes off the right edge.
             let row_width = row_computed.size().x * row_computed.inverse_scale_factor();
-            let want_reserve = pt(want_indent + row_width * (1.0 - CHAT_WRAP_WIDTH_FRACTION));
+            let slack = row_width * (1.0 - CHAT_WRAP_WIDTH_FRACTION);
+            let want_reserve = pt(line.map_or(0.0, indent_reserve_px) + slack);
             if row_node.padding.right != want_reserve {
                 row_node.padding.right = want_reserve;
             }
@@ -1499,10 +1500,14 @@ const CONTINUATION_INDENT_PX: f32 = 2.0 * style::text_size::BODY.pt() * style::M
 /// The log mode of a zone dialog message, such as a shop greeting.
 const ZONE_MESSAGE_LOG_MODE: u8 = 142;
 
+/// The log mode of event dialogue with a speaker, drawn as "Name : text".
+const EVENT_DIALOGUE_LOG_MODE: u8 = 152;
+
 /// Later-line indent for `line`. The reference indents the later lines of
-/// attributed player chat and of zone messages by two cells. Other
-/// unattributed lines (echo, server and event text, system messages, a blank
-/// sender) start at the left edge, and
+/// attributed player chat, of zone messages and of event dialogue with a
+/// speaker by two cells. Other unattributed lines (echo, server text,
+/// speakerless event text, system messages, a blank sender) start at the left
+/// edge, and
 /// they get no right reserve either, so their break falls where the
 /// reference's does (docs/chat-log-reveal-observations.md).
 fn continuation_indent_px(line: &ChatLine) -> f32 {
@@ -1519,18 +1524,37 @@ fn continuation_indent_px(line: &ChatLine) -> f32 {
             | ChatChannel::Other
     );
     // The reference indents the second row of a zone message (log mode 142,
-    // `messageSpecial`) by two cells and leaves event text (mode 151) flush
-    // left (docs/element-icon-text-observations.json, message_special_layout).
-    let zone_message = matches!(
+    // `messageSpecial`) by two cells and leaves speakerless event text (mode
+    // 151) flush left (docs/element-icon-text-observations.json,
+    // message_special_layout). Dialogue lines that open "Name : " (mode 152)
+    // indent like a zone message.
+    let indented_game_message = matches!(
         line.channel,
         ChatChannel::GameMessage {
-            log_mode: Some(ZONE_MESSAGE_LOG_MODE)
+            log_mode: Some(ZONE_MESSAGE_LOG_MODE | EVENT_DIALOGUE_LOG_MODE)
         }
     );
-    if (attributed_channel && !line.sender.is_empty()) || zone_message {
+    if (attributed_channel && !line.sender.is_empty()) || indented_game_message {
         CONTINUATION_INDENT_PX
     } else {
         0.0
+    }
+}
+
+/// Width to take off a row for its shifted later lines. Event dialogue keeps
+/// its wrap points: its indent fits the slack that the narrower Kuluu cell
+/// already leaves at the right edge.
+fn indent_reserve_px(line: &ChatLine) -> f32 {
+    let event_dialogue = matches!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(EVENT_DIALOGUE_LOG_MODE)
+        }
+    );
+    if event_dialogue {
+        0.0
+    } else {
+        continuation_indent_px(line)
     }
 }
 
@@ -2787,6 +2811,11 @@ mod tests {
             continuation_indent_px(&game(Some(ZONE_MESSAGE_LOG_MODE))),
             CONTINUATION_INDENT_PX
         );
+        assert_eq!(
+            continuation_indent_px(&game(Some(EVENT_DIALOGUE_LOG_MODE))),
+            CONTINUATION_INDENT_PX
+        );
+        assert_eq!(indent_reserve_px(&game(Some(EVENT_DIALOGUE_LOG_MODE))), 0.0);
         assert_eq!(continuation_indent_px(&game(Some(151))), 0.0);
         assert_eq!(continuation_indent_px(&game(None)), 0.0);
     }

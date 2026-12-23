@@ -147,15 +147,19 @@ impl FishRankingFetch {
             return self.complete_error(result, data);
         }
         self.status = result;
-        if data.len() >= TOTAL_ENTRIES_AT + 4 {
-            self.total_entries = u32::from_le_bytes(
-                data[TOTAL_ENTRIES_AT..TOTAL_ENTRIES_AT + 4]
-                    .try_into()
-                    .unwrap(),
-            );
-        }
-        if data.len() >= OWN_AT + ENTRY_LEN {
-            self.own.copy_from_slice(&data[OWN_AT..OWN_AT + ENTRY_LEN]);
+        // Only the first fragment carries the total and the own entry; later
+        // fragments hold zeros there.
+        if command == 1 {
+            if data.len() >= TOTAL_ENTRIES_AT + 4 {
+                self.total_entries = u32::from_le_bytes(
+                    data[TOTAL_ENTRIES_AT..TOTAL_ENTRIES_AT + 4]
+                        .try_into()
+                        .unwrap(),
+                );
+            }
+            if data.len() >= OWN_AT + ENTRY_LEN {
+                self.own.copy_from_slice(&data[OWN_AT..OWN_AT + ENTRY_LEN]);
+            }
         }
         if size == 0 && total > 0 {
             return RankingFragmentOutcome::Ignored;
@@ -319,7 +323,7 @@ mod tests {
         );
         // A retried first fragment does not repeat its bytes.
         assert_eq!(fetch.on_fragment(&first), RankingFragmentOutcome::Ignored);
-        let second = fragment((2, 1, 77, 72, 36, 36, 2), &own, &rows[36..]);
+        let second = fragment((2, 1, 77, 72, 36, 36, 0), &[0; ENTRY], &rows[36..]);
         let RankingFragmentOutcome::Complete(reply) = fetch.on_fragment(&second) else {
             panic!("second fragment did not complete");
         };
@@ -332,6 +336,61 @@ mod tests {
         assert_eq!(reply.rows[0].score, 500);
         assert_eq!(reply.rows[1].contest_rank, 2);
         assert!(!fetch.active());
+    }
+
+    /// A 36-byte entry with a different value in every field.
+    fn distinct_entry(name: &str, fish_rank: u8, score: u32, contest_rank: u8) -> [u8; ENTRY] {
+        let mut out = [0u8; ENTRY];
+        out[..name.len()].copy_from_slice(name.as_bytes());
+        out[16..24].copy_from_slice(&[1, 2, 3, 4, 5, 6, 7, fish_rank]);
+        out[24..28].copy_from_slice(&score.to_le_bytes());
+        out[28..32].copy_from_slice(&2001u32.to_le_bytes());
+        out[32..36].copy_from_slice(&[contest_rank, 77, 88, 99]);
+        out
+    }
+
+    /// The bytes the reference drew as "1 Amateur Alpha [1001]" and "2 Recruit
+    /// Bravo [1002]" when they replaced a live 0x04D body
+    /// (docs/fish-ranking-row-layout-observations-implement-1462-w87-20261223.json):
+    /// the own entry at body offset 24 and the rows at 60.
+    #[test]
+    fn synthetic_rows_decode_at_the_reference_offsets() {
+        let mut fetch = FishRankingFetch::default();
+        fetch.start(&request());
+        let own = distinct_entry("OwnEntry", 8, 111, 9);
+        let rows = [
+            distinct_entry("Alpha", 0, 1001, 1),
+            distinct_entry("Bravo", 1, 1002, 2),
+        ]
+        .concat();
+        let body = fragment((1, 1, 77, 72, 0, 72, 2), &own, &rows);
+        assert_eq!(body[24..32], own[..8]);
+        assert_eq!(body[60..68], rows[..8]);
+        let RankingFragmentOutcome::Complete(reply) = fetch.on_fragment(&body) else {
+            panic!("one-fragment list did not complete");
+        };
+        assert_eq!(reply.own.contest_rank, 9);
+        assert_eq!(reply.own.score, 111);
+        let drawn: Vec<_> = reply
+            .rows
+            .iter()
+            .map(|row| {
+                let end = row.name.iter().position(|&byte| byte == 0).unwrap_or(16);
+                (
+                    row.contest_rank,
+                    row.fish_rank,
+                    String::from_utf8_lossy(&row.name[..end]).into_owned(),
+                    row.score,
+                )
+            })
+            .collect();
+        assert_eq!(
+            drawn,
+            [
+                (1, 0, "Alpha".to_string(), 1001),
+                (2, 1, "Bravo".to_string(), 1002)
+            ]
+        );
     }
 
     #[test]

@@ -98,10 +98,13 @@ impl ObjectiveStatus {
         }
     }
 
-    pub fn count(self) -> u32 {
+    /// The count a list row or the detail shows. A completed objective reads
+    /// full, as in docs/feature-census-october-first-objective.json.
+    pub fn count(self, required: u32) -> u32 {
         match self {
             Self::Current { count, .. } => count,
-            Self::Done | Self::Available { .. } => 0,
+            Self::Done => required,
+            Self::Available { .. } => 0,
         }
     }
 }
@@ -208,7 +211,7 @@ impl ListPage {
 }
 
 fn objective_row(objective: &RoeObjective, status: ObjectiveStatus) -> ListRow {
-    let count = status.count();
+    let count = status.count(objective.required);
     let class = if matches!(status, ObjectiveStatus::Current { .. }) && count >= objective.required
     {
         VanaboutRowClass::Completable

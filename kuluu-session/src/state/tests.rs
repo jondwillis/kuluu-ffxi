@@ -4227,6 +4227,7 @@ fn fish_ranking_view_clears_on_event_end_cutscene_zone_and_disconnect() {
             title: 4,
             rows: vec![kuluu_snapshot::FishRankingRow {
                 rank: 1,
+                fish_rank: 0,
                 name: "Angler".to_string(),
                 score: 1200,
             }],

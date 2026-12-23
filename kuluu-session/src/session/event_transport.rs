@@ -674,13 +674,9 @@ fn fish_ranking_view(view: ffxi_event::RankingView) -> kuluu_snapshot::FishRanki
     let rows = view
         .rows
         .iter()
-        .enumerate()
-        .map(|(index, entry)| kuluu_snapshot::FishRankingRow {
-            rank: if entry.contest_rank == 0 {
-                index as u32 + 1
-            } else {
-                u32::from(entry.contest_rank)
-            },
+        .map(|entry| kuluu_snapshot::FishRankingRow {
+            rank: u32::from(entry.contest_rank),
+            fish_rank: entry.fish_rank,
             name: fish_ranking_name(entry),
             score: entry.score,
         })
@@ -697,7 +693,11 @@ fn fish_ranking_name(entry: &ffxi_event::RankingEntry) -> String {
         .iter()
         .position(|&byte| byte == 0)
         .unwrap_or(entry.name.len());
+    // The reference draws no glyph for a control byte in a name.
     String::from_utf8_lossy(&entry.name[..end])
+        .chars()
+        .filter(|c| !c.is_control())
+        .collect::<String>()
         .trim()
         .to_string()
 }
@@ -957,6 +957,13 @@ mod tests {
         receive_identity(&mut session, actor, 1, false);
         receive_identity(&mut session, actor, 1, true);
         assert_eq!(session.published_actor_table_position(actor), None);
+    }
+
+    #[test]
+    fn a_fish_ranking_name_drops_control_bytes() {
+        let mut entry = ffxi_event::RankingEntry::default();
+        entry.name[..8].copy_from_slice(b"\x06\x0f\x01\x01Monk");
+        assert_eq!(fish_ranking_name(&entry), "Monk");
     }
 }
 
