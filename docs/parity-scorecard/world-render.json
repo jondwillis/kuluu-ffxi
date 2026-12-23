@@ -41,9 +41,9 @@
    "scenario": "Weather particles: rain (forced)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.39",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p07-rainfield-crop.png",
+   "evidence": "artifacts/implement-b978-w41/regress-spread-20261223/rain102-pair.png; artifacts/parity-survey-61fc/w3/pairs/p07-rainfield-crop.png",
    "identity": "november",
-   "reason": " FM-C2: confirm the rain generators use no 0x07 rotation and no 0x06 base radius (dwfc.5.4)."
+   "reason": "Re-checked 2026-12-23 after 9691cc694 (paired, local server, La Theine 102, !setweather 6): no drops visible in either; splash ~1h4 has 30 live in both with the same ellipse (x +-40, z +-22); the only other 0x06/0x07 change is 0x06 axis and nonzero 0x07 rotation."
   },
   {
    "family": "world-render",
@@ -235,11 +235,10 @@
   {
    "family": "world-render",
    "scenario": "Metalworks: ground effect patch and smoke columns",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.4",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; crops of el-c",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws an opaque black and violet rectangle under the lower-floor apparatus and tall pale smoke columns in the upper hall; the reference shows neither.",
+   "evidence": "artifacts/implement-b978-w41/metalworks-20261223/metalworks-sheet.png",
+   "reason": "Re-checked 2026-12-23 on Kuluu 6e470d44b (main 0436b7f54, xi-trial, zone 237): upper hall behind the lift has dark stone and no smoke columns (reference el-c: same), and the Synergy Furnace apparatus stands on bare floor with no black or violet rectangle after repeated zone reloads. Sheet tiles: reference el-c, old Kuluu el-c, Kuluu lift pose, Kuluu upward view, Kuluu furnace.",
    "identity": "november"
   },
   {
@@ -2141,12 +2140,11 @@
   {
    "family": "world-render",
    "scenario": "Spriggan Spark use: dust burst and screen-wide streaks",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.11",
-   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_spriggan.png",
+   "evidence": "artifacts/implement-b978-w41/spriggan-20261223/pair.png; artifacts/implement-b978-w41/spriggan-20261223/kuluu-sheet.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu adds full-width horizontal purple and white bands over the same plume; the reference has sparse purple dust and the plume only."
+   "reason": "Re-checked 2026-12-23 on Kuluu a2acd08ee (xi-trial, West Ronfaure, one /item use, 27 frames at about 3 fps): no full-width bands; sparkle at the raised hand, sparkle at the lowered hand, then purple dust and the dark plume, as in the stored reference half (sheet survey-5ef9-w2, pin 4cb22de1). Time of day differs (Kuluu sunrise, reference night)."
   },
   {
    "family": "world-render",
@@ -15835,16 +15833,6 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Both draw the same hanging beaded garland cage at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family bas (model 766) (group 220): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The prop is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
    "reason_class": null
   }
  ]
