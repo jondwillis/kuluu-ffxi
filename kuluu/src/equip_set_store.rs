@@ -288,7 +288,7 @@ mod tests {
             for page in 0..SET_PAGES {
                 let path = user.path().join(page_file_name(page));
                 if let Ok(bytes) = std::fs::read(&path) {
-                    // A running reference client can be part way through a save.
+                    // Trials can leave a stand-in file of another length here.
                     if bytes.len() != PAGE_FILE_LEN {
                         continue;
                     }
