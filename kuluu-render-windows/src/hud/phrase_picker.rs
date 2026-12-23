@@ -83,7 +83,10 @@ fn update_window(
 ) {
     let want = view.position.map(|(row, _)| MenuList {
         question: None,
-        rows: view.rows.iter().map(MenuListRow::new).collect(),
+        // The reference keeps the window at the page height for a short list.
+        rows: (0..PHRASE_PAGE_ROWS)
+            .map(|i| MenuListRow::new(view.rows.get(i).map_or(" ", String::as_str)))
+            .collect(),
         cursor: Some((row - 1) % PHRASE_PAGE_ROWS),
         focused: true,
     });

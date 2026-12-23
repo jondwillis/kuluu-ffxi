@@ -18,6 +18,7 @@ use crate::hud::item_ui::{self, cursor_prefix, text_font, theme};
 use crate::hud::list_view;
 use crate::hud::menu::{self, DynamicMenuRow, MenuRowActivated};
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
+use crate::hud::stack_count::{self, StackCount, StackCountPart};
 use crate::hud::style;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind, MenuLevel, MenuStack};
@@ -137,7 +138,12 @@ impl Plugin for ItemsWindowPlugin {
             .add_systems(
                 Update,
                 (
-                    update_item_screen_layout.in_set(ItemsWindowSet::Layout),
+                    (
+                        update_item_screen_layout,
+                        dock_item_detail_card,
+                        update_retrieve_count,
+                    )
+                        .in_set(ItemsWindowSet::Layout),
                     (reconcile_item_list_cursor, drag_item_list_grip)
                         .chain()
                         .in_set(ItemsWindowSet::Cursor),
@@ -518,6 +524,7 @@ pub fn is_item_submenu(kind: MenuKind) -> bool {
         kind,
         MenuKind::ItemAction { .. }
             | MenuKind::ItemDropConfirm { .. }
+            | MenuKind::ItemRetrieve { .. }
             | MenuKind::TreasureAction { .. }
     )
 }
@@ -715,6 +722,108 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
             ZIndex(item_ui::WINDOW_Z),
         ))
         .with_children(spawn_options_box);
+    spawn_retrieve_box(&mut commands);
+}
+
+/// One part of the Recycle Bin's amount selector.
+#[derive(Component, Clone, Copy)]
+pub(crate) struct RetrieveCount(StackCountPart);
+
+/// The box around the Recycle Bin's amount selector, in the slot of the hidden
+/// Options box.
+#[derive(Component)]
+pub(crate) struct RetrieveBox;
+
+fn spawn_retrieve_box(commands: &mut Commands) {
+    let (mut node, bg, border) = menu_frame();
+    node.display = Display::None;
+    node.padding = UiRect::axes(pt(14.0), pt(8.0));
+    node.align_items = AlignItems::Center;
+    node.justify_content = JustifyContent::Center;
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            RetrieveBox,
+            crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::RightMenus),
+            node,
+            bg,
+            border,
+            ZIndex(item_ui::WINDOW_Z),
+            Pickable::IGNORE,
+        ))
+        .with_children(|boxed| stack_count::spawn(boxed, RetrieveCount));
+}
+
+/// The amount selector of the open Recycle Bin row.
+fn retrieve_count(mode: &InputMode) -> Option<StackCount> {
+    let InputMode::Menu(stack) = mode else {
+        return None;
+    };
+    let level = stack.current()?;
+    let MenuKind::ItemRetrieve { quantity, .. } = level.kind else {
+        return None;
+    };
+    let mut count = StackCount::new(quantity);
+    count.value = (level.cursor as u32 + 1).min(count.max);
+    Some(count)
+}
+
+pub(crate) fn update_retrieve_count(
+    mode: Res<InputMode>,
+    mut boxes: Query<&mut Node, With<RetrieveBox>>,
+    mut parts: Query<(
+        &RetrieveCount,
+        &mut Text,
+        &mut TextColor,
+        &mut BackgroundColor,
+    )>,
+) {
+    let count = retrieve_count(&mode);
+    for mut node in &mut boxes {
+        set_display(&mut node, count.is_some());
+    }
+    for (part, mut text, mut color, mut fill) in &mut parts {
+        let (label, tint, background) = stack_count::part_style(count.as_ref(), part.0);
+        if text.0 != label {
+            text.0 = label;
+        }
+        if color.0 != tint {
+            color.0 = tint;
+        }
+        if fill.0 != background {
+            fill.0 = background;
+        }
+    }
+}
+
+/// The reference docks the item card under the two lists in the Recycle Bin,
+/// and elsewhere in the bottom-left stack. The card keeps one entity and moves
+/// between the two parents.
+pub(crate) fn dock_item_detail_card(
+    mode: Res<InputMode>,
+    active_bag: Option<Res<ItemScreenContainer>>,
+    windows: Query<Entity, With<ItemWindowRoot>>,
+    cards: Query<(Entity, &ChildOf), With<ItemDetailCard>>,
+    mut home: Local<Option<Entity>>,
+    mut commands: Commands,
+) {
+    let (Ok(window), Ok((card, parent))) = (windows.single(), cards.single()) else {
+        return;
+    };
+    let browsing_bin = item_screen_mode(&mode).is_some_and(|screen| {
+        active_bag
+            .as_ref()
+            .is_some_and(|bag| companion_shown(screen, bag.0))
+    });
+    let parent = parent.parent();
+    if browsing_bin && parent != window {
+        *home = Some(parent);
+        commands.entity(card).insert(ChildOf(window));
+    } else if !browsing_bin && parent == window {
+        if let Some(home) = *home {
+            commands.entity(card).insert(ChildOf(home));
+        }
+    }
 }
 
 /// Spawned inside the bottom-left stack's compass column so the card sits
@@ -921,7 +1030,7 @@ fn spawn_options_box(root: &mut ChildSpawnerCommands) {
                     ItemText(ItemRole::OptionsSortLabel),
                     "",
                     menu_list::LABEL_SIZE,
-                    theme::MUTED,
+                    theme::TEXT,
                 );
             });
             menu_list::spawn_slots(p, SORT_OPTIONS.len(), |row, slot| {
@@ -946,6 +1055,9 @@ fn spawn_options_box(root: &mut ChildSpawnerCommands) {
             }
         });
 }
+
+/// Room left of each Options bar.
+const OPTIONS_BAR_INDENT: style::Length = style::Length::points(14.0);
 
 /// The Auto prompt's rows; the prompt opens on No.
 const CONFIRM_ROWS: [&str; 2] = ["Yes", "No"];
@@ -1012,10 +1124,16 @@ pub(crate) fn update_item_screen_layout(
     if let Ok(mut node) = card_q.single_mut() {
         set_display(&mut node, open);
     }
+    let bin_browsed = screen_mode.is_some_and(|screen| {
+        active_bag
+            .as_ref()
+            .is_some_and(|bag| companion_shown(screen, bag.0))
+    });
     let options_visible = matches!(
         screen_mode,
         Some(ItemScreenMode::Inventory | ItemScreenMode::Treasure)
     ) && !submenu_open(&mode)
+        && !bin_browsed
         && !state
             .zip(active_bag)
             .is_some_and(|(state, bag)| unleased_locker_pane(&state.snapshot, bag.0));
@@ -1349,15 +1467,17 @@ pub(crate) fn update_item_screen(
     }
 }
 
-/// The Options box's key hint, one line: "F :Sort", or "F :Spoils Options" in
-/// the pool window. The key glyph names the key bound to SelectActiveWindow;
-/// the default keypad plus prints as the reference's "+".
+/// The Options box's key hint, one line: "+ :Sort", or "+ :Spoils Options" in
+/// the pool window. The reference prints "+" under the compact presets too,
+/// where F switches windows, so the F binding reads as "+". Another key reads
+/// by its own name.
 fn options_key_line(key: Option<&str>, mode: ItemScreenMode) -> String {
     let pane_label = match mode {
         ItemScreenMode::Treasure => TREASURE_OPTIONS_LABEL,
         _ => OPTIONS_SORT_LABEL,
     };
     match key {
+        Some("F") => format!("+ :{pane_label}"),
         Some(key) => format!("{key} :{pane_label}"),
         None => pane_label.to_string(),
     }
@@ -1374,7 +1494,10 @@ fn options_menu_list(screen_mode: ItemScreenMode, focus: ItemMenuFocus) -> Optio
         ItemScreenMode::Inventory => {
             let rows = SORT_OPTIONS
                 .iter()
-                .map(|&id| MenuListRow::pill(option_label(id)))
+                .map(|&id| MenuListRow {
+                    indent: Some(OPTIONS_BAR_INDENT),
+                    ..MenuListRow::pill(option_label(id))
+                })
                 .collect();
             let cursor = focus
                 .sort_selection()
@@ -1996,11 +2119,11 @@ mod tests {
     fn the_pool_option_box_has_one_hint_line_above_done() {
         assert_eq!(
             options_key_line(Some("F"), ItemScreenMode::Treasure),
-            "F :Spoils Options"
+            "+ :Spoils Options"
         );
         assert_eq!(
             options_key_line(Some("F"), ItemScreenMode::Inventory),
-            "F :Sort"
+            "+ :Sort"
         );
         assert_eq!(
             options_key_line(None, ItemScreenMode::Treasure),

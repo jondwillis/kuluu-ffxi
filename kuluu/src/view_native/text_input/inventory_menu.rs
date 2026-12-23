@@ -1,4 +1,5 @@
 use super::*;
+use kuluu_render::hud::stack_count::StackCount;
 
 use kuluu_render::hud::menu::{DynamicMenu, DynamicMenuAction, MenuRowActivated};
 
@@ -37,6 +38,7 @@ fn owns_inventory_menu(kind: MenuKind) -> bool {
             | MenuKind::UsableItems
             | MenuKind::ItemAction { .. }
             | MenuKind::ItemDropConfirm { .. }
+            | MenuKind::ItemRetrieve { .. }
     )
 }
 
@@ -178,6 +180,12 @@ pub(super) fn inventory_key(
     // (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
     use kuluu_render::hud::item_detail::{sort_pane_key, ItemMenuFocus, SortOptionId, SortPaneKey};
     use kuluu_render::hud::item_screen::{page_cursor, step_cursor};
+    if let MenuKind::ItemRetrieve {
+        index, quantity, ..
+    } = kind
+    {
+        return retrieve_key(key, stack, t, index, quantity, cursor);
+    }
     if kind == MenuKind::Items {
         if t.bindings.matches_logical(Action::SelectActiveWindow, key) {
             if kuluu_render::hud::item_screen::select_active_window(
@@ -300,6 +308,52 @@ pub(super) fn inventory_key(
     InventoryKey::Unclaimed
 }
 
+/// One key on the Recycle Bin's amount selector: Up and Down step the amount,
+/// Left takes the stack, Right returns to one. Cancel is left to the shared menu.
+fn retrieve_key(
+    key: &Key,
+    stack: &mut MenuStack,
+    t: &mut InventoryTargets,
+    index: u8,
+    quantity: u32,
+    cursor: usize,
+) -> InventoryKey {
+    let mut count = StackCount::new(quantity);
+    count.value = (cursor as u32 + 1).min(count.max);
+    if t.bindings.matches_logical(Action::NavConfirm, key) {
+        take_from_bin(t, index, count.value);
+        stack.pop();
+        return InventoryKey::Claimed(None);
+    }
+    if t.bindings.matches_logical(Action::NavUp, key) {
+        count.up();
+    } else if t.bindings.matches_logical(Action::NavDown, key) {
+        count.down();
+    } else if t.bindings.matches_logical(Action::NavLeft, key) {
+        count.left();
+    } else if t.bindings.matches_logical(Action::NavRight, key) {
+        count.right();
+    } else {
+        return InventoryKey::Unclaimed;
+    }
+    if let Some(level) = stack.current_mut() {
+        level.cursor = count.value as usize - 1;
+    }
+    InventoryKey::Claimed(None)
+}
+
+fn take_from_bin(t: &mut InventoryTargets, from_slot: u8, quantity: u32) {
+    if let Err(e) = t.cmd_tx.try_send(AgentCommand::MoveItem {
+        quantity,
+        from_container: ffxi_proto::map::container::LOC_RECYCLEBIN,
+        to_container: ffxi_proto::map::container::LOC_INVENTORY,
+        from_slot,
+        to_slot: None,
+    }) {
+        push_system_chat_line(t.scene_state, format!("[menu] take out dropped: {e}"));
+    }
+}
+
 /// Confirm on the Items list, the usable list, the item submenu or the drop
 /// confirm. Retail lists Use for every item and refuses an unusable or
 /// cooling-down one silently: no sub-target cursor, no chat line, the
@@ -333,6 +387,25 @@ fn confirm_inventory_row(stack: &mut MenuStack, t: &mut InventoryTargets) -> Opt
         return None;
     };
     match action {
+        DynamicMenuAction::OpenItemAction {
+            container,
+            index,
+            item_no,
+        } if container == ffxi_proto::map::container::LOC_RECYCLEBIN => {
+            let quantity =
+                kuluu_render::hud::item_meta::find_slot(&t.scene_state.snapshot, container, index)
+                    .map_or(1, |slot| slot.quantity);
+            if quantity > 1 {
+                stack.push(MenuKind::ItemRetrieve {
+                    index,
+                    item_no,
+                    quantity,
+                });
+            } else {
+                take_from_bin(t, index, quantity);
+            }
+            return None;
+        }
         DynamicMenuAction::OpenItemAction {
             container,
             index,
@@ -427,5 +500,58 @@ fn confirm_inventory_row(stack: &mut MenuStack, t: &mut InventoryTargets) -> Opt
         None
     } else {
         Some(InputMode::World)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_bin_selector_moves_the_chosen_amount_to_the_inventory() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let bindings = Bindings::default();
+        let dynamic = DynamicMenu::default();
+        let mut scene = SceneState::default();
+        let mut bag = Default::default();
+        let mut focus = Default::default();
+        let mut sort = Default::default();
+        let mut viewport = Default::default();
+        let mut targets = InventoryTargets {
+            bindings: &bindings,
+            dynamic: &dynamic,
+            dlss_supported: false,
+            target_id: None,
+            cmd_tx: &tx,
+            item_boundary: None,
+            scene_state: &mut scene,
+            item_bag: &mut bag,
+            item_menu_focus: &mut focus,
+            sort_options: &mut sort,
+            item_viewport: &mut viewport,
+            maze_request: None,
+        };
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Items);
+        stack.push(MenuKind::ItemRetrieve {
+            index: 3,
+            item_no: 4096,
+            quantity: 12,
+        });
+        for _ in 0..4 {
+            inventory_key(&Key::ArrowUp, &mut stack, &mut targets);
+        }
+        inventory_key(&Key::Enter, &mut stack, &mut targets);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::MoveItem {
+                quantity: 5,
+                from_slot: 3,
+                from_container: ffxi_proto::map::container::LOC_RECYCLEBIN,
+                to_container: ffxi_proto::map::container::LOC_INVENTORY,
+                to_slot: None,
+            })
+        ));
+        assert_eq!(stack.current().map(|l| l.kind), Some(MenuKind::Items));
     }
 }

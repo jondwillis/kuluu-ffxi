@@ -155,10 +155,14 @@
    "scenario": "Home Point: teleport menus and map preview",
    "status": "different",
    "bead": "kuluu-next-zdd.70",
-   "evidence": "Reference trial ref-sh19 (sheets hr4_6, hs1_7) and artifacts/nameplate-size-20261110/reference-v103-hp1/h18.png (pin 4cb22de / feca21f0, baseline); Kuluu artifacts/zdd68-kuluu/p1_preview.png (main with the marker commit, baseline menu profile, Surveynat, Home Point #2, 2026-11-16)",
+   "evidence": "docs/home-point-preview-paired-observations-implement-b978-w39-20261223.json; artifacts/implement-b978-w39/hp/",
    "reason_class": "needs-fix",
-   "reason": "Now equal: zone rows, the title 'Teleport where? (Southern San d'Oria)', the row 'Home Point #1 (E).', the crystal in use not listed, the map framing with the area name in the top bar, the crystal marker with its bold oblique name, the menu keeping the keys. Still different: no fade in or out, an arrow glyph near Eastgate that the reference does not draw, and no green player dots (Bead kuluu-next-zdd.68). Re-trial 2026-11-23: title and rows confirmed equal (artifacts/zdd.68-c7a1/frames/h-points.png); preview fade, green player dots and pointer remain under kuluu-next-zdd.70.",
-   "identity": "november"
+   "reason": "Menus, sheet brightness, beginner ticks, registered crystal, own bead and the fade-out on event end now agree (Kuluu 0efb55516); the reference has no fade-in and no dots for other players. Open: the reference draws a crystal at the unregistered #97 marker (zdd.126), and Kuluu's fade-out has no frame-exact live capture (zdd.70).",
+   "identity": "november",
+   "needs": [
+    "kuluu-next-zdd.70",
+    "kuluu-next-zdd.126"
+   ]
   },
   {
    "family": "npc",

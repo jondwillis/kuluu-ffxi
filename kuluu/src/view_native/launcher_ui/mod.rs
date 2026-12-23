@@ -872,11 +872,7 @@ pub(crate) fn register(
 
     app.add_systems(
         OnEnter(AppPhase::Launcher),
-        (
-            restore_login_error_on_reentry,
-            resume_char_list_after_logout,
-        )
-            .chain(),
+        (restore_login_error_on_reentry, resume_sign_in).chain(),
     );
 
     app.add_systems(
@@ -1261,24 +1257,27 @@ fn restore_login_error_on_reentry(
     }
 }
 
-/// After a clean `/logout`, bounce through `AuthInFlight` with the stored
-/// credentials so the user lands back on the character list (same pattern as
-/// the post-char-create/-delete re-auth bounce). The old lobby handle is gone
-/// by this point, so a fresh auth + lobby open is required regardless.
-fn resume_char_list_after_logout(
+/// After a clean `/logout` or a lost connection, bounce through `AuthInFlight`
+/// with the stored credentials so the user lands past the sign-in form (same
+/// pattern as the post-char-create/-delete re-auth bounce). The old lobby handle
+/// is gone by this point, so a fresh auth + lobby open is required regardless.
+fn resume_sign_in(
     mut commands: Commands,
-    resume: Option<Res<super::logout_flow::ResumeCharListAfterLogout>>,
+    resume: Option<Res<super::logout_flow::ResumeSignIn>>,
     err: Res<LoginErrorMsg>,
     creds: Res<Credentials>,
     mut form: ResMut<LoginForm>,
     mut next: ResMut<NextState<LauncherState>>,
     title_settings: Option<Res<lobby::TitleSettings>>,
 ) {
-    if resume.is_none() {
+    let Some(resume) = resume else {
         return;
-    }
-    commands.remove_resource::<super::logout_flow::ResumeCharListAfterLogout>();
-    match title_settings.map(|settings| settings.logout_destination()) {
+    };
+    commands.remove_resource::<super::logout_flow::ResumeSignIn>();
+    let destination = title_settings
+        .filter(|_| *resume == super::logout_flow::ResumeSignIn::AfterLogout)
+        .map(|settings| settings.logout_destination());
+    match destination {
         Some(lobby::LogoutDestination::SelectCharacter) => {
             commands.insert_resource(LogoutLanding(LauncherState::CharList));
             commands.insert_resource(lobby::RosterMode::Play);
@@ -1396,8 +1395,9 @@ fn direct_mode_charlist_autoselect(
 
 #[cfg(test)]
 mod tests {
+    use super::super::logout_flow::ResumeSignIn;
 
-    fn logout_resume_app(to_roster: bool) -> App {
+    fn resume_app(resume: ResumeSignIn, to_roster: bool) -> App {
         let mut app = App::new();
         app.add_plugins(bevy::state::app::StatesPlugin);
         app.init_state::<LauncherState>();
@@ -1411,8 +1411,9 @@ mod tests {
         let mut settings = lobby::TitleSettings::default();
         settings.0.logout_to_roster = to_roster;
         app.insert_resource(settings);
-        app.insert_resource(super::super::logout_flow::ResumeCharListAfterLogout);
-        app.add_systems(Update, resume_char_list_after_logout);
+        app.insert_resource(LogoutLanding(LauncherState::CharList));
+        app.insert_resource(resume);
+        app.add_systems(Update, resume_sign_in);
         app.update();
         app
     }
@@ -1421,14 +1422,28 @@ mod tests {
     /// roster in play mode; Title Screen leaves the default landing.
     #[test]
     fn logout_destination_chooses_the_landing_after_logout() {
-        let app = logout_resume_app(true);
+        let app = resume_app(ResumeSignIn::AfterLogout, true);
         assert_eq!(
             app.world().resource::<LogoutLanding>().0,
             LauncherState::CharList
         );
         assert!(app.world().get_resource::<lobby::RosterMode>().is_some());
-        let app = logout_resume_app(false);
+        let app = resume_app(ResumeSignIn::AfterLogout, false);
         assert!(app.world().get_resource::<LogoutLanding>().is_none());
+    }
+
+    /// A lost connection signs in again and opens the default landing, whatever
+    /// the Logout Destination says and whatever an earlier logout chose.
+    #[test]
+    fn a_lost_connection_signs_in_again_to_the_default_landing() {
+        let mut app = resume_app(ResumeSignIn::AfterConnectionLost, true);
+        assert!(app.world().get_resource::<LogoutLanding>().is_none());
+        assert!(app.world().get_resource::<ResumeSignIn>().is_none());
+        app.update();
+        assert_eq!(
+            *app.world().resource::<State<LauncherState>>().get(),
+            LauncherState::AuthInFlight
+        );
     }
 
     /// A client started with the local trial's ports that then picks the

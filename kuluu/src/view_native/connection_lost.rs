@@ -7,8 +7,8 @@
 //!
 //! The disconnect watcher in [`super::logout_flow`] classifies a silence
 //! timeout, inserts [`ConnectionLost`] and holds the scene. This plugin covers
-//! the world with black, draws the notice, and on OK clears the hold and
-//! returns to the launcher front.
+//! the world with black, draws the notice, and on OK clears the hold and asks
+//! the launcher to sign in again, which lands on the title menu.
 
 use bevy::input::keyboard::KeyboardInput;
 use bevy::input::ButtonState;
@@ -17,7 +17,7 @@ use bevy::ui_widgets::{Activate, Button};
 use kuluu_render::hud::chrome::PanelChrome;
 use kuluu_render::hud::style::{self, theme};
 
-use super::logout_flow::SessionEndHold;
+use super::logout_flow::{ResumeSignIn, SessionEndHold};
 use super::AppPhase;
 
 /// Lines of the notice, top to bottom.
@@ -102,7 +102,8 @@ fn spawn_notice(
         });
 }
 
-/// OK (Enter, Space or a click) clears the hold and returns to the launcher.
+/// OK (Enter, Space or a click) clears the hold, signs in again and
+/// returns to the launcher.
 fn dismiss(
     mut commands: Commands,
     mut keys: MessageReader<KeyboardInput>,
@@ -129,6 +130,7 @@ fn dismiss(
     }
     commands.remove_resource::<ConnectionLost>();
     commands.remove_resource::<SessionEndHold>();
+    commands.insert_resource(ResumeSignIn::AfterConnectionLost);
     next_phase.set(AppPhase::Launcher);
 }
 
@@ -180,6 +182,10 @@ mod tests {
         app.update();
         assert!(app.world().get_resource::<SessionEndHold>().is_none());
         assert!(app.world().get_resource::<ConnectionLost>().is_none());
+        assert_eq!(
+            app.world().get_resource::<ResumeSignIn>(),
+            Some(&ResumeSignIn::AfterConnectionLost)
+        );
         assert_eq!(
             *app.world().resource::<State<AppPhase>>().get(),
             AppPhase::Launcher

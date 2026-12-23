@@ -7,6 +7,7 @@
 use bevy::prelude::*;
 
 use super::{map_open, set_overlay_marker, MapScreenState, MapView};
+use crate::hud::event_map_preview::{EventMapPreview, PreviewSelfMarker};
 use crate::minimap::overlay;
 use kuluu_render_core::components::IsSelf;
 use kuluu_render_core::snapshot::SceneState;
@@ -54,89 +55,98 @@ pub enum MapSelfPaint {
 /// centred on the bead's edge. The bead covers its inner half, so the visible
 /// half tapers to a point on the facing side.
 pub(super) fn spawn_self_marker(layer: &mut ChildSpawnerCommands) {
+    self_marker_entity(layer);
+}
+
+/// The same bead for the event map preview, which places it itself.
+pub(crate) fn spawn_preview_self_marker(layer: &mut ChildSpawnerCommands) {
+    self_marker_entity(layer).insert(PreviewSelfMarker);
+}
+
+fn self_marker_entity<'a>(layer: &'a mut ChildSpawnerCommands) -> EntityCommands<'a> {
     let rhombus_scale = Vec2::new(2.0 * SELF_WEDGE_REACH_PX, SELF_WEDGE_BASE_PX)
         / (SELF_BEAD_PX * std::f32::consts::SQRT_2);
-    layer
-        .spawn((
-            MapSelfMarker,
-            Node {
-                position_type: PositionType::Absolute,
-                width: px(SELF_BEAD_PX),
-                height: px(SELF_BEAD_PX),
-                margin: UiRect {
-                    left: px(-SELF_BEAD_PX * 0.5),
-                    top: px(-SELF_BEAD_PX * 0.5),
-                    ..default()
-                },
-                display: Display::None,
+    let mut marker = layer.spawn((
+        MapSelfMarker,
+        Node {
+            position_type: PositionType::Absolute,
+            width: px(SELF_BEAD_PX),
+            height: px(SELF_BEAD_PX),
+            margin: UiRect {
+                left: px(-SELF_BEAD_PX * 0.5),
+                top: px(-SELF_BEAD_PX * 0.5),
                 ..default()
             },
-        ))
-        .with_children(|marker| {
-            marker
-                .spawn((
-                    MapSelfFacing,
-                    Node {
-                        position_type: PositionType::Absolute,
-                        width: percent(100.0),
-                        height: percent(100.0),
-                        ..default()
-                    },
-                ))
-                .with_children(|facing| {
-                    facing
-                        .spawn((
-                            Node {
-                                position_type: PositionType::Absolute,
-                                left: percent(50.0),
-                                width: percent(100.0),
-                                height: percent(100.0),
-                                ..default()
-                            },
-                            UiTransform::from_scale(rhombus_scale),
-                        ))
-                        .with_child((
-                            Node {
-                                width: percent(100.0),
-                                height: percent(100.0),
-                                ..default()
-                            },
-                            UiTransform::from_rotation(Rot2::degrees(45.0)),
-                            MapSelfPaint::Wedge,
-                            BackgroundColor(SELF_WEDGE_COLOR),
-                        ));
-                });
-            marker.spawn((
+            display: Display::None,
+            ..default()
+        },
+    ));
+    marker.with_children(|marker| {
+        marker
+            .spawn((
+                MapSelfFacing,
                 Node {
                     position_type: PositionType::Absolute,
                     width: percent(100.0),
                     height: percent(100.0),
-                    border: UiRect::all(px(SELF_BEAD_RIM_PX)),
-                    border_radius: BorderRadius::MAX,
                     ..default()
                 },
-                MapSelfPaint::Bead,
-                self_bead_body(1.0),
-                BorderColor::all(SELF_BEAD_RIM),
-            ));
-            marker.spawn((
-                Node {
-                    position_type: PositionType::Absolute,
-                    left: percent(50.0),
-                    top: percent(50.0),
-                    width: px(SELF_BEAD_GLINT_PX),
-                    height: px(SELF_BEAD_GLINT_PX),
-                    margin: UiRect {
-                        left: px(-SELF_BEAD_GLINT_PX * 0.5),
-                        top: px(-SELF_BEAD_GLINT_PX * 0.5),
-                        ..default()
-                    },
+            ))
+            .with_children(|facing| {
+                facing
+                    .spawn((
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: percent(50.0),
+                            width: percent(100.0),
+                            height: percent(100.0),
+                            ..default()
+                        },
+                        UiTransform::from_scale(rhombus_scale),
+                    ))
+                    .with_child((
+                        Node {
+                            width: percent(100.0),
+                            height: percent(100.0),
+                            ..default()
+                        },
+                        UiTransform::from_rotation(Rot2::degrees(45.0)),
+                        MapSelfPaint::Wedge,
+                        BackgroundColor(SELF_WEDGE_COLOR),
+                    ));
+            });
+        marker.spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                width: percent(100.0),
+                height: percent(100.0),
+                border: UiRect::all(px(SELF_BEAD_RIM_PX)),
+                border_radius: BorderRadius::MAX,
+                ..default()
+            },
+            MapSelfPaint::Bead,
+            self_bead_body(1.0),
+            BorderColor::all(SELF_BEAD_RIM),
+        ));
+        marker.spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                left: percent(50.0),
+                top: percent(50.0),
+                width: px(SELF_BEAD_GLINT_PX),
+                height: px(SELF_BEAD_GLINT_PX),
+                margin: UiRect {
+                    left: px(-SELF_BEAD_GLINT_PX * 0.5),
+                    top: px(-SELF_BEAD_GLINT_PX * 0.5),
                     ..default()
                 },
-                MapSelfPaint::Glint,
-                BackgroundColor(SELF_BEAD_GLINT),
-            ));
-        });
+                ..default()
+            },
+            MapSelfPaint::Glint,
+            BackgroundColor(SELF_BEAD_GLINT),
+        ));
+    });
+    marker
 }
 
 /// The bead's body: darker at the top and brighter at the bottom.
@@ -169,7 +179,7 @@ pub(crate) fn update_map_self_marker(
     map_view: Res<MapView>,
     map_state: Res<MapScreenState>,
     q_self: Query<&Transform, With<IsSelf>>,
-    mut marker_q: Query<&mut Node, With<MapSelfMarker>>,
+    mut marker_q: Query<&mut Node, (With<MapSelfMarker>, Without<PreviewSelfMarker>)>,
 ) {
     let uv = (map_open(&mode)
         && map_state
@@ -186,9 +196,10 @@ pub(crate) fn update_map_self_marker(
 }
 
 /// Turn the wedge to the player's facing and blink the marker while the Map
-/// is open.
+/// or an event map preview shows it.
 pub(crate) fn animate_map_self_marker(
     mode: Res<InputMode>,
+    preview: Option<Res<EventMapPreview>>,
     time: Res<Time>,
     q_self: Query<&Transform, With<IsSelf>>,
     mut facing_q: Query<&mut UiTransform, With<MapSelfFacing>>,
@@ -199,7 +210,8 @@ pub(crate) fn animate_map_self_marker(
         Option<&mut BorderColor>,
     )>,
 ) {
-    if !map_open(&mode) {
+    let preview_shown = preview.as_ref().is_some_and(|p| p.zone().is_some());
+    if !map_open(&mode) && !preview_shown {
         return;
     }
     if let Ok(self_t) = q_self.single() {
@@ -211,7 +223,8 @@ pub(crate) fn animate_map_self_marker(
             }
         }
     }
-    let alpha = self_marker_blink(time.elapsed_secs());
+    let opacity = preview.as_ref().map_or(1.0, |p| p.opacity());
+    let alpha = self_marker_blink(time.elapsed_secs()) * opacity;
     for (paint, fill, body, rim) in &mut paint_q {
         match paint {
             MapSelfPaint::Wedge => {

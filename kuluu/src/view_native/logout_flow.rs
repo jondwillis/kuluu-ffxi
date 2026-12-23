@@ -151,10 +151,16 @@ fn track_pending_shutdown(
     }
 }
 
-/// Marker inserted on a clean `/logout` so the launcher re-auths and returns
-/// to the character list instead of the login/server-select screen.
-#[derive(Resource)]
-pub(crate) struct ResumeCharListAfterLogout;
+/// Inserted when a session ends and the player stays signed in, so the
+/// launcher re-auths and skips the login/server-select screen. The value says
+/// which screen that sign-in opens.
+#[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ResumeSignIn {
+    /// A clean `/logout`: the title Config Logout Destination decides.
+    AfterLogout,
+    /// OK on the connection-lost notice: the default sign-in landing.
+    AfterConnectionLost,
+}
 
 fn classify_disconnect_reason(reason: &str) -> DisconnectKind {
     if reason.starts_with("server logout state=") {
@@ -219,7 +225,7 @@ fn return_to_launcher_on_disconnect(
     }
     match kind {
         DisconnectKind::Clean => {
-            commands.insert_resource(ResumeCharListAfterLogout);
+            commands.insert_resource(ResumeSignIn::AfterLogout);
         }
         DisconnectKind::Shutdown => {
             exit.write_default();
@@ -295,7 +301,7 @@ mod tests {
     mod watcher {
         use super::super::{
             return_to_launcher_on_disconnect, AppPhase, LoginErrorMsg, PendingShutdown,
-            ResumeCharListAfterLogout, SessionEndHold,
+            ResumeSignIn, SessionEndHold,
         };
         use bevy::ecs::system::RunSystemOnce;
         use bevy::prelude::*;
@@ -341,9 +347,7 @@ mod tests {
                 "/shutdown must close the client"
             );
             assert!(
-                app.world()
-                    .get_resource::<ResumeCharListAfterLogout>()
-                    .is_none(),
+                app.world().get_resource::<ResumeSignIn>().is_none(),
                 "/shutdown must not resume the character list"
             );
         }
@@ -360,9 +364,7 @@ mod tests {
                 "/logout must keep the app open"
             );
             assert!(
-                app.world()
-                    .get_resource::<ResumeCharListAfterLogout>()
-                    .is_some(),
+                app.world().get_resource::<ResumeSignIn>().is_some(),
                 "/logout must resume the character list"
             );
         }
@@ -394,9 +396,7 @@ mod tests {
                 "a forced disconnect must not close the client"
             );
             assert!(
-                app.world()
-                    .get_resource::<ResumeCharListAfterLogout>()
-                    .is_none(),
+                app.world().get_resource::<ResumeSignIn>().is_none(),
                 "a forced disconnect must not resume the character list"
             );
             assert!(

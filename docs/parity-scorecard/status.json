@@ -152,8 +152,8 @@
    "scenario": "Network indicator: title, text colour, size and S/R values",
    "status": "matched",
    "bead": "kuluu-next-xgt2",
-   "evidence": "artifacts/implement-1462/pagehint/Status_kuluu.png; reference artifacts/survey-f643-btl/ref-status-skillcursor.png and artifacts/implement-1462-w45/macro/r72_ref.png",
-   "reason": "Kuluu 46cbe41e4 (2026-12-22, implement-1462): the title 'Network' sits on the box border while the Help bar shows, 100% is grey, and size and row placement agree. Idle values S 148 to 176, R 110 to 126 in Kuluu; S 154 to 170, R 114 to 130 in the reference frames. Kuluu's text is slightly brighter and its arrows are thinner.",
+   "evidence": "artifacts/implement-b978-w41/menus37/options_items.jpg; reference artifacts/implement-b978-w40/recheck34/net-sheet.png",
+   "reason": "2026-12-22 implement-b978-w41: Kuluu branch implement-b978-w41 (baseline, game 30261102_0) against the stored reference 4cb22de frame. The S row now sits below the Network title.",
    "identity": "november"
   },
   {

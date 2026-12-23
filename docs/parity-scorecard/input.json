@@ -154,12 +154,11 @@
   {
    "family": "input",
    "scenario": "Compact keyboard layouts (Compact 1 / Compact 2) movement and menu keys",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.9",
-   "evidence": "docs/config-client-local-paired-observations-20261130.json case compact-keyboard-keys",
+   "evidence": "artifacts/implement-b978-w39/compact/compact1.txt, artifacts/implement-b978-w39/compact/compact2.txt (Kuluu ac2e7eb35, live); reference half docs/config-page-observations.md 'Compact keyboard key table' and docs/config-client-local-paired-observations-20261130.json case compact-keyboard-keys",
    "identity": "november",
-   "reason": "Numpad 8/4/2/6 movement and Numpad 5 first-person toggle work at both compact sizes in the reference and do nothing in Kuluu. W/A/S/D, Q/E, I/J/K/L, arrows, zoom, V, F and - match.",
-   "reason_class": "needs-fix"
+   "reason": "Numpad 8/4/2/6 move and Numpad 5 toggles first person at both compact sizes, as the reference does; W/A/S/D, Q/E, I/J/K/L, arrows, zoom, V, F and - matched before."
   },
   {
    "family": "input",
