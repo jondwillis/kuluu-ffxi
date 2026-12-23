@@ -148,11 +148,11 @@ impl EventVm {
             5 => Some(self.step_ranking_poll(true)),
             2 => {
                 self.step_ranking_open();
-                None
+                self.yield_after_ranking()
             }
             8 => {
                 self.step_ranking_close();
-                None
+                self.yield_after_ranking()
             }
             9 => {
                 let active = {
@@ -161,13 +161,37 @@ impl EventVm {
                 };
                 self.setworkofs(2, i32::from(active), 0);
                 self.exec_pointer += REQUEST_WIDTH;
-                None
+                self.yield_after_ranking()
             }
             _ => {
                 self.exec_pointer += SHORT_WIDTH;
-                None
+                self.yield_after_ranking()
             }
         }
+    }
+
+    /// The window cases advance and then yield, so a script that polls the
+    /// window in a loop runs one pass per frame.
+    fn yield_after_ranking(&mut self) -> Option<StepResult> {
+        self.update_yielded = true;
+        Some(StepResult::Waiting)
+    }
+
+    /// Close the active ranking window on the player's cancel input and remove
+    /// its view; the script runs on. Returns false when no window is active
+    /// (docs/fish-ranking-window-observations-implement-1462-w83-20261223.json).
+    pub(super) fn dismiss_ranking_window(&mut self) -> bool {
+        {
+            let mut signals = self.event_signals.lock().unwrap();
+            let ranking = &mut signals.ranking;
+            if !(ranking.window_exists && ranking.window_active) {
+                return false;
+            }
+            ranking.window_active = false;
+            ranking.window_title = 0;
+        }
+        self.scene_actions.push(SceneAction::RankingView(None));
+        true
     }
 
     fn step_ranking_request(&mut self, case: u8) -> StepResult {
@@ -529,11 +553,10 @@ mod tests {
         });
         // Case 1 is not run here; apply the reply and let the poll-less script
         // continue through open, active, close and active.
-        assert_eq!(
-            e.step(),
-            StepResult::Done,
-            "open, active, close, active, end"
-        );
+        for case in ["open", "active", "close", "active"] {
+            assert_eq!(e.step(), StepResult::Waiting, "{case} yields");
+        }
+        assert_eq!(e.step(), StepResult::Done);
         assert_eq!(
             e.take_scene_actions(),
             [
@@ -558,7 +581,7 @@ mod tests {
             e.actor_state.lock().unwrap().work_local[2] = u32::from(raw);
             assert_eq!(e.step(), StepResult::Waiting);
             let _ = e.take_scene_actions();
-            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(e.step(), StepResult::Waiting);
             let actions = e.take_scene_actions();
             let Some(SceneAction::RankingView(Some(view))) = actions.first() else {
                 panic!("no view for argument {raw}");
@@ -572,7 +595,7 @@ mod tests {
             signals.ranking.selector = 1;
             signals.ranking.argument = 3;
         }
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Waiting);
         assert!(matches!(
             e.take_scene_actions().as_slice(),
             [SceneAction::RankingView(Some(RankingView { title: 0, .. }))]
@@ -583,7 +606,7 @@ mod tests {
     fn unknown_cases_advance_two_without_side_effects() {
         for case in 10..=255u8 {
             let mut e = vm(vec![OP_RANKING, case, OP_END]);
-            assert_eq!(e.step(), StepResult::Done, "case {case}");
+            assert_eq!(e.step(), StepResult::Waiting, "case {case}");
             assert_eq!(e.exec_pointer(), 2, "case {case}");
             assert!(e.take_scene_actions().is_empty());
         }
@@ -611,5 +634,21 @@ mod tests {
         assert_eq!(signals.ranking.own, own);
         assert_eq!(signals.ranking.rows, vec![own]);
         assert!(!signals.ranking.pending);
+    }
+
+    #[test]
+    fn cancel_input_closes_the_active_window_and_keeps_the_event() {
+        let mut data = vec![OP_RANKING, 2, OP_RANKING, 9];
+        data.extend(operands(&[40]));
+        data.push(OP_END);
+        let mut e = vm(data);
+        e.event_signals.lock().unwrap().ranking.window_exists = true;
+        assert_eq!(e.step(), StepResult::Waiting);
+        let _ = e.take_scene_actions();
+        e.press_cancel_input();
+        assert!(!e.cancel_input_pending(), "the window takes the press");
+        assert_eq!(e.take_scene_actions(), [SceneAction::RankingView(None)]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.actor_state.lock().unwrap().work_local[40], 0);
     }
 }

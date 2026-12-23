@@ -574,27 +574,33 @@ game 30261102_0, launcher baseline, 1280x720, Shadecheck, Bibiki Bay,
 2026-11-16. One row at a time was set to a pure colour; each line was matched
 to its reference chat-log mode.
 
-| Row | Log mode | Example line |
+| Row | Log modes of the build's table | Caused messages observed (mode) |
 | --- | --- | --- |
-| For Self: HP/MP you recover | 31 | Shadecheck recovers 50 HP. |
-| For Self: HP/MP you lose | 28 | The Raven hits Shadecheck for N points of damage. |
-| For Self: Actions you evade | 29 | The Raven misses Shadecheck. |
-| For Others: HP/MP others lose | 20 | Shadecheck hits the Raven for N points of damage. |
-| For Others: Actions others evade | 21 | Shadecheck misses the Raven. |
-| System: Standard battle messages | 90, 122 | Shadecheck uses a potion. Unable to see the Raven. |
-| System: Calls for help | 16 | Shadecheck calls for help! |
-| System: Basic system messages | 129, 133 | Shadecheck's evasion skill rises 0.N points. |
+| For Self: HP/MP you recover | 30, 31 | Own Cure 7, HP recovery 24 and MP recovery 25 on you (31) |
+| For Self: HP/MP you lose | 28 | Hit 1, critical 67, spell damage 2, weapon-skill damage 185 on you (28) |
+| For Self: Beneficial effects you are granted | 56, 81, 101 | Gains effect 230, 266 (56); ability 100 and effect 280 (101) |
+| For Self: Detrimental effects you receive | 57, 82, 102 | Ability on target 119, effects 236, 237 (57); 127, 242, 277 (102) |
+| For Self: Effects you resist | 59 | Resist 85, no effect 189 and 283 on you (59) |
+| For Self: Actions you evade | 29, 70, 84, 104 | Miss 15 on you (29); weapon-skill miss 188 (104) |
+| For Others: HP/MP others recover | 22, 23, 24, 27, 34, 35, 42, 43, 162, 165, 187, 188 | Cure 7, recovery 24 and 25 on another (43); your own as actor (23) |
+| For Others: HP/MP others lose | 20, 25, 32, 40, 163, 185 | Your hit (20); hit, critical, damage on another (40) |
+| For Others: Beneficial effects others are granted | 60, 64, 86, 91, 106, 111, 175, 178, 183 | Gains effect 230, 266 on another (64); 100, 280 (111) |
+| For Others: Detrimental effects others receive | 61, 65, 87, 92, 107, 112, 174, 176, 182 | 119, 236, 237 on another (65); 127, 242, 277 (112) |
+| For Others: Effects others resist | 63, 67, 68, 69, 170, 189 | Your resisted effect (67); resist and no effect on another (69) |
+| For Others: Actions others evade | 21, 26, 33, 41, 71, 72, 89, 94, 109, 114, 164, 173, 181, 184, 186 | Your miss (21); miss on another (41); weapon-skill miss (114) |
+| System: Standard battle messages | 50, 51, 52, 55, 58, 62, 66, 80, 83, 85, 88, 90, 93, 100, 103, 105, 108, 110, 113, 122, 168, 169, 171, 172, 177, 179, 180 | Start casting 327 (50, 52); readies 43 (100, 110); potion use (90); cannot see (122) |
+| System: Calls for help | 8, 16 | `calls for help!` (16) |
+| System: Basic system messages | 121, 127-140 | Skill rise lines (129, 133) |
 
 - The player's own hit and miss on a monster are For Others lines.
 - Lines of modes 0, 1, 38, 123, 142, 191 and 200 kept their own colour.
-- The full mode set of each message row is in
-  docs/font-colors-mode-to-row-map-implement-1462-w15-20261222.json. It comes
-  from the build's fixed mode-to-colour table, checked live on 24 modes.
-  It covers colour only; Window 1 and 2 routing is inferred to fit it.
-- The battle message table carries no log mode. The reference derives modes
-  20, 21, 28, 29 and 31 from who acts on whom. Kuluu colours and routes a
-  line by these rows only when the line carries the mode; its battle lines
-  do not yet.
+- The row mode sets come from the build's fixed mode-to-colour table, checked live on 24 modes
+  (docs/font-colors-mode-to-row-map-implement-1462-w15-20261222.json). It covers colour only;
+  Window 1 and 2 routing is inferred to fit it.
+- The caused messages were injected 0x028 actions in four actor/target relations
+  (docs/font-colors-reference-mode-table-implement-1462-w12-20261222.json). They are synthetic
+  provider evidence.
+- The battle message table carries no log mode. The reference derives the mode from who acts on whom.
 
 ## Not observed
 

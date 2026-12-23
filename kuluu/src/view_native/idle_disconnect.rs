@@ -6,11 +6,8 @@
 //! the execute line, closes the session through the logout flow's final
 //! requests, and shows the ending dialog over the live world. A
 //! [`SessionEndHold`] keeps the disconnect watcher from tearing the scene down. The dialog ends the process on OK,
-//! or after [`ENDING_GRACE_SECS`].
-//!
-//! The reference showed the same two lines and the same dialog, and its
-//! process exited before OK was pressed (case auto-disconnect in
-//! docs/config-client-local-paired-observations-20261128.json).
+//! and only on OK: the reference process waits for it
+//! (docs/config-autodisconnect-ending-dialog-implement-1462-w83-20261223.json).
 //!
 //! Activity is a keyboard press or release (not a repeat), a left, right or
 //! middle mouse button press, or a gamepad button or axis event. Cursor
@@ -48,10 +45,6 @@ use super::{AppPhase, DatRootRes};
 /// Seconds before the limit at which the warning line prints.
 pub const WARNING_LEAD_SECS: f64 = 60.0;
 
-/// Seconds the ending dialog waits for OK before the process ends anyway. The
-/// reference process ended with the dialog still open; the delay is Kuluu's.
-pub const ENDING_GRACE_SECS: f64 = 10.0;
-
 /// The observed dialog wording, used when no measured install table is open.
 const ENDING_FALLBACK: &str = "There was no input within set time, so the program\nautomatically disconnected itself from the game server.\nNow ending FINAL FANTASY XI and returning to PlayOnline.";
 
@@ -78,8 +71,8 @@ pub fn idle_minutes(value: u16) -> Option<u32> {
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Phase {
     Counting,
-    /// The execute line is out and the session is closing. Holds the start time.
-    Ending(f64),
+    /// The execute line is out and the session is closing.
+    Ending,
 }
 
 /// The idle timer. Times are seconds of `Time<Real>`.
@@ -212,7 +205,7 @@ fn evaluate(
         commands.insert_resource(SessionEndHold);
         let text = ending_text(dat.as_deref());
         spawn_dialog(&mut commands, text);
-        idle.phase = Phase::Ending(now);
+        idle.phase = Phase::Ending;
     } else if remaining <= WARNING_LEAD_SECS && !idle.warned {
         idle.warned = true;
         tracing::info!(target: "idle_disconnect", remaining, "auto-disconnect warning");
@@ -282,19 +275,18 @@ fn spawn_dialog(commands: &mut Commands, text: String) {
         });
 }
 
-/// Ends the process on OK (Enter, Space, or a click) or after the grace delay.
+/// Ends the process on OK (Enter, Space, or a click).
 fn end_session(
-    time: Res<Time<Real>>,
     idle: Res<IdleDisconnect>,
     keys: Res<ButtonInput<KeyCode>>,
     mut exit: MessageWriter<AppExit>,
 ) {
-    let Phase::Ending(since) = idle.phase else {
+    if idle.phase != Phase::Ending {
         return;
-    };
+    }
     let pressed = idle.acknowledged
         || keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter, KeyCode::Space]);
-    if pressed || time.elapsed_secs_f64() - since >= ENDING_GRACE_SECS {
+    if pressed {
         exit.write_default();
     }
 }
@@ -451,12 +443,15 @@ mod tests {
             *app.world().resource::<State<AppPhase>>().get(),
             AppPhase::InGame
         );
-        step(&mut app, ENDING_GRACE_SECS as u64);
-        assert_eq!(app.world().resource::<Messages<AppExit>>().len(), 1);
+        step(&mut app, 3600);
+        assert!(
+            app.world().resource::<Messages<AppExit>>().is_empty(),
+            "the dialog waits for OK"
+        );
     }
 
     #[test]
-    fn ok_ends_the_process_before_the_grace() {
+    fn ok_on_the_ending_dialog_ends_the_process() {
         let mut app = app(0);
         step(&mut app, 601);
         step(&mut app, 1);

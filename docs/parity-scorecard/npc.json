@@ -2380,21 +2380,20 @@
   {
    "family": "npc",
    "scenario": "Chenon Fish Ranking: ranking board list in the PRESENTING stage (synthetic provider)",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-yxn4.50",
-   "evidence": "Paired 2026-12-03 (survey-f8a8-w77), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu at 764c2b94 --menu-profile baseline, game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w77-20261202.json; artifacts/survey-f8a8-w77/w1r_*.png (reference), kul_events.jsonl (Kuluu event 10006 cancel).",
+   "evidence": "docs/fish-ranking-window-observations-implement-1462-w83-20261223.json; artifacts/implement-1462-w83/chenon_board_ref.png, chenon_board_fixed_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "With contest status 4 the reference Chenon menu offers View ranking board and shows a two-row list ('176 Amateur', '156 Amateur'). Kuluu auto-skips event 10006 at unsupported opcode 0xB3 and shows no board. Owner yxn4.50 covers opcode 0xB3 and the 0x04D ranking fragments.",
+   "reason": "The list now opens and Escape ends it as on the reference. Its rows differ: Kuluu shows unreadable names and large numbers, the reference shows number, title, name and bracketed columns. The row layout against the server packet is not established.",
    "identity": "november"
   },
   {
    "family": "npc",
    "scenario": "Chenon Fish Ranking: award history and Receive award lines (synthetic provider)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.50",
-   "evidence": "Paired 2026-12-03 (survey-f8a8-w77), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu at 764c2b94 --menu-profile baseline, game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w77-20261202.json; artifacts/survey-f8a8-w77/w1r_*.png (reference), kul_events.jsonl.",
-   "reason_class": "needs-fix",
-   "reason": "The reference shows 'Number of awards won thus far' with rank counts, the contest rules line, and award lines 'Obtained: Pelican ring.' and 'Obtained 10000 gil.'. Kuluu stalls at 0xB3 and cancels event 10006, so none of these appear. Owner yxn4.50.",
+   "evidence": "docs/fish-ranking-window-observations-implement-1462-w83-20261223.json; Kuluu 6e470d44b, local slot, Surveyfivn; frames artifacts/implement-1462-w83/; recorded reference docs/lock-bundle-4y3c-paired-observations-w98-20261203.json",
+   "reason": "Checked 2026-12-23: award history line, 'Please come again.', the item and gil obtained lines match; the gil amount is server share data. Residual: no hanging indent on continuation lines.",
    "identity": "november"
   },
   {
@@ -2409,21 +2408,19 @@
   {
    "family": "npc",
    "scenario": "Chenon Fish Ranking: entry registration after the examination: overwrite query, register choice, 500 gil fee and registration lines (synthetic provider)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.50",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w2-entry-registration; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows the overwrite query, register and fee choices and the registration line; Kuluu cancels event 10007 at opcode 0xB3 offset 1874.",
+   "evidence": "docs/fish-ranking-window-observations-implement-1462-w83-20261223.json; Kuluu 6e470d44b, local slot, Surveyfivn; frames artifacts/implement-1462-w83/; recorded reference docs/lock-bundle-4y3c-paired-observations-w98-20261203.json",
+   "reason": "Checked 2026-12-23: register query, 500 gil fee, Sure./No, thanks., registration lines, 500 gil taken, entry stored, and the overwrite query on a second trade all match.",
    "identity": "november"
   },
   {
    "family": "npc",
    "scenario": "Chenon Fish Ranking: Confirm an entry and Withdraw an entry branches (synthetic provider)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.50",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w2-entry-confirm-withdraw; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows both menu branches and their lines; Kuluu cancels event 10006 at opcode 0xB3 offset 0 before the menu.",
+   "evidence": "docs/fish-ranking-window-observations-implement-1462-w83-20261223.json; Kuluu 6e470d44b, local slot, Surveyfivn; frames artifacts/implement-1462-w83/; recorded reference docs/lock-bundle-4y3c-paired-observations-w98-20261203.json",
+   "reason": "Checked 2026-12-23: both branches print the reference lines and Withdraw removes the server entry. The points value comes from the server. With no entry Kuluu prints 'no entries registered'; no reference frame of that case exists.",
    "identity": "november"
   },
   {
@@ -4335,6 +4332,16 @@
    "reason": "Paired 1B preview shows the same model and framing.",
    "bead": "kuluu-next-f6s0.27.44",
    "evidence": "docs/water-shadow-fellow-paired-observations-implement-1462-w42-20261222.json (fellow_face)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chat log: continuation lines of a 'Name :' event line are indented",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference indents the wrapped or second lines of an NPC event line such as 'Chenon : ...'. Kuluu indents only attributed chat and log mode 142, so event lines continue flush left.",
+   "bead": "kuluu-next-yxn4.50",
+   "evidence": "docs/fish-ranking-window-observations-implement-1462-w83-20261223.json | Kuluu 6e470d44b; artifacts/implement-1462-w83/chenon_board_ref.png, chenon_history_kuluu.png",
    "identity": "november"
   }
  ]

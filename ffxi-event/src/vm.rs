@@ -2988,7 +2988,9 @@ impl EventVm {
     /// A fresh press of the event cancel input, logical binding 15.
     /// The next owner [`Self::step`] reads it after the actor pass and drops it.
     pub fn press_cancel_input(&mut self) {
-        self.cancel_input = true;
+        if !self.dismiss_ranking_window() {
+            self.cancel_input = true;
+        }
     }
 
     /// Whether a cancel input press waits for the next owner pass.
