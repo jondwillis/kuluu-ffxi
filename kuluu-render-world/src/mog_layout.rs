@@ -252,7 +252,9 @@ impl MogLayoutCursor {
     /// The cell Enter places at, or `None` while the cursor is blocked.
     pub fn target(&self) -> Option<LayoutCell> {
         if let Some(wall) = &self.wall {
-            return (!wall.taken.contains(&wall.slot)).then(|| LayoutCell {
+            let free = !wall.taken.contains(&wall.slot)
+                && wall.slot < ffxi_dat::furnishing::wall_slot_count(self.floor);
+            return free.then(|| LayoutCell {
                 column: wall.slot as i8,
                 row: 0,
                 rotation: self.rotation(),
@@ -432,7 +434,10 @@ fn wall_cursor(
     let slot = edit
         .from
         .and_then(|cell| u8::try_from(cell.column).ok())
-        .or_else(|| (0..u8::MAX).find(|slot| !taken.contains(slot)))
+        .or_else(|| {
+            (0..ffxi_dat::furnishing::wall_slot_count(current_floor(snapshot)))
+                .find(|slot| !taken.contains(slot))
+        })
         .unwrap_or(0);
     WallCursor {
         slot,
