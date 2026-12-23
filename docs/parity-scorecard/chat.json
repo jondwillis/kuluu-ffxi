@@ -96,9 +96,9 @@
    "scenario": "Combat log colours for party members",
    "status": "different",
    "bead": "kuluu-next-zdd.108",
-   "evidence": "docs/chat-colour-retrial-implement-b978-w37-20261222.json; frames artifacts/implement-b978-w37/{chat3,chat8}_{kuluu,ref}.png, fc7_kuluu.png",
-   "reason_class": "undecided",
-   "reason": "Re-check 2026-12-22 (implement-b978-w37, main 702483805): member hit, miss, mob hit and miss on a member, additional-effect damage, outsider damage skill, outsider status line and the Font Colors restyle of 'HP/MP others lose' behave as the reference. Only the member drain form of an additional effect (mode 34, message 162) has no live Kuluu line; no difference is observed. Next: get one member drain line in Kuluu and compare its colour with artifacts/implement-b978-w21 (mode 34).",
+   "evidence": "docs/stale-rows-recheck2-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/drain/ref-s2_vs_kuluu-k2_crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Re-check 2026-12-23 (main 0af9be05e, synthetic provider): the member drain line (mode 34) draws neutral white in Kuluu; the stored reference line has blue edges, the 'HP/MP others recover' tint. Other party lines matched on 2026-12-22.",
    "identity": "november"
   },
   {

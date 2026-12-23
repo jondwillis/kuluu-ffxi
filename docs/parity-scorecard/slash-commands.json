@@ -2329,10 +2329,10 @@
    "scenario": "/localsettings distance <n> sets the draw distance (option 0x3e) with no chat reply",
    "status": "different",
    "bead": "kuluu-next-vxne.41",
-   "evidence": "docs/config-clipping-models-paired-observations-zz74-20261202.json check draw-distance slash command (survey-e1c4-zz74, 2980723d; xi-trial, pin 4cb22de1 baseline, game 30261102_0, Kuluu f07cd481 at 7a078a82, graphics profile saved; frames artifacts/zz74/); docs/config-clipping-models-paired-observations-zz74-20261202.json round 2 (zz74, c22ea252)",
+   "evidence": "docs/stale-rows-recheck2-implement-b978-w40-20261223.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference applies the value silently and the East Ronfaure horizon thins to fog near 0. Kuluu treats /localsettings as an unsupported bare command and the horizon does not change. | Other subcommands (docs/config-clipping-models-paired-observations-zz74-20261202.json round 2 (zz74, c22ea252), check localsettings-subcommand-replies): reference charanum 24-99 is silent; shadows and footeffect are silent for 'off' and print an error line for 'on', 0-3 and 'banana' (frames artifacts/zz74/r_61-r_64); hidearmor and blureffect toggle on a bare call. Kuluu answers 'not supported yet' (BARE_COMMAND_ERRORS in slash_commands.rs) for every subcommand."
+   "reason": "Re-check 2026-12-23 (main 0af9be05e): /localsettings still has no handler, so no option changes. The reference applies the value silently."
   },
   {
    "family": "slash-commands",

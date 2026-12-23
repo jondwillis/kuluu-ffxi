@@ -380,9 +380,9 @@
    "scenario": "Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged",
    "status": "different",
    "bead": "kuluu-next-vxne.23.1",
-   "evidence": "docs/config-targeting-paired-observations-20261202.json case A_target_expressions; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/idx-survey-w35/debug/kuluu sha256 98ed9689 (repo 84bbd676) saved profile with explicit Reference Minimum 30 FPS settings; chars Banktrial (reference) and Readability (Kuluu), West Ronfaure, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w37/",
+   "evidence": "docs/stale-rows-recheck2-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/pulse/on1_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "Needs-fix. Reference model brightness oscillates with period about 0.72 s and about 7 percent amplitude (hare crop 81.6 to 87.8; self 92.2 to 107.9) while an <stnpc> or <stpc> cursor is up with the option ON, and is flat OFF (80.2 +/- 0.2) and on a Tab hard target. Bit 7 of option 0x99 is set OFF. The target name label alternates in both states, so the earlier 'OFF still pulses' report was the label. Kuluu draws the arrow and Target box but no model pulse in either state.",
+   "reason": "Re-check 2026-12-23 (main 0af9be05e, synthetic provider): the sub-target actor stays flat with the option ON and OFF. The reference pulses with it ON.",
    "identity": "november"
   },
   {
@@ -497,19 +497,18 @@
    "scenario": "Ground-target cast: c2s 0x01A carries the point offset from the target, zero on an unmoved confirm",
    "status": "different",
    "bead": "kuluu-next-f6s0.37.8",
-   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-3, gts-5, gts-8, gts-9 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
-   "reason": "Reference sends (0,0,0) unmoved and 0.2 after one tap. Kuluu sends the absolute caster position in the offset field.",
+   "evidence": "docs/stale-rows-recheck2-implement-b978-w40-20261223.json",
+   "reason": "Re-check 2026-12-23 (main 0af9be05e, synthetic provider): a sub-target confirm still sends the caster position in the offset field. The reference sends zero.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
   {
    "family": "targeting",
    "scenario": "/groundtargetst increment persists across a clean logout and relaunch",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.10",
-   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case gts-13",
-   "reason_class": "needs-fix",
-   "reason": "Reference kept 37 in cnf.dat 0x2BC and after relaunch; Kuluu printed 10. Kuluu was closed by window close, not a menu Log Out; re-check with a menu logout when implementing kuluu-next-f6s0.37.10.",
+   "evidence": "docs/stale-rows-recheck2-implement-b978-w40-20261223.json",
+   "reason": "Re-check 2026-12-23 (main 0af9be05e, synthetic provider): 37 read back after /logout and relaunch, as the stored reference half.",
    "identity": "november"
   },
   {
