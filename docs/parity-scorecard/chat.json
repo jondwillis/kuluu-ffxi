@@ -1050,10 +1050,10 @@
    "family": "chat",
    "bead": "kuluu-next-buf2",
    "identity": "november",
-   "scenario": "Window 2 idle shrink follows the saved Resize Time level; a saved maximum gives the slow rate (first row about 50 s, then 30 s per row)",
-   "status": "different",
+   "scenario": "Window 2 idle shrink follows the saved Resize Time level; a saved maximum drops a non-Hold line, and each later row, after about 30 s",
+   "status": "matched",
    "evidence": "docs/window2-max-resize-first-drop-implement-b978-w51-20261223.json; artifacts/implement-b978-w51/c9hy/",
-   "reason": "At maximum, non-Hold Say lines match (first drop 29.5-34.5 s, then about 30 s per row on both). With Say Hold the reference did not double the first drop (about 31-34 s); Kuluu did (63-66 s).",
+   "reason": "Paired 2026-12-23 (implement-b978-w51) at maximum Resize Time: the first drop of a non-Hold Say line came at 29.5-34.5 s in both clients, then about 30 s per row (captures 6 s apart). The older 47-53 s reference value did not repeat.",
    "reason_class": "needs-fix"
   },
   {
@@ -1416,6 +1416,16 @@
    "reason": "Paired live 2026-12-22 (implement-b978-w38, Kuluu e06d3c2c0, ref 4cb22de game 30261102_0, local LSB slot 2, svref1111/svnat1111, Bastok Markets, real server packets). Echo and received lines carry the icon on both clients (Kuluu draws an owned pennant); a send with the mentor flag off carries none on either.",
    "bead": "kuluu-next-1yjl.67",
    "evidence": "artifacts/implement-b978-w38/assist-menu/gates-mentor-off-and-unranked.png; artifacts/implement-b978-w38/assist-menu/kuluu-menu-questions-replies.png",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Window 2 at maximum Resize Time with Hold on the last line's channel: time to the first row drop",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-23 (implement-b978-w51): with Say Hold the reference dropped the first row at about 31-34 s; Kuluu doubled it to 63-66 s. A stored Window 1 observation shows the reference doubling, so the condition is open.",
+   "bead": "kuluu-next-buf2",
+   "evidence": "docs/window2-max-resize-first-drop-implement-b978-w51-20261223.json",
    "identity": "november"
   }
  ]

@@ -304,10 +304,26 @@ impl DefeatTags {
     }
 }
 
-/// A 0x02D battle message prints after the datagram's chat lines. A defeat message keeps its
-/// place, because [`defeat_messages_first`] moves it ahead of the killing action.
-pub(super) fn waits_for_log_tail(sub: &ffxi_proto::framing::SubPacket<'_>) -> bool {
-    sub.opcode == ffxi_proto::map::s2c::BATTLE_MESSAGE2 && !is_player_defeat(sub)
+/// The order in which one datagram's sub-packets reach the log: arrival order, with defeat
+/// messages ahead of the killing action, and zone-text (0x02A family) and 0x02D battle
+/// messages last.
+///
+/// A GM `!addkeyitem` answers 0x02A "Obtained key item" then 0x017 chat, and the reference
+/// logs the GM text first. `!givexp` answers 0x02D before the 0x017 reply, and the
+/// reference's message manager queues it until its next update (FFXiMain.dll 30261102_0
+/// handler 0x1009EB10; kuluu-next-0x8c.3).
+pub(super) fn log_order<'a>(
+    subs: Vec<ffxi_proto::framing::SubPacket<'a>>,
+) -> Vec<ffxi_proto::framing::SubPacket<'a>> {
+    let mut subs = defeat_messages_first(subs);
+    subs.sort_by_key(waits_for_log_tail);
+    subs
+}
+
+/// A defeat message keeps its place, because [`defeat_messages_first`] has moved it.
+fn waits_for_log_tail(sub: &ffxi_proto::framing::SubPacket<'_>) -> bool {
+    super::ZONE_MESSAGE_OPCODES.contains(&sub.opcode)
+        || sub.opcode == ffxi_proto::map::s2c::BATTLE_MESSAGE2 && !is_player_defeat(sub)
 }
 
 fn is_player_defeat(sub: &ffxi_proto::framing::SubPacket<'_>) -> bool {
@@ -328,7 +344,7 @@ fn is_player_defeat(sub: &ffxi_proto::framing::SubPacket<'_>) -> bool {
 /// the reference logs "<player> was defeated by the <monster>." before the
 /// hit line that killed the player, for the player and for another character.
 /// Other action packets and messages of the datagram keep arrival order.
-pub(super) fn defeat_messages_first<'a>(
+fn defeat_messages_first<'a>(
     mut subs: Vec<ffxi_proto::framing::SubPacket<'a>>,
 ) -> Vec<ffxi_proto::framing::SubPacket<'a>> {
     use ffxi_proto::map::s2c;
@@ -1190,6 +1206,31 @@ mod tests {
             opcodes(defeat_messages_first(defeat_first)),
             [s2c::BATTLE_MESSAGE, s2c::BATTLE2]
         );
+    }
+
+    /// Two GM replies in one datagram, each with its message ahead of its 0x017 text.
+    #[test]
+    fn interleaved_messages_print_after_the_chat_lines_in_arrival_order() {
+        use ffxi_proto::map::s2c;
+        let body = [0u8; 24];
+        let subs = [
+            s2c::BATTLE_MESSAGE2,
+            s2c::CHAT,
+            super::super::ZONE_MESSAGE_OPCODES[0],
+            s2c::BATTLE_MESSAGE,
+            s2c::BATTLE_MESSAGE2,
+            s2c::CHAT,
+        ]
+        .iter()
+        .zip(0..)
+        .map(|(&opcode, sequence)| ffxi_proto::framing::SubPacket {
+            opcode,
+            sequence,
+            data: &body,
+        })
+        .collect();
+        let order: Vec<u16> = log_order(subs).iter().map(|sub| sub.sequence).collect();
+        assert_eq!(order, [1, 3, 5, 0, 2, 4]);
     }
 
     #[test]

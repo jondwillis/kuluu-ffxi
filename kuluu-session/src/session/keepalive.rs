@@ -1334,11 +1334,10 @@ impl<'a> Keepalive<'a> {
                 return Ok(Flow::Continue);
             }
             let buf = self.inbound_injection.splice_into(buf);
-            let mut log_tail: Vec<(u16, u16, Vec<u8>)> = Vec::new();
             let subs: Vec<_> = framing::walk_sub_packets(&buf[framing::FFXI_HEADER_SIZE..])
                 .flatten()
                 .collect();
-            for sub in super::battle_log_mode::defeat_messages_first(subs) {
+            for sub in super::battle_log_mode::log_order(subs) {
                 let Some(body) = self
                     .ctx
                     .cutscene
@@ -1350,35 +1349,9 @@ impl<'a> Keepalive<'a> {
                 let sub = framing::SubPacket { data: &body, ..sub };
                 if sub.opcode == ffxi_proto::map::s2c::LOGOUT {
                     self.on_logout_packet(sub).await;
-                } else if super::battle_log_mode::waits_for_log_tail(&sub) {
-                    log_tail.push((sub.opcode, sub.sequence, sub.data.to_vec()));
-                } else if !self.sub_packet_services(sub, &mut log_tail).await {
+                } else if !self.sub_packet_services(sub).await {
                     self.apply_sub_packet(sub);
                 }
-            }
-            // The reference logs the datagram's zone-text lines (0x02A family) after its
-            // chat lines: a GM `!addkeyitem` answers 0x02A "Obtained key item" then 0x017
-            // chat, and the log shows the GM text first. A 0x02D battle message waits too:
-            // `!givexp` answers 0x02D before the 0x017 reply, and the reference's message
-            // manager queues it until its next update (FFXiMain.dll 30261102_0 handler
-            // 0x1009EB10; kuluu-next-0x8c.3). Every other packet applies in arrival order.
-            for (opcode, sequence, body) in log_tail {
-                if opcode == ffxi_proto::map::s2c::BATTLE_MESSAGE2 {
-                    self.apply_sub_packet(framing::SubPacket {
-                        opcode,
-                        sequence,
-                        data: &body,
-                    });
-                    continue;
-                }
-                emit_zone_message_chat(
-                    opcode,
-                    &body,
-                    &mut self.dialog_session,
-                    self.ctx.current_zone_id,
-                    &self.ctx.name_cache,
-                    &self.event_tx,
-                );
             }
             self.ctx.sysmes_resolver.release_held(&self.event_tx);
             self.flush_linkshell_message_requests().await;
@@ -1455,11 +1428,7 @@ impl<'a> Keepalive<'a> {
     /// state reducer: event transport, delivery box, server message, auction,
     /// zone messages, event triggers and event strings. Returns true when one
     /// of them consumed it.
-    async fn sub_packet_services(
-        &mut self,
-        sub: framing::SubPacket<'_>,
-        log_tail: &mut Vec<(u16, u16, Vec<u8>)>,
-    ) -> bool {
+    async fn sub_packet_services(&mut self, sub: framing::SubPacket<'_>) -> bool {
         if !self.zone_transition_sent && sub.opcode == ffxi_proto::map::s2c::ENTERZONE {
             self.enterzone_seen = true;
         }
@@ -1643,7 +1612,14 @@ impl<'a> Keepalive<'a> {
         // dialog DAT that dialog_session owns, so it can't
         // live in handle_sub_packet.
         if ZONE_MESSAGE_OPCODES.contains(&sub.opcode) {
-            log_tail.push((sub.opcode, sub.sequence, sub.data.to_vec()));
+            emit_zone_message_chat(
+                sub.opcode,
+                sub.data,
+                &mut self.dialog_session,
+                self.ctx.current_zone_id,
+                &self.ctx.name_cache,
+                &self.event_tx,
+            );
             return true;
         }
 
