@@ -1,0 +1,24 @@
+{
+ "beads": ["kuluu-next-1yjl.35.1", "kuluu-next-f6s0.27.76"],
+ "actor": "implement-1462-w75",
+ "date": "2026-12-22",
+ "identity": "Kuluu build/implement-1462/kuluu-w73 (commit 0883ebf16), baseline menu profile. Reference pin 4cb22de1 baseline, control port 54475. Shared xi-trial, Surveyfivn (char 18, Kuluu) and Surveyfivr (char 17, reference).",
+ "system_message_rows": {
+  "reference": "!exec player:messageSystem(7,30) and messageSystem(35,1,2) each add one chat_log entry, mode 136, holding a newline: 'Executing logout in 30 seconds.\\nCancel healing to remain logged in.' Message 318 is one entry too (stored). A real /logout disconnects a GM at once without message 7, so the server call stood in for it.",
+  "rule": "A system message with several rows is one log entry; the row break stays inside the entry.",
+  "kuluu": "messageSystem(7,30): one entry, mode 136, same text, two drawn rows.",
+  "frames": ["artifacts/implement-1462-w75/ref_msg7_35.png", "artifacts/implement-1462-w75/msg7_kuluu.png"]
+ },
+ "assist_notices": {
+  "staging": "!completerecord 1448; setCharVar [ASSIST]Eligible 1000 (318) or getPlaytime()+1800 (317); !zone 235. Reference half: docs/assist-ko-lights-paired-implement-1462-w73-20261222.json.",
+  "kuluu": "317: the date line prints first, then the 'no longer' line, mode 121, one each. 318: one mode 121 entry with the newline, drawn on three rows.",
+  "frames": ["artifacts/implement-1462-w75/assist317_kuluu.png"]
+ },
+ "abyssea_lights": {
+  "staging": "As in the w73 doc: !zone 132, VISITANT icon 285, /heal on.",
+  "kuluu": "Entries and modes 142, 146, 146. Title magenta, rows white, zone-in ejection notice white, as in heal3_ref.png.",
+  "frames": ["artifacts/implement-1462-w75/heal3_kuluu.png", "artifacts/implement-1462-w75/zonein_kuluu.png", "artifacts/implement-1462-w73/heal3_ref.png"]
+ },
+ "order_side_effect_check": "!addkeyitem 1: GM SystemMessage lines (mode 200) print before 'Obtained key item: Zeruhn report.' (mode 142).",
+ "fixture": "chars rows of 17 and 18 restored by UPDATE; dumps match. New char_vars row (18, [ASSIST]Eligible) set to 0. char_effects rows differ only as the server rewrote them."
+}

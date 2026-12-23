@@ -29,16 +29,27 @@ use super::menu_list::{
     self, MenuList, MenuListRow, MenuListSet, FRAME_PADDING, ROW_END, ROW_HEIGHT,
 };
 use super::style::{self, space, theme, Length};
+use super::yes_no_prompt::YesNoPrompt;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 pub use kuluu_render_ui::menu_nav::{
-    ListFocus, SearchResultsFocus, ZoneListFocus, AREA_VISIBLE_ROWS,
+    ListFocus, MuteRemoval, SearchResultsFocus, ZoneListFocus, AREA_VISIBLE_ROWS,
 };
 
 /// The help line while the area list is open.
 pub const AREA_HELP: &str = "Select area to search.";
 /// The help line while the results window is open.
 pub const RESULTS_HELP: &str = "Add condition to search.";
+pub const MUTE_LIST_TITLE: &str = "Mute List";
+pub const REMOVE_QUESTION: &str = "Remove from the Mute list?";
+pub const REMOVE_HELP: &str = "Remove from the Mute list.";
+pub const CANNOT_REMOVE_HELP: &str =
+    "You do not have the ability to remove someone from the Mute list.";
+
+/// Whether the player may remove a name from the Mute List. The owner of the
+/// removal writes it; without one the Delete option stays dimmed.
+#[derive(Resource, Debug, Default, PartialEq, Eq)]
+pub struct MuteRemoveGate(pub bool);
 /// One side of a shown row's details when that job is unset, as the
 /// reference draws a player without a support job: the brackets stay and
 /// the side is blank, as wide as a code and level such as "BLM49".
@@ -51,6 +62,56 @@ const DETAIL_WIDTH: Length = Length::points(116.0);
 const NAME_WIDTH: Length = Length::points(96.0);
 const MARK_SIZE: Length = Length::points(14.0);
 const LABEL_SIZE: Length = Length::points(12.0);
+/// The mark a result row draws in its first column.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RowMark {
+    None,
+    /// An anonymous player, drawn as '?'.
+    Hidden,
+    Seeking,
+    AutoParty,
+    Away,
+}
+
+impl RowMark {
+    fn of(row: &PlayerSearchRow) -> Self {
+        if row.anonymous {
+            Self::Hidden
+        } else if row.seeking {
+            Self::Seeking
+        } else if row.auto_party {
+            Self::AutoParty
+        } else if row.away {
+            Self::Away
+        } else {
+            Self::None
+        }
+    }
+
+    fn fill(self) -> Option<Color> {
+        match self {
+            Self::None => None,
+            Self::Hidden => Some(theme::CURSOR_BG),
+            Self::Seeking => Some(theme::SEARCH_SEEK_MARK),
+            Self::AutoParty => Some(theme::SEARCH_AUTO_PARTY_MARK),
+            Self::Away => Some(theme::SEARCH_AWAY_MARK),
+        }
+    }
+
+    fn glyph(self) -> &'static str {
+        match self {
+            Self::Hidden => "?",
+            Self::Away => "-",
+            _ => "",
+        }
+    }
+}
+
+/// The language letters of a seeking or auto-party player, in the order of the bits from 1 to 8. Each has a
+/// fixed cell, blank when its bit is clear (docs/search-result-row-marks-20261222.json).
+const LANGUAGE_LETTERS: [&str; 4] = ["J", "E", "G", "F"];
+const LANGUAGE_CELL: Length = Length::points(8.0);
+const LANGUAGE_SIZE: Length = Length::points(9.0);
 const HIDDEN_DETAILS: &str = "[      /      ]";
 const MORE_MARK: &str = "\u{25B6}more\u{2026}";
 
@@ -142,12 +203,27 @@ pub fn results_open(mode: &InputMode) -> bool {
     search_stack(mode).is_some_and(|stack| stack.search_results.is_some())
 }
 
-/// The help line while the results window is open: the title row's line,
-/// and none while the cursor is on a player row, as the reference shows.
-pub fn results_help(mode: &InputMode) -> &'static str {
+/// The help line while the results window is open: the title row's line, and
+/// none while the cursor is on a player row, as the reference shows. The Mute
+/// List's Delete option states whether it can act.
+pub fn results_help(mode: &InputMode, may_remove: bool) -> &'static str {
     match search_stack(mode).and_then(|stack| stack.search_results) {
-        Some(focus) if focus.cursor > 0 => "",
-        _ => RESULTS_HELP,
+        Some(focus) => match focus.removal {
+            Some(MuteRemoval::Options) if may_remove => REMOVE_HELP,
+            Some(MuteRemoval::Options) => CANNOT_REMOVE_HELP,
+            Some(MuteRemoval::Confirm { .. }) => "",
+            None if focus.cursor > 0 => "",
+            None => RESULTS_HELP,
+        },
+        None => RESULTS_HELP,
+    }
+}
+
+/// The help-bar title over the results window.
+pub fn results_title(mode: &InputMode) -> &'static str {
+    match search_stack(mode).and_then(|stack| stack.search_results) {
+        Some(focus) if focus.mute_list => MUTE_LIST_TITLE,
+        _ => "Search",
     }
 }
 
@@ -172,12 +248,15 @@ pub struct Emblem {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RowView {
     /// The `?` mark of a player who hides their details.
-    pub unknown_mark: bool,
+    pub mark: RowMark,
     pub details: String,
     pub emblem: Option<Emblem>,
     pub name: String,
     /// The player's zone when it differs from the viewer's own.
     pub zone: Option<u16>,
+    pub relation: NameRelation,
+    /// The language bits the row prints; 0 unless the player seeks a party or auto-invites.
+    pub languages: u16,
 }
 
 /// What the window draws for one answer.
@@ -198,14 +277,18 @@ pub fn row_count(view: &PlayerSearchView) -> usize {
 }
 
 /// The window's content, or `None` until rows arrive.
-pub fn project(view: &PlayerSearchView, own_zone: Option<u16>) -> Option<ResultsView> {
+pub fn project(
+    view: &PlayerSearchView,
+    own_zone: Option<u16>,
+    party: &PartyNames,
+) -> Option<ResultsView> {
     (view.state == PlayerSearchState::Rows).then(|| ResultsView {
         total: view.total,
         rows: view
             .rows
             .iter()
             .take(row_count(view))
-            .map(|row| project_row(row, own_zone))
+            .map(|row| project_row(row, own_zone, party))
             .collect(),
     })
 }
@@ -220,7 +303,68 @@ fn job_field(job: u8, level: u8) -> String {
     format!("{}{level:02}", super::status_panel::job_abbrev(job))
 }
 
-pub fn project_row(row: &PlayerSearchRow, own_zone: Option<u16>) -> RowView {
+/// The names the player's own party gives the result rows. It is empty while the player is in no
+/// party, as the reference colours no name then.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PartyNames {
+    own: Option<String>,
+    others: Vec<String>,
+}
+
+impl PartyNames {
+    pub fn of(snapshot: &SceneSnapshot) -> Self {
+        let Some(own) = snapshot.self_char_id.and_then(|id| {
+            snapshot
+                .party
+                .iter()
+                .find(|member| member.id == id)
+                .map(|member| (id, member.party_no, member.name.clone()))
+        }) else {
+            return Self::default();
+        };
+        let (id, party_no, name) = own;
+        let others: Vec<String> = snapshot
+            .party
+            .iter()
+            .filter(|member| member.id != id && member.party_no == party_no)
+            .filter_map(|member| member.name.clone())
+            .collect();
+        if others.is_empty() {
+            return Self::default();
+        }
+        Self { own: name, others }
+    }
+
+    fn relation(&self, name: &str) -> NameRelation {
+        if self.own.as_deref() == Some(name) {
+            NameRelation::Own
+        } else if self.others.iter().any(|member| member == name) {
+            NameRelation::Party
+        } else {
+            NameRelation::Other
+        }
+    }
+}
+
+/// Who a result row names, relative to the player.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NameRelation {
+    Own,
+    Party,
+    Other,
+}
+
+impl NameRelation {
+    fn color(self) -> Color {
+        match self {
+            Self::Own => theme::SEARCH_SELF_NAME,
+            Self::Party => theme::SEARCH_PARTY_NAME,
+            Self::Other => theme::TEXT,
+        }
+    }
+}
+
+pub fn project_row(row: &PlayerSearchRow, own_zone: Option<u16>, party: &PartyNames) -> RowView {
     let shown = !row.anonymous;
     let details = match (shown, row.jobs, row.levels) {
         (true, Some((main, sub)), Some((main_level, sub_level))) => format!(
@@ -236,10 +380,16 @@ pub fn project_row(row: &PlayerSearchRow, own_zone: Option<u16>) -> RowView {
         _ => None,
     };
     RowView {
-        unknown_mark: !shown,
+        mark: RowMark::of(row),
         details,
         emblem,
         name: row.name.clone(),
+        relation: party.relation(&row.name),
+        languages: if row.seeking || row.auto_party {
+            row.languages
+        } else {
+            0
+        },
         zone: row.zone.filter(|zone| Some(*zone) != own_zone),
     }
 }
@@ -262,11 +412,108 @@ impl Plugin for PlayerSearchPresentationPlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
-        app.add_systems(self.spawn_schedule, (spawn_area_list, spawn_results_window))
+        app.init_resource::<MuteRemoveGate>()
+            .add_systems(
+                self.spawn_schedule,
+                (spawn_area_list, spawn_results_window, spawn_remove_option),
+            )
             .add_systems(
                 Update,
-                (update_area_list.before(MenuListSet), update_results_window),
+                (
+                    update_area_list.before(MenuListSet),
+                    update_results_window,
+                    update_remove_option.before(MenuListSet),
+                    update_remove_question.before(MenuListSet),
+                ),
             );
+    }
+}
+
+#[derive(Component)]
+struct RemoveOption;
+#[derive(Component)]
+struct RemoveOptionList;
+
+/// The Mute List's Options box: one Delete row at the right of the frame.
+fn spawn_remove_option(mut commands: Commands) {
+    let (list, mut body, fill, border) = menu_list::frame();
+    body.width = Val::Percent(100.0);
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            RemoveOption,
+            Node {
+                position_type: PositionType::Absolute,
+                top: space::BELOW_TOP_ROW.val(),
+                right: space::MARGIN.val(),
+                width: space::PANEL_WIDTH.val(),
+                flex_direction: FlexDirection::Column,
+                display: Display::None,
+                ..default()
+            },
+            GlobalZIndex(style::WINDOW_Z + 1),
+        ))
+        .with_children(|panel| {
+            style::spawn_title(panel, (), super::blacklist::OPTIONS_TITLE);
+            panel
+                .spawn((RemoveOptionList, list, body, fill, border))
+                .with_children(|list| menu_list::spawn_slots(list, 1, |_, _| {}));
+        });
+}
+
+fn update_remove_option(
+    mode: Res<InputMode>,
+    gate: Res<MuteRemoveGate>,
+    mut panel: Query<&mut Node, (With<RemoveOption>, Without<RemoveOptionList>)>,
+    mut lists: Query<(&mut MenuList, &mut Node), (With<RemoveOptionList>, Without<RemoveOption>)>,
+) {
+    let removal = search_stack(&mode)
+        .and_then(|stack| stack.search_results)
+        .and_then(|focus| focus.removal);
+    let want = if removal.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if let Ok(mut node) = panel.single_mut() {
+        if node.display != want {
+            node.display = want;
+        }
+    }
+    let want = removal.map(|removal| MenuList {
+        question: None,
+        rows: vec![MenuListRow {
+            enabled: gate.0,
+            ..MenuListRow::pill(super::blacklist::DELETE_LABEL)
+        }],
+        cursor: Some(0),
+        focused: matches!(removal, MuteRemoval::Options),
+    });
+    for (mut list, mut node) in &mut lists {
+        menu_list::present(&mut node, &mut list, want.clone());
+    }
+}
+
+/// Shows the removal question in the shared prompt while it is up, and clears
+/// only this question.
+fn update_remove_question(mode: Res<InputMode>, prompt: Option<ResMut<YesNoPrompt>>) {
+    let Some(mut prompt) = prompt else {
+        return;
+    };
+    let want = search_stack(&mode)
+        .and_then(|stack| stack.search_results)
+        .and_then(|focus| match focus.removal {
+            Some(MuteRemoval::Confirm { yes }) => {
+                Some((REMOVE_QUESTION.to_owned(), usize::from(!yes)))
+            }
+            _ => None,
+        });
+    let owned = prompt
+        .0
+        .as_ref()
+        .is_some_and(|(text, _)| text == REMOVE_QUESTION);
+    if (want.is_some() || owned) && prompt.0 != want {
+        prompt.0 = want;
     }
 }
 
@@ -392,6 +639,8 @@ enum Part {
     EmblemRank,
     Count,
     More,
+    MarkGlyph,
+    Language(usize),
 }
 
 /// A mark node that hides as a unit.
@@ -481,6 +730,7 @@ fn spawn_player_row(row: &mut ChildSpawnerCommands) {
     row.spawn(mark_node(Mark::Unknown, theme::CURSOR_BG))
         .with_children(|mark| {
             mark.spawn((
+                Part::MarkGlyph,
                 Text::new("?"),
                 style::text_font(Length::points(10.0)),
                 TextColor(Color::WHITE),
@@ -510,6 +760,23 @@ fn spawn_player_row(row: &mut ChildSpawnerCommands) {
     })
     .with_children(|cell| {
         cell.spawn(text_part(Part::Name, LABEL_SIZE, theme::TEXT));
+    });
+    row.spawn(Node {
+        flex_shrink: 0.0,
+        ..default()
+    })
+    .with_children(|letters| {
+        for slot in 0..LANGUAGE_LETTERS.len() {
+            letters
+                .spawn(Node {
+                    width: LANGUAGE_CELL.val(),
+                    justify_content: JustifyContent::Center,
+                    ..default()
+                })
+                .with_children(|cell| {
+                    cell.spawn(text_part(Part::Language(slot), LANGUAGE_SIZE, theme::TEXT));
+                });
+        }
     });
     row.spawn(text_part(Part::Zone, LABEL_SIZE, theme::TEXT));
 }
@@ -552,7 +819,7 @@ type MarkNodes = (Without<ResultsWindow>, Without<RowSlot>);
 struct ResultsParts<'w, 's> {
     slots: Query<'w, 's, SlotNodes, Without<ResultsWindow>>,
     marks: Query<'w, 's, MarkParts, MarkNodes>,
-    texts: Query<'w, 's, (&'static Part, &'static mut Text)>,
+    texts: Query<'w, 's, (&'static Part, &'static mut Text, &'static mut TextColor)>,
     children: Query<'w, 's, &'static Children>,
 }
 
@@ -573,8 +840,13 @@ fn update_results_window(
         return;
     };
     let focus_state = search_stack(&mode).and_then(|stack| stack.search_results);
-    let view =
-        focus_state.and_then(|_| project(&scene.snapshot.player_search, scene.snapshot.zone_id));
+    let view = focus_state.and_then(|_| {
+        project(
+            &scene.snapshot.player_search,
+            scene.snapshot.zone_id,
+            &PartyNames::of(&scene.snapshot),
+        )
+    });
     let want = if view.is_some() {
         Display::Flex
     } else {
@@ -592,6 +864,8 @@ fn update_results_window(
         texts,
         children: children_q,
     } = &mut parts;
+    // The list behind the Options box draws no cursor and dims its text.
+    let dimmed = focus_state.removal.is_some();
     for (slot, mut node, mut fill, row_children) in slots.iter_mut() {
         let content = if slot.0 == 0 {
             Some(SlotContent::Title(view.total))
@@ -609,7 +883,7 @@ fn update_results_window(
         let Some(content) = content else {
             continue;
         };
-        let lit = menu_list::focus_cell(slot.0 == focus_state.cursor).1;
+        let lit = menu_list::focus_cell(!dimmed && slot.0 == focus_state.cursor).1;
         if *fill != lit {
             *fill = lit;
         }
@@ -618,7 +892,7 @@ fn update_results_window(
                 (marks.get_mut(child), &content)
             {
                 let (shown, tint) = match (mark, row.emblem) {
-                    (Mark::Unknown, _) => (row.unknown_mark, None),
+                    (Mark::Unknown, _) => (row.mark != RowMark::None, row.mark.fill()),
                     (Mark::Emblem, Some(e)) => {
                         (true, Some(super::party_member_list::emblem_color(e.nation)))
                     }
@@ -637,14 +911,33 @@ fn update_results_window(
                 }
             }
             for descendant in std::iter::once(child).chain(children_q.iter_descendants(child)) {
-                let Ok((part, mut text)) = texts.get_mut(descendant) else {
+                let Ok((part, mut text, mut text_color)) = texts.get_mut(descendant) else {
                     continue;
                 };
+                let plain = if dimmed { theme::MUTED } else { theme::TEXT };
+                let badge = matches!(part, Part::MarkGlyph | Part::EmblemRank);
+                if !badge && text_color.0 != plain {
+                    text_color.0 = plain;
+                }
                 let want = match (&content, part) {
                     (SlotContent::Title(total), Part::Count) => format!("[{total}]"),
                     (SlotContent::Title(_), Part::More) => MORE_MARK.to_string(),
                     (SlotContent::Player(row), Part::Details) => row.details.clone(),
-                    (SlotContent::Player(row), Part::Name) => row.name.clone(),
+                    (SlotContent::Player(row), Part::Name) => {
+                        let color = if dimmed { plain } else { row.relation.color() };
+                        if text_color.0 != color {
+                            text_color.0 = color;
+                        }
+                        row.name.clone()
+                    }
+                    (SlotContent::Player(row), Part::MarkGlyph) => row.mark.glyph().to_string(),
+                    (SlotContent::Player(row), Part::Language(slot)) => {
+                        if row.languages & (1 << slot) != 0 {
+                            LANGUAGE_LETTERS[*slot].to_string()
+                        } else {
+                            String::new()
+                        }
+                    }
                     (SlotContent::Player(row), Part::Zone) => row
                         .zone
                         .and_then(|zone| short_names.as_ref().and_then(|names| names.get(zone)))
@@ -706,16 +999,16 @@ mod tests {
     #[test]
     fn rows_show_details_badge_and_remote_zones_as_observed() {
         let view = answer(vec![shown(), hidden("Surveynat", 107)], 4);
-        let results = project(&view, Some(107)).expect("rows");
+        let results = project(&view, Some(107), &PartyNames::default()).expect("rows");
         assert_eq!(results.total, 4);
         let first = &results.rows[0];
         assert_eq!(first.details, "[SCH99/WHM49]Hum");
         assert_eq!(first.emblem, Some(Emblem { nation: 0, rank: 1 }));
-        assert!(!first.unknown_mark);
+        assert_eq!(first.mark, RowMark::None);
         assert_eq!(first.zone, Some(248));
         let second = &results.rows[1];
         assert_eq!(second.details, "[      /      ]");
-        assert!(second.unknown_mark);
+        assert_eq!(second.mark, RowMark::Hidden);
         assert_eq!(second.emblem, None);
         assert_eq!(second.zone, None);
     }
@@ -736,9 +1029,67 @@ mod tests {
             ..shown()
         };
         let view = answer(vec![padded, no_support], 2);
-        let rows = project(&view, None).expect("rows").rows;
+        let rows = project(&view, None, &PartyNames::default())
+            .expect("rows")
+            .rows;
         assert_eq!(rows[0].details, "[WHM99/BLM06]Hum");
         assert_eq!(rows[1].details, "[WHM99/     ]Hum");
+    }
+
+    #[test]
+    fn a_party_colours_the_own_and_member_names() {
+        let member = |id, name: &str, party_no| kuluu_snapshot::PartyMember {
+            id,
+            name: Some(name.into()),
+            party_no,
+            act_index: 0,
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct: 0,
+            mp_pct: 0,
+            zone_no: 0,
+            main_job: 0,
+            main_job_lv: 0,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            in_mog_house: false,
+        };
+        let mut snapshot = SceneSnapshot {
+            self_char_id: Some(7),
+            ..Default::default()
+        };
+        let relation = |snapshot: &SceneSnapshot, name: &str| {
+            project_row(&hidden(name, 1), None, &PartyNames::of(snapshot)).relation
+        };
+        snapshot.party = vec![member(7, "Surveyref", 0)];
+        assert_eq!(relation(&snapshot, "Surveyref"), NameRelation::Other);
+        snapshot.party.push(member(8, "Surveynat", 0));
+        snapshot.party.push(member(9, "Surveytwo", 1));
+        assert_eq!(relation(&snapshot, "Surveyref"), NameRelation::Own);
+        assert_eq!(relation(&snapshot, "Surveynat"), NameRelation::Party);
+        assert_eq!(relation(&snapshot, "Surveytwo"), NameRelation::Other);
+    }
+
+    #[test]
+    fn only_a_seeking_or_auto_party_player_prints_languages() {
+        let mut row = shown();
+        row.languages = 0b0110;
+        let read = |row: &PlayerSearchRow| {
+            let view = project_row(row, None, &PartyNames::default());
+            (view.mark, view.languages)
+        };
+        assert_eq!(read(&row), (RowMark::None, 0));
+        row.away = true;
+        assert_eq!(read(&row), (RowMark::Away, 0));
+        row.auto_party = true;
+        assert_eq!(read(&row), (RowMark::AutoParty, 0b0110));
+        row.seeking = true;
+        assert_eq!(read(&row), (RowMark::Seeking, 0b0110));
+        row.anonymous = true;
+        assert_eq!(read(&row), (RowMark::Hidden, 0b0110));
     }
 
     #[test]
@@ -747,13 +1098,18 @@ mod tests {
         stack.search_results = Some(SearchResultsFocus {
             cursor: 0,
             direct: true,
+            ..Default::default()
         });
-        assert_eq!(results_help(&InputMode::Menu(stack.clone())), RESULTS_HELP);
+        assert_eq!(
+            results_help(&InputMode::Menu(stack.clone()), false),
+            RESULTS_HELP
+        );
         stack.search_results = Some(SearchResultsFocus {
             cursor: 2,
             direct: true,
+            ..Default::default()
         });
-        assert_eq!(results_help(&InputMode::Menu(stack)), "");
+        assert_eq!(results_help(&InputMode::Menu(stack), false), "");
     }
 
     #[test]
@@ -767,10 +1123,16 @@ mod tests {
                 state,
                 ..answer(vec![shown()], 1)
             };
-            assert_eq!(project(&view, None), None);
+            assert_eq!(project(&view, None, &PartyNames::default()), None);
         }
         let many = answer(vec![hidden("A", 1); MAX_ROWS + 3], 17);
-        assert_eq!(project(&many, None).unwrap().rows.len(), MAX_ROWS);
+        assert_eq!(
+            project(&many, None, &PartyNames::default())
+                .unwrap()
+                .rows
+                .len(),
+            MAX_ROWS
+        );
     }
 
     fn snapshot_with(zones: &[u16]) -> SceneSnapshot {
@@ -924,6 +1286,7 @@ mod tests {
         stack.search_results = Some(SearchResultsFocus {
             cursor: 0,
             direct: true,
+            ..Default::default()
         });
         assert!(hides_search_rows(&stack));
         let mut menu = MenuStack::root();
@@ -955,6 +1318,7 @@ mod tests {
         stack.search_results = Some(SearchResultsFocus {
             cursor: 0,
             direct: true,
+            ..Default::default()
         });
         app.insert_resource(InputMode::Menu(stack));
         app.update();

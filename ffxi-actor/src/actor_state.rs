@@ -32,6 +32,8 @@ pub enum RestKind {
     Heal,
 
     Kneel,
+
+    Chair,
 }
 
 pub const LOAD_ROUTINE: [u8; 4] = *b"init";
@@ -378,65 +380,53 @@ pub fn idle_animation_id(inputs: &ActorAnimInputs) -> Vec<DatId> {
     animation_mode_variant(DatId::from_str("idl?"), inputs.idle_mode, "dl")
 }
 
-// The travel speed below which xim stops classifying at all (Actor.kt getMovementDirection's
-// `magnitudeSquare() <= 1e-5`), squared units.
-const STILL_SPEED_SQ: f32 = 1e-5;
+// The travel length below which the reference classifier answers "still" (0x100A80D0, const
+// 0x1032B22C).
+const STILL_LENGTH: f32 = 0.001;
 
-/// research/xim Actor.kt getMovementDirection's bucketing, applied to the two cosines a caller has
-/// already resolved on its reference axes. xim's own comment: "Prefer to run forward > horizontal > backward".
-fn classify_travel(cos_angle: f32, lateral_cos: f32) -> Direction {
-    const FORWARD_COS_MIN: f32 = 0.25;
-    const BACKWARD_COS_MAX: f32 = -0.75;
-
-    if cos_angle >= FORWARD_COS_MIN {
+/// The four 90-degree sectors the reference splits travel into at the diagonals of its
+/// reference axis (0x100A80D0, kuluu-next-dwfc.7.1). `along` is travel on that axis,
+/// `across` travel to its right. An exact diagonal counts as forward or backward.
+fn classify_travel(along: f32, across: f32) -> Direction {
+    if along >= across.abs() {
         Direction::Forward
-    } else if cos_angle >= BACKWARD_COS_MAX {
-        if lateral_cos >= 0.0 {
-            Direction::Right
-        } else {
-            Direction::Left
-        }
-    } else {
+    } else if -along >= across.abs() {
         Direction::Backward
+    } else if across > 0.0 {
+        Direction::Right
+    } else {
+        Direction::Left
     }
 }
 
 pub fn movement_direction(forward_vel: f32, strafe_vel: f32) -> Direction {
-    let speed_sq = forward_vel * forward_vel + strafe_vel * strafe_vel;
-    if speed_sq <= STILL_SPEED_SQ {
+    if forward_vel.hypot(strafe_vel) < STILL_LENGTH {
         return Direction::None;
     }
-
-    let inv = 1.0 / speed_sq.sqrt();
-    classify_travel(forward_vel * inv, strafe_vel * inv)
+    classify_travel(forward_vel, strafe_vel)
 }
 
-/// research/xim Actor.kt getMovementDirection measures travel against the direction to the actor's
-/// target, not its own facing — that is the form the swing routines need (`moving_swing_routine`).
+/// Travel measured against the direction to the actor's target, not its own facing — that is the form the swing routines need (`moving_swing_routine`).
 /// `bearing` is the flat vector from the mover to that target. A degenerate bearing has no axis to
-/// classify on, so it answers like xim's own "no locked target and not strafing" branch: `None`.
+/// classify on, so it answers `None`.
 pub fn movement_direction_toward(
     vel_x: f32,
     vel_z: f32,
     bearing_x: f32,
     bearing_z: f32,
 ) -> Direction {
-    let bearing_sq = bearing_x * bearing_x + bearing_z * bearing_z;
-    if bearing_sq <= STILL_SPEED_SQ || (vel_x * vel_x + vel_z * vel_z) <= STILL_SPEED_SQ {
+    let bearing = bearing_x.hypot(bearing_z);
+    if bearing < STILL_LENGTH || vel_x.hypot(vel_z) < STILL_LENGTH {
         return Direction::None;
     }
 
-    let inv_speed = 1.0 / (vel_x * vel_x + vel_z * vel_z).sqrt();
-    let vx = vel_x * inv_speed;
-    let vz = vel_z * inv_speed;
-    // xim's lateral axis is bearing × UP, which in the flat XZ plane is (-bearing.z, bearing.x); a
-    // positive dot on it is travel to the target's right — the same pair combat_stance resolves an
+    // The lateral axis is bearing x UP, which in the flat XZ plane is (-bearing.z, bearing.x); a
+    // positive dot on it is travel to the target's right, the same pair combat_stance resolves an
     // entity's own `right` from, so the Left/Right labels agree with the mvl?/mvr? clip choice.
-    let inv_bearing = 1.0 / bearing_sq.sqrt();
-    let bx = bearing_x * inv_bearing;
-    let bz = bearing_z * inv_bearing;
+    let bx = bearing_x / bearing;
+    let bz = bearing_z / bearing;
 
-    classify_travel(vx * bx + vz * bz, vx * -bz + vz * bx)
+    classify_travel(vel_x * bx + vel_z * bz, vel_x * -bz + vel_z * bx)
 }
 
 /// The motion-name chooser: `travel` is the bucket after [`SideStepFlipLatch`], which is what the
@@ -535,11 +525,15 @@ pub fn rest_animation_id_phase(rest: RestKind, phase: RestPhase) -> Option<DatId
         RestKind::None => return None,
         RestKind::Sit => b"si",
         RestKind::Heal | RestKind::Kneel => b"rx",
+        RestKind::Chair => b"ci",
     };
-    let digit = match phase {
-        RestPhase::In => b'0',
-        RestPhase::Loop => b'1',
-        RestPhase::Out => b'2',
+    // A chair's clips run the other way round: `ci2` sits down and `ci0` rises.
+    let digit = match (rest, phase) {
+        (RestKind::Chair, RestPhase::In) => b'2',
+        (RestKind::Chair, RestPhase::Out) => b'0',
+        (_, RestPhase::In) => b'0',
+        (_, RestPhase::Loop) => b'1',
+        (_, RestPhase::Out) => b'2',
     };
     Some(DatId::from_name(&[prefix[0], prefix[1], digit, b'?']))
 }
@@ -945,10 +939,8 @@ mod tests {
     fn movement_direction_thresholds() {
         assert_eq!(movement_direction(1.0, 0.0), Direction::Forward);
 
-        assert_eq!(
-            movement_direction(0.25, (1.0f32 - 0.0625).sqrt()),
-            Direction::Forward
-        );
+        assert_eq!(movement_direction(0.25, 0.97), Direction::Right);
+        assert_eq!(movement_direction(0.97, -0.25), Direction::Forward);
 
         assert_eq!(movement_direction(-1.0, 0.0), Direction::Backward);
 
@@ -983,15 +975,26 @@ mod tests {
             Direction::Left
         );
 
-        // xim's preference band: cos 0.5 is still Forward, while cos -0.9 is past both thresholds.
+        let at = |degrees: f32| {
+            let r = degrees.to_radians();
+            movement_direction_toward(r.cos(), r.sin(), 1.0, 0.0)
+        };
+        assert_eq!(at(44.0), Direction::Forward);
+        assert_eq!(at(46.0), Direction::Right);
+        assert_eq!(at(134.0), Direction::Right);
+        assert_eq!(at(136.0), Direction::Backward);
+        assert_eq!(at(-46.0), Direction::Left);
+        assert_eq!(at(-136.0), Direction::Backward);
         assert_eq!(
-            movement_direction_toward(0.5, (1.0f32 - 0.25).sqrt(), 1.0, 0.0),
+            movement_direction_toward(1.0, 1.0, 1.0, 0.0),
             Direction::Forward
         );
         assert_eq!(
-            movement_direction_toward(-0.9, (1.0f32 - 0.81).sqrt(), 1.0, 0.0),
+            movement_direction_toward(-1.0, -1.0, 1.0, 0.0),
             Direction::Backward
         );
+        assert_eq!(movement_direction(0.0, 0.0009), Direction::None);
+        assert_eq!(movement_direction(0.0, 0.0011), Direction::Right);
 
         assert_eq!(
             movement_direction_toward(0.0, 0.0, 1.0, 0.0),
@@ -1057,6 +1060,11 @@ mod tests {
         assert_eq!(idstr(rest_animation_id(RestKind::Sit).unwrap()), "si0?");
         assert_eq!(idstr(rest_animation_id(RestKind::Heal).unwrap()), "rx0?");
         assert_eq!(idstr(rest_animation_id(RestKind::Kneel).unwrap()), "rx0?");
+        assert_eq!(idstr(rest_animation_id(RestKind::Chair).unwrap()), "ci2?");
+        assert_eq!(
+            idstr(rest_animation_id_phase(RestKind::Chair, RestPhase::Out).unwrap()),
+            "ci0?"
+        );
         assert_eq!(idstr(corpse_routine_id()), "corp");
         assert_eq!(idstr(death_routine_id()), "dead");
     }

@@ -712,6 +712,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             mode,
             event_actor: event_actor.map(cutscene_actor_to_wire),
         }),
+        AgentEvent::EntityJumped { actor_id } => Some(wire::ViewerEvent::EntityJumped { actor_id }),
         AgentEvent::ZoneRoutineStart { key, zone_id } => {
             Some(wire::ViewerEvent::ZoneRoutineStarted { key, zone_id })
         }
@@ -728,6 +729,9 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             zone_id,
             zone_dat,
         }),
+        AgentEvent::ChocoboDigStart { actor_id } => {
+            Some(wire::ViewerEvent::ChocoboDigStarted { actor_id })
+        }
         AgentEvent::MagicRoutineStart {
             caster_id,
             target_id,
@@ -1198,6 +1202,7 @@ pub fn char_flags_to_wire(f: ffxi_proto::decode::CharFlags) -> wire::CharFlags {
         untargetable: f.untargetable,
         special_spawn: f.special_spawn,
         no_turn_routine: f.no_turn_routine,
+        npc_away_sub: f.npc_away_sub,
     }
 }
 
@@ -1361,6 +1366,10 @@ pub fn player_search_to_wire(search: &crate::state::PlayerSearch) -> wire::Playe
                 race: p.race,
                 nation: p.nation,
                 nation_rank: p.rank,
+                seeking: p.has_flag(player_flag::SEEKING_PARTY),
+                auto_party: p.has_flag(player_flag::AUTO_PARTY),
+                away: p.has_flag(player_flag::AWAY),
+                languages: p.languages,
             })
             .collect(),
     }

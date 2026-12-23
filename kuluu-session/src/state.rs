@@ -2556,10 +2556,17 @@ impl SessionState {
     /// downstream consumers (NativeSource scene rebuilds) skip no-op events.
     /// NPC dialogue, vendor stock, and the owned pet's target index belong to
     /// one map connection; a zone change or disconnect ends them. The pet
-    /// returns with the next authoritative owner sync.
+    /// returns with the next authoritative owner sync. Placed furnishings end
+    /// with it too.
     fn clear_zone_scoped_interactions(&mut self) -> bool {
+        // The server sends the safes again at every zone-in, and a Mog House
+        // visitor gets only the host's placed items, in other slots. Placements
+        // kept from the zone left would mix the two rooms (LSB charutils
+        // SendInventory).
+        let furnished = !std::mem::take(&mut self.furnishings).is_empty();
         let trade = &self.player_trade;
-        let changed = self.dialog.is_some()
+        let changed = furnished
+            || self.dialog.is_some()
             || self.fish_ranking.is_some()
             || self.chocobet.is_some()
             || self.player_search != PlayerSearch::Idle
@@ -2769,6 +2776,7 @@ impl SessionState {
             | AgentEvent::SceneSummary { .. }
             | AgentEvent::ActionStarted { .. }
             | AgentEvent::EntityEmoted { .. }
+            | AgentEvent::EntityJumped { .. }
             | AgentEvent::HumanInControl { .. }
             | AgentEvent::HumanReleased
             | AgentEvent::MusicChanged { .. }
@@ -2783,6 +2791,7 @@ impl SessionState {
             | AgentEvent::VanaTimeSynced { .. }
             | AgentEvent::ZoneRoutineStart { .. }
             | AgentEvent::ActorRoutineStart { .. }
+            | AgentEvent::ChocoboDigStart { .. }
             | AgentEvent::MagicRoutineStart { .. }
             | AgentEvent::SynthesisEffectStart { .. }
             | AgentEvent::JobChangeEffectStart { .. }
@@ -3255,14 +3264,15 @@ pub enum AgentEvent {
         dialog: DialogState,
     },
 
-    /// The Fish Ranking list window opened with its rows, or closed with `None`.
+    /// A Chocobet window opened (0xB4 0x0F/0x11), or closed with `None`.
     ChocobetWindow {
         window: Option<kuluu_snapshot::ChocobetView>,
     },
-    /// s2c 0x073: the open odds board's race and pair odds.
+    /// The open odds board sent c2s 0x09B again; when it next will, 0 for never.
     ChocobetRefresh {
         refresh_ends_unix_ms: u64,
     },
+    /// s2c 0x073: the open odds board's race and pair odds.
     ChocobetToteboard {
         race: kuluu_snapshot::ChocobetRace,
         odds: Vec<u16>,
@@ -3271,6 +3281,7 @@ pub enum AgentEvent {
     ChocobetList {
         list: kuluu_snapshot::ChocobetListUpdate,
     },
+    /// The Fish Ranking list window opened with its rows, or closed with `None`.
     FishRankingView {
         view: Option<kuluu_snapshot::FishRankingView>,
     },
@@ -3418,6 +3429,11 @@ pub enum AgentEvent {
         player_id: u32,
     },
 
+    /// s2c 0x02F: play the dig motion on `actor_id` and its chocobo.
+    ChocoboDigStart {
+        actor_id: u32,
+    },
+
     /// s2c 0x03A: play the cast animation effect file chosen by `kind` and `file_num` on
     /// `caster_id`, aimed at `target_id`.
     MagicRoutineStart {
@@ -3510,6 +3526,11 @@ pub enum AgentEvent {
         param: u16,
         mode: u8,
         event_actor: Option<CutsceneActor>,
+    },
+
+    /// s2c 0x11E JUMP: the named character jumps once.
+    EntityJumped {
+        actor_id: u32,
     },
 
     /// s2c 0x11A EMOTE_LIST: job-emote/chair unlock bitfields.
@@ -4054,6 +4075,8 @@ pub enum AgentEvent {
     /// s2c 0x106: result of our purchase attempt, with the bazaar owner's name.
     BazaarBuyResult {
         ok: bool,
+        /// Empty in an event from a build before the seller was sent.
+        #[serde(default)]
         seller: String,
     },
 
@@ -4584,6 +4607,15 @@ pub enum AgentCommand {
         param: u16,
         target_id: Option<u32>,
         target_index: Option<u16>,
+    },
+
+    /// c2s 0x11D JUMP, answered by s2c 0x11E.
+    Jump,
+
+    /// c2s 0x113 SITCHAIR. Mode 0 toggles the chair; mode 2 ends it.
+    SitChair {
+        mode: u32,
+        chair: u32,
     },
 
     /// c2s 0x119 EMOTE_LIST: header-only request for the job-emote/chair
@@ -5169,6 +5201,10 @@ pub enum AgentCommand {
     PlayerSearchEmptyList {
         revision: u64,
         scope: kuluu_snapshot::PlayerSearchScope,
+    },
+    /// `/mutelist`: a player search for the muted characters.
+    MuteListSearch {
+        revision: u64,
     },
 
     /// Ask the search server for the players in `scope`. The session reads

@@ -640,9 +640,8 @@
    "family": "world-render",
    "scenario": "Lift deck carries a rider standing on it (Palborough lift)",
    "status": "matched",
-   "evidence": "artifacts/survey-c8a2/wo/ref/lift-pull2.txt, lift-pull5.txt; docs/world-zones-paired-observations-20261201.json; Kuluu bae5dd50b artifacts/implement-1462-w57/pb0_kuluu.png, pb-up.txt, pb3-bottom_kuluu.png, pb4-top_kuluu.png (2026-12-22, --timing)",
-   "reason": "A Kuluu character placed on the deck by !pos stands at the upper height (-32.117, as the reference), rides down to 1.03 and rides back up to -32.117 with a monotonic height trace. Upward the deck starts about 6.5 s after Yes and arrives about 14.4 s after it (reference 15.8 s); travel about 7.5 s against 7.1 s.",
-   "reason_class": "needs-fix",
+   "evidence": "artifacts/implement-b978-w39/lift/rides.txt, ride_up.png, ride_down.png; docs/lift-observations.md Rider rate",
+   "reason": "Kuluu keeps a walked-on or placed rider on the drawn deck up and down: 33.15 yalms between heights 1.03 and -32.12, about 4.1 yalm/s after about 7 s wait. Reference: about 6.5 s wait, 4.1 to 4.7 yalm/s (7.1 s up, 8.1 s down).",
    "identity": "november",
    "bead": "kuluu-next-7ox.3"
   },
@@ -3919,23 +3918,21 @@
   },
   {
    "family": "world-render",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.27",
-   "evidence": "docs/lock-ak76-survey-67d9-p64-20261205.json scenario D5; ref pin 4cb22de1 baseline (in-tree reference/xi-on-anything), game 30261102_0, Kuluu target/debug/kuluu --menu-profile baseline, local lock server slot 1 (synthetic provider), Surveyfivr/Surveyfivn, Ceraule index 1 zone 230, fixtures npc-away-0x00e-ceraule-s5/s6/s7/s0, survey-67d9-p64 2026-12-05; frames build/survey-67d9-p64 (git-ignored)",
-   "reason_class": "needs-fix",
+   "evidence": "artifacts/implement-b978-w41/plates/npc-away-plate.jpg",
    "identity": "november",
    "scenario": "nameplate: NPC away sub-values 5, 6 and 7 glyph on the plate",
-   "reason": "Injected 0x00E away on Ceraule: the reference draws a pink pill (5), snowflake (6) and crescent moon (7) before the plate name and none at sub-value 0. Kuluu draws only the target arrow for every value."
+   "reason": "reference 4cb22de1 baseline and Kuluu branch implement-b978-w41 (protocol 189), local server slot with synthetic injection (not LSB-produced behaviour), 2026-12-22: petal, snowflake and crescent match in shape and colour; sub-value 0 shows none."
   },
   {
    "family": "world-render",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.27",
-   "evidence": "docs/lock-ak76-survey-67d9-p64-20261205.json scenario D5; ref pin 4cb22de1 baseline (in-tree reference/xi-on-anything), game 30261102_0, Kuluu target/debug/kuluu --menu-profile baseline, local lock server slot 1 (synthetic provider), Surveyfivr/Surveyfivn, Ceraule index 1 zone 230, fixtures npc-away-0x00e-ceraule-s5/s6/s7/s0, survey-67d9-p64 2026-12-05; frames build/survey-67d9-p64 (git-ignored)",
-   "reason_class": "needs-fix",
+   "evidence": "artifacts/implement-b978-w41/plates/npc-away-header.png",
    "identity": "november",
    "scenario": "Target window: NPC away sub-values 5, 6 and 7 header glyph",
-   "reason": "Injected 0x00E away on Ceraule: the reference draws the same pill, snowflake and crescent at the top right of the Target window header and none at sub-value 0. Kuluu's header shows no glyph for any value."
+   "reason": "reference 4cb22de1 baseline and Kuluu branch implement-b978-w41 (protocol 189), local server slot with synthetic injection (not LSB-produced behaviour), 2026-12-22: petal, snowflake and crescent at the header corner on both clients; none for 0."
   },
   {
    "family": "world-render",
@@ -3950,11 +3947,10 @@
   {
    "family": "world-render",
    "scenario": "Target window: remote BallistaInfo 1, 2, 3, 4 and 6 header glyph and name colour (D3)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.28",
-   "evidence": "docs/lock-ak76-survey-67d9-p67-20261205.json scenario D3 (survey-67d9-p67 2026-12-05; local lock server slot 1, JonathaMini8044; ref pin 4cb22de1 baseline from in-tree reference/xi-on-anything, game 30261102_0, Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider (not LSB-produced behaviour); fixtures nameplate-0x00d-remote-alleg6-bi0..bi7 and nameplate-0x00d-remote-alleg2-seek rendered per observer, remote targeted on both)",
-   "reason_class": "needs-fix",
-   "reason": "Reference header glyph and name colour follow BallistaInfo: bi1 red banner and red-pink name, bi2 blue crest and blue name, bi3 yellow tree glyph and yellow name, bi4 and bi6 blue wyvern shield and blue name. Kuluu draws the green lion shield and a green name for all of them. Missing team information with no remaster rationale.",
+   "evidence": "artifacts/implement-b978-w41/plates/team-header.jpg",
+   "reason": "reference 4cb22de1 baseline and Kuluu branch implement-b978-w41 (protocol 189), local server slot with synthetic injection (not LSB-produced behaviour), 2026-12-22: header glyph and name colour agree for bi0 to bi7 and alleg2-seek.",
    "identity": "november"
   },
   {
@@ -4231,9 +4227,9 @@
    "scenario": "Dangruf Wadi geyser cuboid trigger 1 (startEvent 10): e_ev kkj2 steam routine census over 20 s",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.33",
-   "evidence": "docs/trial-scripts/dangruf-geyser-triggers.jsonl; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe built from main af0786f0 (sha256 prefix a78152cb0433e235), --menu-profile baseline --graphics-profile saved; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06; docs/trial-scripts/dangruf-geyser-triggers.jsonl; scratch build/survey-131d-w147 (survey-131d-w147)",
+   "evidence": "artifacts/implement-b978-w41/geyser-0x039-20261222.json; Kuluu 7b1908096",
    "reason_class": "needs-fix",
-   "reason": "Reference receives s2c 0x032 event 10 and no 0x038; routine e_ev/kkj2 runs about 8 s with generators kkj2+kks2+kkb2 live. Kuluu census lists no e_ev generator after the same walk (trigger 1 re-sampled on the current build). Kuluu must start the geyser routine from the event path; kuluu-next-dwfc.5.33.",
+   "reason": "Server starts the routine with s2c 0x039 beside event 10. Kuluu starts e_ev/kkj2 and, since 7b1908096, emits past the first burst, but emits for about 3 s against about 8 s and has lower peak live counts than the reference; kuluu-next-dwfc.5.33.",
    "identity": "november"
   },
   {
@@ -4241,9 +4237,9 @@
    "scenario": "Dangruf Wadi geyser cuboid trigger 2 (startEvent 11): e_ev kkj1 steam routine census over 20 s",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.33",
-   "evidence": "docs/trial-scripts/dangruf-geyser-triggers.jsonl; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe built from main af0786f0 (sha256 prefix a78152cb0433e235), --menu-profile baseline --graphics-profile saved; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06; docs/trial-scripts/dangruf-geyser-triggers.jsonl; scratch build/survey-131d-w147 (survey-131d-w147)",
+   "evidence": "artifacts/implement-b978-w41/geyser-0x039-20261222.json; Kuluu 7b1908096",
    "reason_class": "needs-fix",
-   "reason": "Reference receives s2c 0x032 event 11 and no 0x038; routine e_ev/kkj1 runs about 8 s with generators kkj1+kks1+kbu1+kkb1 live. Kuluu census lists no e_ev generator after the same walk (trigger 1 re-sampled on the current build). Kuluu must start the geyser routine from the event path; kuluu-next-dwfc.5.33.",
+   "reason": "Server starts the routine with s2c 0x039 beside event 11. Kuluu starts e_ev/kkj1 and, since 7b1908096, emits past the first burst, but emits for about 3 s against about 8 s and has lower peak live counts than the reference; kuluu-next-dwfc.5.33.",
    "identity": "november"
   },
   {
@@ -4251,9 +4247,9 @@
    "scenario": "Dangruf Wadi geyser cuboid trigger 3 (startEvent 12): e_ev kkj3 steam routine census over 20 s",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.33",
-   "evidence": "docs/trial-scripts/dangruf-geyser-triggers.jsonl; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe built from main af0786f0 (sha256 prefix a78152cb0433e235), --menu-profile baseline --graphics-profile saved; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06; docs/trial-scripts/dangruf-geyser-triggers.jsonl; scratch build/survey-131d-w147 (survey-131d-w147)",
+   "evidence": "artifacts/implement-b978-w41/geyser-0x039-20261222.json; Kuluu 7b1908096",
    "reason_class": "needs-fix",
-   "reason": "Reference receives s2c 0x032 event 12 and no 0x038; routine e_ev/kkj3 runs about 8 s with generators kkj3+kks3+kbu3+kkb3 live. Kuluu census lists no e_ev generator after the same walk (trigger 1 re-sampled on the current build). Kuluu must start the geyser routine from the event path; kuluu-next-dwfc.5.33.",
+   "reason": "Server starts the routine with s2c 0x039 beside event 12. Kuluu starts e_ev/kkj3 and, since 7b1908096, emits past the first burst, but emits for about 3 s against about 8 s and has lower peak live counts than the reference; kuluu-next-dwfc.5.33.",
    "identity": "november"
   },
   {
@@ -9285,9 +9281,9 @@
    "identity": "november",
    "scenario": "Monster family atmo Atomos (model 2325) (group 554): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-tier1-paired-observations-20261206-survey-131d-w265.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w265 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "In the reference the fog ends with the mob; in Kuluu the body disappears at death and no fog was ever drawn.",
-   "reason_class": "needs-fix",
+   "evidence": "docs/monster-family-tier1-paired-observations-20261206-survey-131d-w265.json (stored reference half) | artifacts/implement-b978-w40/recheck39/atomos-2325-death.jpg (Kuluu built from 4c9df2602, local slot 1 synmob 2325, setHP 0 while engaged; synthetic provider, not LSB-produced behaviour)",
+   "reason": "Re-checked on 4c9df2602: Kuluu now draws the purple fog while engaged and the fog ends after the mob dies, with no body left, which agrees with the recorded reference (fog ends with the mob). Not compared: removal time and the death-phase frames, because the stored reference frames were not readable on the re-check host. Needs a paired death capture.",
+   "reason_class": "undecided",
    "needs": [
     "kuluu-next-w7r7.43"
    ]
@@ -9308,8 +9304,8 @@
    "identity": "november",
    "scenario": "Monster family sinr Shinryu (model 2367) (group 581): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/effect-death-overlay-paired-implement-1462-w67-20261222.json; docs/monster-motion-and-shadow-measurements-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/death",
-   "reason": "The green body sheen of the death cast matches on 49e4c59f3 (kuluu-next-w7r7.146). Five paired deaths at identical cameras: the violet flash is 0.97 of the reference, inside the spread between repeats of one client (kuluu-next-w7r7.46). The Kuluu plate ends with the entity at 19.2 s. Kuluu keeps the dead mob's ground shadow from the body hide to about 17.7 s; the reference does not (kuluu-next-w7r7.150).",
+   "evidence": "docs/monster-motion-and-shadow-measurements-implement-1462-w69-20261222.json; docs/shadow-and-swing-order-fixes-paired-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/death; artifacts/implement-1462-w69/fixed/death",
+   "reason": "The green body sheen matches (kuluu-next-w7r7.146). The corpse ground shadow now leaves with the body on both clients (kuluu-next-w7r7.150). The violet flash is 0.97 of the reference over five paired deaths, inside the spread between repeats of one client (kuluu-next-w7r7.46). Nameplate (kuluu-next-w7r7.18) not re-checked.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.18",
@@ -10187,7 +10183,7 @@
    "scenario": "Monster family atmo (model 29) (group 21): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Reference clips btl0 then ma10 (2.29 s) with a purple and gold pillar at the body; Kuluu plays btl0, ma10 (2.25 s) and keeps a dark tentacle body with no pillar. Same pattern as the Atomos class on kuluu-next-w7r7.43.",
+   "reason": "Re-checked Kuluu-only on 4c9df2602 (engaged): Kuluu still draws the dark tentacle body and no purple and gold pillar; the recorded reference plays btl0 then ma10 with the pillar. Kuluu evidence artifacts/implement-b978-w40/recheck39/atomos-29-2321.jpg.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.43"
@@ -15775,6 +15771,56 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Neither client draws a nameplate for this object model at any capture, alive or dead, so none lingers; the object (Kuluu) and the arrow speck (reference) are gone by death6 in both.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family san (model 763) (group 217): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Both draw the same set of grey poles with a red banner at the spot; both play btl0 then idl0 with matching clip lengths (about 16.5 s). Class from the runsheet: npc, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family san (model 763) (group 217): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The poles and banner are gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bas (model 764) (group 218): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Both draw the same wooden stand hung with beaded garlands and blue cloth at the spot; both play btl0 then idl0 with matching clip lengths (about 16.5 s). Class from the runsheet: npc, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bas (model 764) (group 218): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The stand is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bas (model 765) (group 219): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Both draw the same red and green banners hung from a pole frame at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
    "reason_class": null
   }
  ]

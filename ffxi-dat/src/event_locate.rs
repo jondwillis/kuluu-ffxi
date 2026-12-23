@@ -30,6 +30,11 @@ pub fn overlay_event_dat_file_id(sub_no: u16) -> Option<u32> {
         })
 }
 
+/// The event-bytecode additions for the two bands above the zone ids, from the
+/// resolver at 0x100AEB80 (same research record as
+/// [`crate::zone_dat::STRING_DAT_SHARED_OFFSET`]).
+pub const EVENT_DAT_SHARED_OFFSET: u32 = 56_881;
+
 /// VTABLE/FTABLE file id of a zone's event-bytecode DAT. Resolve it through
 /// [`crate::archive::DatRoot::resolve`] at every use rather than caching the
 /// path: a client build can re-home a base file id and leave the superseded copy
@@ -38,8 +43,12 @@ pub fn event_dat_file_id(zone_id: u16) -> u32 {
     let id = u32::from(zone_id);
     if zone_id < ZONE_DAT_THRESHOLD {
         id + EVENT_DAT_LO_OFFSET
-    } else {
+    } else if zone_id < crate::zone_dat::SHARED_TABLE_MIN {
         id + EVENT_DAT_HI_OFFSET
+    } else if zone_id < crate::zone_dat::OVERLAY_TABLE_MIN {
+        id + EVENT_DAT_SHARED_OFFSET
+    } else {
+        id + OVERLAY_EVENT_DAT_OFFSET
     }
 }
 

@@ -381,6 +381,7 @@ impl SessionState {
             | AgentEvent::SceneSummary { .. }
             | AgentEvent::ActionStarted { .. }
             | AgentEvent::EntityEmoted { .. }
+            | AgentEvent::EntityJumped { .. }
             | AgentEvent::HumanInControl { .. }
             | AgentEvent::HumanReleased
             | AgentEvent::MusicChanged { .. }
@@ -484,6 +485,7 @@ impl SessionState {
             // A one-shot cue for the renderer; the session mirror keeps no state for it.
             AgentEvent::ZoneRoutineStart { .. }
             | AgentEvent::ActorRoutineStart { .. }
+            | AgentEvent::ChocoboDigStart { .. }
             | AgentEvent::MagicRoutineStart { .. }
             | AgentEvent::SynthesisEffectStart { .. }
             | AgentEvent::JobChangeEffectStart { .. } => false,

@@ -282,10 +282,14 @@ pub use self_chat::*;
 //       unlock sets of s2c 0x0AD, the tabula extdata and the event's tabula view.
 // v187: CharFlags.ballista_info and team_word - the team state of 0x0D, 0x037 and 0x067.
 // v188: MogHouseMenuLevel - the crystal chooser, crystal list and the Feed, Dry and Harvest questions.
-// v189: FurnishingPlacement.growth and seed - the plant of a flowerpot.
-// v190: CutsceneCue::SoundEffectLimit (0xD9); ActorFieldChange::Rotation and
+// v189: CharFlags.npc_away_sub - the away glyph sub-value of an NPC. PlayerSearchRow.seeking,
+//       .auto_party, .away and .languages - the result row's marks and language letters.
+// v193: ViewerEvent::EntityJumped, s2c 0x11E.
+// v194: ViewerEvent::ChocoboDigStarted - the dig motion of s2c 0x02F.
+// v195: FurnishingPlacement.growth and seed - the plant of a flowerpot.
+// v198: CutsceneCue::SoundEffectLimit (0xD9); ActorFieldChange::Rotation and
 //       ResetRotation (0xD8).
-pub const PROTOCOL_VERSION: u32 = 190;
+pub const PROTOCOL_VERSION: u32 = 198;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -659,6 +663,10 @@ pub struct CharFlags {
     /// the decode citation.
     #[serde(default)]
     pub no_turn_routine: bool,
+
+    /// The away sub-value of an NPC; ffxi-proto's `CharFlags::npc_away_sub` carries the citation.
+    #[serde(default)]
+    pub npc_away_sub: u8,
 }
 
 /// A mount being ridden. Retail draws the two arms from different model families
@@ -1532,6 +1540,17 @@ pub struct PlayerSearchRow {
     pub nation: Option<u8>,
     /// The player's rank in their nation.
     pub nation_rank: Option<u8>,
+    /// The player is seeking a party.
+    #[serde(default)]
+    pub seeking: bool,
+    /// The player accepts party invitations automatically.
+    #[serde(default)]
+    pub auto_party: bool,
+    #[serde(default)]
+    pub away: bool,
+    /// The search entry's language bits: 1, 2, 4 and 8.
+    #[serde(default)]
+    pub languages: u16,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -4928,6 +4947,15 @@ pub enum ViewerEvent {
         kind: PartyCallKind,
         sender: String,
     },
+
+    /// s2c 0x11E: `actor_id` jumps once.
+    EntityJumped {
+        actor_id: u32,
+    },
+    /// s2c 0x02F: play the chocobo dig motion on `actor_id` and its mount.
+    ChocoboDigStarted {
+        actor_id: u32,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -6023,7 +6051,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 190;
+        const VERSION: u32 = 198;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

@@ -474,6 +474,24 @@ pub(crate) const OP_SENDTAG: u8 = 0x43;
 /// The position-tag opcodes scale their work-slot raw values by this to get
 /// the c2s float coordinates (research/XiEvents/OpCodes/0x0047.md).
 const XZY_COORD_SCALE: f32 = 0.001;
+
+/// The c2s 0x05C dir byte of a 0x47 heading in 1/4096-turn work units. The
+/// reference converts to radians with its literals, wraps into one turn,
+/// scales by 256/2pi and truncates, so a heading on an exact byte step lands
+/// one below (docs/reference-citation-events-vm2-contracts.json,
+/// `c2s_0x05C_heading`). The fold order is load-bearing at the last ulp.
+#[allow(clippy::approx_constant, clippy::excessive_precision)]
+pub fn heading_wire_byte(work: i32) -> u8 {
+    const TURN: f32 = 6.2831855;
+    let mut radians = work as f32 * 6.283 * 0.00024414062;
+    while radians > TURN {
+        radians -= TURN;
+    }
+    while radians < 0.0 {
+        radians += TURN;
+    }
+    (radians * 256.0 * 0.15915495) as i32 as u8
+}
 /// s2c PENDINGNUM's num[8] lands in Work_Zone starting at this index
 /// (research/XiPackets/world/server/0x005C GP_SERV_PENDINGNUM).
 const PENDING_NUM_WORK_ZONE_BASE: usize = 2;
@@ -3314,25 +3332,18 @@ impl EventVm {
                     _ => self.exec_pointer += 2,
                 },
                 // Case 0 sends the position tag: c2s EVENTENDXZY with x/y/z
-                // scaled from work-slot raw values and the heading byte on LSB's
-                // 0..=255 rotation scale (research/XiEvents/OpCodes/0x0047.md;
-                // vendor/server/src/common/utils.cpp radianToRotation).
+                // scaled from work-slot raw values and the heading byte of
+                // [`heading_wire_byte`] (research/XiEvents/OpCodes/0x0047.md).
                 // Execution continues into the following case-1 poll, which
                 // always yields: in place until the server acks, then past
                 // itself (docs/reference-citation-events-vm2-contracts.json).
                 OP_EVENTPOSSET => match self.byte_at(1) {
                     0 => {
-                        // Retail evaluates left-to-right with its own literals
-                        // (research/XiEvents/OpCodes/0x0047.md); the fold order
-                        // is load-bearing at the last ulp. 6.283 is retail's
-                        // authored literal, not a stand-in for TAU, so it stays exact.
-                        #[allow(clippy::approx_constant)]
-                        let radians = self.getworkofs(8, 0) as f32 * 6.283 * 0.00024414062;
                         self.arm_pending_tag(PendingTag::SendXzy {
                             x: self.getworkofs(2, 0) as f32 * XZY_COORD_SCALE,
                             y: self.getworkofs(4, 0) as f32 * XZY_COORD_SCALE,
                             z: self.getworkofs(6, 0) as f32 * XZY_COORD_SCALE,
-                            dir: ((radians / (2.0 * std::f32::consts::PI)) * 256.0) as u8,
+                            dir: heading_wire_byte(self.getworkofs(8, 0)),
                             end_para: self.work_zone(1) as u32,
                         });
                         self.exec_pointer += 10;
@@ -11383,6 +11394,24 @@ mod tests {
 
         e.ack_server();
         assert_eq!(e.step(), StepResult::Done);
+    }
+
+    /// Exact byte steps land one below them: the Dremi teleport's work value
+    /// 3072 is the recorded reference byte 191 against Kuluu's former 192
+    /// (docs/domain-invasion-dremi-teleport-survey-67d9-p53-20261205.json).
+    /// Values off a step keep their byte, and work outside one turn wraps.
+    #[test]
+    fn heading_wire_byte_follows_the_reference_conversion() {
+        assert_eq!(heading_wire_byte(0), 0);
+        assert_eq!(heading_wire_byte(3072), 191);
+        assert_eq!(heading_wire_byte(1024), 63);
+        assert_eq!(heading_wire_byte(1032), 64);
+        assert_eq!(heading_wire_byte(3080), 192);
+        assert_eq!(heading_wire_byte(-1024), 192);
+        assert_eq!(heading_wire_byte(5120), 63);
+        assert_eq!(heading_wire_byte(4095), 255);
+        assert_eq!(heading_wire_byte(4096), 255);
+        assert_eq!(heading_wire_byte(8192), 255);
     }
 
     /// PENDINGNUM's num[8] lands in Work_Zone from index 2 and a later read

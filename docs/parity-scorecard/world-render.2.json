@@ -4,56 +4,6 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
-   "scenario": "Monster family san (model 763) (group 217): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same set of grey poles with a red banner at the spot; both play btl0 then idl0 with matching clip lengths (about 16.5 s). Class from the runsheet: npc, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family san (model 763) (group 217): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The poles and banner are gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family bas (model 764) (group 218): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same wooden stand hung with beaded garlands and blue cloth at the spot; both play btl0 then idl0 with matching clip lengths (about 16.5 s). Class from the runsheet: npc, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family bas (model 764) (group 218): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The stand is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family bas (model 765) (group 219): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same red and green banners hung from a pole frame at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
    "scenario": "Monster family bas (model 765) (group 219): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -8199,7 +8149,7 @@
    "scenario": "Monster family atmo (model 2321) (group 551): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w46/kuluu sha256 2a13d95b (same binary as survey-8d0c-w43, main 297aee43) saved profile, survey-8d0c-w46 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws a purple light column with no skeleton layers; Kuluu draws the same column with dark crystal shards inside it and starts idl0. Same pattern as group 554 on kuluu-next-w7r7.43.",
+   "reason": "Re-checked Kuluu-only on 4c9df2602 (held idle): Kuluu still draws dark crystal shards inside the purple light column; the recorded reference draws the column with no skeleton layers. Kuluu evidence artifacts/implement-b978-w40/recheck39/atomos-29-2321.jpg.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.43"
@@ -10695,6 +10645,24 @@
   },
   {
    "family": "world-render",
+   "scenario": "Player-race look with two katanas: which standing swing routine (ati4 or ati5) each swing plays (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired on the w69 build: 14 of 14 swings play the same clip, starting ati5. Unarmed also matches, 9 of 9.",
+   "bead": "kuluu-next-w7r7.148",
+   "evidence": "docs/shadow-and-swing-order-fixes-paired-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/swings/fixed",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Al'Taieu: ground shadows of actors on the green floor (terrain type 8)",
+   "status": "matched",
+   "reason": "Paired on the w69 build: no shadow on either client on the green floor; the platform and West Ronfaure still draw it on both. Terrain type 9 not visited.",
+   "bead": "kuluu-next-fk50.178",
+   "evidence": "docs/shadow-and-swing-order-fixes-paired-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/fixed/shadow",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
    "scenario": "Black magic cast aura: nested outline echoes around the caster pillar",
    "status": "different",
    "reason_class": "needs-fix",
@@ -10705,22 +10673,20 @@
   },
   {
    "family": "world-render",
-   "scenario": "Player-race look with two katanas: which standing swing routine (ati4 or ati5) each swing plays (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Out of phase from swing 1: the reference takes the DAT order (ati5 first), Kuluu player-race actors sort by digit.",
-   "bead": "kuluu-next-w7r7.148",
-   "evidence": "docs/monster-motion-and-shadow-measurements-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/swings",
+   "scenario": "Ru'Aun Gardens floor at 0,-56,-590: stone and grass textures of the sub-area interior",
+   "status": "matched",
+   "reason": "Kuluu c4bf5b15b draws the zone's stone and grass textures with the reference layout (paired stored frame); stone tint differs by about 14 levels at a later Vana time.",
+   "bead": "kuluu-next-4cz2",
+   "evidence": "docs/ruaun-floor-subarea-textures-observations-20261222.json",
    "identity": "november"
   },
   {
    "family": "world-render",
-   "scenario": "Al'Taieu: ground shadows of actors on the green floor (terrain type 8)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no shadow of any form on terrain type 8 or 9 in zone 33; Kuluu draws the silhouette and the blob.",
-   "bead": "kuluu-next-fk50.178",
-   "evidence": "docs/monster-motion-and-shadow-measurements-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/shadow",
+   "scenario": "Ru'Aun Gardens warp ring at 0,-56,-590: purple glow, light beam and purple ring glyphs",
+   "status": "matched",
+   "reason": "Paired frames at the same camera: ring glow, beam and glyph colour alike; reference left, Kuluu right.",
+   "bead": "kuluu-next-f2yc",
+   "evidence": "docs/zone-immediate-generator-observations-20261222.json",
    "identity": "november"
   }
  ]

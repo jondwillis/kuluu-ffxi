@@ -48,12 +48,11 @@
   {
    "family": "communication",
    "scenario": "Link List with several members: '[ / ]' job column, italic names, zone column (blank for own zone)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-mwmc.3.6",
-   "evidence": "artifacts/implement-b978-w40/recheck30/sheet-linklist.png; reference half: artifacts/communications-568a/linkshell-two.png",
+   "evidence": "artifacts/implement-b978-w38/linklist-tell.png; artifacts/communications-568a/linkshell-two.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Badge, job and race, rank and italic name match. Still missing: the reference fills the rest of the page with empty member cells (slot squares, 10 cells per page counting members); Kuluu draws none. Tint and the other-zone column were not requalified here. (Kuluu 28a15b787, 2026-12-22, Kuluu alone against the stored reference half, implement-b978-w40.)"
+   "reason": "Kuluu c7cb28149 on a local server, against the stored reference observation: members listed with ten slots; the anonymous holder shows '[ / ]' and italic name, the other zone is shown."
   },
   {
    "family": "communication",
@@ -121,11 +120,10 @@
   {
    "family": "communication",
    "scenario": "Link List > Tell overlay and return focus",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-mwmc.3.6",
-   "evidence": "artifacts/implement-b978-w40/recheck30/sheet-linklist.png (frames 2-4); reference half: artifacts/communications-568a/linkshell-member-options.png, linkshell-member-tell-draft.png, linkshell-member-tell-canceled.png",
-   "reason_class": "needs-fix",
-   "reason": "Still differs. Stored reference frames: member Tell closes the member menu and the Link List, but the Commands menu and the held-item list stay drawn behind the '/tell <name>' draft, and stay after Escape with a 'Say' line open. Kuluu closes every window on Tell (draft and 'Say>' after Escape match). The older 'roster stays behind the draft' wording does not match these frames. (Kuluu 28a15b787, 2026-12-22, Kuluu alone against the stored reference half, implement-b978-w40.)",
+   "evidence": "artifacts/implement-b978-w38/linklist-tell.png; artifacts/communications-568a/linkshell-member-tell-draft.png",
+   "reason": "Kuluu c7cb28149 on a local server, against the stored reference observation: Tell keeps the held list behind the draft and Escape leaves the Say line open over it.",
    "identity": "november"
   },
   {
@@ -842,12 +840,11 @@
   {
    "family": "communication",
    "scenario": "/sea result rows: party and self name colour and flag marker",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.113",
-   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_b_search, ref s03-sea-plain-refnonanon.png, e03-sea-all.png; kul k04-sea.png, e03-sea-all.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "evidence": "artifacts/implement-b978-w41/search/sea-rows.jpg; docs/search-result-row-marks-20261222.json",
    "identity": "november",
-   "reason": "Reference draws the self row yellow, party rows cyan, and an 'E' marker for two anonymous characters; Kuluu draws all names white with no marker. Name truncation in the reference is a layout difference inside tolerance.",
-   "reason_class": "needs-fix"
+   "reason": "Reference 4cb22de1 baseline and Kuluu branch implement-b978-w41, local server slot, 2026-12-22: self yellow and party cyan, language letters J E G F on seeking and auto-party rows including anonymous ones, and green, orange, away and hidden marks. Kuluu draws whole names where the reference cuts coloured names short (scalable column), and square marks where the reference draws orbs."
   },
   {
    "family": "communication",
@@ -872,19 +869,19 @@
    "scenario": "/sitchair 1-7, own view: actor seated on the chair prop with no chat line",
    "status": "different",
    "bead": "kuluu-next-1yjl.11.1",
-   "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 1; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "evidence": "artifacts/implement-b978-w38/sit/sitchair-ref-observer-vs-kuluu-own.png",
    "identity": "november",
-   "reason": "The reference seats the actor on a chair prop with no chat line, with or without key item 2834 (absence inferred from the keyitems blob), and ignores chairs 0 and 99; Kuluu prints '/sitchair: not supported yet'.",
+   "reason": "2026-12-22: Kuluu now sends /sitchair and seats the actor on the chair prop (checked with no argument only). Numbers 1-7, 0, 99 and the key item case are not paired yet.",
    "reason_class": "needs-fix"
   },
   {
    "family": "communication",
    "scenario": "/sitchair, observer view: the other player is drawn seated on the chair prop",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.11.1",
-   "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 1; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "evidence": "artifacts/implement-b978-w38/sit/sitchair-ref-own-vs-kuluu-observer.png; artifacts/implement-b978-w38/sit/sitchair-ref-observer-vs-kuluu-own.png",
    "identity": "november",
-   "reason": "Kuluu draws the reference's seated actor standing with no chair.",
+   "reason": "2026-12-22: a Kuluu observer draws a reference Hume sitter on the chair prop, seated, with its nameplate, as the reference draws it.",
    "reason_class": "needs-fix"
   },
   {
@@ -999,11 +996,10 @@
   {
    "family": "communication",
    "scenario": "Linkshell window row order with a linkshell or pearlsack and a linkpearl held",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-mwmc.6",
-   "evidence": "artifacts/implement-b978-w40/recheck30/sheet-order.png; reference half: observation survey-e1c4-wz (ref 4cb22de, 2026-12-01) recorded in the earlier text of this row",
-   "reason_class": "needs-fix",
-   "reason": "Still differs. With the Linkpearl in inventory slot 14 and the equipped Linkshell in slot 52, Kuluu lists the pearl first (rows sort by inventory index, kuluu/src/view_native/text_input/linkshell.rs held rows). The reference lists shell or sack above the pearl; its full sort key is unobserved. (Kuluu 28a15b787, 2026-12-22, Kuluu alone against the stored reference half, implement-b978-w40.)",
+   "evidence": "artifacts/implement-b978-w38/linkshell-order.png",
+   "reason": "Kuluu c7cb28149 on a local server, against the stored reference observation: shell in slot 25 lists above pearl in slot 14 (sack order covered by unit test).",
    "identity": "november"
   },
   {
@@ -1378,8 +1374,8 @@
    "scenario": "Observer view of /jump by a reference Galka performer: the reference observer draws a jump, the Kuluu observer no motion",
    "status": "different",
    "bead": "kuluu-next-1yjl.11.1",
-   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
-   "reason": "Reference observer motion peaks at 23.7 at about 2 s after the send; the Kuluu observer shows noise only. Kuluu cannot send /jump (kuluu-next-1yjl.11.1).",
+   "evidence": "artifacts/implement-b978-w38/sit/jump-reference-seen-by-kuluu.png",
+   "reason": "2026-12-22: Kuluu now draws the jump of a reference Hume performer. A Galka performer is not checked.",
    "identity": "november",
    "reason_class": "needs-fix"
   },

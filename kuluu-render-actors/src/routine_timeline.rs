@@ -1471,24 +1471,42 @@ fn dispatch_due_stages(
     }
 }
 
-/// Stage 0x73: starts the routine the stage names as a separate looping entry on the same
+/// The stages that start and end routines on their own actor, applied in the order they were
+/// written. A weapon DAT's draw routine ends its loop and starts it again on one frame, so a
+/// start applied before that frame's stop would be removed by it.
+///
+/// Stage 0x73 starts the routine the stage names as a separate looping entry on the same
 /// actor and target. The name resolves nearest-first from the directory the stage was
 /// authored in, through the [`RoutineTree`] of the emitting routine's assets, else the
 /// entity's. The new entry shares the emitting routine's assets. A tree without the name
 /// starts nothing (docs/door-type-lamp-light-routines-static-research-20261205.md rule 4).
-///
 /// The new entry is pushed directly, so its frame-0 stages dispatch on the next tick.
-pub fn dispatch_start_looping_routine_stages(
+///
+/// 0x5F StopRoutine - the worm's dig (`ini1`) stops `init` and its pop-up stops `ini1` this way.
+/// xim stops every sequence named by the stage on the same actor; here that is a plain removal
+/// from the vec. The stopped routine's remaining stages simply never fire - including any 0x2D
+/// StopParticle, which retail does not run for a stopped sequence either (research/xim
+/// EffectRoutineInstance.kt EffectSequence.stop). A 0x85 StopLinkedRoutine stops the named
+/// routine on the same actor the same way; the Amaranth's death `kil1` ends its looping `lop1`.
+pub fn dispatch_routine_control_stages(
     mut events: MessageReader<SchedulerStageEvent>,
     mut q: Query<(&mut ActiveSchedulers, Option<&ActionAssets>)>,
 ) {
     for ev in events.read() {
-        if ev.stage.stage.kind != StageKind::StartLoopingRoutine {
+        let kind = ev.stage.stage.kind;
+        if !matches!(
+            kind,
+            StageKind::StartLoopingRoutine | StageKind::StopRoutine | StageKind::StopLinkedRoutine
+        ) {
             continue;
         }
         let Ok((mut scheds, entity_assets)) = q.get_mut(ev.actor) else {
             continue;
         };
+        if kind != StageKind::StartLoopingRoutine {
+            scheds.remove_routine_named(&ev.stage.stage.id);
+            continue;
+        }
         let routine_assets = scheds.routine_assets_handle(ev.identity.routine_instance);
         let Some(tree) = routine_assets
             .as_deref()
@@ -1510,30 +1528,6 @@ pub fn dispatch_start_looping_routine_stages(
         // A loop belongs to the model whose routine started it, so a model rebuild ends it too.
         active.model_root = scheds.model_root_of(ev.identity.routine_instance);
         scheds.push(active.looping());
-    }
-}
-
-// 0x5F StopRoutine - the worm's dig (`ini1`) stops `init` and its pop-up stops `ini1` this way.
-// xim stops every sequence named by the stage on the same actor; here that is a plain removal
-// from the vec. The stopped routine's remaining stages simply never fire - including any 0x2D
-// StopParticle, which retail does not run for a stopped sequence either (research/xim
-// EffectRoutineInstance.kt EffectSequence.stop). A 0x85 StopLinkedRoutine stops the named
-// routine on the same actor the same way; the Amaranth's death `kil1` ends its looping `lop1`.
-pub fn dispatch_stop_routine_stages(
-    mut events: MessageReader<SchedulerStageEvent>,
-    mut q: Query<&mut ActiveSchedulers>,
-) {
-    for ev in events.read() {
-        if !matches!(
-            ev.stage.stage.kind,
-            StageKind::StopRoutine | StageKind::StopLinkedRoutine
-        ) {
-            continue;
-        }
-        let Ok(mut scheds) = q.get_mut(ev.actor) else {
-            continue;
-        };
-        scheds.remove_routine_named(&ev.stage.stage.id);
     }
 }
 

@@ -48,6 +48,7 @@ use kuluu_render::hud::config_page::{
     ConfigPagePresenterPlugin, ConfigPagePresenterSet, ListPageCursors, PageKey, PageOutcome,
 };
 use kuluu_render::hud::config_page::{ConfigFieldValuesExt, ConfigKeyExt, ConfigPageIdExt};
+use kuluu_render::hud::config_page::{ConfigPagePointer, ConfigPagePointerSet};
 use kuluu_render::hud::config_submenu::{line_limit_follow, CHAT_TIMESTAMP, MULTI_WINDOW};
 use kuluu_render::hud::item_detail::{ItemAutoSort, ItemSortType};
 use kuluu_render::hud::macro_bar::{MacroPaletteLayout, MacroPalettePosition, MacroPaletteSize};
@@ -134,6 +135,13 @@ impl Plugin for ConfigPagesPlugin {
                 )
                     .chain()
                     .before(ConfigPagePresenterSet)
+                    .run_if(in_state(AppPhase::InGame)),
+            )
+            .add_systems(
+                Update,
+                config_page_pointer_system
+                    .after(ConfigPagePointerSet)
+                    .before(apply_config_edits)
                     .run_if(in_state(AppPhase::InGame)),
             );
     }
@@ -231,6 +239,34 @@ impl PageInput<'_> {
                 if let InputMode::Menu(stack) = &mut *self.mode {
                     stack.pop();
                 }
+            }
+        }
+    }
+}
+
+/// Applies the pointer to the open field page through the same cursor and
+/// keys as the keyboard: a clicked choice applies, and a pressed slider track
+/// grabs the slider without moving its level.
+fn config_page_pointer_system(
+    mut pointers: MessageReader<ConfigPagePointer>,
+    mut page: PageInput,
+    mut edits: MessageWriter<ConfigFieldEdited>,
+) {
+    for pointer in pointers.read() {
+        let Some(open) = open_page(&page.mode) else {
+            continue;
+        };
+        if open.list().is_some() || page.key_assign.is_open() {
+            continue;
+        }
+        let cursor = page.cursors.get_mut(open);
+        match *pointer {
+            ConfigPagePointer::Choose { field, option } => {
+                (cursor.field, cursor.option, cursor.grabbed) = (field, option, false);
+                page.press(PageKey::Confirm, &mut edits);
+            }
+            ConfigPagePointer::Grab { field } => {
+                (cursor.field, cursor.option, cursor.grabbed) = (field, 0, true);
             }
         }
     }

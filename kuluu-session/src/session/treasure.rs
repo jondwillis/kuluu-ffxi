@@ -8,6 +8,7 @@
 
 use crate::event_bus::EventSender;
 use ffxi_proto::decode::{TrophyEntryKind, TrophyJudge, TrophyList, TrophySolution};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crate::state::{
@@ -26,6 +27,7 @@ pub(super) struct SysMesResolver {
     titles: Option<Option<TitleText>>,
     ballista: Option<Option<super::ballista::BallistaText>>,
     area_short_names: Option<Vec<String>>,
+    area_names: Option<Arc<[String]>>,
     /// Lines held until the end of the datagram that carried them.
     pub(super) held: Vec<ChatLine>,
 }
@@ -71,6 +73,7 @@ impl SysMesResolver {
             titles: None,
             ballista: None,
             area_short_names: None,
+            area_names: None,
             held: Vec::new(),
         }
     }
@@ -183,6 +186,8 @@ impl SysMesResolver {
         if let Some(item) = &item {
             item.fill(&mut params, 0);
         }
+        let area_names = self.area_names();
+        params.area_names = &area_names;
         params.strings[0] = Some(player_name);
         for (slot, carried) in params.strings.iter_mut().zip(strings) {
             if let Some(carried) = carried {
@@ -192,8 +197,22 @@ impl SysMesResolver {
         let line = self
             .table()?
             .message(usize::from(message.message_id), &params)?;
-        let lines = chat_lines(&line);
+        // The reference logs a message with several rows as one entry
+        // (docs/system-message-rows-and-zone-line-retrial-implement-1462-w75-20261222.json).
+        let mut lines = chat_lines(&line);
+        super::battle_log_mode::join_rows(&mut lines);
         (!lines.is_empty()).then_some(lines)
+    }
+
+    fn area_names(&mut self) -> Arc<[String]> {
+        let root = self.root.as_ref();
+        self.area_names
+            .get_or_insert_with(|| {
+                root.map(|r| ffxi_dat::zone_short_names::read_area_names(r))
+                    .unwrap_or_default()
+                    .into()
+            })
+            .clone()
     }
 
     /// The install the resolver reads, for callers that compose from other
@@ -221,7 +240,7 @@ impl SysMesResolver {
         params.b_numbers[1] = i64::from(quantity);
         params.e_numbers[0] = i64::from(item_id);
         params.e_numbers[1] = i64::from(quantity);
-        let line = self.table()?.message(92, &params)?;
+        let line = self.table()?.message(sysmes::bazaar::SALE, &params)?;
         let lines = chat_lines(&line);
         (!lines.is_empty()).then_some(lines)
     }
@@ -246,6 +265,29 @@ impl SysMesResolver {
         let line = self.table()?.message(message, &params)?;
         let lines = chat_lines(&line);
         (!lines.is_empty()).then_some(lines)
+    }
+
+    /// The line a Delivery Box refusal prints, from the install's client
+    /// strings.
+    pub(super) fn delivery_refusal(
+        &mut self,
+        refusal: crate::delivery_box::DeliveryRefusal,
+    ) -> ChatLine {
+        use ffxi_dat::xistring::{XiStringTable, FORMAT_TEXT_CLIENTS, REFUSAL_TEXT_FILE_ID};
+        let text = self
+            .root
+            .as_deref()
+            .filter(|root| FORMAT_TEXT_CLIENTS.contains(&root.profile().name()))
+            .and_then(|root| XiStringTable::open(root, REFUSAL_TEXT_FILE_ID))
+            .and_then(|table| table.text(refusal.table_entry()))
+            .unwrap_or_else(|| refusal.fallback_text().to_string());
+        ChatLine::plain(
+            ChatChannel::GameMessage {
+                log_mode: Some(crate::delivery_box::REFUSAL_LOG_MODE),
+            },
+            "",
+            text,
+        )
     }
 
     /// The line a taken or returned Receive-box parcel prints, such as "You
@@ -864,6 +906,40 @@ mod tests {
             .any(|s| s.kind == ChatSpanKind::Item && s.text == "bunches of gysahl greens"));
     }
 
+    /// The assist channel notices as the reference printed them
+    /// (docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json).
+    /// Entry 318 names its three zones itself.
+    #[test]
+    fn the_assist_channel_notices_name_their_unit_and_zones() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut resolver = SysMesResolver::new(Some(std::sync::Arc::new(root)));
+        let mut text = |message_id| {
+            resolver
+                .system_message(
+                    &ffxi_proto::decode::SystemMessage {
+                        para: 0,
+                        para2: 0,
+                        message_id,
+                    },
+                    "Shadecheck",
+                )
+                .expect("entry composes")
+                .iter()
+                .map(|line| line.text.clone())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            text(317),
+            ["You will no longer be able to chat in this channel in 0 minutes."]
+        );
+        assert_eq!(text(318).len(), 1, "one entry with a line break");
+        assert!(text(318).join("\n").ends_with(
+            "following areas: \nNorthern San d'Oria, Bastok Mines, and Windurst Walls."
+        ));
+    }
+
     /// Reference texts from reference-v32-sysmodes with parameters 1 and 2.
     #[test]
     fn reference_system_messages_compose_with_their_lines_and_modes() {
@@ -889,10 +965,7 @@ mod tests {
         let logout = compose(7);
         assert_eq!(
             texts(&logout),
-            [
-                "Executing logout in 1 seconds.",
-                "Cancel healing to remain logged in."
-            ]
+            ["Executing logout in 1 seconds.\nCancel healing to remain logged in."]
         );
         assert_eq!(
             logout[0].channel,

@@ -204,21 +204,19 @@
   {
    "family": "config",
    "scenario": "Config > Gameplay: pointer applies Inventory Type choice",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ctw2.5",
-   "evidence": "artifacts/ctw2-1-kuluu-20261123/{type2-center,type2-ref,type1-click}.png and requests.jsonl; kuluu-next-ctw2.1",
-   "reason_class": "needs-fix",
-   "reason": "The November reference applies a clicked choice. Kuluu build dc37993b080d3921 leaves either choice unchanged when clicked at its visible center. Keyboard Enter applies the focused choice in both. Current HEAD needs a re-trial.",
+   "evidence": "artifacts/implement-b978-w38/config-gameplay-pointer.png; docs/config-page-observations.md",
+   "reason": "Kuluu (branch implement-b978-w38), key-drive pointer: a click on Type 2 then Type 1 applies each choice and moves focus to the pill; config reads back 1 then 0.",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Gameplay: pointer grabs Sound Effects Volume",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ctw2.5",
-   "evidence": "artifacts/ctw2-1-kuluu-20261123/{drag,drag-ref,slider-keyboard,verified-restored}.png and requests.jsonl; kuluu-next-ctw2.1",
-   "reason_class": "needs-fix",
-   "reason": "Dragging the track grabs the slider in the reference. In Kuluu build dc37993b080d3921 it leaves focus on Inventory Type. Keyboard grab and step behavior agree. Current HEAD needs a re-trial.",
+   "evidence": "artifacts/implement-b978-w38/config-gameplay-pointer.png; docs/config-page-observations.md",
+   "reason": "Kuluu (branch implement-b978-w38), key-drive pointer: a drag on the track grabs the slider and leaves it full as the reference does; Left and Right step it while grabbed and do nothing after release.",
    "identity": "november"
   },
   {
@@ -2496,11 +2494,10 @@
   {
    "family": "config",
    "scenario": "Battle log: the Time Bomb's Self-Destruct line names the move as the reference does",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.23",
-   "evidence": "docs/config-chat-filters-lv3-countdown-paired-observations-survey-67d9-p72-20261205.json (survey-67d9-p72; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 430100a3e6d8, HEAD eda4089b, minimal-ui chat-keep-visible; chars Lobbyrone 26 (reference) / Lobbykone 28 (Kuluu), Waughroon Shrine battlefield '3, 2, 1...', local lock server slot 0 on JonathaMini8044)",
-   "reason_class": "needs-fix",
-   "reason": "Reference: 'The Time Bomb uses Self-Destruct.' (mode 28). Kuluu: 'The Time Bomb uses Self-destruct Bomb 321.' Kuluu names the move from the LSB mob_skills identifier; same cause as kuluu-next-0x8c.13.",
+   "evidence": "docs/config-chat-filters-lv3-countdown-paired-observations-survey-67d9-p72-20261205.json (stored reference half, self_destruct_after_last_line) | artifacts/implement-b978-w40/recheck39/timebomb-chat.json and timebomb.jpg (Kuluu built from 4c9df2602, local slot 1 server, Waughroon Shrine '3, 2, 1...')",
+   "reason": "2026-12-22 re-trial on 4c9df2602: after the countdown, Kuluu logs 'The Time Bomb uses Self-Destruct.' in chat mode 28, the same text and mode as the reference.",
    "identity": "november"
   },
   {
@@ -3424,6 +3421,15 @@
    "reason": "Reference and Kuluu print no line for the other PC's Cure under Screen; Protect lines still print. Kuluu implement-1462-w22 builds up to the lg9.23 commit, reference pin 4cb22de1, game 30261102_0, local server, 2026-12-22.",
    "bead": "kuluu-next-vxne.61",
    "evidence": "docs/party-battle-modes-implement-1462-w22-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3 Weapon Effect ON and OFF with a hand-to-hand effect weapon (Girru 18786, MNK 99): ON shows a flame glow on both fists from the end of the draw until the sheathe, OFF shows none",
+   "status": "matched",
+   "reason": "Paired 2026-12-22 after ordered loop stop/start dispatch: ON glow on both fists and OFF no glow agree, player and partner. Stills only; flame flicker timing not compared.",
+   "bead": "kuluu-next-vxne.6.9",
+   "evidence": "docs/weapon-effect-girru-paired-observations-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/girru/on_ref_kuluu.jpg; artifacts/implement-b978-w36/girru/off_ref.jpg; artifacts/implement-b978-w36/girru/off_kuluu.jpg",
    "identity": "november"
   }
  ]

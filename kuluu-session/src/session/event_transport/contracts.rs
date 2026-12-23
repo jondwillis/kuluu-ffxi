@@ -12,7 +12,8 @@ const PLAYER: u32 = 17_455_719;
 pub(crate) const NPC: u32 = 17_793_078;
 pub(super) const INDEX: u16 = 54;
 const EVENT: u16 = 221;
-const TEXT_ZONE: u16 = 230;
+// The fixtures send EventNum2 equal to EventNum, as LSB does.
+const TEXT_ZONE: u16 = ZONE;
 pub(super) const TICK: f32 = 0.2;
 pub(super) const FARE: i32 = 100;
 const SCRIPT_FARE: i32 = 200;

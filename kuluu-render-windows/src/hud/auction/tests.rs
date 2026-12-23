@@ -1256,3 +1256,28 @@ fn installed_help_table_holds_each_category_line() {
     assert_eq!(help(&[8], 2), "View miscellaneous items 3 on auction.");
     assert_eq!(help(&[8], 7), "View automaton parts on auction.");
 }
+
+#[test]
+fn sell_rows_dim_an_augment_that_adds_ex() {
+    const BRONZE_CAP: u16 = 12448;
+    let mut snap = inventory_snapshot(&[(1, BRONZE_CAP, false), (2, BRONZE_CAP, false)]);
+    snap.item_augment_headers = vec![kuluu_snapshot::ItemAugmentHeader {
+        container: ffxi_proto::map::container::LOC_INVENTORY,
+        slot: 1,
+        item: BRONZE_CAP,
+        kind: 2,
+        sub_kind: 3,
+    }];
+    let facts = HashMap::from([(
+        BRONZE_CAP,
+        ItemFacts {
+            item_type: 5,
+            flags: Some(0),
+            ..Default::default()
+        },
+    )]);
+    assert_eq!(
+        sellable(&snap, &facts),
+        [(BRONZE_CAP, false), (BRONZE_CAP, true)]
+    );
+}

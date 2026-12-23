@@ -40,15 +40,15 @@ pub use cue::{
 };
 pub use dialog_text::{
     clean_display, clean_log_line, color_mark, name_slot, resolve_gender_brackets,
-    resolve_slot_choice_brackets, split_color_runs, ColorRun, NAME_SLOT_PARAMS,
+    resolve_slot_choice_brackets, split_color_runs, text_color_code, ColorRun, NAME_SLOT_PARAMS,
 };
 pub use ffxi_vocab::casting_time_readout::CastingTimeReadout;
 pub use runner::{DialogFrame, DialogRunner, DialogStep, FrameSegment, EVENT_CANCELLED_END_PARA};
 pub use server_cancel::{EventControl, SERVER_CANCEL_CASE};
 pub use vm::{
-    ChocobetKind, ChocobetWindow, DeliveryClockTicks, DeliveryReadiness, EventChoice, EventMessage,
-    EventTextInput, EventTextInputKind, EventVm, MapMarkerRef, MotionResidency, NameSlot, Park,
-    PendingTag, RankingEntry, RankingReply, RankingRequest, RankingView, RecipeReply,
-    RecipeRequest, StepResult, WorldPassReply, WorldPassRequest, NAME_SLOTS,
-    OPCODE_BUDGET_PER_STEP,
+    heading_wire_byte, ChocobetKind, ChocobetWindow, DeliveryClockTicks, DeliveryReadiness,
+    EventChoice, EventMessage, EventTextInput, EventTextInputKind, EventVm, MapMarkerRef,
+    MotionResidency, NameSlot, Park, PendingTag, RankingEntry, RankingReply, RankingRequest,
+    RankingView, RecipeReply, RecipeRequest, StepResult, WorldPassReply, WorldPassRequest,
+    NAME_SLOTS, OPCODE_BUDGET_PER_STEP,
 };

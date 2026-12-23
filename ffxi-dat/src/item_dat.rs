@@ -493,6 +493,34 @@ impl ItemTable {
         read_item_strings(&self.block(item_id)?.1).map(|strings| strings.name)
     }
 
+    /// Every item's name, reading each item DAT once. A caller that wants an id
+    /// for a name builds its map from this; a lookup by id uses
+    /// [`ItemTable::name`].
+    pub fn names(&self) -> Vec<(u16, String)> {
+        let mut out = Vec::new();
+        for file in &self.files {
+            let Ok(data) = std::fs::read(&file.path) else {
+                continue;
+            };
+            for (index, raw) in data
+                .chunks_exact(file.layout.stride())
+                .take(file.blocks)
+                .enumerate()
+            {
+                let mut block = raw.to_vec();
+                decode_bytes(&mut block);
+                let item_id = file.base.wrapping_add(index as u16);
+                if read_u32_le(&block, 0x00).map(|id| id as u16) != Some(item_id) {
+                    continue;
+                }
+                if let Some(strings) = read_item_strings(&block) {
+                    out.push((item_id, strings.name));
+                }
+            }
+        }
+        out
+    }
+
     pub fn icon(&self, item_id: u16) -> Option<GraphicImage> {
         decode_icon(&self.block(item_id)?.1)
     }

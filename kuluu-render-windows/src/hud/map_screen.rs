@@ -485,6 +485,16 @@ pub const MAP_FOCUS_ANCHOR: Vec2 = Vec2::new(200.0 / 512.0, 0.5);
 /// (artifacts/survey-67d9-p9/map1_ref.png against map file 5470).
 const OPAQUE_MAP_ALPHAS: (f32, f32) = (0.408, 0.909);
 
+/// The reference shows the whole zone map while the Wide Scan list is open
+/// (artifacts/implement-b978-w39/wide-scan/pair_two_down.png). The player's zoom stays.
+fn drawn_map_zoom(state: &MapScreenState) -> f32 {
+    if state.mode == MapSubMode::WideScan {
+        MapZoom::MIN
+    } else {
+        state.zoom.get()
+    }
+}
+
 /// Window height over width when the map surface has no layout yet.
 const MAP_FALLBACK_ASPECT: f32 = 9.0 / 16.0;
 
@@ -636,7 +646,7 @@ pub(crate) fn update_map_view(
             Some(Vec2::new(player.translation.x, player.translation.z))
         })
         .unwrap_or((full.min + full.max) * 0.5);
-    let visible = map_visible_window(full, focus, map_state.zoom.get(), aspect);
+    let visible = map_visible_window(full, focus, drawn_map_zoom(&map_state), aspect);
     let held = visible.min + MAP_FOCUS_ANCHOR * (visible.max - visible.min);
     if map_state.focus != Some(held) {
         map_state.focus = Some(held);
@@ -753,10 +763,17 @@ pub struct WidescanRow {
 /// entries, which the reference hides (unverified lead) entirely when unnamed (research/XiPackets
 /// world/server/0x00F4; `widescan_entry_hidden`).
 pub fn widescan_rows(snap: &SceneSnapshot) -> Vec<WidescanRow> {
-    snap.widescan
+    let mut entries: Vec<_> = snap
+        .widescan
         .entries
         .iter()
         .filter(|e| !widescan_entry_hidden(e, snap))
+        .collect();
+    // The reference lists the creatures first and every other entry after them,
+    // each group in reply order.
+    entries.sort_by_key(|e| e.kind != ffxi_proto::map::tracking::kind::MOB);
+    entries
+        .into_iter()
         .map(|e| {
             let name = if !e.name.is_empty() {
                 e.name.clone()
@@ -767,14 +784,10 @@ pub fn widescan_rows(snap: &SceneSnapshot) -> Vec<WidescanRow> {
                     .and_then(|ent| ent.name.clone())
                     .unwrap_or_else(|| widescan_kind_label(e.kind).to_string())
             };
-            let label = if e.level > 0 {
-                format!("{name} (Lv{})", e.level)
-            } else {
-                name
-            };
             WidescanRow {
                 act_index: e.act_index,
-                label,
+                // The reference rows carry no level.
+                label: name,
                 // The reference lists NPC and mob rows in the ordinary list white.
                 color: theme::TEXT,
             }
@@ -2111,13 +2124,14 @@ mod tests {
     }
 
     #[test]
-    fn widescan_rows_keep_the_server_reply_order() {
+    fn widescan_rows_list_creatures_first_in_reply_order() {
         let snap = SceneSnapshot {
             widescan: WidescanList {
                 entries: vec![
+                    named_entry(3, 9, 1, 6, 8),   // NPC
                     named_entry(1, 5, 2, 30, 40), // dist 50
+                    named_entry(4, 0, 1, 1, 1),   // NPC
                     named_entry(2, 3, 2, 3, 4),   // dist 5
-                    named_entry(3, 9, 1, 6, 8),   // dist 10
                 ],
                 tracked: None,
             },
@@ -2125,7 +2139,11 @@ mod tests {
         };
         let rows = widescan_rows(&snap);
         let order: Vec<u16> = rows.iter().map(|r| r.act_index).collect();
-        assert_eq!(order, vec![1, 2, 3], "distance does not reorder the list");
+        assert_eq!(
+            order,
+            vec![1, 2, 3, 4],
+            "creatures lead; distance does not reorder a group"
+        );
     }
 
     #[test]
@@ -2160,7 +2178,7 @@ mod tests {
         };
         let rows = widescan_rows(&snap);
         let labels: Vec<&str> = rows.iter().map(|r| r.label.as_str()).collect();
-        assert_eq!(labels, vec!["Mob (Lv24)", "NPC"], "unnamed CHAR is hidden");
+        assert_eq!(labels, vec!["Mob", "NPC"], "unnamed CHAR is hidden");
         assert_eq!(rows[0].act_index, 48, "generic rows keep their act_index");
     }
 
@@ -2176,7 +2194,7 @@ mod tests {
             },
             ..Default::default()
         };
-        assert_eq!(widescan_rows(&snap)[0].label, "E9 (Lv12)");
+        assert_eq!(widescan_rows(&snap)[0].label, "E9");
     }
 
     #[test]
@@ -2236,7 +2254,7 @@ mod tests {
             monstrosity: false,
         });
         let rows = widescan_rows(&snap);
-        assert_eq!(rows[0].label, "Orcish Fodder (Lv12)");
+        assert_eq!(rows[0].label, "Orcish Fodder");
     }
 
     fn test_entity(id: u32, act_index: u16) -> Entity {

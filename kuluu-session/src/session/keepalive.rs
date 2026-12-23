@@ -445,6 +445,8 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::RequestEmoteList
             | AgentCommand::RequestMapMarkers
             | AgentCommand::RollDice
+            | AgentCommand::Jump
+            | AgentCommand::SitChair { .. }
             | AgentCommand::Volunteer { .. } => self.action_command(cmd).await,
             AgentCommand::WidescanRequest
             | AgentCommand::WidescanTrack { .. }
@@ -515,6 +517,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::LinkshellRoster { .. }
             | AgentCommand::PlayerSearch { .. }
             | AgentCommand::PlayerSearchEmptyList { .. }
+            | AgentCommand::MuteListSearch { .. }
             | AgentCommand::AssistModeration { .. }
             | AgentCommand::BlacklistEdit { .. }
             | AgentCommand::SetUnityChat { .. }
@@ -1338,23 +1341,13 @@ impl<'a> Keepalive<'a> {
                 if sub.opcode == ffxi_proto::map::s2c::LOGOUT {
                     self.on_logout_packet(sub);
                 } else if !self.sub_packet_services(sub, &mut zone_message_tail).await {
+                    if super::zone_lines_print_before(sub.opcode) {
+                        self.emit_zone_message_tail(&mut zone_message_tail);
+                    }
                     self.apply_sub_packet(sub);
                 }
             }
-            // The reference logs the datagram's zone-text lines (0x02A family) after its
-            // chat lines: a GM `!addkeyitem` answers 0x02A "Obtained key item" then 0x017
-            // chat, and the log shows the GM text first. Only the log line moves; every
-            // other packet in the datagram applies in arrival order.
-            for (opcode, body) in zone_message_tail {
-                emit_zone_message_chat(
-                    opcode,
-                    &body,
-                    &mut self.dialog_session,
-                    self.ctx.current_zone_id,
-                    &self.ctx.name_cache,
-                    &self.event_tx,
-                );
-            }
+            self.emit_zone_message_tail(&mut zone_message_tail);
             self.ctx.sysmes_resolver.release_held(&self.event_tx);
             self.flush_linkshell_message_requests().await;
         } else if let Ok(Err(e)) = res {
@@ -1362,6 +1355,23 @@ impl<'a> Keepalive<'a> {
             tracing::warn!(error = %e, "discarding malformed map datagram");
         }
         Ok(Flow::Next)
+    }
+
+    /// Logs the datagram's held zone-text lines (0x02A family) in arrival order.
+    /// The reference logs them after its chat lines: a GM `!addkeyitem` answers
+    /// 0x02A "Obtained key item" then 0x017 chat, and the log shows the GM text
+    /// first. Only the log line moves; every other packet applies as it arrives.
+    fn emit_zone_message_tail(&mut self, tail: &mut Vec<(u16, Vec<u8>)>) {
+        for (opcode, body) in tail.drain(..) {
+            emit_zone_message_chat(
+                opcode,
+                &body,
+                &mut self.dialog_session,
+                self.ctx.current_zone_id,
+                &self.ctx.name_cache,
+                &self.event_tx,
+            );
+        }
     }
 
     /// Sends c2s 0x0E1 for each shell in `pending_linkshell_requests`.
@@ -1915,7 +1925,7 @@ impl<'a> Keepalive<'a> {
         let trigger = EventTrigger {
             event_zone: ev.event_num,
             mode: ev.event_mode,
-            text_zone: ev.event_num,
+            table_id: ev.event_num,
             unique_no: self.self_char_id,
             act_index: self.ctx.self_act_index.unwrap_or(0),
             event_id: ev.event_para,
@@ -1941,7 +1951,7 @@ impl<'a> Keepalive<'a> {
         }
         let participants = self
             .dialog_session
-            .event_participants(trigger.event_zone, trigger.event_id);
+            .event_participants(trigger.table_id, trigger.event_id);
         let Some(own) = self.ctx.self_act_index else {
             return Some(trigger);
         };

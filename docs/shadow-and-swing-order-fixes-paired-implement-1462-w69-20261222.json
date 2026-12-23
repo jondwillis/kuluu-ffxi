@@ -1,0 +1,23 @@
+{
+  "beads": ["kuluu-next-w7r7.148", "kuluu-next-fk50.178", "kuluu-next-w7r7.150"],
+  "actor": "implement-1462-w69",
+  "date": "2026-12-22",
+  "identity": "reference pin 4cb22de baseline, game 30261102_0, Surveyfivr; Kuluu build of implement-1462-w69 (sha256 prefix a9652b43e4bcd09b), Surveyfivn; private local server (--why inject), synthetic provider for the mobs",
+  "swing_order": {
+    "katana_pair_race1": "14 of 14 swings play the same clip on both clients, starting ar50 (ati5)",
+    "unarmed_race1": "9 of 9 swings match after a fresh Kuluu login, starting at00 (ati0); only ati0 and ati1 are drawn",
+    "unarmed_after_katana_on_same_id": "0 of 9: Kuluu kept the last-swing memory of the removed actor (same entity id), so the two-variant alternation ran in the other phase. Seeds differ per client, so this pass does not show what the reference retains.",
+    "evidence": "artifacts/implement-1462-w69/swings/{fixed,unarmed2,unarmed}"
+  },
+  "al_taieu_shadows": {
+    "green_floor_type_8": "no shadow on either client (133 -0.5 718); no shadow in Kuluu at -278.4 0 -463, where the stored reference half draws none",
+    "platform_type_5": "own silhouette drawn on both clients (0.1 -13.3 -430)",
+    "west_ronfaure_control": "own silhouette drawn on both clients (-116 -60 246)",
+    "evidence": "artifacts/implement-1462-w69/fixed/shadow"
+  },
+  "dead_body_shadow": {
+    "reference_gate": "Static read, evidence only: the shadow alpha comes from the visibility ramp of the actor, which follows the body colour alpha, times the near-camera fade. It is full down to 0.8 and then proportional.",
+    "model_2367": "one paired death: large shadow under the live mob and at 7 s on both clients; none on either from 9.5 s to 16 s",
+    "evidence": "artifacts/implement-1462-w69/fixed/death/corpse_shadow.png"
+  }
+}

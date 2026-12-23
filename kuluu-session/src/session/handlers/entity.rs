@@ -9,11 +9,13 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::ENTITY_UPDATE2,
     s2c::ASSIST,
     s2c::MOTIONMES,
+    s2c::JUMP,
     s2c::CHAR_STATUS,
     s2c::DEATH_MENU,
     s2c::WPOS,
     s2c::WPOS2,
     s2c::EFFECT,
+    s2c::DIG,
     s2c::SCHEDULOR,
     s2c::MAGIC_SCHEDULOR,
     s2c::MAP_SCHEDULOR,
@@ -40,6 +42,7 @@ pub(super) fn handle(
         mog,
         spell_recasts,
         self_race,
+        self_act_index,
         ..
     } = ctx;
     let self_char_id = *self_char_id;
@@ -111,15 +114,7 @@ pub(super) fn handle(
                 send_own_pet(event_tx, &pet);
             }
         }
-        s2c::ASSIST => {
-            if let Ok(a) =
-                decode::Assist::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
-            {
-                let _ = event_tx.send(AgentEvent::TargetChanged {
-                    target_id: a.target(),
-                });
-            }
-        }
+        s2c::ASSIST => publish_assist(sub.data, sub.opcode, event_tx),
         s2c::MOTIONMES => {
             if let Ok(m) =
                 decode::MotionMes::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -133,6 +128,13 @@ pub(super) fn handle(
                 publish_motion_message(&m, &me, event_tx, name_cache, kind_cache, emote_text);
             }
         }
+        s2c::JUMP => publish_jump(
+            sub.data,
+            self_char_id,
+            *self_act_index,
+            kind_cache,
+            event_tx,
+        ),
         s2c::CHAR_STATUS => {
             if let Ok(cs) =
                 decode::CharStatus::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -266,6 +268,7 @@ pub(super) fn handle(
             }
         }
         s2c::EFFECT => forward_synthesis_effect(sub, event_tx),
+        s2c::DIG => forward_chocobo_dig(sub, event_tx),
         s2c::MAP_SCHEDULOR => {
             if let Ok(p) = decode::MapSchedulor::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -320,6 +323,35 @@ pub(super) fn handle(
     true
 }
 
+/// Publishes one s2c 0x058 ASSIST as the retarget it asks for.
+fn publish_assist(data: &[u8], opcode: u16, event_tx: &EventSender) {
+    if let Ok(a) = decode::Assist::decode(data).inspect_err(|e| warn_decode_err(opcode, e)) {
+        let _ = event_tx.send(AgentEvent::TargetChanged {
+            target_id: a.target(),
+        });
+    }
+}
+
+/// Publishes one s2c 0x11E JUMP (`GP_SERV_COMMAND_JUMP`, the jumper's entity index).
+fn publish_jump(
+    data: &[u8],
+    self_char_id: u32,
+    self_act_index: Option<u16>,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
+    event_tx: &EventSender,
+) {
+    let [lo, hi, ..] = *data else { return };
+    let act_index = u16::from_le_bytes([lo, hi]);
+    let actor_id = kind_cache
+        .iter()
+        .find(|(_, cached)| cached.act_index == act_index)
+        .map(|(&id, _)| id)
+        .or((Some(act_index) == self_act_index).then_some(self_char_id));
+    if let Some(actor_id) = actor_id {
+        let _ = event_tx.send(AgentEvent::EntityJumped { actor_id });
+    }
+}
+
 /// Publishes one s2c 0x05A: the emote motion and its chat line, or the refusal line of a
 /// refused emote.
 fn publish_motion_message(
@@ -357,11 +389,15 @@ fn publish_motion_message(
 
 /// Patches the team word of the actor a type-2 record names.
 fn send_team_word(event_tx: &EventSender, sync: &decode::CharSync) {
-    let Some(team_word) = sync.team_word else {
-        return;
-    };
+    if let Some(team_word) = sync.team_word {
+        send_actor_team_word(event_tx, sync.id, team_word);
+    }
+}
+
+/// Patches the team word of one actor.
+pub(super) fn send_actor_team_word(event_tx: &EventSender, id: u32, team_word: u32) {
     let _ = event_tx.send(AgentEvent::EntityPatched {
-        id: Some(sync.id),
+        id: Some(id),
         act_index: None,
         name: None,
         kind: None,
@@ -410,6 +446,14 @@ fn send_own_pet(event_tx: &EventSender, pet: &decode::PetSync) {
             gm_level: None,
             gm_icon: None,
             job_master_display: None,
+        });
+    }
+}
+
+fn forward_chocobo_dig(sub: &framing::SubPacket<'_>, event_tx: &EventSender) {
+    if let Ok(p) = decode::Dig::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e)) {
+        let _ = event_tx.send(AgentEvent::ChocoboDigStart {
+            actor_id: p.unique_no_target,
         });
     }
 }

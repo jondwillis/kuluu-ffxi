@@ -2022,22 +2022,20 @@
   {
    "family": "combat",
    "scenario": "Level-up line comes before loot lines",
-   "evidence": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug sha256 40ea89e5f691, survey-131d-w444 2026-12-08 local slot 1",
+   "evidence": "docs/shared-server-retrial-implement-1462-w71-20261222.json",
    "identity": "november",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-f8po",
-   "reason": "Reference: gains EXP, attains level, find, obtains. Kuluu: gains EXP, find, obtains, attains level."
+   "reason": "Kuluu c6c663ae1 matches the stored reference observation (re-trial 2026-12-22)."
   },
   {
    "family": "combat",
    "scenario": "EXP chain and parry line modes",
-   "evidence": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug sha256 40ea89e5f691, survey-131d-w444 2026-12-08 local slot 1",
+   "evidence": "docs/shared-server-retrial-implement-1462-w71-20261222.json",
    "identity": "november",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-ebxq",
-   "reason": "Reference prints the EXP chain pair as one entry in mode 121 and parry in mode 29; Kuluu prints two entries with mode null and parry with mode null."
+   "reason": "Kuluu c6c663ae1 matches the stored reference observation (re-trial 2026-12-22)."
   },
   {
    "family": "combat",
@@ -2323,6 +2321,24 @@
    "reason": "2026-12-22 implement-b978-w41: Kuluu branch implement-b978-w41 (baseline, game 30261102_0) against the stored reference 4cb22de frame. Same seven rows as choice bars, orange focused bar, solid triangles inside Magic and Disengage.",
    "bead": "kuluu-next-rdqp",
    "evidence": "artifacts/implement-b978-w41/menus37/engaged-menu.jpg; reference artifacts/implement-b978-w40/recheck34/engage-menu.png",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "K.O. by a mob (plain hit or mob skill): the defeat line prints before the killing hit lines",
+   "status": "matched",
+   "reason": "Victim and observer views match for both kill kinds.",
+   "bead": "kuluu-next-f6s0.27.96",
+   "evidence": "docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "K.O. by a mob: the target clears and Enter opens the Return to Home Point prompt",
+   "status": "matched",
+   "reason": "Both clients clear the target, cannot Tab-target while K.O., and open the Yes/No prompt with No selected.",
+   "bead": "kuluu-next-f6s0.27.96",
+   "evidence": "docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
    "identity": "november"
   }
  ]

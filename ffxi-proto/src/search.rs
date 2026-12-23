@@ -149,6 +149,7 @@ pub mod player_flag {
     pub const MENTOR: u16 = 0x0001;
     pub const PARTY_LEADER: u16 = 0x0008;
     pub const HAS_COMMENT: u16 = 0x0010;
+    pub const AUTO_PARTY: u16 = 0x0020;
     pub const AWAY: u16 = 0x0100;
     pub const DISCONNECTING: u16 = 0x0800;
     pub const IN_PARTY: u16 = 0x2000;
@@ -156,6 +157,10 @@ pub mod player_flag {
     pub const ANONYMOUS: u16 = 0x4000;
     pub const SEEKING_PARTY: u16 = 0x8000;
 }
+
+/// The FLAGS2 bit LSB sets for a muted character
+/// (vendor/server/src/search/data_loader.cpp).
+pub const MUTED_SEARCH_FLAG: u32 = 0x2000_0000;
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum SearchError {
@@ -863,6 +868,10 @@ pub enum PlayerSearchRequest {
     /// The reference listed every zone of the player's region, in the reverse
     /// of the order the region's zone list draws them.
     Zones(Vec<u16>),
+    /// The players the search server flags as muted: `/mutelist`. The query is
+    /// the World request with one flags2 condition and no end tag
+    /// (`testdata/search/player_search_mute_list.hex`).
+    MuteList,
 }
 
 impl PlayerSearchRequest {
@@ -904,6 +913,13 @@ impl PlayerSearchRequest {
             }
             Self::World => (TCP_SEARCH_ALL, ConditionBits::new().finish()),
             Self::WorldMenu => (TCP_SEARCH_ALL, ConditionBits::new().into_header()),
+            Self::MuteList => {
+                let mut bits = ConditionBits::new();
+                bits.entry(condition_tag::FLAGS2, 16, 0);
+                bits.push(u32::from(player_tag::FLAGS2), 5);
+                bits.push(MUTED_SEARCH_FLAG, 32);
+                (TCP_SEARCH_ALL, bits.into_header())
+            }
             Self::Name(name) => {
                 let mut bits = ConditionBits::empty();
                 bits.push(1, 7);
@@ -932,6 +948,8 @@ mod condition_tag {
     pub const AREA: u32 = 5;
     pub const JOB: u32 = 13;
     pub const LEVELS: u32 = 17;
+    /// A search-flags condition: a zero word, a player field tag and a mask.
+    pub const FLAGS2: u32 = 25;
     /// Ends every query. A bare world query is the header and this tag.
     pub const END: u32 = 4;
 }
@@ -1699,6 +1717,7 @@ mod tests {
         include_str!("../testdata/search/player_search_job_sch_levels_90_99.hex");
     const REVERSED_CAPTURE: &str =
         include_str!("../testdata/search/player_search_levels_reversed_60_50.hex");
+    const MUTE_LIST_CAPTURE: &str = include_str!("../testdata/search/player_search_mute_list.hex");
     const REGION_CAPTURE: &str = include_str!("../testdata/search/player_search_region.hex");
     const REGION_FAUREGANDI_CAPTURE: &str =
         include_str!("../testdata/search/player_search_region_fauregandi.hex");
@@ -1778,6 +1797,17 @@ mod tests {
         let zones: Vec<_> = page.players.iter().map(|p| p.zone).collect();
         assert_eq!(zones, [Some(248), Some(248), Some(107), Some(107)]);
         assert!(!page.players[0].has_flag(player_flag::ANONYMOUS));
+    }
+
+    #[test]
+    fn mute_list_search_replays_the_reference_capture() {
+        let (_, ours, page) =
+            replay_player_search(MUTE_LIST_CAPTURE, PlayerSearchRequest::MuteList);
+        let mut plain = ours;
+        LsbServer::new().decrypt(&mut plain);
+        assert_eq!(plain[REQUEST_TYPE_OFFSET], TCP_SEARCH_ALL);
+        assert_eq!(page.total, 1);
+        assert_eq!(page.players[0].name, "Surveyfoun");
     }
 
     fn filter(job: Option<u8>, levels: Option<(u8, u8)>) -> PlayerSearchFilter {

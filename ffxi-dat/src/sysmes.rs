@@ -209,6 +209,10 @@ pub struct SysMesParams<'a> {
     /// article from the name's first letter.
     pub item_articles: [Option<&'a str>; PARAM_SLOTS],
     pub key_items: [Option<&'a str>; PARAM_SLOTS],
+    /// Area names by zone id, for the entries that name a zone themselves
+    /// (system message 318 lists three). Without them the line is not fully
+    /// rendered.
+    pub area_names: &'a [String],
     /// Resource names for the entry's [`MesBasicDat::resource_refs`], indexed
     /// by the same parameter slot the id was read from.
     pub names: [Option<&'a str>; PARAM_SLOTS],
@@ -545,6 +549,13 @@ pub mod shop {
 /// Entries for guild shop trades. The reference printed "You buy a wolf hide
 /// from the guild.", "You buy 12 wolf hides from the guild." and "You sell a
 /// wolf hide to the guild." for single and stacked trades.
+pub mod bazaar {
+    /// The seller's line when a customer buys from their bazaar.
+    pub const SALE: usize = 92;
+    /// The confirmation line a customer sees before buying from a bazaar.
+    pub const PURCHASE_PROMPT: usize = 94;
+}
+
 pub mod guild {
     /// `You buy <count or article> <item> from the guild.`
     pub const BUY: usize = 165;
@@ -944,6 +955,10 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
         }
 
         if b == CC_INLINE_TAG {
+            if let Some(len) = push_zone_name(&mut c, entry, i, params) {
+                i += len;
+                continue;
+            }
             // A malformed tag drops only the 0x01, like other control bytes.
             if let Some(tag) = parse_inline_tag(entry, i) {
                 let slot = tag.param as usize;
@@ -1010,12 +1025,7 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
         if b == CC_DURATION {
             let slot = entry.get(i + 1).copied().unwrap_or(0) as usize;
             let seconds = params.b_numbers.get(slot).copied().unwrap_or(0).max(0);
-            c.push_text(&format!(
-                "{}:{:02}:{:02}",
-                seconds / 3600,
-                seconds / 60 % 60,
-                seconds % 60
-            ));
+            c.push_text(&format_duration(seconds));
             i += 2;
             continue;
         }
@@ -1121,6 +1131,31 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
         resources,
         item_slots,
     }
+}
+
+/// Pushes the area name of the zone tag at `at` and returns the tag's length,
+/// or `None` when no zone tag starts there.
+fn push_zone_name(
+    c: &mut Composer,
+    entry: &[u8],
+    at: usize,
+    params: &SysMesParams,
+) -> Option<usize> {
+    let (zone, len) = dmsg::zone_name_tag(entry, at)?;
+    match params.area_names.get(usize::from(zone)) {
+        Some(name) => c.push_text(name),
+        None => c.fully_rendered = false,
+    }
+    Some(len)
+}
+
+fn format_duration(seconds: i64) -> String {
+    format!(
+        "{}:{:02}:{:02}",
+        seconds / 3600,
+        seconds / 60 % 60,
+        seconds % 60
+    )
 }
 
 fn resource_code(b: u8) -> Option<MesBasicResource> {

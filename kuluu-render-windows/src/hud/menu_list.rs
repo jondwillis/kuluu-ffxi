@@ -547,7 +547,11 @@ fn draw_menu_lists(
                 },
             );
             let pointer = if row.is_some() && list.focused && list.cursor == Some(slot) {
-                MenuCellCursor::Side
+                if list.question.is_some() {
+                    MenuCellCursor::Answer
+                } else {
+                    MenuCellCursor::Side
+                }
             } else {
                 MenuCellCursor::Hidden
             };
@@ -831,7 +835,10 @@ pub(super) mod probe {
                     color: world.get::<TextColor>(label)?.0,
                     note,
                     sideways,
-                    pointer: world.get::<MenuCellCursor>(cell) == Some(&MenuCellCursor::Side),
+                    pointer: matches!(
+                        world.get::<MenuCellCursor>(cell),
+                        Some(MenuCellCursor::Side | MenuCellCursor::Answer)
+                    ),
                 })
             })
             .collect();

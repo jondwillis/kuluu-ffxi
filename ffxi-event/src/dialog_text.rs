@@ -26,13 +26,14 @@ pub fn clean_display(s: &str, params: &[i32]) -> String {
 
 /// [`clean_display`] for a zone-text log line, which the reference prints with
 /// its leading spaces (docs/ballista-conflict-hud-paired-observations-20261222.json).
+/// Each `{SetColor:n}` stays as a colour mark, which [`text_color_code`] reads.
 pub fn clean_log_line(s: &str, params: &[i32]) -> String {
     let stripped = strip_marker(s, AUTO_MARKER_PREFIX);
-    let stripped = strip_marker(&stripped, SET_COLOR_MARKER_PREFIX);
     let stripped = strip_marker(&stripped, MESSAGE_CUE_MARKER_PREFIX);
-    resolve_plural_brackets(&resolve_choice_brackets(&stripped, params), params)
+    let marked = mark_set_color(&stripped);
+    resolve_plural_brackets(&resolve_choice_brackets(&marked, params), params)
         .trim_start_matches(|c: char| c.is_whitespace() && c != ' ')
-        .trim_end()
+        .trim_end_matches(|c: char| c.is_whitespace() || text_color_code(c).is_some())
         .to_string()
 }
 
@@ -45,6 +46,12 @@ const COLOR_MARK_BASE: u32 = 0xE100;
 /// the default colour.
 pub fn color_mark(code: u8) -> char {
     char::from_u32(COLOR_MARK_BASE + u32::from(code)).unwrap_or(char::REPLACEMENT_CHARACTER)
+}
+
+/// The text colour code that the colour mark `c` sets, or `None` for a
+/// character of the text.
+pub fn text_color_code(c: char) -> Option<u8> {
+    u8::try_from(u32::from(c).checked_sub(COLOR_MARK_BASE)?).ok()
 }
 
 /// The text colour code that restores the default colour.
@@ -110,10 +117,7 @@ pub fn split_color_runs(marked: &str) -> (String, Vec<ColorRun>) {
         }
     };
     for ch in marked.chars() {
-        let code = (ch as u32)
-            .checked_sub(COLOR_MARK_BASE)
-            .and_then(|n| u8::try_from(n).ok());
-        match code {
+        match text_color_code(ch) {
             Some(code) => {
                 close(&mut open, &mut runs, text.len());
                 open = Some((text.len(), code));

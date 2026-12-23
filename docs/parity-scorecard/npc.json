@@ -3250,12 +3250,11 @@
   {
    "family": "npc",
    "scenario": "Chocobo raising event 823: slow server ack (op 0x43 SENDTAG wait)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-qrjv",
-   "evidence": "docs/chocobo-retire-and-ack-wait-paired-20261208-survey-8d0c-w18.json (survey-8d0c-w18, local slot 0, Lua wrapper delaying every event 823 update by 8 s and 3 s; reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe, baseline menu profile; host load 19-22) section part2_slow_ack",
+   "evidence": "docs/chocobo-retire-and-ack-wait-paired-20261208-survey-8d0c-w18.json section part2_slow_ack (stored reference half) | artifacts/implement-b978-w40/recheck39/qrjv-slow-ack.jpg and qrjv-map-w8.log (Kuluu built from 4c9df2602, local slot 1 server, every event 823 update delayed 8 s by a !exec wrapper)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "With the server's reply to each event 823 update late by 8 s, the reference waited through eight consecutive updates (options 244, 208, 504, 246 and repeats) and played the scene to the trainer menu. Kuluu cancels the event after the 5 s wall-clock TAG_ACK_GRACE ('Cutscene error: event 823 ... stalled at 0x43 ... server did not answer; cancelled') at the first delayed update with 8 s, and also with a 3 s server delay at host load 21 (client wait about 5 s with queueing). Earlier stalls under load (w6, w15) fit this cause. Same wait owns kuluu-next-yxn4.58 (Shami's Coffer 451, droplet 9100)."
+   "reason": "2026-12-22 re-trial on 4c9df2602: with every event 823 update reply 8 s late, Kuluu waited through 93 delayed updates, played the 30-day catch-up to the trainer menu, and reached the trainer menu again on the second visit, with no Cutscene error. The reference half waited through eight 8 s replies to the same menu. The report-menu and name-slot differences of this flow keep their own rows."
   },
   {
    "family": "npc",

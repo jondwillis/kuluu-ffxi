@@ -56,7 +56,7 @@ fn start_searches(
             scope: PlayerSearchScope::World,
             origin: SearchOrigin::Command,
             filter: SearchFilter::default(),
-            empty_list: false,
+            list: crate::view_native::text_input::SearchList::Query,
             zone: None,
             name: Some(search.name.clone()),
         });

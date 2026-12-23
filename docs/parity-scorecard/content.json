@@ -658,11 +658,10 @@
   {
    "family": "content",
    "scenario": "Salvage instance entry (!instance 7300, Zhayolm Remnants): no extra event error lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.47",
-   "evidence": "artifacts/survey-c8a2/ws/ref/sa2.png, artifacts/survey-c8a2/ws/kuluu/sak1.png",
-   "reason": "Reference prints only the Area line after 'Creating instance: 7300'. Kuluu also prints '[event] cutscene 0 auto-skipped (no string DAT for zone)' and 'Cutscene error: event 0 in zone 0 stalled at 0x00 (offset 0, no script for this event); cancelled.'",
-   "reason_class": "needs-fix",
+   "evidence": "artifacts/implement-b978-w38/salvage-entry-kuluu.png; docs/instance-paired-observations-20261201.json",
+   "reason": "Kuluu c7cb28149 on a local server, against the stored reference observation: entry prints only the instance notice and the Area line.",
    "identity": "november"
   },
   {
@@ -822,11 +821,10 @@
   {
    "family": "content",
    "scenario": "Nyzul Isle: Rune of Transfer floor 1 transfer lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.66",
-   "evidence": "ref and Kuluu 2026-12-01, xi-trial LSB 73e01519, pair jwref1102/jwnat1102 chars 7/8; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (reference-november worktree, clean), exe sha256 34e15b0104e8..., game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline via launcher prepare_profile (effective settings match=true), 1280x720, host MacBookPro; Kuluu target/debug/kuluu sha256 a626c1082e2b... (existing build, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440; frames artifacts/survey-485f/w15/nz-ref/c2.png, e1.png vs artifacts/survey-485f/w15/nz-nat/c2.png, e1.png; reference chat log artifacts/survey-485f/w15/nz-ref/chatlog.txt; reference packet hook artifacts/survey-485f/w15/nz-ref/pk-filtered.json, pk-ids.json; Kuluu chat events artifacts/survey-485f/w15/nz-nat/events.jsonl",
-   "reason_class": "needs-fix",
-   "reason": "Re-run reproduced the first trial. Runic disc and floor menus match. After Travel Yes the reference logs 'Transfer complete. Welcome to Floor 1.', 'Objective: Eliminate specified enemy.', 'Avoid discovery by archaic gears!' and no Zeruhn line; Kuluu logs 'Data up to and including Floor 1 has been recorded on your Zeruhn report.' in place of Welcome. Cause: not a missing packet. The server sends s2c 0x027 message 7504 (WELCOME_TO_FLOOR) with two numbers (1, 1); the reference prints its entry 7504. Kuluu resolve_shaped_index in kuluu-session/src/event_dialog.rs sees two supplied parameter slots, finds entry 7504 reads fewer, and slides to the nearest two-slot entry 7503 (FLOOR_RECORD). Objective and item lines match. The zone weather is Auroras on both clients; see the weather row note.",
+   "evidence": "Kuluu implement-1462-w66 (tree of this commit), baseline menus, shared server, 2026-12-22: artifacts/implement-1462-w66/nyzul-welcome.png against docs/survey-485f-w15-nyzul-waterfall-paired-observations-20261201.json",
+   "reason": "In instance 7704, message 7504 sent with (1,1) prints 'Transfer complete. Welcome to Floor 1.' in mode 146, with no Zeruhn line.",
    "identity": "november"
   },
   {
@@ -1066,12 +1064,11 @@
   {
    "family": "content",
    "scenario": "Affi: area blessings query window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.17.3",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-2-20261202.json scenario affi-blessings (survey-e1c4-zz29, 225d1fe3); xi-survey lock fixture, ref pin 4cb22de, game 30261102_0, baseline profile",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-2-20261202.json (affi-blessings); artifacts/implement-b978-w40/recheck41/affi-blessing-query.jpg",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Both print the two blessing lines; the reference then opens 'Which active blessing will you check?' (None of them / Temperance / Fortitude ...). Kuluu opens no window and returns to the main menu. Missing interaction, so needs-fix."
+   "reason": "Kuluu 2fc44dfb7 (local server, fixture geas-fete-qm-affi-register-9200-9708, vsMet 1): after the two area-blessing lines, confirmed one at a time, the query window 'Which active blessing will you check?' opens with 'None of them. Go back.', 'Temperance.', 'Fortitude.' as in the 2026-12-02 reference record. The row contents below the third row were not recorded for the reference."
   },
   {
    "family": "content",
@@ -1190,11 +1187,10 @@
   {
    "family": "content",
    "scenario": "Abyssea: Conflux Surveyor Request visitant status flow (30 minute stone choice and confirm)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.75",
-   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/w5/ref/f3.png, artifacts/w5/ref/w2.png, artifacts/w5/kuluu/x1.png, artifacts/w5/kuluu/h4.png",
-   "reason": "Same menu rows, order and placement, same confirm choice and same light block. Kuluu drops the highlighted item word: 'bring me  and I will grant you visitant status' instead of 'bring me traverser stones and ...'.",
-   "reason_class": "needs-fix",
+   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/implement-b978-w40/recheck41/surveyor-visitant-flow.jpg",
+   "reason": "Kuluu 2fc44dfb7 on a local server prints 'bring me traverser stones and I will grant you visitant status' with the item words highlighted; menus, confirm choice and light block are unchanged from the matching 2026-12-02 pairing.",
    "identity": "november"
   },
   {
@@ -1209,11 +1205,10 @@
   {
    "family": "content",
    "scenario": "Abyssea: /heal on visitant wear-off line and light block",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.76",
-   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/w5/ref/w6.png, artifacts/w5/kuluu/x6.png, artifacts/w5/kuluu/x7.png",
-   "reason": "Reference prints 'Your visitant status will wear off in 30 minutes.' and the light block. Kuluu kneels but prints nothing.",
-   "reason_class": "needs-fix",
+   "evidence": "docs/system-message-rows-and-zone-line-retrial-implement-1462-w75-20261222.json; docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "reason": "Text, order, entries, modes (142, 146) and colours match: magenta header, white rows.",
    "identity": "november"
   },
   {
@@ -1382,11 +1377,10 @@
   {
    "family": "content",
    "scenario": "Nyzul Isle: 'Transfer complete. Welcome to Floor N.' line after a floor transfer",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.72.1",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_n7.png, r_m4.png, k_n10.png, kuluu-events.log (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'Transfer complete. Welcome to Floor 1.' and 'Floor 2.' (mode 146). Kuluu prints 'Data up to and including Floor 1 has been recorded on your Zeruhn report.' and 'Floor 2 ... recorded on your Palborough Mines logs.' in its place and no welcome line. A message id resolves to the wrong string on zone 77.",
+   "evidence": "Kuluu implement-1462-w66 (tree of this commit), baseline menus, shared server, 2026-12-22: artifacts/implement-1462-w66/nyzul-welcome.png against docs/instance-nyzul-atma-paired-observations-20261203.json",
+   "reason": "Floors 1 and 2 print the welcome line with their number.",
    "identity": "november"
   },
   {
@@ -1782,11 +1776,10 @@
   {
    "family": "content",
    "scenario": "Limbus furnace settle: the lid resets after the animation (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.95",
-   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synSettle)",
-   "reason_class": "needs-fix",
-   "reason": "Reference closes the lid after the settle animation; Kuluu does not reset it.",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synSettle); artifacts/implement-b978-w40/recheck41/furnace-lid-pair.jpg",
+   "reason": "Kuluu 2fc44dfb7 (local server, fixture limbus-furnace-temenos-1033-1039, synSettle): the furnace is open before the trade, the lid closes during the animation and the furnace returns to the open state with a flash, as in the 2026-12-03 reference frames. Effect timing below 0.5 s was not compared.",
    "identity": "november"
   },
   {
@@ -2115,11 +2108,11 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: win exit clear-time and record lines after the Terminal Coffer opens (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.22.2",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w20-20261204.json (identity block in file)",
-   "reason_class": "needs-fix",
-   "reason": "Decided needs-fix (survey-a0a0): the channel differs (reference modes 151/190, Kuluu say), whatever the duplicate count proves. Reference control log shows 'Battlefield clear time: 3 minutes, 15 seconds!' and 'You have broken the clear time record for A.M.A.N. Trove (Mars)!' at modes 151 and 190 (three copies at 190). Kuluu prints each line once in the say channel and also shows event 32001 dialogs. The control log is a pre-filter buffer, so whether the visible window differs is not established. Question: capture the visible reference log window after a win.",
+   "evidence": "Re-trial 2026-12-22 implement-b978-w40, local server, fixture aman-trove-horlais-139, reference pin 4cb22de1 baseline, game 30261102_0: artifacts/implement-b978-w40/recheck42/trove-win-log-window-ref.jpg, trove-win-sequence-ref.jpg, trove-win-chat-ref.json against Kuluu a7167a980 artifacts/implement-b978-w40/recheck40/trove-win-exit-lines.jpg.",
+   "reason_class": "none",
+   "reason": "Both clients show the clear-time line and the record line once each, white, after the exit. The reference mode 151/190 copies are pre-filter control-log entries and are not visible.",
    "identity": "november"
   },
   {
@@ -2235,12 +2228,11 @@
   {
    "family": "content",
    "scenario": "Ballista remote FlammeFlg: s2c 0x067 flips the remote plate glyph 0xA3 to the flame 0xA5 (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.14",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w29.json c1_4_flammeflg | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 (built 2026-12-03, repo HEAD a5f94867), survey-a0a0-w29 2026-12-04",
+   "evidence": "artifacts/implement-b978-w41/plates/flamme-plate.jpg; artifacts/implement-b978-w41/plates/flamme-header.jpg",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: remote plate glyph is a blue shield after the 0x00D bi6 fixture, a red flame after 0x067 FlammeFlg=1 and the shield again after FlammeFlg=0. Kuluu keeps its green lion-shield glyph and ignores the 0x067 FlammeFlg."
+   "reason": "reference 4cb22de1 baseline and Kuluu branch implement-b978-w41 (protocol 189), local server slot with synthetic injection (not LSB-produced behaviour), 2026-12-22: bi6 and bi7 show the team glyph, the Flamme glyph on set and the team glyph on clear, on both clients, plate and Target header."
   },
   {
    "family": "content",
@@ -2387,12 +2379,11 @@
   {
    "family": "content",
    "scenario": "Escha Ru'Aun Vorseal: effect wears-off line after the power wanes (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.17.5",
-   "evidence": "docs/escha-provider-paired-observations-survey-67d9-p36-20261205.json member 'Dremi vorseal wanes'; survey-67d9-p36 2026-12-05: ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu (2026-12-05 00:58) baseline profile, Mac mini local lock server slot 1 (load 12 to 32), synthetic provider and real Zurim.lua; re-trial docs/escha-provider-paired-observations-survey-67d9-p87-20261206.json (survey-67d9-p87 2026-12-06, Kuluu built from main 13afda57, local lock server slot 1); re-trial docs/escha-provider-paired-observations-survey-67d9-p91-20261206.json (survey-67d9-p91 2026-12-06, Kuluu built from main 57df5951 plus 40520eb2 wanes-first overlay, local lock server slot 2)",
+   "evidence": "docs/geas-fete-vorseal-retrial-implement-1462-w72-20261222.json member Vorseal wears-off order; docs/escha-provider-paired-observations-survey-67d9-p91-20261206.json (stored reference)",
    "identity": "november",
-   "reason": "Reference logs 'The power of your vorseal wanes...' (mode 142) then '<name>'s Vorseal effect wears off.' (mode 191). With the overlay now sending the wanes message first, Kuluu still prints wears-off first, then wanes, in the frame wane_kuluu.png (three of three trials across p87 and p91). Kuluu's received Talk bundle is 0x02A, 0x029, 0x052, so wanes precedes wears-off on the wire and Kuluu reorders on display. The packet-order hypothesis of p87 is ruled out; the defect is in Kuluu's chat routing or queueing of the 0x029 row versus the 0x02A row. Reference order is the target.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu from c6c663ae1 prints wanes (mode 142) then wears off (mode 191), as the stored reference does."
   },
   {
    "family": "content",
@@ -2511,22 +2502,20 @@
   {
    "family": "content",
    "scenario": "Geas Fete: real combat kill prints the silt and beads lines in the same order as the hit and defeat lines (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.18.8",
-   "evidence": "docs/geas-fete-outcome-survey-67d9-p58-20261205.json member Real combat kill; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p58/kuluu baseline minimal-ui profile, local lock server slot 0 (synthetic provider, not LSB-produced behaviour), survey-67d9-p58 2026-12-05; build/survey-67d9-p58/kill_kul.txt",
+   "evidence": "docs/geas-fete-vorseal-retrial-implement-1462-w72-20261222.json member Real combat kill payout order; docs/geas-fete-outcome-survey-67d9-p58-20261205.json (stored reference)",
    "identity": "november",
-   "reason": "Reference order: silt, beads, hit, defeat (chat_log seq 738 to 741). Kuluu order: hit at 20.27 s, silt and beads at 20.63 s, defeat at 21.79 s. One observation per client; the Bead's first step repeats both.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu from c6c663ae1 prints silt, beads, hit, defeat, as the stored reference does. One Kuluu kill."
   },
   {
    "family": "content",
    "scenario": "Geas Fete: 'A monster appears!' printed once or twice after the time limit line (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.105",
-   "evidence": "docs/geas-fete-outcome-survey-131d-w75-20261205.json member Win by timer; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w75/kuluu baseline menu profile, local lock server slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w75 2026-12-05 ; docs/geas-fete-loss-survey-131d-w83-20261205.json member 'A monster appears!' line order (survey-131d-w83, build/survey-131d-w83/ev-mode.jsonl and ref_chat_mode.json)",
+   "evidence": "docs/geas-fete-vorseal-retrial-implement-1462-w72-20261222.json member A monster appears! order with two party members",
    "identity": "november",
-   "reason": "Kuluu printed the say-channel monster line twice, 0.8 s apart, in the survey-131d-w43 and survey-131d-w75 runs. The reference printed it once after the time limit line here, and twice (one before the tooth line) in the w43 run. The reference count varies with the spawn state; retail order is unobserved. Decided 2026-12-05 (survey-131d coordinator): reference runs print it once (w75) or once before the tooth line (w43); Kuluu printed two copies 0.8 s apart in one run, which no reference run shows. Kuluu duplicate print: needs-fix on kuluu-next-f6s0.27.18.4. survey-131d-w83: with two players on the server both clients print two monster lines (reference one before the tooth line and one after the time limit; Kuluu both after it). A single Kuluu player printed one line (winK). The count follows the number of Talk events; only the first line's position differs.",
-   "reason_class": "needs-fix"
+   "reason": "Both clients print in 0x02A arrival order. The first talker and the second talker see different orders on either client."
   },
   {
    "family": "content",
@@ -2557,10 +2546,9 @@
    "bead": "kuluu-next-f6s0.27.16.3",
    "identity": "november",
    "scenario": "Domain Invasion: teleport option 12 c2s 0x05C heading byte (synthetic provider)",
-   "status": "different",
-   "evidence": "docs/domain-invasion-dremi-teleport-survey-67d9-p53-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p53/kuluu baseline minimal-ui profile, local lock server slot 0, survey-67d9-p53 2026-12-05, synthetic provider (not LSB-produced behaviour); reference dir 191, Kuluu dir 192",
-   "reason": "Reference sends heading byte 191 and Kuluu 192 for the same site (3072 raw), one step of 256 (1.4 degrees). The cause is unknown: the VM source folds the same retail literal, so the Kuluu work value or rounding differs. Undecided until the heading work slot is read in both clients.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/dremi-heading-and-prompt-pointer-implement-b978-w39-20261222.json",
+   "reason": "implement-b978-w39 2026-12-22: Kuluu sends dir 191 with the reference's coordinates within one float ulp. The reference converts with 6.283 and truncates; Kuluu's scene 0x47 path scaled the raw work value."
   },
   {
    "family": "content",
@@ -2610,12 +2598,11 @@
   {
    "family": "content",
    "scenario": "Geas Fete: top help bar while the Return to Home Point? prompt is open (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.18.6",
-   "evidence": "docs/geas-fete-loss-survey-131d-w82-20261205.json member Return to Home Point? prompt",
+   "evidence": "docs/shared-server-retrial-implement-1462-w71-20261222.json",
    "identity": "november",
-   "reason": "Reference shows the Yes/No box with no top help bar. Kuluu keeps an empty dark bar across the top. Cursor on No in both. One sample.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu c6c663ae1 matches the stored reference observation (re-trial 2026-12-22)."
   },
   {
    "family": "content",
@@ -3116,11 +3103,11 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: opened chest vanishes about 15 s after the open (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.22.9",
-   "evidence": "docs/trove-chest-residual-survey-131d-w558-20261209.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference hides the opened chest between 15.8 s and 18.9 s after Enter. Kuluu still draws the opened chest at 21.6 s and keeps an opened chest in its entity table 200 s after the open. Capture latency is 1 to 3 s.",
+   "evidence": "artifacts/implement-b978-w40/recheck40/trove-open-chest-vanish.jpg; docs/trove-chest-residual-survey-131d-w558-20261209.json",
+   "reason_class": "none",
+   "reason": "Kuluu a7167a980 draws the opened chest at 16.3 s after Enter and not at 17.8 s; kesu arrives at +15 s and the entity table drops it between 20.8 s and 22.8 s. The stored reference half hides it between 15.8 s and 18.9 s.",
    "identity": "november"
   },
   {
@@ -3170,29 +3157,28 @@
    "scenario": "A.M.A.N. Trove: mimic attack lines in the chat log (hits and misses) (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-htdd",
-   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'monster attack lines in the chat log'",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints mode 28 and 29 lines for each mimic hit and miss. The reference log shows none while its HP falls. Cause unknown (chat filter default or lines never emitted). Decided needs-fix (survey-8d0c, 2026-12-10): on baseline settings the reference output is the target; Kuluu differs, so Kuluu changes to match. The Bead resolves the cause before it implements.",
+   "evidence": "Re-trial 2026-12-22 implement-b978-w40, local server, fixture aman-trove-horlais-139, reference pin 4cb22de1 baseline, game 30261102_0: artifacts/implement-b978-w40/recheck42/trove-mimic-lines-ref.jpg, trove-mimic-chat-ref.json against Kuluu a7167a980 artifacts/implement-b978-w40/recheck40/trove-win-exit-lines.jpg.",
+   "reason_class": "undecided",
+   "reason": "The reference DOES print mimic lines: hits (mode 28, same template as Kuluu), Ka-thwack, and 'Surveyref dodges the attack.' (mode 29, under godmode). The earlier 'shows none' does not reproduce. Not yet compared: the plain 'The Chest O'Plenty misses <name>.' line from the mimic, so no client change is wanted and the row is not yet matched.",
    "identity": "november"
   },
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: mimic model look close-up after the reveal (open toothed mouth and chomp in the reference) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-a4p0",
-   "evidence": "docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference mimic has the lid wide open with a pink toothed interior and a chomp cycle. Kuluu draws a closed lid. Reference output is the target.",
+   "evidence": "artifacts/implement-b978-w39/a4p0/reveal-after-model-change.png; docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
+   "reason": "implement-b978-w39 2026-12-22: after a model 967 to 258 reveal (setModelId, animationsub 5, engaged) Kuluu draws the open lid with pink toothed interior and chomps, as the stored reference close-up does.",
    "identity": "november"
   },
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: unopened chests vanish at the mimic reveal (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-8g2j",
-   "evidence": "docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference hides the chests when the kesu packet arrives. Kuluu receives it and keeps drawing the chests for 6 s or more.",
+   "evidence": "artifacts/implement-b978-w40/recheck40/trove-kesu-reveal-timed.png; artifacts/implement-b978-w40/recheck40/trove-kesu-reveal.jpg; docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
+   "reason_class": "none",
+   "reason": "Kuluu a7167a980: the unopened chests are opaque 0.65 s after the s2c 0x038 kesu, fading at 0.9 s and gone by 1.45 s. The stored reference half has them gone about 0.7 s after the packet; the earlier 6 s to 12 s lag is gone.",
    "identity": "november"
   },
   {
@@ -3206,11 +3192,11 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: Terminal Coffer drawn before the reveal (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-uenc",
-   "evidence": "docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws a gold chest at the ring centre. The reference draws nothing there at the same range. Cause unknown; the Bead reads the reference actor fields first.",
+   "evidence": "Re-trial 2026-12-22 implement-b978-w40, local server, fixture aman-trove-horlais-139, reference pin 4cb22de1 baseline, game 30261102_0: artifacts/implement-b978-w40/recheck42/trove-coffer-before-reveal-ref.jpg and trove-entry-tap-0x00E.json against Kuluu a7167a980 artifacts/implement-b978-w40/recheck40/trove-coffer-before-reveal.jpg.",
+   "reason_class": "none",
+   "reason": "Both clients draw the gold Terminal Coffer at the ring centre before any chest is opened. The reference receives s2c 0x00E id 17347045 (mask 0x0F, model 969) and draws it.",
    "identity": "november"
   },
   {
@@ -3257,6 +3243,15 @@
    "evidence": "docs/synergy-furnace-states-effects-paired-implement-08ef-w25-20261219.json; build/implement-08ef-w25/f/ (paired frames p5, e6, e5, fx_ef91, fx_ef81, fx_efa0, 2026-12-19, GM setAnimationSub / entityAnimationPacket on Bastok Markets furnaces)",
    "identity": "november",
    "reason": "Paired 2026-12-19: entityAnimationPacket(\"ef81\") on both furnaces shows the same aura in both clients."
+  },
+  {
+   "family": "content",
+   "scenario": "Chat-log mode 146 zone messages draw white",
+   "status": "matched",
+   "reason": "The Abyssea zone-in ejection notice is white in both clients.",
+   "bead": "kuluu-next-f6s0.27.76",
+   "evidence": "docs/system-message-rows-and-zone-line-retrial-implement-1462-w75-20261222.json; docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "identity": "november"
   }
  ]
 }

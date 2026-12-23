@@ -1676,44 +1676,59 @@ async fn begin_server_event(
             );
             cutscene.end(crate::event_dialog::EventSessionExit::Cancelled, event_tx);
             auto_event_end.push((unique_no, act_index, event_id, 0));
-            let _ = event_tx.send(AgentEvent::ChatLine {
-                line: ChatLine {
-                    spans: Vec::new(),
-                    channel: ChatChannel::System,
-                    sender: "client".into(),
-                    text: match stopped_op {
-                        Some(op) => format!(
-                            "[event] cutscene {event_id} {EVENT_AUTO_SKIPPED_MARKER} (unimplemented opcode 0x{op:02X})"
-                        ),
-                        None => format!(
-                            "[event] cutscene {event_id} {EVENT_AUTO_SKIPPED_MARKER} ({})",
-                            reason.as_str()
-                        ),
-                    },
-                    server_ts: 0,
-                    relation: None,
-                    result: None,
-                    battle: None,
-                },
-            });
-            // The error line the player sees: the auto-skip system line above
-            // is the operator's marker, this is the cancel reason.
-            let _ = event_tx.send(AgentEvent::Error {
-                message: crate::event_dialog::cutscene_error_line(
-                    event_id,
-                    zone_id,
-                    stopped_op.unwrap_or(0),
-                    0,
-                    match reason {
-                        crate::event_dialog::UndriveableReason::StoppedOnOpcode => {
-                            crate::event_dialog::StallReason::UnsupportedOpcode
-                        }
-                        _ => crate::event_dialog::StallReason::NoScriptForEvent,
-                    },
-                ),
-            });
+            report_undriveable_event(event_tx, zone_id, event_id, stopped_op, reason);
         }
     }
+}
+
+/// Zone 0 with event 0 and no program is a placeholder start (instance entry
+/// sends one), so it closes silently: the reference prints nothing there.
+fn report_undriveable_event(
+    event_tx: &EventSender,
+    zone_id: u16,
+    event_id: u16,
+    stopped_op: Option<u8>,
+    reason: crate::event_dialog::UndriveableReason,
+) {
+    if zone_id == 0 && event_id == 0 && stopped_op.is_none() {
+        return;
+    }
+    let _ = event_tx.send(AgentEvent::ChatLine {
+        line: ChatLine {
+            spans: Vec::new(),
+            channel: ChatChannel::System,
+            sender: "client".into(),
+            text: match stopped_op {
+                Some(op) => format!(
+                    "[event] cutscene {event_id} {EVENT_AUTO_SKIPPED_MARKER} (unimplemented opcode 0x{op:02X})"
+                ),
+                None => format!(
+                    "[event] cutscene {event_id} {EVENT_AUTO_SKIPPED_MARKER} ({})",
+                    reason.as_str()
+                ),
+            },
+            server_ts: 0,
+            relation: None,
+            result: None,
+            battle: None,
+        },
+    });
+    // The error line the player sees: the auto-skip system line above
+    // is the operator's marker, this is the cancel reason.
+    let _ = event_tx.send(AgentEvent::Error {
+        message: crate::event_dialog::cutscene_error_line(
+            event_id,
+            zone_id,
+            stopped_op.unwrap_or(0),
+            0,
+            match reason {
+                crate::event_dialog::UndriveableReason::StoppedOnOpcode => {
+                    crate::event_dialog::StallReason::UnsupportedOpcode
+                }
+                _ => crate::event_dialog::StallReason::NoScriptForEvent,
+            },
+        ),
+    });
 }
 
 /// Header id (u16 at datagram offset 0) for an outbound bundle, given the
@@ -2037,6 +2052,21 @@ pub(crate) const ZONE_MESSAGE_OPCODES: [u16; 4] = [
     ffxi_proto::map::s2c::TALKNUMNAME,
 ];
 
+/// Whether the datagram's held zone-text lines print before this sub-packet.
+/// Only chat moves ahead of them: the reference logged the Vorseal wanes line
+/// (0x02A) before the wears-off battle message that followed it (0x029)
+/// (docs/escha-provider-paired-observations-survey-67d9-p91-20261206.json), and
+/// the assist channel's date line (0x02A) before the system message 317 (0x009)
+/// (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json).
+fn zone_lines_print_before(opcode: u16) -> bool {
+    matches!(
+        opcode,
+        ffxi_proto::map::s2c::BATTLE_MESSAGE
+            | ffxi_proto::map::s2c::BATTLE_MESSAGE2
+            | ffxi_proto::map::s2c::MESSAGE
+    )
+}
+
 /// One TALKNUM-family message flattened to what rendering a chat line needs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct ZoneMessage {
@@ -2097,27 +2127,9 @@ fn emit_zone_message_chat(
         }),
         s2c::TALKNUMWORK2 => decode::TalkNumWork2::decode(body).map(|t| ZoneMessage {
             message_index: t.message_index(),
-            // Flags bit 0 names the speaker from the UniqueNo entity; String1
-            // is then the string slot (the player named in 8994), not the
-            // speaker.
-            speaker: (!t.hide_name())
-                .then(|| {
-                    if t.flags & decode::TalkNumWork2::FLAG_LOOKUP_NAME != 0 {
-                        names.get(&t.unique_no).cloned()
-                    } else {
-                        t.actor_name()
-                    }
-                })
-                .flatten(),
+            speaker: t.speaker(|id| names.get(&id).cloned()),
             actor: t.actor_name(),
-            // Slots 4-7 come from +0x60..+0x6C; the reference does not read
-            // +0x50..+0x5F (docs/ballista-num47-survey-131d-w138-20261205.json).
-            nums: t
-                .num1
-                .iter()
-                .chain(&t.num2[t.num1.len()..])
-                .copied()
-                .collect(),
+            nums: t.params().to_vec(),
             chat_mode: t.chat_mode(),
         }),
         s2c::TALKNUMNAME => decode::TalkNumName::decode(body).map(|t| ZoneMessage {
@@ -2269,7 +2281,7 @@ fn zone_message_chat_line(
         nums,
         items,
     );
-    let mut spans: Vec<crate::state::ChatSpan> =
+    let spans: Vec<crate::state::ChatSpan> =
         crate::event_dialog::spanned_entity_names(&substituted, nums, items)
             .into_iter()
             .map(|s| crate::state::ChatSpan {
@@ -2282,6 +2294,7 @@ fn zone_message_chat_line(
                 },
             })
             .collect();
+    let mut spans = split_highlight_runs(spans);
     if let Some(name) = speaker.as_deref().filter(|name| !name.is_empty()) {
         let prefix = format!("{name} : ");
         match spans.first_mut() {
@@ -2299,6 +2312,47 @@ fn zone_message_chat_line(
     }
 
     ChatLine::spanned(channel, spans)
+}
+
+/// Takes the colour marks out of a zone line and makes each run of text colour
+/// 5 a highlight span. A run lasts until the next mark, and a name keeps its
+/// own colour inside it (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json).
+fn split_highlight_runs(spans: Vec<crate::state::ChatSpan>) -> Vec<crate::state::ChatSpan> {
+    use crate::state::{ChatSpan, ChatSpanKind};
+    const HIGHLIGHT_COLOR_CODE: u8 = 5;
+    let mut out: Vec<ChatSpan> = Vec::with_capacity(spans.len());
+    let mut highlighted = false;
+    for span in spans {
+        if span.kind != ChatSpanKind::Text {
+            out.push(span);
+            continue;
+        }
+        let mut rest = span.text.as_str();
+        while !rest.is_empty() {
+            let mark = rest
+                .char_indices()
+                .find_map(|(at, c)| Some((at, c, ffxi_event::text_color_code(c)?)));
+            let (run, after) = match mark {
+                Some((at, c, _)) => (&rest[..at], &rest[at + c.len_utf8()..]),
+                None => (rest, ""),
+            };
+            if !run.is_empty() {
+                out.push(ChatSpan {
+                    text: run.to_string(),
+                    kind: if highlighted {
+                        ChatSpanKind::Highlight
+                    } else {
+                        ChatSpanKind::Text
+                    },
+                });
+            }
+            if let Some((_, _, code)) = mark {
+                highlighted = code == HIGHLIGHT_COLOR_CODE;
+            }
+            rest = after;
+        }
+    }
+    out
 }
 
 fn build_system_message_line(m: decode::SystemMessage) -> ChatLine {
@@ -2526,9 +2580,8 @@ fn decode_event_0x034(data: &[u8]) -> Option<crate::state::DialogState> {
 /// 0x034_eventnum.cpp). The same `EventPara` is what the server validates on the
 /// 0x05B EVENT_END (`isInEvent(EventPara)`).
 ///
-/// `EventNum2` is the string table. 0x032 sets it to the char's zone and 0x033
-/// has no such field at all (our decoder leaves it 0), so only 0x034 can
-/// redirect it; a zero there means "same zone as the script".
+/// `EventNum2` selects the tables ([`crate::event_dialog::event_table_id`]).
+/// 0x033 has no such field and the reference passes `EventNum` for it.
 fn event_trigger(sub: &framing::SubPacket<'_>) -> Option<EventTrigger> {
     use ffxi_proto::map::s2c;
     let dialog = match sub.opcode {
@@ -2540,11 +2593,14 @@ fn event_trigger(sub: &framing::SubPacket<'_>) -> Option<EventTrigger> {
     Some(EventTrigger {
         event_zone: dialog.event_num,
         mode: dialog.mode,
-        text_zone: if dialog.event_num2 != 0 {
-            dialog.event_num2
-        } else {
-            dialog.event_num
-        },
+        table_id: crate::event_dialog::event_table_id(
+            dialog.event_num,
+            if sub.opcode == s2c::EVENTSTR {
+                dialog.event_num
+            } else {
+                dialog.event_num2
+            },
+        ),
         unique_no: dialog.npc_id,
         act_index: dialog.act_index,
         event_id: dialog.event_para,

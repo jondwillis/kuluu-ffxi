@@ -162,7 +162,7 @@ pub fn purchase_prompt_line(
     params.e_numbers[0] = i64::from(item_no);
     params.e_numbers[1] = i64::from(quantity);
     params.e_numbers[2] = i64::from(total_gil);
-    let line = sysmes.message(94, &params)?;
+    let line = sysmes.message(ffxi_dat::sysmes::bazaar::PURCHASE_PROMPT, &params)?;
     sysmes_chat_lines(&line).into_iter().next()
 }
 

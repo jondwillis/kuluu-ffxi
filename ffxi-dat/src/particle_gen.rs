@@ -1065,7 +1065,7 @@ pub struct ParticleGeneratorDef {
     // generator chunk emitted as a child of each particle of this one (research/xim
     // ParticleInitializers.kt ChildGeneratorSetup; the sec2 0x53 block is the same shape).
     pub child_generator: Option<[u8; 4]>,
-    pub immediate_generator: Option<[u8; 4]>,
+    pub immediate_generators: [Option<[u8; 4]>; MAX_IMMEDIATE_GENERATORS],
 
     // sec2 0x6A — the third block of the child-generator family (see SEC2_OPCODE_CHILD_GENERATOR_3):
     // a per-particle child like `child_generator`.
@@ -1616,6 +1616,8 @@ const SEC4_OPCODE_RELIFE: u8 = 0x05;
 const SEC4_OPCODE_EMIT_CHILD: u8 = 0x01;
 /// Expiry children one generator can list. The November install lists at most nine.
 pub const MAX_EXPIRY_CHILDREN: usize = 10;
+/// The most sec2 0x3C blocks one generator of game build 30261102_0 carries.
+pub const MAX_IMMEDIATE_GENERATORS: usize = 12;
 
 /// Everything one section walk decodes from a generator chunk body: the field set of
 /// [`ParticleGeneratorDef`], which documents each shared field, plus the claim byte and the
@@ -1723,7 +1725,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) parent_position_copy: bool,
     pub(crate) parent_velocity: Option<f32>,
     pub(crate) child_generator: Option<[u8; 4]>,
-    pub(crate) immediate_generator: Option<[u8; 4]>,
+    pub(crate) immediate_generators: [Option<[u8; 4]>; MAX_IMMEDIATE_GENERATORS],
     pub(crate) child_generator_3: Option<[u8; 4]>,
     pub(crate) child_emit_basic: bool,
     pub(crate) child_emit_full: bool,
@@ -1957,7 +1959,7 @@ impl ParticleGeneratorDef {
             parent_position_copy: s.parent_position_copy,
             parent_velocity: s.parent_velocity,
             child_generator: s.child_generator,
-            immediate_generator: s.immediate_generator,
+            immediate_generators: s.immediate_generators,
             child_generator_3: s.child_generator_3,
             emit_child_ids: s.emit_child_ids,
             child_emit_basic: s.child_emit_basic,
@@ -2197,7 +2199,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut parent_position_copy = false;
     let mut parent_velocity = None;
     let mut child_generator = None;
-    let mut immediate_generator = None;
+    let mut immediate_generators = [None; MAX_IMMEDIATE_GENERATORS];
     let mut child_generator_2 = None;
     let mut child_generator_3 = None;
     let mut oscillation_accel_z = None;
@@ -2680,7 +2682,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             }
             // .agents/skills/retail-observe/references/2026-10-02-level-up-linked-sparkle.md Native immediate emission.
             SEC2_OPCODE_IMMEDIATE_GENERATOR if payload + 8 <= body.len() => {
-                immediate_generator = track_id(body, payload + 4);
+                if let Some(slot) = immediate_generators.iter_mut().find(|s| s.is_none()) {
+                    *slot = track_id(body, payload + 4);
+                }
             }
             SEC2_OPCODE_CHILD_GENERATOR if payload + 8 <= body.len() => {
                 child_generator = track_id(body, payload + 4);
@@ -3387,7 +3391,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             parent_position_copy,
             parent_velocity,
             child_generator,
-            immediate_generator,
+            immediate_generators,
             child_generator_3,
             child_emit_basic,
             child_emit_full,
@@ -6472,15 +6476,23 @@ mod tests {
             3,
             &[0, 0, 0, 0, b'a', b'8', b'0', b'2'],
         ));
+        sec2.extend(op(
+            SEC2_OPCODE_IMMEDIATE_GENERATOR,
+            3,
+            &[0, 0, 0, 0, b'a', b'8', b'0', b'3'],
+        ));
         sec2.extend(op(OPCODE_END, 0, &[]));
         let body = build(&sec2, 1, 1);
         let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
-        assert_eq!(def.immediate_generator, Some(*b"a802"));
+        assert_eq!(
+            def.immediate_generators[..3],
+            [Some(*b"a802"), Some(*b"a803"), None]
+        );
         assert_eq!(def.child_generator, None);
         let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
             .unwrap()
             .unwrap();
-        assert_eq!(plain.immediate_generator, None);
+        assert_eq!(plain.immediate_generators, [None; MAX_IMMEDIATE_GENERATORS]);
     }
 
     // sec3 0x25/0x33/0x46 child-emission updaters: no-payload markers (research/xim

@@ -1,0 +1,32 @@
+{
+ "beads": ["kuluu-next-1yjl.35.1", "kuluu-next-f6s0.27.76", "kuluu-next-f6s0.27.96"],
+ "actor": "implement-1462-w73",
+ "date": "2026-12-22",
+ "identity": "Kuluu build/implement-1462/kuluu-batch12 (07d3210cc), baseline menu profile, minimal-ui 15 FPS. Reference pin 4cb22de1 baseline, game 30261102_0, 15 FPS, control port 54373. Shared xi-trial, Surveysevn (char 23, Kuluu) and Surveysevr (char 22, reference), SCH99/WHM49.",
+ "assist_notices": {
+  "staging": "!completerecord 1448; !exec player:setCharVar(\"[ASSIST]Eligible\", 1000) for 318 or player:getPlaytime()+1800 for 317; !zone 235",
+  "318": "Kuluu prints once, mode 121, area names resolved. Two chat_log entries split at the newline after 'areas: '; the stored reference has one entry holding the newline. Frame artifacts/implement-1462-w73/assist318_kuluu.png",
+  "318_split_owner": "ffxi-dat/src/sysmes.rs compose: byte 0x07 (CC_NEWLINE) calls Composer::newline, and SysMesLine keeps one element per row. kuluu-session/src/session/treasure.rs chat_lines maps each element to its own ChatLine.",
+  "317": "Both clients print both lines once, mode 121, with the date in local time and '0 minutes'. Order differs. Reference (three zone-ins): date line, then 'no longer' line. Kuluu (two zone-ins): 'no longer' line, then date line.",
+  "317_order_owner": "kuluu-session/src/session/keepalive.rs holds 0x02A-family zone lines to the end of the datagram. session/mod.rs zone_lines_print_before releases them early only for BATTLE_MESSAGE and BATTLE_MESSAGE2. LSB aman.cpp onZoneIn sends 0x02A (date) then 0x009 MESSAGE (317), so the 0x009 line prints first.",
+  "317_rule": "A held 0x02A line also prints before a later 0x009 MESSAGE line of the same datagram. The 0x017 chat case stays held (GM !addkeyitem observation).",
+  "frames": ["artifacts/implement-1462-w73/assist317c_ref.png", "artifacts/implement-1462-w73/assist317b_kuluu.png"]
+ },
+ "abyssea_lights": {
+  "staging": "!zone 132; !exec local e=player:getStatusEffect(xi.effect.VISITANT);e:setIcon(285);e:setDuration(1800000); /heal on. LSB shows the lines only when the effect icon is VISITANT; KI 1271 is not needed.",
+  "chat_log": "Same in both clients: mode 142 'Your visitant status will wear off in 30 minutes.', one mode 146 entry 'Visitant Light Intensity\\nPearlescent: 0 / Ebon: 0\\nGolden: 0 / Silvery: 0', one mode 146 entry 'Azure: 0 / Ruby: 0 / Amber: 0'.",
+  "dat": "Zone 132 dialog ROM/24/69.DAT. Entry 7339: 1E 05 'Visitant Light Intensity' 1E 01 07 then three rows. Entry 7340: no colour code.",
+  "specification": "A dialog string byte pair 1E 05 starts a magenta run; 1E 01 returns to the line's own colour. A mode 146 line draws white. Reference peak glyph samples: header (255,107,255), rows (255,255,255), mode 146 zone-in notice (255,255,255). Kuluu: header (241,241,139), rows (240,240,139), notice (242,242,140).",
+  "owners": "Mode colour: kuluu-render-windows/src/hud/chat_panel.rs game_message_color has no arm for 146, so it falls to LOG_TEXT_COLOR. Colour run: kuluu-session drops {SetColor:5} from zone message lines; event speech already maps it to ChatSpanKind::Highlight (session/mod.rs event_speech_spans, ui_style.rs TEXT_HIGHLIGHT).",
+  "frames": ["artifacts/implement-1462-w73/heal3_ref.png", "artifacts/implement-1462-w73/heal3_kuluu.png"]
+ },
+ "ko_by_mob": {
+  "staging": "Forest Hare 17186877 (!mobhere, setMobLevel(99)), victim setHP(1). Skill: !mobskill 257. Plain hit: setAutoAttackEnabled(true). Each client was victim once per kind and observed the other.",
+  "order": "Both clients, both kinds, victim and observer: the defeat line prints first, then the killing hit or skill lines. Victim modes 38 then 28; observer modes 44 then 40.",
+  "enter": "Both clients clear the mob target at K.O. Tab selects nothing while K.O. with the hare in view (reference checked with a drawn hare; Kuluu likewise). Enter opens 'Return to Home Point?' with the cursor on No.",
+  "w71_commands_menu": "Not reproduced after a mob kill. The w71 case also had corpses with no K.O. window after GM HP edits.",
+  "frames": ["artifacts/implement-1462-w73/kuluu_skill_ko_ref.png", "artifacts/implement-1462-w73/kuluu_skill_ko_kuluu.png", "artifacts/implement-1462-w73/ref_skill_ko_ref.png", "artifacts/implement-1462-w73/kuluu_plain_ko_ref.png", "artifacts/implement-1462-w73/ref_plain_ko_ref.png", "artifacts/implement-1462-w73/ref_plain_enter_ref.png", "artifacts/implement-1462-w73/kuluu_plain_enter_kuluu.png", "artifacts/implement-1462-w73/ref_ko_target_ref.png", "artifacts/implement-1462-w73/kuluu_ko_target3_kuluu.png"]
+ },
+ "not_run": ["Shinryu death plate, zone 270 local server (kuluu-next-w7r7 row). The worker reached its context budget."],
+ "fixture": "chars, char_stats, char_exp of chars 22 and 23 restored by UPDATE from artifacts/implement-1462-w73/before-*.sql; dumps match. New char_vars rows ([ASSIST]Eligible, abysseaTimeStored) set to 0. Char 22 weakness effect row set to duration 1. Zone 100 hare despawned."
+}

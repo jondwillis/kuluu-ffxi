@@ -169,6 +169,10 @@ pub struct SlashFacts<'a> {
     pub sub_target_open: bool,
     /// The player rides a mount, as the server's own status reports it.
     pub mounted: bool,
+    /// The player is resting with `/heal`.
+    pub healing: bool,
+    /// The server reports the player seated on a chair.
+    pub on_chair: bool,
     /// The Costume status effect is active. `/equip` and `/item` refuse then.
     pub costume: bool,
     /// The ground under the player or the zone refuses a chocobo dig.
@@ -839,7 +843,7 @@ fn search_levels(word: &str) -> Option<(u8, u8)> {
 }
 
 fn parse_search(c: &SlashCtx) -> SlashOutcome {
-    use crate::view_native::text_input::{PlayerSearchSubmit, SearchOrigin};
+    use crate::view_native::text_input::{PlayerSearchSubmit, SearchList, SearchOrigin};
     let Some((scope, filter)) = search_words(c.rest) else {
         return unsupported(c);
     };
@@ -849,11 +853,11 @@ fn parse_search(c: &SlashCtx) -> SlashOutcome {
         filter,
         zone: None,
         name: None,
-        empty_list: false,
+        list: SearchList::Query,
     })
 }
 
-/// `/mutelist` opens the empty list with or without `add <name>` or
+/// `/mutelist` opens the Mute List with or without `add <name>` or
 /// `delete <name>`; the reference mutes nobody for either
 /// (docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json).
 fn mute_list_search(c: &SlashCtx) -> SlashOutcome {
@@ -863,22 +867,22 @@ fn mute_list_search(c: &SlashCtx) -> SlashOutcome {
         [word, _] if word.eq_ignore_ascii_case("add") || word.eq_ignore_ascii_case("delete")
     );
     if words.is_empty() || edit {
-        return empty_list_view();
+        return list_view(crate::view_native::text_input::SearchList::Mute);
     }
     unsupported(c)
 }
 
-/// `/mutelist` and `/recruitlist` open Search Results with the World count
-/// line. Every observed fixture answers zero people, so the window opens
-/// empty and no query leaves (docs/slash-command-november-retrial-observations.json).
+/// `/recruitlist` opens Search Results with the World count line. Every
+/// observed fixture answers zero people, so the window opens empty and no
+/// query leaves (docs/slash-command-november-retrial-observations.json).
 fn empty_list_search(c: &SlashCtx) -> SlashOutcome {
     if !c.rest.trim().is_empty() {
         return unsupported(c);
     }
-    empty_list_view()
+    list_view(crate::view_native::text_input::SearchList::Empty)
 }
 
-fn empty_list_view() -> SlashOutcome {
+fn list_view(list: crate::view_native::text_input::SearchList) -> SlashOutcome {
     use crate::view_native::text_input::{PlayerSearchSubmit, SearchFilter, SearchOrigin};
     SlashOutcome::PlayerSearch(PlayerSearchSubmit {
         scope: kuluu_snapshot::PlayerSearchScope::World,
@@ -886,7 +890,7 @@ fn empty_list_view() -> SlashOutcome {
         filter: SearchFilter::default(),
         zone: None,
         name: None,
-        empty_list: true,
+        list,
     })
 }
 
@@ -4433,7 +4437,7 @@ pub(crate) mod tests {
                 filter: SearchFilter::default(),
                 zone: None,
                 name: None,
-                empty_list: false,
+                list: crate::view_native::text_input::SearchList::Query,
             };
             assert!(
                 matches!(&out, SlashOutcome::PlayerSearch(submit) if *submit == want),
@@ -4465,22 +4469,30 @@ pub(crate) mod tests {
         ));
     }
 
-    /// `/mutelist` and `/recruitlist` open an empty World result; the Friend
-    /// List opens from the world; a word with an argument stays unsupported.
+    /// `/mutelist` queries the Mute List, `/recruitlist` opens an empty World
+    /// result, the Friend List opens from the world, and a word with an
+    /// argument stays unsupported.
     #[test]
     fn social_list_commands_open_their_views() {
-        use crate::view_native::text_input::{PlayerSearchSubmit, SearchFilter, SearchOrigin};
+        use crate::view_native::text_input::{
+            PlayerSearchSubmit, SearchFilter, SearchList, SearchOrigin,
+        };
         let mut app = App::new();
         app.add_plugins(SearchCommandsPlugin);
         let registry = app.world().resource::<SlashCommandRegistry>();
-        for line in ["/mutelist", "/mlist", "/recruitlist", "/rlist"] {
+        for (line, list) in [
+            ("/mutelist", SearchList::Mute),
+            ("/mlist", SearchList::Mute),
+            ("/recruitlist", SearchList::Empty),
+            ("/rlist", SearchList::Empty),
+        ] {
             let want = PlayerSearchSubmit {
                 scope: kuluu_snapshot::PlayerSearchScope::World,
                 origin: SearchOrigin::Command,
                 filter: SearchFilter::default(),
                 zone: None,
                 name: None,
-                empty_list: true,
+                list,
             };
             let out = parse_with_registry(line, registry);
             assert!(
@@ -4492,7 +4504,7 @@ pub(crate) mod tests {
             assert!(
                 matches!(
                     parse_with_registry(line, registry),
-                    SlashOutcome::PlayerSearch(ref s) if s.empty_list
+                    SlashOutcome::PlayerSearch(ref s) if s.list == SearchList::Mute
                 ),
                 "{line}"
             );
@@ -4557,7 +4569,7 @@ pub(crate) mod tests {
                 filter: SearchFilter { job, levels },
                 zone: None,
                 name: None,
-                empty_list: false,
+                list: crate::view_native::text_input::SearchList::Query,
             };
             assert!(
                 matches!(&out, SlashOutcome::PlayerSearch(submit) if *submit == want),
@@ -8353,6 +8365,56 @@ pub(crate) mod tests {
             None,
             facts,
         )
+    }
+
+    #[test]
+    fn jump_and_sitchair_refuse_as_observed_and_send_the_chair_number() {
+        let parse = |line, facts| parse_with_facts(line, &[], facts);
+        let resting = SlashFacts {
+            healing: true,
+            ..Default::default()
+        };
+        let seated = SlashFacts {
+            on_chair: true,
+            ..Default::default()
+        };
+        for (line, facts, index) in [
+            ("/jump", resting, error_message::WHILE_HEALING),
+            ("/sitchair", resting, error_message::WHILE_HEALING),
+            ("/jump", seated, error_message::WHILE_SITTING),
+        ] {
+            let out = parse(line, facts);
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Feedback(CommandFeedback::GameMessage { index: got, .. })
+                        if got == index
+                ),
+                "{line}: {out:?}"
+            );
+        }
+        assert!(matches!(
+            parse("/jump zzz", SlashFacts::default()),
+            SlashOutcome::Command(AgentCommand::Jump)
+        ));
+        for (line, chair) in [
+            ("/sitchair", 0),
+            ("/sitchair zzz", 0),
+            ("/sitchair 99", 0),
+            ("/sitchair 9", 9),
+        ] {
+            for facts in [SlashFacts::default(), seated] {
+                let out = parse(line, facts);
+                assert!(
+                    matches!(
+                        out,
+                        SlashOutcome::Command(AgentCommand::SitChair { mode: 0, chair: got })
+                            if got == chair
+                    ),
+                    "{line}: {out:?}"
+                );
+            }
+        }
     }
 
     /// Observed with two players in view (kuluu-next-1yjl.10.1): `/targetpc`

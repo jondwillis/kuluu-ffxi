@@ -1,5 +1,6 @@
 #![cfg(not(target_arch = "wasm32"))]
 
+use std::collections::hash_map::Entry;
 use std::fs;
 
 use bevy::asset::RenderAssetUsages;
@@ -102,15 +103,36 @@ pub struct MmbLoadInFlight {
     pub tasks: std::collections::HashMap<(u32, usize), Task<Option<LoadedMmb>>>,
 }
 
+/// One file's uploaded textures: by local name, and the first one in file order.
+pub type MmbTexPool = (
+    std::collections::HashMap<String, Handle<Image>>,
+    Option<Handle<Image>>,
+);
+
 #[derive(Resource, Default)]
 pub struct MmbTexPools {
-    pub by_file: std::collections::HashMap<
-        u32,
-        (
-            std::collections::HashMap<String, Handle<Image>>,
-            Option<Handle<Image>>,
-        ),
-    >,
+    pub by_file: std::collections::HashMap<u32, MmbTexPool>,
+}
+
+fn pool_textures(
+    textures: &[NamedTexture],
+    quality: crate::zone_texture::TextureQuality,
+    images: &mut Assets<Image>,
+) -> MmbTexPool {
+    let mut by_name = std::collections::HashMap::with_capacity(textures.len());
+    let mut first: Option<Handle<Image>> = None;
+    for nt in textures {
+        let mut image = decoded_texture_to_image(&nt.texture, quality);
+        image.asset_usage = RenderAssetUsages::RENDER_WORLD;
+        let handle = images.add(image);
+        if first.is_none() {
+            first = Some(handle.clone());
+        }
+        if !nt.name.is_empty() {
+            by_name.insert(nt.name.clone(), handle);
+        }
+    }
+    (by_name, first)
 }
 
 /// Last texture-filtering anisotropy applied to the pooled images, so the
@@ -290,6 +312,28 @@ pub struct LoadedMmb {
     pub zone_mesh_name: String,
 }
 
+fn named_textures(chunks: &[ffxi_dat::Chunk<'_>]) -> Vec<NamedTexture> {
+    chunks
+        .iter()
+        .filter(|c| ChunkKind::from_u8(c.kind) == Some(ChunkKind::Img))
+        .filter_map(|c| {
+            let texture = decode_texture(c.data).ok()?;
+            let name = ffxi_dat::texture::extract_texture_name(c.data).unwrap_or_default();
+            Some(NamedTexture { name, texture })
+        })
+        .collect()
+}
+
+fn load_file_textures(root: &DatRoot, file_id: u32) -> Result<Vec<NamedTexture>, String> {
+    let location = root
+        .resolve(file_id)
+        .map_err(|e| format!("resolve({file_id}): {e}"))?;
+    let path = location.path_under(root);
+    let bytes = fs::read(&path).map_err(|e| format!("read {}: {e}", path.display()))?;
+    let chunks: Vec<_> = walk(&bytes).filter_map(Result::ok).collect();
+    Ok(named_textures(&chunks))
+}
+
 pub fn load_mmb(root: &DatRoot, file_id: u32, chunk_idx: usize) -> Result<LoadedMmb, String> {
     let location = root
         .resolve(file_id)
@@ -317,15 +361,7 @@ pub fn load_mmb(root: &DatRoot, file_id: u32, chunk_idx: usize) -> Result<Loaded
 
     let models = parse_models(&decrypted);
 
-    let textures: Vec<NamedTexture> = chunks
-        .iter()
-        .filter(|c| ChunkKind::from_u8(c.kind) == Some(ChunkKind::Img))
-        .filter_map(|c| {
-            let texture = decode_texture(c.data).ok()?;
-            let name = ffxi_dat::texture::extract_texture_name(c.data).unwrap_or_default();
-            Some(NamedTexture { name, texture })
-        })
-        .collect();
+    let textures = named_textures(&chunks);
 
     let mut out = Vec::with_capacity(models.len());
     for m in &models {
@@ -641,23 +677,36 @@ pub fn process_load_mmb_requests(
 
                 let texture_count = loaded.textures.len();
                 let quality = settings.texture_quality();
-                let pool = tex_pools_res.by_file.entry(req.file_id).or_insert_with(|| {
-                    let mut by_name: std::collections::HashMap<String, Handle<Image>> =
-                        std::collections::HashMap::with_capacity(texture_count);
-                    let mut first: Option<Handle<Image>> = None;
-                    for nt in &loaded.textures {
-                        let mut image = decoded_texture_to_image(&nt.texture, quality);
-                        image.asset_usage = RenderAssetUsages::RENDER_WORLD;
-                        let handle = images.add(image);
-                        if first.is_none() {
-                            first = Some(handle.clone());
-                        }
-                        if !nt.name.is_empty() {
-                            by_name.insert(nt.name.clone(), handle);
+                // A sub-area interior names textures that only its zone's DAT holds (Ru'Aun
+                // Gardens floors), so the zone pool backs the interior's own.
+                let zone_file = (req.slot == crate::dat_mzb::ZONE_SLOT_SUB_AREA)
+                    .then(|| {
+                        let snapshot = &scene.as_deref()?.snapshot;
+                        kuluu_render_core::snapshot::effective_zone_file_id(snapshot)
+                    })
+                    .flatten()
+                    .filter(|&zone_file| zone_file != req.file_id);
+                if let (Some(zone_file), Some(root)) = (zone_file, actor_root.0.as_deref()) {
+                    if let Entry::Vacant(slot) = tex_pools_res.by_file.entry(zone_file) {
+                        match load_file_textures(root, zone_file) {
+                            Ok(textures) => {
+                                slot.insert(pool_textures(&textures, quality, &mut images));
+                                newly_pooled.push(zone_file);
+                            }
+                            Err(e) => warn!("MMB: zone textures for an interior: {e}"),
                         }
                     }
-                    (by_name, first)
-                });
+                }
+                tex_pools_res
+                    .by_file
+                    .entry(req.file_id)
+                    .or_insert_with(|| pool_textures(&loaded.textures, quality, &mut images));
+                let Some(pool) = tex_pools_res.by_file.get(&req.file_id) else {
+                    continue;
+                };
+                let zone_by_name = zone_file
+                    .and_then(|zone_file| tex_pools_res.by_file.get(&zone_file))
+                    .map(|pool| &pool.0);
                 let tex_by_name = &pool.0;
                 let first_texture = pool.1.clone();
                 if !pool_exists {
@@ -801,7 +850,8 @@ pub fn process_load_mmb_requests(
                         .clone();
 
                     let variant_trimmed = sub.variant_name.trim();
-                    let sub_texture = submesh_texture(variant_trimmed, tex_by_name, &first_texture);
+                    let sub_texture =
+                        submesh_texture(variant_trimmed, tex_by_name, zone_by_name, &first_texture);
 
                     let (alpha_mode, discard_threshold) = submesh_alpha_mode(
                         &loaded.zone_mesh_name,
@@ -1023,17 +1073,23 @@ pub fn process_load_mmb_requests(
 
 /// The texture an MMB submesh samples. A submesh with no texture name draws
 /// with no texture bound in the reference (kuluu-next-39d: the N San d'Oria
-/// canal), so it gets none; only a named but unmatched one borrows the file's
+/// canal), so it gets none. A named one comes from its own file, then from the
+/// zone DAT of a sub-area interior; only one found in neither borrows the file's
 /// first texture.
 fn submesh_texture(
     name: &str,
     by_name: &std::collections::HashMap<String, Handle<Image>>,
+    zone_by_name: Option<&std::collections::HashMap<String, Handle<Image>>>,
     first: &Option<Handle<Image>>,
 ) -> Option<Handle<Image>> {
     if name.is_empty() {
         return None;
     }
-    by_name.get(name).cloned().or_else(|| first.clone())
+    by_name
+        .get(name)
+        .or_else(|| zone_by_name?.get(name))
+        .cloned()
+        .or_else(|| first.clone())
 }
 
 /// Choose an MMB submesh's render mode, per XIM (`research/xim` ·
@@ -1333,13 +1389,13 @@ mod tests {
         let named = Handle::<Image>::Uuid(bevy::asset::uuid::Uuid::from_u128(7), default());
         let by_name = std::collections::HashMap::from([("san_kab0".to_string(), named.clone())]);
         let some_first = Some(first.clone());
-        assert_eq!(submesh_texture("", &by_name, &some_first), None);
+        assert_eq!(submesh_texture("", &by_name, None, &some_first), None);
         assert_eq!(
-            submesh_texture("san_kab0", &by_name, &some_first),
+            submesh_texture("san_kab0", &by_name, None, &some_first),
             Some(named)
         );
         assert_eq!(
-            submesh_texture("missing", &by_name, &some_first),
+            submesh_texture("missing", &by_name, None, &some_first),
             Some(first)
         );
     }
@@ -1463,5 +1519,56 @@ mod zone_shadow_cast_tests {
             .zone_shadow_cast = false;
         app.update();
         assert!(app.world().get::<NotShadowCaster>(placement).is_some());
+    }
+}
+
+/// Ru'Aun Gardens and one of its interiors, whose floor pieces name textures only
+/// the zone DAT holds.
+#[cfg(test)]
+mod real_dat_interior_texture_tests {
+    use super::{load_file_textures, load_mmb, pool_textures, submesh_texture};
+    use crate::zone_texture::TextureQuality;
+    use bevy::prelude::{Assets, Image};
+    use ffxi_dat::{walk, ChunkKind};
+
+    const RUAUN_ZONE_ID: u16 = 130;
+    const RUAUN_INTERIOR: u32 = 524;
+
+    #[test]
+    fn an_interior_samples_its_zone_textures_not_its_own_first_one() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let zone_file = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(RUAUN_ZONE_ID).unwrap();
+        let interior_file = ffxi_dat::sub_area::sub_area_file_id(RUAUN_INTERIOR);
+        let mut images = Assets::<Image>::default();
+        let mut pool = |file_id| {
+            let textures = load_file_textures(&root, file_id).expect("textures");
+            pool_textures(&textures, TextureQuality::default(), &mut images)
+        };
+        let (zone, _) = pool(zone_file);
+        let (own, first) = pool(interior_file);
+
+        let bytes = std::fs::read(root.resolve(interior_file).unwrap().path_under(&root)).unwrap();
+        let mut from_zone = 0;
+        for (chunk_idx, chunk) in walk(&bytes).filter_map(Result::ok).enumerate() {
+            if ChunkKind::from_u8(chunk.kind) != Some(ChunkKind::Mmb) {
+                continue;
+            }
+            for sub in load_mmb(&root, interior_file, chunk_idx)
+                .expect("mmb")
+                .submeshes
+            {
+                let name = sub.variant_name.trim();
+                if name.is_empty() {
+                    continue;
+                }
+                let sampled = submesh_texture(name, &own, Some(&zone), &first);
+                let authored = own.get(name).or_else(|| zone.get(name));
+                assert_eq!(sampled.as_ref(), authored, "{name}");
+                from_zone += usize::from(!own.contains_key(name));
+            }
+        }
+        assert!(from_zone > 0, "the interior no longer shares zone textures");
     }
 }
