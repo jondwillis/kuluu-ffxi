@@ -137,11 +137,14 @@ pub const ROUTED_LOG_MODES: [u8; 115] = [
 
 /// The chat channels that have a row in the Log > Chat list. Other channels
 /// follow [`ROUTED_LOG_MODES`] or stay in Window 1 when no row lists them.
-pub const ROUTED_CHAT_CHANNELS: [ChatChannel; 8] = [
+pub const ROUTED_CHAT_CHANNELS: [ChatChannel; 11] = [
     ChatChannel::Say,
     ChatChannel::Tell,
     ChatChannel::Party,
     ChatChannel::Linkshell,
+    ChatChannel::Linkshell2,
+    ChatChannel::AssistJ,
+    ChatChannel::AssistE,
     ChatChannel::Emote,
     ChatChannel::Shout,
     ChatChannel::Yell,
