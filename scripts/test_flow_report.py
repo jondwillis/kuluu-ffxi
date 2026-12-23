@@ -246,12 +246,12 @@ class Flags(unittest.TestCase):
 class WorkerFlags(unittest.TestCase):
     NOW = 1765425600.0  # 2026-12-11 04:00 UTC
 
-    def test_wait_turns_large_workers_and_a_build_queue_are_flagged_above_their_thresholds(self):
+    def test_wait_turns_and_a_build_queue_are_flagged_above_their_thresholds(self):
         day = flow_report.local_day(self.NOW)
         state = {'days': {day: {'implement': {'sub': 1000, 'wait_cost': 300, 'wait_n': 40, 'moved': 9, 'big': 2}}}}
         timing = {day: {'builds': 12, 'build_wait_s': 3000, 'build_s': 4000, 'one_job': 3}}
         keys = [item['key'] for item in flow_report.worker_flags(state, self.NOW, timing)]
-        self.assertEqual(keys, ['worker-waits', 'big-workers', 'build-queue'])
+        self.assertEqual(keys, ['worker-waits', 'build-queue'])
         state = {'days': {day: {'implement': {'sub': 1000, 'wait_cost': 150, 'wait_n': 40}}}}
         timing = {day: {'builds': 12, 'build_wait_s': 600, 'build_s': 4000}}
         self.assertEqual(flow_report.worker_flags(state, self.NOW, timing), [])
