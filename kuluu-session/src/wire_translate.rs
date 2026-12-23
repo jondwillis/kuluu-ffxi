@@ -146,6 +146,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         containers: project_containers(s),
         furnishings: s.furnishings.clone(),
         item_augments: s.item_augments.clone(),
+        item_help_lines: s.item_help_lines.clone(),
         item_augment_headers: s.item_augment_headers.clone(),
         item_escutcheons: s.item_escutcheons.clone(),
         inventory_initial_load_complete: s.inventory.all_loaded,

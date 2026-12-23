@@ -1,5 +1,5 @@
 use super::{InventoryUpdate, SessionState};
-use kuluu_snapshot::{ItemAugmentHeader, ItemAugments, ItemEscutcheon};
+use kuluu_snapshot::{ItemAugmentHeader, ItemAugments, ItemEscutcheon, ItemHelpLine};
 
 impl SessionState {
     pub(super) fn apply_equipment_detail_update(
@@ -7,23 +7,25 @@ impl SessionState {
         container: u8,
         update: &InventoryUpdate,
     ) {
-        let (slot, preserve_item, augments, header, escutcheon) = match update {
+        let (slot, preserve_item, augments, header, escutcheon, help_line) = match update {
             InventoryUpdate::SlotChanged { slot } => (
                 slot.index,
                 (slot.quantity > 0).then_some(slot.item_no),
                 None,
                 None,
                 None,
+                None,
             ),
             InventoryUpdate::QuantityChanged {
                 index, quantity: 0, ..
-            } => (*index, None, None, None, None),
+            } => (*index, None, None, None, None, None),
             InventoryUpdate::EquipmentDetailChanged {
                 index,
                 item_no,
                 words,
                 escutcheon,
                 augment_header,
+                help_line,
             } => (
                 *index,
                 None,
@@ -45,6 +47,12 @@ impl SessionState {
                     slot: *index,
                     item: *item_no,
                     progress,
+                }),
+                help_line.as_ref().map(|line| ItemHelpLine {
+                    container,
+                    slot: *index,
+                    item: *item_no,
+                    line: line.clone(),
                 }),
             ),
             _ => return,
@@ -69,6 +77,13 @@ impl SessionState {
             key,
             preserve_item,
             escutcheon,
+            |entry| ((entry.container, entry.slot), entry.item),
+        );
+        update_slot(
+            &mut self.item_help_lines,
+            key,
+            preserve_item,
+            help_line,
             |entry| ((entry.container, entry.slot), entry.item),
         );
     }
