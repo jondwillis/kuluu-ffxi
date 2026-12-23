@@ -792,7 +792,7 @@ mod tests {
             image: Handle::default(),
             rect: Rect::new(-32.0, -2.0, 0.0, 18.0),
             color: Color::WHITE,
-            additive: false,
+            blend: ffxi_dat::ui_element::UiQuadBlend::SourceAlphaOver,
             rotation: Rot2::IDENTITY,
         }
     }

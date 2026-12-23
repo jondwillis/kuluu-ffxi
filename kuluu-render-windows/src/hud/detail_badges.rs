@@ -499,7 +499,7 @@ mod tests {
             };
             assert_eq!(quads.len(), 1);
             assert_eq!(quads[0].rect, Rect::new(0.0, 0.0, BADGE_PX, BADGE_PX));
-            assert!(quads[0].additive);
+            assert!(quads[0].additive());
         }
     }
 

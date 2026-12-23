@@ -121,7 +121,7 @@ fn drawable_frames(frames: &[Vec<UiElementQuad>]) -> bool {
     frames.len() == list_view::POINTER_FRAMES
         && frames
             .iter()
-            .all(|frame| !frame.is_empty() && frame.iter().all(|quad| !quad.additive))
+            .all(|frame| !frame.is_empty() && frame.iter().all(|quad| !quad.additive()))
 }
 
 fn load_art(
@@ -445,7 +445,7 @@ mod tests {
             image: Handle::default(),
             rect: Rect::new(-32.0, -2.0, 0.0, 18.0),
             color: Color::WHITE,
-            additive: false,
+            blend: ffxi_dat::ui_element::UiQuadBlend::SourceAlphaOver,
             rotation: Rot2::IDENTITY,
         }
     }
@@ -459,7 +459,7 @@ mod tests {
             drawable_frames(&frames),
             "source-provider geometry is preserved"
         );
-        frames[2][0].additive = true;
+        frames[2][0].blend = ffxi_dat::ui_element::UiQuadBlend::SourceAlphaAdditive;
         assert!(!drawable_frames(&frames));
         frames[2].clear();
         assert!(!drawable_frames(&frames));

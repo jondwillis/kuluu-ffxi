@@ -63,7 +63,7 @@ fn load_numerals(
         .map(|frame| {
             let quads = atlas.ensure_element("font    fontshp", frame, &root, &mut images)?;
             let quad = quads.into_iter().next()?;
-            (!quad.additive).then_some(quad)
+            (!quad.additive()).then_some(quad)
         })
         .collect();
 }

@@ -356,7 +356,7 @@ fn load_cursor(
                 .collect::<Option<Vec<_>>>()
                 .filter(|frames| {
                     frames.iter().all(|quads| {
-                        pointer_first_corner(quads).is_some() && quads.iter().all(|q| !q.additive)
+                        pointer_first_corner(quads).is_some() && quads.iter().all(|q| !q.additive())
                     })
                 });
         }
