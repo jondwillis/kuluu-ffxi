@@ -482,9 +482,9 @@
    "scenario": "/regionmap with no argument, outdoors",
    "status": "different",
    "bead": "kuluu-next-zdd.109",
-   "evidence": "Paired 2026-11-30 implement-3cb8-w35: reference build/reference-november pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; Kuluu cb88ddebc9f78ee3 (main f5f5550b), baseline minimal-ui; Surveyref 9 / Surveynat 10; frames artifacts/w35-pair/ (ref5/idle.png, nat4/idle.png; ref3/log1.png, log10.png vs nat2/log1.png, log10.png). Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/landed-w36/n2/gust.png and artifacts/landed-cf72/s1/rm1.png against artifacts/w35-pair/ref3/bas.png and ref1/rm-b.png. Parchment through-fraction 0.0587 reference vs 0.033-0.038 Kuluu (artifacts/landed-w36/alpha.py); Bastok, San d'Oria, beastmen, Jeuno crest classes, log under map, panel side agree. Still different: the reference opens on Balance of Power at the first sample (docs/slash-command-empty-fixture-observations.json), Kuluu on Regional Control.",
+   "evidence": "artifacts/implement-b978-w40/recheck34/rm.png",
    "reason_class": "needs-fix",
-   "reason": "Parchment, crests, log under the map and panel side now match. Still different: the reference opens the panel on Balance of Power at the first sample and Kuluu opens Regional Control (kuluu-next-zdd.109). Windurst crest unpaired.",
+   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: paired with Kuluu 9783a022d (main35). Settled frames agree: both show Regional Control for Ronfaure. The first-sample Balance of Power transient was not sampled (needs a timed reference burst on a quiet host).",
    "identity": "november"
   },
   {
@@ -2154,9 +2154,9 @@
    "status": "different",
    "bead": "kuluu-next-1yjl.11.6",
    "identity": "november",
-   "evidence": "artifacts/macro-command-568a/matrix.json and kuluu-next-1yjl.11.6",
+   "evidence": "artifacts/implement-b978-w40/recheck34/macro-caption.png; artifacts/macro-command-568a/matrix.json; earlier: artifacts/macro-command-568a/matrix.json and kuluu-next-1yjl.11.6",
    "reason_class": "needs-fix",
-   "reason": "The reference changes books and sets independently and wraps positive inputs at 40 books or 10 sets. Kuluu kept Book01 set 1 in the sampled cases. Both reject zero without changing the selection."
+   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: reference live: \"/macro set 5\" then \"set 13\" give editor captions #5 and #3, and \"book 43\" marks Book03, so positive numbers wrap. Kuluu 9783a022d (main35) selects in-range numbers and ignores larger ones (macro_palette returns SILENT). Kuluu also draws no active-book underline in the book list."
   },
   {
    "family": "slash-commands",

@@ -334,11 +334,10 @@
   {
    "family": "combat",
    "scenario": "Battle action menu rows after engaging",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-bb9t",
-   "evidence": "artifacts/parity-survey-61fc/g2/notes.md, pairs/m2-crop.png, s4.png and s5.png; kuluu-next-bb9t",
-   "reason_class": "needs-fix",
-   "reason": "Both clients engaged with /attack <t>. The reference immediately opened seven Commands rows. Kuluu needed another Enter and omitted the Disengage submenu arrow.",
+   "evidence": "artifacts/implement-b978-w40/recheck34/engage-menu.png; artifacts/implement-b978-w40/recheck34/engage-ref.png; earlier: artifacts/parity-survey-61fc/g2/notes.md, pairs/m2-crop.png, s4.png and s5.png; kuluu-next-bb9t",
+   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: paired with Kuluu 9783a022d (main35). Both open the same seven rows at once, with submenu marks on Magic and Disengage. Row chrome is scored separately.",
    "identity": "november"
   },
   {
@@ -2313,6 +2312,16 @@
    "reason": "Reference as target logs the cast line on mode 122; Kuluu as target logs mode 122.",
    "bead": "kuluu-next-4mp1",
    "evidence": "Kuluu 5819943b6, 2026-12-22, local server slot 1. artifacts/implement-b978-w38/chat/raise_reference.txt artifacts/implement-b978-w38/chat/ko_raise_kuluu.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Engaged battle menu row chrome",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: paired with Kuluu 9783a022d (main35). The reference draws choice bars and solid submenu triangles; Kuluu draws flat text rows and a small \">\".",
+   "bead": "kuluu-next-rdqp",
+   "evidence": "artifacts/implement-b978-w40/recheck34/engage-menu.png",
    "identity": "november"
   }
  ]

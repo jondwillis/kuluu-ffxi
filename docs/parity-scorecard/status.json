@@ -152,9 +152,9 @@
    "scenario": "Network indicator: title, text colour, size and S/R values",
    "status": "different",
    "bead": "kuluu-next-xgt2",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build; user report the same day (kuluu-next-xgt2)",
+   "evidence": "artifacts/implement-b978-w40/recheck34/net-sheet.png; earlier: Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build; user report the same day (kuluu-next-xgt2)",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the title 'Network' on the box border while the Help bar shows and reads about S 160-190 / R 110-140 idle; Kuluu draws no title, larger arrows and text, bright green '100%' and about three times the S/R values.",
+   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: paired with Kuluu ac5c7a4f1 (main30). Title, colour, size and idle S/R values now pair. Remaining: the S value row overlaps the \"Network\" title letters; the reference keeps them apart.",
    "identity": "november"
   },
   {
