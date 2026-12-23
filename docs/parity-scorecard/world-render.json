@@ -4235,21 +4235,19 @@
   {
    "family": "world-render",
    "scenario": "Dangruf Wadi geyser cuboid trigger 2 (startEvent 11): e_ev kkj1 steam routine census over 20 s",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.55",
-   "evidence": "artifacts/implement-b978-w41/geyser-merged/summary.json; ref 4cb22de1 baseline profile, game 30261102_0; Kuluu 7f5c4e952",
-   "reason_class": "needs-fix",
-   "reason": "Single-client entry, merged build: Kuluu's event 11 leaves the player in an empty view away from the reference landing spot, and the distance cull stops emission (about 3 s and low peak counts against about 7.4 s); kuluu-next-dwfc.5.55.",
+   "evidence": "artifacts/implement-b978-w36/geyser/census2.jsonl",
+   "reason": "2026-12-23 at commit 46c1c723a: the VM computes event opcodes 0x16/0x17 and reads the 0x3B position in the reference order, so the flung player lands near the geyser and emission no longer stops. Kuluu e_ev peaks steam 15, column 36, burst 22 and 22 against reference 15, 35, 21-22 and 21-22. The player's position after the event and the camera differ and are kept on kuluu-next-dwfc.5.55.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Dangruf Wadi geyser cuboid trigger 3 (startEvent 12): e_ev kkj3 steam routine census over 20 s",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.55",
-   "evidence": "artifacts/implement-b978-w41/geyser-merged/summary.json; ref 4cb22de1 baseline profile, game 30261102_0; Kuluu 7f5c4e952",
-   "reason_class": "needs-fix",
-   "reason": "Single-client entry, merged build: Kuluu's event 12 leaves the player in an empty view away from the reference landing spot, and the distance cull stops emission (about 3 s and low peak counts against about 7.4 s); kuluu-next-dwfc.5.55.",
+   "evidence": "artifacts/implement-b978-w36/geyser/census3.jsonl",
+   "reason": "2026-12-23 at commit 46c1c723a: the VM computes event opcodes 0x16/0x17 and reads the 0x3B position in the reference order, so the flung player lands near the geyser and emission no longer stops. Kuluu e_ev peaks steam 15, column 36, burst 22 and 22 against reference 15, 35, 21-22 and 21-22. The player's position after the event and the camera differ and are kept on kuluu-next-dwfc.5.55.",
    "identity": "november"
   },
   {
