@@ -942,11 +942,10 @@
   {
    "family": "config",
    "scenario": "Config > Misc. 2 Background Aspect Ratio levels 0..5 change the 3D projection aspect",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.6.1",
-   "evidence": "artifacts/survey-e1c4-xc/ (ref/, kul/, drv/); ref 4cb22de baseline profile, game 30261102_0; xi-trial leased pair charid 13/14, 2026-12-01, survey-e1c4-xc; reference measured on aspect-off variant /Volumes/Kuluu/src/xi-ref-aspect (FFXI_ASPECT=off); kul/kb-L0, kb-L3, kb-L5, kb-Lrest (visual comparison)",
-   "reason_class": "needs-fix",
-   "reason": "Reference slot 0x43 levels 0..5 = 4:3, 15:9, 15:10, 16:9, 16:10, 5:4 change only the 3D projection aspect (level ratio x 0.948); the image stretches to the window and the UI is untouched. Kuluu offers the slider with matching labels but it is inert: world framing is identical at levels 0, 3 and 5.",
+   "evidence": "artifacts/implement-b978-w55/aspect/result.txt",
+   "reason": "Kuluu 98d0d9aa5: levels 0..5 scale the world horizontally 1.335/1.065/1.185/1.000/1.110/1.420 against level 3 (expected from the recorded reference levels 1.333/1.067/1.185/1.000/1.111/1.422), UI unchanged; Escape keeps the level as the reference slider does. An unset level follows the window, as the baseline reference (host aspect auto) does.",
    "identity": "november"
   },
   {
@@ -1862,13 +1861,12 @@
   },
   {
    "scenario": "Auto-Disconnect: KO pauses the idle expiry",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-no2u",
-   "evidence": "Live paired trial 2026-12-03 (survey-f8a8-w101), reference pin 4cb22de1 build /Volumes/Kuluu/src/xi-ref-w101 (idle patch 74bae67 plus virtual-gamepad commits e6a08e3 and 34d136d), baseline profile, game 30261102_0, xi-trial; reference char Surveytwor (11, acc 1008) and Kuluu char Surveytwon (12, acc 1009) in Southern San d'Oria; Kuluu target/debug/kuluu sha256 8606244a.. at HEAD dd01c8f5, isolated minimum profile. Auto-Disconnect 10 min on both. Artifacts artifacts/survey-f8a8/w101/ and docs/config-autodisconnect-langfilter-w101-20261203.json.",
-   "reason": "Reference showed no warning at +640 s in the K.O. menu; Kuluu warned at +539 s and disconnected while KO.",
+   "evidence": "artifacts/implement-b978-w55/ko/result.txt",
+   "reason": "Kuluu 98d0d9aa5: with 10 min set, no warning at KO +688 s (reference: none at +640 s); after the raise is accepted the warning prints about 544 s later (full period). Stored reference half in docs/config-autodisconnect-langfilter-w101-20261203.json.",
    "family": "config",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "identity": "november"
   },
   {
    "scenario": "Chat Language Filter ON masks a dictionary term in yell and shout, each separately, with the sender kept",
