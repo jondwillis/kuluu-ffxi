@@ -1,0 +1,22 @@
+{
+  "bead": "kuluu-next-nz4q",
+  "date": "2026-12-23",
+  "identity": {
+    "reference": "pin 4cb22de, game 30261102_0, baseline profile",
+    "kuluu": "debug build of 5713dd58a (before the fix), baseline profile, --timing",
+    "server": "xi-trial; Surveyfivr (reference) and Surveyfivn (Kuluu), RDM99/BLM49, West Ronfaure (147,-49.7,116) and (159,-49.7,116)"
+  },
+  "inputs": "/ma \"Warp\" <me> in each client in turn while the other stands by",
+  "observations": {
+    "reference_own_warp": [
+      "mode 52: Surveyfivr starts casting Warp on Surveyfivr.",
+      "no casts or vanishes line",
+      "mode 0: === Area: Southern San d'Oria ==="
+    ],
+    "reference_sees_other_warp": [
+      "mode 52: Surveyfivn starts casting Warp on Surveyfivn.",
+      "mode 64, one entry: Surveyfivn casts Warp. newline Surveyfivn vanishes."
+    ],
+    "kuluu_before_fix": "own Warp printed 'casts Warp.' and 'vanishes.' when the zone change released the held lines (battle_log release cause Cleanup)"
+  }
+}

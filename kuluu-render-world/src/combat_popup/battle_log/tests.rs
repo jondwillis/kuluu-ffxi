@@ -177,6 +177,34 @@ fn the_plugin_holds_nothing_for_an_actor_without_a_model() {
     assert_eq!(shown(app.world().resource::<SceneState>()).len(), 4);
 }
 
+#[test]
+fn a_zone_change_drops_the_held_lines() {
+    bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+    let mut app = App::new();
+    app.set_error_handler(bevy::ecs::error::ignore);
+    app.init_resource::<Time>()
+        .init_resource::<Assets<Image>>()
+        .init_resource::<SceneState>()
+        .init_resource::<EventLog>()
+        .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
+        .add_plugins(kuluu_render_effects::scheduler_runtime::SchedulerRuntimePlugin)
+        .add_plugins(BattleLogReleasePlugin);
+    let mut state = cure_log();
+    let mut held = HeldBattleLog::default();
+    hold_new_lines(&mut held, &mut state, 0.0, 0, |_| true);
+    app.insert_resource(held).insert_resource(state);
+    let mut events = app.world_mut().resource_mut::<EventLog>();
+    events.recent.push_back(ViewerEvent::ZoneChanged {
+        from: Some(100),
+        to: 230,
+    });
+    events.pushed_total += 1;
+    app.update();
+    assert!(app.world().resource::<HeldBattleLog>().is_empty());
+    // Only the untagged "starts casting" line stays on screen.
+    assert_eq!(shown(app.world().resource::<SceneState>()).len(), 1);
+}
+
 /// The killing hit, with the "defeats" and EXP lines the session tags with its result
 /// (docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json: hit, defeats, EXP).
 fn kill_log() -> SceneState {
