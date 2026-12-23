@@ -38,7 +38,13 @@ const TAG_HALF_ABSENT: u8 = 0xFF;
 // entries are all type 2, language 2 (ROM/168/25.DAT).
 const DRAFT_TOKEN_BASE: u32 = 0x000F_0000;
 const DICTIONARY_TAG_TYPE: u8 = 0x02;
-const DICTIONARY_TAG_LANGUAGE: u8 = 0x02;
+const CLIENT_TAG_LANGUAGE: u8 = 0x02;
+// Item and key-item draft characters live in two further 16-bit planes, so a
+// draft holds any id as one character (docs/auto-translate-items-research-20261202.md,
+// Rendering and chat encoding).
+const DRAFT_ITEM_BASE: u32 = 0x0010_0000;
+const DRAFT_KEY_ITEM_BASE: u32 = 0x000D_0000;
+const ABSENT_ID_HALF: u8 = 0xFF;
 
 /// The draft character that stands for the dictionary entry `category`, `index`.
 pub fn draft_token(category: u8, index: u8) -> char {
@@ -46,14 +52,53 @@ pub fn draft_token(category: u8, index: u8) -> char {
     char::from_u32(DRAFT_TOKEN_BASE + id).unwrap_or('\u{FFFD}')
 }
 
+/// The draft character that stands for item `item_id`, which is not zero.
+pub fn draft_item_token(item_id: u16) -> char {
+    char::from_u32(DRAFT_ITEM_BASE + u32::from(item_id)).unwrap_or('\u{FFFD}')
+}
+
+/// The draft character that stands for key item `key_item_id`, which is not zero.
+pub fn draft_key_item_token(key_item_id: u16) -> char {
+    char::from_u32(DRAFT_KEY_ITEM_BASE + u32::from(key_item_id)).unwrap_or('\u{FFFD}')
+}
+
+/// The tag of an id: the type byte says which halves are zero, and a zero half
+/// travels as `0xFF`.
+fn id_tag(id: u16, both: u8, low: u8, high: u8) -> Option<[u8; TAG_LEN]> {
+    let (ty, cat, idx) = match id.to_be_bytes() {
+        [0, 0] => return None,
+        [0, idx] => (low, ABSENT_ID_HALF, idx),
+        [cat, 0] => (high, cat, ABSENT_ID_HALF),
+        [cat, idx] => (both, cat, idx),
+    };
+    Some([MARKER, ty, CLIENT_TAG_LANGUAGE, cat, idx, MARKER])
+}
+
 /// The six wire bytes of a draft token, or `None` for an ordinary character.
 pub fn draft_token_tag(c: char) -> Option<[u8; TAG_LEN]> {
-    let id = u32::from(c).checked_sub(DRAFT_TOKEN_BASE)?;
-    let [category, index] = u16::try_from(id).ok()?.to_be_bytes();
+    let code = u32::from(c);
+    let id_in = |base: u32| u16::try_from(code.checked_sub(base)?).ok();
+    if let Some(id) = id_in(DRAFT_ITEM_BASE) {
+        return id_tag(
+            id,
+            TAG_ITEM_BOTH_BYTES,
+            TAG_ITEM_LOW_BYTE,
+            TAG_ITEM_HIGH_BYTE,
+        );
+    }
+    if let Some(id) = id_in(DRAFT_KEY_ITEM_BASE) {
+        return id_tag(
+            id,
+            TAG_KEY_ITEM_BOTH_BYTES,
+            TAG_KEY_ITEM_LOW_BYTE,
+            TAG_KEY_ITEM_HIGH_BYTE,
+        );
+    }
+    let [category, index] = id_in(DRAFT_TOKEN_BASE)?.to_be_bytes();
     Some([
         MARKER,
         DICTIONARY_TAG_TYPE,
-        DICTIONARY_TAG_LANGUAGE,
+        CLIENT_TAG_LANGUAGE,
         category,
         index,
         MARKER,
@@ -416,6 +461,35 @@ mod tests {
         assert_eq!(decode(&bytes), display_draft(&draft));
         assert_eq!(display_draft(&draft), "hi {All right!}");
         assert_eq!(encode_draft(&draft, 8), b"hi ");
+    }
+
+    // The bytes the reference client put on the wire for these ids
+    // (kuluu-next-kg6z, live observation of 2026-12-02).
+    #[test]
+    fn an_item_draft_token_encodes_as_the_reference_does() {
+        for (id, bytes) in [
+            (16535, [0xFD, 0x07, 0x02, 0x40, 0x97, 0xFD]),
+            (768, [0xFD, 0x0A, 0x02, 0x03, 0xFF, 0xFD]),
+            (2, [0xFD, 0x09, 0x02, 0xFF, 0x02, 0xFD]),
+            (0xFFFF, [0xFD, 0x07, 0x02, 0xFF, 0xFF, 0xFD]),
+        ] {
+            assert_eq!(draft_token_tag(draft_item_token(id)), Some(bytes), "{id}");
+        }
+    }
+
+    #[test]
+    fn id_draft_tokens_round_trip_through_the_decoder() {
+        for id in [1u16, 0x00FF, 0x0100, 0x018B, 0xFF00, 0xFFFF] {
+            let tag = draft_token_tag(draft_item_token(id)).unwrap();
+            let cat = if id >> 8 == 0 { 0 } else { tag[3] };
+            let idx = if id & 0xFF == 0 { 0 } else { tag[4] };
+            assert_eq!(tag_target(tag[1], cat, idx), Some(TagTarget::Item(id)));
+            let tag = draft_token_tag(draft_key_item_token(id)).unwrap();
+            let cat = if id >> 8 == 0 { 0 } else { tag[3] };
+            let idx = if id & 0xFF == 0 { 0 } else { tag[4] };
+            assert_eq!(tag_target(tag[1], cat, idx), Some(TagTarget::KeyItem(id)));
+        }
+        assert_eq!(draft_token_tag(draft_item_token(0)), None);
     }
 
     #[test]

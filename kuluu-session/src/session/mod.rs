@@ -2106,27 +2106,9 @@ fn emit_zone_message_chat(
         }),
         s2c::TALKNUMWORK2 => decode::TalkNumWork2::decode(body).map(|t| ZoneMessage {
             message_index: t.message_index(),
-            // Flags bit 0 names the speaker from the UniqueNo entity; String1
-            // is then the string slot (the player named in 8994), not the
-            // speaker.
-            speaker: (!t.hide_name())
-                .then(|| {
-                    if t.flags & decode::TalkNumWork2::FLAG_LOOKUP_NAME != 0 {
-                        names.get(&t.unique_no).cloned()
-                    } else {
-                        t.actor_name()
-                    }
-                })
-                .flatten(),
+            speaker: t.speaker(|id| names.get(&id).cloned()),
             actor: t.actor_name(),
-            // Slots 4-7 come from +0x60..+0x6C; the reference does not read
-            // +0x50..+0x5F (docs/ballista-num47-survey-131d-w138-20261205.json).
-            nums: t
-                .num1
-                .iter()
-                .chain(&t.num2[t.num1.len()..])
-                .copied()
-                .collect(),
+            nums: t.params().to_vec(),
             chat_mode: t.chat_mode(),
         }),
         s2c::TALKNUMNAME => decode::TalkNumName::decode(body).map(|t| ZoneMessage {
@@ -2532,9 +2514,8 @@ fn decode_event_0x034(data: &[u8]) -> Option<crate::state::DialogState> {
 /// 0x034_eventnum.cpp). The same `EventPara` is what the server validates on the
 /// 0x05B EVENT_END (`isInEvent(EventPara)`).
 ///
-/// `EventNum2` is the string table. 0x032 sets it to the char's zone and 0x033
-/// has no such field at all (our decoder leaves it 0), so only 0x034 can
-/// redirect it; a zero there means "same zone as the script".
+/// `EventNum2` selects the tables ([`crate::event_dialog::event_table_id`]).
+/// 0x033 has no such field and the reference passes `EventNum` for it.
 fn event_trigger(sub: &framing::SubPacket<'_>) -> Option<EventTrigger> {
     use ffxi_proto::map::s2c;
     let dialog = match sub.opcode {
@@ -2546,11 +2527,14 @@ fn event_trigger(sub: &framing::SubPacket<'_>) -> Option<EventTrigger> {
     Some(EventTrigger {
         event_zone: dialog.event_num,
         mode: dialog.mode,
-        text_zone: if dialog.event_num2 != 0 {
-            dialog.event_num2
-        } else {
-            dialog.event_num
-        },
+        table_id: crate::event_dialog::event_table_id(
+            dialog.event_num,
+            if sub.opcode == s2c::EVENTSTR {
+                dialog.event_num
+            } else {
+                dialog.event_num2
+            },
+        ),
         unique_no: dialog.npc_id,
         act_index: dialog.act_index,
         event_id: dialog.event_para,
