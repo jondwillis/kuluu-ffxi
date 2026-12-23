@@ -9933,12 +9933,7 @@ mod mesh_dedup_tests {
                 enhanced_actor_arrival: enhanced,
                 ..default()
             })
-            .insert_resource(crate::scene::EntityMesh {
-                default: default(),
-                pc: default(),
-                mob: default(),
-                pet: default(),
-            })
+            .insert_resource(crate::scene::EntityMesh)
             .add_message::<ActorLookPublished>()
             .add_systems(Update, poll_load_actor_tasks);
         let wire = app.world_mut().spawn_empty().id();
