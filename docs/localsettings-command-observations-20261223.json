@@ -1,0 +1,19 @@
+{
+ "bead": "kuluu-next-vxne.41",
+ "date": "2026-12-23",
+ "actor": "implement-b978-w45",
+ "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+ "game": "30261102_0",
+ "reference_profile": "baseline (scripts/run-reference.py, --timing), Surveyref (char 9)",
+ "method": "typed chat lines through the control port; Config values read with scripts/reference_readback.py --option",
+ "bare_or_refused": "'/localsettings <name>' with no value for distance, charanum, shadows, footeffect, and any unaccepted word, print '>> <line>' and '...A command error occurred.' in chat mode 157",
+ "distance": {"option": "0x3e", "range": "0..25", "argument_to_option": {"0": 0, "1": 2, "3": 7, "4": 10, "5": 12, "9": 22, "10": 25, "11": 25, "24": 25, "-1": 0, "2.5": 5, "abc": 0}, "chat": "none"},
+ "charanum": {"option": "0x3c", "argument_to_option": {"-5": 25, "0": 25, "4": 25, "10": 25, "24": 25, "30": 30, "37": 37, "49": 49, "51": 50, "100": 50, "abc": 25}, "chat": "none"},
+ "shadows": {"option": "0x3a", "words": {"normal": 0, "off": 1, "high": 2}, "refused": ["low", "medium", "maximum", "default", "sharp", "2"], "chat": "none for accepted words"},
+ "footeffect": {"option": "0x3f", "words": {"on": 0, "off": 1}, "refused": ["normal", "low", "default"], "chat": "none for accepted words"},
+ "hidearmor": {"option": "0xa5", "bare": "toggles", "on": 1, "off": 0, "refused": ["banana", "1", "0"], "chat_121": {"1": "Character armor display has been disabled.", "0": "Character armor display has been enabled."}, "note": "a repeated on or off prints its line again"},
+ "blureffect": {"option": "0xc8", "bare": "toggles", "on": 1, "off": 0, "refused": ["banana", "1", "0"], "chat_121": {"1": "Blurring has been enabled.", "0": "Blurring has been disabled."}},
+ "horizon": {"scene": "La Theine Plateau (102), !pos 383 41.718 272, camera held up 0.7 s after the zone-in, 1280x720", "distance_10": "far mountains on the horizon (ref_lt10_ref.png)", "distance_4": "a nearer ridge only (ref_lt4_ref.png)", "distance_0": "no mountains, sky and near terrain only (ref_lt0_ref.png)", "frames": "artifacts/implement-b978-w45/localsettings/"},
+ "restoration": "distance 10, charanum 25, shadows normal, footeffect on, hidearmor off, blureffect on: the values read before the trial",
+ "kuluu_check": {"build": "branch implement-b978-w45, run-client default profile, KULUU_WINDOW_HIDDEN=1, key-drive, Surveynat", "horizon": "same La Theine pose: distance 10, 4 and 0 show far mountains, a nearer ridge, and neither, as the reference (cmp.png)", "replies": "hidearmor, blureffect and 'shadows on' print the reference lines; distance, charanum 4, shadows off and footeffect off are silent and write the Config values 25, 2 and 0", "limits": "blureffect is stored only: Kuluu draws no blur. East Ronfaure at -200 -10 -100 drew the character above fog on the reference, so La Theine stands in for the zz74 pose."}
+}

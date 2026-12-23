@@ -2327,12 +2327,11 @@
   {
    "family": "slash-commands",
    "scenario": "/localsettings distance <n> sets the draw distance (option 0x3e) with no chat reply",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.41",
-   "evidence": "docs/stale-rows-recheck2-implement-b978-w40-20261223.json",
+   "evidence": "docs/localsettings-command-observations-20261223.json; artifacts/implement-b978-w45/localsettings/cmp.png (implement-b978-w45, 2026-12-23)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-23 (main 0af9be05e): /localsettings still has no handler, so no option changes. The reference applies the value silently."
+   "reason": "La Theine Plateau at one pose: distance 10, 4 and 0 give the same horizon in both clients and print no line."
   },
   {
    "family": "slash-commands",

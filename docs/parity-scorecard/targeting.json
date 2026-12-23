@@ -378,11 +378,10 @@
   {
    "family": "targeting",
    "scenario": "Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.23.1",
-   "evidence": "docs/stale-rows-recheck2-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/pulse/on1_kuluu.png",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-23 (main 0af9be05e, synthetic provider): the sub-target actor stays flat with the option ON and OFF. The reference pulses with it ON.",
+   "evidence": "docs/config-targeting-paired-observations-20261202.json case A; artifacts/implement-b978-w45/strobe/ (implement-b978-w45, 2026-12-23)",
+   "reason": "Cure <stpc> on self: ON pulses from the unlit level to about 27 levels above it (reference about 25) and OFF is flat. The 0.72 s period is unit tested, not timed on this host.",
    "identity": "november"
   },
   {
