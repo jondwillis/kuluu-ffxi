@@ -231,6 +231,8 @@ fn build_app() -> App {
     app.init_resource::<SelfMoveIntent>();
     app.init_resource::<Target>();
     app.init_resource::<FfxiSkinRegistry>();
+    app.init_resource::<FfxiSkinnedMaterialCache>();
+    app.init_resource::<bevy::asset::Assets<kuluu_render::skinned_ffxi_material::FfxiSkinnedMaterial>>();
     // Production visibility ownership (lib.rs): apply_invis_flag_system resets every skinned model
     // root's Visibility from the wire invis flag each frame, and tick_live_ffxi_actors runs after it
     // so a status-INVISIBLE entity's Hidden write wins for that frame. The rig must mirror both: with

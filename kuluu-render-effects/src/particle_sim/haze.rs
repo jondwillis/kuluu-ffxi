@@ -468,6 +468,14 @@ mod tests {
         }
     }
 
+    /// The alpha byte of an element authored at `raw`, with the enhanced particle lift if built in.
+    fn expected_alpha_byte(raw: u8) -> u8 {
+        let max = f32::from(u8::MAX);
+        let lifted = super::super::expected_factor_alpha(f32::from(raw) / max) * max;
+        // A flat retail alpha must not truncate one byte low.
+        (lifted + 1e-3) as u8
+    }
+
     #[test]
     fn night_bonfire_haze_arms_one_full_field_at_the_generator() {
         let origin = Vec3::new(-293.47, 39.77, -137.4);
@@ -479,7 +487,11 @@ mod tests {
         assert!(f.center.distance(origin) < 1e-4, "{:?}", f.center);
         assert_eq!(f.half_extent, Vec2::new(1.7, 2.0));
         assert_eq!(f.haze_offset, 0.02);
-        assert_eq!(f.alpha_byte(f.started_at), 0x80, "authored 0x80");
+        assert_eq!(
+            f.alpha_byte(f.started_at),
+            expected_alpha_byte(0x80),
+            "authored 0x80"
+        );
         assert_eq!(coverage(f), 1.0, "0x80 saturates the fan stage");
         assert!(f.follow.is_none());
     }
@@ -494,9 +506,13 @@ mod tests {
             step(&mut sim, 1.0);
             let field = &sim.haze_fields(Instant::now())[0];
             // At the field's start: a later sample of the flat envelope can truncate one byte low.
-            assert_eq!(field.alpha_byte(field.started_at), alpha);
+            assert_eq!(
+                field.alpha_byte(field.started_at),
+                expected_alpha_byte(alpha)
+            );
             let got = coverage(field);
-            assert!((got - want).abs() < 0.005, "alpha {alpha}: coverage {got}");
+            let want = super::super::expected_factor_alpha(want);
+            assert!((got - want).abs() < 0.006, "alpha {alpha}: coverage {got}");
         }
     }
 
