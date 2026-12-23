@@ -2304,12 +2304,11 @@
   {
    "family": "content",
    "scenario": "Quests > Coalition: Current and Completed Assignments pages (zone 256, empty state) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w66-20261204.json (identity block in file)",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w41/coalition-pages.jpg; docs/lock-bundle-4y3c-paired-observations-w66-20261204.json; Kuluu 9a71b3303, local slot 1 (not LSB-produced server state)",
    "identity": "november",
    "bead": "kuluu-next-zdd.26.3",
-   "reason_class": "needs-fix",
-   "reason": "Reference Quests opens Current and Completed, and Left from the first page wraps to 'Coalition: Current Assignments' (No current quests.) and 'Coalition: Completed Assignments' (No completed quests.). Kuluu Quests row prints 'This command is not available yet.' on highlight and on Enter. Screenshots r_q2, r_q3, k_p2, k_q_enter."
+   "reason": "The region arrows reach 'Coalition: Current Assignments' and 'Coalition: Completed Assignments' with the reference empty lines; a staged assignment lists its title and card."
   },
   {
    "family": "content",
