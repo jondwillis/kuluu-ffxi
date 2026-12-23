@@ -869,19 +869,19 @@
    "scenario": "/sitchair 1-7, own view: actor seated on the chair prop with no chat line",
    "status": "different",
    "bead": "kuluu-next-1yjl.11.1",
-   "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 1; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "evidence": "artifacts/implement-b978-w38/sit/sitchair-ref-observer-vs-kuluu-own.png",
    "identity": "november",
-   "reason": "The reference seats the actor on a chair prop with no chat line, with or without key item 2834 (absence inferred from the keyitems blob), and ignores chairs 0 and 99; Kuluu prints '/sitchair: not supported yet'.",
+   "reason": "2026-12-22: Kuluu now sends /sitchair and seats the actor on the chair prop (checked with no argument only). Numbers 1-7, 0, 99 and the key item case are not paired yet.",
    "reason_class": "needs-fix"
   },
   {
    "family": "communication",
    "scenario": "/sitchair, observer view: the other player is drawn seated on the chair prop",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.11.1",
-   "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 1; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "evidence": "artifacts/implement-b978-w38/sit/sitchair-ref-own-vs-kuluu-observer.png; artifacts/implement-b978-w38/sit/sitchair-ref-observer-vs-kuluu-own.png",
    "identity": "november",
-   "reason": "Kuluu draws the reference's seated actor standing with no chair.",
+   "reason": "2026-12-22: a Kuluu observer draws a reference Hume sitter on the chair prop, seated, with its nameplate, as the reference draws it.",
    "reason_class": "needs-fix"
   },
   {
@@ -1374,8 +1374,8 @@
    "scenario": "Observer view of /jump by a reference Galka performer: the reference observer draws a jump, the Kuluu observer no motion",
    "status": "different",
    "bead": "kuluu-next-1yjl.11.1",
-   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
-   "reason": "Reference observer motion peaks at 23.7 at about 2 s after the send; the Kuluu observer shows noise only. Kuluu cannot send /jump (kuluu-next-1yjl.11.1).",
+   "evidence": "artifacts/implement-b978-w38/sit/jump-reference-seen-by-kuluu.png",
+   "reason": "2026-12-22: Kuluu now draws the jump of a reference Hume performer. A Galka performer is not checked.",
    "identity": "november",
    "reason_class": "needs-fix"
   },

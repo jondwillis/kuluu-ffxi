@@ -32,6 +32,8 @@ pub enum RestKind {
     Heal,
 
     Kneel,
+
+    Chair,
 }
 
 pub const LOAD_ROUTINE: [u8; 4] = *b"init";
@@ -523,11 +525,15 @@ pub fn rest_animation_id_phase(rest: RestKind, phase: RestPhase) -> Option<DatId
         RestKind::None => return None,
         RestKind::Sit => b"si",
         RestKind::Heal | RestKind::Kneel => b"rx",
+        RestKind::Chair => b"ci",
     };
-    let digit = match phase {
-        RestPhase::In => b'0',
-        RestPhase::Loop => b'1',
-        RestPhase::Out => b'2',
+    // A chair's clips run the other way round: `ci2` sits down and `ci0` rises.
+    let digit = match (rest, phase) {
+        (RestKind::Chair, RestPhase::In) => b'2',
+        (RestKind::Chair, RestPhase::Out) => b'0',
+        (_, RestPhase::In) => b'0',
+        (_, RestPhase::Loop) => b'1',
+        (_, RestPhase::Out) => b'2',
     };
     Some(DatId::from_name(&[prefix[0], prefix[1], digit, b'?']))
 }
@@ -1054,6 +1060,11 @@ mod tests {
         assert_eq!(idstr(rest_animation_id(RestKind::Sit).unwrap()), "si0?");
         assert_eq!(idstr(rest_animation_id(RestKind::Heal).unwrap()), "rx0?");
         assert_eq!(idstr(rest_animation_id(RestKind::Kneel).unwrap()), "rx0?");
+        assert_eq!(idstr(rest_animation_id(RestKind::Chair).unwrap()), "ci2?");
+        assert_eq!(
+            idstr(rest_animation_id_phase(RestKind::Chair, RestPhase::Out).unwrap()),
+            "ci0?"
+        );
         assert_eq!(idstr(corpse_routine_id()), "corp");
         assert_eq!(idstr(death_routine_id()), "dead");
     }

@@ -725,6 +725,9 @@ pub fn update_nameplate_billboards_system(
         .as_ref()
         .and_then(|dialog| dialog.mog_house_menu_level())
         .is_some_and(|level| level.is_layout_view());
+    // The reference draws no own name while the player sits on a chair.
+    let on_chair =
+        ffxi_proto::decode::animation::chair_index(state.snapshot.self_server_status).is_some();
     for (ui_entity, mut np, mut aspect, mut transform, mut vis, mat) in &mut billboards {
         total += 1;
         if !names_shown {
@@ -740,7 +743,9 @@ pub fn update_nameplate_billboards_system(
                     arrival.withholds_others()
                 }
             });
-        if self_plate_hidden(is_self, *camera_mode) || (is_self && layout_view) || arrival_withheld
+        if self_plate_hidden(is_self, *camera_mode)
+            || (is_self && (layout_view || on_chair))
+            || arrival_withheld
         {
             hide_self += 1;
             *vis = Visibility::Hidden;

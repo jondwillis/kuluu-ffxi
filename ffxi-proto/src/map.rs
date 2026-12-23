@@ -101,6 +101,10 @@ pub mod c2s {
     // Header-only request for the job-emote/chair unlock flags; answered by
     // s2c 0x11A (vendor/server/src/map/packets/c2s/0x119_emote_list.h).
     pub const EMOTE_LIST: u16 = 0x119;
+    // GP_CLI_COMMAND_JUMP and GP_CLI_COMMAND_SITCHAIR
+    // (vendor/server/src/map/enums/packet_c2s.h).
+    pub const JUMP: u16 = 0x11D;
+    pub const SITCHAIR: u16 = 0x113;
 
     // The `/random` dice request. The pinned reference sent it for a bare
     // `/random` with one zero payload word, eight bytes in all.
@@ -970,6 +974,8 @@ pub mod s2c {
     // GP_SERV_COMMAND_MOTIONMES, vendor/server/src/map/enums/packet_s2c.h.
     // Emote broadcast (vendor/server/src/map/packets/s2c/0x05a_motionmes.h).
     pub const MOTIONMES: u16 = 0x05A;
+    /// GP_SERV_COMMAND_JUMP: another player, or this one, used `/jump`.
+    pub const JUMP: u16 = 0x11E;
 
     // GP_SERV_COMMAND_ASSIST, vendor/server/src/map/enums/packet_s2c.h.
     // Server-pushed retarget: the answer to a c2s ASSIST request and to every

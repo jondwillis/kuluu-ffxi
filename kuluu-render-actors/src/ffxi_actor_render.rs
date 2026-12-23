@@ -1305,6 +1305,24 @@ fn action_anim_dat(
     read_dat(root, u32::from(base + offset))
 }
 
+/// Any PC can take a chair at any time, so its clips load with every PC.
+fn push_chair_clips(
+    root: &DatRoot,
+    dll: Option<&ffxi_dat::main_dll::MainDll>,
+    race: u8,
+    anim_dirs: &mut Vec<ResourceDir>,
+) {
+    for offset in [
+        ffxi_dat::main_dll::ACTION_ANIM_CHAIR_OFFSET,
+        ffxi_dat::main_dll::ACTION_ANIM_CHAIR_WAIST_OFFSET,
+    ] {
+        match action_anim_dat(root, dll, race, offset) {
+            Some(bytes) => anim_dirs.push(ResourceDir::from_bytes(bytes)),
+            None => warn!("load_pc race={race}: no chair DAT {offset} — a chair seats no one"),
+        }
+    }
+}
+
 /// One equipped weapon's re-parent: the handle joint its Info standard-joint byte names, and the bone of the hand that
 /// holds it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1639,6 +1657,8 @@ pub fn load_pc_with_sub_model(
             None => warn!("load_pc race={race}: no chocobo DAT — rider will not dismount"),
         }
     }
+
+    push_chair_clips(root, dll.as_deref(), race, &mut anim_dirs);
 
     // Fishing is not a load-time property the way mounting is — any PC in view
     // can start a cast at any time, and an actor is built once — so the fishing
@@ -3060,6 +3080,22 @@ impl FfxiRenderActor {
     /// A non-positive duration or an unresolved clip keeps natural playback.
     pub fn begin_item_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         self.start_completion_motion(clip_id, motion, MotionTiming::AuthoredDuration);
+    }
+
+    /// Plays the `jmp` clips once at their natural length, as s2c 0x11E starts them.
+    pub fn begin_jump(&mut self) {
+        self.start_completion_motion(
+            DatId::from_str("jmp?"),
+            CompletionMotion {
+                local_clips: &[],
+                duration_frames: 0.0,
+                max_loops: 1,
+                transition_in: HalfFrames::ZERO,
+                transition_out: HalfFrames::ZERO,
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            },
+            MotionTiming::NaturalLength,
+        );
     }
 
     /// Plays the current action `speed` times faster: its clips at that multiple of their rate,
@@ -7410,9 +7446,8 @@ pub fn finish_actor_reveal(
 }
 
 // Map an observed entity's broadcast animation byte (server_status / ANIMATIONTYPE)
-// to its persistent rest pose. `/heal` and `/sit` ride the same animation channel
-// the server uses for engage and fishing; SITCHAIR is left unmapped (needs a
-// chair-anchored clip). vendor/server/data/enums/animation.yaml.
+// to its persistent rest pose. `/heal`, `/sit` and `/sitchair` ride the same animation
+// channel the server uses for engage and fishing. vendor/server/data/enums/animation.yaml.
 fn observed_rest_kind(animation: u8) -> ffxi_actor::actor_state::RestKind {
     use ffxi_actor::actor_state::RestKind;
     use ffxi_proto::decode::animation;
@@ -7421,6 +7456,7 @@ fn observed_rest_kind(animation: u8) -> ffxi_actor::actor_state::RestKind {
         animation::SIT => RestKind::Sit,
         // A crafter kneels under its work effect; the reference runs the model's `res0` kneel.
         animation::SYNTH => RestKind::Kneel,
+        _ if animation::chair_index(animation).is_some() => RestKind::Chair,
         _ => RestKind::None,
     }
 }
@@ -8326,6 +8362,12 @@ pub fn tick_live_ffxi_actors(
             if state.snapshot.self_server_status == ffxi_proto::decode::animation::SYNTH =>
         {
             RestKind::Kneel
+        }
+        combat_stance::RestKind::None
+            if ffxi_proto::decode::animation::chair_index(state.snapshot.self_server_status)
+                .is_some() =>
+        {
+            RestKind::Chair
         }
         combat_stance::RestKind::None => RestKind::None,
         combat_stance::RestKind::Sit => RestKind::Sit,
@@ -13731,6 +13773,12 @@ mod pose_resolution_tests {
                 .animations
                 .iter()
                 .chain(loaded.battle_clips.iter())
+                // The `/sitchair` clips load with every PC and play only while seated.
+                .filter(|c| {
+                    !["ci0", "ci1", "ci2"]
+                        .iter()
+                        .any(|p| c.id.as_str().starts_with(p))
+                })
                 .filter(|c| {
                     ffxi_actor::channel_sampling::initially_admits(
                         c,
