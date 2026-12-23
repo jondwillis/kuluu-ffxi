@@ -1048,12 +1048,12 @@
   },
   {
    "family": "chat",
-   "bead": "kuluu-next-c9hy",
+   "bead": "kuluu-next-buf2",
    "identity": "november",
    "scenario": "Window 2 idle shrink follows the saved Resize Time level; a saved maximum gives the slow rate (first row about 50 s, then 30 s per row)",
    "status": "different",
-   "evidence": "docs/log-window-2-untouched-resize-retrial-impl-0v2r3-w1-20261207.json",
-   "reason": "Corrected 2026-12-23 (implement-b978): the reference character Trialar held a saved maximum Resize Time, not an untouched default. The later rows agree (about 30 s each). The stored reference lost its first row at 47-53 s; Kuluu's level formula gives about 31 s. The first drop is not yet paired at an explicit maximum.",
+   "evidence": "docs/window2-max-resize-first-drop-implement-b978-w51-20261223.json; artifacts/implement-b978-w51/c9hy/",
+   "reason": "At maximum, non-Hold Say lines match (first drop 29.5-34.5 s, then about 30 s per row on both). With Say Hold the reference did not double the first drop (about 31-34 s); Kuluu did (63-66 s).",
    "reason_class": "needs-fix"
   },
   {
