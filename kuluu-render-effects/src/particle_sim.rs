@@ -3414,8 +3414,7 @@ fn element_euler(def: &ParticleGeneratorDef, x: f32, y: f32, z: f32) -> Quat {
 }
 
 // A rotation track's keys are half turns, and the angle the element spawned with replaces key 0
-// (FFXiMain.dll 30261102_0, seed store 0x10052B70 and sampler 0x1003DE80;
-// docs/point-list-spawn-observations-20261222.json, rotation_track).
+// (docs/point-list-spawn-observations-20261222.json, rotation_track).
 fn rotation_track_angle(track: &KeyFrameTrack, progress: f32, seed: f32) -> f32 {
     use std::f32::consts::{PI, TAU};
     let angle = (track.sample_from(progress, Some(seed / PI)) % 2.0) * PI;
@@ -5300,6 +5299,29 @@ pub struct RebuildTrace {
     gated: u32,
 }
 
+/// Puts each view-space mesh on the camera's transform of this frame.
+///
+/// [`sync_particle_meshes`] runs in `Update`, where the camera's `GlobalTransform` is still the
+/// last frame's, so this runs in `PostUpdate`, before the transforms propagate.
+pub fn ride_camera_with_view_space_meshes(
+    sim: Res<ParticleSimulator>,
+    cam: Query<&Transform, (With<ZoneViewCamera>, Without<Mesh3d>)>,
+    mut meshes: Query<&mut Transform, With<Mesh3d>>,
+) {
+    let Some(camera) = cam.iter().next() else {
+        return;
+    };
+    for g in sim
+        .generators
+        .iter()
+        .filter(|g| g.camera_space && g.haze_offset.is_none())
+    {
+        if let Ok(mut mesh) = meshes.get_mut(g.entity) {
+            mesh.set_if_neq(*camera);
+        }
+    }
+}
+
 /// Per-frame draw gate and mesh writer for the live generators.
 ///
 /// A camera-pinned generator sits at the eye by construction, inside every band, so it
@@ -5318,7 +5340,6 @@ pub fn sync_particle_meshes(
         With<ZoneViewCamera>,
     >,
     q_mesh_xf: Query<&GlobalTransform, With<Mesh3d>>,
-    mut q_local_xf: Query<&mut Transform, With<Mesh3d>>,
     mut q_vis: Query<(&mut Visibility, Option<&HaloSuppressed>), With<Mesh3d>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut sim: ResMut<ParticleSimulator>,
@@ -5390,11 +5411,9 @@ pub fn sync_particle_meshes(
         };
         g.entity_world = *entity_xf;
         if g.camera_space && g.haze_offset.is_none() {
-            // A camera-space mesh element is built in view space, so its entity rides the camera.
+            // A camera-space mesh element is built in view space, so its entity rides the camera
+            // ([`ride_camera_with_view_space_meshes`]).
             g.entity_world = cam_xf;
-            if let Ok(mut local) = q_local_xf.get_mut(g.entity) {
-                local.set_if_neq(cam_xf.compute_transform());
-            }
             g.element_xy_scale = haze::mesh_view_scale(scene_cot);
         }
         projected::set_footprint(g, footprint_spread, collision.as_deref(), &clock);
@@ -6225,8 +6244,8 @@ fn element_orient(
     // set it in the root's frame, so it applies on both paths.
     let turned_by_frame = g.orientation.is_some();
     // The reference turns a screen billboard by its Euler rotation, then half a turn about the
-    // view X axis, then by the inverse view (VA 0x10045D40): a positive DAT roll is clockwise on
-    // screen. `cam.rot` already cancels an actor root's own basis, so an actor-local element
+    // view X axis, then by the inverse view, so a positive DAT roll is clockwise on screen
+    // (docs/point-list-spawn-observations-20261222.json). `cam.rot` already cancels an actor root's own basis, so an actor-local element
     // needs the same flip.
     let screen = (g.orientation.is_none() && !axial && !movement_bb).then(|| {
         let flip = if g.actor_local {

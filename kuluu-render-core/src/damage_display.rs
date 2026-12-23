@@ -18,8 +18,8 @@
 //! The config value stays in [`ConfigFieldValues`]; [`DamageDisplayPolicyPlugin`] publishes
 //! [`DamageDisplayPolicy`], and the popup plugin and chat admission read that resource only.
 //! A change applies to later results, not to lines or popups already made. The plugin is in
-//! the baseline profile; omitting it leaves the mode at Both and leaves battle results
-//! unfiltered.
+//! the baseline profile; omitting it leaves the mode at Both. Chat Filters still gate
+//! the chat lines; popups are then unfiltered.
 
 use bevy::prelude::*;
 use kuluu_snapshot::{BattlePacketKind, BattleResultMeta, ChatChannel, ChatLine};
@@ -141,7 +141,7 @@ impl DamageDisplayPolicy {
 }
 
 /// Publishes the stored Damage Display option as [`DamageDisplayPolicy`]. Baseline
-/// profile. Omitting it leaves the mode at Both and leaves battle results unfiltered.
+/// profile. Omitting it leaves the mode at Both; Chat Filters still gate the chat lines.
 pub struct DamageDisplayPolicyPlugin;
 
 impl Plugin for DamageDisplayPolicyPlugin {

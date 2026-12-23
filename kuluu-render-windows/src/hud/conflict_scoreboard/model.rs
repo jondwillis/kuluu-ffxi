@@ -1,3 +1,4 @@
+use kuluu_render_core::name_claim::{in_team_block, PC_COLOR_SIDES};
 use kuluu_snapshot::SelfConflict;
 
 /// The zone where allegiance 8 and 9 show the scoreboard
@@ -61,15 +62,13 @@ pub struct ConflictView {
     pub gate_breach: bool,
 }
 
-/// Whether the allegiance shows the scoreboard: 2 to 0x63 except 0x28 to 0x2B
-/// (docs/ballista-conflict-hud-paired-observations-20261222.json).
+/// Whether the allegiance shows the scoreboard: the team block, and allegiance 8 and 9 in
+/// one zone alone (docs/ballista-conflict-hud-paired-observations-20261222.json).
 fn allegiance_shows(allegiance: u8, zone: Option<u16>) -> bool {
-    match allegiance {
-        8 | 9 => zone == Some(ALLEGIANCE_8_9_ZONE),
-        0x28..=0x2B => false,
-        2..=0x63 => true,
-        _ => false,
+    if PC_COLOR_SIDES.contains(&allegiance) {
+        return zone == Some(ALLEGIANCE_8_9_ZONE);
     }
+    in_team_block(allegiance)
 }
 
 impl ConflictView {

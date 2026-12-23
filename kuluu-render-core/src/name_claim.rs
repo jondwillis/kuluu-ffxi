@@ -46,10 +46,17 @@ pub const ALLEGIANCE_COLOR_INDICES: [(u8, usize); 5] =
 /// The `ncol` rows of BallistaInfo 1 to 7, which outrank the allegiance rows.
 pub const BALLISTA_INFO_COLOR_INDICES: [usize; 7] = [18, 19, 20, 21, 22, 21, 22];
 
-/// The allegiances the team block claims: 2 to 0x63 except 0x28 to 0x2B
+/// The allegiances the team block claims, and the gap inside them
 /// (docs/conflict-nameplate-colour-research-20261202.md F5).
+const TEAM_BLOCK: std::ops::RangeInclusive<u8> = 2..=0x63;
+const TEAM_BLOCK_GAP: std::ops::RangeInclusive<u8> = 0x28..=0x2b;
+
+/// The two sides of the team block that take the PC colour row and are in no Conflict match.
+pub const PC_COLOR_SIDES: std::ops::RangeInclusive<u8> = 8..=9;
+
+/// Whether the team block claims an allegiance.
 pub fn in_team_block(allegiance: u8) -> bool {
-    matches!(allegiance, 2..=0x63) && !matches!(allegiance, 0x28..=0x2b)
+    TEAM_BLOCK.contains(&allegiance) && !TEAM_BLOCK_GAP.contains(&allegiance)
 }
 
 /// Everything the colour rule needs about the viewer's own situation.
@@ -122,7 +129,7 @@ pub fn team_color_row(allegiance: u8, ballista_info: u8) -> Option<usize> {
             .copied();
     }
     match allegiance {
-        8 | 9 => Some(ncol::PC),
+        side if PC_COLOR_SIDES.contains(&side) => Some(ncol::PC),
         0x20..=0x27 => Some(if allegiance & 1 == 0 { 18 } else { 19 }),
         _ => ALLEGIANCE_COLOR_INDICES
             .iter()

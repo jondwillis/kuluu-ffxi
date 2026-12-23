@@ -2011,10 +2011,8 @@ impl Scheduler {
                     balance += effective_delay;
                     if balance != 0 {
                         balance -= carry;
-                        if balance < 0 {
-                            carry = -balance;
-                            balance = 0;
-                        }
+                        carry = (-balance).max(0);
+                        balance = balance.max(0);
                     }
                 }
                 if is_open && opener_closer_delay.is_some() {
@@ -4810,6 +4808,22 @@ mod vehicle_contract_tests {
         assert_eq!(s.stages[1].stage.motion_clip_range, MotionClipRange::Whole);
         assert_eq!(s.stages[2].stage.max_loops, 0);
         assert_eq!(s.stages[2].stage.motion_clip_range, MotionClipRange::Whole);
+    }
+
+    // docs/reference-citation-formats-scheduler-contracts.json: a negative balance is carried
+    // once, into the next positive one.
+    #[test]
+    fn a_negative_delay_is_absorbed_once() {
+        let frames = |delays: &[i16]| -> Vec<u32> {
+            let stages: Vec<_> = delays
+                .iter()
+                .map(|&delay| motion_stage_bytes(delay, 1, *b"wlk?", 0x01, 0))
+                .collect();
+            let routine = Scheduler::parse(*b"test", &body_of(&stages)).unwrap();
+            routine.stages.iter().map(|stage| stage.frame).collect()
+        };
+        assert_eq!(frames(&[10, -4, 3, 0]), [0, 10, 10, 10]);
+        assert_eq!(frames(&[10, -4, 6, 5, 0]), [0, 10, 10, 12, 17]);
     }
 
     fn schedulers_of(root: &DatRoot, file_id: u32) -> Vec<Scheduler> {

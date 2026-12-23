@@ -67,12 +67,32 @@ const RHAPSODIES: usize = 10;
 const ACP: usize = 12;
 const ASA: usize = 14;
 
-/// The completed bits each of tables 0-3 has in the nations block.
-const NATION_BITS: usize = 64;
+/// The completed bits of a table in a block that holds several.
+const TABLE_BITS: usize = 64;
+/// The first bytes of Aht Urhgan and of Wings of the Goddess in the block they share.
+const AHT_URHGAN_DONE_BYTE: usize = 0;
+const WINGS_DONE_BYTE: usize = AHT_URHGAN_DONE_BYTE + TABLE_BITS / 8;
 /// The Aht Urhgan quest area, whose pages also carry mission values.
 const AHT_URHGAN_AREA: usize = 6;
 /// The bytes of the Aht Urhgan completed quest page that hold the Assault bits.
 const ASSAULT_DONE_BYTE: usize = 16;
+/// The bytes of the Aht Urhgan current quest page that hold each current value.
+const ASSAULT_WORD: usize = 16;
+const AHT_URHGAN_WORD: usize = 20;
+const WINGS_WORD: usize = 24;
+const CAMPAIGN_WORD: usize = 28;
+/// The rows that declined mission sets show in place of their value: Zilart
+/// while its value is below the given one, the add-ons while theirs is zero.
+const DECLINED_ZILART_ROW: u32 = 63;
+const DECLINED_ZILART_BELOW: u32 = 4;
+const DECLINED_ACP_ROW: u32 = 12;
+const DECLINED_ASA_ROW: u32 = 15;
+/// The Promathia ids where the story branches, each with the first id of every
+/// chapter and the place of that chapter in the chapter nibbles.
+const PROMATHIA_BRANCHES: [(u32, &[(u32, u32)]); 2] = [
+    (325, &[(330, 0), (340, 1)]),
+    (530, &[(540, 2), (550, 3), (560, 4)]),
+];
 /// The value a threshold page reads for "none".
 const NO_MISSION: u32 = 999;
 /// What a declined expansion's zero reads as: past every row.
@@ -213,7 +233,9 @@ impl Progress<'_> {
             0..=2 if now.nation_mission == u16::MAX => Current::None,
             0..=2 => listed(u32::from(now.nation_mission)),
             ZILART if now.zilart == u32::from(u16::MAX) => Current::None,
-            ZILART if now.zilart < 4 && self.declined(DECLINED_ZILART) => listed(63),
+            ZILART if now.zilart < DECLINED_ZILART_BELOW && self.declined(DECLINED_ZILART) => {
+                listed(DECLINED_ZILART_ROW)
+            }
             ZILART => listed(now.zilart),
             PROMATHIA => {
                 let value = match now.promathia {
@@ -222,10 +244,10 @@ impl Progress<'_> {
                 };
                 last_at_most(rows, value)
             }
-            ASSAULT => unless_zero(self.quest_word(16)),
-            AHT_URHGAN => listed(self.quest_word(20)),
-            WINGS => listed(self.quest_word(24)),
-            CAMPAIGN => unless_zero(self.quest_word(28)),
+            ASSAULT => unless_zero(self.quest_word(ASSAULT_WORD)),
+            AHT_URHGAN => listed(self.quest_word(AHT_URHGAN_WORD)),
+            WINGS => listed(self.quest_word(WINGS_WORD)),
+            CAMPAIGN => unless_zero(self.quest_word(CAMPAIGN_WORD)),
             ADOULIN | RHAPSODIES => {
                 let (value, flag) = self.threshold(table);
                 match value {
@@ -237,8 +259,8 @@ impl Progress<'_> {
             ACP..=ASA => {
                 let value = nibble(u32::from(now.addons), (table - ACP) as u32);
                 match (table, value) {
-                    (ACP, 0) if self.declined(DECLINED_ACP) => listed(12),
-                    (ASA, 0) if self.declined(DECLINED_ASA) => listed(15),
+                    (ACP, 0) if self.declined(DECLINED_ACP) => listed(DECLINED_ACP_ROW),
+                    (ASA, 0) if self.declined(DECLINED_ASA) => listed(DECLINED_ASA_ROW),
                     _ => listed(value),
                 }
             }
@@ -248,11 +270,16 @@ impl Progress<'_> {
 
     fn completed(&self, table: usize, rows: &[MissionMetadataRow], index: usize) -> bool {
         match table {
-            0..=ZILART => index < NATION_BITS && bit(self.nations, table * NATION_BITS + index),
+            0..=ZILART => index < TABLE_BITS && bit(self.nations, table * TABLE_BITS + index),
             PROMATHIA => self.promathia_completed(rows[index].progress_id),
             ASSAULT => bit(&self.quest_completed[ASSAULT_DONE_BYTE..], index),
-            AHT_URHGAN => index < 64 && bit(&self.aht_urhgan_wings[..8], index),
-            WINGS => index < 64 && bit(&self.aht_urhgan_wings[8..16], index),
+            AHT_URHGAN | WINGS => {
+                let first = match table {
+                    AHT_URHGAN => AHT_URHGAN_DONE_BYTE,
+                    _ => WINGS_DONE_BYTE,
+                };
+                index < TABLE_BITS && bit(&self.aht_urhgan_wings[first..], index)
+            }
             CAMPAIGN => {
                 let half = QUEST_AREA_BYTES * 8;
                 self.campaign
@@ -274,13 +301,12 @@ impl Progress<'_> {
     /// chapter rows count from the chapter nibbles instead.
     fn promathia_completed(&self, id: u32) -> bool {
         let value = self.current.promathia;
-        let chapters: &[(u32, u32)] = match value {
-            0x145 => &[(0x14A, 0), (0x154, 1)],
-            0x212 => &[(0x21C, 2), (0x226, 3), (0x230, 4)],
-            _ => &[],
-        };
+        let mut chapters = PROMATHIA_BRANCHES
+            .iter()
+            .filter(|(branch, _)| *branch == value)
+            .flat_map(|(_, chapters)| *chapters);
         id <= value
-            || chapters.iter().any(|&(first, at)| {
+            || chapters.any(|&(first, at)| {
                 id >= first && id - first <= nibble(self.current.promathia_chapters, at)
             })
     }

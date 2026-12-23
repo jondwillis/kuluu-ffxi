@@ -67,6 +67,7 @@ Ids are the 32-bit entity id. Index is the 16-bit target index (`act_index`).
 | `end_event_back` | none | `{"cmd":"end_event_back"}` |
 | `end_event_choice` | `event_id`,`act_index`,`event_num`,`choice` | `{"cmd":"end_event_choice","event_id":1,"act_index":7,"event_num":1,"choice":2}` |
 | `gm_tell_answer` | `sender`, `title`, `outcome` (`{"Picked":label}`, `"Canceled"` or `"SlotsFull"`) | `{"cmd":"gm_tell_answer","sender":"_CUSTOM_MENU","title":"GM","outcome":{"Picked":"Yes"}}` |
+| `custom_menu_respond` | `title`, `option` (null cancels) | `{"cmd":"custom_menu_respond","title":"GM","option":"Yes"}`. Earlier form of `gm_tell_answer` with the sender `_CUSTOM_MENU`; still accepted. |
 | `text_input` | `text` | `{"cmd":"text_input","text":"Name"}` |
 | `use_item` | `container`,`slot`,`item_no`,`target_id`,`target_index` | see source |
 | `equip` | `container`,`container_index`,`equip_slot` | see source |
@@ -243,7 +244,7 @@ Select a menu option:
    The index is zero-based: on the Moozo-Koozo fee menu (8 rows) choice 7 picked the eighth row 'Let the bard decide your title.' (survey-ev2, 2026-12-02, local server).
    Send it after the dialog with `choices` arrives. For a confirm query inside a multi-step event (Affi `Pay silt?`), the answer did not reach the event like a menu key did; use key-drive Up/Down and Enter there.
    Selector local variables set by `!exec` are per session and reset on every zone change, including `!pos` that rezones. Page-only dialogs (`choices` empty) advance with the key-drive `{"key":"Enter"}`; `end_event` skips the remaining pages.
-3. If the dialog has `custom_menu: true`, use `custom_menu_respond` with the label.
+3. A server customMenu prompt arrives as the `gm_tell_prompt` event, not as a dialog. Answer it with `gm_tell_answer`: copy its `sender` and `title`, and put the label in `outcome`.
 4. If it has `text_entry: true`, use `text_input`.
 5. To leave: `end_event_back` for one level, `end_event` to end.
 

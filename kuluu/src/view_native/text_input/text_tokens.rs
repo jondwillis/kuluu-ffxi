@@ -36,6 +36,7 @@ use bevy::input::keyboard::Key;
 use bevy::input::ButtonState;
 use bevy::prelude::*;
 use kuluu_render::input_mode::{SubTargetAction, SubTargetState};
+use kuluu_render::name_claim::{in_team_block, PC_COLOR_SIDES};
 use kuluu_render::{Action, Bindings, ChatBuffer, InputMode, SceneState, Target};
 use kuluu_snapshot::SceneSnapshot;
 
@@ -317,10 +318,10 @@ pub struct TokenValues {
 }
 
 /// Whether an allegiance puts the player in a Conflict match, where `<petra>`
-/// and `<gatebreach>` expand. 0 (mob) and 1 (player) are outside one, as are 8,
-/// 9 and 0x28 to 0x2B.
+/// and `<gatebreach>` expand: the team block without its two sides that play no
+/// match.
 fn in_conflict(allegiance: u8) -> bool {
-    matches!(allegiance, 2..=99) && !matches!(allegiance, 8 | 9 | 0x28..=0x2b)
+    in_team_block(allegiance) && !PC_COLOR_SIDES.contains(&allegiance)
 }
 
 /// The Wyvern and Griffon sides, for which `<gatebreach>` stays literal.
