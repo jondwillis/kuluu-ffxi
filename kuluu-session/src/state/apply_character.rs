@@ -753,10 +753,14 @@ impl SessionState {
                 target_id,
                 act_index,
                 items,
+                augment_headers,
             } => {
                 let r = self.check_result_mut(*target_id, *act_index);
                 let mut changed = false;
-                for &(slot, item_no, augment_header) in items {
+                let headers = augment_headers.iter().copied();
+                for (&(slot, item_no), augment_header) in
+                    items.iter().zip(headers.chain(std::iter::repeat([0; 2])))
+                {
                     if let Some(cell) = r.equipped.get_mut(slot as usize) {
                         changed |= *cell != Some(item_no);
                         *cell = Some(item_no);

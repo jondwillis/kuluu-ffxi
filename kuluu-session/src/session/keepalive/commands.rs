@@ -157,6 +157,10 @@ impl Keepalive<'_> {
 
     /// Chat, tells and custom menu replies.
     pub(super) async fn chat_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
+        let cmd = match cmd {
+            AgentCommand::CustomMenuRespond { title, option } => custom_menu_answer(title, option),
+            cmd => cmd,
+        };
         match cmd {
             AgentCommand::Chat { kind, text } => {
                 if is_logout_start(&text)

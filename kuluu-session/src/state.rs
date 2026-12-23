@@ -4040,12 +4040,16 @@ pub enum AgentEvent {
     FishingEnded,
 
     /// One s2c 0x0C9 EQUIP_INSPECT EQUIPMENT batch (OptionFlag 0x03): up to 8
-    /// `(slot, item_no, augment_header)` triples of the checked PC's gear;
-    /// slot ids follow SAVE_EQUIP_KIND (0 = Main .. 15 = Back).
+    /// `(slot, item_no)` pairs of the checked PC's gear; slot ids follow
+    /// SAVE_EQUIP_KIND (0 = Main .. 15 = Back).
     CheckEquipReceived {
         target_id: u32,
         act_index: u16,
-        items: Vec<(u8, u16, [u8; 2])>,
+        items: Vec<(u8, u16)>,
+        /// The augment kind and sub-kind of each entry of `items`, in the same order. An entry
+        /// past the end has no augment.
+        #[serde(default)]
+        augment_headers: Vec<[u8; 2]>,
     },
 
     ChatFilterWordsReceived {
@@ -4515,6 +4519,13 @@ pub enum AgentCommand {
         column: i8,
         row: i8,
         rotation: i8,
+    },
+
+    /// The earlier form of [`AgentCommand::GmTellAnswer`] for a prompt from the server's
+    /// customMenu: `None` cancels. It stays accepted because this vocabulary only grows.
+    CustomMenuRespond {
+        title: String,
+        option: Option<String>,
     },
 
     /// Answer a GM tell prompt. The session builds the reply tell to `sender`.

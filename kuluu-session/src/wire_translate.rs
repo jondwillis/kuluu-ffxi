@@ -2285,7 +2285,8 @@ mod tests {
         s.apply_event(&AgentEvent::CheckEquipReceived {
             target_id: 0xCAFE,
             act_index: 0x123,
-            items: vec![(0, 17440, [0, 0]), (15, 13465, [0, 0])],
+            items: vec![(0, 17440), (15, 13465)],
+            augment_headers: vec![],
         });
         s.apply_event(&AgentEvent::CheckGeneralReceived {
             target_id: 0xCAFE,

@@ -7171,6 +7171,34 @@ fn server_extract_result(selection: &str) -> Option<String> {
 }
 
 #[test]
+fn the_earlier_custom_menu_command_still_answers_the_prompt() {
+    let reply = |json: &str| {
+        let Ok(AgentCommand::CustomMenuRespond { title, option }) = serde_json::from_str(json)
+        else {
+            panic!("custom_menu_respond");
+        };
+        let AgentCommand::GmTellAnswer {
+            sender,
+            title,
+            outcome,
+        } = custom_menu_answer(title, option)
+        else {
+            panic!("gm_tell_answer");
+        };
+        assert_eq!(sender, CUSTOM_MENU_SENDER);
+        gm_tell_reply("Zeid", &title, &outcome)
+    };
+    assert_eq!(
+        reply(r#"{"cmd":"custom_menu_respond","title":"GM","option":"Yes"}"#),
+        "GMTELL(Zeid): Question(GM): Result (Yes)"
+    );
+    assert_eq!(
+        reply(r#"{"cmd":"custom_menu_respond","title":"GM","option":null}"#),
+        "GMTELL(Zeid): Question(GM): Result (Canceled.)"
+    );
+}
+
+#[test]
 fn gm_tell_reply_text_for_pick_cancel_and_full_slots() {
     use kuluu_snapshot::GmTellOutcome;
     let pick = gm_tell_reply("Zeid", "Survey", &GmTellOutcome::Picked("Yes".into()));

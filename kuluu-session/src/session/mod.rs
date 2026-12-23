@@ -3346,6 +3346,9 @@ fn is_no_speaker_chat_kind(kind: u8) -> bool {
 // server's customMenu uses it with the sender `_CUSTOM_MENU` and reads the
 // reply tell back (vendor/server/src/map/lua/luautils.cpp HandleCustomMenu).
 const MESSAGE_GMPROMPT: u8 = 12; // vendor/server/src/map/enums/chat_message_type.h
+/// The sender of a customMenu prompt
+/// (vendor/server/src/map/lua/lua_baseentity.cpp customMenu).
+const CUSTOM_MENU_SENDER: &str = "_CUSTOM_MENU";
 /// The choices the reference keeps from a prompt
 /// (docs/speaker-gmtell-trigger-research-20261201.md).
 const GM_PROMPT_MAX_CHOICES: usize = 8;
@@ -3357,6 +3360,16 @@ const GM_TELL_CANCEL: &str = "Canceled.";
 /// (docs/speaker-gmtell-trigger-research-20261201.md, paired observation).
 const GM_TELL_SLOTS_FULL: &str =
     "Currently four GMTELL's have been received. This GMTELL was invalidated.";
+
+/// The current form of [`AgentCommand::CustomMenuRespond`].
+fn custom_menu_answer(title: String, option: Option<String>) -> AgentCommand {
+    use kuluu_snapshot::GmTellOutcome;
+    AgentCommand::GmTellAnswer {
+        sender: CUSTOM_MENU_SENDER.to_owned(),
+        title,
+        outcome: option.map_or(GmTellOutcome::Canceled, GmTellOutcome::Picked),
+    }
+}
 
 /// A CHAT_STD body's GM prompt: `None` for another chat kind, `Some(None)` for
 /// a prompt that the reference closes unseen because it has no choice.
