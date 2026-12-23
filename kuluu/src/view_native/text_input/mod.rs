@@ -4009,7 +4009,15 @@ mod equipment_identity_tests {
             item_no: 4112,
         };
         let send = |scene: &mut SceneState| {
-            dispatch_dynamic_menu_action(action, None, &[], &tx, scene, Some(&boundary))
+            dispatch_dynamic_menu_action(
+                action,
+                None,
+                kuluu_snapshot::Vec3::default(),
+                &[],
+                &tx,
+                scene,
+                Some(&boundary),
+            )
         };
         assert_eq!(send(&mut scene), DynamicActionSubmission::Submitted);
         assert_eq!(send(&mut scene), DynamicActionSubmission::NotSubmitted);
@@ -4025,7 +4033,15 @@ mod equipment_identity_tests {
         ));
         assert!(rx.try_recv().is_err());
         assert_eq!(
-            dispatch_dynamic_menu_action(action, None, &[], &tx, &mut scene, None,),
+            dispatch_dynamic_menu_action(
+                action,
+                None,
+                kuluu_snapshot::Vec3::default(),
+                &[],
+                &tx,
+                &mut scene,
+                None
+            ),
             DynamicActionSubmission::NotSubmitted,
         );
         assert!(rx.try_recv().is_err());
@@ -4051,6 +4067,7 @@ mod equipment_identity_tests {
                     item_no: 16534,
                 },
                 None,
+                kuluu_snapshot::Vec3::default(),
                 &[],
                 &tx,
                 &mut scene,
@@ -4073,6 +4090,7 @@ mod equipment_identity_tests {
                 item_no: 16534,
             },
             None,
+            kuluu_snapshot::Vec3::default(),
             &[],
             &tx,
             &mut scene,
