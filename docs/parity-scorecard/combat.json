@@ -1575,12 +1575,11 @@
   {
    "family": "combat",
    "scenario": "Ballista: battle message 133 with no ability name (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.18",
-   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S9b (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S9b; artifacts/implement-3417-w3/msg133_kuluu.png (Kuluu 77dc35fa1, local slot 0, battle-msg-133-ballista-self rendered for charid 21)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints an empty ability name; Kuluu prints \"ability #1\", a debug fallback."
+   "reason": "Kuluu prints 'Surveysixn uses .' and the steal line, as the reference does."
   },
   {
    "family": "combat",

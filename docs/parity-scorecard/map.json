@@ -426,12 +426,12 @@
   {
    "family": "map",
    "scenario": "Zone-in sends one c2s 0x112 battlefield request (kind 0, 8 bytes) in West Ronfaure, Horlais Peak, Waughroon Shrine and Bastok Mines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.36",
-   "evidence": "docs/implement-b978-w58-observations-20261223.json; artifacts/implement-b978-w58/ref/c2s-zone-in.json; artifacts/implement-b978-w58/kuluu/c2s-zone-in.txt",
+   "evidence": "artifacts/implement-3417-w6/rvly/kuluu-zone-in-0x112.txt (Kuluu 1cea3390f, 2026-12-23: one 12 05 .. .. 00 00 00 00 each in West Ronfaure, Horlais Peak, Waughroon Shrine); docs/implement-b978-w58-observations-20261223.json; artifacts/implement-b978-w58/ref/c2s-zone-in.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu af59dd276 sends 12 05 .. .. 00 00 00 00 once per zone-in, sampled in Northern San d'Oria, West Ronfaure and Bastok Mines, as the reference does. Horlais Peak and Waughroon Shrine are not sampled. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23."
+   "reason": "Kuluu sends one 8-byte kind 0 request per zone-in in all four zones, as the reference does. Bastok Mines sampled on Kuluu af59dd276, the other three on 1cea3390f."
   },
   {
    "family": "map",
@@ -625,7 +625,8 @@
   {
    "family": "map",
    "scenario": "Full Map Markers party page: square icon on the party row and empty pills without icons",
-   "status": "matched",
+   "status": "different",
+   "reason_class": "needs-fix",
    "reason": "Paired: one square-icon row and nine plain pills in both. The reference ellipsizes the 10-letter name where Kuluu fits it.",
    "bead": "kuluu-next-rvly.43",
    "evidence": "docs/full-map-party-cases-paired-observations-implement-b978-w40-20261222.json; artifacts/implement-b978-w40/p/lists.png",

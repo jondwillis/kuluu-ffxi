@@ -1030,7 +1030,7 @@
    "family": "world-render",
    "scenario": "Night sky: moon at the full step differs in tint and elevation (Selbina dock, west, 03:00, N=8)",
    "status": "different",
-   "bead": "kuluu-next-r9ef",
+   "bead": "kuluu-next-fk50.180",
    "evidence": "docs/night-sky-moon-paired-implement-1462-w81-20261223.json",
    "reason": "2026-12-23: elevation and screen height agree at equal focal and pitch (about 03:30, crescent): disc y 97.0 reference, 95.5 Kuluu. The old offset came from unequal focal. Tint at the N=8 full step was not re-observed.",
    "identity": "november",
@@ -1375,11 +1375,11 @@
   {
    "family": "world-render",
    "scenario": "Cloud layer drift speed at a matched sky view (West Ronfaure, 4 s decorrelation)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.8.6",
-   "evidence": "docs/outdoor-sky-cloud-drift-paired-observations-20261202.json#cases.sky_patch_decorrelation (ref 4cb22de baseline, game 30261102_0, xi-trial)",
+   "evidence": "artifacts/implement-3417-w7/wronfaure (corr2.py, 36 s, 22 frames per side); ref 4cb22de1 baseline, Kuluu 1cea3390f, local server --why weather (synthetic provider, not LSB-produced behaviour)",
    "reason_class": "needs-fix",
-   "reason": "Reference sky patch decorrelates faster (normalized correlation 0.10 at 4.0 s) than Kuluu (0.36). Kuluu advances cloud UV per rendered frame at 30 FPS; the reference time base is not traced, so the rate gap is unquantified.",
+   "reason": "implement-3417-w7 2026-12-23: zone 100 !pos 480 69 235, Vana 11:20, !setweather 1, open sky, focal 350 both. Sky crop x300-980 y48-130 of 1280x720: drift px/s at 8 s lag ref (-0.80,-0.64), Kuluu (-0.77,-0.64); at 17 s lag ref (-0.92,-0.48), Kuluu (-0.90,-0.48); ratio 0.96-0.98. Correlation at 3/7/8 s lags 0.77/0.55/0.41 vs 0.82/0.61/0.44. The old gap (0.10 vs 0.36 at 4 s) no longer shows.",
    "identity": "november"
   },
   {

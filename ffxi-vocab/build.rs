@@ -184,6 +184,7 @@ fn main() -> Result<()> {
     for (key, name) in [
         ("limit_breaker", "KEY_ITEM_LIMIT_BREAKER"),
         ("job_breaker", "KEY_ITEM_JOB_BREAKER"),
+        ("cipher_bracelet", "KEY_ITEM_CIPHER_BRACELET"),
     ] {
         let (_, value) = key_item_values
             .iter()

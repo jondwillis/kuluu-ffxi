@@ -277,11 +277,11 @@
   {
    "family": "hud",
    "scenario": "UI quad kind 0x31 blend factors: blend-disabled, reverse-subtract and source-times-source-alpha quads (12 shipped enable,a,b,c combinations)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.9.1",
-   "evidence": "docs/ui-quad-zone-string-resolver-static-research-20261202.md; Kuluu commit 9dd25bac1 unit tests over the installed UI DATs.",
+   "evidence": "artifacts/implement-3417-w7/blend (lock2_*, mg_*, cast2_* paired frames); ref 4cb22de1 baseline, Kuluu 1cea3390f, shared server, Surveythrr/Surveythrn; unit tests of commit 9dd25bac1",
    "reason_class": "needs-fix",
-   "reason": "Kuluu atlas and catalogue paths now decode all 12 shipped combinations. No paired visual comparison yet. The atlas reverse-subtract and replace quads are formed against the menu body colour, and the debug-print cases fall back to source-alpha over.",
+   "reason": "implement-3417-w7 2026-12-23 paired: target lock Locked label and arrows (windowps 212 4-11, (0,0,2,1)) draw opaque glyphs with no box in both, so the reference alpha test discards transparent texels; White Magic list icons ((1,0,2,2)) match texel for texel; the framesus 58 Casting Time frame and the Auto/Manual buttons are Kuluu-owned art and agree within tolerance. Gil coin is Kuluu-owned. Not observed paired: the lobby-only tuples (1,0,2,0), (1,2,0,0), (1,2,0,2) (Kuluu draws only the title logo from lobbywin) and an atlas reverse-subtract quad on a baseline surface. The separate percent ghost has its own row.",
    "identity": "november"
   },
   {
@@ -397,6 +397,16 @@
    "evidence": "docs/event-zone-in-participant-gate-bastok-opening-implement-9e1d-w6-20261215.json participants_zone_235_event_0 and runs (reference half, pin 4cb22de baseline, game 30261102_0, local slot 1, Shadecheck); Kuluu half implement-9e1d 2026-12-15: main with merge e93d69722 (w7 5c2974b0f) plus debug traces, target/debug/kuluu --menu-profile baseline, local slot 0 on JonathaMini8044.lan, char Surveyfivn, RUST_LOG kuluu_session::session::keepalive=debug, log build/implement-9e1d/j2/run.log, frame artifacts/retrial-f6s0-18-75/opening_kuluu.png",
    "identity": "november",
    "reason": "Both request order: 1024 (own), 1, 28, 19, 51, 42, 37, 25, 12, 6, 7, 43, 52, 54; 41, 20 and 22 were present and got no request. Kuluu resent each unanswered request (own index 18 times over 14.4 s, index 1 four times), like the reference. Both start the script after the last participant arrives (Kuluu 0.7 s after the request for 54), with the HUD hidden and the opening narration. Seconds differ with server round trips and are not compared."
+  },
+  {
+   "family": "hud",
+   "scenario": "Casting Time pane percent: one outlined number, no ghost copy",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows one percent. Kuluu draws dark outline copies left of the right-aligned number.",
+   "bead": "kuluu-next-dwfc.9.2",
+   "evidence": "artifacts/implement-3417-w7/blend/cast2_ref.png, cast2_kuluu.png, cast_pane_crop.png; ref 4cb22de1 baseline, Kuluu 1cea3390f, shared server",
+   "identity": "november"
   }
  ]
 }

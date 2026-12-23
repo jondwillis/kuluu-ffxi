@@ -1188,7 +1188,7 @@ const INSTALL_ABILITY_ORDINAL_BASE: u16 = 512;
 const INSTALL_ABILITY_RANGE_END: u16 = 1024;
 
 /// The install's job ability names by ability id, read from the command name
-/// table.
+/// table. A nameless slot holds "." or nothing and reads as empty text.
 pub(super) fn install_ability_names(
     root: &ffxi_dat::DatRoot,
 ) -> Option<std::collections::HashMap<u16, String>> {
@@ -1200,8 +1200,8 @@ pub(super) fn install_ability_names(
         (INSTALL_ABILITY_ORDINAL_BASE..INSTALL_ABILITY_RANGE_END)
             .filter_map(|ordinal| {
                 let name = text.entry(CommandOrdinal(ordinal))?.name;
-                (!name.is_empty())
-                    .then(|| (ordinal - INSTALL_ABILITY_ORDINAL_BASE, name.to_owned()))
+                let name = if name == "." { "" } else { name };
+                Some((ordinal - INSTALL_ABILITY_ORDINAL_BASE, name.to_owned()))
             })
             .collect(),
     )

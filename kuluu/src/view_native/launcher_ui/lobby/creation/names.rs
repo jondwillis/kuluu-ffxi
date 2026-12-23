@@ -10,7 +10,7 @@ const CODAS: &[&str] = &["", "", "", "l", "n", "r", "s", "th"];
 
 /// A name of two or three syllables, capitalised. The help line warns that
 /// names over eight letters are truncated, so it never is.
-pub(super) fn random_name(seed: u64) -> String {
+pub(in super::super) fn random_name(seed: u64) -> String {
     let mut state = seed | 1;
     let mut pick = |table: &[&'static str]| {
         state ^= state << 13;

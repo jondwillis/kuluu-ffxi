@@ -159,7 +159,8 @@ pub fn job_points_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
 
 /// Key items that open Trust Ascension: the cipher bracelet (Alter Ego Points)
 /// and the Celestite Case (the type editors).
-pub const CIPHER_BRACELET_KEY_ITEM: u16 = 3361;
+pub const CIPHER_BRACELET_KEY_ITEM: u16 = ffxi_vocab::key_item_names::KEY_ITEM_CIPHER_BRACELET;
+/// Not in the server's key item list; from docs/trust-ascension-research-20261202.md F2.
 pub const CELESTITE_CASE_KEY_ITEM: u16 = 3375;
 
 /// The reference enables the Trust Ascension row at main job level 99 with one
