@@ -1,0 +1,40 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.147"
+ ],
+ "actor": "implement-1462-w91",
+ "date": "2026-12-23",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0"
+ },
+ "method": "Static reading of the generated C of the pin (evidence only), then a check against 14 stored per-frame reference traces of a standing turn during a swing.",
+ "artifacts": "artifacts/implement-1462-w91/turn_rule.py over artifacts/implement-1462-w78/stand, artifacts/implement-1462-w65/stand_b and artifacts/implement-1462-w65/stand_batch9",
+ "rule": [
+  "Each actor keeps a finished flag. A new body clip (slot 0) clears it.",
+  "The flag is set when the newest clip of slot 0, 1 or 2 plays its last loop.",
+  "The per-frame base pick replays its clip when the flag is set, even if the picked name is unchanged. It waits while an action lock is held.",
+  "No routine stage starts btl?. The caller of the motion player is the per-frame base pick."
+ ],
+ "why_the_turn_ends_early": "The turn's idl? stage starts idl0 only. No idl1 plays while the actor is on its weapon's battle set, which ships btl0, btl1 and wlk1 and no idl?. The turn's wlk1 stays the newest upper-body clip, so its end sets the flag.",
+ "observed": {
+  "late_turns": "7 turns: btl0 starts 0.030 to 0.040 s (one frame) after wlk1 ends, 0.45 to 0.46 s after wlk0 starts.",
+  "early_turns": "7 turns: wlk1 ended 0.10 to 0.52 s earlier, and btl0 starts 1.34 to 1.35 s after the swing, when the lock of the swing ends."
+ },
+ "inference": [
+  "The idl? rule for a battle set comes from the clips that played in the 14 turns. How the reference chooses its clip directories was not traced.",
+  "That the 1.34 s release is the end of the swing's 0x59 lock is a reading of the code plus the shipped duration."
+ ],
+ "stage_rate": {
+  "rule": "A Motion stage plays its clip at the rate that fits one whole loop into the stage duration.",
+  "observed": "In every sample of the 14 turns, wlk? plays at rate 1.5 (36 frames at 30 per second in a 48-unit stage) and idl? at 0.467 (56 frames in a 240-unit stage). The first-half and second-half ranges use the rate of the whole clip.",
+  "kuluu_before": "The turn stages played at rate 1.0, so wlk? ended about 0.2 s late."
+ },
+ "kuluu_live_first_build": {
+  "build": "The replay rule without the fitted stage rate.",
+  "trace": "artifacts/implement-1462-w91/stand_w91",
+  "turns": 4,
+  "observed": "No idl1 in 4 of 4 turns. btl0 replaced idl0 0.04 to 0.07 s after wlk1 ended, and 0.59 to 0.75 s after wlk0 started. The reference value is 0.45 to 0.46 s.",
+  "cause": "wlk? played at rate 1.0 instead of 1.5."
+ },
+ "open_check": "The build with the fitted stage rate has passed unit tests only. It has no live trace yet."
+}
