@@ -2151,12 +2151,12 @@
   {
    "family": "slash-commands",
    "scenario": "Typed /macro book and set change the held palette and wrap sampled positive numbers",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.11.6",
    "identity": "november",
-   "evidence": "artifacts/implement-b978-w40/recheck34/macro-caption.png; artifacts/macro-command-568a/matrix.json; earlier: artifacts/macro-command-568a/matrix.json and kuluu-next-1yjl.11.6",
+   "evidence": "artifacts/implement-b978-w38/quick/macro-matrix.png; artifacts/implement-b978-w38/quick/macro-captions.png; artifacts/macro-command-568a/matrix.json",
    "reason_class": "needs-fix",
-   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: reference live: \"/macro set 5\" then \"set 13\" give editor captions #5 and #3, and \"book 43\" marks Book03, so positive numbers wrap. Kuluu 9783a022d (main35) selects in-range numbers and ignores larger ones (macro_palette returns SILENT). Kuluu also draws no active-book underline in the book list."
+   "reason": "2026-12-22 implement-b978-w38, Kuluu 4c9df2602 (main37), against the stored reference observation (4cb22de baseline, game 30261102_0): book 2/41/42/43/80/81, set 3/11/12/13/20/21, book 40, set 10 and leading zeros select the reference book and set on the held Ctrl palette; zero prints the command error and changes nothing."
   },
   {
    "family": "slash-commands",

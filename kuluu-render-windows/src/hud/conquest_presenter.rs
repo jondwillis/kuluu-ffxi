@@ -151,6 +151,8 @@ fn help_for(selected: Option<ConquestMarker>, world: Option<&ConquestWorld>) -> 
 enum PanelLine {
     Heading(String),
     Value(String),
+    /// The days to the next tally, set at the right edge.
+    Days(String),
     /// A nation's influence bar. Its fill encoding is not yet qualified, so
     /// the bar shows its track only.
     Bar(String),
@@ -163,7 +165,7 @@ fn panel_lines(
     world: Option<&ConquestWorld>,
     in_selected_region: bool,
 ) -> Vec<PanelLine> {
-    use PanelLine::{Bar, Heading, Value};
+    use PanelLine::{Bar, Days, Heading, Value};
     let Some(world) = world else {
         return Vec::new();
     };
@@ -192,7 +194,7 @@ fn panel_lines(
                 None => {}
             }
             lines.push(Heading("Next tally in".into()));
-            lines.push(Value(format!("{} days.", world.tally_days)));
+            lines.push(Days(format!("{} days.", world.tally_days)));
             lines.push(Heading("Regional Influence".into()));
             if in_selected_region {
                 lines.extend(NATIONS.iter().map(|(name, _)| Bar((*name).into())));
@@ -847,18 +849,86 @@ fn spawn_panel(commands: &mut Commands, key: &SurfaceKey) {
                     PanelLine::Value(text) => {
                         panel.spawn(panel_text(text, style::theme::TEXT, indent()));
                     }
+                    PanelLine::Days(text) => {
+                        panel.spawn(panel_text(
+                            text,
+                            style::theme::TEXT,
+                            Node {
+                                align_self: AlignSelf::End,
+                                ..default()
+                            },
+                        ));
+                    }
                     PanelLine::Bar(name) => {
                         panel.spawn(panel_text(name, style::theme::TEXT, indent()));
-                        panel.spawn((
-                            Node {
-                                height: Length::points(3.0).val(),
-                                ..indent()
-                            },
-                            BackgroundColor(style::theme::FAINT.with_alpha(0.5)),
-                        ));
+                        spawn_influence_bar(panel);
                     }
                 }
             }
+        });
+}
+
+/// Room left of an influence bar and right of it; the bar sits inside the
+/// nation names.
+const BAR_INSET_LEFT: Length = Length::points(26.0);
+const BAR_INSET_RIGHT: Length = Length::points(6.0);
+const BAR_TRACK_HEIGHT: Length = Length::points(4.0);
+const BAR_CAP_WIDTH: Length = Length::points(4.0);
+const BAR_CAP_HEIGHT: Length = Length::points(7.0);
+/// The olive bevel of a bar's end cap, lit from above.
+const BAR_CAP_STOPS: [Color; 2] = [Color::srgb_u8(146, 156, 104), Color::srgb_u8(64, 52, 30)];
+
+/// One influence track between two end caps.
+fn spawn_influence_bar(panel: &mut ChildSpawnerCommands) {
+    let cap = |left: bool| {
+        let round = Length::points(BAR_CAP_HEIGHT.pt() / 2.0).val();
+        let (near, far) = if left {
+            (round, Val::ZERO)
+        } else {
+            (Val::ZERO, round)
+        };
+        (
+            Node {
+                width: BAR_CAP_WIDTH.val(),
+                height: BAR_CAP_HEIGHT.val(),
+                flex_shrink: 0.0,
+                border_radius: BorderRadius {
+                    top_left: near.into(),
+                    bottom_left: near.into(),
+                    top_right: far.into(),
+                    bottom_right: far.into(),
+                },
+                ..default()
+            },
+            BackgroundGradient::from(LinearGradient::to_bottom(vec![
+                ColorStop::percent(BAR_CAP_STOPS[0], 20.0),
+                ColorStop::percent(BAR_CAP_STOPS[1], 100.0),
+            ])),
+        )
+    };
+    panel
+        .spawn(Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            margin: UiRect::new(
+                BAR_INSET_LEFT.val(),
+                BAR_INSET_RIGHT.val(),
+                Val::ZERO,
+                Val::ZERO,
+            ),
+            ..default()
+        })
+        .with_children(|bar| {
+            bar.spawn(cap(true));
+            bar.spawn((
+                Node {
+                    height: BAR_TRACK_HEIGHT.val(),
+                    flex_grow: 1.0,
+                    ..default()
+                },
+                BackgroundColor(style::theme::FAINT.with_alpha(0.5)),
+            ));
+            bar.spawn(cap(false));
         });
 }
 
@@ -964,7 +1034,7 @@ mod tests {
 
     #[test]
     fn a_region_panel_shows_only_the_observed_influence_forms() {
-        use PanelLine::{Bar, Heading, Value};
+        use PanelLine::{Bar, Days, Heading, Value};
         let world = world();
         let lines = |region, inside| {
             panel_lines(Some(ConquestMarker::Region(region)), Some(&world), inside)
@@ -975,7 +1045,7 @@ mod tests {
                 Heading("Regional Control".into()),
                 Value("Beastmen".into()),
                 Heading("Next tally in".into()),
-                Value("146 days.".into()),
+                Days("146 days.".into()),
                 Heading("Regional Influence".into()),
                 Value("The beastmen are dominant.".into()),
             ]

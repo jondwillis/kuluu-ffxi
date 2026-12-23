@@ -23,7 +23,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 from reference_packet_tap import Control  # noqa: E402
 
 MAX_TEXT = 64
-SCANCODES = {"enter": 40, "escape": 41, "backspace": 42, "tab": 43, "space": 44, "plus": 87}
+SCANCODES = {"enter": 40, "escape": 41, "backspace": 42, "tab": 43, "space": 44, "plus": 87,
+             "home": 74, "pageup": 75, "end": 77, "pagedown": 78, "right": 79, "left": 80, "down": 81, "up": 82}
 
 def scancode_for(ch):
     """USB scancode of an unshifted ASCII character, or 0 when none is known."""
