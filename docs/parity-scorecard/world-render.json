@@ -2803,11 +2803,12 @@
   {
    "family": "world-render",
    "scenario": "Monster family Worm (West Ronfaure Tunnel Worm 17186832, model 424): Stone cast effect on the player",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-w7r7.70",
    "evidence": "docs/landed-check-implement-8d80-w11-20261223.json | artifacts/implement-8d80-w11/stone/motes2.jpg | artifacts/implement-8d80-w11/stone/target_timeline.jpg | docs/world-render-stone-cast-column-paired-observations-implement-3b15-w13-20261212.json",
    "identity": "november",
-   "reason": "One cast, Kuluu d9fb4591a plus an uncommitted sky cloud-blend change, worm at the stored cast3 apparent size: the ge31 motes read yellow-white and about the reference size, and the target rods agree in count, spread and hue by eye. The column, ring, width and duration matched in earlier trials. Not judged: the dust disk and rocks showed about 0.25 to 0.45 s earlier than in cast3 relative to the motes."
+   "reason": "Kuluu d9fb4591a, one cast on 2026-12-23: the ge31 motes, target rods, column and ring now match. Two differences remain in artifacts/implement-8d80-w11/stone/target_timeline.jpg. The player flinches from about 3.2 to 3.9 s in Kuluu and stands still in the reference (kuluu-next-w7r7.2). The first rock shows at about 3.23 s in Kuluu against 3.69 s, while the rods lead by only about 0.2 s; send latency was not equal.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
