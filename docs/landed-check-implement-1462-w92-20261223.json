@@ -1,0 +1,16 @@
+{
+ "actor": "implement-1462-w92",
+ "date": "2026-12-23",
+ "identity": "Kuluu d9fb4591a (build/implement-1462/kuluu-batch33, plus an uncommitted cloud-blend change to sky layers only), --menu-profile baseline, minimal-ui 15 FPS; private local server slot 1 (--why inject), game 30261102_0; character Surveythrn. The reference was not launched: each comparison uses the stored observation named in the case.",
+ "label": "injected packets, event overlay and database edits are synthetic provider, not LSB-produced behaviour",
+ "frames": "artifacts/implement-1462-w92/",
+ "cases": [
+  {"bead": "kuluu-next-f6s0.27.2.17", "result": "matched", "reference": "docs/ak76-conflict-text-paired-observations-20261202.json S7b, S7c, S8c", "kuluu": ["Well done!  receives 2 points.\nYou have scored 5 Petras today!\n(Current high scorer = 0)", "The forces of  have defeated the forces of ! Final score 0 to 0!", "The  have defeated the ! Final score 0 to 0!", "The forces of  have been defeated by the forces of ... Final score 0 to 0.", "The  have been defeated by the ... Final score 0 to 0.", "The Flammen-Brenner consumes 2 Petras from  and recovers 300 HP!"], "note": "Default fixtures, as the reference used. With all num[] zeroed Kuluu prints San d'Oria and Wyverns: index 0 is the first alternative; the reference did not observe that input."},
+  {"bead": "kuluu-next-f6s0.27.2.18", "result": "different", "reference": "S9b: 'X uses .' then 'X steals 3 Petras from Y.'", "kuluu": "'Surveythrn uses ..' on two injections; data 16 prints 'Surveythrn uses Mighty Strikes.'"},
+  {"bead": "kuluu-next-f6s0.27.91", "result": "matched", "reference": "docs/dynamis-divergence-survey-131d-w139-20261205.json", "kuluu": "synP6 4 and 9: 'Enter  (Shared)?'; synP6 0: 'Enter D. San d'Oria (Shared)?'. Values 1 to 3 not repeated."},
+  {"bead": "kuluu-next-bx7b", "result": "matched", "reference": "no chat line", "kuluu": "no 'Map markers' line in 108 chat lines, session of about 10 minutes"},
+  {"bead": "kuluu-next-f6s0.24.3.2", "row": "mannequin placement", "result": "matched", "reference": "artifacts/parity-survey-61fc/w5/notes.md lines 58-64", "kuluu": "Layout > Mog Safe > H mannequin > grid > Enter; server stored installed flag, column 8, row 7; the room draws the mannequin", "fixture_note": "The seeded item had exdata race 0, which LSB logs as unusable, and Kuluu drew nothing. Race byte 18 was set to 1 by SQL before the re-login that drew it."},
+  {"bead": "kuluu-next-f6s0.24.3.2", "row": "rotate a placed wall furnishing", "result": "matched", "reference": "docs/mog-house-storage-paired-observations-20261201.json case wall-rotation", "kuluu": "Vana'clock Rearrange: v, shift+right, shift+left x2, ctrl+left, ctrl+right, alt+right, [, ], comma, period, then numpad4, numpad6; stored rotation stayed 3 on west-wall slots 0 and 2", "open": "One of the first eleven probes moved the wall cursor from slot 0 to slot 2 (not isolated). The reference record shows the stored slot unchanged across its confirms. Next check: press each probe alone in both clients and compare the slot."}
+ ],
+ "not_run": ["kuluu-next-0v2r.4", "kuluu-next-f6s0.27.18.7", "kuluu-next-f6s0.67.25", "kuluu-next-f6s0.67.14 (event 3549)", "kuluu-next-f6s0.27.7.13"]
+}

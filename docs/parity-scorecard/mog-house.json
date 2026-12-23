@@ -578,11 +578,9 @@
   {
    "family": "mog-house",
    "scenario": "Place a mannequin through Mog House Layout",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.3.2",
-   "evidence": "artifacts/parity-survey-61fc/w5/notes.md lines 58–64 and ref2/me11.png, ref2/mg15.png. Room-entry control in pairs/mh2.png.",
-   "reason_class": "needs-fix",
-   "reason": "The reference placed a Hume male mannequin through Mog Safe in Layout. Mannequin placement was not paired; Kuluu opens Layout, but the earlier furnishing picker was unavailable. The separate room-entry captures address furniture rendering.",
+   "evidence": "artifacts/parity-survey-61fc/w5/notes.md lines 58–64 and ref2/me11.png, ref2/mg15.png. Room-entry control in pairs/mh2.png. | 2026-12-23 Kuluu d9fb4591a, private local server: Layout > Mog Safe placed a Hume male mannequin and the room draws it (artifacts/implement-1462-w92/m11.png, mq1.png, mq6.png); docs/landed-check-implement-1462-w92-20261223.json",
    "identity": "november"
   },
   {
@@ -724,10 +722,8 @@
   {
    "family": "mog-house",
    "scenario": "Furniture layout: attempt to rotate an already placed wall furnishing and verify orientation",
-   "status": "missing",
-   "evidence": "artifacts/survey-c8a2/wr/ref/b00.png; artifacts/survey-c8a2/wr/ref/rt_v.png; docs/mog-house-storage-paired-observations-20261201.json case wall-rotation",
-   "reason": "Reference wall Rearrange shows a wall-plane frame and 16 keyboard probes (plus 20 earlier) did not rotate the item; Kuluu cannot place a wall furnishing at all. Wall rotation is a resolved retail defect, so Kuluu must not add a rotation control unless the pinned reference shows one; placement first.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wr/ref/b00.png; artifacts/survey-c8a2/wr/ref/rt_v.png; docs/mog-house-storage-paired-observations-20261201.json case wall-rotation | 2026-12-23 Kuluu d9fb4591a, private local server: wall clock Rearrange probes left the stored rotation unchanged; no rotation control (artifacts/implement-1462-w92/w5.png, w6.png, w7.png); docs/landed-check-implement-1462-w92-20261223.json",
    "identity": "november",
    "bead": "kuluu-next-f6s0.24.3.2"
   },

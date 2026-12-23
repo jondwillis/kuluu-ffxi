@@ -1386,7 +1386,7 @@
    "family": "content",
    "scenario": "Nyzul Isle: 'Floor 1 objective complete. Rune of Transfer activated.' leading glyph",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.72.1",
+   "bead": "kuluu-next-f6s0.27.98",
    "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_m1.png, kuluu-events.log (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
    "reason_class": "needs-fix",
    "reason": "Text matches. The reference draws a glyph for the leading control bytes; Kuluu drops them. The recomp formatter translates the original, so the glyph is the original client output for this string, and Kuluu should render the same bytes the same way (survey-19ec decision 2026-12-03). If the control-byte trace shows a translation defect, reclassify as intentional reference-defect. Needs kuluu-next-f6s0.27.72.1.",
@@ -1395,11 +1395,9 @@
   {
    "family": "content",
    "scenario": "Kuluu chat log: 'Map markers: save failed' lines while idle",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-bx7b",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/k_s2.png, k_n10.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'Map markers: save failed (rename markers.json.tmp ... No such file or directory)' into the chat log every few seconds. The reference prints nothing. Kuluu defect, hides game lines.",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/k_s2.png, k_n10.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial) | 2026-12-23 Kuluu d9fb4591a, private local server: no 'Map markers' line in 108 chat lines over a session of about 10 minutes (artifacts/implement-1462-w92/bx7b-chat.json); docs/landed-check-implement-1462-w92-20261223.json",
    "identity": "november"
   },
   {
@@ -2920,12 +2918,10 @@
   {
    "family": "content",
    "scenario": "Dynamis-Divergence entrance menu title with city parameter 4 or more (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.91",
-   "evidence": "docs/dynamis-divergence-survey-131d-w139-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0, local slot 2, Kuluu target/debug/kuluu; survey-131d-w139 2026-12-05",
-   "reason": "Reference prints 'Enter  (Shared)?' with a blank city; Kuluu falls back to D. San d'Oria. LSB never sends it; a retail server could.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/dynamis-divergence-survey-131d-w139-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0, local slot 2, Kuluu target/debug/kuluu; survey-131d-w139 2026-12-05 | 2026-12-23 Kuluu d9fb4591a, private local server: event 3636 with synP6 4 and 9 titles 'Enter  (Shared)?', synP6 0 'Enter D. San d'Oria (Shared)?' (artifacts/implement-1462-w92/d4.png, d9.png, d0.png); docs/landed-check-implement-1462-w92-20261223.json",
+   "identity": "november"
   },
   {
    "family": "content",
