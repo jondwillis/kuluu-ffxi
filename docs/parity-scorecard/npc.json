@@ -3329,12 +3329,10 @@
   {
    "family": "npc",
    "scenario": "Chocobo raising: report scene straw bed, stable backdrop and camera (event 823)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.7.16",
-   "evidence": "docs/chocobo-raising-recheck-implement-b978-w36-20261223.json; artifacts/implement-b978-w36/chick-ref-kuluu.jpg",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-23: straw bed, walls and camera framing now match. Kuluu draws the sub-area about 3x brighter (straw crop 108,92,70 against 36,31,21)."
+   "evidence": "artifacts/implement-b978-w46/event823-report-ref-kuluu.jpg (paired 2026-12-23, local slot, reference pin 4cb22de1 baseline 15 FPS stills, Kuluu at b05e9935f): straw bed, egg, chick, stable backdrop and camera agree; straw crop mean RGB ref 22,18,13 Kuluu 22,19,13",
+   "identity": "november"
   },
   {
    "family": "npc",
