@@ -2340,6 +2340,16 @@
    "bead": "kuluu-next-f6s0.27.96",
    "evidence": "docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Engaged remote player strafing or backing while locked on: walk or run clips, no side or back step, swing ati0/ati1",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu plays mvl0, mvr0 and mvb0 on the remote engaged player. The reference plays wlk0 or run0 only (0 side or back step samples in 5008).",
+   "bead": "kuluu-next-w7r7.152",
+   "evidence": "docs/remote-engaged-player-strafe-paired-implement-1462-w80-20261223.json; artifacts/implement-1462-w80/",
+   "identity": "november"
   }
  ]
 }
