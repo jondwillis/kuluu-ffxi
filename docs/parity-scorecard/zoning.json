@@ -14,7 +14,6 @@
    "status": "matched",
    "bead": "kuluu-next-yxn4.133",
    "evidence": "docs/ferry-arrival-docking-and-cabin-paired-implement-b978-w40-20261223.json",
-   "reason_class": "undecided",
    "reason": "7 scheduled arrivals: 10 docking events and 3 duplicate arrivals in each client.",
    "identity": "november"
   },
