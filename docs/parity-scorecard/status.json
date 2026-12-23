@@ -150,11 +150,10 @@
   {
    "family": "status",
    "scenario": "Network indicator: title, text colour, size and S/R values",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-xgt2",
-   "evidence": "artifacts/implement-b978-w40/recheck34/net-sheet.png; earlier: Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build; user report the same day (kuluu-next-xgt2)",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: paired with Kuluu ac5c7a4f1 (main30). Title, colour, size and idle S/R values now pair. Remaining: the S value row overlaps the \"Network\" title letters; the reference keeps them apart.",
+   "evidence": "artifacts/implement-b978-w41/menus37/options_items.jpg; reference artifacts/implement-b978-w40/recheck34/net-sheet.png",
+   "reason": "2026-12-22 implement-b978-w41: Kuluu branch implement-b978-w41 (baseline, game 30261102_0) against the stored reference 4cb22de frame. The S row now sits below the Network title.",
    "identity": "november"
   },
   {

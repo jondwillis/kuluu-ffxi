@@ -371,6 +371,7 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
             _ => "Select an action.".to_string(),
         },
         MenuKind::ItemDropConfirm { .. } => ITEM_DROP_CONFIRM_HELP.to_string(),
+        MenuKind::ItemRetrieve { .. } => crate::hud::trade::TRADE_QUANTITY_HINT.to_string(),
         // The reference help bar is blank on the examine confirm and detail
         // screens.
         MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => String::new(),
@@ -452,7 +453,7 @@ const SHUT_DOWN_HELP: &str = "Log out from FINAL FANTASY XI and PlayOnline.";
 pub const ITEM_DROP_CONFIRM_HELP: &str = "Dispose of item?";
 
 /// Help-bar title and hint of the reference Recycle Bin window.
-pub const RECYCLE_BIN_TITLE: &str = "Recycle Bin";
+pub const RECYCLE_BIN_TITLE: &str = "Recycling Bin";
 pub const RECYCLE_BIN_HINT: &str = "Move an item to your inventory.";
 
 /// Help-bar hint while an Items window use waits for its target.
@@ -864,8 +865,11 @@ pub fn update_menu_help_bar(
                                 .flatten()
                             {
                                 title.to_string()
-                            } else if l.kind == MenuKind::Items
-                                && active_bag.0 == ffxi_proto::map::container::LOC_RECYCLEBIN
+                            } else if matches!(
+                                l.kind,
+                                MenuKind::Items | MenuKind::ItemRetrieve { .. }
+                            ) && active_bag.0
+                                == ffxi_proto::map::container::LOC_RECYCLEBIN
                             {
                                 RECYCLE_BIN_TITLE.to_string()
                             } else if l.kind == MenuKind::Items
@@ -890,11 +894,7 @@ pub fn update_menu_help_bar(
                                 l.kind,
                                 &scene.snapshot,
                                 counter_bag(l.kind, l.cursor, &dynamic, active_bag.0),
-                            )
-                            .filter(|_| {
-                                l.kind != MenuKind::Items
-                                    || active_bag.0 != ffxi_proto::map::container::LOC_RECYCLEBIN
-                            }),
+                            ),
                             hint: match l.kind {
                                 MenuKind::Items
                                     if active_bag.0

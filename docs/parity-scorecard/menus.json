@@ -23,12 +23,11 @@
   {
    "family": "menus",
    "scenario": "Config list reopens on the last used page",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.38",
-   "evidence": "docs/config-client-local-paired-observations-20261130.json case config-list-cursor-memory",
+   "evidence": "artifacts/implement-b978-w41/menus37/config-reopen.jpg; docs/config-client-local-paired-observations-20261130.json case config-list-cursor-memory",
    "identity": "november",
-   "reason": "Reference reopens Config on the last page used; Kuluu always opens on Gameplay. Not a register gap: incidental finding.",
-   "reason_class": "needs-fix"
+   "reason": "2026-12-22 implement-b978-w41: Config reopened on Windows, the last page used, after a close to the world."
   },
   {
    "family": "menus",
