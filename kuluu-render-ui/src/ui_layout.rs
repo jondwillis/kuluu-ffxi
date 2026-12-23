@@ -18,7 +18,8 @@
 //! ```
 //!
 //! `Window` covers the whole window, margins included. `AboveChat` is a line
-//! inside `LowerLeft`, on the top edge of the chat log.
+//! inside `LowerLeft`, on the top edge of the chat log. `OnChat` is the
+//! corner of `LowerLeft` that covers the log.
 
 use bevy::ecs::schedule::ScheduleLabel;
 use bevy::prelude::*;
@@ -43,6 +44,9 @@ pub enum HudRegion {
     /// The top edge of the chat log. A window here stands on the log and
     /// covers the compass and clock, which keep their place above the log.
     AboveChat,
+    /// The lower left corner over the chat log, outside its flow. A surface
+    /// here draws on top of the log's lines.
+    OnChat,
     /// Right column, from the top: command menus. A wide menu grows to the
     /// left.
     RightMenus,
@@ -55,13 +59,14 @@ pub enum HudRegion {
 }
 
 impl HudRegion {
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 11] = [
         Self::Window,
         Self::TopBar,
         Self::StatusIcons,
         Self::LeftStack,
         Self::LowerLeft,
         Self::AboveChat,
+        Self::OnChat,
         Self::RightMenus,
         Self::RightColumn,
         Self::RightMiddle,
@@ -86,7 +91,7 @@ impl HudRegion {
     /// The region that holds this region, when it is not the grid.
     const fn parent(self) -> Option<Self> {
         match self {
-            Self::AboveChat => Some(Self::LowerLeft),
+            Self::AboveChat | Self::OnChat => Some(Self::LowerLeft),
             _ => None,
         }
     }
@@ -137,6 +142,14 @@ impl HudRegion {
             Self::AboveChat => Node {
                 height: Val::ZERO,
                 align_self: AlignSelf::Stretch,
+                align_items: AlignItems::FlexEnd,
+                column_gap: space::GUTTER.val(),
+                ..default()
+            },
+            Self::OnChat => Node {
+                position_type: PositionType::Absolute,
+                left: Val::ZERO,
+                bottom: Val::ZERO,
                 align_items: AlignItems::FlexEnd,
                 column_gap: space::GUTTER.val(),
                 ..default()
@@ -732,6 +745,24 @@ mod tests {
         assert_eq!(window.max.y, chat.min.y);
         assert_eq!(window.min.x, space::MARGIN.pt());
         assert!(!window.intersect(tools).is_empty());
+    }
+
+    #[test]
+    fn a_surface_on_the_chat_ends_on_the_logs_bottom_edge() {
+        let mut app = laid_out_app(1.0);
+        let chat = panel(
+            &mut app,
+            HudPlace::at(HudRegion::LowerLeft).order(HudRegion::CHAT_ORDER),
+            600.0,
+            100.0,
+        );
+        let card = panel(&mut app, HudPlace::at(HudRegion::OnChat), 300.0, 60.0);
+        settle(&mut app);
+
+        let (chat, card) = (rect(&app, chat), rect(&app, card));
+        assert_eq!(chat.max.y, 720.0 - space::BOTTOM.pt());
+        assert_eq!(card.max.y, chat.max.y);
+        assert_eq!(card.min.x, chat.min.x);
     }
 
     #[test]
