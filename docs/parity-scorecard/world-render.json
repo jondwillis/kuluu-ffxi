@@ -9308,8 +9308,8 @@
    "identity": "november",
    "scenario": "Monster family sinr Shinryu (model 2367) (group 581): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/effect-death-overlay-paired-implement-1462-w67-20261222.json; artifacts/implement-1462-w67/m2367; artifacts/implement-1462-w64/m2367",
-   "reason": "Paired on 49e4c59f3 (implement-1462-w67): the green body sheen of the death cast now matches (kuluu-next-w7r7.146), and violet pillars draw in both. The pillar intensity depends on the view: about 1.5x brighter than the reference in the w64 view, 0.83x at the peak with a 0.6 s later onset in the w67 run (kuluu-next-w7r7.46). The reference draw log matches Kuluu's draw state for the large sheets. Nameplate (kuluu-next-w7r7.18) not re-checked.",
+   "evidence": "docs/effect-death-overlay-paired-implement-1462-w67-20261222.json; docs/monster-motion-and-shadow-measurements-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/death",
+   "reason": "The green body sheen of the death cast matches on 49e4c59f3 (kuluu-next-w7r7.146). Five paired deaths at identical cameras: the violet flash is 0.97 of the reference, inside the spread between repeats of one client (kuluu-next-w7r7.46). The Kuluu plate ends with the entity at 19.2 s. Kuluu keeps the dead mob's ground shadow from the body hide to about 17.7 s; the reference does not (kuluu-next-w7r7.150).",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.18",
