@@ -15,10 +15,9 @@ pub struct CharStatus {
     /// The self player's animation byte (ANIMATIONTYPE); see [`animation`]. Mirrors the
     /// `server_status` that 0x0D broadcasts for other players.
     pub server_status: u8,
-    /// Frames the client waits before the cast settles and it requests a hook check.
-    /// Only meaningful while `server_status == animation::FISHING_START`. 0 if the packet
-    /// was truncated before this field.
-    pub fishing_timer: u8,
+    /// Seconds the client waits before it requests a hook check. Only meaningful while
+    /// `server_status` is a fishing start. 0 if the packet was truncated before this field.
+    pub fishing_timer: u16,
     /// Movement speed, 0 while bound
     /// (vendor/server/src/map/packets/char_status.cpp `Flags1.Speed`).
     pub speed: u16,
@@ -146,7 +145,9 @@ impl CharStatus {
             dead_counter1: rd(Self::DEAD_COUNTER1_OFFSET),
             dead_counter2: rd(Self::DEAD_COUNTER2_OFFSET),
             server_status: body[Self::SERVER_STATUS_OFFSET],
-            fishing_timer: body.get(Self::FISHING_TIMER_OFFSET).copied().unwrap_or(0),
+            fishing_timer: body
+                .get(Self::FISHING_TIMER_OFFSET..Self::FISHING_TIMER_OFFSET + 2)
+                .map_or(0, |b| u16::from_le_bytes([b[0], b[1]])),
             speed: u16::from_le_bytes([body[Self::SPEED_OFFSET], body[Self::SPEED_OFFSET + 1]])
                 & Self::SPEED_MASK,
             mount_id: body.get(Self::MOUNT_ID_OFFSET).copied().unwrap_or(0),
@@ -847,6 +848,10 @@ mod char_status_tests {
         assert_eq!(cs.seconds_until_homepoint(), 1800);
         assert_eq!(cs.server_status, animation::FISHING_START);
         assert_eq!(cs.fishing_timer, 42);
+
+        body[CharStatus::FISHING_TIMER_OFFSET..CharStatus::FISHING_TIMER_OFFSET + 2]
+            .copy_from_slice(&300u16.to_le_bytes());
+        assert_eq!(CharStatus::decode(&body).unwrap().fishing_timer, 300);
     }
 
     #[test]

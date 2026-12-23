@@ -557,10 +557,10 @@
    "family": "lobby",
    "scenario": "Settings Management Save/Load round trip restores the portable file set",
    "status": "different",
-   "bead": "kuluu-next-7m8.27.13",
-   "evidence": "artifacts/survey-e1c4-xl/ (summary.json, ref/*.png); 2026-12-01 survey-e1c4-xl, reference pin 4cb22de, game 30261102_0, baseline, xi-trial pair sv5. Kuluu side from kuluu/src/settings_backup.rs source.",
+   "bead": "kuluu-next-7m8.27.19",
+   "evidence": "Reference half: 2026-12-01 survey-e1c4-xl Slot A round trip (pin 4cb22de, game 30261102_0, baseline; recorded in Bead kuluu-next-7m8.27.13). Kuluu commit 3b8debb8e: artifacts/implement-b978-w50/settings-before.sha, settings-after.sha, settings-load-read.jpg (2026-12-23 implement-b978-w50, local server slot 0).",
    "reason_class": "needs-fix",
-   "reason": "Reference Slot A round trip restores AUCSORT.DAT, acq.dat, cnf.dat, es*.dat, mcr.dat, mcr.sys, mcr.ttl, mcr_2.ttl and *.MRK exactly, and leaves tell*, ffxiusr.msg, gst, timestamp.dat and other .dat files unchanged. Kuluu's slot manifest omits macro metadata (mcr.sys), auction sort, acquisition list and equipment sets. Needs-fix: incomplete restore set. Kuluu UI behaviour is unobserved.",
+   "reason": "Kuluu now restores mcr.dat, mcr.sys, mcr.ttl, mcr_2.ttl and es*.dat byte for byte and leaves tell history, as the reference does. AUCSORT.DAT and acq.dat are still missing because Kuluu has no store for them (kuluu-next-7m8.27.19).",
    "identity": "november"
   },
   {

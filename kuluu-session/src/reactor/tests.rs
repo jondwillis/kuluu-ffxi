@@ -109,8 +109,8 @@ fn party_update(id: u32, pct: u8) -> AgentEvent {
 fn hooked_reactor(cfg: ReactorConfig) -> Reactor {
     let mut reactor = Reactor::new(cfg);
     reactor.handle_command(AgentCommand::Fish);
-    reactor.observe_event(&AgentEvent::FishingCast { hook_delay: 0 });
-    reactor.tick();
+    reactor.observe_event(&AgentEvent::FishingCast { hook_delay: 1 });
+    reactor.tick_elapsed(Duration::from_secs(2));
     reactor.observe_event(&AgentEvent::FishHooked {
         params: FishParams {
             stamina: 100,
@@ -141,8 +141,8 @@ fn sees_fishing_arrow(reactor: &mut Reactor) -> bool {
 fn reactor_fishing_recovery_uses_supplied_elapsed_time() {
     let mut reactor = Reactor::new(ReactorConfig::player());
     reactor.handle_command(AgentCommand::Fish);
-    reactor.observe_event(&AgentEvent::FishingCast { hook_delay: 0 });
-    reactor.tick();
+    reactor.observe_event(&AgentEvent::FishingCast { hook_delay: 1 });
+    reactor.tick_elapsed(Duration::from_secs(2));
     reactor.observe_event(&AgentEvent::FishHooked {
         params: FishParams {
             stamina: 1000,
@@ -2505,11 +2505,11 @@ fn fishing_in(state: &str, cfg: ReactorConfig) -> Reactor {
     }
     let mut r = Reactor::new(cfg);
     r.handle_command(AgentCommand::Fish);
-    let hook_delay = if state == "waiting" { 60 } else { 0 };
+    let hook_delay = if state == "waiting" { 60 } else { 1 };
     r.observe_event(&AgentEvent::FishingCast { hook_delay });
     if state != "waiting" {
-        // The zero hook delay sends CheckHook on this tick.
-        r.tick();
+        // The one-second hook delay sends CheckHook on this tick.
+        r.tick_elapsed(Duration::from_secs(2));
     }
     if state == "finishing" {
         r.observe_event(&AgentEvent::FishingServerPhase { phase: Some(2) });

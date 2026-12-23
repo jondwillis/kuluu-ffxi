@@ -156,9 +156,9 @@ pub(super) fn handle(
                         seconds_until_homepoint: (cs.hpp == 0)
                             .then(|| cs.seconds_until_homepoint()),
                     });
-                    // The server's animation byte carries our fishing macro-state. A fresh
-                    // FISHING_START also brings the hook delay; feed both to the machine.
-                    if cs.server_status == decode::animation::FISHING_START {
+                    // The server's animation byte carries our fishing macro-state. A fishing
+                    // start also brings the hook delay; feed both to the machine.
+                    if decode::animation::fishing_phase(cs.server_status) == Some(0) {
                         let _ = event_tx.send(AgentEvent::FishingCast {
                             hook_delay: cs.fishing_timer,
                         });

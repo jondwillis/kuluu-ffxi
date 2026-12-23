@@ -18,6 +18,7 @@
 //! - vendor/server/src/map/utils/fishingutils.cpp (StartFishing / FishingAction)
 
 use crate::state::{FishParams, FishingArrow, FishingInput, FishingMode};
+use ffxi_proto::decode::animation::{FISHING_START, FISHING_START_OLD};
 use std::time::Duration;
 
 /// Resolution delay before requesting release, for results with no recorded difference
@@ -56,6 +57,11 @@ fn finish_delay(phase: u8) -> f32 {
         _ => FINISH_SECS,
     }
 }
+
+/// Hook wait drawn when a fishing start carries no delay: 900 to 1500 ticks.
+const DEFAULT_HOOK_TICKS_MIN: u16 = 900;
+const DEFAULT_HOOK_TICKS_SPAN: u16 = 601;
+const TICKS_PER_SECOND: u16 = 60;
 
 /// Warn once while the remaining budget is positive and below this threshold.
 const TIMEOUT_WARN_SECS: f32 = 7.0;
@@ -250,6 +256,8 @@ pub struct FishingMachine {
     recovery_clock: RecoveryClock,
     prompt_clock: PromptClock,
     random: PromptRandom,
+    /// The last self 0x037 status, which outlives a fishing session.
+    server_status: u8,
 }
 
 impl FishingMachine {
@@ -275,6 +283,7 @@ impl FishingMachine {
             recovery_clock: RecoveryClock::default(),
             prompt_clock: PromptClock::default(),
             random: PromptRandom { state: seed },
+            server_status: 0,
         }
     }
 
@@ -302,13 +311,34 @@ impl FishingMachine {
         vec![FishingOut::StartCast]
     }
 
-    /// Server confirmed the cast (0x037 FISHING_START + hook delay, in seconds).
-    pub fn on_cast(&mut self, hook_delay: u8) {
-        if matches!(self.state, State::Casting { .. } | State::Idle) {
-            self.state = State::Waiting {
-                remaining: f32::from(hook_delay),
-            };
+    /// Server confirmed the cast (0x037 fishing start + hook delay, in seconds). The hook
+    /// wait arms only when the status changes into a fishing start; a repeat of the same
+    /// status does not restart it. A change while still waiting restarts it. Call before
+    /// [`Self::on_server_status`] for the same packet. With no delay the wait is drawn
+    /// from 15 to 25 seconds (static reading, not observed:
+    /// docs/fishing-gap-research-20261202.md item 1).
+    pub fn on_cast(&mut self, hook_delay: u16) {
+        if matches!(self.server_status, FISHING_START | FISHING_START_OLD)
+            || !matches!(
+                self.state,
+                State::Casting { .. } | State::Waiting { .. } | State::Idle
+            )
+        {
+            return;
         }
+        let remaining = if hook_delay == 0 {
+            let ticks = DEFAULT_HOOK_TICKS_MIN + self.random.draw() % DEFAULT_HOOK_TICKS_SPAN;
+            f32::from(ticks) / f32::from(TICKS_PER_SECOND)
+        } else {
+            f32::from(hook_delay)
+        };
+        self.state = State::Waiting { remaining };
+    }
+
+    /// Record the status of every self 0x037, so [`Self::on_cast`] can tell a change from
+    /// a repeat.
+    pub fn on_server_status(&mut self, status: u8) {
+        self.server_status = status;
     }
 
     /// The server released the fishing lock (s2c 0x052 EVENTUCOFF, mode Fishing): a
@@ -669,6 +699,44 @@ mod tests {
             time: 30,
             angler_sense: 0,
             intuition,
+        }
+    }
+
+    /// Confirm a cast whose hook wait has already elapsed.
+    fn confirm_now(machine: &mut FishingMachine) {
+        machine.on_cast(1);
+        machine.state = State::Waiting { remaining: 0.0 };
+    }
+
+    #[test]
+    fn hook_wait_arms_on_a_status_change_and_ignores_a_repeat() {
+        let waiting = |m: &FishingMachine| match m.state {
+            State::Waiting { remaining } => remaining,
+            other => panic!("not waiting: {other:?}"),
+        };
+        let packet = |m: &mut FishingMachine, delay| {
+            m.on_cast(delay);
+            m.on_server_status(FISHING_START);
+        };
+        let mut m = FishingMachine::with_seed(false, 1);
+        m.start();
+        packet(&mut m, 8);
+        packet(&mut m, 300);
+        assert_eq!(waiting(&m), 8.0, "a repeat does not rearm");
+        m.on_server_status(0);
+        packet(&mut m, 300);
+        assert_eq!(waiting(&m), 300.0);
+    }
+
+    #[test]
+    fn hook_wait_without_a_delay_is_drawn_from_fifteen_to_twenty_five_seconds() {
+        for seed in 0..64 {
+            let mut m = FishingMachine::with_seed(false, seed);
+            m.on_cast(0);
+            let State::Waiting { remaining } = m.state else {
+                panic!("not waiting");
+            };
+            assert!((15.0..=25.0).contains(&remaining), "{remaining}");
         }
     }
 
@@ -1036,7 +1104,7 @@ mod tests {
         assert_eq!(machine.recovery_clock, RecoveryClock::default());
         assert!(machine.tick(1.0).is_empty());
         machine.start();
-        machine.on_cast(0);
+        confirm_now(&mut machine);
         machine.tick(0.1);
         machine.on_hooked(fish(50, 7));
         assert_eq!(stamina(&machine), 50);
@@ -1075,7 +1143,7 @@ mod tests {
     fn no_bite_stop_animation_then_release() {
         let mut m = FishingMachine::with_seed(true, 0);
         m.start();
-        m.on_cast(0);
+        confirm_now(&mut m);
         m.tick(0.1); // -> CheckingHook
                      // Server reports nothing bit by sending the STOP animation (phase 6).
         m.on_phase(Some(6));
@@ -1096,7 +1164,7 @@ mod tests {
     fn auto_play_catches_fish_and_reports_intuition() {
         let mut m = FishingMachine::with_seed(true, 0);
         m.start();
-        m.on_cast(0);
+        confirm_now(&mut m);
         m.tick(0.1); // -> CheckingHook
         m.on_hooked(fish(20, 0x64));
         assert_eq!(m.phase(), Some(1));
@@ -1124,7 +1192,7 @@ mod tests {
     fn caught_fish_resolution_then_release_then_idle() {
         let mut m = FishingMachine::with_seed(true, 0);
         m.start();
-        m.on_cast(0);
+        confirm_now(&mut m);
         m.tick(0.1);
         m.on_hooked(fish(10, 7));
         for _ in 0..2000 {
@@ -1154,7 +1222,7 @@ mod tests {
     fn cancel_force_exits_with_para_200() {
         let mut m = FishingMachine::with_seed(false, 0);
         m.start();
-        m.on_cast(0);
+        confirm_now(&mut m);
         m.tick(0.1);
         m.on_hooked(fish(50, 0));
         let out = m.input(FishingInput::Cancel);
@@ -1165,7 +1233,7 @@ mod tests {
     fn manual_prompts_and_reels_before_confirm() {
         let mut m = FishingMachine::with_seed(false, 0);
         m.start();
-        m.on_cast(0);
+        confirm_now(&mut m);
         m.tick(0.1);
         m.on_hooked(fish(10, 5));
         let arrow = (0..20)
@@ -1195,7 +1263,7 @@ mod tests {
     fn manual_confirm_reports_full_stamina_once() {
         let mut m = FishingMachine::with_seed(false, 0);
         m.start();
-        m.on_cast(0);
+        confirm_now(&mut m);
         m.tick(0.1);
         m.on_hooked(fish(3162, 5));
         assert_eq!(
@@ -1209,7 +1277,7 @@ mod tests {
     fn manual_fight(params: FishParams) -> FishingMachine {
         let mut machine = FishingMachine::with_seed(false, 0);
         machine.start();
-        machine.on_cast(0);
+        confirm_now(&mut machine);
         machine.tick(0.1);
         machine.on_hooked(params);
         machine
@@ -1326,7 +1394,7 @@ mod tests {
         assert!(machine.input(FishingInput::Confirm).is_empty());
         assert!(machine.tick(1.0).is_empty());
         machine.start();
-        machine.on_cast(0);
+        confirm_now(&mut machine);
         machine.tick(0.1);
         machine.on_hooked(fish(50, 7));
         assert_eq!(
@@ -1399,7 +1467,7 @@ mod tests {
             if attempt == 0 {
                 machine.abort();
                 machine.start();
-                machine.on_cast(0);
+                confirm_now(&mut machine);
                 machine.tick(0.1);
                 machine.on_hooked(fish(1000, 5));
             }
@@ -1448,7 +1516,7 @@ mod tests {
     fn timeout_fails_with_para_300() {
         let mut m = FishingMachine::with_seed(false, 0); // no auto-play: never presses, runs out the clock
         m.start();
-        m.on_cast(0);
+        confirm_now(&mut m);
         m.tick(0.1);
         m.on_hooked(fish(9999, 0)); // unbeatable without input
         let mut failed = false;
@@ -1506,7 +1574,7 @@ mod tests {
     fn abort_ends_an_active_fight() {
         let mut m = FishingMachine::with_seed(false, 0);
         m.start();
-        m.on_cast(0);
+        confirm_now(&mut m);
         m.tick(0.1);
         m.on_hooked(fish(50, 0));
         assert_eq!(m.phase(), Some(1));
@@ -1518,7 +1586,7 @@ mod tests {
     fn none_resets_once_releasing() {
         let mut m = FishingMachine::with_seed(true, 0);
         m.start();
-        m.on_cast(0);
+        confirm_now(&mut m);
         m.tick(0.1); // CheckingHook
         m.on_phase(Some(6)); // Finishing
         for _ in 0..200 {
@@ -1535,7 +1603,7 @@ mod tests {
     fn a_result_reports_its_phase_until_the_server_clears_it() {
         let mut m = FishingMachine::with_seed(false, 0);
         m.start();
-        m.on_cast(0);
+        confirm_now(&mut m);
         m.tick(0.1);
         m.on_hooked(fish(50, 0));
         m.on_phase(Some(3));
@@ -1555,7 +1623,7 @@ mod tests {
     fn release_after(phase: u8) -> f32 {
         let mut m = FishingMachine::with_seed(false, 0);
         m.start();
-        m.on_cast(0);
+        confirm_now(&mut m);
         m.tick(0.1); // CheckingHook
         m.on_phase(Some(phase));
         let mut t = 0.0;
@@ -1589,7 +1657,7 @@ mod tests {
         for (phase, expected) in [(3, 4.85), (5, 3.75)] {
             let mut m = FishingMachine::with_seed(false, 0);
             m.start();
-            m.on_cast(0);
+            confirm_now(&mut m);
             m.tick(0.1);
             m.on_hooked(fish(50, 0));
             assert_eq!(m.phase(), Some(1));
@@ -1634,7 +1702,7 @@ mod tests {
     fn natural_monster_clear_before_timer_still_sends_release() {
         let mut m = FishingMachine::with_seed(false, 0);
         m.start();
-        m.on_cast(0);
+        confirm_now(&mut m);
         m.tick(0.1);
         m.on_hooked(fish(50, 0));
         m.on_phase(Some(5));
@@ -1649,7 +1717,7 @@ mod tests {
     fn natural_clear_after_non_monster_result_sends_no_release() {
         let mut m = FishingMachine::with_seed(false, 0);
         m.start();
-        m.on_cast(0);
+        confirm_now(&mut m);
         m.tick(0.1);
         m.on_hooked(fish(50, 0));
         m.on_phase(Some(4));
@@ -1663,7 +1731,7 @@ mod tests {
     fn natural_monster_server_end_after_clear_still_sends_release() {
         let mut m = FishingMachine::with_seed(false, 0);
         m.start();
-        m.on_cast(0);
+        confirm_now(&mut m);
         m.tick(0.1);
         m.on_hooked(fish(50, 0));
         m.on_phase(Some(5));
@@ -1679,7 +1747,7 @@ mod tests {
     fn server_end_after_non_monster_result_resets() {
         let mut m = FishingMachine::with_seed(false, 0);
         m.start();
-        m.on_cast(0);
+        confirm_now(&mut m);
         m.tick(0.1);
         m.on_hooked(fish(50, 0));
         m.on_phase(Some(4));

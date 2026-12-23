@@ -326,7 +326,7 @@ pub(super) fn update_target_lock_art_system(
                                     quad.transform(),
                                     Pickable::IGNORE,
                                 ));
-                                if quad.additive {
+                                if quad.additive() {
                                     child.insert(MaterialNode(materials.add(
                                         kuluu_render_ui::ui_element_atlas::UiAdditiveMaterial::for_quad(
                                             &quad,

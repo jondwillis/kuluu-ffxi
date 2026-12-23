@@ -410,13 +410,34 @@ mod tests {
         assert_eq!(header & 0x1FF, 0x096);
         assert_eq!(usize::from(header >> 9) * 4, 36);
         assert_eq!(u16::from_le_bytes([bytes[2], bytes[3]]), 7);
-        assert_eq!(bytes[4], 0);
+        assert_eq!(u32::from(bytes[4]), (6 * 695 * 4101) % 127);
         assert_eq!(u16::from_le_bytes([bytes[6], bytes[7]]), 4098);
         assert_eq!((bytes[8], bytes[9]), (7, 1));
         assert_eq!(u16::from_le_bytes([bytes[0x0A], bytes[0x0B]]), 688);
         assert_eq!(bytes[0x1A], 8);
         assert!(bytes[0x0C..0x1A].iter().all(|&b| b == 0));
         assert!(bytes[0x1B..].iter().all(|&b| b == 0));
+    }
+
+    /// HashNo of the two reference requests in
+    /// docs/synthesis-order-impl-syn-w25-20261205.json.
+    #[test]
+    fn the_request_hash_matches_the_recorded_requests() {
+        let hash = |materials: &[(u16, u8)]| {
+            super::super::codec::build_subpacket_combine_ask(0, 4103, 31, materials)[4]
+        };
+        assert_eq!(hash(&[(635, 32), (859, 33), (4509, 34)]), 0x42);
+        let tied = [
+            (635, 42),
+            (635, 43),
+            (635, 44),
+            (859, 47),
+            (859, 46),
+            (859, 45),
+            (2129, 48),
+            (4509, 49),
+        ];
+        assert_eq!(hash(&tied), 0x0C);
     }
 
     #[test]

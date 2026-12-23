@@ -604,11 +604,21 @@ fn send(
     true
 }
 
-/// The reference sends the materials of c2s 0x096 in ascending item id,
-/// whatever the grid order; the server refuses other orders. Equal ids
-/// keep placement order, which no capture has yet checked.
+/// The order the reference sends the materials of c2s 0x096 in: ascending item
+/// id, by a selection sort over placement order that moves the first placed of
+/// the largest ids last, so equal ids do not keep placement order
+/// (docs/equal-id-order-survey-8d0c-w86-20261208.json). The server refuses
+/// other item id orders.
 fn wire_order(mut materials: Vec<(u16, u8)>) -> Vec<(u16, u8)> {
-    materials.sort_by_key(|&(item_no, _)| item_no);
+    for end in (1..materials.len()).rev() {
+        let mut largest = end;
+        for candidate in 0..end {
+            if materials[candidate].0 > materials[largest].0 {
+                largest = candidate;
+            }
+        }
+        materials.swap(largest, end);
+    }
     materials
 }
 
@@ -1297,5 +1307,45 @@ mod tests {
     fn wire_order_sorts_materials_by_item_id_with_their_bag_slots() {
         let grid = vec![(859, 15), (635, 11), (4509, 17)];
         assert_eq!(wire_order(grid), [(635, 11), (859, 15), (4509, 17)]);
+    }
+
+    /// Recipe 41514 placements and the TableNo order the reference sent: the first
+    /// from docs/synthesis-order-impl-syn-w25-20261205.json, the rest from
+    /// docs/equal-id-order-survey-8d0c-w86-20261208.json.
+    #[test]
+    fn wire_order_of_equal_item_ids_matches_the_recorded_requests() {
+        let item_no = |slot| match slot {
+            31 => 851,
+            42..=44 => 635,
+            45..=47 => 859,
+            48 => 2129,
+            49 => 4509,
+            _ => panic!("unrecorded bag slot {slot}"),
+        };
+        let samples: [(&[u8], &[u8]); 7] = [
+            (
+                &[46, 43, 47, 44, 48, 45, 42, 49],
+                &[42, 43, 44, 47, 46, 45, 48, 49],
+            ),
+            (
+                &[42, 43, 44, 45, 46, 47, 48, 49],
+                &[42, 43, 44, 45, 46, 47, 48, 49],
+            ),
+            (
+                &[31, 49, 48, 47, 46, 45, 44, 43],
+                &[44, 43, 31, 47, 46, 45, 48, 49],
+            ),
+            (&[46, 43, 47, 44, 45, 42], &[42, 43, 44, 47, 45, 46]),
+            (&[44, 47, 42, 45, 43, 46], &[44, 43, 42, 45, 47, 46]),
+            (&[47, 42, 45, 44, 46, 43], &[43, 42, 44, 45, 46, 47]),
+            (&[48, 45, 43, 42, 47, 44, 46], &[44, 42, 43, 45, 47, 46, 48]),
+        ];
+        for (grid, expected) in samples {
+            let sent: Vec<u8> = wire_order(grid.iter().map(|&s| (item_no(s), s)).collect())
+                .into_iter()
+                .map(|(_, slot)| slot)
+                .collect();
+            assert_eq!(sent, expected, "grid {grid:?}");
+        }
     }
 }
