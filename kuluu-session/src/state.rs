@@ -772,6 +772,8 @@ pub struct SessionState {
     pub conquest_points: Option<kuluu_snapshot::ConquestPoints>,
     #[serde(default)]
     pub conquest_receipt: u64,
+    /// The Campaign block; it lasts until logout, across map changes.
+    pub campaign: Option<kuluu_snapshot::CampaignInfluence>,
 
     /// The zones the character has visited, from the last zone-in.
     #[serde(default)]
@@ -1466,6 +1468,8 @@ pub struct CheckResult {
     pub linkshell: String,
     #[serde(default)]
     pub linkshell_icon: Option<kuluu_snapshot::CheckLinkshellIcon>,
+    #[serde(default)]
+    pub ballista: Option<kuluu_snapshot::CheckBallista>,
 }
 
 impl CheckResult {
@@ -1482,6 +1486,7 @@ impl CheckResult {
             master_lv: 0,
             linkshell: String::new(),
             linkshell_icon: None,
+            ballista: None,
         }
     }
 }
@@ -2875,6 +2880,7 @@ impl SessionState {
             | AgentEvent::SkillsUpdated { .. }
             | AgentEvent::SynthesisResultReceived { .. }
             | AgentEvent::ConquestUpdated { .. }
+            | AgentEvent::CampaignInfluenceReceived { .. }
             | AgentEvent::UnityEvaluationReceived { .. }
             | AgentEvent::UnityRankingReceived { .. }
             | AgentEvent::MeritBalancesReceived { .. }
@@ -4086,6 +4092,8 @@ pub enum AgentEvent {
         linkshell: String,
         #[serde(default)]
         linkshell_icon: Option<kuluu_snapshot::CheckLinkshellIcon>,
+        #[serde(default)]
+        ballista: Option<kuluu_snapshot::CheckBallista>,
     },
 
     /// s2c 0x0CA INSPECT_MESSAGE: the checked PC's name and bazaar message.
@@ -4254,6 +4262,16 @@ pub enum AgentEvent {
     },
     ConquestUpdated {
         data: kuluu_snapshot::ConquestData,
+    },
+    /// One part of the Campaign block (s2c 0x071 mode 2). `zones` starts at
+    /// `zone_offset`.
+    CampaignInfluenceReceived {
+        zone_offset: u8,
+        completes_table: bool,
+        allied_notes: i32,
+        controlled: [u8; 4],
+        nations: [kuluu_snapshot::CampaignNation; 7],
+        zones: Vec<kuluu_snapshot::CampaignZone>,
     },
     /// The crafter's synthesis result (s2c 0x06F).
     SynthesisResultReceived {

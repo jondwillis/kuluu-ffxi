@@ -1669,6 +1669,7 @@ mod tests {
                         retain_root_backdrop: false,
                         counter: Some((1, 50)),
                         underlined_row: None,
+                        retain_route_root: false,
                     },
                 },
             )

@@ -204,6 +204,7 @@ fn spawn_list_window(mut commands: Commands) {
             kuluu_render_core::components::InGameEntity,
             ConfigListWindow,
             HudPlace::at(HudRegion::LeftStack),
+            crate::hud::item_screen::CoversCompassClock,
             GlobalZIndex(style::WINDOW_Z),
             Node {
                 width: WINDOW_WIDTH.val(),

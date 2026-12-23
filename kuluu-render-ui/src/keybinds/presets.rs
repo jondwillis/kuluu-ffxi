@@ -246,6 +246,9 @@ pub fn standard() -> Bindings {
         (Action::CameraYawLeft, KeyBind::new(KeyCode::ArrowLeft)),
         (Action::CameraYawRight, KeyBind::new(KeyCode::ArrowRight)),
         (Action::ToggleAutorun, KeyBind::new(KeyCode::Numpad7)),
+        // Bare V does nothing at Full; Ctrl or Alt with V still changes the view
+        // (docs/config-window2-chat-colour-observations-implement-b978-20261223.json).
+        (Action::ToggleFirstPerson, KeyBind::new(KeyCode::Numpad5)),
         // Retail full keyboard: "Select active window" is Numpad + (F is the
         // compact-keyboard binding inherited from shared()).
         (Action::SelectActiveWindow, KeyBind::new(KeyCode::NumpadAdd)),
@@ -410,6 +413,17 @@ mod tests {
         let b = standard();
         assert!(b.matches_keycode(Action::SelectActiveWindow, KeyCode::KeyF));
         assert!(b.matches_keycode(Action::SelectActiveWindow, KeyCode::NumpadAdd));
+    }
+
+    #[test]
+    fn standard_toggles_first_person_on_numpad_5_and_not_on_bare_v() {
+        let b = standard();
+        assert!(b.matches_keycode(Action::ToggleFirstPerson, KeyCode::Numpad5));
+        assert!(!b.matches_keycode(Action::ToggleFirstPerson, KeyCode::KeyV));
+        assert_eq!(
+            b.get(Action::ChordFirstPerson),
+            Some(KeyBind::with(KeyCode::KeyV, Modifiers::CTRL))
+        );
     }
 
     #[test]

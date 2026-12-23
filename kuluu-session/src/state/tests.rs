@@ -2575,6 +2575,7 @@ fn check_result_accumulates_equipment_batches_and_general() {
             item_id: 513,
             rgb: [147; 3],
         }),
+        ballista: None,
     });
     let r = s.check_result.as_ref().expect("accumulated");
     assert_eq!(r.target_id, 0xCAFE);
@@ -3703,6 +3704,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::RoeCurrenciesReceived { .. } => (),
         AgentEvent::RoeCompletedPageReceived { .. } => (),
         AgentEvent::ConquestUpdated { .. } => (),
+        AgentEvent::CampaignInfluenceReceived { .. } => (),
         AgentEvent::SynthesisResultReceived { .. } => (),
         AgentEvent::EntityUpserted { .. } => (),
         AgentEvent::EntityRemoved { .. } => (),
@@ -7023,6 +7025,7 @@ fn conquest_receipts_preserve_unknown_and_clear_on_disconnect() {
     let mut controls = [ConquestControl::Neutral; 19];
     controls[0] = ConquestControl::Unknown(7);
     let data = ConquestData {
+        besieged: None,
         ranks: [1, 2, 3],
         controls,
         influence: [0; 19],
@@ -8012,4 +8015,53 @@ fn chocobet_window_fills_from_list_packets_and_clears_with_the_event() {
         s.apply_event(&clearer);
         assert!(s.chocobet.is_none());
     }
+}
+
+fn campaign_part(zone_offset: u8, completes_table: bool, notes: i32) -> AgentEvent {
+    AgentEvent::CampaignInfluenceReceived {
+        zone_offset,
+        completes_table,
+        allied_notes: notes,
+        controlled: [1, 2, 3, 4],
+        nations: Default::default(),
+        zones: (0..13u16)
+            .take(26usize.saturating_sub(usize::from(zone_offset)))
+            .map(|i| kuluu_snapshot::CampaignZone {
+                fortifications: u16::from(zone_offset) + i,
+                ..Default::default()
+            })
+            .collect(),
+    }
+}
+
+#[test]
+fn campaign_parts_assemble_and_only_a_completing_part_refreshes() {
+    let mut s = SessionState::default();
+    s.apply_event(&campaign_part(0, false, 10));
+    let block = s.campaign.clone().expect("stored without a refresh");
+    assert_eq!(block.refresh, 0);
+    assert_eq!(block.zones[12].map(|z| z.fortifications), Some(12));
+    assert_eq!(block.zones[13], None);
+    s.apply_event(&campaign_part(13, true, 10));
+    let block = s.campaign.clone().unwrap();
+    assert_eq!(block.refresh, 1);
+    assert_eq!(block.zones[25].map(|z| z.fortifications), Some(25));
+    s.apply_event(&campaign_part(26, true, 99));
+    let header = s.campaign.clone().unwrap();
+    assert_eq!((header.refresh, header.allied_notes), (2, 99));
+    assert_eq!(header.zones, block.zones);
+}
+
+#[test]
+fn campaign_block_lasts_across_zoning_and_ends_at_logout() {
+    let mut s = SessionState::default();
+    s.apply_event(&campaign_part(13, true, 1));
+    s.apply_event(&AgentEvent::StageChanged {
+        stage: Stage::Zoning,
+    });
+    assert!(s.campaign.is_some());
+    s.apply_event(&AgentEvent::Disconnected {
+        reason: String::new(),
+    });
+    assert!(s.campaign.is_none());
 }

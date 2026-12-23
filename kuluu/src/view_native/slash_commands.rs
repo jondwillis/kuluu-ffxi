@@ -529,6 +529,12 @@ pub(crate) const OPTION_COMMANDS: &[Command] = option_commands![
         "show the target's visual effects"
     ),
     (
+        ["localsettings"],
+        OptionCommand::LocalSettings,
+        "distance|charanum|shadows|footeffect|hidearmor|blureffect [value]",
+        "set a Config graphics option"
+    ),
+    (
         ["furcc"],
         OptionCommand::Switch(Switch::FurnishingCameraCollision),
         "[on|off]",
@@ -2329,7 +2335,6 @@ const BARE_COMMAND_ERRORS: &[&str] = &[
     "garden",
     "seacom",
     "deliverybox",
-    "localsettings",
     "sendpost",
 ];
 

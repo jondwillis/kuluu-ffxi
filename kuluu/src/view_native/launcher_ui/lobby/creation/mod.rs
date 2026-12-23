@@ -7,6 +7,8 @@ mod names;
 mod requests;
 mod view;
 
+pub(super) use view::{filtered_entry, spawn_field_display};
+
 use bevy::prelude::*;
 
 use model::CreationStage;

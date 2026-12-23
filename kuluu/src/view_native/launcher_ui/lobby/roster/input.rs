@@ -6,7 +6,7 @@ use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 
 use super::super::input::{self, LobbyKey};
-use super::super::{LobbyPromptOpen, LoginRequested, RosterMode};
+use super::super::{LobbyPromptOpen, LoginRequested, RenameRequested, RosterMode};
 use super::model::{character_at, RosterAction, RosterCursor};
 use crate::view_native::gamepad_input::LauncherNav;
 use crate::view_native::launcher_ui::{CharListData, LauncherState, SelectedChar};
@@ -65,19 +65,24 @@ pub(super) struct ChosenSlot<'w> {
     chars: Res<'w, CharListData>,
     mode: Res<'w, RosterMode>,
     login: MessageWriter<'w, LoginRequested>,
+    rename: MessageWriter<'w, RenameRequested>,
     selected: ResMut<'w, SelectedChar>,
     next: ResMut<'w, NextState<LauncherState>>,
 }
 
 impl ChosenSlot<'_> {
-    /// Play mode asks to log in with the slot's character; Delete mode opens
-    /// the delete confirmation. An empty slot does nothing.
+    /// Play mode asks to log in with the slot's character, or for a new name
+    /// when the lobby requires one; Delete mode opens the delete confirmation.
+    /// An empty slot does nothing.
     pub(super) fn choose(&mut self, slot: usize) {
         let Some(character) = character_at(&self.chars.0, slot).map(|i| self.chars.0[i].clone())
         else {
             return;
         };
         match *self.mode {
+            RosterMode::Play if character.rename_required => {
+                self.rename.write(RenameRequested(character));
+            }
             RosterMode::Play => {
                 self.login.write(LoginRequested(character));
             }
@@ -114,6 +119,7 @@ mod tests {
             .add_message::<KeyboardInput>()
             .add_message::<LauncherNav>()
             .add_message::<LoginRequested>()
+            .add_message::<RenameRequested>()
             .insert_resource(CharListData(vec![CharSlot {
                 char_id: 1,
                 name: "Probe".into(),

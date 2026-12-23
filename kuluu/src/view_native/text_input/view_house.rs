@@ -730,6 +730,7 @@ fn publish(
                     retain_root_backdrop: active.is_none(),
                     counter,
                     underlined_row: None,
+                    retain_route_root: false,
                 },
             },
         )
@@ -2884,6 +2885,7 @@ mod tests {
                     retain_root_backdrop: false,
                     counter: None,
                     underlined_row: None,
+                    retain_route_root: false,
                 },
             };
             let key = providers

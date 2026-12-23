@@ -9,6 +9,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::MUSIC,
     s2c::MUSIC_VOLUME,
     s2c::CONQUEST,
+    s2c::INFLUENCE,
     s2c::WEATHER,
 ];
 
@@ -69,7 +70,26 @@ pub(super) fn handle(
                         influence: response.influence,
                         points: response.points,
                         tally_days: response.tally_days,
+                        besieged: decode::BesiegedRegionInfo::decode(sub.data).map(besieged_info),
                     },
+                });
+            }
+        }
+        s2c::INFLUENCE => {
+            if let Ok(Some(packet)) = decode::CampaignInfluencePacket::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::CampaignInfluenceReceived {
+                    zone_offset: packet.zone_offset,
+                    completes_table: packet.completes_table(),
+                    allied_notes: packet.allied_notes,
+                    controlled: packet.controlled,
+                    nations: packet.nations.map(|n| kuluu_snapshot::CampaignNation {
+                        reconnaissance: n.reconnaissance,
+                        morale: n.morale,
+                        prosperity: n.prosperity,
+                    }),
+                    zones: packet.zones.into_iter().map(campaign_zone).collect(),
                 });
             }
         }
@@ -93,4 +113,35 @@ pub(super) fn handle(
         _ => return false,
     }
     true
+}
+
+fn besieged_info(info: decode::BesiegedRegionInfo) -> kuluu_snapshot::BesiegedInfo {
+    kuluu_snapshot::BesiegedInfo {
+        al_zahbi_orders: info.al_zahbi_orders,
+        astral_candescence: info.astral_candescence,
+        strongholds: info
+            .strongholds
+            .map(|s| kuluu_snapshot::BesiegedStronghold {
+                overview_level: s.overview_level,
+                overview_orders: s.overview_orders,
+                orders: s.orders,
+                forces: s.forces,
+                level: s.level,
+                counts: s.counts,
+            }),
+        imperial_standing: info.imperial_standing,
+    }
+}
+
+fn campaign_zone(z: decode::CampaignZoneRecord) -> kuluu_snapshot::CampaignZone {
+    kuluu_snapshot::CampaignZone {
+        battle: z.battle,
+        owner: z.owner,
+        fortifications: z.fortifications,
+        fortifications_max: z.fortifications_max,
+        resources: z.resources,
+        resources_max: z.resources_max,
+        heroism: z.heroism,
+        influence: z.influence,
+    }
 }

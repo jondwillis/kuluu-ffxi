@@ -2291,20 +2291,20 @@
    "scenario": "Dream Bell: a nearby listener hears the performed note (C4 se006142, C5 se006169) and nothing with /bellsw off",
    "status": "different",
    "bead": "kuluu-next-i828",
-   "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case C",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json; kuluu-next-jcwm notes 2026-12-23",
    "reason_class": "needs-fix",
    "identity": "november",
-   "reason": "Reference listener plays the note sound for each pitch and nothing with /bellsw off; a Kuluu listener requests no sound. Missing feature, so needs-fix."
+   "reason": "Kuluu 781bb1f29 requests no sound for /bell C4 or C5: effect DAT 10069 routine em00 stage opcode 0xB3 (the bell Sep stage) has no handler. Performer and listener share this path. The earlier 101005 requests were footsteps. The reference plays the note's se and nothing with /bellsw off."
   },
   {
    "family": "slash-commands",
    "scenario": "Dream Bell: performer's own bell sound follows the note and /bellsw off silences it",
    "status": "different",
    "bead": "kuluu-next-jcwm",
-   "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case C",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json; kuluu-next-jcwm notes 2026-12-23",
    "reason_class": "needs-fix",
    "identity": "november",
-   "reason": "Reference performer sound follows the note (C4 se006142, C5 se006149) and /bellsw off silences it; Kuluu plays fixed se 101005 for every pitch, also after /bellsw off. Wrong mapping, so needs-fix."
+   "reason": "Kuluu 781bb1f29 requests no sound for /bell C4 or C5: effect DAT 10069 routine em00 stage opcode 0xB3 (the bell Sep stage) has no handler. Performer and listener share this path. The earlier 101005 requests were footsteps. The reference plays the note's se and nothing with /bellsw off."
   },
   {
    "family": "slash-commands",
@@ -2327,12 +2327,11 @@
   {
    "family": "slash-commands",
    "scenario": "/localsettings distance <n> sets the draw distance (option 0x3e) with no chat reply",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.41",
-   "evidence": "docs/config-clipping-models-paired-observations-zz74-20261202.json check draw-distance slash command (survey-e1c4-zz74, 2980723d; xi-trial, pin 4cb22de1 baseline, game 30261102_0, Kuluu f07cd481 at 7a078a82, graphics profile saved; frames artifacts/zz74/); docs/config-clipping-models-paired-observations-zz74-20261202.json round 2 (zz74, c22ea252)",
+   "evidence": "docs/localsettings-command-observations-20261223.json; artifacts/implement-b978-w45/localsettings/cmp.png (implement-b978-w45, 2026-12-23)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference applies the value silently and the East Ronfaure horizon thins to fog near 0. Kuluu treats /localsettings as an unsupported bare command and the horizon does not change. | Other subcommands (docs/config-clipping-models-paired-observations-zz74-20261202.json round 2 (zz74, c22ea252), check localsettings-subcommand-replies): reference charanum 24-99 is silent; shadows and footeffect are silent for 'off' and print an error line for 'on', 0-3 and 'banana' (frames artifacts/zz74/r_61-r_64); hidearmor and blureffect toggle on a bare call. Kuluu answers 'not supported yet' (BARE_COMMAND_ERRORS in slash_commands.rs) for every subcommand."
+   "reason": "La Theine Plateau at one pose: distance 10, 4 and 0 give the same horizon in both clients and print no line."
   },
   {
    "family": "slash-commands",

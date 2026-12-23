@@ -6,7 +6,7 @@ use kuluu_render::dat_mzb::ClippingPlane;
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
 use kuluu_render::hud::config_page::{ConfigFieldValuesExt, ConfigKeyExt};
 
-pub(super) const CLIPPING_PLANE: ConfigKey = ConfigKey::new("clipping_plane");
+pub(in crate::view_native) const CLIPPING_PLANE: ConfigKey = ConfigKey::new("clipping_plane");
 
 /// The position to show. Settings saved before the field had 26 positions can
 /// hold up to 100; they show the last position.

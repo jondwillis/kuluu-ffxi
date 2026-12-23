@@ -190,7 +190,7 @@ mod tests {
             .self_pos
             .heading = 128;
         let yaw_before = app.world().resource::<ChaseCamera>().yaw;
-        tap(&mut app, KeyCode::KeyV);
+        tap(&mut app, KeyCode::Numpad5);
         assert_ne!(app.world().resource::<ChaseCamera>().yaw, yaw_before);
 
         app.world_mut()

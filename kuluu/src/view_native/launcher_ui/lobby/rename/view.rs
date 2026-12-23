@@ -1,0 +1,147 @@
+//! Rename view: a centred box over the roster holding the notice, the name
+//! field, the progress line or the refusal.
+
+use bevy::picking::events::PointerClick;
+use bevy::prelude::*;
+use bevy::ui_widgets::ValueChange;
+use kuluu_render::hud::style::{space, theme};
+
+use super::super::creation::{filtered_entry, spawn_field_display};
+use super::super::text::{entry, label, lobby_entry};
+use super::model::{RenameState, Stage};
+use crate::view_native::launcher_ui::char_create::name_entry;
+use crate::view_native::launcher_ui::common::DefaultFocusTarget;
+use crate::view_native::widgets::text_field::text_field;
+use crate::view_native::widgets::{TextField, TextFieldProps};
+use crate::view_native::DatRootRes;
+
+#[derive(Component)]
+pub(super) struct RenameRoot;
+
+/// The stage the box was built for, so typing does not rebuild the field.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Shown {
+    Notice,
+    Entry,
+    Checking,
+    Refused,
+}
+
+pub(super) fn sync_rename_view(
+    state: Res<RenameState>,
+    dat: Option<Res<DatRootRes>>,
+    roots: Query<Entity, With<RenameRoot>>,
+    mut shown: Local<Option<Shown>>,
+    mut commands: Commands,
+) {
+    let want = state.0.as_ref().map(|rename| match rename.stage {
+        Stage::Notice => Shown::Notice,
+        Stage::Entry => Shown::Entry,
+        Stage::Checking(_) => Shown::Checking,
+        Stage::Refused(_) => Shown::Refused,
+    });
+    if *shown == want {
+        return;
+    }
+    *shown = want;
+    for root in &roots {
+        commands.entity(root).despawn();
+    }
+    let Some(rename) = &state.0 else {
+        return;
+    };
+    commands
+        .spawn((
+            RenameRoot,
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            GlobalZIndex(10),
+            Pickable::IGNORE,
+        ))
+        .with_children(|screen| {
+            screen
+                .spawn((
+                    Node {
+                        flex_direction: FlexDirection::Column,
+                        row_gap: space::MARGIN.val(),
+                        padding: UiRect::all(space::MARGIN.val()),
+                        min_width: space::PANEL_WIDTH.times(3.0).val(),
+                        border: UiRect::all(space::PANEL_COLUMN_GAP.val()),
+                        border_radius: BorderRadius::all(space::GUTTER.times(3.0).val()),
+                        ..default()
+                    },
+                    BackgroundColor(theme::FRAME_BG),
+                    BorderColor::all(theme::FRAME_EDGE),
+                ))
+                .with_children(|panel| match &rename.stage {
+                    Stage::Notice => {
+                        panel.spawn(label(lobby_entry(dat.as_deref(), entry::RENAME_PROMPT)));
+                        spawn_ok(panel);
+                    }
+                    Stage::Entry => spawn_name_field(panel),
+                    Stage::Checking(_) => {
+                        panel.spawn(label(lobby_entry(dat.as_deref(), entry::CHECKING_NAME)));
+                    }
+                    Stage::Refused(text) => {
+                        panel.spawn(label(text.clone()));
+                        spawn_ok(panel);
+                    }
+                });
+        });
+}
+
+fn spawn_name_field(panel: &mut ChildSpawnerCommands) {
+    panel.spawn(label("Name"));
+    panel
+        .spawn(text_field(TextFieldProps::default()))
+        .insert(DefaultFocusTarget)
+        .with_children(spawn_field_display)
+        .observe(
+            |ev: On<ValueChange<String>>,
+             mut state: ResMut<RenameState>,
+             mut fields: Query<&mut TextField>| {
+                let filtered = filtered_entry(&ev, name_entry(&ev.value), &mut fields);
+                if let Some(rename) = state.0.as_mut() {
+                    rename.name = filtered;
+                }
+            },
+        );
+}
+
+/// OK answers a click as Enter does.
+fn spawn_ok(panel: &mut ChildSpawnerCommands) {
+    panel
+        .spawn((
+            Node {
+                align_self: AlignSelf::Center,
+                padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
+                border_radius: BorderRadius::MAX,
+                ..default()
+            },
+            BackgroundColor(theme::CURSOR_BG),
+        ))
+        .with_children(|button| {
+            button.spawn((label("OK"), Pickable::IGNORE));
+        })
+        .observe(
+            |_: On<PointerClick>,
+             mut state: ResMut<RenameState>,
+             mut prompt: ResMut<super::super::LobbyPromptOpen>| {
+                match state.0.as_mut() {
+                    Some(rename) if matches!(rename.stage, Stage::Notice) => {
+                        rename.stage = Stage::Entry;
+                    }
+                    _ => {
+                        state.0 = None;
+                        prompt.0 = false;
+                    }
+                }
+            },
+        );
+}

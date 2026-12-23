@@ -23,6 +23,13 @@ pub(super) mod entry {
         106,
         "Select a character to delete. Deleted characters cannot be restored.",
     );
+    /// The box that opens on a rename-required character.
+    pub(crate) const RENAME_PROMPT: (usize, &str) = (
+        218,
+        "You need to change this character's name.\nPlease enter a new name.",
+    );
+    /// The progress line while the server answers a rename.
+    pub(crate) const CHECKING_NAME: (usize, &str) = (24, "Checking name.");
     pub(crate) const CONFIG_HELP: (usize, &str) = (244, "Change the game's options.");
     pub(crate) const TITLE_VOLUME_HELP: (usize, &str) = (
         245,

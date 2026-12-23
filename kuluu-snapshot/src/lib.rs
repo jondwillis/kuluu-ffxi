@@ -292,6 +292,8 @@ pub use self_chat::*;
 //       SoundEffectLimit (0xD9). ActorFieldChange::Rotation and ResetRotation (0xD8).
 // v201: CharFlags.level_sync and PartyMember.is_level_sync - Level Sync marker and designee.
 // v202: ViewerEvent::MapViewSet - the event's map window view (script 0xB4 case 0x14).
+// v205: CheckResult.ballista - the chevron block of s2c 0x0C9 - with ConquestWorld.besieged
+// (s2c 0x05E) and SceneSnapshot.campaign (s2c 0x071 mode 2).
 // v206: FishRankingRow.fish_rank - the rank title of a Fish Ranking row.
 // v207: FurnishingPlacement.mannequin - the look and pose of a mannequin.
 pub const PROTOCOL_VERSION: u32 = 207;
@@ -2280,6 +2282,62 @@ pub struct SceneSnapshot {
     /// The extdata of each Maze Tabula held, in container and slot order.
     #[serde(default)]
     pub maze_tabulae: Vec<MazeTabulaItem>,
+    /// The Campaign block s2c 0x071 mode 2 built; None until it arrives.
+    #[serde(default)]
+    pub campaign: Option<CampaignInfluence>,
+}
+
+/// Campaign region data assembled from the parts of s2c 0x071 mode 2.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CampaignInfluence {
+    pub allied_notes: i32,
+    /// Controlled area counts, in packet order.
+    pub controlled: [u8; 4],
+    pub nations: [CampaignNation; 7],
+    /// None for a zone no part has named.
+    pub zones: [Option<CampaignZone>; 26],
+    /// Advances when a packet completes the table. A map view that opened at an
+    /// earlier value waits for the next one.
+    pub refresh: u64,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CampaignNation {
+    pub reconnaissance: u8,
+    pub morale: u8,
+    pub prosperity: u8,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CampaignZone {
+    pub battle: bool,
+    pub owner: u8,
+    pub fortifications: u16,
+    pub fortifications_max: u16,
+    pub resources: u16,
+    pub resources_max: u16,
+    pub heroism: u8,
+    pub influence: [u8; 4],
+}
+
+/// The Besieged block of s2c 0x05E.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BesiegedInfo {
+    pub al_zahbi_orders: u8,
+    /// Index of the marker that holds the Astral Candescence, 1 to 4.
+    pub astral_candescence: u8,
+    pub strongholds: [BesiegedStronghold; 3],
+    pub imperial_standing: u32,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BesiegedStronghold {
+    pub overview_level: u8,
+    pub overview_orders: u8,
+    pub orders: u8,
+    pub forces: u8,
+    pub level: u8,
+    pub counts: [u8; 2],
 }
 
 /// The unlock sets of s2c 0x0AD: bit i of `vouchers` is item 28736 + i, bit i
@@ -2342,6 +2400,9 @@ pub struct ConquestWorld {
     pub tally_days: u8,
     /// Advances for each complete response in the current session.
     pub receipt: u64,
+    /// None when the server marks Besieged data unavailable.
+    #[serde(default)]
+    pub besieged: Option<BesiegedInfo>,
 }
 
 /// One Records of Eminence log slot: an objective id and its progress
@@ -2481,6 +2542,9 @@ pub struct ConquestData {
     pub influence: [u8; 19],
     pub points: u32,
     pub tally_days: u8,
+    /// None when the server marks Besieged data unavailable.
+    #[serde(default)]
+    pub besieged: Option<BesiegedInfo>,
 }
 
 /// Four job bytes received together from one successfully decoded CLISTATUS body.
@@ -2701,6 +2765,17 @@ pub struct CheckResult {
     pub linkshell: String,
     #[serde(default)]
     pub linkshell_icon: Option<CheckLinkshellIcon>,
+    #[serde(default)]
+    pub ballista: Option<CheckBallista>,
+}
+
+/// The Ballista fields of a checked player, from the s2c 0x0C9 general record.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CheckBallista {
+    pub chevrons: u32,
+    pub second_mark: bool,
+    /// The checked character's Ballista team word.
+    pub team: u16,
 }
 
 /// s2c 0x0CA INSPECT_MESSAGE: the checked PC's bazaar/seek message.
@@ -5912,6 +5987,7 @@ mod tests {
             currencies_2: Vec::new(),
             conquest_world: None,
             conquest_points: None,
+            campaign: None,
             synthesis_result: None,
             zones_visited: Vec::new(),
             roe_active_log: None,
@@ -6789,6 +6865,7 @@ mod tests {
             "received_miscdata_job_operands",
             "conquest_world",
             "conquest_points",
+            "campaign",
             "furnishings",
             "item_augments",
             "item_augment_headers",
@@ -6963,7 +7040,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
@@ -6994,6 +7071,7 @@ mod tests {
         let mut controls = [ConquestControl::Neutral; 19];
         controls[2] = ConquestControl::Unknown(7);
         snapshot.conquest_world = Some(ConquestWorld {
+            besieged: None,
             ranks: [1, 2, 3],
             controls,
             influence: [0x40; 19],

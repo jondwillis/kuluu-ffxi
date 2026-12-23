@@ -1336,8 +1336,8 @@
    "family": "npc",
    "scenario": "Lucky Roll: the event ends on its last line and charges 100 gil at once",
    "status": "different",
-   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr1-end.png; artifacts/survey-c8a2/xb/kuluu/lr1-end.png; artifacts/survey-c8a2/xb/kuluu/lr1-end2.png",
-   "reason": "The reference shows the last line without a wait marker and ends the event at once: 100 gil charged and the daily flag set. Kuluu shows the last line with the wait marker and sends the event end after a second Enter, so the charge lands one key press later.",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/implement-b978-w44/lrp2.png",
+   "reason": "Kuluu 781bb1f29 still shows the last line with the wait marker: after 8 s gil is unchanged (8309) and [LuckyRoll]Played unset. One more Enter charges 100 gil and sets it.",
    "identity": "november",
    "bead": "kuluu-next-f6s0.27.13.1",
    "reason_class": "needs-fix"
@@ -1870,22 +1870,22 @@
   {
    "family": "npc",
    "scenario": "Chocobo raising: hatch intro and report",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.7.6",
-   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-hatch-intro-and-report (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded)",
+   "evidence": "docs/chocobo-raising-recheck-implement-b978-w36-20261223.json; artifacts/implement-b978-w36/hatch-fade-flash-ref-top-kuluu-bottom.jpg, artifacts/implement-b978-w36/intro-ref-kuluu.jpg",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu shows a different intro line and the 11189 menu, then stalls in event 823; the reference fades to black and moves to the chick stage."
+   "reason": "Paired 2026-12-23: same intro line, report menu, fade, egg, white fade, chick and report pages; no stall. Name and sex slots are their own row."
   },
   {
    "family": "npc",
    "scenario": "Chocobo raising: egg and chick scene model",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.7.7",
-   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-egg-chick-scene-model (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded)",
+   "evidence": "docs/chocobo-raising-recheck-implement-b978-w36-20261223.json; artifacts/implement-b978-w36/egg-report-ref-kuluu.jpg, artifacts/implement-b978-w36/chick-ref-kuluu.jpg",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu frames an adult chocobo at leg height instead of the egg or chick."
+   "reason": "Paired 2026-12-23: egg and chick models with the same placement and camera framing; no adult chocobo close-up."
   },
   {
    "family": "npc",
@@ -3220,12 +3220,12 @@
   {
    "family": "npc",
    "scenario": "Chocobo raising: multi-stage catch-up report menu (created minus 30 days)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.7.14",
-   "evidence": "docs/chocobo-raising-retrial-paired-20261207-survey-131d-w331.json (survey-131d-w331, local slot 2, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 27c2a69e, main aad614543, baseline menu profile) section report_menu_catchup",
+   "evidence": "docs/chocobo-raising-recheck-implement-b978-w36-20261223.json; artifacts/implement-b978-w36/catchup-day7-menu-ref-kuluu.jpg",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "After a 30-day catch-up the reference shows the Hear the report menu and loops the report scenes per stage; Kuluu goes straight to the trainer menu with no report menu."
+   "reason": "Paired 2026-12-23: Hear the report menu repeats per stage over black on both clients, with the same cursor memory; checked through Day 7."
   },
   {
    "family": "npc",
@@ -3324,12 +3324,10 @@
   {
    "family": "npc",
    "scenario": "Chocobo raising: report scene straw bed, stable backdrop and camera (event 823)",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.27.7.15",
-   "evidence": "docs/chocobo-report-clock-hold-survey-131d-w453-20261208.json (survey-131d-w453, local slot 3 on MacBookPro.lan, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 849d5a90 built 2026-12-08 12:25 from main at or before 21a3a6a2a, baseline menu profile) legs H1 and H2; golden docs/trial-goldens/chocobo-report-clock-hold-h2-w453.json; frames build/survey-131d-w453/shots h1-f, h2-f2, h2-menu",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows the egg or chick on a straw bed inside a dim stable; Kuluu draws the same models with no straw bed, nearly black surroundings and a lower, closer camera."
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.7.16",
+   "evidence": "artifacts/implement-b978-w46/event823-report-ref-kuluu.jpg (paired 2026-12-23, local slot, reference pin 4cb22de1 baseline 15 FPS stills, Kuluu at b05e9935f): straw bed, egg, chick, stable backdrop and camera agree; straw crop mean RGB ref 22,18,13 Kuluu 22,19,13",
+   "identity": "november"
   },
   {
    "family": "npc",

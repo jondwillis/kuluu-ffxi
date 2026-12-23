@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use bevy::prelude::*;
 use kuluu_render::hud::conquest_map::{
     ConquestHelp, ConquestPresentationReady, CONQUEST_PAGE, ROOT_HELP,
@@ -7,7 +9,8 @@ use kuluu_render::hud::menu_navigation::{
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
-use kuluu_render::hud::region_maps::{RegionMap, RegionMapsPresentationReady};
+use kuluu_render::hud::region_maps::{RegionInfoRequested, RegionMap, RegionMapsPresentationReady};
+use kuluu_render::input_mode::{InputMode, MenuKind};
 use kuluu_render::snapshot::SceneState;
 use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::Stage;
@@ -141,10 +144,20 @@ fn map_page(title: &str, help: String) -> MenuPageContent {
     }
 }
 
+/// The reference skips a map open's request while the last answer is this
+/// young (measured 2026-12-23: a reopen at 30 s sent nothing, one at 135 s sent).
+const ANSWER_HOLD: Duration = Duration::from_secs(120);
+
 #[derive(Resource, Default)]
 struct ConquestRequestState {
     context: Option<(u32, u64)>,
     pending: bool,
+    /// The receipt of the data last seen, and when it arrived.
+    answered: Option<(u64, Duration)>,
+    /// The Region Info map page on top of the menu.
+    open: Option<MenuPageId>,
+    /// A map open whose request has not gone out yet.
+    open_requested: bool,
 }
 
 /// Owns Conquest requests while the Region Info feature is selected.
@@ -153,6 +166,7 @@ pub struct ConquestProviderPlugin;
 impl Plugin for ConquestProviderPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ConquestRequestState>()
+            .add_message::<RegionInfoRequested>()
             .add_systems(Update, request_conquest.run_if(in_state(AppPhase::InGame)))
             .add_systems(OnExit(AppPhase::InGame), clear_request);
     }
@@ -162,9 +176,27 @@ fn clear_request(mut state: ResMut<ConquestRequestState>) {
     *state = ConquestRequestState::default();
 }
 
+fn open_map_page(mode: &InputMode) -> Option<MenuPageId> {
+    let InputMode::Menu(stack) = mode else {
+        return None;
+    };
+    match stack.current()?.kind {
+        MenuKind::Provided {
+            route: MenuRoute::RegionInfo,
+            page,
+        } => (page == CONQUEST_PAGE || RegionMap::from_page(page).is_some()).then_some(page),
+        _ => None,
+    }
+}
+
+/// Requests Region Info (c2s 0x05A) once per zone and again when a map opens on
+/// an answer older than [`ANSWER_HOLD`].
 fn request_conquest(
     scene: Res<SceneState>,
     command: Res<CommandTx>,
+    mode: Option<Res<InputMode>>,
+    time: Res<Time<Real>>,
+    mut requested: MessageWriter<RegionInfoRequested>,
     mut state: ResMut<ConquestRequestState>,
 ) {
     let snapshot = &scene.snapshot;
@@ -181,12 +213,29 @@ fn request_conquest(
         state.context = Some(context);
         state.pending = false;
     }
-    if snapshot.conquest_world.is_some() && snapshot.conquest_points.is_some() {
-        state.pending = false;
-        return;
+    let receipt = snapshot.conquest_world.as_ref().map(|world| world.receipt);
+    if let Some(receipt) = receipt {
+        if state.answered.is_none_or(|(seen, _)| seen != receipt) {
+            state.answered = Some((receipt, time.elapsed()));
+            state.pending = false;
+        }
     }
-    if !state.pending && command.0.try_send(AgentCommand::RequestConquest).is_ok() {
+    let open = mode.as_deref().and_then(open_map_page);
+    if open != state.open {
+        state.open = open;
+        let fresh = state
+            .answered
+            .is_some_and(|(_, at)| time.elapsed().saturating_sub(at) <= ANSWER_HOLD);
+        state.open_requested = open.is_some() && !fresh;
+    }
+    let missing = snapshot.conquest_world.is_none() || snapshot.conquest_points.is_none();
+    if (missing || state.open_requested)
+        && !state.pending
+        && command.0.try_send(AgentCommand::RequestConquest).is_ok()
+    {
         state.pending = true;
+        state.open_requested = false;
+        requested.write(RegionInfoRequested);
     }
 }
 
@@ -400,6 +449,8 @@ mod tests {
         world.insert_resource(scene);
         world.insert_resource(CommandTx(tx));
         world.init_resource::<ConquestRequestState>();
+        world.init_resource::<Time<Real>>();
+        world.init_resource::<Messages<RegionInfoRequested>>();
         world.run_system_once(request_conquest).unwrap();
         assert!(!world.resource::<ConquestRequestState>().pending);
         rx.try_recv().unwrap();
@@ -419,6 +470,8 @@ mod tests {
         world.insert_resource(scene);
         world.insert_resource(CommandTx(tx));
         world.init_resource::<ConquestRequestState>();
+        world.init_resource::<Time<Real>>();
+        world.init_resource::<Messages<RegionInfoRequested>>();
 
         world.run_system_once(request_conquest).unwrap();
         world.run_system_once(request_conquest).unwrap();
@@ -426,6 +479,7 @@ mod tests {
         assert!(rx.try_recv().is_err());
 
         world.resource_mut::<SceneState>().snapshot.conquest_world = Some(ConquestWorld {
+            besieged: None,
             ranks: [1, 1, 1],
             controls: [ConquestControl::Neutral; 19],
             influence: [0; 19],
@@ -444,5 +498,76 @@ mod tests {
         snapshot.conquest_points = None;
         world.run_system_once(request_conquest).unwrap();
         assert!(matches!(rx.try_recv(), Ok(AgentCommand::RequestConquest)));
+    }
+
+    fn received(receipt: u64) -> (ConquestWorld, ConquestPoints) {
+        let world = ConquestWorld {
+            besieged: None,
+            ranks: [1, 1, 1],
+            controls: [ConquestControl::Neutral; 19],
+            influence: [0; 19],
+            tally_days: 146,
+            receipt,
+        };
+        (world, ConquestPoints { value: 0, receipt })
+    }
+
+    fn open(world: &mut World, page: Option<MenuPageId>) {
+        let mode = match page {
+            None => InputMode::World,
+            Some(page) => {
+                let mut stack = kuluu_render::input_mode::MenuStack::root();
+                stack.push(MenuKind::Provided {
+                    route: MenuRoute::RegionInfo,
+                    page,
+                });
+                InputMode::Menu(stack)
+            }
+        };
+        world.insert_resource(mode);
+        world.run_system_once(request_conquest).unwrap();
+    }
+
+    #[test]
+    fn each_map_open_requests_again_once_the_answer_is_old() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        let mut world = World::new();
+        let mut scene = SceneState::default();
+        scene.snapshot.stage = Stage::InZone;
+        scene.snapshot.self_char_id = Some(7);
+        scene.snapshot.zone_id = Some(232);
+        let (data, points) = received(1);
+        scene.snapshot.conquest_world = Some(data);
+        scene.snapshot.conquest_points = Some(points);
+        world.insert_resource(scene);
+        world.insert_resource(CommandTx(tx));
+        world.init_resource::<ConquestRequestState>();
+        world.init_resource::<Time<Real>>();
+        world.init_resource::<Messages<RegionInfoRequested>>();
+        let mut sent = move || std::iter::from_fn(|| rx.try_recv().ok()).count();
+        let mut receipt = 1;
+
+        for page in std::iter::once(CONQUEST_PAGE).chain(RegionMap::ALL.map(RegionMap::page)) {
+            open(&mut world, Some(page));
+            assert_eq!(sent(), 0, "a young answer holds the request");
+            open(&mut world, None);
+            world
+                .resource_mut::<Time<Real>>()
+                .advance_by(ANSWER_HOLD + Duration::from_secs(1));
+            open(&mut world, Some(page));
+            assert_eq!(sent(), 1, "an old answer is asked for again");
+            open(&mut world, Some(page));
+            assert_eq!(sent(), 0, "a map that stays open asks once");
+            open(&mut world, None);
+            open(&mut world, Some(page));
+            assert_eq!(sent(), 0, "a reopen waits for the pending answer");
+            receipt += 1;
+            let (data, points) = received(receipt);
+            let mut scene = world.resource_mut::<SceneState>();
+            scene.snapshot.conquest_world = Some(data);
+            scene.snapshot.conquest_points = Some(points);
+            open(&mut world, None);
+        }
+        assert_eq!(world.resource::<Messages<RegionInfoRequested>>().len(), 4);
     }
 }

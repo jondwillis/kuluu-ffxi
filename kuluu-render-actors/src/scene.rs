@@ -5,7 +5,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::light::FogVolume;
 use bevy::picking::Pickable;
 use bevy::prelude::*;
-use kuluu_snapshot::{EntityKind, EntityLook};
+use kuluu_snapshot::EntityKind;
 
 use kuluu_render_core::components::{
     CurrRenderPos, IsSelf, LookComp, MorphIn, PrevRenderPos, WorldEntity,
@@ -171,6 +171,7 @@ pub fn box_corners(a: Vec3, b: Vec3) -> [Vec3; 8] {
     })
 }
 
+/// The wire roots carry these, and no mesh on the root draws them (kuluu-next-ewrp).
 #[derive(Resource)]
 pub struct EntityMaterials {
     pub pc: Handle<StandardMaterial>,
@@ -195,13 +196,9 @@ pub struct EntityMaterials {
 #[derive(Component)]
 pub struct Aggroing;
 
+/// Present once [`setup_world`] has set up the scene that entities spawn into.
 #[derive(Resource)]
-pub struct EntityMesh {
-    pub default: Handle<Mesh>,
-    pub pc: Handle<Mesh>,
-    pub mob: Handle<Mesh>,
-    pub pet: Handle<Mesh>,
-}
+pub struct EntityMesh;
 
 pub fn should_clear_target(id: Option<u32>, entities: &[kuluu_snapshot::Entity]) -> bool {
     let Some(id) = id else {
@@ -382,20 +379,7 @@ pub fn setup_world(
         },
     });
 
-    let orb_mesh = |radius: f32, center_y: f32, m: &mut Assets<Mesh>| {
-        m.add(
-            Sphere::new(radius)
-                .mesh()
-                .build()
-                .translated_by(Vec3::Y * center_y),
-        )
-    };
-    commands.insert_resource(EntityMesh {
-        default: orb_mesh(0.28, 1.05, &mut meshes),
-        pc: orb_mesh(0.28, 1.05, &mut meshes),
-        mob: orb_mesh(0.36, 0.85, &mut meshes),
-        pet: orb_mesh(0.22, 0.62, &mut meshes),
-    });
+    commands.insert_resource(EntityMesh);
 
     commands.insert_resource(HitboxAssets::new(&mut meshes, &mut materials));
 
@@ -494,7 +478,6 @@ impl ZoneFloorGate<'_> {
 pub fn sync_entities_system(
     state: Res<SceneState>,
     table: Res<EntityTable>,
-    mesh: Res<EntityMesh>,
     mats: Res<EntityMaterials>,
     mut tracked: ResMut<TrackedEntities>,
     mut prediction: ResMut<crate::combat_stance::EntityPrediction>,
@@ -616,10 +599,9 @@ pub fn sync_entities_system(
                 if !floor_ready {
                     continue;
                 }
-                // An entity without the orb keeps its Visibility node and stays
-                // mouse-pickable through the transparent EntityHitbox child
-                // spawned in picking.rs.
-                let suppress_orb = !spawns_placeholder_orb(wire);
+                // The wire root has no mesh: an entity whose model is not shown draws
+                // nothing, and its transparent EntityHitbox child (picking.rs) keeps it
+                // mouse-pickable.
                 let spawn_vis = if !is_self && hidden {
                     Visibility::Hidden
                 } else {
@@ -640,9 +622,7 @@ pub fn sync_entities_system(
                     },
                     spawn_vis,
                 ));
-                if !suppress_orb {
-                    spawn.insert((Mesh3d(pick_mesh(&mesh, wire.kind)), MeshMaterial3d(mat)));
-                }
+                spawn.insert(MeshMaterial3d(mat));
                 if is_self {
                     spawn.insert(IsSelf);
                 }
@@ -984,35 +964,6 @@ pub fn sync_aggro_system(
     }
 }
 
-/// Whether a new entity starts with the placeholder orb, which stands in until
-/// its model loads.
-///
-/// Doors and transports have no client model; their visual is the zone or MMB
-/// geometry, so an orb would float over them (kuluu-nf56). An NPC without a
-/// look never requests a model, so its orb would stay for good. The Mog House
-/// exit door that the session synthesizes is one: it drew a yellow sphere by
-/// the door in the first-talk event's shots, where the reference draws nothing.
-/// A dynamic entity requests no model until its real spawn.
-fn spawns_placeholder_orb(wire: &kuluu_snapshot::Entity) -> bool {
-    if wire.is_unspawned_dynamic() {
-        return false;
-    }
-    match wire.look {
-        Some(EntityLook::Door { .. } | EntityLook::Transport { .. }) => false,
-        None => wire.kind != EntityKind::Npc,
-        Some(_) => true,
-    }
-}
-
-fn pick_mesh(m: &EntityMesh, kind: EntityKind) -> Handle<Mesh> {
-    match kind {
-        EntityKind::Pc => m.pc.clone(),
-        EntityKind::Mob => m.mob.clone(),
-        EntityKind::Pet => m.pet.clone(),
-        EntityKind::Npc | EntityKind::Other => m.default.clone(),
-    }
-}
-
 fn pick_material(m: &EntityMaterials, kind: EntityKind, is_self: bool) -> Handle<StandardMaterial> {
     if is_self {
         return m.self_pc.clone();
@@ -1339,6 +1290,7 @@ pub fn process_entity_look_changes(q_changed: Query<(&WorldEntity, &LookComp), C
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_snapshot::EntityLook;
     use kuluu_snapshot::Vec3 as WireVec3;
 
     #[test]
@@ -1481,12 +1433,7 @@ mod tests {
             .init_resource::<crate::combat_stance::EntityPrediction>()
             .init_resource::<crate::combat_stance::EntityMotion>()
             .init_resource::<crate::combat_stance::AnimationBlends>()
-            .insert_resource(EntityMesh {
-                default: Handle::default(),
-                pc: Handle::default(),
-                mob: Handle::default(),
-                pet: Handle::default(),
-            })
+            .insert_resource(EntityMesh)
             .insert_resource(dummy_materials())
             .add_systems(Update, sync_entities_system);
         #[cfg(not(target_arch = "wasm32"))]
@@ -1535,12 +1482,7 @@ mod tests {
             .init_resource::<crate::combat_stance::EntityPrediction>()
             .init_resource::<crate::combat_stance::EntityMotion>()
             .init_resource::<crate::combat_stance::AnimationBlends>()
-            .insert_resource(EntityMesh {
-                default: Handle::default(),
-                pc: Handle::default(),
-                mob: Handle::default(),
-                pet: Handle::default(),
-            })
+            .insert_resource(EntityMesh)
             .insert_resource(dummy_materials())
             .add_systems(Update, sync_entities_system);
         #[cfg(not(target_arch = "wasm32"))]
@@ -1578,23 +1520,37 @@ mod tests {
             .contains_key(&17));
     }
 
+    /// An entity whose model has not attached, whether a player, an NPC or a mob, hidden or not,
+    /// has no mesh on its wire root, so nothing stands in for the model.
     #[test]
-    fn an_npc_without_a_look_spawns_no_placeholder_orb() {
-        let mut door = entity_with_hp(0xFFFF_FF01, None);
-        door.kind = EntityKind::Npc;
-        door.look = None;
-        assert!(
-            !spawns_placeholder_orb(&door),
-            "the synthesized Mog House door"
-        );
-
-        let mut npc = door.clone();
-        npc.look = Some(EntityLook::Standard { modelid: 82 });
-        assert!(spawns_placeholder_orb(&npc), "an NPC model still loading");
-
-        let mut mob = entity_with_hp(17, Some(100));
-        mob.look = None;
-        assert!(spawns_placeholder_orb(&mob));
+    fn an_entity_without_a_model_draws_no_stand_in() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<EntityTable>()
+            .init_resource::<TrackedEntities>()
+            .init_resource::<crate::combat_stance::EntityPrediction>()
+            .init_resource::<crate::combat_stance::EntityMotion>()
+            .init_resource::<crate::combat_stance::AnimationBlends>()
+            .insert_resource(EntityMesh)
+            .insert_resource(dummy_materials())
+            .add_systems(Update, sync_entities_system);
+        #[cfg(not(target_arch = "wasm32"))]
+        app.init_resource::<kuluu_render_gfx::dat_mzb::LastAutoLoadedZone>()
+            .init_resource::<kuluu_render_gfx::dat_mzb::LoadMzbInFlight>();
+        let mut npc = pc_entity(18, false);
+        npc.kind = EntityKind::Npc;
+        let mut mob = entity_with_hp(19, Some(100));
+        mob.status = kuluu_snapshot::status_type::INVISIBLE;
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.entities = vec![pc_entity(17, false), npc, mob];
+            scene.dirty = true;
+        }
+        app.update();
+        for id in [17, 18, 19] {
+            let root = app.world().resource::<TrackedEntities>().by_id[&id];
+            assert!(app.world().get::<Mesh3d>(root).is_none(), "entity {id}");
+        }
     }
 
     #[test]

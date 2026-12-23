@@ -119,6 +119,7 @@ fn spawn_list_window(mut commands: Commands) {
             kuluu_render_core::components::InGameEntity,
             ListWindow,
             HudPlace::at(HudRegion::LeftStack),
+            crate::hud::item_screen::CoversCompassClock,
             GlobalZIndex(style::WINDOW_Z),
             node,
             background,

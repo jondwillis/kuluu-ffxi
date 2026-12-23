@@ -67,6 +67,8 @@ const VIEW_CMD_REGISTER_CHAR: u32 = 0x21;
 
 const VIEW_CMD_NAME_CHECK: u32 = 0x22;
 
+const VIEW_CMD_RENAME: u32 = 0x28;
+
 // docs/lobby-provider.md: the world list request and its reply.
 const VIEW_CMD_WORLD_LIST: u32 = 0x24;
 const VIEW_RESP_WORLD_LIST: u32 = 0x23;
@@ -153,6 +155,10 @@ pub struct CharSlot {
     /// Main job id, 1 for Warrior; 0 when the lobby sends none.
     pub main_job: u8,
     pub main_job_level: u8,
+    /// The lobby asks for a new name before this character can log in.
+    pub rename_required: bool,
+    /// The character can use the race change service.
+    pub race_change: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -371,6 +377,18 @@ pub enum CharCreateOutcome {
     },
 }
 
+/// What a rename on a live lobby handle produced.
+pub enum RenameOutcome {
+    /// The server renamed the character and the handle holds the refreshed
+    /// roster.
+    Renamed(LobbyHandle),
+    /// The server refused the name. The handle stays open.
+    Refused {
+        handle: LobbyHandle,
+        refusal: LobbyRefusal,
+    },
+}
+
 /// The populated characters among chr_info2 slots, the slot count, and the
 /// content ID of the first unused slot. An unused content ID arrives as a slot
 /// with char id 0 or a blank name.
@@ -538,6 +556,54 @@ impl LobbyHandle {
                 CharCreateOutcome::Created(handle.register_character(auth, spec).await?)
             }
         })
+    }
+
+    /// Sends the 0x28 rename of a rename-required character and refreshes the
+    /// roster.
+    pub async fn rename_character(
+        mut self,
+        auth: &AuthSession,
+        char_id: u32,
+        new_name: &str,
+    ) -> Result<RenameOutcome> {
+        let request = build_view_rename(char_id, 0, new_name, &mut self.wire);
+        self.view.write_all(&request).await?;
+        self.view.flush().await?;
+        tracing::debug!(char_id, new_name, "lobby handle: 0x28 rename sent");
+        if let Err(err) = read_create_reply(&mut self.view, "rename character").await {
+            let Some(refusal) = LobbyRefusal::of(&err) else {
+                return Err(err.context("0x28 rename response"));
+            };
+            tracing::info!(
+                code = refusal.code,
+                new_name,
+                "lobby handle: rename refused"
+            );
+            // LSB steps its key counter on an error reply to 0x28
+            // (view_session.cpp stepsKeyOnError).
+            self.wire.on_key_advancing_reply();
+            return Ok(RenameOutcome::Refused {
+                handle: self,
+                refusal,
+            });
+        }
+        self.wire.on_key_advancing_reply();
+
+        let req_a1 = build_data_a1(auth.account_id, 0, &self.wire.data_identifier());
+        self.data.write_all(&req_a1).await?;
+        self.data.flush().await?;
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        let (_, caps) = read_data_charlist(&mut self.data)
+            .await
+            .context("reading 0xA1 char-list refresh after rename")?;
+        self.server_caps = caps;
+        let slots = parse_view_chr_info2(&mut self.view)
+            .await
+            .context("reading chr_info2 refresh after rename")?;
+        self.wire.on_key_advancing_reply();
+        (self.chars, self.content_ids, self.create_content_id) = roster(slots);
+        tracing::info!(char_id, new_name, "lobby handle: character renamed");
+        Ok(RenameOutcome::Renamed(self))
     }
 
     pub async fn delete_character(mut self, auth: &AuthSession, char_id: u32) -> Result<Self> {
@@ -1043,6 +1109,31 @@ pub fn build_delete_char(content_id: u32, world_id: u32, wire: &mut LobbyWire) -
     buf
 }
 
+// research/XiPackets/lobby/C2S_0x0028_RequestRenameChr.md
+const RENAME_PACKET_SIZE: u32 = 0x44;
+const RENAME_CONTENT_ID_OFFSET: usize = 0x1C;
+const RENAME_WORLD_ID_OFFSET: usize = 0x20;
+const RENAME_NAME_OFFSET: usize = 0x24;
+const RENAME_PASSWD_OFFSET: usize = 0x34;
+
+fn build_view_rename(content_id: u32, world_id: u32, name: &str, wire: &mut LobbyWire) -> Vec<u8> {
+    let mut buf = vec![0u8; RENAME_PACKET_SIZE as usize];
+    buf[0..4].copy_from_slice(&RENAME_PACKET_SIZE.to_le_bytes());
+    buf[4..8].copy_from_slice(&IXFF_TERMINATOR.to_le_bytes());
+    buf[8..12].copy_from_slice(&VIEW_CMD_RENAME.to_le_bytes());
+    buf[RENAME_CONTENT_ID_OFFSET..RENAME_CONTENT_ID_OFFSET + 4]
+        .copy_from_slice(&content_id.to_le_bytes());
+    buf[RENAME_WORLD_ID_OFFSET..RENAME_WORLD_ID_OFFSET + 4]
+        .copy_from_slice(&world_id.to_le_bytes());
+    let n = name.len().min(NAME_CHECK_TEXT_MAX);
+    buf[RENAME_NAME_OFFSET..RENAME_NAME_OFFSET + n].copy_from_slice(&name.as_bytes()[..n]);
+    if let Some(passwd) = wire.next_passwd() {
+        buf[RENAME_PASSWD_OFFSET..RENAME_PASSWD_OFFSET + PASSWD_LEN].copy_from_slice(&passwd);
+    }
+    wire.seal(&mut buf);
+    buf
+}
+
 #[derive(Debug, Clone)]
 pub struct CharCreateSpec {
     pub name: String,
@@ -1397,6 +1488,10 @@ const CHR_INFO2_COUNT_OFFSET: usize = 24;
 const CHR_INFO2_SLOTS_OFFSET: usize = 28;
 const CHR_INFO2_SLOT_SIZE: usize = 140;
 const CHR_INFO2_SLOT_NAME_OFFSET: usize = 12;
+/// Roster flag bits (docs/lobby-provider.md "Roster entry").
+const CHR_INFO2_SLOT_FLAGS_OFFSET: usize = 10;
+const SLOT_FLAG_RENAME: u8 = 0x01;
+const SLOT_FLAG_RACE_CHANGE: u8 = 0x02;
 const CHR_INFO2_SLOT_NAME_LEN: usize = 16;
 /// The world name follows the character name, in a field of the same length.
 const CHR_INFO2_SLOT_WORLD_NAME_OFFSET: usize =
@@ -1525,6 +1620,8 @@ fn decode_chr_info2_slot(record: &[u8], roster_index: usize) -> CharSlot {
         zone_id: u16::from(zone_no) | (u16::from(zone_no2 & ZONE_NO2_HIGH_BIT) << 8),
         main_job: record[tc + CHR_INFO2_MAKE_MAIN_JOB_OFFSET],
         main_job_level: record[tc + CHR_INFO2_MAKE_MAIN_JOB_LEVEL_OFFSET],
+        rename_required: record[CHR_INFO2_SLOT_FLAGS_OFFSET] & SLOT_FLAG_RENAME != 0,
+        race_change: record[CHR_INFO2_SLOT_FLAGS_OFFSET] & SLOT_FLAG_RACE_CHANGE != 0,
     }
 }
 
@@ -1731,6 +1828,8 @@ mod tests {
             zone_id: 0,
             main_job: 0,
             main_job_level: 0,
+            rename_required: false,
+            race_change: false,
         }
     }
 
@@ -1763,6 +1862,9 @@ mod tests {
         for (i, s) in slots.iter().enumerate() {
             let off = CHR_INFO2_SLOTS_OFFSET + i * CHR_INFO2_SLOT_SIZE;
             body[off..off + 4].copy_from_slice(&s.char_id.to_le_bytes());
+            body[off + CHR_INFO2_SLOT_FLAGS_OFFSET] = (u8::from(s.rename_required)
+                * SLOT_FLAG_RENAME)
+                | (u8::from(s.race_change) * SLOT_FLAG_RACE_CHANGE);
             let name = s.name.as_bytes();
             let n = name.len().min(CHR_INFO2_SLOT_NAME_LEN - 1);
             let name_off = off + CHR_INFO2_SLOT_NAME_OFFSET;
@@ -1795,6 +1897,107 @@ mod tests {
         assert_eq!(got.world_name, ROSTER_WORLD);
         assert_eq!((got.main_job, got.main_job_level), (3, 99));
         assert_eq!(got.zone_id, 289);
+    }
+
+    #[test]
+    fn a_slot_reads_its_rename_and_race_change_flags() {
+        for (rename, race_change) in [(false, false), (true, false), (false, true), (true, true)] {
+            let mut want = slot(9, "Shadecheck");
+            want.rename_required = rename;
+            want.race_change = race_change;
+            let packet = chr_info2_packet(std::slice::from_ref(&want));
+            let body = &packet[4..];
+            let got = decode_chr_info2_slot(
+                &body[CHR_INFO2_SLOTS_OFFSET..CHR_INFO2_SLOTS_OFFSET + CHR_INFO2_SLOT_SIZE],
+                0,
+            );
+            assert_eq!(
+                (got.rename_required, got.race_change),
+                (rename, race_change)
+            );
+        }
+    }
+
+    #[test]
+    fn the_rename_request_puts_the_id_at_28_and_the_name_at_36() {
+        let mut wire = lsb_wire(SESSION_HASH);
+        let packet = build_view_rename(ROSTER_CHAR_ID, 0, "Newname", &mut wire);
+        assert_eq!(packet.len(), 0x44);
+        assert_eq!(packet[0..4], 0x44u32.to_le_bytes());
+        assert_eq!(packet[8..12], 0x28u32.to_le_bytes());
+        assert_eq!(packet[28..32], ROSTER_CHAR_ID.to_le_bytes());
+        assert_eq!(&packet[36..44], b"Newname\0");
+        assert_eq!(packet[HEADER_IDENTIFIER_OFFSET..][..16], SESSION_HASH);
+    }
+
+    #[tokio::test]
+    async fn a_refused_rename_keeps_the_handle_and_a_good_one_refreshes_the_roster() {
+        let view = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let data = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let view_port = view.local_addr().unwrap().port();
+        let data_port = data.local_addr().unwrap().port();
+        let mut flagged = slot(ROSTER_CHAR_ID, ROSTER_CHAR_NAME);
+        flagged.rename_required = true;
+        let roster = vec![flagged];
+        let server = tokio::spawn(async move {
+            let (mut view, _) = view.accept().await.unwrap();
+            let (mut data, _) = data.accept().await.unwrap();
+            let mut login = [0u8; LOBBY_LOGIN_PACKET_SIZE];
+            view.read_exact(&mut login).await.unwrap();
+            view.write_all(&key_packet(FAKE_EXCODE_SERVER))
+                .await
+                .unwrap();
+            let mut req_charlist = [0u8; IXFF_HEADER_SIZE];
+            data.read_exact(&mut req_charlist).await.unwrap();
+            data.write_all(&charlist_packet(1)).await.unwrap();
+            view.write_all(&chr_info2_packet(&roster)).await.unwrap();
+
+            let mut rename = [0u8; RENAME_PACKET_SIZE as usize];
+            view.read_exact(&mut rename).await.unwrap();
+            view.write_all(&view_error_packet(lobby_error::CHARACTER_NAME_UNAVAILABLE))
+                .await
+                .unwrap();
+            view.read_exact(&mut rename).await.unwrap();
+            view.write_all(&view_ok_packet()).await.unwrap();
+            data.read_exact(&mut req_charlist).await.unwrap();
+            data.write_all(&charlist_packet(1)).await.unwrap();
+            view.write_all(&chr_info2_packet(&[slot(ROSTER_CHAR_ID, "Newname")]))
+                .await
+                .unwrap();
+        });
+        let auth = AuthSession {
+            account_id: 42,
+            session_hash: SESSION_HASH,
+            auth_code: LobbyAuthCode::NONE,
+        };
+        let handle = LobbyClient::new("127.0.0.1", data_port, view_port)
+            .open(&auth)
+            .await
+            .unwrap();
+        assert!(handle.chars()[0].rename_required);
+        let handle = match handle
+            .rename_character(&auth, ROSTER_CHAR_ID, "Taken")
+            .await
+            .unwrap()
+        {
+            RenameOutcome::Refused { handle, refusal } => {
+                assert_eq!(refusal.code, lobby_error::CHARACTER_NAME_UNAVAILABLE);
+                handle
+            }
+            RenameOutcome::Renamed(_) => panic!("the taken name must be refused"),
+        };
+        match handle
+            .rename_character(&auth, ROSTER_CHAR_ID, "Newname")
+            .await
+            .unwrap()
+        {
+            RenameOutcome::Renamed(handle) => {
+                assert_eq!(handle.chars()[0].name, "Newname");
+                assert!(!handle.chars()[0].rename_required);
+            }
+            RenameOutcome::Refused { .. } => panic!("the second name must be accepted"),
+        }
+        server.await.unwrap();
     }
 
     fn charlist_packet(count: u8) -> Vec<u8> {

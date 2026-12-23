@@ -546,6 +546,9 @@ pub mod error_message {
     /// `/quarry` outside Conflict, with no request sent
     /// (docs/slash-command-november-retrial-observations.json).
     pub const ONLY_IN_CONFLICT: u16 = 167;
+    /// "Unable to execute that command. Your inventory is full." The reference
+    /// printed it for a crystal Use with a full bag (kuluu-next-dd51).
+    pub const INVENTORY_FULL: u16 = 140;
 }
 
 /// Entries of [`MessageResource::Notices`] that name the cause of a command

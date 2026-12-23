@@ -1621,11 +1621,10 @@
   {
    "family": "content",
    "scenario": "Besieged Region Info with synthetic 0x05E: Imperial Standing box value",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.16",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-20261203.json member A1 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows Imperial Standing 123456 in the box; Kuluu draws the box with no value.",
+   "evidence": "artifacts/implement-b978-w47/imperial-standing-kuluu.png (commit 54969fdbc) vs artifacts/evidence-c7d2-g7j8/besiegemap.png",
+   "reason": "Within tolerance 2026-12-23: the box shows label and value at the lower right (0 as the stored reference frame; a staged server value 4321 shows). The reference half is stock data, not a staged value; the messages for unavailable data are not rows.",
    "identity": "november"
   },
   {

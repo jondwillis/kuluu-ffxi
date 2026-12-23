@@ -202,12 +202,7 @@ mod tests {
             .init_resource::<AnimationBlends>()
             .init_resource::<CutsceneActorState>()
             .insert_resource(MotionProbe::init())
-            .insert_resource(EntityMesh {
-                default: Handle::default(),
-                pc: Handle::default(),
-                mob: Handle::default(),
-                pet: Handle::default(),
-            })
+            .insert_resource(EntityMesh)
             .insert_resource(EntityMaterials {
                 pc: Handle::default(),
                 self_pc: Handle::default(),

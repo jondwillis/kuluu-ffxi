@@ -899,12 +899,7 @@ fn s8_info_chunk_scale_and_movement_reach_the_live_actor() {
     ));
     app.add_message::<LoadActorRequest>();
     app.add_message::<kuluu_render::ffxi_actor_render::ActorLookPublished>();
-    app.insert_resource(EntityMesh {
-        default: bevy::asset::Handle::default(),
-        pc: bevy::asset::Handle::default(),
-        mob: bevy::asset::Handle::default(),
-        pet: bevy::asset::Handle::default(),
-    });
+    app.insert_resource(EntityMesh);
     app.add_systems(
         Update,
         (kick_load_actor_tasks, poll_load_actor_tasks).chain(),

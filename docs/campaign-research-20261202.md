@@ -56,6 +56,9 @@ Static research only. No client ran and no lease was taken. Nothing here is a pa
   On map open, the dispatch at `0x101e9398` opens one points window and sets a title from message category 13.
   For Campaign it opens `allied` (`0x101e93ec`) with title entry 0x8F.
 - `0x101e95d0` zeroes the request time stamp `0x10664744`, then calls `0x101e9600`. So each map open sends a request.
+  Observed 2026-12-23 (reference packet tap, `/besiegemap`, `/campaignmap`, `/colonizationmap`): this is not what a slash open does.
+  Zone-in sends 0x05A by itself. A map open sends one only when the last answer is old: none at under 30 s, one at 135 s.
+  F1's 120-unit throttle fits these times.
 - `0x101e9600` calls `0x10098010` with three callbacks: 0x05E `0x101e96c0`, Campaign `0x101e97d0`, Colonization `0x101e9830`.
 - `0x10098010` sends c2s 0x05A (4 bytes, no body) only when no 0x05E answer is pending (`[0x10489044]` = 0).
   It stores the Campaign callback in state `+0x3c200` and its context `+0x3c204` = 0. Nothing in the build clears `+0x3c200`.

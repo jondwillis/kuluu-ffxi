@@ -1777,12 +1777,11 @@
   {
    "family": "world-render",
    "scenario": "Cloud canopy UV flow rate and direction at a matched sky view (Selbina, 40 s phase correlation)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.8.6",
-   "evidence": "Paired 2026-12-02 (survey-f8a8-w58), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), Selbina, reference pin 4cb22de baseline (xi-ref-vpad, port 54310, FFXI_FX_* 0), Kuluu target/debug/kuluu (key-drive 54610), game 30261102_0; docs/client-local-paired-observations-w58-20261202.json",
-   "reason": "Both clouds drift rightward. The reference shifts 12 px at 2 s and 24 px at 4 s; Kuluu 6 px and 8 px, so the reference sky moves about 2 to 3 times faster. Layer identity and time base untraced.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w41/cloud-drift-20261223/selbina (corr.py, 36 s, 19 frames per side); ref 4cb22de1 baseline, Kuluu build of 6daadd3fb (cloud code as merged), shared xi-trial, Surveyfivr/Surveyfivn",
+   "reason": "implement-b978-w41 2026-12-23: identical view, sky crop x420-880 y30-190 of 1280x720. Reference drift 11.5-12.6 px/s rightward, Kuluu 11.5-13.4; ratio 1.0 to 1.06, same direction.",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -2067,12 +2066,11 @@
   {
    "family": "world-render",
    "scenario": "La Theine cloud canopy UV drift rate at a matched sky view (G11, 2 fps)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.8.6",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g11-cloud-uv; repeated at 30 fps in docs/lock-bundle-8nbt-paired-observations-w39-20261204.json g11-cloud-uv-30fps (raw speed ratio 0.57 suny and 0.54 clod, about 0.39 and 0.37 at matched focal); artifacts/survey-f8a8-w90/ and artifacts/survey-8nbt-w39/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (w90) and 59512f93 (w39) --graphics-profile saved",
+   "evidence": "artifacts/implement-b978-w41/cloud-drift-20261223/latheine (corr.py, 36 s, 19 frames per side); ref 4cb22de1 baseline, Kuluu build of 6daadd3fb (cloud code as merged), shared xi-trial, Surveyfivr/Surveyfivn",
    "identity": "november",
-   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Kuluu/reference drift in pixels 0.46-0.60 at Kuluu focal 350; corrected to matched focal about 0.32-0.41. Consistent with the traced time base: the reference scrolls payload x60 per second and Kuluu payload x30.",
-   "reason_class": "needs-fix"
+   "reason": "implement-b978-w41 2026-12-23: identical view, weather suny, night. At 4 s lag: reference (-6.5,-1.6) px/s, Kuluu (-6.8,-1.3) at 1280x720; speed ratio about 1.02, same direction."
   },
   {
    "family": "world-render",
@@ -3739,7 +3737,7 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-fk50.31.2",
+   "bead": "kuluu-next-eqoj",
    "evidence": "docs/effects-distortion-paired-observations-survey-67d9-p38-20261205.json; Kuluu target/debug/kuluu sha256 2829fd1d (main dbc50999) saved profile, key-drive effect_draws; reference draw log of survey-67d9-p31 (pin 4cb22de1 baseline); local slot 0, Surveynat, West Ronfaure held Funguar 4.27 yalms, 2026-12-05 survey-67d9-p38; docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json",
    "identity": "november",
    "scenario": "Paralyze and Bind cast on a held mob: ring and mesh-class screen copy (return 0x10043027)",

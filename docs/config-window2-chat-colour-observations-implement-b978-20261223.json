@@ -1,0 +1,13 @@
+{
+ "identity": "implement-b978, 2026-12-23, MacBook, xi-trial; reference baseline profile, game 30261102_0; Kuluu minimal-ui, baseline menu profile",
+ "frames": "artifacts/implement-b978/ (local evidence store)",
+ "observations": {
+  "window2-default-shrink": "Fresh character Trialxr, Config never edited: Window 2 lost about one row per 5 s, the Resize Time level 2 rate. The slower 2026-12-03 run used Trialar, whose saved Resize Time was the maximum.",
+  "window2-minimum": "Max 15, Min 3, Reactive ON: 3 rows at idle, growth for a burst, then shrink back to 3. Both clients agree.",
+  "linkshell-message": "The linkshell message lines (log modes 205 and 217) appear in Window 2 with linkshell chat.",
+  "config-pages-compass": "An open Config page hides the compass and clock. The category list leaves them drawn.",
+  "others-recover-colour": "A member's drain line (mode 34) averages (248,255,255) on row centres. Other modes of the same Font Colors row are inferred, not measured.",
+  "others-resist-colour": "No effect on an outsider (mode 69) averages (255,246,198). Other modes of the same row are inferred, not measured.",
+  "full-keyboard-first-person": "Keyboard Size Full: Numpad 5 enters first person, Numpad 5 again leaves it, bare V does nothing."
+ }
+}

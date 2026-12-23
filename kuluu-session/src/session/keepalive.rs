@@ -731,8 +731,8 @@ impl<'a> Keepalive<'a> {
     }
 
     /// Timers that run every session tick before the outgoing datagram is built:
-    /// tick lateness, recast and level-up releases, recipient Query expiry, the
-    /// cast bar, network health and the map-rect reply timeout.
+    /// tick lateness, recast, level-up and bid-result releases, recipient Query
+    /// expiry, the cast bar, network health and the map-rect reply timeout.
     async fn tick_housekeeping(&mut self) {
         // A tick that fires long after its slot means this task was not
         // scheduled: OS starvation or a blocked worker, not a quiet link.
@@ -757,6 +757,9 @@ impl<'a> Keepalive<'a> {
         self.ctx
             .treasure_pool
             .release_chat(std::time::Instant::now(), &self.event_tx);
+        if let Some(ev) = self.auction.release_bid_result(std::time::Instant::now()) {
+            let _ = self.event_tx.send(ev);
+        }
         // A Query without a reply fails visibly instead of pending forever.
         let (expired, next) = self.recipient_lookup.expire(std::time::Instant::now());
         if let Some(name) = expired {

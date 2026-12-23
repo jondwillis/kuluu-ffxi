@@ -236,11 +236,10 @@
   {
    "family": "jobs",
    "scenario": "Ninjutsu: Utsusemi cast effect",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.2",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/n1.png, artifacts/parity-survey-61fc/w4/pairs/n3.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws large white triangle shards.",
+   "evidence": "artifacts/implement-b978-w44/uts-grid.png; artifacts/implement-b978-w44/refx-grid.png",
+   "reason": "Kuluu 781bb1f29 and reference (pin 4cb22de, game 30261102_0, West Ronfaure, NIN99/WHM49) both draw glyph sprites, falling blue streaks, yellow rings, the completion burst and the mirror images. The white triangle shards no longer appear. Interrupted casts were not compared.",
    "identity": "november"
   },
   {

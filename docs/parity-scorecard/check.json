@@ -3,12 +3,11 @@
   {
    "family": "check",
    "scenario": "Check window: Ballista chevron row from 0x0C9 (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.6",
-   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/check-chevron-kuluu.png; earlier: docs/ak76-lock2-paired-observations-20261202.json (survey-lock2, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile) C1",
+   "evidence": "artifacts/implement-b978-w42/check-chevrons-kuluu-8c4aeb5a.png; reference half docs/ak76-lock2-paired-observations-20261202.json C1 and docs/lock-bundle-ak76-paired-observations-20261203-w54.json gap 804",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-23 (main 700509b01): still no chevron row and no message 219; the inject alone opens no check window. Earlier: Check window opened (timer injection arrived: 0x0c9 packet logged) with equipment grid and 'View Wares' button but no chevron row; header reads 'Lv.75 Warrior'. The chat line was not visible (log hidden); not scored for the line."
+   "reason": "Kuluu 8c4aeb5a on the local provider: /check and the injected 0x0C9 show the chevron mark, x 12, a star and the two-line message 219 in mode 121, as the stored reference half (pin 4cb22de1) records"
   },
   {
    "family": "check",

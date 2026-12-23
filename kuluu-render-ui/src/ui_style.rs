@@ -526,6 +526,10 @@ pub mod theme {
     pub const CONFLICT_PETRA: Color = Color::srgb_u8(226, 214, 196);
     pub const CONFLICT_GATE_BREACH: Color = Color::srgb_u8(214, 172, 56);
 
+    /// The roster name of a character that must be renamed.
+    pub const ROSTER_RENAME_NAME: Color = Color::Srgba(css::YELLOW);
+    /// The race change mark left of a roster name.
+    pub const ROSTER_RACE_CHANGE_MARK: Color = Color::Srgba(css::GOLD);
     pub const FRAME_BG: Color = Color::srgba(0.05, 0.07, 0.16, 0.88);
     /// Grey plate and dark lettering of the chat composer label tab.
     pub const CHAT_TAB_FILL: Color = Color::Srgba(css::DARK_GRAY);

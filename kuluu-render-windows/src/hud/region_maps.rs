@@ -15,8 +15,10 @@ use std::sync::Arc;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 use ffxi_dat::DatRoot;
+use kuluu_snapshot::{CampaignInfluence, SceneSnapshot};
 
 use kuluu_render_core::components::InGameEntity;
+use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 use kuluu_render_ui::ui_element_atlas::UiElementDatRoot;
 
@@ -138,10 +140,49 @@ impl RegionMapContent {
     }
 }
 
+/// A Region Info request (c2s 0x05A) went out.
+#[derive(Message, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct RegionInfoRequested;
+
+/// The Campaign data a map view may show. A request empties the view until a
+/// region table completes after it, as the reference does
+/// (docs/campaign-research-20261202.md, F2).
+#[derive(Resource, Debug, Default, Clone, Copy)]
+pub struct CampaignView {
+    cleared_at: Option<u64>,
+}
+
+impl CampaignView {
+    pub fn data<'a>(&self, snapshot: &'a SceneSnapshot) -> Option<&'a CampaignInfluence> {
+        snapshot.campaign.as_ref().filter(|campaign| {
+            self.cleared_at
+                .is_none_or(|cleared| campaign.refresh > cleared)
+        })
+    }
+}
+
+fn clear_campaign_view(
+    mut requests: MessageReader<RegionInfoRequested>,
+    scene: Option<Res<SceneState>>,
+    mut view: ResMut<CampaignView>,
+) {
+    if requests.read().count() == 0 {
+        return;
+    }
+    let held = scene
+        .as_deref()
+        .and_then(|scene| scene.snapshot.campaign.as_ref())
+        .map_or(0, |campaign| campaign.refresh);
+    view.cleared_at = Some(held);
+}
+
 #[derive(Clone, PartialEq)]
 struct SurfaceKey {
     map: RegionMap,
     image: Option<Handle<Image>>,
+    /// The value in the Besieged points box; None until s2c 0x05E carries the
+    /// block.
+    imperial_standing: Option<u32>,
 }
 
 #[derive(Component)]
@@ -153,9 +194,12 @@ impl Plugin for RegionMapsPresentationPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(RegionMapsPresentationReady)
             .init_resource::<RegionMapContent>()
+            .init_resource::<CampaignView>()
+            .add_message::<RegionInfoRequested>()
             .add_systems(
                 Update,
-                sync_surface
+                (clear_campaign_view, sync_surface)
+                    .chain()
                     .after(MenuNavigationSet::Presentation)
                     .before(chrome::apply_panel_chrome),
             );
@@ -187,6 +231,7 @@ fn sync_surface(
     mut content: ResMut<RegionMapContent>,
     images: Option<ResMut<Assets<Image>>>,
     windows: Query<&Window, With<PrimaryWindow>>,
+    scene: Option<Res<SceneState>>,
     surfaces: Query<(Entity, &Surface)>,
 ) {
     let despawn_all = |commands: &mut Commands| {
@@ -200,7 +245,16 @@ fn sync_surface(
     };
     let root = source.as_ref().and_then(|source| source.0.clone());
     let image = images.and_then(|mut images| content.image(map, root.as_ref(), &mut images));
-    let key = SurfaceKey { map, image };
+    let imperial_standing = scene
+        .as_deref()
+        .filter(|_| map == RegionMap::Besieged)
+        .and_then(|scene| scene.snapshot.conquest_world.as_ref()?.besieged)
+        .map(|besieged| besieged.imperial_standing);
+    let key = SurfaceKey {
+        map,
+        image,
+        imperial_standing,
+    };
     if !surfaces.is_empty() && surfaces.iter().all(|(_, surface)| surface.0 == key) {
         return;
     }
@@ -286,6 +340,10 @@ fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {
     let Some(label) = key.map.points_label() else {
         return;
     };
+    // The reference opens the Imperial Standing box only once data arrived.
+    if key.map == RegionMap::Besieged && key.imperial_standing.is_none() {
+        return;
+    }
     commands
         .spawn((Surface(key.clone()), points_box_frame()))
         .with_children(|panel| {
@@ -294,6 +352,16 @@ fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {
             panel
                 .spawn(panel_text(label, style::theme::TITLE, Node::default()))
                 .insert(style::text_font(POINTS_LABEL_SIZE));
+            if let Some(value) = key.imperial_standing {
+                panel.spawn(panel_text(
+                    value.to_string(),
+                    style::theme::TEXT,
+                    Node {
+                        align_self: AlignSelf::End,
+                        ..default()
+                    },
+                ));
+            }
         });
 }
 
@@ -301,6 +369,7 @@ fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {
 mod tests {
     use super::*;
     use kuluu_render_ui::input_mode::MenuStack;
+    use kuluu_snapshot::{BesiegedInfo, ConquestControl, ConquestWorld};
 
     fn page(page: MenuPageId) -> InputMode {
         InputMode::Menu(MenuStack::direct(MenuKind::Provided {
@@ -352,11 +421,11 @@ mod tests {
         app.update();
         let mut shown = texts(&mut app);
         shown.sort();
-        assert_eq!(shown, ["Battle Status:", "Imperial Standing", "Orders:"]);
-        // The map layer, the context panel and the points box.
-        assert_eq!(surfaces(&mut app), 3);
+        assert_eq!(shown, ["Battle Status:", "Orders:"]);
+        // The map layer and the context panel.
+        assert_eq!(surfaces(&mut app), 2);
         app.update();
-        assert_eq!(surfaces(&mut app), 3);
+        assert_eq!(surfaces(&mut app), 2);
 
         app.insert_resource(page(RegionMap::Campaign.page()));
         app.update();
@@ -371,6 +440,71 @@ mod tests {
         app.insert_resource(InputMode::World);
         app.update();
         assert_eq!(surfaces(&mut app), 0);
+    }
+
+    #[test]
+    fn the_imperial_standing_box_opens_with_the_besieged_block() {
+        let mut app = App::new();
+        app.add_plugins(RegionMapsPresentationPlugin)
+            .init_resource::<SceneState>()
+            .insert_resource(page(RegionMap::Besieged.page()));
+        app.update();
+        assert!(!texts(&mut app).contains(&"Imperial Standing".into()));
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .conquest_world = Some(ConquestWorld {
+            ranks: [1; 3],
+            controls: [ConquestControl::Neutral; 19],
+            influence: [0; 19],
+            tally_days: 0,
+            receipt: 1,
+            besieged: Some(BesiegedInfo {
+                al_zahbi_orders: 0,
+                astral_candescence: 1,
+                strongholds: Default::default(),
+                imperial_standing: 4321,
+            }),
+        });
+        app.update();
+        let shown = texts(&mut app);
+        assert!(shown.contains(&"Imperial Standing".into()) && shown.contains(&"4321".into()));
+    }
+
+    #[test]
+    fn a_request_empties_the_campaign_view_until_a_table_completes() {
+        let mut app = App::new();
+        app.add_plugins(RegionMapsPresentationPlugin)
+            .init_resource::<SceneState>();
+        let campaign = |refresh| CampaignInfluence {
+            refresh,
+            ..Default::default()
+        };
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .campaign = Some(campaign(3));
+        let shown = |app: &App| {
+            let scene = app.world().resource::<SceneState>();
+            app.world()
+                .resource::<CampaignView>()
+                .data(&scene.snapshot)
+                .map(|data| data.refresh)
+        };
+        app.update();
+        assert_eq!(shown(&app), Some(3));
+
+        app.world_mut().write_message(RegionInfoRequested);
+        app.update();
+        assert_eq!(shown(&app), None);
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .campaign = Some(campaign(4));
+        app.update();
+        assert_eq!(shown(&app), Some(4));
     }
 
     #[test]

@@ -660,15 +660,11 @@ pub fn collect_zone_weather_sets(dat_bytes: &[u8]) -> ZoneWeatherSets {
     // the file's top level, so we search the whole dir tree for it.
     find_weat_dirs(&tree, &mut by_type, &mut by_area);
 
-    for set in by_type
-        .values_mut()
-        .chain(by_area.values_mut().flat_map(|a| a.values_mut()))
-    {
-        set.outdoor.sort_by_key(|r| r.time_minutes);
-        set.outdoor.dedup_by_key(|r| r.time_minutes);
-        set.indoor.sort_by_key(|r| r.time_minutes);
-        set.indoor.dedup_by_key(|r| r.time_minutes);
-    }
+    sort_weather_sets(
+        by_type
+            .values_mut()
+            .chain(by_area.values_mut().flat_map(|a| a.values_mut())),
+    );
 
     let flat = if by_type.is_empty() {
         collect_weather_records(dat_bytes)
@@ -680,6 +676,40 @@ pub fn collect_zone_weather_sets(dat_bytes: &[u8]) -> ZoneWeatherSets {
         by_type,
         flat,
         by_area,
+    }
+}
+
+/// The area environments an interior DAT ships. Its root dir holds no `weat` container, so each
+/// dir under it (`ev10`) is an area in its own right, named as its placements name it.
+pub fn collect_interior_area_sets(dat_bytes: &[u8]) -> HashMap<AreaResourceId, WeatherSetsByType> {
+    let tree = chunk::walk_tree(dat_bytes);
+    let dirs = |node: &ChunkNode| node.chunk.kind == ChunkKind::Rmp as u8;
+    let mut by_area: HashMap<AreaResourceId, WeatherSetsByType> = HashMap::new();
+    for root in tree.children.iter().filter(|c| dirs(c)) {
+        for child in root.children.iter().filter(|c| dirs(c)) {
+            let mut area: WeatherSetsByType = HashMap::new();
+            harvest_weat_dir(child, &mut area, HarvestAmbient::No);
+            area.retain(|_, set| !set.is_empty());
+            if !area.is_empty() {
+                by_area
+                    .entry(crate::mzb::area_resource_id_from_dir_name(
+                        &child.chunk.name,
+                    ))
+                    .or_default()
+                    .extend(area);
+            }
+        }
+    }
+    sort_weather_sets(by_area.values_mut().flat_map(|a| a.values_mut()));
+    by_area
+}
+
+fn sort_weather_sets<'a>(sets: impl Iterator<Item = &'a mut WeatherSet>) {
+    for set in sets {
+        set.outdoor.sort_by_key(|r| r.time_minutes);
+        set.outdoor.dedup_by_key(|r| r.time_minutes);
+        set.indoor.sort_by_key(|r| r.time_minutes);
+        set.indoor.dedup_by_key(|r| r.time_minutes);
     }
 }
 
@@ -2137,5 +2167,18 @@ mod tests {
         };
         let fc = load_weather_forecast(&root).expect("forecast loads");
         assert_eq!(fc.values(0, 0), Some([1, 2, 255]));
+    }
+
+    #[test]
+    fn an_interior_dat_names_its_areas_under_its_root() {
+        let area = dir(b"ev10", dir(b"suny", weather_chunk(b"0000", 0x20)));
+        let effects = dir(b"effe", dir(b"lmp0", Vec::new()));
+        let sets = collect_interior_area_sets(&dir(b"r_1s", [area, effects].concat()));
+        let ev10 = crate::mzb::area_resource_id_from_dir_name(b"ev10");
+        assert_eq!(sets.len(), 1);
+        assert_eq!(
+            sets[&ev10][b"suny"].outdoor[0].fog_landscape[0],
+            0x20 as f32 / 255.0
+        );
     }
 }

@@ -96,9 +96,9 @@
    "scenario": "Combat log colours for party members",
    "status": "different",
    "bead": "kuluu-next-zdd.108",
-   "evidence": "docs/chat-colour-retrial-implement-b978-w37-20261222.json; frames artifacts/implement-b978-w37/{chat3,chat8}_{kuluu,ref}.png, fc7_kuluu.png",
-   "reason_class": "undecided",
-   "reason": "Re-check 2026-12-22 (implement-b978-w37, main 702483805): member hit, miss, mob hit and miss on a member, additional-effect damage, outsider damage skill, outsider status line and the Font Colors restyle of 'HP/MP others lose' behave as the reference. Only the member drain form of an additional effect (mode 34, message 162) has no live Kuluu line; no difference is observed. Next: get one member drain line in Kuluu and compare its colour with artifacts/implement-b978-w21 (mode 34).",
+   "evidence": "docs/stale-rows-recheck2-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/drain/ref-s2_vs_kuluu-k2_crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Re-check 2026-12-23 (main 0af9be05e, synthetic provider): the member drain line (mode 34) draws neutral white in Kuluu; the stored reference line has blue edges, the 'HP/MP others recover' tint. Other party lines matched on 2026-12-22.",
    "identity": "november"
   },
   {
@@ -968,15 +968,6 @@
   },
   {
    "family": "chat",
-   "scenario": "Window 2 idle shrink at the default Resize Time: first row lost about 50 s after the last line, then one row per 30 s on the reference; about 3 s then 4-5 s per row in Kuluu",
-   "status": "matched",
-   "bead": "kuluu-next-0v2r.3",
-   "evidence": "docs/log-window-2-untouched-resize-retrial-impl-0v2r3-w1-20261207.json; docs/speaker-panel-retrial-survey-131d-w323-20261207.json case w2_default_idle_shrink",
-   "identity": "november",
-   "reason": "Re-trial 2026-12-07 (impl-0v2r3-w1, kuluu-next-0v2r.3): Window 2 holds 10 rows to +49-52 s then drops a row per 30 s, against stored reference +47-53 s then about 30 s."
-  },
-  {
-   "family": "chat",
    "scenario": "Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.13",
@@ -1034,15 +1025,6 @@
    "scenario": "Window 2 idle shrink at level 2 after an explicit slider edit: about 4-5 s per row on both clients",
    "status": "matched",
    "evidence": "docs/chat-party-paired-observations-survey-5ef9-w74-20261204.json#scenarios.level_2_after_edit (survey-5ef9-w74; frames artifacts/survey-5ef9-w74)"
-  },
-  {
-   "family": "chat",
-   "bead": "kuluu-next-0v2r",
-   "identity": "november",
-   "scenario": "Window 2 untouched default Resize Time: reference interval stays slow (about 50 s then 30 s per row) until the slider is edited; Kuluu follows the level-2 formula",
-   "status": "matched",
-   "evidence": "docs/log-window-2-untouched-resize-retrial-impl-0v2r3-w1-20261207.json",
-   "reason": "Re-trial 2026-12-07 (impl-0v2r3-w1, kuluu-next-0v2r.3): untouched Window 2 holds 10 rows, first loss at +49-52 s, then 30 s per row; stored reference d1/d2 shows +47-53 s then about 30 s. An explicit Resize Time edit follows the level on both."
   },
   {
    "family": "chat",
@@ -1416,6 +1398,25 @@
    "bead": "kuluu-next-f6s0.27.97",
    "evidence": "docs/compact-chat-window-line-lifetime-20261223.json; artifacts/implement-1462-w79/",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Window 2 idle shrink on a character that never edited Config: about 5 s per row",
+   "status": "matched",
+   "bead": "kuluu-next-0v2r.3",
+   "evidence": "artifacts/implement-b978/window2/ref-fresh-character-default-shrink.png",
+   "identity": "november",
+   "reason": "Corrected 2026-12-23 (implement-b978, kuluu-next-p8cd): the earlier slow reference came from a character whose saved Resize Time was the maximum. The never-edited character Trialxr shrinks at the level-2 rate, about 5 s per row, and Kuluu now does the same."
+  },
+  {
+   "family": "chat",
+   "bead": "kuluu-next-c9hy",
+   "identity": "november",
+   "scenario": "Window 2 idle shrink follows the saved Resize Time level; a saved maximum gives the slow rate (first row about 50 s, then 30 s per row)",
+   "status": "different",
+   "evidence": "docs/log-window-2-untouched-resize-retrial-impl-0v2r3-w1-20261207.json",
+   "reason": "Corrected 2026-12-23 (implement-b978): the reference character Trialar held a saved maximum Resize Time, not an untouched default. The later rows agree (about 30 s each). The stored reference lost its first row at 47-53 s; Kuluu's level formula gives about 31 s. The first drop is not yet paired at an explicit maximum.",
+   "reason_class": "needs-fix"
   }
  ]
 }

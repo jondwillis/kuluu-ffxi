@@ -14,12 +14,15 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use kuluu_render::area_effect_indicator::{AreaEffectDisplay, TargetExpressions};
 use kuluu_render::audio::AudioMuteState;
-use kuluu_render::hud::config_page::{ConfigKey, ConfigPageId, ConfigPageIdExt};
+use kuluu_render::hud::config_page::{
+    ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageId, ConfigPageIdExt,
+};
 use kuluu_render::hud::party_frame::PartyFrameSettings;
 use kuluu_render::hud::selected_party_icons::PartyIconDisplay;
 use kuluu_render::hud::status_ribbon::StatusTimerDisplay;
 use kuluu_render::nameplate_billboard::OverheadNames;
 use kuluu_render::snapshot::ChatTimestamp;
+use kuluu_render::target_strobe::TargetExpressions;
 use kuluu_render::SceneState;
 use serde::{Deserialize, Serialize};
 
@@ -29,6 +32,7 @@ use super::auto_target::AutoAttack;
 use super::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
 use super::command_surface::{system_message, CommandFeedback, MessageResource};
 use super::input::CommandTx;
+use super::local_settings::{self, LocalSetting};
 
 /// An option with two states. `true` is the state the command's `on` selects.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -247,6 +251,8 @@ pub enum OptionCommand {
     LayoutControl,
     /// `/partyinfo`, whose first word names the setting.
     PartyInfo,
+    /// `/localsettings`, whose first word names the Config value.
+    LocalSettings,
 }
 
 /// One typed option command: its first argument word and the whole line.
@@ -270,6 +276,12 @@ const SUBTARGET_STEP_SET: u16 = 318;
 const SUBTARGET_STEP_REPORT: u16 = 319;
 /// "Layout control style is currently set to type 1."
 const LAYOUT_CONTROL_TYPE_1: u16 = 307;
+/// "Character armor display has been disabled." and "... enabled."
+const ARMOR_DISPLAY_DISABLED: u16 = 255;
+const ARMOR_DISPLAY_ENABLED: u16 = 256;
+/// "Blurring has been enabled." and "Blurring has been disabled."
+const BLURRING_ENABLED: u16 = 325;
+const BLURRING_DISABLED: u16 = 326;
 const TIMESTAMP_OFF: u16 = 290;
 const TIMESTAMP_MINUTES: u16 = 291;
 const TIMESTAMP_SECONDS: u16 = 292;
@@ -690,6 +702,7 @@ fn answer_option_commands(
     cmd_tx: Option<Res<CommandTx>>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
     mut filters: MessageWriter<ChatFilterSwitched>,
+    mut config: LocalSettingsStore,
 ) {
     for OptionCommandIssued(request) in issued.read() {
         let line = match request.command {
@@ -732,8 +745,67 @@ fn answer_option_commands(
                 }
                 CommandFeedback::Silent
             }
+            OptionCommand::LocalSettings => config.answer(&request.line),
         };
         feedback.write(CommandFeedbackEmitted(line));
+    }
+}
+
+/// The Config values `/localsettings` writes: the same store and edit message as the page.
+#[derive(SystemParam)]
+struct LocalSettingsStore<'w> {
+    values: Option<ResMut<'w, ConfigFieldValues>>,
+    edits: MessageWriter<'w, ConfigFieldEdited>,
+}
+
+impl LocalSettingsStore<'_> {
+    fn answer(&mut self, line: &str) -> CommandFeedback {
+        let args = line
+            .split_once(char::is_whitespace)
+            .map_or("", |(_, args)| args);
+        let notice = |index| CommandFeedback::game_message(MessageResource::Notices, index);
+        match local_settings::parse(args) {
+            LocalSetting::Field(key, value) => {
+                self.write(key, value);
+                CommandFeedback::Silent
+            }
+            LocalSetting::HideArmor(wanted) => {
+                let hidden =
+                    wanted.unwrap_or_else(|| self.read(local_settings::PC_ARMOR_DISPLAY, 0) == 0);
+                self.write(local_settings::PC_ARMOR_DISPLAY, u16::from(hidden));
+                notice(if hidden {
+                    ARMOR_DISPLAY_DISABLED
+                } else {
+                    ARMOR_DISPLAY_ENABLED
+                })
+            }
+            LocalSetting::Blur(wanted) => {
+                let blurred =
+                    wanted.unwrap_or_else(|| self.read(local_settings::BLUR_EFFECT, 1) == 0);
+                self.write(local_settings::BLUR_EFFECT, u16::from(blurred));
+                notice(if blurred {
+                    BLURRING_ENABLED
+                } else {
+                    BLURRING_DISABLED
+                })
+            }
+            LocalSetting::Error => CommandFeedback::CommandError {
+                echo: line.to_owned(),
+            },
+        }
+    }
+
+    fn read(&self, key: ConfigKey, initial: u16) -> u16 {
+        self.values
+            .as_ref()
+            .map_or(initial, |values| values.get_or(key, initial))
+    }
+
+    fn write(&mut self, key: ConfigKey, value: u16) {
+        if let Some(values) = self.values.as_mut() {
+            values.set(key, value);
+            self.edits.write(ConfigFieldEdited { key, value });
+        }
     }
 }
 
@@ -775,6 +847,7 @@ pub struct OptionCommandsPlugin;
 impl Plugin for OptionCommandsPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<OptionCommandIssued>()
+            .add_message::<ConfigFieldEdited>()
             .add_message::<OptionSwitchSet>()
             .add_message::<ChatFilterSwitched>()
             .add_message::<CommandFeedbackEmitted>()
@@ -840,6 +913,38 @@ mod tests {
             .iter()
             .map(|line| send(app, OptionCommand::Switch(switch), line))
             .collect()
+    }
+
+    #[test]
+    fn localsettings_writes_the_config_value_and_reports_the_edit() {
+        let mut app = app();
+        app.init_resource::<ConfigFieldValues>();
+        let mut say = |line: &str| send(&mut app, OptionCommand::LocalSettings, line);
+        assert_eq!(say("/localsettings distance 4"), CommandFeedback::Silent);
+        assert_eq!(
+            say("/localsettings hidearmor"),
+            notice(ARMOR_DISPLAY_DISABLED)
+        );
+        assert_eq!(
+            say("/localsettings hidearmor"),
+            notice(ARMOR_DISPLAY_ENABLED)
+        );
+        assert_eq!(
+            say("/localsettings blureffect off"),
+            notice(BLURRING_DISABLED)
+        );
+        assert_eq!(
+            say("/localsettings"),
+            CommandFeedback::CommandError {
+                echo: "/localsettings".into()
+            }
+        );
+        let values = app.world().resource::<ConfigFieldValues>();
+        assert_eq!(values.get_or(ConfigKey::new("clipping_plane"), 25), 10);
+        assert!(!app
+            .world()
+            .resource::<Messages<ConfigFieldEdited>>()
+            .is_empty());
     }
 
     /// The row order of the first reference trial: bare twice, on, bare,

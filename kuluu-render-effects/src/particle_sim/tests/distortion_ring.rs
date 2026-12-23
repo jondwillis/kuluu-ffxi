@@ -3,7 +3,7 @@
 
 use super::*;
 use ffxi_dat::particle_gen::RingSetup;
-use kuluu_render_gfx::distortion_ring::DistortionRingDraws;
+use kuluu_render_gfx::distortion_ring::{DistortionRingDraws, RingElementKind};
 
 // The Blizzaga ring eis3/ge34 as DAT file 0 ships it.
 const GE34: RingSetup = RingSetup {
@@ -124,7 +124,7 @@ fn a_distortion_model_ring_sends_its_triangles_to_the_ring_pass() {
     assert_eq!(draws.vertices.len(), 2 * 12 * 6);
     // One element, so the pass takes one scene copy for it.
     assert_eq!(draws.elements.len(), 1);
-    assert_eq!(draws.elements[0], 0..2 * 12 * 6);
+    assert_eq!(draws.elements[0].range, 0..2 * 12 * 6);
     let peak = draws
         .vertices
         .iter()
@@ -142,6 +142,61 @@ fn a_distortion_model_ring_sends_its_triangles_to_the_ring_pass() {
     schedule.run(&mut world);
     let draws = world.resource::<DistortionRingDraws>();
     assert!(draws.vertices.is_empty() && draws.elements.is_empty());
+}
+
+// A distortion-model mesh reaches the pass as a mesh element. It samples the copy where the mesh
+// stands and draws moved by the op 0x32 offset.
+#[test]
+fn a_distortion_model_mesh_draws_shifted_and_samples_where_it_stands() {
+    const ONE_FRAME: f32 = 1.0;
+    const OFFSET: f32 = 0.25;
+    let mut definition = ring_def();
+    definition.mesh_kind = ParticleMeshKind::StaticMesh;
+    definition.haze_offset = Some(OFFSET);
+    let mut world = child_test_world(ParticleSimulator::default());
+    world.init_resource::<DistortionRingDraws>();
+    let mut g = live(definition, f32::INFINITY);
+    g.template = ring::ring_template(&GE34);
+    prime(&mut g);
+    advance_generator(&mut g, ONE_FRAME);
+    g.stopped = true;
+    g.entity = world
+        .spawn((
+            Mesh3d(Handle::default()),
+            GlobalTransform::IDENTITY,
+            Visibility::Inherited,
+        ))
+        .id();
+    let entity = g.entity;
+    world.resource_mut::<ParticleSimulator>().generators.push(g);
+    let mut schedule = Schedule::default();
+    schedule.add_systems((tick_particle_simulator, sync_particle_meshes).chain());
+    schedule.run(&mut world);
+
+    assert_eq!(
+        *world.get::<Visibility>(entity).unwrap(),
+        Visibility::Hidden
+    );
+    let draws = world.resource::<DistortionRingDraws>();
+    assert_eq!(draws.elements.len(), 1);
+    assert_eq!(draws.elements[0].kind, RingElementKind::Mesh);
+    let shift = draws.vertices[0].world - draws.vertices[0].sample;
+    assert!(shift.length() > 0.0, "the offset moves the drawn mesh");
+    for v in &draws.vertices {
+        assert!((v.world - v.sample - shift).length() < EPS);
+    }
+}
+
+// A weather generator's distortion mesh stays undrawn, as the reference draws nothing for the
+// Heat Wave mesh.
+#[test]
+fn a_weather_distortion_mesh_draws_nothing() {
+    let mut definition = ring_def();
+    definition.mesh_kind = ParticleMeshKind::StaticMesh;
+    let mut g = live(definition, f32::INFINITY);
+    assert!(distortion_mesh::draws(&g));
+    g.weather_container = true;
+    assert!(!distortion_mesh::draws(&g));
 }
 
 // A ring under a hidden owner sends nothing to the ring pass.

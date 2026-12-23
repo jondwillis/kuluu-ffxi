@@ -2151,3 +2151,29 @@ fn furniture_meshes_shorten_the_camera_ray_only_while_the_switch_is_on() {
     assert_eq!(hits.0, None);
     assert_eq!(hits.1, Some(2.0));
 }
+
+/// Both faces of a furnishing lie on the look-to-eye segment: the eye clips on the face nearest
+/// itself, and the zone and door rays keep the nearest face to the look point.
+#[test]
+fn the_free_eye_clips_on_the_furnishing_face_nearest_the_eye() {
+    let face = |z: f32| {
+        CollisionBvh::from_world_triangles(vec![[
+            Vec3::new(-1.0, -1.0, z),
+            Vec3::new(1.0, -1.0, z),
+            Vec3::new(0.0, 1.0, z),
+        ]])
+    };
+    let (near, far) = (face(1.0), face(2.0));
+    let zone = CollisionBvh::from_world_triangles(Vec::new());
+    let meshes = [&near, &far];
+    let world = CameraWorld {
+        zone: &zone,
+        doors: None,
+        furniture: &meshes,
+    };
+    let clip = |reach: f32| world.eye_clip(Vec3::ZERO, Vec3::Z, reach);
+    assert!((clip(3.0).expect("hit") - 2.0).abs() < 1e-5);
+    assert!((clip(1.5).expect("hit") - 1.0).abs() < 1e-5);
+    assert_eq!(clip(0.5), None);
+    assert!((world.ray_cast(Vec3::ZERO, Vec3::Z, 3.0).expect("hit") - 1.0).abs() < 1e-5);
+}

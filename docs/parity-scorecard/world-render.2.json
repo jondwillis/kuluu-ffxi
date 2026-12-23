@@ -10443,9 +10443,9 @@
    "scenario": "Distortion mesh class on self-targeted effects (Paralyze, Bind, Barfire/Barblizzard)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the mesh class copy (returns 10043027, 1004350E/1004351F). Kuluu draws nothing. Barfire not castable in this trial; evidence carried from Paralyze and Bind.",
-   "bead": "kuluu-next-fk50.31.2",
-   "evidence": "docs/effects-distortion-paired-observations-survey-67d9-p38-20261205.json",
+   "reason": "implement-b978-w41 2026-12-23: the mesh class now draws in Kuluu and Barfire matches (own row). Barblizzard, Paralyze and Bind have no Kuluu comparison yet, so this row stays different until they are cast paired.",
+   "bead": "kuluu-next-eqoj",
+   "evidence": "docs/distortion-mesh-barfire-contract-implement-b978-w41-20261223.md; artifacts/implement-b978-w41/dist-20261223/",
    "identity": "november"
   },
   {
@@ -10717,6 +10717,15 @@
    "reason": "Billboard bit 0x200 now selects the ZYX Euler order. Hue, sweep and ground tint agree with the stored reference frames (implement-1462-w86).",
    "bead": "kuluu-next-0a3l",
    "evidence": "docs/riverne-warp-streamer-star-view-implement-1462-w86-20261223.json; artifacts/implement-1462-w86/spin_15.png, m_t200_ref.png, spin_13.png, south29_new_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Barfire self-cast distortion-mesh lenses: displaced scene copy drawn over the caster",
+   "status": "matched",
+   "reason": "implement-b978-w41 2026-12-23: paired Zeruhn casts at focal 446. Both clients draw soft displaced copies of the caster and floor inside the lenses, at the same sizes and brightness. Kuluu frames came from the branch build before commit.",
+   "bead": "kuluu-next-fk50.31.2",
+   "evidence": "artifacts/implement-b978-w41/dist-20261223/barfire-ref-top-kuluu-bottom.png; docs/distortion-mesh-barfire-contract-implement-b978-w41-20261223.md",
    "identity": "november"
   }
  ]

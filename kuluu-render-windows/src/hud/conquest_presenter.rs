@@ -945,6 +945,7 @@ mod tests {
         influence[0] = INFLUENCE_BEASTMEN_DOMINANT;
         influence[8] = 0x15;
         ConquestWorld {
+            besieged: None,
             ranks: [2, 1, 2],
             controls,
             influence,

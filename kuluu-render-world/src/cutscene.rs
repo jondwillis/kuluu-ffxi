@@ -87,32 +87,47 @@ pub enum EventHudDefault {
     Shown,
 }
 
-/// Selects [`EventHudDefault::Shown`] and hides the compass and clock while an
-/// event runs. The reference draws neither during an event, with or without a
-/// camera lock.
+/// Selects [`EventHudDefault::Shown`], hides the compass and clock while an event
+/// runs and hides the status icons while it holds the camera. The reference drew
+/// no compass in either kind of event, and kept the icons through a plain talk
+/// while dropping them in the stable scene (event 823).
 pub struct BaselineEventHudPlugin;
 
 impl Plugin for BaselineEventHudPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(EventHudDefault::Shown).add_systems(
             Update,
-            hide_compass_and_clock_during_events.in_set(CutsceneSet::Presentation),
+            hide_clusters_during_events.in_set(CutsceneSet::Presentation),
         );
     }
 }
 
-/// Writes only `Visibility`; `yield_compass_and_clock` owns the cluster's `Display`.
-fn hide_compass_and_clock_during_events(
+/// Writes only `Visibility`; `yield_compass_and_clock` owns the compass cluster's `Display`.
+fn hide_clusters_during_events(
     mode: Option<Res<CutsceneMode>>,
-    mut clusters: Query<&mut Visibility, With<kuluu_render_ui::hud_hide::CompassClockCluster>>,
+    mut compass: Query<
+        &mut Visibility,
+        (
+            With<kuluu_render_ui::hud_hide::CompassClockCluster>,
+            Without<kuluu_render_ui::hud_hide::StatusIconCluster>,
+        ),
+    >,
+    mut icons: Query<&mut Visibility, With<kuluu_render_ui::hud_hide::StatusIconCluster>>,
 ) {
-    let want = if mode.is_some_and(|mode| mode.active) {
-        Visibility::Hidden
-    } else {
-        Visibility::Inherited
+    let visibility_while = |hidden: bool| {
+        if hidden {
+            Visibility::Hidden
+        } else {
+            Visibility::Inherited
+        }
     };
-    for mut visibility in &mut clusters {
-        visibility.set_if_neq(want);
+    let active = mode.as_ref().is_some_and(|mode| mode.active);
+    for mut visibility in &mut compass {
+        visibility.set_if_neq(visibility_while(active));
+    }
+    let holds_camera = mode.is_some_and(|mode| mode.active && mode.camera_locked);
+    for mut visibility in &mut icons {
+        visibility.set_if_neq(visibility_while(holds_camera));
     }
 }
 
@@ -1157,13 +1172,20 @@ mod tests {
     }
 
     #[test]
-    fn the_baseline_hides_the_compass_and_clock_for_the_length_of_an_event() {
+    fn the_baseline_hides_the_compass_and_clock_for_an_event_and_the_icons_for_a_held_camera() {
         let mut app = test_app();
         app.add_plugins(BaselineEventHudPlugin);
         let cluster = app
             .world_mut()
             .spawn((
                 kuluu_render_ui::hud_hide::CompassClockCluster,
+                Visibility::Inherited,
+            ))
+            .id();
+        let icons = app
+            .world_mut()
+            .spawn((
+                kuluu_render_ui::hud_hide::StatusIconCluster,
                 Visibility::Inherited,
             ))
             .id();
@@ -1178,6 +1200,17 @@ mod tests {
         step(&mut app, 0.1);
         assert_eq!(
             *app.world().get::<Visibility>(cluster).unwrap(),
+            Visibility::Hidden
+        );
+        assert_eq!(
+            *app.world().get::<Visibility>(icons).unwrap(),
+            Visibility::Inherited,
+            "a talk that leaves the camera keeps the icons"
+        );
+        app.world_mut().resource_mut::<CutsceneMode>().camera_locked = true;
+        step(&mut app, 0.0);
+        assert_eq!(
+            *app.world().get::<Visibility>(icons).unwrap(),
             Visibility::Hidden
         );
         push(&mut app, ViewerEvent::CutsceneEnded);

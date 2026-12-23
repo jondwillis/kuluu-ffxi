@@ -102,12 +102,11 @@
   {
    "family": "quests-roe",
    "scenario": "Missions: Zilart, Promathia, Aht Urhgan and Altana categories",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-zdd.128",
-   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/missions-completed-pages-ref-kuluu.png; earlier: docs/mission-journal-observations-20261222.json; artifacts/implement-b978-w19/r_sheet3.png; artifacts/implement-b978-w19/r_sheet4.png; artifacts/implement-b978-w19/k_sheet2.png",
+   "evidence": "artifacts/implement-b978-w47/missions-category-list-kept-kuluu.png (commit 6182e0f91) vs artifacts/implement-b978-w40/missions-completed-pages-ref-kuluu.png and artifacts/implement-b978-w19/r_rov_d3e_ref.png",
    "identity": "november",
-   "reason": "Re-check 2026-12-23 (main 700509b01): completed rows now paired and all four pages match in rows and order. Difference: with a page open the reference keeps the category list at the right with the category highlighted; Kuluu shows the Commands list (kuluu-next-zdd.128). Earlier: Within tolerance: Paired 2026-12-22 implement-b978-w19: reference November baseline and Kuluu branch implement-b978-w19 build (sha256 e0aafd479823, 15 FPS, local server, same character, the same GM mission fixture applied to each client). Rise of the Zilart empty, Chains of Promathia with Ancient Flames Beckon current and completed, Treasures of Aht Urhgan and Wings of the Goddess current with no completed rows. Cards were compared on nation and Rhapsodies pages; completed rows for Zilart, Aht Urhgan and Altana are covered by unit tests only."
+   "reason": "Within tolerance 2026-12-23: with a page or card open Kuluu keeps the category list at the right with the opened category highlighted, also after the title arrows, as the stored November reference frames. Page rows and order were already paired (w40)."
   },
   {
    "family": "quests-roe",

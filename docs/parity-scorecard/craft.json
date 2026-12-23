@@ -1228,6 +1228,15 @@
    "bead": "kuluu-next-f6s0.29.13",
    "evidence": "docs/gathering-break-depletion-observations-20261222.json; artifacts/implement-1462-w16/point-removal-ref.png, artifacts/implement-1462-w16/point-removal-kuluu-observer.png",
    "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis with a full main bag: Items > crystal > Use and Commands > Synthesis > Crystal Synthesis > crystal refuse and open no grid",
+   "status": "matched",
+   "reason": "Both routes print error entry 140 in mode 123. Items keeps the Use menu; Synthesis keeps the crystal list. Reference Surveyref 30/30, Kuluu Surveynat 35/35.",
+   "bead": "kuluu-next-dd51",
+   "evidence": "artifacts/implement-b978-w38/dd51/paired.png; docs/synthesis-observations.md",
+   "identity": "november"
   }
  ]
 }

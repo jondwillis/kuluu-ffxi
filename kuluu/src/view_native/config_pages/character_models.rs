@@ -6,7 +6,7 @@ use kuluu_render::actor_draw_budget::CharacterModelsLimit;
 use kuluu_render::hud::config_page::ConfigFieldValuesExt;
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
 
-pub(super) const CHARACTER_MODELS: ConfigKey = ConfigKey::new("character_models");
+pub(in crate::view_native) const CHARACTER_MODELS: ConfigKey = ConfigKey::new("character_models");
 
 /// Writes the committed value before the budget pass reads it. Without the
 /// renderer's resource the field has no effect.

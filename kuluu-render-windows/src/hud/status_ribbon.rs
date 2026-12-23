@@ -619,6 +619,7 @@ pub fn spawn_status_ribbon(mut commands: Commands, mut images: ResMut<Assets<Ima
         .spawn((
             kuluu_render_core::components::InGameEntity,
             StatusRibbon,
+            kuluu_render_ui::hud_hide::StatusIconCluster,
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::StatusIcons),
             Node {
                 width: pt(row_width),

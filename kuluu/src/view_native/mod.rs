@@ -43,6 +43,7 @@ pub mod key_items;
 mod launch_focus;
 pub mod launcher_backdrop;
 pub mod launcher_ui;
+mod local_settings;
 pub mod locked_camera;
 pub mod logout_flow;
 pub mod map_marker_request;
@@ -1229,20 +1230,21 @@ mod dat_root_wiring_tests {
     use bevy::prelude::*;
     use std::sync::Arc;
 
-    /// Baseline keeps the reference arrow and drops the native ring and
-    /// highlight pulse; enhanced keeps all three.
+    /// Baseline keeps the reference arrow and sub-target pulse and drops the native ring
+    /// and selection pulse; enhanced keeps all of them.
     #[test]
     fn baseline_target_presentation_is_the_arrow_alone() {
         use bevy::app::PluginGroup;
         use kuluu_render::hud::command_menu::CommandMenuProfile;
         use kuluu_render::target_cursor::TargetCursorPlugin;
         use kuluu_render::target_ring::TargetRingPlugin;
-        use kuluu_render::target_strobe::TargetHighlightPlugin;
+        use kuluu_render::target_strobe::{SubTargetPulsePlugin, TargetHighlightPlugin};
         let viewer = || kuluu_render::ViewerPlugins::<super::NativeSource>::default().build();
         let baseline = super::viewer_presentation_for(viewer(), CommandMenuProfile::Baseline);
         assert!(baseline.enabled::<TargetCursorPlugin>());
         assert!(!baseline.enabled::<TargetRingPlugin>());
         assert!(!baseline.enabled::<TargetHighlightPlugin>());
+        assert!(baseline.enabled::<SubTargetPulsePlugin>());
         let enhanced = super::viewer_presentation_for(viewer(), CommandMenuProfile::Enhanced);
         assert!(enhanced.enabled::<TargetRingPlugin>());
         assert!(enhanced.enabled::<TargetHighlightPlugin>());
