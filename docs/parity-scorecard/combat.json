@@ -2022,22 +2022,20 @@
   {
    "family": "combat",
    "scenario": "Level-up line comes before loot lines",
-   "evidence": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug sha256 40ea89e5f691, survey-131d-w444 2026-12-08 local slot 1",
+   "evidence": "docs/shared-server-retrial-implement-1462-w71-20261222.json",
    "identity": "november",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-f8po",
-   "reason": "Reference: gains EXP, attains level, find, obtains. Kuluu: gains EXP, find, obtains, attains level."
+   "reason": "Kuluu c6c663ae1 matches the stored reference observation (re-trial 2026-12-22)."
   },
   {
    "family": "combat",
    "scenario": "EXP chain and parry line modes",
-   "evidence": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug sha256 40ea89e5f691, survey-131d-w444 2026-12-08 local slot 1",
+   "evidence": "docs/shared-server-retrial-implement-1462-w71-20261222.json",
    "identity": "november",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-ebxq",
-   "reason": "Reference prints the EXP chain pair as one entry in mode 121 and parry in mode 29; Kuluu prints two entries with mode null and parry with mode null."
+   "reason": "Kuluu c6c663ae1 matches the stored reference observation (re-trial 2026-12-22)."
   },
   {
    "family": "combat",
