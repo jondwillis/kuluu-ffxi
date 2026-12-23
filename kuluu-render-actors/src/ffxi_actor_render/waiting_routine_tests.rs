@@ -49,23 +49,40 @@ fn a_rebuilt_actor_root_owes_one_init() {
     let rebuilt = Entity::from_raw_u32(11).unwrap();
     let mut init_roots = HashMap::new();
     assert!(
-        rebuilt_root_inits(&init_roots, [(7, first)], |_| false).is_empty(),
+        rebuilt_root_inits(&init_roots, [(7, first)], |_| false, |_| 0).is_empty(),
         "the first init comes from the special-pose trigger"
     );
 
     init_roots.insert(7, first);
-    assert!(rebuilt_root_inits(&init_roots, [(7, first)], |_| false).is_empty());
+    assert!(rebuilt_root_inits(&init_roots, [(7, first)], |_| false, |_| 0).is_empty());
     assert_eq!(
-        rebuilt_root_inits(&init_roots, [(7, rebuilt), (8, first)], |_| false),
+        rebuilt_root_inits(&init_roots, [(7, rebuilt), (8, first)], |_| false, |_| 0),
         vec![(7, INIT)]
     );
     assert!(
-        rebuilt_root_inits(&init_roots, [(7, rebuilt)], |id| id == 7).is_empty(),
+        rebuilt_root_inits(&init_roots, [(7, rebuilt)], |id| id == 7, |_| 0).is_empty(),
         "an init that already waits covers the rebuild"
     );
     assert!(
-        rebuilt_root_inits(&init_roots, [(7, first), (7, rebuilt)], |_| false).is_empty(),
+        rebuilt_root_inits(&init_roots, [(7, first), (7, rebuilt)], |_| false, |_| 0).is_empty(),
         "two roots for one entity wait until the old one is gone"
+    );
+}
+
+#[test]
+fn a_rebuilt_posed_actor_replays_its_pose_routine_after_init() {
+    let first = Entity::from_raw_u32(10).unwrap();
+    let rebuilt = Entity::from_raw_u32(11).unwrap();
+    let init_roots = HashMap::from([(7, first)]);
+    assert_eq!(
+        rebuilt_root_inits(&init_roots, [(7, rebuilt)], |_| false, |_| 5),
+        vec![(7, INIT), (7, INI1)],
+        "an opened mimic stays open after its model is rebuilt"
+    );
+    assert_eq!(
+        rebuilt_root_inits(&init_roots, [(7, rebuilt)], |_| false, |_| 4),
+        vec![(7, INIT)],
+        "a spawn-flagged zero is the plain pose"
     );
 }
 
