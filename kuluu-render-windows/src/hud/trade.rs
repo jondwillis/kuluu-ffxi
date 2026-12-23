@@ -2409,6 +2409,7 @@ mod tests {
                 quantity: 1,
                 locked: false,
                 unselectable: false,
+                lock_flg: 0,
                 charges_remaining: None,
                 next_use_vana_ts: None,
                 use_delay_end_vana_ts: None,

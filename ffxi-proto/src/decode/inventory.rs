@@ -79,6 +79,10 @@ impl ItemSame {
 /// Slot lock flags the server stamps on an item.
 /// vendor/server/src/map/enums/item_lockflg.h ItemLockFlg.
 pub mod lock_flg {
+    /// vendor/server/src/map/enums/item_lockflg.h ItemLockFlg `NoDrop` and `Mannequin`; the
+    /// delivery send list leaves these rows white (kuluu-next-i0cp).
+    pub const NO_DROP: u8 = 0x05;
+    pub const MANNEQUIN: u8 = 0x1B;
     /// The slot cannot be picked: LSB raises it for the span of an item use, a synth or a trade
     /// offer and clears it when that resolves (vendor/server/src/map/ai/states/item_state.cpp
     /// CItemState::init and CItemState::Cleanup). For a use it is the only signal that lands

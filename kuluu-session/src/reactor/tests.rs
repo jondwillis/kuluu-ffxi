@@ -1671,6 +1671,7 @@ fn inv_slot(container: u8, index: u8, item_no: u16) -> AgentEvent {
                 quantity: 1,
                 locked: false,
                 unselectable: false,
+                lock_flg: 0,
                 price: 0,
                 charges_remaining: None,
                 next_use_vana_ts: None,

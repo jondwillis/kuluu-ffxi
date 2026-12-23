@@ -61,6 +61,17 @@ impl SfxEvent {
 pub const ATTACHED_VERTICAL_WEIGHT: f32 = 3.0;
 pub const UNATTACHED_VERTICAL_WEIGHT: f32 = 1.0;
 
+/// The sound of each Alarm Type choice 1 to 7, from the reference's table in
+/// `FFXiMain.dll` and its sound log
+/// (docs/social-sounds-paired-observations-20261201.json).
+const PARTY_INVITATION_SOUNDS: [u32; 7] = [27, 31, 33, 34, 38, 29, 22];
+
+/// The sound of an Alarm Type choice, or `None` for OFF.
+pub fn party_invitation_sound(choice: u16) -> Option<u32> {
+    let index = usize::from(choice).checked_sub(1)?;
+    PARTY_INVITATION_SOUNDS.get(index).copied()
+}
+
 #[derive(Resource, Debug, Clone, Default)]
 pub struct SystemSfxTable {
     pub zone_changed: Option<u32>,

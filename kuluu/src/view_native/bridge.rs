@@ -504,6 +504,7 @@ mod tests {
             quantity: 1,
             locked: true,
             unselectable: false,
+            lock_flg: 0,
             price: 0,
             charges_remaining: None,
             next_use_vana_ts: None,

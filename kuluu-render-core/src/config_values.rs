@@ -27,6 +27,9 @@ impl ConfigKey {
     pub const AUTO_DISCONNECT: Self = Self("auto_disconnect");
     pub const CHAT_FILTER_TELL: Self = Self("chat_filter_tell");
 
+    /// The Party menu's Alarm Type: 0 is OFF, 1 to 7 pick a sound.
+    pub const PARTY_INVITATION_SOUND: Self = Self("party_invitation_sound");
+
     /// A key for page data. Each name must belong to one field.
     pub const fn new(name: &'static str) -> Self {
         Self(name)

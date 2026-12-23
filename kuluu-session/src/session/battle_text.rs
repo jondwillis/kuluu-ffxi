@@ -1332,14 +1332,19 @@ pub(super) fn decode_party_invitation(data: &[u8]) -> Option<String> {
     (!name.is_empty()).then_some(name)
 }
 
+/// Whether an s2c 0x0DC invitation asks to form an alliance (Kind 5).
+pub(super) fn is_alliance_invitation(data: &[u8]) -> bool {
+    const KIND_OFFSET: usize = 7;
+    const KIND_ALLIANCE: u8 = 5;
+    data.get(KIND_OFFSET) == Some(&KIND_ALLIANCE)
+}
+
 /// Log line for an s2c 0x0DC invitation. The Kind byte at body offset 7
 /// separates an alliance invitation (5) from a party invitation. The reference
 /// logs "<name> invites you to form an alliance with their party." for the
 /// first (artifacts/parity-survey-61fc/w11/notes.md).
 pub(super) fn party_invitation_text(data: &[u8], inviter: &str) -> String {
-    const KIND_OFFSET: usize = 7;
-    const KIND_ALLIANCE: u8 = 5;
-    if data.get(KIND_OFFSET) == Some(&KIND_ALLIANCE) {
+    if is_alliance_invitation(data) {
         format!("{inviter} invites you to form an alliance with their party.")
     } else {
         format!("{inviter} invites you to join a party.")

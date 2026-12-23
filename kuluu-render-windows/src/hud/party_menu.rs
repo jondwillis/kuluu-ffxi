@@ -318,11 +318,20 @@ const SOLO_ROWS: &[PartyRow] = &[
         )
     },
     row("Languages", "Set party language."),
-    row(
-        "Alarm Type",
-        "Set audio alert for when you have been invited to a party.",
-    ),
+    PartyRow {
+        intent: PartyIntent::AlarmType,
+        ..row(
+            "Alarm Type",
+            "Set audio alert for when you have been invited to a party.",
+        )
+    },
 ];
+
+/// The Alarm Type list rows, OFF then sounds 1 to 7.
+pub const ALARM_TYPE_LABELS: [&str; 8] = ["OFF", "1", "2", "3", "4", "5", "6", "7"];
+
+/// The help line of the OFF row. The reference lines of the sound rows were not observed.
+pub const ALARM_OFF_HELP: &str = "Turn off audio alerts for party invitations (default).";
 
 const MEMBER_ROWS: &[PartyRow] = &[
     MEMBER_LIST,

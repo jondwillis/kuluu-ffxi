@@ -344,6 +344,14 @@ struct HeldIcon {
     kind: IconKind,
 }
 
+/// The square of an unused Link List row.
+#[derive(Component)]
+struct EmptyMemberCell(usize);
+
+/// Cells of one Link List page: members, then empty squares
+/// (artifacts/communications-568a/linkshell-two.png).
+const MEMBER_CELLS: usize = 10;
+
 #[derive(Component)]
 struct SlotTwoBadge(usize);
 
@@ -407,7 +415,7 @@ fn update_surface(
         page: MenuPageId::ROOT,
     };
     let active = mode.as_deref().is_some_and(|mode| {
-        matches!(mode, InputMode::Menu(stack) if stack.current().is_some_and(|level| level.kind == kind))
+        matches!(mode.menu_presentation(), InputMode::Menu(stack) if stack.current().is_some_and(|level| level.kind == kind))
     }) && dynamic
         .as_ref()
         .is_some_and(|dynamic| {
@@ -600,9 +608,26 @@ fn spawn_round_icon(
     }
 }
 
+fn spawn_empty_member_cell(parent: &mut ChildSpawnerCommands, slot: usize) {
+    parent.spawn((
+        EmptyMemberCell(slot),
+        Node {
+            display: Display::None,
+            position_type: PositionType::Absolute,
+            left: space::MARGIN.val(),
+            width: space::TOP_ROW.times(0.5).val(),
+            height: space::TOP_ROW.times(0.5).val(),
+            border: UiRect::all(space::GUTTER.times(0.5).val()),
+            ..default()
+        },
+        BackgroundColor(style::theme::CELL_BG),
+        BorderColor::all(style::theme::CELL_EDGE),
+    ));
+}
+
 /// The open Linkshell page and the item-list cursor beneath it.
 fn open_page(mode: Option<&InputMode>) -> Option<(LinkshellPage, usize, usize)> {
-    let InputMode::Menu(stack) = mode? else {
+    let InputMode::Menu(stack) = mode?.menu_presentation() else {
         return None;
     };
     let level = stack.current()?;
@@ -842,6 +867,14 @@ fn update_held_surface(
     mut headers: Query<&mut Text, With<HeldLinkshellHeader>>,
     mut icons: Query<(&HeldIcon, &mut Node), (Without<HeldLinkshellList>, Without<SlotTwoBadge>)>,
     mut badges: Query<(&SlotTwoBadge, &mut Node), (Without<HeldLinkshellList>, Without<HeldIcon>)>,
+    mut empty_cells: Query<
+        (&EmptyMemberCell, &mut Node),
+        (
+            Without<HeldLinkshellList>,
+            Without<HeldIcon>,
+            Without<SlotTwoBadge>,
+        ),
+    >,
 ) {
     let projection = providers
         .as_ref()
@@ -918,6 +951,7 @@ fn update_held_surface(
                                     );
                                 }
                                 spawn_member_cells(children, slot);
+                                spawn_empty_member_cell(children, slot);
                             });
                         });
                     });
@@ -934,6 +968,10 @@ fn update_held_surface(
                     label_width: Some(JOBS_WIDTH),
                     ..MenuListRow::new(&member.jobs)
                 })
+                .chain((screen.members.len()..MEMBER_CELLS).map(|_| MenuListRow {
+                    leading_icon: true,
+                    ..MenuListRow::new("")
+                }))
                 .collect(),
             cursor: Some(page_cursor),
             // A member menu takes input from the list it opened from.
@@ -957,7 +995,8 @@ fn update_held_surface(
                 .collect(),
             cursor: Some(cursor),
             // The cursor row stays marked without focus while a page of that item is open.
-            focused: page == LinkshellPage::Root,
+            focused: page == LinkshellPage::Root
+                && !matches!(mode.as_deref(), Some(InputMode::Chat(_))),
             ..default()
         }
     };
@@ -991,6 +1030,13 @@ fn update_held_surface(
                 .is_some_and(|item| icon.kind.shows(&item.kind)),
         };
         let display = if want { Display::Flex } else { Display::None };
+        if node.display != display {
+            node.display = display;
+        }
+    }
+    for (cell, mut node) in &mut empty_cells {
+        let show = members && (screen.members.len()..MEMBER_CELLS).contains(&cell.0);
+        let display = if show { Display::Flex } else { Display::None };
         if node.display != display {
             node.display = display;
         }

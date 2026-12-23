@@ -7,9 +7,9 @@ use bevy::asset::RenderAssetUsages;
 use bevy::image::ImageSampler;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-use ffxi_dat::map_image::{
-    status_description_at, status_icon_at, status_timer_hidden_at, STATUS_ICON_FILE_ID,
-};
+#[cfg(not(feature = "enhanced-buff-timers"))]
+use ffxi_dat::map_image::status_timer_hidden_at;
+use ffxi_dat::map_image::{status_description_at, status_icon_at, STATUS_ICON_FILE_ID};
 use ffxi_dat::DatRoot;
 
 use crate::hud::style::{self, theme};
@@ -34,6 +34,7 @@ impl StatusIconCache {
     }
 
     /// Whether the effect's record hides its countdown and its expiry pulse.
+    #[cfg(not(feature = "enhanced-buff-timers"))]
     fn timer_hidden(&self, status_id: u16) -> bool {
         self.dat
             .as_ref()
