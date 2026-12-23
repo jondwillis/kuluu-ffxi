@@ -31,6 +31,19 @@ class ScorecardStoreTest(unittest.TestCase):
             self.assertIn('b.json', store.save(doc, target))
             self.assertFalse((target / 'b.json').exists())
 
+    def test_save_leaves_the_files_of_unchanged_families(self):
+        doc = {'rows': [row('a', '1'), row('big', '2'), row('big', '3')]}
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / 'sc'
+            store.save(doc, target)
+            other = json.dumps({'rows': doc['rows'][1:2]}, indent=4) + '\n'
+            (target / 'big.json').write_text(other, encoding='utf-8')
+            (target / 'big.2.json').write_text(store.dumps({'rows': doc['rows'][2:]}), encoding='utf-8')
+            doc['rows'][0]['evidence'] = 'changed'
+            self.assertEqual(store.save(doc, target), ['a.json'])
+            self.assertEqual((target / 'big.json').read_text(encoding='utf-8'), other)
+            self.assertTrue((target / 'big.2.json').exists())
+
     def test_large_family_splits_with_stable_suffix(self):
         doc = {'rows': [row('big', str(n), 400) for n in range(10)]}
         with tempfile.TemporaryDirectory() as tmp:

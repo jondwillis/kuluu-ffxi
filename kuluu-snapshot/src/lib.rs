@@ -15,295 +15,44 @@ pub use self_blue_magic::*;
 pub mod self_chat;
 pub use self_chat::*;
 
-// v49: CharFlags.visibility_listed - the s2c 0x077 visibility list names the
-// entity, which releases a gated 0x00E actor (kuluu-next-fk50.66).
-// v48: SceneSnapshot.equipped_refs preserves equipment instance identity
-// across containers, independently from resolved item numbers.
-// v47: SceneSnapshot.player_trade - player-to-player trade from s2c
-// 0x021-0x025: the pending request, the partner, both offers, the partner's
-// OK lock, and counters for slot updates and closes (kuluu-next-zdd.21).
-// v45: CutsceneCue::ClockHold gains `minute` and `day_from_epoch` (0xA9
-// SET_CLOCK_DATE jumps the whole date to Vana day 7*work[1] at 00:30; 0xC9
-// ENABLE_TIMER releases the hold), so the 0x77/0x78 hour-only shape now carries
-// minute 0 and no day (research/XiEvents/OpCodes/0x00A9.md, 0x00C9.md,
-// 0x0077.md, 0x0078.md).
-// v44: CutsceneCue::Transpar (0x6C) - the target's alpha fade to the authored
-// byte over the authored frame count, the first actor-colour drive on the cue
-// channel (research/XiEvents/OpCodes/0x006C.md).
-// v43: CutsceneCue::PlayerControl (0x20) - the script's write of retail's
-// CliEventUcFlag, so an event that releases the player mid-script (the flag's 0) stops the
-// event-wide pin instead of holding it to EVENT_END
-// (research/XiEvents/OpCodes/0x0020.md).
-// v42: ViewerEvent::Knockbacks - every target result of one 0x028 that landed with a
-// knockback level (GP_SERV_COMMAND_BATTLE2::pack), so the client can shove the victims when
-// the skill routine's knockback stage fires; ActionStarted.outcome carries the first
-// target's only.
-// v41: EntityLook::Transport.travel_secs - the lift's seconds between floors from the 0x0E
-// name block, the fallback for a shaft whose zone DAT routine states no travel of its own.
-// v40: InventoryItem.unselectable - the NoSelect lock an in-flight item use holds, which is the
-// only word the client gets that the item is spent until the use resolves seconds later.
-// v39: CutsceneCue::ActorMove.speed is the raw 0x32 MainSpeed operand (i32,
-// scaled by ffxi_event EVENT_SPEED_SCALE at the consumer) instead of yalms/sec
-// as f32, which restores Eq on CutsceneCue for keyed hold tables.
-// v38: CutsceneCue::HudHide (0x67/0x68) + CutsceneCue::ClockHold (0x77/0x78) and
-// ViewerEvent::{MapOpen, MapMarkerPlaced, MapClosed} (event script 0xC8/0x8B/0x8A).
-// v37: SceneSnapshot.self_pet_targid - the owner-only 0x068 PetSync targid, which
-// PET-flagged ability targeting needs to offer the caster's own pet.
-// v36: DialogState.{cancel_armed, speaker_index, contains_item} - retail's
-// CliEventCancelFlag, the per-frame speaker's target index, and whether the line
-// carried an item / key-item marker before substitution.
-// v35: CutsceneCue::ZoneScheduler.zone_id - the 0x2D zone scene now carries the
-// current zone so the host resolves its key out of the zone's own model DAT (with
-// the entrance/instance partner and non-model carriers as fallbacks) instead of the
-// global title-screen scene DAT.
-// v34: CutsceneCue::EntityName (0xB5 case 0 display-name change, fed by the
-// s2c 0x005D PENDINGSTR table via 0xB4 case 1).
-// v33: CutsceneCue::ExtScheduler.motion - the 0x66 Tpc package now carries its two
-// container file ids (A + the CIB-waist-selected B) instead of one flat id; None is the
-// out-of-range package, which loads nothing.
-// v32: CutsceneCue::ZoneScheduler - the 0x2D/0x54 zone scene routine out of the global
-// scene DAT (ROM/0/23.DAT), whose camera routes drive the operator camera.
-// v31: CutsceneCue::ExtScheduler (the 0x5B/0x66 motion-resource cue) and the
-// actor cues ActorMove / ActorPlace / ActorFace / ActorLookAt / ActorStopAction
-// that a REQSET-spawned NPC script emits.
-// v30: ViewerEvent::ActionStarted.outcome - the first result block as one typed
-// Option<ResultOutcome> (resolution + info bits + hitDistortion + knockback, ffxi-proto enums
-// from the pinned vendor/server headers) instead of four parallel u8 fields that spelled "no
-// result block" as zero. None means no result block was read; resolution 0 is Hit, so absence
-// must not be a value.
-// v29: ViewerEvent::ActionStarted.{info, hit_distortion, knockback, kind} - the first
-// result's per-result outcome bits packed by BATTLE2 (s2c 0x028): Defeated/CriticalHit
-// flags, the hit-distortion level and the knockback level that drive the victim's reaction
-// routine.
-// v28: InventoryItem.use_delay_end_vana_ts + ready (enchanted-item equip delay).
-// v27: CharFlags.graph_size - Flags1.GraphSize, the server's per-entity size class.
-// It indexes the model's four authored CIB scales, so without it every entity
-// renders at the model's index-0 size and mob size variation is lost.
-// v26: ViewerEvent::ActionStarted.outcome - the first result's (info, hitDistortion,
-// knockback) bits (GP_SERV_COMMAND_BATTLE2::pack) that drive the victim's reaction routine.
-// v25: ViewerEvent::TargetChanged - the server-pushed retarget (s2c 0x058 ASSIST).
-// Nothing in the snapshot carries the server's chosen target, so /assist and
-// auto-target-after-kill had no way to move the client's target cursor.
-// v24: Entity.monstrosity and CharFlags.{invis, job_master_display}.
-// v23: SceneSnapshot.death_menu_offer — the durable s2c 0x0F9 Raise/Reraise or
-// Tractor offer shown while dead. (Upstream's "v20"; renumbered on merge because our
-// side had already spent 20-22 on zone_generation / untargetable / name_vis.)
-// v22: Entity.name_vis is now Option<u8> — None until a General-block update carries
-// it. The byte rides UPDATE_HP (entity_update.cpp CEntityUpdatePacket::updateWith), not the Position block,
-// so a POS-only 0x00E must not clobber the last known value with its zero-filled byte.
-// v21: Entity.char_flags.untargetable — flags1 TargetOffFlag, the server's
-// targetability authority (LSB m_flags FLAG_UNTARGETABLE for NPC/MOB, the explicit
-// "Untargetable player" bit for PCs). namevis no longer gates targeting.
-// v20: SceneSnapshot.zone_generation — a counter bumped on every zone change so the
-// party frame's content key differs after a transition even when the roster is
-// byte-identical to the previous zone (the fast-path race where the 0x0DD/0x0DF refill
-// lands in the same poll as the ZoneChanged clear).
-// v19: the cutscene channel — ViewerEvent::{CutsceneStarted,CutsceneCue,CutsceneEnded} plus
-// CutsceneCue/CutsceneActor. The event VM's staging opcodes (actor motion, screen fade,
-// camera lock, event-hide, mount) had no way across the boundary at all before this.
-// v18: EntityLook::Door.door_id — the door's FourCC, which joins the entity to the MZB
-// placement group and the zone-DAT routines that swing it (nothing else on the wire can).
-// v17: ViewerEvent::Auction{MenuOpened,BidResult,SellResult,SellRefused,CancelResult,
-// SearchFailed} — edge-triggered AH outcomes the HUD turns into retail chat echoes
-// (the snapshot's AuctionUi carries only the settled state, not the transition).
-// v16: SceneSnapshot.auction — the Auction House surface (counter open flag, browse
-// catalog, price history, the 7 sales-status slots, fee quote, busy spinner).
-// v15: Entity.mount + SceneSnapshot.self_mount — which mount is being ridden, which picks
-// the mount's model. `animation`/`self_server_status` say only *that* someone is mounted.
-// v14: the retail /check window's remaining panes — CheckResult.linkshell, SceneSnapshot
-// .check_message (s2c 0x0CA), and SceneSnapshot.bazaar as a browsed-bazaar view (seller +
-// per-slot rows with tax) instead of the old never-populated Vec<BazaarEntry>.
-// v13: SceneSnapshot.chat_base_seq — the absolute history index of chat[0], so the viewer can
-// merge its local toasts against a key that a full-snapshot resend does not renumber.
-// v12: ViewerEvent::ActionStarted.animation — the BATTLE2 first-result animation index for
-// every category, which is what keys the caster's effect DAT (the action id does not).
-// v11: ChatLine.spans (per-substitution colouring — retail renders a drop line's item name
-// green against the rest) and SceneSnapshot.treasure_pool (the 10 pool slots).
-// v10: Entity.char_flags (0x0D/0x0E Flags1-3, for retail nameplate colour + icon markers) and
-// PartyMember.party_no (GAttr.PartyNo, to tell an alliance-mate's claim from a party-mate's).
-// v9: ViewerEvent::ActionStarted.result — optional (resolution, animation) pair (None for a
-// truncated, result-less, or non-basic-attack BATTLE2 body).
-// v8: SceneSnapshot.self_server_status (0x037 animation byte for self — the server's
-// authoritative rest state, which CHAR_PC only carries for other players).
-// v7: ViewerEvent::ActionStarted.{resolution, animation} (BATTLE2 first-result hit type +
-// swing slot, for the melee reaction/swing routines).
-// v6: ViewerEvent::ActionStarted.target_id (BATTLE2 primary target, for DAT attachType placement).
-// v5: InventoryItem.charges_remaining + next_use_vana_ts (item recast/charges).
-// v4: SceneSnapshot.delivery_box (dedicated delivery screen) + ViewerCommand::DeliveryBox
-// (postcard frames are not self-describing, so any shape change bumps this).
-// v49: CharFlags.npc_motion preserves the authored NPC motion-family selection.
-// v50: Entity.position_update carries authored arrival timing and packet identity.
-// v51: SceneSnapshot.inventory_initial_load_complete exposes initial inventory stream completion.
-// v52: SceneSnapshot.storage_access separates observed display capacities and storage access facts.
-// v53: SceneSnapshot.self_vitals_ready distinguishes authoritative self vitals from roster placeholders.
-// v54: Learned-data receipt qualifiers and optional acquired traits.
-// v55: Optional genuine self status receipt, separate from legacy presentation status.
-// v56: Optional dedicated advertised MountID catalog.
-// v57: Independent optional LOGIN self word and CLISTATUS main-job receipts.
-// v58: Optional ordered genuine CHAR_STATUS self-effect slots.
-// v59: Versioned sampled spell recasts, separate from provisional outgoing throttling.
-// v60: Coherent CLISTATUS jobs, complete ability-cache readiness, and subtype-five words.
-// v61: Optional origin-tagged current self chat getter sources.
-// v62: Chat item metadata distinguishes unknown, initialized, cleared and received bytes.
-// v63: Optional received Blue Magic selection records and LOGIN/JOB_INFO job fields.
-// v64: Optional complete first-result action values.
-// v65: Combined Blue Magic source records and complete action values.
-// v66: Optional received opaque prefix bytes accompany Blue Magic selections.
-// v67: DialogState.default_choice carries the event script's opening selection row.
-// v68: ViewerEvent::SelfRepositioned - the server placed the local player (s2c 0x05B/0x065).
-// v69: ViewerEvent::SelfRepositioned carries the placed heading.
-// v70: ChatChannel::ServerMessage - the server message shown at login (s2c 0x04D).
-// v71: ChatChannel::Area - the client's area line at zone entry.
-// v72: ChatChannel::ZoneMessage - speakerless zone dialog lines with their log mode.
-// v73: ChatChannel::ZoneMessage becomes GameMessage and also carries system messages.
-// v74: SceneSnapshot.mh_guest - the Mog House belongs to another character.
-// v75: CharStats carries exp, exp_next, su_level, nation and rank from the self stat block.
-// v76: DialogState.map_rows carries the map marker of each choice row of a map query.
-//      DialogState.query_serial counts the selections an event script opened.
-// v77: SceneSnapshot.entity_masters - the master of each pet or charmed monster (s2c 0x067).
-// v78: Preserve separate and initialized NPC appearance forms.
-// v79: Publish scoped Linkshell item receipts for inventory consumers.
-// v80: Publish independent Conquest world and points receipts.
-// v81: CutsceneCue::ActorModelHidden - an event's model hold apart from its hide flag.
-// v82: SceneSnapshot.party_member_list - the Party > Member List search answer.
-// v83: ViewerEvent::AdditionalEffect - the first result's add-effect kind of one 0x028.
-// v84: SceneSnapshot.linkshell_roster - the Linkshell > Link List search answer.
-// v85: ViewerEvent::CombatPopups - the damage numbers and misses of one 0x028.
-// v86: LinkshellRosterRow.linkshell_rank - each member's shell, sack or pearl rank.
-// v87: guild shop sell list and sell_complete (s2c 0x085).
-// v88: SceneSnapshot.furnishings - placed Mog House furnishings from item extdata.
-// v89: AhSaleStatus.market_no - the listing's market from the 0x04C sale-status parcel.
-// v90: SceneSnapshot.equip_lock_slots - the equipment slots s2c 0x01B locks.
-// v91: DeliverySlot.sale - the item and count an auction-proceeds parcel pays for.
-// v92: SceneSnapshot.player_search - the player search answer for one query revision.
-// v93: SceneSnapshot.synthesis_result - the last crystal synthesis result (s2c 0x06F).
-// v94: ViewerEvent::ZoneLineEntered and ViewerEvent::ZoneLineRefused - the zone-line hold.
-// v95: SceneSnapshot.item_augments - the augment words of augmented items from item extdata.
-// v96: SceneSnapshot.self_automaton - the own automaton set from s2c 0x044 while PUP.
-// v97: SceneSnapshot.zones_visited and PlayerSearchScope::{Region, AllAreas} - the Search area list.
-// v98: SelfChatSources.unity_chat_preference - the s2c 0x061 Unity chat setting.
-// v99: CutsceneCue::ActorMove.spatial - opcode 0x5A three-axis travel.
-// v100: CutsceneCue::ActorTransform - the event NPC current work transform.
-// v101: Event map openers carry an authored submap and placed markers carry their slot.
-// v102: Check replies include the equipped linkshell icon and tint.
-// v103: Inventory instances carry Unfinished Escutcheon progress.
-// v104: server chat-filter words accompany the character snapshot.
-// v105: ChatChannel::Linkshell2 separates the second linkshell from the first.
-// v106: ChatChannel::AssistJ and AssistE carry the Assist channel lines.
-// v107: SceneSnapshot.roe_active_log - the Records of Eminence log (s2c 0x111).
-// v108: CharStats carries the master level block of s2c 0x061.
-// v109: ViewerEvent::ActorRoutineStarted - a server-started actor routine (s2c 0x038).
-// v110: ViewerEvent::ZoneRoutineStarted - a server-started zone routine (s2c 0x039, no actor).
-// v111: ActorRoutineStarted.zone_dat - s2c 0x039 with actors searches the zone DAT, not the model.
-// v112: ChatLine.relation - the actor relation of a third-party hit or miss line (modes 40 and 41).
-// v113: ViewerEvent::ActorMagicCast - a server-started cast animation (s2c 0x03A).
-// v114: DialogState.item_rows - the item of each row of an item-aware event query.
-// v115: SceneSnapshot.event_scene_zone and CutsceneCue::SceneMapLoad/SceneMapRestore (0x34/0x35).
-// v116: SceneSnapshot.event_actor_scales (0xB6 0x0F/0x17) and CutsceneCue::CameraOffset
-// (0x46 case 3).
-// v117: SceneSnapshot.event_wind and event_actor_flags, CutsceneCue::WindOverride and ActorFlag
-// (0x97, 0x33, 0x92, 0x94).
-// v118: EventActorFlags bits for 0x2F, 0x61, 0x84, 0x86, 0x95, 0x96, 0xA4, 0xA5 and 0xC0,
-// and the matching EventActorFlag variants.
-// v119: SceneSnapshot.event_weather, CutsceneCue::WeatherOverride and WeatherRestore
-// (0xAE sub 0, 0x77, 0x78), and the EventActorFlags blink_held and talk_stopped bits (0x81, 0x7B).
-// v120: EventActorFlags talking, looking_at_point and talk_word replace talk_stopped, with the
-// EventActorFlag::Talk and LookAtPoint variants (0x1E, 0x4A, 0x79 talk start; 0x7B stop).
-// v121: DialogState.choice_colors - the coloured runs of each choice row.
-// v122: EventActorFlags drops op_84 and replaces op_61 with op_61_cleared (+0x128 bit 0x1 reads
-// set at spawn); EventActorFlag::Op84 becomes ModelRebuild, a request with no lasting state.
-// v123: EventActorFlags.op_7c_cleared and EventActorFlag::Op7c (+0x128 bit 0x20000 reads set at
-// spawn); end_event also clears the 0x86, 0xA4 and 0xA5 bits.
-// v124: EventActorFlag::Talk carries its listener and LookAtPoint its two angles;
-// EventActorFlags.talk_listener, look_pitch and look_yaw hold them for the head look.
-// v125: SceneSnapshot.event_scene_sub_area and CutsceneCue::SceneSubArea (0x75 case 0).
-// v126: SceneSnapshot.unity_info - the Unity Information values (s2c 0x061 and 0x063 type 7).
-// v127: CutsceneCue::EventParticipant - the actors whose DAT blocks list the running event.
-// v128: SceneSnapshot.map_marker_masks - the registration masks of s2c 0x063 type 6.
-// v129: EventActorFlags.deferred_task and EventActorFlag::DeferredTask (0x7A case 4).
-// v130: ViewerEvent::EntityEmoted.event_actor - the event cue actor of an emote from 0x6E.
-// v131: ViewerEvent::JobChangeEffectStarted - the Mog House job-change effect.
-// v132: ProgressionValues.merit_levels - the merit levels and next costs of s2c 0x08C.
-// v133: ChatLine.result - the 0x028 action and result a battle-log line reports.
-// v134: SceneSnapshot.roe - Records of Eminence currencies, completed set and readiness.
-// v135: CutsceneCue::ActorAttachmentsReleased and SceneReset (0x34/0x35 passes 1 and 3).
-// v136: ViewerEvent::MapMarkerRemoved - event script 0xB9 clears an event marker slot.
-// v137: SceneSnapshot.own_pet - the 0x068 pet state, which outlives the pet entity's update range.
-// v138: SceneSnapshot.play_time_synced_unix - the clock second of the s2c 0x00A PlayTime report.
-// v139: SceneSnapshot.blacklist and blacklist_reply - s2c 0x041 and 0x042.
-// v140: ActorRelation::Npc - the NPC relation class of a battle line.
-// v141: SceneSnapshot.objective - the s2c 0x075 countdown, progress rows, help ids and fence.
-// v142: ViewerEvent::FollowUpSwings - the swings of a basic attack's 0x028 after the first.
-// v143: DialogState.choice_item_tags - the item each tagged choice row names for its item colour.
-// v144: ChatLine.battle and CombatPopupResult.battle - the decoded result metadata
-//       (packet kind, message id, actors and slot) that Damage Display and Chat Filters read.
-// v145: SceneSnapshot.area_zone - the 0x00A MapNumber area, when it differs from ZoneNo.
-// v146: DialogState.prompt_item_tag - the item a prompt's text names for its item colour.
-// v147: DialogState.item_card - the item an event item-information card shows (0x93/0xCC).
-// v148: SceneSnapshot.item_augment_headers - the augment kind and sub-kind of container items.
-// v149: ChatSpanKind::Highlight - an event speech keyword run set by {SetColor:5}.
-// v150: SceneSnapshot.config_word - the character's config word from login ConfData and 0x0B4.
-// v151: SceneSnapshot.fish_ranking - the 0xB3 Fish Ranking list window.
-// v152: SceneSnapshot.own_search_comment - the character's own search comment lines.
-// v153: CharStats title, rank points and home point; SceneSnapshot.mastery_rank.
-// v154: NetStats.send_health and recv_health are optional; null means no sample yet.
-// v155: ChatSpanKind::PlayerName - the crafter name in an s2c 0x070 line.
-// v156: ViewerEvent::MusicVolumeChanged.fade_frames - the 0x5D ramp length.
-// v157: TradeClose::Refused and Silent - the 0x022 refusal and no-line results.
-// v158: SceneSnapshot.own_bazaar_message - the character's own bazaar comment from the zone-entry s2c 0x0CA.
-// v159: ShopState.list_reset - the s2c 0x040 counter that pops the shop window to its picker.
-// v160: ChatSpanKind::Objective - a Records of Eminence objective name in a battle line.
-// v161: SceneSnapshot.geo_indi_auras - the Indi aura each character shows (s2c 0x037 and 0x00D).
-// v162: ViewerEvent::StyleLockSet - the Style Lock mode of an s2c 0x11B.
-// v163: SceneSnapshot.roe_active_log_arrivals - the count of s2c 0x111 arrivals.
-// v164: ViewerEvent::SynthesisEffectStarted - a crafter's element effect (s2c 0x030).
-// v165: CharFlags.special_spawn - the 0x0E Flags3 special spawn bit (an avatar's `spop` arrival).
-// v166: CutsceneCue::PresentationKeep - opcode 0x30 keeps the screen colour past the event end.
-// v167: CutsceneCue::ActorEventField (0xAE subs 1-8) added; CutsceneCue::ActorModelHidden
-// removed, since 0x59 case 5 is the floor-snap hold.
-// v168: ViewerEvent::GmTellPrompt - an s2c 0x017 kind 0x0C prompt; DialogState lost custom_menu.
-// v169: SceneSnapshot.quest_log - the current and completed quest bits (s2c 0x056).
-// v170: SceneSnapshot.mission_log - the current and completed mission values (s2c 0x056).
-// v171: ViewerEvent::PartyCallCue - the call sound of a party chat line.
-// v172: SceneSnapshot.chocobet - the Chocobet odds board and entrant card (s2c 0x073/0x074).
-// v173: CharFlags.no_turn_routine - the 0x0E Flags1 bit 30 that disables the turn routines.
-// v174: ChocobetEntrant.abilities and order; ChocobetView.refresh_ends_unix_ms.
-// v176: MogHouseMenuLevel::DeliveryChooser - the chooser frame has its own presentation.
-// v179: MeritValues.exp_capped and can_use_merit - the 0x063 type 2 bits 14 and 13.
-// v180: SceneSnapshot.party_status_effects - the other members' status icons (s2c 0x076).
-// v181: SceneSnapshot.self_conflict - the Petra count of 0x0E6 and the Gate Breach bit of 0x037.
-// v182: ViewerEvent::ActionStarted.first_resolution - mob skill `dami` switches branch on it.
-// v183: SceneSnapshot.mentor_rank and can_thumbs_up_mentor of 0x01B; ViewerEvent::PartyCallCue
-//       kind and sender - call tags pulse the controller.
-// v184: SelfConflict.board - the 0x0E6 mode 2 scoreboard values.
-// v185: InventoryItem.lock_flg - the raw lock flag, for the delivery send list rule;
-// ViewerEvent::PartyInvitationCue.
-// v186: SceneSnapshot.maze_unlocks and maze_tabulae, DialogState.maze_view - the Maze
-//       unlock sets of s2c 0x0AD, the tabula extdata and the event's tabula view.
-// v187: CharFlags.ballista_info and team_word - the team state of 0x0D, 0x037 and 0x067.
-// v188: MogHouseMenuLevel - the crystal chooser, crystal list and the Feed, Dry and Harvest questions.
-// v189: CharFlags.npc_away_sub - the away glyph sub-value of an NPC. PlayerSearchRow.seeking,
-//       .auto_party, .away and .languages - the result row's marks and language letters.
-// v193: ViewerEvent::EntityJumped, s2c 0x11E.
-// v194: ViewerEvent::ChocoboDigStarted - the dig motion of s2c 0x02F.
-// v198: SceneSnapshot.self_drawn_pos and SceneDelta.self_drawn_pos - the event's drawn player pose.
-// v199: SceneSnapshot.concierge_listing - the s2c 0x048 linkshell list; DialogState.concierge_list.
-// v200: FurnishingPlacement.growth and seed - the plant of a flowerpot. CutsceneCue::
-//       SoundEffectLimit (0xD9). ActorFieldChange::Rotation and ResetRotation (0xD8).
-// v201: CharFlags.level_sync and PartyMember.is_level_sync - Level Sync marker and designee.
-// v202: ViewerEvent::MapViewSet - the event's map window view (script 0xB4 case 0x14).
-// v205: CheckResult.ballista - the chevron block of s2c 0x0C9 - with ConquestWorld.besieged
-// (s2c 0x05E) and SceneSnapshot.campaign (s2c 0x071 mode 2).
-// v214: SceneSnapshot.item_help_lines - the item help's exdata line (Chocobet tickets).
-// v218: SceneSnapshot.event_ko_deferred - a K.O. presentation waiting for the event end.
-// v219: MogHouseMenuLevel::RemodelStyles and RemodelConfirm.
-// v220: FishRankingRow.fish_rank - the rank title of a Fish Ranking row.
-// v221: FurnishingPlacement.mannequin - the look and pose of a mannequin.
-// v222: SceneSnapshot.self_frozen - 0x037's freeze flag - and ItemHelpLine.item_type, the
-//       item DAT type a help line belongs to (contest fish measurements).
-// v223: ProgressionValues.job_point_levels - the job point levels of s2c 0x08D.
-// v225: ProgressionValues.alter_ego - the alter ego point table of s2c 0x08E.
-pub const PROTOCOL_VERSION: u32 = 225;
+/// The wire identity that a server sends in [`Frame::Hello`] and a viewer compares for equality.
+/// It is a hash of this crate's source, so nobody allocates a number and two branches cannot
+/// collide. It is not ordered. Any source edit changes it, a comment included.
+///
+/// Limit: the hash does not see a type from another crate. A snapshot that serialized one would
+/// keep its version across a layout change in that type. The crate has no such type today.
+#[allow(long_running_const_eval)]
+pub const PROTOCOL_VERSION: u32 = hash_sources(SOURCES);
+
+/// Every source file of this crate, in hash order. A test fails when one is missing.
+const SOURCES: &[(&str, &str)] = &[
+    ("ability_charges.rs", include_str!("ability_charges.rs")),
+    ("lib.rs", include_str!("lib.rs")),
+    ("movement_lock.rs", include_str!("movement_lock.rs")),
+    ("prompt_text.rs", include_str!("prompt_text.rs")),
+    ("self_automaton.rs", include_str!("self_automaton.rs")),
+    ("self_blue_magic.rs", include_str!("self_blue_magic.rs")),
+    ("self_chat.rs", include_str!("self_chat.rs")),
+];
+
+/// 32-bit FNV-1a over the file texts. It skips carriage returns, so a CRLF checkout agrees with
+/// an LF checkout.
+const fn hash_sources(sources: &[(&str, &str)]) -> u32 {
+    let mut hash: u32 = 0x811c_9dc5;
+    let mut file = 0;
+    while file < sources.len() {
+        let text = sources[file].1.as_bytes();
+        let mut at = 0;
+        while at < text.len() {
+            if text[at] != b'\r' {
+                hash = (hash ^ text[at] as u32).wrapping_mul(0x0100_0193);
+            }
+            at += 1;
+        }
+        file += 1;
+    }
+    hash
+}
 
 /// One view change of an event's map window: the offset of the view centre from
 /// the sheet centre in thousandths of a unit of a 512-unit window, the zoom in
@@ -6403,10 +6152,29 @@ mod tests {
     }
 
     #[test]
+    fn the_protocol_hash_covers_every_source_file() {
+        fn walk(root: &std::path::Path, dir: &std::path::Path, found: &mut Vec<String>) {
+            for entry in std::fs::read_dir(dir).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    walk(root, &path, found);
+                } else if path.extension().is_some_and(|ext| ext == "rs") {
+                    let name = path.strip_prefix(root).unwrap().to_str().unwrap();
+                    found.push(name.replace('\\', "/"));
+                }
+            }
+        }
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut found = Vec::new();
+        walk(&root, &root, &mut found);
+        found.sort();
+        let listed: Vec<&str> = SOURCES.iter().map(|(name, _)| *name).collect();
+        assert_eq!(listed, found, "add the new file to SOURCES");
+    }
+
+    #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 225;
         const STAMP: u32 = 0x1200_3400;
-        assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
         snapshot.voyage = Some(Voyage {
             start: STAMP,
