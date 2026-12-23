@@ -636,10 +636,10 @@ fn fishing_blocks_sit_within_the_era_skew_of_the_lsb_pin() {
 /// what lets a zone message name its own line when the server numbers the
 /// dialog table from a different client era, so it has to hold on the real DAT
 /// — the decoder has to see through the `{Auto:N}` terminators and inline tags
-/// these entries carry. The server's own stack message for a sairui-ran
-/// landed on the parameterless neighbour on both installs in hand, so feeding
-/// one back in has to resolve to the obtained line rather than print the
-/// neighbour.
+/// these entries carry. An install that numbers its text as the server does
+/// prints the parameterless neighbour when a message names it. On another
+/// client era the server's stack message for a sairui-ran lands there by
+/// skew, so it has to resolve to the obtained line instead.
 #[test]
 fn the_item_obtained_line_is_the_only_shape_its_neighbours_are_not() {
     let Some(root) = install() else {
@@ -679,9 +679,13 @@ fn the_item_obtained_line_is_the_only_shape_its_neighbours_are_not() {
                 &[SAIRUI_RAN_ITEM_NO, SAIRUI_RAN_DISPENSED],
             )
             .unwrap_or_else(|| panic!("zone {zone} entry {wire} resolved to nothing"));
-        assert!(
+        let same_numbering = find_fishing_block(&dat).is_some()
+            && find_fishing_block(&dat) == ffxi_proto::fishing_messages::zone_offset(zone);
+        assert_eq!(
             line.0.starts_with(ITEM_OBTAINED_PLURAL_PREFIX),
-            "zone {zone}: wire index {wire} printed {line:?}, not the obtained line at {obtain}"
+            !same_numbering,
+            "zone {zone}: wire index {wire} printed {line:?}; obtained line at {obtain}, \
+             install numbers like the server: {same_numbering}"
         );
     }
 }
