@@ -10680,6 +10680,15 @@
    "bead": "kuluu-next-dwfc.4.7",
    "evidence": "docs/effects-spell-row-retrial-observations-20261222.json; artifacts/implement-b978-w36/spells/sleepga2_pillar_zoom.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ru'Aun Gardens floor at 0,-56,-590: stone and grass textures of the sub-area interior",
+   "status": "matched",
+   "reason": "Kuluu c4bf5b15b draws the zone's stone and grass textures with the reference layout (paired stored frame); stone tint differs by about 14 levels at a later Vana time.",
+   "bead": "kuluu-next-4cz2",
+   "evidence": "docs/ruaun-floor-subarea-textures-observations-20261222.json",
+   "identity": "november"
   }
  ]
 }

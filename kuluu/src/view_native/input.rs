@@ -2149,8 +2149,19 @@ pub fn dispatch_movement_system(
             if floor_z - basis_pos.z > SAME_PLACEMENT_YALMS {
                 chase.seat_rise = floor_z - basis_pos.z;
             }
-            if (floor_z - basis_pos.z).abs() > 1e-3 {
-                basis_pos.z = floor_z;
+            // Wire space has height in z; the contact kernel takes Bevy space.
+            let arrival = Vec3::new(basis_pos.x, -basis_pos.z, -basis_pos.y);
+            let settled = super::walker::reference_contact::settle_placement(
+                &*env.collision,
+                arrival,
+                -floor_z,
+            );
+            let (x, y) = (settled.x, -settled.z);
+            if (floor_z - basis_pos.z).abs() > 1e-3
+                || (x - basis_pos.x).hypot(y - basis_pos.y) > 1e-3
+            {
+                (basis_pos.x, basis_pos.y, basis_pos.z) = (x, y, floor_z);
+                prediction.pos = basis_pos;
                 prediction.teleported = true;
                 let _ = cmd_tx.0.try_send(AgentCommand::Move {
                     x: basis_pos.x,

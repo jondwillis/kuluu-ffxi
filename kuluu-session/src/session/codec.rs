@@ -382,6 +382,29 @@ pub fn build_subpacket_map_markers_req(sync: u16) -> Vec<u8> {
     build_subpacket_header(ffxi_proto::map::c2s::MAP_MARKERS, 1, sync).to_vec()
 }
 
+/// c2s 0x11D jump request: the header, the character's id and entity index, and
+/// two zero bytes.
+pub(crate) fn build_subpacket_jump(sync: u16, id: u32, act_index: u16) -> Vec<u8> {
+    let mut buf = vec![0u8; 12];
+    buf[0..4].copy_from_slice(&build_subpacket_header(ffxi_proto::map::c2s::JUMP, 3, sync));
+    buf[4..8].copy_from_slice(&id.to_le_bytes());
+    buf[8..10].copy_from_slice(&act_index.to_le_bytes());
+    buf
+}
+
+/// c2s 0x113 chair request: the header, the mode word and the chair number.
+pub(crate) fn build_subpacket_sitchair(sync: u16, mode: u32, chair: u32) -> Vec<u8> {
+    let mut buf = vec![0u8; 12];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::SITCHAIR,
+        3,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&mode.to_le_bytes());
+    buf[8..12].copy_from_slice(&chair.to_le_bytes());
+    buf
+}
+
 /// c2s 0x0A2 dice request: the header and one zero word.
 pub fn build_subpacket_dice(sync: u16) -> Vec<u8> {
     let mut buf = vec![0u8; 8];

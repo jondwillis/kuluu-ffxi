@@ -2765,6 +2765,7 @@ impl SessionState {
             | AgentEvent::SceneSummary { .. }
             | AgentEvent::ActionStarted { .. }
             | AgentEvent::EntityEmoted { .. }
+            | AgentEvent::EntityJumped { .. }
             | AgentEvent::HumanInControl { .. }
             | AgentEvent::HumanReleased
             | AgentEvent::MusicChanged { .. }
@@ -3508,6 +3509,11 @@ pub enum AgentEvent {
         param: u16,
         mode: u8,
         event_actor: Option<CutsceneActor>,
+    },
+
+    /// s2c 0x11E JUMP: the named character jumps once.
+    EntityJumped {
+        actor_id: u32,
     },
 
     /// s2c 0x11A EMOTE_LIST: job-emote/chair unlock bitfields.
@@ -4576,6 +4582,15 @@ pub enum AgentCommand {
         param: u16,
         target_id: Option<u32>,
         target_index: Option<u16>,
+    },
+
+    /// c2s 0x11D JUMP, answered by s2c 0x11E.
+    Jump,
+
+    /// c2s 0x113 SITCHAIR. Mode 0 toggles the chair; mode 2 ends it.
+    SitChair {
+        mode: u32,
+        chair: u32,
     },
 
     /// c2s 0x119 EMOTE_LIST: header-only request for the job-emote/chair

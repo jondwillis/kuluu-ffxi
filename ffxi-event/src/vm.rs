@@ -11341,6 +11341,9 @@ mod tests {
         assert_eq!(heading_wire_byte(3080), 192);
         assert_eq!(heading_wire_byte(-1024), 192);
         assert_eq!(heading_wire_byte(5120), 63);
+        assert_eq!(heading_wire_byte(4095), 255);
+        assert_eq!(heading_wire_byte(4096), 255);
+        assert_eq!(heading_wire_byte(8192), 255);
     }
 
     /// PENDINGNUM's num[8] lands in Work_Zone from index 2 and a later read

@@ -1470,6 +1470,8 @@ fn self_state_facts<'a>(
         sub_target_open: scene_state.sub_target_open,
         attack_stance: snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK,
         mounted: snapshot.self_mount.is_some(),
+        healing: snapshot.self_server_status == ffxi_proto::decode::animation::HEALING,
+        on_chair: ffxi_proto::decode::animation::chair_index(snapshot.self_server_status).is_some(),
         costume: snapshot
             .status_icons
             .contains(&crate::view_native::slash_commands::COSTUME_EFFECT_ID),

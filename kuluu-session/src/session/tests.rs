@@ -921,6 +921,24 @@ fn map_markers_req_is_header_only() {
     assert_eq!(u16::from_le_bytes([buf[2], buf[3]]), 0x2345, "sync");
 }
 
+/// c2s 0x11D is 12 bytes: id, entity index, two zero bytes. c2s 0x113 is 12 bytes: the
+/// mode word and the chair number.
+#[test]
+fn jump_and_chair_requests_carry_their_words() {
+    let jump = build_subpacket_jump(1, 0x0102_0304, 0x0506);
+    assert_eq!(
+        u16::from_le_bytes([jump[0], jump[1]]) & framing::SUBPACKET_OPCODE_MASK,
+        ffxi_proto::map::c2s::JUMP
+    );
+    assert_eq!(&jump[4..], &[4, 3, 2, 1, 6, 5, 0, 0]);
+    let chair = build_subpacket_sitchair(1, 2, 9);
+    assert_eq!(
+        u16::from_le_bytes([chair[0], chair[1]]) & framing::SUBPACKET_OPCODE_MASK,
+        ffxi_proto::map::c2s::SITCHAIR
+    );
+    assert_eq!(&chair[4..], &[2, 0, 0, 0, 9, 0, 0, 0]);
+}
+
 /// c2s 0x119 GP_CLI_COMMAND_EMOTE_LIST is header-only (4 bytes, 1 word).
 #[test]
 fn emote_list_req_is_header_only() {

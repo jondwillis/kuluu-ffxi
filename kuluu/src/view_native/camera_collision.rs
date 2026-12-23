@@ -122,6 +122,9 @@ pub struct LeashState {
     yaw: Option<f32>,
     /// The chase pitch at the end of last frame, so a different value now is a tilt the player made.
     pitch: Option<f32>,
+    /// How far below the pivot the free camera looks while the player sits on a chair, eased
+    /// from 0 toward [`SEATED_LOOK_DROP`] of the pivot's rise. The eye does not move.
+    seat_drop: f32,
     /// The point the camera looked at last frame: a lock begins from it.
     look: Option<Vec3>,
     /// The previous frame was locked on: the release frame seeds the free eye and starts the handoff.
@@ -494,6 +497,13 @@ const EYE_RECOVERY_REACH: f32 = 10.0;
 const OUTWARD_LERP: f32 = 0.18;
 
 const INWARD_LERP: f32 = 0.45;
+
+/// The share of the pivot's rise the look point drops on a chair, and the share of the gap to
+/// it each 60 Hz tick keeps. The reference looked 1.14 yalms up standing and 0.57 seated, with
+/// an unchanged eye, closing 44 percent of the gap per 30 fps frame
+/// (docs/sitchair-camera-observations-20261222.json).
+const SEATED_LOOK_DROP: f32 = 0.5;
+const SEATED_LOOK_KEEP: f32 = 0.75;
 
 /// The released view counts as back on the chase rig once both offsets are this short.
 const HANDOFF_SETTLED_YALMS: f32 = 1e-3;
@@ -1136,9 +1146,19 @@ pub fn resolve_camera(
     };
     // While a route is pending the reference draws the route frame itself, with its roll. The free
     // step above runs underneath and is drawn from the first frame without a route.
+    let seated =
+        ffxi_proto::decode::animation::chair_index(scene_state.snapshot.self_server_status)
+            .is_some();
+    let drop_to = if seated {
+        anchor_rise * SEATED_LOOK_DROP
+    } else {
+        0.0
+    };
+    let keep = SEATED_LOOK_KEEP.powf(dt * kuluu_render::frame_clock::ROUTINE_FPS);
+    let seat_drop = drop_to + (leash_state.seat_drop - drop_to) * keep;
     let (drawn_eye, drawn_look, roll) = match route_frame {
         Some(frame) => (frame.eye, frame.target, frame.roll),
-        None => (view_eye, view_look, 0.0),
+        None => (view_eye, view_look - Vec3::Y * seat_drop, 0.0),
     };
     let up = match (drawn_look - drawn_eye).try_normalize() {
         Some(dir) if roll != 0.0 => Quat::from_axis_angle(dir, roll) * Vec3::Y,
@@ -1184,6 +1204,7 @@ pub fn resolve_camera(
         swing,
         seat_hold,
         feet: Some(player_pos),
+        seat_drop,
     };
     chase.snap_to_anchor = false;
 }
@@ -1221,6 +1242,7 @@ fn seed_route_frame(
         pitch: Some(chase.pitch),
         look: Some(frame.target),
         trail: state.trail,
+        seat_drop: state.seat_drop,
         player: Some(Vec2::new(anchor.x, anchor.z)),
         feet: state.feet,
         ..Default::default()

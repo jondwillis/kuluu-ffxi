@@ -169,6 +169,10 @@ pub struct SlashFacts<'a> {
     pub sub_target_open: bool,
     /// The player rides a mount, as the server's own status reports it.
     pub mounted: bool,
+    /// The player is resting with `/heal`.
+    pub healing: bool,
+    /// The server reports the player seated on a chair.
+    pub on_chair: bool,
     /// The Costume status effect is active. `/equip` and `/item` refuse then.
     pub costume: bool,
     /// The ground under the player or the zone refuses a chocobo dig.
@@ -8353,6 +8357,56 @@ pub(crate) mod tests {
             None,
             facts,
         )
+    }
+
+    #[test]
+    fn jump_and_sitchair_refuse_as_observed_and_send_the_chair_number() {
+        let parse = |line, facts| parse_with_facts(line, &[], facts);
+        let resting = SlashFacts {
+            healing: true,
+            ..Default::default()
+        };
+        let seated = SlashFacts {
+            on_chair: true,
+            ..Default::default()
+        };
+        for (line, facts, index) in [
+            ("/jump", resting, error_message::WHILE_HEALING),
+            ("/sitchair", resting, error_message::WHILE_HEALING),
+            ("/jump", seated, error_message::WHILE_SITTING),
+        ] {
+            let out = parse(line, facts);
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Feedback(CommandFeedback::GameMessage { index: got, .. })
+                        if got == index
+                ),
+                "{line}: {out:?}"
+            );
+        }
+        assert!(matches!(
+            parse("/jump zzz", SlashFacts::default()),
+            SlashOutcome::Command(AgentCommand::Jump)
+        ));
+        for (line, chair) in [
+            ("/sitchair", 0),
+            ("/sitchair zzz", 0),
+            ("/sitchair 99", 0),
+            ("/sitchair 9", 9),
+        ] {
+            for facts in [SlashFacts::default(), seated] {
+                let out = parse(line, facts);
+                assert!(
+                    matches!(
+                        out,
+                        SlashOutcome::Command(AgentCommand::SitChair { mode: 0, chair: got })
+                            if got == chair
+                    ),
+                    "{line}: {out:?}"
+                );
+            }
+        }
     }
 
     /// Observed with two players in view (kuluu-next-1yjl.10.1): `/targetpc`
