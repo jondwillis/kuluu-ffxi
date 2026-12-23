@@ -11,11 +11,10 @@
   {
    "family": "craft",
    "scenario": "Synthesis: crystal list and eight-slot material window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.5.6",
-   "evidence": "artifacts/implement-b978-w38/ssheet.png; artifacts/implement-b978-w38/rsheet.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu c7cb28149 reopens the side menu and crystal list on their rows, pages and scrolls the picker, draws no side-menu title and stands the card on the chat log. Card placement is not yet compared with the stored reference frames.",
+   "evidence": "artifacts/implement-b978-w38/synthesis-card-placement.png; artifacts/implement-b978-w38/ssheet.png; artifacts/implement-b978-w38/rsheet.png",
+   "reason": "Kuluu (branch implement-b978-w38) matches ref r04/r09/p03: side menu without title, cursor memory, page step, scrollbar, crystal card at the lower left over the chat log, material card under the grid.",
    "identity": "november"
   },
   {

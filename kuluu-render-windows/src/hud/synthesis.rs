@@ -699,12 +699,12 @@ fn spawn_crystal_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
                 spawn_list_scrollbar(rows);
             });
         });
-    // The card stands on the chat log, apart from the list.
+    // The card covers the chat log's lower left corner, apart from the list.
     commands
         .spawn((
             CrystalSurface,
             super::item_screen::CoversCompassClock,
-            HudPlace::at(HudRegion::AboveChat),
+            HudPlace::at(HudRegion::OnChat),
             Node::default(),
             GlobalZIndex(style::WINDOW_Z),
         ))
@@ -1785,7 +1785,11 @@ mod tests {
         app.world_mut().resource_mut::<SynthesisScreen>().rows = o9_rows();
         app.update();
         app.update();
-        assert_eq!(count::<CrystalSurface>(&mut app), 1);
+        assert_eq!(
+            count::<CrystalSurface>(&mut app),
+            2,
+            "the list and its detail card"
+        );
         assert_eq!(count::<WindowSurface>(&mut app), 0);
         let world = app.world_mut();
         let counts: Vec<String> = world
