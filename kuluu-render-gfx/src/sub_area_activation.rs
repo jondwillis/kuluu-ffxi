@@ -66,6 +66,10 @@ pub struct SubAreaActivation {
     /// rather than the latch. Kuluu does not report an event's interior.
     from_event: bool,
 
+    /// Set when the latch took over the interior a finished event opened, so the player's
+    /// crossing never reported it.
+    kept_from_event: bool,
+
     /// The interior the server last heard of: its zone-in seed or the last report.
     /// An event's interior is not reported, so the server can still hold an older one
     /// when the event ends.
@@ -119,6 +123,7 @@ impl SubAreaActivation {
         self.loadable = loadable;
         self.needs_seed = true;
         self.from_event = false;
+        self.kept_from_event = false;
         self.reported = None;
     }
 
@@ -145,7 +150,8 @@ impl SubAreaActivation {
 /// reports the change to the server.
 ///
 /// A running event's interior (opcode 0x75) wins over the latch and is not
-/// reported. On an event scene map the latch does not run: the player's
+/// reported. After the event the latch keeps it while the player stands in its
+/// shell. On an event scene map the latch does not run: the player's
 /// position belongs to the zone the scene map replaced.
 ///
 /// Retires the outgoing interior in the same run that requests the incoming
@@ -172,6 +178,11 @@ pub fn drive_sub_area_activation(
     let forced = overrides.read().last().copied();
     let seed = std::mem::take(&mut activation.needs_seed).then(|| server_seed(&scene_state));
     let event = event_sub_area(&scene_state, &activation);
+    let ended_event_interior =
+        (activation.from_event && event.is_none() && !activation.kept_from_event)
+            .then_some(activation.active)
+            .flatten();
+    let mut kept = false;
     let selected = {
         let Some(latch) = activation.latch.as_mut() else {
             return;
@@ -185,11 +196,24 @@ pub fn drive_sub_area_activation(
         if scene_state.snapshot.event_scene_zone.is_some() {
             event
         } else {
-            event.or_else(|| latch.update(dat_native(scene_state.snapshot.drawn_self_pos().pos)))
+            event.or_else(|| {
+                let position = dat_native(scene_state.snapshot.drawn_self_pos().pos);
+                let walked = latch.update(position);
+                if walked.is_some() || ended_event_interior.is_none() {
+                    return walked;
+                }
+                // The reference keeps drawing an event's interior after the event while the
+                // player stands in it, and reports nothing to the server.
+                latch.set_active(ended_event_interior);
+                let held = latch.update(position);
+                kept = held.is_some();
+                held
+            })
         }
     };
+    activation.kept_from_event |= kept;
     if selected == activation.active {
-        if activation.from_event && event.is_none() {
+        if activation.from_event && event.is_none() && !activation.kept_from_event {
             activation.from_event = false;
             if selected != activation.reported {
                 activation.reported = selected;
@@ -218,6 +242,7 @@ pub fn drive_sub_area_activation(
     // solid for the frames the load takes.
     retire.collision_geometry.set_suppressed(selected);
     let was_event = std::mem::replace(&mut activation.from_event, event.is_some());
+    activation.kept_from_event = false;
     activation.active = selected;
     if event.is_none() && (!was_event || selected != activation.reported) {
         activation.reported = selected;
@@ -1056,6 +1081,30 @@ mod doorway_tests {
         );
         d.walk_to(DOORWAY_CENTRE);
         assert!(d.changes().is_empty(), "one report for one change");
+    }
+
+    /// The reference keeps the event's interior drawn for a player who stands in it when the
+    /// event ends, and the server never hears of it.
+    #[test]
+    fn an_event_interior_stays_for_a_player_standing_in_it() {
+        let mut d = Doorway::new();
+        set_event(&mut d, None, Some(SUB_AREA as u16));
+        d.walk_to(DEEP_INSIDE);
+        d.loads();
+        set_event(&mut d, None, None);
+        for _ in 0..3 {
+            d.walk_to(DEEP_INSIDE);
+        }
+        assert_eq!(
+            d.app.world().resource::<SubAreaActivation>().active(),
+            Some(SUB_AREA)
+        );
+        assert!(d.loads().is_empty(), "no reload");
+        assert!(d.changes().is_empty());
+
+        d.walk_to(OUT_IN_THE_STREET);
+        assert_eq!(d.app.world().resource::<SubAreaActivation>().active(), None);
+        assert!(d.changes().is_empty(), "the server never had it");
     }
 
     /// An interior this install does not ship leaves the latch in charge.

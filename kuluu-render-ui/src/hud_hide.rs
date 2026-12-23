@@ -8,6 +8,10 @@ use crate::ui_layout::{HudLayoutNode, HudPlace};
 #[derive(Component)]
 pub struct CompassClockCluster;
 
+/// The status-effect icon strip at the top left.
+#[derive(Component)]
+pub struct StatusIconCluster;
+
 /// Independent HUD suppressors, OR-ed by [`apply_hud_hidden`]: the player's
 /// own screenshot toggle must survive a cutscene or a zone-line hold taking
 /// and giving back the HUD.
