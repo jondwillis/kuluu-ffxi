@@ -659,6 +659,7 @@ fn a_closed_door_box_settles_the_eye_just_outside_its_face() {
     let world = CameraWorld {
         zone: &zone,
         doors: doors.bvh(),
+        furniture: &[],
     };
     let mut eye = from_ffxi(FRAMES[0].1[0], FRAMES[0].1[1], FRAMES[0].1[2]);
     let mut height = None;
@@ -2095,4 +2096,55 @@ fn band_runs_whole_ticks_of_at_least_one_reference_frame() {
     assert_eq!(ticks(&[0.94, 2.2, 0.33, 6.48]), [0, 3, 0, 6]);
     // One tick a frame at 60 FPS runs the band every other frame.
     assert_eq!(ticks(&[1.0, 1.0, 1.0, 1.0]), [0, 2, 0, 2]);
+}
+
+/// A furnishing placed between the look point and the eye: its mesh shortens the camera ray only
+/// while the Furniture Camera Collision switch is on.
+#[test]
+fn furniture_meshes_shorten_the_camera_ray_only_while_the_switch_is_on() {
+    #[derive(Resource, Default)]
+    struct Hits(Option<f32>, Option<f32>);
+    fn probe(
+        mut hits: ResMut<Hits>,
+        placed: Query<Entity, With<PlacedFurniture>>,
+        children: Query<&Children>,
+        bvhs: Query<&CollisionBvh>,
+    ) {
+        let zone = CollisionBvh::from_world_triangles(Vec::new());
+        let [off, on] = [false, true].map(|on| {
+            let furniture = camera_furniture(on, &placed, &children, &bvhs);
+            CameraWorld {
+                zone: &zone,
+                doors: None,
+                furniture: &furniture,
+            }
+            .ray_cast(Vec3::ZERO, Vec3::Z, 3.0)
+        });
+        *hits = Hits(off, on);
+    }
+    let mut app = App::new();
+    app.init_resource::<Hits>().add_systems(Update, probe);
+    let mesh = CollisionBvh::from_world_triangles(vec![[
+        Vec3::new(-1.0, -1.0, 2.0),
+        Vec3::new(1.0, -1.0, 2.0),
+        Vec3::new(0.0, 1.0, 2.0),
+    ]]);
+    let root = app
+        .world_mut()
+        .spawn(PlacedFurniture(kuluu_snapshot::FurnishingPlacement {
+            container: 1,
+            slot: 1,
+            item: 61,
+            floor: 0,
+            column: 10,
+            level: 0,
+            row: 10,
+            rotation: 0,
+        }))
+        .id();
+    app.world_mut().spawn((mesh, ChildOf(root)));
+    app.update();
+    let hits = app.world().resource::<Hits>();
+    assert_eq!(hits.0, None);
+    assert_eq!(hits.1, Some(2.0));
 }

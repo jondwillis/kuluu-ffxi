@@ -915,18 +915,16 @@ impl StringDat {
     /// marker is the prompt, text after it the options, one per `CC_NEWLINE`.
     /// `None` if the entry has no Selection marker — i.e. plain speech, not a menu.
     ///
-    /// The option text is decoded before it is split, so a control-code
-    /// parameter equal to `CC_NEWLINE` (the 7 of `{Num:7}`) stays inside its
-    /// row. Every row is returned, blank ones included: a row's position is
+    /// The entry is decoded before it is split, so a control-code parameter
+    /// equal to `CC_NEWLINE` or `CC_SELECTION` (the 7 of `{Num:7}`, the 11 of
+    /// `{Num:11}`) stays inside its marker. Every row is returned, blank ones included: a row's position is
     /// the option id that the hide mask, the default index and the reply use.
     pub fn menu(&self, index: usize) -> Option<(String, Vec<String>)> {
         let bytes = self.entries.get(index)?;
-        let sel = bytes.iter().position(|&b| b == CC_SELECTION)?;
-        let prompt = decode_dialog_text(&bytes[..sel]).trim().to_string();
-        let options = decode_dialog_text(&bytes[sel + 1..])
-            .split('\n')
-            .map(|s| s.trim().to_string())
-            .collect();
+        let text = decode_dialog_text(bytes);
+        let (prompt, options) = text.split_once(&format!("{{{MARKER_SELECTION}}}"))?;
+        let prompt = prompt.trim().to_string();
+        let options = options.split('\n').map(|s| s.trim().to_string()).collect();
         Some((prompt, options))
     }
 
@@ -1992,6 +1990,25 @@ mod tests {
 
     /// The cue is not visible text: its parameter is not a newline in a menu
     /// row, and a cue before the prompt does not count as displayed text.
+    #[test]
+    fn menu_splits_after_a_parameter_equal_to_the_selection_code() {
+        let entry = [
+            b'A',
+            CC_NUM,
+            CC_SELECTION,
+            b'?',
+            CC_NEWLINE,
+            CC_SELECTION,
+            b'Y',
+            CC_NEWLINE,
+            b'N',
+        ];
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        let (prompt, options) = dat.menu(0).expect("menu");
+        assert_eq!(prompt, format!("A{{{MARKER_NUM}:11}}?"));
+        assert_eq!(options, ["Y", "N"]);
+    }
+
     #[test]
     fn message_cue_is_not_layout_or_displayed_text() {
         let entry = [b'A', CC_SELECTION, b'B', CC_MESSAGE_CUE, CC_NEWLINE, b'C'];

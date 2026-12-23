@@ -4227,31 +4227,29 @@
   {
    "family": "world-render",
    "scenario": "Dangruf Wadi geyser cuboid trigger 1 (startEvent 10): e_ev kkj2 steam routine census over 20 s",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.33",
-   "evidence": "artifacts/implement-b978-w41/geyser-0x039-20261222.json; Kuluu 7b1908096",
-   "reason_class": "needs-fix",
-   "reason": "Server starts the routine with s2c 0x039 beside event 10. Kuluu starts e_ev/kkj2 and, since 7b1908096, emits past the first burst, but emits for about 3 s against about 8 s and has lower peak live counts than the reference; kuluu-next-dwfc.5.33.",
+   "evidence": "artifacts/implement-b978-w41/geyser-merged/summary.json; ref 4cb22de1 baseline profile, game 30261102_0; Kuluu 7f5c4e952",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Dangruf Wadi geyser cuboid trigger 2 (startEvent 11): e_ev kkj1 steam routine census over 20 s",
    "status": "different",
-   "bead": "kuluu-next-dwfc.5.33",
-   "evidence": "artifacts/implement-b978-w41/geyser-0x039-20261222.json; Kuluu 7b1908096",
+   "bead": "kuluu-next-dwfc.5.55",
+   "evidence": "artifacts/implement-b978-w41/geyser-merged/summary.json; ref 4cb22de1 baseline profile, game 30261102_0; Kuluu 7f5c4e952",
    "reason_class": "needs-fix",
-   "reason": "Server starts the routine with s2c 0x039 beside event 11. Kuluu starts e_ev/kkj1 and, since 7b1908096, emits past the first burst, but emits for about 3 s against about 8 s and has lower peak live counts than the reference; kuluu-next-dwfc.5.33.",
+   "reason": "Single-client entry, merged build: Kuluu's event 11 leaves the player in an empty view away from the reference landing spot, and the distance cull stops emission (about 3 s and low peak counts against about 7.4 s); kuluu-next-dwfc.5.55.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Dangruf Wadi geyser cuboid trigger 3 (startEvent 12): e_ev kkj3 steam routine census over 20 s",
    "status": "different",
-   "bead": "kuluu-next-dwfc.5.33",
-   "evidence": "artifacts/implement-b978-w41/geyser-0x039-20261222.json; Kuluu 7b1908096",
+   "bead": "kuluu-next-dwfc.5.55",
+   "evidence": "artifacts/implement-b978-w41/geyser-merged/summary.json; ref 4cb22de1 baseline profile, game 30261102_0; Kuluu 7f5c4e952",
    "reason_class": "needs-fix",
-   "reason": "Server starts the routine with s2c 0x039 beside event 12. Kuluu starts e_ev/kkj3 and, since 7b1908096, emits past the first burst, but emits for about 3 s against about 8 s and has lower peak live counts than the reference; kuluu-next-dwfc.5.33.",
+   "reason": "Single-client entry, merged build: Kuluu's event 12 leaves the player in an empty view away from the reference landing spot, and the distance cull stops emission (about 3 s and low peak counts against about 7.4 s); kuluu-next-dwfc.5.55.",
    "identity": "november"
   },
   {
@@ -15824,6 +15822,16 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Both draw the same red and green banners hung from a pole frame at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bas (model 765) (group 219): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The prop is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
    "reason_class": null
   }
  ]
