@@ -2883,6 +2883,7 @@ mod tests {
                         counter: None,
                         underlined_row: None,
                         retain_route_root: false,
+                        untitled_list: false,
                     },
                 },
             )

@@ -1677,6 +1677,7 @@ mod tests {
                         counter: Some((1, 50)),
                         underlined_row: None,
                         retain_route_root: false,
+                        untitled_list: false,
                     },
                 },
             )

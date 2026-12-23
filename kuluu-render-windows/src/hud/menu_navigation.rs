@@ -685,6 +685,7 @@ mod tests {
                 counter: None,
                 underlined_row: None,
                 retain_route_root: false,
+                untitled_list: false,
             }
         );
         let generation = providers.generation;
@@ -899,6 +900,7 @@ mod tests {
                 counter: None,
                 underlined_row: None,
                 retain_route_root: false,
+                untitled_list: false,
             },
         };
         let custom = providers
@@ -959,6 +961,7 @@ mod tests {
                         counter: None,
                         underlined_row: None,
                         retain_route_root: false,
+                        untitled_list: false,
                     },
                 },
             )
