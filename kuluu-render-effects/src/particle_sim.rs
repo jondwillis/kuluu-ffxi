@@ -3,6 +3,7 @@ mod child_frame;
 use child_frame::{refresh_child, AnchorState, FrameTrail, REFERENCE_TICK_FRAMES};
 pub(crate) mod draw_filter;
 mod haze;
+mod projected;
 mod ring;
 pub mod rumble_source;
 mod screen_flash;
@@ -883,6 +884,8 @@ struct LiveGenerator {
     // How far a camera-space mesh element's x and y stretch so the scene projection lands them
     // where the element projection would (`haze::mesh_view_scale`). Set by `sync_particle_meshes`.
     element_xy_scale: f32,
+    // The ground footprint of a zone-projected element. Set by `sync_particle_meshes`.
+    footprint: Option<projected::Footprint>,
     // research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::Idle case 0x0A —
     // outside the generator's authored camera-distance band the frame's emission is skipped.
     // Decided by sync_particle_meshes (the system that sees the camera), read by the next tick.
@@ -1219,6 +1222,7 @@ impl LiveGenerator {
             camera_relative: false,
             camera_space: false,
             element_xy_scale: 1.0,
+            footprint: None,
             emit_culled: false,
             environment_light: None,
             weather_container: false,
@@ -5263,7 +5267,10 @@ pub fn sync_particle_meshes(
     mut sim: ResMut<ParticleSimulator>,
     mut commands: Commands,
     time: Res<Time>,
-    draw: Option<Res<kuluu_render_gfx::dat_mzb::DrawDistance>>,
+    (draw, collision): (
+        Option<Res<kuluu_render_gfx::dat_mzb::DrawDistance>>,
+        Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
+    ),
     zone_lighting: Option<Res<kuluu_render_gfx::weather::ZoneDirectionalLighting>>,
     mut rings: Option<ResMut<kuluu_render_gfx::distortion_ring::DistortionRingDraws>>,
     q_owner: Query<&ChildOf, With<Mesh3d>>,
@@ -5281,6 +5288,7 @@ pub fn sync_particle_meshes(
         Some(Projection::Perspective(p)) => Some(1.0 / (p.fov * 0.5).tan()),
         _ => None,
     });
+    let footprint_spread = projected::footprint_spread(cam.iter().find_map(|(_, _, p)| p));
     let (cam_rot, cam_pos) = (cam_xf.rotation(), cam_xf.translation());
     sim.camera_pos = Some(cam_pos);
     sim.camera_rot = Some(cam_rot);
@@ -5324,6 +5332,7 @@ pub fn sync_particle_meshes(
             }
             g.element_xy_scale = haze::mesh_view_scale(scene_cot);
         }
+        projected::set_footprint(g, footprint_spread, collision.as_deref(), &clock);
         g.view_depth_axis = has_camera.then(|| (cam_pos, cam_rot * Vec3::NEG_Z));
         if g.actor_local {
             g.actor_rot = entity_xf.rotation();
@@ -5953,7 +5962,7 @@ fn generator_bounds(
     let axial = is_axial_camera_billboard(g);
     let mut lo = Vec3::splat(f32::INFINITY);
     let mut hi = Vec3::splat(f32::NEG_INFINITY);
-    let model_fit = g.model_fit.abs().max_element();
+    let model_fit = g.model_fit.abs().max_element() * g.footprint.map_or(1.0, |f| f.reach());
     for p in &g.particles {
         let draw = particle_draw(g, p, clock);
         let sz = depth_scale(g, axial, &draw);
@@ -5965,8 +5974,11 @@ fn generator_bounds(
         let r =
             g.bound_radius * draw.scale.x.abs().max(draw.scale.y.abs()).max(sz.abs()) * model_fit
                 + cloud_reach;
-        lo = lo.min(draw.world - r);
-        hi = hi.max(draw.world + r);
+        let drop = g
+            .footprint
+            .map_or(Vec3::ZERO, |f| f.centre_drop(&g.entity_world, draw.world));
+        lo = lo.min(draw.world - r).min(draw.world + drop - r);
+        hi = hi.max(draw.world + r).max(draw.world + drop + r);
     }
     Some(bevy::camera::primitives::Aabb::from_min_max(lo, hi))
 }
@@ -6220,7 +6232,10 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
                 };
                 let local = Vec3::new(tp.x * draw.scale.x, tp.y * draw.scale.y, tp.z * sz)
                     * frame.model_fit;
-                let oriented = orient(local);
+                let mut oriented = orient(local);
+                if let Some(footprint) = g.footprint {
+                    oriented = footprint.offset(&g.entity_world, centre, oriented);
+                }
                 let point = if g.camera_space {
                     haze::mesh_view_point(centre.z, centre + oriented, g.element_xy_scale)
                 } else {
@@ -6979,6 +6994,7 @@ mod tests {
             camera_relative: false,
             camera_space: false,
             element_xy_scale: 1.0,
+            footprint: None,
             emit_culled: false,
             environment_light: None,
             weather_container: false,
