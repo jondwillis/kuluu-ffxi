@@ -1,66 +1,65 @@
 {
-  "bead": "kuluu-next-f6s0.67.5",
-  "reference_pin": "4cb22de1",
-  "game_version": "30261102_0",
-  "case": "zone 243, !cs 104: 20 01, 5A 00 (x 0, north 86783, y -5999), 5A 01, 5A 00 (x 0, north 92108, y -7996), 5A 01, 21, 00",
-  "live_observation": {
-    "by": "implement-b978-w28 2026-12-22 (Bead notes)",
-    "result": "The reference player walks in place at the stairs. The position stays at (45.2, -73, 9.98) for 140 s and the event does not end."
-  },
-  "static_handler_read": {
-    "by": "implement-1462-w70",
-    "handler": "November image, opcode table 0x100bc960, 0x5A handler 0x100b31f0",
-    "behaviour": [
-      "Sub 0 stores the goal and calls no collision routine.",
-      "Sub 1 steps the actor's event position along the three-dimensional line to the goal by speed times frame delta, or snaps to the goal and advances.",
-      "Each step starts from the actor's current position, so whatever stops the actor between frames also stops the walk."
-    ]
-  },
-  "rules": [
-    "The local player's event walk meets the zone's ground and walls; the next step starts from the collided place.",
-    "A walk that cannot reach its goal holds the event.",
-    "The client reports the start position to the server for the whole walk. Only the drawn player moves (docs/monster-plate-chase-and-event-walk-checks-implement-1462-w77-20261222.json)."
-  ],
-  "not_observed": [
-    "Which reference routine applies the collision, and whether it slides along a wall.",
-    "The position the reference reports when a walk with no snap before it completes and the event ends. Kuluu reports the walk's end then."
-  ],
-  "open_difference": "243:104 one Kuluu run of 2 from 45.84 left the stairs. 26:501 and 33:61: the Kuluu server position follows the drawn walk.",
-  "kuluu_check": {
-    "by": "implement-1462 2026-12-23",
-    "build": "129b52069 (client code)",
-    "evidence": "artifacts/implement-1462/evwalk/",
-    "results": {
-      "243:104 from 45.8,-73": "server keeps 45.8,-73; the drawn player walks in place at 43.7,-65.6",
-      "243:104 from 48.24,-73": "server keeps 48.24,-73; the drawn player reaches the parapet row (y -49.3) and slides west, as on 69167ab19",
-      "232:500": "server keeps the start; ends in 231 s at 80.7,-134.5, the start",
-      "234:1": "server keeps the start; ends in 208 s at 117.0,-68.8, the start",
-      "236:1": "server keeps 59.6,-239.0; the drawn player stops at 127.7,-12.9, where the reference leaves the real player; not ended at 428 s",
-      "26:501 and 33:61": "the server follows the drawn walk, which the reference does not. Not isolated; the likely cause is that the event released the player, so the input system sends Move with the drawn place. The same path is on main."
-    }
-  },
-  "paired_check_20261223": {
-    "by": "implement-1462-w79",
-    "build": "kuluu-w70b (client code 129b52069); reference 4cb22de1, both on the shared server, 15 FPS",
-    "evidence": "artifacts/implement-1462-w79/",
-    "a_243_104": {
-      "question": "Does the reference's drawn player stop by the stairs or reach the parapet?",
-      "from_45.84": "Both stop by the stairs beside Nuria. Reference: 2 of 2 runs (stills to 35 s and 90 s). Kuluu: 1 run held 43.7,-65.7 to 91 s (a3). 1 run (a1) left the stairs after about 15 s and walked on past 90 s, with the server position following (32.3,-25.8); not explained.",
-      "from_48.24": "Both pass the stairs and walk west along the parapet (one run each; reference stills at 6, 15, 30, 90 s).",
-      "note": "The reference position table stays at the start in every run; only stills show the drawn actor."
-    },
-    "b_26_501_and_33_61": {
-      "programs": "26:501 is 32 00 80; 1F 00 goal; 1F 01; 00. 33:61 is 32 41 80; 1F 00 goal; 1F 01; 00. Neither has 0x20.",
-      "static_reference": "Event lock byte 0x104840c8: f_10096640 writes 1 when a server event is pending (0x1009679a); opcode 0x20 (handler 0x100b34c0) writes it from its operand byte; the event runner clears it at the end (0x100ae858, 0x10096c27).",
-      "rule": "The event start locks the player, 0x20 only changes that lock, and the event end clears it, so 26:501 and 33:61 hold the player for the whole walk.",
-      "kuluu": "Kuluu holds too: CutsceneMode.player_released is set only by a PlayerControl cue from 0x20, and numpad4 and numpad2 held 2 s during the 26:501 walk did not bend it. The server still followed the drawn walk from the start to 0.93,120.42 (about 12 s), then stayed.",
-      "likely_cause": "Code read, not proven: kuluu/src/view_native/input.rs, the standing branch of the movement system. With an authored_facing it passes the snapshot_driven return and sends AgentCommand::Move with basis_pos (the drawn pose) when the heading or the ground step differs.",
-      "next_question": "Does the standing branch send that Move during a walk? Make it return whenever snapshot_driven, or log the send, and compare the 26:501 server position."
-    },
-    "c_236_1": {
-      "program": "The last player walk in 236:1 goes to 127.699,-12.857 (1F at pc 895), then 21 00. The listing has no 0x38.",
-      "live": "Reference c2s tap (0x015 and 0x05B): 0x015 held 64.6,-239.0 for the whole event; the first 0x015 with 127.7,-12.9 was the record before the event end 0x05B, at the same time (244 s after !cs).",
-      "rule": "No opcode commits the position in mid-event; the event end does. This agrees with the end-position rule of kuluu-next-dwfc.5.55 (implement-b978-w36), which kuluu-w70b does not contain."
-    }
+ "bead": "kuluu-next-f6s0.67.5",
+ "reference_pin": "4cb22de1",
+ "game_version": "30261102_0",
+ "case": "zone 243, !cs 104: 20 01, 5A 00 (x 0, north 86783, y -5999), 5A 01, 5A 00 (x 0, north 92108, y -7996), 5A 01, 21, 00",
+ "live_observation": {
+  "by": "implement-b978-w28 2026-12-22 (Bead notes)",
+  "result": "The reference player walks in place at the stairs. The position stays at (45.2, -73, 9.98) for 140 s and the event does not end."
+ },
+ "static_handler_read": {
+  "by": "implement-1462-w70",
+  "handler": "November image, opcode table 0x100bc960, 0x5A handler 0x100b31f0",
+  "behaviour": [
+   "Sub 0 stores the goal and calls no collision routine.",
+   "Sub 1 steps the actor's event position along the three-dimensional line to the goal by speed times frame delta, or snaps to the goal and advances.",
+   "Each step starts from the actor's current position, so whatever stops the actor between frames also stops the walk."
+  ]
+ },
+ "rules": [
+  "The local player's event walk meets the zone's ground and walls; the next step starts from the collided place.",
+  "A walk that cannot reach its goal holds the event.",
+  "The client reports the start position to the server for the whole walk. Only the drawn player moves (docs/monster-plate-chase-and-event-walk-checks-implement-1462-w77-20261222.json)."
+ ],
+ "not_observed": [
+  "Which reference routine applies the collision, and whether it slides along a wall."
+ ],
+ "open_difference": "243:104 one Kuluu run of 2 from 45.84 left the stairs, and in 26:501 and 33:61 the Kuluu server position followed the drawn walk. Both were on kuluu-w70b, before the drawn pose of docs/event-player-end-position-implement-b978-w36-20261223.json. Re-check on a merged build.",
+ "kuluu_check": {
+  "by": "implement-1462 2026-12-23",
+  "build": "129b52069 (client code)",
+  "evidence": "artifacts/implement-1462/evwalk/",
+  "results": {
+   "243:104 from 45.8,-73": "server keeps 45.8,-73; the drawn player walks in place at 43.7,-65.6",
+   "243:104 from 48.24,-73": "server keeps 48.24,-73; the drawn player reaches the parapet row (y -49.3) and slides west, as on 69167ab19",
+   "232:500": "server keeps the start; ends in 231 s at 80.7,-134.5, the start",
+   "234:1": "server keeps the start; ends in 208 s at 117.0,-68.8, the start",
+   "236:1": "server keeps 59.6,-239.0; the drawn player stops at 127.7,-12.9, where the reference leaves the real player; not ended at 428 s",
+   "26:501 and 33:61": "the server follows the drawn walk, which the reference does not. Not isolated; the likely cause is that the event released the player, so the input system sends Move with the drawn place. The same path is on main."
   }
+ },
+ "paired_check_20261223": {
+  "by": "implement-1462-w79",
+  "build": "kuluu-w70b (client code 129b52069); reference 4cb22de1, both on the shared server, 15 FPS",
+  "evidence": "artifacts/implement-1462-w79/",
+  "a_243_104": {
+   "question": "Does the reference's drawn player stop by the stairs or reach the parapet?",
+   "from_45.84": "Both stop by the stairs beside Nuria. Reference: 2 of 2 runs (stills to 35 s and 90 s). Kuluu: 1 run held 43.7,-65.7 to 91 s (a3). 1 run (a1) left the stairs after about 15 s and walked on past 90 s, with the server position following (32.3,-25.8); not explained.",
+   "from_48.24": "Both pass the stairs and walk west along the parapet (one run each; reference stills at 6, 15, 30, 90 s).",
+   "note": "The reference position table stays at the start in every run; only stills show the drawn actor."
+  },
+  "b_26_501_and_33_61": {
+   "programs": "26:501 is 32 00 80; 1F 00 goal; 1F 01; 00. 33:61 is 32 41 80; 1F 00 goal; 1F 01; 00. Neither has 0x20.",
+   "static_reference": "Event lock byte 0x104840c8: f_10096640 writes 1 when a server event is pending (0x1009679a); opcode 0x20 (handler 0x100b34c0) writes it from its operand byte; the event runner clears it at the end (0x100ae858, 0x10096c27).",
+   "rule": "The event start locks the player, 0x20 only changes that lock, and the event end clears it, so 26:501 and 33:61 hold the player for the whole walk.",
+   "kuluu": "Kuluu holds too: CutsceneMode.player_released is set only by a PlayerControl cue from 0x20, and numpad4 and numpad2 held 2 s during the 26:501 walk did not bend it. The server still followed the drawn walk from the start to 0.93,120.42 (about 12 s), then stayed.",
+   "likely_cause": "Code read, not proven: kuluu/src/view_native/input.rs, the standing branch of the movement system. With an authored_facing it passes the snapshot_driven return and sends AgentCommand::Move with basis_pos (the drawn pose) when the heading or the ground step differs.",
+   "next_question": "Does the standing branch send that Move during a walk? Make it return whenever snapshot_driven, or log the send, and compare the 26:501 server position."
+  },
+  "c_236_1": {
+   "program": "The last player walk in 236:1 goes to 127.699,-12.857 (1F at pc 895), then 21 00. The listing has no 0x38.",
+   "live": "Reference c2s tap (0x015 and 0x05B): 0x015 held 64.6,-239.0 for the whole event; the first 0x015 with 127.7,-12.9 was the record before the event end 0x05B, at the same time (244 s after !cs).",
+   "rule": "No opcode commits the position in mid-event; the event end does. This agrees with the end-position rule of kuluu-next-dwfc.5.55 (implement-b978-w36), which kuluu-w70b does not contain."
+  }
+ }
 }

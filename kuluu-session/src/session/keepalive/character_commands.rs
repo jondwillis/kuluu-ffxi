@@ -166,6 +166,86 @@ impl Keepalive<'_> {
         Ok(Flow::Next)
     }
 
+    /// The packet of a party or alliance command, or `None` for a name the
+    /// client does not know. The wire layouts and the silent unknown-name case
+    /// follow the reference capture (kuluu-next-5te).
+    fn party_payload(&self, command: &AgentCommand) -> Option<Vec<u8>> {
+        match command {
+            AgentCommand::PartyInvite { name } => {
+                match party_invite_target(name, &self.ctx.name_cache, Some(self.self_char_id)) {
+                    Some(id) => Some(build_subpacket_group_invite(self.sub_seq, id)),
+                    None => {
+                        tracing::info!(%name, "party invite: name not known; nothing sent");
+                        None
+                    }
+                }
+            }
+            AgentCommand::AllianceInvite { name } => {
+                match party_invite_target(name, &self.ctx.name_cache, Some(self.self_char_id)) {
+                    Some(id) => Some(build_subpacket_group_invite_kind(
+                        self.sub_seq,
+                        id,
+                        PARTY_KIND_ALLIANCE,
+                    )),
+                    None => {
+                        tracing::info!(%name, "alliance invite: name not known; nothing sent");
+                        None
+                    }
+                }
+            }
+            AgentCommand::PartyRequest { name } => {
+                let target =
+                    party_invite_target(name, &self.ctx.name_cache, Some(self.self_char_id));
+                match target {
+                    Some(id) => {
+                        let index = self
+                            .ctx
+                            .target_cache
+                            .iter()
+                            .find_map(|(index, known)| (*known == id).then_some(*index))
+                            .unwrap_or(0);
+                        Some(build_subpacket_party_request(self.sub_seq, id, index))
+                    }
+                    None => {
+                        tracing::info!(%name, "party request: name not known; nothing sent");
+                        None
+                    }
+                }
+            }
+            AgentCommand::PartyRespond { accept } => {
+                Some(build_subpacket_group_response(self.sub_seq, *accept))
+            }
+            AgentCommand::PartyLeave => Some(build_subpacket_group_leave(self.sub_seq)),
+            AgentCommand::PartyKick { name } => {
+                Some(build_subpacket_group_kick(self.sub_seq, name))
+            }
+            AgentCommand::PartyLeader { name } => {
+                Some(build_subpacket_group_leader(self.sub_seq, name))
+            }
+            AgentCommand::AllianceLeader { name } => {
+                Some(build_subpacket_alliance_leader(self.sub_seq, name))
+            }
+            AgentCommand::AllianceKick { name } => {
+                Some(build_subpacket_alliance_kick(self.sub_seq, name))
+            }
+            AgentCommand::AllianceLeave => Some(build_subpacket_alliance_leave(self.sub_seq)),
+            AgentCommand::AllianceBreakup => Some(build_subpacket_alliance_breakup(self.sub_seq)),
+            AgentCommand::PartyLevelSync { name, on } => {
+                Some(build_subpacket_group_level_sync(self.sub_seq, name, *on))
+            }
+            AgentCommand::PartyMemberList => Some(build_subpacket_group_checkid(self.sub_seq)),
+            AgentCommand::PartyPollPropose { text } => {
+                Some(build_subpacket_poll_propose(self.sub_seq, text))
+            }
+            AgentCommand::PartyPollVote { choice } => Some(build_subpacket_poll_vote(
+                self.sub_seq,
+                *choice,
+                self.ctx.party_poll.proposer(),
+            )),
+            _ => Some(build_subpacket_group_breakup(self.sub_seq)),
+        }
+    }
+
     /// Party, linkshell and player search requests.
     pub(super) async fn social_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
         match cmd {
@@ -185,99 +265,7 @@ impl Keepalive<'_> {
             | AgentCommand::PartyMemberList
             | AgentCommand::PartyPollPropose { .. }
             | AgentCommand::PartyPollVote { .. }) => {
-                // Party commands (kuluu-next-5te). The wire layouts and the
-                // silent unknown-name case follow the reference capture.
-                let payload = match &command {
-                    AgentCommand::PartyInvite { name } => {
-                        match party_invite_target(
-                            name,
-                            &self.ctx.name_cache,
-                            Some(self.self_char_id),
-                        ) {
-                            Some(id) => Some(build_subpacket_group_invite(self.sub_seq, id)),
-                            None => {
-                                tracing::info!(%name, "party invite: name not known; nothing sent");
-                                None
-                            }
-                        }
-                    }
-                    AgentCommand::AllianceInvite { name } => {
-                        match party_invite_target(
-                            name,
-                            &self.ctx.name_cache,
-                            Some(self.self_char_id),
-                        ) {
-                            Some(id) => Some(build_subpacket_group_invite_kind(
-                                self.sub_seq,
-                                id,
-                                PARTY_KIND_ALLIANCE,
-                            )),
-                            None => {
-                                tracing::info!(%name, "alliance invite: name not known; nothing sent");
-                                None
-                            }
-                        }
-                    }
-                    AgentCommand::PartyRequest { name } => {
-                        let target = party_invite_target(
-                            name,
-                            &self.ctx.name_cache,
-                            Some(self.self_char_id),
-                        );
-                        match target {
-                            Some(id) => {
-                                let index = self
-                                    .ctx
-                                    .target_cache
-                                    .iter()
-                                    .find_map(|(index, known)| (*known == id).then_some(*index))
-                                    .unwrap_or(0);
-                                Some(build_subpacket_party_request(self.sub_seq, id, index))
-                            }
-                            None => {
-                                tracing::info!(%name, "party request: name not known; nothing sent");
-                                None
-                            }
-                        }
-                    }
-                    AgentCommand::PartyRespond { accept } => {
-                        Some(build_subpacket_group_response(self.sub_seq, *accept))
-                    }
-                    AgentCommand::PartyLeave => Some(build_subpacket_group_leave(self.sub_seq)),
-                    AgentCommand::PartyKick { name } => {
-                        Some(build_subpacket_group_kick(self.sub_seq, name))
-                    }
-                    AgentCommand::PartyLeader { name } => {
-                        Some(build_subpacket_group_leader(self.sub_seq, name))
-                    }
-                    AgentCommand::AllianceLeader { name } => {
-                        Some(build_subpacket_alliance_leader(self.sub_seq, name))
-                    }
-                    AgentCommand::AllianceKick { name } => {
-                        Some(build_subpacket_alliance_kick(self.sub_seq, name))
-                    }
-                    AgentCommand::AllianceLeave => {
-                        Some(build_subpacket_alliance_leave(self.sub_seq))
-                    }
-                    AgentCommand::AllianceBreakup => {
-                        Some(build_subpacket_alliance_breakup(self.sub_seq))
-                    }
-                    AgentCommand::PartyLevelSync { name, on } => {
-                        Some(build_subpacket_group_level_sync(self.sub_seq, name, *on))
-                    }
-                    AgentCommand::PartyMemberList => {
-                        Some(build_subpacket_group_checkid(self.sub_seq))
-                    }
-                    AgentCommand::PartyPollPropose { text } => {
-                        Some(build_subpacket_poll_propose(self.sub_seq, text))
-                    }
-                    AgentCommand::PartyPollVote { choice } => Some(build_subpacket_poll_vote(
-                        self.sub_seq,
-                        *choice,
-                        self.ctx.party_poll.proposer(),
-                    )),
-                    _ => Some(build_subpacket_group_breakup(self.sub_seq)),
-                };
+                let payload = self.party_payload(&command);
                 if let Some(payload) = payload {
                     self.sub_seq = self.sub_seq.wrapping_add(1);
                     if let Err(e) = self
