@@ -35,10 +35,9 @@ Source:
   Run it again only after a change to tested code. The coordinator tests the changed crates once per merged batch.
 - Before you commit, run `cargo.py clippy -p <crate> --all-targets -- -D warnings -A clippy::disallowed_methods` for each crate you changed.
   The batch gate lints test code too; a test-only lint that you skip fails the gate for the whole batch.
-- Run `python3 scripts/ci_gate.py --for-diff`. Run its wasm and protocol commands. Your crate Clippy above stands in for its workspace Clippy line.
+- Run `python3 scripts/ci_gate.py --for-diff`. Run its wasm command. Your crate Clippy above stands in for its workspace Clippy line.
   It adds the wasm viewer build when a crate in that build's dependency closure changed.
-  A change to `kuluu-snapshot` layout bumps `PROTOCOL_VERSION`; the coordinator renumbers when two branches bump it.
-  After such a change, run `cargo.py test -p kuluu-snapshot -p kuluu-session --lib` without a filter. A filter skips the field, byte, and legacy-message pins.
+  After a change to `kuluu-snapshot` layout, run `cargo.py test -p kuluu-snapshot -p kuluu-session --lib` without a filter. A filter skips the field, byte, and legacy-message pins.
 - Run `python3 scripts/check-source-shape.py` before you commit. Follow `docs/comment-policy.md` for comments.
 
 Waits:
