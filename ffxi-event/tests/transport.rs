@@ -206,6 +206,7 @@ fn retail_airship_exit_waits_for_both_acks_then_finishes_through_runner() {
             }
             DialogStep::Stopped(op) => panic!("stopped on {op:#x}"),
             DialogStep::TextInput(input) => panic!("unexpected text input {input:?}"),
+            DialogStep::ListSelect => panic!("unexpected list window"),
         };
     }
     panic!("airship admission did not finish");
@@ -309,6 +310,7 @@ fn retail_airship_arrival_event_ends_without_input() {
             }
             DialogStep::Stopped(op) => panic!("stopped on {op:#x}"),
             DialogStep::TextInput(input) => panic!("unexpected text input {input:?}"),
+            DialogStep::ListSelect => panic!("unexpected list window"),
         };
     }
     panic!("airship arrival did not finish");

@@ -1481,12 +1481,11 @@
   {
    "family": "communication",
    "scenario": "Linkshell Concierge recruitment listings (s2c 0x048) fill the concierge window: reference opens 'Linkshells Seeking Members' with name, language and members-left rows with colour icons; Kuluu receives the same packets but event 6100 stalls at an unsupported 0x71 and no window opens",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.5",
-   "evidence": "docs/linkshell-concierge-listing-paired-observations-20261206-w275.json (survey-131d-w275, ref 4cb22de baseline, game 30261102_0, local server zone 231 concierge id 17723854 index 462)",
-   "reason": "Same 0x048 bytes reach both clients. Reference draws the 3-row list in slot order; Kuluu prints 'Cutscene error: event 6100 in zone 231 stalled at 0x71 (offset 292, unsupported opcode); cancelled.'",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/linkshell-concierge-listing-kuluu-check-implement-b978-w39-20261223.json vs docs/linkshell-concierge-listing-paired-observations-20261206-w275.json",
+   "reason": "Kuluu opens the Seeking Members window with the three rows in slot order, names, language letters, members-left numbers, colour icons, help bar and language box as the reference does; no Cutscene error. Picking a row is tracked in kuluu-next-f6s0.66.28.",
+   "identity": "november"
   },
   {
    "family": "communication",

@@ -3802,6 +3802,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::DeathTimerUpdated { .. } => (),
         AgentEvent::PlayTimeSynced { .. } => (),
         AgentEvent::BlacklistListed { .. } => (),
+        AgentEvent::ConciergeListed { .. } => (),
         AgentEvent::BlacklistRequested { .. } => (),
         AgentEvent::BlacklistAnswered { .. } => (),
         AgentEvent::DeathMenuUpdated { .. } => (),

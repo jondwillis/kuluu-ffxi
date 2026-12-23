@@ -285,7 +285,8 @@ pub use self_chat::*;
 //       .auto_party, .away and .languages - the result row's marks and language letters.
 // v193: ViewerEvent::EntityJumped, s2c 0x11E.
 // v194: ViewerEvent::ChocoboDigStarted - the dig motion of s2c 0x02F.
-pub const PROTOCOL_VERSION: u32 = 194;
+// v199: SceneSnapshot.concierge_listing - the s2c 0x048 linkshell list; DialogState.concierge_list.
+pub const PROTOCOL_VERSION: u32 = 199;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1228,6 +1229,28 @@ pub struct ChatLine {
     pub battle: Option<BattleResultMeta>,
 }
 
+/// The language a listed linkshell recruits in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ConciergeLanguageView {
+    Japanese,
+    English,
+    Other,
+}
+
+/// One linkshell of the concierge's recruitment list.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ConciergeListingRow {
+    /// The list slot, 0 to 15.
+    pub slot: u8,
+    pub group_id: u32,
+    pub name: String,
+    /// RGBA4444 as the linkshell item stores it, red in the low nibble.
+    pub color: u16,
+    pub language: Option<ConciergeLanguageView>,
+    /// New members the linkshell still wants.
+    pub members_left: u8,
+}
+
 /// One Blacklist entry.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BlacklistEntryView {
@@ -1925,6 +1948,9 @@ pub struct SceneSnapshot {
     /// prints each answer once.
     #[serde(default)]
     pub blacklist_reply: Option<(u32, BlacklistReply)>,
+    /// The linkshell concierge's recruitment list, in slot order (s2c 0x048).
+    #[serde(default)]
+    pub concierge_listing: Vec<ConciergeListingRow>,
 
     /// The s2c 0x075 objective utility state.
     #[serde(default)]
@@ -3918,6 +3944,10 @@ pub struct DialogState {
     /// `AgentCommand::TextInput` instead of a menu choice.
     #[serde(default)]
     pub text_entry: bool,
+    /// The linkshell list window over `SceneSnapshot.concierge_listing`; the
+    /// answer is the picked entry's group id.
+    #[serde(default)]
+    pub concierge_list: bool,
     /// Most characters an event text-entry frame accepts, from the 0x71
     /// window limit clamped to 16. `None` for the Mog House recipient prompt.
     #[serde(default)]
@@ -5654,6 +5684,7 @@ mod tests {
             play_time_synced_unix: 0,
             blacklist: Vec::new(),
             blacklist_reply: None,
+            concierge_listing: Vec::new(),
             objective: ObjectiveView::default(),
             self_fishing: None,
             self_server_status: 0,
@@ -6004,7 +6035,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 194;
+        const VERSION: u32 = 199;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -6460,6 +6491,7 @@ mod tests {
             "play_time_synced_unix",
             "blacklist",
             "blacklist_reply",
+            "concierge_listing",
             "objective",
             "self_fishing",
             "self_server_status",
@@ -6682,7 +6714,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

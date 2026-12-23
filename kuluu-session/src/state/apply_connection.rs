@@ -132,6 +132,7 @@ impl SessionState {
                 self.mh_guest = None;
                 self.sub_area = None;
                 self.voyage = None;
+                self.concierge_listing.clear();
 
                 self.logout_countdown = None;
                 self.death_homepoint_secs = None;
@@ -424,6 +425,20 @@ impl SessionState {
                     self.blacklist.clear();
                 }
                 self.blacklist.extend(list.entries.iter().cloned());
+                true
+            }
+            AgentEvent::ConciergeListed { packet } => {
+                use ffxi_proto::linkshell_concierge::ConciergePacket;
+                match packet {
+                    ConciergePacket::Header => self.concierge_listing.clear(),
+                    ConciergePacket::Records(entries) => {
+                        for entry in entries {
+                            self.concierge_listing.retain(|e| e.slot != entry.slot);
+                            self.concierge_listing.push(entry.clone());
+                        }
+                        self.concierge_listing.sort_by_key(|e| e.slot);
+                    }
+                }
                 true
             }
             AgentEvent::BlacklistRequested { op } => {
