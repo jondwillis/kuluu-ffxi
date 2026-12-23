@@ -195,6 +195,44 @@ fn end_layers_after_current_loop(coordinator: &mut SkeletonAnimationCoordinator,
     }
 }
 
+/// Skeleton frames a repeated motion may outlast its countdown while its layers finish their
+/// loops. It bounds the wait for a layer longer than the clip that set the countdown.
+const LOOP_COUNT_GRACE_FRAMES: f32 = 4.0;
+
+/// Whether a layer playing `clip` for `num_loops` loops has yet to complete them. While the
+/// prepared queue owns the actor, its nodes are the layers.
+fn layers_still_looping(
+    coordinator: &SkeletonAnimationCoordinator,
+    prepared: Option<&ffxi_actor::motion_queue::MotionQueue>,
+    clip: DatId,
+    num_loops: Option<u32>,
+) -> bool {
+    let Some(loops) = num_loops.filter(|&loops| loops > 1) else {
+        return false;
+    };
+    if let Some(queue) = prepared {
+        use ffxi_actor::motion_queue::{MotionRole, MOTION_ROLE_COUNT};
+        return (0..MOTION_ROLE_COUNT)
+            .filter_map(|index| MotionRole::try_from(index).ok())
+            .flat_map(|role| queue.node_extents(role))
+            .any(|(state, _)| {
+                state.clip.parameterized_match(&clip)
+                    && u32::try_from(state.requested_loops) == Ok(loops)
+                    && state.remaining_loops >= 0
+            });
+    }
+    coordinator
+        .animations
+        .iter()
+        .flatten()
+        .filter_map(|animator| animator.current_animation.as_ref())
+        .any(|ctx| {
+            ctx.animation.id.parameterized_match(&clip)
+                && ctx.loop_params.num_loops == num_loops
+                && !ctx.is_finished_one_shot()
+        })
+}
+
 /// Selection state stepped before the tier chain runs.
 struct SteppedSelection {
     action_id: Option<DatId>,
@@ -227,6 +265,7 @@ fn step_selection_state(
         death_holds_action,
         dead_motion_by_mode,
         dead_effect_by_mode,
+        prepared_motion,
         seen_alive,
         bodiless_corpse,
         engage,
@@ -312,10 +351,16 @@ fn step_selection_state(
             // the routine's Motion stage owns the clip: keep it selected past its own length
             // instead of releasing to idle. One-shots pin their end frame in the coordinator
             // (num_loops = 1), so this is what holds a buried/emerged pose until the lock lapses.
-            // The pass that spends a counted motion's last frame is the one whose coordinator
-            // update counts the final wrap, so the release waits for the next pass.
-            let final_wrap_pending =
-                act.num_loops.is_some_and(|loops| loops > 1) && act.remaining > -elapsed_frames;
+            // A repeated motion also waits until its layers have played every loop: the
+            // coordinator counts a wrap after this check, and a layer's playhead can trail
+            // the countdown by a pass.
+            let final_wrap_pending = act.remaining > -LOOP_COUNT_GRACE_FRAMES
+                && layers_still_looping(
+                    coordinator,
+                    prepared_motion.as_ref().map(|state| &state.queue),
+                    act.clip_id,
+                    act.num_loops,
+                );
             if act.remaining <= 0.0 && !animation_locked && !final_wrap_pending {
                 match act.settle {
                     Some(settled) => {

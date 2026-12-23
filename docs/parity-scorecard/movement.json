@@ -828,6 +828,15 @@
    "bead": "kuluu-next-ee5n",
    "evidence": "artifacts/implement-b978/keys-full/ (reference); artifacts/implement-b978-w51/ee5n/ (Kuluu 3663eb050)",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Auto-run: A or D against a run turned well off the camera ends auto-run",
+   "status": "matched",
+   "reason": "Reference and Kuluu end auto-run at gaps 0.2 and 0.55 s, D-then-A and a 4 s hold, and keep it at 1.0 s and on a same-key re-press. The key then moves camera-relative until release.",
+   "bead": "kuluu-next-o2ba",
+   "evidence": "docs/movement-autorun-reverse-steer-observations-20261223.json, artifacts/implement-b978-w68/o2ba/",
+   "identity": "november"
   }
  ]
 }
