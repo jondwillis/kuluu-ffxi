@@ -589,6 +589,8 @@ fn show_layout_preview(
                 level: 0,
                 row: footprint.row,
                 rotation: cursor.rotation(),
+                growth: 0,
+                seed: 0,
             });
     let mut shown = false;
     for (entity, preview, _, _) in &previews {
