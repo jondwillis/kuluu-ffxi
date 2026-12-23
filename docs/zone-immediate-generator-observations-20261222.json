@@ -1,0 +1,32 @@
+{
+ "bead": "kuluu-next-f2yc",
+ "actor": "implement-b978-w36",
+ "date": "2026-12-22",
+ "game": "30261102_0",
+ "scenario": "Ru'Aun Gardens (zone 130), !exec player:setPos(0,-56,-590,128,130), purple glow on the warp ring at p_wa (-1.1, -52.4, -581.2)",
+ "cause": "The zone generator p_wa/ef02 (ROM2/12/107.DAT, DAT file 230) carries four sec2 0x3C immediate links: 3w01, 3i01, 3g01 and 3s01. Kuluu kept one link per definition and followed links only for routine-spawned generators, so none of the four ran.",
+ "reference_particle_census": {
+  "ef02": 2,
+  "3w01": 2,
+  "3i01": 22,
+  "3g01": 3,
+  "3s01": 2,
+  "note": "live elements; each link reads instances 1, running 0"
+ },
+ "kuluu_particle_census_before": {
+  "ef02": 2,
+  "3w01": null,
+  "3i01": null,
+  "3g01": null,
+  "3s01": null
+ },
+ "dat_scan": "sec2 0x3C blocks per generator in the whole build reach 12; 9502 generators have one and 3601 have more than one.",
+ "rule": "A zone generator starts every sec2 0x3C link as a stopped generator that emits once for each element its parent births, as the routine path already did for one link.",
+ "second_cause": "The warp ring glyph mesh (p_wa/3m02, MMB 'warp', blend byte 0x42) drew with the multiply approximation because the reverse-subtract state was applied to D3m meshes only; the glyphs stayed grey-green where the reference draws them purple.",
+ "result": "Paired frames show the glow, the light beam and the purple glyphs alike.",
+ "evidence": [
+  "artifacts/implement-b978-w36/ruaun/glow_ref_kuluu_before.jpg",
+  "artifacts/implement-b978-w36/ruaun/glow_ref_kuluu_fixed.jpg",
+  "artifacts/implement-b978-w36/ruaun/glow_ring_crop_ref_kuluu.jpg"
+ ]
+}
