@@ -172,6 +172,7 @@ impl SessionState {
                 self.delivery_box = DeliveryBoxState::default();
                 self.self_casting = None;
                 self.self_server_status = 0;
+                self.self_frozen = false;
                 self.received_self_server_status = None;
                 self.clear_magic_mode_receipts();
                 self.clear_self_effect_receipt();

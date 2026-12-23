@@ -377,6 +377,14 @@ pub fn build_subpacket_emote_list_req(sync: u16) -> Vec<u8> {
     build_subpacket_header(ffxi_proto::map::c2s::EMOTE_LIST, 1, sync).to_vec()
 }
 
+/// c2s 0x112 battlefield request, kind 0: the header and four zero bytes. The
+/// reference sends it in the zone-in burst and LSB answers nothing.
+pub(crate) fn build_subpacket_battlefield_req(sync: u16) -> Vec<u8> {
+    let mut buf = build_subpacket_header(ffxi_proto::map::c2s::BATTLEFIELD_REQ, 2, sync).to_vec();
+    buf.resize(8, 0);
+    buf
+}
+
 /// c2s 0x114 map marker mask request: the header alone.
 pub fn build_subpacket_map_markers_req(sync: u16) -> Vec<u8> {
     build_subpacket_header(ffxi_proto::map::c2s::MAP_MARKERS, 1, sync).to_vec()

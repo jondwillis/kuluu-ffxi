@@ -80,6 +80,7 @@ pub struct QuestsMenuPlugin;
 
 impl Plugin for QuestsMenuPlugin {
     fn build(&self, app: &mut App) {
+        crate::view_native::slash_commands::register_quest_commands(app);
         app.init_resource::<MenuProviders>();
         app.world_mut()
             .resource_mut::<MenuProviders>()

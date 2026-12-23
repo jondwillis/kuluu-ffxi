@@ -6562,6 +6562,12 @@ fn gameok_packet_layout_matches_server_struct() {
 }
 
 #[test]
+fn battlefield_request_bytes_match_the_reference() {
+    let buf = build_subpacket_battlefield_req(3);
+    assert_eq!(buf, [0x12, 0x05, 0x03, 0x00, 0, 0, 0, 0]);
+}
+
+#[test]
 fn equip_inspect_packet_layout_matches_server_struct() {
     let buf = build_subpacket_equip_inspect(0xABCD, 0x1234_5678, 42, 1);
     assert_eq!(buf.len(), 16, "header (4) + body (12)");

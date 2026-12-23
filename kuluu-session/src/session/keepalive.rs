@@ -936,6 +936,8 @@ impl<'a> Keepalive<'a> {
             self.sub_seq = self.sub_seq.wrapping_add(1);
             payload.extend(build_subpacket_unity_chat_setting(self.sub_seq, true));
             self.sub_seq = self.sub_seq.wrapping_add(1);
+            payload.extend(build_subpacket_battlefield_req(self.sub_seq));
+            self.sub_seq = self.sub_seq.wrapping_add(1);
             if std::mem::take(&mut self.server_message_request_pending) {
                 payload.extend(build_subpacket_server_message_request(self.sub_seq, 0, 0));
                 self.sub_seq = self.sub_seq.wrapping_add(1);

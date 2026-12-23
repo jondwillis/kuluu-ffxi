@@ -44,6 +44,20 @@ impl MovementLock {
         }
     }
 
+    /// Add the server's freeze flag (0x037 `Flags1.FreezeFlag`): the reference held position and
+    /// facing while it was set. Whether it ends autorun or /follow is not observed, so travel
+    /// intent is kept.
+    pub fn with_server_freeze(self, frozen: bool) -> Self {
+        if !frozen {
+            return self;
+        }
+        Self {
+            holds_in_place: true,
+            allows_turning: false,
+            cancels_travel_intent: self.cancels_travel_intent,
+        }
+    }
+
     pub fn holds_in_place(self) -> bool {
         self.holds_in_place
     }
@@ -107,6 +121,18 @@ mod tests {
         assert!(!charmed.allows_turning());
         assert!(charmed.keeps_travel_intent());
         assert_eq!(MovementLock::from_effects(&[]), MovementLock::NONE);
+    }
+
+    #[test]
+    fn the_server_freeze_holds_position_and_facing_and_keeps_travel_intent() {
+        let lock = MovementLock::NONE.with_server_freeze(true);
+        assert!(lock.holds_in_place());
+        assert!(!lock.allows_turning());
+        assert!(lock.keeps_travel_intent());
+        assert_eq!(
+            MovementLock::NONE.with_server_freeze(false),
+            MovementLock::NONE
+        );
     }
 
     #[test]

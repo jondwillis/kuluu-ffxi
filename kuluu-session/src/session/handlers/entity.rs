@@ -171,6 +171,7 @@ pub(super) fn handle(
                         cs.unique_no,
                         cs.server_status,
                     );
+                    let _ = event_tx.send(AgentEvent::SelfFrozenUpdated { frozen: cs.frozen });
                     let _ = event_tx.send(AgentEvent::SelfServerStatus {
                         status: cs.server_status,
                         mount_id: cs.mount_id,

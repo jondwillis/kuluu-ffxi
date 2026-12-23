@@ -14,6 +14,10 @@ use ffxi_dat::sysmes;
 const OPEN_STAT_OPEN: u8 = 0;
 const OPEN_STAT_CLOSED: u8 = 1;
 const OPEN_STAT_HOLIDAY: u8 = 2;
+/// `Trade` of a sale that filled the stock before taking the whole offer.
+const TRADE_STOCK_FILLED: i8 = -1;
+/// `Trade` of a sale that sold nothing.
+const TRADE_REFUSED: i8 = -4;
 
 /// Rows one s2c 0x083 or 0x085 packet can carry.
 const ROWS_PER_PAGE: usize = 30;
@@ -266,9 +270,21 @@ pub(super) fn traded(
     let Some(guild) = shop.open.as_mut().and_then(|open| open.guild.as_mut()) else {
         return;
     };
-    if trade <= 0 {
-        return;
-    }
+    // A sale that filled the stock answers trade -1 and one that sold nothing
+    // answers -4 (vendor/server/src/map/packets/c2s/0x0ac_guild_sell.cpp). The
+    // reference names one item for -1, whatever it sold
+    // (docs/npc-exchange-paired-observations-20261201.json).
+    let (quantity, notice) = match (side, trade) {
+        (_, 1..) => (u32::from(trade.unsigned_abs()), None),
+        (Side::Sell, TRADE_STOCK_FILLED) => (1, Some(treasure::GuildNotice::StockFilled)),
+        (Side::Sell, TRADE_REFUSED) => {
+            for line in sysmes.guild_notice(treasure::GuildNotice::Refused) {
+                let _ = event_tx.send(AgentEvent::ChatLine { line });
+            }
+            return;
+        }
+        _ => return,
+    };
     let (list, _) = side.list(guild);
     if let Some(ware) = list.iter_mut().find(|ware| ware.item_no == item_no) {
         ware.count = stock;
@@ -278,11 +294,14 @@ pub(super) fn traded(
         Side::Buy => sysmes::guild::BUY,
         Side::Sell => sysmes::guild::SELL,
     };
-    for line in sysmes
-        .trade_line(message, item_no, u32::from(trade as u8))
-        .into_iter()
-        .flatten()
-    {
+    let mut lines = notice.map_or_else(Vec::new, |notice| sysmes.guild_notice(notice));
+    lines.extend(
+        sysmes
+            .trade_line(message, item_no, quantity)
+            .into_iter()
+            .flatten(),
+    );
+    for line in lines {
         let _ = event_tx.send(AgentEvent::ChatLine { line });
     }
 }
@@ -606,6 +625,28 @@ mod tests {
         assert_eq!(
             text(sysmes::guild::SELL, 1),
             "You sell a wolf hide to the guild."
+        );
+    }
+
+    #[test]
+    fn a_sale_that_filled_the_stock_prints_both_notices_and_one_item() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut sysmes = treasure::SysMesResolver::new(Some(std::sync::Arc::new(root)));
+        let lines: Vec<String> = sysmes
+            .guild_notice(treasure::GuildNotice::StockFilled)
+            .into_iter()
+            .chain(sysmes.guild_notice(treasure::GuildNotice::Refused))
+            .map(|line| line.text)
+            .collect();
+        assert_eq!(
+            lines,
+            [
+                "The guild could not purchase the full amount.",
+                "Its stock of that item became full.",
+                "You were unable to carry out that transaction.",
+            ]
         );
     }
 }

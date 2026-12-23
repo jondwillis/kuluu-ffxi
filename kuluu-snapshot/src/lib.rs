@@ -291,7 +291,9 @@ pub use self_chat::*;
 // v205: CheckResult.ballista - the chevron block of s2c 0x0C9 - with ConquestWorld.besieged
 // (s2c 0x05E) and SceneSnapshot.campaign (s2c 0x071 mode 2).
 // v214: SceneSnapshot.item_help_lines - the item help's exdata line (Chocobet tickets).
-pub const PROTOCOL_VERSION: u32 = 214;
+// v216: SceneSnapshot.self_frozen - 0x037's freeze flag - and ItemHelpLine.item_type, the
+//       item DAT type a help line belongs to (contest fish measurements).
+pub const PROTOCOL_VERSION: u32 = 216;
 
 /// One view change of an event's map window: the offset of the view centre from
 /// the sheet centre in thousandths of a unit of a 512-unit window, the zoom in
@@ -1991,6 +1993,10 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub self_server_status: u8,
 
+    /// 0x037 `Flags1.FreezeFlag`: the server holds the player in place.
+    #[serde(default)]
+    pub self_frozen: bool,
+
     /// The mount the player is riding, or `None` on foot. Self never appears in
     /// the CHAR_PC stream that carries `Entity::mount` for other players, so this
     /// comes from 0x037 instead.
@@ -3570,6 +3576,9 @@ pub struct ItemHelpLine {
     pub slot: u8,
     pub item: u16,
     pub line: String,
+    /// The item DAT type the line belongs to; a different type ignores it.
+    /// `None` when the decoder already chose the item.
+    pub item_type: Option<u8>,
 }
 
 /// The standard augments of one item instance: five packed words, augment id
@@ -5810,6 +5819,7 @@ mod tests {
             objective: ObjectiveView::default(),
             self_fishing: None,
             self_server_status: 0,
+            self_frozen: false,
             self_mount: None,
             self_casting: None,
             myroom: Some(MyRoom {
@@ -6157,7 +6167,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 214;
+        const VERSION: u32 = 216;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -6618,6 +6628,7 @@ mod tests {
             "objective",
             "self_fishing",
             "self_server_status",
+            "self_frozen",
             "self_mount",
             "self_casting",
             "myroom",
@@ -6839,7 +6850,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

@@ -640,6 +640,8 @@ enum TradeRole {
     RowName(usize),
     DetailName,
     DetailBody,
+    /// The card's right-aligned last line, such as a fish's measurements.
+    DetailFooter,
     Spinner(digit_spinner::SpinnerSlot),
     OwnName,
     PartnerName,
@@ -905,6 +907,16 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                             TintedText::default(),
                             style::text_font(12.0),
                             TextColor(theme::TEXT),
+                        ));
+                        t.spawn((
+                            TradeText(TradeRole::DetailFooter),
+                            TintedText::default(),
+                            style::text_font(12.0),
+                            TextColor(theme::TEXT),
+                            Node {
+                                align_self: AlignSelf::End,
+                                ..default()
+                            },
                         ));
                     });
                 });
@@ -1509,12 +1521,23 @@ pub(crate) fn update_trade_window(
     };
     let shown = detail_item(&trade, &rows);
     let shown_slot = detail_slot(&trade, &rows);
-    let (detail_name, detail_rows) = match shown {
+    let (detail_name, mut detail_rows, footer_row) = match shown {
         Some(_) => {
-            crate::hud::item_ui::focus_detail(shown, shown_slot, snap, &dat_root, &mut icon_cache)
+            let (name, card, _) = crate::hud::item_ui::focus_card(
+                shown,
+                shown_slot,
+                snap,
+                &dat_root,
+                &mut icon_cache,
+            );
+            (name, card.rows, card.footer)
         }
-        None => (String::new(), Vec::new()),
+        None => (String::new(), Vec::new(), None),
     };
+    let detail_footer = footer_row
+        .filter(|&row| row < detail_rows.len())
+        .map(|row| detail_rows.remove(row))
+        .unwrap_or_default();
     // Worn items cannot be placed, so only a list row can be one.
     let shown_worn = trade
         .picker
@@ -1595,6 +1618,7 @@ pub(crate) fn update_trade_window(
             }
             TradeRole::DetailName => (detail_name.clone(), theme::TITLE),
             TradeRole::DetailBody => (detail_rows.join("\n"), theme::TEXT),
+            TradeRole::DetailFooter => (detail_footer.clone(), theme::TEXT),
             TradeRole::Count(part) => {
                 let (label, tint, fill) = stack_count::part_style(trade.quantity.as_ref(), part);
                 if let Some(mut background) = background {

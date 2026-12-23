@@ -21,6 +21,10 @@ pub struct CharStatus {
     /// Movement speed, 0 while bound
     /// (vendor/server/src/map/packets/char_status.cpp `Flags1.Speed`).
     pub speed: u16,
+    /// `Flags1.FreezeFlag`: the server holds the player in place, as it does
+    /// while a treasure chest opens. The reference closes open menus and
+    /// ignores the menu and movement keys while it is set.
+    pub frozen: bool,
     /// `MOUNTTYPE` of the mount being ridden, 0 when not mounted *and* when the
     /// mount is a plain chocobo — both are `MOUNT_CHOCOBO`. Read `server_status`
     /// through [`animation::is_mounted`] to tell those apart.
@@ -89,6 +93,8 @@ impl CharStatus {
     pub(crate) const FLAGS1_OFFSET: usize = 0x28;
     pub(crate) const GM_ICON_BIT: u32 = 1 << 31;
     pub(crate) const SPEED_OFFSET: usize = 0x28;
+    /// `flags1_t.FreezeFlag`, after `Speed : 12` and `Hackmove : 1`.
+    pub(crate) const FREEZE_BIT: u32 = 1 << 13;
     pub(crate) const SERVER_STATUS_OFFSET: usize = 0x2C;
     pub(crate) const DEAD_COUNTER1_OFFSET: usize = 0x38;
     pub(crate) const DEAD_COUNTER2_OFFSET: usize = 0x3C;
@@ -150,6 +156,7 @@ impl CharStatus {
                 .map_or(0, |b| u16::from_le_bytes([b[0], b[1]])),
             speed: u16::from_le_bytes([body[Self::SPEED_OFFSET], body[Self::SPEED_OFFSET + 1]])
                 & Self::SPEED_MASK,
+            frozen: rd(Self::FLAGS1_OFFSET) & Self::FREEZE_BIT != 0,
             mount_id: body.get(Self::MOUNT_ID_OFFSET).copied().unwrap_or(0),
             allegiance: ((rd(Self::FLAGS2_OFFSET) >> Self::BALLISTA_FLG_SHIFT)
                 & Self::BALLISTA_FLG_MASK) as u8,
@@ -875,6 +882,7 @@ mod char_status_tests {
                 server_status: 0,
                 fishing_timer: 0,
                 speed: 0,
+                frozen: false,
                 mount_id: 0,
                 allegiance: 0,
                 gate_breach: false,

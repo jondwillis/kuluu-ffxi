@@ -1386,6 +1386,7 @@ impl Reactor {
     /// The status-effect movement lock from the player's published icons.
     fn movement_lock(&self) -> kuluu_snapshot::movement_lock::MovementLock {
         kuluu_snapshot::movement_lock::MovementLock::from_effects(&self.state.status_icons)
+            .with_server_freeze(self.state.self_frozen)
     }
 
     fn effective_step_per_tick(&self) -> f32 {
