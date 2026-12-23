@@ -325,7 +325,9 @@ impl DefeatTags {
 /// A GM `!addkeyitem` answers 0x02A "Obtained key item" then 0x017 chat, and the reference
 /// logs the GM text first. `!givexp` answers 0x02D before the 0x017 reply, and the
 /// reference's message manager queues it until its next update (FFXiMain.dll 30261102_0
-/// handler 0x1009EB10; kuluu-next-0x8c.3).
+/// handler 0x1009EB10; kuluu-next-0x8c.3). A treasure chest answers 0x02A "You unlock the
+/// chest!" then 0x053 "obtains N gil.", and the reference logs them in that order
+/// (kuluu-next-7b3c).
 pub(super) fn log_order<'a>(
     subs: Vec<ffxi_proto::framing::SubPacket<'a>>,
 ) -> Vec<ffxi_proto::framing::SubPacket<'a>> {
@@ -1313,6 +1315,28 @@ mod tests {
         .collect();
         let order: Vec<u16> = log_order(subs).iter().map(|sub| sub.sequence).collect();
         assert_eq!(order, [1, 0, 2, 3, 5, 4]);
+    }
+
+    #[test]
+    fn a_system_message_after_a_zone_message_keeps_that_order() {
+        use ffxi_proto::map::s2c;
+        let body = [0u8; 24];
+        let subs = [
+            s2c::SYSTEMMES,
+            super::super::ZONE_MESSAGE_OPCODES[0],
+            s2c::SYSTEMMES,
+            s2c::CHAT,
+        ]
+        .iter()
+        .zip(0..)
+        .map(|(&opcode, sequence)| ffxi_proto::framing::SubPacket {
+            opcode,
+            sequence,
+            data: &body,
+        })
+        .collect();
+        let order: Vec<u16> = log_order(subs).iter().map(|sub| sub.sequence).collect();
+        assert_eq!(order, [0, 1, 2, 3]);
     }
 
     #[test]
