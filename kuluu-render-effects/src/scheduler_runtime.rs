@@ -617,6 +617,9 @@ fn report_effect_coverage(file_id: u32, report: &EffectCoverageReport) {
     }
 }
 
+/// Weapon skill animations from here on index the per-race high table.
+const HIGH_TABLE_FIRST_ANIMATION: u16 = 0x100;
+
 /// How a completion effect DAT's `main` runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CompletionExecutor {
@@ -626,15 +629,25 @@ pub enum CompletionExecutor {
     Tasks,
     /// [`Self::Tasks`] with the item motion contract.
     ItemTasks,
+    /// [`Self::Flatten`] with each Motion stage fitting one loop of its clip into the stage
+    /// duration.
+    FittedFlatten,
 }
 
 impl CompletionExecutor {
     /// Spell and item completions run as task graphs. A spell `main` blocks on the caster's
     /// finish routine (0x3C `shbk`), which blocks on the global `wash`, so the spell's own
     /// sounds wait for the finish motion. Weapon skills, abilities and mob skills keep the
-    /// flatten.
-    pub fn for_category(action_kind: u8) -> Self {
+    /// flatten. A category 14 finish and a high-table weapon skill also fit their Motion stages
+    /// (docs/motion-trace-paired-observations-20261204-w33.json `stage_loop_gt1`).
+    pub fn for_action(action_kind: u8, animation: Option<u16>) -> Self {
         match action_kind {
+            ffxi_proto::melee::CATEGORY_DANCE_FINISH => Self::FittedFlatten,
+            ffxi_proto::melee::CATEGORY_SKILL_FINISH
+                if animation.is_some_and(|a| a >= HIGH_TABLE_FIRST_ANIMATION) =>
+            {
+                Self::FittedFlatten
+            }
             ffxi_proto::melee::CATEGORY_ITEM_FINISH => Self::ItemTasks,
             ffxi_proto::melee::CATEGORY_MAGIC_FINISH => Self::Tasks,
             _ => Self::Flatten,
@@ -672,6 +685,10 @@ fn apply_action_dispatch(
         CompletionExecutor::Tasks => ActiveScheduler::task_graph(&lookup),
         CompletionExecutor::Flatten => {
             ActiveScheduler::from_action_routine(&lookup, b"main", action_result)
+        }
+        CompletionExecutor::FittedFlatten => {
+            ActiveScheduler::from_action_routine(&lookup, b"main", action_result)
+                .map(ActiveScheduler::fitting_motion_loops)
         }
     };
     let active = active.or_else(|| {
@@ -2587,7 +2604,6 @@ fn weapon_skill_file_id(
     race: u8,
     main_dll: &ffxi_dat::main_dll::MainDll,
 ) -> Option<u32> {
-    const HIGH_TABLE_FIRST_ANIMATION: u16 = 0x100;
     if let Some(high) = animation.checked_sub(HIGH_TABLE_FIRST_ANIMATION) {
         let base = main_dll.base_high_weapon_skill_index(race)?;
         return Some(u32::from(base) + u32::from(high));
@@ -2740,7 +2756,7 @@ pub fn dispatch_action_started(
             .get(actor_entity)
             .ok()
             .and_then(|l| skeleton_race_byte(&l.0));
-        let executor = CompletionExecutor::for_category(action_kind);
+        let executor = CompletionExecutor::for_action(action_kind, animation);
         let action_result = ActionResultFields {
             info: outcome.map(|(info, _, _)| u32::from(info)),
             param: first_value,
@@ -5841,11 +5857,11 @@ mod tests {
             CATEGORY_MOB_SKILL_FINISH, CATEGORY_SKILL_FINISH,
         };
         assert_eq!(
-            CompletionExecutor::for_category(CATEGORY_MAGIC_FINISH),
+            CompletionExecutor::for_action(CATEGORY_MAGIC_FINISH, None),
             CompletionExecutor::Tasks
         );
         assert_eq!(
-            CompletionExecutor::for_category(CATEGORY_ITEM_FINISH),
+            CompletionExecutor::for_action(CATEGORY_ITEM_FINISH, None),
             CompletionExecutor::ItemTasks
         );
         for category in [
@@ -5854,8 +5870,17 @@ mod tests {
             CATEGORY_MOB_SKILL_FINISH,
         ] {
             assert_eq!(
-                CompletionExecutor::for_category(category),
+                CompletionExecutor::for_action(category, Some(0)),
                 CompletionExecutor::Flatten
+            );
+        }
+        for (category, animation) in [
+            (ffxi_proto::melee::CATEGORY_DANCE_FINISH, 20),
+            (CATEGORY_SKILL_FINISH, HIGH_TABLE_FIRST_ANIMATION + 15),
+        ] {
+            assert_eq!(
+                CompletionExecutor::for_action(category, Some(animation)),
+                CompletionExecutor::FittedFlatten
             );
         }
     }
