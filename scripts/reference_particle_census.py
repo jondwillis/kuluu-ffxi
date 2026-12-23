@@ -562,8 +562,11 @@ def element_placement(raw, view):
     if view and raw.get("view") and raw.get("draw"):
         inverse = _rigid_inverse(view)
         draw = _seq(raw["draw"])
-        out["drawn_world"] = _row_transform(_seq(raw["view"]), inverse, 1.0)
-        out["world_axes"] = [_row_transform(draw[4 * i:4 * i + 3], inverse, 0.0) for i in range(3)]
+        position = _seq(raw["view"])
+        # A non-finite float arrives as null, so that element reports no placement.
+        if None not in draw[:11] and None not in position[:3]:
+            out["drawn_world"] = _row_transform(position, inverse, 1.0)
+            out["world_axes"] = [_row_transform(draw[4 * i:4 * i + 3], inverse, 0.0) for i in range(3)]
     if raw.get("frame"):
         frame = _seq(raw["frame"])
         out["frame_axes"] = [frame[4 * i:4 * i + 3] for i in range(3)]
