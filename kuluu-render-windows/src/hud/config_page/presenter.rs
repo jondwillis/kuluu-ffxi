@@ -7,6 +7,7 @@
 //! level. The page body is rebuilt only when another page opens; cursor,
 //! values and grab state restyle the existing nodes.
 
+use bevy::picking::events::{PointerClick, PointerPress};
 use bevy::prelude::*;
 use ffxi_dat::MenuTextTable;
 
@@ -117,6 +118,10 @@ impl Plugin for ConfigPagePresenterPlugin {
                 Update,
                 ConfigPagePresenterSet.before(crate::hud::menu_help_bar::MenuHelpContentSet),
             )
+            .add_message::<ConfigPagePointer>()
+            .add_message::<PointerPress>()
+            .add_message::<PointerClick>()
+            .add_systems(Update, report_config_pointer.in_set(ConfigPagePointerSet))
             .add_plugins(super::ListPagePresenterPlugin::new(self.spawn_schedule))
             .add_systems(self.spawn_schedule, spawn_config_page)
             .add_systems(
@@ -141,6 +146,53 @@ impl Plugin for ConfigPagePresenterPlugin {
 
 #[derive(Component)]
 pub struct ConfigPageWindow;
+
+/// A slider's knobs and track, the part a pointer grabs.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ConfigSliderTrack {
+    pub field: usize,
+}
+
+/// What a pointer did to the open page. The host applies it to the page
+/// cursor, as it does a key.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ConfigPagePointer {
+    /// A completed click on a choice pill.
+    Choose { field: usize, option: usize },
+    /// A press on a slider track. The reference grabs the slider and keeps
+    /// its level.
+    Grab { field: usize },
+}
+
+/// The system that reads the pointer. A host that consumes
+/// [`ConfigPagePointer`] runs after it.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct ConfigPagePointerSet;
+
+fn report_config_pointer(
+    mode: Res<InputMode>,
+    choices: Query<&ConfigOptionCell>,
+    tracks: Query<&ConfigSliderTrack>,
+    parents: Query<&ChildOf>,
+    mut presses: MessageReader<PointerPress>,
+    mut clicks: MessageReader<PointerClick>,
+    mut out: MessageWriter<ConfigPagePointer>,
+) {
+    let grabbed = crate::hud::primary_pressed_rows(&mut presses, &tracks, &parents);
+    let chosen = crate::hud::primary_clicked_rows(&mut clicks, &choices, &parents);
+    if open_field_page(&mode).is_none() {
+        return;
+    }
+    for track in grabbed {
+        out.write(ConfigPagePointer::Grab { field: track.field });
+    }
+    for cell in chosen {
+        out.write(ConfigPagePointer::Choose {
+            field: cell.field,
+            option: cell.option,
+        });
+    }
+}
 
 /// The window body, with the page it was built for.
 #[derive(Component, Default)]
@@ -547,11 +599,14 @@ fn spawn_track(row: &mut ChildSpawnerCommands, field: usize) {
             BackgroundColor(KNOB_FILL),
         )
     };
-    row.spawn(Node {
-        flex_direction: FlexDirection::Row,
-        align_items: AlignItems::Center,
-        ..default()
-    })
+    row.spawn((
+        ConfigSliderTrack { field },
+        Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            ..default()
+        },
+    ))
     .with_children(|track| {
         track.spawn(knob());
         track

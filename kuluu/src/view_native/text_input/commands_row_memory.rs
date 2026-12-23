@@ -7,6 +7,7 @@
 use super::*;
 use kuluu_render::hud::menu::root_page_bounds;
 use kuluu_render::hud::menu_navigation::{MenuPageId, MenuRoute};
+use kuluu_render::hud::synthesis::SynthesisPage;
 use kuluu_render::hud::world_commands::{command_rows, WorldCommand};
 
 /// The page-relative Commands row of the last player-driven close. A new
@@ -68,6 +69,23 @@ pub struct ConfigCategoryRowMemory {
     owner: Option<u32>,
 }
 
+/// The Synthesis side menu row of the last departure from it, and the
+/// crystal row of the last departure from the crystal list. Kept for the
+/// session; a different character starts again on the first rows (docs:
+/// reference frames r51, r35 and r36 reopen on History and the last crystal).
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SynthesisRowMemory {
+    pub side: usize,
+    side_owner: Option<u32>,
+    pub crystal: usize,
+    crystal_owner: Option<u32>,
+}
+
+const SYNTHESIS_SIDE_LEVEL: MenuKind = MenuKind::Provided {
+    route: MenuRoute::Synthesis,
+    page: MenuPageId::ROOT,
+};
+
 const ABILITY_CATEGORIES_LEVEL: MenuKind = MenuKind::Provided {
     route: MenuRoute::Abilities,
     page: kuluu_render::hud::world_commands::ABILITY_CATEGORIES,
@@ -88,6 +106,7 @@ impl Plugin for CommandsRowMemoryPlugin {
             .init_resource::<AbilityCategoryRowMemory>()
             .init_resource::<MagicCategoryRowMemory>()
             .init_resource::<ConfigCategoryRowMemory>()
+            .init_resource::<SynthesisRowMemory>()
             .add_systems(
                 Update,
                 (
@@ -96,6 +115,7 @@ impl Plugin for CommandsRowMemoryPlugin {
                     remember_ability_category_row,
                     remember_magic_category_row,
                     remember_config_category_row,
+                    remember_synthesis_rows,
                 )
                     .after(handle_input_system)
                     .after(super::text_input_system)
@@ -180,6 +200,32 @@ fn remember_config_category_row(
     keep_category_row(&mut mode, &scene, (row, owner), &mut was_open, |kind| {
         kind == MenuKind::ConfigCategories
     });
+}
+
+/// Reopens the Synthesis side menu and the crystal list on their stored rows.
+fn remember_synthesis_rows(
+    mut mode: ResMut<InputMode>,
+    scene: Res<SceneState>,
+    mut memory: ResMut<SynthesisRowMemory>,
+    mut was_open: Local<[bool; 2]>,
+) {
+    let SynthesisRowMemory {
+        side,
+        side_owner,
+        crystal,
+        crystal_owner,
+    } = &mut *memory;
+    let [side_open, crystal_open] = &mut *was_open;
+    keep_category_row(&mut mode, &scene, (side, side_owner), side_open, |kind| {
+        kind == SYNTHESIS_SIDE_LEVEL
+    });
+    keep_category_row(
+        &mut mode,
+        &scene,
+        (crystal, crystal_owner),
+        crystal_open,
+        |kind| kind == SynthesisPage::Crystals.kind(),
+    );
 }
 
 /// Restores `row` into the first open level `is_list` accepts when that
@@ -599,6 +645,35 @@ mod tests {
             0,
             "a new character starts on Gameplay"
         );
+    }
+
+    #[test]
+    fn synthesis_reopens_on_the_last_side_row_and_crystal() {
+        let mut app = App::new();
+        app.init_resource::<SynthesisRowMemory>()
+            .insert_resource(InputMode::World)
+            .insert_resource(SceneState::default())
+            .add_systems(Update, remember_synthesis_rows);
+        let open = |app: &mut App| {
+            let mut stack = MenuStack::root();
+            stack.push(SYNTHESIS_SIDE_LEVEL);
+            stack.push(SynthesisPage::Crystals.kind());
+            *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+            app.update();
+            let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+                unreachable!()
+            };
+            (stack.levels[1].cursor, stack.levels[2].cursor)
+        };
+        assert_eq!(open(&mut app), (0, 0));
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.levels[1].cursor = 1;
+            stack.levels[2].cursor = 3;
+        }
+        app.update();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert_eq!(open(&mut app), (1, 3));
     }
 
     fn open_plain(app: &mut App) {
