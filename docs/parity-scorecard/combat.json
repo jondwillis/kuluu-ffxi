@@ -163,12 +163,11 @@
   {
    "family": "combat",
    "scenario": "Magic burst spell effect (Aero) size on the target",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.4",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/sc1-b-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-b-nat2.png",
+   "evidence": "artifacts/implement-b978-w41/aero-magic-burst-kuluu.png (Wasp Sting, Gust Slash, Magic Burst Aero; Kuluu c9279e72d, local server slot 2, West Ronfaure Forest Hare, 2026-12-23) and aero-plain-kuluu.png vs artifacts/implement-b978-w41/aero-ref-sc1-b.png (survey-61fc w8 ref2 frames)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: small gold sparkle swirl at the target; Kuluu: white burst covering about half the frame."
+   "reason": "The Aero effect stays on the target, a gold and white sparkle swirl within about one character height; no character is hidden."
   },
   {
    "family": "combat",

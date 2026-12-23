@@ -779,6 +779,12 @@ impl DialogSession {
                     reason: UndriveableReason::StoppedOnOpcode,
                 }
             }
+            DialogStep::ListSelect => {
+                let dialog = list_window_dialog(&active, runner.cancel_armed());
+                self.runner = Some(runner);
+                self.active = Some(active);
+                Begin::Frame(Box::new(dialog))
+            }
             DialogStep::TextInput(input) => {
                 let dialog = text_input_dialog(&active, runner.cancel_armed(), input);
                 self.text_input_open = true;
@@ -1343,6 +1349,7 @@ impl DialogSession {
                     | DialogStep::Ended { .. }
                     | DialogStep::Stopped(_)
                     | DialogStep::TextInput(_)
+                    | DialogStep::ListSelect
             )
         {
             self.cancel_policy_update = None;
@@ -1399,6 +1406,9 @@ impl DialogSession {
                 final_position,
                 error: None,
             },
+            DialogStep::ListSelect => {
+                Advance::Frame(Box::new(list_window_dialog(active, runner.cancel_armed())))
+            }
             DialogStep::TextInput(input) => {
                 self.text_input_open = true;
                 Advance::Frame(Box::new(text_input_dialog(
@@ -3287,6 +3297,22 @@ fn text_input_dialog(
         prompt: Some(text_input_prompt(input.window).to_string()),
         text_entry: true,
         text_max_len: Some(input.max_len.clamp(0, 16) as u16),
+        concierge_list: false,
+        cancel_armed,
+        ..DialogState::default()
+    }
+}
+
+/// The frame for an open list window: no choice rows, and the viewer answers
+/// with the picked group id as the event choice.
+fn list_window_dialog(active: &ActiveEvent, cancel_armed: bool) -> DialogState {
+    DialogState {
+        event_id: active.agent_event_id,
+        npc_id: active.unique_no,
+        npc_name: active.npc_name.clone(),
+        act_index: active.act_index,
+        event_para: active.event_id,
+        concierge_list: true,
         cancel_armed,
         ..DialogState::default()
     }
@@ -3399,6 +3425,7 @@ fn frame_to_dialog(
         choices,
         text_entry: false,
         text_max_len: None,
+        concierge_list: false,
         grid: None,
         cancel_armed,
         speaker_index,

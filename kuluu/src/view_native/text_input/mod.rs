@@ -2910,6 +2910,23 @@ fn handle_dialog_key(
     }
     cursor.entry = None;
 
+    if let Some(dialog) = scene_state
+        .snapshot
+        .dialog
+        .as_ref()
+        .filter(|d| d.concierge_list)
+    {
+        handle_list_window(
+            key,
+            bindings,
+            cursor,
+            &scene_state.snapshot.concierge_listing,
+            dialog,
+            cmd_tx,
+        );
+        return None;
+    }
+
     // Plain speech (no choices) clamps to 0 and still confirms/advances on Enter.
     let max_index = scene_state
         .snapshot
@@ -3017,6 +3034,59 @@ fn handle_dialog_key(
         return None;
     }
     None
+}
+
+/// Keys of an event's list window: the rows the language filter shows, and the
+/// filter box that the target-window key opens. A pick answers the event with
+/// the entry's linkshell group id.
+fn handle_list_window(
+    key: &Key,
+    bindings: &Bindings,
+    cursor: &mut DialogCursor,
+    listing: &[kuluu_snapshot::ConciergeListingRow],
+    dialog: &kuluu_snapshot::DialogState,
+    cmd_tx: &Sender<AgentCommand>,
+) {
+    use kuluu_render::hud::linkshell_concierge::{visible_rows, FILTER_ROWS};
+    if bindings.matches_logical(Action::SelectActiveWindow, key) {
+        cursor.list.in_filter = !cursor.list.in_filter;
+        cursor.list.filter_cursor = cursor.list.filter;
+        return;
+    }
+    if cursor.list.in_filter {
+        if bindings.matches_logical(Action::NavUp, key) {
+            cursor.list.filter_cursor = cursor.list.filter_cursor.saturating_sub(1);
+        } else if bindings.matches_logical(Action::NavDown, key) {
+            cursor.list.filter_cursor = (cursor.list.filter_cursor + 1).min(FILTER_ROWS.len() - 1);
+        } else if bindings.matches_logical(Action::NavConfirm, key) {
+            cursor.list.filter = cursor.list.filter_cursor;
+            cursor.list.in_filter = false;
+            cursor.cursor = 0;
+        } else if bindings.matches_logical(Action::NavCancel, key) {
+            cursor.list.in_filter = false;
+        }
+        return;
+    }
+    // Cursor 0 is the column header, which holds no entry; the window opens on it.
+    let rows = visible_rows(listing, cursor.list.filter);
+    let last = rows.len() as u32;
+    if bindings.matches_logical(Action::NavUp, key) {
+        cursor.cursor = cursor.cursor.min(last).saturating_sub(1);
+    } else if bindings.matches_logical(Action::NavDown, key) {
+        cursor.cursor = (cursor.cursor + 1).min(last);
+    } else if bindings.matches_logical(Action::NavConfirm, key) {
+        let picked = (cursor.cursor.min(last) as usize).checked_sub(1);
+        if let Some(row) = picked.and_then(|i| rows.get(i)) {
+            let _ = cmd_tx.try_send(AgentCommand::EndEventChoice {
+                event_id: dialog.npc_id,
+                act_index: dialog.act_index,
+                event_num: dialog.event_para,
+                choice: row.group_id,
+            });
+        }
+    } else if bindings.matches_logical(Action::NavCancel, key) && dialog.cancel_armed {
+        let _ = cmd_tx.try_send(AgentCommand::EndEventBack);
+    }
 }
 
 /// Spatial cursor movement over a [`kuluu_snapshot::DialogGrid`]: choices

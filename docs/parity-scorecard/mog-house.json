@@ -191,12 +191,11 @@
   {
    "family": "mog-house",
    "scenario": "Camera framing on return from Mog House 2F to 1F",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.13",
-   "evidence": "artifacts/parity-survey-61fc/w12/notes.md and pairs/mh14.png, 2026-11-14, Kuluu 27a2f450806fcb38; docs/survey-aabd-w2-paired-observations-20261201.json | survey-4ce9-w53 2026-12-03 (c59164ca, docs/mog-house-camera-paired-observations-20261203-w53.json): off-axis 2F to 1F arrival framing matched (behind, offset 0) but pre-transition poses were unmatched; row not changed.",
+   "evidence": "artifacts/implement-b978-w40/mog-ref-1f-return.png; artifacts/implement-b978-w40/mog-kuluu-floor-arrivals.png; docs/survey-aabd-w2-paired-observations-20261201.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The paired arrival frames show the reference from behind with the fireplace ahead. Kuluu shows the player in profile with the side wall ahead. The reference still shows Downloading data; compare settled frames and measure yaw before attributing the difference to a reset rule. Survey-aabd-w2: 2F to 1F early window matched; difference stays until a full paired return."
+   "reason": "Kuluu 06ff448f3 against the stored reference half: in three 2F to 1F returns from rotated views, the camera settles behind the actor with the fireplace ahead, as in the reference."
   },
   {
    "family": "mog-house",

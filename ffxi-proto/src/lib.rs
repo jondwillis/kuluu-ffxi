@@ -8,6 +8,7 @@ pub mod decode;
 pub mod entity_stream;
 pub mod fishing_messages;
 pub mod framing;
+pub mod linkshell_concierge;
 pub mod linkshell_name;
 pub mod login;
 pub mod map;

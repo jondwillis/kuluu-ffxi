@@ -411,12 +411,11 @@
   {
    "family": "world-render",
    "scenario": "Spell casting animation and aura: black magic (Stone)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.16",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e20 (pairs/stone-aura-crop.png); Kuluu 26a94401 artifacts/ptu4.12-c7a1/pair-ptu4.12-final.png",
+   "evidence": "artifacts/implement-b978-w41/spell-refstone.png and spell-kstone.png (pair on local server slot 2, West Ronfaure, same Forest Hare and time, reference pin 4cb22de1 baseline game 30261102_0, Kuluu d2e0d47fe, 2026-12-23)",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-11-23 after 26a94401: Kuluu now draws the tall translucent column into the arms-out pose with matching shape and placement. Still different: the column is golden and more saturated where the reference is yellow-green (tracked in kuluu-next-ptu4.16)."
+   "reason": "Cast pose, finish column hue (yellow-green, added light within 3 degrees) and impact swirl match the paired reference."
   },
   {
    "family": "world-render",
@@ -799,11 +798,10 @@
   {
    "family": "world-render",
    "scenario": "Spell casting animation and aura: dark magic (Drain)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-obhe",
-   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case drain-dark; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
-   "reason_class": "needs-fix",
-   "reason": "Cast pose, pre-cast streaks and finish column match. The resolution burst differs in two paired casts: reference draws a radial pink-white starburst at the chest; Kuluu draws a large violet sphere and a small pink star. A visible effect difference, not a remaster choice.",
+   "evidence": "artifacts/implement-b978-w41/spell-refdrain.png and spell-kdrain.png (pair on local server slot 2, West Ronfaure, same Forest Hare and time, reference pin 4cb22de1 baseline game 30261102_0, Kuluu d2e0d47fe, 2026-12-23)",
+   "reason": "Column, violet ring, pink-white starburst, pink core and sparkles match the paired reference; no violet sphere darkens the caster.",
    "identity": "november"
   },
   {
@@ -1388,11 +1386,10 @@
   {
    "family": "world-render",
    "scenario": "Trust summon (Curilla) appearance burst",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.14",
-   "evidence": "docs/effects-particle-w9-paired-observations-20261202.json; artifacts/survey-f8a8-w9/cur_cmp.png, artifacts/survey-f8a8-w9/ref/cur_r_012.png, artifacts/survey-f8a8-w9/kuluu/cur_k_013.png",
-   "reason": "Reference shows a large white-gold radial flash with swirling rings and the trust fading in inside it. Kuluu shows the same sparkle column and rings but only a small glow, and the trust is already solid under the rings. Sampled at 2 to 3 frames per second.",
-   "reason_class": "needs-fix",
+   "evidence": "docs/effects-recheck-b978-w41-20261223.json; artifacts/implement-b978-w41/spell-20261223/curilla-ref.png, curilla-kuluu.png",
+   "reason": "Kuluu 5713dd58a shows the large white-gold radial flash, swirling rings and the trust fading in inside it, in the reference order and rough size; flash length about 1.6 s against 1.7 s.",
    "identity": "november"
   },
   {
@@ -1463,13 +1460,12 @@
   },
   {
    "family": "world-render",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "identity": "november",
    "scenario": "Spell effect particles: Cura self-cast burst core flash",
    "bead": "kuluu-next-dwfc.4.14",
-   "evidence": "docs/effects-particle-paired-observations-20261202.json fx6_trial_20261202.cases.cura_self_burst; artifacts/survey-fx6/c2_a.png",
-   "reason": "Reference ends the cast in a dense violet-white sphere with a bright pulsing core. Kuluu shows only thin violet swirl arcs with no sphere or core. Cause not isolated."
+   "evidence": "docs/effects-recheck-b978-w41-20261223.json; artifacts/implement-b978-w41/spell-20261223/cura-ref.png, cura-kuluu.png",
+   "reason": "Kuluu 5713dd58a ends the cast in the violet-white sphere with bright pulsing core, cyan ring and violet wisps as the reference does, ring diameter within 0.9."
   },
   {
    "family": "world-render",
@@ -2092,11 +2088,10 @@
    "family": "world-render",
    "identity": "november",
    "scenario": "Phalanx self-cast buff cloud: radial spread (0x06 base radius 0.6, shell against ball)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.4",
-   "reason_class": "needs-fix",
-   "evidence": "Paired 2026-12-03 (survey-f8a8-w102), xi-trial pair sv3ref1114/sv3nat1114 (char 13 Surveythrr reference, char 14 Surveythrn Kuluu), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (FFXI_FX_* 0, 30 fps, 1280x748), Kuluu target/debug/kuluu sha256 8606244a saved profile (1280x828, 31-35 fps), game 30261102_0, host JonathaMini8044, scripts/capture_windows.py 30 fps by pid; docs/particle-scheduler-paired-w102-20261203.json cases.phalanx_0x06_base_radius; artifacts/survey-f8a8/w102/phalanx-ref and phalanx-kul (git-ignored).",
-   "reason": "Two casts (one per caster), same crop, frame diff against a post-effect baseline. Reference cloud peaks at 67-69k changed px with p90 |dx| 142-145 px and a hollow centre (cyan band around the body). Kuluu peaks at 37-41k px with p90 99-103 px, wisps hugging the body. Timing and duration (about 1.3 s) agree. Wider hollow spread fits the reference shell rule r = base + ufrand(rv) against Kuluu's filled ball; attribution to g001 0x06 is a static prediction."
+   "evidence": "docs/effects-recheck-b978-w41-20261223.json; artifacts/implement-b978-w41/spell-20261223/phalanx-pair-after.png",
+   "reason": "Kuluu 9691cc694 spawns the 0x06 cloud as a shell at the base radius: peak changed pixels 81.7k against 80.6k, p90 |dx| 147 against 165 px at focal 446."
   },
   {
    "family": "world-render",
@@ -15819,6 +15814,26 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family bas (model 765) (group 219): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The prop is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bas (model 766) (group 220): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Both draw the same hanging beaded garland cage at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bas (model 766) (group 220): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "The prop is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",

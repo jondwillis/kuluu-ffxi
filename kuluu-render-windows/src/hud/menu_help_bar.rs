@@ -1211,6 +1211,22 @@ pub fn update_menu_help_bar(
             false,
         ),
         // reference-v30-mh 13-enter: the bar names the focused Mog House row.
+        InputMode::Dialog(_)
+            if scene
+                .snapshot
+                .dialog
+                .as_ref()
+                .is_some_and(|dialog| dialog.concierge_list) =>
+        {
+            (
+                Some(BarContent {
+                    title: crate::hud::linkshell_concierge::HELP_TITLE.to_string(),
+                    counter: None,
+                    hint: crate::hud::linkshell_concierge::HELP_HINT.to_string(),
+                }),
+                false,
+            )
+        }
         InputMode::Dialog(_) => (
             sources
                 .mog_house

@@ -4,6 +4,12 @@
 
 use super::*;
 
+/// After a zone-change LOGOUT the pinned reference keeps drawing the old zone before the screen
+/// goes black: scene 0.56 s after the packet, black by 0.76-0.9 s
+/// (docs/zone-out-hold-observation-b978-w41-20261223.json). The session waits this long before it
+/// reports the zone change.
+const ZONE_OUT_HOLD: std::time::Duration = std::time::Duration::from_millis(500);
+
 mod character_commands;
 mod commands;
 mod event_commands;
@@ -1343,7 +1349,7 @@ impl<'a> Keepalive<'a> {
                 };
                 let sub = framing::SubPacket { data: &body, ..sub };
                 if sub.opcode == ffxi_proto::map::s2c::LOGOUT {
-                    self.on_logout_packet(sub);
+                    self.on_logout_packet(sub).await;
                 } else if !self.sub_packet_services(sub, &mut zone_message_tail).await {
                     if super::zone_lines_print_before(sub.opcode) {
                         self.emit_zone_message_tail(&mut zone_message_tail);
@@ -1400,10 +1406,11 @@ impl<'a> Keepalive<'a> {
 
     /// Handles a server LOGOUT: a zone change schedules the reconnect, any
     /// other reason ends the session.
-    fn on_logout_packet(&mut self, sub: framing::SubPacket<'_>) {
+    async fn on_logout_packet(&mut self, sub: framing::SubPacket<'_>) {
         if let Ok(logout) = decode::ServerLogout::decode(sub.data) {
             if logout.is_zone_change() {
                 let new_addr = parse_logout_addr(&logout, self.map.server_addr());
+                tokio::time::sleep(ZONE_OUT_HOLD).await;
                 self.ctx.cutscene.end(
                     crate::event_dialog::EventSessionExit::ZoneChanged,
                     &self.event_tx,

@@ -83,10 +83,10 @@
    "scenario": "Help Desk: support request 2-4 question and answer trees",
    "status": "different",
    "bead": "kuluu-next-zdd.107",
-   "evidence": "artifacts/implement-b978-w38/hd2/sheet-ref-support.png; artifacts/implement-b978-w38/hd/sheet-hd-q4q1.png",
+   "evidence": "artifacts/implement-b978-w38/hd2/sheet-ref-support.png; artifacts/implement-b978-w40/recheck46/hd-request4-ref.jpg, hd-node38-slots-live.txt",
    "reason_class": "needs-fix",
    "identity": "november",
-   "reason": "Paired 2026-12-23: the reference and Kuluu list the same rows for requests 2 and 3. Under request 4 the reference lists three answers and Kuluu four: slot 6 'My keyboard is not responding.' (DISP win) is absent in the reference, cause unknown. The reference window scrolls long lists; Kuluu shows them at full height."
+   "reason": "Requests 2 and 3 list the same rows. Request 4: the reference lists three answers, Kuluu four. Cause (static and live read, 2026-12-23): the reference lists a slot only when its DISP holds and it has an UP link (node 38 slot 6 has none). Kuluu (ffxi-dat support_desk SupportTree::parse) keeps it."
   },
   {
    "family": "help-desk",

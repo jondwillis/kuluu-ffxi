@@ -1641,11 +1641,10 @@
   {
    "family": "config",
    "scenario": "Party Icon Display ON with a held other-party alliance member: no lower-left member panel",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.20",
-   "evidence": "docs/alliance-party-icon-real-alliance-survey-131d-w176-20261206.json (survey-131d-w176 2026-12-06): real four-character alliance on an ephemeral local server; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu (repo 1cc96f3e) baseline menu profile; frames artifacts/survey-131d-w176/ t1, off2, c6",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-06 with a real alliance (no injection), ON on both: the reference draws a Target panel and the alliance list but no lower-left name or panel for the held allied member. Kuluu draws the same Target panel and list plus a plain lower-left name label. Fix in kuluu-next-nuba; own-party icons stay with kuluu-next-vxne.31. Still different.",
+   "evidence": "artifacts/implement-b978-w41/nuba-on-f11-allied-then-f2-own.png and nuba-off-f11-allied-then-f2-own.png (Kuluu 16a400f50, four-character alliance on local server slot 2 with headless partners, 2026-12-23) vs stored reference half docs/alliance-party-icon-real-alliance-survey-131d-w176-20261206.json",
+   "reason": "A held allied member draws no lower-left name or panel, with the setting ON or OFF; the Target panel and alliance list show it.",
    "identity": "november"
   },
   {
@@ -1696,11 +1695,10 @@
   {
    "family": "config",
    "scenario": "Config > Misc. 3: Party Icon Display OFF with a held other-party alliance member",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-nuba",
-   "evidence": "docs/alliance-party-icon-real-alliance-survey-131d-w176-20261206.json (survey-131d-w176 2026-12-06): real four-character alliance on an ephemeral local server; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu (repo 1cc96f3e) baseline menu profile; frames artifacts/survey-131d-w176/ t1, off2, c6",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-06 with a real alliance, OFF set on both pages: the reference Target panel and alliance list are unchanged from ON and it draws no lower-left name. Kuluu is also unchanged from ON and still draws the lower-left name label. ON and OFF are identical per client, so the setting has no effect on these surfaces in either. Fix in kuluu-next-nuba.",
+   "evidence": "artifacts/implement-b978-w41/nuba-on-f11-allied-then-f2-own.png and nuba-off-f11-allied-then-f2-own.png (Kuluu 16a400f50, four-character alliance on local server slot 2 with headless partners, 2026-12-23) vs stored reference half docs/alliance-party-icon-real-alliance-survey-131d-w176-20261206.json",
+   "reason": "A held allied member draws no lower-left name or panel, with the setting ON or OFF; the Target panel and alliance list show it.",
    "identity": "november"
   },
   {

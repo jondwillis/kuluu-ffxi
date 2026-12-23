@@ -11,6 +11,9 @@
 //!   and print after it (docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json). Once that
 //!   result has printed, they print on arrival. "was defeated by" is untagged and prints first
 //!   (docs/combat-defeat-line-order-paired-f3aa-w16-20261214.json).
+//! - A zone change drops the held results: the routine context goes with the zone, so the
+//!   player's own Warp logs only "starts casting"
+//!   (docs/warp-zone-change-log-paired-b978-w41-20261223.json).
 //!
 //! A held line stays in the session history but is hidden at its arrival position. On release
 //! it is drawn again as a local line, so it follows every line that printed while it waited.
@@ -171,7 +174,13 @@ impl HeldBattleLog {
         }
     }
 
-    /// Every held line, as on a zone change.
+    /// A zone change: no held line prints.
+    fn drop_all(&mut self) {
+        self.actors.clear();
+        self.newest.clear();
+    }
+
+    /// Every held line, as on a lost connection.
     fn flush_all(&mut self, out: &mut Vec<u64>) {
         let actors: Vec<u32> = self.actors.keys().copied().collect();
         for actor_id in actors {
@@ -268,11 +277,10 @@ fn release_battle_log(
     *last_event = events.pushed_total;
     let mut cleanup = Vec::new();
     for ev in events.recent.iter().rev().take(new_events).rev() {
-        if matches!(
-            ev,
-            ViewerEvent::ZoneChanged { .. } | ViewerEvent::Disconnected { .. }
-        ) {
-            held.flush_all(&mut cleanup);
+        match ev {
+            ViewerEvent::ZoneChanged { .. } => held.drop_all(),
+            ViewerEvent::Disconnected { .. } => held.flush_all(&mut cleanup),
+            _ => {}
         }
     }
     if !cleanup.is_empty() {

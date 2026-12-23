@@ -17,6 +17,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::LOCKSTYLE_ERROR,
     ffxi_proto::blacklist::S2C_LIST,
     ffxi_proto::blacklist::S2C_RESULT,
+    ffxi_proto::linkshell_concierge::S2C_LIST,
 ];
 
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
@@ -43,6 +44,12 @@ pub(super) fn handle(
         ffxi_proto::blacklist::S2C_RESULT => {
             if let Some(result) = ffxi_proto::blacklist::BlacklistResult::decode(sub.data) {
                 let _ = event_tx.send(AgentEvent::BlacklistAnswered { result });
+            }
+        }
+        ffxi_proto::linkshell_concierge::S2C_LIST => {
+            if let Some(packet) = ffxi_proto::linkshell_concierge::ConciergePacket::decode(sub.data)
+            {
+                let _ = event_tx.send(AgentEvent::ConciergeListed { packet });
             }
         }
         s2c::EMOTE_LIST => {

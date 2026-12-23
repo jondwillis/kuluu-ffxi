@@ -3153,11 +3153,11 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: mimic attack lines in the chat log (hits and misses) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-htdd",
-   "evidence": "Re-trial 2026-12-22 implement-b978-w40, local server, fixture aman-trove-horlais-139, reference pin 4cb22de1 baseline, game 30261102_0: artifacts/implement-b978-w40/recheck42/trove-mimic-lines-ref.jpg, trove-mimic-chat-ref.json against Kuluu a7167a980 artifacts/implement-b978-w40/recheck40/trove-win-exit-lines.jpg.",
-   "reason_class": "undecided",
-   "reason": "The reference DOES print mimic lines: hits (mode 28, same template as Kuluu), Ka-thwack, and 'Surveyref dodges the attack.' (mode 29, under godmode). The earlier 'shows none' does not reproduce. Not yet compared: the plain 'The Chest O'Plenty misses <name>.' line from the mimic, so no client change is wanted and the row is not yet matched.",
+   "evidence": "implement-b978-w40 2026-12-23, local server, fixture aman-trove-horlais-139, reference pin 4cb22de1 baseline, game 30261102_0, Kuluu 8156a933b: artifacts/implement-b978-w40/recheck45/trove-mimic-miss-pair.jpg (reference top, Kuluu bottom), trove-mimic-miss-chat-ref.json, trove-mimic-miss-kuluu-chat.txt; hit lines artifacts/implement-b978-w40/recheck42/trove-mimic-lines-ref.jpg.",
+   "reason_class": "none",
+   "reason": "Both clients print 'The Chest O'Plenty misses <name>.' (mode 29, white), 'hits <name> for N points of damage.' (mode 28, salmon) and the Ka-thwack damage line. Misses forced with addMod(EVA, 900) in both clients, without godmode.",
    "identity": "november"
   },
   {

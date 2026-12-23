@@ -27,8 +27,8 @@ use crate::cue::{
     ActorLookup, EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, EMOTE_ANIMATION_KEY,
     LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE, MAGIC_DAT_ID_BASE, MAGIC_ROUTINE_TAG, MUSIC_VOLUME_MAX,
     NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE, SCHEDULER_DURATION_FROM_DAT, STATUS_EVENT_CHOCOBO,
-    STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_OPEN, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE,
-    STATUS_EVENT_MOUNT,
+    STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_CLOSE2, STATUS_EVENT_DOOR_OPEN,
+    STATUS_EVENT_DOOR_OPEN2, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE, STATUS_EVENT_MOUNT,
 };
 use crate::opcode_meta::{
     OPCODE_META, OP_B7, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET,
@@ -93,6 +93,14 @@ pub enum EventTextInputKind {
     /// 0x71 cases 0x00, 0x30 and 0x32: the reply is text. Case 0x01 sends it
     /// as c2s 0x060 PASSWARDS; case 0x31 copies it to a work string.
     Text,
+}
+
+/// The pick in a 0x71 0x40 list window: what 0x71 0x41 stores for the script.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ListSelection {
+    /// The chosen entry's linkshell group id; the script branches on it being
+    /// non-zero.
+    pub group_id: u32,
 }
 
 /// An open event text-input window (0x71). The host shows an input bar and
@@ -454,8 +462,11 @@ const OP_WAITMAPSCHEDULOR: u8 = 0x54;
 const OP_WAITLOADSCHEDULER: u8 = 0x55;
 // 0x55's WAITLOADSCHEDULER twins: the same hold, each on its own scheduler
 // DAT base (research/XiEvents/OpCodes/0x00A0.md, 0x00BC.md, 0x00C6.md,
-// 0x00CE.md, 0x00D1.md, 0x00D6.md).
+// 0x00CE.md, 0x00D1.md, 0x00D6.md). 0xA2 pairs with the 0x9F load: its
+// handler 0x100b4970 calls the same wait body
+// (docs/reference-citation-events-vm-contracts.json).
 const OP_WAITLOADSCHED_TWIN_A0: u8 = 0xA0;
+const OP_WAITLOADSCHED_TWIN_A2: u8 = 0xA2;
 const OP_WAITLOADSCHED_TWIN_BC: u8 = 0xBC;
 const OP_WAITLOADSCHED_TWIN_C6: u8 = 0xC6;
 const OP_WAITLOADSCHED_TWIN_CE: u8 = 0xCE;
@@ -848,6 +859,14 @@ const INDEXED_CALL: u8 = 0x07;
 const INDEXED_CALL_TABLE_OFS: usize = 2;
 const INDEXED_CALL_INDEX_OFS: usize = 4;
 const INDEXED_CALL_SIZE: usize = 6;
+/// 0x71 case 0x40 opens a list window over the concierge records and case 0x41
+/// polls its pick (docs/linkshell-concierge-listing-paired-observations-20261206-w275.json).
+const LIST_WINDOW_OPEN: u8 = 0x40;
+const LIST_WINDOW_POLL: u8 = 0x41;
+/// The operand the open case passes to the window.
+const LIST_WINDOW_ARGUMENT_OFS: usize = 2;
+/// The three destinations of the poll.
+const LIST_WINDOW_RESULT_OFS: [usize; 3] = [2, 4, 6];
 /// 0x71 case 0x20 shows a Maze tabula view only; case 0x21 closes it
 /// (docs/maze-monger-research-20261202.md, F3).
 const MAZE_VIEW_OPEN: u8 = 0x20;
@@ -1292,6 +1311,11 @@ struct EventSignals {
     /// A 0x71 string window waits for the server. Case 0x02 holds on this
     /// flag; s2c 0x052 case 3 (CancelInput) clears it.
     text_server_wait: bool,
+    /// The 0x71 0x40 list window is open: the operand passed to it, which case
+    /// 0x41 writes back beside the pick.
+    list_window: Option<i32>,
+    /// The pick 0x71 0x41 stores once the window closes.
+    list_pick: Option<(i32, Option<ListSelection>)>,
     /// The four event string slots. s2c 0x033 and 0x05D fill all four,
     /// [`OP_WINDOW`] case 4 writes one, case 1 reads one, and a `<1c><n>`
     /// text code prints slot n. The reference keeps two tables here, but every
@@ -1331,6 +1355,8 @@ struct EventSignals {
     world_pass_pending: bool,
     /// The 0xB3 descriptor and ranking window flags shared by the event's tasks.
     ranking: ranking::RankingState,
+    /// The source 0x12 and 0x13 draw from, one sequence for all the event's tasks.
+    random: EventRandom,
 }
 
 /// A 0x9D case 2 table: the registering block's event data from the
@@ -1359,6 +1385,8 @@ impl Default for EventSignals {
             text_reply: [0; TEXT_INPUT_LEN],
             text_input_pending: false,
             text_server_wait: false,
+            list_window: None,
+            list_pick: None,
             event_strings: [[0; 16]; EVENT_STRING_SLOTS],
             name_slots: [NameSlot::default(); NAME_SLOTS],
             string_tables: std::array::from_fn(|_| None),
@@ -1371,6 +1399,7 @@ impl Default for EventSignals {
             recipe_pending: false,
             world_pass_pending: false,
             ranking: ranking::RankingState::default(),
+            random: EventRandom::default(),
         }
     }
 }
@@ -1464,11 +1493,27 @@ const MAGIC_CAST_START_DELAY_SECS: f32 = 4.0 / 30.0;
 /// (research/XiEvents/OpCodes/0x006F.md).
 const SLEEP_WAIT_UNITS: f32 = 16.0;
 
-/// A random number from 0 to [`EVENT_RAND_MAX`].
-fn event_rand() -> i32 {
-    use std::hash::{BuildHasher, Hasher};
-    let hasher = std::collections::hash_map::RandomState::new().build_hasher();
-    hasher.finish() as i32 & EVENT_RAND_MAX
+/// The event random number source. It is seeded from the host's hash
+/// randomness unless [`EventVm::seed_random`] replaces the seed.
+struct EventRandom(u64);
+
+impl Default for EventRandom {
+    fn default() -> Self {
+        use std::hash::{BuildHasher, Hasher};
+        let hasher = std::collections::hash_map::RandomState::new().build_hasher();
+        Self(hasher.finish())
+    }
+}
+
+impl EventRandom {
+    /// A SplitMix64 step, cut to 0..=[`EVENT_RAND_MAX`].
+    fn draw(&mut self) -> i32 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut mixed = self.0;
+        mixed = (mixed ^ (mixed >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        mixed = (mixed ^ (mixed >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        (mixed ^ (mixed >> 31)) as i32 & EVENT_RAND_MAX
+    }
 }
 
 impl EventVm {
@@ -1805,6 +1850,21 @@ impl EventVm {
         }
         signals.text_input = None;
         signals.text_input_pending = false;
+    }
+
+    /// Whether 0x71 0x40 has a list window open that the player has not
+    /// answered.
+    pub fn list_window_open(&self) -> bool {
+        self.event_signals.lock().unwrap().list_window.is_some()
+    }
+
+    /// Close the open list window. `None` is the cancel path, which leaves the
+    /// three destinations zero.
+    pub fn submit_list_selection(&mut self, pick: Option<ListSelection>) {
+        let mut signals = self.event_signals.lock().unwrap();
+        if let Some(argument) = signals.list_window.take() {
+            signals.list_pick = Some((argument, pick));
+        }
     }
 
     /// s2c 0x052 case 3 (CancelInput) clears the string window's server wait
@@ -3266,14 +3326,17 @@ impl EventVm {
                 // operand, truncated toward zero; the sine is negated.
                 OP_SIN => self.store_trig(|angle| -angle.sin()),
                 OP_COS => self.store_trig(f64::cos),
-                OP_RAND => self.store_unary(event_rand(), 3),
+                OP_RAND => {
+                    let value = self.draw_random();
+                    self.store_unary(value, 3);
+                }
                 // Operand 3 is the highest result.
                 OP_RAND_BELOW => {
                     let count = self.getworkofs(3, 0).wrapping_add(1);
                     let value = if count == 0 {
                         0
                     } else {
-                        event_rand().wrapping_rem(count)
+                        self.draw_random().wrapping_rem(count)
                     };
                     self.store_unary(value, 5);
                 }
@@ -3394,8 +3457,10 @@ impl EventVm {
                     0 => {
                         self.arm_pending_tag(PendingTag::SendXzy {
                             x: self.getworkofs(2, 0) as f32 * XZY_COORD_SCALE,
-                            y: self.getworkofs(4, 0) as f32 * XZY_COORD_SCALE,
-                            z: self.getworkofs(6, 0) as f32 * XZY_COORD_SCALE,
+                            // Wire order: the height is operand word 6 and z is
+                            // word 4, as in `position_operands`.
+                            y: self.getworkofs(6, 0) as f32 * XZY_COORD_SCALE,
+                            z: self.getworkofs(4, 0) as f32 * XZY_COORD_SCALE,
                             dir: heading_wire_byte(self.getworkofs(8, 0)),
                             end_para: self.work_zone(1) as u32,
                         });
@@ -3711,12 +3776,13 @@ impl EventVm {
                 }
                 // XiEvent WAITLOADSCHEDULER (research/XiEvents/OpCodes/0x0055.md):
                 // same hold, keyed on the actor1/key pair a 0x45 or 0x5B started.
-                // The six twins run the identical hold on their own scheduler
+                // The seven twins run the identical hold on their own scheduler
                 // DAT base, which names no file in this model: the loader that
                 // armed the hold already chose the DAT and the routine
                 // (research/XiEvents/OpCodes/0x00A0.md and kin).
                 OP_WAITLOADSCHEDULER
                 | OP_WAITLOADSCHED_TWIN_A0
+                | OP_WAITLOADSCHED_TWIN_A2
                 | OP_WAITLOADSCHED_TWIN_BC
                 | OP_WAITLOADSCHED_TWIN_C6
                 | OP_WAITLOADSCHED_TWIN_CE
@@ -4508,7 +4574,14 @@ impl EventVm {
                     self.emit_status_event_cue(status);
                     self.advance(op);
                 }
-                OP_DOOR_OPEN2 | OP_DOOR_CLOSE2 => self.advance(op),
+                OP_DOOR_OPEN2 => {
+                    self.emit_status_event_cue(STATUS_EVENT_DOOR_OPEN2);
+                    self.advance(op);
+                }
+                OP_DOOR_CLOSE2 => {
+                    self.emit_status_event_cue(STATUS_EVENT_DOOR_CLOSE2);
+                    self.advance(op);
+                }
                 // The Flags1 half of 0x90 has no tier-named meaning, so the cue
                 // carries only the hide write (research/XiEvents/OpCodes/0x0090.md).
                 OP_EVENT_HIDE_ALWAYS => {
@@ -4627,6 +4700,7 @@ impl EventVm {
                                 | TEXT_STRING_SEND
                                 | TEXT_STRING_WAIT
                                 | TEXT_STRING_READ
+                                | LIST_WINDOW_POLL
                         );
                     if crate::opcode_meta::is_input_wait(op, sub) && !text_poll {
                         return StepResult::Unimplemented(op);
@@ -4674,6 +4748,45 @@ impl EventVm {
                             });
                         }
                         (OP_STATUSSET, 2..=4) => self.update_actor_retention(sub),
+                        (OP_MENU, LIST_WINDOW_OPEN) => {
+                            let argument = self.getworkofs(LIST_WINDOW_ARGUMENT_OFS, 0);
+                            {
+                                let mut signals = self.event_signals.lock().unwrap();
+                                signals.list_window = Some(argument);
+                                signals.list_pick = None;
+                            }
+                            self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
+                        // Holds until the window closes, then writes the
+                        // argument, the picked group id and a third record
+                        // word to the three destinations; a cancel writes zero.
+                        (OP_MENU, LIST_WINDOW_POLL) => {
+                            let pick = {
+                                let mut signals = self.event_signals.lock().unwrap();
+                                if signals.list_window.is_some() {
+                                    None
+                                } else {
+                                    Some(signals.list_pick.take())
+                                }
+                            };
+                            let Some(pick) = pick else {
+                                self.update_yielded = true;
+                                return StepResult::Waiting;
+                            };
+                            let (argument, group_id) = match pick {
+                                Some((argument, Some(pick))) => (argument, pick.group_id as i32),
+                                _ => (0, 0),
+                            };
+                            let [argument_ofs, group_ofs, record_ofs] = LIST_WINDOW_RESULT_OFS;
+                            self.setworkofs(argument_ofs, argument, 0);
+                            self.setworkofs(group_ofs, group_id, 0);
+                            self.setworkofs(record_ofs, 0, 0);
+                            self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
                         (OP_MENU, MAZE_VIEW_OPEN) => self.open_maze_view(),
                         (OP_MENU, MAZE_VIEW_CLOSE) => {
                             self.event_signals.lock().unwrap().maze_view = None;
@@ -5124,6 +5237,15 @@ impl EventVm {
     /// the scheduler/action keys are tags, not numbers.
     fn fourcc_at(&self, index: usize) -> FourCc {
         self.eventgetcode2(index).to_le_bytes()
+    }
+
+    /// Fix the sequence 0x12 and 0x13 draw, for this VM and its request tasks.
+    pub fn seed_random(&mut self, seed: u64) {
+        self.event_signals.lock().unwrap().random = EventRandom(seed);
+    }
+
+    fn draw_random(&mut self) -> i32 {
+        self.event_signals.lock().unwrap().random.draw()
     }
 
     /// The door opcodes' `StatusEvent` write, on 0x7E's Mount cue: same field,
@@ -6185,6 +6307,25 @@ mod tests {
     }
 
     #[test]
+    fn a_seeded_source_repeats_its_random_numbers() {
+        let draws = |seed| {
+            let mut data = Vec::new();
+            for slot in 0..8u8 {
+                data.extend_from_slice(&[OP_RAND_BELOW, slot, DST[1], 0x00, 0x80]);
+            }
+            data.push(OP_END);
+            let mut e = vm(data, vec![999]);
+            e.seed_random(seed);
+            assert_eq!(e.step(), StepResult::Done);
+            (0..8).map(|slot| e.work_zone(slot)).collect::<Vec<_>>()
+        };
+        let first = draws(7);
+        assert_eq!(first, draws(7));
+        assert_ne!(first, draws(8));
+        assert!(first.iter().all(|v| (0..=999).contains(v)), "{first:?}");
+    }
+
+    #[test]
     fn arc_tangent_negates_its_first_operand_and_counts_4096_to_a_half_turn() {
         for (across, along, want) in [
             (0i32, 10i32, 0i32),
@@ -6713,6 +6854,7 @@ mod tests {
     fn waitloadsched_twin_falls_through_without_a_hold() {
         for op in [
             OP_WAITLOADSCHED_TWIN_A0,
+            OP_WAITLOADSCHED_TWIN_A2,
             OP_WAITLOADSCHED_TWIN_BC,
             OP_WAITLOADSCHED_TWIN_C6,
             OP_WAITLOADSCHED_TWIN_CE,
@@ -6741,7 +6883,11 @@ mod tests {
         /// A literal server id with no References entry: it resolves to itself.
         const ACTOR: u32 = 0x010E_6032;
         let key: [u8; 4] = *b"abcd";
-        for op in [OP_WAITLOADSCHED_TWIN_A0, OP_WAITLOADSCHED_TWIN_D1] {
+        for op in [
+            OP_WAITLOADSCHED_TWIN_A0,
+            OP_WAITLOADSCHED_TWIN_A2,
+            OP_WAITLOADSCHED_TWIN_D1,
+        ] {
             let mut data = vec![op];
             data.extend(std::iter::repeat_n(0u8, 2));
             data.extend_from_slice(&ACTOR.to_le_bytes());
@@ -7457,6 +7603,41 @@ mod tests {
             StepResult::Waiting,
             "0x55 must read actor @3 and key @11"
         );
+    }
+
+    #[test]
+    fn scheduler_load_folds_a_file_of_900_into_the_top_band() {
+        let mut data = vec![OP_LOADEVENTSCHEDULER2, 0x00, 0x80];
+        data.extend_from_slice(&[0; 8]);
+        data.extend_from_slice(b"abcd");
+        data.extend_from_slice(&[0x01, 0x80, OP_END]);
+        let mut e = vm(data, vec![900, 0]);
+        e.step();
+        let cues = e.take_cues();
+        assert!(
+            matches!(cues[..], [EventCue::Scheduler { dat_id, .. }] if dat_id == 30704 + 900 + 77797),
+            "{cues:?}"
+        );
+    }
+
+    /// 0x9F starts a routine and 0xA2 waits for it in the same pass.
+    #[test]
+    fn a_9f_load_holds_the_following_a2_wait() {
+        const ACTOR: u32 = 0x010E_6032;
+        let operands = |op: u8| {
+            let mut data = vec![op];
+            data.extend_from_slice(&[0x00, 0x80]);
+            data.extend_from_slice(&ACTOR.to_le_bytes());
+            data.extend_from_slice(&ACTOR.to_le_bytes());
+            data.extend_from_slice(b"abcd");
+            data
+        };
+        let mut data = operands(OP_SCHED_TWIN_9F);
+        data.extend_from_slice(&[0x01, 0x80]);
+        data.extend(operands(OP_WAITLOADSCHED_TWIN_A2));
+        data.push(OP_END);
+        let mut e = vm(data, vec![0, 0]);
+        assert_eq!(e.step(), StepResult::Waiting);
     }
 
     /// A `OP_MESSAGE` whose ref index selects References[0] (900), then
@@ -8373,26 +8554,48 @@ mod tests {
     /// 0x00B4.md). The string cases 0x01, 0x02 and 0x31 have typed steps;
     /// the `text_input` tests cover them.
     #[test]
+    fn a_list_window_holds_until_the_pick_and_stores_it() {
+        let mut data = vec![OP_MENU, LIST_WINDOW_OPEN, 0x00, 0x80];
+        data.extend_from_slice(&[OP_MENU, LIST_WINDOW_POLL, 1, 0, 2, 0, 3, 0, OP_END]);
+        let mut e = vm(data.clone(), vec![7]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert!(e.list_window_open());
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 4);
+        e.submit_list_selection(Some(ListSelection { group_id: 101 }));
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.step(), StepResult::Done);
+        let local = e.actor_state.lock().unwrap().work_local;
+        assert_eq!([local[1], local[2], local[3]], [7, 101, 0]);
+
+        let mut e = vm(data, vec![7]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        e.submit_list_selection(None);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.actor_state.lock().unwrap().work_local[2], 0);
+    }
+
+    #[test]
     fn input_wait_polls_stop_rather_than_advancing_unanswered() {
-        for (op, sub) in [(OP_MENU, 0x41u8), (OP_ITEMINFO, 0x11)] {
-            let width = crate::opcode_meta::sub_size(op, sub)
-                .unwrap_or_else(|| panic!("op 0x{op:02X} sub 0x{sub:02X} has a documented width"))
-                as usize;
-            let mut data = vec![op, sub];
-            data.extend(std::iter::repeat_n(0u8, width - 2));
-            data.push(OP_END);
-            let mut e = vm(data, vec![]);
-            assert_eq!(
-                e.step(),
-                StepResult::Unimplemented(op),
-                "op 0x{op:02X} sub 0x{sub:02X} must stop for input"
-            );
-            assert_eq!(
-                e.exec_pointer(),
-                0,
-                "op 0x{op:02X} sub 0x{sub:02X} must not advance"
-            );
-        }
+        let (op, sub) = (OP_ITEMINFO, 0x11u8);
+        let width = crate::opcode_meta::sub_size(op, sub)
+            .unwrap_or_else(|| panic!("op 0x{op:02X} sub 0x{sub:02X} has a documented width"))
+            as usize;
+        let mut data = vec![op, sub];
+        data.extend(std::iter::repeat_n(0u8, width - 2));
+        data.push(OP_END);
+        let mut e = vm(data, vec![]);
+        assert_eq!(
+            e.step(),
+            StepResult::Unimplemented(op),
+            "op 0x{op:02X} sub 0x{sub:02X} must stop for input"
+        );
+        assert_eq!(
+            e.exec_pointer(),
+            0,
+            "op 0x{op:02X} sub 0x{sub:02X} must not advance"
+        );
     }
 
     /// An unhandled non-jumping opcode of size 1 is skipped by its size and
@@ -11216,11 +11419,14 @@ mod tests {
             cues_of(OP_DOOR_CLOSE, &[], vec![]),
             door(STATUS_EVENT_DOOR_CLOSE)
         );
-        for op in [OP_DOOR_OPEN2, OP_DOOR_CLOSE2] {
-            let mut e = vm(vec![op, OP_END], vec![]);
-            assert_eq!(e.step(), StepResult::Done);
-            assert!(e.take_cues().is_empty());
-        }
+        assert_eq!(
+            cues_of(OP_DOOR_OPEN2, &[], vec![]),
+            door(STATUS_EVENT_DOOR_OPEN2)
+        );
+        assert_eq!(
+            cues_of(OP_DOOR_CLOSE2, &[], vec![]),
+            door(STATUS_EVENT_DOOR_CLOSE2)
+        );
         assert_eq!(
             cues_of(OP_STATUS_EVENT, &REF1, vec![0, 3]),
             door(STATUS_EVENT_MOTION_BASE as u8 + 3)
@@ -11501,7 +11707,7 @@ mod tests {
     /// c2s payload (coordinates times 0.001; heading through LSB's
     /// radianToRotation scale) and holds on the following case-1 poll until
     /// ack_server releases it (research/XiEvents/OpCodes/0x0047.md).
-    /// refs[1..5] hold the raw work values: x, y, z, dir (1/4096-turn units);
+    /// refs[1..5] hold the raw work values: x, z, height, dir (1/4096-turn units);
     /// each is a refs[i] operand, the index with the REFERENCE_FLAG marker
     /// byte. A quarter turn lands at 63.998 on the wire's 0..=255 scale:
     /// retail's f32 literals fall just short of exactly a quarter and the
@@ -11519,8 +11725,8 @@ mod tests {
             e.step(),
             StepResult::AwaitServerAck(PendingTag::SendXzy {
                 x: 2.048,
-                y: -0.512,
-                z: 4.096,
+                y: 4.096,
+                z: -0.512,
                 dir: 63,
                 end_para: 0,
             })
@@ -13329,6 +13535,34 @@ mod tests {
         e.dismiss_message();
         assert_eq!(e.step(), StepResult::Idle);
         assert_eq!([e.work_zone(2), e.work_zone(3)], [1, 1]);
+    }
+
+    /// On an NPC block 0x7F00 to 0x7F03 read that NPC, not the player.
+    #[test]
+    fn entity_position_operands_read_the_npc_blocks_own_actor() {
+        use crate::vm::scene::EventPosition;
+        let dat = std::sync::Arc::new(ffxi_dat::event_dat::EventDat {
+            blocks: vec![block(vec![OP_END], vec![])],
+        });
+        let player = EventPosition {
+            x: 1,
+            y: 2,
+            z: 3,
+            heading: 4,
+        };
+        let npc = EventPosition {
+            x: 5,
+            y: 6,
+            z: 7,
+            heading: 8,
+        };
+        let mut e = vm(vec![OP_END], vec![]);
+        e.attach_scene(dat, NPC, player);
+        assert_eq!(e.operand_value(0x7F00, &[]), 0, "position unknown");
+        e.set_entity_positions(&std::collections::HashMap::from([(NPC, npc)]));
+        let read = |base: u32| [0, 1, 2, 3, 4].map(|i| e.operand_value(base + i, &[]));
+        assert_eq!(read(0x7F00), [5, 6, 7, 8, 0]);
+        assert_eq!(read(0x7F80), [1, 2, 3, 4, 0]);
     }
 
     /// 0x7F07 reads the event entity's race. On the zone player block that
