@@ -3703,7 +3703,6 @@
    "family": "world-render",
    "status": "matched",
    "identity": "november",
-   "reason_class": "needs-fix",
    "evidence": "docs/actor-texture-clamp-and-weather-layers-implement-1462-w89-20261223.json; artifacts/implement-1462-w89/clouds",
    "scenario": "Sun fade after a weather change to clouds (Selbina dock, clear to !setweather 2, matched look-rot 138)",
    "bead": "kuluu-next-67jg",
