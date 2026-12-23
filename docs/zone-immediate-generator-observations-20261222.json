@@ -28,5 +28,20 @@
   "artifacts/implement-b978-w36/ruaun/glow_ref_kuluu_before.jpg",
   "artifacts/implement-b978-w36/ruaun/glow_ref_kuluu_fixed.jpg",
   "artifacts/implement-b978-w36/ruaun/glow_ring_crop_ref_kuluu.jpg"
- ]
+ ],
+ "regression_check": {
+  "date": "2026-12-22",
+  "server": "private local slot (lazy)",
+  "zones": "125 Western Altepa Desert (most multi-link auto-run generators, 119), 208 Quicksand Caves (73), 2 Carpenters' Landing (17). No town DAT has an auto-run generator with two or more links.",
+  "census": "Linked ids match the reference within sample noise: 125 star hsss/ssss ref 2..4/10..15, Kuluu 5..8/16..21; 208 inst ross/rths ref 18/7, Kuluu 20/7; 2 ltfi fir3/fir4 ref 17/4, Kuluu 13..19/3..4. The pre-fix build drew no fir3 or fir4.",
+  "frames": "Paired still frames show no added or missing effect; the Carpenters' Landing lantern flames look alike.",
+  "frame_rate": "60 FPS cap, hidden window, low host load, current build against kuluu-main42: zone 125 43.8 and 43.1 fps, zone 208 42.2 and 42.0 fps. Runs under load 22 are not comparable.",
+  "evidence": [
+   "artifacts/implement-b978-w36/f2yc/z125_pair.jpg",
+   "artifacts/implement-b978-w36/f2yc/z208_pair.jpg",
+   "artifacts/implement-b978-w36/f2yc/z2_pair.jpg",
+   "artifacts/implement-b978-w36/f2yc/z2_lantern_ref_kuluu.jpg",
+   "artifacts/implement-b978-w36/f2yc/z2.json"
+  ]
+ }
 }
