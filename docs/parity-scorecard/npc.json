@@ -566,12 +566,11 @@
   {
    "family": "npc",
    "scenario": "Habitox’s special dial label ends at its tally cost",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.14",
-   "evidence": "artifacts/gobbie-box-568a/trial.json and paired dial-top, dial-middle, dial-bottom, dial-cancel and cancel-result captures.",
+   "evidence": "artifacts/implement-b978-w40/habitox-dial-labels.png; artifacts/implement-b978-w40/habitox-ref-used-gc6-down6.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference ends the label at Special dial: 50 tally. Kuluu appends the literal {Choice:0} marker and trailing branch text."
+   "reason": "Kuluu 06ff448f3 against the stored reference half: the unused Special dial row reads 'Special dial: 50 tally.' with no literal marker or branch text."
   },
   {
    "family": "npc",
@@ -1428,12 +1427,11 @@
   {
    "family": "npc",
    "scenario": "Habitox's used Special dial label reads already opened",
-   "status": "different",
-   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/gc6-down6.png; artifacts/survey-c8a2/xb/kuluu/gc6-down6.png",
-   "reason": "The reference ends the label 'Special dial: 50 tally (already opened).'. Kuluu shows the literal {Choice:0} marker and both alternatives.",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w40/habitox-dial-labels.png; artifacts/implement-b978-w40/habitox-ref-used-gc6-down6.png",
+   "reason": "Kuluu 06ff448f3 against the stored reference half: the used row reads 'Special dial: 50 tally (already opened).' and picking it still gives the already-opened refusal.",
    "identity": "november",
-   "bead": "kuluu-next-f6s0.27.14.1",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-f6s0.27.14.1"
   },
   {
    "family": "npc",
