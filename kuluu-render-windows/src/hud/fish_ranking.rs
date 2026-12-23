@@ -1,73 +1,233 @@
 //! Baseline presentation of the Fish Ranking list window opened by event
 //! opcode 0xB3 case 2.
 //!
-//! The window sits in the upper-left stack and draws one row per ranked entry
-//! in four columns: rank, fishing rank title, name and the bracketed score.
-//! A rank of 0 takes no row; a zero score omits the bracket and the score
-//! reads as signed. The
-//! snapshot's `fish_ranking` field is the single owner of the open window and
-//! its rows (docs/fish-ranking-row-layout-observations-implement-1462-w87-20261223.json).
+//! The window sits in the upper-left stack and draws one row per ranked entry.
+//! The window's title picks the column set ([`RankingLayout`]). A rank of 0
+//! takes no row and a rank past 10 is dimmer. The snapshot's `fish_ranking`
+//! field is the single owner of the open window and its rows
+//! (docs/fish-ranking-row-layout-observations-implement-1462-w87-20261223.json).
 
 use crate::hud::chrome;
 use crate::hud::layout::{HudPlace, HudRegion};
-use crate::hud::status_panel::craft_rank_name;
+use crate::hud::status_panel::{craft_rank_name, job_abbrev};
 use crate::hud::style::{self, pt, theme};
+use crate::hud::vanabout_list::rgb8;
 use bevy::prelude::*;
 use bevy::text::LineHeight;
 use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_core::vana_time::{VanaDate, EARTH_EPOCH_UNIX};
 use kuluu_render_ui::hud_hide::HudHidden;
-use kuluu_snapshot::FishRankingView;
+use kuluu_snapshot::{FishRankingRow, FishRankingView};
 
 /// Reference window size at 1280x720.
 const WINDOW_SIZE: Vec2 = Vec2::new(366.0, 244.0);
 const ROWS: usize = 13;
-const ROW_LEFT_PX: f32 = 8.0;
 const ROW_TOP_PX: f32 = 8.0;
 const ROW_PITCH_PX: f32 = 16.0;
 const TEXT_PX: f32 = style::text_size::BODY.pt();
 const LINE_PX: f32 = 16.0;
-/// Column offsets from the row's left edge, from the reference frame.
-const TITLE_AT_PX: f32 = 32.0;
-const NAME_AT_PX: f32 = 127.0;
-/// Gap between the right edge of the score column and the window's.
-const SCORE_RIGHT_PX: f32 = 47.0;
+/// The rank numbers end at one right edge, 15 points into the window.
+const RANK_AT: Anchor = Anchor::Right(WINDOW_SIZE.x - 15.0);
+/// Characters of a name that the title 4 column set keeps.
+const TITLE_NAME_CHARS: usize = 13;
+/// The last rank drawn at full strength.
+const BRIGHT_RANKS: u32 = 10;
+/// The rank number past [`BRIGHT_RANKS`], 7/8 of the text colour.
+const DIM_RANK: Color = rgb8(203, 205, 212);
+/// The job summary column is drawn smaller than the other columns.
+const SUMMARY_TEXT_PX: f32 = TEXT_PX * 0.8;
+const MARKER_SIZE_PX: Vec2 = Vec2::new(16.0, 14.0);
+/// The nation marker behind the fishing rank, by allegiance: San d'Oria,
+/// Bastok, Windurst.
+const NATION_MARKERS: [Color; 3] = [rgb8(168, 31, 79), rgb8(41, 61, 148), rgb8(128, 128, 59)];
 
-#[derive(Component)]
-pub struct FishRankingWindow;
+/// Columns per row; a column set may leave the last ones empty.
+const CELLS: usize = 6;
 
+/// The column set of one ranking title.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum FishRankingColumn {
-    Rank,
+pub enum RankingLayout {
+    /// Titles 1 to 3: job summary, nation and fishing rank, name, score and
+    /// Vana'diel date.
+    Summary,
+    /// Title 4: fishing rank title, name and score.
     Title,
-    Name,
-    Score,
+    /// Title 5: name, score, entry code and Earth date.
+    Code,
+    /// Titles 6 and 7: name, points and Earth date.
+    Points,
 }
 
-impl FishRankingColumn {
-    const ALL: [Self; 4] = [Self::Rank, Self::Title, Self::Name, Self::Score];
+/// Where a cell sits: from the window's left or right edge, in points.
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Anchor {
+    Left(f32),
+    Right(f32),
+}
 
-    fn node(self, slot: usize) -> Node {
-        let top = pt(ROW_TOP_PX + slot as f32 * ROW_PITCH_PX);
-        let (left, right) = match self {
-            Self::Rank => (pt(ROW_LEFT_PX), Val::Auto),
-            Self::Title => (pt(ROW_LEFT_PX + TITLE_AT_PX), Val::Auto),
-            Self::Name => (pt(ROW_LEFT_PX + NAME_AT_PX), Val::Auto),
-            Self::Score => (Val::Auto, pt(SCORE_RIGHT_PX)),
-        };
-        Node {
-            position_type: PositionType::Absolute,
-            left,
-            right,
-            top,
-            ..default()
+impl RankingLayout {
+    /// `None` for a title with no column set, which draws no rows.
+    pub fn of(title: u8) -> Option<Self> {
+        match title {
+            1..=3 => Some(Self::Summary),
+            4 => Some(Self::Title),
+            5 => Some(Self::Code),
+            6 | 7 => Some(Self::Points),
+            _ => None,
+        }
+    }
+
+    /// The column offsets at 1280x720, from the reference frames. The first
+    /// column is the rank.
+    fn anchors(self) -> &'static [Anchor] {
+        use Anchor::{Left, Right};
+        match self {
+            Self::Summary => &[
+                RANK_AT,
+                Left(20.0),
+                Left(142.0),
+                Left(161.0),
+                Right(96.0),
+                Right(20.0),
+            ],
+            Self::Title => &[RANK_AT, Left(24.0), Left(120.0), Right(47.0)],
+            Self::Code => &[RANK_AT, Left(20.0), Right(182.0), Left(186.0), Right(20.0)],
+            Self::Points => &[RANK_AT, Left(24.0), Right(117.0), Right(20.0)],
+        }
+    }
+
+    fn cells(self, row: &FishRankingRow) -> [Option<String>; CELLS] {
+        let rank = Some(row.rank.to_string());
+        let name = Some(row.name.trim().to_string());
+        let score = row.score as i32;
+        let bracketed = (score != 0).then(|| format!("[{score}]"));
+        let fish_rank = row.fish_rank.max(1).to_string();
+        match self {
+            Self::Summary => [
+                rank,
+                Some(job_summary(row)),
+                Some(fish_rank),
+                name,
+                bracketed,
+                Some(vana_date(row.submit_time)),
+            ],
+            Self::Title => [
+                rank,
+                craft_rank_name(row.fish_rank).map(str::to_string),
+                Some(cut_name(row.name.trim())),
+                bracketed,
+                None,
+                None,
+            ],
+            Self::Code => [
+                rank,
+                name,
+                (score != -1).then(|| score.to_string()),
+                Some(format!(
+                    "[{}-{}-{}]",
+                    u16::from_le_bytes([row.race, row.race_high]),
+                    row.fish_rank,
+                    row.allegiance
+                )),
+                Some(earth_date(&chrono::Local, row.submit_time)),
+                None,
+            ],
+            Self::Points => [
+                rank,
+                name,
+                (score != 0).then(|| format!("{score} P")),
+                Some(earth_date(&chrono::Local, row.submit_time)),
+                None,
+                None,
+            ],
         }
     }
 }
 
+/// `name`, or its first [`TITLE_NAME_CHARS`] and `...` when it is longer. Only
+/// the title 4 column set cuts a name.
+fn cut_name(name: &str) -> String {
+    match name.char_indices().nth(TITLE_NAME_CHARS) {
+        Some((end, _)) => format!("{}...", &name[..end]),
+        None => name.to_string(),
+    }
+}
+
+/// `[JOBlv/SUBlv]Race`; a missing support job leaves its place blank.
+fn job_summary(row: &FishRankingRow) -> String {
+    let sub = if row.sub_job == 0 {
+        "     ".to_string()
+    } else {
+        format!("{}{:02}", job_abbrev(row.sub_job), row.sub_level)
+    };
+    let race = match row.race {
+        1 | 2 => "Hum",
+        3 | 4 => "Elv",
+        5 | 6 => "Tar",
+        7 => "Mit",
+        8 => "Gal",
+        _ => "",
+    };
+    format!(
+        "[{}{:02}/{sub}]{race}",
+        job_abbrev(row.main_job),
+        row.main_level
+    )
+}
+
+fn submit_unix(submit_time: u32) -> u64 {
+    EARTH_EPOCH_UNIX + u64::from(submit_time)
+}
+
+fn vana_date(submit_time: u32) -> String {
+    let date = VanaDate::from_earth_unix(submit_unix(submit_time));
+    format!("{}/{}/{}", date.year, date.month, date.day)
+}
+
+fn earth_date<Tz: chrono::TimeZone>(zone: &Tz, submit_time: u32) -> String
+where
+    Tz::Offset: std::fmt::Display,
+{
+    match zone
+        .timestamp_opt(submit_unix(submit_time) as i64, 0)
+        .single()
+    {
+        Some(at) => at.format("%Y,%b.%-d").to_string(),
+        None => String::new(),
+    }
+}
+
+#[derive(Component)]
+pub struct FishRankingWindow;
+
 #[derive(Component)]
 pub struct FishRankingCell {
     pub slot: usize,
-    pub column: FishRankingColumn,
+    pub column: usize,
+}
+
+/// The nation marker of one row in the summary column set.
+#[derive(Component)]
+pub struct FishRankingMarker {
+    pub slot: usize,
+}
+
+fn row_top(slot: usize) -> f32 {
+    ROW_TOP_PX + slot as f32 * ROW_PITCH_PX
+}
+
+fn cell_node(slot: usize, anchor: Anchor) -> Node {
+    let (left, right) = match anchor {
+        Anchor::Left(at) => (pt(at), Val::Auto),
+        Anchor::Right(at) => (Val::Auto, pt(at)),
+    };
+    Node {
+        position_type: PositionType::Absolute,
+        left,
+        right,
+        top: pt(row_top(slot)),
+        ..default()
+    }
 }
 
 /// Spawns the hidden ranking list window. The host despawns `InGameEntity`
@@ -90,7 +250,20 @@ pub fn spawn_fish_ranking_window(mut commands: Commands) {
         ))
         .with_children(|window| {
             for slot in 0..ROWS {
-                for column in FishRankingColumn::ALL {
+                window.spawn((
+                    FishRankingMarker { slot },
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: pt(136.0),
+                        top: pt(row_top(slot) + (ROW_PITCH_PX - MARKER_SIZE_PX.y) / 2.0),
+                        width: pt(MARKER_SIZE_PX.x),
+                        height: pt(MARKER_SIZE_PX.y),
+                        ..default()
+                    },
+                    BackgroundColor(Color::NONE),
+                    Visibility::Hidden,
+                ));
+                for column in 0..CELLS {
                     window.spawn((
                         FishRankingCell { slot, column },
                         Text::new(String::new()),
@@ -98,7 +271,7 @@ pub fn spawn_fish_ranking_window(mut commands: Commands) {
                         LineHeight::Px(LINE_PX),
                         TextColor(theme::TEXT),
                         TextLayout::no_wrap(),
-                        column.node(slot),
+                        cell_node(slot, RANK_AT),
                         Visibility::Hidden,
                         ZIndex(1),
                     ));
@@ -113,7 +286,21 @@ pub fn update_fish_ranking_window(
     state: Res<SceneState>,
     hud_hidden: Option<Res<HudHidden>>,
     mut windows: Query<&mut Node, With<FishRankingWindow>>,
-    mut cells: Query<(&FishRankingCell, &mut Text, &mut Visibility)>,
+    mut cells: Query<
+        (
+            &FishRankingCell,
+            &mut Node,
+            &mut Text,
+            &mut TextFont,
+            &mut TextColor,
+            &mut Visibility,
+        ),
+        Without<FishRankingWindow>,
+    >,
+    mut markers: Query<
+        (&FishRankingMarker, &mut BackgroundColor, &mut Visibility),
+        Without<FishRankingCell>,
+    >,
 ) {
     let view = state
         .snapshot
@@ -130,76 +317,123 @@ pub fn update_fish_ranking_window(
             window.display = display;
         }
     }
-    for (cell, mut text, mut visibility) in &mut cells {
-        let line = view.and_then(|view| cell_text(view, cell.slot, cell.column));
-        match line {
-            Some(line) => {
-                if text.0 != line {
-                    text.0 = line;
+    let layout = view.and_then(|view| RankingLayout::of(view.title));
+    for (cell, mut node, mut text, mut font, mut colour, mut visibility) in &mut cells {
+        let drawn = view.zip(layout).and_then(|(view, layout)| {
+            let row = drawn_row(view, cell.slot)?;
+            let line = layout.cells(row)[cell.column].take()?;
+            Some((row, layout, line))
+        });
+        let Some((row, layout, line)) = drawn else {
+            visibility.set_if_neq(Visibility::Hidden);
+            continue;
+        };
+        node.set_if_neq(cell_node(cell.slot, layout.anchors()[cell.column]));
+        let summary = layout == RankingLayout::Summary && cell.column == 1;
+        let size = if summary { SUMMARY_TEXT_PX } else { TEXT_PX };
+        let wanted = style::text_font(size);
+        if font.font_size != wanted.font_size {
+            *font = wanted;
+        }
+        let wanted = if cell.column == 0 && row.rank > BRIGHT_RANKS {
+            DIM_RANK
+        } else {
+            theme::TEXT
+        };
+        if colour.0 != wanted {
+            colour.0 = wanted;
+        }
+        if text.0 != line {
+            text.0 = line;
+        }
+        visibility.set_if_neq(Visibility::Inherited);
+    }
+    for (marker, mut fill, mut visibility) in &mut markers {
+        let nation = view
+            .filter(|_| layout == Some(RankingLayout::Summary))
+            .and_then(|view| drawn_row(view, marker.slot))
+            .and_then(|row| NATION_MARKERS.get(usize::from(row.allegiance)));
+        match nation {
+            Some(&nation) => {
+                if fill.0 != nation {
+                    fill.0 = nation;
                 }
-                if *visibility != Visibility::Inherited {
-                    *visibility = Visibility::Inherited;
-                }
+                visibility.set_if_neq(Visibility::Inherited);
             }
             None => {
-                if *visibility != Visibility::Hidden {
-                    *visibility = Visibility::Hidden;
-                }
+                visibility.set_if_neq(Visibility::Hidden);
             }
         }
     }
 }
 
-fn cell_text(view: &FishRankingView, slot: usize, column: FishRankingColumn) -> Option<String> {
-    let row = view.rows.iter().filter(|row| row.rank != 0).nth(slot)?;
-    match column {
-        FishRankingColumn::Rank => Some(row.rank.to_string()),
-        FishRankingColumn::Title => craft_rank_name(row.fish_rank).map(str::to_string),
-        FishRankingColumn::Name => Some(row.name.trim().to_string()),
-        FishRankingColumn::Score => (row.score != 0).then(|| format!("[{}]", row.score as i32)),
-    }
+fn drawn_row(view: &FishRankingView, slot: usize) -> Option<&FishRankingRow> {
+    view.rows.iter().filter(|row| row.rank != 0).nth(slot)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kuluu_snapshot::FishRankingRow;
 
-    fn view(rows: Vec<FishRankingRow>) -> FishRankingView {
-        FishRankingView { title: 4, rows }
-    }
-
-    fn cells(view: &FishRankingView, slot: usize) -> [Option<String>; 4] {
-        FishRankingColumn::ALL.map(|column| cell_text(view, slot, column))
-    }
-
-    #[test]
-    fn a_row_fills_rank_title_name_and_score_columns() {
-        let row = |rank, fish_rank, name: &str, score| FishRankingRow {
+    fn row(rank: u32, fish_rank: u8, name: &str, score: u32) -> FishRankingRow {
+        FishRankingRow {
             rank,
             fish_rank,
             name: name.into(),
             score,
+            ..Default::default()
+        }
+    }
+
+    fn cells(view: &FishRankingView, slot: usize) -> Vec<String> {
+        let layout = RankingLayout::of(view.title).unwrap();
+        drawn_row(view, slot)
+            .map(|row| layout.cells(row).into_iter().flatten().collect())
+            .unwrap_or_default()
+    }
+
+    #[test]
+    fn title_4_draws_rank_title_name_and_score() {
+        let view = FishRankingView {
+            title: 4,
+            rows: vec![
+                row(1, 0, "Angler", 1200),
+                row(0, 0, "Unranked", 5),
+                row(2, 1, "Nibble", 0),
+                row(11, 10, "WWWWWWWWWWWWWW", u32::MAX),
+            ],
         };
-        let view = view(vec![
-            row(1, 0, "Angler", 1200),
-            row(0, 0, "Unranked", 5),
-            row(2, 1, "Nibble", 0),
-            row(11, 10, "Wrap", u32::MAX),
-        ]);
-        let text = |value: &str| Some(value.to_string());
-        assert_eq!(
-            cells(&view, 0),
-            [text("1"), text("Amateur"), text("Angler"), text("[1200]")]
-        );
-        assert_eq!(
-            cells(&view, 1),
-            [text("2"), text("Recruit"), text("Nibble"), None]
-        );
+        assert_eq!(cells(&view, 0), ["1", "Amateur", "Angler", "[1200]"]);
+        assert_eq!(cells(&view, 1), ["2", "Recruit", "Nibble"]);
         assert_eq!(
             cells(&view, 2),
-            [text("11"), text("Expert"), text("Wrap"), text("[-1]")]
+            ["11", "Expert", "WWWWWWWWWWWWW...", "[-1]"]
         );
-        assert_eq!(cells(&view, 3), [None, None, None, None]);
+        assert!(cells(&view, 3).is_empty());
+    }
+
+    #[test]
+    fn the_other_titles_draw_their_own_column_sets() {
+        let entry = FishRankingRow {
+            main_job: 1,
+            sub_job: 0,
+            main_level: 3,
+            race: 8,
+            race_high: 1,
+            allegiance: 2,
+            submit_time: 1_000_000_000,
+            ..row(4, 0, "Alpha", 6)
+        };
+        assert_eq!(
+            RankingLayout::Summary.cells(&entry).map(Option::unwrap),
+            ["4", "[WAR03/     ]Gal", "1", "Alpha", "[6]", "1689/10/2"]
+        );
+        let code = RankingLayout::Code.cells(&entry);
+        assert_eq!(code[3].as_deref(), Some("[264-0-2]"));
+        assert_eq!(code[2].as_deref(), Some("6"));
+        let points = RankingLayout::Points.cells(&entry);
+        assert_eq!(points[2].as_deref(), Some("6 P"));
+        assert_eq!(earth_date(&chrono::Utc, entry.submit_time), "2033,Sep.8");
+        assert_eq!(RankingLayout::of(0), None);
     }
 }

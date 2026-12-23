@@ -67,7 +67,7 @@ const GAUGE_WIDTH: Length = Length::points(72.0);
 const GAUGE_HEIGHT: Length = Length::points(7.0);
 const GAUGE_RIGHT: Length = Length::points(14.0);
 
-const fn rgb8(r: u8, g: u8, b: u8) -> Color {
+pub(super) const fn rgb8(r: u8, g: u8, b: u8) -> Color {
     Color::Srgba(Srgba::new(
         r as f32 / 255.0,
         g as f32 / 255.0,
@@ -78,6 +78,8 @@ const fn rgb8(r: u8, g: u8, b: u8) -> Color {
 
 /// Row colours, sampled from reference frames (approximate brightest pixels).
 pub(super) const CURSOR_ROW: Color = rgb8(255, 123, 184);
+pub(super) const TEXT_DONE: Color = rgb8(152, 151, 182);
+const ORB_DONE: Color = rgb8(182, 163, 107);
 const TEXT_COMPLETABLE: Color = rgb8(255, 255, 195);
 const TEXT_IN_LOG: Color = rgb8(194, 255, 243);
 const ORB_COMPLETABLE: Color = rgb8(207, 236, 174);
@@ -95,10 +97,10 @@ const SCROLLBAR_THUMB: Color = theme::FRAME_EDGE;
 pub struct VanaboutListPresentationAvailable;
 
 /// The colour class of a list row, in the order the reference tests them.
-/// The first class of the reference, a completed objective that cannot be
-/// repeated, needs the s2c 0x112 completion bits and is not modelled.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VanaboutRowClass {
+    /// A completed objective that cannot be repeated.
+    Done,
     /// The count has reached the required count.
     Completable,
     /// The objective id is also in log slot 63 or 42.
@@ -120,6 +122,12 @@ impl VanaboutRowClass {
     /// no separate sample for pinned rows, so they look like in-log rows.
     pub fn look(self) -> RowLook {
         match self {
+            Self::Done => RowLook {
+                text: TEXT_DONE,
+                orb: ORB_DONE,
+                orb_size: ORB_SMALL,
+                gauge_fill: GAUGE_FILL,
+            },
             Self::Completable => RowLook {
                 text: TEXT_COMPLETABLE,
                 orb: ORB_COMPLETABLE,
@@ -948,6 +956,7 @@ mod tests {
             count: 1,
             required: 80,
             rewards: String::new(),
+            done: false,
             repeatable: false,
             prompt: false,
             question: DetailQuestion::Remove,

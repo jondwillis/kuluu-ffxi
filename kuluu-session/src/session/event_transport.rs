@@ -679,6 +679,14 @@ fn fish_ranking_view(view: ffxi_event::RankingView) -> kuluu_snapshot::FishRanki
             fish_rank: entry.fish_rank,
             name: fish_ranking_name(entry),
             score: entry.score,
+            main_job: entry.main_job,
+            sub_job: entry.sub_job,
+            main_level: entry.main_level,
+            sub_level: entry.sub_level,
+            race: entry.race,
+            race_high: entry.padding,
+            allegiance: entry.allegiance,
+            submit_time: entry.submit_time,
         })
         .collect();
     kuluu_snapshot::FishRankingView {

@@ -10,7 +10,9 @@ use kuluu_render::hud::menu_navigation::{
 use kuluu_render::hud::vanabout_detail::{
     DetailQuestion, QuestsDetailOverlay, VanaboutDetailPresentationAvailable,
 };
-use kuluu_render::hud::vanabout_list::{QuestsListPages, VanaboutListPresentationAvailable};
+use kuluu_render::hud::vanabout_list::{
+    QuestsListPages, VanaboutListPresentationAvailable, VanaboutRowClass,
+};
 use kuluu_render::{InputMode, MenuKind, MenuStack, SceneState};
 use kuluu_snapshot::{RoeActiveLog, RoeLogSlot, Stage};
 
@@ -373,6 +375,7 @@ fn a_completed_objective_reveals_its_follower() {
     let lists = app.world().resource::<QuestsListPages>();
     let basics = lists.get(category_page(BASICS)).unwrap();
     assert_eq!(basics.rows[0].progress_text().as_deref(), Some("1/1"));
+    assert_eq!(basics.rows[0].class, VanaboutRowClass::Done);
 }
 
 #[test]
