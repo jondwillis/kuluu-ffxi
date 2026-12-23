@@ -450,7 +450,7 @@ mod tests {
             name: *b"dead",
             stages: vec![
                 stage(0, StageKind::SubRoutine, 0x57, *b"vded"),
-                stage(92, StageKind::DisplayDead, 0x78, [0; 4]),
+                stage(92, StageKind::FootstepSound, 0x78, [0; 4]),
                 stage(118, StageKind::Unknown, 0x00, [0; 4]),
             ],
         };
