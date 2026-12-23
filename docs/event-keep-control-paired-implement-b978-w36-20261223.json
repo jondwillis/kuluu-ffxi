@@ -1,0 +1,19 @@
+{
+    "id": "event-keep-control-paired-implement-b978-w36-20261223",
+    "beads": ["kuluu-next-dwfc.3.14"],
+    "reference": {
+        "pin": "4cb22de",
+        "game": "30261102_0",
+        "profile": "baseline, --timing (30 fps)",
+        "server": "xi-trial",
+        "method": "Lua frame hook on the control port: event flag, control lock byte, the 0x30 keep byte, player position, script and packet mode words. numpad8 held 1.5 to 2 s before and after."
+    },
+    "scenarios": {
+        "la_theine_102_event_229": "Runs 0x30 and no 0x20. The keep byte goes 1 to 0 one frame before the end. No lock during or after. The player walks after the end.",
+        "whitegate_50_event_200": "From !pos -11 2 -142 50. Runs 0x20 1, 0x38 and 0x30. The lock byte is 1 during the event. At the end frame the event flag is 0, the lock byte stays 1, and the script mode word is 0. Held numpad8 after the end does not move the player. About 4 s later the server moves the character to zone 47, and the lock byte is 0 there."
+    },
+    "kuluu": "Build with the kept lock, run-client.py --timing, !cs 200: the player holds (-11.69,-142.15) with numpad8 held from 40 s until the zone change at 42.7 s, and walks after the zone change. Kuluu showed no window between the event end and the zone change, so the kept lock is proved by unit test, not by this run.",
+    "conclusion": "An event that ran 0x30 leaves the 0x20 lock set after it ends. A zone change releases it. The 0x38 mode word reads 0 after the end, so it does not carry into the next event, and the player end-position rule needs no change.",
+    "not_observed": ["Release by a following event or a packet without a zone change.", "The script mode word at the end when the server sends no zone change."],
+    "raw": ["artifacts/implement-b978-w36/w2/ref-229.txt", "artifacts/implement-b978-w36/w2/ref-50-200.txt", "artifacts/implement-b978-w36/w2/ref-50-200b.txt"]
+}

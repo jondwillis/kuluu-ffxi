@@ -1,0 +1,25 @@
+{
+    "id": "event-scheduler-opcode-paired-implement-b978-w36-20261223",
+    "beads": ["kuluu-next-dwfc.3.1", "kuluu-next-dwfc.3.5", "kuluu-next-dwfc.3.6"],
+    "reference": {"pin": "4cb22de", "game": "30261102_0", "profile": "baseline, --timing (30 fps)", "server": "xi-trial"},
+    "kuluu": {"build": "implement-b978-w36 at 2b87520a8", "profile": "baseline, run-client.py --timing"},
+    "scenarios": {
+        "opcode_0x45_band_900": {
+            "event": "La Theine 102 event 225 from !cs 225 at !pos -559 0 680 102 (NPC block 0x10662fc, 58 0x45 calls with file operand 937)",
+            "method": "Enter once per page in both clients; screenshot each page; compare camera shots and actor poses by page text.",
+            "result": "Matched: camera shots, Kupofried and moogle poses, the still picture and the beastmen cutaway appear on the same pages.",
+            "other_difference": "During the picture pages Kuluu draws map Markers, Help bar and grid label over it (kuluu-next-dwfc.3.16).",
+            "artifacts": ["artifacts/implement-b978-w36/w2/event225-ref-sheet.jpg", "artifacts/implement-b978-w36/w2/event225-kuluu-sheet.jpg"]
+        },
+        "opcode_0xA2_hold": {
+            "event": "Port Bastok 236 event 443 from !cs 443 (NPC block 0x10ec12f; 0x9F then 0xA2 after a 60 frame wait and before a 45 frame wait)",
+            "method": "Read the chat log in both clients; press Enter 0.4 s after each message. Event wait is gap minus the message-only gap (reference 1.0 s, Kuluu 0.55 s).",
+            "result": "Matched in whole seconds: each wait of 2 s or more agrees within 0.5 s (the two candidate A2 gaps: 6.2 vs 6.45 s and 7.7 vs 7.6 s). One other wait differs by 0.9 s (3.2 vs 4.2 s), not at an A2 site.",
+            "artifacts": ["artifacts/implement-b978-w36/w2/t443-ref.json", "artifacts/implement-b978-w36/w2/t443-k.json"]
+        },
+        "opcode_0x8E_0x8F": {
+            "result": "Not run. The door events in the scan (158 event 6, 35 event 102, 170 events 51 to 54) sit in NPC blocks that have no row in the server npc_list, so LandSandBoat cannot start them with the door as event entity. !cs starts them on the player, which shows no door state.",
+            "next_check": "On a local server, inject an s2c 0x032 event start with the door actor id (158: 0x109e0a7, event 6) into both clients and compare the door."
+        }
+    }
+}
