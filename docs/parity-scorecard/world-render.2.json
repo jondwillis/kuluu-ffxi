@@ -10666,6 +10666,15 @@
    "bead": "kuluu-next-fk50.31.2",
    "evidence": "artifacts/implement-b978-w41/dist-20261223/barfire-ref-top-kuluu-bottom.png; docs/distortion-mesh-barfire-contract-implement-b978-w41-20261223.md",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Phalanx self-cast: casting orbit sprites drain about 1 s into the finish effect",
+   "status": "matched",
+   "reason": "2026-12-23 implement-b978-w60: paired census over three casts per client; neri gn20/gn21/gn23 end about 1 s after the finish burst starts in both.",
+   "bead": "kuluu-next-dwfc.23",
+   "evidence": "docs/cast-effect-census-implement-b978-w60-20261223.json",
+   "identity": "november"
   }
  ]
 }
