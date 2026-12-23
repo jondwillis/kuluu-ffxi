@@ -708,9 +708,12 @@ pub fn sync_entities_system(
         tracked.by_id.insert(id, bevy_e);
     }
 
-    // Rod actors have no wire entity; crate::fishing_rod owns their lifetime.
+    // Rod and chair actors have no wire entity; their own modules own their lifetime.
     #[cfg(not(target_arch = "wasm32"))]
-    let synthetic = |id: u32| crate::fishing_rod::rod_angler(id).is_some();
+    let synthetic = |id: u32| {
+        crate::fishing_rod::rod_angler(id).is_some()
+            || crate::chair_seat::chair_sitter(id).is_some()
+    };
     #[cfg(target_arch = "wasm32")]
     let synthetic = |_: u32| false;
     let stale: Vec<u32> = tracked

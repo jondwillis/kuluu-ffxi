@@ -23,6 +23,20 @@ pub(crate) const STATUS_MENU_COMMANDS: &[Command] = &[
         handler: |c| parse_sit(c.rest),
     },
     Command {
+        names: &["jump"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "jump once",
+        handler: parse_jump,
+    },
+    Command {
+        names: &["sitchair"],
+        set: CommandSet::Retail,
+        usage: "[chair number]",
+        summary: "sit on a chair, or stand up from one",
+        handler: parse_sitchair,
+    },
+    Command {
         names: &["heal"],
         set: CommandSet::Retail,
         usage: "[on|off]",
@@ -209,6 +223,51 @@ pub(super) fn parse_sit(rest: &str) -> SlashOutcome {
         "on" => SitToggle::On,
         "off" => SitToggle::Off,
         _ => SitToggle::Toggle,
+    })
+}
+
+/// The refusal both chair words print while resting; neither sends a request then.
+fn while_healing() -> SlashOutcome {
+    SlashOutcome::Feedback(CommandFeedback::game_message(
+        MessageResource::Errors,
+        error_message::WHILE_HEALING,
+    ))
+}
+
+/// Arguments are ignored (docs/action-shorthand-observations.json).
+fn parse_jump(c: &SlashCtx) -> SlashOutcome {
+    if c.facts.healing {
+        return while_healing();
+    }
+    if c.facts.on_chair {
+        return SlashOutcome::Feedback(CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::WHILE_SITTING,
+        ));
+    }
+    SlashOutcome::Command(AgentCommand::Jump)
+}
+
+/// The argument is the chair number; bare, a word or an out-of-range number send 0.
+/// Seated, the same request goes out again and the session ends the chair later
+/// (docs/action-shorthand-observations.json).
+fn parse_sitchair(c: &SlashCtx) -> SlashOutcome {
+    if c.facts.healing {
+        return while_healing();
+    }
+    let chair = c
+        .rest
+        .trim()
+        .parse::<u8>()
+        .ok()
+        .filter(|&n| {
+            n <= ffxi_proto::decode::animation::SITCHAIR_LAST
+                - ffxi_proto::decode::animation::SITCHAIR_FIRST
+        })
+        .unwrap_or(0);
+    SlashOutcome::Command(AgentCommand::SitChair {
+        mode: 0,
+        chair: u32::from(chair),
     })
 }
 
