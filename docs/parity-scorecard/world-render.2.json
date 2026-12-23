@@ -10561,11 +10561,10 @@
   {
    "family": "world-render",
    "scenario": "Temenos Furnace (model 2348) idle effects in Temenos",
-   "status": "different",
-   "reason_class": "undecided",
-   "reason": "Seen once: Kuluu drew a purple aura and dark floor plane at Vana 17:00 and the reference did not. Not reproduced on main or on the change at 17:00 or 7:30.",
+   "status": "matched",
+   "reason": "Reference and Kuluu pairs at Vana 7:30, 16:50 and 17:07 (2026-12-22, local server) show the same plain Furnace with no aura and no floor plane. The one aura came from an unfinished branch build and did not recur in nine later captures.",
    "bead": "kuluu-next-n7ll",
-   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json furnace_recheck; artifacts/implement-b978-w41/furnace_*.png",
+   "evidence": "artifacts/implement-b978/furnace/pairs.jpg | docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json furnace_recheck",
    "identity": "november"
   },
   {
