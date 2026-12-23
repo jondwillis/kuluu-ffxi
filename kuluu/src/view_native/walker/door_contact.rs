@@ -54,9 +54,12 @@ impl<S: ContactSource> ContactSource for GeometryWithDoors<'_, S> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::view_native::walker::obstacles::rid_obstacle;
+    use crate::view_native::walker::obstacles::{furniture_obstacle, rid_obstacle};
     use crate::view_native::walker::reference_motion::{ReferenceMotion, FRAME_SECONDS};
+    use bevy::math::Quat;
+    use bevy::transform::components::Transform;
     use ffxi_dat::{datid::DatId, zone_interaction::ZoneInteraction};
+    use kuluu_render::mog_house::FurnitureCollisionBox;
 
     struct Floor;
     impl ContactSource for Floor {
@@ -128,6 +131,37 @@ mod tests {
         let distances = rest_distances(-0.8, 0.4125, 1.0);
         let tail = &distances[distances.len() - 6..];
         assert!(tail.iter().all(|d| (0.45..=0.75).contains(d)), "{tail:?}");
+    }
+
+    /// The Simple Bed of the Mog House movement trial: its side face at x -3.6.
+    /// The reference stopped at x -3.05.
+    #[test]
+    fn a_furniture_box_stops_the_player_short_of_its_face() {
+        let bed = [furniture_obstacle(
+            &Transform::from_xyz(-4.8, 0.0, 1.8)
+                .with_rotation(Quat::from_rotation_x(std::f32::consts::PI)),
+            &FurnitureCollisionBox {
+                min: Vec3::new(-1.2, -1.0, -1.8),
+                max: Vec3::new(1.2, 0.35, 1.8),
+            },
+        )];
+        let source = GeometryWithDoors {
+            geom: &Floor,
+            doors: &bed,
+        };
+        let mut motion = ReferenceMotion::default();
+        let mut feet = Vec3::new(-1.9, 0.0, 1.8);
+        let step = Vec3::new(-5.0 / 30.0, 0.0, 0.0);
+        let mut rests = Vec::new();
+        for _ in 0..40 {
+            feet = motion.advance(&source, feet, step, FRAME_SECONDS as f32).0;
+            rests.push(feet.x);
+        }
+        let tail = &rests[rests.len() - 6..];
+        assert!(
+            tail.iter().all(|x| (-3.15..=-2.85).contains(x)),
+            "rest {tail:?}"
+        );
     }
 
     #[test]
