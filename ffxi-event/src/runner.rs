@@ -1737,6 +1737,17 @@ mod tests {
         // takes the first.
         assert_eq!(resolve_choice_brackets("{Choice:0}[x/y]", &[5]), "");
         assert_eq!(resolve_choice_brackets("{Choice:0}[x/y]", &[-1]), "x");
+        // The Dynamis-Divergence entry title with a city past the fourth
+        // (docs/dynamis-divergence-survey-131d-w139-20261205.json).
+        for city in [4, 9] {
+            assert_eq!(
+                resolve_choice_brackets(
+                    "Enter {Choice:0}[D. San d'Oria/D. Bastok/D. Windurst/D. Jeuno] (Shared)?",
+                    &[city]
+                ),
+                "Enter  (Shared)?"
+            );
+        }
     }
 
     #[test]

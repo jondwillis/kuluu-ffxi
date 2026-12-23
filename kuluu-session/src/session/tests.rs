@@ -2007,6 +2007,39 @@ fn zone_line_string_code_prints_the_packet_string_and_keeps_the_comma() {
     assert_eq!(line(""), "Hi there! I'm , your friendly");
 }
 
+/// Ballista 7384 and Brenner 7602 as the synthetic injections send them: a team number past the
+/// last alternative and an unfilled string slot both print nothing
+/// (docs/ak76-conflict-text-paired-observations-20261202.json S7c, S8c).
+#[test]
+fn zone_name_placeholders_out_of_range_or_unfilled_print_nothing() {
+    let line = |raw: &str, nums: [i32; 4]| {
+        let msg = tnw(7384 | decode::MESNUM_HIDE_NAME_FLAG, nums, "");
+        zone_message_chat_line(
+            &msg,
+            &msg.nums,
+            Some(raw.to_string()),
+            ChatChannel::System,
+            &crate::event_dialog::DialogPlayer::named("Zeid"),
+            &crate::event_dialog::ItemWording::default(),
+        )
+        .text
+    };
+    assert_eq!(
+        line(
+            "The {Choice:0}[Wyverns/Griffons] have defeated the {Choice:1}[Wyverns/Griffons]!",
+            [75, 60, 0, 0]
+        ),
+        "The  have defeated the !"
+    );
+    assert_eq!(
+        line(
+            "Petras from {ChocoboName:0} and recovers {Num:1} HP!",
+            [2, 300, 0, 0]
+        ),
+        "Petras from  and recovers 300 HP!"
+    );
+}
+
 #[test]
 fn talknumwork_resolves_key_item_marker_from_zone_text() {
     // Key item 1 = Zeruhn Report (vendor/server/data/enums/key_item.yaml).
