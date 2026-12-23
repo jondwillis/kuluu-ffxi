@@ -2140,6 +2140,8 @@ fn furniture_meshes_shorten_the_camera_ray_only_while_the_switch_is_on() {
             level: 0,
             row: 10,
             rotation: 0,
+            growth: 0,
+            seed: 0,
         }))
         .id();
     app.world_mut().spawn((mesh, ChildOf(root)));
