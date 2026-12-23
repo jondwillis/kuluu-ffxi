@@ -1,0 +1,42 @@
+{
+ "bead": "kuluu-next-f6s0.67.5",
+ "reference_pin": "4cb22de1",
+ "game_version": "30261102_0",
+ "case": "zone 243, !cs 104: 20 01, 5A 00 (x 0, north 86783, y -5999), 5A 01, 5A 00 (x 0, north 92108, y -7996), 5A 01, 21, 00",
+ "live_observation": {
+  "by": "implement-b978-w28 2026-12-22 (Bead notes)",
+  "result": "The reference player walks in place at the stairs. The position stays at (45.2, -73, 9.98) for 140 s and the event does not end."
+ },
+ "static_handler_read": {
+  "by": "implement-1462-w70",
+  "handler": "November image, opcode table 0x100bc960, 0x5A handler 0x100b31f0",
+  "behaviour": [
+   "Sub 0 stores the goal and calls no collision routine.",
+   "Sub 1 steps the actor's event position along the three-dimensional line to the goal by speed times frame delta, or snaps to the goal and advances.",
+   "Each step starts from the actor's current position, so whatever stops the actor between frames also stops the walk."
+  ]
+ },
+ "rules": [
+  "The local player's event walk meets the zone's ground and walls; the next step starts from the collided place.",
+  "A walk that cannot reach its goal holds the event.",
+  "The client reports the start position to the server for the whole walk. Only the drawn player moves (docs/monster-plate-chase-and-event-walk-checks-implement-1462-w77-20261222.json)."
+ ],
+ "not_observed": [
+  "Which reference routine applies the collision, and whether it slides along a wall.",
+  "The position the reference reports when a walk with no snap before it completes and the event ends. Kuluu reports the walk's end then."
+ ],
+ "open_difference": "Port Bastok event 236:1: the reference reported 127.7,-12.9 once, in one step at 197.8 s, and kept it after the event. Kuluu stays at the start. The opcode is not known; one run.",
+ "kuluu_check": {
+  "by": "implement-1462 2026-12-23",
+  "build": "129b52069 (client code)",
+  "evidence": "artifacts/implement-1462/evwalk/",
+  "results": {
+   "243:104 from 45.8,-73": "server keeps 45.8,-73; the drawn player walks in place at 43.7,-65.6",
+   "243:104 from 48.24,-73": "server keeps 48.24,-73; the drawn player reaches the parapet row (y -49.3) and slides west, as on 69167ab19",
+   "232:500": "server keeps the start; ends in 231 s at 80.7,-134.5, the start",
+   "234:1": "server keeps the start; ends in 208 s at 117.0,-68.8, the start",
+   "236:1": "server keeps 59.6,-239.0; the drawn player stops at 127.7,-12.9, where the reference leaves the real player; not ended at 428 s",
+   "26:501 and 33:61": "the server follows the drawn walk, which the reference does not. Not isolated; the likely cause is that the event released the player, so the input system sends Move with the drawn place. The same path is on main."
+  }
+ }
+}

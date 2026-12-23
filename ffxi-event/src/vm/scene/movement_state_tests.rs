@@ -112,7 +112,7 @@ fn resumed_player_goal_uses_the_latest_actor_transform_and_speed() {
         .take_scene_actions()
         .into_iter()
         .filter_map(|action| match action {
-            SceneAction::PlayerPosition(position) | SceneAction::PlayerSnap(position) => {
+            SceneAction::PlayerWalk(position) | SceneAction::PlayerSnap(position) => {
                 Some(position.x)
             }
             _ => None,
@@ -232,7 +232,7 @@ fn competing_player_goals_publish_only_the_selected_position() {
         .take_scene_actions()
         .into_iter()
         .filter_map(|a| match a {
-            SceneAction::PlayerPosition(p) => Some(p.x),
+            SceneAction::PlayerWalk(p) => Some(p.x),
             _ => None,
         })
         .collect();

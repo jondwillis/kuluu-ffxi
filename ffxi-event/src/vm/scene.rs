@@ -120,9 +120,14 @@ pub struct EventPosition {
 pub enum SceneAction {
     RequestActor(ActorLookup),
     PendingTag(PendingTag),
-    /// The tracked player position changed through a walk or a server
-    /// acknowledgement. The host treats it as the player's real position.
+    /// The server acknowledged a position for the player. The host treats it
+    /// as the player's real position.
     PlayerPosition(EventPosition),
+    /// A walk or a turn of the event moved the player. The reference reports
+    /// its start position to the server for the whole walk, so a host only
+    /// draws this
+    /// (docs/monster-plate-chase-and-event-walk-checks-implement-1462-w77-20261222.json).
+    PlayerWalk(EventPosition),
     /// An authored snap (`OP_SET_EVENT_POS`, `OP_SET_FACING`) placed the event
     /// player. The reference keeps the real player where it stood and sends no
     /// scripted position while the event runs, so a host draws the snap
@@ -630,6 +635,26 @@ impl EventVm {
         }
     }
 
+    /// Takes the place the host's collision left the player at, so the next walk
+    /// step starts there. A free step keeps the walk's own ground position and
+    /// takes only the floor height, since the host reports while it still
+    /// interpolates toward that position.
+    /// Returns the corrected position.
+    pub fn correct_player_walk(
+        &mut self,
+        resolved: EventPosition,
+        blocked: bool,
+    ) -> Option<EventPosition> {
+        let mut position = self.shared_player_position()?;
+        if blocked {
+            position.x = resolved.x;
+            position.z = resolved.z;
+        }
+        position.y = resolved.y;
+        self.set_shared_player_position(position);
+        Some(position)
+    }
+
     pub(super) fn movement_speed(&self) -> i32 {
         self.actor_state.lock().unwrap().movement.speed
     }
@@ -1039,8 +1064,7 @@ impl EventVm {
             *current
         };
         if player {
-            self.scene_actions
-                .push(SceneAction::PlayerPosition(position));
+            self.scene_actions.push(SceneAction::PlayerWalk(position));
         } else {
             self.cues.push(EventCue::ActorTransform {
                 actor: ActorLookup::EVENT_ENTITY,
@@ -1718,6 +1742,14 @@ impl EventVm {
                     scene.motion = Some(goal);
                     scene.motion_spatial = op == OP_CODE_MOVE2;
                     scene.controls_position = true;
+                    // The host resolves the player's steps against its collision while
+                    // this walk runs, and the cue tells it that a walk began.
+                    self.cues.push(EventCue::ActorMove {
+                        actor: ActorLookup::LOCAL_PLAYER,
+                        goal,
+                        speed: self.movement_speed(),
+                        spatial: op == OP_CODE_MOVE2,
+                    });
                     self.advance(op);
                 } else if self.byte_at(1) == 1 {
                     if self.scene.as_ref().unwrap().motion.is_some() {

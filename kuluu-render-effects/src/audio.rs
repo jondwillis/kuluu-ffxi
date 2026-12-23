@@ -18,6 +18,7 @@ pub mod se_mixer;
 mod slot_ramp;
 pub mod start_gate;
 mod voice;
+pub mod voice_pool;
 pub use start_gate::{loop_may_start, sfx_start_index};
 pub mod weapon_draw;
 pub mod zone_ambience;
@@ -1076,6 +1077,7 @@ pub fn play_sfx_system(
     mut toasts: MessageWriter<kuluu_render_core::snapshot::ToastEvent>,
     mut last_chat: Local<Option<(u32, std::time::Instant)>>,
     mut warned: Local<bool>,
+    mut pool: ResMut<voice_pool::SeVoicePool>,
 ) {
     if events.is_empty() {
         return;
@@ -1124,6 +1126,10 @@ pub fn play_sfx_system(
         let Some(mut handle) = cache.handle(&install, &mut pcm_assets, ev.se_id, false) else {
             continue;
         };
+        if !pool.claim() {
+            debug!(target: "audio::sfx", se_id = ev.se_id, busy = pool.busy(), "sfx refused, voices full");
+            continue;
+        }
         let voice = ev.emitter.map(|_| SfxVoice {
             request: *ev,
             ears: EarGains::new(mix.ear_gains()),
@@ -1137,8 +1143,10 @@ pub fn play_sfx_system(
                 handle = pcm_assets.add(panned);
             }
         }
+        debug!(target: "audio::sfx", se_id = ev.se_id, busy = pool.busy(), "sfx voice started");
         let mut player = commands.spawn((
             InGameEntity,
+            voice_pool::SeVoice,
             OneShotSfxId(ev.se_id),
             AudioPlayer(handle),
             PlaybackSettings::DESPAWN.with_volume(bevy::audio::Volume::Linear(volume)),
@@ -1294,6 +1302,7 @@ impl Plugin for AudioPlugin {
             app.add_observer(log_sfx_sink_added);
         }
         app.add_audio_source::<PcmAudio>();
+        app.add_plugins(voice_pool::SeVoicePoolPlugin);
         app.init_resource::<BgmSlots>()
             .init_resource::<BgmPlaybackState>()
             .init_resource::<AudioMuteState>()
@@ -2580,6 +2589,7 @@ mod tests {
             })
             .init_resource::<AudioMuteState>()
             .init_resource::<SfxCache>()
+            .init_resource::<voice_pool::SeVoicePool>()
             .add_systems(Update, play_sfx_system);
 
         let player = Vec3::new(12.0, 1.0, -30.0);
@@ -2739,6 +2749,7 @@ mod tests {
             })
             .init_resource::<AudioMuteState>()
             .init_resource::<SfxCache>()
+            .init_resource::<voice_pool::SeVoicePool>()
             .init_resource::<ZoneAmbientBed>()
             .insert_resource(ZonePlaceCode {
                 zone_file: Some(ffxi_dat::file_ids::WEST_RONFAURE_ZONE_DAT),

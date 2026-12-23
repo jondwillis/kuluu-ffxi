@@ -137,7 +137,7 @@ fn zone_80_event_175_plays_to_its_end() {
             }
         }
         for action in runner.take_scene_actions() {
-            if let SceneAction::PlayerPosition(position) = action {
+            if let SceneAction::PlayerWalk(position) = action {
                 runner.acknowledge_position(position);
             }
         }

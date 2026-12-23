@@ -9303,14 +9303,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family sinr Shinryu (model 2367) (group 581): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-motion-and-shadow-measurements-implement-1462-w69-20261222.json; docs/shadow-and-swing-order-fixes-paired-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/death; artifacts/implement-1462-w69/fixed/death",
-   "reason": "The green body sheen matches (kuluu-next-w7r7.146). The corpse ground shadow now leaves with the body on both clients (kuluu-next-w7r7.150). The violet flash is 0.97 of the reference over five paired deaths, inside the spread between repeats of one client (kuluu-next-w7r7.46). Nameplate (kuluu-next-w7r7.18) not re-checked.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18",
-    "kuluu-next-w7r7.46"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-plate-chase-and-event-walk-checks-implement-1462-w77-20261222.json; docs/monster-motion-and-shadow-measurements-implement-1462-w69-20261222.json; artifacts/implement-1462-w77/death2",
+   "reason": "Paired death of a synmob at commit a963a2535, equal cameras, plate in frame: the nameplate stays after the body leaves and ends at 19.24 to 19.38 s in the reference and 19.27 to 19.42 s in Kuluu (kuluu-next-w7r7.18). The violet flash is inside the spread between repeats (kuluu-next-w7r7.46), the green sheen matches (kuluu-next-w7r7.146), and the corpse shadow leaves with the body (kuluu-next-w7r7.150)."
   },
   {
    "family": "world-render",

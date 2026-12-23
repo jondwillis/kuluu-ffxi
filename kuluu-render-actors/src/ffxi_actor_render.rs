@@ -2224,6 +2224,8 @@ pub struct FfxiRenderActor {
     /// The floor under the root and the eased alignment to it ([`root_transform`]).
     ground: GroundFollow,
 
+    event_rotation: Quat,
+
     /// The model's Cib Info movement byte (Unset when the DAT carries no CIB). Gates whether
     /// the wire AnimationSpeed stride scale applies to locomotion clip playback.
     movement_type: MovementType,
@@ -2426,7 +2428,7 @@ fn root_transform(actor: &mut FfxiRenderActor, elapsed_frames: f32) -> RootTrans
     };
     RootTransform {
         facing_dir: actor.facing_dir,
-        tilt,
+        tilt: tilt * actor.event_rotation,
         scale: Vec3::splat(actor.scale),
     }
 }
@@ -2452,6 +2454,15 @@ impl FfxiRenderActor {
     /// The ranged slot model's Info range byte, None with no ranged model.
     pub fn ranged_range_byte(&self) -> Option<u8> {
         self.ranged_info
+    }
+
+    /// The turn an event's 0xD8 gives the model, under its heading and floor tilt.
+    pub fn event_rotation(&self) -> Quat {
+        self.event_rotation
+    }
+
+    pub fn set_event_rotation(&mut self, rotation: Quat) {
+        self.event_rotation = rotation;
     }
 
     /// Whether the root follows the floor at the actor's current server status.
@@ -4176,6 +4187,7 @@ pub fn make_render_actor(
         facing_dir,
         scale,
         ground: GroundFollow::default(),
+        event_rotation: Quat::IDENTITY,
         movement_type: loaded
             .cib
             .map(|c| c.movement_type)

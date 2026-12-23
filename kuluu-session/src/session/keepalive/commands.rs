@@ -23,6 +23,30 @@ impl Keepalive<'_> {
                     });
                 }
             }
+            // The event still owns the walk, so this moves its position and the
+            // drawn player. The server keeps the real position until the event
+            // ends (docs/monster-plate-chase-and-event-walk-checks-implement-1462-w77-20261222.json).
+            AgentCommand::EventWalkResolved { x, y, z, blocked } => {
+                if self.dialog_session.active_end().is_none() {
+                    return Ok(Flow::Next);
+                }
+                let resolved = Position {
+                    pos: Vec3 { x, y, z },
+                    ..self.ctx.self_pos
+                };
+                let corrected = self
+                    .dialog_session
+                    .correct_player_walk(event_transport::event_position(resolved), blocked);
+                if let Some(corrected) = corrected {
+                    let (_, heading) = event_transport::entity_coordinates(corrected);
+                    let _ = self.event_tx.send(AgentEvent::PositionChanged {
+                        pos: Position {
+                            heading,
+                            ..resolved
+                        },
+                    });
+                }
+            }
             AgentCommand::InjectInbound { hex } => match self.inbound_injection.queue_hex(&hex) {
                 Ok(opcodes) => tracing::info!(
                     target: "inbound_injection",

@@ -287,7 +287,9 @@ pub use self_chat::*;
 // v193: ViewerEvent::EntityJumped, s2c 0x11E.
 // v194: ViewerEvent::ChocoboDigStarted - the dig motion of s2c 0x02F.
 // v195: FurnishingPlacement.growth and seed - the plant of a flowerpot.
-pub const PROTOCOL_VERSION: u32 = 195;
+// v198: CutsceneCue::SoundEffectLimit (0xD9); ActorFieldChange::Rotation and
+//       ResetRotation (0xD8).
+pub const PROTOCOL_VERSION: u32 = 198;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2814,6 +2816,9 @@ pub enum ActorFieldChange {
     /// The actor follows the motion frames of `leader`.
     Follow(CutsceneActor),
     Unfollow,
+    /// Opcode 0xD8: model rotation axes x, y and z in 4096ths of a turn; `None` keeps an axis.
+    Rotation([Option<i32>; 3]),
+    ResetRotation,
 }
 
 /// One per-actor event flag bit that the actor flag opcodes write.
@@ -4577,6 +4582,9 @@ pub enum CutsceneCue {
     /// 0x30: keep the screen colour after [`ViewerEvent::CutsceneEnded`], until
     /// the next event start, a zone change or session loss.
     PresentationKeep,
+    /// 0xD9: raise the sound-effect concurrency limit, or restore it. The limit
+    /// is restored at [`ViewerEvent::CutsceneEnded`], a zone change or session loss.
+    SoundEffectLimit { raised: bool },
 }
 
 /// The text one 0x028 result shows over its target.
@@ -6043,7 +6051,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 195;
+        const VERSION: u32 = 198;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

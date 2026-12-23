@@ -287,6 +287,8 @@ pub struct DialogSession {
     /// An authored snap moved the drawn player without moving the real
     /// position. The tick draws the real position back once the event is gone.
     snap_shown: std::cell::Cell<bool>,
+    /// An event walk moved the drawn player off the real position.
+    walk_shown: std::cell::Cell<bool>,
     /// The event string slots. They outlive events: s2c 0x033 and 0x05D fill
     /// them, and 0x032 and 0x034 leave the previous content.
     event_strings: [[u8; 16]; 4],
@@ -416,6 +418,7 @@ impl DialogSession {
             event_dat: None,
             player_position: None,
             snap_shown: std::cell::Cell::new(false),
+            walk_shown: std::cell::Cell::new(false),
             event_strings: [[0; 16]; 4],
             start_strings: None,
             start_server_cancel: None,
@@ -1618,6 +1621,19 @@ impl DialogSession {
         std::mem::take(&mut self.scene_actions)
     }
 
+    /// The host's collision moved the player of a running event walk to
+    /// `position`. A position held for the next sample predates it, so it is dropped.
+    /// Returns the position the walk goes on from.
+    pub fn correct_player_walk(
+        &mut self,
+        position: ffxi_event::vm::scene::EventPosition,
+        blocked: bool,
+    ) -> Option<ffxi_event::vm::scene::EventPosition> {
+        let corrected = self.runner.as_mut()?.correct_player_walk(position, blocked);
+        self.walk_pacer.discard_held();
+        corrected
+    }
+
     pub fn acknowledge_position(&mut self, position: ffxi_event::vm::scene::EventPosition) {
         if let Some(runner) = &mut self.runner {
             runner.acknowledge_position(position);
@@ -1729,13 +1745,19 @@ impl DialogSession {
         self.snap_shown.get()
     }
 
-    /// True once after the event that snapped the drawn player has ended by
+    pub(crate) fn set_walk_shown(&self, shown: bool) {
+        self.walk_shown.set(shown);
+    }
+
+    /// True once after the event that moved the drawn player has ended by
     /// any route (script end, cancel, walk-away, zone change). The caller then
     /// republishes the real position.
     pub(crate) fn take_snap_release(&mut self) -> bool {
-        let release = self.snap_shown.get() && self.active.is_none();
+        let moved = self.snap_shown.get() || self.walk_shown.get();
+        let release = moved && self.active.is_none();
         if release {
             self.snap_shown.set(false);
+            self.walk_shown.set(false);
         }
         release
     }
@@ -2300,6 +2322,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::LocalMode { mode } => CutsceneCue::LocalMode { mode },
         EventCue::PlayerControl { locked } => CutsceneCue::PlayerControl { locked },
         EventCue::PresentationKeep => CutsceneCue::PresentationKeep,
+        EventCue::SoundEffectLimit { raised } => CutsceneCue::SoundEffectLimit { raised },
         EventCue::HudHide { hide } => CutsceneCue::HudHide { hide },
         // A scene start that selects the event's own zone draws that zone's
         // map, which is the zone map without an override.
@@ -5183,6 +5206,8 @@ fn snapshot_actor_field(
         Vm::Word20c(word) => Snap::Word20c(word),
         Vm::Follow(leader) => Snap::Follow(wire_actor(leader)),
         Vm::Unfollow => Snap::Unfollow,
+        Vm::Rotation(axes) => Snap::Rotation(axes),
+        Vm::ResetRotation => Snap::ResetRotation,
     }
 }
 

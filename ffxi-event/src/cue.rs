@@ -346,6 +346,11 @@ pub enum ActorFieldChange {
     MotionTag(FourCc),
     /// Subs 7 and 8: the word at record offset +0x20C.
     Word20c(u32),
+    /// Opcode 0xD8 subs 1 to 4: the model rotation axes x, y and z, each in 4096ths of a
+    /// turn; `None` leaves the axis as it is.
+    Rotation([Option<i32>; 3]),
+    /// Opcode 0xD8 sub 0: the model takes the actor's own rotation again.
+    ResetRotation,
     /// Sub 5: the actor follows the motion frames of `leader`.
     Follow(ActorLookup),
     /// Sub 6: the actor follows no leader.
@@ -477,6 +482,8 @@ pub enum EventCue {
         actor: ActorLookup,
         change: ActorFieldChange,
     },
+    /// 0xD9: raise the sound-effect concurrency limit while the event runs, or restore it.
+    SoundEffectLimit { raised: bool },
     /// 0x51 ENDMAPSCHEDULOR: stop the zone-level routine `key` that a 0x2D
     /// started. The stop goes through the zone, not an actor's motion, so it
     /// names no actor; the host stops the routine where its 0x2D cue played it

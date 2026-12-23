@@ -100,6 +100,7 @@ pub fn observe_zone_ambient_bed(
     mut cache: ResMut<SfxCache>,
     mut pcm_assets: ResMut<Assets<PcmAudio>>,
     mut bed: ResMut<ZoneAmbientBed>,
+    mut pool: ResMut<super::voice_pool::SeVoicePool>,
     mut commands: Commands,
 ) {
     let sky = kuluu_render_gfx::sun_moon::vana_sky_from_clock(&vana_clock);
@@ -116,7 +117,7 @@ pub fn observe_zone_ambient_bed(
         .copied();
 
     let want = cue.map(|c| (zone_weather.file_id, c.se_id));
-    if want == bed.playing {
+    if want == bed.playing && (want.is_none() || bed.entity.is_some()) {
         return;
     }
     bed.playing = want;
@@ -134,11 +135,16 @@ pub fn observe_zone_ambient_bed(
     let Some(handle) = cache.handle(&install, &mut pcm_assets, cue.se_id, cue.loops) else {
         return;
     };
+    // A refused bed tries again next frame.
+    if !pool.claim() {
+        return;
+    }
 
     bed.entity = Some(
         commands
             .spawn((
                 InGameEntity,
+                super::voice_pool::SeVoice,
                 AudioPlayer(handle),
                 PlaybackSettings::ONCE.with_volume(bevy::audio::Volume::Linear(0.0)),
                 AudioFade::fade_in(WEATHER_FADE_SECS).on_effects(),

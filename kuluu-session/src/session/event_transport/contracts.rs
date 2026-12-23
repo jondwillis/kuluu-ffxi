@@ -11,13 +11,13 @@ const PLAYER: u32 = 17_455_719;
 /// actor, so the id is importable rather than re-typed.
 pub(crate) const NPC: u32 = 17_793_078;
 pub(super) const INDEX: u16 = 54;
-const EVENT: u16 = 221;
+pub(super) const EVENT: u16 = 221;
 // The fixtures send EventNum2 equal to EventNum, as LSB does.
 const TEXT_ZONE: u16 = ZONE;
 pub(super) const TICK: f32 = 0.2;
 pub(super) const FARE: i32 = 100;
 const SCRIPT_FARE: i32 = 200;
-const INITIAL: Position = Position {
+pub(super) const INITIAL: Position = Position {
     pos: Vec3 {
         x: 1.25,
         y: -2.5,
@@ -27,7 +27,7 @@ const INITIAL: Position = Position {
     speed: 0,
     speed_base: 0,
 };
-const ACCEPTED: Position = Position {
+pub(super) const ACCEPTED: Position = Position {
     pos: Vec3 {
         x: 44.125,
         y: -61.25,

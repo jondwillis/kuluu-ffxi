@@ -159,6 +159,7 @@ pub struct ObstacleSet {
 }
 
 /// An enabled door's solid geometry.
+#[derive(Clone)]
 pub struct DoorObstacle {
     /// World-space triangles through the authored (closed) pose, each with its
     /// winding-derived face normal (world space, bevy up).
