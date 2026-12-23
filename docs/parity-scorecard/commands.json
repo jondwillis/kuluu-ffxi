@@ -40,10 +40,10 @@
    "scenario": "/follow <t> with a player targeted",
    "status": "different",
    "bead": "kuluu-next-f6s0.37.4",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-fk01.png",
+   "evidence": "artifacts/implement-b978-w40/recheck34/mob.png; earlier: artifacts/parity-survey-61fc/w6/pairs/c-fk01.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu prints '...A command error occurred.'; the reference follows."
+   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: Kuluu 9783a022d (main35) still prints \"...A command error occurred.\" with a player targeted; the follow handler does not resolve the <t> token."
   }
  ]
 }
