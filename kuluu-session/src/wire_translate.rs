@@ -30,6 +30,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         self_char_id: s.char_id,
         self_pet_targid: s.self_pet_targid,
         own_pet: s.own_pet.clone(),
+        self_conflict: s.self_conflict,
         entity_masters: s
             .entity_masters
             .iter()
@@ -117,6 +118,8 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         main_job: s.job_info.map_or(0, |j| j.mjob_no),
         equip_lock_slots: s.job_info.map_or(0, |j| j.equip_lock_slots),
         mastery_rank: s.job_info.map(|j| j.mastery_rank),
+        mentor_rank: s.job_info.map_or(0, |j| j.mentor_rank),
+        can_thumbs_up_mentor: s.job_info.map_or(0, |j| j.can_thumbs_up_mentor),
         skill_base: s.skill_base.clone(),
         currencies_1: s.currencies_1.clone(),
         currencies_2: s.currencies_2.clone(),
@@ -597,7 +600,15 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         AgentEvent::TellReceived { from, text } => {
             Some(wire::ViewerEvent::TellReceived { from, text })
         }
-        AgentEvent::PartyCallCue { variant } => Some(wire::ViewerEvent::PartyCallCue { variant }),
+        AgentEvent::PartyCallCue {
+            variant,
+            kind,
+            sender,
+        } => Some(wire::ViewerEvent::PartyCallCue {
+            variant,
+            kind,
+            sender,
+        }),
         AgentEvent::Reconnected { downtime_ms } => {
             Some(wire::ViewerEvent::Reconnected { downtime_ms })
         }
@@ -662,6 +673,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             animation,
             outcome,
             first_value,
+            first_resolution,
         } => Some(wire::ViewerEvent::ActionStarted {
             actor_id,
             action_id,
@@ -674,6 +686,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             animation,
             outcome: outcome.map(ffxi_proto::melee::ResultOutcome::to_wire),
             first_value,
+            first_resolution,
         }),
         AgentEvent::EntityEmoted {
             actor_id,
@@ -1760,6 +1773,7 @@ mod tests {
                 animation: None,
                 outcome: None,
                 first_value: None,
+                first_resolution: None,
             });
             assert!(matches!(
                 mapped,
@@ -1788,6 +1802,7 @@ mod tests {
                 animation: None,
                 outcome: Some(crit),
                 first_value: None,
+                first_resolution: None,
             });
             assert!(matches!(
                 mapped,
@@ -1820,6 +1835,8 @@ mod tests {
             job_levels,
             equip_lock_slots: 0x0020,
             mastery_rank: 0,
+            can_thumbs_up_mentor: 0,
+            mentor_rank: 0,
         });
         let snap = state_to_snapshot(&s);
         assert_eq!(
@@ -2803,6 +2820,8 @@ mod tests {
                     job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
                     equip_lock_slots: 0,
                     mastery_rank: 0,
+                    can_thumbs_up_mentor: 0,
+                    mentor_rank: 0,
                 }),
                 ability_recasts: vec![(1, 99)],
                 ..Default::default()

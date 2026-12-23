@@ -301,3 +301,48 @@ fn census_axes_of_a_screen_billboard_follow_the_camera() {
         }
     }
 }
+
+/// Reference Shell III `mah3` (docs/point-list-spawn-observations-20261222.json): the drawn X axis
+/// of a screen billboard with a DAT roll points toward cos(right) - sin(up), and Y toward
+/// -sin(right) - cos(up), whether or not an actor root carries the element.
+#[test]
+fn a_rolled_screen_billboard_turns_clockwise_on_screen() {
+    const ROLL: f32 = 0.7;
+    let (sin, cos) = ROLL.sin_cos();
+    let cam_rot = Quat::from_euler(EulerRot::YXZ, 0.7, -0.31, 0.0);
+    for actor_local in [false, true] {
+        let mut d = def(400.0, 4.0, 1);
+        d.init_rotation = [0.0, 0.0, ROLL];
+        d.init_scale = [1.0; 3];
+        let mut g = live(d, 1.0e9);
+        g.actor_local = actor_local;
+        g.vel_basis = if actor_local {
+            g.entity_world = GlobalTransform::from(
+                Transform::from_rotation(Quat::from_rotation_y(1.1))
+                    .with_scale(WORLD_PARTICLE_VEL_BASIS),
+            );
+            Vec3::ONE
+        } else {
+            WORLD_PARTICLE_VEL_BASIS
+        };
+        advance(&mut g, 5.0);
+        let sim = ParticleSimulator {
+            generators: vec![g],
+            camera_pos: Some(Vec3::new(5.0, 2.0, 9.0)),
+            camera_rot: Some(cam_rot),
+            ..Default::default()
+        };
+        let view = sim.generator_census(None)[0].elements[0]
+            .view_axes
+            .expect("a camera is set");
+        for (got, want) in view
+            .iter()
+            .zip([Vec3::new(cos, -sin, 0.0), Vec3::new(-sin, -cos, 0.0)])
+        {
+            assert!(
+                got.distance(want) < 1e-4,
+                "actor_local {actor_local}: {got} vs {want}"
+            );
+        }
+    }
+}

@@ -1139,21 +1139,21 @@
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Shell magic circles from a spawn point list (op 0x4F)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.7",
-   "evidence": "artifacts/implement-b978-w36/points/shell.jpg, artifacts/implement-b978-w36/points/shellside.jpg | 2026-12-22 implement-b978-w36, Kuluu 0aeacad43, paired on local server slot 0, West Ronfaure.",
+   "evidence": "artifacts/implement-b978-w36/points/shell_h0_c99.jpg, shell_h64_c163.jpg, meas_shell_children_parent_age.json, artifacts/implement-b978-w36/roll/shell_after.jpg | Kuluu 39a20163a, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, day, both clients view the reference caster, pin 4cb22de baseline, game 30261102_0, 30 FPS.",
    "reason_class": "needs-fix",
-   "reason": "The point list now places the circles with the reference order and timing. From behind the caster the reference shows them spread in a screen-facing plane, Kuluu edge-on as a vertical stack; from the side both face the camera. Reference element-local positions are the raw list points; Kuluu turns them by the caster facing.",
+   "reason": "Circles and orbs stand in the screen plane, spread and roll in the same sense as the reference, with the reference stage order. Child offsets agree within 0.013 yalm once the reference's one-tick child lag is removed.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Blaze Spikes flames from a spawn point list (op 0x4F)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.7",
-   "evidence": "artifacts/implement-b978-w36/points/blaze2.jpg | 2026-12-22 implement-b978-w36, Kuluu 0aeacad43, paired on local server slot 0, West Ronfaure.",
+   "evidence": "artifacts/implement-b978-w36/points/blaze_h0_c163.jpg, blaze_h64_c163.jpg, meas_blazeM.json | Kuluu c0b240933, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, matched camera and focal, pin 4cb22de baseline, game 30261102_0.",
    "reason_class": "needs-fix",
-   "reason": "The points are filled and large flames engulf the caster in the reference stage order, about 0.25 s later. Reference flame tongues splay outward in a V; Kuluu tongues are near-parallel upright columns. Cause not attributed.",
+   "reason": "Flames fill the spinning, growing ring around the caster and splay outward in a V as in the reference. Child offsets agree within 0.16 yalm at equal ages (radius up to 2.1), apart from one sample at 0.24.",
    "identity": "november"
   },
   {
@@ -1304,12 +1304,10 @@
   {
    "family": "world-render",
    "scenario": "??? marker model 2423 at status 2 and status 7: hidden and not selectable (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.46.2",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json temenos-marker-gate (reference half); docs/trial-goldens/temenos-marker-gate-targetnpc-fk50-46-2.json; Kuluu main 20c10a67e, local slot 3, synthetic provider, not LSB-produced behaviour, frames artifacts/implement-b978-w40/m/sheet_marker.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 20c10a67e (implement-b978-w40): the sparkle is hidden at status 2, 3 and 7, and status 2 and 3 are unselectable by Tab and /targetnpc, matching the reference. At status 7 Tab and /targetnpc still select ??? (16929269) with no sparkle drawn; the reference selects the Temenos Furnace. Owner: Entity::is_targetable in kuluu-snapshot does not exclude marker_gated()."
+   "evidence": "Paired 2026-12-22 (implement-b978-w40): Kuluu 28a15b787 and reference (november), local slot 4, synthetic provider, not LSB-produced behaviour, !pos 587.5 0.5 64 37; artifacts/implement-b978-w40/live29/marker_sheet.png; docs/trial-goldens/temenos-marker-gate-targetnpc-fk50-46-2.json match at status 2, 3 and 7",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -1350,11 +1348,10 @@
   {
    "family": "world-render",
    "scenario": "Event end position after Qufim !cs 1",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.90",
-   "evidence": "docs/effects-cutscene-paired-observations-20261202.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference character returns to the start position; Kuluu stays at the event end position. Cause (server position update versus event end) not isolated. Decided needs-fix (survey-485f): the reference behavior is authoritative whichever source sets it; kuluu-next-yxn4.90 isolates the cause.",
+   "evidence": "docs/effects-cutscene-paired-observations-20261202.json; Kuluu recheck 2026-12-22 implement-b978-w40 (binary kuluu-main30, commit ac5c7a4f1, baseline profile, Shadenative, shared server): artifacts/implement-b978-w40/recheck31/qufim-cs1-after.png; position readback during the event (171.9, -22.6) then start",
+   "reason": "After !cs 1 the Kuluu character returns to the start (-286.3, 320.1, -20.0), as the stored reference does.",
    "identity": "november"
   },
   {
@@ -1613,12 +1610,11 @@
   {
    "family": "world-render",
    "scenario": "Spriggan Spark item use: hand sparks and smoke streak",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.spriggan; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
-   "reason": "Reference: small pink-white sparks at the hand and a dark smoke streak. Kuluu: a wide horizontal smeared band at waist height. Colour and shape differ.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w36/spells/sprig_retrial.jpg | Kuluu 39a20163a, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, day, both clients view the reference caster, pin 4cb22de baseline, game 30261102_0, 30 FPS.",
+   "reason": "Both show pink-violet sparks at the raised hand, then a held wand and a wide black smoke streak from its tip, at the same times. Residual: the streak starts as an orange spark in the reference and a violet glow with a black dot in Kuluu.",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -1669,12 +1665,11 @@
   {
    "family": "world-render",
    "scenario": "Clarion Call (BRD 99): flash and rings",
-   "status": "different",
-   "bead": "kuluu-next-dwfc.5.7",
-   "evidence": "artifacts/implement-b978-w36/points/clarion.jpg, artifacts/implement-b978-w36/points/clarion.json, artifacts/implement-b978-w36/points/poll2 | 2026-12-22 implement-b978-w36, Kuluu 0aeacad43, paired on local server slot 0, West Ronfaure.",
-   "reason": "Side orbs now appear and ring, stage order and peak element counts match. From a side camera the reference orbs spread about twice as wide as Kuluu's (about 120 px against 60 px at half scale, 3.3 to 3.6 s). Reference element-local is (0.5,0,0) unrotated; Kuluu turns it by the caster facing. The reference white burst from 2.4 to 2.7 s is brighter.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.17",
+   "evidence": "artifacts/implement-b978-w36/flare/clarion_matched_aligned.jpg, clarion_before_census.json | Kuluu 990877cc9, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, matched camera and focal, pin 4cb22de baseline, game 30261102_0.",
+   "reason": "Frames aligned on the flash peak agree: the first burst is a solid white-gold flash, and the orb flashes, rings, motes and wavy line agree in colour, brightness, place and order. Peak centre brightness 169 reference, 171 Kuluu. Kuluu starts about 0.18 s earlier in this cast. The held arms-out caster pose is outside this row (kuluu-next-8sqm).",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -1696,12 +1691,11 @@
   {
    "family": "world-render",
    "scenario": "Mikage (NIN 99): rings, flash and green haze",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.mikage; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
-   "reason": "Both show orange rings and red pattern discs. Reference adds a white-green flash and a green haze that Kuluu lacks.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w36/spells/mik_retrial.jpg, koma_mikage_dense.jpg | Kuluu 39a20163a, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, day, both clients view the reference caster, pin 4cb22de baseline, game 30261102_0, 30 FPS.",
+   "reason": "Both show orange rings, a white-green flash inside a green haze, red pattern discs and three glyph discs in the same order. Kuluu runs about 0.3 s earlier and its flash core is smaller.",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -1724,10 +1718,10 @@
   {
    "family": "world-render",
    "scenario": "Blaze Spikes cast: fire engulfing the caster",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.7",
-   "evidence": "artifacts/implement-b978-w36/points/blaze2.jpg | 2026-12-22 implement-b978-w36, Kuluu 0aeacad43, paired on local server slot 0, West Ronfaure.",
-   "reason": "Large flames now engulf the caster. Remaining: the reference tongues splay outward in a V; Kuluu tongues are upright.",
+   "evidence": "artifacts/implement-b978-w36/points/blaze_h0_c163.jpg, blaze_h64_c163.jpg, meas_blazeM.json | Kuluu c0b240933, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, matched camera and focal, pin 4cb22de baseline, game 30261102_0.",
+   "reason": "Same stages: violet motes, ground ring, flame tongues in a V, yellow flame ring, orange halo. The effect started within 0.03 s of the reference in two of three measured casts and 0.13 s late in one; the captured casts show up to about 0.5 s of per-cast start jitter.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -2135,32 +2129,28 @@
   {
    "family": "world-render",
    "scenario": "Temenos ??? marker model 2423 with status 2, 3 and 7: sparkle hidden and not targetable (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.46.2",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json temenos-marker-gate (reference half); docs/trial-goldens/temenos-marker-gate-targetnpc-fk50-46-2.json; Kuluu main 20c10a67e, local slot 3, synthetic provider, not LSB-produced behaviour, frames artifacts/implement-b978-w40/m/sheet_marker.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 20c10a67e (implement-b978-w40): the sparkle is hidden at status 2, 3 and 7, and status 2 and 3 are unselectable by Tab and /targetnpc, matching the reference. At status 7 Tab and /targetnpc still select ??? (16929269) with no sparkle drawn; the reference selects the Temenos Furnace. Owner: Entity::is_targetable in kuluu-snapshot does not exclude marker_gated()."
+   "evidence": "Paired 2026-12-22 (implement-b978-w40): Kuluu 28a15b787 and reference (november), local slot 4, synthetic provider, not LSB-produced behaviour, !pos 587.5 0.5 64 37; artifacts/implement-b978-w40/live29/marker_sheet.png; docs/trial-goldens/temenos-marker-gate-targetnpc-fk50-46-2.json match at status 2, 3 and 7",
+   "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Flarelet use: 0x1A aura tint and intensity",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_flarelet.png",
+   "evidence": "artifacts/implement-b978-w36/spells/flare_retrial.jpg | Kuluu 39a20163a, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, day, both clients view the reference caster, pin 4cb22de baseline, game 30261102_0, 30 FPS.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Both open with a white flash at the same offset; the reference then holds a saturated blue flame aura, Kuluu a dimmer purple-blue haze. Attribution to op 0x1A not isolated."
+   "reason": "Both open with a white flash and hold the same saturated blue flame stream from the head, with the same shape and intensity."
   },
   {
    "family": "world-render",
    "scenario": "Flarelet use: aura peak colour sample (0x1A spread)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "docs/effects-particle-paired-observations-survey-0a90-w16-20261204.json; artifacts/survey-0a90-w16/flarelet_peak_pair.png (xi-trial, pin 4cb22de, game 30261102_0, camera unmatched)",
+   "evidence": "artifacts/implement-b978-w36/spells/flare_retrial.jpg | Kuluu 39a20163a, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, day, both clients view the reference caster, pin 4cb22de baseline, game 30261102_0, 30 FPS.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Peak-frame aura pixels: reference mean rgb 144,176,217 (hue 213, hue sd 15.5, R/G sd 40/44); Kuluu 136,156,209 (hue 223, hue sd 9.7, R/G sd 30/35). Kuluu is more violet and has less colour spread, and draws a smooth halo against the reference flame column. Op 0x1A is the suspected cause, not isolated."
+   "reason": "Changed pixels over 4 frames at 5.4-6.3 s: reference mean rgb 170,190,218, hue 214 sd 19.2; Kuluu 169,197,224, hue 206 sd 21.7. The colour spread now agrees."
   },
   {
    "family": "world-render",
@@ -4417,13 +4407,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family buta: Big Horn impact burst on the player",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.2"
-   ],
-   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/bighorn_ref.jpg, artifacts/implement-b978-w40/frames/bighorn_kuluu.jpg, artifacts/implement-b978-w40/frames/bighorn_both.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
-   "reason": "Skill 494 forced on a synmob (model 2920), two camera views: the reference draws an orange-white radial starburst on the player from about +3.0 to +3.8 s after the force (about 0.6 s) at skill resolve. Kuluu draws no burst. The charge, both chat lines and damage 24 match. No knockback was seen in either client."
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w39/popups/bighorn_ref.jpg, bighorn_kuluu_fixed.jpg; Kuluu cb2cc78e8, reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing; paired 2026-12-22 (implement-b978-w39)",
+   "reason": "Both clients draw the orange-white starburst on the player at skill resolve, then damage 24. The particle census shows the same pig_ generators (ch00 ht00 pp00 rn00 sl00 sl01 ut00), Kuluu 3.44-4.22 s and reference 3.18-4.14 s. The reference camera follows its knocked-back player, so burst size is not compared pixel for pixel."
   },
   {
    "family": "world-render",
@@ -5002,16 +4988,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.2",
    "identity": "november",
    "scenario": "Monster family skeleton: Blood Saber (mobskill 485) purple aura and damage number",
    "status": "different",
    "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.2"
-   ],
-   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/saber_ref.jpg, artifacts/implement-b978-w40/frames/saber_kuluu.jpg, artifacts/implement-b978-w40/frames/mobskill_chat_ref_vs_kuluu.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
-   "reason": "The purple aura and orange pumpkin ring now match. The reference draws the drained number (3) over the player at about +4.9 to +5.4 s; Kuluu draws no number in three captures. Both chats print \"3 HP drained from Surveynat\". Cause from source: message 187 is not in main_text in kuluu-session/src/session/combat_popups.rs."
+   "evidence": "artifacts/implement-b978-w39/blood-saber/kuluu_485_damage_f01b831d6.jpg, kuluu_485_idle_f01b831d6.jpg, saber_gen.txt; reference artifacts/implement-b978-w39/popups/saber_ref.jpg; Kuluu f01b831d6, reference pin 4cb22de1, game 30261102_0, local slot 3 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234); 2026-12-22 (implement-b978-w39)",
+   "reason": "The drain number and the pumpkin ring match. During the aura Kuluu plays a large flinch lurch on the target (the sk_b sub1 FlinchOnTarget stage 0x25, frame 79, 23 frames); the reference sheet shows the player standing still. Four forced uses at f01b831d6 drew one body only: the earlier \"second displaced copy\" did not reproduce. The finish result carries hit distortion 0, and which reaction level the reference gives a mob skill finish is not established."
   },
   {
    "family": "world-render",
@@ -15785,6 +15768,25 @@
    "status": "matched",
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 248, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7.131",
+   "identity": "november",
+   "scenario": "Monster family dumm (model 523) (group 184): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json | artifacts/implement-1462/shadow19/523_near_ref.png and 523_near_kuluu.png (Kuluu 2f89edce1) | docs/synmob-retrial-implement-b978-w22-20261222.json",
+   "reason": "The ground shadow, the last open difference, now matches at idle: the shadow is mostly hidden by the body in both. Melee, motion and effects were not rerun; they rest on the earlier paired records cited, whose frames are on the laptop host."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family dumm (model 523) (group 184): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Neither client draws a nameplate for this object model at any capture, alive or dead, so none lingers; the object (Kuluu) and the arrow speck (reference) are gone by death6 in both.",
    "reason_class": null
   }
  ]

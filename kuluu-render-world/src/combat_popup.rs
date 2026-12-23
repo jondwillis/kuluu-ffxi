@@ -15,8 +15,10 @@
 //! - Near the camera a settled number sits under the nameplate; far from it, the number rises
 //!   onto the nameplate line. A world drop below the nameplate anchor plus a fixed screen lift
 //!   reproduces both (docs/combat-popup-observations.md, "Placement, size and fill").
-//! - Where a popup and a name overlap, the name's letters cover the number. Scenery in front
-//!   hides a popup as it hides the name.
+//! - Where a popup and a name overlap, the name's letters cover the number. Scenery and actors
+//!   in front hide a popup, but it is tested about a yalm nearer than the number stands: the
+//!   player's own head and a torso 0.8 yalm ahead of a monster do not cover its number, a head
+//!   1.3 yalms ahead does. A name has no such lead.
 //! - Each popup lives 21 frames at 30 fps: one fading-in frame, opaque to frame 13, then a
 //!   linear fade. During the first ten frames it bounces vertically in world space (a number
 //!   rises, drops and settles lower; "Miss!" mirrors that) and then holds still.
@@ -91,6 +93,9 @@ const MISS_SIZE: Length = Length::points(28.0);
 /// How far a popup sorts behind the name at its anchor's depth, in yalms. The name then blends
 /// over it.
 const SORT_BEHIND_NAME: f32 = 0.05;
+/// How far a popup is pulled toward the eye for the depth test, in yalms. It keeps its place
+/// and size on screen. The reference bounds it between about 0.95 and 1.4.
+const POPUP_DEPTH_LEAD: f32 = 1.1;
 
 /// The three observed fill styles, as the (top, bottom) ends of their vertical gradient. The
 /// damage-on-monster ends are measured; the other two extend the measured upper and lower
@@ -136,19 +141,16 @@ fn popup_push(lateral: f32, depth: f32) -> f32 {
     POPUP_PUSH * lateral / (depth - POPUP_PUSH_DEPTH_BIAS).max(POPUP_PUSH_MIN_DEPTH)
 }
 
-/// How much nearer to the camera than its anchor a popup is drawn, in yalms of view depth. The
-/// player's head then does not hide the player's own popup, and scenery in front still does
-/// (docs/combat-popup-depth-implement-1462-w51-20261222.json).
-const POPUP_NEARER: f32 = 0.85;
-/// Smallest view depth the pull toward the camera leaves, in yalms.
-const POPUP_MIN_DEPTH: f32 = 0.5;
-
-/// The factor that moves a quad at view depth `depth` along its line to the eye until it is
-/// [`POPUP_NEARER`] in front of an anchor at `anchor_depth`. The same factor on the quad's size
-/// keeps its place and size on the screen.
-fn popup_pull(depth: f32, anchor_depth: f32) -> f32 {
-    let nearer = (anchor_depth - POPUP_NEARER).max(POPUP_MIN_DEPTH);
-    (nearer / depth).min(1.0)
+/// Moves a popup centred at `center` [`POPUP_DEPTH_LEAD`] nearer the `eye` along its own line
+/// of sight. Returns the new centre and the factor its size takes to look unchanged. A popup
+/// close to the eye keeps at least half its depth.
+fn lead_toward_eye(eye: Vec3, forward: Vec3, center: Vec3) -> (Vec3, f32) {
+    let depth = (center - eye).dot(forward);
+    if depth <= 0.0 {
+        return (center, 1.0);
+    }
+    let factor = (depth - POPUP_DEPTH_LEAD).max(depth * 0.5) / depth;
+    (eye + (center - eye) * factor, factor)
 }
 
 /// Vertical world offset per 30 fps frame from the first visible frame, up positive. The last
@@ -665,16 +667,14 @@ fn layout_combat_popups(
                 let center = world
                     + Vec3::from(cam.up()) * lift
                     + Vec3::from(cam.right()) * popup_push(lateral, anchor_depth);
-                let center_depth = (center - cam.translation).dot(forward);
-                let pull = popup_pull(center_depth, anchor_depth);
-                let behind = anchor_depth - center_depth * pull;
-                let em = em * pull;
+                let (center, size) = lead_toward_eye(cam.translation, forward, center);
+                let behind = anchor_depth - (center - cam.translation).dot(forward);
                 let placement = Transform {
-                    translation: cam.translation + (center - cam.translation) * pull,
+                    translation: center,
                     rotation: cam.rotation,
                     scale: Vec3::new(
-                        extent.width_em * em * popup.style.stretch(),
-                        extent.height_em * em,
+                        extent.width_em * em * popup.style.stretch() * size,
+                        extent.height_em * em * size,
                         1.0,
                     ),
                 };

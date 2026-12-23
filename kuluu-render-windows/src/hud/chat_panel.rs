@@ -572,6 +572,32 @@ pub struct ChatRowBody;
 #[derive(Component, Clone)]
 pub struct ChatRowSpan;
 
+/// Gives each rank icon marker its own segment, so it is drawn as an icon.
+fn split_rank_icons(segments: Vec<(String, Color)>) -> Vec<(String, Color)> {
+    use ffxi_proto::assist_channel::RankIcon;
+    segments
+        .into_iter()
+        .flat_map(|(text, color)| {
+            if !text.chars().any(|ch| RankIcon::from_marker(ch).is_some()) {
+                return vec![(text, color)];
+            }
+            let mut out = Vec::new();
+            let mut rest = text.as_str();
+            while let Some((at, ch)) = rest
+                .char_indices()
+                .find(|&(_, ch)| RankIcon::from_marker(ch).is_some())
+            {
+                let end = at + ch.len_utf8();
+                out.extend([&rest[..at], &rest[at..end]].map(|part| (part.to_string(), color)));
+                rest = &rest[end..];
+            }
+            out.push((rest.to_string(), color));
+            out.retain(|(part, _)| !part.is_empty());
+            out
+        })
+        .collect()
+}
+
 // untracked note 2026-09-14-chat-windows.md Observed
 const AUTOTRANSLATE_OPEN_COLOR: Color = Color::srgb(0.35, 0.90, 0.35);
 const AUTOTRANSLATE_CLOSE_COLOR: Color = Color::srgb(1.00, 0.35, 0.35);
@@ -1631,7 +1657,7 @@ fn drawable_segments(text: &str, base: Color) -> Vec<(String, Color)> {
     kuluu_render_ui::ui_font::drawable_runs(text)
         .into_iter()
         .flat_map(|run| match run {
-            TextRun::Text(text) => segment_chat_line(&text, base),
+            TextRun::Text(text) => split_rank_icons(segment_chat_line(&text, base)),
             TextRun::Element(icon) => vec![(icon.cell(), theme::element_icon(icon))],
         })
         .collect()
@@ -4051,6 +4077,19 @@ mod tests {
             format_chat_line(ChatChannel::Shout, "Daisy", "hi"),
             "Daisy : hi"
         );
+    }
+
+    #[test]
+    fn a_rank_icon_in_a_sender_is_its_own_segment() {
+        let icon = ffxi_proto::assist_channel::RankIcon::new(1, 1);
+        let line = ChatLine {
+            channel: ChatChannel::AssistJ,
+            sender: format!("[GM]{}Daisy", icon.marker()),
+            text: "hi".into(),
+            ..Default::default()
+        };
+        let parts: Vec<String> = segment_line(&line).into_iter().map(|(t, _)| t).collect();
+        assert_eq!(parts, ["[GM]", &icon.marker().to_string(), "Daisy(J) : hi"]);
     }
 
     #[test]

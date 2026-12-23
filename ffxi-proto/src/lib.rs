@@ -1,3 +1,4 @@
+pub mod assist_channel;
 pub mod automaton;
 pub mod autotranslate;
 pub mod blacklist;

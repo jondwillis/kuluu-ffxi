@@ -516,6 +516,12 @@ pub struct JobInfoState {
     /// Mastery rank shown on the Profile page; zero when not sent.
     #[serde(default)]
     pub mastery_rank: u8,
+    /// Above 0 when a non-mentor may rate Assist lines; zero when not sent.
+    #[serde(default)]
+    pub can_thumbs_up_mentor: u8,
+    /// The mentor rank behind the Assist rank icon; zero when not sent.
+    #[serde(default)]
+    pub mentor_rank: u8,
 }
 
 impl From<ffxi_proto::decode::JobInfo> for JobInfoState {
@@ -528,6 +534,8 @@ impl From<ffxi_proto::decode::JobInfo> for JobInfoState {
             job_levels: j.job_levels,
             equip_lock_slots: j.equip_lock_slots,
             mastery_rank: j.mastery_rank,
+            can_thumbs_up_mentor: j.can_thumbs_up_mentor,
+            mentor_rank: j.mentor_rank,
         }
     }
 }
@@ -546,6 +554,9 @@ pub struct SessionState {
     /// update range and clears on the despawn form, a zone change or logout.
     #[serde(default)]
     pub own_pet: Option<kuluu_snapshot::PetState>,
+    /// The player's Conflict match values, cleared by a zone change.
+    #[serde(default)]
+    pub self_conflict: kuluu_snapshot::SelfConflict,
     /// The character's own search comment lines, as last set or sent.
     #[serde(default)]
     pub own_search_comment: [String; 3],
@@ -2489,6 +2500,7 @@ impl SessionState {
             || self.shop.is_some()
             || self.self_pet_targid.is_some()
             || self.own_pet.is_some()
+            || self.self_conflict != Default::default()
             || !self.entity_masters.is_empty()
             || !self.geo_indi.is_empty()
             || trade.partner.is_some()
@@ -2508,6 +2520,7 @@ impl SessionState {
         self.shop = None;
         self.self_pet_targid = None;
         self.own_pet = None;
+        self.self_conflict = Default::default();
         self.entity_masters.clear();
         self.geo_indi.clear();
         // A trade cannot survive a zone change; the counters stay so
@@ -2788,6 +2801,7 @@ impl SessionState {
             | AgentEvent::SelfJobSupplementReceived { .. }
             | AgentEvent::SelfCliStatusMainJobReceived { .. }
             | AgentEvent::SelfServerStatus { .. }
+            | AgentEvent::SelfConflictUpdated { .. }
             | AgentEvent::CsMountArmed { .. }
             | AgentEvent::SelfCastStarted { .. }
             | AgentEvent::SelfCastProgress { .. }
@@ -3383,6 +3397,9 @@ pub enum AgentEvent {
         outcome: Option<ffxi_proto::melee::ResultOutcome>,
         /// Complete received first-result value, independent from animation and outcome.
         first_value: Option<u32>,
+        /// First result's resolution bits, for every category.
+        #[serde(default)]
+        first_resolution: Option<u8>,
     },
 
     /// The self player began casting a spell (optimistic, on send). Drives the
@@ -3582,9 +3599,11 @@ pub enum AgentEvent {
     },
 
     /// A received party line's call token; see
-    /// [`kuluu_snapshot::party_call_variant`].
+    /// [`kuluu_snapshot::party_call_token`].
     PartyCallCue {
         variant: u8,
+        kind: kuluu_snapshot::PartyCallKind,
+        sender: String,
     },
 
     Reconnected {
@@ -4098,6 +4117,13 @@ pub enum AgentEvent {
     /// this zone. The list replaces the previous one.
     PartyStatusEffectsUpdated {
         members: Vec<kuluu_snapshot::PartyStatusEffects>,
+    },
+    /// One of the player's Conflict match values: the Petra count of s2c 0x0E6
+    /// mode 2 or the Gate Breach bit of s2c 0x037.
+    SelfConflictUpdated {
+        petra_count: Option<i32>,
+        board: Option<kuluu_snapshot::ConflictBoard>,
+        gate_breach: Option<bool>,
     },
 }
 
@@ -5041,6 +5067,12 @@ pub enum AgentCommand {
         op: ffxi_proto::blacklist::BlacklistOp,
         name: String,
         account_id: u32,
+    },
+
+    /// The Assist channel moderation request c2s 0x0B7 about `name`.
+    AssistModeration {
+        action: ffxi_proto::assist_channel::AssistModeration,
+        name: String,
     },
 
     /// A list view that sends no query, such as the Mute List and Recruit

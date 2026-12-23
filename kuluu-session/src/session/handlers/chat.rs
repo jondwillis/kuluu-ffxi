@@ -149,8 +149,12 @@ pub(super) fn handle(
                     });
                 }
                 if line.channel == ChatChannel::Party {
-                    if let Some(variant) = kuluu_snapshot::party_call_variant(&line.text) {
-                        let _ = event_tx.send(AgentEvent::PartyCallCue { variant });
+                    if let Some((variant, kind)) = kuluu_snapshot::party_call_token(&line.text) {
+                        let _ = event_tx.send(AgentEvent::PartyCallCue {
+                            variant,
+                            kind,
+                            sender: line.sender.clone(),
+                        });
                     }
                 }
                 if line.channel == ChatChannel::Tell {

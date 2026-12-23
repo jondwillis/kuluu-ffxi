@@ -608,22 +608,20 @@
   {
    "family": "chat",
    "scenario": "Conflict: <petra> chat token with PetraCount 3 in a Ballista zone (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.13",
-   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S4 (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "evidence": "artifacts/implement-b978-w38/tokens/chat-lines.json; docs/trial-goldens/conflict-chat-tokens-f6s0-27-2-13.json (paired 2026-12-22, synthetic provider (not LSB-produced behaviour), local server, reference baseline profile, Kuluu build 72ef5535d)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference /echo prints 3; Kuluu prints the literal <petra>. Missing token expansion is a feature gap."
+   "reason": "Both clients print 3 under allegiance 3 after the petra3 injection."
   },
   {
    "family": "chat",
    "scenario": "Conflict: <gatebreach> chat token OFF state in a Ballista zone (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.13",
-   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S5 (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "evidence": "artifacts/implement-b978-w38/tokens/chat-lines.json; docs/trial-goldens/conflict-chat-tokens-f6s0-27-2-13.json (paired 2026-12-22, synthetic provider (not LSB-produced behaviour), local server, reference baseline profile, Kuluu build 72ef5535d)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints OFF; Kuluu prints the literal <gatebreach>. ON state still unobserved (kuluu-next-f6s0.27.2.20)."
+   "reason": "Both clients print OFF under allegiance 3 before any Gate Breach packet."
   },
   {
    "family": "chat",
@@ -864,22 +862,20 @@
   {
    "family": "chat",
    "scenario": "Conflict: <gatebreach> chat token ON and OFF after a self 0x037 with Gate Breach (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.13",
-   "evidence": "docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "evidence": "artifacts/implement-b978-w38/tokens/chat-lines.json; docs/trial-goldens/conflict-chat-tokens-f6s0-27-2-13.json (paired 2026-12-22, synthetic provider (not LSB-produced behaviour), local server, reference baseline profile, Kuluu build 72ef5535d)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints OFF, ON, OFF following byte 0x2E bit 0 of the injected 0x037; Kuluu prints the literal token."
+   "reason": "Both clients print OFF, ON, OFF, ON following byte 0x2E bit 0 of the injected 0x037."
   },
   {
    "family": "chat",
    "scenario": "Conflict: <gatebreach> token suppressed under allegiance 5 (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.13",
-   "evidence": "docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "evidence": "artifacts/implement-b978-w38/tokens/chat-lines.json; docs/trial-goldens/conflict-chat-tokens-f6s0-27-2-13.json (paired 2026-12-22, synthetic provider (not LSB-produced behaviour), local server, reference baseline profile, Kuluu build 72ef5535d)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference leaves the literal token under allegiance 5 although the bit is set; Kuluu leaves it for every state."
+   "reason": "Both clients leave <gatebreach> literal under allegiance 5 although the bit was injected."
   },
   {
    "family": "chat",
@@ -920,51 +916,46 @@
   {
    "family": "chat",
    "scenario": "Assist line menu (full-screen log, Enter on a line): Warn Player, Thumbs Up and Mute Player enable only for a mentor with the flag on and, for Warn and Thumbs Up, a line that carries a rank icon",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.68",
-   "evidence": "docs/assist-mute-paired-observations-20261204.json (survey-0a90-w29; ref 4cb22de baseline, game 30261102_0; local LSB slot 2; synthetic provider for 0x01B, Assist line and 0x009 notices)",
-   "reason_class": "needs-fix",
-   "reason": "Reference rank-6 0x01B opens Mute Player on an Assist J line for a non-mentor at GM level 2 (dimmed before, enabled after; Warn stays dimmed). Kuluu has no Assist line menu, and prints the injected line without the (J) tag and rank icon.",
+   "evidence": "artifacts/implement-b978-w38/assist-menu/gates-mentor-off-and-unranked.png; artifacts/implement-b978-w38/assist-menu/kuluu-menu-questions-replies.png; docs/assist-mute-paired-observations-20261204.json (survey-0a90-w29; ref 4cb22de baseline, game 30261102_0; local LSB slot 2; synthetic provider for 0x01B, Assist line and 0x009 notices)",
+   "reason": "Paired live 2026-12-22 (implement-b978-w38, Kuluu e06d3c2c0, ref 4cb22de game 30261102_0, local LSB slot 2, svref1111/svnat1111, Bastok Markets, real server packets). Rows enable identically: mentor on and ranked opens Warn, Thumbs Up, Mute; mentor off and ranked opens only Thumbs Up; mentor on and unranked opens only Mute.",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Assist line menu Warn Player: confirm 'Issue a warning?' then issuer sees 'You have given a warning to <name>'s message.' and the sender sees 'Someone has issued you a warning for your message.'",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.68",
-   "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
-   "reason_class": "needs-fix",
-   "reason": "Reference observed on xi-trial (modes 121); Kuluu has no Warn item and sends no c2s 0x0B7.",
+   "evidence": "artifacts/implement-b978-w38/assist-menu/gates-mentor-off-and-unranked.png; artifacts/implement-b978-w38/assist-menu/kuluu-menu-questions-replies.png; docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
+   "reason": "Paired live 2026-12-22 (implement-b978-w38, Kuluu e06d3c2c0, ref 4cb22de game 30261102_0, local LSB slot 2, svref1111/svnat1111, Bastok Markets, real server packets). Same question; the issuer (Kuluu) and the sender (reference) see the two lines the scenario names.",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Assist line menu Thumbs Up: confirm 'Give a thumbs up?' then issuer sees 'You have given a thumbs up to <name>'s message.' and the sender sees 'You have received a thumbs up for your message.'",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.68",
-   "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
-   "reason_class": "needs-fix",
-   "reason": "Reference observed on xi-trial (modes 121); Kuluu has no Thumbs Up item.",
+   "evidence": "artifacts/implement-b978-w38/assist-menu/gates-mentor-off-and-unranked.png; artifacts/implement-b978-w38/assist-menu/kuluu-menu-questions-replies.png; docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
+   "reason": "Paired live 2026-12-22 (implement-b978-w38, Kuluu e06d3c2c0, ref 4cb22de game 30261102_0, local LSB slot 2, svref1111/svnat1111, Bastok Markets, real server packets). Same question; the issuer (Kuluu) and the sender (reference) see the two lines the scenario names.",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Assist line menu repeat Warn or Thumbs Up the same day prints 'You have reached the maximum number of warnings/thumbs up that can be issued.' (mode 123)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.68",
-   "evidence": "docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
-   "reason_class": "needs-fix",
-   "reason": "Reference observed on xi-trial after one warning and one thumbs up; Kuluu has no menu to trigger it.",
+   "evidence": "artifacts/implement-b978-w38/assist-menu/gates-mentor-off-and-unranked.png; artifacts/implement-b978-w38/assist-menu/kuluu-menu-questions-replies.png; docs/assist-moderation-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, xi-trial, chars Lobbyrone/Lobbykone, Bastok Markets, 2026-12-02; artifacts/survey-19ec-as1/",
+   "reason": "Paired live 2026-12-22 (implement-b978-w38, Kuluu e06d3c2c0, ref 4cb22de game 30261102_0, local LSB slot 2, svref1111/svnat1111, Bastok Markets, real server packets). A repeat Warn and a repeat Thumbs Up print the maximum-number lines (mode 123), as the recorded reference does.",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Assist line menu Mute Player: confirm 'Add to the Mute list?' reaches the server",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.68",
-   "evidence": "docs/assist-mute-paired-observations-20261204.json (survey-0a90-w29; ref 4cb22de baseline, game 30261102_0; local LSB slot 2; synthetic provider for 0x01B, Assist line and 0x009 notices)",
-   "reason_class": "needs-fix",
-   "reason": "Reference confirm sends c2s 0x0B7 kind 0x26 name Mutetarget and LSB answers mode 123 'An error has occurred.' (rank stub). Kuluu has no Mute item and sends nothing.",
+   "evidence": "artifacts/implement-b978-w38/assist-menu/gates-mentor-off-and-unranked.png; artifacts/implement-b978-w38/assist-menu/kuluu-menu-questions-replies.png; docs/assist-mute-paired-observations-20261204.json (survey-0a90-w29; ref 4cb22de baseline, game 30261102_0; local LSB slot 2; synthetic provider for 0x01B, Assist line and 0x009 notices)",
+   "reason": "Paired live 2026-12-22 (implement-b978-w38, Kuluu e06d3c2c0, ref 4cb22de game 30261102_0, local LSB slot 2, svref1111/svnat1111, Bastok Markets, real server packets). Same question with the cursor on No; Yes is answered with 'An error has occurred.' (mode 123) on both. The c2s 0x0B7 bytes are pinned by a unit test to the observed reference bytes.",
    "identity": "november"
   },
   {
@@ -987,12 +978,11 @@
   {
    "family": "chat",
    "scenario": "Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.13",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json ballista-scout-petra (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "evidence": "artifacts/implement-b978-w38/tokens/chat-lines.json; docs/trial-goldens/conflict-chat-tokens-f6s0-27-2-13.json (paired 2026-12-22, synthetic provider (not LSB-produced behaviour), local server, reference baseline profile, Kuluu build 72ef5535d)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference /echo prints 0 for PetraCount 0 and leaves <petra> unexpanded under allegiance 0. Kuluu prints the literal token in every state."
+   "reason": "Both clients print 0 for PetraCount 0 and leave both tokens literal under allegiance 0 and 1."
   },
   {
    "family": "chat",
@@ -1022,16 +1012,6 @@
    "reason_class": "needs-fix",
    "reason": "Reference prints one wrapped mode 121 line ending 'Northern San d'Oria, Bastok Mines, and Windurst Walls.' Kuluu draws the text twice and the area list as '÷, ÷, and ÷.' (names unresolved).",
    "identity": "november"
-  },
-  {
-   "family": "chat",
-   "scenario": "Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, still ON after off, OFF under team 5 (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.27.2.13",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); reference chat_log in docs/lock-bundle-ak76-paired-observations-20261203-w54.json; artifacts/ak76-w54/kul-events.jsonl",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints OFF at baseline, ON after on-team3, still ON after off-team3 and OFF after on-team5 (suppression). Kuluu printed no line for /echo <gatebreach> in any state (no chat_line event)."
   },
   {
    "family": "chat",
@@ -1413,6 +1393,24 @@
    "status": "matched",
    "bead": "kuluu-next-mdjf",
    "evidence": "docs/text-coding-paired-observations-20261222.json; Kuluu target/debug/kuluu sha256 4b84c29ece54f59c (implement-1462-w44), pin 4cb22de1, game 30261102_0, baseline, xi-trial; artifacts/implement-1462-w44/ macro_ref.png, macro_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, OFF after off, literal under team 5 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.13",
+   "evidence": "artifacts/implement-b978-w38/tokens/chat-lines.json; docs/trial-goldens/conflict-chat-tokens-f6s0-27-2-13.json (paired 2026-12-22, synthetic provider (not LSB-produced behaviour), local server, reference baseline profile, Kuluu build 72ef5535d)",
+   "identity": "november",
+   "reason": "Same recipe on both clients: OFF, ON, OFF, ON, literal under team 5. The earlier \"still ON after off-team3\" and \"OFF under team 5\" reading did not recur here or in the lock1 run; it matches an echo typed before the packet arrived."
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist lines carry the mentor rank icon on the sender echo and received lines, only with a mentor rank",
+   "status": "matched",
+   "reason": "Paired live 2026-12-22 (implement-b978-w38, Kuluu e06d3c2c0, ref 4cb22de game 30261102_0, local LSB slot 2, svref1111/svnat1111, Bastok Markets, real server packets). Echo and received lines carry the icon on both clients (Kuluu draws an owned pennant); a send with the mentor flag off carries none on either.",
+   "bead": "kuluu-next-1yjl.67",
+   "evidence": "artifacts/implement-b978-w38/assist-menu/gates-mentor-off-and-unranked.png; artifacts/implement-b978-w38/assist-menu/kuluu-menu-questions-replies.png",
    "identity": "november"
   }
  ]

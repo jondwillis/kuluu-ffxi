@@ -30,6 +30,7 @@ Source:
 - Build with `python3 scripts/cargo.py ...` and keep the feature flags. Never run cargo directly.
 - Format only your own files with `python3 scripts/rust_format.py --fix`. Never run cargo fmt.
 - While you edit, use `cargo.py check -p <crate>`. Run one filtered `cargo.py test -p <crate> --lib <filter>` before you commit.
+  Filter by the module you changed, not by your new test names. An older test in the same module can fail.
   Use `--test <file>` for an integration test. Without `--lib`, Cargo builds every integration test binary of the crate first.
   Run it again only after a change to tested code. The coordinator tests the changed crates once per merged batch.
 - Before you commit, run `cargo.py clippy -p <crate> --all-targets -- -D warnings -A clippy::disallowed_methods` for each crate you changed.
@@ -37,6 +38,7 @@ Source:
 - Run `python3 scripts/ci_gate.py --for-diff`. Run its wasm and protocol commands. Your crate Clippy above stands in for its workspace Clippy line.
   It adds the wasm viewer build when a crate in that build's dependency closure changed.
   A change to `kuluu-snapshot` layout bumps `PROTOCOL_VERSION`; the coordinator renumbers when two branches bump it.
+  After such a change, run `cargo.py test -p kuluu-snapshot -p kuluu-session --lib` without a filter. A filter skips the field, byte, and legacy-message pins.
 - Run `python3 scripts/check-source-shape.py` before you commit. Follow `docs/comment-policy.md` for comments.
 
 Waits:

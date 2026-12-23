@@ -380,7 +380,7 @@
   {
    "family": "lobby",
    "scenario": "Create Character: name stage with random-name callout and scrolling help",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-7m8.27.1",
    "evidence": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json | artifacts/implement-b978-w39/name-stage/",
    "reason_class": "needs-fix",

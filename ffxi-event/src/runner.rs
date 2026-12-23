@@ -1055,7 +1055,9 @@ mod tests {
     }
 
     use super::*;
-    use crate::dialog_text::{resolve_choice_brackets, resolve_gender_brackets, ColorRun};
+    use crate::dialog_text::{
+        clean_log_line, resolve_choice_brackets, resolve_gender_brackets, ColorRun,
+    };
     use crate::test_support::ZONE_WINDURST_WOODS;
     use ffxi_dat::dmsg::CHOICE_MARKER_PREFIX;
     use ffxi_dat::event_dat::{EventDat, ZONE_PLAYER_ACTOR};
@@ -1613,6 +1615,10 @@ mod tests {
 
     #[test]
     fn clean_display_strips_formatting_but_keeps_substitutions() {
+        assert_eq!(
+            clean_log_line("\n  Flamme{Auto:1} lit. \n", &[]),
+            "  Flamme lit."
+        );
         assert_eq!(clean_display("Nothing.{Auto:49}", &[]), "Nothing.");
         assert_eq!(clean_display("a{Auto:1}b{Auto:2}c", &[]), "abc");
         // {SetColor:N} is a text-color code, not visible text.

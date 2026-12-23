@@ -37,5 +37,158 @@
     "No live capture of a flag-set record. Kuluu turns the point by the camera and applies no attach rotation at draw.",
     "Batched generators (the 0x56 path) with a point list."
   ],
-  "kuluu_before": "Kuluu parsed both opcodes and never read them, so every element spawned at the generator centre."
+  "kuluu_before": "Kuluu parsed both opcodes and never read them, so every element spawned at the generator centre.",
+  "child_frames": {
+    "question": "In which frame does the reference place an element whose position came from a flag-clear point list?",
+    "answer": "In the frame of the generator that owns the element, as for every other element. The four paired effects differed because their generators are 0x53 or 0x6A children. Such a child has no attach frame of its own; it takes its frame from one parent element, and Kuluu gave it the parent generator's attach frame.",
+    "rules": [
+      "World point = frame x (position scale x local position). A point-list position gets no other treatment.",
+      "0x53 child (refreshed by sec3 0x33): frame rotation = the parent element's Euler rotation, then the rotation of the parent's own frame. It turns with the caster and spins with the parent.",
+      "0x6A child (refreshed by sec3 0x46): frame rotation = the parent element's Euler rotation, then the inverse view rotation. The points stay in the screen plane for any caster heading.",
+      "Both: origin = the parent element's world point; position scale = parent generator position scale x parent element scale on all three axes. The refresh runs once per parent update.",
+      "The refresh always uses the default Euler order, also for a parent with setup bit 0x200.",
+      "The quad is separate: a screen billboard child stays screen-facing and takes no rotation from the frame.",
+      "A child that also carries 0x45 adds the parent's local position to its own base and spread, in the frame above (docs/particle-child-parent-copy-track-seed-contracts-20261220.md, 0x45 in detail).",
+      "A live child element is drawn with the frame of the previous 30 Hz tick (screen_billboard_roll.child_frame_lag)."
+    ],
+    "provenance": [
+      "creation VA 0x1004EE4A",
+      "refresh VA 0x1004B604",
+      "frame pick VA 0x100473F0",
+      "world point VA 0x10044C40",
+      "view position VA 0x10044F10"
+    ],
+    "method": "reference_particle_census.py --elements now reports drawn_world and world_axes (view position and draw matrix taken back through the camera view), frame_axes, frame_origin and position_scale.",
+    "hypotheses": {
+      "caster yaw only": "rejected: Shell offsets have a camera component and Blaze frames spin.",
+      "world axes (no turn)": "rejected: Clarion Call and Blaze Spikes turn with the caster.",
+      "camera for every point list": "rejected: true for 0x6A only."
+    },
+    "reference_readings": {
+      "Shell III mah2 (0x6A of mah3), heading 0, parent age 8": {
+        "position_scale": [
+          0.283,
+          0.283,
+          1.0
+        ],
+        "frame_axes": [
+          [
+            -0.429,
+            0.779,
+            0.458
+          ],
+          [
+            -0.221,
+            0.401,
+            -0.889
+          ],
+          [
+            -0.876,
+            -0.483,
+            0.0
+          ]
+        ]
+      },
+      "Shell III tam1 (0x6A of tam2), heading 90, parent age 14": {
+        "position_scale": [
+          0.485,
+          0.485,
+          1.0
+        ],
+        "frame_axes": [
+          [
+            0.153,
+            0.865,
+            0.477
+          ],
+          [
+            -0.988,
+            0.134,
+            0.074
+          ],
+          [
+            0.0,
+            -0.483,
+            0.876
+          ]
+        ]
+      },
+      "Blaze Spikes g001 (0x53 of g007), heading 90, parent age 18": {
+        "position_scale": [
+          0.86,
+          0.86,
+          2.0
+        ],
+        "frame_axes": [
+          [
+            -0.961,
+            0.0,
+            0.276
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -0.276,
+            0.0,
+            -0.961
+          ]
+        ]
+      },
+      "Clarion Call ahm0 (0x53 of ahy0), heading 90": {
+        "position_scale": [
+          2.219,
+          1.0,
+          2.219
+        ],
+        "frame_axes": [
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "note": "Scale 2.219 is why the reference orbs spread about twice as wide."
+      }
+    },
+    "open": [
+      "The first emission of a 0x6A child happens before the first refresh and uses camera matrix +0xC10 with the parent frame; Kuluu uses the refresh rule for it."
+    ],
+    "paired_after": {
+      "date": "2026-12-22",
+      "evidence": "artifacts/implement-b978-w36/children/",
+      "Shell III mah2 (0x6A of mah3)": "4 children, parent ages 4 to 74: largest difference 0.022 yalm at equal parent age, 0.000 at rest",
+      "Blaze Spikes g001 (0x53 of g007, birth frame)": "53 bursts of 3, parent ages 0 to 54: largest difference 0.012 yalm",
+      "casting hand gn23 (0x44 + 0x45 of gn21)": "elements stay at their birth x and z in both clients and only fall"
+    }
+  },
+  "rotation_track": {
+    "rule": "Rotation tracks (sec2 0x24-0x26 with sec3 0x12-0x14) hold half turns: angle = pi x fmod(sample, 2), brought into [-pi, pi]. The element's spawn angle divided by pi replaces key 0.",
+    "provenance": [
+      "seed store VA 0x10052B70",
+      "sampler VA 0x1003DE80"
+    ],
+    "reading": "Shell III mah3, spawn roll -2.461, track m3rz: roll -2.04 at age 8, -1.026 at age 26, -0.20 at age 46 of 140. Kuluu read the keys as radians without the seed and drew -0.34 at age 25."
+  },
+  "screen_billboard_roll": {
+    "bead": "kuluu-next-dwfc.4.41",
+    "rule": "A screen billboard's drawn axes are its Euler rotation, then a half turn about view X, then the inverse view. A positive DAT roll is clockwise on screen. The same holds for an element an actor's auto-run start began.",
+    "provenance": [
+      "draw matrix VA 0x10045D40"
+    ],
+    "readings": "Shell III mah3, both spawn rolls equal, angle of the drawn X axis from screen right: reference 135.1 at age 2, 85.5 at 18, 58.9 at 26, 6.9 at 48, 0 from 54; Kuluu 134.6 at 2.2, 84.6 at 18.3, 57.5 at 26.5, 10.1 at 46.5, 0 from 54.5. Home point tam0 (actor auto-run), same camera: X (0, 0, -1), Y (-0.35, 0.94, 0) in both clients.",
+    "child_frame_lag": "Shell III mah2 (0x6A of mah3), offsets taken in each client's own view: Kuluu at parent age N - 2 equals the reference at parent age N within 0.013 yalm; at equal parent age the largest difference is 0.096. At rest (age 54 on) both are 0.000. The reference places a child from the parent state of the previous 30 Hz tick. The earlier 0.14 also held a 0.15 rad camera yaw mismatch between the clients."
+  }
 }

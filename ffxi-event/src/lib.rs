@@ -39,8 +39,8 @@ pub use cue::{
     STATUS_EVENT_CHOCOBO, STATUS_EVENT_IDLE, STATUS_EVENT_MOUNT, TPC_PACKAGE_OUT_OF_RANGE,
 };
 pub use dialog_text::{
-    clean_display, color_mark, name_slot, resolve_gender_brackets, resolve_slot_choice_brackets,
-    split_color_runs, ColorRun, NAME_SLOT_PARAMS,
+    clean_display, clean_log_line, color_mark, name_slot, resolve_gender_brackets,
+    resolve_slot_choice_brackets, split_color_runs, ColorRun, NAME_SLOT_PARAMS,
 };
 pub use ffxi_vocab::casting_time_readout::CastingTimeReadout;
 pub use runner::{DialogFrame, DialogRunner, DialogStep, FrameSegment, EVENT_CANCELLED_END_PARA};

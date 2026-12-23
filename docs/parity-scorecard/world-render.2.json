@@ -2,25 +2,6 @@
  "rows": [
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7.131",
-   "identity": "november",
-   "scenario": "Monster family dumm (model 523) (group 184): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json | artifacts/implement-1462/shadow19/523_near_ref.png and 523_near_kuluu.png (Kuluu 2f89edce1) | docs/synmob-retrial-implement-b978-w22-20261222.json",
-   "reason": "The ground shadow, the last open difference, now matches at idle: the shadow is mostly hidden by the body in both. Melee, motion and effects were not rerun; they rest on the earlier paired records cited, whose frames are on the laptop host."
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family dumm (model 523) (group 184): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Neither client draws a nameplate for this object model at any capture, alive or dead, so none lingers; the object (Kuluu) and the arrow speck (reference) are gone by death6 in both.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family san (model 763) (group 217): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
@@ -10681,14 +10662,10 @@
   {
    "family": "world-render",
    "scenario": "Combat popup over the local player: drawn in front of the player's own head (chase camera)",
-   "needs": [
-    "kuluu-next-w7r7.2"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Self-target popups sit at the same screen height in both clients, just under the name. The reference draws them over the player's head and body. Kuluu depth-tests them behind the player's own head: Miss! is half covered and a one-glyph 0 is fully hidden; damage 24 is partly covered.",
+   "status": "matched",
+   "reason": "Both clients draw the popup over the player's own head (Blood Saber drain number). With a monster behind the player, a popup 0.8 yalm past the player draws over the torso and one 1.3 yalms past is mostly hidden by the head, in both. The 0 and Miss! glyphs were not recaptured; the rule is a depth test and does not depend on the text.",
    "bead": "kuluu-next-w7r7",
-   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/velkk_death_spin_ref.jpg, artifacts/implement-b978-w40/frames/velkk_popup_behind_head_kuluu.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
+   "evidence": "artifacts/implement-b978-w39/popups/saber_ref.jpg, saber_kuluu_fixed.jpg, occl_behind0.8_ref.jpg, occl_behind0.8_kuluu_fixed.jpg, occl_behind1.3_ref.jpg, occl_behind1.3_kuluu_fixed.jpg; Kuluu cb2cc78e8, reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing; paired 2026-12-22 (implement-b978-w39)",
    "identity": "november"
   },
   {
@@ -10699,6 +10676,16 @@
    "reason": "Kuluu draws the flare inside a hard-edged dark square; the reference draws a round flare with a ring halo.",
    "bead": "kuluu-next-f6s0.20.41",
    "evidence": "Paired on local LSB slot 3, Kuluu 20c10a67e (implement-b978-w40), pinned November reference, game 30261102_0; artifacts/implement-b978-w40/q/zitah_portal_quad_pair.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Stone (BLM 99) on a monster: ground puff after the hit",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps a white puff on the ground under the target for over 1 s; Kuluu shows only faint arcs. exp0 and exp1 agree in age, scale, colour, alpha and position, so the difference starts after element state. The tumbling rocks (sto0) agree.",
+   "bead": "kuluu-next-dwfc.18",
+   "evidence": "artifacts/implement-b978-w36/stone/stone2.jpg, meas_stone.json | Kuluu 990877cc9, 2026-12-22 implement-b978-w36, local server slot 0, West Ronfaure, pin 4cb22de baseline, game 30261102_0.",
    "identity": "november"
   }
  ]

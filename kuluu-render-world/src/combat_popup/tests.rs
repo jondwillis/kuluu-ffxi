@@ -661,6 +661,23 @@ fn the_pull_never_crosses_the_eye_or_pushes_a_popup_away() {
 }
 
 #[test]
+fn a_popup_leads_the_world_by_the_depth_lead_without_moving_on_screen() {
+    let eye = Vec3::new(1.0, 3.0, 4.0);
+    let forward = Vec3::new(0.0, -0.3, -1.0).normalize();
+    let center = Vec3::new(-2.0, 1.2, -6.0);
+    let (led, size) = lead_toward_eye(eye, forward, center);
+    let depth = (center - eye).dot(forward);
+    assert!(((led - eye).dot(forward) - (depth - POPUP_DEPTH_LEAD)).abs() < 1e-4);
+    assert!((led - eye)
+        .normalize()
+        .abs_diff_eq((center - eye).normalize(), 1e-5));
+    assert!((size - (depth - POPUP_DEPTH_LEAD) / depth).abs() < 1e-6);
+    // Near the eye it stops at half the depth.
+    let near = eye + forward;
+    assert_eq!(lead_toward_eye(eye, forward, near).1, 0.5);
+}
+
+#[test]
 fn popup_push_follows_the_measured_reference_offsets() {
     // Reference samples at 1280 px: (lateral yalms, depth, number centre minus name centre).
     // Kuluu's name centre sits 656 px per unit of lateral / depth from the view axis.

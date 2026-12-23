@@ -4,7 +4,7 @@
 mod party_call;
 mod tell_chime;
 
-pub use party_call::ChatCallAudioPlugin;
+pub use party_call::{CallTagPlugin, CallTagReceived, CallTagSet, ChatCallAudioPlugin};
 pub use tell_chime::TellChimePlugin;
 
 use bevy::prelude::*;

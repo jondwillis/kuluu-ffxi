@@ -119,6 +119,26 @@ def run_fake_guest(filter_id, elements, routines):
     return json.loads(out.stdout)
 
 
+class ElementPlacementTests(unittest.TestCase):
+    def test_view_position_and_draw_matrix_return_to_the_world(self):
+        # A camera at (10, 20, 30) with its axes a quarter turn about Y; row vectors.
+        view = [0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, -30, -20, 10, 1]
+        element = pc._row_transform([12, 21, 33], view, 1.0)
+        draw = [0, 0, -2, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1]
+        frame = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 5, 6, 7, 1]
+        out = pc.element_placement(
+            {"view": element, "draw": draw, "frame": frame, "scale": [2, 1, 2]}, view)
+        self.assertEqual(out["drawn_world"], [12, 21, 33])
+        self.assertEqual(out["world_axes"], [[2, 0, 0], [0, 1, 0], [0, 0, 1]])
+        self.assertEqual(out["frame_origin"], [5, 6, 7])
+        self.assertEqual(out["position_scale"], [2, 1, 2])
+
+    def test_an_element_without_a_frame_reports_none(self):
+        out = pc.element_placement(None, None)
+        self.assertIsNone(out["drawn_world"])
+        self.assertIsNone(out["frame_axes"])
+
+
 class ParticleCensus(unittest.TestCase):
     def test_template_reads_only(self):
         code = pc.build_code(PIN, "wata")

@@ -171,6 +171,11 @@ pub(super) fn handle(
                             active: indi.active,
                         });
                     }
+                    let _ = event_tx.send(AgentEvent::SelfConflictUpdated {
+                        petra_count: None,
+                        board: None,
+                        gate_breach: Some(cs.gate_breach),
+                    });
                     // Self allegiance rides this packet, not 0x0D — the server
                     // skips its own char update (zone_entities.cpp), and the
                     // nameplate's belligerence colour keys off Flags2.BallistaFlg.

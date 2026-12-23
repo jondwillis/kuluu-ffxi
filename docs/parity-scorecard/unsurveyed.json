@@ -97,8 +97,8 @@
    "scenario": "Obtain lines for Judge's bow and arrows: log name and plural",
    "status": "matched",
    "bead": "kuluu-next-f6s0.55",
-   "evidence": "artifacts/implement-1462-w55/kuluu-judge-arrows.png, kuluu-judge-obtain.png; reference artifacts/parity-survey-20261111/ref-sh65/bow-a.png; Kuluu bae5dd50b --timing, shared xi-trial, Surveysevn, implement-1462-w55 2026-12-22",
-   "reason": "Both lines match the reference: 'Obtained: Judge's bow.' and 'You obtain 99 Judge's arrows!', item names in green.",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow; Kuluu recheck 2026-12-22 implement-b978-w40 (binary kuluu-main30, commit ac5c7a4f1, baseline profile, Shadenative, shared server): artifacts/implement-b978-w40/recheck31/obtain-judges.png, obtain-portal-chat.json (!additem 17326 99; messageSpecial ITEM_OBTAINED 17174)",
+   "reason": "Kuluu prints \"You obtain 99 Judge's arrows!\" and \"Obtained: Judge's bow.\" from the install log names.",
    "identity": "november"
   },
   {

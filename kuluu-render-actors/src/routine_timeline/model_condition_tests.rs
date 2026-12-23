@@ -498,6 +498,7 @@ fn an_action_result_switch_inlines_and_decides_from_the_result_fields() {
     let fields = ActionResultFields {
         info: Some(2),
         param: Some(12),
+        resolution: None,
     };
     let mut routine =
         ActiveScheduler::from_action_routine(&lookup, b"main", fields).expect("main flattens");
@@ -519,6 +520,7 @@ fn a_missing_result_field_keeps_its_switch_as_a_marker() {
     let fields = ActionResultFields {
         info: Some(2),
         param: None,
+        resolution: None,
     };
     let mut routine =
         ActiveScheduler::from_action_routine(&lookup, b"main", fields).expect("main flattens");
@@ -538,12 +540,62 @@ fn a_missing_result_field_keeps_its_switch_as_a_marker() {
     );
 }
 
+// ROM mob skill DATs' `dami`: the unidentified 0x33 counter block, then the resolution switch
+// that calls the hit burst `tgt0`.
+fn damage_switch_routines() -> Vec<Scheduler> {
+    vec![
+        RoutineBytes::new().named(0x03, b"dami").parse(b"main"),
+        RoutineBytes::new()
+            .record(0x69, 0, &[])
+            .if_equal(ACTION_FIELD_UNIDENTIFIED, 63)
+            .named(0x09, b"cnt0")
+            .close()
+            .else_open()
+            .if_equal(ACTION_FIELD_RESOLUTION, 0)
+            .named(0x03, b"tgt0")
+            .close()
+            .else_open()
+            .named(0x09, b"sway")
+            .close()
+            .close()
+            .close()
+            .parse(b"dami"),
+        RoutineBytes::new().named(0x02, b"pp00").parse(b"tgt0"),
+    ]
+}
+
+#[test]
+fn a_hit_result_runs_the_damage_switchs_burst_and_a_miss_runs_its_reaction() {
+    let schedulers = damage_switch_routines();
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    for (resolution, expected) in [
+        (0, (StageKind::Particle, *b"pp00")),
+        (1, (StageKind::SubRoutineOnTarget, *b"sway")),
+    ] {
+        let fields = ActionResultFields {
+            info: Some(0),
+            param: Some(30),
+            resolution: Some(resolution),
+        };
+        let mut routine =
+            ActiveScheduler::from_action_routine(&lookup, b"main", fields).expect("main flattens");
+        decide_with_reader(&mut routine);
+        assert!(!routine.branches.pending(), "every branch is decided");
+        assert_eq!(
+            admitted(&routine),
+            vec![expected],
+            "resolution {resolution}"
+        );
+    }
+}
+
 #[test]
 fn an_action_routine_reads_its_result_info_and_value() {
     let reader = ConditionReader {
         action_result: ActionResultFields {
             info: Some(5),
             param: Some(11),
+            resolution: None,
         },
         ..Default::default()
     };
@@ -573,6 +625,32 @@ fn installed_action_routines(file_id: u32) -> Option<Vec<Scheduler>> {
     Some(schedulers)
 }
 
+// DAT 50494, the Big Horn skill of the buta family: `dami` picks `tgt0`'s starburst on a hit.
+#[test]
+fn installed_big_horn_spawns_its_hit_burst_on_a_hit() {
+    let Some(schedulers) = installed_action_routines(50494) else {
+        return;
+    };
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    let mut routine = ActiveScheduler::from_action_routine(
+        &lookup,
+        b"main",
+        ActionResultFields {
+            info: Some(0),
+            param: Some(30),
+            resolution: Some(0),
+        },
+    )
+    .expect("main flattens");
+    decide_with_reader(&mut routine);
+    let particles = ids(&admitted(&routine), StageKind::Particle);
+    for generator in [
+        b"pp00", b"ht00", b"ut00", b"sl00", b"sl01", b"ch00", b"rn00",
+    ] {
+        assert!(particles.contains(generator), "{particles:?}");
+    }
+}
+
 // ROM/164/55.DAT Ninja Roll: `main` calls `pip0` (cards, chosen by result info 1..6), `sum0`
 // (numeral, aura and sound, chosen by result value 1..12) and `exe0` (bust and eleven extras).
 #[test]
@@ -587,6 +665,7 @@ fn installed_ninja_roll_spawns_the_card_and_roll_total_effects() {
         ActionResultFields {
             info: Some(3),
             param: Some(5),
+            resolution: None,
         },
     )
     .expect("main flattens");
