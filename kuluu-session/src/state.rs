@@ -659,6 +659,8 @@ pub struct SessionState {
     /// same item keeps its entry; a different item or an emptied slot drops it.
     #[serde(default)]
     pub item_augments: Vec<kuluu_snapshot::ItemAugments>,
+    /// The item help's extra lines, in container and slot order.
+    pub item_help_lines: Vec<kuluu_snapshot::ItemHelpLine>,
 
     /// Augment kind and sub-kind of container items with an augment header,
     /// in container and slot order. Follows the item like `item_augments`.
@@ -2085,6 +2087,9 @@ pub enum InventoryUpdate {
         /// Extdata bytes 0 and 1 (augment kind and sub-kind) for kinds 2 and 3.
         #[serde(default)]
         augment_header: Option<[u8; 2]>,
+        /// The item help's extra line, from a Chocobet ticket's exdata.
+        #[serde(default)]
+        help_line: Option<String>,
     },
 
     /// The extdata of a Maze Tabula from an authoritative ITEM_ATTR for this
@@ -3958,10 +3963,11 @@ pub enum AgentEvent {
         results: Vec<kuluu_snapshot::CombatPopupResult>,
     },
 
-    /// Self has cast a line: the server set FISHING_START with this hook delay (frames).
-    /// Decoded from 0x037 GP_SERV_SERVERSTATUS.
+    /// A 0x037 GP_SERV_SERVERSTATUS carried a fishing-start status with this hook delay
+    /// (seconds). Precedes the [`Self::SelfServerStatus`] of the same packet, so a reader
+    /// can tell a change into the status from a repeat.
     FishingCast {
-        hook_delay: u8,
+        hook_delay: u16,
     },
 
     /// A fish bit; the mini-game can begin. Decoded from 0x115 GP_SERV_COMMAND_FISH.

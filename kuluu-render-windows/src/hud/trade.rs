@@ -1717,14 +1717,14 @@ mod tests {
         assert_eq!(cancel.len(), 9);
         // Blend bytes `01 00 02 01` add over the frame; the drop shadow
         // (`01 00 01 01`) and the coin (blending off) do not.
-        assert!(cell[0].additive);
-        assert!(!cancel[0].additive && cancel[1..].iter().all(|q| q.additive));
+        assert!(cell[0].additive());
+        assert!(!cancel[0].additive() && cancel[1..].iter().all(|q| q.additive()));
         let gil = quads(NUMCTRL, GIL_ART);
         assert_eq!(gil.len(), 8);
-        assert!(gil.iter().all(|q| q.additive));
+        assert!(gil.iter().all(|q| q.additive()));
         let coin = quads(KEYTOPS, COIN_ART);
         assert_eq!(coin.len(), 1);
-        assert!(!coin[0].additive);
+        assert!(!coin[0].additive());
         // The eight pieces become one bar, so no rounding seam can open.
         let bar = kuluu_render_ui::ui_element_atlas::merge_flush_quads(gil, &mut images);
         assert_eq!(bar.len(), 1);

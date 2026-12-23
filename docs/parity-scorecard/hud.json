@@ -279,9 +279,9 @@
    "scenario": "UI quad kind 0x31 blend factors: blend-disabled, reverse-subtract and source-times-source-alpha quads (12 shipped enable,a,b,c combinations)",
    "status": "different",
    "bead": "kuluu-next-dwfc.9.1",
-   "evidence": "docs/ui-quad-zone-string-resolver-static-research-20261202.md",
+   "evidence": "docs/ui-quad-zone-string-resolver-static-research-20261202.md; Kuluu commit 9dd25bac1 unit tests over the installed UI DATs.",
    "reason_class": "needs-fix",
-   "reason": "Static whole-data comparison (138755 components, 1428 UI DATs) against reference handler 0x10120790: Kuluu atlas path splits only additive or alpha-over, wrong for 8 of 12 shipped combinations; catalogue_blend rejects 7. Flip bits 0..3 agree. Paired visual check pending: main menu gil coin, target panel body, Magic list icons, lobby windows.",
+   "reason": "Kuluu atlas and catalogue paths now decode all 12 shipped combinations. No paired visual comparison yet. The atlas reverse-subtract and replace quads are formed against the menu body colour, and the debug-print cases fall back to source-alpha over.",
    "identity": "november"
   },
   {

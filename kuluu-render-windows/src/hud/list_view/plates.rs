@@ -180,7 +180,7 @@ pub(super) fn load_plates(
     else {
         return;
     };
-    if quad.additive {
+    if quad.additive() {
         return;
     }
     for slot in &slots {

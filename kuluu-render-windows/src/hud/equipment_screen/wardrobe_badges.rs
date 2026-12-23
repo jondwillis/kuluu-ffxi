@@ -308,7 +308,7 @@ mod tests {
                 image: image.clone(),
                 rect: Rect::from_corners(Vec2::ZERO, Vec2::splat(16.0)),
                 color: Color::WHITE,
-                additive: false,
+                blend: ffxi_dat::ui_element::UiQuadBlend::SourceAlphaOver,
                 rotation: Rot2::radians(-std::f32::consts::FRAC_PI_2),
             };
             let number = UiElementQuad {

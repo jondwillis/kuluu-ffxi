@@ -10,7 +10,7 @@ use ffxi_dat::catalogue_icons::{
     OriginalCommandIconTable,
 };
 use ffxi_dat::command_text::CommandOrdinal;
-use ffxi_dat::ui_element::{find_texture, find_ui_element_group};
+use ffxi_dat::ui_element::{find_texture, find_ui_element_group, UiQuadBlend};
 use ffxi_dat::DatRoot;
 
 use crate::byte_space_ui::{ByteSpaceUiAlphaTest, ByteSpaceUiBlend};
@@ -539,27 +539,32 @@ pub enum CatalogueArtError {
     MissingCommand(CommandOrdinal),
 }
 
-/// The tuple is a serialized namespace, not an API blend-factor enum.
 /// Direct semantic draws lack authored metadata and cannot use this shape decoder.
+/// [`UiQuadBlend::Inherited`] draws source-alpha over, a fallback the reference
+/// result has not been observed for (lobby sheets only).
 pub fn catalogue_blend(
     material: Option<PreparedUiMaterial>,
 ) -> Result<ByteSpaceUiBlend, CatalogueArtError> {
     let material = material.ok_or(CatalogueArtError::MissingAuthoredMaterial)?;
-    let tuple = [
+    let blend = UiQuadBlend::decode(
+        material.alpha_blend_enabled,
+        material.source_blend_factor,
+        material.dest_blend_factor,
+        material.blend_operation,
+    )
+    .ok_or(CatalogueArtError::UnsupportedMaterial([
         u8::from(material.alpha_blend_enabled),
         material.source_blend_factor as u8,
         material.dest_blend_factor as u8,
         material.blend_operation as u8,
-    ];
-    match tuple {
-        [0, 0, 2, 1] => Ok(ByteSpaceUiBlend::Opaque),
-        [1, 0, 1, 1] => Ok(ByteSpaceUiBlend::SourceAlphaOver),
-        [1, 0, 2, 1] => Ok(ByteSpaceUiBlend::SourceAlphaAdditive),
-        [1, 2, 0, 1] | [1, 1, 0, 1] => Ok(ByteSpaceUiBlend::SourceAlphaReverseSubtract),
-        // docs/catalogue-icon-replace-material-observations.json
-        [1, 0, 2, 2] => Ok(ByteSpaceUiBlend::SourceAlphaReplace),
-        _ => Err(CatalogueArtError::UnsupportedMaterial(tuple)),
-    }
+    ]))?;
+    Ok(match blend {
+        UiQuadBlend::Opaque => ByteSpaceUiBlend::Opaque,
+        UiQuadBlend::SourceAlphaOver | UiQuadBlend::Inherited => ByteSpaceUiBlend::SourceAlphaOver,
+        UiQuadBlend::SourceAlphaAdditive => ByteSpaceUiBlend::SourceAlphaAdditive,
+        UiQuadBlend::SourceAlphaReverseSubtract => ByteSpaceUiBlend::SourceAlphaReverseSubtract,
+        UiQuadBlend::SourceAlphaReplace => ByteSpaceUiBlend::SourceAlphaReplace,
+    })
 }
 
 #[derive(Clone, Debug)]
@@ -1180,8 +1185,14 @@ fn prepare_complete(parts: Vec<PreparedUiQuad>, images: &Assets<Image>) -> Frame
         bounds.max = bounds.max.max(quad_bounds.max);
         let blend = catalogue_blend(prepared.material)?;
         // Replace would write zero-alpha texels as black; the reference keeps the background there.
-        let alpha_test = (blend == ByteSpaceUiBlend::SourceAlphaReplace)
-            .then_some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
+        // The UI pass draws with alpha test greater than zero
+        // (docs/combat-vitals-observations.json), which these two need to leave
+        // transparent texels alone.
+        let alpha_test = matches!(
+            blend,
+            ByteSpaceUiBlend::SourceAlphaReplace | ByteSpaceUiBlend::Opaque
+        )
+        .then_some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
         complete.push(PreparedCataloguePart {
             prepared,
             blend,
@@ -2803,12 +2814,51 @@ mod tests {
         ] {
             assert_eq!(catalogue_blend(material(tuple)), Ok(blend));
         }
-        for tuple in [[0, 0, 1, 1], [1, 2, 2, 1], [1, 0, 1, 0]] {
+        for (tuple, blend) in [
+            ([0, 0, 1, 1], ByteSpaceUiBlend::Opaque),
+            ([0, 1, 2, 2], ByteSpaceUiBlend::Opaque),
+            ([1, 0, 2, 0], ByteSpaceUiBlend::Opaque),
+            ([1, 2, 0, 0], ByteSpaceUiBlend::SourceAlphaOver),
+        ] {
+            assert_eq!(catalogue_blend(material(tuple)), Ok(blend));
+        }
+        for tuple in [[1, 2, 2, 1], [1, 0, 1, 0]] {
             assert_eq!(
                 catalogue_blend(material(tuple)),
                 Err(CatalogueArtError::UnsupportedMaterial(tuple))
             );
         }
+    }
+
+    #[test]
+    fn every_installed_ui_component_has_a_catalogue_blend() {
+        use ffxi_dat::ui_element::{parse_ui_element_group, UI_ELEMENT_GROUP_KIND};
+        let Ok(root) = DatRoot::from_env_or_default() else {
+            return;
+        };
+        let mut components = 0;
+        for file in [1, 13, 39541, 39542, 39551, 39560, 79] {
+            let Ok(location) = root.resolve(file) else {
+                continue;
+            };
+            let bytes = std::fs::read(location.path_under(&root)).unwrap();
+            for chunk in ffxi_dat::chunk::walk(&bytes).flatten() {
+                if chunk.kind != UI_ELEMENT_GROUP_KIND {
+                    continue;
+                }
+                let Some(group) = parse_ui_element_group(chunk.data) else {
+                    continue;
+                };
+                for component in group.elements.iter().flat_map(|e| &e.components) {
+                    components += 1;
+                    assert!(component.blend().is_some(), "{file} {}", group.name);
+                }
+            }
+        }
+        if components == 0 {
+            return;
+        }
+        assert!(components > 1000, "{components}");
     }
 
     #[test]

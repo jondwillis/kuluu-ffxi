@@ -277,7 +277,7 @@ fn synthetic_cursor(app: &mut App) {
             image,
             rect: Rect::new(3.0, -2.0, 35.0, 18.0),
             color: Color::WHITE,
-            additive: false,
+            blend: ffxi_dat::ui_element::UiQuadBlend::SourceAlphaOver,
             rotation: Rot2::radians(0.2),
         }]);
     }

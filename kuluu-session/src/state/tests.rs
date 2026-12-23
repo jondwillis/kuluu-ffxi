@@ -7339,6 +7339,7 @@ fn augments_changed(index: u8, item_no: u16, words: Option<[u16; 5]>) -> Invento
         words,
         escutcheon: None,
         augment_header: None,
+        help_line: None,
     }
 }
 
@@ -7361,6 +7362,7 @@ fn escutcheon_progress_refreshes_and_only_survives_the_same_occupied_slot() {
                 words: None,
                 escutcheon: Some(progress),
                 augment_header: None,
+                help_line: None,
             },
         );
         apply_inventory(&mut state, augment_slot(5, item, 1));

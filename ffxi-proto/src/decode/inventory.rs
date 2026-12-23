@@ -399,6 +399,54 @@ impl AugmentExtdata {
     }
 }
 
+/// The exdata of a Chocobet Ticket (2479) or Completion Certificate (2481), item DAT type 17
+/// (kuluu-next-f6s0.27.6.2; FFXiMain.dll 30261102_0 0x1013F107).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ChocoboTicket {
+    pub race_number: u32,
+    /// Index into the race-name table.
+    pub grade: u8,
+    /// Shown one higher than stored.
+    pub pair: [u8; 2],
+    pub quills: u16,
+    /// The ticket shows the pair and quills; the certificate shows only the race.
+    pub shows_pair: bool,
+}
+
+pub const CHOCOBET_TICKET_ITEM: u16 = 2479;
+pub const CHOCOBET_CERTIFICATE_ITEM: u16 = 2481;
+
+impl ChocoboTicket {
+    pub fn decode(item_no: u16, extdata: &[u8]) -> Option<Self> {
+        if item_no != CHOCOBET_TICKET_ITEM && item_no != CHOCOBET_CERTIFICATE_ITEM {
+            return None;
+        }
+        let dword = |at: usize| {
+            Some(u32::from_le_bytes(
+                extdata.get(at..at + 4)?.try_into().ok()?,
+            ))
+        };
+        let (first, second) = (dword(0)?, dword(4)?);
+        Some(Self {
+            race_number: first & 0x3_FFFF,
+            grade: (first >> 18 & 0x3F) as u8,
+            pair: [(first >> 24 & 0xF) as u8 + 1, (first >> 28) as u8 + 1],
+            quills: (second & 0x3FF) as u16,
+            shows_pair: item_no == CHOCOBET_TICKET_ITEM,
+        })
+    }
+
+    /// The item help's last line; `race_name` is empty when the table lacks the grade.
+    pub fn help_line(&self, race_name: &str) -> String {
+        let race = format!("{race_name}({})", self.race_number);
+        if !self.shows_pair {
+            return format!("<{race}>");
+        }
+        let [left, right] = self.pair;
+        format!("<{left}-{right}({}):{race}>", self.quills)
+    }
+}
+
 /// Unfinished Escutcheon progress from the selected slot's ITEM_ATTR extdata.
 /// See docs/escutcheon-display-research-20261202.md for the field layout.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -501,6 +549,25 @@ mod item_tests {
         let mut out = [0u8; 24];
         out[..prefix.len()].copy_from_slice(prefix);
         out
+    }
+
+    #[test]
+    fn a_chocobet_ticket_help_line_reads_the_recorded_exdata() {
+        let mut extdata = [0u8; 24];
+        extdata[..4].copy_from_slice(&[0x0C, 0x41, 0x3E, 0x10]);
+        extdata[4] = 1;
+        let ticket = ChocoboTicket::decode(CHOCOBET_TICKET_ITEM, &extdata).expect("a ticket");
+        assert_eq!(
+            ticket.help_line("C4 Chocobo Race"),
+            "<1-2(1):C4 Chocobo Race(147724)>"
+        );
+        let certificate =
+            ChocoboTicket::decode(CHOCOBET_CERTIFICATE_ITEM, &extdata).expect("a certificate");
+        assert_eq!(
+            certificate.help_line("C4 Chocobo Race"),
+            "<C4 Chocobo Race(147724)>"
+        );
+        assert_eq!(ChocoboTicket::decode(2480, &extdata), None);
     }
 
     #[test]

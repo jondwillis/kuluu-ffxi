@@ -288,6 +288,10 @@ mod tests {
             for page in 0..SET_PAGES {
                 let path = user.path().join(page_file_name(page));
                 if let Ok(bytes) = std::fs::read(&path) {
+                    // Trials can leave a stand-in file of another length here.
+                    if bytes.len() != PAGE_FILE_LEN {
+                        continue;
+                    }
                     let sets =
                         decode_page(&bytes).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
                     assert_eq!(encode_page(&sets)[8..], bytes[8..], "{}", path.display());

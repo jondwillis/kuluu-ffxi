@@ -314,6 +314,21 @@ impl DefeatTags {
     }
 }
 
+/// A 0x02D battle message prints after the datagram's chat lines. A defeat message keeps its
+/// place, because [`defeat_messages_first`] moves it ahead of the killing action.
+pub(super) fn waits_for_log_tail(sub: &ffxi_proto::framing::SubPacket<'_>) -> bool {
+    sub.opcode == ffxi_proto::map::s2c::BATTLE_MESSAGE2 && !is_player_defeat(sub)
+}
+
+fn is_player_defeat(sub: &ffxi_proto::framing::SubPacket<'_>) -> bool {
+    use ffxi_proto::map::s2c;
+    matches!(sub.opcode, s2c::BATTLE_MESSAGE | s2c::BATTLE_MESSAGE2)
+        && sub
+            .data
+            .get(20..22)
+            .is_some_and(|m| u16::from_le_bytes([m[0], m[1]]) == MSG_PLAYER_DEFEATED_BY)
+}
+
 /// Moves each "was defeated by" message of one datagram ahead of the nearest
 /// earlier action packet of the killer, or on the defeated character, so its
 /// log line precedes the killing hit's line. The message's actor is the
@@ -327,19 +342,12 @@ pub(super) fn defeat_messages_first<'a>(
     mut subs: Vec<ffxi_proto::framing::SubPacket<'a>>,
 ) -> Vec<ffxi_proto::framing::SubPacket<'a>> {
     use ffxi_proto::map::s2c;
-    let is_defeat = |sub: &ffxi_proto::framing::SubPacket<'_>| {
-        matches!(sub.opcode, s2c::BATTLE_MESSAGE | s2c::BATTLE_MESSAGE2)
-            && sub
-                .data
-                .get(20..22)
-                .is_some_and(|m| u16::from_le_bytes([m[0], m[1]]) == MSG_PLAYER_DEFEATED_BY)
-    };
     let message_id = |data: &[u8], at: usize| {
         data.get(at..at + 4)
             .map(|id| u32::from_le_bytes([id[0], id[1], id[2], id[3]]))
     };
     for index in 0..subs.len() {
-        if !is_defeat(&subs[index]) {
+        if !is_player_defeat(&subs[index]) {
             continue;
         }
         let killer = message_id(subs[index].data, BATTLE_MESSAGE_CASTER_OFFSET);
@@ -1248,6 +1256,26 @@ mod tests {
             opcodes(defeat_messages_first(defeat_first)),
             [s2c::BATTLE_MESSAGE, s2c::BATTLE2]
         );
+    }
+
+    #[test]
+    fn only_a_0x02d_that_is_no_defeat_waits_for_the_log_tail() {
+        use ffxi_proto::map::s2c;
+        let body = |message: u16| {
+            let mut data = [0u8; 24];
+            data[20..22].copy_from_slice(&message.to_le_bytes());
+            data
+        };
+        let sub = |opcode: u16, data: &'static [u8; 24]| ffxi_proto::framing::SubPacket {
+            opcode,
+            sequence: 0,
+            data,
+        };
+        let exp: &'static [u8; 24] = Box::leak(Box::new(body(0)));
+        let defeat: &'static [u8; 24] = Box::leak(Box::new(body(MSG_PLAYER_DEFEATED_BY)));
+        assert!(waits_for_log_tail(&sub(s2c::BATTLE_MESSAGE2, exp)));
+        assert!(!waits_for_log_tail(&sub(s2c::BATTLE_MESSAGE2, defeat)));
+        assert!(!waits_for_log_tail(&sub(s2c::BATTLE_MESSAGE, exp)));
     }
 
     #[test]

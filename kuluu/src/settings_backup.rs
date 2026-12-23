@@ -15,7 +15,8 @@ use anyhow::{anyhow, Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-pub const BACKUP_FILE_VERSION: u32 = 1;
+/// Version 2 added the active macro set (`mcr.sys`) and the equipment set pages.
+pub const BACKUP_FILE_VERSION: u32 = 2;
 
 /// The JSON stores a slot copies, by file name under the config folder.
 /// Item order and style lock stay out: whether the reference slot carried
@@ -56,7 +57,7 @@ pub struct SettingsBackup {
     /// Each store's entry for the character, by file name.
     #[serde(default)]
     pub stores: BTreeMap<String, Value>,
-    /// The macro files from the character's `USER` folder, by file name.
+    /// The [`SettingsFile`]s from the character's `USER` folder, by file name.
     #[serde(default)]
     pub macro_files: BTreeMap<String, Vec<u8>>,
 }
@@ -134,7 +135,7 @@ pub fn save_slot(
     }
     let mut macro_files = BTreeMap::new();
     if let Some(dir) = paths.user_dir(char_id) {
-        for (file, bytes) in read_macro_files(&dir)? {
+        for (file, bytes) in read_user_files(&dir, BACKUP_FILE_VERSION)? {
             macro_files.insert(file, bytes);
         }
     }
@@ -160,12 +161,12 @@ pub fn load_slot(paths: &SettingsPaths, slot: Slot, char_id: u32) -> Result<bool
         write_char_entry(&path, char_id, backup.stores.get(file).cloned())?;
     }
     if let Some(dir) = paths.user_dir(char_id) {
-        for (file, _) in read_macro_files(&dir)? {
+        for (file, _) in read_user_files(&dir, backup.version)? {
             std::fs::remove_file(dir.join(&file))
                 .with_context(|| format!("remove {}", dir.join(&file).display()))?;
         }
         for (file, bytes) in &backup.macro_files {
-            if !is_macro_file(file) {
+            if !SettingsFile::classify(file).is_some_and(|kind| kind.in_version(backup.version)) {
                 continue;
             }
             write_atomically(&dir.join(file), bytes)?;
@@ -194,21 +195,53 @@ pub fn reset_settings(paths: &SettingsPaths, char_id: u32) -> Result<bool> {
     Ok(removed)
 }
 
-/// Macro set files (`mcr.dat`, `mcr1.dat`...) and book names (`mcr.ttl`,
-/// `mcr_2.ttl`).
-fn is_macro_file(name: &str) -> bool {
-    let Some(stem) = name.strip_prefix("mcr") else {
-        return false;
-    };
-    let digits = |s: &str| s.chars().all(|c| c.is_ascii_digit());
-    match stem.rsplit_once('.') {
-        Some((n, "dat")) => digits(n),
-        Some(("" | "_2", "ttl")) => true,
-        _ => false,
+/// The files of a character's `USER` folder that a slot carries. The
+/// reference round trip also restored `AUCSORT.DAT` and `acq.dat`, which Kuluu
+/// has no store for, and left tell history and other per-session files alone.
+/// `cnf.dat` and `*.MRK` are in [`STORE_FILES`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SettingsFile {
+    /// `mcr.dat`, `mcr1.dat`...
+    MacroSet,
+    /// `mcr.ttl`, `mcr_2.ttl`: book names.
+    MacroTitle,
+    /// `mcr.sys`: the active macro set.
+    MacroActive,
+    /// `es<page>.dat`: equipment sets.
+    EquipSetPage,
+}
+
+impl SettingsFile {
+    pub fn classify(name: &str) -> Option<Self> {
+        let digits = |s: &str| s.chars().all(|c| c.is_ascii_digit());
+        if name == "mcr.sys" {
+            return Some(Self::MacroActive);
+        }
+        let (stem, extension) = name.rsplit_once('.')?;
+        match extension {
+            "dat" => {
+                if let Some(set) = stem.strip_prefix("mcr") {
+                    return digits(set).then_some(Self::MacroSet);
+                }
+                let page = stem.strip_prefix("es")?;
+                (!page.is_empty() && digits(page)).then_some(Self::EquipSetPage)
+            }
+            "ttl" => matches!(stem, "mcr" | "mcr_2").then_some(Self::MacroTitle),
+            _ => None,
+        }
+    }
+
+    /// Whether a slot of `version` holds this kind. A load neither removes nor
+    /// writes a kind the slot never saved.
+    fn in_version(self, version: u32) -> bool {
+        match self {
+            Self::MacroSet | Self::MacroTitle => true,
+            Self::MacroActive | Self::EquipSetPage => version >= 2,
+        }
     }
 }
 
-fn read_macro_files(dir: &Path) -> Result<Vec<(String, Vec<u8>)>> {
+fn read_user_files(dir: &Path, version: u32) -> Result<Vec<(String, Vec<u8>)>> {
     let entries = match std::fs::read_dir(dir) {
         Ok(entries) => entries,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
@@ -218,7 +251,9 @@ fn read_macro_files(dir: &Path) -> Result<Vec<(String, Vec<u8>)>> {
     for entry in entries {
         let entry = entry?;
         let name = entry.file_name().to_string_lossy().into_owned();
-        if is_macro_file(&name) && entry.file_type()?.is_file() {
+        if SettingsFile::classify(&name).is_some_and(|kind| kind.in_version(version))
+            && entry.file_type()?.is_file()
+        {
             files.push((name, std::fs::read(entry.path())?));
         }
     }
@@ -398,18 +433,89 @@ mod tests {
     }
 
     #[test]
-    fn only_macro_files_count() {
-        for name in ["mcr.dat", "mcr12.dat", "mcr.ttl", "mcr_2.ttl"] {
-            assert!(is_macro_file(name), "{name}");
+    fn a_round_trip_restores_every_listed_file_and_leaves_the_others() {
+        let root = tempfile::tempdir().unwrap();
+        let paths = fixture(root.path());
+        let user = |id| crate::macro_store::user_dir(&root.path().join("game"), id);
+        let carried = [
+            "es0.dat",
+            "es9.dat",
+            "mcr.dat",
+            "mcr.sys",
+            "mcr.ttl",
+            "mcr_2.ttl",
+        ];
+        for name in carried {
+            write(&user(26).join(name), &format!("saved {name}"));
+        }
+        let bystanders = ["is.dat", "tell000.dat", "timestamp.dat"];
+        for name in bystanders {
+            write(&user(27).join(name), &format!("own {name}"));
+        }
+        write(&user(27).join("es1.dat"), "old page");
+        save_slot(&paths, Slot::A, 26, "Lobbyrone", 0).unwrap();
+
+        assert!(load_slot(&paths, Slot::A, 27).unwrap());
+        for name in carried {
+            assert_eq!(
+                std::fs::read_to_string(user(27).join(name)).unwrap(),
+                format!("saved {name}")
+            );
+        }
+        for name in bystanders {
+            assert_eq!(
+                std::fs::read_to_string(user(27).join(name)).unwrap(),
+                format!("own {name}")
+            );
+        }
+        assert!(!user(27).join("es1.dat").exists(), "pages are replaced");
+        assert!(!user(27).join("mcr3.dat").exists());
+    }
+
+    #[test]
+    fn a_version_one_slot_keeps_the_equipment_sets_and_active_set() {
+        let root = tempfile::tempdir().unwrap();
+        let paths = fixture(root.path());
+        let user27 = crate::macro_store::user_dir(&root.path().join("game"), 27);
+        write(&user27.join("es1.dat"), "page");
+        write(&user27.join("mcr.sys"), "active");
+        write(
+            &paths.slot_path(Slot::A),
+            r#"{"version":1,"name":"Old","saved_at":0,"macro_files":{"mcr.dat":[65]}}"#,
+        );
+
+        assert!(load_slot(&paths, Slot::A, 27).unwrap());
+        assert_eq!(std::fs::read(user27.join("mcr.dat")).unwrap(), b"A");
+        assert!(!user27.join("mcr3.dat").exists());
+        assert_eq!(std::fs::read(user27.join("es1.dat")).unwrap(), b"page");
+        assert_eq!(std::fs::read(user27.join("mcr.sys")).unwrap(), b"active");
+    }
+
+    #[test]
+    fn files_are_classified_by_name() {
+        use SettingsFile::*;
+        for (name, kind) in [
+            ("mcr.dat", MacroSet),
+            ("mcr12.dat", MacroSet),
+            ("mcr.ttl", MacroTitle),
+            ("mcr_2.ttl", MacroTitle),
+            ("mcr.sys", MacroActive),
+            ("es0.dat", EquipSetPage),
+            ("es12.dat", EquipSetPage),
+        ] {
+            assert_eq!(SettingsFile::classify(name), Some(kind), "{name}");
         }
         for name in [
             "timestamp.dat",
-            "mcr.sys",
             "mcrx.dat",
             "mcr_3.ttl",
             "cnf.dat",
+            "es.dat",
+            "esx.dat",
+            "is.dat",
+            "ffxiusr.msg",
         ] {
-            assert!(!is_macro_file(name), "{name}");
+            assert_eq!(SettingsFile::classify(name), None, "{name}");
         }
     }
 }

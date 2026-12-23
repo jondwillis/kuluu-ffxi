@@ -22,6 +22,12 @@ const END_ROUTINE_OPCODE: u8 = 0x00;
 
 // FFXiMain.dll retail-2026-09 RVA 0x5B5DA gates playback through the control-actor predicate.
 pub const PLAYER_ONLY_SOUND_OPCODE: u8 = 0x4A;
+
+/// Stage 0xB3 of the Dream Bell's `em0N` emote routines: 8 words laid out as the 32-byte sound
+/// emitter, naming a `be0N` Sep (kuluu-next-i828). The reference plays it
+/// only while the bell-sound switch is on.
+pub const BELL_SOUND_OPCODE: u8 = 0xB3;
+
 // FFXiMain.dll 30261102_0 handler 0x1005BF72: composes the zone footstep entry for terrain
 // nibble `a` with the actor's feet material and size, and plays it at the actor. The race
 // skeleton's `dead` routine carries it.
@@ -1507,6 +1513,9 @@ impl StageKind {
             // until the child finishes (EffectRoutineInstance.kt createChild `blockers += newSequences`).
             0x3B | 0x3C => Self::BlockingSubRoutine,
             0x53 => Self::SoundOnCaster,
+            // The bell note's Sep, sited on the routine's actor like 0x53. The player's
+            // bell-sound switch gates it at playback.
+            BELL_SOUND_OPCODE => Self::SoundOnCaster,
             // The local-player gate changes who hears this target-sited sound.
             PLAYER_ONLY_SOUND_OPCODE => Self::SoundOnTarget,
             0x60 => Self::SoundNonPositional,
@@ -3462,6 +3471,7 @@ mod tests {
                 StageKind::ActorRotation,
             ),
             (FOOTSTEP_SOUND_OPCODE, 5, StageKind::FootstepSound),
+            (BELL_SOUND_OPCODE, 8, StageKind::SoundOnCaster),
             (TRANSITION_TO_IDLE_OPCODE, 3, StageKind::TransitionToIdle),
             (ACTOR_FADE_TARGET_OPCODE, 4, StageKind::ActorFadeOnTarget),
         ] {

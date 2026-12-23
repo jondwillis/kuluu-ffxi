@@ -36,6 +36,44 @@ fn send_mannequin_look(sub: &framing::SubPacket<'_>, event_tx: &EventSender) {
     }
 }
 
+fn equipment_detail_changed(
+    a: &decode::ItemAttr,
+    root: Option<&ffxi_dat::DatRoot>,
+) -> InventoryUpdate {
+    InventoryUpdate::EquipmentDetailChanged {
+        index: a.index,
+        item_no: a.item_no,
+        help_line: ticket_help_line(a.item_no, &a.extdata, root),
+        words: decode::AugmentExtdata::decode(&a.extdata).map(|x| x.words),
+        escutcheon: decode::EscutcheonExtdata::decode(a.item_no, &a.extdata).map(|data| {
+            kuluu_snapshot::EscutcheonProgress {
+                hundredths: data.hundredths,
+                penalty: data.penalty,
+                objective: data.objective,
+            }
+        }),
+        augment_header: {
+            let header = decode::AugmentHeader::decode(&a.extdata);
+            matches!(header.kind, 0x02 | 0x03).then_some([header.kind, header.sub_kind])
+        },
+    }
+}
+
+/// The item help's extra line for a Chocobet ticket, whose grade names a race from the
+/// client's race-name table.
+fn ticket_help_line(
+    item_no: u16,
+    extdata: &[u8],
+    root: Option<&ffxi_dat::DatRoot>,
+) -> Option<String> {
+    let ticket = decode::ChocoboTicket::decode(item_no, extdata)?;
+    let names = root.and_then(ffxi_dat::race_names::open_race_names);
+    let name = names
+        .as_deref()
+        .and_then(|names| names.get(usize::from(ticket.grade)));
+    Some(ticket.help_line(name.map_or("", String::as_str)))
+}
+
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
 pub(super) fn handle(
     sub: &framing::SubPacket<'_>,
@@ -50,6 +88,7 @@ pub(super) fn handle(
         sysmes_resolver: sysmes,
         treasure_pool: pool,
         mog,
+        npc_name_resolver,
         ..
     } = ctx;
     let self_char_name = self_char_name.as_str();
@@ -253,23 +292,7 @@ pub(super) fn handle(
                 });
                 let _ = event_tx.send(AgentEvent::InventoryUpdated {
                     container: a.category,
-                    update: InventoryUpdate::EquipmentDetailChanged {
-                        index: a.index,
-                        item_no: a.item_no,
-                        words: decode::AugmentExtdata::decode(&a.extdata).map(|x| x.words),
-                        escutcheon: decode::EscutcheonExtdata::decode(a.item_no, &a.extdata).map(
-                            |data| kuluu_snapshot::EscutcheonProgress {
-                                hundredths: data.hundredths,
-                                penalty: data.penalty,
-                                objective: data.objective,
-                            },
-                        ),
-                        augment_header: {
-                            let header = decode::AugmentHeader::decode(&a.extdata);
-                            matches!(header.kind, 0x02 | 0x03)
-                                .then_some([header.kind, header.sub_kind])
-                        },
-                    },
+                    update: equipment_detail_changed(&a, npc_name_resolver.root.as_deref()),
                 });
                 if ffxi_proto::maze::tabula_editable(a.item_no).is_some() {
                     let _ = event_tx.send(AgentEvent::InventoryUpdated {
