@@ -10445,7 +10445,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "implement-b978-w41 2026-12-23: the mesh class now draws in Kuluu and Barfire matches (own row). Barblizzard, Paralyze and Bind have no Kuluu comparison yet, so this row stays different until they are cast paired.",
-   "bead": "kuluu-next-fk50.31.2",
+   "bead": "kuluu-next-eqoj",
    "evidence": "docs/distortion-mesh-barfire-contract-implement-b978-w41-20261223.md; artifacts/implement-b978-w41/dist-20261223/",
    "identity": "november"
   },

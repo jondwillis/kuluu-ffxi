@@ -3739,7 +3739,7 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-fk50.31.2",
+   "bead": "kuluu-next-eqoj",
    "evidence": "docs/effects-distortion-paired-observations-survey-67d9-p38-20261205.json; Kuluu target/debug/kuluu sha256 2829fd1d (main dbc50999) saved profile, key-drive effect_draws; reference draw log of survey-67d9-p31 (pin 4cb22de1 baseline); local slot 0, Surveynat, West Ronfaure held Funguar 4.27 yalms, 2026-12-05 survey-67d9-p38; docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json",
    "identity": "november",
    "scenario": "Paralyze and Bind cast on a held mob: ring and mesh-class screen copy (return 0x10043027)",
