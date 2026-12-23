@@ -265,8 +265,8 @@ const OP_SHL: u8 = 0x10;
 const OP_SHR: u8 = 0x11;
 const OP_SIN: u8 = 0x16;
 const OP_COS: u8 = 0x17;
-/// The reference's 4096-per-turn angle unit in radians
-/// (docs/reference-citation-events-vm2-contracts.json).
+/// Radians per angle unit of 0x16 and 0x17, 4096 units to a turn: the single
+/// precision constant the reference's two handlers multiply by.
 const EVENT_ANGLE_RADIANS: f32 = 0.001_533_935_5;
 const OP_MUL: u8 = 0x14;
 const OP_DIV: u8 = 0x15;
