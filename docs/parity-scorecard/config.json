@@ -1338,11 +1338,10 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc. 3: Furniture Camera Collision in the 2F Mog House at the wardrobe yaw",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.24.2",
-   "reason_class": "needs-fix",
-   "evidence": "docs/furniture-camera-collision-paired-observations-20261202.json (7d28b52c, survey-e1c4-zt; JonathaMini8044, ref 4cb22de baseline, Kuluu target/debug sha256 07d19455 at e5363e15; Surveythrr/Surveythrn, xi-trial, San d'Oria Mog House 1F/2F with Wardrobe 124 and Oak Table 24, control Bastok Mines Mog House) case 2F; docs/furniture-camera-collision-door-paired-observations-20261202.json sector sweep",
-   "reason": "Reference eye distance 1.199 with /furcc on vs 3.209 off at the wardrobe yaw, no difference at a second yaw; Kuluu constant 4.793. Door trial: the reference wardrobe sector shows only brief motion-dependent spikes (azimuth 96, 120, -85; h 0.02-0.10) on some moving passes; Kuluu shows none."
+   "evidence": "docs/furniture-camera-collision-2f-observations-20261223.json (ref baseline, game 30261102_0; Kuluu 5cd030dde; xi-trial; artifacts/implement-b978-w39/furcc)",
+   "reason": "Held left and right turns in the same 2F layout: both clients pull in on the same arcs with /furcc on and stand at 3.0 everywhere with it off."
   },
   {
    "family": "config",
@@ -1357,11 +1356,10 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc. 3: Furniture Camera Collision OFF persists across relog",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.24.3",
-   "reason_class": "needs-fix",
-   "evidence": "docs/furniture-camera-collision-paired-observations-20261202.json (7d28b52c, survey-e1c4-zt; JonathaMini8044, ref 4cb22de baseline, Kuluu target/debug sha256 07d19455 at e5363e15; Surveythrr/Surveythrn, xi-trial, San d'Oria Mog House 1F/2F with Wardrobe 124 and Oak Table 24, control Bastok Mines Mog House) case persistence",
-   "reason": "Reference reports 'currently off' after relog; Kuluu reports 'currently on'. One relog per client."
+   "evidence": "artifacts/implement-b978-w38/vxne.24.3/kuluu-after-relog.png; docs/furniture-camera-collision-paired-observations-20261202.json",
+   "reason": "Re-checked 2026-12-23 on Kuluu 1898d8c93 (no code change): /furcc off, relog through the title, /furcc reports currently off, as the stored reference half."
   },
   {
    "family": "config",
@@ -1405,11 +1403,11 @@
    "family": "config",
    "scenario": "Config > Misc. 3: Furniture Camera Collision pulls the camera in at other solid furnishings (bookshelf, table corner)",
    "status": "different",
-   "bead": "kuluu-next-vxne.24.2",
-   "evidence": "docs/furniture-camera-collision-followup-paired-observations-20261202.json case d; docs/furniture-camera-collision-door-paired-observations-20261202.json sector sweep",
+   "bead": "kuluu-next-vxne.24.5",
+   "evidence": "docs/furniture-camera-collision-2f-observations-20261223.json (ref baseline, game 30261102_0; Kuluu 5cd030dde; xi-trial; artifacts/implement-b978-w39/furcc)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference with furcc on pulls the eye in to 0.29-1.5 on the bookshelf arc and 2.75 at the table corner, and stays at 2.99 with furcc off; Kuluu keeps a constant 4.798 at every yaw with furcc on or off. Door trial: the reference bookshelf pull-in covers azimuth about 145-180 and -175 to -148 in static steps and continuous turns (explains the yaw-175 pull-in); Kuluu 4.0 at every yaw."
+   "reason": "Both pull in on the bookshelf arc and neither toward the table. At -80..-120 the reference eye returns to 0.6-2.9 yalms while Kuluu stays at 0.23-0.25."
   },
   {
    "family": "config",

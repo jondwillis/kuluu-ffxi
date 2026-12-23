@@ -1100,7 +1100,11 @@ pub fn handle_input_system(
         return;
     }
     if just(Action::OpenMenu) {
-        *mode = InputMode::Menu(MenuStack::root());
+        // A cast rod swallows the menu key from the wait through the fight
+        // (docs/interaction-pairs-paired-observations-survey-131d-w372-20261208.json).
+        if !super::text_input::self_is_fishing(&state.snapshot) {
+            *mode = InputMode::Menu(MenuStack::root());
+        }
         return;
     }
     if let Some(opened) = chord_mode(

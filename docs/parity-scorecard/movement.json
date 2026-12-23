@@ -273,9 +273,9 @@
   {
    "family": "movement",
    "scenario": "Standing on a floor edge stays grounded after an NPC event ends (Metalworks beside Smithy Moogle)",
-   "status": "different",
-   "evidence": "artifacts/synthetic-provider-wd (scripts/synthetic_provider.py, docs/synthetic-provider.md); synthetic provider, not LSB-produced behaviour; reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; comment on kuluu-next-f6s0.33",
-   "reason": "Reference stays at height 2 through and after the event. Kuluu's height grows without limit after the last line and it sends those positions (server saved pos_y 1908). Reproduced twice.",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w40/metalworks-edge-after-event-kuluu-main52.png; artifacts/implement-b978-w40/metalworks-ref-07-talk.png; artifacts/implement-b978-w40/metalworks-ref-20-talk.png",
+   "reason": "Kuluu 0436b7f54 at (-82.82, 2.0, -28.5), event 1057 by !cs 1057 (a live LSB Talk starts no event): height stays 2.0 through the event and 30 s after it ends, and the server saves pos_y 2.000, as in the stored reference half.",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.63",
    "identity": "november"

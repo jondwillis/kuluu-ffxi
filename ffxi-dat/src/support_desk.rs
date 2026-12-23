@@ -48,7 +48,7 @@ const ENGLISH: usize = 1;
 pub struct SupportSlot {
     pub slot: u32,
     pub text: String,
-    /// The node this slot leads to, when the file links it.
+    /// The node this slot leads to. [`SupportTree::parse`] lists no row without one.
     pub target: Option<u32>,
 }
 
@@ -153,6 +153,9 @@ impl SupportTree {
                 row.target = Some(target);
             }
         }
+        for node in nodes.values_mut() {
+            node.slots.retain(|row| row.target.is_some());
+        }
         nodes.contains_key(&ROOT_NODE).then_some(Self { nodes })
     }
 
@@ -180,16 +183,15 @@ mod tests {
     fn root_slots_lead_to_linked_nodes_with_english_text() {
         let tree = SupportTree::parse(SAMPLE.as_bytes()).unwrap();
         let root = tree.node(ROOT_NODE).unwrap();
-        assert_eq!(root.slots.len(), 2);
+        assert_eq!(root.slots.len(), 1, "slot 2 has no link");
         assert_eq!(root.slots[0].text, "Report it.");
         assert_eq!(root.slots[0].target, Some(1));
-        assert_eq!(root.slots[1].target, None);
         assert_eq!(tree.node(1).unwrap().header, "Have you read it?");
     }
 
     #[test]
     fn a_slot_is_listed_only_when_its_display_condition_holds() {
-        let text = "DEF DATASET 1\n  DEF SELECTNODE 0\n    SLOT 1 \"j\" \"Console.\"\n    DISP 1 \"GENERIC.PLATFORM\" \"S:eq\" \"ps2\"\n    SLOT 2 \"j\" \"Windows.\"\n    DISP 2 \"GENERIC.PLATFORM\" \"S:eq\" \"win\"\n    SLOT 3 \"j\" \"Lobby.\"\n    DISP 3 \"GAME.INFIELD\" \"S:ne\" \"on\"\n  END NODE\nEND DATASET\n";
+        let text = "DEF DATASET 1\n  DEF SELECTNODE 0\n    SLOT 1 \"j\" \"Console.\"\n    DISP 1 \"GENERIC.PLATFORM\" \"S:eq\" \"ps2\"\n    SLOT 2 \"j\" \"Windows.\"\n    DISP 2 \"GENERIC.PLATFORM\" \"S:eq\" \"win\"\n    SLOT 3 \"j\" \"Lobby.\"\n    DISP 3 \"GAME.INFIELD\" \"S:ne\" \"on\"\n  END NODE\n  DEF LINK 1\n    UP 1 0 1\n    UP 2 0 1\n    UP 3 0 1\n  END LINK\nEND DATASET\n";
         let tree = SupportTree::parse(text.as_bytes()).unwrap();
         let rows: Vec<_> = tree
             .node(ROOT_NODE)
@@ -247,5 +249,26 @@ mod tests {
         );
         let rows: Vec<_> = first.slots.iter().map(|slot| slot.text.as_str()).collect();
         assert_eq!(rows, ["Yes, I have.", "No. Please elaborate."]);
+    }
+
+    #[test]
+    fn installed_technical_support_answers_are_the_linked_rows() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let Some(tree) = SupportTree::open(&root) else {
+            return;
+        };
+        let node = |id: u32| tree.node(id).unwrap();
+        let answers: Vec<_> = node(38).slots.iter().map(|slot| slot.slot).collect();
+        assert_eq!(answers, [7, 3, 4]);
+        for id in [23, 44] {
+            let rows: Vec<_> = node(id)
+                .slots
+                .iter()
+                .map(|slot| (slot.slot, slot.target))
+                .collect();
+            assert_eq!(rows, [(1, Some(4))], "node {id}");
+        }
     }
 }

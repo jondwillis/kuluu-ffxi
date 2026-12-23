@@ -57,6 +57,7 @@ struct InventoryWriters<'w> {
     item_viewport: ResMut<'w, kuluu_render::hud::item_screen::ItemListViewport>,
     detail_page: ResMut<'w, kuluu_render::hud::item_detail::ItemDetailPage>,
     maze_request: Option<ResMut<'w, super::maze_monger::MazePickerRequest>>,
+    synthesis_request: Option<ResMut<'w, super::synthesis::SynthesisOpenRequest>>,
 }
 
 impl InventoryWriters<'_> {
@@ -74,6 +75,7 @@ impl InventoryWriters<'_> {
             sort_options: &mut self.sort_options,
             item_viewport: &mut self.item_viewport,
             maze_request: self.maze_request.as_deref_mut(),
+            synthesis_request: self.synthesis_request.as_deref_mut(),
         }
     }
 }
@@ -93,6 +95,8 @@ pub(super) struct InventoryTargets<'a> {
     pub item_viewport: &'a mut kuluu_render::hud::item_screen::ItemListViewport,
     /// Present when the tabula picker is installed.
     pub maze_request: Option<&'a mut super::maze_monger::MazePickerRequest>,
+    /// Present when the Synthesis window is installed.
+    pub synthesis_request: Option<&'a mut super::synthesis::SynthesisOpenRequest>,
 }
 
 /// What a key did on an Items level.
@@ -457,6 +461,16 @@ fn confirm_inventory_row(stack: &mut MenuStack, t: &mut InventoryTargets) -> Opt
                     return None;
                 }
             }
+            // A crystal in the inventory opens the Synthesis grid and sends
+            // no item use (docs/interaction-pairs-paired-observations-survey-131d-w379-20261208.json).
+            if container == ffxi_proto::map::container::LOC_INVENTORY
+                && kuluu_render::hud::synthesis::is_crystal(item_no)
+            {
+                if let Some(request) = t.synthesis_request.as_deref_mut() {
+                    request.0 = Some(index);
+                    return None;
+                }
+            }
             let snap = &t.scene_state.snapshot;
             let usable = kuluu_render::hud::item_meta::find_slot(snap, container, index)
                 .is_some_and(|slot| {
@@ -531,6 +545,7 @@ mod tests {
             sort_options: &mut sort,
             item_viewport: &mut viewport,
             maze_request: None,
+            synthesis_request: None,
         };
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Items);

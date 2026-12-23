@@ -36,6 +36,17 @@ pub fn unposed_render_actor_for_test(skeleton: Skeleton, world_pose: Vec<Mat4>) 
     }
 }
 
+/// [`render_actor_for_test`] after a pose pass found no motion, so its body is not drawn.
+pub fn motionless_render_actor_for_test(
+    skeleton: Skeleton,
+    world_pose: Vec<Mat4>,
+) -> FfxiRenderActor {
+    FfxiRenderActor {
+        motion_slot: MotionSlot::Empty,
+        ..render_actor_for_test(skeleton, world_pose)
+    }
+}
+
 /// A no-model render actor carrying an explicit routine table, for tests that start a model
 /// routine through the scheduler runtime.
 pub fn render_actor_with_routines_for_test(

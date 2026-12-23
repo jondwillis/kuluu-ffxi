@@ -105,6 +105,7 @@ impl Harness {
                     sort_options: &mut self.sort_options,
                     item_viewport: &mut self.item_viewport,
                     maze_request: None,
+                    synthesis_request: None,
                 },
             )
         {
@@ -1646,6 +1647,7 @@ fn item_use_on_a_tabula_opens_the_maze_picker() {
                 sort_options: &mut harness.sort_options,
                 item_viewport: &mut harness.item_viewport,
                 maze_request: installed.then_some(&mut request),
+                synthesis_request: None,
             },
         );
         let opened = stack

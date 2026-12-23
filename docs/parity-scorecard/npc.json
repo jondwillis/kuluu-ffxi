@@ -331,22 +331,21 @@
   {
    "family": "npc",
    "scenario": "NPC Trade window: item list keeps its position after placing an item",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.40.1",
-   "evidence": "artifacts/parity-survey-61fc/w10/ref1/tr7.png, pairs/ke6.png; docs/logging-trade-observations-20261122.json",
+   "evidence": "artifacts/implement-b978-w40/trade-ref-tr7.png; artifacts/implement-b978-w40/trade-kuluu-placed.png; docs/logging-trade-observations-20261122.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the list at the placed key and marks it red; Kuluu scrolls the list back to the top."
+   "reason": "Kuluu 06ff448f3 against the stored reference half: after placing an item from row 30 of the list, the list stays on that item and draws it red."
   },
   {
    "family": "npc",
    "scenario": "NPC Trade window: OK returns to the world with no menu open",
    "status": "different",
    "bead": "kuluu-next-f6s0.40.1",
-   "evidence": "artifacts/parity-survey-61fc/w10/pairs/tr10.png, pairs/ke8.png",
+   "evidence": "artifacts/implement-b978-w40/trade-pair-tr10.png; artifacts/implement-b978-w40/trade-kuluu-after-ok.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference closes all menus after the trade; Kuluu returns to the Commands menu with Trade focused."
+   "reason": "Reference closes all menus after the trade. Kuluu 06ff448f3 still reopens the Commands menu with Trade focused (input_mode menu, one level) after OK on an NPC trade."
   },
   {
    "family": "npc",
@@ -566,12 +565,11 @@
   {
    "family": "npc",
    "scenario": "Habitox’s special dial label ends at its tally cost",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.14",
-   "evidence": "artifacts/gobbie-box-568a/trial.json and paired dial-top, dial-middle, dial-bottom, dial-cancel and cancel-result captures.",
+   "evidence": "artifacts/implement-b978-w40/habitox-dial-labels.png; artifacts/implement-b978-w40/habitox-ref-used-gc6-down6.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference ends the label at Special dial: 50 tally. Kuluu appends the literal {Choice:0} marker and trailing branch text."
+   "reason": "Kuluu 06ff448f3 against the stored reference half: the unused Special dial row reads 'Special dial: 50 tally.' with no literal marker or branch text."
   },
   {
    "family": "npc",
@@ -1428,12 +1426,11 @@
   {
    "family": "npc",
    "scenario": "Habitox's used Special dial label reads already opened",
-   "status": "different",
-   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/gc6-down6.png; artifacts/survey-c8a2/xb/kuluu/gc6-down6.png",
-   "reason": "The reference ends the label 'Special dial: 50 tally (already opened).'. Kuluu shows the literal {Choice:0} marker and both alternatives.",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w40/habitox-dial-labels.png; artifacts/implement-b978-w40/habitox-ref-used-gc6-down6.png",
+   "reason": "Kuluu 06ff448f3 against the stored reference half: the used row reads 'Special dial: 50 tally (already opened).' and picking it still gives the already-opened refusal.",
    "identity": "november",
-   "bead": "kuluu-next-f6s0.27.14.1",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-f6s0.27.14.1"
   },
   {
    "family": "npc",
@@ -2053,10 +2050,10 @@
    "scenario": "Home Point set: event end (c2s 0x05B) order relative to the bind sound effect start",
    "status": "different",
    "bead": "kuluu-next-f6s0.20.19",
-   "evidence": "docs/home-point-bind-effect-paired-observations-2-20261202.json",
+   "evidence": "artifacts/implement-b978-w40/homepoint-05b-order-kuluu-main52.txt; docs/home-point-bind-effect-paired-observations-2-20261202.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference sends the event end 0.02-0.67 s after SE 16023 starts; Kuluu ends the event before it requests the SE in all three trials."
+   "reason": "Kuluu 0436b7f54 emits the event end 0.05 to 0.06 s before it requests SE 16023 (2 of 2 trials; earlier builds 0.1 to 0.2 s before). The reference sends 0x05B 0.02 to 0.67 s after the SE starts."
   },
   {
    "family": "npc",
@@ -2577,11 +2574,10 @@
   {
    "family": "npc",
    "scenario": "Trade picker scroll position after selecting an item",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.28.26",
-   "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the list at the chosen item; Kuluu resets to the top. No remaster rationale.",
+   "evidence": "artifacts/implement-b978-w40/trade-ref-ancestry-staged.png; artifacts/implement-b978-w40/trade-kuluu-placed.png",
+   "reason": "Kuluu 06ff448f3 against the stored reference half: the trade picker keeps its scroll position at the chosen item and draws it red. The check used the same picker on Habitox.",
    "identity": "november"
   },
   {
