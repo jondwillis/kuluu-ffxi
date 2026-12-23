@@ -7980,6 +7980,8 @@ mod tests {
             radius_variance: 5.0,
             base_radius: 0.0,
             axis_scale: [1.0, 0.6, 1.0],
+            rotation_z: 0.0,
+            rotation_y: 0.0,
             offsets_batched_element: true,
         });
         let mut g = live(d, f32::MAX);
@@ -8262,6 +8264,8 @@ mod tests {
             radius_variance: RADIUS,
             base_radius: 0.0,
             axis_scale: [1.0; 3],
+            rotation_z: 0.0,
+            rotation_y: 0.0,
             offsets_batched_element: false,
         });
         let mut g = live(d, f32::MAX);
@@ -10557,6 +10561,8 @@ mod tests {
             radius_variance: 1.0,
             base_radius: 1.0,
             axis_scale: [1.0; 3],
+            rotation_z: 0.0,
+            rotation_y: 0.0,
             offsets_batched_element: false,
         });
         let mut child = live(def(ROUTINE_FPS, ROUTINE_FPS, 0), 0.0);
@@ -11092,6 +11098,8 @@ mod tests {
             radius_variance: 0.0,
             base_radius: 1.0,
             axis_scale: [1.0; 3],
+            rotation_z: 0.0,
+            rotation_y: 0.0,
             offsets_batched_element: false,
         });
         d.relative_velocity = Some(0.5);
@@ -11129,6 +11137,8 @@ mod tests {
             radius_variance: 0.0,
             base_radius: 1.0,
             axis_scale: [1.0; 3],
+            rotation_z: 0.0,
+            rotation_y: 0.0,
             offsets_batched_element: false,
         });
         d.relative_velocity = Some(0.5);

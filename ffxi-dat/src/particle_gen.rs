@@ -452,17 +452,20 @@ impl ParticleBillboard {
     }
 }
 
-// research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::ElemGenerate — sec2 0x06/0x07
-// offset each new elem by a random direction (two rng angles) at a radius derived from
-// `fpos[1] + fpos[2]`. 0x07 additionally scales that offset per axis, which is how the
-// ground-splash rings (`~1h*`, scale [1.3, 0.0, 1.2]) spread as flat ellipses instead of balls.
-// On a batched generator (CheckFlag29) only 0x07 still offsets the single element: FFXiMain.dll
-// 30261102_0 skips 0x06 for it (VA 0x10051EA4) but not 0x07 (VA 0x10051F53).
+// sec2 0x06/0x07 offset each new element by a random direction at a random radius, FFXiMain.dll
+// 30261102_0 handlers 0x10051EA4 and 0x10051F53 (docs/reference-citation-formats-particle-gen-contracts.json,
+// docs/particle-weather-sheet-population-observations-20261129.json spread_op_0x07). 0x07 also scales
+// the offset per axis, which is how the ground-splash rings (`~1h*`, scale [1.3, 0.0, 1.2]) spread as
+// flat ellipses instead of balls, and then turns it by its authored angles. On a batched generator
+// only 0x07 still offsets the single element: 0x06 is skipped there.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PositionVariance {
     pub radius_variance: f32,
     pub base_radius: f32,
     pub axis_scale: [f32; 3],
+    /// 0x07's authored angles, applied after the axis scales; zero for 0x06.
+    pub rotation_z: f32,
+    pub rotation_y: f32,
     /// Whether this spread came from 0x07 and so also offsets a batched generator's element.
     pub offsets_batched_element: bool,
 }
@@ -472,40 +475,20 @@ impl PositionVariance {
         self.radius_variance + self.base_radius
     }
 
-    // `unit_radius` in 0..=1 and `yaw`/`pitch` in -PI..=PI are the three draws retail takes
-    // (`ufrand(rmax)`, two `frand(ANGLE_PI)`). The transcription at CYyGenerator.cpp CYyGenerator::ElemGenerate v376
-    // computes `ufrand(rmax)` and then writes the un-randomised `rmax` into the offset vector —
-    // the two cannot both be intended, and a shell of drops at one fixed radius is not what the
-    // discarded draw is for, so the random radius wins. research/xim (tier 6) reads it as
-    // `base + variance * u^(1/3)` (ParticleGeneratorSettings.kt getOffset), a solid ball with
-    // uniform density rather than uniform radius.
+    /// `unit_radius` in 0..1 and `yaw`/`pitch` in -PI..PI are the three draws. The radius is
+    /// `base_radius + radius_variance * unit_radius`, so a block with no variance is a shell.
+    /// `(r, 0, 0)` is turned by `pitch` and `yaw`, which makes X the polar axis. Generator
+    /// word +0x90, which the handlers divide one matrix term by when nonzero, is not applied.
     pub fn offset(&self, unit_radius: f32, yaw: f32, pitch: f32) -> [f32; 3] {
-        if self.offsets_batched_element {
-            return self.op_07_offset(unit_radius, yaw, pitch);
-        }
-        let r = self.max_radius() * unit_radius;
-        let (sp, cp) = pitch.sin_cos();
-        let (sy, cy) = yaw.sin_cos();
-        [
-            r * cp * cy * self.axis_scale[0],
-            r * sp * self.axis_scale[1],
-            r * cp * sy * self.axis_scale[2],
-        ]
-    }
-
-    // Op 0x07 in the pinned executable: r = base + rv * u, and (r, 0, 0) turned by `pitch` and
-    // `yaw`, so X is the polar axis; then each axis takes its scale
-    // (docs/particle-weather-sheet-population-observations-20261129.json spread_op_0x07). The
-    // authored Z/Y rotation after the scales is not applied: the observed DATs author zero.
-    fn op_07_offset(&self, unit_radius: f32, yaw: f32, pitch: f32) -> [f32; 3] {
         let r = self.base_radius + self.radius_variance * unit_radius;
         let (sb, cb) = pitch.sin_cos();
         let (sa, ca) = yaw.sin_cos();
-        [
+        let scaled = [
             r * cb * self.axis_scale[0],
             r * sb * sa * self.axis_scale[1],
             -r * sb * ca * self.axis_scale[2],
-        ]
+        ];
+        rotate_z_then_y(scaled, self.rotation_z, self.rotation_y)
     }
 }
 
@@ -2299,10 +2282,12 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     radius_variance: f32_le(body, payload),
                     base_radius: f32_le(body, payload + 4),
                     axis_scale: [1.0; 3],
+                    rotation_z: 0.0,
+                    rotation_y: 0.0,
                     offsets_batched_element: false,
                 });
             }
-            0x07 if payload + 20 <= body.len() => {
+            0x07 if payload + 28 <= body.len() => {
                 position_variance = Some(PositionVariance {
                     radius_variance: f32_le(body, payload),
                     base_radius: f32_le(body, payload + 4),
@@ -2311,6 +2296,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                         f32_le(body, payload + 12),
                         f32_le(body, payload + 16),
                     ],
+                    rotation_z: f32_le(body, payload + 20),
+                    rotation_y: f32_le(body, payload + 24),
                     offsets_batched_element: true,
                 });
             }
@@ -7542,6 +7529,28 @@ mod tests {
         std::fs::read(loc.path_under(&root)).ok()
     }
 
+    // ROM9/0/13 authors a nonzero rotation on 0x07 (generator gw33), so its spread is tilted.
+    #[test]
+    fn real_dat_0x07_spread_carries_its_authored_rotation() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let Ok(bytes) = std::fs::read(root.root().join("ROM9/0/13.DAT")) else {
+            eprintln!("SKIP (real-DAT guard): no ROM9/0/13.DAT");
+            return;
+        };
+        let rotated = crate::chunk::walk(&bytes)
+            .flatten()
+            .filter(|c| {
+                crate::kind::ChunkKind::from_u8(c.kind) == Some(crate::kind::ChunkKind::Generator)
+            })
+            .filter_map(|c| ParticleGeneratorDef::parse(c.data).ok().flatten())
+            .filter_map(|d| d.position_variance)
+            .filter(|v| v.rotation_z != 0.0 || v.rotation_y != 0.0)
+            .count();
+        assert!(rotated > 0, "no rotated 0x07 spread in ROM9/0/13.DAT");
+    }
+
     // La Theine's rain curtain is the canonical precipitation generator: camera-following, a
     // sprite-sheet flipbook, a 9-bit particle count, a 20-unit spawn sphere and downward
     // FFXI-frame velocity + gravity. Every one of those is a field this module had to learn to
@@ -8005,21 +8014,34 @@ mod tests {
     }
 
     #[test]
-    fn position_variance_spreads_over_the_full_radius() {
+    fn op_07_rotation_applies_after_the_axis_scales() {
+        let pv = PositionVariance {
+            radius_variance: 0.0,
+            base_radius: 2.0,
+            axis_scale: [3.0, 1.0, 1.0],
+            rotation_z: std::f32::consts::FRAC_PI_2,
+            rotation_y: 0.0,
+            offsets_batched_element: true,
+        };
+        let o = pv.offset(0.0, 0.0, 0.0);
+        assert!(o[0].abs() < 1e-4 && (o[1] - 6.0).abs() < 1e-4 && o[2].abs() < 1e-4);
+    }
+
+    #[test]
+    fn position_variance_draws_a_shell_from_the_base_radius() {
         let pv = PositionVariance {
             radius_variance: 20.0,
             base_radius: 4.0,
             axis_scale: [1.0; 3],
+            rotation_z: 0.0,
+            rotation_y: 0.0,
             offsets_batched_element: false,
         };
         assert_eq!(pv.max_radius(), 24.0);
         let len = |o: [f32; 3]| (o[0] * o[0] + o[1] * o[1] + o[2] * o[2]).sqrt();
-        assert!(
-            len(pv.offset(0.0, 1.0, 0.5)).abs() < 1e-5,
-            "u=0 is the origin"
-        );
+        assert!((len(pv.offset(0.0, 1.0, 0.5)) - 4.0).abs() < 1e-4);
         assert!((len(pv.offset(1.0, 1.0, 0.5)) - 24.0).abs() < 1e-4);
-        assert!((len(pv.offset(0.5, -2.0, 1.2)) - 12.0).abs() < 1e-4);
+        assert!((len(pv.offset(0.5, -2.0, 1.2)) - 14.0).abs() < 1e-4);
     }
 
     // Op 0x07: the radius starts at the base, X is the polar axis, and the scales stretch each
@@ -8030,6 +8052,8 @@ mod tests {
             radius_variance: 20.0,
             base_radius: 4.0,
             axis_scale: [3.0, 0.8, 1.0],
+            rotation_z: 0.0,
+            rotation_y: 0.0,
             offsets_batched_element: true,
         };
         let close = |a: [f32; 3], b: [f32; 3]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-4);
