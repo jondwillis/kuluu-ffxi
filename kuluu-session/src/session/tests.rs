@@ -11292,10 +11292,11 @@ fn gain_lines_use_the_install_status_noun() {
     }
 }
 
-/// The Job Points category table is menu-only, so basic message 720 fails and
-/// prints no line. Self-skips without game files.
+/// The job point result line names the category from the category id in
+/// parameter 0 and the level in parameter 1 (docs/job-points-observations-20261223.md).
+/// Self-skips without game files.
 #[test]
-fn job_point_category_basic_message_prints_no_line() {
+fn job_point_result_line_names_the_category() {
     let Some(root) = test_dat_root() else {
         eprintln!("skipping: no FFXI install");
         return;
@@ -11304,57 +11305,33 @@ fn job_point_category_basic_message_prints_no_line() {
         eprintln!("skipping: install has no basic-message table");
         return;
     };
-    {
-        let (message, data1, data2) = (720u16, 32u32, 1u32);
-        assert!(
-            tables.has_entry(message as usize),
-            "message {message} must exist in the table"
-        );
-        let mut numbers = [0i64; sysmes::PARAM_SLOTS];
-        numbers[MES_PARAM_ACTION_ID] = data1 as i64;
-        numbers[MES_PARAM_MAIN_VALUE] = data2 as i64;
-        let lines = super::build_battle2_line(
-            Some(&tables),
-            message,
-            BattleNames {
-                cas: "Daisy",
-                tar: "Daisy",
-                cas_articleless: true,
-                tar_articleless: true,
-                cas_female: false,
-                tar_female: false,
-            },
-            data1,
-            data2,
-            0,
-            numbers,
-        );
-        assert!(
-            lines.is_empty(),
-            "message {message} must print no line outside its menu: {lines:?}"
-        );
-
-        let mut packet = vec![0u8; 24];
-        packet[0..4].copy_from_slice(&1u32.to_le_bytes());
-        packet[4..8].copy_from_slice(&1u32.to_le_bytes());
-        packet[8..12].copy_from_slice(&data1.to_le_bytes());
-        packet[12..16].copy_from_slice(&data2.to_le_bytes());
-        packet[20..22].copy_from_slice(&message.to_le_bytes());
-        let names = std::collections::HashMap::from([(1u32, "Daisy".to_string())]);
-        let decoded = super::decode_battle_message(
-            &packet,
-            &names,
-            &std::collections::HashMap::new(),
-            true,
-            Some(&tables),
-            1,
-            &super::PartyRoster::default(),
-        );
-        assert!(
-            decoded.is_empty(),
-            "message {message} must print no line on 0x029 either: {decoded:?}"
-        );
-    }
+    let (message, data1, data2) = (720u16, 32u32, 1u32);
+    let mut numbers = [0i64; sysmes::PARAM_SLOTS];
+    numbers[MES_PARAM_ACTION_ID] = data1 as i64;
+    numbers[MES_PARAM_MAIN_VALUE] = data2 as i64;
+    let lines = super::build_battle2_line(
+        Some(&tables),
+        message,
+        BattleNames {
+            cas: "Daisy",
+            tar: "Daisy",
+            cas_articleless: true,
+            tar_articleless: true,
+            cas_female: false,
+            tar_female: false,
+        },
+        data1,
+        data2,
+        0,
+        numbers,
+    );
+    let category = ffxi_dat::job_points::JobPointTable::open(&root);
+    let name = category.category(1, 0).expect("WAR category 0").name;
+    let text: Vec<&str> = lines.iter().map(|line| line.text.as_str()).collect();
+    assert_eq!(
+        text,
+        [format!("Your {name} modification has risen to level 1.")]
+    );
 }
 
 /// The Merit Points result lines name the category from the merit id half in

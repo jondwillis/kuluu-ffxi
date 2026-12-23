@@ -664,6 +664,42 @@ impl Keepalive<'_> {
                     });
                 }
             }
+            AgentCommand::RequestJobPoints => {
+                let payload = build_subpacket_job_points_request(self.sub_seq);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "job point request failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("job point request: {e}"),
+                    });
+                }
+            }
+            AgentCommand::SpendJobPoint { id } => {
+                let payload = build_subpacket_job_point_spend(self.sub_seq, id);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, id, "job point spend failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("job point spend: {e}"),
+                    });
+                }
+            }
             AgentCommand::SetMeritMode { limit } => {
                 let payload = build_subpacket_merit_mode(self.sub_seq, limit);
                 self.sub_seq = self.sub_seq.wrapping_add(1);

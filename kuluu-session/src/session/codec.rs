@@ -1674,6 +1674,23 @@ pub(crate) fn build_subpacket_merit_spend(sync: u16, merit_id: u16, raise: bool)
     buf
 }
 
+/// c2s 0x0C0: asks for the job point levels. Header only.
+pub(crate) fn build_subpacket_job_points_request(sync: u16) -> Vec<u8> {
+    build_subpacket_header(ffxi_proto::map::c2s::JOB_POINTS_REQUEST, 1, sync).to_vec()
+}
+
+/// c2s 0x0BF: one job point category raise.
+pub(crate) fn build_subpacket_job_point_spend(sync: u16, id: u16) -> Vec<u8> {
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::JOB_POINT_SPEND,
+        2,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&ffxi_proto::progression::job_point_spend_body(id));
+    buf
+}
+
 /// c2s 0x0BE: the Mode Switch rows, EXP or Limit Points.
 pub(crate) fn build_subpacket_merit_mode(sync: u16, limit: bool) -> Vec<u8> {
     let mut buf = vec![0u8; 12];

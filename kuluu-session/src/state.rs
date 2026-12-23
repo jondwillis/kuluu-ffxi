@@ -2875,6 +2875,7 @@ impl SessionState {
             | AgentEvent::UnityRankingReceived { .. }
             | AgentEvent::MeritBalancesReceived { .. }
             | AgentEvent::MeritLevelsReceived { .. }
+            | AgentEvent::JobPointLevelsReceived { .. }
             | AgentEvent::MapMarkerMasksReceived { .. }
             | AgentEvent::MazeUnlocksReceived(_)
             | AgentEvent::JobPointBalancesReceived { .. }
@@ -3053,6 +3054,10 @@ pub enum AgentEvent {
     /// An s2c 0x08C list: the level and next cost of some or all merits.
     MeritLevelsReceived {
         entries: Vec<ffxi_proto::progression::MeritEntry>,
+    },
+    /// An s2c 0x08D list: the level and next cost of some job point categories.
+    JobPointLevelsReceived {
+        entries: Vec<ffxi_proto::progression::JobPointEntry>,
     },
     /// An s2c 0x063 type 5 block: the Job Point balances of every job.
     JobPointBalancesReceived {
@@ -5013,6 +5018,16 @@ pub enum AgentCommand {
     SpendMerit {
         merit_id: u16,
         raise: bool,
+    },
+
+    /// Ask for every job point category (c2s 0x0C0). The server answers with
+    /// several s2c 0x08D.
+    RequestJobPoints,
+
+    /// Raise one job point category by a level (c2s 0x0BF). The server
+    /// answers with s2c 0x063 type 5, 0x08D and basic message 720.
+    SpendJobPoint {
+        id: u16,
     },
 
     /// Earn Limit Points (`limit`) or experience points from Mode Switch

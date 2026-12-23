@@ -113,6 +113,18 @@ impl SessionState {
                 }
                 changed
             }
+            AgentEvent::JobPointLevelsReceived { entries } => {
+                let mut changed = false;
+                for entry in entries {
+                    let next = kuluu_snapshot::JobPointLevel {
+                        id: entry.id,
+                        next_cost: entry.next_cost,
+                        level: entry.level,
+                    };
+                    changed |= self.progression.set_job_point_level(next);
+                }
+                changed
+            }
             AgentEvent::JobPointBalancesReceived { points } => {
                 let next = Some(kuluu_snapshot::JobPointValues {
                     access: points.access,

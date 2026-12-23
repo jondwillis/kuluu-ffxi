@@ -46,6 +46,11 @@ pub mod c2s {
     // (docs/merit-spend-packets-20261214.md); see [`crate::progression::merit_spend_body`].
     pub const MERIT_SPEND: u16 = 0x0BE;
 
+    // Asks for the job point levels, answered in several s2c 0x08D. Empty body.
+    pub const JOB_POINTS_REQUEST: u16 = 0x0C0;
+    // Raises one job point category; see [`crate::progression::job_point_spend_body`].
+    pub const JOB_POINT_SPEND: u16 = 0x0BF;
+
     pub const GAMEOK: u16 = 0x00C;
     pub const NETEND: u16 = 0x00D;
     pub const ZONE_TRANSITION: u16 = 0x011;
@@ -1075,6 +1080,8 @@ pub mod s2c {
     // Merit levels and next costs, observed on the pinned reference
     // (docs/merit-spend-packets-20261214.md); see [`crate::progression::MeritEntry`].
     pub const MERIT_LIST: u16 = 0x08C;
+    // The job point levels; see [`crate::progression::JobPointEntry`].
+    pub const JOB_POINT_LEVELS: u16 = 0x08D;
 
     pub const SYSTEMMES: u16 = 0x053;
     /// The items a style lock refused, vendor/server/src/map/packets/s2c/
