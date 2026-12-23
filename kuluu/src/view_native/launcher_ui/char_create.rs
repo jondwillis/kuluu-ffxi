@@ -301,30 +301,41 @@ fn spawn_enum_row(
                 Text::new(label.to_string()),
                 ThemedText,
             ));
-            for (val, name) in table.iter() {
-                let val = *val;
-                let variant = if val == current {
-                    ButtonVariant::Primary
-                } else {
-                    ButtonVariant::Normal
-                };
-                row.spawn_empty()
-                    .apply_scene(bsn! {
-                        @FeathersButton {
-                            @variant: variant,
-                            @caption: bsn! {
-                                Text::new((*name).to_string())
-                                ThemedText
-                            },
-                        }
-                        Node { flex_grow: 1.0 }
-                        InheritableFont { font: {Handle::<Font>::default()} }
-                    })
-                    .insert(EnumChoice { field, value: val })
-                    .observe(move |_ev: On<Activate>, mut form: ResMut<CharCreateForm>| {
-                        form.set_field(field, val);
-                    });
-            }
+            row.spawn(Node {
+                flex_grow: 1.0,
+                min_width: Val::ZERO,
+                flex_wrap: FlexWrap::Wrap,
+                column_gap: Val::Px(6.0),
+                row_gap: Val::Px(6.0),
+                ..default()
+            })
+            .with_children(|choices| {
+                for (val, name) in table.iter() {
+                    let val = *val;
+                    let variant = if val == current {
+                        ButtonVariant::Primary
+                    } else {
+                        ButtonVariant::Normal
+                    };
+                    choices
+                        .spawn_empty()
+                        .apply_scene(bsn! {
+                            @FeathersButton {
+                                @variant: variant,
+                                @caption: bsn! {
+                                    Text::new((*name).to_string())
+                                    ThemedText
+                                },
+                            }
+                            Node { flex_grow: 1.0 }
+                            InheritableFont { font: {Handle::<Font>::default()} }
+                        })
+                        .insert(EnumChoice { field, value: val })
+                        .observe(move |_ev: On<Activate>, mut form: ResMut<CharCreateForm>| {
+                            form.set_field(field, val);
+                        });
+                }
+            });
         });
 }
 
