@@ -47,6 +47,16 @@
    "reason": "Both close the main menu at event start.",
    "identity": "november",
    "bead": "kuluu-next-f6s0.72.33"
+  },
+  {
+   "family": "menus",
+   "scenario": "Missions category menu: help title text and category list header",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: the help title box reads 'Search by Allegiance' as a scrolling marquee in the narrow box, and the category list has no header text. Kuluu: the title box reads a static 'Allegiance' and the list box adds an 'Allegiance' header.",
+   "bead": "kuluu-next-00h0",
+   "evidence": "artifacts/implement-b978-w64/00h0/",
+   "identity": "november"
   }
  ]
 }
