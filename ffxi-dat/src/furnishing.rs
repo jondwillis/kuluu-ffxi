@@ -46,6 +46,84 @@ pub const CELL: f32 = 0.6;
 /// has a smaller Y.
 const LEVEL_STEP: f32 = 0.1;
 
+/// DAT-space y of the top of a furnishing's solid box, relative to its
+/// origin: 1.0 above it, whatever the model's height (VA 0x1016EB50).
+const SOLID_TOP_Y: f32 = -1.0;
+
+/// One height unit of a record's height word, in DAT units (VA 0x101CE980).
+const HEIGHT_UNIT: f32 = 0.01;
+
+/// A furnishing whose origin is below this DAT-space y, so raised above it,
+/// does not block the player. The reference skips it in the movement contact
+/// pass (VA 0x1016FF00).
+const COLLISION_FLOOR_Y: f32 = -0.1;
+
+/// The room model whose ground-floor wall slots stand further from the wall
+/// (VA 0x101CE460).
+const NARROW_WALL_ROOM_MODEL: u16 = 0x121;
+
+/// The five ground-floor wall slots as (x sign, z), in slot order
+/// (VA 0x10338F3C).
+const GROUND_WALL_SLOTS: [(f32, f32); 5] = [
+    (1.0, 4.55),
+    (1.0, -4.8),
+    (-1.0, -4.8),
+    (-1.0, 0.0),
+    (-1.0, 4.55),
+];
+const GROUND_WALL_X: f32 = 6.5;
+const GROUND_WALL_X_NARROW: f32 = 6.233;
+const GROUND_WALL_Y: f32 = -3.0;
+
+/// The second floor's wall slots stack four heights at each place along a
+/// wall (VA 0x10338F44).
+const UPPER_WALL_HEIGHTS: [f32; 4] = [-5.6, -3.2, -2.5, -1.8];
+const UPPER_WALL_PLACES: [f32; 9] = [-6.2, -5.15, -4.1, -1.0, 0.0, 1.0, 4.1, 5.15, 6.2];
+const UPPER_SIDE_WALL: f32 = 6.2;
+const UPPER_END_WALL: f32 = 8.0;
+
+/// DAT-space position of wall `slot` on `floor` in the room of
+/// `room_model`. `None` for an unknown floor or slot.
+fn wall_slot(room_model: u16, floor: u8, slot: u8) -> Option<[f32; 3]> {
+    let slot = usize::from(slot);
+    match floor {
+        0 => {
+            let &(sign, z) = GROUND_WALL_SLOTS.get(slot)?;
+            let x = if room_model == NARROW_WALL_ROOM_MODEL {
+                GROUND_WALL_X_NARROW
+            } else {
+                GROUND_WALL_X
+            };
+            Some([sign * x, GROUND_WALL_Y, z])
+        }
+        1 => {
+            // Slots run along the west wall, the north wall, the east wall
+            // and then the south wall.
+            let places = UPPER_WALL_PLACES.len();
+            let (place, height) = (slot / 4, UPPER_WALL_HEIGHTS[slot % 4]);
+            let ends = [-4.0, 0.0, 4.0];
+            let (x, z) = if place < places {
+                (-UPPER_SIDE_WALL, UPPER_WALL_PLACES[place])
+            } else if place < places + ends.len() {
+                (ends[place - places], UPPER_END_WALL)
+            } else if place < 2 * places + ends.len() {
+                (
+                    UPPER_SIDE_WALL,
+                    UPPER_WALL_PLACES[place - places - ends.len()],
+                )
+            } else {
+                let south = [-4.0, 4.0];
+                (
+                    *south.get(place - 2 * places - ends.len())?,
+                    -UPPER_END_WALL,
+                )
+            };
+            Some([x, height, z])
+        }
+        _ => None,
+    }
+}
+
 /// The cell at the DAT-space origin for each floor index, as (column, level,
 /// row). Floor 0 is the ground floor, floor 1 the second floor.
 const FLOOR_ORIGIN: [[f32; 3]; 2] = [[10.0, 0.0, 12.0], [10.0, 0.0, 13.0]];
@@ -79,6 +157,38 @@ impl FurnishingRecord {
         } else {
             (self.depth, self.width)
         }
+    }
+
+    /// DAT-space centre and yaw of this furnishing where the reference draws
+    /// it in the room of `room_model`. A wall furnishing takes the wall slot
+    /// that the cell's column names; a floor furnishing takes [`floor_pose`].
+    ///
+    /// [`floor_pose`]: Self::floor_pose
+    pub fn placed_pose(&self, room_model: u16, cell: FurnishingCell) -> Option<([f32; 3], f32)> {
+        if !self.is_wall() {
+            return self.floor_pose(cell);
+        }
+        if !(0..4).contains(&cell.rotation) {
+            return None;
+        }
+        let slot = u8::try_from(cell.column).ok()?;
+        let position = wall_slot(room_model, cell.floor, slot)?;
+        let yaw = f32::from(cell.rotation) * std::f32::consts::FRAC_PI_2;
+        Some((position, yaw))
+    }
+
+    /// Smallest and largest corner of the box that blocks the player, relative
+    /// to the furnishing's origin, in DAT units at rotation 0. It covers the
+    /// footprint, reaches 1.0 above the origin and half the record's height
+    /// below it. `None` when the furnishing at `origin_y` is raised too high to
+    /// block (VA 0x101CE980, 0x1016FF00, 0x1016EB50).
+    pub fn collision_box(&self, origin_y: f32) -> Option<([f32; 3], [f32; 3])> {
+        (origin_y >= COLLISION_FLOOR_Y).then(|| {
+            let x = f32::from(self.width) * CELL / 2.0;
+            let z = f32::from(self.depth) * CELL / 2.0;
+            let bottom = f32::from(self.height) * HEIGHT_UNIT / 2.0;
+            ([-x, SOLID_TOP_Y, -z], [x, bottom, z])
+        })
     }
 
     /// DAT-space centre and yaw of this furnishing on `floor` at the stored
@@ -350,5 +460,59 @@ mod tests {
             height: 240,
         };
         assert_eq!(clock.floor_pose(cell(0, 0, 0, 0)), None);
+    }
+
+    #[test]
+    fn the_collision_box_covers_the_footprint_unless_raised() {
+        let bed = FurnishingRecord {
+            flags: 0,
+            item: 2,
+            width: 4,
+            depth: 6,
+            height: 70,
+        };
+        let (min, max) = bed.collision_box(0.0).unwrap();
+        assert_eq!(min, [-2.0 * CELL, -1.0, -3.0 * CELL]);
+        assert_eq!(max, [2.0 * CELL, 0.35, 3.0 * CELL]);
+        assert!(bed.collision_box(-LEVEL_STEP).is_some(), "level 1");
+        assert!(bed.collision_box(-2.0 * LEVEL_STEP).is_none(), "level 2");
+        assert!(bed.collision_box(GROUND_WALL_Y).is_none(), "on a wall");
+    }
+
+    #[test]
+    fn a_wall_furnishing_takes_the_slot_of_its_column() {
+        let clock = FurnishingRecord {
+            flags: FLAG_WALL,
+            item: 0xE7A,
+            width: 1,
+            depth: 1,
+            height: 240,
+        };
+        let cell = |floor, column| FurnishingCell {
+            floor,
+            column,
+            level: 0,
+            row: 0,
+            rotation: 3,
+        };
+        let pose = |model, floor, column| {
+            clock
+                .placed_pose(model, cell(floor, column))
+                .map(|(position, _)| position)
+        };
+        assert_eq!(pose(0x101, 0, 3), Some([-6.5, -3.0, 0.0]));
+        assert_eq!(pose(0x121, 0, 0), Some([6.233, -3.0, 4.55]));
+        assert_eq!(pose(0x101, 0, 5), None);
+        assert_eq!(pose(0x101, 1, 0), Some([-6.2, -5.6, -6.2]));
+        assert_eq!(pose(0x101, 1, 35), Some([-6.2, -1.8, 6.2]));
+        assert_eq!(pose(0x101, 1, 36), Some([-4.0, -5.6, 8.0]));
+        assert_eq!(pose(0x101, 1, 48), Some([6.2, -5.6, -6.2]));
+        assert_eq!(pose(0x101, 1, 83), Some([6.2, -1.8, 6.2]));
+        assert_eq!(pose(0x101, 1, 84), Some([-4.0, -5.6, -8.0]));
+        assert_eq!(pose(0x101, 1, 91), Some([4.0, -1.8, -8.0]));
+        assert_eq!(pose(0x101, 1, 92), None);
+        let (_, yaw) = clock.placed_pose(0x101, cell(0, 3)).unwrap();
+        assert!((yaw - 3.0 * std::f32::consts::FRAC_PI_2).abs() < 1e-6);
+        assert!(clock.floor_pose(cell(0, 3)).is_none());
     }
 }

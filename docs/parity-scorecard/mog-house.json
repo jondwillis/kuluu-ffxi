@@ -1053,11 +1053,10 @@
   {
    "family": "mog-house",
    "scenario": "Gardening: mature plant flowers glow",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a yellow glow around the stage 10 herb flowers; Kuluu draws the model without it.",
+   "status": "matched",
+   "reason": "Both draw a yellow glow and points of light around the stage 10 herb flowers.",
    "bead": "kuluu-next-88dy",
-   "evidence": "artifacts/implement-1462-w58/h_ref1_ref.png, artifacts/implement-1462-w58/p10_kuluu.png; reference artifacts/survey-8409-n/ref/c20-mature.png; Kuluu 6f599f2ba build",
+   "evidence": "reference artifacts/survey-8409-n/ref/c20-mature.png; Kuluu 794f37bc5 artifacts/implement-1462-w68/k7-pot-near.png, glow-compare.png",
    "identity": "november"
   }
  ]

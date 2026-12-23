@@ -7,11 +7,13 @@
 //! the snapshot every frame, so entry, Layout changes, leaving, and a zone or
 //! session reset all take the same path. It does not depend on the Layout UI.
 //!
-//! The pose of a floor furnishing comes from
-//! [`ffxi_dat::furnishing::FurnishingRecord::floor_pose`] and the model from
+//! The pose of a furnishing comes from
+//! [`ffxi_dat::furnishing::FurnishingRecord::placed_pose`] and the model from
 //! [`ffxi_dat::vehicle::static_model_file_id`], the reference's furniture
-//! model map. Wall furnishings, mannequins and the other special builders are
-//! not drawn yet, and a guest sees no furniture: their rules are unobserved.
+//! model map. The model file's auto-run generators run on the drawn
+//! furnishing. A furnishing that is not raised carries a
+//! [`FurnitureCollisionBox`], which the walker treats as solid. Mannequins and the other special builders are not
+//! drawn yet, and a guest sees no furniture.
 //!
 //! [`SceneSnapshot::furnishings`]: kuluu_snapshot::SceneSnapshot::furnishings
 
@@ -23,6 +25,7 @@ use ffxi_dat::furnishing::{FurnishingCell, FurnishingTable, FURNISHING_DATA_FILE
 use ffxi_dat::vehicle::static_model_file_id;
 use kuluu_snapshot::{FurnishingPlacement, SceneSnapshot};
 
+use kuluu_render_gfx::action_assets::{parse_action_bytes, ActionAssets, ActorAutoRunEffects};
 use kuluu_render_gfx::dat_mmb::LoadMmbRequest;
 
 /// The Mog House scene features. The reference baseline draws placed
@@ -66,6 +69,14 @@ pub struct PlacedFurniture(pub FurnishingPlacement);
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PlacedPlant(pub FurnishingPlacement);
 
+/// The solid box of a drawn furnishing, as its corners in model space. It
+/// turns with the entity's transform.
+#[derive(Component, Debug, Clone, Copy, PartialEq)]
+pub struct FurnitureCollisionBox {
+    pub min: Vec3,
+    pub max: Vec3,
+}
+
 /// Height of a plant model's origin above its pot's (VA 0x101CF030).
 const PLANT_RAISE: f32 = 0.3;
 
@@ -74,7 +85,9 @@ const PLANT_RAISE: f32 = 0.3;
 #[derive(Component)]
 pub(crate) struct LoadingFurnitureModel {
     file_id: u32,
-    task: Task<Vec<usize>>,
+    task: Task<FurnitureModelRead>,
+    /// The model file's effects, when it has auto-run generators.
+    effects: Option<Arc<ActionAssets>>,
     /// The chunks once read, held while the floor under the model has no
     /// lighting yet.
     chunks: Option<Vec<usize>>,
@@ -109,11 +122,39 @@ impl LoadingFurnitureModel {
         Self {
             file_id,
             task: AsyncComputeTaskPool::get()
-                .spawn(async move { crate::static_look_model::mmb_chunks(&root, file_id) }),
+                .spawn(async move { read_furniture_model(&root, file_id) }),
+            effects: None,
             chunks: None,
             unlit_frames: 0,
         }
     }
+}
+
+/// What the background read takes from a furnishing model file.
+struct FurnitureModelRead {
+    chunks: Vec<usize>,
+    effects: Option<Arc<ActionAssets>>,
+}
+
+fn read_furniture_model(root: &ffxi_dat::DatRoot, file_id: u32) -> FurnitureModelRead {
+    let effects = root
+        .resolve(file_id)
+        .ok()
+        .and_then(|location| std::fs::read(location.path_under(root)).ok())
+        .and_then(|bytes| auto_run_effects(&bytes));
+    FurnitureModelRead {
+        chunks: crate::static_look_model::mmb_chunks(root, file_id),
+        effects,
+    }
+}
+
+/// The effects of a model file whose generators or sounds run by themselves,
+/// such as the glow of a mature plant.
+fn auto_run_effects(model: &[u8]) -> Option<Arc<ActionAssets>> {
+    let (_, assets, _) = parse_action_bytes(model);
+    let runs = assets.particle_defs.values().any(|def| def.auto_run)
+        || assets.sound_defs.values().any(|def| def.auto_run);
+    runs.then(|| Arc::new(assets))
 }
 
 /// The furnishing table, read once from the install.
@@ -170,6 +211,36 @@ pub(crate) fn shown_placements(
         .filter(move |placement| own_room && Some(placement.floor) == floor)
 }
 
+/// The transform and model file of `placement` as the room of `room_model`
+/// draws it, with its solid box. `None` when it has no pose or no model.
+fn placed_furnishing(
+    table: &FurnishingTable,
+    room_model: u16,
+    placement: &FurnishingPlacement,
+) -> Option<(Transform, u32, Option<FurnitureCollisionBox>)> {
+    let record = table.record(placement.item)?;
+    let file_id = static_model_file_id(u32::from(placement.item))?;
+    let (position, yaw) = record.placed_pose(room_model, cell(placement))?;
+    let transform = crate::transport::native_model_transform(Vec3::from_array(position), yaw);
+    let solid = record
+        .collision_box(position[1])
+        .map(|(min, max)| FurnitureCollisionBox {
+            min: Vec3::from_array(min),
+            max: Vec3::from_array(max),
+        });
+    Some((transform, file_id, solid))
+}
+
+fn cell(placement: &FurnishingPlacement) -> FurnishingCell {
+    FurnishingCell {
+        floor: placement.floor,
+        column: placement.column,
+        level: placement.level,
+        row: placement.row,
+        rotation: placement.rotation,
+    }
+}
+
 /// The DAT-space transform of `placement` and its model file, or `None` when
 /// it has no floor pose or no model.
 pub(crate) fn furniture_transform(
@@ -178,13 +249,7 @@ pub(crate) fn furniture_transform(
 ) -> Option<(Transform, u32)> {
     let record = table.record(placement.item)?;
     let file_id = static_model_file_id(u32::from(placement.item))?;
-    let (position, yaw) = record.floor_pose(FurnishingCell {
-        floor: placement.floor,
-        column: placement.column,
-        level: placement.level,
-        row: placement.row,
-        rotation: placement.rotation,
-    })?;
+    let (position, yaw) = record.floor_pose(cell(placement))?;
     let transform = crate::transport::native_model_transform(Vec3::from_array(position), yaw);
     Some((transform, file_id))
 }
@@ -217,6 +282,7 @@ fn sync_placed_furniture(
         return;
     };
     let shown: Vec<FurnishingPlacement> = shown_placements(&scene.snapshot).copied().collect();
+    let room_model = scene.snapshot.myroom.map_or(0, |room| room.model);
     for (entity, furniture) in &drawn {
         if !shown.contains(&furniture.0) {
             commands.entity(entity).despawn();
@@ -234,7 +300,8 @@ fn sync_placed_furniture(
         if drawn.iter().any(|(_, furniture)| furniture.0 == placement) {
             continue;
         }
-        let Some((transform, file_id)) = furniture_transform(&table, &placement) else {
+        let Some((transform, file_id, solid)) = placed_furnishing(&table, room_model, &placement)
+        else {
             continue;
         };
         let mut furniture = commands.spawn((
@@ -243,6 +310,9 @@ fn sync_placed_furniture(
             transform,
             Visibility::default(),
         ));
+        if let Some(solid) = solid {
+            furniture.insert(solid);
+        }
         if let Some(root) = dat_root.get().cloned() {
             furniture.insert(LoadingFurnitureModel::start(root, file_id));
         }
@@ -278,7 +348,10 @@ fn request_furniture_models(
 ) {
     for (entity, transform, mut pending, unlit) in &mut loading {
         if pending.chunks.is_none() {
-            pending.chunks = future::block_on(future::poll_once(&mut pending.task));
+            if let Some(read) = future::block_on(future::poll_once(&mut pending.task)) {
+                pending.chunks = Some(read.chunks);
+                pending.effects = read.effects;
+            }
         }
         if pending.chunks.is_none() {
             continue;
@@ -307,6 +380,12 @@ fn request_furniture_models(
                 sub_area_link: 0,
                 voyage_backdrop: false,
             });
+        }
+        // The Layout preview is a picture of the model, so it runs nothing.
+        if let Some(assets) = pending.effects.take().filter(|_| !unlit) {
+            commands
+                .entity(entity)
+                .insert(ActorAutoRunEffects { assets });
         }
         commands.entity(entity).remove::<LoadingFurnitureModel>();
     }
@@ -422,9 +501,44 @@ mod tests {
         assert!(transform.translation.distance(expected.translation) < 1e-5);
         let clock = FurnishingPlacement {
             item: 0xE7A,
+            column: 3,
+            rotation: 3,
             ..bed()
         };
         assert!(furniture_transform(&table(), &clock).is_none(), "wall item");
+        let (transform, _, solid) = placed_furnishing(&table(), 0x101, &clock).unwrap();
+        let wall = crate::transport::native_model_transform(
+            Vec3::new(-6.5, -3.0, 0.0),
+            3.0 * std::f32::consts::FRAC_PI_2,
+        );
+        assert!(transform.translation.distance(wall.translation) < 1e-5);
+        assert_eq!(solid, None, "a wall item does not block");
+    }
+
+    #[test]
+    fn a_drawn_floor_furnishing_is_solid_until_it_leaves() {
+        let mut app = app(snapshot(vec![bed()], Some(0)));
+        app.update();
+        let boxes = |app: &mut App| {
+            let mut query = app.world_mut().query::<&FurnitureCollisionBox>();
+            query.iter(app.world()).copied().collect::<Vec<_>>()
+        };
+        let drawn = boxes(&mut app);
+        assert_eq!(drawn.len(), 1);
+        assert!(
+            drawn[0].min.distance(Vec3::new(-1.2, -1.0, -1.8)) < 1e-5,
+            "{drawn:?}"
+        );
+        assert!(
+            drawn[0].max.distance(Vec3::new(1.2, 0.35, 1.8)) < 1e-5,
+            "{drawn:?}"
+        );
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .myroom = None;
+        app.update();
+        assert!(boxes(&mut app).is_empty());
     }
 
     #[test]
