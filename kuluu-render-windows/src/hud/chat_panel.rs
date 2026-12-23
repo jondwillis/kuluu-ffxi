@@ -655,7 +655,11 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // white; another's (69) keeps the pale log yellow
         // (docs/config-client-local-paired-observations-20261201.json).
         // Event dialogue (152) and narration (190) keep the white of a Say line.
-        None | Some(9 | 59 | 101 | 102 | 107 | 111 | 142 | 152 | 157 | 190 | 191) => Color::WHITE,
+        // The Abyssea visitant light rows and zone-in notice (146) read white
+        // (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json).
+        None | Some(9 | 59 | 101 | 102 | 107 | 111 | 142 | 146 | 152 | 157 | 190 | 191) => {
+            Color::WHITE
+        }
         Some(10) => Color::srgb_u8(255, 184, 201),
         // Skill-up lines (129) share the option-line cream; the reward and
         // experience lines (131) are a shade paler, as sampled from the paired kill frames.
@@ -2619,8 +2623,9 @@ mod tests {
     }
 
     #[test]
-    fn event_narration_lines_draw_white() {
+    fn event_narration_and_visitant_light_lines_draw_white() {
         assert_eq!(game_message_color(Some(190)), Some(Color::WHITE));
+        assert_eq!(game_message_color(Some(146)), Some(Color::WHITE));
     }
 
     #[test]
