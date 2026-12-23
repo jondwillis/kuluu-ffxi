@@ -879,7 +879,8 @@ pub fn build_subpacket_layout_end(sync: u16) -> Vec<u8> {
 
 /// c2s 0x0FA for a Layout placement of the furnishing in `container` `slot`
 /// at the cell (docs/mog-layout-reference-observations-20261216.json). The
-/// level byte was 0 in every observed placement.
+/// height byte was 0 in every observed placement. The server takes the floor
+/// byte as the floor the furnishing stands on.
 pub fn build_subpacket_layout_place(
     sync: u16,
     edit: crate::furnishing::LayoutPlacement,
@@ -888,6 +889,7 @@ pub fn build_subpacket_layout_place(
     buf[4..6].copy_from_slice(&edit.item.to_le_bytes());
     buf[6] = edit.slot;
     buf[7] = edit.container;
+    buf[8] = edit.floor;
     buf[9] = edit.column as u8;
     buf[11] = edit.row as u8;
     buf[12] = edit.rotation as u8;

@@ -104,6 +104,8 @@ pub const LAYOUT_CONTAINERS: [u8; 2] = [1, 9];
 /// A Layout placement or rearrangement that the session sends as c2s 0x0FA.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LayoutPlacement {
+    /// The floor of the room: 0, or 1 on the second floor.
+    pub floor: u8,
     pub container: u8,
     pub slot: u8,
     pub item: u16,
@@ -335,11 +337,15 @@ impl SafeFurnishings {
         self.kinds.get(&item).copied().flatten()
     }
 
-    /// The furnishings of `container` as (slot, item), in slot order.
-    pub fn rows(&self, container: u8) -> Vec<(u8, u16)> {
+    /// The furnishings of `container` that Layout lists on `floor` as (slot,
+    /// item), in slot order. The reference left out the ones standing on the
+    /// other floor
+    /// (docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json).
+    pub fn rows(&self, container: u8, floor: u8) -> Vec<(u8, u16)> {
         self.slots
             .range((container, 0)..=(container, u8::MAX))
             .filter(|(_, slot)| is_furnishing_item(slot.item))
+            .filter(|(_, slot)| slot.placement.is_none_or(|placed| placed.floor == floor))
             .map(|(&(_, index), slot)| (index, slot.item))
             .collect()
     }
@@ -560,8 +566,8 @@ pub(crate) mod tests {
         safes.apply_list(&list(1, 4, 572, 12));
         safes.apply_list(&list(0, 5, 2, 1));
         safes.apply_list(&list(9, 1, 217, 1));
-        assert_eq!(safes.rows(1), [(1, 2), (2, 23), (3, 217)]);
-        assert_eq!(safes.rows(9), [(1, 217)]);
+        assert_eq!(safes.rows(1, 0), [(1, 2), (2, 23), (3, 217)]);
+        assert_eq!(safes.rows(9, 0), [(1, 217)]);
         let placed: Vec<_> = safes.placed(0).iter().map(|p| (p.slot, p.row)).collect();
         assert_eq!(placed, [(1, 6)]);
         assert!(safes.placed(1).is_empty());
@@ -575,7 +581,7 @@ pub(crate) mod tests {
         num[4..6].copy_from_slice(&[1, 3]);
         safes.apply_num(&ItemNum::decode(&num).unwrap());
         safes.apply_list(&list(1, 2, 0, 0));
-        assert_eq!(safes.rows(1), [(1, 2)]);
+        assert_eq!(safes.rows(1, 0), [(1, 2)]);
     }
 
     #[test]

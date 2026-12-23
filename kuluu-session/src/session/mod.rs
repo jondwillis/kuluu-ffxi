@@ -263,6 +263,13 @@ impl SelfMogState {
         })
     }
 
+    /// The floor of the room the Layout menus edit: 1 on the second floor.
+    fn layout_floor(&self) -> u8 {
+        self.myroom.map_or(0, |room| {
+            u8::from(room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F)
+        })
+    }
+
     /// A zone-in event is known but the event VM has not begun it yet. The
     /// server already holds the player in the event, so requests it drops
     /// while InEvent wait as they do for an open event.

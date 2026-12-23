@@ -662,7 +662,7 @@
    "scenario": "Placed mannequin menu Equip / Rearrange / Remove / Layout / Remove All and the Equip slot grid",
    "status": "matched",
    "bead": "kuluu-next-f6s0.24.3.2",
-   "evidence": "docs/mog-house-mannequin-dress-paired-implement-1462-w84-20261223.json; frames q12 q13 u10-u12 w12 w13 in artifacts/implement-1462-w84",
+   "evidence": "Menu, help, dim Remove All, grid, gear and slot lists, wear and Unequip All matched (w84). The close view's opening turn and Down from Unequip All to Main matched in a w88 launch (artifacts/implement-1462-w88/x1_kuluu.png artifacts/implement-1462-w88/v2_kuluu.png); docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json",
    "identity": "november",
    "reason": "Menu rows, help lines, dim Remove All, grid, gear list, slot list, card, wear, take off and Unequip All matched in a paired launch of commit 4e6b1e34e before its last changes: the close view's opening turn and the Down wrap from Unequip All.",
    "reason_class": "needs-fix"
@@ -672,7 +672,7 @@
    "scenario": "Placed wall furnishing menu Rearrange / Remove / Layout / Remove All and the wall-plane Rearrange frame",
    "status": "matched",
    "bead": "kuluu-next-f6s0.24.3.2",
-   "evidence": "docs/mog-house-mannequin-dress-paired-implement-1462-w84-20261223.json; frames q4 q6 q7 q8 q9 in artifacts/implement-1462-w84",
+   "evidence": "Menu, view, slot step and stored slot matched on 1F (w84). Red cursor outline and blue free-slot outlines matched in a w88 launch (artifacts/implement-1462-w88/q10_kuluu.png against artifacts/implement-1462-w84/q7_ref.png); docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json",
    "identity": "november",
    "reason": "Menu, view, wall outlines, slot step and stored slot matched in a paired launch. The redder cursor outline and the blue free-slot outlines were added after that launch and are not yet seen in Kuluu.",
    "reason_class": "needs-fix"
@@ -716,10 +716,8 @@
   {
    "family": "mog-house",
    "scenario": "Mannequin: dress a mannequin and its pose",
-   "status": "different",
-   "evidence": "docs/mog-house-mannequin-dress-paired-implement-1462-w84-20261223.json",
-   "reason": "Dressing matches the reference (Equip grid, c2s 0x03B, identical extdata). The pose choice is not implemented or observed.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "Dressing matched (w84). No client offers a pose menu; all seven server pose values draw the same stances in both clients (artifacts/implement-1462-w88/p2_kuluu.png against artifacts/implement-1462-w88/c1_ref.png); docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json",
    "identity": "november",
    "bead": "kuluu-next-f6s0.24.3.2"
   },
@@ -1090,6 +1088,32 @@
    "reason": "Campfire (item 0x126) is a tripod brazier with flame at the same cell in both.",
    "bead": "kuluu-next-f6s0.24.3.2",
    "evidence": "artifacts/implement-1462-w74/r02_ref.png, artifacts/implement-1462-w74/r02_kuluu.png; reference 4cb22de, game 30261102_0",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout view with no menu: object cursor, arrow selection and camera follow",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "evidence": "Layout over placed furnishings opens with no menu; the arrow marks the selection and five arrow steps reached the same furnishing and view (artifacts/implement-1462-w88/kb1_kuluu.png artifacts/implement-1462-w88/kb5_kuluu.png against artifacts/implement-1462-w88/b1_ref.png artifacts/implement-1462-w88/b5_ref.png); docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout view from above on the ground floor: roof beams",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws crossbeams and posts over the 1F floor; the reference does not. 2F matches. Near clipping is not the rule.",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "evidence": "artifacts/implement-1462-w88/kb3_kuluu.png against artifacts/implement-1462-w88/b3_ref.png; docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Second floor wall slots: placement and Rearrange",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "evidence": "The 2F wall outlines, one Rearrange step and its stored slot, the 2F Mog Safe list and a floor placement matched (artifacts/implement-1462-w88/w3_kuluu.png against artifacts/implement-1462-w88/e3_ref.png; artifacts/implement-1462-w88/x21_kuluu.png); docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json",
    "identity": "november"
   }
  ]

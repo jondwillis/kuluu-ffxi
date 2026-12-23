@@ -439,6 +439,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::EndEvent
             | AgentCommand::EventCancelInput
             | AgentCommand::PlaceFurniture { .. }
+            | AgentCommand::SelectFurniture { .. }
             | AgentCommand::EndEventChoice { .. } => self.event_command(cmd).await,
             AgentCommand::Disconnect | AgentCommand::ReqLogout { .. } | AgentCommand::Snapshot => {
                 self.session_command(cmd).await
@@ -1461,9 +1462,7 @@ impl<'a> Keepalive<'a> {
                         .owns_key_item(ffxi_proto::map::myroom_remodel::PATIO_KEY_ITEM),
                 );
                 self.local_menu
-                    .set_layout_floor(self.ctx.mog.myroom.map_or(0, |room| {
-                        u8::from(room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F)
-                    }));
+                    .set_layout_floor(self.ctx.mog.layout_floor());
                 let dialog = self.local_menu.open_mog_menu(self.ctx.mog.job_info);
                 let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
             }

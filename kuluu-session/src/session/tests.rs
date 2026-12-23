@@ -10915,6 +10915,7 @@ fn layout_place_requests_match_the_observed_bytes() {
         codec::build_subpacket_layout_place(
             sync,
             crate::furnishing::LayoutPlacement {
+                floor: 0,
                 container: 1,
                 slot,
                 item,

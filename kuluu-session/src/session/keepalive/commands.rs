@@ -880,6 +880,8 @@ impl Keepalive<'_> {
                         ),
                         self.ctx.mog.house_open,
                     );
+                    self.local_menu
+                        .set_layout_floor(self.ctx.mog.layout_floor());
                     let dialog = self.local_menu.open_mog_menu(self.ctx.mog.job_info);
                     let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
                 }

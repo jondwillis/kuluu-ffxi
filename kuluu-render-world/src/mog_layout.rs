@@ -28,6 +28,7 @@ use crate::mog_house::{
     placed_furnishing, shown_placements, FurnishingTableSource, LoadingFurnitureModel,
     UnlitFurnitureModel,
 };
+use ffxi_dat::furnishing::CursorObject;
 use kuluu_render_core::mog_view_state::MogLayoutView;
 use kuluu_render_core::schedule_sets::MogLayoutCameraSet;
 use kuluu_render_core::snapshot::SceneState;
@@ -64,11 +65,16 @@ const CELL_TINT: LinearRgba = LinearRgba::new(0.15, 0.15, 0.15, 0.8);
 /// (docs/mog-house-mannequin-dress-paired-implement-1462-w84-20261223.json).
 const WALL_FRAMES: [(f32, f32); 2] = [(3.5, 4.2), (3.1, 3.75)];
 const WALL_FRAME_HEIGHT: f32 = 2.8;
+/// A second-floor slot's outline as (width along the wall, height): the current
+/// slot draws both, a free slot the first. It stands from the slot's position
+/// up (docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json).
+const UPPER_WALL_FRAMES: [(f32, f32); 2] = [(1.0, 0.65), (0.85, 0.5)];
 
-/// How far from the room's centre line the view stands for a wall slot, solved
-/// from the same frames: the eye stays inside the room and follows the slot
-/// along the wall.
-const WALL_VIEW_X: f32 = 4.25;
+/// How far from the room's centre the view follows a furnishing or the cursor,
+/// along x and along z on the ground and second floors (`FFXiMain.dll`
+/// 30261102_0 VA 0x101D5650, table 0x1037FC90). The eye stays inside the room.
+const VIEW_LIMIT_X: f32 = 4.0;
+const VIEW_LIMIT_Z: [f32; 2] = [5.0, 6.0];
 
 const OLD_CELL_TINT: LinearRgba = LinearRgba::new(1.0, 0.5, 0.5, 0.9);
 /// The outlines of the slot under the cursor, redder than the old cell's.
@@ -154,12 +160,17 @@ pub struct MogLayoutCursor {
     /// The wall slot cursor, which a wall furnishing takes in place of a
     /// floor footprint.
     pub wall: Option<WallCursor>,
-    /// The floor point under the furnishing whose menu is open.
+    /// The floor point under the furnishing the view follows.
     pub focus: Option<Vec3>,
+    /// The furnishings the object cursor moves over, as (container, slot), in
+    /// container and slot order.
+    pub objects: Vec<((u8, u8), CursorObject)>,
+    /// The furnishing under the object cursor. It stays for as long as the
+    /// Layout view is open.
+    pub object: Option<(u8, u8)>,
 }
 
-/// The cursor over the ground floor's wall slots. The second floor's wall
-/// slots were not observed, so no cursor covers them.
+/// The cursor over the floor's wall slots.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct WallCursor {
     pub slot: u8,
@@ -172,11 +183,49 @@ impl MogLayoutCursor {
     /// Moves the cursor by whole cells. Right adds a column and Up adds a row.
     pub fn step(&mut self, columns: i8, rows: i8) {
         if let Some(wall) = self.wall.as_mut() {
-            wall.slot = ffxi_dat::furnishing::ground_wall_step(wall.slot, columns, rows);
+            wall.slot = ffxi_dat::furnishing::wall_step(self.floor, wall.slot, columns, rows);
         }
         if let Some(footprint) = self.footprint.as_mut() {
             *footprint = step(*footprint, columns, rows);
         }
+    }
+
+    /// The furnishing under the object cursor.
+    pub fn selected(&self) -> Option<(u8, u8)> {
+        self.object
+    }
+
+    /// Where the cursor mark stands: over the selected furnishing, or over the
+    /// wall slot a wall furnishing moves to. The floor grid draws none
+    /// (docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json).
+    pub fn marker(&self) -> Option<Vec3> {
+        let [x, y, z] = if let Some(wall) = &self.wall {
+            ffxi_dat::furnishing::wall_position(wall.room_model, self.floor, wall.slot)?
+        } else {
+            self.edit.is_none().then_some(())?;
+            let (_, object) = self
+                .objects
+                .iter()
+                .find(|(id, _)| Some(*id) == self.object)?;
+            object.position
+        };
+        // DAT y grows down and DAT z grows north.
+        Some(Vec3::new(x, CURSOR_MARK_HEIGHT - y, -z))
+    }
+
+    /// Moves the object cursor by an arrow. Right is east and Up is north.
+    pub fn step_object(&mut self, east: i8, north: i8) {
+        let Some(current) = self
+            .objects
+            .iter()
+            .position(|(id, _)| Some(*id) == self.object)
+        else {
+            return;
+        };
+        let objects: Vec<CursorObject> = self.objects.iter().map(|(_, object)| *object).collect();
+        let next = ffxi_dat::furnishing::cursor_step(&objects, current, east, north);
+        self.object = Some(self.objects[next].0);
+        self.focus = view_point(objects[next].position);
     }
 
     /// Whether Rearrange's footprint is over the furnishing's old cell.
@@ -193,7 +242,7 @@ impl MogLayoutCursor {
     /// The facing the placement keeps: Rearrange's stored rotation, else 0.
     pub fn rotation(&self) -> i8 {
         if let Some(wall) = &self.wall {
-            return ffxi_dat::furnishing::ground_wall_rotation(wall.slot).unwrap_or(0);
+            return ffxi_dat::furnishing::wall_rotation(self.floor, wall.slot).unwrap_or(0);
         }
         self.edit
             .and_then(|edit| edit.from)
@@ -275,18 +324,37 @@ fn sync_layout_cursor(
 ) {
     let snapshot = &state.snapshot;
     let dialog = snapshot.dialog.as_ref();
+    let in_view = dialog
+        .and_then(|dialog| dialog.mog_house_menu_level())
+        .is_some_and(|level| level.is_layout_view());
     let edit = dialog.and_then(|dialog| dialog.layout_edit());
     let Some(edit) = edit else {
-        let focus = dialog
-            .and_then(|dialog| dialog.layout_item())
-            .and_then(|item| {
-                let table = source.poll(dat_root.as_deref().and_then(|root| root.get()))??;
-                view_centre(&table, snapshot, item)
-            });
-        let idle = MogLayoutCursor {
-            focus,
+        let mut idle = MogLayoutCursor {
+            floor: current_floor(snapshot),
             ..Default::default()
         };
+        if in_view {
+            let Some(Some(table)) = source.poll(dat_root.as_deref().and_then(|root| root.get()))
+            else {
+                return;
+            };
+            idle.objects = cursor_objects(&table, snapshot);
+            // A furnishing menu names its furnishing; otherwise the cursor
+            // stays, and starts on the first in container and slot order.
+            let item = dialog
+                .and_then(|dialog| dialog.layout_item())
+                .map(|item| (item.container, item.slot));
+            let listed = |id: &(u8, u8)| idle.objects.iter().any(|(other, _)| other == id);
+            idle.object = item
+                .filter(listed)
+                .or_else(|| cursor.object.filter(listed))
+                .or_else(|| idle.objects.first().map(|(id, _)| *id));
+            idle.focus = idle
+                .objects
+                .iter()
+                .find(|(id, _)| Some(*id) == idle.object)
+                .and_then(|(_, object)| view_point(object.position));
+        }
         if *cursor != idle {
             *cursor = idle;
         }
@@ -302,12 +370,11 @@ fn sync_layout_cursor(
         return;
     };
     if record.is_wall() {
-        let floor = current_floor(snapshot);
-        let wall = (floor == 0).then(|| wall_cursor(&table, snapshot, edit));
         *cursor = MogLayoutCursor {
             edit: Some(edit),
-            floor,
-            wall,
+            floor: current_floor(snapshot),
+            wall: Some(wall_cursor(&table, snapshot, edit)),
+            object: cursor.object,
             ..Default::default()
         };
         return;
@@ -341,6 +408,7 @@ fn sync_layout_cursor(
         }),
         others,
         floor: current_floor(snapshot),
+        object: cursor.object,
         ..Default::default()
     };
 }
@@ -373,31 +441,74 @@ fn wall_cursor(
     }
 }
 
-/// The floor point the view looks at for a wall slot at `position`, in DAT
-/// units.
-fn wall_view_centre(position: [f32; 3]) -> Vec3 {
-    let [x, _, z] = position;
+/// How far over a furnishing's origin the cursor mark stands: the height the
+/// reference camera looks at.
+const CURSOR_MARK_HEIGHT: f32 = 0.3;
+
+/// The floor point the view looks at for something at `position`, in DAT
+/// units, before the room limit. `None` for a position that is not finite.
+fn view_point([x, _, z]: [f32; 3]) -> Option<Vec3> {
     // DAT z grows north; Bevy north is -Z.
-    Vec3::new(WALL_VIEW_X.copysign(x), 0.0, -z)
+    (x.is_finite() && z.is_finite()).then(|| Vec3::new(x, 0.0, -z))
 }
 
-/// The floor point the view looks at for the placed furnishing `item`.
-fn view_centre(
+/// `centre` held inside the room of `floor`.
+fn room_view(centre: Vec3, floor: u8) -> Vec3 {
+    let depth = VIEW_LIMIT_Z[usize::from(floor.min(1))];
+    Vec3::new(
+        centre.x.clamp(-VIEW_LIMIT_X, VIEW_LIMIT_X),
+        0.0,
+        centre.z.clamp(-depth, depth),
+    )
+}
+
+/// The furnishings on this floor as the object cursor reads them, in container
+/// and slot order.
+fn cursor_objects(
     table: &ffxi_dat::furnishing::FurnishingTable,
     snapshot: &SceneSnapshot,
-    item: LayoutEdit,
-) -> Option<Vec3> {
-    let placed = shown_placements(snapshot)
-        .find(|placed| (placed.container, placed.slot) == (item.container, item.slot))?;
+) -> Vec<((u8, u8), CursorObject)> {
     let room_model = snapshot.myroom.map_or(0, |room| room.model);
-    let (transform, ..) = placed_furnishing(table, room_model, placed)?;
-    let record = table.record(placed.item)?;
-    Some(if record.is_wall() {
-        let at = transform.translation;
-        Vec3::new(WALL_VIEW_X.copysign(at.x), 0.0, at.z)
-    } else {
-        transform.translation.with_y(0.0)
-    })
+    let placed: Vec<_> = shown_placements(snapshot)
+        .filter_map(|placed| {
+            let record = table.record(placed.item)?;
+            let (transform, ..) = placed_furnishing(table, room_model, placed)?;
+            let at = transform.translation;
+            let wall = record.is_wall();
+            let (width, depth) = record.rotated_footprint(placed.rotation);
+            let footprint =
+                (!wall).then(|| footprint_at(record, placed.column, placed.row, placed.rotation));
+            let half = if wall {
+                [0.0, 0.0]
+            } else {
+                [width, depth].map(|cells| f32::from(cells) * ffxi_dat::furnishing::CELL / 2.0)
+            };
+            let object = CursorObject {
+                // Back to DAT axes: y grows down and z grows north.
+                position: [at.x, -at.y, -at.z],
+                wall_rotation: wall.then_some(placed.rotation),
+                half,
+                level: placed.level,
+                carries: false,
+            };
+            Some(((placed.container, placed.slot), object, footprint))
+        })
+        .collect();
+    let mut objects: Vec<_> = placed
+        .iter()
+        .map(|(id, object, footprint)| {
+            let mut object = *object;
+            object.carries = footprint.is_some_and(|footprint| {
+                placed.iter().any(|(_, other, above)| {
+                    other.level > object.level
+                        && above.is_some_and(|above| above.overlaps(footprint))
+                })
+            });
+            (*id, object)
+        })
+        .collect();
+    objects.sort_by_key(|(id, _)| *id);
+    objects
 }
 
 /// The parts this plugin draws besides the preview model.
@@ -504,9 +615,14 @@ fn cell_squares_mesh(width: i8, depth: i8) -> Mesh {
 
 /// The outlines of a wall slot as a line list, in the plane across x, centred
 /// on the origin.
-fn wall_frame_mesh() -> Mesh {
+fn wall_frame_mesh(floor: u8, current: bool) -> Mesh {
+    let frames: &[(f32, f32)] = match (floor, current) {
+        (0, _) => &WALL_FRAMES,
+        (_, true) => &UPPER_WALL_FRAMES,
+        (_, false) => &UPPER_WALL_FRAMES[..1],
+    };
     let mut positions = Vec::new();
-    for (width, height) in WALL_FRAMES {
+    for &(width, height) in frames {
         let (z, y) = (width / 2.0, height / 2.0);
         let corners = [[0.0, -y, -z], [0.0, -y, z], [0.0, y, z], [0.0, y, -z]];
         for side in 0..4 {
@@ -516,9 +632,22 @@ fn wall_frame_mesh() -> Mesh {
     line_mesh(positions)
 }
 
-/// Where the outlines stand for the wall slot at `position`, in DAT units.
-fn wall_frame_pose([x, _, z]: [f32; 3]) -> Transform {
-    Transform::from_xyz(x, WALL_FRAME_HEIGHT, -z)
+/// Where the outlines of `slot` stand, for its `position` in DAT units. The
+/// mesh spans an east or west wall; an even rotation turns it to a north or
+/// south wall.
+fn wall_frame_pose(floor: u8, slot: u8, [x, y, z]: [f32; 3]) -> Transform {
+    let centre = if floor == 0 {
+        WALL_FRAME_HEIGHT
+    } else {
+        UPPER_WALL_FRAMES[0].1 / 2.0 - y
+    };
+    let even = ffxi_dat::furnishing::wall_rotation(floor, slot).is_some_and(|turns| turns % 2 == 0);
+    let yaw = if even {
+        std::f32::consts::FRAC_PI_2
+    } else {
+        0.0
+    };
+    Transform::from_xyz(x, centre, -z).with_rotation(Quat::from_rotation_y(yaw))
 }
 
 /// A flat triangle that points south, Bevy +Z.
@@ -603,28 +732,36 @@ fn draw_layout_grid(
 ) {
     let placing = cursor.footprint;
     let on_floor = placing.and_then(|footprint| footprint_on_floor(cursor.floor, footprint));
-    let wall = cursor
-        .wall
-        .as_ref()
-        .and_then(|wall| ffxi_dat::furnishing::ground_wall_position(wall.room_model, wall.slot));
+    let wall = cursor.wall.as_ref().and_then(|wall| {
+        ffxi_dat::furnishing::wall_position(wall.room_model, cursor.floor, wall.slot)
+    });
     let centre = match (on_floor, wall) {
-        (Some((centre, _)), _) => Vec3::new(centre.x, 0.0, centre.z),
-        (None, Some(position)) => wall_view_centre(position),
-        (None, None) => cursor.focus.unwrap_or(Vec3::ZERO),
+        (Some((centre, _)), _) => Some(centre),
+        (None, Some(position)) => view_point(position),
+        (None, None) => cursor.focus,
     };
+    let centre = room_view(centre.unwrap_or(Vec3::ZERO), cursor.floor);
     if view.centre != centre {
         view.centre = centre;
+    }
+    if view.upper_floor != (cursor.floor != 0) {
+        view.upper_floor = cursor.floor != 0;
+    }
+    let mark = cursor.marker();
+    if view.cursor_mark != mark {
+        view.cursor_mark = mark;
     }
     let is_frame =
         |part: &LayoutPart| matches!(part, LayoutPart::WallFrame | LayoutPart::FreeWallFrame);
     if wall.is_some() && !parts.iter().any(|(_, part, ..)| is_frame(part)) {
-        let slots = 0..ffxi_dat::furnishing::GROUND_WALL_SLOT_COUNT;
+        let slots = 0..ffxi_dat::furnishing::wall_slot_count(cursor.floor);
         let free = slots.map(|slot| (LayoutPart::FreeWallFrame, slot, GRID_TINT));
         for (part, slot, tint) in free.chain([(LayoutPart::WallFrame, 0, WALL_CURSOR_TINT)]) {
+            let current = part == LayoutPart::WallFrame;
             commands.spawn((
                 part,
                 PartShape(slot as i8, 0),
-                Mesh3d(meshes.add(wall_frame_mesh())),
+                Mesh3d(meshes.add(wall_frame_mesh(cursor.floor, current))),
                 MeshMaterial3d(on_top.add(on_top_material(tint))),
                 Transform::IDENTITY,
                 Visibility::Hidden,
@@ -673,16 +810,20 @@ fn draw_layout_grid(
             LayoutPart::Cells => at_footprint().filter(|_| !over_old),
             LayoutPart::RedCells => at_footprint().filter(|_| over_old),
             LayoutPart::Arrow => at_footprint(),
-            LayoutPart::WallFrame => wall.map(wall_frame_pose),
+            LayoutPart::WallFrame => cursor
+                .wall
+                .as_ref()
+                .zip(wall)
+                .map(|(wall, position)| wall_frame_pose(cursor.floor, wall.slot, position)),
             LayoutPart::FreeWallFrame => cursor
                 .wall
                 .as_ref()
                 .map(|wall| (wall, shape.0 as u8))
                 .filter(|(wall, slot)| *slot != wall.slot && !wall.taken.contains(slot))
                 .and_then(|(wall, slot)| {
-                    ffxi_dat::furnishing::ground_wall_position(wall.room_model, slot)
-                })
-                .map(wall_frame_pose),
+                    ffxi_dat::furnishing::wall_position(wall.room_model, cursor.floor, slot)
+                        .map(|position| wall_frame_pose(cursor.floor, slot, position))
+                }),
         };
         let want = if pose.is_some() {
             Visibility::Visible

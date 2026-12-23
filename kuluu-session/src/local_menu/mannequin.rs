@@ -414,11 +414,7 @@ mod tests {
     fn menu(s: &mut LocalMenuSession) -> Frame {
         s.set_house(true, false);
         let root = s.open_mog_menu(None);
-        drawn(pick(s, &root, LAYOUT_ROW));
-        let view = match s.back() {
-            Back::Frame(frame) => frame,
-            other => panic!("{other:?}"),
-        };
+        let view = drawn(pick(s, &root, LAYOUT_ROW));
         drawn(s.advance(Some(0))).tap(|menu| {
             assert_eq!(level(menu), Some(MogHouseMenuLevel::LayoutItem));
             assert_eq!(level(&view), Some(MogHouseMenuLevel::LayoutPlace));

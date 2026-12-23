@@ -9,7 +9,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy::tasks::{futures_lite::future, AsyncComputeTaskPool, Task};
 
-use ffxi_dat::furnishing::MANNEQUIN_MOTION_FILES;
+use ffxi_dat::furnishing::mannequin_pose_clip;
 use kuluu_snapshot::EntityLook;
 
 use super::*;
@@ -36,10 +36,8 @@ const MANNEQUIN_FACE: u8 = 30;
 
 fn load_mannequin(root: &DatRoot, look: kuluu_snapshot::Mannequin) -> Result<LoadedActor, String> {
     let race = look.race;
-    let motion_file = race
-        .checked_sub(1)
-        .and_then(|row| MANNEQUIN_MOTION_FILES.get(usize::from(row)))
-        .ok_or_else(|| format!("mannequin race {race}"))?;
+    let (motion_file, clip) =
+        mannequin_pose_clip(race, look.pose).ok_or_else(|| format!("mannequin race {race}"))?;
     let dll = main_dll_for_root(root.root()).ok_or("FFXiMain.dll unreadable")?;
     let [_, head, body, hands, legs, feet, main, sub, ranged] = look.look;
     let equipped = EntityLook::Equipped {
@@ -75,17 +73,17 @@ fn load_mannequin(root: &DatRoot, look: kuluu_snapshot::Mannequin) -> Result<Loa
         sub_weapon,
         sub_model,
     )?;
-    let bytes = read_dat(root, *motion_file)
+    let bytes = read_dat(root, motion_file)
         .ok_or_else(|| format!("read mannequin motion dat {motion_file}"))?;
-    hold_pose(&mut loaded, &ResourceDir::from_bytes(bytes), look.pose);
+    hold_pose(&mut loaded, &ResourceDir::from_bytes(bytes), clip);
     Ok(loaded)
 }
 
-/// Holds the pose of the clips `mq{pose}{part}` over the idle clips of the same
+/// Holds the pose of the clips `mq{clip}{part}` over the idle clips of the same
 /// body parts (`FFXiMain.dll` 30261102_0 VA 0x101CE980). A pose clip is one
 /// frame, so it is written into every frame of the idle clip. The weapon handle
 /// joints keep their idle frames, which stow the weapons.
-fn hold_pose(loaded: &mut LoadedActor, motions: &ResourceDir, pose: u8) {
+fn hold_pose(loaded: &mut LoadedActor, motions: &ResourceDir, clip_number: u8) {
     let poses = motions.collect_animations();
     let stowed: Vec<usize> = loaded.weapon_handles.iter().map(|h| h.handle).collect();
     let mut clips: Vec<SkeletonAnimation> = loaded.animations.to_vec();
@@ -93,7 +91,7 @@ fn hold_pose(loaded: &mut LoadedActor, motions: &ResourceDir, pose: u8) {
         let [b'i', b'd', b'l', part] = clip.id.0 else {
             continue;
         };
-        let id = [b'm', b'q', b'0' + (pose & POSE_MASK), part];
+        let id = [b'm', b'q', b'0' + clip_number, part];
         let Some(posed) = poses.iter().find(|posed| posed.id.0 == id) else {
             continue;
         };
@@ -111,8 +109,6 @@ fn hold_pose(loaded: &mut LoadedActor, motions: &ResourceDir, pose: u8) {
     }
     loaded.animations = Arc::new(clips);
 }
-
-const POSE_MASK: u8 = 7;
 
 /// The drawn actor of a [`PropActorLoad`].
 #[derive(Component)]
