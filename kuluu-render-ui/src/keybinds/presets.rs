@@ -186,6 +186,13 @@ fn compact_alternates(bindings: &mut Bindings) {
         (Action::ConfirmAction, KeyCode::KeyY),
         (Action::NavConfirm, KeyCode::KeyY),
         (Action::NavCancel, KeyCode::KeyN),
+        // The keypad also moves and toggles first person at both compact sizes
+        // (docs/config-page-observations.md, "Compact keyboard key table").
+        (Action::MoveForward, KeyCode::Numpad8),
+        (Action::MoveBackward, KeyCode::Numpad2),
+        (Action::TurnLeft, KeyCode::Numpad4),
+        (Action::TurnRight, KeyCode::Numpad6),
+        (Action::ToggleFirstPerson, KeyCode::Numpad5),
     ] {
         bindings.set_alternate(action, KeyBind::new(key));
     }
@@ -327,6 +334,21 @@ mod tests {
 
         assert_eq!(b.get(Action::StrafeLeft), None);
         assert_eq!(b.get(Action::StrafeRight), None);
+    }
+
+    #[test]
+    fn compact_sizes_move_and_toggle_first_person_on_the_keypad() {
+        for b in [compact1(), compact2()] {
+            for (action, key) in [
+                (Action::MoveForward, KeyCode::Numpad8),
+                (Action::MoveBackward, KeyCode::Numpad2),
+                (Action::TurnLeft, KeyCode::Numpad4),
+                (Action::TurnRight, KeyCode::Numpad6),
+                (Action::ToggleFirstPerson, KeyCode::Numpad5),
+            ] {
+                assert!(b.matches_keycode(action, key), "{action:?}");
+            }
+        }
     }
 
     #[test]
