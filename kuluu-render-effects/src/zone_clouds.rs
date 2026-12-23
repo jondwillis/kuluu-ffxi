@@ -567,7 +567,9 @@ fn id_str(id: [u8; 4]) -> String {
 // The canopy runs unlit through the MMB stage table with the ToD tint as its
 // TEXTUREFACTOR, blended as its generator says. An alpha-blended sheet that is not a
 // named canopy takes the generator stage table instead. Alpha-blended sheets emit their
-// gamma-space mix premultiplied (sky_backdrop.wesl sky_layer_blend). The reference draws the fogged
+// gamma-space mix premultiplied (sky_backdrop.wesl sky_layer_blend), and reverse-subtract sheets
+// their gamma-space difference (sky_layer_subtract). A darkening sheet still mixes as an
+// alpha-blended one: no reference draw of one was observed. The reference draws the fogged
 // layer before the unfogged one, so the fogged layer sorts a half step farther, and the
 // additive sheet before the alpha-blended one of its fog class.
 fn cloud_material(
@@ -579,10 +581,14 @@ fn cloud_material(
     let has_texture = if texture.is_some() { 1.0 } else { 0.0 };
     let (alpha_mode, sky_canopy) = match blend {
         ParticleBlend::Additive => (AlphaMode::Add, SkyCanopyChain::Add),
-        ParticleBlend::Blend | ParticleBlend::Subtract | ParticleBlend::Darken if named_canopy => {
+        ParticleBlend::Subtract if named_canopy => {
+            (AlphaMode::Premultiplied, SkyCanopyChain::Subtract)
+        }
+        ParticleBlend::Subtract => (AlphaMode::Premultiplied, SkyCanopyChain::SubtractGenerator),
+        ParticleBlend::Blend | ParticleBlend::Darken if named_canopy => {
             (AlphaMode::Premultiplied, SkyCanopyChain::Blend)
         }
-        ParticleBlend::Blend | ParticleBlend::Subtract | ParticleBlend::Darken => {
+        ParticleBlend::Blend | ParticleBlend::Darken => {
             (AlphaMode::Premultiplied, SkyCanopyChain::BlendGenerator)
         }
     };
@@ -1046,6 +1052,14 @@ mod tests {
         let sheet = cloud_material(None, false, ParticleBlend::Blend, false);
         assert_eq!(sheet.render_key.sky_canopy, SkyCanopyChain::BlendGenerator);
         assert_eq!(sheet.alpha_mode(), AlphaMode::Premultiplied);
+        let canopy = cloud_material(None, false, ParticleBlend::Subtract, true);
+        assert_eq!(canopy.render_key.sky_canopy, SkyCanopyChain::Subtract);
+        let sheet = cloud_material(None, false, ParticleBlend::Subtract, false);
+        assert_eq!(
+            sheet.render_key.sky_canopy,
+            SkyCanopyChain::SubtractGenerator
+        );
+        assert_eq!(sheet.alpha_mode(), AlphaMode::Premultiplied);
         assert!(!blend.render_key.generator_stage_chain);
     }
 
@@ -1140,6 +1154,33 @@ mod tests {
         assert_eq!(tint_alpha(b"cld3", 8.0), 0x13);
         assert_eq!(tint_alpha(b"cld4", 8.0), 0x13);
         assert_eq!(layers.iter().filter(|l| !l.star).count(), 4, "{alphas:?}");
+    }
+
+    /// The reference draws Riverne B01's `map1` with a reverse subtract over its night sky.
+    #[test]
+    fn real_dat_riverne_map1_subtracts_from_the_sky() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) =
+            ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(RIVERNE_B01_ZONE), None)
+                .and_then(|id| read_zone_dat(&root, id))
+        else {
+            return;
+        };
+        let tree = walk_tree(&bytes);
+        let set = find_weat_set(&tree, *b"fine").expect("fine");
+        let mut meshes = Assets::<Mesh>::default();
+        let mut images = Assets::<Image>::default();
+        let mut materials = Assets::<FfxiZoneMaterial>::default();
+        let layers = build_cloud_layers(set, &mut meshes, &mut images, &mut materials);
+        let chain = |name: &[u8; 4]| {
+            let layer = layers.iter().find(|l| &l.name == name).expect("layer");
+            let material = materials.get(&layer.material).expect("material");
+            material.render_key.sky_canopy
+        };
+        assert_eq!(chain(b"map1"), SkyCanopyChain::SubtractGenerator);
+        assert_eq!(chain(b"mapf"), SkyCanopyChain::BlendGenerator);
     }
 
     // Pushing the rim out must not move the canopy across the sky: each authored point keeps
