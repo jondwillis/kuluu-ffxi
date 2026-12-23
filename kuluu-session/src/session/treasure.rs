@@ -218,7 +218,7 @@ impl SysMesResolver {
         params.b_numbers[1] = i64::from(quantity);
         params.e_numbers[0] = i64::from(item_id);
         params.e_numbers[1] = i64::from(quantity);
-        let line = self.table()?.message(92, &params)?;
+        let line = self.table()?.message(sysmes::bazaar::SALE, &params)?;
         let lines = chat_lines(&line);
         (!lines.is_empty()).then_some(lines)
     }
