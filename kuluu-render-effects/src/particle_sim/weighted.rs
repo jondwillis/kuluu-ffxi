@@ -31,6 +31,7 @@ pub(super) fn weights(
     g: &LiveGenerator,
     progress: f32,
     day_fraction: f32,
+    distance: f32,
 ) -> Option<[f32; WEIGHTED_MESH_WEIGHTS]> {
     if g.def.mesh_kind != ParticleMeshKind::WeightedMesh || g.sprite_frames.is_empty() {
         return None;
@@ -49,6 +50,12 @@ pub(super) fn weights(
             };
             *weight = track.sample(t);
         }
+    }
+    // sec3 0x6E overrides the first two pose weights with the band over the draw distance.
+    if let Some(band) = g.def.weight_distance_band {
+        let t = band.alpha(distance);
+        weights[0] = t;
+        weights[1] = 1.0 - t;
     }
     let sum: f32 = weights.iter().sum();
     if sum > f32::MIN_POSITIVE {
