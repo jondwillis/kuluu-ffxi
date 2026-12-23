@@ -629,6 +629,7 @@ pub fn drain_cutscene_events(
     for g in (*cursor).max(first_global)..total {
         match &events.recent[(g - first_global) as usize] {
             ViewerEvent::CutsceneStarted { .. } => {
+                mode.end();
                 mode.active = true;
                 fade.begin_event();
             }
@@ -642,7 +643,7 @@ pub fn drain_cutscene_events(
                 }
             }
             ViewerEvent::CutsceneEnded => {
-                mode.end();
+                mode.end_event();
                 fade.release(programs.fade_in());
                 clear_screen_add(&mut add, &mut log, now, "cutscene_ended");
                 names.clear();
@@ -802,8 +803,14 @@ fn apply_cue(
 ) {
     match *cue {
         CutsceneCue::CameraLock { lock } => mode.camera_locked = lock,
-        CutsceneCue::PlayerControl { locked } => mode.player_released = !locked,
-        CutsceneCue::PresentationKeep => fade.keep_after_end(),
+        CutsceneCue::PlayerControl { locked } => {
+            mode.player_released = !locked;
+            mode.script_locked = locked;
+        }
+        CutsceneCue::PresentationKeep => {
+            fade.keep_after_end();
+            mode.keep_control = true;
+        }
         CutsceneCue::HudHide { hide } => mode.hud_event = Some(hide),
         CutsceneCue::Scheduler {
             dat_id,
