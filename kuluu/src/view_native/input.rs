@@ -1119,6 +1119,13 @@ pub fn handle_input_system(
                 *mode = InputMode::World;
                 return;
             }
+            InputMode::Menu(ref mut stack) if stack.is_main_menu() => {
+                stack.log_focus = match stack.log_focus {
+                    Some(_) => None,
+                    None => Some(Box::new(PassiveCursorState::fresh_chat())),
+                };
+                return;
+            }
             _ => {}
         }
     }

@@ -466,8 +466,12 @@ pub(super) fn pad_action_effect(action: PadAction, in_world: bool) -> PadEffect 
             key: None,
         },
         (PadAction::MainMenu, false) => none,
-        // At rest the reference's Active Window press opens nothing.
-        (PadAction::ActiveWindow, true) => none,
+        // At rest the reference cycles the log window, then the status icons, then neither
+        // (artifacts/implement-b978-w59/pad/result.txt), as the keyboard window key does.
+        (PadAction::ActiveWindow, true) => PadEffect {
+            presses: &[],
+            key: Some(Action::SelectActiveWindow),
+        },
         (PadAction::ActiveWindow, false) => PadEffect {
             presses: &[Action::TogglePassiveCursor],
             key: None,
@@ -633,7 +637,10 @@ pub(super) fn gamepad_action_system(
         let effect = if pad_action == PadAction::ActiveWindow && line_edit_opens(&mode) {
             LINE_EDIT_EFFECT
         } else {
-            pad_action_effect(pad_action, in_world)
+            // A focused window at rest takes the same window key.
+            let cycles_windows = pad_action == PadAction::ActiveWindow
+                && matches!(*mode, InputMode::PassiveCursor(_));
+            pad_action_effect(pad_action, in_world || cycles_windows)
         };
         pad_pressed.fired.extend(effect.presses.iter().copied());
         if let Some(action) = effect.key {
@@ -904,6 +911,19 @@ mod tests {
         let menu = pad_action_effect(PadAction::Confirm, false);
         assert_eq!(menu.presses, &[] as &[Action]);
         assert_eq!(menu.key, Some(Action::NavConfirm));
+    }
+
+    /// The window key cycles the windows at rest and toggles the log over the main menu.
+    #[test]
+    fn active_window_cycles_at_rest_and_toggles_over_the_menu() {
+        assert_eq!(
+            pad_action_effect(PadAction::ActiveWindow, true).key,
+            Some(Action::SelectActiveWindow)
+        );
+        assert_eq!(
+            pad_action_effect(PadAction::ActiveWindow, false).presses,
+            &[Action::TogglePassiveCursor]
+        );
     }
 
     #[test]
