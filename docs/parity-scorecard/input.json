@@ -55,12 +55,11 @@
   {
    "family": "input",
    "scenario": "Gamepad mapping and confirm/cancel swap with the documented controller seed",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-g7j8.8",
-   "evidence": "docs/typed-input-gamepad-paired-observations.json; artifacts/implement-b978-w44/gp-grid.png; artifacts/implement-b978-w44/gp-grid2.png",
+   "evidence": "artifacts/implement-b978-w59/pad/ (result.txt, ref_north1.png, kuluu_rest_north1.png, kuluu_menu_north1.png, kuluu_swap_east_confirm.png); artifacts/implement-b978-w55/pad/; docs/typed-input-gamepad-paired-observations.json",
    "identity": "november-virtual-gamepad",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 781bb1f29 synthetic pad now matches the recorded reference for Start (Log out? on No, East cancels), the Ctrl and Alt trigger palettes with East dismissal, and left shoulder at rest (no autorun). Still differs: North in the main menu shows no Log Window focus. The A/B swap was not run in Kuluu."
+   "reason": "Kuluu re-check 2026-12-23 (branch implement-b978-w59) against the reference vpad build: North with the main menu open focuses the log with the menu drawn, a second North or East returns, East then closes. At rest North cycles log window, status icons, neither. With gamepad.json swapping Confirm and Cancel, East confirms and South cancels. Start, triggers and left shoulder were matched by implement-b978-w44."
   },
   {
    "family": "input",
@@ -542,9 +541,9 @@
    "scenario": "Gamepad: Start, left trigger 2, right trigger 2 and North default functions",
    "status": "matched",
    "bead": "kuluu-next-f6s0.68.4",
-   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json ; docs/typed-input-gamepad-paired-observations.json ; artifacts/implement-b978-w9/pad-sheet.png",
+   "evidence": "artifacts/implement-b978-w59/pad/result.txt; artifacts/implement-b978-w55/pad/result.txt; docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json",
    "identity": "november-virtual-gamepad",
-   "reason": "Kuluu re-check 2026-12-21 (implement-b978-w9, commit cfbb7852c, shared server) against the stored reference half. Start opens 'Log out?' with the cursor on No, L2 the Ctrl palette, R2 the Alt palette (both stay after release, East closes), North nothing. Not observed on either side: d-pad and confirm inside an open palette, and a second trigger press (Kuluu closes it)."
+   "reason": "Start opens 'Log out?' on No, L2 the Ctrl palette, R2 the Alt palette (re-check 2026-12-21). North at rest focuses the log window, then the status icons, then neither, read from the reference menu stack on 2026-12-23 and matched by Kuluu; this replaces the 2026-12-07 reading that North opens nothing. Not observed on either side: d-pad and confirm inside an open palette, and a second trigger press."
   },
   {
    "family": "input",

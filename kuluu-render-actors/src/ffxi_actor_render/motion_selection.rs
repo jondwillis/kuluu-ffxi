@@ -312,7 +312,11 @@ fn step_selection_state(
             // the routine's Motion stage owns the clip: keep it selected past its own length
             // instead of releasing to idle. One-shots pin their end frame in the coordinator
             // (num_loops = 1), so this is what holds a buried/emerged pose until the lock lapses.
-            if act.remaining <= 0.0 && !animation_locked {
+            // The pass that spends a counted motion's last frame is the one whose coordinator
+            // update counts the final wrap, so the release waits for the next pass.
+            let final_wrap_pending =
+                act.num_loops.is_some_and(|loops| loops > 1) && act.remaining > -elapsed_frames;
+            if act.remaining <= 0.0 && !animation_locked && !final_wrap_pending {
                 match act.settle {
                     Some(settled) => {
                         act.clip_id = settled;
