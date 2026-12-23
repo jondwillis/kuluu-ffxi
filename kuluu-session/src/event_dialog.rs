@@ -10110,6 +10110,29 @@ pub(crate) mod tests {
         );
     }
 
+    /// Nyzul Isle zone 77 entry 7504 reads one of the two numbers the packet
+    /// fills. It is the arrival line the reference printed, not the floor
+    /// record one entry before it.
+    #[test]
+    fn a_nyzul_arrival_prints_the_welcome_line() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Zeid".into());
+        let (line, _) = session
+            .zone_chat_text(77, 7504, &[1, 1])
+            .expect("welcome line");
+        assert!(
+            line.starts_with("Transfer complete. Welcome to Floor"),
+            "{line}"
+        );
+    }
+
     /// The Rabao greeting of the dice-game trial (artifacts/dice-games-568a):
     /// the reference greets a male character as "mister" where Kuluu printed
     /// "[mister/lady]". Zone 247 entry 10330 of the November build.

@@ -8,6 +8,7 @@
 
 use crate::event_bus::EventSender;
 use ffxi_proto::decode::{TrophyEntryKind, TrophyJudge, TrophyList, TrophySolution};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crate::state::{
@@ -26,6 +27,7 @@ pub(super) struct SysMesResolver {
     titles: Option<Option<TitleText>>,
     ballista: Option<Option<super::ballista::BallistaText>>,
     area_short_names: Option<Vec<String>>,
+    area_names: Option<Arc<[String]>>,
     /// Lines held until the end of the datagram that carried them.
     pub(super) held: Vec<ChatLine>,
 }
@@ -71,6 +73,7 @@ impl SysMesResolver {
             titles: None,
             ballista: None,
             area_short_names: None,
+            area_names: None,
             held: Vec::new(),
         }
     }
@@ -183,6 +186,8 @@ impl SysMesResolver {
         if let Some(item) = &item {
             item.fill(&mut params, 0);
         }
+        let area_names = self.area_names();
+        params.area_names = &area_names;
         params.strings[0] = Some(player_name);
         for (slot, carried) in params.strings.iter_mut().zip(strings) {
             if let Some(carried) = carried {
@@ -194,6 +199,17 @@ impl SysMesResolver {
             .message(usize::from(message.message_id), &params)?;
         let lines = chat_lines(&line);
         (!lines.is_empty()).then_some(lines)
+    }
+
+    fn area_names(&mut self) -> Arc<[String]> {
+        let root = self.root.as_ref();
+        self.area_names
+            .get_or_insert_with(|| {
+                root.map(|r| ffxi_dat::zone_short_names::read_area_names(r))
+                    .unwrap_or_default()
+                    .into()
+            })
+            .clone()
     }
 
     /// The install the resolver reads, for callers that compose from other
@@ -862,6 +878,39 @@ mod tests {
             .spans
             .iter()
             .any(|s| s.kind == ChatSpanKind::Item && s.text == "bunches of gysahl greens"));
+    }
+
+    /// The assist channel notices as the reference printed them
+    /// (docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json).
+    /// Entry 318 names its three zones itself.
+    #[test]
+    fn the_assist_channel_notices_name_their_unit_and_zones() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut resolver = SysMesResolver::new(Some(std::sync::Arc::new(root)));
+        let mut text = |message_id| {
+            resolver
+                .system_message(
+                    &ffxi_proto::decode::SystemMessage {
+                        para: 0,
+                        para2: 0,
+                        message_id,
+                    },
+                    "Shadecheck",
+                )
+                .expect("entry composes")
+                .iter()
+                .map(|line| line.text.clone())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            text(317),
+            ["You will no longer be able to chat in this channel in 0 minutes."]
+        );
+        assert!(text(318).join("\n").ends_with(
+            "following areas: \nNorthern San d'Oria, Bastok Mines, and Windurst Walls."
+        ));
     }
 
     /// Reference texts from reference-v32-sysmodes with parameters 1 and 2.

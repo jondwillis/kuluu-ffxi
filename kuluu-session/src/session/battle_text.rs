@@ -144,6 +144,9 @@ pub(super) fn decode_battle_message(
                 target: entity_kind(tar_id, kind_cache),
             },
         );
+        if message_num == battle_log_mode::MSG_EXP_CHAIN {
+            battle_log_mode::join_own_damage_entry(&mut lines, message_num);
+        }
     }
     lines
 }

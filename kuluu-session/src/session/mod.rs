@@ -2037,6 +2037,17 @@ pub(crate) const ZONE_MESSAGE_OPCODES: [u16; 4] = [
     ffxi_proto::map::s2c::TALKNUMNAME,
 ];
 
+/// Whether the datagram's held zone-text lines print before this sub-packet.
+/// Only chat moves ahead of them: the reference logged the Vorseal wanes line
+/// (0x02A) before the wears-off battle message that followed it (0x029)
+/// (docs/escha-provider-paired-observations-survey-67d9-p91-20261206.json).
+fn zone_lines_print_before(opcode: u16) -> bool {
+    matches!(
+        opcode,
+        ffxi_proto::map::s2c::BATTLE_MESSAGE | ffxi_proto::map::s2c::BATTLE_MESSAGE2
+    )
+}
+
 /// One TALKNUM-family message flattened to what rendering a chat line needs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct ZoneMessage {

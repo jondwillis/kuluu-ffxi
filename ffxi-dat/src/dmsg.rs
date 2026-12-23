@@ -1318,7 +1318,7 @@ fn mission_name_tag(bytes: &[u8], at: usize) -> Option<MissionNameTag> {
 }
 
 /// The zone id and byte count of the [`INLINE_KIND_ZONE`] tag at `at`.
-fn zone_name_tag(bytes: &[u8], at: usize) -> Option<(u16, usize)> {
+pub(crate) fn zone_name_tag(bytes: &[u8], at: usize) -> Option<(u16, usize)> {
     let tag = parse_inline_tag(bytes, at).filter(|tag| tag.kind == INLINE_KIND_ZONE)?;
     let &[TAG_OPERAND_WORD, n0, n1, n2] =
         bytes.get(at + INLINE_TAG_HEADER_LEN + 1..at + tag.len)?
