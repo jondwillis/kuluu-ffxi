@@ -1233,11 +1233,10 @@
   {
    "family": "content",
    "scenario": "Abyssea: Atma Infusionist interaction range",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.77",
-   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/w5/kuluu/a1.png, artifacts/w5/kuluu/a2.png",
-   "reason": "From the Surveyor spot (about 1 yalm apart in x/y between clients) the reference opened the Infusionist menu. Kuluu printed 'Target out of range.' until walked closer. Question: what are the reference and Kuluu interact distances? Needs a distance sweep on the reference. Decision: needs-fix. A refusal where the reference opens the menu is a behavior difference; the threshold sweep is step 1 of kuluu-next-f6s0.27.77.",
-   "reason_class": "needs-fix",
+   "evidence": "artifacts/implement-b978-w40/recheck43/ (talk-*-ref-b.jsonl, ref-*.jpg, k_*.jpg); paired 2026-12-22: reference pin 4cb22de1 baseline, game 30261102_0, Kuluu 748310ae0, xi-trial, Trialwr/Trialwk",
+   "reason": "Distance sweep at Ambrotien and the Atma Infusionist: both talk at 3D distance up to 6.0 yalms and print 'Target out of range.' beyond it (reference 5.996 talks, 6.019 refused; Kuluu 5.99 talks, 6.02 refused). The reference never walks closer. Surveyor spot (about 3.4 yalms) opens the menu in both.",
    "identity": "november"
   },
   {

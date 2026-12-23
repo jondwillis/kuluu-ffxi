@@ -3142,12 +3142,14 @@ fn event_speech_item_ranges(
             (items.key_item_name(id), ChatSpanKind::KeyItem),
         ];
         let hit = names.into_iter().find_map(|(name, kind)| {
-            let name = name.filter(|n| !n.is_empty())?;
+            // Unused ids carry the name ".", which would colour a full stop.
+            let name = name.filter(|n| n.chars().any(char::is_alphanumeric))?;
             let lower = name.to_ascii_lowercase();
             let at = folded.match_indices(&lower).map(|(at, _)| at).find(|&at| {
-                !found
-                    .iter()
-                    .any(|&(start, end, _)| at < end && start < at + lower.len())
+                !text[..at].ends_with(char::is_alphanumeric)
+                    && !found
+                        .iter()
+                        .any(|&(start, end, _)| at < end && start < at + lower.len())
             })?;
             // A plural suffix belongs to the same word ("voucher" + "s").
             let mut end = at + lower.len();
