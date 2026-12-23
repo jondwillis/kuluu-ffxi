@@ -249,10 +249,19 @@ struct SegmentClock {
     tick_carry: f64,
 }
 
+/// The least time between an event starting an actor motion and its end, so the
+/// routine and its sound start before the event end packet leaves (docs/home-point-bind-effect-paired-observations-2-20261202.json:
+/// the reference sends it 0.02 to 0.67 s after the sound starts).
+const END_AFTER_MOTION_SECS: f32 = 0.25;
+
 pub struct DialogSession {
     /// Clearing or replacing an event invalidates every prepared batch from its previous generation.
     submission_scope: u64,
     staged_end: Option<Advance>,
+    /// Seconds left of [`END_AFTER_MOTION_SECS`] since the latest actor motion.
+    motion_settle_secs: f32,
+    /// `staged_end` waits for `motion_settle_secs` to run out.
+    end_held: bool,
     completion_prepared: bool,
     /// Frames ordered before the scalar outcome, including after normal event finish.
     published_dialogs: Vec<DialogState>,
@@ -398,6 +407,8 @@ impl DialogSession {
         Self {
             submission_scope: 0,
             staged_end: None,
+            motion_settle_secs: 0.0,
+            end_held: false,
             completion_prepared: false,
             published_dialogs: Vec::new(),
             cancel_policy_update: None,
@@ -986,6 +997,16 @@ impl DialogSession {
     /// The event pass of one update. A timed segment loses the whole sixtieths
     /// of the frame time, at least one, and ends at zero or below.
     fn tick_pass(&mut self, dt_secs: f32) -> Advance {
+        self.motion_settle_secs = (self.motion_settle_secs - dt_secs).max(0.0);
+        if self.end_held {
+            if self.motion_settle_secs > 0.0 {
+                return Advance::Waiting;
+            }
+            self.end_held = false;
+            if let Some(end) = &self.staged_end {
+                return end.clone();
+            }
+        }
         if let Some(advance) = self.auto_confirm_frame() {
             return advance;
         }
@@ -1319,6 +1340,9 @@ impl DialogSession {
 
     fn drive(&mut self, step: impl FnOnce(&mut DialogRunner, &StringDat) -> DialogStep) -> Advance {
         if let Some(end) = &self.staged_end {
+            if self.end_held {
+                return Advance::Waiting;
+            }
             return end.clone();
         }
         let types = self.entity_types.clone();
@@ -1440,9 +1464,24 @@ impl DialogSession {
             DialogStep::Waiting | DialogStep::AwaitServerAck(_) => Advance::Waiting,
         };
         self.arm_segment(clock_frame);
+        let starts_motion = cues.iter().any(|cue| {
+            matches!(
+                cue,
+                ResolvedCue::Scene(crate::state::CutsceneCue::ActorMotion { .. })
+            )
+        });
         self.cues.extend(cues);
+        if starts_motion {
+            self.motion_settle_secs = END_AFTER_MOTION_SECS;
+        }
         if matches!(advance, Advance::Ended { .. }) {
             self.staged_end = Some(advance.clone());
+            if self.motion_settle_secs > 0.0
+                && matches!(advance, Advance::Ended { error: None, .. })
+            {
+                self.end_held = true;
+                return Advance::Waiting;
+            }
         }
         advance
     }
@@ -1856,6 +1895,8 @@ impl DialogSession {
         }
         self.cancel_policy_update = None;
         self.staged_end = None;
+        self.motion_settle_secs = 0.0;
+        self.end_held = false;
         self.completion_prepared = false;
         if let Some(runner) = self.runner.take() {
             self.event_strings = runner.event_strings();
@@ -1896,6 +1937,8 @@ impl DialogSession {
             .pending_motion_holds
             .remove(&(actor, key))
             .expect("entry held above");
+        // A routine the renderer finished has started its sound.
+        self.motion_settle_secs = 0.0;
         if let Some(runner) = self.runner.as_mut() {
             runner.release_action_hold(lookup, key);
         }
@@ -1923,6 +1966,7 @@ impl DialogSession {
                 age_secs = now.duration_since(armed).as_secs_f32(),
                 "motion hold released on its deadline without a renderer finish report"
             );
+            self.motion_settle_secs = 0.0;
             if let Some(runner) = self.runner.as_mut() {
                 runner.release_action_hold(lookup, key.1);
             }
