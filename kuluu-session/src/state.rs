@@ -2875,6 +2875,7 @@ impl SessionState {
             | AgentEvent::UnityRankingReceived { .. }
             | AgentEvent::MeritBalancesReceived { .. }
             | AgentEvent::MeritLevelsReceived { .. }
+            | AgentEvent::AlterEgoPointsReceived { .. }
             | AgentEvent::MapMarkerMasksReceived { .. }
             | AgentEvent::MazeUnlocksReceived(_)
             | AgentEvent::JobPointBalancesReceived { .. }
@@ -3049,6 +3050,10 @@ pub enum AgentEvent {
     /// An s2c 0x063 type 2 block: the Limit Point and Merit Point balances.
     MeritBalancesReceived {
         merit: ffxi_proto::progression::MeritBalances,
+    },
+    /// An s2c 0x08E table: the alter ego point balance, levels and costs.
+    AlterEgoPointsReceived {
+        points: Box<ffxi_proto::alter_ego::AlterEgoPoints>,
     },
     /// An s2c 0x08C list: the level and next cost of some or all merits.
     MeritLevelsReceived {
@@ -5008,6 +5013,12 @@ pub enum AgentCommand {
         active: bool,
     },
 
+    /// Ask for the alter ego point table (c2s 0x0C2); the answer is s2c 0x08E.
+    RequestAlterEgoPoints,
+    /// Spend alter ego points to raise one category by a level (c2s 0x0C1).
+    SpendAlterEgoPoint {
+        category: u16,
+    },
     /// Raise or Lower one merit by a level (c2s 0x0BE). The server answers
     /// with the new level in s2c 0x08C and the new balance in s2c 0x063.
     SpendMerit {

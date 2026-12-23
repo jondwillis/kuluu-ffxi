@@ -540,6 +540,8 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::ItemSearch { .. }
             | AgentCommand::RequestCharacterStatus
             | AgentCommand::SpendMerit { .. }
+            | AgentCommand::RequestAlterEgoPoints
+            | AgentCommand::SpendAlterEgoPoint { .. }
             | AgentCommand::SetMeritMode { .. }
             | AgentCommand::Heal { .. }
             | AgentCommand::Sit { .. } => self.status_command(cmd).await,

@@ -646,6 +646,39 @@ impl Keepalive<'_> {
                     });
                 }
             }
+            AgentCommand::RequestAlterEgoPoints => {
+                let payload = build_subpacket_alter_ego_points_request(self.sub_seq);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "alter ego points request failed");
+                }
+            }
+            AgentCommand::SpendAlterEgoPoint { category } => {
+                let payload = build_subpacket_alter_ego_spend(self.sub_seq, category);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, category, "alter ego spend failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("alter ego point spend: {e}"),
+                    });
+                }
+            }
             AgentCommand::SpendMerit { merit_id, raise } => {
                 let payload = build_subpacket_merit_spend(self.sub_seq, merit_id, raise);
                 self.sub_seq = self.sub_seq.wrapping_add(1);

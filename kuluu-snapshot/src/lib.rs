@@ -293,7 +293,8 @@ pub use self_chat::*;
 // v214: SceneSnapshot.item_help_lines - the item help's exdata line (Chocobet tickets).
 // v218: SceneSnapshot.event_ko_deferred - a K.O. presentation waiting for the event end.
 // v219: MogHouseMenuLevel::RemodelStyles and RemodelConfirm.
-pub const PROTOCOL_VERSION: u32 = 219;
+// v225: ProgressionValues.alter_ego - the alter ego point table of s2c 0x08E.
+pub const PROTOCOL_VERSION: u32 = 225;
 
 /// One view change of an event's map window: the offset of the view centre from
 /// the sheet centre in thousandths of a unit of a 512-unit window, the zoom in
@@ -6175,7 +6176,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 219;
+        const VERSION: u32 = 225;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -6858,7 +6859,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
@@ -7316,6 +7317,9 @@ pub struct ProgressionValues {
     /// The merits of s2c 0x08C in arrival order, one entry per merit id.
     #[serde(default)]
     pub merit_levels: Vec<MeritLevel>,
+    /// The s2c 0x08E table; None until one arrives.
+    #[serde(default)]
+    pub alter_ego: Option<AlterEgoValues>,
 }
 
 impl ProgressionValues {
@@ -7337,6 +7341,14 @@ impl ProgressionValues {
     pub fn merit_level(&self, id: u16) -> Option<&MeritLevel> {
         self.merit_levels.iter().find(|m| m.id == id)
     }
+}
+
+/// The alter ego point table of s2c 0x08E. The arrays index by category id.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AlterEgoValues {
+    pub points: u16,
+    pub upgrades: [u8; 32],
+    pub costs: [u16; 32],
 }
 
 /// One merit of s2c 0x08C.

@@ -101,6 +101,16 @@ impl SessionState {
                 self.progression.merit = next;
                 changed
             }
+            AgentEvent::AlterEgoPointsReceived { points } => {
+                let next = Some(kuluu_snapshot::AlterEgoValues {
+                    points: points.points,
+                    upgrades: points.upgrades,
+                    costs: points.costs,
+                });
+                let changed = self.progression.alter_ego != next;
+                self.progression.alter_ego = next;
+                changed
+            }
             AgentEvent::MeritLevelsReceived { entries } => {
                 let mut changed = false;
                 for entry in entries {
