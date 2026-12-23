@@ -9317,8 +9317,8 @@
    "identity": "november",
    "scenario": "Monster family sinr Shinryu (model 2367) (group 581): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/effect-mob-recheck-paired-implement-1462-w64-20261222.json; artifacts/implement-1462-w64/m2367",
-   "reason": "Paired on 2c7db367b (implement-1462-w64): the white and magenta wash is gone; both draw translucent violet pillars. Kuluu's screen tint peaks about 1.5x brighter above background (kuluu-next-w7r7.46), and the reference tints the dying dragon green before the flash while Kuluu does not. Nameplate (kuluu-next-w7r7.18) not re-checked.",
+   "evidence": "docs/monster-motion-and-shadow-measurements-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/death",
+   "reason": "Five paired deaths at identical cameras: the violet flash is 0.97 of the reference, inside the spread between repeats of one client (kuluu-next-w7r7.46). The Kuluu plate ends with the entity at 19.2 s. Kuluu keeps the dead mob's ground shadow from the body hide to about 17.7 s; the reference does not (kuluu-next-w7r7.150).",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.18",
