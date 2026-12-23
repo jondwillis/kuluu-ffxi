@@ -231,11 +231,10 @@ pub struct MenuTextFocus(pub bool);
 // client. The reference rate is not yet observed.
 pub const HEADING_TURN_RATE: f32 = 0.86;
 
-// First-person A/D view-rotate rate: retail's character-yaw rate of
-// two degrees per movement tick
-// (research/XIClient/src/XIClient/source/World/Actor/ControllableActor.cpp,
-// ControllableActor::HandleThirdPersonControl, is_auto_running branch). Behind
-// the player Q/E turn at the camera orbit law's rate instead ([`qe_sweep`]).
+// A/D turn rate in first person and while auto-running. The reference turned at about 120 deg/s in
+// both (`first_person` and `auto_run_steer` in
+// docs/movement-contact-turn-diagonal-paired-observations-20261202.json), two degrees per movement
+// tick. Behind the player Q/E turn at the camera orbit law's rate instead ([`qe_sweep`]).
 const RETAIL_AUTORUN_STEER_DEG_PER_TICK: f32 = 2.0;
 pub const ROTATE_KEY_RATE_RAD_PER_SEC: f32 =
     RETAIL_AUTORUN_STEER_DEG_PER_TICK * (std::f32::consts::PI / 180.0) * RETAIL_MOVE_TICKS_PER_SEC;
