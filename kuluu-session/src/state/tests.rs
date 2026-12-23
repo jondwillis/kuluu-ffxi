@@ -8067,3 +8067,61 @@ fn campaign_block_lasts_across_zoning_and_ends_at_logout() {
     });
     assert!(s.campaign.is_none());
 }
+
+#[test]
+fn server_weather_arriving_during_an_event_waits_for_the_event_end() {
+    let weather = |weather_number| AgentEvent::WeatherUpdated {
+        weather_number,
+        transition_minutes: 5,
+    };
+    let mut s = SessionState::default();
+    s.apply_event(&weather(1));
+    s.apply_event(&AgentEvent::CutsceneStarted { event_id: 227 });
+    assert!(!s.apply_event(&weather(2)));
+    assert!(!s.apply_event(&weather(13)));
+    assert_eq!(s.current_weather, Some(1));
+    assert!(s.apply_event(&AgentEvent::CutsceneEnded));
+    assert_eq!(s.current_weather, Some(13));
+    assert_eq!(s.current_weather_transition_minutes, 5);
+    assert_eq!(s.pending_weather, None);
+
+    s.apply_event(&AgentEvent::CutsceneStarted { event_id: 227 });
+    s.apply_event(&weather(2));
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(102),
+        to: 101,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    s.apply_event(&AgentEvent::CutsceneEnded);
+    assert_eq!(s.current_weather, None);
+}
+
+#[test]
+fn a_knock_out_during_an_event_waits_for_the_event_end() {
+    let ko = AgentEvent::DeathTimerUpdated {
+        seconds_until_homepoint: Some(3600),
+    };
+    let start = AgentEvent::CutsceneStarted { event_id: 862 };
+    let mut s = SessionState::default();
+    s.apply_event(&start);
+    s.apply_event(&ko);
+    s.self_server_status = ffxi_proto::decode::animation::DEATH;
+    assert!(s.event_ko_deferred());
+    assert_eq!(
+        s.presented_server_status(),
+        ffxi_proto::decode::animation::NONE
+    );
+    assert!(s.apply_event(&AgentEvent::CutsceneEnded));
+    assert!(!s.event_ko_deferred());
+    assert_eq!(
+        s.presented_server_status(),
+        ffxi_proto::decode::animation::DEATH
+    );
+
+    s.apply_event(&start);
+    assert!(
+        !s.event_ko_deferred(),
+        "a K.O. that precedes the event is presented through it"
+    );
+}

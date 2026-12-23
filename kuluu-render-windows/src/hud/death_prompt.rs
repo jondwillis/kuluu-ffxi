@@ -211,7 +211,8 @@ fn update_death_prompt_system(
     let snap = &state.snapshot;
     let knocked_out = is_dead(&state);
     let now = time.elapsed_secs_f64();
-    let server = knocked_out.then_some(snap.death_homepoint_secs).flatten();
+    // The countdown runs from the server's value while the window is held back.
+    let server = snap.death_homepoint_secs;
     if anchor.server_secs != server {
         anchor.server_secs = server;
         anchor.anchor_elapsed = now;

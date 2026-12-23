@@ -438,8 +438,8 @@ impl Lifecycle<'_> {
     }
 }
 
-/// Engaging closes the Full Map and every general menu and opens the engaged
-/// Commands list, as the reference does when its status turns to fighting
+/// Engaging closes the Full Map, every general menu and the shop window and opens
+/// the engaged Commands list, as the reference does when its status turns to fighting
 /// (census: 259 general menus close at engage). Acts once per engage, so the
 /// player can open a menu again afterwards. A list the owner already keeps
 /// is left alone.
@@ -447,7 +447,9 @@ fn engage_interrupt(
     mut owner: Option<ResMut<EngagedActionMenuOwner>>,
     mode: Option<ResMut<InputMode>>,
     scene: Option<Res<SceneState>>,
-    target: Option<Res<Target>>,
+    mut target: Option<ResMut<Target>>,
+    mut shop: Option<ResMut<kuluu_render::hud::shop::ShopScreenState>>,
+    cmd_tx: Option<Res<CommandTx>>,
     mut was_engaged: Local<bool>,
 ) {
     let (Some(mode), Some(scene)) = (mode, scene) else {
@@ -457,16 +459,33 @@ fn engage_interrupt(
     let rising = engaged && !*was_engaged;
     *was_engaged = engaged;
     let mode = mode.into_inner();
-    let InputMode::Menu(stack) = &*mode else {
+    if !rising {
         return;
-    };
-    if !rising || token_of(stack).is_some() {
-        return;
+    }
+    match &*mode {
+        InputMode::Menu(stack) if token_of(stack).is_none() => {}
+        InputMode::Shop => {
+            let (Some(shop), Some(cmd_tx)) = (shop.as_deref_mut(), cmd_tx.as_deref()) else {
+                return;
+            };
+            super::shop::close_shop(cmd_tx, mode, shop);
+            if matches!(*mode, InputMode::Shop) {
+                return;
+            }
+        }
+        _ => return,
     }
     let target_id = match scene.snapshot.current_goal {
         Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) => Some(target_id),
         _ => target.as_ref().and_then(|target| target.id),
     };
+    // The shop releases the selection, and a fight that began with it released ended at
+    // once in a live check. The reference keeps the mob selected.
+    if let (Some(target), Some(id)) = (target.as_deref_mut(), target_id) {
+        if target.id != Some(id) {
+            target.id = Some(id);
+        }
+    }
     let reopened = owner
         .as_deref_mut()
         .and_then(|owner| owner.typed_switch_menu(&scene, target_id, false));
@@ -563,6 +582,23 @@ mod tests {
             AgentCommand::Engage { target_id: MOB }
         );
         (app, rx)
+    }
+
+    #[test]
+    fn engaging_closes_the_shop_window_and_opens_the_engaged_list() {
+        let (mut app, mut rx) = commands_app();
+        app.insert_resource(kuluu_render::hud::shop::ShopScreenState::default());
+        app.update();
+        app.world_mut().resource_mut::<Target>().id = None;
+        app.insert_resource(InputMode::Shop);
+        engage(&mut app, MOB);
+        app.update();
+
+        assert_eq!(rx.try_recv().unwrap(), AgentCommand::CloseShop);
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("the engaged list did not open");
+        };
+        assert!(token_of(stack).is_some());
     }
 
     fn submit_attack_on(app: &mut App, world: bool) {

@@ -155,6 +155,7 @@ impl SessionState {
 
                 self.current_weather = None;
                 self.current_weather_transition_minutes = 0;
+                self.pending_weather = None;
                 self.check_result = None;
                 self.check_message = None;
                 self.own_bazaar_message = None;
@@ -491,6 +492,11 @@ impl SessionState {
                 weather_number,
                 transition_minutes,
             } => {
+                // The first weather of a zone applies at once, event or not.
+                if self.event_active && self.current_weather.is_some() {
+                    self.pending_weather = Some((*weather_number, *transition_minutes));
+                    return false;
+                }
                 let changed = self.current_weather != Some(*weather_number);
                 self.current_weather = Some(*weather_number);
                 self.current_weather_transition_minutes = *transition_minutes;

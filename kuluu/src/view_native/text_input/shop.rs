@@ -173,7 +173,7 @@ pub fn shop_mode_sync_system(
 
 /// A full queue leaves the window up so the next frame retries the close; a
 /// closed queue means the session is gone and there is no vendor to tell.
-fn close_shop(cmd_tx: &CommandTx, mode: &mut InputMode, screen: &mut ShopScreenState) {
+pub(super) fn close_shop(cmd_tx: &CommandTx, mode: &mut InputMode, screen: &mut ShopScreenState) {
     if let Err(TrySendError::Full(_)) = cmd_tx.0.try_send(AgentCommand::CloseShop) {
         return;
     }

@@ -2390,7 +2390,7 @@ fn a_defeat_message_skips_an_unrelated_later_action() {
         }
     }
     let datas = |subs: Vec<SubPacket<'_>>| subs.iter().map(|s| s.data.to_vec()).collect::<Vec<_>>();
-    let ordered = battle_log_mode::defeat_messages_first(vec![
+    let ordered = battle_log_mode::log_order(vec![
         sub(s2c::BATTLE2, &killing),
         sub(s2c::BATTLE2, &unrelated),
         sub(s2c::BATTLE_MESSAGE, &defeat),
@@ -2399,7 +2399,7 @@ fn a_defeat_message_skips_an_unrelated_later_action() {
         datas(ordered),
         [defeat.clone(), killing.clone(), unrelated.clone()]
     );
-    let ordered = battle_log_mode::defeat_messages_first(vec![
+    let ordered = battle_log_mode::log_order(vec![
         sub(s2c::BATTLE2, &on_defeated),
         sub(s2c::BATTLE2, &unrelated),
         sub(s2c::BATTLE_MESSAGE, &defeat),
@@ -2408,7 +2408,7 @@ fn a_defeat_message_skips_an_unrelated_later_action() {
         datas(ordered),
         [defeat.clone(), on_defeated, unrelated.clone()]
     );
-    let ordered = battle_log_mode::defeat_messages_first(vec![
+    let ordered = battle_log_mode::log_order(vec![
         sub(s2c::BATTLE2, &unrelated),
         sub(s2c::BATTLE_MESSAGE, &defeat),
     ]);

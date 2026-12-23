@@ -5452,7 +5452,8 @@ mod tests {
     fn billboard_bit_0x200_selects_the_zyx_euler_order() {
         for (word, expected) in [(BILLBOARD_EULER_ZYX, true), (0x0001, false)] {
             let mut setup = setup_with_link(LinkedDataKind::STATIC_MESH);
-            setup[..2].copy_from_slice(&word.to_le_bytes());
+            // The word opens the payload, after the four opcode bytes.
+            setup[4..6].copy_from_slice(&word.to_le_bytes());
             let mut body = build(&setup, 1, 1);
             body.extend_from_slice(&SEC2_TERMINATOR);
             let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();

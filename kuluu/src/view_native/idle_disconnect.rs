@@ -9,6 +9,9 @@
 //! and only on OK: the reference process waits for it
 //! (docs/config-autodisconnect-ending-dialog-implement-1462-w83-20261223.json).
 //!
+//! The count holds while the character is KO: the reference showed no warning
+//! while its K.O. menu stayed open (docs/config-autodisconnect-langfilter-w101-20261203.json).
+//!
 //! Activity is a keyboard press or release (not a repeat), a left, right or
 //! middle mouse button press, or a gamepad button or axis event. Cursor
 //! motion, mouse wheel and received packets do not reset the timer. The rule
@@ -186,7 +189,10 @@ fn evaluate(
     let in_zone = scene
         .as_ref()
         .is_none_or(|s| s.snapshot.stage == WireStage::InZone);
-    if activity.read().count() > 0 || !in_zone || idle.in_event {
+    let knocked_out = scene
+        .as_ref()
+        .is_some_and(|s| kuluu_render::hud::death_prompt::is_dead(s));
+    if activity.read().count() > 0 || !in_zone || idle.in_event || knocked_out {
         idle.restart(now);
         return;
     }
@@ -416,6 +422,40 @@ mod tests {
         assert_eq!(out[0].1, format_text::AUTO_DISCONNECT_WARNING as u16);
         step(&mut app, 30);
         assert!(lines(&mut app).is_empty(), "the warning prints once");
+    }
+
+    #[test]
+    fn a_knocked_out_character_is_not_counted_as_idle() {
+        let mut app = app(0);
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        scene.snapshot.self_char_id = Some(1);
+        scene.snapshot.party = vec![kuluu_snapshot::PartyMember {
+            id: 1,
+            act_index: 0,
+            name: None,
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct: 0,
+            mp_pct: 0,
+            zone_no: 0,
+            main_job: 0,
+            main_job_lv: 0,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            party_no: 0,
+            in_mog_house: false,
+            is_level_sync: false,
+        }];
+        step(&mut app, 640);
+        assert!(lines(&mut app).is_empty());
+        app.world_mut().resource_mut::<SceneState>().snapshot.party[0].hp_pct = 100;
+        step(&mut app, 539);
+        assert!(lines(&mut app).is_empty());
+        step(&mut app, 2);
+        assert_eq!(lines(&mut app).len(), 1);
     }
 
     #[test]

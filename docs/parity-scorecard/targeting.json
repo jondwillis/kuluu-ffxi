@@ -380,8 +380,8 @@
    "scenario": "Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged",
    "status": "matched",
    "bead": "kuluu-next-vxne.23.1",
-   "evidence": "docs/config-targeting-paired-observations-20261202.json case A; artifacts/implement-b978-w45/strobe/ (implement-b978-w45, 2026-12-23)",
-   "reason": "Cure <stpc> on self: ON pulses from the unlit level to about 27 levels above it (reference about 25) and OFF is flat. The 0.72 s period is unit tested, not timed on this host.",
+   "evidence": "docs/config-targeting-paired-observations-20261202.json case A; artifacts/implement-b978-w45/strobe/; artifacts/implement-b978-w51/pulse/",
+   "reason": "Self and another player pulse ON and are flat OFF and after cancel; reference pulses on another player too. Kuluu period 0.74 s by screenshot sampling against 0.72 s.",
    "identity": "november"
   },
   {
@@ -783,6 +783,15 @@
    "reason": "Paired live 2026-12-22 (implement-b978-w39, Windurst Waters, A.M.A.N. Liaison): one line on both. Kuluu also keeps the 22-character 'Maze Mongers Shopfront' on one line at a smaller size; the reference view of that name was not captured.",
    "bead": "kuluu-next-n2df.27",
    "evidence": "artifacts/implement-b978-w39/n2df27/aman_ref.png; artifacts/implement-b978-w39/n2df27/aman_kuluu.png; artifacts/implement-b978-w39/n2df27/maze_mongers_shopfront_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target spell confirmed without a move: c2s 0x01A offset field is (0,0,0)",
+   "status": "matched",
+   "reason": "Kuluu 0x01A for spell 798 and for Cure carries a zero offset.",
+   "bead": "kuluu-next-f6s0.37.8",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-9 (reference); Kuluu 3663eb050 map_packet trace, /ma \"Geo-Regen\" <st> then Enter",
    "identity": "november"
   }
  ]
