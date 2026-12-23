@@ -1099,22 +1099,20 @@
   {
    "family": "craft",
    "scenario": "Interaction pair: the main menu key opens no menu while the fishing rod is cast (wait and fight); Esc at the fight gives up",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.24",
-   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w372-20261208.json; docs/trial-goldens/interaction-pairs-*-w372.json",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-08 (survey-131d-w372, local LSB slot 0, Selbina bank): the reference ignores the menu key at status 56 and 57 and the first Esc at 57 gives up (62); the same key opens Commands at idle. Kuluu opens Commands over the wait and fight panels and the first Esc closes it with the fight continuing. Status codes and bite timing match. Items row unreachable in the reference.",
+   "evidence": "artifacts/implement-b978-w38/f6s0.72.24/states.txt; docs/interaction-pairs-paired-observations-survey-131d-w372-20261208.json",
+   "reason": "Re-checked 2026-12-23 on Kuluu b593166b3 against the stored reference half: no menu at status 56 or 57, the first Esc at 57 gives up (62, then 0).",
    "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Interaction pair: Items > crystal > Use opens the Synthesis grid with the crystal in the Heat slot",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.28",
-   "evidence": "Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w379 2026-12-08; one run per side, timings indicative. docs/interaction-pairs-paired-observations-survey-131d-w379-20261208.json block items_use_crystal.",
+   "evidence": "artifacts/implement-b978-w38/f6s0.72.28/paired.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens the Synthesis grid (tskill1) from Items > Fire Crystal > Use. Kuluu printed 'Unable to use item.' once and opened no grid; a second attempt ignored Enter at the Use submenu. Kuluu opens the grid through Commands > Synthesis > Crystal Synthesis."
+   "reason": "Paired 2026-12-23 (Kuluu 1898d8c93, reference 4cb22de baseline, game 30261102_0, shared xi-trial): Use opens the grid with Heat and the material list in Items order; Cancel returns to Items on the crystal, Escape to Commands. A full bag refusal is kuluu-next-dd51."
   },
   {
    "family": "craft",

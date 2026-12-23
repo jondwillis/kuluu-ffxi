@@ -1356,11 +1356,10 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc. 3: Furniture Camera Collision OFF persists across relog",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.24.3",
-   "reason_class": "needs-fix",
-   "evidence": "docs/furniture-camera-collision-paired-observations-20261202.json (7d28b52c, survey-e1c4-zt; JonathaMini8044, ref 4cb22de baseline, Kuluu target/debug sha256 07d19455 at e5363e15; Surveythrr/Surveythrn, xi-trial, San d'Oria Mog House 1F/2F with Wardrobe 124 and Oak Table 24, control Bastok Mines Mog House) case persistence",
-   "reason": "Reference reports 'currently off' after relog; Kuluu reports 'currently on'. One relog per client."
+   "evidence": "artifacts/implement-b978-w38/vxne.24.3/kuluu-after-relog.png; docs/furniture-camera-collision-paired-observations-20261202.json",
+   "reason": "Re-checked 2026-12-23 on Kuluu 1898d8c93 (no code change): /furcc off, relog through the title, /furcc reports currently off, as the stored reference half."
   },
   {
    "family": "config",
