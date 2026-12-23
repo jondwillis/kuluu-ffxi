@@ -36,6 +36,7 @@ pub(super) const LABEL_SIZE: Length = Length::points(12.0);
 const NOTE_SIZE: Length = Length::points(10.0);
 /// Marks a row that opens a list with the right key.
 const SIDEWAYS_MARK: &str = ">";
+const PILL_SIDEWAYS_MARK: &str = "\u{25ba}";
 /// Room between a question and its answers.
 const QUESTION_GAP: Length = Length::points(24.0);
 /// Room between a list frame's rules and its first and last rows.
@@ -88,6 +89,9 @@ pub(super) struct MenuListRow {
     /// Draws the row as a pill button without an icon, as the reference Map
     /// menus do.
     pub pill: bool,
+    /// Room left of the row, in place of the shared pointer room, as the
+    /// reference indents some choice bars.
+    pub indent: Option<Length>,
     /// Draws a coloured round dot at the left end of the row.
     pub leading_dot: Option<Color>,
     /// Draws a rule under the row, as Mode Switch marks the active mode.
@@ -111,6 +115,7 @@ impl MenuListRow {
             slot_pill: None,
             square_icon: false,
             pill: false,
+            indent: None,
             leading_dot: None,
             underlined: false,
         }
@@ -509,6 +514,10 @@ fn draw_menu_lists(
                 node.min_width = row_width;
             }
             let row = list.rows.get(slot);
+            let indent = row.and_then(|row| row.indent).unwrap_or(POINTER_ROOM).val();
+            if node.padding.left != indent {
+                node.padding.left = indent;
+            }
             set_display(
                 &mut node,
                 if row.is_some() {
@@ -670,18 +679,54 @@ fn draw_menu_lists(
                             Display::None
                         },
                     ),
-                    RowPart::Mark => set_display(
-                        &mut node,
-                        if row.sideways {
-                            Display::Flex
-                        } else {
-                            Display::None
-                        },
-                    ),
+                    RowPart::Mark => draw_mark(row, &mut node, &mut text, &mut color),
                     RowPart::Label | RowPart::Question => {}
                 }
             }
         }
+    }
+}
+
+/// The mark of a row that opens a list: a chevron at the row end, or a solid
+/// white triangle inside the right end of a choice bar, out of the row flow.
+fn draw_mark(
+    row: &MenuListRow,
+    node: &mut Mut<Node>,
+    text: &mut Mut<Text>,
+    color: &mut Mut<TextColor>,
+) {
+    set_display(
+        node,
+        if row.sideways {
+            Display::Flex
+        } else {
+            Display::None
+        },
+    );
+    let (position, right, mark, tint) = if row.pill {
+        (
+            PositionType::Absolute,
+            ROW_END.plus(LABEL_INSET).val(),
+            PILL_SIDEWAYS_MARK,
+            theme::TEXT,
+        )
+    } else {
+        (
+            PositionType::Relative,
+            Val::Auto,
+            SIDEWAYS_MARK,
+            theme::MUTED,
+        )
+    };
+    if node.position_type != position {
+        node.position_type = position;
+    }
+    if node.right != right {
+        node.right = right;
+    }
+    set_text(text, mark);
+    if color.0 != tint {
+        color.0 = tint;
     }
 }
 

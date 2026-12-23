@@ -449,9 +449,11 @@ fn spawn_network_status(mut commands: Commands) {
                 );
             });
 
+            // The rates sit under the title on the top rule.
             p.spawn(Node {
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexStart,
+                margin: UiRect::top(RATE_TITLE_CLEARANCE.val()),
                 ..default()
             })
             .with_children(|col| {
@@ -463,9 +465,13 @@ fn spawn_network_status(mut commands: Commands) {
 
 const PERCENT_BOX_W: f32 = 32.0;
 const BAUD_BOX_W: f32 = 38.0;
+const RATE_TITLE_CLEARANCE: style::Length = style::Length::points(4.0);
+/// The two rate rows sit at the reference's close pitch.
+const RATE_ROW_HEIGHT: style::Length = style::Length::points(11.0);
 
 fn spawn_baud_row<M: Component>(col: &mut ChildSpawnerCommands, prefix: &str, value_marker: M) {
     col.spawn(Node {
+        height: RATE_ROW_HEIGHT.val(),
         flex_direction: FlexDirection::Row,
         align_items: AlignItems::Center,
         column_gap: pt(3.0),
