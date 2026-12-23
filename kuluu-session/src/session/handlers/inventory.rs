@@ -15,10 +15,26 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::ITEM_NUM,
     s2c::ITEM_LIST,
     s2c::ITEM_ATTR,
+    s2c::ITEM_SUBCONTAINER,
     s2c::ITEM_SEARCH_RESULT,
     s2c::EQUIP_CLEAR,
     s2c::EQUIP_LIST,
 ];
+
+/// s2c 0x026: the gear of a placed mannequin.
+fn send_mannequin_look(sub: &framing::SubPacket<'_>, event_tx: &EventSender) {
+    if let Ok(look) =
+        decode::ItemSubContainer::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+    {
+        let _ = event_tx.send(AgentEvent::InventoryUpdated {
+            container: look.category,
+            update: InventoryUpdate::MannequinLook {
+                index: look.index,
+                words: look.words,
+            },
+        });
+    }
+}
 
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
 pub(super) fn handle(
@@ -277,6 +293,7 @@ pub(super) fn handle(
                 }
             }
         }
+        s2c::ITEM_SUBCONTAINER => send_mannequin_look(sub, event_tx),
         s2c::ITEM_SEARCH_RESULT => {
             let item = sub
                 .data

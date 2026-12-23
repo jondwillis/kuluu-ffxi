@@ -1003,6 +1003,8 @@ pub mod s2c {
     pub const ITEM_SEARCH_RESULT: u16 = 0x049;
 
     pub const ITEM_ATTR: u16 = 0x020;
+    // GP_SERV_COMMAND_ITEM_SUBCONTAINER, the gear of a placed mannequin.
+    pub const ITEM_SUBCONTAINER: u16 = 0x026;
 
     pub const BATTLE2: u16 = 0x028;
 

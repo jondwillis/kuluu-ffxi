@@ -286,7 +286,8 @@ pub use self_chat::*;
 //       .auto_party, .away and .languages - the result row's marks and language letters.
 // v193: ViewerEvent::EntityJumped, s2c 0x11E.
 // v194: FurnishingPlacement.growth and seed - the plant of a flowerpot.
-pub const PROTOCOL_VERSION: u32 = 194;
+// v196: FurnishingPlacement.mannequin. v195 is reserved for another branch.
+pub const PROTOCOL_VERSION: u32 = 196;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3437,6 +3438,20 @@ pub struct FurnishingPlacement {
     pub growth: u8,
     /// Extdata byte 4, the seed kind of a flowerpot.
     pub seed: u8,
+    /// Set for a mannequin.
+    pub mannequin: Option<Mannequin>,
+}
+
+/// How a placed mannequin looks.
+#[derive(Debug, Clone, Copy, Default, Eq, PartialEq, Serialize, Deserialize)]
+pub struct Mannequin {
+    /// Extdata byte 18, the race as in a PC look.
+    pub race: u8,
+    /// Extdata byte 19. Its low three bits pick the pose.
+    pub pose: u8,
+    /// The words of s2c 0x026: the face, then the eight equipment model ids in
+    /// PC look order.
+    pub look: [u16; 9],
 }
 
 /// The standard augments of one item instance: five packed words, augment id
@@ -6038,7 +6053,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 194;
+        const VERSION: u32 = 196;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

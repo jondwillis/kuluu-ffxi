@@ -647,6 +647,12 @@ pub struct SessionState {
     /// item keeps its entry; a different item or an emptied slot drops it.
     #[serde(default)]
     pub furnishings: Vec<kuluu_snapshot::FurnishingPlacement>,
+    /// The s2c 0x026 look words by container and slot, kept apart from
+    /// [`Self::furnishings`] because either packet can come first. A zone change
+    /// keeps them: the server sends the looks of the room entered before its
+    /// s2c 0x00A (vendor/server/src/map/packets/c2s/0x00a_login.cpp).
+    #[serde(default)]
+    pub mannequin_looks: Vec<(u8, u8, [u16; 9])>,
 
     /// Standard augments, one per augmented container slot, in container and
     /// slot order. Only s2c 0x020 carries extdata, so a later 0x01F for the
@@ -2043,6 +2049,12 @@ pub enum InventoryUpdate {
         placement: Option<kuluu_snapshot::FurnishingPlacement>,
     },
 
+    /// The look of the mannequin in this slot, from s2c 0x026.
+    MannequinLook {
+        index: u8,
+        words: [u16; 9],
+    },
+
     /// Equipment detail fields from an authoritative ITEM_ATTR for this slot.
     #[serde(rename = "augments_changed")]
     EquipmentDetailChanged {
@@ -2361,6 +2373,11 @@ impl SessionState {
             InventoryUpdate::Capacities { .. }
             | InventoryUpdate::EquipmentDetailChanged { .. }
             | InventoryUpdate::MazeTabulaChanged { .. } => {}
+            InventoryUpdate::MannequinLook { index, words } => {
+                self.mannequin_looks
+                    .retain(|&(c, s, _)| (c, s) != (container, *index));
+                self.mannequin_looks.push((container, *index, *words));
+            }
             InventoryUpdate::SlotChanged { slot } => {
                 let kept = slot.quantity != 0;
                 self.furnishings
