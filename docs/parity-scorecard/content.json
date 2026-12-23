@@ -2607,12 +2607,11 @@
   {
    "family": "content",
    "scenario": "Geas Fete: top help bar while the Return to Home Point? prompt is open (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.18.6",
-   "evidence": "docs/geas-fete-loss-survey-131d-w82-20261205.json member Return to Home Point? prompt",
+   "evidence": "docs/shared-server-retrial-implement-1462-w71-20261222.json",
    "identity": "november",
-   "reason": "Reference shows the Yes/No box with no top help bar. Kuluu keeps an empty dark bar across the top. Cursor on No in both. One sample.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu c6c663ae1 matches the stored reference observation (re-trial 2026-12-22)."
   },
   {
    "family": "content",

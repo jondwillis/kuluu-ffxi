@@ -1,0 +1,52 @@
+{
+ "beads": [
+  "kuluu-next-f8po",
+  "kuluu-next-f6s0.27.18.6",
+  "kuluu-next-ebxq"
+ ],
+ "actor": "implement-1462-w71",
+ "date": "2026-12-22",
+ "identity": "Kuluu build/implement-1462/kuluu-batch11 (branch implement-1462-w69 c6c663ae1), baseline menu profile, minimal-ui 15 FPS, shared xi-trial, Surveysixn (char 21), WAR20 by !changejob, West Ronfaure Forest Hares (GM level set 20/23, HP set low, updateEnmity, player setUnkillable for the chain run). Reference halves are stored observations; no reference client ran.",
+ "results": {
+  "level_up_order": {
+   "reference": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json",
+   "kuluu": "defeats (36), gains 200 experience points (131), attains level 21 (121), You find a rabbit hide (121), obtains (127)",
+   "frame": "artifacts/implement-1462-w71/x.png",
+   "verdict": "matched"
+  },
+  "chain_and_parry_modes": {
+   "reference": "same file",
+   "kuluu": "'EXP chain #1!\\nSurveysixn gains 288 experience points.' one entry mode 121, and #2 likewise; 'parries ... with his weapon.' mode 29",
+   "log": "artifacts/implement-1462-w71/kills-chat.jsonl",
+   "frame": "artifacts/implement-1462-w71/chain.png",
+   "verdict": "matched"
+  },
+  "home_point_prompt_help_bar": {
+   "reference": "docs/geas-fete-loss-survey-131d-w82-20261205.json",
+   "kuluu": "Enter on Back to Home Point opens Return to Home Point? Yes/No, cursor No, no top help bar (K.O. reached by a hare kill then !exec player:setHP(0), not a Geas Fete loss)",
+   "frames": [
+    "artifacts/implement-1462-w71/ko2.png",
+    "artifacts/implement-1462-w71/ko3.png"
+   ],
+   "verdict": "matched"
+  }
+ },
+ "not_run": [
+  "kuluu-next-f6s0.27.17.5",
+  "kuluu-next-1yjl.35.1",
+  "kuluu-next-f6s0.27.18.8",
+  "kuluu-next-f6s0.105",
+  "kuluu-next-f6s0.27.76",
+  "Shinryu death plate (kuluu-next-w7r7)"
+ ],
+ "also_seen_unverified": [
+  "key-drive chat_log holds adjacent identical copies of many combat lines (91 of 268 pairs); the frames show one copy of the lines compared",
+  "'was defeated by the Forest Hare' (38) printed before the killing Foot Kick lines",
+  "a dead character with HP above 0 (GM setHP on a corpse, or a refill that raced the death) stands or lies with no K.O. window; not a normal server state",
+  "while K.O. with an entity targeted, Enter opened the Commands menu with Attack"
+ ],
+ "fixture": {
+  "restored": "chars, char_stats, char_jobs, char_exp, char_skills, char_equip, char_points of char 21 by UPDATE from artifacts/implement-1462-w71/before-21.sql",
+  "not_restored": "one rabbit hide (856) in inventory slot 40 (UPDATE only; !delitem did not remove it); GM-changed Forest Hare levels in zone 100 last until respawn"
+ }
+}
