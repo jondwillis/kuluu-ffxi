@@ -4198,11 +4198,10 @@
   {
    "family": "world-render",
    "scenario": "Ru'Lude Gardens zone event 104 holds at the stairs with Nuria beside the player",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.5",
-   "evidence": "artifacts/implement-b978-w28/frames/cs104-walk-ref-kuluu.png, cs104-first-run-ref-kuluu.png; artifacts/implement-b978-w28/ev104-positions.log | Kuluu build of main df2c09871, baseline, shared xi-trial, 2026-12-22",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-22: the event locks the player and walks it (0x5A) toward x 0, north 86.8 then 92.1. The reference walk is stopped by geometry (walks in place at the stairs beside Nuria; its position reading does not change). Kuluu walks through walls and off the map and keeps the walked position after the event. Nuria and the book are ordinary zone NPCs.",
+   "evidence": "docs/event-player-walk-merged-check-implement-1462-w80-20261223.json; artifacts/implement-1462-w80/ | Kuluu ec6e5ade3",
+   "reason": "Kuluu stands at the stairs beside Nuria as the reference does (3 of 3 runs, 90 s); the server keeps the start.",
    "identity": "november"
   },
   {

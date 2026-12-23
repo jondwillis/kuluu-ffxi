@@ -226,11 +226,10 @@
   {
    "family": "zone",
    "scenario": "Event walk of the local player: the server position stays at the start when the event has no 0x20 (26:501, 33:61)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu's server position follows the drawn walk for its first part; the reference's does not.",
+   "status": "matched",
+   "reason": "Server position stays at the start for the whole drawn walk in 26:501 and 33:61, as in the reference.",
    "bead": "kuluu-next-f6s0.67.5",
-   "evidence": "docs/event-player-walk-collision-20261222.json",
+   "evidence": "docs/event-player-walk-merged-check-implement-1462-w80-20261223.json; artifacts/implement-1462-w80/ | Kuluu ec6e5ade3; artifacts/implement-1462-w77/tap-26-501.json, tap-33-61.json",
    "identity": "november"
   }
  ]
