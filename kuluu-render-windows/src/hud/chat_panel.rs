@@ -226,10 +226,11 @@ pub struct ChatPanelDecay {
 }
 
 impl ChatPanelDecay {
-    /// New lines show one more row each, up to `cap`, and restart the timer.
-    /// A line of a Hold channel doubles the time to the first removal: the
-    /// reference kept a Hold line 10 s against 5 s, and 60 s against 30 s at
-    /// the maximum Resize Time (docs/emote-yell-chat-filters-paired-observations-20261202.json B3).
+    /// New lines show one more row each, up to `cap`, and wait at least one
+    /// interval for the next removal. A line of a Hold channel that opens an
+    /// empty window waits two intervals. A later line of any channel never
+    /// shortens a wait that is already running
+    /// (docs/window2-hold-lifetime-rule-observations-20261223.json).
     pub fn lines_arrived(&mut self, lines: usize, held: bool, cap: usize, now: f32) {
         if lines == 0 {
             return;
@@ -238,9 +239,13 @@ impl ChatPanelDecay {
             // The oldest shown row is a different, older one now.
             self.hidden_lines = 0;
         }
+        let interval = self.window.secs_per_row();
+        self.next_drop_secs = if self.shown_rows == 0 && held {
+            now + 2.0 * interval
+        } else {
+            self.next_drop_secs.max(now + interval)
+        };
         self.shown_rows = (self.shown_rows + lines).min(cap);
-        let scale = if held { 2.0 } else { 1.0 };
-        self.next_drop_secs = now + self.window.secs_per_row() * scale;
     }
 
     /// Interaction shows every row that fits and restarts the timer.
@@ -4532,6 +4537,21 @@ mod tests {
         assert_eq!(decay.shown_rows, 1);
         run(&mut decay, 8, 9.5, 10.5);
         assert_eq!(decay.shown_rows, 0);
+    }
+
+    #[test]
+    fn a_later_line_keeps_the_longer_wait_and_ignores_its_own_hold() {
+        let first_drop = |first_held: bool, second_held: bool| {
+            let mut decay = ChatPanelDecay::default();
+            let interval = decay.window.secs_per_row();
+            decay.lines_arrived(1, first_held, 8, 0.0);
+            decay.lines_arrived(1, second_held, 8, 1.0);
+            decay.next_drop_secs - interval
+        };
+        let interval = ChatPanelDecay::default().window.secs_per_row();
+        assert_eq!(first_drop(false, true), 1.0);
+        assert_eq!(first_drop(true, false), interval);
+        assert_eq!(first_drop(true, true), interval);
     }
 
     #[test]
