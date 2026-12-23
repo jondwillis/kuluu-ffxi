@@ -249,6 +249,9 @@ const ROE_START_MODE: u8 = 121;
 /// Forward trial logged them as mode 127 (kuluu-next-0x8c.5).
 const ROE_LINE_MODE: u8 = 127;
 const MSG_ROE_TIMED: u16 = 705;
+/// "<player> gains N moogle segments." (messageBasic 824). The reference logs it on mode 127
+/// (docs/lock-bundle-mixed2-paired-observations-20261203-w52.json).
+const MSG_MOG_SEGMENTS: u16 = 824;
 const MSG_ROE_LINES: [u16; 14] = [
     690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 706, 707, 709, 710,
 ];
@@ -691,7 +694,7 @@ pub(super) fn battle_log_mode(
     if message_num == MSG_LEVEL_UP {
         return Some(121);
     }
-    if MSG_ROE_LINES.contains(&message_num) {
+    if MSG_ROE_LINES.contains(&message_num) || message_num == MSG_MOG_SEGMENTS {
         return Some(ROE_LINE_MODE);
     }
     match message_num {
@@ -1049,6 +1052,15 @@ mod tests {
         assert_eq!(
             battle_log_mode(MSG_ROE_TIMED, 0, 0, ME, &party, None),
             Some(121)
+        );
+    }
+
+    #[test]
+    fn moogle_segments_log_on_mode_127() {
+        let party = PartyRoster::default();
+        assert_eq!(
+            battle_log_mode(MSG_MOG_SEGMENTS, ME, ME, ME, &party, None),
+            Some(127)
         );
     }
 
