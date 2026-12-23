@@ -3212,14 +3212,15 @@ pub enum AgentEvent {
         dialog: DialogState,
     },
 
-    /// The Fish Ranking list window opened with its rows, or closed with `None`.
+    /// A Chocobet window opened (0xB4 0x0F/0x11), or closed with `None`.
     ChocobetWindow {
         window: Option<kuluu_snapshot::ChocobetView>,
     },
-    /// s2c 0x073: the open odds board's race and pair odds.
+    /// The open odds board sent c2s 0x09B again; when it next will, 0 for never.
     ChocobetRefresh {
         refresh_ends_unix_ms: u64,
     },
+    /// s2c 0x073: the open odds board's race and pair odds.
     ChocobetToteboard {
         race: kuluu_snapshot::ChocobetRace,
         odds: Vec<u16>,
@@ -3228,6 +3229,7 @@ pub enum AgentEvent {
     ChocobetList {
         list: kuluu_snapshot::ChocobetListUpdate,
     },
+    /// The Fish Ranking list window opened with its rows, or closed with `None`.
     FishRankingView {
         view: Option<kuluu_snapshot::FishRankingView>,
     },
@@ -4012,6 +4014,8 @@ pub enum AgentEvent {
     /// s2c 0x106: result of our purchase attempt, with the bazaar owner's name.
     BazaarBuyResult {
         ok: bool,
+        /// Empty in an event from a build before the seller was sent.
+        #[serde(default)]
         seller: String,
     },
 

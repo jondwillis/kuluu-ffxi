@@ -530,10 +530,12 @@ fn update_chocobet_window(
         return;
     };
     let cache = &mut *cache;
+    // Keep a failed load too, so a missing file is not read again every frame.
     if cache.race_names.is_none() {
-        cache.race_names = dat_root
-            .and_then(|root| root.0.clone())
-            .and_then(|root| ffxi_dat::race_names::open_race_names(&root));
+        if let Some(root) = dat_root.and_then(|root| root.0.clone()) {
+            cache.race_names =
+                Some(ffxi_dat::race_names::open_race_names(&root).unwrap_or_default());
+        }
     }
     let shown: Shown = (
         view.kind,
