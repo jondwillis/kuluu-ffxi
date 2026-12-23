@@ -641,6 +641,15 @@
    "bead": "kuluu-next-eww3.10",
    "evidence": "docs/dremi-heading-and-prompt-pointer-implement-b978-w39-20261222.json",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan list open: the map shows the whole zone map",
+   "status": "matched",
+   "reason": "implement-b978-w39 2026-12-22: with Map > Wide Scan open in West Ronfaure Kuluu draws the map at full window width (zone map with grid), as the reference frame does; the player's own zoom is unchanged for other views.",
+   "bead": "kuluu-next-8nzq.2",
+   "evidence": "artifacts/implement-b978-w39/wide-scan/kuluu_whole_map.png; artifacts/implement-b978-w39/wide-scan/pair_two_down.png",
+   "identity": "november"
   }
  ]
 }
