@@ -53,7 +53,7 @@ def log_launch(side, auth_port, **fields):
         pass
 
 
-def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='Standard', chat_char_id=None, chat_layout=None, config_values=None, keybinds_file=None):
+def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='Standard', chat_char_id=None, chat_layout=None, config_values=None, keybinds_file=None, master_volume=None):
     """Isolate UI verification settings without changing the player's files.
 
     chat_char_id seeds Config > Windows so the chat log box stays visible for that character."""
@@ -94,6 +94,10 @@ def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='S
     }
     if chat_layout:
         settings['chat_layout'] = chat_layout
+    if master_volume is not None:
+        audio = config / 'audio.json'
+        audio.write_text(json.dumps({'master': master_volume}) + '\n')
+        audio.chmod(0o600)
     keybinds = config / 'keybinds.json'
     # Without this file the client loads the Compact 2 first-run layout, so numpad keys do nothing.
     if keybinds_file:
@@ -170,6 +174,7 @@ def main():
     parser.add_argument('--executable', type=Path, default=ROOT / 'target/debug/kuluu')
     parser.add_argument('--game', type=Path, default=None, help='Local game install (default: the reference baseline game in reference/baseline.json).')
     parser.add_argument('--sound', action='store_true', help='Enable game audio; muted by default.')
+    parser.add_argument('--master-volume', type=float, help='Master volume from 0 to 1 for --sound. 0.001 plays every voice inaudibly, so the audio log is complete.')
     parser.add_argument('--character', default=os.environ.get('KULUU_CHARACTER') or None, help='Select this exact character name (default: KULUU_CHARACTER); combine with --credentials for automatic login.')
     parser.add_argument('--menu-profile', choices=['baseline', 'enhanced'], default=os.environ.get('KULUU_MENU_PROFILE', 'baseline'), help='Command menu composition; enhanced adds native Graphics/Debug access. Set KULUU_MENU_PROFILE=enhanced for play.')
     parser.add_argument('--motion-producer', choices=['native', 'baseline'], default=os.environ.get('KULUU_MOTION_PRODUCER'), help='Actor motion producer: native clip chooser, or the baseline seven-role queue (default: KULUU_MOTION_PRODUCER, else baseline for the baseline menu profile and native for enhanced).')
@@ -258,7 +263,7 @@ def main():
         command.extend(['--character', args.character])
     if not args.focus:
         command.append('--unfocused')
-    runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale, args.fps_cap, None if args.keyboard.lower() == 'none' else args.keyboard, chat_char_id, args.chat_layout, config_values, args.keybinds)
+    runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale, args.fps_cap, None if args.keyboard.lower() == 'none' else args.keyboard, chat_char_id, args.chat_layout, config_values, args.keybinds, args.master_volume)
     if runtime:
         print(f'[run-client] minimal-ui: Reference Minimum, {args.fps_cap} FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
     # Paired captures must state this: the enhanced profile adds Kuluu-only presentation, such as the target highlight pulse.
