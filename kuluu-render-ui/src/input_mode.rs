@@ -245,6 +245,16 @@ impl SubTargetState {
 
 pub const DIALOG_MAX_CHOICE: u32 = 7;
 
+/// The filter box beside an event's list window.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ListCursor {
+    /// The filter row the list shows.
+    pub filter: usize,
+    /// Whether the filter box owns the keys, with its cursor on `filter_cursor`.
+    pub in_filter: bool,
+    pub filter_cursor: usize,
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct DialogCursor {
     pub cursor: u32,
@@ -252,6 +262,8 @@ pub struct DialogCursor {
     /// e.g. the delivery-box recipient prompt). `None` for choice/speech
     /// frames; initialized when the text-entry frame is first handled.
     pub entry: Option<String>,
+    /// The language filter of an event's list window.
+    pub list: ListCursor,
     /// Commands parent retained while its asynchronous Mog House dialog owns input.
     pub mog_house_origin: Option<MogHouseMenuOrigin>,
 }

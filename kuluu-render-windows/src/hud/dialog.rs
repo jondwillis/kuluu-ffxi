@@ -732,6 +732,7 @@ mod tests {
             prompt: None,
             choices: vec![],
             text_entry: false,
+            concierge_list: false,
             text_max_len: None,
             grid: None,
             cancel_armed: true,

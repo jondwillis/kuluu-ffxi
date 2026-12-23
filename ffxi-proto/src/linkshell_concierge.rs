@@ -1,0 +1,150 @@
+//! s2c 0x048, the linkshell concierge recruitment list.
+//!
+//! The server sends one header packet and then four record packets of four slots each, 16 slots in
+//! all; the last record packet holds only empty slots. Layout from the bytes both clients received
+//! (docs/linkshell-concierge-listing-paired-observations-20261206-w275.json). Offsets count from
+//! the byte after the 4-byte packet header.
+
+/// s2c 0x048.
+pub const S2C_LIST: u16 = 0x048;
+
+/// Slots in one record packet.
+const SLOTS_PER_PACKET: usize = 4;
+/// Slots in the whole list.
+pub const SLOT_COUNT: usize = 16;
+/// The first four bytes of the header packet.
+const HEADER_SENTINEL: [u8; 4] = [0xFE; 4];
+/// The slot id of an empty entry.
+const EMPTY_SLOT: u8 = 0xFF;
+
+const BODIES_OFFSET: usize = 12;
+const BODY_LEN: usize = 24;
+const NAME_OFFSET: usize = 9;
+const NAME_LEN: usize = 15;
+const COLOR_OFFSET: usize = 6;
+const ATTRS_OFFSET: usize = BODIES_OFFSET + SLOTS_PER_PACKET * BODY_LEN;
+const RECORD_LEN: usize = ATTRS_OFFSET + SLOTS_PER_PACKET * 4;
+
+const ATTR_LANG_JP: u32 = 1 << 1;
+const ATTR_LANG_EN: u32 = 1 << 2;
+const ATTR_LANG_OTHER: u32 = 1 << 5;
+const ATTR_MEMBERS_SHIFT: u32 = 6;
+const ATTR_MEMBERS_MASK: u32 = 0xF;
+
+/// The language a listed linkshell recruits in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum ConciergeLanguage {
+    Japanese,
+    English,
+    Other,
+}
+
+/// One filled slot of the list.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ConciergeEntry {
+    /// The list slot, 0 to 15.
+    pub slot: u8,
+    pub group_id: u32,
+    pub name: String,
+    /// RGBA4444 as the linkshell item stores it, red in the low nibble.
+    pub color: u16,
+    pub language: Option<ConciergeLanguage>,
+    /// New members the linkshell still wants.
+    pub members_left: u8,
+}
+
+/// One s2c 0x048 packet.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum ConciergePacket {
+    /// A new list starts; every earlier entry is stale.
+    Header,
+    Records(Vec<ConciergeEntry>),
+}
+
+impl ConciergePacket {
+    pub fn decode(body: &[u8]) -> Option<Self> {
+        if body.get(..4)? == HEADER_SENTINEL {
+            return Some(Self::Header);
+        }
+        let body = body.get(..RECORD_LEN)?;
+        let mut entries = Vec::new();
+        for (i, &slot) in body[..SLOTS_PER_PACKET].iter().enumerate() {
+            if slot == EMPTY_SLOT || usize::from(slot) >= SLOT_COUNT {
+                continue;
+            }
+            let record = &body[BODIES_OFFSET + i * BODY_LEN..][..BODY_LEN];
+            let attrs_at = ATTRS_OFFSET + i * 4;
+            let attrs = u32::from_le_bytes(body[attrs_at..attrs_at + 4].try_into().ok()?);
+            let language = [
+                (ATTR_LANG_JP, ConciergeLanguage::Japanese),
+                (ATTR_LANG_EN, ConciergeLanguage::English),
+                (ATTR_LANG_OTHER, ConciergeLanguage::Other),
+            ]
+            .into_iter()
+            .find_map(|(bit, language)| (attrs & bit != 0).then_some(language));
+            entries.push(ConciergeEntry {
+                slot,
+                group_id: u32::from_le_bytes(record[..4].try_into().ok()?),
+                name: crate::linkshell_name::decode(&record[NAME_OFFSET..NAME_OFFSET + NAME_LEN]),
+                color: u16::from_le_bytes([record[COLOR_OFFSET], record[COLOR_OFFSET + 1]]),
+                language,
+                members_left: ((attrs >> ATTR_MEMBERS_SHIFT) & ATTR_MEMBERS_MASK) as u8,
+            });
+        }
+        Some(Self::Records(entries))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn hex(s: &str) -> Vec<u8> {
+        (0..s.len())
+            .step_by(2)
+            .map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap())
+            .collect()
+    }
+
+    /// The record packet of the observed three-row fixture, without its 4-byte header.
+    fn observed() -> Vec<u8> {
+        let mut bytes = hex("0001ffff0302030203020302");
+        bytes.extend(hex("05000000000077f700b55496159313fc0000000000000000"));
+        bytes.extend(hex("650000000000f0f0006cc40806d20530cf00000000000000"));
+        bytes.extend([0u8; 48]);
+        bytes.extend(hex("45410300"));
+        bytes.extend(hex("c5000500"));
+        bytes.extend([0u8; 8]);
+        bytes
+    }
+
+    #[test]
+    fn the_observed_record_packet_lists_two_slots() {
+        let Some(ConciergePacket::Records(rows)) = ConciergePacket::decode(&observed()) else {
+            panic!("a record packet");
+        };
+        let summary: Vec<_> = rows
+            .iter()
+            .map(|r| (r.slot, r.name.as_str(), r.language, r.members_left))
+            .collect();
+        assert_eq!(
+            summary,
+            vec![
+                (0, "Surveyls", Some(ConciergeLanguage::English), 5),
+                (1, "AlphaShell", Some(ConciergeLanguage::English), 3),
+            ]
+        );
+        assert_eq!(rows[1].group_id, 101);
+        assert_eq!(rows[1].color, 0xF0F0);
+    }
+
+    #[test]
+    fn the_header_sentinel_starts_a_new_list() {
+        let mut body = vec![0xFE; 4];
+        body.resize(124, 0);
+        assert_eq!(
+            ConciergePacket::decode(&body),
+            Some(ConciergePacket::Header)
+        );
+    }
+}
