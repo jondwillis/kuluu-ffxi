@@ -20,11 +20,10 @@
   {
    "family": "crafting",
    "scenario": "Synthesis > History: empty history dims Favorite and Unfavorite",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.85.1",
-   "evidence": "2026-12-08 survey-8d0c-w69 pair sv7ref1114/sv7nat1114, reference pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu Minimum 30 FPS, xi-trial; artifacts untracked at build/survey-8d0c-w69/shots (docs/static-alias-reaudit-b2b-survey-8d0c-w69-20261208.json)",
-   "reason_class": "needs-fix",
-   "reason": "With no recipes the reference Options box draws Favorite and Unfavorite dim; Kuluu draws them enabled. Grid, list and OK/Cancel match.",
+   "evidence": "artifacts/implement-b978/syn-history/absent-and-history.jpg (lower pair)",
+   "reason": "Paired 2026-12-23: with no recipes both clients dim Favorite and Unfavorite. The reference draws them as button bars, Kuluu as text rows.",
    "identity": "november"
   }
  ]
