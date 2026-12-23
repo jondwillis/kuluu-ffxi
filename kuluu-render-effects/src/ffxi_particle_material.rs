@@ -1,20 +1,29 @@
 #![cfg(not(target_arch = "wasm32"))]
 
+use std::collections::{BTreeSet, HashMap};
+
 use bevy::asset::embedded_asset;
+use bevy::core_pipeline::core_3d::{Transparent3d, TransparentSortingInfo3d};
 use bevy::mesh::MeshVertexBufferLayoutRef;
 use bevy::pbr::{Material, MaterialPipeline, MaterialPipelineKey, MaterialPlugin};
 use bevy::prelude::*;
+use bevy::render::render_phase::{sort_phase_system, ViewSortedRenderPhases};
 use bevy::render::render_resource::{
     AsBindGroup, BlendComponent, BlendFactor, BlendOperation, BlendState, CompareFunction,
     DepthBiasState, DepthStencilState, RenderPipelineDescriptor, ShaderType,
     SpecializedMeshPipelineError, StencilFaceState, StencilState, TextureFormat,
 };
+use bevy::render::sync_world::MainEntity;
+use bevy::render::view::ExtractedView;
+use bevy::render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
 use bevy::shader::ShaderRef;
 
 use ffxi_dat::particle_gen::{DrawPriority, ParticleBlend, ParticleGeneratorDef};
 
 use crate::particle_sim::{ignores_texture_alpha, D3mDrawPath};
-use kuluu_render_core::element_sort::transparent_sort_bias;
+use kuluu_render_core::element_sort::{
+    constant_key_distance, constant_order_key, transparent_sort_bias,
+};
 use kuluu_render_gfx::dat_d3m::D3mBlendMode;
 
 // `ffxi_particle.wesl`'s `PREMULTIPLY_*`: which premultiply the blend state this alpha mode
@@ -215,6 +224,9 @@ pub struct FfxiParticleMaterial {
     pub alpha_mode: AlphaMode,
     // element_sort.rs — added to the view distance in the transparent sort.
     pub sort_bias: f32,
+    // The constant key and the generator chunk offset of an element that sorts at a fixed
+    // distance (element_sort::constant_order_key); it replaces `sort_bias` in the phase item.
+    constant_key: Option<(f32, usize)>,
     pub depth_write: bool,
     lamp_glow: bool,
     soft_glow: bool,
@@ -281,6 +293,8 @@ impl FfxiParticleMaterial {
             // The glow sheets pin in chunk order: depth-sorted, they re-sort against each other
             // frame to frame and dance under/over one another as the camera moves.
             material.sort_bias = kuluu_render_core::element_sort::pinned_order_bias(dat_offset);
+        } else {
+            material.constant_key = constant_order_key(def).map(|key| (key, dat_offset));
         }
         material.data.depth.x = halo_depth_shift(def);
         if crate::particle_sim::d3m_untextured_alpha_2x(def, path) {
@@ -329,6 +343,7 @@ impl FfxiParticleMaterial {
             texture,
             alpha_mode,
             sort_bias,
+            constant_key: None,
             depth_write,
             lamp_glow: false,
             soft_glow: false,
@@ -342,6 +357,12 @@ impl FfxiParticleMaterial {
             specular_texture: None,
             specular: default(),
         }
+    }
+
+    /// The constant sort key and chunk offset. A sky-pass layer has none: it sorts in the sky
+    /// band.
+    fn constant_key(&self) -> Option<(f32, usize)> {
+        self.constant_key.filter(|_| !self.sky_sorted)
     }
 
     /// Adds the specular-element layer: an environment texture over the base stages.
@@ -580,12 +601,78 @@ fn update_lamp_glow_blending(
     }
 }
 
+/// Render-world sort distances of the elements that sort at a constant key.
+#[derive(Resource, Default)]
+struct ConstantSortKeys(HashMap<MainEntity, f32>);
+
+fn extract_constant_sort_keys(
+    mut distances: ResMut<ConstantSortKeys>,
+    draws: Extract<Query<(Entity, &MeshMaterial3d<FfxiParticleMaterial>)>>,
+    materials: Extract<Res<Assets<FfxiParticleMaterial>>>,
+) {
+    let keyed: Vec<_> = draws
+        .iter()
+        .filter_map(|(entity, material)| {
+            Some((entity, materials.get(&material.0)?.constant_key()?))
+        })
+        .collect();
+    let chunks: BTreeSet<usize> = keyed.iter().map(|(_, (_, chunk))| *chunk).collect();
+    let ranks: HashMap<usize, usize> = chunks.into_iter().zip(0..).collect();
+    distances.0.clear();
+    distances
+        .0
+        .extend(keyed.into_iter().map(|(entity, (key, chunk))| {
+            (
+                MainEntity::from(entity),
+                constant_key_distance(key, ranks[&chunk]),
+            )
+        }));
+}
+
+/// Places each constant-key element at its distance, whatever the depth of its mesh.
+fn pin_constant_sort_keys(
+    distances: Res<ConstantSortKeys>,
+    views: Query<&ExtractedView>,
+    mut phases: ResMut<ViewSortedRenderPhases<Transparent3d>>,
+) {
+    if distances.0.is_empty() {
+        return;
+    }
+    for view in &views {
+        let Some(phase) = phases.get_mut(&view.retained_view_entity) else {
+            continue;
+        };
+        // The view position has a view depth of zero, which leaves the bias as the whole distance.
+        let eye = view.world_from_view.translation();
+        for item in phase.items.values_mut() {
+            if let Some(&distance) = distances.0.get(&item.entity.1) {
+                item.sorting_info = TransparentSortingInfo3d::Sorted {
+                    mesh_center: eye,
+                    depth_bias: distance,
+                };
+            }
+        }
+    }
+}
+
 impl Plugin for FfxiParticleMaterialPlugin {
     fn build(&self, app: &mut App) {
         embedded_asset!(app, "ffxi_particle.wesl");
         kuluu_render_gfx::ffxi_zone_material::load_sky_and_fog_libraries(app);
         app.add_plugins(MaterialPlugin::<FfxiParticleMaterial>::default())
             .add_systems(PostUpdate, update_lamp_glow_blending);
+        let Some(render) = app.get_sub_app_mut(RenderApp) else {
+            return;
+        };
+        render
+            .init_resource::<ConstantSortKeys>()
+            .add_systems(ExtractSchedule, extract_constant_sort_keys)
+            .add_systems(
+                Render,
+                pin_constant_sort_keys
+                    .in_set(RenderSystems::PhaseSort)
+                    .before(sort_phase_system::<Transparent3d>),
+            );
     }
 }
 

@@ -8114,6 +8114,22 @@ mod tests {
         assert!((far - 0.1339).abs() < 1e-3, "{far}");
     }
 
+    // Port Jeuno's water sheets and the ripple ring over them
+    // (docs/water-ring-draw-order-implement-1462-w49-20261222.json).
+    #[test]
+    fn real_dat_port_jeuno_water_sheets_pin_and_the_ripple_ring_sorts_by_depth() {
+        for (name, priority, offset) in [
+            (b"col1", DrawPriority::Pinned, 10.0),
+            (b"sea1", DrawPriority::Pinned, 1.0),
+            (b"i900", DrawPriority::Depth, 0.0),
+        ] {
+            let Some(def) = find_particle_generator("ROM/1/42.DAT", name) else {
+                return;
+            };
+            assert_eq!((def.draw_priority, def.sort_offset), (priority, offset));
+        }
+    }
+
     // The ordering key by draw priority: depth adds the offset, pinned keeps it, low priority
     // adds 400, and the flipped form needs an offset above 0.03.
     #[test]
