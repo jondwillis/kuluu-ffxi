@@ -4125,7 +4125,8 @@ mod tests {
             ..Default::default()
         };
         let runs = unstamped_line_runs(&line, None);
-        assert_eq!(runs[0].0, "{Daisy} ");
+        let drawn: String = runs.iter().map(|(text, _)| text.as_str()).collect();
+        assert_eq!(drawn, "{Daisy} hi");
         let want = lit_over_log(ChatChannel::Unity, UNITY_TEXT_COLOR);
         assert!(runs.iter().all(|(_, c)| *c == want));
     }
