@@ -32,7 +32,10 @@ impl Plugin for PartyMenuInputPlugin {
 fn owns_party_menu(kind: MenuKind) -> bool {
     matches!(
         kind,
-        MenuKind::Party(_) | MenuKind::PartyDistribution | MenuKind::PartyAlliance
+        MenuKind::Party(_)
+            | MenuKind::PartyDistribution
+            | MenuKind::PartyAlliance
+            | MenuKind::PartyAlarmType
     )
 }
 
@@ -152,6 +155,9 @@ fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu, has_target: b
         }
         MenuKind::PartyDistribution => {
             stack.party_request = Some(PartyIntent::DistributionMethod);
+        }
+        MenuKind::PartyAlarmType => {
+            stack.party_request = Some(PartyIntent::AlarmTypeSelect(cursor as u8));
         }
         MenuKind::PartyAlliance => {
             if let Some(row) = ALLIANCE_ROWS.get(cursor) {

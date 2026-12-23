@@ -1,6 +1,7 @@
 use std::collections::VecDeque;
 
 use bevy::prelude::Resource;
+use ffxi_proto::assist_channel::AssistModeration;
 
 #[derive(Resource, Debug, Clone, Default)]
 pub enum InputMode {
@@ -217,6 +218,9 @@ impl InputMode {
             Self::SubTarget(state) if state.action == SubTargetAction::TypedAttack => {
                 &state.return_to
             }
+            Self::Chat(buffer) if buffer.under_menu.is_some() => {
+                buffer.under_menu.as_deref().unwrap_or(self)
+            }
             mode => mode,
         }
     }
@@ -361,6 +365,10 @@ pub struct ChatBuffer {
     /// from the Link menu sets it; the reference keeps both beneath the line.
     pub under_link_menu: Option<PassiveCursorState>,
 
+    /// The menu that stays drawn, unfocused, under this line, and that the
+    /// keys return to when the line closes. Tell from a Link List member sets it.
+    pub under_menu: Option<Box<InputMode>>,
+
     /// The sub-target cursor that stays up under this line. Typing a slash line
     /// does not close it; closing the line returns to it.
     pub under_sub_target: Option<Box<SubTargetState>>,
@@ -446,8 +454,34 @@ impl ChatBuffer {
         }
     }
 
+    /// Removes and returns the run of non-space characters before the cursor.
+    pub fn take_word_before_cursor(&mut self) -> String {
+        let end = self.cursor();
+        let start = self.text[..end]
+            .char_indices()
+            .rev()
+            .take_while(|(_, c)| !c.is_whitespace())
+            .last()
+            .map_or(end, |(index, _)| index);
+        self.cursor = start;
+        self.text.drain(start..end).collect()
+    }
+
+    /// Right after a phrase token the whole phrase turns into plain text and
+    /// loses its last character, as the reference editor does.
     pub fn backspace(&mut self) {
         let end = self.cursor();
+        let phrase = self.text[..end]
+            .chars()
+            .next_back()
+            .and_then(|c| ffxi_proto::autotranslate::draft_token_text(c).map(|text| (c, text)));
+        if let Some((token, mut phrase)) = phrase {
+            phrase.pop();
+            let start = end - token.len_utf8();
+            self.text.replace_range(start..end, &phrase);
+            self.cursor = start + phrase.len();
+            return;
+        }
         self.move_left();
         let start = self.cursor();
         self.text.drain(start..end);
@@ -702,6 +736,8 @@ pub enum MenuKind {
 
     /// The Form and Dissolve rows, opened from the leader's Alliance row.
     PartyAlliance,
+    /// The party invitation alert sound list.
+    PartyAlarmType,
 
     /// Player Search criteria menu (reference searchma): observed rows and
     /// help; queries stay unavailable until specified (kuluu-next-cfv).
@@ -1217,6 +1253,31 @@ pub struct PassiveCursorState {
 
     /// A Link row the key handler chose that the Link menu owner carries out.
     pub link_action: Option<LinkAction>,
+
+    /// What the open Link menu's line is, taken with its speaker.
+    pub link_line: LinkLine,
+
+    /// The moderation question open over the Link menu. Its owner opens it;
+    /// the key handler moves the choice and answers it.
+    pub link_confirm: Option<LinkConfirm>,
+}
+
+/// The facts of the line the Link menu opened on that its moderation rows are
+/// enabled by.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct LinkLine {
+    /// Another player's Assist line.
+    pub assist_received: bool,
+    /// Its speaker carries a rank icon.
+    pub ranked: bool,
+}
+
+/// A yes-or-no question about a moderation request.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LinkConfirm {
+    pub action: AssistModeration,
+    /// The cursor is on Yes. It starts on No.
+    pub yes: bool,
 }
 
 /// A player name held by value, so the passive cursor state stays `Copy`.
@@ -1254,6 +1315,11 @@ pub enum LinkAction {
     CancelRequest,
     /// Name search for the speaker.
     Search,
+    /// Warn Player, Thumbs Up or Mute Player was chosen; its owner opens the
+    /// question when the row is enabled.
+    Moderate(AssistModeration),
+    /// The moderation question was answered Yes.
+    SendModeration(AssistModeration),
 }
 
 impl PassiveCursorState {
@@ -1268,6 +1334,8 @@ impl PassiveCursorState {
             link_row: 0,
             link_speaker: None,
             link_action: None,
+            link_line: LinkLine::default(),
+            link_confirm: None,
         }
     }
 
@@ -1282,6 +1350,8 @@ impl PassiveCursorState {
             link_row: 0,
             link_speaker: None,
             link_action: None,
+            link_line: LinkLine::default(),
+            link_confirm: None,
         }
     }
 }

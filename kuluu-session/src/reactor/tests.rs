@@ -67,6 +67,7 @@ fn upsert_with_speed(
             mount_id: None,
             monstrosity: None,
             job_master_display: None,
+            ballista_info: None,
         },
         pos_present: true,
     }
@@ -1664,6 +1665,7 @@ fn inv_slot(container: u8, index: u8, item_no: u16) -> AgentEvent {
                 quantity: 1,
                 locked: false,
                 unselectable: false,
+                lock_flg: 0,
                 price: 0,
                 charges_remaining: None,
                 next_use_vana_ts: None,

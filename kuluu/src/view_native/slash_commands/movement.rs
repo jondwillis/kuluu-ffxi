@@ -21,14 +21,9 @@ pub(crate) const MOVEMENT_COMMANDS: &[Command] = &[
         Command {
             names: &["follow"],
             set: CommandSet::Retail,
-            usage: "[name]",
+            usage: "[name|<t>]",
             summary: "follow target or current selection",
-            handler: |c| match resolve_target_or_current(
-                c.rest,
-                c.entities,
-                c.self_pos,
-                c.current_target,
-            ) {
+            handler: |c| match resolve_follow_target(c) {
                 Some(id) => SlashOutcome::Command(AgentCommand::Follow {
                     target_id: id,
 
@@ -333,6 +328,17 @@ pub(super) fn parse_navmesh(rest: &str) -> SlashOutcome {
         other => extension_text(format!(
             "/navmesh: usage `/navmesh [on|off]` (got `{other}`)"
         )),
+    }
+}
+
+/// `/follow` takes a target token such as `<t>`, a name, or nothing for the
+/// current selection.
+fn resolve_follow_target(c: &super::SlashCtx) -> Option<u32> {
+    let word = c.rest.trim();
+    if word.starts_with('<') && word.ends_with('>') {
+        super::resolve_target_token(word, c).ok().map(|(id, _)| id)
+    } else {
+        resolve_target_or_current(word, c.entities, c.self_pos, c.current_target)
     }
 }
 

@@ -64,9 +64,13 @@ mod search_menu;
 pub use search_comment::SearchCommentPlugin;
 pub use search_criteria::SearchCriteriaPlugin;
 pub use search_menu::SearchMenuPlugin;
+mod assist_moderation;
 mod link_menu_session;
+mod phrase_picker;
 mod player_search;
+pub use assist_moderation::AssistModerationPlugin;
 pub use link_menu_session::LinkMenuSessionPlugin;
+pub use phrase_picker::PhrasePickerPlugin;
 pub use player_search::{PlayerSearchSubmit, PlayerSearchUiPlugin, SearchFilter, SearchOrigin};
 
 mod settings_menu;
@@ -962,10 +966,12 @@ fn handle_chat_key(
             ChatAction::Exit
         } else {
             let under_link_menu = buffer.under_link_menu;
+            let under_menu = buffer.under_menu.take();
             let under_sub_target = buffer.under_sub_target.take();
             let dialog_return = buffer.dialog_return.take();
             *buffer = ChatBuffer::empty();
             buffer.under_link_menu = under_link_menu;
+            buffer.under_menu = under_menu;
             buffer.under_sub_target = under_sub_target;
             buffer.dialog_return = dialog_return;
             ChatAction::Stay
@@ -1323,9 +1329,13 @@ fn apply_chat_action(
 ) {
     // A line opened from the Link menu leaves with the menu still under it,
     // whether the line was sent or given up, as the reference does.
-    let (under, under_cursor) = match mode {
-        InputMode::Chat(buffer) => (buffer.under_link_menu, buffer.under_sub_target.clone()),
-        _ => (None, None),
+    let (under, under_cursor, under_menu) = match mode {
+        InputMode::Chat(buffer) => (
+            buffer.under_link_menu,
+            buffer.under_sub_target.clone(),
+            buffer.under_menu.clone(),
+        ),
+        _ => (None, None, None),
     };
     apply_chat_action_in(
         action,
@@ -1350,6 +1360,9 @@ fn apply_chat_action(
     }
     if let (Some(cursor), InputMode::World) = (under_cursor, &*mode) {
         *mode = InputMode::SubTarget(*cursor);
+    }
+    if let (Some(menu), InputMode::World) = (under_menu, &*mode) {
+        *mode = *menu;
     }
 }
 
@@ -1752,6 +1765,26 @@ fn own_area_short_name(scene_state: &SceneState, slash_writers: &SlashWriters) -
     names.get(zone).map(str::to_owned)
 }
 
+/// SAVE_CONF MentorFlg in the config word.
+const MENTOR_FLAG_BIT: u32 = 1 << 25;
+
+/// Whether the player's mentor flag is on.
+fn mentor_flag_on(snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
+    snapshot
+        .config_word
+        .is_some_and(|word| word & MENTOR_FLAG_BIT != 0)
+}
+
+/// The rank icon on the player's own Assist echo: only with the mentor flag on
+/// and both 0x01B rank bytes set.
+fn own_rank_icon(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+) -> Option<ffxi_proto::assist_channel::RankIcon> {
+    let mastery_rank = snapshot.mastery_rank.unwrap_or(0);
+    (mentor_flag_on(snapshot) && snapshot.mentor_rank != 0 && mastery_rank != 0)
+        .then(|| ffxi_proto::assist_channel::RankIcon::new(snapshot.mentor_rank, mastery_rank))
+}
+
 /// Adds the player's own sent line to the chat log. The reference follows a
 /// party line sent outside a party with the no-members message
 /// (docs/command-sweep-20261111-b.json).
@@ -1793,6 +1826,11 @@ fn echo_sent_chat(
         .char_name
         .clone()
         .unwrap_or_else(|| "you".into());
+    if matches!(channel, ChatChannel::AssistJ | ChatChannel::AssistE) {
+        if let Some(icon) = own_rank_icon(&scene_state.snapshot) {
+            sender.insert(0, icon.marker());
+        }
+    }
     if channel == ChatChannel::Yell {
         if let Some(area) = area {
             sender = format!("{sender}[{area}]");
@@ -1802,7 +1840,7 @@ fn echo_sent_chat(
         spans: Vec::new(),
         channel,
         sender,
-        text,
+        text: ffxi_proto::autotranslate::display_draft(&text),
         server_ts: 0,
         local_seq: 0,
         stamp: String::new(),
@@ -1820,7 +1858,10 @@ fn push_local_tell_echo(scene_state: &mut SceneState, to: String, text: String) 
         // The reference prints a sent tell as ">>Recipient : text". A blank
         // sender draws the text bare, so the whole line goes in `text`.
         sender: String::new(),
-        text: format!(">>{to} : {text}"),
+        text: format!(
+            ">>{to} : {}",
+            ffxi_proto::autotranslate::display_draft(&text)
+        ),
         server_ts: 0,
         local_seq: 0,
         stamp: String::new(),
@@ -3148,6 +3189,14 @@ fn handle_passive_cursor_key(
                         debug_chat,
                     )
                     .and_then(|name| kuluu_render::input_mode::SpeakerName::new(&name));
+                    state.link_line = kuluu_render::hud::link_menu::line_facts_for(
+                        state,
+                        scene_state,
+                        chat_log,
+                        active_chat_tab.0,
+                        layout,
+                        debug_chat,
+                    );
                     state.link_menu = Some(state.link_row);
                 }
                 return None;
@@ -3187,10 +3236,37 @@ fn handle_link_menu_key(
     chat_log: &kuluu_render::hud::chat_log_settings::ChatLogSettings,
     scene_state: &SceneState,
 ) -> Option<InputMode> {
+    use ffxi_proto::assist_channel::AssistModeration;
     use kuluu_render::hud::link_menu::{
         LINK_ROWS, ROW_CANCEL_REQUEST, ROW_REQUEST, ROW_SEARCH, ROW_TARGET, ROW_TELL,
     };
+    use kuluu_render::hud::link_menu::{ROW_MUTE, ROW_THUMBS_UP, ROW_WARN};
     use kuluu_render::input_mode::LinkAction;
+
+    if let Some(confirm) = state.link_confirm {
+        if [
+            Action::NavUp,
+            Action::NavDown,
+            Action::NavLeft,
+            Action::NavRight,
+        ]
+        .into_iter()
+        .any(|a| bindings.matches_logical(a, key))
+        {
+            state.link_confirm = Some(kuluu_render::input_mode::LinkConfirm {
+                yes: !confirm.yes,
+                ..confirm
+            });
+        } else if bindings.matches_logical(Action::NavCancel, key) {
+            state.link_confirm = None;
+        } else if bindings.matches_logical(Action::NavConfirm, key) {
+            state.link_confirm = None;
+            if confirm.yes {
+                state.link_action = Some(LinkAction::SendModeration(confirm.action));
+            }
+        }
+        return None;
+    }
 
     if bindings.matches_logical(Action::NavUp, key) {
         state.link_row = cursor.saturating_sub(1);
@@ -3222,6 +3298,11 @@ fn handle_link_menu_key(
             ROW_CANCEL_REQUEST => state.link_action = Some(LinkAction::CancelRequest),
             ROW_SEARCH => state.link_action = Some(LinkAction::Search),
             ROW_TARGET => state.link_action = Some(LinkAction::Target),
+            ROW_WARN => state.link_action = Some(LinkAction::Moderate(AssistModeration::Warn)),
+            ROW_THUMBS_UP => {
+                state.link_action = Some(LinkAction::Moderate(AssistModeration::ThumbsUp))
+            }
+            ROW_MUTE => state.link_action = Some(LinkAction::Moderate(AssistModeration::Mute)),
             _ => {}
         }
     }
@@ -3499,6 +3580,7 @@ mod chat_window_tests {
 
     #[test]
     fn link_rows_choose_their_actions_and_inert_rows_choose_none() {
+        use ffxi_proto::assist_channel::AssistModeration;
         use kuluu_render::input_mode::LinkAction;
         let bindings = kuluu_render::keybinds::presets::compact1();
         let mut scene = SceneState::default();
@@ -3515,9 +3597,9 @@ mod chat_window_tests {
             (3, None),
             (4, Some(LinkAction::Search)),
             (5, Some(LinkAction::Target)),
-            (6, None),
-            (7, None),
-            (8, None),
+            (6, Some(LinkAction::Moderate(AssistModeration::Warn))),
+            (7, Some(LinkAction::Moderate(AssistModeration::ThumbsUp))),
+            (8, Some(LinkAction::Moderate(AssistModeration::Mute))),
         ];
         for (row, want) in cases {
             let mut state = PassiveCursorState {

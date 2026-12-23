@@ -19,9 +19,8 @@ fn item_tier() -> ActionAssets {
 
 /// A generator with the ordinary clock and an explicit window, as the example contracts state it.
 fn ordinary(def: ParticleGeneratorDef, window: f32) -> LiveGenerator {
-    let clock =
-        OrdinaryEmission::for_scheduled_stage(&def, *b"kir3", *b"up_i", 1, Some(&item_tier()))
-            .expect("the ordinary item definition qualifies");
+    let clock = OrdinaryEmission::for_scheduled_stage(&def, *b"kir3", *b"up_i", 1, &item_tier())
+        .expect("the ordinary item definition qualifies");
     let mut g = live(def, window);
     g.emission = EmissionClock::Ordinary(clock);
     g
@@ -139,19 +138,13 @@ fn stopped_ordinary_generators_do_not_emit() {
 #[test]
 fn unqualified_definitions_keep_the_legacy_clock() {
     let tier = item_tier();
-    let qualifies = |def: &ParticleGeneratorDef, name: [u8; 4], tier: Option<&ActionAssets>| {
-        OrdinaryEmission::for_scheduled_stage(def, name, *b"up_i", 24, tier).is_some()
+    let qualifies = |def: &ParticleGeneratorDef, name: [u8; 4]| {
+        OrdinaryEmission::for_scheduled_stage(def, name, *b"up_i", 24, &tier).is_some()
     };
     let base = ordinary_def(36.0, 12.0);
-    assert!(qualifies(&base, *b"kir3", Some(&tier)));
-    assert!(
-        qualifies(&base, *b"kir3", None),
-        "a stage outside an item task graph"
-    );
-    assert!(!qualifies(&base, *b"~kir", Some(&tier)), "special name");
-    assert!(
-        OrdinaryEmission::for_scheduled_stage(&base, *b"kir3", *b"up_i", 0, Some(&tier)).is_none()
-    );
+    assert!(qualifies(&base, *b"kir3"));
+    assert!(!qualifies(&base, *b"~kir"), "special name");
+    assert!(OrdinaryEmission::for_scheduled_stage(&base, *b"kir3", *b"up_i", 0, &tier).is_none());
     let variants = [
         ParticleGeneratorDef {
             resource_scope: ParticleResourceScope::Unknown,
@@ -212,7 +205,7 @@ fn unqualified_definitions_keep_the_legacy_clock() {
         },
     ];
     for def in variants {
-        assert!(!qualifies(&def, *b"kir3", Some(&tier)));
+        assert!(!qualifies(&def, *b"kir3"));
     }
 }
 
@@ -265,7 +258,7 @@ fn installed_pie_kir3_bursts_at_the_window_boundary() {
     assert_eq!(def.frames_per_emission, 12.0);
     assert_eq!(def.rate_track, None);
     let clock =
-        OrdinaryEmission::for_scheduled_stage(def, *b"kir3", *b"up_i", 24, Some(&assets)).unwrap();
+        OrdinaryEmission::for_scheduled_stage(def, *b"kir3", *b"up_i", 24, &assets).unwrap();
     let mut g = live(*def, OrdinaryEmission::window(24, true));
     g.emission = EmissionClock::Ordinary(clock);
     let burst_ages: Vec<usize> = bursts(&mut g, 2.0, 20)
@@ -297,7 +290,7 @@ fn installed_potion_kir0_samples_its_rate_track() {
     assert_eq!((rate.track, rate.authored_initial_value), (*b"k0gn", 12.0));
     assert!(rate.qualified);
     let clock =
-        OrdinaryEmission::for_scheduled_stage(def, *b"kir0", *b"poti", 140, Some(&assets)).unwrap();
+        OrdinaryEmission::for_scheduled_stage(def, *b"kir0", *b"poti", 140, &assets).unwrap();
     let rate = clock.rate.as_ref().unwrap();
     assert!(rate.curve.is_some(), "k0gn resolves in kir0's directory");
     assert_eq!(rate.initial, 0.0, "the clone uses the encoded count");
@@ -331,8 +324,9 @@ fn installed_potion_kir0_samples_its_rate_track() {
 fn a_routine_stage_window_ends_at_its_authored_duration() {
     for (duration, period, expected) in [(10, 5.0, 2), (6, 2.0, 3), (3, 2.0, 2), (15, 15.0, 2)] {
         let def = ordinary_def(85.0, period);
-        let clock = OrdinaryEmission::for_scheduled_stage(&def, *b"ahy0", *b"brd_", duration, None)
-            .expect("a routine stage without a rate track qualifies");
+        let clock =
+            OrdinaryEmission::for_scheduled_stage(&def, *b"ahy0", *b"brd_", duration, &item_tier())
+                .expect("a routine stage without a rate track qualifies");
         let mut g = live(def, OrdinaryEmission::window(duration, false));
         g.emission = EmissionClock::Ordinary(clock);
         assert_eq!(
@@ -343,19 +337,48 @@ fn a_routine_stage_window_ends_at_its_authored_duration() {
     }
 }
 
-// A rate track outside an item task graph has no recorded contract and keeps the legacy clock.
+/// The `p3gn` curve of Protect III (ROM/11/7.DAT) and of Shell III (ROM/11/12.DAT).
+fn pik3_curve(high: f32, low: f32) -> KeyFrameTrack {
+    KeyFrameTrack {
+        curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+        points: vec![
+            (0.0, 0.0),
+            (1e-7, high),
+            (0.232, high),
+            (0.582, low),
+            (1.0, 1.0),
+        ],
+    }
+}
+
+// Protect III `pik3`: stage 90, authored period 8, rate 30 at first. The reference holds elements
+// of ages 4, 6, 10, 12, 16, 18 .. 28: interval 60 / 30 = 2, so one burst every 3 frames, also
+// when the client steps by a fraction more or less than one reference tick.
 #[test]
-fn a_rate_track_still_needs_the_item_tier() {
+fn a_scheduled_rate_track_sets_the_period_at_every_frame_step() {
+    let mut tier = item_tier();
+    tier.keyframes.insert(*b"p3gn", pik3_curve(30.0, 12.0));
     let def = ParticleGeneratorDef {
         rate_track: Some(ParticleRateTrack {
-            track: *b"rat0",
+            track: *b"p3gn",
             selector: 0,
-            authored_initial_value: 0.0,
+            authored_initial_value: 7.0,
             qualified: true,
         }),
-        ..ordinary_def(85.0, 15.0)
+        ..ordinary_def(1000.0, 8.0)
     };
-    assert!(OrdinaryEmission::for_scheduled_stage(&def, *b"ahy0", *b"brd_", 15, None).is_none());
+    for delta in [0.5f32, 0.99, 1.01, 1.9, 1.999, 2.0, 2.001, 2.1, 4.0] {
+        let clock =
+            OrdinaryEmission::for_scheduled_stage(&def, *b"pik3", *b"prot", 90, &tier).unwrap();
+        let mut g = live(def, OrdinaryEmission::window(90, false));
+        g.emission = EmissionClock::Ordinary(clock);
+        let early = bursts(&mut g, delta, (18.0 / delta).round() as usize);
+        let early: u32 = early.iter().sum();
+        assert!(
+            (6..=7).contains(&early),
+            "delta {delta}: {early} bursts in 18 frames"
+        );
+    }
 }
 
 // The white-magic casting generator `eis4`/`ge42` (stage 50, period 10): the reference bursts five
@@ -368,8 +391,14 @@ fn a_fractional_frame_step_bursts_as_the_whole_tick_reference_does() {
             let def = ordinary_def(85.0, period);
             let mut g = live(def, OrdinaryEmission::window(duration, false));
             g.emission = EmissionClock::Ordinary(
-                OrdinaryEmission::for_scheduled_stage(&def, *b"ge42", *b"eis4", duration, None)
-                    .expect("a routine stage without a rate track qualifies"),
+                OrdinaryEmission::for_scheduled_stage(
+                    &def,
+                    *b"ge42",
+                    *b"eis4",
+                    duration,
+                    &item_tier(),
+                )
+                .expect("a routine stage without a rate track qualifies"),
             );
             assert_eq!(
                 bursts(&mut g, delta, 40).iter().sum::<u32>(),
@@ -378,4 +407,43 @@ fn a_fractional_frame_step_bursts_as_the_whole_tick_reference_does() {
             );
         }
     }
+}
+
+// Shell III `yur0`, a 0x6A child: its clone has no window, so the 50 per second track never
+// applies. The reference holds elements 4 frames apart, the authored period.
+#[test]
+fn a_generator_without_a_window_keeps_its_authored_period() {
+    let mut child = ParticleGeneratorDef {
+        rate_track: Some(ParticleRateTrack {
+            track: *b"y0gn",
+            selector: 0,
+            authored_initial_value: 15.0,
+            qualified: true,
+        }),
+        ..ordinary_def(1000.0, 4.0)
+    };
+    child.init_velocity = [0.0; 3];
+    let mut factory = child_factory(false);
+    let ChildPayload::Draw(draw) = &mut factory.payload else {
+        panic!("a drawn child");
+    };
+    draw.def = child;
+    draw.tracks.emission_rate = Some(pik3_curve(50.0, 50.0));
+    let mut parent = live(def(140.0, 1.0e9, 0), f32::MAX);
+    parent.emit_accum = 1.0e9;
+    parent.child_factories.push(factory);
+    let mut world = child_test_world(ParticleSimulator {
+        generators: vec![parent],
+        ..default()
+    });
+    for _ in 0..7 {
+        tick_world(&mut world, 2.0 / ROUTINE_FPS);
+    }
+    let sim = world.resource::<ParticleSimulator>();
+    let ages: Vec<u32> = sim.generators[1]
+        .particles
+        .iter()
+        .map(|p| p.age_frames.round() as u32)
+        .collect();
+    assert_eq!(ages, [12, 8, 4, 0]);
 }

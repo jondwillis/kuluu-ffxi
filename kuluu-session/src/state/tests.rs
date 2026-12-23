@@ -335,6 +335,8 @@ fn job_info_and_2f_unlock_fold() {
         job_levels,
         equip_lock_slots: 0,
         mastery_rank: 0,
+        can_thumbs_up_mentor: 0,
+        mentor_rank: 0,
     };
     s.apply_event(&AgentEvent::JobInfoUpdated { info });
     assert_eq!(s.job_info, Some(info));
@@ -369,6 +371,8 @@ fn monstrosity_state_folds_and_clears_when_main_job_changes() {
         job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
         equip_lock_slots: 0,
         mastery_rank: 0,
+        can_thumbs_up_mentor: 0,
+        mentor_rank: 0,
     };
     s.apply_event(&AgentEvent::JobInfoUpdated { info: info(23) });
     assert!(s.monstrosity.main().is_some());
@@ -980,6 +984,7 @@ fn apply_event_folds_in_documented_order() {
             mount_id: None,
             monstrosity: None,
             job_master_display: None,
+            ballista_info: None,
         },
         pos_present: true,
     });
@@ -1012,6 +1017,7 @@ fn apply_event_folds_in_documented_order() {
             mount_id: None,
             monstrosity: None,
             job_master_display: None,
+            ballista_info: None,
         },
         pos_present: true,
     });
@@ -1149,6 +1155,7 @@ fn make_test_entity(id: u32, name: Option<&str>, kind: EntityKind) -> Entity {
         mount_id: None,
         monstrosity: None,
         job_master_display: None,
+        ballista_info: None,
     }
 }
 
@@ -1289,6 +1296,46 @@ fn entity_upserted_preserves_hp_pct_across_position_only_update() {
         Some(0),
         "Some(0) (mob died) must overwrite, not get preserved as Some(50)"
     );
+}
+
+#[test]
+fn team_state_survives_a_general_update_and_folds_ballista_info_in() {
+    let mut state = SessionState::default();
+    let team = |state: &SessionState| {
+        let flags = state.entities[0].char_flags.unwrap_or_default();
+        (flags.ballista_info, flags.team_word)
+    };
+    let mut entity = make_test_entity(7, Some("Teamed"), EntityKind::Pc);
+    entity.ballista_info = Some(3);
+    state.apply_event(&AgentEvent::EntityUpserted {
+        entity: entity.clone(),
+        pos_present: true,
+    });
+    assert_eq!(team(&state), (3, 0));
+    state.apply_event(&AgentEvent::EntityPatched {
+        id: Some(7),
+        act_index: None,
+        name: None,
+        kind: None,
+        hp_pct: None,
+        allegiance: None,
+        ballista_info: None,
+        team_word: Some(1),
+        new_character: None,
+        mentor: None,
+        anonymous: None,
+        away: None,
+        gm_level: None,
+        gm_icon: None,
+        job_master_display: None,
+    });
+    entity.ballista_info = None;
+    entity.char_flags = Some(Default::default());
+    state.apply_event(&AgentEvent::EntityUpserted {
+        entity,
+        pos_present: true,
+    });
+    assert_eq!(team(&state), (3, 1));
 }
 
 #[test]
@@ -1531,6 +1578,8 @@ fn entity_patched_by_id_sets_name_on_existing_entity() {
         gm_level: None,
         gm_icon: None,
         job_master_display: None,
+        ballista_info: None,
+        team_word: None,
     });
     assert_eq!(s.entities[0].name.as_deref(), Some("Mihli Aliapoh"));
     assert_eq!(s.entities[0].kind, EntityKind::Pet);
@@ -1559,6 +1608,8 @@ fn entity_patched_by_act_index_resolves_when_id_unknown() {
         gm_level: None,
         gm_icon: None,
         job_master_display: None,
+        ballista_info: None,
+        team_word: None,
     });
     assert_eq!(s.entities[0].name.as_deref(), Some("Crab Familiar"));
     assert_eq!(s.entities[0].kind, EntityKind::Pet);
@@ -1591,6 +1642,8 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         gm_level: None,
         gm_icon: None,
         job_master_display: None,
+        ballista_info: None,
+        team_word: None,
     });
     assert!(changed);
     let flags = s.entities[0].char_flags.expect("materialized by the patch");
@@ -1611,6 +1664,8 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
             gm_level: None,
             gm_icon: None,
             job_master_display: None,
+            ballista_info: None,
+            team_word: None,
         }),
         "a repeat of the same value is a no-op fold"
     );
@@ -1629,6 +1684,8 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         gm_level: None,
         gm_icon: None,
         job_master_display: None,
+        ballista_info: None,
+        team_word: None,
     });
     let flags = s.entities[0].char_flags.expect("still materialized");
     assert_eq!(
@@ -1660,6 +1717,8 @@ fn entity_patched_away_and_anonymous_reach_the_self_flags() {
         gm_level: None,
         gm_icon: None,
         job_master_display: None,
+        ballista_info: None,
+        team_word: None,
     };
     assert!(s.apply_event(&patch(false, true)));
     let flags = s.entities[0].char_flags.expect("materialized by the patch");
@@ -1694,6 +1753,8 @@ fn entity_patched_new_character_sets_and_clears_the_self_marker() {
         gm_level: None,
         gm_icon: None,
         job_master_display: None,
+        ballista_info: None,
+        team_word: None,
     };
 
     assert!(s.apply_event(&patch(true)));
@@ -1729,6 +1790,8 @@ fn entity_patched_job_master_display_sets_and_clears_the_self_flag() {
         gm_level: None,
         gm_icon: None,
         job_master_display: Some(job_master_display),
+        ballista_info: None,
+        team_word: None,
     };
 
     assert!(s.apply_event(&patch(true)));
@@ -1804,6 +1867,8 @@ fn entity_patched_for_unknown_entity_is_dropped() {
         gm_level: None,
         gm_icon: None,
         job_master_display: None,
+        ballista_info: None,
+        team_word: None,
     });
     assert!(s.entities.is_empty());
 }
@@ -1936,6 +2001,7 @@ fn self_position_returns_self_entity_pos() {
             mount_id: None,
             monstrosity: None,
             job_master_display: None,
+            ballista_info: None,
         },
         pos_present: true,
     });
@@ -2043,6 +2109,7 @@ fn inventory_fold_slot_changed_inserts_then_updates_then_removes() {
         quantity: 5,
         locked: false,
         unselectable: false,
+        lock_flg: 0,
         price: 0,
         charges_remaining: None,
         next_use_vana_ts: None,
@@ -2086,6 +2153,7 @@ fn zone_change_drops_temporary_items_only() {
         quantity: 1,
         locked: false,
         unselectable: false,
+        lock_flg: 0,
         price: 0,
         charges_remaining: None,
         next_use_vana_ts: None,
@@ -2132,6 +2200,7 @@ fn inventory_fold_keeps_slots_in_index_order() {
                     quantity: 1,
                     locked: false,
                     unselectable: false,
+                    lock_flg: 0,
                     price: 0,
                     charges_remaining: None,
                     next_use_vana_ts: None,
@@ -2158,6 +2227,7 @@ fn inventory_fold_item_list_after_item_attr_keeps_charge_state() {
         quantity: 1,
         locked: false,
         unselectable: false,
+        lock_flg: 0,
         price: 0,
         charges_remaining: Some(1),
         next_use_vana_ts: Some(1_000),
@@ -2224,6 +2294,7 @@ fn inventory_fold_no_select_covers_a_use_until_its_recast_lands() {
         quantity: 1,
         locked: true,
         unselectable: false,
+        lock_flg: 0,
         price: 0,
         charges_remaining: Some(1),
         next_use_vana_ts: Some(0),
@@ -2240,6 +2311,7 @@ fn inventory_fold_no_select_covers_a_use_until_its_recast_lands() {
 
     let bare = |unselectable| ItemSlot {
         unselectable,
+        lock_flg: 0,
         charges_remaining: None,
         next_use_vana_ts: None,
         use_delay_end_vana_ts: None,
@@ -2282,6 +2354,7 @@ fn inventory_fold_quantity_changed_updates_existing_slot_only() {
             index: 7,
             quantity: 99,
             locked: false,
+            lock_flg: 0,
         },
     });
 
@@ -2303,6 +2376,7 @@ fn inventory_fold_quantity_changed_updates_existing_slot_only() {
                 quantity: 1,
                 locked: false,
                 unselectable: false,
+                lock_flg: 0,
                 price: 0,
                 charges_remaining: None,
                 next_use_vana_ts: None,
@@ -2317,6 +2391,7 @@ fn inventory_fold_quantity_changed_updates_existing_slot_only() {
             index: 7,
             quantity: 25,
             locked: true,
+            lock_flg: 0,
         },
     });
     let slot = &s.inventory.containers[&0].slots[0];
@@ -3207,6 +3282,7 @@ fn apply_event_dedupes_identical_entity_upserts() {
         mount_id: None,
         monstrosity: None,
         job_master_display: None,
+        ballista_info: None,
     };
 
     // First upsert inserts.
@@ -3263,6 +3339,7 @@ fn visibility_list_releases_the_named_gated_actor() {
         mount_id: None,
         monstrosity: None,
         job_master_display: None,
+        ballista_info: None,
     };
     for id in [17736072, 17736073] {
         s.apply_event(&AgentEvent::EntityUpserted {
@@ -3340,6 +3417,7 @@ fn apply_event_dedupes_identical_self_position() {
             mount_id: None,
             monstrosity: None,
             job_master_display: None,
+            ballista_info: None,
         },
         pos_present: true,
     });
@@ -3397,6 +3475,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::PlayerSearch { .. } => (),
         AgentCommand::PlayerSearchEmptyList { .. } => (),
         AgentCommand::BlacklistEdit { .. } => (),
+        AgentCommand::AssistModeration { .. } => (),
         AgentCommand::NpcTrade { .. } => (),
         AgentCommand::TradeRequest { .. } => (),
         AgentCommand::TradeRespond { .. } => (),
@@ -4728,13 +4807,18 @@ fn delivery_box_clears_on_zone_change_and_disconnect() {
 fn party_invitation_is_set_answered_and_cleared_by_a_formed_party() {
     let mut s = SessionState::default();
     assert!(s.apply_event(&AgentEvent::PartyInvitation {
-        from: Some("Launchtwo".into())
+        from: Some("Launchtwo".into()),
+        alliance: false,
     }));
     assert_eq!(s.party_invite.as_deref(), Some("Launchtwo"));
-    assert!(s.apply_event(&AgentEvent::PartyInvitation { from: None }));
+    assert!(s.apply_event(&AgentEvent::PartyInvitation {
+        from: None,
+        alliance: false,
+    }));
     assert_eq!(s.party_invite, None);
     s.apply_event(&AgentEvent::PartyInvitation {
         from: Some("Launchtwo".into()),
+        alliance: false,
     });
     s.apply_event(&AgentEvent::ZoneChanged {
         from: Some(230),
@@ -4789,6 +4873,7 @@ fn party_invitation_clears_on_disconnect_and_reports_a_state_change() {
     state.apply_event(&disconnect);
     state.apply_event(&AgentEvent::PartyInvitation {
         from: Some("Leader".into()),
+        alliance: false,
     });
     assert!(state.apply_event(&disconnect));
     assert!(state.party_invite.is_none());
@@ -4817,6 +4902,7 @@ fn party_invitation_clears_when_an_unchanged_roster_confirms_self_membership() {
     state.apply_event(&roster);
     state.apply_event(&AgentEvent::PartyInvitation {
         from: Some("Leader".into()),
+        alliance: false,
     });
     assert!(
         state.apply_event(&roster),
@@ -6014,6 +6100,8 @@ fn magic_receipts_legacy_json_defaults_unknown_and_legacy_job_does_not_substitut
             job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
             equip_lock_slots: 0,
             mastery_rank: 0,
+            can_thumbs_up_mentor: 0,
+            mentor_rank: 0,
         },
     });
     assert_eq!(
@@ -6572,6 +6660,8 @@ fn legacy_vectors_and_other_receipts_do_not_populate_or_clear_admission_sources(
                     job_levels: [255; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
                     equip_lock_slots: 0,
                     mastery_rank: 0,
+                    can_thumbs_up_mentor: 0,
+                    mentor_rank: 0,
                 },
             },
             AgentEvent::PartyMemberUpdated {
@@ -7152,6 +7242,7 @@ fn augment_slot(index: u8, item_no: u16, quantity: u32) -> InventoryUpdate {
             quantity,
             locked: false,
             unselectable: false,
+            lock_flg: 0,
             price: 0,
             charges_remaining: None,
             next_use_vana_ts: None,
@@ -7301,6 +7392,8 @@ mod automaton_tests {
             job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
             equip_lock_slots: 0,
             mastery_rank: 0,
+            can_thumbs_up_mentor: 0,
+            mentor_rank: 0,
         };
         assert!(state.apply_event(&AgentEvent::JobInfoUpdated { info }));
         assert_eq!(state.self_automaton, None);

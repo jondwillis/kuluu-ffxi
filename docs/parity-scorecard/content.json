@@ -1083,12 +1083,11 @@
   {
    "family": "content",
    "scenario": "Register of Deeds: notorious monster star rows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.72",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-2-20261202.json scenario register-of-deeds-stars (survey-e1c4-zz29, 225d1fe3); xi-survey lock fixture, ref pin 4cb22de, game 30261102_0, baseline profile",
+   "evidence": "artifacts/implement-b978-w41/register-stars/register_rows_after.png (synthetic provider overlay geas-fete-qm-affi-register, rdS 1, local slot 2); reference rows in docs/9mxi-lock-bundle-paired-observations-2-20261202.json register-of-deeds-stars",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Headings, rows and order match; Kuluu draws the 【 】 brackets around ★ as missing-glyph boxes. Missing glyphs change visible text, so needs-fix."
+   "reason": "Headings, rows and order match, and Kuluu draws the 【★】 brackets with owned glyphs (synthetic provider event, not LSB-produced behaviour)."
   },
   {
    "family": "content",

@@ -1,4 +1,4 @@
-//! The frame a 0x53 or 0x6A child generator takes from its parent element. Expected offsets are
+//! The frame a child generator takes from its parent. Expected offsets are
 //! reference census readings (docs/point-list-spawn-observations-20261222.json, child_frames).
 
 use super::*;
@@ -46,8 +46,7 @@ fn drawn_offset(
         generators: vec![parent, child],
         ..default()
     };
-    anchor_children(&mut sim);
-    place_transform_children(&mut sim);
+    refresh_child(&mut sim, 1, 0.0);
     emit(&mut sim.generators[1], 60.0);
     let child = &sim.generators[1];
     (particle_world(child, &child.particles[0]) - PARENT_AT) * WORLD_PARTICLE_VEL_BASIS
@@ -115,5 +114,79 @@ fn a_view_child_lies_in_the_screen_plane_whatever_the_caster_heading() {
             let expected = 0.5 * Vec3::new(roll.cos(), roll.sin(), 0.0);
             assert!(screen.distance(expected) < TOLERANCE, "{screen}");
         }
+    }
+}
+
+/// A parent moving along DAT +X with one 0x44 + 0x45 child binding, driven by the tick.
+fn moving_parent(child: ParticleGeneratorDef, placement: ChildPlacement) -> ParticleSimulator {
+    let mut parent = live(def(60.0, 1.0e9, 0), f32::MAX);
+    parent.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+    parent.origin = PARENT_AT;
+    parent.def.init_velocity = [0.1, 0.0, 0.0];
+    parent.def.position_updater = true;
+    parent.emit_accum = parent.def.frames_per_emission;
+    let mut factory = child_factory(false);
+    factory.placement = placement;
+    let ChildPayload::Draw(draw) = &mut factory.payload else {
+        panic!("a drawn child");
+    };
+    draw.def = child;
+    parent.child_factories.push(factory);
+    ParticleSimulator {
+        generators: vec![parent],
+        ..default()
+    }
+}
+
+fn child_offsets(world: &World) -> Vec<Vec3> {
+    let sim = world.resource::<ParticleSimulator>();
+    let child = &sim.generators[1];
+    child
+        .particles
+        .iter()
+        .map(|p| (particle_world(child, p) - PARENT_AT) * WORLD_PARTICLE_VEL_BASIS)
+        .collect()
+}
+
+// The casting-hand stars `gn21` to `gn23`: each star stays where it was born while its parent
+// moves on, and the first one is born with the parent.
+#[test]
+fn a_position_copying_child_leaves_a_trail_from_its_own_base() {
+    const BASE: [f32; 3] = [0.0, 0.1, 0.0];
+    const TICK: f32 = 2.0;
+    let mut child = def(60.0, TICK, 0);
+    child.resource_scope = ffxi_dat::particle_gen::ParticleResourceScope::Ordinary;
+    child.init_velocity = [0.0; 3];
+    child.base_position = BASE;
+    child.parent_position_copy = true;
+    let mut world = child_test_world(moving_parent(child, ChildPlacement::Generator));
+    let expected = |n: usize| -> Vec<Vec3> {
+        (0..n)
+            .map(|i| Vec3::from_array(BASE) + Vec3::X * 0.1 * TICK * i as f32)
+            .collect()
+    };
+    for ticks in 1..=4 {
+        tick_world(&mut world, TICK / ROUTINE_FPS);
+        let offsets = child_offsets(&world);
+        assert_eq!(offsets.len(), ticks);
+        for (offset, expected) in offsets.iter().zip(expected(ticks)) {
+            assert!(offset.distance(expected) < 1e-3, "{offset} {expected}");
+        }
+    }
+}
+
+// Shell III `mah2`: the drawn child sits where its parent element was one reference tick earlier.
+#[test]
+fn an_element_child_draws_one_reference_tick_late() {
+    let mut child = def(60.0, 1.0e9, 0);
+    child.init_velocity = [0.0; 3];
+    child.base_position = [0.0; 3];
+    let mut world = child_test_world(moving_parent(child, ChildPlacement::Element));
+    for delta in [2.0, 2.0, 1.0, 1.0, 0.5, 1.5, 4.0] {
+        tick_world(&mut world, delta / ROUTINE_FPS);
+        let offset = child_offsets(&world)[0];
+        let age = world.resource::<ParticleSimulator>().generators[0].particles[0].age_frames;
+        let expected = Vec3::X * 0.1 * (age - 2.0).max(0.0);
+        assert!(offset.distance(expected) < 1e-3, "{offset} at age {age}");
     }
 }

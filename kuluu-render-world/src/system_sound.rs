@@ -2,8 +2,9 @@
 //! The menu cues read [`kuluu_render_ui::input_mode::InputMode`], so they sit above the audio player.
 
 mod party_call;
+pub mod party_invite;
 
-pub use party_call::ChatCallAudioPlugin;
+pub use party_call::{CallTagPlugin, CallTagReceived, CallTagSet, ChatCallAudioPlugin};
 
 use bevy::prelude::*;
 
@@ -164,6 +165,7 @@ impl PluginGroup for AudioPlugins {
             .add(AudioPlugin)
             .add(MusicPlugin)
             .add(SystemSoundPlugin)
+            .add(party_invite::PartyInvitationSoundPlugin)
             .add(CombatSoundPlugin)
             .add(footstep::FootstepSoundPlugin)
             .add(ZoneAmbiencePlugin)

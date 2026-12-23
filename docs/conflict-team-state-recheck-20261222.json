@@ -1,0 +1,32 @@
+{
+ "actor": "implement-b978-w41",
+ "date": "2026-12-22",
+ "beads": [
+  "kuluu-next-f6s0.27.2.8",
+  "kuluu-next-f6s0.27.2.9",
+  "kuluu-next-f6s0.27.2.10",
+  "kuluu-next-f6s0.27.2.12"
+ ],
+ "label": "synthetic provider (not LSB-produced behaviour) for the injected rows",
+ "identities": {
+  "kuluu": "commit ec8816a5d, dev build, run-client.py defaults (minimal-ui, 15 FPS, baseline), Shadenative (8); remote Shadecheck (7) as a headless Kuluu partner",
+  "server": "local lazy server slot 1 (--why inject), released",
+  "zone": "Jugner Forest (104)",
+  "reference": "stored halves, pin 4cb22de1, game 30261102_0, baseline: docs/ballista-conflict-hud-paired-observations-20261222.json, docs/conflict-nameplate-paired-observations-20261202.json, docs/trial-allegiance-staging-paired-observations-survey-5ef9-w49-20261203.json, docs/lock-bundle-ak76-plate-bi-paired-observations-20261204-w59.json"
+ },
+ "frames": "artifacts/implement-b978-w41/conflict-teams/",
+ "results": {
+  "own_plate_al2_6": "Own plate: blue crest of the gear/blue, tree/yellow, wyvern/blue, griffon/green, wyvern/blue under !setallegiance 2 to 6, as the stored reference.",
+  "remote_plate_al2_6": "Remote plate: red banner, gear, tree, wyvern, griffon under 2 to 6, unchanged and matching.",
+  "party": "Party of both at allegiance 2: the remote name takes the party colour and keeps the crest; the own name keeps the team colour.",
+  "target_self": "Own Target window under 2 to 6: name blue, yellow, blue-teal, green, blue-teal with the matching crest.",
+  "ballista_info_1_7": "nameplate-0x00d-remote-alleg6-bi1..bi7 injected: red banner/red, blue gear/blue, tree/yellow, wyvern/cyan, griffon/green, wyvern/cyan, griffon/green.",
+  "gate_breach": "Self 0x00D ballista-0x00d-self-gatebreach-on-team3 at allegiance 3: /echo <gatebreach> printed OFF then ON and the scoreboard drew a gold five-point star (synthetic provider)."
+ },
+ "not_run": [
+  "Flamme-holder glyph 0xA5 (kuluu-next-f6s0.27.2.14)",
+  "0x067 team word from a live packet (unit tests only)",
+  "NPC team glyph on 0x00E",
+  "opposing 8/9 belligerents"
+ ]
+}

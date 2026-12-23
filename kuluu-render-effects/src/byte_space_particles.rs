@@ -753,7 +753,7 @@ mod tests {
             .collect();
         assert_eq!(
             flags,
-            [true, true, false, false, true, true, false, false, false, true, false, false],
+            [true, true, false, false, true, true, false, false, true, true, false, false],
             "blended, untextured additive, subtractive, DESTCOLOR, additive D3m sheet, \
              additive MMB, textured subtractive, sky layer, projected, reverse-subtract D3m \
              sheet, untextured reverse subtract, subtract byte 0x41"
@@ -819,6 +819,13 @@ mod tests {
     /// stored bytes: rgb 100/255 at alpha 0.3, so `40 - 100 * 0.3`.
     const BYTE_SPACE_REVERSE_SUBTRACT_SHEET: f32 = 10.0;
 
+    /// The projected test sheet's stored factor channel and alpha.
+    const PROJECTED_FACTOR: u8 = 102;
+    const PROJECTED_FACTOR_ALPHA: f32 = 0.15;
+    /// Byte value of the projected sheet over the backdrop: rgb is `255 * 0.8^2` and the element alpha is
+    /// `2 * 2 * 0.15`, so `40 + 163.2 * 0.6 * 2 * 0.6^2`.
+    const BYTE_SPACE_PROJECTED_SHEET: f32 = 110.5;
+
     #[derive(Clone, Copy)]
     enum Sheet {
         /// DoD3mDraw's untextured table with a source-alpha blend.
@@ -829,6 +836,8 @@ mod tests {
         AdditiveUntextured,
         /// A textured D3m sheet at blend byte 0x42: SRCALPHA / ONE with BLENDOP REVSUBTRACT.
         ReverseSubtractTextured,
+        /// A white D3m sheet of the projected class: the frame gains `(2 * F)^2 * T * a * min(2 * a^2, 1)`.
+        Projected,
     }
 
     /// Renders one sheet over a flat backdrop through the production particle material and
@@ -963,6 +972,32 @@ mod tests {
                     };
                     ([0.5, 0.5, 0.5, 0.075f32], material)
                 }
+                Sheet::Projected => {
+                    let texel = images.add(Image::new_fill(
+                        Extent3d {
+                            width: 1,
+                            height: 1,
+                            depth_or_array_layers: 1,
+                        },
+                        TextureDimension::D2,
+                        &[255; 4],
+                        TextureFormat::Rgba8UnormSrgb,
+                        RenderAssetUsages::default(),
+                    ));
+                    let material = FfxiParticleMaterial::for_def(
+                        &ffxi_dat::particle_gen::ParticleGeneratorDef {
+                            blend: ffxi_dat::particle_gen::ParticleBlend::Additive,
+                            zone_projected: true,
+                            fog_enabled: false,
+                            ..Default::default()
+                        },
+                        Some(texel),
+                        0,
+                        D3mDrawPath::D3m,
+                    );
+                    let f = f32::from(PROJECTED_FACTOR) / 255.0;
+                    ([f, f, f, PROJECTED_FACTOR_ALPHA], material)
+                }
                 Sheet::AdditiveUntextured => {
                     let rgb = f32::from(UNTEXTURED_ADDITIVE_RGB) / 255.0;
                     let material = FfxiParticleMaterial::new(
@@ -1072,6 +1107,14 @@ mod tests {
     fn a_textured_additive_sheet_adds_stored_bytes_with_the_plugin() {
         let (centre, corner) = capture_sheet(true, Sheet::AdditiveTextured);
         assert_grey(centre, BYTE_SPACE_ADDITIVE_SHEET, "sheet centre");
+        assert_grey(corner, f32::from(BACKDROP), "untouched corner");
+    }
+
+    #[test]
+    #[ignore = "requires a graphics adapter"]
+    fn a_projected_sheet_adds_stored_bytes_with_the_plugin() {
+        let (centre, corner) = capture_sheet(true, Sheet::Projected);
+        assert_grey(centre, BYTE_SPACE_PROJECTED_SHEET, "sheet centre");
         assert_grey(corner, f32::from(BACKDROP), "untouched corner");
     }
 

@@ -1,4 +1,4 @@
-//! Element icons laid out inside a line of game text, and the one path that
+//! Element and rank icons laid out inside a line of game text, and the one path that
 //! writes a line of coloured text and icons into a text entity's children.
 //!
 //! The reference draws an icon one full-width cell wide and sets the value
@@ -17,7 +17,9 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::text::{LineHeight, RemSize};
 
+use crate::hud::rank_icon::{self, RankIconCell};
 use crate::hud::style::theme;
+use ffxi_proto::assist_channel::RankIcon;
 use kuluu_render_ui::byte_space_ui::ByteSpaceGlyphTint;
 use kuluu_render_ui::ui_font::{ElementIcon, DEJAVU_SANS_MONO};
 
@@ -30,12 +32,19 @@ pub enum LineRun {
     /// own `TextColor` stays transparent.
     Lit(String, ByteSpaceGlyphTint),
     Icon(ElementIcon),
+    Rank(RankIcon),
 }
 
 impl LineRun {
     /// The run for a coloured segment. A segment that is exactly one
-    /// [`ElementIcon::cell`] is that icon.
+    /// [`ElementIcon::cell`] or one rank icon marker is that icon.
     pub fn from_segment(text: &str, color: Color) -> Self {
+        let mut chars = text.chars();
+        if let (Some(ch), None) = (chars.next(), chars.next()) {
+            if let Some(rank) = RankIcon::from_marker(ch) {
+                return Self::Rank(rank);
+            }
+        }
         match ElementIcon::from_cell(text) {
             Some(icon) => Self::Icon(icon),
             None => Self::Text(text.to_string(), color),
@@ -66,9 +75,13 @@ pub struct IconCellPlugin;
 
 impl Plugin for IconCellPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(PreStartup, build_icon_images).add_systems(
+        app.add_systems(
+            PreStartup,
+            (build_icon_images, rank_icon::build_rank_images),
+        )
+        .add_systems(
             PostUpdate,
-            fit_icon_cells.before(bevy::ui::UiSystems::Content),
+            (fit_icon_cells, rank_icon::fit_rank_cells).before(bevy::ui::UiSystems::Content),
         );
     }
 }
@@ -189,6 +202,7 @@ pub type RunChild = (
     Option<&'static mut TextColor>,
     Option<&'static mut IconCell>,
     Option<&'static mut ByteSpaceGlyphTint>,
+    Option<&'static mut RankIconCell>,
 );
 
 /// Makes the children of `root` that `children` matches draw `runs`, in
@@ -215,12 +229,12 @@ pub fn sync_line_runs<F: QueryFilter>(
     let mut replacing = false;
     let mut placeholder = false;
     for child in children.into_iter().flatten() {
-        let Ok((text, color, icon, lit)) = items.get_mut(*child) else {
+        let Ok((text, color, icon, lit, rank)) = items.get_mut(*child) else {
             continue;
         };
         if !replacing && kept < runs.len() {
-            let reused = match (&runs[kept], text, color, icon, lit) {
-                (LineRun::Text(want, tint), Some(mut text), Some(mut color), None, None) => {
+            let reused = match (&runs[kept], text, color, icon, lit, rank) {
+                (LineRun::Text(want, tint), Some(mut text), Some(mut color), None, None, _) => {
                     if text.0 != *want {
                         text.0.clone_from(want);
                     }
@@ -233,6 +247,7 @@ pub fn sync_line_runs<F: QueryFilter>(
                     Some(mut color),
                     None,
                     Some(mut lit),
+                    _,
                 ) => {
                     if text.0 != *want {
                         text.0.clone_from(want);
@@ -241,8 +256,12 @@ pub fn sync_line_runs<F: QueryFilter>(
                     lit.set_if_neq(*tint);
                     true
                 }
-                (LineRun::Icon(want), None, _, Some(mut icon), _) => {
+                (LineRun::Icon(want), None, _, Some(mut icon), _, _) => {
                     icon.set_if_neq(IconCell(*want));
+                    true
+                }
+                (LineRun::Rank(want), None, _, None, _, Some(mut rank)) => {
+                    rank.set_if_neq(RankIconCell(*want));
                     true
                 }
                 _ => false,
@@ -294,6 +313,9 @@ pub fn sync_line_runs<F: QueryFilter>(
             LineRun::Icon(icon) => {
                 root.with_child((style.clone(), IconCell(*icon)));
             }
+            LineRun::Rank(rank) => {
+                root.with_child((style.clone(), RankIconCell(*rank)));
+            }
         }
     }
 }
@@ -309,6 +331,8 @@ pub(crate) fn drawn_runs(world: &World, root: Entity) -> Vec<(String, Color)> {
             out.push((span.0.clone(), color));
         } else if let Some(icon) = world.get::<IconCell>(*child) {
             out.push((icon.0.cell(), theme::element_icon(icon.0)));
+        } else if let Some(rank) = world.get::<RankIconCell>(*child) {
+            out.push((rank.0.marker().to_string(), rank_icon::rank_color(rank.0)));
         }
     }
     out

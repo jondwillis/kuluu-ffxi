@@ -1,6 +1,9 @@
 mod census;
+mod child_frame;
+use child_frame::{refresh_child, AnchorState, FrameTrail, REFERENCE_TICK_FRAMES};
 pub(crate) mod draw_filter;
 mod haze;
+mod projected;
 mod ring;
 pub mod rumble_source;
 mod screen_flash;
@@ -619,39 +622,6 @@ const CELESTIAL_MODULATE: f32 = 2.0;
 // Index of the alpha channel in the 0x60..0x63 time-of-day track array (0x63 -> 0x3F).
 pub(crate) const TOD_ALPHA_CHANNEL: usize = 3;
 
-// The parent particle's state a child generator copies when its own def carries the sec2
-// 0x45..0x49 parent-copy blocks (research/xim ParticleInitializers.kt Parent*Config). Bevy world
-// space, because every child generator is world-space: `pos` is where the anchor particle draws,
-// `vel` its total velocity.
-#[derive(Clone, Copy)]
-struct AnchorState {
-    pos: Vec3,
-    vel: Vec3,
-    rotation: Vec3,
-    rgb: Vec3,
-    scale: Vec2,
-}
-
-impl AnchorState {
-    // research/xim Particle.kt getTotalVelocity — the velocityRotation rotates the total
-    // velocity; the anchor captures what this engine integrates.
-    fn from_particle(g: &LiveGenerator, p: &Particle) -> Self {
-        let total = p.vel + p.rel_vel;
-        let vel = if p.vel_rot == Vec3::ZERO {
-            total
-        } else {
-            velocity_rotation(p.vel_rot, p.negate_rotation_y) * total
-        };
-        AnchorState {
-            pos: particle_world(g, p),
-            vel: g.entity_world.affine().transform_vector3(vel),
-            rotation: p.rotation,
-            rgb: p.rgb,
-            scale: p.scale,
-        }
-    }
-}
-
 // The payload a child binding resolves to at parent spawn time. Draw carries everything the
 // mesh path needs; the non-draw kinds carry their resolved cues so instantiation calls the
 // same arm_* dispatch the routine scheduler uses — a sec2 0x44 binding and a 0x02 stage that
@@ -914,6 +884,8 @@ struct LiveGenerator {
     // How far a camera-space mesh element's x and y stretch so the scene projection lands them
     // where the element projection would (`haze::mesh_view_scale`). Set by `sync_particle_meshes`.
     element_xy_scale: f32,
+    // The ground footprint of a zone-projected element. Set by `sync_particle_meshes`.
+    footprint: Option<projected::Footprint>,
     // research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::Idle case 0x0A —
     // outside the generator's authored camera-distance band the frame's emission is skipped.
     // Decided by sync_particle_meshes (the system that sees the camera), read by the next tick.
@@ -971,6 +943,10 @@ struct LiveGenerator {
     // Some. None for top-level generators.
     anchor: Option<AnchorState>,
     child_placement: ChildPlacement,
+    /// The parent generator whose live frame places this child's elements, also after the parent
+    /// element dies. Set for a 0x44 child that copies the parent position.
+    frame_owner: Option<Entity>,
+    frame_trail: FrameTrail,
     // This def's child bindings, resolved at spawn (research/xim ParticleInitializers.kt
     // ChildGeneratorSetup + sec4 EmitChildHandler).
     child_factories: Vec<ChildFactory>,
@@ -1042,7 +1018,7 @@ struct OrdinaryEmission {
 // docs/item-use-rate-track-observations.json rate_contract.
 #[derive(Clone)]
 struct RateControl {
-    /// Resolved in the generator's directory, then the item tier's file-wide keyframes.
+    /// Resolved in the generator's directory, then the tier's file-wide keyframes.
     /// `None` when neither holds the track.
     curve: Option<KeyFrameTrack>,
     /// The clone replaces the authored initial value with the source encoded count.
@@ -1064,15 +1040,14 @@ const ORDINARY_EXPIRY_REMAINING_FRAMES: f32 = 1.0;
 impl OrdinaryEmission {
     /// The qualified policy for a scheduled routine stage, or `None` to keep the legacy policy.
     /// It takes ordinary resource ancestry, a zero source clock, and fixed positive life and
-    /// period. A rate track also needs the item's own tier (`item_tier`): the rate contract
-    /// covers item task graph stages only.
+    /// period. `tier` holds the generator and its rate track.
     /// docs/routine-stage-emission-window-observations-20261222.json
     fn for_scheduled_stage(
         def: &ParticleGeneratorDef,
         name: [u8; 4],
         def_dir: [u8; 4],
         duration_frames: u16,
-        item_tier: Option<&ActionAssets>,
+        tier: &ActionAssets,
     ) -> Option<Self> {
         use ffxi_dat::particle_gen::ParticleResourceScope;
         let qualified = def.resource_scope == ParticleResourceScope::Ordinary
@@ -1089,13 +1064,13 @@ impl OrdinaryEmission {
             && def.immediate_generator.is_none()
             && def
                 .rate_track
-                .is_none_or(|r| item_tier.is_some() && r.qualified && r.selector == 0);
+                .is_none_or(|r| r.qualified && r.selector == 0);
         qualified.then(|| OrdinaryEmission {
             countdown: def.source_clock.countdown,
             period: def.frames_per_emission,
             count: def.particles_per_emission,
             rate: def.rate_track.map(|r| RateControl {
-                curve: item_tier.and_then(|tier| tier.keyframe(def_dir, &r.track).cloned()),
+                curve: tier.keyframe(def_dir, &r.track).cloned(),
                 initial: def.particles_per_emission as f32,
             }),
         })
@@ -1131,7 +1106,10 @@ impl OrdinaryEmission {
         self.period = interval as f32 + 1.0;
         self.count =
             ((sampled * (1.0 / RATE_FRAMES_PER_SECOND)).trunc() as i64 as u32) & RATE_COUNT_MASK;
-        self.countdown = self.countdown.min(interval as f32);
+        // The reference counts whole frames, so a fraction above the interval is not a longer wait.
+        if self.countdown.floor() > interval as f32 {
+            self.countdown = interval as f32;
+        }
     }
 }
 
@@ -1244,6 +1222,7 @@ impl LiveGenerator {
             camera_relative: false,
             camera_space: false,
             element_xy_scale: 1.0,
+            footprint: None,
             emit_culled: false,
             environment_light: None,
             weather_container: false,
@@ -1262,6 +1241,8 @@ impl LiveGenerator {
             parent: None,
             anchor: None,
             child_placement: ChildPlacement::Generator,
+            frame_owner: None,
+            frame_trail: FrameTrail::default(),
             child_factories: Vec::new(),
             next_particle_id: 0,
             dead_child_gens: Vec::new(),
@@ -2664,7 +2645,8 @@ pub fn spawn_particle_generators(
             &mut mats,
         );
 
-        // Scheduled stages select the original ordinary clock; the item tier also qualifies rate tracks.
+        // Scheduled stages select the original ordinary clock; an item task graph stage has a
+        // longer window.
         let item_tier = local_assets.filter(|local| {
             std::ptr::eq(*local, assets)
                 && q_scheds
@@ -2673,7 +2655,7 @@ pub fn spawn_particle_generators(
         });
         let duration = ev.stage.stage.duration_u16();
         let ordinary =
-            OrdinaryEmission::for_scheduled_stage(&def, gen_id, def_dir, duration, item_tier);
+            OrdinaryEmission::for_scheduled_stage(&def, gen_id, def_dir, duration, assets);
         // A zero-duration stage (hit1's g01x) emits exactly the primed first burst — the
         // flash — and stops; its particles live out their own max_life.
         let mut generator = LiveGenerator {
@@ -3619,23 +3601,21 @@ pub fn tick_particle_simulator(
         );
     }
     let frames = time.delta_secs() * ROUTINE_FPS;
-    // research/xim Particle.kt update — children read the parent's state before anything ages.
-    anchor_children(&mut sim);
-    place_transform_children(&mut sim);
     advance_simulator(&mut sim, frames);
     detach_expired_parent_children(&mut sim);
-    // The drawn frame is the one the parent's update left behind.
-    place_transform_children(&mut sim);
     remove_dead_generators(&mut sim, &mut commands, std::collections::BTreeSet::new());
-    instantiate_child_generators(
+    let tracing = trace.is_some_and(|t| t.0);
+    // A first child update can itself give birth to parents, so this runs once per nesting level.
+    while instantiate_child_generators(
         &mut sim,
+        frames,
         &mut commands,
         &mut meshes,
-        trace.is_some_and(|t| t.0),
+        tracing,
         &mut trace_writer,
         &mut sfx_writer,
         &mut distortion,
-    );
+    ) {}
 }
 
 fn sync_halo_suppression(
@@ -3681,15 +3661,20 @@ fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
         .iter()
         .filter_map(|g| g.immediate_parent)
         .collect();
+    // Parents precede their children in the list, so a child reads the state its parent has after
+    // this update, as the reference's last sec3 op does.
     if parents.is_empty() {
-        for g in &mut sim.generators {
-            advance_generator(g, frames);
+        for index in 0..sim.generators.len() {
+            refresh_child(sim, index, frames);
+            advance_generator(&mut sim.generators[index], frames);
         }
         return;
     }
     let mut births = std::collections::HashMap::<Entity, Vec<Vec3>>::new();
     let mut pending = Vec::new();
-    for (index, g) in sim.generators.iter_mut().enumerate() {
+    for index in 0..sim.generators.len() {
+        refresh_child(sim, index, frames);
+        let g = &mut sim.generators[index];
         let before = g.elements_emitted;
         advance_generator(g, frames);
         if g.immediate_parent.is_some() {
@@ -3738,100 +3723,6 @@ fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
         });
         if pending.len() == before {
             break;
-        }
-    }
-}
-
-// research/xim Particle.kt update — a child generator's origin is its parent particle's current
-// world position; the anchor state also carries what the sec2 0x45..0x49 copies read. A child
-// whose parent particle is gone keeps its last origin and stops tracking: the reference level-up
-// banner shows its child tail for 30 frames after the parent particle dies
-// (Bead kuluu-next-o9ra, build/implement-846d-w36/givexp-run3).
-fn anchor_children(sim: &mut ParticleSimulator) {
-    let mut anchors = Vec::with_capacity(sim.generators.len());
-    let mut orphans = Vec::new();
-    for (gi, g) in sim.generators.iter().enumerate() {
-        if let Some((pgi, pid)) = g.parent {
-            match sim
-                .generators
-                .get(pgi)
-                .and_then(|pg| pg.particles.iter().find(|p| p.id == pid))
-            {
-                Some(p) => anchors.push(Some(AnchorState::from_particle(&sim.generators[pgi], p))),
-                None => {
-                    anchors.push(None);
-                    orphans.push(gi);
-                }
-            }
-        } else {
-            anchors.push(None);
-        }
-    }
-    // research/xim ParticleUpdaters.kt ChildGeneratorUpdater — the child emits from the parent
-    // particle's current position every frame, so the origin follows it.
-    for (g, a) in sim.generators.iter_mut().zip(anchors) {
-        if let Some(a) = a {
-            g.origin = a.pos;
-            g.anchor = Some(a);
-        }
-    }
-    for gi in orphans {
-        detach_child(sim.generators.get_mut(gi));
-    }
-}
-
-// The frame a 0x53 or 0x6A child takes from its parent element: the element's world point, its
-// rotation, and its scale as the position fit. The child's own attach record is not read.
-// Reference census, Shell III and Blaze Spikes at two caster headings: the drawn child elements
-// spin and grow with the parent (docs/point-list-spawn-observations-20261222.json, child_frames).
-fn parent_element_frame(
-    parent: &LiveGenerator,
-    p: &Particle,
-    placement: ChildPlacement,
-    child_basis: Vec3,
-    clock: &CelestialClock,
-) -> AttachFrame {
-    let draw = particle_draw(parent, p, clock);
-    let scale_z = depth_scale(parent, is_axial_camera_billboard(parent), &draw);
-    let frame = particle_frame(parent, p);
-    let spin = Mat3::from_quat(particle_rotation(p, parent.def.moon_phase_sprite));
-    // The camera's axes are the view's own, so only the parent's frame needs its basis undone.
-    let outer = if placement == ChildPlacement::ElementInView {
-        Mat3::from_quat(parent.cam_view)
-    } else {
-        Mat3::from_quat(parent.actor_rot * frame.rotation) * Mat3::from_diagonal(parent.vel_basis)
-    };
-    AttachFrame {
-        translation: particle_world(parent, p),
-        rotation: Quat::from_mat3(&(outer * spin * Mat3::from_diagonal(child_basis))),
-        position_fit: parent.position_fit * draw.scale.extend(scale_z),
-        model_fit: frame.model_fit,
-    }
-}
-
-// Runs in index order: a parent is always pushed before its children, so a nested child reads a
-// frame that is already current.
-fn place_transform_children(sim: &mut ParticleSimulator) {
-    for i in 0..sim.generators.len() {
-        let g = &sim.generators[i];
-        if g.child_placement == ChildPlacement::Generator {
-            continue;
-        }
-        let Some((parent, id)) = g.parent else {
-            continue;
-        };
-        let frame = sim.generators.get(parent).and_then(|parent| {
-            let p = parent.particles.iter().find(|p| p.id == id)?;
-            Some(parent_element_frame(
-                parent,
-                p,
-                g.child_placement,
-                g.vel_basis,
-                &sim.clock,
-            ))
-        });
-        if let Some(frame) = frame {
-            sim.generators[i].place_in(&frame);
         }
     }
 }
@@ -3929,15 +3820,18 @@ fn remove_dead_generators(
 // research/xim ParticleInitializers.kt ChildGeneratorSetup + sec4
 // EmitChildHandler — each parent particle gets its own child generator instance; a child is an
 // ordinary LiveGenerator anchored to the parent, so nothing new in the draw path.
+//
+// Returns whether a child took its first update, which can leave more children to instantiate.
 fn instantiate_child_generators(
     sim: &mut ParticleSimulator,
+    frames: f32,
     commands: &mut Commands,
     meshes: &mut Assets<Mesh>,
     tracing: bool,
     trace_writer: &mut MessageWriter<crate::scheduler_runtime::ParticleSpawnTrace>,
     sfx_writer: &mut MessageWriter<crate::audio::SfxEvent>,
     distortion: &mut kuluu_render_gfx::distortion_pass::ActiveDistortion,
-) {
+) -> bool {
     struct SpawnReq {
         // The generator that holds child_factories[factory_idx].
         factory_owner: usize,
@@ -3945,10 +3839,9 @@ fn instantiate_child_generators(
         // sec4 expiry spawn.
         owner: Option<(usize, u64)>,
         pos: Vec3,
-        anchor: Option<AnchorState>,
         factory_idx: usize,
         window: f32,
-        // The parent's attachment context, which a child inherits
+        // The attachment context an expiry child inherits
         // (.agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md
         // Per-update follow).
         frame: AttachFrame,
@@ -3967,7 +3860,6 @@ fn instantiate_child_generators(
                     factory_owner: gi,
                     owner: None,
                     pos,
-                    anchor: None,
                     factory_idx: fidx,
                     // research/xim ParticleExpirationHandlers.kt EmitChildHandler — one burst at
                     // expiry, never again (nothing re-emits the child afterwards).
@@ -3980,7 +3872,7 @@ fn instantiate_child_generators(
             if p.pending_child_factories.is_empty() {
                 continue;
             }
-            let anchor = AnchorState::from_particle(g, p);
+            let at = particle_world(g, p);
             // research/xim ParticleInitializers.kt ChildGeneratorSetup — the child's max emit
             // time is the parent particle's life (infinite for a continuous-singleton parent).
             let window = if g.def.continuous {
@@ -3993,11 +3885,10 @@ fn instantiate_child_generators(
                     reqs.push(SpawnReq {
                         factory_owner: gi,
                         owner: Some((gi, p.id)),
-                        pos: anchor.pos,
-                        anchor: Some(anchor),
+                        pos: at,
                         factory_idx: fidx,
                         window,
-                        frame: inherited_frame(g, anchor.pos),
+                        frame: inherited_frame(g, at),
                     });
                 }
             }
@@ -4009,6 +3900,7 @@ fn instantiate_child_generators(
             p.pending_child_factories.clear();
         }
     }
+    let mut updated = false;
     for r in reqs {
         let Some(f) = sim
             .generators
@@ -4125,7 +4017,24 @@ fn instantiate_child_generators(
                 );
             }
             ChildPayload::Draw(d) => {
-                let d = ChildDraw::clone(d);
+                let mut d = ChildDraw::clone(d);
+                // A child clone keeps its source window, and the rate track does nothing at
+                // progress 0, so the authored period and count hold
+                // (docs/item-use-rate-track-observations.json, unscheduled_generators).
+                if d.def.source_clock.window <= 0 {
+                    d.tracks.emission_rate = None;
+                    d.def.rate_track = None;
+                }
+                // It also counts down from zero like a stage's clone; the parent's life bounds it.
+                let emission = OrdinaryEmission::for_scheduled_stage(
+                    &d.def,
+                    d.label.name,
+                    d.label.directory,
+                    1,
+                    &ActionAssets::default(),
+                )
+                .filter(|_| r.owner.is_some())
+                .map_or(EmissionClock::Legacy, EmissionClock::Ordinary);
                 let mesh = meshes.add(empty_mesh());
                 let entity = commands
                     .spawn((
@@ -4140,11 +4049,17 @@ fn instantiate_child_generators(
                     ))
                     .id();
                 let new_idx = sim.generators.len();
+                let setup_position = if r.owner.is_some() {
+                    Vec3::from_array(d.def.base_position)
+                } else {
+                    Vec3::ZERO
+                };
                 let mut child = LiveGenerator {
+                    setup_position,
+                    emission,
                     emit_window_frames: r.window,
                     parent: r.owner,
                     child_placement: placement,
-                    anchor: r.anchor,
                     child_label: Some(d.label),
                     child_factories: children,
                     orientation: particle_orientation(&d.def),
@@ -4160,6 +4075,15 @@ fn instantiate_child_generators(
                     )
                 };
                 child.place_in(&r.frame);
+                if let Some((ogi, _)) = r.owner {
+                    let owner = &sim.generators[ogi];
+                    child.cam_view = owner.cam_view;
+                    child.view_depth_axis = owner.view_depth_axis;
+                    child.frame_owner = (placement == ChildPlacement::Generator
+                        && child.def.parent_position_copy
+                        && !owner.def.camera_attached_base)
+                        .then_some(owner.entity);
+                }
                 sim.generators.push(child);
                 if let Some((ogi, pid)) = r.owner {
                     if let Some(p) = sim
@@ -4169,10 +4093,16 @@ fn instantiate_child_generators(
                     {
                         p.child_gens.push(new_idx);
                     }
+                    // The reference updates the clone once inside the parent's creation.
+                    let first = frames.min(REFERENCE_TICK_FRAMES);
+                    refresh_child(sim, new_idx, 0.0);
+                    advance_generator(&mut sim.generators[new_idx], first);
+                    updated = true;
                 }
             }
         }
     }
+    updated
 }
 
 // research/xim ParticleInitializers.kt ChildGeneratorSetup — localDir.getNullableChildRecursivelyAs,
@@ -4387,30 +4317,30 @@ fn brighten_wrapping(rgb: Vec3, step: u8) -> Vec3 {
 }
 
 /// Section-1 0x04: each update re-derives the emission period and count from the rate curve at
-/// the generator's life progress (elapsed over the emit window; 0 without a window). A positive
-/// rate also pulls the pending wait down to the new period field (the period less one frame),
-/// and the clamp runs before the frame's wait is spent, so while the curve holds, emissions
-/// come every `field` frames. A rate of zero or less parks the wait at 32767 frames, so
-/// nothing emits until the curve rises again. Observed in FFXiMain.dll reference-november
-/// Setup handler 0x10049a10 and the generator update that follows it (0x1004a67c).
-fn apply_emission_rate(g: &mut LiveGenerator) {
+/// the generator's life progress before the update. At progress 0, which is the whole life of a
+/// generator without a window, the authored period and count hold. A positive rate also pulls a
+/// longer pending wait down to the new period. A rate of zero or less parks the wait at 32767
+/// frames, so nothing emits until the curve rises again
+/// (docs/item-use-rate-track-observations.json, rate_contract and unscheduled_generators).
+fn apply_emission_rate(g: &mut LiveGenerator, pre_age: f32) {
     const PARKED_WAIT_FRAMES: f32 = 32767.0;
     let Some(track) = g.tracks.emission_rate.as_ref() else {
         return;
     };
     let progress = if g.emit_window_frames > 0.0 {
-        (g.age_frames / g.emit_window_frames).min(1.0)
+        (pre_age / g.emit_window_frames).min(1.0)
     } else {
         0.0
     };
+    if progress <= 0.0 {
+        return;
+    }
+    let wait = g.def.frames_per_emission - g.emit_accum;
     match ffxi_dat::particle_gen::emission_from_rate(track.sample(progress)) {
         Some((frames_per_emission, particles_per_emission)) => {
             g.def.frames_per_emission = frames_per_emission;
             g.def.particles_per_emission = particles_per_emission;
-            // Kuluu counts the wait up to the period; a wait of at most the field is an
-            // accumulator of at least one frame.
-            let period_field = frames_per_emission - 1.0;
-            g.emit_accum = g.emit_accum.max(frames_per_emission - period_field);
+            g.emit_accum = frames_per_emission - wait.min(frames_per_emission);
         }
         None => g.emit_accum = g.def.frames_per_emission - PARKED_WAIT_FRAMES,
     }
@@ -4437,7 +4367,7 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
 
     // An ordinary item clock samples its own rate track in `advance_ordinary_emission`.
     if matches!(g.emission, EmissionClock::Legacy) {
-        apply_emission_rate(g);
+        apply_emission_rate(g, pre_age);
     }
 
     // research/xim: a maxLifeSpan of 0 marks a singleton — emit one particle once.
@@ -5117,7 +5047,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         Some((TransformSlot::Rotation, draw)) if g.def.spin().is_some() => Vec3::splat(draw),
         _ => spin,
     };
-    let (mut scale, scale_z) = initial_scale(g);
+    let (mut scale, mut scale_z) = initial_scale(g);
     let (scale_vel, scale_z_vel) = initial_scale_velocity(g, random_velocity);
     // 0x17 ColorVarianceSetup (handler 0x10051daf): each rgb byte gains one integer draw in
     // 0..bound-1 (helper 0x1006bf60) with a wrapping byte add (0x1003e630/640/650), on top of
@@ -5170,12 +5100,12 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         }
     });
     // sec2 0x45..0x49 parent-copy blocks (research/xim ParticleInitializers.kt Parent*Config):
-    // a child particle copies its anchor's state at init. World space, applied after every
-    // other initializer so the copy wins.
+    // a child particle takes its anchor's state at init, after every other initializer. The
+    // position copy adds to the element's own base and spread.
     let mut vel_world = vel * g.vel_basis;
     if let Some(a) = g.anchor {
         if g.def.parent_position_copy {
-            pos = frame_local(g, a.pos);
+            pos += a.local;
         }
         if let Some(mult) = g.def.parent_velocity {
             vel_world += a.vel * mult;
@@ -5188,11 +5118,17 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         }
         if g.def.parent_scale {
             scale = a.scale;
+            scale_z = a.scale_z;
         }
     }
     // Every shipped 0x4E / 0x4F record follows the spread, velocity and parent-copy records, so
     // the point moves the element after all of them and steers no velocity.
     pos += point_offset;
+    // A 0x45 child with its own frame copy takes the parent element's frame, not its generator's.
+    let birth = match g.anchor.filter(|_| g.def.parent_position_copy) {
+        Some(a) if g.def.birth_frame || a.element_frame => Some(a.frame),
+        _ => g.def.birth_frame.then(|| BirthFrame::of(g)),
+    };
     let id = g.next_particle_id;
     g.next_particle_id += 1;
     // research/xim ParticleInitializers.kt ChildGeneratorSetup — each
@@ -5232,7 +5168,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         pending_child_factories,
         cloud,
         uv: Vec2::ZERO,
-        birth: g.def.birth_frame.then(|| BirthFrame::of(g)),
+        birth,
     });
 }
 
@@ -5331,7 +5267,10 @@ pub fn sync_particle_meshes(
     mut sim: ResMut<ParticleSimulator>,
     mut commands: Commands,
     time: Res<Time>,
-    draw: Option<Res<kuluu_render_gfx::dat_mzb::DrawDistance>>,
+    (draw, collision): (
+        Option<Res<kuluu_render_gfx::dat_mzb::DrawDistance>>,
+        Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
+    ),
     zone_lighting: Option<Res<kuluu_render_gfx::weather::ZoneDirectionalLighting>>,
     mut rings: Option<ResMut<kuluu_render_gfx::distortion_ring::DistortionRingDraws>>,
     q_owner: Query<&ChildOf, With<Mesh3d>>,
@@ -5349,6 +5288,7 @@ pub fn sync_particle_meshes(
         Some(Projection::Perspective(p)) => Some(1.0 / (p.fov * 0.5).tan()),
         _ => None,
     });
+    let footprint_spread = projected::footprint_spread(cam.iter().find_map(|(_, _, p)| p));
     let (cam_rot, cam_pos) = (cam_xf.rotation(), cam_xf.translation());
     sim.camera_pos = Some(cam_pos);
     sim.camera_rot = Some(cam_rot);
@@ -5392,6 +5332,7 @@ pub fn sync_particle_meshes(
             }
             g.element_xy_scale = haze::mesh_view_scale(scene_cot);
         }
+        projected::set_footprint(g, footprint_spread, collision.as_deref(), &clock);
         g.view_depth_axis = has_camera.then(|| (cam_pos, cam_rot * Vec3::NEG_Z));
         if g.actor_local {
             g.actor_rot = entity_xf.rotation();
@@ -5731,9 +5672,8 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
 // frame, as it does for x and y. The cast-finish column `ge30` grows its height from that
 // track.
 fn depth_scale(g: &LiveGenerator, axial: bool, draw: &ParticleDraw) -> f32 {
-    if axial {
-        axial_depth_scale(g, draw)
-    } else if g.orientation.is_some()
+    if axial
+        || g.orientation.is_some()
         || matches!(
             g.def.billboard,
             ParticleBillboard::Xz
@@ -5810,18 +5750,6 @@ fn dat_frame_rotation(rotation: Quat, vel_basis: Vec3) -> Quat {
     Quat::from_mat3(&(flip * Mat3::from_quat(rotation) * flip))
 }
 
-// The inverse of `track_position`'s placement for a world point; an axis whose fit collapsed to
-// zero has no inverse and is left unscaled.
-fn frame_local(g: &LiveGenerator, world: Vec3) -> Vec3 {
-    let local = g.frame_rot.inverse() * (world - g.origin);
-    let unfit = |value: f32, fit: f32| if fit == 0.0 { value } else { value / fit };
-    Vec3::new(
-        unfit(local.x, g.position_fit.x),
-        unfit(local.y, g.position_fit.y),
-        unfit(local.z, g.position_fit.z),
-    )
-}
-
 impl BirthFrame {
     fn of(g: &LiveGenerator) -> Self {
         BirthFrame {
@@ -5833,9 +5761,12 @@ impl BirthFrame {
     }
 }
 
-// The frame that places a particle: its captured birth frame, else the generator's live one.
+// The frame that places a particle: its captured birth frame, else the generator's live one,
+// which a 0x53 or 0x6A child draws one reference tick late.
 fn particle_frame(g: &LiveGenerator, p: &Particle) -> BirthFrame {
-    p.birth.unwrap_or_else(|| BirthFrame::of(g))
+    p.birth
+        .or_else(|| g.frame_trail.delayed())
+        .unwrap_or_else(|| BirthFrame::of(g))
 }
 
 // A Sun- or Moon-attached element keeps its birth rotation but sits at the live celestial origin.
@@ -5851,7 +5782,7 @@ fn particle_origin(g: &LiveGenerator, p: &Particle) -> Vec3 {
     } else if g.def.camera_attached_base {
         p.spawn_origin
     } else {
-        g.origin
+        particle_frame(g, p).origin
     }
 }
 
@@ -6031,7 +5962,7 @@ fn generator_bounds(
     let axial = is_axial_camera_billboard(g);
     let mut lo = Vec3::splat(f32::INFINITY);
     let mut hi = Vec3::splat(f32::NEG_INFINITY);
-    let model_fit = g.model_fit.abs().max_element();
+    let model_fit = g.model_fit.abs().max_element() * g.footprint.map_or(1.0, |f| f.reach());
     for p in &g.particles {
         let draw = particle_draw(g, p, clock);
         let sz = depth_scale(g, axial, &draw);
@@ -6043,8 +5974,11 @@ fn generator_bounds(
         let r =
             g.bound_radius * draw.scale.x.abs().max(draw.scale.y.abs()).max(sz.abs()) * model_fit
                 + cloud_reach;
-        lo = lo.min(draw.world - r);
-        hi = hi.max(draw.world + r);
+        let drop = g
+            .footprint
+            .map_or(Vec3::ZERO, |f| f.centre_drop(&g.entity_world, draw.world));
+        lo = lo.min(draw.world - r).min(draw.world + drop - r);
+        hi = hi.max(draw.world + r).max(draw.world + drop + r);
     }
     Some(bevy::camera::primitives::Aabb::from_min_max(lo, hi))
 }
@@ -6105,22 +6039,6 @@ fn movement_orientation(movement: Vec3) -> Quat {
     let up = m.cross(left).normalize();
     let angle = -up.dot(Vec3::Y).clamp(-1.0, 1.0).acos() * m.y.signum();
     Quat::from_rotation_y(-m.z.atan2(m.x)) * Quat::from_axis_angle(left, angle)
-}
-
-/// The z-axis scale of an axial camera billboard: the armed time-of-day track, else the
-/// life-progress track, else the init z-scale carried through the x-axis growth.
-fn axial_depth_scale(g: &LiveGenerator, draw: &ParticleDraw) -> f32 {
-    let [init_x, _, init_z] = g.def.init_scale;
-    draw.order_scale_z
-        .or(draw.tod_scale_z)
-        .or(draw.track_scale_z)
-        .unwrap_or_else(|| {
-            if init_x > 0.0 {
-                draw.scale.x * init_z / init_x
-            } else {
-                init_z
-            }
-        })
 }
 
 /// The camera as the element math of `g` sees it, in the frame its mesh is built in.
@@ -6314,7 +6232,10 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
                 };
                 let local = Vec3::new(tp.x * draw.scale.x, tp.y * draw.scale.y, tp.z * sz)
                     * frame.model_fit;
-                let oriented = orient(local);
+                let mut oriented = orient(local);
+                if let Some(footprint) = g.footprint {
+                    oriented = footprint.offset(&g.entity_world, centre, oriented);
+                }
                 let point = if g.camera_space {
                     haze::mesh_view_point(centre.z, centre + oriented, g.element_xy_scale)
                 } else {
@@ -7073,6 +6994,7 @@ mod tests {
             camera_relative: false,
             camera_space: false,
             element_xy_scale: 1.0,
+            footprint: None,
             emit_culled: false,
             environment_light: None,
             weather_container: false,
@@ -7091,6 +7013,8 @@ mod tests {
             parent: None,
             anchor: None,
             child_placement: ChildPlacement::Generator,
+            frame_owner: None,
+            frame_trail: FrameTrail::default(),
             child_factories: Vec::new(),
             next_particle_id: 0,
             dead_child_gens: Vec::new(),
@@ -11192,7 +11116,7 @@ mod tests {
             curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             points: vec![(0.0, 0.0), (0.5, 0.0), (0.5001, 25.0), (1.0, 25.0)],
         });
-        for _ in 0..60 {
+        for _ in 0..61 {
             advance(&mut g, 1.0);
         }
         assert!(g.particles.is_empty(), "a zero rate parks emission");
@@ -11207,11 +11131,9 @@ mod tests {
         for _ in 0..40 {
             advance(&mut g, 1.0);
         }
-        // The per-update clamp holds the wait at the period field (2), so one particle every
-        // 2 frames, not every 3.
         assert!(
-            (19..=21).contains(&(g.particles.len() - before)),
-            "about twenty particles in 40 frames: {}",
+            (13..=14).contains(&(g.particles.len() - before)),
+            "one particle every 3 frames for 40 frames: {}",
             g.particles.len() - before
         );
     }
@@ -11427,6 +11349,7 @@ mod tests {
             colors: vec![Vec4::ONE],
             normals: Vec::new(),
         };
+        g.particles[0].scale_z = init_scale[2];
         g
     }
 
@@ -11767,6 +11690,22 @@ mod tests {
             },
         );
         assert!((positions[0].length() - Z_SCALE).abs() < 1e-3);
+    }
+
+    // Clarion Call's flare `fl01` authors scale (0, 0.4, 0.4) and grows y and z alike. The
+    // reference census reads (0, 1.48, 1.48) at age 16.
+    #[test]
+    fn a_camera_billboard_grows_its_own_z_scale() {
+        const RATE: f32 = 0.07;
+        let mut g = axial_celestial([0.0, 0.4, 0.4], Vec3::Z);
+        g.particles[0].scale_vel = Vec2::new(0.0, RATE);
+        g.particles[0].scale_z_vel = RATE;
+        g.def.max_life_frames = 70.0;
+        g.particles[0].life_frames = 70.0;
+        advance(&mut g, 16.0);
+        let draw = particle_draw(&g, &g.particles[0], &CelestialClock::default());
+        let z = depth_scale(&g, true, &draw);
+        assert!((z - (0.4 + 16.0 * RATE)).abs() < 1e-4, "{z}");
     }
 
     // The Enigmatic Footprints generator `kir0` (file 52621) links `kr_a`, a quad at x = 0
@@ -16775,15 +16714,15 @@ mod tests {
             let (_, pid) = child.parent.expect("anchored child");
             let p = parent.particles.iter().find(|p| p.id == pid).unwrap();
             let drawn = parent.entity_world.transform_point(parent.origin + p.pos);
-            assert_eq!(child.origin, drawn);
-            assert_ne!(child.origin, parent.origin + p.pos);
-            assert_eq!(
-                child.anchor.expect("anchor state").vel,
-                parent
-                    .entity_world
-                    .affine()
-                    .transform_vector3(p.vel + p.rel_vel)
-            );
+            let anchor = child.anchor.expect("anchor state");
+            assert_eq!(anchor.pos, drawn);
+            assert_ne!(anchor.pos, parent.origin + p.pos);
+            let carried = anchor.frame.rotation * anchor.vel;
+            let expected = parent
+                .entity_world
+                .affine()
+                .transform_vector3(p.vel + p.rel_vel);
+            assert!(carried.distance(expected) < 1e-5, "{carried} {expected}");
         }
     }
 
@@ -17087,6 +17026,7 @@ mod tests {
         pd.init_rotation = [0.1, 0.2, 0.3];
 
         let mut cd = def(30.0, 30.0, 1);
+        let c_base = Vec3::from_array(cd.base_position) * WORLD_PARTICLE_VEL_BASIS;
         // The child's own init velocity would pass through the world basis; zero it so the
         // assertion isolates the anchor copy.
         cd.init_velocity = [0.0; 3];
@@ -17115,8 +17055,8 @@ mod tests {
         let c = &sim.generators[1].particles;
         assert!(!c.is_empty(), "the child must have emitted");
         let cp = &c[0];
-        // 0x45: the particle spawns exactly at the anchor (zero local offset).
-        assert_eq!(cp.pos, Vec3::ZERO);
+        // 0x45: the parent's position adds to the child's own base; both then moved equally.
+        assert_eq!(cp.pos, p.pos + c_base);
         // 0x46: the parent's total velocity is added through the multiplier.
         assert_eq!(cp.vel, p.vel + p.rel_vel);
         // 0x47/0x48/0x49: rotation, color and scale are copied wholesale (the anchor carries

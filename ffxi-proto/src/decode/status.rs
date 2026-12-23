@@ -39,6 +39,10 @@ pub struct CharStatus {
     /// Gate Breach of the player in a Conflict match (packet byte 0x2E bit 0),
     /// which `<gatebreach>` reads.
     pub gate_breach: bool,
+    /// Self BallistaInfo (body 0x35, packet byte 0x39), which selects the team colour and
+    /// glyph ahead of the allegiance (docs/conflict-nameplate-colour-research-20261202.md F3).
+    /// LSB writes its allegiance there.
+    pub ballista_info: u8,
     /// Self New Adventurer marker: `Flags3.NewCharacterFlag`
     /// (vendor/server/src/map/packets/char_status.cpp). Retail stores it in the
     /// same actor bit that 0x0D's `flags3::NEW_CHARACTER` feeds for other players
@@ -106,6 +110,7 @@ impl CharStatus {
     /// The `Flags3` byte holding `NewCharacterFlag` at bit 3; retail's 0x037.h
     /// static_asserts `Field38Flags` at body 0x34.
     pub(crate) const FLAGS3_OFFSET: usize = 0x34;
+    pub(crate) const BALLISTA_INFO_OFFSET: usize = 0x35;
     pub(crate) const NEW_CHARACTER_BIT: u8 = 1 << 3;
     pub(crate) const MENTOR_BIT: u8 = 1 << 4;
     /// `Flags4` byte at body 0x54; bit 7 is `JobMasterFlag`
@@ -150,6 +155,7 @@ impl CharStatus {
             gate_breach: body
                 .get(Self::GATE_BREACH_OFFSET)
                 .is_some_and(|b| b & Self::GATE_BREACH_BIT != 0),
+            ballista_info: body.get(Self::BALLISTA_INFO_OFFSET).copied().unwrap_or(0),
             new_character: body[Self::FLAGS3_OFFSET] & Self::NEW_CHARACTER_BIT != 0,
             mentor: body[Self::FLAGS3_OFFSET] & Self::MENTOR_BIT != 0,
             anonymous: flags0 & Self::ANONYMOUS_BIT != 0,
@@ -439,6 +445,12 @@ pub struct JobInfo {
     pub equip_lock_slots: u16,
     /// Mastery rank shown on the Profile page. Zero when the body ends before it.
     pub mastery_rank: u8,
+    /// Above 0 when a non-mentor may rate Assist lines. Zero when the body
+    /// ends before it.
+    pub can_thumbs_up_mentor: u8,
+    /// The mentor rank behind the Assist rank icon. Zero when the body ends
+    /// before it.
+    pub mentor_rank: u8,
 }
 
 impl JobInfo {
@@ -454,6 +466,8 @@ impl JobInfo {
     pub(crate) const JOB_LEVELS_OFFSET: usize = 0x44;
     pub(crate) const MIN_LEN: usize = Self::JOB_LEVELS_OFFSET + Self::MAX_JOBTYPE;
     pub(crate) const ENCUMBRANCE_OFFSET: usize = Self::MIN_LEN;
+    pub(crate) const CAN_THUMBS_UP_MENTOR_OFFSET: usize = 0x60;
+    pub(crate) const MENTOR_RANK_OFFSET: usize = 0x61;
     pub(crate) const MASTERY_RANK_OFFSET: usize = 0x62;
 
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
@@ -483,6 +497,11 @@ impl JobInfo {
                 .get(Self::ENCUMBRANCE_OFFSET..Self::ENCUMBRANCE_OFFSET + 2)
                 .map_or(0, |b| u16::from_le_bytes([b[0], b[1]])),
             mastery_rank: body.get(Self::MASTERY_RANK_OFFSET).copied().unwrap_or(0),
+            can_thumbs_up_mentor: body
+                .get(Self::CAN_THUMBS_UP_MENTOR_OFFSET)
+                .copied()
+                .unwrap_or(0),
+            mentor_rank: body.get(Self::MENTOR_RANK_OFFSET).copied().unwrap_or(0),
         })
     }
 }
@@ -744,6 +763,8 @@ mod job_info_tests {
         buf[JobInfo::ENCUMBRANCE_OFFSET..JobInfo::ENCUMBRANCE_OFFSET + 4]
             .copy_from_slice(&0x0003_0060u32.to_le_bytes());
         buf[JobInfo::MASTERY_RANK_OFFSET] = 1;
+        buf[JobInfo::CAN_THUMBS_UP_MENTOR_OFFSET] = 2;
+        buf[JobInfo::MENTOR_RANK_OFFSET] = 3;
         // Legacy truncated job_lev[16] @0x0C left zeroed: proves we read job_lev2.
         let info = JobInfo::decode(&buf).unwrap();
         assert_eq!(info.mjob_no, 5);
@@ -755,6 +776,7 @@ mod job_info_tests {
         assert_eq!(info.sjobflg, 1);
         assert_eq!(info.equip_lock_slots, 0x0060);
         assert_eq!(info.mastery_rank, 1);
+        assert_eq!((info.can_thumbs_up_mentor, info.mentor_rank), (2, 3));
         assert_eq!(
             JobInfo::decode(&buf[..JobInfo::MIN_LEN])
                 .unwrap()
@@ -851,6 +873,7 @@ mod char_status_tests {
                 mount_id: 0,
                 allegiance: 0,
                 gate_breach: false,
+                ballista_info: 0,
                 new_character: false,
                 mentor: false,
                 anonymous: false,
@@ -1008,6 +1031,14 @@ mod char_status_tests {
 
     /// BallistaFlg sits at bits 21..28 of Flags2, with a PetIndex (bits 3..18)
     /// that must not leak into the byte, so the fixture ORs noise into the word.
+    #[test]
+    fn char_status_decodes_ballista_info_from_packet_byte_0x39() {
+        let mut body = [0u8; 92];
+        assert_eq!(CharStatus::decode(&body).unwrap().ballista_info, 0);
+        body[0x35] = 3;
+        assert_eq!(CharStatus::decode(&body).unwrap().ballista_info, 3);
+    }
+
     #[test]
     fn char_status_decodes_gate_breach_from_packet_byte_0x2e() {
         let mut body = [0u8; 92];

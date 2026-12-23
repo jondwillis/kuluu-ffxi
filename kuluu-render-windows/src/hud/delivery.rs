@@ -11,6 +11,7 @@
 use crate::hud::style::{self, pt};
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::prelude::*;
+use ffxi_proto::decode::AugmentBadges;
 use kuluu_snapshot::{DeliveryBoxNo, DeliveryBoxState, RecipientStatus, SceneSnapshot};
 
 use crate::hud::detail_badges::DetailBadges;
@@ -18,6 +19,7 @@ use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::list_view::{self, ListViewport, LIST_ROWS};
 
 mod notice;
+pub mod send_rule;
 pub use notice::{slot_notice, DeliveryMessageTable, DeliverySlotAnnouncer, DeliverySlotNotice};
 
 /// Retail lays the 8 outgoing/incoming slots out 4 across, 2 down.
@@ -365,17 +367,12 @@ impl DeliveryScreenState {
 /// An inventory row surfaced in the send list. Gil is excluded (it's entered
 /// via the Gil line, not the list).
 ///
-/// `dim` is the visual rule: the reference greys a row by its Ex tag only, so
-/// a Rare-only item stays bright and selectable. `deliverable` is the server
-/// contract for staging (not locked, not NoDelivery, not Ex). A bright row
-/// can still be non-deliverable, such as an equipped item.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InvRow {
     pub inv_slot: u8,
     pub item_no: u16,
     pub quantity: u32,
-    pub deliverable: bool,
-    /// The item has the Ex (exclusive) tag; the list draws it dim and inert.
+    /// [`send_rule::send_row_grey`]: the list draws the row dim and inert.
     pub dim: bool,
     /// The item DAT's display name, so a list row and the card beside it show
     /// the item by the same name.
@@ -597,7 +594,7 @@ pub struct SpinnerBinding {
 /// Begin staging the inventory item at `row` into `target`, the outbox slot the
 /// cursor entered the list from. `None` if the row is not deliverable.
 pub fn begin_item_stage(row: &InvRow, target: Option<usize>) -> Option<SpinnerBinding> {
-    if !row.deliverable {
+    if row.dim {
         return None;
     }
     let out_slot = target? as u8;
@@ -619,26 +616,45 @@ pub fn begin_gil_stage(current_gil: u32, first_free: Option<usize>) -> Option<Sp
     })
 }
 
-/// Build the send list rows from a snapshot's LOC_INVENTORY. `deliverable`
-/// answers `item_flags::deliverable`; `dat` answers the item DAT for the
-/// display name and the Ex bit (dims the row and blocks staging). Gil (slot 0
+/// Build the send list rows from a snapshot's LOC_INVENTORY. `dat` answers the
+/// item DAT for the display name, the flag word and the item type. Gil (slot 0
 /// / item 65535) and empty slots are skipped.
-pub fn build_inventory<F, G>(snap: &SceneSnapshot, deliverable: F, dat: G) -> Vec<InvRow>
+pub fn build_inventory<G>(snap: &SceneSnapshot, dat: G) -> Vec<InvRow>
 where
-    F: Fn(u16) -> bool,
-    G: Fn(u16) -> (String, bool),
+    G: Fn(u16) -> (String, u16, u8),
 {
+    let same_account = matches!(
+        snap.delivery_box.as_ref().map(|d| &d.recipient_status),
+        Some(RecipientStatus::Ok { same_account: true })
+    );
+    let linkshell_one = snap.self_chat_sources.as_ref().and_then(|chat| {
+        let slot = chat.linkshells[0].reference.value;
+        (slot.index != 0).then_some((slot.container, slot.index))
+    });
     snap.inventory_main()
         .iter()
         .filter(|it| it.index != 0 && it.item_no != GIL_ITEM_NO && it.item_no != 0)
         .map(|it| {
-            let (name, ex) = dat(it.item_no);
+            let (name, flags, item_type) = dat(it.item_no);
+            let [kind, sub_kind] =
+                crate::hud::item_ui::augment_header(snap, it.container, it.index, it.item_no)
+                    .unwrap_or_default();
+            let grey =
+                send_rule::send_row_grey(send_rule::SendRowFacts {
+                    flags,
+                    aug_ex: AugmentBadges::decode(it.item_no, item_type, kind, sub_kind).added_ex,
+                    same_account,
+                    equipped: snap.equipped_refs.iter().flatten().any(|worn| {
+                        worn.container == it.container && worn.container_index == it.index
+                    }),
+                    linkshell_one: linkshell_one == Some((it.container, it.index)),
+                    lock_flg: it.lock_flg,
+                });
             InvRow {
                 inv_slot: it.index,
                 item_no: it.item_no,
                 quantity: it.quantity,
-                deliverable: !it.locked && deliverable(it.item_no) && !ex,
-                dim: ex,
+                dim: grey,
                 name,
             }
         })
@@ -1172,19 +1188,18 @@ pub(crate) fn rebuild_delivery_inventory(
         return;
     };
     let table = icon_cache.table(&dat_root);
-    let dat = |item_no: u16| -> (String, bool) {
+    let dat = |item_no: u16| -> (String, u16, u8) {
         let s = table
             .as_ref()
             .and_then(|t| crate::hud::item_detail::lookup_static(t, item_no));
-        let ex = s
-            .as_ref()
-            .is_some_and(|s| s.flags & crate::hud::item_detail::flag::EX != 0);
+        let (flags, item_type) = s.as_ref().map_or((0, 0), |s| (s.flags, s.item_type));
         (
             crate::hud::bazaar_view::item_name(item_no, s.map(|s| s.name)),
-            ex,
+            flags,
+            item_type,
         )
     };
-    let rows = build_inventory(snap, ffxi_vocab::item_flags::deliverable, dat);
+    let rows = build_inventory(snap, dat);
     if inv.rows != rows {
         inv.rows = rows;
     }
@@ -2605,7 +2620,6 @@ mod tests {
             inv_slot: 3,
             item_no: 4096,
             quantity: 12,
-            deliverable: true,
             dim: false,
             name: String::new(),
         };
@@ -2617,7 +2631,6 @@ mod tests {
             inv_slot: 4,
             item_no: 5000,
             quantity: 1,
-            deliverable: true,
             dim: false,
             name: String::new(),
         };
@@ -2632,15 +2645,11 @@ mod tests {
             inv_slot: 1,
             item_no: 1,
             quantity: 1,
-            deliverable: false,
             dim: true,
             name: String::new(),
         };
         assert!(begin_item_stage(&ex, Some(0)).is_none());
-        let ok = InvRow {
-            deliverable: true,
-            ..ex
-        };
+        let ok = InvRow { dim: false, ..ex };
         assert!(begin_item_stage(&ok, None).is_none(), "no target slot");
     }
 
@@ -2799,7 +2808,7 @@ mod tests {
     /// bright item is still not deliverable, a server-contract reason apart
     /// from the visual rule.
     #[test]
-    fn rows_dim_by_the_ex_tag_only() {
+    fn rows_grey_by_the_send_rule_and_worn_rows_grey() {
         let mut snap = SceneSnapshot::default();
         snap.containers.push(kuluu_snapshot::ContainerView {
             id: 0,
@@ -2812,6 +2821,7 @@ mod tests {
                     quantity: 1,
                     locked: false,
                     unselectable: false,
+                    lock_flg: 0,
                     charges_remaining: None,
                     next_use_vana_ts: None,
                     use_delay_end_vana_ts: None,
@@ -2825,6 +2835,7 @@ mod tests {
                     quantity: 1,
                     locked: false,
                     unselectable: false,
+                    lock_flg: 0,
                     charges_remaining: None,
                     next_use_vana_ts: None,
                     use_delay_end_vana_ts: None,
@@ -2838,6 +2849,7 @@ mod tests {
                     quantity: 1,
                     locked: true,
                     unselectable: false,
+                    lock_flg: 0,
                     charges_remaining: None,
                     next_use_vana_ts: None,
                     use_delay_end_vana_ts: None,
@@ -2846,16 +2858,25 @@ mod tests {
                 },
             ],
         });
-        // Item 100 is Ex, 200 is Rare only, 300 is bright but worn.
-        let rows = build_inventory(&snap, |_| true, |no| (format!("i{no}"), no == 100));
+        // Item 100 is NoDelivery, 200 is Ex only, 300 is worn.
+        snap.equipped_refs[0] = Some(kuluu_snapshot::EquippedRef {
+            container: 0,
+            container_index: 3,
+        });
+        let rows = build_inventory(&snap, |no| {
+            let flags = match no {
+                100 => 0x2000,
+                200 => 0x4000,
+                _ => 0,
+            };
+            (format!("i{no}"), flags, 0)
+        });
         assert_eq!(
-            rows.iter()
-                .map(|r| (r.dim, r.deliverable))
-                .collect::<Vec<_>>(),
-            vec![(true, false), (false, true), (false, false)]
+            rows.iter().map(|r| r.dim).collect::<Vec<_>>(),
+            vec![true, false, true]
         );
         assert_eq!(inv_row_color(&rows[0], true), theme::FAINT);
         assert_eq!(inv_row_color(&rows[1], false), theme::TEXT);
-        assert_eq!(inv_row_color(&rows[2], false), theme::TEXT);
+        assert_eq!(inv_row_color(&rows[2], false), theme::FAINT);
     }
 }

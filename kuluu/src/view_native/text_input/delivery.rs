@@ -557,7 +557,6 @@ pub(super) fn handle_delivery_key(
                 // still says why.
                 match target {
                     _ if row.dim => {}
-                    _ if !row.deliverable => notice(scene_state, "That item cannot be delivered."),
                     None => notice(scene_state, "The delivery box is full."),
                     Some(slot) if row.quantity <= 1 => {
                         screen.leave_item_list();
@@ -833,6 +832,7 @@ mod plugin_tests {
                     quantity: qty,
                     locked: false,
                     unselectable: false,
+                    lock_flg: 0,
                     charges_remaining: None,
                     next_use_vana_ts: None,
                     use_delay_end_vana_ts: None,
@@ -854,7 +854,6 @@ mod plugin_tests {
             inv_slot: 1,
             item_no: 4096,
             quantity: qty,
-            deliverable: !ex,
             dim: ex,
             name: "Fire Crystal".into(),
         }];
@@ -888,10 +887,6 @@ mod plugin_tests {
             .resource_mut::<kuluu_render::hud::delivery::DeliveryInventory>()
             .rows[0]
             .dim = false;
-        app.world_mut()
-            .resource_mut::<kuluu_render::hud::delivery::DeliveryInventory>()
-            .rows[0]
-            .deliverable = true;
         press(&mut app, Key::Enter);
         assert!(matches!(
             drain(&mut rx).as_slice(),

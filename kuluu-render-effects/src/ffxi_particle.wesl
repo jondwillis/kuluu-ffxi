@@ -320,13 +320,14 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         let multiplier = encode_srgb(source.rgb) + vec3<f32>(alpha);
         return vec4<f32>(pow(multiplier, vec3<f32>(STORED_TO_LINEAR_GAMMA)), 0.0);
     }
-    // The projected element class does not draw the linked mesh. It draws a unit quad into a
+    // The projected element class does not draw the linked mesh. It draws the element into a
     // cleared offscreen target, with the element colour as diffuse and alpha uploaded doubled.
     // One MODULATE2X stage takes the stored texel, and SRCALPHA / ONE stores rgb * a, alpha a * a.
-    // The zone pass adds that texel again with SRCALPHA / ONE, so the frame gains rgb * a^3 in
-    // stored bytes. Kuluu takes the zone-pass gain as 1 (measured about 1.1 to 1.2) and draws the
-    // element's linked mesh in place as the footprint.
-    // docs/waypoint-projected-glow-observations-20261201.json records the measured passes.
+    // The zone pass adds that texel again with SRCALPHA / ONE. Its grey 0x80 vertex colour keeps
+    // the colour, stage 1 multiplies it by twice the element colour, and the opaque vertex alpha
+    // doubles the texel alpha. The frame gains rgb * a * (2 * colour) * min(2 * a * a, 1) in
+    // stored bytes. particle_sim/projected.rs sizes the footprint.
+    // docs/zone-projected-footprint-observations-20261222.json records the measured passes.
     // WESL flattens an `@if` block into this scope, so its names must stay unique here.
     @if(ZONE_PROJECTED)
     {
@@ -335,7 +336,12 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         let rgb = min(STAGE_MODULATE_2X * f.rgb * encode_srgb(projected_texel.rgb), vec3<f32>(1.0));
         let a = min(STAGE_MODULATE_2X * min(STAGE_MODULATE_2X * f.a, 1.0) * projected_texel.a, 1.0);
         let fogged = apply_element_fog(vec4<f32>(srgb_to_linear(rgb), a), in.world_position.xyz, data.params.y);
-        return vec4<f32>(srgb_to_linear(encode_srgb(fogged.rgb) * a * a * a), 0.0);
+        let zone_factor = min(STAGE_MODULATE_2X * f.rgb, vec3<f32>(1.0));
+        let projected_add = encode_srgb(fogged.rgb) * zone_factor * a * min(STAGE_MODULATE_2X * a * a, 1.0);
+        @if(BYTE_SPACE_TARGET)
+        return vec4<f32>(projected_add, a);
+        @if(!BYTE_SPACE_TARGET)
+        return vec4<f32>(srgb_to_linear(projected_add), 0.0);
     }
     let textured = data.params.w == PATH_D3M_TEXTURED || data.params.w == PATH_MMB_TEXTURED;
     // The reference runs the stage math on stored bytes. Alpha-blended textured sheets

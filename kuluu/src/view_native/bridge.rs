@@ -423,6 +423,7 @@ mod tests {
                 mount_id: None,
                 monstrosity: None,
                 job_master_display: None,
+                ballista_info: None,
             },
             Entity {
                 id: 0x1000_0102,
@@ -454,6 +455,7 @@ mod tests {
                 mount_id: None,
                 monstrosity: None,
                 job_master_display: None,
+                ballista_info: None,
             },
         ];
 
@@ -504,6 +506,7 @@ mod tests {
             quantity: 1,
             locked: true,
             unselectable: false,
+            lock_flg: 0,
             price: 0,
             charges_remaining: None,
             next_use_vana_ts: None,
@@ -628,6 +631,7 @@ mod tests {
             mount_id: None,
             monstrosity: None,
             job_master_display: None,
+            ballista_info: None,
         }
     }
 

@@ -118,6 +118,8 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         main_job: s.job_info.map_or(0, |j| j.mjob_no),
         equip_lock_slots: s.job_info.map_or(0, |j| j.equip_lock_slots),
         mastery_rank: s.job_info.map(|j| j.mastery_rank),
+        mentor_rank: s.job_info.map_or(0, |j| j.mentor_rank),
+        can_thumbs_up_mentor: s.job_info.map_or(0, |j| j.can_thumbs_up_mentor),
         skill_base: s.skill_base.clone(),
         currencies_1: s.currencies_1.clone(),
         currencies_2: s.currencies_2.clone(),
@@ -375,6 +377,7 @@ fn project_containers(s: &SessionState) -> Vec<wire::ContainerView> {
                     quantity: slot.quantity,
                     locked: slot.locked,
                     unselectable: slot.unselectable,
+                    lock_flg: slot.lock_flg,
                     charges_remaining: slot.charges_remaining,
                     next_use_vana_ts: slot.next_use_vana_ts,
                     use_delay_end_vana_ts: slot.use_delay_end_vana_ts,
@@ -598,7 +601,19 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         AgentEvent::TellReceived { from, text } => {
             Some(wire::ViewerEvent::TellReceived { from, text })
         }
-        AgentEvent::PartyCallCue { variant } => Some(wire::ViewerEvent::PartyCallCue { variant }),
+        AgentEvent::PartyInvitation {
+            from: Some(_),
+            alliance: false,
+        } => Some(wire::ViewerEvent::PartyInvitationCue),
+        AgentEvent::PartyCallCue {
+            variant,
+            kind,
+            sender,
+        } => Some(wire::ViewerEvent::PartyCallCue {
+            variant,
+            kind,
+            sender,
+        }),
         AgentEvent::Reconnected { downtime_ms } => {
             Some(wire::ViewerEvent::Reconnected { downtime_ms })
         }
@@ -1170,6 +1185,8 @@ pub fn char_flags_to_wire(f: ffxi_proto::decode::CharFlags) -> wire::CharFlags {
         lfg_master: f.lfg_master,
         pet: f.pet,
         allegiance: f.allegiance,
+        ballista_info: f.ballista_info,
+        team_word: f.team_word,
         new_character: f.new_character,
         mentor: f.mentor,
         job_master_display: f.job_master_display,
@@ -1737,6 +1754,7 @@ mod tests {
                 mount_id: None,
                 monstrosity: None,
                 job_master_display: None,
+                ballista_info: None,
             },
             pos_present: true,
         });
@@ -1825,6 +1843,8 @@ mod tests {
             job_levels,
             equip_lock_slots: 0x0020,
             mastery_rank: 0,
+            can_thumbs_up_mentor: 0,
+            mentor_rank: 0,
         });
         let snap = state_to_snapshot(&s);
         assert_eq!(
@@ -1847,6 +1867,7 @@ mod tests {
                     quantity: 3,
                     locked: false,
                     unselectable: false,
+                    lock_flg: 0,
                     price: 0,
                     charges_remaining: None,
                     next_use_vana_ts: None,
@@ -1924,6 +1945,7 @@ mod tests {
                 quantity: 2,
                 locked: false,
                 unselectable: false,
+                lock_flg: 0,
                 price: 0,
                 charges_remaining: None,
                 next_use_vana_ts: None,
@@ -2450,6 +2472,7 @@ mod tests {
             quantity: 1,
             locked: false,
             unselectable: false,
+            lock_flg: 0,
             price: 0,
             charges_remaining: None,
             next_use_vana_ts: None,
@@ -2808,6 +2831,8 @@ mod tests {
                     job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
                     equip_lock_slots: 0,
                     mastery_rank: 0,
+                    can_thumbs_up_mentor: 0,
+                    mentor_rank: 0,
                 }),
                 ability_recasts: vec![(1, 99)],
                 ..Default::default()
@@ -2852,6 +2877,7 @@ mod tests {
             mount_id: None,
             monstrosity: None,
             job_master_display: None,
+            ballista_info: None,
         };
         let mut s = SessionState::default();
         s.apply_event(&AgentEvent::Connected {

@@ -243,6 +243,9 @@ pub struct Entity {
     /// pos-only updates. PC-only; folded into `char_flags` at upsert time.
     #[serde(skip)]
     pub job_master_display: Option<bool>,
+    /// BallistaInfo of the last non-despawn 0x0D, folded into `char_flags` at upsert time.
+    #[serde(skip)]
+    pub ballista_info: Option<u8>,
 }
 
 /// Which retail colour a run of a chat line takes. Retail renders some
@@ -516,6 +519,12 @@ pub struct JobInfoState {
     /// Mastery rank shown on the Profile page; zero when not sent.
     #[serde(default)]
     pub mastery_rank: u8,
+    /// Above 0 when a non-mentor may rate Assist lines; zero when not sent.
+    #[serde(default)]
+    pub can_thumbs_up_mentor: u8,
+    /// The mentor rank behind the Assist rank icon; zero when not sent.
+    #[serde(default)]
+    pub mentor_rank: u8,
 }
 
 impl From<ffxi_proto::decode::JobInfo> for JobInfoState {
@@ -528,6 +537,8 @@ impl From<ffxi_proto::decode::JobInfo> for JobInfoState {
             job_levels: j.job_levels,
             equip_lock_slots: j.equip_lock_slots,
             mastery_rank: j.mastery_rank,
+            can_thumbs_up_mentor: j.can_thumbs_up_mentor,
+            mentor_rank: j.mentor_rank,
         }
     }
 }
@@ -1976,6 +1987,9 @@ pub struct ItemSlot {
     /// [`ffxi_proto::decode::lock_flg::NO_SELECT`].
     #[serde(default)]
     pub unselectable: bool,
+    /// The raw lock flag of s2c 0x01F / 0x020.
+    #[serde(default)]
+    pub lock_flg: u8,
     pub price: u32,
     #[serde(default)]
     pub charges_remaining: Option<u8>,
@@ -2002,6 +2016,8 @@ pub enum InventoryUpdate {
         index: u8,
         quantity: u32,
         locked: bool,
+        #[serde(default)]
+        lock_flg: u8,
     },
 
     /// The extdata layout of a furnishing in this slot; `None` when it is
@@ -2928,6 +2944,9 @@ pub enum AgentEvent {
     /// A party invitation arrived (`Some(inviter)`) or was answered (`None`).
     PartyInvitation {
         from: Option<String>,
+        /// An alliance invitation (s2c 0x0DC kind 5).
+        #[serde(default)]
+        alliance: bool,
     },
 
     Connected {
@@ -3093,6 +3112,12 @@ pub enum AgentEvent {
         /// research/XiPackets/world/server/0x000D).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         allegiance: Option<u8>,
+        /// Self BallistaInfo out of 0x037, the self counterpart of 0x0D's byte.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        ballista_info: Option<u8>,
+        /// The s2c 0x067/0x068 team word of the actor.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        team_word: Option<u32>,
         /// Self New Adventurer marker out of 0x037 `Flags3.NewCharacterFlag`,
         /// the self counterpart of 0x0D's flag.
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -3553,9 +3578,11 @@ pub enum AgentEvent {
     },
 
     /// A received party line's call token; see
-    /// [`kuluu_snapshot::party_call_variant`].
+    /// [`kuluu_snapshot::party_call_token`].
     PartyCallCue {
         variant: u8,
+        kind: kuluu_snapshot::PartyCallKind,
+        sender: String,
     },
 
     Reconnected {
@@ -4074,6 +4101,7 @@ pub enum AgentEvent {
     /// mode 2 or the Gate Breach bit of s2c 0x037.
     SelfConflictUpdated {
         petra_count: Option<i32>,
+        board: Option<kuluu_snapshot::ConflictBoard>,
         gate_breach: Option<bool>,
     },
 }
@@ -5018,6 +5046,12 @@ pub enum AgentCommand {
         op: ffxi_proto::blacklist::BlacklistOp,
         name: String,
         account_id: u32,
+    },
+
+    /// The Assist channel moderation request c2s 0x0B7 about `name`.
+    AssistModeration {
+        action: ffxi_proto::assist_channel::AssistModeration,
+        name: String,
     },
 
     /// A list view that sends no query, such as the Mute List and Recruit

@@ -3936,7 +3936,9 @@ impl KeyFrameTrack {
                     KeyFrameCurve::Eased if f < 0.5 => 2.0 * f * f,
                     KeyFrameCurve::Eased => 1.0 - 2.0 * (1.0 - f) * (1.0 - f),
                 };
-                (1.0 - w) * pv + w * nv
+                // This form keeps a flat segment exact, and an emission rate depends on that:
+                // `trunc(60 / rate)` drops by one for a rate a rounding step above 30.
+                pv + w * (nv - pv)
             }
         }
     }

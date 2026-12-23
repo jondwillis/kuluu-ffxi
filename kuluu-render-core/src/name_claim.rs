@@ -43,9 +43,14 @@ pub const MIN_GM_LEVEL: u8 = 3;
 pub const ALLEGIANCE_COLOR_INDICES: [(u8, usize); 5] =
     [(2, 18), (3, 19), (4, 20), (5, 21), (6, 22)];
 
-// `NameColorSet` gates the whole allegiance block on this range.
-const ALLEGIANCE_COLORED_MIN: u8 = 2;
-const ALLEGIANCE_COLORED_MAX: u8 = 99;
+/// The `ncol` rows of BallistaInfo 1 to 7, which outrank the allegiance rows.
+pub const BALLISTA_INFO_COLOR_INDICES: [usize; 7] = [18, 19, 20, 21, 22, 21, 22];
+
+/// The allegiances the team block claims: 2 to 0x63 except 0x28 to 0x2B
+/// (docs/conflict-nameplate-colour-research-20261202.md F5).
+pub fn in_team_block(allegiance: u8) -> bool {
+    matches!(allegiance, 2..=0x63) && !matches!(allegiance, 0x28..=0x2b)
+}
 
 /// Everything the colour rule needs about the viewer's own situation.
 #[derive(Debug, Clone, Copy)]
@@ -103,15 +108,47 @@ pub fn pc_flags_are_real(kind: EntityKind) -> bool {
     matches!(kind, EntityKind::Pc)
 }
 
-/// The `ncol` row a nation/team allegiance takes, if it takes one.
-pub fn team_color_row(allegiance: u8) -> Option<usize> {
-    if !(ALLEGIANCE_COLORED_MIN..=ALLEGIANCE_COLORED_MAX).contains(&allegiance) {
+/// The `ncol` row the team block writes for a player, if it writes one. BallistaInfo, when
+/// set, picks the row; otherwise the allegiance does. Allegiance 8 and 9 take the PC row, and
+/// 0x20 to 0x27 alternate by parity. A value without a row writes nothing
+/// (docs/conflict-nameplate-colour-research-20261202.md F5).
+pub fn team_color_row(allegiance: u8, ballista_info: u8) -> Option<usize> {
+    if !in_team_block(allegiance) {
         return None;
     }
-    ALLEGIANCE_COLOR_INDICES
-        .iter()
-        .find(|(a, _)| *a == allegiance)
-        .map(|&(_, row)| row)
+    if ballista_info != 0 {
+        return BALLISTA_INFO_COLOR_INDICES
+            .get(usize::from(ballista_info) - 1)
+            .copied();
+    }
+    match allegiance {
+        8 | 9 => Some(ncol::PC),
+        0x20..=0x27 => Some(if allegiance & 1 == 0 { 18 } else { 19 }),
+        _ => ALLEGIANCE_COLOR_INDICES
+            .iter()
+            .find(|(a, _)| *a == allegiance)
+            .map(|&(_, row)| row),
+    }
+}
+
+/// The team block: it colours players only, ahead of the GM, claim and social rows. A member
+/// of the own party, other than the player, takes the party row instead. Opposing 8/9
+/// belligerents are not told apart here.
+pub fn team_color(entity: &Entity, ctx: SelfContext<'_>) -> Option<NameColorChoice> {
+    if !pc_flags_are_real(entity.kind) {
+        return None;
+    }
+    let flags = &entity.char_flags;
+    let row = team_color_row(flags.allegiance, flags.ballista_info)?;
+    let party_mate = ctx.self_id != Some(entity.id)
+        && ctx
+            .member(entity.id)
+            .is_some_and(|m| ctx.own_party_no() == Some(m.party_no));
+    Some(NameColorChoice::Row(if party_mate {
+        ncol::PARTY
+    } else {
+        row
+    }))
 }
 
 /// The defeated state the grey row follows. The player reads its own status byte; anyone else
@@ -131,8 +168,7 @@ fn is_defeated(entity: &Entity, ctx: SelfContext<'_>) -> bool {
 /// claimed-monster block: doors/lifts/models and the dead
 /// (research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp ActorTelemetry::NameColorSet), then the
 /// GM rows, whose `state >= 3` lookup returns ahead of the claim branch. A
-/// team allegiance (2..6) still wins over the GM row, as the paired reference
-/// trials show.
+/// player the team block colours ([`team_color`]) takes no GM row.
 pub fn pre_claim_color(entity: &Entity, ctx: SelfContext<'_>) -> Option<NameColorChoice> {
     use NameColorChoice::Row;
     if entity.is_door()
@@ -149,12 +185,12 @@ pub fn pre_claim_color(entity: &Entity, ctx: SelfContext<'_>) -> Option<NameColo
     }
 
     let flags = &entity.char_flags;
-    // A team allegiance (2..6) wins over the GM colour on the plate: the
-    // reference draws the team colour at every visible GM level
+    // The team colour wins over the GM colour on the plate: the reference draws it at every
+    // visible GM level
     // (docs/xi-trial-allegiance-pond-paired-observations-survey-5ef9-w11-20261203.json).
     if pc_flags_are_real(entity.kind)
         && flags.gm_level >= MIN_GM_LEVEL
-        && team_color_row(flags.allegiance).is_none()
+        && team_color(entity, ctx).is_none()
     {
         if let Some(&row) = GM_COLOR_INDICES.get(usize::from(flags.gm_level)) {
             return Some(Row(row));
@@ -170,8 +206,7 @@ pub fn pre_claim_color(entity: &Entity, ctx: SelfContext<'_>) -> Option<NameColo
 /// party- or alliance-claimed monster
 /// (research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp ActorTelemetry::NameColorSet). Only the
 /// returns that precede that branch gate the music; it is deliberately not
-/// derived from `nameplate_color::name_color_choice`, whose allegiance early return has no
-/// retail counterpart.
+/// derived from `nameplate_color::name_color_choice`.
 pub fn is_party_claimed(entity: &Entity, ctx: SelfContext<'_>) -> bool {
     pre_claim_color(entity, ctx).is_none()
         && matches!(

@@ -440,10 +440,12 @@ impl SessionState {
             }
             AgentEvent::SelfConflictUpdated {
                 petra_count,
+                board,
                 gate_breach,
             } => {
                 let before = self.self_conflict;
                 self.self_conflict.petra_count = petra_count.unwrap_or(before.petra_count);
+                self.self_conflict.board = board.unwrap_or(before.board);
                 self.self_conflict.gate_breach = gate_breach.unwrap_or(before.gate_breach);
                 before != self.self_conflict
             }
@@ -577,6 +579,7 @@ impl SessionState {
                         index,
                         quantity,
                         locked,
+                        lock_flg,
                     } => {
                         if *quantity == 0 {
                             entry.slots.retain(|s| s.index != *index);
@@ -585,6 +588,7 @@ impl SessionState {
                         {
                             existing.quantity = *quantity;
                             existing.locked = *locked;
+                            existing.lock_flg = *lock_flg;
                         }
                     }
                     InventoryUpdate::FurnishingChanged { .. }
