@@ -77,6 +77,7 @@ pub use settings_menu::SettingsMenuPlugin;
 mod automaton_menu;
 mod blue_spells_menu;
 mod equipment_menu;
+pub(super) mod maze_monger;
 pub use equipment_menu::EquipmentMenuPlugin;
 
 mod inventory_menu;

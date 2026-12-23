@@ -95,6 +95,7 @@ pub mod logout_countdown;
 pub mod macro_bar;
 pub mod macro_editor;
 pub mod macro_menu;
+pub mod maze_monger;
 mod menu_list;
 // Depends on `crate::minimap`, which is itself gated off wasm (lib.rs).
 #[cfg(not(target_arch = "wasm32"))]
