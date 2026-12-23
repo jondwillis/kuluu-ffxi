@@ -1,0 +1,23 @@
+{
+ "schema": "weapon effect paired trial",
+ "bead": "kuluu-next-vxne.6.17",
+ "worker": "implement-b978-w36",
+ "date": "2026-12-22",
+ "identity": {
+  "host": "laptop",
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1",
+  "reference_profile": "baseline, --timing",
+  "kuluu_build": "b4096b49e (debug, contains 51a30da7b), baseline menu profile, --timing",
+  "server": "local slot 0 (lazy, synthetic provider: held Synmob; not LSB-produced behaviour)",
+  "zone": "West Ronfaure",
+  "characters": "reference Surveyfour, Kuluu Surveyfoun, both at (-126,-62,273)"
+ },
+ "cases": {
+  "draw_sheathe": "WAR99, Fermion Sword 20694 main. Both: hilt only at first, a soft white bloom grows over the blade when the draw motion ends, then settles into the winged white blade. On sheathe both bloom once and the glow is gone before the blade reaches the back.",
+  "held_loop": "Same blade shape, colour and halo on a dark background (fermion_held_halo_dark).",
+  "sub_hand": "NIN99, Bronze Sword 16535 main, Fermion Sword sub: only the sub-hand blade glows on both (nin_sub_hand_held)."
+ },
+ "limits": "Draw flash peak size was not measured: the reference window capture gave 8 to 20 fps under host load, and the engaged cameras differ in standoff. The comparison of the flash is by eye. Fast Blade ON/OFF/ON was not re-shot.",
+ "frames": "artifacts/implement-b978-w36/weapon (git-ignored)"
+}
