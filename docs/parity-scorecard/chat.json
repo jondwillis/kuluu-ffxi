@@ -1408,6 +1408,14 @@
    "bead": "kuluu-next-1yjl.67",
    "evidence": "artifacts/implement-b978-w38/assist-menu/gates-mentor-off-and-unranked.png; artifacts/implement-b978-w38/assist-menu/kuluu-menu-questions-replies.png",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Compact window: 25 lines one per second, 10 visible lines and per-line lifetime",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.97",
+   "evidence": "docs/compact-chat-window-line-lifetime-20261223.json; artifacts/implement-1462-w79/",
+   "identity": "november"
   }
  ]
 }

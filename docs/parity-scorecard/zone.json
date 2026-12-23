@@ -224,6 +224,16 @@
    "evidence": "Kuluu-only check on 63a2e5f83, local slot 0, baseline: !zone with Commands/Items list/Use submenu open and with Items list open: input_mode world and menu_stack empty within 1.5 s and after arrival. Matches the recorded reference (menu empty by 1.2 s).",
    "identity": "november",
    "reason": "Fixed by WindowLockPlugin (commit 63a2e5f83): general windows close at a zone change and when a spell target prompt loses its target."
+  },
+  {
+   "family": "zone",
+   "scenario": "Event walk of the local player: the server position stays at the start when the event has no 0x20 (26:501, 33:61)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu's server position follows the drawn walk for its first part; the reference's does not.",
+   "bead": "kuluu-next-f6s0.67.5",
+   "evidence": "docs/event-player-walk-collision-20261222.json",
+   "identity": "november"
   }
  ]
 }
