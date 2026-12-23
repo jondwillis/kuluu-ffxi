@@ -572,20 +572,27 @@ fn dialog_text_color(code: u8) -> Option<Color> {
 }
 
 /// The first run of choice `choice` that has a palette colour, as a byte
-/// range of `label` and its colour. `label` is the choice's drawable text:
-/// the run offsets index the choice's text, so a run past the label or off a
-/// character boundary is dropped.
+/// range of the drawable text of `raw` and its colour. The run offsets index
+/// `raw`, and folding a full-width character changes its length, so each
+/// offset is mapped. A run past `raw` or off a character boundary is dropped.
 fn coloured_run(
     dialog: &DialogState,
     choice: usize,
-    label: &str,
+    raw: &str,
 ) -> Option<(std::ops::Range<usize>, Color)> {
     dialog.choice_colors.get(choice)?.iter().find_map(|run| {
-        let range = run.start as usize..run.end as usize;
         let color = dialog_text_color(run.code)?;
-        label.get(range.clone())?;
-        Some((range, color))
+        let start = drawable_offset(raw, run.start as usize)?;
+        let end = drawable_offset(raw, run.end as usize)?;
+        Some((start..end, color))
     })
+}
+
+/// The offset in the drawable text of `raw` of the byte `at` of `raw`.
+fn drawable_offset(raw: &str, at: usize) -> Option<usize> {
+    // The end marker keeps a trailing full-width bracket's blank cell.
+    let prefix = format!("{}.", raw.get(..at)?);
+    Some(kuluu_render_ui::ui_font::drawable_text(&prefix).len() - 1)
 }
 
 /// The byte range in `drawable_text(raw)` of the first element icon in the
@@ -757,7 +764,7 @@ fn update_event_query_window(
                 });
             let (run, color) = match item_run {
                 Some(run) => (Some(run), event_item_help::item_name_color()),
-                None => coloured_run(dialog, choice, &label)
+                None => coloured_run(dialog, choice, raw)
                     .or_else(|| element_run(raw))
                     .map_or((None, theme::TEXT), |(run, color)| (Some(run), color)),
             };
@@ -1137,6 +1144,26 @@ mod tests {
         assert_eq!(coloured_run(&dialog(9), 0, label), None);
         assert_eq!(coloured_run(&dialog(5), 1, label), None);
         assert_eq!(coloured_run(&dialog(5), 0, "short"), None);
+    }
+
+    /// Face type rows pad with an ideographic space, which folds to a
+    /// one-byte space, so the run must move with it.
+    #[test]
+    fn coloured_run_follows_a_folded_full_width_space() {
+        use kuluu_snapshot::ChoiceColorRun;
+        let raw = "Face type 2.\u{3000}Selected";
+        let start = raw.find("Selected").unwrap() as u32;
+        let dialog = DialogState {
+            choice_colors: vec![vec![ChoiceColorRun {
+                start,
+                end: raw.len() as u32,
+                code: 5,
+            }]],
+            ..selection("Face?", &[raw])
+        };
+        let (range, _) = coloured_run(&dialog, 0, raw).expect("marker run");
+        let label = kuluu_render_ui::ui_font::drawable_text(raw);
+        assert_eq!(&label[range], "Selected");
     }
 
     #[test]

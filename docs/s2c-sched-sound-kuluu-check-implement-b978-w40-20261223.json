@@ -1,0 +1,21 @@
+{
+ "actor": "implement-b978-w40",
+ "date": "2026-12-23",
+ "label": "synthetic provider (not LSB-produced behaviour); s2c 0x038 and 0x03A injected with !inject",
+ "identity": "Kuluu build/implement-b978/bin/kuluu-main45 (a2ae88d4a), baseline menu profile, --sound --timing, window hidden, game 30261102_0; local server slot 1; Lobbykone (charid 28, Hume male) as caster and target; Southern San d'Oria 230",
+ "method": "Method of docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json, Kuluu only, compared with its stored reference values. Times are seconds after the !inject send, from audio::sfx 'sfx requested se_id' log lines. particle_census was polled every 0.2 s for 7 s; only generators absent before the inject are listed.",
+ "results": {
+  "type0_fileNum1": {"se5017_to_se3037_gap_s": [1.09, 1.10, 1.10, 1.07], "reference_gap_s": [1.13, 1.13, 1.14, 1.14]},
+  "type1_fileNum1": {"se11009_s": [1.72, 1.65, 1.51, 1.74], "reference_s": "1.4 to 1.7"},
+  "home_point_caster_type0": {"se3037_s": [0.52, 0.45], "reference_s": "0.46 to 0.56"},
+  "0x038_shge": {"se5054_s": [0.68, 0.4, 0.6, 0.7], "runs": "4 of 4"},
+  "0x038_lc00": {"se21005": "not requested, 0 of 4"},
+  "0x038_casm_control": {"se5037_s": [0.41]},
+  "census": {
+   "0x038_sdep": {"ds00_distortion_live_particles": [32, 24]},
+   "0x038_spop": {"ds00_distortion_live_particles": [24, 24]},
+   "0x03A_type0_fileNum99": {"ds00_distortion_live_particles": [1, 1]}
+  }
+ },
+ "extra": "Footstep se101005 is requested after some of these routines while the character stands still; the stored reference half does not record footsteps either way."
+}

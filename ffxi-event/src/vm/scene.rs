@@ -1729,9 +1729,11 @@ impl EventVm {
                 let target = ActorLookup(self.eventgetcode2(1));
                 if target.is_local_player() {
                     let p = self.shared_player_position().unwrap_or_default();
+                    // The reference writes x, then the ground coordinate, then the height:
+                    // the order the 0x37 operands read them back.
                     self.setworkofs(5, p.x, 0);
-                    self.setworkofs(7, p.y, 0);
-                    self.setworkofs(9, p.z, 0);
+                    self.setworkofs(7, p.z, 0);
+                    self.setworkofs(9, p.y, 0);
                 }
                 self.advance(op);
             }

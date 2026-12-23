@@ -658,9 +658,9 @@
    "family": "lobby",
    "scenario": "Ancestry Moogle race rows swap the preview model and show a Previous Race ghost",
    "status": "different",
-   "bead": "kuluu-next-f6s0.32.7.11",
-   "evidence": "docs/ancestry-preview-retrial-survey-8d0c-w112-20261209.json (survey-8d0c-w112 2026-12-09, local ephemeral lock-server slot 0, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu build/survey-8d0c-w105 release sha256 2a878612 (predates 44540c50))",
-   "reason": "Galka swap matched; the ghost lacks the Previous Race nameplate in Kuluu (reference draws it).",
+   "bead": "kuluu-next-f6s0.32.7.14",
+   "evidence": "artifacts/implement-b978-w41/ancestry/; reference frames survey-8d0c-w112 (pin 4cb22de1 baseline, game 30261102_0); Kuluu 7f5c4e952, local slot 2, synthetic provider (not LSB-produced behaviour)",
+   "reason": "Galka swap and the Previous Race label match. The ground shadow under the preview model is much fainter than the reference's black shadow (kuluu-next-f6s0.32.7.14).",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -668,9 +668,9 @@
    "family": "lobby",
    "scenario": "Ancestry Moogle face and hair rows swap the preview head with a Selected marker",
    "status": "matched",
-   "bead": "kuluu-next-f6s0.32.7.10",
-   "evidence": "docs/ancestry-moogle-marker-colour-retrial-survey-131d-w501-20261209.json (survey-131d-w501 2026-12-09, local ephemeral lock-server slot 0, synthetic provider; reference half docs/ancestry-moogle-preview-retrial-survey-131d-w494-20261209.json, pin 4cb22de1 baseline, game 30261102_0; Kuluu main b26993a06 incl. 44540c50a, sha256 b37f65b3)",
-   "reason": "Selected and Changing markers draw magenta (about 255,79,255) in both clients; head swap and Hair A colour matched earlier (kuluu-next-f6s0.32.7.10). Hair list marker not captured separately; same path as the face list.",
+   "bead": "kuluu-next-f6s0.32.7.15",
+   "evidence": "artifacts/implement-b978-w41/ancestry/marker-fixed-face-hair.jpg; reference frames survey-8d0c-w112 (pin 4cb22de1 baseline, game 30261102_0) in artifacts/implement-b978-w41/ancestry/face-f0-f1-ref-vs-kuluu.jpg; Kuluu a5009cd83, local slot 0, synthetic provider (not LSB-produced behaviour)",
+   "reason": "Head swap and magenta Selected marker match on the face and hair lists (colour run now follows the folded full-width space).",
    "identity": "november"
   },
   {
@@ -697,10 +697,10 @@
    "family": "lobby",
    "scenario": "Ancestry Moogle display settings 12241: Previous Race ghost translucent, hidden, overlapped or side by side",
    "status": "different",
-   "bead": "kuluu-next-f6s0.32.7.11",
-   "evidence": "docs/ancestry-preview-retrial-survey-8d0c-w112-20261209.json (survey-8d0c-w112 2026-12-09, local ephemeral lock-server slot 0, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu build/survey-8d0c-w105 release sha256 2a878612 (predates 44540c50))",
+   "bead": "kuluu-next-f6s0.32.7.14",
+   "evidence": "artifacts/implement-b978-w41/ancestry/; reference frames survey-8d0c-w112 (pin 4cb22de1 baseline, game 30261102_0); Kuluu 7f5c4e952, local slot 2, synthetic provider (not LSB-produced behaviour)",
    "identity": "november",
-   "reason": "all modes swap the ghost on both, but the reference draws the Previous Race nameplate and Kuluu does not; Kuluu draws the translucent edit fainter and fades its shadow. Rows g1 to g6 viewed (2 and 4 only by cursor state).",
+   "reason": "All modes, the Previous Race label and the ghost strength match on g1 to g6. Kuluu's ground shadow is much fainter than the reference's opaque black shadow (kuluu-next-f6s0.32.7.14).",
    "reason_class": "needs-fix"
   },
   {
@@ -1012,12 +1012,11 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle face submenu closes the camera in on the head",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.11",
-   "evidence": "docs/ancestry-preview-retrial-survey-8d0c-w112-20261209.json (survey-8d0c-w112 2026-12-09, local ephemeral lock-server slot 0, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu build/survey-8d0c-w105 release sha256 2a878612 (predates 44540c50))",
+   "evidence": "artifacts/implement-b978-w41/ancestry/; reference frames survey-8d0c-w112 (pin 4cb22de1 baseline, game 30261102_0); Kuluu 7f5c4e952, local slot 2, synthetic provider (not LSB-produced behaviour)",
    "identity": "november",
-   "reason": "with Display old to the side active the reference closes in on the head at Face type; Kuluu stays full body. Not isolated from the build date; earlier w494 pair matched under the default display setting.",
-   "reason_class": "needs-fix"
+   "reason": "Display old to the side active: Face type closes in on the head with the same framing as the reference (f0, f1)."
   },
   {
    "family": "lobby",

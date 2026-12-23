@@ -34,7 +34,9 @@ pub enum PadAction {
     HideWindows,
     /// Slot 12: toggle logout window: the "Log out?" question.
     Logout,
-    /// Slot 25: take screenshot. No default button reaches it in the reference.
+    /// Slot 25, function code 12: opens the software keyboard, and takes a
+    /// screenshot while the windows are hidden
+    /// (docs/software-keyboard-research-20261202.md s2).
     Screenshot,
     /// Kuluu extension (no retail slot): open the chat input line. Unbound by
     /// default.
@@ -63,9 +65,7 @@ impl Default for PadBindings {
 impl PadBindings {
     /// The canonical retail layout: `padsin000` Pattern E (the XInput preset
     /// added Nov 10 2015, identical in role to the PS2 defaults), expressed in
-    /// Bevy's Xbox-logical button names. RB stays unbound: the reference's
-    /// Soft Keyboard has no Kuluu owner
-    /// (docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json).
+    /// Bevy's Xbox-logical button names.
     pub fn retail() -> Self {
         let map = BTreeMap::from([
             (PadAction::Confirm, GamepadButton::South),
@@ -79,6 +79,7 @@ impl PadBindings {
             (PadAction::ViewToggle, GamepadButton::RightThumb),
             (PadAction::HideWindows, GamepadButton::Select),
             (PadAction::Logout, GamepadButton::Start),
+            (PadAction::Screenshot, GamepadButton::RightTrigger),
         ]);
         Self {
             map,
@@ -158,7 +159,10 @@ mod tests {
             b.button(PadAction::Autorun),
             Some(GamepadButton::LeftTrigger)
         );
-        assert_eq!(b.button(PadAction::Screenshot), None);
+        assert_eq!(
+            b.button(PadAction::Screenshot),
+            Some(GamepadButton::RightTrigger)
+        );
         assert_eq!(
             b.button(PadAction::CtrlMacroBar),
             Some(GamepadButton::LeftTrigger2)

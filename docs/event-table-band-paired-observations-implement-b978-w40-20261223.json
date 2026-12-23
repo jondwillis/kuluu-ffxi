@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-23",
+  "bead": "kuluu-next-dwfc.5.15",
+  "identities": {"reference": "4cb22de baseline, game 30261102_0", "kuluu": "2cb56a4a1", "server": "local lazy lock server slot 1, zone 50"},
+  "provider": "scripts/synthetic-provider fixture eventnum-0x034-table-band (synthetic provider, not LSB-produced behaviour)",
+  "method": "Inject s2c 0x034 (actor 16982156, EventNum 50) on each client. File opens are read from DAT access times reset before each injection.",
+  "evidence": "artifacts/implement-b978-w40/recheck44/event-table-bands-ref-kuluu.jpg",
+  "cases": [
+    {"event_num2": 0, "table": 1000, "both_open": ["event 57881", "strings 57945"], "both_line": "Naja Salaheem : What're ya doin' standin' arrround here? You're just gettin' in the way. Can't ya see how busy I am?"},
+    {"event_num2": 1000, "table": 2000, "event_id": 10002, "both_open": ["event 67611", "strings 68511"], "both_line": "Emergency maze evacuation procedure initiated."},
+    {"event_num2": 1, "table": 1001, "both_open": ["event 57882", "strings 57946"], "both": "no dialog line; event 57882 holds only END programs, and both clients keep the player in the event", "note": "Table 1001 cannot produce a first line from the installed event DAT."},
+    {"event_num": 256, "event_num2": 256, "table": 256, "event_id": 51, "open": "reference opened 84991 and 85591 on its first table-256 injection; Kuluu opened 84991", "both": "no event and no line"}
+  ],
+  "release": "GM !release (s2c 0x052) left both clients in the table-1001 event; a rezone ended it."
+}

@@ -1231,11 +1231,10 @@
   {
    "family": "content",
    "scenario": "Abyssea: Atma Infusionist interaction range",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.77",
-   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/w5/kuluu/a1.png, artifacts/w5/kuluu/a2.png",
-   "reason": "From the Surveyor spot (about 1 yalm apart in x/y between clients) the reference opened the Infusionist menu. Kuluu printed 'Target out of range.' until walked closer. Question: what are the reference and Kuluu interact distances? Needs a distance sweep on the reference. Decision: needs-fix. A refusal where the reference opens the menu is a behavior difference; the threshold sweep is step 1 of kuluu-next-f6s0.27.77.",
-   "reason_class": "needs-fix",
+   "evidence": "artifacts/implement-b978-w40/recheck43/ (talk-*-ref-b.jsonl, ref-*.jpg, k_*.jpg); paired 2026-12-22: reference pin 4cb22de1 baseline, game 30261102_0, Kuluu 748310ae0, xi-trial, Trialwr/Trialwk",
+   "reason": "Distance sweep at Ambrotien and the Atma Infusionist: both talk at 3D distance up to 6.0 yalms and print 'Target out of range.' beyond it (reference 5.996 talks, 6.019 refused; Kuluu 5.99 talks, 6.02 refused). The reference never walks closer. Surveyor spot (about 3.4 yalms) opens the menu in both.",
    "identity": "november"
   },
   {
@@ -2301,12 +2300,11 @@
   {
    "family": "content",
    "scenario": "Quests > Coalition: Current and Completed Assignments pages (zone 256, empty state) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w66-20261204.json (identity block in file)",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w41/coalition-pages.jpg; docs/lock-bundle-4y3c-paired-observations-w66-20261204.json; Kuluu 9a71b3303, local slot 1 (not LSB-produced server state)",
    "identity": "november",
    "bead": "kuluu-next-zdd.26.3",
-   "reason_class": "needs-fix",
-   "reason": "Reference Quests opens Current and Completed, and Left from the first page wraps to 'Coalition: Current Assignments' (No current quests.) and 'Coalition: Completed Assignments' (No completed quests.). Kuluu Quests row prints 'This command is not available yet.' on highlight and on Enter. Screenshots r_q2, r_q3, k_p2, k_q_enter."
+   "reason": "The region arrows reach 'Coalition: Current Assignments' and 'Coalition: Completed Assignments' with the reference empty lines; a staged assignment lists its title and card."
   },
   {
    "family": "content",

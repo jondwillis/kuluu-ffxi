@@ -83,6 +83,7 @@ pub(super) fn handle_widescan_key(
         return None;
     }
     if let Some(dir) = page_dir(bindings, key) {
+        map_state.list_view.page(dir > 0, rows.len());
         map_state.cursor = page_cursor(
             map_state.cursor,
             rows.len(),

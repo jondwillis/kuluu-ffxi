@@ -3,6 +3,7 @@ use bevy::prelude::*;
 use kuluu_render::camera::{chase_swing_step, CameraView};
 use kuluu_render::components::IsSelf;
 use kuluu_render::dat_mzb::{CameraCollisionSource, DrawDistance, ZoneGeomMode};
+use kuluu_render::mog_house::PlacedFurniture;
 use kuluu_render::scene::BakedActor;
 use kuluu_render::snapshot::SceneState;
 use kuluu_render::{
@@ -17,6 +18,7 @@ use kuluu_render::mouse::{
 
 use kuluu_render::cutscene_camera::{CameraFrame, CutsceneCameraOverride, FreeCameraSeed};
 
+use super::client_options::{ClientOptions, Switch};
 use super::collision_bvh::{CameraDoorBoxes, CollisionBvh, ZoneCollisionBvh};
 use super::locked_camera::{
     follow_share, lock_focal, short_of_wall, LockedCamera, LockedWorld, PLAYER_POINT_SLOT,
@@ -424,12 +426,32 @@ impl CameraGeometry for CollisionBvh {
     }
 }
 
-/// Everything the free and locked camera tests hit: the zone's collision mesh and the closed RID
-/// door boxes ([`CameraDoorBoxes`]).
+/// The placed Mog House furnishings' meshes while the Furniture Camera Collision switch is on,
+/// else nothing. The reference collides every furnishing by its own mesh, whatever its item
+/// (docs/furniture-camera-collision-solidity-observations-20261222.json).
+fn camera_furniture<'a>(
+    on: bool,
+    furniture: &Query<Entity, With<PlacedFurniture>>,
+    children: &Query<&Children>,
+    bvhs: &'a Query<&CollisionBvh>,
+) -> Vec<&'a CollisionBvh> {
+    if !on {
+        return Vec::new();
+    }
+    furniture
+        .iter()
+        .flat_map(|root| std::iter::once(root).chain(children.iter_descendants(root)))
+        .filter_map(|entity| bvhs.get(entity).ok())
+        .collect()
+}
+
+/// Everything the free and locked camera tests hit: the zone's collision mesh, the closed RID
+/// door boxes ([`CameraDoorBoxes`]) and the [`camera_furniture`] meshes.
 #[derive(Clone, Copy)]
 struct CameraWorld<'a> {
     zone: &'a CollisionBvh,
     doors: Option<&'a CollisionBvh>,
+    furniture: &'a [&'a CollisionBvh],
 }
 
 impl CameraGeometry for CameraWorld<'_> {
@@ -438,7 +460,11 @@ impl CameraGeometry for CameraWorld<'_> {
         let door = self
             .doors
             .and_then(|doors| doors.ray_cast(origin, dir, zone.unwrap_or(max_t)));
-        door.or(zone)
+        let nearest = door.or(zone);
+        self.furniture.iter().fold(nearest, |nearest, mesh| {
+            mesh.ray_cast(origin, dir, nearest.unwrap_or(max_t))
+                .or(nearest)
+        })
     }
 }
 
@@ -595,10 +621,14 @@ pub fn resolve_camera(
         Res<kuluu_render::cutscene::CutsceneMode>,
         Option<Res<CutsceneCameraOverride>>,
     ),
-    (zone_bvh, door_boxes, elevators): (
+    (zone_bvh, door_boxes, elevators, options, placed, descendants, meshes): (
         Res<ZoneCollisionBvh>,
         Option<Res<CameraDoorBoxes>>,
         Option<Res<kuluu_render::elevators::ZoneElevators>>,
+        Option<Res<ClientOptions>>,
+        Query<Entity, With<PlacedFurniture>>,
+        Query<&Children>,
+        Query<&CollisionBvh>,
     ),
     self_q: Query<
         (&Transform, Option<&BakedActor>, Option<&Children>),
@@ -663,9 +693,16 @@ pub fn resolve_camera(
     }
 
     // Without zone collision there is no camera terrain at all, door boxes included.
+    let furniture = camera_furniture(
+        options.is_some_and(|o| o.get(Switch::FurnishingCameraCollision)),
+        &placed,
+        &descendants,
+        &meshes,
+    );
     let terrain = zone_bvh.0.as_ref().map(|zone| CameraWorld {
         zone,
         doors: door_boxes.as_deref().and_then(CameraDoorBoxes::bvh),
+        furniture: &furniture,
     });
     let player_pos = self_t.translation;
     let anchor_rise = third_person_anchor_y(baked);
