@@ -1177,6 +1177,10 @@ pub struct ParticleGeneratorDef {
     /// sec3 0x48: a second distance fade, over the same distance as 0x2E.
     pub draw_distance_band: Option<DrawDistanceBand>,
 
+    /// sec3 0x6E: a weighted mesh moves from pose 1 to pose 0 as the band over the 0x2E distance
+    /// rises, and back as it falls (docs/riverne-warp-morph-sky-implement-1462-w86-20261223.json).
+    pub weight_distance_band: Option<DrawDistanceBand>,
+
     // sec2 0x32 HazeOffsetInitializer: two floats, of which xim applies only the second,
     // as particle.hazeOffset.x — a draw-time x translate the haze/distortion shader pass
     // offsets the previous-frame transform by (research/xim ParticleInitializers.kt
@@ -1428,6 +1432,16 @@ pub struct DrawDistanceBand {
 }
 
 impl DrawDistanceBand {
+    /// The four leading floats of a sec3 0x48 or 0x6E payload.
+    fn read(body: &[u8], payload: usize) -> Self {
+        Self {
+            start: f32_le(body, payload),
+            full: f32_le(body, payload + 4),
+            full_end: f32_le(body, payload + 8),
+            end: f32_le(body, payload + 12),
+        }
+    }
+
     pub fn alpha(&self, distance: f32) -> f32 {
         if distance < self.start || distance >= self.end {
             0.0
@@ -1571,6 +1585,8 @@ const SEC3_OPCODE_VELOCITY_DAMPENER: u8 = 0x2C;
 // case 0x2E; research/xim ParticleUpdaters.kt DrawDistanceUpdater.
 pub const SEC3_OPCODE_DRAW_DISTANCE: u8 = 0x2E;
 pub const SEC3_OPCODE_DRAW_DISTANCE_BAND: u8 = 0x48;
+/// The four distances of 0x48, driving the first two weighted-mesh pose weights instead of alpha.
+pub const SEC3_OPCODE_WEIGHT_DISTANCE_BAND: u8 = 0x6E;
 const SEC3_OPCODE_VELOCITY_ROTATION_UPDATER: u8 = 0x2F;
 const SEC3_OPCODE_WEATHER_WEIGHT: u8 = 0x50;
 const SEC3_OPCODE_CHILD_GENERATOR: u8 = 0x33;
@@ -1739,6 +1755,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) draw_distance_near: Option<f32>,
     pub(crate) draw_distance_far: Option<f32>,
     pub(crate) draw_distance_band: Option<DrawDistanceBand>,
+    pub(crate) weight_distance_band: Option<DrawDistanceBand>,
     pub(crate) haze_offset: Option<f32>,
     pub(crate) ring: Option<RingSetup>,
     pub(crate) environment_lit: bool,
@@ -1974,6 +1991,7 @@ impl ParticleGeneratorDef {
             draw_distance_near: s.draw_distance_near,
             draw_distance_far: s.draw_distance_far,
             draw_distance_band: s.draw_distance_band,
+            weight_distance_band: s.weight_distance_band,
             haze_offset: s.haze_offset,
             ring: s.ring,
             environment_lit: s.environment_lit,
@@ -2852,6 +2870,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut draw_distance_near = None;
     let mut draw_distance_far = None;
     let mut draw_distance_band = None;
+    let mut weight_distance_band = None;
     let mut velocity_dampener = None;
     let mut velocity_rotator = None;
     let mut dampening_factor_applier = false;
@@ -2967,12 +2986,10 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 // Four distances and a flag word. The flag was 0 in every block observed, so
                 // its meaning is unknown and it is not read.
                 SEC3_OPCODE_DRAW_DISTANCE_BAND if payload + 16 <= body.len() => {
-                    draw_distance_band = Some(DrawDistanceBand {
-                        start: f32_le(body, payload),
-                        full: f32_le(body, payload + 4),
-                        full_end: f32_le(body, payload + 8),
-                        end: f32_le(body, payload + 12),
-                    });
+                    draw_distance_band = Some(DrawDistanceBand::read(body, payload));
+                }
+                SEC3_OPCODE_WEIGHT_DISTANCE_BAND if payload + 16 <= body.len() => {
+                    weight_distance_band = Some(DrawDistanceBand::read(body, payload));
                 }
                 // research/xim ParticleUpdaters.kt ColorTransformModifier: the per-frame
                 // rate on the SEC2_OPCODE_COLOR_TRANSFORM_SETUP transform (particle_sim.rs).
@@ -3418,6 +3435,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             draw_distance_near,
             draw_distance_far,
             draw_distance_band,
+            weight_distance_band,
             haze_offset,
             ring,
             environment_lit,
@@ -5416,6 +5434,31 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(plain.draw_distance_band, None);
+        assert_eq!(plain.weight_distance_band, None);
+    }
+
+    #[test]
+    fn weight_distance_band_reads_four_distances_and_leaves_alpha_alone() {
+        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let mut body = build(&setup, 1, 1);
+        body.extend_from_slice(&SEC2_TERMINATOR);
+        let sec3_body_index = body.len();
+        body[0x78..0x7C].copy_from_slice(&((sec3_body_index + 0x10) as u32).to_le_bytes());
+        let mut payload = [0u8; 20];
+        let distances = [11.0f32, 13.0, 60.0, 70.0];
+        payload[..16].copy_from_slice(distances.map(f32::to_le_bytes).as_flattened());
+        body.extend_from_slice(&op(SEC3_OPCODE_WEIGHT_DISTANCE_BAND, 6, &payload));
+        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+        assert_eq!(
+            def.weight_distance_band,
+            Some(DrawDistanceBand {
+                start: 11.0,
+                full: 13.0,
+                full_end: 60.0,
+                end: 70.0,
+            })
+        );
+        assert_eq!(def.draw_distance_band, None);
     }
 
     #[test]
