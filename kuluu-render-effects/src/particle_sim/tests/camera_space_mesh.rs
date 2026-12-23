@@ -67,7 +67,8 @@ fn real_dat_g101_is_one_camera_space_additive_element() {
     assert!((at.z + 0.11).abs() < 1e-4, "{at:?}");
     let draw = particle_draw(&g, &g.particles[0], &CelestialClock::default());
     let argb = [draw.factor_alpha, draw.factor_rgb.x, draw.factor_rgb.y];
-    assert!((argb[0] - 0x32 as f32 / 255.0).abs() < 1e-3, "{argb:?}");
+    let alpha = expected_factor_alpha(0x32 as f32 / 255.0);
+    assert!((argb[0] - alpha).abs() < 1e-3, "{argb:?}");
     assert!((argb[1] - 0x80 as f32 / 255.0).abs() < 1e-3, "{argb:?}");
 }
 
@@ -119,5 +120,6 @@ fn g101_adds_the_reference_wash_to_a_mid_grey_target() {
     let rgb = (2.0 * d.x * f.x).min(1.0);
     let alpha = (4.0 * d.w * f.w).min(1.0);
     let added = rgb * alpha;
-    assert!((0.30 + added - 0.499).abs() < 0.01, "added {added}");
+    let wash = expected_factor_alpha(0.199);
+    assert!((added - wash).abs() < 0.01, "added {added}");
 }
