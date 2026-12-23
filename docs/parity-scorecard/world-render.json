@@ -640,10 +640,9 @@
   {
    "family": "world-render",
    "scenario": "Lift deck carries a rider standing on it (Palborough lift)",
-   "status": "different",
-   "evidence": "artifacts/survey-c8a2/wo/ref/lift-pull2.txt, lift-pull5.txt; kuluu/liftk-sheet.png, lift-after-k.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --graphics-profile saved; 2026-12-01 survey-c8a2-wo; docs/world-zones-paired-observations-20261201.json key wo_survey)",
-   "reason": "The reference rider stays on the deck through the 33.1-yalm travel. A Kuluu character placed on the deck falls through at the upper height, or is left in the pit when the deck rises from the lower height. Placement was by !pos; walk-on boarding is untested. EN-C1 notes the walk-on row matches in the same capture window, so deck height (f6s0.31.3) is the likelier cause than rider capture.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w39/lift/rides.txt, ride_up.png, ride_down.png; docs/lift-observations.md Rider rate",
+   "reason": "Kuluu keeps a walked-on or placed rider on the drawn deck up and down: 33.15 yalms between heights 1.03 and -32.12, about 4.1 yalm/s after about 7 s wait. Reference: about 6.5 s wait, 4.1 to 4.7 yalm/s (7.1 s up, 8.1 s down).",
    "identity": "november",
    "bead": "kuluu-next-7ox.3"
   },
