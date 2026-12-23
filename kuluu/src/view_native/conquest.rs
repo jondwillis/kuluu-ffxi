@@ -426,6 +426,7 @@ mod tests {
         assert!(rx.try_recv().is_err());
 
         world.resource_mut::<SceneState>().snapshot.conquest_world = Some(ConquestWorld {
+            besieged: None,
             ranks: [1, 1, 1],
             controls: [ConquestControl::Neutral; 19],
             influence: [0; 19],

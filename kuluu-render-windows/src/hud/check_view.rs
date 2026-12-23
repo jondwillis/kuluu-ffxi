@@ -101,6 +101,11 @@ const UNKNOWN_NAME: &str = "???";
 const GRID_COL_PX: f32 = 176.0;
 /// The focused item card under the window, as wide as the reference frame.
 const CARD_PX: f32 = 360.0;
+/// The Ballista team words that show chevrons, for the checked player and for
+/// the local one (observation: bead kuluu-next-f6s0.27.2.6).
+const BALLISTA_TEAMS: std::ops::RangeInclusive<u16> = 2..=6;
+/// Side of the generated chevron and star marks, in texels.
+const MARK_TEXELS: u32 = 16;
 /// The empty slot box in the item card (reference Check item-card frame).
 const DETAIL_ICON_PX: f32 = 24.0;
 /// The bazaar message bar over the chat log (reference manual Check frame).
@@ -110,6 +115,7 @@ const MESSAGE_BAR_MIN_HEIGHT_PX: f32 = 52.0;
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum CheckRole {
     Linkshell,
+    Chevrons,
     Message,
     CellLabel(EquipmentIndex),
     DetailName,
@@ -128,7 +134,87 @@ pub(crate) struct CheckText(CheckRole);
 enum IconSlot {
     Cell(EquipmentIndex),
     Linkshell,
+    /// The generated marks of the Ballista chevron row.
+    Chevron,
+    ChevronMark,
     Detail,
+}
+
+/// Which of the owned Ballista marks a texture draws.
+#[derive(Clone, Copy)]
+enum Mark {
+    Chevron,
+    Star,
+}
+
+impl Mark {
+    /// Whether the texel at `(x, y)` of a [`MARK_TEXELS`] square is painted.
+    fn covers(self, x: f32, y: f32) -> bool {
+        let side = MARK_TEXELS as f32;
+        let (dx, dy) = (x + 0.5 - side / 2.0, y + 0.5 - side / 2.0);
+        match self {
+            // Two stacked upward chevrons.
+            Mark::Chevron => [-4.0, 2.0].into_iter().any(|lift| {
+                let edge = dy - lift - (dx.abs() * 0.75 - 2.0);
+                dx.abs() <= side * 0.42 && (0.0..3.0).contains(&edge)
+            }),
+            // A five-point star as a polar radius between the two point rings.
+            Mark::Star => {
+                const POINTS: f32 = 5.0;
+                let sector = std::f32::consts::TAU / POINTS;
+                let angle = dx.atan2(-dy).rem_euclid(sector);
+                let off = (angle - sector / 2.0).abs() / (sector / 2.0);
+                let radius = side * (0.22 + 0.26 * off);
+                dx.hypot(dy) <= radius
+            }
+        }
+    }
+
+    fn image(self) -> Image {
+        let data = (0..MARK_TEXELS)
+            .flat_map(|y| (0..MARK_TEXELS).map(move |x| (x, y)))
+            .flat_map(|(x, y)| {
+                let alpha = if self.covers(x as f32, y as f32) {
+                    u8::MAX
+                } else {
+                    0
+                };
+                [u8::MAX, u8::MAX, u8::MAX, alpha]
+            })
+            .collect();
+        Image::new(
+            bevy::render::render_resource::Extent3d {
+                width: MARK_TEXELS,
+                height: MARK_TEXELS,
+                depth_or_array_layers: 1,
+            },
+            bevy::render::render_resource::TextureDimension::D2,
+            data,
+            bevy::render::render_resource::TextureFormat::Rgba8UnormSrgb,
+            bevy::asset::RenderAssetUsages::default(),
+        )
+    }
+}
+
+/// The checked player's chevron block when the window shows it: the window is
+/// open on that player and both players are on a Ballista team. The row takes
+/// the linkshell line's place.
+fn chevron_row(
+    target: &CheckTarget,
+    check: Option<&kuluu_snapshot::CheckResult>,
+    own_team: Option<u8>,
+) -> Option<kuluu_snapshot::CheckBallista> {
+    let target_id = target.target_id.filter(|_| target.open)?;
+    let ballista = check.filter(|c| c.target_id == target_id)?.ballista?;
+    let own = u16::from(own_team?);
+    (BALLISTA_TEAMS.contains(&ballista.team) && BALLISTA_TEAMS.contains(&own)).then_some(ballista)
+}
+
+fn own_team(snap: &kuluu_snapshot::SceneSnapshot) -> Option<u8> {
+    snap.entities
+        .iter()
+        .find(|e| Some(e.id) == snap.self_char_id)
+        .map(|e| e.char_flags.allegiance)
 }
 
 #[derive(Component, Clone, Copy)]
@@ -260,6 +346,9 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
                         ImageNode::new(placeholder.clone()),
                     ));
                     spawn_text(row, CheckRole::Linkshell, 13.0, theme::TEXT);
+                    spawn_mark(row, IconSlot::Chevron, images.add(Mark::Chevron.image()));
+                    spawn_text(row, CheckRole::Chevrons, 13.0, theme::TEXT);
+                    spawn_mark(row, IconSlot::ChevronMark, images.add(Mark::Star.image()));
                 });
             });
 
@@ -326,6 +415,19 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
         });
 }
 
+fn spawn_mark(p: &mut ChildSpawnerCommands, slot: IconSlot, image: Handle<Image>) {
+    p.spawn((
+        CheckIcon(slot),
+        Node {
+            width: SHELL_ICON_SIZE.val(),
+            height: SHELL_ICON_SIZE.val(),
+            display: Display::None,
+            ..default()
+        },
+        ImageNode::new(image).with_color(theme::TITLE),
+    ));
+}
+
 fn spawn_text(p: &mut ChildSpawnerCommands, role: CheckRole, size: f32, color: Color) {
     style::spawn_text(p, CheckText(role), size, color).insert((
         Node {
@@ -339,6 +441,7 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: CheckRole, size: f32, color: C
 /// Everything the window renders, resolved once per update from the snapshot.
 struct CheckModel<'a> {
     check: Option<&'a kuluu_snapshot::CheckResult>,
+    chevrons: Option<kuluu_snapshot::CheckBallista>,
     message: Option<&'a str>,
     wares_enabled: bool,
 }
@@ -364,7 +467,8 @@ pub fn wares_enabled(snap: &kuluu_snapshot::SceneSnapshot, target_id: u32) -> bo
         .any(|e| e.id == target_id && e.char_flags.bazaar)
 }
 
-fn model<'a>(snap: &'a kuluu_snapshot::SceneSnapshot, target_id: u32) -> CheckModel<'a> {
+fn model<'a>(target: &CheckTarget, snap: &'a kuluu_snapshot::SceneSnapshot) -> CheckModel<'a> {
+    let target_id = target.target_id.unwrap_or_default();
     let name = target_name(snap, target_id);
     // 0x0CA carries only the target's name, so it is only theirs if it matches.
     let message = snap
@@ -375,6 +479,7 @@ fn model<'a>(snap: &'a kuluu_snapshot::SceneSnapshot, target_id: u32) -> CheckMo
         .filter(|m| !m.is_empty());
     CheckModel {
         check: snap.check.as_ref().filter(|c| c.target_id == target_id),
+        chevrons: chevron_row(target, snap.check.as_ref(), own_team(snap)),
         message,
         wares_enabled: wares_enabled(snap, target_id),
     }
@@ -444,7 +549,7 @@ pub(crate) fn update_check_view(
     };
     // The reference replaces the Check window with the wares list while the
     // bazaar is browsed (reference wares frame).
-    let Some(target_id) = target
+    let Some(_) = target
         .target_id
         .filter(|_| target.open && !matches!(*mode, InputMode::Bazaar))
     else {
@@ -479,7 +584,7 @@ pub(crate) fn update_check_view(
     }
 
     let snap = &state.snapshot;
-    let m = model(snap, target_id);
+    let m = model(&target, snap);
     let focused_slot = EquipmentIndex::from_index(target.slot).unwrap_or(EquipmentIndex::Main);
     let equipped = |slot: EquipmentIndex| -> Option<u16> {
         m.check
@@ -551,16 +656,29 @@ pub(crate) fn update_check_view(
             }
             continue;
         }
+        if let IconSlot::Chevron | IconSlot::ChevronMark = icon.0 {
+            let shown = m
+                .chevrons
+                .is_some_and(|c| matches!(icon.0, IconSlot::Chevron) || c.second_mark);
+            let want = show(shown);
+            if node.display != want {
+                node.display = want;
+            }
+            continue;
+        }
         let item = match icon.0 {
             IconSlot::Cell(slot) => equipped(slot),
-            IconSlot::Linkshell => m.check.filter(|c| !c.linkshell.is_empty()).and_then(|c| {
-                let icon = c.linkshell_icon?;
-                // The item sprite modulates the texture twice. Its neutral alpha is 0x80.
-                let [r, g, b] = icon.rgb.map(|channel| f32::from(channel) * (2.0 / 255.0));
-                image.color = Srgba::rgb(r, g, b).into();
-                Some(icon.item_id)
-            }),
-            IconSlot::Detail => unreachable!(),
+            IconSlot::Linkshell => m
+                .check
+                .filter(|c| m.chevrons.is_none() && !c.linkshell.is_empty())
+                .and_then(|c| {
+                    let icon = c.linkshell_icon?;
+                    // The item sprite modulates the texture twice. Its neutral alpha is 0x80.
+                    let [r, g, b] = icon.rgb.map(|channel| f32::from(channel) * (2.0 / 255.0));
+                    image.color = Srgba::rgb(r, g, b).into();
+                    Some(icon.item_id)
+                }),
+            IconSlot::Chevron | IconSlot::ChevronMark | IconSlot::Detail => unreachable!(),
         };
         match item.and_then(|n| icon_cache.ensure(n, &dat_root, &mut images)) {
             Some(h) => {
@@ -623,8 +741,12 @@ fn role_value(
 ) -> (String, Color, bool) {
     match role {
         CheckRole::Linkshell => match m.check.map(|c| c.linkshell.as_str()).unwrap_or("") {
-            "" => (String::new(), theme::TEXT, false),
+            ls if ls.is_empty() || m.chevrons.is_some() => (String::new(), theme::TEXT, false),
             ls => (ls.to_owned(), theme::TEXT, true),
+        },
+        CheckRole::Chevrons => match m.chevrons {
+            Some(c) => (format!("x {}", c.chevrons), theme::TEXT, true),
+            None => (String::new(), theme::TEXT, false),
         },
         CheckRole::Message => match m.message {
             Some(msg) => (msg.to_string(), theme::MUTED, true),
@@ -774,6 +896,7 @@ mod tests {
             linkshell: String::new(),
             linkshell_icon: None,
             equipped_augment_headers: [[0, 0]; 16],
+            ballista: None,
         };
         assert_eq!(job_ribbon(Some(&c)), "Lv.75 Black Mage / Lv.37 White Mage");
         c.sub_job = 0;
@@ -790,6 +913,58 @@ mod tests {
         assert!(!t.on_wares);
     }
 
+    fn ballista_check(team: u16) -> kuluu_snapshot::CheckResult {
+        kuluu_snapshot::CheckResult {
+            target_id: 1,
+            equipped: [None; 16],
+            equipped_augment_headers: [[0, 0]; 16],
+            main_job: 1,
+            sub_job: 0,
+            main_job_lv: 75,
+            sub_job_lv: 0,
+            master_lv: 0,
+            linkshell: "Kuluu".into(),
+            linkshell_icon: None,
+            ballista: Some(kuluu_snapshot::CheckBallista {
+                chevrons: 12,
+                second_mark: true,
+                team,
+            }),
+        }
+    }
+
+    #[test]
+    fn chevron_row_replaces_the_linkshell_line_for_two_team_members() {
+        let t = target();
+        let check = ballista_check(2);
+        let m = CheckModel {
+            check: Some(&check),
+            chevrons: chevron_row(&t, Some(&check), Some(2)),
+            message: None,
+            wares_enabled: false,
+        };
+        assert_eq!(m.chevrons.map(|c| c.chevrons), Some(12));
+        let row = |role| role_value(role, &m, EquipmentIndex::Main, false, "", &[]);
+        assert_eq!(row(CheckRole::Chevrons), ("x 12".into(), theme::TEXT, true));
+        assert!(!row(CheckRole::Linkshell).2);
+        for (own, team) in [(Some(1), 2), (Some(2), 0), (Some(2), 7), (None, 2)] {
+            assert_eq!(
+                chevron_row(&t, Some(&ballista_check(team)), own),
+                None,
+                "own {own:?} team {team}"
+            );
+        }
+    }
+
+    #[test]
+    fn closing_the_window_drops_the_chevron_row() {
+        let mut t = target();
+        let check = ballista_check(2);
+        assert!(chevron_row(&t, Some(&check), Some(2)).is_some());
+        t.close();
+        assert_eq!(chevron_row(&t, Some(&check), Some(2)), None);
+    }
+
     #[test]
     fn anonymous_targets_render_the_unknown_job_ribbon() {
         let anon = kuluu_snapshot::CheckResult {
@@ -803,6 +978,7 @@ mod tests {
             linkshell: String::new(),
             linkshell_icon: None,
             equipped_augment_headers: [[0, 0]; 16],
+            ballista: None,
         };
         assert_eq!(job_ribbon(Some(&anon)), UNKNOWN_JOB_RIBBON);
         assert_eq!(job_ribbon(None), UNKNOWN_JOB_RIBBON);
