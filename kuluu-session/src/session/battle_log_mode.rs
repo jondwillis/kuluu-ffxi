@@ -122,6 +122,8 @@ const MSG_MAGIC_RECOVERS_HP: u16 = 7;
 const MSG_CRITICAL_HIT: u16 = 67;
 /// "<player> gains N experience points."
 const MSG_EXP_GAINED: u16 = 8;
+/// "EXP chain #n!" and the experience line, two rows of one entry.
+pub(super) const MSG_EXP_CHAIN: u16 = 253;
 /// "<player> attains level N!"
 const MSG_LEVEL_UP: u16 = 9;
 /// "<player> falls to level N.", which the reference logged as mode 133 for the
@@ -249,6 +251,9 @@ const ROE_START_MODE: u8 = 121;
 /// Forward trial logged them as mode 127 (kuluu-next-0x8c.5).
 const ROE_LINE_MODE: u8 = 127;
 const MSG_ROE_TIMED: u16 = 705;
+/// "<player> gains N moogle segments." (messageBasic 824). The reference logs it on mode 127
+/// (docs/lock-bundle-mixed2-paired-observations-20261203-w52.json).
+const MSG_MOG_SEGMENTS: u16 = 824;
 const MSG_ROE_LINES: [u16; 14] = [
     690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 706, 707, 709, 710,
 ];
@@ -259,7 +264,12 @@ const BATTLE_MESSAGE_CASTER_OFFSET: usize = 0;
 const BATTLE_MESSAGE_TARGET_OFFSET: usize = 4;
 
 /// Messages that report a kill's reward after its "defeats" line.
-const KILL_REWARD_MESSAGES: [u16; 3] = [MSG_EXP_GAINED, MSG_LIMIT_POINTS, MSG_OBTAINS_GIL];
+const KILL_REWARD_MESSAGES: [u16; 4] = [
+    MSG_EXP_GAINED,
+    MSG_EXP_CHAIN,
+    MSG_LIMIT_POINTS,
+    MSG_OBTAINS_GIL,
+];
 /// Targets [`DefeatTags`] remembers before it forgets them all. A target that dies is
 /// forgotten at once, so only targets hit and never killed fill it.
 const REMEMBERED_TARGETS: usize = 512;
@@ -306,7 +316,8 @@ impl DefeatTags {
 
 /// The order in which one datagram's sub-packets reach the log: arrival order, with defeat
 /// messages ahead of the killing action, and zone-text (0x02A family) and 0x02D battle
-/// messages last.
+/// messages after the chat lines. A later packet that [`super::zone_lines_print_before`]
+/// names ends the wait, so the held lines print before it.
 ///
 /// A GM `!addkeyitem` answers 0x02A "Obtained key item" then 0x017 chat, and the reference
 /// logs the GM text first. `!givexp` answers 0x02D before the 0x017 reply, and the
@@ -315,9 +326,20 @@ impl DefeatTags {
 pub(super) fn log_order<'a>(
     subs: Vec<ffxi_proto::framing::SubPacket<'a>>,
 ) -> Vec<ffxi_proto::framing::SubPacket<'a>> {
-    let mut subs = defeat_messages_first(subs);
-    subs.sort_by_key(waits_for_log_tail);
-    subs
+    let mut ordered = Vec::with_capacity(subs.len());
+    let mut held = Vec::new();
+    for sub in defeat_messages_first(subs) {
+        if waits_for_log_tail(&sub) {
+            held.push(sub);
+            continue;
+        }
+        if super::zone_lines_print_before(sub.opcode) {
+            ordered.append(&mut held);
+        }
+        ordered.push(sub);
+    }
+    ordered.append(&mut held);
+    ordered
 }
 
 /// A defeat message keeps its place, because [`defeat_messages_first`] has moved it.
@@ -375,6 +397,10 @@ fn defeat_messages_first<'a>(
     subs
 }
 
+/// The reference logged the player's chain entry as mode 121 and the player's
+/// parry as mode 29 (docs/combat-world-nov-retrial-survey-131d-w444-20261208.json).
+const EXP_CHAIN_MODE: u8 = 121;
+const PARRY_ON_SELF_MODE: u8 = 29;
 /// The mode of `/check` and `/checkparam` result lines, observed in the
 /// reference log whoever the target is.
 const CHECK_LOG_MODE: u8 = 191;
@@ -715,7 +741,7 @@ pub(super) fn battle_log_mode(
     if message_num == MSG_LEVEL_UP {
         return Some(121);
     }
-    if MSG_ROE_LINES.contains(&message_num) {
+    if MSG_ROE_LINES.contains(&message_num) || message_num == MSG_MOG_SEGMENTS {
         return Some(ROE_LINE_MODE);
     }
     match message_num {
@@ -779,9 +805,15 @@ pub(super) fn battle_log_mode(
     if caster == self_id || on_self {
         match message_num {
             MSG_EXP_GAINED => return Some(131),
+            MSG_EXP_CHAIN => return Some(EXP_CHAIN_MODE),
             MSG_SKILL_RISES | MSG_SKILL_REACHES_LEVEL => return Some(129),
             _ => {}
         }
+    }
+    // The player parrying reads as a miss against the player
+    // (docs/combat-world-nov-retrial-survey-131d-w444-20261208.json).
+    if message_num == MSG_PARRIES && on_self {
+        return Some(PARRY_ON_SELF_MODE);
     }
     if message_num == MSG_DEFEATS && caster == self_id && !on_self {
         return Some(36);
@@ -941,7 +973,12 @@ pub(super) fn join_own_damage_entry(lines: &mut Vec<ChatLine>, message_num: u16)
         && JOINED_MODES
             .into_iter()
             .any(|mode| lines.iter().all(|line| line.channel == recovery(mode)));
+    let chain = message_num == MSG_EXP_CHAIN
+        && lines
+            .iter()
+            .all(|line| line.channel == recovery(EXP_CHAIN_MODE));
     let joins = other_entry
+        || lines.len() > 1 && chain
         || lines.len() > 1
             && (matches!(message_num, MSG_SPELL_DAMAGE | MSG_SKILL_DAMAGE)
                 && lines.iter().all(|line| line.channel == own_hit)
@@ -949,10 +986,18 @@ pub(super) fn join_own_damage_entry(lines: &mut Vec<ChatLine>, message_num: u16)
                     && [31, OTHER_RECOVER_MODE, OWN_RECOVER_OTHER_MODE]
                         .into_iter()
                         .any(|mode| lines.iter().all(|line| line.channel == recovery(mode))));
-    if !joins {
+    if joins {
+        join_rows(lines);
+    }
+}
+
+/// Makes one log entry of several rows, split by line breaks. It takes the
+/// channel and tags of the first row.
+pub(super) fn join_rows(lines: &mut Vec<ChatLine>) {
+    use crate::state::{ChatSpan, ChatSpanKind};
+    if lines.len() < 2 {
         return;
     }
-    use crate::state::{ChatSpan, ChatSpanKind};
     let rows = std::mem::take(lines);
     let spanned = rows.iter().any(|row| !row.spans.is_empty());
     let text_span = |text: &str| ChatSpan {
@@ -987,6 +1032,30 @@ mod tests {
     const ME: u32 = 7;
     const MOB: u32 = 0x0100_4001;
     const ALLY: u32 = 9;
+
+    #[test]
+    fn an_exp_chain_is_one_entry_and_the_players_parry_logs_as_a_miss_on_them() {
+        let party = PartyRoster::default();
+        assert_eq!(
+            battle_log_mode(MSG_PARRIES, MOB, ME, ME, &party, None),
+            Some(29)
+        );
+        let mut lines: Vec<ChatLine> = ["EXP chain #1!", "Me gains 240 experience points."]
+            .map(|text| ChatLine::plain(ChatChannel::Battle, "Me", text))
+            .into();
+        classify(&mut lines, MSG_EXP_CHAIN, ME, ME, ME, &party, None);
+        join_own_damage_entry(&mut lines, MSG_EXP_CHAIN);
+        let [entry] = lines.as_slice() else {
+            panic!("one entry: {lines:?}");
+        };
+        assert_eq!(entry.text, "EXP chain #1!\nMe gains 240 experience points.");
+        assert_eq!(
+            entry.channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(121)
+            }
+        );
+    }
 
     #[test]
     fn a_kill_and_its_rewards_take_the_killing_result() {
@@ -1073,6 +1142,15 @@ mod tests {
         assert_eq!(
             battle_log_mode(MSG_ROE_TIMED, 0, 0, ME, &party, None),
             Some(121)
+        );
+    }
+
+    #[test]
+    fn moogle_segments_log_on_mode_127() {
+        let party = PartyRoster::default();
+        assert_eq!(
+            battle_log_mode(MSG_MOG_SEGMENTS, ME, ME, ME, &party, None),
+            Some(127)
         );
     }
 
@@ -1208,7 +1286,8 @@ mod tests {
         );
     }
 
-    /// Two GM replies in one datagram, each with its message ahead of its 0x017 text.
+    /// Two GM replies in one datagram, each with its message ahead of its 0x017 text. The
+    /// 0x029 between them prints after the lines that were already waiting.
     #[test]
     fn interleaved_messages_print_after_the_chat_lines_in_arrival_order() {
         use ffxi_proto::map::s2c;
@@ -1230,7 +1309,7 @@ mod tests {
         })
         .collect();
         let order: Vec<u16> = log_order(subs).iter().map(|sub| sub.sequence).collect();
-        assert_eq!(order, [1, 3, 5, 0, 2, 4]);
+        assert_eq!(order, [1, 0, 2, 3, 5, 4]);
     }
 
     #[test]
@@ -1520,7 +1599,7 @@ mod tests {
                 [Some(114), Some(114), Some(114)],
                 [Some(104), Some(109), Some(114)],
             ),
-            (70, [None, None, None], [None, None, Some(41)]),
+            (70, [None, None, None], [Some(29), None, Some(41)]),
         ];
         for (message, hitting, hit) in cases {
             for (index, who) in [ME, ALLY, STRANGER].into_iter().enumerate() {

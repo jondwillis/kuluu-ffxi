@@ -502,6 +502,7 @@ fn confirm_inventory_row(stack: &mut MenuStack, t: &mut InventoryTargets) -> Opt
     dispatch_dynamic_menu_action(
         action,
         t.target_id,
+        kuluu_snapshot::Vec3::default(),
         &entities,
         t.cmd_tx,
         t.scene_state,

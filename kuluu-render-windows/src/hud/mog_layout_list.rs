@@ -185,7 +185,7 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
 
 /// The first row the list draws: the page moves one row when the cursor
 /// leaves it, as the Storage list does.
-fn page_top(top: usize, cursor: usize, total: usize) -> usize {
+pub(super) fn page_top(top: usize, cursor: usize, total: usize) -> usize {
     let top = if cursor < top {
         cursor
     } else if cursor >= top + ROWS {
@@ -289,7 +289,9 @@ fn listed_items(
     let level = dialog.mog_house_menu_level()?;
     let counted = match level {
         MogHouseMenuLevel::LayoutList | MogHouseMenuLevel::GardeningPotList => None,
-        MogHouseMenuLevel::GardeningSeedList => dialog.gardening_list(),
+        MogHouseMenuLevel::GardeningSeedList | MogHouseMenuLevel::GardeningCrystalList => {
+            dialog.gardening_list()
+        }
         _ => return None,
     };
     let count = |row: usize| {

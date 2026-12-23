@@ -55,10 +55,12 @@ impl Plugin for PartyMemberListWindowPlugin {
     }
 }
 
-/// True while the Party level is on top with its Member List window open.
+/// True while the Party level is on top with its Member List or Level Sync
+/// window open. Both draw the same rows.
 pub fn window_open(mode: &InputMode) -> bool {
     matches!(mode, InputMode::Menu(stack)
-        if stack.party_member_list.is_some()
+        if (stack.party_member_list.is_some()
+            || stack.level_sync.as_ref().is_some_and(|s| s.shows_window()))
             && stack
                 .current()
                 .is_some_and(|level| matches!(level.kind, MenuKind::Party(_))))
@@ -119,9 +121,9 @@ pub fn project_row(row: &PartyMemberListRow) -> RowView {
     let shown = !row.anonymous;
     let details = match (shown, row.jobs, row.levels) {
         (true, Some((main, sub)), Some((main_level, sub_level))) => format!(
-            "[{}{main_level}/{}{sub_level}]{}",
-            super::status_panel::job_abbrev(main),
-            super::status_panel::job_abbrev(sub),
+            "[{}/{}]{}",
+            super::player_search::job_field(main, main_level),
+            super::player_search::job_field(sub, sub_level),
             race_abbrev(row.race),
         ),
         // Hidden details leave the brackets empty.
@@ -314,6 +316,7 @@ fn update_window(
     mut slots: Query<(&RowSlot, &mut Node, &mut BackgroundGradient, &Children), Without<Window>>,
     mut marks: Query<MarkParts, MarkNodes>,
     mut texts: Query<(&Part, &mut Text)>,
+    mut colors: Query<&mut TextColor, With<Part>>,
     children_q: Query<&Children>,
 ) {
     let Ok(mut window) = window_q.single_mut() else {
@@ -334,8 +337,10 @@ fn update_window(
     let InputMode::Menu(stack) = &*mode else {
         return;
     };
-    let cursor = stack
-        .party_member_list
+    let syncing = stack.level_sync.as_ref();
+    let cursor = syncing
+        .map(|s| s.cursor)
+        .or(stack.party_member_list)
         .unwrap_or_default()
         .min(rows.len().saturating_sub(1));
     for (slot, mut node, mut fill, row_children) in &mut slots {
@@ -380,12 +385,29 @@ fn update_window(
                 };
                 let want = match part {
                     Part::Details => row.details.clone(),
-                    Part::Name => row.name.clone(),
+                    // The Level Sync window drew a ten-letter name whole.
+                    Part::Name => syncing
+                        .and_then(|_| scene.snapshot.party_member_list.rows.get(slot.0))
+                        .map_or_else(|| row.name.clone(), |full| full.name.clone()),
                     Part::EmblemRank => row.emblem.map(|e| e.rank.to_string()).unwrap_or_default(),
                     Part::UnknownMark => "?".to_string(),
                 };
                 if text.0 != want {
                     text.0 = want;
+                }
+                // Level Sync dims a member who hides their details: Enter does
+                // nothing on that row.
+                if let Ok(mut color) = colors.get_mut(descendant) {
+                    let dim = syncing.is_some() && row.unknown_mark;
+                    let want = match part {
+                        Part::Name if !dim => NAME_TINT,
+                        Part::Name | Part::Details if dim => theme::MUTED,
+                        Part::Details => theme::TEXT,
+                        _ => color.0,
+                    };
+                    if color.0 != want {
+                        color.0 = want;
+                    }
                 }
             }
         }
@@ -426,6 +448,19 @@ mod tests {
         assert_eq!(row.emblem, None);
         assert_eq!(row.name, "Surveyfou\u{2026}");
         assert!(!row.leader);
+    }
+
+    /// A member without a support job draws blank columns, and a level below
+    /// ten is zero padded.
+    #[test]
+    fn job_columns_are_padded_and_a_missing_support_job_is_blank() {
+        let row = project_row(&PartyMemberListRow {
+            jobs: Some((3, 0)),
+            levels: Some((5, 0)),
+            race: Some(1),
+            ..Default::default()
+        });
+        assert_eq!(row.details, "[WHM05/     ]Hum");
     }
 
     #[test]

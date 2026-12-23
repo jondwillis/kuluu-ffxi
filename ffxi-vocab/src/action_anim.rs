@@ -9,6 +9,39 @@ include!(concat!(env!("OUT_DIR"), "/mob_skill_animation_table.rs"));
 pub const SPELL_FILE_TABLE_OFFSET: u32 = 0xAF0;
 const ABILITY_FILE_TABLE_OFFSET: u32 = 0x113C;
 const TRUST_FILE_ID: u32 = 0xE9B;
+
+/// The effect DAT file id of effect `n` of `kind`, the file types s2c 0x03A and event
+/// opcode 0xAD name. `None` for a type above 12 (the reference's limit) and for type 7,
+/// which names no DAT: it looks up a routine in the caster's own model.
+pub fn magic_schedulor_file_id(kind: u8, n: u16) -> Option<u32> {
+    let n = u32::from(n);
+    Some(match kind {
+        0 => SPELL_FILE_TABLE_OFFSET + n,
+        1 if n < 100 => 0x1330 + n,
+        1 => 0xDCA5 + n,
+        2 => ABILITY_FILE_TABLE_OFFSET + n,
+        3 => 0x1394 + n,
+        4 => 0xC7EF + n,
+        5 => 0xDD6D + n,
+        6 => 0xD48 + n,
+        8 => 0x1071B + n,
+        9 if n < 0x200 => 0xF3C + n,
+        9 if n < 0x600 => 0xC1EF + n,
+        9 if n < 0x800 => 0xE739 + n,
+        9 => 0x14B07 + n,
+        10 => 0x11323 + n,
+        11 => 0x11423 + n,
+        12 => 0x19031 + n,
+        _ => return None,
+    })
+}
+
+/// The effect type event opcode 0xAD's sub selects, or `None` for a sub that does nothing
+/// (docs/event-actor-effect-and-rotation-20261222.json).
+pub fn event_actor_effect_kind(sub: u8) -> Option<u8> {
+    const KINDS: [u8; 10] = [1, 0, 2, 3, 4, 5, 8, 10, 11, 12];
+    KINDS.get(usize::from(sub)).copied()
+}
 const TRUST_SPELL_ID_MIN: u16 = 896;
 fn lookup(table: &[(u16, u16)], id: u16) -> Option<u16> {
     table

@@ -62,6 +62,7 @@ pub mod screenshot;
 pub mod screenshot_album;
 mod session_bridge;
 pub mod slash_commands;
+mod spell_permission;
 pub mod style_lock;
 pub mod sub_area_report;
 pub mod target_list_hud;
@@ -884,6 +885,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         FixedUpdate,
         (
             input::note_server_reposition_system,
+            input::note_event_walk_system,
             input::dispatch_movement_system,
             input::recover_self_ground_system,
             input::apply_self_prediction_system,

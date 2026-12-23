@@ -253,6 +253,7 @@ mod tests {
             is_party_leader: false,
             is_alliance_leader: false,
             party_no,
+            is_level_sync: false,
             in_mog_house: false,
         }
     }

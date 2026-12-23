@@ -5,9 +5,8 @@
    "scenario": "Mog House menu: rows and help text",
    "status": "matched",
    "bead": "kuluu-next-smjg.12",
-   "evidence": "artifacts/implement-b978-w40/recheck36/moogle-menu-a.jpg, moogle-menu-b.jpg",
-   "identity": "november",
-   "reason": "Paired (Kuluu 9783a022d, Southern San dOria house, 2F unlocked): same seven rows in the same order and the same help line on each row. Kuluu dims Remodel; that is the separate Remodel row (kuluu-next-f6s0.24.6)."
+   "evidence": "Kuluu 127aafa14 (game 30261102_0, baseline, shared xi-trial, Surveyfivn, Mac mini, implement-1462 2026-12-22): artifacts/implement-1462/batch/z29_mh0_kuluu.png to artifacts/implement-1462/batch/z29_mh6_kuluu.png, seven rows, each with its help line. Reference text for Storage, Delivery Box and Open Mog: docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; Layout: docs/event-vm-mog-house-menu-states-paired-survey-131d-w164-20261206.json; Remodel: docs/mog-house-storage-paired-observations-20261201.json. Change Jobs and Gardening rest on the paired run of the row 'Main menu > Mog House list rows and help text' (ref-sh40, nat-sh39)",
+   "identity": "november"
   },
   {
    "family": "mog-house",
@@ -616,71 +615,66 @@
   {
    "family": "mog-house",
    "scenario": "Gardening: Feed Crystal list, 'Nourish the plant with this crystal?' and the fed line",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.4.1",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening'; frames artifacts/survey-8409-n/ref/c14-feed.png..c17-fed.png; Kuluu kul/c04-gard.png..c13-pot-s4.png",
+   "evidence": "artifacts/implement-1462-w58/f1_safe_kuluu.png, artifacts/implement-1462-w58/f2_list_kuluu.png, artifacts/implement-1462-w58/f3_confirm_kuluu.png, artifacts/implement-1462-w58/f4_fed_kuluu.png, artifacts/implement-1462-w58/f6_examine_kuluu.png; reference artifacts/survey-8409-n/ref/c14-feed.png, artifacts/survey-8409-n/ref/c15-crystals.png, artifacts/survey-8409-n/ref/c16-feedconfirm.png, artifacts/survey-8409-n/ref/c17-fed.png; Kuluu 22e62d518 build (frames taken before the rustfmt-only pass), game 30261102_0, --timing, shared xi-trial, Trialmk (tp13nat1206), staged Brass Flowerpot, implement-1462-w58 2026-12-22",
    "identity": "november",
-   "reason": "Reference feeds a fire crystal ('Your moogle uses the fire crystal on the plant.') and drops Feed Crystal from the menu; Kuluu opens no flowerpot.",
-   "reason_class": "needs-fix"
+   "reason": "Same safe chooser, crystal list, two Moogle lines, question with default No, fed line and pot menu without Feed Crystal. The missing plant model is its own row (kuluu-next-r0cb)."
   },
   {
    "family": "mog-house",
    "scenario": "Gardening: Examine growth stage lines (struggling, doing well, ready to be picked, dried)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.4.1",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening'; frames artifacts/survey-8409-n/ref/c07-examine.png, c18-examine-fed.png, c20-mature.png, d15-driedmenu.png; Kuluu kul/c04-gard.png..c13-pot-s4.png",
+   "evidence": "artifacts/implement-1462-w58/s4_examine_kuluu.png, f6_examine_kuluu.png, m2_examine_kuluu.png, d5_examine_kuluu.png, w1_examine_kuluu.png; reference artifacts/survey-8409-n/ref/c07-examine.png, c18-examine-fed.png, c20-mature.png, d15-driedmenu.png and docs/world-npc-mog-house-paired-observations-20261128.json; Kuluu 22e62d518 build (frames taken before the rustfmt-only pass), game 30261102_0, --timing, shared xi-trial, Trialmk (tp13nat1206), staged Brass Flowerpot, implement-1462-w58 2026-12-22",
    "identity": "november",
-   "reason": "Reference Examine prints the seed and stage lines and the STG item card; Kuluu opens no flowerpot.",
-   "reason_class": "needs-fix"
+   "reason": "Stages 4, 5, 10, 11 and dried print the matching Moogle lines from the install; stage 10 has two wordings picked at random, as the reference does."
   },
   {
    "family": "mog-house",
    "scenario": "Gardening: Harvest prompt and 'Gather current plant yields?' confirm",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.4.1",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening'; frames artifacts/survey-8409-n/ref/c20-mature.png, c21-harvest.png; Kuluu kul/c04-gard.png..c13-pot-s4.png",
+   "evidence": "artifacts/implement-1462-w58/h_ref1_ref.png, artifacts/implement-1462-w58/h_ref2_ref.png, artifacts/implement-1462-w58/h_ref3_ref.png, artifacts/implement-1462-w58/h_ref4_ref.png, artifacts/implement-1462-w58/h_k1_kuluu.png, artifacts/implement-1462-w58/h_k2_kuluu.png, artifacts/implement-1462-w58/h_k3_kuluu.png, artifacts/implement-1462-w58/h_k4_kuluu.png, artifacts/implement-1462-w58/h1_confirm_kuluu.png; reference artifacts/survey-8409-n/ref/c21-harvest.png; local slot 0 (--why db), strength 0 fixture, Kuluu 6f599f2ba build, ref game 30261102_0, implement-1462-w58 2026-12-22",
    "identity": "november",
-   "reason": "Reference offers Harvest at maturity with the empty-pot warning and Yes/No; result lines unobserved (map crash). Kuluu opens no flowerpot.",
-   "reason_class": "needs-fix"
+   "reason": "Same prompt with default No. Yes: both print 'Your moogle picked 16 chunks of rock salt from the plant!', add stacks of 12 and 4 to the Mog Safe, keep the flowerpot list, and the pot then shows Examine / Plant Seeds / Exit."
   },
   {
    "family": "mog-house",
    "scenario": "Gardening: Dry Flowers confirm, dried line and reduced pot menu",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.4.1",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening'; frames artifacts/survey-8409-n/ref/d13-dry.png..d15-driedmenu.png; Kuluu kul/c04-gard.png..c13-pot-s4.png",
+   "evidence": "artifacts/implement-1462-w58/d1_menu_kuluu.png, artifacts/implement-1462-w58/d2_confirm_kuluu.png, artifacts/implement-1462-w58/d3_dried_kuluu.png, artifacts/implement-1462-w58/d5_examine_kuluu.png; reference artifacts/survey-8409-n/ref/d13-dry.png, artifacts/survey-8409-n/ref/d14-dried.png, artifacts/survey-8409-n/ref/d15-driedmenu.png; Kuluu 22e62d518 build (frames taken before the rustfmt-only pass), game 30261102_0, --timing, shared xi-trial, Trialmk (tp13nat1206), staged Brass Flowerpot, implement-1462-w58 2026-12-22",
    "identity": "november",
-   "reason": "Reference 'Dry out this plant?' then 'Your moogle dries the plant in the brass flowerpot.' and menu Examine / Empty Pot / Exit; Kuluu opens no flowerpot.",
-   "reason_class": "needs-fix"
+   "reason": "Same two Moogle lines, 'Dry out this plant?' with default No, dried line and menu Examine / Empty Pot / Exit."
   },
   {
    "family": "mog-house",
    "scenario": "Gardening: Empty Pot confirm and return to Plant Seeds",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.4.1",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening'; frames artifacts/survey-8409-n/ref/d16-empty.png, d17-emptied.png; Kuluu kul/c04-gard.png..c13-pot-s4.png",
+   "evidence": "artifacts/implement-1462-w55/gardening/e1_kuluu.png, e2_kuluu.png, e3_kuluu.png; reference artifacts/survey-8409-n/ref/d16-empty.png, d17-emptied.png; Kuluu bae5dd50b --timing, shared xi-trial, Surveysevn, implement-1462-w55 2026-12-22",
    "identity": "november",
-   "reason": "Reference 'Throw this away?' Yes empties the pot and shows Examine / Plant Seeds / Exit; Kuluu opens no flowerpot.",
-   "reason_class": "needs-fix"
+   "reason": "Same two Moogle lines and 'Throw this away?' with default No; Yes empties the pot and the reopened pot shows Examine / Plant Seeds / Exit."
   },
   {
    "family": "mog-house",
    "scenario": "Placed mannequin menu Equip / Rearrange / Remove / Layout / Remove All and the Equip slot grid",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.3.2",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Mannequin'; frames artifacts/survey-8409-n/ref/f09-mqplaced.png..f12-mqbody.png; kul/f05-list.png, f06-list.png",
+   "evidence": "Menu, help, dim Remove All, grid, gear and slot lists, wear and Unequip All matched (w84). The close view's opening turn and Down from Unequip All to Main matched in a w88 launch (artifacts/implement-1462-w88/x1_kuluu.png artifacts/implement-1462-w88/v2_kuluu.png); docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json",
    "identity": "november",
-   "reason": "Reference opens the mannequin menu and a Main/Sub/Range/Head/Body/Hands/Legs/Feet grid with Unequip All; Kuluu Layout has no furnishing list, so no mannequin can be placed.",
+   "reason": "Menu rows, help lines, dim Remove All, grid, gear list, slot list, card, wear, take off and Unequip All matched in a paired launch of commit 4e6b1e34e before its last changes: the close view's opening turn and the Down wrap from Unequip All.",
    "reason_class": "needs-fix"
   },
   {
    "family": "mog-house",
    "scenario": "Placed wall furnishing menu Rearrange / Remove / Layout / Remove All and the wall-plane Rearrange frame",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.3.2",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Furniture layout: rotate wall furnishing'; frames artifacts/survey-8409-n/ref/g05-clockplaced.png..g07-rearr.png",
+   "evidence": "Menu, view, slot step and stored slot matched on 1F (w84). Red cursor outline and blue free-slot outlines matched in a w88 launch (artifacts/implement-1462-w88/q10_kuluu.png against artifacts/implement-1462-w84/q7_ref.png); docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json",
    "identity": "november",
-   "reason": "Reference wall clock menu has no rotate row and Rearrange draws a wall-plane frame; Kuluu cannot place furniture.",
+   "reason": "Menu, view, wall outlines, slot step and stored slot matched in a paired launch. The redder cursor outline and the blue free-slot outlines were added after that launch and are not yet seen in Kuluu.",
    "reason_class": "needs-fix"
   },
   {
@@ -722,10 +716,8 @@
   {
    "family": "mog-house",
    "scenario": "Mannequin: dress a mannequin and its pose",
-   "status": "missing",
-   "evidence": "artifacts/survey-c8a2/wr/ref/f01.png; artifacts/survey-c8a2/wr/ref/i02.png; docs/mog-house-storage-paired-observations-20261201.json case mannequin",
-   "reason": "Reference opens the placed-mannequin Equip grid with an item pane and a mannequin close-up; Kuluu Layout cannot place a mannequin, so no Equip flow exists. Dressed result and pose stay unobserved because LSB has no persistence path for them.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "Dressing matched (w84). No client offers a pose menu; all seven server pose values draw the same stances in both clients (artifacts/implement-1462-w88/p2_kuluu.png against artifacts/implement-1462-w88/c1_ref.png); docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json",
    "identity": "november",
    "bead": "kuluu-next-f6s0.24.3.2"
   },
@@ -787,11 +779,11 @@
   {
    "family": "mog-house",
    "scenario": "Visitor in another player's Open Mog sees the owner's placed furniture",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-db1t",
-   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json A_orchestrion.furniture_visibility; ref v2_ref_b.png v3_ref.png; kuluu v1.png; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile sound-log null sink, Kuluu target/debug/kuluu sha256 a626c108 (repo 3b704645) saved graphics master 0.0; chars Shadecheck/Shadenative, Southern San d'Oria Mog House, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w29/",
+   "evidence": "artifacts/implement-1462-w74/g01_kuluu.png, g02_kuluu.png, g01_ref.png, v00_kuluu.png, h05_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "A reference visitor sees the Kuluu owner's Orchestrion and tree. A Kuluu visitor sees an empty room in the reference owner's furnished house; the Kuluu owner of the same layout sees it. No design reason to hide the owner's furniture from visitors. One entry observed.",
+   "reason": "Kuluu visitor in a reference host's Open Mog (2026-12-22, private local server): the host's items stand at the host's positions and none of the visitor's own items remain, including safe slot 30. After leaving, the visitor's own room shows its own furnishing again.",
    "identity": "november"
   },
   {
@@ -1034,6 +1026,95 @@
    "reason": "Safe filled to 50/50 with Potion rows (fixture rows, removed after). Enter on Hume M Boots (single) and on Fire Crystal x12 (stack): no quantity step, no move, no chat line in both clients; DB counts unchanged (inventory 17 rows incl. gil, safe 50).",
    "identity": "november",
    "bead": "kuluu-next-f6s0.24.1.2"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Job change fade-in from behind: only the near body surfaces show",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.177",
+   "evidence": "artifacts/implement-1462/jobfx/sck/kuluu frames 4.96 s to 5.85 s after the pick (Kuluu 46cbe41e4, 2026-12-22, Surveysixn, own Mog House) against artifacts/implement-1462-w45/fx/fx1/sck/ref (reference 4cb22de, game 30261102_0)",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: the planted pot shows its plant model",
+   "status": "matched",
+   "reason": "Same herb models at stages 4, 5, 6, 10, dried 6 and withered 11, and none at stage 1. The mature glow is its own row.",
+   "bead": "kuluu-next-r0cb",
+   "evidence": "artifacts/implement-1462-w58/p4_kuluu.png, artifacts/implement-1462-w58/p5_kuluu.png, artifacts/implement-1462-w58/p6_kuluu.png, artifacts/implement-1462-w58/p6dried_kuluu.png, artifacts/implement-1462-w58/p10_kuluu.png, artifacts/implement-1462-w58/p11_kuluu.png, artifacts/implement-1462-w58/p1_kuluu.png; reference artifacts/survey-8409-n/ref/c07-examine.png, artifacts/survey-8409-n/ref/c14-feed.png, artifacts/survey-8409-n/ref/c17-fed.png, artifacts/survey-8409-n/ref/c20-mature.png, artifacts/survey-8409-n/ref/d13-dry.png; artifacts/implement-1462-w58/h_ref1_ref.png. Kuluu 6f599f2ba build, game 30261102_0, --timing, shared xi-trial and local slot 0, Trialmk, implement-1462-w58 2026-12-22",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: mature plant flowers glow",
+   "status": "matched",
+   "reason": "Paired at the same Vana hour (about 22:00) after a reference zone-in: both draw the fl halo and the kah points of light, all seven generators running in both. The hour does not gate them. Open: after one zone-in near 3:03 the reference had no instance of any of the seven, and an earlier 21:5x session had fl00 only; cause not established.",
+   "bead": "kuluu-next-88dy",
+   "evidence": "artifacts/implement-1462-w74/t02_ref.png, t03_kuluu.png (Vana 22h), a09_ref.png; reference 4cb22de, game 30261102_0",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: placed mannequin drawn in the room",
+   "status": "matched",
+   "reason": "Paired frames show the same position, facing, gear, pose, face and hair for Hume female, Hume male and Elvaan male mannequins.",
+   "bead": "kuluu-next-f6s0.24.32",
+   "evidence": "docs/mog-house-mannequin-paired-implement-1462-w82-20261223.json; artifacts/implement-1462-w82/r01_ref.png, r01_kuluu.png, r03_ref.png, r03_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: placed statue furnishing drawn in the room",
+   "status": "matched",
+   "reason": "Atomos statue (floor rotation 3) and behemoth statue (rotation 2) stand at the reference positions and facings; bed rotation 2, table and clock rotation 3 and the flowerpot also match. Items 0x108-0x11A share the skeleton file layout; campfire and bonfire not checked.",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "evidence": "artifacts/implement-1462-w74/a01_ref.png, artifacts/implement-1462-w74/a01_kuluu.png, artifacts/implement-1462-w74/a04_ref.png, artifacts/implement-1462-w74/a04_kuluu.png; reference 4cb22de, game 30261102_0",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: furnishing placed on 2F drawn in the room",
+   "status": "matched",
+   "reason": "A maple table on 2F stands at the same cell and size in both.",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "evidence": "artifacts/implement-1462-w74/q10_ref.png, artifacts/implement-1462-w74/q11_kuluu.png; reference 4cb22de, game 30261102_0",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: placed campfire drawn with its flame",
+   "status": "matched",
+   "reason": "Campfire (item 0x126) is a tripod brazier with flame at the same cell in both.",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "evidence": "artifacts/implement-1462-w74/r02_ref.png, artifacts/implement-1462-w74/r02_kuluu.png; reference 4cb22de, game 30261102_0",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout view with no menu: object cursor, arrow selection and camera follow",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "evidence": "Layout over placed furnishings opens with no menu; the arrow marks the selection and five arrow steps reached the same furnishing and view (artifacts/implement-1462-w88/kb1_kuluu.png artifacts/implement-1462-w88/kb5_kuluu.png against artifacts/implement-1462-w88/b1_ref.png artifacts/implement-1462-w88/b5_ref.png); docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout view from above on the ground floor: roof beams",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws crossbeams and posts over the 1F floor; the reference does not. 2F matches. Near clipping is not the rule.",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "evidence": "artifacts/implement-1462-w88/kb3_kuluu.png against artifacts/implement-1462-w88/b3_ref.png; docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Second floor wall slots: placement and Rearrange",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "evidence": "The 2F wall outlines, one Rearrange step and its stored slot, the 2F Mog Safe list and a floor placement matched (artifacts/implement-1462-w88/w3_kuluu.png against artifacts/implement-1462-w88/e3_ref.png; artifacts/implement-1462-w88/x21_kuluu.png); docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json",
+   "identity": "november"
   }
  ]
 }

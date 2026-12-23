@@ -3,15 +3,14 @@
 
 use std::time::Duration;
 
-use ffxi_dat::dmsg::{
-    plain_marker, DialogPrompt, SegmentWait, StringDat, TextPlacement, AUTO_MARKER_PREFIX,
-    CHOICE_MARKER_PREFIX, MARKER_PLAYER_GENDER, MESSAGE_CUE_MARKER_PREFIX, PLURAL_MARKER_PREFIX,
-    SET_COLOR_MARKER_PREFIX,
-};
+use ffxi_dat::dmsg::{DialogPrompt, SegmentWait, StringDat, TextPlacement};
 use ffxi_dat::event_dat::EventBlock;
 
 use crate::cue::{ActorLookup, EventCue, FourCc};
-use crate::vm::{EventTextInput, EventVm, ListSelection, PendingTag, StepResult};
+use crate::dialog_text::{clean_display, clean_display_marked, split_color_runs};
+use crate::vm::{
+    EventTextInput, EventVm, ListSelection, NameSlot, PendingTag, StepResult, NAME_SLOTS,
+};
 
 /// 0x05B `EndPara` the client returns for a cancelled event in place of
 /// `Work_Zone[1]` (research/XiPackets/world/client/0x005B); LSB scripts match
@@ -89,6 +88,9 @@ pub struct DialogFrame {
     /// up to its first NUL. A `{ChocoboName:N}` marker (text code `<1c><N>`)
     /// prints slot N.
     pub string_slots: [String; 4],
+    /// The event name slots as they stood when the frame opened. `{SlotName:N}`
+    /// and `{SlotChoice:N}` print from the slot that parameter N numbers.
+    pub name_slots: [NameSlot; NAME_SLOTS],
     /// The chat-log message type (`0x1F <mode>`) of the entry the frame shows.
     /// `None` for an entry without one and for choice frames.
     pub log_mode: Option<u8>,
@@ -352,6 +354,14 @@ impl DialogRunner {
 
     pub fn take_scene_actions(&mut self) -> Vec<crate::vm::scene::SceneAction> {
         self.vm.take_scene_actions()
+    }
+
+    pub fn correct_player_walk(
+        &mut self,
+        resolved: crate::vm::scene::EventPosition,
+        blocked: bool,
+    ) -> Option<crate::vm::scene::EventPosition> {
+        self.vm.correct_player_walk(resolved, blocked)
     }
 
     pub fn acknowledge_position(&mut self, position: crate::vm::scene::EventPosition) {
@@ -791,6 +801,7 @@ impl DialogRunner {
             let messages = self.vm.take_message_publications();
             let published = !messages.is_empty();
             let string_slots = self.vm.event_strings().map(|slot| slot_text(&slot));
+            let name_slots = self.vm.name_slots();
             self.published_frames.extend(messages.into_iter().map(|m| {
                 let (text, prompt, segments) = message_segments(strings, m.message_id, &m.params);
                 DialogFrame {
@@ -811,6 +822,7 @@ impl DialogRunner {
                     maze_view: self.vm.maze_view(),
                     query_serial: 0,
                     string_slots: string_slots.clone(),
+                    name_slots,
                     log_mode: message_log_mode(strings, m.message_id, m.narration),
                 }
             }));
@@ -848,6 +860,7 @@ impl DialogRunner {
                         maze_view: self.vm.maze_view(),
                         query_serial: 0,
                         string_slots,
+                        name_slots,
                         log_mode: message_log_mode(strings, m.message_id, m.narration),
                     }));
                 }
@@ -917,6 +930,7 @@ impl DialogRunner {
                         maze_view: self.vm.maze_view(),
                         query_serial,
                         string_slots,
+                        name_slots,
                         log_mode: None,
                     };
                     self.shown_choice = Some(frame.clone());
@@ -958,6 +972,13 @@ impl DialogRunner {
 
 /// An event string slot up to its first NUL. The traced slot writers carry
 /// ASCII words; a byte outside UTF-8 prints as U+FFFD.
+impl NameSlot {
+    /// The slot's name up to its first NUL.
+    pub fn text(&self) -> String {
+        slot_text(&self.name)
+    }
+}
+
 fn slot_text(slot: &[u8; 16]) -> String {
     let len = slot.iter().position(|&b| b == 0).unwrap_or(slot.len());
     String::from_utf8_lossy(&slot[..len]).into_owned()
@@ -1058,244 +1079,6 @@ fn choice_text(
     (prompt, numbered(lines.map(str::to_string).collect()))
 }
 
-/// Strip the formatting markers the dmsg decoder emits (`{Auto:N}` layout
-/// terminators, `{SetColor:N}` text-color codes, `{MessageCue:N}` sound cues)
-/// and resolve `{Choice:N}[a/b/…]`
-/// and `{Plural:N}[a/b]` alternatives (see [`resolve_choice_brackets`] and
-/// [`resolve_plural_brackets`]). The remaining substitution
-/// placeholders (`{PlayerName}`, `{SpeakerName}`, `{Num:N}`, …) are left for the
-/// caller, which has the runtime names/parameters they need.
-pub fn clean_display(s: &str, params: &[i32]) -> String {
-    let stripped = strip_marker(s, AUTO_MARKER_PREFIX);
-    let stripped = strip_marker(&stripped, SET_COLOR_MARKER_PREFIX);
-    let stripped = strip_marker(&stripped, MESSAGE_CUE_MARKER_PREFIX);
-    resolve_plural_brackets(&resolve_choice_brackets(&stripped, params), params)
-        .trim()
-        .to_string()
-}
-
-/// [`clean_display`] for a zone-text log line, which the reference prints with
-/// its leading spaces (docs/ballista-conflict-hud-paired-observations-20261222.json).
-pub fn clean_log_line(s: &str, params: &[i32]) -> String {
-    let stripped = strip_marker(s, AUTO_MARKER_PREFIX);
-    let stripped = strip_marker(&stripped, SET_COLOR_MARKER_PREFIX);
-    let stripped = strip_marker(&stripped, MESSAGE_CUE_MARKER_PREFIX);
-    resolve_plural_brackets(&resolve_choice_brackets(&stripped, params), params)
-        .trim_start_matches(|c: char| c.is_whitespace() && c != ' ')
-        .trim_end()
-        .to_string()
-}
-
-/// First private-use character of the text-colour marks. Mark `COLOR_MARK_BASE
-/// + n` stands for the text colour code `n` that `{SetColor:n}` set.
-const COLOR_MARK_BASE: u32 = 0xE100;
-
-/// The private-use character that marks the start of a run in text colour
-/// `code`, for text that [`split_color_runs`] splits later. Code 1 restores
-/// the default colour.
-pub fn color_mark(code: u8) -> char {
-    char::from_u32(COLOR_MARK_BASE + u32::from(code)).unwrap_or(char::REPLACEMENT_CHARACTER)
-}
-
-/// The text colour code that restores the default colour.
-const DEFAULT_COLOR_CODE: u8 = 1;
-
-/// A run of a menu row drawn in a text colour other than the default.
-///
-/// `start..end` are byte offsets into the row's cleaned text.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct ColorRun {
-    pub start: usize,
-    pub end: usize,
-    /// The colour code that `{SetColor:n}` set.
-    pub code: u8,
-}
-
-/// [`clean_display`] for speech and menu option text, keeping each
-/// `{SetColor:n}` as a private-use colour mark. [`split_color_runs`] turns
-/// the marks into runs. The marks survive the name and number substitutions
-/// that follow.
-fn clean_display_marked(s: &str, params: &[i32]) -> String {
-    let stripped = strip_marker(s, AUTO_MARKER_PREFIX);
-    let stripped = strip_marker(&stripped, MESSAGE_CUE_MARKER_PREFIX);
-    let marked = mark_set_color(&stripped);
-    resolve_plural_brackets(&resolve_choice_brackets(&marked, params), params)
-        .trim()
-        .to_string()
-}
-
-/// Replace each `{SetColor:n}` with its colour mark.
-fn mark_set_color(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    let mut rest = s;
-    while let Some(start) = rest.find(SET_COLOR_MARKER_PREFIX) {
-        out.push_str(&rest[..start]);
-        let Some(end) = rest[start..].find('}') else {
-            rest = "";
-            break;
-        };
-        let body = &rest[start + SET_COLOR_MARKER_PREFIX.len()..start + end];
-        let code = body.trim_start_matches(':').parse::<u8>().ok();
-        if let Some(mark) = code.and_then(|c| char::from_u32(COLOR_MARK_BASE + u32::from(c))) {
-            out.push(mark);
-        }
-        rest = &rest[start + end + 1..];
-    }
-    out.push_str(rest);
-    out
-}
-
-/// Split a menu option that carries colour marks into its text and the runs
-/// drawn in a colour other than the default. A run lasts until the next mark
-/// or the end of the text. Text without marks returns unchanged.
-pub fn split_color_runs(marked: &str) -> (String, Vec<ColorRun>) {
-    let mut text = String::with_capacity(marked.len());
-    let mut runs: Vec<ColorRun> = Vec::new();
-    let mut open: Option<(usize, u8)> = None;
-    let close = |open: &mut Option<(usize, u8)>, runs: &mut Vec<ColorRun>, end: usize| {
-        if let Some((start, code)) = open.take() {
-            if end > start && code != DEFAULT_COLOR_CODE {
-                runs.push(ColorRun { start, end, code });
-            }
-        }
-    };
-    for ch in marked.chars() {
-        let code = (ch as u32)
-            .checked_sub(COLOR_MARK_BASE)
-            .and_then(|n| u8::try_from(n).ok());
-        match code {
-            Some(code) => {
-                close(&mut open, &mut runs, text.len());
-                open = Some((text.len(), code));
-            }
-            None => text.push(ch),
-        }
-    }
-    close(&mut open, &mut runs, text.len());
-    (text, runs)
-}
-
-/// Remove every `prefix…}` run — a formatting marker with no visible text.
-fn strip_marker(s: &str, prefix: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    let mut rest = s;
-    while let Some(start) = rest.find(prefix) {
-        out.push_str(&rest[..start]);
-        match rest[start..].find('}') {
-            Some(end) => rest = &rest[start + end + 1..],
-            None => {
-                rest = "";
-                break;
-            }
-        }
-    }
-    out.push_str(rest);
-    out
-}
-
-/// Alternative picked for a `{Choice:N}[a/b/…]` run when the selecting message
-/// parameter isn't available (`params[N]` missing or negative). Retail reads
-/// message parameter `N` and shows that alternative; without it we take the
-/// first alternative, which is correct for the common case where a
-/// nation/gender variant simply lists its default first. A parameter past the
-/// last alternative prints nothing (zone 104 entry 7461 with parameter 44,
-/// docs/ballista-survey-131d-w118-20261205.json).
-const UNRESOLVED_CHOICE_ALT: usize = 0;
-
-/// Collapse `{Choice:N}[opt0/opt1/…]` runs to a single alternative — the dmsg
-/// decoder emits the `{Choice:N}` marker from control code 0x0C and leaves the
-/// following `[a/b]` bracket as literal text. `N` indexes `params` (the trigger
-/// packet's numeric parameters) and `params[N]` selects the alternative; when
-/// that parameter is unavailable we take [`UNRESOLVED_CHOICE_ALT`]. A
-/// `{Choice:N}` with no following bracket is left verbatim. A single space
-/// between the marker and the bracket goes with the marker, so `x {Choice:0} [a/b]`
-/// with parameter 0 at 0 resolves to `x a`.
-fn resolve_choice_brackets(s: &str, params: &[i32]) -> String {
-    resolve_brackets(s, CHOICE_MARKER_PREFIX, true, true, |index, _| {
-        Some(
-            index
-                .and_then(|i| params.get(i))
-                .and_then(|&v| usize::try_from(v).ok())
-                .unwrap_or(UNRESOLVED_CHOICE_ALT),
-        )
-    })
-}
-
-/// Collapse `{Plural:N}[singular/plural]` runs (dmsg code `7F 92 N`) to the
-/// singular when `params[N]` is 1 and to the plural otherwise. The reference
-/// prints "within 1 minute." and "(2 uses remain.)" from such runs. Without
-/// the parameter the bracket stays as text. A marker with no bracket after
-/// it is dropped, like other formatting markers. A single space between the
-/// marker and the bracket is dropped with the marker: zone 100 entry 8328,
-/// `bovine 7F 92 00 [brand/brands]`, printed "12 bovine brands" in the
-/// reference (kuluu-next-yxn4.62).
-fn resolve_plural_brackets(s: &str, params: &[i32]) -> String {
-    resolve_brackets(s, PLURAL_MARKER_PREFIX, false, true, |index, _| {
-        let n = *params.get(index?)?;
-        Some(usize::from(n != 1))
-    })
-}
-
-/// Collapse `{PlayerGender}[male/female]` runs (dmsg code `7F 85`) to the
-/// branch for the local player: the first when `female` is `Some(false)`, the
-/// second when it is `Some(true)`. A single space between the marker and the
-/// bracket is dropped with the marker. With an unknown gender the bracket
-/// stays as text. A marker with no bracket after it is dropped.
-pub fn resolve_gender_brackets(s: &str, female: Option<bool>) -> String {
-    let marker = plain_marker(MARKER_PLAYER_GENDER);
-    let prefix = &marker[..marker.len() - 1];
-    resolve_brackets(s, prefix, false, true, |_, _| female.map(usize::from))
-}
-
-/// Replace each `<prefix>N}[a/b/…]` run with the alternative `select` picks
-/// from the parameter index `N` and the number of alternatives. When `select`
-/// returns `None`, the bracket stays as text. A marker without a bracket is
-/// kept when `keep_bare` is set and dropped otherwise. With `join_space`, a
-/// single space between the marker and its bracket goes with the marker.
-fn resolve_brackets(
-    s: &str,
-    prefix: &str,
-    keep_bare: bool,
-    join_space: bool,
-    select: impl Fn(Option<usize>, usize) -> Option<usize>,
-) -> String {
-    let mut out = String::with_capacity(s.len());
-    let mut rest = s;
-    while let Some(pos) = rest.find(prefix) {
-        let after_tag = &rest[pos + prefix.len()..];
-        let Some(close) = after_tag.find('}') else {
-            break;
-        };
-        let mut tail = &after_tag[close + 1..];
-        if join_space && tail.starts_with(" [") {
-            tail = &tail[1..];
-        }
-        out.push_str(&rest[..pos]);
-        match tail
-            .strip_prefix('[')
-            .and_then(|b| b.find(']').map(|e| (b, e)))
-        {
-            Some((inner, end)) => {
-                let alts: Vec<&str> = inner[..end].split('/').collect();
-                let index = after_tag[..close].parse::<usize>().ok();
-                match select(index, alts.len()) {
-                    Some(selected) => out.push_str(alts.get(selected).copied().unwrap_or("")),
-                    None => out.push_str(&tail[..end + 2]),
-                }
-                rest = &inner[end + 1..];
-            }
-            None => {
-                if keep_bare {
-                    out.push_str(&rest[pos..pos + prefix.len() + close + 1]);
-                }
-                rest = tail;
-            }
-        }
-    }
-    out.push_str(rest);
-    out
-}
-
 #[cfg(test)]
 mod tests {
     mod input_tests;
@@ -1309,7 +1092,11 @@ mod tests {
     }
 
     use super::*;
+    use crate::dialog_text::{
+        clean_log_line, resolve_choice_brackets, resolve_gender_brackets, ColorRun,
+    };
     use crate::test_support::ZONE_WINDURST_WOODS;
+    use ffxi_dat::dmsg::CHOICE_MARKER_PREFIX;
     use ffxi_dat::event_dat::{EventDat, ZONE_PLAYER_ACTOR};
     use ffxi_dat::DatRoot;
 
@@ -1944,6 +1731,17 @@ mod tests {
         // takes the first.
         assert_eq!(resolve_choice_brackets("{Choice:0}[x/y]", &[5]), "");
         assert_eq!(resolve_choice_brackets("{Choice:0}[x/y]", &[-1]), "x");
+        // The Dynamis-Divergence entry title with a city past the fourth
+        // (docs/dynamis-divergence-survey-131d-w139-20261205.json).
+        for city in [4, 9] {
+            assert_eq!(
+                resolve_choice_brackets(
+                    "Enter {Choice:0}[D. San d'Oria/D. Bastok/D. Windurst/D. Jeuno] (Shared)?",
+                    &[city]
+                ),
+                "Enter  (Shared)?"
+            );
+        }
     }
 
     #[test]

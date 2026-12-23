@@ -143,6 +143,9 @@ mod tests {
                 level: 0,
                 row: 9,
                 rotation: 0,
+                growth: 0,
+                seed: 0,
+                mannequin: None,
             }),
             Transform::from_xyz(-0.9, 0.0, 1.5),
         ));
@@ -157,6 +160,11 @@ mod tests {
             MogHouseMenuLevel::GardeningSeedList,
             MogHouseMenuLevel::GardeningSowConfirm,
             MogHouseMenuLevel::GardeningEmptyConfirm,
+            MogHouseMenuLevel::GardeningCrystalSafe,
+            MogHouseMenuLevel::GardeningCrystalList,
+            MogHouseMenuLevel::GardeningFeedConfirm,
+            MogHouseMenuLevel::GardeningDryConfirm,
+            MogHouseMenuLevel::GardeningHarvestConfirm,
         ] {
             show(&mut app, Some(level));
             let pose = app.world().get::<Transform>(camera).unwrap();

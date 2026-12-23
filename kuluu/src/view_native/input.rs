@@ -97,6 +97,8 @@ pub struct DispatchLocals {
     /// Rising-edge memory for pad stick just_pressed emulation.
     pub pad_edges: PadEdges,
     pub walker: super::walker::Walker,
+    /// The walker of a scripted event walk, apart from the player's own.
+    event_walker: super::walker::Walker,
     /// A server seed not yet placed on its floor. The reference shows the player on the floor from
     /// the first frame after a zone-in, even when the server's point is above it.
     ground_seed: bool,
@@ -995,7 +997,25 @@ pub struct LocalPlayerPrediction {
     server_reposition: Option<(Vec3, u8)>,
     snapshot_driven: bool,
     dialog_walk: Option<DialogWalk>,
+    event_walk: Option<EventWalk>,
 }
+
+/// A scripted event walk of the local player, open from its move request until the
+/// session's position stops changing. While it is open the steps meet the zone's
+/// ground and walls (docs/event-player-walk-collision-20261222.json).
+#[derive(Clone, Copy)]
+struct EventWalk {
+    target: Vec3,
+    still_secs: f32,
+    since_report: f32,
+}
+
+/// How long the session position may rest before the walk is over.
+const EVENT_WALK_STILL_SECS: f32 = 0.5;
+/// A jump beyond one step is a placement, which the walls do not stop.
+const EVENT_WALK_STEP_MAX_YALMS: f32 = 2.5;
+const EVENT_WALK_BLOCKED_YALMS: f32 = 0.02;
+const EVENT_WALK_HEIGHT_YALMS: f32 = 0.1;
 
 #[derive(Clone, Copy)]
 struct DialogWalk {
@@ -1591,14 +1611,15 @@ pub fn dispatch_movement_system(
             .is_some_and(|hold| hold.holds_player());
     let snapshot_driven =
         snapshot_drives_movement(state.snapshot.current_goal.as_ref()) || dialog_driven;
+    // While an event holds the player, its drawn pose stands in for the player's own
+    // position. The two can be any distance apart.
+    let self_pos = if dialog_driven {
+        state.snapshot.drawn_self_pos()
+    } else {
+        state.snapshot.self_pos
+    };
     if snapshot_driven || prediction.snapshot_driven {
-        // The event draws the player only while it holds it.
-        let pose = if dialog_driven {
-            state.snapshot.drawn_self_pos()
-        } else {
-            state.snapshot.self_pos
-        };
-        let target = Vec3::new(pose.pos.x, pose.pos.y, pose.pos.z);
+        let target = Vec3::new(self_pos.pos.x, self_pos.pos.y, self_pos.pos.z);
         if dialog_driven && prediction.initialized {
             let current = prediction.pos;
             let walk = prediction
@@ -1606,6 +1627,21 @@ pub fn dispatch_movement_system(
                 .get_or_insert_with(|| DialogWalk::new(current));
             let (position, speed) = walk.advance(current, target, time.delta_secs());
             // An event scene map is a stage, and the server pose stays in the zone below it.
+            let walking = prediction.event_walk.as_mut().is_some_and(|walk| {
+                if walk.target.distance(target) > DIALOG_WALK_MIN_STEP_YALMS {
+                    walk.target = target;
+                    walk.still_secs = 0.0;
+                } else {
+                    walk.still_secs += time.delta_secs();
+                }
+                walk.since_report += time.delta_secs();
+                walk.still_secs <= EVENT_WALK_STILL_SECS
+                    && (target - current).truncate().length() <= EVENT_WALK_STEP_MAX_YALMS
+            });
+            if !walking {
+                prediction.event_walk = None;
+                locals.event_walker = super::walker::Walker::default();
+            }
             let zone_ready = state.snapshot.event_scene_zone.is_none()
                 && kuluu_render::snapshot::effective_zone_file_id(&state.snapshot)
                     .is_some_and(|file| env.collision.source_file_id() == Some(file))
@@ -1621,12 +1657,51 @@ pub fn dispatch_movement_system(
                         )
                         .is_none());
             // A floorless hold has no floor in reach, so a far plateau must not pull it down.
-            let grounded_z = if zone_ready && !locals.floorless_hold {
-                ground_dialog_feet_wire_z(&env.collision, position)
+            prediction.pos = if walking && zone_ready && !locals.floorless_hold {
+                // Event walks meet ground and walls, not the actor contact of the stick.
+                let walls = super::walker::obstacles::ObstacleSet {
+                    doors: env.obstacles.doors.clone(),
+                    ..default()
+                };
+                let pace = speed.max(move_speed_yps(state.snapshot.self_pos.speed, false));
+                let res = super::walker::step::step(
+                    &env.collision,
+                    &walls,
+                    &mut locals.event_walker,
+                    current.x,
+                    current.y,
+                    current.z,
+                    position.x - current.x,
+                    position.y - current.y,
+                    pace,
+                    time.delta_secs(),
+                    env.hud_panels.noclip,
+                    true,
+                );
+                let resolved = Vec3::new(current.x + res.dx, current.y + res.dy, res.feet_z);
+                let blocked = (resolved - position).truncate().length() > EVENT_WALK_BLOCKED_YALMS;
+                let off_height = (resolved.z - position.z).abs() > EVENT_WALK_HEIGHT_YALMS;
+                if let Some(walk) = prediction.event_walk.as_mut() {
+                    if (blocked || off_height)
+                        && walk.since_report
+                            >= kuluu_session::session::SESSION_TICK_PERIOD.as_secs_f32()
+                    {
+                        walk.since_report = 0.0;
+                        let _ = cmd_tx.0.try_send(AgentCommand::EventWalkResolved {
+                            x: resolved.x,
+                            y: resolved.y,
+                            z: resolved.z,
+                            blocked,
+                        });
+                    }
+                }
+                resolved
+            } else if zone_ready && !locals.floorless_hold {
+                let grounded_z = ground_dialog_feet_wire_z(&env.collision, position);
+                Vec3::new(position.x, position.y, grounded_z)
             } else {
-                position.z
+                position
             };
-            prediction.pos = Vec3::new(position.x, position.y, grounded_z);
             **move_intent = kuluu_render::combat_stance::SelfMoveIntent {
                 moving: speed > f32::EPSILON,
                 forward: 1.0,
@@ -1636,6 +1711,7 @@ pub fn dispatch_movement_system(
         } else {
             prediction.pos = target;
             prediction.dialog_walk = None;
+            prediction.event_walk = None;
         }
         prediction.initialized = true;
         locals.walker = super::walker::Walker::default();
@@ -1722,7 +1798,9 @@ pub fn dispatch_movement_system(
     // handler clears: the key yaw (`FFXiMain.dll retail-2026-09` RVA 0x25E100 / 0x25E170) is taken only
     // when the actor's free-run byte holds (RVA 0x1EFC8), and no key reaches the tilt. The analog axes,
     // pad stick and mouse, keep turning a locked camera.
-    let camera_keys = !in_picker && lock_on.target_id.is_none();
+    let camera_keys = !in_picker
+        && lock_on.target_id.is_none()
+        && !crate::view_native::target_selection::ground_target::holds_camera_keys(&mode, keys);
     // During the fight a reel-bound key drives only the reel: it turns neither the camera nor
     // the character. The reference Full layout reels on Numpad4/6 with a still eye
     // (docs/fishing-paired-observations-implement-2660-w50-20261219.json). Other keys keep working.
@@ -2135,7 +2213,6 @@ pub fn dispatch_movement_system(
     if !autorun_steers || camera_panning {
         locals.autorun_steer = None;
     }
-    let self_pos = state.snapshot.self_pos;
 
     let mounted = state.snapshot.self_mount.is_some();
     let run_yps = move_speed_yps(self_pos.speed, mounted);
@@ -2883,6 +2960,36 @@ pub fn note_server_reposition_system(
         });
     if placed.is_some() {
         prediction.server_reposition = placed;
+    }
+}
+
+/// Opens the event walk that a move request for the local player starts.
+pub fn note_event_walk_system(
+    events: Res<kuluu_render::snapshot::EventLog>,
+    mut prediction: ResMut<LocalPlayerPrediction>,
+    mut last_seen: Local<u64>,
+) {
+    let new_count =
+        (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
+    *last_seen = events.pushed_total;
+    let requested = events.recent.iter().rev().take(new_count).any(|event| {
+        matches!(
+            event,
+            kuluu_snapshot::ViewerEvent::Cutscene {
+                cue: kuluu_snapshot::CutsceneCue::ActorMove {
+                    actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                    ..
+                },
+            }
+        )
+    });
+    if requested {
+        let target = prediction.pos;
+        prediction.event_walk = Some(EventWalk {
+            target,
+            still_secs: 0.0,
+            since_report: 0.0,
+        });
     }
 }
 
@@ -4274,6 +4381,52 @@ mod tests {
             .resource::<LocalPlayerPrediction>()
             .dialog_walk
             .is_none());
+        assert!(commands.try_recv().is_err());
+    }
+
+    /// The event draws the player far from its own position, which stays where the
+    /// event began (docs/event-player-end-position-implement-b978-w36-20261223.json).
+    #[test]
+    fn an_event_walk_draws_the_player_beyond_the_resync_distance() {
+        const STEP: f32 = 0.5;
+        const STEPS: usize = 30;
+        let (mut app, mut commands) = movement_app();
+        app.update();
+        app.world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = true;
+        let own = app.world().resource::<SceneState>().snapshot.self_pos;
+        for step in 1..=STEPS {
+            let mut drawn = own;
+            drawn.pos.x += STEP * step as f32;
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .self_drawn_pos = Some(drawn);
+            app.world_mut()
+                .resource_mut::<Time<Fixed>>()
+                .advance_by(kuluu_session::session::SESSION_TICK_PERIOD);
+            app.world_mut().run_schedule(Update);
+            let shown = app.world().resource::<LocalPlayerPrediction>().pos.x;
+            assert!(
+                (shown - drawn.pos.x).abs() < STEP,
+                "step {step}: drawn at {}, shown at {shown}",
+                drawn.pos.x
+            );
+        }
+        app.world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = false;
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_drawn_pos = None;
+        app.world_mut().run_schedule(Update);
+        assert_eq!(
+            app.world().resource::<LocalPlayerPrediction>().pos.x,
+            own.pos.x,
+            "the player is drawn at its own position after the event"
+        );
         assert!(commands.try_recv().is_err());
     }
 

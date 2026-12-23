@@ -116,6 +116,37 @@ impl ItemNum {
     }
 }
 
+/// The look words of a placed mannequin (s2c 0x026). `words[0]` holds the face
+/// in its low byte; `words[1..9]` are the head, body, hands, legs, feet, main,
+/// sub and ranged model ids. All are zero for another item.
+/// vendor/server/src/map/packets/s2c/0x026_item_subcontainer.h.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ItemSubContainer {
+    pub category: u8,
+    pub index: u8,
+    pub words: [u16; 9],
+}
+
+impl ItemSubContainer {
+    const WORDS_AT: usize = 6;
+    pub(crate) const SIZE: usize = Self::WORDS_AT + 18;
+    pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
+        if body.len() < Self::SIZE {
+            return Err(DecodeError::Truncated(Self::SIZE, body.len()));
+        }
+        let mut words = [0u16; 9];
+        let (raw, _) = body[Self::WORDS_AT..Self::SIZE].as_chunks::<2>();
+        for (word, raw) in words.iter_mut().zip(raw) {
+            *word = u16::from_le_bytes(*raw);
+        }
+        Ok(Self {
+            category: body[1],
+            index: body[2],
+            words,
+        })
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct ItemList {
     pub quantity: u32,
@@ -227,30 +258,30 @@ impl FurnishingExtdata {
 /// The planting state of a flowerpot, from its item extdata. The placement
 /// bytes are those of [`FurnishingExtdata`].
 ///
-/// Reference observation
-/// (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json):
-/// after a sow the server set byte 0 to 1 and byte 4 to 2 for Herb Seeds;
-/// Empty Pot cleared both. Values above 1 (growth stages) were not observed.
+/// The pinned FFXiMain reads byte 0 as the growth stage and bit 7 of byte 1 as
+/// the dried flag to pick the pot menu (stage table 0x103865bc) and the
+/// Examine line (function 0x10207e40). Byte 4 is the seed kind: a sow of Herb
+/// Seeds set it to 2
+/// (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FlowerpotExtdata {
     pub stage: u8,
+    pub dried: bool,
     pub seed: u8,
 }
 
 impl FlowerpotExtdata {
     const OFF_STAGE: usize = 0;
+    const OFF_FLAGS: usize = 1;
     const OFF_SEED: usize = 4;
+    const DRIED_BIT: u8 = 0x80;
 
     pub fn decode(extdata: &[u8; 24]) -> Self {
         Self {
             stage: extdata[Self::OFF_STAGE],
+            dried: extdata[Self::OFF_FLAGS] & Self::DRIED_BIT != 0,
             seed: extdata[Self::OFF_SEED],
         }
-    }
-
-    /// Something grows in the pot, so the pot menu offers Empty Pot.
-    pub fn is_sown(self) -> bool {
-        self.stage != 0
     }
 }
 
@@ -627,10 +658,18 @@ mod item_tests {
     fn flowerpot_extdata_reads_the_sown_and_emptied_pot() {
         // The pot's 0x020 extdata after the sow and after Empty Pot.
         let sown = FlowerpotExtdata::decode(&extdata(&[1, 0x40, 0, 0, 2, 0x19, 8, 0, 9]));
-        assert_eq!(sown, FlowerpotExtdata { stage: 1, seed: 2 });
-        assert!(sown.is_sown());
+        assert_eq!(
+            sown,
+            FlowerpotExtdata {
+                stage: 1,
+                dried: false,
+                seed: 2
+            }
+        );
+        let dried = FlowerpotExtdata::decode(&extdata(&[6, 0xc0, 0, 0, 2, 0x19, 8, 0, 9]));
+        assert_eq!((dried.stage, dried.dried), (6, true));
         let emptied = FlowerpotExtdata::decode(&extdata(&[0, 0x40, 0, 0, 0, 0x19, 8, 0, 9]));
-        assert!(!emptied.is_sown());
+        assert_eq!(emptied.stage, 0);
     }
 
     #[test]

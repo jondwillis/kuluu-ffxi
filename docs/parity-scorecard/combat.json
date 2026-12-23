@@ -207,12 +207,11 @@
   {
    "family": "combat",
    "scenario": "Status icon for Prowess: Treasure Casket Rate (effect 777)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fesr",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/chest1.png",
+   "evidence": "artifacts/parity-survey-61fc/w8/pairs/chest1.png; artifacts/implement-1462/b5/icons_kuluu.png (Kuluu bae5dd50b, trial server, 2026-12-22)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows the text '777' instead of the icon."
+   "reason": "Kuluu draws the reference's icon for effect 777, without a number."
   },
   {
    "family": "combat",
@@ -472,11 +471,10 @@
   {
    "family": "combat",
    "scenario": "Zone-in conquest update lines: colour and indent",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-byma",
-   "evidence": "artifacts/parity-survey-20261111/ref-sh69/kox8.png and nat-sh68/kox7.png. Kuluu events.jsonl 13964–13965. K.O. in West Ronfaure and arrival in Southern San d’Oria.",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the three conquest update lines grey and flush left; Kuluu draws them white and indents the second line.",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh69/kox8.png; artifacts/implement-1462/b7/conq_kuluu.png (Kuluu b4fa60d50, --timing, Lobbykone, trial server, 2026-12-22)",
+   "reason": "The three lines start at the left edge and measure (173,172,211); the reference measures (174,173,209) over the same background. The lines were sent to one player with the server's own messageText call.",
    "identity": "november"
   },
   {
@@ -1543,11 +1541,10 @@
   {
    "family": "combat",
    "scenario": "Typed /attack <t> or bare /attack with a sub-target open (/target <stnpc> then Tab): refusal line 'You cannot perform that action on the selected sub-target.' and no switch",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-uttd",
-   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case attack-second-mob-substarget; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
-   "reason_class": "needs-fix",
-   "reason": "Reference starts sub-target selection from the typed /target <stnpc>, Tab cycles it, and /attack <t> and bare /attack print the refusal in log mode 123 while the engagement on A continues. Kuluu '/target <stnpc>' does nothing, so no sub-target exists and the typed second-mob route cannot be reached.",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json; artifacts/survey-485f/w28/ref/a14-attackB-1s5.png; artifacts/implement-1462/b7/atk1_kuluu.png, artifacts/implement-1462/b7/atk2_kuluu.png and artifacts/implement-1462/b7/atk3_kuluu.png (Kuluu b4fa60d50, --timing, Lobbykone, trial server, 2026-12-22)",
+   "reason": "Engaged on one mob with the sub-target on another, '/attack <t>', '/attack' and '/lockon' typed with one slash print the refusal and keep the battle target. Escape returns to the main target.",
    "identity": "november"
   },
   {
@@ -1714,11 +1711,10 @@
   {
    "family": "combat",
    "scenario": "Battle message actor name: no article before a proper-name mob",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.124",
-   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (M2, M3)",
-   "reason_class": "needs-fix",
-   "reason": "Reference writes 'Cerane I Virgaut readies Vorpal Blade.'; Kuluu writes 'The Cerane I Virgaut ...'.",
+   "evidence": "Kuluu ea7062f95 (branch implement-1462-w66), baseline menus, shared server, 2026-12-22: artifacts/implement-1462-w66/cerane3.png against docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (M2, M3)",
+   "reason": "Cerane I Virgaut (zone 81) readies, uses and casts with no 'The' before the name.",
    "identity": "november"
   },
   {
@@ -2024,22 +2020,20 @@
   {
    "family": "combat",
    "scenario": "Level-up line comes before loot lines",
-   "evidence": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug sha256 40ea89e5f691, survey-131d-w444 2026-12-08 local slot 1",
+   "evidence": "docs/shared-server-retrial-implement-1462-w71-20261222.json",
    "identity": "november",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-f8po",
-   "reason": "Reference: gains EXP, attains level, find, obtains. Kuluu: gains EXP, find, obtains, attains level."
+   "reason": "Kuluu c6c663ae1 matches the stored reference observation (re-trial 2026-12-22)."
   },
   {
    "family": "combat",
    "scenario": "EXP chain and parry line modes",
-   "evidence": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug sha256 40ea89e5f691, survey-131d-w444 2026-12-08 local slot 1",
+   "evidence": "docs/shared-server-retrial-implement-1462-w71-20261222.json",
    "identity": "november",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-ebxq",
-   "reason": "Reference prints the EXP chain pair as one entry in mode 121 and parry in mode 29; Kuluu prints two entries with mode null and parry with mode null."
+   "reason": "Kuluu c6c663ae1 matches the stored reference observation (re-trial 2026-12-22)."
   },
   {
    "family": "combat",
@@ -2311,11 +2305,46 @@
   },
   {
    "family": "combat",
+   "scenario": "Battle log: a monster's skill and its damage on the player are one entry with two rows (injected 0x028, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.76",
+   "evidence": "docs/monster-skill-log-entries-and-row-36-implement-1462-w43-20261222.json (reference chat_log, 6 of 6: one mode 28 entry, two rows) against Kuluu 127aafa14 (game 30261102_0, baseline, local slot 0, Shadenative, JonathaMini8044, implement-1462 2026-12-22): 3 of 3 injections give one mode 28 entry with both rows; artifacts/implement-1462/batch/frogkick_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
    "scenario": "Engaged battle menu row chrome",
    "status": "matched",
    "reason": "2026-12-22 implement-b978-w41: Kuluu branch implement-b978-w41 (baseline, game 30261102_0) against the stored reference 4cb22de frame. Same seven rows as choice bars, orange focused bar, solid triangles inside Magic and Disengage.",
    "bead": "kuluu-next-rdqp",
    "evidence": "artifacts/implement-b978-w41/menus37/engaged-menu.jpg; reference artifacts/implement-b978-w40/recheck34/engage-menu.png",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "K.O. by a mob (plain hit or mob skill): the defeat line prints before the killing hit lines",
+   "status": "matched",
+   "reason": "Victim and observer views match for both kill kinds.",
+   "bead": "kuluu-next-f6s0.27.96",
+   "evidence": "docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "K.O. by a mob: the target clears and Enter opens the Return to Home Point prompt",
+   "status": "matched",
+   "reason": "Both clients clear the target, cannot Tab-target while K.O., and open the Yes/No prompt with No selected.",
+   "bead": "kuluu-next-f6s0.27.96",
+   "evidence": "docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Engaged remote player strafing or backing while locked on: walk or run clips, no side or back step, swing ati0/ati1",
+   "status": "matched",
+   "reason": "Kuluu 41cb4c1a2 starts no side or back step on the engaged remote player (24 segments) and shows walk or run for 88 % of the moving time; the reference shows 85 %. Swing clips at00 and at10 as in the reference.",
+   "bead": "kuluu-next-w7r7.152",
+   "evidence": "docs/remote-engaged-player-gait-check-implement-1462-20261223.json; docs/remote-engaged-player-strafe-paired-implement-1462-w80-20261223.json; artifacts/implement-1462/strafe19/",
    "identity": "november"
   }
  ]

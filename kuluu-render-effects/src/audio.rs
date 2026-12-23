@@ -7,10 +7,12 @@ use bevy::asset::Asset;
 use bevy::audio::{AddAudioSource, AudioSink, AudioSinkPlayback, Decodable, Source as RodioSource};
 use bevy::prelude::*;
 use bevy::reflect::TypePath;
-use bevy::tasks::{futures_lite::future, AsyncComputeTaskPool};
+use bevy::tasks::futures_lite::future;
 use ffxi_audio::{decode_file, find_audio, AudioKind, DecodedAudio};
 use kuluu_snapshot::ViewerEvent;
 
+#[cfg(test)]
+mod bgm_pipeline_tests;
 mod bgm_switch;
 mod fade;
 pub mod footstep;
@@ -18,12 +20,16 @@ mod party_cause;
 pub mod se_mixer;
 mod slot_ramp;
 pub mod start_gate;
+mod voice;
+pub mod voice_pool;
 pub use start_gate::{loop_may_start, sfx_start_index};
 pub mod weapon_draw;
 pub mod zone_ambience;
 pub use bgm_switch::*;
 pub use fade::*;
 pub use slot_ramp::*;
+use voice::{update_sfx_voices, voice_mix, SfxVoice};
+pub use voice::{EarGains, SfxListenerQuery};
 
 pub use kuluu_render_core::audio_state::{
     party_invitation_sound, AudioMuteState, SfxEvent, SystemSfxTable, ATTACHED_VERTICAL_WEIGHT,
@@ -40,8 +46,11 @@ pub struct PcmAudio {
 
     pub loop_count: Option<Arc<AtomicU64>>,
 
-    /// Per-ear gains `[left, right]` for a panned cue. A mono file plays as stereo when set.
-    pub ear_gains: Option<[f32; 2]>,
+    /// The sample index playback starts at.
+    pub start_sample: usize,
+
+    /// Gains of a panned cue. A mono file plays as stereo when set.
+    pub ear_gains: Option<EarGains>,
 }
 
 impl PcmAudio {
@@ -55,8 +64,22 @@ impl PcmAudio {
             channels: d.channels as u16,
             loop_start_sample,
             loop_count: None,
+            start_sample: 0,
             ear_gains: None,
         }
+    }
+
+    /// Starts playback `secs` into the sound, with its loops counted in.
+    pub fn starting_after(mut self, secs: f32) -> Self {
+        let channels = usize::from(self.channels.max(1));
+        let elapsed = (secs.max(0.0) * self.sample_rate as f32) as usize * channels;
+        self.start_sample = match self.loop_start_sample {
+            Some(start) if elapsed >= self.samples.len() && start < self.samples.len() => {
+                start + (elapsed - start) % (self.samples.len() - start)
+            }
+            _ => elapsed.min(self.samples.len()),
+        };
+        self
     }
 
     pub fn with_loop(mut self, loop_start_sample: Option<usize>) -> Self {
@@ -70,7 +93,7 @@ impl PcmAudio {
     }
 
     /// A copy that shares the samples and plays through the given per-ear gains.
-    pub fn panned(&self, ear_gains: [f32; 2]) -> Self {
+    pub fn panned(&self, ear_gains: EarGains) -> Self {
         Self {
             ear_gains: Some(ear_gains),
             ..self.clone()
@@ -85,7 +108,7 @@ pub struct PcmSource {
     pos: usize,
     loop_start_sample: Option<usize>,
     loop_count: Option<Arc<AtomicU64>>,
-    ear_gains: Option<[f32; 2]>,
+    ear_gains: Option<EarGains>,
     // The right-ear sample of an upmixed mono frame, emitted after its left-ear sample.
     pending_right: Option<f32>,
 }
@@ -116,7 +139,7 @@ impl Iterator for PcmSource {
             self.pos % self.channels as usize
         };
         let s = self.next_source_sample()?;
-        match self.ear_gains {
+        match self.ear_gains.as_ref().map(EarGains::get) {
             Some([left, right]) if self.channels == 1 => {
                 self.pending_right = Some(s * right);
                 Some(s * left)
@@ -185,10 +208,10 @@ impl Decodable for PcmAudio {
             samples: self.samples.clone(),
             sample_rate: self.sample_rate,
             channels: self.channels,
-            pos: 0,
+            pos: self.start_sample,
             loop_start_sample: self.loop_start_sample,
             loop_count: self.loop_count.clone(),
-            ear_gains: self.ear_gains,
+            ear_gains: self.ear_gains.clone(),
             pending_right: None,
         }
     }
@@ -619,11 +642,7 @@ pub fn apply_bgm_system(
     };
 
     let now = time.elapsed_secs();
-    let resolved = if mute.bgm {
-        None
-    } else {
-        resolve_audible_slot(&slots, &state)
-    };
+    let resolved = resolve_audible_slot(&slots, &state);
 
     if bgm_swap_needed(slots.active, resolved) {
         info!(
@@ -649,20 +668,38 @@ pub fn apply_bgm_system(
             slot,
             track_id,
             ramp_in,
-            decode: AsyncComputeTaskPool::get()
-                .spawn(async move { decode_bgm(&install, track_id) }),
+            decode: None,
+            held: false,
         });
     } else {
         slots.active = resolved;
     }
 
-    let Some(due) = pending.as_mut().filter(|p| now >= p.start_at) else {
+    let Some(due) = pending.as_mut() else {
         return;
     };
-    let Some(decoded) = future::block_on(future::poll_once(&mut due.decode)) else {
+    if !mute.bgm && due.decode.is_none() {
+        due.decode = Some(decode_bgm_task(install, due.track_id));
+    }
+    if now < due.start_at {
+        return;
+    }
+    // The reference streams a muted track. A track that comes due while muted is not decoded
+    // until the unmute, and then starts where the stream would be.
+    if mute.bgm {
+        due.held = true;
+        return;
+    }
+    let Some(decoded) = due
+        .decode
+        .as_mut()
+        .and_then(|task| future::block_on(future::poll_once(task)))
+    else {
         return;
     };
-    let (slot, track_id, ramp_in) = (due.slot, due.track_id, due.ramp_in);
+    let late_secs = if due.held { now - due.start_at } else { 0.0 };
+    let ramp_in = due.ramp_in && late_secs < BGM_RETURN_FADE_IN_SECS;
+    let (slot, track_id) = (due.slot, due.track_id);
     *pending = None;
     let Some(DecodedBgm { mut pcm, frames }) = decoded else {
         return;
@@ -674,7 +711,9 @@ pub fn apply_bgm_system(
         pcm = pcm.with_loop(Some(0));
     }
     let loop_counter = Arc::new(AtomicU64::new(0));
-    pcm = pcm.with_loop_counter(loop_counter.clone());
+    pcm = pcm
+        .with_loop_counter(loop_counter.clone())
+        .starting_after(late_secs);
     slots.bgm_loop_counter = Some(loop_counter);
     let handle = pcm_assets.add(pcm);
 
@@ -884,9 +923,9 @@ pub struct SfxMix {
 }
 
 impl SfxMix {
-    /// Per-ear gains, or `None` for a centred cue that plays unchanged.
-    pub fn ear_gains(&self) -> Option<[f32; 2]> {
-        (se_mixer::pan_hundredths(self.pan) != 0).then(|| se_mixer::ear_gains(self.pan))
+    /// Per-ear gains; a centred cue has unity in both.
+    pub fn ear_gains(&self) -> [f32; 2] {
+        se_mixer::ear_gains(self.pan)
     }
 }
 
@@ -1032,28 +1071,19 @@ pub fn play_sfx_system(
     mut events: MessageReader<SfxEvent>,
     slots: Res<BgmSlots>,
     mute: Res<AudioMuteState>,
-    listener_player: Query<&Transform, With<kuluu_render_core::components::IsSelf>>,
-    listener_camera: Query<
-        (&GlobalTransform, Option<&Projection>),
-        With<kuluu_render_core::view_camera::OperatorCamera>,
-    >,
+    listeners: SfxListenerQuery,
     mut cache: ResMut<SfxCache>,
     mut pcm_assets: ResMut<Assets<PcmAudio>>,
     mut commands: Commands,
     mut toasts: MessageWriter<kuluu_render_core::snapshot::ToastEvent>,
     mut last_chat: Local<Option<(u32, std::time::Instant)>>,
     mut warned: Local<bool>,
+    mut pool: ResMut<voice_pool::SeVoicePool>,
 ) {
     if events.is_empty() {
         return;
     }
-    let listeners = SfxListeners {
-        player: listener_player.iter().next().map(|xf| xf.translation),
-        camera: listener_camera
-            .iter()
-            .next()
-            .map(|(xf, projection)| SfxCameraEar::new(xf, projection)),
-    };
+    let listeners = listeners.get();
     // A muted run still records each request, so a silent verification run keeps its cue log.
     if mute.sfx {
         for ev in events.read() {
@@ -1080,11 +1110,7 @@ pub fn play_sfx_system(
         if sfx_start_index(ev, &listeners) == Some(0) {
             continue;
         }
-        let mut mix = sfx_mix(ev, &listeners, mute.effects);
-        if ev.keep_audible && mix.index == 0 && mute.effects > 0.0 {
-            mix.index = 1;
-            mix.amplitude = se_mixer::index_amplitude(1, mix.pan);
-        }
+        let mix = voice_mix(ev, &listeners, mute.effects);
         // Kuluu's master volume has no reference counterpart; it scales the reference level.
         let volume = mix.amplitude * mute.master;
         info!(
@@ -1101,18 +1127,34 @@ pub fn play_sfx_system(
         let Some(mut handle) = cache.handle(&install, &mut pcm_assets, ev.se_id, false) else {
             continue;
         };
-        if let Some(gains) = mix.ear_gains() {
-            // A panned copy shares the decoded samples; it is freed with its despawned player.
-            if let Some(panned) = pcm_assets.get(&handle).map(|pcm| pcm.panned(gains)) {
+        if !pool.claim() {
+            debug!(target: "audio::sfx", se_id = ev.se_id, busy = pool.busy(), "sfx refused, voices full");
+            continue;
+        }
+        let voice = ev.emitter.map(|_| SfxVoice {
+            request: *ev,
+            ears: EarGains::new(mix.ear_gains()),
+        });
+        if let Some(voice) = &voice {
+            // The copy shares the decoded samples; it is freed with its despawned player.
+            let panned = pcm_assets
+                .get(&handle)
+                .map(|pcm| pcm.panned(voice.ears.clone()));
+            if let Some(panned) = panned {
                 handle = pcm_assets.add(panned);
             }
         }
-        commands.spawn((
+        debug!(target: "audio::sfx", se_id = ev.se_id, busy = pool.busy(), "sfx voice started");
+        let mut player = commands.spawn((
             InGameEntity,
+            voice_pool::SeVoice,
             OneShotSfxId(ev.se_id),
             AudioPlayer(handle),
             PlaybackSettings::DESPAWN.with_volume(bevy::audio::Volume::Linear(volume)),
         ));
+        if let Some(voice) = voice {
+            player.insert(voice);
+        }
 
         let now = std::time::Instant::now();
         let dup = matches!(
@@ -1193,7 +1235,6 @@ pub fn fire_system_sfx_events(
             ViewerEvent::ZoneChanged { .. } => table.zone_changed,
             ViewerEvent::LowHp { .. } => table.low_hp,
             ViewerEvent::EngagedBy { .. } => table.engaged_by,
-            ViewerEvent::TellReceived { .. } => table.tell_received,
             ViewerEvent::SkillLevelUp { .. } => table.skill_level_up,
             _ => None,
         };
@@ -1262,6 +1303,7 @@ impl Plugin for AudioPlugin {
             app.add_observer(log_sfx_sink_added);
         }
         app.add_audio_source::<PcmAudio>();
+        app.add_plugins(voice_pool::SeVoicePoolPlugin);
         app.init_resource::<BgmSlots>()
             .init_resource::<BgmPlaybackState>()
             .init_resource::<AudioMuteState>()
@@ -1279,6 +1321,7 @@ impl Plugin for AudioPlugin {
                 Update,
                 (
                     play_sfx_system,
+                    update_sfx_voices,
                     tick_audio_fades,
                     apply_master_volume_on_change,
                 )
@@ -1680,6 +1723,7 @@ mod tests {
             is_party_leader: false,
             is_alliance_leader: false,
             party_no: 0,
+            is_level_sync: false,
             in_mog_house: false,
         }
     }
@@ -2199,30 +2243,50 @@ mod tests {
     }
 
     #[test]
-    fn bgm_mute_resolves_to_silence_regardless_of_slot_state() {
-        let mut slots = BgmSlots::default();
-        slots.tracks[0] = Some(101);
-        let state = BgmPlaybackState::default();
-
-        let mute = AudioMuteState::default();
-        let resolved = if mute.bgm {
-            None
-        } else {
-            resolve_audible_slot(&slots, &state)
+    fn a_held_track_starts_where_the_muted_stream_would_be() {
+        let pcm = PcmAudio {
+            samples: (0..10).map(|n| n as f32).collect::<Vec<_>>().into(),
+            sample_rate: 1,
+            channels: 1,
+            loop_start_sample: Some(4),
+            loop_count: None,
+            start_sample: 0,
+            ear_gains: None,
         };
-        assert_eq!(resolved, Some((0, 101)));
+        let first = |secs: f32| pcm.clone().starting_after(secs).decoder().next();
+        assert_eq!(first(0.0), Some(0.0));
+        assert_eq!(first(3.0), Some(3.0));
+        // Six samples repeat after the first pass of ten.
+        assert_eq!(first(10.0), Some(4.0));
+        assert_eq!(first(17.0), Some(5.0));
+    }
 
-        let mute = AudioMuteState {
-            bgm: true,
-            sfx: false,
+    #[test]
+    fn a_mute_keeps_the_playing_track_and_its_voice() {
+        let mut app = App::new();
+        app.add_plugins((bevy::MinimalPlugins, bevy::asset::AssetPlugin::default()));
+        app.init_asset::<PcmAudio>()
+            .add_message::<kuluu_render_core::snapshot::ToastEvent>()
+            .init_resource::<BgmPlaybackState>()
+            .init_resource::<AudioMuteState>()
+            .add_systems(Update, apply_bgm_system);
+        let voice = app.world_mut().spawn_empty().id();
+        let mut slots = BgmSlots {
+            install_root: Some(PathBuf::from("unused")),
+            active: Some((0, 107)),
+            active_entity: Some(voice),
             ..Default::default()
         };
-        let resolved = if mute.bgm {
-            None
-        } else {
-            resolve_audible_slot(&slots, &state)
-        };
-        assert_eq!(resolved, None);
+        slots.tracks[0] = Some(107);
+        app.insert_resource(slots);
+        for muted in [true, false] {
+            app.world_mut().resource_mut::<AudioMuteState>().bgm = muted;
+            app.update();
+            let slots = app.world().resource::<BgmSlots>();
+            assert_eq!(slots.active, Some((0, 107)));
+            assert_eq!(slots.active_entity, Some(voice));
+            assert!(app.world().get::<AudioFade>(voice).is_none());
+        }
     }
 
     #[test]
@@ -2390,7 +2454,7 @@ mod tests {
         let mix = sfx_mix(&cue, &listeners, 1.0);
         assert_eq!((mix.index, mix.pan), (127, se_mixer::CENTRE_PAN));
         assert_eq!(se_mixer::level_hundredths(mix.index, mix.pan), -298);
-        assert_eq!(mix.ear_gains(), None);
+        assert_eq!(mix.ear_gains(), [1.0, 1.0]);
         // The Sound Effects Volume indexes the curve; it is not a linear gain.
         let lowered = sfx_mix(&cue, &listeners, 0.63);
         assert_eq!(lowered.index, 80);
@@ -2456,7 +2520,7 @@ mod tests {
             1.0,
         );
         assert!(right.pan > se_mixer::CENTRE_PAN, "pan byte {}", right.pan);
-        let [left_gain, right_gain] = right.ear_gains().unwrap();
+        let [left_gain, right_gain] = right.ear_gains();
         assert!(left_gain < right_gain);
 
         let behind = sfx_mix(
@@ -2477,9 +2541,10 @@ mod tests {
             channels: 1,
             loop_start_sample: None,
             loop_count: None,
+            start_sample: 0,
             ear_gains: None,
         }
-        .panned([0.25, 1.0]);
+        .panned(EarGains::new([0.25, 1.0]));
         let source = pcm.decoder();
         assert_eq!(source.channels().get(), 2);
         assert_eq!(source.current_span_len(), Some(4));
@@ -2526,6 +2591,7 @@ mod tests {
             })
             .init_resource::<AudioMuteState>()
             .init_resource::<SfxCache>()
+            .init_resource::<voice_pool::SeVoicePool>()
             .add_systems(Update, play_sfx_system);
 
         let player = Vec3::new(12.0, 1.0, -30.0);
@@ -2685,6 +2751,7 @@ mod tests {
             })
             .init_resource::<AudioMuteState>()
             .init_resource::<SfxCache>()
+            .init_resource::<voice_pool::SeVoicePool>()
             .init_resource::<ZoneAmbientBed>()
             .insert_resource(ZonePlaceCode {
                 zone_file: Some(ffxi_dat::file_ids::WEST_RONFAURE_ZONE_DAT),
@@ -2866,113 +2933,5 @@ mod tests {
         assert_ne!(looped, once);
         assert!(assets.get(&looped).unwrap().loop_start_sample.is_some());
         assert_eq!(assets.get(&once).unwrap().loop_start_sample, None);
-    }
-
-    const ZONE_DAY_TRACK: u16 = 101;
-
-    fn bgm_app(install: PathBuf) -> App {
-        let mut app = App::new();
-        app.add_plugins(bevy::MinimalPlugins);
-        app.add_plugins(bevy::asset::AssetPlugin::default());
-        app.init_asset::<PcmAudio>();
-        app.insert_resource(BgmSlots {
-            install_root: Some(install),
-            ..Default::default()
-        })
-        .init_resource::<EventLog>()
-        .init_resource::<BgmPlaybackState>()
-        .init_resource::<AudioMuteState>()
-        .init_resource::<kuluu_render_core::snapshot::SceneState>()
-        .add_message::<kuluu_render_core::snapshot::ToastEvent>()
-        .add_systems(
-            Update,
-            (drain_music_events_system, apply_bgm_system).chain(),
-        );
-        app
-    }
-
-    fn change_music(app: &mut App, track_id: u16) {
-        app.world_mut()
-            .resource_mut::<EventLog>()
-            .push(ViewerEvent::MusicChanged { slot: 0, track_id });
-    }
-
-    /// Updates until the music's entity is up; the decode runs on a task.
-    fn await_bgm_entity(app: &mut App) -> Entity {
-        const DEADLINE: std::time::Duration = std::time::Duration::from_secs(60);
-        let started = std::time::Instant::now();
-        loop {
-            app.update();
-            if let Some(entity) = app.world().resource::<BgmSlots>().active_entity {
-                return entity;
-            }
-            assert!(started.elapsed() < DEADLINE, "the track never started");
-            std::thread::sleep(std::time::Duration::from_millis(1));
-        }
-    }
-
-    /// An uncompressed mono track (ffxi-audio/src/header.rs `parse_bgw`).
-    fn write_pcm_track(install: &std::path::Path, track_id: u16, samples: &[i16]) {
-        let mut bytes = vec![0u8; 48];
-        bytes[..8].copy_from_slice(b"BGMStrea");
-        bytes[0x0C..0x10].copy_from_slice(&1u32.to_le_bytes());
-        bytes[0x18..0x1C].copy_from_slice(&(samples.len() as u32).to_le_bytes());
-        bytes[0x1C..0x20].copy_from_slice(&(-1i32).to_le_bytes());
-        bytes[0x20..0x24].copy_from_slice(&44100u32.to_le_bytes());
-        bytes[0x2E] = 1;
-        bytes[0x2F] = 1;
-        bytes.extend(samples.iter().flat_map(|sample| sample.to_le_bytes()));
-        let data = install.join("sound/win/music/data");
-        std::fs::create_dir_all(&data).unwrap();
-        std::fs::write(data.join(format!("music{track_id:03}.bgw")), bytes).unwrap();
-    }
-
-    #[test]
-    fn a_track_decodes_on_a_task_and_then_starts() {
-        const SILENT_TRACK: u16 = 999;
-        let install = std::env::temp_dir().join(format!("kuluu-bgm-decode-{}", std::process::id()));
-        write_pcm_track(&install, ZONE_DAY_TRACK, &[0, i16::MAX, 0, i16::MIN]);
-        let mut app = bgm_app(install.clone());
-
-        change_music(&mut app, SILENT_TRACK);
-        app.update();
-        let slots = app.world().resource::<BgmSlots>();
-        assert_eq!(slots.active, Some((0, SILENT_TRACK)));
-        assert!(slots.active_entity.is_none());
-
-        change_music(&mut app, ZONE_DAY_TRACK);
-        let entity = await_bgm_entity(&mut app);
-        let handle = app
-            .world()
-            .get::<AudioPlayer<PcmAudio>>(entity)
-            .expect("player")
-            .0
-            .clone();
-        let pcm = app
-            .world()
-            .resource::<Assets<PcmAudio>>()
-            .get(&handle)
-            .expect("decoded track");
-        assert_eq!(pcm.samples.len(), 4);
-        assert_eq!(pcm.loop_start_sample, Some(0));
-        std::fs::remove_dir_all(install).unwrap();
-    }
-
-    #[test]
-    fn bgm_pipeline_end_to_end_with_real_install() {
-        let Some(root) = ffxi_dat::archive::open_test_install() else {
-            return;
-        };
-        let mut app = bgm_app(root.root().to_path_buf());
-        change_music(&mut app, ZONE_DAY_TRACK);
-        let entity = await_bgm_entity(&mut app);
-        assert_eq!(
-            app.world().resource::<BgmSlots>().active,
-            Some((0, ZONE_DAY_TRACK))
-        );
-        assert!(
-            app.world().get::<AudioPlayer<PcmAudio>>(entity).is_some(),
-            "the spawned entity should carry an AudioPlayer<PcmAudio> component"
-        );
     }
 }

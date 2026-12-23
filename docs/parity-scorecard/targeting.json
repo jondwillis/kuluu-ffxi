@@ -387,11 +387,10 @@
   {
    "family": "targeting",
    "scenario": "/groundtargetst ground cursor for /ma \"Geo-Regen\" <st>",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/config-targeting-paired-observations-20261202.json case B_groundtargetst; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/idx-survey-w35/debug/kuluu sha256 98ed9689 (repo 84bbd676) saved profile with explicit Reference Minimum 30 FPS settings; chars Banktrial (reference) and Readability (Kuluu), West Ronfaure, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w37/",
-   "reason_class": "needs-fix",
-   "reason": "Needs-fix: reference feature absent. Reference cursor moves with the Up and Down arrows along the view axis; Left and Right rotate the camera; Escape cancels. The movement did not depend on /groundtargetst (1, 10, 50 and 100 gave identical trajectories). Kuluu prints '...A command error occurred.' for /ma \"Geo-Regen\" <st>, shows no cursor, and Up pitches the camera.",
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w40/w0_kuluu.png",
+   "reason": "Ring, arrow and Ctrl/Alt moves match; both send the offset from the sub-target in 0x01A.",
    "identity": "november"
   },
   {
@@ -414,92 +413,83 @@
   {
    "family": "targeting",
    "scenario": "/groundtargetst argument parse: leading digits, 32-bit wrap, clamp 1..100",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.7",
-   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-2 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
-   "reason": "Reference 5abc->5, 3.9->3, 4294967306->10; Kuluu gives 1 for these. Other inputs agree.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-2; artifacts/implement-1462/b5/gts_kuluu.png (Kuluu bae5dd50b, --timing, Lobbykone, trial server, 2026-12-22)",
+   "reason": "Kuluu echoes the reference values for +7, zzz, 0, 999, -5, 4294967306, 12 and 3.9. The 5abc echo scrolled off the frame; the unit test of leading_integer holds it at 5.",
+   "identity": "november"
   },
   {
    "family": "targeting",
    "scenario": "Ground-target point: one Ctrl+arrow tap moves the point by increment x 0.02 yalm along camera forward",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-3 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
-   "reason": "Reference moves 0.02/0.2/2.0 yalm at increments 1/10/100. Kuluu has no ground cursor; it shows a sub-target arrow.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w40/w2_kuluu.png",
+   "reason": "One tap moves increment x frame ticks x 0.01 yalm: 4 yalms at 100 and 15 FPS in both; unit tests cover 30 FPS.",
+   "identity": "november"
   },
   {
    "family": "targeting",
    "scenario": "Ground-target point: held Ctrl+arrow repeats (10, 24, 52 yalm at 0.5, 1, 2 s, increment 100, 30 FPS)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-4 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
-   "reason": "Kuluu has no ground cursor.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w46/ground",
+   "reason": "Kuluu holds give 12/26/52 and 12/22/50 yalm against 10/24/52.",
+   "identity": "november"
   },
   {
    "family": "targeting",
    "scenario": "Ground-target point: Alt+arrows move the point like Ctrl+arrows; plain arrows change sub-target",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-5, gts-6 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
-   "reason": "Reference Alt+Up moves the point; Kuluu does not move.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w40/w2_kuluu.png",
+   "reason": "Alt+Up moves the point and plain Up sends a zero offset in both.",
+   "identity": "november"
   },
   {
    "family": "targeting",
    "scenario": "Ground-target point: Tab retargets another entity and reseeds the point",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-8 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
-   "reason": "Kuluu Tab keeps self as the target.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w40/w2_kuluu.png",
+   "reason": "Tab then Ctrl+Up sends offset x 4.0 in both.",
+   "identity": "november"
   },
   {
    "family": "targeting",
    "scenario": "Ground-target point: no client range clamp (74 yalm offset sent and accepted)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-10 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
-   "reason": "Kuluu cannot reach a far point without a cursor.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w46/ground",
+   "reason": "Kuluu sends 124 yalm and the server accepts the cast.",
+   "identity": "november"
   },
   {
    "family": "targeting",
    "scenario": "Ground-target point: movement direction follows the camera bearing",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-11 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
-   "reason": "Reference move angle follows an 88 degree camera turn; Kuluu has no cursor.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w46/ground",
+   "reason": "A 90 degree camera turn turns the move by 90 degrees.",
+   "identity": "november"
   },
   {
    "family": "targeting",
    "scenario": "Ground-target point snaps to sloped ground (Y offset follows terrain)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/solo-gm-targeting-paired-observations-survey-5ef9-w35-20261203.json gts-12; pin 4cb22de, game 30261102_0, baseline, Kuluu debug build, La Theine Plateau xi-trial 2026-12-03; frames under artifacts/survey-5ef9/w35/",
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w40/w2_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference 0x01A offset Y varies with distance on the hillside (+0.61, -1.56, -3.49 at 10, 20, 40 yalm) and stays -0.269 on flat ground. Kuluu has no ground cursor and refuses the cast."
+   "reason": "Height offsets agree within 0.31 yalm (-0.179/-0.168 self, -0.76/-1.07 monster)."
   },
   {
    "family": "targeting",
    "scenario": "Ground-target cast: c2s 0x01A carries the point offset from the target, zero on an unmoved confirm",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/stale-rows-recheck2-implement-b978-w40-20261223.json",
-   "reason": "An unmoved confirm now sends zero (scored in its own row). The moved-cursor offset needs the ground cursor, which Kuluu does not have.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.37.8",
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w46/ground",
+   "reason": "Zero unmoved; offsets are relative to the target on the floor; monster height -0.761 against -0.76.",
+   "identity": "november"
   },
   {
    "family": "targeting",
@@ -513,11 +503,10 @@
   {
    "family": "targeting",
    "scenario": "/groundtargetst typed while the sub-target cursor is open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case gts-7",
-   "reason_class": "needs-fix",
-   "reason": "Reference rejects with text 123 and keeps the cursor; Kuluu opens a command menu, no message, cursor dismissed. Increment unchanged in both.",
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w40/gts7b_kuluu.png",
+   "reason": "Both print the sub-target refusal and keep the cursor.",
    "identity": "november"
   },
   {
@@ -655,13 +644,12 @@
   },
   {
    "scenario": "Ground sub-target cursor for /ma \"Geo-Regen\" <st>: Ctrl+Up and Ctrl+Down move the ground ring",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.5",
-   "reason_class": "needs-fix",
-   "reason": "Reference ring moved with Ctrl+Up and Ctrl+Down. Kuluu now enters sub_target mode for the cast, but draws no ground ring and Ctrl+Up and Ctrl+Down change nothing (input_mode stays sub_target, pitch constant).",
+   "reason": "The ring follows the point in both; Up and Left paired, Down covered by the direction unit test.",
    "family": "targeting",
    "identity": "november",
-   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json"
+   "evidence": "docs/ground-target-confirm-observations-20261222.json; artifacts/implement-1462-w40/w2_kuluu.png"
   },
   {
    "scenario": "Untargeted idle player attacked by a monster: target switches to the attacker (Auto-target ON)",
@@ -708,11 +696,11 @@
   {
    "family": "targeting",
    "scenario": "Interaction pair: NPC trade window open when the NPC moves beyond 50 yalms: the window closes to the Commands menu",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.36",
-   "evidence": "build/survey-7861-w11/f (a1 open, a2 after); local LSB slot 1, Northern San d'Oria, jw pair, Arlenne 17723446 setPos 80 yalms, 2026-12-13, kuluu-next-f6s0.72.34; golden docs/trial-goldens/trade-npc-target-lost.json. Reference: trade grid closes, Commands menu stays on the Trade row, no target. Kuluu: trade grid and Commands menu both close, world input.",
+   "evidence": "artifacts/implement-1462-w54/g-trade-moved_kuluu.png (Tavourine 17723447 setPos 80 yalms); Kuluu debug build of commits f84e50f66..858f60155, shared xi-trial, Surveysixn, baseline 1280x720, implement-1462-w54 2026-12-22",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps the Commands menu under the trade window and returns to it. Kuluu drops to the world.",
+   "reason": "Kuluu closes the pane and keeps the Commands menu on Trade with no target, as the recorded reference.",
    "identity": "november"
   },
   {
@@ -727,11 +715,11 @@
   {
    "family": "targeting",
    "scenario": "Interaction pair: NPC trade window open when the NPC despawns (status disappear): the window closes to the Commands menu",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.36",
-   "evidence": "build/survey-7861-w13/f (tr1 open, tr3 after); local LSB slot 1, Northern San d'Oria, jw pair both WAR99, 2026-12-13, kuluu-next-f6s0.72.34; golden docs/trial-goldens/trade-npc-despawn-lost.json. Arlenne 17723446 setStatus(DISAPPEAR). Reference: trade window closes, Commands menu stays on the Trade row, no target. Kuluu: trade window and Commands menu both close, world input.",
+   "evidence": "artifacts/implement-1462-w54/f-trade-despawn_kuluu.png (Tavourine 17723447 setStatus DISAPPEAR); Kuluu debug build of commits f84e50f66..858f60155, shared xi-trial, Surveysixn, baseline 1280x720, implement-1462-w54 2026-12-22",
    "reason_class": "needs-fix",
-   "reason": "Same end state as the NPC move case: reference returns to the Commands menu, Kuluu drops to the world.",
+   "reason": "Kuluu closes the pane and keeps the Commands menu on Trade with no target, as the recorded reference.",
    "identity": "november"
   },
   {

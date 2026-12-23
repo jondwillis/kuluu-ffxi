@@ -1,12 +1,19 @@
 //! The Gardening levels of the Mog Menu: the placed flowerpots of a safe,
-//! the menu of one pot, the seeds of a safe and the two Yes / No questions
-//! (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
+//! the menu of one pot, the seeds and crystals of a safe and the Yes / No
+//! questions
+//! (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json,
+//! docs/world-npc-mog-house-paired-observations-20261128.json).
 //!
 //! The levels are built here and pushed on the shared level stack. The
 //! session prints the Moogle lines of each step and sends the c2s 0x0FC,
-//! 0x0FD and 0x0FE requests. The server's sow result and sown-pot details
-//! arrive as ordinary message packets.
+//! 0x0FD, 0x0FE and 0x0FF requests. The server's result lines and planted-pot
+//! details arrive as ordinary message packets.
+//!
+//! Which rows a pot menu has and which line Examine prints come from static
+//! reading of the pinned FFXiMain: the stage table at 0x103865bc and the
+//! function at 0x10207e40. Both use only the stage and dried flag of the pot.
 
+use ffxi_proto::decode::FlowerpotExtdata;
 use kuluu_snapshot::{GardeningPot, MogHouseMenuLevel};
 use serde::{Deserialize, Serialize};
 
@@ -16,30 +23,120 @@ use super::{
 };
 use crate::state::DialogState;
 
+/// A Moogle line of the install's system-message table, by entry number. The
+/// reference prints the line with this number at each step.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MoogleLine {
+    /// Always this entry.
+    Entry(u16),
+    /// One of two wordings, this entry or the next, which the reference picks
+    /// with `rand() & 1` on each Examine.
+    Either(u16),
+}
+
 /// Printed each time the pot list is shown, also after Escape, No and Yes.
-pub const POT_LIST_LINE: &str = "Moogle : Choose a flowerpot, kupo.";
+pub const POT_LIST_LINE: MoogleLine = MoogleLine::Entry(61);
 /// Printed when a safe is chosen in the seed chooser, as the seed list opens.
-pub const SEED_SAFE_LINE: &str = "Moogle : Choose which type of seeds to plant, kupo.";
+pub const SEED_SAFE_LINE: MoogleLine = MoogleLine::Entry(75);
+/// Printed when a safe is chosen in the crystal chooser.
+pub const CRYSTAL_SAFE_LINE: MoogleLine = MoogleLine::Entry(76);
 /// Printed when a seed row is chosen, before "Sow seeds?".
-pub const SOW_LINE: &str = "Moogle : Plant these seeds, kupo?";
-/// Examine on an empty pot.
-pub const EXAMINE_EMPTY_LINE: &str = "Moogle : There is no plant in this flowerpot, kupo.";
-/// Examine on a sown pot. The reference printed this wording twice and "There
-/// are seeds planted in this flowerpot, kupo." once; what selects one is not
-/// known.
-pub const EXAMINE_SOWN_LINE: &str = "Moogle : There are seeds in this pot, kupo.";
+pub const SOW_LINE: MoogleLine = MoogleLine::Entry(83);
+/// Printed when a crystal row is chosen, before the question.
+pub const FEED_LINE: MoogleLine = MoogleLine::Entry(84);
+/// Printed when Dry Flowers is chosen, before "Dry out this plant?".
+pub const DRY_LINES: [MoogleLine; 2] = [MoogleLine::Entry(77), MoogleLine::Entry(86)];
+/// Printed when Harvest is chosen, before the question.
+pub const HARVEST_LINES: [MoogleLine; 2] = [MoogleLine::Entry(78), MoogleLine::Entry(85)];
 /// Printed when Empty Pot is chosen, before "Throw this away?".
-pub const EMPTY_LINES: [&str; 2] = [
-    "Moogle : This plant will be gone forever if I throw it out, kupo.",
-    "Moogle : Throw it away, kupo!?",
-];
+pub const EMPTY_LINES: [MoogleLine; 2] = [MoogleLine::Entry(79), MoogleLine::Entry(87)];
+
+const EXAMINE_EMPTY_ENTRY: u16 = 62;
+const EXAMINE_SEEDS_ENTRY: u16 = 63;
+const EXAMINE_GROWING_ENTRY: u16 = 65;
+const EXAMINE_POORLY_ENTRY: u16 = 67;
+const EXAMINE_BLOOMING_ENTRY: u16 = 69;
+const EXAMINE_READY_ENTRY: u16 = 71;
+const EXAMINE_WITHERED_ENTRY: u16 = 73;
+const EXAMINE_DRIED_ENTRY: u16 = 139;
+
+/// The line Examine prints for `pot`, or `None` for a stage past the last.
+pub fn examine_line(pot: FlowerpotExtdata) -> Option<MoogleLine> {
+    if pot.dried {
+        return Some(MoogleLine::Entry(EXAMINE_DRIED_ENTRY));
+    }
+    Some(match pot.stage {
+        0 => MoogleLine::Entry(EXAMINE_EMPTY_ENTRY),
+        1 => MoogleLine::Either(EXAMINE_SEEDS_ENTRY),
+        2 | 3 | 5 | 6 | 8 => MoogleLine::Either(EXAMINE_GROWING_ENTRY),
+        4 | 7 => MoogleLine::Either(EXAMINE_POORLY_ENTRY),
+        9 => MoogleLine::Either(EXAMINE_BLOOMING_ENTRY),
+        10 => MoogleLine::Either(EXAMINE_READY_ENTRY),
+        11 => MoogleLine::Either(EXAMINE_WITHERED_ENTRY),
+        _ => return None,
+    })
+}
+
+/// The six pot menus of the reference, `plnt1` to `plnt4` and `plnt6`.
+/// `plnt5` (Examine, Harvest, Exit) is not in its stage table.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PotMenu {
+    Empty,
+    Growing,
+    Hungry,
+    Mature,
+    Finished,
+}
+
+impl PotMenu {
+    pub const COUNT: usize = 5;
+
+    pub fn of(pot: FlowerpotExtdata) -> Option<Self> {
+        if pot.dried && pot.stage < 12 {
+            return Some(Self::Finished);
+        }
+        Some(match pot.stage {
+            0 => Self::Empty,
+            2 | 3 | 5 | 6 | 8 | 9 => Self::Growing,
+            4 | 7 => Self::Hungry,
+            10 => Self::Mature,
+            1 | 11 => Self::Finished,
+            _ => return None,
+        })
+    }
+
+    pub fn rows(self) -> &'static [&'static str] {
+        match self {
+            Self::Empty => &[EXAMINE_ROW, PLANT_SEEDS_ROW, EXIT_ROW],
+            Self::Growing => &[EXAMINE_ROW, DRY_FLOWERS_ROW, EMPTY_POT_ROW, EXIT_ROW],
+            Self::Hungry => &[
+                EXAMINE_ROW,
+                FEED_CRYSTAL_ROW,
+                DRY_FLOWERS_ROW,
+                EMPTY_POT_ROW,
+                EXIT_ROW,
+            ],
+            Self::Mature => &[
+                EXAMINE_ROW,
+                HARVEST_ROW,
+                DRY_FLOWERS_ROW,
+                EMPTY_POT_ROW,
+                EXIT_ROW,
+            ],
+            Self::Finished => &[EXAMINE_ROW, EMPTY_POT_ROW, EXIT_ROW],
+        }
+    }
+}
 
 pub const EXAMINE_ROW: &str = "Examine";
 pub const PLANT_SEEDS_ROW: &str = "Plant Seeds";
+pub const FEED_CRYSTAL_ROW: &str = "Feed Crystal";
+pub const DRY_FLOWERS_ROW: &str = "Dry Flowers";
+pub const HARVEST_ROW: &str = "Harvest";
 pub const EMPTY_POT_ROW: &str = "Empty Pot";
 pub const EXIT_ROW: &str = "Exit";
 
-/// A stack of seeds in a safe.
+/// A stack of seeds or crystals in a safe.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SeedStack {
     pub container: u8,
@@ -52,17 +149,21 @@ pub struct SeedStack {
 pub enum GardeningRequest {
     /// c2s 0x0FD.
     Examine(GardeningPot),
-    /// c2s 0x0FC.
-    Sow { pot: GardeningPot, seed: SeedStack },
-    /// c2s 0x0FE.
+    /// c2s 0x0FC, which plants a seed and also feeds a crystal.
+    Add { pot: GardeningPot, item: SeedStack },
+    /// c2s 0x0FE with its cancel flag clear.
+    Harvest(GardeningPot),
+    /// c2s 0x0FE with its cancel flag set.
     Empty(GardeningPot),
+    /// c2s 0x0FF.
+    Dry(GardeningPot),
 }
 
 /// One Gardening step: the Moogle lines to print in order, the request to
 /// send, and the frame to show.
 #[derive(Debug)]
 pub struct GardeningStep {
-    pub lines: Vec<&'static str>,
+    pub lines: Vec<MoogleLine>,
     pub request: Option<GardeningRequest>,
     pub frame: DialogState,
 }
@@ -89,6 +190,23 @@ pub(super) enum GardeningAction {
         pot: GardeningPot,
         seed: SeedStack,
     },
+    FeedCrystal(GardeningPot),
+    OpenCrystalList {
+        pot: GardeningPot,
+        container: u8,
+    },
+    PickCrystal {
+        pot: GardeningPot,
+        crystal: SeedStack,
+    },
+    Feed {
+        pot: GardeningPot,
+        crystal: SeedStack,
+    },
+    AskDry(GardeningPot),
+    Dry(GardeningPot),
+    AskHarvest(GardeningPot),
+    Harvest(GardeningPot),
     AskEmpty(GardeningPot),
     Empty(GardeningPot),
     /// No, or Exit on the pot menu: the pot list again.
@@ -100,12 +218,14 @@ impl LocalMenuSession {
     pub(super) fn gardening(&mut self, action: GardeningAction, choice: Option<u32>) -> Advance {
         if let Some(menu) = self.levels.last() {
             if menu.level == Some(MogHouseMenuLevel::GardeningPot) {
-                let sown = GardeningPot::from_nums(&menu.view.nums)
-                    .is_some_and(|pot| self.furniture.pot_is_sown(pot));
-                self.garden_rows[usize::from(sown)] = choice.unwrap_or_default();
+                if let Some(kind) =
+                    GardeningPot::from_nums(&menu.view.nums).and_then(|pot| self.pot_menu_kind(pot))
+                {
+                    self.garden_rows[kind as usize] = choice.unwrap_or_default();
+                }
             }
         }
-        let step = |lines: Vec<&'static str>, request, frame| {
+        let step = |lines: Vec<MoogleLine>, request, frame| {
             Advance::Gardening(GardeningStep {
                 lines,
                 request,
@@ -117,22 +237,22 @@ impl LocalMenuSession {
                 let list = self.pot_list_menu(container, None);
                 step(vec![POT_LIST_LINE], None, self.push(list))
             }
-            GardeningAction::OpenPot(pot) => {
-                let menu = self.pot_menu(pot);
-                Advance::Frame(self.push(menu))
-            }
+            GardeningAction::OpenPot(pot) => match self.pot_menu(pot) {
+                Some(menu) => Advance::Frame(self.push(menu)),
+                None => Advance::Frame(self.back_to_pot_list(pot)),
+            },
             GardeningAction::Examine(pot) => {
-                let line = if self.furniture.pot_is_sown(pot) {
-                    EXAMINE_SOWN_LINE
-                } else {
-                    EXAMINE_EMPTY_LINE
+                let lines = self
+                    .furniture
+                    .pot_state(pot)
+                    .and_then(examine_line)
+                    .into_iter()
+                    .collect();
+                let frame = match self.pot_menu(pot) {
+                    Some(menu) => self.set(menu),
+                    None => self.back_to_pot_list(pot),
                 };
-                let menu = self.pot_menu(pot);
-                step(
-                    vec![line],
-                    Some(GardeningRequest::Examine(pot)),
-                    self.set(menu),
-                )
+                step(lines, Some(GardeningRequest::Examine(pot)), frame)
             }
             GardeningAction::PlantSeeds(pot) => Advance::Frame(self.push(seed_safe_menu(pot))),
             GardeningAction::OpenSeedList { pot, container } => {
@@ -145,7 +265,55 @@ impl LocalMenuSession {
             }
             GardeningAction::Sow { pot, seed } => step(
                 vec![POT_LIST_LINE],
-                Some(GardeningRequest::Sow { pot, seed }),
+                Some(GardeningRequest::Add { pot, item: seed }),
+                self.back_to_pot_list(pot),
+            ),
+            GardeningAction::FeedCrystal(pot) => Advance::Frame(self.push(crystal_safe_menu(pot))),
+            GardeningAction::OpenCrystalList { pot, container } => {
+                let crystals = self.furniture.crystals(container);
+                let list = crystal_list_menu(pot, container, &crystals);
+                step(vec![CRYSTAL_SAFE_LINE], None, self.push(list))
+            }
+            GardeningAction::PickCrystal { pot, crystal } => step(
+                vec![FEED_LINE],
+                None,
+                self.push(question(
+                    MogHouseMenuLevel::GardeningFeedConfirm,
+                    pot,
+                    GardeningAction::Feed { pot, crystal },
+                )),
+            ),
+            GardeningAction::Feed { pot, crystal } => step(
+                vec![POT_LIST_LINE],
+                Some(GardeningRequest::Add { pot, item: crystal }),
+                self.back_to_pot_list(pot),
+            ),
+            GardeningAction::AskDry(pot) => step(
+                DRY_LINES.to_vec(),
+                None,
+                self.push(question(
+                    MogHouseMenuLevel::GardeningDryConfirm,
+                    pot,
+                    GardeningAction::Dry(pot),
+                )),
+            ),
+            GardeningAction::Dry(pot) => step(
+                vec![POT_LIST_LINE],
+                Some(GardeningRequest::Dry(pot)),
+                self.back_to_pot_list(pot),
+            ),
+            GardeningAction::AskHarvest(pot) => step(
+                HARVEST_LINES.to_vec(),
+                None,
+                self.push(question(
+                    MogHouseMenuLevel::GardeningHarvestConfirm,
+                    pot,
+                    GardeningAction::Harvest(pot),
+                )),
+            ),
+            GardeningAction::Harvest(pot) => step(
+                vec![POT_LIST_LINE],
+                Some(GardeningRequest::Harvest(pot)),
                 self.back_to_pot_list(pot),
             ),
             GardeningAction::AskEmpty(pot) => {
@@ -181,7 +349,10 @@ impl LocalMenuSession {
             }
             MogHouseMenuLevel::GardeningPot
             | MogHouseMenuLevel::GardeningSowConfirm
-            | MogHouseMenuLevel::GardeningEmptyConfirm => {
+            | MogHouseMenuLevel::GardeningEmptyConfirm
+            | MogHouseMenuLevel::GardeningFeedConfirm
+            | MogHouseMenuLevel::GardeningDryConfirm
+            | MogHouseMenuLevel::GardeningHarvestConfirm => {
                 let pot = GardeningPot::from_nums(&menu.view.nums)?;
                 Some(Back::Gardening(GardeningStep {
                     lines: vec![POT_LIST_LINE],
@@ -230,32 +401,35 @@ impl LocalMenuSession {
         menu
     }
 
-    /// plnt1 for an empty pot, plnt6 for a sown one. The cursor starts on the
-    /// row last chosen in a pot menu of the same kind.
-    fn pot_menu(&self, pot: GardeningPot) -> Menu {
-        let sown = self.furniture.pot_is_sown(pot);
-        let (label, action) = if sown {
-            (EMPTY_POT_ROW, GardeningAction::AskEmpty(pot))
-        } else {
-            (PLANT_SEEDS_ROW, GardeningAction::PlantSeeds(pot))
-        };
-        let mut menu = mog_level(
-            MogHouseMenuLevel::GardeningPot,
-            vec![
-                (
-                    EXAMINE_ROW.to_string(),
-                    Action::Gardening(GardeningAction::Examine(pot)),
-                ),
-                (label.to_string(), Action::Gardening(action)),
-                (
-                    EXIT_ROW.to_string(),
-                    Action::Gardening(GardeningAction::PotList(pot)),
-                ),
-            ],
-        );
+    fn pot_menu_kind(&self, pot: GardeningPot) -> Option<PotMenu> {
+        self.furniture.pot_state(pot).and_then(PotMenu::of)
+    }
+
+    /// The menu of `pot` for its stage. The cursor starts on the row last
+    /// chosen in a pot menu of the same kind.
+    fn pot_menu(&self, pot: GardeningPot) -> Option<Menu> {
+        let kind = self.pot_menu_kind(pot)?;
+        let rows = kind
+            .rows()
+            .iter()
+            .map(|&label| {
+                let action = match label {
+                    EXAMINE_ROW => GardeningAction::Examine(pot),
+                    PLANT_SEEDS_ROW => GardeningAction::PlantSeeds(pot),
+                    FEED_CRYSTAL_ROW => GardeningAction::FeedCrystal(pot),
+                    HARVEST_ROW => GardeningAction::AskHarvest(pot),
+                    DRY_FLOWERS_ROW => GardeningAction::AskDry(pot),
+                    EMPTY_POT_ROW => GardeningAction::AskEmpty(pot),
+                    _ => GardeningAction::PotList(pot),
+                };
+                (label.to_string(), Action::Gardening(action))
+            })
+            .collect();
+        let mut menu = mog_level(MogHouseMenuLevel::GardeningPot, rows);
         menu.view.nums = pot.to_nums().to_vec();
-        menu.view.default_choice = Some(self.garden_rows[usize::from(sown)].min(2));
-        menu
+        let last = kind.rows().len() as u32 - 1;
+        menu.view.default_choice = Some(self.garden_rows[kind as usize].min(last));
+        Some(menu)
     }
 }
 
@@ -278,11 +452,46 @@ fn seed_safe_menu(pot: GardeningPot) -> Menu {
     menu
 }
 
+fn crystal_safe_menu(pot: GardeningPot) -> Menu {
+    let mut menu = mog_level(
+        MogHouseMenuLevel::GardeningCrystalSafe,
+        safe_rows(|container| GardeningAction::OpenCrystalList { pot, container }),
+    );
+    menu.view.nums = pot.to_nums().to_vec();
+    menu
+}
+
 /// The seeds of `container` in slot order. An empty list has no rows.
 fn seed_list_menu(pot: GardeningPot, container: u8, seeds: &[(u8, u16)]) -> Menu {
-    let mut menu = mog_level(
+    item_list_menu(
         MogHouseMenuLevel::GardeningSeedList,
-        seeds
+        pot,
+        container,
+        seeds,
+        |seed| GardeningAction::PickSeed { pot, seed },
+    )
+}
+
+fn crystal_list_menu(pot: GardeningPot, container: u8, crystals: &[(u8, u16)]) -> Menu {
+    item_list_menu(
+        MogHouseMenuLevel::GardeningCrystalList,
+        pot,
+        container,
+        crystals,
+        |crystal| GardeningAction::PickCrystal { pot, crystal },
+    )
+}
+
+fn item_list_menu(
+    level: MogHouseMenuLevel,
+    pot: GardeningPot,
+    container: u8,
+    stacks: &[(u8, u16)],
+    pick: impl Fn(SeedStack) -> GardeningAction,
+) -> Menu {
+    let mut menu = mog_level(
+        level,
+        stacks
             .iter()
             .map(|&(slot, item)| {
                 let seed = SeedStack {
@@ -290,10 +499,7 @@ fn seed_list_menu(pot: GardeningPot, container: u8, seeds: &[(u8, u16)]) -> Menu
                     slot,
                     item,
                 };
-                (
-                    item_name(item),
-                    Action::Gardening(GardeningAction::PickSeed { pot, seed }),
-                )
+                (item_name(item), Action::Gardening(pick(seed)))
             })
             .collect(),
     );
@@ -301,9 +507,9 @@ fn seed_list_menu(pot: GardeningPot, container: u8, seeds: &[(u8, u16)]) -> Menu
         .to_nums()
         .into_iter()
         .chain(std::iter::once(i32::from(container)))
-        .chain(seeds.iter().map(|&(slot, _)| i32::from(slot)))
+        .chain(stacks.iter().map(|&(slot, _)| i32::from(slot)))
         .collect();
-    menu.view.item_rows = seeds.iter().map(|&(_, item)| Some(item)).collect();
+    menu.view.item_rows = stacks.iter().map(|&(_, item)| Some(item)).collect();
     menu
 }
 
@@ -439,13 +645,13 @@ mod tests {
         assert_eq!(menu.choices, [EXAMINE_ROW, PLANT_SEEDS_ROW, EXIT_ROW]);
         assert_eq!(menu.default_choice, Some(0));
         let examined = step(row(&mut s, &menu, EXAMINE_ROW));
-        assert_eq!(examined.lines, [EXAMINE_EMPTY_LINE]);
+        assert_eq!(examined.lines, [MoogleLine::Entry(62)]);
         assert_eq!(examined.request, Some(GardeningRequest::Examine(POT)));
         assert_eq!(examined.frame.choices, menu.choices);
 
         s.furnishings_mut().apply_attr(&attr(1, 1, 217, &SOWN));
         let examined = step(row(&mut s, &menu, EXAMINE_ROW));
-        assert_eq!(examined.lines, [EXAMINE_SOWN_LINE]);
+        assert_eq!(examined.lines, [MoogleLine::Either(63)]);
         assert_eq!(
             examined.frame.choices,
             [EXAMINE_ROW, EMPTY_POT_ROW, EXIT_ROW]
@@ -508,9 +714,9 @@ mod tests {
         assert_eq!(yes.lines, [POT_LIST_LINE]);
         assert_eq!(
             yes.request,
-            Some(GardeningRequest::Sow {
+            Some(GardeningRequest::Add {
                 pot: POT,
-                seed: SeedStack {
+                item: SeedStack {
                     container: 1,
                     slot: 2,
                     item: 572,
@@ -525,7 +731,7 @@ mod tests {
         let mut s = session();
         s.furnishings_mut().apply_attr(&attr(1, 1, 217, &SOWN));
         // The pot menus of empty and sown pots each keep their own row.
-        s.garden_rows[0] = 1;
+        s.garden_rows[PotMenu::Empty as usize] = 1;
         let list = pot_list(&mut s);
         let menu = shown(row(&mut s, &list, "Brass Flowerpot"));
         assert_eq!(
@@ -574,5 +780,141 @@ mod tests {
             GardeningKind::from_item_type(11),
             Some(GardeningKind::Seeds)
         );
+    }
+
+    fn staged(stage: u8, dried: bool) -> [u8; 9] {
+        let flags = if dried { 0xC0 } else { 0x40 };
+        [stage, flags, 0, 0, 2, 0x19, 8, 0, 9]
+    }
+
+    /// The pot menu of a flowerpot whose extdata holds `stage`.
+    fn pot_menu_at(s: &mut LocalMenuSession, stage: u8, dried: bool) -> DialogState {
+        s.furnishings_mut()
+            .apply_attr(&attr(1, 1, 217, &staged(stage, dried)));
+        let list = pot_list(s);
+        shown(row(s, &list, "Brass Flowerpot"))
+    }
+
+    #[test]
+    fn the_pot_menu_rows_follow_the_stage_and_the_dried_flag() {
+        let growing: &[&str] = &["Examine", "Dry Flowers", "Empty Pot", "Exit"];
+        let hungry: &[&str] = &[
+            "Examine",
+            "Feed Crystal",
+            "Dry Flowers",
+            "Empty Pot",
+            "Exit",
+        ];
+        let mature: &[&str] = &["Examine", "Harvest", "Dry Flowers", "Empty Pot", "Exit"];
+        let finished: &[&str] = &["Examine", "Empty Pot", "Exit"];
+        let cases = [
+            (0, false, ["Examine", "Plant Seeds", "Exit"].as_slice()),
+            (1, false, finished),
+            (2, false, growing),
+            (4, false, hungry),
+            (5, false, growing),
+            (7, false, hungry),
+            (9, false, growing),
+            (10, false, mature),
+            (11, false, finished),
+            (6, true, finished),
+            (10, true, finished),
+        ];
+        for (stage, dried, rows) in cases {
+            let mut s = session();
+            let menu = pot_menu_at(&mut s, stage, dried);
+            assert_eq!(menu.choices, rows, "stage {stage} dried {dried}");
+        }
+    }
+
+    #[test]
+    fn examine_prints_the_line_of_the_stage() {
+        let line = |stage, dried| {
+            examine_line(FlowerpotExtdata {
+                stage,
+                dried,
+                seed: 2,
+            })
+        };
+        assert_eq!(line(1, false), Some(MoogleLine::Either(63)));
+        for stage in [2, 3, 5, 6, 8] {
+            assert_eq!(line(stage, false), Some(MoogleLine::Either(65)));
+        }
+        for stage in [4, 7] {
+            assert_eq!(line(stage, false), Some(MoogleLine::Either(67)));
+        }
+        assert_eq!(line(9, false), Some(MoogleLine::Either(69)));
+        assert_eq!(line(10, false), Some(MoogleLine::Either(71)));
+        assert_eq!(line(11, false), Some(MoogleLine::Either(73)));
+        assert_eq!(line(6, true), Some(MoogleLine::Entry(139)));
+        assert_eq!(line(12, false), None);
+    }
+
+    #[test]
+    fn feed_lists_the_crystals_and_yes_sends_0x0fc() {
+        let mut s = session();
+        s.furnishings_mut().apply_attr(&attr(1, 4, 4096, &[]));
+        let menu = pot_menu_at(&mut s, 4, false);
+        let chooser = shown(row(&mut s, &menu, FEED_CRYSTAL_ROW));
+        assert_eq!(
+            level(&chooser),
+            Some(MogHouseMenuLevel::GardeningCrystalSafe)
+        );
+        let opened = step(row(&mut s, &chooser, MOG_SAFE_ROW));
+        assert_eq!(opened.lines, [CRYSTAL_SAFE_LINE]);
+        assert_eq!(opened.frame.item_rows, [Some(4096)]);
+        assert_eq!(opened.frame.nums, [1, 1, 217, 1, 4]);
+        let ask = step(row(&mut s, &opened.frame, "Fire Crystal"));
+        assert_eq!(ask.lines, [FEED_LINE]);
+        assert_eq!(
+            level(&ask.frame),
+            Some(MogHouseMenuLevel::GardeningFeedConfirm)
+        );
+        assert_eq!(ask.frame.default_choice, Some(1), "the cursor starts on No");
+        let yes = step(row(&mut s, &ask.frame, CONFIRM_YES_ROW));
+        assert_eq!(yes.lines, [POT_LIST_LINE]);
+        assert_eq!(
+            yes.request,
+            Some(GardeningRequest::Add {
+                pot: POT,
+                item: SeedStack {
+                    container: 1,
+                    slot: 4,
+                    item: 4096,
+                },
+            })
+        );
+    }
+
+    #[test]
+    fn dry_and_harvest_ask_first_with_the_cursor_on_no() {
+        for (label, level_asked, lines, request) in [
+            (
+                DRY_FLOWERS_ROW,
+                MogHouseMenuLevel::GardeningDryConfirm,
+                DRY_LINES,
+                GardeningRequest::Dry(POT),
+            ),
+            (
+                HARVEST_ROW,
+                MogHouseMenuLevel::GardeningHarvestConfirm,
+                HARVEST_LINES,
+                GardeningRequest::Harvest(POT),
+            ),
+        ] {
+            let mut s = session();
+            let menu = pot_menu_at(&mut s, 10, false);
+            let ask = step(row(&mut s, &menu, label));
+            assert_eq!(ask.lines, lines);
+            assert_eq!(ask.request, None);
+            assert_eq!(level(&ask.frame), Some(level_asked));
+            assert_eq!(ask.frame.default_choice, Some(1));
+            let no = step(row(&mut s, &ask.frame, CONFIRM_NO_ROW));
+            assert_eq!(no.request, None);
+            let menu = shown(row(&mut s, &no.frame, "Brass Flowerpot"));
+            let ask = step(row(&mut s, &menu, label));
+            let yes = step(row(&mut s, &ask.frame, CONFIRM_YES_ROW));
+            assert_eq!(yes.request, Some(request), "{label}");
+        }
     }
 }

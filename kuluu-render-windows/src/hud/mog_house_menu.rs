@@ -9,7 +9,8 @@
 //! menu does not. Input stays with the dialog input owner; this module reads
 //! the snapshot frame and the `InputMode::Dialog` cursor and writes the
 //! shared menu lists only. The plugin also adds the Layout furnishing list
-//! ([`crate::hud::mog_layout_list`]). Other submenus keep their generic
+//! ([`crate::hud::mog_layout_list`]) and the mannequin's slot grid
+//! ([`crate::hud::mog_mannequin`]). Other submenus keep their generic
 //! owners.
 
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
@@ -96,29 +97,49 @@ const LAYOUT_PLACE_HELP: &str = "Select furniture to place in your room.";
 /// Help line of the furnishing list. Its title is the safe and its count.
 const LAYOUT_LIST_HELP: &str = "Select an item.";
 
+/// Help line of the Equip row and of the mannequin's slot grid
+/// (docs/mog-house-mannequin-dress-paired-implement-1462-w84-20261223.json).
+const MANNEQUIN_HELP: &str = "Change the equipment on your mannequin.";
+/// Help line of one slot's item list.
+const MANNEQUIN_PICK_HELP: &str = "Select an item.";
+
 /// Rows of a placed furnishing's menu with their help lines
 /// (docs/mog-layout-reference-observations-20261216.json). The help title is
 /// Layout for each row.
-const LAYOUT_ITEM_ROWS: [(&str, &str); 4] = [
+const LAYOUT_ITEM_ROWS: [(&str, &str); 5] = [
+    ("Equip", MANNEQUIN_HELP),
     ("Rearrange", "Move furniture."),
     ("Remove", "Clear away furniture."),
     LAYOUT_ROWS[0],
     LAYOUT_ROWS[1],
 ];
 
-/// Rows of the menu of an empty flowerpot with their help lines, under the
-/// title Gardening
+/// Pot menu rows with the menu help table entry of each help line, under the
+/// title Gardening. Frames showed the Examine and Plant Seeds lines
 /// (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
-/// A sown pot shows Empty Pot in place of Plant Seeds. No frame showed the
-/// help of Empty Pot, so that row has an empty help line.
-const POT_ROWS: [(&str, &str); 3] = [
-    ("Examine", "Check on how this plant is growing."),
-    ("Plant Seeds", "Sow seeds into this flowerpot."),
-    ("Exit", "Return."),
+/// The other entries sit beside them in the table and no frame showed them.
+const POT_ROW_HELP: [(&str, u16); 6] = [
+    ("Examine", 369),
+    ("Plant Seeds", 370),
+    ("Dry Flowers", 372),
+    ("Empty Pot", 373),
+    ("Feed Crystal", 375),
+    ("Harvest", 376),
 ];
+const POT_EXIT_HELP: &str = "Return.";
 const POT_HELP_TITLE: &str = "Gardening";
-/// The row of [`POT_ROWS`] that opened the seed chooser.
+/// The pot menus behind the seed chooser and the crystal chooser, and the row
+/// that opened each.
+const SOW_POT_ROWS: [&str; 3] = ["Examine", "Plant Seeds", "Exit"];
+const FEED_POT_ROWS: [&str; 5] = [
+    "Examine",
+    "Feed Crystal",
+    "Dry Flowers",
+    "Empty Pot",
+    "Exit",
+];
 const PLANT_SEEDS: usize = 1;
+const FEED_CRYSTAL: usize = 1;
 
 /// Help bar title and line of the safe chooser rows.
 const SAFE_HELP: [(&str, &str, &str); 2] = [
@@ -189,6 +210,7 @@ impl Plugin for MogHouseMenuPresentationPlugin {
                 (
                     spawn_mog_house_menu,
                     crate::hud::mog_layout_list::spawn_layout_list,
+                    crate::hud::mog_mannequin::spawn_mannequin_window,
                 ),
             )
             .add_systems(
@@ -198,6 +220,7 @@ impl Plugin for MogHouseMenuPresentationPlugin {
                         .before(MenuListSet)
                         .before(crate::hud::menu_help_bar::update_menu_help_bar),
                     crate::hud::mog_layout_list::update_layout_list,
+                    crate::hud::mog_mannequin::update_mannequin_window,
                 )
                     .in_set(MogHouseMenuPresentationSet),
             );
@@ -355,6 +378,7 @@ fn presentation(
     home_house: bool,
     list_title: Option<String>,
     delivery_help: [&str; 2],
+    pot_help: impl Fn(u16) -> Option<String>,
     patio_plan: bool,
 ) -> Presentation {
     let label = cursor.and_then(|cursor| choices.get(cursor));
@@ -376,7 +400,8 @@ fn presentation(
         })
     };
     let place_help = || Some(("Layout".to_string(), LAYOUT_PLACE_HELP.to_string()));
-    let pot_rows = || POT_ROWS.iter().map(|(row, _)| *row);
+    let sow_rows = || SOW_POT_ROWS.iter().copied();
+    let feed_rows = || FEED_POT_ROWS.iter().copied();
     match level {
         MogHouseMenuLevel::Root => Presentation {
             lower: Some(menu_rows(choices, colors, cursor, home_house)),
@@ -410,14 +435,25 @@ fn presentation(
             ..Presentation::default()
         },
         MogHouseMenuLevel::Layout => Presentation {
-            lower: Some(plain_rows(labels(), cursor, cursor.is_some())),
+            lower: Some(layout_list(choices, colors, cursor)),
             chooser: None,
             help: layout_help(&LAYOUT_ROWS),
             ..Presentation::default()
         },
         MogHouseMenuLevel::LayoutItem => Presentation {
-            lower: Some(plain_rows(labels(), cursor, cursor.is_some())),
+            lower: Some(layout_list(choices, colors, cursor)),
             help: layout_help(&LAYOUT_ITEM_ROWS),
+            ..Presentation::default()
+        },
+        // The mannequin module draws the grid, the list and the card.
+        MogHouseMenuLevel::MannequinEquip | MogHouseMenuLevel::MannequinUnequipAll => {
+            Presentation {
+                help: Some(("Layout".to_string(), MANNEQUIN_HELP.to_string())),
+                ..Presentation::default()
+            }
+        }
+        MogHouseMenuLevel::MannequinPick => Presentation {
+            help: Some(("Layout".to_string(), MANNEQUIN_PICK_HELP.to_string())),
             ..Presentation::default()
         },
         // The list module draws the furnishing list and its card.
@@ -445,39 +481,56 @@ fn presentation(
             ..Presentation::default()
         },
         // The list module draws the pots and the seeds and their card.
-        MogHouseMenuLevel::GardeningPotList | MogHouseMenuLevel::GardeningSeedList => {
-            Presentation {
-                help: Some((list_title.unwrap_or_default(), LAYOUT_LIST_HELP.to_string())),
-                ..Presentation::default()
-            }
-        }
+        MogHouseMenuLevel::GardeningPotList
+        | MogHouseMenuLevel::GardeningSeedList
+        | MogHouseMenuLevel::GardeningCrystalList => Presentation {
+            help: Some((list_title.unwrap_or_default(), LAYOUT_LIST_HELP.to_string())),
+            ..Presentation::default()
+        },
         MogHouseMenuLevel::GardeningPot => Presentation {
             lower: Some(pill_rows(labels(), cursor, cursor.is_some())),
             help: label.map(|label| {
-                let line = POT_ROWS
+                let line = POT_ROW_HELP
                     .iter()
                     .find(|(row, _)| row == label)
-                    .map_or("", |(_, line)| line);
-                (POT_HELP_TITLE.to_string(), line.to_string())
+                    .and_then(|&(_, entry)| pot_help(entry))
+                    .or_else(|| (label == "Exit").then(|| POT_EXIT_HELP.to_string()));
+                (POT_HELP_TITLE.to_string(), line.unwrap_or_default())
             }),
             ..Presentation::default()
         },
         // The pot menu stays behind the seed chooser and the Sow question
-        // with Plant Seeds marked.
+        // with Plant Seeds marked, and behind the crystal chooser and the
+        // Feed question with Feed Crystal marked.
         MogHouseMenuLevel::GardeningSeedSafe => Presentation {
-            lower: Some(pill_rows(pot_rows(), Some(PLANT_SEEDS), false)),
+            lower: Some(pill_rows(sow_rows(), Some(PLANT_SEEDS), false)),
             chooser: Some(pill_rows(labels(), cursor, cursor.is_some())),
             help: safe_help(),
             ..Presentation::default()
         },
         // The questions are in the shared Yes | No window. The help bar is
-        // blank. The reference drew no pot menu behind Throw this away?.
+        // blank.
         MogHouseMenuLevel::GardeningSowConfirm => Presentation {
-            lower: Some(pill_rows(pot_rows(), Some(PLANT_SEEDS), false)),
+            lower: Some(pill_rows(sow_rows(), Some(PLANT_SEEDS), false)),
             help: Some((String::new(), String::new())),
             ..Presentation::default()
         },
-        MogHouseMenuLevel::GardeningEmptyConfirm => Presentation {
+        MogHouseMenuLevel::GardeningCrystalSafe => Presentation {
+            lower: Some(pill_rows(feed_rows(), Some(FEED_CRYSTAL), false)),
+            chooser: Some(pill_rows(labels(), cursor, cursor.is_some())),
+            help: safe_help(),
+            ..Presentation::default()
+        },
+        MogHouseMenuLevel::GardeningFeedConfirm => Presentation {
+            lower: Some(pill_rows(feed_rows(), Some(FEED_CRYSTAL), false)),
+            help: Some((String::new(), String::new())),
+            ..Presentation::default()
+        },
+        // The reference drew no pot menu behind the Empty, Dry and Harvest
+        // questions.
+        MogHouseMenuLevel::GardeningEmptyConfirm
+        | MogHouseMenuLevel::GardeningDryConfirm
+        | MogHouseMenuLevel::GardeningHarvestConfirm => Presentation {
             help: Some((String::new(), String::new())),
             ..Presentation::default()
         },
@@ -500,6 +553,19 @@ fn presentation(
             ..Presentation::default()
         },
     }
+}
+
+/// The rows of a Layout menu, with a row the frame marks unavailable dim.
+fn layout_list(
+    choices: &[String],
+    colors: &[Vec<ChoiceColorRun>],
+    cursor: Option<usize>,
+) -> MenuList {
+    let mut list = plain_rows(choices.iter().map(String::as_str), cursor, cursor.is_some());
+    for (row, entry) in list.rows.iter_mut().enumerate() {
+        entry.enabled = !has_run(colors, row, kuluu_snapshot::CHOICE_RUN_UNAVAILABLE);
+    }
+    list
 }
 
 /// The Remodel style list, with the rows `locked` names dim.
@@ -714,6 +780,12 @@ fn update_mog_house_menu(
                         })
                     }),
                 delivery_help,
+                |entry| {
+                    status_text
+                        .as_ref()
+                        .and_then(|text| text.help.get(entry))
+                        .map(str::to_string)
+                },
                 dialog.nums.first() == Some(&1),
             )
         })
@@ -784,6 +856,7 @@ mod tests {
             true,
             None,
             ["", ""],
+            |_| None,
             false,
         );
         assert!(gardening.lower.is_none());
@@ -805,6 +878,7 @@ mod tests {
             true,
             None,
             ["", ""],
+            |_| None,
             false,
         );
         assert!(layout.chooser.is_none());
@@ -822,6 +896,7 @@ mod tests {
             true,
             None,
             ["", ""],
+            |_| None,
             false,
         );
         let behind = chooser.lower.unwrap();
@@ -837,6 +912,7 @@ mod tests {
             true,
             None,
             ["", ""],
+            |_| None,
             false,
         );
         assert!(place.lower.is_none() && place.chooser.is_none());
@@ -856,6 +932,7 @@ mod tests {
             true,
             Some("Mog Safe 3/50".into()),
             ["", ""],
+            |_| None,
             false,
         );
         assert!(list.lower.is_none() && list.chooser.is_none());
@@ -868,7 +945,7 @@ mod tests {
             MogHouseMenuLevel::LayoutPlacing,
             MogHouseMenuLevel::LayoutRemoveAll,
         ] {
-            let grid = presentation(level, &[], &[], None, true, None, ["", ""], false);
+            let grid = presentation(level, &[], &[], None, true, None, ["", ""], |_| None, false);
             assert!(grid.lower.is_none() && grid.chooser.is_none());
             assert_eq!(grid.help, place.help);
         }
@@ -882,6 +959,7 @@ mod tests {
             true,
             None,
             ["", ""],
+            |_| None,
             false,
         );
         assert_eq!(item.lower.unwrap().rows.len(), 4);
@@ -906,6 +984,7 @@ mod tests {
                 true,
                 title.map(String::from),
                 ["", ""],
+                |entry| (entry == 370).then(|| "Sow seeds into this flowerpot.".to_string()),
                 false,
             )
         };
@@ -969,6 +1048,30 @@ mod tests {
         );
         assert!(empty.lower.is_none() && empty.chooser.is_none());
         assert_eq!(empty.help, blank);
+
+        let crystals = at(
+            MogHouseMenuLevel::GardeningCrystalSafe,
+            &safes,
+            Some(0),
+            None,
+        );
+        let behind = crystals.lower.unwrap();
+        assert_eq!(behind.rows.len(), 5);
+        assert_eq!(behind.cursor, Some(1), "Feed Crystal stays marked");
+        let feed = at(
+            MogHouseMenuLevel::GardeningFeedConfirm,
+            &yes_no,
+            Some(1),
+            None,
+        );
+        assert!(feed.lower.is_some());
+        for level in [
+            MogHouseMenuLevel::GardeningDryConfirm,
+            MogHouseMenuLevel::GardeningHarvestConfirm,
+        ] {
+            let asked = at(level, &yes_no, Some(1), None);
+            assert!(asked.lower.is_none() && asked.chooser.is_none());
+        }
     }
 
     #[test]
@@ -994,6 +1097,7 @@ mod tests {
                 true,
                 None,
                 lines,
+                |_| None,
                 false,
             );
             let list = shown.lower.expect("the chooser draws in the menu window");
@@ -1022,6 +1126,7 @@ mod tests {
             true,
             None,
             ["", ""],
+            |_| None,
             false,
         );
         let list = locked.lower.expect("the chooser draws in the menu window");
@@ -1038,6 +1143,7 @@ mod tests {
             true,
             None,
             ["", ""],
+            |_| None,
             false,
         );
         assert!(open.lower.unwrap().rows.iter().all(|row| row.enabled));
@@ -1067,6 +1173,7 @@ mod tests {
             true,
             None,
             ["", ""],
+            |_| None,
             false,
         );
         assert!(grid.lower.is_none() && grid.chooser.is_none());

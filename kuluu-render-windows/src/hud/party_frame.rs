@@ -668,6 +668,7 @@ pub fn update_party_frame_system(
                     is_party_leader: false,
                     is_alliance_leader: false,
                     party_no: ffxi_proto::decode::NO_PARTY,
+                    is_level_sync: false,
                     in_mog_house: false,
                 };
                 vec![&synthetic_self]

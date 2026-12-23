@@ -17,7 +17,7 @@ use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 use kuluu_render_ui::ui_element_atlas::UiElementDatRoot;
 
-use super::conquest_cursor::{MapView, MAP_SIDE};
+use super::conquest_cursor::{MapView, JEUNO_CITY, MAP_SIDE};
 use super::conquest_map::{
     ConquestHelp, ConquestMapContent, ConquestMapLocations, ConquestPresentationReady,
     CONQUEST_PAGE,
@@ -39,11 +39,6 @@ const NATIONS: [(&str, ConquestControl); 3] = [
 const INFLUENCE_BEASTMEN_DOMINANT: u8 = 0x40;
 /// The influence byte that the reference showed as three "Minimal" rows.
 const INFLUENCE_ALL_MINIMAL: u8 = 0;
-
-/// City labels are purple on the reference: the title colour turned toward violet.
-fn city_label_color() -> Color {
-    style::theme::TITLE.rotate_hue(55.0)
-}
 
 const BADGE: Length = Length::points(12.0);
 /// A crest marker; the reference draws it larger than a plain square.
@@ -133,8 +128,12 @@ fn nation_name(control: ConquestControl) -> Option<&'static str> {
 }
 
 /// The help line for the cursor's context. Only the observed sentences are
-/// given; Jeuno and unrecognized control values have none.
+/// given; unrecognized control values have none. Jeuno is no nation's region
+/// and names itself.
 fn help_for(selected: Option<ConquestMarker>, world: Option<&ConquestWorld>) -> String {
+    if selected == Some(ConquestMarker::City(JEUNO_CITY)) {
+        return "This region is currently under the control of Jeuno.".into();
+    }
     match selected.and_then(|marker| control_of(marker, world)) {
         Some(ConquestControl::Beastmen) => {
             "This region is under the control of the beastmen.".into()
@@ -742,7 +741,7 @@ fn spawn_map(
                             size: CREST,
                             round: false,
                             color: control.map_or(style::theme::TEXT, |c| control_color(Some(c))),
-                            label: city_label_color(),
+                            label: style::theme::CITY_LABEL,
                             crest: crest_for(control).or(Some(Crest::Jeuno)),
                         },
                     );
@@ -999,7 +998,10 @@ mod tests {
             help(Some(ConquestMarker::City(0))),
             "This region is currently under the control of San d'Oria."
         );
-        assert_eq!(help(Some(ConquestMarker::City(3))), "");
+        assert_eq!(
+            help(Some(ConquestMarker::City(3))),
+            "This region is currently under the control of Jeuno."
+        );
         assert_eq!(
             help(Some(ConquestMarker::Region(0))),
             "This region is under the control of the beastmen."

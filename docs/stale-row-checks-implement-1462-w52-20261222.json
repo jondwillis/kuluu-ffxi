@@ -1,0 +1,2939 @@
+{
+ "schema_version": 1,
+ "worker": "implement-1462-w52",
+ "date": "2026-12-22",
+ "code": "2900b5069",
+ "method": "Code and commit reading only; no build, no client. Verdicts are not observations and change no row status.",
+ "counts": {
+  "still-there": 70,
+  "probably-fixed": 37,
+  "unclear": 91,
+  "part-fixed": 5
+ },
+ "records": [
+  {
+   "family": "combat",
+   "scenario": "Zone-in conquest update lines: colour and indent",
+   "status": "different",
+   "bead": "kuluu-next-byma",
+   "observation_date": "20261111",
+   "reason": "Reference draws the three conquest update lines grey and flush left; Kuluu draws them white and indents the second line.",
+   "verdict": "still-there",
+   "evidence": "no commit on byma; no conquest-line colour change found",
+   "remaining": []
+  },
+  {
+   "family": "craft",
+   "scenario": "Logging point hint and tool presentation in the earlier trial",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "observation_date": "20261111",
+   "reason": "In the earlier trial Kuluu drew a large pale dome, omitted the article in the hint ('if you have  Hatchet.') and drew no tool in the hand. A later paired quantity selector is recorded separately; it stopped before submission.",
+   "verdict": "probably-fixed",
+   "evidence": "Zone hint goes through place_articles (ItemArticle + log name), unit test gathering_point_lines_use_the_game_wording (5450dabc1); event talk releases target (b81287d22, 2026-11-30); docs/gathering-break-depletion-observations-20261222.json and craft row 'point effect and tool prop': no dome, hatchet in hand (341279f61)",
+   "remaining": [],
+   "check": {
+    "group": "G1-gathering",
+    "zone": "East Ronfaure (101), a Logging Point (17191530 or 17191532; !pos to it)",
+    "character": "any job; !additem 1021 3 (Hatchet), 605 3 (Pickaxe), 1020 3 (Sickle)",
+    "inputs": [
+     "Target Logging Point, Enter without trade",
+     "Trade 1 Hatchet through the trade window, OK",
+     "burst the chop"
+    ],
+    "expect": "Hint reads '...if you have a hatchet.'; small sparkle, no pale dome; hatchet drawn in hand",
+    "reference": {
+     "paths": [
+      "artifacts/parity-survey-20261111/ref-sh15",
+      "artifacts/parity-survey-20261111/sheets/l2.png"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "craft",
+   "scenario": "Mining point",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "observation_date": "20261111",
+   "reason": "Kuluu draws a large pale disc at the targeted point while the reference shows a small blue sparkle. The named tool request was accepted in the reference and rejected on an NPC target in Kuluu. The separate command-dispatch fix is tracked in kuluu-next-7m8.13.2.",
+   "verdict": "probably-fixed",
+   "evidence": "Dome removed (matched craft row, 'no dome'); /item tool resolution matched (row 'Mining through /item', 7m8.13.2). Matched evidence is from logging, so the mining point needs this look",
+   "remaining": [],
+   "check": {
+    "group": "G1-gathering",
+    "zone": "Zeruhn Mines (172), a Mining Point",
+    "character": "any job; !additem 1021 3 (Hatchet), 605 3 (Pickaxe), 1020 3 (Sickle)",
+    "inputs": [
+     "Target point",
+     "/item \"Pickaxe\" <t>"
+    ],
+    "expect": "small blue sparkle, no pale disc; pickaxe request accepted",
+    "reference": {
+     "paths": [
+      "artifacts/parity-survey-20261111/ref-sh24",
+      "artifacts/parity-survey-20261111/sheets/p4_7.png"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character login: active character setup presentation",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "observation_date": "20261111",
+   "reason": "The reference shows a Setting up PlayOnline active character box and progress bar. Kuluu shows a black Downloading data screen. Stills do not establish timing or progress calculation.",
+   "verdict": "unclear",
+   "evidence": "no Setting up PlayOnline box found; progress presentation not inspected further",
+   "remaining": []
+  },
+  {
+   "family": "performance",
+   "scenario": "Idle frame pacing: no periodic frame spikes (Kuluu-only contract)",
+   "status": "different",
+   "bead": "kuluu-next-4m38",
+   "observation_date": "20261111",
+   "reason": "The debug build logs long frames during idle. The diagnostic coalesces spike warnings for one second, so warning frequency does not establish spike periodicity. This is a Kuluu-only performance contract.",
+   "verdict": "unclear",
+   "evidence": "performance contract; needs a measurement",
+   "remaining": []
+  },
+  {
+   "family": "transport",
+   "scenario": "Warp from West Ronfaure: vortex and chat before zoning",
+   "status": "different",
+   "bead": "kuluu-next-nz4q",
+   "observation_date": "20261111",
+   "reason": "The sampled Kuluu vortex includes an opaque white disc. The sampled reference vortex is translucent purple. Kuluu also prints a cast and a disappearance line before zoning. The reference log shows only the start line before the area line. Higher-cadence observation is needed to establish brief effect stages and message order.",
+   "verdict": "unclear",
+   "evidence": "white disc not reproduced (nz4q note 12-12); other stages and message order not traced to code",
+   "remaining": []
+  },
+  {
+   "family": "craft",
+   "scenario": "Gathering: hint line item name and target release",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "observation_date": "20261112",
+   "reason": "Reference hint reads 'Logging is possible here if you have a hatchet.' and then clears the target; Kuluu prints 'if you have  Hatchet.' and keeps the Target box.",
+   "verdict": "probably-fixed",
+   "evidence": "Zone hint goes through place_articles (ItemArticle + log name), unit test gathering_point_lines_use_the_game_wording (5450dabc1); event talk releases target (b81287d22, 2026-11-30)",
+   "remaining": [],
+   "check": {
+    "group": "G1-gathering",
+    "zone": "East Ronfaure (101), a Logging Point (17191530 or 17191532; !pos to it)",
+    "character": "any job; !additem 1021 3 (Hatchet), 605 3 (Pickaxe), 1020 3 (Sickle)",
+    "inputs": [
+     "Target Logging Point, Enter"
+    ],
+    "expect": "'Logging is possible here if you have a hatchet.' and the Target box closes",
+    "reference": {
+     "paths": [
+      "artifacts/parity-survey-20261111/ref-sh15"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "List cursor memory on reopen",
+   "status": "different",
+   "bead": "kuluu-next-zdd.38",
+   "observation_date": "20261112",
+   "reason": "Reference reopens the Items list scrolled with the cursor on the last used row; Kuluu opens at the first row each time.",
+   "verdict": "still-there",
+   "evidence": "no item-list cursor memory (only root/search/config rows in command_menu.rs); zdd.38 open",
+   "remaining": []
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: title, text colour, size and S/R values",
+   "status": "different",
+   "bead": "kuluu-next-xgt2",
+   "observation_date": "20261112",
+   "reason": "Reference draws the title 'Network' on the box border while the Help bar shows and reads about S 160-190 / R 110-140 idle; Kuluu draws no title, larger arrows and text, bright green '100%' and about three times the S/R values.",
+   "verdict": "part-fixed",
+   "evidence": "network_status.rs spawns the framed Network title; 91b482509 draws the percentage grey on the 3 s tick",
+   "remaining": [
+    "arrow and text size",
+    "S/R values about 3x",
+    "arrow green shade"
+   ],
+   "check": {
+    "group": "G2-town-items-windows",
+    "zone": "Southern San d'Oria (230) then own Mog House 1F",
+    "character": "none",
+    "inputs": [
+     "open a menu that shows the Help bar, watch 10 s"
+    ],
+    "expect": "Network title on the border, grey percentage; note S/R",
+    "reference": {
+     "paths": [
+      "artifacts/parity-survey-20261111/ref-sh3"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Logging Point: hint, tool trade and return to world",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "observation_date": "20261112",
+   "reason": "At the East Ronfaure Logging Point both reached a hatchet trade and result. Kuluu drew a pale dome, omitted the hint article, retained the target and left the root menu open. Random drops differed; other gathering kinds are outside this trial.",
+   "verdict": "probably-fixed",
+   "evidence": "Zone hint goes through place_articles (ItemArticle + log name), unit test gathering_point_lines_use_the_game_wording (5450dabc1); event talk releases target (b81287d22, 2026-11-30); docs/gathering-break-depletion-observations-20261222.json and craft row 'point effect and tool prop': no dome, hatchet in hand; root menu: matched row 'NPC trade: menus closed after OK'",
+   "remaining": [],
+   "check": {
+    "group": "G1-gathering",
+    "zone": "East Ronfaure (101), a Logging Point (17191530 or 17191532; !pos to it)",
+    "character": "any job; !additem 1021 3 (Hatchet), 605 3 (Pickaxe), 1020 3 (Sickle)",
+    "inputs": [
+     "Enter on point (hint)",
+     "Commands > Trade, Hatchet, OK"
+    ],
+    "expect": "article in hint, no dome, target released, root menu closed after OK",
+    "reference": {
+     "paths": [
+      "artifacts/parity-survey-20261111/ref-sh15"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "craft",
+   "scenario": "Mining point effect",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "observation_date": "20261113",
+   "reason": "Kuluu draws the mining point effect as a large pale blue sheet with sparkles; the reference frame shows no such shape.",
+   "verdict": "probably-fixed",
+   "evidence": "Same point-effect fix as row 2; only logging was re-paired",
+   "remaining": [],
+   "check": {
+    "group": "G1-gathering",
+    "zone": "Zeruhn Mines (172), a Mining Point",
+    "character": "any job; !additem 1021 3 (Hatchet), 605 3 (Pickaxe), 1020 3 (Sickle)",
+    "inputs": [
+     "Stand beside the point and take one still"
+    ],
+    "expect": "sparkle only, no pale blue sheet",
+    "reference": {
+     "paths": [
+      "artifacts/parity-survey-20261111/ref-sh23"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "movement",
+   "scenario": "Placed furniture blocks movement in the Mog House",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3.4",
+   "observation_date": "20261113",
+   "reason": "The placed bed stopped the reference character. The same one-second movement in Kuluu continued through its position (x −4.36 versus −3.05).",
+   "verdict": "still-there",
+   "evidence": "no furniture collider in movement; Bead f6s0.24.3.4 open",
+   "remaining": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Metalworks: ground effect patch and smoke columns",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.4",
+   "observation_date": "20261113",
+   "reason": "Kuluu draws an opaque black and violet rectangle under the lower-floor apparatus and tall pale smoke columns in the upper hall; the reference shows neither.",
+   "verdict": "unclear",
+   "evidence": "many particle blend changes since; no commit names this patch. Cheap to look at in the Metalworks launch (G5)",
+   "remaining": []
+  },
+  {
+   "family": "items",
+   "scenario": "Use an equipped dispenser item: finish motion and return to idle",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.38.1",
+   "observation_date": "20261114",
+   "reason": "After the ready pose the reference stands and raises the arm (finish motion) before idle; Kuluu holds the ready pose about 2.2 s and snaps to idle.",
+   "verdict": "probably-fixed",
+   "evidence": "8140a7cd9 (2026-11-20) plays the item finish effect with the authored finish motion; ba86c5dfa fixes the rate; both after the observation",
+   "remaining": [],
+   "check": {
+    "group": "G2-town-items-windows",
+    "zone": "Southern San d'Oria (230) then own Mog House 1F",
+    "character": "Hatchling Shield equipped (charged)",
+    "inputs": [
+     "/item \"Hatchling Shield\" <me>",
+     "burst to idle"
+    ],
+    "expect": "ready pose, then stand and raise the arm, then idle; no 2.2 s hold and snap",
+    "reference": {
+     "paths": [
+      "artifacts/parity-survey-20261111/ref-sh75"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "items",
+   "scenario": "Use an item: obtain line name form for a count",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.55",
+   "observation_date": "20261114",
+   "reason": "Reference prints 'You obtain 6 servings of salmon eggs!' (log name, plural); Kuluu prints the menu-form name without the plural.",
+   "verdict": "probably-fixed",
+   "evidence": "173b39981 (2026-11-26) prints the plural log name for counted item slots; vvao verified the shared formatter on 13 routes",
+   "remaining": [],
+   "check": {
+    "group": "G2-town-items-windows",
+    "zone": "Southern San d'Oria (230) then own Mog House 1F",
+    "character": "Hatchling Shield charged, free bag slots",
+    "inputs": [
+     "same use as row 13"
+    ],
+    "expect": "'You obtain N servings of salmon eggs!' form",
+    "reference": {
+     "paths": [
+      "artifacts/parity-survey-20261111/ref-sh75"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan: field list, focus and chat visibility",
+   "status": "different",
+   "bead": "kuluu-next-8nzq.1",
+   "observation_date": "20261114",
+   "reason": "In the West Ronfaure fixture the reference highlights the first creature, omits Planar Rift and omits level suffixes. Kuluu highlights Planar Rift, adds level suffixes and collapses the chat log.",
+   "verdict": "unclear",
+   "evidence": "wide scan still differed on 2026-12-08 and no later commit found, but the list builder was not re-read",
+   "remaining": []
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Remodel: row enabled, style list, confirm and result line",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.6",
+   "observation_date": "20261114",
+   "reason": "With the same second-floor unlocks, the reference enables Remodel, lists house styles and confirms a choice. Kuluu keeps Remodel dim.",
+   "verdict": "still-there",
+   "evidence": "local_menu.rs REMODEL_ROW is Action::Inert",
+   "remaining": []
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Obtain lines for Judge's bow and arrows: log name and plural",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.55",
+   "observation_date": "20261114",
+   "reason": "Reference obtain lines use the log name and plural by count; Kuluu prints the menu name with no plural for Judge's bow and arrows.",
+   "verdict": "probably-fixed",
+   "evidence": "173b39981; same formatter",
+   "remaining": [],
+   "check": {
+    "group": "G2-town-items-windows",
+    "zone": "Southern San d'Oria (230) then own Mog House 1F",
+    "character": "free bag slot",
+    "inputs": [
+     "!additem 17326 99 (Judge's arrows x99)",
+     "also !additem the Judge's bow"
+    ],
+    "expect": "log name and plural form by count",
+    "reference": {
+     "paths": [
+      "artifacts/parity-survey-20261111/ref-sh65"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Carbuncle glow in a stationary West Ronfaure frame",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.16",
+   "observation_date": "20261114",
+   "reason": "Reference Carbuncle has a stronger soft glow and Kuluu is dimmer. The avatar is partly cropped; emitter type and exact boundary need a matched full-actor replay.",
+   "verdict": "unclear",
+   "evidence": "glow changes since are not tied to the Carbuncle generator",
+   "remaining": []
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Level Sync member window",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.26.1",
+   "observation_date": "20261114",
+   "reason": "Party Leader > Level Sync opened the reference member picker. Kuluu printed an unimplemented message and stayed in the menu.",
+   "verdict": "still-there",
+   "evidence": "no Level Sync handler; party_menu.rs has the row only",
+   "remaining": []
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Log: Window 1 / Window 2 routing lists",
+   "status": "different",
+   "bead": "kuluu-next-vxne.14",
+   "observation_date": "20261116",
+   "reason": "The lists route chat lines by row, and the player's hit, miss and recovery lines and the observed system messages by their own rows (kuluu-next-vxne.11). Seven rows and third-party battle lines are unobserved in the reference and still share one switch for each window (Bead kuluu-next-vxne.14).",
+   "verdict": "unclear",
+   "evidence": "routing changed by several policy commits; unobserved rows need a live reference",
+   "remaining": []
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Third-person and first-person Y/X Axis Normal/Inverted fields",
+   "status": "different",
+   "bead": "kuluu-next-vxne.18",
+   "observation_date": "20261116",
+   "reason": "The fields are on the page and match and drive the camera axes in tests. The effect is not yet paired in a live trial. (Page fields paired 2026-11-16 against artifacts/vxne2-spec.) The vxne.7 trials did not pair inverted axes; live pairing moved to kuluu-next-vxne.18.",
+   "verdict": "unclear",
+   "evidence": "no code defect stated, only unpaired; needs a live reference",
+   "remaining": []
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync: member window opened from Party Leader menu",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.26.1",
+   "observation_date": "20261117",
+   "reason": "Reference leader (Lv99) with a Lv30 party member: Party menu last row Level Sync opens a member list with help \"Please select the player to whom you would like to synchronize your level.\" (r6/ls2.png). Kuluu prints [menu] Level Sync not implemented (g2 ls2.png) and has no window. Note 2026-11-17: the dim rows with blank brackets seen in later retries come from anonymous members, not member level; run /anon on the member first (kuluu-next-f6s0.26.1 comment).",
+   "verdict": "still-there",
+   "evidence": "same as row 19",
+   "remaining": []
+  },
+  {
+   "family": "craft",
+   "scenario": "Forced Escutcheon assignment replay names West Ronfaure",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.7",
+   "observation_date": "20261122",
+   "reason": "For the same replay event, the reference fills the destination with West Ronfaure. Kuluu leaves the area blank in the delivery assignment.",
+   "verdict": "still-there",
+   "evidence": "dmsg.rs INLINE_KIND_ZONE (0x37) is consumed and not rendered",
+   "remaining": []
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery Box Send: gil amount selector help and layout",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.2",
+   "observation_date": "20261122",
+   "reason": "The reference shows the Price Set help and a wide selector beside Current Gil. Kuluu omits the help and places its short amount control on a separate row below Current Gil.",
+   "verdict": "still-there",
+   "evidence": "delivery.rs help_bar_content returns None while the gil selector is open",
+   "remaining": []
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC Trade window: item list keeps its position after placing an item",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.40.1",
+   "observation_date": "20261122",
+   "reason": "Reference keeps the list at the placed key and marks it red; Kuluu scrolls the list back to the top.",
+   "verdict": "still-there",
+   "evidence": "trade.rs picker_confirm sets no remembered row, so the next open starts at the top",
+   "remaining": []
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade with a Logging Point: Escape from quantity returns to the offer slot",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "observation_date": "20261122",
+   "reason": "Both leave the offer empty. The reference returns focus to the empty slot and remembers Hatchet on reopening. Kuluu leaves the inventory picker active.",
+   "verdict": "probably-fixed",
+   "evidence": "1ff41a7c6: Escape from the count returns to the slot and remembers the row (kuluu-render-windows/src/hud/trade.rs open_picker remembered_row)",
+   "remaining": [],
+   "check": {
+    "group": "G1-gathering",
+    "zone": "East Ronfaure (101), a Logging Point (17191530 or 17191532; !pos to it)",
+    "character": "any job; !additem 1021 3 (Hatchet), 605 3 (Pickaxe), 1020 3 (Sickle)",
+    "inputs": [
+     "Trade, pick the 3-stack Hatchet, Escape at the quantity box",
+     "Enter the empty slot again"
+    ],
+    "expect": "Picker closes to the empty slot; reopening starts on Hatchet",
+    "reference": {
+     "paths": [
+      "docs/logging-trade-observations-20261122.json"
+     ],
+     "status": "docs-only"
+    }
+   }
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Gameplay: pointer applies Inventory Type choice",
+   "status": "different",
+   "bead": "kuluu-next-ctw2.5",
+   "observation_date": "20261123",
+   "reason": "The November reference applies a clicked choice. Kuluu build dc37993b080d3921 leaves either choice unchanged when clicked at its visible center. Keyboard Enter applies the focused choice in both. Current HEAD needs a re-trial.",
+   "verdict": "still-there",
+   "evidence": "config_page has no pointer click handling",
+   "remaining": []
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Gameplay: pointer grabs Sound Effects Volume",
+   "status": "different",
+   "bead": "kuluu-next-ctw2.5",
+   "observation_date": "20261123",
+   "reason": "Dragging the track grabs the slider in the reference. In Kuluu build dc37993b080d3921 it leaves focus on Inventory Type. Keyboard grab and step behavior agree. Current HEAD needs a re-trial.",
+   "verdict": "still-there",
+   "evidence": "config_page has no slider drag handling",
+   "remaining": []
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Camera View Normal/Chase Cam choice",
+   "status": "different",
+   "bead": "kuluu-next-vxne.18",
+   "observation_date": "20261123",
+   "reason": "Re-trial 2026-11-23: Normal has no swing in both; Chase Cam final angle 0.141 vs reference 0.139-0.141 and standing offset held. On straight-back movement the sampled Kuluu build turned the body immediately with no recorded swing; the reference capture showed a swing. The Kuluu trial ran at 12–15 FPS, so the observed 5–6-frame end difference cannot be used as a matched-cadence timing target.",
+   "verdict": "unclear",
+   "evidence": "timing observation at low FPS",
+   "remaining": []
+  },
+  {
+   "family": "items",
+   "scenario": "Items: Recycle Bin view of dropped items",
+   "status": "different",
+   "bead": "kuluu-next-zdd.73",
+   "observation_date": "20261123",
+   "reason": "Re-trial 2026-11-23 (194d5269): title, help, bin list beside the inventory list and the item card now match rb8c. Still different: Kuluu anchors the item card above the log instead of directly under the lists, and keeps the Options panel open on the right (kuluu-next-zdd.73).",
+   "verdict": "unclear",
+   "evidence": "item card anchor not inspected; zdd.73 open",
+   "remaining": []
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: teleport menus and map preview",
+   "status": "different",
+   "bead": "kuluu-next-zdd.70",
+   "observation_date": "20261123",
+   "reason": "Now equal: zone rows, the title 'Teleport where? (Southern San d'Oria)', the row 'Home Point #1 (E).', the crystal in use not listed, the map framing with the area name in the top bar, the crystal marker with its bold oblique name, the menu keeping the keys. Still different: no fade in or out, an arrow glyph near Eastgate that the reference does not draw, and no green player dots (Bead kuluu-next-zdd.68). Re-trial 2026-11-23: title and rows confirmed equal (artifacts/zdd.68-c7a1/frames/h-points.png); preview fade, green player dots and pointer remain under kuluu-next-zdd.70.",
+   "verdict": "unclear",
+   "evidence": "green dots, fade and pointer not traced to code",
+   "remaining": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: black magic (Stone)",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.16",
+   "observation_date": "20261123",
+   "reason": "Re-trial 2026-11-23 after 26a94401: Kuluu now draws the tall translucent column into the arms-out pose with matching shape and placement. Still different: the column is golden and more saturated where the reference is yellow-green (tracked in kuluu-next-ptu4.16).",
+   "verdict": "unclear",
+   "evidence": "colour of the column not traced",
+   "remaining": []
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan: tracking a living actor out of local view and back, and clearing a true despawn",
+   "status": "different",
+   "bead": "kuluu-next-rvly.16",
+   "observation_date": "20261124",
+   "reason": "Both clients retained tracking past 151 yalms and upon returning to about 31 yalms. The reference kept its named cyan arrow and asked before rescanning. Kuluu kept its nameless magenta marker and immediately listed creatures. In the separate nearby despawn test only the reference cleared tracking. Re-trial 2026-11-23 after 4ff9d734: Kuluu now names the target with a cyan arrow; retention past 151 yalms, the return, the nearby-despawn clear and the reference's stop-tracking prompt on rescan were not re-run and the prompt is not implemented (kuluu-next-rvly.8). Re-trial 2026-11-23 after b115f7ed: the stop-tracking prompt on rescan now matches (bottom-left window, wrapped question, Yes | No with No default; No keeps tracking, Yes clears and lists). Retention, return and the nearby-despawn clear still need a paired re-trial (kuluu-next-rvly.12). Re-trial 2026-11-24 after 8cdf3869: Kuluu clears name and arrow after a nearby !despawnmob (artifacts/rvly.12-c7a1/t1/dsp2.png) and a new Track works (tr1.png), but a frame at +4 s still showed tracking against the reference's ~3 s; clear timing, the 30-yalm threshold, retention and return need a paired trial (kuluu-next-rvly.16).",
+   "verdict": "unclear",
+   "evidence": "despawn timing needs a paired trial",
+   "remaining": []
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote List: Manual reorder moves an emote and keeps the order after reopening",
+   "status": "missing",
+   "bead": "kuluu-next-9c7g",
+   "observation_date": "20261128",
+   "reason": "Reference Manual moves /aim to row 3 and keeps it after close and reopen. Kuluu has no manual reorder (numpad Add does nothing). Relog persistence not tested.",
+   "verdict": "unclear",
+   "evidence": "no reorder found in menu.rs, not exhaustively searched",
+   "remaining": []
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results row Options: Tell pre-fills and sends, Invite delivers the party invitation",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.7.3",
+   "observation_date": "20261128",
+   "reason": "Reference Options menu offers Tell, Request, Cancel Request, Send Message, Invite. Tell pre-fills '/tell Surveynat ' and delivers; Invite gives Kuluu 'Surveyref invites you to join a party.'. Kuluu has no Search Results window.",
+   "verdict": "still-there",
+   "evidence": "Search Results Enter is inert (player_search.rs test)",
+   "remaining": []
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2 Key Assignment: a rebound movement key moves the character and the old key stops",
+   "status": "different",
+   "bead": "kuluu-next-vxne.8.6",
+   "observation_date": "20261128",
+   "reason": "Reference: after Move Up is rebound to O, O moves and W no longer moves. Kuluu shows [O] in the list, but O does not move and W still moves.",
+   "verdict": "still-there",
+   "evidence": "Key Assignment tables are not layered into Bindings (keybinds_store.rs)",
+   "remaining": []
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery Box Send at the backlog cap: refusal line, canceled label and reclaim line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.13",
+   "observation_date": "20261128",
+   "reason": "Reference prints 'Recipient's delivery box is full.' (mode 123), labels 'Recipient (canceled)' and prints 'You take the 3 gil out of delivery slot 4.'. Kuluu prints '[delivery] The recipient's delivery box is at capacity.', keeps '(preparing)' and prints no take line.",
+   "verdict": "still-there",
+   "evidence": "delivery_box.rs still says \"The recipient's delivery box is at capacity.\"",
+   "remaining": []
+  },
+  {
+   "family": "equipment",
+   "scenario": "/lockstyleset N with a saved equipment set",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11.4",
+   "observation_date": "20261128",
+   "reason": "/lockstyle retention matches. After saving Set 001 via Macros > Edit Equip. Set, reference /lockstyleset 1 prints 'Style lock mode enabled.' and 'The apperance of your butterfly axe was unable to be locked.'; Kuluu prints '...A command error occurred.'",
+   "verdict": "still-there",
+   "evidence": "slash_commands.rs: /lockstyleset N is command_error",
+   "remaining": []
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info > Conquest in Lower Jeuno: help line 'This region is currently under the control of Jeuno.'",
+   "status": "different",
+   "bead": "kuluu-next-zdd.87",
+   "observation_date": "20261128",
+   "reason": "Reference shows the control help line and a purple region label. Kuluu leaves the help line blank and the label white.",
+   "verdict": "still-there",
+   "evidence": "conquest_presenter.rs help_for has no Jeuno sentence",
+   "remaining": []
+  },
+  {
+   "family": "items",
+   "scenario": "Mog Satchel, Sack and Case windows outdoors: Enter moves an item between the bag and Inventory",
+   "status": "different",
+   "bead": "kuluu-next-zdd.86",
+   "observation_date": "20261128",
+   "reason": "Reference: Enter on an Inventory item moves it into the satchel, sack or case, and Enter on the bag item moves it back. Kuluu: the windows open but Enter moves nothing.",
+   "verdict": "probably-fixed",
+   "evidence": "843a392a5 (2026-11-30) moves an item with Enter between panes; composition() in view_house.rs makes Satchel/Sack/Case a Bank window outdoors",
+   "remaining": [],
+   "check": {
+    "group": "G2-town-items-windows",
+    "zone": "Southern San d'Oria (230) then own Mog House 1F (stand outdoors)",
+    "character": "Mog Satchel, Sack and Case unlocked, a few items",
+    "inputs": [
+     "/satchel",
+     "Enter on an Inventory item",
+     "Enter on the satchel item",
+     "repeat /sack"
+    ],
+    "expect": "item moves in and back",
+    "reference": {
+     "paths": [
+      "docs/solo-items-commands-paired-observations-20261128.json"
+     ],
+     "status": "docs-only"
+    }
+   }
+  },
+  {
+   "family": "items",
+   "scenario": "Recycle Bin: retrieve part of a stacked item with the quantity selector",
+   "status": "different",
+   "bead": "kuluu-next-zdd.88",
+   "observation_date": "20261128",
+   "reason": "Reference: Enter on 12 fire crystals in the bin opens a quantity selector; 5 return and 7 stay, with no log line. Kuluu: Enter opens a different menu and retrieves nothing.",
+   "verdict": "still-there",
+   "evidence": "no quantity selector for Recycle Bin retrieve",
+   "remaining": []
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: Feed Crystal list, 'Nourish the plant with this crystal?' and the fed line",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4.1",
+   "observation_date": "20261128",
+   "reason": "Reference feeds a fire crystal ('Your moogle uses the fire crystal on the plant.') and drops Feed Crystal from the menu; Kuluu opens no flowerpot.",
+   "verdict": "still-there",
+   "evidence": "no Feed Crystal row (POT_ROWS)",
+   "remaining": []
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: Examine growth stage lines (struggling, doing well, ready to be picked, dried)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4.1",
+   "observation_date": "20261128",
+   "reason": "Reference Examine prints the seed and stage lines and the STG item card; Kuluu opens no flowerpot.",
+   "verdict": "probably-fixed",
+   "evidence": "28f73f284 adds the pot menu; Examine sends c2s 0x0FD and the server words the stage; STG card in item_detail.rs",
+   "remaining": [],
+   "check": {
+    "group": "G2-town-items-windows",
+    "zone": "Mog House 1F, brass flowerpot (217) in Mog Safe placed, seeds sown",
+    "character": "flowerpot plus herb seeds; stage with !exec findItem(217,1):setExData (own character only)",
+    "inputs": [
+     "Gardening > Mog Safe > pot",
+     "Examine at steps sown, 10, and dried if reachable"
+    ],
+    "expect": "seed and stage lines; STG item card",
+    "reference": {
+     "paths": [
+      "artifacts/survey-8409-n/ref"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: Harvest prompt and 'Gather current plant yields?' confirm",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4.1",
+   "observation_date": "20261128",
+   "reason": "Reference offers Harvest at maturity with the empty-pot warning and Yes/No; result lines unobserved (map crash). Kuluu opens no flowerpot.",
+   "verdict": "still-there",
+   "evidence": "no Harvest row (POT_ROWS); the pot itself now opens",
+   "remaining": []
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: Dry Flowers confirm, dried line and reduced pot menu",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4.1",
+   "observation_date": "20261128",
+   "reason": "Reference 'Dry out this plant?' then 'Your moogle dries the plant in the brass flowerpot.' and menu Examine / Empty Pot / Exit; Kuluu opens no flowerpot.",
+   "verdict": "still-there",
+   "evidence": "no Dry Flowers row (POT_ROWS); the pot itself now opens",
+   "remaining": []
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: Empty Pot confirm and return to Plant Seeds",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4.1",
+   "observation_date": "20261128",
+   "reason": "Reference 'Throw this away?' Yes empties the pot and shows Examine / Plant Seeds / Exit; Kuluu opens no flowerpot.",
+   "verdict": "probably-fixed",
+   "evidence": "28f73f284: Empty Pot asks 'Throw this away?' then returns to the pot list (GARDENING_EMPTY_QUESTION)",
+   "remaining": [],
+   "check": {
+    "group": "G2-town-items-windows",
+    "zone": "same pot as row 43",
+    "character": "same",
+    "inputs": [
+     "Empty Pot > Yes",
+     "reopen pot"
+    ],
+    "expect": "'Throw this away?'; then Examine / Plant Seeds / Exit",
+    "reference": {
+     "paths": [
+      "artifacts/survey-8409-n/ref/d16-empty.png",
+      "artifacts/survey-8409-n/ref/d17-emptied.png"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Placed mannequin menu Equip / Rearrange / Remove / Layout / Remove All and the Equip slot grid",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "observation_date": "20261128",
+   "reason": "Reference opens the mannequin menu and a Main/Sub/Range/Head/Body/Hands/Legs/Feet grid with Unequip All; Kuluu Layout has no furnishing list, so no mannequin can be placed.",
+   "verdict": "still-there",
+   "evidence": "Layout placed-item menu has no Equip row; mannequins are not drawn (mog_house.rs)",
+   "remaining": []
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Placed wall furnishing menu Rearrange / Remove / Layout / Remove All and the wall-plane Rearrange frame",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "observation_date": "20261128",
+   "reason": "Reference wall clock menu has no rotate row and Rearrange draws a wall-plane frame; Kuluu cannot place furniture.",
+   "verdict": "still-there",
+   "evidence": "wall furnishings are not drawn (mog_house.rs)",
+   "remaining": []
+  },
+  {
+   "family": "party",
+   "scenario": "Member List row Options window rows, help and Tell prefill",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.6.2.5",
+   "observation_date": "20261128",
+   "reason": "Reference Enter opens Options (Tell, Request, Cancel Request, Send Message, Invite) and Tell prefills '/tell <name> '; Kuluu Enter does nothing.",
+   "verdict": "still-there",
+   "evidence": "party member list has no Options window",
+   "remaining": []
+  },
+  {
+   "family": "session",
+   "scenario": "Duplicate login: the older session is dropped with a connection timeout notice",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.21",
+   "observation_date": "20261128",
+   "reason": "Older reference shows FFXI-4001 after 'bad packet'; older Kuluu shows 'Login failed / Disconnected from server' after 60 s.",
+   "verdict": "probably-fixed",
+   "evidence": "fbc7611f8 shows the FFXI-4001 notice on silence timeout (2026-12-14)",
+   "remaining": [],
+   "check": {
+    "group": "G6-lobby-session",
+    "zone": "lobby then any zone",
+    "character": "same pair as row 65",
+    "inputs": [
+     "log the same character in from a second client; watch the older one 60 s"
+    ],
+    "expect": "FFXI-4001 notice, not Login failed / Disconnected from server",
+    "reference": {
+     "paths": [
+      "docs/lobby-session-paired-observations-20261128.json"
+     ],
+     "status": "docs-only"
+    }
+   }
+  },
+  {
+   "family": "session",
+   "scenario": "Server-ended session after Shut Down: the client process exits",
+   "status": "different",
+   "bead": "kuluu-next-opq",
+   "observation_date": "20261128",
+   "reason": "Reference exits about 4 s after a gmlevel 5 Shut Down. Kuluu closed its window but hung in pipelined render teardown and was ended by signal.",
+   "verdict": "unclear",
+   "evidence": "shutdown stall is not reproducible from code",
+   "remaining": []
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/nin, /so and /ma with a spell the job cannot cast: command error",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.51",
+   "observation_date": "20261128",
+   "reason": "Reference: '...A command error occurred.' Kuluu: 'Surveynat cannot cast Utsusemi: Ichi.'",
+   "verdict": "still-there",
+   "evidence": "no client-side job check for /ma, /nin, /so",
+   "remaining": []
+  },
+  {
+   "family": "transport",
+   "scenario": "Silver Sea ferry: docked ship drawn at the Whitegate berth",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.30.11",
+   "observation_date": "20261128",
+   "reason": "Reference draws the docked ferry while it waits; Kuluu draws no ship.",
+   "verdict": "unclear",
+   "evidence": "no commit for Silver Sea docked ship; transport.rs not fully read",
+   "remaining": []
+  },
+  {
+   "family": "transport",
+   "scenario": "Silver Sea ferry cabin: lamp-lit interior lighting and shadow",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.12",
+   "observation_date": "20261128",
+   "reason": "Reference cabin is lamp-lit; Kuluu draws it almost black with a reversed shadow.",
+   "verdict": "unclear",
+   "evidence": "lighting and shadow changed generally on 12-22; no commit names the cabin",
+   "remaining": []
+  },
+  {
+   "family": "transport",
+   "scenario": "Manaclipper arrival at Sunset Docks: load screen, arrival cutscene and pier order",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.13",
+   "observation_date": "20261128",
+   "reason": "Reference: black, Downloading data, cutscene ship shot, then pier. Kuluu: pale cyan void with the player, pier, cutscene ship shot (nameplate drawn), pier.",
+   "verdict": "probably-fixed",
+   "evidence": "0532fdf9e holds a zone-in event until the stream ends (overlay black); 723b95a97/4f5bd0e86 hide the own actor under events",
+   "remaining": [],
+   "check": {
+    "group": "G8-scripted-events-and-transport",
+    "zone": "Manaclipper to Sunset Docks (local server --why transport)",
+    "character": "Manaclipper ticket",
+    "inputs": [
+     "ride to arrival, burst capture"
+    ],
+    "expect": "black, Downloading data, ship shot without own nameplate, then pier; no pale void",
+    "reference": {
+     "paths": [
+      "docs/transport-paired-observations-20261128.json",
+      "artifacts/survey-8409-f/cases/mc"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "transport",
+   "scenario": "Runic Portal: floor glyph and departure cutscene",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.15",
+   "observation_date": "20261128",
+   "reason": "Kuluu omits the floor glyph; the cutscene is about 6 s shorter with a tumbling camera and a stray frame.",
+   "verdict": "unclear",
+   "evidence": "no commit found",
+   "remaining": []
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ingress: missing map warning on destination preview",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.20.9",
+   "observation_date": "20261128",
+   "reason": "Reference prints 'You do not possess a map of Reisenjima.' on selecting a destination and on returning; Kuluu prints nothing.",
+   "verdict": "probably-fixed",
+   "evidence": "map_ownership_notice.rs announce_refused_preview prints the no-map line (81b9f320e, cfeaa0c99); matched row covers repeated previews",
+   "remaining": [],
+   "check": {
+    "group": "G4-escha-reisenjima-portals",
+    "zone": "Reisenjima (291), Ethereal Ingress",
+    "character": "own character without the Reisenjima / Escha area map key items; portal fixture and silt as in the stored run",
+    "inputs": [
+     "choose a destination",
+     "Do not go into the light!"
+    ],
+    "expect": "'You do not possess a map of Reisenjima.' on pick (per reference)",
+    "reference": {
+     "paths": [
+      "docs/transport-paired-observations-20261128.json",
+      "artifacts/survey-8409-f/cases/rj"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Escha portals: idle Eschan Portal and Undulating Confluence effects",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.8",
+   "observation_date": "20261128",
+   "reason": "Reference draws a luminous flare (portal) and a swirling green orb (Confluence); Kuluu draws a black quad with a blue gradient and no Confluence.",
+   "verdict": "part-fixed",
+   "evidence": "portal effects now draw (rows f6s0.20.6/.41 recorded 12-21/22); the Zi'Tah flare still has a square backdrop (separate row). Confluence not verified",
+   "remaining": [
+    "square dark backdrop on the flare (row f6s0.20.41)",
+    "Undulating Confluence orb unverified"
+   ],
+   "check": {
+    "group": "G4-escha-reisenjima-portals",
+    "zone": "Escha - Ru'Aun (289) idle portal and Undulating Confluence",
+    "character": "own character without the Reisenjima / Escha area map key items; portal fixture and silt as in the stored run",
+    "inputs": [
+     "look at both, one still each"
+    ],
+    "expect": "luminous flare and green orb, no black quad with blue gradient",
+    "reference": {
+     "paths": [
+      "docs/transport-paired-observations-20261128.json",
+      "artifacts/survey-8409-f/cases/ru"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote List: reorder entries and persistence",
+   "status": "missing",
+   "bead": "kuluu-next-9c7g",
+   "observation_date": "20261130",
+   "reason": "Reference offers Manual and keeps the moved order after reopen and relaunch; Kuluu current main has no sort box or Manual option.",
+   "verdict": "unclear",
+   "evidence": "same as row 34",
+   "remaining": []
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2 Compact previews, Key Assignment windows and active key map effects",
+   "status": "different",
+   "bead": "kuluu-next-n2df.9",
+   "observation_date": "20261130",
+   "reason": "Compact 1 preview, no Compact 2 preview, Movement and Commands windows match; the active compact key map lacks Numpad movement and Numpad 5.",
+   "verdict": "still-there",
+   "evidence": "compact presets have no numpad movement (presets.rs)",
+   "remaining": []
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis: crystal list and eight-slot material window",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.5.6",
+   "observation_date": "20261130",
+   "reason": "Rows, slots, OK/Cancel, dimming and help match. Kuluu has no quantity box for stacks (kuluu-next-zdd.23.5.5), lists items by server slot (kuluu-next-oh87), reopens the crystal list at the top, steps pages differently at the last page, draws no scrollbar and puts the crystal card under the list.",
+   "verdict": "unclear",
+   "evidence": "several synthesis list fixes (b1edd49f5 and others); remaining five defects not each checked",
+   "remaining": []
+  },
+  {
+   "family": "input",
+   "scenario": "Compact keyboard layouts (Compact 1 / Compact 2) movement and menu keys",
+   "status": "different",
+   "bead": "kuluu-next-n2df.9",
+   "observation_date": "20261130",
+   "reason": "Numpad 8/4/2/6 movement and Numpad 5 first-person toggle work at both compact sizes in the reference and do nothing in Kuluu. W/A/S/D, Q/E, I/J/K/L, arrows, zoom, V, F and - match.",
+   "verdict": "still-there",
+   "evidence": "compact1/compact2 presets have no numpad movement or Numpad 5",
+   "remaining": []
+  },
+  {
+   "family": "lobby",
+   "scenario": "Kuluu launcher keyboard focus and layout (Kuluu-only contract)",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.9",
+   "observation_date": "20261130",
+   "reason": "Re-check 2026-11-30: focus and fill now agree (only the focused control looks active), arrow keys move focus, and expansion names are spelt as published. Still differs: race buttons wrap and the backdrop sometimes washes out (visual-only, follow-up Bead).",
+   "verdict": "unclear",
+   "evidence": "visual-only",
+   "remaining": []
+  },
+  {
+   "family": "menus",
+   "scenario": "Config list reopens on the last used page",
+   "status": "different",
+   "bead": "kuluu-next-zdd.38",
+   "observation_date": "20261130",
+   "reason": "Reference reopens Config on the last page used; Kuluu always opens on Gameplay. Not a register gap: incidental finding.",
+   "verdict": "probably-fixed",
+   "evidence": "bc2aa09a5 (2026-12-01) Config reopens on the last page used (vxne.32); only the reference zone-change case is unverified",
+   "remaining": [],
+   "check": {
+    "group": "G2-town-items-windows",
+    "zone": "Southern San d'Oria (230) then own Mog House 1F",
+    "character": "none",
+    "inputs": [
+     "Menu > Config > Misc.",
+     "Escape to world",
+     "reopen Config"
+    ],
+    "expect": "cursor on Misc., and the page reopens on its last row",
+    "reference": {
+     "paths": [
+      "artifacts/survey-503c-t1/ref/c06-third-normal.png",
+      "docs/config-client-local-paired-observations-20261130.json"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "session",
+   "scenario": "Duplicate login: the newer client selecting an already logged-in character gets FFXI-3201",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "observation_date": "20261130",
+   "reason": "Re-trial 2026-11-30: Kuluu now shows the same box at once (Error code: FFXI-3201, the same sentence from the game error table, one OK). Only the return target differs: OK returns to the Kuluu character list because Kuluu has no title menu (the title menu is owned by kuluu-next-f6s0.32.1).",
+   "verdict": "probably-fixed",
+   "evidence": "refusal.rs route(): Select path OK returns to LauncherState::TitleMenu (title menu 9f7a839ed, 2026-12-14)",
+   "remaining": [],
+   "check": {
+    "group": "G6-lobby-session",
+    "zone": "lobby",
+    "character": "two leased characters/clients of one account",
+    "inputs": [
+     "log in A",
+     "select A in a second client, OK the box"
+    ],
+    "expect": "FFXI-3201, OK returns to the title menu",
+    "reference": {
+     "paths": [
+      "docs/lobby-session-paired-observations-20261128.json",
+      "artifacts/dup-login-kuluu-20261130"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "transport",
+   "scenario": "Escha - Ru'Aun Eschan Portal: missing-map line when choosing a destination without the area map",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.9",
+   "observation_date": "20261130",
+   "reason": "Ru'Aun only: reference prints 'You do not possess a map of Escha - Ru'Aun.' on choosing Portal #2; Kuluu shows no such line (moderate confidence, no Kuluu log capture). Zi'Tah not run.",
+   "verdict": "probably-fixed",
+   "evidence": "same preview owner (map_ownership_notice.rs, 81b9f320e)",
+   "remaining": [],
+   "check": {
+    "group": "G4-escha-reisenjima-portals",
+    "zone": "Escha - Ru'Aun (289), Eschan Portal",
+    "character": "own character without the Reisenjima / Escha area map key items; portal fixture and silt as in the stored run",
+    "inputs": [
+     "choose Portal #2"
+    ],
+    "expect": "'You do not possess a map of Escha - Ru'Aun.'",
+    "reference": {
+     "paths": [
+      "artifacts/survey-503c-t2/ref/e08-ref-portal-travelled.png",
+      "docs/npc-service-paired-observations-20261130.json"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "zone",
+   "scenario": "After a zone-line refusal the top status bar (Help / Network labels) shows for 1-2 s during the fade-in",
+   "status": "different",
+   "bead": "kuluu-next-7m8.42",
+   "observation_date": "20261130",
+   "reason": "Kuluu restores the HUD with no status bar.",
+   "verdict": "unclear",
+   "evidence": "no commit found for the refusal status bar",
+   "remaining": []
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Circuit grandstand: spectator race event with commentary and result lines",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.5.1",
+   "observation_date": "20261201",
+   "reason": "Reference starts event 210 at race start with the announcer close-up, the race scene, commentary and the finishing order with the per-quill winnings line; Kuluu shows nothing for the whole race window.",
+   "verdict": "unclear",
+   "evidence": "no event 210 work found",
+   "remaining": []
+  },
+  {
+   "family": "audio",
+   "scenario": "/mutebgm effect on playing music",
+   "status": "different",
+   "bead": "kuluu-next-zm81.17",
+   "observation_date": "20261201",
+   "reason": "The reference drops the music buffer to -10000 at once while the stream keeps reading, and restores it in place on unmute. Kuluu fades out over 1.5 s and restarts the track from the start with a 1.5 s fade-in.",
+   "verdict": "still-there",
+   "evidence": "audio.rs resolves no slot while mute.bgm, so the track is despawned and restarts",
+   "remaining": []
+  },
+  {
+   "family": "audio",
+   "scenario": "Incoming Tell chime",
+   "status": "missing",
+   "bead": "kuluu-next-zm81.18",
+   "observation_date": "20261201",
+   "reason": "The reference recipient plays se000040 once (the sender hears nothing). Kuluu receives the tell and requests no sound.",
+   "verdict": "still-there",
+   "evidence": "no se000040 request anywhere",
+   "remaining": []
+  },
+  {
+   "family": "audio",
+   "scenario": "Mog House entry from town: entry cue",
+   "status": "missing",
+   "bead": "kuluu-next-zm81.19",
+   "observation_date": "20261201",
+   "reason": "The reference plays se002054 about 1.2 s before the Mog House music; Kuluu requests no entry cue.",
+   "verdict": "still-there",
+   "evidence": "no se002054 entry cue",
+   "remaining": []
+  },
+  {
+   "family": "audio",
+   "scenario": "Incoming Tell chime plays on the recipient only",
+   "status": "different",
+   "bead": "kuluu-next-zm81.18",
+   "observation_date": "20261201",
+   "reason": "Reference recipient plays se000040 once, sender silent; Kuluu requests no sound on an incoming Tell. Missing audio cue, so needs-fix.",
+   "verdict": "still-there",
+   "evidence": "same as row 70",
+   "remaining": []
+  },
+  {
+   "family": "combat",
+   "scenario": "Typed /attack <t> or bare /attack with a sub-target open (/target <stnpc> then Tab): refusal line 'You cannot perform that action on the selected sub-target.' and no switch",
+   "status": "different",
+   "bead": "kuluu-next-uttd",
+   "observation_date": "20261201",
+   "reason": "Reference starts sub-target selection from the typed /target <stnpc>, Tab cycles it, and /attack <t> and bare /attack print the refusal in log mode 123 while the engagement on A continues. Kuluu '/target <stnpc>' does nothing, so no sub-target exists and the typed second-mob route cannot be reached.",
+   "verdict": "probably-fixed",
+   "evidence": "27ebdb3e6 opens the <stnpc> cursor while engaged; 81507362f prints the refusal for /attack under a sub-target",
+   "remaining": [],
+   "check": {
+    "group": "G3-west-ronfaure-targeting-sky",
+    "zone": "West Ronfaure (100), two attackable mobs",
+    "character": "any",
+    "inputs": [
+     "engage mob A",
+     "/target <stnpc>, Tab",
+     "/attack <t>, then bare /attack"
+    ],
+    "expect": "refusal line in mode 123 and A stays engaged",
+    "reference": {
+     "paths": [
+      "docs/combat-attack-spell-aura-paired-observations-20261201.json",
+      "artifacts/survey-485f/w28"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "communication",
+   "scenario": "/sea result rows: party and self name colour and flag marker",
+   "status": "different",
+   "bead": "kuluu-next-zdd.113",
+   "observation_date": "20261201",
+   "reason": "Reference draws the self row yellow, party rows cyan, and an 'E' marker for two anonymous characters; Kuluu draws all names white with no marker. Name truncation in the reference is a layout difference inside tolerance.",
+   "verdict": "still-there",
+   "evidence": "player_search.rs draws names white",
+   "remaining": []
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Keyboard Size (Full/Compact 1/Compact 2) and Key Assignment (Movement/Commands/Default) fields",
+   "status": "different",
+   "bead": "kuluu-next-vxne.8.6",
+   "observation_date": "20261201",
+   "reason": "Fields, the Compact 1 preview and the Key Assignment Movement window now match (survey-8409-c 2026-11-28, r63/k61, r65/k65). Layout effects still differ: rebound keys do not act (kuluu-next-vxne.8.6); Compact 2 H and Numpad 9/3 differ (kuluu-next-n2df.14). Re-trial triage 2026-12-01 (implement-cf72): owner vxne.8 closed with the fields matched; the remaining layout effects are open in kuluu-next-vxne.8.6 and kuluu-next-n2df.14.",
+   "verdict": "part-fixed",
+   "evidence": "4e26224b9 binds Compact 2 H and Numpad 9/3 (n2df.14). Key Assignment tables still do not drive Bindings (keybinds_store.rs into_bindings)",
+   "remaining": [
+    "rebound movement keys do not act"
+   ],
+   "check": {
+    "group": "G2-town-items-windows",
+    "zone": "Southern San d'Oria (230) then own Mog House 1F",
+    "character": "Keyboard Size = Compact 2, target an NPC",
+    "inputs": [
+     "H with target; H without",
+     "Numpad 9 and 3"
+    ],
+    "expect": "H locks on with a target and heals without; Numpad 9/3 zoom",
+    "reference": {
+     "paths": [
+      "docs/config-client-local-paired-observations-20261128.json"
+     ],
+     "status": "docs-only"
+    }
+   }
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Shadows High, Normal and Off change the character ground shadow",
+   "status": "different",
+   "bead": "kuluu-next-ctw2.3.1",
+   "observation_date": "20261201",
+   "reason": "Reference High is a soft lighter silhouette, Normal a darker silhouette and Off no shadow. Kuluu draws the same round blob for all three and Off does not hide it.",
+   "verdict": "still-there",
+   "evidence": "no consumer for the shadows option (ctw2.3.1 note 12-22)",
+   "remaining": []
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2 Background Aspect Ratio levels 0..5 change the 3D projection aspect",
+   "status": "different",
+   "bead": "kuluu-next-vxne.6.1",
+   "observation_date": "20261201",
+   "reason": "Reference slot 0x43 levels 0..5 = 4:3, 15:9, 15:10, 16:9, 16:10, 5:4 change only the 3D projection aspect (level ratio x 0.948); the image stretches to the window and the UI is untouched. Kuluu offers the slider with matching labels but it is inert: world framing is identical at levels 0, 3 and 5.",
+   "verdict": "still-there",
+   "evidence": "Background Aspect Ratio value has no consumer",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: monster form, nameplate and party name in the Feretory",
+   "status": "different",
+   "bead": "kuluu-next-fk50.4",
+   "observation_date": "20261201",
+   "reason": "Reached by GM !pos into Feretory 285. Reference: Rabbit model, nameplate 'Rabbit' with the Monstrosity icon, party box 'A.M. Ra...'. Kuluu keeps the human model, the character name and the party name. Replaces the earlier status missing with a current paired observation.",
+   "verdict": "unclear",
+   "evidence": "monstrosity form not traced",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: Rune of Transfer floor 1 transfer lines",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.66",
+   "observation_date": "20261201",
+   "reason": "Re-run reproduced the first trial. Runic disc and floor menus match. After Travel Yes the reference logs 'Transfer complete. Welcome to Floor 1.', 'Objective: Eliminate specified enemy.', 'Avoid discovery by archaic gears!' and no Zeruhn line; Kuluu logs 'Data up to and including Floor 1 has been recorded on your Zeruhn report.' in place of Welcome. Cause: not a missing packet. The server sends s2c 0x027 message 7504 (WELCOME_TO_FLOOR) with two numbers (1, 1); the reference prints its entry 7504. Kuluu resolve_shaped_index in kuluu-session/src/event_dialog.rs sees two supplied parameter slots, finds entry 7504 reads fewer, and slides to the nearest two-slot entry 7503 (FLOOR_RECORD). Objective and item lines match. The zone weather is Auroras on both clients; see the weather row note.",
+   "verdict": "probably-fixed",
+   "evidence": "b03c0dc44 keeps a settled zone message entry when the packet carries spare parameters",
+   "remaining": [],
+   "check": {
+    "group": "G8-scripted-events-and-transport",
+    "zone": "Nyzul Isle floor 1 (local server --full)",
+    "character": "Assault orders/fixture as the 2026-12-01 run",
+    "inputs": [
+     "Rune of Transfer > Travel Yes"
+    ],
+    "expect": "'Transfer complete. Welcome to Floor 1.' and no Zeruhn line",
+    "reference": {
+     "paths": [],
+     "status": "docs-only"
+    }
+   }
+  },
+  {
+   "family": "hud",
+   "scenario": "Treasure pool Option box presentation at other window sizes: key hint, Done button and Help bar after Escape",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.17",
+   "observation_date": "20261201",
+   "reason": "Reference hint reads '+ :Spoils Options' with a drawn Done button; Kuluu prints 'F :Spoils Options', Done without button chrome, an extra '- : page' hint, and leaves an empty Help bar frame after Escape. Baseline must show the reference key label, button chrome and no residual Help bar frame.",
+   "verdict": "unclear",
+   "evidence": "key hint now prints '+' for the default binding; button chrome and residual frame not inspected",
+   "remaining": []
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: rename-required entry drawn in yellow",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.7",
+   "observation_date": "20261201",
+   "reason": "Reference draws the flagged entry in yellow; Kuluu draws it like any other entry.",
+   "verdict": "still-there",
+   "evidence": "no rename or race-change handling in lobby roster",
+   "remaining": []
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: race-change eligible entry shows a gold star",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.10",
+   "observation_date": "20261201",
+   "reason": "Reference draws a gold star left of the eligible name; Kuluu draws no marker.",
+   "verdict": "still-there",
+   "evidence": "same",
+   "remaining": []
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character login: rename-required character shows the rename prompt and name entry; Escape returns to the roster (also the World Transfer name collision entry)",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.7",
+   "observation_date": "20261201",
+   "reason": "Reference shows 'You need to change this character's name.' then the name entry and does not log in; Kuluu logs in at once.",
+   "verdict": "still-there",
+   "evidence": "same",
+   "remaining": []
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management Save/Load round trip restores the portable file set",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.13",
+   "observation_date": "20261201",
+   "reason": "Reference Slot A round trip restores AUCSORT.DAT, acq.dat, cnf.dat, es*.dat, mcr.dat, mcr.sys, mcr.ttl, mcr_2.ttl and *.MRK exactly, and leaves tell*, ffxiusr.msg, gst, timestamp.dat and other .dat files unchanged. Kuluu's slot manifest omits macro metadata (mcr.sys), auction sort, acquisition list and equipment sets. Needs-fix: incomplete restore set. Kuluu UI behaviour is unobserved.",
+   "verdict": "still-there",
+   "evidence": "settings_backup.rs is_macro_file excludes mcr.sys, AUCSORT, acq, es files",
+   "remaining": []
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Region Info > Conquest map and points box",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.9",
+   "observation_date": "20261201",
+   "reason": "Parchment opacity (0.0587 reference vs 0.033-0.038 Kuluu), panel side, crests and help now match. Still different: Regional Influence bars (kuluu-next-zdd.23.9).",
+   "verdict": "unclear",
+   "evidence": "influence bar fill is documented unqualified in code",
+   "remaining": []
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Usable-items list: item name form",
+   "status": "different",
+   "bead": "kuluu-next-zdd.114",
+   "observation_date": "20261201",
+   "reason": "The reference prints short log names (Hare Meat, Lethe Water, Salmon Eggs, Meat Jerky); Kuluu prints long names (Slice of Hare Meat, Bottle of Lethe Water, Serving of Salmon Eggs, Strip of Meat Jerky) and clips two of them.",
+   "verdict": "unclear",
+   "evidence": "usable-list name source not traced",
+   "remaining": []
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mannequin: dress a mannequin and its pose",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "observation_date": "20261201",
+   "reason": "Reference opens the placed-mannequin Equip grid with an item pane and a mannequin close-up; Kuluu Layout cannot place a mannequin, so no Equip flow exists. Dressed result and pose stay unobserved because LSB has no persistence path for them.",
+   "verdict": "still-there",
+   "evidence": "same as row 47",
+   "remaining": []
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Furniture layout: attempt to rotate an already placed wall furnishing and verify orientation",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3.2",
+   "observation_date": "20261201",
+   "reason": "Reference wall Rearrange shows a wall-plane frame and 16 keyboard probes (plus 20 earlier) did not rotate the item; Kuluu cannot place a wall furnishing at all. Wall rotation is a resolved retail defect, so Kuluu must not add a rotation control unless the pinned reference shows one; placement first.",
+   "verdict": "still-there",
+   "evidence": "same",
+   "remaining": []
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visit NPC dialog offers 'Visit the Mog House of a party member' and a host list when a party member's Mog House is open",
+   "status": "different",
+   "bead": "kuluu-next-mwmc.8",
+   "observation_date": "20261201",
+   "reason": "Reference Fulchia dialog lists Nothing in particular, Ask for an explanation, Visit the Mog House of a party member, then 'Whose Mog House will you visit?' with the open host. Kuluu with the reference host open (party flag 516) lists only the first two rows, so a visit needed a GM call.",
+   "verdict": "unclear",
+   "evidence": "visit dialog rows come from the server event; not traced",
+   "remaining": []
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visitor in another player's Open Mog sees the owner's placed furniture",
+   "status": "different",
+   "bead": "kuluu-next-db1t",
+   "observation_date": "20261201",
+   "reason": "A reference visitor sees the Kuluu owner's Orchestrion and tree. A Kuluu visitor sees an empty room in the reference owner's furnished house; the Kuluu owner of the same layout sees it. No design reason to hide the owner's furniture from visitors. One entry observed.",
+   "verdict": "still-there",
+   "evidence": "mog_house.rs: a guest sees no furniture",
+   "remaining": []
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: the event ends on its last line and charges 100 gil at once",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.13.1",
+   "observation_date": "20261201",
+   "reason": "The reference shows the last line without a wait marker and ends the event at once: 100 gil charged and the daily flag set. Kuluu shows the last line with the wait marker and sends the event end after a second Enter, so the charge lands one key press later.",
+   "verdict": "unclear",
+   "evidence": "wait marker on the last line not traced",
+   "remaining": []
+  },
+  {
+   "family": "npc",
+   "scenario": "Habitox's used Special dial label reads already opened",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.14.1",
+   "observation_date": "20261201",
+   "reason": "The reference ends the label 'Special dial: 50 tally (already opened).'. Kuluu shows the literal {Choice:0} marker and both alternatives.",
+   "verdict": "probably-fixed",
+   "evidence": "ca593a300 resolves {Choice:N} followed by a space and its bracket list",
+   "remaining": [],
+   "check": {
+    "group": "G8-scripted-events-and-transport",
+    "zone": "Habitox (Lucky Roll / dial NPC, position in npc-minigames doc)",
+    "character": "Special dial already used today",
+    "inputs": [
+     "talk, open the dial menu"
+    ],
+    "expect": "label ends '(already opened).', no {Choice:0}",
+    "reference": {
+     "paths": [
+      "docs/npc-minigames-paired-observations-20261201.json",
+      "artifacts/survey-c8a2/xb/ref/gc6-down6.png"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "party",
+   "scenario": "Party Request receiver: received line, View Request list, Invite and Delete Request",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12.1",
+   "observation_date": "20261201",
+   "reason": "Reference prints the received line, lists the requester in Search Results with Invite and Delete Request. Kuluu prints no line and View Request does nothing.",
+   "verdict": "unclear",
+   "evidence": "receiver lines not found, not exhaustively searched",
+   "remaining": []
+  },
+  {
+   "family": "party",
+   "scenario": "Party: '/acmd leader' hands the alliance leader mark to another party leader",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.26.6",
+   "observation_date": "20261201",
+   "reason": "Reference: /acmd leader moved the alliance leader to another party leader, and the allied list drew a second white mark on that leader row. Kuluu has no /acmd command. /acmd kick was not run: the new leader was a headless client.",
+   "verdict": "part-fixed",
+   "evidence": "7e85bbf52 draws the white mark; parse_alliance_command still sends only /acmd add",
+   "remaining": [
+    "/acmd leader is not sent"
+   ],
+   "check": {
+    "group": "G7-conflict-and-injected",
+    "zone": "any town",
+    "character": "two parties in an alliance (headless partners)",
+    "inputs": [
+     "as alliance leader type /acmd leader <other party leader>"
+    ],
+    "expect": "expected to still fail (nothing sent); white mark visible on the current leader row",
+    "reference": {
+     "paths": [
+      "docs/alliance-three-client-paired-observations-20261201.json"
+     ],
+     "status": "docs-only"
+    }
+   }
+  },
+  {
+   "family": "party",
+   "scenario": "Party Request sender line, View Request options (Tell, Send Message, Clear History) and /recruitlist",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12.2",
+   "observation_date": "20261201",
+   "reason": "Sender line now matches (artifacts/implement-e757-w38/k_req_line.png). Still missing: the View Request options (Tell, Send Message, Clear History, Delete Request, Invite; needs received request entries, bead 1yjl.12.1) and /recruitlist 'Search Results [0]' (search server query, no map packet; reference showed 'Search result: Only one person found in the entire world.' with a seeker). ",
+   "verdict": "unclear",
+   "evidence": "sender line done (721039c44); View Request options not found",
+   "remaining": []
+  },
+  {
+   "family": "render",
+   "scenario": "Platea Triumphus Waypoint: ring, orb and ground glow",
+   "status": "different",
+   "bead": "kuluu-next-fk50.89",
+   "observation_date": "20261201",
+   "reason": "Paired re-trial 2026-12-01 after fk50.82 (merge f9a5a4fc): day both show no floor glow; at night both draw a faint projected band in the same place, but Kuluu is fainter (blue-minus-red median/p95 20:00 ref +9/+19 vs +4/+5; 21:30 ref +16/+23 vs +12/+12). Kuluu draws the element in place instead of projecting it onto zone meshes.",
+   "verdict": "unclear",
+   "evidence": "ground glow still not projected as far as commits show",
+   "remaining": []
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/regionmap with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-zdd.109",
+   "observation_date": "20261201",
+   "reason": "Parchment, crests, log under the map and panel side now match. Still different: the reference opens the panel on Balance of Power at the first sample and Kuluu opens Regional Control (kuluu-next-zdd.109). Windurst crest unpaired.",
+   "verdict": "unclear",
+   "evidence": "opening panel choice not traced",
+   "remaining": []
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Dream Bell: a nearby listener hears the performed note (C4 se006142, C5 se006169) and nothing with /bellsw off",
+   "status": "different",
+   "bead": "kuluu-next-i828",
+   "observation_date": "20261201",
+   "reason": "Reference listener plays the note sound for each pitch and nothing with /bellsw off; a Kuluu listener requests no sound. Missing feature, so needs-fix.",
+   "verdict": "unclear",
+   "evidence": "listener sound not traced after e6f3d8e53",
+   "remaining": []
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Dream Bell: performer's own bell sound follows the note and /bellsw off silences it",
+   "status": "different",
+   "bead": "kuluu-next-jcwm",
+   "observation_date": "20261201",
+   "reason": "Reference performer sound follows the note (C4 se006142, C5 se006149) and /bellsw off silences it; Kuluu plays fixed se 101005 for every pitch, also after /bellsw off. Wrong mapping, so needs-fix.",
+   "verdict": "unclear",
+   "evidence": "e6f3d8e53 plays bell routines; which se they request was not confirmed. Worth one look with a Dream Bell and the sfx log",
+   "remaining": []
+  },
+  {
+   "family": "status",
+   "scenario": "Costume: creature model for self and other players",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.35.2",
+   "observation_date": "20261201",
+   "reason": "Costume power 31 changed both players to mandragora models in the reference. Kuluu retained both normal player models despite showing the status icon. Re-trial 2026-12-01 survey-485f-w25 with the Harvest Festival treat costume (random server-chosen model): reference draws a creature model, Kuluu draws the normal race model while showing the icon; same on the current Kuluu build.",
+   "verdict": "unclear",
+   "evidence": "no costume model handling found",
+   "remaining": []
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Unity > Ranking Info: Ranking Results and Partial Ranking Results lists",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.6",
+   "observation_date": "20261201",
+   "reason": "Reference opens Ranking Information with two paged lists of rank, Unity name and points; Kuluu opens no Unity submenu, so no ranking page exists.",
+   "verdict": "unclear",
+   "evidence": "no ranking page found",
+   "remaining": []
+  },
+  {
+   "family": "status",
+   "scenario": "Objective area fence (0x075 fence fields): light pillars and removal",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.20.1",
+   "observation_date": "20261201",
+   "reason": "Reference draws a ring of red or blue light pillars from the fence fields of every packet, whatever the flags; radius 0 removes it. Near-arc visibility and FenceRender/GateId effects not isolated. Kuluu drops s2c 0x075, so nothing is drawn.",
+   "verdict": "still-there",
+   "evidence": "0x075 fence is decoded; nothing draws pillars",
+   "remaining": []
+  },
+  {
+   "family": "transport",
+   "scenario": "Runic Portal Assault orders: the Confirming line comes before the staging transport notice",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.17",
+   "observation_date": "20261201",
+   "reason": "Reference prints 'Confirming Leujaoam Assault orders...' then the transport notice; Kuluu prints the notice first and the Confirming line after it.",
+   "verdict": "unclear",
+   "evidence": "line order not traced",
+   "remaining": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift deck carries a rider standing on it (Palborough lift)",
+   "status": "different",
+   "bead": "kuluu-next-7ox.3",
+   "observation_date": "20261201",
+   "reason": "The reference rider stays on the deck through the 33.1-yalm travel. A Kuluu character placed on the deck falls through at the upper height, or is left in the pit when the deck rises from the lower height. Placement was by !pos; walk-on boarding is untested. EN-C1 notes the walk-on row matches in the same capture window, so deck height (f6s0.31.3) is the likelier cause than rider capture.",
+   "verdict": "probably-fixed",
+   "evidence": "lift carry and rider fixes 2026-12-14 (5ba0583c8, c9ba6d97d, 0accdbcbd); walk-on rows already matched; this is the !pos placement case",
+   "remaining": [],
+   "check": {
+    "group": "G5-lifts",
+    "zone": "Palborough Mines (143) lift",
+    "character": "zone:143 lease",
+    "inputs": [
+     "!pos onto the deck at top, ride",
+     "repeat from the lower height"
+    ],
+    "expect": "rider stays on the deck through 33.1 yalms",
+    "reference": {
+     "paths": [
+      "artifacts/survey-c8a2/wo/ref/lift-pull2.txt",
+      "docs/world-zones-paired-observations-20261201.json"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Waterfall surface at the North Gustaberg falls (-200, 5.7, 459.3): spray and sheet layers at the arrival pose",
+   "status": "different",
+   "bead": "kuluu-next-fk50.15.6",
+   "observation_date": "20261201",
+   "reason": "Camera now matched: reference view matrix gives camera 3.0 behind, 0.7 above the player, forward pitch 0.381 up; Kuluu chase pitch set to -0.396 up with the right stick (limit of the stick step, 0.015 rad off), same yaw, Vana time 21:22 vs 21:15. At that pose the reference shows bright white spray with radial streaks, a concentric splash ring above the player and a soft pink-grey sheet at the lip. Kuluu shows an even darker grey sheet with a visible square tile grid across the whole view, no streaks and no ring. Mean luminance of the upper view 196 vs 156 and mid view 145 vs 91. Both animate over a 1.6 s burst; Kuluu frame-to-frame change is about 0.6 of the reference. The earlier pose mismatch is ruled out as the cause.",
+   "verdict": "unclear",
+   "evidence": "many particle changes; none names the falls",
+   "remaining": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: dark magic (Drain)",
+   "status": "different",
+   "bead": "kuluu-next-obhe",
+   "observation_date": "20261201",
+   "reason": "Cast pose, pre-cast streaks and finish column match. The resolution burst differs in two paired casts: reference draws a radial pink-white starburst at the chest; Kuluu draws a large violet sphere and a small pink star. A visible effect difference, not a remaster choice.",
+   "verdict": "unclear",
+   "evidence": "resolution burst not traced",
+   "remaining": []
+  },
+  {
+   "family": "audio",
+   "scenario": "Symphonic Curator song list: rows per window and Next page paging",
+   "status": "different",
+   "bead": "kuluu-next-zm81.14",
+   "observation_date": "20261202",
+   "reason": "Reference scrolls the Change to what song list three rows at a time ending in Next page; Kuluu draws 15 rows in one window.",
+   "verdict": "unclear",
+   "evidence": "QUERY_VISIBLE_ROWS is 3, but whether the song list uses the event query window was not confirmed",
+   "remaining": []
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: Items category lists recently seen items in name order",
+   "status": "missing",
+   "bead": "kuluu-next-kg6z",
+   "observation_date": "20261202",
+   "reason": "Reference picker offers an Items category of recently looked-up items, sorted by name; Kuluu has no picker, cache or item-token encoder.",
+   "verdict": "unclear",
+   "evidence": "held by the auto-translate work (implement-b978 has the picker Bead)",
+   "remaining": []
+  },
+  {
+   "family": "chat",
+   "scenario": "Fellow speech 0x027 TALKNUMWORK2 template 6573 with flags bit 0: speaker name from UniqueNo (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.6.3",
+   "observation_date": "20261202",
+   "reason": "Reference prints 'Synthfellow : You called? / I'm ready to go.'. Kuluu prints the text without the speaker prefix; it ignores the flags-bit-0 UniqueNo name rule (dwfc.6.3 part 3).",
+   "verdict": "probably-fixed",
+   "evidence": "session/mod.rs TALKNUMWORK2 names the speaker from UniqueNo when FLAG_LOOKUP_NAME is set (cc81edcef, 2026-12-18)",
+   "remaining": [],
+   "check": {
+    "group": "G7-conflict-and-injected",
+    "zone": "local lock server, 0x027 injection",
+    "character": "isolated (injected packets)",
+    "inputs": [
+     "inject 0x027 template 6573 flags bit 0"
+    ],
+    "expect": "'Synthfellow : You called? / I'm ready to go.'",
+    "reference": {
+     "paths": [
+      "docs/fellow-marker-lock-paired-observations-zz73-20261202.json",
+      "artifacts/zz73"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "check",
+   "scenario": "Check window: Ballista chevron row from 0x0C9 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.6",
+   "observation_date": "20261202",
+   "reason": "Check window opened (timer injection arrived: 0x0c9 packet logged) with equipment grid and 'View Wares' button but no chevron row; header reads 'Lv.75 Warrior'. The chat line was not visible (log hidden); not scored for the line.",
+   "verdict": "still-there",
+   "evidence": "no chevron row anywhere",
+   "remaining": []
+  },
+  {
+   "family": "combat",
+   "scenario": "Ballista: battle message 133 with no ability name (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.18",
+   "observation_date": "20261202",
+   "reason": "Reference prints an empty ability name; Kuluu prints \"ability #1\", a debug fallback.",
+   "verdict": "still-there",
+   "evidence": "battle_text.rs still falls back to 'ability #N'",
+   "remaining": []
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Furniture Camera Collision ON/OFF changes camera obstruction in a furnished Mog House",
+   "status": "different",
+   "bead": "kuluu-next-vxne.24.2",
+   "observation_date": "20261202",
+   "reason": "With solid furniture (Wardrobe) the reference pulls the camera in at the wardrobe yaw only when /furcc is on (eye distance 1.87 on vs 2.97 off, repeatable). Kuluu keeps chase distance 4.0 for every yaw and setting. Non-solid furniture gives no difference in either client.",
+   "verdict": "still-there",
+   "evidence": "FurnishingCameraCollision switch has no camera consumer",
+   "remaining": []
+  },
+  {
+   "family": "config",
+   "scenario": "Unity chat line text color in the log bar",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.73",
+   "observation_date": "20261202",
+   "reason": "Kuluu draws received /unity lines in 255,255,136 everywhere. The 2026-12-02 reference drew the received line in the log bar near-white (bright median 216,214,213), against the 2026-11-14 reference capture of 255,255,136 in the expanded log. The Kuluu colour cannot match both; kuluu-next-1yjl.73 records the trial that decides the rule (Font Colors entry, bar vs window, own vs received).",
+   "verdict": "unclear",
+   "evidence": "reference colour rule itself is undecided",
+   "remaining": []
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Furniture Camera Collision in the 2F Mog House at the wardrobe yaw",
+   "status": "different",
+   "bead": "kuluu-next-vxne.24.2",
+   "observation_date": "20261202",
+   "reason": "Reference eye distance 1.199 with /furcc on vs 3.209 off at the wardrobe yaw, no difference at a second yaw; Kuluu constant 4.793. Door trial: the reference wardrobe sector shows only brief motion-dependent spikes (azimuth 96, 120, -85; h 0.02-0.10) on some moving passes; Kuluu shows none.",
+   "verdict": "still-there",
+   "evidence": "same",
+   "remaining": []
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Furniture Camera Collision OFF persists across relog",
+   "status": "different",
+   "bead": "kuluu-next-vxne.24.3",
+   "observation_date": "20261202",
+   "reason": "Reference reports 'currently off' after relog; Kuluu reports 'currently on'. One relog per client.",
+   "verdict": "unclear",
+   "evidence": "the switch is saved (saved_key), but that code predates the observation",
+   "remaining": []
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Furniture Camera Collision pulls the camera in at other solid furnishings (bookshelf, table corner)",
+   "status": "different",
+   "bead": "kuluu-next-vxne.24.2",
+   "observation_date": "20261202",
+   "reason": "Reference with furcc on pulls the eye in to 0.29-1.5 on the bookshelf arc and 2.75 at the table corner, and stays at 2.99 with furcc off; Kuluu keeps a constant 4.798 at every yaw with furcc on or off. Door trial: the reference bookshelf pull-in covers azimuth about 145-180 and -175 to -148 in static steps and continuous turns (explains the yaw-175 pull-in); Kuluu 4.0 at every yaw.",
+   "verdict": "still-there",
+   "evidence": "same",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Main Menu rows while a monipulator",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.23.2",
+   "observation_date": "20261202",
+   "reason": "Kuluu shows Equipment and greys no rows; the reference shows Customization and greys Synthesis and Party.",
+   "verdict": "unclear",
+   "evidence": "monstrosity menu rows not traced",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Naming descriptor lists and name change",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.23.7",
+   "observation_date": "20261202",
+   "reason": "Kuluu has no naming menu; the reference descriptor lists and c2s 0x102 masks 0x08/0x10 are recorded.",
+   "verdict": "unclear",
+   "evidence": "no naming menu found",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Faculties Type and Refine by cost filters",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.23.3",
+   "observation_date": "20261202",
+   "reason": "Kuluu has no Faculties UI; the reference filters are recorded.",
+   "verdict": "unclear",
+   "evidence": "no Faculties UI found",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: MON status panel from the Status row",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.23.6",
+   "observation_date": "20261202",
+   "reason": "Kuluu opens the normal Status submenu; the reference opens mp_stat.",
+   "verdict": "unclear",
+   "evidence": "not traced",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Abilities menu and monster skill lists",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.23.9",
+   "observation_date": "20261202",
+   "reason": "The reference shows Monster Traits, Skills and Abilities lists; Kuluu has none.",
+   "verdict": "unclear",
+   "evidence": "not traced",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: self action menu (mp_pmode)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.23.10",
+   "observation_date": "20261202",
+   "reason": "The reference self menu rows are Chat, Magic, Abilities. Kuluu has no monster variant of the action menu (not trialled live).",
+   "verdict": "unclear",
+   "evidence": "not traced",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Odyssean Passage from the Feretory opens the zone list",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.23.14",
+   "observation_date": "20261202",
+   "reason": "Kuluu stalls at event opcode 0xCC after 'Stalk prey' and shows no zone list; the reference shows the zone list.",
+   "verdict": "still-there",
+   "evidence": "vm.rs 0xCC handles only cases 0, 1, 3 (item card)",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Maze picker voucher list: unlocked vouchers, current-voucher emphasis, help 677 and item descriptions",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.4",
+   "observation_date": "20261202",
+   "reason": "Reference: Observed as described. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference.",
+   "verdict": "still-there",
+   "evidence": "no maze picker (no s2c 0x0AD handling)",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Maze picker rune list: filter row, grey incompatible runes, held emphasis",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.4",
+   "observation_date": "20261202",
+   "reason": "Reference: Filter row first, 038 grey under voucher 02. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference.",
+   "verdict": "still-there",
+   "evidence": "same",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Maze picker type filter sub-list narrows the rune list",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.4",
+   "observation_date": "20261202",
+   "reason": "Reference: Observed. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference.",
+   "verdict": "still-there",
+   "evidence": "same",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Maze picker rune help text for the selected voucher",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.2",
+   "observation_date": "20261202",
+   "reason": "Reference: Per-rune type text observed. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference.",
+   "verdict": "still-there",
+   "evidence": "same",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Maze tabula 5x5 grid: blocked cells and rune placement (rotation and error sound not observed)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.4",
+   "observation_date": "20261202",
+   "reason": "Reference: Placement works, blocked cell refuses; rotation key not found. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference.",
+   "verdict": "still-there",
+   "evidence": "same",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Maze voucher change asks notice 246 and clears runes on Yes",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.4",
+   "observation_date": "20261202",
+   "reason": "Reference: Observed, No keeps, Yes clears. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference.",
+   "verdict": "still-there",
+   "evidence": "same",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Maze picker close sends c2s 0x0D8 only after a change",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.3",
+   "observation_date": "20261202",
+   "reason": "Reference: One 0x0D8 after change, none after unchanged reopen. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference.",
+   "verdict": "still-there",
+   "evidence": "same",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Affi: area blessings query window",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.17.3",
+   "observation_date": "20261202",
+   "reason": "Both print the two blessing lines; the reference then opens 'Which active blessing will you check?' (None of them / Temperance / Fortitude ...). Kuluu opens no window and returns to the main menu. Missing interaction, so needs-fix.",
+   "verdict": "unclear",
+   "evidence": "not traced",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Register of Deeds: notorious monster star rows",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.72",
+   "observation_date": "20261202",
+   "reason": "Headings, rows and order match; Kuluu draws the 【 】 brackets around ★ as missing-glyph boxes. Missing glyphs change visible text, so needs-fix.",
+   "verdict": "unclear",
+   "evidence": "bracket glyph coverage not tested",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Conflux Surveyor Request visitant status flow (30 minute stone choice and confirm)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.75",
+   "observation_date": "20261202",
+   "reason": "Same menu rows, order and placement, same confirm choice and same light block. Kuluu drops the highlighted item word: 'bring me  and I will grant you visitant status' instead of 'bring me traverser stones and ...'.",
+   "verdict": "unclear",
+   "evidence": "item word path for the visitant menu not traced",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: /heal on visitant wear-off line and light block",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.76",
+   "observation_date": "20261202",
+   "reason": "Reference prints 'Your visitant status will wear off in 30 minutes.' and the light block. Kuluu kneels but prints nothing.",
+   "verdict": "unclear",
+   "evidence": "not traced",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Atma Infusionist interaction range",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.77",
+   "observation_date": "20261202",
+   "reason": "From the Surveyor spot (about 1 yalm apart in x/y between clients) the reference opened the Infusionist menu. Kuluu printed 'Target out of range.' until walked closer. Question: what are the reference and Kuluu interact distances? Needs a distance sweep on the reference. Decision: needs-fix. A refusal where the reference opens the menu is a behavior difference; the threshold sweep is step 1 of kuluu-next-f6s0.27.77.",
+   "verdict": "unclear",
+   "evidence": "interact distance not traced",
+   "remaining": []
+  },
+  {
+   "family": "content",
+   "scenario": "Maze Mongers Shopfront order prompt (event 20001)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58",
+   "observation_date": "20261202",
+   "reason": "Reference only: Lower Jeuno, !inject synthetic/maze-0x0ad-vouchers-runes.bin, Maze Mongers Shopfront event 20001 prints 'You are about to order a maze with your specified settings.' then 'Proceed? (You have accumulated 5 C.C. points.)'. Kuluu half not run; the picker lists were not reached.",
+   "verdict": "unclear",
+   "evidence": "reference-only observation",
+   "remaining": []
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: Enter or Esc during the bite wait ends the cast",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.4",
+   "observation_date": "20261202",
+   "reason": "Reference ends the cast (status 62) 3.8 s after 56 for Enter at 1 s, and about 1.3 s after an Enter or Esc at 5 s. Kuluu ignores both and the wait runs to its normal end.",
+   "verdict": "unclear",
+   "evidence": "Cancel/Confirm inputs exist in fishing.rs; bite-wait handling not confirmed",
+   "remaining": []
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: player ground shadow includes the cast rod",
+   "status": "different",
+   "bead": "kuluu-next-7w8w",
+   "observation_date": "20261202",
+   "reason": "Reference shadow shows the rod as a thin line while cast; Kuluu shadow omits it. Idle shadows match (no rod drawn).",
+   "verdict": "unclear",
+   "evidence": "ground shadow reworked 12-22; rod casting not confirmed",
+   "remaining": []
+  },
+  {
+   "family": "hud",
+   "scenario": "UI quad kind 0x31 blend factors: blend-disabled, reverse-subtract and source-times-source-alpha quads (12 shipped enable,a,b,c combinations)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.9.1",
+   "observation_date": "20261202",
+   "reason": "Static whole-data comparison (138755 components, 1428 UI DATs) against reference handler 0x10120790: Kuluu atlas path splits only additive or alpha-over, wrong for 8 of 12 shipped combinations; catalogue_blend rejects 7. Flip bits 0..3 agree. Paired visual check pending: main menu gil coin, target panel body, Magic list icons, lobby windows.",
+   "verdict": "unclear",
+   "evidence": "blend modes not traced",
+   "remaining": []
+  },
+  {
+   "family": "hud",
+   "scenario": "Brenner: Flamme burner widget from 0x0E6 mode 2 under allegiance 5 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "observation_date": "20261202",
+   "reason": "No widget in any of the five states under allegiance 5.",
+   "verdict": "still-there",
+   "evidence": "no Flamme scoreboard widget",
+   "remaining": []
+  },
+  {
+   "family": "input",
+   "scenario": "pad R1 opens the Software Keyboard when Config > Misc. 4 is Full",
+   "status": "different",
+   "bead": "kuluu-next-vxne.8.9",
+   "observation_date": "20261202",
+   "reason": "Reference opens keypadus and takes pad text entry; Kuluu has no software keyboard.",
+   "verdict": "still-there",
+   "evidence": "software_keyboard is a Config field with no keyboard",
+   "remaining": []
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: s2c 0x0E6 mode 2 score widget and allegiance nameplate icon",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "observation_date": "20261202",
+   "reason": "At allegiance 6 in zone 44 the reference shows the allegiance nameplate icon and a 0 - 0 score widget; Kuluu shows neither. Zone lines 7440/7468 appear in both.",
+   "verdict": "still-there",
+   "evidence": "same",
+   "remaining": []
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: mode 2 scoreboard with Flamme glyphs and Flamme count (synthetic provider)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "observation_date": "20261202",
+   "reason": "Reference draws the scoreboard (Set 1, scores, pips, Flamme glyphs, x 2); Kuluu shows no scoreboard.",
+   "verdict": "still-there",
+   "evidence": "same",
+   "remaining": []
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: zone text name placeholders with a zero parameter (7384-7387, 7396) (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.17",
+   "observation_date": "20261202",
+   "reason": "Reference leaves the name empty; Kuluu fills San d'Oria/Wyverns. Kuluu invents text the reference does not show.",
+   "verdict": "unclear",
+   "evidence": "298a6de9f scored other zone-text rows; this zero-parameter case not traced",
+   "remaining": []
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone text 7587 opens the Repair by Petra menu (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.12.1.1",
+   "observation_date": "20261202",
+   "reason": "Reference opens a 4-option menu; Kuluu prints the 7586 information text.",
+   "verdict": "unclear",
+   "evidence": "not traced",
+   "remaining": []
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone text 7602 Petra consumption with an empty chocobo name (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.17",
+   "observation_date": "20261202",
+   "reason": "Reference leaves the name empty; Kuluu prints the literal {ChocoboName:0}.",
+   "verdict": "unclear",
+   "evidence": "not traced",
+   "remaining": []
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone text 7440 match-start line keeps the word \"opposing\" (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "observation_date": "20261202",
+   "reason": "Reference prints 'The match has begun! Capture the opposing team's Flamme!'; Kuluu prints 'Capture team's Flamme!' with the word dropped (a dialog code or selector branch is not expanded).",
+   "verdict": "unclear",
+   "evidence": "text expander changed (0df6cb614, cc81edcef); this selector not traced",
+   "remaining": []
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone texts 7470 and 7484 keep the leading name placeholder spaces (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "observation_date": "20261202",
+   "reason": "Reference lines begin with two spaces ('  Flammen-Brenner has been destroyed!', '  will claim victory in 0 minutes, 0 seconds.'); Kuluu strips them. Zero-argument placeholder expansion width differs.",
+   "verdict": "unclear",
+   "evidence": "placeholder width not traced",
+   "remaining": []
+  },
+  {
+   "family": "instances",
+   "scenario": "Check window: Ballista chevron chat line (mode 121) after 0x0C9 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.6",
+   "observation_date": "20261202",
+   "reason": "Reference prints the Chevrons earned line (lock2 control chat_log). Kuluu, with the chat log visible and the 0x0C9 packet received, printed only the title line 'Surveythrr's title: New Adventurer'; no chevron line.",
+   "verdict": "still-there",
+   "evidence": "no chevron line",
+   "remaining": []
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone texts 7471, 7476, 7477 and 7481 keep their leading placeholder spaces (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "observation_date": "20261202",
+   "reason": "Reference lines begin with one or two spaces where a zero-argument placeholder expands; Kuluu strips them. Same cause as the 7470/7484 row.",
+   "verdict": "unclear",
+   "evidence": "same as row 148",
+   "remaining": []
+  },
+  {
+   "family": "items",
+   "scenario": "Maze Tabula M01 from the item menu opens the editable maze picker (prvdungp)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.5",
+   "observation_date": "20261202",
+   "reason": "Reference: Opens picker on confirm. Kuluu: /item gives 'Unable to use item.'; menu path unconfirmed. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference.",
+   "verdict": "still-there",
+   "evidence": "same",
+   "remaining": []
+  },
+  {
+   "family": "items",
+   "scenario": "Signal Pearl and Tactics Pearl item detail: charges, remaining time, reuse and equip delay line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "observation_date": "20261202",
+   "reason": "Cases F1/F2. Reference \"<1/1 0:10/[6:00:00, 0:10]>\", \"<50/50 0:10/[3:00, 0:10]>\", equipped \"<50/50 0:00/[3:00, 0:10]>\". Kuluu \"<1/1 0:00:00/[6:00:00]>\", \"<50/50 0:00:00/[0:03:00]>\": no equip delay, always h:mm:ss.",
+   "verdict": "probably-fixed",
+   "evidence": "aac33213c reads the equip delay; format_charge_line (item_detail.rs) prints <n/max M:SS/[reuse, equip]> with H:MM:SS only from one hour",
+   "remaining": [],
+   "check": {
+    "group": "G2-town-items-windows",
+    "zone": "Southern San d'Oria (230) then own Mog House 1F",
+    "character": "Signal Pearl and Tactics Pearl in inventory (!additem)",
+    "inputs": [
+     "open Items, rest the cursor on each pearl; equip the Tactics Pearl"
+    ],
+    "expect": "<1/1 0:10/[6:00:00, 0:10]>, <50/50 0:10/[3:00, 0:10]>, equipped 0:00",
+    "reference": {
+     "paths": [
+      "artifacts/survey-485f/w49/ref/F2-pearl-a-detail.png"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "items",
+   "scenario": "Tactics Pearl Use without an adventuring fellow",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "observation_date": "20261202",
+   "reason": "Case F3. Both show the casting bar and keep 50/50 charges. Server sends 0x029 message 56; the reference prints no line, Kuluu prints \"Unable to use item.\". Reference item menu has Use and Drop; Kuluu Use only.",
+   "verdict": "unclear",
+   "evidence": "item refusal line handling not traced",
+   "remaining": []
+  },
+  {
+   "family": "items",
+   "scenario": "Perpetual Hourglass item help: zone name and end time line",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.69.1",
+   "observation_date": "20261202",
+   "reason": "Case G1. Reference \"<DynamisSan : 2026, Nov. 29 17:23:20>\" (exdata flags 1, zone 185). Kuluu shows the description only.",
+   "verdict": "unclear",
+   "evidence": "no exdata zone line found, not exhaustively searched",
+   "remaining": []
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list with characters on two worlds: per-character world name and registered count",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "observation_date": "20261202",
+   "reason": "Two-worlds provider fixture: the reference shows each character's world (Kuluuone, Kuluutwo) and 'registered: 2'. Kuluu lists both characters with no world name or count. Missing information, so needs-fix.",
+   "verdict": "probably-fixed",
+   "evidence": "lobby roster model.rs has a World row and the registered count (9f7a839ed)",
+   "remaining": [],
+   "check": {
+    "group": "G6-lobby-session",
+    "zone": "lobby, two-world provider fixture (isolated)",
+    "character": "synthetic lobby provider with Kuluuone/Kuluutwo",
+    "inputs": [
+     "open character list"
+    ],
+    "expect": "each character's world and 'No. of characters registered: 2'",
+    "reference": {
+     "paths": [
+      "docs/lobby-creation-races-worlds-paired-observations-20261202.json"
+     ],
+     "status": "docs-only"
+    }
+   }
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the zone 232 concave pocket at (58.4, -108.8): deflection, settle point and jitter",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "observation_date": "20261202",
+   "reason": "Both clients deflect about +1 rad and settle within 0.1 u of the same corner with similar heading jitter (sd 0.27-0.31 vs 0.29-0.40). Kuluu position jitter in the pocket is 0.28-0.49 u against 0.11-0.15 u in the reference, the same wider-range difference as the indoor concave corner row.",
+   "verdict": "unclear",
+   "evidence": "movement jitter needs a live trial",
+   "remaining": [],
+   "bead_held_by": "implement-1462-w23"
+  },
+  {
+   "family": "movement",
+   "scenario": "Yorcia Weald: walking into the bush-tree blocker at site P (yok_bs_tr08) is blocked",
+   "status": "different",
+   "bead": "kuluu-next-0cy.35",
+   "observation_date": "20261202",
+   "reason": "Collision matches: runs that follow the reference route stop at (-505.77..-505.80,-33.20..-33.25). From fresh logins 1 of 3 runs follows it; 2 of 3 turn south-east after the first push-back and never reach the blocker. Cause: camera-relative heading with a near-overhead eye.",
+   "verdict": "unclear",
+   "evidence": "camera-relative heading; live trial",
+   "remaining": []
+  },
+  {
+   "family": "movement",
+   "scenario": "First person: Compact 2 Q and E do not turn the player",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.7.6",
+   "observation_date": "20261202",
+   "reason": "Paired 2026-12-02 (survey-485f-w48): the reference heading stays still for 1 s Q and E holds in first person; Kuluu turns +119.5/-116.7 deg. Q turns the player in third person in the reference.",
+   "verdict": "still-there",
+   "evidence": "input.rs fp_turn adds rotate_dir in first person",
+   "remaining": []
+  },
+  {
+   "family": "movement",
+   "scenario": "Auto-run: holding A or D steers the run smoothly at up to about 120 deg/s and keeps the new heading after release",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.7.6",
+   "observation_date": "20261202",
+   "reason": "Paired 2026-12-02 (survey-485f-w48). Reference eases in to about 120 deg/s, turns 105-111 deg in a 1 s hold and keeps the heading. Kuluu offsets travel 45 deg at once, the camera follows at about 27 deg/s, and travel snaps back on release.",
+   "verdict": "unclear",
+   "evidence": "auto-run steering not traced",
+   "remaining": []
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "observation_date": "20261202",
+   "reason": "Reference slides the same path in 3 of 3 runs to (134.1,74.8). Kuluu follows it to about (120,81.8) then sticks near (121.7,81.3) in 2 of 3 runs and wanders to (127.4,86.1) in 1 of 3.",
+   "verdict": "unclear",
+   "evidence": "fountain slide needs a live trial",
+   "remaining": [],
+   "bead_held_by": "implement-1462-w23"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): published heading follows the slide tangent",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "observation_date": "20261202",
+   "reason": "Reference heading rises to 0.8 and settles at 0.44-0.45 rad along the slide tangent in 3 of 3 runs. Kuluu published heading stays 0.0 in 3 of 3 runs; rendered facing was not sampled.",
+   "verdict": "unclear",
+   "evidence": "published heading needs a live trial",
+   "remaining": [],
+   "bead_held_by": "implement-1462-w23"
+  },
+  {
+   "family": "movement",
+   "scenario": "Locked-on analog stick travel at 30, 60, 120 and 150 degrees from the facing: travel angle, speed and motion set",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.7.1",
+   "observation_date": "20261202",
+   "reason": "Paired 2026-12-02 (survey-f8a8-w28), 1.0 s stick holds locked on Tami in Bastok Mines. Reference travel angle follows the stick (32, 60, 113 deg for 30, 60, 120) and the speed drops with the sector (4.63, 3.58, 3.43 y/s); Kuluu snaps travel to 41.5 deg for 30 and 60 and 133 deg for 120 and 150, and runs the 60 deg stick at 4.47 y/s. Heading stays on Tami in both. 150 deg is wall-limited in the reference and stays a residual gap.",
+   "verdict": "unclear",
+   "evidence": "locked analog sectors not traced",
+   "remaining": []
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict: party member with a team allegiance takes the party colour",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.9",
+   "observation_date": "20261202",
+   "reason": "Reference remote party member name turns cyan-white and keeps the crest; Kuluu keeps team red (D2).",
+   "verdict": "still-there",
+   "evidence": "nameplate_color.rs returns the team row before the party row",
+   "remaining": []
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict: own nameplate colour under allegiance 2..6",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.8",
+   "observation_date": "20261202",
+   "reason": "The reference self plate shows a different team colour from the staged value (2 blue, 3 yellow, 4 blue, 5 green, 6 blue), so it reads its own allegiance from another source than the remote plate; Kuluu shows the staged colour. Byte source (0x037 0x34..0x39 or 0x00D 0x29/0x32) still to be logged.",
+   "verdict": "unclear",
+   "evidence": "byte source of own allegiance not decided",
+   "remaining": []
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict: FlammeFlg Flamme-holder glyph on a remote plate via 0x067 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.14",
+   "observation_date": "20261202",
+   "reason": "Reference swaps the BallistaInfo 6 or 7 glyph for the Flamme glyph on set and restores it on clear; Kuluu shows no change.",
+   "verdict": "still-there",
+   "evidence": "no FlammeFlg glyph",
+   "remaining": []
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict: remote plate glyph and colour per BallistaInfo 1..7 under allegiance 6 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.10",
+   "observation_date": "20261202",
+   "reason": "Reference glyph and name colour vary with BallistaInfo (blue, red, yellow-green, green); Kuluu shows the same green griffon for every value.",
+   "verdict": "still-there",
+   "evidence": "BallistaInfo not decoded (nameplate_marker.rs)",
+   "remaining": []
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict: remote plate for allegiance codes 0x20, 0x21 and 0x28 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.11",
+   "observation_date": "20261202",
+   "reason": "0x20 and 0x28: reference red/magenta glyph and plain white; Kuluu green griffon and blue wolf glyph. 0x21 both red but the glyphs differ.",
+   "verdict": "still-there",
+   "evidence": "same",
+   "remaining": []
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict: seeking flag with allegiance 2 on a remote plate (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.11",
+   "observation_date": "20261202",
+   "reason": "Reference shows the team crest and the seeking icon with a red name; Kuluu shows only the seeking icon with a magenta name.",
+   "verdict": "probably-fixed",
+   "evidence": "team marker plus secondary seeking marker (nameplate_marker.rs team_marker/secondary_marker); row 'remote plate with seeking flag under allegiance 2' is already matched",
+   "remaining": [],
+   "check": {
+    "group": "G7-conflict-and-injected",
+    "zone": "local lock server, 0x00D injection",
+    "character": "isolated (injected packets)",
+    "inputs": [
+     "remote plate allegiance 2 with seeking flag"
+    ],
+    "expect": "crest plus seeking icon, red name",
+    "reference": {
+     "paths": [
+      "docs/ak76-lock1-paired-observations-20261202.json",
+      "docs/lock-bundle-ak76-plate-bi-paired-observations-20261204-w59.json"
+     ],
+     "status": "docs-only"
+    }
+   }
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog Tablet field entity model and name label in West Ronfaure",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.36.1",
+   "observation_date": "20261202",
+   "reason": "Reference draws the Mog Tablet NPC model with a name label; Kuluu draws a yellow placeholder disc with no label. Not an intended difference.",
+   "verdict": "unclear",
+   "evidence": "Mog Tablet model not traced",
+   "remaining": []
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: hatch intro and report",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.7.6",
+   "observation_date": "20261202",
+   "reason": "Kuluu shows a different intro line and the 11189 menu, then stalls in event 823; the reference fades to black and moves to the chick stage.",
+   "verdict": "part-fixed",
+   "evidence": "3befe58cb (2026-12-18) holds a 0x43 event tag until the server answers, which covers the event 823 stall; the intro line difference is not explained",
+   "remaining": [
+    "different intro line and 11189 menu"
+   ],
+   "check": {
+    "group": "G8-scripted-events-and-transport",
+    "zone": "chocobo stable trainer",
+    "character": "chocobo raising state at hatch (database, own character)",
+    "inputs": [
+     "run the hatch report"
+    ],
+    "expect": "event does not stall; record the intro line",
+    "reference": {
+     "paths": [
+      "docs/chocobo-raising-paired-observations-20261202.json"
+     ],
+     "status": "docs-only"
+    }
+   }
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: egg and chick scene model",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.7.7",
+   "observation_date": "20261202",
+   "reason": "Kuluu frames an adult chocobo at leg height instead of the egg or chick.",
+   "verdict": "unclear",
+   "evidence": "not traced",
+   "remaining": []
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi eligible query menu row visibility (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.17.4",
+   "observation_date": "20261202",
+   "reason": "Same overlay for both clients: reference shows 8 rows without the area-blessing row because gate X27 persisted from earlier 9700 runs in the session-global extension work table; Kuluu zeroes work per event and shows 9 rows (docs/dremi-query-menu-mask-research-20261202.md). The persistence is original executable behaviour, so Kuluu should match it.",
+   "verdict": "unclear",
+   "evidence": "f6s0.27.17.4 open, no persistence commit found",
+   "remaining": []
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point set: event end (c2s 0x05B) order relative to the bind sound effect start",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.19",
+   "observation_date": "20261202",
+   "reason": "Reference sends the event end 0.02-0.67 s after SE 16023 starts; Kuluu ends the event before it requests the SE in all three trials.",
+   "verdict": "unclear",
+   "evidence": "bind sound order not traced",
+   "remaining": []
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point set: bind sound effect volume and pan follow the player walking away",
+   "status": "different",
+   "bead": "kuluu-next-zm81.29",
+   "observation_date": "20261202",
+   "reason": "Reference updates volume and pan every frame during the walk; Kuluu mixes the SE once at request time.",
+   "verdict": "still-there",
+   "evidence": "positional one-shots are panned once at request",
+   "remaining": []
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: draw ending prints seat totals and 'The game has ended in a draw!'",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.13.2",
+   "observation_date": "20261202",
+   "reason": "With vrScen 7 both clients print 'The game has ended in a draw!' and the same totals and BUST line, but Kuluu leaves the seat names empty (\"'s final total is 8!\", ' has gone BUST!') where the reference prints Longnameone and Seat Two to Four. Same defect as the winner row: 0x05D name strings and 0xB4 sub 04 are absent (f6s0.27.13.2).",
+   "verdict": "unclear",
+   "evidence": "seat name strings not traced",
+   "remaining": []
+  },
+  {
+   "family": "party",
+   "scenario": "Party panel rows: name text, leader mark, row height",
+   "status": "different",
+   "bead": "kuluu-next-8nu9",
+   "observation_date": "20261202",
+   "reason": "Name truncation (seven letters plus ellipsis, solo and party), row order and leader marker placement now match. Row pitch (about 4.9% against 2.95% of window height) and panel height (about 10.1% against 7.5%) still differ: Kuluu rows are about 1.65x the reference's.",
+   "verdict": "unclear",
+   "evidence": "ALLIANCE/party row pitch not re-measured",
+   "remaining": []
+  },
+  {
+   "family": "party",
+   "scenario": "Party: '/acmd leader' received moves the alliance leader mark to the new leader's row (white mark beside yellow)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.26.6",
+   "observation_date": "20261202",
+   "reason": "Reference: new alliance leader row gains a white mark beside the yellow one; old leader own-party row loses its white mark. Kuluu: Party B window drops one of two yellow dots, own party-leader row gets no alliance mark, and the alliance mark is a second yellow dot instead of white. Session state has is_alliance_leader, so this is presentation.",
+   "verdict": "probably-fixed",
+   "evidence": "7e85bbf52 (2026-12-17) draws the white alliance mark beside the yellow one (party_frame.rs)",
+   "remaining": [],
+   "check": {
+    "group": "G7-conflict-and-injected",
+    "zone": "any town",
+    "character": "four characters in two parties (headless partners); /acmd add",
+    "inputs": [
+     "leader hands alliance leader from a reference or headless client"
+    ],
+    "expect": "white mark moves to the new leader row",
+    "reference": {
+     "paths": [
+      "docs/alliance-kick-leader-paired-observations-20261202.json",
+      "artifacts/survey-e1c4-zz18"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "party",
+   "scenario": "Party invite sent by a leader with an alter ego out: reference refuses with 'You are not authorized to perform that action.'",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.51.1",
+   "observation_date": "20261202",
+   "reason": "The reference prints the refusal and sends no invite; Kuluu sends the invite and the target receives it. Packet order not captured yet. The Kuluu 'While inviting a party member, you must wait...' line on a following trust cast versus reference 'Unable to cast spells at this time.' is unconfirmed (key-injection artefact suspected) and not scored.",
+   "verdict": "still-there",
+   "evidence": "no alter ego check on party invite",
+   "remaining": []
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/localsettings distance <n> sets the draw distance (option 0x3e) with no chat reply",
+   "status": "different",
+   "bead": "kuluu-next-vxne.41",
+   "observation_date": "20261202",
+   "reason": "Reference applies the value silently and the East Ronfaure horizon thins to fog near 0. Kuluu treats /localsettings as an unsupported bare command and the horizon does not change. | Other subcommands (docs/config-clipping-models-paired-observations-zz74-20261202.json round 2 (zz74, c22ea252), check localsettings-subcommand-replies): reference charanum 24-99 is silent; shadows and footeffect are silent for 'off' and print an error line for 'on', 0-3 and 'banana' (frames artifacts/zz74/r_61-r_64); hidearmor and blureffect toggle on a bare call. Kuluu answers 'not supported yet' (BARE_COMMAND_ERRORS in slash_commands.rs) for every subcommand.",
+   "verdict": "still-there",
+   "evidence": "/localsettings is in the unbuilt-command list",
+   "remaining": []
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension window with the unlock: category list and Celestite pane",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.5.4",
+   "observation_date": "20261202",
+   "reason": "Reference opens the Trust Ascension window (category list, Tank Celestite pane) under the 0x08F fixture. Kuluu has only the Status row text; no Trust Ascension window exists in Kuluu code. Missing feature.",
+   "verdict": "unclear",
+   "evidence": "no Trust Ascension window found",
+   "remaining": []
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged",
+   "status": "different",
+   "bead": "kuluu-next-vxne.23.1",
+   "observation_date": "20261202",
+   "reason": "Needs-fix. Reference model brightness oscillates with period about 0.72 s and about 7 percent amplitude (hare crop 81.6 to 87.8; self 92.2 to 107.9) while an <stnpc> or <stpc> cursor is up with the option ON, and is flat OFF (80.2 +/- 0.2) and on a Tab hard target. Bit 7 of option 0x99 is set OFF. The target name label alternates in both states, so the earlier 'OFF still pulses' report was the label. Kuluu draws the arrow and Target box but no model pulse in either state.",
+   "verdict": "unclear",
+   "evidence": "area-cursor pulse added (52e0026d0); single sub-target pulse not confirmed",
+   "remaining": []
+  },
+  {
+   "family": "targeting",
+   "scenario": "/groundtargetst argument parse: leading digits, 32-bit wrap, clamp 1..100",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.7",
+   "observation_date": "20261202",
+   "reason": "Reference 5abc->5, 3.9->3, 4294967306->10; Kuluu gives 1 for these. Other inputs agree.",
+   "verdict": "still-there",
+   "evidence": "answer_subtarget_step uses word.parse, so '5abc' gives 1",
+   "remaining": []
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target point: held Ctrl+arrow repeats (10, 24, 52 yalm at 0.5, 1, 2 s, increment 100, 30 FPS)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "observation_date": "20261202",
+   "reason": "Kuluu has no ground cursor.",
+   "verdict": "probably-fixed",
+   "evidence": "efd0e889e adds the ground-target cursor (2026-12-22). Bead f6s0.37.5 is held by implement-1462-w46: skip if that worker checks it",
+   "remaining": [],
+   "check": {
+    "group": "G3-west-ronfaure-targeting-sky",
+    "zone": "West Ronfaure (100), self near -463,188; open sky for the cloud row",
+    "character": "GEO99 with Geo spells (!changejob GEO 99, addallspells), /groundtargetst 100",
+    "inputs": [
+     "Geo-Regen <st>",
+     "hold Ctrl+Up 0.5, 1 and 2 s"
+    ],
+    "expect": "repeats: about 10, 24, 52 yalm",
+    "reference": {
+     "paths": [
+      "docs/groundtargetst-pointer-paired-observations-20261202.json",
+      "docs/ground-target-confirm-observations-20261222.json"
+     ],
+     "status": "docs-only"
+    }
+   },
+   "bead_held_by": "implement-1462-w46"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target point: no client range clamp (74 yalm offset sent and accepted)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "observation_date": "20261202",
+   "reason": "Kuluu cannot reach a far point without a cursor.",
+   "verdict": "probably-fixed",
+   "evidence": "efd0e889e adds the ground-target cursor (2026-12-22). Bead f6s0.37.5 is held by implement-1462-w46: skip if that worker checks it",
+   "remaining": [],
+   "check": {
+    "group": "G3-west-ronfaure-targeting-sky",
+    "zone": "West Ronfaure (100), self near -463,188; open sky for the cloud row",
+    "character": "GEO99 with Geo spells (!changejob GEO 99, addallspells), /groundtargetst 100",
+    "inputs": [
+     "hold until past 74 yalms, Enter"
+    ],
+    "expect": "no range clamp; offset sent and accepted",
+    "reference": {
+     "paths": [
+      "docs/groundtargetst-pointer-paired-observations-20261202.json",
+      "docs/ground-target-confirm-observations-20261222.json"
+     ],
+     "status": "docs-only"
+    }
+   },
+   "bead_held_by": "implement-1462-w46"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target point: movement direction follows the camera bearing",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "observation_date": "20261202",
+   "reason": "Reference move angle follows an 88 degree camera turn; Kuluu has no cursor.",
+   "verdict": "probably-fixed",
+   "evidence": "efd0e889e adds the ground-target cursor (2026-12-22). Bead f6s0.37.5 is held by implement-1462-w46: skip if that worker checks it",
+   "remaining": [],
+   "check": {
+    "group": "G3-west-ronfaure-targeting-sky",
+    "zone": "West Ronfaure (100), self near -463,188; open sky for the cloud row",
+    "character": "GEO99 with Geo spells (!changejob GEO 99, addallspells), /groundtargetst 100",
+    "inputs": [
+     "turn camera 88 degrees, Ctrl+Up"
+    ],
+    "expect": "movement direction follows the camera",
+    "reference": {
+     "paths": [
+      "docs/groundtargetst-pointer-paired-observations-20261202.json",
+      "docs/ground-target-confirm-observations-20261222.json"
+     ],
+     "status": "docs-only"
+    }
+   },
+   "bead_held_by": "implement-1462-w46"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target cast: c2s 0x01A carries the point offset from the target, zero on an unmoved confirm",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.8",
+   "observation_date": "20261202",
+   "reason": "Reference sends (0,0,0) unmoved and 0.2 after one tap. Kuluu sends the absolute caster position in the offset field.",
+   "verdict": "probably-fixed",
+   "evidence": "efd0e889e: confirm sends the offset from the sub-target (packet tap or log)",
+   "remaining": [],
+   "check": {
+    "group": "G3-west-ronfaure-targeting-sky",
+    "zone": "West Ronfaure (100), self near -463,188; open sky for the cloud row",
+    "character": "GEO99 with Geo spells (!changejob GEO 99, addallspells), /groundtargetst 100",
+    "inputs": [
+     "Geo-Regen <st> Enter unmoved",
+     "again with one Alt+Up tap"
+    ],
+    "expect": "c2s 0x01A offset 0,0,0 then a small offset, not the caster position",
+    "reference": {
+     "paths": [
+      "docs/groundtargetst-pointer-paired-observations-20261202.json",
+      "docs/ground-target-confirm-observations-20261222.json"
+     ],
+     "status": "docs-only"
+    }
+   }
+  },
+  {
+   "family": "targeting",
+   "scenario": "/groundtargetst increment persists across a clean logout and relaunch",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.10",
+   "observation_date": "20261202",
+   "reason": "Reference kept 37 in cnf.dat 0x2BC and after relaunch; Kuluu printed 10. Kuluu was closed by window close, not a menu Log Out; re-check with a menu logout when implementing kuluu-next-f6s0.37.10.",
+   "verdict": "unclear",
+   "evidence": "subtarget_step is saved (saved_key path), but that predates the observation; cheap relaunch check in G3",
+   "remaining": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift: standing height on the deck",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.3",
+   "observation_date": "20261202",
+   "reason": "Reference stands on the lift deck (height -9.98); Kuluu stands 0.6 lower (-9.40), sunk to the waist in the deck. | FM-C4 2026-12-02: this row does not test 0x1D travel time.",
+   "verdict": "probably-fixed",
+   "evidence": "5ba0583c8 (rider follows the drawn deck), 0accdbcbd, 4bce429eb remote_deck_height, all 2026-12-14",
+   "remaining": [],
+   "check": {
+    "group": "G5-lifts",
+    "zone": "Metalworks (237) lift deck",
+    "character": "zone:237 lease (lift state)",
+    "inputs": [
+     "stand on the deck at rest, read self height"
+    ],
+    "expect": "about -9.98, not -9.40; feet on deck",
+    "reference": {
+     "paths": [
+      "artifacts/parity-survey-20261111/ref-sh51"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone '_' cutout foliage: canopy density and hard cutout edges (West Ronfaure young tree)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.2",
+   "observation_date": "20261202",
+   "reason": "Reference canopy is dense yellow-green with hard per-pixel cutout and hides the rock behind it; Kuluu canopy is darker, sparser and smooth, the lower canopy is missing and the rock shows. Distant canopies at 48-62 yalms also show bare branches in Kuluu.",
+   "verdict": "unclear",
+   "evidence": "zone foliage cutout not traced",
+   "remaining": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Distant ground texture shimmer on the baseline profile (West Ronfaure grass band, 0.2-yalm steps)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.4",
+   "observation_date": "20261202",
+   "reason": "Reference distant grass shows per-pixel speckle that changes between steps (Laplacian 46.6-50.2, step change 13.9-16.7 on a 640x360 grid); Kuluu is smooth and stable (16.0-17.0, 3.0-5.4). Render resolution (640x360 vs 2560x1440) confounds part of it.",
+   "verdict": "unclear",
+   "evidence": "resolution confound",
+   "remaining": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event end position after Qufim !cs 1",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.90",
+   "observation_date": "20261202",
+   "reason": "Reference character returns to the start position; Kuluu stays at the event end position. Cause (server position update versus event end) not isolated. Decided needs-fix (survey-485f): the reference behavior is authoritative whichever source sets it; kuluu-next-yxn4.90 isolates the cause.",
+   "verdict": "unclear",
+   "evidence": "cause not isolated",
+   "remaining": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cloud layer drift speed at a matched sky view (West Ronfaure, 4 s decorrelation)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.6",
+   "observation_date": "20261202",
+   "reason": "Reference sky patch decorrelates faster (normalized correlation 0.10 at 4.0 s) than Kuluu (0.36). Kuluu advances cloud UV per rendered frame at 30 FPS; the reference time base is not traced, so the rate gap is unquantified.",
+   "verdict": "probably-fixed",
+   "evidence": "1e94c16e6 (2026-12-19) spins the canopy by the DAT yaw and counts UV scroll at 60 Hz; the old rate was about half",
+   "remaining": [],
+   "check": {
+    "group": "G3-west-ronfaure-targeting-sky",
+    "zone": "West Ronfaure sky patch, 4 s decorrelation",
+    "character": "none; run-client.py --timing, same Vana time and weather as the stored run",
+    "inputs": [
+     "hold camera on open sky, sample frames at 0, 2, 4 s"
+    ],
+    "expect": "drift about 24 px at 4 s (2-3x the old rate), matching reference",
+    "reference": {
+     "paths": [
+      "docs/outdoor-sky-cloud-drift-paired-observations-20261202.json",
+      "docs/client-local-paired-observations-w58-20261202.json",
+      "artifacts/survey-f8a8-w58"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Trust summon (Curilla) appearance burst",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.14",
+   "observation_date": "20261202",
+   "reason": "Reference shows a large white-gold radial flash with swirling rings and the trust fading in inside it. Kuluu shows the same sparkle column and rings but only a small glow, and the trust is already solid under the rings. Sampled at 2 to 3 frames per second.",
+   "verdict": "unclear",
+   "evidence": "particle cause not isolated",
+   "remaining": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event door (Port Bastok Departures Exit, event 141): door state after the event ends",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.9",
+   "observation_date": "20261202",
+   "reason": "The reference door is closed again after the event; Kuluu leaves the door leaves open in screenshots through 65 s.",
+   "verdict": "unclear",
+   "evidence": "door state not traced",
+   "remaining": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Cura self-cast burst core flash",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.14",
+   "observation_date": "20261202",
+   "reason": "Reference ends the cast in a dense violet-white sphere with a bright pulsing core. Kuluu shows only thin violet swirl arcs with no sphere or core. Cause not isolated.",
+   "verdict": "unclear",
+   "evidence": "particle cause not isolated",
+   "remaining": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Reisenjima river rp01 pose: water surface colour",
+   "status": "different",
+   "bead": "kuluu-next-fk50.15.3",
+   "observation_date": "20261202",
+   "reason": "Reference water is dark blue and clear with the bank visible below; Kuluu water is opaque grey with streaks, at 8 and 20 yalms from the emitter with matched camera.",
+   "verdict": "unclear",
+   "evidence": "water colour not traced",
+   "remaining": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cloud canopy UV flow rate and direction at a matched sky view (Selbina, 40 s phase correlation)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.6",
+   "observation_date": "20261202",
+   "reason": "Both clouds drift rightward. The reference shifts 12 px at 2 s and 24 px at 4 s; Kuluu 6 px and 8 px, so the reference sky moves about 2 to 3 times faster. Layer identity and time base untraced.",
+   "verdict": "probably-fixed",
+   "evidence": "1e94c16e6 (2026-12-19) spins the canopy by the DAT yaw and counts UV scroll at 60 Hz; the old rate was about half",
+   "remaining": [],
+   "check": {
+    "group": "G3-west-ronfaure-targeting-sky",
+    "zone": "Selbina (248) sky, 40 s phase correlation",
+    "character": "none; run-client.py --timing, same Vana time and weather as the stored run",
+    "inputs": [
+     "hold camera on open sky, sample frames at 0, 2, 4 s"
+    ],
+    "expect": "drift about 24 px at 4 s (2-3x the old rate), matching reference",
+    "reference": {
+     "paths": [
+      "docs/outdoor-sky-cloud-drift-paired-observations-20261202.json",
+      "docs/client-local-paired-observations-w58-20261202.json",
+      "artifacts/survey-f8a8-w58"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone string and event DAT resolver: id bands below 256 (+6420), 256-999 (+85335), 1000-1999 (+56945), 2000+ (+66511) and EventNum2 id selection",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.15",
+   "observation_date": "20261202",
+   "reason": "Static comparison against reference loaders 0x100AE1E0/0x100AEB80/0x100AED00: ids 0..999 agree; every id from 1000 (installed 1000, 1001, 2000-2032) maps to non-dialog files in Kuluu, and Kuluu treats EventNum2 as a zone-table redirect. Not reachable on xi-trial; paired check by injected 0x034 with EventNum2=1 (lock bundle ak76).",
+   "verdict": "still-there",
+   "evidence": "zone_dat.rs has only the lo and hi string DAT offsets",
+   "remaining": []
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera heading after leaving the Mog House",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.14",
+   "observation_date": "20261203",
+   "reason": "Paired November Area you entered from and explicit Northern San d’Oria exit trials: both clients started side-facing with matching actor headings. Reference retained profile after exit; Kuluu reset behind the actor, outside the predeclared 22.5-degree visual tolerance. Repeated entry and numeric camera yaw remain unobserved. Re-trial 2026-12-01 (Area you entered from, chase_yaw readback): Reference keeps the profile view on arrival in Northern San d'Oria; Kuluu resets and shows the character turned toward the camera. Repeats the existing row. Survey-aabd-w2 reproduced the exit-orientation difference a third time (reference retains profile, Kuluu resets to rear).",
+   "verdict": "unclear",
+   "evidence": "exit camera heading not traced",
+   "remaining": []
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict: nation crest glyph on team nameplates",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.10",
+   "observation_date": "20261203",
+   "reason": "The reference draws a crest on every team plate (2..6); Kuluu keeps the '?' marker (D8 crest half). The same crest-versus-'?' difference shows beside the target window 'Target' label (survey-5ef9-w11).",
+   "verdict": "probably-fixed",
+   "evidence": "nameplate_marker.rs team_marker draws nation glyphs for allegiance 2..6 (shared resolver e7ae4e282, 2026-12-04)",
+   "remaining": [],
+   "check": {
+    "group": "G7-conflict-and-injected",
+    "zone": "any; !setallegiance 2..6 on a second own character",
+    "character": "two leased characters (headless partner)",
+    "inputs": [
+     "view partner plate at each value"
+    ],
+    "expect": "crest, not '?'",
+    "reference": {
+     "paths": [
+      "docs/conflict-nameplate-paired-observations-20261202.json"
+     ],
+     "status": "docs-only"
+    }
+   }
+  },
+  {
+   "family": "craft",
+   "scenario": "Harvesting point hint and effect",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "observation_date": null,
+   "reason": "Kuluu hint 'if you have  Sickle.' and a large green dome.",
+   "verdict": "probably-fixed",
+   "evidence": "Zone hint goes through place_articles (ItemArticle + log name), unit test gathering_point_lines_use_the_game_wording (5450dabc1); event talk releases target (b81287d22, 2026-11-30); dome removal as row 2",
+   "remaining": [],
+   "check": {
+    "group": "G1-gathering",
+    "zone": "West Sarutabaruta (115), a Harvesting Point",
+    "character": "any job; !additem 1021 3 (Hatchet), 605 3 (Pickaxe), 1020 3 (Sickle)",
+    "inputs": [
+     "Target point, Enter"
+    ],
+    "expect": "'...if you have a sickle.', no green dome",
+    "reference": {
+     "paths": [
+      "artifacts/parity-survey-61fc/w4/pairs/hv1.png",
+      "artifacts/parity-survey-61fc/w4/pairs/hv2.png"
+     ],
+     "status": "present"
+    }
+   }
+  },
+  {
+   "family": "transport",
+   "scenario": "Zi’Tah and Ru’Aun Eschan Portal preview without the zone map key item",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.9",
+   "observation_date": null,
+   "reason": "After advancing the low-silt refusal, the reference retains the destination list and reports the missing Escha map. Kuluu opens the zone sheet. The private character records lack the corresponding map key item in both pairs.",
+   "verdict": "probably-fixed",
+   "evidence": "preview refusal (81b9f320e) replaces the zone sheet",
+   "remaining": [],
+   "check": {
+    "group": "G4-escha-reisenjima-portals",
+    "zone": "Escha - Zi'Tah (288) and Ru'Aun (289) portals",
+    "character": "own character without the Reisenjima / Escha area map key items; portal fixture and silt as in the stored run; fewer than 50 silt",
+    "inputs": [
+     "pick a destination, advance the low-silt refusal"
+    ],
+    "expect": "list stays, no-map line, no zone sheet",
+    "reference": {
+     "paths": [],
+     "status": "reference-frames-missing"
+    }
+   }
+  }
+ ]
+}

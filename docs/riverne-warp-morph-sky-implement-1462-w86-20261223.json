@@ -1,0 +1,44 @@
+{
+ "title": "Riverne warp mesh distance morph (sec3 0x6E), cloud check and south star view",
+ "actor": "implement-1462-w86",
+ "date_utc": "2026-12-23",
+ "beads": ["kuluu-next-8y7r", "kuluu-next-fk50.167"],
+ "identities": {
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, 1280x720, focal 242",
+  "kuluu_new": "branch implement-1462-w86, c5ad0ee89 plus the morph change, dev build, --timing",
+  "kuluu_before_morph": "c5ad0ee89 (branch implement-1462-w85), dev build",
+  "kuluu_before_canopy_filter": "build/implement-1462/kuluu-batch19",
+  "server": "private local slot 0 (--why time)",
+  "frames": "artifacts/implement-1462-w86/"
+ },
+ "warp_morph": {
+  "symptom": "The green swirl over the Riverne warp point was a small thin streak in Kuluu. A draw filter 'only gr05' showed gr05 drawing that streak.",
+  "cause": "Mesh 1wps (chunk 0x25, d_ba/effe/warp) has two poses. Pose 0 is a flat sliver (x +-0.43, y 0, z +-1.65). Pose 1 is the dome (x +-7.47, y 0..3.61). Kuluu drew pose 0 because the generators have no weight tracks.",
+  "reference_observation": "The live gr05 elements at the warp point hold pose weights (0, 1, 0, 0, 0). The stored draw log box of the 132-triangle draw equals pose 1 (artifacts/implement-1462-w85/drawlog_swirl.txt).",
+  "rule": "sec3 opcode 0x6E carries four distances p1..p4 and acts only on a weighted-mesh element. d is the same distance that the 0x2E fade reads. t is 0 below p1, rises to 1 at p2, stays 1 to p3 and falls to 0 at p4. Pose weight 0 is t and pose weight 1 is 1 - t. A zero distance leaves the weights unchanged.",
+  "rule_evidence": "Static reading of the pinned recomp: the sec3 opcode table and its 0x6E handler. Behaviour in numbers only; no code copied.",
+  "example_distances": {"bw17 gr05": [11, 13, 60, 70], "bw17 gr01": [11, 14, 100, 120]},
+  "other_users_found_in_zone_dats": "a scan of the zone DATs below 256, without zone 29: zones 25, 30, 31, 68 and 130 (warp, portal and cloud directories)",
+  "not_observed": "Frames beyond p1, where the reference shows pose 0. The unit test covers the weights only.",
+  "paired": {
+   "zone_29_day": "day29w_base (before, streak), day29w_new (after)",
+   "zone_29_night_vana_2_08": "night29w_new: mean RGB of x 500..760, y 0..200 is reference 139,180,150 and Kuluu 159,210,176",
+   "zone_30_aw02_warp": "z30_new, !pos 572.51 1.72 307.52 30: reference 122,120,176 and Kuluu 129,138,201",
+   "result": "Hue and extent agree. Kuluu reads 1.06 to 1.17 times the reference brightness in these single frames of an animated effect."
+  }
+ },
+ "cloud_filter_check": {
+  "method": "Luma standard deviation and mean absolute gradient of sky boxes, each Kuluu frame against the reference frame taken with it. Boxes: zone 29 x 0..260 y 60..380; La Theine x 760..1150 y 60..300. Clouds move, and the pairs were taken at different Vana times.",
+  "zone_29_DXT3_canopy": {"std_ratio_before": 0.77, "std_ratio_after": 0.87, "gradient_ratio_before": 0.56, "gradient_ratio_after": 0.61, "kuluu_before_vs_after_pixel_mae": 3.87},
+  "la_theine_palettized_canopy": {"std_ratio_before": 0.62, "std_ratio_after": 1.10, "gradient_ratio_before": 0.71, "gradient_ratio_after": 0.72, "rgb_mean_error_before": 9.6, "rgb_mean_error_after": 6.3},
+  "result": "The canopy filter change did not make the clouds worse. Contrast moved toward the reference. Both clients still differ in fine detail."
+ },
+ "south_star_view": {
+  "pose": "zone 29, !pos -612.8 1.75 693.19, camera at the upward limit, look-rot 64, weather 1, focal 242",
+  "method": "stars.py, points per 1e5 px at contrast 12/16/20/30",
+  "vana_2_28": {"reference": [55.6, 46.7, 37.9, 22.5], "kuluu": [84.0, 69.8, 55.6, 36.1], "clean_right_box_reference": [45, 33, 25, 12], "clean_right_box_kuluu": [87, 72, 57, 38]},
+  "vana_2_51": {"note": "A green streamer covers the reference right box.", "clean_left_box_reference": [71.0, 59.4, 53.6, 36.2], "clean_left_box_kuluu": [78.3, 66.7, 50.7, 21.7]},
+  "result": "Fails the 0.9 tolerance. The star row returns to different. The two samples disagree on size, and the cause is not isolated."
+ },
+ "other_difference": "A moving green streamer from the warp to the ground is visible in reference night frames (south29_b_ref.png, south29_new_ref.png). Kuluu shows only a faint brown glow there."
+}

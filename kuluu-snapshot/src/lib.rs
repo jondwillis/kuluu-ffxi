@@ -281,19 +281,25 @@ pub use self_chat::*;
 // v186: SceneSnapshot.maze_unlocks and maze_tabulae, DialogState.maze_view - the Maze
 //       unlock sets of s2c 0x0AD, the tabula extdata and the event's tabula view.
 // v187: CharFlags.ballista_info and team_word - the team state of 0x0D, 0x037 and 0x067.
+// v188: MogHouseMenuLevel - the crystal chooser, crystal list and the Feed, Dry and Harvest questions.
 // v189: CharFlags.npc_away_sub - the away glyph sub-value of an NPC. PlayerSearchRow.seeking,
 //       .auto_party, .away and .languages - the result row's marks and language letters.
 // v193: ViewerEvent::EntityJumped, s2c 0x11E.
 // v194: ViewerEvent::ChocoboDigStarted - the dig motion of s2c 0x02F.
 // v198: SceneSnapshot.self_drawn_pos and SceneDelta.self_drawn_pos - the event's drawn player pose.
 // v199: SceneSnapshot.concierge_listing - the s2c 0x048 linkshell list; DialogState.concierge_list.
+// v200: FurnishingPlacement.growth and seed - the plant of a flowerpot. CutsceneCue::
+//       SoundEffectLimit (0xD9). ActorFieldChange::Rotation and ResetRotation (0xD8).
+// v201: CharFlags.level_sync and PartyMember.is_level_sync - Level Sync marker and designee.
 // v202: ViewerEvent::MapViewSet - the event's map window view (script 0xB4 case 0x14).
 // v205: CheckResult.ballista - the chevron block of s2c 0x0C9 - with ConquestWorld.besieged
 // (s2c 0x05E) and SceneSnapshot.campaign (s2c 0x071 mode 2).
 // v214: SceneSnapshot.item_help_lines - the item help's exdata line (Chocobet tickets).
 // v218: SceneSnapshot.event_ko_deferred - a K.O. presentation waiting for the event end.
 // v219: MogHouseMenuLevel::RemodelStyles and RemodelConfirm.
-pub const PROTOCOL_VERSION: u32 = 219;
+// v220: FishRankingRow.fish_rank - the rank title of a Fish Ranking row.
+// v221: FurnishingPlacement.mannequin - the look and pose of a mannequin.
+pub const PROTOCOL_VERSION: u32 = 221;
 
 /// One view change of an event's map window: the offset of the view centre from
 /// the sheet centre in thousandths of a unit of a 512-unit window, the zoom in
@@ -647,6 +653,9 @@ pub struct CharFlags {
     /// The team word of s2c 0x067/0x068, 0 for none; ffxi-proto's `CharFlags::team_word`.
     #[serde(default)]
     pub team_word: u32,
+    /// Level Sync on this actor (s2c 0x067 type 2); ffxi-proto's `CharFlags::level_sync`.
+    #[serde(default)]
+    pub level_sync: bool,
 
     /// `Flags4.JobMasterFlag` (bit 6 of the u8 at body offset 0x2F): LSB's
     /// job-master display toggle — `SUPERIOR_LEVEL == 5 && m_jobMasterDisplay`
@@ -1617,6 +1626,10 @@ pub struct PartyMember {
 
     #[serde(default)]
     pub in_mog_house: bool,
+
+    /// The member is the Level Sync designee.
+    #[serde(default)]
+    pub is_level_sync: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -2949,6 +2962,9 @@ pub enum ActorFieldChange {
     /// The actor follows the motion frames of `leader`.
     Follow(CutsceneActor),
     Unfollow,
+    /// Opcode 0xD8: model rotation axes x, y and z in 4096ths of a turn; `None` keeps an axis.
+    Rotation([Option<i32>; 3]),
+    ResetRotation,
 }
 
 /// One per-actor event flag bit that the actor flag opcodes write.
@@ -3568,6 +3584,25 @@ pub struct FurnishingPlacement {
     pub row: i8,
     /// Quarter turns, 0 to 3.
     pub rotation: i8,
+    /// Extdata byte 0, the growth stage of a flowerpot. Only a flowerpot's
+    /// model reads it and `seed`.
+    pub growth: u8,
+    /// Extdata byte 4, the seed kind of a flowerpot.
+    pub seed: u8,
+    /// Set for a mannequin.
+    pub mannequin: Option<Mannequin>,
+}
+
+/// How a placed mannequin looks.
+#[derive(Debug, Clone, Copy, Default, Eq, PartialEq, Serialize, Deserialize)]
+pub struct Mannequin {
+    /// Extdata byte 18, the race as in a PC look.
+    pub race: u8,
+    /// Extdata byte 19. Its low three bits pick the pose.
+    pub pose: u8,
+    /// The words of s2c 0x026: the face, then the eight equipment model ids in
+    /// PC look order.
+    pub look: [u16; 9],
 }
 
 /// The extra line one held item's help shows, from its exdata.
@@ -3681,6 +3716,14 @@ pub enum MogHouseMenuLevel {
     LayoutItem,
     /// The Yes / No question of Remove All, over the view with no menu.
     LayoutRemoveAll,
+    /// The slot grid that the Equip row of a placed mannequin opens.
+    /// [`DialogState::nums`] holds the [`MannequinFrame`].
+    MannequinEquip,
+    /// The items for one slot of the grid. [`DialogState::nums`] holds the
+    /// [`MannequinFrame`].
+    MannequinPick,
+    /// The Yes / No question of Unequip All, over the grid.
+    MannequinUnequipAll,
     /// The Main Job and Support Job chooser the Change Jobs row opens.
     JobType,
     /// The grid of 22 job cells, two columns wide, under the chooser.
@@ -3691,7 +3734,8 @@ pub enum MogHouseMenuLevel {
     /// The view looks at the pot under the cursor. [`DialogState::nums`]
     /// holds the container, then the slot of each row.
     GardeningPotList,
-    /// The menu of one flowerpot: Examine, Plant Seeds or Empty Pot, Exit.
+    /// The menu of one flowerpot. Its rows depend on the growth stage and the
+    /// dried flag of the pot.
     /// [`DialogState::nums`] holds the [`GardeningPot`].
     GardeningPot,
     /// The safe chooser that Plant Seeds opens, over the pot menu.
@@ -3708,6 +3752,17 @@ pub enum MogHouseMenuLevel {
     /// The Yes / No question over the style list. [`DialogState::nums`]
     /// holds 1 when the Mog Patio row is available, else 0.
     RemodelConfirm,
+    /// The safe chooser that Feed Crystal opens, over the pot menu.
+    GardeningCrystalSafe,
+    /// The crystals of one safe, laid out as
+    /// [`Self::GardeningSeedList`].
+    GardeningCrystalList,
+    /// The Yes / No question before a crystal is fed to the plant.
+    GardeningFeedConfirm,
+    /// The Yes / No question before the plant is dried.
+    GardeningDryConfirm,
+    /// The Yes / No question before the plant is picked.
+    GardeningHarvestConfirm,
 }
 
 /// Text colour run codes of the Change Jobs frames. The job grid marks the
@@ -3733,7 +3788,7 @@ pub const CHOICE_RUN_KEY_ITEM: u8 = 244;
 pub const CHOICE_RUN_OBJECTIVE: u8 = 245;
 
 impl MogHouseMenuLevel {
-    pub const ALL: [Self; 20] = [
+    pub const ALL: [Self; 28] = [
         Self::Root,
         Self::GardeningSafe,
         Self::Layout,
@@ -3743,6 +3798,9 @@ impl MogHouseMenuLevel {
         Self::LayoutPlacing,
         Self::LayoutItem,
         Self::LayoutRemoveAll,
+        Self::MannequinEquip,
+        Self::MannequinPick,
+        Self::MannequinUnequipAll,
         Self::JobType,
         Self::JobGrid,
         Self::DeliveryChooser,
@@ -3754,6 +3812,11 @@ impl MogHouseMenuLevel {
         Self::GardeningEmptyConfirm,
         Self::RemodelStyles,
         Self::RemodelConfirm,
+        Self::GardeningCrystalSafe,
+        Self::GardeningCrystalList,
+        Self::GardeningFeedConfirm,
+        Self::GardeningDryConfirm,
+        Self::GardeningHarvestConfirm,
     ];
 
     pub fn prompt(self) -> &'static str {
@@ -3767,6 +3830,9 @@ impl MogHouseMenuLevel {
             Self::LayoutPlacing => "Mog Layout Placing",
             Self::LayoutItem => "Mog Layout Item",
             Self::LayoutRemoveAll => "Mog Layout Remove All",
+            Self::MannequinEquip => "Mog Mannequin Equip",
+            Self::MannequinPick => "Mog Mannequin Pick",
+            Self::MannequinUnequipAll => "Mog Mannequin Unequip All",
             Self::JobType => "Mog Change Jobs",
             Self::JobGrid => "Mog Job Grid",
             Self::DeliveryChooser => DELIVERY_CHOOSER_PROMPT,
@@ -3778,6 +3844,11 @@ impl MogHouseMenuLevel {
             Self::GardeningEmptyConfirm => "Mog Gardening Empty",
             Self::RemodelStyles => "Mog Remodel",
             Self::RemodelConfirm => "Mog Remodel Confirm",
+            Self::GardeningCrystalSafe => "Mog Gardening Crystal Safe",
+            Self::GardeningCrystalList => "Mog Gardening Crystals",
+            Self::GardeningFeedConfirm => "Mog Gardening Feed",
+            Self::GardeningDryConfirm => "Mog Gardening Dry",
+            Self::GardeningHarvestConfirm => "Mog Gardening Harvest",
         }
     }
 
@@ -3793,6 +3864,11 @@ impl MogHouseMenuLevel {
                 | Self::GardeningSeedList
                 | Self::GardeningSowConfirm
                 | Self::GardeningEmptyConfirm
+                | Self::GardeningCrystalSafe
+                | Self::GardeningCrystalList
+                | Self::GardeningFeedConfirm
+                | Self::GardeningDryConfirm
+                | Self::GardeningHarvestConfirm
         )
     }
 
@@ -3816,6 +3892,14 @@ impl MogHouseMenuLevel {
                 | Self::LayoutPlacing
                 | Self::LayoutItem
                 | Self::LayoutRemoveAll
+        )
+    }
+
+    /// The levels that dress a mannequin, which look at it up close.
+    pub fn is_mannequin_view(self) -> bool {
+        matches!(
+            self,
+            Self::MannequinEquip | Self::MannequinPick | Self::MannequinUnequipAll
         )
     }
 
@@ -3890,6 +3974,113 @@ impl LayoutEdit {
             slot,
             item,
             from,
+        })
+    }
+}
+
+/// The cells of the mannequin's slot grid, row by row in four columns: the
+/// cell's label and the mannequin slot it stands for, as c2s 0x03B numbers
+/// them. A mannequin has no other slot, and those cells are dim.
+pub const MANNEQUIN_CELLS: [(&str, Option<u8>); 16] = [
+    ("Main", Some(0)),
+    ("Sub", Some(1)),
+    ("Range", Some(2)),
+    ("Ammo", None),
+    ("Head", Some(3)),
+    ("Neck", None),
+    ("Ear1", None),
+    ("Ear2", None),
+    ("Body", Some(4)),
+    ("Hands", Some(5)),
+    ("Ring1", None),
+    ("Ring2", None),
+    ("Back", None),
+    ("Waist", None),
+    ("Legs", Some(6)),
+    ("Feet", Some(7)),
+];
+
+/// The grid's row after its cells.
+pub const MANNEQUIN_UNEQUIP_ALL: u32 = MANNEQUIN_CELLS.len() as u32;
+
+/// The rows of the mannequin's item list and the items it wears, which the
+/// Equip levels carry in [`DialogState::nums`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MannequinFrame {
+    /// The safe and slot of the placed mannequin.
+    pub container: u8,
+    pub slot: u8,
+    pub item: u16,
+    /// The mannequin slot whose items the list shows, on the list level.
+    pub focus: Option<u8>,
+    /// The item worn in each of the eight mannequin slots.
+    pub worn: [Option<u16>; 8],
+    /// The listed items.
+    pub rows: Vec<MannequinRow>,
+}
+
+/// One row of the mannequin's item list.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MannequinRow {
+    pub item: u16,
+    pub state: MannequinRowState,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MannequinRowState {
+    Free,
+    /// This mannequin wears it.
+    Worn,
+    /// Another mannequin wears it, or this race cannot.
+    Unavailable,
+}
+
+impl MannequinFrame {
+    const NO_FOCUS: i32 = -1;
+
+    pub fn to_nums(&self) -> Vec<i32> {
+        let mut nums = vec![
+            i32::from(self.container),
+            i32::from(self.slot),
+            i32::from(self.item),
+            self.focus.map_or(Self::NO_FOCUS, i32::from),
+        ];
+        nums.extend(self.worn.iter().map(|item| item.map_or(0, i32::from)));
+        for row in &self.rows {
+            nums.push(i32::from(row.item));
+            nums.push(row.state as i32);
+        }
+        nums
+    }
+
+    pub fn from_nums(nums: &[i32]) -> Option<Self> {
+        let [container, slot, item, focus, m0, m1, m2, m3, m4, m5, m6, m7, rows @ ..] = nums else {
+            return None;
+        };
+        let item_of = |n: i32| u16::try_from(n).ok();
+        let worn = [m0, m1, m2, m3, m4, m5, m6, m7].map(|&n| item_of(n).filter(|&id| id != 0));
+        let (pairs, _) = rows.as_chunks::<2>();
+        let rows = pairs
+            .iter()
+            .map(|&[item, state]| {
+                Some(MannequinRow {
+                    item: item_of(item)?,
+                    state: match state {
+                        0 => MannequinRowState::Free,
+                        1 => MannequinRowState::Worn,
+                        2 => MannequinRowState::Unavailable,
+                        _ => return None,
+                    },
+                })
+            })
+            .collect::<Option<Vec<_>>>()?;
+        Some(Self {
+            container: u8::try_from(*container).ok()?,
+            slot: u8::try_from(*slot).ok()?,
+            item: item_of(*item)?,
+            focus: u8::try_from(*focus).ok(),
+            worn,
+            rows,
         })
     }
 }
@@ -3981,6 +4172,20 @@ impl DialogState {
             .flatten()
     }
 
+    /// The mannequin this frame dresses, when it is one of the Equip levels.
+    pub fn mannequin_frame(&self) -> Option<MannequinFrame> {
+        self.mog_house_menu_level()
+            .filter(|level| level.is_mannequin_view())
+            .and_then(|_| MannequinFrame::from_nums(&self.nums))
+    }
+
+    /// The placed furnishing that the menu of a placed furnishing belongs to.
+    pub fn layout_item(&self) -> Option<LayoutEdit> {
+        (self.mog_house_menu_level() == Some(MogHouseMenuLevel::LayoutItem))
+            .then(|| LayoutEdit::from_nums(&self.nums))
+            .flatten()
+    }
+
     /// The safe whose furnishings this frame lists, when it is the Layout list.
     pub fn layout_list_container(&self) -> Option<u8> {
         (self.mog_house_menu_level() == Some(MogHouseMenuLevel::LayoutList))
@@ -3996,18 +4201,24 @@ impl DialogState {
                 self.mog_house_menu_level(),
                 Some(
                     MogHouseMenuLevel::LayoutRemoveAll
+                        | MogHouseMenuLevel::MannequinUnequipAll
                         | MogHouseMenuLevel::GardeningSowConfirm
                         | MogHouseMenuLevel::GardeningEmptyConfirm
                         | MogHouseMenuLevel::RemodelConfirm
+                        | MogHouseMenuLevel::GardeningFeedConfirm
+                        | MogHouseMenuLevel::GardeningDryConfirm
+                        | MogHouseMenuLevel::GardeningHarvestConfirm
                 )
             )
     }
 
-    /// The safe and row slots of the open Gardening pot list or seed list.
+    /// The safe and row slots of the open Gardening pot, seed or crystal list.
     pub fn gardening_list(&self) -> Option<GardeningList> {
         let rows = match self.mog_house_menu_level()? {
             MogHouseMenuLevel::GardeningPotList => &self.nums[..],
-            MogHouseMenuLevel::GardeningSeedList => self.nums.get(3..)?,
+            MogHouseMenuLevel::GardeningSeedList | MogHouseMenuLevel::GardeningCrystalList => {
+                self.nums.get(3..)?
+            }
             _ => return None,
         };
         let (&container, slots) = rows.split_first()?;
@@ -4287,8 +4498,10 @@ pub struct DeliveryBoxState {
 /// One row of the Fish Ranking list window.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FishRankingRow {
-    /// The entry's contest rank, or its row position when the server sends 0.
+    /// The entry's contest rank. A row of rank 0 is not drawn.
     pub rank: u32,
+    /// The 0-based fishing rank; the row draws its rank title.
+    pub fish_rank: u8,
     pub name: String,
     pub score: u32,
 }
@@ -4702,6 +4915,9 @@ pub enum CutsceneCue {
     /// 0x30: keep the screen colour after [`ViewerEvent::CutsceneEnded`], until
     /// the next event start, a zone change or session loss.
     PresentationKeep,
+    /// 0xD9: raise the sound-effect concurrency limit, or restore it. The limit
+    /// is restored at [`ViewerEvent::CutsceneEnded`], a zone change or session loss.
+    SoundEffectLimit { raised: bool },
 }
 
 /// The text one 0x028 result shows over its target.
@@ -5916,6 +6132,7 @@ mod tests {
             is_party_leader: false,
             is_alliance_leader: false,
             party_no: 0,
+            is_level_sync: false,
             in_mog_house: true,
         }];
         assert!(
@@ -6175,7 +6392,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 219;
+        const VERSION: u32 = 221;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

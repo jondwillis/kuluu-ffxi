@@ -1,0 +1,26 @@
+{
+ "id": "water-ring-contrast-implement-1462-w56-20261222",
+ "date": "2026-12-22",
+ "worker": "implement-1462-w56",
+ "bead": "kuluu-next-f6s0.29.25",
+ "kind": "Kuluu check of the pinned-key sort change against the stored reference observation",
+ "identities": {
+  "kuluu_after": "13410ff82 (implement-1462-w47 8282ec95e plus the change), dev profile, native-window",
+  "kuluu_before": "build/implement-1462/kuluu-batch5",
+  "reference": "stored half: docs/water-shadow-fellow-paired-observations-implement-1462-w42-20261222.json water_rings; frames artifacts/implement-1462-w42/water/",
+  "server": "shared xi-trial, account sv4nat1114, one actor, --timing"
+ },
+ "measure": "p97 minus median gray in a 90x30 crop over the top arc of the ring, mean of every 4th frame of a 99-frame burst",
+ "port_jeuno_near": {
+  "pose": "!pos -60 11 76 246, chase distance 4, pitch 1.047",
+  "focal_242_matched_to_reference": {"crop": "90x30+595+282", "after": 19.8, "after_crop_y278": 17.8, "after_crop_y274": 13.7, "reference_stored_mean": 20.0, "reference_single_frames_same_relative_crop": [28, 20], "note": "Ring size and wall geometry equal the stored reference frames. The stored mean did not record its frame placement, so the crop is placed by the ring centre."},
+  "focal_350_launch_default": {"crop": "90x30+595+266", "before": 10.0, "after": [25.4, 23.6]}
+ },
+ "port_jeuno_far": "Camera 12 and 15 yalms from the character: the ring is faint to invisible before and after. No number: the nameplate covers the ring. The reference far case is unobserved.",
+ "other_scenes": {
+  "selbina": "!pos 46 -1.04 -47.5 248: ring crop 90x30+560+455 before 25.7, after 24.6 (Vana 17:30 against 18:29); no visible change",
+  "feiyin_smjn_smh": "Zone 204, circle at (266,-25,60), generators smjn (offset 200) and smh (400), !pos 262 -24 60 and 252 -24 60: before 31.6 and 65.4, after 31.7 and 66.1; frames look the same"
+ },
+ "frames": "artifacts/implement-1462-w56/",
+ "not_done": "No reference launch. Knee-deep pose and the ring period in seconds were not measured. Zones with 200 to 512 sheets other than Fei'Yin were not viewed."
+}

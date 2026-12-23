@@ -1,0 +1,77 @@
+{
+ "beads": [
+  "kuluu-next-fk50.125",
+  "kuluu-next-w7r7",
+  "kuluu-next-fk50.62"
+ ],
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0",
+  "kuluu_source": "static reading of main and origin/kuluu-main on 2026-12-22; no build and no client run",
+  "actor": "implement-1462-w51"
+ },
+ "row": "Monster family corse (Abyssea - Tahrongi Wiederganger 16961847): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+ "cause": "The corse model has movement byte 3 (Flying). Kuluu leaves a living Flying model at the server height, and the reference puts it on the collision floor. The trial spot slopes, so Kuluu buries the mob by about 1.2 to 1.5 yalms. The mob does not crouch.",
+ "confidence": "High. The pose, the DAT byte, the floor height and the Kuluu branch all agree. The drawn heights were not read live.",
+ "observed": [
+  "Stored frames: both clients show the same pose. In Kuluu the ground cuts the robe at about the waist, in idle, chase and melee.",
+  "DAT: model 1363 (skeleton lich, 106 joints) has 0x45 info byte 0 = 3.",
+  "Trial script: the mob was set to the player's height, native y 44.46, 5 to 6 yalms along +x from (-24, -678), zone 45.",
+  "Collision floor of zone 45 at z -678: x -24 is 44.50, x -19 is 43.25, x -18 is 43.00. Y is down positive. The floor is 1.21 to 1.46 yalms above the mob's server height.",
+  "Kuluu: ground_remote_movers_system skips the floor query while movement_type is Flying and the actor is not dead.",
+  "The death pile is at ground level in both clients. Kuluu grounds a dead Flying model."
+ ],
+ "inferred": [
+  "Reference, static reading: neither the packet-time snap nor the per-frame snap tests the movement byte or death. The gates are the Flags0 bit 15 latch, event control, and a per-actor ground flag that the constructor sets.",
+  "The same model is matched on flat floor in Cirdas Caverns, where the server height equals the floor. That excludes motion selection.",
+  "A Flying model hovers through its own motion clips, so the floor snap does not remove the hover."
+ ],
+ "unobserved": [
+  "Raw and drawn height of a living Flying mob in a live reference run.",
+  "A Flying mob whose server height is far above the floor. The query reaches 50 yalms down, so static reading says it also snaps."
+ ],
+ "provenance": "Reference 0x1008F740 (gate at 0x10090871 to 0x10090910), ground flag read at 0x100A4730 and set by the constructor at 0x100A4C8F. See docs/remote-actor-grounding-observations.md.",
+ "change": {
+  "owner": "kuluu-render-actors/src/combat_stance.rs: ground_remote_movers_system",
+  "rule": "Remove the Flying exemption, and the death override that exists only for it. Keep the keeps_server_height, cutscene and lift gates and the off-mesh fallback.",
+  "tests": "Replace flying_remote_mover_keeps_server_y and raised_flying_remote_mover_returns_to_server_y. Keep dead_flying_remote_mover_grounds."
+ },
+ "unit_cases": [
+  {
+   "given": "living Flying mob, server y 1.5, floor 2.0 (Bevy, up positive)",
+   "expect_y": 2.0
+  },
+  {
+   "given": "the same after a raise",
+   "expect_y": 2.0
+  },
+  {
+   "given": "the same with keeps_server_height set",
+   "expect_y": 1.5
+  },
+  {
+   "given": "no floor in the window",
+   "expect_y": 1.5
+  },
+  {
+   "given": "zone 45, (-19,-678), native server y 44.46",
+   "expect_native_y": 43.25
+  }
+ ],
+ "kuluu_check": {
+  "steps": "Abyssea - Tahrongi (45), private local slot. Player setPos(-24,44.46,-678,0). !spawnmob 16961847, then setPos(p.x+5, p.y, p.z, 128). Capture idle, chase, melee and death.",
+  "reference_frames": [
+   "artifacts/implement-1462-w51/corse/idle_ref_f000001.jpg",
+   "artifacts/implement-1462-w51/corse/chase_ref_f000001.jpg",
+   "artifacts/implement-1462-w51/corse/damage_ref_f000007.jpg"
+  ],
+  "kuluu_before": [
+   "artifacts/implement-1462-w51/corse/idle_kuluu_f000001.jpg",
+   "artifacts/implement-1462-w51/corse/chase_kuluu_f000001.jpg",
+   "artifacts/implement-1462-w51/corse/damage_kuluu_f000007.jpg"
+  ],
+  "pass": "The robe hem touches the ground and the head height is within 0.9 of the reference. Also check one bat or bee on flat ground: its hover must not change."
+ },
+ "related": [
+  "docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json"
+ ]
+}

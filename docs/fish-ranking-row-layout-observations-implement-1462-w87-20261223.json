@@ -1,0 +1,40 @@
+{
+  "bead": ["kuluu-next-yxn4.50", "kuluu-next-zdd.26.2"],
+  "date": "2026-12-23",
+  "setup": {
+    "reference": "xi-on-anything baseline, build/reference root reference/xi-on-anything, local server slot (--why db, zones 248 and 230)",
+    "kuluu": "Kuluu branch implement-1462-w87, baseline profile",
+    "frames": "artifacts/implement-1462-w87/",
+    "staging_248": "fishing_contest status 4, seven fishing_contest_entries rows, !exec InitializeFishingContestSystem()",
+    "staging_230": "chars.eminence NULL, sparks 0, WAR1; char_storage.inventory 80 for the Kuluu leg"
+  },
+  "ranking_payload_0x04d": {
+    "method": "A packet_in handler replaced the body of the live command-1 reply (artifacts/implement-1462-w87/synth.py). The same offsets were read in the reply handler of the pinned build.",
+    "body_offsets": {
+      "command": 0, "result": 1, "kind": 2, "timestamp": 4, "size_total": 8, "offset": 12, "data_size": 16,
+      "total_entries": 20, "own_entry_36_bytes": 24, "rows": 60
+    },
+    "copy_rules": "Total entries and the own entry are taken from the command-1 fragment only. Row bytes go to offset in the row buffer.",
+    "entry": "name[16], mjob 16, sjob 17, mlvl 18, slvl 19, race 20, pad 21, allegiance 22, fish_rank 23, score u32 24, submit_time u32 28, contest_rank 32, result_count 33, share 34, dataset 35",
+    "window_title_4_columns": "contest_rank, fishing rank title (fish_rank 0 Amateur, 1 Recruit, 2 Initiate, 3 Novice, 6 Craftsman, 10 Expert), name, score in brackets",
+    "row_rules": "A row with contest_rank 0 takes no line. Score 0 omits the bracket. The score prints signed (0xFFFFFFFF reads [-1]). A 15-character name is cut with '...'. Control bytes in a name draw nothing.",
+    "own_entry_check": "With own contest_rank 9 and score 111, Chenon then said: 'You've achieved rank 9 with 111 points!'",
+    "other_titles": "Titles 1-3, 5 and 6-7 use other column sets (jump table 0x1020b9c8). No event route for them was observed."
+  },
+  "stock_lsb_payload": {
+    "cause": "LSB writes the own entry at body offset 28 and rows at 64, four bytes after the offsets the reference reads.",
+    "reference": "Frame r5_stock_ref.png: rows '100 Enhancing Verilamp [1]' through '106 Enhancing Surveyfivn [33554435]'. One row '176 Amateur [8179680]' comes from bytes past the 212-byte fragment (data_size 180, 148 row bytes present).",
+    "kuluu": "Frame k4_board_kuluu.png (before the control-byte fix) shows the same rank, name and score on six rows. It draws no title for fish_rank 49 and no line for the read-past row."
+  },
+  "escape": "Reference r6/r7 and Kuluu k5/k6: Escape removes the list, 'These are the most recent results.' prints, and the next confirm reopens the 'Please select one...' menu.",
+  "continuation_indent": {
+    "reference": "Two dialogs: Chenon (What is Fish Ranking?, rules, ranking board wait) and Rolandienne (First Step Forward). Later lines of a 'Name : ' line start two cells right, both after an explicit break and after a wrap, at every length seen (r16_what_ref.png, fs_end_ref.png, fsq2_ref.png).",
+    "kuluu": "Log mode 152 now indents. Its wrap width keeps no extra indent reserve. Frames k7_what_kuluu.png (first build, earlier wrap), kf_q2_kuluu.png and kf_mid_kuluu.png.",
+    "remaining": "Kuluu wraps at different words from the reference proportional font."
+  },
+  "first_step_forward": {
+    "reference_this_run": "0/30 root, detail with Yes default, No returns to detail, 'You have undertaken First Step Forward.', Current 1/30 with 0/1, guide order 'Pick it up. / Watch and wait. / Walk away.' then 'Of course. / Nope.'. The inventory was full, so the server withheld completion.",
+    "kuluu": "Same order and text through Current 1/30 (ks1, ks2, ks6, ks12, kf_q3). Completion feedback, 300 sparks, 300 EXP, two 'strip of meat jerky x6' lines, Memorandoll, then 0/30, Sparks 300, Number Completed 1 (kf_end, kd4_root) match docs/feature-census-october-first-objective.json.",
+    "completed_objective": "The first Kuluu run read 0/1 for the completed objective (kd5_basics, kd6_detail). After the fix it reads 1/1 in Basics and the detail (kg1_basics, kg2_detail), as recorded. The dim title of the recorded reference is not drawn."
+  }
+}

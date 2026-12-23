@@ -12,6 +12,7 @@ use kuluu_render::{
 };
 
 use super::debug_heights::DebugHeightsRequest;
+use crate::view_native::target_selection::ground_target;
 
 #[cfg(test)]
 use crate::view_native::target_selection::sub_target::{cursor_ended, sync_sub_target_open};
@@ -214,6 +215,9 @@ pub struct SlashWriters<'w, 's> {
     pub slash_registry: Res<'w, crate::view_native::slash_commands::SlashCommandRegistry>,
     pub item_icons: Option<ResMut<'w, kuluu_render::hud::item_dat_root::ItemIconCache>>,
     pub item_root: Option<Res<'w, kuluu_render::hud::item_dat_root::ItemDatRoot>>,
+    /// Absent without the spell catalogue owner; the typed cast commands
+    /// then make no job check.
+    pub spell_catalog: Option<Res<'w, kuluu_render::spell_catalog::OriginalSpellCatalog>>,
     /// Absent without the equipment set editor; `/equipset` then refuses.
     pub equip_sets: Option<Res<'w, kuluu_render::hud::equip_set::EquipmentSets>>,
     /// Absent without the macro editor; `/macro book|set` then does nothing.
@@ -408,6 +412,7 @@ use crate::view_native::input::CommandTx;
 use crate::view_native::slash_commands::{
     parse_slash_with, system_chat_line, KeybindUpdate, SlashOutcome, SubAreaOp,
 };
+use crate::view_native::spell_permission;
 #[cfg(unix)]
 use kuluu_session::state::AgentEvent;
 use kuluu_session::state::{ActionKind, AgentCommand, CheckKind, ReqLogoutKind};
@@ -564,7 +569,7 @@ pub(crate) fn text_input_system(
                 if let Some(npc) = effects.talked_to {
                     let mut memory = kuluu_render::LastTalkTarget::default();
                     let last = last_talk.as_deref_mut().unwrap_or(&mut memory);
-                    last.remember_for_talk(npc);
+                    last.release_for_talk(npc, &mut target, &mut slash_writers.lock_on);
                 }
                 if let Some(next) = next {
                     *mode = next;
@@ -709,6 +714,9 @@ pub(crate) fn text_input_system(
                     .target_origin_valid(state.provider_origin.as_ref(), &scene_state.snapshot)
                 {
                     *mode = InputMode::World;
+                    continue;
+                }
+                if ground_target::consumes(state, &ev.logical_key, events.held.as_deref()) {
                     continue;
                 }
                 let keys = (&key_assignments, &*bindings, &events.held);
@@ -1152,6 +1160,60 @@ fn refuse_check_with_window_open(outcome: &mut SlashOutcome, check_window_open: 
     }
 }
 
+/// Whether the job and level rule refuses a typed cast of the spell. A
+/// missing record or receipt refuses nothing.
+fn spell_refused_for_job(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    catalog: Option<&kuluu_render::spell_catalog::OriginalSpellCatalog>,
+    id: u16,
+) -> bool {
+    let Some(jobs) = snapshot.received_clistatus_jobs else {
+        return false;
+    };
+    catalog
+        .and_then(|owner| owner.catalog().ok())
+        .and_then(|table| table.metadata(ffxi_dat::spell_catalog::SpellId(id)).ok())
+        .is_some_and(|spell| {
+            spell_permission::job_permits(
+                spell,
+                jobs,
+                snapshot.received_miscdata_job_operands.as_ref(),
+            ) == Ok(false)
+        })
+}
+
+/// The refusal that stops a spell before target selection, for both the Magic
+/// list and a typed `/ma`
+/// (docs/spell-admission-action-state-restriction-observations.md). The
+/// reference restricts commands for the whole Mog House session.
+fn spell_admission_refusal(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+) -> Option<crate::view_native::command_surface::CommandFeedback> {
+    use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
+    snapshot.self_in_mog_house().then(|| {
+        CommandFeedback::game_message(MessageResource::Errors, error_message::CANNOT_USE_HERE)
+    })
+}
+
+fn refuse_spell_where_restricted(outcome: &mut SlashOutcome, scene_state: &SceneState) {
+    let casts = matches!(
+        outcome,
+        SlashOutcome::OpenSubTarget {
+            action: kuluu_render::input_mode::SubTargetAction::Spell(_),
+            ..
+        } | SlashOutcome::Command(AgentCommand::Action {
+            kind: kuluu_session::state::ActionKind::CastMagic { .. },
+            ..
+        })
+    );
+    if let Some(refusal) = casts
+        .then(|| spell_admission_refusal(&scene_state.snapshot))
+        .flatten()
+    {
+        *outcome = SlashOutcome::Feedback(refusal);
+    }
+}
+
 /// The retail command words the reference refused when typed while K.O.
 /// Chat to the party, a tell, either linkshell, Unity and `/shutdown` ran; other
 /// words are not observed (artifacts/implement-b978-w38/chat/ko_commands.txt).
@@ -1198,8 +1260,6 @@ fn retail_command_word(
     matches!(typed.surface, Surface::Retail).then(|| surface.canonical(&typed.word).to_owned())
 }
 
-/// While defeated the reference refuses these commands and every emote with
-/// the unconscious line and sends nothing (kuluu-next-kzl3).
 fn refuse_command_outcomes(
     outcome: &mut SlashOutcome,
     word: Option<&str>,
@@ -1208,8 +1268,11 @@ fn refuse_command_outcomes(
 ) {
     refuse_check_with_window_open(outcome, check_window_open);
     refuse_while_unconscious(outcome, word, scene_state);
+    refuse_spell_where_restricted(outcome, scene_state);
 }
 
+/// While defeated the reference refuses these commands and every emote with
+/// the unconscious line and sends nothing (kuluu-next-kzl3).
 fn refuse_while_unconscious(
     outcome: &mut SlashOutcome,
     word: Option<&str>,
@@ -1529,6 +1592,13 @@ fn apply_chat_action_in(
                     }
                 };
                 let (main_job, main_level) = self_main_job(&scene_state.snapshot);
+                let job_refuses_spell = |id: u16| {
+                    spell_refused_for_job(
+                        &scene_state.snapshot,
+                        slash_writers.spell_catalog.as_deref(),
+                        id,
+                    )
+                };
                 let mut outcome = parse_slash_with(
                     trimmed,
                     &slash_writers.slash_registry,
@@ -1552,6 +1622,7 @@ fn apply_chat_action_in(
                             .snapshot
                             .spells_known_received
                             .then_some(&scene_state.snapshot.spells_known[..]),
+                        job_refuses_spell: Some(&job_refuses_spell),
                         gear: Some(crate::view_native::slash_commands::GearFacts {
                             inventory: scene_state.snapshot.inventory_main(),
                             equipped: &scene_state.snapshot.equipped_refs,
@@ -1596,23 +1667,7 @@ fn apply_chat_action_in(
                 refuse_map_without_area(&mut outcome, slash_writers.map_cell.as_deref());
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
 
-                match &outcome {
-                    SlashOutcome::Command(AgentCommand::Chat { kind, text }) => {
-                        let area = own_area_short_name(scene_state, slash_writers);
-                        echo_sent_chat(
-                            scene_state,
-                            &mut slash_writers.feedback,
-                            area,
-                            *kind,
-                            text.clone(),
-                        );
-                    }
-
-                    SlashOutcome::Command(AgentCommand::Tell { to, text }) => {
-                        push_local_tell_echo(scene_state, to.clone(), text.clone());
-                    }
-                    _ => {}
-                }
+                echo_sent_command(&outcome, scene_state, slash_writers);
 
                 let mode_override = match &outcome {
                     SlashOutcome::OpenMap => {
@@ -1725,6 +1780,30 @@ fn apply_chat_action_in(
 /// restores its saved cursor; an event frame that arrived under the line
 /// takes the keys again on its default cursor; otherwise the line returns to
 /// the world.
+/// The own echo of chat that a slash command sends.
+fn echo_sent_command(
+    outcome: &SlashOutcome,
+    scene_state: &mut SceneState,
+    slash_writers: &mut SlashWriters,
+) {
+    match outcome {
+        SlashOutcome::Command(AgentCommand::Chat { kind, text }) => {
+            let area = own_area_short_name(scene_state, slash_writers);
+            echo_sent_chat(
+                scene_state,
+                &mut slash_writers.feedback,
+                area,
+                *kind,
+                text.clone(),
+            );
+        }
+        SlashOutcome::Command(AgentCommand::Tell { to, text }) => {
+            push_local_tell_echo(scene_state, to.clone(), text.clone());
+        }
+        _ => {}
+    }
+}
+
 fn chat_return(dialog_return: Option<Box<DialogCursor>>, scene_state: &SceneState) -> InputMode {
     match dialog_return {
         Some(cursor) => InputMode::after_chat(Some(cursor)),
@@ -1848,7 +1927,7 @@ fn echo_sent_chat(
         spans: Vec::new(),
         channel,
         sender,
-        text: ffxi_proto::autotranslate::display_draft(&text),
+        text: ffxi_proto::text::as_sent(&text),
         server_ts: 0,
         local_seq: 0,
         stamp: String::new(),
@@ -1866,10 +1945,7 @@ fn push_local_tell_echo(scene_state: &mut SceneState, to: String, text: String) 
         // The reference prints a sent tell as ">>Recipient : text". A blank
         // sender draws the text bare, so the whole line goes in `text`.
         sender: String::new(),
-        text: format!(
-            ">>{to} : {}",
-            ffxi_proto::autotranslate::display_draft(&text)
-        ),
+        text: format!(">>{to} : {}", ffxi_proto::text::as_sent(&text)),
         server_ts: 0,
         local_seq: 0,
         stamp: String::new(),
@@ -2051,6 +2127,20 @@ fn typed_party_ids(
         .collect()
 }
 
+/// The offset a confirm sends: the ground point relative to the target, and zero
+/// while no move key set a point.
+fn ground_offset(
+    state: &kuluu_render::input_mode::SubTargetState,
+    target: u32,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+) -> kuluu_snapshot::Vec3 {
+    let at = (state.candidate == Some(target))
+        .then(|| kuluu_render::input_mode::GroundPoint::of(state))
+        .flatten();
+    let origin = ground_target::actor_pos(snapshot, target);
+    ground_target::offset(at, origin)
+}
+
 /// The key bindings and held keys a typed spell cursor reads.
 type TypedCursorInputs<'a, 'w> = (
     &'a Option<Res<'w, KeybindsStateRes>>,
@@ -2098,7 +2188,9 @@ fn chat_over_cursor(
     if !bindings.matches_keycode(Action::OpenChatCommand, key_code) {
         return None;
     }
-    let mut line = ChatBuffer::from_world();
+    // The key that opens the line is not delivered to the editor.
+    let mut line = ChatBuffer::with_prefix("/");
+    line.origin = kuluu_render::input_mode::ChatOrigin::World;
     line.under_sub_target = Some(Box::new(state.clone()));
     Some(InputMode::Chat(line))
 }
@@ -2269,9 +2361,11 @@ fn handle_sub_target_key(
             state.pending_since = Some(std::time::Instant::now());
             return None;
         }
+        let ground_offset = ground_offset(state, id, &scene_state.snapshot);
         let submitted = dispatch_dynamic_menu_action(
             dynamic_action_for(state.action),
             Some(id),
+            ground_offset,
             entities,
             cmd_tx,
             scene_state,
@@ -2326,6 +2420,8 @@ enum DynamicActionSubmission {
 fn dispatch_dynamic_menu_action(
     action: kuluu_render::hud::menu::DynamicMenuAction,
     target_id: Option<u32>,
+    // The spell's ground point relative to its target; zero for any other action.
+    ground_offset: kuluu_snapshot::Vec3,
     entities: &[kuluu_snapshot::Entity],
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &mut SceneState,
@@ -2396,9 +2492,9 @@ fn dispatch_dynamic_menu_action(
                     // (docs/groundtargetst-pointer-paired-observations-20261202.json, gts-9).
                     kind: ActionKind::CastMagic {
                         spell_id: spell_id as u32,
-                        pos_x: 0.0,
-                        pos_y: 0.0,
-                        pos_z: 0.0,
+                        pos_x: ground_offset.x,
+                        pos_y: ground_offset.y,
+                        pos_z: ground_offset.z,
                     },
                 },
             )
@@ -2861,6 +2957,21 @@ fn handle_dialog_key(
     };
     if let Some((dx, dy)) = nav_delta {
         cursor.cursor = match &grid {
+            // The mannequin's slot grid wraps from Unequip All to its first
+            // cell
+            // (docs/mog-house-mannequin-dress-paired-implement-1462-w84-20261223.json).
+            Some(_)
+                if dy == 1
+                    && cursor.cursor >= max_index
+                    && scene_state
+                        .snapshot
+                        .dialog
+                        .as_ref()
+                        .and_then(|d| d.mog_house_menu_level())
+                        == Some(kuluu_snapshot::MogHouseMenuLevel::MannequinEquip) =>
+            {
+                0
+            }
             // Delivery-box style panel: the cursor walks the 2x4 icon grid
             // itself (retail behavior), with any pre-grid rows (recipient)
             // above and post-grid rows (Cancel) below.
@@ -3898,7 +4009,15 @@ mod equipment_identity_tests {
             item_no: 4112,
         };
         let send = |scene: &mut SceneState| {
-            dispatch_dynamic_menu_action(action, None, &[], &tx, scene, Some(&boundary))
+            dispatch_dynamic_menu_action(
+                action,
+                None,
+                kuluu_snapshot::Vec3::default(),
+                &[],
+                &tx,
+                scene,
+                Some(&boundary),
+            )
         };
         assert_eq!(send(&mut scene), DynamicActionSubmission::Submitted);
         assert_eq!(send(&mut scene), DynamicActionSubmission::NotSubmitted);
@@ -3914,7 +4033,15 @@ mod equipment_identity_tests {
         ));
         assert!(rx.try_recv().is_err());
         assert_eq!(
-            dispatch_dynamic_menu_action(action, None, &[], &tx, &mut scene, None,),
+            dispatch_dynamic_menu_action(
+                action,
+                None,
+                kuluu_snapshot::Vec3::default(),
+                &[],
+                &tx,
+                &mut scene,
+                None
+            ),
             DynamicActionSubmission::NotSubmitted,
         );
         assert!(rx.try_recv().is_err());
@@ -3940,6 +4067,7 @@ mod equipment_identity_tests {
                     item_no: 16534,
                 },
                 None,
+                kuluu_snapshot::Vec3::default(),
                 &[],
                 &tx,
                 &mut scene,
@@ -3962,6 +4090,7 @@ mod equipment_identity_tests {
                 item_no: 16534,
             },
             None,
+            kuluu_snapshot::Vec3::default(),
             &[],
             &tx,
             &mut scene,
@@ -4105,6 +4234,8 @@ mod chat_history_tests {
         else {
             panic!("the chat key opens a line over the cursor");
         };
+        // The key that opens the line stays in it, so `/echo` is a command.
+        assert_eq!((line.text.as_str(), line.cursor()), ("/", 1));
         assert!(chat_over_cursor(&bindings, KeyCode::Tab, &state).is_none());
         let mut scene = SceneState::default();
         sync_sub_target_open(&InputMode::Chat(line.clone()), &mut scene);
@@ -4884,6 +5015,7 @@ mod sub_target_pick_tests {
             is_party_leader: false,
             is_alliance_leader: false,
             party_no: 0,
+            is_level_sync: false,
             in_mog_house: false,
         }
     }
@@ -5661,6 +5793,7 @@ mod unconscious_tests {
             is_party_leader: false,
             is_alliance_leader: false,
             party_no: 0,
+            is_level_sync: false,
             in_mog_house: false,
         }];
         scene

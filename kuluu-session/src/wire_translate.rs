@@ -144,7 +144,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         roe: s.roe.clone(),
 
         containers: project_containers(s),
-        furnishings: s.furnishings.clone(),
+        furnishings: project_furnishings(s),
         item_augments: s.item_augments.clone(),
         item_help_lines: s.item_help_lines.clone(),
         item_augment_headers: s.item_augment_headers.clone(),
@@ -370,6 +370,26 @@ fn check_to_wire(c: &crate::state::CheckResult) -> wire::CheckResult {
         linkshell_icon: c.linkshell_icon,
         ballista: c.ballista,
     }
+}
+
+/// The placed furnishings, each mannequin with its s2c 0x026 look.
+fn project_furnishings(s: &SessionState) -> Vec<kuluu_snapshot::FurnishingPlacement> {
+    s.furnishings
+        .iter()
+        .map(|placement| {
+            let mut placement = *placement;
+            if let Some(mannequin) = &mut placement.mannequin {
+                if let Some(&(.., words)) =
+                    s.mannequin_looks.iter().find(|&&(container, slot, _)| {
+                        (container, slot) == (placement.container, placement.slot)
+                    })
+                {
+                    mannequin.look = words;
+                }
+            }
+            placement
+        })
+        .collect()
 }
 
 fn project_containers(s: &SessionState) -> Vec<wire::ContainerView> {
@@ -915,6 +935,7 @@ fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::CutsceneCue {
         Cue::EventParticipant { server_id } => wire::CutsceneCue::EventParticipant { server_id },
         Cue::PlayerControl { locked } => wire::CutsceneCue::PlayerControl { locked },
         Cue::PresentationKeep => wire::CutsceneCue::PresentationKeep,
+        Cue::SoundEffectLimit { raised } => wire::CutsceneCue::SoundEffectLimit { raised },
         Cue::HudHide { hide } => wire::CutsceneCue::HudHide { hide },
         Cue::CameraOffset {
             x_milli,
@@ -1225,6 +1246,7 @@ pub fn char_flags_to_wire(f: ffxi_proto::decode::CharFlags) -> wire::CharFlags {
         allegiance: f.allegiance,
         ballista_info: f.ballista_info,
         team_word: f.team_word,
+        level_sync: f.level_sync,
         new_character: f.new_character,
         mentor: f.mentor,
         job_master_display: f.job_master_display,
@@ -1469,6 +1491,7 @@ pub fn party_to_wire(m: &PartyMember) -> wire::PartyMember {
         is_alliance_leader: m.is_alliance_leader,
         party_no: m.party_no,
         in_mog_house: m.in_mog_house,
+        is_level_sync: m.is_level_sync,
     }
 }
 
@@ -1663,6 +1686,7 @@ mod tests {
             is_party_leader: false,
             is_alliance_leader: false,
             party_no: ffxi_proto::decode::NO_PARTY,
+            is_level_sync: false,
             in_mog_house: false,
         };
         state.party.push(member.clone());

@@ -1,0 +1,160 @@
+{
+ "id": "status-ribbon-icon-source-implement-1462-w49-20261222",
+ "date": "2026-12-22",
+ "worker": "implement-1462-w49",
+ "bead": "kuluu-next-fesr",
+ "kind": "Implementation specification from static reference reading, DAT bytes and a stored reference frame",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "image_read": "reference/xi-on-anything/generated/FFXiMain.unpacked.dll and generated/all",
+  "kuluu_source_read": "main f261820d5",
+  "host": "Mac mini",
+  "clients_launched": "none"
+ },
+ "answer": "There is no icon remap. The reference takes its ribbon ids from s2c 0x037, which has 10 bits for each slot, and reads record <id> of file 87. The trial server packs an icon of 768 or more as id - 256 in 0x037, so 777 arrives as 521. Kuluu takes ids from s2c 0x063 type 9, which carries 777, and file 87 stops at 639. The timer is absent for the same reason: the reference needs the same id in the same slot of both packets.",
+ "observed_static": {
+  "id_list": "0x1009d0f0, the 0x037 handler: slot n = BufStatus[n] | (2 bits of BufStatusBits) << 8, packet offsets 0x04 and 0x4C. Byte 0xFF with bits 0 is an empty slot. The list is 32 u16 at 0x10486be0.",
+  "timer_list": "The 0x063 type 9 body, 32 u16 ids then 32 u32 expiries, is copied to 0x10486ab4 (0x100993a4). A flag records that it arrived (0x10099230).",
+  "ribbon_update": "0x10229200, each frame: walk 32 slots, skip 0xFFFF and 0, pack the rest in order. A slot takes the 0x063 expiry of the same slot number only when the 0x063 id there equals the 0x037 id. Otherwise, or before any 0x063 type 9, the expiry is 0x7FFFFFFF (no timer).",
+  "record": "0x102288c0 reads 0x1800 bytes at id * 0x1800. 0x10228750 decodes the header and takes the graphic at 0x284. No table lies between the id and the record.",
+  "file": "Icon Type selects the file (0x10229200, 0x10229550, table 0x1033d34c, language table 0x1025cb20). English: file 87 (32x32 art, drawn at 0.75) or file 39557 (16x16 art, drawn at 1.5). Other languages use 12/39556, 55823/39558 and 56243/39559. All eight files hold 640 records.",
+  "record_flags": "Decoded byte 2 nonzero permits cancel (0x102294c0). Decoded byte 3 equal to 0xFF hides the timer (0x10229580, 0x10229690).",
+  "timer_label": "0x10229690: s = ceil((expiry - now * 60) / 60). No label when Timer Display is off, when there is no expiry, when record byte 3 is 0xFF, or when s <= 5. Else s below 60, whole minutes below 3600, whole hours above, with s capped at 356400. The icon alpha pulses at s <= 15 under the same conditions."
+ },
+ "observed_data": {
+  "match": "Stored cells of icons_ref.png against all 640 records of file 87, mean absolute byte difference at one fixed position: 768 -> 512 (4.8, next 26.2), 769 -> 513 (6.9, next 41.7), 778 -> 522 (8.4, next 29.7). 777 -> 521 (4.7) and 790 -> 534 (5.1) are best scores shared with records of identical art. File 39557 fits worse in each cell.",
+  "timer_hidden_ids": [
+   0,
+   143,
+   187,
+   250,
+   254,
+   257,
+   259,
+   260,
+   261,
+   262,
+   263,
+   264,
+   265,
+   266,
+   267,
+   269,
+   276,
+   287,
+   292,
+   422,
+   423,
+   424,
+   425,
+   426,
+   427,
+   428,
+   429,
+   430,
+   475,
+   476,
+   506,
+   511,
+   539,
+   540,
+   541,
+   542,
+   543,
+   544,
+   545,
+   546,
+   547,
+   548,
+   549,
+   550,
+   551,
+   552,
+   553,
+   554,
+   555,
+   556,
+   557,
+   558,
+   559,
+   560,
+   561,
+   562,
+   563,
+   564,
+   565,
+   566,
+   567,
+   577,
+   580,
+   602,
+   603,
+   614,
+   625
+  ],
+  "timer_hidden_note": "67 records whose decoded id equals their index. Records 233, 234 and 613 do not decode to their index; their flag is not established.",
+  "evidence": "artifacts/implement-1462-w49/icon-match.txt, icons.py; frame artifacts/implement-1462-w33/shots/icons_ref.png"
+ },
+ "server": "Trial server contract: UpdateStatusIcons sets only the high bit for every icon of 512 or more, so 0x037 carries id - 256 for 768 to 1023. 0x063 type 9 carries the full u16. Its effect table has 45 ids from 768 to 813 and none from 640 to 767.",
+ "inferred": [
+  "The missing timers of 768, 769, 777, 778 and 790 come from the id mismatch. Records 512, 513, 521, 522 and 534 do not carry the hide flag, so no other rule in the ribbon removes them."
+ ],
+ "kuluu_cause": [
+  "decode_miscdata_status_icons (kuluu-session/src/session/mod.rs) feeds SessionState::status_icons from 0x063 type 9.",
+  "The 0x037 slots are already decoded with both high bits as received_self_status_effects, but the ribbon does not use them.",
+  "status_icon_at returns None from 640, so update_status_ribbon prints the number."
+ ],
+ "change": [
+  "Keep the raw 32 slots (id, expiry) of 0x063 type 9 in the session state.",
+  "Project status_icons and status_icon_expiries from the 0x037 slots with a pure function, and run it after either packet. Drop empty and 0 slots. Take the expiry only for an equal id in the same raw slot; else 0. Before the first 0x037 the list is empty.",
+  "Add a timer-hidden query for a status record in ffxi-dat, with the rotation that status_description_at uses. The ribbon draws no label and no pulse for such a record.",
+  "Draw nothing, not a number, for an id without a record in the baseline profile.",
+  "Do not add a table of high ids and do not subtract 256 in Kuluu. A server that packs both bits must show what 0x037 says."
+ ],
+ "side_effects": "status_icons also feeds movement lock, animation lock, footsteps, mount, logout countdown, help text and cancel. Ids below 768 do not change. For 768 and above they see id - 256, as the reference does. The snapshot layout need not change.",
+ "unit_cases": [
+  {
+   "case": "0x037 byte 0x09 bits 2, 0x063 slot 0 id 777 with expiry",
+   "expect": "icons [521], expiries [0]"
+  },
+  {
+   "case": "0x037 byte 40 bits 0, 0x063 slot 0 id 40 with expiry E",
+   "expect": "icons [40], expiries [E]"
+  },
+  {
+   "case": "0x037 slots 40, 512, 513, 521, 522, 534; 0x063 slots 40, 768, 769, 777, 778, 790, all with expiry E",
+   "expect": "icons [40,512,513,521,522,534], expiries [E,0,0,0,0,0]"
+  },
+  {
+   "case": "0x063 before 0x037, then the reverse order",
+   "expect": "the same final lists"
+  },
+  {
+   "case": "0x037 slots empty, 40; 0x063 slots 40, empty",
+   "expect": "icons [40], expiries [0]: the slot number must agree"
+  },
+  {
+   "case": "byte 0xFF bits 0, and byte 0xFF bits 1",
+   "expect": "empty; id 511"
+  },
+  {
+   "case": "0x037 only",
+   "expect": "icons present, all expiries 0"
+  },
+  {
+   "case": "real DAT: timer-hidden query for 40, 187, 254, 521",
+   "expect": "false, true, true, false"
+  },
+  {
+   "case": "ribbon with id 700",
+   "expect": "no text in the chip"
+  }
+ ],
+ "check": "Kuluu only, against the stored frame: WAR21/WHM, !addeffect <id> 1 900 for 40, 768, 769, 777, 778, 790 in that order. Compare the ribbon with icons_ref.png: the same five icons, 14m under the first only, no digits in a cell. Then !deleffect each id and confirm the ribbon empties.",
+ "unobserved": [
+  "What the reference draws for an id from 640 to 1023 in 0x037. The code has no range check and the read passes the end of the file. The trial server cannot send one.",
+  "A server that sets both high bits.",
+  "Hour labels: the static rule rounds down, but Kuluu rounds to the nearest hour from an earlier observation (Signet 6h). This specification does not change it; a paired label at 1h40m decides."
+ ]
+}

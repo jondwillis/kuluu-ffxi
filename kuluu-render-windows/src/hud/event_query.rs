@@ -20,6 +20,7 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::text::LineHeight;
 use bevy::ui_widgets::Button;
+use ffxi_dat::menu_text::MenuTextTable;
 use kuluu_snapshot::DialogState;
 
 use crate::hud::chat_panel::{ChatPromptLine, HeldChatLine};
@@ -279,29 +280,40 @@ fn exit_confirm_question(dialog: &DialogState) -> String {
 /// (docs/mog-layout-reference-observations-20261216.json).
 pub const LAYOUT_REMOVE_ALL_QUESTION: &str = "Clear away all furniture?";
 
-/// The questions of the Gardening Sow and Empty Pot confirms
-/// (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
-pub const GARDENING_SOW_QUESTION: &str = "Sow seeds?";
-pub const GARDENING_EMPTY_QUESTION: &str = "Throw this away?";
+/// The question a mannequin's Unequip All confirm asks
+/// (docs/mog-house-mannequin-dress-paired-implement-1462-w84-20261223.json).
+pub const UNEQUIP_ALL_QUESTION: &str = "Remove all equipment from the mannequin?";
+
+/// Menu label table entries of the Gardening questions: Sow, Dry, Feed,
+/// Harvest and Empty Pot.
+const GARDENING_SOW_QUESTION: u16 = 48;
+const GARDENING_DRY_QUESTION: u16 = 49;
+const GARDENING_FEED_QUESTION: u16 = 50;
+const GARDENING_HARVEST_QUESTION: u16 = 51;
+const GARDENING_EMPTY_QUESTION: u16 = 52;
 
 /// The question of the Remodel confirm
 /// (docs/world-npc-mog-house-paired-observations-20261128.json).
 pub const REMODEL_QUESTION: &str = "Make changes?";
 
 /// The question a Mog House Yes | No frame writes to the shared window.
-fn yes_no_question(dialog: &DialogState) -> Option<String> {
+fn yes_no_question(dialog: &DialogState, menu: Option<&MenuTextTable>) -> Option<String> {
     use kuluu_snapshot::MogHouseMenuLevel;
     if dialog.is_exit_confirm() {
         return Some(exit_confirm_question(dialog));
     }
-    let question = match dialog.mog_house_menu_level()? {
-        MogHouseMenuLevel::LayoutRemoveAll => LAYOUT_REMOVE_ALL_QUESTION,
+    let entry = match dialog.mog_house_menu_level()? {
+        MogHouseMenuLevel::LayoutRemoveAll => return Some(LAYOUT_REMOVE_ALL_QUESTION.to_string()),
+        MogHouseMenuLevel::MannequinUnequipAll => return Some(UNEQUIP_ALL_QUESTION.to_string()),
+        MogHouseMenuLevel::RemodelConfirm => return Some(REMODEL_QUESTION.to_string()),
         MogHouseMenuLevel::GardeningSowConfirm => GARDENING_SOW_QUESTION,
+        MogHouseMenuLevel::GardeningDryConfirm => GARDENING_DRY_QUESTION,
+        MogHouseMenuLevel::GardeningFeedConfirm => GARDENING_FEED_QUESTION,
+        MogHouseMenuLevel::GardeningHarvestConfirm => GARDENING_HARVEST_QUESTION,
         MogHouseMenuLevel::GardeningEmptyConfirm => GARDENING_EMPTY_QUESTION,
-        MogHouseMenuLevel::RemodelConfirm => REMODEL_QUESTION,
         _ => return None,
     };
-    Some(question.to_string())
+    menu?.get(entry).map(str::to_string)
 }
 
 /// Draws the Mog House exit confirm and the Layout Remove All confirm in the
@@ -311,10 +323,13 @@ fn yes_no_question(dialog: &DialogState) -> Option<String> {
 fn publish_exit_confirm(
     state: Res<SceneState>,
     mode: Res<InputMode>,
+    status_text: Option<Res<crate::hud::status_text::StatusText>>,
     mut prompt: ResMut<crate::hud::yes_no_prompt::YesNoPrompt>,
+    mut published: Local<String>,
 ) {
+    let menu = status_text.as_ref().map(|text| &text.menu);
     let want = state.snapshot.dialog.as_ref().and_then(|dialog| {
-        let question = yes_no_question(dialog)?;
+        let question = yes_no_question(dialog, menu)?;
         let cursor = match mode.dialog_cursor() {
             Some(cursor) => cursor.cursor as usize,
             None => dialog.default_choice.unwrap_or(1) as usize,
@@ -323,24 +338,20 @@ fn publish_exit_confirm(
     });
     match want {
         Some(want) => {
+            published.clone_from(&want.0);
             if prompt.0.as_ref() != Some(&want) {
                 prompt.0 = Some(want);
             }
         }
         None => {
-            let own = prompt.0.as_ref().is_some_and(|(text, _)| {
-                text.ends_with(kuluu_snapshot::MH_EXIT_CONFIRM_PROMPT)
-                    || [
-                        LAYOUT_REMOVE_ALL_QUESTION,
-                        GARDENING_SOW_QUESTION,
-                        GARDENING_EMPTY_QUESTION,
-                        REMODEL_QUESTION,
-                    ]
-                    .contains(&text.as_str())
-            });
+            let own = prompt
+                .0
+                .as_ref()
+                .is_some_and(|(text, _)| *text == *published);
             if own {
                 prompt.0 = None;
             }
+            published.clear();
         }
     }
 }

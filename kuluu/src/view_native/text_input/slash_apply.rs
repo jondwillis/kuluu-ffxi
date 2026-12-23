@@ -373,7 +373,7 @@ fn apply_core_outcome(
         SlashOutcome::Echo(text) => {
             scene_state.push_local_toast(kuluu_snapshot::ChatLine {
                 channel: kuluu_snapshot::ChatChannel::Echo,
-                text,
+                text: ffxi_proto::text::as_sent(&text),
                 ..Default::default()
             });
         }

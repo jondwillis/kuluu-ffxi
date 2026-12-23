@@ -175,14 +175,20 @@ pub mod c2s {
     // Mog House Layout Remove: the item, slot and container of a placed
     // furnishing (docs/mog-layout-reference-observations-20261216.json).
     pub const MYROOM_REMOVE: u16 = 0x0FB;
+    /// Dresses a placed mannequin.
+    /// vendor/server/src/map/packets/c2s/0x03b_subcontainer.h.
+    pub const SUBCONTAINER: u16 = 0x03B;
 
     // Mog House Gardening, with the flowerpot's item, slot and container
     // (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
-    // Sow adds the seed item and slot and two container bytes. Examine has no
-    // more. Empty adds one byte 1 and three zero bytes.
+    // Sow and Feed add the added item and its slot and two container bytes.
+    // Examine and Dry have no more. Empty adds one byte 1 and three zero bytes,
+    // Harvest four zero bytes. The pinned FFXiMain builds Dry and Harvest
+    // (functions 0x100f1010 and 0x100f0fb0); no packet of either was captured.
     pub const MYROOM_PLANT_SOW: u16 = 0x0FC;
     pub const MYROOM_PLANT_EXAMINE: u16 = 0x0FD;
     pub const MYROOM_PLANT_EMPTY: u16 = 0x0FE;
+    pub const MYROOM_PLANT_DRY: u16 = 0x0FF;
 
     // GP_CLI_COMMAND_MYROOM_JOB, vendor/server/src/map/packets/c2s/0x100_myroom_job.h.
     // Mog House job change: MainJobIndex u8, SupportJobIndex u8 (0 = keep current).
@@ -1018,6 +1024,8 @@ pub mod s2c {
     pub const ITEM_SEARCH_RESULT: u16 = 0x049;
 
     pub const ITEM_ATTR: u16 = 0x020;
+    // GP_SERV_COMMAND_ITEM_SUBCONTAINER, the gear of a placed mannequin.
+    pub const ITEM_SUBCONTAINER: u16 = 0x026;
 
     pub const BATTLE2: u16 = 0x028;
 

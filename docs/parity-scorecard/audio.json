@@ -111,12 +111,11 @@
   {
    "family": "audio",
    "scenario": "/mutebgm effect on playing music",
-   "status": "different",
-   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:24:15-06:24:21, kuluu-launch2.log 06:24:43-06:24:52 (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
-   "reason": "The reference drops the music buffer to -10000 at once while the stream keeps reading, and restores it in place on unmute. Kuluu fades out over 1.5 s and restarts the track from the start with a 1.5 s fade-in.",
+   "status": "matched",
+   "evidence": "artifacts/implement-1462/b8/batch8-audio.log; Kuluu 181492fa2 --timing, shared xi-trial, Lobbykone, implement-1462 2026-12-22",
+   "reason": "Muting drops the music at once and the stream keeps its place; unmuting restores it with no restart and no fade. A track that changes during a mute starts on unmute.",
    "identity": "november-instrumented-audio",
-   "bead": "kuluu-next-zm81.17",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-zm81.17"
   },
   {
    "family": "audio",
@@ -129,12 +128,11 @@
   {
    "family": "audio",
    "scenario": "Incoming Tell chime",
-   "status": "missing",
-   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:27:12, kuluu-launch2.log 06:27:01 (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
-   "reason": "The reference recipient plays se000040 once (the sender hears nothing). Kuluu receives the tell and requests no sound.",
+   "status": "matched",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json B_tell_chime; artifacts/implement-1462/b7/sfx.log and artifacts/implement-1462/b7/tell_kuluu.png (Kuluu b4fa60d50, --timing, Lobbykone, trial server, 2026-12-22)",
+   "reason": "Kuluu requests se000040 once for each of two incoming Tells, as the reference does.",
    "identity": "november-instrumented-audio",
-   "bead": "kuluu-next-zm81.18",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-zm81.18"
   },
   {
    "family": "audio",
@@ -147,12 +145,11 @@
   {
    "family": "audio",
    "scenario": "Mog House entry from town: entry cue",
-   "status": "missing",
-   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:28:03.832, kuluu-launch2.log 06:29:26-31 (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
-   "reason": "The reference plays se002054 about 1.2 s before the Mog House music; Kuluu requests no entry cue.",
+   "status": "matched",
+   "evidence": "artifacts/implement-1462/b8/batch8b-audio.log, artifacts/implement-1462/b8/mog_kuluu.png; Kuluu 181492fa2 --timing, shared xi-trial, Lobbykone, implement-1462 2026-12-22",
+   "reason": "se002054 is the fireplace loop of the San d'Oria Mog House, not an entry cue. Kuluu starts it on entry (zone loop se_id=2054 in range).",
    "identity": "november-instrumented-audio",
-   "bead": "kuluu-next-zm81.19",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-zm81.19"
   },
   {
    "family": "audio",
@@ -206,12 +203,11 @@
   {
    "family": "audio",
    "scenario": "Incoming Tell chime plays on the recipient only",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zm81.18",
-   "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case B",
-   "reason_class": "needs-fix",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json B_tell_chime; artifacts/implement-1462/b7/sfx.log and artifacts/implement-1462/b7/tell_kuluu.png (Kuluu b4fa60d50, --timing, Lobbykone, trial server, 2026-12-22)",
    "identity": "november",
-   "reason": "Reference recipient plays se000040 once, sender silent; Kuluu requests no sound on an incoming Tell. Missing audio cue, so needs-fix."
+   "reason": "An incoming Tell requests se000040 once. An outgoing Tell and a Say line request nothing."
   },
   {
    "family": "audio",

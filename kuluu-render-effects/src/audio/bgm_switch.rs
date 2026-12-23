@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use bevy::tasks::Task;
+use bevy::tasks::{AsyncComputeTaskPool, Task};
 
 use super::*;
 
@@ -49,14 +49,17 @@ pub fn db_fade_level(from: f32, t: f32) -> f32 {
 }
 
 /// A track chosen by a switch whose start waits for the old track's fade-out and for its own
-/// decode, which runs on a task from the switch on. Dropping it cancels the decode.
+/// decode on a task. Dropping it cancels the decode.
 #[derive(Debug)]
 pub struct PendingBgm {
     pub(super) start_at: f32,
     pub(super) slot: u8,
     pub(super) track_id: u16,
     pub(super) ramp_in: bool,
-    pub(super) decode: Task<Option<DecodedBgm>>,
+    /// Started by the first unmuted frame.
+    pub(super) decode: Option<Task<Option<DecodedBgm>>>,
+    /// The start time passed while music was muted.
+    pub(super) held: bool,
 }
 
 /// A track ready to play.
@@ -66,8 +69,13 @@ pub(super) struct DecodedBgm {
     pub(super) frames: usize,
 }
 
+/// Decodes a track off the main thread.
+pub(super) fn decode_bgm_task(install: PathBuf, track_id: u16) -> Task<Option<DecodedBgm>> {
+    AsyncComputeTaskPool::get().spawn(async move { decode_bgm(&install, track_id) })
+}
+
 /// Finds and decodes a track. A whole track can take longer than a frame.
-pub(super) fn decode_bgm(install: &Path, track_id: u16) -> Option<DecodedBgm> {
+fn decode_bgm(install: &Path, track_id: u16) -> Option<DecodedBgm> {
     let Some(path) = find_audio(install, AudioKind::Bgm, u32::from(track_id)) else {
         warn!(
             "audio: bgm {track_id} not found under {}",

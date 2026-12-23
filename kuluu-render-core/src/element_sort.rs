@@ -18,6 +18,9 @@ const PINNED_DISTANCE: f32 = 512.0;
 // (16 bytes apart at the least) still separate at f32 resolution near -512, while a 16 MiB DAT
 // spreads under 256 units and stays inside the pinned band.
 const DAT_ORDER_STEP: f32 = 1.0 / 65536.0;
+// Above the f32 resolution at the largest constant key (about 6e-5 near 512), and small enough
+// that a few hundred generators move a key by less than 0.1.
+const CONSTANT_KEY_ORDER_STEP: f32 = 1.0e-4;
 // The same `OT->Init(512, 0.0, 512.0)` ceiling applies to an offset: a pinned generator whose
 // authored offset passes it (Selbina's `sea2` sheet authors 2800) keeps the top key. It does not
 // sort thousands of units ahead of the depth-sorted elements, where it would draw before the
@@ -35,6 +38,27 @@ pub fn transparent_sort_bias(def: &ParticleGeneratorDef, dat_offset: usize) -> f
                 + dat_offset as f32 * DAT_ORDER_STEP
         }
     }
+}
+
+/// The key of an element that sorts at a constant distance from the camera: its authored offset.
+///
+/// The reference draws the largest key first, and a pinned element's key is its offset alone, so
+/// a depth-sorted element nearer than that offset draws over it. Port Jeuno's water sheet `col1`
+/// (offset 10) then lies under the neck-depth ripple ring. `None` for an offset of 0, or of the
+/// table ceiling and more: those keep [`transparent_sort_bias`]. A material depth bias cannot
+/// express this key, because Bevy adds the mesh centre's view z; the owner of the material
+/// overrides the phase item instead ([`constant_key_distance`]).
+/// Reference observation: `docs/water-ring-draw-order-implement-1462-w49-20261222.json`.
+pub fn constant_order_key(def: &ParticleGeneratorDef) -> Option<f32> {
+    let offset = def.sort_offset;
+    (def.draw_priority == DrawPriority::Pinned && offset > 0.0 && offset < PINNED_OFFSET_MAX)
+        .then_some(offset)
+}
+
+/// The sort distance of a [`constant_order_key`] element. `chunk_rank` is the rank of its
+/// generator chunk among the live constant-key generators, so equal keys keep the DAT order.
+pub fn constant_key_distance(key: f32, chunk_rank: usize) -> f32 {
+    chunk_rank as f32 * CONSTANT_KEY_ORDER_STEP - key
 }
 
 /// Stable pinned-priority order for the lamp glow sheets: depth-sorted halos re-sort against
@@ -56,20 +80,70 @@ mod tests {
         }
     }
 
-    /// DAT 345's sea group: `down` (low priority) first, then everything
-    /// depth-sorted, then `col1`, `sea2`, `sea1` (all pinned) in chunk order —
-    /// the base plane under the sheets.
+    /// The distance Bevy sorts an element by, smallest first, with its mesh centre
+    /// `view_depth` yalms ahead.
+    fn distance(def: &ParticleGeneratorDef, chunk_rank: usize, view_depth: f32) -> f32 {
+        match constant_order_key(def) {
+            Some(key) => constant_key_distance(key, chunk_rank),
+            None => transparent_sort_bias(def, chunk_rank * 16) - view_depth,
+        }
+    }
+
+    fn draw_order(mut elements: Vec<(&'static str, f32)>) -> Vec<&'static str> {
+        elements.sort_by(|a, b| a.1.total_cmp(&b.1));
+        elements.into_iter().map(|(name, _)| name).collect()
+    }
+
+    /// The Jeuno sea group with the ripple ring `ring_depth` yalms ahead: `down` (low priority),
+    /// then `col1`, `sea2` and `sea1` (all pinned) in chunk order.
+    fn sea_group(ring_depth: f32) -> Vec<&'static str> {
+        draw_order(vec![
+            ("sea1", distance(&def(DrawPriority::Pinned, 1.0), 3, 20.0)),
+            (
+                "ring",
+                distance(&def(DrawPriority::Depth, 0.0), 4, ring_depth),
+            ),
+            ("col1", distance(&def(DrawPriority::Pinned, 10.0), 1, 20.0)),
+            ("down", distance(&def(DrawPriority::Low, 10.0), 0, 20.0)),
+            ("sea2", distance(&def(DrawPriority::Pinned, 1.0), 2, 20.0)),
+        ])
+    }
+
     #[test]
     fn lower_jeuno_sea_group_draws_bottom_up() {
-        let down = transparent_sort_bias(&def(DrawPriority::Low, 0.0), 0x1000);
-        let col1 = transparent_sort_bias(&def(DrawPriority::Pinned, 0.0), 0x1100);
-        let sea2 = transparent_sort_bias(&def(DrawPriority::Pinned, 0.0), 0x1200);
-        let sea1 = transparent_sort_bias(&def(DrawPriority::Pinned, 0.0), 0x1300);
-        let other = transparent_sort_bias(&def(DrawPriority::Depth, 0.0), 0x1400);
-        assert!(down < other, "{down} {other}");
-        assert!(other < col1, "{other} {col1}");
-        assert!(col1 < sea2, "{col1} {sea2}");
-        assert!(sea2 < sea1, "{sea2} {sea1}");
+        assert_eq!(sea_group(5.31), ["down", "col1", "ring", "sea2", "sea1"]);
+        assert_eq!(sea_group(12.0), ["down", "ring", "col1", "sea2", "sea1"]);
+    }
+
+    #[test]
+    fn a_constant_key_ignores_the_view_depth_of_its_mesh() {
+        let col1 = def(DrawPriority::Pinned, 10.0);
+        assert_eq!(distance(&col1, 0, 2.0), -10.0);
+        assert_eq!(distance(&col1, 0, 200.0), -10.0);
+    }
+
+    #[test]
+    fn equal_constant_keys_keep_the_chunk_order_up_to_the_table_ceiling() {
+        for key in [1.0, 511.0] {
+            assert!(constant_key_distance(key, 2) < constant_key_distance(key, 3));
+        }
+    }
+
+    #[test]
+    fn a_pinned_offset_of_zero_still_draws_after_a_near_depth_element() {
+        let pinned = def(DrawPriority::Pinned, 0.0);
+        let near = def(DrawPriority::Depth, 0.0);
+        assert!(distance(&near, 0, 0.2) < distance(&pinned, 1, 20.0));
+    }
+
+    #[test]
+    fn offsets_outside_the_table_range_and_other_priorities_have_no_constant_key() {
+        for offset in [0.0, -1.0, 512.0, 2800.0, 20000.0] {
+            assert_eq!(constant_order_key(&def(DrawPriority::Pinned, offset)), None);
+        }
+        for p in [DrawPriority::Depth, DrawPriority::Low] {
+            assert_eq!(constant_order_key(&def(p, 10.0)), None);
+        }
     }
 
     #[test]

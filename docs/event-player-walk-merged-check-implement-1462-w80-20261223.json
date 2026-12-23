@@ -1,0 +1,29 @@
+{
+ "beads": ["kuluu-next-f6s0.67.5"],
+ "actor": "implement-1462-w80",
+ "date": "2026-12-23",
+ "kuluu_build": "kuluu-batch17 (ec6e5ade3, with 24876cd0a)",
+ "reference": {"pin": "4cb22de1", "game": "30261102_0"},
+ "server": "xi-trial, Surveysevn (Kuluu), Surveysevr (reference)",
+ "method": "ev.py reads the key-drive drawn and published pose and the server position (GM line). The 232:500 and 234:1 reference runs press Enter for a fixed time (refev.py).",
+ "regression_found": {
+  "build": "batch16 (5d6a28194)",
+  "result": "The session walked the drawn pose, but the character stayed at the start: the 5 yalm prediction resync compared the drawn pose with the own position. batch15 (before the hub event changes) did not. Fixed by 24876cd0a."
+ },
+ "results": {
+  "243:104 from 45.84": "3 of 3 runs (90 s each) and one frame run stand at 43.7,-65.7 by Nuria; server 45.84,-73. Matches the stored reference stills (artifacts/implement-1462-w79/).",
+  "243:104 from 48.24": "Walks the parapet row y -49.4 westward, 33.2 at 98 s; server 48.24,-73. As the reference does.",
+  "26:501": "Drawn walk reaches 27.9,49.1 and holds at 147 s; server -4,134 throughout; not ended. The reference did not complete it either.",
+  "33:61": "Drawn walk reaches 0,-442.7 and holds at 269 s; server -25,-620 throughout; not ended.",
+  "236:1": "Ends; drawn, published and server 127.70,-12.86.",
+  "232:500": "Ends at -105.39,-126.64 in Kuluu and in the reference (server value equal).",
+  "234:1": "Ends at -45.91,22.75 in Kuluu and in the reference (server value equal).",
+  "191:11": "The geyser starts the event itself; ends at -215.04,95.81, as the stored reference.",
+  "191:12": "The event ran again several times and the server sent -66.8,533.4 after each. It then settled at -64.19,535.21,0.08 (server -64.19,535.21), the stored reference value."
+ },
+ "not_observed": [
+  "How often the reference repeats geyser event 12 while the player stands on it.",
+  "The 26:501 and 33:61 end in either client."
+ ],
+ "evidence": "artifacts/implement-1462-w80/"
+}

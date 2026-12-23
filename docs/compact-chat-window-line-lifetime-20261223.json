@@ -1,0 +1,33 @@
+{
+  "bead": "kuluu-next-f6s0.27.97",
+  "by": "implement-1462-w79",
+  "date": "2026-12-23",
+  "reference_pin": "4cb22de1",
+  "game_version": "30261102_0",
+  "build": "kuluu-w70b (client code 129b52069)",
+  "method": "Each client ran !exec with player:timer to print 25 lines, one per second, to itself (messageType 29). Both frames were captured about every 0.9 s for 75 s. Chat opened from idle in the baseline compact window.",
+  "result": {
+    "visible_lines_max": {
+      "reference": 10,
+      "kuluu": 10
+    },
+    "lifetime_s_median_lines_1_to_15_while_lines_arrive": {
+      "reference": 9.9,
+      "kuluu": 9.9
+    },
+    "seconds_per_line_removed_after_the_last_line": {
+      "reference": 5.1,
+      "kuluu": 5.2
+    },
+    "lifetime_s_mean_lines_1_to_24": {
+      "reference": 17.7,
+      "kuluu": 18.0
+    },
+    "lines_within_10_percent": "22 of 24; the largest difference is 1.8 s on line 16 (two capture intervals)"
+  },
+  "not_covered": [
+    "Wrapped lines and mixed channels, as in the Geas Fete report.",
+    "The reference echo of the typed !exec line; Kuluu's line went through the agent socket, so the echo is not compared."
+  ],
+  "evidence": "artifacts/implement-1462-w79/ (ocr.json, life.json, lines-*.png, m.py)"
+}

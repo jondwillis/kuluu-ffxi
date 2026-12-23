@@ -6,7 +6,7 @@ import bevy_pbr::render::{
 };
 import kuluu_render_gfx::directional_shadow::directional_shadow_factor;
 import kuluu_render_gfx::point_shadow::point_shadow_factor;
-import kuluu_render_gfx::sky_backdrop::{SkyBackdrop, sky_layer_add, sky_layer_blend};
+import kuluu_render_gfx::sky_backdrop::{SkyBackdrop, sky_layer_add, sky_layer_blend, sky_layer_subtract};
 @if(DISTANCE_FOG)
 import bevy_pbr::render::fog as fog_fns;
 import kuluu_render_gfx::stored_fog::{fog_with_range, linear_rgba, stored_fog_params, stored_rgba};
@@ -39,7 +39,9 @@ import kuluu_render_gfx::stored_fog::{fog_with_range, linear_rgba, stored_fog_pa
 //
 // D3D runs these stages on gamma-encoded texels into a non-sRGB target, with the
 // light, vertex colour and tint as stored. So the chain takes the encoded texel
-// and its result is decoded for Bevy's linear target.
+// and its result is decoded for Bevy's linear target. A canopy texture is uploaded
+// unorm (zone_texture::decoded_canopy_texture_to_image), so its sample already is
+// the encoded texel, filtered as D3D filters it.
 
 // D3DTOP_MODULATE2X's gain. Both retail stage chains are built out of it.
 const D3D_MODULATE_2X: f32 = 2.0;
@@ -230,9 +232,15 @@ fn apply_distance_fog(color: vec4<f32>, world_pos: vec3<f32>) -> vec4<f32> {
     return color;
 }
 
-// The canopy's two stages on gamma-encoded texel and vertex colour.
+// The canopy's two stages on gamma-encoded texel and vertex colour. A mesh with no texture,
+// such as the star dome's plain points, takes one stage: the reference logs tss0
+// MODULATE2X(DIFFUSE, TEXTUREFACTOR) on its colour, MODULATE4X on its alpha, and no tss1.
 @if(!FFXI_SKY_SHEET_GENERATOR)
 fn sky_canopy_stages(texel_g: vec3<f32>, texel_a: f32, vertex: vec4<f32>) -> vec4<f32> {
+    if (material_flags.flags.x < 0.5) {
+        let plain = vec4<f32>(vertex.rgb, vertex.a * VERTEX_ALPHA_TO_BYTE_SCALE) * tint;
+        return saturate(vec4<f32>(D3D_MODULATE_2X * plain.rgb, D3D_MODULATE_4X * plain.a));
+    }
     let stage0 = vec4<f32>(
         saturate(texel_g * tint.rgb),
         saturate(D3D_MODULATE_2X * texel_a * tint.a),
@@ -245,8 +253,7 @@ fn sky_canopy_stages(texel_g: vec3<f32>, texel_a: f32, vertex: vec4<f32>) -> vec
 // table. The reference logs tss0 MODULATE2X(DIFFUSE, TEXTURE) on colour and alpha, then
 // tss1 MODULATE2X on colour and MODULATE4X on alpha with the TEXTUREFACTOR, unlit, so the
 // diffuse is the vertex colour. A sheet with no texture, such as the `lf*` glow mesh `sunl`,
-// has no texture operand: tss0 passes the diffuse through. No draw log covers that case; the
-// paired 18:15 sky bands at Mount Zhayolm choose it over a doubled stage 0 (kuluu-next-q8rp).
+// takes only the second step on its diffuse, as the reference's untextured star mesh does.
 @if(FFXI_SKY_SHEET_GENERATOR)
 fn sky_canopy_stages(texel_g: vec3<f32>, texel_a: f32, vertex: vec4<f32>) -> vec4<f32> {
     let diffuse = vec4<f32>(vertex.rgb, vertex.a * VERTEX_ALPHA_TO_BYTE_SCALE);
@@ -266,10 +273,16 @@ fn canopy_output(c: vec4<f32>, world_position: vec3<f32>) -> vec4<f32> {
     return sky_layer_add(sky, ray, encode_srgb(c.rgb), c.a);
 }
 // An alpha-blended sky sheet mixes in gamma with the sky behind it, premultiplied.
-@if(FFXI_SKY_CANOPY_CHAIN && !FFXI_SKY_CANOPY_ADD)
+@if(FFXI_SKY_CANOPY_CHAIN && !FFXI_SKY_CANOPY_ADD && !FFXI_SKY_CANOPY_SUBTRACT)
 fn canopy_output(c: vec4<f32>, world_position: vec3<f32>) -> vec4<f32> {
     let ray = normalize(world_position - view_bindings::view.world_position);
     return sky_layer_blend(sky, ray, encode_srgb(c.rgb), c.a);
+}
+// A reverse-subtract sky sheet darkens the sky and the stars behind it, in gamma.
+@if(FFXI_SKY_CANOPY_SUBTRACT)
+fn canopy_output(c: vec4<f32>, world_position: vec3<f32>) -> vec4<f32> {
+    let ray = normalize(world_position - view_bindings::view.world_position);
+    return sky_layer_subtract(sky, ray, encode_srgb(c.rgb), c.a);
 }
 @if(!FFXI_SKY_CANOPY_CHAIN)
 fn canopy_output(c: vec4<f32>, world_position: vec3<f32>) -> vec4<f32> {
@@ -309,7 +322,10 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let lit = (scene_irradiance(n, in.world_position, shadow_scale, in.clip_position.xy) + point_light) * in.color.rgb;
     // research/xim ParticleGeneratorParser.kt:431-434: ToD color.rgb is a setter folded
     // over the lit texel; color multiplier (.w) scales the emitted alpha.
+    @if(!FFXI_SKY_CANOPY_CHAIN)
     let texel_g = encode_srgb(texel.rgb);
+    @if(FFXI_SKY_CANOPY_CHAIN)
+    let texel_g = texel.rgb;
     // The canopy table replaces the generator chain when a key carries both.
     @if(FFXI_GENERATOR_STAGE_CHAIN && !FFXI_SKY_CANOPY_CHAIN)
     let stage0 = saturate(D3D_MODULATE_2X * saturate(lit) * texel_g);

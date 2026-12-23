@@ -153,8 +153,8 @@
    "status": "matched",
    "identity": "november",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "artifacts/implement-b978-w40/logging-escape-kuluu-ref.png; docs/logging-trade-observations-20261122.json",
-   "reason": "Kuluu main50 (implement-b978-w40, 2026-12-23, shared server) against the stored reference frames. Escape from the count leaves the offer empty, highlights the empty slot with the list unfocused and the item panel empty; confirming again reopens the list on Hatchet, as the reference."
+   "evidence": "Kuluu 46cbe41e4, 2026-12-22 implement-1462-w53: artifacts/implement-1462-w53/11-qty_kuluu.png, artifacts/implement-1462-w53/12-qty-escape_kuluu.png, artifacts/implement-1462-w53/13-reopen_kuluu.png; reference docs/logging-trade-observations-20261122.json",
+   "reason": "Escape at the count box leaves the slot empty and focused; Enter reopens the picker on Hatchet."
   },
   {
    "family": "trade",

@@ -2048,6 +2048,39 @@ fn zone_line_string_code_prints_the_packet_string_and_keeps_the_comma() {
     assert_eq!(line(""), "Hi there! I'm , your friendly");
 }
 
+/// Ballista 7384 and Brenner 7602 as the synthetic injections send them: a team number past the
+/// last alternative and an unfilled string slot both print nothing
+/// (docs/ak76-conflict-text-paired-observations-20261202.json S7c, S8c).
+#[test]
+fn zone_name_placeholders_out_of_range_or_unfilled_print_nothing() {
+    let line = |raw: &str, nums: [i32; 4]| {
+        let msg = tnw(7384 | decode::MESNUM_HIDE_NAME_FLAG, nums, "");
+        zone_message_chat_line(
+            &msg,
+            &msg.nums,
+            Some(raw.to_string()),
+            ChatChannel::System,
+            &crate::event_dialog::DialogPlayer::named("Zeid"),
+            &crate::event_dialog::ItemWording::default(),
+        )
+        .text
+    };
+    assert_eq!(
+        line(
+            "The {Choice:0}[Wyverns/Griffons] have defeated the {Choice:1}[Wyverns/Griffons]!",
+            [75, 60, 0, 0]
+        ),
+        "The  have defeated the !"
+    );
+    assert_eq!(
+        line(
+            "Petras from {ChocoboName:0} and recovers {Num:1} HP!",
+            [2, 300, 0, 0]
+        ),
+        "Petras from  and recovers 300 HP!"
+    );
+}
+
 #[test]
 fn talknumwork_resolves_key_item_marker_from_zone_text() {
     // Key item 1 = Zeruhn Report (vendor/server/data/enums/key_item.yaml).
@@ -3229,23 +3262,20 @@ fn chat_and_tell_keep_ascii_at_the_byte_limit() {
 }
 
 #[test]
-fn chat_and_tell_never_split_a_multibyte_character() {
-    // 126 ASCII bytes leave one byte for a two-, three-, or four-byte character.
-    for ch in ["é", "あ", "😀"] {
-        let text = format!("{}{ch}tail", "a".repeat(126));
-        let chat = build_subpacket_chat(0, 0, &text);
-        let tell = build_subpacket_tell(0, "Vanari", &text);
-        for sent in [wire_text(&chat, 6), wire_text(&tell, 21)] {
-            assert_eq!(sent, "a".repeat(126).as_bytes(), "{ch}");
-            assert!(std::str::from_utf8(sent).is_ok());
-        }
+fn chat_and_tell_never_split_a_two_byte_character() {
+    // 126 ASCII bytes leave one byte for a two-byte accented letter.
+    let text = format!("{}étail", "a".repeat(126));
+    let chat = build_subpacket_chat(0, 0, &text);
+    let tell = build_subpacket_tell(0, "Vanari", &text);
+    for sent in [wire_text(&chat, 6), wire_text(&tell, 21)] {
+        assert_eq!(sent, "a".repeat(126).as_bytes());
     }
     // A character ending exactly on the limit is kept whole.
-    let text = format!("{}あb", "a".repeat(124));
+    let text = format!("{}éb", "a".repeat(125));
     let sent = build_subpacket_chat(0, 0, &text);
     assert_eq!(
         wire_text(&sent, 6),
-        format!("{}あ", "a".repeat(124)).as_bytes()
+        [b"a".repeat(125), vec![0x85, 0xC8]].concat()
     );
 }
 
@@ -3262,7 +3292,7 @@ fn chat_truncation_reports_sent_and_total_characters() {
     let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
     report_chat_truncation("short", &tx);
     assert!(rx.try_recv().is_err(), "no notice within the limit");
-    report_chat_truncation(&format!("{}あいう", "a".repeat(126)), &tx);
+    report_chat_truncation(&format!("{}ééé", "a".repeat(126)), &tx);
     match rx.try_recv() {
         Ok(AgentEvent::Error { message }) => {
             assert!(message.contains("126 of 129"), "{message}")
@@ -5386,12 +5416,13 @@ fn check_lines_are_composed_from_the_installed_tables() {
         eprintln!("skipping: install has no basic-message table");
         return;
     };
+    const HARE: u32 = 0x0106_4002;
     let names: HashMap<u32, String> =
-        [(1u32, "Me".to_string()), (2, "Forest Hare".to_string())].into();
+        [(1u32, "Me".to_string()), (HARE, "Forest Hare".to_string())].into();
     let kinds = HashMap::new();
     let decode = |message: u16, data1: u32, data2: u32| -> Vec<String> {
         super::decode_battle_message(
-            &check_message(message, data1, data2, 1, 2),
+            &check_message(message, data1, data2, 1, HARE),
             &names,
             &kinds,
             true,
@@ -5601,9 +5632,9 @@ fn std_message_reads_its_text_parameters() {
     let mut data = std_message_body(0, 232);
     data.truncate(9);
     data.extend_from_slice(b"Para0 4148 Para1 2\0\0");
-    assert_eq!(std_message_params(&data), [4148, 2]);
-    assert_eq!(std_message_params(&std_message_body(0, 232)), [0, 0]);
-    assert_eq!(std_message_params(&[0u8; 4]), [0, 0]);
+    assert_eq!(std_message_params(&data), [4148, 2, 0, 0]);
+    assert_eq!(std_message_params(&std_message_body(0, 232)), [0; 4]);
+    assert_eq!(std_message_params(&[0u8; 4]), [0; 4]);
 }
 
 /// The s2c 0x009 body the pinned reference received for a bare `/random`
@@ -5636,7 +5667,7 @@ fn std_message_reads_its_string_parameters() {
     let data = hex_bytes(DICE_REPLY_BODY);
     assert_eq!(std_message_number(&data), Some(88));
     let params = std_message_text_params(&data);
-    assert_eq!(params.numbers, [0, 0]);
+    assert_eq!(params.numbers, [0; 4]);
     assert_eq!(params.strings[2].as_deref(), Some("Surveyref"));
     assert_eq!(params.strings[3].as_deref(), Some("364"));
     assert!(params.strings[0].is_none());
@@ -5706,7 +5737,7 @@ fn installed_dice_reply_composes_the_roll_line() {
         message_id: 88,
     };
     let lines = sysmes
-        .system_message_with_strings(&message, "Shadenative", &params.strings)
+        .system_message_with_strings(&message, "Shadenative", &params.strings, [0; 2])
         .expect("installed entry 88");
     let text: Vec<_> = lines.iter().map(|l| l.text.as_str()).collect();
     assert_eq!(text, ["Dice roll! Surveyref rolls 364!"]);
@@ -5716,6 +5747,30 @@ fn installed_dice_reply_composes_the_roll_line() {
             log_mode: Some(121)
         }
     );
+}
+
+/// The `!where` reply carries x, y, z and heading as unsigned words.
+#[test]
+fn installed_compass_line_prints_signed_coordinates() {
+    let Some(dir) = std::env::var_os("FFXI_DAT_PATH") else {
+        return;
+    };
+    let root = std::sync::Arc::new(ffxi_dat::DatRoot::open(dir).expect("install"));
+    let mut sysmes = treasure::SysMesResolver::new(Some(root));
+    let mut data = vec![0u8; 9];
+    data.extend_from_slice(b"Para0 4294967236 Para1 0 Para2 12 Para3 64\0");
+    let params = std_message_text_params(&data);
+    assert_eq!(params.numbers, [0xFFFF_FFC4, 0, 12, 64]);
+    let [para, para2, para3, para4] = params.numbers;
+    let message = decode::SystemMessage {
+        para,
+        para2,
+        message_id: 239,
+    };
+    let lines = sysmes
+        .system_message_with_strings(&message, "Shadenative", &params.strings, [para3, para4])
+        .expect("installed entry 239");
+    assert_eq!(lines[0].text, "The compass reads: X:-60 Y:0 Z:12 (64).");
 }
 
 #[test]
@@ -5732,7 +5787,7 @@ fn non_examine_std_message_is_not_synthesized() {
 }
 
 #[test]
-fn miscdata_status_icons_drops_placeholder_slots() {
+fn miscdata_status_icons_keeps_every_slot_in_place() {
     let mut data = vec![0u8; 4 + 64 + 128];
     data[0..2].copy_from_slice(&0x0009u16.to_le_bytes());
 
@@ -5742,9 +5797,9 @@ fn miscdata_status_icons_drops_placeholder_slots() {
 
     data[8..10].copy_from_slice(&12u16.to_le_bytes());
 
-    let (icons, expiries) = decode_miscdata_status_icons(&data, 0, 0).expect("decoded");
-    assert_eq!(icons, vec![33, 12]);
-    assert_eq!(expiries.len(), icons.len());
+    let slots = decode_miscdata_status_icons(&data, 0, 0).expect("decoded");
+    assert_eq!(slots.len(), 32);
+    assert_eq!(slots[..4], [(33, 0), (0xFF, 0), (12, 0), (0, 0)]);
 }
 
 #[test]
@@ -6418,12 +6473,33 @@ fn option_packets_equal_the_reference_bytes() {
     assert_eq!(packet[16..20], 0x12_0000u32.to_le_bytes());
 }
 
+/// The login the reference trials ran under: every expansion registered and
+/// installed.
+fn full_login() -> crate::lobby_client::LoginMasks {
+    crate::lobby_client::LoginMasks {
+        server: crate::lobby_client::LobbyKey {
+            excode_server: 0x0FFF,
+            ..Default::default()
+        },
+        installed: 0x0FFF,
+    }
+}
+
+fn record(time: u32, byte: u8) -> crate::search_record::SearchRecord {
+    crate::search_record::SearchRecord { time, byte }
+}
+
 /// The search comment packets of the reference trial, sync and session time
 /// included (docs/social-status-observations.json).
 #[test]
 fn search_comment_packets_equal_the_reference_bytes() {
     let tail = "0000000013def56a57494e01ff0f0000ff0f000073000000";
-    let empty = codec::build_subpacket_search_comment(0x0100, &Default::default(), 0x6af5_de13);
+    let empty = codec::build_subpacket_search_comment(
+        0x0100,
+        &Default::default(),
+        full_login(),
+        record(0x6af5_de13, 1),
+    );
     assert_eq!(hex(&empty), format!("e04c0001{}{tail}", "00".repeat(124)));
 
     let lines = [
@@ -6431,11 +6507,37 @@ fn search_comment_packets_equal_the_reference_bytes() {
         String::new(),
         "ccc".to_owned(),
     ];
-    let packet = codec::build_subpacket_search_comment(0x0100, &lines, 0x6af5_de13);
+    let packet =
+        codec::build_subpacket_search_comment(0x0100, &lines, full_login(), record(0x6af5_de13, 1));
     let mut text = format!("{:<40}{:<40}{:<43}", lines[0], "", "ccc").into_bytes();
     text.push(0);
     assert_eq!(hex(&packet), format!("e04c0001{}{tail}", hex(&text)));
     assert_eq!(packet.len(), 152);
+}
+
+/// The account word at 140 is the lobby's 0x05 expansion word, and the word at
+/// 144 is the installed mask, not a constant.
+#[test]
+fn search_comment_carries_the_login_masks() {
+    for (registered, features) in [(0x0FF7, 0xFD), (0x0FFF, 0x01)] {
+        let login = crate::lobby_client::LoginMasks {
+            server: crate::lobby_client::LobbyKey {
+                excode_server: registered,
+                excode_server2: features,
+                key: 0,
+            },
+            installed: 0x0FFF,
+        };
+        let packet = codec::build_subpacket_search_comment(
+            1,
+            &Default::default(),
+            login,
+            record(0x6ad8_1341, 8),
+        );
+        assert_eq!(packet[139], 8, "the byte does not follow the features");
+        assert_eq!(packet[140..144], registered.to_le_bytes());
+        assert_eq!(packet[144..148], 0x0FFF_u32.to_le_bytes());
+    }
 }
 
 /// The menu-origin packets of the recorded reference trial, sync and session
@@ -6449,14 +6551,25 @@ fn menu_search_comment_packets_equal_the_reference_bytes() {
     };
     let after_escape = "e04c7e0120202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020207468726565202020202020202020202020202020202020202020202020202020202020202020202020202000000000004113d86a57494e08ff0f0000ff0f000011000000";
     let lines = [String::new(), String::new(), "three".to_owned()];
-    let packet = codec::build_subpacket_search_comment_for(0x017e, &lines, 0x6ad8_1341, origin)
-        .expect("observed origin");
+    let packet = codec::build_subpacket_search_comment_for(
+        0x017e,
+        &lines,
+        full_login(),
+        record(0x6ad8_1341, 8),
+        origin,
+    )
+    .expect("observed origin");
     assert_eq!(hex(&packet), after_escape);
 
     let cleanup = "e04cc20100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004113d86a57494e08ff0f0000ff0f000011000000";
-    let empty =
-        codec::build_subpacket_search_comment_for(0x01c2, &Default::default(), 0x6ad8_1341, origin)
-            .expect("observed origin");
+    let empty = codec::build_subpacket_search_comment_for(
+        0x01c2,
+        &Default::default(),
+        full_login(),
+        record(0x6ad8_1341, 8),
+        origin,
+    )
+    .expect("observed origin");
     assert_eq!(hex(&empty), cleanup);
 }
 
@@ -6472,7 +6585,8 @@ fn unobserved_menu_origins_have_no_search_comment_packet() {
                 codec::build_subpacket_search_comment_for(
                     1,
                     &Default::default(),
-                    0,
+                    full_login(),
+                    record(0, 1),
                     Origin::Menu { genre, subtype },
                 )
                 .is_none(),
@@ -7490,6 +7604,7 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
                 cert_sha256: None,
                 iteration: 1,
                 world_name: "",
+                login: Default::default(),
                 spawn_fallback: None,
                 event_tx: &events,
                 spell_table: None,
@@ -7636,6 +7751,7 @@ pub(super) fn login_race_recovers_through_the_resend() {
                         cert_sha256: None,
                         iteration: 1,
                         world_name: "",
+                        login: Default::default(),
                         spawn_fallback: None,
                         event_tx: &events,
                         spell_table: None,
@@ -7794,6 +7910,7 @@ async fn enterzone_in_gameok_reply() {
                 cert_sha256: None,
                 iteration: 1,
                 world_name: "",
+                login: Default::default(),
                 spawn_fallback: None,
                 event_tx: &events,
                 spell_table: None,
@@ -7951,6 +8068,7 @@ async fn slow_zone_load(delay: std::time::Duration) {
                 cert_sha256: None,
                 iteration: 1,
                 world_name: "",
+                login: Default::default(),
                 spawn_fallback: None,
                 event_tx: &events,
                 spell_table: None,
@@ -8320,14 +8438,37 @@ fn system_chat_kinds_log_under_the_system_message_header() {
     );
 }
 
+/// The client writes its own outgoing Tell to the log itself, so a Tell in a
+/// packet is always one from another player.
+#[test]
+fn only_a_received_tell_publishes_its_cue() {
+    use ffxi_proto::map::chat_kind as k;
+    let cues = |kind: u8| {
+        let mut body = vec![0u8; 19];
+        body[0] = kind;
+        body[4..9].copy_from_slice(b"Other");
+        body.extend_from_slice(b"hello\0");
+        sub_packet_events(ffxi_proto::map::s2c::CHAT, &body)
+            .into_iter()
+            .filter_map(|event| match event {
+                AgentEvent::TellReceived { from, text } => Some((from, text)),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(cues(k::TELL), [("Other".to_owned(), "hello".to_owned())]);
+    assert!(cues(k::SAY).is_empty());
+    assert!(cues(k::PARTY).is_empty());
+}
+
 #[test]
 fn chat_packet_resolves_autotranslate_from_the_install() {
     let Some(root) = ffxi_dat::archive::open_test_install() else {
         return;
     };
     let expected = match root.profile().name() {
-        "horizonxi-2023" => "{Onion Greataxe} {Zeruhn report}",
-        "retail-2026-09" => "{Mandau} {Zeruhn report}",
+        "horizonxi-2023" => "\u{E010}Onion Greataxe\u{E011} \u{E010}Zeruhn report\u{E011}",
+        "retail-2026-09" => "\u{E010}Mandau\u{E011} \u{E010}Zeruhn report\u{E011}",
         _ => return,
     };
     let names = ffxi_dat::autotranslate_names::InstalledNames::open_from_root(&root);
@@ -9102,6 +9243,7 @@ async fn key_item_late_table_scenario() {
                 cert_sha256: None,
                 iteration: 1,
                 world_name: "",
+                login: Default::default(),
                 spawn_fallback: None,
                 event_tx: &events,
                 spell_table: None,
@@ -9672,7 +9814,7 @@ fn genuine_effect_dispatch_is_complete_self_qualified_and_precedes_legacy_status
 }
 
 #[tokio::test]
-async fn genuine_complete_empty_effect_source_publishes_once_without_icon_inference() {
+async fn genuine_complete_empty_effect_source_publishes_once_and_empties_the_ribbon() {
     use crate::state::{SessionState, Stage};
     use ffxi_proto::map::s2c;
     let names = ffxi_dat::autotranslate_names::InstalledNames::default();
@@ -9681,7 +9823,11 @@ async fn genuine_complete_empty_effect_source_publishes_once_without_icon_infere
             char_id: Some(7),
             stage: Stage::InZone,
             received_self_status_effects: previous,
-            status_icons: vec![47, 229],
+            status_icons: if previous.is_none() {
+                vec![47, 229]
+            } else {
+                Vec::new()
+            },
             ..Default::default()
         };
         let (state_tx, state_rx) = tokio::sync::watch::channel(initial);
@@ -9714,7 +9860,7 @@ async fn genuine_complete_empty_effect_source_publishes_once_without_icon_infere
             state_rx.borrow().received_self_status_effects,
             Some([None; 32])
         );
-        assert_eq!(state_rx.borrow().status_icons, vec![47, 229]);
+        assert!(state_rx.borrow().status_icons.is_empty());
     }
 }
 
@@ -10797,6 +10943,7 @@ fn layout_place_requests_match_the_observed_bytes() {
         codec::build_subpacket_layout_place(
             sync,
             crate::furnishing::LayoutPlacement {
+                floor: 0,
                 container: 1,
                 slot,
                 item,
@@ -11169,6 +11316,14 @@ fn ability_display_name_prefers_the_install_name_with_its_apostrophe() {
     let built_in = ffxi_vocab::ability_names::lookup(16).expect("Mighty Strikes present");
     assert_eq!(super::ability_display_name(Some(&install), 16), built_in);
     assert_eq!(super::ability_display_name(None, 16), built_in);
+}
+
+/// Message 133 with ability id 1
+/// (docs/ak76-conflict-text-paired-observations-20261202.json S9b).
+#[test]
+fn an_ability_without_a_name_prints_empty_text() {
+    assert_eq!(ffxi_vocab::ability_names::lookup(1), None);
+    assert_eq!(super::ability_display_name(None, 1), "");
 }
 
 /// Spell finish category of a 0x028 action packet (cast completes).
@@ -11819,7 +11974,7 @@ fn battle_articles_follow_fresh_trust_receipts_and_despawn() {
     let mut kinds = std::collections::HashMap::new();
     sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
     assert!(battle_name_is_articleless(actor, "", &kinds));
-    assert!(!is_pc(actor, &kinds));
+    assert_ne!(entity_kind(actor, &kinds), Some(EntityKind::Pc));
     assert!(!battle_name_is_articleless(target, "", &kinds));
 
     body[6] = 0x01;
@@ -11833,6 +11988,38 @@ fn battle_articles_follow_fresh_trust_receipts_and_despawn() {
     body[6] = 0x04;
     sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
     assert!(!battle_name_is_articleless(actor, "", &kinds));
+}
+
+/// The General update's proper-name bit decides the article for a mob, and a player that has no
+/// update yet is named without one.
+#[test]
+fn battle_articles_follow_the_proper_name_bit_and_the_player_id_range() {
+    let mut body = [0_u8; 72];
+    let notorious = 0x0112_0042_u32;
+    body[..4].copy_from_slice(&notorious.to_le_bytes());
+    body[6] = 0x04;
+    body[32..36].copy_from_slice(&PosHead::PROPER_NAME.to_le_bytes());
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    let mut kinds = std::collections::HashMap::new();
+    sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
+    assert!(battle_name_is_articleless(notorious, "Wepwawet", &kinds));
+    assert_ne!(entity_kind(notorious, &kinds), Some(EntityKind::Pc));
+
+    body[6] = 0x01;
+    body[32..36].fill(0);
+    sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
+    assert!(battle_name_is_articleless(notorious, "Wepwawet", &kinds));
+
+    body[6] = 0x04;
+    sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
+    assert!(!battle_name_is_articleless(notorious, "Wepwawet", &kinds));
+
+    let uncached_player = 0x0000_1234;
+    assert!(battle_name_is_articleless(
+        uncached_player,
+        "Surveyref",
+        &kinds
+    ));
 }
 
 #[test]
@@ -11868,7 +12055,7 @@ fn battle_article_policy_keeps_trust_and_target_roles_distinct() {
         BattleNames {
             cas: "Unknown",
             tar: "Forest Hare",
-            cas_articleless: battle_name_is_articleless(30, "", &kinds),
+            cas_articleless: battle_name_is_articleless(0x0106_4040, "", &kinds),
             tar_articleless: battle_name_is_articleless(20, "", &kinds),
             cas_female: false,
             tar_female: false,
@@ -12815,6 +13002,79 @@ mod ballista_zone_text {
             "You scored 0 Petras."
         );
     }
+}
+
+#[test]
+fn installed_gardening_lines_carry_the_moogle_as_speaker() {
+    use crate::local_menu::MoogleLine;
+    let Some(dir) = std::env::var_os("FFXI_DAT_PATH") else {
+        return;
+    };
+    let root = std::sync::Arc::new(ffxi_dat::DatRoot::open(dir).expect("install"));
+    let mut sysmes = treasure::SysMesResolver::new(Some(root));
+    let mut text = |entry| {
+        sysmes
+            .moogle_line(MoogleLine::Entry(entry))
+            .expect("line")
+            .text
+    };
+    for (entry, want) in [
+        (61, "Choose a flowerpot, kupo."),
+        (64, "There are seeds in this pot, kupo."),
+        (66, "It's doing well, kupo.\u{266a}"),
+        (71, "Kupo! This plant is ready to be picked, kupo!"),
+        (74, "It's so dry and withered... I'm sorry, kupo..."),
+        (84, "Use this crystal, kupo?"),
+        (85, "Pick this, kupo?"),
+        (86, "Make it into a dried flower, kupo?"),
+        (139, "This plant has been dried, kupo."),
+    ] {
+        assert_eq!(text(entry), format!("Moogle : {want}"), "{entry}");
+    }
+}
+
+#[test]
+fn a_zone_line_draws_its_colour_five_run_highlighted() {
+    use crate::state::ChatSpanKind;
+    let msg = ZoneMessage {
+        message_index: 7339,
+        speaker: None,
+        actor: None,
+        nums: vec![3, 0, 0, 0],
+        chat_mode: 146,
+    };
+    let line = zone_message_chat_line(
+        &msg,
+        &msg.nums,
+        Some("{SetColor:5}Visitant Light Intensity{SetColor:1}\nPearlescent: {Num:0}".into()),
+        ChatChannel::GameMessage {
+            log_mode: Some(146),
+        },
+        &crate::event_dialog::DialogPlayer::named("Zeid"),
+        &crate::event_dialog::ItemWording::default(),
+    );
+    assert_eq!(line.text, "Visitant Light Intensity\nPearlescent: 3");
+    let spans: Vec<_> = line
+        .spans
+        .iter()
+        .map(|span| (span.text.as_str(), span.kind))
+        .collect();
+    assert_eq!(
+        spans,
+        [
+            ("Visitant Light Intensity", ChatSpanKind::Highlight),
+            ("\nPearlescent: 3", ChatSpanKind::Text)
+        ]
+    );
+}
+
+#[test]
+fn zone_text_stays_behind_chat_and_ahead_of_battle_and_system_messages() {
+    use ffxi_proto::map::s2c;
+    assert!(super::zone_lines_print_before(s2c::MESSAGE));
+    assert!(super::zone_lines_print_before(s2c::BATTLE_MESSAGE));
+    assert!(super::zone_lines_print_before(s2c::BATTLE_MESSAGE2));
+    assert!(!super::zone_lines_print_before(s2c::CHAT));
 }
 
 #[test]

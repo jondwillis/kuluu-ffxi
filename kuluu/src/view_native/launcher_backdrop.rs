@@ -35,6 +35,23 @@ struct BackdropFadeQuad;
 #[derive(Resource)]
 struct BackdropFadeMaterial(Handle<StandardMaterial>);
 
+/// Whether the backdrop scene shows through its fade quad.
+#[derive(bevy::ecs::system::SystemParam)]
+pub(crate) struct BackdropVisibility<'w> {
+    fade: Option<Res<'w, BackdropFadeMaterial>>,
+    materials: Res<'w, Assets<StandardMaterial>>,
+}
+
+impl BackdropVisibility<'_> {
+    /// False while the scene behind is loading, and with no backdrop.
+    pub(crate) fn visible(&self) -> bool {
+        self.fade
+            .as_deref()
+            .and_then(|fade| self.materials.get(&fade.0))
+            .is_some_and(|material| material.base_color.alpha() < 0.5)
+    }
+}
+
 /// Composite the launcher's SDR overlays above its HDR scene, retaining the scene color.
 pub(super) fn overlay_camera(order: isize) -> Camera {
     Camera {

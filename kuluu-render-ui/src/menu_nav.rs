@@ -254,6 +254,9 @@ pub enum PartyIntent {
     AllianceForm,
     /// Dissolve the alliance. The request it sends was not observed.
     AllianceDissolve,
+    /// The Level Sync row. It opens the member window, or the removal question
+    /// while a member is the designee (the row then reads 'Lvl. Sync Off').
+    LevelSync,
     /// Ask for the party id and open the Member List window.
     MemberList,
     /// Raise or lower the seek-party flag (solo Seek Party row).
@@ -273,6 +276,57 @@ pub enum PartyIntent {
 pub enum PartyPickAction {
     ChangeLeader,
     RemoveMember,
+}
+
+/// The Level Sync window and its Yes/No question
+/// (docs/level-sync-party-20261222.md).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LevelSyncState {
+    /// The lit row of the member window.
+    pub cursor: usize,
+    /// The question on show. A removal opens it with no window behind.
+    pub question: Option<LevelSyncQuestion>,
+    /// Set by Yes; the party command owner sends and closes the menu.
+    pub submit: bool,
+    /// The zone this opened in. A zone change closes it.
+    pub zone_generation: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LevelSyncQuestion {
+    /// The designee the command names.
+    pub name: String,
+    /// Remove the sync instead of starting one.
+    pub remove: bool,
+    /// 0 is Yes and 1 is No. It opens on No.
+    pub choice: usize,
+}
+
+impl LevelSyncQuestion {
+    pub const NO: usize = 1;
+
+    pub fn new(name: String, remove: bool) -> Self {
+        Self {
+            name,
+            remove,
+            choice: Self::NO,
+        }
+    }
+
+    pub fn text(&self) -> String {
+        if self.remove {
+            format!("Remove your level synchronization with {}?", self.name)
+        } else {
+            format!("Synchronize your level with that of {}?", self.name)
+        }
+    }
+}
+
+impl LevelSyncState {
+    /// Whether the member window is drawn: always, except for a removal.
+    pub fn shows_window(&self) -> bool {
+        !self.question.as_ref().is_some_and(|q| q.remove)
+    }
 }
 
 /// The cursor on the own party's list while Chg. Leader or Rmv. Member waits

@@ -1,6 +1,7 @@
 //! Target selection: the baseline owner of Tab/Shift-Tab cycling, nearest keys,
 //! Enter-with-no-target selection, and sub-target confirm-step start.
 
+pub mod ground_target;
 pub mod input;
 pub mod model;
 pub mod nearest;

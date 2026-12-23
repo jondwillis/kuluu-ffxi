@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-22",
+  "bead": "kuluu-next-f6s0.37.5",
+  "reference": "xi-on-anything pinned build at 15 FPS, shared trial server, West Ronfaure (zone 100); c2s 0x01A read with scripts/reference_packet_tap.py",
+  "earlier": ["docs/groundtargetst-research-20261202.md", "docs/groundtargetst-pointer-paired-observations-20261202.json"],
+  "setup": "GEO99, /groundtargetst 100, self at -463,188",
+  "packet": "CastMagic 0x01A: three little-endian floats after the spell id (bytes 16..28): x, height, y. They are the point's offset from the targeted actor, all zero when the point was never moved.",
+  "cases": [
+    {"input": "Geo-Regen <st>, Enter", "offset": [0.0, 0.0, 0.0]},
+    {"input": "Geo-Regen <st>, plain Up, Enter", "offset": [0.0, 0.0, 0.0]},
+    {"input": "Geo-Regen <st>, Alt+Up, Enter", "offset": [4.0, -0.165, 0.0]},
+    {"input": "Geo-Regen <st>, Ctrl+Left, Enter", "offset": [0.0, -1.214, 4.0]},
+    {"input": "Geo-Regen <st>, Tab, Ctrl+Up, Enter", "offset": [4.0, -0.179, 0.0]},
+    {"input": "Geo-Regen <st>, Ctrl+Up four times, Enter", "offset": [16.0, -1.03, 0.0]},
+    {"input": "Geo-Poison <stnpc>, Ctrl+Left, Enter", "offset": [0.0, -0.76, 4.0], "note": "relative to the targeted monster"}
+  ],
+  "step": "One tap at 15 FPS moves increment x 4 ticks x 0.01 yalm, matching increment x frame ticks.",
+  "terrain": "The height follows the ground under the point; wire height is negative upward.",
+  "marker": "The sub-target arrow leaves the actor and stands on the point once it is moved; the ring is centred on the point.",
+  "kuluu_recheck": {
+    "date": "2026-12-22",
+    "actor": "implement-1462-w46",
+    "setup": "Kuluu only, shared trial server, same spot, 30 FPS cap, increment 100, camera east. Compared with the stored reference halves.",
+    "held_repeat": "Ctrl+Right held 0.5, 1 and 2 s: 12, 26, 52 yalm and 12, 22, 50 yalm (reference 10, 24, 52). Totals are higher on a loaded host, where frames are longer.",
+    "far_point": "124 yalm sent and accepted.",
+    "camera": "A 90 degree camera turn turns the Ctrl+Up move by 90 degrees.",
+    "monster_height": "Geo-Poison 4 yalm from the hare: -0.761 (reference -0.76). The earlier -1.07 was measured from the hare's server height, 0.32 above its floor; the offset now starts at the floor under the actor."
+  }
+}

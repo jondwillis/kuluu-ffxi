@@ -1,0 +1,136 @@
+{
+ "title": "Night sky stars, Selbina moon and Reisenjima moon tilt: paired checks",
+ "actor": "implement-1462-w81",
+ "date_utc": "2026-12-23",
+ "beads": [
+  "kuluu-next-fk50.167",
+  "kuluu-next-r9ef",
+  "kuluu-next-fk50.168"
+ ],
+ "identities": {
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, 1280x720",
+  "kuluu": "branch implement-1462-w81 (base 5d6a28194 plus the moon change), dev build, --timing",
+  "server": "private local slot 0 (--why time)",
+  "frames": "artifacts/implement-1462-w81/"
+ },
+ "riverne_b01_stars": {
+  "pose": "zone 29, !pos -612.8 1.75 693.19, camera at the upward pitch limit in both, focal 350 both, weather 1; p1 looks west at Vana 2:07, p3 looks south at Vana 2:30",
+  "method": "stars.py: pixels that are the 5x5 maximum and exceed the 7x7 median by the threshold, per 1e5 px, boxes (0,60,300,290) and (850,60,1250,310)",
+  "p1": {
+   "reference": {
+    "12": 75.7,
+    "16": 63.9,
+    "20": 56.8,
+    "30": 40.2
+   },
+   "kuluu": {
+    "12": 86.4,
+    "16": 70.4,
+    "20": 62.1,
+    "30": 52.1
+   }
+  },
+  "p3": {
+   "reference": {
+    "12": 39.6,
+    "16": 32.0,
+    "20": 27.8,
+    "30": 19.5
+   },
+   "kuluu": {
+    "12": 49.7,
+    "16": 41.4,
+    "20": 37.3,
+    "30": 28.4
+   }
+  },
+  "result": "The 0.3 deficit does not reproduce: Kuluu has 1.1 to 1.46 times the reference points. Still outside 0.9, now on the high side.",
+  "other_difference": "The large overhead swirl is green in the reference and purple in Kuluu."
+ },
+ "selbina_moon": {
+  "pose": "zone 248, !pos 46 1.04 -47.5, looking west, weather 0, focal 350 (656.25 px) both, reference pitch 0.2379 rad up from the moon readback, Kuluu pitch readback -0.2382",
+  "disc_centre_px": {
+   "vana_about_3:30": {
+    "reference": [
+     643.5,
+     97.0
+    ],
+    "kuluu": [
+     651.5,
+     95.5
+    ]
+   }
+  },
+  "elevation_deg": {
+   "reference_readback_3:28": 37.902,
+   "kuluu_sun_screen_hour_3.4732": 37.9
+  },
+  "result": "Elevation and screen height agree. At 03:00 (45 degrees) the disc is above the frame at this pitch in both. The older 35-40 px offset came from unequal focal."
+ },
+ "reisenjima_moon_tilt": {
+  "reference_readback": {
+   "vana": "16:49",
+   "zone": 291,
+   "moon_direction_ffxi": [
+    0.95304,
+    0.24501,
+    0.178
+   ],
+   "tilt_deg": 36,
+   "direction_error_deg": 0.0
+  },
+  "result": "The reference moon takes the zone tilt. Kuluu used the untilted moon; it now uses the reverse of the placed sun (tilt and fixed clock). Unit test sun_moon::tests::the_moon_is_opposite_the_sun_in_a_tilted_zone. No paired night frame in zone 291."
+ },
+ "reisenjima_sun_sky": {
+  "pose": "zone 291, !pos -250 -85 430, weather 1, focal 350 both, sun centred, Vana 17:12 (z2 frames)",
+  "medians": {
+   "rows_0_100": {
+    "reference": [
+     255,
+     255,
+     255
+    ],
+    "kuluu": [
+     255,
+     255,
+     255
+    ]
+   },
+   "rows_60_230": {
+    "reference": [
+     255,
+     251,
+     236
+    ],
+    "kuluu": [
+     255,
+     250,
+     236
+    ]
+   },
+   "rows_300_450": {
+    "reference": [
+     100,
+     114,
+     94
+    ],
+    "kuluu": [
+     107,
+     119,
+     102
+    ]
+   }
+  },
+  "clip_254_share": {
+   "rows_0_100": [
+    0.718,
+    0.705
+   ],
+   "rows_60_230": [
+    0.15,
+    0.14
+   ]
+  },
+  "result": "Sky rows agree at 17:12. This is not the w164 pose or hour (16.84), so no row is scored. The later frames at other camera settings did not hold a comparable framing."
+ }
+}

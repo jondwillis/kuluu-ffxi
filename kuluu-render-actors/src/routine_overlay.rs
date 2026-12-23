@@ -1,6 +1,6 @@
 //! The body overlay stages of routines: a texture drawn again over the actor's body.
 //!
-//! Stage 0x54 attaches a texture to the routine's actor for the stage's frames. Stage 0x46
+//! Stages 0x54 and 0x40 attach a texture to the routine's actor for the stage's frames. Stage 0x46
 //! moves the overlay colour, and stages 0x42 and 0x43 move the texture offset on U and V.
 //! The stage rules are on `ffxi_dat::scheduler::StageKind::OverlayTexture`. The level-up
 //! routine (`main` in ROM/13/35.DAT) uses all of them to draw its blue-white glow.

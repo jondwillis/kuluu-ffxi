@@ -1,0 +1,16 @@
+{
+ "name": "macro-book-options-w45",
+ "specs": [
+  "menu_stack.depth",
+  "menu_stack.top.row"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797970645,
+ "ref": {
+  "menu_stack.depth": 4,
+  "menu_stack.top.row": 0
+ },
+ "ref_missing": []
+}

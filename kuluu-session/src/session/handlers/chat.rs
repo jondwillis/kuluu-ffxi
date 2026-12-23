@@ -87,13 +87,18 @@ pub(super) fn handle(
                 // The reference printed messages 260 and 261 as the installed
                 // system-table entries of the same number.
                 let params = std_message_text_params(sub.data);
-                let [para, para2] = params.numbers;
+                let [para, para2, para3, para4] = params.numbers;
                 let message = decode::SystemMessage {
                     para,
                     para2,
                     message_id,
                 };
-                sysmes.system_message_with_strings(&message, self_char_name, &params.strings)
+                sysmes.system_message_with_strings(
+                    &message,
+                    self_char_name,
+                    &params.strings,
+                    [para3, para4],
+                )
             }) {
                 tracing::debug!(
                     target: "kuluu_session::battle_message",
@@ -158,6 +163,12 @@ pub(super) fn handle(
                             sender: line.sender.clone(),
                         });
                     }
+                }
+                if line.channel == ChatChannel::Tell {
+                    let _ = event_tx.send(AgentEvent::TellReceived {
+                        from: line.sender.clone(),
+                        text: ffxi_proto::autotranslate::readable(&line.text),
+                    });
                 }
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }

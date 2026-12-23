@@ -632,6 +632,15 @@ pub(crate) struct SelectedChar(pub Option<kuluu_session::lobby_client::CharSlot>
 #[derive(Resource, Default)]
 pub(crate) struct PendingConnect(pub Option<Selection>);
 
+/// The plain "Selecting" panel: only where no screen plugin covers the login
+/// wait, which a direct character launch skips.
+fn plain_connect_panel(
+    owned: Option<Res<lobby::OwnsConnectScreen>>,
+    direct: Option<Res<DirectModeAutostart>>,
+) -> bool {
+    owned.is_none() || direct.is_some()
+}
+
 fn populate_self_appearance(
     sel: Res<SelectedChar>,
     mut appearance: ResMut<kuluu_render::scene::SelfAppearance>,
@@ -1066,7 +1075,7 @@ pub(crate) fn register(
         (
             populate_self_appearance,
             async_work::spawn_connect_task,
-            async_work::spawn_connect_ui,
+            async_work::spawn_connect_ui.run_if(plain_connect_panel),
         ),
     )
     .add_systems(

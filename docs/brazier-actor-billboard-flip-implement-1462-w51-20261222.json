@@ -1,0 +1,80 @@
+{
+ "beads": [
+  "kuluu-next-fk50.155"
+ ],
+ "depends_on": "kuluu-next-dwfc.4.41",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0",
+  "kuluu_source": "static reading of main and origin/kuluu-main on 2026-12-22; no build and no client run",
+  "actor": "implement-1462-w51"
+ },
+ "cause": "Kuluu draws a screen billboard of an actor-attached generator without the DAT-to-Bevy Y and Z flip. The brazier flame quads are one-sided, so the flame hangs down into the bowl instead of rising above it.",
+ "confidence": "High for the source defect and for which actor is on screen. The luma gain after the fix is not measured.",
+ "observed": [
+  "Stored frames: the reference shows structured flame wisps above the logs. Kuluu shows only the soft symmetric glow.",
+  "ROI (1130,50)-(1280,230), 8 frames. Reference: p95 112.98, mean 41.01, fraction over 100 0.060. Kuluu: 71.45, 36.94, 0.031.",
+  "DAT: model 2310 (ROM5/8/81.DAT) has two torches at local (0.8, about -2.7, +1.9 and -1.9). Each has generators for sheets fir3, hi12 and fmk1.",
+  "DAT: the hi12 sheet quads span y -2.0 to -0.0625, with -Y up. The fir3 and fmk1 quads are symmetric about the origin.",
+  "DAT: flame generators ah02 and bh02 have life 70, period 15, scale 0.25 x 0.07 with rates -0.002 and +0.005 per frame, additive, and a screen billboard.",
+  "Server data: NPC 17109771 (vendor/server/data/zones/east_ronfaure_s/npcs.yaml) is model 2310 at (314.000, -29.512, -114.000), rotation 32."
+ ],
+ "inferred": [
+  "The near brazier and the fire behind the head are the two torches of NPC 17109771. Fitting against Arlayse R.K. puts them at view depths of about 3.1 and 5.8, where the frames show them.",
+  "This corrects the earlier Bead note. Zone generators hh20 and hi20 are the far pole torch at the left, at view depth about 14.4.",
+  "The earlier note that hi20 and hh20 have no 0x0D updater is wrong; both have it.",
+  "Emission count, stage tables, alpha track and scale updater read the same in both clients, so they do not explain the difference."
+ ],
+ "unobserved": [
+  "The frame after the fix.",
+  "The far pole torch, ROI (240,290)-(350,390): mean ratio 0.84, fraction over 100 0.106 against 0.182. This cause does not cover zone generators."
+ ],
+ "change": {
+  "owner": "kuluu-render-effects/src/particle_sim.rs: element_orient, ElementOrient::apply and sync_particle_meshes",
+  "rule": "For every screen billboard, apply the element rotation, then the DAT flip (1,-1,-1), then the camera rotation. For an actor-attached generator, apply the parent inverse after that.",
+  "defect": "screen_basis excludes actor_local, and the parent inverse in sync_particle_meshes also cancels the half turn that the actor root carries.",
+  "existing_fix": "kuluu-next-dwfc.4.41 records commit 39a20163a with this contract. On 2026-12-22 that commit is not in this host's repository and not on origin/kuluu-main. Do not write a second fix."
+ },
+ "unit_cases": [
+  {
+   "given": "actor-attached, identity camera, actor root a half turn about X, template vertex (0.5,-1,-2), scale 1",
+   "expect_world_offset": [
+    0.5,
+    1,
+    2
+   ]
+  },
+  {
+   "given": "the same with any actor yaw",
+   "expect_world_offset": [
+    0.5,
+    1,
+    2
+   ]
+  },
+  {
+   "given": "zone generator, identity camera, the same vertex",
+   "expect_world_offset": [
+    0.5,
+    1,
+    2
+   ]
+  },
+  {
+   "given": "hi12 top edge y -2.0 at y scale 0.42",
+   "expect_world_offset_y": 0.84
+  },
+  {
+   "note": "Test world_space_screen_billboard_folds_the_dat_basis_into_its_template asserts (0.5,-1,-2) for the actor case, before the parent transform. Change it to compare after the parent transform."
+  }
+ ],
+ "kuluu_check": {
+  "precondition": "A build that contains the dwfc.4.41 fix.",
+  "steps": "East Ronfaure [S] (81), local server with --why time, Vana time about 2:00. !pos 315.98 -30.49 -115.97 81, look rotation 128, pitch 0.15, camera distance 3. Capture 8 frames.",
+  "reference_frames": "artifacts/implement-1462-w51/brazier/p1_ref.png to p8_ref.png",
+  "kuluu_before": "artifacts/implement-1462-w51/brazier/p1_kuluu.png to p8_kuluu.png",
+  "pass": "In ROI (1130,50)-(1280,230), wisps rise above the bowl and p95 is within 0.9 of 112.98 (at least 101.7)."
+ },
+ "related": [
+  "docs/world-render-palettized-listed-sheets-night-implement-3471-w116-20261220.json"
+ ]
+}

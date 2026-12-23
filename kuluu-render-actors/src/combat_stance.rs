@@ -1006,7 +1006,12 @@ pub struct PredictSample {
 
     pub server_pos: Vec3,
 
+    /// The heading the actor is drawn toward. An orientation hold keeps it.
     pub target_heading: u8,
+
+    /// The last received heading, which an orientation hold does not keep. The turn check compares
+    /// this one, so an actor can start its turn routine during a held swing.
+    pub wire_heading: u8,
 
     /// Last 0x0E speed byte observed for this entity (research/XiPackets
     /// world/server/0x000E; retail decodes it as yalms/sec * 10).
@@ -1022,7 +1027,7 @@ pub struct PredictSample {
 
     pub rendered_heading_rad: f32,
 
-    /// Frames of 1/60 s during which this actor's wire heading must not be taken. A HoldRotation stage
+    /// Frames of 1/60 s during which this actor's drawn heading keeps its value. A HoldRotation stage
     /// sets it from its authored duration: retail's task holds one refcount on the actor's orientation
     /// and the per-entity update jumps past both the orientation copy and its angle wrap while that
     /// count is non-zero (`FFXiMain.dll retail-2026-09` RVA 0x8FC08). The position keeps updating, as it
@@ -1081,6 +1086,14 @@ pub struct PredictSample {
 }
 
 impl PredictSample {
+    /// Takes a received heading. During an orientation hold the drawn heading waits for the release.
+    fn take_wire_heading(&mut self, heading: u8) {
+        self.wire_heading = heading;
+        if self.orientation_hold_frames <= 0.0 {
+            self.target_heading = heading;
+        }
+    }
+
     pub(crate) fn has_authored_npc_timing(&self) -> bool {
         self.npc_arrival.is_some()
     }
@@ -1106,6 +1119,7 @@ impl PredictSample {
             rendered_pos: server_pos,
             server_pos,
             target_heading: heading,
+            wire_heading: heading,
             packet_speed: speed,
             packet_speed_base: speed_base,
             idle_frames: 0,
@@ -1279,9 +1293,7 @@ impl EntityPrediction {
         let sample = self.by_id.entry(id).or_insert_with(|| {
             PredictSample::seed(server_pos, heading, speed, speed_base, Mover::Server)
         });
-        if sample.orientation_hold_frames <= 0.0 {
-            sample.target_heading = heading;
-        }
+        sample.take_wire_heading(heading);
         sample.packet_speed = speed;
         sample.packet_speed_base = speed_base;
         let previous = sample.npc_arrival;
@@ -1298,7 +1310,7 @@ impl EntityPrediction {
                 loaded_ticks: None,
                 remaining_ticks: 0,
                 fractional_tick: 0.0,
-                stationary_heading: sample.target_heading,
+                stationary_heading: sample.wire_heading,
                 turn: None,
             })
         });
@@ -1363,9 +1375,7 @@ impl EntityPrediction {
                     e.server_pos = server_pos;
                     e.sample_dirty = true;
                 }
-                if e.orientation_hold_frames <= 0.0 {
-                    e.target_heading = heading;
-                }
+                e.take_wire_heading(heading);
                 e.mover = mover;
                 e.packet_speed = speed;
                 e.packet_speed_base = speed_base;
@@ -1539,7 +1549,7 @@ fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (
     // Received NPC counters use logical gameplay ticks, independent of the render frequency.
     // Other movers retain the measured-arrival policy, including its snap branches.
     if let Some(arrival) = s.npc_arrival.as_mut() {
-        let ticks = arrival.begin_frame(s.target_heading, dt);
+        let ticks = arrival.begin_frame(s.wire_heading, dt);
         s.rendered_pos = arrival.step(s.rendered_pos, s.server_pos, ticks);
     } else {
         let remaining = s.segment_duration - s.segment_elapsed;
@@ -1566,6 +1576,9 @@ fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (
         // its task timer in (`FFXiMain.dll retail-2026-09` RVA 0x62520: `remaining -= tick`).
         s.orientation_hold_frames =
             (s.orientation_hold_frames - dt * kuluu_render_core::frame_clock::ROUTINE_FPS).max(0.0);
+        if s.orientation_hold_frames <= 0.0 {
+            s.target_heading = s.wire_heading;
+        }
     }
 
     let target = heading_to_rad(s.target_heading);
@@ -1621,7 +1634,7 @@ pub fn predict_entities_system(
         };
         if cutscene.is_touched(world.id) {
             // The event owns the placement, so no countdown runs and each wire turn is at rest.
-            let heading = sample.target_heading;
+            let heading = sample.wire_heading;
             if let Some(arrival) = sample.npc_arrival.as_mut() {
                 arrival.note_heading_at_rest(heading);
             }
@@ -1685,11 +1698,10 @@ static GROUND_OFF_MESH_SEEN: OnceLock<Mutex<std::collections::HashSet<u32>>> = O
 ///
 /// Runs every frame on the RENDERED (x,z) so the model rides the slope during interpolation; no
 /// history, no distance test, no snap constant: the SnapBand bands own the jump decision already.
-/// Self is unchanged. The 0x45 Info movement byte from the loaded model gates it: Flying keeps
-/// server Y while alive (no ground to stand on); Walking/Large/Sliding/Unset ground. A dead
-/// entity grounds regardless of movement type (see the block in the body for why). A None answer
-/// (off-mesh, unloaded interior) keeps server Y and logs once per entity at debug. A running
-/// cutscene owns a touched entity's transform until CutsceneEnded releases it, so those are
+/// Self is unchanged. The model's 0x45 Info movement byte does not gate it: a Flying model hovers
+/// through its own motion clips (docs/flying-mob-floor-height-implement-1462-w51-20261222.json).
+/// A None answer (off-mesh, unloaded interior) keeps server Y and logs once per entity at debug.
+/// A running cutscene owns a touched entity's transform until CutsceneEnded releases it, so those are
 /// skipped; only entities routed through the prediction model ground here, since mount actors
 /// and Other kinds carry no sample (mounts are pinned to their rider by
 /// pin_mount_actors_system).
@@ -1702,7 +1714,6 @@ pub fn ground_remote_movers_system(
     q_children: Query<&Children>,
     mut q_render: Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
     q_self: Query<(Entity, &WorldEntity, &Transform), With<IsSelf>>,
-    q_dead: Query<(), With<crate::defeat_latch::DeadFromAction>>,
     mut trajectories: Option<ResMut<crate::npc_arrival_timing::NpcArrivalTrajectories>>,
     table: Option<Res<kuluu_render_core::entity_table::EntityTable>>,
     scene: Option<Res<SceneState>>,
@@ -1745,27 +1756,6 @@ pub fn ground_remote_movers_system(
         let Some(sample) = prediction.by_id.get(&world.id) else {
             continue;
         };
-        // 0x45 Info movement byte from the loaded model (Unset when the DAT carries no CIB, or no
-        // render actor exists yet): Flying keeps server Y while alive. Death overrides the
-        // exemption: LSB never writes Y on the KO transition (vendor/server entity_update.cpp sets
-        // Y only under UPDATE_POS; the death path raises UPDATE_HP with Hpp = GetHPP() == 0 and
-        // leaves loc.p untouched), so a dead flyer's last POS Y is wherever it was hovering and it
-        // would sit in the air forever. Movement type describes locomotion, not corpses; a corpse
-        // grounds like everything else. DeadFromAction is latched on the render child (cleared on
-        // raise), so a raised flyer lifts back to server Y on its own.
-        let mut flying = false;
-        let mut dead = false;
-        if let Ok(children) = q_children.get(entity) {
-            for child in children.iter() {
-                if let Ok(actor) = q_render.get(child) {
-                    flying |= actor.movement_type() == ffxi_dat::cib::MovementType::Flying;
-                }
-                dead |= q_dead.get(child).is_ok();
-            }
-        }
-        if flying && !dead {
-            continue;
-        }
         if let Some(trajectory) = trajectories
             .as_mut()
             .and_then(|cache| cache.by_id.get_mut(&world.id))
@@ -2594,10 +2584,7 @@ mod tests {
     }
 
     #[test]
-    fn flying_remote_mover_keeps_server_y() {
-        // The 0x45 Info movement byte (ffxi-dat/src/cib.rs MovementType) gates grounding:
-        // a Flying model has no ground to stand on, so it keeps the wire Y even inside the slab
-        // footprint.
+    fn living_flying_remote_mover_grounds() {
         let mut app = grounding_app(2.0);
         let mob = spawn_remote_mob(&mut app, 903);
         let skeleton = ffxi_dat::skel::Skeleton {
@@ -2628,8 +2615,8 @@ mod tests {
         tick_frames(&mut app, 5);
         let t = app.world().get::<Transform>(mob).unwrap();
         assert!(
-            (t.translation.y - 1.5).abs() < 1e-6,
-            "Flying keeps the wire Y: {}",
+            (t.translation.y - 2.0).abs() < 1e-6,
+            "a Flying model stands on the slab, not at the wire Y: {}",
             t.translation.y
         );
         assert!((t.translation.x - 0.5).abs() < 1e-4);
@@ -2637,8 +2624,6 @@ mod tests {
 
     #[test]
     fn dead_flying_remote_mover_grounds() {
-        // Death overrides the Flying exemption: LSB never writes Y on the KO transition, so a
-        // dead flyer's last POS Y is its hover height; the corpse grounds like everything else.
         let mut app = grounding_app(2.0);
         let mob = spawn_remote_mob(&mut app, 904);
         let skeleton = ffxi_dat::skel::Skeleton {
@@ -2674,57 +2659,6 @@ mod tests {
         assert!(
             (t.translation.y - 2.0).abs() < 1e-6,
             "a dead flyer grounds on the slab, not its hover Y: {}",
-            t.translation.y
-        );
-    }
-
-    #[test]
-    fn raised_flying_remote_mover_returns_to_server_y() {
-        let mut app = grounding_app(2.0);
-        let mob = spawn_remote_mob(&mut app, 905);
-        let skeleton = ffxi_dat::skel::Skeleton {
-            id: ffxi_dat::datid::DatId::from_name(b"skel"),
-            joints: Vec::new(),
-            references: Vec::new(),
-            bounding_boxes: Vec::new(),
-            look_at_limits: Vec::new(),
-        };
-        let child = app
-            .world_mut()
-            .spawn(
-                crate::ffxi_actor_render::render_actor_with_movement_for_test(
-                    skeleton,
-                    Vec::new(),
-                    ffxi_dat::cib::MovementType::Flying,
-                ),
-            )
-            .id();
-        app.world_mut().entity_mut(mob).add_child(child);
-        app.world_mut()
-            .entity_mut(child)
-            .insert(crate::defeat_latch::DeadFromAction::default());
-        app.world_mut().resource_mut::<EntityPrediction>().observe(
-            905,
-            Vec3::new(0.5, 1.5, 0.0),
-            0,
-            40,
-            40,
-        );
-        tick_frames(&mut app, 60);
-        let t = app.world().get::<Transform>(mob).unwrap();
-        assert!(
-            (t.translation.y - 2.0).abs() < 1e-6,
-            "dead flyer stays grounded: {}",
-            t.translation.y
-        );
-        app.world_mut()
-            .entity_mut(child)
-            .remove::<crate::defeat_latch::DeadFromAction>();
-        tick_frames(&mut app, 1);
-        let t = app.world().get::<Transform>(mob).unwrap();
-        assert!(
-            (t.translation.y - 1.5).abs() < 1e-6,
-            "a raised flyer lifts back to server Y: {}",
             t.translation.y
         );
     }
@@ -3897,28 +3831,38 @@ mod tests {
         }
     }
 
-    /// A 0x2F HoldRotation stage leaves the wire heading un-taken for its duration. Retail buys that with
+    /// A 0x2F HoldRotation stage keeps the drawn heading for its duration. Retail buys that with
     /// an ownership refcount on the orientation and jumps past the per-entity orientation copy while it is
     /// held (`FFXiMain.dll retail-2026-09` RVA 0x8FC08); this layer carries the hold as a countdown in the
-    /// same frames that task's timer counts in (RVA 0x62520). The position keeps arriving - only facing
-    /// waits.
+    /// same frames that task's timer counts in (RVA 0x62520). The position and the
+    /// received heading keep arriving - only the drawn facing waits.
     #[test]
-    fn an_orientation_hold_leaves_the_wire_heading_untaken() {
+    fn an_orientation_hold_keeps_only_the_drawn_heading() {
         let mut prediction = EntityPrediction::default();
         let id = 7u32;
         prediction.observe(id, Vec3::ZERO, 0, 0, 0);
 
-        // Two seconds of updates against a one-second hold: every heading byte in the window is refused.
+        // Two seconds of updates against a one-second hold.
         let held: &mut PredictSample = prediction.by_id.get_mut(&id).unwrap();
         held.orientation_hold_frames = 60.0;
         for step in 1..=2 {
             prediction.observe(id, Vec3::new(step as f32, 0.0, 0.0), 64, 20, 20);
             let sample = prediction.by_id.get_mut(&id).unwrap();
+            if step == 1 {
+                assert_eq!(sample.target_heading, 0, "held: the drawn heading stays");
+                assert_eq!(
+                    sample.wire_heading, 64,
+                    "held: the turn check still sees it"
+                );
+            }
             advance_prediction(sample, 0.5, true);
         }
         let frozen = &prediction.by_id[&id];
-        assert_eq!(frozen.target_heading, 0, "held: no wire heading taken");
         assert_eq!(frozen.orientation_hold_frames, 0.0, "the hold expired");
+        assert_eq!(
+            frozen.target_heading, 64,
+            "released: the last received heading"
+        );
 
         prediction.observe(id, Vec3::new(3.0, 0.0, 0.0), 128, 20, 20);
         assert_eq!(

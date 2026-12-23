@@ -96,5 +96,24 @@
     "packets": "c2s 0x0FD examine {id,slot,container}; 0x0FC sow {pot id, seed id, pot slot, seed slot, 01, 01}; 0x0FE empty {id, slot, container, 01, 0,0,0}. Decode s2c 0x020 extra byte 0 for pot state (0 empty, 1 sown) and byte 4 for the seed kind; 0x029 and 0x009 carry the sown examine and sow result text.",
     "client_lines": "Moogle lines are client-made from the menu transitions; only the sow result ('Your moogle plants...') and the sown Examine detail ('In this flower pot:' / ' Seeds sown: ...') come from the server messages.",
     "camera": "Named pot camera: eye at pot + 1.5 yalms along fixed direction (0.514, 0.857), eye height 0.4, look at the pot centre at height 0.4, cut on entry, restored on leaving the pot list."
+  },
+  "static_reading_20261222": {
+    "actor": "implement-1462-w58, kuluu-next-f6s0.24.4.1",
+    "source": "Static reading of the pinned FFXiMain.unpacked.dll of reference commit 4cb22de1 (game 30261102_0). Nothing was executed; no generated code is copied.",
+    "pot_extdata": "Byte 0 growth stage; bit 7 of byte 1 dried. The menu and the Examine line read no other byte.",
+    "pot_menu_by_stage": "Table 0x103865bc: stage 0 plnt1; 1 and 11 plnt6; 2,3,5,6,8,9 plnt2; 4,7 plnt3; 10 plnt4. A dried pot takes plnt6. Stage 12 or more opens no menu. plnt1 Examine/Plant Seeds/Exit; plnt2 Examine/Dry Flowers/Empty Pot/Exit; plnt3 Examine/Feed Crystal/Dry Flowers/Empty Pot/Exit; plnt4 Examine/Harvest/Dry Flowers/Empty Pot/Exit; plnt6 Examine/Empty Pot/Exit.",
+    "examine_line": "Function 0x10207e40, system-message table (file 7031) entries: dried 139; stage 0 62; stage 1 63 or 64; stages 2,3,5,6,8 65 or 66; stages 4,7 67 or 68; stage 9 69 or 70; stage 10 71 or 72; stage 11 73 or 74. rand() & 1 picks the entry of a pair.",
+    "other_lines": "Entries 61 pot list, 75 seed safe, 76 crystal safe, 77+86 Dry Flowers, 78+85 Harvest, 79+87 Empty Pot, 83 sow, 84 feed.",
+    "questions": "Menu label table (file 55653) entries 48 Sow, 49 Dry, 50 Feed, 51 Harvest, 52 Empty Pot.",
+    "help": "Menu help table (file 55651) entries 369 Examine, 370 Plant Seeds, 372 Dry Flowers, 373 Empty Pot, 375 Feed Crystal, 376 Harvest. Only 369 and 370 appear in frames.",
+    "crystal_list": "Item ids 0x1000 to 0x1007 can be picked (function 0x10208860).",
+    "requests": "Senders 0x100f0ee0 (0x0FC, sow and feed), 0x100f0f50 (0x0FD), 0x100f0fb0 (0x0FE: byte 8 is 0 for Harvest, 1 for Empty Pot), 0x100f1010 (0x0FF: item u16, slot, container, 8 bytes)."
+  },
+  "static_reading_plant_model_20261222": {
+      "source": "pinned FFXiMain 30261102_0, static reading; bytes come from the install at run time",
+      "table": "file 0x809A, chunk kind 0x5B: u32 seed kind count, u32 offset per kind, each u32 stage count and u32 static-model word per stage; 999 draws nothing (lookup VA 0x101D7490)",
+      "pot": "furn record flag bit 3 (VA 0x101D01E0)",
+      "selection": "seed kind = extdata byte 4 (from 1), stage = byte 0; stage 0 draws nothing; the dried flag does not select the model; file = static-model map of the word (VA 0x101CF030)",
+      "pose": "pot position raised 0.3 units, pot rotation"
   }
 }

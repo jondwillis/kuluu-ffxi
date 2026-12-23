@@ -1677,6 +1677,19 @@ impl DialogSession {
         std::mem::take(&mut self.scene_actions)
     }
 
+    /// The host's collision moved the player of a running event walk to
+    /// `position`. A position held for the next sample predates it, so it is dropped.
+    /// Returns the position the walk goes on from.
+    pub fn correct_player_walk(
+        &mut self,
+        position: ffxi_event::vm::scene::EventPosition,
+        blocked: bool,
+    ) -> Option<ffxi_event::vm::scene::EventPosition> {
+        let corrected = self.runner.as_mut()?.correct_player_walk(position, blocked);
+        self.walk_pacer.discard_held();
+        corrected
+    }
+
     pub fn acknowledge_position(&mut self, position: ffxi_event::vm::scene::EventPosition) {
         if let Some(runner) = &mut self.runner {
             runner.acknowledge_position(position);
@@ -2026,6 +2039,7 @@ impl DialogSession {
         let text = substitute_weather_names(text, nums, &self.item_wording);
         let text = substitute_event_names(text, nums, &self.item_wording);
         let text = substitute_mission_names(text, nums, &self.item_wording);
+        let text = substitute_area_names(text, nums, &self.item_wording);
         Some((text, dat.log_mode(index)))
     }
 
@@ -2398,6 +2412,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::LocalMode { mode } => CutsceneCue::LocalMode { mode },
         EventCue::PlayerControl { locked } => CutsceneCue::PlayerControl { locked },
         EventCue::PresentationKeep => CutsceneCue::PresentationKeep,
+        EventCue::SoundEffectLimit { raised } => CutsceneCue::SoundEffectLimit { raised },
         EventCue::HudHide { hide } => CutsceneCue::HudHide { hide },
         // A scene start that selects the event's own zone draws that zone's
         // map, which is the zone map without an override.
@@ -3376,6 +3391,7 @@ fn frame_to_dialog(
         maze_view,
         query_serial,
         string_slots,
+        name_slots,
         log_mode,
     } = frame;
     let substitute = |text: String| {
@@ -3385,6 +3401,7 @@ fn frame_to_dialog(
         );
         let text = substitute_entity_names(text, &params, items);
         let text = substitute_event_strings(text, &string_slots);
+        let text = substitute_name_slots(text, &params, &name_slots);
         let text = substitute_title_names(text, &params, items);
         let text = substitute_roe_objective_names(text, &params, items);
         let text = substitute_naming_words(text, &params, items);
@@ -3631,6 +3648,24 @@ fn substitute_event_strings(text: String, slots: &[String; 4]) -> String {
     })
 }
 
+/// Print the event name slots in the `{SlotName:N}` and `{SlotChoice:N}[a/b]`
+/// markers of dialog text. The value of parameter N is the slot number; a number
+/// outside the slots prints nothing
+/// (docs/event-text-name-slot-codes-implement-1462-w47-20261222.json).
+pub fn substitute_name_slots(
+    text: String,
+    params: &[i32],
+    slots: &[ffxi_event::NameSlot; ffxi_event::NAME_SLOTS],
+) -> String {
+    let text = substitute_param_marker(text, ffxi_dat::dmsg::MARKER_SLOT_NAME, &|index| {
+        let slot = (index < ffxi_event::NAME_SLOT_PARAMS)
+            .then(|| ffxi_event::name_slot(index, params, slots))
+            .flatten();
+        Some(slot.map(ffxi_event::NameSlot::text).unwrap_or_default())
+    });
+    ffxi_event::resolve_slot_choice_brackets(&text, params, slots)
+}
+
 /// Resolve the parameterized number markers the dmsg decoder leaves in dialog
 /// text: `{Num:N}` → `params[N]` (the event's numeric parameters). An index
 /// the message does not carry reads 0, as the reference does (Archanne event
@@ -3832,6 +3867,16 @@ impl ItemWording {
     fn with_titles(table: ffxi_dat::MenuTextTable) -> Self {
         let wording = Self::default();
         let _ = wording.titles.set(table);
+        wording
+    }
+
+    /// A wording with the area names given, for tests without an install.
+    #[cfg(test)]
+    fn with_areas(names: Vec<String>) -> Self {
+        let wording = Self::default();
+        let _ = wording
+            .areas
+            .set(crate::area_line::AreaNames::from_names(names));
         wording
     }
 
@@ -4236,9 +4281,13 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
     ffxi_dat::dmsg::strip_case_markers(&text)
 }
 
-/// Resolve `{AreaName:N}`: `params[N]` is a zone id and the text is its name
-/// in the install's area-name table. An unresolved marker is left as it is.
+/// Resolve `{AreaName:N}`, where `params[N]` is a zone id, and `{ZoneName:Z}`,
+/// where `Z` is the zone id. The text is the zone's name in the install's
+/// area-name table. An unresolved marker is left as it is.
 pub fn substitute_area_names(text: String, params: &[i32], wording: &ItemWording) -> String {
+    let text = substitute_param_marker(text, ffxi_dat::dmsg::MARKER_ZONE_NAME, &|zone| {
+        wording.area_name(u16::try_from(zone).ok()?)
+    });
     substitute_param_marker(text, ffxi_dat::dmsg::MARKER_AREA_NAME, &|index| {
         wording.area_name(u16::try_from(*params.get(index)?).ok()?)
     })
@@ -5279,6 +5328,8 @@ fn snapshot_actor_field(
         Vm::Word20c(word) => Snap::Word20c(word),
         Vm::Follow(leader) => Snap::Follow(wire_actor(leader)),
         Vm::Unfollow => Snap::Unfollow,
+        Vm::Rotation(axes) => Snap::Rotation(axes),
+        Vm::ResetRotation => Snap::ResetRotation,
     }
 }
 
@@ -5922,6 +5973,7 @@ pub(crate) mod tests {
                         maze_view: None,
                         query_serial: 0,
                         string_slots: Default::default(),
+                        name_slots: Default::default(),
                         log_mode: None,
                     },
                     ticks_left: Some(450),
@@ -8774,6 +8826,7 @@ pub(crate) mod tests {
             maze_view: None,
             query_serial: 0,
             string_slots: Default::default(),
+            name_slots: Default::default(),
             log_mode: Some(123),
         };
         let dialog = frame_to_dialog(
@@ -8813,6 +8866,7 @@ pub(crate) mod tests {
             maze_view: None,
             query_serial: 1,
             string_slots: Default::default(),
+            name_slots: Default::default(),
             log_mode: None,
         };
         let dialog = frame_to_dialog(
@@ -8859,6 +8913,7 @@ pub(crate) mod tests {
             maze_view: None,
             query_serial: 1,
             string_slots: Default::default(),
+            name_slots: Default::default(),
             log_mode: None,
         };
         let dialog = frame_to_dialog(
@@ -8906,6 +8961,7 @@ pub(crate) mod tests {
             maze_view: None,
             query_serial: 0,
             string_slots: Default::default(),
+            name_slots: Default::default(),
             log_mode: None,
         };
         let dialog = frame_to_dialog(
@@ -8947,6 +9003,7 @@ pub(crate) mod tests {
             maze_view: None,
             query_serial: 1,
             string_slots: Default::default(),
+            name_slots: Default::default(),
             log_mode: None,
         };
         let dialog = frame_to_dialog(
@@ -9008,6 +9065,7 @@ pub(crate) mod tests {
             maze_view: None,
             query_serial: 1,
             string_slots: Default::default(),
+            name_slots: Default::default(),
             log_mode: None,
         };
         let dialog = frame_to_dialog(
@@ -9059,6 +9117,7 @@ pub(crate) mod tests {
                 String::new(),
                 String::new(),
             ],
+            name_slots: Default::default(),
             log_mode: None,
         };
         let dialog = frame_to_dialog(
@@ -9254,6 +9313,7 @@ pub(crate) mod tests {
             maze_view: None,
             query_serial: 1,
             string_slots: Default::default(),
+            name_slots: Default::default(),
             log_mode: None,
         };
         let wording = chocobo_license_wording();
@@ -9325,6 +9385,7 @@ pub(crate) mod tests {
             maze_view: None,
             query_serial: 1,
             string_slots: Default::default(),
+            name_slots: Default::default(),
             log_mode: None,
         };
         let dialog = frame_to_dialog(
@@ -10245,6 +10306,29 @@ pub(crate) mod tests {
         );
     }
 
+    /// Nyzul Isle zone 77 entry 7504 reads one of the two numbers the packet
+    /// fills. It is the arrival line the reference printed, not the floor
+    /// record one entry before it.
+    #[test]
+    fn a_nyzul_arrival_prints_the_welcome_line() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Zeid".into());
+        let (line, _) = session
+            .zone_chat_text(77, 7504, &[1, 1])
+            .expect("welcome line");
+        assert!(
+            line.starts_with("Transfer complete. Welcome to Floor"),
+            "{line}"
+        );
+    }
+
     /// The Rabao greeting of the dice-game trial (artifacts/dice-games-568a):
     /// the reference greets a male character as "mister" where Kuluu printed
     /// "[mister/lady]". Zone 247 entry 10330 of the November build.
@@ -10467,6 +10551,21 @@ pub(crate) mod tests {
         assert!(two.ends_with("within 2 minutes."), "{two:?}");
     }
 
+    /// The delivery line of event 3581 names zone 100 itself; the parameters
+    /// do not select it (docs/escutcheon-proximity-observations-20261122.json).
+    #[test]
+    fn a_zone_marker_names_the_zone_without_a_parameter() {
+        let mut names = vec![String::new(); 101];
+        names[2] = "Carpenters' Landing".to_string();
+        names[100] = "West Ronfaure".to_string();
+        let wording = ItemWording::with_areas(names);
+        let text = "the watch tower in {ZoneName:100}. {AreaName:0}";
+        assert_eq!(
+            substitute_area_names(text.to_string(), &[2], &wording),
+            "the watch tower in West Ronfaure. Carpenters' Landing"
+        );
+    }
+
     #[test]
     fn an_unknown_title_id_leaves_its_marker() {
         let wording = ItemWording::with_titles(ffxi_dat::MenuTextTable::from_entries(vec![
@@ -10541,6 +10640,57 @@ pub(crate) mod tests {
             substitute_title_names("{Title:0}!".to_string(), &[0x8000_0001u32 as i32], &wording),
             "Fodderchief Flayer!"
         );
+    }
+
+    fn name_slots(named: &[(&str, i32)]) -> [ffxi_event::NameSlot; ffxi_event::NAME_SLOTS] {
+        let mut slots = [ffxi_event::NameSlot::default(); ffxi_event::NAME_SLOTS];
+        for (slot, &(name, number)) in slots.iter_mut().zip(named) {
+            slot.name[..name.len()].copy_from_slice(name.as_bytes());
+            slot.number = number;
+        }
+        slots
+    }
+
+    /// Zone 230 entries 11194 and 11196, for an unnamed chick of each sex.
+    #[test]
+    fn name_slot_markers_print_the_chocobo_name_and_sex() {
+        let line = |text: &str, params: &[i32], slots: &[(&str, i32)]| {
+            substitute_name_slots(text.to_string(), params, &name_slots(slots))
+        };
+        assert_eq!(
+            line(
+                "Let us analyze {SlotName:0}'s current condition...",
+                &[0],
+                &[("Chocobo", 0)]
+            ),
+            "Let us analyze Chocobo's current condition..."
+        );
+        for (number, sex) in [(0, "male"), (1, "female"), (2, ""), (0x100, "male")] {
+            assert_eq!(
+                line(
+                    "a {SlotChoice:0}[male/female]!",
+                    &[0],
+                    &[("Chocobo", number)]
+                ),
+                format!("a {sex}!")
+            );
+        }
+    }
+
+    /// The parameter's value is the slot, not the tag operand.
+    #[test]
+    fn a_name_slot_marker_reads_the_slot_its_parameter_numbers() {
+        let slots = name_slots(&[("Ace", 0), ("Rival", 1)]);
+        let line =
+            |text: &str, params: &[i32]| substitute_name_slots(text.to_string(), params, &slots);
+        assert_eq!(
+            line("winner is...{SlotName:0}!", &[1]),
+            "winner is...Rival!"
+        );
+        assert_eq!(line("{SlotName:2}{SlotChoice:2}[a/b]", &[1]), "Acea");
+        assert_eq!(line("{SlotName:0}{SlotChoice:0}[a/b].", &[8]), ".");
+        assert_eq!(line("{SlotName:0}{SlotChoice:0}[a/b].", &[-1]), ".");
+        assert_eq!(line("{SlotName:8}{SlotChoice:8}[a/b].", &[1]), "[a/b].");
     }
 
     #[test]

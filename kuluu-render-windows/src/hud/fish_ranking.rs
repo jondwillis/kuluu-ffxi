@@ -2,11 +2,15 @@
 //! opcode 0xB3 case 2.
 //!
 //! The window sits in the upper-left stack and draws one row per ranked entry
-//! as `rank name [score]`; a zero score omits the bracket. The snapshot's
-//! `fish_ranking` field is the single owner of the open window and its rows.
+//! in four columns: rank, fishing rank title, name and the bracketed score.
+//! A rank of 0 takes no row; a zero score omits the bracket and the score
+//! reads as signed. The
+//! snapshot's `fish_ranking` field is the single owner of the open window and
+//! its rows (docs/fish-ranking-row-layout-observations-implement-1462-w87-20261223.json).
 
 use crate::hud::chrome;
 use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::status_panel::craft_rank_name;
 use crate::hud::style::{self, pt, theme};
 use bevy::prelude::*;
 use bevy::text::LineHeight;
@@ -22,13 +26,48 @@ const ROW_TOP_PX: f32 = 8.0;
 const ROW_PITCH_PX: f32 = 16.0;
 const TEXT_PX: f32 = style::text_size::BODY.pt();
 const LINE_PX: f32 = 16.0;
+/// Column offsets from the row's left edge, from the reference frame.
+const TITLE_AT_PX: f32 = 32.0;
+const NAME_AT_PX: f32 = 127.0;
+/// Gap between the right edge of the score column and the window's.
+const SCORE_RIGHT_PX: f32 = 47.0;
 
 #[derive(Component)]
 pub struct FishRankingWindow;
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum FishRankingColumn {
+    Rank,
+    Title,
+    Name,
+    Score,
+}
+
+impl FishRankingColumn {
+    const ALL: [Self; 4] = [Self::Rank, Self::Title, Self::Name, Self::Score];
+
+    fn node(self, slot: usize) -> Node {
+        let top = pt(ROW_TOP_PX + slot as f32 * ROW_PITCH_PX);
+        let (left, right) = match self {
+            Self::Rank => (pt(ROW_LEFT_PX), Val::Auto),
+            Self::Title => (pt(ROW_LEFT_PX + TITLE_AT_PX), Val::Auto),
+            Self::Name => (pt(ROW_LEFT_PX + NAME_AT_PX), Val::Auto),
+            Self::Score => (Val::Auto, pt(SCORE_RIGHT_PX)),
+        };
+        Node {
+            position_type: PositionType::Absolute,
+            left,
+            right,
+            top,
+            ..default()
+        }
+    }
+}
+
 #[derive(Component)]
-pub struct FishRankingRow {
+pub struct FishRankingCell {
     pub slot: usize,
+    pub column: FishRankingColumn,
 }
 
 /// Spawns the hidden ranking list window. The host despawns `InGameEntity`
@@ -51,22 +90,19 @@ pub fn spawn_fish_ranking_window(mut commands: Commands) {
         ))
         .with_children(|window| {
             for slot in 0..ROWS {
-                window.spawn((
-                    FishRankingRow { slot },
-                    Text::new(String::new()),
-                    style::text_font(TEXT_PX),
-                    LineHeight::Px(LINE_PX),
-                    TextColor(theme::TEXT),
-                    TextLayout::no_wrap(),
-                    Node {
-                        position_type: PositionType::Absolute,
-                        left: pt(ROW_LEFT_PX),
-                        top: pt(ROW_TOP_PX + slot as f32 * ROW_PITCH_PX),
-                        ..default()
-                    },
-                    Visibility::Hidden,
-                    ZIndex(1),
-                ));
+                for column in FishRankingColumn::ALL {
+                    window.spawn((
+                        FishRankingCell { slot, column },
+                        Text::new(String::new()),
+                        style::text_font(TEXT_PX),
+                        LineHeight::Px(LINE_PX),
+                        TextColor(theme::TEXT),
+                        TextLayout::no_wrap(),
+                        column.node(slot),
+                        Visibility::Hidden,
+                        ZIndex(1),
+                    ));
+                }
             }
         });
 }
@@ -77,7 +113,7 @@ pub fn update_fish_ranking_window(
     state: Res<SceneState>,
     hud_hidden: Option<Res<HudHidden>>,
     mut windows: Query<&mut Node, With<FishRankingWindow>>,
-    mut rows: Query<(&FishRankingRow, &mut Text, &mut Visibility)>,
+    mut cells: Query<(&FishRankingCell, &mut Text, &mut Visibility)>,
 ) {
     let view = state
         .snapshot
@@ -94,8 +130,8 @@ pub fn update_fish_ranking_window(
             window.display = display;
         }
     }
-    for (row, mut text, mut visibility) in &mut rows {
-        let line = view.and_then(|view| row_text(view, row.slot));
+    for (cell, mut text, mut visibility) in &mut cells {
+        let line = view.and_then(|view| cell_text(view, cell.slot, cell.column));
         match line {
             Some(line) => {
                 if text.0 != line {
@@ -114,14 +150,14 @@ pub fn update_fish_ranking_window(
     }
 }
 
-fn row_text(view: &FishRankingView, slot: usize) -> Option<String> {
-    let row = view.rows.get(slot)?;
-    let name = row.name.trim();
-    Some(if row.score == 0 {
-        format!("{} {}", row.rank, name)
-    } else {
-        format!("{} {} [{}]", row.rank, name, row.score)
-    })
+fn cell_text(view: &FishRankingView, slot: usize, column: FishRankingColumn) -> Option<String> {
+    let row = view.rows.iter().filter(|row| row.rank != 0).nth(slot)?;
+    match column {
+        FishRankingColumn::Rank => Some(row.rank.to_string()),
+        FishRankingColumn::Title => craft_rank_name(row.fish_rank).map(str::to_string),
+        FishRankingColumn::Name => Some(row.name.trim().to_string()),
+        FishRankingColumn::Score => (row.score != 0).then(|| format!("[{}]", row.score as i32)),
+    }
 }
 
 #[cfg(test)]
@@ -133,22 +169,37 @@ mod tests {
         FishRankingView { title: 4, rows }
     }
 
+    fn cells(view: &FishRankingView, slot: usize) -> [Option<String>; 4] {
+        FishRankingColumn::ALL.map(|column| cell_text(view, slot, column))
+    }
+
     #[test]
-    fn row_text_prints_rank_name_and_score_bracket() {
+    fn a_row_fills_rank_title_name_and_score_columns() {
+        let row = |rank, fish_rank, name: &str, score| FishRankingRow {
+            rank,
+            fish_rank,
+            name: name.into(),
+            score,
+        };
         let view = view(vec![
-            FishRankingRow {
-                rank: 1,
-                name: "Angler".into(),
-                score: 1200,
-            },
-            FishRankingRow {
-                rank: 2,
-                name: "Nibble".into(),
-                score: 0,
-            },
+            row(1, 0, "Angler", 1200),
+            row(0, 0, "Unranked", 5),
+            row(2, 1, "Nibble", 0),
+            row(11, 10, "Wrap", u32::MAX),
         ]);
-        assert_eq!(row_text(&view, 0).as_deref(), Some("1 Angler [1200]"));
-        assert_eq!(row_text(&view, 1).as_deref(), Some("2 Nibble"));
-        assert_eq!(row_text(&view, 2), None);
+        let text = |value: &str| Some(value.to_string());
+        assert_eq!(
+            cells(&view, 0),
+            [text("1"), text("Amateur"), text("Angler"), text("[1200]")]
+        );
+        assert_eq!(
+            cells(&view, 1),
+            [text("2"), text("Recruit"), text("Nibble"), None]
+        );
+        assert_eq!(
+            cells(&view, 2),
+            [text("11"), text("Expert"), text("Wrap"), text("[-1]")]
+        );
+        assert_eq!(cells(&view, 3), [None, None, None, None]);
     }
 }

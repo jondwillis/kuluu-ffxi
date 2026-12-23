@@ -7,6 +7,8 @@ use bevy::asset::RenderAssetUsages;
 use bevy::image::ImageSampler;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+#[cfg(not(feature = "enhanced-buff-timers"))]
+use ffxi_dat::map_image::status_timer_hidden_at;
 use ffxi_dat::map_image::{status_description_at, status_icon_at, STATUS_ICON_FILE_ID};
 use ffxi_dat::DatRoot;
 
@@ -29,6 +31,14 @@ impl StatusIconCache {
     /// The effect's help text once the ribbon has loaded the status DAT.
     pub fn description(&self, status_id: u16) -> Option<String> {
         status_description_at(self.dat.as_ref()?, status_id)
+    }
+
+    /// Whether the effect's record hides its countdown and its expiry pulse.
+    #[cfg(not(feature = "enhanced-buff-timers"))]
+    fn timer_hidden(&self, status_id: u16) -> bool {
+        self.dat
+            .as_ref()
+            .is_some_and(|dat| status_timer_hidden_at(dat, status_id))
     }
 
     pub(super) fn ensure(
@@ -329,6 +339,7 @@ pub mod baseline_timer {
     pub fn update_baseline_status_timers(
         state: Res<SceneState>,
         display: Res<StatusTimerDisplay>,
+        cache: Res<StatusIconCache>,
         time: Res<Time<Real>>,
         mut chips: Query<(
             &StatusChip,
@@ -344,12 +355,16 @@ pub mod baseline_timer {
         let elapsed = time.elapsed_secs();
         let expiries = &state.snapshot.status_icon_expiries;
         for (chip, children, mut chip_phase, mut image, node) in &mut chips {
-            let present = node.display != Display::None
-                && state.snapshot.status_icons.get(chip.slot).is_some();
+            let counts_down = node.display != Display::None
+                && state
+                    .snapshot
+                    .status_icons
+                    .get(chip.slot)
+                    .is_some_and(|&icon| !cache.timer_hidden(icon));
             let expiry = expiries
                 .get(chip.slot)
                 .copied()
-                .filter(|&expiry| present && expiry != 0);
+                .filter(|&expiry| counts_down && expiry != 0);
             let phase = expiry
                 .map(|expiry| expiry_phase(expiry, now))
                 .unwrap_or(ExpiryPhase::Steady);
@@ -471,6 +486,7 @@ pub mod baseline_timer {
             app.init_resource::<Assets<Image>>()
                 .init_resource::<SceneState>()
                 .init_resource::<StatusTimerDisplay>()
+                .init_resource::<StatusIconCache>()
                 .insert_resource(Time::<Real>::default());
             app.world_mut()
                 .run_system_once(spawn_status_ribbon)
@@ -701,10 +717,17 @@ pub fn update_status_ribbon(
                 if image_node.color.alpha() != 0.0 {
                     image_node.color = Color::NONE;
                 }
-                if bg.0 != theme::CELL_BG {
-                    bg.0 = theme::CELL_BG;
+                // The number stands in for icons only while the status DAT is not
+                // loaded. An id without a record draws nothing.
+                let (want_bg, label) = if cache.dat.is_some() {
+                    (Color::NONE, String::new())
+                } else {
+                    (theme::CELL_BG, icon_id.to_string())
+                };
+                if bg.0 != want_bg {
+                    bg.0 = want_bg;
                 }
-                set_fallback_text(children, &mut text_q, &format!("{icon_id}"));
+                set_fallback_text(children, &mut text_q, &label);
             }
         }
     }
@@ -1192,6 +1215,7 @@ pub mod tooltip {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::ecs::system::RunSystemOnce;
 
     #[test]
     fn slot_allocation_matches_icon_index() {
@@ -1213,8 +1237,6 @@ mod tests {
     #[cfg(not(feature = "enhanced-buff-timers"))]
     #[test]
     fn default_build_packs_the_ribbon_tight_under_overlaid_countdowns() {
-        use bevy::ecs::system::RunSystemOnce;
-
         let mut app = App::new();
         app.init_resource::<Assets<Image>>();
         app.world_mut()
@@ -1270,8 +1292,6 @@ mod tests {
     /// shows one chip while it is present and hides it once the server drops it.
     #[test]
     fn mounted_effect_shows_one_chip_until_it_leaves_the_status_list() {
-        use bevy::ecs::system::RunSystemOnce;
-
         let mut app = App::new();
         app.init_resource::<Assets<Image>>()
             .init_resource::<StatusIconDatRoot>()
@@ -1304,6 +1324,37 @@ mod tests {
             .run_system_once(update_status_ribbon)
             .unwrap();
         assert_eq!(shown(app.world_mut()), 0);
+    }
+
+    #[test]
+    fn an_id_without_a_record_draws_no_number() {
+        for (dat, label) in [(None, "700"), (Some(Arc::new(Vec::new())), "")] {
+            let mut app = App::new();
+            app.init_resource::<Assets<Image>>()
+                .init_resource::<SceneState>()
+                .init_resource::<StatusIconDatRoot>()
+                .insert_resource(StatusIconCache { dat, ..default() });
+            app.world_mut()
+                .run_system_once(spawn_status_ribbon)
+                .unwrap();
+            {
+                let mut state = app.world_mut().resource_mut::<SceneState>();
+                state.snapshot.status_icons = vec![700];
+                state.dirty = true;
+            }
+            app.world_mut()
+                .run_system_once(update_status_ribbon)
+                .unwrap();
+            let world = app.world_mut();
+            let mut texts = world.query_filtered::<&Text, With<StatusChipFallback>>();
+            let shown: Vec<&str> = texts
+                .iter(world)
+                .map(|text| text.0.as_str())
+                .filter(|text| !text.is_empty())
+                .collect();
+            let expected: Vec<&str> = [label].into_iter().filter(|l| !l.is_empty()).collect();
+            assert_eq!(shown, expected);
+        }
     }
 
     #[test]

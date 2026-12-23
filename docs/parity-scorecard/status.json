@@ -245,7 +245,7 @@
    "bead": "kuluu-next-f6s0.77",
    "evidence": "docs/status-lv-line-colour-impl-lv-w36-20261205.json; artifacts/impl-lv-w36/ (not tracked); synthetic provider (not LSB-produced behaviour); reference 4cb22de1 baseline; Kuluu origin/kuluu-main 209547b8 sha256 99c6032a0a2d3bddaacae5dfc7b68e2358a9803d0e7aa6967e139e4e5a40d744",
    "identity": "november",
-   "reason": "Re-trial 2026-12-05 at WAR 99/WHM 49 and WAR 50/WHM 25: main job line and Level N line blue on both (Kuluu 61,153,203; reference 58,160,214); sub job line white on both. Re-check 2026-12-19 (implement-e595-w1, commit 828df099d, kuluu-next-ucg3.9) at SCH 99/WHM 49 and WAR 22/WHM 11 against artifacts/survey-u82/status-level{99,22-recheck}.png: main job line and Level N blue, support line white on both; no regression."
+   "reason": "Holds while s2c 0x063 type 2 bit 0x4000 is set (XP capped or merit mode): covered at 99, 50, 22 and 21. Without the bit the lines are white; that case has its own row (kuluu-next-f6s0.106). Re-trial 2026-12-05 at WAR 99/WHM 49 and WAR 50/WHM 25: main job line and Level N line blue on both (Kuluu 61,153,203; reference 58,160,214); sub job line white on both. Re-check 2026-12-19 (implement-e595-w1, commit 828df099d, kuluu-next-ucg3.9) at SCH 99/WHM 49 and WAR 22/WHM 11 against artifacts/survey-u82/status-level{99,22-recheck}.png: main job line and Level N blue, support line white on both; no regression."
   },
   {
    "family": "status",

@@ -124,6 +124,7 @@ mod tests {
                 is_party_leader: false,
                 is_alliance_leader: false,
                 party_no: 3,
+                is_level_sync: false,
                 in_mog_house: false,
             }],
             ..Default::default()

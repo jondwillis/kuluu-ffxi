@@ -104,11 +104,10 @@
   {
    "family": "items",
    "scenario": "Use an equipped dispenser item: finish motion and return to idle",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.38.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14",
-   "reason_class": "needs-fix",
-   "reason": "After the ready pose the reference stands and raises the arm (finish motion) before idle; Kuluu holds the ready pose about 2.2 s and snaps to idle.",
+   "evidence": "artifacts/implement-1462-w55/dispenser/ref-vs-kuluu.png, kuluu-motion.json (clips mi00, mi10, mi20, mi30, idl0); reference artifacts/parity-survey-20261111/ref-sh75 hs-s-05..17; Kuluu bae5dd50b --timing, shared xi-trial, Surveysevn, implement-1462-w55 2026-12-22",
+   "reason": "Kuluu bends into the ready pose, stands, raises the right arm (glint above the hand, as in the reference) and returns to idle; the 2.2 s hold and snap is gone. Reference frames carry no timestamps, so the raise duration is not compared exactly (Kuluu about 1.6 s visible).",
    "identity": "november"
   },
   {
@@ -409,9 +408,9 @@
    "scenario": "Mog Satchel, Sack and Case windows outdoors: Enter moves an item between the bag and Inventory",
    "status": "matched",
    "bead": "kuluu-next-zdd.86",
-   "evidence": "artifacts/implement-b978-w40/recheck34/sat23.png; artifacts/implement-b978-w40/recheck34/bags.png; earlier: docs/solo-items-commands-paired-observations-20261128.json case l-s-satchel",
+   "evidence": "artifacts/implement-1462-w55/bags/; reference docs/solo-items-commands-paired-observations-20261128.json case l-s-satchel and artifacts/survey-8409-l/ref/s03-moved.png; Kuluu bae5dd50b --timing, shared xi-trial, Surveysevn, implement-1462-w55 2026-12-22",
    "identity": "november",
-   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: Kuluu 9783a022d (main35) against the recorded reference observation. Enter moves an item into each of Satchel, Sack and Case and back."
+   "reason": "Enter on an Inventory item moves it into the satchel, sack and case, and Enter on the bag item moves it back (DB container 5, 6, 7 confirmed). A stack opens the quantity picker first."
   },
   {
    "family": "items",
@@ -618,11 +617,10 @@
   {
    "family": "items",
    "scenario": "Signal Pearl and Tactics Pearl item detail: charges, remaining time, reuse and equip delay line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.51.1",
-   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
-   "reason_class": "needs-fix",
-   "reason": "Cases F1/F2. Reference \"<1/1 0:10/[6:00:00, 0:10]>\", \"<50/50 0:10/[3:00, 0:10]>\", equipped \"<50/50 0:00/[3:00, 0:10]>\". Kuluu \"<1/1 0:00:00/[6:00:00]>\", \"<50/50 0:00:00/[0:03:00]>\": no equip delay, always h:mm:ss.",
+   "evidence": "artifacts/implement-1462-w55/pearls/; reference artifacts/survey-485f/w49/ref/F2-pearl-signal-detail.png, F2-pearl-a-detail.png and docs/message-codes-item-help-paired-observations-20261202.json F1, F2; Kuluu bae5dd50b --timing, shared xi-trial, Surveysevn, implement-1462-w55 2026-12-22",
+   "reason": "Kuluu prints '<1/1 0:10/[6:00:00, 0:10]>', '<50/50 0:10/[3:00, 0:10]>' and equipped '<50/50 0:00/[3:00, 0:10]>', right-aligned cyan, as the reference.",
    "identity": "november"
   },
   {

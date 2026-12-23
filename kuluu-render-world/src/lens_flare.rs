@@ -298,10 +298,7 @@ pub fn lens_flare_system(
     let (body, direction) = if sky.sun_altitude > 0.0 {
         (CelestialBody::Sun, sky.sun_direction)
     } else if sky.moon_altitude > 0.0 {
-        (
-            CelestialBody::Moon,
-            kuluu_render_gfx::sun_moon::moon_direction(sky.hour),
-        )
+        (CelestialBody::Moon, sky.moon_direction())
     } else {
         return;
     };

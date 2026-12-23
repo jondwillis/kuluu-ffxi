@@ -2243,11 +2243,11 @@
   {
    "family": "slash-commands",
    "scenario": "/nin, /so and /ma with a spell the job cannot cast: command error",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.51",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-e-abbreviations",
+   "evidence": "artifacts/implement-1462-w54/a-job-refusal_kuluu.png, artifacts/implement-1462-w54/kuluu-chat-log.json; Kuluu debug build of commits f84e50f66..858f60155, shared xi-trial, Surveysixn, baseline 1280x720, implement-1462-w54 2026-12-22",
    "identity": "november",
-   "reason": "Reference: '...A command error occurred.' Kuluu: 'Surveynat cannot cast Utsusemi: Ichi.'",
+   "reason": "As WHM99/WAR49 with Utsusemi: Ichi learned, /nin, /ninjutsu, /ma of it and /so Cure print the command error; /ma Cure casts. Reference line from docs/solo-items-commands-paired-observations-20261128.json l-e-abbreviations.",
    "reason_class": "needs-fix"
   },
   {

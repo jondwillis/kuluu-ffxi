@@ -27,9 +27,7 @@ use super::{
 pub const STATE_OFF: u16 = 0;
 pub const STATE_ON: u16 = 1;
 pub const STATE_HOLD: u16 = 2;
-/// The Tell row's chime choice, stored with its state: OFF or Hold plus this
-/// bit. Older stores hold only OFF and Hold.
-pub const STATE_CHIME: u16 = 4;
+pub use kuluu_render_core::config_values::STATE_CHIME;
 /// The bits of a row value that name its OFF, ON or Hold state.
 pub const STATE_MASK: u16 = 3;
 
@@ -326,13 +324,14 @@ mod tests {
         let hold: Vec<_> = CHAT_FILTERS
             .rows
             .iter()
-            .filter(|row| row.initial == STATE_HOLD)
+            .filter(|row| row.initial & STATE_MASK == STATE_HOLD)
             .map(|row| row.label)
             .collect();
         assert_eq!(hold, ["Tell", "Party", "Linkshell"]);
         let sound: Vec<_> = CHAT_FILTERS.rows.iter().filter(|r| r.sound).collect();
         assert_eq!(sound.len(), 1);
         assert_eq!(sound[0].label, "Tell");
+        assert_eq!(sound[0].initial, STATE_HOLD | STATE_CHIME);
     }
 
     #[test]
@@ -505,7 +504,8 @@ mod tests {
     fn tell_cycles_text_each_press_and_the_chime_every_second() {
         let mut values = ConfigFieldValues::default();
         let key = CHAT_FILTERS.rows[1].key;
-        assert_eq!(values.get(key), STATE_HOLD);
+        assert_eq!(values.get(key), STATE_HOLD | STATE_CHIME);
+        values.set(key, STATE_HOLD);
         let mut seen = vec![STATE_HOLD];
         for _ in 0..4 {
             confirm(&mut values, 1);

@@ -1089,6 +1089,14 @@ impl ActiveSchedulers {
             .any(|r| r.instance == instance && r.item_motion)
     }
 
+    /// Whether the routine instance `instance` is a melee swing
+    /// ([`ActiveScheduler::holding_busy_by_stages`]).
+    pub fn runs_melee_swing(&self, instance: u64) -> bool {
+        self.routines
+            .iter()
+            .any(|r| r.instance == instance && r.busy == RoutineBusy::Stages)
+    }
+
     /// The clock speed of routine instance `instance` ([`ActiveScheduler::at_speed`]), or 1.0
     /// when no such routine runs.
     pub fn routine_speed(&self, instance: u64) -> f32 {

@@ -968,15 +968,6 @@
   },
   {
    "family": "chat",
-   "scenario": "Window 2 idle shrink on a character that never edited Config: about 5 s per row",
-   "status": "matched",
-   "bead": "kuluu-next-0v2r.3",
-   "evidence": "artifacts/implement-b978/window2/ref-fresh-character-default-shrink.png",
-   "identity": "november",
-   "reason": "Corrected 2026-12-23 (implement-b978, kuluu-next-p8cd): the earlier slow reference came from a character whose saved Resize Time was the maximum. The never-edited character Trialxr shrinks at the level-2 rate, about 5 s per row, and Kuluu now does the same."
-  },
-  {
-   "family": "chat",
    "scenario": "Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.13",
@@ -996,31 +987,20 @@
   {
    "family": "chat",
    "scenario": "Assist notice 317: zone-in lines 'You will be able to use the Assist Channel until <JST date>.' and 'You will no longer be able to chat in this channel in N minutes.'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.35.1",
-   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap2_assist_warnings; artifacts/implement-b978-w18/refalthold_ref.png and fixassist_kuluu.png",
-   "reason_class": "needs-fix",
-   "reason": "The first line now matches: with the same 0x02A parameters (expiry, now, 1, 0) both clients print the date line, also as a fresh Kuluu client's first zone message (kuluu-next-f6s0.67.62). The second line was not re-trialled: Kuluu printed '...0 [minute/hour]s.' twice (kuluu-next-1yjl.35.1).",
+   "evidence": "docs/system-message-rows-and-zone-line-retrial-implement-1462-w75-20261222.json; docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "reason": "Both clients print the date line first, then the 'no longer' line, once each, mode 121.",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Assist notice 318: expired eligibility line with the concierge area list",
-   "status": "different",
-   "bead": "kuluu-next-1yjl.35.1",
-   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap2_assist_warnings; reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, exe sha256 e098cdd3512ca14289aa1d33335bff6fb444738467c0955706414c3256cec65d verified, game 30261102_0, baseline profile; Kuluu target/debug/kuluu (not rebuilt), Minimum 15 FPS; chars Surveyref 9 / Surveynat 10, Bastok Mines, xi-trial (survey-5ef9-w55 2026-12-03)",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints one wrapped mode 121 line ending 'Northern San d'Oria, Bastok Mines, and Windurst Walls.' Kuluu draws the text twice and the area list as '÷, ÷, and ÷.' (names unresolved).",
-   "identity": "november"
-  },
-  {
-   "family": "chat",
-   "scenario": "Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, OFF after off, literal under team 5 (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
-   "bead": "kuluu-next-f6s0.27.2.13",
-   "evidence": "artifacts/implement-b978-w38/tokens/chat-lines.json; docs/trial-goldens/conflict-chat-tokens-f6s0-27-2-13.json (paired 2026-12-22, synthetic provider (not LSB-produced behaviour), local server, reference baseline profile, Kuluu build 72ef5535d)",
-   "identity": "november",
-   "reason": "Same recipe on both clients: OFF, ON, OFF, ON, literal under team 5. The earlier \"still ON after off-team3\" and \"OFF under team 5\" reading did not recur here or in the lock1 run; it matches an echo typed before the packet arrived."
+   "bead": "kuluu-next-1yjl.35.1",
+   "evidence": "docs/system-message-rows-and-zone-line-retrial-implement-1462-w75-20261222.json; docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "reason": "Text, area names and mode match; both clients log one entry holding the newline.",
+   "identity": "november"
   },
   {
    "family": "chat",
@@ -1045,16 +1025,6 @@
    "scenario": "Window 2 idle shrink at level 2 after an explicit slider edit: about 4-5 s per row on both clients",
    "status": "matched",
    "evidence": "docs/chat-party-paired-observations-survey-5ef9-w74-20261204.json#scenarios.level_2_after_edit (survey-5ef9-w74; frames artifacts/survey-5ef9-w74)"
-  },
-  {
-   "family": "chat",
-   "bead": "kuluu-next-buf2",
-   "identity": "november",
-   "scenario": "Window 2 idle shrink follows the saved Resize Time level; a saved maximum drops a non-Hold line, and each later row, after about 30 s",
-   "status": "matched",
-   "evidence": "docs/window2-max-resize-first-drop-implement-b978-w51-20261223.json; artifacts/implement-b978-w51/c9hy/",
-   "reason": "Paired 2026-12-23 (implement-b978-w51) at maximum Resize Time: the first drop of a non-Hold Say line came at 29.5-34.5 s in both clients, then about 30 s per row (captures 6 s apart). The older 47-53 s reference value did not repeat.",
-   "reason_class": "needs-fix"
   },
   {
    "family": "chat",
@@ -1382,32 +1352,35 @@
   {
    "family": "chat",
    "scenario": "Say line with a Latin accent from a reference player shows the accent",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws two replacement characters for bytes 85 C8.",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.95",
-   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "evidence": "docs/text-coding-paired-observations-20261222.json; Kuluu target/debug/kuluu sha256 4b84c29ece54f59c (implement-1462-w44), pin 4cb22de1, game 30261102_0, baseline, xi-trial; artifacts/implement-1462-w44/ chat_kuluu.png",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Say line with accented text sent by Kuluu reads correctly in the reference",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu sends UTF-8; the reference draws Shift-JIS garbage.",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.95",
-   "evidence": "docs/chat-moogle-macro-paired-observations-20261222.json",
+   "evidence": "docs/text-coding-paired-observations-20261222.json; Kuluu target/debug/kuluu sha256 4b84c29ece54f59c (implement-1462-w44), pin 4cb22de1, game 30261102_0, baseline, xi-trial; artifacts/implement-1462-w44/ chat_ref.png, sweep_ref.png",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Chat: !where compass line at a negative coordinate",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows X:-60; Kuluu shows X:4294967236.",
+   "status": "matched",
    "bead": "kuluu-next-mdjf",
-   "evidence": "docs/water-shadow-fellow-paired-observations-implement-1462-w42-20261222.json; artifacts/implement-1462-w42/water/p1_ref.png and p1_kuluu.png",
+   "evidence": "docs/text-coding-paired-observations-20261222.json; Kuluu target/debug/kuluu sha256 4b84c29ece54f59c (implement-1462-w44), pin 4cb22de1, game 30261102_0, baseline, xi-trial; artifacts/implement-1462-w44/ macro_ref.png, macro_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, OFF after off, literal under team 5 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.13",
+   "evidence": "artifacts/implement-b978-w38/tokens/chat-lines.json; docs/trial-goldens/conflict-chat-tokens-f6s0-27-2-13.json (paired 2026-12-22, synthetic provider (not LSB-produced behaviour), local server, reference baseline profile, Kuluu build 72ef5535d)",
+   "identity": "november",
+   "reason": "Same recipe on both clients: OFF, ON, OFF, ON, literal under team 5. The earlier \"still ON after off-team3\" and \"OFF under team 5\" reading did not recur here or in the lock1 run; it matches an echo typed before the packet arrived."
   },
   {
    "family": "chat",
@@ -1417,6 +1390,33 @@
    "bead": "kuluu-next-1yjl.67",
    "evidence": "artifacts/implement-b978-w38/assist-menu/gates-mentor-off-and-unranked.png; artifacts/implement-b978-w38/assist-menu/kuluu-menu-questions-replies.png",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Compact window: 25 lines one per second, 10 visible lines and per-line lifetime",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.97",
+   "evidence": "docs/compact-chat-window-line-lifetime-20261223.json; artifacts/implement-1462-w79/",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Window 2 idle shrink on a character that never edited Config: about 5 s per row",
+   "status": "matched",
+   "bead": "kuluu-next-0v2r.3",
+   "evidence": "artifacts/implement-b978/window2/ref-fresh-character-default-shrink.png",
+   "identity": "november",
+   "reason": "Corrected 2026-12-23 (implement-b978, kuluu-next-p8cd): the earlier slow reference came from a character whose saved Resize Time was the maximum. The never-edited character Trialxr shrinks at the level-2 rate, about 5 s per row, and Kuluu now does the same."
+  },
+  {
+   "family": "chat",
+   "bead": "kuluu-next-buf2",
+   "identity": "november",
+   "scenario": "Window 2 idle shrink follows the saved Resize Time level; a saved maximum drops a non-Hold line, and each later row, after about 30 s",
+   "status": "matched",
+   "evidence": "docs/window2-max-resize-first-drop-implement-b978-w51-20261223.json; artifacts/implement-b978-w51/c9hy/",
+   "reason": "Paired 2026-12-23 (implement-b978-w51) at maximum Resize Time: the first drop of a non-Hold Say line came at 29.5-34.5 s in both clients, then about 30 s per row (captures 6 s apart). The older 47-53 s reference value did not repeat.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "chat",

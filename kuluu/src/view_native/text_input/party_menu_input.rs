@@ -1,7 +1,9 @@
 use super::*;
 
 use kuluu_render::hud::menu::{DynamicMenu, MenuRowActivated};
-use kuluu_render::hud::party_menu::{row_needs_target, PartyIntent, PartyRoleRows, ALLIANCE_ROWS};
+use kuluu_render::hud::party_menu::{
+    row_needs_target, LevelSyncQuestion, PartyIntent, PartyRoleRows, ALLIANCE_ROWS,
+};
 
 /// Owns the keys and row clicks of the Party submenu: confirm records the
 /// row's intent for `PartyMenuActionsPlugin`, and the member picker and the
@@ -75,7 +77,7 @@ fn party_menu_input_system(
         }
     }
     for slot in clicked {
-        if stack.party_pick.is_some() || stack.party_member_list.is_some() {
+        if stack.party_window_open() {
             continue;
         }
         let Some(level) = stack.current_mut().filter(|l| owns_party_menu(l.kind)) else {
@@ -109,6 +111,10 @@ fn party_menu_key(
         }
         return true;
     }
+    if stack.level_sync.is_some() {
+        level_sync_key(key, bindings, stack, scene_state);
+        return true;
+    }
     if let Some(cursor) = stack.party_member_list.as_mut() {
         if bindings.matches_logical(Action::NavCancel, key) {
             stack.party_member_list = None;
@@ -130,6 +136,51 @@ fn party_menu_key(
         return true;
     }
     false
+}
+
+/// The Level Sync window and its question own every key. Enter on a member who
+/// hides their details does nothing (docs/level-sync-party-20261222.md).
+fn level_sync_key(key: &Key, bindings: &Bindings, stack: &mut MenuStack, scene: &SceneState) {
+    let Some(state) = stack.level_sync.as_mut() else {
+        return;
+    };
+    let cancel = bindings.matches_logical(Action::NavCancel, key);
+    let confirm = bindings.matches_logical(Action::NavConfirm, key);
+    if let Some(question) = state.question.as_mut() {
+        let toggle = [
+            Action::NavUp,
+            Action::NavDown,
+            Action::NavLeft,
+            Action::NavRight,
+        ]
+        .into_iter()
+        .any(|action| bindings.matches_logical(action, key));
+        if toggle {
+            question.choice = 1 - question.choice.min(1);
+        } else if confirm && question.choice != LevelSyncQuestion::NO {
+            state.submit = true;
+        } else if confirm || cancel {
+            if question.remove {
+                stack.level_sync = None;
+            } else {
+                state.question = None;
+            }
+        }
+        return;
+    }
+    let list = &scene.snapshot.party_member_list;
+    if cancel {
+        stack.level_sync = None;
+    } else if bindings.matches_logical(Action::NavDown, key) {
+        let last = kuluu_render::hud::party_member_list::row_count(list).saturating_sub(1);
+        state.cursor = (state.cursor + 1).min(last);
+    } else if bindings.matches_logical(Action::NavUp, key) {
+        state.cursor = state.cursor.saturating_sub(1);
+    } else if confirm && kuluu_render::hud::party_member_list::row_count(list) > 0 {
+        if let Some(row) = list.rows.get(state.cursor).filter(|row| !row.anonymous) {
+            state.question = Some(LevelSyncQuestion::new(row.name.clone(), false));
+        }
+    }
 }
 
 /// A dim row does nothing, as the reference's Alliance row did. A row
@@ -193,6 +244,7 @@ mod tests {
             is_party_leader: leader,
             is_alliance_leader: false,
             party_no: 0,
+            is_level_sync: false,
             in_mog_house: false,
         }
     }
@@ -329,6 +381,51 @@ mod tests {
             stack.current().unwrap().kind,
             MenuKind::Party(PartyRole::Member)
         );
+    }
+
+    /// Enter on a named member asks with the cursor on No, a hidden member is
+    /// inert, and No returns to the window.
+    #[test]
+    fn level_sync_asks_with_no_and_skips_hidden_members() {
+        use kuluu_render::hud::party_menu::LevelSyncState;
+        use kuluu_snapshot::{PartyMemberListRow, PartyMemberListState};
+        let mut scene = SceneState::default();
+        scene.snapshot.party_member_list.state = PartyMemberListState::Rows;
+        scene.snapshot.party_member_list.rows = vec![
+            PartyMemberListRow {
+                name: "Hidden".into(),
+                anonymous: true,
+                ..Default::default()
+            },
+            PartyMemberListRow {
+                name: "Shown".into(),
+                ..Default::default()
+            },
+        ];
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Party(PartyRole::Leader));
+        stack.level_sync = Some(Box::new(LevelSyncState {
+            cursor: 0,
+            question: None,
+            submit: false,
+            zone_generation: 0,
+        }));
+        let question = |stack: &MenuStack| stack.level_sync.as_ref().unwrap().question.clone();
+        press(Key::Enter, &mut stack, &mut scene);
+        assert_eq!(question(&stack), None);
+        press(Key::ArrowDown, &mut stack, &mut scene);
+        press(Key::Enter, &mut stack, &mut scene);
+        assert_eq!(
+            question(&stack),
+            Some(LevelSyncQuestion::new("Shown".into(), false))
+        );
+        press(Key::Enter, &mut stack, &mut scene);
+        assert_eq!(question(&stack), None);
+        assert!(!stack.level_sync.as_ref().unwrap().submit);
+        press(Key::Enter, &mut stack, &mut scene);
+        press(Key::ArrowLeft, &mut stack, &mut scene);
+        press(Key::Enter, &mut stack, &mut scene);
+        assert!(stack.level_sync.as_ref().unwrap().submit);
     }
 
     /// With both flags raised both solo rows read "Play Solo"; Enter still

@@ -244,11 +244,9 @@ impl SessionState {
                 let seen_changed = replace_table(&mut self.key_items_seen, seen_ids);
                 owned_changed || seen_changed
             }
-            AgentEvent::StatusIconsUpdated { icons, expiries } => {
-                let changed = self.status_icons != *icons || self.status_icon_expiries != *expiries;
-                self.status_icons = icons.clone();
-                self.status_icon_expiries = expiries.clone();
-                changed
+            AgentEvent::StatusTimerSlotsReceived { slots } => {
+                self.status_timer_slots.clone_from(slots);
+                self.refresh_status_icons()
             }
             AgentEvent::AbilityRecastsUpdated { recasts } => {
                 let changed = self.ability_recasts != *recasts;
@@ -347,7 +345,7 @@ impl SessionState {
                 }
                 let changed = self.received_self_status_effects != Some(*effects);
                 self.received_self_status_effects = Some(*effects);
-                changed
+                self.refresh_status_icons() || changed
             }
             AgentEvent::SelfLoginFormReceived { char_id, form_word } => {
                 if *char_id == 0
@@ -585,7 +583,8 @@ impl SessionState {
                     }
                     InventoryUpdate::FurnishingChanged { .. }
                     | InventoryUpdate::EquipmentDetailChanged { .. }
-                    | InventoryUpdate::MazeTabulaChanged { .. } => {}
+                    | InventoryUpdate::MazeTabulaChanged { .. }
+                    | InventoryUpdate::MannequinLook { .. } => {}
                 }
                 true
             }

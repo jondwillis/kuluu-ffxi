@@ -370,6 +370,9 @@ fn a_completed_objective_reveals_its_follower() {
         labels(&app, category_page(BASICS)),
         ["First Step Forward", "Later Step"]
     );
+    let lists = app.world().resource::<QuestsListPages>();
+    let basics = lists.get(category_page(BASICS)).unwrap();
+    assert_eq!(basics.rows[0].progress_text().as_deref(), Some("1/1"));
 }
 
 #[test]

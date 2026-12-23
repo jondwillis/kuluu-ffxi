@@ -1,0 +1,38 @@
+{
+ "schema": "paired-observations",
+ "observer": "implement-1462-w44",
+ "date": "2026-12-22",
+ "beads": ["kuluu-next-1yjl.95", "kuluu-next-uohs", "kuluu-next-mdjf", "kuluu-next-f6s0.27.2.2.1"],
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "settings": "baseline profile both; 15 FPS launches, no timing evidence; focal 242 matched",
+  "server": "xi-trial (shared), Shadecheck (reference) and Shadenative (Kuluu), accounts jwref1102 and jwnat1102, zone 70"
+ },
+ "latin_row_0x85": {
+  "method": [
+   "The reference typed U+00A1..U+00FF into /say (SDL text events); Kuluu decoded the received bytes.",
+   "Kuluu sent raw 0x85 pairs with trail 0x40..0xFC, and then U+00A1..U+00FF; the reference frame shows what its font draws."
+  ],
+  "observed": [
+   "Trail 0x40..0x7E draws the Windows-1252 characters 0x80..0xBE (the five undefined bytes draw a box). Trail 0x60 is blank (U+00A0).",
+   "Trail 0x80 draws U+00BF. Trail 0x9F..0xDE draws U+00C0..U+00FF.",
+   "Trail 0x81..0x9E draws half-width kana shapes. Kuluu leaves these unmapped.",
+   "All 95 characters U+00A1..U+00FF typed in the reference decode to the same characters in Kuluu, and all 95 sent by Kuluu draw as themselves in the reference."
+  ],
+  "inferred": [
+   "The reference types U+00A0 as trail 0x60 (the row draws blank there; it was not typed).",
+   "Windows-1252 characters above U+00FF are decoded only. The reference host passes typed characters above U+00FF to the game as '?', so their typed coding is not observable."
+  ],
+  "host_limit": "The '?' for CJK input comes from the reference host's text shim (runtime/portable/user32.c, SDL_EVENT_TEXT_INPUT). The game's own coding of Japanese IME input is unobserved."
+ },
+ "paired": {
+  "say_and_tell": "Each client reads the other's accented /say and /tell line. A typed CJK character in a tell reads '?' in both.",
+  "macros": "Both clients ran the same mcr.dat lines: '/s caf' 85 C8, '/s ' FD 02 02 01 11 FD, and '/s ' 85 61 85 80 85 9F. Both chat logs print the same three lines from both speakers, with no command error.",
+  "editor_bytes": "Kuluu's editor stored '/s café+' plus two CJK characters as 2F 73 20 63 61 66 85 C8 2B 3F 3F, equal to the reference editor's bytes of implement-1462-w41. The auto-translate line kept its FD bytes through the save.",
+  "compass": "!where at a negative x prints 'The compass reads: X:-313 Y:42949672 Z:0 (0).' in both clients. The server cuts the parameter text short, which gives the Y and Z values."
+ },
+ "ballista_t1": "Kuluu only, local slot 0, synthetic provider (not LSB-produced behaviour): 66 of 66 ids with num 5,7 print the stored p92 reference text.",
+ "frames": "artifacts/implement-1462-w44/{rows_ref,refsweep_ref,sweep_ref,chat_ref,chat_kuluu,macro_ref,macro_kuluu,ed6_kuluu}.png and t1.json",
+ "restoration": "USER/7 and USER/8 mcr files restored from backup; chars rows 7 and 8 compared equal; leases released"
+}

@@ -829,6 +829,23 @@ impl SessionState {
                 }
                 changed
             }
+            AgentEvent::ActorLevelSyncUpdated { id, level_sync } => {
+                let Some(&index) = self.entity_index.get(id) else {
+                    return false;
+                };
+                let Some(entity) = self.entities.get_mut(index) else {
+                    return false;
+                };
+                // Self carries no flags until something writes them (it gets no own 0x0D).
+                if entity.char_flags.is_some_and(|f| f.level_sync) == *level_sync {
+                    return false;
+                }
+                entity
+                    .char_flags
+                    .get_or_insert_with(Default::default)
+                    .level_sync = *level_sync;
+                true
+            }
             AgentEvent::EntityPatched {
                 id,
                 act_index,
@@ -1080,6 +1097,7 @@ impl SessionState {
                             is_party_leader: entry.is_party_leader,
                             is_alliance_leader: entry.is_alliance_leader,
                             party_no: entry.party_no,
+                            is_level_sync: false,
                             in_mog_house: false,
                         });
                     }
@@ -1117,6 +1135,11 @@ impl SessionState {
                     } else {
                         member.is_alliance_leader
                     };
+                    let preserved_level_sync = if member.name.is_none() {
+                        existing.is_level_sync
+                    } else {
+                        member.is_level_sync
+                    };
                     let preserved_party_no = if member.name.is_none() {
                         existing.party_no
                     } else {
@@ -1138,6 +1161,7 @@ impl SessionState {
                         is_party_leader: preserved_leader,
                         is_alliance_leader: preserved_alliance,
                         party_no: preserved_party_no,
+                        is_level_sync: preserved_level_sync,
                         zone_no: preserved_zone_no,
                         ..member.clone()
                     };
@@ -1473,5 +1497,6 @@ fn with_team_state(
     let previous = previous.unwrap_or_default();
     flags.ballista_info = ballista_info.unwrap_or(previous.ballista_info);
     flags.team_word = previous.team_word;
+    flags.level_sync = previous.level_sync;
     Some(flags)
 }

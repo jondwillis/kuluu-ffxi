@@ -561,9 +561,13 @@ pub fn close_to_return_mode(state: &mut TradeState) -> kuluu_render_ui::input_mo
     }
 }
 
+/// Entity statuses of a counterpart that has left the world.
+const STATUS_GONE: [u8; 2] = [2, 3];
+
 /// Drops an open offer whose zone or counterpart is gone, so no stale pane
-/// outlives the session state it was built against. Leaving the open range
-/// closes it with the reference refusal line.
+/// outlives the session state it was built against. A counterpart that
+/// despawns leaves the menu under the pane, and leaving the open range also
+/// prints the reference refusal line.
 pub fn close_trade_on_lifecycle_loss(
     mut state: ResMut<SceneState>,
     mut trade: ResMut<TradeState>,
@@ -588,10 +592,17 @@ pub fn close_trade_on_lifecycle_loss(
         .entities
         .iter()
         .find(|e| e.id == trade.target_id);
-    let Some(target) = target.filter(|_| !zoned) else {
+    if zoned {
         trade.reset();
         if matches!(*mode, kuluu_render_ui::input_mode::InputMode::Trade) {
             *mode = kuluu_render_ui::input_mode::InputMode::World;
+        }
+        return;
+    }
+    let Some(target) = target.filter(|t| !STATUS_GONE.contains(&t.status)) else {
+        let next = close_to_return_mode(&mut trade);
+        if matches!(*mode, kuluu_render_ui::input_mode::InputMode::Trade) {
+            *mode = next;
         }
         return;
     };
@@ -2531,16 +2542,39 @@ mod tests {
         assert_eq!(lines, vec![TRADE_OUT_OF_RANGE.to_string()]);
     }
 
+    fn assert_closed_to_root_row(app: &App, row: usize) {
+        assert!(!app.world().resource::<TradeState>().open);
+        match app
+            .world()
+            .resource::<kuluu_render_ui::input_mode::InputMode>()
+        {
+            kuluu_render_ui::input_mode::InputMode::Menu(stack) => {
+                let level = stack.current().unwrap();
+                assert_eq!(
+                    (level.kind, level.cursor),
+                    (kuluu_render_ui::input_mode::MenuKind::Root, row)
+                );
+            }
+            other => panic!("expected the root menu, got {other:?}"),
+        }
+    }
+
     #[test]
-    fn target_despawn_closes_the_pane() {
-        let mut app = lifecycle_app(7);
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .entities
-            .clear();
-        app.update();
-        assert_closed_to_world(&app);
+    fn target_despawn_closes_to_the_root_on_trade() {
+        for status in [None, Some(2), Some(3)] {
+            let mut app = lifecycle_app(7);
+            app.world_mut()
+                .resource_mut::<TradeState>()
+                .return_root_cursor = Some(7);
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            match status {
+                Some(status) => scene.snapshot.entities[0].status = status,
+                None => scene.snapshot.entities.clear(),
+            }
+            app.update();
+            assert_closed_to_root_row(&app, 7);
+            assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
+        }
     }
 
     #[test]

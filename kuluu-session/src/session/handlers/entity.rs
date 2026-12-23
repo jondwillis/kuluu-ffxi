@@ -84,6 +84,7 @@ pub(super) fn handle(
                     .inspect_err(|e| warn_decode_err(sub.opcode, e))
                 {
                     send_team_word(event_tx, &sync);
+                    send_level_sync(event_tx, &sync);
                     // The 2F bit is meaningful only on the SELF sync
                     // (vendor/server/src/map/packets/char_sync.cpp CCharSyncPacket::CCharSyncPacket).
                     if sync.id == self_char_id {
@@ -107,6 +108,7 @@ pub(super) fn handle(
                     .inspect_err(|e| warn_decode_err(sub.opcode, e))
                 {
                     send_team_word(event_tx, &sync);
+                    send_level_sync(event_tx, &sync);
                 }
             } else if let Ok(pet) =
                 decode::PetSync::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -391,6 +393,16 @@ fn publish_motion_message(
 fn send_team_word(event_tx: &EventSender, sync: &decode::CharSync) {
     if let Some(team_word) = sync.team_word {
         send_actor_team_word(event_tx, sync.id, team_word);
+    }
+}
+
+/// Publishes the Level Sync icon bit of the actor a type-2 record names.
+fn send_level_sync(event_tx: &EventSender, sync: &decode::CharSync) {
+    if let Some(level_sync) = sync.level_sync {
+        let _ = event_tx.send(AgentEvent::ActorLevelSyncUpdated {
+            id: sync.id,
+            level_sync,
+        });
     }
 }
 

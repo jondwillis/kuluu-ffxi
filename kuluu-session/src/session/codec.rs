@@ -20,6 +20,11 @@ pub(crate) const PARTY_KIND_ALLIANCE: u8 = 5;
 /// The group kind byte of c2s 0x071 and 0x077 for linkshell No.1 (reference
 /// capture, kuluu-next-mwmc.3.1.1).
 const PARTY_KIND_LINKSHELL: u8 = 1;
+/// GP_CLI_COMMAND_GROUP_CHANGE2_CHANGEKIND SetAllianceLeader.
+const CHANGE_KIND_ALLIANCE_LEADER: u8 = 1;
+/// GP_CLI_COMMAND_GROUP_CHANGE2_CHANGEKIND SetLevelSync and DisableLevelSync.
+const CHANGE_KIND_LEVEL_SYNC_ON: u8 = 6;
+const CHANGE_KIND_LEVEL_SYNC_OFF: u8 = 7;
 
 // GP_CLI_COMMAND_GROUP_SOLICIT_REQ (0x06E): UniqueNo u32, ActIndex u16,
 // Kind u8, padding u8. The reference sends ActIndex 0 and the invitee's
@@ -60,6 +65,22 @@ pub fn build_subpacket_group_breakup(sync: u16) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
     buf[0..4].copy_from_slice(&build_subpacket_header(GROUP_BREAKUP, 2, sync));
     buf[4] = PARTY_KIND_PARTY;
+    buf
+}
+
+/// '/acmd leave': the party leave layout with the alliance kind (reference capture,
+/// docs/level-sync-party-20261222.md).
+pub fn build_subpacket_alliance_leave(sync: u16) -> Vec<u8> {
+    let mut buf = build_subpacket_group_leave(sync);
+    buf[4] = PARTY_KIND_ALLIANCE;
+    buf
+}
+
+/// Party Leader > Alliance > Dissolve: the breakup layout with the alliance kind
+/// (reference capture, docs/level-sync-party-20261222.md).
+pub fn build_subpacket_alliance_breakup(sync: u16) -> Vec<u8> {
+    let mut buf = build_subpacket_group_breakup(sync);
+    buf[4] = PARTY_KIND_ALLIANCE;
     buf
 }
 
@@ -106,6 +127,33 @@ pub fn build_subpacket_group_leader(sync: u16, name: &str) -> Vec<u8> {
     let mut buf = vec![0u8; 24];
     buf[0..4].copy_from_slice(&build_subpacket_header(GROUP_CHANGE2, 6, sync));
     buf[4..20].copy_from_slice(&party_command_name(name));
+    buf
+}
+
+/// '/acmd kick <name>': the party kick layout with the alliance kind.
+pub fn build_subpacket_alliance_kick(sync: u16, name: &str) -> Vec<u8> {
+    build_subpacket_group_strike(sync, PARTY_KIND_ALLIANCE, name)
+}
+
+/// '/acmd leader <name>': the party leader layout with the alliance kind and
+/// the SetAllianceLeader change kind.
+pub fn build_subpacket_alliance_leader(sync: u16, name: &str) -> Vec<u8> {
+    let mut buf = build_subpacket_group_leader(sync, name);
+    buf[20] = PARTY_KIND_ALLIANCE;
+    buf[21] = CHANGE_KIND_ALLIANCE_LEADER;
+    buf
+}
+
+/// Party > Level Sync after Yes, and 'Lvl. Sync Off' after Yes: the leader
+/// layout with the change kind at byte 21 (vendor/server/src/map/packets/c2s/
+/// 0x077_group_change2.h; bytes from a reference capture).
+pub fn build_subpacket_group_level_sync(sync: u16, name: &str, on: bool) -> Vec<u8> {
+    let mut buf = build_subpacket_group_leader(sync, name);
+    buf[21] = if on {
+        CHANGE_KIND_LEVEL_SYNC_ON
+    } else {
+        CHANGE_KIND_LEVEL_SYNC_OFF
+    };
     buf
 }
 
@@ -679,40 +727,42 @@ const SEARCH_COMMENT_TEXT_LEN: usize = 123;
 /// c2s 0x0E0 as the reference sent it for `/seacomup`
 /// (docs/social-status-observations.json). The three lines start at 0, 40 and
 /// 80 of a space-padded text; an empty comment is all zero bytes. The tail
-/// holds a time that stayed constant through a reference session and four
-/// values that never varied; which moment the time marks is unobserved, so
-/// the caller passes the time its own session began.
+/// holds the [`crate::search_record`] time and byte, the account's expansion
+/// word from the lobby's 0x05 and the installed mask of the 0x26
+/// (docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json).
 pub fn build_subpacket_search_comment(
     sync: u16,
     lines: &[String; 3],
-    session_started_unix: u32,
+    login: crate::lobby_client::LoginMasks,
+    record: crate::search_record::SearchRecord,
 ) -> Vec<u8> {
     build_subpacket_search_comment_for(
         sync,
         lines,
-        session_started_unix,
+        login,
+        record,
         ffxi_proto::map::search_comment::Origin::Slash,
     )
     .expect("the slash origin has a wire form")
 }
 
 /// c2s 0x0E0 for a typed origin. The Search > Edit Comment flow with EXP Party
-/// and Seek Party sends `WIN\x08` at 136 and 0x11 at 148 in the recorded
-/// reference packet. Other genre and subtype origins have no observed wire form
-/// yet.
+/// and Seek Party sends 0x11 at 148 in the recorded reference packet. Other
+/// genre and subtype origins have no observed wire form yet.
 pub fn build_subpacket_search_comment_for(
     sync: u16,
     lines: &[String; 3],
-    session_started_unix: u32,
+    login: crate::lobby_client::LoginMasks,
+    record: crate::search_record::SearchRecord,
     origin: ffxi_proto::map::search_comment::Origin,
 ) -> Option<Vec<u8>> {
     use ffxi_proto::map::search_comment::{Genre, Origin, Subtype};
-    let (tail, kind) = match origin {
-        Origin::Slash => (b"WIN\x01", 0x73_u32),
+    let kind = match origin {
+        Origin::Slash => 0x73_u32,
         Origin::Menu {
             genre: Genre::ExpParty,
             subtype: Subtype::SeekParty,
-        } => (b"WIN\x08", 0x11_u32),
+        } => 0x11_u32,
         Origin::Menu { .. } => return None,
     };
     let mut buf = vec![0u8; 152];
@@ -726,18 +776,15 @@ pub fn build_subpacket_search_comment_for(
         text.fill(b' ');
         for (index, line) in lines.iter().enumerate() {
             let start = index * SEARCH_COMMENT_LINE_LEN;
-            for (slot, byte) in text[start..start + SEARCH_COMMENT_LINE_LEN]
-                .iter_mut()
-                .zip(line.bytes())
-            {
-                *slot = byte;
-            }
+            let bytes = ffxi_proto::text::encode_within(line, SEARCH_COMMENT_LINE_LEN).0;
+            text[start..start + bytes.len()].copy_from_slice(&bytes);
         }
     }
-    buf[132..136].copy_from_slice(&session_started_unix.to_le_bytes());
-    buf[136..140].copy_from_slice(tail);
-    buf[140..144].copy_from_slice(&0x0fff_u32.to_le_bytes());
-    buf[144..148].copy_from_slice(&0x0fff_u32.to_le_bytes());
+    buf[132..136].copy_from_slice(&record.time.to_le_bytes());
+    buf[136..139].copy_from_slice(b"WIN");
+    buf[139] = record.byte;
+    buf[140..144].copy_from_slice(&login.server.excode_server.to_le_bytes());
+    buf[144..148].copy_from_slice(&login.installed.to_le_bytes());
     buf[148..152].copy_from_slice(&kind.to_le_bytes());
     Some(buf)
 }
@@ -832,7 +879,8 @@ pub fn build_subpacket_layout_end(sync: u16) -> Vec<u8> {
 
 /// c2s 0x0FA for a Layout placement of the furnishing in `container` `slot`
 /// at the cell (docs/mog-layout-reference-observations-20261216.json). The
-/// level byte was 0 in every observed placement.
+/// height byte was 0 in every observed placement. The server takes the floor
+/// byte as the floor the furnishing stands on.
 pub fn build_subpacket_layout_place(
     sync: u16,
     edit: crate::furnishing::LayoutPlacement,
@@ -841,6 +889,7 @@ pub fn build_subpacket_layout_place(
     buf[4..6].copy_from_slice(&edit.item.to_le_bytes());
     buf[6] = edit.slot;
     buf[7] = edit.container;
+    buf[8] = edit.floor;
     buf[9] = edit.column as u8;
     buf[11] = edit.row as u8;
     buf[12] = edit.rotation as u8;
@@ -861,35 +910,67 @@ pub fn build_subpacket_layout_remove(sync: u16, item: u16, slot: u8, container: 
     buf
 }
 
-/// c2s 0x0FC, 0x0FD or 0x0FE for a Gardening request, laid out as the
+/// c2s 0x03B: dresses or undresses the mannequin in `container` `slot`. A
+/// mannequin is dressed only with items in Storage
+/// (vendor/server/src/map/packets/c2s/0x03b_subcontainer.cpp).
+pub fn build_subpacket_mannequin_dress(
+    sync: u16,
+    dress: crate::furnishing::MannequinDress,
+) -> Vec<u8> {
+    let mut buf = vec![0u8; 32];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::SUBCONTAINER,
+        8,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&(dress.kind as u32).to_le_bytes());
+    buf[8..12].copy_from_slice(&u32::from(dress.container).to_le_bytes());
+    buf[12] = dress.slot;
+    buf[13] = dress.equip_slot;
+    buf[16..20].copy_from_slice(&u32::from(ffxi_proto::map::container::LOC_STORAGE).to_le_bytes());
+    buf[20] = dress.storage_slot;
+    buf
+}
+
+/// c2s 0x0FC, 0x0FD, 0x0FE or 0x0FF for a Gardening request, laid out as the
 /// reference sent them
 /// (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
-/// Sow ends with two container bytes, both 1 in every observed sow. Which
-/// one is the seed container is not known; this sends the pot's first. Empty
-/// sends 1 after the container, which was the only value seen.
+/// Harvest and Dry were not captured: their layouts come from static reading
+/// of the pinned FFXiMain senders (functions 0x100f0fb0 and 0x100f1010).
+/// Sow and Feed share the 0x0FC sender. It ends with two container bytes, both
+/// 1 in every observed sow; this sends the pot's first. The byte after the
+/// 0x0FE container is 0 for Harvest and 1 for Empty Pot.
 pub fn build_subpacket_gardening(
     sync: u16,
     request: crate::local_menu::GardeningRequest,
 ) -> Vec<u8> {
     use crate::local_menu::GardeningRequest;
-    use ffxi_proto::map::c2s::{MYROOM_PLANT_EMPTY, MYROOM_PLANT_EXAMINE, MYROOM_PLANT_SOW};
+    use ffxi_proto::map::c2s::{
+        MYROOM_PLANT_DRY, MYROOM_PLANT_EMPTY, MYROOM_PLANT_EXAMINE, MYROOM_PLANT_SOW,
+    };
     let (opcode, pot, len) = match request {
         GardeningRequest::Examine(pot) => (MYROOM_PLANT_EXAMINE, pot, 8),
-        GardeningRequest::Sow { pot, .. } => (MYROOM_PLANT_SOW, pot, 12),
-        GardeningRequest::Empty(pot) => (MYROOM_PLANT_EMPTY, pot, 12),
+        GardeningRequest::Add { pot, .. } => (MYROOM_PLANT_SOW, pot, 12),
+        GardeningRequest::Harvest(pot) | GardeningRequest::Empty(pot) => {
+            (MYROOM_PLANT_EMPTY, pot, 12)
+        }
+        GardeningRequest::Dry(pot) => (MYROOM_PLANT_DRY, pot, 8),
     };
     let mut buf = vec![0u8; len];
     buf[0..4].copy_from_slice(&build_subpacket_header(opcode, (len / 4) as u16, sync));
     buf[4..6].copy_from_slice(&pot.item.to_le_bytes());
     match request {
-        GardeningRequest::Sow { seed, .. } => {
-            buf[6..8].copy_from_slice(&seed.item.to_le_bytes());
+        GardeningRequest::Add { item, .. } => {
+            buf[6..8].copy_from_slice(&item.item.to_le_bytes());
             buf[8] = pot.slot;
-            buf[9] = seed.slot;
+            buf[9] = item.slot;
             buf[10] = pot.container;
-            buf[11] = seed.container;
+            buf[11] = item.container;
         }
-        GardeningRequest::Examine(_) | GardeningRequest::Empty(_) => {
+        GardeningRequest::Examine(_)
+        | GardeningRequest::Harvest(_)
+        | GardeningRequest::Empty(_)
+        | GardeningRequest::Dry(_) => {
             buf[6] = pot.slot;
             buf[7] = pot.container;
         }
@@ -1540,9 +1621,8 @@ pub(crate) fn build_subpacket_linkshell_set_message(sync: u16, index: u8, text: 
     ));
     buf[4] = 0x40;
     buf[7] = index;
-    let bytes = text.as_bytes();
-    let len = bytes.len().min(127);
-    buf[16..16 + len].copy_from_slice(&bytes[..len]);
+    let bytes = ffxi_proto::text::encode_within(text, CHAT_TEXT_MAX_BYTES).0;
+    buf[16..16 + bytes.len()].copy_from_slice(&bytes);
     buf
 }
 
@@ -1755,9 +1835,8 @@ fn build_poll_packet(opcode: u16, sync: u16, first: u8, text: &[u8]) -> Vec<u8> 
 /// c2s 0x0A0 for `/nominate` and `/propose`: kind byte 5, then the argument
 /// text unparsed. Bare, it is 8 bytes (reference capture, kuluu-next-1yjl.12).
 pub(crate) fn build_subpacket_poll_propose(sync: u16, text: &str) -> Vec<u8> {
-    let bytes = text.as_bytes();
-    let bytes = &bytes[..bytes.len().min(400)];
-    build_poll_packet(ffxi_proto::map::c2s::POLL_PROPOSE, sync, 5, bytes)
+    let bytes = ffxi_proto::text::encode_within(text, 400).0;
+    build_poll_packet(ffxi_proto::map::c2s::POLL_PROPOSE, sync, 5, &bytes)
 }
 
 /// c2s 0x0A1 for `/vote`: the choice byte, then the remembered proposer name.
@@ -1767,7 +1846,7 @@ pub(crate) fn build_subpacket_poll_vote(sync: u16, choice: u8, proposer: &str) -
         ffxi_proto::map::c2s::POLL_VOTE,
         sync,
         choice,
-        proposer.as_bytes(),
+        &ffxi_proto::text::encode(proposer),
     )
 }
 
@@ -1786,21 +1865,11 @@ pub(crate) fn build_subpacket_zone_transition(sync: u16) -> Vec<u8> {
 /// Byte budget for outgoing chat and tell text, before the NUL terminator.
 pub(crate) const CHAT_TEXT_MAX_BYTES: usize = 127;
 
-/// Longest prefix of `text` within `max` bytes that ends on a whole character.
-/// Outgoing text is UTF-8, matching `decode_chat_text` for incoming lines.
-pub(crate) fn utf8_prefix_within(text: &str, max: usize) -> &str {
-    let mut end = text.len().min(max);
-    while !text.is_char_boundary(end) {
-        end -= 1;
-    }
-    &text[..end]
-}
-
 /// c2s 0x01E: the text from offset 4, zero-terminated and padded to a word
 /// (docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json
 /// S1_S4_volunteer).
 pub(crate) fn build_subpacket_volunteer(sync: u16, text: &str) -> Vec<u8> {
-    let text = utf8_prefix_within(text, CHAT_TEXT_MAX_BYTES).as_bytes();
+    let text = ffxi_proto::text::encode_within(text, CHAT_TEXT_MAX_BYTES).0;
     let total = 4 + ((text.len() + 1 + 3) & !3);
     let mut buf = vec![0u8; total];
     buf[0..4].copy_from_slice(&build_subpacket_header(
@@ -1808,12 +1877,12 @@ pub(crate) fn build_subpacket_volunteer(sync: u16, text: &str) -> Vec<u8> {
         (total / 4) as u16,
         sync,
     ));
-    buf[4..4 + text.len()].copy_from_slice(text);
+    buf[4..4 + text.len()].copy_from_slice(&text);
     buf
 }
 
 pub(crate) fn build_subpacket_chat(sync: u16, kind: u8, text: &str) -> Vec<u8> {
-    let str_bytes = ffxi_proto::autotranslate::encode_draft(text, CHAT_TEXT_MAX_BYTES);
+    let str_bytes = ffxi_proto::text::encode_within(text, CHAT_TEXT_MAX_BYTES).0;
     let str_len = str_bytes.len();
     let body_unpadded = 2 + str_len + 1;
     let body_padded = (body_unpadded + 3) & !3;
@@ -1841,9 +1910,9 @@ pub(crate) const CHAT_NAME_SNAME_LEN: usize = 15;
 const CHAT_NAME_MESSAGE_OFFSET: usize = 4 + 1 + 1 + CHAT_NAME_SNAME_LEN;
 
 pub(crate) fn build_subpacket_tell(sync: u16, recipient: &str, text: &str) -> Vec<u8> {
-    let r_bytes = utf8_prefix_within(recipient, CHAT_NAME_SNAME_LEN).as_bytes();
+    let r_bytes = ffxi_proto::text::encode_within(recipient, CHAT_NAME_SNAME_LEN).0;
     let r_len = r_bytes.len();
-    let t_bytes = ffxi_proto::autotranslate::encode_draft(text, CHAT_TEXT_MAX_BYTES);
+    let t_bytes = ffxi_proto::text::encode_within(text, CHAT_TEXT_MAX_BYTES).0;
     let t_len = t_bytes.len();
 
     let body_unpadded = 1 + 1 + CHAT_NAME_SNAME_LEN + t_len + 1;
@@ -2182,8 +2251,67 @@ pub(crate) fn build_subpacket_pos(
 #[cfg(test)]
 mod tests {
 
+    /// c2s 0x03B as the server reads it: kind, the mannequin's container, slot
+    /// and equipment slot, then Storage and the item's slot
+    /// (vendor/server/src/map/packets/c2s/0x03b_subcontainer.h).
+    #[test]
+    fn a_mannequin_dress_packet_names_the_doll_and_the_storage_item() {
+        let packet = build_subpacket_mannequin_dress(
+            1,
+            crate::furnishing::MannequinDress {
+                kind: crate::furnishing::DressKind::Equip,
+                container: 1,
+                slot: 11,
+                equip_slot: 4,
+                storage_slot: 8,
+            },
+        );
+        assert_eq!(packet.len(), 32);
+        assert_eq!(
+            packet[..4],
+            build_subpacket_header(ffxi_proto::map::c2s::SUBCONTAINER, 8, 1)
+        );
+        assert_eq!(packet[4..8], 1u32.to_le_bytes());
+        assert_eq!(packet[8..12], 1u32.to_le_bytes());
+        assert_eq!(packet[12..14], [11, 4]);
+        assert_eq!(packet[16..20], 2u32.to_le_bytes());
+        assert_eq!(packet[20], 8);
+    }
+
     /// c2s 0x04B Fish Ranking request: 24 bytes, 6-word fragment header,
     /// command, zero result, selector, argument and four little-endian words.
+    /// The bytes the reference sent, header sequence aside
+    /// (docs/level-sync-party-20261222.md).
+    #[test]
+    fn group_commands_match_the_reference_capture() {
+        let hex = |b: &[u8]| {
+            b[4..]
+                .iter()
+                .map(|x| format!("{x:02x}"))
+                .collect::<String>()
+        };
+        let name = |tail: &str| format!("537572766579666f7572000000000000{tail}");
+        assert_eq!(
+            hex(&build_subpacket_alliance_leader(1, "surveyfour")),
+            name("05010000")
+        );
+        assert_eq!(
+            hex(&build_subpacket_alliance_kick(1, "surveyfour")),
+            "000000000000050053757276657966 6f7572000000000000".replace(' ', "")
+        );
+        assert_eq!(hex(&build_subpacket_alliance_leave(1)), "05000000");
+        assert_eq!(hex(&build_subpacket_alliance_breakup(1)), "05000000");
+        let designee = "5375727665796669766e000000000000";
+        assert_eq!(
+            hex(&build_subpacket_group_level_sync(1, "Surveyfivn", true)),
+            format!("{designee}00060000")
+        );
+        assert_eq!(
+            hex(&build_subpacket_group_level_sync(1, "Surveyfivn", false)),
+            format!("{designee}00070000")
+        );
+    }
+
     #[test]
     fn fish_ranking_request_matches_the_observed_bytes() {
         let packet = super::build_subpacket_fish_ranking_request(
@@ -2234,12 +2362,20 @@ mod tests {
             [0xfd, 0x04, 0x1c, 0x01, 0xd9, 0x00, 0x01, 0x01]
         );
         assert_eq!(
-            build(GardeningRequest::Sow { pot, seed }),
+            build(GardeningRequest::Add { pot, item: seed }),
             [0xfc, 0x06, 0x1c, 0x01, 0xd9, 0x00, 0x3c, 0x02, 0x01, 0x02, 0x01, 0x01]
         );
         assert_eq!(
             build(GardeningRequest::Empty(GardeningPot { slot: 3, ..pot })),
             [0xfe, 0x06, 0x1c, 0x01, 0xd9, 0x00, 0x03, 0x01, 0x01, 0x00, 0x00, 0x00]
+        );
+        assert_eq!(
+            build(GardeningRequest::Harvest(pot)),
+            [0xfe, 0x06, 0x1c, 0x01, 0xd9, 0x00, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00]
+        );
+        assert_eq!(
+            build(GardeningRequest::Dry(pot)),
+            [0xff, 0x04, 0x1c, 0x01, 0xd9, 0x00, 0x01, 0x01]
         );
     }
 

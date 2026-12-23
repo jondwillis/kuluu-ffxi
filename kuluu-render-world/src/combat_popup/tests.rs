@@ -633,6 +633,12 @@ fn a_popup_draws_in_the_name_pass_behind_the_name_at_its_depth() {
     let sort_depth = (placed.translation - cam.translation).dot(forward) + quad.sort_behind;
     let anchor_depth = (anchor - cam.translation).dot(forward);
     assert!(sort_depth > anchor_depth, "{sort_depth} vs {anchor_depth}");
+    // Drawn in front of the actor, so its own head does not hide the number.
+    let quad_depth = (placed.translation - cam.translation).dot(forward);
+    assert!(
+        quad_depth < anchor_depth - 0.5 * POPUP_DEPTH_LEAD,
+        "{quad_depth} vs {anchor_depth}"
+    );
 }
 
 #[test]

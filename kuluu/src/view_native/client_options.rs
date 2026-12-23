@@ -447,6 +447,16 @@ impl OptionConsumers<'_> {
                     frame.set_changed();
                 }
             }
+            Switch::AreaEffect => {
+                if let Some(display) = self.area_effect.as_mut() {
+                    display.set_changed();
+                }
+            }
+            Switch::TargetEffects => {
+                if let Some(on) = self.target_expressions.as_mut() {
+                    on.set_changed();
+                }
+            }
             _ => {}
         }
     }
@@ -598,6 +608,29 @@ fn party_info_showtp(current: bool, line: &str) -> Option<bool> {
     }
 }
 
+/// The integer at the start of `word`: an optional sign and decimal digits, in
+/// 32-bit wrapping arithmetic. Text after the digits is ignored, and a word
+/// without digits is 0 (docs/groundtargetst-pointer-paired-observations-20261202.json
+/// gts-2).
+fn leading_integer(word: &str) -> i32 {
+    let (negative, digits) = match word.as_bytes() {
+        [b'-', rest @ ..] => (true, rest),
+        [b'+', rest @ ..] => (false, rest),
+        all => (false, all),
+    };
+    let value = digits
+        .iter()
+        .take_while(|b| b.is_ascii_digit())
+        .fold(0i32, |value, b| {
+            value.wrapping_mul(10).wrapping_add(i32::from(b - b'0'))
+        });
+    if negative {
+        value.wrapping_neg()
+    } else {
+        value
+    }
+}
+
 /// A word that is not a number sets the smallest increment, as `0` does.
 fn answer_subtarget_step(current: u32, word: Option<&str>) -> (u32, CommandFeedback) {
     let Some(word) = word else {
@@ -610,8 +643,7 @@ fn answer_subtarget_step(current: u32, word: Option<&str>) -> (u32, CommandFeedb
             ),
         );
     };
-    let next = word
-        .parse::<u32>()
+    let next = u32::try_from(leading_integer(word))
         .unwrap_or(0)
         .clamp(*SUBTARGET_STEP_RANGE.start(), *SUBTARGET_STEP_RANGE.end());
     (
@@ -1117,6 +1149,16 @@ mod tests {
             ("/groundtargetst", numbered(SUBTARGET_STEP_REPORT, 5)),
             ("/groundtargetst zzz", numbered(SUBTARGET_STEP_SET, 1)),
             ("/groundtargetst 0", numbered(SUBTARGET_STEP_SET, 1)),
+            ("/groundtargetst 999", numbered(SUBTARGET_STEP_SET, 100)),
+            ("/groundtargetst 5abc", numbered(SUBTARGET_STEP_SET, 5)),
+            ("/groundtargetst +7", numbered(SUBTARGET_STEP_SET, 7)),
+            ("/groundtargetst -5", numbered(SUBTARGET_STEP_SET, 1)),
+            ("/groundtargetst  12", numbered(SUBTARGET_STEP_SET, 12)),
+            ("/groundtargetst 3.9", numbered(SUBTARGET_STEP_SET, 3)),
+            (
+                "/groundtargetst 4294967306",
+                numbered(SUBTARGET_STEP_SET, 10),
+            ),
             ("/groundtargetst 999", numbered(SUBTARGET_STEP_SET, 100)),
             ("/groundtargetst", numbered(SUBTARGET_STEP_REPORT, 100)),
         ] {
