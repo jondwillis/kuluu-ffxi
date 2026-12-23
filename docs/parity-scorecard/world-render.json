@@ -6150,11 +6150,10 @@
   {
    "family": "world-render",
    "scenario": "Monster family corse (Abyssea - Tahrongi Wiederganger 16961847): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 022d10c8), survey-67d9-p130 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Same hooded model and flat-pile death, but Kuluu stands crouched with its head near 60 percent of the reference height in idle, chase and melee, where the reference stands tall. Bead kuluu-next-fk50.125 (needs-fix).",
+   "evidence": "docs/landed-check-implement-8d80-w4-20261223.json | artifacts/implement-8d80-w4 | reference half docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json | Kuluu d9fb4591a batch33, ref pin 4cb22de1 game 30261102_0 (stored), implement-8d80-w4 2026-12-23",
+   "reason": "Kuluu draws the corse upright with the robe to the floor in idle, approach, melee and damage, and it flattens to a cloak pile on death, as in the stored reference half (kuluu-next-fk50.125).",
    "identity": "november"
   },
   {
@@ -6896,10 +6895,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family corse (Abyssea - Tahrongi Wiederganger 16961847): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
-   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, synmob stand-ins): body fade and removal at 16.8 s now match the reference (gone by 18 s). The yellow-green cast pillar at 1 to 3 s, which the reference does not draw, was not rechecked. implement-e757 2026-12-20: the pillar is needs-fix until a Kuluu re-capture shows it gone (kuluu-next-w7r7.100).",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/landed-check-implement-8d80-w4-20261223.json | artifacts/implement-8d80-w4 | reference half docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json | Kuluu d9fb4591a batch33, ref pin 4cb22de1 game 30261102_0 (stored), implement-8d80-w4 2026-12-23",
+   "reason": "setHP 0 on the live corse: flat pile, body gone at 16.7 s, no yellow-green pillar in 0 to 20 s of 19.9 fps frames. The corse was not casting at death.",
    "needs": [
     "kuluu-next-w7r7.100"
    ]
