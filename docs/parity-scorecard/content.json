@@ -658,11 +658,10 @@
   {
    "family": "content",
    "scenario": "Salvage instance entry (!instance 7300, Zhayolm Remnants): no extra event error lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.47",
-   "evidence": "artifacts/survey-c8a2/ws/ref/sa2.png, artifacts/survey-c8a2/ws/kuluu/sak1.png",
-   "reason": "Reference prints only the Area line after 'Creating instance: 7300'. Kuluu also prints '[event] cutscene 0 auto-skipped (no string DAT for zone)' and 'Cutscene error: event 0 in zone 0 stalled at 0x00 (offset 0, no script for this event); cancelled.'",
-   "reason_class": "needs-fix",
+   "evidence": "artifacts/implement-b978-w38/salvage-entry-kuluu.png; docs/instance-paired-observations-20261201.json",
+   "reason": "Kuluu c7cb28149 on a local server, against the stored reference observation: entry prints only the instance notice and the Area line.",
    "identity": "november"
   },
   {

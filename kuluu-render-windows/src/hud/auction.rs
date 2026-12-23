@@ -11,6 +11,7 @@ use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
+use ffxi_proto::decode::AugmentBadges;
 use kuluu_snapshot::{AhSaleView, SceneSnapshot};
 use std::collections::HashMap;
 
@@ -985,15 +986,15 @@ const ITEM_FLAG_NO_AUCTION: u16 = 0x0040;
 
 /// Every LOC_INVENTORY item except gil, each dimmed by its own properties
 /// alone, as the reference Sell list does: an equipped slot, a linkshell, the
-/// no-auction flag or a slot status other than the plain one.
+/// no-auction flag, an augment that adds Ex or a slot status other than the
+/// plain one.
 ///
 /// The snapshot reduces the slot status to `locked`, which is any non-zero
 /// status. The reference generic list also leaves statuses 5 and 0x1B
-/// bright; on their own they are not separated here. The reference's two
-/// extdata predicates are unresolved and not applied.
+/// bright; on their own they are not separated here.
 ///
-/// `facts` supplies the item DAT flags once read; until then the server's
-/// no-auction flag stands in.
+/// `facts` supplies the item DAT flags and type once read; until then the
+/// server's no-auction flag stands in and no augment is read.
 pub fn build_sell_rows(snap: &SceneSnapshot, facts: &HashMap<u16, ItemFacts>) -> Vec<SellRow> {
     let inventory = ffxi_proto::map::container::LOC_INVENTORY;
     let equipped = |index: u8| {
@@ -1006,6 +1007,12 @@ pub fn build_sell_rows(snap: &SceneSnapshot, facts: &HashMap<u16, ItemFacts>) ->
         Some(flags) => flags & ITEM_FLAG_NO_AUCTION != 0,
         None => !ffxi_vocab::item_flags::auctionable(item_no),
     };
+    let augment_adds_ex = |index: u8, item_no: u16| {
+        let [kind, sub_kind] = crate::hud::item_ui::augment_header(snap, inventory, index, item_no)
+            .unwrap_or_default();
+        let item_type = facts.get(&item_no).map_or(0, |f| f.item_type);
+        AugmentBadges::decode(item_no, item_type, kind, sub_kind).added_ex
+    };
     snap.inventory_main()
         .iter()
         .filter(|it| it.index != 0 && it.item_no != 0 && it.item_no != ffxi_proto::map::GIL_ITEM_NO)
@@ -1016,7 +1023,8 @@ pub fn build_sell_rows(snap: &SceneSnapshot, facts: &HashMap<u16, ItemFacts>) ->
             sellable: !it.locked
                 && !equipped(it.index)
                 && !LINKSHELL_ITEMS.contains(&it.item_no)
-                && !no_auction(it.item_no),
+                && !no_auction(it.item_no)
+                && !augment_adds_ex(it.index, it.item_no),
         })
         .collect()
 }
@@ -2175,6 +2183,8 @@ pub struct ItemFacts {
     pub article: Option<&'static str>,
     /// The item DAT flags; `None` when the DAT has no record.
     pub flags: Option<u16>,
+    /// The item DAT type word; 0 when the DAT has no record.
+    pub item_type: u8,
 }
 
 impl ItemFacts {
@@ -2187,6 +2197,7 @@ impl ItemFacts {
             log_plural: item.log_name_plural.clone(),
             article: None,
             flags: Some(item.flags),
+            item_type: item.item_type,
         }
     }
 

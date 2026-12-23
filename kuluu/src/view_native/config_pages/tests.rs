@@ -16,6 +16,7 @@ fn app_on(page: ConfigPageId) -> App {
     let mut app = App::new();
     app.add_message::<KeyboardInput>()
         .add_message::<PadKeyEvent>()
+        .add_message::<ConfigPagePointer>()
         .add_message::<ConfigFieldEdited>()
         .add_message::<OptionSwitchSet>()
         .add_message::<ChatFilterSwitched>()
@@ -40,6 +41,7 @@ fn app_on(page: ConfigPageId) -> App {
             Update,
             (
                 config_page_input_system,
+                config_page_pointer_system,
                 apply_config_edits,
                 sync_config_store,
                 apply_macro_palette_layout,
@@ -136,6 +138,31 @@ fn a_held_key_steps_a_grabbed_slider_at_the_reference_rate() {
 fn switch_sets(app: &mut App) -> Vec<OptionSwitchSet> {
     let messages = app.world().resource::<Messages<OptionSwitchSet>>();
     messages.get_cursor().read(messages).copied().collect()
+}
+
+/// Pointer observations from the reference: a click applies the choice, and a
+/// drag on the volume track grabs it without moving the level.
+#[test]
+fn a_click_applies_a_choice_and_a_press_grabs_a_slider() {
+    let mut app = app();
+    app.world_mut().write_message(ConfigPagePointer::Choose {
+        field: 0,
+        option: 1,
+    });
+    app.update();
+    assert_eq!(
+        switch_sets(&mut app),
+        [OptionSwitchSet {
+            switch: Switch::AutoTarget,
+            value: false
+        }]
+    );
+    app.world_mut()
+        .write_message(ConfigPagePointer::Grab { field: 2 });
+    app.update();
+    assert_eq!(music(&app), 100, "the press does not move the level");
+    press(&mut app, &[Key::ArrowLeft]);
+    assert_eq!(music(&app), 99, "the grabbed slider steps");
 }
 
 #[test]

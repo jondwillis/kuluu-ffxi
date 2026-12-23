@@ -12757,3 +12757,16 @@ mod ballista_zone_text {
         );
     }
 }
+
+#[test]
+fn an_empty_zone_zero_event_start_prints_no_line() {
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+    let reason = crate::event_dialog::UndriveableReason::NoEventEntry;
+
+    report_undriveable_event(&tx, 0, 0, None, reason);
+    assert!(rx.try_recv().is_err());
+
+    report_undriveable_event(&tx, 230, 0, None, reason);
+    assert!(matches!(rx.try_recv(), Ok(AgentEvent::ChatLine { .. })));
+    assert!(matches!(rx.try_recv(), Ok(AgentEvent::Error { .. })));
+}

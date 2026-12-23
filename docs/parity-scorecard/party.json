@@ -426,7 +426,7 @@
    "bead": "kuluu-next-f6s0.26.6",
    "identity": "november",
    "evidence": "docs/alliance-three-client-paired-observations-20261201.json case ref-acmd-leader; accounts_parties partyflag 12 to 14 on the new leader; frames artifacts/survey-e1c4/wb/ref2/ld.png kick.png (reference pin 4cb22de baseline; Kuluu source has no acmd handler; 2026-12-01 survey-e1c4-wb)",
-   "reason": "Reference: /acmd leader moved the alliance leader to another party leader, and the allied list drew a second white mark on that leader row. Kuluu has no /acmd command. /acmd kick was not run: the new leader was a headless client."
+   "reason": "Kuluu has no '/acmd leader': parse_alliance_command handles add only, so it cannot hand over the mark. The received mark now draws white beside yellow (checked on 4c9df2602). The packet the reference sends for '/acmd leader' is not yet captured."
   },
   {
    "family": "party",
@@ -490,12 +490,11 @@
   {
    "family": "party",
    "scenario": "Party: '/acmd leader' received moves the alliance leader mark to the new leader's row (white mark beside yellow)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.26.6",
-   "evidence": "docs/alliance-kick-leader-paired-observations-20261202.json (commit 5d3ee526, xi-trial, pin 4cb22de, game 30261102_0, Kuluu idx-pool-2 sha 43e9e315)",
+   "evidence": "docs/alliance-kick-leader-paired-observations-20261202.json (stored reference observation) | artifacts/implement-b978-w40/recheck39/alliance-leader-mark.png (Kuluu built from 4c9df2602, local slot 1, two-party alliance; leader bit moved by SQL plus a party reload, synthetic fixture, not by /acmd leader)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: new alliance leader row gains a white mark beside the yellow one; old leader own-party row loses its white mark. Kuluu: Party B window drops one of two yellow dots, own party-leader row gets no alliance mark, and the alliance mark is a second yellow dot instead of white. Session state has is_alliance_leader, so this is presentation."
+   "reason": "Re-checked on 4c9df2602: when the alliance leader moves to the other party leader, the white mark leaves the old leader row and appears beside the yellow mark on the new leader row, as the recorded reference does. The new leader state was set on the local server by SQL; the server sent its normal party packets."
   },
   {
    "family": "party",
