@@ -9294,9 +9294,9 @@
    "identity": "november",
    "scenario": "Monster family atmo Atomos (model 2325) (group 554): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-tier1-paired-observations-20261206-survey-131d-w265.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w265 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "In the reference the fog ends with the mob; in Kuluu the body disappears at death and no fog was ever drawn.",
-   "reason_class": "needs-fix",
+   "evidence": "docs/monster-family-tier1-paired-observations-20261206-survey-131d-w265.json (stored reference half) | artifacts/implement-b978-w40/recheck39/atomos-2325-death.jpg (Kuluu built from 4c9df2602, local slot 1 synmob 2325, setHP 0 while engaged; synthetic provider, not LSB-produced behaviour)",
+   "reason": "Re-checked on 4c9df2602: Kuluu now draws the purple fog while engaged and the fog ends after the mob dies, with no body left, which agrees with the recorded reference (fog ends with the mob). Not compared: removal time and the death-phase frames, because the stored reference frames were not readable on the re-check host. Needs a paired death capture.",
+   "reason_class": "undecided",
    "needs": [
     "kuluu-next-w7r7.43"
    ]
@@ -10196,7 +10196,7 @@
    "scenario": "Monster family atmo (model 29) (group 21): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Reference clips btl0 then ma10 (2.29 s) with a purple and gold pillar at the body; Kuluu plays btl0, ma10 (2.25 s) and keeps a dark tentacle body with no pillar. Same pattern as the Atomos class on kuluu-next-w7r7.43.",
+   "reason": "Re-checked Kuluu-only on 4c9df2602 (engaged): Kuluu still draws the dark tentacle body and no purple and gold pillar; the recorded reference plays btl0 then ma10 with the pillar. Kuluu evidence artifacts/implement-b978-w40/recheck39/atomos-29-2321.jpg.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.43"
