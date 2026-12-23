@@ -303,11 +303,11 @@
   {
    "family": "npc",
    "scenario": "Treasure chest with a key: trade flow and result lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7b3c",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p131-open.png; artifacts/survey-chest84/ref-result.png; artifacts/survey-chest84/kul-result.png; kuluu-next-0x8c.11",
+   "evidence": "artifacts/survey-chest84/ref-result.png; artifacts/survey-chest84/offer.png; artifacts/implement-b978-w66/7b3c/kul-result-fixed.png; artifacts/implement-b978-w66/7b3c/kul-offer.png; artifacts/implement-b978-w66/7b3c/kul-chatlog.json; kuluu-next-0x8c.11",
    "reason_class": "needs-fix",
-   "reason": "Same-gil November isolated-provider trial: reference displays unlock before gil award; Kuluu displays gil award before unlock. Amounts differ because provider rewards are random. Kuluu used typed trade in this trial, so its trade-menu behavior and packet order were not re-established; prior trade-flow evidence remains separate.",
+   "reason": "Gil case re-trial: Kuluu opens the chest through Commands > Trade and logs \"You unlock the chest!\" before \"obtains N gil.\", as the stored reference does. The item-reward lines are not paired.",
    "identity": "november"
   },
   {
