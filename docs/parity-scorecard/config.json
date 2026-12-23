@@ -204,21 +204,19 @@
   {
    "family": "config",
    "scenario": "Config > Gameplay: pointer applies Inventory Type choice",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ctw2.5",
-   "evidence": "artifacts/ctw2-1-kuluu-20261123/{type2-center,type2-ref,type1-click}.png and requests.jsonl; kuluu-next-ctw2.1",
-   "reason_class": "needs-fix",
-   "reason": "The November reference applies a clicked choice. Kuluu build dc37993b080d3921 leaves either choice unchanged when clicked at its visible center. Keyboard Enter applies the focused choice in both. Current HEAD needs a re-trial.",
+   "evidence": "artifacts/implement-b978-w38/config-gameplay-pointer.png; docs/config-page-observations.md",
+   "reason": "Kuluu (branch implement-b978-w38), key-drive pointer: a click on Type 2 then Type 1 applies each choice and moves focus to the pill; config reads back 1 then 0.",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Gameplay: pointer grabs Sound Effects Volume",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ctw2.5",
-   "evidence": "artifacts/ctw2-1-kuluu-20261123/{drag,drag-ref,slider-keyboard,verified-restored}.png and requests.jsonl; kuluu-next-ctw2.1",
-   "reason_class": "needs-fix",
-   "reason": "Dragging the track grabs the slider in the reference. In Kuluu build dc37993b080d3921 it leaves focus on Inventory Type. Keyboard grab and step behavior agree. Current HEAD needs a re-trial.",
+   "evidence": "artifacts/implement-b978-w38/config-gameplay-pointer.png; docs/config-page-observations.md",
+   "reason": "Kuluu (branch implement-b978-w38), key-drive pointer: a drag on the track grabs the slider and leaves it full as the reference does; Left and Right step it while grabbed and do nothing after release.",
    "identity": "november"
   },
   {
