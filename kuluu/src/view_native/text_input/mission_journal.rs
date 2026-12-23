@@ -37,7 +37,7 @@ pub(super) const OWNER: MenuProviderId = MenuProviderId("missions");
 const IDEOGRAPHIC_SPACE: &str = "\u{81}@";
 
 const TITLE: &str = "Missions";
-const LIST_TITLE: &str = "Allegiance";
+const LIST_TITLE: &str = "Search by Allegiance";
 const LIST_HELP: &str = "View list of current missions.";
 const NO_CURRENT: &str = "No current missions.";
 const NO_COMPLETED: &str = "No completed missions.";
@@ -440,7 +440,10 @@ fn category_list(nation: Option<u8>) -> MenuPageContent {
         title: LIST_TITLE.into(),
         rows,
         vertical: MenuVerticalPolicy::Wrap,
-        presentation: MenuPresentation::default(),
+        presentation: MenuPresentation {
+            untitled_list: true,
+            ..default()
+        },
     }
 }
 

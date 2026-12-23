@@ -2355,7 +2355,11 @@ pub(super) struct TitleRuleVisibility<'w, 's> {
 /// HUD font has no angle-quote glyphs (kuluu-next-q7y.12).
 fn root_aware_title(view: &PaneView, dynamic: &DynamicMenu) -> String {
     if let Some(projection) = dynamic.provider_projection(view.kind) {
-        return projection.title.clone();
+        return if projection.presentation.untitled_list {
+            String::new()
+        } else {
+            projection.title.clone()
+        };
     }
     let title = menu_title(view.kind);
     if view.kind == MenuKind::Root && dynamic.root.page_hint() {

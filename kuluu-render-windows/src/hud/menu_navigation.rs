@@ -68,6 +68,8 @@ pub struct MenuPresentation {
     pub counter: Option<(usize, usize)>,
     /// The row drawn with an underline, as Mode Switch marks the active mode.
     pub underlined_row: Option<MenuRowId>,
+    /// Name the page in the help bar only: the list draws no title.
+    pub untitled_list: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
