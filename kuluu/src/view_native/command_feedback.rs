@@ -237,6 +237,10 @@ pub fn chat_lines(
             Vec::new()
         }
         CommandFeedback::CommandError { echo } => command_error_lines(&echo),
+        CommandFeedback::KeyCommandError => vec![mode_line(
+            Some(COMMAND_ERROR_CHAT_MODE),
+            COMMAND_ERROR_TEXT.into(),
+        )],
         CommandFeedback::CommandErrorWithCause { cause, echo } => {
             let line = root.and_then(|root| {
                 tables.compose(

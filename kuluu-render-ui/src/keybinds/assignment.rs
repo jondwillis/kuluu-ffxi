@@ -364,11 +364,18 @@ impl KeyAssignments {
             }
         }
         for row in self.changed(AssignList::Commands) {
-            let (Some(from), to) = (row.default, self.key(AssignList::Commands, row)) else {
-                continue;
-            };
+            let to = self.key(AssignList::Commands, row);
             for &action in command_actions(row.id) {
-                bindings.move_binds(action, from, to, |mods| *mods != Modifiers::NONE);
+                match row.default {
+                    Some(from) => {
+                        bindings.move_binds(action, from, to, |mods| *mods != Modifiers::NONE)
+                    }
+                    None => {
+                        if let Some(key) = to {
+                            bindings.add_chords(action, key);
+                        }
+                    }
+                }
             }
         }
     }
@@ -444,7 +451,7 @@ fn movement_actions(id: &str) -> &'static [Action] {
 }
 
 /// The chord actions a Commands row's letter drives with Ctrl or Alt held.
-/// Rows with no chord in Kuluu move nothing.
+/// An unbound row has no chord until a key is assigned to it.
 fn command_actions(id: &str) -> &'static [Action] {
     match id {
         "attack" => &[Action::ChordAttack],
@@ -460,6 +467,14 @@ fn command_actions(id: &str) -> &'static [Action] {
         "change_view" => &[Action::ChordFirstPerson],
         "heal" => &[Action::ChordHeal],
         "check" => &[Action::ChordCheck],
+        "main_menu" => &[Action::OpenMenu],
+        "hide_windows" => &[Action::ToggleHud],
+        "screenshot" => &[Action::Screenshot],
+        "walk_run" => &[Action::ToggleWalk],
+        "zoom_in" => &[Action::CameraZoomIn],
+        "zoom_out" => &[Action::CameraZoomOut],
+        "ranged_attack" => &[Action::ChordRangedAttack],
+        "call_for_help" => &[Action::ChordCallForHelp],
         "chat_say" => &[Action::ChatSay],
         "chat_party" => &[Action::ChatParty],
         "chat_tell" => &[Action::ChatTell],
@@ -640,6 +655,48 @@ mod tests {
                 );
             }
         }
+    }
+
+    fn chord(held: KeyCode, key: KeyCode) -> bevy::input::ButtonInput<KeyCode> {
+        let mut keys = bevy::input::ButtonInput::default();
+        keys.press(held);
+        keys.press(key);
+        keys
+    }
+
+    #[test]
+    fn every_commands_row_has_a_chord_once_it_holds_a_key() {
+        // Cancel answers through its bare key and the logical chords.
+        for row in COMMANDS.iter().filter(|row| row.id != "cancel") {
+            let actions = command_actions(row.id);
+            assert!(!actions.is_empty(), "{}", row.id);
+            let table = match row.default {
+                Some(_) => KeyAssignments::default(),
+                None => assigned(AssignList::Commands, row.id, KeyCode::KeyG),
+            };
+            let key = table.key(AssignList::Commands, row).unwrap();
+            for preset in Preset::ALL {
+                let bindings = applied(&table, *preset);
+                for held in [KeyCode::ControlLeft, KeyCode::AltLeft] {
+                    assert!(
+                        bindings.just_pressed(actions[0], &chord(held, key)),
+                        "{} {preset:?}",
+                        row.id
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_moved_menu_chord_leaves_the_bare_key_of_the_compact_sizes() {
+        let table = assigned(AssignList::Commands, "main_menu", KeyCode::KeyG);
+        let bindings = applied(&table, Preset::Compact1);
+        assert!(holds(&bindings, Action::OpenMenu, KeyCode::Minus));
+        let moved = chord(KeyCode::ControlLeft, KeyCode::KeyG);
+        assert!(bindings.just_pressed(Action::OpenMenu, &moved));
+        let old = chord(KeyCode::ControlLeft, KeyCode::Minus);
+        assert!(!bindings.just_pressed(Action::OpenMenu, &old));
     }
 
     #[test]

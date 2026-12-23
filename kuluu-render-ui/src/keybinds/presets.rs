@@ -61,14 +61,10 @@ fn shared() -> Vec<(Action, KeyBind)> {
     vec![
         (Action::OpenChat, KeyBind::new(KeyCode::Space)),
         (Action::OpenChatCommand, KeyBind::new(KeyCode::Slash)),
-        (Action::OpenMenu, KeyBind::new(KeyCode::Minus)),
         (Action::ConfirmAction, KeyBind::new(KeyCode::Enter)),
         (Action::ToggleAutorun, KeyBind::new(KeyCode::KeyR)),
         (Action::ToggleLockOn, KeyBind::new(KeyCode::KeyH)),
         (Action::ToggleFirstPerson, KeyBind::new(KeyCode::KeyV)),
-        (Action::ToggleWalk, KeyBind::new(KeyCode::KeyZ)),
-        (Action::CameraZoomIn, KeyBind::new(KeyCode::Period)),
-        (Action::CameraZoomOut, KeyBind::new(KeyCode::Comma)),
         (Action::TogglePassiveCursor, KeyBind::new(KeyCode::Insert)),
         (Action::ToggleHud, KeyBind::new(KeyCode::ScrollLock)),
         (Action::Screenshot, KeyBind::new(KeyCode::PrintScreen)),
@@ -125,6 +121,10 @@ fn compact_base() -> Vec<(Action, KeyBind)> {
         )
     });
     pairs.extend([
+        (Action::OpenMenu, KeyBind::new(KeyCode::Minus)),
+        (Action::ToggleWalk, KeyBind::new(KeyCode::KeyZ)),
+        (Action::CameraZoomIn, KeyBind::new(KeyCode::Period)),
+        (Action::CameraZoomOut, KeyBind::new(KeyCode::Comma)),
         (Action::Heal, KeyBind::new(KeyCode::KeyH)),
         (Action::Screenshot, KeyBind::new(KeyCode::BracketLeft)),
         (Action::ToggleHud, KeyBind::new(KeyCode::BracketRight)),
@@ -165,10 +165,25 @@ const CHORDS: [(Action, KeyCode); 20] = [
     (Action::ChordCheck, KeyCode::KeyC),
 ];
 
+/// Commands rows whose action also has a bare key at some size, so their Ctrl
+/// and Alt chords join that bind instead of replacing it. The reference's Full
+/// layout ignored bare -, ], Z, period and comma (docs/key-assignment-commands-chords-observations-20261223.json).
+const ADDED_CHORDS: [(Action, KeyCode); 6] = [
+    (Action::OpenMenu, KeyCode::Minus),
+    (Action::ToggleHud, KeyCode::BracketRight),
+    (Action::Screenshot, KeyCode::BracketLeft),
+    (Action::ToggleWalk, KeyCode::KeyZ),
+    (Action::CameraZoomIn, KeyCode::Period),
+    (Action::CameraZoomOut, KeyCode::Comma),
+];
+
 fn bind_chords(bindings: &mut Bindings) {
     for (action, key) in CHORDS {
         bindings.insert(action, KeyBind::with(key, Modifiers::CTRL));
         bindings.set_alternate(action, KeyBind::with(key, Modifiers::ALT));
+    }
+    for (action, key) in ADDED_CHORDS {
+        bindings.add_chords(action, key);
     }
 }
 
@@ -196,6 +211,10 @@ fn compact_alternates(bindings: &mut Bindings) {
     ] {
         bindings.set_alternate(action, KeyBind::new(key));
     }
+    // Numpad 9 and Numpad 3 zoom at every size
+    // (docs/key-assignment-commands-chords-observations-20261223.json).
+    bindings.add_key(Action::CameraZoomIn, KeyCode::Numpad9);
+    bindings.add_key(Action::CameraZoomOut, KeyCode::Numpad3);
 }
 
 /// Compact 1 has no turn keys; Compact 2 adds Q and E for them. Both compact
@@ -222,10 +241,6 @@ pub fn compact2() -> Bindings {
     ]);
     let mut bindings = Bindings::from_pairs(pairs);
     compact_alternates(&mut bindings);
-    // Compact 2 zooms with Numpad 9 and Numpad 3 as well as the shared keys
-    // (docs/config-client-local-paired-observations-20261128.json, keyboard-zoom).
-    bindings.set_alternate(Action::CameraZoomIn, KeyBind::new(KeyCode::Numpad9));
-    bindings.set_alternate(Action::CameraZoomOut, KeyBind::new(KeyCode::Numpad3));
     bindings
 }
 
@@ -252,11 +267,13 @@ pub fn standard() -> Bindings {
         // Retail full keyboard: "Select active window" is Numpad + (F is the
         // compact-keyboard binding inherited from shared()).
         (Action::SelectActiveWindow, KeyBind::new(KeyCode::NumpadAdd)),
+        (Action::OpenMenu, KeyBind::new(KeyCode::NumpadSubtract)),
+        (Action::CameraZoomIn, KeyBind::new(KeyCode::Numpad9)),
+        (Action::CameraZoomOut, KeyBind::new(KeyCode::Numpad3)),
     ]);
     let mut bindings = Bindings::from_pairs(pairs);
     bind_chords(&mut bindings);
     bindings.set_alternate(Action::ConfirmAction, KeyBind::new(KeyCode::NumpadEnter));
-    bindings.set_alternate(Action::OpenMenu, KeyBind::new(KeyCode::NumpadSubtract));
     // The reference also opens the Log Window on F with the full keyboard.
     bindings.set_alternate(Action::SelectActiveWindow, KeyBind::new(KeyCode::KeyF));
     // Window cancel and confirm also answer Ctrl or Alt with N and Y (w46 spec,
@@ -391,7 +408,17 @@ mod tests {
             Some(KeyBind::new(KeyCode::Numpad6))
         );
         assert!(b.matches_keycode(Action::OpenMenu, KeyCode::NumpadSubtract));
-        assert!(b.matches_keycode(Action::OpenMenu, KeyCode::Minus));
+        for (action, key) in [
+            (Action::OpenMenu, KeyCode::Minus),
+            (Action::ToggleWalk, KeyCode::KeyZ),
+            (Action::CameraZoomIn, KeyCode::Period),
+            (Action::CameraZoomOut, KeyCode::Comma),
+            (Action::ToggleHud, KeyCode::BracketRight),
+        ] {
+            assert!(!b.matches_keycode(action, key), "{action:?}");
+        }
+        assert!(b.matches_keycode(Action::CameraZoomIn, KeyCode::Numpad9));
+        assert!(b.matches_keycode(Action::CameraZoomOut, KeyCode::Numpad3));
         assert!(!b.matches_keycode(Action::MoveForward, KeyCode::KeyW));
         assert_eq!(
             Bindings::default().get(Action::MoveForward),
@@ -615,21 +642,18 @@ mod tests {
     /// (docs/config-client-local-paired-observations-20261128.json, keyboard-zoom).
     /// Compact 1 and the Full layout were not observed with those keys.
     #[test]
-    fn only_compact2_binds_keypad_zoom() {
-        let compact2 = Preset::Compact2.bindings();
-        for (action, key) in [
-            (Action::CameraZoomIn, KeyCode::Numpad9),
-            (Action::CameraZoomOut, KeyCode::Numpad3),
-        ] {
-            assert!(compact2.matches_keycode(action, key), "{action:?} {key:?}");
-            let mut keys = bevy::input::ButtonInput::default();
-            keys.press(key);
-            assert!(compact2.pressed(action, &keys), "{action:?} {key:?}");
-        }
-        for preset in [Preset::Compact1, Preset::Standard] {
+    fn every_size_zooms_on_the_keypad() {
+        for preset in Preset::ALL {
             let b = preset.bindings();
-            assert!(!b.matches_keycode(Action::CameraZoomIn, KeyCode::Numpad9));
-            assert!(!b.matches_keycode(Action::CameraZoomOut, KeyCode::Numpad3));
+            for (action, key) in [
+                (Action::CameraZoomIn, KeyCode::Numpad9),
+                (Action::CameraZoomOut, KeyCode::Numpad3),
+            ] {
+                assert!(b.matches_keycode(action, key), "{preset:?} {action:?}");
+                let mut keys = bevy::input::ButtonInput::default();
+                keys.press(key);
+                assert!(b.pressed(action, &keys), "{preset:?} {action:?}");
+            }
         }
     }
 
