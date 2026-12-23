@@ -1053,11 +1053,12 @@
   {
    "family": "mog-house",
    "scenario": "Gardening: mature plant flowers glow",
-   "status": "matched",
-   "reason": "Both draw a yellow glow and points of light around the stage 10 herb flowers.",
+   "status": "different",
+   "reason": "At Vana 21:5x the reference draws only the faint fl halo generators (kah1 has no instance); Kuluu also draws the kah points of light and a brighter halo. The reference drew points in the c20 frame, so what gates kah is not established.",
    "bead": "kuluu-next-88dy",
-   "evidence": "reference artifacts/survey-8409-n/ref/c20-mature.png; Kuluu 794f37bc5 artifacts/implement-1462-w68/k7-pot-near.png, glow-compare.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-1462-w68/r6, r7, glow3.png; reference artifacts/survey-8409-n/ref/c20-mature.png; Kuluu 4c269fbb6",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }
