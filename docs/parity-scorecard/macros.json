@@ -201,11 +201,10 @@
   {
    "family": "macros",
    "scenario": "Edit Macros: pad north opens the Options window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.8.11",
-   "evidence": "docs/macro-picker-gamepad-survey-131d-w532-20261209.json; reference vpad build xi-ref-vpad baseline, Kuluu target/debug/kuluu baseline profile, Shadecheck/Shadenative xi-trial, 2026-12-09, scratch build/survey-131d-w532",
-   "reason_class": "needs-fix",
-   "reason": "Reference pad north opens Options (Copy Line focused); Kuluu pad north does nothing.",
+   "evidence": "artifacts/implement-b978-w39/vxne811/pad-north-line-edit.jpg; docs/macro-picker-gamepad-survey-131d-w532-20261209.json",
+   "reason": "Pad north on a command line opens Line Edit with Copy Line focused and its help line, as the reference recorded.",
    "identity": "november"
   },
   {
