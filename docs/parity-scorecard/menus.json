@@ -51,11 +51,11 @@
   {
    "family": "menus",
    "scenario": "Missions category menu: help title text and category list header",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference: the help title box reads 'Search by Allegiance' as a scrolling marquee in the narrow box, and the category list has no header text. Kuluu: the title box reads a static 'Allegiance' and the list box adds an 'Allegiance' header.",
+   "reason": "Matched on Kuluu 1cea3390f: title box reads 'Search by Allegiance' and the list box has no header. The reference scrolls the title in a narrower box; Kuluu fits the box to the text.",
    "bead": "kuluu-next-00h0",
-   "evidence": "artifacts/implement-b978-w64/00h0/",
+   "evidence": "artifacts/implement-3417-w2/00h0-missions-kuluu.png (Kuluu 1cea3390f, main menu > Missions 2026-12-23): title Search by Allegiance, no list header; reference artifacts/implement-b978-w64/00h0/. The title box fits the text instead of the reference marquee (presentation).",
    "identity": "november"
   }
  ]
