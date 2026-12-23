@@ -4,26 +4,6 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
-   "scenario": "Monster family san (model 763) (group 217): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same set of grey poles with a red banner at the spot; both play btl0 then idl0 with matching clip lengths (about 16.5 s). Class from the runsheet: npc, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family san (model 763) (group 217): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The poles and banner are gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
    "scenario": "Monster family bas (model 764) (group 218): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -10695,6 +10675,15 @@
    "reason": "Paired 2026-12-22 (implement-b978-w36), local lock copy, West Ronfaure, baseline profile, Kuluu debug build. Sleepga II: the reference aura base shows about three nested ring outlines; Kuluu shows one disc. Generator ge30 element counts and scales agree, so the cause is in drawing.",
    "bead": "kuluu-next-dwfc.4.7",
    "evidence": "docs/effects-spell-row-retrial-observations-20261222.json; artifacts/implement-b978-w36/spells/sleepga2_pillar_zoom.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ru'Aun Gardens floor at 0,-56,-590: stone and grass textures of the sub-area interior",
+   "status": "matched",
+   "reason": "Kuluu c4bf5b15b draws the zone's stone and grass textures with the reference layout (paired stored frame); stone tint differs by about 14 levels at a later Vana time.",
+   "bead": "kuluu-next-4cz2",
+   "evidence": "docs/ruaun-floor-subarea-textures-observations-20261222.json",
    "identity": "november"
   }
  ]
