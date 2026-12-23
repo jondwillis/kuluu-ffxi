@@ -289,6 +289,8 @@ pub struct MmbSubMesh {
     pub uvs: Vec<[f32; 2]>,
     pub colors: Vec<[f32; 4]>,
     pub indices: Vec<u32>,
+    /// See [`mmb::MmbModel::camera_indices`].
+    pub camera_faces: Option<std::sync::Arc<[u32]>>,
 
     pub blending: u16,
     /// Per-vertex blend displacement of a vertex-blend section; `None` for plain sections.
@@ -388,14 +390,16 @@ pub fn load_mmb(root: &DatRoot, file_id: u32, chunk_idx: usize) -> Result<Loaded
             .collect();
 
         let vert_count = m.vertices.len() as u16;
-        let indices: Vec<u32> = m
-            .indices
-            .as_chunks::<3>()
-            .0
-            .iter()
-            .filter(|t| t[0] < vert_count && t[1] < vert_count && t[2] < vert_count)
-            .flat_map(|t| [t[0] as u32, t[1] as u32, t[2] as u32])
-            .collect();
+        let in_range = |indices: &[u16]| -> Vec<u32> {
+            indices
+                .as_chunks::<3>()
+                .0
+                .iter()
+                .filter(|t| t[0] < vert_count && t[1] < vert_count && t[2] < vert_count)
+                .flat_map(|t| [t[0] as u32, t[1] as u32, t[2] as u32])
+                .collect()
+        };
+        let indices = in_range(&m.indices);
         if indices.is_empty() {
             continue;
         }
@@ -406,6 +410,10 @@ pub fn load_mmb(root: &DatRoot, file_id: u32, chunk_idx: usize) -> Result<Loaded
             uvs,
             colors,
             indices,
+            camera_faces: m
+                .camera_indices
+                .as_deref()
+                .map(|indices| in_range(indices).into()),
             blending: m.blending,
             blend_deltas: m
                 .vertex_blend_enabled
@@ -961,6 +969,9 @@ pub fn process_load_mmb_requests(
                             bevy::camera::visibility::RenderLayers::default()
                                 .with(kuluu_render_core::map_state::MINIMAP_BAKE_LAYER),
                         ));
+                        if let Some(faces) = &sub.camera_faces {
+                            child.insert(kuluu_render_core::components::CameraFaces(faces.clone()));
+                        }
                     }
 
                     child.insert(mesh_debug_bundle(

@@ -2149,28 +2149,107 @@ fn furniture_meshes_shorten_the_camera_ray_only_while_the_switch_is_on() {
     assert_eq!(hits.1, Some(2.0));
 }
 
-/// Both faces of a furnishing lie on the look-to-eye segment: the eye clips on the face nearest
-/// itself, and the zone and door rays keep the nearest face to the look point.
+/// Recorded reference frames of a held turn in a furnished Mog House: each row is the azimuth, the eye
+/// distance of the frame before and the eye distance the reference drew, in yalms
+/// (docs/furniture-camera-collision-strip-rule-observations-20261223.json). One frame is four ticks.
 #[test]
-fn the_free_eye_clips_on_the_furnishing_face_nearest_the_eye() {
-    let face = |z: f32| {
-        CollisionBvh::from_world_triangles(vec![[
-            Vec3::new(-1.0, -1.0, z),
-            Vec3::new(1.0, -1.0, z),
-            Vec3::new(0.0, 1.0, z),
-        ]])
+fn a_held_turn_among_furnishings_repeats_the_recorded_reference_eye() {
+    const FURNISHINGS: [(u16, i8, i8); 3] = [(77, 4, 11), (124, 10, 10), (24, 13, 13)];
+    const LOOK: Vec3 = Vec3::new(0.0, 1.14, 0.0);
+    const TOLERANCE: f32 = 0.03;
+    const FRAMES: [(f32, f32, f32); 16] = [
+        // The near face of the bookshelf end post stops the eye.
+        (-57.59, 3.0, 0.359),
+        (-63.99, 0.359, 0.307),
+        (-70.39, 0.307, 0.270),
+        // The ray crosses the post, and no face that stops the camera lies on it.
+        (-76.79, 0.270, 2.036),
+        (-83.19, 2.036, 2.869),
+        (-108.79, 0.626, 2.328),
+        (-114.38, 0.553, 2.275),
+        // A shelf upright, then the far face of the post.
+        (-89.59, 2.869, 1.401),
+        (-95.99, 1.401, 0.607),
+        (-102.39, 0.607, 0.626),
+        // The wardrobe.
+        (93.28, 3.0, 0.652),
+        (98.88, 3.0, 0.664),
+        (99.67, 0.652, 0.667),
+        (164.47, 0.345, 2.106),
+        (168.01, 0.014, 0.371),
+        (168.83, 0.100, 0.355),
+    ];
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
     };
-    let (near, far) = (face(1.0), face(2.0));
+    let read = |file_id: u32| {
+        let location = root.resolve(file_id).unwrap();
+        std::fs::read(location.path_under(&root)).unwrap()
+    };
+    let table = ffxi_dat::furnishing::FurnishingTable::parse(&read(
+        ffxi_dat::furnishing::FURNISHING_DATA_FILE_ID,
+    ))
+    .unwrap();
+    let mut meshes = Vec::new();
+    for (item, column, row) in FURNISHINGS {
+        let cell = ffxi_dat::furnishing::FurnishingCell {
+            floor: 0,
+            column,
+            level: 0,
+            row,
+            rotation: 0,
+        };
+        let (position, yaw) = table.record(item).unwrap().floor_pose(cell).unwrap();
+        let place = kuluu_render::dat_mzb::placement_bevy_transform(
+            Vec3::ONE,
+            Vec3::new(0.0, yaw, 0.0),
+            Vec3::from_array(position),
+        );
+        let file_id = ffxi_dat::vehicle::static_model_file_id(u32::from(item)).unwrap();
+        let chunks = ffxi_dat::walk(&read(file_id))
+            .filter_map(Result::ok)
+            .enumerate()
+            .filter(|(_, chunk)| chunk.kind == ffxi_dat::ChunkKind::Mmb as u8)
+            .map(|(index, _)| index)
+            .collect::<Vec<_>>();
+        for chunk in chunks {
+            for part in kuluu_render::dat_mmb::load_mmb(&root, file_id, chunk)
+                .unwrap()
+                .submeshes
+            {
+                let corner =
+                    |i: u32| place.transform_point3(Vec3::from_array(part.positions[i as usize]));
+                let faces = part.camera_faces.expect("a furnishing stores strips");
+                meshes.push(CollisionBvh::from_world_triangles(
+                    faces
+                        .as_chunks::<3>()
+                        .0
+                        .iter()
+                        .map(|t| t.map(corner))
+                        .collect(),
+                ));
+            }
+        }
+    }
     let zone = CollisionBvh::from_world_triangles(Vec::new());
-    let meshes = [&near, &far];
+    let furniture = meshes.iter().collect::<Vec<_>>();
     let world = CameraWorld {
         zone: &zone,
         doors: None,
-        furniture: &meshes,
+        furniture: &furniture,
     };
-    let clip = |reach: f32| world.eye_clip(Vec3::ZERO, Vec3::Z, reach);
-    assert!((clip(3.0).expect("hit") - 2.0).abs() < 1e-5);
-    assert!((clip(1.5).expect("hit") - 1.0).abs() < 1e-5);
-    assert_eq!(clip(0.5), None);
-    assert!((world.ray_cast(Vec3::ZERO, Vec3::Z, 3.0).expect("hit") - 1.0).abs() < 1e-5);
+    for (azimuth, before, recorded) in FRAMES {
+        let (x, z) = azimuth.to_radians().sin_cos();
+        let start = LOOK + Vec3::new(x, 0.0, -z) * before;
+        let seconds = 4.0 / super::super::input::RETAIL_MOVE_TICKS_PER_SEC;
+        let (eye, height) = follow_free_eye(start, LOOK, seconds, Vec3::Z, None, false, &mut 0.0);
+        let trail = &mut EyeTrail::default();
+        let eye = meet_terrain(start, eye, LOOK, height.holdoff, false, trail, &world);
+        let eye = finish_free_eye(Some(start), eye, LOOK, &world);
+        let drawn = Vec2::new(eye.x, eye.z).length();
+        assert!(
+            (drawn - recorded).abs() < TOLERANCE,
+            "azimuth {azimuth}: drew {drawn}, the reference drew {recorded}"
+        );
+    }
 }

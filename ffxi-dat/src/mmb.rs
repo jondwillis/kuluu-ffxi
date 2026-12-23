@@ -541,6 +541,14 @@ pub struct MmbModel {
     pub vertices: Vec<MmbVertex>,
 
     pub indices: Vec<u16>,
+
+    /// The triangles of [`Self::indices`] that stop the reference camera, or `None` for a section
+    /// stored as a list.
+    ///
+    /// Reference observation: of the triangles a stored strip spells out, counted from 0 with the
+    /// degenerate ones included, the reference camera stops only at those in odd places
+    /// (docs/furniture-camera-collision-strip-rule-observations-20261223.json).
+    pub camera_indices: Option<Vec<u16>>,
 }
 
 // research/xim ZoneMeshSection.kt parseMesh — the section vertex record is 16-byte texture name,
@@ -779,6 +787,7 @@ pub fn parse_models(decrypted: &[u8]) -> Vec<MmbModel> {
             off += 4;
 
             let mut indices: Vec<u16> = Vec::new();
+            let mut odd_places: Vec<u16> = Vec::new();
             let is_list = d3 != MESH_TYPE_STATIC_STRIP;
             if off + num_indices * 2 > decrypted.len() {
                 break;
@@ -799,6 +808,7 @@ pub fn parse_models(decrypted: &[u8]) -> Vec<MmbModel> {
                     }
                     if i % 2 == 1 {
                         indices.extend_from_slice(&[i2, i1, i3]);
+                        odd_places.extend_from_slice(&[i2, i1, i3]);
                     } else {
                         indices.extend_from_slice(&[i1, i2, i3]);
                     }
@@ -817,6 +827,7 @@ pub fn parse_models(decrypted: &[u8]) -> Vec<MmbModel> {
                     vertex_blend_enabled: d3 == CONFIG_VERTEX_BLEND,
                     vertices,
                     indices,
+                    camera_indices: (!is_list).then_some(odd_places),
                 });
             }
         }
@@ -1297,6 +1308,7 @@ mod tests {
     const STATIC_BUMP_TYPE: u8 = 3;
     const JOINED_STRIP: [u16; 10] = [0, 1, 2, 3, 3, 4, 4, 5, 6, 7];
     const JOINED_TRIANGLES: [u16; 12] = [0, 1, 2, 2, 1, 3, 4, 5, 6, 6, 5, 7];
+    const JOINED_ODD_TRIANGLES: [u16; 6] = [2, 1, 3, 6, 5, 7];
 
     fn legacy_mmb(mesh_type: u8, indices: &[u16]) -> Vec<u8> {
         const PIECE_OFFSET: usize = 64;
@@ -1347,6 +1359,10 @@ mod tests {
             usize::from(LEGACY_FIXTURE_VERTICES)
         );
         assert_eq!(decoded[0].indices, JOINED_TRIANGLES);
+        assert_eq!(
+            decoded[0].camera_indices.as_deref(),
+            Some(&JOINED_ODD_TRIANGLES[..])
+        );
         assert!(!decoded[0].vertex_blend_enabled);
         assert_eq!(decoded[0].vertices[0].rgba, EXPECTED_RGBA);
     }
@@ -1358,6 +1374,7 @@ mod tests {
             let decoded = parse_models(&legacy_mmb(mesh_type, &LIST));
             assert_eq!(decoded.len(), 1);
             assert_eq!(decoded[0].indices, LIST);
+            assert_eq!(decoded[0].camera_indices, None);
             assert_eq!(
                 decoded[0].vertices.len(),
                 usize::from(LEGACY_FIXTURE_VERTICES)
