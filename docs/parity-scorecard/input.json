@@ -939,7 +939,7 @@
   },
   {
    "family": "input",
-   "scenario": "Key Assignment Commands chords at Full and Compact 1: Ctrl/Alt menu, hide, walk and zoom chords; bare keys per size; keypad zoom; assigned Ranged Attack and Call For Help under Compact 1",
+   "scenario": "Key Assignment Commands chords at Full and Compact 1: Ctrl and Alt menu chords; Ctrl hide, walk and zoom chords; bare keys per size; keypad zoom; assigned Ranged Attack and Call For Help under Compact 1",
    "status": "matched",
    "reason": "Full and Compact 1 in both: Ctrl+- and Alt+- open the menu; Ctrl+] hides the windows; Ctrl+Z toggles walk; Ctrl+. and Ctrl+, zoom; Numpad 9 and 3 zoom. Full in both: bare -, ], Z, period and comma do nothing. Compact 1 in both: bare -, ] and Z open the menu, restore windows and toggle walk; assigned Ranged Attack (Ctrl+G, Alt+G, no target) and Call For Help (Ctrl+D) print the same lines. Not covered: the screenshot chord, other Alt chords, Compact 2.",
    "bead": "kuluu-next-vxne.77",
