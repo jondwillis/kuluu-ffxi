@@ -454,8 +454,34 @@ impl ChatBuffer {
         }
     }
 
+    /// Removes and returns the run of non-space characters before the cursor.
+    pub fn take_word_before_cursor(&mut self) -> String {
+        let end = self.cursor();
+        let start = self.text[..end]
+            .char_indices()
+            .rev()
+            .take_while(|(_, c)| !c.is_whitespace())
+            .last()
+            .map_or(end, |(index, _)| index);
+        self.cursor = start;
+        self.text.drain(start..end).collect()
+    }
+
+    /// Right after a phrase token the whole phrase turns into plain text and
+    /// loses its last character, as the reference editor does.
     pub fn backspace(&mut self) {
         let end = self.cursor();
+        let phrase = self.text[..end]
+            .chars()
+            .next_back()
+            .and_then(|c| ffxi_proto::autotranslate::draft_token_text(c).map(|text| (c, text)));
+        if let Some((token, mut phrase)) = phrase {
+            phrase.pop();
+            let start = end - token.len_utf8();
+            self.text.replace_range(start..end, &phrase);
+            self.cursor = start + phrase.len();
+            return;
+        }
         self.move_left();
         let start = self.cursor();
         self.text.drain(start..end);

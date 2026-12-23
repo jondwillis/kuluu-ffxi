@@ -56,12 +56,11 @@
   {
    "family": "instances",
    "scenario": "Brenner: s2c 0x0E6 mode 2 score widget and allegiance nameplate icon",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.8",
-   "evidence": "docs/ballista-conflict-hud-paired-observations-20261222.json (synthetic provider, local server slot 1, pin 4cb22de1, game 30261102_0, baseline profile; frames artifacts/implement-b978-w41/conflict-hud/)",
+   "evidence": "docs/conflict-team-state-recheck-20261222.json (reference halves stored, Kuluu ec8816a5d; frames artifacts/implement-b978-w41/conflict-teams/)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The score widget matches. The own allegiance nameplate glyph differs: the reference draws another type glyph for itself. Cause: BallistaInfo is not decoded (kuluu-next-f6s0.27.2.8)."
+   "reason": "Score widget matched in the 20261222 trial; own crest now follows BallistaInfo under allegiance 2 to 6 without a Flamme flag."
   },
   {
    "family": "instances",

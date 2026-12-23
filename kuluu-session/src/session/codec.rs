@@ -1764,7 +1764,7 @@ pub(crate) fn build_subpacket_volunteer(sync: u16, text: &str) -> Vec<u8> {
 }
 
 pub(crate) fn build_subpacket_chat(sync: u16, kind: u8, text: &str) -> Vec<u8> {
-    let str_bytes = utf8_prefix_within(text, CHAT_TEXT_MAX_BYTES).as_bytes();
+    let str_bytes = ffxi_proto::autotranslate::encode_draft(text, CHAT_TEXT_MAX_BYTES);
     let str_len = str_bytes.len();
     let body_unpadded = 2 + str_len + 1;
     let body_padded = (body_unpadded + 3) & !3;
@@ -1779,7 +1779,7 @@ pub(crate) fn build_subpacket_chat(sync: u16, kind: u8, text: &str) -> Vec<u8> {
     ));
     buf[4] = kind;
 
-    buf[6..6 + str_len].copy_from_slice(&str_bytes[..str_len]);
+    buf[6..6 + str_len].copy_from_slice(&str_bytes);
 
     buf
 }
@@ -1794,7 +1794,7 @@ const CHAT_NAME_MESSAGE_OFFSET: usize = 4 + 1 + 1 + CHAT_NAME_SNAME_LEN;
 pub(crate) fn build_subpacket_tell(sync: u16, recipient: &str, text: &str) -> Vec<u8> {
     let r_bytes = utf8_prefix_within(recipient, CHAT_NAME_SNAME_LEN).as_bytes();
     let r_len = r_bytes.len();
-    let t_bytes = utf8_prefix_within(text, CHAT_TEXT_MAX_BYTES).as_bytes();
+    let t_bytes = ffxi_proto::autotranslate::encode_draft(text, CHAT_TEXT_MAX_BYTES);
     let t_len = t_bytes.len();
 
     let body_unpadded = 1 + 1 + CHAT_NAME_SNAME_LEN + t_len + 1;
@@ -1812,8 +1812,7 @@ pub(crate) fn build_subpacket_tell(sync: u16, recipient: &str, text: &str) -> Ve
 
     buf[6..6 + r_len].copy_from_slice(&r_bytes[..r_len]);
 
-    buf[CHAT_NAME_MESSAGE_OFFSET..CHAT_NAME_MESSAGE_OFFSET + t_len]
-        .copy_from_slice(&t_bytes[..t_len]);
+    buf[CHAT_NAME_MESSAGE_OFFSET..CHAT_NAME_MESSAGE_OFFSET + t_len].copy_from_slice(&t_bytes);
     buf
 }
 

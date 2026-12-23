@@ -66,9 +66,11 @@ pub use search_criteria::SearchCriteriaPlugin;
 pub use search_menu::SearchMenuPlugin;
 mod assist_moderation;
 mod link_menu_session;
+mod phrase_picker;
 mod player_search;
 pub use assist_moderation::AssistModerationPlugin;
 pub use link_menu_session::LinkMenuSessionPlugin;
+pub use phrase_picker::PhrasePickerPlugin;
 pub use player_search::{PlayerSearchSubmit, PlayerSearchUiPlugin, SearchFilter, SearchOrigin};
 
 mod settings_menu;
@@ -1838,7 +1840,7 @@ fn echo_sent_chat(
         spans: Vec::new(),
         channel,
         sender,
-        text,
+        text: ffxi_proto::autotranslate::display_draft(&text),
         server_ts: 0,
         local_seq: 0,
         stamp: String::new(),
@@ -1856,7 +1858,10 @@ fn push_local_tell_echo(scene_state: &mut SceneState, to: String, text: String) 
         // The reference prints a sent tell as ">>Recipient : text". A blank
         // sender draws the text bare, so the whole line goes in `text`.
         sender: String::new(),
-        text: format!(">>{to} : {text}"),
+        text: format!(
+            ">>{to} : {}",
+            ffxi_proto::autotranslate::display_draft(&text)
+        ),
         server_ts: 0,
         local_seq: 0,
         stamp: String::new(),

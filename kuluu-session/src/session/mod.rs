@@ -3426,12 +3426,21 @@ fn is_logout_start(text: &str) -> bool {
 
 /// Tells the player when outgoing text exceeds the wire budget; only whole characters are sent.
 fn report_chat_truncation(text: &str, event_tx: &EventSender) {
-    let sent = utf8_prefix_within(text, CHAT_TEXT_MAX_BYTES);
-    if sent.len() < text.len() {
+    let full = ffxi_proto::autotranslate::encode_draft(text, usize::MAX).len();
+    if full > CHAT_TEXT_MAX_BYTES {
+        let sent = text
+            .chars()
+            .scan(0, |bytes, c| {
+                *bytes += ffxi_proto::autotranslate::draft_token_tag(c)
+                    .map_or(c.len_utf8(), |tag| tag.len());
+                Some(*bytes)
+            })
+            .take_while(|&bytes| bytes <= CHAT_TEXT_MAX_BYTES)
+            .count();
         let _ = event_tx.send(AgentEvent::Error {
             message: format!(
                 "message truncated to {} of {} characters ({CHAT_TEXT_MAX_BYTES}-byte limit)",
-                sent.chars().count(),
+                sent,
                 text.chars().count()
             ),
         });
@@ -4215,6 +4224,7 @@ fn mh_door_entity(model: u16) -> Entity {
         mount_id: None,
         monstrosity: None,
         job_master_display: None,
+        ballista_info: None,
     }
 }
 

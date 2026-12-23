@@ -11,7 +11,7 @@ use kuluu_snapshot::{CharFlags, Entity, EntityKind};
 
 use crate::ui_element_atlas::UiElementDatRoot;
 use kuluu_render_core::name_claim::{
-    claim_color, is_called_for_help, pc_flags_are_real, pre_claim_color, team_color_row,
+    claim_color, is_called_for_help, pc_flags_are_real, pre_claim_color, team_color,
 };
 pub use kuluu_render_core::name_claim::{is_party_claimed, ncol, NameColorChoice, SelfContext};
 
@@ -27,11 +27,8 @@ pub const NAME_COLOR_COUNT: usize = 23;
 /// ALLEGIANCE_TYPE. A player's base is always PLAYER (charentity.cpp m_PlayTime), so a
 /// belligerent one reads BELLIGERENT_PLAYER_ALLEGIANCE on the wire; the MOB
 /// result only reaches it through an unvalidated `setAllegiance` script call.
-/// The colour logic deliberately does not branch on these — retail maps 8/9 to
-/// the PC row without returning, and for a belligerent player the claim/party/
-/// yell checks that follow, or the PC row itself, land on that same white, so
-/// falling through is equivalent; they exist to name the wire values in the
-/// tests pinning that behaviour.
+/// The team block gives a player with either value the PC or party row; these
+/// name the wire values in the tests pinning that behaviour.
 #[allow(dead_code)] // test fixture + wire documentation; see doc comment
 const BELLIGERENT_MOB_ALLEGIANCE: u8 = 0b1_000;
 #[allow(dead_code)]
@@ -239,27 +236,15 @@ pub fn name_color_choice_for(
 /// skipped, not guessed:
 /// - the forced `AUDIT_1D8` colour index: no s2c field carries it. An event
 ///   writes it, and the plate applies it through [`event_name_colour_choice`];
-/// - the `AUDIT_1D0 & 4` PvP team override — retail derives bit 4 from its party
-///   walk and gates on MovementFlags.PvPFlag, which LSB never writes (char_update.cpp
-///   hardcodes `Flags2.PvPFlag = 0`);
 /// - the linked-actor inheritance (`AUDIT_1D0 & 0x100`) — the bit is derived
 ///   client-side from CharmFlag; our `charm && !pet → PARTY` below is the
 ///   documented adaptation, and copying a partner's computed colour needs retail
 ///   internals that are not verifiable against LSB;
-/// - the `AUDIT_294` sub-allegiance switch — BallistaInfo byte 0x2E; declared in
-///   char_update.cpp but never written by any vendored path;
-/// - team categories 32–39 (even → row 18, odd → row 19) and the 40–43 pairing —
-///   nothing in vendored LSB writes them: `/setallegiance` caps at 6 and only
-///   reaches players, so an unvalidated `setAllegiance` script call is the sole
-///   source.
 ///
-/// Belligerence (8/9) does have a live wire source — char_update.cpp /
-/// char_status.cpp OR in 0x08 outside the Ferretory — but retail's block maps it
-/// to the PC row *without returning*, and for the belligerent *player* LSB
-/// actually produces, the checks that run after it here (claim, party, yell) and
-/// the PC row this function ends on land on that same white; falling through is
-/// the faithful port. Retail's GM rows sit between the allegiance block and the
-/// claim branch; `pre_claim_color` applies them only without a team allegiance.
+/// The team block is [`team_color`]
+/// (docs/conflict-nameplate-colour-research-20261202.md F5): it beats the GM, claim, yell,
+/// seeking and anonymous rows for a player, and a party mate takes the party row. A value
+/// without a row, such as BallistaInfo 8, falls through to the rules below.
 /// Self receives its own byte via 0x037
 /// `Flags2.BallistaFlg` (the server skips its own 0x0D), decoded into this same
 /// field.
@@ -275,18 +260,10 @@ pub fn name_color_choice(entity: &Entity, ctx: SelfContext<'_>) -> NameColorChoi
         return choice;
     }
 
-    // 8/9 (belligerence) take no row here: they are absent from
-    // ALLEGIANCE_COLOR_INDICES and fall through, as retail's block does - it
-    // writes the PC row without returning. The claim/party/yell checks below and
-    // the final PC row reproduce that white for the only case LSB can produce, a
-    // belligerent player - see `BELLIGERENT_PLAYER_ALLEGIANCE`.
-    //
-    // The nation/ballista rows do not return in retail either: the block writes
-    // the colour and keeps walking into the claim branch. Returning here is a
-    // known kuluu divergence for the *colour*; `is_party_claimed` does not
-    // inherit it, so an allegiance-carrying claim still raises battle music.
-    if let Some(row) = team_color_row(flags.allegiance) {
-        return Row(row);
+    // The team block ends the selection for a player. On other kinds every later rule
+    // overwrites it, so `team_color` answers for players only.
+    if let Some(choice) = team_color(entity, ctx) {
+        return choice;
     }
 
     if is_called_for_help(entity) {
@@ -612,25 +589,19 @@ mod tests {
         );
     }
 
-    /// `NameColorSet` writes the nation/ballista colour and keeps walking into
-    /// the claim branch, so a claimed monster carrying an allegiance still
-    /// raises the battle-music flag even though our colour precedence returns
-    /// the allegiance row early.
+    /// A monster never shows a team colour: the claim rules overwrite it (D3).
     #[test]
-    fn an_allegiance_carrying_claim_is_still_party_claimed() {
+    fn an_allegiance_carrying_claim_takes_the_claim_colour() {
         let party = [member(SELF_ID, 0), member(MATE_ID, 0)];
-        for (allegiance, row) in ALLEGIANCE_COLOR_INDICES {
+        for (allegiance, _) in ALLEGIANCE_COLOR_INDICES {
             let mut m = mob(MATE_ID);
             m.char_flags.allegiance = allegiance;
             assert_eq!(
                 name_color_choice(&m, solo(&party)),
-                NameColorChoice::Row(row),
+                NameColorChoice::Row(ncol::CLAIMED_BY_PARTY),
                 "allegiance {allegiance}"
             );
-            assert!(
-                is_party_claimed(&m, solo(&party)),
-                "allegiance {allegiance}"
-            );
+            assert!(is_party_claimed(&m, solo(&party)));
         }
     }
 
@@ -1118,6 +1089,82 @@ mod tests {
         assert!(
             dead.red < 0.75 && dead.red == dead.green && dead.green == dead.blue,
             "the dead row is a neutral grey"
+        );
+    }
+
+    fn team(id: u32, allegiance: u8, ballista_info: u8) -> Entity {
+        let mut e = entity(EntityKind::Pc, id);
+        e.char_flags.allegiance = allegiance;
+        e.char_flags.ballista_info = ballista_info;
+        e
+    }
+
+    #[test]
+    fn ballista_info_picks_the_row_over_the_allegiance() {
+        for (info, row) in [
+            (1, 18),
+            (2, 19),
+            (3, 20),
+            (4, 21),
+            (5, 22),
+            (6, 21),
+            (7, 22),
+        ] {
+            assert_eq!(
+                name_color_choice(&team(STRANGER_ID, 2, info), solo(&[])),
+                NameColorChoice::Row(row),
+                "BallistaInfo {info}"
+            );
+        }
+        assert_eq!(
+            name_color_choice(&team(STRANGER_ID, 2, 8), solo(&[])),
+            NameColorChoice::Row(ncol::PC),
+            "a value without a row writes nothing"
+        );
+    }
+
+    #[test]
+    fn a_party_mate_of_a_team_takes_the_party_row_and_the_player_does_not() {
+        let party = [member(SELF_ID, 0), member(STRANGER_ID, 0)];
+        assert_eq!(
+            name_color_choice(&team(STRANGER_ID, 3, 0), solo(&party)),
+            NameColorChoice::Row(ncol::PARTY)
+        );
+        assert_eq!(
+            name_color_choice(&team(SELF_ID, 3, 0), solo(&party)),
+            NameColorChoice::Row(19)
+        );
+    }
+
+    #[test]
+    fn a_team_colour_never_shows_on_a_non_player() {
+        for kind in [EntityKind::Npc, EntityKind::Mob] {
+            let mut e = entity(kind, STRANGER_ID);
+            e.char_flags.allegiance = 3;
+            assert_ne!(
+                name_color_choice(&e, solo(&[])),
+                NameColorChoice::Row(19),
+                "{kind:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn belligerent_and_parity_allegiances_end_the_selection() {
+        let mut belligerent = team(STRANGER_ID, BELLIGERENT_PLAYER_ALLEGIANCE, 0);
+        belligerent.char_flags.gm_level = 7;
+        belligerent.char_flags.yell = true;
+        assert_eq!(
+            name_color_choice(&belligerent, solo(&[])),
+            NameColorChoice::Row(ncol::PC)
+        );
+        assert_eq!(
+            name_color_choice(&team(STRANGER_ID, 0x20, 0), solo(&[])),
+            NameColorChoice::Row(18)
+        );
+        assert_eq!(
+            name_color_choice(&team(STRANGER_ID, 0x27, 0), solo(&[])),
+            NameColorChoice::Row(19)
         );
     }
 }

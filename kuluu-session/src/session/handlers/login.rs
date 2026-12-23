@@ -294,8 +294,8 @@ pub(super) fn handle(
                             mount_id: None,
                             monstrosity: None,
                             job_master_display: None,
+                            ballista_info: None,
                         },
-
                         pos_present: true,
                     });
 

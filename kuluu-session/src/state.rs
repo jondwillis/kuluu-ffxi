@@ -243,6 +243,9 @@ pub struct Entity {
     /// pos-only updates. PC-only; folded into `char_flags` at upsert time.
     #[serde(skip)]
     pub job_master_display: Option<bool>,
+    /// BallistaInfo of the last non-despawn 0x0D, folded into `char_flags` at upsert time.
+    #[serde(skip)]
+    pub ballista_info: Option<u8>,
 }
 
 /// Which retail colour a run of a chat line takes. Retail renders some
@@ -3109,6 +3112,12 @@ pub enum AgentEvent {
         /// research/XiPackets/world/server/0x000D).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         allegiance: Option<u8>,
+        /// Self BallistaInfo out of 0x037, the self counterpart of 0x0D's byte.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        ballista_info: Option<u8>,
+        /// The s2c 0x067/0x068 team word of the actor.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        team_word: Option<u32>,
         /// Self New Adventurer marker out of 0x037 `Flags3.NewCharacterFlag`,
         /// the self counterpart of 0x0D's flag.
         #[serde(default, skip_serializing_if = "Option::is_none")]

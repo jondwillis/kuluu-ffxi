@@ -4528,6 +4528,7 @@ version = "0.8.0"
 dependencies = [
  "ab_glyph",
  "bevy",
+ "encoding_rs",
  "ffxi-dat",
  "ffxi-proto",
  "ffxi-vocab",
