@@ -129,7 +129,8 @@ pub(super) fn waist_gated_selection(
         && matches!(selection.tier, PoseTier::Action)
 }
 
-/// Empties the upper-body and waist slots of a one-shot that has played out over a held gait.
+/// Empties the upper-body and waist slots of a one-shot that has played out over a held gait or
+/// stance.
 /// The queue keeps a completed body node until a request covers the body, and an upper-body clip
 /// that completes after the gait was asked for would hold its last frame until the next gait
 /// change. The reference empties the slot when the clip ends
@@ -179,7 +180,7 @@ pub(super) fn request_baseline_motion(
     };
     let state = &mut actor.baseline_motion;
     if state.requested == Some(key) && state.waist_gated == gated {
-        if matches!(selection.tier, PoseTier::Locomotion) && !selection.is_idle {
+        if matches!(selection.tier, PoseTier::Locomotion) {
             drop_played_out_layers(&mut prepared.queue, &state.nodes);
         }
         // A held gait keeps the rate its last pick set.
