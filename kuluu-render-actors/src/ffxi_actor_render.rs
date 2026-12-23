@@ -7878,23 +7878,6 @@ fn weapon_drawn(self_server_status: u8, has_active_target: bool, animation_locke
         && (has_active_target || animation_locked)
 }
 
-/// The travel components an actor the local input does not drive picks side and back steps from. The
-/// reference classifies travel only for an actor that keeps its face on a locked target, and sets that
-/// for the local player alone. A monster or NPC turns to face its travel and keeps the forward gait, so
-/// Kuluu must not read travel against a drawn heading that has not turned yet
-/// (docs/chase-travel-pick-and-respawn-swing-implement-1462-w78-20261223.json). Engaged PCs keep their sample: no
-/// paired observation covers a remote player yet.
-fn observed_travel_components(
-    engaged_pc: bool,
-    sample: &crate::combat_stance::MotionSample,
-) -> (f32, f32) {
-    if engaged_pc {
-        (sample.forward_component, sample.strafe_component)
-    } else {
-        (0.0, 0.0)
-    }
-}
-
 /// Runs after `scene::apply_invis_flag_system`: that system resets every skinned
 /// model root's Visibility from the invis flag each frame, and this one must
 /// win that write for entities the server has hidden via status INVISIBLE
@@ -8599,8 +8582,12 @@ pub fn tick_live_ffxi_actors(
                     (self_move_forward, self_move_strafe)
                 }
             } else {
-                let is_pc = snap.is_some_and(|s| s.pc_speed_base.is_some());
-                observed_travel_components(engaged && is_pc, &sample)
+                // The reference classifies travel only for an actor that keeps its face on a locked
+                // target, and sets that for the local player alone. Other engaged players, monsters
+                // and NPCs keep the forward gait
+                // (docs/chase-travel-pick-and-respawn-swing-implement-1462-w78-20261223.json,
+                // docs/remote-engaged-player-strafe-paired-implement-1462-w80-20261223.json).
+                (0.0, 0.0)
             };
 
             // Published presentation owns gait; other actors retain their input and wire policies.
@@ -18351,6 +18338,17 @@ mod pose_resolution_tests {
     }
 
     fn chased_mob_clip_starts(clips: &[&[u8; 4]], step_yps: f32) -> Vec<String> {
+        engaged_clip_starts(kuluu_snapshot::EntityKind::Mob, Vec3::X, clips, step_yps)
+    }
+
+    /// The clips an engaged actor starts while it travels toward `direction`
+    /// with a fixed heading.
+    fn engaged_clip_starts(
+        kind: kuluu_snapshot::EntityKind,
+        direction: Vec3,
+        clips: &[&[u8; 4]],
+        step_yps: f32,
+    ) -> Vec<String> {
         use crate::npc_presentation_adapter::NpcPresentationAdapterPlugin;
         use crate::npc_presentation_motion::{
             NpcPresentationMotionPlugin, NpcPresentationMotionSet,
@@ -18383,7 +18381,7 @@ mod pose_resolution_tests {
         let mob = kuluu_snapshot::Entity {
             id: 1,
             act_index: 1,
-            kind: kuluu_snapshot::EntityKind::Mob,
+            kind,
             name: Some("Chaser".into()),
             pos: Default::default(),
             heading: 0,
@@ -18437,7 +18435,7 @@ mod pose_resolution_tests {
                 kuluu_render_core::components::WorldEntity {
                     id: 1,
                     act_index: 1,
-                    kind: kuluu_snapshot::EntityKind::Mob,
+                    kind,
                 },
                 Transform::default(),
                 FfxiRenderRoot(root),
@@ -18449,8 +18447,7 @@ mod pose_resolution_tests {
             app.world_mut()
                 .get_mut::<Transform>(wire)
                 .unwrap()
-                .translation
-                .x = travelled;
+                .translation = direction * travelled;
             app.world_mut()
                 .resource_mut::<Time>()
                 .advance_by(std::time::Duration::from_secs_f32(1.0 / 30.0));
@@ -18488,24 +18485,24 @@ mod pose_resolution_tests {
     }
 
     #[test]
-    fn a_monster_turning_onto_its_travel_keeps_the_forward_gait() {
-        let turning = crate::combat_stance::MotionSample {
-            forward_component: 0.0,
-            strafe_component: 5.0,
-            ..Default::default()
-        };
-        let pick = |engaged_pc| {
-            let (forward_vel, strafe_vel) = observed_travel_components(engaged_pc, &turning);
-            let inputs = ActorAnimInputs {
-                moving: true,
-                forward_vel,
-                strafe_vel,
-                ..Default::default()
-            };
-            actor_state::selected_animation(&inputs, inputs.travel()).id
-        };
-        assert_eq!(pick(false).as_str(), "run?");
-        assert_eq!(pick(true).as_str(), "mvr?");
+    fn an_engaged_actor_seen_by_the_player_never_side_steps() {
+        use kuluu_snapshot::EntityKind;
+        let clips: &[&[u8; 4]] = &[
+            b"idl0", b"wlk0", b"run0", b"btl0", b"mvl0", b"mvr0", b"mvb0",
+        ];
+        for kind in [EntityKind::Pc, EntityKind::Mob] {
+            for direction in [Vec3::X, Vec3::NEG_X, Vec3::Z, Vec3::NEG_Z] {
+                let starts = engaged_clip_starts(kind, direction, clips, 5.0);
+                assert!(
+                    starts.iter().any(|id| id == "run0" || id == "wlk0"),
+                    "{kind:?} toward {direction}: {starts:?}"
+                );
+                assert!(
+                    !starts.iter().any(|id| id.starts_with("mv")),
+                    "{kind:?} toward {direction}: {starts:?}"
+                );
+            }
+        }
     }
 
     #[test]
