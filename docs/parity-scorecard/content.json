@@ -1800,11 +1800,9 @@
   {
    "family": "content",
    "scenario": "Einherjar teleport lines use chat modes 151 and 190 (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r.4",
-   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (E1)",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the teleport lines in chat modes 151/190/190; Kuluu routes them to Say.",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (E1) | 2026-12-23 Kuluu d9fb4591a, private local server: the 'Preparing teleport' and lamp lines log as mode 190, the channel the reference draws (artifacts/implement-8d80-w3/einherjar-lines.txt, e7.png); docs/landed-check-implement-8d80-w3-20261223.json",
    "identity": "november"
   },
   {
@@ -2479,12 +2477,10 @@
   {
    "family": "content",
    "scenario": "Geas Fete: monster death and attack lines name the notorious monster without an article (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.18.7",
-   "evidence": "docs/geas-fete-outcome-survey-67d9-p58-20261205.json member Loss: monster collapse and removal; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p58/kuluu baseline minimal-ui profile, local lock server slot 0 (synthetic provider, not LSB-produced behaviour), survey-67d9-p58 2026-12-05; build/survey-67d9-p58/loss4_ref.txt, kill_kul.txt",
-   "identity": "november",
-   "reason": "Reference prints 'Wepwawet starts casting Thunder III.', 'Wepwawet falls to the ground.', 'Surveyref hits Wepwawet for 184 points of damage.' and 'Surveyref defeats Wepwawet.'. Kuluu prints 'The Wepwawet ...' and 'hits the Wepwawet' and 'defeats the Wepwawet'. Ordinary monsters ('The Eschan Puk') match. Kuluu also prints 'hits the Surveyref' for an uncached player on its first line.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/geas-fete-outcome-survey-67d9-p58-20261205.json member Loss: monster collapse and removal (reference pin 4cb22de1 baseline, game 30261102_0, synthetic provider) | 2026-12-23 Kuluu d9fb4591a, private local server: Wepwawet cast, hit, falls and defeats lines have no article; 'The Eschan Bugard' keeps it (artifacts/implement-8d80-w3/geas-lines.txt); docs/landed-check-implement-8d80-w3-20261223.json",
+   "identity": "november"
   },
   {
    "family": "content",
