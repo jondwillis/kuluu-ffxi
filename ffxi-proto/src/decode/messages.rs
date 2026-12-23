@@ -254,6 +254,32 @@ impl TalkNumWork2 {
         talk_chat_mode(u8::try_from(self.kind).unwrap_or(u8::MAX))
     }
 
+    /// The number slots a zone string reads: 0 to 3 from `num1`, 4 to 7 from
+    /// the last four of `num2`. The reference does not read `num2[0..4]`
+    /// (docs/ballista-num47-survey-131d-w138-20261205.json).
+    pub fn params(&self) -> [i32; Self::NUM2_COUNT] {
+        let mut out = self.num2;
+        out[..Self::NUM1_COUNT].copy_from_slice(&self.num1);
+        out
+    }
+
+    /// The `Name : ` prefix, or `None` for none. `name_of` resolves `UniqueNo`
+    /// to an entity name (handler 0x100a1dc0, kuluu-next-dwfc.6.3).
+    pub fn speaker(&self, name_of: impl Fn(u32) -> Option<String>) -> Option<String> {
+        let string2 = cstr(&self.name2);
+        if self.hide_name() {
+            return string2.filter(|_| self.flags & Self::FLAG_STRING2_NAME != 0);
+        }
+        if string2.is_none() && self.flags & Self::FLAG_LOOKUP_NAME == 0 {
+            return cstr(&self.name1);
+        }
+        if self.unique_no >> 24 != 0 {
+            name_of(self.unique_no)
+        } else {
+            string2.or_else(|| name_of(self.unique_no))
+        }
+    }
+
     /// The name the message is about, independent of whether retail would also
     /// print it as a `Name : ` prefix. LSB's fishing constructor always sets the
     /// hide-name flag and still fills `string1` with the angler, because the
@@ -377,6 +403,52 @@ mod talk_num_family_tests {
         b[60..60 + 6].copy_from_slice(b"Trion\0");
         let t = TalkNumWork2::decode(&b).unwrap();
         assert_eq!(t.actor_name().as_deref(), Some("Trion"));
+    }
+
+    #[test]
+    fn talk_num_work2_slots_four_to_seven_come_from_the_second_half_of_num2() {
+        let mut b = vec![0u8; TalkNumWork2::SIZE];
+        for (i, at) in [12, 16, 20, 24].into_iter().enumerate() {
+            b[at..at + 4].copy_from_slice(&(10 + i as i32).to_le_bytes());
+        }
+        for i in 0..TalkNumWork2::NUM2_COUNT {
+            let at = 76 + i * 4;
+            b[at..at + 4].copy_from_slice(&(100 + i as i32).to_le_bytes());
+        }
+        let t = TalkNumWork2::decode(&b).unwrap();
+        assert_eq!(t.params(), [10, 11, 12, 13, 104, 105, 106, 107]);
+    }
+
+    #[test]
+    fn talk_num_work2_picks_the_speaker_by_flags() {
+        const NPC: u32 = 0x010E_63EA;
+        const PLAYER: u32 = 7;
+        let line = |unique_no: u32, hidden: bool, flags: u8, one: &[u8], two: &[u8]| {
+            let mut b = vec![0u8; TalkNumWork2::SIZE];
+            b[0..4].copy_from_slice(&unique_no.to_le_bytes());
+            let mes = 1u16 | if hidden { MESNUM_HIDE_NAME_FLAG } else { 0 };
+            b[6..8].copy_from_slice(&mes.to_le_bytes());
+            b[10] = flags;
+            b[28..28 + one.len()].copy_from_slice(one);
+            b[60..60 + two.len()].copy_from_slice(two);
+            TalkNumWork2::decode(&b)
+                .unwrap()
+                .speaker(|id| Some(format!("entity {id:#x}")))
+        };
+        let npc = Some(format!("entity {NPC:#x}"));
+        let player = Some(format!("entity {PLAYER:#x}"));
+        let (lookup, two_bit) = (
+            TalkNumWork2::FLAG_LOOKUP_NAME,
+            TalkNumWork2::FLAG_STRING2_NAME,
+        );
+        assert_eq!(line(NPC, false, 0, b"One", b""), Some("One".into()));
+        assert_eq!(line(NPC, false, lookup, b"One", b""), npc);
+        assert_eq!(line(NPC, false, 0, b"One", b"Two"), npc);
+        assert_eq!(line(PLAYER, false, 0, b"One", b"Two"), Some("Two".into()));
+        assert_eq!(line(PLAYER, false, lookup, b"One", b""), player);
+        assert_eq!(line(NPC, true, 0, b"One", b"Two"), None);
+        assert_eq!(line(NPC, true, two_bit, b"One", b""), None);
+        assert_eq!(line(NPC, true, two_bit, b"One", b"Two"), Some("Two".into()));
     }
 
     #[test]

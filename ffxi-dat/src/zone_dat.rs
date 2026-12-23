@@ -109,12 +109,26 @@ pub const STRING_DAT_LO_OFFSET: u32 = 6420;
 // research/XiEvents/Event DAT Files.md Feretory NA row; verified on horizonxi-2023 and retail-2026-09.
 pub const STRING_DAT_HI_OFFSET: u32 = 85335;
 
+/// First table id of the reference's third and fourth file bands.
+pub const SHARED_TABLE_MIN: u16 = 1000;
+pub const OVERLAY_TABLE_MIN: u16 = 2000;
+
+/// Added to a table id in [`SHARED_TABLE_MIN`]..[`OVERLAY_TABLE_MIN`], and from
+/// [`OVERLAY_TABLE_MIN`] up. Static research:
+/// docs/ui-quad-zone-string-resolver-static-research-20261202.md.
+pub const STRING_DAT_SHARED_OFFSET: u32 = 56_945;
+pub const STRING_DAT_OVERLAY_OFFSET: u32 = 66_511;
+
 pub fn string_dat_file_id(zone_id: u16) -> u32 {
     let id = u32::from(zone_id);
     if zone_id < ZONE_DAT_THRESHOLD {
         id + STRING_DAT_LO_OFFSET
-    } else {
+    } else if zone_id < SHARED_TABLE_MIN {
         id + STRING_DAT_HI_OFFSET
+    } else if zone_id < OVERLAY_TABLE_MIN {
+        id + STRING_DAT_SHARED_OFFSET
+    } else {
+        id + STRING_DAT_OVERLAY_OFFSET
     }
 }
 

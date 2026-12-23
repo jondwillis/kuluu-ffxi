@@ -353,7 +353,7 @@ mod tests {
         app.world_mut()
             .query::<&MenuCellCursor>()
             .iter(app.world())
-            .filter(|cursor| **cursor == MenuCellCursor::Side)
+            .filter(|cursor| matches!(cursor, MenuCellCursor::Side | MenuCellCursor::Answer))
             .count()
     }
 

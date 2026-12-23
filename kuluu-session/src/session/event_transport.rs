@@ -592,12 +592,12 @@ fn encode_scene_actions(
                 end_para,
             } => {
                 dialog.set_snap_shown(false);
+                let requested = Position {
+                    heading: ffxi_event::heading_wire_byte(next.heading),
+                    ..session_position(next, *position)
+                };
                 Some(build_subpacket_event_position(
-                    *sequence,
-                    identity,
-                    zone,
-                    end_para,
-                    session_position(next, *position),
+                    *sequence, identity, zone, end_para, requested,
                 ))
             }
         };

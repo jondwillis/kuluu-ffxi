@@ -636,11 +636,10 @@
   {
    "family": "map",
    "scenario": "Wide Scan stop-tracking confirm window: wrapped question over Yes/No pills, low on the left",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired live 2026-12-22 (implement-b978-w39): question, pills, default and placement match; Kuluu draws no side pointer beside the default pill.",
+   "status": "matched",
+   "reason": "implement-b978-w39 2026-12-22: question, pills, default, placement and the side pointer beside No agree with the reference frame.",
    "bead": "kuluu-next-eww3.10",
-   "evidence": "artifacts/implement-b978-w39/eww3.9/widescan_prompt_ref.png; artifacts/implement-b978-w39/eww3.9/widescan_prompt_kuluu.png",
+   "evidence": "docs/dremi-heading-and-prompt-pointer-implement-b978-w39-20261222.json",
    "identity": "november"
   }
  ]
