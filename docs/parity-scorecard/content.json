@@ -822,11 +822,10 @@
   {
    "family": "content",
    "scenario": "Nyzul Isle: Rune of Transfer floor 1 transfer lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.66",
-   "evidence": "ref and Kuluu 2026-12-01, xi-trial LSB 73e01519, pair jwref1102/jwnat1102 chars 7/8; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (reference-november worktree, clean), exe sha256 34e15b0104e8..., game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline via launcher prepare_profile (effective settings match=true), 1280x720, host MacBookPro; Kuluu target/debug/kuluu sha256 a626c1082e2b... (existing build, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440; frames artifacts/survey-485f/w15/nz-ref/c2.png, e1.png vs artifacts/survey-485f/w15/nz-nat/c2.png, e1.png; reference chat log artifacts/survey-485f/w15/nz-ref/chatlog.txt; reference packet hook artifacts/survey-485f/w15/nz-ref/pk-filtered.json, pk-ids.json; Kuluu chat events artifacts/survey-485f/w15/nz-nat/events.jsonl",
-   "reason_class": "needs-fix",
-   "reason": "Re-run reproduced the first trial. Runic disc and floor menus match. After Travel Yes the reference logs 'Transfer complete. Welcome to Floor 1.', 'Objective: Eliminate specified enemy.', 'Avoid discovery by archaic gears!' and no Zeruhn line; Kuluu logs 'Data up to and including Floor 1 has been recorded on your Zeruhn report.' in place of Welcome. Cause: not a missing packet. The server sends s2c 0x027 message 7504 (WELCOME_TO_FLOOR) with two numbers (1, 1); the reference prints its entry 7504. Kuluu resolve_shaped_index in kuluu-session/src/event_dialog.rs sees two supplied parameter slots, finds entry 7504 reads fewer, and slides to the nearest two-slot entry 7503 (FLOOR_RECORD). Objective and item lines match. The zone weather is Auroras on both clients; see the weather row note.",
+   "evidence": "Kuluu implement-1462-w66 (tree of this commit), baseline menus, shared server, 2026-12-22: artifacts/implement-1462-w66/nyzul-welcome.png against docs/survey-485f-w15-nyzul-waterfall-paired-observations-20261201.json",
+   "reason": "In instance 7704, message 7504 sent with (1,1) prints 'Transfer complete. Welcome to Floor 1.' in mode 146, with no Zeruhn line.",
    "identity": "november"
   },
   {
@@ -1219,8 +1218,8 @@
    "scenario": "Abyssea: /heal on visitant wear-off line and light block",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.76",
-   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/w5/ref/w6.png, artifacts/w5/kuluu/x6.png, artifacts/w5/kuluu/x7.png",
-   "reason": "Reference prints 'Your visitant status will wear off in 30 minutes.' and the light block. Kuluu kneels but prints nothing.",
+   "evidence": "Kuluu implement-1462-w66 (tree of this commit), baseline menus, shared server, 2026-12-22: artifacts/implement-1462-w66/abyssea-heal.png against artifacts/w5/ref/w6.png",
+   "reason": "Both lines now print in the reference order. Colour differs: the reference draws the light block header magenta and its rows white; Kuluu draws the block yellow (mode 146).",
    "reason_class": "needs-fix",
    "identity": "november"
   },
@@ -1390,11 +1389,10 @@
   {
    "family": "content",
    "scenario": "Nyzul Isle: 'Transfer complete. Welcome to Floor N.' line after a floor transfer",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.72.1",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_n7.png, r_m4.png, k_n10.png, kuluu-events.log (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'Transfer complete. Welcome to Floor 1.' and 'Floor 2.' (mode 146). Kuluu prints 'Data up to and including Floor 1 has been recorded on your Zeruhn report.' and 'Floor 2 ... recorded on your Palborough Mines logs.' in its place and no welcome line. A message id resolves to the wrong string on zone 77.",
+   "evidence": "Kuluu implement-1462-w66 (tree of this commit), baseline menus, shared server, 2026-12-22: artifacts/implement-1462-w66/nyzul-welcome.png against docs/instance-nyzul-atma-paired-observations-20261203.json",
+   "reason": "Floors 1 and 2 print the welcome line with their number.",
    "identity": "november"
   },
   {
