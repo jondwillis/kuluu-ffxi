@@ -35,11 +35,10 @@
   {
    "family": "map",
    "scenario": "Wide Scan: field list, focus and chat visibility",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-8nzq.1",
-   "evidence": "ref-sh85/nat-sh85 pairs/rs-c.png, 2026-11-14 re-score; town list matched, field list differs",
-   "reason_class": "needs-fix",
-   "reason": "In the West Ronfaure fixture the reference highlights the first creature, omits Planar Rift and omits level suffixes. Kuluu highlights Planar Rift, adds level suffixes and collapses the chat log.",
+   "evidence": "artifacts/implement-b978-w39/wide-scan/pair_top_after.png; artifacts/implement-b978-w39/wide-scan/pair_two_down.png; artifacts/implement-b978-w39/wide-scan/ref_end.png",
+   "reason": "Paired live 2026-12-22 (implement-b978-w39, West Ronfaure H-9, ref 4cb22de, game 30261102_0, shared server, RNG99): creatures first then other entries, no level text, same first ten rows, same row focus and crosshair after two Down presses, no chat log on either side.",
    "identity": "november"
   },
   {
@@ -632,6 +631,16 @@
    "reason": "Paired: one square-icon row and nine plain pills in both. The reference ellipsizes the 10-letter name where Kuluu fits it.",
    "bead": "kuluu-next-rvly.43",
    "evidence": "docs/full-map-party-cases-paired-observations-implement-b978-w40-20261222.json; artifacts/implement-b978-w40/p/lists.png",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan stop-tracking confirm window: wrapped question over Yes/No pills, low on the left",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired live 2026-12-22 (implement-b978-w39): question, pills, default and placement match; Kuluu draws no side pointer beside the default pill.",
+   "bead": "kuluu-next-eww3.10",
+   "evidence": "artifacts/implement-b978-w39/eww3.9/widescan_prompt_ref.png; artifacts/implement-b978-w39/eww3.9/widescan_prompt_kuluu.png",
    "identity": "november"
   }
  ]

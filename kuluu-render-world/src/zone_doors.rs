@@ -1203,8 +1203,7 @@ mod tests {
                 (
                     trigger_zone_doors,
                     kuluu_render_effects::scheduler_runtime::tick_active_schedulers,
-                    kuluu_render_effects::scheduler_runtime::dispatch_start_looping_routine_stages,
-                    kuluu_render_effects::scheduler_runtime::dispatch_stop_routine_stages,
+                    kuluu_render_effects::scheduler_runtime::dispatch_routine_control_stages,
                     count_glow_starts,
                 )
                     .chain(),
@@ -2142,8 +2141,7 @@ mod tests {
                 (
                     trigger_zone_doors,
                     kuluu_render_effects::scheduler_runtime::tick_active_schedulers,
-                    kuluu_render_effects::scheduler_runtime::dispatch_start_looping_routine_stages,
-                    kuluu_render_effects::scheduler_runtime::dispatch_stop_routine_stages,
+                    kuluu_render_effects::scheduler_runtime::dispatch_routine_control_stages,
                     log_stages,
                 )
                     .chain(),

@@ -781,6 +781,24 @@
    "bead": "kuluu-next-1yjl.89",
    "evidence": "artifacts/implement-846d-w28/party-slot-target-observations-20261220.json (sha256 667f61d8fe9f097105a4978923aa6751b26ca8076697c0342b0a2fe9695c60ab); ref 4cb22de1 game 30261102_0 baseline; Kuluu branch implement-846d-w28",
    "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target window: an own Trust shows its owner on a second line; another player's Trust shows the name alone",
+   "status": "matched",
+   "reason": "Paired live 2026-12-22 (implement-b978-w39, West Ronfaure, Shantotto, ref 4cb22de, game 30261102_0, shared server): own Trust reads 'Shantotto' over '(owner)' on both; another player's Trust reads 'Shantotto' alone on both.",
+   "bead": "kuluu-next-n2df.26",
+   "evidence": "artifacts/implement-b978-w39/n2df26/own_ref.png; artifacts/implement-b978-w39/n2df26/own_kuluu.png; artifacts/implement-b978-w39/n2df26/other_ref.png; artifacts/implement-b978-w39/n2df26/other_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target window: a long NPC name stays on one line",
+   "status": "matched",
+   "reason": "Paired live 2026-12-22 (implement-b978-w39, Windurst Waters, A.M.A.N. Liaison): one line on both. Kuluu also keeps the 22-character 'Maze Mongers Shopfront' on one line at a smaller size; the reference view of that name was not captured.",
+   "bead": "kuluu-next-n2df.27",
+   "evidence": "artifacts/implement-b978-w39/n2df27/aman_ref.png; artifacts/implement-b978-w39/n2df27/aman_kuluu.png; artifacts/implement-b978-w39/n2df27/maze_mongers_shopfront_kuluu.png",
+   "identity": "november"
   }
  ]
 }

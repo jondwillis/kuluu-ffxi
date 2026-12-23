@@ -708,6 +708,17 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
                 spawn_list_box(pair, placeholder.clone());
                 spawn_companion_box(pair, placeholder);
             });
+            col.spawn((
+                RetrieveDockRow,
+                Pickable::IGNORE,
+                Node {
+                    flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::FlexStart,
+                    column_gap: pt(COMPANION_GAP_PX),
+                    ..default()
+                },
+            ))
+            .with_children(spawn_retrieve_box);
         });
 
     commands
@@ -722,35 +733,27 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
             ZIndex(item_ui::WINDOW_Z),
         ))
         .with_children(spawn_options_box);
-    spawn_retrieve_box(&mut commands);
 }
 
 /// One part of the Recycle Bin's amount selector.
 #[derive(Component, Clone, Copy)]
 pub(crate) struct RetrieveCount(StackCountPart);
 
-/// The box around the Recycle Bin's amount selector, in the slot of the hidden
-/// Options box.
+/// The box around the Recycle Bin's amount selector, left of the item card under the bin list.
 #[derive(Component)]
 pub(crate) struct RetrieveBox;
 
-fn spawn_retrieve_box(commands: &mut Commands) {
+/// The row under the two Recycle Bin lists that holds the amount selector and the item card.
+#[derive(Component)]
+pub(crate) struct RetrieveDockRow;
+
+fn spawn_retrieve_box(row: &mut ChildSpawnerCommands) {
     let (mut node, bg, border) = menu_frame();
     node.display = Display::None;
     node.padding = UiRect::axes(pt(14.0), pt(8.0));
     node.align_items = AlignItems::Center;
     node.justify_content = JustifyContent::Center;
-    commands
-        .spawn((
-            kuluu_render_core::components::InGameEntity,
-            RetrieveBox,
-            crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::RightMenus),
-            node,
-            bg,
-            border,
-            ZIndex(item_ui::WINDOW_Z),
-            Pickable::IGNORE,
-        ))
+    row.spawn((RetrieveBox, node, bg, border, Pickable::IGNORE))
         .with_children(|boxed| stack_count::spawn(boxed, RetrieveCount));
 }
 
@@ -796,13 +799,13 @@ pub(crate) fn update_retrieve_count(
     }
 }
 
-/// The reference docks the item card under the two lists in the Recycle Bin,
-/// and elsewhere in the bottom-left stack. The card keeps one entity and moves
-/// between the two parents.
+/// The reference docks the item card under the two lists in the Recycle Bin, right of the
+/// amount selector when it is open, and elsewhere in the bottom-left stack. The card keeps one
+/// entity and moves between the two parents.
 pub(crate) fn dock_item_detail_card(
     mode: Res<InputMode>,
     active_bag: Option<Res<ItemScreenContainer>>,
-    windows: Query<Entity, With<ItemWindowRoot>>,
+    windows: Query<Entity, With<RetrieveDockRow>>,
     cards: Query<(Entity, &ChildOf), With<ItemDetailCard>>,
     mut home: Local<Option<Entity>>,
     mut commands: Commands,

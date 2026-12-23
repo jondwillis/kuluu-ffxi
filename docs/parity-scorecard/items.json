@@ -416,12 +416,11 @@
   {
    "family": "items",
    "scenario": "Recycle Bin: retrieve part of a stacked item with the quantity selector",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.88",
-   "evidence": "artifacts/implement-b978-w41/menus37/bin-qty.jpg, artifacts/implement-b978-w41/menus37/bin-took5.jpg; docs/solo-items-commands-paired-observations-20261128.json case l-q-drop-recycle",
+   "evidence": "artifacts/implement-b978-w41/menus37/bin-qty-vs-ref.jpg; artifacts/implement-b978-w41/menus37/bin-retrieved.jpg",
    "identity": "november",
-   "reason": "2026-12-22 implement-b978-w41: Enter on a stacked bin row now opens the count selector; 5 retrieved, 7 left, no log line, as the recorded reference behaviour. Not compared: selector placement and help line (the reference frames are on the unmounted Kuluu volume).",
-   "reason_class": "needs-fix"
+   "reason": "Reference observation survey-8409-l q07 to q10 (4cb22de baseline) against Kuluu branch implement-b978-w41, local server slot, 2026-12-22: title No. of Items, the number help line, the selector below the bin list with the item card right of it, and the rest of the stack left in the bin."
   },
   {
    "family": "items",
