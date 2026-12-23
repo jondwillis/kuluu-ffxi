@@ -143,6 +143,8 @@ impl ClothTemplate {
         joint_count: usize,
         skeleton_spheres: &[CollisionSphere],
     ) -> Option<Arc<Self>> {
+        // The skin's matrix array holds MAX_JOINTS; a DAT skeleton can list up to 255 joints.
+        let joint_count = joint_count.min(kuluu_render_gfx::skinned_ffxi_material::MAX_JOINTS);
         let cloth = buffer.cloth.as_ref()?;
         let map = &cloth.particle_of_vertex;
         let corner = |k: usize| map[k];

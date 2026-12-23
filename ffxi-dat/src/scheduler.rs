@@ -1306,7 +1306,8 @@ pub enum StageKind {
     ActorFadeOnCaster,
     ActorFadeOnTarget,
 
-    /// 0x54, or 0x40 which omits the record's trailing dword - attach the texture named by [`OverlayStage::Texture`] to the routine's actor as its
+    /// 0x54, or 0x40 which omits the record's trailing dword - attach the texture named by the
+    /// stage's [`SchedulerStage::id`] to the routine's actor as its
     /// body overlay for `duration_frames`. While a texture is attached, each body mesh is drawn
     /// again, unlit and additive, with texture coordinates from its view-space normal. At expiry
     /// the stage removes the overlay only if the actor still holds the texture it attached. The

@@ -80,6 +80,9 @@ pub(crate) enum MenuCellCursor {
     Framed,
     /// `anc_s`: a hand at the cell's left.
     Side,
+    /// The side pointer of an answer to a question. It wins over the pointer
+    /// of every other cell, because the question takes the input.
+    Answer,
 }
 
 /// Whether both pointer kinds have sprites. A window keeps its fallback
@@ -185,6 +188,10 @@ fn outer_origin() -> Node {
         ..default()
     }
 }
+
+/// The side pointer draws over every window that holds a list, the Yes | No
+/// prompt included, which sits one level above the other windows.
+pub(crate) const POINTER_Z: i32 = crate::hud::style::WINDOW_Z + 2;
 
 /// Multiplies each quad's shape colour by `by`, keeping its alpha.
 pub(crate) fn tint(quads: &mut [UiElementQuad], by: Color) {
@@ -359,7 +366,7 @@ fn update_menu_pointer(
                         ..default()
                     },
                     // The arrow overhangs the next cell, which draws later.
-                    GlobalZIndex(crate::hud::item_ui::WINDOW_Z + 1),
+                    GlobalZIndex(POINTER_Z),
                     Visibility::Hidden,
                     ChildOf(anchor),
                 ))
@@ -414,13 +421,18 @@ fn selected_pointer_anchor(
     cells: &Query<&MenuCellCursor>,
     anchors: &Query<(Entity, &ChildOf, Has<ListMenuPointerAnchor>), With<MenuPointerAnchor>>,
 ) -> Option<(Entity, bool, bool)> {
-    anchors.iter().find_map(
-        |(anchor, parent, list)| match cells.get(parent.parent()).ok()? {
-            MenuCellCursor::Hidden => None,
-            MenuCellCursor::Framed => Some((anchor, false, list)),
-            MenuCellCursor::Side => Some((anchor, true, list)),
-        },
-    )
+    let asked = |parent: &ChildOf| cells.get(parent.parent()) == Ok(&MenuCellCursor::Answer);
+    anchors
+        .iter()
+        .filter(|(_, parent, _)| asked(parent))
+        .chain(anchors.iter().filter(|(_, parent, _)| !asked(parent)))
+        .find_map(
+            |(anchor, parent, list)| match cells.get(parent.parent()).ok()? {
+                MenuCellCursor::Hidden => None,
+                MenuCellCursor::Framed => Some((anchor, false, list)),
+                MenuCellCursor::Side | MenuCellCursor::Answer => Some((anchor, true, list)),
+            },
+        )
 }
 
 fn update_owned_list_pointer(
@@ -448,7 +460,7 @@ fn update_owned_list_pointer(
                         height: Length::points(14.0).val(),
                         ..default()
                     },
-                    GlobalZIndex(crate::hud::item_ui::WINDOW_Z + 1),
+                    GlobalZIndex(POINTER_Z),
                     Visibility::Inherited,
                     ChildOf(anchor),
                 ))

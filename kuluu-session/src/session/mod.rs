@@ -2534,9 +2534,8 @@ fn decode_event_0x034(data: &[u8]) -> Option<crate::state::DialogState> {
 /// 0x034_eventnum.cpp). The same `EventPara` is what the server validates on the
 /// 0x05B EVENT_END (`isInEvent(EventPara)`).
 ///
-/// `EventNum2` is the string table. 0x032 sets it to the char's zone and 0x033
-/// has no such field at all (our decoder leaves it 0), so only 0x034 can
-/// redirect it; a zero there means "same zone as the script".
+/// `EventNum2` selects the tables ([`crate::event_dialog::event_table_id`]).
+/// 0x033 has no such field and the reference passes `EventNum` for it.
 fn event_trigger(sub: &framing::SubPacket<'_>) -> Option<EventTrigger> {
     use ffxi_proto::map::s2c;
     let dialog = match sub.opcode {
@@ -2548,11 +2547,14 @@ fn event_trigger(sub: &framing::SubPacket<'_>) -> Option<EventTrigger> {
     Some(EventTrigger {
         event_zone: dialog.event_num,
         mode: dialog.mode,
-        text_zone: if dialog.event_num2 != 0 {
-            dialog.event_num2
-        } else {
-            dialog.event_num
-        },
+        table_id: crate::event_dialog::event_table_id(
+            dialog.event_num,
+            if sub.opcode == s2c::EVENTSTR {
+                dialog.event_num
+            } else {
+                dialog.event_num2
+            },
+        ),
         unique_no: dialog.npc_id,
         act_index: dialog.act_index,
         event_id: dialog.event_para,

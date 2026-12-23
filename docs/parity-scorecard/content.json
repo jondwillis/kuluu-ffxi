@@ -1064,12 +1064,11 @@
   {
    "family": "content",
    "scenario": "Affi: area blessings query window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.17.3",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-2-20261202.json scenario affi-blessings (survey-e1c4-zz29, 225d1fe3); xi-survey lock fixture, ref pin 4cb22de, game 30261102_0, baseline profile",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-2-20261202.json (affi-blessings); artifacts/implement-b978-w40/recheck41/affi-blessing-query.jpg",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Both print the two blessing lines; the reference then opens 'Which active blessing will you check?' (None of them / Temperance / Fortitude ...). Kuluu opens no window and returns to the main menu. Missing interaction, so needs-fix."
+   "reason": "Kuluu 2fc44dfb7 (local server, fixture geas-fete-qm-affi-register-9200-9708, vsMet 1): after the two area-blessing lines, confirmed one at a time, the query window 'Which active blessing will you check?' opens with 'None of them. Go back.', 'Temperance.', 'Fortitude.' as in the 2026-12-02 reference record. The row contents below the third row were not recorded for the reference."
   },
   {
    "family": "content",
@@ -1188,11 +1187,10 @@
   {
    "family": "content",
    "scenario": "Abyssea: Conflux Surveyor Request visitant status flow (30 minute stone choice and confirm)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.75",
-   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/w5/ref/f3.png, artifacts/w5/ref/w2.png, artifacts/w5/kuluu/x1.png, artifacts/w5/kuluu/h4.png",
-   "reason": "Same menu rows, order and placement, same confirm choice and same light block. Kuluu drops the highlighted item word: 'bring me  and I will grant you visitant status' instead of 'bring me traverser stones and ...'.",
-   "reason_class": "needs-fix",
+   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/implement-b978-w40/recheck41/surveyor-visitant-flow.jpg",
+   "reason": "Kuluu 2fc44dfb7 on a local server prints 'bring me traverser stones and I will grant you visitant status' with the item words highlighted; menus, confirm choice and light block are unchanged from the matching 2026-12-02 pairing.",
    "identity": "november"
   },
   {
@@ -1779,11 +1777,10 @@
   {
    "family": "content",
    "scenario": "Limbus furnace settle: the lid resets after the animation (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.95",
-   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synSettle)",
-   "reason_class": "needs-fix",
-   "reason": "Reference closes the lid after the settle animation; Kuluu does not reset it.",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synSettle); artifacts/implement-b978-w40/recheck41/furnace-lid-pair.jpg",
+   "reason": "Kuluu 2fc44dfb7 (local server, fixture limbus-furnace-temenos-1033-1039, synSettle): the furnace is open before the trade, the lid closes during the animation and the furnace returns to the open state with a flash, as in the 2026-12-03 reference frames. Effect timing below 0.5 s was not compared.",
    "identity": "november"
   },
   {
@@ -2550,10 +2547,9 @@
    "bead": "kuluu-next-f6s0.27.16.3",
    "identity": "november",
    "scenario": "Domain Invasion: teleport option 12 c2s 0x05C heading byte (synthetic provider)",
-   "status": "different",
-   "evidence": "docs/domain-invasion-dremi-teleport-survey-67d9-p53-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p53/kuluu baseline minimal-ui profile, local lock server slot 0, survey-67d9-p53 2026-12-05, synthetic provider (not LSB-produced behaviour); reference dir 191, Kuluu dir 192",
-   "reason": "Reference sends heading byte 191 and Kuluu 192 for the same site (3072 raw), one step of 256 (1.4 degrees). The cause is unknown: the VM source folds the same retail literal, so the Kuluu work value or rounding differs. Undecided until the heading work slot is read in both clients.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/dremi-heading-and-prompt-pointer-implement-b978-w39-20261222.json",
+   "reason": "implement-b978-w39 2026-12-22: Kuluu sends dir 191 with the reference's coordinates within one float ulp. The reference converts with 6.283 and truncates; Kuluu's scene 0x47 path scaled the raw work value."
   },
   {
    "family": "content",

@@ -46,9 +46,9 @@ pub use ffxi_vocab::casting_time_readout::CastingTimeReadout;
 pub use runner::{DialogFrame, DialogRunner, DialogStep, FrameSegment, EVENT_CANCELLED_END_PARA};
 pub use server_cancel::{EventControl, SERVER_CANCEL_CASE};
 pub use vm::{
-    ChocobetKind, ChocobetWindow, DeliveryClockTicks, DeliveryReadiness, EventChoice, EventMessage,
-    EventTextInput, EventTextInputKind, EventVm, MapMarkerRef, MotionResidency, NameSlot, Park,
-    PendingTag, RankingEntry, RankingReply, RankingRequest, RankingView, RecipeReply,
-    RecipeRequest, StepResult, WorldPassReply, WorldPassRequest, NAME_SLOTS,
-    OPCODE_BUDGET_PER_STEP,
+    heading_wire_byte, ChocobetKind, ChocobetWindow, DeliveryClockTicks, DeliveryReadiness,
+    EventChoice, EventMessage, EventTextInput, EventTextInputKind, EventVm, MapMarkerRef,
+    MotionResidency, NameSlot, Park, PendingTag, RankingEntry, RankingReply, RankingRequest,
+    RankingView, RecipeReply, RecipeRequest, StepResult, WorldPassReply, WorldPassRequest,
+    NAME_SLOTS, OPCODE_BUDGET_PER_STEP,
 };

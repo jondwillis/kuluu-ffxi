@@ -389,12 +389,11 @@
   {
    "family": "quests-roe",
    "scenario": "Vana'Bout reward item rows: item description pane and green item name in the Gold/Silver lists, Yes/No prompt and chat line (synthetic provider (not LSB-produced behaviour))",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.21.4.5",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w57.json (survey-a0a0-w57, local server slot 2, synthetic provider (not LSB-produced behaviour), fixture coordinator-moogle-talk-404 synPreset 1 and 2, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu, chars Surveythrr/Surveythrn); run sheet docs/lock-bundle-ak76-runsheet-coordinator-nonzero-20261204.md; frames build/w57 local not committed",
+   "evidence": "docs/vanabout-reward-item-retrial-implement-b978-w39-20261222.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows an item description pane (name and text) above the list on item rows and prints the item name in green in the row, the prompt and the chat line; Kuluu prints white text and no description pane."
+   "reason": "implement-b978-w39 2026-12-22: paired against the stored w57 reference frames. Item rows draw the description pane above the list and the item name green in the Gold, Silver and Limit lists, the Yes/No prompt and the chat line."
   },
   {
    "family": "quests-roe",
@@ -409,10 +408,10 @@
   {
    "family": "quests-roe",
    "scenario": "Vana'Bout Limit-available job point and Old case +1 Yes claim finish c2s 0x5B (synthetic provider (not LSB-produced behaviour))",
-   "status": "different",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w62.json (survey-a0a0-w62, local server slot 0, synthetic provider (not LSB-produced behaviour), fixture coordinator-moogle-talk-404 synPreset 3, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu with KULUU_TRACE_OUT_IDS=0x05B); run sheet docs/lock-bundle-ak76-runsheet-coordinator-nonzero-20261204.md; frames build/w62 local not committed",
+   "status": "matched",
+   "evidence": "docs/vanabout-reward-item-retrial-implement-b978-w39-20261222.json",
    "identity": "november",
-   "reason": "Yes finish c2s 0x5B bytes match in both clients: job points 0x00010044 and Old case +1 0x00010045 (row | 1<<6 | 1<<16), preceded by update option 4. The Old case +1 prompt differs: the reference prints the item name in green and shows an item description pane, Kuluu prints white text and no pane.",
+   "reason": "implement-b978-w39 2026-12-22: Kuluu finish words 0x00010044 (job points) and 0x00010045 (Old case +1) equal the w62 reference; the Old case row draws the pane and green name, and the prompt name is green.",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.21.4.5"
   },

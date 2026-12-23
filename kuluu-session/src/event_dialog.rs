@@ -152,16 +152,29 @@ pub enum Begin {
     Waiting,
 }
 
+/// The shared-table number the reference adds to an `EventNum2` that names no
+/// zone of its own (0x100AED00, docs/ui-quad-zone-string-resolver-static-research-20261202.md).
+const EVENT_TABLE_REDIRECT: u16 = 1000;
+
+/// The table id both event DATs load from: `EventNum` when `EventNum2` repeats
+/// it, else `EventNum2 + 1000`.
+pub fn event_table_id(event_num: u16, event_num2: u16) -> u16 {
+    if event_num == event_num2 {
+        event_num
+    } else {
+        event_num2.saturating_add(EVENT_TABLE_REDIRECT)
+    }
+}
+
 /// One server-dispatched event trigger, normalised across 0x32/0x33/0x34.
 #[derive(Debug, Clone)]
 pub struct EventTrigger {
-    /// Zone whose event-bytecode DAT authors the script (`EventNum`).
+    /// The zone the server raised the event in (`EventNum`).
     pub event_zone: u16,
     pub mode: u16,
-    /// Zone whose dialog DAT holds the strings. Usually the same as
-    /// `event_zone`, but 0x34 can redirect it (`EventNum2` = `eventInfo->
-    /// textTable`, vendor/server/src/map/packets/s2c/0x034_eventnum.cpp GP_SERV_COMMAND_EVENTNUM::GP_SERV_COMMAND_EVENTNUM).
-    pub text_zone: u16,
+    /// Selects both the event-bytecode DAT and the dialog DAT; see
+    /// [`event_table_id`].
+    pub table_id: u16,
     pub unique_no: u32,
     pub act_index: u16,
     pub event_id: u16,
@@ -488,6 +501,10 @@ impl DialogSession {
 
     fn ensure_event_dat(&mut self, zone: u16) {
         let overlay = self.overlay_for(zone);
+        self.ensure_event_table(zone, overlay);
+    }
+
+    fn ensure_event_table(&mut self, zone: u16, overlay: Option<u16>) {
         if self.loaded_event_zone == Some(zone) && self.loaded_event_overlay == overlay {
             return;
         }
@@ -498,6 +515,10 @@ impl DialogSession {
 
     fn ensure_strings(&mut self, zone: u16) {
         let overlay = self.overlay_for(zone);
+        self.ensure_string_table(zone, overlay);
+    }
+
+    fn ensure_string_table(&mut self, zone: u16, overlay: Option<u16>) {
         if self.loaded_string_zone == Some(zone) && self.loaded_string_overlay == overlay {
             return;
         }
@@ -586,7 +607,7 @@ impl DialogSession {
         let EventTrigger {
             mode: _,
             event_zone,
-            text_zone,
+            table_id,
             unique_no,
             act_index,
             event_id,
@@ -594,8 +615,10 @@ impl DialogSession {
             npc_name,
         } = trigger;
         self.note_actor_table_position(unique_no, act_index);
-        self.ensure_event_dat(event_zone);
-        self.ensure_strings(text_zone);
+        // The zone-in's ZoneSubNo overlay outranks the table id.
+        let overlay = self.overlay_for(event_zone);
+        self.ensure_event_table(table_id, overlay);
+        self.ensure_string_table(table_id, overlay);
         self.ensure_weather_forecast();
         self.ensure_zone_rects(event_zone);
         let undriveable = |reason| Begin::Undriveable {
@@ -5653,14 +5676,10 @@ pub(crate) mod tests {
         buf
     }
 
-    pub(crate) fn contract_session(
-        dat: EventDat,
-        event_zone: u16,
-        text_zone: u16,
-    ) -> DialogSession {
+    pub(crate) fn contract_session(dat: EventDat, event_zone: u16, table_id: u16) -> DialogSession {
         let mut session = DialogSession::new(None, "Test".into());
         session.loaded_event_zone = Some(event_zone);
-        session.loaded_string_zone = Some(text_zone);
+        session.loaded_string_zone = Some(table_id);
         session.event_dat = Some(Arc::new(dat));
         session.strings = Some(
             StringDat::parse(&synth_dat(&[
@@ -5701,7 +5720,7 @@ pub(crate) mod tests {
                 .begin_ready(EventTrigger {
                     mode: 0,
                     event_zone: 248,
-                    text_zone: 248,
+                    table_id: 248,
                     unique_no: NPC,
                     act_index: 54,
                     event_id: u16::MAX,
@@ -5763,7 +5782,7 @@ pub(crate) mod tests {
                 let trigger = || EventTrigger {
                     mode: 0,
                     event_zone: 248,
-                    text_zone: 248,
+                    table_id: 248,
                     unique_no: NPC,
                     act_index: 54,
                     event_id: 221,
@@ -5822,7 +5841,7 @@ pub(crate) mod tests {
                 let mut incoming = trigger();
                 if different {
                     incoming.event_zone = 999;
-                    incoming.text_zone = 998;
+                    incoming.table_id = 998;
                     incoming.unique_no += 1;
                     incoming.act_index += 1;
                     incoming.event_id += 1;
@@ -5906,7 +5925,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: ZONE,
-            text_zone: ZONE,
+            table_id: ZONE,
             unique_no: NPC,
             act_index: 54,
             event_id: EVENT,
@@ -5942,7 +5961,7 @@ pub(crate) mod tests {
             .begin(EventTrigger {
                 mode: 0,
                 event_zone: ZONE,
-                text_zone: ZONE,
+                table_id: ZONE,
                 unique_no: NPC,
                 act_index: 54,
                 event_id: EVENT,
@@ -5997,7 +6016,7 @@ pub(crate) mod tests {
             let trigger = EventTrigger {
                 mode: 0,
                 event_zone: ZONE,
-                text_zone: ZONE,
+                table_id: ZONE,
                 unique_no: NPC,
                 act_index: 54,
                 event_id: EVENT,
@@ -6049,7 +6068,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: ZONE,
-            text_zone: ZONE,
+            table_id: ZONE,
             unique_no: NPC,
             act_index: 54,
             event_id: EVENT,
@@ -6163,7 +6182,7 @@ pub(crate) mod tests {
             let trigger = EventTrigger {
                 mode: 0,
                 event_zone: ZONE,
-                text_zone: ZONE,
+                table_id: ZONE,
                 unique_no: NPC,
                 act_index: 54,
                 event_id: EVENT,
@@ -6238,7 +6257,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: ZONE,
-            text_zone: ZONE,
+            table_id: ZONE,
             unique_no: NPC,
             act_index: 54,
             event_id: EVENT,
@@ -6429,7 +6448,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: ZONE,
-            text_zone: ZONE,
+            table_id: ZONE,
             unique_no: NPC,
             act_index: 54,
             event_id: EVENT,
@@ -6482,7 +6501,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: ZONE,
-            text_zone: ZONE,
+            table_id: ZONE,
             unique_no: NPC,
             act_index: 54,
             event_id: EVENT,
@@ -6561,7 +6580,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: ZONE,
-            text_zone: ZONE,
+            table_id: ZONE,
             unique_no: NPC,
             act_index: 54,
             event_id: EVENT,
@@ -6699,7 +6718,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: ZONE,
-            text_zone: ZONE,
+            table_id: ZONE,
             unique_no: NPC,
             act_index: 0,
             event_id: EVENT,
@@ -6777,7 +6796,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: ZONE,
-            text_zone: ZONE,
+            table_id: ZONE,
             unique_no: NPC,
             act_index: 0,
             event_id: EVENT,
@@ -6861,7 +6880,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: ZONE,
-            text_zone: ZONE,
+            table_id: ZONE,
             unique_no: NPC,
             act_index: 0,
             event_id: EVENT,
@@ -6958,7 +6977,7 @@ pub(crate) mod tests {
         EventTrigger {
             mode: 0,
             event_zone: ZONE,
-            text_zone: ZONE,
+            table_id: ZONE,
             unique_no: NPC,
             act_index: 0,
             event_id: EVENT,
@@ -7207,7 +7226,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: 248,
-            text_zone: 248,
+            table_id: 248,
             unique_no: NPC,
             act_index: 54,
             event_id: 221,
@@ -7236,7 +7255,7 @@ pub(crate) mod tests {
         let trigger = || EventTrigger {
             mode: 0,
             event_zone: ZONE,
-            text_zone: ZONE,
+            table_id: ZONE,
             unique_no: NPC,
             act_index: 0,
             event_id: EVENT,
@@ -7393,7 +7412,7 @@ pub(crate) mod tests {
                 .begin_ready(EventTrigger {
                     mode: 0,
                     event_zone: 248,
-                    text_zone: 248,
+                    table_id: 248,
                     unique_no: NPC,
                     act_index: 50,
                     event_id: 221,
@@ -7466,7 +7485,7 @@ pub(crate) mod tests {
                 .begin_ready(EventTrigger {
                     mode: 0,
                     event_zone: 248,
-                    text_zone: 248,
+                    table_id: 248,
                     unique_no: NPC,
                     act_index: 54,
                     event_id: 221,
@@ -7581,7 +7600,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: ZONE,
-            text_zone: ZONE,
+            table_id: ZONE,
             unique_no: NPC,
             act_index: 0,
             event_id: event,
@@ -7703,7 +7722,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: ZONE,
-            text_zone: ZONE,
+            table_id: ZONE,
             unique_no: NPC,
             act_index: 0,
             event_id: EVENT,
@@ -7791,7 +7810,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: ZONE,
-            text_zone: ZONE,
+            table_id: ZONE,
             unique_no: ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
             act_index: 0,
             event_id: EVENT,
@@ -7840,7 +7859,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: ZONE,
-            text_zone: ZONE,
+            table_id: ZONE,
             unique_no: NPC,
             act_index: 0,
             event_id: EVENT,
@@ -7935,7 +7954,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: ZONE,
-            text_zone: ZONE,
+            table_id: ZONE,
             unique_no: NPC,
             act_index: 0,
             event_id: EVENT,
@@ -9226,7 +9245,7 @@ pub(crate) mod tests {
         let trigger = || EventTrigger {
             mode: 0,
             event_zone: 232,
-            text_zone: 232,
+            table_id: 232,
             unique_no: 17_727_573,
             act_index: 0,
             event_id: 710,
@@ -9497,7 +9516,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: 246,
-            text_zone: 246,
+            table_id: 246,
             unique_no: 0x010F_609E,
             act_index: 0x9E,
             event_id: 451,
@@ -9558,7 +9577,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: 246,
-            text_zone: 246,
+            table_id: 246,
             unique_no: 0x17,
             act_index: 0,
             event_id: 324,
@@ -9663,7 +9682,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: 78,
-            text_zone: 78,
+            table_id: 78,
             unique_no: 17097391,
             act_index: 687,
             event_id: 19,
@@ -9845,7 +9864,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: 174,
-            text_zone: 174,
+            table_id: 174,
             unique_no: PLAYER,
             act_index: 1024,
             event_id: 14,
@@ -9934,7 +9953,7 @@ pub(crate) mod tests {
         let trigger = EventTrigger {
             mode: 0,
             event_zone: 231,
-            text_zone: 231,
+            table_id: 231,
             unique_no: 0x0100_0001,
             act_index: 1,
             event_id: 70,

@@ -850,7 +850,9 @@ impl SessionState {
                 // message "You made a purchase from <seller>'s bazaar." in the
                 // bazaar log mode (table 9 id 0x28). The failure line is the
                 // reference's error path (0x7c).
-                let text = if *ok {
+                let text = if *ok && seller.is_empty() {
+                    "Purchased.".to_string()
+                } else if *ok {
                     format!("You made a purchase from {seller}'s bazaar.")
                 } else {
                     "The purchase failed.".to_string()
