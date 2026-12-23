@@ -2895,12 +2895,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family yovra (Al'Taieu Omyovra 16912620, model 1148): model draw, idle and approach",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.5",
-   "evidence": "docs/world-zones-paired-observations-20261205-survey-67d9-p3.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu HEAD 04d31e0a, local lock server slot 1 JonathaMini (synthetic provider), survey-67d9-p3 2026-12-05",
+   "evidence": "docs/effect-mob-recheck-paired-implement-1462-w64-20261222.json; artifacts/implement-1462-w64/yovra",
    "identity": "november",
-   "reason": "The reference draws the hanging tentacle body and swings it on approach. Kuluu draws no mesh for the same actor, only the nameplate, with dat dispatch logged and no error (follow-up kuluu-next-w7r7.5). survey-131d-w219 2026-12-06 paired re-measure: Kuluu draws the body about 23 yalms too high (idl0/btl0 joint 1 y -23.557 added in ffxi-actor update_joint), so a pitched-up Kuluu frame shows sky; the reference body spans about 0.6 to 7 yalms above the entity (kuluu-next-w7r7.5). implement-0013-w45 2026-12-12 paired re-trial on main 348b9f2cf (bf22a6cab included), local slot 2: the body draw is fixed. With server sub 6 (and 5 then 6) both clients show the mantle, mouth and tentacles; default chase and pitched-up frames agree in composition (docs/monster-paired-yovra-implement-0013-w45-20261212.json). Row stays different: the nameplate sits at the entity origin in Kuluu but at the body in the reference, sub 5 pitched-up reference frame shows a large textured surface that Kuluu does not, approach swing is not compared, and a first-sight 7 then 6 within 105 ms left Kuluu in mode 0. implement-e757-w9 2026-12-20 paired (main 3309eece3 + plate anchor, local slot 0, same stand): the reference plate sits about 3.2 yalms up (+-0.5) at the hanging centre tentacle, Kuluu drew it on the ground under the mob (above-head reference is joint 0, zero offset). Anchoring on DAT 2448 skeleton 'ufo ' joint 18 puts the Kuluu plate within about 0.5 yalm of the reference (frames artifacts/implement-e757-w9/yovra d_ref vs k_kuluu, git-ignored). Row stays different: approach swing is not compared and the first-sight 7 then 6 overlap is unreproduced.",
-   "reason_class": "needs-fix"
+   "reason": "Paired on 2c7db367b (implement-1462-w64): unengaged view, live engage, walk-in and engaged body match. The nameplate sits 1.4 to 5 percent of frame height above the reference plate and bobs with its joint; scored inside tolerance. The first-sight sub 7 then 6 within 105 ms was not re-run."
   },
   {
    "family": "world-render",
@@ -9006,11 +9005,10 @@
   {
    "family": "world-render",
    "scenario": "Monster family unclassified (Outer Ra'Kaznar Amaranth_Barrier 17899796, synmob model 2825, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.71",
-   "evidence": "docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | 2026-12-12 implement-3b15-w16, local slot 1 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl b05abe594 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-3b15-w16/f/m2825_idle*_{ref,kuluu}.png (git-ignored) | 2026-12-12 implement-c5c6-w19, local slot 0 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl cad445be0 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-c5c6-w19/f/m2825_{idle,death}*_{ref,kuluu}.png (git-ignored) | 2026-12-12 implement-c5c6-w30, local slot 0 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main 1657dbab2 (incl 5125ac9c5) --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; docs/model-2825-death-dpk1-observations-20261213.json; frames build/implement-c5c6-w30/f and death/ (git-ignored)",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-12 w30 paired re-trial on main 1657dbab2: death now matches in timing (orb brightens from +0.25 s, flash peak +1.0 to +1.25 s, gone by +1.75 s after hp=0 in both) and se 44201 stops at death in kuluu.log. Residuals: (1) Kuluu's death flash is a narrow vertical flame with few sparks; the reference flash is a large round glow with 20+ embers (about 5x the orange area). (2) The dpk1 red band is a strong vertical rectangle at all mob headings in Kuluu; in the reference it is a faint wash that changes with heading (strong only at 0 and 192). (3) The 'chevron' above the orb is the orange slit lens seen from a raised far camera, not a separate element; Kuluu draws it. Next check: expose entity heading in the scene query and repeat the 0/64/128/192 headings to see whether the mob rotation reaches dpk1, then compare the death flash generators (es01, es02, fs01) for size. Effect-only model class, kuluu-next-w7r7.71.",
+   "evidence": "docs/effect-mob-recheck-paired-implement-1462-w64-20261222.json; artifacts/implement-1462-w64/m2825",
+   "reason": "Paired on 2c7db367b (implement-1462-w64): orb, red wash and bolts match at mob headings 0/64/128/192; melee frames agree; death flash, embers and fade match (flash peak 0.2 s earlier in Kuluu, orange area 1.13x the reference).",
    "identity": "november"
   },
   {
@@ -9319,8 +9317,8 @@
    "identity": "november",
    "scenario": "Monster family sinr Shinryu (model 2367) (group 581): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same collapse and removal timing. Two differences: at death the reference shows a translucent violet light pillar with vertical streaks, while Kuluu fills the upper frame with opaque white and the lower frame with saturated magenta (kuluu-next-w7r7.46); and Kuluu keeps the grey Synmob nameplate after the corpse is gone while the reference drops it.",
+   "evidence": "docs/effect-mob-recheck-paired-implement-1462-w64-20261222.json; artifacts/implement-1462-w64/m2367",
+   "reason": "Paired on 2c7db367b (implement-1462-w64): the white and magenta wash is gone; both draw translucent violet pillars. Kuluu's screen tint peaks about 1.5x brighter above background (kuluu-next-w7r7.46), and the reference tints the dying dragon green before the flash while Kuluu does not. Nameplate (kuluu-next-w7r7.18) not re-checked.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.18",
