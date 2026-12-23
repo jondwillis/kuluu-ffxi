@@ -21,5 +21,24 @@
   },
   "screenshot": "Ctrl+[ changed nothing visible and no new file was found under the reference build or game install; the screenshot result in this port is unobserved."
  },
- "not_observed": "Alt with ], Z, period and comma (Alt was tried with - at both sizes and with G under Compact 1); Compact 2 chords; Full after an assigned Ranged Attack or Call For Help key; bare [ under either size."
+ "not_observed": "Alt with ], Z, period and comma (Alt was tried with - at both sizes and with G under Compact 1); Compact 2 chords; Full after an assigned Ranged Attack or Call For Help key; bare [ under either size.",
+ "kuluu_live": {
+  "date": "2026-12-23",
+  "build": "implement-b978-w62 merge 7b86d2926 (w57 f7c3ed1fc on main 6006c28a9)",
+  "character": "Shadenative, shared server, Bastok Mines, FFXI_KEY_DRIVE, KULUU_WINDOW_HIDDEN=1",
+  "frames": "artifacts/implement-b978-w62/vxne.77/",
+  "full": {
+   "chords": "Ctrl and Alt with -, ], Z, period and comma: menu opened, HUD hid and restored, walk toggled (1 s hold about 4.7 running, 1.6 walking), zoom in and out (focal).",
+   "bare_keys": "Bare -, ], Z, period and comma did nothing. Numpad minus opened the main menu.",
+   "keypad": "Numpad 9 zoomed in and Numpad 3 zoomed out.",
+   "screenshot": "With windows hidden, Ctrl+[ and Alt+[ each wrote one album file and printed 'Screenshot saved. (n/200)'. Bare [ with windows shown wrote nothing."
+  },
+  "compact1": {
+   "chords": "Ctrl and Alt with -, ], Z, period and comma behaved as under Full.",
+   "bare_keys": "Bare -, ], Z, period and comma opened the menu, toggled the HUD, toggled walk and zoomed. Numpad minus did nothing.",
+   "keypad": "Numpad 9 zoomed in and Numpad 3 zoomed out.",
+   "assigned_rows": "Ranged Attack G: Ctrl+G and Alt+G each printed '...A command error occurred.'. Call For Help D: Ctrl+D and Alt+D each printed 'You cannot call for help at this time.'.",
+   "screenshot": "With windows hidden, Ctrl+[, Alt+[ and bare [ each wrote one album file. With windows shown Ctrl+[ and Alt+[ wrote nothing."
+  }
+ }
 }
