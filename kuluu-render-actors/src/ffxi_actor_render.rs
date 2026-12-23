@@ -2987,6 +2987,16 @@ impl FfxiRenderActor {
         }
     }
 
+    /// Starts a Motion stage of a melee swing routine. It plays to its end unless the base pick
+    /// changes after the actor's animation lock lapses, which replaces it
+    /// (docs/race-standing-swing-release-implement-1462-w65-20261222.json).
+    pub fn begin_swing_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        self.begin_completion_motion(clip_id, motion);
+        if let Some(action) = self.action.as_mut() {
+            action.yields_to_pick = true;
+        }
+    }
+
     /// Starts the final Motion stage of the `dead` routine. A dead actor keeps this clip as its
     /// idle after the stage ends, until another routine motion replaces it
     /// ([`actor_state::corpse_idle`]).
@@ -3653,7 +3663,8 @@ struct ActionPlayback {
     /// Skeleton frames this action has run, which `chain` starts are measured on.
     elapsed: f32,
 
-    /// Whether a changed base pick ends this playback ([`FfxiRenderActor::begin_turn_motion`]).
+    /// Whether a changed base pick ends this playback ([`FfxiRenderActor::begin_turn_motion`],
+    /// [`FfxiRenderActor::begin_swing_motion`]).
     yields_to_pick: bool,
 }
 
@@ -18332,6 +18343,55 @@ mod pose_resolution_tests {
         // Another routine's Motion stage still owns the pose through a new pick.
         actor.begin_completion_motion(DatId::from_str("idl?"), turn());
         assert_eq!(play(&mut actor, PoseState::Run).as_deref(), Some("idl?"));
+    }
+
+    #[test]
+    fn a_locked_swing_holds_and_the_new_gait_replaces_it_when_the_lock_lapses() {
+        let mut actor = render_actor_stub(1);
+        actor.animations = Arc::new(vec![
+            keyed_test_anim(b"btl0", 0, 100),
+            keyed_test_anim(b"at00", 0, 100),
+            keyed_test_anim(b"run0", 0, 100),
+        ]);
+        let play = |actor: &mut FfxiRenderActor, pose, locked| {
+            actor.inputs = inputs_for_pose(pose, true);
+            super::test_support::advance_actor_pose_standalone_locked(actor, 1.0, locked);
+            actor.current_clip_id().map(|id| id.as_str())
+        };
+        let swing = || CompletionMotion {
+            local_clips: &[],
+            duration_frames: 200.0,
+            max_loops: 1,
+            transition_in: HalfFrames::ZERO,
+            transition_out: HalfFrames::ZERO,
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        };
+
+        play(&mut actor, PoseState::Idle, false);
+        actor.begin_swing_motion(DatId::from_str("at0?"), swing());
+        assert_eq!(
+            play(&mut actor, PoseState::Idle, true).as_deref(),
+            Some("at0?")
+        );
+        assert_eq!(
+            play(&mut actor, PoseState::Run, true).as_deref(),
+            Some("at0?"),
+            "no base pick is played under the lock"
+        );
+        assert_eq!(
+            play(&mut actor, PoseState::Run, false).as_deref(),
+            Some("run?"),
+            "the pick that changed under the lock is played when it lapses"
+        );
+
+        // A standing actor's pick does not change, so its swing outlasts the lock.
+        play(&mut actor, PoseState::Idle, false);
+        actor.begin_swing_motion(DatId::from_str("at0?"), swing());
+        play(&mut actor, PoseState::Idle, true);
+        assert_eq!(
+            play(&mut actor, PoseState::Idle, false).as_deref(),
+            Some("at0?")
+        );
     }
 
     #[test]

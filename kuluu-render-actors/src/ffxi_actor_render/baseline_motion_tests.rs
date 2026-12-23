@@ -117,6 +117,34 @@ fn travel_appends_the_gait_and_a_stop_returns_to_idle() {
 }
 
 #[test]
+fn an_upper_body_swing_that_plays_out_over_a_run_empties_its_slot() {
+    let mut actor = baseline_actor(&["idl0", "run0"], &["atm1"]);
+    actor.inputs = inputs_for_pose(PoseState::Run, true);
+    step(&mut actor, 1);
+    actor.begin_swing_motion(
+        DatId::from_str("atm?"),
+        CompletionMotion {
+            local_clips: &[],
+            duration_frames: 0.0,
+            max_loops: 1,
+            transition_in: HalfFrames::ZERO,
+            transition_out: HalfFrames::ZERO,
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        },
+    );
+    step(&mut actor, 2);
+    let upper = |actor: &FfxiRenderActor| actor.prepared_motions().unwrap().nodes(role(1)).count();
+    assert_eq!(upper(&actor), 1, "the swing takes the upper body");
+    assert_eq!(body_clips(&actor).last().unwrap(), "run0");
+    // The action ends before the queue's half-rate clock completes the node.
+    for sequence in 3..=14 {
+        step(&mut actor, sequence);
+    }
+    assert_eq!(upper(&actor), 0);
+    assert_eq!(body_clips(&actor).last().unwrap(), "run0");
+}
+
+#[test]
 fn engaged_selection_resolves_the_battle_set() {
     let mut actor = baseline_actor(&["idl0"], &["btl0"]);
     step(&mut actor, 1);

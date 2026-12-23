@@ -4,7 +4,7 @@
 //! completion; nothing registers into the native coordinator.
 
 use super::*;
-use ffxi_actor::motion_queue::{MotionNodeId, MotionRole};
+use ffxi_actor::motion_queue::{MotionNodeId, MotionQueue, MotionRole};
 use ffxi_actor::named_motion::{
     route_named_motion, MotionDirectory, MotionResource, MotionSource, NamedMotionPolicy,
     NamedMotionRequest, NamedMotionSources,
@@ -129,6 +129,24 @@ pub(super) fn waist_gated_selection(
         && matches!(selection.tier, PoseTier::Action)
 }
 
+/// Empties the upper-body and waist slots of a one-shot that has played out over a held gait.
+/// The queue keeps a completed body node until a request covers the body, and an upper-body clip
+/// that completes after the gait was asked for would hold its last frame until the next gait
+/// change. The reference empties the slot when the clip ends
+/// (docs/npc-drawn-point-implement-b978-w35-20261222.json `swing_while_running.remaining`).
+fn drop_played_out_layers(queue: &mut MotionQueue, gait_nodes: &[MotionNodeId]) {
+    for index in 1..3 {
+        let role = MotionRole::try_from(index).expect("body role");
+        let played_out = queue
+            .nodes(role)
+            .last()
+            .is_some_and(|node| node.remaining_loops < 0 && !gait_nodes.contains(&node.id));
+        if played_out {
+            queue.clear_role(role);
+        }
+    }
+}
+
 /// Steps the selection state and, on a selection change, routes the new pose into the prepared
 /// queue. Runs before the queue is prepared, so the request takes effect this frame.
 pub(super) fn request_baseline_motion(
@@ -161,6 +179,9 @@ pub(super) fn request_baseline_motion(
     };
     let state = &mut actor.baseline_motion;
     if state.requested == Some(key) && state.waist_gated == gated {
+        if matches!(selection.tier, PoseTier::Locomotion) && !selection.is_idle {
+            drop_played_out_layers(&mut prepared.queue, &state.nodes);
+        }
         // A held gait keeps the rate its last pick set.
         if selection.holds_gait {
             return;

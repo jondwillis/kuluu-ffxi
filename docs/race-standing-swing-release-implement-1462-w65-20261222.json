@@ -1,0 +1,28 @@
+{
+ "beads": ["kuluu-next-w7r7.140", "kuluu-next-w7r7.142"],
+ "actor": "implement-1462-w65",
+ "date": "2026-12-22",
+ "method": "Static reading of the November image (game 30261102_0, FFXiMain.unpacked.dll sha256 9ffe724c, generated recomp read as evidence only) and of the installed DAT routines. No client was launched. The raw traces in artifacts/implement-b978-w35 are not on this host or in the shared index.",
+ "gait_lock": {
+  "rule": "A scheduler stage 0x07 or 0x59 raises the actor's animation lock count (actor +0x80) for its duration. While the count is above zero the actor update does not play the base gait pick, and the last played id does not change. Once the count is zero, a pick that differs from the last played id is played over whatever holds the layers. Routine Motion stages and routine starts have no such gate.",
+  "addresses": ["actor update 0x100c63d0, lock test at 0x100c716f", "gait switch 0x100c83c0, lock test at 0x100c844b", "lock count virtuals 0x100832d0 and 0x100832e0", "stage constructors 0x100607e0 (0x07) and 0x10062650 (0x59)", "turn selector 0x1008af60 has no lock test"]
+ },
+ "dat_values": {
+  "race_skeleton_7072": "hm_s ships @tl0 and @tr0: Motion wlk? (stage duration 48) at frame 0, Motion idl? (240) at frame 15.",
+  "model_1357_file_2657": "No @tl0 or @tr0. ati0 holds 0x59 for 190 routine frames from frame 0, ati1 for 175. atf0 holds it for 95.",
+  "model_498_file_1798": "No @tl0 or @tr0. atf0: Motion atm? duration 67 at frame 0, 0x59 duration 54. ati0 and ati1 hold 0x59 for 56 and 58.",
+  "race_swings_9672_9674": "0x59 durations 54 to 70 routine frames."
+ },
+ "standing_swing_release": {
+  "answer": "On a race look the turn routine that the chase start selects replaces the swing clip: its wlk? stage, then idl?. It is a routine Motion stage, so the lock does not stop it. The gait pick (run?) replaces idl? only after the swing's lock lapses. Model 1357 ships no turn routine, so nothing can replace at?0 or at?1 before its lock lapses.",
+  "cross_check": "docs/actor-turn-routine-retrial-implement-b978-w14-20261221.json model 1357 reference: at00 at 3.18 s and the next clip, wlk0, at 6.35 s. 3.17 s is the 190-frame lock of ati0.",
+  "confidence": "DAT values and the lock gate: read directly. The link to the w35 legs is an inference, because their traces were not available."
+ },
+ "finished_upper_body_layer": {
+  "observation": "docs/npc-drawn-point-implement-b978-w35-20261222.json: the reference asks for run0 again when atm1 ends and slot 1 is empty at once.",
+  "static": "Completed tail body nodes stay linked until a later request covers the body (docs/skeletal-queue-lifecycle-observations.json body_retention, docs/named-motion-request-observations.json). The only reader of the last played gait id that plays a motion is the gait switch, so a new run0 request needs that id to have changed or been blanked. The teardown of stage 0x2E blanks it (0x100622c0, 0x100ca9b0), but atf0 of model 498 and its subroutines carry no 0x2E.",
+  "open": "What blanks or changes the gait id when atm1 ends is not established.",
+  "settling_measurement": "In the reference, during one 498_swing leg, log each write to actor +0x7d8 and the return address of each motion play call (0x100cd920) with its time against the atm1 node's completion.",
+  "kuluu_rule": "Kuluu drops a completed upper-body or waist node while a walk or run pick is held, which matches the observed slot state without choosing a trigger."
+ }
+}
