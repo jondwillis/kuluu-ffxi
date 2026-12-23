@@ -22,7 +22,7 @@ pub struct DoorPose {
 #[derive(Component, Debug, Clone, Copy, PartialEq)]
 pub struct ZoneDoorLeaf {
     /// The group's `BlockID`, little-endian — the same four bytes as the door
-    /// entity's [`DoorId`] and the zone-DAT directory name.
+    /// entity's [`ffxi_proto::decode::DoorId`] and the zone-DAT directory name.
     pub four_cc: u32,
 
     /// `UnderscoreAtStruct::Subchunks` slot, which is what a 0x0C/0x0D stage's
