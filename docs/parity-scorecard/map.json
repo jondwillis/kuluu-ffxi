@@ -628,7 +628,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Paired: one square-icon row and nine plain pills in both. The reference ellipsizes the 10-letter name where Kuluu fits it.",
-   "bead": "kuluu-next-rvly.43",
+   "bead": "kuluu-next-rvly.44",
    "evidence": "docs/full-map-party-cases-paired-observations-implement-b978-w40-20261222.json; artifacts/implement-b978-w40/p/lists.png",
    "identity": "november"
   },
