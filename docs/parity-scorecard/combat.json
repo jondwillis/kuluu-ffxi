@@ -1715,11 +1715,10 @@
   {
    "family": "combat",
    "scenario": "Battle message actor name: no article before a proper-name mob",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.124",
-   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (M2, M3)",
-   "reason_class": "needs-fix",
-   "reason": "Reference writes 'Cerane I Virgaut readies Vorpal Blade.'; Kuluu writes 'The Cerane I Virgaut ...'.",
+   "evidence": "Kuluu ea7062f95 (branch implement-1462-w66), baseline menus, shared server, 2026-12-22: artifacts/implement-1462-w66/cerane3.png against docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (M2, M3)",
+   "reason": "Cerane I Virgaut (zone 81) readies, uses and casts with no 'The' before the name.",
    "identity": "november"
   },
   {
