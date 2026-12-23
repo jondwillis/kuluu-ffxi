@@ -201,7 +201,7 @@ log_rows!(
             "Linkshell group 2 (\"Linkshell 2\")",
             "Linkshell group 2 (\"Linkshell 2\")",
             "<Player> Color of \"linkshell 2\" text",
-            &[],
+            &[ChatChannel::Linkshell2],
             [0, 51, 0]
         ),
         (
@@ -209,7 +209,7 @@ log_rows!(
             "Assistance in Japanese (\"Assist J\")",
             "Assistance in Japanese (\"Assist J\")",
             "Sample(J): AssistJ text color",
-            &[],
+            &[ChatChannel::AssistJ],
             [0, 20, 63]
         ),
         (
@@ -217,7 +217,7 @@ log_rows!(
             "Assistance in English (\"Assist E\")",
             "Assistance in English (\"Assist E\")",
             "Sample(E): AssistE text color",
-            &[],
+            &[ChatChannel::AssistE],
             [0, 28, 63]
         ),
         (

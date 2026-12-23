@@ -1065,12 +1065,11 @@
   {
    "family": "content",
    "scenario": "Affi: area blessings query window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.17.3",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-2-20261202.json scenario affi-blessings (survey-e1c4-zz29, 225d1fe3); xi-survey lock fixture, ref pin 4cb22de, game 30261102_0, baseline profile",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-2-20261202.json (affi-blessings); artifacts/implement-b978-w40/recheck41/affi-blessing-query.jpg",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Both print the two blessing lines; the reference then opens 'Which active blessing will you check?' (None of them / Temperance / Fortitude ...). Kuluu opens no window and returns to the main menu. Missing interaction, so needs-fix."
+   "reason": "Kuluu 2fc44dfb7 (local server, fixture geas-fete-qm-affi-register-9200-9708, vsMet 1): after the two area-blessing lines, confirmed one at a time, the query window 'Which active blessing will you check?' opens with 'None of them. Go back.', 'Temperance.', 'Fortitude.' as in the 2026-12-02 reference record. The row contents below the third row were not recorded for the reference."
   },
   {
    "family": "content",
@@ -1189,11 +1188,10 @@
   {
    "family": "content",
    "scenario": "Abyssea: Conflux Surveyor Request visitant status flow (30 minute stone choice and confirm)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.75",
-   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/w5/ref/f3.png, artifacts/w5/ref/w2.png, artifacts/w5/kuluu/x1.png, artifacts/w5/kuluu/h4.png",
-   "reason": "Same menu rows, order and placement, same confirm choice and same light block. Kuluu drops the highlighted item word: 'bring me  and I will grant you visitant status' instead of 'bring me traverser stones and ...'.",
-   "reason_class": "needs-fix",
+   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/implement-b978-w40/recheck41/surveyor-visitant-flow.jpg",
+   "reason": "Kuluu 2fc44dfb7 on a local server prints 'bring me traverser stones and I will grant you visitant status' with the item words highlighted; menus, confirm choice and light block are unchanged from the matching 2026-12-02 pairing.",
    "identity": "november"
   },
   {
@@ -1781,11 +1779,10 @@
   {
    "family": "content",
    "scenario": "Limbus furnace settle: the lid resets after the animation (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.95",
-   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synSettle)",
-   "reason_class": "needs-fix",
-   "reason": "Reference closes the lid after the settle animation; Kuluu does not reset it.",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synSettle); artifacts/implement-b978-w40/recheck41/furnace-lid-pair.jpg",
+   "reason": "Kuluu 2fc44dfb7 (local server, fixture limbus-furnace-temenos-1033-1039, synSettle): the furnace is open before the trade, the lid closes during the animation and the furnace returns to the open state with a flash, as in the 2026-12-03 reference frames. Effect timing below 0.5 s was not compared.",
    "identity": "november"
   },
   {
@@ -2116,9 +2113,9 @@
    "scenario": "A.M.A.N. Trove: win exit clear-time and record lines after the Terminal Coffer opens (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.22.2",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w20-20261204.json (identity block in file)",
+   "evidence": "artifacts/implement-b978-w40/recheck40/trove-win-exit-lines.jpg; docs/lock-bundle-4y3c-paired-observations-w20-20261204.json",
    "reason_class": "needs-fix",
-   "reason": "Decided needs-fix (survey-a0a0): the channel differs (reference modes 151/190, Kuluu say), whatever the duplicate count proves. Reference control log shows 'Battlefield clear time: 3 minutes, 15 seconds!' and 'You have broken the clear time record for A.M.A.N. Trove (Mars)!' at modes 151 and 190 (three copies at 190). Kuluu prints each line once in the say channel and also shows event 32001 dialogs. The control log is a pre-filter buffer, so whether the visible window differs is not established. Question: capture the visible reference log window after a win.",
+   "reason": "Kuluu a7167a980 now prints each line once at mode 190 (no longer say). The reference control log, a pre-filter buffer, held copies at modes 151 and 190. Open: capture the visible reference log window after a win and compare count and colour.",
    "identity": "november"
   },
   {
@@ -2234,12 +2231,11 @@
   {
    "family": "content",
    "scenario": "Ballista remote FlammeFlg: s2c 0x067 flips the remote plate glyph 0xA3 to the flame 0xA5 (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.14",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w29.json c1_4_flammeflg | local lock server slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 ace40172 (built 2026-12-03, repo HEAD a5f94867), survey-a0a0-w29 2026-12-04",
+   "evidence": "artifacts/implement-b978-w41/plates/flamme-plate.jpg; artifacts/implement-b978-w41/plates/flamme-header.jpg",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: remote plate glyph is a blue shield after the 0x00D bi6 fixture, a red flame after 0x067 FlammeFlg=1 and the shield again after FlammeFlg=0. Kuluu keeps its green lion-shield glyph and ignores the 0x067 FlammeFlg."
+   "reason": "reference 4cb22de1 baseline and Kuluu branch implement-b978-w41 (protocol 189), local server slot with synthetic injection (not LSB-produced behaviour), 2026-12-22: bi6 and bi7 show the team glyph, the Flamme glyph on set and the team glyph on clear, on both clients, plate and Target header."
   },
   {
    "family": "content",
@@ -2556,10 +2552,9 @@
    "bead": "kuluu-next-f6s0.27.16.3",
    "identity": "november",
    "scenario": "Domain Invasion: teleport option 12 c2s 0x05C heading byte (synthetic provider)",
-   "status": "different",
-   "evidence": "docs/domain-invasion-dremi-teleport-survey-67d9-p53-20261205.json; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p53/kuluu baseline minimal-ui profile, local lock server slot 0, survey-67d9-p53 2026-12-05, synthetic provider (not LSB-produced behaviour); reference dir 191, Kuluu dir 192",
-   "reason": "Reference sends heading byte 191 and Kuluu 192 for the same site (3072 raw), one step of 256 (1.4 degrees). The cause is unknown: the VM source folds the same retail literal, so the Kuluu work value or rounding differs. Undecided until the heading work slot is read in both clients.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/dremi-heading-and-prompt-pointer-implement-b978-w39-20261222.json",
+   "reason": "implement-b978-w39 2026-12-22: Kuluu sends dir 191 with the reference's coordinates within one float ulp. The reference converts with 6.283 and truncates; Kuluu's scene 0x47 path scaled the raw work value."
   },
   {
    "family": "content",
@@ -3115,11 +3110,11 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: opened chest vanishes about 15 s after the open (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.22.9",
-   "evidence": "docs/trove-chest-residual-survey-131d-w558-20261209.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference hides the opened chest between 15.8 s and 18.9 s after Enter. Kuluu still draws the opened chest at 21.6 s and keeps an opened chest in its entity table 200 s after the open. Capture latency is 1 to 3 s.",
+   "evidence": "artifacts/implement-b978-w40/recheck40/trove-open-chest-vanish.jpg; docs/trove-chest-residual-survey-131d-w558-20261209.json",
+   "reason_class": "none",
+   "reason": "Kuluu a7167a980 draws the opened chest at 16.3 s after Enter and not at 17.8 s; kesu arrives at +15 s and the entity table drops it between 20.8 s and 22.8 s. The stored reference half hides it between 15.8 s and 18.9 s.",
    "identity": "november"
   },
   {
@@ -3179,19 +3174,19 @@
    "scenario": "A.M.A.N. Trove: mimic model look close-up after the reveal (open toothed mouth and chomp in the reference) (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-a4p0",
-   "evidence": "docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
+   "evidence": "artifacts/implement-b978-w40/recheck40/trove-mimic-258-sub-toggle.jpg; docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
    "reason_class": "needs-fix",
-   "reason": "The reference mimic has the lid wide open with a pink toothed interior and a chomp cycle. Kuluu draws a closed lid. Reference output is the target.",
+   "reason": "Kuluu a7167a980 draws the revealed mimic closed: init replays on the rebuilt model 258 actor and the animationsub 5 routine ini1 is lost with the old model. Re-toggling the sub on the live actor gives the open toothed mouth and chomp.",
    "identity": "november"
   },
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: unopened chests vanish at the mimic reveal (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-8g2j",
-   "evidence": "docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference hides the chests when the kesu packet arrives. Kuluu receives it and keeps drawing the chests for 6 s or more.",
+   "evidence": "artifacts/implement-b978-w40/recheck40/trove-kesu-reveal-timed.png; artifacts/implement-b978-w40/recheck40/trove-kesu-reveal.jpg; docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
+   "reason_class": "none",
+   "reason": "Kuluu a7167a980: the unopened chests are opaque 0.65 s after the s2c 0x038 kesu, fading at 0.9 s and gone by 1.45 s. The stored reference half has them gone about 0.7 s after the packet; the earlier 6 s to 12 s lag is gone.",
    "identity": "november"
   },
   {

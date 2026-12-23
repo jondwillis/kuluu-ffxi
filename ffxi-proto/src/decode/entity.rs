@@ -449,6 +449,10 @@ pub struct CharFlags {
     /// `Flags1` bit 30 of a CHAR_NPC: the actor turns without its turn routine (`@tl0`, `@tr0`).
     /// Zon-Fobun carries it (docs/npc-arrival-placement-implement-b978-w30-20261222.json).
     pub no_turn_routine: bool,
+
+    /// The away sub-value of a CHAR_NPC, `Flags3` bits 16..18: 5, 6 and 7 pick the away glyph
+    /// (docs/lock-ak76-survey-67d9-p64-20261205.json). Meaningless on a CHAR_PC.
+    pub npc_away_sub: u8,
 }
 
 impl CharFlags {
@@ -492,6 +496,7 @@ impl CharFlags {
             untargetable: bit(f1, flags1::TARGET_OFF),
             special_spawn: bit(f3, flags3::SPECIAL_SPAWN),
             no_turn_routine: bit(f1, flags1::NO_TURN_ROUTINE),
+            npc_away_sub: field(f3, flags3::NPC_AWAY_SUB, flags3::NPC_AWAY_SUB_BITS) as u8,
         }
     }
 }
@@ -559,6 +564,8 @@ mod flags3 {
     pub const BALLISTA_TEAM_BITS: u32 = 8;
     pub const NEW_CHARACTER: u32 = 23;
     pub const MENTOR: u32 = 24;
+    pub const NPC_AWAY_SUB: u32 = 16;
+    pub const NPC_AWAY_SUB_BITS: u32 = 3;
 }
 
 // vendor/server/src/map/packets/char_update.cpp `flags4_t` — the byte at body

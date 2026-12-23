@@ -840,12 +840,11 @@
   {
    "family": "communication",
    "scenario": "/sea result rows: party and self name colour and flag marker",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.113",
-   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_b_search, ref s03-sea-plain-refnonanon.png, e03-sea-all.png; kul k04-sea.png, e03-sea-all.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "evidence": "artifacts/implement-b978-w41/search/sea-rows.jpg; docs/search-result-row-marks-20261222.json",
    "identity": "november",
-   "reason": "Reference draws the self row yellow, party rows cyan, and an 'E' marker for two anonymous characters; Kuluu draws all names white with no marker. Name truncation in the reference is a layout difference inside tolerance.",
-   "reason_class": "needs-fix"
+   "reason": "Reference 4cb22de1 baseline and Kuluu branch implement-b978-w41, local server slot, 2026-12-22: self yellow and party cyan, language letters J E G F on seeking and auto-party rows including anonymous ones, and green, orange, away and hidden marks. Kuluu draws whole names where the reference cuts coloured names short (scalable column), and square marks where the reference draws orbs."
   },
   {
    "family": "communication",

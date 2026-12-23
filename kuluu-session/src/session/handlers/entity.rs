@@ -357,11 +357,15 @@ fn publish_motion_message(
 
 /// Patches the team word of the actor a type-2 record names.
 fn send_team_word(event_tx: &EventSender, sync: &decode::CharSync) {
-    let Some(team_word) = sync.team_word else {
-        return;
-    };
+    if let Some(team_word) = sync.team_word {
+        send_actor_team_word(event_tx, sync.id, team_word);
+    }
+}
+
+/// Patches the team word of one actor.
+pub(super) fn send_actor_team_word(event_tx: &EventSender, id: u32, team_word: u32) {
     let _ = event_tx.send(AgentEvent::EntityPatched {
-        id: Some(sync.id),
+        id: Some(id),
         act_index: None,
         name: None,
         kind: None,

@@ -1,0 +1,20 @@
+{
+ "worker": "implement-b978-w39",
+ "date": "2026-12-22",
+ "bead": "kuluu-next-f6s0.21.4.5",
+ "label": "local lock server slot 0, fixture coordinator-moogle-talk-404 synPreset 1 and 3 (synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "stored frames of survey-a0a0-w57 (pin 4cb22de1 baseline, game 30261102_0): artifacts/implement-b978-w39/vanabout-ref/r_n2a.png, r_n2b.png, r_n5a.png, r_n5b.png; claim bytes from docs/lock-bundle-ak76-paired-observations-20261204-w62.json",
+  "kuluu": "target/debug/kuluu on 7769ddb70 plus main merge, baseline minimal-ui, 15 FPS, character Surveyfoun (charid 16)"
+ },
+ "flow": "talk Coordinator Moogle, Enter, Receive personal rewards, then each tier; Silver item page and prompt; Limit job point and Old case +1 Yes claims",
+ "results": {
+  "gold_list": "description pane above the list (icon, name, Ex badge, text) and green item name in the row, as the reference",
+  "yes_no_prompt": "item name green, cursor No, no pane, as the reference",
+  "silver_chat_line": "'You will receive 3 Mog Kupons I-Amb.' with the name green and the pane kept above the chat, as the reference",
+  "limit_old_case": "row name green with pane; prompt 'Receive the old case +1?' name green",
+  "claim_bytes": "job points 5b0a..44000100 c9000000 f9009401 and Old case +1 ..45000100.., identical to the reference option words 0x00010044 and 0x00010045",
+  "still_different": "exemplar prompt shows raw {Num}/{Selection} (kuluu-next-f6s0.21.4.6)"
+ },
+ "frames": "artifacts/implement-b978-w39/vanabout-kuluu/"
+}

@@ -44,8 +44,9 @@ pub use runner::{
 };
 pub use server_cancel::{EventControl, SERVER_CANCEL_CASE};
 pub use vm::{
-    ChocobetKind, ChocobetWindow, DeliveryClockTicks, DeliveryReadiness, EventChoice, EventMessage,
-    EventTextInput, EventTextInputKind, EventVm, MapMarkerRef, MotionResidency, Park, PendingTag,
-    RankingEntry, RankingReply, RankingRequest, RankingView, RecipeReply, RecipeRequest,
-    StepResult, WorldPassReply, WorldPassRequest, OPCODE_BUDGET_PER_STEP,
+    heading_wire_byte, ChocobetKind, ChocobetWindow, DeliveryClockTicks, DeliveryReadiness,
+    EventChoice, EventMessage, EventTextInput, EventTextInputKind, EventVm, MapMarkerRef,
+    MotionResidency, Park, PendingTag, RankingEntry, RankingReply, RankingRequest, RankingView,
+    RecipeReply, RecipeRequest, StepResult, WorldPassReply, WorldPassRequest,
+    OPCODE_BUDGET_PER_STEP,
 };
