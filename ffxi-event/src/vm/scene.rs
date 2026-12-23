@@ -658,6 +658,14 @@ impl EventVm {
             .or_else(|| self.entity_positions.get(&actor).copied())
     }
 
+    /// The distance between the two actors `OP_ACTOR_DISTANCE` names, or 0 when
+    /// one is not loaded.
+    fn actor_distance(&self) -> i32 {
+        let from = self.loaded_position(ActorLookup(self.eventgetcode2(3)));
+        let to = self.loaded_position(ActorLookup(self.eventgetcode2(7)));
+        from.zip(to).map_or(0.0, |(from, to)| from.distance(to)) as i32
+    }
+
     /// Update the shared local-player cell: the zone block's 0x37/0x39 snaps
     /// write here so every sibling VM that walks or reads the local player
     /// sees the new position.
@@ -1777,12 +1785,9 @@ impl EventVm {
                 }
                 self.advance(op);
             }
-            // The distance between two actors, or 0 when one is not loaded.
             OP_ACTOR_DISTANCE => {
-                let from = self.loaded_position(ActorLookup(self.eventgetcode2(3)));
-                let to = self.loaded_position(ActorLookup(self.eventgetcode2(7)));
-                let distance = from.zip(to).map_or(0.0, |(from, to)| from.distance(to));
-                self.setworkofs(1, distance as i32, 0);
+                let distance = self.actor_distance();
+                self.setworkofs(1, distance, 0);
                 self.advance(op);
             }
             OP_MOVE | OP_CODE_MOVE2 if self.scene.as_ref().unwrap().actor == ZONE_PLAYER_ACTOR => {

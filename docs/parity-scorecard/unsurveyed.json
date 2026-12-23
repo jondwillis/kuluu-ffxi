@@ -183,11 +183,10 @@
   {
    "family": "unsurveyed",
    "scenario": "Level Sync member window",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.26.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh67 vs nat-sh67, Kuluu build 684f2f58f294bb42, two-member party",
-   "reason_class": "needs-fix",
-   "reason": "Party Leader > Level Sync opened the reference member picker. Kuluu printed an unimplemented message and stayed in the menu.",
+   "evidence": "Kuluu branch implement-1462-w76 (the commit with trailer Bead: kuluu-next-f6s0.26.x, built from that tree), game 30261102_0, shared xi-trial, implement-1462-w76 2026-12-23: artifacts/implement-1462-w76/f2.png against artifacts/implement-1462-w76/ref2.png",
+   "reason": "Party Leader > Level Sync opens the member window.",
    "identity": "november"
   },
   {

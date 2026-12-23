@@ -4905,6 +4905,7 @@ mod sub_target_pick_tests {
             is_party_leader: false,
             is_alliance_leader: false,
             party_no: 0,
+            is_level_sync: false,
             in_mog_house: false,
         }
     }
@@ -5682,6 +5683,7 @@ mod unconscious_tests {
             is_party_leader: false,
             is_alliance_leader: false,
             party_no: 0,
+            is_level_sync: false,
             in_mog_house: false,
         }];
         scene

@@ -100,6 +100,7 @@ fn party_update(id: u32, pct: u8) -> AgentEvent {
             sub_job_lv: 37,
             is_party_leader: false,
             is_alliance_leader: false,
+            is_level_sync: false,
             in_mog_house: false,
             party_no: 0,
         },

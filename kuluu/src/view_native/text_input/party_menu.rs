@@ -10,8 +10,10 @@ use bevy::prelude::*;
 use kuluu_render::audio::SfxEvent;
 use kuluu_render::hud::config_page::{ConfigFieldEdited, ConfigFieldValues, ConfigKey};
 use kuluu_render::hud::party_menu::{
-    PartyIntent, PartyMemberPick, PartyMemberPickRows, PartyPickAction, PartyRole,
+    level_sync_designee, LevelSyncQuestion, LevelSyncState, PartyIntent, PartyMemberPick,
+    PartyMemberPickRows, PartyPickAction, PartyRole,
 };
+use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render::input_mode::{InputMode, MenuKind};
 use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange};
 
@@ -30,9 +32,15 @@ impl Plugin for PartyMenuActionsPlugin {
         app.add_message::<CommandFeedbackEmitted>()
             .add_message::<ConfigFieldEdited>()
             .add_message::<SfxEvent>()
+            .init_resource::<YesNoPrompt>()
             .add_systems(
                 Update,
-                (apply_party_request, apply_party_pick)
+                (
+                    apply_party_request,
+                    apply_party_pick,
+                    apply_level_sync,
+                    publish_level_sync_question,
+                )
                     .chain()
                     .after(super::text_input_system)
                     .after(super::mouse_nav_dispatch_system)
@@ -130,8 +138,12 @@ fn apply_party_request(
                 stack.push(MenuKind::PartyAlliance);
             }
         }
-        // The request that Dissolve sends was not observed, so none is sent.
-        PartyIntent::AllianceDissolve => {}
+        // The reference sent the alliance breakup and returned to the Party rows.
+        PartyIntent::AllianceDissolve => {
+            if send(AgentCommand::AllianceBreakup) {
+                stack.pop();
+            }
+        }
         PartyIntent::AllianceForm => {
             let name = target
                 .as_ref()
@@ -150,6 +162,23 @@ fn apply_party_request(
         PartyIntent::MemberList => {
             if send(AgentCommand::PartyMemberList) {
                 stack.party_member_list = Some(0);
+            }
+        }
+        // While a member is the designee the row removes the sync: the
+        // question opens with no window. Otherwise the member window lists the
+        // party from the same request as Member List.
+        PartyIntent::LevelSync => {
+            let zone_generation = scene.snapshot.zone_generation;
+            let question = level_sync_designee(&scene.snapshot).map(|member| {
+                LevelSyncQuestion::new(member.name.clone().unwrap_or_default(), true)
+            });
+            if question.is_some() || send(AgentCommand::PartyMemberList) {
+                stack.level_sync = Some(Box::new(LevelSyncState {
+                    cursor: 0,
+                    question,
+                    submit: false,
+                    zone_generation,
+                }));
             }
         }
         PartyIntent::ChangeLeader => {
@@ -187,6 +216,74 @@ fn apply_party_request(
                 change: FlagChange::Toggle,
             });
         }
+    }
+}
+
+/// Sends the confirmed Level Sync command and closes the window; the reference
+/// kept the Party rows open. A zone change closes it too.
+fn apply_level_sync(
+    mode: Option<ResMut<InputMode>>,
+    scene: Option<Res<kuluu_render::SceneState>>,
+    cmd_tx: Option<Res<CommandTx>>,
+) {
+    let (Some(mut mode), Some(scene)) = (mode, scene) else {
+        return;
+    };
+    let InputMode::Menu(stack) = &*mode else {
+        return;
+    };
+    let Some(state) = stack.level_sync.as_ref() else {
+        return;
+    };
+    let stale = state.zone_generation != scene.snapshot.zone_generation;
+    if !stale && !state.submit {
+        return;
+    }
+    let command = (!stale)
+        .then_some(state.question.as_ref())
+        .flatten()
+        .map(|question| AgentCommand::PartyLevelSync {
+            name: question.name.clone(),
+            on: !question.remove,
+        });
+    let sent = command.is_some_and(|command| {
+        cmd_tx
+            .as_ref()
+            .is_some_and(|tx| tx.0.try_send(command).is_ok())
+    });
+    if let InputMode::Menu(stack) = &mut *mode {
+        if stale || sent {
+            stack.level_sync = None;
+        } else if let Some(state) = stack.level_sync.as_mut() {
+            state.submit = false;
+        }
+    }
+}
+
+/// Shows the Level Sync question in the shared Yes/No window and takes back
+/// only its own question.
+fn publish_level_sync_question(
+    mode: Option<Res<InputMode>>,
+    mut prompt: ResMut<YesNoPrompt>,
+    mut published: Local<bool>,
+) {
+    let question = mode.as_deref().and_then(|mode| match mode {
+        InputMode::Menu(stack) => stack.level_sync.as_ref()?.question.as_ref(),
+        _ => None,
+    });
+    match question {
+        Some(question) => {
+            let want = Some((question.text(), question.choice));
+            if prompt.0 != want {
+                prompt.0 = want;
+            }
+            *published = true;
+        }
+        None if *published => {
+            prompt.0 = None;
+            *published = false;
+        }
+        None => {}
     }
 }
 
@@ -290,6 +387,7 @@ mod tests {
             is_party_leader: leader,
             is_alliance_leader: false,
             party_no: 0,
+            is_level_sync: false,
             in_mog_house: false,
         }
     }
@@ -308,7 +406,10 @@ mod tests {
             .add_message::<ConfigFieldEdited>()
             .add_message::<SfxEvent>()
             .insert_resource(CommandTx(tx))
-            .add_systems(Update, (apply_party_request, apply_party_pick).chain());
+            .add_systems(
+                Update,
+                (apply_party_request, apply_party_pick, apply_level_sync).chain(),
+            );
         let mut scene = kuluu_render::SceneState::default();
         scene.snapshot.self_char_id = Some(1);
         scene.snapshot.party = vec![member(1, leader), member(2, !leader)];
@@ -392,12 +493,15 @@ mod tests {
     }
 
     #[test]
-    fn dissolve_sends_nothing_and_stays_open() {
+    fn dissolve_sends_the_alliance_breakup_and_returns_to_the_party_rows() {
         let mut trial = trial(true, PartyIntent::Unobserved);
         set_target_and_request(&mut trial, PartyIntent::AllianceDissolve, true);
         trial.app.update();
-        assert!(trial.rx.try_recv().is_err());
-        assert_eq!(top(&trial.app), MenuKind::PartyAlliance);
+        assert!(matches!(
+            trial.rx.try_recv(),
+            Ok(AgentCommand::AllianceBreakup)
+        ));
+        assert_ne!(top(&trial.app), MenuKind::PartyAlliance);
     }
 
     #[test]
@@ -405,6 +509,60 @@ mod tests {
         let mut trial = trial(true, PartyIntent::Alliance);
         assert!(trial.rx.try_recv().is_err());
         assert_ne!(top(&trial.app), MenuKind::PartyAlliance);
+    }
+
+    #[test]
+    fn level_sync_opens_the_window_and_yes_sends_the_named_member() {
+        let mut trial = trial(true, PartyIntent::LevelSync);
+        assert!(matches!(
+            trial.rx.try_recv(),
+            Ok(AgentCommand::PartyMemberList)
+        ));
+        {
+            let mut stack = stack(&mut trial.app);
+            let state = stack.level_sync.as_mut().expect("window open");
+            state.question = Some(LevelSyncQuestion::new("Two".into(), false));
+        }
+        trial.app.init_resource::<YesNoPrompt>();
+        stack(&mut trial.app).level_sync.as_mut().unwrap().submit = true;
+        trial.app.update();
+        assert!(matches!(
+            trial.rx.try_recv(),
+            Ok(AgentCommand::PartyLevelSync { name, on: true }) if name == "Two"
+        ));
+        assert!(stack(&mut trial.app).level_sync.is_none());
+        assert_eq!(top(&trial.app), MenuKind::Party(PartyRole::Leader));
+    }
+
+    #[test]
+    fn a_synced_party_asks_to_remove_the_sync_with_the_designee() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let mut app = App::new();
+        app.add_message::<CommandFeedbackEmitted>()
+            .add_message::<ConfigFieldEdited>()
+            .add_message::<SfxEvent>()
+            .init_resource::<YesNoPrompt>()
+            .insert_resource(CommandTx(tx))
+            .add_systems(
+                Update,
+                (apply_party_request, publish_level_sync_question).chain(),
+            );
+        let mut scene = kuluu_render::SceneState::default();
+        scene.snapshot.self_char_id = Some(1);
+        scene.snapshot.party = vec![member(1, true), member(2, false)];
+        scene.snapshot.party[1].name = Some("Two".into());
+        scene.snapshot.party[1].is_level_sync = true;
+        app.insert_resource(scene);
+        let mut menu = MenuStack::root();
+        menu.push(MenuKind::Party(PartyRole::Leader));
+        menu.party_request = Some(PartyIntent::LevelSync);
+        app.insert_resource(InputMode::Menu(menu));
+        app.update();
+        assert!(rx.try_recv().is_err(), "a removal lists nobody");
+        assert_eq!(
+            app.world().resource::<YesNoPrompt>().0,
+            Some(("Remove your level synchronization with Two?".into(), 1))
+        );
     }
 
     #[test]
@@ -564,7 +722,10 @@ mod tests {
                 .add_message::<ConfigFieldEdited>()
                 .add_message::<SfxEvent>()
                 .insert_resource(CommandTx(tx))
-                .add_systems(Update, (apply_party_request, apply_party_pick).chain());
+                .add_systems(
+                    Update,
+                    (apply_party_request, apply_party_pick, apply_level_sync).chain(),
+                );
             let mut scene = kuluu_render::SceneState::default();
             scene.snapshot.self_char_id = Some(1);
             app.insert_resource(scene);

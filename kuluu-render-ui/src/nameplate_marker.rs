@@ -46,6 +46,9 @@ pub mod glyph {
     pub const MENTOR: u8 = 0xA2;
     /// AutoPartyFlag — accepting invites automatically.
     pub const AUTO_PARTY: u8 = 0x9D;
+    /// Level Sync, shown in place of the New Adventurer mark on each synced member
+    /// (docs/level-sync-party-20261222.md).
+    pub const LEVEL_SYNC: u8 = 0xA8;
     /// Ballista/besieged nation markers, selected by `Flags3.BallistaTeam`
     /// (ALLEGIANCE_TYPE) when the allegiance is a nation value. Retail
     /// `GetPrimaryActorNameMarker`'s ballista block
@@ -233,9 +236,8 @@ fn resolve_primary(entity: &Entity, pearl_seed: bool) -> Option<u8> {
 /// is likewise skipped: it is not the retail NA/LSB path.
 ///
 /// Deliberately NOT implemented, with reasons (do not re-derive):
-/// - Glyphs 0x94 (`AUDIT_1DA`), 0xA8 (`AUDIT_130.BIT_23`) and the second 0x93
-///   (`AUDIT_130.BIT_22`) ride only s2c 0x067 RecvActorSupplement, which LSB does
-///   not implement — dead on this wire.
+/// - Glyphs 0x94 (`AUDIT_1DA`) and the second 0x93 (`AUDIT_130.BIT_22`) ride only
+///   s2c 0x067 RecvActorSupplement fields that LSB leaves zero.
 /// - The 0xA2/0xB1 bazaar check reads `AUDIT_130.BIT_20`, which the client sets
 ///   only in the 0x00E NPC path (research/XIClient/src/XIClient/source/Game/Net/Packets/s2c/0x00E.cpp ActorTelemetry::IsOnChair);
 ///   the PC bazaar is `AUDIT_128.BIT_9` → glyph 0x9C, which we do draw.
@@ -290,6 +292,11 @@ fn primary_marker(flags: &CharFlags, monstrosity: bool, pearl_seed: bool) -> Opt
     // above New Adventurer is provisional.
     if flags.mentor {
         return Some(glyph::MENTOR);
+    }
+    // Observed in place of the New Adventurer mark. Its rank against the marks
+    // above has not been observed.
+    if flags.level_sync {
+        return Some(glyph::LEVEL_SYNC);
     }
     if flags.new_character {
         return Some(glyph::NEW_PLAYER);
@@ -387,6 +394,19 @@ mod tests {
             char_flags: CharFlags::default(),
             monstrosity: false,
         }
+    }
+
+    #[test]
+    fn level_sync_replaces_the_new_player_mark_and_clears() {
+        let mut flags = CharFlags {
+            new_character: true,
+            linkshell: true,
+            level_sync: true,
+            ..Default::default()
+        };
+        assert_eq!(primary_marker(&flags, false, true), Some(glyph::LEVEL_SYNC));
+        flags.level_sync = false;
+        assert_eq!(primary_marker(&flags, false, true), Some(glyph::NEW_PLAYER));
     }
 
     #[test]

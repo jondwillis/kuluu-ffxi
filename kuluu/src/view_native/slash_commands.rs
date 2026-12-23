@@ -401,6 +401,15 @@ fn parse_alliance_command(c: &SlashCtx) -> SlashOutcome {
         (Some(op), Some(name), None) if op.eq_ignore_ascii_case("add") => {
             SlashOutcome::Command(AgentCommand::AllianceInvite { name: name.into() })
         }
+        (Some(op), Some(name), None) if op.eq_ignore_ascii_case("leader") => {
+            SlashOutcome::Command(AgentCommand::AllianceLeader { name: name.into() })
+        }
+        (Some(op), Some(name), None) if op.eq_ignore_ascii_case("kick") => {
+            SlashOutcome::Command(AgentCommand::AllianceKick { name: name.into() })
+        }
+        (Some(op), None, _) if op.eq_ignore_ascii_case("leave") => {
+            SlashOutcome::Command(AgentCommand::AllianceLeave)
+        }
         _ => bare_party_word(c),
     }
 }
@@ -4724,6 +4733,18 @@ pub(crate) mod tests {
             parse_slash_t("/alliancecmd ADD Other", &[], origin(), None, None),
             SlashOutcome::Command(AgentCommand::AllianceInvite { .. })
         ));
+        assert!(matches!(
+            parse_slash_t("/acmd leader Other", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::AllianceLeader { name }) if name == "Other"
+        ));
+        assert!(matches!(
+            parse_slash_t("/acmd kick Other", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::AllianceKick { name }) if name == "Other"
+        ));
+        assert!(matches!(
+            parse_slash_t("/acmd leave", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::AllianceLeave)
+        ));
         for input in ["/acmd breakup", "/acmd add", "/acmd add A B"] {
             assert!(matches!(
                 parse_slash_t(input, &[], origin(), None, None),
@@ -6911,6 +6932,7 @@ pub(crate) mod tests {
             is_party_leader: false,
             is_alliance_leader: false,
             party_no,
+            is_level_sync: false,
             in_mog_house: false,
         }
     }

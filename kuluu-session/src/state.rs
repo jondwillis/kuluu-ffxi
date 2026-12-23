@@ -2333,6 +2333,10 @@ pub struct PartyMember {
     #[serde(default)]
     pub party_no: u8,
 
+    /// The member is the Level Sync designee (`GAttr.LevelSyncFlg` of 0x0DD).
+    #[serde(default)]
+    pub is_level_sync: bool,
+
     #[serde(default)]
     pub in_mog_house: bool,
 }
@@ -2816,6 +2820,7 @@ impl SessionState {
             | AgentEvent::OwnPetSynced { .. }
             | AgentEvent::NameExtractionMiss { .. } => self.apply_entity_event(event),
             AgentEvent::EntityPatched { .. }
+            | AgentEvent::ActorLevelSyncUpdated { .. }
             | AgentEvent::PositionChanged { .. }
             | AgentEvent::SelfDrawnPositionChanged { .. }
             | AgentEvent::ForcedMove { .. }
@@ -3165,6 +3170,12 @@ pub enum AgentEvent {
     },
     EntityRemoved {
         id: u32,
+    },
+
+    /// The Level Sync icon bit of an actor's s2c 0x067 type-2 record.
+    ActorLevelSyncUpdated {
+        id: u32,
+        level_sync: bool,
     },
 
     /// 0x068 PetSync is sent to the pet's owner only, so every one we receive
@@ -4905,6 +4916,28 @@ pub enum AgentCommand {
     /// goes to the server as typed; the server ignores a name it cannot use.
     PartyKick {
         name: String,
+    },
+
+    /// '/acmd leader <name>' (c2s 0x077, alliance kind).
+    AllianceLeader {
+        name: String,
+    },
+
+    /// '/acmd kick <name>' (c2s 0x071, alliance kind).
+    AllianceKick {
+        name: String,
+    },
+
+    /// '/acmd leave' (c2s 0x06F, alliance kind).
+    AllianceLeave,
+
+    /// Party Leader > Alliance > Dissolve (c2s 0x070, alliance kind).
+    AllianceBreakup,
+
+    /// Level Sync the party to the named member, or remove the sync (c2s 0x077).
+    PartyLevelSync {
+        name: String,
+        on: bool,
     },
 
     /// Pass party leadership to a member (c2s 0x077). The name goes to the

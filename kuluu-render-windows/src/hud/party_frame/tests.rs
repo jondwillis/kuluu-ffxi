@@ -345,6 +345,7 @@ fn test_member(name: &str) -> kuluu_snapshot::PartyMember {
         is_party_leader: false,
         is_alliance_leader: false,
         party_no: 0,
+        is_level_sync: false,
         in_mog_house: false,
     }
 }
@@ -807,6 +808,7 @@ fn member(id: u32, party_no: u8) -> kuluu_snapshot::PartyMember {
         is_party_leader: false,
         is_alliance_leader: false,
         party_no,
+        is_level_sync: false,
         in_mog_house: false,
     }
 }

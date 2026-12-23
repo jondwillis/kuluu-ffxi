@@ -166,6 +166,7 @@ fn snapshot() -> SceneSnapshot {
         is_party_leader: false,
         is_alliance_leader: false,
         party_no: 0,
+        is_level_sync: false,
         in_mog_house: false,
     }];
     let extra: usize = std::env::var("HUD_CAPTURE_PARTY")

@@ -2673,6 +2673,7 @@ mod lock_on_tests {
             is_party_leader: false,
             is_alliance_leader: false,
             party_no: 0,
+            is_level_sync: false,
             in_mog_house: false,
         }];
         scene.snapshot.entities = vec![targetable_entity(42)];

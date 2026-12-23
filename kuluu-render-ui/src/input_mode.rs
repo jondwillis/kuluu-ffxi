@@ -962,6 +962,7 @@ pub struct MenuStack {
     pub party_pick: Option<crate::menu_nav::PartyMemberPick>,
     /// Selected search result while the Member List is open above the Party menu.
     pub party_member_list: Option<usize>,
+    pub level_sync: Option<Box<crate::menu_nav::LevelSyncState>>,
     /// The Search > Area list's cursor and scroll while the list is open
     /// beside the Search rows.
     pub search_area: Option<crate::menu_nav::ListFocus>,
@@ -1019,6 +1020,7 @@ impl MenuStack {
             party_request: None,
             party_pick: None,
             party_member_list: None,
+            level_sync: None,
             search_area: None,
             search_zones: None,
             search_results: None,
@@ -1168,6 +1170,11 @@ impl MenuStack {
         })
     }
 
+    /// The member picker, the Member List or the Level Sync window owns the keys.
+    pub fn party_window_open(&self) -> bool {
+        self.party_pick.is_some() || self.party_member_list.is_some() || self.level_sync.is_some()
+    }
+
     pub fn pop(&mut self) -> bool {
         if self.levels.len() > 1 {
             if let Some(level) = self.current() {
@@ -1184,6 +1191,7 @@ impl MenuStack {
                     MenuKind::Party(_) => {
                         self.party_pick = None;
                         self.party_member_list = None;
+                        self.level_sync = None;
                     }
                     MenuKind::Search => {
                         self.search_area = None;

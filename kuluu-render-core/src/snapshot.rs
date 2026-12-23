@@ -1242,6 +1242,7 @@ mod tests {
             sub_job_lv: 37,
             is_party_leader: true,
             is_alliance_leader: false,
+            is_level_sync: false,
             in_mog_house: false,
             party_no: 0,
         };
@@ -1271,6 +1272,7 @@ mod tests {
             sub_job_lv: 37,
             is_party_leader: false,
             is_alliance_leader: false,
+            is_level_sync: false,
             in_mog_house: false,
             party_no: 0,
         };
@@ -1687,6 +1689,7 @@ mod tests {
             sub_job_lv: 0,
             is_party_leader: false,
             is_alliance_leader: false,
+            is_level_sync: false,
             in_mog_house: false,
             party_no: 0,
         }

@@ -743,6 +743,7 @@ mod plugin_tests {
                 is_party_leader: false,
                 is_alliance_leader: false,
                 party_no: 0,
+                is_level_sync: false,
                 in_mog_house: false,
             }];
         }
@@ -962,6 +963,7 @@ mod plugin_tests {
             is_party_leader: false,
             is_alliance_leader: false,
             party_no: 0,
+            is_level_sync: false,
             in_mog_house: false,
         };
         app.world_mut().resource_mut::<SceneState>().snapshot.party = vec![member(3), member(4)];

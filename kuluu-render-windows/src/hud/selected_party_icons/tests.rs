@@ -27,6 +27,7 @@ fn member(id: u32, name: &str, act_index: u16, zone_no: u16) -> PartyMember {
         is_party_leader: id == 1,
         is_alliance_leader: false,
         party_no: 0,
+        is_level_sync: false,
         in_mog_house: false,
     }
 }
