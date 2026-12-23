@@ -91,6 +91,9 @@ pub struct DispatchLocals {
     /// camera direction and ends when no turn key is held. It is kept unquantized so the per-tick
     /// turn is not rounded to whole heading units.
     pub steer_latch: Option<(i32, f32)>,
+    /// The run direction of an auto-run that A/D has steered. It holds after the keys are released,
+    /// until the camera is panned, W/S is held or the run ends.
+    autorun_steer: Option<AutoRunSteer>,
     /// Rising-edge memory for pad stick just_pressed emulation.
     pub pad_edges: PadEdges,
     pub walker: super::walker::Walker,
@@ -795,6 +798,47 @@ fn chase_run_yaw(
         _ => live,
     };
     (base + turn, Some((sign, base + turn)))
+}
+
+/// Ramp times of the auto-run A/D steer. The reference eases in to the full rate and eases out
+/// sooner: a 1 s hold turns 105-111 degrees
+/// (`docs/movement-contact-turn-diagonal-paired-observations-20261202.json`, `auto_run_steer`).
+const AUTORUN_STEER_EASE_IN_SECS: f32 = 0.25;
+const AUTORUN_STEER_EASE_OUT_SECS: f32 = 0.05;
+
+/// Stored run direction of a steered auto-run, in chase-yaw coordinates, and its current turn rate.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct AutoRunSteer {
+    yaw: f32,
+    rate: f32,
+}
+
+/// One tick of the auto-run steer. `input` is +1 toward the left key and -1 toward the right.
+/// A steer starts at `live_yaw` on the first A/D press; `turn` is this tick's Q/E turn.
+fn advance_autorun_steer(
+    steer: Option<AutoRunSteer>,
+    live_yaw: f32,
+    input: f32,
+    turn: f32,
+    dt: f32,
+) -> Option<AutoRunSteer> {
+    if steer.is_none() && input == 0.0 {
+        return None;
+    }
+    let mut steer = steer.unwrap_or(AutoRunSteer {
+        yaw: live_yaw,
+        rate: 0.0,
+    });
+    let target = input * ROTATE_KEY_RATE_RAD_PER_SEC;
+    let ramp_secs = if input == 0.0 {
+        AUTORUN_STEER_EASE_OUT_SECS
+    } else {
+        AUTORUN_STEER_EASE_IN_SECS
+    };
+    let max_step = ROTATE_KEY_RATE_RAD_PER_SEC * dt / ramp_secs;
+    steer.rate += (target - steer.rate).clamp(-max_step, max_step);
+    steer.yaw += steer.rate * dt + turn;
+    Some(steer)
 }
 
 /// Retail resolves pad-vs-keyboard analog input by magnitude: whichever
@@ -1914,20 +1958,8 @@ pub fn dispatch_movement_system(
         autorun.phantom_forward = false;
     }
 
-    // Retail autorun is steerable, and neither turn family cancels it: A/D
-    // carve in the camera frame, Q/E turn the body. A held strafe or stick
-    // deflection leaves the aimed run behind, so that cancels after a grace.
-    // Retail's only character-yaw rate is the autorun steer: with autorun
-    // engaged, CharacterMovementX rotates the stored run direction 2 degrees
-    // per movement tick and the body faces it, the camera untouched
-    // (research/XIClient/src/XIClient/source/World/Actor/ControllableActor.cpp
-    // ControllableActor::HandleThirdPersonControl, is_auto_running branch).
-    // A/D keeps the camera-relative carve instead: it follows an unverified lead,
-    // video of an unidentified client: the body turn plus the lazy camera
-    // swing. The stored-vector steer would
-    // retune the carve circle and the camera follow, which need in-game
-    // verification and the numpad-character key layout before they are worth
-    // taking.
+    // Neither turn family cancels auto-run: A/D steer its stored direction and Q/E turn it. A held
+    // strafe or stick deflection leaves the aimed run behind, so that cancels after a grace.
     let any_strafe = bindings.pressed(Action::StrafeLeft, keys)
         || bindings.pressed(Action::StrafeRight, keys)
         || pad_move.x != 0.0;
@@ -2085,6 +2117,13 @@ pub fn dispatch_movement_system(
     if !steer_in_chase || ((ps != 0.0 || camera_panning) && qe == 0.0) {
         locals.steer_latch = None;
     }
+    let walk_keys_held = bindings.pressed_except(Action::MoveForward, keys, reel_only)
+        || bindings.pressed_except(Action::MoveBackward, keys, reel_only)
+        || pad_move != Vec2::ZERO;
+    let autorun_steers = autorun.phantom_forward && steer_in_chase && !walk_keys_held;
+    if !autorun_steers || camera_panning {
+        locals.autorun_steer = None;
+    }
     let self_pos = state.snapshot.self_pos;
 
     let mounted = state.snapshot.self_mount.is_some();
@@ -2133,6 +2172,7 @@ pub fn dispatch_movement_system(
             // After a refused zone line (0x065 reset, facing +128) the reference
             // walks the held run away from the gate, not back into it.
             locals.steer_latch = None;
+            locals.autorun_steer = None;
         }
         snap_pos
     } else {
@@ -2414,9 +2454,33 @@ pub fn dispatch_movement_system(
     let mut turn_dy: f32 = 0.0;
     if steer_in_chase {
         // A held Q/E turns the run, and the camera owes the same turn.
-        let (motion_yaw, latch) =
-            chase_run_yaw(locals.steer_latch, chase.yaw, chase.pitch, pf, ps, qe);
-        locals.steer_latch = latch;
+        let live_yaw = locals.steer_latch.map_or_else(
+            || camera_relative_motion_yaw(chase.yaw, chase.pitch, pf, 0.0),
+            |(_, yaw)| yaw,
+        );
+        locals.autorun_steer = autorun_steers
+            .then(|| {
+                advance_autorun_steer(
+                    locals.autorun_steer,
+                    live_yaw,
+                    -(resolved.steer as f32),
+                    qe,
+                    time.delta_secs(),
+                )
+            })
+            .flatten();
+        let motion_yaw = match locals.autorun_steer {
+            Some(steer) => {
+                locals.steer_latch = None;
+                steer.yaw
+            }
+            None => {
+                let (yaw, latch) =
+                    chase_run_yaw(locals.steer_latch, chase.yaw, chase.pitch, pf, ps, qe);
+                locals.steer_latch = latch;
+                yaw
+            }
+        };
         chase.turn_owed += qe;
 
         if raw_step > 0.0 {
@@ -3011,6 +3075,22 @@ mod tests {
     use super::*;
     use kuluu_render::KeyBind;
     use kuluu_snapshot::{Entity as WireEntity, EntityKind, Vec3 as WireVec3};
+
+    #[test]
+    fn autorun_steer_turns_about_108_degrees_in_a_one_second_hold_and_keeps_it() {
+        let dt = 1.0 / RETAIL_MOVE_TICKS_PER_SEC;
+        assert_eq!(advance_autorun_steer(None, 1.0, 0.0, 0.0, dt), None);
+        let mut steer = None;
+        for _ in 0..60 {
+            steer = advance_autorun_steer(steer, 1.0, 1.0, 0.0, dt);
+        }
+        for _ in 0..30 {
+            steer = advance_autorun_steer(steer, 2.0, 0.0, 0.0, dt);
+        }
+        let turned = (steer.unwrap().yaw - 1.0).to_degrees();
+        assert!((105.0..=111.0).contains(&turned), "turned {turned}");
+        assert_eq!(steer.unwrap().rate, 0.0);
+    }
 
     #[test]
     fn a_seed_above_its_floor_lands_on_it_and_the_rig_seats_on_the_seed() {

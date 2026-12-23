@@ -94,6 +94,19 @@ pub fn self_body_fade_system(
 /// See docs/reference-camera-focal-research-20261201.md.
 pub const REFERENCE_ASPECT_FACTOR: f32 = 1.0 / (4.0 / 3.0 * 0.791);
 
+/// Config > Misc. 2 Background Aspect Ratio: the width over height the 3D scene is projected for,
+/// or `None` while no level was chosen, which follows the window. The window and the UI are not
+/// affected, so a level that differs from the window shape stretches the scene.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub struct BackgroundAspectRatio(pub Option<f32>);
+
+impl BackgroundAspectRatio {
+    /// The aspect [`reference_projection_aspect`] takes for a window of `window_aspect`.
+    pub fn scene_aspect(self, window_aspect: f32) -> f32 {
+        self.0.unwrap_or(window_aspect)
+    }
+}
+
 /// The aspect the operator camera projects with: the window aspect times
 /// [`REFERENCE_ASPECT_FACTOR`]. Screen-space sizing of world quads uses it to match the drawn scale.
 pub fn reference_projection_aspect(window_aspect: f32) -> f32 {
