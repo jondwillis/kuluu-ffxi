@@ -1,0 +1,83 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.149",
+  "kuluu-next-f6s0.67.5"
+ ],
+ "actor": "implement-1462-w77",
+ "date": "2026-12-22",
+ "method": "Measurement only, no client change. Reference pin 4cb22de1, game 30261102_0, baseline. Kuluu --menu-profile baseline. Monster items: local server slot 1 from a read-only xi-trial copy, synthetic provider synmob (not LSB-produced behaviour), Cirdas Caverns 270, --timing.",
+ "shinryu_plate": {
+  "kuluu_build": "a963a2535",
+  "setup": "model 2367 held; both characters at !exec setPos(-210,30,-303); reference camera pitched up by right-drag (fwd y 0.07); Kuluu camera matched, eye difference 0.0, axes 0.0 degrees. Plate confirmed in a still before the kill. One death, frames at 7 fps.",
+  "plate_last_seen_s_after_kill": {
+   "reference": 19.24,
+   "kuluu": 19.27
+  },
+  "plate_first_absent_s_after_kill": {
+   "reference": 19.38,
+   "kuluu": 19.42
+  },
+  "result": "In both clients the plate stays after the body has gone and leaves at the entity removal. Matched.",
+  "artifacts": "artifacts/implement-1462-w77/death2"
+ },
+ "race_chase_mv_clip": {
+  "kuluu_build": "a963a2535",
+  "setup": "!synmob r1,1036,2005,3066,4066,5066,6136 (katana). 8 legs, reference player teleports between -180 30 -324 and -180 30 -313 at a swing start.",
+  "result": "Kuluu draws mvl0 or mvr0 0.04 to 0.11 s before run0 in 6 of 8 legs (0,1,4,5,6,7). Reference 0 of 8.",
+  "frame_rate": "reference 29 fps; Kuluu 19 to 26 fps, below the Bead's 28 fps condition (host load)",
+  "artifacts": "artifacts/implement-1462-w77/wkat"
+ },
+ "event_final_positions": {
+  "kuluu_build": "69167ab19",
+  "server": "shared xi-trial, Shadenative; !zone Z then !cs, Enter every 3 s",
+  "results": {
+   "236:1": {
+    "final": [
+     61.9,
+     -239.0
+    ],
+    "batch11": [
+     62.8,
+     -239.0
+    ]
+   },
+   "234:1": {
+    "final": [
+     117.0,
+     -71.3
+    ],
+    "batch11": [
+     117.0,
+     -68.2
+    ]
+   },
+   "230:503": {
+    "final": [
+     159.5,
+     159.3
+    ],
+    "batch11": [
+     159.5,
+     161.5
+    ]
+   }
+  },
+  "result": "Each event ends at the zone entry point of its own run. The entry point varies between runs, which explains the 0.9 to 3.1 yalm differences. Agrees.",
+  "artifacts": "artifacts/implement-1462-w77/run-ev3.log, trace-ev3.log"
+ },
+ "event_walk_position_reports": {
+  "setup": "Shared xi-trial, both in zone 236, !cs 1 at the same time. Reference: c2s 0x015 tap (proved first on ordinary walking in zone 243) and server getPos read by the Kuluu client's GM line. Kuluu 69167ab19: server getPos read by the reference client's GM line.",
+  "reference_236_1": "0x015 reported x=63.6 z=-239.0 (start) from !cs to 197.8 s with no intermediate value, then x=127.7 z=-12.9. Server getPos agreed. After control returned the position stayed at 127.7,-12.9, not at the start.",
+  "kuluu_236_1": "Server getPos stayed at 64.03,-239 (start) while the drawn player walked to 141.7,-1.8 and beyond; final 64.0,-239.0. A drawn snap preceded the walk, so this is not a no-snap walk.",
+  "short_walk_events": "Zone 26 !cs 501 and zone 33 !cs 61 (walk, then end) did not complete in the reference: movement keys stayed locked, the server position did not change, and 0x015 stopped after 1.2 to 2.4 s. Kuluu was not run on them.",
+  "rule": "An event walk does not change the position the reference reports while it walks or blocks; 236:1 changed it once, in one step, to 127.7,-12.9, and kept it after the event.",
+  "not_measured": [
+   "A walk that completes with no snap before it",
+   "Zone 243 !cs 104 again (implement-1462-w70: !where stays at the start)",
+   "The opcode that caused the single change at 197.8 s",
+   "Repeat of the reference 236:1 final position"
+  ],
+  "artifacts": "artifacts/implement-1462-w77/i4.log, tap236-first.txt, tap236.json, tap-26-501.json, tap-33-61.json"
+ }
+}
