@@ -1,0 +1,34 @@
+{
+    "id": "event-vm-work-actor-fields-implement-b978-w36-20261223",
+    "beads": ["kuluu-next-dwfc.3.2"],
+    "reference": {
+        "pin": "4cb22de",
+        "game": "30261102_0",
+        "method": "Static reading of the work reader 0x100af4c0 and its two jump tables (0x100af780, 0x100af7b0) in the unpacked FFXiMain.dll. Constants: 0x1032acd8 = 1000.0, 0x1032e3d8 = 4096.0, 0x1032e6b4 = 0.1591596 (1/6.283). No live read."
+    },
+    "own_actor_0x7F00": {
+        "0": "x of the task's work record (+0x140), times 1000, truncated",
+        "1": "height (+0x144), times 1000",
+        "2": "z (+0x148), times 1000",
+        "3": "heading (+0x154), wrapped, 4096 units per turn",
+        "4, 5, 9": "0",
+        "6": "low byte of 0x104867f0 when the actor is the local player, else 0",
+        "7": "signed entity byte +0xEF (the race, as the scripts that read 0x7F07 use it)",
+        "8": "byte 0x104867f1 when the actor is the local player, else 1",
+        "10": "entity dword +0x78",
+        "11": "bit 25 of entity dword +0x124"
+    },
+    "local_player_0x7F80": {
+        "0": "entity float +0x4, times 1000",
+        "1": "+0x8, times 1000",
+        "2": "+0xC, times 1000",
+        "3": "+0x10 heading, wrapped, 4096 units per turn",
+        "4, 5, 9": "0",
+        "6": "low byte of 0x104867f0",
+        "7": "signed entity byte +0xEF",
+        "8": "byte 0x104867f1",
+        "10": "entity dword +0x78",
+        "11": "bit 25 of entity dword +0x124"
+    },
+    "not_identified": ["0x104867f0", "0x104867f1", "entity +0x78", "entity +0x124 bit 25"]
+}
