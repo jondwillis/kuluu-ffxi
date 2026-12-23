@@ -374,6 +374,7 @@ fn detail_of(
         required: objective.required,
         rewards: rewards_text(objective.sparks, objective.exp),
         // Every Vana'Bout objective observed so far is not repeatable.
+        done: false,
         repeatable: false,
         prompt: removal.stage != Stage::Detail,
         question: if removal.stage == Stage::Hold {

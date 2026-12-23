@@ -48,12 +48,11 @@
   {
    "family": "roe",
    "scenario": "Records of Eminence: a completed non-repeatable objective in the Objective List and its detail",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Checked 2026-12-23 against the recorded reference: 1/1 and Number Required 1/1 with no prompt now match. Kuluu does not draw the dim title of the completed objective.",
+   "status": "matched",
+   "reason": "Paired 2026-12-23: the completed objective draws a dim name, small dim orb, full gauge and 1/1 in Basics, and a dim title with a blue 1/1 and no prompt in its detail, as in the reference.",
    "bead": "kuluu-next-zdd.26.2",
-   "evidence": "docs/feature-census-october-first-objective.json; docs/fish-ranking-row-layout-observations-implement-1462-w87-20261223.json; artifacts/implement-1462-w87/kg1_basics_kuluu.png, artifacts/implement-1462-w87/kg2_detail_kuluu.png",
-   "identity": "october"
+   "evidence": "docs/fish-ranking-row-layout-observations-implement-1462-w87-20261223.json; artifacts/implement-1462-w87/z21_ref.png, z22_ref.png, ks21_kuluu.png, ks22_kuluu.png",
+   "identity": "november"
   }
  ]
 }

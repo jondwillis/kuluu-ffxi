@@ -215,6 +215,8 @@ fn objective_row(objective: &RoeObjective, status: ObjectiveStatus) -> ListRow {
     let class = if matches!(status, ObjectiveStatus::Current { .. }) && count >= objective.required
     {
         VanaboutRowClass::Completable
+    } else if status == ObjectiveStatus::Done {
+        VanaboutRowClass::Done
     } else {
         VanaboutRowClass::InLog
     };

@@ -245,6 +245,7 @@ pub(super) fn publish_detail(
             required: objective.required,
             rewards: rewards_text(objective),
             repeatable: objective.repeatable,
+            done: status == ObjectiveStatus::Done,
             prompt: target.prompt.is_some(),
             question: target.prompt.unwrap_or(DetailQuestion::Set),
             hold: 0.0,

@@ -293,7 +293,8 @@ pub use self_chat::*;
 // v201: CharFlags.level_sync and PartyMember.is_level_sync - Level Sync marker and designee.
 // v202: ViewerEvent::MapViewSet - the event's map window view (script 0xB4 case 0x14).
 // v203: FurnishingPlacement.mannequin - the look and pose of a mannequin.
-// v206: FishRankingRow.fish_rank - the rank title of a Fish Ranking row.
+// v206: FishRankingRow.fish_rank and the entry fields the other ranking column
+//       sets draw (job, level, race, nation and submit time).
 pub const PROTOCOL_VERSION: u32 = 206;
 
 /// One view change of an event's map window: the offset of the view centre from
@@ -4398,6 +4399,16 @@ pub struct FishRankingRow {
     pub fish_rank: u8,
     pub name: String,
     pub score: u32,
+    pub main_job: u8,
+    pub sub_job: u8,
+    pub main_level: u8,
+    pub sub_level: u8,
+    pub race: u8,
+    /// The byte after `race`; one column set reads both as one number.
+    pub race_high: u8,
+    pub allegiance: u8,
+    /// Earth seconds since the Vana'diel epoch.
+    pub submit_time: u32,
 }
 
 /// Which Chocobet counter window is open (event opcode 0xB4 0x0F or 0x11).
