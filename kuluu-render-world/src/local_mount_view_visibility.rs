@@ -170,12 +170,7 @@ mod tests {
         .init_resource::<kuluu_render_actors::combat_stance::AnimationBlends>()
         .init_resource::<kuluu_render_gfx::dat_mzb::LastAutoLoadedZone>()
         .init_resource::<kuluu_render_gfx::dat_mzb::LoadMzbInFlight>()
-        .insert_resource(EntityMesh {
-            default: Handle::default(),
-            pc: Handle::default(),
-            mob: Handle::default(),
-            pet: Handle::default(),
-        })
+        .insert_resource(EntityMesh)
         .insert_resource(EntityMaterials {
             pc: Handle::default(),
             self_pc: Handle::default(),
