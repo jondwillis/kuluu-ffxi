@@ -103,6 +103,9 @@ pub struct PlatformProfile {
     /// Where `kuluu.log` goes when no `KULUU_LOG_FILE` names a file. `None`
     /// keeps log lines on stderr.
     pub log_dir: Option<PathBuf>,
+    /// Why a set `KULUU_FORM_FACTOR` was ignored. Detection runs before the
+    /// log exists, so [`PlatformProfile::log_rejected_override`] reports it.
+    pub rejected_override: Option<String>,
 }
 
 impl Default for PlatformProfile {
@@ -116,6 +119,7 @@ impl Default for PlatformProfile {
             gamescope: false,
             osk: OnScreenKeyboard::None,
             log_dir: None,
+            rejected_override: None,
         }
     }
 }
@@ -125,6 +129,13 @@ impl PlatformProfile {
     pub fn current() -> &'static PlatformProfile {
         static PROFILE: OnceLock<PlatformProfile> = OnceLock::new();
         PROFILE.get_or_init(|| detect(&PlatformInputs::capture()))
+    }
+
+    /// Warns about an ignored `KULUU_FORM_FACTOR`. Call it once the log is up.
+    pub fn log_rejected_override(&self) {
+        if let Some(error) = &self.rejected_override {
+            tracing::warn!(target: "platform", %error, "ignoring KULUU_FORM_FACTOR");
+        }
     }
 
     /// The launcher starts with its focus ring shown, so the first d-pad
@@ -178,7 +189,7 @@ impl PlatformInputs {
 }
 
 /// Derives the profile from captured inputs. An invalid `KULUU_FORM_FACTOR`
-/// is ignored with a warning and detection proceeds.
+/// is kept in [`PlatformProfile::rejected_override`] and detection proceeds.
 pub fn detect(inputs: &PlatformInputs) -> PlatformProfile {
     let os = inputs.os.unwrap_or_else(Os::current);
     let deck_board = inputs
@@ -196,14 +207,11 @@ pub fn detect(inputs: &PlatformInputs) -> PlatformProfile {
     } else {
         FormFactor::Desktop
     };
-    let form_factor = match inputs.var("KULUU_FORM_FACTOR").map(str::parse) {
-        Some(Ok(chosen)) => chosen,
-        Some(Err(error)) => {
-            tracing::warn!(target: "platform", %error, "ignoring KULUU_FORM_FACTOR");
-            detected
-        }
-        None => detected,
-    };
+    let (form_factor, rejected_override) =
+        match inputs.var("KULUU_FORM_FACTOR").map(str::parse).transpose() {
+            Ok(chosen) => (chosen.unwrap_or(detected), None),
+            Err(error) => (detected, Some(error)),
+        };
     // SteamDeck=1 is present in Desktop Mode too, where Steam may still own
     // the overlay keyboard.
     let osk = if os == Os::Linux && (launched_by_steam || inputs.flag("SteamDeck")) {
@@ -226,6 +234,7 @@ pub fn detect(inputs: &PlatformInputs) -> PlatformProfile {
         gamescope,
         osk,
         log_dir,
+        rejected_override,
     }
 }
 
@@ -317,6 +326,10 @@ mod tests {
             Some("Jupiter"),
         ));
         assert_eq!(bad.form_factor, FormFactor::SteamDeck);
+        assert!(bad
+            .rejected_override
+            .is_some_and(|error| error.contains("toaster")));
+        assert_eq!(desk.rejected_override, None);
     }
 
     #[test]

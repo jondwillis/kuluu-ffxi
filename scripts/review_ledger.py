@@ -48,6 +48,14 @@ def last_head(text):
     sys.exit("the ledger has no row with a head")
 
 
+def last_review_time(text):
+    """The `time` of the newest row, as ISO 8601 text, or None for an empty ledger.
+
+    `last_head` moves only when a run defers no unit, so it can lie many runs back.
+    """
+    return max((row["time"] for row in rows(text)), key=datetime.datetime.fromisoformat, default=None)
+
+
 def validate(line):
     row = json.loads(line)
     if not isinstance(row, dict):

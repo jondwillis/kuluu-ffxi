@@ -7,9 +7,12 @@ use bevy::asset::Asset;
 use bevy::audio::{AddAudioSource, AudioSink, AudioSinkPlayback, Decodable, Source as RodioSource};
 use bevy::prelude::*;
 use bevy::reflect::TypePath;
+use bevy::tasks::futures_lite::future;
 use ffxi_audio::{decode_file, find_audio, AudioKind, DecodedAudio};
 use kuluu_snapshot::ViewerEvent;
 
+#[cfg(test)]
+mod bgm_pipeline_tests;
 mod bgm_switch;
 mod fade;
 pub mod footstep;
@@ -665,46 +668,44 @@ pub fn apply_bgm_system(
             slot,
             track_id,
             ramp_in,
+            decode: None,
             held: false,
         });
     } else {
         slots.active = resolved;
     }
 
-    let Some(due) = pending.as_mut().filter(|p| now >= p.start_at) else {
+    let Some(due) = pending.as_mut() else {
         return;
     };
+    if !mute.bgm && due.decode.is_none() {
+        due.decode = Some(decode_bgm_task(install, due.track_id));
+    }
+    if now < due.start_at {
+        return;
+    }
     // The reference streams a muted track. A track that comes due while muted is not decoded
     // until the unmute, and then starts where the stream would be.
     if mute.bgm {
         due.held = true;
         return;
     }
-    let due = *due;
-    *pending = None;
+    let Some(decoded) = due
+        .decode
+        .as_mut()
+        .and_then(|task| future::block_on(future::poll_once(task)))
+    else {
+        return;
+    };
     let late_secs = if due.held { now - due.start_at } else { 0.0 };
     let ramp_in = due.ramp_in && late_secs < BGM_RETURN_FADE_IN_SECS;
     let (slot, track_id) = (due.slot, due.track_id);
-    let Some(path) = find_audio(&install, AudioKind::Bgm, track_id as u32) else {
-        warn!(
-            "audio: bgm {track_id} not found under {}",
-            install.display()
-        );
+    *pending = None;
+    let Some(DecodedBgm { mut pcm, frames }) = decoded else {
         return;
     };
-    let decoded = match decode_file(&path) {
-        Ok(d) => d,
-        Err(e) => {
-            warn!("audio: bgm {track_id} decode failed: {e}");
-            return;
-        }
-    };
-
-    let frames = decoded.frames();
-    let sr = decoded.sample_rate;
-    let ch = decoded.channels;
-    let file_loop_frame = decoded.loop_start_sample;
-    let mut pcm = PcmAudio::from_decoded(decoded);
+    let (sr, ch) = (pcm.sample_rate, pcm.channels);
+    let file_loop_sample = pcm.loop_start_sample;
 
     if pcm.loop_start_sample.is_none() {
         pcm = pcm.with_loop(Some(0));
@@ -734,8 +735,8 @@ pub fn apply_bgm_system(
     }
     slots.active_entity = Some(entity);
     info!(
-        "audio: bgm {track_id} started ({} frames @ {:.0}Hz {}ch, loop_frame={:?})",
-        frames, sr, ch, file_loop_frame
+        "audio: bgm {track_id} started ({} frames @ {}Hz {}ch, loop_sample={:?})",
+        frames, sr, ch, file_loop_sample
     );
 
     toasts.write(now_playing_toast(slot, track_id));
@@ -2932,55 +2933,5 @@ mod tests {
         assert_ne!(looped, once);
         assert!(assets.get(&looped).unwrap().loop_start_sample.is_some());
         assert_eq!(assets.get(&once).unwrap().loop_start_sample, None);
-    }
-
-    #[test]
-    fn bgm_pipeline_end_to_end_with_real_install() {
-        const ZONE_DAY_TRACK: u16 = 101;
-
-        let Some(root) = ffxi_dat::archive::open_test_install() else {
-            return;
-        };
-
-        let mut app = App::new();
-
-        app.add_plugins(bevy::MinimalPlugins);
-        app.add_plugins(bevy::asset::AssetPlugin::default());
-        app.init_asset::<PcmAudio>();
-
-        let slots = BgmSlots {
-            install_root: Some(root.root().to_path_buf()),
-            ..Default::default()
-        };
-        app.insert_resource(slots)
-            .init_resource::<EventLog>()
-            .init_resource::<BgmPlaybackState>()
-            .init_resource::<AudioMuteState>()
-            .init_resource::<kuluu_render_core::snapshot::SceneState>()
-            .add_message::<kuluu_render_core::snapshot::ToastEvent>()
-            .add_systems(
-                Update,
-                (drain_music_events_system, apply_bgm_system).chain(),
-            );
-
-        let mut events = app.world_mut().resource_mut::<EventLog>();
-        events.push(ViewerEvent::MusicChanged {
-            slot: 0,
-            track_id: ZONE_DAY_TRACK,
-        });
-
-        app.update();
-
-        let slots_after = app.world().resource::<BgmSlots>();
-        assert_eq!(slots_after.active, Some((0, ZONE_DAY_TRACK)));
-        assert!(
-            slots_after.active_entity.is_some(),
-            "apply_bgm_system should have spawned an AudioPlayer entity"
-        );
-        let entity = slots_after.active_entity.unwrap();
-        assert!(
-            app.world().get::<AudioPlayer<PcmAudio>>(entity).is_some(),
-            "the spawned entity should carry an AudioPlayer<PcmAudio> component"
-        );
     }
 }

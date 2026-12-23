@@ -76,12 +76,14 @@ impl PrimerPageView {
     }
 }
 
-/// Decoded page images of the current install.
+/// Decoded page images of the open entry, by page. One page is 4 MB, so they
+/// go when the viewer closes or shows another entry.
 #[derive(Resource, Default)]
 struct PrimerPageImages {
     source: Option<Arc<ffxi_dat::DatRoot>>,
     epoch: u64,
-    handles: HashMap<(u8, u8), Option<Handle<Image>>>,
+    entry: Option<u8>,
+    handles: HashMap<u8, Option<Handle<Image>>>,
 }
 
 impl PrimerPageImages {
@@ -99,6 +101,14 @@ impl PrimerPageImages {
         self.handles.clear();
     }
 
+    /// Keeps the images of `entry` alone.
+    fn keep(&mut self, entry: Option<u8>) {
+        if self.entry != entry {
+            self.entry = entry;
+            self.handles.clear();
+        }
+    }
+
     fn handle(
         &mut self,
         entry_index: u8,
@@ -107,13 +117,14 @@ impl PrimerPageImages {
         images: &mut Assets<Image>,
     ) -> Option<Handle<Image>> {
         self.sync(root);
-        if let Some(handle) = self.handles.get(&(entry_index, page)) {
+        self.keep(Some(entry_index));
+        if let Some(handle) = self.handles.get(&page) {
             return handle.clone();
         }
         let root = root.0.as_deref()?;
         let handle = ffxi_dat::primer::open_page(root, entry_index, page)
             .map(|page| upload_page(page, images));
-        self.handles.insert((entry_index, page), handle.clone());
+        self.handles.insert(page, handle.clone());
         handle
     }
 }
@@ -158,6 +169,9 @@ fn update_page(
         }
     };
     let Some(open) = view.open() else {
+        if cache.entry.is_some() {
+            cache.keep(None);
+        }
         clear(&mut commands);
         return;
     };
@@ -253,6 +267,46 @@ mod tests {
         assert_eq!(view.open().unwrap().page, 0);
         view.close();
         assert!(!view.is_open());
+    }
+
+    #[test]
+    fn closing_the_viewer_or_changing_the_entry_drops_the_page_images() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .init_resource::<PrimerPageView>()
+            .init_resource::<PrimerPageImages>()
+            .insert_resource(ItemDatRoot(None))
+            .add_systems(Update, update_page);
+        let image = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<Assets<Image>>()
+                .add(Image::default())
+        };
+        let cached = |app: &App| app.world().resource::<PrimerPageImages>().handles.len();
+        let (first, second) = (image(&mut app), image(&mut app));
+        app.world_mut().resource_mut::<PrimerPageView>().show(1, 2);
+        {
+            let mut cache = app.world_mut().resource_mut::<PrimerPageImages>();
+            cache.keep(Some(1));
+            cache.handles.extend([(0, Some(first)), (1, Some(second))]);
+        }
+        app.update();
+        app.world_mut().resource_mut::<PrimerPageView>().advance();
+        app.update();
+        assert_eq!(cached(&app), 2, "the entry's pages stay while it is open");
+
+        app.world_mut().resource_mut::<PrimerPageView>().show(2, 1);
+        app.update();
+        assert_eq!(cached(&app), 0);
+
+        let page = image(&mut app);
+        app.world_mut()
+            .resource_mut::<PrimerPageImages>()
+            .handles
+            .insert(0, Some(page));
+        app.world_mut().resource_mut::<PrimerPageView>().close();
+        app.update();
+        assert_eq!(cached(&app), 0);
     }
 
     #[test]

@@ -8228,15 +8228,16 @@ pub fn tick_live_ffxi_actors(
             continue;
         };
         let lookup = crate::routine_timeline::RoutineLookup::new().with_actor(actor.routines());
-        let Some(active) = model_routine_timeline(&lookup, &routine) else {
-            continue;
-        };
+        // A model without an `init` still settles its load, or it owes one each frame.
         if routine == LOAD_ROUTINE {
             frame_scratch.init_roots.insert(world_id, actor_root);
             frame_scratch
                 .init_models
                 .insert(world_id, actor.action_assets_arc());
         }
+        let Some(active) = model_routine_timeline(&lookup, &routine) else {
+            continue;
+        };
         // The reference builds a spawn-flagged non-PC model transparent; the arrival burst's
         // caster fade stages then fade it in. A model with no `spop` of its own stays visible.
         if routine == ffxi_actor::actor_state::SPECIAL_SPAWN_ROUTINE

@@ -16,7 +16,7 @@ use crate::scheduler_runtime::{parse_action_bytes, parse_action_tree, ActionAsse
 use crate::zone_clouds::CLOUD_CANOPY_GENERATOR_NAMES;
 use ffxi_dat::weather::find_weat_set;
 use kuluu_render_core::snapshot::{effective_zone_file_id, SceneState};
-use kuluu_render_gfx::action_assets::GlobalEffectDir;
+use kuluu_render_gfx::action_assets::{EffectFileLoad, GlobalEffectDir};
 use kuluu_render_gfx::mesh_link::{link_zone_mesh_at, DatResourceTree, ResourceScopes};
 use kuluu_render_gfx::sun_moon::{
     moon_phase_frame, vana_day_index, DatCelestials, VanaSky, ZoneCelestial,
@@ -154,6 +154,10 @@ pub(crate) fn celestial_assets(set: WeatSet<'_>, bytes: &[u8]) -> ActionAssets {
     let (_schedulers, whole, _cameras) = parse_action_bytes(bytes);
     assets.extend_missing_from(&whole);
     assets
+        .texture_links
+        .widen_zone_local_halves(&ffxi_dat::chunk::walk_tree(bytes));
+    assets.apply_d3m_load_context(EffectFileLoad::ZoneLoad);
+    assets
 }
 
 // Replace the name-keyed mesh, sprite-sheet and texture maps that resolve_zone_mesh reads.
@@ -207,7 +211,7 @@ fn spawn_celestial_set(
                     *def,
                     &link_zone_mesh_at(scopes, *offset, def, assets, global),
                     assets,
-                    None,
+                    global,
                     Vec3::ZERO,
                     celestial_generator_options(*name),
                     meshes,
@@ -219,7 +223,7 @@ fn spawn_celestial_set(
                 None => spawn_zone_particle_generator(
                     *def,
                     assets,
-                    None,
+                    global,
                     Vec3::ZERO,
                     celestial_generator_options(*name),
                     meshes,
