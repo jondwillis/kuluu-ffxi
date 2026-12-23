@@ -503,9 +503,9 @@
   {
    "family": "auction",
    "scenario": "Interaction pair: bid result line count when the zone changes right after the bid",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-56mk.11",
-   "evidence": "docs/auction-bid-in-flight-paired-observations-survey-131d-w374-20261208.json; docs/trial-goldens/auction-bid-*-w374.json; ref pin 4cb22de1 baseline vs Kuluu target/debug/kuluu baseline menu profile; local LSB slot 3 (synthetic provider, not LSB-produced behaviour); zone 230; 2026-12-08 survey-131d-w374",
+   "evidence": "artifacts/implement-b978-w43/ahbid/observation.json (Kuluu 8ecb590ce): neither client adds a bid line after the zone; reference s2c 0x04C precedes 0x00B by 1.27 s and prints the line 3.2 s after 0x04C without a zone change",
    "reason_class": "needs-fix",
    "reason": "Reference prints no buy line before the new-area line (two runs); Kuluu prints one. Packet order of 0x04C against zone-out not captured, so timing may contribute.",
    "identity": "november"
