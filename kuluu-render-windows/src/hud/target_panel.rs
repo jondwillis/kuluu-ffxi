@@ -810,13 +810,13 @@ pub fn update_target_panel_system(
 
 const HEADER_FONT_PX: f32 = 11.0;
 /// Below this size a name is hard to read, so a longer one wraps instead.
-const HEADER_MIN_FONT_PX: f32 = 6.5;
+const HEADER_MIN_FONT_PX: f32 = 6.0;
 /// Advance of the bundled monospaced face, in ems.
 const HEADER_ADVANCE_EM: f32 = 0.602;
 const HEADER_LETTER_SPACING_PX: f32 = 0.4;
 /// Width the name has inside the panel: the column, less the border, the side
-/// padding and the continuation indent.
-const HEADER_TEXT_WIDTH_PX: f32 = style::space::PANEL_WIDTH.pt() - 2.0 - 8.0 - 4.0;
+/// padding, the continuation indent and room for glyph rounding.
+const HEADER_TEXT_WIDTH_PX: f32 = style::space::PANEL_WIDTH.pt() - 2.0 - 8.0 - 4.0 - 4.0;
 
 /// The size that keeps the longest line of `header` on one line. The
 /// reference fits its names on one line with a narrower face.
@@ -833,21 +833,35 @@ fn header_font_size(header: &str) -> f32 {
     fit.clamp(HEADER_MIN_FONT_PX, HEADER_FONT_PX)
 }
 
+/// A door name wraps after its colon; every other line stays whole, so glyph
+/// rounding at a UI scale cannot push a fitted name onto a second line.
+fn header_line_break(header: &str) -> bevy::text::LineBreak {
+    if header.contains(':') {
+        bevy::text::LineBreak::WordOrCharacter
+    } else {
+        bevy::text::LineBreak::NoWrap
+    }
+}
+
 /// Resizes the name and its outline copies when the name changes.
 fn fit_target_name_system(
     headers: Query<(&Text, &ChildOf), (Changed<Text>, With<TargetHeader>)>,
     children: Query<&Children>,
-    mut fonts: Query<&mut TextFont>,
+    mut layers: Query<(&mut TextFont, &mut TextLayout)>,
 ) {
     for (text, parent) in &headers {
         let size = FontSize::from(header_font_size(text));
-        let Ok(layers) = children.get(parent.parent()) else {
+        let line_break = header_line_break(text);
+        let Ok(siblings) = children.get(parent.parent()) else {
             continue;
         };
-        for layer in layers.iter() {
-            if let Ok(mut font) = fonts.get_mut(layer) {
+        for sibling in siblings.iter() {
+            if let Ok((mut font, mut layout)) = layers.get_mut(sibling) {
                 if font.font_size != size {
                     font.font_size = size;
+                }
+                if layout.linebreak != line_break {
+                    layout.linebreak = line_break;
                 }
             }
         }
