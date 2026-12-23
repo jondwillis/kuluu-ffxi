@@ -138,8 +138,12 @@ mod tests {
             message_no: 219,
             params: [1, 2, 3, 4, 5],
         };
-        let text = sysmes
-            .check_ballista_lines(&check)
+        let lines = sysmes.check_ballista_lines(&check);
+        assert!(lines.iter().all(|l| l.channel
+            == ChatChannel::GameMessage {
+                log_mode: Some(121)
+            }));
+        let text = lines
             .iter()
             .map(|l| l.text.clone())
             .collect::<Vec<_>>()
