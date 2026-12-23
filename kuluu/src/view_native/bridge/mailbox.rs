@@ -35,6 +35,10 @@ fn merge(mut previous: wire::SceneDelta, mut next: wire::SceneDelta) -> wire::Sc
     wire::SceneDelta {
         stage: next.stage.or(previous.stage),
         zone_id: next.zone_id.or(previous.zone_id),
+        self_drawn_pos: match next.self_pos {
+            Some(_) => next.self_drawn_pos,
+            None => previous.self_drawn_pos,
+        },
         self_pos: next.self_pos.or(previous.self_pos),
         entities_upserted: entities.into_values().collect(),
         entities_removed: removed.into_iter().collect(),

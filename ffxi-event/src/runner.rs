@@ -11,7 +11,7 @@ use ffxi_dat::dmsg::{
 use ffxi_dat::event_dat::EventBlock;
 
 use crate::cue::{ActorLookup, EventCue, FourCc};
-use crate::vm::{EventTextInput, EventVm, PendingTag, StepResult};
+use crate::vm::{EventTextInput, EventVm, ListSelection, PendingTag, StepResult};
 
 /// 0x05B `EndPara` the client returns for a cancelled event in place of
 /// `Work_Zone[1]` (research/XiPackets/world/client/0x005B); LSB scripts match
@@ -184,6 +184,10 @@ pub enum DialogStep {
     /// [`DialogRunner::cancel`] answers with no text, which the script reads
     /// as 0 or as an empty string.
     TextInput(EventTextInput),
+    /// 0x71 0x40 opened the list window and the script holds until the player
+    /// picks. Pass the pick to [`DialogRunner::submit_list`];
+    /// [`DialogRunner::cancel`] answers with no pick.
+    ListSelect,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -192,6 +196,7 @@ enum Pending {
     Message,
     Choice,
     TextInput,
+    ListSelect,
 }
 
 /// Long-lived per-event driver. The `StringDat` is passed to [`advance`] rather
@@ -383,6 +388,10 @@ impl DialogRunner {
                     .unwrap_or(row)
             })),
             Pending::TextInput => self.vm.submit_text_input(None),
+            // The host answers a list window with the picked group id.
+            Pending::ListSelect => self
+                .vm
+                .submit_list_selection(choice.map(|group_id| ListSelection { group_id })),
             Pending::Start => {}
         }
         self.run(strings)
@@ -553,12 +562,14 @@ impl DialogRunner {
         // The open selection is already on screen; only a changed frame is news.
         let shown = self.shown_choice.clone();
         let input_shown = self.pending == Pending::TextInput;
+        let list_shown = self.pending == Pending::ListSelect;
         match self.run(strings) {
             DialogStep::Frame(frame) if shown.as_ref() == Some(&frame) => {
                 self.shown_choice = shown;
                 DialogStep::Waiting
             }
             DialogStep::TextInput(_) if input_shown => DialogStep::Waiting,
+            DialogStep::ListSelect if list_shown => DialogStep::Waiting,
             step => step,
         }
     }
@@ -735,7 +746,7 @@ impl DialogRunner {
     /// exactly this span; dismissal clears it, so the box hides until the next
     /// message opcode reopens it.
     pub fn frame_displayed(&self) -> bool {
-        self.vm.frame_displayed()
+        self.vm.frame_displayed() || self.vm.list_window_open()
     }
 
     /// True while a menu frame is displayed and unanswered; see
@@ -752,6 +763,10 @@ impl DialogRunner {
             self.vm.submit_text_input(None);
             return self.run(strings);
         }
+        if self.pending == Pending::ListSelect {
+            self.vm.submit_list_selection(None);
+            return self.run(strings);
+        }
         if self.vm.controls_player_position() && self.vm.is_waiting() {
             self.vm.cancel_message();
             return self.run(strings);
@@ -760,6 +775,7 @@ impl DialogRunner {
             Pending::Message | Pending::Start => self.vm.cancel_message(),
             Pending::Choice => self.vm.select_choice(None),
             Pending::TextInput => self.vm.submit_text_input(None),
+            Pending::ListSelect => self.vm.submit_list_selection(None),
         }
         self.run(strings)
     }
@@ -911,6 +927,10 @@ impl DialogRunner {
                 StepResult::Waiting | StepResult::Idle if self.vm.text_input().is_some() => {
                     self.pending = Pending::TextInput;
                     return DialogStep::TextInput(self.vm.text_input().unwrap());
+                }
+                StepResult::Waiting | StepResult::Idle if self.vm.list_window_open() => {
+                    self.pending = Pending::ListSelect;
+                    return DialogStep::ListSelect;
                 }
                 StepResult::Done => {
                     return match self.vm.completion_result() {
@@ -1278,6 +1298,8 @@ fn resolve_brackets(
 
 #[cfg(test)]
 mod tests {
+    mod input_tests;
+
     fn finish_after_input(
         runner: &mut super::DialogRunner,
         strings: &ffxi_dat::dmsg::StringDat,
@@ -1347,49 +1369,6 @@ mod tests {
             })
             .expect("the wait releases");
         assert_eq!(released, 10, "arm on the first tick, release on the tenth");
-    }
-
-    /// `71 12` opens a number request; the runner reports it once, ticks stay
-    /// quiet, and the typed reply lands in the poll's operand (here
-    /// `Work_Zone[1]`, so it is the end parameter). Cancel reads as 0.
-    #[test]
-    fn a_text_input_request_resumes_with_the_reply() {
-        let strings = empty_strings();
-        let data = vec![
-            0x71, 0x12, 0x00, 0x80, 0x01, 0x80, 0x71, 0x11, 0x01, 0x10, 0x21,
-        ];
-        let request = crate::EventTextInput {
-            kind: crate::EventTextInputKind::Number,
-            window: 1,
-            max_len: 3,
-        };
-        let block = one_event_block(data, vec![0, 3]);
-        let mut runner = DialogRunner::start(&block, 1, 0, vec![]).unwrap();
-        assert_eq!(
-            runner.advance(None, &strings),
-            DialogStep::TextInput(request)
-        );
-        assert_eq!(runner.tick(1.0, &strings), DialogStep::Waiting);
-        // The script reaches END on the reply; completion lands on the next tick.
-        assert_eq!(
-            runner.submit_text(Some("47"), &strings),
-            DialogStep::Waiting
-        );
-        assert_eq!(
-            runner.tick(0.0, &strings),
-            DialogStep::Ended { end_para: 47 }
-        );
-
-        let mut runner = DialogRunner::start(&block, 1, 0, vec![]).unwrap();
-        assert_eq!(
-            runner.advance(None, &strings),
-            DialogStep::TextInput(request)
-        );
-        assert_eq!(runner.cancel(&strings), DialogStep::Waiting);
-        assert_eq!(
-            runner.tick(0.0, &strings),
-            DialogStep::Ended { end_para: 0 }
-        );
     }
 
     /// A ninth nested call yields without ending the event: the runner keeps
@@ -2318,6 +2297,7 @@ mod tests {
                             DialogStep::TextInput(input) => {
                                 panic!("unexpected text input {input:?}")
                             }
+                            DialogStep::ListSelect => panic!("unexpected list window"),
                             DialogStep::Stopped(op) => {
                                 *stopped.entry(op).or_default() += 1;
                                 break;
@@ -2413,6 +2393,7 @@ mod tests {
                     break;
                 }
                 DialogStep::TextInput(input) => panic!("unexpected text input {input:?}"),
+                DialogStep::ListSelect => panic!("unexpected list window"),
                 DialogStep::Stopped(op) => panic!("event 32759 stopped on opcode 0x{op:02X}"),
                 DialogStep::Waiting | DialogStep::AwaitServerAck(_) => {
                     unreachable!("consumed by advance_past_waits")
@@ -2471,6 +2452,7 @@ mod tests {
                     break;
                 }
                 DialogStep::TextInput(input) => panic!("unexpected text input {input:?}"),
+                DialogStep::ListSelect => panic!("unexpected list window"),
                 DialogStep::Stopped(op) => panic!("event 32759 stopped on opcode 0x{op:02X}"),
                 DialogStep::Waiting | DialogStep::AwaitServerAck(_) => {
                     unreachable!("consumed by advance_past_waits")
@@ -2528,6 +2510,7 @@ mod tests {
                 DialogStep::Frame(_) => {}
                 DialogStep::Ended { .. } => break,
                 DialogStep::TextInput(input) => panic!("unexpected text input {input:?}"),
+                DialogStep::ListSelect => panic!("unexpected list window"),
                 DialogStep::Stopped(op) => panic!("rental stopped on opcode 0x{op:02X}"),
                 DialogStep::Waiting | DialogStep::AwaitServerAck(_) => {
                     unreachable!("consumed by advance_past_waits")
@@ -2665,6 +2648,7 @@ mod tests {
                     ended = Some(end_para);
                 }
                 DialogStep::TextInput(input) => panic!("unexpected text input {input:?}"),
+                DialogStep::ListSelect => panic!("unexpected list window"),
                 DialogStep::Stopped(op) => {
                     panic!("event 10002 stopped on opcode 0x{op:02X}");
                 }
@@ -2687,6 +2671,7 @@ mod tests {
                             ended = Some(end_para);
                         }
                         DialogStep::TextInput(input) => panic!("unexpected text input {input:?}"),
+                        DialogStep::ListSelect => panic!("unexpected list window"),
                         DialogStep::Stopped(op) => {
                             panic!("event 10002 stopped on opcode 0x{op:02X}");
                         }

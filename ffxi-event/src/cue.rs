@@ -186,13 +186,20 @@ pub const SOUND_TYPE_ZONE: u8 = 0x04;
 pub const SOUND_TYPE_MASTER: u8 = 0x08;
 pub const SOUND_TYPE_SPECIAL_CHAT: u8 = 0x10;
 
-/// `FUNC_DatIdHelper` (research/XiEvents/OpCodes/0x0045.md): the two folded
-/// bands of the scheduler DAT id space.
+/// The folded bands of the scheduler DAT id space that only 0x45 passes its
+/// file operand through (research/XiEvents/OpCodes/0x0045.md). The top band is
+/// from the reference helper 0x100b4350
+/// (docs/reference-citation-events-scene-cue-contracts.json).
 pub fn dat_id_helper(param: i32) -> i32 {
+    const TOP_BAND: i32 = 900;
+    const TOP_BAND_OFFSET: i32 = 77797;
     const HIGH_BAND: i32 = 600;
     const HIGH_BAND_OFFSET: i32 = 39643;
     const MID_BAND: i32 = 300;
     const MID_BAND_OFFSET: i32 = 25937;
+    if param >= TOP_BAND {
+        return param.wrapping_add(TOP_BAND_OFFSET);
+    }
     if param >= HIGH_BAND {
         return param.wrapping_add(HIGH_BAND_OFFSET);
     }
@@ -897,6 +904,7 @@ mod tests {
     // source (research/XiEvents/OpCodes/0x0045.md).
     const MID_BAND_OFFSET_PINNED: i32 = 25937;
     const HIGH_BAND_OFFSET_PINNED: i32 = 39643;
+    const TOP_BAND_OFFSET_PINNED: i32 = 77797;
 
     /// The fade pair's DAT id is the one the 0x45 base plus its authored work
     /// operand resolves to; both consts must keep agreeing.
@@ -919,12 +927,14 @@ mod tests {
     }
 
     #[test]
-    fn dat_id_helper_folds_at_its_two_band_edges() {
+    fn dat_id_helper_folds_at_its_band_edges() {
         assert_eq!(dat_id_helper(0), 0);
         assert_eq!(dat_id_helper(299), 299);
         assert_eq!(dat_id_helper(300), 300 + MID_BAND_OFFSET_PINNED);
         assert_eq!(dat_id_helper(599), 599 + MID_BAND_OFFSET_PINNED);
         assert_eq!(dat_id_helper(600), 600 + HIGH_BAND_OFFSET_PINNED);
+        assert_eq!(dat_id_helper(899), 899 + HIGH_BAND_OFFSET_PINNED);
+        assert_eq!(dat_id_helper(900), 900 + TOP_BAND_OFFSET_PINNED);
     }
 
     /// Each band edge lands on the next base exactly once; the value just

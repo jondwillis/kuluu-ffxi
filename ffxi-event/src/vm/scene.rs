@@ -40,7 +40,9 @@ impl Default for super::ActorMovement {
 /// Persistent task slots per actor, including unused records.
 const REQUEST_STACK_LIMIT: usize = 16;
 const OP_SPEED: u8 = 0x32;
+const OP_GET_HEADING: u8 = 0x3A;
 const OP_GET_POSITION: u8 = 0x3B;
+const OP_ACTOR_DISTANCE: u8 = 0x65;
 const OP_REQSET: u8 = 0x27;
 const OP_REQSET_CHECKED: u8 = 0x28;
 const OP_REQUEST_WAIT: u8 = 0x29;
@@ -121,7 +123,8 @@ pub enum SceneAction {
     RequestActor(ActorLookup),
     PendingTag(PendingTag),
     /// The tracked player position changed through a walk or a server
-    /// acknowledgement. The host treats it as the player's real position.
+    /// acknowledgement. Like a snap, it moves only the drawn player while the
+    /// event runs.
     PlayerPosition(EventPosition),
     /// An authored snap (`OP_SET_EVENT_POS`, `OP_SET_FACING`) placed the event
     /// player. The reference keeps the real player where it stood and sends no
@@ -621,6 +624,30 @@ impl EventVm {
             .and_then(|p| p.lock().unwrap().movement.position)
     }
 
+    /// Where the event has a loaded actor: its scripted position, else the
+    /// position the server gave it.
+    fn loaded_position(&self, target: ActorLookup) -> Option<EventPosition> {
+        let actor = self.reqset_actor(target)?;
+        if actor == ZONE_PLAYER_ACTOR {
+            return self.shared_player_position();
+        }
+        let scene = self.scene.as_ref()?;
+        let state = if actor == scene.actor {
+            Some(self.actor_state.clone())
+        } else {
+            scene.scheduler.get().and_then(|scheduler| {
+                let scheduler = scheduler.lock().unwrap();
+                scheduler
+                    .actors
+                    .get(&actor)
+                    .map(|queue| queue.state.clone())
+            })
+        };
+        state
+            .and_then(|state| state.lock().unwrap().movement.position)
+            .or_else(|| self.entity_positions.get(&actor).copied())
+    }
+
     /// Update the shared local-player cell: the zone block's 0x37/0x39 snaps
     /// write here so every sibling VM that walks or reads the local player
     /// sees the new position.
@@ -1051,7 +1078,7 @@ impl EventVm {
 
     /// A 0xBA placement of the local player draws the player at the place
     /// without a server move, as the 0x37 player snap does. Later walks start
-    /// from the place, and the end of the event restores the real pose.
+    /// from the place, and the end of the event settles or drops it.
     /// Returns false when the target is not the local player.
     pub(super) fn snap_placed_player(
         &mut self,
@@ -1599,23 +1626,28 @@ impl EventVm {
             })
     }
 
-    /// The entity/player position accessor a `getworkofs` value selects, when a
-    /// scene is attached: the entity-position base on the zone block and the
-    /// player-position base anywhere read x, y, z, heading of the tracked
-    /// player position (research/XiEvents/Event VM Functions.md).
+    /// The position a `getworkofs` value selects when a scene is attached: x,
+    /// y, z and heading. The entity-position base reads the task's own actor,
+    /// which on the zone block is the player, and the player-position base
+    /// reads the player. The other fields of each base are not modelled
+    /// (reference reader 0x100af4c0,
+    /// docs/event-vm-work-actor-fields-implement-b978-w36-20261223.json).
     pub(super) fn scene_operand(&self, operand: u32) -> Option<i32> {
         let scene = self.scene.as_ref()?;
-        let index = if scene.actor == ZONE_PLAYER_ACTOR
-            && (ENTITY_POSITION_BASE..ENTITY_POSITION_BASE + 4).contains(&operand)
-        {
-            operand - ENTITY_POSITION_BASE
-        } else if (PLAYER_POSITION_BASE..PLAYER_POSITION_BASE + 4).contains(&operand) {
-            operand - PLAYER_POSITION_BASE
+        let fields = |base: u32| (base..base + 4).contains(&operand).then(|| operand - base);
+        let (index, position) = if let Some(index) = fields(ENTITY_POSITION_BASE) {
+            let position = if scene.actor == ZONE_PLAYER_ACTOR {
+                self.shared_player_position()
+            } else {
+                let scripted = self.actor_state.lock().unwrap().movement.position;
+                scripted.or_else(|| self.entity_positions.get(&scene.actor).copied())
+            };
+            (index, position)
         } else {
-            return None;
+            (fields(PLAYER_POSITION_BASE)?, self.shared_player_position())
         };
-        let player = self.shared_player_position()?;
-        Some([player.x, player.y, player.z, player.heading][index as usize])
+        let position = position?;
+        Some([position.x, position.y, position.z, position.heading][index as usize])
     }
 
     pub(super) fn scene_opcode(&mut self, op: u8) -> Option<StepResult> {
@@ -1703,14 +1735,35 @@ impl EventVm {
             }
             OP_GET_POSITION => {
                 let target = ActorLookup(self.eventgetcode2(1));
-                if target.is_local_player() {
-                    let p = self.shared_player_position().unwrap_or_default();
+                // An actor that is not loaded leaves the work values.
+                if let Some(p) = self.loaded_position(target) {
                     // The reference writes x, then the ground coordinate, then the height:
                     // the order the 0x37 operands read them back.
                     self.setworkofs(5, p.x, 0);
                     self.setworkofs(7, p.z, 0);
                     self.setworkofs(9, p.y, 0);
                 }
+                self.advance(op);
+            }
+            OP_GET_HEADING => {
+                let target = ActorLookup(self.eventgetcode2(1));
+                if let Some(p) = self.loaded_position(target) {
+                    self.setworkofs(5, p.heading.rem_euclid(EVENT_HEADING_UNITS as i32), 0);
+                }
+                self.advance(op);
+            }
+            // The distance between two actors, or 0 when one is not loaded.
+            OP_ACTOR_DISTANCE => {
+                let from = self.loaded_position(ActorLookup(self.eventgetcode2(3)));
+                let to = self.loaded_position(ActorLookup(self.eventgetcode2(7)));
+                let distance = from.zip(to).map_or(0.0, |(from, to)| {
+                    [(from.x, to.x), (from.y, to.y), (from.z, to.z)]
+                        .map(|(a, b)| (f64::from(b) - f64::from(a)).powi(2))
+                        .iter()
+                        .sum::<f64>()
+                        .sqrt()
+                });
+                self.setworkofs(1, distance as i32, 0);
                 self.advance(op);
             }
             OP_MOVE | OP_CODE_MOVE2 if self.scene.as_ref().unwrap().actor == ZONE_PLAYER_ACTOR => {
@@ -1987,7 +2040,9 @@ impl EventVm {
                     | OP_REQUEST_WAIT
                     | OP_REQWAIT
                     | OP_SPEED
+                    | OP_GET_HEADING
                     | OP_GET_POSITION
+                    | OP_ACTOR_DISTANCE
                     | OP_MOVE
                     | OP_CODE_MOVE2
                     | OP_SMOVE

@@ -111,6 +111,7 @@ impl SessionState {
 
                 self.myroom = *myroom;
                 self.event_scene_zone = None;
+                self.self_drawn_pos = None;
                 self.area_zone = None;
                 self.event_scene_sub_area = None;
                 self.mog_zone_flag = *mog_zone_flag;
@@ -132,6 +133,7 @@ impl SessionState {
                 self.mh_guest = None;
                 self.sub_area = None;
                 self.voyage = None;
+                self.concierge_listing.clear();
 
                 self.logout_countdown = None;
                 self.death_homepoint_secs = None;
@@ -424,6 +426,20 @@ impl SessionState {
                     self.blacklist.clear();
                 }
                 self.blacklist.extend(list.entries.iter().cloned());
+                true
+            }
+            AgentEvent::ConciergeListed { packet } => {
+                use ffxi_proto::linkshell_concierge::ConciergePacket;
+                match packet {
+                    ConciergePacket::Header => self.concierge_listing.clear(),
+                    ConciergePacket::Records(entries) => {
+                        for entry in entries {
+                            self.concierge_listing.retain(|e| e.slot != entry.slot);
+                            self.concierge_listing.push(entry.clone());
+                        }
+                        self.concierge_listing.sort_by_key(|e| e.slot);
+                    }
+                }
                 true
             }
             AgentEvent::BlacklistRequested { op } => {
@@ -796,6 +812,19 @@ impl SessionState {
                 }
                 changed
             }
+            AgentEvent::SelfDrawnPositionChanged { pos } => {
+                let changed = self.self_drawn_pos != *pos;
+                if changed {
+                    self.self_drawn_pos = *pos;
+                    if let Some(char_id) = self.char_id {
+                        // The delta carries the self poses with the self record.
+                        if self.entity_index.contains_key(&char_id) {
+                            self.pending_entity_upserts.insert(char_id);
+                        }
+                    }
+                }
+                changed
+            }
             AgentEvent::EntityPatched {
                 id,
                 act_index,
@@ -921,11 +950,12 @@ impl SessionState {
             }
 
             AgentEvent::ForcedMove { target, .. } => {
-                let mut changed = false;
+                // A position from the server replaces the one the event draws.
+                let mut changed = self.self_drawn_pos.take().is_some();
                 if let Some(char_id) = self.char_id {
                     if let Some(idx) = self.entity_index.get(&char_id).copied() {
                         let ent = &mut self.entities[idx];
-                        changed = ent.pos != target.pos || ent.heading != target.heading;
+                        changed |= ent.pos != target.pos || ent.heading != target.heading;
                         if changed {
                             ent.pos = target.pos;
                             ent.heading = target.heading;

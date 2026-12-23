@@ -1,0 +1,62 @@
+{
+  "bead": "kuluu-next-f6s0.24.14",
+  "actor": "implement-b978-w38",
+  "date": "2026-12-23",
+  "title": "Mog House exit camera, Select an area to exit to, with numeric reference yaw",
+  "identity": {
+    "reference_pin": "reference/xi-on-anything 4cb22de, launcher baseline, FFXI_MOTIONLOG",
+    "game_install": "30261102_0",
+    "server": "shared xi-trial",
+    "characters": "sv3ref1114 Surveythrr (reference), sv3nat1114 Surveythrn (Kuluu)",
+    "host": "MacBookPro",
+    "route": "Southern San d'Oria Mog House 1F, door menu Select an area to exit to, Northern San d'Oria"
+  },
+  "method": "Reference look angle = atan2(-(lz-ez), lx-ex) from motion-log rows. Relative offset = look angle minus actor heading. Kuluu look angle = -chase_yaw - pi/2.",
+  "runs": [
+    {
+      "run": 1,
+      "reference": {
+        "pre_relative_rad": -2.01,
+        "arrival_relative_rad": -2.01,
+        "arrival_heading_rad": -2.356
+      },
+      "kuluu": {
+        "pre_chase_yaw": -8.21,
+        "pre_heading": 192,
+        "arrival_chase_yaw": -7.425,
+        "arrival_heading": 160,
+        "kept_offset_rad": 1.93
+      },
+      "note": "The right arrow turned the two cameras in opposite directions, so the pre-exit offsets mirror each other. Both keep their own offset."
+    },
+    {
+      "run": 2,
+      "kuluu": {
+        "pre_chase_yaw": 2.013,
+        "arrival_chase_yaw": 2.798,
+        "arrival_chase_distance": 4.0
+      },
+      "note": "Kuluu yaw set to mirror the reference. Both arrival frames show the same composition (mh/arrive2_*.png). This run used the Kuluu build before the standoff change."
+    },
+    {
+      "run": 3,
+      "route": "Area you entered from (Southern San d'Oria)",
+      "kuluu": {
+        "pre_chase_yaw": 2.013,
+        "arrival_chase_yaw": 4.394,
+        "arrival_chase_distance": 3.0,
+        "arrival_chase_pitch": 0.464,
+        "arrival_heading": 95
+      },
+      "result": "Both arrival frames show the same composition (mh/arrive3_*.png); Kuluu build holds the standoff."
+    }
+  ],
+  "standoff": {
+    "reference_mog_house_horizontal": 3.0,
+    "reference_arrival_horizontal": 3.0,
+    "reference_arrival_eye_above_look": 1.64,
+    "kuluu_before_horizontal": 4.0,
+    "note": "Both exits of this session arrived at 3.0. A wall later pulled the first arrival in to 2.2."
+  },
+  "frames_dir": "artifacts/implement-b978-w38/mh"
+}

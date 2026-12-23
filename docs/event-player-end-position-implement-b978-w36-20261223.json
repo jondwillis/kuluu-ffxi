@@ -1,0 +1,171 @@
+{
+    "id": "event-player-end-position-implement-b978-w36-20261223",
+    "beads": [
+        "kuluu-next-dwfc.5.55",
+        "kuluu-next-ovky"
+    ],
+    "reference": {
+        "pin": "4cb22de",
+        "game": "30261102_0",
+        "profile": "baseline, --timing (30 fps)",
+        "server": "xi-trial",
+        "method": "Lua frame hook on the control port. It reads the local player's entity position, model position, the script mode word and the packet mode word, and taps c2s 0x015 and 0x05B."
+    },
+    "rule": [
+        "For the whole event the player's own position stays where the event began. Snaps, walks and placements move only the model. c2s 0x015 carries the own position.",
+        "At the event end the client combines the script mode word (opcode 0x38) and the mode of the packet that started the event with OR.",
+        "Bit 0 set: the model returns to the player's own position in the frame that clears the event flag.",
+        "Bit 0 clear: the own position becomes the model position one frame after the event flag clears. The next c2s 0x015 carries it, in the same frame as and before the 0x05B end packet."
+    ],
+    "observations": {
+        "dangruf_191_event_11": [
+            {
+                "frame": 914,
+                "event_flag": 1,
+                "real": "-213.10,2.94,93.30",
+                "model": "-213.10,2.94,93.30",
+                "script_mode": "0000",
+                "packet_mode": "2000"
+            },
+            {
+                "frame": 968,
+                "event_flag": 1,
+                "real": "-213.10,2.94,93.30",
+                "model": "-215.04,0.18,95.81",
+                "script_mode": "0000",
+                "packet_mode": "2000"
+            },
+            {
+                "frame": 969,
+                "event_flag": 0,
+                "real": "-213.10,2.94,93.30",
+                "model": "-215.04,0.18,95.81",
+                "script_mode": "0000",
+                "packet_mode": "0000"
+            },
+            {
+                "frame": 970,
+                "event_flag": 0,
+                "real": "-215.04,0.18,95.81",
+                "model": "-215.04,0.18,95.81",
+                "script_mode": "0000",
+                "packet_mode": "0000"
+            }
+        ],
+        "dangruf_191_event_11_with_script_bit_0_written_by_the_probe": [
+            {
+                "frame": 1720,
+                "event_flag": 1,
+                "real": "-213.10,2.94,93.30",
+                "model": "-213.10,2.94,93.30",
+                "script_mode": "0001",
+                "packet_mode": "2000"
+            },
+            {
+                "frame": 1781,
+                "event_flag": 1,
+                "real": "-213.10,2.94,93.30",
+                "model": "-215.04,0.18,95.81",
+                "script_mode": "0001",
+                "packet_mode": "2000"
+            },
+            {
+                "frame": 1782,
+                "event_flag": 0,
+                "real": "-213.10,2.94,93.30",
+                "model": "-213.10,2.94,93.30",
+                "script_mode": "0000",
+                "packet_mode": "0000"
+            }
+        ],
+        "la_theine_102_event_205": [
+            {
+                "frame": 2993,
+                "event_flag": 1,
+                "real": "-559.00,0.00,680.00",
+                "model": "-559.00,0.00,680.00",
+                "script_mode": "0000",
+                "packet_mode": "2000"
+            },
+            {
+                "frame": 3117,
+                "event_flag": 1,
+                "real": "-559.00,0.00,680.00",
+                "model": "-179.16,8.90,252.83",
+                "script_mode": "2013",
+                "packet_mode": "2000"
+            },
+            {
+                "frame": 4769,
+                "event_flag": 0,
+                "real": "-559.00,0.00,680.00",
+                "model": "-559.00,0.00,680.00",
+                "script_mode": "0000",
+                "packet_mode": "0000"
+            }
+        ],
+        "southern_san_doria_230_event_2000": [
+            {
+                "frame": 2178,
+                "event_flag": 1,
+                "real": "89.04,1.00,-53.40",
+                "model": "89.04,1.00,-53.40",
+                "script_mode": "0000",
+                "packet_mode": "2000"
+            },
+            {
+                "frame": 3342,
+                "event_flag": 1,
+                "real": "89.04,1.00,-53.40",
+                "model": "90.80,1.00,-54.93",
+                "script_mode": "2003",
+                "packet_mode": "2000"
+            },
+            {
+                "frame": 3489,
+                "event_flag": 0,
+                "real": "89.04,1.00,-53.40",
+                "model": "89.04,1.00,-53.40",
+                "script_mode": "0000",
+                "packet_mode": "0000"
+            },
+            {
+                "frame": 3490,
+                "event_flag": 0,
+                "real": "89.04,1.00,-53.40",
+                "model": "89.04,1.00,-53.40",
+                "script_mode": "0000",
+                "packet_mode": "0000"
+            }
+        ]
+    },
+    "not_observed": [
+        "The packet mode bit 0 with script bit 0 clear. The OR comes from static reading.",
+        "The heading after an end that adopts a turned model."
+    ],
+    "raw": [
+        "artifacts/implement-b978-w36/return/gey11.txt",
+        "artifacts/implement-b978-w36/return/gey11force.txt",
+        "artifacts/implement-b978-w36/return/gey11-tap.json",
+        "artifacts/implement-b978-w36/return/z205.txt",
+        "artifacts/implement-b978-w36/return/ambrotien.txt",
+        "artifacts/implement-b978-w36/return/gey11cam.txt",
+        "artifacts/implement-b978-w36/return/gey12cam.txt"
+    ],
+    "kuluu": {
+        "method": "xi-trial, run-client.py --timing, key-drive world_input (published and drawn pose) and the c2s 0x015 trace",
+        "dangruf_191_event_11": "own position holds (-213.10,2.94,93.30); after the end (-215.04,0.18,95.81)",
+        "dangruf_191_event_12": "own position holds (-66.80,2.94,533.40); after the end (-64.19,0.08,535.21)",
+        "la_theine_102_event_205": "own position holds (-559,680) while the model is drawn at (-179.16,8.90,252.83), and both are (-559,680) after the end",
+        "sandoria_230_event_2000": "model drawn at (90.80,-54.93), own position holds and returns to (89.04,-53.40)",
+        "bastok_236_event_306": "model drawn at (-43.76,-57.66), returns to (-75,-6) as in docs/trial-goldens/startevent-bastok306-position-after-end.json",
+        "jugner_104_event_31": "model drawn at (-156.29,474.70), returns to (-170.23,66.09)",
+        "differences": [
+            "The first c2s 0x015 after event 11 or 12 carries height -0.43. The next one, about 0.5 s later, carries the reference height.",
+            "Event 11: the Kuluu camera eye rises to height -4.13. The reference eye stays at -0.39."
+        ],
+        "qufim_126_event_1": "model drawn at (171.93,-22.58), returns to (-286.30,320.10), as the stored reference does",
+        "bastok_236_event_1": "own position holds (64.0,-239.0) for 349 s, then becomes (127.70,-12.86). The reference took 127.7,-12.9 at its end and kept it (kuluu-next-f6s0.67.5)",
+        "dangruf_191_event_10": "own position holds (-133.10,133.20); after the end (-136.69,-0.13,137.84). The reference lands at (-136.7,137.8)"
+    }
+}

@@ -189,7 +189,7 @@ pub fn hold_cutscene_self_placement(
         return;
     };
     let self_id = table.self_id();
-    let pose = scene.snapshot.self_pos;
+    let pose = scene.snapshot.drawn_self_pos();
     // A pose the session published before this frame's cues releases an
     // earlier placement; a cue in this frame then places from this pose.
     placement.release_on_new_pose(&pose);

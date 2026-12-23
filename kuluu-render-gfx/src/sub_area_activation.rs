@@ -185,7 +185,7 @@ pub fn drive_sub_area_activation(
         if scene_state.snapshot.event_scene_zone.is_some() {
             event
         } else {
-            event.or_else(|| latch.update(dat_native(scene_state.snapshot.self_pos.pos)))
+            event.or_else(|| latch.update(dat_native(scene_state.snapshot.drawn_self_pos().pos)))
         }
     };
     if selected == activation.active {
@@ -318,7 +318,7 @@ fn derive_position_sub_area(
     let Some(latch) = activation.latch.as_ref() else {
         return;
     };
-    let position = dat_native(snapshot.self_pos.pos);
+    let position = dat_native(snapshot.drawn_self_pos().pos);
     let mut containing = latch
         .shells()
         .iter()

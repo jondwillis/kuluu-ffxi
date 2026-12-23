@@ -21,11 +21,10 @@
   {
    "family": "camera",
    "scenario": "Camera heading after leaving the Mog House",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.14",
-   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/x04-arrive2.png; artifacts/survey-c8a2/wy/kuluu/y04-arrive.png; earlier: artifacts/survey-housing54/ref-rotated.png; artifacts/survey-housing54/ref-exit-b.png; artifacts/survey-8409-q/housing54b/rotated.png; artifacts/survey-8409-q/housing54b/settled.png; kuluu-next-f6s0.24.14; artifacts/survey-housing55/ref-arrival.png; artifacts/survey-8409-q/housing55/arrival.png; docs/survey-aabd-w2-paired-observations-20261201.json | survey-4ce9-w53 2026-12-03 (c59164ca, docs/mog-house-camera-paired-observations-20261203-w53.json): fourth reproduction, numeric yaw: reference keeps the 2.74 rad camera-minus-heading offset across the exit; Kuluu resets to 0 (behind the actor).",
-   "reason_class": "needs-fix",
-   "reason": "Paired November Area you entered from and explicit Northern San d’Oria exit trials: both clients started side-facing with matching actor headings. Reference retained profile after exit; Kuluu reset behind the actor, outside the predeclared 22.5-degree visual tolerance. Repeated entry and numeric camera yaw remain unobserved. Re-trial 2026-12-01 (Area you entered from, chase_yaw readback): Reference keeps the profile view on arrival in Northern San d'Oria; Kuluu resets and shows the character turned toward the camera. Repeats the existing row. Survey-aabd-w2 reproduced the exit-orientation difference a third time (reference retains profile, Kuluu resets to rear).",
+   "evidence": "docs/mog-house-camera-exit-paired-implement-b978-w38-20261223.json (implement-b978-w38, 2026-12-23, MacBookPro, shared trial server; reference pin 4cb22de baseline; game 30261102_0)",
+   "reason": "Paired 2026-12-23 on both exit routes (Select an area to exit to; Area you entered from): the camera keeps its offset from the character and the Mog House standoff 3.0. The reference motion log gives the same offset before and after (-2.01 rad). Fade length is not scored.",
    "identity": "november"
   },
   {
@@ -191,10 +190,9 @@
    "identity": "november",
    "bead": "kuluu-next-dwfc.5.35",
    "scenario": "Near-camera faded player at eye distance 0.47: one depth-resolved translucent body (Carpenters’ Landing !pos -181.0 -1.9 -131.4 2)",
-   "status": "different",
-   "evidence": "docs/camera-reeds-zeruhn-paired-implement-6f5f-w61-20261214.json case \"Reeds, bank 0.75 behind\" (implement-6f5f-w61, 2026-12-14, MacBookPro local slot 0; reference pin 4cb22de baseline; game 30261102_0; Kuluu sha256 95e16703 baseline menu profile)",
-   "reason_class": "needs-fix",
-   "reason": "Both eyes are 0.47 behind (fade factor about 0.89). The reference draws only the near surface of the back. Kuluu shows the far-side chest, arms and belt through it, a ghosted double body."
+   "status": "matched",
+   "evidence": "docs/near-camera-fade-alpha-paired-implement-b978-w38-20261223.json \"after\" (implement-b978-w38, 2026-12-23, MacBookPro, shared trial server; reference pin 4cb22de baseline; game 30261102_0)",
+   "reason": "Fresh paired frames 2026-12-23: at factor 0.885 both torsos draw one near surface, opaque; at factor 0.71 both show it with faint background. The reference draws the near factor at alpha min(1, 1.25 f)."
   },
   {
    "family": "camera",

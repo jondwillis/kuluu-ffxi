@@ -672,7 +672,8 @@ fn model_dat_label(root: &DatRoot, file_id: u32) -> String {
 // melee sound set lives: `skaz`/`shit` in the equipped weapon's DAT, `atk1..atk4`/`dam1..dam4`
 // in the FACE model DAT. Only Sep and Generator chunks are collected; the Img/D3M/MMB decode
 // that `parse_action_bytes` also does is the actor loader's expensive tail and is not needed to
-// turn a stage id into an se_id (ffxi_dat::action::resolve_stage_to_se).
+// turn a stage id into an se_id (ffxi_dat::action::resolve_stage_to_se). A generator that
+// spawns a sound (the face DAT's `vsng`) plays only through its `sound_defs` entry.
 fn collect_sound_assets(dirs: &[&[ResourceDir]]) -> kuluu_render_gfx::action_assets::ActionAssets {
     let mut assets = kuluu_render_gfx::action_assets::ActionAssets::default();
     for dir in dirs.iter().flat_map(|d| d.iter()) {
@@ -686,6 +687,9 @@ fn collect_sound_assets(dirs: &[&[ResourceDir]]) -> kuluu_render_gfx::action_ass
                 Some(ffxi_dat::kind::ChunkKind::Generator) => {
                     if let Ok(Some(g)) = ffxi_dat::generator::Generator::parse(c.name, c.data) {
                         assets.generators.entry(c.name).or_insert(g);
+                    }
+                    if let Ok(Some(d)) = ffxi_dat::particle_gen::SoundGeneratorDef::parse(c.data) {
+                        assets.sound_defs.entry(c.name).or_insert(d);
                     }
                 }
                 _ => {}
@@ -7043,7 +7047,7 @@ pub fn poll_load_actor_tasks(
 #[derive(Component, Debug, Clone, Copy, PartialEq)]
 pub struct CutsceneOpacity(pub f32);
 
-/// Exponent that turns an event opacity into the alpha Kuluu blends with.
+/// Exponent that turns a reference actor opacity into the alpha Kuluu blends with.
 ///
 /// The reference blends display-encoded colours and Kuluu blends linear light, so the same
 /// alpha looks much fainter in Kuluu. Paired frames of the Ancestry Moogle "Display
@@ -7051,13 +7055,28 @@ pub struct CutsceneOpacity(pub f32);
 /// 0.57 in linear light on the reference, against 0.37 linear in Kuluu
 /// (docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json). `0.375^0.57` is 0.57,
 /// and the curve keeps 0 and 1 fixed. Only that one value is measured; intermediate fade
-/// frames follow the same curve.
-const EVENT_OPACITY_BLEND_EXPONENT: f32 = 0.57;
+/// frames and other opacity sources follow the same curve.
+const DISPLAY_OPACITY_BLEND_EXPONENT: f32 = 0.57;
+
+/// The reference draws a near-camera factor stronger than its value: frames at factors 0.63,
+/// 0.71 and 0.83 fit display alphas 0.80, 0.89 and 0.98
+/// (docs/near-camera-fade-alpha-paired-implement-b978-w38-20261223.json).
+const NEAR_FADE_ALPHA_GAIN: f32 = 1.25;
+
+/// The blend alpha of an actor at `near_factor` from the camera eye.
+fn near_fade_blend_alpha(near_factor: f32) -> f32 {
+    linear_blend_alpha((near_factor * NEAR_FADE_ALPHA_GAIN).min(1.0))
+}
+
+/// The linear-light blend alpha that draws a reference opacity at the reference strength.
+fn linear_blend_alpha(opacity: f32) -> f32 {
+    opacity.powf(DISPLAY_OPACITY_BLEND_EXPONENT)
+}
 
 impl CutsceneOpacity {
     /// The linear-light blend alpha that draws this event opacity at the reference strength.
     pub fn blend_alpha(self) -> f32 {
-        self.0.clamp(0.0, 1.0).powf(EVENT_OPACITY_BLEND_EXPONENT)
+        linear_blend_alpha(self.0.clamp(0.0, 1.0))
     }
 }
 
@@ -7155,7 +7174,7 @@ pub fn apply_self_body_fade(
             1.0
         };
         let opacity = camera
-            * near.map_or(1.0, |near| near.0)
+            * near.map_or(1.0, |near| near_fade_blend_alpha(near.0))
             * event.map_or(1.0, |event| event.blend_alpha());
         // Opaque parts already match their spawn state, so only the frame that ends a fade writes.
         let last = applied.get(&root.0).copied().unwrap_or(1.0);
@@ -7393,8 +7412,15 @@ mod self_body_fade_tests {
             .opacity = 0.5;
         app.update();
         let registry = app.world().resource::<FfxiSkinRegistry>();
-        assert_eq!(registry.instance_opacity(self_slot), 0.25);
-        assert_eq!(registry.instance_opacity(npc_slot), 0.25);
+        assert_eq!(
+            registry.instance_opacity(self_slot),
+            0.5 * near_fade_blend_alpha(0.5)
+        );
+        assert_eq!(
+            registry.instance_opacity(npc_slot),
+            near_fade_blend_alpha(0.25)
+        );
+        assert_eq!(near_fade_blend_alpha(0.85), 1.0, "opaque below factor 1");
         assert_eq!(registry.instance_opacity(far_slot), 1.0);
         assert!(
             (registry.instance_opacity(event_slot) - 0.375f32.powf(0.57)).abs() < 1e-6,
@@ -10416,6 +10442,20 @@ mod pose_resolution_tests {
         let root = ffxi_dat::archive::open_test_install()?;
 
         Some(load_pc(&root, 1, false, &[], None, None, None).expect("load Hume M"))
+    }
+
+    #[test]
+    fn a_pc_plays_its_face_dat_voice_generator_through_a_sound_def() {
+        let Some(loaded) = load_hume_m() else { return };
+        let assets = &loaded.action_assets;
+        let def = assets
+            .sound_defs
+            .get(b"vsng")
+            .expect("the face DAT's vsng generator has a sound def");
+        assert_eq!(
+            assets.seps.get(&def.sep_id).map(|sep| sep.se_id),
+            Some(21005)
+        );
     }
 
     const MITHRA: u8 = 7;
