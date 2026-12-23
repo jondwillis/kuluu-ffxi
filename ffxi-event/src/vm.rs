@@ -3366,8 +3366,10 @@ impl EventVm {
                     0 => {
                         self.arm_pending_tag(PendingTag::SendXzy {
                             x: self.getworkofs(2, 0) as f32 * XZY_COORD_SCALE,
-                            y: self.getworkofs(4, 0) as f32 * XZY_COORD_SCALE,
-                            z: self.getworkofs(6, 0) as f32 * XZY_COORD_SCALE,
+                            // Wire order: the height is operand word 6 and z is
+                            // word 4, as in `position_operands`.
+                            y: self.getworkofs(6, 0) as f32 * XZY_COORD_SCALE,
+                            z: self.getworkofs(4, 0) as f32 * XZY_COORD_SCALE,
                             dir: heading_wire_byte(self.getworkofs(8, 0)),
                             end_para: self.work_zone(1) as u32,
                         });
@@ -11404,7 +11406,7 @@ mod tests {
     /// c2s payload (coordinates times 0.001; heading through LSB's
     /// radianToRotation scale) and holds on the following case-1 poll until
     /// ack_server releases it (research/XiEvents/OpCodes/0x0047.md).
-    /// refs[1..5] hold the raw work values: x, y, z, dir (1/4096-turn units);
+    /// refs[1..5] hold the raw work values: x, z, height, dir (1/4096-turn units);
     /// each is a refs[i] operand, the index with the REFERENCE_FLAG marker
     /// byte. A quarter turn lands at 63.998 on the wire's 0..=255 scale:
     /// retail's f32 literals fall just short of exactly a quarter and the
@@ -11422,8 +11424,8 @@ mod tests {
             e.step(),
             StepResult::AwaitServerAck(PendingTag::SendXzy {
                 x: 2.048,
-                y: -0.512,
-                z: 4.096,
+                y: 4.096,
+                z: -0.512,
                 dir: 63,
                 end_para: 0,
             })
