@@ -8,13 +8,16 @@
 //! Observed in docs/motion-trace-paired-observations-20261204-w22.json, `-w33.json`, and
 //! Bead kuluu-next-4fpc.
 //! The reference compares the heading with the last one at rest, and only while no arrival
-//! countdown runs. An actor with [`kuluu_snapshot::CharFlags::no_turn_routine`] plays none.
+//! countdown runs. Without [`kuluu_render_actors::npc_arrival_timing::NpcArrivalTimingPlugin`]
+//! there is no countdown, and the predicted arrival segment stands in for it. An actor with [`kuluu_snapshot::CharFlags::no_turn_routine`] plays none.
 //! The other actor-flag gates of the reference are not modelled.
 
 use super::*;
-#[cfg(not(target_arch = "wasm32"))]
-use kuluu_render_actors::combat_stance::EntityPrediction;
 use kuluu_render_actors::combat_stance::{heading_turn_direction, TurnDirection};
+#[cfg(not(target_arch = "wasm32"))]
+use kuluu_render_actors::combat_stance::{EntityPrediction, RemoteTransformSet};
+#[cfg(not(target_arch = "wasm32"))]
+use kuluu_render_actors::npc_arrival_timing::NpcArrivalTiming;
 
 /// The turn routine a heading change selects, `None` when the change is too small.
 pub fn turn_routine_for(old: u8, new: u8) -> Option<[u8; 4]> {
@@ -34,6 +37,22 @@ fn turn_routine_of(flags: &kuluu_snapshot::CharFlags, turn: Option<(u8, u8)>) ->
     turn_routine_for(old, new)
 }
 
+/// The heading change of one entity between two rests, as `(old, new)`. `rests` holds the last
+/// heading at rest of each entity.
+#[cfg(not(target_arch = "wasm32"))]
+fn turn_between_rests(
+    rests: &mut HashMap<u32, u8>,
+    id: u32,
+    heading: u8,
+    at_rest: bool,
+) -> Option<(u8, u8)> {
+    if !at_rest {
+        return None;
+    }
+    let old = rests.insert(id, heading)?;
+    (old != heading).then_some((old, heading))
+}
+
 /// Starts the turn routine of each tracked NPC, mob or pet that turned at rest.
 /// Needs [`SchedulerRuntimePlugin`]. The wasm build has no routine cache, so there the plugin
 /// does nothing.
@@ -47,6 +66,7 @@ impl Plugin for NpcTurnRoutinePlugin {
             (
                 dispatch_npc_turn_routines
                     .after(dispatch_level_up)
+                    .after(RemoteTransformSet)
                     .before(dispatch_cutscene_motion),
                 dispatch_self_turn_routines
                     .after(crate::cutscene_self_placement::hold_cutscene_self_placement),
@@ -69,6 +89,8 @@ pub(super) fn is_turn_routine(name: [u8; 4]) -> bool {
 pub fn dispatch_npc_turn_routines(
     scene: Res<kuluu_render_core::snapshot::SceneState>,
     mut prediction: ResMut<EntityPrediction>,
+    arrival_timing: Option<Res<NpcArrivalTiming>>,
+    mut rests: Local<HashMap<u32, u8>>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
     global: Option<Res<GlobalEffectDir>>,
     q_children: Query<&Children>,
@@ -77,6 +99,11 @@ pub fn dispatch_npc_turn_routines(
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
     mut commands: Commands,
 ) {
+    if arrival_timing.is_some() {
+        rests.clear();
+    } else {
+        rests.retain(|id, _| prediction.by_id.contains_key(id));
+    }
     for wire in &scene.snapshot.entities {
         if !matches!(
             wire.kind,
@@ -86,7 +113,13 @@ pub fn dispatch_npc_turn_routines(
         ) {
             continue;
         }
-        let turn = prediction.take_turn_at_rest(wire.id);
+        let turn = if arrival_timing.is_some() {
+            prediction.take_turn_at_rest(wire.id)
+        } else {
+            prediction.by_id.get(&wire.id).and_then(|sample| {
+                turn_between_rests(&mut rests, wire.id, wire.heading, !sample.is_chasing())
+            })
+        };
         let Some(routine) = turn_routine_of(&wire.char_flags, turn) else {
             continue;
         };
@@ -171,6 +204,17 @@ mod tests {
         assert_eq!(turn_routine_for(0, 224), None);
         assert_eq!(turn_routine_for(10, 10), None);
         assert_eq!(turn_routine_for(250, 5), None);
+    }
+
+    #[test]
+    fn without_a_countdown_a_turn_is_measured_between_rests() {
+        const NPC: u32 = 7;
+        let mut rests = HashMap::new();
+        let mut turn = |heading, at_rest| turn_between_rests(&mut rests, NPC, heading, at_rest);
+        assert_eq!(turn(0, true), None, "a first sighting turns nothing");
+        assert_eq!(turn(64, false), None);
+        assert_eq!(turn(64, true), Some((0, 64)));
+        assert_eq!(turn(64, true), None);
     }
 
     #[test]
