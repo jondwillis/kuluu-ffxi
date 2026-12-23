@@ -111,6 +111,7 @@ impl SessionState {
 
                 self.myroom = *myroom;
                 self.event_scene_zone = None;
+                self.self_drawn_pos = None;
                 self.area_zone = None;
                 self.event_scene_sub_area = None;
                 self.mog_zone_flag = *mog_zone_flag;
@@ -796,6 +797,19 @@ impl SessionState {
                 }
                 changed
             }
+            AgentEvent::SelfDrawnPositionChanged { pos } => {
+                let changed = self.self_drawn_pos != *pos;
+                if changed {
+                    self.self_drawn_pos = *pos;
+                    if let Some(char_id) = self.char_id {
+                        // The delta carries the self poses with the self record.
+                        if self.entity_index.contains_key(&char_id) {
+                            self.pending_entity_upserts.insert(char_id);
+                        }
+                    }
+                }
+                changed
+            }
             AgentEvent::EntityPatched {
                 id,
                 act_index,
@@ -921,11 +935,12 @@ impl SessionState {
             }
 
             AgentEvent::ForcedMove { target, .. } => {
-                let mut changed = false;
+                // A position from the server replaces the one the event draws.
+                let mut changed = self.self_drawn_pos.take().is_some();
                 if let Some(char_id) = self.char_id {
                     if let Some(idx) = self.entity_index.get(&char_id).copied() {
                         let ent = &mut self.entities[idx];
-                        changed = ent.pos != target.pos || ent.heading != target.heading;
+                        changed |= ent.pos != target.pos || ent.heading != target.heading;
                         if changed {
                             ent.pos = target.pos;
                             ent.heading = target.heading;

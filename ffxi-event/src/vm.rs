@@ -263,6 +263,15 @@ const OP_OR: u8 = 0x0E;
 const OP_XOR: u8 = 0x0F;
 const OP_SHL: u8 = 0x10;
 const OP_SHR: u8 = 0x11;
+const OP_RAND: u8 = 0x12;
+const OP_RAND_BELOW: u8 = 0x13;
+/// Highest value of the event random numbers.
+const EVENT_RAND_MAX: i32 = 0x7FFF;
+const OP_ATAN2: u8 = 0x18;
+/// 0x18 result units per radian. A half turn is 4096 units, twice the scale
+/// of the 0x16 and 0x17 angles.
+const ATAN2_UNITS_PER_RADIAN: f64 = 4096.0 * 0.318_319_26;
+const OP_DISTANCE_2D: u8 = 0x64;
 const OP_SIN: u8 = 0x16;
 const OP_COS: u8 = 0x17;
 /// Radians per angle unit of 0x16 and 0x17, 4096 units to a turn: the single
@@ -1421,6 +1430,13 @@ const MAGIC_CAST_START_DELAY_SECS: f32 = 4.0 / 30.0;
 /// `0x6F` SLEEP authors no operand and loads this fixed duration
 /// (research/XiEvents/OpCodes/0x006F.md).
 const SLEEP_WAIT_UNITS: f32 = 16.0;
+
+/// A random number from 0 to [`EVENT_RAND_MAX`].
+fn event_rand() -> i32 {
+    use std::hash::{BuildHasher, Hasher};
+    let hasher = std::collections::hash_map::RandomState::new().build_hasher();
+    hasher.finish() as i32 & EVENT_RAND_MAX
+}
 
 impl EventVm {
     /// Start `event_id` from `block` (the actor's event block), with
@@ -3197,6 +3213,34 @@ impl EventVm {
                 // operand, truncated toward zero; the sine is negated.
                 OP_SIN => self.store_trig(|angle| -angle.sin()),
                 OP_COS => self.store_trig(f64::cos),
+                OP_RAND => self.store_unary(event_rand(), 3),
+                // Operand 3 is the highest result.
+                OP_RAND_BELOW => {
+                    let count = self.getworkofs(3, 0).wrapping_add(1);
+                    let value = if count == 0 {
+                        0
+                    } else {
+                        event_rand().wrapping_rem(count)
+                    };
+                    self.store_unary(value, 5);
+                }
+                // The heading of the vector (operand 5, negated operand 3).
+                OP_ATAN2 => {
+                    let across = f64::from(self.getworkofs(3, 0).wrapping_neg());
+                    let along = f64::from(self.getworkofs(5, 0) as f32);
+                    let units = across.atan2(along) * ATAN2_UNITS_PER_RADIAN;
+                    self.store_unary(units as i32, 7);
+                }
+                // From the point in operands 3 and 5 to the one in 7 and 9.
+                OP_DISTANCE_2D => {
+                    let square = |to: i32, from: i32| {
+                        let step = to.wrapping_sub(from);
+                        f64::from(step.wrapping_mul(step))
+                    };
+                    let sum = square(self.getworkofs(7, 0), self.getworkofs(3, 0))
+                        + square(self.getworkofs(9, 0), self.getworkofs(5, 0));
+                    self.store_unary(sum.sqrt() as i32, 11);
+                }
                 // `wrapping_shl`/`shr` mask the shift to 5 bits, which is what
                 // the x86 shift retail compiles to already does
                 // (research/XiEvents/OpCodes/0x0010.md, 0x0011.md).
@@ -5970,6 +6014,57 @@ mod tests {
             assert_eq!(e.step(), StepResult::Done);
             assert_eq!(e.work_zone(0), want, "op 0x{op:02X}({angle}, {magnitude})");
         }
+    }
+
+    /// The highest result is inclusive, and -1 leaves no result to pick from.
+    #[test]
+    fn random_numbers_stay_in_their_range() {
+        for high in [-1i32, 0, 3, 100_000] {
+            let data = vec![OP_RAND_BELOW, DST[0], DST[1], 0x00, 0x80, OP_END];
+            let mut seen = std::collections::BTreeSet::new();
+            for _ in 0..200 {
+                let mut e = vm(data.clone(), vec![high as u32]);
+                assert_eq!(e.step(), StepResult::Done);
+                seen.insert(e.work_zone(0));
+            }
+            let top = high.clamp(0, EVENT_RAND_MAX);
+            assert!(
+                seen.iter().all(|v| (0..=top).contains(v)),
+                "{high}: {seen:?}"
+            );
+            assert_eq!(seen.len() > 1, high > 0, "{high}: {seen:?}");
+        }
+        let mut e = vm(vec![OP_RAND, DST[0], DST[1], OP_END], vec![]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert!((0..=EVENT_RAND_MAX).contains(&e.work_zone(0)));
+    }
+
+    #[test]
+    fn arc_tangent_negates_its_first_operand_and_counts_4096_to_a_half_turn() {
+        for (across, along, want) in [
+            (0i32, 10i32, 0i32),
+            (-10, 0, 2048),
+            (10, 0, -2048),
+            (-10, 10, 1024),
+            (0, 0, 0),
+        ] {
+            let data = vec![OP_ATAN2, DST[0], DST[1], 0x00, 0x80, SRC[0], SRC[1], OP_END];
+            let mut e = vm(data, vec![across as u32, along as u32]);
+            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(e.work_zone(0), want, "atan2(-{across}, {along})");
+        }
+    }
+
+    #[test]
+    fn point_distance_reads_two_points() {
+        let mut data = vec![OP_DISTANCE_2D, DST[0], DST[1]];
+        for index in 0u8..4 {
+            data.extend([index, 0x80]);
+        }
+        data.push(OP_END);
+        let mut e = vm(data, vec![1_000, (-2_000i32) as u32, 4_000, 2_001]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.work_zone(0), 5_000);
     }
 
     /// `OP_DIV` guards on *both* operands, so a zero numerator or a zero

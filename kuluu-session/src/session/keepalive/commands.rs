@@ -42,6 +42,17 @@ impl Keepalive<'_> {
                         face_target_for(target_index, self.ctx.self_act_index);
                 }
             }
+            // The viewer stands at the drawn pose, and the player's own position waits
+            // where the event began.
+            AgentCommand::Move { x, y, heading, .. }
+                if self.dialog_session.drawn_self().is_some() =>
+            {
+                if let Some(drawn) = self.dialog_session.turn_drawn_self(x, y, heading) {
+                    let _ = self
+                        .event_tx
+                        .send(AgentEvent::SelfDrawnPositionChanged { pos: Some(drawn) });
+                }
+            }
             AgentCommand::Move { x, y, z, heading } => {
                 // Kuluu interrupts spells on displacement and ignores turns in place.
                 // Instant job ability, weapon skill and ranged locks survive movement.

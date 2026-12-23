@@ -549,7 +549,15 @@ pub(super) fn update_compass_dots(
         .single()
         .ok()
         .and_then(camera_facing)
-        .zip(self_position.single().ok());
+        .zip(self_position.single().ok().map(|shown| {
+            // A running event draws the player apart from its own position.
+            match scene.snapshot.self_drawn_pos {
+                Some(_) => Transform::from_translation(kuluu_render_core::coords::ffxi_to_bevy(
+                    scene.snapshot.self_pos.pos,
+                )),
+                None => *shown,
+            }
+        }));
     let mut pending = HashMap::new();
     // A job fallback without the support job would latch a wrong gate before CLISTATUS arrives.
     let jobs = kuluu_render_core::snapshot::self_jobs_with_support(&scene.snapshot);
