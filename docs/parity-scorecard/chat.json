@@ -1095,21 +1095,19 @@
    "family": "chat",
    "identity": "november",
    "bead": "kuluu-next-1yjl.69",
-   "evidence": "docs/assist-mute-paired-observations-20261204.json (survey-0a90-w29; ref 4cb22de baseline, game 30261102_0; local LSB slot 2; synthetic provider for 0x01B, Assist line and 0x009 notices)",
+   "evidence": "docs/assist-mute-list-paired-observations-implement-b978-w38-20261222.json",
    "scenario": "Mute List window (/mutelist, title Mute List): search-server query for FLAGS2 bit 29 lists muted online characters",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference lists Surveynat and Surveyref with 'Search result: 2 people found in all known areas.'. Kuluu prints '/mutelist: not supported yet'. The reference needed a forwarder from its fixed search port 54002."
+   "status": "matched",
+   "reason": "Kuluu sends the reference's query byte for byte and shows the Mute List title, the row and the count line. Checked with one muted character."
   },
   {
    "family": "chat",
    "identity": "november",
    "bead": "kuluu-next-1yjl.69",
-   "evidence": "docs/assist-mute-paired-observations-20261204.json (survey-0a90-w29; ref 4cb22de baseline, game 30261102_0; local LSB slot 2; synthetic provider for 0x01B, Assist line and 0x009 notices)",
+   "evidence": "docs/assist-mute-list-paired-observations-implement-b978-w38-20261222.json",
    "scenario": "Mute List row Delete: confirm 'Remove from the Mute list?' sends c2s 0x0B7 kind 0x27 with the row name",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference sends 0x0B7 kind 0x27 arg 0 text ' ' and LSB answers mode 123 'An error has occurred.'; the row stays. Kuluu has no Mute List window and no 0x27 sender."
+   "status": "matched",
+   "reason": "Kuluu shows the Delete option with both gate states, the question with cursor No, and the same server reply after Yes."
   },
   {
    "family": "chat",

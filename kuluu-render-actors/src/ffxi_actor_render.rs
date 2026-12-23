@@ -7690,6 +7690,10 @@ fn model_changed(
 /// generators again (an indrik's idle `ids0` stops its aura). So each rebuilt root owes one
 /// `init`.
 ///
+/// The pose routine of the current animation sub follows `init`, in the order
+/// [`ffxi_actor::actor_state::next_special_pose`] uses on resurface. `init` sets the model's
+/// plain mesh slots, so a posed model (an opened mimic) needs the pose routine after it.
+///
 /// `actors` lists the visible actors that carry auto-run effects or another model than at
 /// their last `init`, as (world id, root). An
 /// entity with no recorded root gets its first `init` from the special-pose trigger instead.
@@ -7699,6 +7703,7 @@ fn rebuilt_root_inits(
     init_roots: &HashMap<u32, Entity>,
     actors: impl IntoIterator<Item = (u32, Entity)>,
     pending: impl Fn(u32) -> bool,
+    animation_sub: impl Fn(u32) -> u8,
 ) -> Vec<(u32, [u8; 4])> {
     let mut roots: HashMap<u32, Option<Entity>> = HashMap::new();
     for (world_id, root) in actors {
@@ -7717,7 +7722,12 @@ fn rebuilt_root_inits(
         .collect();
     owed.sort_unstable();
     owed.into_iter()
-        .map(|world_id| (world_id, LOAD_ROUTINE))
+        .flat_map(|world_id| {
+            let pose = ffxi_actor::actor_state::special_routine(animation_sub(world_id));
+            std::iter::once(LOAD_ROUTINE)
+                .chain(pose)
+                .map(move |routine| (world_id, routine))
+        })
         .collect()
 }
 
@@ -8118,6 +8128,7 @@ pub fn tick_live_ffxi_actors(
             ready_routines.iter().any(owes_init)
                 || frame_scratch.waiting_routines.iter().any(owes_init)
         },
+        |world_id| special_mem.get(&world_id).map_or(0, |pose| pose.sub),
     );
     ready_routines.extend(rebuilt);
     for (world_id, routine) in ready_routines {

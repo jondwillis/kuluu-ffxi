@@ -377,6 +377,17 @@ impl Keepalive<'_> {
                     players: Vec::new(),
                 });
             }
+            AgentCommand::MuteListSearch { revision } => {
+                let scope = kuluu_snapshot::PlayerSearchScope::World;
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::PlayerSearchRequested { revision, scope });
+                self.spawn_search_request(
+                    revision,
+                    scope,
+                    ffxi_proto::search::PlayerSearchRequest::MuteList,
+                );
+            }
             AgentCommand::PlayerSearch {
                 revision,
                 scope,
@@ -1197,7 +1208,6 @@ impl Keepalive<'_> {
         use ffxi_proto::search::PlayerSearchRequest;
         use kuluu_snapshot::PlayerSearchScope;
         let zone = self.ctx.current_zone_id;
-        let endpoint = self.search_endpoint.clone();
         let request = match scope {
             PlayerSearchScope::CurrentArea => {
                 PlayerSearchRequest::area_filtered(zones.first().copied().unwrap_or(zone), filter)
@@ -1221,6 +1231,16 @@ impl Keepalive<'_> {
                 .send(AgentEvent::PlayerSearchUnavailable { revision, scope });
             return;
         };
+        self.spawn_search_request(revision, scope, request);
+    }
+
+    fn spawn_search_request(
+        &self,
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
+        request: ffxi_proto::search::PlayerSearchRequest,
+    ) {
+        let endpoint = self.search_endpoint.clone();
         let event_tx = self.event_tx.clone();
         tokio::spawn(async move {
             let event = match crate::search_client::player_search(&endpoint, request).await {

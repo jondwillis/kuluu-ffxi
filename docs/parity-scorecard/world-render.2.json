@@ -4,16 +4,6 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
-   "scenario": "Monster family bas (model 765) (group 219): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same red and green banners hung from a pole frame at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
    "scenario": "Monster family bas (model 765) (group 219): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -10664,6 +10654,15 @@
    "reason": "Kuluu c4bf5b15b draws the zone's stone and grass textures with the reference layout (paired stored frame); stone tint differs by about 14 levels at a later Vana time.",
    "bead": "kuluu-next-4cz2",
    "evidence": "docs/ruaun-floor-subarea-textures-observations-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ru'Aun Gardens warp ring at 0,-56,-590: purple glow, light beam and purple ring glyphs",
+   "status": "matched",
+   "reason": "Paired frames at the same camera: ring glow, beam and glyph colour alike; reference left, Kuluu right.",
+   "bead": "kuluu-next-f2yc",
+   "evidence": "docs/zone-immediate-generator-observations-20261222.json",
    "identity": "november"
   }
  ]

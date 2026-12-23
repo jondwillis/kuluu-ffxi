@@ -21,12 +21,11 @@
   {
    "family": "transport",
    "scenario": "Humilitie ferry estimate shows an inline advance indicator",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.7",
-   "evidence": "artifacts/parity-survey-61fc/w6/notes.md row 501, ref3/fe05.png and pairs/c-fe07n.png; artifacts/survey-u75/ref-before.png; artifacts/survey-u75/ref-after.png; artifacts/survey-root-43/humilitie75/talk.png; artifacts/survey-root-43/humilitie75/after.png; artifacts/survey-u75c/broadcast-2.png; artifacts/survey-u75c/broadcast-5.png; kuluu-next-f6s0.30.10",
+   "evidence": "artifacts/implement-b978-w39/ferry/kuluu_estimate_marker.png; artifacts/implement-b978-w39/ferry/kuluu_after_enter.png; artifacts/survey-u75/ref-before.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Paired November actor-bound estimate: reference displays an inline triangle and one Enter closes the line and menu; Kuluu omits the triangle and one Enter ends its event. A natural nonblocking ferry announcement showed no triangle in either client and auto-disappeared in reference. Second-scale comparison remains open."
+   "reason": "implement-b978-w39 2026-12-22: Kuluu draws the inline down arrowhead after the estimate, and one Enter clears the line and the hold. Tint: this ferry reference frame shows it brown; Kuluu uses the mauve-grey sampled from another reference frame (chat_panel.rs PROMPT_MARKER_COLOR), so the reference tint varies and was not timed."
   },
   {
    "family": "transport",
