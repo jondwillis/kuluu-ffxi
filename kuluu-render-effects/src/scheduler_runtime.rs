@@ -1745,6 +1745,9 @@ pub fn dispatch_motion_stages(
         let speed = q_scheds
             .get(ev.actor)
             .map_or(1.0, |s| s.routine_speed(ev.identity.routine_instance));
+        let swing_motion = q_scheds
+            .get(ev.actor)
+            .is_ok_and(|s| s.runs_melee_swing(ev.identity.routine_instance));
         let event_motion = event_routine();
         // The `dead` routine's last Motion stage is the corpse pose a dead actor keeps
         // (actor_state::corpse_idle): `cor?` for a PC, `1cr?` for a mode-0 iron giant.
@@ -1811,6 +1814,8 @@ pub fn dispatch_motion_stages(
                     actor.begin_corpse_motion(clip, motion);
                 } else if turn_motion {
                     actor.begin_turn_motion(clip, motion);
+                } else if swing_motion {
+                    actor.begin_swing_motion(clip, motion);
                 } else {
                     actor.begin_completion_motion(clip, motion);
                 }

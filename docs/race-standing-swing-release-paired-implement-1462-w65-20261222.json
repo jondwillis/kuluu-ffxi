@@ -1,0 +1,35 @@
+{
+ "beads": ["kuluu-next-w7r7.140", "kuluu-next-w7r7.142"],
+ "actor": "implement-1462-w65",
+ "date": "2026-12-22",
+ "label": "synthetic provider synmob (local slot 0; not LSB-produced behaviour), Cirdas Caverns 270",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "c73538ce3 (build kuluu-w65b), --timing",
+  "kuluu_failed_first": "8ca4e3859 (build kuluu-w65)",
+  "stock_control": "build/implement-1462/kuluu-batch9"
+ },
+ "artifacts": "artifacts/implement-1462-w65 (directories with suffix _b are the passing run; drive.py, stand.py, heads.py, all.py, stand_sum.py are the drivers)",
+ "first_change_result": "8ca4e3859 played no turn routine during the swing in 8 of 8 race reps: the swing's orientation hold also kept the received heading from the turn check. It dropped a played-out atm1 over a run only.",
+ "chase_from_standing_swing": {
+  "legs": "wh2h_q_b and wkat_q_b, race 1, 8 reps, 11-yalm teleport behind the mob. Times in seconds from each client's first swing clip sample.",
+  "reference": "wlk0 over at?0 at 0.82 to 0.83, idl0 at 1.06, run0 at 1.20 (at1?) or 1.34 to 1.44 (at0?)",
+  "kuluu": "wlk0 at 0.80 to 0.85, idl0 at 1.06 to 1.11, run0 at 1.11 to 1.13 (at1?) or 1.31 to 1.37 (at0?)",
+  "frame_rate": "reference 29 fps and Kuluu 28 fps, except wh2h_q_b reps 0 and 1 (Kuluu 16 and 24)",
+  "model_1357": "m1357_b, 3 reps: the swing is kept to its end in both clients and neither plays a turn routine"
+ },
+ "finished_upper_body_layer": {
+  "legs": "far_q_b (the mob stops just before atm1 ends) and cont_b (still running), model 498, 3 reps each",
+  "result": "Slot 1 empties 0.03 to 0.04 s after atm1 finishes in the reference and 0.03 to 0.05 s after it in Kuluu."
+ },
+ "drawn_heading_during_hold": {
+  "method": "Root joint yaw: motion_trace --joints 0 in the reference, key-drive actor_joints in Kuluu (about 11 Hz). stand_b, 4 reps: the mob stays in range and the player moves 90 degrees around it right after a swing starts.",
+  "reference": "The record heading and the turn routine change at 0.40 to 0.83 s. The drawn yaw holds until 1.33 to 1.35 s after the swing clip starts, then turns over about 0.3 s. The hold covers only the drawn facing.",
+  "kuluu": "Turn routine at 0.41 to 0.84 s. Drawn yaw holds until 1.31 to 1.37 s, then turns over about 0.3 s. No snap."
+ },
+ "remaining_differences": {
+  "standing_turn_idle": "After a turn routine during a standing swing the reference returns to btl0 when the hold ends; Kuluu keeps idl0 until the next swing. Stock batch9 also keeps idl0.",
+  "mvl0": "Kuluu draws mvl0 or mvr0 for 1 or 2 samples before run0 in some reps; the reference does not. Stock batch9 shows it too (wkat_q_batch9 reps 1 and 3).",
+  "swing_side_phase": "Both clients alternate at0? and at1?, but the phase is inverted in some runs (all of wkat_q_b and stand_batch9). Stock batch9 shows it too."
+ }
+}
