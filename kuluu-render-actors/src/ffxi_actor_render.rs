@@ -2325,6 +2325,7 @@ pub struct FfxiRenderActor {
     /// The locomotion pick last seen that the model can play. A turn routine's clip ends when
     /// the next one differs.
     base_pick: Option<DatId>,
+    base_replay: base_replay::BaseReplay,
     event_idle: Option<DatId>,
     action_clips: Vec<SkeletonAnimation>,
 
@@ -3026,9 +3027,14 @@ impl FfxiRenderActor {
 
     /// Starts a Motion stage of a turn routine (`@tl0`, `@tr0`). The clip holds only while the
     /// base pick stays the same: the next walk, run or stance pick the model can play replaces it
-    /// (docs/turn-routine-base-pick-20261221.json).
+    /// (docs/turn-routine-base-pick-20261221.json). An unchanged pick replaces it too, once the
+    /// newest clip of a body role plays out ([`base_replay::BaseReplay`]). One loop of the clip
+    /// fits the stage duration: `wlk?` plays at rate 1.5 and `idl?` at 0.467
+    /// (docs/base-pick-replay-implement-1462-w91-20261223.json).
     pub fn begin_turn_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
-        self.begin_completion_motion(clip_id, motion);
+        let unlimited = motion.max_loops == 0;
+        self.start_completion_motion(clip_id, motion, MotionTiming::FittedLoop);
+        self.hold_unlimited(unlimited, false);
         if let Some(action) = self.action.as_mut() {
             action.yields_to_pick = true;
         }
@@ -4237,6 +4243,7 @@ pub fn make_render_actor(
         knockback: None,
         action: None,
         base_pick: None,
+        base_replay: Default::default(),
         event_idle: None,
         action_clips: Vec::new(),
         head_look: HeadLook::default(),
@@ -19349,6 +19356,8 @@ mod motion_playback;
 #[path = "ffxi_actor_render/motion_selection.rs"]
 mod motion_selection;
 use motion_selection::{select_motion, step_weapon_holds, ClipSets, MotionSelection};
+#[path = "ffxi_actor_render/base_replay.rs"]
+mod base_replay;
 #[path = "ffxi_actor_render/baseline_motion.rs"]
 mod baseline_motion;
 use baseline_motion::request_baseline_motion;

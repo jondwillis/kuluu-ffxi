@@ -14,7 +14,7 @@ use ffxi_actor::named_motion::{
 #[derive(Default)]
 pub(super) struct BaselineMotion {
     /// The selection the queue holds: its id and whether the battle set joined the lookup.
-    requested: Option<(DatId, bool)>,
+    pub(super) requested: Option<(DatId, bool)>,
     /// Whether that request left out the waist role. A selection that keeps its clip but loses
     /// the gate asks again, so the waist takes the clip.
     waist_gated: bool,
@@ -129,6 +129,13 @@ pub(super) fn waist_gated_selection(
         && matches!(selection.tier, PoseTier::Action)
 }
 
+/// Whether the actor's own set supplies only the body role. An actor on a weapon's battle set
+/// plays its idle on the body alone: the battle sets ship no `idl?`, and the reference leaves the
+/// upper body on its last clip (docs/base-pick-replay-implement-1462-w91-20261223.json).
+fn plays_body_only(selection: &MotionSelection, has_battle_set: bool) -> bool {
+    selection.use_battle && has_battle_set && selection.id == DatId::from_str("idl?")
+}
+
 /// Empties the upper-body and waist slots of a one-shot that has played out over a held gait or
 /// stance.
 /// The queue keeps a completed body node until a request covers the body, and an upper-body clip
@@ -209,7 +216,22 @@ pub(super) fn request_baseline_motion(
             .as_ref()
             .map_or(&[][..], |set| &set.resources[..]),
     );
-    let own_directories = source(state.own.as_ref().map_or(&[][..], |set| &set.resources[..]));
+    let own = state.own.as_ref().map_or(&[][..], |set| &set.resources[..]);
+    let own_body: Vec<MotionResource>;
+    let own_directories =
+        if plays_body_only(&selection, !battle_directories[0].resources.is_empty()) {
+            own_body = own
+                .iter()
+                .filter(|resource| resource.role.index() == 0)
+                .map(|resource| MotionResource {
+                    clip: Arc::clone(&resource.clip),
+                    role: resource.role,
+                })
+                .collect();
+            source(&own_body)
+        } else {
+            source(own)
+        };
     // Skill-DAT clips first, then the battle set while it is selected; the actor's own set
     // fills each role neither of them resolves.
     let mut locals = Vec::with_capacity(2);
