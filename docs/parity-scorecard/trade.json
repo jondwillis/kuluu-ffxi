@@ -150,12 +150,11 @@
   {
    "family": "trade",
    "scenario": "Trade with a Logging Point: Escape from quantity returns to the offer slot",
-   "status": "different",
+   "status": "matched",
    "identity": "november",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "docs/logging-trade-observations-20261122.json",
-   "reason_class": "needs-fix",
-   "reason": "Both leave the offer empty. The reference returns focus to the empty slot and remembers Hatchet on reopening. Kuluu leaves the inventory picker active."
+   "evidence": "artifacts/implement-b978-w40/logging-escape-kuluu-ref.png; docs/logging-trade-observations-20261122.json",
+   "reason": "Kuluu main50 (implement-b978-w40, 2026-12-23, shared server) against the stored reference frames. Escape from the count leaves the offer empty, highlights the empty slot with the list unfocused and the item panel empty; confirming again reopens the list on Hatchet, as the reference."
   },
   {
    "family": "trade",

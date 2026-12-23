@@ -195,9 +195,9 @@
    "scenario": "Logging Point: hint, tool trade and return to world",
    "status": "different",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
+   "evidence": "artifacts/implement-b978-w40/logging-hint-target-kuluu-main50.png; artifacts/implement-b978-w40/logging-hint-ref-and-old-kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "At the East Ronfaure Logging Point both reached a hatchet trade and result. Kuluu drew a pale dome, omitted the hint article, retained the target and left the root menu open. Random drops differed; other gathering kinds are outside this trial.",
+   "reason": "Kuluu main50 (implement-b978-w40, 2026-12-23, shared server) against the stored reference frames. Hint article, dome and menu left open are fixed. Only difference left: Kuluu keeps the Logging Point target after the hint; the reference clears it.",
    "identity": "november"
   }
  ]

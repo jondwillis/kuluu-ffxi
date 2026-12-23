@@ -57,9 +57,9 @@
    "scenario": "Gathering: hint line item name and target release",
    "status": "different",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
+   "evidence": "artifacts/implement-b978-w40/logging-hint-target-kuluu-main50.png; artifacts/implement-b978-w40/logging-hint-ref-and-old-kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "Reference hint reads 'Logging is possible here if you have a hatchet.' and then clears the target; Kuluu prints 'if you have  Hatchet.' and keeps the Target box.",
+   "reason": "Kuluu main50 (implement-b978-w40, 2026-12-23, shared server) against the stored reference frames. Item name now matches: 'Logging is possible here if you have a hatchet.' Still different: the reference clears the target after the hint; Kuluu keeps the Logging Point target box and arrow 3 s later.",
    "identity": "november"
   },
   {
@@ -118,11 +118,10 @@
   {
    "family": "craft",
    "scenario": "Mining point effect",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Zeruhn Mines; pair m2; Kuluu draws a pale blue sheet (kuluu-next-f6s0.29.1)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the mining point effect as a large pale blue sheet with sparkles; the reference frame shows no such shape.",
+   "evidence": "artifacts/implement-b978-w40/mining-sparkle-kuluu-main50-vs-ref.png",
+   "reason": "Kuluu main50 (implement-b978-w40, 2026-12-23, shared server) against the stored reference frames. Both draw a small blue sparkle with a soft glow at the Zeruhn Mines point; no sheet or disc.",
    "identity": "november"
   },
   {
@@ -171,31 +170,28 @@
   {
    "family": "craft",
    "scenario": "Logging point hint and tool presentation in the earlier trial",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "kuluu-next-f6s0.29.1 (ref-sh15/nat-sh15); artifacts/parity-survey-20261111/sheets/l2.png",
+   "evidence": "artifacts/implement-b978-w40/logging-hint-target-kuluu-main50.png; docs/gathering-break-depletion-observations-20261222.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "In the earlier trial Kuluu drew a large pale dome, omitted the article in the hint ('if you have  Hatchet.') and drew no tool in the hand. A later paired quantity selector is recorded separately; it stopped before submission."
+   "reason": "Kuluu main50 (implement-b978-w40, 2026-12-23, shared server) against the stored reference frames. Hint reads 'if you have a hatchet.' and no dome is drawn. The hatchet in the hand was paired on 2026-12-22."
   },
   {
    "family": "craft",
    "scenario": "Mining point",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "kuluu-next-f6s0.29.1 (ref-sh24/nat-sh24); artifacts/parity-survey-20261111/sheets/p4_7.png",
+   "evidence": "artifacts/implement-b978-w40/mining-sparkle-kuluu-main50-vs-ref.png; kuluu-next-7m8.13.2",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws a large pale disc at the targeted point while the reference shows a small blue sparkle. The named tool request was accepted in the reference and rejected on an NPC target in Kuluu. The separate command-dispatch fix is tracked in kuluu-next-7m8.13.2."
+   "reason": "Kuluu main50 (implement-b978-w40, 2026-12-23, shared server) against the stored reference frames. The disc is gone: both draw a small blue sparkle. /item with a gathering tool on the point NPC is now accepted (checked on the East Ronfaure Logging Point: the server ran the trade and replied with the inventory-full line)."
   },
   {
    "family": "craft",
    "scenario": "Harvesting point hint and effect",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/hv1.png, artifacts/parity-survey-61fc/w4/pairs/hv2.png, artifacts/parity-survey-61fc/w4/pairs/hv3.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu hint 'if you have  Sickle.' and a large green dome.",
+   "evidence": "artifacts/implement-b978-w40/harvesting-kuluu-main50-vs-ref.png",
+   "reason": "Kuluu main50 (implement-b978-w40, 2026-12-23, shared server) against the stored reference frames. Both print 'Harvesting is possible here if you have a sickle.' and draw a small green sparkle; no dome.",
    "identity": "november"
   },
   {
