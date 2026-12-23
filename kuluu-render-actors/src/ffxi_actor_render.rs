@@ -8532,7 +8532,8 @@ pub fn tick_live_ffxi_actors(
                 );
             let dead = ((is_self && self_dead)
                 || (wire_dead && !actor.death_deferred)
-                || dead_from_action.is_some())
+                || (dead_from_action.is_some()
+                    && !(is_self && state.snapshot.event_ko_deferred)))
                 && !(dead_from_action.is_some() && dead_fall_pending.contains(&world_id));
 
             let rest_kind = if is_self {

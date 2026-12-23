@@ -190,9 +190,11 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
             }),
         }),
 
-        self_server_status: s.self_server_status,
+        self_server_status: s.presented_server_status(),
 
-        self_mount: mount_to_wire(s.self_server_status, s.self_mount_id),
+        self_mount: mount_to_wire(s.presented_server_status(), s.self_mount_id),
+
+        event_ko_deferred: s.event_ko_deferred(),
 
         self_casting: s.self_casting.as_ref().map(|c| wire::SelfCasting {
             name: c.name.clone(),
