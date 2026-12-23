@@ -78,7 +78,7 @@ fn party_menu_input_system(
         }
     }
     for slot in clicked {
-        if stack.party_window_open() {
+        if stack.party_window_open() || stack.search_flow_open() {
             continue;
         }
         let Some(level) = stack.current_mut().filter(|l| owns_party_menu(l.kind)) else {
@@ -99,6 +99,10 @@ fn party_menu_key(
     scene_state: &mut SceneState,
     has_target: bool,
 ) -> bool {
+    // The View Request window stands on this level and owns its keys.
+    if stack.search_flow_open() {
+        return false;
+    }
     // The party-list member picker owns every key while it is open.
     if let Some(pick) = stack.party_pick.as_mut() {
         if bindings.matches_logical(Action::NavDown, key) {
@@ -443,6 +447,21 @@ mod tests {
             stack.current().unwrap().kind,
             MenuKind::Party(PartyRole::Member)
         );
+    }
+
+    /// With the View Request window open, Enter belongs to it and must not
+    /// confirm the Party row again.
+    #[test]
+    fn the_request_window_keeps_enter_from_the_party_row() {
+        let mut scene = SceneState::default();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Party(PartyRole::Solo));
+        stack.search_results = Some(kuluu_render::menu_nav::SearchResultsFocus {
+            requests: true,
+            ..Default::default()
+        });
+        press(Key::Enter, &mut stack, &mut scene);
+        assert_eq!(stack.party_request, None);
     }
 
     /// Enter on a named member asks with the cursor on No, a hidden member is
