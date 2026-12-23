@@ -81,12 +81,11 @@
   {
    "family": "help-desk",
    "scenario": "Help Desk: support request 2-4 question and answer trees",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.107",
-   "evidence": "artifacts/implement-b978-w38/hd2/sheet-ref-support.png; artifacts/implement-b978-w38/hd/sheet-hd-q4q1.png",
-   "reason_class": "needs-fix",
+   "evidence": "artifacts/implement-b978-w39/hd (Kuluu 2026-12-23, xi-trial); artifacts/implement-b978-w38/hd2/sheet-ref-support.png (ref baseline, game 30261102_0)",
    "identity": "november",
-   "reason": "Paired 2026-12-23: the reference and Kuluu list the same rows for requests 2 and 3. Under request 4 the reference lists three answers and Kuluu four: slot 6 'My keyboard is not responding.' (DISP win) is absent in the reference, cause unknown. The reference window scrolls long lists; Kuluu shows them at full height."
+   "reason": "Questions, answers, order and Go back and Return match the reference for requests 2-4; request 4 lists three answers. The fixed-height scroll window is a separate row."
   },
   {
    "family": "help-desk",
@@ -172,6 +171,16 @@
    "status": "matched",
    "bead": null,
    "evidence": "docs/feature-census-layout-witnesses-t6.json (survey-131d-w442 paired November, frames pinned there): both clients list Movement, PCs and NPCs, Targeting, Action Commands, Chatting, Camera, Log Windows, Screenshots under the Help Desk title. Primer entry browsing stays under the Primer browser row.",
+   "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: long support pages scroll in a fixed-height window with a scroll bar",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows 9 rows and a scroll bar; Kuluu draws every row.",
+   "bead": "kuluu-next-zdd.127",
+   "evidence": "artifacts/implement-b978-w39/hd/kuluu-q3.png; artifacts/implement-b978-w38/hd2/sheet-ref-support.png",
    "identity": "november"
   }
  ]
