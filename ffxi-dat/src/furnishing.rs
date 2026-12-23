@@ -845,8 +845,6 @@ mod tests {
         assert_eq!(ground_wall_rotation(5), None);
     }
 
-    /// Rows of the reference's second-floor adjacency table, as (slot, up,
-    /// right, down, left).
     #[test]
     fn a_pose_picks_its_file_and_clip() {
         assert_eq!(mannequin_pose_clip(1, 4), Some((10088, 4)));
@@ -855,6 +853,8 @@ mod tests {
         assert_eq!(mannequin_pose_clip(0, 0), None);
     }
 
+    /// Each row is (slot, up, right, down, left) from the reference's adjacency
+    /// table.
     #[test]
     fn the_upper_wall_cursor_follows_the_reference_table() {
         for (slot, up, right, down, left) in [
