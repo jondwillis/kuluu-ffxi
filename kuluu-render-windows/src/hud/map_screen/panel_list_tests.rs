@@ -53,3 +53,12 @@ fn party_rows_draw_square_icons_and_empty_rows_keep_their_pill() {
     assert_eq!(list.rows[0].slot_pill, Some(pin.color()));
     assert!(list.rows[1..].iter().all(|row| row.slot_pill.is_none()));
 }
+
+#[test]
+fn the_wide_scan_list_shows_the_whole_map_and_keeps_the_players_zoom() {
+    let mut state = MapScreenState::default();
+    assert_eq!(drawn_map_zoom(&state), MapZoom::DEFAULT);
+    state.mode = MapSubMode::WideScan;
+    assert_eq!(drawn_map_zoom(&state), MapZoom::MIN);
+    assert_eq!(state.zoom.get(), MapZoom::DEFAULT);
+}
