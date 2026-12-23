@@ -1,0 +1,20 @@
+{
+ "worker": "implement-b978-w39",
+ "date": "2026-12-22",
+ "beads": ["kuluu-next-f6s0.27.16.3", "kuluu-next-eww3.10"],
+ "label": "local lock server slot 0, Dremi overlay scripts/synthetic-provider/fixtures/dremi-talk-9700-9704 (synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "kuluu": "target/debug/kuluu from branch implement-b978-w39 (this commit's tree), baseline minimal-ui, 15 FPS, character Surveyfoun (charid 16), KULUU_TRACE_OUT_IDS=0x05C",
+  "reference": "stored: docs/domain-invasion-dremi-teleport-survey-67d9-p53-20261205.json (pin 4cb22de1, game 30261102_0); prompt frame artifacts/implement-b978-w39/eww3.9/widescan_prompt_ref.png"
+ },
+ "heading": {
+  "contract": "docs/reference-citation-events-vm2-contracts.json c2s_0x05C_heading: radians = work x 6.283 x 1/4096, wrap into one turn, x 256 x 0.15915495, truncate",
+  "kuluu": "5c1018010000000066662ec200006ec3ef1212010c0000002101e525ef0201bf (dir 191; +8 -43.599998, +0xC -238.0)",
+  "reference": "5c10a9040000000067662ec201006ec3ef1212010c0000002101e525ef0201bf (dir 191; +8 -43.6000023, +0xC -238.0000114)",
+  "before": "Kuluu sent ...0201c0 (192) through the scene 0x47 path, which scaled the raw work value directly"
+ },
+ "prompt_pointer": {
+  "kuluu": "artifacts/implement-b978-w39/eww3.9/widescan_prompt_kuluu_pointer.png: side pointer left of the default No pill, pointing at it",
+  "cause": "the pointer drew at the prompt window's z level, under the window fill"
+ }
+}
