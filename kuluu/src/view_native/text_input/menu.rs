@@ -573,7 +573,7 @@ pub(super) fn handle_menu_key(
     // PartyMenuInputPlugin owns the keys while the member picker or the
     // member list is open, and PlayerSearchUiPlugin while the Search area
     // list or results window is; without them they stay inert.
-    if stack.party_pick.is_some() || stack.party_member_list.is_some() || stack.search_flow_open() {
+    if stack.party_window_open() || stack.search_flow_open() {
         return None;
     }
 

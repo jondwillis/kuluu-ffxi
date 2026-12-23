@@ -1191,6 +1191,7 @@ pub fn char_flags_to_wire(f: ffxi_proto::decode::CharFlags) -> wire::CharFlags {
         allegiance: f.allegiance,
         ballista_info: f.ballista_info,
         team_word: f.team_word,
+        level_sync: f.level_sync,
         new_character: f.new_character,
         mentor: f.mentor,
         job_master_display: f.job_master_display,
@@ -1435,6 +1436,7 @@ pub fn party_to_wire(m: &PartyMember) -> wire::PartyMember {
         is_alliance_leader: m.is_alliance_leader,
         party_no: m.party_no,
         in_mog_house: m.in_mog_house,
+        is_level_sync: m.is_level_sync,
     }
 }
 
@@ -1629,6 +1631,7 @@ mod tests {
             is_party_leader: false,
             is_alliance_leader: false,
             party_no: ffxi_proto::decode::NO_PARTY,
+            is_level_sync: false,
             in_mog_house: false,
         };
         state.party.push(member.clone());

@@ -3776,6 +3776,7 @@ fn party_member_from_attrs(
         // GROUP_ATTR carries no GAttr; NO_PARTY keeps an attrs-only update from
         // claiming party 0 until the next GROUP_LIST refreshes it.
         party_no: extra.map(|e| e.party_no).unwrap_or(decode::NO_PARTY),
+        is_level_sync: extra.is_some_and(|e| e.is_level_sync),
         in_mog_house: attrs.moghouse_flg != 0,
     }
 }

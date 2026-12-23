@@ -270,7 +270,7 @@ pub fn project(
 /// One job of a shown row: its code and a two-digit level ("BLM06"), or
 /// blank for an unset job. The reference padded a support level of 6; a
 /// main level under 10 takes the same form but is unobserved.
-fn job_field(job: u8, level: u8) -> String {
+pub(super) fn job_field(job: u8, level: u8) -> String {
     if job == 0 {
         return BLANK_JOB.to_string();
     }
@@ -925,6 +925,7 @@ mod tests {
             sub_job_lv: 0,
             is_party_leader: false,
             is_alliance_leader: false,
+            is_level_sync: false,
             in_mog_house: false,
         };
         let mut snapshot = SceneSnapshot {

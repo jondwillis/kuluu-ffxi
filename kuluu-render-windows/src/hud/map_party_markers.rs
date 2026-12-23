@@ -274,6 +274,7 @@ mod tests {
             sub_job_lv: 0,
             is_party_leader: false,
             is_alliance_leader: false,
+            is_level_sync: false,
             in_mog_house: false,
         }
     }

@@ -137,6 +137,9 @@ pub struct PartyListExtra {
     /// claim from a party-mate's (research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp ActorTelemetry::NameColorSet).
     pub party_no: u8,
 
+    /// `GAttr.LevelSyncFlg`: the member is the Level Sync designee.
+    pub is_level_sync: bool,
+
     pub name: Option<String>,
 }
 
@@ -223,6 +226,8 @@ impl PartyAttrs {
         let is_alliance_leader = (gattr >> lsb::G_ATTR_ALLIANCE_LEADER_FLG_SHIFT)
             & lsb::G_ATTR_ALLIANCE_LEADER_FLG_MASK
             == 1;
+        let is_level_sync =
+            (gattr >> lsb::G_ATTR_LEVEL_SYNC_FLG_SHIFT) & lsb::G_ATTR_LEVEL_SYNC_FLG_MASK == 1;
         let name_end = body.len().min(Self::LIST_NAME_OFFSET + Self::LIST_NAME_LEN);
         let name_bytes = &body[Self::LIST_NAME_OFFSET..name_end];
         let n = name_bytes
@@ -239,6 +244,7 @@ impl PartyAttrs {
             is_party_leader,
             is_alliance_leader,
             party_no,
+            is_level_sync,
             name,
         };
         Ok((attrs, extra))

@@ -26,6 +26,7 @@ fn target_keys_app() -> (App, Arc<Mutex<Vec<KeyMsg>>>) {
         is_party_leader: leader,
         is_alliance_leader: false,
         party_no,
+        is_level_sync: false,
         in_mog_house: false,
     };
     let entity = |id: u32, kind: &str, x: f32| -> kuluu_snapshot::Entity {

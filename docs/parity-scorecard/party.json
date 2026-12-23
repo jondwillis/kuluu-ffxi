@@ -20,22 +20,20 @@
   {
    "family": "party",
    "scenario": "Level Sync marker replaces the new-player icon on synced members' nameplates",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.26.2",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/lv23.png",
+   "evidence": "Kuluu branch implement-1462-w76 (the commit with trailer Bead: kuluu-next-f6s0.26.x, built from that tree), game 30261102_0, shared xi-trial, implement-1462-w76 2026-12-23: artifacts/implement-1462-w76/k13.png against artifacts/implement-1462-w76/ref8.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu keeps the '?' marker."
+   "reason": "The synced member's plate draws the Level Sync glyph in place of '?', as the reference did."
   },
   {
    "family": "party",
    "scenario": "Equipment status block of a synced member shows the restricted level in blue ('Lv50 Scholar')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.26.2",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-lv24n.png",
+   "evidence": "Kuluu branch implement-1462-w76 (the commit with trailer Bead: kuluu-next-f6s0.26.x, built from that tree), game 30261102_0, shared xi-trial, implement-1462-w76 2026-12-23: artifacts/implement-1462-w76/f6.png against artifacts/parity-survey-61fc/w6/pairs/",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows 'SCH50 / WHM25' in white."
+   "reason": "A synced member's main job line reads the restricted level in blue. Kuluu also draws the line blue unsynced; the unsynced reference colour is unobserved."
   },
   {
    "family": "party",
@@ -83,10 +81,10 @@
    "family": "party",
    "scenario": "Party Leader menu 'Alliance' row enabled ('Form an alliance with another party.')",
    "status": "matched",
-   "bead": "kuluu-next-f6s0.26.3",
-   "evidence": "artifacts/w84-alliance-pair/ref-alliance-submenu-form.png, artifacts/w84-alliance-pair/kuluu-alliance-submenu-form.png, artifacts/w84-alliance-pair/ref-alliance-submenu-dissolve.png, artifacts/w84-alliance-pair/kuluu-alliance-submenu-dissolve.png, artifacts/w84-alliance-pair/kuluu-alliance-row-target.png",
+   "bead": "kuluu-next-f6s0.26.6",
+   "evidence": "Kuluu branch implement-1462-w76 (the commit with trailer Bead: kuluu-next-f6s0.26.x, built from that tree), game 30261102_0, shared xi-trial, implement-1462-w76 2026-12-23: artifacts/implement-1462-w76/f20.png, artifacts/implement-1462-w76/alliance-dissolved.png against artifacts/w84-alliance-pair/ref-alliance-submenu-dissolve.png",
    "identity": "november",
-   "reason": "Paired: reference and Kuluu dim the leader Alliance row without a target and light it with one (Enter does nothing when dim). Enter opens the 'Alliance' submenu: Form ('Form an alliance with another party.') and Dissolve ('Dissolve current alliance with other party.'); Form sends the invite and returns to the Party rows. Dissolve sends nothing; its request is unobserved."
+   "reason": "Paired: the leader Alliance row dims without a target and lights with one. Form sends the invite; Dissolve sends the captured 0x070 request, dissolves the alliance and returns to the Party rows."
   },
   {
    "family": "party",
@@ -239,31 +237,28 @@
   {
    "family": "party",
    "scenario": "Level Sync: leader opens the member selection window from Party > Level Sync",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.26.1",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/ls1.png, artifacts/parity-survey-61fc/g2/pairs/ls2.png",
+   "evidence": "Kuluu branch implement-1462-w76 (the commit with trailer Bead: kuluu-next-f6s0.26.x, built from that tree), game 30261102_0, shared xi-trial, implement-1462-w76 2026-12-23: artifacts/implement-1462-w76/f2.png against artifacts/implement-1462-w76/ref2.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens 'Level Sync' member list with help text; Kuluu logs '[menu] Level Sync — not implemented'."
+   "reason": "Same title, help text and member rows (job and level cell, race, nation, full name)."
   },
   {
    "family": "party",
    "scenario": "Level Sync: member window opened from Party Leader menu",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.26.1",
-   "evidence": "artifacts/parity-survey-61fc/g6/r6/ls2.png",
+   "evidence": "Kuluu branch implement-1462-w76 (the commit with trailer Bead: kuluu-next-f6s0.26.x, built from that tree), game 30261102_0, shared xi-trial, implement-1462-w76 2026-12-23: artifacts/implement-1462-w76/f2.png against artifacts/implement-1462-w76/ref2.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference leader (Lv99) with a Lv30 party member: Party menu last row Level Sync opens a member list with help \"Please select the player to whom you would like to synchronize your level.\" (r6/ls2.png). Kuluu prints [menu] Level Sync not implemented (g2 ls2.png) and has no window. Note 2026-11-17: the dim rows with blank brackets seen in later retries come from anonymous members, not member level; run /anon on the member first (kuluu-next-f6s0.26.1 comment)."
+   "reason": "Party Leader > Level Sync opens the member window with the reference help text."
   },
   {
    "scenario": "Level Sync: designate and remove with confirmation prompts",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.26.1",
-   "reason": "Reference designate and remove work with confirmation prompts once members are not /anon ('Synchronize your level with that of <name>?' Yes/No; 'Remove your level synchronization with <name>?'; row 'Lvl. Sync Off'). The earlier dim '[ / ]' rows came from anonymous members (server omits job and level in group packets for anonymous characters), not from level or a missing server feature. Kuluu has no Level Sync window or prompts: Enter prints '[menu] Level Sync - not implemented'.",
-   "evidence": "artifacts/parity-survey-61fc/w6/notes.md (ref1/lv09.png, lv15.png, lv16.png, lv07.png); artifacts/parity-survey-61fc/g2 (pairs/ls2.png, Kuluu not implemented)",
+   "reason": "Both confirmations open with the cursor on No; Yes keeps the Party rows and the last row reads 'Lvl. Sync Off'. Sent bytes follow the reference capture.",
+   "evidence": "Kuluu branch implement-1462-w76 (the commit with trailer Bead: kuluu-next-f6s0.26.x, built from that tree), game 30261102_0, shared xi-trial, implement-1462-w76 2026-12-23: artifacts/implement-1462-w76/k5.png, artifacts/implement-1462-w76/k6.png, artifacts/implement-1462-w76/k21.png, artifacts/implement-1462-w76/k23.png against artifacts/implement-1462-w76/ref6.png, artifacts/implement-1462-w76/ref8.png, artifacts/implement-1462-w76/ref10.png",
    "family": "party",
-   "reason_class": "needs-fix",
    "identity": "november"
   },
   {
@@ -421,12 +416,11 @@
   {
    "family": "party",
    "scenario": "Party: '/acmd leader' hands the alliance leader mark to another party leader",
-   "status": "missing",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.26.6",
    "identity": "november",
-   "evidence": "docs/alliance-three-client-paired-observations-20261201.json case ref-acmd-leader; accounts_parties partyflag 12 to 14 on the new leader; frames artifacts/survey-e1c4/wb/ref2/ld.png kick.png (reference pin 4cb22de baseline; Kuluu source has no acmd handler; 2026-12-01 survey-e1c4-wb)",
-   "reason": "Kuluu has no '/acmd leader': parse_alliance_command handles add only, so it cannot hand over the mark. The received mark now draws white beside yellow (checked on 4c9df2602). The packet the reference sends for '/acmd leader' is not yet captured."
+   "evidence": "Kuluu branch implement-1462-w76 (the commit with trailer Bead: kuluu-next-f6s0.26.x, built from that tree), game 30261102_0, shared xi-trial, implement-1462-w76 2026-12-23: artifacts/implement-1462-w76/alliance-formed.png, artifacts/implement-1462-w76/alliance-leader-passed.png",
+   "reason": "Kuluu sends the captured 0x077 request and the alliance mark moves to the named leader's row."
   },
   {
    "family": "party",

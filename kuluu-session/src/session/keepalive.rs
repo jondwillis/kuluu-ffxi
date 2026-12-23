@@ -501,6 +501,11 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::PartyBreakup
             | AgentCommand::PartyKick { .. }
             | AgentCommand::PartyLeader { .. }
+            | AgentCommand::PartyLevelSync { .. }
+            | AgentCommand::AllianceLeader { .. }
+            | AgentCommand::AllianceKick { .. }
+            | AgentCommand::AllianceLeave
+            | AgentCommand::AllianceBreakup
             | AgentCommand::PartyMemberList
             | AgentCommand::PartyPollPropose { .. }
             | AgentCommand::PartyPollVote { .. }

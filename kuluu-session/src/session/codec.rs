@@ -20,6 +20,11 @@ pub(crate) const PARTY_KIND_ALLIANCE: u8 = 5;
 /// The group kind byte of c2s 0x071 and 0x077 for linkshell No.1 (reference
 /// capture, kuluu-next-mwmc.3.1.1).
 const PARTY_KIND_LINKSHELL: u8 = 1;
+/// GP_CLI_COMMAND_GROUP_CHANGE2_CHANGEKIND SetAllianceLeader.
+const CHANGE_KIND_ALLIANCE_LEADER: u8 = 1;
+/// GP_CLI_COMMAND_GROUP_CHANGE2_CHANGEKIND SetLevelSync and DisableLevelSync.
+const CHANGE_KIND_LEVEL_SYNC_ON: u8 = 6;
+const CHANGE_KIND_LEVEL_SYNC_OFF: u8 = 7;
 
 // GP_CLI_COMMAND_GROUP_SOLICIT_REQ (0x06E): UniqueNo u32, ActIndex u16,
 // Kind u8, padding u8. The reference sends ActIndex 0 and the invitee's
@@ -60,6 +65,22 @@ pub fn build_subpacket_group_breakup(sync: u16) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
     buf[0..4].copy_from_slice(&build_subpacket_header(GROUP_BREAKUP, 2, sync));
     buf[4] = PARTY_KIND_PARTY;
+    buf
+}
+
+/// '/acmd leave': the party leave layout with the alliance kind (reference capture,
+/// docs/level-sync-party-20261222.md).
+pub fn build_subpacket_alliance_leave(sync: u16) -> Vec<u8> {
+    let mut buf = build_subpacket_group_leave(sync);
+    buf[4] = PARTY_KIND_ALLIANCE;
+    buf
+}
+
+/// Party Leader > Alliance > Dissolve: the breakup layout with the alliance kind
+/// (reference capture, docs/level-sync-party-20261222.md).
+pub fn build_subpacket_alliance_breakup(sync: u16) -> Vec<u8> {
+    let mut buf = build_subpacket_group_breakup(sync);
+    buf[4] = PARTY_KIND_ALLIANCE;
     buf
 }
 
@@ -106,6 +127,33 @@ pub fn build_subpacket_group_leader(sync: u16, name: &str) -> Vec<u8> {
     let mut buf = vec![0u8; 24];
     buf[0..4].copy_from_slice(&build_subpacket_header(GROUP_CHANGE2, 6, sync));
     buf[4..20].copy_from_slice(&party_command_name(name));
+    buf
+}
+
+/// '/acmd kick <name>': the party kick layout with the alliance kind.
+pub fn build_subpacket_alliance_kick(sync: u16, name: &str) -> Vec<u8> {
+    build_subpacket_group_strike(sync, PARTY_KIND_ALLIANCE, name)
+}
+
+/// '/acmd leader <name>': the party leader layout with the alliance kind and
+/// the SetAllianceLeader change kind.
+pub fn build_subpacket_alliance_leader(sync: u16, name: &str) -> Vec<u8> {
+    let mut buf = build_subpacket_group_leader(sync, name);
+    buf[20] = PARTY_KIND_ALLIANCE;
+    buf[21] = CHANGE_KIND_ALLIANCE_LEADER;
+    buf
+}
+
+/// Party > Level Sync after Yes, and 'Lvl. Sync Off' after Yes: the leader
+/// layout with the change kind at byte 21 (vendor/server/src/map/packets/c2s/
+/// 0x077_group_change2.h; bytes from a reference capture).
+pub fn build_subpacket_group_level_sync(sync: u16, name: &str, on: bool) -> Vec<u8> {
+    let mut buf = build_subpacket_group_leader(sync, name);
+    buf[21] = if on {
+        CHANGE_KIND_LEVEL_SYNC_ON
+    } else {
+        CHANGE_KIND_LEVEL_SYNC_OFF
+    };
     buf
 }
 
@@ -2155,6 +2203,38 @@ mod tests {
 
     /// c2s 0x04B Fish Ranking request: 24 bytes, 6-word fragment header,
     /// command, zero result, selector, argument and four little-endian words.
+    /// The bytes the reference sent, header sequence aside
+    /// (docs/level-sync-party-20261222.md).
+    #[test]
+    fn group_commands_match_the_reference_capture() {
+        let hex = |b: &[u8]| {
+            b[4..]
+                .iter()
+                .map(|x| format!("{x:02x}"))
+                .collect::<String>()
+        };
+        let name = |tail: &str| format!("537572766579666f7572000000000000{tail}");
+        assert_eq!(
+            hex(&build_subpacket_alliance_leader(1, "surveyfour")),
+            name("05010000")
+        );
+        assert_eq!(
+            hex(&build_subpacket_alliance_kick(1, "surveyfour")),
+            "000000000000050053757276657966 6f7572000000000000".replace(' ', "")
+        );
+        assert_eq!(hex(&build_subpacket_alliance_leave(1)), "05000000");
+        assert_eq!(hex(&build_subpacket_alliance_breakup(1)), "05000000");
+        let designee = "5375727665796669766e000000000000";
+        assert_eq!(
+            hex(&build_subpacket_group_level_sync(1, "Surveyfivn", true)),
+            format!("{designee}00060000")
+        );
+        assert_eq!(
+            hex(&build_subpacket_group_level_sync(1, "Surveyfivn", false)),
+            format!("{designee}00070000")
+        );
+    }
+
     #[test]
     fn fish_ranking_request_matches_the_observed_bytes() {
         let packet = super::build_subpacket_fish_ranking_request(

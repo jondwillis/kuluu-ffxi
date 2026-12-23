@@ -177,6 +177,11 @@ impl Keepalive<'_> {
             | AgentCommand::PartyBreakup
             | AgentCommand::PartyKick { .. }
             | AgentCommand::PartyLeader { .. }
+            | AgentCommand::PartyLevelSync { .. }
+            | AgentCommand::AllianceLeader { .. }
+            | AgentCommand::AllianceKick { .. }
+            | AgentCommand::AllianceLeave
+            | AgentCommand::AllianceBreakup
             | AgentCommand::PartyMemberList
             | AgentCommand::PartyPollPropose { .. }
             | AgentCommand::PartyPollVote { .. }) => {
@@ -244,6 +249,21 @@ impl Keepalive<'_> {
                     }
                     AgentCommand::PartyLeader { name } => {
                         Some(build_subpacket_group_leader(self.sub_seq, name))
+                    }
+                    AgentCommand::AllianceLeader { name } => {
+                        Some(build_subpacket_alliance_leader(self.sub_seq, name))
+                    }
+                    AgentCommand::AllianceKick { name } => {
+                        Some(build_subpacket_alliance_kick(self.sub_seq, name))
+                    }
+                    AgentCommand::AllianceLeave => {
+                        Some(build_subpacket_alliance_leave(self.sub_seq))
+                    }
+                    AgentCommand::AllianceBreakup => {
+                        Some(build_subpacket_alliance_breakup(self.sub_seq))
+                    }
+                    AgentCommand::PartyLevelSync { name, on } => {
+                        Some(build_subpacket_group_level_sync(self.sub_seq, name, *on))
                     }
                     AgentCommand::PartyMemberList => {
                         Some(build_subpacket_group_checkid(self.sub_seq))

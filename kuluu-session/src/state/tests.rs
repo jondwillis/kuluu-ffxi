@@ -602,6 +602,7 @@ fn party_member_upsert_preserves_name_across_attr_only_update() {
         sub_job_lv: 37,
         is_party_leader: true,
         is_alliance_leader: false,
+        is_level_sync: false,
         in_mog_house: false,
         party_no: 0,
     };
@@ -626,6 +627,7 @@ fn party_member_upsert_preserves_name_across_attr_only_update() {
         sub_job_lv: 37,
         is_party_leader: false,
         is_alliance_leader: false,
+        is_level_sync: false,
         in_mog_house: false,
         party_no: 0,
     };
@@ -728,6 +730,7 @@ fn party_member(id: u32, name: &str, hp: u32) -> PartyMember {
         sub_job_lv: 0,
         is_party_leader: id == 42,
         is_alliance_leader: false,
+        is_level_sync: false,
         in_mog_house: false,
         party_no: 0,
     }
@@ -1040,6 +1043,7 @@ fn apply_event_folds_in_documented_order() {
         sub_job_lv: 0,
         is_party_leader: true,
         is_alliance_leader: false,
+        is_level_sync: false,
         in_mog_house: false,
         party_no: 0,
     });
@@ -3443,6 +3447,11 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::Move { .. } => (),
         AgentCommand::PartyInvite { .. } => (),
         AgentCommand::AllianceInvite { .. } => (),
+        AgentCommand::PartyLevelSync { .. } => (),
+        AgentCommand::AllianceLeader { .. } => (),
+        AgentCommand::AllianceKick { .. } => (),
+        AgentCommand::AllianceLeave => (),
+        AgentCommand::AllianceBreakup => (),
         AgentCommand::PartyRequest { .. } => (),
         AgentCommand::PartyPollPropose { .. } => (),
         AgentCommand::PartyPollVote { .. } => (),
@@ -3866,7 +3875,8 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::MapClosed
         | AgentEvent::EventActorPlaced { .. }
         | AgentEvent::EventActorModel { .. }
-        | AgentEvent::SelfConflictUpdated { .. } => (),
+        | AgentEvent::SelfConflictUpdated { .. }
+        | AgentEvent::ActorLevelSyncUpdated { .. } => (),
     }
 }
 

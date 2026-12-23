@@ -286,7 +286,8 @@ pub use self_chat::*;
 //       .auto_party, .away and .languages - the result row's marks and language letters.
 // v193: ViewerEvent::EntityJumped, s2c 0x11E.
 // v194: FurnishingPlacement.growth and seed - the plant of a flowerpot.
-pub const PROTOCOL_VERSION: u32 = 194;
+// v197: CharFlags.level_sync and PartyMember.is_level_sync - Level Sync marker and designee.
+pub const PROTOCOL_VERSION: u32 = 197;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -627,6 +628,9 @@ pub struct CharFlags {
     /// The team word of s2c 0x067/0x068, 0 for none; ffxi-proto's `CharFlags::team_word`.
     #[serde(default)]
     pub team_word: u32,
+    /// Level Sync on this actor (s2c 0x067 type 2); ffxi-proto's `CharFlags::level_sync`.
+    #[serde(default)]
+    pub level_sync: bool,
 
     /// `Flags4.JobMasterFlag` (bit 6 of the u8 at body offset 0x2F): LSB's
     /// job-master display toggle — `SUPERIOR_LEVEL == 5 && m_jobMasterDisplay`
@@ -1575,6 +1579,10 @@ pub struct PartyMember {
 
     #[serde(default)]
     pub in_mog_house: bool,
+
+    /// The member is the Level Sync designee.
+    #[serde(default)]
+    pub is_level_sync: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -5779,6 +5787,7 @@ mod tests {
             is_party_leader: false,
             is_alliance_leader: false,
             party_no: 0,
+            is_level_sync: false,
             in_mog_house: true,
         }];
         assert!(
@@ -6038,7 +6047,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 194;
+        const VERSION: u32 = 197;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

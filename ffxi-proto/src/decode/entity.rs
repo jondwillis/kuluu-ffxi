@@ -421,6 +421,9 @@ pub struct CharFlags {
     /// The u32 an s2c 0x067 or 0x068 type-2 record writes for this actor (body 0x10), 0 for
     /// none (same spec; its meaning is open).
     pub team_word: u32,
+    /// Level Sync on this actor, from the s2c 0x067 type-2 record. It rides outside the
+    /// General block, so the session folds it in.
+    pub level_sync: bool,
 
     /// `Flags4.JobMasterFlag` (bit 6 of the u8 at body offset 0x2F): LSB's
     /// job-master display toggle — `SUPERIOR_LEVEL == 5 && m_jobMasterDisplay`
@@ -496,6 +499,7 @@ impl CharFlags {
             mentor: bit(f3, flags3::MENTOR),
             ballista_info: 0,
             team_word: 0,
+            level_sync: false,
             job_master_display: flags4_job_master.unwrap_or(false),
             invis: bit(f1, flags1::INVIS),
             untargetable: bit(f1, flags1::TARGET_OFF),
@@ -1054,6 +1058,9 @@ pub struct CharSync {
     pub mog_house_guest: Option<bool>,
     /// The actor's team word (body 0x10). `None` when the record stops short of it.
     pub team_word: Option<u32>,
+    /// The Level Sync icon bit of body 0x0C (vendor/server/src/map/packets/char_sync.cpp
+    /// CCharSyncPacket::CCharSyncPacket). `None` when the record stops short of it.
+    pub level_sync: Option<bool>,
 }
 
 impl CharSync {
@@ -1063,6 +1070,8 @@ impl CharSync {
     pub(crate) const MH_2F_UNLOCKED_OFFSET: usize = 0x23;
     pub(crate) const MOG_HOUSE_GUEST_OFFSET: usize = 0x1C;
     const TEAM_WORD_OFFSET: usize = 0x10;
+    const STATUS_BITS_OFFSET: usize = 0x0C;
+    const LEVEL_SYNC_BIT: u8 = 0x04;
 
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
         if body.len() < Self::SIZE {
@@ -1076,6 +1085,9 @@ impl CharSync {
             team_word: body
                 .get(Self::TEAM_WORD_OFFSET..Self::TEAM_WORD_OFFSET + 4)
                 .map(|b| u32::from_le_bytes(b.try_into().unwrap())),
+            level_sync: body
+                .get(Self::STATUS_BITS_OFFSET)
+                .map(|&b| b & Self::LEVEL_SYNC_BIT != 0),
         })
     }
 }
@@ -2178,6 +2190,16 @@ mod char_sync_tests {
     #[test]
     fn char_sync_2f_flag_sits_at_lsb_packet_byte_0x27() {
         assert_eq!(CharSync::MH_2F_UNLOCKED_OFFSET, 0x27 - 4);
+    }
+
+    #[test]
+    fn char_sync_reads_the_level_sync_icon_bit() {
+        let mut body = vec![0u8; 0x24];
+        body[0] = CharSync::SUB_TYPE;
+        assert_eq!(CharSync::decode(&body).unwrap().level_sync, Some(false));
+        body[0x0C] = 0x06;
+        assert_eq!(CharSync::decode(&body).unwrap().level_sync, Some(true));
+        assert_eq!(CharSync::decode(&body[..8]).unwrap().level_sync, None);
     }
 
     #[test]

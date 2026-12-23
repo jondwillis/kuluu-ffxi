@@ -303,6 +303,7 @@ pub struct DynamicMenu {
     pub(crate) party_auto_party: bool,
     /// The server's request-acceptance bit; the Request row reads it.
     pub(crate) party_request: bool,
+    pub(crate) party_level_synced: bool,
 }
 
 impl DynamicMenu {
@@ -676,6 +677,7 @@ pub fn entry_label(kind: MenuKind, idx: usize, dynamic: &DynamicMenu) -> &str {
                 dynamic.party_seek,
                 dynamic.party_auto_party,
                 dynamic.party_request,
+                dynamic.party_level_synced,
             )
         });
     }
@@ -780,6 +782,7 @@ pub fn entries_for(
                     dynamic.party_seek,
                     dynamic.party_auto_party,
                     dynamic.party_request,
+                    dynamic.party_level_synced,
                 )
             })
             .collect();
@@ -3686,6 +3689,7 @@ mod tests {
             sub_job_lv: 0,
             is_party_leader: true,
             is_alliance_leader: false,
+            is_level_sync: false,
             in_mog_house: false,
             party_no: 0,
         }
