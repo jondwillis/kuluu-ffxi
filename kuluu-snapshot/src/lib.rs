@@ -278,6 +278,8 @@ pub use self_chat::*;
 // v184: SelfConflict.board - the 0x0E6 mode 2 scoreboard values.
 // v185: InventoryItem.lock_flg - the raw lock flag, for the delivery send list rule;
 // ViewerEvent::PartyInvitationCue.
+// v186: SceneSnapshot.maze_unlocks and maze_tabulae, DialogState.maze_view - the Maze
+//       unlock sets of s2c 0x0AD, the tabula extdata and the event's tabula view.
 // v187: CharFlags.ballista_info and team_word - the team state of 0x0D, 0x037 and 0x067.
 pub const PROTOCOL_VERSION: u32 = 187;
 
@@ -2195,6 +2197,36 @@ pub struct SceneSnapshot {
     /// the last s2c 0x076 listed them. A member it did not list has none.
     #[serde(default)]
     pub party_status_effects: Vec<PartyStatusEffects>,
+    /// The Maze vouchers and runes s2c 0x0AD unlocked; None until it arrives.
+    #[serde(default)]
+    pub maze_unlocks: Option<MazeUnlocks>,
+    /// The extdata of each Maze Tabula held, in container and slot order.
+    #[serde(default)]
+    pub maze_tabulae: Vec<MazeTabulaItem>,
+}
+
+/// The unlock sets of s2c 0x0AD: bit i of `vouchers` is item 28736 + i, bit i
+/// of `runes` is item 28800 + i.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MazeUnlocks {
+    pub vouchers: u64,
+    pub runes: [u64; 8],
+}
+
+/// One held Maze Tabula and its 24 bytes of extdata.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MazeTabulaItem {
+    pub container: u8,
+    pub index: u8,
+    pub item_no: u16,
+    pub exdata: [u8; 24],
+}
+
+/// The tabula an event shows view only (opcode 0x71 sub 0x20).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MazeTabulaView {
+    pub item_no: u16,
+    pub exdata: [u8; 24],
 }
 
 /// One crystal synthesis result as the server sent it (s2c 0x06F). The codes
@@ -3942,6 +3974,9 @@ pub struct DialogState {
     /// row. Zero for frames no event script authored.
     #[serde(default)]
     pub query_serial: u32,
+    /// The tabula the event shows view only, or `None` when no view is open.
+    #[serde(default)]
+    pub maze_view: Option<MazeTabulaView>,
 }
 
 /// A text position in pixels of the reference's 720-line frame.
@@ -5405,6 +5440,8 @@ mod tests {
     fn sample_snapshot() -> SceneSnapshot {
         SceneSnapshot {
             party_status_effects: Vec::new(),
+            maze_unlocks: None,
+            maze_tabulae: Vec::new(),
             stage: Stage::InZone,
             char_name: Some("Sylvie".into()),
             zone_id: Some(230),
@@ -6460,6 +6497,8 @@ mod tests {
             "mentor_rank",
             "can_thumbs_up_mentor",
             "party_status_effects",
+            "maze_unlocks",
+            "maze_tabulae",
             "self_conflict",
         ];
         want.sort();
@@ -6615,7 +6654,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

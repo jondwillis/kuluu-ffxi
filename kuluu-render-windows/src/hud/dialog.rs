@@ -717,6 +717,7 @@ mod tests {
 
     pub(super) fn d() -> DialogState {
         DialogState {
+            maze_view: None,
             event_id: 0xDEAD_BEEF,
             npc_id: 0x1234,
             npc_name: None,

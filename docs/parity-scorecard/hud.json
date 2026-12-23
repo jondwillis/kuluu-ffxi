@@ -11,11 +11,9 @@
   {
    "family": "hud",
    "scenario": "Compass clock line inside the Mog House",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.2",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/q05-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference time only; Kuluu adds the grid label '(I-7)'.",
+   "evidence": "artifacts/implement-b978-w40/recheck37/mh-clock-ref-room-town.png",
    "identity": "november"
   },
   {

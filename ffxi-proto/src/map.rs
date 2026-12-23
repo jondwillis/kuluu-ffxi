@@ -134,6 +134,10 @@ pub mod c2s {
     pub const GUILD_SELL: u16 = 0x0AC;
     pub const GUILD_SELLLIST: u16 = 0x0AD;
 
+    // GP_CLI_COMMAND_DUNGEON_PARAM, vendor/server/src/map/enums/packet_c2s.h: the
+    // edited Maze tabula (crate::maze::commit_body). LSB has no handler.
+    pub const DUNGEON_PARAM: u16 = 0x0D8;
+
     // GP_CLI_COMMAND_FISHING_2, vendor/server/src/map/enums/packet_c2s.h. The current
     // mini-game uses 0x110; 0x066 (GP_CLI_COMMAND_FISHING) is the pre-overhaul system,
     // aliased to the same struct server-side.
@@ -879,6 +883,9 @@ pub mod chat_kind {
 
 pub mod s2c {
     pub const CONQUEST: u16 = 0x05E;
+    // GP_SERV_COMMAND_DUNGEON, vendor/server/src/map/packets/s2c/0x0ad_dungeon.h:
+    // the Maze voucher and rune unlock sets.
+    pub const DUNGEON: u16 = 0x0AD;
     // GP_SERV_COMMAND_COMBINE_ANS, vendor/server/src/map/packets/s2c/0x06f_combine_ans.h:
     // the crafter's own synthesis result.
     pub const COMBINE_ANS: u16 = 0x06F;

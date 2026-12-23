@@ -104,6 +104,7 @@ impl Harness {
                     item_menu_focus: &mut self.item_menu_focus,
                     sort_options: &mut self.sort_options,
                     item_viewport: &mut self.item_viewport,
+                    maze_request: None,
                 },
             )
         {
@@ -1590,5 +1591,70 @@ fn numpad_menu_key_flips_the_root_page_like_the_main_row_key() {
             .root_page_bounds(stack.current().unwrap().cursor);
         assert_eq!(start != 0, expected_other_page);
         assert_eq!(stack.current().unwrap().cursor % 12, 3);
+    }
+}
+
+/// Items > a tabula > Use: the picker level replaces the item submenu and the
+/// request names the slot; without the picker the Use stays an item use.
+#[test]
+fn item_use_on_a_tabula_opens_the_maze_picker() {
+    const TABULA: u16 = 28672;
+    for installed in [true, false] {
+        let mut harness = Harness::new();
+        let snap = &mut harness.scene_state.snapshot;
+        snap.stage = kuluu_snapshot::Stage::InZone;
+        snap.containers = vec![kuluu_snapshot::ContainerView {
+            id: 0,
+            capacity: 30,
+            items: vec![kuluu_snapshot::InventoryItem {
+                container: 0,
+                index: 5,
+                item_no: TABULA,
+                quantity: 1,
+                locked: false,
+                lock_flg: 0,
+                unselectable: false,
+                charges_remaining: None,
+                next_use_vana_ts: None,
+                use_delay_end_vana_ts: None,
+                ready: None,
+                bazaar_price: 0,
+            }],
+        }];
+        harness.dynamic.rows = kuluu_render::hud::menu::item_action_rows(snap, 0, 5, TABULA);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Items);
+        stack.push(MenuKind::ItemAction {
+            container: 0,
+            index: 5,
+            item_no: TABULA,
+        });
+        let mut request = super::super::maze_monger::MazePickerRequest::default();
+        super::super::inventory_menu::inventory_key(
+            &Key::Enter,
+            &mut stack,
+            &mut super::super::inventory_menu::InventoryTargets {
+                bindings: &harness.bindings,
+                dynamic: &harness.dynamic,
+                dlss_supported: false,
+                target_id: None,
+                cmd_tx: &harness.cmd_tx,
+                item_boundary: None,
+                scene_state: &mut harness.scene_state,
+                item_bag: &mut harness.item_bag,
+                item_menu_focus: &mut harness.item_menu_focus,
+                sort_options: &mut harness.sort_options,
+                item_viewport: &mut harness.item_viewport,
+                maze_request: installed.then_some(&mut request),
+            },
+        );
+        let opened = stack
+            .current()
+            .is_some_and(|l| l.kind == MenuKind::MazeTabula);
+        assert_eq!(opened, installed);
+        assert_eq!(
+            request.0.map(|t| (t.index, t.item_no)),
+            installed.then_some((5, TABULA))
+        );
     }
 }
