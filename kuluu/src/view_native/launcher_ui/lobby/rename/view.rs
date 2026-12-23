@@ -1,12 +1,15 @@
-//! Rename view: a centred box over the roster holding the notice, the name
-//! field, the progress line or the refusal.
+//! Rename view: the creation name stage over the roster for the name entry,
+//! and a centred box for the notice, the progress line or the refusal.
 
 use bevy::picking::events::PointerClick;
 use bevy::prelude::*;
 use bevy::ui_widgets::ValueChange;
 use kuluu_render::hud::style::{space, theme};
 
-use super::super::creation::{filtered_entry, spawn_field_display};
+use super::super::creation::{
+    filtered_entry, name_help, panel, spawn_field_display, spawn_random_name_callout,
+};
+use super::super::help_bar::{self, LobbyHelpText};
 use super::super::text::{entry, label, lobby_entry};
 use super::model::{RenameState, Stage};
 use crate::view_native::launcher_ui::char_create::name_entry;
@@ -48,6 +51,10 @@ pub(super) fn sync_rename_view(
     let (Some(rename), Some(stage)) = (&state.0, want) else {
         return;
     };
+    if stage == Shown::Entry {
+        spawn_entry_screen(&mut commands, stage, dat.as_deref());
+        return;
+    }
     commands
         .spawn((
             RenameRoot(stage),
@@ -82,7 +89,7 @@ pub(super) fn sync_rename_view(
                         panel.spawn(label(lobby_entry(dat.as_deref(), entry::RENAME_PROMPT)));
                         spawn_ok(panel);
                     }
-                    Stage::Entry => spawn_name_field(panel),
+                    Stage::Entry => {}
                     Stage::Checking(_) => {
                         panel.spawn(label(lobby_entry(dat.as_deref(), entry::CHECKING_NAME)));
                     }
@@ -94,22 +101,73 @@ pub(super) fn sync_rename_view(
         });
 }
 
-fn spawn_name_field(panel: &mut ChildSpawnerCommands) {
-    panel.spawn(label("Name"));
-    panel
-        .spawn(text_field(TextFieldProps::default()))
-        .insert(DefaultFocusTarget)
-        .with_children(spawn_field_display)
-        .observe(
-            |ev: On<ValueChange<String>>,
-             mut state: ResMut<RenameState>,
-             mut fields: Query<&mut TextField>| {
-                let filtered = filtered_entry(&ev, name_entry(&ev.value), &mut fields);
-                if let Some(rename) = state.0.as_mut() {
-                    rename.name = filtered;
-                }
-            },
-        );
+/// The name window at the top left, its hint, and the name help along the
+/// bottom, as the creation name stage lays them out.
+fn spawn_entry_screen(commands: &mut Commands, stage: Shown, dat: Option<&DatRootRes>) {
+    commands
+        .spawn((
+            RenameRoot(stage),
+            super::super::screen_root(),
+            GlobalZIndex(10),
+            Pickable::IGNORE,
+        ))
+        .with_children(|screen| {
+            screen
+                .spawn((
+                    Node {
+                        flex_grow: 1.0,
+                        flex_direction: FlexDirection::Column,
+                        align_items: AlignItems::FlexStart,
+                        row_gap: space::MARGIN.val(),
+                        padding: UiRect::all(space::MARGIN.val()),
+                        ..default()
+                    },
+                    Pickable::IGNORE,
+                ))
+                .with_children(|left| {
+                    spawn_name_field(left);
+                    spawn_random_name_callout(left);
+                });
+            help_bar::spawn_scrolling(screen, &name_help(dat));
+        });
+}
+
+/// Hides the roster's help bar while the name help takes its place.
+pub(super) fn sync_roster_help(
+    state: Res<RenameState>,
+    texts: Query<&ChildOf, With<LobbyHelpText>>,
+    mut bands: Query<&mut Visibility>,
+) {
+    let entry = matches!(state.0.as_ref().map(|r| &r.stage), Some(Stage::Entry));
+    let want = if entry {
+        Visibility::Hidden
+    } else {
+        Visibility::Inherited
+    };
+    for text in &texts {
+        if let Ok(mut band) = bands.get_mut(text.parent()) {
+            band.set_if_neq(want);
+        }
+    }
+}
+
+fn spawn_name_field(parent: &mut ChildSpawnerCommands) {
+    parent.spawn(panel()).with_children(|list| {
+        list.spawn(label("Name"));
+        list.spawn(text_field(TextFieldProps::default()))
+            .insert(DefaultFocusTarget)
+            .with_children(spawn_field_display)
+            .observe(
+                |ev: On<ValueChange<String>>,
+                 mut state: ResMut<RenameState>,
+                 mut fields: Query<&mut TextField>| {
+                    let filtered = filtered_entry(&ev, name_entry(&ev.value), &mut fields);
+                    if let Some(rename) = state.0.as_mut() {
+                        rename.name = filtered;
+                    }
+                },
+            );
+    });
 }
 
 /// OK answers a click as Enter does.

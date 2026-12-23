@@ -63,6 +63,13 @@ const DEFAULT_HOOK_TICKS_MIN: u16 = 900;
 const DEFAULT_HOOK_TICKS_SPAN: u16 = 601;
 const TICKS_PER_SECOND: u16 = 60;
 
+/// Input lockout at the start of the bite wait: 180 ticks
+/// (`docs/fishing-gap-research-20261202.md` rules 7 to 10).
+const WAIT_INPUT_LOCKOUT_SECS: f32 = 3.0;
+
+/// EndMiniGame `para` for a reel-in or cancel during the bite wait.
+const EARLY_REEL_PARA: i32 = 201;
+
 /// Warn once while the remaining budget is positive and below this threshold.
 const TIMEOUT_WARN_SECS: f32 = 7.0;
 
@@ -244,6 +251,11 @@ enum State {
     /// Cast confirmed; counting the hook delay down before requesting a hook check.
     Waiting {
         remaining: f32,
+        /// What is left of the input lockout.
+        lockout: f32,
+        /// Enter, Esc or a direction key was pressed. It ends the cast once the lockout
+        /// is over, and the hook wait stops counting down.
+        early_reel: bool,
     },
     /// Sent mode 2 (CheckHook); awaiting 0x115 (bite) or a STOP animation (nothing).
     CheckingHook,
@@ -349,7 +361,11 @@ impl FishingMachine {
         } else {
             f32::from(hook_delay)
         };
-        self.state = State::Waiting { remaining };
+        self.state = State::Waiting {
+            remaining,
+            lockout: WAIT_INPUT_LOCKOUT_SECS,
+            early_reel: false,
+        };
     }
 
     /// Record the status of every self 0x037, so [`Self::on_cast`] can tell a change from
@@ -443,6 +459,19 @@ impl FishingMachine {
     /// Accept player/agent input. Directional scoring runs on the next elapsed-time tick.
     /// Confirmation waits for a pending response so it reports stamina after scoring and recovery.
     pub fn input(&mut self, input: FishingInput) -> Vec<FishingOut> {
+        if let State::Waiting {
+            lockout,
+            early_reel,
+            ..
+        } = &mut self.state
+        {
+            *early_reel = true;
+            return if *lockout <= 0.0 {
+                self.end_early()
+            } else {
+                Vec::new()
+            };
+        }
         // Snapshot the bits we need so the borrow on `self.state` ends before we mutate it.
         let (sub, next_arrow_left) = match &self.state {
             State::Fighting(f) => (f.sub, f.next_arrow_left),
@@ -501,6 +530,15 @@ impl FishingMachine {
         }
     }
 
+    fn end_early(&mut self) -> Vec<FishingOut> {
+        self.state = State::Ending;
+        vec![FishingOut::Request {
+            mode: FishingMode::EndMiniGame,
+            para: EARLY_REEL_PARA,
+            para2: 0,
+        }]
+    }
+
     fn has_stamina(&self) -> bool {
         matches!(&self.state, State::Fighting(f) if f.fish_hp > 0)
     }
@@ -549,7 +587,19 @@ impl FishingMachine {
                 }
                 Vec::new()
             }
-            State::Waiting { remaining } => {
+            State::Waiting {
+                remaining,
+                lockout,
+                early_reel,
+            } => {
+                *lockout -= dt;
+                if *early_reel {
+                    return if *lockout <= 0.0 {
+                        self.end_early()
+                    } else {
+                        Vec::new()
+                    };
+                }
                 *remaining -= dt;
                 if *remaining <= 0.0 {
                     self.state = State::CheckingHook;
@@ -732,13 +782,56 @@ mod tests {
     /// Confirm a cast whose hook wait has already elapsed.
     fn confirm_now(machine: &mut FishingMachine) {
         machine.on_cast(1);
-        machine.state = State::Waiting { remaining: 0.0 };
+        machine.state = State::Waiting {
+            remaining: 0.0,
+            lockout: 0.0,
+            early_reel: false,
+        };
+    }
+
+    const EARLY_REEL: FishingOut = FishingOut::Request {
+        mode: FishingMode::EndMiniGame,
+        para: EARLY_REEL_PARA,
+        para2: 0,
+    };
+
+    /// docs/fishing-paired-observations-20261202.json case W.
+    #[test]
+    fn enter_or_esc_in_the_wait_lockout_ends_the_cast_when_the_lockout_ends() {
+        for input in [
+            FishingInput::Confirm,
+            FishingInput::Cancel,
+            FishingInput::Left,
+        ] {
+            let mut m = FishingMachine::with_seed(false, 1);
+            m.start();
+            m.on_cast(10);
+            assert!(m.tick(1.0).is_empty());
+            assert!(m.input(input).is_empty());
+            assert!(m.tick(1.75).is_empty());
+            assert_eq!(m.tick(0.25), vec![EARLY_REEL]);
+            assert!(m.tick(20.0).is_empty(), "no hook check follows");
+        }
+    }
+
+    #[test]
+    fn enter_or_esc_after_the_wait_lockout_ends_the_cast_at_once() {
+        for input in [FishingInput::Confirm, FishingInput::Cancel] {
+            let mut m = FishingMachine::with_seed(false, 1);
+            m.start();
+            m.on_cast(10);
+            assert!(m.tick(5.0).is_empty());
+            assert_eq!(m.input(input), vec![EARLY_REEL]);
+            assert!(m.tick(20.0).is_empty(), "no hook check follows");
+            m.on_phase(Some(6));
+            assert!(matches!(m.state, State::Finishing { result: 6, .. }));
+        }
     }
 
     #[test]
     fn hook_wait_arms_on_a_status_change_and_ignores_a_repeat() {
         let waiting = |m: &FishingMachine| match m.state {
-            State::Waiting { remaining } => remaining,
+            State::Waiting { remaining, .. } => remaining,
             other => panic!("not waiting: {other:?}"),
         };
         let packet = |m: &mut FishingMachine, delay| {
@@ -760,7 +853,7 @@ mod tests {
         for seed in 0..64 {
             let mut m = FishingMachine::with_seed(false, seed);
             m.on_cast(0);
-            let State::Waiting { remaining } = m.state else {
+            let State::Waiting { remaining, .. } = m.state else {
                 panic!("not waiting");
             };
             assert!((15.0..=25.0).contains(&remaining), "{remaining}");
