@@ -111,6 +111,23 @@ fn bid_results_print_the_log_name_in_the_item_colour() {
 }
 
 #[test]
+fn a_bid_result_after_the_screen_closes_keeps_the_log_name() {
+    let mut state = flour_and_hide_facts();
+    state.open();
+    state.close();
+    assert!(!state.active);
+    assert_eq!(item_wording(&state, 856, false, false), "rabbit hide");
+}
+
+#[test]
+fn the_scrolls_and_others_lists_take_the_reference_titles() {
+    let titles: Vec<&str> = AH_CATEGORY_ROOT.iter().map(|n| n.title()).collect();
+    assert_eq!(titles[2], "Magic Scrolls");
+    assert_eq!(titles[8], "Misc.");
+    assert_eq!(titles[0], "Weapons");
+}
+
+#[test]
 fn a_placed_listing_echoes_four_lines_without_the_fee() {
     let lines = echoed(&[kuluu_snapshot::ViewerEvent::AuctionSellResult { ok: true }]);
     let texts: Vec<&str> = lines.iter().map(|line| line.text.as_str()).collect();

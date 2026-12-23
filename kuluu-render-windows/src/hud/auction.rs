@@ -59,6 +59,16 @@ pub enum AhNode {
 }
 
 impl AhNode {
+    /// The mode label of a category list. The reference titles two lists with other words than
+    /// their rows.
+    pub fn title(&self) -> &'static str {
+        match self {
+            AhNode::Menu { children, .. } if *children == SCROLLS => "Magic Scrolls",
+            AhNode::Menu { children, .. } if *children == OTHERS => "Misc.",
+            _ => self.label(),
+        }
+    }
+
     pub fn label(&self) -> &'static str {
         match self {
             AhNode::Leaf(l) => l.label,
@@ -837,14 +847,22 @@ impl Default for AuctionScreenState {
 
 impl AuctionScreenState {
     pub fn open(&mut self) {
-        *self = AuctionScreenState {
-            active: true,
-            ..Default::default()
-        };
+        self.reset();
+        self.active = true;
     }
 
     pub fn close(&mut self) {
-        *self = AuctionScreenState::default();
+        self.reset();
+    }
+
+    /// Drops the screen. The item facts are DAT text, and a bid result that arrives after the
+    /// screen closes still names its item from them.
+    fn reset(&mut self) {
+        let item_facts = std::mem::take(&mut self.item_facts);
+        *self = AuctionScreenState {
+            item_facts,
+            ..Default::default()
+        };
     }
 
     /// The leaf currently browsed in the catalog.
@@ -1290,7 +1308,7 @@ pub fn mode_label(state: &AuctionScreenState) -> &'static str {
             } else {
                 menu_children(&path[..path.len() - 1])
                     .and_then(|parent| path.last().and_then(|&i| parent.get(i)))
-                    .map(|n| n.label())
+                    .map(AhNode::title)
                     .unwrap_or("Auction")
             }
         }
