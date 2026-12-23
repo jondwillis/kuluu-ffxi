@@ -109,6 +109,10 @@ pub enum Action {
     ChordAttack,
     /// Ctrl or Alt with C: the Check command.
     ChordCheck,
+    /// Ctrl or Alt with the Ranged Attack row's key: `/range <t>`.
+    ChordRangedAttack,
+    /// Ctrl or Alt with the Call For Help row's key: `/help`.
+    ChordCallForHelp,
 
     ConfirmAction,
 
@@ -278,6 +282,21 @@ impl Bindings {
     /// Moves each bind of `action` that `moves` selects from the key `from`
     /// to `to`, or drops it when `to` is `None`. The action's other binds
     /// stay, and the first one left becomes the primary.
+    /// Adds Ctrl+`key` and Alt+`key` to the action's binds.
+    pub(crate) fn add_chords(&mut self, action: Action, key: KeyCode) {
+        for mods in [Modifiers::CTRL, Modifiers::ALT] {
+            let bind = KeyBind::with(key, mods);
+            match self.map.entry(action) {
+                std::collections::btree_map::Entry::Vacant(slot) => {
+                    slot.insert(bind);
+                }
+                std::collections::btree_map::Entry::Occupied(_) => {
+                    self.alternates.entry(action).or_default().push(bind);
+                }
+            }
+        }
+    }
+
     pub(crate) fn move_binds(
         &mut self,
         action: Action,
@@ -850,7 +869,7 @@ mod tests {
 
     #[test]
     fn matches_keycode_resolves_symbol_binds_logical_never_matches() {
-        let b = Bindings::default();
+        let b = Preset::Compact1.bindings();
 
         assert!(b.matches_keycode(Action::CameraZoomIn, KeyCode::Period));
         assert!(b.matches_keycode(Action::CameraZoomOut, KeyCode::Comma));
