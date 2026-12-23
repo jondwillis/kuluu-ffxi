@@ -1,0 +1,15 @@
+{
+  "schema": "observation",
+  "date": "2026-12-22",
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, 1280x720, baseline profile",
+  "kuluu": "debug build of branch implement-b978-w36 with the expiry-child list and 0x46 darken blend changes",
+  "environment": "Local lock copy (synthetic provider, not LSB-produced behaviour), West Ronfaure (100), held synmob model 268. The screen was locked: reference frames came from the control-port capture at about 10 fps, Kuluu frames from per-request screenshots at about 4 fps. Timing is not compared below 0.3 s.",
+  "rows": {
+    "komanezumi": "Item 6268, effect file 56603. Peak live elements per generator agree; mean scale, colour and alpha agree.",
+    "poison": "Spell 220, effect file 3020. Generator lists and counts agree; fir0 draws black smoke in both clients.",
+    "sleepga_ii": "Spell 274. eis3 cast aura and slp2 generator counts agree.",
+    "aera": "Spell 832, effect animation 895.",
+    "dusk": "Stoneskin and Blink at Vana 16:05 to 17:00.",
+    "breakga": "Spell 365 cast by the synmob with NO_SPELL_COST. brak generator counts and timing agree. Kuluu shows an opaque white disk in 2 of 4 runs as st00 and st01 start; the reference shows none in 3 runs at 10 fps."
+  }
+}
