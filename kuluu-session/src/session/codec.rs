@@ -898,6 +898,28 @@ pub fn build_subpacket_layout_remove(sync: u16, item: u16, slot: u8, container: 
     buf
 }
 
+/// c2s 0x03B: dresses or undresses the mannequin in `container` `slot`. A
+/// mannequin is dressed only with items in Storage
+/// (vendor/server/src/map/packets/c2s/0x03b_subcontainer.cpp).
+pub fn build_subpacket_mannequin_dress(
+    sync: u16,
+    dress: crate::furnishing::MannequinDress,
+) -> Vec<u8> {
+    let mut buf = vec![0u8; 32];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::SUBCONTAINER,
+        8,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&(dress.kind as u32).to_le_bytes());
+    buf[8..12].copy_from_slice(&u32::from(dress.container).to_le_bytes());
+    buf[12] = dress.slot;
+    buf[13] = dress.equip_slot;
+    buf[16..20].copy_from_slice(&u32::from(ffxi_proto::map::container::LOC_STORAGE).to_le_bytes());
+    buf[20] = dress.storage_slot;
+    buf
+}
+
 /// c2s 0x0FC, 0x0FD, 0x0FE or 0x0FF for a Gardening request, laid out as the
 /// reference sent them
 /// (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
@@ -2200,6 +2222,33 @@ pub(crate) fn build_subpacket_pos(
 
 #[cfg(test)]
 mod tests {
+
+    /// c2s 0x03B as the server reads it: kind, the mannequin's container, slot
+    /// and equipment slot, then Storage and the item's slot
+    /// (vendor/server/src/map/packets/c2s/0x03b_subcontainer.h).
+    #[test]
+    fn a_mannequin_dress_packet_names_the_doll_and_the_storage_item() {
+        let packet = build_subpacket_mannequin_dress(
+            1,
+            crate::furnishing::MannequinDress {
+                kind: crate::furnishing::DressKind::Equip,
+                container: 1,
+                slot: 11,
+                equip_slot: 4,
+                storage_slot: 8,
+            },
+        );
+        assert_eq!(packet.len(), 32);
+        assert_eq!(
+            packet[..4],
+            build_subpacket_header(ffxi_proto::map::c2s::SUBCONTAINER, 8, 1)
+        );
+        assert_eq!(packet[4..8], 1u32.to_le_bytes());
+        assert_eq!(packet[8..12], 1u32.to_le_bytes());
+        assert_eq!(packet[12..14], [11, 4]);
+        assert_eq!(packet[16..20], 2u32.to_le_bytes());
+        assert_eq!(packet[20], 8);
+    }
 
     /// c2s 0x04B Fish Ranking request: 24 bytes, 6-word fragment header,
     /// command, zero result, selector, argument and four little-endian words.

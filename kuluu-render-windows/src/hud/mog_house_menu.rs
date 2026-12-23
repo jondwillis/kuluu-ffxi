@@ -9,7 +9,8 @@
 //! menu does not. Input stays with the dialog input owner; this module reads
 //! the snapshot frame and the `InputMode::Dialog` cursor and writes the
 //! shared menu lists only. The plugin also adds the Layout furnishing list
-//! ([`crate::hud::mog_layout_list`]). Other submenus keep their generic
+//! ([`crate::hud::mog_layout_list`]) and the mannequin's slot grid
+//! ([`crate::hud::mog_mannequin`]). Other submenus keep their generic
 //! owners.
 
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
@@ -95,10 +96,17 @@ const LAYOUT_PLACE_HELP: &str = "Select furniture to place in your room.";
 /// Help line of the furnishing list. Its title is the safe and its count.
 const LAYOUT_LIST_HELP: &str = "Select an item.";
 
+/// Help line of the Equip row and of the mannequin's slot grid
+/// (docs/mog-house-mannequin-dress-paired-implement-1462-w84-20261223.json).
+const MANNEQUIN_HELP: &str = "Change the equipment on your mannequin.";
+/// Help line of one slot's item list.
+const MANNEQUIN_PICK_HELP: &str = "Select an item.";
+
 /// Rows of a placed furnishing's menu with their help lines
 /// (docs/mog-layout-reference-observations-20261216.json). The help title is
 /// Layout for each row.
-const LAYOUT_ITEM_ROWS: [(&str, &str); 4] = [
+const LAYOUT_ITEM_ROWS: [(&str, &str); 5] = [
+    ("Equip", MANNEQUIN_HELP),
     ("Rearrange", "Move furniture."),
     ("Remove", "Clear away furniture."),
     LAYOUT_ROWS[0],
@@ -190,6 +198,7 @@ impl Plugin for MogHouseMenuPresentationPlugin {
                 (
                     spawn_mog_house_menu,
                     crate::hud::mog_layout_list::spawn_layout_list,
+                    crate::hud::mog_mannequin::spawn_mannequin_window,
                 ),
             )
             .add_systems(
@@ -199,6 +208,7 @@ impl Plugin for MogHouseMenuPresentationPlugin {
                         .before(MenuListSet)
                         .before(crate::hud::menu_help_bar::update_menu_help_bar),
                     crate::hud::mog_layout_list::update_layout_list,
+                    crate::hud::mog_mannequin::update_mannequin_window,
                 )
                     .in_set(MogHouseMenuPresentationSet),
             );
@@ -412,14 +422,25 @@ fn presentation(
             ..Presentation::default()
         },
         MogHouseMenuLevel::Layout => Presentation {
-            lower: Some(plain_rows(labels(), cursor, cursor.is_some())),
+            lower: Some(layout_list(choices, colors, cursor)),
             chooser: None,
             help: layout_help(&LAYOUT_ROWS),
             ..Presentation::default()
         },
         MogHouseMenuLevel::LayoutItem => Presentation {
-            lower: Some(plain_rows(labels(), cursor, cursor.is_some())),
+            lower: Some(layout_list(choices, colors, cursor)),
             help: layout_help(&LAYOUT_ITEM_ROWS),
+            ..Presentation::default()
+        },
+        // The mannequin module draws the grid, the list and the card.
+        MogHouseMenuLevel::MannequinEquip | MogHouseMenuLevel::MannequinUnequipAll => {
+            Presentation {
+                help: Some(("Layout".to_string(), MANNEQUIN_HELP.to_string())),
+                ..Presentation::default()
+            }
+        }
+        MogHouseMenuLevel::MannequinPick => Presentation {
+            help: Some(("Layout".to_string(), MANNEQUIN_PICK_HELP.to_string())),
             ..Presentation::default()
         },
         // The list module draws the furnishing list and its card.
@@ -501,6 +522,19 @@ fn presentation(
             ..Presentation::default()
         },
     }
+}
+
+/// The rows of a Layout menu, with a row the frame marks unavailable dim.
+fn layout_list(
+    choices: &[String],
+    colors: &[Vec<ChoiceColorRun>],
+    cursor: Option<usize>,
+) -> MenuList {
+    let mut list = plain_rows(choices.iter().map(String::as_str), cursor, cursor.is_some());
+    for (row, entry) in list.rows.iter_mut().enumerate() {
+        entry.enabled = !has_run(colors, row, kuluu_snapshot::CHOICE_RUN_UNAVAILABLE);
+    }
+    list
 }
 
 /// Whether `row` of a frame has a run of colour `code`.

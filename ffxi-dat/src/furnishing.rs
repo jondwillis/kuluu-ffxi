@@ -100,8 +100,10 @@ pub fn room_blocks_movement(room_model: u16, floor: u8) -> bool {
 /// (VA 0x101CE460).
 const NARROW_WALL_ROOM_MODEL: u16 = 0x121;
 
-/// The five ground-floor wall slots as (x sign, z), in slot order
-/// (VA 0x10338F3C).
+/// The number of wall slots on the ground floor.
+pub const GROUND_WALL_SLOT_COUNT: u8 = GROUND_WALL_SLOTS.len() as u8;
+
+/// The five ground-floor wall slots as (x sign, z), in slot order.
 const GROUND_WALL_SLOTS: [(f32, f32); 5] = [
     (1.0, 4.55),
     (1.0, -4.8),
@@ -160,6 +162,46 @@ fn wall_slot(room_model: u16, floor: u8, slot: u8) -> Option<[f32; 3]> {
         }
         _ => None,
     }
+}
+
+/// DAT-space position of wall `slot` on the ground floor of the room of
+/// `room_model`.
+pub fn ground_wall_position(room_model: u16, slot: u8) -> Option<[f32; 3]> {
+    wall_slot(room_model, 0, slot)
+}
+
+/// The facing, in quarter turns, the layout editor gives ground-floor wall
+/// `slot`: 1 on the east wall and 3 on the west wall.
+pub fn ground_wall_rotation(slot: u8) -> Option<i8> {
+    GROUND_WALL_SLOTS
+        .get(usize::from(slot))
+        .map(|&(sign, _)| if sign > 0.0 { 1 } else { 3 })
+}
+
+/// The ground-floor wall slot the cursor moves to from `slot`. `east` and
+/// `north` are the arrow pressed, as -1, 0 or 1. Up and Down move along one
+/// wall. Left and Right cross to the nearest slot of the other wall. The
+/// cursor stays where no slot lies that way. The pinned reference showed
+/// these moves from the 1F slots 3, 0 and 4
+/// (docs/mog-house-mannequin-dress-paired-implement-1462-w84-20261223.json).
+pub fn ground_wall_step(slot: u8, east: i8, north: i8) -> u8 {
+    let Some(&(wall, z)) = GROUND_WALL_SLOTS.get(usize::from(slot)) else {
+        return slot;
+    };
+    let others = GROUND_WALL_SLOTS.iter().enumerate();
+    let target = if north != 0 {
+        let toward = f32::from(north.signum());
+        others
+            .filter(|(_, &(x, other))| x == wall && (other - z) * toward > 0.0)
+            .min_by(|a, b| (a.1 .1 - z).abs().total_cmp(&(b.1 .1 - z).abs()))
+    } else if f32::from(east) * wall < 0.0 {
+        others
+            .filter(|(_, &(x, _))| x != wall)
+            .min_by(|a, b| (a.1 .1 - z).abs().total_cmp(&(b.1 .1 - z).abs()))
+    } else {
+        None
+    };
+    target.map_or(slot, |(index, _)| index as u8)
 }
 
 /// The cell at the DAT-space origin for each floor index, as (column, level,
@@ -574,5 +616,20 @@ mod tests {
         let (_, yaw) = clock.placed_pose(0x101, cell(0, 3)).unwrap();
         assert!((yaw - 3.0 * std::f32::consts::FRAC_PI_2).abs() < 1e-6);
         assert!(clock.floor_pose(cell(0, 3)).is_none());
+    }
+
+    #[test]
+    fn the_wall_cursor_moves_as_the_reference_did() {
+        // Slot 3 is mid west wall, 0 the north east, 4 the north west.
+        assert_eq!(ground_wall_step(3, 1, 0), 0);
+        assert_eq!(ground_wall_step(3, -1, 0), 3);
+        assert_eq!(ground_wall_step(0, -1, 0), 4);
+        assert_eq!(ground_wall_step(4, 0, -1), 3);
+        assert_eq!(ground_wall_step(0, 0, 1), 0);
+        assert_eq!(ground_wall_step(3, 0, 1), 4);
+        assert_eq!(ground_wall_step(3, 0, -1), 2);
+        assert_eq!(ground_wall_rotation(0), Some(1));
+        assert_eq!(ground_wall_rotation(3), Some(3));
+        assert_eq!(ground_wall_rotation(5), None);
     }
 }

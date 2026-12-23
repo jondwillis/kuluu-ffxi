@@ -269,6 +269,10 @@ fn exit_confirm_question(dialog: &DialogState) -> String {
 /// (docs/mog-layout-reference-observations-20261216.json).
 pub const LAYOUT_REMOVE_ALL_QUESTION: &str = "Clear away all furniture?";
 
+/// The question a mannequin's Unequip All confirm asks
+/// (docs/mog-house-mannequin-dress-paired-implement-1462-w84-20261223.json).
+pub const UNEQUIP_ALL_QUESTION: &str = "Remove all equipment from the mannequin?";
+
 /// Menu label table entries of the Gardening questions: Sow, Dry, Feed,
 /// Harvest and Empty Pot.
 const GARDENING_SOW_QUESTION: u16 = 48;
@@ -285,6 +289,7 @@ fn yes_no_question(dialog: &DialogState, menu: Option<&MenuTextTable>) -> Option
     }
     let entry = match dialog.mog_house_menu_level()? {
         MogHouseMenuLevel::LayoutRemoveAll => return Some(LAYOUT_REMOVE_ALL_QUESTION.to_string()),
+        MogHouseMenuLevel::MannequinUnequipAll => return Some(UNEQUIP_ALL_QUESTION.to_string()),
         MogHouseMenuLevel::GardeningSowConfirm => GARDENING_SOW_QUESTION,
         MogHouseMenuLevel::GardeningDryConfirm => GARDENING_DRY_QUESTION,
         MogHouseMenuLevel::GardeningFeedConfirm => GARDENING_FEED_QUESTION,

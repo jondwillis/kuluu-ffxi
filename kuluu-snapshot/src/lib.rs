@@ -3605,6 +3605,14 @@ pub enum MogHouseMenuLevel {
     LayoutItem,
     /// The Yes / No question of Remove All, over the view with no menu.
     LayoutRemoveAll,
+    /// The slot grid that the Equip row of a placed mannequin opens.
+    /// [`DialogState::nums`] holds the [`MannequinFrame`].
+    MannequinEquip,
+    /// The items for one slot of the grid. [`DialogState::nums`] holds the
+    /// [`MannequinFrame`].
+    MannequinPick,
+    /// The Yes / No question of Unequip All, over the grid.
+    MannequinUnequipAll,
     /// The Main Job and Support Job chooser the Change Jobs row opens.
     JobType,
     /// The grid of 22 job cells, two columns wide, under the chooser.
@@ -3664,7 +3672,7 @@ pub const CHOICE_RUN_KEY_ITEM: u8 = 244;
 pub const CHOICE_RUN_OBJECTIVE: u8 = 245;
 
 impl MogHouseMenuLevel {
-    pub const ALL: [Self; 23] = [
+    pub const ALL: [Self; 26] = [
         Self::Root,
         Self::GardeningSafe,
         Self::Layout,
@@ -3674,6 +3682,9 @@ impl MogHouseMenuLevel {
         Self::LayoutPlacing,
         Self::LayoutItem,
         Self::LayoutRemoveAll,
+        Self::MannequinEquip,
+        Self::MannequinPick,
+        Self::MannequinUnequipAll,
         Self::JobType,
         Self::JobGrid,
         Self::DeliveryChooser,
@@ -3701,6 +3712,9 @@ impl MogHouseMenuLevel {
             Self::LayoutPlacing => "Mog Layout Placing",
             Self::LayoutItem => "Mog Layout Item",
             Self::LayoutRemoveAll => "Mog Layout Remove All",
+            Self::MannequinEquip => "Mog Mannequin Equip",
+            Self::MannequinPick => "Mog Mannequin Pick",
+            Self::MannequinUnequipAll => "Mog Mannequin Unequip All",
             Self::JobType => "Mog Change Jobs",
             Self::JobGrid => "Mog Job Grid",
             Self::DeliveryChooser => DELIVERY_CHOOSER_PROMPT,
@@ -3758,6 +3772,14 @@ impl MogHouseMenuLevel {
                 | Self::LayoutPlacing
                 | Self::LayoutItem
                 | Self::LayoutRemoveAll
+        )
+    }
+
+    /// The levels that dress a mannequin, which look at it up close.
+    pub fn is_mannequin_view(self) -> bool {
+        matches!(
+            self,
+            Self::MannequinEquip | Self::MannequinPick | Self::MannequinUnequipAll
         )
     }
 
@@ -3832,6 +3854,113 @@ impl LayoutEdit {
             slot,
             item,
             from,
+        })
+    }
+}
+
+/// The cells of the mannequin's slot grid, row by row in four columns: the
+/// cell's label and the mannequin slot it stands for, as c2s 0x03B numbers
+/// them. A mannequin has no other slot, and those cells are dim.
+pub const MANNEQUIN_CELLS: [(&str, Option<u8>); 16] = [
+    ("Main", Some(0)),
+    ("Sub", Some(1)),
+    ("Range", Some(2)),
+    ("Ammo", None),
+    ("Head", Some(3)),
+    ("Neck", None),
+    ("Ear1", None),
+    ("Ear2", None),
+    ("Body", Some(4)),
+    ("Hands", Some(5)),
+    ("Ring1", None),
+    ("Ring2", None),
+    ("Back", None),
+    ("Waist", None),
+    ("Legs", Some(6)),
+    ("Feet", Some(7)),
+];
+
+/// The grid's row after its cells.
+pub const MANNEQUIN_UNEQUIP_ALL: u32 = MANNEQUIN_CELLS.len() as u32;
+
+/// The rows of the mannequin's item list and the items it wears, which the
+/// Equip levels carry in [`DialogState::nums`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MannequinFrame {
+    /// The safe and slot of the placed mannequin.
+    pub container: u8,
+    pub slot: u8,
+    pub item: u16,
+    /// The mannequin slot whose items the list shows, on the list level.
+    pub focus: Option<u8>,
+    /// The item worn in each of the eight mannequin slots.
+    pub worn: [Option<u16>; 8],
+    /// The listed items.
+    pub rows: Vec<MannequinRow>,
+}
+
+/// One row of the mannequin's item list.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MannequinRow {
+    pub item: u16,
+    pub state: MannequinRowState,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MannequinRowState {
+    Free,
+    /// This mannequin wears it.
+    Worn,
+    /// Another mannequin wears it, or this race cannot.
+    Unavailable,
+}
+
+impl MannequinFrame {
+    const NO_FOCUS: i32 = -1;
+
+    pub fn to_nums(&self) -> Vec<i32> {
+        let mut nums = vec![
+            i32::from(self.container),
+            i32::from(self.slot),
+            i32::from(self.item),
+            self.focus.map_or(Self::NO_FOCUS, i32::from),
+        ];
+        nums.extend(self.worn.iter().map(|item| item.map_or(0, i32::from)));
+        for row in &self.rows {
+            nums.push(i32::from(row.item));
+            nums.push(row.state as i32);
+        }
+        nums
+    }
+
+    pub fn from_nums(nums: &[i32]) -> Option<Self> {
+        let [container, slot, item, focus, m0, m1, m2, m3, m4, m5, m6, m7, rows @ ..] = nums else {
+            return None;
+        };
+        let item_of = |n: i32| u16::try_from(n).ok();
+        let worn = [m0, m1, m2, m3, m4, m5, m6, m7].map(|&n| item_of(n).filter(|&id| id != 0));
+        let (pairs, _) = rows.as_chunks::<2>();
+        let rows = pairs
+            .iter()
+            .map(|&[item, state]| {
+                Some(MannequinRow {
+                    item: item_of(item)?,
+                    state: match state {
+                        0 => MannequinRowState::Free,
+                        1 => MannequinRowState::Worn,
+                        2 => MannequinRowState::Unavailable,
+                        _ => return None,
+                    },
+                })
+            })
+            .collect::<Option<Vec<_>>>()?;
+        Some(Self {
+            container: u8::try_from(*container).ok()?,
+            slot: u8::try_from(*slot).ok()?,
+            item: item_of(*item)?,
+            focus: u8::try_from(*focus).ok(),
+            worn,
+            rows,
         })
     }
 }
@@ -3923,6 +4052,20 @@ impl DialogState {
             .flatten()
     }
 
+    /// The mannequin this frame dresses, when it is one of the Equip levels.
+    pub fn mannequin_frame(&self) -> Option<MannequinFrame> {
+        self.mog_house_menu_level()
+            .filter(|level| level.is_mannequin_view())
+            .and_then(|_| MannequinFrame::from_nums(&self.nums))
+    }
+
+    /// The placed furnishing that the menu of a placed furnishing belongs to.
+    pub fn layout_item(&self) -> Option<LayoutEdit> {
+        (self.mog_house_menu_level() == Some(MogHouseMenuLevel::LayoutItem))
+            .then(|| LayoutEdit::from_nums(&self.nums))
+            .flatten()
+    }
+
     /// The safe whose furnishings this frame lists, when it is the Layout list.
     pub fn layout_list_container(&self) -> Option<u8> {
         (self.mog_house_menu_level() == Some(MogHouseMenuLevel::LayoutList))
@@ -3938,6 +4081,7 @@ impl DialogState {
                 self.mog_house_menu_level(),
                 Some(
                     MogHouseMenuLevel::LayoutRemoveAll
+                        | MogHouseMenuLevel::MannequinUnequipAll
                         | MogHouseMenuLevel::GardeningSowConfirm
                         | MogHouseMenuLevel::GardeningEmptyConfirm
                         | MogHouseMenuLevel::GardeningFeedConfirm
