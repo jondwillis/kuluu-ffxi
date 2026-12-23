@@ -51,44 +51,8 @@ impl SessionState {
                 });
                 true
             }
-            AgentEvent::ConquestUpdated { data } => {
-                self.conquest_receipt = self.conquest_receipt.wrapping_add(1);
-                let receipt = self.conquest_receipt;
-                self.conquest_world = Some(kuluu_snapshot::ConquestWorld {
-                    ranks: data.ranks,
-                    controls: data.controls,
-                    influence: data.influence,
-                    tally_days: data.tally_days,
-                    receipt,
-                    besieged: data.besieged,
-                });
-                self.conquest_points = Some(kuluu_snapshot::ConquestPoints {
-                    value: data.points,
-                    receipt,
-                });
-                true
-            }
-            AgentEvent::CampaignInfluenceReceived {
-                zone_offset,
-                completes_table,
-                allied_notes,
-                controlled,
-                nations,
-                zones,
-            } => {
-                let mut next = self.campaign.clone().unwrap_or_default();
-                next.allied_notes = *allied_notes;
-                next.controlled = *controlled;
-                next.nations = *nations;
-                let start = usize::from(*zone_offset).min(next.zones.len());
-                for (cell, zone) in next.zones[start..].iter_mut().zip(zones) {
-                    *cell = Some(*zone);
-                }
-                next.refresh = next.refresh.wrapping_add(u64::from(*completes_table));
-                let changed = self.campaign.as_ref() != Some(&next);
-                self.campaign = Some(next);
-                changed
-            }
+            AgentEvent::ConquestUpdated { data } => self.apply_conquest(data),
+            AgentEvent::CampaignInfluenceReceived { .. } => self.apply_campaign_part(event),
             AgentEvent::UnityEvaluationReceived { evaluation } => {
                 let info = &mut self.unity_info;
                 let next = (
@@ -728,6 +692,58 @@ impl SessionState {
             }
             _ => unreachable!("apply_base_event routes no other event here"),
         }
+    }
+
+    fn apply_conquest(&mut self, data: &kuluu_snapshot::ConquestData) -> bool {
+        self.conquest_receipt = self.conquest_receipt.wrapping_add(1);
+        let receipt = self.conquest_receipt;
+        self.conquest_world = Some(kuluu_snapshot::ConquestWorld {
+            ranks: data.ranks,
+            controls: data.controls,
+            influence: data.influence,
+            tally_days: data.tally_days,
+            receipt,
+            besieged: data.besieged,
+        });
+        self.conquest_points = Some(kuluu_snapshot::ConquestPoints {
+            value: data.points,
+            receipt,
+        });
+        true
+    }
+
+    /// Drops the Region Info data, and says whether there was any.
+    pub(super) fn clear_region_data(&mut self) -> bool {
+        self.conquest_world.take().is_some()
+            | self.conquest_points.take().is_some()
+            | self.campaign.take().is_some()
+    }
+
+    /// Writes one part of the Campaign block over the stored one.
+    fn apply_campaign_part(&mut self, event: &AgentEvent) -> bool {
+        let AgentEvent::CampaignInfluenceReceived {
+            zone_offset,
+            completes_table,
+            allied_notes,
+            controlled,
+            nations,
+            zones,
+        } = event
+        else {
+            return false;
+        };
+        let mut next = self.campaign.clone().unwrap_or_default();
+        next.allied_notes = *allied_notes;
+        next.controlled = *controlled;
+        next.nations = *nations;
+        let start = usize::from(*zone_offset).min(next.zones.len());
+        for (cell, zone) in next.zones[start..].iter_mut().zip(zones) {
+            *cell = Some(*zone);
+        }
+        next.refresh = next.refresh.wrapping_add(u64::from(*completes_table));
+        let changed = self.campaign.as_ref() != Some(&next);
+        self.campaign = Some(next);
+        changed
     }
 
     /// Bazaar listings and /check results.
