@@ -12,8 +12,8 @@
    "family": "housing",
    "scenario": "Mog House 1F to 2F arrival after rotating the camera to profile",
    "status": "different",
-   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/c07-up-settled.png; artifacts/survey-c8a2/wy/kuluu/h02-2f-settled.png; docs/survey-aabd-w2-paired-observations-20261201.json | survey-4ce9-w53 2026-12-03 (c59164ca, docs/mog-house-camera-paired-observations-20261203-w53.json): 1F to 2F reset to behind in both clients this run; the c8a2 Kuluu profile retention did not reproduce. Kept different pending a re-check on .24.13.1.",
-   "reason": "Reference settles behind the actor; Kuluu keeps the profile view (chase_yaw -8.154 to -1.571, same angle). Survey-aabd-w2 did not reproduce Kuluu profile retention on 1F to 2F; saw rear view and a silently dropped zone change chat line. Static 2026-12-01 (survey-e1c4-xq): the reference resets the camera behind the actor's facing on every zone-in (0x10084210 called unconditionally from the player spawn). Kuluu's reset_interaction_flags_on_zone_change (kuluu/src/view_native/input.rs) reads the heading before the zone-in heading lands (yaw_for_heading(0) = -1.571), so the result depends on timing.",
+   "evidence": "artifacts/implement-b978-w40/mog-ref-2f-settled.png; artifacts/implement-b978-w40/mog-kuluu-floor-arrivals.png",
+   "reason": "Reference settles behind the actor. Kuluu 06ff448f3 settled in profile in 2 of 3 arrivals (chase_yaw -1.571 with actor heading 192; behind is -6.283). Commit 3d2f3320f (kuluu-next-f302) is not in this build.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-f6s0.24.13.1"

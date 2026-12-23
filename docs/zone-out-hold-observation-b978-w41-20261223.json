@@ -1,0 +1,18 @@
+{
+  "bead": "kuluu-next-nz4q",
+  "date": "2026-12-23",
+  "identity": {
+    "reference": "pin 4cb22de, game 30261102_0, baseline profile, --timing",
+    "server": "xi-trial; Surveyfivr"
+  },
+  "method": "reference_packet_tap 0x00B packet-in time against control-port screen captures on the same monotonic clock",
+  "observations": {
+    "gm_zone": [
+      "scene drawn and animating from +0.56 to +0.73 s after 0x00B; black from +0.76..+0.95 s",
+      "scene drawn at +0.28..+0.71 s; black from +0.77..+0.93 s"
+    ],
+    "self_warp": "scene at +0.05 s; clear colour only at +0.38 s; black at +0.56 s",
+    "fade": "no fade seen before the black screen"
+  },
+  "kuluu_before_fix": "black at +0.14 s after 0x00B (key-drive screenshots)"
+}
