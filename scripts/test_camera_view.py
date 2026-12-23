@@ -1,5 +1,6 @@
-import json, math, re, socket, sys, tempfile, threading, unittest
+import json, math, re, runpy, socket, sys, tempfile, threading, unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 import camera_view as cv
@@ -8,8 +9,9 @@ import camera_view as cv
 class FakeReference:
     """Control port with a toy camera: arrows turn the yaw, pointer motion moves the pitch."""
 
-    def __init__(self, logfile=None, arrow_sign=1, pitch_gain=cv.PITCH_RAD_PER_PX, nonlinear=0.0):
+    def __init__(self, logfile=None, arrow_sign=1, pitch_gain=cv.PITCH_RAD_PER_PX, nonlinear=0.0, fps=cv.ARROW_RATE_FPS):
         self.pitch_gain, self.nonlinear = pitch_gain, nonlinear
+        self.per_frame = cv.ARROW_RAD_PER_FRAME * cv.ARROW_RATE_FPS / fps
         self.yaw, self.pitch = 0.0, cv.RESET_PITCH
         self.held, self.drag, self.seen, self.logfile = None, False, [], logfile
         self.sign = arrow_sign
@@ -30,11 +32,11 @@ class FakeReference:
         self.seen.append((cmd, a))
         if cmd == "key":
             if self.held and not a.get("down"):
-                self.yaw += self.sign * (1 if self.held == "right" else -1) * cv.ARROW_RAD_PER_FRAME * cv.KEY_LATENCY_FRAMES
+                self.yaw += self.sign * (1 if self.held == "right" else -1) * self.per_frame * cv.KEY_LATENCY_FRAMES
             self.held = (a["key"] if a.get("down") else None)
         elif cmd == "wait":
             if self.held:
-                self.yaw += self.sign * (1 if self.held == "right" else -1) * cv.ARROW_RAD_PER_FRAME * a["frames"]
+                self.yaw += self.sign * (1 if self.held == "right" else -1) * self.per_frame * a["frames"]
         elif cmd == "lua":
             code = a["code"]
             act = re.search(r"local act = '(\w+)'", code).group(1)
@@ -90,6 +92,24 @@ class CameraView(unittest.TestCase):
         self.assertAlmostEqual(fake.yaw, math.pi / 2, delta=0.06)
         self.assertEqual(fake.held, None)
         self.assertFalse(fake.drag)
+
+    def test_open_loop_yaw_at_15_fps(self):
+        fake = FakeReference(fps=15)
+        cv.set_reference(cv.Reference(fake.port), cv.RESET_PITCH, 64, start_rot=0, fps=15)
+        self.assertAlmostEqual(fake.yaw, math.pi / 2, delta=cv.ARROW_RAD_PER_FRAME)
+
+    def test_reference_fps_prefers_the_argument_then_the_launch_record(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cv.client_pacing, "ROOT", Path(d)):
+            self.assertEqual(cv.reference_fps(54300), (cv.LAUNCH_DEFAULT_FPS, "default"))
+            cv.client_pacing.record(54300, "reference", 30)
+            self.assertEqual(cv.reference_fps(54300), (30, "launch record"))
+            self.assertEqual(cv.reference_fps(54300, 60), (60, "--fps"))
+        with self.assertRaises(cv.CameraError):
+            cv.reference_fps(54300, 0)
+
+    def test_default_fps_matches_the_launcher(self):
+        launcher = runpy.run_path(str(Path(__file__).with_name("run-reference.py")))
+        self.assertEqual(cv.LAUNCH_DEFAULT_FPS, 60 // launcher["pacing_default"]({}))
 
     def test_open_loop_repeat_from_reported_pitch_is_idempotent(self):
         fake = FakeReference()
