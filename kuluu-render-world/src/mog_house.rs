@@ -36,8 +36,8 @@ use kuluu_render_gfx::action_assets::{parse_action_bytes, ActionAssets, ActorAut
 use kuluu_render_gfx::dat_mmb::LoadMmbRequest;
 
 /// The Mog House scene features. The reference baseline draws placed
-/// furniture, plays the job-change effect and draws the Layout editor's grid
-/// and preview.
+/// furniture, plays the job-change effect, draws the Layout editor's grid and
+/// preview and looks at the mannequin being dressed.
 pub struct MogHousePlugins;
 
 impl PluginGroup for MogHousePlugins {
@@ -46,6 +46,7 @@ impl PluginGroup for MogHousePlugins {
             .add(PlacedFurnitureViewPlugin)
             .add(kuluu_render_effects::scheduler_runtime::JobChangeEffectPlugin)
             .add(crate::mog_layout::MogLayoutPlugin)
+            .add(crate::mog_mannequin_view::MogMannequinViewPlugin)
     }
 }
 
@@ -227,7 +228,7 @@ pub(crate) fn shown_placements(
 
 /// The transform and model file of `placement` as the room of `room_model`
 /// draws it, with its solid box. `None` when it has no pose or no model.
-fn placed_furnishing(
+pub(crate) fn placed_furnishing(
     table: &FurnishingTable,
     room_model: u16,
     placement: &FurnishingPlacement,
@@ -254,19 +255,6 @@ fn cell(placement: &FurnishingPlacement) -> FurnishingCell {
         row: placement.row,
         rotation: placement.rotation,
     }
-}
-
-/// The DAT-space transform of `placement` and its model file, or `None` when
-/// it has no floor pose or no model.
-pub(crate) fn furniture_transform(
-    table: &FurnishingTable,
-    placement: &FurnishingPlacement,
-) -> Option<(Transform, u32)> {
-    let record = table.record(placement.item)?;
-    let file_id = static_model_file_id(u32::from(placement.item))?;
-    let (position, yaw) = record.floor_pose(cell(placement))?;
-    let transform = crate::transport::native_model_transform(Vec3::from_array(position), yaw);
-    Some((transform, file_id))
 }
 
 /// The transform and model file of the plant in `placement`, or `None` when it
@@ -517,7 +505,7 @@ mod tests {
 
     #[test]
     fn the_bed_pose_uses_its_footprint_and_the_furniture_model_map() {
-        let (transform, file_id) = furniture_transform(&table(), &bed()).unwrap();
+        let (transform, file_id, _) = placed_furnishing(&table(), 0x101, &bed()).unwrap();
         assert_eq!(file_id, 0x80A1);
         let expected = crate::transport::native_model_transform(Vec3::new(-4.8, 0.0, -1.8), 0.0);
         assert!(transform.translation.distance(expected.translation) < 1e-5);
@@ -527,7 +515,6 @@ mod tests {
             rotation: 3,
             ..bed()
         };
-        assert!(furniture_transform(&table(), &clock).is_none(), "wall item");
         let (transform, _, solid) = placed_furnishing(&table(), 0x101, &clock).unwrap();
         let wall = crate::transport::native_model_transform(
             Vec3::new(-6.5, -3.0, 0.0),
@@ -593,7 +580,7 @@ mod tests {
             .snapshot
             .furnishings = vec![pot(2)];
         app.update();
-        let (transform, _) = furniture_transform(&table(), &pot(2)).unwrap();
+        let (transform, ..) = placed_furnishing(&table(), 0x101, &pot(2)).unwrap();
         assert_eq!(
             plants(&mut app),
             [(pot(2), transform.translation + Vec3::Y * 0.3)]

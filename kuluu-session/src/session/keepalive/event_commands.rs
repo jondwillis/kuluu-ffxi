@@ -469,6 +469,13 @@ impl Keepalive<'_> {
                     .event_tx
                     .send(AgentEvent::EventDialog { dialog: frame });
             }
+            crate::local_menu::Advance::Dress { dress, frame } => {
+                let payload = build_subpacket_mannequin_dress(self.sub_seq, dress);
+                self.send_layout_request(&payload).await;
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::EventDialog { dialog: frame });
+            }
             crate::local_menu::Advance::LayoutRemoved { removed, frame } => {
                 for placed in removed {
                     let payload = build_subpacket_layout_remove(

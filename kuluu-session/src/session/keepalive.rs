@@ -1748,6 +1748,9 @@ impl<'a> Keepalive<'a> {
                 self.local_menu
                     .furnishings_mut()
                     .classify(|item| resolver.item_type(item));
+                self.local_menu
+                    .furnishings_mut()
+                    .classify_gear(|item| resolver.gear_fit(item));
                 if l.category == 0 {
                     if l.item_no == 0 || l.quantity == 0 {
                         self.inv_mirror.remove(&l.index);
@@ -1764,6 +1767,9 @@ impl<'a> Keepalive<'a> {
                 self.local_menu
                     .furnishings_mut()
                     .classify(|item| resolver.item_type(item));
+                self.local_menu
+                    .furnishings_mut()
+                    .classify_gear(|item| resolver.gear_fit(item));
                 if a.category == 0 {
                     if a.item_no == 0 || a.quantity == 0 {
                         self.inv_mirror.remove(&a.index);

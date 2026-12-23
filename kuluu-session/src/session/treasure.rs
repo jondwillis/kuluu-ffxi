@@ -361,6 +361,15 @@ impl SysMesResolver {
         Some(self.item_table()?.lookup(item_id)?.item_type)
     }
 
+    /// Where the item can be worn, which lists the mannequin's gear.
+    pub(super) fn gear_fit(&mut self, item_id: u16) -> Option<crate::furnishing::GearFit> {
+        let item = self.item_table()?.lookup(item_id)?;
+        Some(crate::furnishing::GearFit {
+            slot_mask: item.slot_mask,
+            races_mask: item.races_mask,
+        })
+    }
+
     pub(super) fn item_forms(&mut self, item_id: u16) -> Option<ItemForms> {
         let table = self.item_table()?;
         let item = table.lookup(item_id)?;

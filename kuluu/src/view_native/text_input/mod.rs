@@ -2954,6 +2954,21 @@ fn handle_dialog_key(
     };
     if let Some((dx, dy)) = nav_delta {
         cursor.cursor = match &grid {
+            // The mannequin's slot grid wraps from Unequip All to its first
+            // cell
+            // (docs/mog-house-mannequin-dress-paired-implement-1462-w84-20261223.json).
+            Some(_)
+                if dy == 1
+                    && cursor.cursor >= max_index
+                    && scene_state
+                        .snapshot
+                        .dialog
+                        .as_ref()
+                        .and_then(|d| d.mog_house_menu_level())
+                        == Some(kuluu_snapshot::MogHouseMenuLevel::MannequinEquip) =>
+            {
+                0
+            }
             // Delivery-box style panel: the cursor walks the 2x4 icon grid
             // itself (retail behavior), with any pre-grid rows (recipient)
             // above and post-grid rows (Cancel) below.

@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 
 use ffxi_proto::decode::{FlowerpotExtdata, FurnishingExtdata, ItemAttr, ItemList, ItemNum};
+use ffxi_proto::map::container::LOC_STORAGE;
 use kuluu_snapshot::{FurnishingPlacement, GardeningPot};
 use serde::{Deserialize, Serialize};
 
@@ -17,6 +18,60 @@ pub fn is_furnishing_item(item_no: u16) -> bool {
 /// (vendor/server/src/map/items/exdata/mannequin.h).
 const MANNEQUIN_RACE_AT: usize = 18;
 const MANNEQUIN_POSE_AT: usize = 19;
+/// The eight equipment bytes of a mannequin's extdata. Each is the Storage slot
+/// of the item worn, or 0.
+const MANNEQUIN_EQUIP_AT: usize = 10;
+
+/// The slots a mannequin has: main, sub, ranged, head, body, hands, legs and
+/// feet, as c2s 0x03B numbers them.
+pub const MANNEQUIN_SLOTS: usize = 8;
+
+/// The equipment slot bit of each mannequin slot, in an item's DAT slot mask.
+const MANNEQUIN_SLOT_BITS: [u8; MANNEQUIN_SLOTS] = [0, 1, 2, 4, 5, 6, 7, 8];
+
+/// What an item's DAT record says about where it can be worn.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct GearFit {
+    pub slot_mask: u16,
+    /// Bit `n` is set when race `n` can wear the item.
+    pub races_mask: u16,
+}
+
+impl GearFit {
+    /// Whether the item goes in mannequin slot `equip_slot`.
+    pub fn takes_slot(self, equip_slot: usize) -> bool {
+        MANNEQUIN_SLOT_BITS
+            .get(equip_slot)
+            .is_some_and(|&bit| self.slot_mask & (1 << bit) != 0)
+    }
+
+    pub fn takes_any_slot(self) -> bool {
+        (0..MANNEQUIN_SLOTS).any(|slot| self.takes_slot(slot))
+    }
+
+    pub fn takes_race(self, race: u8) -> bool {
+        race < 16 && self.races_mask & (1 << race) != 0
+    }
+}
+
+/// The kind of a c2s 0x03B request.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum DressKind {
+    Equip = 1,
+    Unequip = 2,
+    UnequipAll = 5,
+}
+
+/// A change to what a placed mannequin wears.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MannequinDress {
+    pub kind: DressKind,
+    pub container: u8,
+    pub slot: u8,
+    pub equip_slot: u8,
+    /// The Storage slot of the item, or 0 for Unequip All.
+    pub storage_slot: u8,
+}
 
 /// The placed cell of the item in `attr`, or `None` when it is not placed.
 pub fn placement(attr: &ItemAttr) -> Option<FurnishingPlacement> {
@@ -91,6 +146,17 @@ struct SafeItem {
     quantity: u32,
     placement: Option<FurnishingPlacement>,
     pot: FlowerpotExtdata,
+    /// The Storage slots a mannequin wears. Zero for any other item.
+    worn: [u8; MANNEQUIN_SLOTS],
+}
+
+/// The equipment bytes of `attr` when it is a mannequin.
+fn worn(attr: &ItemAttr) -> [u8; MANNEQUIN_SLOTS] {
+    let mut worn = [0; MANNEQUIN_SLOTS];
+    if ffxi_dat::furnishing::is_mannequin(attr.item_no) {
+        worn.copy_from_slice(&attr.extdata[MANNEQUIN_EQUIP_AT..][..MANNEQUIN_SLOTS]);
+    }
+    worn
 }
 
 /// The items of the Layout safes, kept by the session loop from s2c 0x01F,
@@ -100,11 +166,19 @@ pub struct SafeFurnishings {
     slots: BTreeMap<(u8, u8), SafeItem>,
     /// The Gardening kind of each item seen, or `None` for other items.
     kinds: BTreeMap<u16, Option<GardeningKind>>,
+    /// The item in each Storage slot, which dresses the mannequins.
+    storage: BTreeMap<u8, u16>,
+    /// The fit of each Storage item seen, or `None` for an item not worn.
+    fits: BTreeMap<u16, Option<GearFit>>,
 }
 
 impl SafeFurnishings {
     /// s2c 0x01F: an item in a slot. The same item keeps its placement.
     pub fn apply_list(&mut self, list: &ItemList) {
+        if list.category == LOC_STORAGE {
+            self.set_storage(list.index, list.item_no, list.quantity);
+            return;
+        }
         if !LAYOUT_CONTAINERS.contains(&list.category) {
             return;
         }
@@ -123,6 +197,7 @@ impl SafeFurnishings {
                         quantity: list.quantity,
                         placement: None,
                         pot: FlowerpotExtdata::decode(&[0; 24]),
+                        worn: [0; MANNEQUIN_SLOTS],
                     },
                 );
             }
@@ -132,6 +207,10 @@ impl SafeFurnishings {
     /// s2c 0x020: an item with its extdata, which holds the placement and
     /// the flowerpot state.
     pub fn apply_attr(&mut self, attr: &ItemAttr) {
+        if attr.category == LOC_STORAGE {
+            self.set_storage(attr.index, attr.item_no, attr.quantity);
+            return;
+        }
         if !LAYOUT_CONTAINERS.contains(&attr.category) {
             return;
         }
@@ -146,6 +225,7 @@ impl SafeFurnishings {
                     quantity: attr.quantity,
                     placement: placement(attr),
                     pot: FlowerpotExtdata::decode(&attr.extdata),
+                    worn: worn(attr),
                 },
             );
         }
@@ -153,6 +233,9 @@ impl SafeFurnishings {
 
     /// s2c 0x01E: a quantity change. Zero empties the slot.
     pub fn apply_num(&mut self, num: &ItemNum) {
+        if num.category == LOC_STORAGE && num.quantity == 0 {
+            self.storage.remove(&num.index);
+        }
         if !LAYOUT_CONTAINERS.contains(&num.category) {
             return;
         }
@@ -161,6 +244,80 @@ impl SafeFurnishings {
             self.slots.remove(&key);
         } else if let Some(slot) = self.slots.get_mut(&key) {
             slot.quantity = num.quantity;
+        }
+    }
+
+    fn set_storage(&mut self, slot: u8, item: u16, quantity: u32) {
+        // Slot 0 holds no item: a mannequin byte of 0 means nothing worn.
+        if slot == 0 {
+            return;
+        }
+        if item == 0 || quantity == 0 {
+            self.storage.remove(&slot);
+        } else {
+            self.storage.insert(slot, item);
+        }
+    }
+
+    /// Records the fit of each new Storage item, from `gear_fit`, its DAT
+    /// slot and race masks.
+    pub fn classify_gear(&mut self, mut gear_fit: impl FnMut(u16) -> Option<GearFit>) {
+        for &item in self.storage.values() {
+            self.fits
+                .entry(item)
+                .or_insert_with(|| gear_fit(item).filter(|fit| fit.takes_any_slot()));
+        }
+    }
+
+    pub fn storage_holds_items(&self) -> bool {
+        !self.storage.is_empty()
+    }
+
+    /// The Storage items a mannequin can wear in some slot, as (slot, item,
+    /// fit), in slot order.
+    pub fn gear(&self) -> impl Iterator<Item = (u8, u16, GearFit)> + '_ {
+        self.storage.iter().filter_map(|(&slot, &item)| {
+            let fit = self.fits.get(&item).copied().flatten()?;
+            Some((slot, item, fit))
+        })
+    }
+
+    /// The item in Storage `slot`.
+    pub fn stored(&self, slot: u8) -> Option<u16> {
+        self.storage.get(&slot).copied()
+    }
+
+    /// The Storage slots the mannequin in `container` `slot` wears.
+    pub fn worn_by(&self, container: u8, slot: u8) -> [u8; MANNEQUIN_SLOTS] {
+        self.slots
+            .get(&(container, slot))
+            .map_or([0; MANNEQUIN_SLOTS], |item| item.worn)
+    }
+
+    /// Whether a mannequin other than the one in `container` `slot` wears the
+    /// item in Storage slot `storage_slot`.
+    pub fn worn_elsewhere(&self, container: u8, slot: u8, storage_slot: u8) -> bool {
+        self.slots
+            .iter()
+            .any(|(&key, item)| key != (container, slot) && item.worn.contains(&storage_slot))
+    }
+
+    /// Records `dress` as the client sends it. The s2c 0x020 reply replaces
+    /// it with what the server stored.
+    pub fn apply_dress(&mut self, dress: MannequinDress) {
+        let Some(item) = self.slots.get_mut(&(dress.container, dress.slot)) else {
+            return;
+        };
+        if dress.kind == DressKind::UnequipAll {
+            item.worn = [0; MANNEQUIN_SLOTS];
+            return;
+        }
+        if let Some(worn) = item.worn.get_mut(usize::from(dress.equip_slot)) {
+            *worn = if dress.kind == DressKind::Equip {
+                dress.storage_slot
+            } else {
+                0
+            };
         }
     }
 
