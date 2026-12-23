@@ -210,7 +210,6 @@ pub(super) fn confirm_menu_at_cursor(
             dispatch_dynamic_menu_action(
                 action,
                 target_id,
-                self_pos,
                 &entities,
                 cmd_tx,
                 scene_state,

@@ -399,11 +399,11 @@
   {
    "family": "movement",
    "scenario": "First person: Compact 2 Q and E do not turn the player",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.7.6",
    "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-02 (survey-485f-w48): the reference heading stays still for 1 s Q and E holds in first person; Kuluu turns +119.5/-116.7 deg. Q turns the player in third person in the reference.",
+   "reason": "Fixed by 2343d8129, which ignores Q and E in first person; its Kuluu check agrees with the stored 2026-12-02 reference half (heading still for 1 s holds).",
    "identity": "november"
   },
   {
@@ -819,6 +819,16 @@
    "reason": "Compact 2, 1 s holds: Kuluu Q/E 0 deg, A about 115 deg, D returns. Reference Q/E 0, A +106.8, D -118.8.",
    "bead": "kuluu-next-dwfc.7.6",
    "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json; artifacts/implement-b978-w38/fp/kuluu.txt",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Keyboard Size Full: Numpad 5 toggles first person and bare V does nothing",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference 2026-12-23: Numpad 5 enters and leaves first person and bare V does nothing. Kuluu bound bare V only; the fix awaits a live check.",
+   "bead": "kuluu-next-ee5n",
+   "evidence": "artifacts/implement-b978/keys-full/ref-full-numpad5-v-0.png; artifacts/implement-b978/keys-full/ref-full-numpad5-v-1.png; artifacts/implement-b978/keys-full/ref-full-numpad5-v-2.png",
    "identity": "november"
   }
  ]

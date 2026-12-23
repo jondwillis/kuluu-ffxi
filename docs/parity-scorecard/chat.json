@@ -968,12 +968,12 @@
   },
   {
    "family": "chat",
-   "scenario": "Window 2 idle shrink at the default Resize Time: first row lost about 50 s after the last line, then one row per 30 s on the reference; about 3 s then 4-5 s per row in Kuluu",
+   "scenario": "Window 2 idle shrink on a character that never edited Config: about 5 s per row",
    "status": "matched",
    "bead": "kuluu-next-0v2r.3",
-   "evidence": "docs/log-window-2-untouched-resize-retrial-impl-0v2r3-w1-20261207.json; docs/speaker-panel-retrial-survey-131d-w323-20261207.json case w2_default_idle_shrink",
+   "evidence": "artifacts/implement-b978/window2/ref-fresh-character-default-shrink.png",
    "identity": "november",
-   "reason": "Re-trial 2026-12-07 (impl-0v2r3-w1, kuluu-next-0v2r.3): Window 2 holds 10 rows to +49-52 s then drops a row per 30 s, against stored reference +47-53 s then about 30 s."
+   "reason": "Corrected 2026-12-23 (implement-b978, kuluu-next-p8cd): the earlier slow reference came from a character whose saved Resize Time was the maximum. The never-edited character Trialxr shrinks at the level-2 rate, about 5 s per row, and Kuluu now does the same."
   },
   {
    "family": "chat",
@@ -1048,12 +1048,13 @@
   },
   {
    "family": "chat",
-   "bead": "kuluu-next-0v2r",
+   "bead": "kuluu-next-c9hy",
    "identity": "november",
-   "scenario": "Window 2 untouched default Resize Time: reference interval stays slow (about 50 s then 30 s per row) until the slider is edited; Kuluu follows the level-2 formula",
-   "status": "matched",
+   "scenario": "Window 2 idle shrink follows the saved Resize Time level; a saved maximum gives the slow rate (first row about 50 s, then 30 s per row)",
+   "status": "different",
    "evidence": "docs/log-window-2-untouched-resize-retrial-impl-0v2r3-w1-20261207.json",
-   "reason": "Re-trial 2026-12-07 (impl-0v2r3-w1, kuluu-next-0v2r.3): untouched Window 2 holds 10 rows, first loss at +49-52 s, then 30 s per row; stored reference d1/d2 shows +47-53 s then about 30 s. An explicit Resize Time edit follows the level on both."
+   "reason": "Corrected 2026-12-23 (implement-b978): the reference character Trialar held a saved maximum Resize Time, not an untouched default. The later rows agree (about 30 s each). The stored reference lost its first row at 47-53 s; Kuluu's level formula gives about 31 s. The first drop is not yet paired at an explicit maximum.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "chat",

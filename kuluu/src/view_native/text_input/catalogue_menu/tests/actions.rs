@@ -154,6 +154,7 @@ pub(super) fn canonical_source_loss_stale_pointer_membership_and_provider_omissi
 pub(super) fn existing_sender_receipt_distinguishes_enqueue_and_channel_failure() {
     let mut scene = SceneState::default();
     scene.snapshot.self_char_id = Some(7);
+    scene.snapshot.self_pos.pos.x = -432.0;
     scene.snapshot.entities = vec![super::super::sub_target_pick_tests::ent(
         7,
         kuluu_snapshot::EntityKind::Pc,
@@ -165,7 +166,6 @@ pub(super) fn existing_sender_receipt_distinguishes_enqueue_and_channel_failure(
         dispatch_dynamic_menu_action(
             kuluu_render::hud::menu::DynamicMenuAction::CastSpell { spell_id: 1 },
             Some(7),
-            scene.snapshot.self_pos.pos,
             &entities,
             tx,
             scene,
@@ -178,7 +178,12 @@ pub(super) fn existing_sender_receipt_distinguishes_enqueue_and_channel_failure(
         rx.try_recv().unwrap(),
         AgentCommand::Action {
             target_id: 7,
-            kind: ActionKind::CastMagic { spell_id: 1, .. },
+            kind: ActionKind::CastMagic {
+                spell_id: 1,
+                pos_x: 0.0,
+                pos_y: 0.0,
+                pos_z: 0.0,
+            },
             ..
         }
     ));

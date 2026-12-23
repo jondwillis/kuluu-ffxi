@@ -2269,11 +2269,9 @@ fn handle_sub_target_key(
             state.pending_since = Some(std::time::Instant::now());
             return None;
         }
-        let self_pos = scene_state.snapshot.self_pos.pos;
         let submitted = dispatch_dynamic_menu_action(
             dynamic_action_for(state.action),
             Some(id),
-            self_pos,
             entities,
             cmd_tx,
             scene_state,
@@ -2328,7 +2326,6 @@ enum DynamicActionSubmission {
 fn dispatch_dynamic_menu_action(
     action: kuluu_render::hud::menu::DynamicMenuAction,
     target_id: Option<u32>,
-    self_pos: kuluu_snapshot::Vec3,
     entities: &[kuluu_snapshot::Entity],
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &mut SceneState,
@@ -2394,11 +2391,14 @@ fn dispatch_dynamic_menu_action(
                 AgentCommand::Action {
                     target_id: tid,
                     target_index: tidx,
+                    // The position is an offset from the target; a confirm without a
+                    // ground pointer sends zero
+                    // (docs/groundtargetst-pointer-paired-observations-20261202.json, gts-9).
                     kind: ActionKind::CastMagic {
                         spell_id: spell_id as u32,
-                        pos_x: self_pos.x,
-                        pos_y: self_pos.y,
-                        pos_z: self_pos.z,
+                        pos_x: 0.0,
+                        pos_y: 0.0,
+                        pos_z: 0.0,
                     },
                 },
             )
@@ -3898,15 +3898,7 @@ mod equipment_identity_tests {
             item_no: 4112,
         };
         let send = |scene: &mut SceneState| {
-            dispatch_dynamic_menu_action(
-                action,
-                None,
-                kuluu_snapshot::Vec3::default(),
-                &[],
-                &tx,
-                scene,
-                Some(&boundary),
-            )
+            dispatch_dynamic_menu_action(action, None, &[], &tx, scene, Some(&boundary))
         };
         assert_eq!(send(&mut scene), DynamicActionSubmission::Submitted);
         assert_eq!(send(&mut scene), DynamicActionSubmission::NotSubmitted);
@@ -3922,15 +3914,7 @@ mod equipment_identity_tests {
         ));
         assert!(rx.try_recv().is_err());
         assert_eq!(
-            dispatch_dynamic_menu_action(
-                action,
-                None,
-                kuluu_snapshot::Vec3::default(),
-                &[],
-                &tx,
-                &mut scene,
-                None,
-            ),
+            dispatch_dynamic_menu_action(action, None, &[], &tx, &mut scene, None,),
             DynamicActionSubmission::NotSubmitted,
         );
         assert!(rx.try_recv().is_err());
@@ -3956,7 +3940,6 @@ mod equipment_identity_tests {
                     item_no: 16534,
                 },
                 None,
-                kuluu_snapshot::Vec3::default(),
                 &[],
                 &tx,
                 &mut scene,
@@ -3979,7 +3962,6 @@ mod equipment_identity_tests {
                 item_no: 16534,
             },
             None,
-            kuluu_snapshot::Vec3::default(),
             &[],
             &tx,
             &mut scene,

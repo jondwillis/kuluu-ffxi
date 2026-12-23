@@ -9,7 +9,7 @@ use bevy::ui_widgets::Button;
 use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpanKind, SceneSnapshot, Stage};
 
 use crate::hud::chat_log_settings::{
-    row_hide_secs, ChatLogSettings, LogWindow, LogWindowSettings, PanelView, DEFAULT_RESIZE_LEVEL,
+    row_hide_secs, ChatLogSettings, LogWindowSettings, PanelView, DEFAULT_RESIZE_LEVEL,
     WIDTH_LEVELS,
 };
 use crate::hud::layout::{HudPlace, HudRegion};
@@ -226,15 +226,6 @@ pub struct ChatPanelDecay {
 }
 
 impl ChatPanelDecay {
-    fn window_id(&self) -> Option<LogWindow> {
-        self.seen_view.and_then(|view| view.window)
-    }
-
-    /// Seconds from a restart of the timer to the first hidden line.
-    fn first_secs(&self) -> f32 {
-        self.window.first_drop_secs(self.window_id())
-    }
-
     /// New lines show one more row each, up to `cap`, and restart the timer.
     /// A line of a Hold channel doubles the time to the first removal: the
     /// reference kept a Hold line 10 s against 5 s, and 60 s against 30 s at
@@ -249,14 +240,14 @@ impl ChatPanelDecay {
         }
         self.shown_rows = (self.shown_rows + lines).min(cap);
         let scale = if held { 2.0 } else { 1.0 };
-        self.next_drop_secs = now + self.first_secs() * scale;
+        self.next_drop_secs = now + self.window.secs_per_row() * scale;
     }
 
     /// Interaction shows every row that fits and restarts the timer.
     pub fn hold(&mut self, cap: usize, now: f32) {
         self.shown_rows = cap;
         self.hidden_lines = 0;
-        self.next_drop_secs = now + self.first_secs();
+        self.next_drop_secs = now + self.window.secs_per_row();
     }
 
     /// Takes the panel's current view. A change of the window's settings or
@@ -298,7 +289,7 @@ impl ChatPanelDecay {
 
     /// Keeps the rows that show now and restarts the timer.
     pub fn keep(&mut self, now: f32) {
-        self.next_drop_secs = now + self.first_secs();
+        self.next_drop_secs = now + self.window.secs_per_row();
     }
 
     /// Hides due text lines and advances the drawn height. Growth is
@@ -318,7 +309,7 @@ impl ChatPanelDecay {
                     self.shown_rows -= 1;
                     self.hidden_lines = 0;
                 }
-                self.next_drop_secs += self.window.next_drop_secs(self.window_id());
+                self.next_drop_secs += self.window.secs_per_row();
             }
         } else {
             self.shown_rows = cap;
@@ -652,8 +643,7 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // monster skill's status on the player (102) and on a party member (107)
         // (docs/monster-skill-chat-modes-implement-b978-w21-20261222.json).
         // The player's own resist line, "No effect on <player>." (59), reads
-        // white; another's (69) keeps the pale log yellow
-        // (docs/config-client-local-paired-observations-20261201.json).
+        // white; another's reads cream with its row, below.
         // Event dialogue (152) and narration (190) keep the white of a Say line.
         None | Some(9 | 59 | 101 | 102 | 107 | 111 | 142 | 152 | 157 | 190 | 191) => Color::WHITE,
         Some(10) => Color::srgb_u8(255, 184, 201),
@@ -673,8 +663,10 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // white.
         Some(21 | 29) => Color::WHITE,
         Some(28) => MONSTER_HIT_ON_PLAYER_COLOR,
-        // Another party member's resist line.
-        Some(69) => LOG_TEXT_COLOR,
+        // The "Effects others resist" row, measured on mode 69.
+        Some(63 | 67..=69 | 170 | 189) => OTHERS_RESIST_COLOR,
+        // The "HP/MP others recover" row, measured on mode 34.
+        Some(22..=24 | 27 | 34 | 35 | 42 | 43 | 162 | 165 | 187 | 188) => OTHERS_RECOVER_COLOR,
         // The player's own defeat line: bright glyph samples (255,255,94) to
         // (255,255,105) in the solo melee loop, paler than the battle yellow.
         Some(36) => OWN_DEFEAT_COLOR,
@@ -719,6 +711,10 @@ const DEFEATED_BY_COLOR: Color = Color::srgb_u8(255, 132, 187);
 // log is darkest: modes 25 and 40 both read this, against (254,253,255) for a miss
 // (docs/monster-skill-chat-modes-implement-b978-w21-20261222.json).
 const OTHERS_DAMAGE_COLOR: Color = Color::srgb_u8(255, 241, 253);
+// The same average for a member's drain line and for "No effect on <outsider>."
+// (docs/config-window2-chat-colour-observations-implement-b978-20261223.json).
+const OTHERS_RECOVER_COLOR: Color = Color::srgb_u8(248, 255, 255);
+const OTHERS_RESIST_COLOR: Color = Color::srgb_u8(255, 246, 198);
 const MEMBER_DEFEAT_COLOR: Color = Color::srgb_u8(240, 231, 199);
 const FAINT_GAME_MESSAGE_COLOR: Color = Color::srgb_u8(220, 214, 222);
 
@@ -4910,10 +4906,10 @@ mod tests {
             })
         };
         assert_eq!(resist(59), Color::WHITE);
-        assert_eq!(resist(69), LOG_TEXT_COLOR);
+        assert_eq!(resist(69), OTHERS_RESIST_COLOR);
+        assert_eq!(resist(34), OTHERS_RECOVER_COLOR);
         // A mode with no measured colour takes its row's default levels.
         for (mode, levels) in [
-            (23, [36, 48, 60]),
             (31, [24, 36, 48]),
             (65, [32, 32, 32]),
             (100, [32, 32, 4]),

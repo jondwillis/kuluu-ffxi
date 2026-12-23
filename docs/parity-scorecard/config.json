@@ -369,11 +369,11 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Third-person and first-person Y/X Axis Normal/Inverted fields",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.18",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_mouse.png, cam0.png, cam1.png; nat2/cam1n.png)",
+   "evidence": "artifacts/implement-b978/axis/third-person-keys-ref-kuluu.png; docs/config-page-observations.md",
    "reason_class": "needs-fix",
-   "reason": "The fields are on the page and match and drive the camera axes in tests. The effect is not yet paired in a live trial. (Page fields paired 2026-11-16 against artifacts/vxne2-spec.) The vxne.7 trials did not pair inverted axes; live pairing moved to kuluu-next-vxne.18.",
+   "reason": "Third-person camera keys paired 2026-12-23 (implement-b978) at Normal and Inverted: same direction in both clients. First-person axes are covered by the matched kuluu-next-lg9.5 rows.",
    "identity": "november"
   },
   {
@@ -1087,11 +1087,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Unity chat line text color in the log bar",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.73",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws received /unity lines in 255,255,136 everywhere. The 2026-12-02 reference drew the received line in the log bar near-white (bright median 216,214,213), against the 2026-11-14 reference capture of 255,255,136 in the expanded log. The Kuluu colour cannot match both; kuluu-next-1yjl.73 records the trial that decides the rule (Font Colors entry, bar vs window, own vs received).",
-   "evidence": "artifacts/survey-19ec-un2/ (cap/R_off, R_hold, K_off, K_hold; ref/s4-s7; kuluu/k41c, k42c, k7c); pair tp10 Trialjr(58) ref and Trialjk(59) Kuluu in Unity 1, Bastok Mines, xi-trial, 2026-12-02; ref 4cb22de baseline profile game 30261102_0; Kuluu target/debug/kuluu (18:49 build) minimal-ui 30 FPS"
+   "reason": "Paired 2026-12-23 (implement-b978): own and received Unity lines are pale yellow in both clients, in the expanded and the shrunken log. The near-white line of 2026-12-02 did not repeat and has no known rule.",
+   "evidence": "artifacts/implement-b978/unity/expanded-ref-kuluu.png; artifacts/implement-b978/unity/shrink-ref-kuluu.png"
   },
   {
    "family": "config",
@@ -3172,11 +3172,11 @@
   {
    "family": "config",
    "scenario": "Config > Windows > Window 2: Reactive ON sizes the Window 2 box to Minimum lines and content",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-p8cd",
-   "evidence": "docs/config-gamma-gb-window2-effect-paired-observations-survey-131d-w393-20261208.json (survey-131d-w393; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug sha256 6f205f77ef3f, HEAD 08ec8597c; local slot 2, Surveysevr/Surveysevn)",
+   "evidence": "artifacts/implement-b978/window2/max15-min3-idle-burst-ref-kuluu.png; artifacts/implement-b978/window2/ref-max15-min3-idle.png",
    "reason_class": "needs-fix",
-   "reason": "With Max 15, Min 3 and Reactive ON, the reference Window 2 shrinks after idle to exactly 3 rows (about 0.07 of screen height); Kuluu keeps a 12 to 14 row box (0.27 to 0.29) with no rows. Width agrees. Reactive OFF unpaired.",
+   "reason": "Paired 2026-12-23 (implement-b978, Surveyfour/Surveyfoun): Max 15, Min 3, Reactive ON gives 3 rows at idle in both, both grow for a burst and shrink back. Reactive OFF paired earlier in the same run.",
    "identity": "november"
   },
   {
@@ -3429,6 +3429,15 @@
    "reason": "Paired 2026-12-22 after ordered loop stop/start dispatch: ON glow on both fists and OFF no glow agree, player and partner. Stills only; flame flicker timing not compared.",
    "bead": "kuluu-next-vxne.6.9",
    "evidence": "docs/weapon-effect-girru-paired-observations-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/girru/on_ref_kuluu.jpg; artifacts/implement-b978-w36/girru/off_ref.jpg; artifacts/implement-b978-w36/girru/off_kuluu.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config pages hide the compass and clock; the Config category list shows them",
+   "status": "matched",
+   "reason": "Paired 2026-12-23 (implement-b978): an open Config page covers the compass and clock in both clients; the category list leaves them drawn.",
+   "bead": "kuluu-next-p8cd",
+   "evidence": "artifacts/implement-b978/window2/ref-config-pages-compass.png; artifacts/implement-b978/window2/config-page-hides-compass-ref-kuluu.png",
    "identity": "november"
   }
  ]

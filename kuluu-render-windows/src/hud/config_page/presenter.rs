@@ -250,6 +250,7 @@ fn spawn_config_page(mut commands: Commands) {
             kuluu_render_core::components::InGameEntity,
             ConfigPageWindow,
             HudPlace::at(HudRegion::LeftStack),
+            crate::hud::item_screen::CoversCompassClock,
             GlobalZIndex(style::WINDOW_Z),
             node,
             background,
@@ -992,6 +993,33 @@ mod tests {
             .query_filtered::<&Node, With<ConfigPageWindow>>();
         assert_eq!(window.single(app.world()).unwrap().display, Display::None);
         assert_eq!(app.world().resource::<ConfigPageHelp>().0, None);
+    }
+
+    /// Every reference Config page hides the compass and clock; the category
+    /// list shows them (docs/config-window2-chat-colour-observations-implement-b978-20261223.json).
+    #[test]
+    fn an_open_page_covers_the_compass_and_clock() {
+        let mut app = app();
+        let covers = |app: &mut App| {
+            let mut nodes = app
+                .world_mut()
+                .query_filtered::<&Node, With<crate::hud::item_screen::CoversCompassClock>>();
+            nodes
+                .iter(app.world())
+                .filter(|node| node.display != Display::None)
+                .count()
+        };
+        assert_eq!(covers(&mut app), 1);
+        let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+        stack.push(MenuKind::ConfigPage(ConfigPageId::ChatFilters));
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        assert_eq!(covers(&mut app), 1);
+        app.insert_resource(InputMode::Menu(MenuStack::direct(
+            MenuKind::ConfigCategories,
+        )));
+        app.update();
+        assert_eq!(covers(&mut app), 0);
     }
 
     fn pill_styles(app: &mut App) -> Vec<((usize, usize), Color, Color)> {

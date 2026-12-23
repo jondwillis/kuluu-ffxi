@@ -173,11 +173,7 @@ fn a_settings_change_redraws_at_maximum_and_restarts_the_timer() {
 
 #[test]
 fn each_layout_switch_redraws_both_panels() {
-    // An untouched Window 2 shrinks slowly; this test is about the redraw.
-    let mut one = ChatLogSettings::default();
-    for window in &mut one.windows {
-        window.resize_untouched = false;
-    }
+    let one = ChatLogSettings::default();
     for kind in [ChatKind::Battle, ChatKind::Social] {
         let mut decay = ChatPanelDecay::default();
         decay.view(one.panel_view(kind, ChatLayout::Unified), 10, 0.0);
@@ -374,45 +370,38 @@ fn the_chat_log_plugin_starts_from_the_built_in_settings() {
     assert_eq!(window.secs_per_row(), ROW_HIDE_SECS);
 }
 
-/// Window 2 with Resize Time never edited holds about 50 s, then loses one
-/// row per 30 s; Window 1, and Window 2 after an edit, follow the level.
+/// Fresh reference character, no Window page edited: Window 2 lost its rows at
+/// the level 2 rate (kuluu-next-p8cd).
 #[test]
-fn untouched_window_two_holds_then_drops_slowly() {
-    let window = LogWindowSettings {
-        resize_untouched: true,
-        ..settings(true, 0, 10)
-    };
-    let two = |settings| PanelView {
-        window: Some(LogWindow::Two),
-        ..view(settings)
-    };
-    let mut decay = ChatPanelDecay::default();
-    decay.view(two(window), 10, 0.0);
-    decay.lines_arrived(12, false, 10, 0.0);
-    run(&mut decay, 10, 0.0, 49.0);
-    assert_eq!(decay.shown_rows, 10, "held until about 50 s");
-    run(&mut decay, 10, 49.0, 51.0);
-    assert_eq!(decay.shown_rows, 9);
-    run(&mut decay, 10, 51.0, 79.0);
-    assert_eq!(decay.shown_rows, 9);
-    run(&mut decay, 10, 79.0, 81.0);
-    assert_eq!(decay.shown_rows, 8, "then one row per 30 s");
+fn both_windows_shrink_at_the_level_rate_by_default() {
+    for id in LogWindow::ALL {
+        let mut decay = ChatPanelDecay::default();
+        let default = PanelView {
+            window: Some(id),
+            ..view(LogWindowSettings::default())
+        };
+        decay.view(default, 10, 0.0);
+        decay.lines_arrived(12, false, 10, 0.0);
+        run(&mut decay, 10, 0.0, 6.0);
+        assert_eq!(decay.shown_rows, 9, "{id:?}");
+        run(&mut decay, 10, 6.0, 60.0);
+        assert_eq!(decay.shown_rows, 0, "{id:?}");
+    }
+}
 
-    let mut one = ChatPanelDecay::default();
-    one.view(view(window), 10, 0.0);
-    one.lines_arrived(12, false, 10, 0.0);
-    run(&mut one, 10, 0.0, 6.0);
-    assert_eq!(one.shown_rows, 9, "Window 1 keeps the slider formula");
-
-    let edited = LogWindowSettings {
-        resize_untouched: false,
-        ..window
+#[test]
+fn a_linkshell_message_follows_its_linkshell_row() {
+    let message = |log_mode| ChatChannel::GameMessage {
+        log_mode: Some(log_mode),
     };
-    let mut after = ChatPanelDecay::default();
-    after.view(two(edited), 10, 0.0);
-    after.lines_arrived(12, false, 10, 0.0);
-    run(&mut after, 10, 0.0, 6.0);
-    assert_eq!(after.shown_rows, 9, "an edited Window 2 follows the level");
+    for (mode, row) in [
+        (205, ChatChannel::Linkshell),
+        (217, ChatChannel::Linkshell2),
+    ] {
+        assert!(LogRoute::initial(LogWindow::Two).shows(message(mode)));
+        assert!(!LogRoute::initial(LogWindow::One).shows(message(mode)));
+        assert!(!LogRoute::new(|channel| channel != row, true).shows(message(mode)));
+    }
 }
 
 #[test]

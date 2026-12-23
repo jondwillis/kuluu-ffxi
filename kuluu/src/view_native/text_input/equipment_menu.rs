@@ -94,11 +94,9 @@ pub(super) struct EquipmentSubmit<'a> {
 impl EquipmentSubmit<'_> {
     fn equip(&mut self, action: DynamicMenuAction) {
         let entities = self.scene_state.snapshot.entities.clone();
-        let self_pos = self.scene_state.snapshot.self_pos.pos;
         dispatch_dynamic_menu_action(
             action,
             self.target_id,
-            self_pos,
             &entities,
             self.cmd_tx,
             self.scene_state,
