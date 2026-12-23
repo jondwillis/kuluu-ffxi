@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 #[cfg(not(target_arch = "wasm32"))]
 use std::fs;
 
@@ -44,6 +45,11 @@ pub struct ZoneWeather {
 
     pub file_id: Option<u32>,
 
+    /// The interior DAT whose area environments `sets.by_area` currently holds, and the
+    /// areas it added.
+    interior_file_id: Option<u32>,
+    interior_areas: Vec<AreaResourceId>,
+
     // research/xim EnvironmentManager.kt computeInterpolatedEnvResource: one interpolated env source per
     // frame; skybox/lighting/sun_moon all read this instead of independently
     // re-sampling (was the skybox/lighting drift).
@@ -85,6 +91,26 @@ pub(crate) fn weather_type_preference(want: WeatherTypeId) -> impl Iterator<Item
 }
 
 impl ZoneWeather {
+    /// Swaps the interior's areas into `sets`. An area the zone DAT already ships stays the
+    /// zone's.
+    fn set_interior_areas(
+        &mut self,
+        interior_file_id: Option<u32>,
+        areas: HashMap<AreaResourceId, ffxi_dat::weather::WeatherSetsByType>,
+    ) {
+        for area in self.interior_areas.drain(..) {
+            self.sets.by_area.remove(&area);
+        }
+        for (area, sets) in areas {
+            if let std::collections::hash_map::Entry::Vacant(slot) = self.sets.by_area.entry(area) {
+                slot.insert(sets);
+                self.interior_areas.push(area);
+            }
+        }
+        self.interior_file_id = interior_file_id;
+        self.area_selected = None;
+    }
+
     pub fn sample_for_area(&self, area: AreaResourceId, minutes: u32) -> Option<WeatherRecord> {
         if self.direct_scene_light {
             return self.current;
@@ -300,7 +326,9 @@ impl Plugin for WeatherPlugin {
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(
             Update,
-            (load_zone_weather, resolve_zone_area).before(WeatherSampleSet),
+            (load_zone_weather, load_interior_weather, resolve_zone_area)
+                .chain()
+                .before(WeatherSampleSet),
         );
 
         // kuluu-f1hk: remember the app's pre-weather backdrop so the fog
@@ -537,6 +565,8 @@ pub fn load_zone_weather(
     zone_weather.area_selected = None;
     zone_weather.area = ZONE_WIDE_AREA;
     zone_weather.outgoing.clear();
+    zone_weather.interior_file_id = None;
+    zone_weather.interior_areas.clear();
 
     let Some(file_id) = current else { return };
 
@@ -566,6 +596,33 @@ pub fn load_zone_weather(
         info!(file_id, "zone weather loaded: {}", summary);
         toasts.write(zone_weather_loaded_toast(file_id, &summary));
     }
+}
+
+/// Adds the swapped-in interior's area environments, which its own DAT ships and its
+/// placements name (event 823's stable is `ev10` in sub-area 328). Without them the interior
+/// draws in the outdoor light.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn load_interior_weather(
+    mut zone_weather: ResMut<ZoneWeather>,
+    activation: Option<Res<crate::sub_area_activation::SubAreaActivation>>,
+    dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
+) {
+    let Some(root) = dat_root.get() else {
+        return;
+    };
+    let interior = zone_weather
+        .file_id
+        .and(activation.and_then(|a| a.active()))
+        .map(ffxi_dat::sub_area::sub_area_file_id);
+    if interior == zone_weather.interior_file_id {
+        return;
+    }
+    let areas = interior
+        .and_then(|file_id| root.resolve(file_id).ok())
+        .and_then(|location| fs::read(location.path_under(root)).ok())
+        .map(|bytes| ffxi_dat::weather::collect_interior_area_sets(&bytes))
+        .unwrap_or_default();
+    zone_weather.set_interior_areas(interior, areas);
 }
 
 // FFXI's DAT fog is distance fog on zone geometry only — the sky dome is never
@@ -1244,5 +1301,25 @@ mod tests {
             blended.distance(outgoing.lerp(incoming, 0.5)) < 1e-4,
             "{blended} is not midway between {outgoing} and {incoming}"
         );
+    }
+
+    #[test]
+    fn an_interior_adds_its_areas_until_it_is_swapped_out() {
+        let area: AreaResourceId = 7;
+        let shipped_by_zone: AreaResourceId = 8;
+        let mut zone_weather = ZoneWeather::default();
+        zone_weather
+            .sets
+            .by_area
+            .insert(shipped_by_zone, Default::default());
+        let interior = [
+            (area, Default::default()),
+            (shipped_by_zone, Default::default()),
+        ];
+        zone_weather.set_interior_areas(Some(428), interior.into_iter().collect());
+        assert!(zone_weather.sets.by_area.contains_key(&area));
+        zone_weather.set_interior_areas(None, Default::default());
+        assert!(!zone_weather.sets.by_area.contains_key(&area));
+        assert!(zone_weather.sets.by_area.contains_key(&shipped_by_zone));
     }
 }
