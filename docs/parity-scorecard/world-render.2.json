@@ -8117,13 +8117,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family atmo (model 2321) (group 551): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w46/kuluu sha256 2a13d95b (same binary as survey-8d0c-w43, main 297aee43) saved profile, survey-8d0c-w46 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-checked Kuluu-only on 4c9df2602 (held idle): Kuluu still draws dark crystal shards inside the purple light column; the recorded reference draws the column with no skeleton layers. Kuluu evidence artifacts/implement-b978-w40/recheck39/atomos-29-2321.jpg.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.43"
-   ]
+   "status": "matched",
+   "evidence": "docs/landed-check-implement-8d80-w11-20261223.json | artifacts/implement-8d80-w11/pair2321.jpg | artifacts/implement-8d80-w5/a2321.jpg | docs/monster-family-siblings-batch2-survey-8d0c-w46-20261208.json",
+   "reason": "Engaged from spawn (!synmob, not held), Kuluu d9fb4591a plus an uncommitted sky cloud-blend change: purple column, white-pink tip and swirling floor disc, no crystal shards, as in the stored reference frames. The shards that earlier checks saw are the model body in the held idle state, which no reference frame records."
   },
   {
    "family": "world-render",

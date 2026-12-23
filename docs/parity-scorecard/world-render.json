@@ -2803,12 +2803,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family Worm (West Ronfaure Tunnel Worm 17186832, model 424): Stone cast effect on the player",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.70",
-   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w36.json (dense aligned capture, daytime, local slot 1); pin 4cb22de1 baseline game 30261102_0; Kuluu sha256 cecfb080 at repo 4e2df31c; reference 35 fps, Kuluu 20 fps burst; survey-0a90-w36 2026-12-04",
+   "evidence": "docs/landed-check-implement-8d80-w11-20261223.json | artifacts/implement-8d80-w11/stone/motes2.jpg | artifacts/implement-8d80-w11/stone/target_timeline.jpg | docs/world-render-stone-cast-column-paired-observations-implement-3b15-w13-20261212.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Aligned on the first cast: width (about 5.6 percent of window) and duration (about 1.0 s) match. Reference column is lime-green (hue about 72) with no ring; Kuluu is amber gold (about 50) with a cyan-white base ring; target-side columns paler in Kuluu. Fix tracked in kuluu-next-w7r7.3. | Re-pass implement-eccc-w5 2026-12-12 (no new capture; stored re-trials of the same day, no landed commit since changes the path): per implement-3b15-w13 paired observation (docs/world-render-stone-cast-column-paired-observations-implement-3b15-w13-20261212.json) the column hue (ref 92 to 77 deg, Kuluu 87 to 77) and the cyan-white base ring now match in both clients. Row stays different only for the ge31 top motes (pink-white and larger in Kuluu) and target rod density; owner kuluu-next-w7r7.70, reason class needs-fix (implement-eccc 2026-12-12: particle colour and size come from effect data, so the pink-white larger motes are a decode or blend defect, not presentation)."
+   "reason": "One cast, Kuluu d9fb4591a plus an uncommitted sky cloud-blend change, worm at the stored cast3 apparent size: the ge31 motes read yellow-white and about the reference size, and the target rods agree in count, spread and hue by eye. The column, ring, width and duration matched in earlier trials. Not judged: the dust disk and rocks showed about 0.25 to 0.45 s earlier than in cast3 relative to the motes."
   },
   {
    "family": "world-render",
@@ -10155,13 +10154,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family atmo (model 29) (group 21): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-checked Kuluu-only on 4c9df2602 (engaged): Kuluu still draws the dark tentacle body and no purple and gold pillar; the recorded reference plays btl0 then ma10 with the pillar. Kuluu evidence artifacts/implement-b978-w40/recheck39/atomos-29-2321.jpg.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.43"
-   ]
+   "status": "matched",
+   "evidence": "docs/landed-check-implement-8d80-w11-20261223.json | artifacts/implement-8d80-w11/pair29.jpg | docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json",
+   "reason": "Engaged (!synmob, not held), Kuluu d9fb4591a plus an uncommitted sky cloud-blend change: the dark body with the pale maw membrane, as in the stored reference idle0 to idle4 frames. The purple and gold pillar is the death effect, not an engaged state; the death row covers it."
   },
   {
    "family": "world-render",

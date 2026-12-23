@@ -1703,12 +1703,11 @@
   {
    "family": "content",
    "scenario": "Al Zahbi siege cutscenes 12 and 13: scene view at the first frame",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.48",
-   "evidence": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221",
+   "evidence": "docs/landed-check-implement-8d80-w11-20261223.json | artifacts/implement-8d80-w11/cutscene | docs/cutscene-timing-specs-implement-8d80-w9-20261223.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-21 on 10ab880a4, zone 48: the 2026-12-03 orange-object observation no longer holds. cs13 t=0.3 s: the reference is already on the exterior scene shot at the gate (eye (-69.826,1.043,31.299), fov_y 34.3 deg); Kuluu is still on the world chase camera (54.033,-2.64,123.501). Kuluu's first scene shot at t=3.0 s renders black. cs12: the reference holds the exterior shot (-28.755,-2.64,-138.666) for 16 s; Kuluu stays on the world camera until t=12 s, then cuts to the interior 6 s early."
+   "reason": "Kuluu d9fb4591a plus an uncommitted sky cloud-blend change: !cs 13 and !cs 12 from idle show the reference shot order, eyes, spacing and focal of docs/cutscene-timing-specs-implement-8d80-w9-20261223.json. The earlier 'late first shot' reading came from a reference capture that was still in cs 12."
   },
   {
    "family": "content",
