@@ -7382,6 +7382,21 @@ mod tests {
         );
     }
 
+    #[test]
+    fn scheduler_load_folds_a_file_of_900_into_the_top_band() {
+        let mut data = vec![OP_LOADEVENTSCHEDULER2, 0x00, 0x80];
+        data.extend_from_slice(&[0; 8]);
+        data.extend_from_slice(b"abcd");
+        data.extend_from_slice(&[0x01, 0x80, OP_END]);
+        let mut e = vm(data, vec![900, 0]);
+        e.step();
+        let cues = e.take_cues();
+        assert!(
+            matches!(cues[..], [EventCue::Scheduler { dat_id, .. }] if dat_id == 30704 + 900 + 77797),
+            "{cues:?}"
+        );
+    }
+
     /// 0x9F starts a routine and 0xA2 waits for it in the same pass.
     #[test]
     fn a_9f_load_holds_the_following_a2_wait() {
