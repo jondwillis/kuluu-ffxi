@@ -48,6 +48,7 @@ pub mod mmb;
 pub mod mzb;
 pub mod npc_names;
 pub mod particle_gen;
+pub mod phrase_dictionary;
 pub mod pol1;
 pub mod primer;
 mod qualified_text;

@@ -74,6 +74,7 @@ pub mod linkshell;
 pub mod list_view;
 pub mod log_view;
 pub mod own_bazaar;
+pub mod phrase_picker;
 pub mod region_maps;
 pub mod search_comment;
 pub mod search_criteria;
