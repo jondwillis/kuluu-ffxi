@@ -292,7 +292,8 @@ pub use self_chat::*;
 // (s2c 0x05E) and SceneSnapshot.campaign (s2c 0x071 mode 2).
 // v214: SceneSnapshot.item_help_lines - the item help's exdata line (Chocobet tickets).
 // v218: SceneSnapshot.event_ko_deferred - a K.O. presentation waiting for the event end.
-pub const PROTOCOL_VERSION: u32 = 218;
+// v219: MogHouseMenuLevel::RemodelStyles and RemodelConfirm.
+pub const PROTOCOL_VERSION: u32 = 219;
 
 /// One view change of an event's map window: the offset of the view centre from
 /// the sheet centre in thousandths of a unit of a 512-unit window, the zoom in
@@ -3702,6 +3703,11 @@ pub enum MogHouseMenuLevel {
     GardeningSowConfirm,
     /// The Yes / No question before a sown flowerpot is emptied.
     GardeningEmptyConfirm,
+    /// The second floor style list the Remodel row opens.
+    RemodelStyles,
+    /// The Yes / No question over the style list. [`DialogState::nums`]
+    /// holds 1 when the Mog Patio row is available, else 0.
+    RemodelConfirm,
 }
 
 /// Text colour run codes of the Change Jobs frames. The job grid marks the
@@ -3727,7 +3733,7 @@ pub const CHOICE_RUN_KEY_ITEM: u8 = 244;
 pub const CHOICE_RUN_OBJECTIVE: u8 = 245;
 
 impl MogHouseMenuLevel {
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 20] = [
         Self::Root,
         Self::GardeningSafe,
         Self::Layout,
@@ -3746,6 +3752,8 @@ impl MogHouseMenuLevel {
         Self::GardeningSeedList,
         Self::GardeningSowConfirm,
         Self::GardeningEmptyConfirm,
+        Self::RemodelStyles,
+        Self::RemodelConfirm,
     ];
 
     pub fn prompt(self) -> &'static str {
@@ -3768,6 +3776,8 @@ impl MogHouseMenuLevel {
             Self::GardeningSeedList => "Mog Gardening Seeds",
             Self::GardeningSowConfirm => "Mog Gardening Sow",
             Self::GardeningEmptyConfirm => "Mog Gardening Empty",
+            Self::RemodelStyles => "Mog Remodel",
+            Self::RemodelConfirm => "Mog Remodel Confirm",
         }
     }
 
@@ -3988,6 +3998,7 @@ impl DialogState {
                     MogHouseMenuLevel::LayoutRemoveAll
                         | MogHouseMenuLevel::GardeningSowConfirm
                         | MogHouseMenuLevel::GardeningEmptyConfirm
+                        | MogHouseMenuLevel::RemodelConfirm
                 )
             )
     }
@@ -6164,7 +6175,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 218;
+        const VERSION: u32 = 219;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
