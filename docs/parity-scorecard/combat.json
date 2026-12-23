@@ -2343,11 +2343,10 @@
   {
    "family": "combat",
    "scenario": "Engaged remote player strafing or backing while locked on: walk or run clips, no side or back step, swing ati0/ati1",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu plays mvl0, mvr0 and mvb0 on the remote engaged player. The reference plays wlk0 or run0 only (0 side or back step samples in 5008).",
+   "status": "matched",
+   "reason": "Kuluu 41cb4c1a2 starts no side or back step on the engaged remote player (24 segments) and shows walk or run for 88 % of the moving time; the reference shows 85 %. Swing clips at00 and at10 as in the reference.",
    "bead": "kuluu-next-w7r7.152",
-   "evidence": "docs/remote-engaged-player-strafe-paired-implement-1462-w80-20261223.json; artifacts/implement-1462-w80/",
+   "evidence": "docs/remote-engaged-player-gait-check-implement-1462-20261223.json; docs/remote-engaged-player-strafe-paired-implement-1462-w80-20261223.json; artifacts/implement-1462/strafe19/",
    "identity": "november"
   }
  ]
