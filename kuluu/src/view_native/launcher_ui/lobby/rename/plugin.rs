@@ -1,19 +1,23 @@
 //! The rename plugin and its systems. It owns the 0x28 request and the roster
 //! refresh that follows it.
 
+use std::time::SystemTime;
+
 use bevy::input::keyboard::KeyboardInput;
 use bevy::prelude::*;
 use kuluu_session::lobby_client::RenameOutcome;
 use tokio::sync::oneshot;
 
-use super::super::{input, LobbyInputSet, LobbyPromptOpen, RenameRequested};
+use super::super::creation::random_name;
+use super::super::{help_bar, input, LobbyInputSet, LobbyPromptOpen, RenameRequested};
 use super::model::{Rename, RenameState, Stage, Step};
-use super::view::sync_rename_view;
+use super::view::{sync_rename_view, sync_roster_help};
 use crate::view_native::gamepad_input::LauncherNav;
 use crate::view_native::launcher_ui::lobby_dialog::PendingLobbyNotice;
 use crate::view_native::launcher_ui::{
     CharListData, LauncherState, LoginErrorMsg, OpenedLobby, RuntimeHandle,
 };
+use crate::view_native::widgets::TextField;
 use crate::view_native::DatRootRes;
 
 /// The forced rename over the roster. It stays inside
@@ -30,13 +34,18 @@ impl Plugin for RosterRenamePlugin {
                     (rename_keys_system, poll_rename_system)
                         .chain()
                         .in_set(LobbyInputSet::Prompt),
-                    sync_rename_view.after(LobbyInputSet::Prompt),
+                    random_name_key.after(LobbyInputSet::Prompt),
+                    (sync_rename_view, sync_roster_help, help_bar::scroll)
+                        .chain()
+                        .after(LobbyInputSet::Prompt),
                 )
                     .run_if(in_state(LauncherState::CharList)),
             )
             .add_systems(
                 OnExit(LauncherState::CharList),
-                sync_rename_view.after(close_rename),
+                (sync_rename_view, sync_roster_help)
+                    .chain()
+                    .after(close_rename),
             );
     }
 }
@@ -103,6 +112,32 @@ fn rename_keys_system(
             rename.stage = Stage::Checking(rx);
         }
     }
+}
+
+/// The numeric keypad's `+` puts a new name in the field.
+fn random_name_key(
+    mut keys: MessageReader<KeyboardInput>,
+    mut state: ResMut<RenameState>,
+    mut fields: Query<&mut TextField>,
+) {
+    let pressed = keys
+        .read()
+        .any(|key| key.state.is_pressed() && !key.repeat && key.key_code == KeyCode::NumpadAdd);
+    let Some(rename) = state.0.as_mut() else {
+        return;
+    };
+    if !pressed || !matches!(rename.stage, Stage::Entry) {
+        return;
+    }
+    let seed = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_nanos() as u64);
+    let name = random_name(seed);
+    for mut field in &mut fields {
+        field.cursor = name.len();
+        field.value.clone_from(&name);
+    }
+    rename.name = name;
 }
 
 /// Applies the server's answer: the refreshed roster, or the refusal box.
