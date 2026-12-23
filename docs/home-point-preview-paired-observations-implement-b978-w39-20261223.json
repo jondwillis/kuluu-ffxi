@@ -1,0 +1,33 @@
+{
+ "bead": "kuluu-next-zdd.70",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, 1280x720, sound off, --timing (30 FPS)",
+  "date": "2026-12-23",
+  "scenario": "Southern San d'Oria, Trialwr (ref) beside Home Point #2, Trialwk (the second client) 17 to 24 yalms away. Talk, 'Travel to another home point.', 'Select from favorites.', cursor on the first favorite row."
+ },
+ "timing": {
+  "method": "One Lua loop in the control host captured every drawn frame (about 28.6 a second) while keys arrived on a second connection.",
+  "fade_in": "None. The first frame with the sheet is at full strength, both on the first preview of the session and later.",
+  "cursor_to_row_without_map": "The sheet leaves in one frame.",
+  "escape_with_sheet_shown": "The menu closes first. About three frames later the sheet fades out linearly over ten frames (about 0.33 s) over the live scene."
+ },
+ "sheet": [
+  "The map image is drawn at about 0.665 of its own brightness (sampled at five places against the Kuluu draw of the same pixels). Markers and ticks are not shaded.",
+  "Registered Home Points draw as small pale crystals (the hovered one carries the grey 'Home Point' name; #97 and #2 showed).",
+  "Beginner markers (marker category 4: ids 563, 569, 577 in zone 230) draw as small yellow and green leaf marks. They do not move with any character. They are what the 2026-11 notes called green player dots.",
+  "The player draws as the Map screen's blinking red bead with a pale facing wedge (period about 22 frames).",
+  "No mark for another player who is not in the party, at 17, 24 or 38 yalms."
+ ],
+ "kuluu_check": {
+  "preview": "Sheet brightness equals the reference at the sampled pixels; beginner ticks, registered crystal, pale facing bead at the same places; no other player. artifacts/implement-b978-w39/hp/kuluu_preview.png",
+  "fade_out": "Unit test a_shown_sheet_fades_out_when_the_event_closes covers the linear ramp. Live screenshots only show an intermediate blend (kuluu_fade_out.png); frame-exact bounds were not captured in Kuluu (locked screen blanks capture_burst).",
+  "open_difference": "The reference also drew a crystal at the #97 marker (-165, 11) while its own 0x063 type 6 mask held only bit 1 (word 0 = 0x2) and hasTeleport for #97 was false. Kuluu draws no crystal there. Cause unknown."
+ },
+ "not_observed": [
+  "Party members on the sheet.",
+  "The Survival Guide sheet's brightness."
+ ],
+ "evidence": "artifacts/implement-b978-w39/hp/"
+}
