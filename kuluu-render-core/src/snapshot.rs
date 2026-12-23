@@ -109,12 +109,7 @@ pub fn resolve_self(party: &[PartyMember], self_char_id: Option<u32>) -> Option<
     party.first()
 }
 
-/// Whether a server status byte marks a character as defeated. The reference reads 2 and 3
-/// alike (docs/own-nameplate-colour-observations-20261220.json). A revived character keeps
-/// this byte while its HP is already above 0.
-pub fn defeated_status(status: u8) -> bool {
-    matches!(status, 2 | ffxi_proto::decode::animation::DEATH)
-}
+pub use ffxi_proto::decode::animation::is_defeated as defeated_status;
 
 pub fn is_dead(state: &SceneState) -> bool {
     let snap = &state.snapshot;

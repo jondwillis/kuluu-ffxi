@@ -2567,11 +2567,7 @@ impl SessionState {
                 .party
                 .iter()
                 .any(|m| Some(m.id) == self.char_id && m.hp_pct == 0)
-            || Self::defeated_status(self.self_server_status)
-    }
-
-    fn defeated_status(status: u8) -> bool {
-        matches!(status, 2 | ffxi_proto::decode::animation::DEATH)
+            || ffxi_proto::decode::animation::is_defeated(self.self_server_status)
     }
 
     /// Whether the K.O. presentation waits for the event end. The reference keeps the
@@ -2583,7 +2579,9 @@ impl SessionState {
 
     /// The status byte the renderer draws: a K.O. byte is held back while it is deferred.
     pub fn presented_server_status(&self) -> u8 {
-        if self.event_ko_deferred() && Self::defeated_status(self.self_server_status) {
+        if self.event_ko_deferred()
+            && ffxi_proto::decode::animation::is_defeated(self.self_server_status)
+        {
             ffxi_proto::decode::animation::NONE
         } else {
             self.self_server_status

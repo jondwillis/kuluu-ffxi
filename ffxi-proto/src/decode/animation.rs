@@ -8,6 +8,16 @@ pub const ATTACK: u8 = 1;
 /// before the entity's `hp_pct` reads 0.
 pub const DEATH: u8 = 3;
 
+/// The byte before [`DEATH`], which the reference reads the same way. Its server name is unknown.
+pub const DEFEATED: u8 = 2;
+
+/// Whether a server status byte marks a character as defeated
+/// (docs/own-nameplate-colour-observations-20261220.json). A revived character keeps this byte
+/// while its HP is already above 0.
+pub fn is_defeated(status: u8) -> bool {
+    matches!(status, DEFEATED | DEATH)
+}
+
 /// The server animation byte while a player is in an event (`ANIMATION_EVENT`).
 pub const EVENT: u8 = 4;
 

@@ -284,6 +284,19 @@ mod augment_extdata {
     pub(crate) const SUB_KIND_BADGE_SLOT: u8 = 0x01;
 }
 
+/// The item DAT type words of weapons and armor, the only types that take augments.
+const AUGMENT_ITEM_TYPES: std::ops::RangeInclusive<u8> = 4..=5;
+
+/// The item ids that never take augments
+/// (docs/augment-text-client-data-20261202.md section 2).
+fn is_augment_excluded(item_no: u16) -> bool {
+    const NO_ITEM: u16 = 0xFFFF;
+    const EXCLUDED: [u16; 9] = [
+        0, 0x200, 0x201, 0x202, 0x203, 0x108C, 0x108D, 0x1525, 0x1526,
+    ];
+    item_no == NO_ITEM || EXCLUDED.contains(&item_no)
+}
+
 /// The augment kind and sub-kind in extdata bytes 0 and 1.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct AugmentHeader {
@@ -302,8 +315,7 @@ impl AugmentHeader {
 }
 
 /// The 50 item ids that never show the Aug badge for kind 2.
-/// `.data` list `0x1037e440` of `FFXiMain.dll` 30261102_0; recorded in
-/// docs/augment-text-client-data-20261202.md section 8 (pin 4cb22de).
+/// Recorded in docs/augment-text-client-data-20261202.md section 8 (pin 4cb22de).
 pub const AUGMENT_BADGE_EXCLUDED_IDS: [u16; 50] = [
     16607, 16735, 16793, 16892, 16952, 17207, 17275, 17451, 17456, 17507, 17509, 17527, 17589,
     17616, 17654, 17699, 17742, 17743, 17744, 17773, 17793, 17815, 17827, 17933, 17944, 17956,
@@ -328,11 +340,7 @@ impl AugmentBadges {
     /// The badge rule from the item id, its DAT type word and extdata bytes 0..1.
     pub fn decode(item_no: u16, item_type: u8, kind: u8, sub_kind: u8) -> Self {
         use augment_extdata::*;
-        let gate = matches!(item_type, 4 | 5)
-            && !matches!(
-                item_no,
-                0xFFFF | 0 | 0x200..=0x203 | 0x108C | 0x108D | 0x1525 | 0x1526
-            );
+        let gate = AUGMENT_ITEM_TYPES.contains(&item_type) && !is_augment_excluded(item_no);
         let augmented = match kind {
             KIND_HAS_AUGMENTS => {
                 gate && sub_kind & SUB_KIND_BADGE_HIDDEN == 0
