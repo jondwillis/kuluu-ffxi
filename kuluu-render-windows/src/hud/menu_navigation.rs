@@ -61,6 +61,9 @@ pub struct MenuPresentation {
     pub surface: MenuSurface,
     /// Keep the retained Commands root visible while this page owns input and help.
     pub retain_root_backdrop: bool,
+    /// Keep the route's root list visible, with its cursor on the row that was
+    /// opened, instead of the Commands root.
+    pub retain_route_root: bool,
     /// Numerator and denominator for the shared header.
     pub counter: Option<(usize, usize)>,
     /// The row drawn with an underline, as Mode Switch marks the active mode.
@@ -414,6 +417,16 @@ fn project_provider_menu(
     } else {
         None
     };
+    let parent = projection
+        .as_ref()
+        .filter(|projection| {
+            projection.presentation.retain_route_root && projection.key.page != MenuPageId::ROOT
+        })
+        .and_then(|projection| providers.projection(projection.key.route, MenuPageId::ROOT))
+        .cloned();
+    if dynamic.provider_parent != parent {
+        dynamic.provider_parent = parent;
+    }
     if dynamic.provider_owners != owners {
         dynamic.provider_owners = owners;
     }
@@ -669,6 +682,7 @@ mod tests {
                 retain_root_backdrop: false,
                 counter: None,
                 underlined_row: None,
+                retain_route_root: false,
             }
         );
         let generation = providers.generation;
@@ -882,6 +896,7 @@ mod tests {
                 retain_root_backdrop: false,
                 counter: None,
                 underlined_row: None,
+                retain_route_root: false,
             },
         };
         let custom = providers
@@ -941,6 +956,7 @@ mod tests {
                         retain_root_backdrop: false,
                         counter: None,
                         underlined_row: None,
+                        retain_route_root: false,
                     },
                 },
             )

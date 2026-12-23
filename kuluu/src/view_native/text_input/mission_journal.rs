@@ -407,6 +407,7 @@ fn content(rows: Vec<MenuProviderRow>, owned: bool) -> MenuPageContent {
                 MenuSurface::Generic
             },
             retain_root_backdrop: owned,
+            retain_route_root: owned,
             ..default()
         },
     }

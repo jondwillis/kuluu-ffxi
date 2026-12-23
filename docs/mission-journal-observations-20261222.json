@@ -25,7 +25,7 @@
   },
   "observations": [
     "Commands > Missions opens the list Nations, Zilart, Promathia, Aht Urhgan, Altana, Adoulin, Add-ons at the right, help line 'View list of current missions.'.",
-    "A category opens one window titled Missions with an empty help line. The Commands list stays at the right. Its first row is the page name between two red arrows.",
+    "A category opens one window titled Missions with an empty help line. The category list stays at the right, the opened category highlighted; it stays under the arrows and the cards (frames artifacts/implement-b978-w19/r_t_left_ref.png, r_rov_d3e_ref.png and artifacts/implement-b978-w40/missions-completed-pages-ref-kuluu.png). Its first row is the page name between two red arrows.",
     "Nations opens the own nation; Zilart, Promathia, Aht Urhgan, Altana, Adoulin and Add-ons open Rise of the Zilart, Chains of Promathia, Treasures of Aht Urhgan, Wings of the Goddess, Seekers of Adoulin and Rhapsodies of Vana'diel.",
     "Left and Right step one cycle and wrap: San d'Oria, Bastok, Windurst, Rise of the Zilart, Chains of Promathia, Assault, Treasures of Aht Urhgan, Campaign, Wings of the Goddess, Seekers of Adoulin, Rhapsodies of Vana'diel, A Crystalline Prophecy, A Moogle Kupo d'Etat, A Shantotto Ascension.",
     "A page is 'Current:', one row (the mission or 'No current missions.'), 'Completed:', then the completed rows or 'No completed missions.'. Eight lines are visible and the whole list scrolls under the title, with a scrollbar.",
