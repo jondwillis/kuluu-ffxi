@@ -10644,11 +10644,10 @@
   {
    "family": "world-render",
    "scenario": "Water rings around a character submerged to the neck: brightness",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the rings at the same place and size with about half the reference contrast.",
+   "status": "matched",
+   "reason": "Kuluu 13410ff82 draws the neck-depth rings at the stored reference size with p97 minus median 19.8 against 20.0 at the matched focal of 242; before the sort fix the contrast was about half.",
    "bead": "kuluu-next-f6s0.29.25",
-   "evidence": "docs/water-shadow-fellow-paired-observations-implement-1462-w42-20261222.json (water_rings)",
+   "evidence": "docs/water-ring-contrast-implement-1462-w56-20261222.json; artifacts/implement-1462-w56/",
    "identity": "november"
   },
   {
