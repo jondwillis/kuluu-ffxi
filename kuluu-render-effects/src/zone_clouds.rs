@@ -581,10 +581,10 @@ fn cloud_material(
     let has_texture = if texture.is_some() { 1.0 } else { 0.0 };
     let (alpha_mode, sky_canopy) = match blend {
         ParticleBlend::Additive => (AlphaMode::Add, SkyCanopyChain::Add),
-        ParticleBlend::Blend | ParticleBlend::Subtract if named_canopy => {
+        ParticleBlend::Blend | ParticleBlend::Subtract | ParticleBlend::Darken if named_canopy => {
             (AlphaMode::Premultiplied, SkyCanopyChain::Blend)
         }
-        ParticleBlend::Blend | ParticleBlend::Subtract => {
+        ParticleBlend::Blend | ParticleBlend::Subtract | ParticleBlend::Darken => {
             (AlphaMode::Premultiplied, SkyCanopyChain::BlendGenerator)
         }
     };

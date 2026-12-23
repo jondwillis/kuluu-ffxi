@@ -1178,11 +1178,10 @@
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Poison magenta flames and smoke on the target (op 0x17)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_poison_colour_0x17; artifacts/survey-485f/w50/pairs/r_poison.png, artifacts/survey-485f/w50/pairs/k_poison.png, artifacts/survey-485f/w50/pairs/k_poison_z.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows dense magenta-to-violet flames with black smoke for about 1.6 s. Kuluu shows faint pink-violet wisps only, with no flames or smoke. The spell landed in both.",
+   "evidence": "docs/effects-spell-row-retrial-observations-20261222.json; artifacts/implement-b978-w36/spells/poison_after_darken_pair.jpg",
+   "reason": "Paired 2026-12-22 (implement-b978-w36), local lock copy, West Ronfaure, baseline profile, Kuluu debug build. Kuluu draws magenta flames and black smoke like the reference after the 0x46 darken blend fix.",
    "identity": "november"
   },
   {
@@ -1206,11 +1205,10 @@
   {
    "family": "world-render",
    "scenario": "Spell effect particles: additive particle colour at dusk (Vana 16:05)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_dusk_tint_on_particles; artifacts/survey-485f/w50/pairs/E_stoneskin2.png, artifacts/survey-485f/w50/pairs/E_blink2.png",
-   "reason_class": "needs-fix",
-   "reason": "At Vana 16:05 Kuluu tints additive spell particles pink. The reference draws them at normal colour at the same Vana time.",
+   "evidence": "docs/effects-spell-row-retrial-observations-20261222.json; artifacts/implement-b978-w36/spells/dusk_stoneskin_pair.jpg; artifacts/implement-b978-w36/spells/dusk_blink_pair.jpg",
+   "reason": "Paired 2026-12-22 (implement-b978-w36), local lock copy, West Ronfaure, baseline profile, Kuluu debug build. Vana 16:05 to 17:00: Stoneskin and Blink additive rings keep their colour in both clients, with no pink tint.",
    "identity": "november"
   },
   {
@@ -1498,21 +1496,19 @@
   {
    "family": "world-render",
    "scenario": "Sleepga II cast on an enemy: light pillar tint and target swirl",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.sleepga_ii; ref/sleepga2_ref_sheet.png, kul/sleepga2_kul_sheet.png, cmp4.png.",
-   "reason_class": "needs-fix",
-   "reason": "Stage order matches: blue beams at the caster, a light pillar over a blue ring, a purple and green swirl, then Z marks and the sleep message. The pillar is pale yellow-green in the reference and orange-gold in Kuluu, same shape. Rain and dim light in both clients. Colour spread (op 0x1A) is the nearest suspect.",
+   "evidence": "docs/effects-spell-row-retrial-observations-20261222.json; artifacts/implement-b978-w36/spells/sleepga2_pair.jpg; artifacts/implement-b978-w36/spells/sleepga2_pillar_zoom.png",
+   "reason": "Paired 2026-12-22 (implement-b978-w36), local lock copy, West Ronfaure, baseline profile, Kuluu debug build. Caster pillar is yellow-green in both, and the target swirl, Z marks and stage order match.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Aera cast on an enemy: light pillar tint and detonation flash",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.aera; ref/aera_ref_sheet.png, kul/aera_kul_sheet.png.",
-   "reason_class": "needs-fix",
-   "reason": "Both show a light pillar over a blue ring, then a round flash with rings, then nothing, and the target takes damage. The reference pillar is lime-green and its flash fills a large part of the frame with a white-yellow sphere. The Kuluu pillar is orange-gold and its flash is a smaller halo with thin rings. Camera distance differs (target about 4 yalms in the reference, about 5 in Kuluu), so flash size has lower confidence than the pillar tint.",
+   "evidence": "docs/effects-spell-row-retrial-observations-20261222.json; artifacts/implement-b978-w36/spells/aera_pair.jpg",
+   "reason": "Paired 2026-12-22 (implement-b978-w36), local lock copy, West Ronfaure, baseline profile, Kuluu debug build. Caster pillar is yellow-green in both, and the target flash is a white-yellow sphere with green rings of similar size.",
    "identity": "november"
   },
   {
@@ -1619,12 +1615,11 @@
   {
    "family": "world-render",
    "scenario": "Komanezumi item use: dense multicolour glitter",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.komanezumi; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
-   "reason": "Reference: dense bright glitter, orange then cyan. Kuluu: sparse faint sparkles.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/effects-spell-row-retrial-observations-20261222.json; artifacts/implement-b978-w36/spells/komanezumi_after_child_list.jpg",
+   "reason": "Paired 2026-12-22 (implement-b978-w36), local lock copy, West Ronfaure, baseline profile, Kuluu debug build. Glitter shows the same coloured flashes and stars after the expiry-child list fix; generator peaks agree.",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -2165,12 +2160,11 @@
   {
    "family": "world-render",
    "scenario": "Komanezumi use: star sparkle density and size",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_komanezumi.png",
+   "evidence": "docs/effects-spell-row-retrial-observations-20261222.json; artifacts/implement-b978-w36/spells/komanezumi_after_child_list_zoom.jpg; artifacts/implement-b978-w36/spells/komanezumi_census_summary.txt",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Same stage order; reference stars are larger, denser and brighter. Outside 0.9:1 on emphasis; attributed to the colour/variance path pending isolation."
+   "reason": "Paired 2026-12-22 (implement-b978-w36), local lock copy, West Ronfaure, baseline profile, Kuluu debug build. Star density, size and colour agree after the expiry-child list fix; per-generator element scale and colour agree."
   },
   {
    "family": "world-render",
@@ -2314,9 +2308,9 @@
    "scenario": "Breakga (spell 365) cast by a monster: stage timing and sphere phase at 25-30 fps (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "docs/world-render-breakga-timing-paired-observations-survey-131d-w163-20261206.json | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu main, survey-131d-w163 2026-12-06",
+   "evidence": "docs/effects-spell-row-retrial-observations-20261222.json; artifacts/implement-b978-w36/spells/breakga_whitemass_pair.jpg",
    "reason_class": "needs-fix",
-   "reason": "Stage timing matches within about 0.1 s: pillar and sphere start at 6.0 s, first stone slab 7.79 s reference against 7.81 s Kuluu, ring gone at about 10 s. The reference then draws a growing violet-white translucent sphere with a faint larger shell around the target from 7.0 to 7.6 s and a bright white mass inside the slab ring at 8.0 s. Kuluu ends the cyan pillar at 7.0 s and shows only small pink sparkles, with no violet sphere and no white mass. Cause not isolated; likely the same particle handler gap as kuluu-next-dwfc.4.7. Census follow-up (survey-131d-w208): generators ge33, ge34 and vib0 run only in the reference; see the census row.",
+   "reason": "Paired 2026-12-22 (implement-b978-w36), local lock copy, West Ronfaure, baseline profile, Kuluu debug build. Pillar, halo, slab ring and petrify order match, and generator counts match. Kuluu draws an opaque white disk for a few frames as the slabs rise; the reference draws only a faint translucent haze there. Timing inside that window is unmeasured at 4 fps.",
    "identity": "november"
   },
   {

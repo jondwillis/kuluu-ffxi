@@ -10686,6 +10686,16 @@
    "bead": "kuluu-next-dwfc.18",
    "evidence": "docs/zone-projected-footprint-observations-20261222.json; artifacts/implement-b978-w36/projected/stone_final_build.jpg, stone_puff_zoom.jpg",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Black magic cast aura: nested outline echoes around the caster pillar",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-22 (implement-b978-w36), local lock copy, West Ronfaure, baseline profile, Kuluu debug build. Sleepga II: the reference aura base shows about three nested ring outlines; Kuluu shows one disc. Generator ge30 element counts and scales agree, so the cause is in drawing.",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "docs/effects-spell-row-retrial-observations-20261222.json; artifacts/implement-b978-w36/spells/sleepga2_pillar_zoom.png",
+   "identity": "november"
   }
  ]
 }

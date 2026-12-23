@@ -55,6 +55,21 @@ const REVERSE_SUBTRACT_BLEND: BlendState = BlendState {
     },
 };
 
+/// The darkening colour blend: `dst * (1 - a)`. The source colour, and so the fog colour, adds
+/// nothing. The colour attachment's alpha is kept.
+const DARKEN_BLEND: BlendState = BlendState {
+    color: BlendComponent {
+        src_factor: BlendFactor::Zero,
+        dst_factor: BlendFactor::OneMinusSrcAlpha,
+        operation: BlendOperation::Add,
+    },
+    alpha: BlendComponent {
+        src_factor: BlendFactor::Zero,
+        dst_factor: BlendFactor::One,
+        operation: BlendOperation::Add,
+    },
+};
+
 /// `ffxi_particle.wesl`'s `FOG_*`: params.y selects the element's distance fog.
 const FOG_OFF: f32 = 0.0;
 const FOG_ZONE: f32 = 1.0;
@@ -158,7 +173,9 @@ impl ParticleFog {
         } else {
             match def.blend {
                 ParticleBlend::Additive => Self::Black,
-                ParticleBlend::Blend | ParticleBlend::Subtract => Self::Zone,
+                ParticleBlend::Blend | ParticleBlend::Subtract | ParticleBlend::Darken => {
+                    Self::Zone
+                }
             }
         }
     }
@@ -225,6 +242,8 @@ pub struct FfxiParticleMaterial {
     dest_color: bool,
     // Blend byte 0x42 on a textured D3m: the blend subtracts the premultiplied source.
     reverse_subtract: bool,
+    // `ParticleBlend::Darken`: the blend only scales the destination down.
+    darken: bool,
     // Set only by byte_space_particles.rs while its runner is installed.
     byte_space_target: bool,
     // An additive element of the projected class (`ParticleGeneratorDef::zone_projected`).
@@ -238,6 +257,7 @@ pub struct FfxiParticleMaterialKey {
     sky_layer: bool,
     dest_color: bool,
     reverse_subtract: bool,
+    darken: bool,
     byte_space_target: bool,
     zone_projected: bool,
 }
@@ -250,6 +270,7 @@ impl From<&FfxiParticleMaterial> for FfxiParticleMaterialKey {
             sky_layer: m.sky_layer,
             dest_color: m.dest_color,
             reverse_subtract: m.reverse_subtract,
+            darken: m.darken,
             byte_space_target: m.byte_space_target,
             zone_projected: m.zone_projected,
         }
@@ -265,7 +286,7 @@ impl FfxiParticleMaterial {
     ) -> Self {
         let blend = match def.blend {
             ParticleBlend::Additive => D3mBlendMode::Additive,
-            ParticleBlend::Blend => D3mBlendMode::Blended,
+            ParticleBlend::Blend | ParticleBlend::Darken => D3mBlendMode::Blended,
             ParticleBlend::Subtract => D3mBlendMode::Subtractive,
         };
         let mut material = Self::new(
@@ -294,6 +315,7 @@ impl FfxiParticleMaterial {
             material.data.params.x = PREMULTIPLY_REVERSE_SUBTRACT;
             material.reverse_subtract = true;
         }
+        material.darken = def.blend == ParticleBlend::Darken;
         material.lamp_glow = crate::particle_sim::is_lamp_glow_def(def);
         // The reference adds the projected element to the zone with the same SRCALPHA / ONE
         // blend. No projected element with another blend has been observed.
@@ -336,6 +358,7 @@ impl FfxiParticleMaterial {
             sky_sorted: false,
             dest_color: false,
             reverse_subtract: false,
+            darken: false,
             byte_space_target: false,
             zone_projected: false,
             sky: default(),
@@ -515,6 +538,15 @@ impl Material for FfxiParticleMaterial {
                 .flat_map(|fragment| fragment.targets.iter_mut().flatten())
             {
                 target.blend = Some(REVERSE_SUBTRACT_BLEND);
+            }
+        }
+        if key.bind_group_data.darken {
+            for target in descriptor
+                .fragment
+                .iter_mut()
+                .flat_map(|fragment| fragment.targets.iter_mut().flatten())
+            {
+                target.blend = Some(DARKEN_BLEND);
             }
         }
         if key.bind_group_data.soft_glow {
