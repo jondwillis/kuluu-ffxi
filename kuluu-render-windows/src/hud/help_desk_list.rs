@@ -12,6 +12,7 @@ use std::collections::BTreeMap;
 use bevy::ecs::system::SystemParam;
 use bevy::picking::{events::PointerPress, hover::Hovered};
 use bevy::prelude::*;
+use bevy::ui::{ComputedNode, ScrollPosition, UiGlobalTransform, UiSystems};
 use bevy::ui_widgets::Button;
 
 use super::help_desk::HelpDeskArt;
@@ -52,7 +53,8 @@ pub enum ListLayout {
     Topics,
     /// A topic's entries under their header: eight rows in view.
     Entries,
-    /// Support requests: rows that wrap onto further lines.
+    /// Support requests: rows that wrap onto further lines, scrolled within
+    /// the fixed window when the page is longer than it.
     Wrapped,
     /// The Config menu: three rows under a left-aligned title, then a notice
     /// paragraph that clips at the window's bottom.
@@ -88,7 +90,7 @@ impl ListLayout {
                 visible: 8,
             },
             Self::Wrapped => Metrics {
-                top_padding: Length::points(20.0),
+                top_padding: Length::points(5.0),
                 row_min_height: Length::points(15.0),
                 row_gap: Length::points(9.0),
                 label_indent: Length::points(28.0),
@@ -207,12 +209,27 @@ fn drag_grip(
     }
 }
 
-/// The first row in view; it follows the cursor and resets with the page.
+/// The first row in view; it follows the cursor and resets with the page. A
+/// wrapped page keeps a scroll offset in logical pixels instead.
 #[derive(Resource, Default)]
 struct ListWindow {
     page: Option<MenuPageId>,
     start: usize,
+    scroll: f32,
 }
+
+/// The scrolled area of a wrapped page.
+#[derive(Component)]
+struct Viewport;
+
+#[derive(Component)]
+struct SelectedRow;
+
+#[derive(Component)]
+struct ScrollTrack;
+
+#[derive(Component)]
+struct ScrollThumb;
 
 pub struct HelpDeskListPlugin;
 
@@ -232,6 +249,7 @@ impl Plugin for HelpDeskListPlugin {
                     .run_if(resource_exists::<InputMode>)
                     .before(MenuNavigationSet::Presentation),
             )
+            .add_systems(PostUpdate, scroll_wrapped.after(UiSystems::Layout))
             .add_systems(
                 Update,
                 (update_surface, animate_hand)
@@ -281,6 +299,7 @@ fn follow(window: &mut ListWindow, page: MenuPageId, cursor: usize, visible: usi
     if window.page != Some(page) {
         window.page = Some(page);
         window.start = 0;
+        window.scroll = 0.0;
     }
     if cursor < window.start {
         window.start = cursor;
@@ -328,6 +347,7 @@ fn update_surface(
         &mut commands,
         &art,
         art.epoch,
+        window.scroll,
         key,
         projection,
         &drawing,
@@ -339,6 +359,7 @@ fn spawn_surface(
     commands: &mut Commands,
     art: &HelpDeskArt,
     epoch: u64,
+    scroll: f32,
     key: DrawKey,
     projection: &MenuProjection,
     drawing: &HelpDeskListPage,
@@ -349,15 +370,14 @@ fn spawn_surface(
     node.left = space::MARGIN.val();
     node.top = space::BELOW_TOP_ROW.val();
     node.width = WINDOW_WIDTH.val();
-    if drawing.layout == ListLayout::Wrapped {
-        // A support page's notice and answers can be longer than the other
-        // lists' window; it grows to keep every row on screen.
-        node.min_height = WINDOW_HEIGHT.val();
-    } else {
-        node.height = WINDOW_HEIGHT.val();
-    }
+    node.height = WINDOW_HEIGHT.val();
     node.flex_direction = FlexDirection::Column;
-    node.padding = UiRect::top(metrics.top_padding.val());
+    let wrapped = drawing.layout == ListLayout::Wrapped;
+    node.padding = UiRect::top(if wrapped {
+        Val::ZERO
+    } else {
+        metrics.top_padding.val()
+    });
     if matches!(drawing.layout, ListLayout::Entries | ListLayout::Config) {
         // Eight entry rows and the Config rows fit the window without the
         // frame's row gap.
@@ -372,6 +392,127 @@ fn spawn_surface(
     };
     let scrolls = metrics.visible != usize::MAX && total > metrics.visible;
     let (cursor, start) = (key.cursor, key.start);
+    let spawn_content = |panel: &mut ChildSpawnerCommands| {
+        if let Some(header) = &drawing.header {
+            spawn_header(panel, header, drawing.layout == ListLayout::Config);
+        }
+        if let Some(intro) = &drawing.intro {
+            panel.spawn((
+                Text::new(intro.clone()),
+                style::text_font(text_size::BODY),
+                style::text_outline(),
+                TextColor(theme::TEXT),
+                Node {
+                    margin: UiRect::axes(
+                        metrics.bullet_left.val(),
+                        Length::points(if wrapped { 4.0 } else { 8.0 }).val(),
+                    ),
+                    flex_shrink: 0.0,
+                    ..default()
+                },
+            ));
+        }
+        for (index, row) in projection
+            .rows
+            .iter()
+            .enumerate()
+            .skip(start)
+            .take(end - start)
+        {
+            let selected = index == cursor;
+            let bullet = drawing.bullets.get(index).copied().unwrap_or(true);
+            let set_apart = !bullet
+                && index
+                    .checked_sub(1)
+                    .is_some_and(|before| drawing.bullets.get(before).copied().unwrap_or(true));
+            let mut entry = panel.spawn((
+                Row {
+                    index,
+                    selection: MenuRowSelection {
+                        projection: projection.key,
+                        row: row.id,
+                    },
+                },
+                Button,
+                Hovered::default(),
+                Node {
+                    flex_direction: FlexDirection::Row,
+                    flex_shrink: 0.0,
+                    align_items: AlignItems::Center,
+                    min_height: metrics.row_min_height.val(),
+                    margin: UiRect {
+                        // A command row is set apart from the list by a blank line.
+                        top: if set_apart && drawing.layout == ListLayout::Wrapped {
+                            metrics.row_min_height.plus(metrics.row_gap).val()
+                        } else {
+                            Val::ZERO
+                        },
+                        bottom: metrics.row_gap.val(),
+                        ..default()
+                    },
+                    padding: UiRect::right((SCROLLBAR_WIDTH.plus(Length::points(8.0))).val()),
+                    ..default()
+                },
+            ));
+            if selected {
+                entry.insert(SelectedRow);
+            }
+            entry.with_children(|line| {
+                if bullet {
+                    line.spawn((
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: metrics.bullet_left.val(),
+                            width: BULLET.val(),
+                            height: BULLET.val(),
+                            border_radius: BorderRadius::all(Val::Percent(50.0)),
+                            ..default()
+                        },
+                        BackgroundColor(Color::srgb_u8(145, 170, 80)),
+                    ));
+                }
+                line.spawn((
+                    Text::new(row.label.clone()),
+                    style::text_font(text_size::BODY),
+                    style::text_outline(),
+                    TextColor(if selected {
+                        CURSOR_ROW
+                    } else if row.enabled {
+                        theme::TEXT
+                    } else {
+                        theme::MUTED
+                    }),
+                    Node {
+                        margin: UiRect::left(metrics.label_indent.val()),
+                        flex_basis: Val::ZERO,
+                        flex_grow: 1.0,
+                        ..default()
+                    },
+                ));
+                if selected {
+                    spawn_hand(line, art);
+                }
+            });
+        }
+        if let Some(notice) = &drawing.notice {
+            panel.spawn((
+                Text::new(notice.clone()),
+                style::text_font(text_size::BODY),
+                style::text_outline(),
+                TextColor(theme::TEXT),
+                Node {
+                    flex_shrink: 0.0,
+                    margin: UiRect {
+                        left: metrics.label_indent.val(),
+                        right: Length::points(12.0).val(),
+                        top: Length::points(4.0).val(),
+                        ..default()
+                    },
+                    ..default()
+                },
+            ));
+        }
+    };
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
@@ -383,130 +524,29 @@ fn spawn_surface(
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|panel| {
-            if let Some(header) = &drawing.header {
-                spawn_header(panel, header, drawing.layout == ListLayout::Config);
-            }
-            if let Some(intro) = &drawing.intro {
-                panel.spawn((
-                    Text::new(intro.clone()),
-                    style::text_font(text_size::BODY),
-                    style::text_outline(),
-                    TextColor(theme::TEXT),
-                    Node {
-                        margin: UiRect::axes(metrics.bullet_left.val(), Length::points(8.0).val()),
-                        ..default()
-                    },
-                ));
-            }
-            for (index, row) in projection
-                .rows
-                .iter()
-                .enumerate()
-                .skip(start)
-                .take(end - start)
-            {
-                let selected = index == cursor;
-                let bullet = drawing.bullets.get(index).copied().unwrap_or(true);
-                let set_apart = !bullet
-                    && index
-                        .checked_sub(1)
-                        .is_some_and(|before| drawing.bullets.get(before).copied().unwrap_or(true));
+            if !wrapped {
+                spawn_content(panel);
+            } else {
                 panel
                     .spawn((
-                        Row {
-                            index,
-                            selection: MenuRowSelection {
-                                projection: projection.key,
-                                row: row.id,
-                            },
-                        },
-                        Button,
-                        Hovered::default(),
+                        Viewport,
                         Node {
-                            flex_direction: FlexDirection::Row,
-                            align_items: AlignItems::Center,
-                            min_height: metrics.row_min_height.val(),
-                            margin: UiRect {
-                                // A command row is set apart from the list by a blank line.
-                                top: if set_apart && drawing.layout == ListLayout::Wrapped {
-                                    metrics.row_min_height.plus(metrics.row_gap).val()
-                                } else {
-                                    Val::ZERO
-                                },
-                                bottom: metrics.row_gap.val(),
-                                ..default()
-                            },
-                            padding: UiRect::right(
-                                (SCROLLBAR_WIDTH.plus(Length::points(8.0))).val(),
-                            ),
+                            flex_direction: FlexDirection::Column,
+                            flex_grow: 1.0,
+                            min_height: Val::ZERO,
+                            padding: UiRect::top(metrics.top_padding.val()),
+                            overflow: Overflow::scroll_y(),
                             ..default()
                         },
+                        ScrollPosition(Vec2::new(0.0, scroll)),
                     ))
-                    .with_children(|line| {
-                        if bullet {
-                            line.spawn((
-                                Node {
-                                    position_type: PositionType::Absolute,
-                                    left: metrics.bullet_left.val(),
-                                    width: BULLET.val(),
-                                    height: BULLET.val(),
-                                    border_radius: BorderRadius::all(Val::Percent(50.0)),
-                                    ..default()
-                                },
-                                BackgroundColor(Color::srgb_u8(145, 170, 80)),
-                            ));
-                        }
-                        line.spawn((
-                            Text::new(row.label.clone()),
-                            style::text_font(text_size::BODY),
-                            style::text_outline(),
-                            TextColor(if selected {
-                                CURSOR_ROW
-                            } else if row.enabled {
-                                theme::TEXT
-                            } else {
-                                theme::MUTED
-                            }),
-                            Node {
-                                margin: UiRect::left(metrics.label_indent.val()),
-                                flex_basis: Val::ZERO,
-                                flex_grow: 1.0,
-                                ..default()
-                            },
-                        ));
-                        if selected {
-                            spawn_hand(line, art);
-                        }
-                    });
-            }
-            if let Some(notice) = &drawing.notice {
-                panel.spawn((
-                    Text::new(notice.clone()),
-                    style::text_font(text_size::BODY),
-                    style::text_outline(),
-                    TextColor(theme::TEXT),
-                    Node {
-                        margin: UiRect {
-                            left: metrics.label_indent.val(),
-                            right: Length::points(12.0).val(),
-                            top: Length::points(4.0).val(),
-                            ..default()
-                        },
-                        ..default()
-                    },
-                ));
+                    .with_children(spawn_content);
+                spawn_wrapped_scrollbar(panel);
             }
             if scrolls {
                 list_view::spawn_page_scrollbar(
                     panel,
-                    Node {
-                        position_type: PositionType::Absolute,
-                        right: Length::points(2.0).val(),
-                        top: Length::points(2.0).val(),
-                        bottom: Length::points(2.0).val(),
-                        width: SCROLLBAR_WIDTH.val(),
-                        ..default()
-                    },
+                    scrollbar_track(),
                     (TRACK, THUMB),
                     GRIP,
                     start,
@@ -515,6 +555,110 @@ fn spawn_surface(
                 );
             }
         });
+}
+
+/// The bar of a wrapped page, shown by [`scroll_wrapped`] once the page's
+/// height is known.
+fn spawn_wrapped_scrollbar(panel: &mut ChildSpawnerCommands) {
+    panel
+        .spawn((
+            ScrollTrack,
+            Node {
+                display: Display::None,
+                ..scrollbar_track()
+            },
+            BackgroundColor(TRACK),
+        ))
+        .with_children(|track| {
+            track.spawn((
+                ScrollThumb,
+                Node {
+                    position_type: PositionType::Absolute,
+                    width: Val::Percent(100.0),
+                    ..default()
+                },
+                BackgroundColor(THUMB),
+            ));
+        });
+}
+
+fn scrollbar_track() -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        right: Length::points(2.0).val(),
+        top: Length::points(2.0).val(),
+        bottom: Length::points(2.0).val(),
+        width: SCROLLBAR_WIDTH.val(),
+        ..default()
+    }
+}
+
+/// Where a wrapped page's scroll offset goes so the selected row stays in
+/// view with one row of the page below it. All lengths share one unit; `top`
+/// and `bottom` are measured from the window's top at the current offset.
+fn scroll_for(offset: f32, top: f32, bottom: f32, pitch: f32, view: f32, content: f32) -> f32 {
+    let wanted = if bottom + pitch > view {
+        offset + bottom + pitch - view
+    } else if top < 0.0 {
+        offset + top
+    } else {
+        offset
+    };
+    wanted.clamp(0.0, (content - view).max(0.0))
+}
+
+fn scroll_wrapped(
+    mut window: ResMut<ListWindow>,
+    mut viewports: Query<(&ComputedNode, &UiGlobalTransform, &mut ScrollPosition), With<Viewport>>,
+    selected: Query<(&ComputedNode, &UiGlobalTransform), With<SelectedRow>>,
+    rows: Query<&ComputedNode, With<Row>>,
+    mut tracks: Query<&mut Node, (With<ScrollTrack>, Without<ScrollThumb>)>,
+    mut thumbs: Query<&mut Node, With<ScrollThumb>>,
+) {
+    let Ok((view_node, view_at, mut position)) = viewports.single_mut() else {
+        return;
+    };
+    let scale = view_node.inverse_scale_factor;
+    let view = view_node.size.y * scale;
+    let content = view_node.content_size.y * scale;
+    if view <= 0.0 {
+        return;
+    }
+    // The shortest row is one line, so its height scales the row pitch.
+    let line = rows
+        .iter()
+        .map(|row| row.size.y * scale)
+        .fold(f32::INFINITY, f32::min);
+    let metrics = ListLayout::Wrapped.metrics();
+    let pitch =
+        line * (metrics.row_min_height.plus(metrics.row_gap).pt()) / metrics.row_min_height.pt();
+    let offset = view_node.scroll_position.y * scale;
+    if let Ok((row, row_at)) = selected.single() {
+        let center = (row_at.translation.y - view_at.translation.y) * scale + view / 2.0;
+        let half = row.size.y * scale / 2.0;
+        let target = scroll_for(offset, center - half, center + half, pitch, view, content);
+        if (target - window.scroll).abs() > 0.5 || (position.0.y - target).abs() > 0.5 {
+            window.scroll = target;
+            position.0.y = target;
+        }
+    }
+    let shows = content > view + 0.5;
+    for mut track in &mut tracks {
+        let display = if shows { Display::Flex } else { Display::None };
+        if track.display != display {
+            track.display = display;
+        }
+    }
+    if shows {
+        for mut thumb in &mut thumbs {
+            let top = Val::Percent(window.scroll / content * 100.0);
+            let height = Val::Percent(view / content * 100.0);
+            if thumb.top != top || thumb.height != height {
+                thumb.top = top;
+                thumb.height = height;
+            }
+        }
+    }
 }
 
 fn spawn_header(panel: &mut ChildSpawnerCommands, header: &str, left_aligned: bool) {
@@ -750,6 +894,27 @@ mod tests {
         app.update();
         assert_eq!(count::<Surface>(&mut app), 0);
         assert_eq!(count::<Row>(&mut app), 0);
+    }
+
+    #[test]
+    fn a_wrapped_page_scrolls_to_keep_one_row_below_the_cursor() {
+        // Window 248, rows of 15 at a pitch of 24, content 380 tall.
+        assert_eq!(scroll_for(0.0, 36.0, 51.0, 24.0, 248.0, 380.0), 0.0);
+        // The last listed answer, 240 below the first row.
+        assert_eq!(scroll_for(0.0, 276.0, 291.0, 24.0, 248.0, 380.0), 67.0);
+        // Moving back up scrolls until the row's top is in view.
+        assert_eq!(scroll_for(67.0, -7.0, 8.0, 24.0, 248.0, 380.0), 60.0);
+        // The offset stops at the end of the content.
+        assert_eq!(scroll_for(0.0, 360.0, 375.0, 24.0, 248.0, 380.0), 132.0);
+    }
+
+    #[test]
+    fn a_wrapped_page_spawns_every_row_inside_a_viewport() {
+        let mut app = app(12, ListLayout::Wrapped, None);
+        app.update();
+        assert_eq!(count::<Row>(&mut app), 12);
+        assert_eq!(count::<Viewport>(&mut app), 1);
+        assert_eq!(count::<SelectedRow>(&mut app), 1);
     }
 
     #[test]

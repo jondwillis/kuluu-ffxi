@@ -176,11 +176,11 @@
   {
    "family": "help-desk",
    "scenario": "Help Desk: long support pages scroll in a fixed-height window with a scroll bar",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference shows 9 rows and a scroll bar; Kuluu draws every row.",
+   "reason": "Kuluu a63bf38ff shows the same nine rows and scroll bar, at the top and at the last answer, and scrolls to Go back and Return.",
    "bead": "kuluu-next-zdd.127",
-   "evidence": "artifacts/implement-b978-w39/hd/kuluu-q3.png; artifacts/implement-b978-w38/hd2/sheet-ref-support.png",
+   "evidence": "artifacts/implement-b978-w39/hd-scroll/kuluu-q3-top-and-return.png; artifacts/implement-b978-w39/hd-scroll/kuluu-q3-last-answer.png; artifacts/implement-b978-w38/hd2/sheet-ref-support.png",
    "identity": "november"
   }
  ]
