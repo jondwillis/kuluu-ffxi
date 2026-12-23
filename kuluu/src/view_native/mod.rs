@@ -705,7 +705,11 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         config_submenus::ConfigSubmenusPlugin,
         equipment_status::EquipmentStatusPlugin,
         text_input::DialogUiPlugin,
-        (text_input::ChatInputPlugin, text_input::PhrasePickerPlugin),
+        (
+            text_input::ChatInputPlugin,
+            text_input::ItemNameCachePlugin,
+            text_input::PhrasePickerPlugin,
+        ),
         text_input::DeathUiPlugin,
         text_input::DeliveryUiPlugin,
         text_input::MacroPlugins,

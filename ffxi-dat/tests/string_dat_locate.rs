@@ -14,9 +14,16 @@ use ffxi_dat::zone_dat::{string_dat_file_id, ZONE_DAT_TABLE};
 /// trees keep gating; any zone beyond those ten drops under it.
 const MIN_PARSED_ZONES: usize = 289;
 
-/// `(zone_id, file_id)` either side of the offset switch, measured on
+/// `(table_id, file_id)` in each of the four bands, measured on
 /// horizonxi-2023 and retail-2026-09.
-const PINNED_IDS: &[(u16, u32)] = &[(230, 6650), (256, 85591)];
+const PINNED_IDS: &[(u16, u32)] = &[
+    (230, 6650),
+    (256, 85591),
+    (1000, 57945),
+    (1001, 57946),
+    (2000, 68511),
+    (2032, 68543),
+];
 
 fn install() -> Option<DatRoot> {
     let root = open_test_install();

@@ -712,6 +712,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             mode,
             event_actor: event_actor.map(cutscene_actor_to_wire),
         }),
+        AgentEvent::EntityJumped { actor_id } => Some(wire::ViewerEvent::EntityJumped { actor_id }),
         AgentEvent::ZoneRoutineStart { key, zone_id } => {
             Some(wire::ViewerEvent::ZoneRoutineStarted { key, zone_id })
         }

@@ -284,8 +284,9 @@ pub use self_chat::*;
 // v188: MogHouseMenuLevel - the crystal chooser, crystal list and the Feed, Dry and Harvest questions.
 // v189: CharFlags.npc_away_sub - the away glyph sub-value of an NPC. PlayerSearchRow.seeking,
 //       .auto_party, .away and .languages - the result row's marks and language letters.
-// v190: FurnishingPlacement.growth and seed - the plant of a flowerpot.
-pub const PROTOCOL_VERSION: u32 = 190;
+// v193: ViewerEvent::EntityJumped, s2c 0x11E.
+// v194: FurnishingPlacement.growth and seed - the plant of a flowerpot.
+pub const PROTOCOL_VERSION: u32 = 194;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -4937,6 +4938,11 @@ pub enum ViewerEvent {
         kind: PartyCallKind,
         sender: String,
     },
+
+    /// s2c 0x11E: `actor_id` jumps once.
+    EntityJumped {
+        actor_id: u32,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -6032,7 +6038,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 190;
+        const VERSION: u32 = 194;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

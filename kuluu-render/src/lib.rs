@@ -47,6 +47,8 @@ pub use kuluu_render_world::combat_popup;
 #[cfg(test)]
 mod composition_tests;
 #[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_actors::chair_seat;
+#[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::corpse_fade;
 pub use kuluu_render_actors::cutscene_actor_state;
 #[cfg(not(target_arch = "wasm32"))]
@@ -60,6 +62,8 @@ pub use kuluu_render_actors::ffxi_actor_render;
 pub use kuluu_render_actors::fishing_nudge;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::fishing_rod;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_actors::jump;
 pub use kuluu_render_actors::look_at_gates;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::look_resolver;
@@ -471,6 +475,8 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add(actor_draw_budget::ActorDrawBudgetPlugin)
             .add(mount_departure::BaselineMountDeparturePlugin)
             .add(fishing_rod::FishingActorPresentationPlugin)
+            .add(chair_seat::ChairSeatPlugin)
+            .add(jump::JumpPlugin)
             .add(weapon_effect::WeaponEffectPlugin)
             .add(water_ripple::WaterRipplePlugin)
             .add(footmark::FootmarkPlugin)

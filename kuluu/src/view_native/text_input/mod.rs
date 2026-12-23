@@ -66,10 +66,12 @@ pub use search_comment::SearchCommentPlugin;
 pub use search_criteria::SearchCriteriaPlugin;
 pub use search_menu::SearchMenuPlugin;
 mod assist_moderation;
+mod item_name_cache;
 mod link_menu_session;
 mod phrase_picker;
 mod player_search;
 pub use assist_moderation::AssistModerationPlugin;
+pub use item_name_cache::ItemNameCachePlugin;
 pub use link_menu_session::LinkMenuSessionPlugin;
 pub use phrase_picker::PhrasePickerPlugin;
 pub use player_search::{PlayerSearchSubmit, PlayerSearchUiPlugin, SearchFilter, SearchOrigin};
@@ -1468,6 +1470,8 @@ fn self_state_facts<'a>(
         sub_target_open: scene_state.sub_target_open,
         attack_stance: snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK,
         mounted: snapshot.self_mount.is_some(),
+        healing: snapshot.self_server_status == ffxi_proto::decode::animation::HEALING,
+        on_chair: ffxi_proto::decode::animation::chair_index(snapshot.self_server_status).is_some(),
         costume: snapshot
             .status_icons
             .contains(&crate::view_native::slash_commands::COSTUME_EFFECT_ID),

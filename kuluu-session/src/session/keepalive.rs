@@ -444,6 +444,8 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::RequestEmoteList
             | AgentCommand::RequestMapMarkers
             | AgentCommand::RollDice
+            | AgentCommand::Jump
+            | AgentCommand::SitChair { .. }
             | AgentCommand::Volunteer { .. } => self.action_command(cmd).await,
             AgentCommand::WidescanRequest
             | AgentCommand::WidescanTrack { .. }
@@ -1921,7 +1923,7 @@ impl<'a> Keepalive<'a> {
         let trigger = EventTrigger {
             event_zone: ev.event_num,
             mode: ev.event_mode,
-            text_zone: ev.event_num,
+            table_id: ev.event_num,
             unique_no: self.self_char_id,
             act_index: self.ctx.self_act_index.unwrap_or(0),
             event_id: ev.event_para,
@@ -1947,7 +1949,7 @@ impl<'a> Keepalive<'a> {
         }
         let participants = self
             .dialog_session
-            .event_participants(trigger.event_zone, trigger.event_id);
+            .event_participants(trigger.table_id, trigger.event_id);
         let Some(own) = self.ctx.self_act_index else {
             return Some(trigger);
         };

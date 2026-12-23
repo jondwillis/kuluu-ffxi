@@ -11,9 +11,11 @@
 //! [`ffxi_dat::furnishing::FurnishingRecord::placed_pose`] and the model from
 //! [`ffxi_dat::vehicle::static_model_file_id`], the reference's furniture
 //! model map. The model file's auto-run generators run on the drawn
-//! furnishing. A furnishing that is not raised carries a
-//! [`FurnitureCollisionBox`], which the walker treats as solid. Mannequins and
-//! the other special builders are not drawn yet, and a guest sees no furniture.
+//! furnishing. In the rooms the reference blocks in, a furnishing that is not
+//! raised carries a [`FurnitureCollisionBox`], which the walker treats as
+//! solid. Mannequins, statues and the other skeleton furnishings are not drawn
+//! yet. A guest sees the host's furniture, which the server sends in the
+//! guest's safes.
 //!
 //! [`SceneSnapshot::furnishings`]: kuluu_snapshot::SceneSnapshot::furnishings
 
@@ -21,7 +23,9 @@ use std::sync::Arc;
 
 use bevy::prelude::*;
 use bevy::tasks::{futures_lite::future, AsyncComputeTaskPool, Task};
-use ffxi_dat::furnishing::{FurnishingCell, FurnishingTable, FURNISHING_DATA_FILE_ID};
+use ffxi_dat::furnishing::{
+    room_blocks_movement, FurnishingCell, FurnishingTable, FURNISHING_DATA_FILE_ID,
+};
 use ffxi_dat::vehicle::static_model_file_id;
 use kuluu_snapshot::{FurnishingPlacement, SceneSnapshot};
 
@@ -196,19 +200,21 @@ impl FurnishingTableSource {
     }
 }
 
-/// The placements the current room shows: the player's own Mog House, and
-/// only the furnishings stored on the floor the player stands on.
+/// The placements the current room shows: in any Mog House, the furnishings
+/// stored on the floor the player stands on.
 pub(crate) fn shown_placements(
     snapshot: &SceneSnapshot,
 ) -> impl Iterator<Item = &FurnishingPlacement> {
     let floor = snapshot
         .myroom
         .map(|room| u8::from(room.sub_map == ffxi_proto::decode::ServerLoginMyroom::SUB_MAP_2F));
-    let own_room = snapshot.self_in_mog_house() && !snapshot.self_in_another_mog_house();
+    // A visitor's safes hold the host's placed items: LSB sends them in
+    // place of the visitor's own, and the reference draws them.
+    let in_room = snapshot.self_in_mog_house();
     snapshot
         .furnishings
         .iter()
-        .filter(move |placement| own_room && Some(placement.floor) == floor)
+        .filter(move |placement| in_room && Some(placement.floor) == floor)
 }
 
 /// The transform and model file of `placement` as the room of `room_model`
@@ -224,6 +230,7 @@ fn placed_furnishing(
     let transform = crate::transport::native_model_transform(Vec3::from_array(position), yaw);
     let solid = record
         .collision_box(position[1])
+        .filter(|_| room_blocks_movement(room_model, placement.floor))
         .map(|(min, max)| FurnitureCollisionBox {
             min: Vec3::from_array(min),
             max: Vec3::from_array(max),
@@ -482,7 +489,7 @@ mod tests {
     }
 
     #[test]
-    fn only_the_own_room_and_the_current_floor_show_furniture() {
+    fn any_mog_house_shows_the_furniture_of_the_current_floor() {
         let upstairs = FurnishingPlacement { floor: 1, ..bed() };
         let shown = |snap: &SceneSnapshot| shown_placements(snap).copied().collect::<Vec<_>>();
         assert_eq!(shown(&snapshot(vec![bed(), upstairs], Some(0))), [bed()]);
@@ -490,7 +497,7 @@ mod tests {
         assert!(shown(&snapshot(vec![bed()], None)).is_empty(), "outside");
         let mut guest = snapshot(vec![bed()], Some(0));
         guest.mh_guest = Some(true);
-        assert!(shown(&guest).is_empty(), "another player's room");
+        assert_eq!(shown(&guest), [bed()], "another player's room");
     }
 
     #[test]
@@ -517,7 +524,12 @@ mod tests {
 
     #[test]
     fn a_drawn_floor_furnishing_is_solid_until_it_leaves() {
-        let mut app = app(snapshot(vec![bed()], Some(0)));
+        let mut home = snapshot(vec![bed()], Some(0));
+        home.myroom = home.myroom.map(|room| MyRoom {
+            model: 0x0121,
+            ..room
+        });
+        let mut app = app(home);
         app.update();
         let boxes = |app: &mut App| {
             let mut query = app.world_mut().query::<&FurnitureCollisionBox>();

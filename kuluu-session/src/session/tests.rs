@@ -921,6 +921,24 @@ fn map_markers_req_is_header_only() {
     assert_eq!(u16::from_le_bytes([buf[2], buf[3]]), 0x2345, "sync");
 }
 
+/// c2s 0x11D is 12 bytes: id, entity index, two zero bytes. c2s 0x113 is 12 bytes: the
+/// mode word and the chair number.
+#[test]
+fn jump_and_chair_requests_carry_their_words() {
+    let jump = build_subpacket_jump(1, 0x0102_0304, 0x0506);
+    assert_eq!(
+        u16::from_le_bytes([jump[0], jump[1]]) & framing::SUBPACKET_OPCODE_MASK,
+        ffxi_proto::map::c2s::JUMP
+    );
+    assert_eq!(&jump[4..], &[4, 3, 2, 1, 6, 5, 0, 0]);
+    let chair = build_subpacket_sitchair(1, 2, 9);
+    assert_eq!(
+        u16::from_le_bytes([chair[0], chair[1]]) & framing::SUBPACKET_OPCODE_MASK,
+        ffxi_proto::map::c2s::SITCHAIR
+    );
+    assert_eq!(&chair[4..], &[2, 0, 0, 0, 9, 0, 0, 0]);
+}
+
 /// c2s 0x119 GP_CLI_COMMAND_EMOTE_LIST is header-only (4 bytes, 1 word).
 #[test]
 fn emote_list_req_is_header_only() {
@@ -3154,7 +3172,7 @@ fn event_actor_load_admits_only_the_loading_event_key() {
     let trigger = EventTrigger {
         mode: 0,
         event_zone: 1,
-        text_zone: 1,
+        table_id: 1,
         unique_no: 0x0100_0001,
         act_index: 1,
         event_id: 7,
@@ -3472,7 +3490,7 @@ const PASHHOW_ZONE: u16 = 109;
 /// by vendor/server/scripts/globals/conquest.lua xi.conquest.vendorOnTrigger.
 const OUTPOST_VENDOR_EVENT: u16 = 32756;
 /// The vendor dialog reads its strings from Southern San d'Oria's table.
-const OUTPOST_VENDOR_TEXT_ZONE: u16 = 230;
+const OUTPOST_VENDOR_EVENT_NUM2: u16 = 230;
 
 // The conquest outpost vendor: LSB's conquest.lua xi.conquest.vendorOnTrigger
 // calls startEvent(OUTPOST_VENDOR_EVENT, nation, fee, 0, fee / 10, getCP(), 0, 0, 0),
@@ -3493,7 +3511,7 @@ fn event_trigger_0x034_carries_params_and_the_redirected_text_table() {
     data[36..38].copy_from_slice(&PASHHOW_CONQUEST_BANNER_ACT_INDEX.to_le_bytes());
     data[38..40].copy_from_slice(&PASHHOW_ZONE.to_le_bytes());
     data[40..42].copy_from_slice(&OUTPOST_VENDOR_EVENT.to_le_bytes());
-    data[44..46].copy_from_slice(&OUTPOST_VENDOR_TEXT_ZONE.to_le_bytes());
+    data[44..46].copy_from_slice(&OUTPOST_VENDOR_EVENT_NUM2.to_le_bytes());
 
     let sub = framing::SubPacket {
         opcode: ffxi_proto::map::s2c::EVENTNUM,
@@ -3509,19 +3527,19 @@ fn event_trigger_0x034_carries_params_and_the_redirected_text_table() {
     );
     assert_eq!(t.event_zone, PASHHOW_ZONE);
     assert_eq!(
-        t.text_zone, OUTPOST_VENDOR_TEXT_ZONE,
-        "EventNum2 redirects the string table"
+        t.table_id,
+        OUTPOST_VENDOR_EVENT_NUM2 + 1000,
+        "an EventNum2 other than EventNum selects the shared table EventNum2+1000"
     );
     assert_eq!(t.params[0], NATION);
     assert_eq!(t.params[1], FEE);
     assert_eq!(t.params[4], CP);
 }
 
-// 0x033 has no EventNum2 field at all, so the strings come from the zone the
-// script lives in rather than from a zero we would otherwise resolve as
-// zone 0.
+// 0x033 has no EventNum2 field at all, so it takes EventNum rather than a zero
+// that would select the shared table 1000.
 #[test]
-fn event_trigger_without_a_text_table_falls_back_to_the_event_zone() {
+fn event_trigger_without_an_event_num2_field_keeps_event_num() {
     let mut data = vec![0u8; 108];
     data[6..8].copy_from_slice(&109u16.to_le_bytes());
     let sub = framing::SubPacket {
@@ -3531,7 +3549,7 @@ fn event_trigger_without_a_text_table_falls_back_to_the_event_zone() {
     };
     let t = event_trigger(&sub).expect("trigger");
     assert_eq!(t.event_zone, 109);
-    assert_eq!(t.text_zone, 109);
+    assert_eq!(t.table_id, 109);
 }
 
 #[test]
@@ -10363,7 +10381,7 @@ fn load_trigger() -> crate::event_dialog::EventTrigger {
     crate::event_dialog::EventTrigger {
         mode: 0,
         event_zone: 234,
-        text_zone: 234,
+        table_id: 234,
         unique_no: 7,
         act_index: 0x400,
         event_id: 1,

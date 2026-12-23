@@ -372,6 +372,17 @@ fn segment(source: &impl ContactSource, feet: Vec3, requested: Vec3) -> ContactR
     }
 }
 
+/// Where a placement settles from its arrival height onto `floor`: the wall push at the
+/// arrival height first, then the descent. The reference ends on these points in zone 47
+/// (docs/zone47-fade-push-survey-131d-w127-20261206.json); a push at floor height alone
+/// misses the walls above the arrival floor.
+pub fn settle_placement(source: &impl ContactSource, arrival: Vec3, floor: f32) -> Vec3 {
+    let pushed = resolve_contact(source, arrival, arrival).feet;
+    let below = Vec3::new(pushed.x, floor, pushed.z);
+    let landed = resolve_contact(source, pushed, below).feet;
+    Vec3::new(landed.x, floor, landed.z)
+}
+
 /// Resolve one requested displacement, including long-segment subdivision.
 pub fn resolve_contact(source: &impl ContactSource, feet: Vec3, requested: Vec3) -> ContactResult {
     if !feet.is_finite() || !requested.is_finite() {
@@ -672,5 +683,41 @@ mod tests {
             heights[2..].iter().all(|&y| (y - heights[29]).abs() < 1e-6),
             "{heights:?}"
         );
+    }
+}
+
+/// Zone 47 beside its wall corner, where `!pos` places above the floor.
+#[cfg(test)]
+mod real_dat_placement_tests {
+    use super::{settle_placement, MzbCollisionGeometry};
+    use bevy::math::Vec3;
+    use kuluu_render::dat_mzb::{build_collision_geometry, load_mzb_placed};
+
+    const ARRIVAL_HEIGHT: f32 = 8.0;
+    const FLOOR: f32 = 7.163393;
+    const TOLERANCE: f32 = 0.005;
+
+    #[test]
+    fn a_placement_beside_a_wall_settles_where_the_reference_does() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let root = root.with_overlays(vec![]);
+        let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(47).unwrap();
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
+        let (meshes, instances) = load_mzb_placed(&root, file_id, None).unwrap();
+        let geometry = MzbCollisionGeometry::from_block(build_collision_geometry(
+            &meshes,
+            &instances,
+            Some(file_id),
+        ));
+        // `!pos x -8.0 -1.3 47` in Bevy coordinates, and the reference's resting point.
+        for (x, rest) in [(-1.7, (-1.863, 1.651)), (-1.2, (-0.701, 1.790))] {
+            let settled = settle_placement(&geometry, Vec3::new(x, ARRIVAL_HEIGHT, 1.3), FLOOR);
+            assert!(
+                settled.distance(Vec3::new(rest.0, FLOOR, rest.1)) < TOLERANCE,
+                "{x}: {settled}"
+            );
+        }
     }
 }

@@ -58,6 +58,22 @@ const HEIGHT_UNIT: f32 = 0.01;
 /// pass (VA 0x1016FF00).
 const COLLISION_FLOOR_Y: f32 = -0.1;
 
+/// Mannequins (0x100..=0x107) and the other items the reference builds as
+/// skeleton actors. Its movement contact pass tests only model actors, so they
+/// do not block (VA 0x101CE980, 0x1016FF00).
+const SKELETON_FURNISHINGS: std::ops::RangeInclusive<u16> = 0x100..=0x12B;
+
+/// The ground-floor room models whose furniture blocks movement
+/// (VA 0x100F9790).
+const SOLID_GROUND_ROOM_MODELS: std::ops::RangeInclusive<u16> = 0x121..=0x123;
+
+/// Whether placed furniture blocks the player in the room of `room_model` on
+/// `floor`: every second floor, and the ground floor of the home-nation city
+/// rooms (VA 0x10094190, 0x100F9790).
+pub fn room_blocks_movement(room_model: u16, floor: u8) -> bool {
+    floor != 0 || SOLID_GROUND_ROOM_MODELS.contains(&room_model)
+}
+
 /// The room model whose ground-floor wall slots stand further from the wall
 /// (VA 0x101CE460).
 const NARROW_WALL_ROOM_MODEL: u16 = 0x121;
@@ -180,10 +196,12 @@ impl FurnishingRecord {
     /// Smallest and largest corner of the box that blocks the player, relative
     /// to the furnishing's origin, in DAT units at rotation 0. It covers the
     /// footprint, reaches 1.0 above the origin and half the record's height
-    /// below it. `None` when the furnishing at `origin_y` is raised too high to
-    /// block (VA 0x101CE980, 0x1016FF00, 0x1016EB50).
+    /// below it. `None` for a skeleton furnishing and when the furnishing at
+    /// `origin_y` is raised too high to block (VA 0x101CE980, 0x1016FF00,
+    /// 0x1016EB50). The room must also block ([`room_blocks_movement`]).
     pub fn collision_box(&self, origin_y: f32) -> Option<([f32; 3], [f32; 3])> {
-        (origin_y >= COLLISION_FLOOR_Y).then(|| {
+        let solid = origin_y >= COLLISION_FLOOR_Y && !SKELETON_FURNISHINGS.contains(&self.item);
+        solid.then(|| {
             let x = f32::from(self.width) * CELL / 2.0;
             let z = f32::from(self.depth) * CELL / 2.0;
             let bottom = f32::from(self.height) * HEIGHT_UNIT / 2.0;
@@ -477,6 +495,17 @@ mod tests {
         assert!(bed.collision_box(-LEVEL_STEP).is_some(), "level 1");
         assert!(bed.collision_box(-2.0 * LEVEL_STEP).is_none(), "level 2");
         assert!(bed.collision_box(GROUND_WALL_Y).is_none(), "on a wall");
+        let statue = FurnishingRecord { item: 0x108, ..bed };
+        assert!(statue.collision_box(0.0).is_none(), "skeleton furnishing");
+    }
+
+    #[test]
+    fn furniture_blocks_in_home_nation_rooms_and_on_second_floors() {
+        assert!(room_blocks_movement(0x121, 0));
+        assert!(room_blocks_movement(0x123, 0));
+        assert!(!room_blocks_movement(0x101, 0));
+        assert!(!room_blocks_movement(0x124, 0));
+        assert!(room_blocks_movement(0x101, 1));
     }
 
     #[test]

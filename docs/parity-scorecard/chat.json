@@ -553,11 +553,11 @@
   {
    "family": "chat",
    "scenario": "Auto-translate: Items category lists recently seen items in name order",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-kg6z",
-   "evidence": "Reference: live alphabetical Items list (survey-portal) and static rule docs/auto-translate-items-research-20261202.md (survey-e1c4-yj, pin 4cb22de, game 30261102_0). Kuluu 43744207 has no picker or Items category (Tab is CycleTarget). Live reference producers: artifacts/survey-e1c4-ym/ (s1-s6; login bag+safe 42 entries, !additem on 'Obtained:', AH category adds all items, received token adds, survives relogin, restart resets, outbound tokens fd 07/09/0a 02 hi lo fd with 0xFF substitution).",
-   "reason_class": "needs-fix",
-   "reason": "Reference picker offers an Items category of recently looked-up items, sorted by name; Kuluu has no picker, cache or item-token encoder.",
+   "evidence": "artifacts/implement-b978-w38/at/sheet-items-keys.png; artifacts/implement-b978-w38/at/ref-survey-e1c4-ym-s1_02_items_open.png; docs/auto-translate-items-research-20261202.md",
+   "reason_class": "none",
+   "reason": "Live check 2026-12-22 (implement-b978-w38, Kuluu ea03737ab, Shadenative): Items lists the inventory items in name order under a row/total header as the stored reference frame of survey-e1c4-ym does; a chosen item sends and echoes as its item token. The auction, received-token and 200-entry rules are covered by unit tests, not this check.",
    "identity": "november"
   },
   {
@@ -775,12 +775,12 @@
   {
    "family": "chat",
    "scenario": "Fellow speech 0x027 TALKNUMWORK2 template 6573 with flags bit 0: speaker name from UniqueNo (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.6.3",
-   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Fellow speech 0x027' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "evidence": "Re-trial 2026-12-22 implement-b978-w40 (Kuluu 7d7d9ea03, local server): artifacts/implement-b978-w40/recheck42/fellow-0x027-kuluu.jpg and fellow-0x027-kuluu-chat.json against the reference half in docs/fellow-marker-lock-paired-observations-zz73-20261202.json (survey-e1c4-zz73, pin 4cb22de1 baseline, game 30261102_0).",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'Synthfellow : You called? / I'm ready to go.'. Kuluu prints the text without the speaker prefix; it ignores the flags-bit-0 UniqueNo name rule (dwfc.6.3 part 3)."
+   "reason_class": "none",
+   "reason": "Kuluu prints 'Synthfellow : You called? / I'm ready to go.' in chat mode 142, the text, speaker and mode of the recorded reference. Synthetic provider packet (not LSB-produced behaviour)."
   },
   {
    "family": "chat",
