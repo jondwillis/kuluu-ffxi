@@ -605,11 +605,11 @@
   {
    "family": "transport",
    "scenario": "Silver Sea ferry cabin: lamp-lit interior lighting and shadow",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.12",
-   "evidence": "docs/transport-paired-observations-20261128.json case silver-sea-boarding-ride-arrival; artifacts/survey-8409-f/cases/fa/07-onboard",
+   "evidence": "artifacts/implement-b978-w40/cabin/cabin-ref-top-kuluu-bottom.jpg (reference artifacts/survey-8409-f/cases/fa/07-onboard/rk.png top half; Kuluu a2ae88d4a, local server with ships, zone 58 at 0 -2.1 0, 2026-12-23)",
    "identity": "november",
-   "reason": "Reference cabin is lamp-lit; Kuluu draws it almost black with a reversed shadow.",
+   "reason": "Kuluu draws the lit lantern, cargo and walls with the same brightness (floor mean within 5 levels of 255) and a short shadow to the right, as the reference.",
    "reason_class": "needs-fix"
   },
   {
