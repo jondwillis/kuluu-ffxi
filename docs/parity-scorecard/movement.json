@@ -474,11 +474,10 @@
   {
    "family": "movement",
    "scenario": "Locked-on analog stick travel at 30, 60, 120 and 150 degrees from the facing: travel angle, speed and motion set",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.7.1",
-   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-02 (survey-f8a8-w28), 1.0 s stick holds locked on Tami in Bastok Mines. Reference travel angle follows the stick (32, 60, 113 deg for 30, 60, 120) and the speed drops with the sector (4.63, 3.58, 3.43 y/s); Kuluu snaps travel to 41.5 deg for 30 and 60 and 133 deg for 120 and 150, and runs the 60 deg stick at 4.47 y/s. Heading stays on Tami in both. 150 deg is wall-limited in the reference and stays a residual gap.",
+   "evidence": "artifacts/implement-b978-w39/lockon-analog/{lockon-kuluu.jsonl,motion-traces.tgz} (Kuluu 26ec8c1a2); reference half artifacts/implement-b978-w40/recheck43/{lockon-analog-runs.jsonl,lockon-motion-traces.tgz} (pin 4cb22de1, virtual gamepad), same Bastok Mines lock on Tami",
+   "reason": "Re-trial (Kuluu 26ec8c1a2, virtual gamepad): the stick angle now drives the locked walk. Travel over a 1 s push is within 6.5 degrees of the reference at 30 to 150 degrees; motion sets run/mvr/mvb switch between 40 and 46 and between 130 and 135 (reference 40-46 and 135-140). Path length is 0.88 to 0.96 of the reference.",
    "identity": "november-virtual-gamepad-34d136d"
   },
   {
@@ -606,11 +605,10 @@
   {
    "family": "movement",
    "scenario": "Locked-on analog stick travel at 150 and -150 degrees from the facing in open ground: speed and motion set",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.7.1",
-   "evidence": "docs/lockon-analog-150-open-ground-paired-observations-20261204.json",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-04 (survey-0a90-w19), 1.0 s stick holds locked on Tami, open ground, two repeats each side. The reference moves at 1.3-1.6 y/s (backward gait past the 135 degree sector edge); Kuluu moves at 3.65-3.77 y/s (side-step gait). Travel angle is close (reference 135, Kuluu 131 deg early) and heading stays on Tami in both. Same sector fix as the 30/60/120 row.",
+   "evidence": "artifacts/implement-b978-w39/lockon-analog/{lockon-kuluu.jsonl,motion-traces.tgz} (Kuluu 26ec8c1a2); reference half artifacts/implement-b978-w40/recheck43/{lockon-analog-runs.jsonl,lockon-motion-traces.tgz} (pin 4cb22de1, virtual gamepad), same Bastok Mines lock on Tami",
+   "reason": "Re-trial (Kuluu 26ec8c1a2, virtual gamepad): mvb at 150 and -150, 1 s path 1.72 to 1.84 yalms against the reference 2.08 to 2.10 (within the 0.4 y/s bound of the Bead).",
    "identity": "november-virtual-gamepad-75b23616"
   },
   {

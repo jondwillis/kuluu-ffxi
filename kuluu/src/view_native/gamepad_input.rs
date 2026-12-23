@@ -7,7 +7,9 @@ use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
 use bevy::input::gamepad::GamepadButton;
+use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
 use kuluu_render::hud::macro_bar::{MacroBarState, MacroRow};
+use kuluu_render::hud_hide::HudHidden;
 use kuluu_render::keybinds::pad::{apply_camera_stick_deadzone, apply_stick_deadzone};
 use kuluu_render::{Action, Bindings, InputMode, PadAction, PadBindings};
 
@@ -27,6 +29,7 @@ impl Plugin for GamepadInputPlugin {
             .init_resource::<PadStickIntent>()
             .init_resource::<PadPressed>()
             .add_message::<PadKeyEvent>()
+            .add_message::<OpenSoftwareKeyboard>()
             .add_systems(
                 PreUpdate,
                 track_primary_gamepad_system.before(bevy::input::InputSystems),
@@ -43,6 +46,34 @@ impl Plugin for GamepadInputPlugin {
                     .run_if(in_state(AppPhase::InGame)),
             )
             .add_systems(OnExit(AppPhase::InGame), drain_pad_state);
+    }
+}
+
+/// The pad asked for the software keyboard. No keyboard key sends this.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct OpenSoftwareKeyboard;
+
+/// Config > Misc. 4 > Software Keyboard, whose value 0 is Off.
+const SOFTWARE_KEYBOARD: ConfigKey = ConfigKey::new("software_keyboard");
+
+/// What pad function 12 does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Function12 {
+    Screenshot,
+    OpenSoftwareKeyboard,
+    Nothing,
+}
+
+/// The reference takes a screenshot while the windows are hidden. Otherwise it
+/// opens the software keyboard from the field with no menu open, unless the
+/// option is Off (docs/software-keyboard-research-20261202.md s2).
+fn function_12(windows_hidden: bool, in_world: bool, keyboard_on: bool) -> Function12 {
+    if windows_hidden {
+        Function12::Screenshot
+    } else if in_world && keyboard_on {
+        Function12::OpenSoftwareKeyboard
+    } else {
+        Function12::Nothing
     }
 }
 
@@ -455,10 +486,6 @@ pub(super) fn pad_action_effect(action: PadAction, in_world: bool) -> PadEffect 
             presses: &[Action::ToggleFirstPerson],
             key: None,
         },
-        (PadAction::Screenshot, _) => PadEffect {
-            presses: &[Action::Screenshot],
-            key: None,
-        },
         (PadAction::HideWindows, _) => PadEffect {
             presses: &[Action::ToggleHud],
             key: None,
@@ -468,8 +495,15 @@ pub(super) fn pad_action_effect(action: PadAction, in_world: bool) -> PadEffect 
             key: Some(Action::OpenChat),
         },
         (PadAction::OpenChat, false) => none,
-        // These carry no `Action`: [`PadPressed`] flags them for their owners.
-        (PadAction::CtrlMacroBar | PadAction::AltMacroBar | PadAction::Logout, _) => none,
+        // These carry no `Action`: [`PadPressed`] flags them for their owners,
+        // and function 12 goes through [`function_12`].
+        (
+            PadAction::CtrlMacroBar
+            | PadAction::AltMacroBar
+            | PadAction::Logout
+            | PadAction::Screenshot,
+            _,
+        ) => none,
     }
 }
 
@@ -518,6 +552,9 @@ pub(super) fn gamepad_action_system(
     macro_bar: Option<Res<MacroBarState>>,
     mut pad_pressed: ResMut<PadPressed>,
     mut pad_key_writer: MessageWriter<PadKeyEvent>,
+    hud_hidden: Option<Res<HudHidden>>,
+    config: Option<Res<ConfigFieldValues>>,
+    mut software_keyboard: MessageWriter<OpenSoftwareKeyboard>,
     windows: Query<Entity, With<PrimaryWindow>>,
     time: Res<Time<Real>>,
     mut menu_repeat: Local<(LauncherNavRepeat, bool)>,
@@ -558,6 +595,24 @@ pub(super) fn gamepad_action_system(
                 }
                 _ => {}
             }
+        }
+        if pad_action == PadAction::Screenshot {
+            match function_12(
+                hud_hidden.as_ref().is_some_and(|h| h.manual),
+                in_world,
+                config
+                    .as_ref()
+                    .is_some_and(|c| c.get_or(SOFTWARE_KEYBOARD, 0) != 0),
+            ) {
+                Function12::Screenshot => {
+                    pad_pressed.fired.insert(Action::Screenshot);
+                }
+                Function12::OpenSoftwareKeyboard => {
+                    software_keyboard.write(OpenSoftwareKeyboard);
+                }
+                Function12::Nothing => {}
+            }
+            continue;
         }
         let effect = pad_action_effect(pad_action, in_world);
         pad_pressed.fired.extend(effect.presses.iter().copied());
@@ -851,7 +906,6 @@ mod tests {
             (PadAction::Autorun, Action::ToggleAutorun),
             (PadAction::HealLock, Action::ToggleLockOn),
             (PadAction::ViewToggle, Action::ToggleFirstPerson),
-            (PadAction::Screenshot, Action::Screenshot),
             (PadAction::HideWindows, Action::ToggleHud),
         ] {
             let effect = pad_action_effect(pad, true);
@@ -861,6 +915,24 @@ mod tests {
             );
             assert_eq!(effect.key, None, "{pad:?}");
         }
+    }
+
+    #[test]
+    fn function_12_screenshots_hidden_windows_else_opens_the_keyboard() {
+        for in_world in [true, false] {
+            for keyboard_on in [true, false] {
+                assert_eq!(
+                    function_12(true, in_world, keyboard_on),
+                    Function12::Screenshot
+                );
+            }
+        }
+        assert_eq!(
+            function_12(false, true, true),
+            Function12::OpenSoftwareKeyboard
+        );
+        assert_eq!(function_12(false, true, false), Function12::Nothing);
+        assert_eq!(function_12(false, false, true), Function12::Nothing);
     }
 
     #[test]
@@ -925,7 +997,8 @@ mod tests {
         without
             .init_resource::<PadStickIntent>()
             .init_resource::<PadPressed>()
-            .add_message::<PadKeyEvent>();
+            .add_message::<PadKeyEvent>()
+            .add_message::<OpenSoftwareKeyboard>();
         assert_eq!(named(&mut without, PreUpdate, "gamepad_stick_system"), 0);
         without.update();
         assert!(!without.world().contains_resource::<PrimaryGamepad>());
@@ -1024,6 +1097,7 @@ mod tests {
             .insert_resource(InputMode::World)
             .add_message::<LauncherNav>()
             .add_message::<PadKeyEvent>()
+            .add_message::<OpenSoftwareKeyboard>()
             .add_systems(
                 PreUpdate,
                 track_primary_gamepad_system.before(bevy::input::InputSystems),

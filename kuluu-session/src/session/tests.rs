@@ -11669,6 +11669,19 @@ fn event_speech_zero_params_colour_nothing() {
     );
 }
 
+/// Unused item ids carry the log name ".", which an estimate's hour or minute
+/// parameter can name; its closing full stop stays plain.
+#[test]
+fn event_speech_placeholder_item_names_colour_nothing() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let items = crate::event_dialog::ItemWording::new(Some(std::sync::Arc::new(root)));
+    let text = "The ship bound for Mhaura will arrive in about 9 hours (20 minutes in Earth time).";
+    assert!(event_speech_item_spans(text, &[9, 20], &items).is_empty());
+}
+
 /// The Pilgrim Moogle's Gaol line: the log colours the whole plural key-item
 /// name "Moglophones II", not its singular stem "Moglophone".
 #[test]
