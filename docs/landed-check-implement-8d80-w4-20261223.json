@@ -67,9 +67,28 @@
    "damage": "A 12-point hit draws the number and hit spark; the corse keeps its height and pose.",
    "death": "setHP 0, 19.9 fps: flat cloak pile, body gone at 16.7 s after the send (reference 16.8 s). No yellow-green pillar in any frame of 0 to 20 s. The corse was not casting when it died.",
    "bat": "King Ranperre's Tomb (190): Wind Bats 17555615 server height 6.51, drawn 6.93; Grave Bat 17555617 server 7.20, drawn 7.45. Wind Bats frames show the swarm above its own floor shadow with wing motion, so the hover stays. No pre-change capture on this spot."
+  },
+  {
+   "bead": "kuluu-next-w7r7.145",
+   "kuluu": "Kuluu d9fb4591a, executable build implement-1462 batch33",
+   "evidence": [
+    "artifacts/implement-8d80-w4/popup_sheet.jpg"
+   ],
+   "result": "Miss! draws fully over the player's head with engaged Wind Bats (zone 190). The row was already matched by implement-b978-w39 with number popups and both occlusion cases; main uses a 1.1 yalm depth lead, not the 0.85 of this Bead.",
+   "limits": "One-digit and two-digit numbers and a tree occluder were not recaptured. Row not changed."
+  },
+  {
+   "bead": "kuluu-next-f6s0.20.41",
+   "kuluu": "Kuluu d9fb4591a, executable build implement-1462 batch33",
+   "evidence": [
+    "artifacts/implement-8d80-w4/portal/p0_kuluu.png"
+   ],
+   "reference": "artifacts/implement-b978-w40/q/zitah_portal_quad_pair.png (left half)",
+   "result": "still different: at !pos -344.5 -0.07 -171 288 the portal flare draws square quads with hard edges (two visible); the reference draws a round halo. Row not changed."
   }
  ],
  "not_run": [
-  "kuluu-next-w7r7.145"
+  "kuluu-next-w7r7.43",
+  "kuluu-next-w7r7.70"
  ]
 }
