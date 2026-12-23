@@ -9265,16 +9265,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.153",
    "identity": "november",
    "scenario": "Monster family atmo Atomos (model 2325) (group 554): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "artifacts/implement-b978/atmo2325/pair_shadow.jpg | artifacts/implement-b978/atmo2325/kuluu_main52_death.jpg | artifacts/implement-b978/atmo2325/sheet_ref.jpg | docs/monster-family-tier1-paired-observations-20261206-survey-131d-w265.json",
-   "reason": "Paired with the stored reference frames 2026-12-23 (Kuluu 0436b7f54): purple fog, no body, and the fog end (15 to 18 s after death) agree. Kuluu also draws a round ground shadow under the mob until the fog ends; the reference draws none.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.153"
-   ]
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w39/atmo153/kuluu_fixed_idle.jpg; artifacts/implement-b978-w39/atmo153/death_sheet.jpg; artifacts/implement-b978/atmo2325/sheet_ref.jpg; artifacts/implement-b978/atmo2325/pair_shadow.jpg",
+   "reason": "Fog, no body, no ground shadow and fog end 15 to 18 s after death match the recorded reference."
   },
   {
    "family": "world-render",
@@ -15824,6 +15820,16 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Both draw the same hanging beaded garland cage at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bas (model 766) (group 220): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The prop is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
    "reason_class": null
   }
  ]

@@ -234,12 +234,11 @@
   {
    "family": "map",
    "scenario": "Map: empty marker slot menu default focus skips disabled Mark",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-z9kp.1",
-   "evidence": "Paired current trial at reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, FFXiMain SHA-256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; Surveyref charid 9 and Surveynat charid 10, both West Ronfaure zone 100 at (-432,-50.24,368), first slot empty. Reference frame artifacts/parity-survey-ad08/ref-marker-slot-menu-repeat.png selects Markers. Kuluu source 361bef1c3fa2d9d36cbe6109a06828c60a38b624, executable SHA-256 490e944410c585b244d1be68345b97b9bf45f84e200ebf86722befe0ca4ceefa, baseline menu profile, Reference Minimum 30 FPS, UI scale 1; artifacts/parity-survey-ad08/kuluu-marker-slot-menu-repeat.png selects Mark, and kuluu-empty-mark-action.png shows Confirm leaves the menu unchanged. No marker or settings were changed.",
-   "reason_class": "needs-fix",
+   "evidence": "artifacts/implement-b978/marker-menu/pairs.jpg (reference left, Kuluu 0af9be05e right)",
    "identity": "november",
-   "reason": "On an empty slot, the reference skips disabled Mark and focuses Markers. Kuluu focuses the disabled Mark row; Confirm is inert, so opening placement needs an extra Down input."
+   "reason": "Paired 2026-12-23 on a fresh login: both clients open the first empty slot on the dim Mark row, then reopen on the row last used (Markers, Change Name), on Delete after a marker is placed and on Markers after Delete. The reference does not skip Mark; the older capture showed a remembered row."
   },
   {
    "family": "map",

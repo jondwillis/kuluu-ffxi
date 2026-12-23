@@ -978,6 +978,7 @@ impl SessionState {
             | AgentEvent::MapOpen { .. }
             | AgentEvent::MapMarkerPlaced { .. }
             | AgentEvent::MapMarkerRemoved { .. }
+            | AgentEvent::MapViewSet(_)
             | AgentEvent::MapClosed => false,
             AgentEvent::EventActorPlaced {
                 id,

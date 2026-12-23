@@ -291,8 +291,22 @@ pub use self_chat::*;
 // v200: FurnishingPlacement.growth and seed - the plant of a flowerpot. CutsceneCue::
 //       SoundEffectLimit (0xD9). ActorFieldChange::Rotation and ResetRotation (0xD8).
 // v201: CharFlags.level_sync and PartyMember.is_level_sync - Level Sync marker and designee.
-// v202: FurnishingPlacement.mannequin - the look and pose of a mannequin.
-pub const PROTOCOL_VERSION: u32 = 202;
+// v202: ViewerEvent::MapViewSet - the event's map window view (script 0xB4 case 0x14).
+// v203: FurnishingPlacement.mannequin - the look and pose of a mannequin.
+pub const PROTOCOL_VERSION: u32 = 203;
+
+/// One view change of an event's map window: the offset of the view centre from
+/// the sheet centre in thousandths of a unit of a 512-unit window, the zoom in
+/// thousandths, the rate in thousandths (0 applies at once) and the curve (1
+/// linear, 2 ease out, 3 ease in).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MapViewCommand {
+    pub x_milli: i32,
+    pub y_milli: i32,
+    pub zoom_milli: i32,
+    pub rate_milli: i32,
+    pub curve: u8,
+}
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -5022,6 +5036,8 @@ pub enum ViewerEvent {
     ChocoboDigStarted {
         actor_id: u32,
     },
+    /// Event script 0xB4 case 0x14: set or animate the open map window's view.
+    MapViewSet(MapViewCommand),
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -6120,7 +6136,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 202;
+        const VERSION: u32 = 203;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

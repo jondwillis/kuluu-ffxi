@@ -4,6 +4,7 @@
 //! model calls for each frame. Here an actor is `submitted` when at least one of its actor meshes
 //! is in the operator camera's visible mesh list, that is after visibility and frustum culling.
 //! Visible-list membership does not prove that pixels reach the screen: occlusion is not tested.
+//! `bounds` is the world min and max corner over an actor's mesh bounds, null without any.
 //!
 //! The reply also carries the Character Models Displayed and Clipping Plane positions and the
 //! clipping factors in effect, so a paired worker can record the settings beside the actors.
@@ -20,6 +21,7 @@
 use std::any::TypeId;
 use std::collections::BTreeMap;
 
+use bevy::camera::primitives::Aabb;
 use bevy::camera::visibility::{InheritedVisibility, ViewVisibility, VisibleEntities};
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
@@ -49,6 +51,8 @@ pub struct Scene<'w, 's> {
             Entity,
             Option<&'static InheritedVisibility>,
             Option<&'static ViewVisibility>,
+            Option<&'static Aabb>,
+            Option<&'static GlobalTransform>,
         ),
         With<FfxiActorMeshChild>,
     >,
@@ -96,6 +100,8 @@ struct ActorRow {
     budget_culled: bool,
     /// The owner's Transform translation (Bevy world, y up) when it has one.
     pos: Option<Vec3>,
+    /// World min and max corner over the parts' bounds.
+    bounds: Option<(Vec3, Vec3)>,
 }
 
 pub(super) fn reading(scene: &Scene) -> serde_json::Value {
@@ -106,7 +112,7 @@ pub(super) fn reading(scene: &Scene) -> serde_json::Value {
         view.get(TypeId::of::<Mesh3d>()).iter().copied().collect();
     let mut rows: BTreeMap<u32, ActorRow> = BTreeMap::new();
     let mut unowned = 0u32;
-    for (mesh, inherited, view_vis) in &scene.meshes {
+    for (mesh, inherited, view_vis, aabb, transform) in &scene.meshes {
         let owner = scene
             .parents
             .iter_ancestors(mesh)
@@ -130,6 +136,20 @@ pub(super) fn reading(scene: &Scene) -> serde_json::Value {
         row.view_meshes += u32::from(view_vis.is_some_and(|v| v.get()));
         row.budget_culled = scene.budget_culled.contains(owner_entity);
         row.visible_meshes += u32::from(visible.contains(&mesh));
+        if let Some((aabb, transform)) = aabb.zip(transform) {
+            let affine = transform.affine();
+            let (center, half) = (Vec3::from(aabb.center), Vec3::from(aabb.half_extents));
+            for i in 0..8 {
+                let sign = Vec3::new(
+                    if i & 1 == 0 { -1.0 } else { 1.0 },
+                    if i & 2 == 0 { -1.0 } else { 1.0 },
+                    if i & 4 == 0 { -1.0 } else { 1.0 },
+                );
+                let p = affine.transform_point3(center + sign * half);
+                let (lo, hi) = row.bounds.get_or_insert((p, p));
+                (*lo, *hi) = (lo.min(p), hi.max(p));
+            }
+        }
     }
     let mut reply = response(
         &rows,
@@ -246,6 +266,7 @@ fn response(
                 "budget_culled": row.budget_culled,
                 "submitted": row.visible_meshes > 0,
                 "pos": row.pos.map(|p| serde_json::json!({"x": p.x, "y": p.y, "z": p.z})),
+                "bounds": row.bounds.map(|(lo, hi)| [lo.to_array(), hi.to_array()]),
             })
         })
         .collect();

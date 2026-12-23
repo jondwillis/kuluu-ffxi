@@ -19304,7 +19304,7 @@ mod baseline_motion_tests;
 pub mod test_support;
 #[cfg(any(test, feature = "test-support"))]
 pub use test_support::{
-    advance_actor_pose_standalone_locked, render_actor_for_test,
+    advance_actor_pose_standalone_locked, motionless_render_actor_for_test, render_actor_for_test,
     render_actor_with_routines_for_test, render_actor_with_skeleton_clips,
     set_weapon_effects_for_test,
 };

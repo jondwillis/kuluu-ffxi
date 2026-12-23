@@ -646,6 +646,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.insert_resource(crate::marker_store::load_or_default());
     app.add_plugins(crate::item_order_store::ItemOrderStorePlugin);
     app.add_plugins((
+        crate::keybinds_store::KeyAssignmentBindingsPlugin,
         crate::option_store::OptionStorePlugin,
         crate::ability_order_store::AbilityOrderStorePlugin,
         crate::style_lock_store::StyleLockStorePlugin,

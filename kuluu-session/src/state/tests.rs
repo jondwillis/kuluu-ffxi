@@ -3877,6 +3877,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::MapOpen { .. } => (),
         AgentEvent::MapMarkerPlaced { .. } => (),
         AgentEvent::MapMarkerRemoved { .. } => (),
+        AgentEvent::MapViewSet(_) => (),
         AgentEvent::MapClosed
         | AgentEvent::EventActorPlaced { .. }
         | AgentEvent::EventActorModel { .. }

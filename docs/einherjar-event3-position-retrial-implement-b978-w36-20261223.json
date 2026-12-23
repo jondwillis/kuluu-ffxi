@@ -1,0 +1,22 @@
+{
+  "title": "Einherjar event 3 position request after Yes (c2s 0x05C): both clients add a random offset to the chamber base",
+  "actor": "implement-b978-w36",
+  "date": "2026-12-23",
+  "bead": "kuluu-next-nomr",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "identity": {
+    "server": "ephemeral local server slot 0 (--why db), zone 78",
+    "reference": "pin 4cb22de1, game 30261102_0, launcher baseline, character Surveythrr",
+    "kuluu": "commit 981a4cef0 (worktree build), baseline menu profile, KULUU_TRACE_OUT_IDS=0x05C,0x05B, character Surveythrn"
+  },
+  "method": "!pos 486 -227.6 -20 78, then !exec player:startEvent(3,p0,0,3,20,0,4080,5413,5414), Enter, Up, Enter (Yes). Values are (x, height, z) floats from the 0x05C payload.",
+  "samples": {
+    "p0_30_base": [448, -217.354, -8],
+    "kuluu_p0_30": [[446.855,-217.354,-7.132],[449.131,-217.354,-8.014],[448.394,-217.354,-6.971],[446.965,-217.354,-6.121],[446.725,-217.354,-7.904],[448.223,-217.354,-7.118]],
+    "reference_p0_30": [[448.946,-217.354,-7.864],[449.786,-217.354,-7.497],[448.452,-217.354,-7.817]],
+    "p0_39_base": [-232, 33.646, 8],
+    "kuluu_p0_39": [[-230.866,33.646,7.451],[-232.26,33.646,7.322],[-232.593,33.646,7.967]],
+    "reference_p0_39": [[-233.831,33.646,6.497],[-232.201,33.646,7.809]]
+  },
+  "result": "matched: every sample of both clients lies within 2 yalms of the base on x and z, the height is equal, and both send 0x05C then 0x05B option 1. The exact value is random in both."
+}
