@@ -98,6 +98,15 @@ pub struct VanaSky {
     pub sun_direction: Vec3,
 }
 
+impl VanaSky {
+    /// Unit vector toward the moon in Bevy axes: opposite the sun at every phase, so the
+    /// zone's tilt and fixed clock move it too
+    /// (docs/sun-direction-observations-20261129.json, to_moon_ffxi).
+    pub fn moon_direction(&self) -> Vec3 {
+        -self.sun_direction
+    }
+}
+
 pub fn vana_sky_from_clock(clock: &kuluu_render_core::vana_time::VanaClock) -> VanaSky {
     vana_sky_from_unix(clock.earth_unix_now())
 }
@@ -110,14 +119,6 @@ pub fn vana_sky_from_clock(clock: &kuluu_render_core::vana_time::VanaClock) -> V
 /// Bevy as (x, -y, -z).
 pub fn sun_direction(hour: f32) -> Vec3 {
     tilted_sun_direction(hour, 0.0)
-}
-
-/// The direction toward the moon, in Bevy axes.
-///
-/// The reference moon stays in the x/y plane opposite the untilted sun, whatever the phase.
-/// The disc follows the same path.
-pub fn moon_direction(hour: f32) -> Vec3 {
-    -sun_direction(hour)
 }
 
 /// The direction toward the sun with the sun's circle rotated `tilt_deg` about the world X axis.
@@ -1019,7 +1020,7 @@ pub fn sun_moon_system(
         *sun_light_written = Some((sun_rgb_lin, sun_lux, sun_to_dir, indoors));
     }
 
-    let moon_dir = moon_direction(sky.hour);
+    let moon_dir = sky.moon_direction();
 
     let moon_altitude = moon_dir.y.asin();
     sky.moon_altitude = moon_altitude;
@@ -1737,12 +1738,12 @@ mod tests {
             let before = landscape_lighting(
                 &rec,
                 sun_direction(crossing - 0.01),
-                moon_direction(crossing - 0.01),
+                -sun_direction(crossing - 0.01),
             );
             let after = landscape_lighting(
                 &rec,
                 sun_direction(crossing + 0.01),
-                moon_direction(crossing + 0.01),
+                -sun_direction(crossing + 0.01),
             );
             for n in faces {
                 let step = terrain_irradiance(&before, n).distance(terrain_irradiance(&after, n));
@@ -1964,6 +1965,26 @@ mod tests {
         ZoneCelestial::default().place_bodies(&mut untilted);
         assert!(untilted.sun_direction.distance(sun_direction(21.0)) < 1e-6);
         assert!(untilted.sun_altitude < 0.0);
+    }
+
+    // Zone 291 at 16.844: the reference light 1 travels (-0.9545, -0.2412, -0.1752) in FFXI
+    // axes, the reverse of its sun light (draw #30 of the kuluu-next-fk50.168 frame).
+    #[test]
+    fn the_moon_is_opposite_the_sun_in_a_tilted_zone() {
+        let mut sky = vana_sky_from_unix(EARTH_EPOCH_UNIX as f64);
+        sky.hour = 16.844;
+        ZoneCelestial {
+            tilt_deg: 36.0,
+            clock_override_hour: None,
+        }
+        .place_bodies(&mut sky);
+        let toward_moon_ffxi = Vec3::new(0.9545, 0.2412, 0.1752);
+        let want = Vec3::new(toward_moon_ffxi.x, -toward_moon_ffxi.y, -toward_moon_ffxi.z);
+        assert!(
+            sky.moon_direction().distance(want) < 2e-3,
+            "{:?}",
+            sky.moon_direction()
+        );
     }
 
     // Retail-byte guard (skips without an install): the shipped `@ini` stages of the
