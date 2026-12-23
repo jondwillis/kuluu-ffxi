@@ -10688,6 +10688,24 @@
    "bead": "kuluu-next-f2yc",
    "evidence": "docs/zone-immediate-generator-observations-20261222.json",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Player-race look chasing the player 8 to 11 yalms: no side step clip before the run (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "8 of 8 legs: neither client plays mvl0 or mvr0 before run0; Kuluu 28.3 to 28.5 fps, reference 29.1 fps.",
+   "bead": "kuluu-next-w7r7.149",
+   "evidence": "docs/chase-travel-pick-and-respawn-swing-implement-1462-w78-20261223.json | Kuluu 6b06a2b02, --timing",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Engaged monster respawned under the same id: which standing swing routine its first swing plays (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "3 of 3 kills after an at0? swing: both clients play at0? first after the respawn; the reference record reads 0 on the new actor.",
+   "bead": "kuluu-next-w7r7.151",
+   "evidence": "docs/chase-travel-pick-and-respawn-swing-implement-1462-w78-20261223.json | Kuluu ec3a8b422 plus the 6b06a2b02 change, --timing",
+   "identity": "november"
   }
  ]
 }
