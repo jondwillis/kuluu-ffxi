@@ -2106,27 +2106,9 @@ fn emit_zone_message_chat(
         }),
         s2c::TALKNUMWORK2 => decode::TalkNumWork2::decode(body).map(|t| ZoneMessage {
             message_index: t.message_index(),
-            // Flags bit 0 names the speaker from the UniqueNo entity; String1
-            // is then the string slot (the player named in 8994), not the
-            // speaker.
-            speaker: (!t.hide_name())
-                .then(|| {
-                    if t.flags & decode::TalkNumWork2::FLAG_LOOKUP_NAME != 0 {
-                        names.get(&t.unique_no).cloned()
-                    } else {
-                        t.actor_name()
-                    }
-                })
-                .flatten(),
+            speaker: t.speaker(|id| names.get(&id).cloned()),
             actor: t.actor_name(),
-            // Slots 4-7 come from +0x60..+0x6C; the reference does not read
-            // +0x50..+0x5F (docs/ballista-num47-survey-131d-w138-20261205.json).
-            nums: t
-                .num1
-                .iter()
-                .chain(&t.num2[t.num1.len()..])
-                .copied()
-                .collect(),
+            nums: t.params().to_vec(),
             chat_mode: t.chat_mode(),
         }),
         s2c::TALKNUMNAME => decode::TalkNumName::decode(body).map(|t| ZoneMessage {

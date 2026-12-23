@@ -460,7 +460,9 @@ impl ChatBuffer {
         let start = self.text[..end]
             .char_indices()
             .rev()
-            .take_while(|(_, c)| !c.is_whitespace())
+            .take_while(|(_, c)| {
+                !c.is_whitespace() && ffxi_proto::autotranslate::draft_token_tag(*c).is_none()
+            })
             .last()
             .map_or(end, |(index, _)| index);
         self.cursor = start;

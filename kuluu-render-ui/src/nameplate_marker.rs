@@ -59,9 +59,10 @@ pub mod glyph {
     /// 0x20 through 0x27 (even/odd; ActorTelemetry.cpp).
     pub const BESIEGED_EVEN: u8 = 0xA6;
     pub const BESIEGED_ODD: u8 = 0xA7;
-    /// Allegiance 8 or 9 belligerent marker, shown by the Target window header
-    /// only (`header_marker`).
+    /// Belligerent marker of allegiance 8 or 9, crossed weapons.
     pub const BELLIGERENT: u8 = 0xA9;
+    /// Flamme holder, in place of the type 6 and 7 team glyph while the team word is set.
+    pub const FLAMME: u8 = 0xA5;
     /// NPC away sub-glyphs for away sub-values 5, 6 and 7.
     pub const NPC_AWAY_5: u8 = 0xAE;
     pub const NPC_AWAY_6: u8 = 0xAF;
@@ -124,15 +125,13 @@ fn npc_info_marker(entity: &Entity) -> Option<u8> {
 /// `BuildTelemetryActorName` seeds the primary slot with the linkshell pearl,
 /// so the pearl shows unless a higher-priority state replaces it.
 ///
-/// A non-player carries no player icon. On `CHAR_NPC` (0x0E) retail clears the flags every
-/// one of these markers reads — LFG, auto-party, anonymous, PlayOnline,
-/// linkshell and linkdead are all forced to 0
-/// (research/XIClient/src/XIClient/source/Game/Net/Packets/s2c/0x00E.cpp `RecvCharNpc`) — so NPCs, mobs, pets and trusts
-/// draw a bare name unless [`npc_info_marker`] applies.
+/// A non-player carries no player icon. It shows the [`npc_info_marker`], else the away
+/// sub-glyph or the team glyph of [`resolve_primary`] (docs/lock-ak76-survey-67d9-p64-20261205.json,
+/// docs/lock-bundle-ak76-paired-observations-20261203-w54.json).
 pub fn nameplate_markers(entity: &Entity) -> Vec<u8> {
     let mut markers = Vec::new();
     if !matches!(entity.kind, EntityKind::Pc) {
-        markers.extend(npc_info_marker(entity));
+        markers.extend(npc_info_marker(entity).or_else(|| non_player_marker(entity)));
         return markers;
     }
     let flags = &entity.char_flags;
@@ -162,16 +161,36 @@ pub fn nameplate_markers(entity: &Entity) -> Vec<u8> {
     markers
 }
 
+/// The plate glyph of a non-player beyond the "i" icon: the away sub-glyph or the team glyph.
+/// The other primary rows are not observed on a non-player plate.
+fn non_player_marker(entity: &Entity) -> Option<u8> {
+    let flags = &entity.char_flags;
+    if in_team_block(flags.allegiance) {
+        return team_marker(flags);
+    }
+    if flags.away {
+        return away_sub_marker(flags.npc_away_sub);
+    }
+    None
+}
+
+fn away_sub_marker(sub: u8) -> Option<u8> {
+    match sub {
+        5 => Some(glyph::NPC_AWAY_5),
+        6 => Some(glyph::NPC_AWAY_6),
+        7 => Some(glyph::NPC_AWAY_7),
+        _ => None,
+    }
+}
+
 /// The glyph the Target window header draws for its current target.
 ///
 /// Observed in the reference (docs/gap-731-header-icon-paired-observations-20261203.json,
 /// T1-T11) and specified in bead kuluu-next-bobe: the header shares the
 /// nameplate's precedence list but has no linkshell pearl seed and no
 /// secondary slot, and allegiance 8 or 9 shows [`glyph::BELLIGERENT`] above it.
-/// Unlike the nameplate it runs for every target kind. `npc_away_sub` is the
-/// NPC away sub-value (5, 6 or 7); the snapshot does not carry it yet, so
-/// callers pass 0 and an away NPC shows nothing.
-pub fn header_marker(entity: &Entity, npc_away_sub: u8) -> Option<u8> {
+/// Unlike the nameplate it runs for every target kind.
+pub fn header_marker(entity: &Entity) -> Option<u8> {
     if matches!(entity.char_flags.allegiance, 8 | 9) {
         return Some(glyph::BELLIGERENT);
     }
@@ -180,14 +199,14 @@ pub fn header_marker(entity: &Entity, npc_away_sub: u8) -> Option<u8> {
             return Some(info);
         }
     }
-    resolve_primary(entity, false, npc_away_sub)
+    resolve_primary(entity, false)
 }
 
 /// The primary marker for any entity kind. On a non-player the 0x0E update
 /// clears seeking, auto-party, PlayOnline, linkshell, linkdead and job master
 /// and never writes mentor or new adventurer, so those cannot show. An away
 /// non-player shows its sub-glyph and never falls through.
-fn resolve_primary(entity: &Entity, pearl_seed: bool, npc_away_sub: u8) -> Option<u8> {
+fn resolve_primary(entity: &Entity, pearl_seed: bool) -> Option<u8> {
     if matches!(entity.kind, EntityKind::Pc) {
         return primary_marker(&entity.char_flags, entity.monstrosity, pearl_seed);
     }
@@ -201,12 +220,7 @@ fn resolve_primary(entity: &Entity, pearl_seed: bool, npc_away_sub: u8) -> Optio
     flags.mentor = false;
     flags.new_character = false;
     if flags.away && !in_team_block(flags.allegiance) {
-        return match npc_away_sub {
-            5 => Some(glyph::NPC_AWAY_5),
-            6 => Some(glyph::NPC_AWAY_6),
-            7 => Some(glyph::NPC_AWAY_7),
-            _ => None,
-        };
+        return away_sub_marker(entity.char_flags.npc_away_sub);
     }
     primary_marker(&flags, false, pearl_seed)
 }
@@ -290,9 +304,12 @@ fn primary_marker(flags: &CharFlags, monstrosity: bool, pearl_seed: bool) -> Opt
 /// The glyph of the team/conflict block, or none. The type is BallistaInfo, or
 /// `allegiance - 1` for allegiance up to 6 without it. Types 1 to 5 take the five nation
 /// glyphs; types 6 and 7 repeat the last two. Besieged codes 0x20 to 0x27 override the type
-/// and alternate by parity. The Flamme-holder glyph of types 6 and 7 with a non-zero team word
-/// is not drawn (kuluu-next-f6s0.27.2.14).
+/// and alternate by parity. Allegiance 8 and 9 take the belligerent glyph. Types 6 and 7 with a
+/// non-zero team word take the Flamme-holder glyph.
 fn team_marker(flags: &CharFlags) -> Option<u8> {
+    if matches!(flags.allegiance, 8 | 9) {
+        return Some(glyph::BELLIGERENT);
+    }
     if matches!(flags.allegiance, 0x20..=0x27) {
         return Some(if flags.allegiance & 1 == 0 {
             glyph::BESIEGED_EVEN
@@ -304,6 +321,9 @@ fn team_marker(flags: &CharFlags) -> Option<u8> {
         0 if flags.allegiance <= 6 => flags.allegiance - 1,
         info => info,
     };
+    if matches!(kind, 6 | 7) && flags.team_word != 0 {
+        return Some(glyph::FLAMME);
+    }
     match kind {
         1 => Some(glyph::NATION_SAN_DORIA),
         2 => Some(glyph::NATION_BASTOK),
@@ -376,7 +396,7 @@ mod tests {
         assert!(nameplate_markers(&npc).is_empty());
         npc.name_vis = Some(NAMEVIS_ICON);
         assert_eq!(nameplate_markers(&npc), [glyph::NPC_INFO]);
-        assert_eq!(header_marker(&npc, 0), Some(glyph::NPC_INFO));
+        assert_eq!(header_marker(&npc), Some(glyph::NPC_INFO));
 
         let mut player = pc();
         player.name_vis = Some(NAMEVIS_ICON);
@@ -681,36 +701,36 @@ mod tests {
         assert_eq!(nameplate_markers(&e), vec![glyph::BESIEGED_ODD]);
     }
 
-    fn header(e: &Entity) -> Option<u8> {
-        header_marker(e, 0)
-    }
-
     /// Reference paired trial T1-T11 (docs/gap-731-header-icon-paired-observations-20261203.json).
     #[test]
     fn header_matches_the_paired_trial_states() {
         let mut e = pc();
-        assert_eq!(header(&e), None, "T1");
+        assert_eq!(header_marker(&e), None, "T1");
         e.char_flags.new_character = true;
-        assert_eq!(header(&e), Some(glyph::NEW_PLAYER), "T2");
+        assert_eq!(header_marker(&e), Some(glyph::NEW_PLAYER), "T2");
         e.char_flags.anonymous = true;
-        assert_eq!(header(&e), Some(glyph::NEW_PLAYER), "T3 anon has no glyph");
+        assert_eq!(
+            header_marker(&e),
+            Some(glyph::NEW_PLAYER),
+            "T3 anon has no glyph"
+        );
         e.char_flags.anonymous = false;
         e.char_flags.mentor = true;
-        assert_eq!(header(&e), Some(glyph::MENTOR), "T4");
+        assert_eq!(header_marker(&e), Some(glyph::MENTOR), "T4");
         e.char_flags.mentor = false;
         e.char_flags.away = true;
-        assert_eq!(header(&e), Some(glyph::AWAY), "T5");
+        assert_eq!(header_marker(&e), Some(glyph::AWAY), "T5");
         e.char_flags.away = false;
         e.char_flags.gm_level = 7;
-        assert_eq!(header(&e), Some(glyph::GM_8), "T6a");
+        assert_eq!(header_marker(&e), Some(glyph::GM_8), "T6a");
         e.char_flags.gm_level = 3;
-        assert_eq!(header(&e), Some(glyph::GM_4), "T6b");
+        assert_eq!(header_marker(&e), Some(glyph::GM_4), "T6b");
         e.char_flags.gm_icon = true;
-        assert_eq!(header(&e), Some(glyph::NEW_PLAYER), "T7 GM hidden");
+        assert_eq!(header_marker(&e), Some(glyph::NEW_PLAYER), "T7 GM hidden");
         e.char_flags.gm_icon = false;
         e.char_flags.away = true;
         e.char_flags.new_character = false;
-        assert_eq!(header(&e), Some(glyph::AWAY), "T8 away over GM");
+        assert_eq!(header_marker(&e), Some(glyph::AWAY), "T8 away over GM");
         e.char_flags = CharFlags {
             new_character: true,
             mentor: true,
@@ -719,16 +739,16 @@ mod tests {
             anonymous: true,
             ..CharFlags::default()
         };
-        assert_eq!(header(&e), Some(glyph::AWAY), "T9 all set");
+        assert_eq!(header_marker(&e), Some(glyph::AWAY), "T9 all set");
     }
 
     #[test]
     fn header_self_target_follows_the_same_precedence() {
         let mut e = pc();
         e.char_flags.new_character = true;
-        assert_eq!(header(&e), Some(glyph::NEW_PLAYER), "T10a");
+        assert_eq!(header_marker(&e), Some(glyph::NEW_PLAYER), "T10a");
         e.char_flags.away = true;
-        assert_eq!(header(&e), Some(glyph::AWAY), "T10b");
+        assert_eq!(header_marker(&e), Some(glyph::AWAY), "T10b");
     }
 
     #[test]
@@ -736,12 +756,16 @@ mod tests {
         for kind in [EntityKind::Npc, EntityKind::Mob, EntityKind::Pet] {
             let mut e = pc();
             e.kind = kind;
-            assert_eq!(header(&e), None, "T11 {kind:?}");
+            assert_eq!(header_marker(&e), None, "T11 {kind:?}");
             e.char_flags.new_character = true;
             e.char_flags.mentor = true;
             e.char_flags.lfg = true;
             e.char_flags.linkshell = true;
-            assert_eq!(header(&e), None, "0x0E never writes these flags ({kind:?})");
+            assert_eq!(
+                header_marker(&e),
+                None,
+                "0x0E never writes these flags ({kind:?})"
+            );
         }
     }
 
@@ -749,12 +773,12 @@ mod tests {
     fn header_has_no_pearl_and_no_secondary_slot() {
         let mut e = pc();
         e.char_flags.linkshell = true;
-        assert_eq!(header(&e), None);
+        assert_eq!(header_marker(&e), None);
         assert_eq!(nameplate_markers(&e), vec![glyph::LINKSHELL]);
 
         e.char_flags.allegiance = 2;
         e.char_flags.lfg = true;
-        assert_eq!(header(&e), Some(glyph::NATION_SAN_DORIA));
+        assert_eq!(header_marker(&e), Some(glyph::NATION_SAN_DORIA));
         assert_eq!(
             nameplate_markers(&e),
             vec![glyph::NATION_SAN_DORIA, glyph::SEEKING]
@@ -768,9 +792,9 @@ mod tests {
             e.char_flags.allegiance = allegiance;
             e.char_flags.away = true;
             e.char_flags.play_online = true;
-            assert_eq!(header(&e), Some(glyph::BELLIGERENT));
+            assert_eq!(header_marker(&e), Some(glyph::BELLIGERENT));
             e.kind = EntityKind::Npc;
-            assert_eq!(header(&e), Some(glyph::BELLIGERENT));
+            assert_eq!(header_marker(&e), Some(glyph::BELLIGERENT));
         }
     }
 
@@ -805,15 +829,15 @@ mod tests {
             |e| e.char_flags.lfg = false,
             |e| e.char_flags.mentor = false,
         ];
-        seen.push(header(&e));
+        seen.push(header_marker(&e));
         for step in steps {
             step(&mut e);
-            seen.push(header(&e));
+            seen.push(header_marker(&e));
         }
         e.char_flags.new_character = false;
-        seen.push(header(&e));
+        seen.push(header_marker(&e));
         e.char_flags.bazaar = false;
-        seen.push(header(&e));
+        seen.push(header_marker(&e));
         let want = [
             glyph::PLAY_ONLINE,
             glyph::LINKDEAD,
@@ -849,7 +873,7 @@ mod tests {
             (0x64, Some(glyph::AWAY)),
         ] {
             e.char_flags.allegiance = allegiance;
-            assert_eq!(header(&e), want, "allegiance {allegiance:#x}");
+            assert_eq!(header_marker(&e), want, "allegiance {allegiance:#x}");
         }
     }
 
@@ -866,13 +890,56 @@ mod tests {
             (0, None),
             (4, None),
         ] {
-            assert_eq!(header_marker(&e, sub), want, "sub {sub}");
+            e.char_flags.npc_away_sub = sub;
+            assert_eq!(header_marker(&e), want, "sub {sub}");
+            assert_eq!(nameplate_markers(&e), want.into_iter().collect::<Vec<_>>());
         }
         e.char_flags.away = false;
-        assert_eq!(header(&e), Some(glyph::GM_4), "NPCs show GM glyphs");
+        assert_eq!(header_marker(&e), Some(glyph::GM_4), "NPCs show GM glyphs");
         e.char_flags.gm_level = 0;
         e.char_flags.bazaar = true;
-        assert_eq!(header(&e), Some(glyph::BAZAAR));
+        assert_eq!(header_marker(&e), Some(glyph::BAZAAR));
+    }
+
+    #[test]
+    fn allegiance_8_and_9_draw_the_belligerent_marker_on_the_plate() {
+        for allegiance in [8u8, 9] {
+            let mut e = pc();
+            e.char_flags.allegiance = allegiance;
+            assert_eq!(nameplate_markers(&e), vec![glyph::BELLIGERENT]);
+        }
+    }
+
+    #[test]
+    fn a_flamme_holder_replaces_the_type_6_and_7_team_glyph() {
+        let mut e = pc();
+        e.char_flags.allegiance = 6;
+        for (info, without) in [(6, glyph::NATION_BEAUFORT), (7, glyph::NATION_RABANASTRE)] {
+            e.char_flags.ballista_info = info;
+            e.char_flags.team_word = 0;
+            assert_eq!(nameplate_markers(&e), vec![without]);
+            e.char_flags.team_word = 1;
+            assert_eq!(nameplate_markers(&e), vec![glyph::FLAMME]);
+            assert_eq!(header_marker(&e), Some(glyph::FLAMME));
+        }
+        e.char_flags.ballista_info = 5;
+        assert_eq!(nameplate_markers(&e), vec![glyph::NATION_RABANASTRE]);
+    }
+
+    #[test]
+    fn a_non_player_in_the_team_block_draws_the_team_glyph() {
+        for (allegiance, want) in [
+            (2u8, glyph::NATION_SAN_DORIA),
+            (3, glyph::NATION_BASTOK),
+            (4, glyph::NATION_WINDURST),
+            (5, glyph::NATION_BEAUFORT),
+            (6, glyph::NATION_RABANASTRE),
+        ] {
+            let mut e = pc();
+            e.kind = EntityKind::Npc;
+            e.char_flags.allegiance = allegiance;
+            assert_eq!(nameplate_markers(&e), vec![want], "allegiance {allegiance}");
+        }
     }
 
     #[test]
