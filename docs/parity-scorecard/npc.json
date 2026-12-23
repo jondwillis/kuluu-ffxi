@@ -3142,22 +3142,18 @@
   {
    "family": "npc",
    "scenario": "Chocobo raising: condition report name and sex slots (251)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.7.13",
-   "evidence": "docs/chocobo-raising-retrial-paired-20261206-w260.json (survey-131d-w260, local slot 0, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 560c368c, main d9bef1898 tree, baseline menu profile) section Chocobo raising",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints an empty name ('Let us analyze 's') and a literal '[male/female]'; the reference prints the chocobo name and male or female."
+   "evidence": "docs/chocobo-raising-retrial-paired-20261206-w260.json (survey-131d-w260, local slot 0, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 560c368c, main d9bef1898 tree, baseline menu profile) section Chocobo raising | 2026-12-23 Kuluu d9fb4591a, private local server: 'Chocobo' unnamed and 'Ace' named, 'a male!' for sex 0 and 'a female!' for sex 1 (artifacts/implement-8d80-w3/cho-male.txt, cho-female.txt, cho-named.txt); docs/landed-check-implement-8d80-w3-20261223.json",
+   "identity": "november"
   },
   {
    "family": "npc",
    "scenario": "Chocobo raising: care watch-over text name slot",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.7.13",
-   "evidence": "docs/chocobo-raising-retrial-paired-20261206-w260.json (survey-131d-w260, local slot 0, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 560c368c, main d9bef1898 tree, baseline menu profile) section Chocobo raising",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 'If you watch over , it will...' against the reference 'If you watch over Chocobo, it will...'."
+   "evidence": "docs/chocobo-raising-retrial-paired-20261206-w260.json (survey-131d-w260, local slot 0, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 560c368c, main d9bef1898 tree, baseline menu profile) section Chocobo raising | 2026-12-23 Kuluu d9fb4591a, private local server: 'If you watch over Chocobo' unnamed and 'If you watch over Ace' named (artifacts/implement-8d80-w3/c1.png, c3.png); docs/landed-check-implement-8d80-w3-20261223.json",
+   "identity": "november"
   },
   {
    "family": "npc",
@@ -3206,12 +3202,10 @@
   {
    "family": "npc",
    "scenario": "Chocobo raising: retire choice flow (11273 prompts, unnamed refusal, accept)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.7.13",
-   "evidence": "docs/chocobo-raising-retrial-paired-20261207-survey-131d-w331.json (survey-131d-w331, local slot 2, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 27c2a69e, main aad614543, baseline menu profile) section retire_11273; re-paired at stage 4 by survey-8d0c-w18 (local slot 0, reference pin 4cb22de1 game 30261102_0 baseline, same result, DB readback: both rows deleted, item 309) docs/chocobo-retire-and-ack-wait-paired-20261208-survey-8d0c-w18.json section part1_retire_11273",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Row presence, order, cursor defaults, both prompts and the accept result equal on both clients; Kuluu prints an empty chocobo name ('retire ?', 'Retire ?', 'Once you retire ,'), the reference prints the chosen name. Unnamed refusal text equal. Re-pair 2026-12-08 (survey-8d0c-w18) found the same result."
+   "evidence": "docs/chocobo-raising-retrial-paired-20261207-survey-131d-w331.json (survey-131d-w331, local slot 2, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 27c2a69e, main aad614543, baseline menu profile) section retire_11273; re-paired at stage 4 by survey-8d0c-w18 (local slot 0, reference pin 4cb22de1 game 30261102_0 baseline, same result, DB readback: both rows deleted, item 309) docs/chocobo-retire-and-ack-wait-paired-20261208-survey-8d0c-w18.json section part1_retire_11273 | 2026-12-23 Kuluu d9fb4591a, private local server: after naming in the same talk: 'retire Ace?', 'Retire Ace?', 'Once you retire Ace', cursor defaults and result items as the reference record (artifacts/implement-8d80-w3/retire-sheet.png, t6.png); docs/landed-check-implement-8d80-w3-20261223.json",
+   "identity": "november"
   },
   {
    "family": "npc",
@@ -3309,13 +3303,11 @@
   },
   {
    "family": "npc",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.25",
-   "reason_class": "needs-fix",
    "identity": "november",
    "scenario": "Event actor rotation by axis (event opcode 0xD8): Upper Jeuno event 10235",
-   "evidence": "docs/event-opcode-witness-paired-survey-131d-w364-20261208.json; ref pin 4cb22de1 baseline; Kuluu main c3272d785 baseline menus; local lock server slot 0 (--from trial, not LSB-produced behaviour); survey-131d-w364 2026-12-08 (row added by survey-131d-w452: the w364 commit 5b2c4f1d3 linked it from the gap but did not write it)",
-   "reason": "Reference slot 260 (server id 0x10f4104, model 2477) turns by operand/4096 of a turn per axis x, y, z: inputs (1,1024,1) give rotation [0.0015, 1.5707, 0.0015]. Kuluu echoes the same inputs but holds no actor rotation state. Model 2477 is blank in both clients, so frames do not show the turn."
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w364-20261208.json; ref pin 4cb22de1 baseline; Kuluu main c3272d785 baseline menus; local lock server slot 0 (--from trial, not LSB-produced behaviour); survey-131d-w364 2026-12-08 (row added by survey-131d-w452: the w364 commit 5b2c4f1d3 linked it from the gap but did not write it) | 2026-12-23 Kuluu d9fb4591a, private local server: event 10235 inputs (1,1024,1), (1024,1024,1), (1,1,1024) give the recorded reference rotations (artifacts/implement-8d80-w3/d8-chat.txt, d8-kuluu-1-1-1024.json); docs/landed-check-implement-8d80-w3-20261223.json"
   },
   {
    "family": "npc",
