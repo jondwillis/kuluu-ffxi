@@ -64,6 +64,7 @@ mod search_menu;
 pub use search_comment::SearchCommentPlugin;
 pub use search_criteria::SearchCriteriaPlugin;
 pub use search_menu::SearchMenuPlugin;
+pub mod alter_ego_points;
 mod assist_moderation;
 mod item_name_cache;
 mod link_menu_session;

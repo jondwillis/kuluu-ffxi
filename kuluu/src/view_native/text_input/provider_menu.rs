@@ -71,6 +71,8 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::unity::UnityMenuPlugin)
             .add(kuluu_render::hud::progression_panel::ProgressionPresentationPlugin)
             .add(super::progression::ProgressionMenuPlugin)
+            .add(kuluu_render::hud::alter_ego_panel::AlterEgoPanelPlugin)
+            .add(super::alter_ego_points::AlterEgoPointsPlugin)
             .add(kuluu_render::hud::vanabout_list::VanaboutListPresentationPlugin)
             .add(super::quests_menu::QuestsMenuPlugin)
             .add(kuluu_render::hud::quest_journal::QuestJournalPresentationPlugin)
