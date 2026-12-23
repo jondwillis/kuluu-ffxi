@@ -1,6 +1,6 @@
 use std::sync::OnceLock;
 
-use ab_glyph::{Font as _, FontArc};
+use ab_glyph::{Font as _, FontArc, PxScale};
 use bevy::prelude::*;
 use bevy::text::{Font, FontSource, TextFont};
 
@@ -453,6 +453,45 @@ pub fn tint_runs(text: &str) -> Vec<TextRun> {
         }
     }
     runs
+}
+
+/// Rasterizes `text` on one line in the bundled bold face, for pixels that no UI node draws.
+/// The capitals are `cap_px` tall and the line is squeezed or spread to `width_px`. `plot`
+/// gets each covered pixel relative to the left end of the baseline, with its coverage.
+pub fn raster_line(text: &str, cap_px: f32, width_px: f32, mut plot: impl FnMut(i32, i32, f32)) {
+    let Ok(font) = FontArc::try_from_slice(BOLD_FONT) else {
+        return;
+    };
+    let Some(cap) = font.outline(font.glyph_id('H')) else {
+        return;
+    };
+    let height = font.height_unscaled();
+    let y = cap_px * height / cap.bounds.height().abs();
+    let natural: f32 = text
+        .chars()
+        .map(|ch| font.h_advance_unscaled(font.glyph_id(ch)))
+        .sum();
+    if natural <= 0.0 {
+        return;
+    }
+    let x = width_px * height / natural;
+    let mut pen = 0.0;
+    for ch in text.chars() {
+        let id = font.glyph_id(ch);
+        let glyph = id.with_scale_and_position(PxScale { x, y }, ab_glyph::point(pen, 0.0));
+        pen += font.h_advance_unscaled(id) * x / height;
+        let Some(outlined) = font.outline_glyph(glyph) else {
+            continue;
+        };
+        let origin = outlined.px_bounds().min;
+        outlined.draw(|dx, dy, coverage| {
+            plot(
+                origin.x as i32 + dx as i32,
+                origin.y as i32 + dy as i32,
+                coverage,
+            );
+        });
+    }
 }
 
 struct MonoMetrics {
