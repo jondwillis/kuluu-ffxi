@@ -1,0 +1,19 @@
+{
+ "actor": "implement-b978-w40",
+ "date": "2026-12-23",
+ "label": "synthetic provider (not LSB-produced behaviour) for the injected rows",
+ "identity": "Kuluu build/implement-b978/bin/kuluu-main53 (main 700509b01), --menu-profile baseline, hidden window, key-drive screenshots; reference pin 4cb22de1 baseline, game 30261102_0; local lazy server slot 2 (--why inject), then the same with the xi-survey-shim:73e01519 image; Southern San d'Oria (230), Al Zahbi (48) for Besieged; released",
+ "characters": "Surveynat (Kuluu), Surveytwon (headless Kuluu, nameplate subject), Surveyref (reference)",
+ "frames_dir": "artifacts/implement-b978-w40/",
+ "results": {
+  "team_codes_0x22_0x27": "Plate name, Target window name and header icon take red (0x22 0x24 0x26) or blue (0x23 0x25 0x27). Matches artifacts/ohhb-w6/hrefs.png and qA.png.",
+  "codes_0x20_0x21_0x28": "Kuluu: 0x20 red glyph and name, 0x21 blue glyph and name, 0x28 no glyph and white name. Live reference: 0x20 red, 0x21 blue (nameplate-0x20-0x23-reference.png). The 'reference 0x21 red' text of docs/ak76-lock1-paired-observations-20261202.json G3 was a stale capture. 0x28 compared with that text only.",
+  "seeking_allegiance_2": "Kuluu: red team banner plus seeking capsule, red name. Matches the reference description in docs/lock-bundle-ak76-plate-bi-paired-observations-20261204-w59.json.",
+  "ballista_info_0_7": "Glyph and colour match the w59 reference descriptions for bi0..bi7.",
+  "chevrons": "/check then ballista-0x0c9-general-chevrons: no chevron row, no message 219. The inject alone opens no check window. Unchanged.",
+  "campaign_0x071": "camp-0x071-z00, hdr, z13 and campaign-0x071-mode2-part0, part1 with /campaignmap open: 'Now obtaining information from server.' stays. Unchanged.",
+  "besieged_0x05E": "Shim besieged-0x05e-region-info, /bmap in Al Zahbi: empty Orders and Battle Status headings, Imperial Standing with no value. Unchanged. The shim-disable step was not run; Kuluu has no 0x05E Besieged decoder.",
+  "trust_ascension": "WAR99, key items 3361 and 3375, outside the Mog House: the Status row stays dim and Enter opens nothing. Unchanged. Mog House and 0x08F fixtures not replayed: no window exists to take them.",
+  "missions_completed_pages": "Same GM missions for both (!addmission and !completemission, logs 3, 4, 5). Zilart, Promathia, Aht Urhgan and Altana pages match in rows and order. While a page is open the reference keeps the category list (Nations to Add-ons, open category highlighted) at the right; Kuluu shows the Commands list instead. artifacts/implement-b978-w19/r_cat2_ref.png shows the same reference list."
+ }
+}
