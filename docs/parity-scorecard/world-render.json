@@ -208,11 +208,10 @@
   {
    "family": "world-render",
    "scenario": "Lift: standing height on the deck",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.3",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; -9.98 vs -9.40; pairs/el-l",
-   "reason_class": "needs-fix",
-   "reason": "Reference stands on the lift deck (height -9.98); Kuluu stands 0.6 lower (-9.40), sunk to the waist in the deck. | FM-C4 2026-12-02: this row does not test 0x1D travel time.",
+   "evidence": "artifacts/implement-b978-w40/recheck38/lift-standing-height.txt; artifacts/implement-b978-w40/recheck38/lift_top_kuluu.jpg; reference value from the 2026-11-13 ref-sh51 observation (-9.98)",
+   "reason": "On Kuluu 4c9df2602 the character stands on the deck at both Metalworks west lift stops: -9.9833 upper (reference -9.98) and 1.962 lower, the deck surfaces; the whole body shows above the deck.",
    "identity": "november"
   },
   {

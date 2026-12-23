@@ -39,12 +39,11 @@
   {
    "family": "session",
    "scenario": "Duplicate login: the newer client selecting an already logged-in character gets FFXI-3201",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case duplicate-login; Kuluu artifacts/dup-login-kuluu-20261130/b01.png, b02-after-ok.png (63bd95ba)",
+   "evidence": "artifacts/implement-b978-w40/recheck38/duplicate_login.jpg; docs/lobby-session-paired-observations-20261128.json case duplicate-login (reference half)",
    "identity": "november",
-   "reason": "Re-trial 2026-11-30: Kuluu now shows the same box at once (Error code: FFXI-3201, the same sentence from the game error table, one OK). Only the return target differs: OK returns to the Kuluu character list because Kuluu has no title menu (the title menu is owned by kuluu-next-f6s0.32.1).",
-   "reason_class": "needs-fix"
+   "reason": "On Kuluu 4c9df2602 the newer client gets the FFXI-3201 box with the same sentence and one OK; OK now returns to the title menu, as the reference does. Older session: headless partner on the same character."
   },
   {
    "family": "session",
