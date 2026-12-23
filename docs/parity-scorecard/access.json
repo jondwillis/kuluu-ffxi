@@ -56,11 +56,10 @@
   {
    "family": "access",
    "scenario": "Connection lost: timeout notice and return to title",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "docs/unverified-retrial-20261112.json; docs/lobby-session-paired-observations-20261128.json case reconnect; artifacts/implement-b978-w40/recheck38/connection_lost.jpg",
-   "reason_class": "needs-fix",
-   "reason": "Recheck on Kuluu 4c9df2602: the FFXI-4001 notice matches; OK still lands on the sign-in form, the reference on the title menu. The fix is in kuluu/src/view_native/connection_lost.rs dismiss: sign in again and land on LauncherState::TitleMenu, as the refusal paths do.",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case reconnect; artifacts/implement-b978/connection-lost/notice.jpg; artifacts/implement-b978/connection-lost/after-ok-11s.jpg",
+   "reason": "2026-12-22 implement-b978, baseline profile, game 30261102_0, against the stored reference observation: after 60 s of silence the FFXI-4001 notice shows on black, and OK signs in again and opens the title menu.",
    "identity": "november"
   }
  ]
