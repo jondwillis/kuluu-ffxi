@@ -14,6 +14,8 @@ pub const DEJAVU_SANS_MONO: &[u8] =
 pub const MENU_FONT: &[u8] =
     include_bytes!("../../kuluu-render/assets/fonts/DejaVuSansCondensed-BoldOblique.ttf");
 
+const BOLD_FONT: &[u8] = include_bytes!("../../kuluu-render/assets/fonts/DejaVuSansMono-Bold.ttf");
+
 #[derive(Resource, Default)]
 pub struct UiFont(pub Handle<Font>);
 
@@ -274,11 +276,67 @@ impl TextRun {
 const IDEOGRAPHIC_SPACE: char = '\u{3000}';
 const FULL_WIDTH_FORMS: std::ops::RangeInclusive<char> = '\u{FF01}'..='\u{FF5E}';
 const KATAKANA_MIDDLE_DOT: char = '\u{30FB}';
+const OPEN_LENTICULAR: char = '\u{3010}';
+const CLOSE_LENTICULAR: char = '\u{3011}';
+
+/// What stands in for the Japanese row-1 punctuation that the bundled faces lack
+/// (Shift-JIS 0x8140..0x81FF). The full-width ASCII forms fold by offset instead.
+const PUNCTUATION_FALLBACKS: [(char, &str); 39] = [
+    ('\u{3001}', ", "),
+    ('\u{3002}', ". "),
+    ('\u{309B}', "\""),
+    ('\u{309C}', "\u{00B0}"),
+    ('\u{FFE3}', "\u{00AF}"),
+    ('\u{FFE5}', "\u{00A5}"),
+    ('\u{30FD}', "\""),
+    ('\u{30FE}', "\""),
+    ('\u{309D}', "\""),
+    ('\u{309E}', "\""),
+    ('\u{3003}', "\""),
+    ('\u{4EDD}', "\""),
+    ('\u{3005}', "\""),
+    ('\u{3006}', "X"),
+    ('\u{3007}', "\u{25CB}"),
+    ('\u{30FC}', "\u{2015}"),
+    ('\u{301C}', "~"),
+    ('\u{2025}', ".."),
+    ('\u{3014}', "["),
+    ('\u{3015}', "]"),
+    ('\u{3008}', "<"),
+    ('\u{3009}', ">"),
+    ('\u{300A}', "\u{00AB}"),
+    ('\u{300B}', "\u{00BB}"),
+    ('\u{300C}', "\u{2308}"),
+    ('\u{300D}', "\u{230B}"),
+    ('\u{300E}', "\u{2308}"),
+    ('\u{300F}', "\u{230B}"),
+    ('\u{203B}', "*"),
+    ('\u{3012}', "T"),
+    ('\u{3013}', "\u{25A0}"),
+    ('\u{2103}', "\u{00B0}C"),
+    ('\u{226A}', "\u{00AB}"),
+    ('\u{226B}', "\u{00BB}"),
+    ('\u{2225}', "||"),
+    ('\u{2312}', "\u{25E0}"),
+    ('\u{FFE0}', "\u{00A2}"),
+    ('\u{FFE1}', "\u{00A3}"),
+    ('\u{FFE2}', "\u{00AC}"),
+];
+
+fn punctuation_fallback(ch: char) -> Option<&'static str> {
+    PUNCTUATION_FALLBACKS
+        .iter()
+        .find(|(from, _)| *from == ch)
+        .map(|&(_, to)| to)
+}
 
 fn needs_folding(ch: char) -> bool {
     ch == IDEOGRAPHIC_SPACE
         || ch == KATAKANA_MIDDLE_DOT
         || FULL_WIDTH_FORMS.contains(&ch)
+        || ch == OPEN_LENTICULAR
+        || ch == CLOSE_LENTICULAR
+        || punctuation_fallback(ch).is_some()
         || ElementIcon::from_char(ch).is_some()
 }
 
@@ -289,6 +347,14 @@ fn push_folded(out: &mut String, ch: char) {
         out.push_str("  ");
     } else if ch == KATAKANA_MIDDLE_DOT {
         out.push(MIDDLE_DOT);
+    } else if ch == OPEN_LENTICULAR {
+        out.push(' ');
+        out.push(ch);
+    } else if ch == CLOSE_LENTICULAR {
+        out.push(ch);
+        out.push(' ');
+    } else if let Some(fallback) = punctuation_fallback(ch) {
+        out.push_str(fallback);
     } else if FULL_WIDTH_FORMS.contains(&ch) {
         let ascii = char::from_u32(ch as u32 - FULL_WIDTH_OFFSET).unwrap_or(ch);
         match ascii {
@@ -311,7 +377,9 @@ fn push_folded(out: &mut String, ch: char) {
 /// font lacks replaced by characters it draws. Game text uses these in
 /// English lines: an ideographic space becomes two spaces, a full-width
 /// ASCII form becomes its ASCII character at single width, and a katakana
-/// middle dot becomes a Latin middle dot.
+/// middle dot becomes a Latin middle dot. Other Japanese punctuation takes its
+/// [`PUNCTUATION_FALLBACKS`] stand-in; the lenticular brackets are drawn from the
+/// bundled faces.
 ///
 /// A full-width bracket keeps the blank half of its cell as a space: the
 /// reference draws `Teleport where?（Southern San d'Oria）` with a gap before
@@ -331,7 +399,7 @@ pub fn drawable_runs(text: &str) -> Vec<TextRun> {
     }
     if matches!(
         text.chars().last(),
-        Some('\u{FF09}' | '\u{FF3D}' | '\u{FF5D}')
+        Some('\u{FF09}' | '\u{FF3D}' | '\u{FF5D}' | CLOSE_LENTICULAR)
     ) {
         current.pop();
     }
@@ -544,6 +612,31 @@ mod tests {
         assert_eq!(
             tint_runs("<\u{2668} STG:3>"),
             vec![TextRun::Text("<\u{2668} STG:3>".into())]
+        );
+    }
+
+    #[test]
+    fn every_row_one_punctuation_character_draws_in_every_face() {
+        // The oblique face draws no game text and lacks the stars.
+        let faces = [DEJAVU_SANS_MONO, MENU_FONT, BOLD_FONT];
+        let text: String = (0x40..=0xFCu8)
+            .filter_map(|trail| {
+                let pair = [0x81, trail];
+                let (text, malformed) = encoding_rs::SHIFT_JIS.decode_without_bom_handling(&pair);
+                (!malformed).then(|| text.into_owned())
+            })
+            .collect();
+        assert!(text.contains(OPEN_LENTICULAR));
+        let drawn = drawable_text(&text);
+        for face in faces {
+            let font = FontArc::try_from_slice(face).expect("valid ttf");
+            for ch in drawn.chars() {
+                assert_ne!(font.glyph_id(ch).0, 0, "U+{:04X} {ch}", ch as u32);
+            }
+        }
+        assert_eq!(
+            drawable_text("a. \u{3010}\u{2605}\u{3011}"),
+            "a.  \u{3010}\u{2605}\u{3011}"
         );
     }
 
