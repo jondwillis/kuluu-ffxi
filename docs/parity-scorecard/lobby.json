@@ -667,12 +667,11 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle face and hair rows swap the preview head with a Selected marker",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.15",
-   "evidence": "artifacts/implement-b978-w41/ancestry/; reference frames survey-8d0c-w112 (pin 4cb22de1 baseline, game 30261102_0); Kuluu 7f5c4e952, local slot 2, synthetic provider (not LSB-produced behaviour)",
-   "reason": "The head swap matches, but the face list draws the Selected marker white where the reference draws magenta (kuluu-next-f6s0.32.7.15).",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w41/ancestry/marker-fixed-face-hair.jpg; reference frames survey-8d0c-w112 (pin 4cb22de1 baseline, game 30261102_0) in artifacts/implement-b978-w41/ancestry/face-f0-f1-ref-vs-kuluu.jpg; Kuluu a5009cd83, local slot 0, synthetic provider (not LSB-produced behaviour)",
+   "reason": "Head swap and magenta Selected marker match on the face and hair lists (colour run now follows the folded full-width space).",
+   "identity": "november"
   },
   {
    "family": "lobby",

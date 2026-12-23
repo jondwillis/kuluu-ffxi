@@ -475,11 +475,10 @@
   {
    "family": "movement",
    "scenario": "Locked-on analog stick travel at 30, 60, 120 and 150 degrees from the facing: travel angle, speed and motion set",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.7.1",
-   "evidence": "artifacts/implement-b978-w40/recheck43/{lockon-analog-runs.jsonl,lockon-motion-traces.tgz}; paired 2026-12-22 virtual gamepad both, reference pin 4cb22de1 baseline + controller-trial-seed (xi-ref-vpad), Kuluu 748310ae0, xi-trial Bastok Mines locked on Tami, Trialwr/Trialwk",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 748310ae0 still differs: the locked-on stick is quantised to 8 directions (kuluu/src/view_native/input.rs ~1949, merge_dir), so travel is 0, 40, 85 or 131 degrees. Run to side-step switches between stick 75 and 90 (reference between 40 and 46) and side-step to backpedal between 90 and 100 (reference between 135 and 140). Mirrored for mvl. At stick 50-75 Kuluu runs while the reference side-steps; at 100-130 Kuluu backpedals while the reference side-steps.",
+   "evidence": "artifacts/implement-b978-w39/lockon-analog/{lockon-kuluu.jsonl,motion-traces.tgz} (Kuluu 26ec8c1a2); reference half artifacts/implement-b978-w40/recheck43/{lockon-analog-runs.jsonl,lockon-motion-traces.tgz} (pin 4cb22de1, virtual gamepad), same Bastok Mines lock on Tami",
+   "reason": "Re-trial (Kuluu 26ec8c1a2, virtual gamepad): the stick angle now drives the locked walk. Travel over a 1 s push is within 6.5 degrees of the reference at 30 to 150 degrees; motion sets run/mvr/mvb switch between 40 and 46 and between 130 and 135 (reference 40-46 and 135-140). Path length is 0.88 to 0.96 of the reference.",
    "identity": "november-virtual-gamepad-34d136d"
   },
   {
@@ -607,11 +606,10 @@
   {
    "family": "movement",
    "scenario": "Locked-on analog stick travel at 150 and -150 degrees from the facing in open ground: speed and motion set",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.7.1",
-   "evidence": "artifacts/implement-b978-w40/recheck43/{lockon-analog-runs.jsonl,lockon-motion-traces.tgz}; paired 2026-12-22 virtual gamepad both, reference pin 4cb22de1 baseline + controller-trial-seed (xi-ref-vpad), Kuluu 748310ae0, xi-trial Bastok Mines locked on Tami, Trialwr/Trialwk",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 748310ae0 still differs: the locked-on stick is quantised to 8 directions (kuluu/src/view_native/input.rs ~1949, merge_dir), so travel is 0, 40, 85 or 131 degrees. Run to side-step switches between stick 75 and 90 (reference between 40 and 46) and side-step to backpedal between 90 and 100 (reference between 135 and 140). Mirrored for mvl. At stick 50-75 Kuluu runs while the reference side-steps; at 100-130 Kuluu backpedals while the reference side-steps.",
+   "evidence": "artifacts/implement-b978-w39/lockon-analog/{lockon-kuluu.jsonl,motion-traces.tgz} (Kuluu 26ec8c1a2); reference half artifacts/implement-b978-w40/recheck43/{lockon-analog-runs.jsonl,lockon-motion-traces.tgz} (pin 4cb22de1, virtual gamepad), same Bastok Mines lock on Tami",
+   "reason": "Re-trial (Kuluu 26ec8c1a2, virtual gamepad): mvb at 150 and -150, 1 s path 1.72 to 1.84 yalms against the reference 2.08 to 2.10 (within the 0.4 y/s bound of the Bead).",
    "identity": "november-virtual-gamepad-75b23616"
   },
   {

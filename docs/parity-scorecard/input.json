@@ -351,10 +351,10 @@
    "family": "input",
    "scenario": "pad R1 opens the Software Keyboard when Config > Misc. 4 is Full",
    "status": "different",
-   "bead": "kuluu-next-vxne.8.9",
+   "bead": "kuluu-next-vxne.8.10",
    "evidence": "docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json",
    "reason_class": "needs-fix",
-   "reason": "Reference opens keypadus and takes pad text entry; Kuluu has no software keyboard.",
+   "reason": "Kuluu 26ec8c1a2 maps RB to pad function 12: from the field with the option on it requests the software keyboard, and it takes a screenshot only while windows are hidden (live checked). No keyboard is drawn yet (kuluu-next-vxne.8.10).",
    "identity": "november-virtual-gamepad"
   },
   {

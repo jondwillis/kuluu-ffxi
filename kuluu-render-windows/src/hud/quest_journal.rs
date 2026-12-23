@@ -28,9 +28,9 @@ use super::vanabout_list::{CURSOR_ROW, ORB_IN_LOG};
 use super::{chrome, item_screen::CoversCompassClock};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
-/// The areas the region arrows step through: San d'Oria to Adoulin. The
-/// Coalition area is not modelled.
-pub const REGIONS: [&str; 10] = [
+/// The areas the region arrows step through, in the order of the s2c 0x056
+/// quest areas. The last is [`COALITION_AREA`].
+pub const REGIONS: [&str; 11] = [
     "San d'Oria",
     "Bastok",
     "Windurst",
@@ -41,7 +41,12 @@ pub const REGIONS: [&str; 10] = [
     "Crystal War",
     "Abyssea",
     "Adoulin",
+    "Coalition",
 ];
+
+/// The area whose pages list assignments, not quests
+/// (docs/quest-journal-paired-observations-20261221.json).
+const COALITION_AREA: usize = 10;
 
 /// The visible quest rows before the list scrolls.
 pub const VISIBLE_ROWS: usize = 8;
@@ -86,8 +91,13 @@ pub fn step_region(page: MenuPageId, step: i64) -> Option<MenuPageId> {
 /// The window title of a region page.
 pub fn region_title(completed: bool, area: usize) -> String {
     let kind = if completed { "Completed" } else { "Current" };
+    let noun = if area == COALITION_AREA {
+        "Assignments"
+    } else {
+        "Quests"
+    };
     format!(
-        "{}: {kind} Quests",
+        "{}: {kind} {noun}",
         REGIONS.get(area).copied().unwrap_or_default()
     )
 }
@@ -795,10 +805,10 @@ mod tests {
             }
             assert_eq!(
                 step_region(list_page(completed, 0), -1),
-                Some(list_page(completed, 9))
+                Some(list_page(completed, COALITION_AREA))
             );
             assert_eq!(
-                step_region(list_page(completed, 9), 1),
+                step_region(list_page(completed, COALITION_AREA), 1),
                 Some(list_page(completed, 0))
             );
         }
@@ -810,6 +820,10 @@ mod tests {
     fn region_titles_name_the_area_and_the_kind() {
         assert_eq!(region_title(false, 0), "San d'Oria: Current Quests");
         assert_eq!(region_title(true, 9), "Adoulin: Completed Quests");
+        assert_eq!(
+            region_title(false, COALITION_AREA),
+            "Coalition: Current Assignments"
+        );
     }
 
     #[test]
