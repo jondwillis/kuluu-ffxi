@@ -172,6 +172,10 @@ pub(super) enum AnswerLayout {
     Stacked,
 }
 
+/// The list's question wraps inside the frame. Other lists keep it on one line.
+#[derive(Component, Clone, Copy)]
+pub(super) struct WrappedQuestion;
+
 pub(super) struct MenuListPlugin;
 
 impl Plugin for MenuListPlugin {
@@ -181,10 +185,26 @@ impl Plugin for MenuListPlugin {
         }
         app.add_systems(
             Update,
-            draw_menu_lists
+            (draw_menu_lists, wrap_questions)
                 .in_set(MenuListSet)
                 .before(style::sync_title_strokes),
         );
+    }
+}
+
+fn wrap_questions(
+    lists: Query<&Children, With<WrappedQuestion>>,
+    mut parts: Query<(&RowPart, &mut TextLayout)>,
+) {
+    for children in &lists {
+        for child in children.iter() {
+            let Ok((RowPart::Question, mut layout)) = parts.get_mut(child) else {
+                continue;
+            };
+            if layout.linebreak != bevy::text::LineBreak::WordBoundary {
+                layout.linebreak = bevy::text::LineBreak::WordBoundary;
+            }
+        }
     }
 }
 
