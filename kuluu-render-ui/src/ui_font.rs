@@ -466,6 +466,9 @@ mod tests {
             "Teleport where? (Southern San d'Oria)"
         );
         assert_eq!(drawable_text("a\u{FF09}b"), "a) b");
+        let ranges = drawable_text("MP+15\u{FF5E}30 INT+2\u{FF5E}5");
+        assert_eq!(ranges, "MP+15~30 INT+2~5");
+        assert!(ranges.chars().all(|ch| font.glyph_id(ch).0 != 0));
         assert!(matches!(
             drawable_text("plain"),
             std::borrow::Cow::Borrowed("plain")

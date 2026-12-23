@@ -353,14 +353,7 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
         }
         MenuKind::EquipmentStorage => format!(
             "Display equipment in your {}.",
-            if cursor == 0 {
-                "inventory"
-            } else {
-                menu::EQUIPMENT_STORAGE_LABELS
-                    .get(cursor)
-                    .copied()
-                    .unwrap_or("Mog Wardrobe")
-            }
+            equipment_storage_phrase(cursor)
         ),
         // Use / Drop wording per docs/items-window-observations.md;
         // the move rows have no reference counterpart in that capture's bag layout.
@@ -1446,8 +1439,42 @@ fn buff_bar_content(
     })
 }
 
+/// The storage named by an Equipment > Storage Options help line. The reference numbers the
+/// later wardrobes with ordinals, though the rows themselves read "Mog Wardrobe 2" to "8".
+fn equipment_storage_phrase(cursor: usize) -> String {
+    const ORDINALS: [&str; 7] = [
+        "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth",
+    ];
+    match cursor {
+        0 => "inventory".to_string(),
+        _ => match cursor.checked_sub(2).and_then(|i| ORDINALS.get(i)) {
+            Some(ordinal) => format!("{ordinal} Mog Wardrobe"),
+            None => "Mog Wardrobe".to_string(),
+        },
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn storage_options_help_numbers_the_later_wardrobes_with_ordinals() {
+        let phrases: Vec<String> = (0..9).map(super::equipment_storage_phrase).collect();
+        assert_eq!(
+            phrases,
+            [
+                "inventory",
+                "Mog Wardrobe",
+                "second Mog Wardrobe",
+                "third Mog Wardrobe",
+                "fourth Mog Wardrobe",
+                "fifth Mog Wardrobe",
+                "sixth Mog Wardrobe",
+                "seventh Mog Wardrobe",
+                "eighth Mog Wardrobe",
+            ]
+        );
+    }
+
     use super::*;
 
     /// No help line, for any Root row, carries development status or a

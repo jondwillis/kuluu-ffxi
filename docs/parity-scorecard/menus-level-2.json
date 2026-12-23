@@ -674,22 +674,20 @@
   {
    "family": "menus-level-2",
    "scenario": "Items: item card range separator (Tamas ring MP+15 to 30, INT+2 to 5) draws as a box",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.23",
-   "evidence": "docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json; build/survey-8d0c-w66/shots/; reference 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08; chars Trialmr (ref) and Trialmk (Kuluu) on xi-trial, survey-8d0c-w66 (e34_ref.png, e34_kuluu.png)",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the range separator between the two values in item descriptions. Kuluu draws a box and a stray backtick in its place. Rows, order and card placement otherwise match.",
+   "evidence": "Kuluu ea7062f95 (branch implement-1462-w66), baseline menus, shared server, 2026-12-22: artifacts/implement-1462-w66/tamas-ring.png against docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json",
+   "reason": "Kuluu draws the range separator as '~' between both values. It is one cell wide, like every fullwidth form; within tolerance.",
    "identity": "november"
   },
   {
    "family": "menus-level-2",
    "scenario": "Equipment > Main > Storage Options (layout mnstorag): help line for Mog Wardrobe 2 to 8",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6uyy",
-   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
+   "evidence": "Kuluu ea7062f95 (branch implement-1462-w66), baseline menus, shared server, 2026-12-22: artifacts/implement-1462-w66/storage-help-rows.png against docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71): still differs. Rows match. Kuluu help reads 'Mog Wardrobe 2' and 'Mog Wardrobe 8'; reference reads 'second' and 'eighth Mog Wardrobe.'"
+   "reason": "Help lines read 'your second Mog Wardrobe.' to 'your eighth Mog Wardrobe.'; inventory and first wardrobe lines unchanged."
   },
   {
    "family": "menus-level-2",

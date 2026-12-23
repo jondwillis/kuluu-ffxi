@@ -49,6 +49,11 @@ impl PosHead {
 
     pub(crate) const SIZE_WITH_BT_TARGET: usize = 44;
 
+    /// Bit of [`PosHead::flags2`] on a General CHAR_NPC update: battle and emote lines name the
+    /// entity without an article. Packet byte 0x27 bit 5, copied by the 0x00E handler of the
+    /// 2026-11-02 FFXiMain (VA 0x1009c3d1) and read by its message setup (VA 0x100c12c9).
+    pub const PROPER_NAME: u32 = 1 << 29;
+
     /// Our `flags0..flags3` are the header's `flags1..flags4`: the names are
     /// off by one, the offsets are not.
     const FLAGS0_OFFSET: usize = 20;

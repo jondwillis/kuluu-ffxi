@@ -2568,7 +2568,7 @@
    "bead": "kuluu-next-f6s0.28.25",
    "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
    "reason_class": "needs-fix",
-   "reason": "Reference '[Head]All ♀'; Kuluu enumerates 'Hume/Elvaan/Tarutaru/Mithra', dropping the gender restriction.",
+   "reason": "Fix in 09e697bf2: the shared item card shows '[Head]All ♀' for the Dancer's Tiara (artifacts/implement-1462-w66/tiara.png, Items menu). Trade picker itself not re-checked.",
    "identity": "november"
   },
   {
@@ -2702,11 +2702,10 @@
   {
    "family": "npc",
    "scenario": "Mog Segment award line colour (mode 127)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.10.2",
-   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
-   "reason_class": "needs-fix",
-   "reason": "Reference white, Kuluu yellow. See kuluu-next-f6s0.27.10.2.",
+   "evidence": "Kuluu ea7062f95 (branch implement-1462-w66), baseline menus, shared server, 2026-12-22: artifacts/implement-1462-w66/chat-824.png against docs/lock-bundle-mixed2-paired-observations-20261203-w52.json",
+   "reason": "The real 824 line logs as mode 127 and draws white, as the recorded reference does.",
    "identity": "november"
   },
   {
