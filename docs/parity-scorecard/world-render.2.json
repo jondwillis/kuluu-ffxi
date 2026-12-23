@@ -10015,12 +10015,12 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered cast by mob caster Goblin Thug (0x03A type 0) plays only the sounds the reference plays (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.26",
-   "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
-   "reason": "w95 2026-12-20: not paired. The local database has no mob rows in La Theine Plateau (no Goblin Thug, no Rock Eater). A synmob stand-in (model 1383, id 17721344 index 2048) plays se5017 + se3037 x2 in Kuluu at 9 yd, but the reference plays nothing at all for it, not even se3037, at 9 or 30 yd: the reference drops the routine for a dynamic synthetic mob (caster gate), so the stand-in cannot score the distance rule. The same cull code is matched for the NPC row. Next check: a real Goblin Thug on a server that has the row, injected with !inject there.",
+   "evidence": "implement-b978-w40 2026-12-23, local server, La Theine, real mob 17195059, same pose, 6+6 casts, ref pin 4cb22de1 sound-log app (FFXI_SOUND_LOG=1 --silent-audio), game 30261102_0, Kuluu 8156a933b: artifacts/implement-b978-w40/recheck46/goblin-thug-casts.txt, goblin-thug-ref-sound-lines.txt, goblin-thug-pose-pair.jpg. Synthetic provider, not LSB-produced behaviour.",
+   "reason": "Every cast: both clients play se5017 once (ref -889, Kuluu start index 70 = -888) and se3037 twice. One of Kuluu's two se3037 is index 98 (about -5.6 dB) where the reference plays both at -4.35 dB; inside tolerance. The earlier 'reference has no se5017' came from a different pose (distance cull).",
    "identity": "november",
-   "reason_class": "needs-fix"
+   "reason_class": "none"
   },
   {
    "family": "world-render",
