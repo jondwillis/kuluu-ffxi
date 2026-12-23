@@ -740,6 +740,7 @@ impl SessionState {
                 master_lv,
                 linkshell,
                 linkshell_icon,
+                ballista,
             } => {
                 let r = self.check_result_mut(*target_id, *act_index);
                 let next = (*main_job, *sub_job, *main_job_lv, *sub_job_lv, *master_lv);
@@ -761,6 +762,8 @@ impl SessionState {
                 r.linkshell.clone_from(linkshell);
                 changed |= r.linkshell_icon != *linkshell_icon;
                 r.linkshell_icon = *linkshell_icon;
+                changed |= r.ballista != *ballista;
+                r.ballista = *ballista;
                 changed
             }
             AgentEvent::CheckMessageReceived { name, message, own } => {

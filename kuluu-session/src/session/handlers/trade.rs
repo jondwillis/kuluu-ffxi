@@ -143,7 +143,15 @@ pub(super) fn handle(
                             rgb: g.linkshell_icon_rgb(),
                         }
                     }),
+                    ballista: Some(kuluu_snapshot::CheckBallista {
+                        chevrons: g.ballista.chevron_count,
+                        second_mark: g.ballista.second_mark(),
+                        team: g.ballista.team,
+                    }),
                 });
+                for line in sysmes.check_ballista_lines(&g.ballista) {
+                    let _ = event_tx.send(AgentEvent::ChatLine { line });
+                }
             }
             Err(e) => {
                 tracing::warn!(error = %e, body_len = sub.data.len(), "0x0C9 EQUIP_INSPECT decode failed");

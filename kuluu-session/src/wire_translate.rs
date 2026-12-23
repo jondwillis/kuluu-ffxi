@@ -364,6 +364,7 @@ fn check_to_wire(c: &crate::state::CheckResult) -> wire::CheckResult {
         master_lv: c.master_lv,
         linkshell: c.linkshell.clone(),
         linkshell_icon: c.linkshell_icon,
+        ballista: c.ballista,
     }
 }
 
@@ -2295,6 +2296,7 @@ mod tests {
                 item_id: 513,
                 rgb: [147; 3],
             }),
+            ballista: None,
         });
         let snap = state_to_snapshot(&s);
         let c = snap.check.expect("check result on the wire");

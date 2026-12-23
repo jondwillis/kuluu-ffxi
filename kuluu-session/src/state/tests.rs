@@ -2571,6 +2571,7 @@ fn check_result_accumulates_equipment_batches_and_general() {
             item_id: 513,
             rgb: [147; 3],
         }),
+        ballista: None,
     });
     let r = s.check_result.as_ref().expect("accumulated");
     assert_eq!(r.target_id, 0xCAFE);

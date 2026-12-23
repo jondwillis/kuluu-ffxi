@@ -288,7 +288,8 @@ pub use self_chat::*;
 // v198: SceneSnapshot.self_drawn_pos and SceneDelta.self_drawn_pos - the event's drawn player pose.
 // v199: SceneSnapshot.concierge_listing - the s2c 0x048 linkshell list; DialogState.concierge_list.
 // v202: ViewerEvent::MapViewSet - the event's map window view (script 0xB4 case 0x14).
-pub const PROTOCOL_VERSION: u32 = 202;
+// v205: CheckResult.ballista - the chevron block of s2c 0x0C9.
+pub const PROTOCOL_VERSION: u32 = 205;
 
 /// One view change of an event's map window: the offset of the view centre from
 /// the sheet centre in thousandths of a unit of a 512-unit window, the zoom in
@@ -2688,6 +2689,17 @@ pub struct CheckResult {
     pub linkshell: String,
     #[serde(default)]
     pub linkshell_icon: Option<CheckLinkshellIcon>,
+    #[serde(default)]
+    pub ballista: Option<CheckBallista>,
+}
+
+/// The Ballista fields of a checked player, from the s2c 0x0C9 general record.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CheckBallista {
+    pub chevrons: u32,
+    pub second_mark: bool,
+    /// The checked character's Ballista team word.
+    pub team: u16,
 }
 
 /// s2c 0x0CA INSPECT_MESSAGE: the checked PC's bazaar/seek message.
@@ -6066,7 +6078,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 202;
+        const VERSION: u32 = 205;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

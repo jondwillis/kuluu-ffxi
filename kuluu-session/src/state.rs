@@ -1453,6 +1453,8 @@ pub struct CheckResult {
     pub linkshell: String,
     #[serde(default)]
     pub linkshell_icon: Option<kuluu_snapshot::CheckLinkshellIcon>,
+    #[serde(default)]
+    pub ballista: Option<kuluu_snapshot::CheckBallista>,
 }
 
 impl CheckResult {
@@ -1469,6 +1471,7 @@ impl CheckResult {
             master_lv: 0,
             linkshell: String::new(),
             linkshell_icon: None,
+            ballista: None,
         }
     }
 }
@@ -4009,6 +4012,8 @@ pub enum AgentEvent {
         linkshell: String,
         #[serde(default)]
         linkshell_icon: Option<kuluu_snapshot::CheckLinkshellIcon>,
+        #[serde(default)]
+        ballista: Option<kuluu_snapshot::CheckBallista>,
     },
 
     /// s2c 0x0CA INSPECT_MESSAGE: the checked PC's name and bazaar message.

@@ -53,6 +53,36 @@ pub struct EquipInspectGeneral {
     pub master_job: u8,
     pub master_lv: u8,
     pub master_flags: u8,
+    pub ballista: BallistaCheck,
+}
+
+/// The Ballista block of the GENERAL packet. LSB writes it as zeros
+/// (vendor/server/src/map/packets/s2c/0x0c9_equip_inspect_general.h); the field
+/// use follows the reference observation in bead kuluu-next-f6s0.27.2.6.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct BallistaCheck {
+    pub chevron_count: u32,
+    pub chevron_flags: u8,
+    /// The checked character's Ballista team word.
+    pub team: u16,
+    pub message_no: u32,
+    pub params: [i32; Self::PARAMS],
+}
+
+impl BallistaCheck {
+    pub const PARAMS: usize = 5;
+    const FLAG_SECOND_MARK: u8 = 0x01;
+    const FLAG_PRINT_MESSAGE: u8 = 0x02;
+
+    pub fn second_mark(&self) -> bool {
+        self.chevron_flags & Self::FLAG_SECOND_MARK != 0
+    }
+
+    /// The system message the record asks the client to print.
+    pub fn printed_message(&self) -> Option<u32> {
+        (self.chevron_flags & Self::FLAG_PRINT_MESSAGE != 0 && self.message_no != 0)
+            .then_some(self.message_no)
+    }
 }
 
 impl EquipInspectGeneral {
@@ -67,13 +97,19 @@ impl EquipInspectGeneral {
     const MJOB_OFFSET: usize = 34;
     const MLVL_OFFSET: usize = 35;
     const MFLAGS_OFFSET: usize = 36;
-    pub(crate) const SIZE: usize = Self::MFLAGS_OFFSET + 1;
+    const CHEVRON_COUNT_OFFSET: usize = 40;
+    const CHEVRON_FLAGS_OFFSET: usize = 44;
+    const TEAM_OFFSET: usize = 46;
+    const MESSAGE_NO_OFFSET: usize = 48;
+    const PARAMS_OFFSET: usize = 52;
+    pub(crate) const SIZE: usize = Self::PARAMS_OFFSET + 4 * BallistaCheck::PARAMS;
 
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
         if body.len() < Self::SIZE {
             return Err(DecodeError::Truncated(Self::SIZE, body.len()));
         }
         let rd16 = |o: usize| u16::from_le_bytes([body[o], body[o + 1]]);
+        let rd32 = |o: usize| u32::from_le_bytes([body[o], body[o + 1], body[o + 2], body[o + 3]]);
         Ok(Self {
             unique_no: u32::from_le_bytes(
                 body[Self::UNIQUE_NO_OFFSET..Self::UNIQUE_NO_OFFSET + 4]
@@ -94,6 +130,13 @@ impl EquipInspectGeneral {
             master_job: body[Self::MJOB_OFFSET],
             master_lv: body[Self::MLVL_OFFSET],
             master_flags: body[Self::MFLAGS_OFFSET],
+            ballista: BallistaCheck {
+                chevron_count: rd32(Self::CHEVRON_COUNT_OFFSET),
+                chevron_flags: body[Self::CHEVRON_FLAGS_OFFSET],
+                team: rd16(Self::TEAM_OFFSET),
+                message_no: rd32(Self::MESSAGE_NO_OFFSET),
+                params: std::array::from_fn(|i| rd32(Self::PARAMS_OFFSET + 4 * i) as i32),
+            },
         })
     }
 
@@ -236,6 +279,31 @@ mod equip_inspect_tests {
         assert_eq!(g.master_job, 1);
         assert_eq!(g.master_lv, 20);
         assert_eq!(g.master_flags, 0x01);
+    }
+
+    #[test]
+    fn equip_inspect_general_reads_the_ballista_chevron_block() {
+        let mut buf = equip_inspect_general_body();
+        buf[40..44].copy_from_slice(&12u32.to_le_bytes());
+        buf[44] = 3;
+        buf[46..48].copy_from_slice(&2u16.to_le_bytes());
+        buf[48..52].copy_from_slice(&219u32.to_le_bytes());
+        for (i, v) in [1i32, 2, 3, 4, 5].iter().enumerate() {
+            buf[52 + 4 * i..56 + 4 * i].copy_from_slice(&v.to_le_bytes());
+        }
+        let EquipInspect::General(g) = EquipInspect::decode(&buf).expect("decode") else {
+            panic!("GENERAL expected");
+        };
+        assert_eq!(g.ballista.chevron_count, 12);
+        assert_eq!(g.ballista.team, 2);
+        assert!(g.ballista.second_mark());
+        assert_eq!(g.ballista.printed_message(), Some(219));
+        assert_eq!(g.ballista.params, [1, 2, 3, 4, 5]);
+        buf[44] = 1;
+        let EquipInspect::General(g) = EquipInspect::decode(&buf).expect("decode") else {
+            panic!("GENERAL expected");
+        };
+        assert_eq!(g.ballista.printed_message(), None);
     }
 
     #[test]
