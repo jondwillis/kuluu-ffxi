@@ -149,6 +149,7 @@ pub mod player_flag {
     pub const MENTOR: u16 = 0x0001;
     pub const PARTY_LEADER: u16 = 0x0008;
     pub const HAS_COMMENT: u16 = 0x0010;
+    pub const AUTO_PARTY: u16 = 0x0020;
     pub const AWAY: u16 = 0x0100;
     pub const DISCONNECTING: u16 = 0x0800;
     pub const IN_PARTY: u16 = 0x2000;

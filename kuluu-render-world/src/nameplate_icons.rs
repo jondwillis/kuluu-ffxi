@@ -10,6 +10,7 @@ use bevy::prelude::*;
 use ffxi_dat::ui_element::{find_ui_element_group, ui_sprite, UiSprite};
 
 use kuluu_render_ui::nameplate_marker::FIRST_GLYPH_CODE;
+use kuluu_render_ui::owned_marker_art::{owned_marker_rgba, OWNED_MARKER_SIZE};
 use kuluu_render_ui::ui_element_atlas::{read_ui_dats, UiElementDatRoot};
 
 const FONT_SHAPE_GROUP: &str = "font    fontshp ";
@@ -137,7 +138,13 @@ impl NameplateIcons {
             else {
                 continue;
             };
-            let Some(sprite) = ui_sprite(dat_bytes, FONT_SHAPE_GROUP, index) else {
+            let owned = owned_marker_rgba(code).map(|rgba| UiSprite {
+                width: OWNED_MARKER_SIZE,
+                height: OWNED_MARKER_SIZE,
+                rgba,
+            });
+            let Some(sprite) = owned.or_else(|| ui_sprite(dat_bytes, FONT_SHAPE_GROUP, index))
+            else {
                 continue;
             };
             self.glyphs.insert(
@@ -170,7 +177,7 @@ pub(crate) fn plate_codes() -> Vec<u8> {
 
 /// Every glyph `nameplate_marker` can emit. Loading is one pass over the shape
 /// group, so the set is enumerated rather than faulted in per plate.
-pub(crate) fn marker_codes() -> [u8; 26] {
+pub(crate) fn marker_codes() -> [u8; 31] {
     use kuluu_render_ui::nameplate_marker::glyph::*;
     [
         PLAY_ONLINE,
@@ -199,6 +206,11 @@ pub(crate) fn marker_codes() -> [u8; 26] {
         NPC_INFO,
         JOB_MASTER,
         JOB_MASTER_TAIL,
+        FLAMME,
+        BELLIGERENT,
+        NPC_AWAY_5,
+        NPC_AWAY_6,
+        NPC_AWAY_7,
     ]
 }
 
