@@ -996,21 +996,19 @@
   {
    "family": "chat",
    "scenario": "Assist notice 317: zone-in lines 'You will be able to use the Assist Channel until <JST date>.' and 'You will no longer be able to chat in this channel in N minutes.'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.35.1",
-   "evidence": "docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
-   "reason_class": "needs-fix",
-   "reason": "Both lines print once with matching text and mode. Order differs: the reference prints the date line first; Kuluu prints it second, because a held 0x02A line does not release before the following 0x009 message.",
+   "evidence": "docs/system-message-rows-and-zone-line-retrial-implement-1462-w75-20261222.json; docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "reason": "Both clients print the date line first, then the 'no longer' line, once each, mode 121.",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Assist notice 318: expired eligibility line with the concierge area list",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.35.1",
-   "evidence": "docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
-   "reason_class": "needs-fix",
-   "reason": "Text, area names and single print match. Residual: Kuluu logs two mode 121 entries split at the DAT newline where the reference logs one (stored w55 observation).",
+   "evidence": "docs/system-message-rows-and-zone-line-retrial-implement-1462-w75-20261222.json; docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "reason": "Text, area names and mode match; both clients log one entry holding the newline.",
    "identity": "november"
   },
   {

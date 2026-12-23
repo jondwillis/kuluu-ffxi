@@ -1207,11 +1207,10 @@
   {
    "family": "content",
    "scenario": "Abyssea: /heal on visitant wear-off line and light block",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.76",
-   "evidence": "docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
-   "reason": "Text, order, entries and modes (142, 146) match. Colour differs: the reference draws the header magenta (DAT code 1E 05) and the rows white; Kuluu draws the whole mode 146 block yellow.",
-   "reason_class": "needs-fix",
+   "evidence": "docs/system-message-rows-and-zone-line-retrial-implement-1462-w75-20261222.json; docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "reason": "Text, order, entries, modes (142, 146) and colours match: magenta header, white rows.",
    "identity": "november"
   },
   {
@@ -3253,11 +3252,10 @@
   {
    "family": "content",
    "scenario": "Chat-log mode 146 zone messages draw white",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The Abyssea zone-in ejection notice (mode 146) is white in the reference and yellow in Kuluu.",
+   "status": "matched",
+   "reason": "The Abyssea zone-in ejection notice is white in both clients.",
    "bead": "kuluu-next-f6s0.27.76",
-   "evidence": "docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "evidence": "docs/system-message-rows-and-zone-line-retrial-implement-1462-w75-20261222.json; docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
    "identity": "november"
   }
  ]
