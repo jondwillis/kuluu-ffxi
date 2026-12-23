@@ -5030,6 +5030,12 @@ impl Plugin for SchedulerRuntimePlugin {
                 follow_up_swing::release_follow_up_swings
                     .before(kuluu_render_actors::ffxi_actor_render::dispatch_action_overlay),
             );
+            app.add_systems(
+                Update,
+                kuluu_render_actors::melee_swing::forget_departed_swingers
+                    .before(kuluu_render_actors::ffxi_actor_render::dispatch_action_overlay)
+                    .before(dispatch_melee_action_started),
+            );
             // Ordered ahead of the poll so a root change landing on the same frame as an
             // in-flight dll cannot have the poll's `remove_resource::<ActionMainDllTask>`
             // applied over the freshly spawned one (Bevy applies commands per system,

@@ -287,6 +287,12 @@ impl MeleeTravel {
         routine
     }
 
+    /// Forgets the last swing of every actor `present` rejects. The reference keeps it on the actor object,
+    /// which a despawn destroys, so a respawn under the same id starts with none.
+    fn forget_departed(&mut self, present: impl Fn(u32) -> bool) {
+        self.last_swing.retain(|&id, _| present(id));
+    }
+
     /// The travel bucket for one melee start: classified on first sight and replayed thereafter, so
     /// `swing_routine_for` cannot be handed two different answers for the same swing.
     pub fn for_event(
@@ -308,6 +314,25 @@ impl MeleeTravel {
         }
         direction
     }
+}
+
+/// Drops the remembered swing of each actor that left the zone list or disappeared.
+pub fn forget_departed_swingers(
+    state: Res<kuluu_render_core::snapshot::SceneState>,
+    mut memo: ResMut<MeleeTravel>,
+) {
+    if !state.dirty {
+        return;
+    }
+    let self_id = state.snapshot.self_char_id;
+    let present: std::collections::HashSet<u32> = state
+        .snapshot
+        .entities
+        .iter()
+        .filter(|e| e.status != kuluu_snapshot::status_type::DISAPPEAR)
+        .map(|e| e.id)
+        .collect();
+    memo.forget_departed(|id| Some(id) == self_id || present.contains(&id));
 }
 
 /// The travel bucket both consumers of a BATTLE2 melee start must agree on: memoised per EventLog
@@ -483,6 +508,26 @@ mod tests {
             Direction::Left,
             "a different start classifies on its own samples"
         );
+    }
+
+    #[test]
+    fn a_departed_actor_starts_with_no_last_swing() {
+        let mut memo = MeleeTravel::default();
+        let pick = |routine| SwingPick {
+            routine,
+            remember: true,
+        };
+        memo.swing_for_event(1, 5, |_| pick(*b"ati0"));
+        memo.forget_departed(|id| id == 5);
+        memo.swing_for_event(2, 5, |last| {
+            assert_eq!(last, Some(*b"ati0"));
+            pick(*b"ati1")
+        });
+        memo.forget_departed(|id| id != 5);
+        memo.swing_for_event(3, 5, |last| {
+            assert_eq!(last, None);
+            pick(*b"ati0")
+        });
     }
 
     #[test]
