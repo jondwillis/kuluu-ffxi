@@ -22,6 +22,10 @@ const END_ROUTINE_OPCODE: u8 = 0x00;
 
 // FFXiMain.dll retail-2026-09 RVA 0x5B5DA gates playback through the control-actor predicate.
 pub const PLAYER_ONLY_SOUND_OPCODE: u8 = 0x4A;
+// FFXiMain.dll 30261102_0 handler 0x1005BF72: composes the zone footstep entry for terrain
+// nibble `a` with the actor's feet material and size, and plays it at the actor. The race
+// skeleton's `dead` routine carries it.
+pub const FOOTSTEP_SOUND_OPCODE: u8 = 0x78;
 const RANDOM_BLOCK_OPEN: u8 = 0x3D;
 const RANDOM_BLOCK_CLOSE: u8 = 0x3E;
 // FFXiMain.dll 30261102_0 handler 0x1005D7D9 serves 0x3D and this byte. It opens a random
@@ -68,7 +72,6 @@ const STOP_LINKED_ROUTINE_OPCODE: u8 = 0x85;
 // FFXiMain.dll 30261102_0 (sha256 d809ebe3...) handler VA 0x1005946D
 // (docs/door-type-lamp-light-routines-static-research-20261205.md, rule 4).
 const START_LOOPING_ROUTINE_OPCODE: u8 = 0x73;
-const DISPLAY_DEAD_OPCODE: u8 = 0x78;
 // FFXiMain.dll 30261102_0 (sha256 d809ebe3...) jump-table entry `0x10 - 2` at VA 0x1005DC54 points to
 // VA 0x10058C72. That handler reads only the signed duration word `[record+6]`, scaled by the
 // routine's speed ratio, so the stage is complete at two dwords.
@@ -1052,6 +1055,9 @@ pub enum StageKind {
 
     /// A global sound without a world emitter.
     SoundNonPositional,
+    /// [`FOOTSTEP_SOUND_OPCODE`] - the body-fall footstep: the actor's feet entry of the zone
+    /// footstep table on terrain [`crate::footstep::BODY_FALL_TERRAIN`].
+    FootstepSound,
 
     Particle,
 
@@ -1288,10 +1294,6 @@ pub enum StageKind {
     /// KnockBackRoutine).
     Knockback,
 
-    /// 0x78 - DisplayDeadRoutine (research/xim EffectRoutineParser.kt parseSection2
-    /// DisplayDeadRoutine): the actor is dead from this stage on.
-    DisplayDead,
-
     /// 0x28 - TransitionToIdle (research/xim EffectRoutineParser.kt parseSection2
     /// TransitionToIdleEffect); `idle_transition_time` holds the payload's f32 transition time
     /// when present.
@@ -1495,9 +1497,6 @@ impl StageKind {
             STOP_ROUTINE_OPCODE => Self::StopRoutine,
             STOP_LINKED_ROUTINE_OPCODE => Self::StopLinkedRoutine,
             START_LOOPING_ROUTINE_OPCODE => Self::StartLoopingRoutine,
-            // research/xim EffectRoutineParser.kt parseSection2 - DisplayDeadRoutine: the actor is
-            // dead from this stage on.
-            DISPLAY_DEAD_OPCODE => Self::DisplayDead,
             ELEVATOR_TRAVEL_OPCODE => Self::ElevatorTravel,
             // research/xim EffectRoutineParser.kt parseSection2 — LinkedEffectRoutine with
             // `blocking = true`: the same sub-routine call as 0x03, except the parent stalls
@@ -1507,6 +1506,7 @@ impl StageKind {
             // The local-player gate changes who hears this target-sited sound.
             PLAYER_ONLY_SOUND_OPCODE => Self::SoundOnTarget,
             0x60 => Self::SoundNonPositional,
+            FOOTSTEP_SOUND_OPCODE => Self::FootstepSound,
             // research/xim EffectRoutineParser.kt parseSection2 — a plain LinkedEffectRoutine, the
             // form every melee routine uses (`ati0` links the weapon's `skaz` whoosh, `atk0`
             // the race/face `vatk` grunt).
@@ -3446,7 +3446,7 @@ mod tests {
                 ACTOR_ROTATION_STAGE_WORDS,
                 StageKind::ActorRotation,
             ),
-            (DISPLAY_DEAD_OPCODE, 5, StageKind::DisplayDead),
+            (FOOTSTEP_SOUND_OPCODE, 5, StageKind::FootstepSound),
             (TRANSITION_TO_IDLE_OPCODE, 3, StageKind::TransitionToIdle),
             (ACTOR_FADE_TARGET_OPCODE, 4, StageKind::ActorFadeOnTarget),
         ] {
@@ -4042,6 +4042,24 @@ mod tests {
                 "file {file_id} contains other sound opcodes: {opcodes:?}"
             );
         }
+    }
+
+    // Retail-byte guard (skips without an install): the Hume male skeleton's `dead` routine
+    // carries the body-fall footstep stage.
+    #[test]
+    fn real_dat_hume_male_dead_routine_requests_a_footstep() {
+        const HUME_MALE_SKELETON: u32 = 7072;
+        let Some(routines) = schedulers_in_file(HUME_MALE_SKELETON) else {
+            return;
+        };
+        let dead = routines
+            .iter()
+            .find(|s| &s.name == b"dead")
+            .expect("the race skeleton carries `dead`");
+        assert!(dead
+            .stages
+            .iter()
+            .any(|t| t.stage.kind == StageKind::FootstepSound));
     }
 
     fn schedulers_in_file(file_id: u32) -> Option<Vec<Scheduler>> {
