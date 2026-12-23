@@ -349,6 +349,14 @@ impl DialogRunner {
         self.vm.take_scene_actions()
     }
 
+    pub fn correct_player_walk(
+        &mut self,
+        resolved: crate::vm::scene::EventPosition,
+        blocked: bool,
+    ) {
+        self.vm.correct_player_walk(resolved, blocked);
+    }
+
     pub fn acknowledge_position(&mut self, position: crate::vm::scene::EventPosition) {
         self.vm.acknowledge_position(position);
     }

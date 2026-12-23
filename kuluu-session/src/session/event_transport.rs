@@ -33,6 +33,11 @@ pub(crate) struct WalkPacer {
 }
 
 impl WalkPacer {
+    /// Drops the held position, which a collision correction has made stale.
+    pub(crate) fn discard_held(&mut self) {
+        self.held = None;
+    }
+
     /// Applies one step's actions. A timer step that carries only positions
     /// keeps the newest and releases it when the period has elapsed. Any other
     /// step sends the held position first, then its own actions in order.

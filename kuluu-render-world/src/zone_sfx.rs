@@ -15,6 +15,7 @@ use ffxi_dat::weather::find_weat_type;
 use kuluu_render_actors::scene::mzb_to_bevy;
 use kuluu_render_core::components::InGameEntity;
 use kuluu_render_core::snapshot::{effective_zone_file_id, SceneState};
+use kuluu_render_effects::audio::voice_pool::{SeVoice, SeVoicePool};
 use kuluu_render_effects::audio::{
     se_mixer, sfx_attenuation_calc3d, AudioMuteState, BgmSlots, PcmAudio, SfxCache,
     ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT,
@@ -359,6 +360,7 @@ fn update_zone_sfx(
     mut emitters: Query<(Entity, &mut ZonePlacedSfx, Option<&GlobalTransform>)>,
     mut sinks: Query<&mut bevy::audio::AudioSink>,
     playing: Query<(), With<AudioPlayer<PcmAudio>>>,
+    mut pool: ResMut<SeVoicePool>,
     mut commands: Commands,
 ) {
     if emitters.is_empty() {
@@ -414,11 +416,15 @@ fn update_zone_sfx(
                 }
                 (None, true) => {
                     let se_id = em.se_id;
-                    if let Some(handle) = cache.handle(&install, &mut pcm_assets, se_id, true) {
+                    if let Some(handle) = cache
+                        .handle(&install, &mut pcm_assets, se_id, true)
+                        .filter(|_| pool.claim())
+                    {
                         em.audio = Some(
                             commands
                                 .spawn((
                                     ChildOf(emitter),
+                                    SeVoice,
                                     AudioPlayer(handle),
                                     PlaybackSettings::ONCE
                                         .with_volume(bevy::audio::Volume::Linear(gain)),
@@ -449,10 +455,14 @@ fn update_zone_sfx(
             continue;
         }
         let se_id = em.se_id;
-        if let Some(handle) = cache.handle(&install, &mut pcm_assets, se_id, false) {
+        if let Some(handle) = cache
+            .handle(&install, &mut pcm_assets, se_id, false)
+            .filter(|_| pool.claim())
+        {
             let cue = commands
                 .spawn((
                     ChildOf(emitter),
+                    SeVoice,
                     AudioPlayer(handle),
                     PlaybackSettings::DESPAWN.with_volume(bevy::audio::Volume::Linear(gain)),
                 ))

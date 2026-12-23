@@ -1,6 +1,8 @@
-//! The `event_actors` read-only query: the per-actor fields event opcode 0xAE subs 1 to 8 write.
+//! The `event_actors` read-only query: the per-actor fields event opcodes 0xAE subs 1 to 8 and
+//! 0xD8 write.
 //!
-//! It is Kuluu's side of `reference_readback.py --event-ae`, with the same row shape. `drawn` is
+//! It is Kuluu's side of `reference_readback.py --event-ae`, with the same row shape. `rotation`
+//! and `rotation_operand` are its side of `--event-d8`. `drawn` is
 //! true when a mesh of the actor is visible before view culling, which stands for the reference's
 //! "the slot has an actor object". An actor no 0xAE sub wrote reads the defaults.
 
@@ -47,6 +49,8 @@ fn response(
                 "field_20c": fields.word_20c,
                 "drawn": drawn(id),
                 "link_index": fields.leader.map(|leader| leader & TARGET_INDEX_MASK),
+                "rotation": rotation_words(fields.rotation),
+                "rotation_operand": fields.rotation,
             });
             (id, row)
         })
@@ -56,6 +60,13 @@ fn response(
         "status": "ok",
         "actors": rows.into_values().collect::<Vec<_>>(),
     })
+}
+
+/// The four words of the reference's rotation: radians per axis, then 1.0.
+fn rotation_words(operands: [i32; 3]) -> [f32; 4] {
+    let [x, y, z] = operands
+        .map(|n| n as f32 * kuluu_render::scheduler_runtime::EVENT_ROTATION_TURN_RADIANS / 4096.0);
+    [x, y, z, 1.0]
 }
 
 /// The reply when the world could not be read.
@@ -84,6 +95,7 @@ mod tests {
             motion_tag: Some(*b"kut4"),
             word_20c: 7,
             leader: Some(0x0100_0001),
+            rotation: [0, 1024, 0],
         };
         let reply = response(
             [
@@ -97,9 +109,12 @@ mod tests {
             reply["actors"],
             serde_json::json!([
                 {"id": 0x0100_0001, "index": 1, "name_colour": 23, "name_colour_default": true,
-                 "motion_tag": null, "field_20c": 0, "drawn": false, "link_index": null},
+                 "motion_tag": null, "field_20c": 0, "drawn": false, "link_index": null,
+                 "rotation": [0.0, 0.0, 0.0, 1.0], "rotation_operand": [0, 0, 0]},
                 {"id": 0x0100_0002, "index": 2, "name_colour": 0, "name_colour_default": false,
-                 "motion_tag": "kut4", "field_20c": 7, "drawn": true, "link_index": 1},
+                 "motion_tag": "kut4", "field_20c": 7, "drawn": true, "link_index": 1,
+                 "rotation": [0.0, kuluu_render::scheduler_runtime::EVENT_ROTATION_TURN_RADIANS / 4.0, 0.0, 1.0],
+                 "rotation_operand": [0, 1024, 0]},
             ])
         );
     }

@@ -630,6 +630,22 @@ impl EventVm {
         }
     }
 
+    /// Takes the place the host's collision left the player at, so the next walk
+    /// step starts there. A free step keeps the walk's own ground position and
+    /// takes only the floor height, since the host reports while it still
+    /// interpolates toward that position.
+    pub fn correct_player_walk(&mut self, resolved: EventPosition, blocked: bool) {
+        let Some(mut position) = self.shared_player_position() else {
+            return;
+        };
+        if blocked {
+            position.x = resolved.x;
+            position.z = resolved.z;
+        }
+        position.y = resolved.y;
+        self.set_shared_player_position(position);
+    }
+
     pub(super) fn movement_speed(&self) -> i32 {
         self.actor_state.lock().unwrap().movement.speed
     }
@@ -1718,6 +1734,14 @@ impl EventVm {
                     scene.motion = Some(goal);
                     scene.motion_spatial = op == OP_CODE_MOVE2;
                     scene.controls_position = true;
+                    // The host resolves the player's steps against its collision while
+                    // this walk runs, and the cue tells it that a walk began.
+                    self.cues.push(EventCue::ActorMove {
+                        actor: ActorLookup::LOCAL_PLAYER,
+                        goal,
+                        speed: self.movement_speed(),
+                        spatial: op == OP_CODE_MOVE2,
+                    });
                     self.advance(op);
                 } else if self.byte_at(1) == 1 {
                     if self.scene.as_ref().unwrap().motion.is_some() {

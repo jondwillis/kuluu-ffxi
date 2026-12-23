@@ -121,7 +121,7 @@ pub struct CurrRenderPos(pub Vec3);
 #[derive(Component, Debug, Default)]
 pub struct CutsceneHidden;
 
-/// The per-actor fields event opcode 0xAE subs 1 to 8 write. An actor without it holds the
+/// The per-actor fields event opcodes 0xAE subs 1 to 8 and 0xD8 write. An actor without it holds the
 /// default; the fields go with the actor entity. Nothing draws from them yet.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EventActorFields {
@@ -130,6 +130,8 @@ pub struct EventActorFields {
     pub word_20c: u32,
     /// Server id of the actor whose motion frames this one follows.
     pub leader: Option<u32>,
+    /// The model rotation opcode 0xD8 wrote, about x, y and z, in 4096ths of a turn.
+    pub rotation: [i32; 3],
 }
 
 impl Default for EventActorFields {
@@ -139,6 +141,7 @@ impl Default for EventActorFields {
             motion_tag: None,
             word_20c: 0,
             leader: None,
+            rotation: [0; 3],
         }
     }
 }

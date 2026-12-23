@@ -423,6 +423,7 @@ impl<'a> Keepalive<'a> {
         };
         match cmd {
             AgentCommand::GroundCorrection { .. }
+            | AgentCommand::EventWalkResolved { .. }
             | AgentCommand::InjectInbound { .. }
             | AgentCommand::SetCursorTarget { .. }
             | AgentCommand::Move { .. }

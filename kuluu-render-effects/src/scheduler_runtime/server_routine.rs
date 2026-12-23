@@ -13,6 +13,8 @@
 //! skeleton routines supply the `mw1?`/`mw2?` motions.
 
 use super::*;
+#[cfg(not(target_arch = "wasm32"))]
+use ffxi_vocab::action_anim::magic_schedulor_file_id;
 
 /// Starts the routine each [`kuluu_snapshot::ViewerEvent::ActorRoutineStarted`] names.
 /// Needs [`SchedulerRuntimePlugin`], which owns the routine cache and the systems this one
@@ -97,33 +99,6 @@ fn server_routine_lookup<'a>(
         lookup = lookup.with_dat(global);
     }
     lookup
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-/// The effect DAT file id an s2c 0x03A packet of `kind` and `n` (fileNum) loads. `None`
-/// drops the packet: a type above 12 (the reference's limit), or type 7, which names no DAT (it looks up a routine
-/// in the caster's own model; Kuluu does not implement it).
-fn magic_schedulor_file_id(kind: u8, n: u16) -> Option<u32> {
-    let n = u32::from(n);
-    Some(match kind {
-        0 => ffxi_vocab::action_anim::SPELL_FILE_TABLE_OFFSET + n,
-        1 if n < 100 => 0x1330 + n,
-        1 => 0xDCA5 + n,
-        2 => 0x113C + n,
-        3 => 0x1394 + n,
-        4 => 0xC7EF + n,
-        5 => 0xDD6D + n,
-        6 => 0xD48 + n,
-        8 => 0x1071B + n,
-        9 if n < 0x200 => 0xF3C + n,
-        9 if n < 0x600 => 0xC1EF + n,
-        9 if n < 0x800 => 0xE739 + n,
-        9 => 0x14B07 + n,
-        10 => 0x11323 + n,
-        11 => 0x11423 + n,
-        12 => 0x19031 + n,
-        _ => return None,
-    })
 }
 
 #[cfg(not(target_arch = "wasm32"))]

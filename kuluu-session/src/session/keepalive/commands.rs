@@ -23,6 +23,41 @@ impl Keepalive<'_> {
                     });
                 }
             }
+            // The event still owns the walk, so this reports where it got to. The
+            // reference's player holds the collided place, and so sends it
+            // (docs/event-player-walk-collision-20261222.json).
+            AgentCommand::EventWalkResolved { x, y, z, blocked } => {
+                if self.dialog_session.active_end().is_none() {
+                    return Ok(Flow::Next);
+                }
+                let resolved = Position {
+                    pos: Vec3 { x, y, z },
+                    ..self.ctx.self_pos
+                };
+                self.dialog_session
+                    .correct_player_walk(event_transport::event_position(resolved), blocked);
+                self.ctx.self_pos = resolved;
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::PositionChanged { pos: resolved });
+                if let Some(payload) = build_subpacket_pos(
+                    self.sub_seq,
+                    resolved.pos.x,
+                    resolved.pos.y,
+                    resolved.pos.z,
+                    resolved.heading,
+                    0,
+                ) {
+                    self.sub_seq = self.sub_seq.wrapping_add(1);
+                    self.map
+                        .send_encrypted(
+                            &payload,
+                            datagram_header_id(self.sub_seq),
+                            self.server_last_seq,
+                        )
+                        .await?;
+                }
+            }
             AgentCommand::InjectInbound { hex } => match self.inbound_injection.queue_hex(&hex) {
                 Ok(opcodes) => tracing::info!(
                     target: "inbound_injection",

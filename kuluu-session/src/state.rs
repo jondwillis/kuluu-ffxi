@@ -1860,6 +1860,10 @@ pub enum CutsceneCue {
     /// 0x30: keep the screen colour after the event ends, until the next event
     /// start, a zone change or session loss.
     PresentationKeep,
+    /// 0xD9: raise the sound-effect concurrency limit, or restore it.
+    SoundEffectLimit {
+        raised: bool,
+    },
 }
 
 /// Number of music slots [`AgentEvent::MusicVolumeChanged::slot`] can name
@@ -4307,6 +4311,14 @@ pub enum AgentCommand {
     /// The identity and horizontal coordinates identify the position whose
     /// height was diagnosed; the session applies `z` only while they still
     /// match.
+    /// The place the host's collision left the local player during a scripted
+    /// event walk. `blocked` says a wall or obstacle shortened the step.
+    EventWalkResolved {
+        x: f32,
+        y: f32,
+        z: f32,
+        blocked: bool,
+    },
     GroundCorrection {
         #[serde(default)]
         zone_id: u16,
@@ -5206,6 +5218,7 @@ impl AgentCommand {
         let fields: &[(&'static str, f32)] = match self {
             AgentCommand::Move { x, y, z, .. }
             | AgentCommand::GroundCorrection { x, y, z, .. }
+            | AgentCommand::EventWalkResolved { x, y, z, .. }
             | AgentCommand::PathTo { x, y, z, .. } => &[("x", *x), ("y", *y), ("z", *z)],
             AgentCommand::Follow { distance, .. } => &[("distance", *distance)],
             AgentCommand::Action {

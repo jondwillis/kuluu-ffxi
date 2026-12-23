@@ -3482,6 +3482,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::TradeSetSlot { .. } => (),
         AgentCommand::StopMove { .. } => (),
         AgentCommand::GroundCorrection { .. } => (),
+        AgentCommand::EventWalkResolved { .. } => (),
         AgentCommand::TextInput { .. } => (),
         AgentCommand::RequestZoneChange { .. } => (),
         AgentCommand::MogHouseExit { .. } => (),

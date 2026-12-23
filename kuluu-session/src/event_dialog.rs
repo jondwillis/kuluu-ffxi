@@ -1595,6 +1595,19 @@ impl DialogSession {
         std::mem::take(&mut self.scene_actions)
     }
 
+    /// The host's collision moved the player of a running event walk to
+    /// `position`. A position held for the next sample predates it, so it is dropped.
+    pub fn correct_player_walk(
+        &mut self,
+        position: ffxi_event::vm::scene::EventPosition,
+        blocked: bool,
+    ) {
+        if let Some(runner) = &mut self.runner {
+            runner.correct_player_walk(position, blocked);
+            self.walk_pacer.discard_held();
+        }
+    }
+
     pub fn acknowledge_position(&mut self, position: ffxi_event::vm::scene::EventPosition) {
         if let Some(runner) = &mut self.runner {
             runner.acknowledge_position(position);
@@ -2277,6 +2290,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::LocalMode { mode } => CutsceneCue::LocalMode { mode },
         EventCue::PlayerControl { locked } => CutsceneCue::PlayerControl { locked },
         EventCue::PresentationKeep => CutsceneCue::PresentationKeep,
+        EventCue::SoundEffectLimit { raised } => CutsceneCue::SoundEffectLimit { raised },
         EventCue::HudHide { hide } => CutsceneCue::HudHide { hide },
         // A scene start that selects the event's own zone draws that zone's
         // map, which is the zone map without an override.
@@ -5160,6 +5174,8 @@ fn snapshot_actor_field(
         Vm::Word20c(word) => Snap::Word20c(word),
         Vm::Follow(leader) => Snap::Follow(wire_actor(leader)),
         Vm::Unfollow => Snap::Unfollow,
+        Vm::Rotation(axes) => Snap::Rotation(axes),
+        Vm::ResetRotation => Snap::ResetRotation,
     }
 }
 
