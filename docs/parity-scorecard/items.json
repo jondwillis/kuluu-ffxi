@@ -614,12 +614,11 @@
   {
    "family": "items",
    "scenario": "Maze Tabula M01 from the item menu opens the editable maze picker (prvdungp)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.58.5",
-   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "evidence": "artifacts/implement-b978-w39/maze: open_ref.png; kuluu/k3.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Opens picker on confirm. Kuluu: /item gives 'Unable to use item.'; menu path unconfirmed. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+   "reason": "Items > Use on M01 opens the picker on the voucher list. Kuluu 72d3037dc, ref 4cb22de game 30261102_0 baseline, local server slot (unlocks by GM Lua, 0x0AD from LSB learn calls), 2026-12-22."
   },
   {
    "family": "items",
