@@ -227,6 +227,21 @@ class StaleTrialTests(unittest.TestCase):
                                           lambda code, build: build == 'new')
         self.assertEqual([found for found, _ in stale], [rows[0]])
 
+    def test_only_trials_that_went_stale_after_the_base_are_new(self):
+        old, moved, retried = (row(scenario=name, evidence='Kuluu commit 1234567') for name in ('a', 'b', 'c'))
+        stale = [(old, 'aaa1111'), (moved, 'bbb2222'), (retried, 'aaa1111')]
+        base = [old, moved, dict(retried, evidence='Kuluu commit 7654321')]
+        new = SCORECARD['newly_stale'](stale, base, lambda code: code == 'aaa1111')
+        self.assertEqual([found for found, _ in new], [moved, retried])
+
+    def test_the_last_review_is_the_newest_row_not_the_newest_head(self):
+        text = ('{"time":"2026-12-15T06:24:34+00:00","head":"abc","cost_usd":0}\n'
+                '{"time":"2026-12-22T23:30:00-08:00","cost_usd":1}\n'
+                '{"time":"2026-12-23T04:57:28+00:00","cost_usd":1}\n')
+        ledger = SCORECARD['review_ledger']
+        self.assertEqual(ledger.last_review_time(text), '2026-12-22T23:30:00-08:00')
+        self.assertIsNone(ledger.last_review_time(''))
+
 
 if __name__ == '__main__':
     unittest.main()

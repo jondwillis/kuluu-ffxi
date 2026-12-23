@@ -5,7 +5,8 @@
 //! for each observed category. The icons appear a moment after the open and
 //! rise from clear to opaque. A registered icon then holds; an unregistered one
 //! keeps falling to clear and rising again, on one clock from the open. The art
-//! does not change with registration
+//! does not change with registration. The first reply after the open decides it;
+//! later masks leave the drawn icons alone
 //! (docs/map-teleport-marker-pulse-paired-observations-implement-b978-w36-20261222.json).
 //! The icons are Kuluu's own shapes.
 
@@ -161,6 +162,37 @@ fn is_registered(marker: &MapMarker, masks: Option<&MapMarkerMasks>) -> bool {
         .registered(marker.category, u16::from(marker.registration_bit))
 }
 
+/// The registration masks of one open map. The scene can still hold the masks of
+/// an earlier open, so the reply is the first change after the open. A reply equal
+/// to those is no change, so the masks also settle once the icons appear.
+#[derive(Debug, Default, Clone, Copy)]
+struct HeldMasks {
+    at_open: Option<MapMarkerMasks>,
+    held: Option<MapMarkerMasks>,
+}
+
+impl HeldMasks {
+    fn opened(live: Option<MapMarkerMasks>) -> Self {
+        Self {
+            at_open: live,
+            held: None,
+        }
+    }
+
+    /// `since` is the time from the open in seconds.
+    fn observe(&mut self, live: Option<MapMarkerMasks>, since: f32) {
+        if live.is_none() {
+            *self = Self::default();
+        } else if self.held.is_none() && (live != self.at_open || since >= APPEAR_SECS) {
+            self.held = live;
+        }
+    }
+
+    fn current(&self) -> Option<&MapMarkerMasks> {
+        self.held.as_ref().or(self.at_open.as_ref())
+    }
+}
+
 /// The icon alpha `since` seconds after the open.
 fn icon_alpha(since: f32, registered: bool) -> f32 {
     let shown = since - APPEAR_SECS;
@@ -205,6 +237,7 @@ struct TeleportMarkers {
     map: Option<(u16, u8)>,
     shown: Vec<MapMarker>,
     opened_at: f32,
+    masks: HeldMasks,
 }
 
 fn list_teleport_markers(
@@ -220,8 +253,14 @@ fn list_teleport_markers(
     mut was_open: Local<bool>,
 ) {
     let open = map_open(&mode);
+    let live_masks = scene.snapshot.map_marker_masks;
     if open && !*was_open {
         markers.opened_at = time.elapsed_secs();
+        markers.masks = HeldMasks::opened(live_masks);
+    }
+    if open {
+        let since = time.elapsed_secs() - markers.opened_at;
+        markers.masks.observe(live_masks, since);
     }
     *was_open = open;
     let root = dat_root.as_ref().and_then(|d| d.0.as_ref());
@@ -291,7 +330,6 @@ fn faded(color: Color, alpha: f32) -> Color {
 }
 
 fn draw_teleport_markers(
-    scene: Res<SceneState>,
     view: Res<MapView>,
     markers: Res<TeleportMarkers>,
     time: Res<Time>,
@@ -301,13 +339,14 @@ fn draw_teleport_markers(
     mut commands: Commands,
 ) {
     let at = |marker: &MapMarker| view.visible_aabb?.world_to_uv_or_offscreen(world(marker));
-    let masks = scene.snapshot.map_marker_masks;
     let since = time.elapsed_secs() - markers.opened_at;
     let look = |index: usize| {
         markers
             .shown
             .get(index)
-            .map_or(0.0, |m| icon_alpha(since, is_registered(m, masks.as_ref())))
+            .map_or(0.0, |m| {
+                icon_alpha(since, is_registered(m, markers.masks.current()))
+            })
             .powf(BLEND_GAMMA)
     };
     let mut present = vec![false; markers.shown.len()];
@@ -437,6 +476,38 @@ mod tests {
         for category in [ATMOS, ETHEREAL_INGRESS] {
             assert!(is_registered(&marker(category, 1), None), "{category}");
         }
+    }
+
+    fn masks_with(word: u32) -> Option<MapMarkerMasks> {
+        let mut masks = MapMarkerMasks::default();
+        masks.words[0] = word;
+        Some(masks)
+    }
+
+    #[test]
+    fn the_first_reply_after_the_open_decides_the_registration() {
+        let mut masks = HeldMasks::opened(None);
+        masks.observe(None, 0.0);
+        assert_eq!(masks.current(), None);
+        masks.observe(masks_with(0), 0.1);
+        masks.observe(masks_with(1), 0.2);
+        assert_eq!(masks.current(), masks_with(0).as_ref());
+    }
+
+    #[test]
+    fn a_reopened_map_takes_the_new_reply_over_the_kept_masks() {
+        let mut masks = HeldMasks::opened(masks_with(0));
+        masks.observe(masks_with(0), 0.1);
+        masks.observe(masks_with(1), 0.2);
+        assert_eq!(masks.current(), masks_with(1).as_ref());
+
+        let mut unchanged = HeldMasks::opened(masks_with(0));
+        unchanged.observe(masks_with(0), APPEAR_SECS);
+        unchanged.observe(masks_with(1), APPEAR_SECS + 0.1);
+        assert_eq!(unchanged.current(), masks_with(0).as_ref());
+
+        unchanged.observe(None, APPEAR_SECS + 0.2);
+        assert_eq!(unchanged.current(), None, "a zone change drops them");
     }
 
     #[test]

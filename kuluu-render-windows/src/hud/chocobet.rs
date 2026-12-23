@@ -273,7 +273,9 @@ fn preferred_element(weather: u8) -> Option<WeatherElement> {
     })
 }
 
-/// The names the card prints for the ability ids; 0 is no ability.
+/// The names the card prints for the ability ids; 0 is no ability. The reference was seen to
+/// print 1, 3 and 5 (docs/chocobet-research-20261202.md). The names of 2, 4 and 6 are
+/// unconfirmed.
 fn ability_name(id: u8) -> Option<&'static str> {
     Some(match id {
         1 => "Gallop",

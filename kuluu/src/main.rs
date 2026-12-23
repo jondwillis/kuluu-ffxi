@@ -188,6 +188,7 @@ fn main() -> Result<()> {
         .with_ansi(std::io::IsTerminal::is_terminal(&std::io::stderr()))
         .with_env_filter(env_filter)
         .init();
+    kuluu::platform::PlatformProfile::current().log_rejected_override();
 
     if let Command::Install { action } = &args.command {
         return kuluu::ffxi_client::cli::run(action).map_err(|e| anyhow::anyhow!(e));

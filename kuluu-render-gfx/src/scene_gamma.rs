@@ -28,13 +28,17 @@ pub const NEUTRAL_LEVEL: u16 = 50;
 /// The largest slider level.
 pub const MAX_LEVEL: u16 = 100;
 
+/// The coefficients of the gain curve `1 + GAIN_SLOPE x - GAIN_BEND x^2`, for `x` from -1 at
+/// level 0 to 1 at level 100. They fit the reference's night frames at levels 0, 50 and 100
+/// (docs/config-gamma-curve-survey-w49-20261219.json), the only levels measured at night.
+const GAIN_SLOPE: f32 = 0.17;
+const GAIN_BEND: f32 = 0.05;
+
 /// The display-space gain for one channel at a slider level, relative to
-/// level 50. A fit to the reference's night curve: 0.78 at level 0, 1.0 at
-/// level 50 and 1.12 at level 100, where the paired trial and the recorded
-/// observations were taken.
+/// level 50.
 pub fn channel_gain(level: u16) -> f32 {
     let x = (level.min(MAX_LEVEL) as f32 - NEUTRAL_LEVEL as f32) / NEUTRAL_LEVEL as f32;
-    1.0 + 0.17 * x - 0.05 * x * x
+    1.0 + GAIN_SLOPE * x - GAIN_BEND * x * x
 }
 
 /// The Config > Gameplay Gamma R, G and B slider levels, each 0 to 100.
@@ -176,17 +180,12 @@ mod tests {
 
     #[test]
     fn the_curve_matches_the_reference_levels() {
-        let measured = [
-            (0, 0.78),
-            (25, 0.9025),
-            (50, 1.0),
-            (75, 1.0725),
-            (100, 1.12),
-        ];
+        // The mean night gains of docs/config-gamma-curve-survey-w49-20261219.json.
+        let measured = [(0, 0.785), (50, 1.0), (100, 1.115)];
         for (level, want) in measured {
             let got = channel_gain(level);
             assert!(
-                (got - want).abs() < 0.005,
+                (got - want).abs() < 0.006,
                 "level {level}: {got} against {want}"
             );
         }

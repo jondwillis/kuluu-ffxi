@@ -2555,12 +2555,14 @@ fn check_result_accumulates_equipment_batches_and_general() {
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xCAFE,
         act_index: 0x123,
-        items: vec![(0, 17440, [0, 0]), (4, 12511, [0, 0])],
+        items: vec![(0, 17440), (4, 12511)],
+        augment_headers: vec![],
     });
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xCAFE,
         act_index: 0x123,
-        items: vec![(15, 13465, [0, 0])],
+        items: vec![(15, 13465)],
+        augment_headers: vec![],
     });
     s.apply_event(&AgentEvent::CheckGeneralReceived {
         target_id: 0xCAFE,
@@ -2589,6 +2591,33 @@ fn check_result_accumulates_equipment_batches_and_general() {
 }
 
 #[test]
+fn a_check_batch_without_augment_headers_still_reads() {
+    let batch = AgentEvent::CheckEquipReceived {
+        target_id: 0xCAFE,
+        act_index: 0x123,
+        items: vec![(0, 17440), (4, 12511)],
+        augment_headers: vec![[2, 1], [3, 0]],
+    };
+    let mut s = SessionState::default();
+    s.apply_event(&batch);
+    let headers = s.check_result.as_ref().unwrap().equipped_augment_headers;
+    assert_eq!((headers[0], headers[4]), ([2, 1], [3, 0]));
+
+    let mut stored = serde_json::to_value(&batch).unwrap();
+    let removed = stored
+        .as_object_mut()
+        .and_then(|fields| fields.remove("augment_headers"));
+    assert!(removed.is_some());
+    assert_eq!(stored["items"], serde_json::json!([[0, 17440], [4, 12511]]));
+    let earlier: AgentEvent = serde_json::from_value(stored).unwrap();
+    let mut s = SessionState::default();
+    s.apply_event(&earlier);
+    let r = s.check_result.as_ref().unwrap();
+    assert_eq!((r.equipped[0], r.equipped[4]), (Some(17440), Some(12511)));
+    assert_eq!(r.equipped_augment_headers[0], [0; 2]);
+}
+
+#[test]
 fn check_message_is_kept_beside_the_result_and_cleared_with_it() {
     let mut s = SessionState::default();
     s.apply_event(&AgentEvent::CheckMessageReceived {
@@ -2605,7 +2634,8 @@ fn check_message_is_kept_beside_the_result_and_cleared_with_it() {
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xCAFE,
         act_index: 0x123,
-        items: vec![(0, 17440, [0, 0])],
+        items: vec![(0, 17440)],
+        augment_headers: vec![],
     });
     assert!(s.check_message.is_some(), "gear batch keeps the message");
 
@@ -2908,12 +2938,14 @@ fn check_result_resets_on_new_target_and_clears() {
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xCAFE,
         act_index: 0x123,
-        items: vec![(0, 17440, [0, 0])],
+        items: vec![(0, 17440)],
+        augment_headers: vec![],
     });
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xBEEF,
         act_index: 0x456,
-        items: vec![(4, 12511, [0, 0])],
+        items: vec![(4, 12511)],
+        augment_headers: vec![],
     });
     let r = s.check_result.as_ref().expect("new target");
     assert_eq!(r.target_id, 0xBEEF);
@@ -2929,7 +2961,8 @@ fn check_result_resets_on_new_target_and_clears() {
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xBEEF,
         act_index: 0x456,
-        items: vec![(4, 12511, [0, 0])],
+        items: vec![(4, 12511)],
+        augment_headers: vec![],
     });
     s.apply_event(&AgentEvent::ZoneChanged {
         from: None,
@@ -2946,7 +2979,8 @@ fn check_equip_out_of_range_slot_is_ignored() {
     s.apply_event(&AgentEvent::CheckEquipReceived {
         target_id: 0xCAFE,
         act_index: 0x123,
-        items: vec![(16, 17440, [0, 0]), (0xFF, 1, [0, 0])],
+        items: vec![(16, 17440), (0xFF, 1)],
+        augment_headers: vec![],
     });
     let r = s.check_result.as_ref().expect("result created");
     assert!(r.equipped.iter().all(|c| c.is_none()));
@@ -3511,6 +3545,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::EventCancelInput => (),
         AgentCommand::EndEventChoice { .. } => (),
         AgentCommand::PlaceFurniture { .. } => (),
+        AgentCommand::CustomMenuRespond { .. } => (),
         AgentCommand::SelectFurniture { .. } => (),
         AgentCommand::GmTellAnswer { .. } => (),
         AgentCommand::Disconnect { .. } => (),

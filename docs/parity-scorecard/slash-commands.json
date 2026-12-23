@@ -32,7 +32,7 @@
    "bead": "kuluu-next-1yjl.58",
    "evidence": "docs/slash-command-november-retrial-observations.json; Paired trial 2026-12-18 implement-68fb-w1: bare /chatmode prints '(chatmode : /say )' then '(chatmode : /shout )' on both clients (mode 157).",
    "reason_class": "needs-fix",
-   "reason": "The reference reports the active Say mode as '(chatmode : /say )'. Kuluu prints '/chatmode: not supported yet'.",
+   "reason": "Fixed: Kuluu printed '/chatmode: not supported yet' before; both clients now report the active mode.",
    "identity": "november"
   },
   {

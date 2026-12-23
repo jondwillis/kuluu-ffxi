@@ -16,7 +16,7 @@ use crate::view_native::widgets::{TextField, TextFieldProps};
 use crate::view_native::DatRootRes;
 
 #[derive(Component)]
-pub(super) struct RenameRoot;
+pub(super) struct RenameRoot(Shown);
 
 /// The stage the box was built for, so typing does not rebuild the field.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -30,8 +30,7 @@ pub(super) enum Shown {
 pub(super) fn sync_rename_view(
     state: Res<RenameState>,
     dat: Option<Res<DatRootRes>>,
-    roots: Query<Entity, With<RenameRoot>>,
-    mut shown: Local<Option<Shown>>,
+    roots: Query<(Entity, &RenameRoot)>,
     mut commands: Commands,
 ) {
     let want = state.0.as_ref().map(|rename| match rename.stage {
@@ -40,19 +39,18 @@ pub(super) fn sync_rename_view(
         Stage::Checking(_) => Shown::Checking,
         Stage::Refused(_) => Shown::Refused,
     });
-    if *shown == want {
+    if roots.iter().next().map(|(_, root)| root.0) == want {
         return;
     }
-    *shown = want;
-    for root in &roots {
+    for (root, _) in &roots {
         commands.entity(root).despawn();
     }
-    let Some(rename) = &state.0 else {
+    let (Some(rename), Some(stage)) = (&state.0, want) else {
         return;
     };
     commands
         .spawn((
-            RenameRoot,
+            RenameRoot(stage),
             Node {
                 position_type: PositionType::Absolute,
                 width: Val::Percent(100.0),
@@ -144,4 +142,35 @@ fn spawn_ok(panel: &mut ChildSpawnerCommands) {
                 }
             },
         );
+}
+
+#[cfg(test)]
+mod tests {
+    use bevy::ecs::system::RunSystemOnce;
+    use kuluu_session::lobby_client::CharSlot;
+
+    use super::super::model::Rename;
+    use super::*;
+
+    /// The exit of the roster runs its own copy of the system.
+    #[test]
+    fn a_system_that_did_not_draw_the_box_still_removes_it() {
+        let mut world = World::new();
+        world.insert_resource(RenameState(Some(Rename::new(CharSlot::default()))));
+        world.run_system_once(sync_rename_view).unwrap();
+        let roots = |world: &mut World| {
+            world
+                .query_filtered::<Entity, With<RenameRoot>>()
+                .iter(world)
+                .collect::<Vec<_>>()
+        };
+        let drawn = roots(&mut world);
+        assert_eq!(drawn.len(), 1);
+        world.run_system_once(sync_rename_view).unwrap();
+        assert_eq!(roots(&mut world), drawn, "the same stage keeps its box");
+
+        world.resource_mut::<RenameState>().0 = None;
+        world.run_system_once(sync_rename_view).unwrap();
+        assert!(roots(&mut world).is_empty());
+    }
 }

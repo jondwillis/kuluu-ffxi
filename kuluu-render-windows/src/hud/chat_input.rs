@@ -126,6 +126,8 @@ pub const INPUT_HEIGHT_PX: f32 = 24.0;
 fn spawn_input_text(p: &mut ChildSpawnerCommands) {
     p.spawn((
         ChatInputTab,
+        // The tab sits above the bar, whose clip is only for a long draft.
+        OverrideClip,
         Node {
             display: Display::None,
             position_type: PositionType::Absolute,
@@ -472,6 +474,38 @@ mod tests {
             panic!("chat editor");
         };
         assert_eq!(buffer.text, "hello");
+    }
+
+    #[test]
+    fn the_bar_clips_the_draft_but_not_the_tab_above_it() {
+        let mut app = App::new();
+        fn show_all(mut nodes: Query<&mut Node>) {
+            for mut node in &mut nodes {
+                node.display = Display::Flex;
+            }
+        }
+        app.add_systems(Startup, (spawn_chat_input, show_all).chain())
+            .add_systems(Update, bevy::ui::update::update_clipping_system);
+        app.update();
+        let world = app.world_mut();
+        let line = world
+            .query_filtered::<Entity, With<ChatInputLine>>()
+            .single(world)
+            .unwrap();
+        assert!(world.get::<CalculatedClip>(line).is_some());
+        let tab = world
+            .query_filtered::<Entity, With<ChatInputTab>>()
+            .single(world)
+            .unwrap();
+        assert!(world.get::<CalculatedClip>(tab).is_none());
+        let parts: Vec<Entity> = world
+            .query_filtered::<Entity, With<TabPart>>()
+            .iter(world)
+            .collect();
+        assert_eq!(parts.len(), 3);
+        for part in parts {
+            assert!(world.get::<CalculatedClip>(part).is_none());
+        }
     }
 
     /// Closing the phrase picker removes the preview span without touching the

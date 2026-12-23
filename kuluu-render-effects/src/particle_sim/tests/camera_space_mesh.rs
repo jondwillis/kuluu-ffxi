@@ -121,3 +121,37 @@ fn g101_adds_the_reference_wash_to_a_mid_grey_target() {
     let added = rgb * alpha;
     assert!((0.30 + added - 0.499).abs() < 0.01, "added {added}");
 }
+
+/// The mesh takes the camera's transform of this frame, not the propagated one of the last.
+#[test]
+fn a_view_space_mesh_rides_the_current_camera_transform() {
+    use bevy::ecs::system::RunSystemOnce;
+
+    let stale = Transform::from_xyz(1.0, 0.0, 0.0);
+    let current = Transform::from_xyz(2.0, 3.0, 4.0).with_rotation(Quat::from_rotation_y(0.5));
+    let mut world = World::new();
+    world.spawn((OperatorCamera, current, GlobalTransform::from(stale)));
+    let mut sim = ParticleSimulator::default();
+    let mut meshes = Vec::new();
+    for view_space in [true, false] {
+        let mesh = world
+            .spawn((Mesh3d(Handle::default()), Transform::IDENTITY))
+            .id();
+        let mut g = live(def(600.0, 1.0, 1), 0.0);
+        g.entity = mesh;
+        if view_space {
+            haze::place_in_camera_space(&mut g);
+        }
+        sim.generators.push(g);
+        meshes.push(mesh);
+    }
+    world.insert_resource(sim);
+    world
+        .run_system_once(ride_camera_with_view_space_meshes)
+        .unwrap();
+    assert_eq!(world.get::<Transform>(meshes[0]), Some(&current));
+    assert_eq!(
+        world.get::<Transform>(meshes[1]),
+        Some(&Transform::IDENTITY)
+    );
+}

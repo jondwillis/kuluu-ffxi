@@ -120,6 +120,15 @@ fn collect<'a>(
     }
 }
 
+/// The first Img, in file order, of each local half.
+fn first_by_half(imgs: &[ImgRecord<'_>]) -> HashMap<[u8; 8], usize> {
+    let mut by_half = HashMap::new();
+    for (at, img) in imgs.iter().enumerate() {
+        by_half.entry(local_half(&img.name)).or_insert(at);
+    }
+    by_half
+}
+
 impl TextureLinks {
     /// Resolves the texture links of every mesh, sprite-sheet and weighted-mesh chunk below
     /// `node`.
@@ -127,10 +136,9 @@ impl TextureLinks {
         let mut found = Collected::default();
         collect(node, NO_LOCAL_DIR, &mut Vec::new(), &mut found);
         let mut by_name: HashMap<[u8; 16], Vec<usize>> = HashMap::new();
-        let mut by_half: HashMap<[u8; 8], usize> = HashMap::new();
+        let by_half = first_by_half(&found.imgs);
         for (at, img) in found.imgs.iter().enumerate() {
             by_name.entry(img.name).or_default().push(at);
-            by_half.entry(local_half(&img.name)).or_insert(at);
         }
         let mut decoded: HashMap<usize, Option<Arc<DecodedTexture>>> = HashMap::new();
         let mut decode = |at: usize| {
@@ -186,6 +194,27 @@ impl TextureLinks {
             links.flat.insert((record.kind, record.name), link);
         }
         links
+    }
+
+    /// Searches the whole zone DAT for each link's `zone_local_half`. Links resolved below one
+    /// folder of `zone` saw that folder's Imgs alone, but a zone load registers them all.
+    pub fn widen_zone_local_halves(&mut self, zone: &ChunkNode<'_>) {
+        let mut found = Collected::default();
+        collect(zone, NO_LOCAL_DIR, &mut Vec::new(), &mut found);
+        let by_half = first_by_half(&found.imgs);
+        let mut decoded: HashMap<usize, Option<Arc<DecodedTexture>>> = HashMap::new();
+        for link in self.by_dir.values_mut().chain(self.flat.values_mut()) {
+            link.zone_local_half = by_half.get(&local_half(&link.name)).and_then(|&at| {
+                decoded
+                    .entry(at)
+                    .or_insert_with(|| {
+                        ffxi_dat::texture::decode_texture(found.imgs[at].body)
+                            .ok()
+                            .map(Arc::new)
+                    })
+                    .clone()
+            });
+        }
     }
 
     /// The link of the chunk of `kind` called `name`: the one in `dir`, else the flat one.
@@ -395,6 +424,39 @@ mod tests {
         };
         assert_eq!(own(false), None);
         assert_eq!(own(true), Some(GREEN_TEXEL));
+    }
+
+    // Links resolved below one weather folder still take the zone DAT's first Img.
+    #[test]
+    fn tier_2_of_a_subtree_searches_the_whole_zone_dat() {
+        let mut b = Vec::new();
+        chunk(&mut b, b"weat", FOLDER, &[]);
+        chunk(&mut b, b"suny", FOLDER, &[]);
+        img(&mut b, b"kumo", b"suny    kumori  ", RED);
+        end(&mut b);
+        chunk(&mut b, b"fine", FOLDER, &[]);
+        sheet(&mut b, b"suns", b"fin1    kumori  ");
+        sheet(&mut b, b"moon", b"fin1    nowhere ");
+        img(&mut b, b"kumo", b"fine    kumori  ", GREEN);
+        end(&mut b);
+        end(&mut b);
+        let tree = ffxi_dat::chunk::walk_tree(&b);
+        fn folder<'t, 'a>(node: &'t ChunkNode<'a>, name: &[u8; 4]) -> Option<&'t ChunkNode<'a>> {
+            if node.chunk.name == *name {
+                return Some(node);
+            }
+            node.children.iter().find_map(|child| folder(child, name))
+        }
+        let mut links = TextureLinks::resolve(folder(&tree, b"fine").expect("fine"));
+        let half = |links: &TextureLinks, name| {
+            links
+                .get(ChunkKind::SpriteSheet, *b"fine", name)
+                .and_then(|link| link.zone_local_half.as_deref().map(texel))
+        };
+        assert_eq!(half(&links, *b"suns"), Some(GREEN_TEXEL));
+        links.widen_zone_local_halves(&tree);
+        assert_eq!(half(&links, *b"suns"), Some(RED_TEXEL));
+        assert_eq!(half(&links, *b"moon"), None);
     }
 
     // The first same-DAT Img with the local half wins, and the chunk id of an Img is no name.

@@ -109,12 +109,7 @@ pub fn resolve_self(party: &[PartyMember], self_char_id: Option<u32>) -> Option<
     party.first()
 }
 
-/// Whether a server status byte marks a character as defeated. The reference reads 2 and 3
-/// alike (docs/own-nameplate-colour-observations-20261220.json). A revived character keeps
-/// this byte while its HP is already above 0.
-pub fn defeated_status(status: u8) -> bool {
-    matches!(status, 2 | ffxi_proto::decode::animation::DEATH)
-}
+pub use ffxi_proto::decode::animation::is_defeated as defeated_status;
 
 pub fn is_dead(state: &SceneState) -> bool {
     let snap = &state.snapshot;
@@ -646,9 +641,9 @@ pub fn ingest_system<
     let no_terms = crate::term_filter::TermFilterRules::default();
     let terms = terms.as_deref().unwrap_or(&no_terms);
     let host_policy = policy.as_deref().copied().unwrap_or_default();
-    // Omitting the Damage Display policy plugin leaves results at Both and
-    // without Chat Filters gating.
-    let damage_display = damage_display.as_deref().copied();
+    // Omitting the Damage Display policy plugin leaves results at Both. Chat
+    // Filters gate them either way.
+    let damage_display = damage_display.as_deref().copied().unwrap_or_default();
     // Clearing through the tracked ResMut would tick SceneState every frame,
     // poisoning is_changed()/resource_changed gating for every consumer.
     state.bypass_change_detection().dirty = false;
@@ -656,18 +651,10 @@ pub fn ingest_system<
     if let Some(snap) = source.poll_snapshot() {
         state.snapshot = *snap;
         state.observe_server_chat();
-        if let Some(damage_display) = damage_display {
-            let policy = crate::chat_filter::ChatFilterPolicy {
-                words: state.snapshot.chat_filter_words.or(host_policy.words),
-            };
-            state.admit_server_chat_with_terms(&policy, damage_display, terms);
-        } else {
-            state.admit_server_chat_with_terms(
-                &crate::chat_filter::ChatFilterPolicy::default(),
-                crate::damage_display::DamageDisplayPolicy::default(),
-                terms,
-            );
-        }
+        let policy = crate::chat_filter::ChatFilterPolicy {
+            words: state.snapshot.chat_filter_words.or(host_policy.words),
+        };
+        state.admit_server_chat_with_terms(&policy, damage_display, terms);
         state.dirty = true;
         table.apply_snapshot(&state.snapshot);
         table.set_self_id(state.snapshot.self_char_id.filter(|&c| c != 0));
@@ -677,18 +664,10 @@ pub fn ingest_system<
     for delta in source.drain_deltas() {
         apply_delta(&mut state.snapshot, &delta);
         state.observe_server_chat();
-        if let Some(damage_display) = damage_display {
-            let policy = crate::chat_filter::ChatFilterPolicy {
-                words: state.snapshot.chat_filter_words.or(host_policy.words),
-            };
-            state.admit_server_chat_with_terms(&policy, damage_display, terms);
-        } else {
-            state.admit_server_chat_with_terms(
-                &crate::chat_filter::ChatFilterPolicy::default(),
-                crate::damage_display::DamageDisplayPolicy::default(),
-                terms,
-            );
-        }
+        let policy = crate::chat_filter::ChatFilterPolicy {
+            words: state.snapshot.chat_filter_words.or(host_policy.words),
+        };
+        state.admit_server_chat_with_terms(&policy, damage_display, terms);
         state.dirty = true;
         table.apply_delta(&delta);
     }
@@ -1101,7 +1080,7 @@ mod tests {
     }
 
     #[test]
-    fn omitting_the_policy_plugin_falls_back_to_both_without_chat_filtering() {
+    fn omitting_the_policy_plugin_falls_back_to_both_and_keeps_chat_filtering() {
         #[derive(Resource, Default)]
         struct TestSource {
             next_snapshot: Option<Box<SceneSnapshot>>,
@@ -1140,9 +1119,17 @@ mod tests {
             7,
             0x0106,
         ));
+        snapshot.chat.push(meta_line(
+            28,
+            "incoming",
+            kuluu_snapshot::BattlePacketKind::Action,
+            1,
+            0x0106,
+            7,
+        ));
         app.world_mut().resource_mut::<TestSource>().next_snapshot = Some(Box::new(snapshot));
         app.update();
-        assert_eq!(texts(app.world().resource::<SceneState>()), ["own hit"]);
+        assert_eq!(texts(app.world().resource::<SceneState>()), ["incoming"]);
     }
 
     fn ent(id: u32, x: f32) -> Entity {
