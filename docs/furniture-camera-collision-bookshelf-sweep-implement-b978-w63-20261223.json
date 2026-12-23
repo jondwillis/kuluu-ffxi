@@ -1,0 +1,18 @@
+{
+ "bead": "kuluu-next-vxne.24.5",
+ "actor": "implement-b978-w63",
+ "date": "2026-12-23",
+ "identities": {"game": "30261102_0", "reference": "pin 4cb22de, baseline profile, FFXI_MOTIONLOG", "kuluu": "kuluu-main60 at 6006c28a9", "server": "xi-trial", "characters": "Trialyr (reference), Trialyk (Kuluu), Southern San d'Oria Mog House 1F"},
+ "layout": "Wardrobe 124 at cell (10,10), Oak Table 24 at (13,13), Bookshelf 77 at (4,11), rotation 0; player at the origin; /furcc on; third person 3.0, pitch 0",
+ "method": "8 alternating 9 s held turns per client. Reference eye from the motion log, Kuluu eye from world_input about every 40 ms. Azimuth atan2(dx, dz) of the eye; samples within 2 degrees of the named angle. Distances are horizontal yalms.",
+ "observed": {
+  "-60": {"reference": "0.32-0.34", "kuluu": "0.50-0.92, median 0.59", "kuluu_before_fix_w39": "0.33-0.35"},
+  "-65": {"reference": "0.29-0.31", "kuluu": "0.59-1.14 left hold, 0.01-0.09 right hold", "kuluu_before_fix_w39": "0.29-0.31"},
+  "-70": {"reference": "median 0.28, range 0.27-2.98", "kuluu": "0.57-0.58", "kuluu_before_fix_w39": "median 0.27"},
+  "-75": {"reference": "median 1.31, range 0.17-2.04", "kuluu": "0.63-0.64", "kuluu_before_fix_w39": "median 0.25"},
+  "+100": {"reference": "median 0.67, range 0.66-3.0", "kuluu": "0.17-0.31"},
+  "+160": {"reference": "no sample; the eye passes through the pivot. At +164: 0.47-2.11", "kuluu": "no sample; at +164 to +170: 0.00-0.06"}
+ },
+ "answer": "Yes, arcs outside -80..-120 differ: -60..-70 (Kuluu matched there before the eye_clip change), +100 and +164..+170.",
+ "evidence": "artifacts/implement-b978-w63/vxne245 (sweeps.json, an.py, furcc_ref.png, furcc_kuluu.png)"
+}
