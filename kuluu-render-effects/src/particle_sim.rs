@@ -1061,7 +1061,7 @@ impl OrdinaryEmission {
             && !def.continuous
             && !def.batched
             && !def.auto_run
-            && def.immediate_generator.is_none()
+            && def.immediate_generators[0].is_none()
             && def
                 .rate_track
                 .is_none_or(|r| r.qualified && r.selector == 0);
@@ -2704,30 +2704,61 @@ pub fn spawn_particle_generators(
         }
         sim.generators.push(generator);
 
-        let mut chain = vec![(def_dir, gen_id)];
-        let mut linked_dir = def_dir;
-        while let Some(parent) = sim.generators.last() {
-            let Some(id) = parent.def.immediate_generator else {
-                break;
+        let global_assets = global.as_deref().map(|g| &g.assets);
+        spawn_immediate_links(
+            def_dir,
+            gen_id,
+            assets,
+            global_assets,
+            NO_DAT_ORDER,
+            |dir, def, images| resolve_routine_mesh(assets, global_assets, dir, def, images),
+            &mut meshes,
+            &mut mats,
+            &mut images,
+            &mut sim,
+            &mut commands,
+        );
+    }
+}
+
+/// Starts the generators that sec2 0x3C links to the last generator in `sim`, and theirs.
+/// Each linked generator stays stopped and emits once for every element its parent births
+/// (docs/zone-immediate-generator-observations-20261222.json).
+fn spawn_immediate_links(
+    def_dir: [u8; 4],
+    gen_id: [u8; 4],
+    assets: &ActionAssets,
+    global: Option<&ActionAssets>,
+    dat_order: usize,
+    mut resolve: impl FnMut([u8; 4], &ParticleGeneratorDef, &mut Assets<Image>) -> Option<RoutineMesh>,
+    meshes: &mut Assets<Mesh>,
+    mats: &mut Assets<FfxiParticleMaterial>,
+    images: &mut Assets<Image>,
+    sim: &mut ParticleSimulator,
+    commands: &mut Commands,
+) {
+    let Some(root) = sim.generators.len().checked_sub(1) else {
+        return;
+    };
+    let mut seen = vec![(def_dir, gen_id)];
+    let mut queue = std::collections::VecDeque::from([(root, def_dir)]);
+    while let Some((parent_index, linked_from)) = queue.pop_front() {
+        let links = sim.generators[parent_index].def.immediate_generators;
+        for id in links.into_iter().flatten() {
+            let Some((dir, linked_def)) = assets.particle_def_scoped(linked_from, &id) else {
+                continue;
             };
-            let Some((dir, linked_def)) = assets.particle_def_scoped(linked_dir, &id) else {
-                break;
-            };
-            if chain.contains(&(dir, id)) {
-                break;
+            if seen.contains(&(dir, id)) {
+                continue;
             }
-            chain.push((dir, id));
-            linked_dir = dir;
+            seen.push((dir, id));
             let linked_def = *linked_def;
-            let Some((template, sprite_frames, texture, linked_path)) = resolve_routine_mesh(
-                assets,
-                global.as_deref().map(|g| &g.assets),
-                dir,
-                &linked_def,
-                &mut images,
-            ) else {
-                break;
+            let Some((template, sprite_frames, texture, linked_path)) =
+                resolve(dir, &linked_def, images)
+            else {
+                continue;
             };
+            let parent = &sim.generators[parent_index];
             let mut linked = parent.clone();
             linked.emission = EmissionClock::Legacy;
             linked.hand_off_emissions = 0;
@@ -2735,34 +2766,29 @@ pub fn spawn_particle_generators(
             linked.linked_id = Some(id);
             linked.def_directory = dir;
             linked.def = linked_def;
-            linked.origin = parent.origin;
             linked.setup_position = Vec3::from_array(linked_def.base_position);
             linked.orientation = particle_orientation(&linked_def);
+            linked.emit_culled = false;
+            if let Some(label) = linked.chunk_label.as_mut() {
+                *label = ChunkLabel {
+                    directory: dir,
+                    name: id,
+                };
+            }
             // .agents/skills/retail-observe/references/2026-10-04-immediate-generator-bindings.md Supported rule.
             linked.tracks = GeneratorTracks::resolve(&linked_def, dir, assets, None)
-                .with_point_spawn(&linked_def, dir, assets, global.as_ref().map(|g| &g.assets));
-            linked.child_factories = resolve_child_factories(
-                &linked_def,
-                assets,
-                global.as_ref().map(|g| &g.assets),
-                dir,
-                &mut images,
-                &mut mats,
-            );
+                .with_point_spawn(&linked_def, dir, assets, global);
+            linked.child_factories =
+                resolve_child_factories(&linked_def, assets, global, dir, images, mats);
             linked.bound_radius = template_bound_radius(&template, &sprite_frames);
             linked.template = template;
             linked.sprite_frames = sprite_frames;
             linked.stopped = true;
             linked.mesh = meshes.add(empty_mesh());
             linked.draw_path = linked_path;
-            let specular = specular_layer(
-                &linked_def,
-                assets,
-                global.as_deref().map(|g| &g.assets),
-                &mut images,
-            );
+            let specular = specular_layer(&linked_def, assets, global, images);
             let material = mats.add(
-                FfxiParticleMaterial::for_def(&linked_def, texture, NO_DAT_ORDER, linked.draw_path)
+                FfxiParticleMaterial::for_def(&linked_def, texture, dat_order, linked.draw_path)
                     .with_specular(specular),
             );
             linked.entity = commands
@@ -2778,6 +2804,7 @@ pub fn spawn_particle_generators(
                 ))
                 .id();
             linked.emit_rng = emit_seed(linked.entity);
+            queue.push_back((sim.generators.len(), dir));
             sim.generators.push(linked);
         }
     }
@@ -3337,6 +3364,23 @@ fn spawn_zone_generator(
             origin,
         )
     });
+    spawn_immediate_links(
+        opts.directory,
+        opts.name.unwrap_or_default(),
+        assets,
+        global,
+        opts.dat_offset,
+        |dir, linked_def, images| {
+            resolve_zone_mesh(assets, dir, linked_def, images, undither).or_else(|| {
+                global.and_then(|g| resolve_zone_mesh(g, dir, linked_def, images, undither))
+            })
+        },
+        meshes,
+        mats,
+        images,
+        sim,
+        commands,
+    );
     Some(entity)
 }
 
@@ -5310,10 +5354,14 @@ pub fn sync_particle_meshes(
 
     let parents: std::collections::HashSet<_> = sim.generators.iter().map(|g| g.entity).collect();
     let mut reap = std::collections::BTreeSet::new();
+    let mut despawned = Vec::new();
     for (i, g) in sim.generators.iter_mut().enumerate() {
         // The mesh entity despawns with its actor (auto-run generators are
-        // children of the actor root); reap the simulator entry when it's gone.
-        let Ok(entity_xf) = q_mesh_xf.get(g.entity) else {
+        // children of the actor root) or its zone set; reap the simulator entry when
+        // it's gone, and the immediate links it started. Parents precede their links.
+        let orphaned = g.immediate_parent.is_some_and(|p| despawned.contains(&p));
+        let Some(entity_xf) = q_mesh_xf.get(g.entity).ok().filter(|_| !orphaned) else {
+            despawned.push(g.entity);
             reap.insert(i);
             continue;
         };
@@ -6429,6 +6477,13 @@ fn mmb_mesh(
 /// that names no D3m then falls back to an MMB of the same name, the routine tier before the
 /// global one. A street lamp's glass glow `RR09` links the MMB `rnp2` this way
 /// (docs/door-type-lamp-light-routines-static-research-20261205.md, zone DAT layout).
+type RoutineMesh = (
+    SpriteTemplate,
+    Vec<SpriteTemplate>,
+    Option<Handle<Image>>,
+    D3mDrawPath,
+);
+
 fn resolve_routine_mesh(
     assets: &ActionAssets,
     global: Option<&ActionAssets>,
@@ -6893,7 +6948,7 @@ mod tests {
             parent_position_copy: false,
             parent_velocity: None,
             child_generator: None,
-            immediate_generator: None,
+            immediate_generators: [None; ffxi_dat::particle_gen::MAX_IMMEDIATE_GENERATORS],
             oscillation_accel_z: None,
             oscillation_accel_x: None,
             oscillation_accel_y: None,
@@ -14269,7 +14324,7 @@ mod tests {
             .copied()
             .unwrap();
         let source = *assets.particle_def(stage.stage.local_dir, &SOURCE).unwrap();
-        assert_eq!(source.immediate_generator, Some(LINK));
+        assert_eq!(source.immediate_generators[0], Some(LINK));
         assert_eq!(source.child_generator, None);
         let (dir, _) = assets
             .particle_def_scoped(stage.stage.local_dir, &LINK)
@@ -14278,7 +14333,7 @@ mod tests {
             .particle_defs_by_dir
             .get_mut(&(dir, LINK))
             .unwrap()
-            .immediate_generator = Some(SOURCE);
+            .immediate_generators[0] = Some(SOURCE);
         let mut app = App::new();
         app.add_plugins(bevy::asset::AssetPlugin::default())
             .init_asset::<Mesh>()

@@ -545,6 +545,13 @@ pub mod shop {
 /// Entries for guild shop trades. The reference printed "You buy a wolf hide
 /// from the guild.", "You buy 12 wolf hides from the guild." and "You sell a
 /// wolf hide to the guild." for single and stacked trades.
+pub mod bazaar {
+    /// The seller's line when a customer buys from their bazaar.
+    pub const SALE: usize = 92;
+    /// The confirmation line a customer sees before buying from a bazaar.
+    pub const PURCHASE_PROMPT: usize = 94;
+}
+
 pub mod guild {
     /// `You buy <count or article> <item> from the guild.`
     pub const BUY: usize = 165;

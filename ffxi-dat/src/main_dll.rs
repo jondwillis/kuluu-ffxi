@@ -75,6 +75,12 @@ pub const ACTION_ANIM_MOUNT_OFFSET: u16 = 0x05;
 /// Read from the retail-2026-10 install; offset 3 holds a byte-identical copy for Hume male.
 pub const ACTION_ANIM_CHOCOBO_OFFSET: u16 = 0x00;
 
+/// A seated `/sitchair` actor's clips (`ci2?` sit down, `ci1?` seated, `ci0?` rise) and their
+/// `chi2`, `chi1` and `chi0` routines. The second file holds the waist clips (`ci?2`). Read from
+/// the retail-2026-11 install: race 1 action base 38603, chair DATs 38607 and 38639.
+pub const ACTION_ANIM_CHAIR_OFFSET: u16 = 0x04;
+pub const ACTION_ANIM_CHAIR_WAIST_OFFSET: u16 = 0x24;
+
 /// The fishing DAT, in the same block. It holds the `fsh0`..`fsh9` *routines*
 /// (each naming the `fh0?`..`fhd?` motion clips that live alongside them) plus
 /// the `hits`/`hitl` sweat routines s2c 0x038 SCHEDULOR triggers.
