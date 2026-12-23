@@ -1,0 +1,25 @@
+{
+ "bead": "kuluu-next-vxne.77",
+ "date": "2026-12-23",
+ "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+ "game": "30261102_0",
+ "reference_profile": "baseline (scripts/run-reference.py), 15 FPS; no timing claims",
+ "server": "local synthetic slot 0 (synthetic provider), Bastok Mines, account svref1111, character Surveyref",
+ "inputs": "scripts/pair_drive.py key --side ref; movement holds of 1 s, position from state",
+ "frames": "artifacts/implement-b978-w57/vxne.77/",
+ "observed": {
+  "full": {
+   "chords": "Ctrl+- and Alt+- opened the main menu; Ctrl+] hid every HUD window; Ctrl+Z toggled walk (1 s hold 5.37 yalms running, 1.79 walking); Ctrl+. zoomed in and Ctrl+, zoomed out.",
+   "bare_keys": "Bare -, ], Z, period, comma and W did nothing: no menu, no hide, no walk toggle, no zoom, no movement.",
+   "keypad": "Numpad 9 zoomed in and Numpad 3 zoomed out."
+  },
+  "compact1": {
+   "chords": "Ctrl+- and Alt+- opened the main menu; Ctrl+] hid the HUD; Ctrl+Z toggled walk; Ctrl+. and Ctrl+, zoomed.",
+   "bare_keys": "Bare - opened the menu, bare ] restored the HUD, bare Z toggled walk back to run.",
+   "keypad": "Numpad 9 zoomed in and Numpad 3 zoomed out.",
+   "assigned_rows": "Ranged Attack assigned G and Call For Help assigned D in the Commands window. Ctrl+G and Alt+G printed '...A command error occurred.' (no target). Ctrl+D printed 'You cannot call for help at this time.'"
+  },
+  "screenshot": "Ctrl+[ changed nothing visible and no new file was found under the reference build or game install; the screenshot result in this port is unobserved."
+ },
+ "not_observed": "Alt with ], Z, period and comma (Alt was tried with - at both sizes and with G under Compact 1); Compact 2 chords; Full after an assigned Ranged Attack or Call For Help key; bare [ under either size."
+}
