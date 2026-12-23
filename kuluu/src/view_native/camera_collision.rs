@@ -418,6 +418,12 @@ pub fn camera_collides_with_mmb(source: CameraCollisionSource, in_mog_house: boo
 /// to the nearest two-sided hit short of `max_t`.
 trait CameraGeometry {
     fn ray_cast(&self, origin: Vec3, dir: Vec3, max_t: f32) -> Option<f32>;
+
+    /// The hit that clips the free eye on the segment of `max_t` from the look point `origin`, as a
+    /// distance from `origin`.
+    fn eye_clip(&self, origin: Vec3, dir: Vec3, max_t: f32) -> Option<f32> {
+        self.ray_cast(origin, dir, max_t)
+    }
 }
 
 impl CameraGeometry for CollisionBvh {
@@ -454,17 +460,42 @@ struct CameraWorld<'a> {
     furniture: &'a [&'a CollisionBvh],
 }
 
-impl CameraGeometry for CameraWorld<'_> {
-    fn ray_cast(&self, origin: Vec3, dir: Vec3, max_t: f32) -> Option<f32> {
+impl CameraWorld<'_> {
+    fn zone_and_doors(&self, origin: Vec3, dir: Vec3, max_t: f32) -> Option<f32> {
         let zone = self.zone.ray_cast(origin, dir, max_t);
         let door = self
             .doors
             .and_then(|doors| doors.ray_cast(origin, dir, zone.unwrap_or(max_t)));
-        let nearest = door.or(zone);
+        door.or(zone)
+    }
+}
+
+impl CameraGeometry for CameraWorld<'_> {
+    fn ray_cast(&self, origin: Vec3, dir: Vec3, max_t: f32) -> Option<f32> {
+        let nearest = self.zone_and_doors(origin, dir, max_t);
         self.furniture.iter().fold(nearest, |nearest, mesh| {
             mesh.ray_cast(origin, dir, nearest.unwrap_or(max_t))
                 .or(nearest)
         })
+    }
+
+    /// Reference observation: on a furnishing the reference keeps the hit nearest the eye, not the
+    /// one nearest the look point. Beside a Bookshelf its eye passes through the near face of an end
+    /// post and stops 0.5 short of the far face, while the segment still ends beyond that face
+    /// (docs/furniture-camera-collision-bookshelf-observations-20261223.json). The zone and the
+    /// doors still clip at their nearest hit.
+    fn eye_clip(&self, origin: Vec3, dir: Vec3, max_t: f32) -> Option<f32> {
+        let eye = origin + dir * max_t;
+        let furniture = self
+            .furniture
+            .iter()
+            .filter_map(|mesh| mesh.ray_cast(eye, -dir, max_t))
+            .min_by(f32::total_cmp)
+            .map(|from_eye| max_t - from_eye);
+        match (self.zone_and_doors(origin, dir, max_t), furniture) {
+            (Some(zone), Some(furniture)) => Some(zone.min(furniture)),
+            (zone, furniture) => zone.or(furniture),
+        }
     }
 }
 
@@ -1307,7 +1338,7 @@ fn meet_terrain(
     if frozen {
         trail.push(look);
     } else if reach > 0.0 {
-        match world.ray_cast(look, to_eye / reach, reach) {
+        match world.eye_clip(look, to_eye / reach, reach) {
             None => trail.push(look),
             Some(_) if holdoff <= 0.0 && trail.is_long() => trail.recovering = true,
             Some(t) => eye = look + to_eye / reach * (t - EYE_HIT_STANDOFF),
@@ -1341,7 +1372,7 @@ fn hold_in_front(eye: Vec3, look: Vec3, world: &impl CameraGeometry) -> Vec3 {
     if reach <= 0.0 {
         return eye;
     }
-    match world.ray_cast(look, to_eye / reach, reach) {
+    match world.eye_clip(look, to_eye / reach, reach) {
         Some(t) => look + to_eye / reach * (t - EYE_FINAL_STANDOFF),
         None => eye,
     }
