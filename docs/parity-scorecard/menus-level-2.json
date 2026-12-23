@@ -608,12 +608,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Items Options header shows + :Sort at Compact 2",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vyzg",
-   "evidence": "artifacts/survey-503c-t1/m-sort-header.png; observation note on case compact-previews-key-assignment",
+   "evidence": "artifacts/implement-b978-w41/menus37/items-scrolled-reopen-compact2.jpg; reference '+ :Sort' recorded in docs/config-client-local-paired-observations-20261130.json case compact-previews-key-assignment",
    "identity": "november",
-   "reason": "Reference '+ :Sort', Kuluu 'F :Sort' with Keyboard Size Compact 2 in both.",
-   "reason_class": "needs-fix"
+   "reason": "2026-12-22 implement-b978-w41: with --keyboard compact2 Kuluu prints '+ :Sort' in the title colour and indents the bars."
   },
   {
    "family": "menus-level-2",

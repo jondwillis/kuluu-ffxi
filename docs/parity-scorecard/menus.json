@@ -25,9 +25,9 @@
    "scenario": "Config list reopens on the last used page",
    "status": "matched",
    "bead": "kuluu-next-zdd.38",
-   "evidence": "artifacts/implement-1462-w55/config/cfgre3_kuluu.png, cfgre4_kuluu.png; reference docs/config-client-local-paired-observations-20261130.json case config-list-cursor-memory; Kuluu bae5dd50b --timing, shared xi-trial, Surveysevn, implement-1462-w55 2026-12-22",
+   "evidence": "artifacts/implement-b978-w41/menus37/config-reopen.jpg; docs/config-client-local-paired-observations-20261130.json case config-list-cursor-memory",
    "identity": "november",
-   "reason": "After Misc. then Escape to the world, Config reopens with the cursor on Misc. and Enter opens the page on its last row (Weather Effects), as the reference observation."
+   "reason": "2026-12-22 implement-b978-w41: Config reopened on Windows, the last page used, after a close to the world."
   },
   {
    "family": "menus",

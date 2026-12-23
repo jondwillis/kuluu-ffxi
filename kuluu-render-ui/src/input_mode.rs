@@ -704,6 +704,15 @@ pub enum MenuKind {
         quantity: u32,
     },
 
+    /// The amount selector opened by Enter on a stacked Recycle Bin row; the
+    /// level cursor is the amount minus one. Confirming moves that amount to
+    /// the inventory.
+    ItemRetrieve {
+        index: u8,
+        item_no: u16,
+        quantity: u32,
+    },
+
     /// Yes/No step pushed from a Key Items row: "Examine <name>?", cursor on
     /// Yes. Yes replaces it with [`MenuKind::KeyItemDetail`] (kuluu-next-zdd.3).
     KeyItemExamine {

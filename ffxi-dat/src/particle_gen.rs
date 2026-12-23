@@ -665,6 +665,9 @@ pub enum ParticleBlend {
     Additive,
     Blend,
     Subtract,
+    /// ZERO / INVSRCALPHA: the element scales the destination by one minus its alpha and adds no
+    /// colour (docs/effects-darkening-blend-observations-20261222.json).
+    Darken,
 }
 
 /// Whether a generator's resource ancestry sets the internal density bits
@@ -1068,10 +1071,10 @@ pub struct ParticleGeneratorDef {
     // a per-particle child like `child_generator`.
     pub child_generator_3: Option<[u8; 4]>,
 
-    // sec4 0x01 EmitChildHandler: [expectZero32, child generator DAT id] — the sibling emitted
-    // once at each particle's expiry (research/xim ParticleExpirationHandlers.kt
-    // EmitChildHandler).
-    pub emit_child_id: Option<[u8; 4]>,
+    // sec4 0x01 EmitChildHandler: [expectZero32, child generator DAT id], one block per child.
+    // Each particle's expiry emits every listed sibling once, in authored order
+    // (docs/effects-expiry-child-list-observations-20261222.json).
+    pub emit_child_ids: [Option<[u8; 4]>; MAX_EXPIRY_CHILDREN],
 
     // sec3 0x25 ChildGeneratorBasicUpdater: per frame the sec2 child generator emits with the
     // parent particle's position only (research/xim ParticleUpdaters.kt
@@ -1611,6 +1614,8 @@ const SEC3_OPCODE_ORDER_KEY_SCALE: u8 = 0x5A;
 const SEC4_OFFSET: usize = 0x7C;
 const SEC4_OPCODE_RELIFE: u8 = 0x05;
 const SEC4_OPCODE_EMIT_CHILD: u8 = 0x01;
+/// Expiry children one generator can list. The November install lists at most nine.
+pub const MAX_EXPIRY_CHILDREN: usize = 10;
 
 /// Everything one section walk decodes from a generator chunk body: the field set of
 /// [`ParticleGeneratorDef`], which documents each shared field, plus the claim byte and the
@@ -1780,7 +1785,7 @@ pub(crate) struct GeneratorSections {
     /// The raw StandardParticleSetup kind byte — which def parser claims this chunk.
     pub(crate) kind_byte: u8,
     #[allow(dead_code)]
-    pub(crate) emit_child_id: Option<[u8; 4]>,
+    pub(crate) emit_child_ids: [Option<[u8; 4]>; MAX_EXPIRY_CHILDREN],
     /// sec2 0x4C audio range — the sound consumer's near/far.
     pub(crate) sound_far: f32,
     pub(crate) sound_near: f32,
@@ -1954,7 +1959,7 @@ impl ParticleGeneratorDef {
             child_generator: s.child_generator,
             immediate_generator: s.immediate_generator,
             child_generator_3: s.child_generator_3,
-            emit_child_id: s.emit_child_id,
+            emit_child_ids: s.emit_child_ids,
             child_emit_basic: s.child_emit_basic,
             child_emit_full: s.child_emit_full,
             child_emit_billboard: s.child_emit_billboard,
@@ -2097,7 +2102,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut sound_far = 0.0f32;
     let mut sound_near = 0.0f32;
     let mut sound_path_ref: Option<[u8; 4]> = None;
-    let mut emit_child_id: Option<[u8; 4]> = None;
+    let mut emit_child_ids = [None; MAX_EXPIRY_CHILDREN];
+    let mut emit_child_count = 0usize;
     let mut init_scale = [1.0f32; 3];
     let mut single_scale_variance = None;
     let mut scale_variance = None;
@@ -2775,7 +2781,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 oscillation_accel_y = Some([f32_le(body, payload), f32_le(body, payload + 4)]);
             }
             // BlendFuncInitializer: p0 @payload+0 — high nibble bit 0x01 = opaque, else low
-            // nibble selects (0x8 additive, 0x4/0x6 alpha blend, 0x1/0x2 reverse-subtract).
+            // nibble selects (0x8 additive, 0x4 alpha blend, 0x6 darken, 0x1/0x2 reverse-subtract).
             0x1E if payload < body.len() => {
                 let p0 = body[payload];
                 blend_byte = p0;
@@ -2785,6 +2791,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     match p0 & BLEND_FUNC_MODE_MASK {
                         0x8 => ParticleBlend::Additive,
                         0x1 | 0x2 => ParticleBlend::Subtract,
+                        0x6 => ParticleBlend::Darken,
                         _ => ParticleBlend::Blend,
                     }
                 };
@@ -3233,21 +3240,21 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             if opcode == OPCODE_END || size_words == 0 {
                 break;
             }
-            // 0x01 is the child-emitter block (research/xim ParticleExpirationHandlers.kt
-            // EmitChildHandler: [expectZero32, child generator DAT id]); retail's ElemDie has
-            // no case for it and the engine has no child-particle path, so decode-only.
             let payload = cursor + 4;
             let block_len = size_words * 4;
             if cursor + block_len > body.len() {
                 break;
             }
             if opcode == SEC4_OPCODE_EMIT_CHILD && payload + 8 <= body.len() {
-                emit_child_id = Some([
-                    body[payload + 4],
-                    body[payload + 5],
-                    body[payload + 6],
-                    body[payload + 7],
-                ]);
+                if let Some(slot) = emit_child_ids.get_mut(emit_child_count) {
+                    *slot = Some([
+                        body[payload + 4],
+                        body[payload + 5],
+                        body[payload + 6],
+                        body[payload + 7],
+                    ]);
+                    emit_child_count += 1;
+                }
             }
             let decoded = opcode == SEC4_OPCODE_RELIFE || opcode == SEC4_OPCODE_EMIT_CHILD;
             relife_on_expiry |= opcode == SEC4_OPCODE_RELIFE;
@@ -3449,7 +3456,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             specular_rot_x_track,
             specular_color_g_track,
             kind_byte,
-            emit_child_id,
+            emit_child_ids,
             sound_far,
             sound_near,
             sound_path_ref,
@@ -7062,19 +7069,18 @@ mod tests {
         );
     }
 
-    // research/xim ParticleExpirationHandlers.kt EmitChildHandler — section-4 0x01 carries
-    // [expectZero32, child generator DAT id]; retail's ElemDie has no case for it and the engine
-    // has no child-particle path, so the block is decode-only.
     #[test]
-    fn section_4_emit_child_opcode_is_read() {
+    fn section_4_emit_child_blocks_keep_every_child_in_order() {
+        let mut blocks = Vec::new();
+        for id in [b"chi1", b"chi2", b"chi3"] {
+            let mut payload = [0u8; 8];
+            payload[4..].copy_from_slice(id);
+            blocks.extend(op(SEC4_OPCODE_EMIT_CHILD, 3, &payload));
+        }
         let body = with_section(
             build(&setup_with_link(LinkedDataKind::STATIC_MESH), 120, 0x1400),
             0x7C,
-            &op(
-                SEC4_OPCODE_EMIT_CHILD,
-                3,
-                &[0, 0, 0, 0, b'c', b'h', b'i', b'1'],
-            ),
+            &blocks,
         );
         let mut outcomes: Vec<(GeneratorSection, u8, GeneratorOpcodeOutcome)> = Vec::new();
         let def = ParticleGeneratorDef::parse_reporting(&body, &mut |s, op, o| {
@@ -7083,6 +7089,10 @@ mod tests {
         .unwrap()
         .unwrap();
         assert!(!def.relife_on_expiry);
+        assert_eq!(
+            def.emit_child_ids.iter().flatten().collect::<Vec<_>>(),
+            [b"chi1", b"chi2", b"chi3"]
+        );
         assert!(outcomes.iter().any(|(s, o, r)| {
             *s == GeneratorSection::ElementDie
                 && *o == SEC4_OPCODE_EMIT_CHILD

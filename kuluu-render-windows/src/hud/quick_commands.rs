@@ -55,6 +55,8 @@ pub(super) struct RowView {
     pub note_icon: Option<NoteIcon>,
     pub enabled: bool,
     pub sideways: bool,
+    /// Draws the row as a choice bar.
+    pub pill: bool,
     /// The provider row a press or hover addresses.
     pub selection: Option<ProviderHit>,
 }
@@ -137,6 +139,9 @@ fn set_display(node: &mut Mut<Node>, want: Display) {
     }
 }
 
+/// Room left of each Commands choice bar.
+const COMMAND_BAR_INDENT: super::style::Length = super::style::Length::points(18.0);
+
 fn list_of(view: &PaneView) -> MenuList {
     MenuList {
         question: view.question.clone(),
@@ -150,6 +155,8 @@ fn list_of(view: &PaneView) -> MenuList {
                 detail_column: row.note_tint.is_some(),
                 enabled: row.enabled,
                 sideways: row.sideways,
+                pill: row.pill,
+                indent: row.pill.then_some(COMMAND_BAR_INDENT),
                 ..MenuListRow::new(row.label.as_str())
             })
             .collect(),

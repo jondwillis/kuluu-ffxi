@@ -1,0 +1,11 @@
+{
+  "schema": "observation",
+  "date": "2026-12-22",
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, scripts/reference_particle_census.py",
+  "kuluu": "debug build before the fix, particle_census over key drive",
+  "scenario": "Komanezumi item use (result animation 118, effect file 56603, ROM/317/127.DAT, directory kumo)",
+  "dat": "Generators spk0, spk1, spk2 and spk3 each carry three section-4 0x01 blocks: (glw0, spk4, spk1), (glw1, spk5, spk2), (glw2, spk6, spk3), (glw3, spk7, tub0).",
+  "observed": "The reference held live elements in glw0, glw1, glw2, glw3, spk4, spk5, spk6 and spk7 (peaks 2, 3, 6, 6, 2, 4, 8, 10). Kuluu held none of them and only the last id of each list.",
+  "contract": "Each element expiry emits every child generator that section 4 lists, one per 0x01 block, in authored order.",
+  "census": "November install generator chunks by number of section-4 0x01 blocks: 1: 5677, 2: 313, 3: 48, 4: 16, 5: 33, 8: 8, 9: 2."
+}

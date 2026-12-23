@@ -14,6 +14,7 @@ use crate::hud::chat_log_settings::ChatLogSettings;
 use crate::hud::chat_panel::{ActiveChatTab, ChatKind};
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::style::{self, space, text_size, theme};
+use crate::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render_core::graphics_settings::{ChatLayout, GraphicsSettings};
 use kuluu_render_core::snapshot::{rendered_chat, SceneState};
 use kuluu_render_core::target_state::Target;
@@ -267,14 +268,8 @@ pub fn question(action: AssistModeration) -> &'static str {
     }
 }
 
-/// The share of the window height under the question, so it stands over the
-/// lines of the full log as the reference's does.
-const CONFIRM_BOTTOM: Val = Val::Percent(26.0);
-
 #[derive(Component)]
 struct LinkPanel;
-#[derive(Component)]
-struct LinkConfirmList;
 #[derive(Component)]
 struct LinkSpeaker;
 #[derive(Component)]
@@ -304,7 +299,7 @@ impl Plugin for LinkMenuPlugin {
             .init_resource::<LinkRowMemory>()
             .init_resource::<LinkRowGates>()
             .add_systems(PreUpdate, keep_link_row)
-            .add_systems(self.spawn_schedule, (spawn_link_panel, spawn_link_confirm))
+            .add_systems(self.spawn_schedule, spawn_link_panel)
             .add_systems(
                 Update,
                 (
@@ -351,46 +346,33 @@ fn spawn_link_panel(mut commands: Commands) {
         });
 }
 
-/// The moderation question over its Yes and No, low on the left.
-fn spawn_link_confirm(mut commands: Commands) {
-    let (list, mut body, fill, border) = menu_list::frame();
-    body.position_type = PositionType::Absolute;
-    body.left = space::MARGIN.val();
-    body.bottom = CONFIRM_BOTTOM;
-    body.width = space::PANEL_WIDTH.times(1.7).val();
-    body.display = Display::None;
-    commands
-        .spawn((
-            kuluu_render_core::components::InGameEntity,
-            LinkConfirmList,
-            list,
-            body,
-            fill,
-            border,
-            GlobalZIndex(style::WINDOW_Z + 1),
-        ))
-        .with_children(|list| {
-            menu_list::spawn_slots(list, 2, |_, _| {});
-        });
-}
-
-fn update_link_confirm(
-    mode: Res<InputMode>,
-    mut lists: Query<(&mut MenuList, &mut Node), With<LinkConfirmList>>,
-) {
+/// Shows the moderation question in the shared prompt while the confirm is
+/// open, and clears only a question of this menu.
+fn update_link_confirm(mode: Res<InputMode>, prompt: Option<ResMut<YesNoPrompt>>) {
+    let Some(mut prompt) = prompt else {
+        return;
+    };
     let want = mode
         .passive_cursor()
         .filter(|s| s.chat_expanded && s.link_menu.is_some())
         .and_then(|s| s.link_confirm)
-        .map(|confirm| MenuList {
-            question: Some(question(confirm.action).to_owned()),
-            rows: vec![MenuListRow::pill("Yes"), MenuListRow::pill("No")],
-            cursor: Some(usize::from(!confirm.yes)),
-            focused: true,
+        .map(|confirm| {
+            (
+                question(confirm.action).to_owned(),
+                usize::from(!confirm.yes),
+            )
         });
-    for (mut list, mut node) in &mut lists {
-        menu_list::present(&mut node, &mut list, want.clone());
+    let owned = prompt
+        .0
+        .as_ref()
+        .is_some_and(|(text, _)| is_link_question(text));
+    if (want.is_some() || owned) && prompt.0 != want {
+        prompt.0 = want;
     }
+}
+
+fn is_link_question(text: &str) -> bool {
+    [WARN_QUESTION, THUMBS_UP_QUESTION, MUTE_QUESTION].contains(&text)
 }
 
 fn update_link_panel(

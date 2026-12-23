@@ -1,0 +1,10 @@
+{
+  "schema": "observation",
+  "date": "2026-12-22",
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, 1280x720, West Ronfaure at night",
+  "scenario": "Poison cast on a mob. Effect file 3020 (ROM/11/93.DAT, directory veno), generator fir0, blend byte 0x46, sprite sheet 'fir ' with vertex colour 0x80808080.",
+  "observed": "The reference draws black smoke: pixels inside the smoke reach (1,1,1) over ground of about (44,40,44), and no smoke pixel rises above the ground. The texture's colour is a grey near 100, so source-over blending would brighten that ground. Kuluu drew it as source-over and showed white-grey smoke. Element colour, scale, age and count matched in both clients.",
+  "contract": "Blend byte low nibble 0x6 scales the destination by one minus the element alpha and adds no source colour.",
+  "census": "November install generator chunks with section-2 0x1E byte 0x46: 102. Byte 0x44: 69434. Byte 0x48: 42269.",
+  "not_covered": "Zone cloud generators at 0x46 keep their earlier blend. No reference draw of one was observed."
+}

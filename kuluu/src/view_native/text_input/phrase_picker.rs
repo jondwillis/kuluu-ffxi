@@ -11,7 +11,7 @@ use ffxi_proto::autotranslate::draft_token;
 use kuluu_render::hud::phrase_picker::{PhrasePickerView, PHRASE_PAGE_ROWS};
 
 /// Columns of a list label; a longer one ends in `...`.
-const LABEL_COLUMNS: usize = 22;
+const LABEL_COLUMNS: usize = 24;
 const ELLIPSIS: &str = "...";
 /// The two categories after the dictionary's own. Their entries are not yet
 /// observed, so they open nothing (kuluu-next-kg6z).
@@ -56,8 +56,9 @@ struct Item {
 
 #[derive(Debug)]
 struct OpenList {
-    /// The category whose phrases are listed; `None` on the other two lists.
-    category: Option<usize>,
+    /// The list a category was opened from, which Escape returns to; `None` on
+    /// the list Tab opened.
+    parent: Option<Box<OpenList>>,
     items: Vec<Item>,
     cursor: usize,
 }
@@ -73,6 +74,25 @@ fn bracketed(name: &str) -> String {
     format!("\u{3010}{name}\u{3011}")
 }
 
+/// A category row. The reference brackets the two runtime lists with
+/// tortoise-shell brackets, which Kuluu draws as square ones.
+fn category_label(name: &str) -> String {
+    if RUNTIME_CATEGORIES.contains(&name) {
+        format!("[{name}]")
+    } else {
+        bracketed(name)
+    }
+}
+
+/// The reference capitalises the typed word in its own row only.
+fn row_label(item: &Item) -> String {
+    let mut letters = item.text.chars();
+    match (&item.row, letters.next()) {
+        (Row::Typed, Some(first)) => first.to_uppercase().chain(letters).collect(),
+        _ => item.text.clone(),
+    }
+}
+
 fn sorted(mut items: Vec<(String, Item)>) -> Vec<Item> {
     items.sort_by_cached_key(|(key, _)| key.to_lowercase());
     items.into_iter().map(|(_, item)| item).collect()
@@ -86,7 +106,7 @@ impl PhrasePicker {
             .chain(RUNTIME_CATEGORIES)
             .enumerate()
             .map(|(index, name)| Item {
-                text: bracketed(name),
+                text: category_label(name),
                 row: Row::Category(index),
             })
             .collect()
@@ -168,7 +188,7 @@ impl PhrasePicker {
             });
         }
         self.open = Some(OpenList {
-            category: None,
+            parent: None,
             items,
             cursor: 0,
         });
@@ -185,8 +205,9 @@ impl PhrasePicker {
             Row::Category(category) => {
                 let items = self.phrases(category);
                 if !items.is_empty() {
+                    let parent = self.open.take().map(Box::new);
                     self.open = Some(OpenList {
-                        category: Some(category),
+                        parent,
                         items,
                         cursor: 0,
                     });
@@ -204,15 +225,11 @@ impl PhrasePicker {
     }
 
     fn back(&mut self) {
-        let Some(category) = self.open.as_ref().and_then(|list| list.category) else {
-            self.open = None;
-            return;
-        };
-        self.open = Some(OpenList {
-            category: None,
-            items: self.categories(),
-            cursor: category,
-        });
+        self.open = self
+            .open
+            .take()
+            .and_then(|list| list.parent)
+            .map(|parent| *parent);
     }
 
     fn step(&mut self, by: isize) {
@@ -260,7 +277,7 @@ impl PhrasePicker {
             self.page(true);
         } else if bindings.matches_logical(Action::ChatBackspace, key) {
             let categories = self.open.as_ref().is_some_and(|list| {
-                list.category.is_none()
+                list.parent.is_none()
                     && matches!(
                         list.items.first(),
                         Some(Item {
@@ -288,7 +305,7 @@ impl PhrasePicker {
                 .iter()
                 .skip(first)
                 .take(PHRASE_PAGE_ROWS)
-                .map(|item| clipped(&item.text))
+                .map(|item| clipped(&row_label(item)))
                 .collect(),
             preview: list.items.get(list.cursor).map(|item| item.text.clone()),
         }
@@ -414,8 +431,16 @@ mod tests {
         assert_eq!(buffer.text, "/p ");
         assert_eq!(
             picker.view().rows,
-            ["Hello!", "Help me out!", "\u{3010}Helpers\u{3011}", "hel"]
+            ["Hello!", "Help me out!", "\u{3010}Helpers\u{3011}", "Hel"]
         );
+        keys(
+            &mut picker,
+            &mut buffer,
+            &[Key::ArrowDown, Key::ArrowDown, Key::Enter],
+        );
+        assert_eq!(picker.view().rows, ["Hello!", "Help me out!"]);
+        keys(&mut picker, &mut buffer, &[Key::Escape]);
+        assert_eq!(picker.view().position, Some((3, 4)));
         keys(&mut picker, &mut buffer, &[Key::Escape]);
         assert!(picker.open.is_none());
         assert_eq!(buffer.text, "/p ");
