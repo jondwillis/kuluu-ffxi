@@ -42,6 +42,7 @@ mod macros;
 pub use macros::{MacroEditingPlugin, MacroExecutionPlugin, MacroPlugins};
 
 mod equip_sets;
+pub(crate) mod frozen;
 pub use equip_sets::EquipmentSetPlugin;
 
 mod status_selection;
@@ -1632,11 +1633,9 @@ fn apply_chat_action_in(
                     SlashOutcome::OpenKeyItems => Some(InputMode::Menu(MenuStack::direct(
                         MenuKind::KeyItemCategories,
                     ))),
-                    SlashOutcome::OpenProviderDirect { route, page } => {
-                        slash_writers.provider_menu.open_direct(MenuKind::Provided {
-                            route: *route,
-                            page: *page,
-                        })
+                    SlashOutcome::OpenOwnNationMissions
+                    | SlashOutcome::OpenProviderDirect { .. } => {
+                        mission_journal::open_provider(&outcome, scene_state, slash_writers)
                     }
                     SlashOutcome::OpenSubTarget { action, narrow } => open_slash_sub_target(
                         *action,

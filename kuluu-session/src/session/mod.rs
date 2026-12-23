@@ -910,6 +910,8 @@ async fn run_map_session(
         // a second status set that carries the final Unity chat preference.
         payload.extend(build_subpacket_unity_chat_setting(sub_seq, true));
         sub_seq = sub_seq.wrapping_add(1);
+        payload.extend(build_subpacket_battlefield_req(sub_seq));
+        sub_seq = sub_seq.wrapping_add(1);
         // A shell reported equipped in the zone-in burst (s2c 0x0E0) is asked
         // for its message as the reference does.
         for (index, second) in std::mem::take(&mut ctx.pending_linkshell_requests) {
@@ -923,7 +925,7 @@ async fn run_map_session(
         tracing::info!(
             sub_seq,
             ack = ctx.server_last_seq,
-            "sent 0x00C GAMEOK, 0x076, 0x061 CLISTATUS and 0x118 in one datagram (zone-in)"
+            "sent 0x00C GAMEOK, 0x076, 0x061 CLISTATUS, 0x118 and 0x112 in one datagram (zone-in)"
         );
     }
     let announcement = InZoneAnnouncement {

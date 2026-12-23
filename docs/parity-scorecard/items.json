@@ -648,11 +648,10 @@
   {
    "family": "items",
    "scenario": "Contest fish item description shows size and weight '<80[Im]/60[Pz]>' and the '(Ranking:×)' mark",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.123",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w2-entry-trade-menu; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
-   "reason_class": "needs-fix",
-   "reason": "Reference adds a centred size and weight line, with (Ranking:×) for a ranked fish; Kuluu shows the name and flavour text only.",
+   "evidence": "docs/implement-b978-w58-observations-20261223.json; artifacts/implement-b978-w58/ref/catfish-ranked.png; artifacts/implement-b978-w58/ref/catfish-unranked.png; artifacts/implement-b978-w58/ref/catfish-weight0.png; artifacts/implement-b978-w58/kuluu/fish-cards.png",
+   "reason": "Trade item card: same right-aligned line for measured and ranked fish; no line for size 0. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23.",
    "identity": "november"
   },
   {

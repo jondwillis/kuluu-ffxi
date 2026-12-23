@@ -452,21 +452,19 @@
   {
    "family": "slash-commands",
    "scenario": "/quest with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.22",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference opens the Quests window (quest00) without adding a chat line. Kuluu opens no window and reports /quest as unsupported.",
+   "evidence": "docs/implement-b978-w58-observations-20261223.json; artifacts/implement-b978-w58/ref/quest.png; artifacts/implement-b978-w58/kuluu/kqm.png",
+   "reason": "Both open the Quests root with no chat line; one Escape returns to the world. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23.",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/mission with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.22",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference opens the Missions window (miss00) without adding a chat line. Kuluu opens no window and reports /mission as unsupported.",
+   "evidence": "docs/implement-b978-w58-observations-20261223.json; artifacts/implement-b978-w58/ref/mission.png; artifacts/implement-b978-w58/kuluu/kqm.png",
+   "reason": "Both open the own nation mission page with no chat line; one Escape returns to the world. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23.",
    "identity": "november"
   },
   {
@@ -480,11 +478,10 @@
   {
    "family": "slash-commands",
    "scenario": "/regionmap with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.109",
-   "evidence": "artifacts/implement-b978-w40/recheck34/rm.png",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: paired with Kuluu 9783a022d (main35). Settled frames agree: both show Regional Control for Ronfaure. The first-sample Balance of Power transient was not sampled (needs a timed reference burst on a quiet host).",
+   "evidence": "docs/implement-b978-w58-observations-20261223.json; artifacts/implement-b978-w58/ref/regionmap-0.56s.png; artifacts/implement-b978-w58/ref/regionmap-1.78s.png; artifacts/implement-b978-w58/kuluu/krm.png",
+   "reason": "Both show the nation ranking without markers first, then Regional Control for the current region. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23.",
    "identity": "november"
   },
   {

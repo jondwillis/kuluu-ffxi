@@ -93,6 +93,9 @@ pub struct ItemDetail {
     pub equip_delay: Option<(u32, u32)>,
 
     pub quantity: u32,
+
+    /// The held item's exdata line, such as a fish's measurements.
+    pub help_line: Option<String>,
 }
 
 /// Current Vana'diel timestamp (Earth seconds since the vanadiel epoch) from
@@ -206,16 +209,13 @@ pub fn compose_item_detail(
                 .find(|s| s.item_no == item_no)
         });
 
-    let dat = dat.map(|mut item| {
-        if let Some(extra) = slot.and_then(|s| {
-            snapshot
-                .item_help_lines
-                .iter()
-                .find(|l| (l.container, l.slot, l.item) == (s.container, s.index, item_no))
-        }) {
-            item.description = format!("{}\n{}", item.description.trim_end(), extra.line);
-        }
-        item
+    let help_line = slot.zip(dat.as_ref()).and_then(|(s, item)| {
+        snapshot
+            .item_help_lines
+            .iter()
+            .find(|l| (l.container, l.slot, l.item) == (s.container, s.index, item_no))
+            .filter(|l| l.item_type.is_none_or(|kind| kind == item.item_type))
+            .map(|l| l.line.clone())
     });
     let now_vana = now_vana_ts();
     let charges_remaining = slot.and_then(|s| s.charges_remaining);
@@ -240,6 +240,7 @@ pub fn compose_item_detail(
         recast,
         equip_delay,
         quantity,
+        help_line,
     }
 }
 
@@ -261,6 +262,7 @@ pub fn compose_event_item_detail(dat: Option<ItemStatic>) -> ItemDetail {
         recast,
         equip_delay,
         quantity: 0,
+        help_line: None,
     }
 }
 

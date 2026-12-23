@@ -428,10 +428,10 @@
    "scenario": "Zone-in sends one c2s 0x112 battlefield request (kind 0, 8 bytes) in West Ronfaure, Horlais Peak, Waughroon Shrine and Bastok Mines",
    "status": "different",
    "bead": "kuluu-next-rvly.36",
-   "evidence": "docs/packet-handlers-paired-observations-survey-67d9-p25-20261205.json case Z1; shared xi-trial, pair jwref1102/jwnat1102, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu b7f0114a, survey-67d9-p25 2026-12-05",
+   "evidence": "docs/implement-b978-w58-observations-20261223.json; artifacts/implement-b978-w58/ref/c2s-zone-in.json; artifacts/implement-b978-w58/kuluu/c2s-zone-in.txt",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference sends hex 1205030000000000 once per zone-in; the LSB map log says 'Not implemented. Kind: 0', so nothing visible follows on LSB. Kuluu sends no 0x112 after zone-in. The earlier row for Map open stays matched: neither client sends it there."
+   "reason": "Kuluu af59dd276 sends 12 05 .. .. 00 00 00 00 once per zone-in, sampled in Northern San d'Oria, West Ronfaure and Bastok Mines, as the reference does. Horlais Peak and Waughroon Shrine are not sampled. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23."
   },
   {
    "family": "map",

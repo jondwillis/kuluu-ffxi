@@ -440,6 +440,13 @@ impl SessionState {
                 self.self_conflict.gate_breach = gate_breach.unwrap_or(before.gate_breach);
                 before != self.self_conflict
             }
+            AgentEvent::SelfFrozenUpdated { frozen } => {
+                if self.self_frozen == *frozen {
+                    return false;
+                }
+                self.self_frozen = *frozen;
+                true
+            }
             AgentEvent::SelfServerStatus { status, mount_id } => {
                 let scoped = self.char_id.is_some_and(|id| id != 0)
                     && matches!(

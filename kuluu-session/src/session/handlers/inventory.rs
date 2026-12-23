@@ -27,7 +27,9 @@ fn equipment_detail_changed(
     InventoryUpdate::EquipmentDetailChanged {
         index: a.index,
         item_no: a.item_no,
-        help_line: ticket_help_line(a.item_no, &a.extdata, root),
+        help_line: ticket_help_line(a.item_no, &a.extdata, root)
+            .map(|line| (line, None))
+            .or_else(|| fish_help_line(&a.extdata)),
         words: decode::AugmentExtdata::decode(&a.extdata).map(|x| x.words),
         escutcheon: decode::EscutcheonExtdata::decode(a.item_no, &a.extdata).map(|data| {
             kuluu_snapshot::EscutcheonProgress {
@@ -41,6 +43,13 @@ fn equipment_detail_changed(
             matches!(header.kind, 0x02 | 0x03).then_some([header.kind, header.sub_kind])
         },
     }
+}
+
+/// The measurement line of a contest fish. Only an item of the fish DAT type
+/// reads this exdata, so the line carries that type for the reader.
+fn fish_help_line(extdata: &[u8]) -> Option<(String, Option<u8>)> {
+    let fish = decode::FishMeasure::decode(extdata)?;
+    Some((fish.help_line(), Some(decode::FishMeasure::ITEM_TYPE)))
 }
 
 /// The item help's extra line for a Chocobet ticket, whose grade names a race from the

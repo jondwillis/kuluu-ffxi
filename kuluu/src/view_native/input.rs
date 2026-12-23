@@ -1874,7 +1874,8 @@ pub fn dispatch_movement_system(
     let rotate_right = bindings.pressed(Action::RotateRight, keys);
 
     let status_lock =
-        kuluu_render::movement_lock::MovementLock::from_effects(&state.snapshot.status_icons);
+        kuluu_render::movement_lock::MovementLock::from_effects(&state.snapshot.status_icons)
+            .with_server_freeze(state.snapshot.self_frozen);
     let held_in_place =
         if kuluu_render::hud::death_prompt::is_dead(&state) || status_lock.holds_in_place() {
             true

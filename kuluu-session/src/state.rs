@@ -852,6 +852,8 @@ pub struct SessionState {
     /// None is unknown. This receipt does not establish current battle permission or freshness.
     #[serde(default)]
     pub received_self_server_status: Option<u8>,
+    /// 0x037's freeze flag; false after each zone-in until the server sets it.
+    pub self_frozen: bool,
 
     /// Genuine LOGIN self word within the conservatively retained current actor and zone receipt scope.
     /// None is unknown; this does not infer a Magic mode or permission.
@@ -2081,7 +2083,7 @@ pub enum InventoryUpdate {
         augment_header: Option<[u8; 2]>,
         /// The item help's extra line, from a Chocobet ticket's exdata.
         #[serde(default)]
-        help_line: Option<String>,
+        help_line: Option<(String, Option<u8>)>,
     },
 
     /// The extdata of a Maze Tabula from an authoritative ITEM_ATTR for this
@@ -2907,6 +2909,7 @@ impl SessionState {
             | AgentEvent::SelfJobSupplementReceived { .. }
             | AgentEvent::SelfCliStatusMainJobReceived { .. }
             | AgentEvent::SelfServerStatus { .. }
+            | AgentEvent::SelfFrozenUpdated { .. }
             | AgentEvent::SelfConflictUpdated { .. }
             | AgentEvent::CsMountArmed { .. }
             | AgentEvent::SelfCastStarted { .. }
@@ -4005,6 +4008,10 @@ pub enum AgentEvent {
     /// vendor/server/data/enums/animation.yaml). The server owns this — it
     /// starts and ends resting on its own (damage, status effects) — so the
     /// renderer reconciles its optimistic local stance against it.
+    /// Self 0x037 `Flags1.FreezeFlag`.
+    SelfFrozenUpdated {
+        frozen: bool,
+    },
     SelfServerStatus {
         status: u8,
         /// 0x037's `mount_id` — which mount, not whether one is being ridden.

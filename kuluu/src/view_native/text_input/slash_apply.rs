@@ -416,7 +416,8 @@ fn apply_core_outcome(
         | SlashOutcome::OpenMap
         | SlashOutcome::OpenFriendList
         | SlashOutcome::OpenBlacklist
-        | SlashOutcome::OpenKeyItems => {}
+        | SlashOutcome::OpenKeyItems
+        | SlashOutcome::OpenOwnNationMissions => {}
         SlashOutcome::OpenSubTarget { .. } | SlashOutcome::HoldForSubTarget { .. } => {
             // The caller's mode override opens the sub-target cursor; there is
             // no command to apply until it is confirmed.

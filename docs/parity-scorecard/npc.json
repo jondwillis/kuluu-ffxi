@@ -340,12 +340,11 @@
   {
    "family": "npc",
    "scenario": "NPC Trade window: OK returns to the world with no menu open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.40.1",
-   "evidence": "artifacts/implement-b978-w40/trade-pair-tr10.png; artifacts/implement-b978-w40/trade-kuluu-after-ok.png",
+   "evidence": "docs/implement-b978-w58-observations-20261223.json; artifacts/implement-b978-w58/ref/coffer-after-ok.png; artifacts/implement-b978-w58/ref/elesca-after-ok.png; artifacts/implement-b978-w58/kuluu/coffer-after-ok.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference closes all menus after the trade. Kuluu 06ff448f3 still reopens the Commands menu with Trade focused (input_mode menu, one level) after OK on an NPC trade."
+   "reason": "A treasure coffer trade closes every menu in both (Kuluu within 0.6 s), driven by 0x037's freeze flag. An NPC without onTrade leaves the reference in Commands with Trade focused, and Kuluu does the same. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23."
   },
   {
    "family": "npc",

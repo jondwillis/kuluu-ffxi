@@ -97,6 +97,10 @@ pub mod c2s {
     // s2c 0x063 type 6. The pinned reference sent it on each map change.
     pub const MAP_MARKERS: u16 = 0x114;
 
+    // Battlefield request, kind 0 (vendor/server/src/map/packets/c2s/0x112_battlefield_req.h).
+    // The pinned reference sends it once after every zone-in.
+    pub const BATTLEFIELD_REQ: u16 = 0x112;
+
     // GP_CLI_COMMAND_EMOTE_LIST, vendor/server/src/map/enums/packet_c2s.h.
     // Header-only request for the job-emote/chair unlock flags; answered by
     // s2c 0x11A (vendor/server/src/map/packets/c2s/0x119_emote_list.h).
