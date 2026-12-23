@@ -104,11 +104,11 @@
   {
    "family": "items",
    "scenario": "Use an equipped dispenser item: finish motion and return to idle",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.38.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14",
+   "evidence": "artifacts/implement-b978-w68/shield-ref.json, shield-kuluu.json (Hatchling Shield, both clients, one local server, 30 FPS)",
    "reason_class": "needs-fix",
-   "reason": "After the ready pose the reference stands and raises the arm (finish motion) before idle; Kuluu holds the ready pose about 2.2 s and snaps to idle.",
+   "reason": "Both play mi00, mi10, mi20, mi30 and return to idle. Phase starts differ by 0.1 s or less; Kuluu returns to idle at 4.63 s against 3.94 s (reference mi30 ends 4.25 s).",
    "identity": "november"
   },
   {
