@@ -2908,6 +2908,28 @@ fn handle_dialog_key(
                     _ => cursor.cursor,
                 }
             }
+            // Left and Right page an event selection by one window of rows
+            // (docs/event-menu-paging-observations-20261223.json).
+            None if dx != 0
+                && scene_state
+                    .snapshot
+                    .dialog
+                    .as_ref()
+                    .is_some_and(|d| d.mog_house_menu_level().is_none()) =>
+            {
+                scene_state
+                    .snapshot
+                    .dialog
+                    .as_ref()
+                    .map_or(cursor.cursor, |dialog| {
+                        kuluu_render::hud::menu::page_cursor(
+                            cursor.cursor.min(max_index) as usize,
+                            max_index as usize + 1,
+                            kuluu_render::hud::event_query::visible_rows(dialog),
+                            dx > 0,
+                        ) as u32
+                    })
+            }
             None => match dy {
                 -1 => cursor.cursor.saturating_sub(1),
                 1 => (cursor.cursor + 1).min(max_index),

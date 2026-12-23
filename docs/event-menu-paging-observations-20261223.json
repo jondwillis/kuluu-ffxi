@@ -1,0 +1,12 @@
+{
+ "bead": "kuluu-next-f6s0.32.7.12",
+ "actor": "implement-b978-w39",
+ "date": "2026-12-23",
+ "identities": {"game": "30261102_0", "reference": "pinned baseline profile", "server": "xi-trial", "character": "Trialyr, Port Bastok Ancestry Moogle after !racechange"},
+ "rule": "In a three-row event selection, Right moves the cursor down three rows and the window down three rows; Left moves both up three. Each clamps at the ends of the list, so the cursor keeps its slot unless the window hits an end. A two-row selection pages to the last or first row.",
+ "readings": {
+  "service_menu_8_rows": "Right from the top: top 0->3->5->5, cursor 0->3->6->7. Left from the end: cursor 7->4->1->0, top 5->2->0->0. From cursor 2 at top 0, Right gives cursor 5, top 3.",
+  "race_list_9_rows": "Right from the top: cursor 0->3->6->8, top 0->3->6->6. Left from 8 gives cursor 5, top 3.",
+  "yes_no_2_rows": "Right puts the cursor on the last row; Left puts it on the first."
+ }
+}

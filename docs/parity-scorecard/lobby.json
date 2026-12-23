@@ -1077,12 +1077,11 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle menu Left and Right page the rows by one page with edits",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.12",
-   "evidence": "docs/ancestry-moogle-race-change-residual-survey-131d-w530-20261209.json (survey-131d-w530 2026-12-09, local ephemeral slot 1, synthetic provider; reference pin 4cb22de1 baseline game 30261102_0; Kuluu main 7e85c6884 era build, baseline menus) step cancel-keys-with-edits",
+   "evidence": "docs/event-menu-paging-observations-20261223.json (ref baseline, game 30261102_0; xi-trial; artifacts/implement-b978-w39/paging)",
    "identity": "november",
-   "reason": "Reference pages the list one page per Left or Right; Kuluu ignores both.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu pages the service menu, race list and Yes/No list with the same cursor and window rows as the reference at every step."
   },
   {
    "family": "lobby",
