@@ -254,11 +254,10 @@
   {
    "family": "audio",
    "scenario": "Symphonic Curator song list: rows per window and Next page paging",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zm81.14",
-   "evidence": "docs/indoor-orchestrion-recipe-paired-observations-20261202.json B_orchestrion",
-   "reason_class": "needs-fix",
-   "reason": "Reference scrolls the Change to what song list three rows at a time ending in Next page; Kuluu draws 15 rows in one window.",
+   "evidence": "artifacts/implement-8d80-w12/r4/ ; artifacts/survey-485f/w59/ref/ ; docs/landed-check-implement-8d80-w12-20261223.json",
+   "reason": "Kuluu batch33 (d9fb4591a) draws the 'Change to what song?' list three rows per window with a scroll bar, in the reference order, ends the page with 'Next page.', and Enter on it opens the next page at 'Don't change at all.'. Compared with the reference stills artifacts/survey-485f/w59/ref/lst1.png and lst7.png.",
    "identity": "november"
   },
   {
