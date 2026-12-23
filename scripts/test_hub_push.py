@@ -17,6 +17,24 @@ def flagged(line):
     return any(p.search(line) for p in hub_push.SECRET_LINES) and not hub_push.PLACEHOLDER.search(line)
 
 
+class CiLineTest(unittest.TestCase):
+    @staticmethod
+    def run_of(conclusion, sha="abcdef0123", status="completed"):
+        return {"status": status, "conclusion": conclusion, "headSha": sha, "databaseId": 7}
+
+    def test_a_passed_newest_run_is_silent(self):
+        self.assertIsNone(hub_push.ci_line([self.run_of("success"), self.run_of("failure")]))
+        self.assertIsNone(hub_push.ci_line([]))
+
+    def test_failures_since_the_last_pass_are_counted(self):
+        runs = [self.run_of("", status="in_progress"), self.run_of("cancelled"),
+                self.run_of("failure", "1234567890"), self.run_of("failure"), self.run_of("success"),
+                self.run_of("failure")]
+        line = hub_push.ci_line(runs)
+        self.assertIn("newest 2 finished run(s)", line)
+        self.assertIn("123456789", line)
+
+
 class ScanPatternTest(unittest.TestCase):
     def test_credentials_are_flagged(self):
         for line in [
