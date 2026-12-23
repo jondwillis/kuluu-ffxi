@@ -1,0 +1,54 @@
+{
+ "title": "Riverne B01 warp domes: draw order of additive and subtracting layers",
+ "actor": "implement-1462-w90",
+ "date_utc": "2026-12-23",
+ "beads": [
+  "kuluu-next-fk50.179"
+ ],
+ "identities": {
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline draw logs of implement-1462-w86: artifacts/implement-1462-w86/draw_t130.txt, draw_t200.txt, draw_t230.txt",
+  "dat": "zone 29, d_ba/effe/warp/bw17, game 30261102_0",
+  "kuluu": "merge of implement-1462-w79 147bba66e, dev build, baseline profile, --timing, 1280x720, focal 242; private local slot 2 (--why time); frames artifacts/implement-1462-w90/{before,after,iso}"
+ },
+ "generators": {
+  "w001_w002": "mesh 2wpe (9 + 158 triangles), texture 128x128, additive byte 0x48, pinned, sort offset -2",
+  "gr02_gr05": "mesh 1wps (132 triangles), additive byte 0x48, pinned, sort offset -2",
+  "gr01_gr03_gr04_gr06": "mesh 1wps (132 triangles), reverse subtract byte 0x42, pinned, sort offset -2"
+ },
+ "file_order_of_those_generators": [
+  "w001",
+  "gr06",
+  "gr05",
+  "gr04",
+  "gr02",
+  "w002",
+  "gr01",
+  "gr03"
+ ],
+ "reference_draw_order": {
+  "rows": "draw numbers, blend op 1 add, 3 reverse subtract",
+  "t130": "823-827 2wpe add; 830 1wps subtract; 831-832 1wps add; 833-834 2wpe add",
+  "t200": "824-827 2wpe add; 831 1wps subtract; 832-833 1wps add; 834-835 2wpe add",
+  "t230": "796-800 2wpe add; 803-804 1wps add; 805 1wps subtract; 806-807 2wpe add"
+ },
+ "not_established": "Which order the reference uses between elements born at different times at key 0, which the t230 log suggests can differ from the chunk order.",
+ "reference_vertex_colors": "Reference vertex buffers hold rgb 178 and alpha up to 128. The 1wps DAT bytes are rgb 89 and alpha up to 64, so the reference doubled them, as Kuluu byte/128 does.",
+ "observed_reference_order": "No frame draws a warp layer by the depth of its mesh. t130 and t200 follow the file order. t230 does not: a subtract draw follows two 1wps additive draws.",
+ "candidate_rule": "A pinned element whose sort offset is 0 or less sorts at key 0 with the other such elements, in generator chunk order, after every depth-sorted element.",
+ "kuluu_order_before": "Bevy adds each mesh AABB-centre view depth to the pinned key (static reading of bevy_pbr 0.20 and element_sort), so layers at offset -2 sort by mesh depth, not by chunk order. The order was not logged at run time.",
+ "trial": {
+  "change": "constant key 0 in chunk order for pinned elements with offset <= 0 (artifacts/implement-1462-w90/constant-key-zero.patch, not committed)",
+  "metric": "vortex.py, 4 frames per time, ring<8 percent mean: reference 69/78/63, Kuluu before -/20/11, after 18/20/3; disc p99: reference 181/192/204, before -/227/242, after 249/246/234",
+  "result": "No measurable effect. The order change alone does not give the dark ring or the dim disc."
+ },
+ "isolation": {
+  "method": "KULUU_PARTICLE_DRAW_FILTER_FILE, one capture per filter, Vana 1:53 to 2:13; each capture is at another animation moment",
+  "results": {
+   "only gr05 gr02 (two additive 1wps generators)": "disc mean 99,156,119, already brighter than the whole reference disc (53-68,123-139,91-108)",
+   "only gr01..gr06": "ring<8 36 percent",
+   "only w001 w002": "faint red-violet, disc 55,42,56",
+   "nothing of the warp": "sky 9,13,20 in the disc; no ring pixel below 8"
+  },
+  "inference": "The excess light is already present in the additive 1wps draws themselves, so layer order is not the main cause."
+ }
+}
