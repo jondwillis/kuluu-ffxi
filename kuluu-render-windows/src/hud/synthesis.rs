@@ -157,6 +157,20 @@ pub fn bag_rows(snapshot: &SceneSnapshot) -> Vec<BagRow> {
         .collect()
 }
 
+/// Puts bag rows in the Items window's display order. Slots missing from
+/// `order` follow in slot order.
+pub fn sort_bag_rows(rows: &mut [BagRow], order: &[u8]) {
+    if order.is_empty() {
+        return;
+    }
+    rows.sort_by_key(|row| {
+        order
+            .iter()
+            .position(|&slot| slot == row.index)
+            .unwrap_or(usize::MAX)
+    });
+}
+
 /// Where a cursor sits in the Synthesis window.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GridFocus {
@@ -1575,6 +1589,17 @@ mod tests {
         assert_eq!(action_word(4100), Some("Split"));
         assert_eq!(action_word(4101), None);
         assert!(is_crystal(WIND) && is_crystal(6513) && !is_crystal(LOG));
+        let mut rows: Vec<BagRow> = [(1, LOG), (2, WIND), (3, LOG)]
+            .into_iter()
+            .map(|(index, item_no)| BagRow {
+                index,
+                item_no,
+                quantity: 1,
+                locked: false,
+            })
+            .collect();
+        sort_bag_rows(&mut rows, &[2, 3]);
+        assert_eq!(rows.iter().map(|r| r.index).collect::<Vec<_>>(), [2, 3, 1]);
     }
 
     #[test]
