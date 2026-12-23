@@ -1577,10 +1577,10 @@
    "scenario": "Ballista: battle message 133 with no ability name (synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.2.18",
-   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S9b (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S9b (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile) | 2026-12-23 Kuluu d9fb4591a, private local server: two injections differ by one period (artifacts/implement-1462-w92/b133-chat.json, artifacts/implement-1462-w92/b2.png); docs/landed-check-implement-1462-w92-20261223.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference prints an empty ability name; Kuluu prints \"ability #1\", a debug fallback."
+   "reason": "Kuluu prints 'X uses ..' for ability id 1; the reference prints 'X uses .'. A named id (16) prints 'X uses Mighty Strikes.'. Likely cause, not verified: the install ability name table holds '.' for id 1, and ability_display_name prefers it over the empty fallback."
   },
   {
    "family": "combat",
