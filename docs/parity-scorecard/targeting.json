@@ -378,11 +378,10 @@
   {
    "family": "targeting",
    "scenario": "Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.23.1",
-   "evidence": "docs/config-targeting-paired-observations-20261202.json case A_target_expressions; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/idx-survey-w35/debug/kuluu sha256 98ed9689 (repo 84bbd676) saved profile with explicit Reference Minimum 30 FPS settings; chars Banktrial (reference) and Readability (Kuluu), West Ronfaure, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w37/",
-   "reason_class": "needs-fix",
-   "reason": "Needs-fix. Reference model brightness oscillates with period about 0.72 s and about 7 percent amplitude (hare crop 81.6 to 87.8; self 92.2 to 107.9) while an <stnpc> or <stpc> cursor is up with the option ON, and is flat OFF (80.2 +/- 0.2) and on a Tab hard target. Bit 7 of option 0x99 is set OFF. The target name label alternates in both states, so the earlier 'OFF still pulses' report was the label. Kuluu draws the arrow and Target box but no model pulse in either state.",
+   "evidence": "docs/config-targeting-paired-observations-20261202.json case A; artifacts/implement-b978-w45/strobe/ (implement-b978-w45, 2026-12-23)",
+   "reason": "Cure <stpc> on self: ON pulses from the unlit level to about 27 levels above it (reference about 25) and OFF is flat. The 0.72 s period is unit tested, not timed on this host.",
    "identity": "november"
   },
   {

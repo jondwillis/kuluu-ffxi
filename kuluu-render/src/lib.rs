@@ -481,6 +481,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add(water_ripple::WaterRipplePlugin)
             .add(footmark::FootmarkPlugin)
             .add(target_strobe::TargetHighlightPlugin)
+            .add(target_strobe::SubTargetPulsePlugin)
             .add_group(zone_point_lights::ZoneLightingPlugins)
             .add_group(actor_arrival::ActorArrivalPlugins);
         #[cfg(not(target_arch = "wasm32"))]
