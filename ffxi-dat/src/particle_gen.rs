@@ -397,6 +397,9 @@ const BILLBOARD_FOLLOW_CAMERA: u16 = 0x0004;
 // camera space with its own projection (docs/camera-space-distortion-observations-20261220.json).
 const BILLBOARD_ELEMENT_PROJECTION: u16 = 0x000D;
 const BILLBOARD_ELEMENT_PROJECTION_EXCLUDED: u16 = 0x01C0;
+// The element's Euler angles apply X first, then Y, then Z; without the bit, Z first
+// (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Setup dword").
+const BILLBOARD_EULER_ZYX: u16 = 0x0200;
 
 // research/xim ParticleInitializers.kt read — the billboard-type ladder over the same word,
 // tested in this order. Retail keeps the modes distinct: a `Camera` particle keeps a world
@@ -749,6 +752,9 @@ pub struct ParticleGeneratorDef {
     /// camera's: the billboard word has 0x1, 0x4 and 0x8 set and none of 0x1C0. Reference
     /// observation on gef2 `gds0`: `docs/camera-space-distortion-observations-20261220.json`.
     pub element_projection: bool,
+    /// Billboard word bit 0x200: the element orientation is glam `EulerRot::ZYX` of its angles,
+    /// not `EulerRot::XYZ`. The sec3 0x2F velocity direction keeps `XYZ`.
+    pub euler_zyx: bool,
     // The spawn spread applied to every emitted particle; None puts them all on one point.
     pub position_variance: Option<PositionVariance>,
 
@@ -1640,6 +1646,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) follow_camera: bool,
     pub(crate) camera_attached_base: bool,
     pub(crate) element_projection: bool,
+    pub(crate) euler_zyx: bool,
     pub(crate) position_variance: Option<PositionVariance>,
     pub(crate) spherical_full: Option<SphericalPositionVarianceFull>,
     pub(crate) continuous: bool,
@@ -1875,6 +1882,7 @@ impl ParticleGeneratorDef {
             follow_camera: s.follow_camera,
             camera_attached_base: s.camera_attached_base,
             element_projection: s.element_projection,
+            euler_zyx: s.euler_zyx,
             position_variance: s.position_variance,
             spherical_full: s.spherical_full,
             continuous: s.continuous,
@@ -2099,6 +2107,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut follow_camera = false;
     let mut camera_attached_base = false;
     let mut element_projection = false;
+    let mut euler_zyx = false;
     let mut position_variance = None;
     let mut spherical_full = None;
     let mut kind_byte = 0u8;
@@ -2243,6 +2252,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 element_projection = bb & BILLBOARD_ELEMENT_PROJECTION
                     == BILLBOARD_ELEMENT_PROJECTION
                     && bb & BILLBOARD_ELEMENT_PROJECTION_EXCLUDED == 0;
+                euler_zyx = bb & BILLBOARD_EULER_ZYX != 0;
                 camera_attached_base = render_state & RENDER_STATE_CAMERA_ATTACHED_BASE != 0;
                 specular_element = render_state & RENDER_STATE_SPECULAR_ELEMENT != 0;
                 birth_frame = render_state & RENDER_STATE_BIRTH_FRAME != 0;
@@ -3312,6 +3322,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             follow_camera,
             camera_attached_base,
             element_projection,
+            euler_zyx,
             position_variance,
             spherical_full,
             continuous,
@@ -5435,6 +5446,18 @@ mod tests {
             .unwrap();
         assert_eq!(plain.draw_distance_band, None);
         assert_eq!(plain.weight_distance_band, None);
+    }
+
+    #[test]
+    fn billboard_bit_0x200_selects_the_zyx_euler_order() {
+        for (word, expected) in [(BILLBOARD_EULER_ZYX, true), (0x0001, false)] {
+            let mut setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+            setup[..2].copy_from_slice(&word.to_le_bytes());
+            let mut body = build(&setup, 1, 1);
+            body.extend_from_slice(&SEC2_TERMINATOR);
+            let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+            assert_eq!(def.euler_zyx, expected);
+        }
     }
 
     #[test]

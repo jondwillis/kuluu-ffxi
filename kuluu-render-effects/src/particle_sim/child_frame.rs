@@ -143,7 +143,7 @@ fn parent_element_frame(
     let draw = particle_draw(parent, p, clock);
     let scale_z = depth_scale(parent, is_axial_camera_billboard(parent), &draw);
     let frame = particle_frame(parent, p);
-    let spin = Mat3::from_quat(particle_rotation(p, parent.def.moon_phase_sprite));
+    let spin = Mat3::from_quat(particle_rotation(p, &parent.def));
     // The camera's axes are the view's own, so only the parent's frame needs its basis undone.
     let outer = if placement == ChildPlacement::ElementInView {
         Mat3::from_quat(parent.cam_view)
