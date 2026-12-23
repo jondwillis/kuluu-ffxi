@@ -17,6 +17,15 @@ pub const FURNISHING_DATA_FILE_ID: u32 = 0x809A;
 /// Chunk kind of the furnishing table (`furn`) in [`FURNISHING_DATA_FILE_ID`].
 pub const FURNISHING_TABLE_KIND: u8 = 0x59;
 
+/// Chunk kind of the plant model table in [`FURNISHING_DATA_FILE_ID`]. It
+/// holds a u32 seed kind count and one u32 offset per kind. Each offset leads
+/// to a u32 stage count and one u32 static-model word per growth stage (VA
+/// 0x101D7490).
+pub const PLANT_TABLE_KIND: u8 = 0x5B;
+
+/// The plant table's word for a stage without a model.
+const PLANT_NONE: u32 = 999;
+
 const RECORD_LEN: usize = 8;
 
 /// Items from this id share the table with the low range, offset down by
@@ -27,6 +36,9 @@ const HIGH_RANGE_SHIFT: u16 = 0xC00;
 /// Record flag bit 0 marks a wall furnishing, which takes a wall slot instead
 /// of a floor cell.
 const FLAG_WALL: u8 = 0x01;
+
+/// Record flag bit 3 marks a flowerpot, which draws a plant (VA 0x101D01E0).
+const FLAG_FLOWERPOT: u8 = 0x08;
 
 /// Edge of one floor cell, in DAT units.
 pub const CELL: f32 = 0.6;
@@ -53,6 +65,10 @@ pub struct FurnishingRecord {
 impl FurnishingRecord {
     pub fn is_wall(&self) -> bool {
         self.flags & FLAG_WALL != 0
+    }
+
+    pub fn is_flowerpot(&self) -> bool {
+        self.flags & FLAG_FLOWERPOT != 0
     }
 
     /// Footprint along the column and row axes after `rotation` quarter turns.
@@ -107,10 +123,13 @@ pub struct FurnishingCell {
 #[derive(Debug, Clone, Default)]
 pub struct FurnishingTable {
     records: Vec<[u8; RECORD_LEN]>,
+    /// Model words by seed kind (from 1), then growth stage.
+    plants: Vec<Vec<u32>>,
 }
 
 impl FurnishingTable {
-    /// Reads the first [`FURNISHING_TABLE_KIND`] chunk of a whole DAT.
+    /// Reads the first [`FURNISHING_TABLE_KIND`] and [`PLANT_TABLE_KIND`]
+    /// chunks of a whole DAT. A missing plant table draws no plants.
     pub fn parse(dat_bytes: &[u8]) -> Option<Self> {
         let chunk = walk(dat_bytes)
             .filter_map(Result::ok)
@@ -118,7 +137,24 @@ impl FurnishingTable {
         let (records, _) = chunk.data.as_chunks::<RECORD_LEN>();
         Some(Self {
             records: records.to_vec(),
+            plants: walk(dat_bytes)
+                .filter_map(Result::ok)
+                .find(|chunk| chunk.kind == PLANT_TABLE_KIND)
+                .and_then(|chunk| parse_plants(chunk.data))
+                .unwrap_or_default(),
         })
+    }
+
+    /// The static-model word of the plant of seed kind `seed` at growth
+    /// `stage`, or `None` when the reference draws none. The reference reads a
+    /// seed kind of 0 as kind 1. The dried flag does not change the model.
+    pub fn plant_model_word(&self, seed: u8, stage: u8) -> Option<u32> {
+        if stage == 0 {
+            return None;
+        }
+        let kind = usize::from(seed.saturating_sub(1));
+        let word = *self.plants.get(kind)?.get(usize::from(stage))?;
+        (word != PLANT_NONE).then_some(word)
     }
 
     /// The record for `item`. `None` when the item has no row, or its row
@@ -139,6 +175,24 @@ impl FurnishingTable {
         };
         (record.item == item && item != 0).then_some(record)
     }
+}
+
+fn parse_plants(data: &[u8]) -> Option<Vec<Vec<u32>>> {
+    let word = |offset: usize| {
+        let bytes = data.get(offset..offset.checked_add(4)?)?;
+        Some(u32::from_le_bytes(bytes.try_into().ok()?))
+    };
+    let words = |offset: usize| -> Option<Vec<u32>> {
+        let count = usize::try_from(word(offset)?).ok()?;
+        if count > data.len() / 4 {
+            return None;
+        }
+        (1..=count).map(|i| word(offset + i * 4)).collect()
+    };
+    words(0)?
+        .into_iter()
+        .map(|offset| words(usize::try_from(offset).ok()?))
+        .collect()
 }
 
 #[cfg(test)]
@@ -191,6 +245,23 @@ mod tests {
         assert_eq!(table.record(0x27A), None);
         assert_eq!(table.record(3), None);
         assert_eq!(table.record(0), None);
+    }
+
+    #[test]
+    fn the_plant_table_gives_a_model_word_by_seed_and_stage() {
+        // Two seed kinds with three stages each; 999 draws nothing.
+        let words: [u32; 11] = [2, 12, 28, 3, 999, 0xE7, 0xE8, 3, 999, 0xF1, 0xF2];
+        let data: Vec<u8> = words.iter().flat_map(|w| w.to_le_bytes()).collect();
+        let table = FurnishingTable {
+            records: Vec::new(),
+            plants: parse_plants(&data).unwrap(),
+        };
+        assert_eq!(table.plant_model_word(2, 1), Some(0xF1));
+        assert_eq!(table.plant_model_word(1, 2), Some(0xE8));
+        assert_eq!(table.plant_model_word(0, 1), Some(0xE7));
+        assert_eq!(table.plant_model_word(1, 0), None);
+        assert_eq!(table.plant_model_word(1, 3), None);
+        assert_eq!(table.plant_model_word(3, 1), None);
     }
 
     #[test]

@@ -108,5 +108,12 @@
     "help": "Menu help table (file 55651) entries 369 Examine, 370 Plant Seeds, 372 Dry Flowers, 373 Empty Pot, 375 Feed Crystal, 376 Harvest. Only 369 and 370 appear in frames.",
     "crystal_list": "Item ids 0x1000 to 0x1007 can be picked (function 0x10208860).",
     "requests": "Senders 0x100f0ee0 (0x0FC, sow and feed), 0x100f0f50 (0x0FD), 0x100f0fb0 (0x0FE: byte 8 is 0 for Harvest, 1 for Empty Pot), 0x100f1010 (0x0FF: item u16, slot, container, 8 bytes)."
+  },
+  "static_reading_plant_model_20261222": {
+      "source": "pinned FFXiMain 30261102_0, static reading; bytes come from the install at run time",
+      "table": "file 0x809A, chunk kind 0x5B: u32 seed kind count, u32 offset per kind, each u32 stage count and u32 static-model word per stage; 999 draws nothing (lookup VA 0x101D7490)",
+      "pot": "furn record flag bit 3 (VA 0x101D01E0)",
+      "selection": "seed kind = extdata byte 4 (from 1), stage = byte 0; stage 0 draws nothing; the dried flag does not select the model; file = static-model map of the word (VA 0x101CF030)",
+      "pose": "pot position raised 0.3 units, pot rotation"
   }
 }

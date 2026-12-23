@@ -62,6 +62,13 @@ impl Plugin for PlacedFurnitureViewPlugin {
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PlacedFurniture(pub FurnishingPlacement);
 
+/// The plant in a drawn flowerpot. Its MMB meshes are its children.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PlacedPlant(pub FurnishingPlacement);
+
+/// Height of a plant model's origin above its pot's (VA 0x101CF030).
+const PLANT_RAISE: f32 = 0.3;
+
 /// A furnishing model whose MMB chunks are being read. Once they are known,
 /// the model is requested with the holding entity as its parent.
 #[derive(Component)]
@@ -182,12 +189,29 @@ pub(crate) fn furniture_transform(
     Some((transform, file_id))
 }
 
+/// The transform and model file of the plant in `placement`, or `None` when it
+/// is no flowerpot or its stage draws no plant.
+fn plant_transform(
+    table: &FurnishingTable,
+    placement: &FurnishingPlacement,
+    pot: Transform,
+) -> Option<(Transform, u32)> {
+    if !table.record(placement.item)?.is_flowerpot() {
+        return None;
+    }
+    let word = table.plant_model_word(placement.seed, placement.growth)?;
+    let file_id = static_model_file_id(word)?;
+    let raised = pot.translation + Vec3::Y * PLANT_RAISE;
+    Some((pot.with_translation(raised), file_id))
+}
+
 fn sync_placed_furniture(
     mut commands: Commands,
     scene: Res<kuluu_render_core::snapshot::SceneState>,
     dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
     mut source: ResMut<FurnishingTableSource>,
     drawn: Query<(Entity, &PlacedFurniture)>,
+    plants: Query<(Entity, &PlacedPlant)>,
 ) {
     let Some(table) = source.poll(dat_root.get()) else {
         return;
@@ -195,6 +219,11 @@ fn sync_placed_furniture(
     let shown: Vec<FurnishingPlacement> = shown_placements(&scene.snapshot).copied().collect();
     for (entity, furniture) in &drawn {
         if !shown.contains(&furniture.0) {
+            commands.entity(entity).despawn();
+        }
+    }
+    for (entity, plant) in &plants {
+        if !shown.contains(&plant.0) {
             commands.entity(entity).despawn();
         }
     }
@@ -216,6 +245,18 @@ fn sync_placed_furniture(
         ));
         if let Some(root) = dat_root.get().cloned() {
             furniture.insert(LoadingFurnitureModel::start(root, file_id));
+        }
+        let Some((transform, file_id)) = plant_transform(&table, &placement, transform) else {
+            continue;
+        };
+        let mut plant = commands.spawn((
+            PlacedPlant(placement),
+            kuluu_render_core::components::InGameEntity,
+            transform,
+            Visibility::default(),
+        ));
+        if let Some(root) = dat_root.get().cloned() {
+            plant.insert(LoadingFurnitureModel::start(root, file_id));
         }
     }
 }
@@ -305,18 +346,29 @@ mod tests {
             level: 0,
             row: 6,
             rotation: 0,
+            growth: 0,
+            seed: 0,
         }
     }
 
     fn table() -> FurnishingTable {
         let mut body = vec![0u8; 0x400 * 8];
         body[2 * 8..3 * 8].copy_from_slice(&[0, 0, 2, 0, 4, 6, 0x46, 0]);
+        body[217 * 8..218 * 8].copy_from_slice(&[0x08, 0, 217, 0, 1, 1, 0, 0]);
         body[0x27A * 8..0x27B * 8].copy_from_slice(&[1, 0, 0x7A, 0x0E, 1, 1, 0xF0, 0]);
         let mut dat = b"furn".to_vec();
         let units = (16 + body.len()) / 16;
         dat.extend_from_slice(&(0x59u32 | (units as u32) << 7).to_le_bytes());
         dat.extend_from_slice(&[0; 8]);
         dat.extend_from_slice(&body);
+        // One seed kind with stages 0..=2; only stage 2 has a model.
+        let plants: [u32; 6] = [1, 8, 3, 999, 999, 0xE7];
+        let units = (16 + plants.len() * 4).div_ceil(16);
+        dat.extend_from_slice(b"mode");
+        dat.extend_from_slice(&(0x5Bu32 | (units as u32) << 7).to_le_bytes());
+        dat.extend_from_slice(&[0; 8]);
+        dat.extend(plants.iter().flat_map(|w| w.to_le_bytes()));
+        dat.resize(dat.len().next_multiple_of(16), 0);
         FurnishingTable::parse(&dat).unwrap()
     }
 
@@ -373,6 +425,44 @@ mod tests {
             ..bed()
         };
         assert!(furniture_transform(&table(), &clock).is_none(), "wall item");
+    }
+
+    #[test]
+    fn a_grown_flowerpot_draws_its_plant_above_it() {
+        let pot = |growth| FurnishingPlacement {
+            item: 217,
+            growth,
+            seed: 1,
+            ..bed()
+        };
+        let plants = |app: &mut App| {
+            let mut query = app.world_mut().query::<(&PlacedPlant, &Transform)>();
+            query
+                .iter(app.world())
+                .map(|(plant, transform)| (plant.0, transform.translation))
+                .collect::<Vec<_>>()
+        };
+        let mut app = app(snapshot(vec![pot(1)], Some(0)));
+        app.update();
+        assert!(plants(&mut app).is_empty(), "no model at this stage");
+
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .furnishings = vec![pot(2)];
+        app.update();
+        let (transform, _) = furniture_transform(&table(), &pot(2)).unwrap();
+        assert_eq!(
+            plants(&mut app),
+            [(pot(2), transform.translation + Vec3::Y * 0.3)]
+        );
+
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .myroom = None;
+        app.update();
+        assert!(plants(&mut app).is_empty(), "leaving the room");
     }
 
     #[test]

@@ -279,7 +279,8 @@ pub use self_chat::*;
 // v185: InventoryItem.lock_flg - the raw lock flag, for the delivery send list rule;
 // ViewerEvent::PartyInvitationCue.
 // v186: MogHouseMenuLevel - the crystal chooser, crystal list and the Feed, Dry and Harvest questions.
-pub const PROTOCOL_VERSION: u32 = 186;
+// v187: FurnishingPlacement.growth and seed - the plant of a flowerpot.
+pub const PROTOCOL_VERSION: u32 = 187;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3374,6 +3375,11 @@ pub struct FurnishingPlacement {
     pub row: i8,
     /// Quarter turns, 0 to 3.
     pub rotation: i8,
+    /// Extdata byte 0, the growth stage of a flowerpot. Only a flowerpot's
+    /// model reads it and `seed`.
+    pub growth: u8,
+    /// Extdata byte 4, the seed kind of a flowerpot.
+    pub seed: u8,
 }
 
 /// The standard augments of one item instance: five packed words, augment id
@@ -5965,7 +5971,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 186;
+        const VERSION: u32 = 187;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

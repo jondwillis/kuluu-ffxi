@@ -16,6 +16,7 @@ pub fn is_furnishing_item(item_no: u16) -> bool {
 /// The placed cell of the item in `attr`, or `None` when it is not placed.
 pub fn placement(attr: &ItemAttr) -> Option<FurnishingPlacement> {
     let cell = FurnishingExtdata::decode(&attr.extdata)?;
+    let pot = FlowerpotExtdata::decode(&attr.extdata);
     Some(FurnishingPlacement {
         container: attr.category,
         slot: attr.index,
@@ -25,6 +26,8 @@ pub fn placement(attr: &ItemAttr) -> Option<FurnishingPlacement> {
         level: cell.level,
         row: cell.row,
         rotation: cell.rotation,
+        growth: pot.stage,
+        seed: pot.seed,
     })
 }
 
