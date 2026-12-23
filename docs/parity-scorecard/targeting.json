@@ -738,12 +738,11 @@
   {
    "family": "targeting",
    "scenario": "Overhead target arrow over a mob: own target only, shape, colour and height above the head",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.19.21",
-   "evidence": "artifacts/implement-e757-w62 (r1-r3 samples, f0 frames) | local slot 1 MacBookPro.lan, ref xi-ref-audio baseline, Kuluu build kuluu-5d0d9ac49 baseline, Surveysixr/Surveysixn party, Wild Sheep held with setUnkillable, implement-e757-w62 2026-12-20",
+   "evidence": "artifacts/implement-b978-w54/arrow-kuluu.png; artifacts/implement-e757-w62/f0/arrow_cmp.png",
    "identity": "november-instrumented-audio",
-   "reason": "Both clients draw the arrow only for the member's own target (reference frame r1/b_ref_target_only_ref.png; the other member's Kuluu frame shows none). Reference arrow is a small tan two-part kite with a gap above the nameplate; Kuluu draws a larger flat saturated yellow block arrow with navy outline that overlaps the nameplate and stars (f0/arrow_cmp.png). Arrow height is about 4% of frame height in both."
+   "reason": "Owned arrow is a two-shade tan diamond over a notched head with a gap above the name; about 4.6% by 2.7% of frame height, against the stored reference frame."
   },
   {
    "family": "targeting",

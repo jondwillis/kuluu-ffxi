@@ -561,12 +561,11 @@
   {
    "family": "activities",
    "scenario": "Chocobet ticket item help text (item 2479)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.6.2",
-   "evidence": "docs/lock-bundle-a0a0-w78-chocobet-paired-observations-20261204.json; artifacts not kept; reference pin 4cb22de1 game 30261102_0; Kuluu target/debug/kuluu sha 362d1e9b; local server slot 2 on MacBookPro (synthetic provider (not LSB-produced behaviour))",
+   "evidence": "artifacts/implement-b978-w54/ticket-help-kuluu.png; docs/lock-bundle-a0a0-w78-chocobet-paired-observations-20261204.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Both show 'This CRA-issued ticket is used for selecting the order in which chocobos will place in races. Winning tickets should be taken to the nearest CRA outlet.' The reference adds a last line '<1-2(1):C4 Chocobo Race(147724)>' from the ticket exdata; Kuluu omits it."
+   "reason": "Items help shows '<1-2(1):C4 Chocobo Race(147724)>' for the fixture exdata, equal to the recorded reference line."
   },
   {
    "family": "activities",

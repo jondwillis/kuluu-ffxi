@@ -1599,6 +1599,10 @@ pub fn poll_action_dat_tasks(
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
 }
 
+/// Whether the Dream Bell's note is heard (`/bellsw`). The client options own the value.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct BellSounds(pub bool);
+
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_sound_stages(
     mut events: MessageReader<SchedulerStageEvent>,
@@ -1614,6 +1618,7 @@ pub fn dispatch_sound_stages(
     // which would place the emitter at the world origin and get it culled to silence.
     q_transform: Query<&Transform>,
     global: Option<Res<GlobalEffectDir>>,
+    bell_sounds: Option<Res<BellSounds>>,
     mut sfx_writer: MessageWriter<crate::audio::SfxEvent>,
 ) {
     for ev in events.read() {
@@ -1622,6 +1627,12 @@ pub fn dispatch_sound_stages(
             kind,
             StageKind::SoundOnCaster | StageKind::SoundOnTarget | StageKind::SoundNonPositional
         ) {
+            continue;
+        }
+        // The switch is read when the stage fires; the bell's motion plays either way.
+        if ev.stage.stage.raw_type == ffxi_dat::scheduler::BELL_SOUND_OPCODE
+            && !bell_sounds.as_ref().is_some_and(|b| b.0)
+        {
             continue;
         }
         // A 0x4A sound plays only for its routine's local player: retail gates
@@ -5113,6 +5124,7 @@ impl Plugin for SchedulerRuntimePlugin {
                     // firing on the frame it is inserted.
                     .before(tick_active_schedulers),
             );
+            app.init_resource::<BellSounds>();
             // A rebuilt look publishes its new root before the pose tick enqueues the new
             // model's `init`, so the replaced root's model routines end first.
             app.add_systems(
@@ -6508,6 +6520,33 @@ mod tests {
                 assert_eq!(sound.emitter, positional.then_some(position));
                 assert_eq!(sound.range, positional.then_some((0.0, 0.0)));
             }
+        }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn the_bell_stage_plays_only_while_bell_sounds_are_on() {
+        const STAGE_ID: [u8; 4] = *b"be01";
+        const SE_ID: u32 = 6142;
+        for (heard, expected_count) in [(false, 0), (true, 1)] {
+            let mut app = App::new();
+            app.add_message::<SchedulerStageEvent>()
+                .add_message::<crate::audio::SfxEvent>()
+                .init_resource::<CapturedSfx>()
+                .insert_resource(BellSounds(heard))
+                .add_systems(Update, (dispatch_sound_stages, capture_sfx).chain());
+            let actor = app.world_mut().spawn(sep_assets(STAGE_ID, SE_ID)).id();
+            let raw_type = ffxi_dat::scheduler::BELL_SOUND_OPCODE;
+            app.world_mut().write_message(SchedulerStageEvent {
+                identity: Default::default(),
+                actor,
+                target: None,
+                stage: stage(0, StageKind::from_stage(raw_type, 8), raw_type, STAGE_ID),
+                scheduler: *b"em00",
+            });
+            app.update();
+            let got = &app.world().resource::<CapturedSfx>().0;
+            assert_eq!(got.len(), expected_count, "bell sounds {heard}");
         }
     }
 
