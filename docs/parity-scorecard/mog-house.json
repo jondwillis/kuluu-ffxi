@@ -3,12 +3,11 @@
   {
    "family": "mog-house",
    "scenario": "Mog House menu: rows and help text",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.12",
-   "evidence": "docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments))",
+   "evidence": "artifacts/implement-b978-w40/recheck36/moogle-menu-a.jpg, moogle-menu-b.jpg",
    "identity": "november",
-   "reason": "Rows and order match (Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel). The reference shows a per-row help line (for example 'Check all items in your Mog Safe and other storage systems.'); Kuluu shows a Moogle dialog and no per-row help line.",
-   "reason_class": "needs-fix"
+   "reason": "Paired (Kuluu 9783a022d, Southern San dOria house, 2F unlocked): same seven rows in the same order and the same help line on each row. Kuluu dims Remodel; that is the separate Remodel row (kuluu-next-f6s0.24.6)."
   },
   {
    "family": "mog-house",
@@ -177,9 +176,9 @@
    "scenario": "2F unlock cutscene camera framing (Moogle in view, orbit to player)",
    "status": "different",
    "bead": "kuluu-next-smjg.7",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/mh0.png, pairs/mh7.png, pairs/mh11.png",
+   "evidence": "artifacts/implement-b978-w40/recheck36/mh2f-cutscene-a.jpg, mh2f-cutscene-b.jpg",
    "reason_class": "needs-fix",
-   "reason": "Kuluu camera points at the fireplace or floor with the Moogle out of frame; a stray yellow disc is drawn. FM-C1: may involve camera route attach modes 2, 3, 6 or 15 (dwfc.5.1); confirm which route this cutscene plays.",
+   "reason": "Paired (Kuluu 9783a022d): camera framing and orbit match on all ten lines and the stray disc is gone. Kuluu does not draw the player character during the event: lines 3-5 (orbit view, reference player stands in front of the doors) and lines 7-8 (over-shoulder view) show no player. Mid-event Kuluu reports self drawn=true, anim 4, near-camera fade 1.0, snapshot pos (0.069,-1.082,-0.011).",
    "identity": "november"
   },
   {

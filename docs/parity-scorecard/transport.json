@@ -56,12 +56,11 @@
   {
    "family": "transport",
    "scenario": "Selbina ferry cabin arrival: camera on the first rendered frame",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
-   "evidence": "artifacts/parity-survey-61fc/w6/ref3/dw39.png; nat2/dw38.png",
+   "evidence": "artifacts/implement-b978-w40/recheck36/ferry-selbina-arrival.jpg",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference camera is behind the character on the first visible cabin frame. Kuluu shows the character from the side."
+   "reason": "Kuluu 9783a022d (!zone 220): the chase camera is behind the character from the first revealed frame and in the first cabin frame, as the November reference did. The reveal precedes the cabin mesh; that is not part of this camera row."
   },
   {
    "family": "transport",
