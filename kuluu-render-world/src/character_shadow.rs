@@ -378,11 +378,12 @@ const AL_TAIEU_ZONE: u16 = 33;
 const SHADOW_FLOOR_PROBE_UP: f32 = 0.51;
 const SHADOW_FLOOR_PROBE_REACH: f32 = 10.0;
 
-/// Whether the floor under an actor takes its shadow away.
-fn floor_casts_no_shadow(zone: Option<u16>, terrain: Option<TerrainType>) -> bool {
+/// Whether the floor under an actor takes its shadow away. The floor is queried only in the zone
+/// that has the rule.
+fn floor_casts_no_shadow(zone: Option<u16>, terrain: impl FnOnce() -> Option<TerrainType>) -> bool {
     zone == Some(AL_TAIEU_ZONE)
         && matches!(
-            terrain,
+            terrain(),
             Some(TerrainType::ShallowWater | TerrainType::DeepWater)
         )
 }
@@ -895,11 +896,13 @@ fn update_character_shadows(
         let zone = scene
             .as_ref()
             .and_then(|scene| scene.snapshot.area_zone.or(scene.snapshot.zone_id));
-        let terrain = geom.terrain_first_below(
-            feet.xz(),
-            feet.y + SHADOW_FLOOR_PROBE_UP,
-            SHADOW_FLOOR_PROBE_REACH,
-        );
+        let terrain = || {
+            geom.terrain_first_below(
+                feet.xz(),
+                feet.y + SHADOW_FLOOR_PROBE_UP,
+                SHADOW_FLOOR_PROBE_REACH,
+            )
+        };
         if gain < SHADOW_MIN_GAIN || floor_casts_no_shadow(zone, terrain) {
             continue;
         }
@@ -1023,7 +1026,7 @@ mod tests {
 
     #[test]
     fn a_water_floor_in_al_taieu_takes_the_shadow() {
-        let none = floor_casts_no_shadow;
+        let none = |zone, terrain| floor_casts_no_shadow(zone, || terrain);
         assert!(none(Some(AL_TAIEU_ZONE), Some(TerrainType::ShallowWater)));
         assert!(none(Some(AL_TAIEU_ZONE), Some(TerrainType::DeepWater)));
         assert!(!none(Some(AL_TAIEU_ZONE), Some(TerrainType::Stone)));

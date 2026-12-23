@@ -225,12 +225,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Region Info > Conquest map and points box",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.9",
-   "evidence": "artifacts/implement-b978-w40/recheck34/influence-crop.png; artifacts/implement-b978-w40/recheck34/rm.png",
+   "evidence": "artifacts/implement-b978-w41/menus37/conquest.jpg; reference artifacts/implement-b978-w40/recheck34/influence-crop.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: paired with Kuluu 9783a022d (main35). Only the influence bars differ: the reference indents names and bars, puts an end cap at each end of a bar and right-aligns \"116 days.\"; Kuluu draws flush plain tracks and left-aligned days."
+   "reason": "2026-12-22 implement-b978-w41: Kuluu branch implement-b978-w41 (baseline, game 30261102_0) against the stored reference 4cb22de frame. Influence names and bars indented, bars with end caps, tally days right-aligned."
   },
   {
    "family": "menus-level-2",
@@ -372,11 +371,10 @@
   {
    "family": "menus-level-2",
    "scenario": "List cursor memory on reopen",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.38",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.38)",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-22 recheck implement-b978-w40, paired, reference 4cb22de baseline, Kuluu ac5c7a4f1: the reference reopens Items scrolled with the cursor on the last row used (Antidote); Kuluu reopens on row 1.",
+   "evidence": "artifacts/implement-b978-w41/menus37/items-scrolled-reopen-compact2.jpg, artifacts/implement-b978-w41/menus37/items-reopen.jpg; reference observation artifacts/implement-b978-w40/recheck34",
+   "reason": "2026-12-22 implement-b978-w41: Items reopens scrolled with the cursor on the last row used.",
    "identity": "november"
   },
   {
