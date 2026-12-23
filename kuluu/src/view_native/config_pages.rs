@@ -78,6 +78,8 @@ mod keyboard_size;
 mod language_filter;
 mod server_fields;
 mod term_filter;
+pub(super) use character_models::CHARACTER_MODELS;
+pub(super) use clipping_plane::CLIPPING_PLANE;
 
 use key_assignment::KeyAssignOwner;
 use keyboard_size::KeyboardOwner;
