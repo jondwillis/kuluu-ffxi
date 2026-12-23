@@ -16,6 +16,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::MISCDATA,
     s2c::JOB_POINT_LEVELS,
     s2c::MERIT_LIST,
+    s2c::ALTER_EGO_POINTS,
     s2c::BATTLEFIELD,
     s2c::DUNGEON,
     s2c::CHOCOBO_TOTEBOARD,
@@ -177,6 +178,15 @@ pub(super) fn handle(
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
                 let _ = event_tx.send(AgentEvent::MeritLevelsReceived { entries });
+            }
+        }
+        s2c::ALTER_EGO_POINTS => {
+            if let Ok(points) = ffxi_proto::alter_ego::AlterEgoPoints::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::AlterEgoPointsReceived {
+                    points: Box::new(points),
+                });
             }
         }
         s2c::MISCDATA => {

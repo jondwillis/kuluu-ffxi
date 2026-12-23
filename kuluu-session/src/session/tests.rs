@@ -9039,6 +9039,21 @@ fn merit_mode_matches_the_reference_bytes() {
     );
 }
 
+/// The reference sent `c104ef0108002169` for Max HP (category 8); the last two
+/// bytes are its unwritten buffer, which Kuluu zeroes
+/// (docs/lock-bundle-ak76-paired-observations-w103-20261203.json).
+#[test]
+fn alter_ego_spend_and_request_match_the_reference_layout() {
+    assert_eq!(
+        build_subpacket_alter_ego_spend(0x01ef, 8),
+        [0xc1, 0x04, 0xef, 0x01, 0x08, 0x00, 0x00, 0x00]
+    );
+    assert_eq!(
+        build_subpacket_alter_ego_points_request(0x01ef),
+        [0xc2, 0x02, 0xef, 0x01]
+    );
+}
+
 /// The reference sent `1c07d1030a00000000000100` for Cancel Request on the
 /// character with id 10 (kuluu-next-0v2r.5).
 #[test]

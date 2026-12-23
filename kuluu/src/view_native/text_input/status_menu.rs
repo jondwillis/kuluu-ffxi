@@ -1,5 +1,6 @@
 use super::*;
 
+use super::alter_ego_points::TRUST_ASCENSION_MENU;
 use super::progression::{JOB_LIST, MERIT_MENU};
 use kuluu_render::hud::menu_navigation::{MenuPageId, MenuProviders, MenuRoute};
 use kuluu_render::hud::status_panel::{
@@ -39,6 +40,7 @@ struct Owners {
     unity: bool,
     merit: bool,
     job_points: bool,
+    alter_ego: bool,
 }
 
 fn owns_status_menu(kind: MenuKind) -> bool {
@@ -69,6 +71,11 @@ fn status_menu_input_system(
         job_points: providers.as_deref().is_some_and(|providers| {
             providers
                 .projection(MenuRoute::Progression, JOB_LIST)
+                .is_some()
+        }),
+        alter_ego: providers.as_deref().is_some_and(|providers| {
+            providers
+                .projection(MenuRoute::AlterEgo, TRUST_ASCENSION_MENU)
                 .is_some()
         }),
     };
@@ -184,7 +191,14 @@ fn confirm_status_row(
                 page: JOB_LIST,
             });
         }
-        // Always dim, or enabled without an owner; handled above.
+        StatusEntryKind::AlterEgoPoints if owners.alter_ego => {
+            *page = StatusPageOpen::None;
+            stack.push(MenuKind::Provided {
+                route: MenuRoute::AlterEgo,
+                page: TRUST_ASCENSION_MENU,
+            });
+        }
+        // Enabled without an owner; dim rows return above.
         StatusEntryKind::MeritPoints
         | StatusEntryKind::JobPoints
         | StatusEntryKind::AlterEgoPoints => {}
@@ -409,6 +423,46 @@ mod progression_tests {
                     page
                 }
             );
+        }
+    }
+
+    #[test]
+    fn the_trust_ascension_row_opens_only_with_its_unlock() {
+        let row = STATUS_ENTRIES
+            .iter()
+            .position(|e| e.kind == StatusEntryKind::AlterEgoPoints)
+            .unwrap();
+        let owners = Owners {
+            alter_ego: true,
+            ..Owners::default()
+        };
+        for (level, key_items, opens) in [
+            (99, vec![3361], true),
+            (99, vec![3375], true),
+            (98, vec![3361], false),
+            (99, Vec::new(), false),
+        ] {
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::Status);
+            stack.current_mut().unwrap().cursor = row;
+            let mut scene = SceneState::default();
+            scene.snapshot.key_items = key_items;
+            scene.snapshot.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+                main_job: 1,
+                main_level: level,
+                sub_job: 0,
+                sub_level: 0,
+            });
+            confirm_status_row(&mut stack, &mut StatusPageOpen::None, &mut scene, owners);
+            let expected = if opens {
+                MenuKind::Provided {
+                    route: MenuRoute::AlterEgo,
+                    page: TRUST_ASCENSION_MENU,
+                }
+            } else {
+                MenuKind::Status
+            };
+            assert_eq!(stack.current().unwrap().kind, expected, "{level}");
         }
     }
 

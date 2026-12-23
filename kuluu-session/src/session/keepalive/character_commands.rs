@@ -458,6 +458,26 @@ impl Keepalive<'_> {
         Ok(Flow::Next)
     }
 
+    /// Sends one subpacket built with the current sequence number. A failure
+    /// is logged and shown to the player, with `what` as its name.
+    async fn send_or_report(&mut self, payload: &[u8], what: &str) {
+        self.sub_seq = self.sub_seq.wrapping_add(1);
+        if let Err(e) = self
+            .map
+            .send_encrypted(
+                payload,
+                datagram_header_id(self.sub_seq),
+                self.server_last_seq,
+            )
+            .await
+        {
+            tracing::warn!(error = %e, "{what} failed");
+            let _ = self.event_tx.send(AgentEvent::Error {
+                message: format!("{what}: {e}"),
+            });
+        }
+    }
+
     /// Status, objective, currency and resting requests.
     pub(super) async fn status_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
         match cmd {
@@ -656,77 +676,30 @@ impl Keepalive<'_> {
                     });
                 }
             }
+            AgentCommand::RequestAlterEgoPoints => {
+                let payload = build_subpacket_alter_ego_points_request(self.sub_seq);
+                self.send_or_report(&payload, "alter ego points request")
+                    .await;
+            }
+            AgentCommand::SpendAlterEgoPoint { category } => {
+                let payload = build_subpacket_alter_ego_spend(self.sub_seq, category);
+                self.send_or_report(&payload, "alter ego point spend").await;
+            }
             AgentCommand::SpendMerit { merit_id, raise } => {
                 let payload = build_subpacket_merit_spend(self.sub_seq, merit_id, raise);
-                self.sub_seq = self.sub_seq.wrapping_add(1);
-                if let Err(e) = self
-                    .map
-                    .send_encrypted(
-                        &payload,
-                        datagram_header_id(self.sub_seq),
-                        self.server_last_seq,
-                    )
-                    .await
-                {
-                    tracing::warn!(error = %e, merit_id, raise, "merit spend failed");
-                    let _ = self.event_tx.send(AgentEvent::Error {
-                        message: format!("merit spend: {e}"),
-                    });
-                }
+                self.send_or_report(&payload, "merit spend").await;
             }
             AgentCommand::RequestJobPoints => {
                 let payload = build_subpacket_job_points_request(self.sub_seq);
-                self.sub_seq = self.sub_seq.wrapping_add(1);
-                if let Err(e) = self
-                    .map
-                    .send_encrypted(
-                        &payload,
-                        datagram_header_id(self.sub_seq),
-                        self.server_last_seq,
-                    )
-                    .await
-                {
-                    tracing::warn!(error = %e, "job point request failed");
-                    let _ = self.event_tx.send(AgentEvent::Error {
-                        message: format!("job point request: {e}"),
-                    });
-                }
+                self.send_or_report(&payload, "job point request").await;
             }
             AgentCommand::SpendJobPoint { id } => {
                 let payload = build_subpacket_job_point_spend(self.sub_seq, id);
-                self.sub_seq = self.sub_seq.wrapping_add(1);
-                if let Err(e) = self
-                    .map
-                    .send_encrypted(
-                        &payload,
-                        datagram_header_id(self.sub_seq),
-                        self.server_last_seq,
-                    )
-                    .await
-                {
-                    tracing::warn!(error = %e, id, "job point spend failed");
-                    let _ = self.event_tx.send(AgentEvent::Error {
-                        message: format!("job point spend: {e}"),
-                    });
-                }
+                self.send_or_report(&payload, "job point spend").await;
             }
             AgentCommand::SetMeritMode { limit } => {
                 let payload = build_subpacket_merit_mode(self.sub_seq, limit);
-                self.sub_seq = self.sub_seq.wrapping_add(1);
-                if let Err(e) = self
-                    .map
-                    .send_encrypted(
-                        &payload,
-                        datagram_header_id(self.sub_seq),
-                        self.server_last_seq,
-                    )
-                    .await
-                {
-                    tracing::warn!(error = %e, limit, "merit mode switch failed");
-                    let _ = self.event_tx.send(AgentEvent::Error {
-                        message: format!("merit mode switch: {e}"),
-                    });
-                }
+                self.send_or_report(&payload, "merit mode switch").await;
             }
             _ => unreachable!("on_command routes no other command here"),
         }

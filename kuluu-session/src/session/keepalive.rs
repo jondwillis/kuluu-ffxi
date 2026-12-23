@@ -547,6 +547,8 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::SpendMerit { .. }
             | AgentCommand::RequestJobPoints
             | AgentCommand::SpendJobPoint { .. }
+            | AgentCommand::RequestAlterEgoPoints
+            | AgentCommand::SpendAlterEgoPoint { .. }
             | AgentCommand::SetMeritMode { .. }
             | AgentCommand::Heal { .. }
             | AgentCommand::Sit { .. } => self.status_command(cmd).await,

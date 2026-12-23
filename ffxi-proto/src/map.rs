@@ -50,6 +50,11 @@ pub mod c2s {
     pub const JOB_POINTS_REQUEST: u16 = 0x0C0;
     // Raises one job point category; see [`crate::progression::job_point_spend_body`].
     pub const JOB_POINT_SPEND: u16 = 0x0BF;
+    // Alter ego points (docs/trust-ascension-spend-research-20261202.md). The
+    // spend body is [`crate::alter_ego::spend_body`]; the request is the header
+    // alone and is answered with s2c 0x08E.
+    pub const ALTER_EGO_SPEND: u16 = 0x0C1;
+    pub const ALTER_EGO_POINTS_REQUEST: u16 = 0x0C2;
 
     pub const GAMEOK: u16 = 0x00C;
     pub const NETEND: u16 = 0x00D;
@@ -1094,6 +1099,9 @@ pub mod s2c {
     pub const MERIT_LIST: u16 = 0x08C;
     // The job point levels; see [`crate::progression::JobPointEntry`].
     pub const JOB_POINT_LEVELS: u16 = 0x08D;
+    // Alter ego points, levels and next costs; see
+    // [`crate::alter_ego::AlterEgoPoints`].
+    pub const ALTER_EGO_POINTS: u16 = 0x08E;
 
     pub const SYSTEMMES: u16 = 0x053;
     /// The items a style lock refused, vendor/server/src/map/packets/s2c/

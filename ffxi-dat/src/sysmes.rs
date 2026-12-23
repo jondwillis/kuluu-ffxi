@@ -451,6 +451,12 @@ impl AlterEgoCategoryDat {
         let index = (id & ALTER_EGO_CATEGORY_ID_MASK) as usize * ALTER_EGO_CATEGORY_ENTRIES_PER_ID;
         self.table.get(u16::try_from(index).ok()?)
     }
+
+    /// The help text of the category, the entry after its name.
+    pub fn description(&self, id: u32) -> Option<&str> {
+        let index = (id & ALTER_EGO_CATEGORY_ID_MASK) as usize * ALTER_EGO_CATEGORY_ENTRIES_PER_ID;
+        self.table.get(u16::try_from(index + 1).ok()?)
+    }
 }
 
 /// One resource name a basic-message entry needs: the id sits in message

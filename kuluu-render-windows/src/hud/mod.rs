@@ -1,3 +1,4 @@
+pub mod alter_ego_panel;
 mod art;
 pub mod auction;
 pub mod automaton_equipment;

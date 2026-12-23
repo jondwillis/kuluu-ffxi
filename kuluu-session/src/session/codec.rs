@@ -1750,6 +1750,23 @@ pub(crate) fn build_subpacket_blacklist_edit(
     buf
 }
 
+/// c2s 0x0C1: spend alter ego points on one category.
+pub(crate) fn build_subpacket_alter_ego_spend(sync: u16, category: u16) -> Vec<u8> {
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::ALTER_EGO_SPEND,
+        2,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&ffxi_proto::alter_ego::spend_body(category));
+    buf
+}
+
+/// c2s 0x0C2: ask for the alter ego point table. Header only.
+pub(crate) fn build_subpacket_alter_ego_points_request(sync: u16) -> Vec<u8> {
+    build_subpacket_header(ffxi_proto::map::c2s::ALTER_EGO_POINTS_REQUEST, 1, sync).to_vec()
+}
+
 /// c2s 0x0BE: one merit Raise or Lower, sent after the second Yes.
 pub(crate) fn build_subpacket_merit_spend(sync: u16, merit_id: u16, raise: bool) -> Vec<u8> {
     let mut buf = vec![0u8; 12];
