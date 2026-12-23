@@ -61,16 +61,16 @@ pub use codec::{
     build_subpacket_dice, build_subpacket_emote_list_req, build_subpacket_equip_inspect,
     build_subpacket_equip_set, build_subpacket_fishing, build_subpacket_gardening,
     build_subpacket_guild_buy, build_subpacket_guild_list_req, build_subpacket_guild_sell,
-    build_subpacket_house_open, build_subpacket_item_move, build_subpacket_item_search,
-    build_subpacket_item_stack, build_subpacket_item_use, build_subpacket_job_mastery_display,
-    build_subpacket_layout_end, build_subpacket_layout_place, build_subpacket_layout_remove,
-    build_subpacket_map_markers_req, build_subpacket_motion, build_subpacket_myroom_job,
-    build_subpacket_pbx, build_subpacket_recipe, build_subpacket_remove_objective,
-    build_subpacket_reqlogout, build_subpacket_reqsubmapnum, build_subpacket_roe_request,
-    build_subpacket_search_comment, build_subpacket_shop_buy, build_subpacket_shop_sell_req,
-    build_subpacket_shop_sell_set, build_subpacket_sit, build_subpacket_style_lock,
-    build_subpacket_tracking_end, build_subpacket_tracking_list, build_subpacket_tracking_start,
-    build_subpacket_world_pass, log_action_sent,
+    build_subpacket_house_open, build_subpacket_house_remodel, build_subpacket_item_move,
+    build_subpacket_item_search, build_subpacket_item_stack, build_subpacket_item_use,
+    build_subpacket_job_mastery_display, build_subpacket_layout_end, build_subpacket_layout_place,
+    build_subpacket_layout_remove, build_subpacket_map_markers_req, build_subpacket_motion,
+    build_subpacket_myroom_job, build_subpacket_pbx, build_subpacket_recipe,
+    build_subpacket_remove_objective, build_subpacket_reqlogout, build_subpacket_reqsubmapnum,
+    build_subpacket_roe_request, build_subpacket_search_comment, build_subpacket_shop_buy,
+    build_subpacket_shop_sell_req, build_subpacket_shop_sell_set, build_subpacket_sit,
+    build_subpacket_style_lock, build_subpacket_tracking_end, build_subpacket_tracking_list,
+    build_subpacket_tracking_start, build_subpacket_world_pass, log_action_sent,
 };
 
 struct NpcNameResolver {
@@ -252,6 +252,16 @@ struct SelfMogState {
 }
 
 impl SelfMogState {
+    /// Whether the last s2c 0x055 of its table lists `id` as owned.
+    fn owns_key_item(&self, id: u16) -> bool {
+        let per_table = decode::ScenarioItem::WORDS * u32::BITS as usize;
+        let id = usize::from(id);
+        let (table, bit) = (id / per_table, id % per_table);
+        self.key_item_tables.get(table).is_some_and(|flags| {
+            flags.get_flags[bit / u32::BITS as usize] & (1 << (bit % u32::BITS as usize)) != 0
+        })
+    }
+
     /// A zone-in event is known but the event VM has not begun it yet. The
     /// server already holds the player in the event, so requests it drops
     /// while InEvent wait as they do for an open event.

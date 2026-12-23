@@ -284,6 +284,10 @@ pub const LAYOUT_REMOVE_ALL_QUESTION: &str = "Clear away all furniture?";
 pub const GARDENING_SOW_QUESTION: &str = "Sow seeds?";
 pub const GARDENING_EMPTY_QUESTION: &str = "Throw this away?";
 
+/// The question of the Remodel confirm
+/// (docs/world-npc-mog-house-paired-observations-20261128.json).
+pub const REMODEL_QUESTION: &str = "Make changes?";
+
 /// The question a Mog House Yes | No frame writes to the shared window.
 fn yes_no_question(dialog: &DialogState) -> Option<String> {
     use kuluu_snapshot::MogHouseMenuLevel;
@@ -294,6 +298,7 @@ fn yes_no_question(dialog: &DialogState) -> Option<String> {
         MogHouseMenuLevel::LayoutRemoveAll => LAYOUT_REMOVE_ALL_QUESTION,
         MogHouseMenuLevel::GardeningSowConfirm => GARDENING_SOW_QUESTION,
         MogHouseMenuLevel::GardeningEmptyConfirm => GARDENING_EMPTY_QUESTION,
+        MogHouseMenuLevel::RemodelConfirm => REMODEL_QUESTION,
         _ => return None,
     };
     Some(question.to_string())
@@ -329,6 +334,7 @@ fn publish_exit_confirm(
                         LAYOUT_REMOVE_ALL_QUESTION,
                         GARDENING_SOW_QUESTION,
                         GARDENING_EMPTY_QUESTION,
+                        REMODEL_QUESTION,
                     ]
                     .contains(&text.as_str())
             });

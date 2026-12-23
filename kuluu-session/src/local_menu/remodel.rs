@@ -1,0 +1,174 @@
+//! The Remodel levels of the Mog Menu: the second floor style list and its
+//! question (docs/world-npc-mog-house-paired-observations-20261128.json). The
+//! session sends the chosen style as c2s 0x0CB; the server answers with the
+//! result line.
+
+use kuluu_snapshot::{ChoiceColorRun, MogHouseMenuLevel};
+
+use super::{mog_level, Action, Menu, CONFIRM_NO_ROW, CONFIRM_YES_ROW, DIALOG_COLOR_UNAVAILABLE};
+
+/// The rows of the Remodel style list and their c2s styles. The reference lists
+/// all five and draws Mog Patio dim without its design plan
+/// (docs/world-npc-mog-house-paired-observations-20261128.json).
+pub const NO_CHANGES_ROW: &str = "No changes";
+pub const REMODEL_STYLE_ROWS: [(&str, u16); 4] = [
+    (
+        "San d'Orian style",
+        ffxi_proto::map::myroom_remodel::SANDORIAN,
+    ),
+    ("Bastokan style", ffxi_proto::map::myroom_remodel::BASTOKAN),
+    (
+        "Windurstian style",
+        ffxi_proto::map::myroom_remodel::WINDURSTIAN,
+    ),
+    ("Mog Patio", ffxi_proto::map::myroom_remodel::MOG_PATIO),
+];
+
+pub(super) fn unavailable_colour(label: &str, unavailable: bool) -> Vec<ChoiceColorRun> {
+    if !unavailable {
+        return Vec::new();
+    }
+    vec![ChoiceColorRun {
+        start: 0,
+        end: label.len() as u32,
+        code: DIALOG_COLOR_UNAVAILABLE,
+    }]
+}
+
+/// The style list. A Mog Patio row without its plan is dim and does nothing.
+pub(super) fn remodel_menu(patio_plan: bool) -> Menu {
+    let mut rows = vec![(NO_CHANGES_ROW.to_string(), Action::CloseRemodel)];
+    let mut colors = vec![Vec::new()];
+    for (label, style) in REMODEL_STYLE_ROWS {
+        let locked = style == ffxi_proto::map::myroom_remodel::MOG_PATIO && !patio_plan;
+        colors.push(unavailable_colour(label, locked));
+        let action = if locked {
+            Action::Inert
+        } else {
+            Action::AskRemodel(style)
+        };
+        rows.push((label.to_string(), action));
+    }
+    let mut menu = mog_level(MogHouseMenuLevel::RemodelStyles, rows);
+    menu.view.colors = colors;
+    menu
+}
+
+/// The remodel question. The cursor starts on No.
+pub(super) fn remodel_confirm_menu(style: u16, patio_plan: bool) -> Menu {
+    let mut menu = mog_level(
+        MogHouseMenuLevel::RemodelConfirm,
+        vec![
+            (CONFIRM_YES_ROW.to_string(), Action::Remodel(style)),
+            (CONFIRM_NO_ROW.to_string(), Action::KeepStyle),
+        ],
+    );
+    menu.view.default_choice = Some(1);
+    menu.view.nums = vec![i32::from(patio_plan)];
+    menu
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{Advance, LocalMenuSession, REMODEL_ROW};
+    use super::*;
+    use crate::state::DialogState;
+
+    fn pick(session: &mut LocalMenuSession, frame: &DialogState, label: &str) -> Advance {
+        let row = frame
+            .choices
+            .iter()
+            .position(|choice| choice == label)
+            .unwrap_or_else(|| panic!("row `{label}` in {:?}", frame.choices));
+        session.advance(Some(row as u32))
+    }
+
+    fn colour_code(frame: &DialogState, row: usize) -> Option<u8> {
+        frame.choice_colors.get(row)?.first().map(|run| run.code)
+    }
+
+    #[test]
+    fn remodel_is_dim_without_the_second_floor_away_or_while_open() {
+        for (home, open, second_floor) in [
+            (true, false, false),
+            (false, false, true),
+            (true, true, true),
+        ] {
+            let mut s = LocalMenuSession::new();
+            s.set_house(home, open);
+            s.set_remodel(second_floor, true);
+            let root = s.open_mog_menu(None);
+            let row = root.choices.iter().position(|c| c == REMODEL_ROW).unwrap();
+            assert_eq!(colour_code(&root, row), Some(DIALOG_COLOR_UNAVAILABLE));
+            let Advance::Frame(same) = pick(&mut s, &root, REMODEL_ROW) else {
+                panic!("a dim row only redraws");
+            };
+            assert_eq!(same.choices, root.choices);
+        }
+    }
+
+    #[test]
+    fn remodel_lists_the_styles_and_sends_only_after_yes() {
+        let mut s = LocalMenuSession::new();
+        s.set_house(true, false);
+        s.set_remodel(true, false);
+        let root = s.open_mog_menu(None);
+        let row = root.choices.iter().position(|c| c == REMODEL_ROW);
+        assert_eq!(colour_code(&root, row.unwrap()), None);
+        let Advance::Frame(list) = pick(&mut s, &root, REMODEL_ROW) else {
+            panic!("Remodel opens the list");
+        };
+        assert_eq!(
+            list.choices,
+            [
+                NO_CHANGES_ROW,
+                "San d'Orian style",
+                "Bastokan style",
+                "Windurstian style",
+                "Mog Patio"
+            ]
+        );
+        assert_eq!(colour_code(&list, 4), Some(DIALOG_COLOR_UNAVAILABLE));
+        let Advance::Frame(ask) = pick(&mut s, &list, "Bastokan style") else {
+            panic!("a style asks");
+        };
+        assert_eq!(ask.choices, [CONFIRM_YES_ROW, CONFIRM_NO_ROW]);
+        assert_eq!(ask.default_choice, Some(1), "the cursor starts on No");
+        let Advance::Frame(kept) = pick(&mut s, &ask, CONFIRM_NO_ROW) else {
+            panic!("No goes back to the list");
+        };
+        assert_eq!(kept.choices, list.choices);
+        let Advance::Frame(ask) = pick(&mut s, &kept, "Bastokan style") else {
+            panic!("a style asks");
+        };
+        match pick(&mut s, &ask, CONFIRM_YES_ROW) {
+            Advance::Remodel { style, frame } => {
+                assert_eq!(style, ffxi_proto::map::myroom_remodel::BASTOKAN);
+                assert_eq!(frame.default_choice.map(|r| r as usize), row);
+            }
+            _ => panic!("Yes sends the style"),
+        }
+    }
+
+    #[test]
+    fn the_design_plan_makes_the_patio_selectable() {
+        let mut s = LocalMenuSession::new();
+        s.set_house(true, false);
+        s.set_remodel(true, true);
+        let root = s.open_mog_menu(None);
+        let Advance::Frame(list) = pick(&mut s, &root, REMODEL_ROW) else {
+            panic!("Remodel opens the list");
+        };
+        assert_eq!(colour_code(&list, 4), None);
+        let Advance::Frame(ask) = pick(&mut s, &list, "Mog Patio") else {
+            panic!("the patio asks");
+        };
+        assert!(matches!(
+            pick(&mut s, &ask, CONFIRM_YES_ROW),
+            Advance::Remodel {
+                style: ffxi_proto::map::myroom_remodel::MOG_PATIO,
+                ..
+            }
+        ));
+    }
+}

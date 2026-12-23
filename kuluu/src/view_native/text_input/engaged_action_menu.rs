@@ -1393,6 +1393,8 @@ mod tests {
     #[test]
     fn menu_key_opens_commands_over_the_engaged_list_and_cancel_returns() {
         let (mut app, mut rx) = commands_app();
+        // Bare `-` is the menu key of the compact sizes only.
+        app.insert_resource(kuluu_render::keybinds::Preset::Compact1.bindings());
         open_on(&mut app, Some(MOB));
         choose(&mut app, C::Attack);
         assert!(rx.try_recv().is_ok());

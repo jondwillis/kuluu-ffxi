@@ -1,0 +1,114 @@
+{
+ "bead": "kuluu-next-dwfc.2.2",
+ "date": "2026-12-23",
+ "method": "static reading of the recomp instruction comments and DLL constants; no client launch, no code copied",
+ "identity": {
+  "binary": "build/reference-november/generated/FFXiMain.unpacked.dll",
+  "sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0"
+ },
+ "packet": "s2c 0x115; body offsets exclude the 4-byte header",
+ "rules": [
+  {
+   "rule": "stamina: u16 body 0 sets maximum and current",
+   "verdict": "holds",
+   "addresses": [
+    "0x1009fd30",
+    "0x1009fd7f-0x1009fd9b"
+   ],
+   "observation": "Zero-extended into maximum, current and displayed. A second 0x115 during a fight is ignored (0x1009fd35)."
+  },
+  {
+   "rule": "passive regeneration: u16 body 4 minus 128",
+   "verdict": "holds",
+   "addresses": [
+    "0x1009fdc4-0x1009fdce",
+    "0x10089875-0x10089886",
+    "0x10089c27-0x10089c54"
+   ],
+   "observation": "Per frame stamina += regen x min(ticks,4), clamped to 0..maximum, after scoring."
+  },
+  {
+   "rule": "time limit: u16 body 12 x 60 ticks",
+   "verdict": "holds",
+   "addresses": [
+    "0x1009fe13-0x1009fe26",
+    "0x100893c2-0x100893ea"
+   ],
+   "observation": "Counted down by whole frame ticks; at 0 sends mode 3 para 300."
+  },
+  {
+   "rule": "damage: raw body 8, doubled for a golden arrow",
+   "verdict": "holds",
+   "addresses": [
+    "0x1009fdfb",
+    "0x10089d70-0x10089d8c"
+   ],
+   "observation": "Applied on the first frame whose direction input matches."
+  },
+  {
+   "rule": "wrong input: body 10, x0.25 for a golden arrow, minimum 1",
+   "verdict": "holds",
+   "addresses": [
+    "0x1009fe0a",
+    "0x10089db0-0x10089de9"
+   ],
+   "observation": "The quarter applies to golden arrows only."
+  },
+  {
+   "rule": "prompt duration: 10 x (rand mod 2*max(delay,1) + 2)",
+   "verdict": "holds",
+   "addresses": [
+    "0x1009fda1-0x1009fde0 (body 2, 6)",
+    "0x100899ab-0x100899c6",
+    "0x10089ac4-0x10089ade"
+   ],
+   "observation": "delay is body 2 with 0 read as 1; a golden window is x0.7 (float 0.7, truncated)."
+  },
+  {
+   "rule": "center accumulation: ticks x max(body 6,1) x 20 reaches 6000",
+   "verdict": "holds",
+   "addresses": [
+    "0x1009fdd1-0x1009fdf0",
+    "0x10089958-0x1008997f"
+   ],
+   "observation": "An arrow appears at 6000 and stamina is above 0."
+  },
+  {
+   "rule": "timeout warning: mode 5 once when remaining < 420 ticks",
+   "verdict": "holds",
+   "addresses": [
+    "0x100893f4-0x10089439"
+   ],
+   "observation": "para is remaining ticks / 60 truncated; marked sent only on a successful send."
+  },
+  {
+   "rule": "golden arrow: intuition >= a + b",
+   "verdict": "holds",
+   "addresses": [
+    "0x10089ee0"
+   ],
+   "observation": "a and b are rand mod 51 with 0 read as 1."
+  },
+  {
+   "rule": "center recovery: after 30 ticks, a direction input heals ticks x body 10 x 0.5",
+   "verdict": "holds",
+   "addresses": [
+    "0x100898f5-0x10089950",
+    "0x10089e40"
+   ],
+   "observation": "Recovery applies while a direction input IS present (nonzero query), not while idle. The count restarts at each arrow. docs/fishing-gap-research-20261202.md item 3 rule 6 said the opposite and is corrected. Kuluu (response.is_some()) already agrees."
+  },
+  {
+   "rule": "terminal order: Enter, then Esc, then time limit",
+   "verdict": "holds",
+   "addresses": [
+    "0x1008939c-0x10089456"
+   ],
+   "observation": "Enter sends trunc(current x 100 / maximum) and the intuition word; Esc sends para 200."
+  }
+ ],
+ "result": "No listed rule differs on the November pin, so no live cast was run and no needs-fix Bead was filed.",
+ "not_covered": "Gauge easing, hit motion cadence, the frame-tick source 0x10014cf0 and Kuluu's four-update prompt clock."
+}

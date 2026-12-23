@@ -936,6 +936,15 @@
    "bead": "kuluu-next-lg9.23",
    "evidence": "artifacts/implement-1462-w22/kuluu-grip-magic.png",
    "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment Commands chords at Full and Compact 1: Ctrl and Alt menu chords; Ctrl hide, walk and zoom chords; bare keys per size; keypad zoom; assigned Ranged Attack and Call For Help under Compact 1",
+   "status": "matched",
+   "reason": "Full and Compact 1 in both: Ctrl+- and Alt+- open the menu; Ctrl+] hides the windows; Ctrl+Z toggles walk; Ctrl+. and Ctrl+, zoom; Numpad 9 and 3 zoom. Full in both: bare -, ], Z, period and comma do nothing. Compact 1 in both: bare -, ] and Z open the menu, restore windows and toggle walk; assigned Ranged Attack (Ctrl+G, Alt+G, no target) and Call For Help (Ctrl+D) print the same lines. Not covered: the screenshot chord, other Alt chords, Compact 2.",
+   "bead": "kuluu-next-vxne.77",
+   "evidence": "docs/key-assignment-commands-chords-observations-20261223.json (observed and kuluu_live); artifacts/implement-b978-w57/vxne.77/ (reference), artifacts/implement-b978-w62/vxne.77/ (Kuluu); reference pin 4cb22de1 game 30261102_0; Kuluu 7b86d2926",
+   "identity": "november"
   }
  ]
 }

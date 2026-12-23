@@ -8,6 +8,9 @@
 //! equipment view for a player
 //! (docs/input-bindings-paired-observations-survey-131d-w286-20261206.json,
 //! ctrl_c_monster and ctrl_c_player).
+//!
+//! The Ranged Attack and Call For Help rows run their typed line
+//! (docs/key-assignment-commands-chords-observations-20261223.json).
 
 use bevy::prelude::*;
 use kuluu_render::hud::check_view::CheckTarget;
@@ -17,8 +20,10 @@ use kuluu_snapshot::{EntityKind, ReactorGoal};
 
 use super::engaged_action_menu::EngagedActionMenuOwner;
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
-use crate::view_native::command_surface::CommandSurface;
-use crate::view_native::engage::{cannot_attack_feedback, AttackKeyPressed, CheckKeyPressed};
+use crate::view_native::command_surface::{CommandFeedback, CommandSurface};
+use crate::view_native::engage::{
+    cannot_attack_feedback, AttackKeyPressed, CheckKeyPressed, CommandKeyPressed,
+};
 use crate::view_native::input::{handle_input_system, CommandTx};
 use crate::view_native::slash_commands::{
     parse_slash_with, SlashCommandRegistry, SlashFacts, SlashOutcome,
@@ -31,15 +36,60 @@ impl Plugin for AttackKeyPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<AttackKeyPressed>()
             .add_message::<CheckKeyPressed>()
+            .add_message::<CommandKeyPressed>()
             .add_systems(
                 Update,
                 (
                     attack_key_system.run_if(on_message::<AttackKeyPressed>),
                     check_key_system.run_if(on_message::<CheckKeyPressed>),
+                    command_key_system.run_if(on_message::<CommandKeyPressed>),
                 )
                     .after(handle_input_system)
                     .before(super::text_input_system),
             );
+    }
+}
+
+fn command_key_system(
+    mut pressed: MessageReader<CommandKeyPressed>,
+    cmd_tx: Res<CommandTx>,
+    target: Res<Target>,
+    state: Res<SceneState>,
+    registry: Res<SlashCommandRegistry>,
+    surface: Res<CommandSurface>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
+) {
+    let snapshot = &state.snapshot;
+    for &CommandKeyPressed(line) in pressed.read() {
+        let outcome = parse_slash_with(
+            line,
+            &registry,
+            &surface,
+            &snapshot.entities,
+            snapshot.self_pos.pos,
+            target.id,
+            snapshot.zone_id,
+            snapshot.self_char_id,
+            &snapshot.party,
+            Default::default(),
+            None,
+            snapshot.self_pet_targid,
+            SlashFacts::default(),
+        );
+        match outcome {
+            SlashOutcome::Command(command) => {
+                if let Err(e) = cmd_tx.0.try_send(command) {
+                    tracing::warn!("{line} key command dropped: {e}");
+                }
+            }
+            SlashOutcome::Feedback(CommandFeedback::CommandError { .. }) => {
+                feedback.write(CommandFeedbackEmitted(CommandFeedback::KeyCommandError));
+            }
+            SlashOutcome::Feedback(text) => {
+                feedback.write(CommandFeedbackEmitted(text));
+            }
+            _ => {}
+        }
     }
 }
 
