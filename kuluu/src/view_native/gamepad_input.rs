@@ -11,7 +11,7 @@ use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
 use kuluu_render::hud::macro_bar::{MacroBarState, MacroRow};
 use kuluu_render::hud_hide::HudHidden;
 use kuluu_render::keybinds::pad::{apply_camera_stick_deadzone, apply_stick_deadzone};
-use kuluu_render::{Action, Bindings, InputMode, PadAction, PadBindings};
+use kuluu_render::{Action, Bindings, InputMode, MenuKind, PadAction, PadBindings};
 
 /// Owns gamepad device selection, stick and button reading, launcher
 /// navigation from the pad, and release of held pad state when play ends.
@@ -507,6 +507,22 @@ pub(super) fn pad_action_effect(action: PadAction, in_world: bool) -> PadEffect 
     }
 }
 
+/// In the macro edit window the reference's Active Window press opens the Line Edit Options
+/// (docs/macro-picker-gamepad-survey-131d-w532-20261209.json), as Numpad + does.
+const LINE_EDIT_EFFECT: PadEffect = PadEffect {
+    presses: &[],
+    key: Some(Action::SelectActiveWindow),
+};
+
+fn line_edit_opens(mode: &InputMode) -> bool {
+    let InputMode::Menu(stack) = mode else {
+        return false;
+    };
+    stack
+        .current()
+        .is_some_and(|level| matches!(level.kind, MenuKind::MacroEdit { .. }))
+}
+
 fn bound_key(bindings: &Bindings, action: Action) -> Option<KeyCode> {
     let bind = bindings.get(action)?;
     if bind.mods != Default::default() {
@@ -614,7 +630,11 @@ pub(super) fn gamepad_action_system(
             }
             continue;
         }
-        let effect = pad_action_effect(pad_action, in_world);
+        let effect = if pad_action == PadAction::ActiveWindow && line_edit_opens(&mode) {
+            LINE_EDIT_EFFECT
+        } else {
+            pad_action_effect(pad_action, in_world)
+        };
         pad_pressed.fired.extend(effect.presses.iter().copied());
         if let Some(action) = effect.key {
             emit_pad_key(&mut pad_key_writer, window, &bindings, action);
@@ -933,6 +953,19 @@ mod tests {
         );
         assert_eq!(function_12(false, true, false), Function12::Nothing);
         assert_eq!(function_12(false, false, true), Function12::Nothing);
+    }
+
+    #[test]
+    fn only_the_macro_edit_window_takes_the_line_edit_press() {
+        let mut stack = kuluu_render::MenuStack::root();
+        assert!(!line_edit_opens(&InputMode::World));
+        assert!(!line_edit_opens(&InputMode::Menu(stack.clone())));
+        stack.push(MenuKind::MacroEdit {
+            book: 0,
+            set: 0,
+            slot: 0,
+        });
+        assert!(line_edit_opens(&InputMode::Menu(stack)));
     }
 
     #[test]

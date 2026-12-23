@@ -103,6 +103,8 @@ mod menu_list;
 // Depends on `crate::minimap`, which is itself gated off wasm (lib.rs).
 #[cfg(not(target_arch = "wasm32"))]
 pub mod event_map_preview;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod event_picture;
 pub mod graphics_debug;
 pub mod item_preparation;
 #[cfg(not(target_arch = "wasm32"))]
@@ -119,6 +121,7 @@ pub mod menu_navigation;
 pub mod mesh_debug;
 pub mod mog_house_menu;
 pub mod mog_layout_list;
+pub mod mog_mannequin;
 pub mod navigation_hud;
 pub mod network_status;
 pub mod objective_utility;

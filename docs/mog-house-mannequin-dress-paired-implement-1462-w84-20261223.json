@@ -1,0 +1,33 @@
+{
+  "actor": "implement-1462-w84",
+  "beads": ["kuluu-next-f6s0.24.3.2"],
+  "identity": "reference pin 4cb22de1, game 30261102_0, baseline 1280x720; private local server, Southern San d'Oria Mog House 1F; Hume male characters Lobbyrone (reference) and Lobbykone (Kuluu)",
+  "fixture": "Three placed mannequins (items 256, 257, 258), a wall clock (item 3706) in wall slot 3, a bed; Storage holds 15 items: two main-hand weapons, a bow, three head pieces, four body pieces, hands, legs, feet, an earring and a crystal. The mannequin of item 257 wears the sword.",
+  "frames": "artifacts/implement-1462-w84/",
+  "reference": {
+    "mannequin_menu": "Equip, Rearrange, Remove, Layout, Remove All (r04-r08). Help lines: 'Change the equipment on your mannequin.', 'Move furniture.', 'Clear away furniture.', 'Place a piece of furniture in your Mog House.', 'Clear away all furnishings from this floor of your Mog House.'. Remove All is dim while Storage holds items (r04; a wall furnishing menu showed the same in w2).",
+    "slot_grid": "The 4x4 equipment grid. Main, Sub, Range, Head, Body, Hands, Legs and Feet are lit; the others are dim. The cursor visits all 16 cells, and Down from the last row reaches Unequip All (g_down4). Down from Unequip All returns to Main (v0-v4). Beside the grid: every Storage item that one of the eight slots takes, in Storage order; the earring and the crystal were absent. An item worn by another mannequin, or with a race the mannequin lacks (Tarutaru Top), is dim. An item this mannequin wears is green, and its icon replaces the cell label (r12, u0).",
+    "slot_list": "Enter on a slot lists that slot's items under the help 'Select an item.'. The cursor starts on the worn item. The card below shows the item (r10, r13, l). Escape returns to the grid on the same cell (h2). Head listed the three head pieces, Body the three body pieces and the dim Tarutaru Top, Sub the two swords and clubs, Range the bow.",
+    "dress": "Enter on a free item wears it and returns to the grid (r12). Enter on the worn item takes it off (r15).",
+    "unequip_all": "The question 'Remove all equipment from the mannequin?' with the cursor on No (u2). Yes empties the mannequin and leaves the grid cursor on Unequip All (u3).",
+    "escape_grid": "Escape from the grid returns to the view with no menu (r20).",
+    "view": "The close view looks at the mannequin's back side at its placed facing. The mannequin turns clockwise seen from above. It is turned about 225 degrees when the view opens and again after a gear change, then makes one turn in 7.5 to 8.2 s (8.16 s from a phase fit over 40 frames at a 15 FPS launch; 7.5 s from timed captures). The compass and the chat log are not drawn (r09, r12, rot0-rot4, x1-x5, y1-y3).",
+    "wall_rearrange": "Rearrange on the wall clock draws two concentric red outlines on the wall round the slot, and blue ones round the other free slots. The view follows the slot. Right from slot 3 reached slot 0 on the east wall; Left from slot 0 reached slot 4; Down from slot 4 reached slot 3; Left from slot 3 and Up from slot 0 did nothing (w3-w5, x1-x5, and the extdata after Enter)."
+  },
+  "inferred": [
+    "The frame sizes 3.5x4.2 and 3.1x3.75 yalms and the view centre 4.25 yalms from the room's centre line are solved from one 1F east-wall frame with a clock.",
+    "The close view's eye pose is solved from one Hume mannequin frame; other races were not observed.",
+    "The kind of c2s 0x03B the reference sends for a take-off was not captured. Kuluu sends Unequip, which LSB treats as the reference's result."
+  ],
+  "unchecked": "Changed after the paired launch and covered by unit tests or code only: the 225 degree opening turn, the red cursor outline, the blue free-slot outlines, and Down from Unequip All. No Kuluu slot came free for a second launch.",
+  "cases": [
+    {"case": "placed mannequin menu rows, help and dim Remove All", "result": "matched", "frames": "q12"},
+    {"case": "wall furnishing menu rows, help, dim Remove All and view", "result": "matched", "frames": "q4, q6"},
+    {"case": "wall Rearrange outlines, view and slot step", "result": "matched", "frames": "q7, q8", "note": "Kuluu's cursor outline was paler and drew no blue free-slot outlines in that launch; both were changed afterwards. The DB held the new slot after Enter (q9)."},
+    {"case": "Equip grid, list, card and slot list", "result": "matched", "frames": "q13, u10"},
+    {"case": "wear and take off a head item", "result": "matched", "frames": "u11, u12", "note": "The two characters' extdata were identical after each step."},
+    {"case": "Unequip All question and result", "result": "matched", "frames": "w12, w13"},
+    {"case": "close view spin", "result": "different in that launch", "frames": "t1-t6", "note": "Kuluu opened 0 degrees turned; the opening turn was changed afterwards."},
+    {"case": "view with no menu and the object cursor", "result": "different", "frames": "q9, v5", "note": "Kuluu has no object cursor: it looks at the room's centre and Enter takes the first furnishing in slot order. It also draws roof beams that hide the floor below, which the reference did not draw (q3, q11)."}
+  ]
+}

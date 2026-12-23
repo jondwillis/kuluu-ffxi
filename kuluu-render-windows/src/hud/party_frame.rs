@@ -43,6 +43,18 @@ const REF_TP_RIGHT_PX: f32 = REF_MP_GAUGE_RIGHT_PX + GaugeKind::Mp.art().width.p
 /// The reference name line overlaps the HP bar top; measured against the
 /// baseline-profile fight frames (kuluu-next-vty).
 const REF_NAME_BAR_TOUCH_PX: f32 = 5.0;
+/// The same overlap in the player's own party window, whose rows stand closer.
+const OWN_NAME_BAR_TOUCH_PX: f32 = 7.0;
+/// Gap between the rows of the player's own party window. The name line's
+/// empty top overlaps the row above, for the reference pitch of 3% of the
+/// window height (pair 2026-12-23, Northern San d'Oria).
+const OWN_ROW_GAP_PX: f32 = -4.0;
+const ALLIANCE_ROW_GAP_PX: f32 = 3.0;
+/// The leader discs of the own party window stand on the frame's left edge.
+const OWN_LEADER_MARK_LEFT_PX: f32 = -6.0;
+/// The HP value an absent member's row reserves room for, so its name
+/// truncates like an in-zone name.
+const ABSENT_VALUE: &str = "0000";
 /// Least room between the name cells and the value cells. The glyph ink is
 /// narrower than its cell, so a four-digit value still stands clear of a
 /// seven-letter name, as on the reference.
@@ -50,7 +62,7 @@ const REF_NAME_VALUE_GAP_PX: f32 = 0.5;
 /// The reference HP value sits about 2 px lower than the name glyphs.
 const REF_VALUE_DROP_PX: f32 = 2.0;
 /// The MP gauge sits this far below the HP gauge line, beyond the row gap.
-const REF_MP_GAUGE_DROP_PX: f32 = 2.0;
+const REF_MP_GAUGE_DROP_PX: f32 = 1.0;
 /// The MP and TP numerals hang this far below the row's content box. Their
 /// glyphs then straddle the gap between the two gauges, as on the reference.
 const REF_MP_DROP_PX: f32 = 1.0;
@@ -336,7 +348,11 @@ pub fn spawn_party_frames(mut commands: Commands) {
                         flex_direction: FlexDirection::Column,
                         // Bars keep the column's right edge, like the reference.
                         align_items: AlignItems::FlexEnd,
-                        row_gap: pt(3.0),
+                        row_gap: pt(if party_no == 0 {
+                            OWN_ROW_GAP_PX
+                        } else {
+                            ALLIANCE_ROW_GAP_PX
+                        }),
                         min_height: if party_no == 0 {
                             Val::Auto
                         } else {
@@ -901,7 +917,11 @@ fn spawn_row_ref(
                 width: Val::Percent(100.0),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexEnd,
-                margin: UiRect::bottom(pt(-REF_NAME_BAR_TOUCH_PX)),
+                margin: UiRect::bottom(pt(if alliance {
+                    -REF_NAME_BAR_TOUCH_PX
+                } else {
+                    -OWN_NAME_BAR_TOUCH_PX
+                })),
                 ..default()
             },
             ZIndex(1),
@@ -927,9 +947,10 @@ fn spawn_row_ref(
                     ..default()
                 },
                 RefRowText::Name,
-                // An absent member keeps the in-zone name budget, as on the
-                // reference, so its row truncates like the others.
-                &reference_name(&name_label, reference_name_budget(&value)),
+                &reference_name(
+                    &name_label,
+                    reference_name_budget(if out_of_zone { ABSENT_VALUE } else { &value }),
+                ),
                 style::text_size::NAME.pt(),
                 name_color,
             );
@@ -958,37 +979,22 @@ fn spawn_row_ref(
         // An out-of-zone member shows its zone, right-aligned, instead of
         // bars and values (kuluu-next-5te, party-layout-20261029 r-02).
         if let Some(zone) = zone_label {
-            style::spawn_outlined(
-                row,
-                Node::default(),
-                RefRowText::Zone,
-                &format!("({zone})"),
-                style::text_size::NAME.pt(),
-                theme::TEXT,
-            );
+            row.spawn(mark_line()).with_children(|line| {
+                spawn_leader_marks(line, m, alliance);
+                style::spawn_outlined(
+                    line,
+                    Node::default(),
+                    RefRowText::Zone,
+                    &format!("({zone})"),
+                    style::text_size::NAME.pt(),
+                    name_color,
+                );
+            });
             return;
         }
         // The HP line: the leader marks in the start slot, the gauge at the end.
-        row.spawn(Node {
-            width: Val::Percent(100.0),
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::Center,
-            justify_content: JustifyContent::SpaceBetween,
-            ..default()
-        })
-        .with_children(|line| {
-            line.spawn(Node {
-                flex_direction: FlexDirection::Row,
-                ..default()
-            })
-            .with_children(|marks| {
-                if m.is_alliance_leader {
-                    marks.spawn((AllianceLeaderMark, dot_node(ALLIANCE_LEADER_DOT)));
-                }
-                if m.is_party_leader {
-                    marks.spawn((PartyLeaderMark, dot_node(LEADER_DOT)));
-                }
-            });
+        row.spawn(mark_line()).with_children(|line| {
+            spawn_leader_marks(line, m, alliance);
             Gauge::new(GaugeKind::Hp, 1.0, m.hp_pct as f32)
                 .margin(UiRect::right(pt(REF_HP_GAUGE_RIGHT_PX)))
                 .spawn(line);
@@ -1044,6 +1050,42 @@ fn spawn_row_ref(
                 style::text_size::VALUE.pt(),
                 tp_numeral_color(m.tp),
             );
+        }
+    });
+}
+
+/// A row line with the leader marks at its start and its content at its end.
+fn mark_line() -> Node {
+    Node {
+        width: Val::Percent(100.0),
+        flex_direction: FlexDirection::Row,
+        align_items: AlignItems::Center,
+        justify_content: JustifyContent::SpaceBetween,
+        ..default()
+    }
+}
+
+/// The leader marks, which a member in another zone keeps.
+fn spawn_leader_marks(
+    line: &mut ChildSpawnerCommands,
+    m: &kuluu_snapshot::PartyMember,
+    alliance: bool,
+) {
+    line.spawn(Node {
+        flex_direction: FlexDirection::Row,
+        margin: UiRect::left(pt(if alliance {
+            0.0
+        } else {
+            OWN_LEADER_MARK_LEFT_PX
+        })),
+        ..default()
+    })
+    .with_children(|marks| {
+        if m.is_alliance_leader {
+            marks.spawn((AllianceLeaderMark, dot_node(ALLIANCE_LEADER_DOT)));
+        }
+        if m.is_party_leader {
+            marks.spawn((PartyLeaderMark, dot_node(LEADER_DOT)));
         }
     });
 }

@@ -2258,6 +2258,8 @@ pub enum MapOp {
     },
     /// Close the Map screen.
     Close,
+    /// Set or animate the open map window's view.
+    View(kuluu_snapshot::MapViewCommand),
     /// Clear an event marker slot on zone `map_id`, or on the open event map.
     RemoveMarker { map_id: Option<u16>, slot: u16 },
 }
@@ -2552,7 +2554,8 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::MapOpen { .. }
         | EventCue::MapMarker { .. }
         | EventCue::MapClose
-        | EventCue::MapMarkerRemove { .. } => unreachable!("map cues resolve before this match"),
+        | EventCue::MapMarkerRemove { .. }
+        | EventCue::MapView { .. } => unreachable!("map cues resolve before this match"),
         EventCue::Emote {
             actor,
             emote_id,
@@ -2842,6 +2845,7 @@ impl CutsceneScope {
                         label,
                     },
                     MapOp::Close => AgentEvent::MapClosed,
+                    MapOp::View(view) => AgentEvent::MapViewSet(view),
                     MapOp::RemoveMarker { map_id, slot } => {
                         AgentEvent::MapMarkerRemoved { map_id, slot }
                     }
@@ -5235,6 +5239,19 @@ fn map_op(cue: &EventCue) -> Option<MapOp> {
             label: map_marker_label(&name),
         },
         EventCue::MapClose => MapOp::Close,
+        EventCue::MapView {
+            x_milli,
+            y_milli,
+            zoom_milli,
+            rate_milli,
+            curve,
+        } => MapOp::View(kuluu_snapshot::MapViewCommand {
+            x_milli,
+            y_milli,
+            zoom_milli,
+            rate_milli,
+            curve,
+        }),
         EventCue::MapMarkerRemove { map_id, slot } => MapOp::RemoveMarker {
             map_id: map_id.map(|id| id as u16),
             slot,

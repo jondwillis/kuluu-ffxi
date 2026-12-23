@@ -276,11 +276,11 @@
   {
    "family": "config",
    "scenario": "Config > Misc. 2: Keyboard Size (Full/Compact 1/Compact 2) and Key Assignment (Movement/Commands/Default) fields",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.8.6",
-   "evidence": "artifacts/implement-1462-w55/config/mv_kuluu.png, mv2_kuluu.png; docs/config-client-local-paired-observations-20261128.json cases compact-preview-key-assignment, compact2-h, keyboard-zoom; Kuluu bae5dd50b --timing, shared xi-trial, Surveysevn, implement-1462-w55 2026-12-22",
+   "evidence": "docs/key-assignment-effect-observations-20261223.json; artifacts/implement-b978-w38/keyassign/",
    "reason_class": "needs-fix",
-   "reason": "Fields, Movement window, Compact 2 H (lock on with a target, unlock, heal without) and Numpad 9 zoom in / 3 zoom out now match. Still differs: after Move Up is rebound to O the list shows [O] but O does not move and W still does (kuluu-next-vxne.8.6).",
+   "reason": "Paired 2026-12-23 (reference pin 4cb22de baseline, game 30261102_0; Kuluu 694360b00, key-drive). Move Up rebound to O: O moves and W stops under Compact 2 and Compact 1 in Kuluu as in the reference; Full ignores Movement rows in both; Commands Items rebound to G opens Items on Ctrl+G and not Ctrl+I in both (Full).",
    "identity": "november"
   },
   {
@@ -462,11 +462,11 @@
   {
    "family": "config",
    "scenario": "Config > Misc. 2 Key Assignment: a rebound movement key moves the character and the old key stops",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.8.6",
-   "evidence": "docs/config-client-local-paired-observations-20261128.json case compact-preview-key-assignment; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "docs/key-assignment-effect-observations-20261223.json; artifacts/implement-b978-w38/keyassign/",
    "identity": "november",
-   "reason": "Reference: after Move Up is rebound to O, O moves and W no longer moves. Kuluu shows [O] in the list, but O does not move and W still moves.",
+   "reason": "Paired 2026-12-23 (reference pin 4cb22de baseline, game 30261102_0; Kuluu 694360b00, key-drive). Move Up rebound to O: O moves and W stops under Compact 2 and Compact 1 in Kuluu as in the reference; Full ignores Movement rows in both; Commands Items rebound to G opens Items on Ctrl+G and not Ctrl+I in both (Full).",
    "reason_class": "needs-fix"
   },
   {

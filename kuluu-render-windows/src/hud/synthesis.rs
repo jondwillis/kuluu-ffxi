@@ -532,6 +532,7 @@ impl Plugin for SynthesisPresentationPlugin {
                 (
                     spawn_surfaces,
                     (update_crystal_list, update_window, update_scrollbar).chain(),
+                    dim_history_options,
                 )
                     .chain()
                     .after(MenuNavigationSet::Presentation)
@@ -558,6 +559,10 @@ struct WindowSurface;
 
 #[derive(Component)]
 struct OptionsBox;
+
+/// The Favorite or Unfavorite row of the Options box.
+#[derive(Component)]
+struct HistoryOption;
 
 /// A text node of the count control.
 #[derive(Component, Clone, Copy)]
@@ -965,6 +970,7 @@ fn spawn_options_box(commands: &mut Commands) {
             ));
             for label in OPTION_ROWS {
                 options.spawn((
+                    HistoryOption,
                     Text::new(label),
                     style::text_font(text_size::VALUE),
                     TextColor(theme::TEXT),
@@ -1269,6 +1275,21 @@ fn update_crystal_list(
     set_text(&mut texts, SynthText::DetailBody, body, theme::TEXT);
     if let Ok(mut image) = detail_icon.single_mut() {
         set_icon(&mut image, focused.and_then(|item_no| art.icon(item_no)));
+    }
+}
+
+/// Favorite and Unfavorite act on a recipe, so they dim while History has none.
+fn dim_history_options(
+    screen: Res<SynthesisScreen>,
+    mut options: Query<&mut TextColor, With<HistoryOption>>,
+) {
+    let color = if screen.history.is_empty() {
+        theme::MUTED
+    } else {
+        theme::TEXT
+    };
+    for mut text in &mut options {
+        text.set_if_neq(TextColor(color));
     }
 }
 
@@ -1868,5 +1889,31 @@ mod tests {
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
         assert_eq!(count::<WindowSurface>(&mut app), 0);
+    }
+
+    #[test]
+    fn history_options_dim_until_a_recipe_is_recorded() {
+        fn colors(app: &mut App) -> Vec<Color> {
+            let world = app.world_mut();
+            world
+                .query_filtered::<&TextColor, With<HistoryOption>>()
+                .iter(world)
+                .map(|color| color.0)
+                .collect()
+        }
+        let mut app = app_on(SynthesisPage::History);
+        app.update();
+        app.update();
+        assert_eq!(colors(&mut app), [theme::MUTED; 2]);
+        app.world_mut()
+            .resource_mut::<SynthesisScreen>()
+            .history
+            .push(Recipe {
+                product: LOG,
+                crystal: WIND,
+                materials: [LOG, 0, 0, 0, 0, 0, 0, 0],
+            });
+        app.update();
+        assert_eq!(colors(&mut app), [theme::TEXT; 2]);
     }
 }

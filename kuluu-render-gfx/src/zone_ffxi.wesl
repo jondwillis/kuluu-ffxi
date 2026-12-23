@@ -39,7 +39,9 @@ import kuluu_render_gfx::stored_fog::{fog_with_range, linear_rgba, stored_fog_pa
 //
 // D3D runs these stages on gamma-encoded texels into a non-sRGB target, with the
 // light, vertex colour and tint as stored. So the chain takes the encoded texel
-// and its result is decoded for Bevy's linear target.
+// and its result is decoded for Bevy's linear target. A canopy texture is uploaded
+// unorm (zone_texture::decoded_canopy_texture_to_image), so its sample already is
+// the encoded texel, filtered as D3D filters it.
 
 // D3DTOP_MODULATE2X's gain. Both retail stage chains are built out of it.
 const D3D_MODULATE_2X: f32 = 2.0;
@@ -309,7 +311,10 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let lit = (scene_irradiance(n, in.world_position, shadow_scale, in.clip_position.xy) + point_light) * in.color.rgb;
     // research/xim ParticleGeneratorParser.kt:431-434: ToD color.rgb is a setter folded
     // over the lit texel; color multiplier (.w) scales the emitted alpha.
+    @if(!FFXI_SKY_CANOPY_CHAIN)
     let texel_g = encode_srgb(texel.rgb);
+    @if(FFXI_SKY_CANOPY_CHAIN)
+    let texel_g = texel.rgb;
     // The canopy table replaces the generator chain when a key carries both.
     @if(FFXI_GENERATOR_STAGE_CHAIN && !FFXI_SKY_CANOPY_CHAIN)
     let stage0 = saturate(D3D_MODULATE_2X * saturate(lit) * texel_g);

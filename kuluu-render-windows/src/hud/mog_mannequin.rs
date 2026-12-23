@@ -1,0 +1,507 @@
+//! The slot grid, item list and item card that dress a placed mannequin
+//! (docs/mog-house-mannequin-dress-paired-implement-1462-w84-20261223.json).
+//!
+//! The reference drew the 4x4 slot grid with Unequip All at the upper left, the
+//! Storage gear beside it and the card of the item under the cursor below
+//! both. The session writes the frame; the dialog input owns the cursor; this
+//! module only draws.
+
+use bevy::prelude::*;
+use bevy::text::LineHeight;
+use kuluu_snapshot::{
+    MannequinFrame, MannequinRow, MannequinRowState, MogHouseMenuLevel, MANNEQUIN_CELLS,
+    MANNEQUIN_UNEQUIP_ALL,
+};
+
+use super::chrome::menu_frame;
+use super::dialog::{mog_house_menu_frame, MogHouseMenuOwned};
+use super::item_dat_root::{ItemDatRoot, ItemIconCache};
+use super::item_screen::CoversCompassClock;
+use super::item_ui::{self, text_font, theme};
+use super::layout::{HudPlace, HudRegion};
+use super::list_view;
+use super::mog_layout_list::page_top;
+use super::style::{self, pt};
+use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_ui::hud_hide::HudHidden;
+use kuluu_render_ui::input_mode::InputMode;
+
+const ROWS: usize = list_view::LIST_ROWS;
+const GRID_COLUMNS: usize = 4;
+const CELL: f32 = 33.0;
+const GRID_WIDTH: f32 = 182.0;
+const LIST_WIDTH: f32 = 182.0;
+const CARD_WIDTH: f32 = GRID_WIDTH + LIST_WIDTH + 2.0;
+const CARD_LINES: usize = 8;
+
+#[derive(Component)]
+pub struct MogMannequinWindow;
+
+/// A slot cell, by its place in [`MANNEQUIN_CELLS`].
+#[derive(Component)]
+pub(super) struct Cell(usize);
+
+#[derive(Component)]
+pub(super) struct CellLabel(usize);
+
+#[derive(Component)]
+pub(super) struct CellIcon(usize);
+
+#[derive(Component)]
+pub(super) struct UnequipAll;
+
+#[derive(Component)]
+pub(super) struct ListBar(usize);
+
+#[derive(Component)]
+pub(super) struct ListIcon(usize);
+
+#[derive(Component)]
+pub(super) struct ListName(usize);
+
+#[derive(Component)]
+pub(super) struct ListCount;
+
+#[derive(Component)]
+pub(super) struct ListRow;
+
+/// Line 0 is the item name; the card text follows.
+#[derive(Component)]
+pub(super) struct CardLine(usize);
+
+#[derive(Component)]
+pub(super) struct CardIcon;
+
+pub(super) fn spawn_mannequin_window(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+    let placeholder = item_ui::transparent_placeholder(&mut images);
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            MogMannequinWindow,
+            CoversCompassClock,
+            HudPlace::at(HudRegion::LeftStack),
+            Node {
+                display: Display::None,
+                flex_direction: FlexDirection::Column,
+                row_gap: pt(3.0),
+                ..default()
+            },
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|root| {
+            root.spawn(Node {
+                flex_direction: FlexDirection::Row,
+                column_gap: pt(2.0),
+                align_items: AlignItems::Stretch,
+                ..default()
+            })
+            .with_children(|top| {
+                spawn_grid(top, &placeholder);
+                spawn_list(top, &placeholder);
+            });
+            spawn_card(root, placeholder);
+        });
+}
+
+fn spawn_grid(parent: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
+    let (mut grid, fill, border) = menu_frame();
+    grid.width = pt(GRID_WIDTH);
+    grid.flex_direction = FlexDirection::Column;
+    grid.align_items = AlignItems::Center;
+    grid.padding = UiRect::axes(pt(4.0), pt(8.0));
+    grid.row_gap = pt(1.0);
+    parent.spawn((grid, fill, border)).with_children(|grid| {
+        for row in 0..MANNEQUIN_CELLS.len() / GRID_COLUMNS {
+            grid.spawn(Node {
+                column_gap: pt(1.0),
+                ..default()
+            })
+            .with_children(|line| {
+                for column in 0..GRID_COLUMNS {
+                    spawn_cell(line, row * GRID_COLUMNS + column, placeholder.clone());
+                }
+            });
+        }
+        grid.spawn((
+            UnequipAll,
+            Node {
+                margin: UiRect::top(pt(4.0)),
+                padding: UiRect::axes(pt(10.0), pt(0.0)),
+                border: UiRect::all(pt(1.0)),
+                ..default()
+            },
+            BackgroundColor(theme::CELL_BG),
+            BorderColor::all(theme::CELL_EDGE),
+        ))
+        .with_child((
+            Text::new("Unequip All"),
+            text_font(13.0),
+            TextColor(theme::TEXT),
+        ));
+    });
+}
+
+fn spawn_cell(line: &mut ChildSpawnerCommands, cell: usize, placeholder: Handle<Image>) {
+    line.spawn((
+        Cell(cell),
+        Node {
+            width: pt(CELL),
+            height: pt(CELL),
+            border: UiRect::all(pt(1.0)),
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            ..default()
+        },
+        BackgroundColor(theme::CELL_BG),
+        BorderColor::all(theme::CELL_EDGE),
+    ))
+    .with_children(|plate| {
+        plate.spawn((
+            CellLabel(cell),
+            Text::new(MANNEQUIN_CELLS[cell].0),
+            text_font(10.0),
+            TextColor(theme::TEXT),
+        ));
+        plate.spawn((
+            CellIcon(cell),
+            Node {
+                position_type: PositionType::Absolute,
+                left: pt(0.0),
+                top: pt(0.0),
+                width: pt(CELL - 2.0),
+                height: pt(CELL - 2.0),
+                ..default()
+            },
+            ImageNode::new(placeholder),
+        ));
+    });
+}
+
+fn spawn_list(parent: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
+    let (mut list, fill, border) = menu_frame();
+    list.width = pt(LIST_WIDTH);
+    list.flex_direction = FlexDirection::Column;
+    list.padding = UiRect {
+        left: pt(2.0),
+        right: pt(2.0),
+        top: pt(3.0),
+        bottom: pt(5.0),
+    };
+    parent.spawn((list, fill, border)).with_children(|list| {
+        for slot in 0..ROWS {
+            list_view::spawn_compact_item_row(
+                list,
+                placeholder.clone(),
+                ListRow,
+                ListBar(slot),
+                ListIcon(slot),
+                ListCount,
+                ListName(slot),
+            );
+        }
+    });
+}
+
+fn spawn_card(parent: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
+    let (mut card, fill, border) = menu_frame();
+    card.width = pt(CARD_WIDTH);
+    card.min_height = pt(56.0);
+    card.padding = UiRect::axes(pt(7.0), pt(3.0));
+    card.flex_direction = FlexDirection::Row;
+    card.column_gap = pt(11.0);
+    parent.spawn((card, fill, border)).with_children(|card| {
+        let (plate, mut node, fill, border) = list_view::slot_plate();
+        node.width = pt(32.0);
+        node.height = pt(32.0);
+        node.margin = UiRect::top(pt(8.0));
+        card.spawn((plate, node, fill, border))
+            .with_children(|plate| {
+                plate.spawn((
+                    CardIcon,
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: pt(-1.0),
+                        top: pt(-2.0),
+                        width: pt(32.0),
+                        height: pt(32.0),
+                        ..default()
+                    },
+                    ImageNode::new(placeholder),
+                ));
+            });
+        card.spawn(Node {
+            flex_direction: FlexDirection::Column,
+            flex_grow: 1.0,
+            flex_basis: pt(0.0),
+            min_width: pt(0.0),
+            ..default()
+        })
+        .with_children(|text| {
+            for line in 0..=CARD_LINES {
+                text.spawn((
+                    CardLine(line),
+                    Text::new(""),
+                    text_font(13.0),
+                    LineHeight::Px(16.0),
+                    TextColor(theme::TEXT),
+                    Node {
+                        display: Display::None,
+                        ..default()
+                    },
+                ));
+            }
+        });
+    });
+}
+
+/// What the window draws for one frame and cursor.
+#[derive(Debug, Clone, PartialEq)]
+struct View {
+    /// The grid cell drawn focused.
+    cell: Option<usize>,
+    unequip_all: bool,
+    worn: [Option<u16>; 8],
+    rows: Vec<MannequinRow>,
+    /// The list row under the cursor, on the list level.
+    row: Option<usize>,
+    /// The item of the card.
+    card: Option<u16>,
+}
+
+fn view(level: MogHouseMenuLevel, frame: MannequinFrame, cursor: usize) -> View {
+    let focused = frame.focus.and_then(|slot| {
+        MANNEQUIN_CELLS
+            .iter()
+            .position(|&(_, cell)| cell == Some(slot))
+    });
+    let (cell, unequip_all, row) = match level {
+        MogHouseMenuLevel::MannequinPick => (focused, false, Some(cursor)),
+        MogHouseMenuLevel::MannequinUnequipAll => (None, true, None),
+        _ => {
+            let all = cursor == MANNEQUIN_UNEQUIP_ALL as usize;
+            ((!all).then_some(cursor), all, None)
+        }
+    };
+    let card = match row {
+        Some(row) => frame.rows.get(row).map(|row| row.item),
+        None => cell
+            .and_then(|cell| MANNEQUIN_CELLS.get(cell)?.1)
+            .and_then(|slot| frame.worn[usize::from(slot)]),
+    };
+    View {
+        cell,
+        unequip_all,
+        worn: frame.worn,
+        rows: frame.rows,
+        row,
+        card,
+    }
+}
+
+fn row_tint(state: MannequinRowState) -> Color {
+    match state {
+        MannequinRowState::Free => theme::TEXT,
+        MannequinRowState::Worn => theme::GOOD,
+        MannequinRowState::Unavailable => theme::FAINT,
+    }
+}
+
+type NameFilter = (Without<CellLabel>, Without<CardLine>);
+
+pub(super) fn update_mannequin_window(
+    state: Res<SceneState>,
+    mode: Res<InputMode>,
+    owned: Res<MogHouseMenuOwned>,
+    hud_hidden: Option<Res<HudHidden>>,
+    root: Res<ItemDatRoot>,
+    mut cache: ResMut<ItemIconCache>,
+    mut images: ResMut<Assets<Image>>,
+    mut top: Local<usize>,
+    mut nodes: ParamSet<(
+        Query<&mut Node, With<MogMannequinWindow>>,
+        Query<(&Cell, &mut BorderColor)>,
+        Query<&mut BorderColor, With<UnequipAll>>,
+        Query<(&ListBar, &mut Visibility)>,
+        Query<(&CardLine, &mut Text, &mut Node)>,
+    )>,
+    mut labels: Query<(&CellLabel, &mut TextColor, &mut Visibility), Without<ListBar>>,
+    mut names: Query<(&ListName, &mut Text, &mut TextColor), NameFilter>,
+    mut icons: Query<
+        (
+            Option<&CellIcon>,
+            Option<&ListIcon>,
+            Has<CardIcon>,
+            &mut ImageNode,
+        ),
+        Or<(With<CellIcon>, With<ListIcon>, With<CardIcon>)>,
+    >,
+) {
+    let snap = &state.snapshot;
+    let hidden = hud_hidden.as_deref().is_some_and(HudHidden::any);
+    let cursor = match &*mode {
+        InputMode::Dialog(cursor) => cursor.cursor as usize,
+        _ => 0,
+    };
+    let shown = snap
+        .dialog
+        .as_ref()
+        .filter(|dialog| mog_house_menu_frame(dialog, Some(&owned), hidden))
+        .and_then(|dialog| {
+            Some(view(
+                dialog.mog_house_menu_level()?,
+                dialog.mannequin_frame()?,
+                cursor,
+            ))
+        });
+    for mut node in &mut nodes.p0() {
+        let display = if shown.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+    }
+    let Some(shown) = shown else {
+        *top = 0;
+        return;
+    };
+    *top = page_top(*top, shown.row.unwrap_or(0), shown.rows.len());
+    let listed = |slot: usize| shown.rows.get(*top + slot);
+    let edge = |focused: bool| {
+        BorderColor::all(if focused {
+            theme::CURSOR
+        } else {
+            theme::CELL_EDGE
+        })
+    };
+    for (Cell(cell), mut border) in &mut nodes.p1() {
+        border.set_if_neq(edge(shown.cell == Some(*cell)));
+    }
+    for mut border in &mut nodes.p2() {
+        border.set_if_neq(edge(shown.unequip_all));
+    }
+    for (ListBar(slot), mut visibility) in &mut nodes.p3() {
+        let want = if shown.row == Some(*top + *slot) && listed(*slot).is_some() {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        visibility.set_if_neq(want);
+    }
+    let worn = |cell: usize| {
+        MANNEQUIN_CELLS[cell]
+            .1
+            .and_then(|slot| shown.worn[usize::from(slot)])
+    };
+    for (CellLabel(cell), mut color, mut visibility) in &mut labels {
+        let tint = if MANNEQUIN_CELLS[*cell].1.is_some() {
+            theme::TEXT
+        } else {
+            theme::FAINT
+        };
+        color.set_if_neq(TextColor(tint));
+        // A worn item's icon takes the label's place.
+        visibility.set_if_neq(if worn(*cell).is_some() {
+            Visibility::Hidden
+        } else {
+            Visibility::Inherited
+        });
+    }
+    let name = |cache: &mut ItemIconCache, item: u16| {
+        cache
+            .table(&root)
+            .and_then(|table| table.lookup(item))
+            .map(|metadata| metadata.name)
+            .filter(|name| !name.is_empty())
+            .or_else(|| ffxi_vocab::item_names::lookup(item).map(str::to_string))
+            .unwrap_or_else(|| format!("Item #{item}"))
+    };
+    for (ListName(slot), mut text, mut color) in &mut names {
+        let row = listed(*slot);
+        let label = row.map(|row| name(&mut cache, row.item));
+        text.set_if_neq(Text(label.unwrap_or_default()));
+        color.set_if_neq(TextColor(
+            row.map_or(theme::TEXT, |row| row_tint(row.state)),
+        ));
+    }
+    for (cell, row, card, mut image) in &mut icons {
+        let item = match (cell, row) {
+            (Some(CellIcon(cell)), _) => worn(*cell),
+            (_, Some(ListIcon(slot))) => listed(*slot).map(|row| row.item),
+            _ if card => shown.card,
+            _ => None,
+        };
+        let handle = item.and_then(|item| cache.ensure(item, &root, &mut images));
+        item_ui::set_icon(&mut image, handle);
+    }
+    let (title, lines) = match shown.card {
+        Some(item) => {
+            let (title, lines, _) =
+                item_ui::focus_detail_with_footer(Some(item), None, snap, &root, &mut cache);
+            (title, lines)
+        }
+        None => (String::new(), Vec::new()),
+    };
+    for (CardLine(line), mut text, mut node) in &mut nodes.p4() {
+        let value = if *line == 0 {
+            Some(title.as_str()).filter(|title| !title.is_empty())
+        } else {
+            lines.get(line - 1).map(String::as_str)
+        };
+        text.set_if_neq(Text(value.unwrap_or_default().to_string()));
+        let display = if value.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Bevy refuses a system whose queries could reach one component twice.
+    #[test]
+    fn the_update_system_has_disjoint_queries() {
+        let mut world = World::new();
+        let mut system = IntoSystem::into_system(update_mannequin_window);
+        system.initialize(&mut world);
+    }
+
+    fn frame(focus: Option<u8>) -> MannequinFrame {
+        let mut worn = [None; 8];
+        worn[0] = Some(17024);
+        MannequinFrame {
+            container: 1,
+            slot: 11,
+            item: 256,
+            focus,
+            worn,
+            rows: vec![MannequinRow {
+                item: 16806,
+                state: MannequinRowState::Unavailable,
+            }],
+        }
+    }
+
+    #[test]
+    fn the_card_follows_the_grid_cursor_and_then_the_list_cursor() {
+        let grid = view(MogHouseMenuLevel::MannequinEquip, frame(None), 0);
+        assert_eq!(
+            (grid.cell, grid.card, grid.row),
+            (Some(0), Some(17024), None)
+        );
+        let empty = view(MogHouseMenuLevel::MannequinEquip, frame(None), 4);
+        assert_eq!(empty.card, None);
+        let all = view(MogHouseMenuLevel::MannequinEquip, frame(None), 16);
+        assert!(all.unequip_all && all.cell.is_none());
+        let list = view(MogHouseMenuLevel::MannequinPick, frame(Some(6)), 0);
+        assert_eq!((list.cell, list.card), (Some(14), Some(16806)));
+    }
+}

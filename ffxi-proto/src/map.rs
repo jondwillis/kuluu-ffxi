@@ -175,6 +175,9 @@ pub mod c2s {
     // Mog House Layout Remove: the item, slot and container of a placed
     // furnishing (docs/mog-layout-reference-observations-20261216.json).
     pub const MYROOM_REMOVE: u16 = 0x0FB;
+    /// Dresses a placed mannequin.
+    /// vendor/server/src/map/packets/c2s/0x03b_subcontainer.h.
+    pub const SUBCONTAINER: u16 = 0x03B;
 
     // Mog House Gardening, with the flowerpot's item, slot and container
     // (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).

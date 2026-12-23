@@ -1,6 +1,7 @@
 use super::*;
 
 use ffxi_dat::main_dll::ZoneMapRecord;
+use kuluu_render::hud::event_picture::EventPicture;
 use kuluu_render::hud::map_screen::{EventMapSelection, MapMarker, MapMarkers, MapScreenState};
 use kuluu_render::minimap::retail::{event_marker_world, MapCalibration, MinimapDatRoot};
 
@@ -12,6 +13,7 @@ pub fn event_map_sync_system(
     mut mode: ResMut<InputMode>,
     mut map_state: ResMut<MapScreenState>,
     mut markers: ResMut<MapMarkers>,
+    mut picture: ResMut<EventPicture>,
     root: Option<Res<MinimapDatRoot>>,
     mut calibration: Option<ResMut<MapCalibration>>,
 ) {
@@ -22,6 +24,7 @@ pub fn event_map_sync_system(
         &mut mode,
         &mut map_state,
         &mut markers,
+        &mut picture,
         |zone, submap| {
             calibration
                 .as_mut()?
@@ -37,6 +40,7 @@ fn apply_event_maps(
     mode: &mut InputMode,
     map_state: &mut MapScreenState,
     markers: &mut MapMarkers,
+    picture: &mut EventPicture,
     mut record: impl FnMut(u16, i16) -> Option<(u8, ZoneMapRecord)>,
 ) {
     let total = events.pushed_total;
@@ -51,8 +55,19 @@ fn apply_event_maps(
                     ViewerEvent::MapOpenOnSubmap { submap, .. } => *submap,
                     _ => 0,
                 };
-                open_event_map(*map_id, requested, live_zone, mode, map_state, &mut record);
+                match record(*map_id, requested) {
+                    Some((_, row)) if row.is_event_picture() => {
+                        close_event_map(mode, map_state);
+                        picture.open(row);
+                    }
+                    _ => {
+                        picture.close();
+                        open_event_map(*map_id, requested, live_zone, mode, map_state, &mut record);
+                    }
+                }
             }
+            ViewerEvent::MapViewSet(command) => picture.command(*command),
+            ViewerEvent::CutsceneEnded => picture.close(),
             ViewerEvent::MapMarkerPlaced {
                 map_id,
                 x_milli,
@@ -82,7 +97,10 @@ fn apply_event_maps(
                     }
                 }
             }
-            kuluu_snapshot::ViewerEvent::MapClosed => close_event_map(mode, map_state),
+            kuluu_snapshot::ViewerEvent::MapClosed => {
+                picture.close();
+                close_event_map(mode, map_state);
+            }
             ViewerEvent::MapMarkerRemoved { map_id, slot } => {
                 let open_zone = map_state
                     .event_view
@@ -205,6 +223,7 @@ mod tests {
         world.insert_resource(InputMode::World);
         world.insert_resource(MapScreenState::default());
         world.insert_resource(MapMarkers::default());
+        world.insert_resource(EventPicture::default());
         world.clear_trackers();
         world
     }
@@ -217,10 +236,12 @@ mod tests {
             ResMut<InputMode>,
             ResMut<MapScreenState>,
             ResMut<MapMarkers>,
+            ResMut<EventPicture>,
         )>::new(world);
-        let (scene, events, cursor, mode, map_state, markers) =
+        let (scene, events, cursor, mode, map_state, markers, picture) =
             state.get_mut(world).expect("event-map params");
-        let (mut cursor, mut mode, mut map_state, mut markers) = (cursor, mode, map_state, markers);
+        let (mut cursor, mut mode, mut map_state, mut markers, mut picture) =
+            (cursor, mode, map_state, markers, picture);
         apply_event_maps(
             scene.snapshot.zone_id,
             &events,
@@ -228,13 +249,14 @@ mod tests {
             &mut mode,
             &mut map_state,
             &mut markers,
+            &mut picture,
             |zone, _| {
                 Some((
                     0,
                     ZoneMapRecord {
                         zone_id: zone,
                         sub_zone_id: 0,
-                        file_id: 5481,
+                        file_id: if zone as i16 >= 0 { 5481 } else { 0xD417 + 141 },
                         key_item: Some(386),
                         size: 640,
                         x_offset: -272,
@@ -605,5 +627,23 @@ mod tests {
         assert_eq!(markers.landmarks[&230][0].label, "Ailevia");
         assert_eq!(markers.landmarks[&230][0].world.unwrap().x, -9.375);
         assert_eq!(markers.landmarks[&230][0].world.unwrap().z, 0.625);
+    }
+    /// A negative id from the third file table is a picture: no Map window.
+    #[test]
+    fn an_event_picture_opens_without_the_map_window() {
+        let mut world = world_with_zone(Some(102));
+        push(
+            &mut world,
+            ViewerEvent::MapOpen {
+                map_id: (-241i16) as u16,
+                tutorial: false,
+            },
+        );
+        run(&mut world);
+        assert!(world.resource::<EventPicture>().is_open());
+        assert!(mode_is_world(&world));
+        push(&mut world, ViewerEvent::MapClosed);
+        run(&mut world);
+        assert!(!world.resource::<EventPicture>().is_open());
     }
 }

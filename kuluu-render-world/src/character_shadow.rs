@@ -856,7 +856,7 @@ fn update_character_shadows(
                     }
                     taken_now
                 });
-        // An actor whose body draws nothing casts nothing.
+        // An actor whose body draws nothing casts nothing, mesh bounds or not.
         let Some(&(mut min, mut max)) = bounds.get(&entity) else {
             continue;
         };
@@ -865,7 +865,10 @@ fn update_character_shadows(
             max = max.max(mount_max);
         }
         let body = root.and_then(|root| render_actors.get(root.0).ok());
-        if !shown.get() || caster.is_some_and(|caster| caster.casts_nothing) {
+        if !shown.get()
+            || caster.is_some_and(|caster| caster.casts_nothing)
+            || body.is_some_and(FfxiRenderActor::body_without_motion)
+        {
             continue;
         }
         let feet = transform.translation();
@@ -1080,6 +1083,77 @@ mod tests {
         world.resource_mut::<Target>().1 = 0.25;
         assert!(write(&mut world));
         assert_ne!(changed(&world), first, "a changed shadow is written");
+    }
+
+    #[test]
+    fn a_body_that_draws_nothing_casts_no_shadow() {
+        use bevy::ecs::system::RunSystemOnce;
+        use kuluu_render_actors::ffxi_actor_render::{
+            motionless_render_actor_for_test, render_actor_for_test,
+        };
+        for (motionless, expected) in [(false, Visibility::Inherited), (true, Visibility::Hidden)] {
+            let mut world = World::new();
+            world.init_resource::<Time>();
+            world.init_resource::<Assets<Mesh>>();
+            world.init_resource::<Assets<CharacterShadowMaterial>>();
+            world.init_resource::<MzbCollisionGeometry>();
+            let mut meshes = world.resource_mut::<Assets<Mesh>>();
+            let [blob_mesh, quad_mesh, silhouette_mesh] =
+                std::array::from_fn(|_| meshes.add(shadow_mesh()));
+            world.spawn((
+                crate::camera::OperatorCamera,
+                ZoneViewCamera,
+                GlobalTransform::default(),
+            ));
+            let [blob, quad, silhouette] =
+                std::array::from_fn(|_| world.spawn(Visibility::Hidden).id());
+            let camera = world.spawn((Camera::default(), Transform::default())).id();
+            world.insert_resource(CharacterShadowAssets {
+                ready: Some(ShadowEntities {
+                    blob_mesh,
+                    blob,
+                    quad_mesh,
+                    quad,
+                    silhouette_mesh,
+                    silhouette,
+                    silhouette_material: Handle::default(),
+                    camera,
+                }),
+                tried: true,
+            });
+            let skeleton = ffxi_dat::skel::Skeleton {
+                id: ffxi_dat::datid::DatId::from_str("test"),
+                joints: Vec::new(),
+                references: Vec::new(),
+                bounding_boxes: Vec::new(),
+                look_at_limits: Vec::new(),
+            };
+            let body = if motionless {
+                motionless_render_actor_for_test(skeleton, Vec::new())
+            } else {
+                render_actor_for_test(skeleton, Vec::new())
+            };
+            let body = world.spawn(body).id();
+            // Deep enough to take the flat quad, which needs no collision triangles.
+            let at = Transform::from_xyz(0.0, -2.0, -FLAT_QUAD_DEPTH * 2.0);
+            let actor = world
+                .spawn((
+                    FfxiRenderRoot(body),
+                    ShadowCaster::default(),
+                    GlobalTransform::from(at),
+                    InheritedVisibility::VISIBLE,
+                ))
+                .id();
+            world.spawn((
+                FfxiActorMeshChild,
+                Aabb::from_min_max(Vec3::splat(-1.0), Vec3::splat(1.0)),
+                GlobalTransform::from(at),
+                InheritedVisibility::VISIBLE,
+                ChildOf(actor),
+            ));
+            world.run_system_once(update_character_shadows).unwrap();
+            assert_eq!(world.get::<Visibility>(quad), Some(&expected));
+        }
     }
 
     #[test]

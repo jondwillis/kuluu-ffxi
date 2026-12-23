@@ -1,0 +1,28 @@
+{
+  "title": "Event pictures: the map window shows a picture with no chrome, and the event pans and zooms it",
+  "actor": "implement-b978-w36",
+  "date": "2026-12-23",
+  "bead": "kuluu-next-dwfc.3.16",
+  "identity": {
+    "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, launcher baseline, 1280x720, character Surveythrr",
+    "server": "ephemeral local server slot 0, zone 102, !pos -559 0 680 102 then !cs 225"
+  },
+  "static": {
+    "note": "Read from the pinned reference generated C as evidence only; no code is copied. The jump table entry of opcode 0xB4 is 0x100BC82F; its case 0x14 is at 0x100B0FB3, the view setter at 0x101FC680 and the per-frame update at 0x101EF4B0.",
+    "case_0x14": "Width 12. Work values at +2, +4, +6 and +8 are thousandths: centre x, centre y, zoom and rate. The value at +10 selects the curve. Rate 0 applies the view at once. Otherwise the progress rises each call by rate*0.005*frame_delta (curve 1), by (1-progress+0.02) times that (curve 2) or by (progress+0.02) times that (curve 3), and stops at 1. The view is the start view plus (target - start) * progress. The frame delta is at least 1 and counts 60 Hz ticks.",
+    "picture_records": "In the zone-map table, ids -6 and below (0xFFFA and below as u16) use the third image file table (0xD417). The ids -1 to -5 use the first table and are maps."
+  },
+  "observed": {
+    "event_225": "Zone 102 event 225 opens id -241, then sends view (80, -80, zoom 1.5, rate 0) and, about 60 ticks later, (0, 0, zoom 1.0, rate 0.12, curve 1).",
+    "frames": "artifacts/implement-b978-w36/w3/r225t/f05.png..f29.png: the picture pans and zooms steadily. Fitted zoom and centred displacement at 1280 wide, against Kuluu's whole-picture frame: 7.8 s 1.42 (-236, 240); 11.9 s 1.33 (-188, 180); 15.9 s 1.28 (-140, 140); 19.9 s 1.21 (-100, 100); 23.9 s 1.13 (-60, 60); 29.0 s 1.05 (-16, 16). This fits a linear move over 27.8 s from centre (80, -80), zoom 1.5, on a 512-unit window.",
+    "chrome": "The reference draws the picture, the log windows and the party and network boxes only: no Markers list, help bar, grid label or self marker.",
+    "fade_in": "artifacts/implement-b978-w36/w3/onset-r: after the page that opens the picture, the reference screen is black until about 3.3 s and the picture ramps to full brightness by about 4.9 s. The view command's pan had started at about 2.4 s.",
+    "brightness": "The full picture's mean luma is 71 in the reference and 70 in Kuluu at a grey tint of 131."
+  },
+  "events_with_pictures": "A walk of every zone event DAT finds 0x89 with negative ids -100 to -124 and -241 in zones 210, 256, 257, 261, 263, 267, 277, 282 and 284 and event 225 of zone 102. 0x8D uses -1 to -5, which are maps.",
+  "kuluu": {
+    "build": "branch implement-b978-w36, run-client.py baseline, local server slot 0",
+    "frames": "artifacts/implement-b978-w36/w3/dwfc316/pair.jpg (framing and pan, build before the fade delay), w3/dwfc316/final.jpg (fade and brightness)",
+    "result": "No map chrome; the picture pans and zooms at the reference rate; the zoom differs by at most 0.05 at equal elapsed time. Kuluu brings the picture up about 1.2 s later than the reference."
+  }
+}

@@ -20,7 +20,7 @@ use kuluu_render_gfx::ffxi_zone_material::{zone_fog_flag, FfxiZoneMaterial, SkyC
 use kuluu_render_gfx::weather_transition::{WeatherTransition, WeatherTransitionSet};
 // The reference adds the UV velocity once per 1/60 s of frame time (docs/cloud-uv-scroll-time-base-research-20261203.md).
 use crate::scheduler_runtime::ROUTINE_FPS;
-use kuluu_render_gfx::zone_texture::{decoded_canopy_texture_to_image, TextureQuality};
+use kuluu_render_gfx::zone_texture::decoded_canopy_texture_to_image;
 
 // research/xim EnvironmentManager.kt updateWeatherEffects reads weat/<type>/.
 // The persistent camera-follow sky sheets are drawn here (see `is_sky_sheet`); the sun
@@ -337,7 +337,6 @@ fn link_mesh(set: &WeatSet, link: [u8; 4]) -> Option<(Mesh, f32, Option<String>)
 // resolve by name across the whole `weat` container (WeatSet).
 fn build_cloud_layers(
     set: WeatSet,
-    quality: TextureQuality,
     meshes: &mut Assets<Mesh>,
     images: &mut Assets<Image>,
     materials: &mut Assets<FfxiZoneMaterial>,
@@ -351,7 +350,7 @@ fn build_cloud_layers(
             .or_insert_with(|| {
                 decode_texture(chunk.chunk.data)
                     .ok()
-                    .map(|tex| images.add(decoded_canopy_texture_to_image(&tex, quality)))
+                    .map(|tex| images.add(decoded_canopy_texture_to_image(&tex)))
             })
             .clone()
     };
@@ -423,7 +422,7 @@ fn build_cloud_layers(
             .iter()
             .filter(|c| c.chunk.kind == ChunkKind::Generator as u8)
         {
-            build_star_generator(c, star_dir, quality, meshes, images, materials, &mut out);
+            build_star_generator(c, star_dir, meshes, images, materials, &mut out);
         }
     }
     out
@@ -438,7 +437,6 @@ fn build_cloud_layers(
 fn build_star_generator(
     c: &ChunkNode,
     star_dir: &ChunkNode,
-    quality: TextureQuality,
     meshes: &mut Assets<Mesh>,
     images: &mut Assets<Image>,
     materials: &mut Assets<FfxiZoneMaterial>,
@@ -486,7 +484,7 @@ fn build_star_generator(
                         == Some(model.texture_name.as_str())
             })
             .and_then(|t| decode_texture(t.chunk.data).ok())
-            .map(|t| images.add(decoded_canopy_texture_to_image(&t, quality)));
+            .map(|t| images.add(decoded_canopy_texture_to_image(&t)));
         let material = materials.add(
             cloud_material(texture, def.fog_enabled, ParticleBlend::Additive, false)
                 .with_sort_depth_bias(kuluu_render_gfx::skybox::SKY_SORT_DEPTH_STARS),
@@ -625,7 +623,6 @@ fn rebuild_zone_clouds(
     scene_state: Res<kuluu_render_core::snapshot::SceneState>,
     transition: Res<WeatherTransition>,
     mut state: ResMut<ZoneCloudState>,
-    settings: kuluu_render_gfx::graphics::enhanced::GraphicsLevers,
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut images: ResMut<Assets<Image>>,
@@ -671,7 +668,6 @@ fn rebuild_zone_clouds(
             }
             Some(bytes) => {
                 let tree = walk_tree(&bytes);
-                let quality = settings.texture_quality();
                 for weather in missing {
                     let weat_set = find_weat_set(&tree, weather);
                     let set = weat_set.map(|found| found.dir.chunk.name);
@@ -689,13 +685,8 @@ fn rebuild_zone_clouds(
                     }
                     // An empty result is content-correct for the shipped DATs whose tags
                     // author no canopy.
-                    let layers = build_cloud_layers(
-                        weat_set,
-                        quality,
-                        &mut meshes,
-                        &mut images,
-                        &mut materials,
-                    );
+                    let layers =
+                        build_cloud_layers(weat_set, &mut meshes, &mut images, &mut materials);
                     let entities =
                         spawn_cloud_layers(&mut commands, set, layers, time.elapsed_secs());
                     info!(
@@ -938,7 +929,6 @@ mod tests {
         let set = find_weat_set(&tree, *b"fine")?;
         let layers = build_cloud_layers(
             set,
-            TextureQuality::default(),
             &mut Assets::default(),
             &mut Assets::default(),
             &mut Assets::default(),
@@ -1133,13 +1123,7 @@ mod tests {
         let mut meshes = Assets::<Mesh>::default();
         let mut images = Assets::<Image>::default();
         let mut materials = Assets::<FfxiZoneMaterial>::default();
-        let layers = build_cloud_layers(
-            set,
-            TextureQuality::default(),
-            &mut meshes,
-            &mut images,
-            &mut materials,
-        );
+        let layers = build_cloud_layers(set, &mut meshes, &mut images, &mut materials);
         let alphas: Vec<(String, u32)> = layers
             .iter()
             .map(|l| (id_str(l.name), (l.tfactor_alpha * 255.0).round() as u32))
@@ -1379,7 +1363,7 @@ mod tests {
                 .expect("canopy set ships");
             let chunk = set.first_texture(texture).expect("canopy texture ships");
             let decoded = decode_texture(chunk.chunk.data).expect("decodes");
-            let image = decoded_canopy_texture_to_image(&decoded, TextureQuality::default());
+            let image = decoded_canopy_texture_to_image(&decoded);
             (decoded, image.data.expect("CPU texels"))
         };
 

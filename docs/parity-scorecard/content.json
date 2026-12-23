@@ -1603,9 +1603,9 @@
    "scenario": "Besieged Region Info with synthetic 0x05E: Orders line and Battle Status force rows",
    "status": "different",
    "bead": "kuluu-next-zdd.23.15",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-20261203.json member A1 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
+   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/besieged-shim-kuluu.png; earlier: docs/lock-bundle-4y3c-paired-observations-20261203.json member A1 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
    "reason_class": "needs-fix",
-   "reason": "Reference /bmap in Al Zahbi shows 'Orders: Intercept Enemy' and three force rows (Mamool Ja Savages Advancing, Troll Mercenaries Attacking, Undead Swarm Retreating) plus map labels. Kuluu shows only the 'Orders:' and 'Battle Status:' headings; it does not decode the 0x05E Besieged block.",
+   "reason": "Re-check 2026-12-23 (main 700509b01): still empty Orders and Battle Status headings under the 0x05E shim. Earlier: Reference /bmap in Al Zahbi shows 'Orders: Intercept Enemy' and three force rows (Mamool Ja Savages Advancing, Troll Mercenaries Attacking, Undead Swarm Retreating) plus map labels. Kuluu shows only the 'Orders:' and 'Battle Status:' headings; it does not decode the 0x05E Besieged block.",
    "identity": "november"
   },
   {
@@ -1613,9 +1613,9 @@
    "scenario": "Besieged Region Info with synthetic 0x05E: force level field (Lv 5, 7, 12)",
    "status": "missing",
    "bead": "kuluu-next-zdd.23.15",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-20261203.json member A1 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
+   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/besieged-shim-kuluu.png; earlier: docs/lock-bundle-4y3c-paired-observations-20261203.json member A1 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
    "reason_class": "needs-fix",
-   "reason": "Reference prints Lv 5, Lv 7 and Lv 12 on the force rows; level 12 needs no special case. Kuluu prints no levels.",
+   "reason": "Re-check 2026-12-23 (main 700509b01): still empty Orders and Battle Status headings under the 0x05E shim. Earlier: Reference prints Lv 5, Lv 7 and Lv 12 on the force rows; level 12 needs no special case. Kuluu prints no levels.",
    "identity": "november"
   },
   {
@@ -1633,9 +1633,9 @@
    "scenario": "Campaign Region Info with synthetic 0x071 mode 2: Controlled Areas, Allied Notes and front markers",
    "status": "missing",
    "bead": "kuluu-next-f6s0.27.61.2",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-20261203.json member A2 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
+   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/campaign-0x071-kuluu.png; earlier: docs/lock-bundle-4y3c-paired-observations-20261203.json member A2 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
    "reason_class": "needs-fix",
-   "reason": "Reference shows Controlled Areas 7/6/5/8, Allied Notes 12345 and front markers (Norvallen, Derfland, Aragoneu, Jeuno, Quadav, Yagudo). Kuluu stays on 'Now obtaining information from server.'; it has no 0x071 mode 2 decoder.",
+   "reason": "Re-check 2026-12-23 (main 700509b01): still 'Now obtaining information from server.' after every 0x071 mode 2 fixture. Earlier: Reference shows Controlled Areas 7/6/5/8, Allied Notes 12345 and front markers (Norvallen, Derfland, Aragoneu, Jeuno, Quadav, Yagudo). Kuluu stays on 'Now obtaining information from server.'; it has no 0x071 mode 2 decoder.",
    "identity": "november"
   },
   {
@@ -1679,20 +1679,20 @@
    "scenario": "Campaign Region Info: 0x071 mode 2 partial packet (offset 13) is silent and the offset-26 header packet redraws boxes and markers",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.61.2",
-   "evidence": "docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member R2",
+   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/campaign-0x071-kuluu.png; earlier: docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member R2",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference: z00 alone draws nothing; offset-26 header draws Controlled Areas, Allied Notes 54321 and recoloured markers; later z13 recolours more. Kuluu receives the packets and draws nothing because it has no 0x071 mode 2 decoder."
+   "reason": "Re-check 2026-12-23 (main 700509b01): still 'Now obtaining information from server.' after every 0x071 mode 2 fixture. Earlier: Reference: z00 alone draws nothing; offset-26 header draws Controlled Areas, Allied Notes 54321 and recoloured markers; later z13 recolours more. Kuluu receives the packets and draws nothing because it has no 0x071 mode 2 decoder."
   },
   {
    "family": "content",
    "scenario": "Besieged Region Info returns to the LSB zero state (Defend Al Zahbi, forces Lv 1 Defending) after the 0x05E shim is disabled and the zone changes",
    "status": "different",
    "bead": "kuluu-next-zdd.23.15",
-   "evidence": "docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member R1",
+   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/besieged-shim-kuluu.png; earlier: docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member R1",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference shows the zero state after shim disable plus !zone 256; Kuluu Besieged page shows only the Orders and Battle Status headings in both states (no 0x05E decoder)."
+   "reason": "Re-check 2026-12-23 (main 700509b01): still empty Orders and Battle Status headings under the 0x05E shim. Earlier: Reference shows the zero state after shim disable plus !zone 256; Kuluu Besieged page shows only the Orders and Battle Status headings in both states (no 0x05E decoder)."
   },
   {
    "family": "content",
@@ -2801,12 +2801,11 @@
   {
    "family": "content",
    "scenario": "Einherjar event 3 position request coordinates after Yes (c2s 0x05C) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-nomr",
-   "evidence": "docs/einherjar-survey-131d-w123-20261206.json (survey-131d-w123; local lock slot 1 MacBookPro.lan, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w117/kuluu-bin) observations.position_request",
+   "evidence": "docs/einherjar-event3-position-retrial-implement-b978-w36-20261223.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu sends the table position exactly, (446.0, -217.354, -10.0) for chamber 1. The reference sends (448.434, -217.354, -7.187) and (448.266, -217.354, -7.093); Odin's Chamber (-230.2, 33.646, 8.424) against Kuluu (-234.0, 33.646, 6.0). Shift of 2.3 to 3.8 on one axis and 2.4 to 2.9 in height. Decided needs-fix (survey-131d): the reference sends a shifted position, so Kuluu must derive the same; kuluu-next-nomr finds the offset source."
+   "reason": "Both clients send the chamber base plus a random offset of up to 2 yalms on x and z (event opcode 0x13), height equal; 6+3 samples for chamber 1 and 3+2 for Odin all fit."
   },
   {
    "family": "content",

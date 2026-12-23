@@ -3400,7 +3400,16 @@ fn particle_orientation(def: &ParticleGeneratorDef) -> Option<Quat> {
         return None;
     }
     let r = def.init_rotation;
-    Some(Quat::from_euler(EulerRot::XYZ, r[0], r[1], r[2]))
+    Some(element_euler(def, r[0], r[1], r[2]))
+}
+
+// The element's angles in the order its billboard word selects.
+fn element_euler(def: &ParticleGeneratorDef, x: f32, y: f32, z: f32) -> Quat {
+    if def.euler_zyx {
+        Quat::from_euler(EulerRot::ZYX, z, y, x)
+    } else {
+        Quat::from_euler(EulerRot::XYZ, x, y, z)
+    }
 }
 
 // A rotation track's keys are half turns, and the angle the element spawned with replaces key 0
@@ -3420,7 +3429,7 @@ fn rotation_track_angle(track: &KeyFrameTrack, progress: f32, seed: f32) -> f32 
 
 // The live orientation of a fixed-orientation particle: its 0x09 seed plus whatever the spin
 // has added, in the same Euler order `particle_orientation` seeds with.
-fn particle_rotation(p: &Particle, moon_phase_sprite: bool) -> Quat {
+fn particle_rotation(p: &Particle, def: &ParticleGeneratorDef) -> Quat {
     let y = if p.negate_rotation_y {
         -p.rotation.y
     } else {
@@ -3428,12 +3437,12 @@ fn particle_rotation(p: &Particle, moon_phase_sprite: bool) -> Quat {
     };
     // The phase-sheet updater sets screen roll as well as selecting the frame.
     // Clockwise in the viewport is positive Z in the DAT frame, whose Y points down.
-    let z = if moon_phase_sprite {
+    let z = if def.moon_phase_sprite {
         std::f32::consts::FRAC_PI_2
     } else {
         p.rotation.z
     };
-    Quat::from_euler(EulerRot::XYZ, p.rotation.x, y, z)
+    element_euler(def, p.rotation.x, y, z)
 }
 
 // Distinct per generator so two emitters sharing a def do not spawn identical particle clouds;
@@ -5910,7 +5919,7 @@ fn draw_distance_alpha(
     world_pos: Vec3,
     cam_pos: Vec3,
 ) -> f32 {
-    let distance = cam_pos.distance(world_pos) + draw_distance_radius(g, draw);
+    let distance = draw_distance(g, draw, world_pos, cam_pos);
     let fade = match (g.def.draw_distance_near, g.def.draw_distance_far) {
         (Some(near), Some(far)) => {
             crate::particle_sim::rumble_source::distance_falloff(distance, near, far)
@@ -5923,7 +5932,12 @@ fn draw_distance_alpha(
         .map_or(1.0, |band| band.alpha(distance))
 }
 
-/// The bounding-radius term `draw_distance_alpha` adds to the camera distance.
+/// The distance that the sec3 0x2E, 0x48 and 0x6E updaters read.
+fn draw_distance(g: &LiveGenerator, draw: &ParticleDraw, world_pos: Vec3, cam_pos: Vec3) -> f32 {
+    cam_pos.distance(world_pos) + draw_distance_radius(g, draw)
+}
+
+/// The bounding-radius term `draw_distance` adds to the camera distance.
 fn draw_distance_radius(g: &LiveGenerator, draw: &ParticleDraw) -> f32 {
     let axial = is_axial_camera_billboard(g);
     let scale = draw.scale.extend(depth_scale(g, axial, draw));
@@ -5952,8 +5966,13 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
                 let m = draw_distance_alpha(g, &draw, world, cam.pos);
                 ParticleKey {
                     world: draw.world.to_array().map(spatial),
-                    weights: weighted::weights(g, particle_progress(p), clock.day_fraction)
-                        .map(|values| values.map(spatial)),
+                    weights: weighted::weights(
+                        g,
+                        particle_progress(p),
+                        clock.day_fraction,
+                        draw_distance(g, &draw, world, cam.pos),
+                    )
+                    .map(|values| values.map(spatial)),
                     flipbook_frame: draw.flipbook_frame,
                     scale: [spatial(draw.scale.x), spatial(draw.scale.y)],
                     scale_z: Some(spatial(depth_scale(g, axial, &draw))),
@@ -6166,10 +6185,9 @@ fn element_orient(
         ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
     );
     let rot = if axial {
-        axial_camera_rotation(draw.world, eye, g.vel_basis)
-            * particle_rotation(p, g.def.moon_phase_sprite)
+        axial_camera_rotation(draw.world, eye, g.vel_basis) * particle_rotation(p, &g.def)
     } else if g.orientation.is_some() {
-        particle_rotation(p, g.def.moon_phase_sprite)
+        particle_rotation(p, &g.def)
     } else if movement_bb {
         let mut velocity = particle_frame(g, p).rotation * p.vel;
         if g.def.point_list_updater && g.tracks.point_path.is_some() {
@@ -6180,11 +6198,11 @@ fn element_orient(
         if g.def.billboard == ParticleBillboard::MovementHorizontal {
             vel_dat.y = 0.0;
         }
-        movement_orientation(vel_dat) * particle_rotation(p, g.def.moon_phase_sprite)
+        movement_orientation(vel_dat) * particle_rotation(p, &g.def)
     } else {
         // A screen billboard keeps the element's full Euler: hit1's g010 authors a ±π z-variance, so
         // its burst fans out into a starburst.
-        particle_rotation(p, g.def.moon_phase_sprite)
+        particle_rotation(p, &g.def)
     };
     // Fixed-orientation zone sheets carry raw FFXI-frame geometry; apply the
     // generator's FFXI->Bevy basis (the same flip on origin/velocity, matching
@@ -6210,8 +6228,7 @@ fn element_orient(
         };
         (cam.rot, flip)
     });
-    let xz_rot =
-        xz_basis.map(|m| m * Mat3::from_quat(particle_rotation(p, g.def.moon_phase_sprite)));
+    let xz_rot = xz_basis.map(|m| m * Mat3::from_quat(particle_rotation(p, &g.def)));
     ElementOrient {
         xz_rot,
         rot,
@@ -6254,7 +6271,12 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
             continue;
         }
         draw.factor_alpha *= m;
-        let weights = weighted::weights(g, particle_progress(p), clock.day_fraction);
+        let weights = weighted::weights(
+            g,
+            particle_progress(p),
+            clock.day_fraction,
+            draw_distance(g, &draw, world, cam.pos),
+        );
         let tpl = flipbook_template(g, draw.flipbook_frame);
 
         let sz = depth_scale(g, axial, &draw);
@@ -6873,6 +6895,7 @@ mod tests {
             follow_camera: false,
             camera_attached_base: false,
             element_projection: false,
+            euler_zyx: false,
             position_variance: None,
             spherical_full: None,
             continuous: false,
@@ -6978,6 +7001,7 @@ mod tests {
             draw_distance_near: None,
             draw_distance_far: None,
             draw_distance_band: None,
+            weight_distance_band: None,
             position_x_track: None,
             position_y_track: None,
             position_z_track: None,
@@ -11296,7 +11320,7 @@ mod tests {
             assert_eq!(p.rotation, Vec3::new(0.0, y, 0.0));
             assert!(p.negate_rotation_y);
             assert_eq!(
-                particle_rotation(p, g.def.moon_phase_sprite),
+                particle_rotation(p, &g.def),
                 Quat::from_euler(EulerRot::XYZ, 0.0, -y, 0.0)
             );
         }
@@ -11894,8 +11918,8 @@ mod tests {
             assert!(g.def.point_list_updater);
             assert_eq!(g.sprite_frames.len(), 2);
             g.tracks = GeneratorTracks::resolve(&g.def, *b"tobi", &assets, None);
-            let open = weighted::weights(&g, 0.01, 0.0).unwrap();
-            let folded = weighted::weights(&g, 0.5 / 30.0, 0.0).unwrap();
+            let open = weighted::weights(&g, 0.01, 0.0, 0.0).unwrap();
+            let folded = weighted::weights(&g, 0.5 / 30.0, 0.0, 0.0).unwrap();
             assert!(g.template.positions.iter().enumerate().any(|(i, _)| {
                 let a = weighted::vertex(&g.sprite_frames, &open, i).0;
                 let b = weighted::vertex(&g.sprite_frames, &folded, i).0;
@@ -12504,6 +12528,57 @@ mod tests {
         assert!(Vec3::from_slice(&def.init_color[..3]).distance(Vec3::splat(rgb)) < 1e-6);
         let full = 0x80 as f32 / u8::MAX as f32;
         assert_eq!(tfactor_alpha(&def, D3mDrawPath::D3m, full), full);
+    }
+
+    // Riverne B01's warp mesh `1wps` has a tiny pose 0 and the dome as pose 1. The reference
+    // element of `gr05` reads weights (0, 1) at the warp point
+    // (docs/riverne-warp-morph-sky-implement-1462-w86-20261223.json).
+    #[test]
+    fn weight_distance_band_picks_the_dome_pose_inside_its_near_distance() {
+        let mut morphing = def(60.0, 1.0, 1);
+        morphing.mesh_kind = ParticleMeshKind::WeightedMesh;
+        morphing.weight_distance_band = Some(ffxi_dat::particle_gen::DrawDistanceBand {
+            start: 11.0,
+            full: 13.0,
+            full_end: 60.0,
+            end: 70.0,
+        });
+        let mut g = live(morphing, 60.0);
+        let pose = || SpriteTemplate {
+            positions: Vec::new(),
+            uvs: Vec::new(),
+            indices: Vec::new(),
+            colors: Vec::new(),
+            normals: Vec::new(),
+        };
+        g.sprite_frames = vec![pose(), pose()];
+        let at = |distance| {
+            let w = weighted::weights(&g, 0.0, 0.0, distance).unwrap();
+            (w[0], w[1])
+        };
+        assert_eq!(at(6.8), (0.0, 1.0));
+        assert_eq!(at(12.0), (0.5, 0.5));
+        assert_eq!(at(30.0), (1.0, 0.0));
+        assert_eq!(at(65.0), (0.5, 0.5));
+        assert_eq!(at(80.0), (0.0, 1.0));
+    }
+
+    // Riverne B01's warp streamer `bqm2` sets billboard bit 0x200 with rotation x -90 degrees and
+    // a z spin. The reference draws its XZ mesh in the screen plane at every spin angle
+    // (docs/riverne-warp-streamer-star-view-implement-1462-w86-20261223.json).
+    #[test]
+    fn zyx_euler_order_keeps_the_streamer_mesh_in_the_screen_plane() {
+        use std::f32::consts::FRAC_PI_2;
+        let mut streamer = def(60.0, 1.0, 1);
+        for spin in [0.0, 1.92, 4.0] {
+            streamer.euler_zyx = true;
+            let turned = element_euler(&streamer, -FRAC_PI_2, 0.0, spin);
+            assert!((turned * Vec3::X).z.abs() < 1e-6, "{spin}");
+            assert!((turned * Vec3::Z).z.abs() < 1e-6, "{spin}");
+        }
+        streamer.euler_zyx = false;
+        let turned = element_euler(&streamer, -FRAC_PI_2, 0.0, 1.92);
+        assert!((turned * Vec3::X).z.abs() > 0.5);
     }
 
     // At V10:44 the reference sets D3DRS_AMBIENT 00686771 for the East Ronfaure terrain and

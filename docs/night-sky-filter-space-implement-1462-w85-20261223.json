@@ -1,0 +1,109 @@
+{
+ "title": "Riverne B01 night sky: star filter space, and the source of the overhead swirl",
+ "actor": "implement-1462-w85",
+ "date_utc": "2026-12-23",
+ "beads": [
+  "kuluu-next-fk50.167",
+  "kuluu-next-8y7r"
+ ],
+ "identities": {
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline plus the draw-log patch build /Volumes/Kuluu/src/xi-ref-fog (1a0bd9a), game 30261102_0, 1280x720",
+  "kuluu": "branch implement-1462-w85 (implement-1462-w62 plus the canopy filter change), dev build",
+  "server": "private local slot 1 (--why time)",
+  "frames": "artifacts/implement-1462-w85/"
+ },
+ "star_filter_space": {
+  "question": "Does the reference filter the star textures on stored bytes, while Kuluu filtered decoded light?",
+  "offline_model": {
+   "method": "sim.py rasterizes the zone 29 star01 and star02 meshes with their textures and the canopy stage table, then counts points with the stars.py metric; pitch 0.23, Vana 2:07. Points per 1e5 px at contrast 12/16/20/30.",
+   "texels_per_pixel": [
+    1.7,
+    2.9
+   ],
+   "decoded_light_one_level": [
+    85,
+    72,
+    63,
+    49
+   ],
+   "w81_kuluu_measured": [
+    86,
+    70,
+    62,
+    52
+   ],
+   "stored_bytes_one_level": [
+    78,
+    65,
+    58,
+    43
+   ],
+   "w81_reference_measured": [
+    76,
+    64,
+    57,
+    40
+   ],
+   "stored_bytes_box_mips": [
+    45,
+    33,
+    25,
+    11
+   ]
+  },
+  "rule": "A canopy texture is sampled on its stored bytes in one level: unorm upload, and the shader takes the sample as the encoded texel.",
+  "paired": {
+   "method": "stars.py, contrast 12/16/20/30 per 1e5 px; focal 242 both, camera at the upward limit, weather 1",
+   "riverne_west_vana_2_19": {
+    "reference": [
+     89.3,
+     78.7,
+     68.0,
+     47.3
+    ],
+    "kuluu": [
+     82.8,
+     72.8,
+     62.1,
+     45.0
+    ]
+   },
+   "riverne_south_vana_3_21": {
+    "reference": [
+     34.9,
+     29.0,
+     22.5,
+     11.8
+    ],
+    "kuluu": [
+     43.2,
+     31.4,
+     24.3,
+     11.8
+    ],
+    "note": "Contrast 12 is 1.24 of the reference, outside tolerance. The ksta track is fading to zero at 3:48, and the left box background differs (25.4 against 16.0 grey). This is later than the w81 south pose (2:30)."
+   },
+   "la_theine_west_vana_1_32": {
+    "boxes": "(0,60,340,290) and (850,30,1100,120)",
+    "reference": [
+     69.5,
+     53.6,
+     42.7,
+     30.8
+    ],
+    "kuluu": [
+     68.5,
+     53.6,
+     45.7,
+     29.8
+    ]
+   }
+  }
+ },
+ "overhead_swirl": {
+  "result": "Not a sky layer. It is the zone warp effect d_ba/effe/warp/bw17 at (-613,1,693), which is the !pos point of this fixture: textured domes drawn around the player.",
+  "reference_draws": "drawlog_swirl.txt: 128x128-textured additive draws of 132, 158, 67 and 9 triangles at camera-relative (0,2.4,-4). The 132-triangle weighted mesh 1wps (gr05, TFACTOR rgb 3d..47 62 44) carries the green; one draw adds +35,+53,+37.",
+  "kuluu_census": "census_warp.json: gr05 is live and marked drawn, factor .227,.384,.267 alpha .01/.30/.14, scale 0.3. The frame shows no green.",
+  "not_established": "Why the Kuluu weighted-mesh draw of gr05 does not show. No Kuluu change was made."
+ }
+}

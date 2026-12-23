@@ -11,6 +11,10 @@
 //! - Default resets both tables. Keyboard Size changes keep the tables.
 //! - Movement shows Turn Right and Turn Left only under Compact 2.
 //!
+//! In play (docs/key-assignment-effect-observations-20261223.json), Movement
+//! rows act under Compact 1 and Compact 2 only, and Commands rows move the
+//! Ctrl and Alt chords at every keyboard size.
+//!
 //! The tables hold only differences from the defaults, so a reset table
 //! saves nothing.
 
@@ -20,7 +24,7 @@ use bevy::input::keyboard::KeyCode;
 use bevy::prelude::Resource;
 use serde::{Deserialize, Serialize};
 
-use super::Preset;
+use super::{Action, Bindings, Modifiers, Preset};
 
 /// One of the two Key Assignment windows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -339,6 +343,42 @@ impl KeyAssignments {
         format!("[{label}]")
     }
 
+    /// Moves the keys of a preset's `bindings` to the saved rows. A row at
+    /// its default changes nothing.
+    pub fn apply(&self, preset: Preset, bindings: &mut Bindings) {
+        if preset != Preset::Standard {
+            for row in self.changed(AssignList::Movement) {
+                let to = self.key(AssignList::Movement, row);
+                for &action in movement_actions(row.id) {
+                    match row.default {
+                        Some(from) => {
+                            bindings.move_binds(action, from, to, |mods| *mods == Modifiers::NONE)
+                        }
+                        None => {
+                            if let Some(key) = to {
+                                bindings.add_key(action, key);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        for row in self.changed(AssignList::Commands) {
+            let (Some(from), to) = (row.default, self.key(AssignList::Commands, row)) else {
+                continue;
+            };
+            for &action in command_actions(row.id) {
+                bindings.move_binds(action, from, to, |mods| *mods != Modifiers::NONE);
+            }
+        }
+    }
+
+    fn changed(&self, list: AssignList) -> impl Iterator<Item = &'static AssignRow> + '_ {
+        list.all_rows()
+            .iter()
+            .filter(move |row| self.table(list).contains_key(row.id))
+    }
+
     /// Applies a key press on `row`. Returns false, changing nothing, when the
     /// key cannot be assigned. Rows that the keyboard size hides still give up
     /// the key; the reference was not observed in that case.
@@ -366,6 +406,69 @@ impl KeyAssignments {
         } else {
             table.insert(row.id.to_string(), key);
         }
+    }
+}
+
+/// The actions a Movement row's key drives in play. The Target Cursor rows are
+/// read through [`KeyAssignments::target_cursor_key`] instead.
+fn movement_actions(id: &str) -> &'static [Action] {
+    match id {
+        "move_up" => &[Action::MoveForward],
+        "move_down" => &[Action::MoveBackward],
+        "move_left" => &[Action::TurnLeft],
+        "move_right" => &[Action::TurnRight],
+        "turn_left" => &[Action::RotateLeft],
+        "turn_right" => &[Action::RotateRight],
+        "cursor_camera_up" => &[Action::CameraPitchUp, Action::NavUp],
+        "cursor_camera_down" => &[Action::CameraPitchDown, Action::NavDown],
+        "cursor_camera_left" => &[Action::CameraYawLeft, Action::NavLeft],
+        "cursor_camera_right" => &[Action::CameraYawRight, Action::NavRight],
+        "camera_up" => &[Action::CameraPitchUp],
+        "camera_down" => &[Action::CameraPitchDown],
+        "camera_left" => &[Action::CameraYawLeft],
+        "camera_right" => &[Action::CameraYawRight],
+        "zoom_in" => &[Action::CameraZoomIn],
+        "zoom_out" => &[Action::CameraZoomOut],
+        "confirm" => &[Action::ConfirmAction, Action::NavConfirm],
+        "cancel" => &[Action::NavCancel],
+        "change_view" => &[Action::ToggleFirstPerson],
+        "autorun" => &[Action::ToggleAutorun],
+        "heal" => &[Action::Heal],
+        "select_window" => &[Action::SelectActiveWindow],
+        "main_menu" => &[Action::OpenMenu],
+        "walk_run" => &[Action::ToggleWalk],
+        "hide_windows" => &[Action::ToggleHud],
+        "screenshot" => &[Action::Screenshot],
+        _ => &[],
+    }
+}
+
+/// The chord actions a Commands row's letter drives with Ctrl or Alt held.
+/// Rows with no chord in Kuluu move nothing.
+fn command_actions(id: &str) -> &'static [Action] {
+    match id {
+        "attack" => &[Action::ChordAttack],
+        "items" => &[Action::OpenItems],
+        "magic" => &[Action::OpenMagic],
+        "abilities" => &[Action::OpenAbilities],
+        "weapon_skills" => &[Action::OpenWeaponSkills],
+        "pet_commands" => &[Action::OpenPetCommands],
+        "confirm" => &[Action::ChordTargetNpc, Action::NavConfirm],
+        "cancel" => &[Action::NavCancel],
+        "select_window" => &[Action::ChordLogWindow],
+        "equipment" => &[Action::OpenEquipment],
+        "change_view" => &[Action::ChordFirstPerson],
+        "heal" => &[Action::ChordHeal],
+        "check" => &[Action::ChordCheck],
+        "chat_say" => &[Action::ChatSay],
+        "chat_party" => &[Action::ChatParty],
+        "chat_tell" => &[Action::ChatTell],
+        "chat_linkshell" => &[Action::ChatLinkshell],
+        "chat_reply" => &[Action::ChatReply],
+        "chat_unity" => &[Action::ChatUnity],
+        "chat_linkshell2" => &[Action::ChatLinkshell2],
+        "chat_assist" => &[Action::ChatAssist],
+        _ => &[],
     }
 }
 
@@ -464,6 +567,86 @@ mod tests {
             ids.sort();
             ids.dedup();
             assert_eq!(ids.len(), list.all_rows().len(), "{list:?}");
+        }
+    }
+
+    fn assigned(list: AssignList, id: &str, key: KeyCode) -> KeyAssignments {
+        let mut table = KeyAssignments::default();
+        let row = list.all_rows().iter().find(|row| row.id == id).unwrap();
+        assert!(table.press(list, row, key));
+        table
+    }
+
+    fn applied(table: &KeyAssignments, preset: Preset) -> Bindings {
+        let mut bindings = preset.bindings();
+        table.apply(preset, &mut bindings);
+        bindings
+    }
+
+    fn holds(bindings: &Bindings, action: Action, key: KeyCode) -> bool {
+        bindings.matches_keycode(action, key)
+    }
+
+    #[test]
+    fn a_movement_row_moves_its_key_under_the_compact_sizes_only() {
+        let table = assigned(AssignList::Movement, "move_up", KeyCode::KeyO);
+        for preset in [Preset::Compact1, Preset::Compact2, Preset::Custom] {
+            let bindings = applied(&table, preset);
+            assert!(holds(&bindings, Action::MoveForward, KeyCode::KeyO));
+            assert!(!holds(&bindings, Action::MoveForward, KeyCode::KeyW));
+            assert!(holds(&bindings, Action::MoveForward, KeyCode::Numpad8));
+        }
+        let full = applied(&table, Preset::Standard);
+        assert!(!holds(&full, Action::MoveForward, KeyCode::KeyO));
+    }
+
+    #[test]
+    fn a_free_row_adds_a_key_and_a_taken_key_leaves_its_row() {
+        let table = assigned(AssignList::Movement, "camera_up", KeyCode::KeyP);
+        let bindings = applied(&table, Preset::Compact1);
+        for key in [KeyCode::KeyP, KeyCode::KeyI, KeyCode::ArrowUp] {
+            assert!(holds(&bindings, Action::CameraPitchUp, key), "{key:?}");
+        }
+
+        let mut keys = bevy::input::ButtonInput::default();
+        keys.press(KeyCode::KeyP);
+        assert!(bindings.pressed_with_ctrl_alt(Action::CameraPitchUp, &keys));
+
+        let table = assigned(AssignList::Movement, "move_up", KeyCode::KeyQ);
+        let bindings = applied(&table, Preset::Compact2);
+        assert!(holds(&bindings, Action::MoveForward, KeyCode::KeyQ));
+        assert_eq!(bindings.get(Action::RotateLeft), None);
+    }
+
+    #[test]
+    fn a_commands_row_moves_both_chords_at_every_size() {
+        let table = assigned(AssignList::Commands, "items", KeyCode::KeyG);
+        for preset in Preset::ALL {
+            let bindings = applied(&table, *preset);
+            for held in [KeyCode::ControlLeft, KeyCode::AltLeft] {
+                let mut keys = bevy::input::ButtonInput::default();
+                keys.press(held);
+                keys.press(KeyCode::KeyG);
+                assert!(
+                    bindings.just_pressed(Action::OpenItems, &keys),
+                    "{preset:?}"
+                );
+                let mut keys = bevy::input::ButtonInput::default();
+                keys.press(held);
+                keys.press(KeyCode::KeyI);
+                assert!(
+                    !bindings.just_pressed(Action::OpenItems, &keys),
+                    "{preset:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn default_tables_change_no_binding() {
+        for preset in Preset::ALL {
+            let bindings = applied(&KeyAssignments::default(), *preset);
+            assert!(bindings.iter().eq(preset.bindings().iter()));
         }
     }
 

@@ -2941,6 +2941,7 @@ impl SessionState {
             | AgentEvent::MapOpen { .. }
             | AgentEvent::MapMarkerPlaced { .. }
             | AgentEvent::MapMarkerRemoved { .. }
+            | AgentEvent::MapViewSet(_)
             | AgentEvent::MapClosed
             | AgentEvent::EventActorPlaced { .. }
             | AgentEvent::EventActorModel { .. }
@@ -3903,6 +3904,8 @@ pub enum AgentEvent {
         map_id: Option<u16>,
         slot: u16,
     },
+    /// Event script 0xB4 case 0x14 on the open map window.
+    MapViewSet(kuluu_snapshot::MapViewCommand),
 
     LevelUp {
         player_id: u32,

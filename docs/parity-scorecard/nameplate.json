@@ -122,12 +122,11 @@
   {
    "family": "nameplate",
    "scenario": "Conflict: remote plate for allegiance codes 0x20, 0x21 and 0x28 (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.11",
-   "evidence": "docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/nameplate-0x20-0x23-reference.png; earlier: docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "0x20 and 0x28: reference red/magenta glyph and plain white; Kuluu green griffon and blue wolf glyph. 0x21 both red but the glyphs differ."
+   "reason": "Within tolerance: 0x20 red glyph and name and 0x21 blue glyph and name match a live reference capture; 0x28 draws no glyph and a white name as the recorded reference text says (synthetic provider)."
   },
   {
    "family": "nameplate",
@@ -141,12 +140,11 @@
   {
    "family": "nameplate",
    "scenario": "Conflict: seeking flag with allegiance 2 on a remote plate (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.11",
-   "evidence": "docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/nameplate-ballistainfo-seek-kuluu.png; earlier: docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows the team crest and the seeking icon with a red name; Kuluu shows only the seeking icon with a magenta name."
+   "reason": "Within tolerance: red team banner, seeking capsule and red name as the recorded reference description (synthetic provider)."
   },
   {
    "family": "nameplate",
@@ -223,12 +221,11 @@
   {
    "family": "nameplate",
    "scenario": "Injected team code recolours the plate name, Target window name and header icon (0x22..0x27)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.25",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w6.json; artifacts/ohhb-w6/ (git-ignored)",
+   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/nameplate-codes-kuluu.png; earlier: docs/lock-bundle-ak76-paired-observations-20261204-w6.json; artifacts/ohhb-w6/ (git-ignored)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference recolours the plate name and the Target window name to the team colour and draws a header icon after a 0x00D allegiance update; Kuluu draws the plate glyph but leaves both names white and draws no header icon (survey-a0a0-w6). Real !setallegiance 2..6 already matched, so only the 0x00D update path differs."
+   "reason": "Within tolerance: codes 0x22..0x27 recolour the plate name, Target window name and header icon red or blue as the stored reference frames do (synthetic provider)."
   },
   {
    "family": "nameplate",
