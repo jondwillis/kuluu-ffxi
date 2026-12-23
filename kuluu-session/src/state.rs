@@ -710,6 +710,10 @@ pub struct SessionState {
     /// The last edit answer, numbered so a viewer prints each once.
     pub blacklist_reply: Option<(u32, kuluu_snapshot::BlacklistReply)>,
 
+    /// The linkshell concierge's recruitment list, in slot order (s2c 0x048).
+    #[serde(default)]
+    pub concierge_listing: Vec<ffxi_proto::linkshell_concierge::ConciergeEntry>,
+
     /// Server-offered alternative to returning home while dead (s2c 0x0F9,
     /// vendor/server/src/map/packets/s2c/0x0f9_res.cpp).
     /// `None` is the ordinary home-point-only menu.
@@ -944,6 +948,9 @@ pub struct SessionState {
     /// event's own zone, event end and zone change.
     #[serde(default)]
     pub event_scene_zone: Option<u16>,
+    /// Where a running event draws the player, apart from its own position.
+    #[serde(default)]
+    pub self_drawn_pos: Option<Position>,
 
     /// The zone whose model DAT the terrain comes from, when the 0x00A `MapNumber`
     /// names another zone than `zone_id`. Cleared on zone change.
@@ -1525,6 +1532,9 @@ pub struct DialogState {
     /// window limit clamped to 16. `None` for the Mog House recipient prompt.
     #[serde(default)]
     pub text_max_len: Option<u16>,
+    /// The linkshell list window over `concierge_listing`.
+    #[serde(default)]
+    pub concierge_list: bool,
     /// Grid presentation metadata for a choice frame (delivery-box 2x4 slot
     /// grid). Cells are row-major; each active cell maps back to an index in
     /// `choices`, so answering works identically to a plain list frame.
@@ -2748,6 +2758,7 @@ impl SessionState {
             | AgentEvent::DeathTimerUpdated { .. }
             | AgentEvent::PlayTimeSynced { .. }
             | AgentEvent::BlacklistListed { .. }
+            | AgentEvent::ConciergeListed { .. }
             | AgentEvent::BlacklistRequested { .. }
             | AgentEvent::BlacklistAnswered { .. }
             | AgentEvent::DeathMenuUpdated { .. }
@@ -2764,6 +2775,7 @@ impl SessionState {
             | AgentEvent::NameExtractionMiss { .. } => self.apply_entity_event(event),
             AgentEvent::EntityPatched { .. }
             | AgentEvent::PositionChanged { .. }
+            | AgentEvent::SelfDrawnPositionChanged { .. }
             | AgentEvent::ForcedMove { .. }
             | AgentEvent::TargetChanged { .. }
             | AgentEvent::VisibilityListReplaced { .. } => self.apply_position_event(event),
@@ -3041,6 +3053,11 @@ pub enum AgentEvent {
     },
     PositionChanged {
         pos: Position,
+    },
+    /// A running event moved the drawn player, or `None` when the event no
+    /// longer draws it apart from its position.
+    SelfDrawnPositionChanged {
+        pos: Option<Position>,
     },
     CharStatsUpdated {
         stats: CharStatsRaw,
@@ -3736,6 +3753,11 @@ pub enum AgentEvent {
     /// s2c 0x041: the Blacklist the server sends on zone-in.
     BlacklistListed {
         list: ffxi_proto::blacklist::BlacklistList,
+    },
+
+    /// s2c 0x048: a header or one packet of the recruitment list.
+    ConciergeListed {
+        packet: ffxi_proto::linkshell_concierge::ConciergePacket,
     },
 
     /// c2s 0x03D left for `op`; the next s2c 0x042 answers it.

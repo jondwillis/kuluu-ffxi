@@ -140,6 +140,7 @@ pub(super) fn world_input_response(
         "zone_id": snapshot.and_then(|snapshot| snapshot.zone_id),
         "zone_generation": snapshot.map(|snapshot| snapshot.zone_generation),
         "published_self_pose": snapshot.map(|snapshot| snapshot.self_pos),
+        "drawn_self_pose": snapshot.map(|snapshot| snapshot.drawn_self_pos()),
         "session": session_publication(phase, snapshot),
         "player": player_json(snapshot),
         "camera": camera.map(camera_json),

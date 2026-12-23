@@ -1,0 +1,19 @@
+{
+ "actor": "implement-b978-w39",
+ "date": "2026-12-23",
+ "label": "synthetic provider (not LSB-produced behaviour); s2c 0x038 injected with !inject",
+ "identity": "Kuluu worktree build of the commit that fills PC sound_defs (kuluu-next-f6s0.66.13), baseline menu profile, --sound --timing, window hidden, game 30261102_0; local server slot 2; Surveynat (charid 10, Hume male) in Bastok Markets for the PC; Fulchia and Rumoie in Southern San d'Oria 230",
+ "method": "Method of docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json, Kuluu only, compared with its stored reference values. Times are seconds after the !inject send, from audio::sfx 'sfx requested se_id' log lines.",
+ "results": {
+  "pc_lc00_se21005_s": [1.28, 1.52, 1.30, 1.52],
+  "reference_lc00_s": "1.2 to 1.65",
+  "pc_shge_se5054_s": [0.54, 0.31],
+  "fulchia_lc00_se21006_s": [1.60, 1.43],
+  "rumoie_lc00_se21006_s": [1.41, 1.46],
+  "fulchia_shge_se5054_s": [0.41, 0.29],
+  "rumoie_shge_se5054_s": [0.43, 0.42],
+  "pc_lc01_control": "no sound requested, 0 of 2"
+ },
+ "dat_survey": "PC sound generators exist only in the 8 face DATs (vsng, sefl, sehp) over 39312 equipment files. Only vsng has a Sep in the actor tier; vsng runs only from lc00 (ksng stops it). sefl and sehp (lc01, lc02) name Seps held by the global dir, so they stay silent as before; no reference observation exists for lc01/lc02 sounds.",
+ "extra": "Footstep se101005 is requested after shge on the standing PC, as in the w40 check; the stored reference half does not record footsteps either way."
+}

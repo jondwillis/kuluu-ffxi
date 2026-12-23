@@ -1539,11 +1539,13 @@ pub fn dispatch_movement_system(
     let snapshot_driven =
         snapshot_drives_movement(state.snapshot.current_goal.as_ref()) || dialog_driven;
     if snapshot_driven || prediction.snapshot_driven {
-        let target = Vec3::new(
-            state.snapshot.self_pos.pos.x,
-            state.snapshot.self_pos.pos.y,
-            state.snapshot.self_pos.pos.z,
-        );
+        // The event draws the player only while it holds it.
+        let pose = if dialog_driven {
+            state.snapshot.drawn_self_pos()
+        } else {
+            state.snapshot.self_pos
+        };
+        let target = Vec3::new(pose.pos.x, pose.pos.y, pose.pos.z);
         if dialog_driven && prediction.initialized {
             let current = prediction.pos;
             let walk = prediction

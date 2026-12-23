@@ -1979,6 +1979,7 @@ pub async fn run_event_folder_with_action_receipts(
             AgentEvent::EntityUpserted { .. }
                 | AgentEvent::EntityRemoved { .. }
                 | AgentEvent::PositionChanged { .. }
+                | AgentEvent::SelfDrawnPositionChanged { .. }
                 | AgentEvent::ForcedMove { .. }
                 | AgentEvent::SelfLookUpdated { .. }
                 | AgentEvent::EntityPatched { .. }
@@ -2353,6 +2354,7 @@ fn decode_event_0x032(data: &[u8]) -> Option<crate::state::DialogState> {
         choices: Vec::new(),
         text_entry: false,
         text_max_len: None,
+        concierge_list: false,
         grid: None,
         cancel_armed: true,
         speaker_index: None,
@@ -2430,6 +2432,7 @@ fn decode_event_0x033(data: &[u8]) -> Option<crate::state::DialogState> {
         choices: Vec::new(),
         text_entry: false,
         text_max_len: None,
+        concierge_list: false,
         grid: None,
         cancel_armed: true,
         speaker_index: None,
@@ -2484,6 +2487,7 @@ fn decode_event_0x034(data: &[u8]) -> Option<crate::state::DialogState> {
         choices: Vec::new(),
         text_entry: false,
         text_max_len: None,
+        concierge_list: false,
         grid: None,
         cancel_armed: true,
         speaker_index: None,

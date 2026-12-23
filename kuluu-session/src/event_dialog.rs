@@ -284,9 +284,14 @@ pub struct DialogSession {
     zone_rects: Option<std::sync::Arc<Vec<ffxi_dat::zone_interaction::ZoneInteraction>>>,
     event_dat: Option<Arc<EventDat>>,
     player_position: Option<ffxi_event::vm::scene::EventPosition>,
-    /// An authored snap moved the drawn player without moving the real
-    /// position. The tick draws the real position back once the event is gone.
-    snap_shown: std::cell::Cell<bool>,
+    /// Where the running event draws the player. The player's own position
+    /// stays put until the event ends.
+    drawn_self: std::cell::Cell<Option<crate::state::Position>>,
+    /// The snapshot still carries a drawn pose. The tick clears it once no
+    /// event draws the player.
+    drawn_published: std::cell::Cell<bool>,
+    /// The mode word of the packet that started the event.
+    start_mode: u16,
     /// The event string slots. They outlive events: s2c 0x033 and 0x05D fill
     /// them, and 0x032 and 0x034 leave the previous content.
     event_strings: [[u8; 16]; 4],
@@ -415,7 +420,9 @@ impl DialogSession {
             zone_rects: None,
             event_dat: None,
             player_position: None,
-            snap_shown: std::cell::Cell::new(false),
+            drawn_self: std::cell::Cell::new(None),
+            drawn_published: std::cell::Cell::new(false),
+            start_mode: 0,
             event_strings: [[0; 16]; 4],
             start_strings: None,
             start_server_cancel: None,
@@ -605,7 +612,7 @@ impl DialogSession {
         }
         let event_strings = self.event_strings;
         let EventTrigger {
-            mode: _,
+            mode,
             event_zone,
             table_id,
             unique_no,
@@ -614,6 +621,9 @@ impl DialogSession {
             params,
             npc_name,
         } = trigger;
+        self.drawn_self.set(None);
+        self.start_mode = mode;
+        self.secondary_flags = 0;
         self.note_actor_table_position(unique_no, act_index);
         // The zone-in's ZoneSubNo overlay outranks the table id.
         let overlay = self.overlay_for(event_zone);
@@ -768,6 +778,12 @@ impl DialogSession {
                     stopped_op: Some(op),
                     reason: UndriveableReason::StoppedOnOpcode,
                 }
+            }
+            DialogStep::ListSelect => {
+                let dialog = list_window_dialog(&active, runner.cancel_armed());
+                self.runner = Some(runner);
+                self.active = Some(active);
+                Begin::Frame(Box::new(dialog))
             }
             DialogStep::TextInput(input) => {
                 let dialog = text_input_dialog(&active, runner.cancel_armed(), input);
@@ -1333,6 +1349,7 @@ impl DialogSession {
                     | DialogStep::Ended { .. }
                     | DialogStep::Stopped(_)
                     | DialogStep::TextInput(_)
+                    | DialogStep::ListSelect
             )
         {
             self.cancel_policy_update = None;
@@ -1389,6 +1406,9 @@ impl DialogSession {
                 final_position,
                 error: None,
             },
+            DialogStep::ListSelect => {
+                Advance::Frame(Box::new(list_window_dialog(active, runner.cancel_armed())))
+            }
             DialogStep::TextInput(input) => {
                 self.text_input_open = true;
                 Advance::Frame(Box::new(text_input_dialog(
@@ -1720,24 +1740,56 @@ impl DialogSession {
     }
 
     /// Interior mutability lets the action encoder, which only reads the
-    /// dialog, record that a snap is on screen.
-    pub(crate) fn set_snap_shown(&self, shown: bool) {
-        self.snap_shown.set(shown);
+    /// dialog, record the pose on screen.
+    pub(crate) fn set_drawn_self(&self, pose: crate::state::Position) {
+        self.drawn_self.set(Some(pose));
+        self.drawn_published.set(true);
     }
 
-    pub(crate) fn snap_shown(&self) -> bool {
-        self.snap_shown.get()
+    pub(crate) fn drawn_self(&self) -> Option<crate::state::Position> {
+        self.drawn_self.get()
     }
 
-    /// True once after the event that snapped the drawn player has ended by
-    /// any route (script end, cancel, walk-away, zone change). The caller then
-    /// republishes the real position.
-    pub(crate) fn take_snap_release(&mut self) -> bool {
-        let release = self.snap_shown.get() && self.active.is_none();
-        if release {
-            self.snap_shown.set(false);
+    /// Turns the drawn player to the heading of a viewer move made at the drawn
+    /// position. A move from anywhere else predates the drawn pose and changes nothing.
+    pub(crate) fn turn_drawn_self(
+        &self,
+        x: f32,
+        y: f32,
+        heading: u8,
+    ) -> Option<crate::state::Position> {
+        let mut drawn = self.drawn_self.get()?;
+        if drawn.pos.x != x || drawn.pos.y != y || drawn.heading == heading {
+            return None;
         }
-        release
+        drawn.heading = heading;
+        self.drawn_self.set(Some(drawn));
+        Some(drawn)
+    }
+
+    /// Ends the drawn pose. The snapshot keeps showing it until
+    /// [`Self::take_drawn_release`].
+    pub(crate) fn take_drawn_self(&self) -> Option<crate::state::Position> {
+        self.drawn_self.take()
+    }
+
+    /// True once after an event stopped drawing the player by any route
+    /// (script end, cancel, walk-away, zone change). The caller then clears
+    /// the published drawn pose.
+    pub(crate) fn take_drawn_release(&mut self) -> bool {
+        if self.active.is_none() {
+            self.drawn_self.set(None);
+        }
+        self.drawn_self.get().is_none() && self.drawn_published.take()
+    }
+
+    /// Whether the event's end puts the player back where the event began.
+    /// Otherwise the player stays where the event drew it last. The start
+    /// packet or the script (opcode 0x38) sets the bit
+    /// (docs/event-player-end-position-implement-b978-w36-20261223.json).
+    pub(crate) fn returns_player_at_end(&self) -> bool {
+        const RETURN_PLAYER: u32 = 1;
+        (u32::from(self.start_mode) | self.secondary_flags) & RETURN_PLAYER != 0
     }
 
     /// The session-lifetime cancel enable.
@@ -1754,6 +1806,7 @@ impl DialogSession {
     pub fn reset_cancel_enable(&mut self) {
         self.cancel_enable.reset();
         self.secondary_flags = 0;
+        self.drawn_self.set(None);
     }
 
     /// Incoming 0x052 case 0. A server event in progress carries the block flag.
@@ -3229,6 +3282,22 @@ fn text_input_dialog(
         prompt: Some(text_input_prompt(input.window).to_string()),
         text_entry: true,
         text_max_len: Some(input.max_len.clamp(0, 16) as u16),
+        concierge_list: false,
+        cancel_armed,
+        ..DialogState::default()
+    }
+}
+
+/// The frame for an open list window: no choice rows, and the viewer answers
+/// with the picked group id as the event choice.
+fn list_window_dialog(active: &ActiveEvent, cancel_armed: bool) -> DialogState {
+    DialogState {
+        event_id: active.agent_event_id,
+        npc_id: active.unique_no,
+        npc_name: active.npc_name.clone(),
+        act_index: active.act_index,
+        event_para: active.event_id,
+        concierge_list: true,
         cancel_armed,
         ..DialogState::default()
     }
@@ -3339,6 +3408,7 @@ fn frame_to_dialog(
         choices,
         text_entry: false,
         text_max_len: None,
+        concierge_list: false,
         grid: None,
         cancel_armed,
         speaker_index,
@@ -6090,6 +6160,36 @@ pub(crate) mod tests {
             session.clear();
             assert_eq!(session.cancel_enable().current(), kept);
         }
+    }
+
+    #[test]
+    fn either_mode_word_returns_the_player_at_the_event_end() {
+        let mut session = DialogSession::new(None, "Test".into());
+        for (start, script, returns) in [
+            (0x2000, 0, false),
+            (8, 0x2002, false),
+            (0x2001, 0, true),
+            (0, 0x2003, true),
+        ] {
+            session.start_mode = start;
+            session.secondary_flags = script;
+            assert_eq!(session.returns_player_at_end(), returns);
+        }
+    }
+
+    #[test]
+    fn a_viewer_move_turns_the_drawn_player_only_at_the_drawn_position() {
+        let session = DialogSession::new(None, "Test".into());
+        assert!(session.turn_drawn_self(1.0, 2.0, 7).is_none(), "not drawn");
+        let mut pose = crate::state::Position::default();
+        pose.pos.x = 1.0;
+        pose.pos.y = 2.0;
+        session.set_drawn_self(pose);
+        assert!(session.turn_drawn_self(5.0, 2.0, 7).is_none(), "elsewhere");
+        assert!(session.turn_drawn_self(1.0, 2.0, 0).is_none(), "no turn");
+        let turned = session.turn_drawn_self(1.0, 2.0, 7).expect("a turn");
+        assert_eq!((turned.pos, turned.heading), (pose.pos, 7));
+        assert_eq!(session.drawn_self(), Some(turned));
     }
 
     /// 0x052 case 0 enables cancellation with no event active, and a 0x38

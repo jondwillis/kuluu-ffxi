@@ -69,6 +69,10 @@ const ARRIVES_OPEN: [u8; 4] = [animation::OPEN_DOOR, 26, 29, 45];
 // other change runs nothing (VA 0x1008C8B0, rule 3). The flag of 45 is not modelled.
 const OPENS_ON_CHANGE: [u8; 2] = [animation::OPEN_DOOR, 45];
 
+// The statuses an event writes to a door: 0x4C/0x4D's pair and 0x8E/0x8F's 45 and 46
+// (docs/reference-citation-events-vm-contracts.json). 46 is recorded and runs no routine.
+const EVENT_DOOR_STATUSES: [u8; 4] = [animation::OPEN_DOOR, animation::CLOSE_DOOR, 45, 46];
+
 /// A door NPC entity, tagged once its FourCC has been matched to a routine set.
 #[derive(Component, Debug, Clone, Copy)]
 pub struct ZoneDoorNpc {
@@ -701,7 +705,7 @@ pub fn trigger_event_doors(
         if mount_id.is_some() {
             continue;
         }
-        if status_event != animation::OPEN_DOOR && status_event != animation::CLOSE_DOOR {
+        if !EVENT_DOOR_STATUSES.contains(&status_event) {
             continue;
         }
         let Some(id) = kuluu_render_effects::scheduler_runtime::cutscene_actor_server_id(
@@ -1273,6 +1277,16 @@ mod tests {
     /// (research/XiEvents/OpCodes/0x004C.md, 0x004D.md, 0x004F.md).
     #[test]
     fn an_event_cue_swings_the_door_and_dedups_on_the_same_state() {
+        event_cue_swings_once(animation::OPEN_DOOR);
+    }
+
+    /// The second open status of 0x8E swings the door as 8 does.
+    #[test]
+    fn the_second_open_status_swings_the_door() {
+        event_cue_swings_once(45);
+    }
+
+    fn event_cue_swings_once(open_status: u8) {
         let swing = SSANDY_STABLES_SWING_DEG.to_radians();
         let mut app = App::new();
         app.add_plugins(bevy::transform::TransformPlugin)
@@ -1337,7 +1351,7 @@ mod tests {
             target: kuluu_snapshot::CutsceneActor::Entity {
                 server_id: DOOR_ENTITY_ID,
             },
-            status_event: animation::OPEN_DOOR,
+            status_event: open_status,
             mount_id: None,
         };
 
@@ -1364,7 +1378,7 @@ mod tests {
             );
         }
 
-        for status in [animation::CHOCOBO, animation::OPEN_DOOR] {
+        for status in [animation::CHOCOBO, open_status] {
             let before = (0..2)
                 .map(|slot| swept(&app, leaves[slot], shut[slot]))
                 .collect::<Vec<_>>();

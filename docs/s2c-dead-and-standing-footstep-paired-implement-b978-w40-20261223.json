@@ -1,0 +1,21 @@
+{
+ "actor": "implement-b978-w40",
+ "date": "2026-12-23",
+ "beads": ["kuluu-next-f6s0.66.15"],
+ "label": "synthetic provider (not LSB-produced behaviour); s2c 0x038 and 0x03A injected with !inject",
+ "identity": "Kuluu build/implement-b978/bin/kuluu-main46 (571ac5576), baseline menu profile, --sound --timing, window hidden; reference pin 4cb22de1 audio-instrumented app copied from the mini /Volumes/Kuluu/src/xi-ref-audio, --silent-audio FFXI_SOUND_LOG=1 --timing, baseline profile; game 30261102_0; local server slot 0; Kuluu Lobbykone (charid 28, index 1024), reference Lobbyrone (charid 26, index 1025), both Hume male bare feet, Southern San d'Oria 230 at pos 159 158.7 -2",
+ "method": "Each client injects the packet on its own character, standing. Times are seconds after the !inject send. Reference sounds are [sound] open and play lines (a play of the hash first opened with se101010 is that sound). Kuluu sounds are audio::sfx 'sfx requested se_id'.",
+ "results": {
+  "0x038_dead": {
+   "reference": "se501015 0.60 then se101010 2.15 (gap 1.55); second run se501014 0.72 then se101010 2.30 (gap 1.58)",
+   "kuluu": "se501016 0.44 then se101005 1.21 (gap 0.77); second run se501016 0.41, se101005 0.44, 1.12, 2.36; se101010 never"
+  },
+  "standing_after_routine": {
+   "keys": "0x038 casm, shge, shwh; 0x03A type 0 fileNum 1 (t0); 0x03A type 4 fileNum 1 (t4)",
+   "reference": "no footstep request after any of them; t4 plays se101001 twice as a routine stage",
+   "kuluu_extra_se101005_s": {"casm": [0.52], "shge": [0.91, 2.77], "shwh": [3.26], "t0": [3.48], "t4": [4.46]}
+  },
+  "footstep_table_zone_230": {"0512": 101005, "0a12": 101010, "0a22": 107010}
+ },
+ "cause": "The second dead sound is a footstep request with terrain 10 (fses entry 0a{material}{size}), not a routine stage sound: se101010 is fses 0a12 for Hume male bare feet (material 1, size 1), and the NPC value se107010 of the 2026-12-08 survey is 0a22. kuluu-render-effects/src/audio/footstep.rs emit_self_footsteps composes the terrain from the collision triangle only, so a falling body steps on stone (0512); it also serves only the local player and skips a dead entity. The same system has no gate for a standing actor, so a routine pose change that lifts a foot steps."
+}

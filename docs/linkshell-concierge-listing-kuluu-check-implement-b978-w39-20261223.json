@@ -1,0 +1,12 @@
+{
+ "actor": "implement-b978-w39",
+ "date": "2026-12-23",
+ "label": "local server slot 1 with the fixture rows of docs/linkshell-concierge-listing-paired-observations-20261206-w275.json (synthetic provider, not LSB-produced behaviour)",
+ "identity": "ref pin 4cb22de1 baseline, game 30261102_0; Kuluu worktree build of the commit for kuluu-next-f6s0.66.5, baseline menu profile, window hidden; Surveyref and Surveynat at (78.5, 9.7) zone 231",
+ "frames": "artifacts/implement-b978-w39/concierge",
+ "observed": {
+  "both": "Help bar 'Linkshell / Select a Linkshell, Pearlsack, or Linkpearl.', titled list 'Linkshells Seeking Members', columns Linkshell/Lang/Left, rows Surveyls E 5, AlphaShell E 3, BetaShell J 8 with colour icons, language box View All / Japanese J / English E / Other; no Cutscene error.",
+  "reference_cursor": "The window opens with no row selected (header focused; Enter does nothing); Down selects the first row. Kuluu does the same."
+ },
+ "not_compared": "A pick of another owner's listing in the reference, the own-listing text colour (Surveyref's Surveyls is drawn in a different colour) and a filter action: kuluu-next-f6s0.66.28."
+}

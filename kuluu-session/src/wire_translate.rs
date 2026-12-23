@@ -15,6 +15,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         sub_area: s.sub_area,
         voyage: s.voyage,
         self_pos,
+        self_drawn_pos: s.self_drawn_pos.map(position_to_wire),
         entities: s.entities.iter().map(|e| entity_to_wire_in(s, e)).collect(),
         party: s.party.iter().map(party_to_wire).collect(),
         zone_generation: s.zone_generation,
@@ -165,6 +166,11 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
             })
             .collect(),
         blacklist_reply: s.blacklist_reply,
+        concierge_listing: s
+            .concierge_listing
+            .iter()
+            .map(concierge_row_to_wire)
+            .collect(),
         objective: s.objective.clone(),
         play_time_synced_unix: s.play_time.map_or(0, |(_, at)| at),
 
@@ -490,6 +496,24 @@ pub fn shop_item_to_wire(i: &ShopItem) -> wire::ShopItem {
     }
 }
 
+fn concierge_row_to_wire(
+    e: &ffxi_proto::linkshell_concierge::ConciergeEntry,
+) -> wire::ConciergeListingRow {
+    use ffxi_proto::linkshell_concierge::ConciergeLanguage;
+    wire::ConciergeListingRow {
+        slot: e.slot,
+        group_id: e.group_id,
+        name: e.name.clone(),
+        color: e.color,
+        language: e.language.map(|l| match l {
+            ConciergeLanguage::Japanese => wire::ConciergeLanguageView::Japanese,
+            ConciergeLanguage::English => wire::ConciergeLanguageView::English,
+            ConciergeLanguage::Other => wire::ConciergeLanguageView::Other,
+        }),
+        members_left: e.members_left,
+    }
+}
+
 pub fn dialog_to_wire(d: &DialogState) -> wire::DialogState {
     wire::DialogState {
         event_id: d.event_id,
@@ -507,6 +531,7 @@ pub fn dialog_to_wire(d: &DialogState) -> wire::DialogState {
         choices: d.choices.clone(),
         text_entry: d.text_entry,
         text_max_len: d.text_max_len,
+        concierge_list: d.concierge_list,
         grid: d.grid.as_ref().map(grid_to_wire),
         cancel_armed: d.cancel_armed,
         speaker_index: d.speaker_index,

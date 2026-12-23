@@ -6,6 +6,8 @@ use crate::test_support::ZONE;
 use ffxi_dat::event_dat::{EventBlock, EventDat, ZONE_PLAYER_ACTOR};
 use ffxi_proto::{decode::PosMode, framing, map};
 
+mod player_position;
+
 const PLAYER: u32 = 17_455_719;
 /// The retail NPC these fixtures key off; other session tests name the same
 /// actor, so the id is importable rather than re-typed.
@@ -158,6 +160,16 @@ fn trigger(gil: i32) -> crate::event_dialog::EventTrigger {
     .unwrap()
 }
 
+/// A move of the player that the event does not make.
+const MOVED: Position = Position {
+    pos: Vec3 {
+        x: -444.0,
+        y: 333.0,
+        z: 222.0,
+    },
+    ..INITIAL
+};
+
 pub(super) struct Host {
     pub(super) dialog: DialogSession,
     pending: Vec<(u32, u16, u16)>,
@@ -300,15 +312,12 @@ impl Host {
         );
     }
     fn position_ack(&mut self, player: u32, mode: PosMode) {
+        // The session's own packet handler takes the accepted position.
+        if player == PLAYER && mode == PosMode::Event {
+            self.position = ACCEPTED;
+        }
         if player == PLAYER && mode == PosMode::Clear {
-            self.position = Position {
-                pos: Vec3 {
-                    x: -444.0,
-                    y: 333.0,
-                    z: 222.0,
-                },
-                ..INITIAL
-            };
+            self.position = MOVED;
         }
 
         // vendor/server/src/map/packets/s2c/0x065_wpos2.h GP_SERV_COMMAND_WPOS2.
@@ -393,204 +402,6 @@ async fn numeric_contract() {
             .contains(&format!("fare {expected_fare}")));
     }
 }
-async fn nested_player_position_contract() {
-    const OP_FACE: u8 = 0x39;
-    const OP_SNAP: u8 = 0x37;
-    const OP_REQUEST: u8 = 0x27;
-    const OP_SLEEP: u8 = 0x6F;
-    const FINAL_COORDS: [u32; 4] = [41_000, 52_000, 6_000, 0];
-    for master_moves in [false, true] {
-        let mut master = Vec::new();
-        if master_moves {
-            master.push(OP_SNAP);
-            for index in 0..4 {
-                operand(&mut master, REFERENCE + index);
-            }
-        }
-        message(&mut master, 4);
-        master.push(OP_FACE);
-        operand(&mut master, REFERENCE + 8);
-        master.push(OP_EXECEND);
-        let child_offset = master.len() as u16;
-        master.push(OP_SNAP);
-        for index in 5..9 {
-            operand(&mut master, REFERENCE + index);
-        }
-        master.push(OP_TASK_END);
-        let mut references = vec![1_000, 2_000, 3_000, 0, 0];
-        references.extend(FINAL_COORDS);
-        let player = EventBlock {
-            actor: ZONE_PLAYER_ACTOR,
-            event_ids: vec![EVENT, 0],
-            event_offsets: vec![0, child_offset],
-            event_data: master,
-            references,
-        };
-        let mut sibling = vec![OP_SLEEP, OP_REQUEST, 0];
-        sibling.extend(ZONE_PLAYER_ACTOR.to_le_bytes());
-        sibling.extend([1, OP_TASK_END]);
-        let mut owner = block(sibling, vec![]);
-        owner.actor = NPC + 1;
-        let mut host = Host::new(
-            EventDat {
-                blocks: vec![player, owner],
-            },
-            FARE,
-        )
-        .await;
-        for _ in 0..4 {
-            let step = host.step(Drive::Tick(TICK));
-            assert!(!matches!(step.advance, Advance::Ended { .. }));
-        }
-        assert!(
-            host.dialog.controls_player_position(),
-            "nested player child owns movement"
-        );
-        assert!(!super::super::should_release_on_walkaway(
-            true,
-            host.dialog.controls_player_position(),
-            Some(super::super::EVENT_WALKAWAY_YALMS + 1.0),
-        ));
-        assert!(matches!(
-            host.dialog.step(Drive::Choice(0), &DrivePermit(())),
-            Advance::Waiting
-        ));
-        assert!(matches!(
-            host.step(Drive::Tick(0.0)).advance,
-            Advance::Waiting
-        ));
-        let step = host.step(Drive::Tick(0.0));
-        assert!(matches!(step.advance, Advance::Ended { .. }));
-        // The reference keeps the real player where it stood through authored
-        // snaps (paired readback, Port Bastok event 306 and Jugner Forest
-        // event 31): no scripted POS goes out and the real position is kept.
-        assert!(
-            packets(&step).iter().all(|p| p.opcode != map::c2s::POS),
-            "an authored snap sends no c2s POS"
-        );
-        assert_eq!(host.position, INITIAL, "the real position is unchanged");
-        assert!(
-            host.dialog.snap_shown(),
-            "the drawn player is off the real one"
-        );
-        host.dialog.clear();
-        assert!(
-            host.dialog.take_snap_release(),
-            "the tick republishes the real position once the event is gone"
-        );
-        assert!(!host.dialog.take_snap_release(), "released once");
-        let shown: Vec<_> = std::iter::from_fn(|| host.receiver.try_recv().ok())
-            .filter_map(|event| match event {
-                AgentEvent::PositionChanged { pos } => Some(pos),
-                _ => None,
-            })
-            .collect();
-        let last = shown.last().expect("the snap is shown");
-        assert!(
-            (last.pos.x - 41.0).abs() < 0.001
-                && (last.pos.y - 52.0).abs() < 0.001
-                && (last.pos.z - 6.0).abs() < 0.001,
-            "the snap is drawn at the authored position"
-        );
-    }
-}
-
-async fn timed_prompt_nested_movement_contract() {
-    const OP_SNAP: u8 = 0x37;
-    const OP_REQUEST: u8 = 0x27;
-    const OP_SLEEP: u8 = 0x6F;
-    const OP_SMOVE: u8 = 0x31;
-    const OP_SPEED: u8 = 0x32;
-    let mut program = Vec::new();
-    message(&mut program, 0);
-    message(&mut program, 1);
-    program.push(OP_EXECEND);
-    let child_offset = program.len() as u16;
-    program.push(OP_SNAP);
-    for _ in 0..4 {
-        operand(&mut program, REFERENCE + 2);
-    }
-    program.push(OP_SPEED);
-    operand(&mut program, REFERENCE + 5);
-    program.extend([OP_SMOVE, 0]);
-    for index in [3, 2, 2, 4] {
-        operand(&mut program, REFERENCE + index);
-    }
-    program.extend([OP_SMOVE, 1, OP_TASK_END]);
-    let player = EventBlock {
-        actor: ZONE_PLAYER_ACTOR,
-        event_ids: vec![EVENT, 0],
-        event_offsets: vec![0, child_offset],
-        event_data: program,
-        references: vec![3, 0, 0, 41_000, 600, 40],
-    };
-    let mut request = vec![OP_SLEEP, OP_REQUEST, 0];
-    request.extend(ZONE_PLAYER_ACTOR.to_le_bytes());
-    request.extend([1, OP_TASK_END]);
-    let mut owner = block(request, vec![]);
-    owner.actor = NPC + 1;
-    let mut host = Host::new(
-        EventDat {
-            blocks: vec![player, owner],
-        },
-        FARE,
-    )
-    .await;
-    for _ in 0..4 {
-        assert!(matches!(
-            host.step(Drive::Tick(TICK)).advance,
-            Advance::Waiting
-        ));
-    }
-    assert!(
-        host.dialog.controls_player_position(),
-        "child SLEEP and REQSET run during narration"
-    );
-    let before = host.position;
-    while host.receiver.try_recv().is_ok() {}
-    let step = host.step(Drive::Tick(1.0));
-    assert!(
-        matches!(step.advance, Advance::Waiting),
-        "timed frame remains displayed"
-    );
-    let drawn: Vec<_> = std::iter::from_fn(|| host.receiver.try_recv().ok())
-        .filter_map(|event| match event {
-            AgentEvent::PositionChanged { pos } => Some(pos),
-            _ => None,
-        })
-        .collect();
-    assert!(
-        drawn.last().is_some_and(|pos| pos.pos.x > 0.0),
-        "nested player movement advances the drawn player during narration"
-    );
-    // The walk starts from an authored snap, so like the snap it moves only
-    // the drawn player: the reference kept the real player in place through
-    // such a walk (zone 102 event 205).
-    assert_eq!(host.position, before, "the real position is unchanged");
-    assert!(packets(&step)
-        .iter()
-        .all(|packet| packet.opcode != map::c2s::POS));
-    assert!(host.dialog.snap_shown(), "the walk keeps the snap drawn");
-    let step = host.step(Drive::Tick(4.0));
-    assert!(matches!(step.advance, Advance::Waiting));
-    // The higher-priority player task preempts the root until its walk finishes.
-    let frame = (0..15)
-        .find_map(|_| {
-            let step = host.step(Drive::Tick(1.0));
-            match step.advance {
-                Advance::Frame(frame) => Some(frame),
-                Advance::Waiting => None,
-                _ => panic!("the root must resume after the player task retires"),
-            }
-        })
-        .expect("the bounded walk must release the root dialog task");
-    assert_eq!(frame.auto_advance, None);
-    assert!(matches!(
-        host.step(Drive::Tick(1.0)).advance,
-        Advance::Waiting
-    ));
-}
-
 async fn acknowledgement_contract() {
     for child in [false, true] {
         for position_first in [false, true] {
@@ -613,8 +424,9 @@ async fn acknowledgement_contract() {
                         if mode == PosMode::Event {
                             ACCEPTED
                         } else {
-                            INITIAL
-                        }
+                            MOVED
+                        },
+                        "a rejected request moves only the drawn player"
                     );
                     host.position = Position {
                         pos: Vec3 {
@@ -1220,7 +1032,8 @@ async fn abort_contract() {
             packets(&step).iter().map(|p| p.opcode).collect::<Vec<_>>(),
             [map::c2s::EVENT_END]
         );
-        assert_eq!(host.position, INITIAL);
+        // The accepted position is the server's, so the cancel keeps it.
+        assert_eq!(host.position, if queued_ack { ACCEPTED } else { INITIAL });
         assert!(host.dialog.drain_scene_actions(&DrivePermit(())).is_empty());
     }
     // 0x52 case 2 with another key is not admitted; with the event's key the
@@ -1541,8 +1354,8 @@ async fn event_state_contract() {
     numeric_contract().await;
     text_input_contract().await;
     super::string_input::string_input_contract().await;
-    nested_player_position_contract().await;
-    timed_prompt_nested_movement_contract().await;
+    player_position::nested_player_position_contract().await;
+    player_position::timed_prompt_nested_movement_contract().await;
     acknowledgement_contract().await;
     server_reply_contract().await;
     submap_reply_contract().await;
@@ -2022,7 +1835,7 @@ fn actor_retention_release_requests_the_current_table_index() {
     let mut dialog = DialogSession::new(None, String::new());
     dialog.note_actor_table_position(NPC, 0x512);
     let mut seq = 7;
-    let mut position = INITIAL;
+    let position = INITIAL;
     let payload = encode_scene_actions(
         vec![
             SceneAction::RequestActor(ActorLookup(NPC)),
@@ -2031,7 +1844,7 @@ fn actor_retention_release_requests_the_current_table_index() {
         (NPC, INDEX, EVENT),
         ZONE,
         &mut seq,
-        &mut position,
+        &position,
         &events,
         &mut dialog,
     );
@@ -2045,11 +1858,12 @@ fn actor_retention_release_requests_the_current_table_index() {
 }
 
 #[test]
-fn pending_outbox_keeps_commands_and_positions_in_execution_order() {
+fn pending_outbox_keeps_commands_in_order_and_draws_the_scripted_position() {
     use ffxi_event::PendingTag;
     let (events, _) = crate::event_bus::EventSender::channel(16);
     let mut sequence = 10;
-    let mut position = INITIAL;
+    let position = INITIAL;
+    let mut dialog = DialogSession::new(None, String::new());
     let payload = encode_scene_actions(
         vec![
             SceneAction::PendingTag(PendingTag::SendTag { end_para: 1 }),
@@ -2059,9 +1873,9 @@ fn pending_outbox_keeps_commands_and_positions_in_execution_order() {
         (NPC, INDEX, EVENT),
         ZONE,
         &mut sequence,
-        &mut position,
+        &position,
         &events,
-        &mut DialogSession::new(None, String::new()),
+        &mut dialog,
     );
     let packets = framing::walk_sub_packets(&payload)
         .map(Result::unwrap)
@@ -2071,16 +1885,17 @@ fn pending_outbox_keeps_commands_and_positions_in_execution_order() {
             .iter()
             .map(|packet| packet.opcode)
             .collect::<Vec<_>>(),
-        vec![map::c2s::EVENT_END, map::c2s::POS, map::c2s::EVENT_END]
+        vec![map::c2s::EVENT_END, map::c2s::EVENT_END]
     );
     assert_eq!(
         packets
             .iter()
             .map(|packet| packet.sequence)
             .collect::<Vec<_>>(),
-        vec![10, 11, 12]
+        vec![10, 11]
     );
-    assert_eq!(position, ACCEPTED);
+    assert_eq!(position, INITIAL);
+    assert_eq!(dialog.drawn_self(), Some(ACCEPTED));
 }
 
 #[tokio::test]
