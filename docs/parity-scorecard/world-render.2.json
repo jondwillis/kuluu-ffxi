@@ -10358,12 +10358,11 @@
   {
    "family": "world-render",
    "scenario": "Riverne - Site #B01 (zone 29) night sky, weather sunshine, Vana 0:23: star points over the sky (d_ba weat fine/suny star/sta1, stored 0xFF)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.167",
-   "evidence": "docs/riverne-warp-streamer-star-view-implement-1462-w86-20261223.json; artifacts/implement-1462-w86/m_t230_ref.png, m_t230_kuluu.png, star_pairs.txt",
+   "evidence": "artifacts/implement-1462/sky33/pairs.png; artifacts/implement-1462/sky33/starfit.py; artifacts/implement-1462-w86/m_t130_ref.png, artifacts/implement-1462-w86/m_t200_ref.png, artifacts/implement-1462-w86/m_t230_ref.png; docs/riverne-warp-streamer-star-view-implement-1462-w86-20261223.json",
    "identity": "november",
-   "reason": "South view fails: Kuluu/reference star points 1.47, 1.40, 1.21 at contrast 12 at Vana 1:33, 1:58, 2:28 (earlier run 1.51 at 2:28). Same part of the dome in both. Matched stars are brighter in Kuluu in the right box. Kuluu also does not clamp the ksta alpha at 0x80 before about 2:10. Cause of the ratio not isolated (implement-1462-w86).",
-   "reason_class": "needs-fix"
+   "reason": "Within tolerance 2026-12-23 (Kuluu 0f41f2aae). South view, Vana 1:33, 1:58 and 2:28 pooled: Kuluu/reference star points 1.08, 0.99 and 1.03 at contrast 12, 20 and 30. Stars behind cloud 63 against 63 (1.25 times before). Single frames range from 0.87 to 1.19 on counts of 22 to 80; clear sky at 1:58 alone is 41 against 32."
   },
   {
    "family": "world-render",
