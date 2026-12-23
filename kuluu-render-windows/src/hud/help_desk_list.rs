@@ -349,7 +349,13 @@ fn spawn_surface(
     node.left = space::MARGIN.val();
     node.top = space::BELOW_TOP_ROW.val();
     node.width = WINDOW_WIDTH.val();
-    node.height = WINDOW_HEIGHT.val();
+    if drawing.layout == ListLayout::Wrapped {
+        // A support page's notice and answers can be longer than the other
+        // lists' window; it grows to keep every row on screen.
+        node.min_height = WINDOW_HEIGHT.val();
+    } else {
+        node.height = WINDOW_HEIGHT.val();
+    }
     node.flex_direction = FlexDirection::Column;
     node.padding = UiRect::top(metrics.top_padding.val());
     if matches!(drawing.layout, ListLayout::Entries | ListLayout::Config) {
