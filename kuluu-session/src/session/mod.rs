@@ -2055,11 +2055,15 @@ pub(crate) const ZONE_MESSAGE_OPCODES: [u16; 4] = [
 /// Whether the datagram's held zone-text lines print before this sub-packet.
 /// Only chat moves ahead of them: the reference logged the Vorseal wanes line
 /// (0x02A) before the wears-off battle message that followed it (0x029)
-/// (docs/escha-provider-paired-observations-survey-67d9-p91-20261206.json).
+/// (docs/escha-provider-paired-observations-survey-67d9-p91-20261206.json), and
+/// the assist channel's date line (0x02A) before the system message 317 (0x009)
+/// (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json).
 fn zone_lines_print_before(opcode: u16) -> bool {
     matches!(
         opcode,
-        ffxi_proto::map::s2c::BATTLE_MESSAGE | ffxi_proto::map::s2c::BATTLE_MESSAGE2
+        ffxi_proto::map::s2c::BATTLE_MESSAGE
+            | ffxi_proto::map::s2c::BATTLE_MESSAGE2
+            | ffxi_proto::map::s2c::MESSAGE
     )
 }
 
@@ -2295,7 +2299,7 @@ fn zone_message_chat_line(
         nums,
         items,
     );
-    let mut spans: Vec<crate::state::ChatSpan> =
+    let spans: Vec<crate::state::ChatSpan> =
         crate::event_dialog::spanned_entity_names(&substituted, nums, items)
             .into_iter()
             .map(|s| crate::state::ChatSpan {
@@ -2308,6 +2312,7 @@ fn zone_message_chat_line(
                 },
             })
             .collect();
+    let mut spans = split_highlight_runs(spans);
     if let Some(name) = speaker.as_deref().filter(|name| !name.is_empty()) {
         let prefix = format!("{name} : ");
         match spans.first_mut() {
@@ -2325,6 +2330,47 @@ fn zone_message_chat_line(
     }
 
     ChatLine::spanned(channel, spans)
+}
+
+/// Takes the colour marks out of a zone line and makes each run of text colour
+/// 5 a highlight span. A run lasts until the next mark, and a name keeps its
+/// own colour inside it (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json).
+fn split_highlight_runs(spans: Vec<crate::state::ChatSpan>) -> Vec<crate::state::ChatSpan> {
+    use crate::state::{ChatSpan, ChatSpanKind};
+    const HIGHLIGHT_COLOR_CODE: u8 = 5;
+    let mut out: Vec<ChatSpan> = Vec::with_capacity(spans.len());
+    let mut highlighted = false;
+    for span in spans {
+        if span.kind != ChatSpanKind::Text {
+            out.push(span);
+            continue;
+        }
+        let mut rest = span.text.as_str();
+        while !rest.is_empty() {
+            let mark = rest
+                .char_indices()
+                .find_map(|(at, c)| Some((at, c, ffxi_event::text_color_code(c)?)));
+            let (run, after) = match mark {
+                Some((at, c, _)) => (&rest[..at], &rest[at + c.len_utf8()..]),
+                None => (rest, ""),
+            };
+            if !run.is_empty() {
+                out.push(ChatSpan {
+                    text: run.to_string(),
+                    kind: if highlighted {
+                        ChatSpanKind::Highlight
+                    } else {
+                        ChatSpanKind::Text
+                    },
+                });
+            }
+            if let Some((_, _, code)) = mark {
+                highlighted = code == HIGHLIGHT_COLOR_CODE;
+            }
+            rest = after;
+        }
+    }
+    out
 }
 
 fn build_system_message_line(m: decode::SystemMessage) -> ChatLine {

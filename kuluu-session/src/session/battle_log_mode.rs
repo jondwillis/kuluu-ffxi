@@ -950,10 +950,18 @@ pub(super) fn join_own_damage_entry(lines: &mut Vec<ChatLine>, message_num: u16)
                     && [31, OTHER_RECOVER_MODE, OWN_RECOVER_OTHER_MODE]
                         .into_iter()
                         .any(|mode| lines.iter().all(|line| line.channel == recovery(mode))));
-    if !joins {
+    if joins {
+        join_rows(lines);
+    }
+}
+
+/// Makes one log entry of several rows, split by line breaks. It takes the
+/// channel and tags of the first row.
+pub(super) fn join_rows(lines: &mut Vec<ChatLine>) {
+    use crate::state::{ChatSpan, ChatSpanKind};
+    if lines.len() < 2 {
         return;
     }
-    use crate::state::{ChatSpan, ChatSpanKind};
     let rows = std::mem::take(lines);
     let spanned = rows.iter().any(|row| !row.spans.is_empty());
     let text_span = |text: &str| ChatSpan {

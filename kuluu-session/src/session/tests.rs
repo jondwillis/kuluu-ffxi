@@ -12974,8 +12974,44 @@ fn installed_gardening_lines_carry_the_moogle_as_speaker() {
 }
 
 #[test]
-fn zone_text_stays_behind_chat_and_ahead_of_battle_messages() {
+fn a_zone_line_draws_its_colour_five_run_highlighted() {
+    use crate::state::ChatSpanKind;
+    let msg = ZoneMessage {
+        message_index: 7339,
+        speaker: None,
+        actor: None,
+        nums: vec![3, 0, 0, 0],
+        chat_mode: 146,
+    };
+    let line = zone_message_chat_line(
+        &msg,
+        &msg.nums,
+        Some("{SetColor:5}Visitant Light Intensity{SetColor:1}\nPearlescent: {Num:0}".into()),
+        ChatChannel::GameMessage {
+            log_mode: Some(146),
+        },
+        &crate::event_dialog::DialogPlayer::named("Zeid"),
+        &crate::event_dialog::ItemWording::default(),
+    );
+    assert_eq!(line.text, "Visitant Light Intensity\nPearlescent: 3");
+    let spans: Vec<_> = line
+        .spans
+        .iter()
+        .map(|span| (span.text.as_str(), span.kind))
+        .collect();
+    assert_eq!(
+        spans,
+        [
+            ("Visitant Light Intensity", ChatSpanKind::Highlight),
+            ("\nPearlescent: 3", ChatSpanKind::Text)
+        ]
+    );
+}
+
+#[test]
+fn zone_text_stays_behind_chat_and_ahead_of_battle_and_system_messages() {
     use ffxi_proto::map::s2c;
+    assert!(super::zone_lines_print_before(s2c::MESSAGE));
     assert!(super::zone_lines_print_before(s2c::BATTLE_MESSAGE));
     assert!(super::zone_lines_print_before(s2c::BATTLE_MESSAGE2));
     assert!(!super::zone_lines_print_before(s2c::CHAT));

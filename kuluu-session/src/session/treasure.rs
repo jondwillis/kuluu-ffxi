@@ -197,7 +197,10 @@ impl SysMesResolver {
         let line = self
             .table()?
             .message(usize::from(message.message_id), &params)?;
-        let lines = chat_lines(&line);
+        // The reference logs message 318, whose text breaks before the area
+        // names, as one entry.
+        let mut lines = chat_lines(&line);
+        super::battle_log_mode::join_rows(&mut lines);
         (!lines.is_empty()).then_some(lines)
     }
 
@@ -908,6 +911,7 @@ mod tests {
             text(317),
             ["You will no longer be able to chat in this channel in 0 minutes."]
         );
+        assert_eq!(text(318).len(), 1, "one entry with a line break");
         assert!(text(318).join("\n").ends_with(
             "following areas: \nNorthern San d'Oria, Bastok Mines, and Windurst Walls."
         ));
@@ -937,11 +941,8 @@ mod tests {
         };
         let logout = compose(7);
         assert_eq!(
-            texts(&logout),
-            [
-                "Executing logout in 1 seconds.",
-                "Cancel healing to remain logged in."
-            ]
+            texts(&logout).join("\n"),
+            "Executing logout in 1 seconds.\nCancel healing to remain logged in."
         );
         assert_eq!(
             logout[0].channel,
