@@ -207,6 +207,7 @@ impl InputMode {
         match self {
             InputMode::PassiveCursor(s) => Some(s),
             InputMode::Chat(buf) => buf.under_link_menu.as_ref(),
+            InputMode::Menu(stack) => stack.log_focus.as_deref(),
             _ => None,
         }
     }
@@ -966,6 +967,9 @@ pub struct MenuStack {
     /// menu's `-` page-flip on the same frame. This absorbs exactly that opening
     /// press so the Commands menu lands on page 1, not page 2 (kuluu-bi1s.2).
     pub absorb_open_minus: bool,
+    /// The log window while it holds the keys over the main menu. The menu
+    /// stays drawn, and leaving the log returns to it with its cursor kept.
+    pub log_focus: Option<Box<PassiveCursorState>>,
     /// The intent of the Party row the player chose. The party command owner
     /// takes it in the same frame.
     pub party_request: Option<crate::menu_nav::PartyIntent>,
@@ -994,6 +998,11 @@ pub struct MenuStack {
 }
 
 impl MenuStack {
+    /// Whether only the main menu's Commands page is open.
+    pub fn is_main_menu(&self) -> bool {
+        matches!(self.levels.as_slice(), [level] if level.kind == MenuKind::Root)
+    }
+
     /// Opens one level without a parent. Its close handler can return directly to World.
     pub fn direct(kind: MenuKind) -> Self {
         Self {
@@ -1029,6 +1038,7 @@ impl MenuStack {
             equipment_viewport: Default::default(),
             equipment_pending_item: None,
             absorb_open_minus: true,
+            log_focus: None,
             party_request: None,
             party_pick: None,
             party_member_list: None,
@@ -1439,6 +1449,18 @@ pub struct WorldCommandsEntry {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A focused log sits over the main menu only, and the menu stays the mode.
+    #[test]
+    fn log_focus_over_the_main_menu_is_the_passive_cursor() {
+        let mut stack = MenuStack::root();
+        assert!(stack.is_main_menu());
+        stack.log_focus = Some(Box::new(PassiveCursorState::fresh_chat()));
+        let mode = InputMode::Menu(stack.clone());
+        assert!(mode.passive_cursor().is_some());
+        stack.push(MenuKind::Status);
+        assert!(!stack.is_main_menu());
+    }
 
     #[test]
     fn absorb_open_minus_fires_once_then_clears() {

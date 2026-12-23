@@ -53,7 +53,7 @@ def log_launch(side, auth_port, **fields):
         pass
 
 
-def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='Standard', chat_char_id=None, chat_layout=None, config_values=None, keybinds_file=None, master_volume=None):
+def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='Standard', chat_char_id=None, chat_layout=None, config_values=None, keybinds_file=None, padbinds_file=None, master_volume=None):
     """Isolate UI verification settings without changing the player's files.
 
     chat_char_id seeds Config > Windows so the chat log box stays visible for that character."""
@@ -106,6 +106,10 @@ def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='S
     elif keyboard and not keybinds.exists():
         keybinds.write_text(json.dumps({'preset': keyboard}) + '\n')
         keybinds.chmod(0o600)
+    if padbinds_file:
+        padbinds = config / 'gamepad.json'
+        padbinds.write_text(Path(padbinds_file).read_text())
+        padbinds.chmod(0o600)
     if chat_char_id is not None:
         seed_chat_window(config, chat_char_id)
     if config_values:
@@ -183,6 +187,7 @@ def main():
     parser.add_argument('--focus', action='store_true', default=os.environ.get('KULUU_LAUNCH_FOCUS') == '1', help='Let the window take keyboard focus at launch (default: KULUU_LAUNCH_FOCUS=1); it opens unfocused otherwise.')
     parser.add_argument('--keyboard', default='Standard', help="Keyboard preset seeded into a fresh minimal-ui settings directory (default Standard, the Full layout); 'none' seeds nothing, so the client keeps its first-run layout. The saved profile never gets a seeded file.")
     parser.add_argument('--keybinds', metavar='FILE', help='Seed the isolated profile with this keybinds.json (preset plus Key Assignment rows, for example {"preset": "Compact2", "assignments": {"movement": {"target_cursor_up": "KeyT"}}}). Replaces --keyboard.')
+    parser.add_argument('--padbinds', metavar='FILE', help='Seed the isolated profile with this gamepad.json, for example {"overrides": {"Confirm": "East", "Cancel": "South"}} to swap confirm and cancel.')
     parser.add_argument('--ui-scale', type=float, default=1.0, help='UI Scale for the minimal-ui profile, 0.5 to 2.0 (default 1.0); for layout checks at another scale.')
     parser.add_argument('--chat-keep-visible', action='store_true', help='Seed the isolated profile with Config > Windows Window 1 Reactive OFF and Minimum lines 4, so chat-reading captures see the log box after the line idles out. Without it the box hides about 5 s per line after the last line.')
     parser.add_argument('--chat-layout', choices=['Unified', 'Tabbed', 'Vertical', 'SideBySide'], help='Seed the isolated profile with this Multi-window layout (Vertical gives two log windows).')
@@ -263,7 +268,7 @@ def main():
         command.extend(['--character', args.character])
     if not args.focus:
         command.append('--unfocused')
-    runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale, args.fps_cap, None if args.keyboard.lower() == 'none' else args.keyboard, chat_char_id, args.chat_layout, config_values, args.keybinds, args.master_volume)
+    runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale, args.fps_cap, None if args.keyboard.lower() == 'none' else args.keyboard, chat_char_id, args.chat_layout, config_values, args.keybinds, args.padbinds, args.master_volume)
     if runtime:
         print(f'[run-client] minimal-ui: Reference Minimum, {args.fps_cap} FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
     # Paired captures must state this: the enhanced profile adds Kuluu-only presentation, such as the target highlight pulse.

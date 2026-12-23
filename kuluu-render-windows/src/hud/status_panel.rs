@@ -113,6 +113,9 @@ pub fn status_entry_dimmed(entry: &StatusEntry, snap: &kuluu_snapshot::SceneSnap
     if entry.kind == StatusEntryKind::JobPoints {
         return !job_points_open(snap);
     }
+    if entry.kind == StatusEntryKind::AlterEgoPoints {
+        return !trust_ascension_open(snap);
+    }
     if entry.kind == StatusEntryKind::MagicSkill {
         return !magic_skills_open(snap);
     }
@@ -152,6 +155,20 @@ pub fn merit_points_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
 pub fn job_points_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
     snap.progression.job_points.is_some()
         && kuluu_render_core::snapshot::self_jobs(snap).is_some_and(|jobs| jobs.main_level >= 99)
+}
+
+/// Key items that open Trust Ascension: the cipher bracelet (Alter Ego Points)
+/// and the Celestite Case (the type editors).
+pub const CIPHER_BRACELET_KEY_ITEM: u16 = 3361;
+pub const CELESTITE_CASE_KEY_ITEM: u16 = 3375;
+
+/// The reference enables the Trust Ascension row at main job level 99 with one
+/// of the two key items (docs/trust-ascension-research-20261202.md, F2).
+pub fn trust_ascension_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
+    kuluu_render_core::snapshot::self_jobs(snap).is_some_and(|jobs| jobs.main_level >= 99)
+        && [CIPHER_BRACELET_KEY_ITEM, CELESTITE_CASE_KEY_ITEM]
+            .iter()
+            .any(|item| snap.key_items.contains(item))
 }
 
 pub fn status_entry_count() -> usize {

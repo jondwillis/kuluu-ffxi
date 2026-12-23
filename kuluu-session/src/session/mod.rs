@@ -921,6 +921,8 @@ async fn run_map_session(
         // a second status set that carries the final Unity chat preference.
         payload.extend(build_subpacket_unity_chat_setting(sub_seq, true));
         sub_seq = sub_seq.wrapping_add(1);
+        payload.extend(build_subpacket_battlefield_req(sub_seq));
+        sub_seq = sub_seq.wrapping_add(1);
         // A shell reported equipped in the zone-in burst (s2c 0x0E0) is asked
         // for its message as the reference does.
         for (index, second) in std::mem::take(&mut ctx.pending_linkshell_requests) {
@@ -934,7 +936,7 @@ async fn run_map_session(
         tracing::info!(
             sub_seq,
             ack = ctx.server_last_seq,
-            "sent 0x00C GAMEOK, 0x076, 0x061 CLISTATUS and 0x118 in one datagram (zone-in)"
+            "sent 0x00C GAMEOK, 0x076, 0x061 CLISTATUS, 0x118 and 0x112 in one datagram (zone-in)"
         );
     }
     let announcement = InZoneAnnouncement {
@@ -2076,13 +2078,16 @@ pub(crate) const ZONE_MESSAGE_OPCODES: [u16; 4] = [
 /// (0x02A) before the wears-off battle message that followed it (0x029)
 /// (docs/escha-provider-paired-observations-survey-67d9-p91-20261206.json), and
 /// the assist channel's date line (0x02A) before the system message 317 (0x009)
-/// (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json).
+/// (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json). It logged a
+/// treasure chest's "You unlock the chest!" (0x02A) before the gil line that
+/// followed it (0x053).
 fn zone_lines_print_before(opcode: u16) -> bool {
     matches!(
         opcode,
         ffxi_proto::map::s2c::BATTLE_MESSAGE
             | ffxi_proto::map::s2c::BATTLE_MESSAGE2
             | ffxi_proto::map::s2c::MESSAGE
+            | ffxi_proto::map::s2c::SYSTEMMES
     )
 }
 

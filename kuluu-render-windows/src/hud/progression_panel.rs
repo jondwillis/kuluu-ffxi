@@ -27,6 +27,10 @@ const DIM_ROW: Color = Color::Srgba(Srgba::new(0.62, 0.62, 0.70, 1.0));
 const TRACK: Color = Color::Srgba(Srgba::new(0.47, 0.50, 0.70, 1.0));
 const THUMB: Color = Color::Srgba(Srgba::new(1.0, 0.88, 0.89, 1.0));
 
+/// The page of the Job Points job list. The Status rows that opened it stay
+/// drawn under it and under the pages it opens.
+pub const JOB_LIST_PAGE: MenuPageId = MenuPageId(5);
+
 /// What the panel shows. An empty view draws nothing.
 #[derive(Resource, Default, Debug, Clone, PartialEq, Eq)]
 pub struct ProgressionPanelView {
@@ -41,6 +45,11 @@ pub struct ProgressionPanelView {
     pub values: Vec<String>,
     /// The values drawn dim, by row. The row label keeps its color.
     pub dim_values: Vec<bool>,
+    /// A second right column after the value, by row, drawn dim when its flag
+    /// is set.
+    pub costs: Vec<Option<(String, bool)>>,
+    /// A title line over the list rows.
+    pub header: Option<String>,
     /// The rows of the menu the list opened from, drawn at the top right
     /// while the list is open, and the row the list came from.
     pub menu: Vec<String>,
@@ -339,7 +348,9 @@ fn update_list(
     counter_node.padding = UiRect::all(LIST_PADDING.val());
     let (mut description_node, description_background, description_border) = chrome::menu_frame();
     description_node.width = DESCRIPTION_WIDTH.val();
-    description_node.min_height = ROW_HEIGHT.times(3.0).plus(LIST_PADDING.times(2.0)).val();
+    // A page with a header describes its rows in a title and up to three lines.
+    let lines = if view.header.is_some() { 4.0 } else { 3.0 };
+    description_node.min_height = ROW_HEIGHT.times(lines).plus(LIST_PADDING.times(2.0)).val();
     description_node.flex_direction = FlexDirection::Column;
     description_node.padding = UiRect::all(LIST_PADDING.val());
     let view = view.clone();
@@ -373,6 +384,19 @@ fn update_list(
             .with_children(|root| {
                 root.spawn((list_node, list_background, list_border))
                     .with_children(|list| {
+                        if let Some(header) = &view.header {
+                            list.spawn((
+                                Text::new(header.clone()),
+                                style::text_font(text_size::BODY),
+                                style::text_outline(),
+                                TextColor(theme::TEXT),
+                                Node {
+                                    height: ROW_HEIGHT.val(),
+                                    flex_shrink: 0.0,
+                                    ..default()
+                                },
+                            ));
+                        }
                         for (index, (row, enabled)) in
                             rows.iter().enumerate().take(end).skip(key.start)
                         {
@@ -403,13 +427,26 @@ fn update_list(
                                     style::text_outline(),
                                     TextColor(color),
                                 ));
-                                if let Some(value) = value {
-                                    line.spawn((
-                                        Text::new(value.clone()),
-                                        style::text_font(text_size::SMALL),
-                                        TextColor(value_color),
-                                    ));
-                                }
+                                line.spawn(Node {
+                                    column_gap: space::GUTTER.val(),
+                                    ..default()
+                                })
+                                .with_children(|right| {
+                                    if let Some(value) = value {
+                                        right.spawn((
+                                            Text::new(value.clone()),
+                                            style::text_font(text_size::SMALL),
+                                            TextColor(value_color),
+                                        ));
+                                    }
+                                    if let Some(Some((cost, dim))) = view.costs.get(index) {
+                                        right.spawn((
+                                            Text::new(cost.clone()),
+                                            style::text_font(text_size::SMALL),
+                                            TextColor(if *dim { DIM_ROW } else { theme::TEXT }),
+                                        ));
+                                    }
+                                });
                             });
                         }
                         list_view::spawn_page_scrollbar(
@@ -441,18 +478,15 @@ fn update_list(
                     footer
                         .spawn((description_node, description_background, description_border))
                         .with_children(|panel| {
-                            for line in &view.description {
-                                panel.spawn((
-                                    Text::new(line.clone()),
-                                    style::text_font(text_size::BODY),
-                                    style::text_outline(),
-                                    TextColor(theme::TEXT),
-                                    Node {
-                                        min_height: ROW_HEIGHT.val(),
-                                        ..default()
-                                    },
-                                ));
-                            }
+                            // One text block: a box of separate lines is sized
+                            // before they wrap, so a wrapped line overlaps the
+                            // next.
+                            panel.spawn((
+                                Text::new(view.description.join("\n")),
+                                style::text_font(text_size::BODY),
+                                style::text_outline(),
+                                TextColor(theme::TEXT),
+                            ));
                         });
                 });
             });

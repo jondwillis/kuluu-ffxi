@@ -100,6 +100,11 @@ pub struct MorphIn {
 #[derive(Component, Debug, Clone, Copy)]
 pub struct CameraOccluder;
 
+/// The triangle list of a mesh that the camera tests, when that is only part of the drawn mesh.
+/// It indexes the mesh's own vertices.
+#[derive(Component, Debug, Clone)]
+pub struct CameraFaces(pub std::sync::Arc<[u32]>);
+
 /// Fixed-tick render-position history that smooths self movement between
 /// FixedUpdate ticks. `apply_self_prediction_system` writes the authoritative
 /// per-tick render position into `CurrRenderPos` (shifting the displaced value

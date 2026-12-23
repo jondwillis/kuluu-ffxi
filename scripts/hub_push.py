@@ -24,6 +24,8 @@ Each run sets `core.hooksPath` to the main worktree's `.githooks`, so a new clon
 """
 import argparse
 import hashlib
+import itertools
+import json
 import os
 import re
 from pathlib import Path
@@ -41,6 +43,8 @@ MAX_BYTES = 2_000_000
 ATTEMPTS = 3
 # Seconds that --status waits for the fetch. It runs from session-start hooks.
 STATUS_FETCH_SECONDS = 10
+# Seconds that a CI lookup waits for `gh`.
+CI_SECONDS = 8
 
 # Added lines that look like a credential. Variable names alone, without a value, do not match.
 SECRET_LINES = [
@@ -222,6 +226,7 @@ def publish(check_only):
         pushed = git("push", "-q", REMOTE, f"HEAD:refs/heads/{HUB}", check=False)
         if pushed.returncode == 0:
             print(f"pushed {LOCAL} to {HUB_REF}")
+            report_ci()
             return
         if not hub_moved(pushed.stderr):
             sys.exit(f"push failed:\n{pushed.stderr.strip()}")
@@ -238,6 +243,34 @@ def sync():
         print(f"{LOCAL} already includes {HUB_REF}")
         return
     integrate()
+
+
+def ci_line(runs):
+    """Say how many of the newest finished CI runs failed, or None when the newest one passed.
+
+    A cancelled run has no result; a newer push replaced it.
+    """
+    finished = [r for r in runs if r["status"] == "completed" and r["conclusion"] not in ("cancelled", "skipped")]
+    failed = list(itertools.takewhile(lambda r: r["conclusion"] != "success", finished))
+    if not failed:
+        return None
+    newest = failed[0]
+    return (f"hub: CI failed on the newest {len(failed)} finished run(s) of {HUB}, last at {newest['headSha'][:9]}. "
+            f"Fix it before new work: `gh run view {newest['databaseId']} --log-failed`.")
+
+
+def report_ci():
+    """Print the hub CI failure, if any. The local gate skips the CI test stages, so only this shows them."""
+    try:
+        listed = subprocess.run(
+            ["gh", "run", "list", "--workflow", "CI", "--branch", HUB, "--limit", "20",
+             "--json", "status,conclusion,headSha,databaseId"],
+            text=True, capture_output=True, timeout=CI_SECONDS)
+        line = ci_line(json.loads(listed.stdout)) if listed.returncode == 0 else None
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        return
+    if line:
+        print(line)
 
 
 def status():
@@ -273,6 +306,7 @@ def status():
     else:
         lines.append(f"hub: this worktree is on {branch}; merge it into {LOCAL} in the main worktree to publish.")
     print("\n".join(lines))
+    report_ci()
 
 
 def pre_push(lines):

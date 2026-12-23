@@ -455,6 +455,40 @@ impl ChocoboTicket {
     }
 }
 
+/// The exdata of a measured fish: size at bytes 0-1, weight at 2-3 and the
+/// ranked flag in bit 0 of byte 4 (FFXiMain.dll 30261102_0 0x1013EC9C, item
+/// DAT type 3). The reference shows no line for size 0.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FishMeasure {
+    pub size: u16,
+    pub weight: u16,
+    pub ranked: bool,
+}
+
+impl FishMeasure {
+    pub const ITEM_TYPE: u8 = 3;
+
+    pub fn decode(extdata: &[u8]) -> Option<Self> {
+        let word = |at: usize| {
+            Some(u16::from_le_bytes(
+                extdata.get(at..at + 2)?.try_into().ok()?,
+            ))
+        };
+        let fish = Self {
+            size: word(0)?,
+            weight: word(2)?,
+            ranked: extdata.get(4)? & 1 != 0,
+        };
+        (fish.size != 0).then_some(fish)
+    }
+
+    /// The reference writes "Ranking:×" for every ranked fish.
+    pub fn help_line(&self) -> String {
+        let rank = if self.ranked { " (Ranking:\u{d7})" } else { "" };
+        format!("<{}[Im]/{}[Pz]{rank}>", self.size, self.weight)
+    }
+}
+
 /// Unfinished Escutcheon progress from the selected slot's ITEM_ATTR extdata.
 /// See docs/escutcheon-display-research-20261202.md for the field layout.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1048,5 +1082,24 @@ mod equip_list_tests {
             EquipList::decode(&buf),
             Err(DecodeError::Truncated(EquipList::SIZE, n)) if n == EquipList::SIZE - 1
         ));
+    }
+
+    #[test]
+    fn a_measured_fish_shows_size_weight_and_rank() {
+        let exdata = |size: u16, weight: u16, ranked: u8| {
+            let mut bytes = [0u8; 24];
+            bytes[0..2].copy_from_slice(&size.to_le_bytes());
+            bytes[2..4].copy_from_slice(&weight.to_le_bytes());
+            bytes[4] = ranked;
+            bytes
+        };
+        let line = |bytes: [u8; 24]| FishMeasure::decode(&bytes).map(|fish| fish.help_line());
+        assert_eq!(line(exdata(80, 60, 0)).as_deref(), Some("<80[Im]/60[Pz]>"));
+        assert_eq!(
+            line(exdata(300, 1000, 1)).as_deref(),
+            Some("<300[Im]/1000[Pz] (Ranking:\u{d7})>")
+        );
+        assert_eq!(line(exdata(7, 0, 0)).as_deref(), Some("<7[Im]/0[Pz]>"));
+        assert_eq!(line(exdata(0, 5, 0)), None);
     }
 }

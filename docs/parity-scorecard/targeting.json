@@ -165,7 +165,7 @@
    "family": "targeting",
    "scenario": "<stnpc> initial creature selection",
    "status": "different",
-   "bead": "kuluu-next-f6s0.37.12",
+   "bead": "kuluu-next-f6s0.37.14",
    "evidence": "artifacts/implement-b978-w40/recheck34/stnpc.png; artifacts/implement-b978-w40/recheck34/stnpc2.png; earlier: ref-sh84, ref-sh91: <stpc> matches; <stnpc> starts on a different creature; <st>, <stal> not driven",
    "reason_class": "needs-fix",
    "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: paired with Kuluu 9783a022d (main35). /ma \"Dia\" <stnpc> picked the same creature on both in two samples (Tunnel Worm, Wild Rabbit), but no two-candidate view with matched cameras was staged, so the order rule stays unverified. Unengaged \"/attack <stnpc>\" gave a reference Target box and nothing in Kuluu.",

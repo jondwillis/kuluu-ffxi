@@ -17919,7 +17919,8 @@ mod pose_resolution_tests {
     }
 
     /// The reference plays the Elvaan male `ma0?` finish stage (file 61562 `main`: 24 routine
-    /// units, transitions 12 and 12, loop limit 2) through two loops, then returns to `idl0`
+    /// units, transitions 12 and 12, loop limit 2) as two loops of 0.41 s each, one per stage
+    /// duration. The stage ends after the second loop, then the actor returns to `idl0`
     /// (docs/motion-trace-paired-observations-20261204-w33.json `stage_loop_gt1`).
     #[test]
     fn a_two_loop_finish_stage_completes_two_loops_then_idles() {
@@ -17932,8 +17933,11 @@ mod pose_resolution_tests {
         let clip_id = DatId::from_str("ma0?");
         let natural = rest_clip_len_frames(&actor.animations, clip_id)
             .max(rest_clip_len_frames(&actor.battle_clips, clip_id));
-        assert!(natural > 1.0, "the caster holds ma00 ({natural})");
-        actor.begin_completion_motion(
+        assert!(
+            natural > 12.0,
+            "ma00 outlasts one stage duration ({natural})"
+        );
+        actor.begin_fitted_motion(
             clip_id,
             CompletionMotion {
                 local_clips: &[],
@@ -17958,11 +17962,12 @@ mod pose_resolution_tests {
                 break;
             }
         }
-        assert!(most_loops >= 1, "ma00 loops before it ends");
+        assert_eq!(most_loops, 2, "ma00 completes both loops before it ends");
+        // 24 routine units are 12 skeleton frames per loop.
         let released_after = released_after.expect("the finish stage ends") as f32;
         assert!(
-            (released_after - 2.0 * natural).abs() <= 1.0,
-            "the stage holds for two loops: {released_after} frames, clip {natural}"
+            (released_after - 24.0).abs() <= 1.5,
+            "each loop lasts the stage duration: {released_after} frames"
         );
         advance_actor_pose_standalone(&mut actor, 1.0, None);
         assert_eq!(body_clip(&actor).as_deref(), Some("idl0"));

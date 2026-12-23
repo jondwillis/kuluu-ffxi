@@ -583,6 +583,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_plugins((
         session_bridge::SessionBridgePlugin,
         cutscene_session::CutsceneSessionPlugin,
+        text_input::frozen::FrozenMenusPlugin,
     ));
 
     // World-click targeting must not run during the launcher / character-select

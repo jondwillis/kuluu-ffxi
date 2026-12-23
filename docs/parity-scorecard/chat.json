@@ -968,6 +968,15 @@
   },
   {
    "family": "chat",
+   "scenario": "Window 2 idle shrink on a character that never edited Config: about 5 s per row",
+   "status": "matched",
+   "bead": "kuluu-next-0v2r.3",
+   "evidence": "artifacts/implement-b978/window2/ref-fresh-character-default-shrink.png",
+   "identity": "november",
+   "reason": "Corrected 2026-12-23 (implement-b978, kuluu-next-p8cd): the earlier slow reference came from a character whose saved Resize Time was the maximum. The never-edited character Trialxr shrinks at the level-2 rate, about 5 s per row, and Kuluu now does the same."
+  },
+  {
+   "family": "chat",
    "scenario": "Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.13",
@@ -1004,6 +1013,15 @@
   },
   {
    "family": "chat",
+   "scenario": "Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, OFF after off, literal under team 5 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.13",
+   "evidence": "artifacts/implement-b978-w38/tokens/chat-lines.json; docs/trial-goldens/conflict-chat-tokens-f6s0-27-2-13.json (paired 2026-12-22, synthetic provider (not LSB-produced behaviour), local server, reference baseline profile, Kuluu build 72ef5535d)",
+   "identity": "november",
+   "reason": "Same recipe on both clients: OFF, ON, OFF, ON, literal under team 5. The earlier \"still ON after off-team3\" and \"OFF under team 5\" reading did not recur here or in the lock1 run; it matches an echo typed before the packet arrived."
+  },
+  {
+   "family": "chat",
    "bead": "kuluu-next-0v2r",
    "identity": "november",
    "scenario": "Window 2 idle shrink at minimum Resize Time: about 3 s per row on the reference, about 2.5 s per row in Kuluu",
@@ -1025,6 +1043,16 @@
    "scenario": "Window 2 idle shrink at level 2 after an explicit slider edit: about 4-5 s per row on both clients",
    "status": "matched",
    "evidence": "docs/chat-party-paired-observations-survey-5ef9-w74-20261204.json#scenarios.level_2_after_edit (survey-5ef9-w74; frames artifacts/survey-5ef9-w74)"
+  },
+  {
+   "family": "chat",
+   "bead": "kuluu-next-buf2",
+   "identity": "november",
+   "scenario": "Window 2 idle shrink follows the saved Resize Time level; a saved maximum drops a non-Hold line, and each later row, after about 30 s",
+   "status": "matched",
+   "evidence": "docs/window2-max-resize-first-drop-implement-b978-w51-20261223.json; artifacts/implement-b978-w51/c9hy/",
+   "reason": "Paired 2026-12-23 (implement-b978-w51) at maximum Resize Time: the first drop of a non-Hold Say line came at 29.5-34.5 s in both clients, then about 30 s per row (captures 6 s apart). The older 47-53 s reference value did not repeat.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "chat",
@@ -1375,15 +1403,6 @@
   },
   {
    "family": "chat",
-   "scenario": "Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, OFF after off, literal under team 5 (synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.2.13",
-   "evidence": "artifacts/implement-b978-w38/tokens/chat-lines.json; docs/trial-goldens/conflict-chat-tokens-f6s0-27-2-13.json (paired 2026-12-22, synthetic provider (not LSB-produced behaviour), local server, reference baseline profile, Kuluu build 72ef5535d)",
-   "identity": "november",
-   "reason": "Same recipe on both clients: OFF, ON, OFF, ON, literal under team 5. The earlier \"still ON after off-team3\" and \"OFF under team 5\" reading did not recur here or in the lock1 run; it matches an echo typed before the packet arrived."
-  },
-  {
-   "family": "chat",
    "scenario": "Assist lines carry the mentor rank icon on the sender echo and received lines, only with a mentor rank",
    "status": "matched",
    "reason": "Paired live 2026-12-22 (implement-b978-w38, Kuluu e06d3c2c0, ref 4cb22de game 30261102_0, local LSB slot 2, svref1111/svnat1111, Bastok Markets, real server packets). Echo and received lines carry the icon on both clients (Kuluu draws an owned pennant); a send with the mentor flag off carries none on either.",
@@ -1393,39 +1412,20 @@
   },
   {
    "family": "chat",
-   "scenario": "Compact window: 25 lines one per second, 10 visible lines and per-line lifetime",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.97",
-   "evidence": "docs/compact-chat-window-line-lifetime-20261223.json; artifacts/implement-1462-w79/",
+   "scenario": "Window 2 at maximum Resize Time with Hold on the last line's channel: time to the first row drop",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference doubles the first interval only when a Hold line opens an empty window; a later line keeps the pending time or restarts one interval, whichever is later. Kuluu scales by the newest line's channel: Hold then OFF dropped at 30-37 s against 53-63 s.",
+   "bead": "kuluu-next-buf2",
+   "evidence": "docs/window2-hold-lifetime-rule-observations-20261223.json; artifacts/implement-b978-w64/buf2/",
    "identity": "november"
   },
   {
    "family": "chat",
-   "scenario": "Window 2 idle shrink on a character that never edited Config: about 5 s per row",
+   "scenario": "Compact window: 25 lines one per second, 10 visible lines and per-line lifetime",
    "status": "matched",
-   "bead": "kuluu-next-0v2r.3",
-   "evidence": "artifacts/implement-b978/window2/ref-fresh-character-default-shrink.png",
-   "identity": "november",
-   "reason": "Corrected 2026-12-23 (implement-b978, kuluu-next-p8cd): the earlier slow reference came from a character whose saved Resize Time was the maximum. The never-edited character Trialxr shrinks at the level-2 rate, about 5 s per row, and Kuluu now does the same."
-  },
-  {
-   "family": "chat",
-   "bead": "kuluu-next-buf2",
-   "identity": "november",
-   "scenario": "Window 2 idle shrink follows the saved Resize Time level; a saved maximum drops a non-Hold line, and each later row, after about 30 s",
-   "status": "matched",
-   "evidence": "docs/window2-max-resize-first-drop-implement-b978-w51-20261223.json; artifacts/implement-b978-w51/c9hy/",
-   "reason": "Paired 2026-12-23 (implement-b978-w51) at maximum Resize Time: the first drop of a non-Hold Say line came at 29.5-34.5 s in both clients, then about 30 s per row (captures 6 s apart). The older 47-53 s reference value did not repeat.",
-   "reason_class": "needs-fix"
-  },
-  {
-   "family": "chat",
-   "scenario": "Window 2 at maximum Resize Time with Hold on the last line's channel: time to the first row drop",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-23 (implement-b978-w51): with Say Hold the reference dropped the first row at about 31-34 s; Kuluu doubled it to 63-66 s. A stored Window 1 observation shows the reference doubling, so the condition is open.",
-   "bead": "kuluu-next-buf2",
-   "evidence": "docs/window2-max-resize-first-drop-implement-b978-w51-20261223.json",
+   "bead": "kuluu-next-f6s0.27.97",
+   "evidence": "docs/compact-chat-window-line-lifetime-20261223.json; artifacts/implement-1462-w79/",
    "identity": "november"
   }
  ]

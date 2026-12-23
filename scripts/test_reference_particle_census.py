@@ -162,6 +162,10 @@ class ParticleCensus(unittest.TestCase):
         with self.assertRaises(ReadbackError):
             pc.lookup_pin(COMMIT, "other_build")
 
+    def test_drawlog_build_uses_the_plain_pin_table(self):
+        self.assertIs(pc.lookup_pin("c99668e86582bf24cc076e8a42fbabf72325cb6b", GAME),
+                      pc.lookup_pin("4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", GAME))
+
     def test_signature_mismatch_refused(self):
         with self.assertRaises(ReadbackError):
             pc.check_signatures(PIN, [[0, 0]] * len(GOOD_SIG))

@@ -2009,19 +2009,30 @@ fn retained_config_categories(stack: &MenuStack) -> Option<PaneView> {
     })
 }
 
-/// The Job Points list keeps the Status rows that opened it drawn.
+/// The Job Points list and the pages it opens keep the Status rows that
+/// opened it drawn.
 fn retained_progression_status(stack: &MenuStack) -> Option<PaneView> {
-    let top = stack.current()?;
-    if !matches!(
-        top.kind,
-        MenuKind::Provided {
-            route: super::menu_navigation::MenuRoute::Progression,
-            ..
-        }
-    ) {
+    let is_progression = |kind: MenuKind| {
+        matches!(
+            kind,
+            MenuKind::Provided {
+                route: super::menu_navigation::MenuRoute::Progression,
+                ..
+            }
+        )
+    };
+    if !is_progression(stack.current()?.kind) {
         return None;
     }
-    let level = &stack.levels[stack.levels.len().checked_sub(2)?];
+    let job_list = stack.levels.iter().rposition(|level| {
+        level.kind
+            == MenuKind::Provided {
+                route: super::menu_navigation::MenuRoute::Progression,
+                page: super::progression_panel::JOB_LIST_PAGE,
+            }
+    });
+    let opened_from = job_list.unwrap_or(stack.levels.len() - 1).checked_sub(1)?;
+    let level = &stack.levels[opened_from];
     (level.kind == MenuKind::Status).then_some(PaneView {
         kind: level.kind,
         cursor: level.cursor,
@@ -2344,7 +2355,11 @@ pub(super) struct TitleRuleVisibility<'w, 's> {
 /// HUD font has no angle-quote glyphs (kuluu-next-q7y.12).
 fn root_aware_title(view: &PaneView, dynamic: &DynamicMenu) -> String {
     if let Some(projection) = dynamic.provider_projection(view.kind) {
-        return projection.title.clone();
+        return if projection.presentation.untitled_list {
+            String::new()
+        } else {
+            projection.title.clone()
+        };
     }
     let title = menu_title(view.kind);
     if view.kind == MenuKind::Root && dynamic.root.page_hint() {
@@ -2868,6 +2883,7 @@ mod tests {
                         counter: None,
                         underlined_row: None,
                         retain_route_root: false,
+                        untitled_list: false,
                     },
                 },
             )

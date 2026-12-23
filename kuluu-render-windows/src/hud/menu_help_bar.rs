@@ -611,6 +611,14 @@ fn counter_bag(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu, active_bag:
     }
 }
 
+fn log_window_bar() -> BarContent {
+    BarContent {
+        title: crate::hud::log_view::LOG_WINDOW_TITLE.to_string(),
+        counter: None,
+        hint: crate::hud::log_view::LOG_WINDOW_HELP.to_string(),
+    }
+}
+
 /// Retail shows bag fill (used/capacity, not cursor position) beside the title
 /// for item lists (kuluu-5ndh: "20/58" fixed while the cursor scrolled), and
 /// drops it while the per-item submenu is up.
@@ -683,6 +691,10 @@ pub fn update_menu_help_bar(
     let (content, is_menu) = match presented {
         // The bar stays drawn and empty while the party-list member picker is
         // open (docs/party-menu-observations.json `member_picker`).
+        // The log window focused over the main menu titles the bar.
+        InputMode::Menu(stack) if stack.log_focus.as_ref().is_some_and(|s| !s.chat_expanded) => {
+            (Some(log_window_bar()), false)
+        }
         InputMode::Menu(stack) if stack.party_pick.is_some() => (
             Some(BarContent {
                 title: String::new(),
@@ -1030,14 +1042,9 @@ pub fn update_menu_help_bar(
             true,
         ),
         // The reference titles the F-selected log window and points at the full log.
-        InputMode::PassiveCursor(s) if s.focus == PassiveCursorFocus::Chat && !s.chat_expanded => (
-            Some(BarContent {
-                title: crate::hud::log_view::LOG_WINDOW_TITLE.to_string(),
-                counter: None,
-                hint: crate::hud::log_view::LOG_WINDOW_HELP.to_string(),
-            }),
-            false,
-        ),
+        InputMode::PassiveCursor(s) if s.focus == PassiveCursorFocus::Chat && !s.chat_expanded => {
+            (Some(log_window_bar()), false)
+        }
         InputMode::PassiveCursor(s) if s.focus == PassiveCursorFocus::StatusIcons => (
             buff_bar_content(
                 &scene.snapshot,
@@ -1670,6 +1677,7 @@ mod tests {
                         counter: Some((1, 50)),
                         underlined_row: None,
                         retain_route_root: false,
+                        untitled_list: false,
                     },
                 },
             )

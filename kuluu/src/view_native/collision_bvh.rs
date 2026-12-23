@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 use ffxi_dat::zone_interaction::ZoneInteraction;
-use kuluu_render::components::CameraOccluder;
+use kuluu_render::components::{CameraFaces, CameraOccluder};
 use kuluu_render::dat_mzb::{DrawDistance, MzbCollisionGeometry};
 use kuluu_render::snapshot::SceneState;
 use kuluu_render::zone_doors::ZoneDoors;
@@ -401,7 +401,7 @@ pub fn build_collision_bvh_system(
     draw: Res<DrawDistance>,
     scene_state: Res<kuluu_render::snapshot::SceneState>,
     query: Query<
-        (Entity, &Mesh3d, &GlobalTransform),
+        (Entity, &Mesh3d, &GlobalTransform, Option<&CameraFaces>),
         (With<CameraOccluder>, Without<CollisionBvh>),
     >,
     meshes: Res<Assets<Mesh>>,
@@ -413,7 +413,7 @@ pub fn build_collision_bvh_system(
     ) {
         return;
     }
-    for (entity, mesh3d, global) in query.iter() {
+    for (entity, mesh3d, global, faces) in query.iter() {
         let Some(mesh) = meshes.get(mesh3d.0.id()) else {
             continue;
         };
@@ -423,19 +423,19 @@ pub fn build_collision_bvh_system(
         else {
             continue;
         };
-        let Some(indices) = mesh.indices() else {
-            continue;
+        let indices: Vec<usize> = match (faces, mesh.indices()) {
+            (Some(faces), _) => faces.0.iter().map(|&i| i as usize).collect(),
+            (None, Some(indices)) => indices.iter().collect(),
+            (None, None) => continue,
         };
 
         let xform = global.to_matrix();
-        let mut tris: Vec<[Vec3; 3]> = Vec::with_capacity(indices.len() / 3);
-        let mut iter = indices.iter();
-        while let (Some(i0), Some(i1), Some(i2)) = (iter.next(), iter.next(), iter.next()) {
-            let v0 = xform.transform_point3(Vec3::from_array(positions[i0]));
-            let v1 = xform.transform_point3(Vec3::from_array(positions[i1]));
-            let v2 = xform.transform_point3(Vec3::from_array(positions[i2]));
-            tris.push([v0, v1, v2]);
-        }
+        let tris: Vec<[Vec3; 3]> = indices
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .map(|t| t.map(|i| xform.transform_point3(Vec3::from_array(positions[i]))))
+            .collect();
 
         let tri_count = tris.len();
         if tri_count == 0 {
@@ -604,6 +604,43 @@ mod bvh_tests {
 
     /// Traversal must agree with brute force on the smallest non-empty build,
     /// where the tree is a single leaf covering the whole triangle list.
+    #[test]
+    fn a_mesh_with_camera_faces_collides_by_those_faces_only() {
+        use bevy::asset::RenderAssetUsages;
+        use bevy::mesh::{Indices, PrimitiveTopology};
+        let mut app = App::new();
+        app.init_resource::<DrawDistance>()
+            .init_resource::<kuluu_render::snapshot::SceneState>()
+            .init_resource::<Assets<Mesh>>()
+            .add_systems(Update, build_collision_bvh_system);
+        app.world_mut()
+            .resource_mut::<kuluu_render::snapshot::SceneState>()
+            .snapshot
+            .myroom = Some(kuluu_snapshot::MyRoom {
+            model: 0x0121,
+            sub_map: 0,
+        });
+        let face = |z: f32| [[-1.0, -1.0, z], [1.0, -1.0, z], [0.0, 1.0, z]];
+        let mesh = Mesh::new(
+            PrimitiveTopology::TriangleList,
+            RenderAssetUsages::default(),
+        )
+        .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, [face(1.0), face(2.0)].concat())
+        .with_inserted_indices(Indices::U32((0..6).collect()));
+        let mesh = app.world_mut().resource_mut::<Assets<Mesh>>().add(mesh);
+        let occluder = (CameraOccluder, Mesh3d(mesh), GlobalTransform::IDENTITY);
+        let whole = app.world_mut().spawn(occluder.clone()).id();
+        let faces = CameraFaces([3, 4, 5].into());
+        let part = app.world_mut().spawn((occluder, faces)).id();
+        app.update();
+        let [whole, part] = [whole, part].map(|entity| {
+            let bvh = app.world().get::<CollisionBvh>(entity).unwrap();
+            bvh.ray_cast(Vec3::ZERO, Vec3::Z, 3.0)
+        });
+        assert_eq!(whole, Some(1.0));
+        assert_eq!(part, Some(2.0));
+    }
+
     #[test]
     fn single_triangle_bvh_hits_at_the_brute_force_distance() {
         let tri = [

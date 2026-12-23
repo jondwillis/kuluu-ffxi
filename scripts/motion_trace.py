@@ -32,6 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import client_pacing  # noqa: E402
+import reference_readback  # noqa: E402
 from reference_packet_tap import Control, clock_offset  # noqa: E402
 from reference_readback import ReadbackError, guard, read_stamp_commit  # noqa: E402
 
@@ -115,6 +116,7 @@ PINS = {
 # The december candidate (cee185c, upstream v0.4.28 with the fork patches) maps the same game DLL at the
 # same base. A live probe on 2026-12-19 matched every signature above and read sane values (kuluu-next-kva4.2).
 PINS[("cee185c448bb2f2b0b2b3991d84532d819d8b327", "30261102_0")] = PINS[("4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "30261102_0")]
+reference_readback.alias_drawlog_pins(PINS)
 
 SIGNATURES = """
 local m = xi.memory

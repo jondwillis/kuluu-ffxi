@@ -26,6 +26,8 @@ use kuluu_render::journal_metadata::JournalMetadataCache;
 use kuluu_render::SceneState;
 use kuluu_snapshot::{MissionCurrent, MissionLog, QuestLog, Stage, QUEST_AREA_BYTES};
 
+use super::{InputMode, MenuKind, SlashWriters};
+use crate::view_native::slash_commands::SlashOutcome;
 use crate::view_native::AppPhase;
 
 pub(super) const OWNER: MenuProviderId = MenuProviderId("missions");
@@ -35,7 +37,7 @@ pub(super) const OWNER: MenuProviderId = MenuProviderId("missions");
 const IDEOGRAPHIC_SPACE: &str = "\u{81}@";
 
 const TITLE: &str = "Missions";
-const LIST_TITLE: &str = "Allegiance";
+const LIST_TITLE: &str = "Search by Allegiance";
 const LIST_HELP: &str = "View list of current missions.";
 const NO_CURRENT: &str = "No current missions.";
 const NO_COMPLETED: &str = "No completed missions.";
@@ -103,12 +105,33 @@ const DECLINED_PROMATHIA: u16 = 1 << 3;
 const DECLINED_ADOULIN: u16 = 1 << 5;
 const DECLINED_RHAPSODIES: u16 = 1 << 6;
 
+/// The provider page a slash line opens directly. `/mission` opens the nation
+/// the mission log names, and nothing before the log arrives.
+pub(super) fn open_provider(
+    outcome: &SlashOutcome,
+    scene: &SceneState,
+    slash_writers: &SlashWriters,
+) -> Option<InputMode> {
+    let (route, page) = match outcome {
+        SlashOutcome::OpenProviderDirect { route, page } => (*route, *page),
+        SlashOutcome::OpenOwnNationMissions => {
+            let nation = usize::from(scene.snapshot.mission_log.current?.nation);
+            (MenuRoute::Missions, mission_page(nation))
+        }
+        _ => return None,
+    };
+    slash_writers
+        .provider_menu
+        .open_direct(MenuKind::Provided { route, page })
+}
+
 /// Publishes the Missions route. Without this plugin the root Missions row
 /// stays dim.
 pub struct MissionJournalPlugin;
 
 impl Plugin for MissionJournalPlugin {
     fn build(&self, app: &mut App) {
+        crate::view_native::slash_commands::register_mission_commands(app);
         app.init_resource::<MenuProviders>()
             .init_resource::<QuestJournalView>()
             .add_systems(
@@ -417,7 +440,10 @@ fn category_list(nation: Option<u8>) -> MenuPageContent {
         title: LIST_TITLE.into(),
         rows,
         vertical: MenuVerticalPolicy::Wrap,
-        presentation: MenuPresentation::default(),
+        presentation: MenuPresentation {
+            untitled_list: true,
+            ..default()
+        },
     }
 }
 

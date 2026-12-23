@@ -125,6 +125,8 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
   The hourly hygiene job tiers idle artifacts when free space falls below the reserve. Mount Kuluu so it can.
   Run `python3 scripts/storage_hygiene.py --apply` to act at once.
   Preserve active sessions and evidence. Record the recovery and the next verification check in Beads.
+- Evidence: check the exit status of `artifact_store.py evidence-dir` before you use its output.
+  Never chain a delete of raw captures after their copy in one command.
 
 ### Host reservations
 
@@ -158,13 +160,14 @@ A reservation holds client slots for one worker actor, so its later launches do 
   `cargo.py` repeats its `build slots:` line while it queues, so no-output watchdogs stay quiet.
 - Size a worker brief to end below about 150K tokens of context: one Bead or one scenario group.
   Each turn reads the whole context again, so a long worker pays more for each step. Hand a longer task back with a `Next check:`.
-  Claude Code: each host sets `autoCompactWindow` to 200000 for every model with `/autocompact`. `flow_report.py` flags a worker above 200K.
-  Codex and pi: keep the same brief size, and set the compaction limit where the harness has one.
+  The harness and the user choose the compaction limit. `flow_report.py --summary` counts workers above 200K.
 - Keep workers running up to twice the host's Cargo build slots: 4 on the MacBook, 2 on the mini. Paired workers count too.
   Every worker builds, so more workers only queue for the slots. On 2026-12-12 the mini queued 4 paired workers and ran no trial.
   One session then fills its host. A second session on the host adds a coordinator, not compute.
   The user can set another limit. `flow_report.py --summary` prints the mean workers at once.
-- One more worker per host can run above that limit when its work needs no compilation (trial from 2026-12-19).
+- Up to three more workers per host can run above that limit when their work needs no compilation (one from 2026-12-19, three from 2026-12-23).
+  A no-build worker that launches a client still needs a `host_capacity.py` reservation, so client room limits the paired ones.
+  Fill these lanes first when the build queue is long: `cargo.py` prints the queue forecast.
   Put `no-build` after the bucket tag in its description: `[standard] no-build: repair handoff fields on <id>`.
   Give it research, a reference observation, a census gap, Bead repair, or a stored-evidence check. Give it no Rust change.
   Tell it in the brief to run no `cargo.py` build, check, test, or Clippy command, and no script that compiles.

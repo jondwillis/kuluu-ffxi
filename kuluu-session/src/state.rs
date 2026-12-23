@@ -865,6 +865,8 @@ pub struct SessionState {
     /// None is unknown. This receipt does not establish current battle permission or freshness.
     #[serde(default)]
     pub received_self_server_status: Option<u8>,
+    /// 0x037's freeze flag; false after each zone-in until the server sets it.
+    pub self_frozen: bool,
 
     /// Genuine LOGIN self word within the conservatively retained current actor and zone receipt scope.
     /// None is unknown; this does not infer a Magic mode or permission.
@@ -2104,7 +2106,7 @@ pub enum InventoryUpdate {
         augment_header: Option<[u8; 2]>,
         /// The item help's extra line, from a Chocobet ticket's exdata.
         #[serde(default)]
-        help_line: Option<String>,
+        help_line: Option<(String, Option<u8>)>,
     },
 
     /// The extdata of a Maze Tabula from an authoritative ITEM_ATTR for this
@@ -2945,6 +2947,8 @@ impl SessionState {
             | AgentEvent::UnityRankingReceived { .. }
             | AgentEvent::MeritBalancesReceived { .. }
             | AgentEvent::MeritLevelsReceived { .. }
+            | AgentEvent::JobPointLevelsReceived { .. }
+            | AgentEvent::AlterEgoPointsReceived { .. }
             | AgentEvent::MapMarkerMasksReceived { .. }
             | AgentEvent::MazeUnlocksReceived(_)
             | AgentEvent::JobPointBalancesReceived { .. }
@@ -2977,6 +2981,7 @@ impl SessionState {
             | AgentEvent::SelfJobSupplementReceived { .. }
             | AgentEvent::SelfCliStatusMainJobReceived { .. }
             | AgentEvent::SelfServerStatus { .. }
+            | AgentEvent::SelfFrozenUpdated { .. }
             | AgentEvent::SelfConflictUpdated { .. }
             | AgentEvent::CsMountArmed { .. }
             | AgentEvent::SelfCastStarted { .. }
@@ -3120,9 +3125,17 @@ pub enum AgentEvent {
     MeritBalancesReceived {
         merit: ffxi_proto::progression::MeritBalances,
     },
+    /// An s2c 0x08E table: the alter ego point balance, levels and costs.
+    AlterEgoPointsReceived {
+        points: Box<ffxi_proto::alter_ego::AlterEgoPoints>,
+    },
     /// An s2c 0x08C list: the level and next cost of some or all merits.
     MeritLevelsReceived {
         entries: Vec<ffxi_proto::progression::MeritEntry>,
+    },
+    /// An s2c 0x08D list: the level and next cost of some job point categories.
+    JobPointLevelsReceived {
+        entries: Vec<ffxi_proto::progression::JobPointEntry>,
     },
     /// An s2c 0x063 type 5 block: the Job Point balances of every job.
     JobPointBalancesReceived {
@@ -4080,6 +4093,10 @@ pub enum AgentEvent {
     /// vendor/server/data/enums/animation.yaml). The server owns this — it
     /// starts and ends resting on its own (damage, status effects) — so the
     /// renderer reconciles its optimistic local stance against it.
+    /// Self 0x037 `Flags1.FreezeFlag`.
+    SelfFrozenUpdated {
+        frozen: bool,
+    },
     SelfServerStatus {
         status: u8,
         /// 0x037's `mount_id` — which mount, not whether one is being ridden.
@@ -5132,11 +5149,27 @@ pub enum AgentCommand {
         active: bool,
     },
 
+    /// Ask for the alter ego point table (c2s 0x0C2); the answer is s2c 0x08E.
+    RequestAlterEgoPoints,
+    /// Spend alter ego points to raise one category by a level (c2s 0x0C1).
+    SpendAlterEgoPoint {
+        category: u16,
+    },
     /// Raise or Lower one merit by a level (c2s 0x0BE). The server answers
     /// with the new level in s2c 0x08C and the new balance in s2c 0x063.
     SpendMerit {
         merit_id: u16,
         raise: bool,
+    },
+
+    /// Ask for every job point category (c2s 0x0C0). The server answers with
+    /// several s2c 0x08D.
+    RequestJobPoints,
+
+    /// Raise one job point category by a level (c2s 0x0BF). The server
+    /// answers with s2c 0x063 type 5, 0x08D and basic message 720.
+    SpendJobPoint {
+        id: u16,
     },
 
     /// Earn Limit Points (`limit`) or experience points from Mode Switch

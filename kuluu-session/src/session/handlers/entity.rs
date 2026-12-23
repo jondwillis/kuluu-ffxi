@@ -83,8 +83,7 @@ pub(super) fn handle(
                 if let Ok(sync) = decode::CharSync::decode(sub.data)
                     .inspect_err(|e| warn_decode_err(sub.opcode, e))
                 {
-                    send_team_word(event_tx, &sync);
-                    send_level_sync(event_tx, &sync);
+                    send_sync_marks(event_tx, &sync);
                     // The 2F bit is meaningful only on the SELF sync
                     // (vendor/server/src/map/packets/char_sync.cpp CCharSyncPacket::CCharSyncPacket).
                     if sync.id == self_char_id {
@@ -107,8 +106,7 @@ pub(super) fn handle(
                 if let Ok(sync) = decode::CharSync::decode(sub.data)
                     .inspect_err(|e| warn_decode_err(sub.opcode, e))
                 {
-                    send_team_word(event_tx, &sync);
-                    send_level_sync(event_tx, &sync);
+                    send_sync_marks(event_tx, &sync);
                 }
             } else if let Ok(pet) =
                 decode::PetSync::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -173,6 +171,7 @@ pub(super) fn handle(
                         cs.unique_no,
                         cs.server_status,
                     );
+                    let _ = event_tx.send(AgentEvent::SelfFrozenUpdated { frozen: cs.frozen });
                     let _ = event_tx.send(AgentEvent::SelfServerStatus {
                         status: cs.server_status,
                         mount_id: cs.mount_id,
@@ -394,6 +393,12 @@ fn send_team_word(event_tx: &EventSender, sync: &decode::CharSync) {
     if let Some(team_word) = sync.team_word {
         send_actor_team_word(event_tx, sync.id, team_word);
     }
+}
+
+/// Publishes the marks a type-2 record carries for the actor it names.
+fn send_sync_marks(event_tx: &EventSender, sync: &decode::CharSync) {
+    send_team_word(event_tx, sync);
+    send_level_sync(event_tx, sync);
 }
 
 /// Publishes the Level Sync icon bit of the actor a type-2 record names.

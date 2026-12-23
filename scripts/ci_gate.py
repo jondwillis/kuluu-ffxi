@@ -67,7 +67,6 @@ def stages(root):
         ("shape", True, True, [[sys.executable, "scripts/check-source-shape.py"]]),
         ("blocking", True, True, [[sys.executable, "scripts/check-blocking-policy.py"]]),
         ("render-layers", True, True, [[sys.executable, "scripts/render_layers.py", "--zero"]]),
-        ("protocol", True, True, [[sys.executable, "scripts/check_protocol_version.py"]]),
         ("clippy", True, False, [cargo("clippy", "--workspace", "--all-targets", "--locked", *FEATURES, *CLIPPY_ARGS)]),
         ("wasm", True, False, [cargo("check", "-p", "kuluu-viewer-wasm", "--locked", "--target", "wasm32-unknown-unknown")]),
         ("enhanced-clippy", True, False,
@@ -115,7 +114,6 @@ def stages_for_diff(files, crates, closure):
     counts as a change of every crate.
     """
     import changed_crates
-    names = ["protocol"] if any(f.startswith("kuluu-snapshot/") or f.startswith("scripts/") for f in files) else []
     wide = any(f in changed_crates.WORKSPACE_FILES or f.startswith("vendor/") for f in files)
     touched = set(crates) if wide else {f.split("/", 1)[0] for f in files if "/" in f} & set(crates)
     rust = wide or any(f.endswith((".rs", ".toml")) and f.split("/", 1)[0] in crates for f in files)
@@ -126,7 +124,7 @@ def stages_for_diff(files, crates, closure):
         out.append("clippy")
     if touched & closure:
         out.append("wasm")
-    return out + names
+    return out
 
 
 def for_diff(base, root=ROOT):

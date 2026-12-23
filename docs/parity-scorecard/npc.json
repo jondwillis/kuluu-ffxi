@@ -303,11 +303,11 @@
   {
    "family": "npc",
    "scenario": "Treasure chest with a key: trade flow and result lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7b3c",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p131-open.png; artifacts/survey-chest84/ref-result.png; artifacts/survey-chest84/kul-result.png; kuluu-next-0x8c.11",
+   "evidence": "artifacts/survey-chest84/ref-result.png; artifacts/survey-chest84/offer.png; artifacts/implement-b978-w66/7b3c/kul-result-fixed.png; artifacts/implement-b978-w66/7b3c/kul-offer.png; artifacts/implement-b978-w66/7b3c/kul-chatlog.json; kuluu-next-0x8c.11",
    "reason_class": "needs-fix",
-   "reason": "Same-gil November isolated-provider trial: reference displays unlock before gil award; Kuluu displays gil award before unlock. Amounts differ because provider rewards are random. Kuluu used typed trade in this trial, so its trade-menu behavior and packet order were not re-established; prior trade-flow evidence remains separate.",
+   "reason": "Gil case re-trial: Kuluu opens the chest through Commands > Trade and logs \"You unlock the chest!\" before \"obtains N gil.\", as the stored reference does. The item-reward lines are not paired.",
    "identity": "november"
   },
   {
@@ -340,12 +340,11 @@
   {
    "family": "npc",
    "scenario": "NPC Trade window: OK returns to the world with no menu open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.40.1",
-   "evidence": "artifacts/implement-b978-w40/trade-pair-tr10.png; artifacts/implement-b978-w40/trade-kuluu-after-ok.png",
+   "evidence": "docs/implement-b978-w58-observations-20261223.json; artifacts/implement-b978-w58/ref/coffer-after-ok.png; artifacts/implement-b978-w58/ref/elesca-after-ok.png; artifacts/implement-b978-w58/kuluu/coffer-after-ok.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference closes all menus after the trade. Kuluu 06ff448f3 still reopens the Commands menu with Trade focused (input_mode menu, one level) after OK on an NPC trade."
+   "reason": "A treasure coffer trade closes every menu in both (Kuluu within 0.6 s), driven by 0x037's freeze flag. An NPC without onTrade leaves the reference in Commands with Trade focused, and Kuluu does the same. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23."
   },
   {
    "family": "npc",
@@ -1335,12 +1334,11 @@
   {
    "family": "npc",
    "scenario": "Lucky Roll: the event ends on its last line and charges 100 gil at once",
-   "status": "different",
-   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/implement-b978-w44/lrp2.png",
-   "reason": "Kuluu 781bb1f29 still shows the last line with the wait marker: after 8 s gil is unchanged (8309) and [LuckyRoll]Played unset. One more Enter charges 100 gil and sets it.",
+   "status": "matched",
+   "evidence": "artifacts/implement-b978-w59/lr/w2_ref.png, w2_kuluu.png, g1.jpg, g2.jpg (paired, Mileon, Rabao, Kuluu 9da95619d with the g7j8.8 and ptu4.31 changes of this branch, which do not touch events)",
+   "reason": "Paired 2026-12-23: both clients draw the final line with the wait marker, charge nothing and leave [LuckyRoll]Played at 0 until one more Enter, then charge 100 gil and set Played. The 2026-12-01 reference observation (no marker, one Enter) did not repeat; event 100 runs MESWAIT after message 10344, which ends in 7F 31.",
    "identity": "november",
-   "bead": "kuluu-next-f6s0.27.13.1",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-f6s0.27.13.1"
   },
   {
    "family": "npc",
@@ -4325,20 +4323,20 @@
   },
   {
    "family": "npc",
-   "scenario": "Chat log: continuation lines of a 'Name :' event line are indented",
-   "status": "matched",
-   "reason": "Checked 2026-12-23 on two dialogs (Chenon and Rolandienne) at several lengths: later lines of a 'Name : ' line start two cells right in both clients, after a break and after a wrap. Wrap words differ with the font, within tolerance.",
-   "bead": "kuluu-next-yxn4.50",
-   "evidence": "docs/fish-ranking-row-layout-observations-implement-1462-w87-20261223.json; artifacts/implement-1462-w87/fs_end_ref.png, artifacts/implement-1462-w87/r16_what_ref.png, artifacts/implement-1462-w87/kf_mid_kuluu.png, artifacts/implement-1462-w87/kf_q2_kuluu.png",
-   "identity": "november"
-  },
-  {
-   "family": "npc",
    "scenario": "Event picture pages (event 225, zone 102): picture without map chrome, panned and zoomed",
    "status": "matched",
    "reason": "No map chrome; same framing, pan and zoom within 0.05 at equal elapsed time; brightness within 1 luma.",
    "bead": "kuluu-next-dwfc.3.16",
    "evidence": "docs/event-picture-view-implement-b978-w36-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chat log: continuation lines of a 'Name :' event line are indented",
+   "status": "matched",
+   "reason": "Checked 2026-12-23 on two dialogs (Chenon and Rolandienne) at several lengths: later lines of a 'Name : ' line start two cells right in both clients, after a break and after a wrap. Wrap words differ with the font, within tolerance.",
+   "bead": "kuluu-next-yxn4.50",
+   "evidence": "docs/fish-ranking-row-layout-observations-implement-1462-w87-20261223.json; artifacts/implement-1462-w87/fs_end_ref.png, artifacts/implement-1462-w87/r16_what_ref.png, artifacts/implement-1462-w87/kf_mid_kuluu.png, artifacts/implement-1462-w87/kf_q2_kuluu.png",
    "identity": "november"
   }
  ]

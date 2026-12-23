@@ -14,7 +14,12 @@
 //! Yes | No window, and only the second Yes sends c2s 0x0BE. The server
 //! answers with the new level and balance; Lower refunds nothing.
 //!
-//! Not yet driven: other merit categories and the job point category pages.
+//!
+//! A job at 99 opens its category page; see [`job_points`].
+//!
+//! Not yet driven: other merit categories and the Gifts page of Job Points.
+
+mod job_points;
 
 use bevy::prelude::*;
 use kuluu_render::hud::menu_navigation::{
@@ -22,13 +27,16 @@ use kuluu_render::hud::menu_navigation::{
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
-use kuluu_render::hud::progression_panel::{ProgressionPanelSystems, ProgressionPanelView};
+use kuluu_render::hud::progression_panel::{
+    ProgressionPanelSystems, ProgressionPanelView, JOB_LIST_PAGE,
+};
 use kuluu_render::hud::status_panel::{job_points_open, merit_points_open};
 use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render::{InputMode, MenuKind, MenuStack, SceneState};
 use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::{SceneSnapshot, Stage};
 
+use self::job_points::{JobAction, JobPointText};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use crate::view_native::command_surface::{CommandFeedback, MessageResource};
@@ -41,7 +49,7 @@ pub const MERIT_MENU: MenuPageId = MenuPageId(1);
 pub const MERIT_CATEGORIES: MenuPageId = MenuPageId(2);
 pub const MERIT_HP_MP: MenuPageId = MenuPageId(3);
 pub const MODE_SWITCH: MenuPageId = MenuPageId(4);
-pub const JOB_LIST: MenuPageId = MenuPageId(5);
+pub const JOB_LIST: MenuPageId = JOB_LIST_PAGE;
 
 /// The category rows before the per-job rows.
 const CATEGORY_NAMES: [&str; 6] = [
@@ -267,7 +275,8 @@ fn question(row: usize, spend: Spend, cost: u8) -> String {
 }
 
 fn is_own_question(text: &str) -> bool {
-    (text.starts_with("Use ") && text.contains(" merit point")) || text.starts_with("Lower your \"")
+    (text.starts_with("Use ") && (text.contains(" merit point") || text.contains(" job point")))
+        || text.starts_with("Lower your \"")
 }
 
 pub struct ProgressionMenuPlugin;
@@ -280,6 +289,17 @@ impl Plugin for ProgressionMenuPlugin {
             .register(MenuRoute::Progression, OWNER)
             .expect("Progression requires one route owner");
         app.init_resource::<ProgressionPanelView>()
+            .init_resource::<JobPointText>()
+            .add_systems(
+                Update,
+                (
+                    job_points::load_text
+                        .run_if(resource_exists_and_changed::<crate::view_native::DatRootRes>),
+                    job_points::request_levels
+                        .after(NativeProviderMenuSet::Effects)
+                        .run_if(in_state(AppPhase::InGame)),
+                ),
+            )
             .add_message::<ProviderMenuAction>()
             .add_message::<CommandFeedbackEmitted>()
             .add_systems(
@@ -360,6 +380,7 @@ fn list_page(
             counter: None,
             underlined_row: None,
             retain_route_root: false,
+            untitled_list: false,
         },
         ..page(title, rows)
     }
@@ -541,7 +562,7 @@ fn job_pages(snap: &SceneSnapshot) -> Vec<(MenuPageId, MenuPageContent)> {
                 job_name(job),
                 JOB_HELP,
                 job_level(snap, job) >= JOB_POINT_LEVEL,
-                MenuRowAction::ReadOnly,
+                MenuRowAction::Domain(JobAction::Open(job).id()),
             )
         })
         .collect();
@@ -552,6 +573,8 @@ fn publish(
     scene: Option<Res<SceneState>>,
     input: Option<Res<ProviderMenuInputAvailable>>,
     prompt: Option<Res<YesNoPrompt>>,
+    mode: Option<Res<InputMode>>,
+    text: Res<JobPointText>,
     mut providers: ResMut<MenuProviders>,
 ) {
     let Some(snap) = scene
@@ -569,6 +592,13 @@ fn publish(
     }
     if job_points_open(snap) {
         pages.extend(job_pages(snap));
+        pages.extend(job_points::pages(
+            snap,
+            &text.0,
+            |job| job_level(snap, job) >= JOB_POINT_LEVEL,
+            open_stack(mode.as_deref()),
+            prompt.is_some(),
+        ));
     }
     // An unchanged page keeps its key; clearing the route each frame gave every
     // page a new key and respawned the open list before it was drawn.
@@ -579,7 +609,11 @@ fn publish(
         MODE_SWITCH,
         JOB_LIST,
     ];
-    for id in ids.into_iter().chain(SpendPage::all().map(SpendPage::id)) {
+    for id in ids
+        .into_iter()
+        .chain(SpendPage::all().map(SpendPage::id))
+        .chain(job_points::page_ids())
+    {
         if !pages.iter().any(|(page, _)| *page == id) {
             providers.clear_page(MenuRoute::Progression, id);
         }
@@ -591,7 +625,14 @@ fn publish(
     }
 }
 
-/// What one merit action asks of the world beyond the menu stack.
+fn open_stack(mode: Option<&InputMode>) -> Option<&MenuStack> {
+    match mode? {
+        InputMode::Menu(stack) => Some(stack),
+        _ => None,
+    }
+}
+
+/// What one merit or job point action asks of the world beyond the menu stack.
 #[derive(Debug, PartialEq)]
 enum Effect {
     None,
@@ -668,14 +709,18 @@ fn apply_actions(
         {
             continue;
         }
-        let (Some(merit_action), Some(scene), Some(InputMode::Menu(stack))) = (
-            MeritAction::of(action.action),
-            scene.as_deref(),
-            mode.as_deref_mut(),
-        ) else {
+        let (Some(scene), Some(InputMode::Menu(stack))) = (scene.as_deref(), mode.as_deref_mut())
+        else {
             continue;
         };
-        match step(stack, merit_action, &scene.snapshot) {
+        let effect = if let Some(action) = MeritAction::of(action.action) {
+            step(stack, action, &scene.snapshot)
+        } else if let Some(action) = JobAction::of(action.action) {
+            job_points::step(stack, action, &scene.snapshot)
+        } else {
+            continue;
+        };
+        match effect {
             Effect::None => {}
             Effect::Refuse => {
                 feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
@@ -686,7 +731,7 @@ fn apply_actions(
             Effect::Send(request) => {
                 if let Some(command) = command.as_deref() {
                     if let Err(error) = command.0.try_send(request) {
-                        tracing::warn!(%error, "merit point spend not queued");
+                        tracing::warn!(%error, "point spend not queued");
                     }
                 }
             }
@@ -698,12 +743,16 @@ fn apply_actions(
 fn publish_prompt(
     mode: Option<Res<InputMode>>,
     scene: Option<Res<SceneState>>,
+    text: Res<JobPointText>,
     prompt: Option<ResMut<YesNoPrompt>>,
 ) {
     let Some(mut prompt) = prompt else {
         return;
     };
-    let want = mode.as_deref().and_then(|mode| {
+    let job = open_stack(mode.as_deref())
+        .zip(scene.as_deref())
+        .and_then(|(stack, scene)| job_points::prompt(stack, &scene.snapshot, &text.0));
+    let merit = mode.as_deref().and_then(|mode| {
         let InputMode::Menu(stack) = mode else {
             return None;
         };
@@ -721,7 +770,7 @@ fn publish_prompt(
         let state = MeritState::of(&scene.as_deref()?.snapshot, merit);
         Some((question(merit, spend, state.next_cost), level.cursor.min(1)))
     });
-    match want {
+    match job.or(merit) {
         Some(want) => {
             if prompt.0.as_ref() != Some(&want) {
                 prompt.0 = Some(want);
@@ -801,8 +850,7 @@ fn panel_for(snap: &SceneSnapshot, page: MenuPageId, cursor: usize) -> Progressi
                 menu_cursor: 0,
                 values,
                 dim_values,
-                levels_above: 0,
-                rows: Vec::new(),
+                ..default()
             }
         }
         JOB_LIST => {
@@ -814,7 +862,6 @@ fn panel_for(snap: &SceneSnapshot, page: MenuPageId, cursor: usize) -> Progressi
                 .and_then(|points| points.job(job))
                 .copied()
                 .unwrap_or_default();
-            let abbrev = ffxi_vocab::job_names::abbrev(u16::from(job)).unwrap_or_default();
             ProgressionPanelView {
                 counters: vec![
                     counter(
@@ -826,12 +873,7 @@ fn panel_for(snap: &SceneSnapshot, page: MenuPageId, cursor: usize) -> Progressi
                         format!("{}/{JOB_POINTS_MAX} P", points.job_points),
                     ),
                 ],
-                description: vec![
-                    job_name(job),
-                    format!(
-                        "Adjust various abilities for {abbrev} lv. {JOB_POINT_LEVEL} or above."
-                    ),
-                ],
+                description: vec![job_name(job)],
                 list: true,
                 ..default()
             }
@@ -843,10 +885,14 @@ fn panel_for(snap: &SceneSnapshot, page: MenuPageId, cursor: usize) -> Progressi
 fn update_panel(
     mode: Option<Res<InputMode>>,
     scene: Option<Res<SceneState>>,
+    text: Res<JobPointText>,
     mut panel: ResMut<ProgressionPanelView>,
 ) {
     let next = match (mode.as_deref(), scene.as_deref()) {
-        (Some(InputMode::Menu(stack)), Some(scene)) => panel_under(stack, &scene.snapshot),
+        (Some(InputMode::Menu(stack)), Some(scene)) => {
+            job_points::panel(stack, &scene.snapshot, &text.0)
+                .unwrap_or_else(|| panel_under(stack, &scene.snapshot))
+        }
         _ => ProgressionPanelView::default(),
     };
     panel.set_if_neq(next);
@@ -971,6 +1017,7 @@ mod tests {
         app.insert_resource(scene)
             .init_resource::<ProviderMenuInputAvailable>()
             .init_resource::<MenuProviders>()
+            .init_resource::<JobPointText>()
             .add_systems(Update, publish);
         app.world_mut()
             .resource_mut::<MenuProviders>()
@@ -1037,13 +1084,7 @@ mod tests {
             ("Capacity Points".into(), "0/30000".into())
         );
         assert_eq!(jobs.counters[1].1, "500/500 P");
-        assert_eq!(
-            jobs.description,
-            [
-                "Warrior",
-                "Adjust various abilities for WAR lv. 99 or above."
-            ]
-        );
+        assert_eq!(jobs.description, ["Warrior"]);
     }
 
     #[test]

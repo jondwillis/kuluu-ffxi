@@ -617,6 +617,9 @@ fn report_effect_coverage(file_id: u32, report: &EffectCoverageReport) {
     }
 }
 
+/// Weapon skill animations from here on index the per-race high table.
+const HIGH_TABLE_FIRST_ANIMATION: u16 = 0x100;
+
 /// How a completion effect DAT's `main` runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CompletionExecutor {
@@ -626,15 +629,25 @@ pub enum CompletionExecutor {
     Tasks,
     /// [`Self::Tasks`] with the item motion contract.
     ItemTasks,
+    /// [`Self::Flatten`] with each Motion stage fitting one loop of its clip into the stage
+    /// duration.
+    FittedFlatten,
 }
 
 impl CompletionExecutor {
     /// Spell and item completions run as task graphs. A spell `main` blocks on the caster's
     /// finish routine (0x3C `shbk`), which blocks on the global `wash`, so the spell's own
     /// sounds wait for the finish motion. Weapon skills, abilities and mob skills keep the
-    /// flatten.
-    pub fn for_category(action_kind: u8) -> Self {
+    /// flatten. A category 14 finish and a high-table weapon skill also fit their Motion stages
+    /// (docs/motion-trace-paired-observations-20261204-w33.json `stage_loop_gt1`).
+    pub fn for_action(action_kind: u8, animation: Option<u16>) -> Self {
         match action_kind {
+            ffxi_proto::melee::CATEGORY_DANCE_FINISH => Self::FittedFlatten,
+            ffxi_proto::melee::CATEGORY_SKILL_FINISH
+                if animation.is_some_and(|a| a >= HIGH_TABLE_FIRST_ANIMATION) =>
+            {
+                Self::FittedFlatten
+            }
             ffxi_proto::melee::CATEGORY_ITEM_FINISH => Self::ItemTasks,
             ffxi_proto::melee::CATEGORY_MAGIC_FINISH => Self::Tasks,
             _ => Self::Flatten,
@@ -672,6 +685,10 @@ fn apply_action_dispatch(
         CompletionExecutor::Tasks => ActiveScheduler::task_graph(&lookup),
         CompletionExecutor::Flatten => {
             ActiveScheduler::from_action_routine(&lookup, b"main", action_result)
+        }
+        CompletionExecutor::FittedFlatten => {
+            ActiveScheduler::from_action_routine(&lookup, b"main", action_result)
+                .map(ActiveScheduler::fitting_motion_loops)
         }
     };
     let active = active.or_else(|| {
@@ -2592,7 +2609,6 @@ fn weapon_skill_file_id(
     race: u8,
     main_dll: &ffxi_dat::main_dll::MainDll,
 ) -> Option<u32> {
-    const HIGH_TABLE_FIRST_ANIMATION: u16 = 0x100;
     if let Some(high) = animation.checked_sub(HIGH_TABLE_FIRST_ANIMATION) {
         let base = main_dll.base_high_weapon_skill_index(race)?;
         return Some(u32::from(base) + u32::from(high));
@@ -2745,7 +2761,7 @@ pub fn dispatch_action_started(
             .get(actor_entity)
             .ok()
             .and_then(|l| skeleton_race_byte(&l.0));
-        let executor = CompletionExecutor::for_category(action_kind);
+        let executor = CompletionExecutor::for_action(action_kind, animation);
         let action_result = ActionResultFields {
             info: outcome.map(|(info, _, _)| u32::from(info)),
             param: first_value,
@@ -3713,17 +3729,13 @@ pub fn apply_cutscene_actor_cues(
     }
 }
 
-// The routine the caster's cast-start effects were flattened from, so an interrupt can stop the
-// generators it spawned. research/xim Actor.kt startCasting enqueues the whole model
-// routine, not just its Motion stage.
-// `posed` latches once the caster is observed in the looping cast pose. Cast routines with no
-// Motion stage (retail `caso`/`calg`/`cage`) never set it, so the heuristic teardown below must
-// not read "not posing" as "cast over" — for those the 0x2D stops and the interrupt signal are
-// the only correct ends.
+/// The routine the caster's cast-start effects were flattened from, held until the server's finish or
+/// interrupt stops the generators it spawned. The caster's pose does not end it: a caster who moves
+/// drops the pose at once, while the reference keeps the casting particles until the interrupt
+/// arrives (docs/cast-effect-interrupt-census-implement-b978-w65-20261223.json).
 #[derive(Component, Debug, Clone, Copy)]
 pub struct CastRoutine {
     pub routine: [u8; 4],
-    pub posed: bool,
 }
 
 /// The `ca??` FourCC a monster's readying (category 7) started, held until the finish or the next
@@ -3970,10 +3982,7 @@ pub fn dispatch_cast_routine_started(
         started_now.insert(actor_entity, name);
         commands
             .entity(actor_entity)
-            .try_insert(CastRoutine {
-                routine: name,
-                posed: false,
-            })
+            .try_insert(CastRoutine { routine: name })
             .try_insert(ActionTarget(
                 target_id.and_then(|id| tracked.by_id.get(&id).copied()),
             ));
@@ -4680,32 +4689,6 @@ pub fn stage_summary(active: &ActiveScheduler) -> String {
     }
 }
 
-// Belt-and-braces stop for the case retail's 0x2D StopParticle stages cannot reach: an
-// interrupted cast never runs the spell DAT's `main`. Only a cast that was OBSERVED posing and
-// then stopped counts as ended — see CastRoutine::posed.
-#[cfg(not(target_arch = "wasm32"))]
-pub fn stop_cast_effects_when_cast_ends(
-    mut q_cast: Query<(Entity, &mut CastRoutine, &Children)>,
-    q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
-    mut sim: ResMut<crate::particle_sim::ParticleSimulator>,
-    mut commands: Commands,
-) {
-    for (entity, mut cast, children) in &mut q_cast {
-        let Some(actor) = children.iter().find_map(|c| q_render.get(c).ok()) else {
-            continue;
-        };
-        if actor.cast_posing() {
-            cast.posed = true;
-            continue;
-        }
-        if !cast.posed {
-            continue;
-        }
-        sim.stop_routine(entity, cast.routine);
-        commands.entity(entity).remove::<CastRoutine>();
-    }
-}
-
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_stop_particle_stages(
     mut events: MessageReader<SchedulerStageEvent>,
@@ -5330,11 +5313,6 @@ impl Plugin for SchedulerRuntimePlugin {
                     .after(kuluu_render_actors::combat_stance::predict_entities_system)
                     .after(kuluu_render_actors::combat_stance::ground_remote_movers_system),
             );
-            app.add_systems(
-                Update,
-                stop_cast_effects_when_cast_ends
-                    .after(kuluu_render_actors::ffxi_actor_render::tick_live_ffxi_actors),
-            );
             app.add_systems(Last, trace_actor_yaw);
         }
     }
@@ -5402,13 +5380,7 @@ mod tests {
         running.push(named(*b"idl0"));
         let actor = app
             .world_mut()
-            .spawn((
-                running,
-                CastRoutine {
-                    routine: *b"cabk",
-                    posed: false,
-                },
-            ))
+            .spawn((running, CastRoutine { routine: *b"cabk" }))
             .id();
 
         app.world_mut()
@@ -5895,11 +5867,11 @@ mod tests {
             CATEGORY_MOB_SKILL_FINISH, CATEGORY_SKILL_FINISH,
         };
         assert_eq!(
-            CompletionExecutor::for_category(CATEGORY_MAGIC_FINISH),
+            CompletionExecutor::for_action(CATEGORY_MAGIC_FINISH, None),
             CompletionExecutor::Tasks
         );
         assert_eq!(
-            CompletionExecutor::for_category(CATEGORY_ITEM_FINISH),
+            CompletionExecutor::for_action(CATEGORY_ITEM_FINISH, None),
             CompletionExecutor::ItemTasks
         );
         for category in [
@@ -5908,8 +5880,17 @@ mod tests {
             CATEGORY_MOB_SKILL_FINISH,
         ] {
             assert_eq!(
-                CompletionExecutor::for_category(category),
+                CompletionExecutor::for_action(category, Some(0)),
                 CompletionExecutor::Flatten
+            );
+        }
+        for (category, animation) in [
+            (ffxi_proto::melee::CATEGORY_DANCE_FINISH, 20),
+            (CATEGORY_SKILL_FINISH, HIGH_TABLE_FIRST_ANIMATION + 15),
+        ] {
+            assert_eq!(
+                CompletionExecutor::for_action(category, Some(animation)),
+                CompletionExecutor::FittedFlatten
             );
         }
     }
@@ -5945,6 +5926,40 @@ mod tests {
                 first_value: Some(0),
                 first_resolution: None,
             });
+    }
+
+    #[test]
+    fn a_started_cast_keeps_its_effects_until_the_server_interrupt() {
+        let mut app = App::new();
+        app.init_resource::<kuluu_render_core::snapshot::EventLog>()
+            .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
+            .init_resource::<crate::particle_sim::ParticleSimulator>()
+            .init_resource::<kuluu_render_actors::ffxi_actor_render::SpellSuffixCache>()
+            .insert_resource(kuluu_render_actors::ffxi_actor_render::ActorDatRoot(None))
+            .add_systems(Update, dispatch_cast_routine_started);
+        let running = ActiveScheduler::from_scheduler(&Scheduler {
+            name: *b"cani",
+            stages: Vec::new(),
+        });
+        let actor = app
+            .world_mut()
+            .spawn((
+                ActiveSchedulers::one(running),
+                CastRoutine { routine: *b"cani" },
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
+            .by_id
+            .insert(ITEM_USER, actor);
+        let start = kuluu_render_actors::ffxi_actor_render::MAGIC_START_CATEGORY;
+        app.update();
+        assert!(app.world().entity(actor).contains::<CastRoutine>());
+        push_item_action(&mut app, start, u32::from_le_bytes(*b"spni"), 0);
+        app.update();
+        assert!(!app.world().entity(actor).contains::<CastRoutine>());
+        let left = app.world().get::<ActiveSchedulers>(actor).expect("kept");
+        assert!(left.routines.is_empty());
     }
 
     // A movement interruption delivers category 9 `spit` and no finish

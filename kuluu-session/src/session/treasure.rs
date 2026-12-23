@@ -64,6 +64,33 @@ impl TitleText {
     }
 }
 
+/// What a guild sale receipt reports besides the items sold.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum GuildNotice {
+    /// The stock filled before the whole offer was taken.
+    StockFilled,
+    /// Nothing was sold.
+    Refused,
+}
+
+impl GuildNotice {
+    fn table_entry(self) -> usize {
+        match self {
+            Self::StockFilled => 131,
+            Self::Refused => 154,
+        }
+    }
+
+    fn fallback_text(self) -> &'static str {
+        match self {
+            Self::StockFilled => {
+                "The guild could not purchase the full amount.\nIts stock of that item became full."
+            }
+            Self::Refused => "You were unable to carry out that transaction.",
+        }
+    }
+}
+
 impl SysMesResolver {
     pub(super) fn new(root: Option<std::sync::Arc<ffxi_dat::DatRoot>>) -> Self {
         Self {
@@ -288,6 +315,32 @@ impl SysMesResolver {
             "",
             text,
         )
+    }
+
+    /// The lines a guild sale that did not take the whole offer prints, from
+    /// the install's client strings, one chat line per text line. The
+    /// reference drew them in the refusal colour
+    /// (docs/npc-exchange-paired-observations-20261201.json, case guild-sale).
+    pub(super) fn guild_notice(&mut self, notice: GuildNotice) -> Vec<ChatLine> {
+        use ffxi_dat::xistring::{XiStringTable, FORMAT_TEXT_CLIENTS, REFUSAL_TEXT_FILE_ID};
+        let text = self
+            .root
+            .as_deref()
+            .filter(|root| FORMAT_TEXT_CLIENTS.contains(&root.profile().name()))
+            .and_then(|root| XiStringTable::open(root, REFUSAL_TEXT_FILE_ID))
+            .and_then(|table| table.text(notice.table_entry()))
+            .unwrap_or_else(|| notice.fallback_text().to_string());
+        text.lines()
+            .map(|line| {
+                ChatLine::plain(
+                    ChatChannel::GameMessage {
+                        log_mode: Some(crate::delivery_box::REFUSAL_LOG_MODE),
+                    },
+                    "",
+                    line.to_string(),
+                )
+            })
+            .collect()
     }
 
     /// The line a taken or returned Receive-box parcel prints, such as "You

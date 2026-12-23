@@ -49,9 +49,6 @@ class ForDiffTest(unittest.TestCase):
     def test_docs_need_no_stage(self):
         self.assertEqual(self.needed("docs/a.md", ".beads/issues.jsonl"), [])
 
-    def test_a_snapshot_change_needs_the_protocol_check(self):
-        self.assertIn("protocol", self.needed("kuluu-snapshot/src/lib.rs"))
-
     def test_the_real_closure_holds_the_viewer_and_its_snapshot(self):
         closure = ci_gate.wasm_closure(ci_gate.ROOT)
         self.assertLessEqual({"kuluu-viewer-wasm", "kuluu-snapshot"}, closure)

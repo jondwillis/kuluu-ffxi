@@ -10600,34 +10600,6 @@
   },
   {
    "family": "world-render",
-   "scenario": "Engaged player-race monster that turns toward the player during a standing swing: idle after the turn routine (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference returns to btl0 when the orientation hold ends; Kuluu keeps idl0 until the next swing.",
-   "bead": "kuluu-next-w7r7.147",
-   "evidence": "docs/race-standing-swing-release-paired-implement-1462-w65-20261222.json | artifacts/implement-1462-w65/stand_b (Kuluu c73538ce3, reference pin 4cb22de1 game 30261102_0, --timing, synthetic provider synmob Cirdas 270)",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Player-race look with two katanas: which standing swing routine (ati4 or ati5) each swing plays (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "reason": "Paired on the w69 build: 14 of 14 swings play the same clip, starting ati5. Unarmed also matches, 9 of 9.",
-   "bead": "kuluu-next-w7r7.148",
-   "evidence": "docs/shadow-and-swing-order-fixes-paired-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/swings/fixed",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Al'Taieu: ground shadows of actors on the green floor (terrain type 8)",
-   "status": "matched",
-   "reason": "Paired on the w69 build: no shadow on either client on the green floor; the platform and West Ronfaure still draw it on both. Terrain type 9 not visited.",
-   "bead": "kuluu-next-fk50.178",
-   "evidence": "docs/shadow-and-swing-order-fixes-paired-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/fixed/shadow",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
    "scenario": "Black magic cast aura: nested outline echoes around the caster pillar",
    "status": "different",
    "reason_class": "needs-fix",
@@ -10656,15 +10628,6 @@
   },
   {
    "family": "world-render",
-   "scenario": "Player-race look chasing the player 8 to 11 yalms: no side step clip before the run (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "reason": "8 of 8 legs: neither client plays mvl0 or mvr0 before run0; Kuluu 28.3 to 28.5 fps, reference 29.1 fps.",
-   "bead": "kuluu-next-w7r7.149",
-   "evidence": "docs/chase-travel-pick-and-respawn-swing-implement-1462-w78-20261223.json | Kuluu 6b06a2b02, --timing",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
    "scenario": "A standing character requests no footstep while a server-triggered routine changes its pose (s2c 0x038 / 0x03A, synthetic provider)",
    "status": "matched",
    "reason": "Matches: no se101005 after casm, shge, shwh, 0x03A types 0 and 4; running still steps every 0.34 s.",
@@ -10683,38 +10646,11 @@
   },
   {
    "family": "world-render",
-   "scenario": "Engaged monster respawned under the same id: which standing swing routine its first swing plays (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "reason": "3 of 3 kills after an at0? swing: both clients play at0? first after the respawn; the reference record reads 0 on the new actor.",
-   "bead": "kuluu-next-w7r7.151",
-   "evidence": "docs/chase-travel-pick-and-respawn-swing-implement-1462-w78-20261223.json | Kuluu ec3a8b422 plus the 6b06a2b02 change, --timing",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
    "scenario": "Own position and c2s 0x015 during and after Southern San d'Oria event 2000, which draws the player elsewhere and returns it",
    "status": "matched",
    "reason": "Both clients draw the player at (90.80, -54.93), hold the own position and c2s 0x015 at the start, and draw the player at the start again after the event.",
    "bead": "kuluu-next-ovky",
    "evidence": "docs/event-player-end-position-implement-b978-w36-20261223.json",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Zone warp point swirl (weighted mesh with sec3 0x6E distance morph): hue and extent over the warp, zones 29 and 30",
-   "status": "matched",
-   "reason": "Paired: the dome pose draws at the warp point with matching hue and extent. Brightness 1.06 to 1.17 in single frames of an animated effect (implement-1462-w86).",
-   "bead": "kuluu-next-8y7r",
-   "evidence": "docs/riverne-warp-morph-sky-implement-1462-w86-20261223.json; artifacts/implement-1462-w86/night29w_new_ref.png, night29w_new_kuluu.png, z30_new_ref.png, z30_new_kuluu.png",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Riverne - Site #B01 (zone 29) warp point, night: green streamer from the swirl to the ground",
-   "status": "matched",
-   "reason": "Billboard bit 0x200 now selects the ZYX Euler order. Hue, sweep and ground tint agree with the stored reference frames (implement-1462-w86).",
-   "bead": "kuluu-next-0a3l",
-   "evidence": "docs/riverne-warp-streamer-star-view-implement-1462-w86-20261223.json; artifacts/implement-1462-w86/spin_15.png, m_t200_ref.png, spin_13.png, south29_new_ref.png",
    "identity": "november"
   },
   {
@@ -10733,6 +10669,70 @@
    "reason": "2026-12-23 implement-b978-w60: paired census over three casts per client; neri gn20/gn21/gn23 end about 1 s after the finish burst starts in both.",
    "bead": "kuluu-next-dwfc.23",
    "evidence": "docs/cast-effect-census-implement-b978-w60-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Engaged player-race monster that turns toward the player during a standing swing: idle after the turn routine (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference returns to btl0 when the orientation hold ends; Kuluu keeps idl0 until the next swing.",
+   "bead": "kuluu-next-w7r7.147",
+   "evidence": "docs/race-standing-swing-release-paired-implement-1462-w65-20261222.json | artifacts/implement-1462-w65/stand_b (Kuluu c73538ce3, reference pin 4cb22de1 game 30261102_0, --timing, synthetic provider synmob Cirdas 270)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Player-race look with two katanas: which standing swing routine (ati4 or ati5) each swing plays (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired on the w69 build: 14 of 14 swings play the same clip, starting ati5. Unarmed also matches, 9 of 9.",
+   "bead": "kuluu-next-w7r7.148",
+   "evidence": "docs/shadow-and-swing-order-fixes-paired-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/swings/fixed",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Al'Taieu: ground shadows of actors on the green floor (terrain type 8)",
+   "status": "matched",
+   "reason": "Paired on the w69 build: no shadow on either client on the green floor; the platform and West Ronfaure still draw it on both. Terrain type 9 not visited.",
+   "bead": "kuluu-next-fk50.178",
+   "evidence": "docs/shadow-and-swing-order-fixes-paired-implement-1462-w69-20261222.json; artifacts/implement-1462-w69/fixed/shadow",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Player-race look chasing the player 8 to 11 yalms: no side step clip before the run (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "8 of 8 legs: neither client plays mvl0 or mvr0 before run0; Kuluu 28.3 to 28.5 fps, reference 29.1 fps.",
+   "bead": "kuluu-next-w7r7.149",
+   "evidence": "docs/chase-travel-pick-and-respawn-swing-implement-1462-w78-20261223.json | Kuluu 6b06a2b02, --timing",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Engaged monster respawned under the same id: which standing swing routine its first swing plays (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "3 of 3 kills after an at0? swing: both clients play at0? first after the respawn; the reference record reads 0 on the new actor.",
+   "bead": "kuluu-next-w7r7.151",
+   "evidence": "docs/chase-travel-pick-and-respawn-swing-implement-1462-w78-20261223.json | Kuluu ec3a8b422 plus the 6b06a2b02 change, --timing",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone warp point swirl (weighted mesh with sec3 0x6E distance morph): hue and extent over the warp, zones 29 and 30",
+   "status": "matched",
+   "reason": "Paired: the dome pose draws at the warp point with matching hue and extent. Brightness 1.06 to 1.17 in single frames of an animated effect (implement-1462-w86).",
+   "bead": "kuluu-next-8y7r",
+   "evidence": "docs/riverne-warp-morph-sky-implement-1462-w86-20261223.json; artifacts/implement-1462-w86/night29w_new_ref.png, night29w_new_kuluu.png, z30_new_ref.png, z30_new_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Riverne - Site #B01 (zone 29) warp point, night: green streamer from the swirl to the ground",
+   "status": "matched",
+   "reason": "Billboard bit 0x200 now selects the ZYX Euler order. Hue, sweep and ground tint agree with the stored reference frames (implement-1462-w86).",
+   "bead": "kuluu-next-0a3l",
+   "evidence": "docs/riverne-warp-streamer-star-view-implement-1462-w86-20261223.json; artifacts/implement-1462-w86/spin_15.png, m_t200_ref.png, spin_13.png, south29_new_ref.png",
    "identity": "november"
   },
   {

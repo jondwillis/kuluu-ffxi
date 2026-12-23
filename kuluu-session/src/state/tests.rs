@@ -280,6 +280,38 @@ fn disconnect_clears_the_mog_house_floor_state() {
 }
 
 #[test]
+fn alter_ego_table_replaces_survives_zoning_and_clears_on_logout() {
+    let mut s = SessionState::default();
+    let mut points = ffxi_proto::alter_ego::AlterEgoPoints {
+        points: 50,
+        ..Default::default()
+    };
+    points.upgrades[8] = 3;
+    let event = AgentEvent::AlterEgoPointsReceived {
+        points: Box::new(points),
+    };
+    assert!(s.progression.alter_ego.is_none());
+    assert!(s.apply_event(&event));
+    assert!(!s.apply_event(&event));
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(230),
+        to: 231,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert_eq!(s.progression.alter_ego.map(|t| t.upgrades[8]), Some(3));
+    let empty = AgentEvent::AlterEgoPointsReceived {
+        points: Box::default(),
+    };
+    assert!(s.apply_event(&empty));
+    assert_eq!(s.progression.alter_ego, Some(Default::default()));
+    s.apply_event(&AgentEvent::Disconnected {
+        reason: "test".into(),
+    });
+    assert!(s.progression.alter_ego.is_none());
+}
+
+#[test]
 fn zone_change_sets_and_clears_myroom() {
     let mut s = SessionState {
         char_id: Some(0xCAFE),
@@ -3500,6 +3532,8 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::RequestCurrencies { .. } => (),
         AgentCommand::SetUnityChat { .. } => (),
         AgentCommand::SpendMerit { .. } => (),
+        AgentCommand::RequestJobPoints => (),
+        AgentCommand::SpendJobPoint { .. } => (),
         AgentCommand::SetMeritMode { .. } => (),
         AgentCommand::LinkRequestCancel { .. } => (),
         AgentCommand::RequestConquest => (),
@@ -3627,6 +3661,8 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::AhSellConfirm { .. } => (),
         AgentCommand::AhSalesStatus { .. } => (),
         AgentCommand::AhCancelSale { .. } => (),
+        AgentCommand::RequestAlterEgoPoints => (),
+        AgentCommand::SpendAlterEgoPoint { .. } => (),
     }
 }
 
@@ -3774,6 +3810,8 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::UnityRankingReceived { .. } => (),
         AgentEvent::MeritBalancesReceived { .. } => (),
         AgentEvent::MeritLevelsReceived { .. } => (),
+        AgentEvent::JobPointLevelsReceived { .. } => (),
+        AgentEvent::AlterEgoPointsReceived { .. } => (),
         AgentEvent::MapMarkerMasksReceived { .. } => (),
         AgentEvent::MazeUnlocksReceived(_) => (),
         AgentEvent::JobPointBalancesReceived { .. } => (),
@@ -3869,6 +3907,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::FishHookedSize { .. } => (),
         AgentEvent::FishingServerPhase { .. } => (),
         AgentEvent::SelfServerStatus { .. } => (),
+        AgentEvent::SelfFrozenUpdated { .. } => (),
         AgentEvent::SelfStatusEffectsReceived { .. } => (),
         AgentEvent::SpellRecastsUpdated { .. } => (),
         AgentEvent::SelfLoginFormReceived { .. } => (),

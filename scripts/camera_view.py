@@ -19,6 +19,10 @@ The reference side is open loop unless the reference runs with FFXI_MOTIONLOG=<f
 tool reads the camera eye and look rows, reports the achieved pitch and yaw, and corrects up to
 three times; it also learns the sign of the arrow key from the first yaw move.
 
+The arrow keys orbit at a fixed speed in time, so one held frame turns further at a lower frame rate.
+The reference side takes the rate from --fps, else from the launcher's record of the control port.
+Without either it assumes the launcher default of 15 FPS and says so on stderr.
+
   camera_view.py reference --port 54300 --pitch 0 --look-rot 64 [--start-rot 64] [--motionlog F]
   camera_view.py reference --port 54300 --pitch 0 --look-rot 64 --distance 5 --motionlog F
   camera_view.py kuluu --port 9538 --pitch 0 --look-rot 64 [--distance 5]
@@ -29,11 +33,14 @@ import argparse, json, math, socket, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import client_pacing  # noqa: E402
 from reference_packet_tap import Control  # noqa: E402
 
 TAU = 2 * math.pi
 RESET_PITCH = -0.359  # zone-in and !pos view (docs/mouse-cam-view-and-mouse-control-observations.json)
-ARROW_RAD_PER_FRAME = 0.0558  # Arrow Left/Right orbit rate, same document
+ARROW_RAD_PER_FRAME = 0.0558  # Arrow Left/Right orbit per frame at ARROW_RATE_FPS, same document
+ARROW_RATE_FPS = 30
+LAUNCH_DEFAULT_FPS = 15  # run-reference.py pacing_default with no FFXI_VERIFICATION_FPS_DIVISOR
 PITCH_RAD_PER_PX = 0.0097  # open-loop guess only. The sign differs per launch (w11 positive raised, w13 and w14 lowered); 0.0055-0.0110 rad/px
 PITCH_LIMIT = 1.0  # the reference pitch stalls near 1.05; never aim past this
 PROBE_PX = 10  # first drag of a closed loop: small, so a wrong guess of the sign costs about 0.1 rad
@@ -166,9 +173,21 @@ def drag_dy(ctl, total_dy):
     ctl.pointer("up")
 
 
-def turn_yaw(ctl, delta, key_for_positive):
+def reference_fps(port, requested=None):
+    """Return (fps, source) for the reference on this control port: --fps, the launch record, or the default."""
+    if requested is not None:
+        if requested <= 0:
+            raise CameraError("--fps must be positive")
+        return requested, "--fps"
+    recorded = client_pacing.launched_fps(port)
+    if recorded:
+        return recorded, "launch record"
+    return LAUNCH_DEFAULT_FPS, "default"
+
+
+def turn_yaw(ctl, delta, key_for_positive, fps=ARROW_RATE_FPS):
     """Hold an arrow key for the frames that turn the view by delta radians (positive = look rotation up)."""
-    total = round(abs(delta) / ARROW_RAD_PER_FRAME)
+    total = round(abs(delta) / (ARROW_RAD_PER_FRAME * ARROW_RATE_FPS / fps))
     if total < 1:
         return 0
     frames = max(total - KEY_LATENCY_FRAMES, 0)  # a bare tap turns about 2 frames (0.11 rad), live w37
@@ -250,7 +269,7 @@ def set_reference_distance(ctl, distance, motionlog, passes=4, sleep=time.sleep)
 
 
 def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_positive="right",
-                  passes=6, sleep=time.sleep, start_pitch=None):
+                  passes=6, sleep=time.sleep, start_pitch=None, fps=ARROW_RATE_FPS):
     """Turn the reference camera to pitch and look rotation.
 
     Closed loop (with a motionlog): the drag sign differs between reference launches and the gain is
@@ -276,7 +295,7 @@ def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_
         dyaw, dpitch = wrap(target_yaw - cur_yaw), pitch - cur_pitch
         if motionlog and abs(dyaw) < YAW_TOL and abs(dpitch) < PITCH_TOL:
             break
-        frames = turn_yaw(ctl, dyaw, key_for_positive)
+        frames = turn_yaw(ctl, dyaw, key_for_positive, fps)
         sent_dy = 0.0
         probe = False
         if abs(dpitch) > (PITCH_TOL if motionlog else 0):
@@ -406,6 +425,9 @@ def main(argv=None):
     r.add_argument("--motionlog", help="FFXI_MOTIONLOG file of this reference, for closed-loop correction")
     r.add_argument("--yaw-key", choices=("left", "right"), default="right",
                    help="arrow key that raises the rotation byte (assumed; learned with --motionlog)")
+    r.add_argument("--fps", type=float,
+                   help="reference frame rate, which scales the arrow yaw per frame (default: the launch record "
+                        f"of --port, else {LAUNCH_DEFAULT_FPS}, the launcher default)")
     d = sub.add_parser("drag")
     d.add_argument("--port", type=int, required=True)
     d.add_argument("--dy", type=float, required=True, help="pixels down the screen; positive raises the view")
@@ -419,9 +441,14 @@ def main(argv=None):
         else:
             if args.distance is not None and not args.motionlog:
                 raise CameraError("--distance on the reference needs --motionlog to read the standoff")
+            fps, fps_source = reference_fps(args.port, args.fps)
+            if fps_source == "default":
+                print(f"camera_view: no launch record for port {args.port}; assuming {fps} FPS (pass --fps)",
+                      file=sys.stderr)
             ctl = Reference(args.port)
             out = set_reference(ctl, args.pitch, args.look_rot, args.start_rot, args.motionlog, args.yaw_key,
-                                start_pitch=args.start_pitch)
+                                start_pitch=args.start_pitch, fps=fps)
+            out["fps"] = {"value": fps, "source": fps_source}
             if args.distance is not None:
                 # Live 2026-12-04 (kuluu-next-3dac): the wheel changes the projection focal length, not the
                 # eye standoff (docs/camera-wheel-zoom-observations.json), so the loop never converges.

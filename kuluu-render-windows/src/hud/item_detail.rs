@@ -153,7 +153,10 @@ pub(crate) fn detail_card(detail: &ItemDetail) -> DetailCard {
         rows.push(line);
         rows.len() - 1
     });
-    let footer = if let Some(furnishing) = s.furnishing {
+    let footer = if let Some(line) = &detail.help_line {
+        rows.push(kuluu_render_ui::ui_font::drawable_text(line).into_owned());
+        Some(rows.len() - 1)
+    } else if let Some(furnishing) = s.furnishing {
         kuluu_render_ui::ui_font::ElementIcon::from_index(furnishing.element).map(|element| {
             rows.push(format!("<{} STG:{}>", element.glyph(), furnishing.storage));
             rows.len() - 1

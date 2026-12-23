@@ -1,0 +1,59 @@
+{
+ "bead": "kuluu-next-vxne.24.5",
+ "actor": "implement-b978-w65",
+ "date": "2026-12-23",
+ "identities": {
+  "game": "30261102_0",
+  "reference": "pin 4cb22de, baseline profile, FFXI_MOTIONLOG at 15 FPS (one row per frame, four 60 Hz ticks)"
+ },
+ "scene": "Southern San d'Oria Mog House 1F, Bookshelf 77 at cell (4,11), Wardrobe 124 at (10,10), Oak Table 24 at (13,13), rotation 0; player at the origin; /furcc on; third person 3.0, pitch 0; look point 1.14 above the floor",
+ "method": "The 8 recorded 9 s held turns of docs/furniture-camera-collision-bookshelf-sweep-implement-b978-w63-20261223.json, replayed offline frame by frame. Each frame turns the eye to the recorded azimuth, moves the recorded previous distance out through four ticks of the free-eye band, then clips at hit - 0.5 and hit - 0.2 against the triangles of the three furnishings placed at their furnishing-table poses. All 1045 consecutive frame pairs with a 5 to 8 degree step, at every azimuth, with one rule each.",
+ "rule": "A furnishing model stores one triangle strip. Count the triangles of the stored strip from 0, with the degenerate joining triangles included. Only the triangles in odd places stop the camera, from either side. The hit nearest the look point clips the eye. The even places never stop it, so the eye passes the near face of the bookshelf end post at some azimuths and stops at another face behind it, or not at all.",
+ "frames_within_0.05_yalm": {
+  "nearest hit, odd strip places": "1036 of 1045",
+  "nearest hit, every triangle (the rule before 7b0671f75)": "841 of 1045",
+  "hit nearest the eye, every triangle (7b0671f75)": "769 of 1045",
+  "nearest hit, even strip places": "739 of 1045"
+ },
+ "arcs": {
+  "-60 and -65": "near post face, an odd place: hit 0.86 to 0.80, eye 0.36 to 0.30",
+  "-75 to -85": "the near post face at 0.75 is an even place there, and no odd face lies within the segment: eye runs out to 2.0 to 2.9",
+  "-90": "shelf upright at 1.90, eye 1.40",
+  "-95 to -105": "far post face at 1.11 to 1.13, eye 0.61 to 0.63",
+  "-108 to -120": "no odd face, or one odd face at 1.05; eye 0.55 or 2.2 to 2.9",
+  "+93 to +100": "wardrobe face at 1.15 to 1.17, eye 0.65 to 0.67",
+  "+164 to +174": "wardrobe faces at 0.87 and 0.50, eye 0.37 and 0.01; no odd face at +164, eye 2.1"
+ },
+ "misses": "The 9 frames outside 0.05 lie at azimuths where the ray grazes a face edge (-70.6, -72.7, -89.1 to -93.9, +165.7). A 0.01 degree log rounding moves the ray across the edge.",
+ "scope": "All 525 furnishings of the installed game with a floor pose and a model store strips. The rule for a list model is not observed.",
+ "corrects": "docs/furniture-camera-collision-bookshelf-observations-20261223.json read the far post face at -94 to -107 as the hit nearest the eye. It is the only odd face on that ray.",
+ "kuluu_resweep": {
+  "kuluu": "worker branch implement-b978-w65 (the commit that adds this record), 15 FPS cap, baseline",
+  "character": "Trialyk",
+  "method": "8 alternating 9 s held turns, eye from world_input about every 65 ms; compared with the stored reference half of the w63 sweep. min/median/max horizontal yalms within 2 degrees.",
+  "arcs": {
+   "-60": "ref 0.32/0.33/0.34, Kuluu 0.33/0.34/0.37",
+   "-65": "ref 0.29/0.30/0.31, Kuluu 0.29/0.30/0.60",
+   "-70": "ref 0.27/0.28/2.98, Kuluu 0.27/0.28/2.33",
+   "-75": "ref 0.17/1.31/2.04, Kuluu 0.18/1.41/2.04",
+   "-80": "ref 0.10/0.88/2.87, Kuluu 0.11/0.90/1.16",
+   "-85": "ref 1.69/2.46/2.87, Kuluu 1.15/2.30/2.87",
+   "-90": "ref 1.40/1.40/2.99, Kuluu 1.40/1.40/2.99",
+   "-95": "ref 0.60/0.60/1.41, Kuluu 0.60/0.61/1.41",
+   "-100": "ref 0.61/0.62/0.62, Kuluu 0.61/0.62/0.62",
+   "-105": "ref 0.63/0.64/2.32, Kuluu 0.63/0.64/2.32",
+   "-110": "ref 0.39/2.33/3.00, Kuluu 0.39/2.33/3.00",
+   "-115": "ref 0.30/2.28/3.00, Kuluu 0.29/2.86/3.00",
+   "-120": "ref 2.07/2.27/3.00, Kuluu 1.65/2.12/3.00",
+   "+93": "ref 0.53/3.00/3.00, Kuluu 0.53/3.00/3.00",
+   "+96": "ref 0.13/0.65/3.00 (5 samples), Kuluu 0.11/0.18/3.00 (10 samples)",
+   "+100": "ref 0.66/0.67/3.00, Kuluu 0.66/0.67/0.67",
+   "+164": "ref 0.47/2.09/2.11 (4 samples), Kuluu 1.68/1.70/2.11 (3 samples)",
+   "+168": "ref 0.34/0.35/0.37, Kuluu 0.35/0.35/0.36",
+   "+172": "ref 0.32/0.34/0.36, Kuluu 0.32/0.34/0.35",
+   "+176": "ref 0.01/3.00/3.00, Kuluu 0.04/3.00/3.00"
+  },
+  "rule_check": "819 of 855 Kuluu frame pairs lie within 0.05 yalm of the four-tick replay of the rule. The rest are frames of three or five ticks or edge grazes. The spread inside an arc is the eye running out between clips, so it depends on where each frame lands.",
+  "evidence": "artifacts/implement-b978-w65/vxne245"
+ }
+}

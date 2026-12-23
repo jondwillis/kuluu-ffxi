@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-23",
+  "reference": {"commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game_version": "30261102_0", "profile": "baseline", "server": "local lazy stack (slot 2)", "character": "Surveythrr"},
+  "evidence": "artifacts/implement-b978-w58/ref/",
+  "observations": {
+    "slash_quest": "/quest opens quest00: the Quests root (Current, Completed, Records of Eminence block) with no chat line. Enter on Current opens the region list (quest01); Escape returns to the root.",
+    "slash_mission": "/mission opens miss00 on the player's own nation page (San d'Oria: 'No current missions.', 'No completed missions.'), not the category list, with no chat line. One Escape returns to the world.",
+    "regionmap": "/regionmap shows Balance of Power with no markers, cursor or help text, then selects the current region without input between 0.96 and 1.36 s after the command (two openings). No c2s packet other than 0x015 left the client.",
+    "npc_trade_ok_no_response": "Commands > Trade, OK to an NPC without onTrade (Elesca): c2s 0x036, then the Commands menu with Trade focused stays open.",
+    "npc_trade_ok_coffer": "Garlaige coffer with key: the menus close within 0.8 s of OK. With !exec player:setFreezeFlag(true) (s2c 0x037 Flags1.FreezeFlag) an open Commands menu closed, the menu key opened nothing, and numpad 4, 6, 2 and 8 changed neither position nor heading until the flag cleared.",
+    "zone_in_c2s": "After !zone to West Ronfaure the zone-in burst was 0x00C, 0x061, 0x118, 0x11B, 0x053, 0x01A, 0x015, 0x0E0, 0x00F, 0x0DB, 0x112, 0x05A.",
+    "fish_line": "Items list: Giant Catfish (item DAT type 3) with size 80, weight 60 shows a right-aligned '<80[Im]/60[Pz]>'; ranked 300/1000 shows '<300[Im]/1000[Pz] (Ranking:\u00d7)>'; size 7 weight 0 shows '<7[Im]/0[Pz]>'; size 0 (weight 5, or ranked) shows no line. Moat Carp (type 7) with size 80, weight 60 shows no line."
+  }
+}

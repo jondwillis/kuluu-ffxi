@@ -47,9 +47,19 @@ const DOT: Length = Length::points(8.0);
 /// From a marker's middle to its label or to the cursor's hand.
 const LABEL_OFFSET: Length = Length::points(9.0);
 
+/// How long the opening map shows the nation ranking alone, without markers,
+/// cursor or help, before it selects the current region. The reference held it
+/// between 0.96 and 1.36 s after `/regionmap`, twice.
+const RANKING_INTRO_SECONDS: f32 = 1.2;
+
+struct OpenMap {
+    map: MapView,
+    seconds: f32,
+}
+
 /// The open map's cursor and scroll. Empty while the map is closed.
 #[derive(Resource, Default)]
-struct ConquestView(Option<MapView>);
+struct ConquestView(Option<OpenMap>);
 
 /// What the spawned surface shows. The surface respawns when it changes.
 #[derive(Clone, PartialEq)]
@@ -60,6 +70,8 @@ struct SurfaceKey {
     selected: Option<ConquestMarker>,
     current: Option<ConquestMarker>,
     current_locality: bool,
+    /// The opening ranking is still up.
+    intro: bool,
 }
 
 #[derive(Component)]
@@ -292,15 +304,19 @@ fn sync_surface(
         return;
     };
     let snapshot = &scene.snapshot;
-    let map_view = view
-        .0
-        .get_or_insert_with(|| MapView::open(&locations, snapshot.zone_id, aspect));
+    let open_map = view.0.get_or_insert_with(|| OpenMap {
+        map: MapView::open(&locations, snapshot.zone_id, aspect),
+        seconds: 0.0,
+    });
     let direction = keys.as_deref().map_or(Vec2::ZERO, held_direction);
     let seconds = time.as_deref().map_or(0.0, Time::delta_secs);
+    open_map.seconds += seconds;
+    let intro = open_map.seconds < RANKING_INTRO_SECONDS;
+    let map_view = &mut open_map.map;
     map_view.advance(&locations, direction, seconds, aspect);
 
     let world = snapshot.conquest_world.as_ref();
-    let selected = map_view.cursor.unique_candidate();
+    let selected = map_view.cursor.unique_candidate().filter(|_| !intro);
     help.set_if_neq(ConquestHelp(help_for(selected, world)));
     let key = SurfaceKey {
         world: world.cloned(),
@@ -313,6 +329,7 @@ fn sync_surface(
         current_locality: snapshot
             .zone_id
             .is_some_and(|zone| locations.localities.iter().any(|entry| entry.zone == zone)),
+        intro,
     };
     if surfaces.iter().all(|(_, surface)| surface.0 == key) && !surfaces.is_empty() {
         for mut node in &mut maps {
@@ -692,6 +709,9 @@ fn spawn_map(
                 map_node,
             ))
             .with_children(|map| {
+                if key.intro {
+                    return;
+                }
                 if let Some(ConquestMarker::Region(region)) = key.selected {
                     let color = control_color(control_of(ConquestMarker::Region(region), world));
                     for locality in locations
@@ -1120,8 +1140,23 @@ mod tests {
             },
             PrimaryWindow,
         ));
+        app.init_resource::<Time>();
         app.update();
         assert!(app.world().resource::<ConquestPresentationReady>().0);
+        // The nation ranking opens first, with no help and no markers.
+        assert_eq!(app.world().resource::<ConquestHelp>().0, "");
+        let panel_texts = |app: &mut App| -> Vec<String> {
+            app.world_mut()
+                .query::<&Text>()
+                .iter(app.world())
+                .map(|text| text.0.clone())
+                .collect()
+        };
+        assert!(panel_texts(&mut app).contains(&"Balance of Power".to_string()));
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(RANKING_INTRO_SECONDS));
+        app.update();
         assert_eq!(
             app.world().resource::<ConquestHelp>().0,
             "This region is currently under the control of San d'Oria."

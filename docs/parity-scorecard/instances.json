@@ -305,6 +305,22 @@
   },
   {
    "family": "instances",
+   "scenario": "Ballista: scoreboard HUD gate at allegiance 0x27 to 0x2C and 0x62 to 0x65 through a rendered self 0x037 with Scoreboard[1] = 0: hidden at 0x28 to 0x2B, 0x64 and 0x65, drawn at 0x27, 0x2C, 0x62 and 0x63 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.4",
+   "evidence": "docs/ballista-conflict-hud-paired-observations-20261222.json (synthetic provider, local server slot 1, pin 4cb22de1, game 30261102_0, baseline profile; frames artifacts/implement-b978-w41/conflict-hud/)",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: scoreboard HUD hidden in both clients under a rendered self 0x037 with Scoreboard[1] = 1 and allegiance 0x27, 0x28, 0x2B, 0x2C, 0x63 and 0x64 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.4",
+   "evidence": "docs/ballista-conflict-hud-paired-observations-20261222.json scoreboard.allegiance_edges (paired with the HUD drawn in Kuluu; replaces the 2026-12-05 match by absence)",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
    "scenario": "Ballista: zone texts 7417-7467 and 7494-7508 injected with all parameters zero print the same text for 50 of 66 ids (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.2",
@@ -403,22 +419,6 @@
    "scenario": "Ballista: allegiance 8 and 9 with 0x0E6 in zone 104 control draws no scoreboard (synthetic shim, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/ballista-zone286-shim-zonein-survey-131d-w160-20261206.json (survey-131d-w160, local slot 0, shim image xi-survey-shim:73e01519, pin 4cb22de, game 30261102_0, baseline profile)",
-   "identity": "november"
-  },
-  {
-   "family": "instances",
-   "scenario": "Ballista: scoreboard HUD gate at allegiance 0x27 to 0x2C and 0x62 to 0x65 through a rendered self 0x037 with Scoreboard[1] = 0: hidden at 0x28 to 0x2B, 0x64 and 0x65, drawn at 0x27, 0x2C, 0x62 and 0x63 (synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.2.4",
-   "evidence": "docs/ballista-conflict-hud-paired-observations-20261222.json (synthetic provider, local server slot 1, pin 4cb22de1, game 30261102_0, baseline profile; frames artifacts/implement-b978-w41/conflict-hud/)",
-   "identity": "november"
-  },
-  {
-   "family": "instances",
-   "scenario": "Ballista: scoreboard HUD hidden in both clients under a rendered self 0x037 with Scoreboard[1] = 1 and allegiance 0x27, 0x28, 0x2B, 0x2C, 0x63 and 0x64 (synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.2.4",
-   "evidence": "docs/ballista-conflict-hud-paired-observations-20261222.json scoreboard.allegiance_edges (paired with the HUD drawn in Kuluu; replaces the 2026-12-05 match by absence)",
    "identity": "november"
   }
  ]

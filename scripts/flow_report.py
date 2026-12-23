@@ -846,9 +846,6 @@ def worker_flags(state, now, timing):
         flags.append(flag('worker-waits', f"workers spent {share:.0%} of their cost on {count['wait_n']} wait turns today; "
                           f"the harness moved {count['moved']} commands to the background. See Waiting in "
                           'bead-cycle references/environment.md', round(share, 2), WAIT_SHARE))
-    if count['big']:
-        flags.append(flag('big-workers', f"{count['big']} workers passed {BIG_CONTEXT // 1000}K tokens of context today; "
-                          'check the auto-compact window and split long worker briefs', count['big'], 0))
     dispatches = {}
     for worker in (state.get('agents') or {}).values():
         if worker.get('day') == today:

@@ -18,6 +18,33 @@ impl SessionState {
         changed
     }
 
+    fn apply_alter_ego(&mut self, points: &ffxi_proto::alter_ego::AlterEgoPoints) -> bool {
+        let next = Some(kuluu_snapshot::AlterEgoValues {
+            points: points.points,
+            upgrades: points.upgrades,
+            costs: points.costs,
+        });
+        let changed = self.progression.alter_ego != next;
+        self.progression.alter_ego = next;
+        changed
+    }
+
+    fn apply_job_point_levels(
+        &mut self,
+        entries: &[ffxi_proto::progression::JobPointEntry],
+    ) -> bool {
+        let mut changed = false;
+        for entry in entries {
+            let next = kuluu_snapshot::JobPointLevel {
+                id: entry.id,
+                next_cost: entry.next_cost,
+                level: entry.level,
+            };
+            changed |= self.progression.set_job_point_level(next);
+        }
+        changed
+    }
+
     /// Character stats, skills, records, known lists and Mog House facts.
     pub(super) fn apply_character_event(&mut self, event: &AgentEvent) -> bool {
         match event {
@@ -101,6 +128,7 @@ impl SessionState {
                 self.progression.merit = next;
                 changed
             }
+            AgentEvent::AlterEgoPointsReceived { points } => self.apply_alter_ego(points),
             AgentEvent::MeritLevelsReceived { entries } => {
                 let mut changed = false;
                 for entry in entries {
@@ -113,6 +141,7 @@ impl SessionState {
                 }
                 changed
             }
+            AgentEvent::JobPointLevelsReceived { entries } => self.apply_job_point_levels(entries),
             AgentEvent::JobPointBalancesReceived { points } => {
                 let next = Some(kuluu_snapshot::JobPointValues {
                     access: points.access,
@@ -437,6 +466,13 @@ impl SessionState {
                 self.self_conflict.board = board.unwrap_or(before.board);
                 self.self_conflict.gate_breach = gate_breach.unwrap_or(before.gate_breach);
                 before != self.self_conflict
+            }
+            AgentEvent::SelfFrozenUpdated { frozen } => {
+                if self.self_frozen == *frozen {
+                    return false;
+                }
+                self.self_frozen = *frozen;
+                true
             }
             AgentEvent::SelfServerStatus { status, mount_id } => {
                 let scoped = self.char_id.is_some_and(|id| id != 0)

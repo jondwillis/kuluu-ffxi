@@ -1560,6 +1560,54 @@ pub(crate) fn register_key_item_commands(app: &mut App) {
         .unwrap_or_else(|e| panic!("key item commands: {e}"));
 }
 
+/// `/quest`, registered by `QuestsMenuPlugin`. The reference opens the Quests
+/// window root with no chat line, and one Escape returns to the world.
+pub(crate) const QUEST_COMMANDS: &[Command] = &[Command {
+    names: &["quest"],
+    set: CommandSet::Retail,
+    usage: "",
+    summary: "open Quests",
+    handler: |_| SlashOutcome::OpenProviderDirect {
+        route: kuluu_render::hud::menu_navigation::MenuRoute::Quests,
+        page: kuluu_render::hud::menu_navigation::MenuPageId::ROOT,
+    },
+}];
+
+/// Registers [`QUEST_COMMANDS`] with the shared dispatcher, once.
+pub(crate) fn register_quest_commands(app: &mut App) {
+    app.init_resource::<SlashCommandRegistry>();
+    let mut registry = app.world_mut().resource_mut::<SlashCommandRegistry>();
+    if registry.holds(QUEST_COMMANDS) {
+        return;
+    }
+    registry
+        .register("Quests", QUEST_COMMANDS)
+        .unwrap_or_else(|e| panic!("quest commands: {e}"));
+}
+
+/// `/mission`, registered by `MissionJournalPlugin`. The reference opens the
+/// player's own nation page, not the category list, and one Escape returns to
+/// the world.
+pub(crate) const MISSION_COMMANDS: &[Command] = &[Command {
+    names: &["mission"],
+    set: CommandSet::Retail,
+    usage: "",
+    summary: "open Missions",
+    handler: |_| SlashOutcome::OpenOwnNationMissions,
+}];
+
+/// Registers [`MISSION_COMMANDS`] with the shared dispatcher, once.
+pub(crate) fn register_mission_commands(app: &mut App) {
+    app.init_resource::<SlashCommandRegistry>();
+    let mut registry = app.world_mut().resource_mut::<SlashCommandRegistry>();
+    if registry.holds(MISSION_COMMANDS) {
+        return;
+    }
+    registry
+        .register("Missions", MISSION_COMMANDS)
+        .unwrap_or_else(|e| panic!("mission commands: {e}"));
+}
+
 /// Owns party slash input: registers [`PARTY_COMMANDS`] with the shared
 /// dispatcher. Submission order is the dispatcher's: one command per line.
 pub struct PartyInteractionPlugin;
@@ -1865,6 +1913,8 @@ pub enum SlashOutcome {
     /// Opens the Key Items categories as their own menu, so one Escape
     /// returns to the world.
     OpenKeyItems,
+    /// `/mission`: the page of the nation the mission log names.
+    OpenOwnNationMissions,
 
     /// Silent parentless provider entry; the host bridge validates current ownership and page readiness.
     OpenProviderDirect {

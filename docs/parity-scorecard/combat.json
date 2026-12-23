@@ -1802,12 +1802,12 @@
   {
    "family": "combat",
    "identity": "november",
-   "evidence": "docs/motion-finish-dispatch-live-check-implement-e595-w8-20261219.json (Kuluu commit 7cc493b20, synthetic provider local slot 0, implement-e595-w8 2026-12-19) | reference half docs/motion-trace-paired-observations-20261204-w33.json",
+   "evidence": "artifacts/implement-b978-w68/art271-kuluu-fixed.json (two runs, branch implement-b978-w68, synthetic local server, 30 FPS) against docs/motion-trace-paired-observations-20261204-w33.json stage_loop_gt1",
    "scenario": "Motion stage loop count above 1: own-character cmd_no 3 animation 271 (ma0 clips, loop limit 2)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.31",
    "reason_class": "needs-fix",
-   "reason": "Reference plays ma00/ma01 with loop limit 2, loops at +0.44 and +0.86 s, finish after 2 loops. Kuluu now loads file 61562 and starts ma00/ma01 with loop limit 2 at natural length (1.32 s per loop) and goes idle after 1 completed loop."
+   "reason": "Kuluu loops ma00/ma01 at +0.40-0.42 and +0.81-0.84 s with loops_completed 2 and finish, then idle at +0.85-0.87 s; reference +0.44, +0.86, idle +0.99 s."
   },
   {
    "family": "combat",
@@ -2305,19 +2305,19 @@
   },
   {
    "family": "combat",
-   "scenario": "Battle log: a monster's skill and its damage on the player are one entry with two rows (injected 0x028, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-vxne.76",
-   "evidence": "docs/monster-skill-log-entries-and-row-36-implement-1462-w43-20261222.json (reference chat_log, 6 of 6: one mode 28 entry, two rows) against Kuluu 127aafa14 (game 30261102_0, baseline, local slot 0, Shadenative, JonathaMini8044, implement-1462 2026-12-22): 3 of 3 injections give one mode 28 entry with both rows; artifacts/implement-1462/batch/frogkick_kuluu.png",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
    "scenario": "Engaged battle menu row chrome",
    "status": "matched",
    "reason": "2026-12-22 implement-b978-w41: Kuluu branch implement-b978-w41 (baseline, game 30261102_0) against the stored reference 4cb22de frame. Same seven rows as choice bars, orange focused bar, solid triangles inside Magic and Disengage.",
    "bead": "kuluu-next-rdqp",
    "evidence": "artifacts/implement-b978-w41/menus37/engaged-menu.jpg; reference artifacts/implement-b978-w40/recheck34/engage-menu.png",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Battle log: a monster's skill and its damage on the player are one entry with two rows (injected 0x028, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.76",
+   "evidence": "docs/monster-skill-log-entries-and-row-36-implement-1462-w43-20261222.json (reference chat_log, 6 of 6: one mode 28 entry, two rows) against Kuluu 127aafa14 (game 30261102_0, baseline, local slot 0, Shadenative, JonathaMini8044, implement-1462 2026-12-22): 3 of 3 injections give one mode 28 entry with both rows; artifacts/implement-1462/batch/frogkick_kuluu.png",
    "identity": "november"
   },
   {

@@ -1,4 +1,5 @@
 pub mod action;
+pub mod alter_ego;
 pub mod anim;
 pub mod archive;
 pub mod augment_text;
@@ -35,6 +36,7 @@ pub mod install;
 #[path = "../../ffxi-install/src/install_detect.rs"]
 pub mod install_detect;
 pub mod item_dat;
+pub mod job_points;
 pub mod journal_metadata;
 pub mod key_item;
 pub mod key_item_text;

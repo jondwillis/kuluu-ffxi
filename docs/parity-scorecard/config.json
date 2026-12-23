@@ -1400,12 +1400,12 @@
   {
    "family": "config",
    "scenario": "Config > Misc. 3: Furniture Camera Collision pulls the camera in at other solid furnishings (bookshelf, table corner)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.24.5",
-   "evidence": "docs/furniture-camera-collision-2f-observations-20261223.json (ref baseline, game 30261102_0; Kuluu 5cd030dde; xi-trial; artifacts/implement-b978-w39/furcc)",
+   "evidence": "docs/furniture-camera-collision-strip-rule-observations-20261223.json; artifacts/implement-b978-w65/vxne245; docs/furniture-camera-collision-2f-observations-20261223.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Both pull in on the bookshelf arc and neither toward the table. At -80..-120 the reference eye returns to 0.6-2.9 yalms while Kuluu stays at 0.23-0.25."
+   "reason": "2026-12-23 implement-b978-w65: held-turn sweep of the same layout. Kuluu gives the reference eye distances on the bookshelf arc -60..-125 and on the wardrobe arcs +93..+100 and +164..+176; neither client pulls in toward the table."
   },
   {
    "family": "config",

@@ -113,6 +113,10 @@ class Templates(unittest.TestCase):
         with self.assertRaises(ReadbackError):
             mt.install_code(PIN, [0], max_samples=0)
 
+    def test_drawlog_build_uses_the_plain_pin_table(self):
+        self.assertIs(mt.lookup_pin("c99668e86582bf24cc076e8a42fbabf72325cb6b", GAME),
+                      mt.lookup_pin("4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", GAME))
+
     def test_pin_and_signature_mismatch_refused(self):
         with self.assertRaises(ReadbackError):
             mt.lookup_pin("0" * 40, GAME)

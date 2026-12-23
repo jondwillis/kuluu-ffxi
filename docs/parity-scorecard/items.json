@@ -104,10 +104,11 @@
   {
    "family": "items",
    "scenario": "Use an equipped dispenser item: finish motion and return to idle",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-f6s0.38.1",
-   "evidence": "artifacts/implement-1462-w55/dispenser/ref-vs-kuluu.png, kuluu-motion.json (clips mi00, mi10, mi20, mi30, idl0); reference artifacts/parity-survey-20261111/ref-sh75 hs-s-05..17; Kuluu bae5dd50b --timing, shared xi-trial, Surveysevn, implement-1462-w55 2026-12-22",
-   "reason": "Kuluu bends into the ready pose, stands, raises the right arm (glint above the hand, as in the reference) and returns to idle; the 2.2 s hold and snap is gone. Reference frames carry no timestamps, so the raise duration is not compared exactly (Kuluu about 1.6 s visible).",
+   "evidence": "artifacts/implement-b978-w68/shield-ref.json, shield-kuluu.json (Hatchling Shield, both clients, one local server, 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Both play mi00, mi10, mi20 and mi30 with phase starts within 0.1 s. Kuluu returns to idle 0.69 s later (4.63 s against 3.94 s), outside the 0.3 s limit of the Bead, and shows 0.09 s of idle between mi10 and mi20.",
    "identity": "november"
   },
   {
@@ -646,11 +647,10 @@
   {
    "family": "items",
    "scenario": "Contest fish item description shows size and weight '<80[Im]/60[Pz]>' and the '(Ranking:×)' mark",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.123",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w2-entry-trade-menu; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
-   "reason_class": "needs-fix",
-   "reason": "Reference adds a centred size and weight line, with (Ranking:×) for a ranked fish; Kuluu shows the name and flavour text only.",
+   "evidence": "docs/implement-b978-w58-observations-20261223.json; artifacts/implement-b978-w58/ref/catfish-ranked.png; artifacts/implement-b978-w58/ref/catfish-unranked.png; artifacts/implement-b978-w58/ref/catfish-weight0.png; artifacts/implement-b978-w58/kuluu/fish-cards.png",
+   "reason": "Trade item card: same right-aligned line for measured and ranked fish; no line for size 0. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23.",
    "identity": "november"
   },
   {

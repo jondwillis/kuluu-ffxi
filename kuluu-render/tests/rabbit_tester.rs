@@ -205,8 +205,7 @@ fn build_app() -> App {
     // update panics.
     app.init_resource::<kuluu_render::camera::CameraMode>();
     app.add_plugins(SchedulerRuntimePlugin);
-    // The plugin's chain is .after(dispatch_action_overlay), and
-    // stop_cast_effects_when_cast_ends is .after(tick_live_ffxi_actors) - register both, in the
+    // The plugin's chain is .after(dispatch_action_overlay) - register it and the pose pass in the
     // production order (lib.rs: overlay before tick). Pinning the pose pass between the melee
     // dispatcher and the routine tick makes S9's D5 hold path run on the event frame itself:
     // the latch + queued `dead` are visible to the pose pass BEFORE tick_active_schedulers fires
@@ -232,6 +231,8 @@ fn build_app() -> App {
     app.init_resource::<SelfMoveIntent>();
     app.init_resource::<Target>();
     app.init_resource::<FfxiSkinRegistry>();
+    app.init_resource::<FfxiSkinnedMaterialCache>();
+    app.init_resource::<bevy::asset::Assets<kuluu_render::skinned_ffxi_material::FfxiSkinnedMaterial>>();
     // Production visibility ownership (lib.rs): apply_invis_flag_system resets every skinned model
     // root's Visibility from the wire invis flag each frame, and tick_live_ffxi_actors runs after it
     // so a status-INVISIBLE entity's Hidden write wins for that frame. The rig must mirror both: with

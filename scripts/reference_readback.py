@@ -382,12 +382,20 @@ PINS = {
 PINS[("cee185c448bb2f2b0b2b3991d84532d819d8b327", "30261102_0")] = PINS[("4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "30261102_0")]
 # The draw-log clone xi-ref-fog changes only the host's runtime/portable/d3d8.c, so the game DLL and its
 # addresses are those of the plain pin (scripts/reference-patches/fog-light-drawlog.json).
-for _commit in (
+DRAWLOG_COMMITS = (
     "c99668e86582bf24cc076e8a42fbabf72325cb6b",
     "ec890205b415749ed21c7d4b33122db136d54e26",
     "1a0bd9af3b95ceb4a30ac2df143cd7fd58cf2d2f",
-):
-    PINS[(_commit, "30261102_0")] = PINS[("4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "30261102_0")]
+)
+
+
+def alias_drawlog_pins(pins):
+    """Give each draw-log build the address table that `pins` holds for the plain pin."""
+    for commit in DRAWLOG_COMMITS:
+        pins[(commit, "30261102_0")] = pins[("4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "30261102_0")]
+
+
+alias_drawlog_pins(PINS)
 
 FORBIDDEN = ("write_", "alloc", "ffi.cast", "ffi.", "os.", "io.", "require", "load")
 

@@ -43,6 +43,7 @@ mod macros;
 pub use macros::{MacroEditingPlugin, MacroExecutionPlugin, MacroPlugins};
 
 mod equip_sets;
+pub(crate) mod frozen;
 pub use equip_sets::EquipmentSetPlugin;
 
 mod status_selection;
@@ -65,6 +66,7 @@ mod search_menu;
 pub use search_comment::SearchCommentPlugin;
 pub use search_criteria::SearchCriteriaPlugin;
 pub use search_menu::SearchMenuPlugin;
+pub mod alter_ego_points;
 mod assist_moderation;
 mod item_name_cache;
 mod link_menu_session;
@@ -578,6 +580,24 @@ pub(crate) fn text_input_system(
             // Skipped above: ChatInputPlugin's chat_input_system owns these keys.
             InputMode::Chat(_) => {}
             InputMode::Menu(stack) => {
+                if let Some(state) = stack.log_focus.as_mut() {
+                    match focused_log_key(
+                        &ev.logical_key,
+                        &bindings,
+                        state,
+                        &mut chat_scroll,
+                        &mut slash_writers,
+                        &scene_state,
+                    ) {
+                        // Leaving the log hands the keys back to the menu.
+                        Some(InputMode::World | InputMode::PassiveCursor(_)) => {
+                            stack.log_focus = None;
+                        }
+                        Some(next) => *mode = next,
+                        None => {}
+                    }
+                    continue;
+                }
                 // MacroEditingPlugin's edit window owns these keys.
                 if claimed.contains(&ev.logical_key)
                     || stack
@@ -674,25 +694,12 @@ pub(crate) fn text_input_system(
                 if claimed.contains(&ev.logical_key) {
                     continue;
                 }
-                use kuluu_render::hud::chat_panel::ChatKind;
-                let scroll_rows = match slash_writers.active_chat_tab.0 {
-                    ChatKind::Social => &mut chat_scroll.rows,
-                    ChatKind::Battle => &mut slash_writers.battle_scroll.rows,
-                    ChatKind::Debug => &mut slash_writers.debug_scroll.rows,
-                };
-                if let Some(next) = handle_passive_cursor_key(
+                if let Some(next) = focused_log_key(
                     &ev.logical_key,
                     &bindings,
                     state,
-                    scroll_rows,
-                    &mut slash_writers.active_chat_tab,
-                    slash_writers.graphics.chat_layout,
-                    &slash_writers
-                        .chat_log
-                        .as_deref()
-                        .copied()
-                        .unwrap_or_default(),
-                    slash_writers.graphics.debug_chat,
+                    &mut chat_scroll,
+                    &mut slash_writers,
                     &scene_state,
                 ) {
                     *mode = next;
@@ -1682,11 +1689,9 @@ fn apply_chat_action_in(
                     SlashOutcome::OpenKeyItems => Some(InputMode::Menu(MenuStack::direct(
                         MenuKind::KeyItemCategories,
                     ))),
-                    SlashOutcome::OpenProviderDirect { route, page } => {
-                        slash_writers.provider_menu.open_direct(MenuKind::Provided {
-                            route: *route,
-                            page: *page,
-                        })
+                    SlashOutcome::OpenOwnNationMissions
+                    | SlashOutcome::OpenProviderDirect { .. } => {
+                        mission_journal::open_provider(&outcome, scene_state, slash_writers)
                     }
                     SlashOutcome::OpenSubTarget { action, narrow } => open_slash_sub_target(
                         *action,
@@ -3229,6 +3234,38 @@ const CHAT_SCROLL_PAGE_ROWS: usize = 8;
 /// Drives the "active window" cursor (retail's Select-active-window / F key).
 /// F steps focus across the on-screen windows; within the focused window the
 /// Nav keys scroll/select and confirm/cancel act on it.
+/// Routes one key to the focused log window over the shown chat tab.
+fn focused_log_key(
+    key: &Key,
+    bindings: &Bindings,
+    state: &mut kuluu_render::input_mode::PassiveCursorState,
+    chat_scroll: &mut ChatScroll,
+    slash_writers: &mut SlashWriters,
+    scene_state: &SceneState,
+) -> Option<InputMode> {
+    use kuluu_render::hud::chat_panel::ChatKind;
+    let scroll_rows = match slash_writers.active_chat_tab.0 {
+        ChatKind::Social => &mut chat_scroll.rows,
+        ChatKind::Battle => &mut slash_writers.battle_scroll.rows,
+        ChatKind::Debug => &mut slash_writers.debug_scroll.rows,
+    };
+    handle_passive_cursor_key(
+        key,
+        bindings,
+        state,
+        scroll_rows,
+        &mut slash_writers.active_chat_tab,
+        slash_writers.graphics.chat_layout,
+        &slash_writers
+            .chat_log
+            .as_deref()
+            .copied()
+            .unwrap_or_default(),
+        slash_writers.graphics.debug_chat,
+        scene_state,
+    )
+}
+
 fn handle_passive_cursor_key(
     key: &Key,
     bindings: &Bindings,
