@@ -1,5 +1,5 @@
 use super::*;
-use crate::vm::{OP_END, OP_SET_ACTOR_POS, OP_YIELD_FOREVER};
+use crate::vm::{OP_END, OP_ENTITYSPEED, OP_SET_ACTOR_POS, OP_YIELD_FOREVER};
 
 const ACTOR: u32 = 0x0100_0001;
 const OTHER: u32 = ACTOR + 1;
@@ -893,4 +893,18 @@ fn position_reads_cover_every_loaded_actor() {
     assert_eq!(run(OTHER), [3_000, 12_000, -4_000, 904, 13_000]);
     assert_eq!(run(ZONE_PLAYER_ACTOR), [0; 5]);
     assert_eq!(run(ABSENT), [SENTINEL, SENTINEL, SENTINEL, SENTINEL, 0]);
+}
+
+#[test]
+fn a_speed_for_another_actor_is_dropped_without_a_scene() {
+    let speed_for = |target: u32| {
+        let [a, b, c, d] = target.to_le_bytes();
+        let data = vec![OP_ENTITYSPEED, 4, a, b, c, d, 0, 0x80, OP_YIELD_FOREVER];
+        let root = block(ACTOR, data, vec![0], vec![100]);
+        let mut vm = EventVm::start(&root, 7, 1, vec![]).unwrap();
+        vm.step();
+        vm.movement_speed()
+    };
+    assert_eq!(speed_for(ActorLookup::EVENT_ENTITY.0), 100);
+    assert_eq!(speed_for(OTHER), INITIAL_ACTOR_SPEED);
 }

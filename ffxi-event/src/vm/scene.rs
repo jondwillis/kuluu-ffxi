@@ -1113,10 +1113,13 @@ impl EventVm {
     }
 
     /// Sets the event speed of the actor that `target` names, in MainSpeed units. The target may
-    /// be the executing actor. With no scene, the executing actor is the only context.
+    /// be the executing actor. With no scene, the executing actor is the only context, so a speed
+    /// for any other actor is dropped.
     pub(super) fn set_actor_movement_speed(&mut self, target: ActorLookup, speed: i32) {
         let Some(scene) = self.scene.as_ref() else {
-            self.set_movement_speed(speed);
+            if target.is_event_entity() {
+                self.set_movement_speed(speed);
+            }
             return;
         };
         let Some(actor) = self.reqset_actor(target) else {
