@@ -721,7 +721,7 @@ mod tests {
     use kuluu_render::hud::menu_navigation::MenuRowSelection;
     use tokio::sync::mpsc;
 
-    const TREE: &str = "DEF DATASET 1\n  DEF SELECTNODE 0\n    HEADER \"\" \"\" \"\" \"\"\n    SLOT 1 \"j\" \"First request.\" \"d\" \"f\"\n    SLOT 2 \"j\" \"Second request.\" \"d\" \"f\"\n  END NODE\n  DEF SELECTNODE 1\n    HEADER \"j\" \"Have you read it?\" \"d\" \"f\"\n    SLOT 1 \"j\" \"Yes.\" \"d\" \"f\"\n  END NODE\n  DEF LINK 1\n    UP 1 0 1\n  END LINK\n  DEF LINK 2\n    UP 2 0 1\n  END LINK\nEND DATASET\n";
+    const TREE: &str = "DEF DATASET 1\n  DEF SELECTNODE 0\n    HEADER \"\" \"\" \"\" \"\"\n    SLOT 1 \"j\" \"First request.\" \"d\" \"f\"\n    SLOT 2 \"j\" \"Second request.\" \"d\" \"f\"\n  END NODE\n  DEF SELECTNODE 1\n    HEADER \"j\" \"Have you read it?\" \"d\" \"f\"\n    SLOT 1 \"j\" \"Yes.\" \"d\" \"f\"\n  END NODE\n  DEF LINK 1\n    UP 1 0 1\n  END LINK\n  DEF LINK 2\n    UP 2 0 1\n  END LINK\n  DEF LINK 3\n    UP 1 1 9\n  END LINK\nEND DATASET\n";
 
     fn primer() -> PrimerTables {
         let entry = |id, label: &str, page_index: u8, page_count: u8| PrimerEntry {

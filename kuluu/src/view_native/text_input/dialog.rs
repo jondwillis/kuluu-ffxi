@@ -747,6 +747,34 @@ mod plugin_tests {
         }
     }
 
+    /// Left and Right page an event selection by its three rows and clamp at
+    /// the ends without answering.
+    #[test]
+    fn left_and_right_page_an_event_selection() {
+        let (mut app, mut rx) = app(true);
+        open_frame(&mut app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .dialog
+            .as_mut()
+            .unwrap()
+            .choices = (0..8).map(|i| format!("row {i}")).collect();
+        app.update();
+        for (key, row) in [
+            (Key::ArrowRight, 3),
+            (Key::ArrowRight, 6),
+            (Key::ArrowRight, 7),
+            (Key::ArrowLeft, 4),
+            (Key::ArrowLeft, 1),
+            (Key::ArrowLeft, 0),
+        ] {
+            press(&mut app, key);
+            assert!(matches!(mode(&app), InputMode::Dialog(ref c) if c.cursor == row));
+        }
+        assert!(sent(&mut rx).is_empty());
+    }
+
     /// Arrival takes input, one Enter sends one answer, and dismissal returns
     /// input to the world.
     #[test]
