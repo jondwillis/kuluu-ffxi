@@ -9924,6 +9924,76 @@ mod tests {
         assert!((angle - 8.0).abs() < 1e-3, "{angle}");
     }
 
+    // ROM/0/0.DAT eis3/ge31 is the mote Stone throws from the caster: a constant colour, a scale
+    // that track ke32 raises from 0 towards 0.45, and a sec3 0x26 turn about DAT x that curls it
+    // back onto that axis. The radii are the reference's at these ages
+    // (docs/atomos-douz-stone-cause-specs-implement-8d80-w5-20261223.json).
+    #[test]
+    fn eis3_ge31_motes_keep_their_colour_and_curl_back() {
+        const GE31_COLOR: [f32; 4] = [91.0 / 255.0, 56.0 / 255.0, 67.0 / 255.0, 128.0 / 255.0];
+        const FINAL_SCALE: f32 = 0.45;
+        // Sixtieths of a second per 30 FPS update.
+        const UPDATE_FRAMES: f32 = 2.0;
+        const AXIAL_PER_FRAME: f32 = 0.004;
+        const AGE_RADIUS: [(f32, f32); 5] = [
+            (8.0, 0.1563),
+            (20.0, 0.3419),
+            (32.0, 0.4171),
+            (44.0, 0.3577),
+            (56.0, 0.1829),
+        ];
+        let Some(assets) = retail_global_effect_assets() else {
+            return;
+        };
+        let Some(def) = assets
+            .particle_defs_by_dir
+            .get(&(*b"eis3", *b"ge31"))
+            .copied()
+        else {
+            eprintln!("skipping: this install has no eis3/ge31");
+            return;
+        };
+        for (channel, expected) in def.init_color.iter().zip(GE31_COLOR) {
+            assert!((channel - expected).abs() < 1e-6, "{:?}", def.init_color);
+        }
+        let mut g = live_scheduled(def, def.max_life_frames, &assets);
+        g.tracks = GeneratorTracks::resolve(&def, *b"eis3", &assets, None);
+        assert!(g.tracks.color.iter().all(Option::is_none));
+        assert!(g.tracks.alpha.is_none());
+
+        emit(&mut g, def.max_life_frames);
+        g.stopped = true;
+        let clock = ParticleSimulator::default().clock;
+        let origin = g.particles[0].pos;
+        let scale = |g: &LiveGenerator| particle_draw(g, &g.particles[0], &clock).scale.x;
+        let mut previous_scale = scale(&g);
+        assert!(previous_scale < 0.05, "spawn scale {previous_scale}");
+        for (age, radius) in AGE_RADIUS {
+            while g.particles[0].age_frames < age {
+                advance(&mut g, UPDATE_FRAMES);
+            }
+            let p = &g.particles[0];
+            assert_eq!(p.age_frames, age);
+            let offset = (p.pos - origin) * g.vel_basis;
+            let off_axis = Vec2::new(offset.y, offset.z).length();
+            assert!(
+                (off_axis - radius).abs() < 0.002,
+                "age {age}: radius {off_axis}"
+            );
+            assert!(
+                (offset.x - AXIAL_PER_FRAME * age).abs() < 0.002,
+                "age {age}: axial {}",
+                offset.x
+            );
+            let now = scale(&g);
+            assert!(
+                now > previous_scale && now < FINAL_SCALE,
+                "age {age}: scale {now}"
+            );
+            previous_scale = now;
+        }
+    }
+
     // sec3 0x2F VelocityRotationUpdater: all velocity collapses into +x and the particle's
     // rotation becomes the velocity rotation (research/xim ParticleUpdaters.kt
     // VelocityRotationUpdater).
