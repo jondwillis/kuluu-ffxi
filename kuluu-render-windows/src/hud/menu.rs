@@ -403,7 +403,7 @@ impl DynamicMenu {
 
 pub const DYNAMIC_VISIBLE_ROWS: usize = 22;
 /// The reference draws a set filter and an equipped instinct in green.
-const SET_ROW_TINT: Color = Color::Srgba(bevy::color::palettes::css::LIMEGREEN);
+pub(super) const SET_ROW_TINT: Color = Color::Srgba(bevy::color::palettes::css::LIMEGREEN);
 
 const EQUIPMENT_ENTRIES: &[&str] = &[
     "Main", "Sub", "Ranged", "Ammo", "Head", "Body", "Hands", "Legs", "Feet", "Neck", "Waist",

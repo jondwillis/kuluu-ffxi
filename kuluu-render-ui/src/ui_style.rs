@@ -127,6 +127,12 @@ pub mod space {
     /// (docs/social-window-chrome-reference-observations-implement-084c-w95-20261224.json).
     pub const LIST_PANE_WIDTH: Length = Length::points(366.0);
     pub const LIST_PANE_HEIGHT: Length = Length::points(250.0);
+    /// The monster Customization lists and the least height of the instinct
+    /// panel under them, both measured on the reference at 1280x720
+    /// (the frames of
+    /// docs/monstrosity-naming-and-faculties-filters-reference-implement-084c-w77-20261224.json).
+    pub const MONSTER_LIST_WIDTH: Length = Length::points(182.0);
+    pub const MONSTER_DETAIL_HEIGHT: Length = Length::points(56.0);
     /// Gap between stacked panels, after the title protrusion that a titled
     /// panel keeps as its top margin. With the protrusion this leaves the
     /// reference 4 points between stacked rules.
