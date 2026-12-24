@@ -8976,10 +8976,9 @@
    "bead": "kuluu-next-w7r7.59",
    "identity": "november",
    "scenario": "Monster weapon type clip ink0 and ink1: reference one-shot clip at actor start on weapon legs (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
-   "status": "different",
-   "evidence": "docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w49/kuluu sha256 2a13d95b (copy of the w47 build, main 297aee43) saved profile, survey-8d0c-w49 2026-12-08, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Reference only: ink0 and ink1 (slots 0 and 1, one play) were the first clips of the trace on the polearm, katana and club legs (not dagger: w41 legs.wdag starts btl0) of w41 and on the scythe leg here (followed within 1 s by eye3, btl0, at00, wlk0 and idl0). The great sword and great katana legs, and repeats of polearm and katana with the same recipe, show no ink. So the clip is not selected by the weapon type. It looks like a start-of-actor or first-display clip the reference plays when the trace begins as the actor appears. Kuluu never starts ink0 or ink1. Effect on screen was not seen in any capture; trigger not settled. Decided needs-fix (survey-8d0c): the reference plays a clip Kuluu never plays; settling the trigger is the first task of kuluu-next-w7r7.59.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json | artifacts/implement-c399-w67/ | ref pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd, Mac mini local slot 0 (synthetic fixtures, not LSB-produced behaviour), implement-c399-w67 2026-12-24",
+   "reason": "ink0/ink1 is the weapon draw-in clip, not an actor-start clip. On the engage of a displayed actor both clients play it (3 of 3), and neither on an idle spawn. The w49 difference came from a late trace and a look with no weapon.",
    "beads": [
     "kuluu-next-w7r7.59"
    ]
@@ -10968,6 +10967,36 @@
    "reason": "The reference sizes the shadow of an actor other than the player from the skeleton box of its server status: box 0 idle, box 1 engaged, box 2 dead. Kuluu uses box 0 in every status. In the pinned install 1366 of 2639 models have an engaged box at least 1.25 times the idle one.",
    "bead": "kuluu-next-w7r7.78",
    "evidence": "docs/monster-model-draws-implement-c399-w66-20261224.json; implement-c399-w66 2026-12-24, reference pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd, local slot 0 (synthetic provider via synmob)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family mob skill ready pose: cast clip during the wind-up (Fluid Toss, Smite of Rage)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference loops ma00 from the readies packet (cate) until the finish; Kuluu shows the ready particles but stays in the idle pose, 4 of 4 runs. The Motion stage sits in the linked routine cast, which the pose lookup does not follow.",
+   "bead": "kuluu-next-w7r7.2",
+   "evidence": "docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json | artifacts/implement-c399-w67/ | ref pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd, Mac mini local slot 0 (synthetic fixtures, not LSB-produced behaviour), implement-c399-w67 2026-12-24",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mob skill miss on a player: Miss! popup over the target (message 188)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws Miss! over the target for Fluid Toss with result message 188; Kuluu draws none (other-PC target, frames f30-41). combat_popups main_text has no 188.",
+   "bead": "kuluu-next-ptu4.23",
+   "evidence": "docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json | artifacts/implement-c399-w67/ | ref pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd, Mac mini local slot 0 (synthetic fixtures, not LSB-produced behaviour), implement-c399-w67 2026-12-24",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "NPC-look mob first displayed already engaged (re-enters view range): no weapon draw-in",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference goes straight to the battle clips (4 of 4 re-entries). Kuluu plays ink0, the draw-in, once on every re-entry (4 of 4).",
+   "bead": "kuluu-next-w7r7.59",
+   "evidence": "docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json | artifacts/implement-c399-w67/ | ref pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd, Mac mini local slot 0 (synthetic fixtures, not LSB-produced behaviour), implement-c399-w67 2026-12-24",
    "identity": "november"
   }
  ]
