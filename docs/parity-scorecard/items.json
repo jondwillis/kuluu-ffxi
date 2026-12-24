@@ -841,6 +841,16 @@
    "bead": "kuluu-next-ucg3.25",
    "evidence": "docs/items-cursor-row-kuluu-check-implement-084c-w98-20261224.json ; docs/items-cursor-row-rule-implement-084c-w78-20261224.json ; artifacts/implement-084c-w98/items-after-reopen.png",
    "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Drop confirmation: the Item submenu stays behind the Yes/No panel",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-24 Kuluu ba30d773e: the kept Item panel reads '(item no longer in this bag)' instead of Use and Drop. Key, hover and click on No work.",
+   "bead": "kuluu-next-zqlo.31.22",
+   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/crop_drop.png",
+   "identity": "november"
   }
  ]
 }
