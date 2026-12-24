@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import socket
 import ssl
 import stat
@@ -53,29 +54,71 @@ def log_launch(side, auth_port, **fields):
         pass
 
 
+def account_home():
+    """The signed-in account's home directory, whatever HOME says."""
+    try:
+        import pwd
+        return Path(pwd.getpwuid(os.getuid()).pw_dir)
+    except (ImportError, KeyError):
+        return Path(os.path.expanduser('~'))
+
+
+def settings_dir(env):
+    """Where the client keeps its settings under this environment."""
+    home = Path(env.get('HOME') or os.path.expanduser('~'))
+    if sys.platform == 'darwin':
+        return home / 'Library/Application Support/kuluu'
+    if sys.platform == 'win32':
+        return Path(env.get('APPDATA') or home / 'AppData/Roaming') / 'kuluu'
+    return Path(env.get('XDG_CONFIG_HOME') or home / '.config') / 'kuluu'
+
+
+def isolate_home(env, runtime):
+    """Point the client's home at runtime and return its settings directory."""
+    env['HOME'] = str(runtime)
+    env['XDG_CONFIG_HOME'] = str(runtime / '.config')
+    env['XDG_DATA_HOME'] = str(runtime / '.local/share')
+    env['XDG_CACHE_HOME'] = str(runtime / '.cache')
+    if sys.platform == 'win32':
+        env['USERPROFILE'] = str(runtime)
+        env['APPDATA'] = str(runtime / 'AppData/Roaming')
+        env['LOCALAPPDATA'] = str(runtime / 'AppData/Local')
+    return settings_dir(env)
+
+
+def private_saved_settings(env):
+    """Give the saved profile a private copy of the player's settings.
+
+    The client writes its settings files at start and exit, so a trial on the player's own
+    directory rewrote them (2026-12-24). A caller whose HOME is already not the account's home
+    keeps it: that directory is the caller's own, and its settings persist across launches."""
+    if sys.platform != 'win32' and Path(env.get('HOME') or '').resolve() != account_home().resolve():
+        return None
+    source = settings_dir(env)
+    base = ROOT / 'build/verification-runtime'
+    base.mkdir(parents=True, exist_ok=True)
+    runtime = Path(tempfile.mkdtemp(prefix='saved-', dir=base))
+    config = isolate_home(env, runtime)
+    config.mkdir(parents=True)
+    if source.is_dir():
+        for item in source.iterdir():
+            # Directories hold game installs. launcher.json holds the player's account list.
+            if item.is_file() and item.suffix == '.json' and item.name != 'launcher.json':
+                shutil.copy2(item, config / item.name)
+    return runtime
+
+
 def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='Standard', chat_char_id=None, chat_layout=None, config_values=None, keybinds_file=None, padbinds_file=None, master_volume=None):
     """Isolate UI verification settings without changing the player's files.
 
     chat_char_id seeds Config > Windows so the chat log box stays visible for that character."""
     if profile == 'saved':
-        return None
+        return private_saved_settings(env)
     # Artifact paths can become archive symlinks. Each live profile needs a writable directory.
     base = ROOT / 'build/verification-runtime'
     base.mkdir(parents=True, exist_ok=True)
     runtime = Path(tempfile.mkdtemp(prefix='native-ui-', dir=base))
-    env['HOME'] = str(runtime)
-    env['XDG_CONFIG_HOME'] = str(runtime / '.config')
-    env['XDG_DATA_HOME'] = str(runtime / '.local/share')
-    env['XDG_CACHE_HOME'] = str(runtime / '.cache')
-    if sys.platform == 'darwin':
-        config = runtime / 'Library/Application Support/kuluu'
-    elif sys.platform == 'win32':
-        env['USERPROFILE'] = str(runtime)
-        env['APPDATA'] = str(runtime / 'AppData/Roaming')
-        env['LOCALAPPDATA'] = str(runtime / 'AppData/Local')
-        config = Path(env['APPDATA']) / 'kuluu'
-    else:
-        config = Path(env['XDG_CONFIG_HOME']) / 'kuluu'
+    config = isolate_home(env, runtime)
     config.mkdir(parents=True)
     # GraphicsStore overlays Low defaults; a preset label alone changes no knobs.
     # These are the Reference Minimum cell (GraphicsSettings::for_level): lowest
@@ -182,7 +225,7 @@ def main():
     parser.add_argument('--character', default=os.environ.get('KULUU_CHARACTER') or None, help='Select this exact character name (default: KULUU_CHARACTER); combine with --credentials for automatic login.')
     parser.add_argument('--menu-profile', choices=['baseline', 'enhanced'], default=os.environ.get('KULUU_MENU_PROFILE', 'baseline'), help='Command menu composition; enhanced adds native Graphics/Debug access. Set KULUU_MENU_PROFILE=enhanced for play.')
     parser.add_argument('--motion-producer', choices=['native', 'baseline'], default=os.environ.get('KULUU_MOTION_PRODUCER'), help='Actor motion producer: native clip chooser, or the baseline seven-role queue (default: KULUU_MOTION_PRODUCER, else baseline for the baseline menu profile and native for enhanced).')
-    parser.add_argument('--graphics-profile', choices=['minimal-ui', 'saved'], default=os.environ.get('KULUU_VERIFICATION_GRAPHICS_PROFILE', 'minimal-ui'), help='minimal-ui isolates Reference Minimum graphics at 15 FPS (30 with --timing); saved retains caller settings for matched graphics/timing tests.')
+    parser.add_argument('--graphics-profile', choices=['minimal-ui', 'saved'], default=os.environ.get('KULUU_VERIFICATION_GRAPHICS_PROFILE', 'minimal-ui'), help='minimal-ui isolates Reference Minimum graphics at 15 FPS (30 with --timing); saved reads the caller settings for matched graphics/timing tests, from a private copy for each launch; set HOME to your own directory to keep settings across launches.')
     parser.add_argument('--show-agreement', action='store_true', help='Show the user agreement after sign-in, as the reference does. Kuluu skips it by default.')
     parser.add_argument('--focus', action='store_true', default=os.environ.get('KULUU_LAUNCH_FOCUS') == '1', help='Let the window take keyboard focus at launch (default: KULUU_LAUNCH_FOCUS=1); it opens unfocused otherwise.')
     parser.add_argument('--keyboard', default='Standard', help="Keyboard preset seeded into a fresh minimal-ui settings directory (default Standard, the Full layout); 'none' seeds nothing, so the client keeps its first-run layout. The saved profile never gets a seeded file.")
@@ -269,7 +312,9 @@ def main():
     if not args.focus:
         command.append('--unfocused')
     runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale, args.fps_cap, None if args.keyboard.lower() == 'none' else args.keyboard, chat_char_id, args.chat_layout, config_values, args.keybinds, args.padbinds, args.master_volume)
-    if runtime:
+    if runtime and args.graphics_profile == 'saved':
+        print(f'[run-client] saved: private copy of the player settings: {runtime}', flush=True)
+    elif runtime:
         print(f'[run-client] minimal-ui: Reference Minimum, {args.fps_cap} FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
     # Paired captures must state this: the enhanced profile adds Kuluu-only presentation, such as the target highlight pulse.
     print(f'[run-client] menu profile: {args.menu_profile}' + ('' if args.menu_profile == 'baseline' else '; not for paired trials'), flush=True)

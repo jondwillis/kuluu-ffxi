@@ -161,7 +161,10 @@ Rules for `!addtime`:
 
 - `scripts/run-client.py` with the default `minimal-ui` graphics profile creates a fresh temporary `HOME` and XDG dirs per launch (`prepare_graphics_profile`).
   `client-options.json` and other config stores do not persist between launches.
-  A check that reloads options after a process restart needs `--graphics-profile saved`, or one process with in-app `/logout` and character switching.
+  A check that reloads options after a process restart needs `--graphics-profile saved` with `HOME` set to your own directory under `build/<actor>/`.
+  One process with in-app `/logout` and character switching also serves.
+- `--graphics-profile saved` never writes the player's settings. With the account's own `HOME` it copies the settings files into a fresh private home for each launch.
+  It leaves out `launcher.json` and the install directories. With any other `HOME` it uses that directory as it is.
 
 ## Timing and effects
 
