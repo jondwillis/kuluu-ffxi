@@ -99,7 +99,7 @@ pub(crate) struct MenuPointerReady(pub bool);
 struct MenuPointerAnchor;
 
 #[derive(Component)]
-struct ListMenuPointerAnchor;
+pub(crate) struct ListMenuPointerAnchor;
 
 #[derive(Component)]
 struct OwnedListMenuPointer;
@@ -184,10 +184,16 @@ pub(crate) fn spawn_list_pointer_anchor(cell: &mut ChildSpawnerCommands) {
     cell.spawn((MenuPointerAnchor, ListMenuPointerAnchor, outer_origin()));
 }
 
+/// The `left` of a list pointer anchor whose pointer stands `clearance` left of
+/// its cell, past what the row draws there.
+pub(crate) fn list_anchor_left(clearance: crate::hud::style::Length) -> Val {
+    pt(-1.0 - clearance.pt())
+}
+
 fn outer_origin() -> Node {
     Node {
         position_type: PositionType::Absolute,
-        left: pt(-1.0),
+        left: list_anchor_left(crate::hud::style::Length::points(0.0)),
         top: pt(-1.0),
         ..default()
     }
