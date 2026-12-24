@@ -817,11 +817,10 @@
   {
    "family": "items",
    "scenario": "Items > item menu on an equipped item: Use and Drop rows",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Equipped Tactics Pearl: the reference item menu lists Use and Drop; Kuluu lists Use only.",
+   "status": "matched",
+   "reason": "Paired: an equipped Little Worm lists Use and Drop in both clients; Enter on Drop leaves the menu on Drop with no confirm, and the item stays. An unequipped item still opens the confirm with the cursor on No.",
    "bead": "kuluu-next-aznvw",
-   "evidence": "docs/tactics-pearl-refusal-paired-implement-084c-w34-20261224.json; artifacts/implement-084c-w38/pearl-submenu_kuluu.png",
+   "evidence": "docs/macro-line-tab-paired-observations-implement-084c-w82-20261224.json; docs/trial-goldens/items-equipped-drop-enter-w82.json; artifacts/implement-084c-w82/pairdrop_ref.png, pairdrop_kuluu.png, confirm_kuluu.png; Kuluu 34cf95d98, shared xi-trial, 2026-12-24, implement-084c-w82",
    "identity": "november"
   }
  ]
