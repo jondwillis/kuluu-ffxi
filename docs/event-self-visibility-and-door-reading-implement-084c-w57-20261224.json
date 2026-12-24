@@ -1,0 +1,25 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-f6s0.67.81", "kuluu-next-f6s0.67.82"],
+ "method": "Static reading of the baseline game's zone 148 and 243 event DATs and of Kuluu source. Nothing was compiled or launched.",
+ "identity": {"game_version": "30261102_0", "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "date": "2026-12-24", "host": "laptop"},
+ "scripts": {
+  "event_50_zone_148": {
+   "owner": "Only the door block 17383471 holds event 50. The zone/player block has none.",
+   "before_menu": "0x20 01 (player control lock), 0x24 (menu), 0x25 (wait). No hide, fade or camera opcode.",
+   "walk": "0x4A, 0x4C (door open), 0x1C wait 120, 0x29 request player tag 11 and wait, 0x4D (door close), 0x29 player tags 12 and 13."
+  },
+  "event_58_zone_243": {
+   "owner": "The zone/player block drives. Door 17772691 has an empty event 58 entry; its tag 2 is 0x4C and tag 3 is 0x4D, both requested by the player script."
+  }
+ },
+ "reference_rule": {
+  "self_visibility": "An event started after the own character is drawn leaves it drawn (artifacts/implement-c399-w27/q148-menu.png, q148-after-yes.png on the mini). The only observed event hold is the zone-in cutscene (docs/trial-goldens/ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json). Not observed: an event that starts while the reference still streams the zone.",
+  "door": "Opcodes 0x4C and 0x4D write the door entity status byte: 9 to 8 before the walk and 8 to 9 after it (docs/event-player-walk-collision-observations-implement-c399-w27-20261224.json)."
+ },
+ "kuluu_reading": {
+  "self_visibility": "kuluu/src/view_native/zone_transition.rs hold_self_for_zone_in_event held the own character for any active event while the arrival was not Ready. Streaming lasts 6.5 to 45 s after the !pos zone change, so a !cs sent in that window withheld an already drawn character until the event ended, then faded it in. Fixed in kuluu-render-core/src/zone_arrival.rs hold_self_for_event: it holds only a character that is still withheld. Inferred from the symptom: the arrival phase at the observed !cs was not recorded.",
+  "door": "Kuluu routes 0x4C and 0x4D to the door as a Mount cue (ffxi-event/src/vm.rs emit_status_event_cue). kuluu-render-world/src/zone_doors.rs trigger_event_doors runs the door routine and keeps the value in ZoneDoorNpc.event_animation. The key-drive entities query reports the wire animation byte (kuluu/src/view_native/key_drive/entities.rs), which an event never changes. An anim of 9 therefore does not show that the door is drawn closed. No cause for a closed door was found; no fix was written."
+ },
+ "open_question_door": "During !cs 50 Yes, does the Kuluu log print 'zone_doors: event door state' with animation 8 before the walk and 9 after it, and do frames show the leaf open while the player passes?"
+}

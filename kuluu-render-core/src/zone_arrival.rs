@@ -64,9 +64,11 @@ impl ZoneArrivalState {
     /// own model only after the Selbina ferry arrival cutscene, as a fade-in about one second
     /// after the cut to the beach
     /// (docs/trial-goldens/ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json).
-    /// Ignored once the arrival is Ready.
+    /// Ignored once the arrival is Ready, and once the own character is drawn: an event that
+    /// starts later in Streaming must not take it away
+    /// (docs/event-self-visibility-and-door-reading-implement-084c-w57-20261224.json).
     pub fn hold_self_for_event(&mut self) {
-        if self.phase != ZoneArrivalPhase::Ready {
+        if self.phase != ZoneArrivalPhase::Ready && self.withholds_self() {
             self.event_hold = true;
             self.event_released = None;
         }
@@ -213,6 +215,18 @@ mod tests {
         assert!(state.withholds_self());
         state.advance_event_release(Duration::from_millis(10));
         assert!(!state.withholds_self());
+    }
+
+    #[test]
+    fn an_event_after_the_self_is_drawn_does_not_withhold_it() {
+        let mut state = ZoneArrivalState::default();
+        state.publish(ZoneArrivalPhase::Loading);
+        state.publish(ZoneArrivalPhase::Streaming);
+        state.advance_streaming(SELF_ARRIVAL_DELAY);
+        state.hold_self_for_event();
+        assert!(!state.withholds_self());
+        state.release_self_event();
+        assert!(!state.withholds_self(), "no event release delay either");
     }
 
     #[test]
