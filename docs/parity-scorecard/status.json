@@ -373,10 +373,12 @@
   {
    "family": "status",
    "scenario": "Invisible: own character translucent, own nameplate hidden",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.35.3",
-   "evidence": "2026-12-20 implement-3471-w103 paired re-trial, Southern San d'Oria, Shadecheck (reference) and Shadenative (Kuluu) 2 yalms apart, Invisible power 1 duration 60 on both, Kuluu a debug build of main 503298158 with ActorVisibility (2be58ab0c, 05ca411b3), game 30261102_0 baseline; frames build/implement-3471-w103/shots/{n3,during,after}/pair_{ref,kuluu}.png. During: own body translucent with terrain visible and own shadow kept in both clients, own nameplate hidden, peer model and nameplate hidden; after expiry opaque body, nameplate and peer return. Kuluu body reads somewhat fainter than the reference in the crops, within tolerance.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-4u07p",
+   "evidence": "2026-12-24 implement-c399-w59 paired, Southern San d'Oria (-90,-7,75), reference pin 4cb22de1a baseline (Surveyfour), Kuluu build 453615431 (Surveyfoun), shared xi-trial; artifacts/implement-c399-w59/{alpha_reference.txt,alpha_kuluu.txt,identity.txt,mosaic_ref_over_kuluu_O_H_U_I.png,frames}. Replaces the 2026-12-20 by-eye match (implement-3471-w103).",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Strength: own body alpha over its own opaque frame is 0.38 in the reference and 0.20 in Kuluu (Invisible effect 69, two body boxes, background from moved-character frames). Nameplate hidden in both."
   },
   {
    "family": "status",
@@ -1197,6 +1199,16 @@
    "reason": "Kuluu upper panel top 47 px and height 214; reference 17 and 188, covering the help-bar name box.",
    "bead": "kuluu-next-zqlo.31.12",
    "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/status_{ref,kuluu}.png",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "GM hidden (!hide): own character translucent, own nameplate hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "After !hide the reference draws the own body at alpha 0.38 with no own nameplate; Kuluu draws it opaque (alpha 0.99) with the nameplate, because it does not decode the s2c 0x037 invisible flag.",
+   "bead": "kuluu-next-4u07p",
+   "evidence": "2026-12-24 implement-c399-w59 paired, Southern San d'Oria (-90,-7,75), reference pin 4cb22de1a baseline (Surveyfour), Kuluu build 453615431 (Surveyfoun), shared xi-trial; artifacts/implement-c399-w59/{alpha_reference.txt,alpha_kuluu.txt,tap_hide_on.json,tap_hide_off.json,identity.txt,mosaic_ref_over_kuluu_O_H_U_I.png,frames}",
    "identity": "november"
   }
  ]
