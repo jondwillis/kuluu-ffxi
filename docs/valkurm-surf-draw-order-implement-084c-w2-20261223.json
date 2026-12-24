@@ -1,0 +1,10 @@
+{
+ "bead": "kuluu-next-f6s0.61",
+ "actor": "implement-084c-w2",
+ "setup": "Local slot 1 synthetic provider (--why weather; not LSB-produced behaviour), weather 1, Vana 10:00 to 10:55. Kuluu 1fa8d2e21, --timing. Zone 103 setPos(-752,-6,216,138), camera keys Down 2.5 s, Up 0.5 s, Left 0.6 s. 260 frames at 2 fps over 130 s. Reference half: stored frames artifacts/implement-3417-w26/surf/t*_ref.png and statistics artifacts/implement-3417-w23/surf.json (same pose; no new reference launch).",
+ "foam_line": "The offshore ums2 crest line now draws over the water sheets, as in the reference. Far box pixel swing 0.583 (reference 0.587, earlier Kuluu changed about 3 percent).",
+ "motion": "Autocorrelation period 31.0 s (reference 30.5 s). Cliff control still (swing 0.008).",
+ "wedge": "Still present: a straight-edged bright polygon on the wet sand. It is inside the umk2 draw alone (filter 'only umk2') and goes with 'skip umk2'. It predates the sort change. Draw order does not remove it.",
+ "wedge_question": "In both clients at this pose, for the umk2 draw: what are the element world height, the depth-test state and any depth bias, and does a terrain triangle stand above the sheet at the polygon? Reference draw log plus a Kuluu readback decide it.",
+ "selbina_sea2": "Zone 248 setPos(46,1.04,-47.5,121), camera Up 2.5 s, Vana 14:00 to 15:00. Sky box x420-600 y100-200 with sea2 against skip sea2, 4 alternating pairs: red mean ratio 0.961; control box x800-1000 0.988. Net about 3 percent, the w163 residual (3 to 4 percent). No regression."
+}

@@ -13,10 +13,10 @@
    "family": "world-render",
    "scenario": "Valkurm Dunes: surf and beach edge move during a stationary view",
    "status": "different",
-   "bead": "kuluu-next-f6s0.61",
-   "evidence": "docs/valkurm-surf-draw-order-implement-3417-w26-20261223.json; artifacts/implement-3417-w26/surf/t_sheet.png, line.png",
+   "bead": "kuluu-next-f6s0.108",
+   "evidence": "docs/valkurm-surf-draw-order-implement-084c-w2-20261223.json; artifacts/implement-084c-w2/kul_sheet.png, iso.png, ref4.png",
    "reason_class": "needs-fix",
-   "reason": "Motion matches. The offshore foam line (generator ums2) is drawn under the water sheets in Kuluu and the wet-sand sheet umk2 shows a hard straight-edged wedge; both follow from the pinned-draw sort order.",
+   "reason": "Motion, 31 s cadence and the offshore foam line match. The wet-sand sheet umk2 still shows a hard straight-edged bright polygon on the sand that the reference does not show; draw order does not remove it.",
    "identity": "november"
   },
   {
@@ -888,11 +888,11 @@
    "family": "world-render",
    "identity": "november",
    "scenario": "Night sky: full-moon disc brightness and edge (Selbina dock, west, 03:58)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.181",
    "reason_class": "needs-fix",
-   "reason": "Re-trial on Kuluu b256ebe72: disc diameter agrees, but the Kuluu disc is brighter (ratio 1.06 to 1.16) and loses most of the crater detail.",
-   "evidence": "docs/moon-disc-retrial-implement-3417-w26-20261223.json; artifacts/implement-3417-w26/moon/f_disc.png"
+   "reason": "Paired full moon 2026-12-23 (03:17-03:40): disc mean Kuluu/reference 0.99 to 1.02 per channel on Earthsday and Watersday, same edge radius within 0.5 px, craters as dark as the reference.",
+   "evidence": "docs/moon-disc-paired-implement-084c-w1-20261223.json; artifacts/implement-084c-w1/f_disc.png, c2m/pair_ref.png, c2m/pair_kuluu.png"
   },
   {
    "family": "world-render",
@@ -1026,10 +1026,10 @@
   {
    "family": "world-render",
    "scenario": "Night sky: moon at the full step differs in tint and elevation (Selbina dock, west, 03:00, N=8)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.181",
-   "evidence": "docs/moon-disc-retrial-implement-3417-w26-20261223.json; artifacts/implement-3417-w26/moon/f1_ref.png, f1_kuluu.png, m3_ref.png, m3_kuluu.png",
-   "reason": "Full-moon disc now overshoots after the halo fix: Kuluu/reference 1.06 to 1.16 on Earthsday 98 percent and 1.15 to 1.16 in R and G on Darksday full. Halo rings from 45 px out agree within 1.7 levels.",
+   "evidence": "docs/moon-disc-paired-implement-084c-w1-20261223.json; artifacts/implement-084c-w1/f_disc.png, c2m/pair_ref.png, c2m/pair_kuluu.png",
+   "reason": "Paired full moon 2026-12-23: disc tint 0.99 to 1.02 per channel on Earthsday and Watersday, halo rings within 1.4 levels, disc centre height within 2 px at equal Vana time and focal.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -7451,13 +7451,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family humes (Kamlanaut_Apoc_Nigh model 799): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-retrial-implement-3417-w29-20261223.json | artifacts/implement-3417-w29/frames/p36_two_pcs.png, p36_h1309.png | Kuluu commit b256ebe72, reference pin 4cb22de1, game 30261102_0, local slot 3 (synthetic provider, not LSB-produced behaviour), both clients --timing, focal matched at 242",
-   "reason": "Same model. In Empyreal Paradox the reference draws actors dim teal-blue and Kuluu draws them warm and cream. The tiles bind point lights c004-c006, whose colour follows time-of-day tracks (dim blue); Kuluu uses the static white colour.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.155"
-   ]
+   "status": "matched",
+   "evidence": "docs/zone36-point-light-colour-track-retrial-implement-084c-w3-20261223.json | artifacts/implement-084c-w3/frames/h1309_pair.png, m799c_kuluu.png, m799melee_kuluu.png | Kuluu commit 260935b47 against the stored implement-3417-w29 reference frames, local slot 2 (synthetic provider synmob, not LSB-produced behaviour)",
+   "reason": "Re-trial with the w7r7.155 fix: point lights follow their time-of-day colour tracks, and Kuluu draws actors dim teal-blue as the stored reference does."
   },
   {
    "family": "world-render",
@@ -7474,13 +7470,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family humes (Kamlanaut_Apoc_Nigh model 1309): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-retrial-implement-3417-w29-20261223.json | artifacts/implement-3417-w29/frames/p36_two_pcs.png, p36_h1309.png | Kuluu commit b256ebe72, reference pin 4cb22de1, game 30261102_0, local slot 3 (synthetic provider, not LSB-produced behaviour), both clients --timing, focal matched at 242",
-   "reason": "Same model. In Empyreal Paradox the reference draws actors dim teal-blue and Kuluu draws them warm and cream. The tiles bind point lights c004-c006, whose colour follows time-of-day tracks (dim blue); Kuluu uses the static white colour.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.155"
-   ]
+   "status": "matched",
+   "evidence": "docs/zone36-point-light-colour-track-retrial-implement-084c-w3-20261223.json | artifacts/implement-084c-w3/frames/h1309_pair.png, m799c_kuluu.png, m799melee_kuluu.png | Kuluu commit 260935b47 against the stored implement-3417-w29 reference frames, local slot 2 (synthetic provider synmob, not LSB-produced behaviour)",
+   "reason": "Re-trial with the w7r7.155 fix: point lights follow their time-of-day colour tracks, and Kuluu draws actors dim teal-blue as the stored reference does."
   },
   {
    "family": "world-render",

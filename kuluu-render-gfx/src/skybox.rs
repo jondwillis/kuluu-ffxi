@@ -37,18 +37,20 @@ pub const SKY_SORT_DEPTH_FOGGED_CLOUDS: f32 = SKY_SORT_DEPTH_CLOUDS - SKY_LAYER_
 /// fog class, so the blended sheet darkens what the additive one added.
 pub const SKY_SORT_ADDITIVE_OFFSET: f32 = -SKY_LAYER_SORT_STEP / 4.0;
 
-/// The sun, moon and their glows draw after every canopy sheet, over the clouds. Their authored
+/// A sun, moon or glow listed before the canopy generators draws after every sheet, over the
+/// clouds; one listed after them takes [`SKY_SORT_DEPTH_UNDER_CANOPY`]. Their authored
 /// op 0x30 offset (20000 in every weather of Bibiki Bay, zone 4) sorts them behind the dome,
-/// so the canopy covered the glow. The reference draws them after the canopy sheets, additive
-/// 5/2 (xi-ref-fog dumps c209/c973 then c40/c140). The element's own view depth (up to
+/// so the canopy covered the glow. The reference draws such a set after the canopy sheets,
+/// additive 5/2 (xi-ref-fog dumps c209/c973 then c40/c140). The element's own view depth (up to
 /// `SUN_DISTANCE`) adds to this, and two steps keep the sum behind every world transparent.
 pub const SKY_SORT_DEPTH_CELESTIAL: f32 = SKY_SORT_DEPTH_CLOUDS + 2.0 * SKY_LAYER_SORT_STEP;
 
-/// A sun whose generator follows the canopy generators in its weather set draws before the
-/// canopy, so the blended sheet covers part of its glow. The reference orders these equal-key
+/// A sun or moon whose generator follows the canopy generators in its weather set draws before
+/// the canopy, so the blended sheet covers part of its disc and glow. The reference orders these equal-key
 /// elements in reverse chunk order: Selbina's `clod` draws `sun1`, then `cld2`, then `cld1`;
 /// `suny` lists its sun first and draws it last
-/// (docs/weather-flare-transition-paired-implement-b978-w34-20261222.json). The sun sits up to
+/// (docs/weather-flare-transition-paired-implement-b978-w34-20261222.json). Selbina's `fine`
+/// lists its moon set after the sheets and draws the moon first. The sun sits up to
 /// `SUN_DISTANCE` either side of the camera's view depth, so two steps keep it under them.
 pub const SKY_SORT_DEPTH_UNDER_CANOPY: f32 = SKY_SORT_DEPTH_STARS - 2.0 * SKY_LAYER_SORT_STEP;
 
@@ -61,7 +63,7 @@ pub fn celestial_sort_bias(authored_bias: f32) -> f32 {
     SKY_SORT_DEPTH_CELESTIAL + celestial_chunk_order(authored_bias)
 }
 
-/// [`celestial_sort_bias`] for a sun that draws before the canopy sheets.
+/// [`celestial_sort_bias`] for a sun or moon that draws before the canopy sheets.
 pub fn under_canopy_sort_bias(authored_bias: f32) -> f32 {
     SKY_SORT_DEPTH_UNDER_CANOPY + celestial_chunk_order(authored_bias)
 }

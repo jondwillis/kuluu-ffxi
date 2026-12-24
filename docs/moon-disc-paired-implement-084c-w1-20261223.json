@@ -1,0 +1,18 @@
+{
+ "bead": "kuluu-next-fk50.181",
+ "actor": "implement-084c-w1",
+ "setup": "Local slot 0 synthetic provider (--why time; not LSB-produced behaviour). Reference pin 4cb22de1 game 30261102_0 baseline. Kuluu 3a0f66fbe merged with main 1272299f1 (bb880edc8), baseline. Selbina (248) pos 46 1.04 -47.5, look-rot 128, pitch 0.31 up, focal 446 on both (--match-focal), 1280x720. Full moon, 03:17-03:40 Vana'diel.",
+ "method": "cap.sh: FFXI_DRAWLOG target dumps around the moon disc, halo and cloud sheet draws, then a pair_drive capture, then Kuluu captures with the halo (skip kasa) or the sheets (skip cld1 cld2) hidden. meas.py: disc mean inside 0.8 of the thresholded radius, ring means by radius. Scripts and frames in artifacts/implement-084c-w1/.",
+ "disc_mean_reference_vs_kuluu": {
+  "earthsday_c1m": [[231.8, 222.5, 157.6], [234.6, 225.7, 159.5]],
+  "earthsday_c2m": [[233.7, 224.5, 160.7], [233.5, 225.2, 160.8]],
+  "watersday_w1m": [[141.8, 141.4, 245.5], [142.2, 141.9, 244.1]],
+  "watersday_w2m": [[141.3, 141.0, 243.8], [143.7, 143.3, 245.4]]
+ },
+ "disc_ratio_range": [0.994, 1.017],
+ "halo_ring_delta_max_levels_45_to_110_px": 1.4,
+ "before_the_fix": "Same scene on main before the change (frames c2, c3): disc ratio 1.07, 1.11, 1.15.",
+ "cause": "ffxi_particle.wesl encoded a textured additive sky layer's texel twice on the byte-space target (stored_stage, then SKY_LAYER_ADD). The disc is such a layer; the halo is untextured.",
+ "reference_draw_order": "Moon disc, halo, then stars, then the two cloud sheets (cld), which scale the disc by about 0.96. Disc-only target values: Earthsday 199.3/184.9/146.5, after halo 242.0/232.4/165.4, after sheets 231.9/222.8/159.1 (c2m).",
+ "limits": "The Kuluu cloud sheets changed the disc by 0 to 2.5 percent in the filter captures, against 4 percent in the reference; cloud scroll phase is not matched between clients, so the sheet attenuation alone is not compared. The 10 px horizontal disc offset matches the 12-13 px scenery offset from the open-loop reference yaw."
+}

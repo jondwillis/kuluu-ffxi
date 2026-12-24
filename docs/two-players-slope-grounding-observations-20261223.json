@@ -1,0 +1,79 @@
+{
+ "bead": "kuluu-next-0cy.40",
+ "date": "2026-12-23",
+ "reference": "4cb22de baseline, game 30261102_0",
+ "kuluu": "8eadd76ab",
+ "server": "xi-trial zone 103",
+ "units": "FFXI client x, y (horizontal), z (vertical, down positive)",
+ "pass1_as_left": {
+  "ref_self_sixr": [
+   -752,
+   216,
+   -11.6284
+  ],
+  "ref_partner_sixn": [
+   -752,
+   216,
+   -11.2897
+  ],
+  "kuluu_self_sixn": [
+   -752,
+   216,
+   -11.6341
+  ],
+  "kuluu_partner_sixr_snapshot": [
+   -752,
+   216,
+   -11.6284
+  ]
+ },
+ "pass2_after_same_pos": {
+  "ref_self_sixr": [
+   -752,
+   216,
+   -11.6284
+  ],
+  "ref_partner_sixn": [
+   -752,
+   216,
+   -11.2897
+  ],
+  "wire_to_ref_sixn_z": -11.6341,
+  "kuluu_self_sixn": [
+   -752,
+   216,
+   -11.6341
+  ],
+  "kuluu_partner_sixr_snapshot": [
+   -752,
+   216,
+   -11.6284
+  ]
+ },
+ "control_apart": {
+  "wire_to_ref_sixn": [
+   -750.4401,
+   215.5317,
+   -10.9319
+  ],
+  "ref_drawn_sixn": [
+   -750.44,
+   215.532,
+   -10.465
+  ],
+  "kuluu_self_sixn": [
+   -750.4401,
+   215.5317,
+   -10.9319
+  ],
+  "note": "Kuluu draws the partner sixr and its nameplate once the two stand apart"
+ },
+ "kuluu_partner_grounding": "DEBUG motion: remote grounding off-mesh; keeping server Y id=20 xz=(-752.0,-216.0) ref_y=11.637 (Bevy y = -z)",
+ "frames": [
+  "p1_behind",
+  "p1_side",
+  "p2_behind",
+  "p2_side",
+  "p3_apart"
+ ]
+}

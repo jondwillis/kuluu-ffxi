@@ -1,0 +1,260 @@
+{
+  "bead": "kuluu-next-zdd.6",
+  "title": "Party submenus: Languages, Alarm Type, Find Member and View Request (solo)",
+  "follows": "docs/party-submenu-observations-implement-846d-w66-20261221.json",
+  "identity": {
+    "date": "2026-12-23",
+    "actor": "implement-084c-w13",
+    "host": "laptop",
+    "reference_pin": "reference/xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "profile": "run-reference.py baseline, 1280x720, 15 FPS pacing, control port 54301, audio muted",
+    "server": "xi-trial (shared)",
+    "character": "Surveyref (charid 9, account svref1111), solo",
+    "zone": "West Ronfaure (100)",
+    "start_state": "Seek party and autogroup flags already raised, so solo rows 1 and 5 read 'Play Solo'. Neither was changed."
+  },
+  "evidence": {
+    "frames_and_taps": "artifacts/implement-084c-w13/ (PNG frames; tap_*.json c2s/s2c taps; sheet_*.png crops)",
+    "search_server": "xi-trial search container log, 2026-12-24T05:33-05:34Z (= 2026-12-23 local). The map packet tap does not see the search TCP connection."
+  },
+  "inputs": "numpad- (control key 'subtract') opens Commands; Down x6 + Enter opens Party (menu prty1); Down to the row + Enter.",
+  "common": {
+    "cursor_memory": "Commands, Party, the Languages list and the Alarm Type list reopen on the last cursor row, also after all menus were closed. The Find Member results window reopens on its header row.",
+    "escape": "Escape in a submenu returns to the Party menu with the cursor on the row that opened it.",
+    "wrap": "Lists wrap at both ends (Languages Down/Up and Alarm Type Down observed)."
+  },
+  "languages": {
+    "menu_id": "prty5us",
+    "help_title": "Languages",
+    "window_title": "Party",
+    "rows": [
+      {
+        "label": "English",
+        "letter": "E",
+        "mask": 2,
+        "help": "Prefer English-speaking parties."
+      },
+      {
+        "label": "French",
+        "letter": "F",
+        "mask": 8,
+        "help": "Prefer French-speaking parties."
+      },
+      {
+        "label": "German",
+        "letter": "G",
+        "mask": 4,
+        "help": "Prefer German-speaking parties."
+      },
+      {
+        "label": "Japanese",
+        "letter": "J",
+        "mask": 1,
+        "help": "Prefer Japanese-speaking parties."
+      },
+      {
+        "label": "Other",
+        "letter": null,
+        "mask": 16,
+        "help": "Able to speak languages other than those listed above."
+      }
+    ],
+    "row_count_note": "Five rows are drawn and the cursor wraps after five. An earlier menu-object readback reported length 6; no sixth row is drawn.",
+    "mask_provenance": "Bits for English, French and Other are confirmed by the packets below. German 4 and Japanese 1 follow the trial server header 0x0db_config_language.h (server lead).",
+    "behaviour": [
+      "Each enabled language has a red underline and a green '!' at the right of its row. Start state: English only.",
+      "Enter toggles the row under the cursor. The menu stays open. Several languages can be on.",
+      "Enter on the only enabled language does nothing: it stays on.",
+      "No packet is sent on Enter. Leaving the list with Escape sends one c2s 0x0DB when the mask differs from the mask at entry.",
+      "Leaving with an unchanged mask (nothing pressed, or a row toggled twice) sends nothing."
+    ],
+    "packet": {
+      "id": "c2s 0x0DB, 40 bytes",
+      "layout": "0 header; 4..5 zero; 6 Kind = 1 (party languages); 7 zero; 8 config words u32[3]; 20..35 zero; 36 Param u32 = language mask",
+      "layout_provenance": "trial server vendor/server/src/map/packets/c2s/0x0db_config_language.h, matched against the captured bytes",
+      "captures": {
+        "english_and_french (Param 0x0A)": [
+          {
+            "id": "0x0DB",
+            "hex": "db14f000000001000580000a0000000000001900000000000000000000000000000000000a000000"
+          }
+        ],
+        "english_french_german (Param 0x0E)": [
+          {
+            "id": "0x0DB",
+            "hex": "db142002000001000580000a0000000000001900000000000000000000000000000000000e000000"
+          }
+        ],
+        "restore_english_only (Param 0x02)": [
+          {
+            "id": "0x0DB",
+            "hex": "db149502000001000580000a00000000000019000000000000000000000000000000000002000000"
+          }
+        ],
+        "english_and_other_then_english (Param 0x12, 0x02)": [
+          {
+            "id": "0x0DB",
+            "hex": "db148b04000001000580000a00000000000019000000000000000000000000000000000012000000"
+          },
+          {
+            "id": "0x0DB",
+            "hex": "db149704000001000580000a00000000000019000000000000000000000000000000000002000000"
+          }
+        ]
+      },
+      "server_reply_lead": "Not captured. The trial server source answers with s2c 0x0B4 (PartyLanguages byte after SAVE_CONF) and 0x037; the same 0x0B4 byte is the likely source of the initial mask."
+    }
+  },
+  "alarm_type": {
+    "menu_id": "alarm",
+    "help_title": "Party",
+    "window_title": null,
+    "rows": [
+      {
+        "label": "OFF",
+        "help": "Turn off audio alerts for party invitations (default)."
+      },
+      {
+        "label": "1",
+        "help": "Play sound 1 when invited to a party."
+      },
+      {
+        "label": "2",
+        "help": "Play sound 2 when invited to a party."
+      },
+      {
+        "label": "3",
+        "help": "Play sound 3 when invited to a party."
+      },
+      {
+        "label": "4",
+        "help": "Play sound 4 when invited to a party."
+      },
+      {
+        "label": "5",
+        "help": "Play sound 5 when invited to a party."
+      },
+      {
+        "label": "6",
+        "help": "Play sound 6 when invited to a party."
+      },
+      {
+        "label": "7",
+        "help": "Play sound 7 when invited to a party."
+      }
+    ],
+    "behaviour": [
+      "The stored value has a red underline under its row. Start state: OFF.",
+      "Enter stores the row and moves the underline. The menu stays open.",
+      "Escape returns to Party. Reopening showed the underline on the stored value.",
+      "The cursor reopens on its last row, not on the stored value (stored 3, cursor left on 5, reopened on 5).",
+      "No c2s packet (all ids but 0x015) on Enter, on Escape, or on closing all menus. The s2c tap saw only 0x00E entity updates after Enter.",
+      "The config words in a later 0x0DB were the same with alarm 3 as with alarm OFF, so the value is not in those words."
+    ],
+    "sound_preview": "not observed here (audio muted); docs/social-sounds-paired-observations-20261201.json records a preview on selection."
+  },
+  "find_member": {
+    "party_row_help": "Search current region for characters who are seeking parties.",
+    "behaviour": [
+      "Enter opens the Search Results window at the top left (menu scresult) at once. No condition prompt. The Party rows stay drawn with Find Member lit.",
+      "Help title 'Party'. Header: 'Search Results', '[N]' count, 'more...' with a right arrow.",
+      "Observed one row (the player itself): online icon, '[    /    ]' with job and level blank, name, language letter 'E'.",
+      "Chat line: 'Search result: Only one person found in this region.'",
+      "The cursor starts on the header. Header help: 'Add condition to search.' Down moves to a result row, with an empty help line.",
+      "Enter on the header opens the Search criteria menu (scsibori): Area, Name, Job, Country, Race, Level, Master Level, Rank, Request, Unity, Friend, Linkshell, Linkshell 2, Ballista, Comment. First help: 'Refine search by area.' Request, Friend, Linkshell 2 and Ballista were dim.",
+      "Enter on a result row opens Options (scoption): see options.",
+      "Escape: Options or criteria menu to the results; results to Party on Find Member."
+    ],
+    "options": [
+      {
+        "label": "Tell",
+        "dim": false,
+        "help": "Chat with selected character privately using \"Tell.\""
+      },
+      {
+        "label": "Request",
+        "dim": false,
+        "help": "Express desire to join another's party."
+      },
+      {
+        "label": "Cancel Request",
+        "dim": false,
+        "help": "Cancel request to join another's party."
+      },
+      {
+        "label": "Send Message",
+        "dim": true,
+        "help": "Send friend a PlayOnline message."
+      },
+      {
+        "label": "Invite",
+        "dim": true,
+        "help": "Invite selected character to join your party."
+      }
+    ],
+    "options_note": "The row was the player itself; dim states for another character are not observed.",
+    "request": {
+      "transport": "search server TCP, not a map packet (no c2s 0x0xx on Enter)",
+      "server_log": "SEARCH_ALL (0), size 76; one Flags1 condition 0x8020 (seeking party 0x8000 or auto party 0x0020); name empty, job 0, levels 0-0; found 1, displayed 1",
+      "inference": "The 'this region' line and the row help imply a Current Region zone list. The zone list was not logged and the frame bytes were not captured."
+    }
+  },
+  "view_request": {
+    "party_row_help": "Display players currently requesting to join.",
+    "behaviour_no_pending_request": [
+      "Enter opens the Search Results window at once, '[0]', no rows. Help title 'Search' (Find Member uses 'Party').",
+      "Header help: 'Add condition to search.' Chat line: 'Search result: 0 people found in all known areas.'",
+      "Enter on the header opens the same criteria menu. There Request was not dim; Friend, Linkshell 2 and Ballista were dim.",
+      "Down on the empty list keeps the header selected (the next Enter still opened the criteria menu).",
+      "Escape returns to Party on View Request."
+    ],
+    "request": "search server TCP, SEARCH_ALL (0), size 76, no Flags1 line, found 0; no map c2s packet",
+    "with_pending_request": "see docs/two-client-social-paired-observations-20261201.json"
+  },
+  "kuluu_differences_from_source_reading": [
+    {
+      "row": "Languages",
+      "difference": "Row is PartyIntent::Unobserved and does nothing.",
+      "reason_class": "needs-fix"
+    },
+    {
+      "row": "Find Member",
+      "difference": "Row is PartyIntent::Unobserved and does nothing.",
+      "reason_class": "needs-fix"
+    },
+    {
+      "row": "Alarm Type",
+      "difference": "Sound rows 1-7 have an empty help line.",
+      "reason_class": "needs-fix"
+    },
+    {
+      "row": "Alarm Type",
+      "difference": "Selecting a row pops the list; the reference keeps it open.",
+      "reason_class": "needs-fix"
+    },
+    {
+      "row": "Alarm Type",
+      "difference": "The list opens with the cursor on the stored value; the reference reopens on the last cursor row.",
+      "reason_class": "needs-fix"
+    },
+    {
+      "row": "View Request",
+      "difference": "No difference found by source reading; not run in Kuluu.",
+      "reason_class": "undecided"
+    }
+  ],
+  "not_observed": [
+    "Party leader, leader-alone and member variants of all four rows (second client needed)",
+    "Invitation or alarm sound output, including the preview on selection (audio muted)",
+    "Alarm Type persistence across relog, zone change, or client restart",
+    "Languages persistence across relog; s2c reply to 0x0DB",
+    "Find Member and View Request search frame bytes and the Find Member zone list",
+    "Find Member with other seekers, with zero results, with more than one page, and in another region",
+    "Find Member Options actions (none activated) and dim states for another character",
+    "View Request with a pending request in this session",
+    "Criteria menu help lines past Area",
+    "Whether the alarm list and the Languages list show a different window title in other roles"
+  ],
+  "fixture_changes": "Languages original English only, final English only (restored; verified by reopening). Alarm Type original OFF, final OFF (verified). Seek and autogroup flags untouched."
+}
