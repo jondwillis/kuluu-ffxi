@@ -1,0 +1,167 @@
+{
+ "id": "event-vm-opcode-paired-implement-c399-w19-20261223",
+ "bead": "kuluu-next-f6s0.67.1",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de1, baseline, game 30261102_0",
+  "kuluu": "build of f1cd9d174, baseline, minimal-ui; 15 FPS, 30 FPS (--timing) for 0x57",
+  "server": "shared xi-trial, host Mac mini",
+  "characters": "Surveythrr (reference), Surveythrn (Kuluu), positions restored by UPDATE"
+ },
+ "method": "Both clients: same GM commands on their own character (scripts/pair_drive.py). Chat from chat_log, frames from pair capture, c2s 0x05B from reference_packet_tap.py and KULUU_TRACE_OUT_IDS.",
+ "scenarios": [
+  {
+   "opcode": "0x57",
+   "event": "102:15001 (La Theine Plateau)",
+   "result": "matched",
+   "detail": "!cs 15001 with limit 600, 1800, 600 and 0: both clients hold the player with no text and send no end packet; '!release' ends it. The limit does not change the outcome, so the counter value has no visible output here and its rate is not verified. Reference handler adds the truncated frame delta; Kuluu adds at least 1 tick (source read, not observed). 102:15003 never leaves its loop by itself and was not run.",
+   "evidence": [
+    "artifacts/implement-c399-w19/s57-sends.jsonl",
+    "artifacts/implement-c399-w19/tap-57-release.json",
+    "artifacts/implement-c399-w19/s57_after_ref.png",
+    "artifacts/implement-c399-w19/s57_after_kuluu.png",
+    "artifacts/implement-c399-w19/kuluu.log"
+   ],
+   "row": "Event VM 0x57 witness holds the player with no text: La Theine event 15001"
+  },
+  {
+   "opcode": "0x64",
+   "event": "191:11 (Dangruf Wadi geyser)",
+   "result": "matched",
+   "detail": "Away from the geyser (!pos -205 3 93.3, !cs 11) nothing moves on either client. On the geyser (!pos -213.1 3 93.3; the trigger area starts event 11) both launch the player and land at x -215.038, north 95.806, height 0.178 (2 runs). The settled camera differs (separate Bead).",
+   "evidence": [
+    "artifacts/implement-c399-w19/s64_states.jsonl",
+    "artifacts/implement-c399-w19/s64_near_3_ref.png",
+    "artifacts/implement-c399-w19/s64_near_3_kuluu.png",
+    "artifacts/implement-c399-w19/s64_far_ref.png",
+    "artifacts/implement-c399-w19/s64_far_kuluu.png"
+   ],
+   "row": "Event VM 0x64 gates the Dangruf Wadi geyser by 2D distance: event 11"
+  },
+  {
+   "opcode": "0x65",
+   "event": "148:50 (Qulun Dome door)",
+   "result": "matched",
+   "detail": "Event end parameter in c2s 0x05B: far (north -14) both send 1; near (north -10) both send 0.",
+   "evidence": [
+    "artifacts/implement-c399-w19/tap-05b.json",
+    "artifacts/implement-c399-w19/kuluu-run1.log"
+   ],
+   "row": "Event VM 0x65 actor distance sets the event end parameter: Qulun Dome event 50"
+  },
+  {
+   "opcode": "0x9C",
+   "event": "26:390 (Tavnazian Safehold)",
+   "result": "matched",
+   "detail": "Menu 'Read the scripture?', Yes: both print the same scripture lines (the language-specific chain, not the single generic line).",
+   "evidence": [
+    "artifacts/implement-c399-w19/s9c-chat.json",
+    "artifacts/implement-c399-w19/s9c_end_ref.png",
+    "artifacts/implement-c399-w19/s9c_end_kuluu.png"
+   ],
+   "row": "Event VM 0x9C language code selects the scripture lines: Tavnazian Safehold event 390"
+  },
+  {
+   "opcode": "0xB1",
+   "event": "26:342 (Tavnazian Safehold)",
+   "result": "matched",
+   "detail": "Sub 2: the bard's price menu ends at 700 gil on both, with the eighth option hidden. The reference config word read 0x80, so the two-bit field is 0; Kuluu skips the opcode and its work slot is also 0. A nonzero field was not observed; sub 4 sits behind the hidden option.",
+   "evidence": [
+    "artifacts/implement-c399-w19/sB1_bottom_ref.png",
+    "artifacts/implement-c399-w19/sB1_bottom_kuluu.png",
+    "artifacts/implement-c399-w19/sB1-ref-config.json"
+   ],
+   "row": "Event VM 0xB1 sub 2 hides the bard's extra price option: Tavnazian Safehold event 342"
+  },
+  {
+   "opcode": "0xB7",
+   "event": "256:5204 (Western Adoulin)",
+   "result": "different",
+   "detail": "Reference: \"Tuffle-Buffle's tummy started rumbling.\" Kuluu: \"'s tummy started rumbling.\" (the NPC name is not written). One continuation page also gets a speaker prefix in Kuluu only.",
+   "evidence": [
+    "artifacts/implement-c399-w19/sB7-chat.json",
+    "artifacts/implement-c399-w19/sB7o_5_ref.png",
+    "artifacts/implement-c399-w19/sB7o_5_kuluu.png"
+   ],
+   "bead": "kuluu-next-f6s0.67.72",
+   "row": "Event VM 0xB7 copies an NPC name into a message string: Western Adoulin event 5204"
+  },
+  {
+   "opcode": "0xC3",
+   "event": "210:76 (GM Home)",
+   "result": "matched",
+   "detail": "!cs 76 prints the male word and !cs 76 1 the female word on both (the number stored with the name slot). The name string was empty on both, so a nonempty name was not observed. Kuluu draws the two characters as a missing-glyph box (kuluu-next-03q; chat text is correct).",
+   "evidence": [
+    "artifacts/implement-c399-w19/sC3_76_ref.png",
+    "artifacts/implement-c399-w19/sC3_76_kuluu.png",
+    "artifacts/implement-c399-w19/sC3_76_p1_ref.png",
+    "artifacts/implement-c399-w19/sC3_76_p1_kuluu.png"
+   ],
+   "row": "Event VM 0xC3 name slot number selects the gender word: GM Home event 76"
+  }
+ ],
+ "other_differences": [
+  {
+   "opcode": "door walk",
+   "event": "148:50 from the north side",
+   "result": "different",
+   "detail": "Kuluu walk stops at the door and the event never ends (2 of 2).",
+   "evidence": [
+    "artifacts/implement-c399-w19/s65_near_2_kuluu.png",
+    "artifacts/implement-c399-w19/s65_door2_state.json"
+   ],
+   "bead": "kuluu-next-f6s0.67.73",
+   "row": "Event player walk through a door: Qulun Dome event 50"
+  },
+  {
+   "opcode": "camera",
+   "event": "after 191:11",
+   "result": "different",
+   "detail": "Kuluu view stays pitched down (chase_pitch 0.755); the reference returns about level (2 of 2).",
+   "evidence": [
+    "artifacts/implement-c399-w19/s64_b_end_ref.png",
+    "artifacts/implement-c399-w19/s64_b_end_kuluu.png"
+   ],
+   "bead": "kuluu-next-f6s0.67.74",
+   "row": "Camera after the Dangruf Wadi geyser event"
+  },
+  {
+   "opcode": "dialog codes",
+   "event": "210:70 (GM Home)",
+   "result": "different",
+   "detail": "Status words print empty and article forms print garbage in Kuluu (developer test messages).",
+   "evidence": [
+    "artifacts/implement-c399-w19/sC3_70_3_ref.png",
+    "artifacts/implement-c399-w19/sC3_70_3_kuluu.png"
+   ],
+   "bead": "kuluu-next-f6s0.67.75",
+   "row": "Event dialog status and article text codes: GM Home event 70"
+  }
+ ],
+ "dropped": [
+  {
+   "opcode": "0x18",
+   "reason": "The only static hit (230:827, scan of zones 0-299) lies in a run of 16-bit values, not code. The walk got there through an over-read 0x9D case 7 call table. No shipped event witness; not run."
+  }
+ ],
+ "partial": [
+  {
+   "opcode": "0xC2",
+   "event": "230:893 (Southern San d'Oria)",
+   "detail": "Solo and in a two-character party both clients show the same two-row menu. Sub 1 sets one bit per other party member whose table word at +6 is nonzero; the table read 0 for the second character. The row that needs such a member (inferred: an open Mog House) was not exercised. No scorecard row.",
+   "evidence": [
+    "artifacts/implement-c399-w19/sC2_solo_1_ref.png",
+    "artifacts/implement-c399-w19/sC2_party_1_ref.png",
+    "artifacts/implement-c399-w19/sC2_party_1_kuluu.png"
+   ]
+  }
+ ],
+ "loose_end_234_513": {
+  "result": "Neither 0x74 nor 0x91 is an instruction in event 513.",
+  "detail": "The byte read as 0x74 is the low operand byte of a GOTO at 0x2383; the byte read as 0x91 at 0x4a86 is part of an actor id operand of opcode 0x4A. Both were reached through over-read call tables. Event 513 (a chocobo raising test menu) ran on both clients; on the reference, own-actor +0x124 bit 31 (the 0x74 target) stayed 0 in a 45 s poll, and +0x16c (the 0x91 target) never held a speed value. The poll covers only the menu branches taken.",
+  "evidence": [
+   "artifacts/implement-c399-w19/s513-actor-poll.txt",
+   "artifacts/implement-c399-w19/s513_3_ref.png",
+   "artifacts/implement-c399-w19/s513_3_kuluu.png"
+  ]
+ }
+}

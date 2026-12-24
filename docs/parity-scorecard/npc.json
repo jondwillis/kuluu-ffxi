@@ -4389,6 +4389,100 @@
    "bead": "kuluu-next-f6s0.67.70",
    "evidence": "docs/event-vm-opcode-paired-implement-c399-w13-20261223.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0x57 witness holds the player with no text: La Theine event 15001",
+   "status": "matched",
+   "reason": "Both hold the player with no text for limits 0, 600 and 1800. The counter value has no visible output here; its rate is not verified. Kuluu f1cd9d174, 2026-12-23.",
+   "bead": "kuluu-next-f6s0.67.1",
+   "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0x64 gates the Dangruf Wadi geyser by 2D distance: event 11",
+   "status": "matched",
+   "reason": "Both launch the player on the geyser to the same landing point and do nothing away from it. Kuluu f1cd9d174, 2026-12-23.",
+   "bead": "kuluu-next-f6s0.67.1",
+   "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0x65 actor distance sets the event end parameter: Qulun Dome event 50",
+   "status": "matched",
+   "reason": "Both send end parameter 0 near the door and 1 far from it. Kuluu f1cd9d174, 2026-12-23.",
+   "bead": "kuluu-next-f6s0.67.1",
+   "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0x9C language code selects the scripture lines: Tavnazian Safehold event 390",
+   "status": "matched",
+   "reason": "Both print the same scripture lines. Kuluu f1cd9d174, 2026-12-23.",
+   "bead": "kuluu-next-f6s0.67.1",
+   "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0xB1 sub 2 hides the bard's extra price option: Tavnazian Safehold event 342",
+   "status": "matched",
+   "reason": "Both show the price menu to 700 gil. Only the field value 0 was observed. Kuluu f1cd9d174, 2026-12-23.",
+   "bead": "kuluu-next-f6s0.67.1",
+   "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0xB7 copies an NPC name into a message string: Western Adoulin event 5204",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu omits the NPC name in the rumbling line. Kuluu f1cd9d174, 2026-12-23.",
+   "bead": "kuluu-next-f6s0.67.72",
+   "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0xC3 name slot number selects the gender word: GM Home event 76",
+   "status": "matched",
+   "reason": "Both print the same gender word for 0 and 1; the name string was empty on both. Kuluu f1cd9d174, 2026-12-23.",
+   "bead": "kuluu-next-f6s0.67.1",
+   "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event player walk through a door: Qulun Dome event 50",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu stops at the door and the event never ends. Kuluu f1cd9d174, 2026-12-23.",
+   "bead": "kuluu-next-f6s0.67.73",
+   "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Camera after the Dangruf Wadi geyser event",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu view stays pitched down after the event. Kuluu f1cd9d174, 2026-12-23.",
+   "bead": "kuluu-next-f6s0.67.74",
+   "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialog status and article text codes: GM Home event 70",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints empty status words and garbage article forms. Kuluu f1cd9d174, 2026-12-23.",
+   "bead": "kuluu-next-f6s0.67.75",
+   "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
+   "identity": "november"
   }
  ]
 }
