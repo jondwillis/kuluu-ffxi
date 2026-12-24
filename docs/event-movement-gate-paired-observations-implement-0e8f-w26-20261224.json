@@ -1,0 +1,113 @@
+{
+ "id": "event-movement-gate-paired-observations-implement-0e8f-w26-20261224",
+ "beads": [
+  "kuluu-next-dwfc.7.11",
+  "kuluu-next-dwfc.7.12"
+ ],
+ "date": "2026-12-24",
+ "actor": "implement-0e8f-w26",
+ "static_record": "docs/event-movement-gate-static-trace-implement-0e8f-w16-20261224.json",
+ "identities": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference": "scripts/run-reference.py baseline profile, --timing (30 fps), audio no-device; artifacts/implement-0e8f-w26/reference-profile.json",
+  "kuluu": "commit ba4aa9e7f, target/debug/kuluu (main build), --timing, default minimal-ui and baseline menu profile",
+  "server": "shared xi-trial",
+  "host": "Mac mini, loaded: Kuluu ran at about 13 to 25 fps",
+  "characters": "reference Surveyfour (15), Kuluu Surveyfoun (16)"
+ },
+ "setup": "!pos -287.6 0.42 86.35 82, turned to Mossy Stump (entity 17114033, index 945) and targeted. Event case: !addquest 7 45 and !setquestvar <name> 7 45 Prog 2, so Talk starts event 214. No-event case: quest not accepted, so LSB answers the Talk with s2c 0x052 mode 0.",
+ "inputs": "Hold numpad2 (Standard layout, walk back) 0.25 to 0.4 s, press Enter (Talk) with the key held, advance dialog with Enter, release after the end.",
+ "method": "Reference: a per-frame Lua observer (position, control lock 0x104840c8, event-running flag 0x10488ff8, packet_in and packet_out events). Kuluu: world_input and screen_colour polled on the key-drive connection that holds the key; agent socket cutscene cues with host time. Scripts refobs.py, refrun.py, refcont.py, kurun.py, listen.py, reset.sh in artifacts/implement-0e8f-w26/.",
+ "reading_a": {
+  "bead": "kuluu-next-dwfc.7.11",
+  "question": "Held movement through 0x20 0, wait, end of zone 82 event 214.",
+  "reference": {
+   "trace": "artifacts/implement-0e8f-w26/ref_end.json",
+   "lock_clears_frame": 398,
+   "run_clears_frame": 419,
+   "seconds_between": 0.734,
+   "first_motion_frame": 420,
+   "summary": "The lock byte clears (0x20 0) while the running flag stays set. The position stays (-285.7001, 86.3497) for all 21 frames. Motion starts one frame after the flag clears, without a new press.",
+   "note": "A first segment (ref_event_part1.json) stopped at its 100 s cap; the key was released and pressed again before 0x20 0."
+  },
+  "kuluu": {
+   "traces": [
+    "artifacts/implement-0e8f-w26/ku_event2.json",
+    "artifacts/implement-0e8f-w26/ku_events.log",
+    "artifacts/implement-0e8f-w26/ku_event3.json",
+    "artifacts/implement-0e8f-w26/ku_events3.log"
+   ],
+   "run3": {
+    "wire_scene_map_restore_s": 106.837,
+    "wire_release_0x20_0_s": 106.902,
+    "wire_end_s": 107.991,
+    "samples_around": "106.672 cut=true, 108.316 cut=true (1.64 s gap), 108.659 cut=false, 108.789 first motion"
+   },
+   "summary": "In both runs no motion came before the event end. The SceneMapRestore cue stalls the Kuluu frame for about 1.6 s, and that stall covers the whole 1.09 s between the 0x20 0 cue and the end. The renderer can apply both cues in one frame."
+  },
+  "verdict": {
+   "static_reference_prediction": "confirmed",
+   "kuluu": "not decided live: the witness hides the window on this host. The source path (apply_cue PlayerControl sets player_released, holds_player then false) still predicts an early release.",
+   "scorecard": "no row added"
+  },
+  "next_check": "Run the Kuluu half again on a host where the SceneMapRestore stall is under 1 s, or use a witness with no scene map restore (80:650, 83:205 or 164:33), with ku_events cue times beside the position samples."
+ },
+ "reading_b": {
+  "bead": "kuluu-next-dwfc.7.12",
+  "question": "Held movement from the Talk send to the server reply.",
+  "target_flag_0x128": "0xA0020009 on the Mossy Stump; bit 0x20 is clear, so the exception was not reached.",
+  "release_only": {
+   "reference": {
+    "trace": "artifacts/implement-0e8f-w26/ref_noevent.json",
+    "lock_set_frame": 31,
+    "first_still_frame": 32,
+    "c2s_0x01A_s": 0.267,
+    "s2c_0x052_mode_0_s": 0.646,
+    "lock_clear_and_motion_frame": 47,
+    "summary": "Stops one frame after the lock byte sets, before the 0x01A leaves. Stays still 0.5 s. Moves again in the frame the lock clears on 0x052 mode 0."
+   },
+   "kuluu": {
+    "trace": "artifacts/implement-0e8f-w26/ku_noevent.json",
+    "summary": "Walks through the whole Talk exchange with no stop (-287.6 to -265.7)."
+   }
+  },
+  "event": {
+   "reference": {
+    "trace": "artifacts/implement-0e8f-w26/ref_event_part1.json",
+    "lock_set_frame": 31,
+    "first_still_frame": 32,
+    "s2c_0x032_s": 1.092,
+    "summary": "Still from the Talk, about 1 s before the event starts."
+   },
+   "kuluu": {
+    "traces": [
+     "artifacts/implement-0e8f-w26/ku_event.json",
+     "artifacts/implement-0e8f-w26/ku_event2.json",
+     "artifacts/implement-0e8f-w26/ku_event3.json"
+    ],
+    "seconds_still_walking_after_talk": [
+     1.12,
+     0.45,
+     0.96
+    ],
+    "summary": "Walks until the event cue arrives (cutscene active), then stops."
+   }
+  },
+  "times": "seconds after the Talk Enter send of that run",
+  "verdict": {
+   "static_prediction": "confirmed",
+   "kuluu": "different",
+   "reason_class": "needs-fix"
+  }
+ },
+ "goldens": "none: both readings are time series against server messages, which a state golden cannot decide.",
+ "other_observations": [
+  "Kuluu stalls about 1.6 to 1.8 s on SceneMapLoad and SceneMapRestore in event 214; the reference keeps 30 fps."
+ ],
+ "fixture_restore": {
+  "before": "artifacts/implement-0e8f-w26/fixture/before.sql",
+  "restored": "!delquest 7 45, !pos to the login positions, UPDATE pos_prevzone 81/237, UPDATE Quest[7][45]Prog to 0 (the two new char_vars rows stay with value 0).",
+  "drift": "zones visited bit for zone 82, playtime, char_history counters, char_recast times."
+ }
+}
