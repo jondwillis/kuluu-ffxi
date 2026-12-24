@@ -107,12 +107,12 @@ pub struct ItemListOrigin {
 }
 
 impl ItemListOrigin {
-    pub fn new(list: MenuStack, snapshot: &kuluu_snapshot::SceneSnapshot) -> Option<Self> {
-        Some(Self {
+    pub fn new(list: MenuStack, snapshot: &kuluu_snapshot::SceneSnapshot) -> Option<Box<Self>> {
+        Some(Box::new(Self {
             list,
             self_id: snapshot.self_char_id?,
             zone_generation: snapshot.zone_generation,
-        })
+        }))
     }
 
     /// Whether the character and zone that opened the list are still current.
@@ -146,7 +146,7 @@ impl GroundPoint {
 pub struct SubTargetState {
     pub provider_origin: Option<ProviderTargetOrigin>,
     /// Set when the Items window opened this pick; see [`ItemListOrigin`].
-    pub item_origin: Option<ItemListOrigin>,
+    pub item_origin: Option<Box<ItemListOrigin>>,
     pub action: SubTargetAction,
 
     /// TARGETTYPE bitmask for the pending action (ffxi-proto valid_target).

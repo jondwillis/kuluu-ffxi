@@ -887,7 +887,7 @@ fn treasure_decision(
 pub(super) fn items_list_origin(
     stack: &MenuStack,
     snapshot: &kuluu_snapshot::SceneSnapshot,
-) -> Option<kuluu_render::input_mode::ItemListOrigin> {
+) -> Option<Box<kuluu_render::input_mode::ItemListOrigin>> {
     let mut list = stack.clone();
     while list
         .current()
