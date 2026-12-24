@@ -5,6 +5,7 @@ use bevy::picking::events::PointerClick;
 use bevy::prelude::*;
 use kuluu_render::hud::style::{space, text_size};
 
+use super::super::cursor_row;
 use super::super::text::label;
 use super::input::Submit;
 use super::model::{Choice, LoginConfirm, LoginConfirmState};
@@ -14,10 +15,7 @@ pub(super) struct LoginConfirmRoot;
 
 const BOX_FILL: Color = kuluu_render::hud::style::theme::FRAME_BG;
 const BOX_EDGE: Color = kuluu_render::hud::style::theme::FRAME_EDGE;
-const ANSWER_FILL: Color = kuluu_render::hud::style::theme::CELL_BG;
-const ANSWER_CURSOR_FILL: Color = kuluu_render::hud::style::theme::CURSOR_BG;
 const MARK_FILL: Color = kuluu_render::hud::style::theme::WARN;
-const POINTER_COLOR: Color = kuluu_render::hud::style::theme::CURSOR;
 
 /// Rebuilds the box whenever the prompt opens, closes or moves its cursor.
 pub(super) fn sync_login_confirm_view(
@@ -78,18 +76,11 @@ fn spawn_box(commands: &mut Commands, confirm: &LoginConfirm) {
                             spawn_mark(line);
                             line.spawn((label(confirm.prompt.text.clone()), Pickable::IGNORE));
                         });
-                    panel
-                        .spawn(Node {
-                            flex_direction: FlexDirection::Row,
-                            justify_content: JustifyContent::FlexEnd,
-                            column_gap: space::GUTTER.times(3.0).val(),
-                            ..default()
-                        })
-                        .with_children(|answers| {
-                            for choice in confirm.prompt.choices {
-                                spawn_answer(answers, choice, choice == confirm.cursor);
-                            }
-                        });
+                    panel.spawn(cursor_row::answers()).with_children(|answers| {
+                        for choice in confirm.prompt.choices {
+                            spawn_answer(answers, choice, choice == confirm.cursor);
+                        }
+                    });
                 });
         });
 }
@@ -124,45 +115,12 @@ fn spawn_mark(line: &mut ChildSpawnerCommands) {
 }
 
 fn spawn_answer(answers: &mut ChildSpawnerCommands, choice: Choice, on: bool) {
-    answers
-        .spawn((
-            Node {
-                min_width: space::PANEL_WIDTH.times(0.6).val(),
-                justify_content: JustifyContent::Center,
-                padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
-                border_radius: BorderRadius::MAX,
-                ..default()
-            },
-            BackgroundColor(if on { ANSWER_CURSOR_FILL } else { ANSWER_FILL }),
-        ))
-        .with_children(|answer| {
-            // The pointer at the answer's left edge, as on the title rows.
-            answer.spawn((
-                Node {
-                    position_type: PositionType::Absolute,
-                    left: -space::MARGIN.val(),
-                    width: space::GUTTER.times(5.0).val(),
-                    height: space::GUTTER.times(3.0).val(),
-                    align_self: AlignSelf::Center,
-                    border_radius: BorderRadius::right(Val::Percent(50.0)),
-                    ..default()
-                },
-                BackgroundColor(POINTER_COLOR),
-                if on {
-                    Visibility::Inherited
-                } else {
-                    Visibility::Hidden
-                },
-                Pickable::IGNORE,
-            ));
-            answer.spawn((label(choice.label()), Pickable::IGNORE));
-        })
-        .observe(
-            move |_: On<PointerClick>, mut state: ResMut<LoginConfirmState>, mut submit: Submit| {
-                let Some(outcome) = state.0.as_ref().map(|confirm| confirm.answer(choice)) else {
-                    return;
-                };
-                submit.finish(&mut state, outcome);
-            },
-        );
+    cursor_row::spawn(answers, choice.label(), on).observe(
+        move |_: On<PointerClick>, mut state: ResMut<LoginConfirmState>, mut submit: Submit| {
+            let Some(outcome) = state.0.as_ref().map(|confirm| confirm.answer(choice)) else {
+                return;
+            };
+            submit.finish(&mut state, outcome);
+        },
+    );
 }
