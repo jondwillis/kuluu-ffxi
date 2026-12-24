@@ -3988,6 +3988,7 @@ fn insert_auto_run_effects(commands: &mut Commands, actor_root: Entity, loaded: 
 
 fn has_auto_run_effects(assets: &kuluu_render_gfx::action_assets::ActionAssets) -> bool {
     assets.particle_defs.values().any(|d| d.auto_run)
+        || assets.distortion_defs.values().any(|d| d.auto_run)
         || assets.sound_defs.values().any(|d| d.auto_run)
 }
 

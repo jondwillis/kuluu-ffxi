@@ -3062,12 +3062,18 @@ fn start_actor_auto_run(
     } = start;
     // The reference walks the directory in file order. The decoded map does not keep that
     // order, so names order the starts and choose which model-load starts pass the cap.
-    let mut starts: Vec<_> = fx
-        .assets
-        .particle_defs
-        .iter()
-        .filter_map(|(name, def)| ActorAutoStart::of(def).map(|when| (when, name, def)))
-        .collect();
+    // A 0x22 haze generator is parsed into its own map, and it starts by the same rule.
+    let particles = fx.assets.particle_defs.iter().filter_map(|(name, def)| {
+        ActorAutoStart::of(def).map(|when| (when, name, AutoRunDef::Particle(def)))
+    });
+    let hazes = fx.assets.distortion_defs.iter().filter_map(|(name, dist)| {
+        // No observation covers a camera-space haze that an actor model starts by itself.
+        if dist.generator_view.element_projection {
+            return None;
+        }
+        ActorAutoStart::of(&dist.generator_view).map(|when| (when, name, AutoRunDef::Haze(dist)))
+    });
+    let mut starts: Vec<_> = particles.chain(hazes).collect();
     starts.sort_unstable_by_key(|(_, name, _)| **name);
     let mut model_load_starts = 0;
     for (when, name, def) in starts {
@@ -3080,6 +3086,38 @@ fn start_actor_auto_run(
             }
             model_load_starts += 1;
         }
+        let def = match def {
+            AutoRunDef::Particle(def) => def,
+            AutoRunDef::Haze(dist) => {
+                let def_dir = fx
+                    .assets
+                    .distortion_defs_by_dir
+                    .iter()
+                    .filter(|((_, n), _)| n == name)
+                    .map(|((dir, _), _)| *dir)
+                    .min()
+                    .unwrap_or(NO_LOCAL_DIR);
+                haze::start_actor_haze(
+                    dist,
+                    GeneratorTracks::resolve(
+                        &dist.generator_view,
+                        def_dir,
+                        &fx.assets,
+                        global.map(|g| &g.assets),
+                    ),
+                    haze::ActorHaze {
+                        name: *name,
+                        def_dir,
+                        actor_root,
+                        owner,
+                    },
+                    meshes,
+                    sim,
+                    commands,
+                );
+                continue;
+            }
+        };
         let def_dir = fx
             .assets
             .particle_def_dirs
@@ -3104,6 +3142,12 @@ fn start_actor_auto_run(
             commands,
         );
     }
+}
+
+/// A def that an actor's model starts by itself.
+enum AutoRunDef<'a> {
+    Particle(&'a ParticleGeneratorDef),
+    Haze(&'a ffxi_dat::particle_gen::DistortionGeneratorDef),
 }
 
 /// One generator to run on an actor until its owner stops or dampens it by name.
@@ -14987,6 +15031,48 @@ mod tests {
         assert!(!started.contains(b"idle"));
         let model_load = started.iter().filter(|n| *n != b"rb00" && *n != b"rb20");
         assert_eq!(model_load.count(), ACTOR_MODEL_LOAD_CAP);
+    }
+
+    // Throne Room yam_ ds00 and un01 are auto-run 0x22 haze generators of the Shadow Lord model.
+    #[test]
+    fn an_actor_model_starts_its_auto_run_haze_generators() {
+        let mut view = synthetic_attached_def();
+        view.auto_run = true;
+        let haze = |view: ParticleGeneratorDef| ffxi_dat::particle_gen::DistortionGeneratorDef {
+            auto_run: view.auto_run,
+            frames_per_emission: view.frames_per_emission,
+            max_life_frames: view.max_life_frames,
+            haze_offset: 0.02,
+            generator_view: view,
+            ..Default::default()
+        };
+        let mut idle = view;
+        idle.auto_run = false;
+        let mut assets = crate::scheduler_runtime::ActionAssets::default();
+        assets.distortion_defs.insert(*b"ds00", haze(view));
+        assets.distortion_defs.insert(*b"idle", haze(idle));
+
+        let mut app = particle_app();
+        app.add_systems(Update, spawn_actor_auto_run_particles);
+        let wire = app.world_mut().spawn(Transform::IDENTITY).id();
+        app.world_mut().spawn((
+            Transform::IDENTITY,
+            ChildOf(wire),
+            ActorAutoRunEffects {
+                assets: std::sync::Arc::new(assets),
+            },
+        ));
+        app.update();
+
+        let mut sim = app.world_mut().resource_mut::<ParticleSimulator>();
+        let started: Vec<_> = sim
+            .generators
+            .iter()
+            .map(|g| (g.auto_owner, g.haze_offset, g.stopped))
+            .collect();
+        assert_eq!(started, vec![(Some((wire, *b"ds00")), Some(0.02), false)]);
+        sim.stop_generator(wire, *b"ds00");
+        assert!(sim.generators[0].stopped);
     }
 
     // A gated actor runs nothing. When the 0x077 list releases it, its model-load generators
