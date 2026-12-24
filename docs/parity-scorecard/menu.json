@@ -63,9 +63,9 @@
    "scenario": "Magic list menu: first row position below the title",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu panel title does not overlap the top border; rows start 12 px lower and the panel is 10 px taller.",
+   "reason": "Kuluu 6d2484df8: first row y 56 against 54 (was 66), but the pill covers the lower half of the title; the title sits 6.5 against 5.5 px below the panel top.",
    "bead": "kuluu-next-zqlo.31.11",
-   "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/magic_{ref,kuluu}.png",
+   "evidence": "docs/ui-size-check-batch4-implement-084c-w117-20261224.json; artifacts/implement-084c-w117/{magic_kuluu,magic_ref}.png",
    "identity": "november"
   }
  ]

@@ -826,11 +826,11 @@
   {
    "family": "items",
    "scenario": "Item submenu (Use, Drop): panel width and position",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu panel is 220 px wide at x 1044; the reference is 112 px at x 1152.",
+   "reason": "Kuluu 6d2484df8: width 113 against 112 px at x 1151 against 1152. The title overlap is its own row.",
    "bead": "kuluu-next-zqlo.31.12",
-   "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/itemmenu_{ref,kuluu}.png",
+   "evidence": "docs/ui-size-check-batch4-implement-084c-w117-20261224.json; artifacts/implement-084c-w117/{itemmenu_kuluu,itemmenu_ref}.png",
    "identity": "november"
   },
   {
