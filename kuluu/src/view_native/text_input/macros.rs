@@ -1,4 +1,5 @@
 use super::*;
+use kuluu_render::hud::software_keyboard::TextEntryAction;
 
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
@@ -76,9 +77,11 @@ impl Plugin for MacroEditingPlugin {
                     .before(super::text_input_system)
                     .run_if(in_state(AppPhase::InGame)),
             )
+            .add_message::<TextEntryAction>()
             .add_systems(
                 Update,
                 macro_edit_input_system
+                    .after(super::software_keyboard::SoftwareKeyboardInputSet)
                     .after(handle_input_system)
                     .before(super::text_input_system)
                     .run_if(in_state(AppPhase::InGame)),
@@ -571,7 +574,16 @@ fn macro_edit_input_system(
     mut claims: ResMut<WorldKeyClaims>,
     mut focus: ResMut<MacroOptionsFocus>,
     mut clipboard: ResMut<MacroClipboard>,
+    mut text_actions: MessageReader<TextEntryAction>,
 ) {
+    for action in text_actions.read() {
+        let Some((_, _, _, field)) = edit_window_on_top(&mode) else {
+            continue;
+        };
+        edit_field_action(action, &mut draft, field, |next| {
+            move_to_field(&mut mode, next)
+        });
+    }
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
         .keyboard
@@ -591,13 +603,6 @@ fn macro_edit_input_system(
             // The draft opens at the end of the frame that pushed the window.
             continue;
         }
-        let move_to = |mode: &mut InputMode, field: usize| {
-            if let InputMode::Menu(stack) = mode {
-                if let Some(level) = stack.current_mut() {
-                    level.cursor = field;
-                }
-            }
-        };
         if focus.line.is_some() {
             let focus = &mut *focus;
             if let Some(option) = option_key(&key, &bindings, &mut focus.line, &mut focus.line_last)
@@ -613,7 +618,7 @@ fn macro_edit_input_system(
                 &mut draft,
                 field,
                 super::chord_text_suppressed(events.held.as_deref(), &key),
-                |next| move_to(&mut mode, next),
+                |next| move_to_field(&mut mode, next),
             );
             continue;
         }
@@ -631,7 +636,7 @@ fn macro_edit_input_system(
                 focus.line = Some(focus.line_last);
             }
         } else if let Some((_, grid_key)) = grid_key {
-            move_to(&mut mode, edit_field_step(field, grid_key));
+            move_to_field(&mut mode, edit_field_step(field, grid_key));
         } else if bindings.matches_logical(Action::NavConfirm, &key) {
             if field >= FIELD_NAME {
                 let text = draft.field_text(field).to_string();
@@ -651,6 +656,14 @@ fn macro_edit_input_system(
                 stack.pop();
             }
             return;
+        }
+    }
+}
+
+fn move_to_field(mode: &mut InputMode, field: usize) {
+    if let InputMode::Menu(stack) = mode {
+        if let Some(level) = stack.current_mut() {
+            level.cursor = field;
         }
     }
 }
@@ -833,21 +846,13 @@ fn edit_field_key(
     draft: &mut MacroEditDraft,
     field: usize,
     chord_text_suppressed: bool,
-    mut move_to: impl FnMut(usize),
+    move_to: impl FnMut(usize),
 ) {
     let Some(buffer) = draft.editing.as_mut() else {
         return;
     };
     if bindings.matches_logical_outside_text(Action::NavConfirm, key) {
-        let text = std::mem::take(&mut buffer.text);
-        draft.set_field(field, text);
-        draft.editing = None;
-        if field < FIELD_LAST {
-            let next = field + 1;
-            move_to(next);
-            let text = draft.field_text(next).to_string();
-            draft.editing = Some(kuluu_render::input_mode::ChatBuffer::with_prefix(&text));
-        }
+        commit_field(draft, field, move_to);
         return;
     }
     if bindings.matches_logical_outside_text(Action::NavCancel, key) {
@@ -857,11 +862,7 @@ fn edit_field_key(
     if chord_text_suppressed && matches!(key, Key::Space | Key::Character(_)) {
         return;
     }
-    let max = if field == FIELD_NAME {
-        NAME_MAX
-    } else {
-        LINE_MAX
-    };
+    let max = field_max(field);
     match key {
         Key::Backspace => buffer.backspace(),
         Key::Delete => buffer.delete(),
@@ -872,6 +873,50 @@ fn edit_field_key(
         Key::Space => insert_limited(buffer, " ", max),
         Key::Character(s) => insert_limited(buffer, s, max),
         _ => {}
+    }
+}
+
+fn field_max(field: usize) -> usize {
+    if field == FIELD_NAME {
+        NAME_MAX
+    } else {
+        LINE_MAX
+    }
+}
+
+/// Commits the field under edit and edits the next one; line 6 stops editing.
+fn commit_field(draft: &mut MacroEditDraft, field: usize, mut move_to: impl FnMut(usize)) {
+    let Some(buffer) = draft.editing.take() else {
+        return;
+    };
+    draft.set_field(field, buffer.text);
+    if field < FIELD_LAST {
+        let next = field + 1;
+        move_to(next);
+        let text = draft.field_text(next).to_string();
+        draft.editing = Some(kuluu_render::input_mode::ChatBuffer::with_prefix(&text));
+    }
+}
+
+/// One software keyboard action on the field under edit. Macro lines hold no
+/// auto-translate token yet, so that action does nothing here.
+fn edit_field_action(
+    action: &TextEntryAction,
+    draft: &mut MacroEditDraft,
+    field: usize,
+    move_to: impl FnMut(usize),
+) {
+    let Some(buffer) = draft.editing.as_mut() else {
+        return;
+    };
+    match action {
+        TextEntryAction::Insert(text) => insert_limited(buffer, text, field_max(field)),
+        TextEntryAction::Backspace => buffer.backspace(),
+        TextEntryAction::CursorLeft => buffer.move_left(),
+        TextEntryAction::CursorRight => buffer.move_right(),
+        TextEntryAction::AutoTranslate => {}
+        TextEntryAction::Commit => commit_field(draft, field, move_to),
+        TextEntryAction::Cancel => draft.editing = None,
     }
 }
 
@@ -896,6 +941,7 @@ fn release_macros(mut bar: ResMut<MacroBarState>, mut run: ResMut<MacroRun>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render::hud::software_keyboard::TextEntryAction;
 
     fn lines(list: &[&str]) -> Vec<String> {
         list.iter().map(|s| s.to_string()).collect()
@@ -923,6 +969,36 @@ mod tests {
         assert_eq!(parse_wait("/wait 600"), Some(Duration::from_secs(60)));
         assert_eq!(parse_wait("/waitress"), None);
         assert_eq!(parse_wait("/echo hi"), None);
+    }
+
+    #[test]
+    fn text_entry_actions_edit_commit_and_discard_a_macro_line() {
+        use kuluu_render::hud::macro_editor::FIELD_LINE1;
+        use kuluu_render::input_mode::ChatBuffer;
+        let mut draft = MacroEditDraft {
+            editing: Some(ChatBuffer::with_prefix("/wave")),
+            ..Default::default()
+        };
+        let mut moved = None;
+        for action in [
+            TextEntryAction::Backspace,
+            TextEntryAction::CursorLeft,
+            TextEntryAction::Insert("y".into()),
+            TextEntryAction::AutoTranslate,
+            TextEntryAction::Commit,
+        ] {
+            edit_field_action(&action, &mut draft, FIELD_LINE1, |f| moved = Some(f));
+        }
+        assert_eq!(draft.draft.lines[0], "/wayv");
+        assert_eq!(moved, Some(FIELD_LINE1 + 1));
+        assert!(draft.editing.is_some());
+        edit_field_action(
+            &TextEntryAction::Cancel,
+            &mut draft,
+            FIELD_LINE1 + 1,
+            |_| {},
+        );
+        assert!(draft.editing.is_none());
     }
 
     #[test]
@@ -1080,6 +1156,7 @@ mod tests {
             slot: 14,
         });
         app.insert_resource(InputMode::Menu(stack));
+        app.add_message::<TextEntryAction>();
         app.add_systems(Update, macro_edit_input_system.before(text_input_system));
 
         app.world_mut()

@@ -1,4 +1,5 @@
 use super::*;
+use kuluu_render::hud::software_keyboard::TextEntryAction;
 
 /// Owns chat line input (kuluu-next-7m8.7): editing keys, history recall,
 /// submission through slash dispatch or chat send, the mode change that
@@ -26,12 +27,14 @@ impl Plugin for ChatInputPlugin {
         .add_message::<crate::view_native::slash_commands::StatusMenuOutcome>()
         .init_resource::<ChatKeyHandoff>()
         .init_resource::<kuluu_render::input_mode::DefaultChatMode>()
+        .add_message::<TextEntryAction>()
         .add_systems(
             Update,
             chat_input_system
                 .in_set(ChatInputDispatchSet)
                 .in_set(crate::view_native::slash_commands::SlashSystems::Parse)
                 .after(super::text_input_system)
+                .after(super::software_keyboard::SoftwareKeyboardInputSet)
                 .after(super::chat_availability::ChatAvailabilitySet)
                 .before(super::mouse_nav_dispatch_system)
                 .before(crate::view_native::client_options::OptionCommandSet)
@@ -168,6 +171,38 @@ pub(super) fn compose_kind(
     }
 }
 
+/// One key, or one action of the software keyboard.
+enum LineInput {
+    Key(KeyboardInput),
+    Action(TextEntryAction),
+}
+
+fn apply_text_entry(
+    action: TextEntryAction,
+    buffer: &mut ChatBuffer,
+    picker: Option<&mut super::phrase_picker::PhrasePicker>,
+    bindings: &Bindings,
+) -> ChatAction {
+    match action {
+        TextEntryAction::Insert(text) => buffer.insert_text(&text),
+        TextEntryAction::Backspace => buffer.backspace(),
+        TextEntryAction::CursorLeft => buffer.move_left(),
+        TextEntryAction::CursorRight => buffer.move_right(),
+        TextEntryAction::AutoTranslate => {
+            if let Some(picker) = picker {
+                picker.handle_key(&Key::Tab, bindings, buffer);
+            }
+        }
+        TextEntryAction::Commit => return ChatAction::Submit,
+        // The reference's cancel closes the line with its draft.
+        TextEntryAction::Cancel => {
+            buffer.text.clear();
+            return ChatAction::Exit;
+        }
+    }
+    ChatAction::Stay
+}
+
 fn chat_input_system(
     mut events: KeyEventStreams,
     cmd_tx: Res<CommandTx>,
@@ -180,6 +215,7 @@ fn chat_input_system(
     mut slash_writers: SlashWriters,
     mut outcomes: FeatureOutcomes,
     mut picker: Option<ResMut<super::phrase_picker::PhrasePicker>>,
+    mut text_actions: MessageReader<TextEntryAction>,
 ) {
     let skip = slash_writers
         .chat_handoff
@@ -229,14 +265,18 @@ fn chat_input_system(
             buffer.channel = slash_writers.default_chat_mode.as_ref().map(|mode| mode.0);
         }
     }
-    for ev in keys {
-        if ev.state != ButtonState::Pressed {
+    let inputs = keys
+        .into_iter()
+        .map(LineInput::Key)
+        .chain(text_actions.read().cloned().map(LineInput::Action));
+    for input in inputs {
+        if matches!(&input, LineInput::Key(ev) if ev.state != ButtonState::Pressed) {
             continue;
         }
         // An open chat line over an event frame keeps its keys: the line
         // opened over the frame or the event started under the line. Closing
         // the line returns to the event frame.
-        if let InputMode::Chat(buffer) = &mut *mode {
+        if let (InputMode::Chat(buffer), LineInput::Key(ev)) = (&mut *mode, &input) {
             if buffer.swallow_key == Some(ev.key_code) {
                 buffer.swallow_key = None;
                 continue;
@@ -246,19 +286,26 @@ fn chat_input_system(
         let InputMode::Chat(buffer) = &mut *mode else {
             return;
         };
-        if picker
-            .as_deref_mut()
-            .is_some_and(|picker| picker.handle_key(&ev.logical_key, &bindings, buffer))
-        {
-            continue;
-        }
-        let action = handle_chat_key(
-            &ev.logical_key,
-            &bindings,
-            buffer,
-            &slash_writers.chat_history,
-            super::chord_text_suppressed(events.held.as_deref(), &ev.logical_key),
-        );
+        let action = match input {
+            LineInput::Key(ev) => {
+                if picker
+                    .as_deref_mut()
+                    .is_some_and(|picker| picker.handle_key(&ev.logical_key, &bindings, buffer))
+                {
+                    continue;
+                }
+                handle_chat_key(
+                    &ev.logical_key,
+                    &bindings,
+                    buffer,
+                    &slash_writers.chat_history,
+                    super::chord_text_suppressed(events.held.as_deref(), &ev.logical_key),
+                )
+            }
+            LineInput::Action(action) => {
+                apply_text_entry(action, buffer, picker.as_deref_mut(), &bindings)
+            }
+        };
         let entities = scene_state.snapshot.entities.clone();
         let self_pos = scene_state.snapshot.self_pos.pos;
         let current_target = target.id;
@@ -401,6 +448,41 @@ mod plugin_tests {
         write(&mut app, Key::Character("a".into()));
         app.update();
         assert_eq!(chat_text(&app).as_deref(), Some("/say a"));
+    }
+
+    /// The software keyboard's actions edit, send and close the line with no
+    /// key event.
+    #[test]
+    fn text_entry_actions_drive_the_chat_line() {
+        let (mut app, mut rx) = app(true);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Chat(ChatBuffer::from_world());
+        for action in [
+            TextEntryAction::Insert("h".into()),
+            TextEntryAction::Insert("x".into()),
+            TextEntryAction::Backspace,
+            TextEntryAction::Insert("i".into()),
+            TextEntryAction::CursorLeft,
+            TextEntryAction::Insert("o".into()),
+            TextEntryAction::CursorRight,
+        ] {
+            app.world_mut().write_message(action);
+        }
+        app.update();
+        assert_eq!(chat_text(&app).as_deref(), Some("hoi"));
+        app.world_mut().write_message(TextEntryAction::Commit);
+        app.update();
+        assert!(matches!(
+            sent(&mut rx).as_slice(),
+            [AgentCommand::Chat { text, .. }] if text == "hoi"
+        ));
+        assert!(chat_text(&app).is_none());
+
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Chat(ChatBuffer::with_prefix("abc"));
+        app.world_mut().write_message(TextEntryAction::Cancel);
+        app.update();
+        assert!(chat_text(&app).is_none());
+        assert!(sent(&mut rx).is_empty());
     }
 
     #[test]
