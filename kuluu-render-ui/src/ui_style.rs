@@ -564,6 +564,30 @@ pub mod text_size {
     pub const NARROW_TRACKING_PX: f32 = -0.6;
 }
 
+/// The software keyboard window, measured from the reference frame
+/// (docs/software-keyboard-window-observations-20261224.json).
+pub mod software_keyboard {
+    use bevy::prelude::Color;
+
+    use super::Length;
+
+    /// From the last key column to the frame's outer right edge. The record
+    /// places the keys from the window's origin and holds no far edge.
+    pub const END: Length = Length::points(21.0);
+    /// From the last key row to the frame's outer bottom edge.
+    pub const FOOT: Length = Length::points(3.0);
+    /// The top rule right of the title, which puts the title's end 32 points
+    /// inside the frame, after the shared gap between title and rule.
+    pub const TITLE_TAIL: Length = Length::points(27.0);
+
+    /// Body colours of the round keys, sampled from the same frame.
+    pub const KEY: Color = Color::srgb_u8(121, 124, 170);
+    pub const KEY_EDIT: Color = Color::srgb_u8(160, 132, 140);
+    pub const KEY_MODE: Color = Color::srgb_u8(138, 188, 148);
+    pub const KEY_DIM: Color = Color::srgb_u8(58, 38, 20);
+    pub const KEY_DIM_INK: Color = Color::srgb_u8(112, 76, 40);
+}
+
 /// Our "blue" window theme: a translucent navy frame with a light steel-blue
 /// edge, pale-blue title text, near-white body text, and a golden cursor
 /// highlight on the focused row/slot. These are deliberate tunings (unverified lead: reference
