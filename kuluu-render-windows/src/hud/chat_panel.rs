@@ -2083,7 +2083,13 @@ pub fn apply_chat_layout(
         ),
     >,
     tools: Query<&ComputedNode, With<super::ChatTools>>,
-    input: Query<&ComputedNode, With<super::chat_input::ChatInputBar>>,
+    input: Query<
+        &ComputedNode,
+        Or<(
+            With<super::chat_input::ChatInputBar>,
+            With<super::chat_input::ChatInputTab>,
+        )>,
+    >,
     mut nodes: Query<
         (&mut Node, Option<&mut ChatArea>, Has<ChatTabBar>),
         (
@@ -2130,12 +2136,13 @@ pub fn apply_chat_layout(
         .iter()
         .map(|node| node.size().y * node.inverse_scale_factor())
         .fold(0.0_f32, f32::max);
-    // A shown input row sits inside the stack under the log (kuluu-next-q7y.4).
+    // A shown input row and its mode tab sit inside the stack under the log
+    // (kuluu-next-q7y.4).
     let tools_height = tools_height
         + input
             .iter()
             .map(|node| node.size().y * node.inverse_scale_factor())
-            .fold(0.0_f32, f32::max);
+            .sum::<f32>();
     let expanded = matches!(mode.passive_cursor(), Some(state) if state.chat_expanded);
     // The full-screen log replaces the tab bar with its own strip and covers
     // the tools, so neither takes room from its rows.
