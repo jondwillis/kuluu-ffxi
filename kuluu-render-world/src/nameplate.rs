@@ -129,15 +129,15 @@ pub fn update_nameplates_system(
         pos_by_id.insert(w.id, (t.translation, nameplate_anchor(t, locator, mounted)));
     }
 
+    let model_withholds = |e: &kuluu_snapshot::Entity| {
+        let server_look = state.snapshot.event_actor_flags_of(e.id).server_look;
+        model_withholds_overhead_name(e.look.as_ref(), server_look.as_ref())
+    };
     let suppressed: std::collections::HashSet<u32> = state
         .snapshot
         .entities
         .iter()
-        .filter(|e| {
-            e.is_door()
-                || e.overhead_name_hidden()
-                || model_withholds_overhead_name(e.look.as_ref())
-        })
+        .filter(|e| e.is_door() || e.overhead_name_hidden() || model_withholds(e))
         .map(|e| e.id)
         .collect();
 
@@ -147,10 +147,7 @@ pub fn update_nameplates_system(
     if dirty {
         hp_by_id.clear();
         for ent in &state.snapshot.entities {
-            if ent.overhead_name_hidden()
-                || ent.is_door()
-                || model_withholds_overhead_name(ent.look.as_ref())
-            {
+            if ent.overhead_name_hidden() || ent.is_door() || model_withholds(ent) {
                 continue;
             }
             hp_by_id.insert(ent.id, ent.hp_pct);
