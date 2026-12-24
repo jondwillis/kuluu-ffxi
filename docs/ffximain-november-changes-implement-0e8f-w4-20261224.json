@@ -1,0 +1,673 @@
+{
+ "schema": "kuluu-binary-change-record/1",
+ "date": "2026-12-24",
+ "actor": "implement-0e8f-w4",
+ "bead": "kuluu-next-g7j8.5",
+ "purpose": "FFXiMain.dll behaviour changes between game 30261006_0 and 30261102_0. Observable behaviour only. Guest addresses are in the evidence fields and belong to the build they name.",
+ "identities": {
+  "october": {
+   "game": "30261006_0",
+   "build": "2026-10-05",
+   "reference_pin": "feca21f",
+   "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+  },
+  "november": {
+   "game": "30261102_0",
+   "build": "2026-11-02",
+   "reference_pin": "4cb22de",
+   "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  }
+ },
+ "october_root_on_this_host": {
+  "host": "Mac mini",
+  "launches": false,
+  "reason": "build/reference-october, build/game-installs/30261006_0 and the October FFXiMain image are absent. The stored October trial folders hold only dangling links to the MacBook clone /Users/jon/src/kuluu.",
+  "macbook": "Not checked. The mini has no SSH host key for it, and none was accepted.",
+  "consequence": "October code was compared by function map, not by instruction. October menus were compared from stored frames."
+ },
+ "method": [
+  "The reference metadata files meta/FFXiMain.2026-10-05.meta.json and meta/FFXiMain.2026-11-02.meta.json list each function with its byte ranges. Both files are in the reference pin.",
+  "The two function lists, in address order, were aligned on the byte ranges relative to each entry (Python difflib, autojunk off).",
+  "Switch targets and tail jumps of the aligned pairs were compared as offsets from the function entry.",
+  "Each function that did not align was read in the November image, with its references and window tables."
+ ],
+ "limits": [
+  "A changed constant or operand of equal length does not show in the function maps. Follow-up: kuluu-next-g7j8.18.",
+  "Statements about October code are inferences from length and layout where the entry says so."
+ ],
+ "totals": {
+  "october_functions": 21761,
+  "november_functions": 21802,
+  "aligned_same_shape": 21700,
+  "november_unaligned": 102,
+  "october_unaligned": 61,
+  "counts_by_class": {
+   "menu": {
+    "new": 40,
+    "changed": 5
+   },
+   "network": {
+    "new": 3,
+    "changed": 4,
+    "same_length_changed": 1
+   },
+   "rendering": {
+    "new": 0,
+    "changed": 1
+   },
+   "other": {
+    "new": 1,
+    "changed": 0,
+    "moved_or_discovery_only": 48
+   }
+  },
+  "net": "44 new functions less 3 October import-table entries that discovery no longer lists gives the 41 more functions of the upstream note.",
+  "switches": "4 more: three type tables in the Trust Ascension editor and one row table in its root window. The window cell drawer has one more case in an existing switch."
+ },
+ "changes": [
+  {
+   "id": "trust-ascension-windows",
+   "class": "menu",
+   "observable": true,
+   "effect": "Status > Trust Ascension opens a new root window with seven rows: Alter Ego Points and six ally types. A type row opens an editor with a slot list and a list of owned Celestite. Picking a Celestite fills, moves or clears a slot. Editing is refused outside the Mog House.",
+   "october": "These windows and their three menu-table entries do not exist.",
+   "evidence": {
+    "functions": [
+     {
+      "november": "0x101170f0",
+      "bytes": 190
+     },
+     {
+      "november": "0x10117290",
+      "bytes": 38
+     },
+     {
+      "november": "0x101172c0",
+      "bytes": 38
+     },
+     {
+      "november": "0x101172f0",
+      "bytes": 30
+     },
+     {
+      "november": "0x10117310",
+      "bytes": 66
+     },
+     {
+      "november": "0x10117360",
+      "bytes": 70
+     },
+     {
+      "november": "0x101173b0",
+      "bytes": 17
+     },
+     {
+      "november": "0x101173d0",
+      "bytes": 170
+     },
+     {
+      "november": "0x10117480",
+      "bytes": 42
+     },
+     {
+      "november": "0x101174b0",
+      "bytes": 207
+     },
+     {
+      "november": "0x10117580",
+      "bytes": 347
+     },
+     {
+      "november": "0x101176e0",
+      "bytes": 106
+     },
+     {
+      "november": "0x10117750",
+      "bytes": 527
+     },
+     {
+      "november": "0x10117980",
+      "bytes": 74
+     },
+     {
+      "november": "0x101179d0",
+      "bytes": 66
+     },
+     {
+      "november": "0x10117a30",
+      "bytes": 62
+     },
+     {
+      "november": "0x10117a70",
+      "bytes": 27
+     },
+     {
+      "november": "0x10117a90",
+      "bytes": 62
+     },
+     {
+      "november": "0x10117ad0",
+      "bytes": 24
+     },
+     {
+      "november": "0x10117af0",
+      "bytes": 32
+     },
+     {
+      "november": "0x10117b10",
+      "bytes": 66
+     },
+     {
+      "november": "0x10117b70",
+      "bytes": 131
+     },
+     {
+      "november": "0x10117c00",
+      "bytes": 43
+     },
+     {
+      "november": "0x10117c30",
+      "bytes": 80
+     },
+     {
+      "november": "0x10117cb0",
+      "bytes": 38
+     },
+     {
+      "november": "0x10117ce0",
+      "bytes": 38
+     },
+     {
+      "november": "0x10117d10",
+      "bytes": 30
+     },
+     {
+      "november": "0x10117d30",
+      "bytes": 40
+     },
+     {
+      "november": "0x10117d60",
+      "bytes": 45
+     },
+     {
+      "november": "0x10117d90",
+      "bytes": 207
+     },
+     {
+      "november": "0x10117e60",
+      "bytes": 681
+     },
+     {
+      "november": "0x10118110",
+      "bytes": 58
+     },
+     {
+      "november": "0x10118150",
+      "bytes": 71
+     },
+     {
+      "november": "0x101181a0",
+      "bytes": 39
+     },
+     {
+      "november": "0x101181d0",
+      "bytes": 70
+     },
+     {
+      "november": "0x10118220",
+      "bytes": 54
+     },
+     {
+      "november": "0x10118260",
+      "bytes": 462
+     },
+     {
+      "november": "0x1014caa0",
+      "bytes": 157
+     },
+     {
+      "november": "0x1014cb40",
+      "bytes": 16
+     },
+     {
+      "november": "0x1014cb50",
+      "bytes": 148
+     }
+    ],
+    "menu_names": [
+     "fe_main",
+     "fe_equip",
+     "fe_inven"
+    ],
+    "reference_observation": "docs/trust-ascension-editor-reference-observations-implement-084c-w54-20261224.json"
+   },
+   "kuluu": {
+    "status": "implemented",
+    "beads": [
+     "kuluu-next-f6s0.27.2.5.4",
+     "kuluu-next-f6s0.27.2.5.1",
+     "kuluu-next-f6s0.27.2.5.2",
+     "kuluu-next-f6s0.27.2.5.3"
+    ],
+    "check": "docs/trust-ascension-editor-kuluu-check-implement-084c-w80-20261224.json",
+    "scorecard": "docs/parity-scorecard/status.json, the Status > Trust Ascension rows"
+   },
+   "action": "none: owned and scored"
+  },
+  {
+   "id": "status-last-row",
+   "class": "menu",
+   "observable": true,
+   "effect": "The last Status row reads 'Trust Ascension' in place of 'Alter Ego Points', with new help text. It is enabled at level 99 with either of two key items (3361 or 3375).",
+   "october": "The row read 'Alter Ego Points'. The November row check is 17 bytes longer, which is the size of one more key item test, so October probably tested one key item (inference).",
+   "evidence": {
+    "functions": [
+     {
+      "november": "0x1014a0b0",
+      "october": "0x10148be0",
+      "bytes": [
+       278,
+       295
+      ]
+     }
+    ],
+    "frames": [
+     "artifacts/implement-0e8f-w4/oct-status-last-row-ref-l99.png",
+     "artifacts/implement-0e8f-w4/nov-status-ref-nov4.png"
+    ]
+   },
+   "kuluu": {
+    "status": "implemented",
+    "beads": [
+     "kuluu-next-g7j8.11",
+     "kuluu-next-f6s0.27.2.5.3"
+    ],
+    "scorecard": "docs/parity-scorecard/status.json, the Status last row rows"
+   },
+   "action": "none: owned and scored"
+  },
+  {
+   "id": "window-registration",
+   "class": "menu",
+   "observable": false,
+   "effect": "None alone. The menu set creates and destroys the new root and editor windows with the others.",
+   "evidence": {
+    "functions": [
+     {
+      "november": "0x10147740",
+      "october": "0x10146340",
+      "bytes": [
+       1511,
+       1622
+      ]
+     },
+     {
+      "november": "0x10148100",
+      "october": "0x10146c60",
+      "bytes": [
+       603,
+       647
+      ]
+     }
+    ]
+   },
+   "action": "none: internal lifetime of the Trust Ascension windows"
+  },
+  {
+   "id": "window-cell-icon",
+   "class": "menu",
+   "observable": true,
+   "effect": "A list row can draw an item icon at half size, two units below the row top. The Celestite list uses it.",
+   "evidence": {
+    "functions": [
+     {
+      "november": "0x101f6180",
+      "october": "0x101f4bb0",
+      "bytes": [
+       6595,
+       6678
+      ]
+     }
+    ],
+    "note": "One more case (cell kind 77). Seven other cases differ in length by 7 to 53 bytes. They fit code that the compiler now shares with the new last case (inference).",
+    "frames": [
+     "artifacts/implement-084c-w54/r05_tank_slots.png",
+     "artifacts/implement-084c-w54/cf2.png"
+    ]
+   },
+   "kuluu": {
+    "status": "implemented",
+    "beads": [
+     "kuluu-next-f6s0.27.2.5.4"
+    ]
+   },
+   "action": "none: part of the Celestite list"
+  },
+  {
+   "id": "layout-piece-keys",
+   "class": "menu",
+   "observable": null,
+   "effect": "Unknown. The per-frame key handler for the piece being placed in Mog House > Layout (confirm, cancel, rotate, move) is 7 bytes longer.",
+   "why_unknown": "The October image is needed to find the added instruction.",
+   "evidence": {
+    "functions": [
+     {
+      "november": "0x101cf930",
+      "october": "0x101ce360",
+      "bytes": [
+       821,
+       828
+      ]
+     }
+    ]
+   },
+   "kuluu": {
+    "status": "The Layout rows in docs/parity-scorecard/mog-house.json carry November identity and are matched.",
+    "beads": [
+     "kuluu-next-f6s0.24.3"
+    ]
+   },
+   "action": "kuluu-next-g7j8.18"
+  },
+  {
+   "id": "trust-ascension-packets",
+   "class": "network",
+   "observable": true,
+   "effect": "The client accepts s2c 0x08F (176 bytes): owned Celestite and the slots of each type. It sends c2s 0x0C5 (16 bytes) when a slot changes. It sends c2s 0x0C6 (4 bytes) when an editor opens before any 0x08F.",
+   "evidence": {
+    "functions": [
+     {
+      "november": "0x100e5200",
+      "bytes": 96
+     },
+     {
+      "november": "0x100e5260",
+      "bytes": 40
+     },
+     {
+      "november": "0x100e5290",
+      "bytes": 56
+     }
+    ],
+    "reference_observation": "docs/trust-ascension-editor-reference-observations-implement-084c-w54-20261224.json"
+   },
+   "kuluu": {
+    "status": "implemented",
+    "beads": [
+     "kuluu-next-f6s0.27.2.5.1",
+     "kuluu-next-f6s0.27.2.5.2",
+     "kuluu-next-f6s0.27.2.5.4"
+    ]
+   },
+   "action": "none: owned and scored"
+  },
+  {
+   "id": "trust-ascension-state-lifetime",
+   "class": "network",
+   "observable": false,
+   "effect": "None alone. Handler registration adds 0x08F. The state reset and release paths clear the new block and its received flag, so the client asks again after a reset.",
+   "evidence": {
+    "functions": [
+     {
+      "november": "0x100e4340",
+      "october": "0x100e4340",
+      "bytes": [
+       163,
+       220
+      ]
+     },
+     {
+      "november": "0x100e4420",
+      "october": "0x100e43f0",
+      "bytes": [
+       135,
+       173
+      ]
+     },
+     {
+      "november": "0x100e44e0",
+      "october": "0x100e4490",
+      "bytes": [
+       135,
+       173
+      ]
+     }
+    ]
+   },
+   "kuluu": {
+    "beads": [
+     "kuluu-next-f6s0.27.2.5.1"
+    ]
+   },
+   "action": "none: covered by the state owner"
+  },
+  {
+   "id": "player-state-offsets",
+   "class": "network",
+   "observable": false,
+   "effect": "None known. The handlers for s2c 0x069 (chocobo racing) and s2c 0x074 copy the same kinds of records to a later place in the player state.",
+   "evidence": {
+    "functions": [
+     {
+      "november": "0x100f9ce0",
+      "october": "0x100f9ba0",
+      "bytes": [
+       229,
+       248
+      ]
+     },
+     {
+      "november": "0x100ec2d0",
+      "october": "0x100ec190",
+      "bytes": [
+       244,
+       244
+      ]
+     }
+    ],
+    "note": "The new 0x08F block is 0xb0 bytes, so later fields move by 0xb0 (inference). For 0x074, the lengths of its two array cases swap by one byte, exactly as that move predicts for 12-byte and 20-byte records. For 0x069 the direction agrees, but the 19 bytes are not fully explained."
+   },
+   "action": "none: Kuluu does not use the guest layout"
+  },
+  {
+   "id": "attached-model-constructor",
+   "class": "rendering",
+   "observable": null,
+   "effect": "Unknown. The constructor for models attached to an actor (chocobo, chair, fishing rod, magic circle, ranged weapon, ground target) is 5 bytes shorter.",
+   "why_unknown": "The October image is needed to find the removed instruction.",
+   "evidence": {
+    "functions": [
+     {
+      "november": "0x100d7240",
+      "october": "0x100d7240",
+      "bytes": [
+       399,
+       394
+      ]
+     }
+    ]
+   },
+   "action": "kuluu-next-g7j8.18"
+  },
+  {
+   "id": "shared-stubs-moved",
+   "class": "other",
+   "observable": false,
+   "effect": "None. Fifteen small functions that many windows share moved into the new Trust Ascension object. Their shapes equal the fifteen October functions that disappeared.",
+   "evidence": {
+    "november": [
+     "0x101171b0",
+     "0x101171c0",
+     "0x101171d0",
+     "0x101171e0",
+     "0x101171f0",
+     "0x10117200",
+     "0x10117210",
+     "0x10117220",
+     "0x10117230",
+     "0x10117240",
+     "0x10117250",
+     "0x10117260",
+     "0x10117c80",
+     "0x10117c90",
+     "0x10117ca0"
+    ],
+    "october": [
+     "0x1012ab70",
+     "0x1012ab80",
+     "0x1012ab90",
+     "0x1012aba0",
+     "0x1012abb0",
+     "0x1012abc0",
+     "0x1012abd0",
+     "0x1012abe0",
+     "0x1012abf0",
+     "0x10148f40",
+     "0x10148f50",
+     "0x10148f60",
+     "0x10148f70",
+     "0x10148fa0",
+     "0x101f6840"
+    ]
+   },
+   "action": "none: linker placement"
+  },
+  {
+   "id": "destructor-thunks-and-splits",
+   "class": "other",
+   "observable": false,
+   "effect": "None. A group of destructor and adjustor thunks changed order; its set of sizes is equal in both builds. Other entries differ only because discovery records a shared tail or a jump target at a new distance.",
+   "evidence": {
+    "thunks": [
+     "0x10062f50",
+     "0x10062f70",
+     "0x10062f80",
+     "0x10062f90",
+     "0x10062fa0",
+     "0x10062fb0",
+     "0x10062fd0",
+     "0x10062ff0",
+     "0x10063020",
+     "0x10063030",
+     "0x10063040",
+     "0x10063060",
+     "0x10063070",
+     "0x10063080",
+     "0x10063090",
+     "0x100630a0",
+     "0x100630b0",
+     "0x100630c0",
+     "0x100630e0",
+     "0x100630f0",
+     "0x10063100",
+     "0x10063110",
+     "0x10063120",
+     "0x10063130"
+    ],
+    "split_functions": [
+     "0x10054450",
+     "0x100745f0",
+     "0x1007ad70",
+     "0x10096460",
+     "0x100f18d0",
+     "0x100f18f0",
+     "0x1012f220",
+     "0x1012f2b0",
+     "0x1019da10"
+    ],
+    "new_out_of_line_destructor": [
+     "0x101480d0"
+    ],
+    "october_import_entries_dropped": [
+     "0x1030fe00",
+     "0x10327350",
+     "0x103273e0"
+    ]
+   },
+   "action": "none: compiler and discovery effects"
+  }
+ ],
+ "upstream_hand_read_addresses": {
+  "result": "None of the 14 addresses marks a behaviour change. The code around each address is the same; upstream read them by hand because no unique byte window mapped them.",
+  "items": [
+   {
+    "name": "patches (ahcolors, quicksets, statustimers, trimspells, cexi_slots x3), 7 addresses",
+    "change": "moved only"
+   },
+   {
+    "name": "frame_net",
+    "change": "moved only; same body"
+   },
+   {
+    "name": "page_ctor",
+    "change": "moved only"
+   },
+   {
+    "name": "cexi_region, cexi_fx_spell_edi",
+    "change": "a fixed host value and an address that did not move"
+   },
+   {
+    "name": "menus_conf1win, menus_display, menus_addons",
+    "change": "moved only; see menu_table"
+   }
+  ]
+ },
+ "menu_table": {
+  "added": {
+   "count": 3,
+   "names": [
+    "fe_main",
+    "fe_equip",
+    "fe_inven"
+   ],
+   "proof": "oplev moved by 0x1048 and the second conf1win by 0x10cc. The difference, 0x84, is three 44-byte entries. The three names sit between those two entries.",
+   "relation": "This is the known change 'Alter Ego Points' to 'Trust Ascension' (kuluu-next-g7j8.3 notes). It is not one of the three entries that upstream read by hand."
+  },
+  "upstream_three": {
+   "entries": [
+    {
+     "name": "second conf1win",
+     "menu": "none: the game finds the first entry of a name only"
+    },
+    {
+     "name": "tkdebug dbdelsel",
+     "menu": "none: no menu record in ROM/119/50.DAT or 51.DAT and no code reference"
+    },
+    {
+     "name": "oplev",
+     "menu": "none: no menu record in ROM/119/50.DAT or 51.DAT and no code reference"
+    }
+   ],
+   "meaning": "The reference host takes these spare entries for its own Config pages. No game menu uses them, so there is no affected game menu to observe."
+  },
+  "paired_observations": [
+   {
+    "menu": "Status list",
+    "october": "artifacts/implement-0e8f-w4/oct-status-last-row-ref-l99.png",
+    "november": "artifacts/implement-0e8f-w4/nov-status-ref-nov4.png",
+    "october_source": "artifacts/parity-survey-20261111/ref-l99/l9-06.png",
+    "november_source": "artifacts/parity-survey-20261111/ref-nov4/n4-03.png",
+    "result": "Thirteen rows in the same order. Master Levels, Job Points and the last row are dim in both, for a level 99 White Mage without the unlock. Only the last label differs: 'Alter Ego Points' and 'Trust Ascension'. The focused row differs between the frames."
+   },
+   {
+    "menu": "Config list, which holds the pages that use the upstream three entries",
+    "october": "artifacts/implement-0e8f-w4/oct-config-ref-d1.png",
+    "november": "artifacts/implement-0e8f-w4/nov-config-g3-ref1.png",
+    "october_source": "artifacts/parity-survey-20261111/ref-d1/d05-config.png",
+    "november_source": "artifacts/parity-survey-61fc/g3/ref1/c1.png",
+    "result": "The same fourteen rows, order, focus, title and help."
+   },
+   {
+    "menu": "fe_main, fe_equip, fe_inven",
+    "october": "absent: the menus are not in the October build",
+    "november": "docs/trust-ascension-editor-reference-observations-implement-084c-w54-20261224.json",
+    "result": "New in November."
+   }
+  ],
+  "fresh_launches": "None. Stored frames cover the November side, and the October root is absent on this host.",
+  "gap": "No stored October frame shows the unlocked Alter Ego Points path (level 99 with the key item)."
+ },
+ "follow_up_beads": [
+  "kuluu-next-g7j8.18"
+ ]
+}
