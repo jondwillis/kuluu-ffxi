@@ -572,6 +572,9 @@ pub mod theme {
     /// the entry under its cursor (kuluu-next-3l5b).
     pub const CHAT_DRAFT_PHRASE: Color = Color::Srgba(css::LIGHT_SKY_BLUE);
     pub const CHAT_DRAFT_PREVIEW: Color = Color::Srgba(css::LIMEGREEN);
+    /// The pink text of a list's cursor row where the reference draws no focus bar, as
+    /// the Currencies rows do.
+    pub const CURSOR_ROW_TEXT: Color = Color::srgb_u8(255, 102, 158);
     /// A question the chat line asks, such as "Friend's Name:".
     pub const CHAT_PROMPT: Color = Color::srgb_u8(147, 206, 255);
     // Opaque FRAME_BG for map surfaces only: a translucent backing behind the

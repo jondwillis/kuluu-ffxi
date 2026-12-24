@@ -7,7 +7,7 @@
 
 use bevy::prelude::*;
 
-use crate::hud::chrome::{self, menu_frame};
+use crate::hud::chrome::menu_frame;
 use crate::hud::list_view;
 use crate::hud::menu_cell_art::FOCUS_TINT;
 use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
@@ -144,16 +144,7 @@ fn spawn_panels(mut commands: Commands) {
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|list| {
-            chrome::spawn_title_row(list, |row| style::spawn_title(row, (), HELP_TITLE));
-            list.spawn((
-                Node {
-                    padding: UiRect::horizontal(Val::Rem(0.3)),
-                    ..default()
-                },
-                Text::new(format!("+ : {FILTER_TITLE}")),
-                style::text_font(text_size::VALUE.pt()),
-                TextColor(theme::TEXT),
-            ));
+            menu_list::spawn_heading(list, HELP_TITLE, Some(FILTER_TITLE));
             menu_list::spawn_slots(list, FILTER_ROWS.len(), |_, _| {});
         });
 }

@@ -200,7 +200,7 @@ fn present_decision_window(
         .map(|(_, cursor)| MenuList {
             rows: menu::TREASURE_ACTION_ENTRIES
                 .iter()
-                .map(|label| MenuListRow::new(*label))
+                .map(|label| MenuListRow::pill(*label))
                 .collect(),
             cursor: Some(cursor),
             focused: true,
@@ -442,6 +442,8 @@ mod tests {
         let labels: Vec<_> = list.rows.iter().map(|row| row.label.as_str()).collect();
         assert_eq!(labels, ["Cast Lot", "Pass"]);
         assert_eq!(list.question, None, "no title");
+        assert!(list.rows.iter().all(|row| row.pill), "pill rows");
+        assert_eq!(list.cursor, Some(0), "the selected row");
 
         let mut stack = pool_stack();
         stack.pop();
