@@ -1,0 +1,26 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-s99b",
+ "recorded": "2026-12-24",
+ "actor": "implement-084c-w52",
+ "scope": "Kuluu-only re-check of the garuda death. The reference half is the timeline table in docs/garuda-dead-routine-spell-effect-research-20261206.md. No reference client ran, and the 2026-12-06 reference frames are not on this host.",
+ "identity": {
+  "host": "laptop",
+  "kuluu": "build/implement-084c/bin/kuluu-c9645482b, main c9645482b; 0ad7f7a37 and f39a2dbce are ancestors (git merge-base --is-ancestor). run-client.py baseline profile, --timing (30 FPS)",
+  "server": "local lock server slot 0 (--why other), released; GM-staged mob, not LSB-produced behaviour",
+  "fixture": "zone 15, !spawnmob 16838674 (model 796), NO_MOVE, setUnkillable(false), setHP(0); capture_windows.py at 10 fps requested"
+ },
+ "time_origin": "kul.log COMBAT_DEAD receipt on the same host",
+ "runs": "Five deaths. Runs 1 to 4 share one client process; run 5 is the first death of a second process.",
+ "events_seconds": {
+  "wings_spread": {"reference": "+0.27 to +0.67", "kuluu_run4": "+0.36 to +0.53", "kuluu_run1": "+0.59"},
+  "body_curled": {"reference": "+0.91 to +0.99", "kuluu_runs4_5": "+0.78 to +0.99", "kuluu_run1": "+0.76"},
+  "light_column": {"reference": "+1.25 to +2.51", "kuluu_runs2_to_5": "about +0.95 to +2.5", "kuluu_run1": "+1.68 to +3.03"},
+  "body_invisible": {"reference": "by +2.75 to +2.89", "kuluu_runs4_5": "by about +2.45", "kuluu_run1": "by +2.88"},
+  "nameplate_gone": {"reference": "+16.73 to +18.36", "kuluu_runs1_5": "between +18.02 and +18.43"}
+ },
+ "particles_run5": "Key-drive effect_draws: in00 live +0.66 to +2.56, kn00 +1.71 to +3.17.",
+ "verdict": "Runs 2 to 5 agree with the table within 0.5 s on every event.",
+ "outlier": "In run 1 the in00 column did not show; only the later kn00 column did, so the column started +0.43 s late and ended about +0.52 s late. The other events agreed. Run 5, the first death of a new process, did not repeat it. The cause was not traced, and effect_draws was not read in run 1.",
+ "frames": "artifacts/implement-084c-w52/garuda/"
+}

@@ -5201,11 +5201,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family garuda (Abyssea - Konschtat Pavan_Large 16838674, models 21,796): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-s99b",
-   "evidence": "docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 2 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 030adbd7), survey-67d9-p123 2026-12-06",
+   "evidence": "docs/garuda-dead-routine-kuluu-check-implement-084c-w52-20261224.json | artifacts/implement-084c-w52/garuda/ | docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 0 laptop (synthetic provider, not LSB-produced behaviour), Kuluu c9645482b baseline --timing, Kuluu-only",
    "reason_class": "needs-fix",
-   "reason": "Same garuda model, hover idle, approach, melee and damage in both clients. On death the reference tilts the body, shows a light column and fades the body out by about 2.8 s (entity and nameplate stay until about 17 s; see docs/garuda-dead-routine-spell-effect-research-20261206.md). Kuluu keeps the dead Pavan standing in its idle pose for 8 s or more (gone by 15 s) with no death motion. Seen in two runs.",
+   "reason": "Idle, approach, melee and damage matched in the 2026-12-06 pair (survey-67d9-p123). Death re-checked Kuluu-only on c9645482b against the reference timeline table (the 2026-12-06 reference frames are not on this host): wings spread, curl, light column, body fade and nameplate lifetime agree within 0.5 s in four of five deaths; the first death of one process drew the column about 0.5 s late, not repeated in a new process (docs/garuda-dead-routine-kuluu-check-implement-084c-w52-20261224.json).",
    "identity": "november"
   },
   {
