@@ -549,8 +549,7 @@ pub(super) fn update_dialog_options_system(
     let cursor_row = listed.iter().position(|&choice| choice == cursor);
 
     let row_entities: Vec<Entity> = children
-        .to_vec()
-        .into_iter()
+        .iter()
         .filter(|&child| rows.contains(child))
         .collect();
     for (&row, &choice) in row_entities.iter().zip(&listed) {
