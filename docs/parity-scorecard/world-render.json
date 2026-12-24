@@ -4024,12 +4024,11 @@
   {
    "family": "world-render",
    "scenario": "Yahse Hunting Grounds airborne !pos -449 -45 363 260: player height after the move",
-   "status": "different",
+   "status": "matched",
    "identity": "november",
    "bead": "kuluu-next-dwfc.5.7.1",
-   "evidence": "docs/yahse-cloud-survey-131d-w115-20261205.json",
-   "reason": "The reference player ends on the floor (y -1.2). Kuluu stays at y -45 on the canopy top. The cause is unknown: gravity, floor snap, or a server packet difference. Decided needs-fix: the reference lands the player on the floor, so Kuluu must match; dwfc.5.7.1 finds the cause and fixes it.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/yahse-cloud-survey-131d-w115-20261205.json (stored reference half); docs/landed-check-implement-8d80-w35-20261223.json; artifacts/implement-8d80-w35/yahse_a.png, artifacts/implement-8d80-w35/yahse_b.png",
+   "reason": "2026-12-23 implement-8d80-w35 (Kuluu dd26cdfaf, xi-trial, Trialmk): after '!pos -449 -45 363 260' Kuluu is seeded at y -45.0 by 0x00A and stands at y -1.245 (x -449.031, z 362.622) 15 s later, from zone 230 and again from inside zone 260. The stored reference result is y -1.234 at x -449.031, z 362.622. Fixed by the 2be715a10 placement reach."
   },
   {
    "family": "world-render",

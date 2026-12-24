@@ -1,0 +1,53 @@
+{
+ "schema_version": 1,
+ "actor": "implement-8d80-w35",
+ "date": "2026-12-23",
+ "beads": [
+  "kuluu-next-dwfc.5.7.1",
+  "kuluu-next-0x8c.4",
+  "kuluu-next-1yjl.35"
+ ],
+ "identity": {
+  "kuluu": "dd26cdfaf (prebuilt by implement-8d80-w15; holds 2be715a10 and ddeebb31c), baseline menu, minimal-ui, 15 FPS",
+  "game": "30261102_0",
+  "reference": "not launched; stored reference halves only"
+ },
+ "results": {
+  "dwfc.5.7.1": {
+   "server": "xi-trial, character Trialmk",
+   "steps": "from zone 230: !pos -449 -45 363 260, sample 0-38 s; then the same !pos from inside zone 260; then !pos back to the starting point",
+   "s2c_0x00A": "both arrivals seeded pos (-449.0, 363.0, -45.0) (horizontal, horizontal, height); no 0x065 or 0x05B for this move",
+   "from_zone_230": "seed height -45.0 at 7.8 s; height -1.2450, x -449.0306, z 362.6216 at 14.8 s and unchanged to 38 s",
+   "inside_zone_260": "same: seed -45.0 at 7.2 s; -1.2450 at 15.6 s and unchanged to 37 s",
+   "reference_stored": "x -449.031, z 362.622, height -1.234 (docs/yahse-cloud-survey-131d-w115-20261205.json)",
+   "frames": [
+    "artifacts/implement-8d80-w35/yahse_a.png",
+    "artifacts/implement-8d80-w35/yahse_b.png"
+   ],
+   "row": "matched"
+  },
+  "1yjl.35": {
+   "server": "local LSB slot 0 (--why db --full), character Shadenative (charid 8, gmlevel 5), zone 235",
+   "staging": "SQL char var [ASSIST]Eligible=864000; !completerecord 1448; !zone 235. Muted: UPDATE char_flags.muted=1 and [ASSIST]Muted=1, then !zone 235. Unmuted again by UPDATE; slot release resets the database.",
+   "unmuted": "/assistj ctl-j, /assiste ctl-e, /aj ctl-aj, /ae ctl-ae echo 'Shadenative(J|E) : text'; J blue, E cyan; aliases identical to long forms",
+   "muted": "/assistj, /assiste, /aj, /ae echo the same form; no refusal or warning line. [ASSIST][Evaluations]Eligible expiry stayed at the time of the last unmuted send, so the server accepted none of the four muted sends.",
+   "alias_send_proof": "unmuted relaunch: [ASSIST][Evaluations]Eligible expiry 1798078919 -> /assistj 1798079239 -> /aj 1798079253 -> /assiste 1798079260 -> /ae 1798079268",
+   "frames": [
+    "artifacts/implement-8d80-w35/assist_unmuted.png",
+    "artifacts/implement-8d80-w35/assist_muted.png"
+   ],
+   "not_run": "second-client delivery leg (no host room, load about 95; LSB drops muted sends before delivery)",
+   "rows": {
+    "aj_ae_aliases": "matched",
+    "muted_echo_and_delivery": "not scored: delivery does not occur on the local LSB"
+   }
+  },
+  "0x8c.4": {
+   "row": "not scored; the time-up check was not run (coordinator pause)",
+   "reached": "local slot 0 (full): Shadenative, !additem 1551, !zone 146 arrived at (317.84, 380.14, -124.0); not entered; slot released",
+   "note": "docs/instance-paired-observations-20261201.json records Kuluu printing 'Time left: (0:00:30)'; the 0:00:10 and time-up lines are still uncaptured in Kuluu",
+   "remaining": "natural fixture below",
+   "next_check": "local any lock acquire --why db --full; Kuluu: !additem 1551, !zone 146, target the BC_Entrance NPC, /item \"Cloudy Orb\" <t>, pick Charming Trio, then at once !setbattlefieldtime 1 (or 2); record 'Time left: (0:00:30)', '(0:00:10)' and the time-up line with agent chat_line events"
+  }
+ }
+}
