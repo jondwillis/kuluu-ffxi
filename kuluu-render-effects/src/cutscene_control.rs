@@ -99,14 +99,18 @@ impl FadeProgram {
         self.steps.last().map(|s| s.dest)
     }
 
-    /// Judged on the same RGB mean [`ScreenFade::opacity`] composites with, not on
-    /// all four channels: the authored `fdi0` lands on alpha 0, so an exact compare
+    /// Judged on RGB only: the authored `fdi0` lands on alpha 0, so an exact compare
     /// against [`SCREEN_TINT_IDENTITY`] never matches the one program that does end
     /// clear.
     fn ends_clear(&self) -> bool {
-        self.latched()
-            .is_some_and(|dest| (dest[0] + dest[1] + dest[2]) / 3.0 >= 1.0)
+        self.latched().is_some_and(rgb_is_identity)
     }
+}
+
+/// Whether the multiply leaves every channel alone. A mean would call a tint such as
+/// `(1.33, 1.0, 0.71)` clear.
+fn rgb_is_identity(tint: [f32; 4]) -> bool {
+    tint[..3] == SCREEN_TINT_IDENTITY[..3]
 }
 
 #[derive(Debug, Clone)]
@@ -176,24 +180,17 @@ impl ScreenFade {
         self.run.as_ref().map_or(self.tint, FadeRun::tint)
     }
 
-    /// How much of the scene the fade is currently swallowing, 0 clear .. 1 black. The retail
-    /// composite is a `D3DTOP_MODULATE2X` of the scene by the screen colour. Every authored
-    /// fade destination is neutral grey, so it multiplies the displayed values by `1 - opacity`.
+    /// How dark the screen colour is on average, 0 for none .. 1 black. The picture is the
+    /// per-channel multiply of [`Self::tint`]; this grey level is only for callers that ask
+    /// whether the scene is black. It equals the multiply for a neutral grey tint.
     pub fn opacity(&self) -> f32 {
         let tint = self.tint();
         let mean = (tint[0] + tint[1] + tint[2]) / 3.0;
         (1.0 - mean).clamp(0.0, 1.0)
     }
 
-    /// The alpha of the black overlay that shows [`Self::opacity`]. UI has no multiply blend
-    /// and blends in linear light, so the displayed multiplier passes through the sRGB
-    /// transfer before it becomes coverage.
-    pub fn overlay_alpha(&self) -> f32 {
-        1.0 - Srgba::gamma_function(1.0 - self.opacity())
-    }
-
     pub fn is_clear(&self) -> bool {
-        self.opacity() <= 0.0
+        rgb_is_identity(self.tint())
     }
 
     /// Whether a program is driving the tint now.
@@ -989,20 +986,46 @@ mod tests {
     use super::*;
     use ffxi_event::SCHEDULER_TAG_FADE_OUT;
 
+    /// Zone 48 event 5 `lam0` is a red tint with a mean below 1; `(170, 128, 128)` has one above 1.
     #[test]
-    fn a_half_fade_shows_half_the_displayed_brightness() {
-        let mut fade = ScreenFade {
-            tint: [0.5, 0.5, 0.5, 1.0],
+    fn a_tint_is_clear_only_when_every_channel_is_identity() {
+        for rgba in [
+            [143, 91, 97, 128],
+            [170, 128, 128, 128],
+            [160, 120, 104, 128],
+        ] {
+            let fade = ScreenFade {
+                tint: ScreenColor { rgba }.tint(),
+                ..Default::default()
+            };
+            assert!(!fade.is_clear(), "{rgba:?}");
+        }
+        let fade = ScreenFade {
+            tint: ScreenColor { rgba: FADE_IN_DEST }.tint(),
             ..Default::default()
         };
-        // Black over a white pixel at the overlay alpha, blended in linear light, then shown.
-        let shown = Srgba::gamma_function_inverse(1.0 - fade.overlay_alpha());
-        assert!((shown - 0.5).abs() < 0.005, "shown {shown}");
-        assert_eq!(fade.opacity(), 0.5);
-        fade.tint = SCREEN_TINT_IDENTITY;
-        assert_eq!(fade.overlay_alpha(), 0.0);
-        fade.tint = [0.0, 0.0, 0.0, 1.0];
-        assert_eq!(fade.overlay_alpha(), 1.0);
+        assert!(fade.is_clear());
+    }
+
+    #[test]
+    fn an_event_end_returns_a_tinted_screen_to_identity() {
+        let programs = synthetic_programs();
+        let mut fade = ScreenFade::default();
+        fade.start(&FadeProgram {
+            steps: vec![FadeStep {
+                start_secs: 0.0,
+                duration_secs: 0.0,
+                dest: ScreenColor {
+                    rgba: [170, 128, 128, 128],
+                }
+                .tint(),
+            }],
+        });
+        fade.tick(1.0 / ROUTINE_FPS);
+        assert!(!fade.is_clear());
+        fade.release(programs.fade_in());
+        fade.tick(FADE_FRAMES as f32 / ROUTINE_FPS);
+        assert!(fade.is_clear(), "{:?}", fade.tint());
     }
 
     #[test]

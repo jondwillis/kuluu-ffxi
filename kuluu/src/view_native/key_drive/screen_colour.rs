@@ -3,7 +3,8 @@
 //! `fade` is the multiplied screen colour (stage 0x0F) and whether a program drives it. `add`
 //! is the added colour (stage 0x72): `base` is the latched or ramping stage colour, `flash` this
 //! frame's sec3 0x60 element sum, and `color` their clamped sum that the pass adds.
-//! `drawn` is whether the scene camera holds the add pass, so a colour that is set but not drawn shows.
+//! Each `drawn` is whether the scene camera's colour pass holds that colour, so a colour that is
+//! set but not drawn shows.
 //! `cues` lists the last scheduler cues, applied 0x72 stages and clears, oldest first; `t` is
 //! host seconds on the same clock as the top-level `t`.
 
@@ -12,7 +13,7 @@ use bevy::prelude::*;
 use kuluu_render::cutscene::{
     CutsceneMode, ScreenAdd, ScreenColourCue, ScreenColourCueKind, ScreenColourCueLog, ScreenFade,
 };
-use kuluu_render::screen_add_view::ScreenAddPass;
+use kuluu_render::screen_add_view::ScreenColourPass;
 
 #[derive(SystemParam)]
 pub struct Reads<'w, 's> {
@@ -21,7 +22,7 @@ pub struct Reads<'w, 's> {
     add: Option<Res<'w, ScreenAdd>>,
     log: Option<Res<'w, ScreenColourCueLog>>,
     mode: Option<Res<'w, CutsceneMode>>,
-    passes: Query<'w, 's, (), With<ScreenAddPass>>,
+    passes: Query<'w, 's, &'static ScreenColourPass>,
 }
 
 pub(super) fn reading(reads: &Reads) -> serde_json::Value {
@@ -32,7 +33,7 @@ pub(super) fn reading(reads: &Reads) -> serde_json::Value {
         reads.real.as_deref().map(|real| real.elapsed_secs_f64()),
         fade,
         add,
-        !reads.passes.is_empty(),
+        reads.passes.iter().next(),
         reads.log.as_deref(),
         reads.mode.as_deref().is_some_and(|mode| mode.active),
     )
@@ -42,7 +43,7 @@ fn response(
     t: Option<f64>,
     fade: &ScreenFade,
     add: &ScreenAdd,
-    drawn: bool,
+    pass: Option<&ScreenColourPass>,
     log: Option<&ScreenColourCueLog>,
     cutscene_active: bool,
 ) -> serde_json::Value {
@@ -53,13 +54,17 @@ fn response(
         "query": "screen_colour",
         "status": "ok",
         "t": t,
-        "fade": {"tint": fade.tint(), "running": fade.is_running()},
+        "fade": {
+            "tint": fade.tint(),
+            "running": fade.is_running(),
+            "drawn": pass.is_some_and(|pass| pass.tint() != [1.0; 3]),
+        },
         "add": {
             "base": add.base(),
             "flash": add.flash(),
             "color": add.color(),
             "running": add.is_running(),
-            "drawn": drawn,
+            "drawn": pass.is_some_and(|pass| pass.add() != [0.0; 3]),
         },
         "cues": cues,
         "cutscene_active": cutscene_active,
@@ -135,7 +140,7 @@ mod tests {
             Some(2.5),
             &ScreenFade::default(),
             &ScreenAdd::default(),
-            false,
+            None,
             None,
             false,
         );
