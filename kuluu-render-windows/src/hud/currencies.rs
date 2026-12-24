@@ -2,11 +2,13 @@
 //! follow the reference; the text itself comes from the install's menu
 //! tables, and the totals from s2c 0x113 / 0x118.
 
-use crate::hud::style::pt;
 use bevy::prelude::*;
 use ffxi_dat::MenuTextTable;
 use ffxi_proto::decode::CurrencyField;
 
+use super::key_item_window::{KEY_ITEM_ROW_HEIGHT, LIST_INDENT};
+use super::list_view;
+use super::menu_list::{self, MenuList, MenuListRow, MenuListSet, FRAME_PADDING, LABEL_INSET};
 use crate::hud::style::{self, theme};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -29,6 +31,10 @@ pub const CURRENCIES_TITLE_HELP: u16 = 721;
 
 /// Rows the panel shows at once (reference frame c000).
 pub const CURRENCY_VISIBLE_ROWS: usize = 8;
+
+/// The reference bullet before each label is a green dot that keeps its
+/// colour on the cursor row.
+const CURRENCY_DOT: Color = Color::srgb_u8(149, 179, 90);
 
 /// Menu labels and help text from the install (`ffxi_dat::menu_text`). Empty
 /// on clients whose entry indices are unobserved.
@@ -102,10 +108,7 @@ pub fn window_start(previous: usize, cursor: usize, rows: usize) -> usize {
 pub struct CurrencyPanel;
 
 #[derive(Component)]
-pub struct CurrencyCell {
-    pub slot: usize,
-    pub value: bool,
-}
+struct CurrencyList;
 
 /// The list's current page offset, shared by its rows and scrollbar.
 #[derive(Resource, Default)]
@@ -119,11 +122,6 @@ pub struct CurrencyScrollTrack;
 #[derive(Component)]
 pub struct CurrencyScrollThumb;
 
-#[derive(Component)]
-struct CurrencyBullet;
-
-/// Reference frame c000: a list panel at the top left, under the help bar,
-/// with labels left and totals right.
 /// Draws the Currencies list and its scrollbar from [`CurrencyText`]. The
 /// native currency owner keeps the text and the per-open requests, so
 /// omitting this plugin sends the same requests and draws no list.
@@ -142,102 +140,68 @@ impl CurrencyPresentationPlugin {
 
 impl Plugin for CurrencyPresentationPlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
+            app.add_plugins(menu_list::MenuListPlugin);
+        }
         app.init_resource::<CurrencyViewport>()
             .add_systems(self.spawn_schedule, spawn_currency_panel)
             .add_systems(
                 Update,
-                (update_currency_panel, update_currency_scrollbar).chain(),
+                (update_currency_panel, update_currency_scrollbar)
+                    .chain()
+                    .before(MenuListSet),
             );
     }
 }
 
-pub fn spawn_currency_panel(mut commands: Commands) {
-    let (mut node, bg, border) = style::window_frame();
+/// Reference Currencies window: the menu window at the top left under the
+/// help bar, sharing the Key Items list's row pitch and columns, with totals
+/// at the right end of each row. The help bar names the list, so the window
+/// has no title.
+fn spawn_currency_panel(mut commands: Commands) {
+    let (mut node, fill, border) = super::chrome::menu_frame();
     node.position_type = PositionType::Absolute;
     node.top = style::space::BELOW_TOP_ROW.val();
     node.left = style::space::MARGIN.val();
-    node.flex_direction = FlexDirection::Column;
-    node.row_gap = pt(4.0);
+    node.flex_direction = FlexDirection::Row;
+    node.min_width = style::space::PANEL_WIDTH.times(3.25).val();
+    node.padding = UiRect::vertical(FRAME_PADDING.val());
+    node.min_height = KEY_ITEM_ROW_HEIGHT
+        .times(CURRENCY_VISIBLE_ROWS as f32)
+        .plus(FRAME_PADDING.times(2.0))
+        .val();
     node.display = Display::None;
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
             CurrencyPanel,
-            crate::hud::chrome::PanelChrome::PLAIN,
             node,
-            bg,
+            fill,
             border,
             GlobalZIndex(style::WINDOW_Z),
         ))
-        .with_children(|p| {
-            for slot in 0..CURRENCY_VISIBLE_ROWS {
-                p.spawn(Node {
-                    flex_direction: FlexDirection::Row,
-                    align_items: AlignItems::Center,
-                    column_gap: pt(12.0),
-                    ..default()
-                })
-                .with_children(|r| {
-                    // OBSERVED: Reference Currencies rows have these same three circle tones.
-                    r.spawn((
-                        CurrencyBullet,
-                        Node {
-                            width: pt(7.0),
-                            height: pt(7.0),
-                            border: UiRect::all(pt(1.0)),
-                            border_radius: BorderRadius::all(Val::Percent(50.0)),
-                            flex_shrink: 0.0,
-                            ..default()
-                        },
-                        BackgroundColor(Color::srgb_u8(115, 129, 87)),
-                        BorderColor::all(Color::srgb_u8(86, 99, 49)),
-                        bevy::picking::Pickable::IGNORE,
-                    ))
-                    .with_child((
-                        Node {
-                            position_type: PositionType::Absolute,
-                            left: pt(1.0),
-                            top: pt(1.0),
-                            width: pt(5.0),
-                            height: pt(5.0),
-                            border_radius: BorderRadius::all(Val::Percent(50.0)),
-                            ..default()
-                        },
-                        BackgroundColor(Color::srgb_u8(149, 179, 90)),
-                        bevy::picking::Pickable::IGNORE,
-                    ));
-                    for (value, width, justify) in
-                        [(false, 260.0, Justify::Left), (true, 60.0, Justify::Right)]
-                    {
-                        r.spawn((
-                            CurrencyCell { slot, value },
-                            Node {
-                                width: pt(width),
-                                ..default()
-                            },
-                            Text::new(""),
-                            TextLayout::justify(justify),
-                            style::text_font(13.0),
-                            TextColor(theme::TEXT),
-                        ));
-                    }
+        .with_children(|window| {
+            window
+                .spawn((
+                    CurrencyList,
+                    menu_list::CursorRow::Tinted(theme::CURSOR_ROW_TEXT),
+                    MenuList::default(),
+                    Node {
+                        flex_direction: FlexDirection::Column,
+                        flex_grow: 1.0,
+                        // The dot sits in the label cell, one inset further
+                        // right than a text bullet.
+                        padding: UiRect::left(LIST_INDENT.plus(-LABEL_INSET).val()),
+                        ..default()
+                    },
+                ))
+                .with_children(|list| {
+                    menu_list::spawn_slots(list, CURRENCY_VISIBLE_ROWS, |row, _| {
+                        row.entry::<Node>()
+                            .and_modify(|mut node| node.height = KEY_ITEM_ROW_HEIGHT.val());
+                    });
                 });
-            }
-            p.spawn((
-                bevy::picking::Pickable::IGNORE,
-                Node {
-                    position_type: PositionType::Absolute,
-                    right: pt(-2.0),
-                    top: pt(-1.0),
-                    bottom: pt(-1.0),
-                    width: pt(8.0),
-                    justify_content: JustifyContent::Center,
-                    ..default()
-                },
-            ))
-            .with_children(|dock| {
-                super::list_view::spawn_scrollbar(dock, CurrencyScrollTrack, CurrencyScrollThumb);
-            });
+            list_view::spawn_scrollbar(window, CurrencyScrollTrack, CurrencyScrollThumb);
         });
 }
 
@@ -251,15 +215,15 @@ fn open_page(mode: &InputMode) -> Option<(u8, usize)> {
     }
 }
 
-pub fn update_currency_panel(
+fn update_currency_panel(
     mode: Res<InputMode>,
     state: Res<SceneState>,
     text: Res<CurrencyText>,
     mut start: ResMut<CurrencyViewport>,
-    mut panel_q: Query<&mut Node, (With<CurrencyPanel>, Without<CurrencyCell>)>,
-    mut cell_q: Query<(&CurrencyCell, &mut Text, &mut TextColor)>,
+    mut panel_q: Query<&mut Node, With<CurrencyPanel>>,
+    mut list_q: Query<&mut MenuList, With<CurrencyList>>,
 ) {
-    let Ok(mut panel) = panel_q.single_mut() else {
+    let (Ok(mut panel), Ok(mut list)) = (panel_q.single_mut(), list_q.single_mut()) else {
         return;
     };
     let open = open_page(&mode);
@@ -273,33 +237,31 @@ pub fn update_currency_panel(
     }
     let Some((page, cursor)) = open else {
         start.start = 0;
+        // A hidden list must not keep the pointer.
+        list.set_if_neq(MenuList::default());
         return;
     };
     let rows = currency_rows(page);
     start.start = window_start(start.start, cursor, rows.len());
-    for (cell, mut label, mut color) in cell_q.iter_mut() {
-        let index = start.start + cell.slot;
-        let want_text = match rows.get(index) {
-            Some(row) if cell.value => currency_value(&state.snapshot, page, row).to_string(),
-            Some(row) => {
-                let name = text.labels.get(row.label).unwrap_or_default();
-                let marker = if index == cursor { "> " } else { "  " };
-                format!("{marker}{name}")
-            }
-            None => String::new(),
-        };
-        if **label != want_text {
-            **label = want_text;
-        }
-        let want_color = if index == cursor {
-            theme::CURSOR
-        } else {
-            theme::TEXT
-        };
-        if color.0 != want_color {
-            color.0 = want_color;
-        }
-    }
+    let shown = rows
+        .iter()
+        .enumerate()
+        .skip(start.start)
+        .take(CURRENCY_VISIBLE_ROWS)
+        .map(|(index, row)| MenuListRow {
+            leading_dot: Some(CURRENCY_DOT),
+            note: Some(currency_value(&state.snapshot, page, row).to_string()),
+            // Unset on the cursor row, so the value takes the list's cursor colour.
+            note_tint: (index != cursor).then_some(theme::TEXT),
+            ..MenuListRow::new(text.labels.get(row.label).unwrap_or_default())
+        })
+        .collect();
+    list.set_if_neq(MenuList {
+        rows: shown,
+        cursor: cursor.checked_sub(start.start),
+        focused: true,
+        ..default()
+    });
 }
 
 /// Report the shared Currency page window without taking over list input.
@@ -579,8 +541,11 @@ mod tests {
             .add_systems(Startup, spawn_currency_panel)
             .add_systems(
                 Update,
-                (update_currency_panel, update_currency_scrollbar).chain(),
+                (update_currency_panel, update_currency_scrollbar)
+                    .chain()
+                    .before(MenuListSet),
             );
+        menu_list::probe::add_draw(&mut app);
         app.update();
         let mut mode = app.world_mut().resource_mut::<InputMode>();
         let InputMode::Menu(stack) = &mut *mode else {
@@ -599,12 +564,50 @@ mod tests {
         let thumb = thumb_q.single(app.world()).unwrap();
         assert_eq!(thumb.top, Val::Percent(100.0 / 99.0));
         assert_eq!(thumb.height, Val::Percent(800.0 / 99.0));
-        let mut bullets = app.world_mut().query::<&CurrencyBullet>();
-        assert_eq!(bullets.iter(app.world()).count(), CURRENCY_VISIBLE_ROWS);
+        let list = app
+            .world_mut()
+            .query_filtered::<Entity, With<CurrencyList>>()
+            .single(app.world())
+            .unwrap();
+        let shown = menu_list::probe::shown(app.world(), list);
+        assert_eq!(shown.len(), CURRENCY_VISIBLE_ROWS);
+        assert_eq!(
+            shown.iter().map(|r| r.pointer).collect::<Vec<_>>(),
+            (0..CURRENCY_VISIBLE_ROWS)
+                .map(|slot| slot == CURRENCY_VISIBLE_ROWS - 1)
+                .collect::<Vec<_>>(),
+            "the shared pointer marks the cursor row"
+        );
+        assert!(shown.iter().all(|r| r.note.as_deref() == Some("0")));
         app.insert_resource(InputMode::World);
         app.update();
         assert_eq!(track_q.single(app.world()).unwrap().display, Display::None);
         assert_eq!(app.world().resource::<CurrencyViewport>().start, 0);
+    }
+
+    #[test]
+    fn panel_spawns_with_the_shared_chrome_and_rows() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_currency_panel);
+        app.update();
+        let chrome = app
+            .world_mut()
+            .query_filtered::<&crate::hud::chrome::PanelChrome, With<CurrencyPanel>>()
+            .single(app.world())
+            .copied()
+            .unwrap();
+        assert!(chrome.is_menu_window());
+        let list = app
+            .world_mut()
+            .query_filtered::<&Children, With<CurrencyList>>()
+            .single(app.world())
+            .unwrap()
+            .len();
+        assert_eq!(
+            list,
+            CURRENCY_VISIBLE_ROWS + 1,
+            "rows and the question line"
+        );
     }
 
     #[test]

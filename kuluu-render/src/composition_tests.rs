@@ -318,6 +318,7 @@ mod dialogue_target_hud {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            costume: None,
         }
     }
 
@@ -578,6 +579,7 @@ mod model_wire_tests {
                 status: 1,
                 char_flags: Default::default(),
                 monstrosity: false,
+                costume: None,
                 name_vis: None,
             });
         let mut clips = Vec::new();

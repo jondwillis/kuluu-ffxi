@@ -1,0 +1,31 @@
+{
+  "bead": "kuluu-next-zqlo.31.8",
+  "actor": "implement-084c-w109",
+  "date": "2026-12-24",
+  "reference": "xi-on-anything pinned build, baseline profile, 1280x720, Surveythrr in Bastok Mines",
+  "frames": {
+    "synthesis_open": "artifacts/implement-084c-w109/synthesis-ref-open.png",
+    "synthesis_filled": "artifacts/implement-084c-w109/synthesis-ref-filled.png",
+    "synthesis_cancel_focus": "artifacts/implement-084c-w109/synthesis-ref-cancel.png",
+    "check_self": "artifacts/implement-084c-w109/check-self-ref.png",
+    "linkshell_list": "artifacts/implement-084c-w109/linkshell-ref-list.png",
+    "trade": "artifacts/implement-b978-w40/trade-ref-tr7.png"
+  },
+  "slot_cell": {
+    "size_px": 32,
+    "pitch_px": 34,
+    "face": "bevelled, translucent blue-purple: dark left and top edges, light right and bottom edges",
+    "empty": "the bare face; the Check window draws the slot name (Main, Sub, ...) on it in small light text",
+    "focused": "the face and icon take an orange tint; an arrow pointer sits at the lower right (trade, synthesis)",
+    "filled": "the item icon fills the cell",
+    "same_in": ["trade", "synthesis", "check"]
+  },
+  "buttons": "OK and Cancel are the same bevelled style in a 34 px column to the right of the 4x2 grid (trade, synthesis)",
+  "check_window": "4x4 slot cells, 2 px apart; View Wares is a pill button with a side pointer, not a cell",
+  "not_observed": [
+    "Delivery Box live (the menu definition shares the slot, OK and Cancel groups: menu_cell_art.rs module note)",
+    "a stack count on a grid cell",
+    "the linkshell naming form (New Linkshell did not open it on this fixture)",
+    "a filled or focused Check cell"
+  ]
+}

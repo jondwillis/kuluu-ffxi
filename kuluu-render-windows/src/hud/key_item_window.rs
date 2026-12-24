@@ -28,10 +28,10 @@ use kuluu_render_ui::input_mode::{InputMode, MenuKind, MenuStack};
 const PAGE_ROWS: usize = 8;
 const BULLET: &str = "\u{2022} ";
 /// The reference rows stand almost twice as far apart as other menu rows.
-const KEY_ITEM_ROW_HEIGHT: style::Length = style::Length::points(29.0);
+pub(super) const KEY_ITEM_ROW_HEIGHT: style::Length = style::Length::points(29.0);
 /// Room before the pointer, so that the bullets and labels align with the
 /// reference columns.
-const LIST_INDENT: style::Length = style::Length::points(40.0);
+pub(super) const LIST_INDENT: style::Length = style::Length::points(40.0);
 /// The examine question starts left of its answers, as in the reference.
 const QUESTION_INDENT: style::Length = style::Length::points(22.0);
 /// Orb mark of a not yet examined item: diameter, and room left of it in its

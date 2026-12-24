@@ -423,6 +423,7 @@ mod tests {
                 char_flags: Default::default(),
                 mount_id: None,
                 monstrosity: None,
+                costume: None,
                 job_master_display: None,
                 ballista_info: None,
             },
@@ -455,6 +456,7 @@ mod tests {
                 char_flags: Default::default(),
                 mount_id: None,
                 monstrosity: None,
+                costume: None,
                 job_master_display: None,
                 ballista_info: None,
             },
@@ -632,6 +634,7 @@ mod tests {
             char_flags: Default::default(),
             mount_id: None,
             monstrosity: None,
+            costume: None,
             job_master_display: None,
             ballista_info: None,
         }

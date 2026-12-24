@@ -12160,6 +12160,7 @@ mod tests {
                 status: 0,
                 char_flags: Default::default(),
                 monstrosity: false,
+                costume: None,
             };
             app.world_mut()
                 .resource_mut::<kuluu_render_core::snapshot::SceneState>()

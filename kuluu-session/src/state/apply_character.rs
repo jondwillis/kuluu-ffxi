@@ -492,6 +492,7 @@ impl SessionState {
                 self.self_frozen = *frozen;
                 true
             }
+            AgentEvent::SelfCostumeUpdated { model } => self.set_self_costume(*model),
             AgentEvent::SelfServerStatus { status, mount_id } => {
                 let scoped = self.char_id.is_some_and(|id| id != 0)
                     && matches!(

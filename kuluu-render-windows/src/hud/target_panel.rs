@@ -1587,6 +1587,7 @@ mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            costume: None,
         }
     }
 

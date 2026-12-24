@@ -277,6 +277,7 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
             p.spawn((
                 DialogOptionList,
                 MenuList::default(),
+                menu_list::CursorRow::Plain,
                 Node {
                     flex_direction: FlexDirection::Column,
                     margin: UiRect {
@@ -567,7 +568,7 @@ pub(super) fn update_dialog_options_system(
                 let label = dialog.choices[choice as usize].as_str();
                 MenuListRow {
                     enabled: choice == cursor || !dialog.choice_unavailable(choice as usize),
-                    ..MenuListRow::new(kuluu_render_ui::ui_font::drawable_text(label))
+                    ..MenuListRow::game_text(label)
                 }
             })
             .collect(),
@@ -839,7 +840,6 @@ mod tests {
     // ROM/25/39.DAT entries 7668+, recorded against local LSB.
     mod event503_draw {
         use super::*;
-        use crate::hud::menu_cell_art::FOCUS_TINT;
         use crate::hud::menu_list::{probe, MenuListSlot};
         use bevy::ecs::system::RunSystemOnce;
         use kuluu_render_ui::input_mode::{DialogCursor, InputMode};
@@ -1047,8 +1047,9 @@ mod tests {
             );
             let rows = shown_rows(app.world_mut());
             assert_eq!(
-                rows[0].color, FOCUS_TINT,
-                "cursor row gets the focus colour"
+                rows[0].color,
+                theme::TEXT,
+                "the choice menu keeps the cursor row's label colour"
             );
             assert!(
                 rows[0].pointer,

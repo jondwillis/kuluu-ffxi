@@ -78,6 +78,10 @@ pub struct CharStatus {
     /// Self never receives its own 0x0D, so this is the only channel for the
     /// own plate's three-star crown.
     pub job_master_display: bool,
+    /// The Costume model id of the player, 0 without a costume (body 0x40). 0 when the body
+    /// stops short of it
+    /// (docs/costume-packet-fields-paired-implement-084c-w108-20261224.json).
+    pub costume_id: u16,
 }
 
 impl CharStatus {
@@ -105,6 +109,7 @@ impl CharStatus {
     pub(crate) const DEAD_COUNTER1_OFFSET: usize = 0x38;
     pub(crate) const DEAD_COUNTER2_OFFSET: usize = 0x3C;
     pub(crate) const FISHING_TIMER_OFFSET: usize = 0x46;
+    pub(crate) const COSTUME_ID_OFFSET: usize = 0x40;
     pub(crate) const GATE_BREACH_OFFSET: usize = 0x2A;
     pub(crate) const GATE_BREACH_BIT: u8 = 1;
     /// The `Flags2` word. Struct layout in char_status.cpp: BufStatus[32] @0x04,
@@ -181,6 +186,9 @@ impl CharStatus {
             job_master_display: body
                 .get(Self::FLAGS4_OFFSET)
                 .is_some_and(|b| b & Self::JOB_MASTER_BIT != 0),
+            costume_id: body
+                .get(Self::COSTUME_ID_OFFSET..Self::COSTUME_ID_OFFSET + 2)
+                .map_or(0, |b| u16::from_le_bytes([b[0], b[1]])),
         })
     }
 
@@ -919,6 +927,7 @@ mod char_status_tests {
                 gm_level: 0,
                 gm_icon: false,
                 job_master_display: false,
+                costume_id: 0,
             }
             .seconds_until_homepoint()
         };
@@ -927,6 +936,36 @@ mod char_status_tests {
         // At/below the 6-min padding floor, saturate at 0 instead of wrapping.
         assert_eq!(secs(60 * 360), 0);
         assert_eq!(secs(0), 0);
+    }
+
+    /// Captured 0x037 bodies, cut after the costume field
+    /// (docs/costume-packet-fields-paired-implement-084c-w108-20261224.json).
+    #[test]
+    fn char_status_reads_the_captured_costume_ids() {
+        let body = |hex: &str| -> Vec<u8> {
+            (0..hex.len())
+                .step_by(2)
+                .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+                .collect()
+        };
+        for (hex, costume) in [
+            (
+                "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07000000000864003200640000000000000020000801000020a0030040cdfc2e00000000",
+                0,
+            ),
+            (
+                "7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07000000000864003200640000000000000020000801000020a0030022cdfc2e1f000000",
+                31,
+            ),
+            (
+                "7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07000000000864003200640000000000000020000801000020a0030052cdfc2e0c010000",
+                268,
+            ),
+        ] {
+            let status = CharStatus::decode(&body(hex)).unwrap();
+            assert_eq!(status.unique_no, 7);
+            assert_eq!(status.costume_id, costume, "{hex}");
+        }
     }
 
     /// Bodies of the 0x037 packets the pinned reference received after

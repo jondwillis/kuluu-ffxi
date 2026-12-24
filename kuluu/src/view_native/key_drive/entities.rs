@@ -39,6 +39,7 @@ fn entity_json(entity: &Entity) -> serde_json::Value {
         "id": entity.id,
         "name": entity.name,
         "model": model_json(entity.look.as_ref()),
+        "costume": entity.costume,
         "pos": {"x": entity.pos.x, "y": entity.pos.y, "z": entity.pos.z},
         "anim": entity.animation,
         "hp_pct": entity.hp_pct,
@@ -93,6 +94,7 @@ mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            costume: None,
         }
     }
 

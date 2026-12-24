@@ -1,0 +1,61 @@
+{
+ "schema": "kuluu.reference-observation.v1",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w137",
+ "beads": ["kuluu-next-fk50.4.1", "kuluu-next-f6s0.27.23.2", "kuluu-next-f6s0.27.23.3"],
+ "identities": {
+  "host": "laptop",
+  "reference": "4cb22de, build/reference-november, game 30261102_0, baseline profile, 1280x720, 15 FPS (no timing evidence), FFXI_MOTIONLOG, control port 54310",
+  "server": "shared xi-trial",
+  "characters": "Surveyref (charid 9, Hume M) for lists and monster cameras; Trialfr (charid 50, Tarutaru F) for the second race"
+ },
+ "evidence_dir": "artifacts/implement-084c-w137/ (PNG; main checkout, not in Git)",
+ "staging": ["!addallmonstrosity", "!pos -358 -3.15 -470 285"],
+ "species_list": {
+  "path": "Main Menu (numpad minus) > Customization > Species",
+  "layout": "11 visible rows. Row 0 is 'Type >', then one row per species. The current species name is green. 03, 07, 08",
+  "open": "The current species is the first visible row and holds the cursor (rows above it scroll off). If it is within the last 11 rows, the list shows the last 11 rows and the cursor is on the current species. 03 (Rabbit, top), 26 (Cockatrice, top), 33 (Behemoth, top), 21 (Spriggan.G, last row of the list: window starts at Inguza, cursor on the bottom row)",
+  "left_right": "Page by 11. The window moves 11 rows and the cursor keeps its screen row. Right from the first page: first visible Rabbit -> Ram -> Orthrus (05, 06). When the window reaches the end the next Right moves the cursor to the last row (11 -> 12); a further Right does nothing (13). At the start, Left clamps the window to the Type row with the cursor on the same screen row (07 -> 08).",
+  "up_down": "No wrap: Up on the Type row and Down on the last row do nothing (09, 10, 14).",
+  "help_line": "Species name, 'Variant (Base)' for a variant (for example 'Ram (Sheep)', 'Orthrus (Cerberus)', 'Coppercap (Funguar)'). Spriggan.G shows a description sentence: 'An ore-loving creature from a world beyond.' Type row: 'Narrow down list of monsters by family.'",
+  "pick_current": "Enter on the current species does nothing: the list stays open, no prompt, no c2s 0x102 (packet tap on 0x102 empty). 04",
+  "pick_other_family": "Enter opens a prompt at lower left: 'Please note that your experience points will be reset upon performing this action. Proceed?' with Yes / No, cursor on No; the list stays drawn (16, 19). Enter on No: prompt closes, list keeps its position, no 0x102 (17). Left moves to Yes; Enter on Yes: the list closes to Customization with Species highlighted, one c2s 0x102 (mask 0x0001, species u16) is sent, and the form changes (20). Seen on Rabbit->Spriggan.G, Spriggan.G->Cockatrice, Cockatrice->Behemoth, Behemoth->Treant, all with 0 EXP at level 99.",
+  "pick_same_family": "implement-084c-w119 (r06): Rabbit->Lapinion applied with one Enter and returned to Customization. So the prompt is not shown for every change. That it depends on the family changing is an inference.",
+  "unobserved": "Escape on the prompt; a pick of a variant inside the current family from this session; Type filter interaction with the open position"
+ },
+ "faculties": {
+  "path": "Main Menu > Customization > Faculties",
+  "entry": "Focus is on the grid at slot 0 (top left) on the first entry. The list is drawn unfocused from 'Type >'. Lower panel holds an empty icon box. Help line 'Select faculties.' 48",
+  "grid_arrows": "4 columns x 3 rows. Left/Right wrap inside the row, Up/Down wrap inside the column. Nothing below the grid takes the cursor. g1-00..07: slot (r0,c0) Left -> (r0,c3); Up -> (r2,c3); Right -> (r2,c0); Right x3 -> (r2,c3); Down -> (r0,c3)",
+  "grid_cursor_memory": "The grid cursor is kept after Escape to Customization and re-entry (g3-05, g3-06).",
+  "enter_on_cell": "Focus moves to the list; the chosen cell stays dimmed-highlighted. Filled cell: the list opens with that cell's instinct as the first visible row and the cursor on it (g3-00, g4-13, g6-03 with another instinct picked since). Empty cell: the list opens with the last picked instinct first (g4-01, g5-10); before any pick it opens at 'Type >' (g2-00). 'Last picked' was not separated from 'filled slot latest in grid order'. A scrolled position left with Escape is not kept (g4-11 -> g4-13).",
+  "equip": "Enter on an instinct puts it in the grid cursor's slot and returns focus to the grid on that slot; the list row turns green, Cost and the stat delta update (49-equipped: slot (r1,c3), Rabbit Ins. II, Cost 4/109, DEX +5). Packet not tapped here.",
+  "escape": "From the list: back to the grid on the same cell, no change. From the grid: back to Customization with Faculties highlighted.",
+  "help": "Filled cell and empty cell both show 'Select faculties.' on the help line. The lower panel shows icon, name, stat lines and 'Cost:N' for a filled cell, and only an empty icon box for an empty one. List rows: Type 'Narrow down list of monsters by family.', Refine by cost 'Refine search by instinct cost.', (Remove All) blank.",
+  "unobserved": "Enter on the already equipped row (remove), duplicate equip, cost-limit reject, pointer input"
+ },
+ "camera": {
+  "method": "FFXI_MOTIONLOG eye and look rows against the player position (horizontal stand-off; heights above the feet). No wheel or zoom input was ever sent; each launch uses a new baseline runtime directory. The rows were read after a !pos or zone-in, or several seconds after a form change.",
+  "samples": [
+   {"who": "Hume M", "zone": 100, "job": "RDM", "model": "race 1", "standoff": 4.0, "look_up": 1.14, "eye_up": 2.64, "frame": "c01-human-z100"},
+   {"who": "Tarutaru F", "zone": [234, 100, 190], "model": "race 6", "standoff": 4.0, "look_up": 0.624, "eye_up": 2.124, "frame": "50, 51, 52"},
+   {"who": "monipulator Rabbit", "zone": 285, "model": 268, "standoff": 3.0, "look_up": 0.78, "eye_up": 1.78, "frame": "01-feretory"},
+   {"who": "monipulator Spriggan.G", "zone": 285, "model": 2910, "standoff": 3.0, "look_up": 0.72, "eye_up": 1.78, "frame": "20"},
+   {"who": "monipulator Cockatrice", "zone": 285, "model": 288, "standoff": 3.0, "look_up": 1.5, "eye_up": 2.5, "frame": "24"},
+   {"who": "monipulator Behemoth", "zone": 285, "model": 404, "standoff": 3.0, "look_up": 1.5, "eye_up": 2.5, "frame": "29 (camera is inside the model)"},
+   {"who": "monipulator Treant", "zone": 285, "model": 2876, "standoff": 3.0, "look_up": 1.5, "eye_up": 2.5, "frame": "36"},
+   {"who": "WAR with !costume 268", "zone": 100, "model": 268, "standoff": 4.0, "look_up": 0.78, "frame": "40"},
+   {"who": "WAR with !costume 2876", "zone": 100, "model": 2876, "standoff": 4.0, "look_up": 6.0, "frame": "41"},
+   {"who": "MON main, Treant form", "zone": 100, "model": 2876, "standoff": 4.0, "look_up": 1.5, "eye_up": 3.0, "frame": "42"},
+   {"who": "!changejob WAR inside the Feretory, Treant form left on", "zone": 285, "standoff": 3.0, "look_up": 6.0, "eye_up": 2.5, "frame": "38; eye not re-seated, not a clean sample"}
+  ],
+  "model_ids": "Monster model ids are the server's species 'look' values (build/lsb-server/data/monstrosity.yaml), not read from the reference actor.",
+  "conclusion": [
+   "The stand-off does not follow model size, race, job or a per-model field. It follows the zone: 3.0 in the Feretory (285) for five models, 4.0 in zones 100, 190 and 234, including the same monster models.",
+   "The eye height above the pivot follows the stand-off: 1.0 at 3.0, 1.5 at 4.0.",
+   "The pivot height follows the model (0.624 to 6.0). With MON as main job it is at most 1.5 (Cockatrice, Behemoth, Treant read 1.5; the Treant model reads 6.0 as a costume)."
+  ],
+  "confirm_by": "A character that is not a monipulator standing in zone 285 (this server forces MON at zone-in), or the zone's camera value found in the original binary or zone data. Whether other zones use 3.0 was not surveyed. The MON pivot cap rests on one costume/MON pair (model 2876)."
+ },
+ "restore": "Surveyref: chars, char_exp, char_jobs, char_stats by UPDATE; char_effects and char_recast rows put back; the char_monstrosity row from !addallmonstrosity deleted; the full row dump then matched the before dump with no difference. Trialfr: chars, char_history, char_recast by UPDATE; no difference."
+}

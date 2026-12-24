@@ -1274,10 +1274,10 @@ pub fn sync_entity_looks_system(
         // the component on None fought ensure_self_lookcomp_system re-seeding it,
         // so dispatch_look_driven_models -- scheduled between the two -- never saw
         // self hold a LookComp and never requested the model.
-        match (&wire.look, current) {
-            (Some(new), Some(LookComp(old))) if new == old => {}
+        match (wire.drawn_look(), current) {
+            (Some(new), Some(LookComp(old))) if new == *old => {}
             (Some(new), _) => {
-                commands.entity(bevy_e).try_insert(LookComp(*new));
+                commands.entity(bevy_e).try_insert(LookComp(new));
             }
             (None, _) => {}
         }
@@ -1797,6 +1797,7 @@ mod tests {
                 ..Default::default()
             },
             monstrosity: false,
+            costume: None,
         }
     }
 
@@ -2537,6 +2538,7 @@ mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            costume: None,
         }
     }
 }
@@ -2569,6 +2571,7 @@ mod lock_on_tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            costume: None,
             name_vis: None,
         }
     }

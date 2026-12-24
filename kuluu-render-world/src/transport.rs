@@ -595,6 +595,7 @@ mod tests {
             status,
             char_flags: Default::default(),
             monstrosity: false,
+            costume: None,
         }
     }
 

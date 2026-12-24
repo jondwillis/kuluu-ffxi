@@ -1136,6 +1136,7 @@ fn apply_event_folds_in_documented_order() {
             char_flags: Default::default(),
             mount_id: None,
             monstrosity: None,
+            costume: None,
             job_master_display: None,
             ballista_info: None,
         },
@@ -1169,6 +1170,7 @@ fn apply_event_folds_in_documented_order() {
             char_flags: Default::default(),
             mount_id: None,
             monstrosity: None,
+            costume: None,
             job_master_display: None,
             ballista_info: None,
         },
@@ -1308,6 +1310,7 @@ pub(crate) fn make_test_entity(id: u32, name: Option<&str>, kind: EntityKind) ->
         char_flags: Default::default(),
         mount_id: None,
         monstrosity: None,
+        costume: None,
         job_master_display: None,
         ballista_info: None,
     }
@@ -1626,6 +1629,59 @@ fn connected_self_state() -> SessionState {
         zone_id: 100,
     });
     s
+}
+
+/// Self takes the costume from 0x037 and another player from its 0x0D. It rides beside the
+/// gear look, and a zero clears it
+/// (docs/costume-packet-fields-paired-implement-084c-w108-20261224.json).
+#[test]
+fn costume_ids_ride_beside_the_gear_look_and_clear() {
+    const OTHER_ID: u32 = SELF_CHAR_ID + 1;
+    let mut s = connected_self_state();
+    s.apply_event(&AgentEvent::SelfLookUpdated {
+        look: self_test_look(),
+    });
+    let upsert = |s: &mut SessionState, id: u32, costume: Option<u16>| {
+        let mut entity = make_test_entity(id, Some("Tester"), EntityKind::Pc);
+        entity.look = Some(self_test_look());
+        entity.costume = costume;
+        s.apply_event(&AgentEvent::EntityUpserted {
+            entity,
+            pos_present: true,
+        });
+    };
+    let wire = |s: &SessionState, id: u32| {
+        let entity = s.entities.iter().find(|e| e.id == id).unwrap();
+        crate::wire_translate::entity_to_wire_in(s, entity)
+    };
+    upsert(&mut s, SELF_CHAR_ID, None);
+    upsert(&mut s, OTHER_ID, Some(0));
+    let gear = Some(crate::wire_translate::look_to_wire(self_test_look()));
+
+    for (model, drawn) in [(31, Some(31)), (268, Some(268)), (0, None)] {
+        s.pending_entity_upserts.clear();
+        assert!(s.apply_event(&AgentEvent::SelfCostumeUpdated { model }));
+        assert!(s.pending_entity_upserts.contains(&SELF_CHAR_ID));
+        upsert(&mut s, OTHER_ID, Some(model));
+        for id in [SELF_CHAR_ID, OTHER_ID] {
+            assert_eq!(wire(&s, id).costume, drawn, "model {model}, id {id}");
+            assert_eq!(wire(&s, id).look, gear, "model {model}, id {id}");
+        }
+    }
+
+    // An update without the field keeps the last one.
+    upsert(&mut s, OTHER_ID, Some(31));
+    upsert(&mut s, OTHER_ID, None);
+    assert_eq!(wire(&s, OTHER_ID).costume, Some(31));
+
+    s.apply_event(&AgentEvent::SelfCostumeUpdated { model: 31 });
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(100),
+        to: 231,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert_eq!(s.self_costume, 0);
 }
 
 #[test]
@@ -2164,6 +2220,7 @@ fn self_position_returns_self_entity_pos() {
             char_flags: Default::default(),
             mount_id: None,
             monstrosity: None,
+            costume: None,
             job_master_display: None,
             ballista_info: None,
         },
@@ -3480,6 +3537,7 @@ fn apply_event_dedupes_identical_entity_upserts() {
         char_flags: Default::default(),
         mount_id: None,
         monstrosity: None,
+        costume: None,
         job_master_display: None,
         ballista_info: None,
     };
@@ -3537,6 +3595,7 @@ fn visibility_list_releases_the_named_gated_actor() {
         }),
         mount_id: None,
         monstrosity: None,
+        costume: None,
         job_master_display: None,
         ballista_info: None,
     };
@@ -3615,6 +3674,7 @@ fn apply_event_dedupes_identical_self_position() {
             char_flags: Default::default(),
             mount_id: None,
             monstrosity: None,
+            costume: None,
             job_master_display: None,
             ballista_info: None,
         },
@@ -4054,6 +4114,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::FishingServerPhase { .. } => (),
         AgentEvent::SelfServerStatus { .. } => (),
         AgentEvent::SelfFrozenUpdated { .. } => (),
+        AgentEvent::SelfCostumeUpdated { .. } => (),
         AgentEvent::SelfStatusEffectsReceived { .. } => (),
         AgentEvent::SpellRecastsUpdated { .. } => (),
         AgentEvent::SelfLoginFormReceived { .. } => (),

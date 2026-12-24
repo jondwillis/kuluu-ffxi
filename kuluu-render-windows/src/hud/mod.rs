@@ -110,6 +110,7 @@ pub mod macro_menu;
 pub mod maze_monger;
 mod menu_field;
 mod menu_list;
+mod pixel_shape;
 // Depends on `crate::minimap`, which is itself gated off wasm (lib.rs).
 #[cfg(not(target_arch = "wasm32"))]
 pub mod event_map_preview;
@@ -151,6 +152,7 @@ pub mod blacklist;
 pub mod currencies;
 pub mod friend_list;
 pub mod gm_tell;
+pub mod monster_filter;
 pub mod monster_grid;
 mod monster_sidebar;
 pub mod party_frame;

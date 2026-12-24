@@ -130,13 +130,17 @@ impl RoutineBodyOverlay {
         });
     }
 
-    /// Starts an offset move on `axis` from the current offset. A stage with 0 frames does
-    /// nothing.
+    /// Starts an offset move on `axis` from the current offset. A stage with 0 frames sets the
+    /// offset to `to` at once and ends a move that runs on the axis. Routines use it to restart
+    /// the scroll: Army's Paeon and the level-up glow each set 0.0 before their move
+    /// (docs/overlay-scroll-restart-paired-implement-084c-w110-20261224.json).
     pub fn start_offset(&mut self, axis: OverlayAxis, to: f32, frames: u16) {
+        let i = axis_index(axis);
         if frames == 0 {
+            self.offset[i] = to % OFFSET_WRAP;
+            self.offset_ramps[i] = None;
             return;
         }
-        let i = axis_index(axis);
         self.offset_ramps[i] = Some(Ramp {
             from: self.offset[i],
             to,
@@ -466,11 +470,8 @@ mod tests {
     }
 
     #[test]
-    fn an_offset_move_wraps_at_two_and_zero_frames_does_nothing() {
+    fn an_offset_move_wraps_at_two_and_nothing_resets_it_at_its_end() {
         let mut overlay = RoutineBodyOverlay::default();
-        overlay.start_offset(OverlayAxis::V, 0.5, 0);
-        assert_eq!(overlay.offset(), [0.0, 0.0]);
-        assert_eq!(overlay.offset_ramps, [None, None]);
         overlay.start_offset(OverlayAxis::V, 0.5, 90);
         overlay.advance(45.0);
         assert_eq!(overlay.offset(), [0.0, 0.25]);
@@ -481,6 +482,27 @@ mod tests {
         assert_eq!(overlay.offset(), [1.0, 0.5]);
         // Nothing resets the offset when the move ends.
         overlay.advance(100.0);
+        assert_eq!(overlay.offset(), [1.0, 0.5]);
+    }
+
+    #[test]
+    fn an_offset_stage_with_zero_frames_sets_the_offset_and_ends_the_move() {
+        let mut overlay = RoutineBodyOverlay::default();
+        overlay.start_offset(OverlayAxis::V, 1.0, 100);
+        overlay.advance(100.0);
+        assert_eq!(overlay.offset(), [0.0, 1.0]);
+        // The second use of a routine: 0 frames to 0.0, then the same move starts at 0 again.
+        overlay.start_offset(OverlayAxis::V, 0.0, 0);
+        assert_eq!(overlay.offset(), [0.0, 0.0]);
+        overlay.start_offset(OverlayAxis::V, 1.0, 100);
+        overlay.advance(50.0);
+        assert_eq!(overlay.offset(), [0.0, 0.5]);
+        // A 0-frame stage ends a move that still runs on its axis, and leaves the other axis.
+        overlay.start_offset(OverlayAxis::U, 1.0, 100);
+        overlay.advance(10.0);
+        overlay.start_offset(OverlayAxis::V, 2.5, 0);
+        assert_eq!(overlay.offset_ramps[axis_index(OverlayAxis::V)], None);
+        overlay.advance(90.0);
         assert_eq!(overlay.offset(), [1.0, 0.5]);
     }
 

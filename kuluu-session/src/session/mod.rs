@@ -4350,6 +4350,7 @@ fn mh_door_entity(model: u16) -> Entity {
         status: 0,
         mount_id: None,
         monstrosity: None,
+        costume: None,
         job_master_display: None,
         ballista_info: None,
     }

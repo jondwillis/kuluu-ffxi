@@ -36,19 +36,22 @@
   {
    "family": "status",
    "scenario": "Status > Job Levels page",
-   "status": "matched",
-   "bead": null,
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-zqlo.31.5",
+   "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/combat_collision.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 68e021d6d: 'Puppetmaster' touches its level with no gap; the reference keeps a gap."
   },
   {
    "family": "status",
    "scenario": "Status > Combat Skills page labels",
-   "status": "matched",
-   "bead": "kuluu-next-0a68",
-   "evidence": "build/implement-2660-w52/check/combat.png; kuluu-next-0a68.1 recorded reference artifacts/survey-uncharted81/ref-combat.png (SHA256 835e4f942d06fa4a9344a291a4b0814968cb63d126c4e2a2fa0c5f1e780dec60)",
-   "reason": "Same Monk 1 Readability fixture: Kuluu shows Guarding 0, matching the recorded reference label and value; adjacent labels and values agree.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-zqlo.31.5",
+   "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/combat_collision.png",
+   "reason": "Kuluu 68e021d6d: 'Hand-to-Hand', 'Marksmanship' and 'Great Katana' touch their values with no gap; the reference keeps a gap.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "status",
@@ -61,10 +64,12 @@
   {
    "family": "status",
    "scenario": "Status > Currencies page and row help",
-   "status": "matched",
-   "bead": null,
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-zqlo.31.5",
+   "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/pair_status_pages.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 68e021d6d: row order, chrome, title bar and pink cursor row agree. Row text is smaller and italic: capital 9 against 12 px (0.75), string width 0.83."
   },
   {
    "family": "status",
@@ -950,12 +955,12 @@
   {
    "family": "status",
    "scenario": "Status > Trust Ascension window with the unlock: category list and Celestite pane",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.5.4",
-   "evidence": "docs/mog-house-2f-zone-in-and-trust-ascension-check-implement-084c-w127-20261224.json; artifacts/implement-084c-w127/femain-title-pair.png; artifacts/implement-084c-w54/r03_femain.png",
+   "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/femain_kuluu.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 6cb48d56d, local slot (synthetic provider): seven rows, Status panel, editor panes and slot names agree. One difference: on the category list Kuluu draws the help-bar title 'Trust Ascension', which shows through the Status panel over the name and job; the reference shows none."
+   "reason": "Kuluu 68e021d6d, local slot, slots fixture: the category list draws no help-bar title through the Status panel; the panes agreed at 6cb48d56d."
   },
   {
    "family": "status",
@@ -1033,12 +1038,12 @@
   {
    "family": "status",
    "scenario": "Status > Trust Ascension with the unlock (level 99, key items 3361 and 3375, Mog House): window opens with Alter Ego Points and type list (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.5.4",
-   "evidence": "docs/mog-house-2f-zone-in-and-trust-ascension-check-implement-084c-w127-20261224.json; artifacts/implement-084c-w127/a2.png; artifacts/implement-084c-w127/femain-title-pair.png; artifacts/implement-084c-w54/r03_femain.png",
+   "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/femain_kuluu.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 6cb48d56d, local slot (synthetic provider): the menu opens, the six type rows are enabled with 3375 and open editors. One difference: the help-bar title 'Trust Ascension' shows through the Status panel; the reference shows none."
+   "reason": "Kuluu 68e021d6d, local slot, key items 3361 and 3375, checked outside the Mog House: seven rows, help text and Status panel as the reference; no help-bar title through the panel."
   },
   {
    "family": "status",
@@ -1208,11 +1213,11 @@
   {
    "family": "status",
    "scenario": "Status window: help bar hidden behind the upper panel",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 6d2484df8: the help-bar name text and bottom rule show through the upper panel; the reference shows neither.",
+   "reason": "Kuluu 68e021d6d: no help text or rule shows through the Status panel; help text starts at x 136 on both.",
    "bead": "kuluu-next-zqlo.31.16",
-   "evidence": "docs/ui-size-check-batch4-implement-084c-w117-20261224.json; artifacts/implement-084c-w117/crop_status_bleed.png",
+   "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/status_kuluu.png",
    "identity": "november"
   }
  ]

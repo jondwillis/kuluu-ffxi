@@ -567,6 +567,8 @@ impl SessionState {
                     // Model-block-gated at the source (char_update.cpp), so merge
                     // like mount_id — never off pos_present.
                     let preserved_monstrosity = entity.monstrosity.or(existing.monstrosity);
+                    // Every non-despawn 0x0D carries it, so a zero clears it.
+                    let preserved_costume = entity.costume.or(existing.costume);
                     // UPDATE_HP-gated at the source (entity_update.cpp CEntityUpdatePacket::updateWith), so
                     // merge like char_flags — never off pos_present.
                     let preserved_name_vis = entity.name_vis.or(existing.name_vis);
@@ -618,6 +620,7 @@ impl SessionState {
                         char_flags: preserved_char_flags,
                         mount_id: preserved_mount_id,
                         monstrosity: preserved_monstrosity,
+                        costume: preserved_costume,
                         pos: preserved_pos,
                         heading: preserved_heading,
                         speed: preserved_speed,
@@ -1456,6 +1459,19 @@ impl SessionState {
             }
             _ => unreachable!("apply_base_event routes no other event here"),
         }
+    }
+
+    pub(super) fn set_self_costume(&mut self, model: u16) -> bool {
+        if self.self_costume == model {
+            return false;
+        }
+        self.self_costume = model;
+        if let Some(char_id) = self.char_id {
+            if self.entity_index.contains_key(&char_id) {
+                self.pending_entity_upserts.insert(char_id);
+            }
+        }
+        true
     }
 }
 

@@ -6606,6 +6606,7 @@ mod head_look_tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            costume: None,
             name_vis: None,
         };
         let self_actor = app
@@ -8278,7 +8279,7 @@ pub fn tick_live_ffxi_actors(
                     pc_speed_base: (e.kind == kuluu_snapshot::EntityKind::Pc)
                         .then_some(e.speed_base),
                     look_at_target_record_allowed: look_at_gates::look_at_target_record_allows(
-                        e.look.as_ref(),
+                        e.drawn_look().as_ref(),
                     ),
                 },
             );
@@ -8316,7 +8317,7 @@ pub fn tick_live_ffxi_actors(
                         // record for a mount at all (the rider is the entity), so it inherits the
                         // rider's verdict rather than inventing one.
                         look_at_target_record_allowed: look_at_gates::look_at_target_record_allows(
-                            e.look.as_ref(),
+                            e.drawn_look().as_ref(),
                         ),
                     },
                 );
@@ -11260,6 +11261,7 @@ mod pose_resolution_tests {
                 status: 1,
                 char_flags: Default::default(),
                 monstrosity: false,
+                costume: None,
                 name_vis: None,
             });
             let tick = |app: &mut App| {
@@ -15523,6 +15525,7 @@ mod pose_resolution_tests {
             status: 1,
             char_flags: Default::default(),
             monstrosity: false,
+            costume: None,
             name_vis: None,
         });
         app.world_mut()
@@ -15621,6 +15624,7 @@ mod pose_resolution_tests {
             status: 1,
             char_flags: Default::default(),
             monstrosity: false,
+            costume: None,
             name_vis: None,
         });
         snapshot.party.push(kuluu_snapshot::PartyMember {
@@ -18726,6 +18730,7 @@ mod pose_resolution_tests {
                     status: 0,
                     char_flags: Default::default(),
                     monstrosity: false,
+                    costume: None,
                     name_vis: None,
                 });
             }
@@ -18891,6 +18896,7 @@ mod pose_resolution_tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            costume: None,
             name_vis: None,
         };
         app.world_mut()
@@ -19904,6 +19910,7 @@ mod entity_death_tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            costume: None,
             name_vis: None,
         }
     }

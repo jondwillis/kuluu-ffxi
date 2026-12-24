@@ -435,6 +435,7 @@ fn hume_self(id: u32) -> kuluu_snapshot::Entity {
         status: 0,
         char_flags: Default::default(),
         monstrosity: false,
+        costume: None,
     }
 }
 

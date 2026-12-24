@@ -47,6 +47,11 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::equipment_menu::EquipmentMenuPlugin)
             .add(super::monstrosity_menu::MonstrosityCustomizationPlugin)
             .add(super::monstrosity_edit::MonstrosityEditPlugin)
+            .add(
+                kuluu_render::hud::monster_filter::MonsterFilterPresentationPlugin::new(OnEnter(
+                    crate::view_native::AppPhase::InGame,
+                )),
+            )
             .add(super::automaton_menu::AutomatonEquipmentMenuPlugin)
             .add(super::inventory_menu::InventoryMenuPlugin)
             .add(super::maze_monger::MazeMongerPlugin)
@@ -183,6 +188,7 @@ pub struct ProviderMenuBridge<'w> {
     help_desk: Option<Res<'w, super::help_desk_pages::HelpDeskData>>,
     primer_page: Option<ResMut<'w, kuluu_render::hud::help_desk_page::PrimerPageView>>,
     config: Option<ResMut<'w, super::help_desk_pages::HelpDeskConfig>>,
+    instinct_filter: Option<ResMut<'w, super::monstrosity_filter::InstinctFilter>>,
 }
 
 #[derive(Clone, Copy)]
@@ -202,6 +208,20 @@ enum NavigationInput {
 struct NavigationResult {
     action: Option<ProviderMenuAction>,
     close: bool,
+}
+
+fn filter_key(key: &Key, bindings: &Bindings) -> Option<super::monstrosity_filter::FilterKey> {
+    use super::monstrosity_filter::FilterKey;
+    [
+        (Action::NavUp, FilterKey::Up),
+        (Action::NavDown, FilterKey::Down),
+        (Action::NavLeft, FilterKey::Left),
+        (Action::NavRight, FilterKey::Right),
+        (Action::NavConfirm, FilterKey::Confirm),
+        (Action::NavCancel, FilterKey::Cancel),
+    ]
+    .into_iter()
+    .find_map(|(action, input)| bindings.matches_logical(action, key).then_some(input))
 }
 
 fn active_selection(providers: &MenuProviders, stack: &MenuStack) -> Option<MenuRowSelection> {
@@ -377,12 +397,18 @@ fn navigate(
                 let cursor = level.cursor.min(count - 1);
                 let back = matches!(input, NavigationInput::Up | NavigationInput::Left);
                 let next = match (back, projection.vertical) {
-                    (true, MenuVerticalPolicy::Clamp | MenuVerticalPolicy::Paged(_)) => {
-                        cursor.saturating_sub(1)
-                    }
-                    (false, MenuVerticalPolicy::Clamp | MenuVerticalPolicy::Paged(_)) => {
-                        (cursor + 1).min(count - 1)
-                    }
+                    (
+                        true,
+                        MenuVerticalPolicy::Clamp
+                        | MenuVerticalPolicy::Paged(_)
+                        | MenuVerticalPolicy::Scrolled(_),
+                    ) => cursor.saturating_sub(1),
+                    (
+                        false,
+                        MenuVerticalPolicy::Clamp
+                        | MenuVerticalPolicy::Paged(_)
+                        | MenuVerticalPolicy::Scrolled(_),
+                    ) => (cursor + 1).min(count - 1),
                     (true, _) => (cursor + count - 1) % count,
                     (false, _) => (cursor + 1) % count,
                 };
@@ -755,6 +781,14 @@ impl ProviderMenuBridge<'_> {
             }
             return Some(None);
         }
+        if let Some(filter) = self.instinct_filter.as_deref_mut() {
+            if super::monstrosity_filter::takes_keys(filter, stack) {
+                if let Some(input) = filter_key(key, bindings) {
+                    filter.key(input);
+                }
+                return Some(None);
+            }
+        }
         // The Celestite editor holds two windows on one page, so it reads its
         // own keys.
         if let Some(input) = super::trust_ascension::editor_key(key, bindings, stack) {
@@ -875,6 +909,9 @@ impl ProviderMenuBridge<'_> {
         if self.closing() {
             return true;
         }
+        if self.filter_open(stack) {
+            return true;
+        }
         if self
             .config
             .as_deref()
@@ -914,8 +951,15 @@ impl ProviderMenuBridge<'_> {
         provided || selection.is_some()
     }
 
+    /// An instinct filter window covers the pointer's rows.
+    fn filter_open(&self, stack: &MenuStack) -> bool {
+        self.instinct_filter
+            .as_deref()
+            .is_some_and(|filter| super::monstrosity_filter::takes_keys(filter, stack))
+    }
+
     pub(super) fn hover(&mut self, stack: &mut MenuStack, event: &MenuProviderHovered) {
-        if self.closing() {
+        if self.closing() || self.filter_open(stack) {
             return;
         }
         if let Some(providers) = self

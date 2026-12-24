@@ -26,6 +26,15 @@ pub struct MenuHelpBar;
 #[derive(Component)]
 pub struct MenuHelpTitle;
 
+/// The box at the bar's left that holds the highlighted entry's name.
+#[derive(Component)]
+struct MenuHelpNameBox;
+
+/// A window that stands in the help bar's row, over its name box. While it is
+/// displayed, the bar starts at its right edge and drops the box.
+#[derive(Component)]
+pub struct CoversHelpName;
+
 /// Numerator of the title segment's optional count.
 #[derive(Component)]
 pub struct MenuHelpCounter;
@@ -38,6 +47,13 @@ struct MenuHelpCounterGroup;
 
 #[derive(Component)]
 pub struct MenuHelpCaption;
+
+/// The caption on the top rule over the title box, shown while that box holds
+/// the Friend List handle.
+#[derive(Component)]
+struct MenuHelpHandleCaption;
+
+const HANDLE_TEXT_SIZE: style::Length = style::Length::points(10.0);
 
 /// Resolve toolbar content after the active menu's rows are fresh.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -65,6 +81,10 @@ impl Plugin for MenuHelpBarPlugin {
                 update_menu_help_bar
                     .in_set(MenuHelpContentSet)
                     .after(menu::refresh_dynamic_menu_rows),
+            )
+            .add_systems(
+                PostUpdate,
+                exclude_covered_name_box.before(bevy::ui::UiSystems::Prepare),
             );
         marquee::install(app);
     }
@@ -114,6 +134,7 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
         ))
         .with_children(|p| {
             p.spawn((
+                MenuHelpNameBox,
                 Node {
                     min_width: pt(TITLE_BOX_W),
                     max_width: Val::Percent(50.0),
@@ -202,7 +223,63 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                 ));
             });
             spawn_help_caption(p);
+            spawn_handle_caption(p);
         });
+}
+
+/// Ends the bar's name box and rules where a [`CoversHelpName`] window begins,
+/// so that nothing of the bar shows through the window's translucent fill.
+fn exclude_covered_name_box(
+    covers: Query<
+        &Node,
+        (
+            With<CoversHelpName>,
+            Without<MenuHelpBar>,
+            Without<MenuHelpNameBox>,
+        ),
+    >,
+    mut bars: Query<&mut Node, (With<MenuHelpBar>, Without<MenuHelpNameBox>)>,
+    mut boxes: Query<&mut Node, (With<MenuHelpNameBox>, Without<MenuHelpBar>)>,
+) {
+    let covered = covers.iter().any(|node| node.display != Display::None);
+    let margin = if covered {
+        UiRect::left(pt(TITLE_BOX_W))
+    } else {
+        UiRect::ZERO
+    };
+    let display = if covered {
+        Display::None
+    } else {
+        Display::Flex
+    };
+    for mut node in &mut bars {
+        if node.margin != margin {
+            node.margin = margin;
+        }
+    }
+    for mut node in &mut boxes {
+        if node.display != display {
+            node.display = display;
+        }
+    }
+}
+
+fn spawn_handle_caption(bar: &mut ChildSpawnerCommands) {
+    bar.spawn((
+        MenuHelpHandleCaption,
+        Node {
+            position_type: PositionType::Absolute,
+            top: (-style::space::TITLE_RULE_OFFSET).val(),
+            left: pt(0.0),
+            width: pt(TITLE_BOX_W),
+            justify_content: JustifyContent::Center,
+            display: Display::None,
+            ..default()
+        },
+    ))
+    .with_children(|caption| {
+        style::spawn_title(caption, (), crate::hud::friend_list::HANDLE_TITLE)
+    });
 }
 
 /// The hidden root node of a help-row surface. The surface takes the row that the network
@@ -1335,7 +1412,21 @@ pub fn update_menu_help_bar(
         _ => (None, false),
     };
 
-    let Some(content) = content else {
+    let handle = match presented {
+        InputMode::Menu(stack)
+            if stack
+                .active_level()
+                .is_some_and(|l| crate::hud::friend_list::shows_handle_box(l.kind)) =>
+        {
+            Some(sources.friend_list.as_deref().map_or_else(
+                || crate::hud::friend_list::handle_box_text(&Default::default()),
+                crate::hud::friend_list::handle_box_text,
+            ))
+        }
+        _ => None,
+    };
+
+    let Some(mut content) = content else {
         if node.display != Display::None {
             node.display = Display::None;
         }
@@ -1347,8 +1438,25 @@ pub fn update_menu_help_bar(
 
     let no_page_action = !dynamic.root.page_hint()
         || matches!(presented, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Map | MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipmentChoice | MenuKind::Automaton | MenuKind::MazeTabula | MenuKind::BlueSpells | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
-    for (mut node, page, counter) in &mut views.controls {
-        let shown = if page {
+    let title_size = if handle.is_some() {
+        HANDLE_TEXT_SIZE
+    } else {
+        style::text_size::HELP
+    };
+    for mut font in &mut views.title_font {
+        let want = bevy::text::FontSize::from(title_size);
+        if font.font_size != want {
+            font.font_size = want;
+        }
+    }
+    let shows_handle = handle.is_some();
+    if let Some(text) = handle {
+        content.title = text;
+    }
+    for (mut node, page, counter, handle_caption) in &mut views.controls {
+        let shown = if handle_caption {
+            shows_handle
+        } else if page {
             is_menu && !no_page_action
         } else {
             counter && content.counter.is_some()
@@ -1391,12 +1499,18 @@ pub struct HelpBarViews<'w, 's> {
             &'static mut Node,
             Has<MenuHelpPaneSwitch>,
             Has<MenuHelpCounterGroup>,
+            Has<MenuHelpHandleCaption>,
         ),
         (
             Without<MenuHelpBar>,
-            Or<(With<MenuHelpPaneSwitch>, With<MenuHelpCounterGroup>)>,
+            Or<(
+                With<MenuHelpPaneSwitch>,
+                With<MenuHelpCounterGroup>,
+                With<MenuHelpHandleCaption>,
+            )>,
         ),
     >,
+    title_font: Query<'w, 's, &'static mut TextFont, With<MenuHelpTitle>>,
     texts: Query<
         'w,
         's,
@@ -1451,6 +1565,7 @@ pub struct HelpSources<'w> {
     search_comment: Option<Res<'w, crate::hud::search_comment::SearchCommentText>>,
     search_criteria: Option<Res<'w, crate::hud::search_criteria::SearchCriteriaText>>,
     status_icons: Option<Res<'w, crate::hud::status_ribbon::StatusIconCache>>,
+    friend_list: Option<Res<'w, crate::hud::friend_list::FriendListState>>,
 }
 
 impl HelpSources<'_> {

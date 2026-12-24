@@ -127,6 +127,8 @@ fn chat_input_bar() -> (
             border: UiRect::all(pt(1.0)),
             align_items: AlignItems::Center,
             overflow: Overflow::clip(),
+            // A scrolled draft cuts at the padding's inner edge, on a cell boundary.
+            overflow_clip_margin: OverflowClipMargin::content_box(),
             display: Display::None,
             ..default()
         },
@@ -210,12 +212,12 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
 
 /// Glyph advance of the composer's monospaced body face, in logical pixels.
 fn chat_input_advance() -> f32 {
-    style::text_size::BODY.pt() * style::MONO_ADVANCE_EM
+    kuluu_render_ui::ui_font::text_width_px("0", style::text_size::BODY.pt())
 }
 
 /// Left shift that keeps the caret visible in a clipped composer row. The
 /// caret is one glyph after the prefix and the draft before it; a wider draft
-/// scrolls the row left by exactly the overflow.
+/// scrolls the row left by whole cells, so no glyph is cut in two.
 fn caret_follow_offset(
     prefix_chars: usize,
     before_chars: usize,
@@ -223,7 +225,9 @@ fn caret_follow_offset(
     advance: f32,
 ) -> f32 {
     let caret_right = (prefix_chars + before_chars + 1) as f32 * advance;
-    (caret_right - visible_width).max(0.0)
+    let overflow = (caret_right - visible_width).max(0.0);
+    // The slack absorbs float error when the overflow is a whole number of cells.
+    (overflow / advance - 1e-3).ceil().max(0.0) * advance
 }
 
 /// Spawns the input line as the first (bottom) child of the chat stack.
@@ -732,6 +736,9 @@ mod tests {
         // A caret in the middle scrolls only when its cell passes the edge.
         let middle = caret_follow_offset(2, 118, 116.0 * advance, advance);
         assert!((middle - 5.0 * advance).abs() < 1e-3, "{middle}");
+        // A part of a cell past the edge scrolls the whole cell.
+        let part = caret_follow_offset(2, 120, 116.5 * advance, advance);
+        assert!((part - 7.0 * advance).abs() < 1e-3, "{part}");
     }
 
     #[test]
