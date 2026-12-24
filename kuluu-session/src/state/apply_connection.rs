@@ -315,6 +315,7 @@ impl SessionState {
             | AgentEvent::BlueMagicContextEnded { .. }
             | AgentEvent::ZoneLineEntered { .. }
             | AgentEvent::ZoneLineRefused
+            | AgentEvent::MogHouseExitRequested
             | AgentEvent::GmTellPrompt { .. } => false,
             AgentEvent::VoyageSynced { voyage } => {
                 self.voyage = Some(*voyage);

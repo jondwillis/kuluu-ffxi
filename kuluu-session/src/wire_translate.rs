@@ -708,6 +708,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             Some(wire::ViewerEvent::ZoneLineEntered { line_id })
         }
         AgentEvent::ZoneLineRefused => Some(wire::ViewerEvent::ZoneLineRefused),
+        AgentEvent::MogHouseExitRequested => Some(wire::ViewerEvent::MogHouseExitRequested),
         AgentEvent::GmTellPrompt { prompt } => Some(wire::ViewerEvent::GmTellPrompt(prompt)),
         AgentEvent::Knockbacks { actor_id, hits } => Some(wire::ViewerEvent::Knockbacks {
             actor_id,
@@ -1527,6 +1528,14 @@ mod tests {
             event,
             Some(wire::ViewerEvent::SelfRepositioned { pos, heading })
                 if pos.x == 10.19 && pos.y == -117.2 && heading == target_heading
+        ));
+    }
+
+    #[test]
+    fn a_mog_house_exit_request_reaches_the_viewer() {
+        assert!(matches!(
+            event_to_viewer_event(AgentEvent::MogHouseExitRequested),
+            Some(wire::ViewerEvent::MogHouseExitRequested)
         ));
     }
 
