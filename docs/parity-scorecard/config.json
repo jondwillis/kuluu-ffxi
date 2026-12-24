@@ -348,21 +348,19 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Screen Edge Panning pitch at top and bottom edges",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.21.2",
-   "evidence": "docs/edge-pan-paired-observations-survey-5ef9-w57-20261203.json (survey-5ef9-w57, reference pin 4cb22de game 30261102_0 with FFXI_MOTIONLOG, Kuluu target/debug/kuluu saved profile, shared xi-trial, Full keyboard, Edge ON, Normal axes; artifacts/edge-pan-w57/).",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu re-trial 2026-12-18 (implement-08ef-w3, JonathaMini8044.lan, main 39698d9d1, target/debug/kuluu sha256 0bd8fb72.., Shadenative, Full keyboard, Edge ON, run-client --focus --timing, key-drive cursor at the window edge). Still differs. Top edge pitch goes 0 to about -0.63..-0.72 and wobbles; bottom edge reaches +1.18; after the pointer leaves pitch relaxes (-0.63 to -0.17, +1.18 to +1.05) instead of holding. Reference: +1.08 at top, -0.84 at bottom, held after release. Follow-up kuluu-next-vxne.21.2.",
+   "evidence": "artifacts/implement-084c-w4/ (ref-edge.json, kuluu-before.json, kuluu-after.json, edge.py, an.py); West Ronfaure !pos -426 -50 375 100, real OS pointer, Full keyboard, Edge ON, Type 1, Camera View Normal, third-person Normal, both --timing 30 FPS, reference pin 4cb22de game 30261102_0, Kuluu 95c59761b (pitch law also at 8eadd76ab).",
+   "reason": "Paired 2026-12-23 (implement-084c-w4), eye height (up positive) and pitch (positive = eye above): top edge lowers the eye to the ground, reference 52.85 to 50.29 and pitch to -0.656, Kuluu 52.78 to 50.29 and -0.650; bottom edge raises it, reference 57.91 and 1.183, Kuluu 57.93 and 1.186; both ease the same way on release (-0.378/-0.377 and 1.048/1.048); eye rate 6.4 yalm/s. The earlier +1.08/-0.84 figures came from other terrain.",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Screen Edge Panning continues after the window loses focus",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.21.2",
-   "evidence": "docs/edge-pan-paired-observations-survey-5ef9-w57-20261203.json (survey-5ef9-w57, reference pin 4cb22de game 30261102_0 with FFXI_MOTIONLOG, Kuluu target/debug/kuluu saved profile, shared xi-trial, Full keyboard, Edge ON, Normal axes; artifacts/edge-pan-w57/).",
-   "reason_class": "needs-fix",
-   "reason": "Still differs (source check 2026-12-18, implement-08ef-w3, main 39698d9d1; no live defocus possible on this host): mouse_camera_system admits the edge branch only when window.focused, so panning stops at focus loss, as recorded. Reference keeps panning at full rate. Follow-up kuluu-next-vxne.21.2.",
+   "evidence": "artifacts/implement-084c-w4/ (ref-edge.json, kuluu-before.json, kuluu-after.json, edge.py, an.py); West Ronfaure !pos -426 -50 375 100, real OS pointer, Full keyboard, Edge ON, Type 1, Camera View Normal, third-person Normal, both --timing 30 FPS, reference pin 4cb22de game 30261102_0, Kuluu 95c59761b (pitch law also at 8eadd76ab).",
+   "reason": "Paired 2026-12-23 (implement-084c-w4): another app activated mid-hold with the pointer at the top and left edges. Both clients keep panning while unfocused (top edge reaches the same eye height 50.29; left edge yaw reference 1.64 rad/s, Kuluu 1.68 rad/s).",
    "identity": "november"
   },
   {
