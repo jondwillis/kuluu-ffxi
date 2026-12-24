@@ -135,6 +135,10 @@ pub mod space {
     /// them; panels never position themselves relative to each other.
     pub const PANEL_WIDTH: Length = Length::points(112.0);
     pub const PANEL_COLUMN_RIGHT: Length = MARGIN;
+    /// The narrow list window at the lower left, such as the Emote List.
+    /// Reference window 181 wide at 1280x720
+    /// (artifacts/communications-568a/emote-list.png).
+    pub const NARROW_LIST_WIDTH: Length = Length::points(182.0);
     /// The list window under the help bar: Friend List, Blacklist and the
     /// Linkshell Concierge, the Online Stat. chooser's width, and the Config
     /// Log and Font Colors lists. Reference pane 366 by 250 at 1280x720
