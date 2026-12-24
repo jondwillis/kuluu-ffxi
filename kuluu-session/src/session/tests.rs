@@ -12066,6 +12066,50 @@ fn zone_in_announces_the_mog_house_floor_or_the_town() {
     );
 }
 
+/// The Commands menu and s2c 0x02E share `SelfMogState::open_mog_menu`, so a
+/// menu that earlier opened dim follows the current unlock and key item.
+#[test]
+fn the_mog_menu_rows_follow_the_session_state_that_opens_it() {
+    use crate::local_menu::{Advance, LocalMenuSession, REMODEL_ROW};
+    fn dim(frame: &crate::state::DialogState, label: &str) -> bool {
+        let row = frame.choices.iter().position(|c| c == label).unwrap();
+        frame.choice_colors.get(row).is_some_and(|runs| {
+            runs.iter()
+                .any(|run| run.code == kuluu_snapshot::CHOICE_RUN_UNAVAILABLE)
+        })
+    }
+    let patio = ffxi_proto::map::myroom_remodel::PATIO_KEY_ITEM;
+    let mut mog = SelfMogState {
+        myroom: Some(crate::state::MyRoomInfo {
+            model: 257,
+            sub_map: 0,
+            exit_bit: 0,
+        }),
+        nation: Some(0),
+        ..SelfMogState::default()
+    };
+    let mut menu = LocalMenuSession::new();
+    assert!(dim(&mog.open_mog_menu(&mut menu, 230), REMODEL_ROW));
+
+    mog.mh_2f_unlocked = Some(true);
+    for plan in [false, true] {
+        if plan {
+            let per_table = decode::ScenarioItem::WORDS * u32::BITS as usize;
+            let bit = usize::from(patio) % per_table;
+            mog.key_item_tables[usize::from(patio) / per_table].get_flags
+                [bit / u32::BITS as usize] |= 1 << (bit % u32::BITS as usize);
+        }
+        let root = mog.open_mog_menu(&mut menu, 230);
+        assert!(!dim(&root, REMODEL_ROW));
+        let row = root.choices.iter().position(|c| c == REMODEL_ROW);
+        let Advance::Frame(styles) = menu.advance(row.map(|r| r as u32)) else {
+            panic!("Remodel opens the style list");
+        };
+        assert_eq!(styles.choices.len(), 5);
+        assert_eq!(dim(&styles, "Mog Patio"), !plan);
+    }
+}
+
 /// The self 0x00A LOGIN can land after GAMEOK (observed on xi-trial for
 /// Feretory). InZone then holds the entry lines until the LOGIN carries the
 /// zone id, instead of naming zone 0.

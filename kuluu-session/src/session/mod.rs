@@ -264,6 +264,29 @@ impl SelfMogState {
         })
     }
 
+    /// Opens the Mog Menu with its rows set from this state. Both openers,
+    /// s2c 0x02E and `AgentCommand::OpenMogMenu`, call this.
+    fn open_mog_menu(
+        &self,
+        local_menu: &mut crate::local_menu::LocalMenuSession,
+        zone_id: u16,
+    ) -> crate::state::DialogState {
+        local_menu.set_nomad(self.myroom.is_none());
+        local_menu.set_house(
+            kuluu_snapshot::mog_house_is_home(Some(zone_id), self.nation),
+            self.house_open,
+        );
+        let on_second_floor = self
+            .myroom
+            .is_some_and(|room| room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F);
+        local_menu.set_remodel(
+            on_second_floor || self.mh_2f_unlocked == Some(true),
+            self.owns_key_item(ffxi_proto::map::myroom_remodel::PATIO_KEY_ITEM),
+        );
+        local_menu.set_layout_floor(self.layout_floor());
+        local_menu.open_mog_menu(self.job_info)
+    }
+
     /// The floor of the room the Layout menus edit: 1 on the second floor.
     fn layout_floor(&self) -> u8 {
         self.myroom.map_or(0, |room| {

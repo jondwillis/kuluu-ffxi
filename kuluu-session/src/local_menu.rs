@@ -828,15 +828,17 @@ impl LocalMenuSession {
         }
     }
 
-    /// Records whether the Mog House is in a city of the player's home
-    /// nation, and whether it is open to visitors. The next Mog Menu enables
-    /// Layout and Open Mog only in a home nation house, and shows Close Mog
-    /// with a dim Layout row while the house is open.
+    /// Records whether the second floor is unlocked, which enables Remodel,
+    /// and whether the Mog Patio design plan is owned.
     pub fn set_remodel(&mut self, second_floor: bool, patio_plan: bool) {
         self.second_floor = second_floor;
         self.patio_plan = patio_plan;
     }
 
+    /// Records whether the Mog House is in a city of the player's home
+    /// nation, and whether it is open to visitors. The next Mog Menu enables
+    /// Layout and Open Mog only in a home nation house, and shows Close Mog
+    /// with a dim Layout row while the house is open.
     pub fn set_house(&mut self, home_house: bool, house_open: bool) {
         self.home_house = home_house;
         self.house_open = house_open;

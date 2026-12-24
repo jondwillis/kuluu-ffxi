@@ -884,17 +884,10 @@ impl Keepalive<'_> {
                             },
                         });
                     }
-                    self.local_menu.set_nomad(self.ctx.mog.myroom.is_none());
-                    self.local_menu.set_house(
-                        kuluu_snapshot::mog_house_is_home(
-                            Some(self.ctx.current_zone_id),
-                            self.ctx.mog.nation,
-                        ),
-                        self.ctx.mog.house_open,
-                    );
-                    self.local_menu
-                        .set_layout_floor(self.ctx.mog.layout_floor());
-                    let dialog = self.local_menu.open_mog_menu(self.ctx.mog.job_info);
+                    let dialog = self
+                        .ctx
+                        .mog
+                        .open_mog_menu(&mut self.local_menu, self.ctx.current_zone_id);
                     let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
                 }
             }
