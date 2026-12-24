@@ -631,12 +631,11 @@
   {
    "family": "transport",
    "scenario": "Manaclipper arrival at Sunset Docks: load screen, arrival cutscene and pier order",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.13",
-   "evidence": "artifacts/implement-c399-w33/t_sheet.jpg, t_void.png; reference artifacts/survey-8409-f/cases/mc/06-ride-arrive",
+   "evidence": "artifacts/implement-c399-w42/after2-key-frames.jpg, after2-sheet.jpg, after2-client.log, after2-timestamps.json against artifacts/survey-8409-f/cases/mc/06-ride-arrive/arrival.png (top row); docs/transport-paired-observations-20261128.json cases.manaclipper-dhalmel-tour",
    "identity": "november",
-   "reason": "Kuluu e314751e4 (2026-12-24, local transport server, --timing on a loaded host): about 1 s black with the Downloading data bar, then about 9 s of world frames from the unplaced origin (open water) under the status bar, then the ship shot and the pier. The reference stays black until the ship shot.",
-   "reason_class": "needs-fix"
+   "reason": "Matched 2026-12-24 (implement-c399-w42, Kuluu a9a9fd7cb, local --why transport server, --timing, against the stored reference half of 2026-11-28): black with Downloading data, black with the bar and log, the ship shot with no player body or nameplate, a fade, then the pier. Every burst frame between the fade to black and the ship shot is black. The black lasts longer than the reference's (about 16 s against 10 s from the ride exit, on a loaded host)."
   },
   {
    "family": "transport",

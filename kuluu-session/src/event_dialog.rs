@@ -2899,13 +2899,12 @@ impl CutsceneScope {
         let _ = event_tx.send(AgentEvent::CutsceneStarted { event_id });
     }
 
-    /// Open the session for a zone-in event. When `hide_hud` is set, the HUD
-    /// hide cue goes out with the session start so no zone frame shows the HUD.
-    /// Idempotent while the session is open.
+    /// Open the session for a zone-in event, or announce the open one again. The 0x00A that
+    /// carries the event first announces the zone change, which ends the viewer's event mode,
+    /// and the server can deliver that 0x00A twice. When `hide_hud` is set, the HUD hide cue
+    /// goes out with the announcement so no zone frame shows the HUD.
     pub fn start_zone_in(&mut self, event_id: u32, hide_hud: bool, event_tx: &EventSender) {
-        if self.open {
-            return;
-        }
+        self.open = false;
         self.start(event_id, event_tx);
         if hide_hud {
             self.push(

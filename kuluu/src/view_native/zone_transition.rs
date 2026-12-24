@@ -659,16 +659,20 @@ fn drive_zone_overlay_fade(
         stream_done: arrival.phase == ZoneArrivalPhase::Ready,
     };
     *fade = step(*fade, dt, ready, event);
+    if std::mem::discriminant(&prev) != std::mem::discriminant(&*fade) {
+        tracing::debug!(
+            fade = ?*fade,
+            ?event,
+            ready,
+            cutscene = cutscene.active,
+            pos_real,
+            "zone-in: overlay state"
+        );
+    }
     let entered_hold = !matches!(prev, ZoneOverlayFade::StreamHold { .. })
         && matches!(*fade, ZoneOverlayFade::StreamHold { .. });
     if entered_hold {
         behind_hud.0 = true;
-        tracing::debug!("zone-in: black held under the streaming bar for the cutscene");
-    }
-    if matches!(prev, ZoneOverlayFade::Holding { .. })
-        && matches!(*fade, ZoneOverlayFade::FadingIn { .. })
-    {
-        tracing::debug!("zone-in: loading overlay fading in");
     }
 
     if (!matches!(prev, ZoneOverlayFade::Idle) && *fade == ZoneOverlayFade::Idle) || entered_hold {
