@@ -43,6 +43,8 @@ pub struct ZoneArrivalState {
     /// The running zone-in event showed the own character, so nothing withholds it again until
     /// the next event or arrival.
     shown_by_event: bool,
+    /// That show ended a withholding: the event started before the own character was drawn.
+    show_ended_a_withholding: bool,
 }
 
 impl ZoneArrivalState {
@@ -61,6 +63,7 @@ impl ZoneArrivalState {
             self.event_hold = false;
             self.event_released = None;
             self.shown_by_event = false;
+            self.show_ended_a_withholding = false;
         }
     }
 
@@ -82,6 +85,7 @@ impl ZoneArrivalState {
     /// [`SELF_ARRIVAL_DELAY`]. The Mog House 2F unlock shows the player before its first shot
     /// (zone 230 event 3535); the Selbina ferry arrival never does (zone 248 event 202).
     pub fn show_self_for_event(&mut self) {
+        self.show_ended_a_withholding |= self.withholds_self();
         self.event_hold = false;
         self.event_released = None;
         self.shown_by_event = true;
@@ -90,6 +94,13 @@ impl ZoneArrivalState {
     /// Forgets an earlier [`Self::show_self_for_event`]: a new event decides again.
     pub fn begin_event(&mut self) {
         self.shown_by_event = false;
+        self.show_ended_a_withholding = false;
+    }
+
+    /// Whether a running zone-in event may keep the black overlay: it started while the own
+    /// character was still withheld.
+    pub fn event_keeps_black(&self) -> bool {
+        self.withholds_self() || self.show_ended_a_withholding
     }
 
     /// Ends the event hold. The own character then waits [`SELF_ARRIVAL_DELAY`] and fades in.

@@ -1,8 +1,16 @@
 {
  "schema_version": 1,
- "beads": ["kuluu-next-f6s0.67.81", "kuluu-next-f6s0.67.82"],
+ "beads": [
+  "kuluu-next-f6s0.67.81",
+  "kuluu-next-f6s0.67.82"
+ ],
  "method": "Static reading of the baseline game's zone 148 and 243 event DATs and of Kuluu source. Nothing was compiled or launched.",
- "identity": {"game_version": "30261102_0", "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "date": "2026-12-24", "host": "laptop"},
+ "identity": {
+  "game_version": "30261102_0",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "date": "2026-12-24",
+  "host": "laptop"
+ },
  "scripts": {
   "event_50_zone_148": {
    "owner": "Only the door block 17383471 holds event 50. The zone/player block has none.",
@@ -21,5 +29,24 @@
   "self_visibility": "kuluu/src/view_native/zone_transition.rs hold_self_for_zone_in_event held the own character for any active event while the arrival was not Ready. Streaming lasts 6.5 to 45 s after the !pos zone change, so a !cs sent in that window withheld an already drawn character until the event ended, then faded it in. Fixed in kuluu-render-core/src/zone_arrival.rs hold_self_for_event: it holds only a character that is still withheld. Inferred from the symptom: the arrival phase at the observed !cs was not recorded.",
   "door": "Kuluu routes 0x4C and 0x4D to the door as a Mount cue (ffxi-event/src/vm.rs emit_status_event_cue). kuluu-render-world/src/zone_doors.rs trigger_event_doors runs the door routine and keeps the value in ZoneDoorNpc.event_animation. The key-drive entities query reports the wire animation byte (kuluu/src/view_native/key_drive/entities.rs), which an event never changes. An anim of 9 therefore does not show that the door is drawn closed. No cause for a closed door was found; no fix was written."
  },
- "open_question_door": "During !cs 50 Yes, does the Kuluu log print 'zone_doors: event door state' with animation 8 before the walk and 9 after it, and do frames show the leaf open while the player passes?"
+ "paired_check": {
+  "method": "Live paired run on the shared server, one leased pair, baseline profile, 15 FPS. Kuluu at main c9645482b (without the fix below and without the event walk collision fix of kuluu-next-f6s0.67.73, which is not on the hub). Reference pin 4cb22de1, game 30261102_0. Host laptop, load about 25, 2026-12-24.",
+  "actor": "implement-084c-w58",
+  "evidence": "artifacts/implement-084c-w58/ (k148early, k148mid, k148a, r148a, k148south, k148south2, r148south, k243, k243long, r243, paired-door-148.png)",
+  "self_visibility": {
+   "reference_streaming": "!cs 50 sent while the reference still showed 'Downloading data' (2.3 s after the zone id changed): own character and nameplate drawn at the menu and during the walk, and the world stayed on screen (r148a).",
+   "kuluu_streaming": "!cs 50 sent 3 s after zone publication: the character was drawn before the event, the session opened 2.1 s before the arrival-ready line, and the character and nameplate were not drawn at the menu or during the walk (k148mid; k148early the same, but the character was not yet drawn there). The screen also went black at the menu.",
+   "kuluu_after_ready": "!cs 50 after the arrival-ready line: drawn at the menu and during the walk (k148south; k243 with !cs 58).",
+   "not_a_case": "k148a sent !cs 5 s after publication; the arrival became Ready 25 ms after the session opened and the character stayed drawn. The log order alone does not decide the case.",
+   "verdict": "w57 cause confirmed. A second effect has the same trigger: zone_transition.rs step() returned the overlay to black for any running event while the arrival was not Ready."
+  },
+  "black_screen_fix": "kuluu/src/view_native/zone_transition.rs: EventArrival.holds now also needs ZoneArrivalState::withholds_self (uncompiled).",
+  "not_covered": "An event sent while Kuluu is Loading or in the first 1.35 s of Streaming still holds the character and the black screen. The reference was not observed that early.",
+  "door": {
+   "event_50": "Matched. Start north (stalls, walk bug) and south of the door: the log shows animation=8 about 2 s after Yes; from the south start the walk completes, animation=9 follows 3.3 s later and the event ends. The leaf swings open at the same times after Yes in both clients and is closed again after the event (paired-door-148.png; r148south/after-turn.png, k148south2/after-turn.png).",
+   "event_58": "Open state matched: the leaf is closed at zone-in and open while the guard stands in it in both clients; the log shows animation=8. Close not observed in Kuluu: the scripted walk stalls at x -25.4, north 63.2 for over 150 s (kuluu-next-f6s0.67.73), so tag 3 (0x4C close) is never requested. The reference door is closed behind the player after its walk (r243/w140.png).",
+   "walk_crossing": "Not checked: the player cannot cross either door in Kuluu until the f6s0.67.73 walk fix is in the build."
+  },
+  "golden": "None recorded. The door state is not a pair_drive state path and both rows were decided on frames and the Kuluu log."
+ }
 }
