@@ -8930,13 +8930,10 @@ pub fn tick_live_ffxi_actors(
                 .as_ref()
                 .and_then(|cutscene| {
                     cutscene.animation_speed(world_id).or_else(|| {
-                        (cutscene.is_touched(world_id)
-                            && !drives_from_self_input
-                            && !matches!(
-                                actor.movement_type,
-                                MovementType::Flying | MovementType::Sliding
-                            ))
-                        .then_some(crate::actor_motion::DEFAULT_EVENT_ANIMATION_SPEED_YPS)
+                        crate::actor_motion::default_event_animation_speed(
+                            cutscene.is_touched(world_id),
+                            drives_from_self_input,
+                        )
                     })
                 })
                 .map(|animation_speed| {
@@ -11453,6 +11450,93 @@ mod pose_resolution_tests {
                     crate::scene::NameplateLocator::from_skeleton(&actor.skeleton, actor.scale);
                 assert_eq!(current.offset, locator.offset, "{name} at {frame}");
             }
+        }
+    }
+
+    /// Zone 261 event 36: the event moves 17846780 and 17846785 at 4.0 yalms per second in the
+    /// Flying model 2702 and the Sliding model 277. The reference plays run0 at rate 1.0, whatever
+    /// the wire speed bytes say
+    /// (docs/event36-walk-gait-and-408s-camera-implement-084c-w218-20261224.json).
+    #[test]
+    fn an_event_moved_actor_of_any_movement_type_runs_at_its_ground_speed() {
+        bevy::tasks::ComputeTaskPool::get_or_init(Default::default);
+        for movement_type in [
+            MovementType::Walking,
+            MovementType::Flying,
+            MovementType::Sliding,
+        ] {
+            let mut app = App::new();
+            app.init_resource::<Time>()
+                .init_resource::<kuluu_render_core::snapshot::SceneState>()
+                .init_resource::<combat_stance::EntityMotion>()
+                .init_resource::<combat_stance::RestStance>()
+                .init_resource::<combat_stance::WalkMode>()
+                .init_resource::<combat_stance::SelfMoveIntent>()
+                .init_resource::<crate::cutscene_actor_state::CutsceneActorState>()
+                .init_resource::<FfxiSkinRegistry>()
+                .init_resource::<crate::scene::Target>()
+                .init_resource::<crate::scene::TrackedEntities>()
+                .add_systems(Update, tick_live_ffxi_actors);
+            app.world_mut()
+                .resource_mut::<FfxiSkinRegistry>()
+                .alloc_skin();
+            app.world_mut()
+                .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
+                .touch(1);
+            app.world_mut()
+                .resource_mut::<combat_stance::EntityMotion>()
+                .by_id
+                .insert(
+                    1,
+                    combat_stance::MotionSample {
+                        speed: 4.0,
+                        moving: true,
+                        ..Default::default()
+                    },
+                );
+            let snapshot = &mut app
+                .world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+                .snapshot;
+            snapshot.zone_id = Some(261);
+            snapshot.entities.push(kuluu_snapshot::Entity {
+                id: 1,
+                act_index: 1,
+                kind: kuluu_snapshot::EntityKind::Npc,
+                name: None,
+                pos: Default::default(),
+                heading: 0,
+                hp_pct: Some(100),
+                bt_target_id: 0,
+                face_target: 0,
+                position_update: None,
+                claim_id: 0,
+                speed: 40,
+                speed_base: 40,
+                look: None,
+                animation: 0,
+                animationsub: 0,
+                mount: None,
+                status: 0,
+                char_flags: Default::default(),
+                monstrosity: false,
+                costume: None,
+                name_vis: None,
+            });
+            let mut stub = render_actor_stub(1);
+            stub.movement_type = movement_type;
+            let actor = app
+                .world_mut()
+                .spawn((stub, GlobalTransform::default(), Visibility::Inherited))
+                .id();
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(1.0 / 30.0));
+            app.update();
+            let inputs = &app.world().get::<FfxiRenderActor>(actor).unwrap().inputs;
+            assert!(inputs.moving, "{movement_type}");
+            assert!(!inputs.walking, "{movement_type}");
+            assert!((inputs.playback_rate - 1.0).abs() < 1e-4, "{movement_type}");
         }
     }
 
