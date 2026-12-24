@@ -1136,10 +1136,14 @@ impl SessionState {
         }
     }
 
-    /// Whether the player's own roster row names a party of the alliance.
+    /// Whether the player is in a party, as the party window titles it. A
+    /// GROUP_LIST for a lone player also carries party number 0, so the number
+    /// alone does not decide: there must be another member or the leader flag.
     fn own_in_party(&self) -> bool {
         self.party.iter().any(|member| {
-            Some(member.id) == self.char_id && member.party_no != ffxi_proto::decode::NO_PARTY
+            Some(member.id) == self.char_id
+                && member.party_no != ffxi_proto::decode::NO_PARTY
+                && (member.is_party_leader || self.party.len() > 1)
         })
     }
 

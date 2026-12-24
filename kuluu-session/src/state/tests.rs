@@ -943,7 +943,9 @@ fn a_member_who_stays_keeps_the_treasure_pool() {
 fn an_empty_table_keeps_a_solo_players_treasure_pool() {
     let mut s = pooled_party(42, 43);
     s.party.truncate(1);
-    s.party[0].party_no = ffxi_proto::decode::NO_PARTY;
+    // The GROUP_LIST of a lone player reads party number 0 with no leader flag.
+    s.party[0].party_no = 0;
+    s.party[0].is_party_leader = false;
     s.apply_event(&AgentEvent::PartyTableReset { members: vec![] });
     assert_eq!(s.treasure_pool.len(), 1);
 }
