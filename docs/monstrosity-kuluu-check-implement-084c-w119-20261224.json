@@ -1,0 +1,62 @@
+{
+  "schema": "kuluu.reference-observation.v1",
+  "date": "2026-12-24",
+  "actor": "implement-084c-w119",
+  "beads": ["kuluu-next-f6s0.27.23.2", "kuluu-next-f6s0.27.23.3", "kuluu-next-f6s0.27.23.7", "kuluu-next-fk50.4"],
+  "identities": {
+    "kuluu": "commit 6d2484df8 (build/implement-084c-w99/bin/kuluu-6d2484df8), baseline menu, minimal-ui, 15 FPS, game 30261102_0, Surveyfivn (charid 18)",
+    "reference": "4cb22de, build/reference-november, game 30261102_0, baseline 1280x720, 15 FPS, Surveyfivr (charid 17), FFXI_MOTIONLOG set for camera rows",
+    "server": "shared xi-trial",
+    "stored_reference": "docs/monstrosity-naming-and-faculties-filters-reference-implement-084c-w77-20261224.json and artifacts/implement-084c-w77/"
+  },
+  "frames": "artifacts/implement-084c-w119/ (NN-*_kuluu.png, rNN-*_ref.png)",
+  "staging": ["!addallmonstrosity", "!pos -358 -3.15 -470 285"],
+  "inputs": "Kuluu: subtract (hold 0.08) > down, enter (Customization) > enter (Species), down x4, enter > escape > down, enter (Faculties), down x3, enter, enter > down/up, enter (Remove All) > escape > down, enter (Naming). Reference: subtract > down, enter > enter (Species) > up, down x4, enter.",
+  "matched": [
+    "Main Menu while monipulator: row order, dimmed Synthesis and Party, help 'Customize monster.' (04-cust-row). Linkshell is dimmed in Kuluu only (missing screen, not Monstrosity-specific).",
+    "Customization rows Species, Faculties, Naming and the Species help line (05-cust).",
+    "Species order: Rabbit x3, Lapinion, Behemoth, Elasmoth, Tiger x2, Smilodon, Sheep, Karakul (06-species, r04).",
+    "Species change to Lapinion: look 1937, nameplate 'Lapinion', stats change; back to Rabbit: look 268 (08).",
+    "Faculties: Rabbit Ins. I fills slot 1, Cost 2/109, AGI +5; same row again removes it; Remove All > Yes empties (13 to 16).",
+    "Naming: blank + first 10 words, 11 rows, right = page starting Antinomy, clamped at both ends, ends at Zymotic, shared cursor, Enter applies at once and returns to Descriptor submenu; nameplate 'Zymotic Rabbit' / 'Zymotic Abashed Rabbit', panel 'Z.Rabbit' / 'Z.A.Rabbit'; blank restores 'Rabbit' (18 to 28).",
+    "Own form: model 268; nameplate text is the species name."
+  ],
+  "different": {
+    "species_list": [
+      "Cursor: reference opens on the current species with the Type row scrolled above (r04, r05). Kuluu opens on the filter row.",
+      "Filter row: reference 'Type >'. Kuluu 'Refine by Type'.",
+      "Current species row is green in the reference only. Rows have icons in the reference only.",
+      "Visible rows: reference 11 beside the grid. Kuluu 22 at the screen right.",
+      "Help on a species row: reference the species name ('Rabbit'). Kuluu blank.",
+      "After Enter on a species: reference closes the list and returns to the Customization rows (r06). Kuluu keeps the list open.",
+      "Level of a variant species: reference Lv99 for Lapinion. Kuluu status panel 'Lv 0'."
+    ],
+    "faculties": [
+      "Reference Enter on Faculties focuses the 12-slot grid, then Enter opens the list for that slot (w77). Kuluu opens the list directly.",
+      "Remove all?: reference cursor on No. Kuluu cursor on Yes.",
+      "Instinct help: Kuluu draws three lines that overflow the one-line help bar (13-equipped). Reference uses a lower panel.",
+      "Type and Refine by cost rows do nothing. Help on the Type row is blank."
+    ],
+    "panel": [
+      "Kuluu status panel covers the help-bar window title (Customization, Species, Faculties, Naming).",
+      "Reference has a second window with species icon, grid, Attack, Defense and eight element values. Kuluu has the grid only, under the stats."
+    ],
+    "naming": [
+      "Reference keeps the Descriptor submenu at top right and puts the word list beside the grid, with a preview while the submenu has focus. Kuluu replaces the submenu with the list and has no preview."
+    ],
+    "form": [
+      "Own nameplate icon: reference Monstrosity icon; Kuluu red '?'.",
+      "Party box: reference 'A.M. Ra...', 'A.M. La...' after the Lapinion change; Kuluu 'Surveyf...'.",
+      "Camera: see camera."
+    ]
+  },
+  "camera": {
+    "method": "reference FFXI_MOTIONLOG eye and look rows against the player position; Kuluu world_input camera",
+    "reference_monster": {"model": 268, "horizontal_standoff": 3.0, "eye_above_feet": 1.78, "look_above_feet": 0.78},
+    "reference_human": {"zone": 172, "horizontal_standoff": 4.0, "eye_above_feet": 2.64, "look_above_feet": 1.14},
+    "kuluu_monster": {"chase_distance": 4.0, "chase_pitch": 0.3598, "look_above_feet": 0.78},
+    "conclusion": "The pivot height matches. The standoff differs: 4.0 against 3.0 (ratio 1.33, equal to the screen-height ratio 253/189). The rule that gives 3.0 is not observed; only one small model and one human were sampled."
+  },
+  "not_checked": ["0x102 packet bytes from Kuluu", "rows outside zone 285", "cost-limit reject", "pair_drive golden feretory-rabbit-model (it names Surveyfour, whose account was leased elsewhere; it reported kuluu missing)"],
+  "restore": "Characters 17 and 18 restored by UPDATE and read back with no column difference; the char_monstrosity row that !addallmonstrosity created for 17 was deleted."
+}
