@@ -202,11 +202,7 @@ pub(super) fn place_title(
     mut rules: Query<&mut Node, With<TitleRule>>,
 ) {
     for children in &rows {
-        let Some(tail) = children
-            .iter()
-            .filter(|&child| rules.contains(child))
-            .last()
-        else {
+        let Some(tail) = children.iter().rfind(|&child| rules.contains(child)) else {
             continue;
         };
         if let Ok(mut node) = rules.get_mut(tail) {
