@@ -110,6 +110,8 @@ pub struct KeyboardLayout {
     /// Column track widths and row track heights, in the record's layout units.
     pub columns: Vec<u16>,
     pub rows: Vec<u16>,
+    /// The first column's x and the first row's y from the window's origin.
+    pub origin: (u16, u16),
 }
 
 fn tracks(edges: &[u16]) -> Vec<u16> {
@@ -175,10 +177,14 @@ impl KeyboardLayout {
         }
         let complete = functions.next().is_none()
             && keys.len() == ROWS * CHARACTER_COLUMNS + FUNCTION_KEYS.len();
-        complete.then(|| Self {
+        if !complete {
+            return None;
+        }
+        Some(Self {
             keys,
             columns: tracks(&column_edges),
             rows: tracks(&row_edges),
+            origin: (*column_edges.first()?, *row_tops.first()?),
         })
     }
 }

@@ -1,0 +1,194 @@
+{
+ "bead": "kuluu-next-zqlo.31.15",
+ "date": "2026-12-24",
+ "host": "laptop (Apple M1 Max)",
+ "kuluu": "68e021d6d, baseline, 1280x720 logical, key-drive capture 2560x1440",
+ "reference": "implement-084c-w115 record, pin 4cb22de1",
+ "server": "shared xi-trial, West Ronfaure (100), Surveythrr; headless partner Surveythrn",
+ "boxes": "docs/ui-size-alignment-spec-round2-kuluu-implement-084c-w157-20261224.json; marked parts are hand-read, about 2 px error",
+ "ratios": "artifacts/implement-084c-w157/round2-ratios.json",
+ "scored": [
+  {
+   "window": "items list scroll bar",
+   "status": "different",
+   "owner_bead": "kuluu-next-zqlo.31.26",
+   "spec_windows": [
+    "items_scroll"
+   ],
+   "finding": "track 4 px wide against 6 (0.67); x 193, height 1.03, thumb height 1.03 match; row pitch 18/18.5"
+  },
+  {
+   "window": "item description box (Config > Windows: Multi-window OFF, Reactive OFF)",
+   "status": "matched",
+   "owner_bead": "kuluu-next-zqlo.31.15",
+   "spec_windows": [
+    "item_description_static"
+   ],
+   "finding": "panel 1.00x1.00 at (16,463), row pitch 16/17, icon 0.97"
+  },
+  {
+   "window": "chat log box (Config > Windows: Multi-window OFF, Reactive OFF, 10 lines)",
+   "status": "matched",
+   "owner_bead": "kuluu-next-zqlo.31.15",
+   "spec_windows": [
+    "chat_log_static"
+   ],
+   "finding": "panel 1.00x0.99 at (16,538), row pitch 16/16"
+  },
+  {
+   "window": "party box, one member",
+   "status": "matched",
+   "owner_bead": "kuluu-next-zqlo.31.15",
+   "spec_windows": [
+    "party_solo"
+   ],
+   "finding": "panel 1.00x1.00 at (1152,669); title, name and bars within 3 px"
+  },
+  {
+   "window": "party box, two members",
+   "status": "matched",
+   "owner_bead": "kuluu-next-zqlo.31.15",
+   "spec_windows": [
+    "party_two"
+   ],
+   "finding": "panel 1.00x1.04 at (1152,647); bars within 1 px"
+  },
+  {
+   "window": "compass, moon and clock",
+   "status": "matched",
+   "owner_bead": "kuluu-next-zqlo.31.15",
+   "spec_windows": [
+    "compass_static"
+   ],
+   "finding": "compass 1.00x0.97, 3 px left and 4 px higher; clock 5 px higher; both move with the chat log"
+  },
+  {
+   "window": "Drop confirmation box",
+   "status": "different",
+   "owner_bead": "kuluu-next-zqlo.31.22",
+   "spec_windows": [
+    "drop_confirm"
+   ],
+   "finding": "220x42 at (1044,45) replaces the Item submenu; reference 112x42 at (1152,124) below it"
+  },
+  {
+   "window": "macro book list",
+   "status": "matched",
+   "owner_bead": "kuluu-next-zqlo.31.15",
+   "spec_windows": [
+    "macro_book_list"
+   ],
+   "finding": "panel 1.00x0.99 at (1152,42), 20 rows, pitch 16/16"
+  },
+  {
+   "window": "equip set list and Options",
+   "status": "matched",
+   "owner_bead": "kuluu-next-zqlo.31.15",
+   "spec_windows": [
+    "equipset_list",
+    "equipset_options"
+   ],
+   "finding": "list 1.00x0.99; Options 110x133 (1.07x0.96) 15 px left of the reference; pitch 16/16, same rows"
+  },
+  {
+   "window": "Edit Equip Set grid window",
+   "status": "different",
+   "owner_bead": "kuluu-next-zqlo.31.24",
+   "spec_windows": [
+    "equipset_edit"
+   ],
+   "finding": "grid panel 156x150 against 181x189 (0.86x0.79), cells 32 against 34; piece list and lower detail panel absent beside the grid"
+  },
+  {
+   "window": "held Ctrl and Alt macro palette",
+   "status": "different",
+   "owner_bead": "kuluu-next-zqlo.31.2",
+   "spec_windows": [
+    "macro_palette_ctrl",
+    "macro_palette_alt"
+   ],
+   "finding": "cells 84x36 against 80x32 (height 1.12), pitch 86 matches; no framed panel around the row (reference 861x42)"
+  },
+  {
+   "window": "Config Chat Filters and Effects pages",
+   "status": "different",
+   "owner_bead": "kuluu-next-zqlo.31.25",
+   "spec_windows": [
+    "config_chat_filters",
+    "config_effects"
+   ],
+   "finding": "panel 371x277 against 366x248 (height 1.11), row pitch 18 against 16; same 14 rows"
+  },
+  {
+   "window": "Config Misc to Misc 4, Mouse/Cam and Global pages",
+   "status": "matched",
+   "owner_bead": "kuluu-next-zqlo.31.15",
+   "spec_windows": [
+    "config_misc",
+    "config_misc2",
+    "config_misc3",
+    "config_misc4",
+    "config_mousecam",
+    "config_global"
+   ],
+   "finding": "panels 0.98 x 0.95 to 1.00, row pitch 17/16 (Mouse/Cam 18/19), same rows"
+  },
+  {
+   "window": "Config Windows pages (Shared, Window 1, Window 2)",
+   "status": "matched",
+   "owner_bead": "kuluu-next-zqlo.31.15",
+   "spec_windows": [
+    "windows_shared",
+    "windows_window1",
+    "windows_window2"
+   ],
+   "finding": "panels 0.98x0.99, row pitch 16.5 to 17 against 15 to 16, same rows"
+  },
+  {
+   "window": "Config Font Colors, Windows and Log side lists",
+   "status": "matched",
+   "owner_bead": "kuluu-next-zqlo.31.15",
+   "spec_windows": [
+    "config_font_colors_list",
+    "config_windows_list",
+    "config_log_list"
+   ],
+   "finding": "112 px lists at x 1152, height 0.92 to 0.95, pitch 16"
+  },
+  {
+   "window": "Config Log Settings window list",
+   "status": "different",
+   "owner_bead": "kuluu-next-zqlo.31.25",
+   "spec_windows": [
+    "config_log_window1"
+   ],
+   "finding": "panel bottom 269 against 296 (height 0.895); row pitch 15.5/16; no hand cursor on a row"
+  },
+  {
+   "window": "Config Font Colors category list",
+   "status": "different",
+   "owner_bead": "kuluu-next-zqlo.31.25",
+   "spec_windows": [
+    "fontcolors_chat"
+   ],
+   "finding": "preview 41 against 54 (0.76), list 174 against 205 (0.85), pitch 15.5 against 18"
+  },
+  {
+   "window": "Config Font Colors RGB editor",
+   "status": "different",
+   "owner_bead": "kuluu-next-zqlo.31.25",
+   "spec_windows": [
+    "fontcolors_editor"
+   ],
+   "finding": "panel 41 against 57 (0.72), slider height 4 against 8, Cancel width 1.30"
+  }
+ ],
+ "not_reachable": [
+  {
+   "window": "Config Gamepad page",
+   "why": "Kuluu leaves the Gamepad row inert by design (settings_menu.rs: FFXiPadConfig replacement; the reference frame is the xi-on-anything port page, and docs/config-page-observations.md records that the original row opened nothing). Not scored."
+  }
+ ],
+ "state_restored": "Config > Windows back to Multi-window OFF, Timestamp OFF, Window Type 1, Window 1 Reactive ON (read back); isolated settings directory. No item dropped, no macro or equip set changed; party left.",
+ "animation_report": "kuluu-next-f6s0.67.86: no doubled or spasm animation seen in the still captures; no burst taken."
+}

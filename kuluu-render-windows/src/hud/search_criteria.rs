@@ -400,6 +400,26 @@ fn load_search_criteria_text(root: Res<SharedDatRoot>, mut text: ResMut<SearchCr
 
 const LIST_SLOTS: usize = 22;
 
+/// Height of a text field and of the OK and Cancel pills. This and the form
+/// sizes below are from the reference Name and Level windows
+/// (artifacts/implement-084c-w103/name_ok_ref.png and level_ref.png).
+const FORM_BOX_HEIGHT: Length = Length::points(16.0);
+const FORM_PADDING_TOP: Length = Length::points(9.0);
+const FORM_PADDING_BOTTOM: Length = Length::points(6.0);
+/// The pills span the window almost to its edges.
+const FORM_PADDING_X: Length = Length::points(1.0);
+/// Room left of a heading or field label, inside the padding.
+const FORM_LABEL_INSET: Length = Length::points(3.0);
+/// Room beside the Min and Max columns, inside the padding.
+const RANGE_INSET: Length = Length::points(9.0);
+const NAME_INSET_LEFT: Length = Length::points(11.0);
+const NAME_INSET_RIGHT: Length = Length::points(1.0);
+/// Room over the pills, added to the gap between form rows.
+const BUTTONS_GAP: Length = Length::points(5.0);
+/// The width shares of OK and Cancel.
+const OK_SHARE: f32 = 2.0;
+const CANCEL_SHARE: f32 = 3.0;
+
 #[derive(Component)]
 struct CriteriaListWindow;
 
@@ -485,12 +505,12 @@ enum FormPart {
     NameCaret,
 }
 
-fn form_text(part: FormPart, text: &str, size: Length, color: Color) -> impl Bundle {
+fn form_text(part: FormPart, text: &str, color: Color) -> impl Bundle {
     (
         part,
         Node::default(),
         Text::new(text),
-        style::text_font(size),
+        style::text_font(text_size::VALUE),
         TextColor(color),
         style::text_outline(),
         TextLayout::no_wrap(),
@@ -507,11 +527,22 @@ fn spawn_form_box(
 ) {
     let (state, mut node, fill, edge) = menu_field::field(kind);
     node.min_width = width.map(|w| Length::points(w).val()).unwrap_or(Val::Auto);
+    // An empty field has no text to give it a height.
+    node.min_height = FORM_BOX_HEIGHT.val();
     node.padding = UiRect::horizontal(space::GUTTER.times(2.0).val());
     node.justify_content = JustifyContent::Center;
     node.border_radius = BorderRadius::all(Length::points(5.0).val());
-    if part == FormPart::NameBox {
-        node.flex_grow = 1.0;
+    match part {
+        FormPart::NameBox => node.flex_grow = 1.0,
+        FormPart::OkBox | FormPart::CancelBox => {
+            node.flex_grow = if part == FormPart::OkBox {
+                OK_SHARE
+            } else {
+                CANCEL_SHARE
+            };
+            node.flex_basis = Val::ZERO;
+        }
+        _ => {}
     }
     parent
         .spawn((part, state, node, fill, edge))
@@ -526,17 +557,58 @@ fn spawn_form_windows(mut commands: Commands) {
     spawn_name_window(&mut commands);
 }
 
-fn spawn_range_window(commands: &mut Commands) {
+/// The frame of a form window, hidden until its criterion opens.
+fn form_frame() -> (
+    Node,
+    BackgroundColor,
+    (BorderColor, super::chrome::PanelChrome),
+) {
     let (mut node, fill, border) = menu_frame();
     node.display = Display::None;
     node.flex_direction = FlexDirection::Column;
     node.align_items = AlignItems::FlexStart;
-    node.padding = UiRect::axes(
-        space::GUTTER.times(2.0).val(),
-        menu_list::FRAME_PADDING.val(),
-    );
+    node.row_gap = space::GUTTER.val();
+    node.padding = UiRect {
+        left: FORM_PADDING_X.val(),
+        right: FORM_PADDING_X.val(),
+        top: FORM_PADDING_TOP.val(),
+        bottom: FORM_PADDING_BOTTOM.val(),
+    };
     node.margin = UiRect::top(style::space::TITLE_PROTRUSION.val());
     node.min_width = space::PANEL_WIDTH.val();
+    (node, fill, border)
+}
+
+/// A heading or field label of a form window.
+fn form_label(root: &mut ChildSpawnerCommands, part: FormPart, text: &'static str, color: Color) {
+    root.spawn(form_text(part, text, color)).insert(Node {
+        margin: UiRect::left(FORM_LABEL_INSET.val()),
+        ..default()
+    });
+}
+
+/// The OK and Cancel pills across the foot of a form window.
+fn spawn_form_buttons(root: &mut ChildSpawnerCommands) {
+    root.spawn(Node {
+        flex_direction: FlexDirection::Row,
+        align_items: AlignItems::Center,
+        width: Val::Percent(100.0),
+        margin: UiRect::top(BUTTONS_GAP.val()),
+        column_gap: space::GUTTER.val(),
+        ..default()
+    })
+    .with_children(|row| {
+        spawn_form_box(row, FormPart::OkBox, MenuFieldKind::Plate, None, |b| {
+            b.spawn(form_text(FormPart::OkLabel, "OK", theme::TEXT));
+        });
+        spawn_form_box(row, FormPart::CancelBox, MenuFieldKind::Plate, None, |b| {
+            b.spawn(form_text(FormPart::CancelLabel, "Cancel", theme::TEXT));
+        });
+    });
+}
+
+fn spawn_range_window(commands: &mut Commands) {
+    let (node, fill, border) = form_frame();
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
@@ -551,43 +623,25 @@ fn spawn_range_window(commands: &mut Commands) {
             crate::hud::chrome::spawn_title_row(root, |row| {
                 style::spawn_title(row, CriteriaFormTitle, HELP_TITLE);
             });
-            root.spawn(form_text(
-                FormPart::Header,
-                "Level",
-                text_size::TITLE,
-                theme::TITLE,
-            ));
+            form_label(root, FormPart::Header, "Level", theme::TITLE);
             root.spawn(Node {
                 flex_direction: FlexDirection::Row,
                 justify_content: JustifyContent::SpaceBetween,
                 width: Val::Percent(100.0),
+                padding: UiRect::horizontal(RANGE_INSET.val()),
                 ..default()
             })
             .with_children(|labels| {
-                labels.spawn(form_text(
-                    FormPart::MinLabel,
-                    "Min",
-                    text_size::SMALL,
-                    theme::TEXT,
-                ));
-                labels.spawn(form_text(
-                    FormPart::Tilde,
-                    "~",
-                    text_size::SMALL,
-                    theme::TEXT,
-                ));
-                labels.spawn(form_text(
-                    FormPart::MaxLabel,
-                    "Max",
-                    text_size::SMALL,
-                    theme::TEXT,
-                ));
+                labels.spawn(form_text(FormPart::MinLabel, "Min", theme::TEXT));
+                labels.spawn(form_text(FormPart::Tilde, "~", theme::TEXT));
+                labels.spawn(form_text(FormPart::MaxLabel, "Max", theme::TEXT));
             });
             root.spawn(Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::SpaceBetween,
                 width: Val::Percent(100.0),
+                padding: UiRect::horizontal(RANGE_INSET.val()),
                 ..default()
             })
             .with_children(|row| {
@@ -604,12 +658,7 @@ fn spawn_range_window(commands: &mut Commands) {
                         MenuFieldKind::Text,
                         Some(28.0),
                         |b| {
-                            b.spawn(form_text(
-                                FormPart::MinValue,
-                                "0",
-                                text_size::VALUE,
-                                theme::TEXT,
-                            ));
+                            b.spawn(form_text(FormPart::MinValue, "0", theme::TEXT));
                         },
                     );
                 });
@@ -626,55 +675,17 @@ fn spawn_range_window(commands: &mut Commands) {
                         MenuFieldKind::Text,
                         Some(28.0),
                         |b| {
-                            b.spawn(form_text(
-                                FormPart::MaxValue,
-                                "0",
-                                text_size::VALUE,
-                                theme::TEXT,
-                            ));
+                            b.spawn(form_text(FormPart::MaxValue, "0", theme::TEXT));
                         },
                     );
                 });
             });
-            root.spawn(Node {
-                flex_direction: FlexDirection::Row,
-                align_items: AlignItems::Center,
-                align_self: AlignSelf::Center,
-                column_gap: space::GUTTER.times(1.0).val(),
-                ..default()
-            })
-            .with_children(|row| {
-                spawn_form_box(row, FormPart::OkBox, MenuFieldKind::Plate, None, |b| {
-                    b.spawn(form_text(
-                        FormPart::OkLabel,
-                        "OK",
-                        text_size::SMALL,
-                        theme::TEXT,
-                    ));
-                });
-                spawn_form_box(row, FormPart::CancelBox, MenuFieldKind::Plate, None, |b| {
-                    b.spawn(form_text(
-                        FormPart::CancelLabel,
-                        "Cancel",
-                        text_size::SMALL,
-                        theme::TEXT,
-                    ));
-                });
-            });
+            spawn_form_buttons(root);
         });
 }
 
 fn spawn_name_window(commands: &mut Commands) {
-    let (mut node, fill, border) = menu_frame();
-    node.display = Display::None;
-    node.flex_direction = FlexDirection::Column;
-    node.align_items = AlignItems::FlexStart;
-    node.padding = UiRect::axes(
-        space::GUTTER.times(2.0).val(),
-        menu_list::FRAME_PADDING.val(),
-    );
-    node.margin = UiRect::top(style::space::TITLE_PROTRUSION.val());
-    node.min_width = space::PANEL_WIDTH.val();
+    let (node, fill, border) = form_frame();
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
@@ -689,17 +700,16 @@ fn spawn_name_window(commands: &mut Commands) {
             crate::hud::chrome::spawn_title_row(root, |row| {
                 style::spawn_title(row, CriteriaFormTitle, HELP_TITLE);
             });
-            root.spawn(form_text(
-                FormPart::NameLabel,
-                "Name",
-                text_size::SMALL,
-                theme::TEXT,
-            ));
+            form_label(root, FormPart::NameLabel, "Name", theme::TEXT);
             root.spawn(Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
                 width: Val::Percent(100.0),
-                column_gap: space::GUTTER.times(1.0).val(),
+                padding: UiRect {
+                    left: NAME_INSET_LEFT.val(),
+                    right: NAME_INSET_RIGHT.val(),
+                    ..default()
+                },
                 ..default()
             })
             .with_children(|row| {
@@ -709,46 +719,12 @@ fn spawn_name_window(commands: &mut Commands) {
                     MenuFieldKind::Text,
                     Some(96.0),
                     |b| {
-                        b.spawn(form_text(
-                            FormPart::NameValue,
-                            "",
-                            text_size::VALUE,
-                            theme::TEXT,
-                        ));
-                        b.spawn(form_text(
-                            FormPart::NameCaret,
-                            "|",
-                            text_size::VALUE,
-                            theme::TEXT,
-                        ));
+                        b.spawn(form_text(FormPart::NameValue, "", theme::TEXT));
+                        b.spawn(form_text(FormPart::NameCaret, "|", theme::TEXT));
                     },
                 );
             });
-            root.spawn(Node {
-                flex_direction: FlexDirection::Row,
-                align_items: AlignItems::Center,
-                align_self: AlignSelf::Center,
-                column_gap: space::GUTTER.times(1.0).val(),
-                ..default()
-            })
-            .with_children(|row| {
-                spawn_form_box(row, FormPart::OkBox, MenuFieldKind::Plate, None, |b| {
-                    b.spawn(form_text(
-                        FormPart::OkLabel,
-                        "OK",
-                        text_size::SMALL,
-                        theme::TEXT,
-                    ));
-                });
-                spawn_form_box(row, FormPart::CancelBox, MenuFieldKind::Plate, None, |b| {
-                    b.spawn(form_text(
-                        FormPart::CancelLabel,
-                        "Cancel",
-                        text_size::SMALL,
-                        theme::TEXT,
-                    ));
-                });
-            });
+            spawn_form_buttons(root);
         });
 }
 
@@ -878,6 +854,27 @@ mod tests {
 
     fn nav(kind: CriteriaKind) -> SearchCriteriaNav {
         SearchCriteriaNav::list(kind, 0)
+    }
+
+    #[test]
+    fn form_boxes_keep_their_height_and_the_pills_share_the_width() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_form_windows);
+        app.update();
+        let mut parts = app
+            .world_mut()
+            .query::<(&FormPart, &Node, Option<&TextFont>)>();
+        for (part, node, font) in parts.iter(app.world()) {
+            match part {
+                FormPart::NameBox => assert_eq!(node.min_height, FORM_BOX_HEIGHT.val()),
+                FormPart::OkBox => assert_eq!(node.flex_grow, OK_SHARE),
+                FormPart::CancelBox => assert_eq!(node.flex_grow, CANCEL_SHARE),
+                _ => {}
+            }
+            if let Some(font) = font {
+                assert_eq!(font.font_size, text_size::VALUE.into(), "{part:?}");
+            }
+        }
     }
 
     #[test]

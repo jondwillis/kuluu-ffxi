@@ -113,7 +113,8 @@ pub fn instinct_family(families: &[u8], value: u16) -> Option<u8> {
     families
         .get(usize::from(value / INSTINCT_TIERS))
         .copied()
-        .filter(|&family| family != 0)
+        // The family is a bit index in a u32 filter mask, so it is bounded here.
+        .filter(|&family| (1..=OTHER_FAMILY).contains(&family))
 }
 
 fn name_word(words: &[String], index: u8) -> Option<&str> {

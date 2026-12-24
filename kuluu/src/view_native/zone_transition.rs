@@ -6,10 +6,10 @@ use kuluu_render::hud_hide::{HudHidden, HudHideStash};
 use kuluu_render::dat_mzb::{
     LastAutoLoadedZone, LoadMzbInFlight, MzbCollisionGeometry, ZONE_SLOT_MAIN,
 };
-use kuluu_render::zone_arrival::{ZoneArrivalPhase, ZoneArrivalState};
+use kuluu_render::zone_arrival::{ZoneArrivalPhase, ZoneArrivalState, SELF_ARRIVAL_DELAY};
 use kuluu_render::SceneState;
 use kuluu_snapshot::{
-    CutsceneActor, CutsceneCue, EntityKind, SceneSnapshot, Stage, Vec3 as WireVec3, ViewerEvent,
+    CutsceneActor, CutsceneCue, SceneSnapshot, Stage, Vec3 as WireVec3, ViewerEvent,
 };
 
 use kuluu_render::hud::downloading_indicator::{spawn_downloading_indicator, DownloadingIndicator};
@@ -35,22 +35,8 @@ const FOLLOW_ON_GRACE_SECS: f32 = 1.5;
 
 const MAX_HOLD_SECS: f32 = 15.0;
 
-/// Least time the Streaming phase lasts. The reference keeps its top banner up for about 6.5 s
-/// after the first world frame at login and on a GM zone change into a sparse zone, where the
-/// zone's actors arrive early (`docs/trial-goldens/login-streaming-banner-implement-6da8-w20-20261211.json`,
-/// `docs/trial-goldens/zone-arrival-gm-zone-100-implement-3b15-w1-20261212.json`).
-const STREAMING_MIN_SECS: f32 = 6.5;
-
-/// Quiet time after the last growth of the zone's actor population before Streaming may end.
-/// On the walked line into Southern San d'Oria the reference banner stayed up about 33 s. Its
-/// entity table held only the own character until about 30 s after the first world frame, and
-/// the banner cleared 1.5 to 3 s after the actors arrived
-/// (`docs/trial-goldens/zone-arrival-walk-100-to-230-implement-3b15-w15-20261212.json`).
-/// Provisional: what ends the reference's stream is not observable from Kuluu.
-const ENTITY_SETTLE_SECS: f32 = 2.0;
-
-/// Backstop for an arrival where no zone population actor ever arrives. No route has measured
-/// this case.
+/// Backstop for an arrival whose conquest reply never comes. No server that leaves the request
+/// unanswered has been observed.
 const STREAMING_MAX_SECS: f32 = 45.0;
 
 /// A new character's first CHAR_PC lands at the origin (the pre-cutscene
@@ -229,50 +215,36 @@ fn tick(state: ZoneOverlayFade, dt: f32, ready: bool) -> ZoneOverlayFade {
 #[derive(Resource, Default)]
 struct HudVisibilityStash(std::collections::HashMap<Entity, Visibility>);
 
-/// Growth of the zone's actor population during Streaming. The server sends a zone's actors
-/// some time after the world shows. Kuluu received them about 1 s after it on a GM change into
-/// West Ronfaure and about 26 s after it on the walked line into Southern San d'Oria.
+/// The conquest reply (s2c 0x05E) that Streaming waits for. The reference asks for it on each
+/// arrival and ends its banner text on the reply's frame; actors have no effect
+/// (docs/zone-download-bar-end-condition-observations-20261224.md).
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
-struct ActorStream {
-    /// Largest population count seen in this arrival.
-    peak: usize,
-    /// Seconds since `peak` last grew.
-    quiet_secs: f32,
+struct ArrivalReply {
+    /// The receipt already held when the arrival started. It answers an earlier request.
+    stale: Option<u64>,
 }
 
-/// Whether an actor of `kind` belongs to the zone population that [`ActorStream`] counts.
-/// Characters and their pets are left out. Another player already in the zone can arrive
-/// alone seconds before the zone's actors. On the walked line into Southern San d'Oria one
-/// character arrived about 2 s after the own one, and the NPCs about 14 s after the world
-/// showed (`docs/trial-goldens/zone-arrival-faa5-retrial-implement-3b15-w21-20261212.json`).
-/// Provisional: Kuluu cannot observe which actors the reference waits for.
-fn joins_zone_population(kind: EntityKind) -> bool {
-    !matches!(kind, EntityKind::Pc | EntityKind::Pet)
-}
-
-impl ActorStream {
-    /// Records `population`, the current count of zone population actors.
-    fn observe(&mut self, population: usize, dt: f32) {
-        if population > self.peak {
-            self.peak = population;
-            self.quiet_secs = 0.0;
-        } else {
-            self.quiet_secs += dt;
+impl ArrivalReply {
+    fn at_arrival(snapshot: &SceneSnapshot) -> Self {
+        Self {
+            stale: conquest_receipt(snapshot),
         }
     }
 
-    /// At least one population actor arrived and none followed within
-    /// [`ENTITY_SETTLE_SECS`].
-    fn settled(&self) -> bool {
-        self.peak > 0 && self.quiet_secs >= ENTITY_SETTLE_SECS
+    fn received(&self, snapshot: &SceneSnapshot) -> bool {
+        conquest_receipt(snapshot).is_some_and(|receipt| Some(receipt) != self.stale)
     }
 }
 
-/// Whether Streaming ends after `streamed` seconds: past the minimum, the actor stream settled
-/// and no actor model still loading, or past the backstop.
-fn streaming_done(streamed: f32, stream: &ActorStream, loads_pending: bool) -> bool {
-    streamed >= STREAMING_MAX_SECS
-        || (streamed >= STREAMING_MIN_SECS && stream.settled() && !loads_pending)
+fn conquest_receipt(snapshot: &SceneSnapshot) -> Option<u64> {
+    snapshot.conquest_world.as_ref().map(|world| world.receipt)
+}
+
+/// Whether Streaming ends after `streamed` seconds: on this arrival's reply, or past the
+/// backstop. A reply that came under the black overlay still leaves the world in Streaming for
+/// [`SELF_ARRIVAL_DELAY`], which the own character's observed late draw depends on.
+fn streaming_done(streamed: f32, replied: bool) -> bool {
+    streamed >= STREAMING_MAX_SECS || (replied && streamed >= SELF_ARRIVAL_DELAY.as_secs_f32())
 }
 
 /// Whether the black overlay draws under the HUD. The held cutscene arrival shows the chat log
@@ -420,37 +392,28 @@ fn clear_zone_arrival(mut arrival: ResMut<ZoneArrivalState>, mut hud_hidden: Res
 fn publish_zone_arrival(
     time: Res<Time>,
     fade: Res<ZoneOverlayFade>,
-    actor_loads: Option<Res<kuluu_render::ffxi_actor_render::ActorLoadInFlight>>,
-    entities: Option<Res<kuluu_render::entity_table::EntityTable>>,
+    scene: Res<SceneState>,
     mut arrival: ResMut<ZoneArrivalState>,
-    mut stream: Local<ActorStream>,
+    mut reply: Local<ArrivalReply>,
 ) {
     let loading = matches!(
         *fade,
         ZoneOverlayFade::FadingOut { .. } | ZoneOverlayFade::Holding { .. }
     );
     if loading {
-        *stream = ActorStream::default();
+        // Sampled once: this arrival's own reply can land while the overlay is still black.
+        if !arrival.is_loading() {
+            *reply = ArrivalReply::at_arrival(&scene.snapshot);
+        }
         arrival.publish(ZoneArrivalPhase::Loading);
         return;
     }
     match arrival.phase {
-        ZoneArrivalPhase::Loading => {
-            *stream = ActorStream::default();
-            arrival.publish(ZoneArrivalPhase::Streaming);
-        }
+        ZoneArrivalPhase::Loading => arrival.publish(ZoneArrivalPhase::Streaming),
         ZoneArrivalPhase::Streaming => {
             arrival.advance_streaming(time.delta());
-            let population = entities.map_or(0, |table| {
-                table
-                    .iter()
-                    .filter(|record| joins_zone_population(record.entity.kind))
-                    .count()
-            });
-            stream.observe(population, time.delta_secs());
-            let loads_pending =
-                actor_loads.is_some_and(|loads| loads.diagnostic_counts() != Default::default());
-            if streaming_done(arrival.streamed.as_secs_f32(), &stream, loads_pending) {
+            let replied = reply.received(&scene.snapshot);
+            if streaming_done(arrival.streamed.as_secs_f32(), replied) {
                 arrival.publish(ZoneArrivalPhase::Ready);
             }
         }
@@ -923,86 +886,130 @@ mod tests {
         ));
     }
 
-    #[test]
-    fn streaming_waits_for_the_actor_stream_to_settle() {
-        let mut stream = ActorStream::default();
-        // Only the own character so far: the minimum alone does not end Streaming.
-        for _ in 0..100 {
-            stream.observe(0, 0.1);
-        }
-        assert!(!streaming_done(10.0, &stream, false));
-        // The zone's actors arrive in two bursts.
-        stream.observe(9, 0.1);
-        assert!(!stream.settled());
-        stream.observe(9, ENTITY_SETTLE_SECS - 0.2);
-        stream.observe(22, 0.1);
-        assert!(!streaming_done(30.0, &stream, false));
-        // Departures do not restart the quiet time.
-        stream.observe(18, ENTITY_SETTLE_SECS);
-        assert!(stream.settled());
-        assert!(streaming_done(30.0, &stream, false));
-        assert!(!streaming_done(30.0, &stream, true), "models still loading");
-    }
-
-    #[test]
-    fn streaming_keeps_the_minimum_when_actors_arrive_early() {
-        let mut stream = ActorStream::default();
-        stream.observe(4, 0.0);
-        stream.observe(4, ENTITY_SETTLE_SECS);
-        assert!(stream.settled());
-        assert!(!streaming_done(STREAMING_MIN_SECS - 0.1, &stream, false));
-        assert!(streaming_done(STREAMING_MIN_SECS, &stream, false));
-    }
-
-    /// Population counts of an arrival, sampled every 0.1 s from the first world frame.
-    fn stream_until(stream: &mut ActorStream, from: f32, to: f32, kinds: &[EntityKind]) {
-        let population = kinds.iter().filter(|&&k| joins_zone_population(k)).count();
-        let mut t = from;
-        while t < to {
-            stream.observe(population, 0.1);
-            t += 0.1;
+    fn reply(receipt: u64) -> kuluu_snapshot::ConquestWorld {
+        kuluu_snapshot::ConquestWorld {
+            besieged: None,
+            ranks: [1, 1, 1],
+            controls: [kuluu_snapshot::ConquestControl::Neutral; 19],
+            influence: [0; 19],
+            tally_days: 146,
+            receipt,
         }
     }
 
-    /// The walked line: another character arrives about 2 s after the world shows and the
-    /// NPCs about 14 s after it. The lone character does not end Streaming at the minimum.
-    #[test]
-    fn a_character_arriving_alone_does_not_settle_the_stream() {
-        use EntityKind::{Mob, Npc, Pc, Pet};
-        let mut stream = ActorStream::default();
-        stream_until(&mut stream, 0.0, 2.0, &[Pc]);
-        stream_until(&mut stream, 2.0, 14.0, &[Pc, Pc, Pet]);
-        assert!(!streaming_done(13.9, &stream, false));
-        let zone = [Pc, Pc, Pet, Npc, Npc, Npc, Mob];
-        stream_until(&mut stream, 14.0, 14.0 + ENTITY_SETTLE_SECS - 0.2, &zone);
-        assert!(!streaming_done(15.8, &stream, false));
-        stream_until(&mut stream, 15.8, 16.3, &zone);
-        assert!(streaming_done(16.3, &stream, false));
+    fn npc(id: u32) -> kuluu_snapshot::Entity {
+        kuluu_snapshot::Entity {
+            id,
+            act_index: 0,
+            kind: kuluu_snapshot::EntityKind::Npc,
+            name: None,
+            pos: WireVec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: kuluu_snapshot::CharFlags::default(),
+            monstrosity: false,
+            costume: None,
+            name_vis: None,
+        }
     }
 
-    /// The GM route: the NPCs arrive about 1 s after the world shows, so Streaming ends at
-    /// the minimum.
-    #[test]
-    fn early_npcs_end_the_stream_at_the_minimum() {
-        use EntityKind::{Npc, Other, Pc};
-        let mut stream = ActorStream::default();
-        stream_until(&mut stream, 0.0, 1.0, &[Pc]);
-        stream_until(
-            &mut stream,
-            1.0,
-            STREAMING_MIN_SECS - 0.1,
-            &[Pc, Npc, Npc, Other],
-        );
-        assert!(!streaming_done(STREAMING_MIN_SECS - 0.1, &stream, false));
-        assert!(stream.settled());
-        assert!(streaming_done(STREAMING_MIN_SECS, &stream, false));
+    /// An arrival under the black overlay whose snapshot holds `held`, the reply seen when the
+    /// arrival starts.
+    fn streaming_app(held: Option<u64>) -> App {
+        let mut scene = SceneState::default();
+        scene.snapshot.stage = Stage::InZone;
+        scene.snapshot.conquest_world = held.map(reply);
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<ZoneArrivalState>()
+            .insert_resource(scene)
+            .insert_resource(ZoneOverlayFade::Holding { elapsed: 0.0 })
+            .add_systems(Update, publish_zone_arrival);
+        app.update();
+        app.insert_resource(ZoneOverlayFade::Idle);
+        app.update();
+        app
+    }
+
+    fn receive(app: &mut App, receipt: u64) {
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .conquest_world = Some(reply(receipt));
+    }
+
+    fn phase(app: &App) -> ZoneArrivalPhase {
+        app.world().resource::<ZoneArrivalState>().phase
     }
 
     #[test]
-    fn streaming_ends_at_the_backstop_without_actors() {
-        let stream = ActorStream::default();
-        assert!(!streaming_done(STREAMING_MAX_SECS - 0.1, &stream, false));
-        assert!(streaming_done(STREAMING_MAX_SECS, &stream, true));
+    fn the_conquest_reply_ends_streaming() {
+        let mut app = streaming_app(None);
+        run_secs(&mut app, 10.0);
+        assert_eq!(phase(&app), ZoneArrivalPhase::Streaming);
+        receive(&mut app, 1);
+        app.update();
+        assert_eq!(phase(&app), ZoneArrivalPhase::Ready);
+    }
+
+    #[test]
+    fn a_reply_under_the_black_overlay_ends_streaming_after_the_self_delay() {
+        let mut app = streaming_app(None);
+        receive(&mut app, 1);
+        run_secs(&mut app, SELF_ARRIVAL_DELAY.as_secs_f32() - 0.3);
+        assert_eq!(phase(&app), ZoneArrivalPhase::Streaming);
+        run_secs(&mut app, 0.5);
+        assert_eq!(phase(&app), ZoneArrivalPhase::Ready);
+    }
+
+    #[test]
+    fn without_a_reply_streaming_holds_to_the_backstop() {
+        let mut app = streaming_app(None);
+        run_secs(&mut app, STREAMING_MAX_SECS - 1.0);
+        assert_eq!(phase(&app), ZoneArrivalPhase::Streaming);
+        run_secs(&mut app, 2.0);
+        assert_eq!(phase(&app), ZoneArrivalPhase::Ready);
+    }
+
+    #[test]
+    fn arriving_actors_do_not_end_streaming() {
+        let mut app = streaming_app(None);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities = (1..=28).map(npc).collect();
+        let mut table = kuluu_render::entity_table::EntityTable::default();
+        for id in 1..=28 {
+            table.upsert(&npc(id));
+        }
+        app.insert_resource(table);
+        run_secs(&mut app, 20.0);
+        assert_eq!(phase(&app), ZoneArrivalPhase::Streaming);
+    }
+
+    #[test]
+    fn a_reply_held_from_before_the_arrival_does_not_end_streaming() {
+        let mut app = streaming_app(Some(1));
+        run_secs(&mut app, 10.0);
+        assert_eq!(phase(&app), ZoneArrivalPhase::Streaming);
+        receive(&mut app, 2);
+        app.update();
+        assert_eq!(phase(&app), ZoneArrivalPhase::Ready);
     }
 
     #[test]

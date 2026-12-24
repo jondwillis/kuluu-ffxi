@@ -1,0 +1,48 @@
+{
+ "beads": [
+  "kuluu-next-f6s0.35.2",
+  "kuluu-next-dwfc.4.42"
+ ],
+ "date": "2026-12-24",
+ "actor": "implement-084c-w161",
+ "identities": {
+  "kuluu": "commit 68e021d6d (build/implement-084c-w126/bin/kuluu-68e021d6d), baseline profile, --timing",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, --timing, 1280x720",
+  "server": "shared xi-trial",
+  "fixture": "Surveyref (reference) and Surveynat (Kuluu), Hume male; preflight zone, focal 242, clipping 25 matched"
+ },
+ "costume": {
+  "inputs": "Each client: !exec player:addStatusEffect(xi.effect.COSTUME,{power=N,duration=300,origin=player}), N=31 then 268, then delStatusEffect. Southern San d'Oria !pos 110 0 80/82 230.",
+  "results": {
+   "none": "both clients draw the race model; costume 0",
+   "31": "both clients draw the mandragora for self and other; entity costume 31",
+   "268": "both clients draw the spotted rabbit for self and other; entity costume 268",
+   "removed": "both clients return to the race model without zoning; costume 0"
+  },
+  "compared": "model, size, shadow, nameplate height and camera follow at the 110 spot; Kuluu idle motion animates and Kuluu walk under Costume keeps the model",
+  "not_compared": [
+   "idle motion phase against the reference",
+   "zone-in spawn of a costumed player",
+   "mounts",
+   "other ids"
+  ],
+  "camera_difference": "At !pos 123.4 0 82 230 (benches behind the actor) with power 31, the Kuluu camera sits against a bench and neither creature is visible. The reference keeps its view. Seen twice. The same spot without Costume was clear in Kuluu. Cause not established.",
+  "goldens": [
+   "docs/trial-goldens/costume-none.json",
+   "docs/trial-goldens/costume-power-31.json",
+   "docs/trial-goldens/costume-power-268.json",
+   "docs/trial-goldens/costume-removed.json"
+  ],
+  "golden_tooling": "scripts/pair_state.py entities now carry 'costume' on both sides."
+ },
+ "overlay_restart": {
+  "reference": "stored: artifacts/implement-084c-w110/paeon_sheet.png and levelup_sheet.png",
+  "paeon": "West Ronfaure, BRD99 Kuluu actor, two analysed casts that were not the first of the session. Both draw the golden pattern at +0.5 s and it has left the body at +1.0 s, as in the reference. t0 is the first frame with the pattern.",
+  "level_up": "Two !givexp level-ups (the 5th and 6th of the session). The glow and banner look as stored for Kuluu. The banner and weak glow do not let the V phase be read, so no row rests on it."
+ },
+ "not_run": [
+  "Thunder Thrust, Break and the spare witnesses"
+ ],
+ "animation_report": "No doubled or spasm animation seen under Costume (idle and walk screenshots at about 3 per second). No combat was run. kuluu-next-f6s0.67.86 is not tested by this.",
+ "evidence": "artifacts/implement-084c-w161/"
+}

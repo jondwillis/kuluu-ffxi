@@ -193,6 +193,17 @@ class NextBatch(unittest.TestCase):
         found = next_batch.lock_bundles(ready, 'me', finished={'k-a'})
         self.assertEqual([b['id'] for b, _ in found], ['k-b'])
 
+    def test_a_finished_bundle_that_stays_open_is_listed_with_the_beads_it_hides(self):
+        tracks = [{'issue_id': 'k-a', 'depends_on_id': 'k-x.1', 'type': 'tracks'},
+                  {'issue_id': 'k-a', 'depends_on_id': 'k-closed', 'type': 'tracks'}]
+        ready = [bead('k-a', labels=['lock-bundle'], dependencies=tracks), bead('k-a.1'), bead('k-x.1'), bead('k-x.2'),
+                 bead('k-b', labels=['lock-bundle']), bead('k-b.1'), bead('k-c', labels=['lock-bundle'])]
+        self.assertEqual([b['id'] for b in next_batch.candidates(ready, 'implement', '')], ['k-x.2'])
+        found = next_batch.finished_bundles(ready, {'k-a', 'k-c', 'k-not-ready'})
+        self.assertEqual([(b['id'], count) for b, count in found], [('k-a', 2), ('k-c', 0)])
+        self.assertEqual(next_batch.finished_bundles(ready, {'k-a'}, 'k-b'), [])
+        self.assertEqual(next_batch.finished_bundles(ready, set()), [])
+
     def test_implementation_blockers_rank_by_gaps_opened(self):
         records = {'k-bug1': {'status': 'open', 'issue_type': 'bug'}, 'k-bug2': {'status': 'open', 'issue_type': 'bug'},
                    'k-tool': {'status': 'open', 'issue_type': 'task', 'labels': ['harness']}}

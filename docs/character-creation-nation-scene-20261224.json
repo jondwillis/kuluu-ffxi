@@ -1,0 +1,20 @@
+{
+  "title": "Nation stage of character creation: city scene, crest and text placement",
+  "date": "2026-12-24",
+  "actor": "implement-084c-w150",
+  "beads": ["kuluu-next-7m8.27.1"],
+  "reference_observations": {
+    "source": "recorded 2026-11-15 by survey-61fc (pin 4cb22de, game 30261102_0, baseline, 1280x720); artifacts/parity-survey-61fc/w17/t3/ s11afterpass, s12bastok, s13windurst, s14confirm",
+    "scene": "a city view per highlighted nation; no character, stat block or race title",
+    "crest": "one per nation at the top right, about 45 px square: San d'Oria a gold crown over two black lions on red; Bastok a blue cogwheel around a tower on a pale field; Windurst a green tree on gold",
+    "text": "the heading is centered above the history block; both sit in the middle third of the screen, centered vertically, with no panel behind them",
+    "confirm": "the city, crest and help bar stay under the Register dialog; rows and text are gone"
+  },
+  "dat_data": {
+    "source": "install 30261102_0, file ids 24, 25 and 26 (ROM/0), read with the chunk and scheduler layout of ffxi-dat",
+    "layout": "each file has routines main, loop, mov1 and mov2 and its camera chunks; main holds the zone stage (0x7b) and the loop start (0x73); loop plays mov1 (0x3b); mov1 holds camera routes, clock (0x7d), weather 'suny' (0x7c) and dissolve (0x10) stages and no fade stage (0x0f)",
+    "zones": {"24": 231, "25": 235, "26": 239}
+  },
+  "inference_to_verify": "Files 24, 25 and 26 are the San d'Oria, Bastok and Windurst scenes of this stage. The zone ids and the frames agree; no paired capture has compared the Kuluu camera with the reference's.",
+  "not_observed": ["whether a scene restarts when the cursor returns to a nation", "the transition between two nations' scenes", "the effect of the 0x51 stages in these movies, which Kuluu ignores as the title player does"]
+}

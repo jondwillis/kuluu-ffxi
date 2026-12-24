@@ -1,9 +1,12 @@
 use crate::hud::style::pt;
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
+use bevy::ui::{BackgroundGradient, Gradient};
 use kuluu_snapshot::MyRoom;
 
-use crate::hud::style::{self, theme};
+use super::chrome::{apply_panel_chrome, ChromeLayer, PanelChrome, PANEL_EDGE};
+use super::typography::CatalogueItalic;
+use crate::hud::style::{self, space, text_size, theme};
 use kuluu_render_core::snapshot::SceneState;
 
 #[derive(Resource)]
@@ -111,7 +114,14 @@ impl Plugin for ZoneFlashPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ZoneFlashState>()
             .add_systems(self.spawn_schedule, spawn_zone_flash)
-            .add_systems(Update, update_zone_flash);
+            .add_systems(
+                Update,
+                (
+                    update_zone_flash,
+                    fade_zone_flash_chrome.after(apply_panel_chrome),
+                )
+                    .chain(),
+            );
     }
 }
 
@@ -145,6 +155,19 @@ pub struct ZoneFlashBanner;
 #[derive(Component)]
 pub struct ZoneFlashLabel;
 
+/// Opacity of the banner for this frame, from 0 to 1.
+#[derive(Component)]
+pub struct ZoneFlashAlpha(pub f32);
+
+/// The unfaded paint of one shared chrome node under the banner.
+#[derive(Component, Clone)]
+struct ChromePaint {
+    gradient: Option<BackgroundGradient>,
+    image: Option<Color>,
+    fill: Option<Color>,
+    edge: Option<BorderColor>,
+}
+
 pub fn spawn_zone_flash(mut commands: Commands) {
     commands
         .spawn((
@@ -159,20 +182,23 @@ pub fn spawn_zone_flash(mut commands: Commands) {
                     ..default()
                 },
                 width: pt(300.0),
-                padding: UiRect::axes(pt(16.0), pt(8.0)),
+                padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.times(4.0).val()),
                 border: UiRect::all(pt(1.0)),
                 justify_content: JustifyContent::Center,
                 display: Display::None,
                 ..default()
             },
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::FRAME_EDGE),
+            PanelChrome::PLAIN,
+            BackgroundColor(Color::NONE),
+            BorderColor::all(PANEL_EDGE),
+            ZoneFlashAlpha(1.0),
         ))
         .with_children(|p| {
             p.spawn((
                 ZoneFlashLabel,
+                CatalogueItalic,
                 Text::new(""),
-                style::text_font(20.0),
+                style::text_font(text_size::BODY),
                 TextColor(theme::TITLE),
             ));
         });
@@ -183,7 +209,7 @@ pub fn update_zone_flash(
     time: Res<Time>,
     resolver: Option<Res<ZoneNameResolver>>,
     mut flash: ResMut<ZoneFlashState>,
-    mut banner_q: Query<(&mut Node, &mut BackgroundColor, &mut BorderColor), With<ZoneFlashBanner>>,
+    mut banner_q: Query<(&mut Node, &mut ZoneFlashAlpha), With<ZoneFlashBanner>>,
     mut label_q: Query<(&mut Text, &mut TextColor), With<ZoneFlashLabel>>,
 ) {
     let current_zone = state.snapshot.zone_id;
@@ -199,7 +225,7 @@ pub fn update_zone_flash(
         *t += time.delta_secs();
     }
 
-    let Ok((mut node, mut bg, mut border)) = banner_q.single_mut() else {
+    let Ok((mut node, mut banner_alpha)) = banner_q.single_mut() else {
         return;
     };
     let Ok((mut text, mut tc)) = label_q.single_mut() else {
@@ -244,14 +270,89 @@ pub fn update_zone_flash(
         let fade_t = (t - HOLD_SECS) / FADE_SECS;
         1.0 - fade_t.clamp(0.0, 1.0)
     };
-    bg.0 = with_alpha(theme::FRAME_BG, alpha * 0.85);
-    *border = BorderColor::all(with_alpha(theme::FRAME_EDGE, alpha));
-    tc.0 = with_alpha(theme::TITLE, alpha);
+    banner_alpha.0 = alpha;
+    tc.0 = faded(theme::TITLE, alpha);
 }
 
-fn with_alpha(c: Color, a: f32) -> Color {
-    let s = c.to_srgba();
-    Color::srgba(s.red, s.green, s.blue, a.clamp(0.0, 1.0))
+type PaintNode = (
+    Option<&'static ChromePaint>,
+    Option<&'static mut BackgroundGradient>,
+    Option<&'static mut ImageNode>,
+    Option<&'static mut BackgroundColor>,
+    Option<&'static mut BorderColor>,
+);
+
+/// Fades the shared chrome with the label. The chrome owner paints its layers
+/// once, so the first paint seen on each node is the value at full opacity.
+fn fade_zone_flash_chrome(
+    mut commands: Commands,
+    banner_q: Query<(&ZoneFlashAlpha, &Children), With<ZoneFlashBanner>>,
+    layers: Query<(), With<ChromeLayer>>,
+    children: Query<&Children>,
+    mut paints: Query<PaintNode>,
+) {
+    let Ok((&ZoneFlashAlpha(alpha), roots)) = banner_q.single() else {
+        return;
+    };
+    let nodes: Vec<Entity> = roots
+        .iter()
+        .filter(|root| layers.contains(*root))
+        .flat_map(|root| std::iter::once(root).chain(children.iter_descendants(root)))
+        .collect();
+    for entity in nodes {
+        let Ok((paint, gradient, image, fill, edge)) = paints.get_mut(entity) else {
+            continue;
+        };
+        let paint = paint.cloned().unwrap_or_else(|| {
+            let paint = ChromePaint {
+                gradient: gradient.as_deref().cloned(),
+                image: image.as_ref().map(|image| image.color),
+                fill: fill.as_ref().map(|fill| fill.0),
+                edge: edge.as_deref().copied(),
+            };
+            commands.entity(entity).insert(paint.clone());
+            paint
+        });
+        if let (Some(mut gradient), Some(base)) = (gradient, paint.gradient) {
+            let want = faded_gradient(base, alpha);
+            if *gradient != want {
+                *gradient = want;
+            }
+        }
+        if let (Some(mut image), Some(base)) = (image, paint.image) {
+            let want = faded(base, alpha);
+            if image.color != want {
+                image.color = want;
+            }
+        }
+        if let (Some(mut fill), Some(base)) = (fill, paint.fill) {
+            fill.0 = faded(base, alpha);
+        }
+        if let (Some(mut edge), Some(base)) = (edge, paint.edge) {
+            *edge = BorderColor {
+                top: faded(base.top, alpha),
+                right: faded(base.right, alpha),
+                bottom: faded(base.bottom, alpha),
+                left: faded(base.left, alpha),
+            };
+        }
+    }
+}
+
+fn faded(c: Color, alpha: f32) -> Color {
+    c.with_alpha(c.alpha() * alpha)
+}
+
+fn faded_gradient(mut gradient: BackgroundGradient, alpha: f32) -> BackgroundGradient {
+    for part in &mut gradient.0 {
+        // The shared chrome draws linear gradients only.
+        if let Gradient::Linear(linear) = part {
+            for stop in &mut linear.stops {
+                stop.color = faded(stop.color, alpha);
+            }
+        }
+    }
+    gradient
 }
 
 #[cfg(test)]
@@ -307,6 +408,56 @@ mod tests {
         enhanced.init_schedule(Spawn);
         enhanced.add_plugins(ZoneFlashPlugin::new(Spawn));
         assert_eq!(banners(&mut enhanced), 1);
+    }
+
+    #[test]
+    fn the_box_takes_the_shared_chrome() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.run_system_once(spawn_zone_flash).unwrap();
+        assert_eq!(
+            world
+                .query_filtered::<(), (With<ZoneFlashBanner>, With<PanelChrome>)>()
+                .iter(&world)
+                .count(),
+            1
+        );
+        assert!(world
+            .query::<&BorderColor>()
+            .iter(&world)
+            .all(|edge| *edge != BorderColor::all(theme::FRAME_EDGE)));
+        assert!(world
+            .query::<&BackgroundColor>()
+            .iter(&world)
+            .all(|fill| fill.0 != theme::FRAME_BG));
+    }
+
+    #[test]
+    fn the_shared_chrome_fades_with_the_banner_and_back() {
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy::ui::{ColorStop, LinearGradient};
+        let base: BackgroundGradient = LinearGradient::to_bottom(vec![ColorStop::percent(
+            Color::srgba(1.0, 1.0, 1.0, 0.8),
+            0.0,
+        )])
+        .into();
+        let mut world = World::new();
+        world.run_system_once(spawn_zone_flash).unwrap();
+        let banner = world
+            .query_filtered::<Entity, With<ZoneFlashBanner>>()
+            .single(&world)
+            .unwrap();
+        let layer = world
+            .spawn((ChromeLayer, base.clone(), ChildOf(banner)))
+            .id();
+        for alpha in [0.5, 1.0] {
+            world.get_mut::<ZoneFlashAlpha>(banner).unwrap().0 = alpha;
+            world.run_system_once(fade_zone_flash_chrome).unwrap();
+            assert_eq!(
+                *world.get::<BackgroundGradient>(layer).unwrap(),
+                faded_gradient(base.clone(), alpha)
+            );
+        }
     }
 
     #[test]

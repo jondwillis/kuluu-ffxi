@@ -239,30 +239,50 @@
   {
    "family": "macros",
    "scenario": "Edit Macros auto-translate list: the category preview in the edited line draws its brackets",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference previews the highlighted category with lenticular brackets; Kuluu's macro line draws two missing-glyph boxes there. The Kuluu chat line draws them correctly.",
+   "reason": "Kuluu 03dba39fb: the line preview draws lenticular bracket glyphs, no missing-glyph box.",
    "bead": "kuluu-next-l1cmj",
-   "evidence": "docs/macro-line-tab-paired-observations-implement-084c-w82-20261224.json; artifacts/implement-084c-w82/r1_ref.png, l1_kuluu.png; Kuluu 34cf95d98, shared xi-trial, 2026-12-24, implement-084c-w82",
+   "evidence": "artifacts/implement-084c-w167/bracket_pair_4x.png, artifacts/implement-084c-w167/bracket_category_kuluu.png",
    "identity": "november"
   },
   {
    "family": "macros",
    "scenario": "Edit Macros set view: grid panel and macro cell size",
    "status": "matched",
-   "reason": "Grid 478x82 at x 16 against 480x87; cells 40x32 at pitch 48 in both. Flat plates are presentation inside the tolerance.",
+   "reason": "Grid 478x82 against 480x87; cells 40x32 at pitch 48; names cut between letters. Flat plates are presentation inside the tolerance.",
    "bead": "kuluu-next-zqlo.31.2",
-   "evidence": "docs/ui-migration-check-batch4-implement-084c-w118-20261224.json; Kuluu 6d2484df8; artifacts/implement-084c-w118/m06_kuluu.png vs artifacts/implement-084c-w87/macros4_ref.png",
+   "evidence": "docs/ui-check-round2-bef-implement-084c-w154-20261224.json; Kuluu 68e021d6d; artifacts/implement-084c-w154/pair_set.png",
    "identity": "november"
   },
   {
    "family": "macros",
    "scenario": "Edit Macros editor and its Options menus: padding, panel size and menu style",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Editor 366x251 at 16,45, fields, Prev/Next, title right of centre and pill Options 112 wide agree; rows sit about 4 px higher and book Options about 16 px left. Text weight is kuluu-next-zqlo.31.20.",
+   "bead": "kuluu-next-zqlo.31.2",
+   "evidence": "docs/ui-check-round2-bef-implement-084c-w154-20261224.json; Kuluu 68e021d6d; artifacts/implement-084c-w154/pair_ed.png, pair_opt.png, pair_o3.png",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Held macro palette: frame strip, cell size and cursor pointer",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Editor panel, fields and line pitch agree. Button Options is 127x66 against 112x74, line Options 112x71 against 112x80, the Macro title is centred (reference right of centre) and the Prev/Next arrows are about a third as wide.",
+   "reason": "Cells are about 84x36 against 80x32, and Kuluu draws flat plates with no menu frame strip and no cursor pointer. Reference cells are bevelled inside a framed strip.",
    "bead": "kuluu-next-zqlo.31.2",
-   "evidence": "docs/ui-migration-check-batch4-implement-084c-w118-20261224.json; Kuluu 6d2484df8; artifacts/implement-084c-w118/{ed,lo,f}.png",
+   "evidence": "docs/ui-check-round2-bef-implement-084c-w154-20261224.json; Kuluu 68e021d6d; artifacts/implement-084c-w154/pair_pal.png",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Edit Macros auto-translate picker rows: text face and bracket shape",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 03dba39fb draws picker rows in the italic menu face with slanted thin brackets; the reference uses the upright body face with filled lenticular brackets.",
+   "bead": "kuluu-next-zqlo.31.28",
+   "evidence": "artifacts/implement-084c-w167/bracket_pair_4x.png, artifacts/implement-084c-w82/r1_ref.png",
    "identity": "november"
   }
  ]

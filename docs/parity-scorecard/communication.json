@@ -189,30 +189,30 @@
   {
    "family": "communication",
    "scenario": "Friend List > To List empty state ('No friends registered.')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.4",
-   "evidence": "docs/ui-migration-check-batch4-implement-084c-w118-20261224.json; Kuluu 6d2484df8; artifacts/implement-084c-w118/s04_kuluu.png vs artifacts/communications-568a/friend-list-empty.png",
-   "reason": "Pane is 460x314 against 366x251; the Friend List menu is 220 wide against 112; FFXI ID is in the pane, not the name box; no pane pointer.",
+   "evidence": "docs/ui-check-round2-bef-implement-084c-w154-20261224.json; Kuluu 68e021d6d; artifacts/implement-084c-w154/pair_e3.png",
+   "reason": "Pane 366x250, FFXI ID in the name box under Handle, pane pointer and notice agree; notice sits 10 px right and 6 px low.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
   {
    "family": "communication",
    "scenario": "Friend List > Messages list header",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.4",
-   "evidence": "docs/ui-migration-check-batch4-implement-084c-w118-20261224.json; Kuluu 6d2484df8; artifacts/implement-084c-w118/s05_kuluu.png vs artifacts/communications-568a/friend-list-messages.png",
-   "reason": "Pane is 460x314 against 366x251; the header bar is plum and stops short, where the reference bar is red and full width.",
+   "evidence": "docs/ui-check-round2-bef-implement-084c-w154-20261224.json; Kuluu 68e021d6d; artifacts/implement-084c-w154/pair_e3.png",
+   "reason": "Pane, red header bar and four columns agree; the bar is inset 11 px and columns sit 11 px right of the reference.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
   {
    "family": "communication",
    "scenario": "Friend List > Online Stat. chooser (Online, Away, Invisible)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.4",
-   "evidence": "docs/ui-migration-check-batch4-implement-084c-w118-20261224.json; Kuluu 6d2484df8; artifacts/implement-084c-w118/s06_kuluu.png vs artifacts/communications-568a/friend-list-online.png",
-   "reason": "Chooser spans x 690-1148, 92 high, against x 784-1150, 66 high, and covers the Friend List menu (220 wide against 112).",
+   "evidence": "docs/ui-check-round2-bef-implement-084c-w154-20261224.json; Kuluu 68e021d6d; artifacts/implement-084c-w154/pair_e2.png",
+   "reason": "Chooser x 784-1154, 64 high against 67, three icons and gold star agree.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -228,11 +228,11 @@
   {
    "family": "communication",
    "scenario": "Blacklist: /blist add <name> hides that player's say and tell; Blacklist window list",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.4",
-   "evidence": "docs/ui-migration-check-batch4-implement-084c-w118-20261224.json; Kuluu 6d2484df8; artifacts/implement-084c-w118/bl.png",
+   "evidence": "docs/ui-check-round2-bef-implement-084c-w154-20261224.json; Kuluu 68e021d6d; artifacts/implement-084c-w154/pair_e1.png, pair_e5.png",
    "identity": "november",
-   "reason": "Add, delete, rows and the Delete options agree. The pane is 460x314 against 366x251 and the Options box 24 high against 30.",
+   "reason": "Pane 366x250, rows at pitch 16, dark red cursor bar and Delete options agree. Names sit 10 px right and 6 px low, and the selected name is gold where the reference is white.",
    "reason_class": "needs-fix"
   },
   {
@@ -1480,10 +1480,10 @@
   {
    "family": "communication",
    "scenario": "Linkshell Concierge recruitment listings (s2c 0x048) fill the concierge window: reference opens 'Linkshells Seeking Members' with name, language and members-left rows with colour icons; Kuluu receives the same packets but event 6100 stalls at an unsupported 0x71 and no window opens",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.4",
-   "evidence": "docs/ui-migration-check-batch4-implement-084c-w118-20261224.json; Kuluu 6d2484df8; artifacts/implement-084c-w118/cc.png",
-   "reason": "Rows, order, row pitch and filter box agree. The pane is 460x313 against 366x251, the title box has no item picture and the unfocused column header has no pale bar.",
+   "evidence": "docs/ui-check-round2-bef-implement-084c-w154-20261224.json; Kuluu 68e021d6d; artifacts/implement-084c-w154/pair_c1.png, pair_c2.png",
+   "reason": "Window opens: picture title box, header bar (pale when unfocused), three rows with colour dots, filter box 112x87 against 112x92. Header and rows sit 6 px low and the bar is inset 10 px.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -1579,6 +1579,16 @@
    "status": "matched",
    "bead": "kuluu-next-zdd.7.8",
    "evidence": "artifacts/implement-084c-w16/mute1_2s_ref.png and mute1_2s_kuluu.png, mute1_10s_ref.png and mute1_10s_kuluu.png (no compass or clock), mute1_pre_ref.png and mute1_pre_kuluu.png (both drawn before /mutelist). Kuluu cd9a54d45, empty list, baseline profile",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List menu: row icons beside To List, Messages and Online Stat.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws an icon left of each pill row; Kuluu draws the three pills with no icons.",
+   "bead": "kuluu-next-zqlo.31.4",
+   "evidence": "docs/ui-check-round2-bef-implement-084c-w154-20261224.json; Kuluu 68e021d6d; artifacts/implement-084c-w154/pair_e4.png",
    "identity": "november"
   }
  ]
