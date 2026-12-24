@@ -163,7 +163,8 @@ Portal registration and map entitlement are distinct in this scenario.
 With the map key item owned (paired 2026-12-24), the reference draws the zone sheet while the cursor is on the Portal #2 row.
 The fare prompt, the Nowhere row, Escape and zoning remove it, and the refusal returns to the list with the sheet.
 The sheet carries a pulsing marker for every portal of the map and an `Eschan Portal` label on the hovered one.
-Kuluu lacks those markers and the label (`kuluu-next-f6s0.20.46`).
+The map of the sheet lets about a twentieth of the scene through in linear light; the black beside the map image does not.
+That figure is a least-squares fit of the frame with the sheet against the same frame without it.
 The exact original denial branch remains open.
 
 ### R7. Secondary preview (sub-case 2 callback) [bin]
