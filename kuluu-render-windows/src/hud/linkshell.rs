@@ -858,7 +858,9 @@ fn update_naming_form(
     // Runs for a closed form too, so no pointer stays on a hidden box.
     for (cell, mut field) in &mut fields {
         let focused = focus == Some(cell.0);
-        MenuField::set(&mut field, focused, focused);
+        // The reference draws no pointer at the lit name box, where it would
+        // stand on the shell icon.
+        MenuField::set(&mut field, focused, focused && cell.0 != NamingField::Name);
     }
     for (cell, mut cell_focus, mut cursor, _) in &mut buttons {
         let focused = focus == Some(cell.0);
@@ -1376,7 +1378,7 @@ mod tests {
             let mut marked: Vec<NamingField> = world
                 .query::<(&NamingCell, &MenuField)>()
                 .iter(world)
-                .filter(|(_, field)| field.lit && field.pointed)
+                .filter(|(_, field)| field.lit)
                 .map(|(cell, _)| cell.0)
                 .collect();
             marked.extend(
@@ -1400,6 +1402,18 @@ mod tests {
             open(&mut app, cursor);
             assert_eq!(marked(&mut app), [field]);
             let world = app.world_mut();
+            let pointed: Vec<NamingField> = world
+                .query::<(&NamingCell, &MenuField)>()
+                .iter(world)
+                .filter(|(_, field)| field.pointed)
+                .map(|(cell, _)| cell.0)
+                .collect();
+            let wants_pointer = field.channel().is_some();
+            assert_eq!(
+                pointed,
+                if wants_pointer { vec![field] } else { vec![] },
+                "the name box lights without a pointer"
+            );
             for (label, color) in world
                 .query::<(&NamingSliderLabel, &TextColor)>()
                 .iter(world)

@@ -345,7 +345,7 @@ fn present_options(
                 .iter()
                 .map(|label| MenuListRow {
                     enabled: *label != "Paste" || sets.clipboard.is_some(),
-                    ..MenuListRow::new(*label)
+                    ..MenuListRow::pill(*label)
                 })
                 .collect(),
             cursor: Some(cursor),
@@ -672,6 +672,11 @@ mod tests {
             .map(|shown| shown.label)
             .collect();
         assert_eq!(labels, EQUIP_SET_OPTIONS);
+        let list = app.world().get::<MenuList>(window).expect("the list");
+        assert!(
+            list.rows.iter().all(|row| row.pill),
+            "each Options row draws on a pill"
+        );
         let mut clickable: Vec<usize> = app
             .world_mut()
             .query::<(&ProviderMenuRow, &ChildOf)>()
