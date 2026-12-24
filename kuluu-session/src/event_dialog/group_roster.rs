@@ -5,7 +5,10 @@
 //! membership. GROUP_LIST updates an existing record and supplies its member
 //! number. A map session owns one roster, so zoning and disconnect drop it.
 
+use std::collections::HashMap;
+
 use ffxi_event::vm::scene::{GroupMember, GroupRoster};
+use ffxi_event::vm::{MogVisitMembers, MOG_VISIT_SLOTS};
 
 /// GROUP_TBL and GROUP_LIST Kind values that address group zero.
 const GROUP_ZERO_KINDS: [u8; 2] = [0, 5];
@@ -27,6 +30,59 @@ pub(crate) struct GroupListRecord {
     pub table_position: u16,
     pub member_number: u8,
     pub party_no: u8,
+}
+
+/// What GROUP_LIST and GROUP_ATTR say about a member beyond its roster record.
+#[derive(Debug, Default)]
+pub(crate) struct MemberDetails(HashMap<u32, MemberDetail>);
+
+#[derive(Debug, Default)]
+struct MemberDetail {
+    name: String,
+    open_mog: bool,
+}
+
+impl MemberDetails {
+    /// Record a member's Mog House state, and its name when the packet has one.
+    pub(crate) fn note(&mut self, identity: u32, name: Option<&str>, open_mog: bool) {
+        let detail = self.0.entry(identity).or_default();
+        if let Some(name) = name {
+            detail.name = name.to_string();
+        }
+        detail.open_mog = open_mog;
+    }
+
+    /// The member names by alliance display slot.
+    pub(crate) fn names(&self, roster: &GroupRoster) -> Vec<String> {
+        display_slots(roster)
+            .map(|identity| {
+                identity
+                    .and_then(|id| self.0.get(&id))
+                    .map(|detail| detail.name.clone())
+                    .unwrap_or_default()
+            })
+            .collect()
+    }
+
+    /// The members with an open Mog House, by alliance display slot.
+    pub(crate) fn open_mog_houses(&self, roster: &GroupRoster) -> MogVisitMembers {
+        let mut open = [None; MOG_VISIT_SLOTS];
+        for (slot, identity) in open.iter_mut().zip(display_slots(roster)) {
+            *slot = identity.filter(|id| self.0.get(id).is_some_and(|detail| detail.open_mog));
+        }
+        open
+    }
+}
+
+/// The roster in display order: slot 0 is the local player, left empty, then every other member.
+fn display_slots(roster: &GroupRoster) -> impl Iterator<Item = Option<u32>> + '_ {
+    std::iter::once(None).chain(
+        roster
+            .members
+            .iter()
+            .filter(|member| member.identity != roster.local_identity)
+            .map(|member| Some(member.identity)),
+    )
 }
 
 /// Apply a GROUP_TBL. Listed members keep their display position and member
@@ -182,6 +238,21 @@ mod tests {
         assert_eq!(group.members[0].member_number, 1);
         assert!(apply_table(&mut group, 0, &[]));
         assert!(group.members.is_empty());
+    }
+
+    #[test]
+    fn open_mog_houses_and_names_follow_the_display_slots_without_the_player() {
+        let mut group = roster();
+        apply_table(&mut group, 0, &[entry(LOCAL, 1, 0), entry(MATE, 2, 0)]);
+        let mut details = MemberDetails::default();
+        details.note(LOCAL, Some("Me"), true);
+        details.note(MATE, Some("Mate"), true);
+        assert_eq!(details.names(&group), ["", "Mate"]);
+        let open = details.open_mog_houses(&group);
+        assert_eq!(&open[..3], [None, Some(MATE), None]);
+        details.note(MATE, None, false);
+        assert_eq!(details.open_mog_houses(&group), [None; MOG_VISIT_SLOTS]);
+        assert_eq!(details.names(&group), ["", "Mate"]);
     }
 
     #[test]

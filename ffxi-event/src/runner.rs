@@ -500,6 +500,11 @@ impl DialogRunner {
         self.vm.set_player_name(name);
     }
 
+    /// Install the members with an open Mog House; see [`EventVm::set_mog_visit_members`].
+    pub fn set_mog_visit_members(&mut self, members: crate::vm::MogVisitMembers) {
+        self.vm.set_mog_visit_members(members);
+    }
+
     /// Install the local player's race code for the VM's player-data operand;
     /// see [`EventVm::set_player_race`].
     pub fn set_player_race(&mut self, race: u8) {

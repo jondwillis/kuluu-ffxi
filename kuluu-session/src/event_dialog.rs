@@ -337,6 +337,8 @@ pub struct DialogSession {
     actor_table_positions: std::collections::HashMap<u32, u16>,
     /// Party and alliance records that event member selectors resolve through.
     group: ffxi_event::vm::scene::GroupRoster,
+    /// Member names and open Mog Houses, which the roster does not carry.
+    member_details: group_roster::MemberDetails,
     /// The global weather forecast table 0x72 GETWEATHER reads, loaded once
     /// from the install's forecast DATs and shared across every runner
     /// (research/XiEvents/OpCodes/0x0072.md). `None` until the first event
@@ -420,7 +422,9 @@ impl DialogSession {
             player: DialogPlayer {
                 name: player_name,
                 race: None,
+                member_names: Vec::new(),
             },
+            member_details: Default::default(),
             player_id: 0,
             loaded_event_zone: None,
             loaded_string_zone: None,
@@ -705,6 +709,7 @@ impl DialogSession {
                     }
                     runner.set_group_roster(self.group.clone());
                 }
+                runner.set_mog_visit_members(self.member_details.open_mog_houses(&self.group));
             },
         ) else {
             return undriveable(UndriveableReason::NoEventEntry);
@@ -1607,9 +1612,28 @@ impl DialogSession {
         &self.group
     }
 
+    /// Keep what a GROUP_LIST adds to the roster: the member's name and Mog House.
+    pub(crate) fn note_member_list_detail(
+        &mut self,
+        identity: u32,
+        name: Option<&str>,
+        open_mog: bool,
+    ) {
+        self.member_details.note(identity, name, open_mog);
+        self.publish_group();
+    }
+
+    /// Keep the Mog House state that a GROUP_ATTR carries.
+    pub(crate) fn note_member_attr_detail(&mut self, identity: u32, open_mog: bool) {
+        self.member_details.note(identity, None, open_mog);
+        self.publish_group();
+    }
+
     fn publish_group(&mut self) {
+        self.player.member_names = self.member_details.names(&self.group);
         if let Some(runner) = &mut self.runner {
             runner.set_group_roster(self.group.clone());
+            runner.set_mog_visit_members(self.member_details.open_mog_houses(&self.group));
         }
     }
 
@@ -3400,6 +3424,7 @@ fn frame_to_dialog(
             &params,
         );
         let text = substitute_entity_names(text, &params, items);
+        let text = substitute_member_names(text, &player.member_names);
         let text = substitute_event_strings(text, &string_slots);
         let text = substitute_name_slots(text, &params, &name_slots);
         let text = substitute_title_names(text, &params, items);
@@ -3570,6 +3595,8 @@ pub struct DialogPlayer {
     pub name: String,
     /// The race byte of the player's own appearance; `None` before s2c 0x051.
     pub race: Option<u8>,
+    /// Group member names by alliance display slot; slot 0, the player, is empty.
+    pub member_names: Vec<String>,
 }
 
 impl DialogPlayer {
@@ -3578,6 +3605,7 @@ impl DialogPlayer {
         Self {
             name: name.to_string(),
             race: None,
+            member_names: Vec::new(),
         }
     }
 
@@ -4279,6 +4307,14 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
         Some(items.slot_name(id).unwrap_or_default())
     });
     ffxi_dat::dmsg::strip_case_markers(&text)
+}
+
+/// Resolve `{MemberName:N}`: the name of the group member in display slot N. A slot with no
+/// member prints nothing; the script hides that row.
+fn substitute_member_names(text: String, names: &[String]) -> String {
+    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_MEMBER_NAME, &|slot| {
+        Some(names.get(slot).cloned().unwrap_or_default())
+    })
 }
 
 /// Resolve `{AreaName:N}`, where `params[N]` is a zone id, and `{ZoneName:Z}`,
@@ -10348,6 +10384,7 @@ pub(crate) mod tests {
             let player = DialogPlayer {
                 name: "Zeid".into(),
                 race,
+                member_names: Vec::new(),
             };
             substitute_names(ffxi_event::clean_display(&text, &[]), &player, None)
         };
@@ -10392,6 +10429,7 @@ pub(crate) mod tests {
             DialogPlayer {
                 name: String::new(),
                 race,
+                member_names: Vec::new(),
             }
             .is_female()
         };
@@ -10414,10 +10452,12 @@ pub(crate) mod tests {
         let male = DialogPlayer {
             name: "Surveysevr".to_string(),
             race: Some(1),
+            member_names: Vec::new(),
         };
         let female = DialogPlayer {
             name: "Surveysevr".to_string(),
             race: Some(2),
+            member_names: Vec::new(),
         };
         assert_eq!(
             substitute_names(line(), &male, None),

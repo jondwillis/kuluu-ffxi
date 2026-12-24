@@ -32,8 +32,8 @@ use crate::cue::{
 };
 use crate::opcode_meta::{
     OPCODE_META, OP_B7, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET,
-    OP_MENU, OP_MOVE, OP_NAMESET, OP_RENDERFLAG, OP_REQRESET, OP_STATUSSET, OP_STRINGOPS,
-    OP_SUBSCHED, OP_WINDOW,
+    OP_MENU, OP_MOGHOUSE_VISIT, OP_MOVE, OP_NAMESET, OP_RENDERFLAG, OP_REQRESET, OP_STATUSSET,
+    OP_STRINGOPS, OP_SUBSCHED, OP_WINDOW,
 };
 use crate::server_cancel::{ServerCancel, ServerCancelOutcome};
 
@@ -833,6 +833,19 @@ const WORK_STR_WRITE_LEN: usize = 64;
 const WORK_ZONE_LEN: usize = 96;
 /// String writes start below this zone word, as the reference limits them.
 const WORK_ZONE_STR_WRITE_LEN: usize = 0x50;
+/// Alliance member slots of the reference's party table.
+pub const MOG_VISIT_SLOTS: usize = 20;
+
+/// The server id of each member with an open Mog House, by alliance display slot. The local
+/// player's slot stays `None`.
+pub type MogVisitMembers = [Option<u32>; MOG_VISIT_SLOTS];
+
+const MOG_VISIT_MASK: u8 = 1;
+const MOG_VISIT_PICK: u8 = 2;
+const MOG_VISIT_MASK_OFS: usize = 2;
+const MOG_VISIT_CHOICE_OFS: usize = 2;
+const MOG_VISIT_ID_OFS: usize = 4;
+
 const WORK_ZONE_BASE: u32 = 4096;
 /// [`OP_WINDOW`] case 9: read the Casting Time pane's remaining units.
 const CASTING_TIME_READ: u8 = 0x09;
@@ -1249,6 +1262,8 @@ pub struct EventVm {
     player_name: Option<[u8; 16]>,
     /// Event-data provider entry 67, read by 0xDA. `None` means the provider or entry is absent.
     event_data_entry_67: Option<u32>,
+    /// Alliance members with an open Mog House, read by [`OP_MOGHOUSE_VISIT`].
+    mog_visit_members: MogVisitMembers,
     /// The shared Casting Time pane that [`OP_WINDOW`] case 9 reads. `None` in
     /// a host that never installs it, where case 9 writes 0 as for a closed pane.
     casting_time: Option<crate::CastingTimeReadout>,
@@ -1729,6 +1744,7 @@ impl EventVm {
             player_race: None,
             player_name: None,
             event_data_entry_67: None,
+            mog_visit_members: [None; MOG_VISIT_SLOTS],
             casting_time: None,
             zone_rects: Arc::new(Vec::new()),
             current_zone: 0,
@@ -2195,6 +2211,13 @@ impl EventVm {
     pub fn set_player_race(&mut self, race: u8) {
         self.player_race = Some(race);
         let mut land = |child: &mut EventVm| child.set_player_race(race);
+        self.for_each_child_vm(&mut land);
+    }
+
+    /// Install the members that [`OP_MOGHOUSE_VISIT`] offers. Child VMs read the same list.
+    pub fn set_mog_visit_members(&mut self, members: MogVisitMembers) {
+        self.mog_visit_members = members;
+        let mut land = |child: &mut EventVm| child.set_mog_visit_members(members);
         self.for_each_child_vm(&mut land);
     }
 
@@ -5125,6 +5148,16 @@ impl EventVm {
                     self.cues.push(EventCue::PresentationKeep);
                     self.advance(op);
                 }
+                OP_MOGHOUSE_VISIT => {
+                    let Some(&sub) = self.event_data.get(self.exec_pointer + 1) else {
+                        return StepResult::Unimplemented(op);
+                    };
+                    let Some(width) = crate::opcode_meta::sub_size(op, sub) else {
+                        return StepResult::Unimplemented(op);
+                    };
+                    self.run_mog_visit(sub);
+                    self.exec_pointer += width as usize;
+                }
                 op if op as usize >= OPCODE_META.len() => {
                     self.finished = true;
                     return self.finish_result();
@@ -5149,6 +5182,29 @@ impl EventVm {
             .get(self.exec_pointer + 1)
             .and_then(|&sub| crate::opcode_meta::sub_size(op, sub))
             .unwrap_or(fixed)
+    }
+
+    /// Case 1 stores a bit for each open member slot. Case 2 turns the picked slot at +2
+    /// into that member's id at +4, or 0.
+    fn run_mog_visit(&mut self, sub: u8) {
+        match sub {
+            MOG_VISIT_MASK => {
+                let mask = self
+                    .mog_visit_members
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, member)| member.is_some())
+                    .fold(0, |mask, (slot, _)| mask | (1 << slot));
+                self.setworkofs(MOG_VISIT_MASK_OFS, mask, 0);
+            }
+            MOG_VISIT_PICK => {
+                let member = usize::try_from(self.getworkofs(MOG_VISIT_CHOICE_OFS, 0))
+                    .ok()
+                    .and_then(|slot| self.mog_visit_members.get(slot).copied().flatten());
+                self.setworkofs(MOG_VISIT_ID_OFS, member.unwrap_or(0) as i32, 0);
+            }
+            _ => {}
+        }
     }
 
     fn advance(&mut self, op: u8) {
@@ -12834,6 +12890,46 @@ mod tests {
                 name: *b"Surveyfour\0\0\0\0\0\0",
             }]
         );
+    }
+
+    /// 0xC2: case 1 marks each open member slot, and case 2 turns the picked slot into the id.
+    #[test]
+    fn mog_house_visit_writes_the_member_mask_and_the_picked_id() {
+        const MASK: usize = 1;
+        const CHOICE: usize = 2;
+        const PICK: usize = 3;
+        let data = vec![
+            OP_MOGHOUSE_VISIT,
+            MOG_VISIT_MASK,
+            MASK as u8,
+            0,
+            OP_MOGHOUSE_VISIT,
+            MOG_VISIT_PICK,
+            CHOICE as u8,
+            0,
+            PICK as u8,
+            0,
+            OP_END,
+        ];
+        let mut members: MogVisitMembers = [None; MOG_VISIT_SLOTS];
+        members[1] = Some(0x0101);
+        members[3] = Some(0x0303);
+        for (open, choice, mask, id) in [
+            (members, 1, 0b1010, 0x0101),
+            (members, 3, 0b1010, 0x0303),
+            (members, 0, 0b1010, 0),
+            (members, 2, 0b1010, 0),
+            (members, 20, 0b1010, 0),
+            ([None; MOG_VISIT_SLOTS], 1, 0, 0),
+        ] {
+            let mut e = vm(data.clone(), vec![]);
+            e.set_mog_visit_members(open);
+            e.actor_state.lock().unwrap().work_local[CHOICE] = choice;
+            assert_eq!(e.step(), StepResult::Done);
+            let work = e.actor_state.lock().unwrap().work_local;
+            assert_eq!([work[MASK], work[PICK]], [mask, id], "choice {choice}");
+            assert_eq!(e.exec_pointer(), 10);
+        }
     }
 
     /// 0xB5 case 0: the event entity's display name becomes the work string the

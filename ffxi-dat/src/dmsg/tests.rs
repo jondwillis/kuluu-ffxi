@@ -549,6 +549,23 @@ fn menu_splits_after_a_parameter_equal_to_the_selection_code() {
 }
 
 #[test]
+fn a_run_of_item_code_rows_is_a_member_list() {
+    let mut entry = vec![b'?', CC_SELECTION, b'N'];
+    for slot in 1..=5 {
+        entry.extend([CC_NEWLINE, CC_ITEM, slot]);
+    }
+    let short = [b'?', CC_SELECTION, b'N', CC_NEWLINE, CC_ITEM, 1];
+    let dat = StringDat::parse(&synth(&[&entry, &short])).expect("parse");
+    let (_, options) = dat.menu(0).expect("is a menu");
+    assert_eq!(options[0], "N");
+    for (slot, option) in options.iter().enumerate().skip(1) {
+        assert_eq!(option, &format!("{{{MARKER_MEMBER_NAME}:{slot}}}"));
+    }
+    let (_, options) = dat.menu(1).expect("is a menu");
+    assert_eq!(options[1], format!("{{{MARKER_ITEM}:1}}"));
+}
+
+#[test]
 fn message_cue_is_not_layout_or_displayed_text() {
     let entry = [b'A', CC_SELECTION, b'B', CC_MESSAGE_CUE, CC_NEWLINE, b'C'];
     let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
