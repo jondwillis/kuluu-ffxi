@@ -692,8 +692,9 @@ pub enum EventCue {
     /// 0xB6 cases 0x0B, 0x0D and 0x16: give the actor a whole look. `face` is the
     /// face word, face * 2 + hair. `equipment` is head, body, hands, legs,
     /// feet, main, sub and ranged. Case 0x16 sets the local player's look and
-    /// case 0x0B the event actor's, which has no ranged word. Case 0x0D, also
-    /// the event actor's, carries only race and head to feet. The Ancestry
+    /// case 0x0B the event actor's, which has no ranged word. Case 0x0D gives
+    /// the event actor a chocobo look: its race is 32 plus a colour, and its
+    /// legs, face and weapon words are 0. The Ancestry
     /// Moogle preview writes armour words 8 and weapon words 0
     /// (docs/ancestry-moogle-event832-operand-trace-survey-131d-w259-20261206.md).
     ActorLook {

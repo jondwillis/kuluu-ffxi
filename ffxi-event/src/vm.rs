@@ -735,7 +735,9 @@ const OP_LANGUAGE_CODE: u8 = 0x9C;
 const LANGUAGE_CODE_ENGLISH: i32 = 2;
 const DEFCAMERA_CASE_OFS: usize = 1; // 0x0046
 const LOOKSET_ACTOR_LOOK: u8 = 0x0B;
-const LOOKSET_ACTOR_BODY_LOOK: u8 = 0x0D;
+const LOOKSET_ACTOR_CHOCOBO_LOOK: u8 = 0x0D;
+/// The race word of a yellow chocobo. 0xB6 case 0x0D adds the colour to it.
+const CHOCOBO_RACE: i32 = 32;
 const LOOKSET_ACTOR_SCALE: u8 = 0x0F;
 const LOOKSET_PLAYER_LOOK: u8 = 0x16;
 const LOOKSET_PLAYER_SCALE: u8 = 0x17;
@@ -4923,19 +4925,23 @@ impl EventVm {
                                 equipment,
                             });
                         }
-                        // Race, head, body, hands, legs and feet, one work operand
-                        // each from +2, with no face or weapon word
-                        // (docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json).
-                        // Unverified lead: which face word a person look keeps is
-                        // unobserved, so this writes 0.
-                        (OP_LOOKSET, LOOKSET_ACTOR_BODY_LOOK) => {
+                        // A chocobo look from the work operands at +4 to +12: the
+                        // colour, then body, head, feet and hands. Legs, the face
+                        // word and the weapon words are 0. The operand at +2 is no
+                        // look word
+                        // (docs/chocobo-stall-lookset-words-implement-084c-w73-20261224.json).
+                        // The two observed looks fix race and body. The order of
+                        // head, feet and hands is from a static read of the
+                        // reference handler alone; the record names the build.
+                        (OP_LOOKSET, LOOKSET_ACTOR_CHOCOBO_LOOK) => {
                             let mut equipment = [0u16; 8];
-                            for (slot, word) in equipment.iter_mut().take(5).enumerate() {
-                                *word = self.getworkofs(4 + 2 * slot, 0) as u16;
-                            }
+                            equipment[0] = self.getworkofs(8, 0) as u16;
+                            equipment[1] = self.getworkofs(6, 0) as u16;
+                            equipment[2] = self.getworkofs(12, 0) as u16;
+                            equipment[4] = self.getworkofs(10, 0) as u16;
                             self.cues.push(EventCue::ActorLook {
                                 actor: ActorLookup::EVENT_ENTITY,
-                                race: self.getworkofs(2, 0) as u8,
+                                race: CHOCOBO_RACE.wrapping_add(self.getworkofs(4, 0)) as u8,
                                 face: 0,
                                 equipment,
                             });
@@ -13018,14 +13024,16 @@ mod tests {
         );
     }
 
-    /// 0xB6 case 0x0D writes the event actor's race and five look words. The
-    /// values are the stall chocobo's case B look
-    /// (docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json).
+    /// 0xB6 case 0x0D builds the event actor's chocobo look: race 32 plus the
+    /// colour operand, then body, head, feet and hands from the next four. The
+    /// first operand is no look word. Distinct values show which operand each
+    /// word takes
+    /// (docs/chocobo-stall-lookset-words-implement-084c-w73-20261224.json).
     #[test]
-    fn lookset_case_thirteen_sets_the_event_actor_part_words() {
-        let refs = vec![33, 1, 0];
-        let mut data = vec![OP_LOOKSET, LOOKSET_ACTOR_BODY_LOOK];
-        for reference in [0u8, 1, 1, 1, 2, 1] {
+    fn lookset_case_thirteen_builds_the_event_actor_chocobo_look() {
+        let refs = vec![9, 1, 5, 6, 7, 8];
+        let mut data = vec![OP_LOOKSET, LOOKSET_ACTOR_CHOCOBO_LOOK];
+        for reference in 0u8..6 {
             data.extend_from_slice(&[reference, 0x80]);
         }
         data.push(OP_END);
@@ -13038,7 +13046,7 @@ mod tests {
                 actor: ActorLookup::EVENT_ENTITY,
                 race: 33,
                 face: 0,
-                equipment: [1, 1, 1, 0, 1, 0, 0, 0],
+                equipment: [6, 5, 8, 0, 7, 0, 0, 0],
             }]
         );
     }
