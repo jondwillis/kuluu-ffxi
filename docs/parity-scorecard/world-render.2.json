@@ -8973,7 +8973,7 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.59",
    "identity": "november",
    "scenario": "Monster weapon type clip ink0 and ink1: reference one-shot clip at actor start on weapon legs (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
    "status": "different",
@@ -9819,16 +9819,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.62",
    "identity": "november",
    "scenario": "NPC skeleton group toum (model 2404): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
    "status": "different",
    "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m2404.jpg, m2404_wall_patch.png; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
    "reason": "Mandala, orbs, colours, glow and melee clips match. In Kuluu a patch of wall with stair-stepped edges draws over the effect: it covers the lower half of the left orb and the tip of the left spike (1280x720 frame about x 60-370, y 265-450), stable across frames and gone with the mob. The reference draws the whole orb and spike over the wall. Engaged at the Bastok Mines wall (!pos 112 1 -70 234).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.62"
-   ]
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
