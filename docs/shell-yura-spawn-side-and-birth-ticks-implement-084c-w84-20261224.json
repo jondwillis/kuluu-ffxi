@@ -1,0 +1,25 @@
+{
+  "schema": "observation",
+  "date": "2026-12-24",
+  "observer": "implement-084c-w84",
+  "beads": ["kuluu-next-dwfc.5.21"],
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, 1280x720, baseline profile, --timing",
+  "kuluu": "commit 34cf95d98 (build/implement-084c-w60/bin/kuluu-34cf95d98; has 4a505be5d), baseline profile, --timing",
+  "environment": "Shared trial server, West Ronfaure (100), leased pair Surveythrr and Surveythrn (WHM99), both at (-426, -50.14, 375) heading 0, focal 302 in both. Shell I on self, two census casts per client, cast one client at a time. Census filter 'shel' on one connection per client.",
+  "evidence": "artifacts/implement-084c-w84/shell/ (k1, k2 Kuluu census; r1, r2 reference census; an.py; shell_frames.jpg)",
+  "sample_spacing_s": {"reference": 0.068, "kuluu": 0.034, "kuluu_max_cast_1": 0.118, "note": "Birth ticks are parent age minus child age, so they do not depend on the spacing."},
+  "spawn_side": {
+    "result": "matches",
+    "elements": "35 yur0 elements in each client in each cast. The first has radius 0.",
+    "compare": "Screen angle and radius of each child from its parent, by emission index and child age, radius at least 0.15 yalm. Kuluu cast 2 against reference cast 1: 454 samples, none on the opposite side, angle median 2.3, p95 7.2, max 12.2 degrees, radius median 0.025 yalm. Kuluu cast 1: 404 samples, none opposite, max 5.5 degrees. Reference cast 1 against cast 2: max 5.7 degrees.",
+    "frames": "The hexagram phase shows the yura orbs in both. The frames are not time aligned; the census carries the comparison."
+  },
+  "birth_ticks_parent_age_60hz": {
+    "reference": "Both casts: 0, 4, 8, ... 136, exact. tgt0 routine elapsed = yur1 age + 2, so births are at tgt0 2, 6, 10.",
+    "kuluu_cast_2": [0.0, 2.0, 6.1, 10.1, 14.2, 18.2, 22.2],
+    "kuluu_cast_1": [0.0, 3.3, 6.2, 10.3, 17.4, 21.4, 23.1],
+    "result": "Differs and repeats. Kuluu births after the first are about 2 ticks early (4n-2). Cast 1 also had late births at render hitches.",
+    "cause": "Not investigated."
+  },
+  "not_compared": "Hexagram brightness and blend: no time-aligned frames."
+}
