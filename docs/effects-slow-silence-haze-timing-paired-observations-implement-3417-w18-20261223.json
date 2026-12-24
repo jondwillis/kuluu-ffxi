@@ -1,0 +1,35 @@
+{
+ "bead": "kuluu-next-fk50.31.5",
+ "date": "2026-12-23",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, build/reference-november",
+  "kuluu": "kuluu-main63 (main a097f4db4), minimal-ui profile, 30 FPS",
+  "server": "local slot 3 (--why transport, full), released after the run",
+  "characters": "Surveyref (reference), Surveynat (Kuluu)",
+  "host": "10 CPUs, 1-minute load 11 to 30"
+ },
+ "fixture": "Forest Funguar 17187262 held 4.27 yalms (West Ronfaure); Surveynat casts Slow and Silence; both clients observe the same cast.",
+ "method": "Finish s2c 0x028 stamped per client (reference_packet_tap packet_in; Kuluu agent socket action_started action_kind 4). particle_census id dis0 with elements polled in both (13 and 15 Hz). First spawn time = first live sample minus oldest element age/60.",
+ "finish_to_first_dis0_s": {
+  "order": "reference, Kuluu",
+  "silence_1": [
+   2.82,
+   2.8
+  ],
+  "silence_2": [
+   2.7,
+   2.77
+  ],
+  "slow_1": [
+   3.38,
+   3.36
+  ],
+  "slow_2": [
+   3.29,
+   3.33
+  ]
+ },
+ "reference_fps": "29.0 to 29.3",
+ "result": "matched: the largest difference is 0.07 s. The earlier 2 to 3 s offset came from the 2 fps reference sampling of survey-67d9-p31 with an estimated send time.",
+ "raw": "artifacts/implement-3417-w18/ (slow4, slow5, sil1, sil2 .jsonl, haze.py, sum.py)"
+}
