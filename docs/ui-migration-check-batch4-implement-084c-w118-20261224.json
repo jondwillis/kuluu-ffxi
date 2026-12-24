@@ -1,0 +1,243 @@
+{
+ "beads": [
+  "kuluu-next-zqlo.31.2",
+  "kuluu-next-zqlo.31.4"
+ ],
+ "actor": "implement-084c-w118",
+ "date": "2026-12-24",
+ "identity": {
+  "host": "laptop",
+  "kuluu_commit": "6d2484df8",
+  "kuluu_binary": "build/implement-084c-w99/bin/kuluu-6d2484df8",
+  "profile": "run-client.py defaults: baseline, minimal-ui, UI scale 1.0, 1280x720 (frames 2560x1440, resampled)",
+  "game": "30261102_0",
+  "character": "Shadenative (jwnat1102); shared xi-trial for macros, Friend List and Blacklist; local slot 0 for the Concierge (synthetic fixture rows, not LSB-produced listings)",
+  "capture": "key-drive screenshot",
+  "reference": "stored frames only; no reference launched"
+ },
+ "references": [
+  "docs/macro-editor-chrome-reference-implement-084c-w91-20261224.json",
+  "docs/social-window-chrome-reference-observations-implement-084c-w95-20261224.json",
+  "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json"
+ ],
+ "frames": "artifacts/implement-084c-w118/ (m00-m12 macros, bar_ctrl, s01-s06 Friend List, b00-b04 Blacklist, c16-c18 Concierge; sheets ed, lo, fl, bl, cc, f, c_grid, c_bopt, reference left or first)",
+ "units": "pixels of a 1280x720 frame, about 1 px; box edges from bright rule rows and blue body columns",
+ "windows": {
+  "macro_set_grid": {
+   "verdict": "matched",
+   "reference": {
+    "x": 16,
+    "w": 480,
+    "h": 87,
+    "cell": "40x32",
+    "pitch": 48
+   },
+   "kuluu": {
+    "x": 16,
+    "w": 478,
+    "h": 82,
+    "cell": "40x32",
+    "pitch": 48
+   },
+   "note": "Flat plates against bevelled striped plates. The set was blank, so macro names were not compared."
+  },
+  "macro_editor": {
+   "verdict": "matched except title and arrows",
+   "reference": {
+    "panel": [
+     16,
+     44,
+     382,
+     294
+    ],
+    "field_x": [
+     35,
+     127
+    ],
+    "line_pitch": 30
+   },
+   "kuluu": {
+    "panel": [
+     16,
+     43,
+     382,
+     296
+    ],
+    "field_x": [
+     35,
+     127
+    ],
+    "line_pitch": 30
+   },
+   "differs": [
+    "'Macro' title is centred; reference spans x 319-350",
+    "Prev/Next arrows are about a third of the reference width"
+   ]
+  },
+  "macro_options": {
+   "verdict": "different",
+   "button_options": {
+    "reference_w_h": [
+     112,
+     74
+    ],
+    "kuluu_w_h": [
+     127,
+     66
+    ],
+    "ratio": [
+     1.13,
+     0.89
+    ]
+   },
+   "line_options": {
+    "reference_w_h": [
+     112,
+     80
+    ],
+    "kuluu_w_h": [
+     112,
+     71
+    ],
+    "ratio": [
+     1.0,
+     0.89
+    ]
+   },
+   "book_options": "rows, order, dim Paste and placement agree; panel a little wider (about 111 against 104); the reference's red bar under Book01 is not drawn",
+   "differs": [
+    "'+ : Button Edit' uses a monospace face and widens the panel"
+   ]
+  },
+  "macro_bar": {
+   "verdict": "not compared",
+   "note": "Held Ctrl drew no buttons for a blank set; the reference size is also unmeasured."
+  },
+  "friend_list": {
+   "verdict": "different",
+   "pane": {
+    "reference": [
+     16,
+     44,
+     382,
+     294
+    ],
+    "kuluu": [
+     16,
+     43,
+     476,
+     356
+    ],
+    "ratio_w_h": [
+     1.26,
+     1.25
+    ]
+   },
+   "menu_width": {
+    "reference": 112,
+    "kuluu": 220
+   },
+   "online_chooser": {
+    "reference": [
+     784,
+     44,
+     1150,
+     110
+    ],
+    "kuluu": [
+     690,
+     43,
+     1148,
+     134
+    ],
+    "note": "covers 104 px of the Friend List menu and its title"
+   },
+   "differs": [
+    "FFXI ID is in the pane, not the help-bar name box",
+    "no pointer at the pane's left edge",
+    "Messages header bar is plum and not full width",
+    "menu rows have no icons; chooser has plain pearls and '*'"
+   ]
+  },
+  "blacklist": {
+   "verdict": "different",
+   "pane": {
+    "reference": [
+     16,
+     44,
+     382,
+     294
+    ],
+    "kuluu": [
+     16,
+     43,
+     476,
+     356
+    ],
+    "ratio_w_h": [
+     1.26,
+     1.25
+    ]
+   },
+   "options_box": {
+    "reference_w_h": [
+     112,
+     30
+    ],
+    "kuluu_w_h": [
+     111,
+     24
+    ]
+   },
+   "differs": [
+    "name text is smaller than the reference italic",
+    "cursor bar is plum, reference dark red"
+   ],
+   "agrees": [
+    "empty line, two rows, Down, Delete options with dimmed list, help text, add and remove messages"
+   ],
+   "fixture": "Added Surveynat and Surveyref with /blist add, removed both; the window then read back 0 rows, as before."
+  },
+  "concierge": {
+   "verdict": "different",
+   "pane": {
+    "reference": [
+     16,
+     44,
+     382,
+     295
+    ],
+    "kuluu": [
+     16,
+     43,
+     476,
+     356
+    ],
+    "ratio_w_h": [
+     1.26,
+     1.25
+    ]
+   },
+   "row_pitch": {
+    "reference": 18,
+    "kuluu": 18
+   },
+   "filter_box": "x 1152-1264 and rows agree",
+   "differs": [
+    "no item picture in the title box",
+    "no pale column header bar while the cursor is on a row"
+   ]
+  }
+ },
+ "cause_social_width": "friend_list.rs PANE_WIDTH and blacklist.rs width are Val::Rem(23.0): 460 px at the 20 px rem. The reference pane is 366 px. The Concierge pane renders the same 460 px.",
+ "shared_gaps_zqlo_31_13": [
+  "pane width 366 as one shared token instead of Rem(23.0)",
+  "right-column menu width 112 for the Friend List menu (220 now)",
+  "subtitle line component in the menu face, not monospace",
+  "title right of centre for the Macro editor",
+  "dark red social cursor bar and pale unfocused column header",
+  "title box with item picture",
+  "subtitle-to-row spacing in titled Options menus"
+ ],
+ "restore": "USER/8 macro directory restored from the pre-launch copy and compared identical. Local server released."
+}
