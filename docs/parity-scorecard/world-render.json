@@ -64,11 +64,11 @@
   {
    "family": "world-render",
    "scenario": "Night gate tunnel lamps: glow size, lamp glass and wall light pool",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-45l.4",
-   "evidence": "Kuluu check against the stored r18 reference half (artifacts/45l-r18 ref-r18/t-seq-00..05.png, boxes.json): !pos -126 -62 273 100 heading 0, pitch -0.359 look-rot 0, !setweather 2 (the r18 manifest weather), Vana 20:08-20:11. Frames artifacts/implement-8d80-w21/n45l/. implement-8d80-w21 2026-12-24, kuluu-batch33 (d9fb4591a plus uncommitted sky cloud-blend), baseline, 30 FPS 1280x720, local slot 0 --why time (synthetic provider)",
+   "evidence": "artifacts/implement-0e8f-w15/tunnel-clean.txt, tunnel_seq_top.png, night/t-seq-02.png, r18-ref-t-seq-02.png",
    "reason_class": "needs-fix",
-   "reason": "Right lamp glass is brighter in Kuluu: mean RGB 1.13/1.12/1.08 of the reference, upper pane 1.18, and near-glow luma 1.16 to 1.20 within 24 px. The reference right lamp flickers over luma 97 to 163 (12 frames); Kuluu stays at 156 to 176. Pools are close: pillar M red 1.02, pillar L red 1.12, wall right of lamp red 1.07 and 1.11, far corridor 1.04, floor blue 1.11.",
+   "reason": "Kuluu ba4aa9e7f against the stored r18 reference half, clean frames 02 to 05: right lamp glass 1.00 RGB, near glow 1.00 within 24 px, wall pools 0.94 to 1.04. The earlier right-lamp excess came from reference frames 00 and 01, where the help banner covers that lamp.",
    "identity": "november"
   },
   {
