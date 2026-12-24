@@ -34,7 +34,7 @@ use kuluu_render::hud::monster_list::{
     MonsterDetail, MonsterList, MonsterListModel, MonsterListRow, MonsterRowKind, MONSTER_LIST_ROWS,
 };
 use kuluu_render::hud::status_text::StatusText;
-use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
+use kuluu_render::hud::yes_no_prompt::{YesNoPrompt, YesNoPromptInListColumn};
 use kuluu_render::nameplate_marker::OwnNameplateText;
 use kuluu_render::{InputMode, MenuKind, SceneState};
 use kuluu_snapshot::{MonsterRoster, SceneSnapshot, Stage};
@@ -106,6 +106,7 @@ impl Plugin for MonstrosityCustomizationPlugin {
             .init_resource::<MonsterList>()
             .init_resource::<OwnNameplateText>()
             .init_resource::<YesNoPrompt>()
+            .init_resource::<YesNoPromptInListColumn>()
             .add_systems(
                 Update,
                 load_species.run_if(resource_exists_and_changed::<DatRootRes>),
@@ -255,7 +256,8 @@ fn sync_word_cursor(
 
 /// The page on top that sets its own first cursor, the Species and instinct
 /// lists' scroll positions, the grid cursor kept between visits, and the
-/// instinct list row last under the cursor, kept while Faculties is open.
+/// instinct list row last under the cursor. The instinct list's position and row
+/// are kept while Faculties is open.
 #[derive(Resource, Default, Debug, PartialEq, Eq)]
 struct PageOpen {
     page: Option<MenuPageId>,
@@ -321,11 +323,12 @@ fn sync_page_open(
         }),
         _ => None,
     };
-    if !customization_on_stack(&mode) {
-        open.faculties = WordCursor::default();
-    }
     if !page_on_stack(&mode, FACULTIES_GRID_PAGE) {
         open.faculties_row = None;
+        // A list opened without the grid under it keeps its own window.
+        if !page_on_stack(&mode, FACULTIES_PAGE) {
+            open.faculties = WordCursor::default();
+        }
     }
     for (index, page) in [SPECIES_PAGE, FACULTIES_PAGE].into_iter().enumerate() {
         if !page_on_stack(&mode, page) {
@@ -418,11 +421,13 @@ fn sync_page_open(
 const REMOVE_ALL_QUESTION: &str = "Remove all?";
 
 /// Asks the species or the Remove All question in the shared Yes | No window
-/// while its page is on top, and clears only those questions.
+/// while its page is on top, in the list column, and clears only those
+/// questions.
 fn publish_question(
     mode: Option<Res<InputMode>>,
     text: Option<Res<StatusText>>,
     prompt: Option<ResMut<YesNoPrompt>>,
+    column: Option<ResMut<YesNoPromptInListColumn>>,
 ) {
     let (Some(mut prompt), Some(text)) = (prompt, text) else {
         return;
@@ -447,6 +452,12 @@ fn publish_question(
         };
         Some((question.to_owned(), level.cursor))
     });
+    if let Some(mut column) = column {
+        let asked = want.as_ref().map(|(question, _)| question.clone());
+        if column.0 != asked {
+            column.0 = asked;
+        }
+    }
     let owned = prompt
         .0
         .as_ref()
@@ -588,8 +599,7 @@ fn project_list(
         };
         let start = match shown.0 {
             SPECIES_PAGE => open.species.start,
-            // Beside the grid the list is drawn from its first row.
-            FACULTIES_PAGE if grid.is_some() => 0,
+            // Beside the grid the list keeps the window it was left at.
             FACULTIES_PAGE => open.faculties.start,
             _ => words.start,
         };
@@ -2097,10 +2107,8 @@ mod tests {
         assert_eq!(at(&app), (FACULTIES_PAGE, 4));
     }
 
-    #[test]
-    fn left_and_right_page_the_instinct_list_by_eleven_and_clamp() {
-        let mut app = menu_app(FACULTIES_GRID_PAGE);
-        // The three fixed rows and 30 instincts. The last window starts at 22.
+    /// Publishes an instinct list of the three fixed rows and 30 instincts.
+    fn publish_long_instinct_list(app: &mut App) {
         let data = InstinctData {
             records: (3..33)
                 .map(|value| ffxi_dat::instinct::Instinct {
@@ -2133,6 +2141,48 @@ mod tests {
                 ),
             )
             .unwrap();
+    }
+
+    #[test]
+    fn remove_all_leaves_the_list_beside_the_grid_scrolled() {
+        let mut app = menu_app(FACULTIES_GRID_PAGE);
+        app.init_resource::<WordCursor>()
+            .init_resource::<MonsterList>()
+            .init_resource::<YesNoPromptInListColumn>()
+            .add_systems(Update, project_list.after(sync_page_open));
+        publish_long_instinct_list(&mut app);
+        confirm(&mut app);
+        for _ in 0..12 {
+            down(&mut app);
+        }
+        // Back up to Remove All, which is then the first row in view.
+        for _ in 0..10 {
+            up(&mut app);
+        }
+        let start = |app: &App| {
+            app.world()
+                .resource::<MonsterList>()
+                .0
+                .as_ref()
+                .unwrap()
+                .start
+        };
+        assert_eq!((at(&app), start(&app)), ((FACULTIES_PAGE, 2), 2));
+        confirm(&mut app);
+        let column = |app: &App| app.world().resource::<YesNoPromptInListColumn>().0.clone();
+        assert_eq!(column(&app).as_deref(), Some(REMOVE_ALL_QUESTION));
+        left(&mut app);
+        confirm(&mut app);
+        assert_eq!(at(&app).0, FACULTIES_GRID_PAGE);
+        assert_eq!(start(&app), 2);
+        assert_eq!(column(&app), None);
+    }
+
+    #[test]
+    fn left_and_right_page_the_instinct_list_by_eleven_and_clamp() {
+        let mut app = menu_app(FACULTIES_GRID_PAGE);
+        // The last window of the 33 rows starts at 22.
+        publish_long_instinct_list(&mut app);
         confirm(&mut app);
         let shown = |app: &App| (at(app).1, app.world().resource::<DynamicMenu>().paged_start);
         for _ in 0..4 {
