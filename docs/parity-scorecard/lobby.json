@@ -311,9 +311,9 @@
    "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
    "status": "different",
    "bead": "kuluu-next-f6s0.32.1.5",
-   "evidence": "docs/lobby-rescore-observations-implement-3417-w17-20261223.json",
+   "evidence": "docs/title-config-music-kuluu-check-implement-084c-w200-20261224.json",
    "reason_class": "needs-fix",
-   "reason": "2026-12-23 on a097f4db4: rows, order, help and logout destination match. Title music and volume have no consumer (.5), aspect ratio has no consumer (.8), Gamepad and Display buttons do nothing (.9).",
+   "reason": "2026-12-24 on 63e11bedc: title music choices 0-5, volume curve, persistence and window rows match. Differ: the title track jumps to full volume as it fades at world entry; music icons overflow the panel; Logout Destination default is Title Screen, reference underlines Select Character; no lobby menu cues; choice 0 does not change track after 145 s; aspect ratio has no consumer (.8); Gamepad and Display do nothing (.9).",
    "identity": "november",
    "needs": [
     "kuluu-next-f6s0.32.1.5",
