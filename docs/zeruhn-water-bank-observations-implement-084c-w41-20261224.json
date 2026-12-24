@@ -1,0 +1,34 @@
+{
+ "bead": "kuluu-next-fk50.190",
+ "actor": "implement-084c-w41",
+ "date": "2026-12-24",
+ "host": "laptop",
+ "identity": {
+  "reference": "stored half only: xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline, --timing (implement-084c-w19, case S10)",
+  "kuluu": "kuluu-238ea74d7 (on main as cc637fae1: blended zone tiles draw before ground shadows and water sheets), --timing, baseline, Trialak",
+  "server": "shared xi-trial"
+ },
+ "poses": {
+  "a": "zone 172 !pos -111 1 50 172, zone-in camera, focal 242 (Surveyref saved zoom, USER/9/cnf.dat 0xF4)",
+  "g": "zone 172 !pos -111 1 52 172, camera pitch -0.3, look-rot 192, standoff 3, focal 242; Kuluu eye (-111, 2.68, 49.0) equals the stored reference eye"
+ },
+ "frames": [
+  "artifacts/implement-084c-w19/s10-sui2/a_ref.png",
+  "artifacts/implement-084c-w19/s10-sui2/g_ref.png",
+  "artifacts/implement-084c-w41/a_kuluu.png",
+  "artifacts/implement-084c-w41/g_kuluu.png",
+  "artifacts/implement-084c-w41/triple_a.png",
+  "artifacts/implement-084c-w41/triple_g.png",
+  "artifacts/implement-084c-w41/strip-luma.json"
+ ],
+ "method": "Luma at 1280x720. Strip mask: pixels where the stored c6ff7e789 Kuluu frame is below 0.7 of the reference, 3x3 eroded. The value is the largest connected component of the mask (the strip).",
+ "strip_luma_kuluu_over_reference": {
+  "a": {"pixels": 31695, "old_c6ff7e789": 0.348, "new_238ea74d7": 1.022},
+  "g": {"pixels": 43321, "old_c6ff7e789": 0.376, "new_238ea74d7": 1.001}
+ },
+ "whole_mask_kuluu_over_reference": {"a": 0.894, "g": 0.986},
+ "whole_mask_note": "The other components of the a mask read the same before and after (0.40 to 0.41). They are outline offsets: the rock rim sits about 13 px lower in Kuluu than in the reference, and the wooden structure differs. In pose g, where the eye is verified equal, the left bank outline lines up.",
+ "visual": "No hard-edged dark strip in a or g.",
+ "other_finding": "The wooden structure differs: the reference shows plank timbers with a horizontal beam, Kuluu shows gear-toothed machine textures and no beam. The stored c6ff7e789 frames show the same. Not traced.",
+ "result": "matched"
+}
