@@ -1031,10 +1031,10 @@
    "scenario": "Night sky: moon at the full step differs in tint and elevation (Selbina dock, west, 03:00, N=8)",
    "status": "different",
    "bead": "kuluu-next-fk50.180",
-   "evidence": "docs/night-sky-moon-paired-implement-1462-w81-20261223.json",
-   "reason": "2026-12-23: elevation and screen height agree at equal focal and pitch (about 03:30, crescent): disc y 97.0 reference, 95.5 Kuluu. The old offset came from unequal focal. Tint at the N=8 full step was not re-observed.",
+   "evidence": "docs/moon-tint-rain-fade-paired-implement-3417-w14-20261224.json; artifacts/implement-3417-w14",
+   "reason": "2026-12-24: equal focal, pose and HUD 3:20, full moon, clear weather. Position, size, halo and sky agree. Kuluu disc R and G are 0.79-0.91 of the reference and B 0.88-0.98: dimmer and less yellow.",
    "identity": "november",
-   "reason_class": "undecided"
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -2970,9 +2970,9 @@
    "scenario": "Sun fade after a weather change to rain (Selbina dock, 16:09 clear to rain, matched camera pitch 0.056)",
    "status": "different",
    "bead": "kuluu-next-67jg",
-   "evidence": "docs/weather-flare-transition-paired-implement-b978-w34-20261222.json; artifacts/implement-b978-w34/fx_rain",
+   "evidence": "docs/moon-tint-rain-fade-paired-implement-3417-w14-20261224.json; artifacts/implement-3417-w14/fade",
    "identity": "november",
-   "reason": "Paired 2026-12-22 (implement-b978-w34) on the lens-flare crossfade build, local server (synthetic provider), Selbina look-rot 138 pitch 0.09 HUD 16:25, !setweather 6 sent once. Rays and disc glow fade together over about 40 s; the sun window stays within 17 levels at every sample from -1 to 40 s. Coordinator review 2026-12-22 (implement-b978): the largest sample gap is 17 levels; the limit recorded in kuluu-next-67jg is 15.",
+   "reason": "2026-12-24 (pitch 0.31, no sun disc visible in either client, so the flare itself was not measured): after !setweather 6 the reference cloud layer drops out (sky luma 173 to 101 at 5 s, back by 18 s) and Kuluu holds it (156 to 155). Earlier 2026-12-22 flare samples stay within 17 levels.",
    "reason_class": "needs-fix"
   },
   {
