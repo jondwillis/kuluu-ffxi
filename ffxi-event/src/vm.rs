@@ -2509,7 +2509,13 @@ impl EventVm {
     /// has not published — is Type 0, retail's value when the entity has no
     /// back-ptr.
     fn actor_type(&self, actor: ActorLookup) -> u8 {
-        if actor.is_local_player() {
+        // On the zone player block the event entity is the local player, whoever spoke. The
+        // Runic Portal departure loads its kneel there (zone 50 event 101, request ordinal 24).
+        let on_player_block = self
+            .scene
+            .as_ref()
+            .is_some_and(|scene| scene.actor == ffxi_dat::event_dat::ZONE_PLAYER_ACTOR);
+        if actor.is_local_player() || (actor.is_event_entity() && on_player_block) {
             return 0;
         }
         if actor.is_event_entity() {
@@ -13603,5 +13609,29 @@ mod tests {
         assert_eq!(e.operand_value(ENTITY_RACE_OPERAND, &[]), 3);
         e.attach_scene(dat, NPC, crate::vm::scene::EventPosition::default());
         assert_eq!(e.operand_value(ENTITY_RACE_OPERAND, &[]), 0, "NPC block");
+    }
+
+    /// The 0x5B/0x66 load gate reads the event entity's Type. On the zone player block that is
+    /// the local player's 0, not the Type of the NPC that started the event: a standard-look
+    /// NPC is Type 2, which 0x66 refuses.
+    #[test]
+    fn the_event_entity_on_the_zone_player_block_has_the_player_type() {
+        const STANDARD_NPC_TYPE: u8 = 2;
+        let dat = std::sync::Arc::new(ffxi_dat::event_dat::EventDat {
+            blocks: vec![block(vec![OP_END], vec![])],
+        });
+        let mut e = vm(vec![OP_END], vec![]);
+        e.set_actor_types(&std::collections::HashMap::from([
+            (u32::from(e.speaker_index), STANDARD_NPC_TYPE),
+            (NPC, STANDARD_NPC_TYPE),
+        ]));
+        e.attach_scene(
+            dat.clone(),
+            ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
+            crate::vm::scene::EventPosition::default(),
+        );
+        assert_eq!(e.actor_type(ActorLookup::EVENT_ENTITY), 0);
+        e.attach_scene(dat, NPC, crate::vm::scene::EventPosition::default());
+        assert_eq!(e.actor_type(ActorLookup::EVENT_ENTITY), STANDARD_NPC_TYPE);
     }
 }
