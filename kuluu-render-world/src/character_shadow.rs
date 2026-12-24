@@ -728,6 +728,18 @@ fn actor_toward_light(area: Option<&ffxi_dat::weather::WeatherRecord>, zone_ligh
 #[derive(Component)]
 struct ShadowTakenByEvent;
 
+/// Whether the server or an event takes every ground shadow of actor `id` now: its packet bit
+/// ([`kuluu_snapshot::CharFlags::no_ground_shadow`]) or event opcode 0xA5
+/// (docs/ripple-shadow-river-reference-readings-implement-c399-w70-20261224.json). The shadow
+/// returns when both clear, unlike under [`ShadowTakenByEvent`].
+fn shadow_switched_off(snapshot: &kuluu_snapshot::SceneSnapshot, id: u32) -> bool {
+    snapshot.event_actor_flags_of(id).op_a5
+        || snapshot
+            .entities
+            .iter()
+            .any(|entity| entity.id == id && entity.char_flags.no_ground_shadow)
+}
+
 /// How the ground shadow of an actor other than the player is drawn.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum BlobShape {
@@ -905,7 +917,12 @@ fn update_character_shadows(
             max = max.max(mount_max);
         }
         let body = root.and_then(|root| render_actors.get(root.0).ok());
+        let switched_off = scene
+            .as_ref()
+            .zip(world_entity)
+            .is_some_and(|(scene, actor)| shadow_switched_off(&scene.snapshot, actor.id));
         if !shown.get()
+            || switched_off
             || caster.is_some_and(|caster| caster.casts_nothing)
             || body.is_some_and(FfxiRenderActor::body_without_motion)
         {
@@ -1236,6 +1253,87 @@ mod tests {
             tried: true,
         });
         (world, quad)
+    }
+
+    #[test]
+    fn a_switched_off_shadow_returns_when_the_bit_clears() {
+        use bevy::ecs::system::RunSystemOnce;
+        use kuluu_snapshot::{CharFlags, Entity as WireActor, EventActorFlags, SceneSnapshot};
+        const ID: u32 = 7;
+        let (mut world, quad) = flat_quad_world();
+        let at = Transform::from_xyz(0.0, -2.0, -FLAT_QUAD_DEPTH * 2.0);
+        let actor = world
+            .spawn((
+                ShadowCaster::default(),
+                GlobalTransform::from(at),
+                InheritedVisibility::VISIBLE,
+                WorldEntity {
+                    id: ID,
+                    act_index: 0,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                },
+            ))
+            .id();
+        world.spawn((
+            FfxiActorMeshChild,
+            Aabb::from_min_max(Vec3::splat(-1.0), Vec3::splat(1.0)),
+            GlobalTransform::from(at),
+            InheritedVisibility::VISIBLE,
+            ChildOf(actor),
+        ));
+        for (id, no_ground_shadow, op_a5, expected) in [
+            (ID, false, false, Visibility::Inherited),
+            (ID, true, false, Visibility::Hidden),
+            (ID, false, false, Visibility::Inherited),
+            (ID, false, true, Visibility::Hidden),
+            (ID, false, false, Visibility::Inherited),
+            (ID + 1, true, true, Visibility::Inherited),
+        ] {
+            world.insert_resource(kuluu_render_core::snapshot::SceneState {
+                snapshot: SceneSnapshot {
+                    entities: vec![WireActor {
+                        id,
+                        act_index: 0,
+                        kind: kuluu_snapshot::EntityKind::Npc,
+                        name: None,
+                        pos: kuluu_snapshot::Vec3::default(),
+                        heading: 0,
+                        hp_pct: None,
+                        bt_target_id: 0,
+                        face_target: 0,
+                        position_update: None,
+                        claim_id: 0,
+                        speed: 0,
+                        speed_base: 0,
+                        look: None,
+                        animation: 0,
+                        animationsub: 0,
+                        mount: None,
+                        status: 0,
+                        char_flags: CharFlags {
+                            no_ground_shadow,
+                            ..CharFlags::default()
+                        },
+                        monstrosity: false,
+                        name_vis: None,
+                        costume: None,
+                    }],
+                    event_actor_flags: vec![EventActorFlags {
+                        id,
+                        op_a5,
+                        ..EventActorFlags::default()
+                    }],
+                    ..SceneSnapshot::default()
+                },
+                ..default()
+            });
+            world.run_system_once(update_character_shadows).unwrap();
+            assert_eq!(
+                world.get::<Visibility>(quad),
+                Some(&expected),
+                "id {id} bit {no_ground_shadow} op_a5 {op_a5}"
+            );
+        }
     }
 
     #[test]

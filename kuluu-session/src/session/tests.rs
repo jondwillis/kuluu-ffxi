@@ -9209,6 +9209,29 @@ fn login_preserves_local_player_size_without_interpreting_other_flags() {
     }
 }
 
+/// Packet byte 0x27 of s2c 0x00A is body 0x23.
+#[test]
+fn login_carries_the_own_no_ground_shadow_bit() {
+    for (byte, expected) in [(0x02, true), (0x00, false)] {
+        let mut body = [0u8; 48];
+        body[0x1D] = 1;
+        body[0x23] = byte;
+        let events = sub_packet_events(ffxi_proto::map::s2c::LOGIN, &body);
+        let flags = events
+            .iter()
+            .find_map(|event| match event {
+                AgentEvent::EntityUpserted { entity, .. } => entity.char_flags,
+                _ => None,
+            })
+            .expect("local player seeded from LOGIN");
+        assert_eq!((flags.graph_size, flags.no_ground_shadow), (0, expected));
+        assert_eq!(
+            crate::wire_translate::char_flags_to_wire(flags).no_ground_shadow,
+            expected
+        );
+    }
+}
+
 #[test]
 fn key_item_request_waits_for_late_table_in_the_actual_map_loop() {
     tokio::runtime::Builder::new_current_thread()

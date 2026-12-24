@@ -399,6 +399,10 @@ pub struct CharFlags {
     #[serde(default)]
     pub npc_motion: bool,
     pub linkshell_color: [u8; 3],
+    /// The actor casts no ground shadow while this is set. ffxi-proto's
+    /// `CharFlags::no_ground_shadow` carries the decode citation.
+    #[serde(default)]
+    pub no_ground_shadow: bool,
     pub charm: bool,
     pub gm_icon: bool,
     pub auto_party: bool,
@@ -6507,6 +6511,18 @@ mod tests {
     }
 
     #[test]
+    fn a_legacy_json_entity_keeps_its_ground_shadow() {
+        let mut json = serde_json::to_value(CharFlags {
+            no_ground_shadow: true,
+            ..CharFlags::default()
+        })
+        .unwrap();
+        json.as_object_mut().unwrap().remove("no_ground_shadow");
+        let legacy: CharFlags = serde_json::from_value(json).unwrap();
+        assert!(!legacy.no_ground_shadow);
+    }
+
+    #[test]
     fn legacy_json_entity_without_position_update_has_no_authored_timing() {
         let mut value = serde_json::to_value(&sample_snapshot().entities[0]).unwrap();
         value.as_object_mut().unwrap().remove("position_update");
@@ -6571,6 +6587,7 @@ mod tests {
         let mut snapshot = sample_snapshot();
         snapshot.zone_generation = 128;
         snapshot.entities[0].char_flags.untargetable = true;
+        snapshot.entities[0].char_flags.no_ground_shadow = true;
         snapshot.entities[0].char_flags.graph_size = 3;
         snapshot.entities[0].char_flags.npc_motion = true;
         snapshot.entities[0].name_vis = Some(0x08);
@@ -6583,6 +6600,7 @@ mod tests {
         };
         assert_eq!(decoded.zone_generation, 128);
         assert!(decoded.entities[0].char_flags.untargetable);
+        assert!(decoded.entities[0].char_flags.no_ground_shadow);
         assert_eq!(decoded.entities[0].char_flags.graph_size, 3);
         assert!(decoded.entities[0].char_flags.npc_motion);
         assert_eq!(decoded.entities[0].name_vis, Some(0x08));
