@@ -28,12 +28,11 @@
   {
    "family": "trade",
    "scenario": "Input state after the other side cancels",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.7.2",
-   "evidence": "artifacts/implement-3417-w11/cancel2/pair_ref.png and artifacts/implement-3417-w11/rev1/pair_ref.png (reference as partner, both offer directions); artifacts/implement-3417-w11/cancel3/k720.png (Kuluu as partner)",
-   "reason": "Paired 2026-12-23 implement-3417-w11, local server, reference 4cb22de baseline game 30261102_0, Kuluu 1cea3390f. Menu state matches. On an in-range cancel by the partner the reference partner prints red 'You cannot trade with X at this time.'; the Kuluu partner prints nothing. The canceller prints nothing on either client.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-c399-w8/A_refcancel/ (reference cancels) and artifacts/implement-c399-w8/B_kcancel/ (Kuluu cancels): pair_ref.png and pair_kuluu.png",
+   "reason": "Paired 2026-12-23 implement-c399-w8, shared xi-trial, reference 4cb22de baseline game 30261102_0, Kuluu 19c04faa4. In-range voluntary cancel in both directions: the partner of the canceller prints red 'You cannot trade with X at this time.' and returns to Commands; the canceller prints nothing and returns to Commands.",
+   "identity": "november"
   },
   {
    "family": "trade",

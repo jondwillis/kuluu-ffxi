@@ -1,0 +1,24 @@
+{
+ "name": "trade-partner-cancel-f6s0-72-7-2",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.depth",
+  "cursor.label",
+  {
+   "name": "refusal",
+   "path": "chat",
+   "contains": "You cannot trade with"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "kuluu-next-f6s0.72.7.2: state of the side whose partner cancelled an open in-range player trade, recorded on the reference as receiver. refusal reads the last 50 chat lines: check it on a Kuluu launch with no earlier trade line.",
+ "recorded_at": 1798085279,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.depth": 1,
+  "cursor.label": "Trade",
+  "refusal": true
+ },
+ "ref_missing": []
+}
