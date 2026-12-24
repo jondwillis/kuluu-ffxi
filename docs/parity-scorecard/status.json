@@ -82,11 +82,12 @@
   {
    "family": "status",
    "scenario": "Status > Unity submenu and points box",
-   "status": "matched",
-   "bead": "kuluu-next-0a68",
-   "evidence": "build/implement-2660-w52/check/unity.png; recorded reference build/implement-2660-w52/ref/unity_points.png, unity_left.png",
-   "reason": "Unity opens the three-row submenu (Unity Info, Ranking Info, Unity Lists), keeps the Status sidebar visible, and draws the Unity Points box with the Unity Points header and 0/99999 above the Solo frame for Readability. The recorded reference box used the paired character value 300/99999.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-zqlo.31.29",
+   "evidence": "docs/ui-check-batch9b-record-implement-084c-w191-20261224.json; artifacts/implement-084c-w191/unity_kuluu.png",
+   "reason": "2026-12-24 implement-084c-w191, Kuluu 63e11bedc: submenu and box match, but the box centres the title and value; the reference puts the title left and the value right.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "status",
