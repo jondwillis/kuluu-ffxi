@@ -1,0 +1,159 @@
+{
+ "bead": "kuluu-next-f6s0.67.74",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w68",
+ "host": "laptop",
+ "reference_pin_note": "reference launched by run-reference.py --timing (baseline profile, 30 FPS); camera from FFXI_MOTIONLOG rows",
+ "kuluu_build": "d80a40e16 (--timing, baseline menu profile)",
+ "setup": [
+  "!zone 191",
+  "!pos -205 3 93.3 191",
+  "!pos -213.1 3 93.3 191 (the trigger area starts event 11)"
+ ],
+ "conventions": "pitch is radians, positive looks down (Kuluu chase_pitch); yaw is Kuluu chase_yaw; standoff is horizontal eye-to-player yalms; eye and look are game coordinates, y down",
+ "readings": {
+  "before_at_-205": {
+   "reference": {
+    "pitch": 0.442,
+    "yaw": -1.571,
+    "standoff": 4.0
+   },
+   "kuluu": {
+    "pitch": [
+     0.475,
+     0.538
+    ],
+    "yaw": -1.571,
+    "distance": 4.0
+   }
+  },
+  "trigger_position_before_the_event": {
+   "reference": {
+    "pitch": 0.359,
+    "yaw": -1.571,
+    "standoff": 3.06,
+    "eye": [
+     -216.161,
+     0.652,
+     93.3
+    ],
+    "look": [
+     -213.1,
+     1.8,
+     93.3
+    ]
+   },
+   "kuluu": {
+    "pitch": 0.359,
+    "yaw": -1.571,
+    "standoff": 4.0,
+    "eye": [
+     -217.1,
+     0.3,
+     93.3
+    ],
+    "look": [
+     -213.1,
+     1.8,
+     93.3
+    ]
+   }
+  },
+  "during_and_5s_after_the_event": {
+   "runs": 2,
+   "player": [
+    -215.038,
+    0.178,
+    95.806
+   ],
+   "reference": {
+    "pitch": -0.199,
+    "yaw": -0.556,
+    "standoff": 3.15,
+    "eye": [
+     -216.7,
+     -0.33,
+     93.13
+    ],
+    "look": [
+     -215.04,
+     -0.96,
+     95.81
+    ]
+   },
+   "kuluu": {
+    "pitch": [
+     0.77,
+     0.763
+    ],
+    "yaw": -0.689,
+    "standoff": 3.25,
+    "eye": [
+     -217.1,
+     -4.07,
+     93.3
+    ],
+    "look_height": -0.97
+   }
+  }
+ },
+ "first_differing_value": "standoff at the trigger position before the event: reference 3.06, Kuluu 4.00",
+ "reference_placement_rows": [
+  {
+   "t": 7.404,
+   "feet_y": 3.071,
+   "eye": [
+    -217.1,
+    1.0
+   ],
+   "look_y": 2.5
+  },
+  {
+   "t": 7.414,
+   "feet_y": 2.939,
+   "eye": [
+    -216.161,
+    1.352
+   ],
+   "look_y": 2.5
+  },
+  {
+   "t": 7.442,
+   "eye": [
+    -216.161,
+    0.963
+   ],
+   "look_y": 2.111
+  }
+ ],
+ "mechanism": [
+  "The reference seats the eye at 4.0, then the next camera frame pulls it to 3.06 on a ledge behind the player, seen from the low seat look point.",
+  "Kuluu drops the zone collision on the !pos re-zone and runs about 1.8 s with terrain=false (chase_cam trace). The seat goes untested; the settled look point later sees over the ledge.",
+  "During event 11 the actor flies toward the eye. At 3.06 the inner push engages at once and suspends the height hold, so the eye stays low. At 4.00 the eye rides the whole rise to 4.07 above zero and keeps it."
+ ],
+ "causal_test": {
+  "method": "Kuluu d80a40e16, camera distance set to 3.06 by key-drive 2.4 s after arrival and before the event, 2 runs",
+  "kuluu_after": [
+   {
+    "pitch": -0.224,
+    "yaw": -0.556,
+    "eye": [
+     -216.703,
+     -0.244,
+     93.127
+    ]
+   },
+   {
+    "pitch": -0.234,
+    "yaw": -0.557,
+    "eye": [
+     -216.705,
+     -0.212,
+     93.129
+    ]
+   }
+  ],
+  "result": "within 0.1 rad of the reference pitch and yaw"
+ },
+ "evidence": "artifacts/implement-084c-w68/ (frame pairs r1_*, r2_*, r3_*, k4_*, k5_*; states.jsonl, motion.log, ktrace_*.jsonl, kuluu3_chase_cam.log.gz)"
+}

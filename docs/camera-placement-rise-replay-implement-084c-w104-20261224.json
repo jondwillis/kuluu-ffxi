@@ -1,0 +1,557 @@
+{
+ "beads": [
+  "kuluu-next-wws.33",
+  "kuluu-next-f6s0.67.74"
+ ],
+ "date": "2026-12-24",
+ "actor": "implement-084c-w104",
+ "kind": "Analysis of stored records plus an offline replay. No client was launched and no Kuluu build was made.",
+ "sources": [
+  "docs/camera-zone-in-collision-seat-observations-20261223.json",
+  "docs/dangruf-geyser-camera-implement-084c-w68-20261224.json",
+  "docs/camera-seat-main-check-implement-084c-w89-20261224.json"
+ ],
+ "identity": "Reference rows: pin 4cb22de, FFXI_MOTIONLOG at 30 FPS, artifacts/implement-b978-w70/ref-motion.log and artifacts/implement-084c-w68/motion.log. Kuluu rows: 1e3686f16, artifacts/implement-084c-w89/kul.log.gz.",
+ "rule": [
+  "The eye seats 4.0 back and 1.5 above a look point 0.5 over the placement, and the next camera frame tests that pose against the zone collision.",
+  "The look point then rises to the body while the eye runs its normal frames: band, height hold, terrain test, clearance.",
+  "An eye at 3.0 yalms or more rides the rise. An eye nearer than that is pushed out and does not."
+ ],
+ "units": "look_up, eye_up: yalms above the settled feet. eye_back: horizontal yalms. ms: from the first frame of the placement.",
+ "reference_frames_rulude": {
+  "(-9,3,118) rot 0": [
+   {
+    "ms": 0,
+    "look_up": 0.6,
+    "eye_back": 4.0,
+    "eye_up": 2.1
+   },
+   {
+    "ms": 69,
+    "look_up": 0.6,
+    "eye_back": 2.653,
+    "eye_up": 1.595
+   },
+   {
+    "ms": 72,
+    "look_up": 0.996,
+    "eye_back": 2.919,
+    "eye_up": 1.637
+   },
+   {
+    "ms": 106,
+    "look_up": 1.11,
+    "eye_back": 2.963,
+    "eye_up": 1.64
+   },
+   {
+    "ms": 140,
+    "look_up": 1.14,
+    "eye_back": 2.979,
+    "eye_up": 1.64
+   },
+   {
+    "ms": 174,
+    "look_up": 1.144,
+    "eye_back": 2.984,
+    "eye_up": 1.64
+   },
+   {
+    "ms": 208,
+    "look_up": 1.146,
+    "eye_back": 2.987,
+    "eye_up": 1.64
+   },
+   {
+    "ms": 243,
+    "look_up": 1.146,
+    "eye_back": 2.99,
+    "eye_up": 1.64
+   },
+   {
+    "ms": 277,
+    "look_up": 1.145,
+    "eye_back": 2.993,
+    "eye_up": 1.64
+   }
+  ],
+  "(-9,3,118) rot 96": [
+   {
+    "ms": 0,
+    "look_up": 0.6,
+    "eye_back": 4.0,
+    "eye_up": 2.1
+   },
+   {
+    "ms": 8,
+    "look_up": 0.6,
+    "eye_back": 4.0,
+    "eye_up": 2.1
+   },
+   {
+    "ms": 38,
+    "look_up": 0.993,
+    "eye_back": 4.0,
+    "eye_up": 2.389
+   },
+   {
+    "ms": 73,
+    "look_up": 1.107,
+    "eye_back": 4.0,
+    "eye_up": 2.389
+   },
+   {
+    "ms": 106,
+    "look_up": 1.138,
+    "eye_back": 4.0,
+    "eye_up": 2.389
+   },
+   {
+    "ms": 141,
+    "look_up": 1.143,
+    "eye_back": 4.0,
+    "eye_up": 2.389
+   },
+   {
+    "ms": 175,
+    "look_up": 1.145,
+    "eye_back": 4.0,
+    "eye_up": 2.389
+   },
+   {
+    "ms": 210,
+    "look_up": 1.145,
+    "eye_back": 4.0,
+    "eye_up": 2.389
+   },
+   {
+    "ms": 244,
+    "look_up": 1.145,
+    "eye_back": 4.0,
+    "eye_up": 2.389
+   }
+  ],
+  "(-12.75,2.5,115.5) rot 224": [
+   {
+    "ms": 0,
+    "look_up": 0.402,
+    "eye_back": 4.0,
+    "eye_up": 1.902
+   },
+   {
+    "ms": 9,
+    "look_up": 0.402,
+    "eye_back": 4.0,
+    "eye_up": 1.902
+   },
+   {
+    "ms": 38,
+    "look_up": 0.803,
+    "eye_back": 4.0,
+    "eye_up": 2.303
+   },
+   {
+    "ms": 71,
+    "look_up": 0.981,
+    "eye_back": 4.0,
+    "eye_up": 2.481
+   },
+   {
+    "ms": 115,
+    "look_up": 1.078,
+    "eye_back": 1.474,
+    "eye_up": 1.629
+   },
+   {
+    "ms": 148,
+    "look_up": 1.099,
+    "eye_back": 2.242,
+    "eye_up": 1.802
+   },
+   {
+    "ms": 183,
+    "look_up": 1.113,
+    "eye_back": 2.668,
+    "eye_up": 1.895
+   },
+   {
+    "ms": 217,
+    "look_up": 1.121,
+    "eye_back": 2.837,
+    "eye_up": 1.928
+   },
+   {
+    "ms": 251,
+    "look_up": 1.127,
+    "eye_back": 2.894,
+    "eye_up": 1.935
+   }
+  ]
+ },
+ "reference_frames_dangruf": {
+  "feet": "2.939 y down, settled",
+  "rows": [
+   {
+    "ms": 0,
+    "look_y": 2.5,
+    "eye_y": 1.0,
+    "eye_back": 4.0
+   },
+   {
+    "ms": 6,
+    "look_y": 2.5,
+    "eye_y": 1.352,
+    "eye_back": 3.061
+   },
+   {
+    "ms": 36,
+    "look_y": 2.111,
+    "eye_y": 0.963,
+    "eye_back": 3.061
+   },
+   {
+    "ms": 70,
+    "look_y": 1.941,
+    "eye_y": 0.793,
+    "eye_back": 3.061
+   },
+   {
+    "ms": 104,
+    "look_y": 1.866,
+    "eye_y": 0.718,
+    "eye_back": 3.061
+   },
+   {
+    "ms": 1960,
+    "look_y": 1.799,
+    "eye_y": 0.652,
+    "eye_back": 3.061
+   }
+  ]
+ },
+ "look_gap_share_kept_per_frame": {
+  "dangruf": [
+   0.44,
+   0.46,
+   0.47
+  ],
+  "(-12.75,2.5,115.5) rot 224": [
+   0.46,
+   0.48,
+   0.41
+  ],
+  "(-9,3,118) rot 0": [
+   0.27,
+   0.23
+  ],
+  "(-9,3,118) rot 96": [
+   0.28,
+   0.25
+  ]
+ },
+ "index_9": {
+  "place": "(-9,3,118) rot 96",
+  "reference": "From the low look point the ray to the eye is clear. The eye rises 0.289 with the look point, then the clearance under an overhang holds it 2.389 over the feet, below the edge that would hide it.",
+  "kuluu_1e3686f16": "The eye rose without collision to 2.65 over the feet. The collision arrived 1.3 s after the seat. The placement test from the low look point was clear, so the risen eye stayed. The ray from the settled look point met the edge 4.16 out and pulled the eye in to 3.42."
+ },
+ "offline_replay": {
+  "method": "Seat test, eight rise frames of two ticks that keep 0.45 of the look gap, then 120 frames at the settled look point, against the camera triangles of zone 243. 'late' keeps the risen eye where the seat test is clear, as Kuluu 1e3686f16 does. The replay does not follow the sideways push of the body at (-16.5,2.25,119).",
+  "columns": [
+   "distance",
+   "height",
+   "pitch degrees"
+  ],
+  "placements": [
+   {
+    "index": 0,
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     0
+    ],
+    "reference": [
+     1.352,
+     1.139,
+     0.03
+    ],
+    "replay": [
+     1.352,
+     1.14,
+     0.0
+    ],
+    "late": [
+     1.352,
+     1.14,
+     0.0
+    ]
+   },
+   {
+    "index": 1,
+    "place": [
+     -12.75,
+     2.402,
+     115.5,
+     0
+    ],
+    "reference": [
+     1.352,
+     1.139,
+     0.03
+    ],
+    "replay": [
+     1.352,
+     1.14,
+     0.0
+    ],
+    "late": [
+     1.352,
+     1.14,
+     0.0
+    ]
+   },
+   {
+    "index": 2,
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     32
+    ],
+    "reference": [
+     4.0,
+     2.64,
+     -20.55
+    ],
+    "replay": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "late": [
+     4.0,
+     2.64,
+     -20.56
+    ]
+   },
+   {
+    "index": 3,
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     64
+    ],
+    "reference": [
+     0.425,
+     1.14,
+     0.03
+    ],
+    "replay": [
+     0.425,
+     1.14,
+     0.0
+    ],
+    "late": [
+     0.425,
+     1.14,
+     0.0
+    ]
+   },
+   {
+    "index": 4,
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     96
+    ],
+    "reference": [
+     4.0,
+     2.64,
+     -20.55
+    ],
+    "replay": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "late": [
+     4.0,
+     2.64,
+     -20.56
+    ]
+   },
+   {
+    "index": 5,
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     128
+    ],
+    "reference": [
+     4.0,
+     2.64,
+     -20.55
+    ],
+    "replay": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "late": [
+     4.0,
+     2.64,
+     -20.56
+    ]
+   },
+   {
+    "index": 6,
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     192
+    ],
+    "reference": [
+     4.0,
+     2.64,
+     -20.55
+    ],
+    "replay": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "late": [
+     4.0,
+     2.64,
+     -20.56
+    ]
+   },
+   {
+    "index": 7,
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     224
+    ],
+    "reference": [
+     3.0,
+     1.935,
+     -14.84
+    ],
+    "replay": [
+     3.0,
+     1.926,
+     -14.69
+    ],
+    "late": [
+     3.0,
+     1.993,
+     -15.87
+    ]
+   },
+   {
+    "index": 8,
+    "place": [
+     -9,
+     3,
+     118,
+     0
+    ],
+    "reference": [
+     3.0,
+     1.64,
+     -9.46
+    ],
+    "replay": [
+     3.0,
+     1.643,
+     -9.52
+    ],
+    "late": [
+     3.0,
+     1.633,
+     -9.33
+    ]
+   },
+   {
+    "index": 9,
+    "place": [
+     -9,
+     3,
+     118,
+     96
+    ],
+    "reference": [
+     4.0,
+     2.389,
+     -17.34
+    ],
+    "replay": [
+     4.0,
+     2.399,
+     -17.47
+    ],
+    "late": [
+     3.433,
+     2.427,
+     -20.56
+    ]
+   },
+   {
+    "index": 10,
+    "place": [
+     -16.5,
+     2.25,
+     119,
+     0
+    ],
+    "reference": [
+     3.946,
+     2.64,
+     -20.81
+    ],
+    "replay": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "late": [
+     4.0,
+     2.64,
+     -20.56
+    ]
+   },
+   {
+    "index": 11,
+    "place": [
+     -16.5,
+     2.25,
+     119,
+     128
+    ],
+    "reference": [
+     3.0,
+     1.074,
+     1.25
+    ],
+    "replay": [
+     3.0,
+     1.055,
+     1.63
+    ],
+    "late": [
+     3.0,
+     1.077,
+     1.2
+    ]
+   }
+  ],
+  "result": "The replay is within 0.15 yalm and 2 degrees at all 12. 'late' misses only index 9, by the amount measured live. Shares of 0.28, 0.44, 0.56 and 0.65 also pass at indexes 7, 8, 9 and 11."
+ },
+ "not_verified": "The Kuluu change that implements this rule was not compiled or run when this record was written."
+}
