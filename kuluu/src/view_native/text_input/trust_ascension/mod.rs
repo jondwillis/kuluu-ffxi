@@ -81,6 +81,19 @@ pub struct OpenAlterEgoPoints;
 #[derive(Message, Debug, Clone, Copy)]
 pub struct TrustEditorKey(EditorInput);
 
+/// Ctrl+Alt turns Left and Right into the previous and next alter ego type.
+fn chorded(input: EditorInput, held: Option<&ButtonInput<KeyCode>>) -> EditorInput {
+    let chord = held.is_some_and(|keys| {
+        keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight])
+            && keys.any_pressed([KeyCode::AltLeft, KeyCode::AltRight])
+    });
+    match input {
+        EditorInput::Left if chord => EditorInput::PrevType,
+        EditorInput::Right if chord => EditorInput::NextType,
+        other => other,
+    }
+}
+
 /// The editor's reading of `key`, or None unless the editor holds the keys.
 pub fn editor_key(key: &Key, bindings: &Bindings, stack: &MenuStack) -> Option<TrustEditorKey> {
     if stack.current()?.kind != kind(EDITOR) {
@@ -227,7 +240,10 @@ fn trust_page(
         title: "Trust Ascension".into(),
         rows,
         vertical: MenuVerticalPolicy::Wrap,
-        presentation: MenuPresentation::default(),
+        presentation: MenuPresentation {
+            untitled_list: true,
+            ..default()
+        },
     }
 }
 
@@ -361,6 +377,7 @@ fn apply_keys(
         MessageWriter<SfxEvent>,
         MessageWriter<CommandFeedbackEmitted>,
     ),
+    held: Option<Res<ButtonInput<KeyCode>>>,
 ) {
     let Some(InputMode::Menu(stack)) = mode.as_deref_mut() else {
         keys.clear();
@@ -382,7 +399,7 @@ fn apply_keys(
         let Some(open) = editor.0.as_mut() else {
             continue;
         };
-        for effect in open.input(input, &context) {
+        for effect in open.input(chorded(input, held.as_deref()), &context) {
             let sound = match effect {
                 EditorEffect::MoveSound => table.and_then(|t| t.ui_menu_move),
                 EditorEffect::ConfirmSound => table.and_then(|t| t.ui_menu_confirm),
@@ -443,6 +460,7 @@ fn view_for(editor: &Editor, context: &EditorContext) -> TrustAscensionPanelView
         .skip(editor.top)
         .take(LIST_ROWS)
         .map(|&index| CelestiteRow {
+            item_no: CELESTITE_ITEM_BASE + u16::from(index),
             name: name(index),
             tone: match editor.row_state(context, index) {
                 RowState::Pending => CelestiteTone::Picked,
@@ -462,10 +480,10 @@ fn view_for(editor: &Editor, context: &EditorContext) -> TrustAscensionPanelView
         heading: TRUST_ROWS[editor.kind + 1].0.into(),
         slots,
         list,
-        slot_cursor: (editor.focus == Focus::Slots).then_some(editor.slot),
+        // The slot row stays marked while the list holds the keys.
+        slot_cursor: (editor.slot_level(context, editor.slot) > 0).then_some(editor.slot),
         list_cursor: (editor.focus == Focus::List && !owned.is_empty())
             .then(|| editor.row.saturating_sub(editor.top)),
-        item_name: item.map_or_else(String::new, |info| info.name.clone()),
         item_description: item.map_or_else(String::new, |info| info.description.clone()),
     }
 }

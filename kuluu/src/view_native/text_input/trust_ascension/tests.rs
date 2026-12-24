@@ -78,7 +78,7 @@ fn register(slots: &[u8]) -> EditorEffect {
 }
 
 use EditorEffect::{CancelSound, Close, ConfirmSound, ErrorSound, RefuseOutside};
-use EditorInput::{Cancel, Confirm, Down, Left, Right, SwitchWindow, Up};
+use EditorInput::{Cancel, Confirm, Down, Left, NextType, PrevType, Right, SwitchWindow, Up};
 
 /// The recorded pick: slot 1, Celestite (Defense), which moves out of slot 2.
 #[test]
@@ -118,12 +118,43 @@ fn a_pick_then_a_slot_registers_and_returns_to_the_list() {
 }
 
 #[test]
-fn a_locked_slot_sounds_the_error_and_sends_nothing() {
+fn the_slot_cursor_stops_at_the_open_slots() {
     let mut rig = Rig::new(true);
-    rig.press(Up);
-    assert_eq!(rig.editor.slot, SLOTS - 1);
-    assert_eq!(rig.press(Confirm), [ErrorSound]);
-    assert_eq!(rig.editor.focus, Focus::Slots);
+    assert_eq!(rig.press(Up), []);
+    rig.press(Down);
+    assert_eq!(rig.press(Down), []);
+    assert_eq!(rig.editor.slot, 1);
+    rig.press(NextType);
+    assert_eq!(rig.editor.slot, 0);
+}
+
+#[test]
+fn an_open_empty_slot_starts_the_list_at_its_first_row() {
+    let mut rig = Rig::new(true);
+    rig.table.as_mut().unwrap().equipped[0][1] = 0;
+    rig.press(SwitchWindow);
+    rig.press(Down);
+    rig.press(SwitchWindow);
+    rig.press(Down);
+    rig.press(Confirm);
+    assert_eq!((rig.editor.focus, rig.editor.row), (Focus::List, 0));
+}
+
+#[test]
+fn the_list_stops_at_its_ends_and_pages_by_a_window() {
+    let mut rig = Rig::new(true);
+    rig.table.as_mut().unwrap().owned[..2].copy_from_slice(&[0xfe, 0x1f]);
+    rig.press(SwitchWindow);
+    assert_eq!(rig.press(Up), []);
+    rig.press(Right);
+    assert_eq!((rig.editor.top, rig.editor.row), (1, 1));
+    assert_eq!(rig.press(Right), []);
+    rig.press(Left);
+    assert_eq!((rig.editor.top, rig.editor.row), (0, 0));
+    for _ in 0..20 {
+        rig.press(Down);
+    }
+    assert_eq!(rig.editor.row, 11);
 }
 
 #[test]
@@ -132,7 +163,7 @@ fn outside_the_mog_house_the_pick_is_refused_and_nothing_is_sent() {
     assert_eq!(rig.press(Confirm), [ConfirmSound]);
     assert_eq!(rig.press(Confirm), [RefuseOutside, ErrorSound]);
     assert_eq!(rig.state(1), RowState::Equipped);
-    assert_eq!(rig.state(2), RowState::Unusable);
+    assert_eq!(rig.state(2), RowState::Usable);
 }
 
 #[test]
@@ -157,15 +188,27 @@ fn cancel_clears_the_waiting_pick_and_then_closes() {
 #[test]
 fn the_type_keys_wrap_from_the_slots_only() {
     let mut rig = Rig::new(true);
-    rig.press(Left);
+    rig.press(PrevType);
     assert_eq!(rig.editor.kind, TYPES - 1);
-    rig.press(Right);
+    rig.press(NextType);
     assert_eq!(rig.editor.kind, 0);
-    rig.press(Right);
+    assert_eq!(rig.press(Right), []);
+    rig.press(NextType);
     assert_eq!(rig.editor.kind, 1);
     rig.press(SwitchWindow);
-    assert_eq!(rig.press(Right), []);
+    assert_eq!(rig.press(NextType), []);
     assert_eq!(rig.editor.kind, 1);
+}
+
+#[test]
+fn only_ctrl_alt_turns_the_arrows_into_type_keys() {
+    let mut held = ButtonInput::<KeyCode>::default();
+    held.press(KeyCode::ControlLeft);
+    assert_eq!(chorded(Left, Some(&held)), Left);
+    held.press(KeyCode::AltLeft);
+    assert_eq!(chorded(Left, Some(&held)), PrevType);
+    assert_eq!(chorded(Right, Some(&held)), NextType);
+    assert_eq!(chorded(Up, Some(&held)), Up);
 }
 
 #[test]
@@ -186,6 +229,7 @@ fn a_row_is_usable_only_when_its_gate_admits_the_type() {
 fn without_a_table_every_slot_is_locked_and_the_list_is_empty() {
     let mut rig = Rig::new(true);
     rig.table = None;
+    assert_eq!(rig.press(Down), []);
     assert_eq!(rig.press(Confirm), [ErrorSound]);
     rig.press(SwitchWindow);
     assert_eq!(rig.press(Confirm), []);

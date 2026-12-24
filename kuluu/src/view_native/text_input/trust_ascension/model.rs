@@ -3,9 +3,8 @@
 //!
 //! Identified binary FFXiMain 2026-11-02: the slot window handles its events at
 //! 0x10117750, the list window at 0x10118260 and 0x1011830e, and the shared
-//! commit is 0x10117b70. The observed bytes and messages are in
-//! docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json and
-//! docs/lock-bundle-ak76-paired-observations-w103-20261203.json.
+//! commit is 0x10117b70. The observed keys, cursor rules, bytes and messages
+//! are in docs/trust-ascension-editor-reference-observations-implement-084c-w54-20261224.json.
 
 use ffxi_dat::item_dat::CelestiteGate;
 use ffxi_proto::trust_ascension::{SLOTS, TYPES};
@@ -73,10 +72,11 @@ pub enum Focus {
 pub enum EditorInput {
     Up,
     Down,
-    /// The previous alter ego type.
+    /// Pages the list; the slot window ignores it.
     Left,
-    /// The next alter ego type.
     Right,
+    PrevType,
+    NextType,
     Confirm,
     Cancel,
     SwitchWindow,
@@ -157,10 +157,9 @@ impl Editor {
             RowState::Pending
         } else if (0..SLOTS).any(|slot| self.equipped(context, slot) == index) {
             RowState::Equipped
-        } else if self.editable
-            && context
-                .catalogue
-                .admits(index, self.kind, context.main_level)
+        } else if context
+            .catalogue
+            .admits(index, self.kind, context.main_level)
         {
             RowState::Usable
         } else {
@@ -196,6 +195,30 @@ impl Editor {
             .map(|send| [send, EditorEffect::ConfirmSound])
     }
 
+    /// The last open slot of this type, where the slot cursor stops; 0 when
+    /// none is open.
+    fn last_open(&self, context: &EditorContext) -> usize {
+        (0..SLOTS)
+            .rev()
+            .find(|&slot| self.slot_level(context, slot) > 0)
+            .unwrap_or(0)
+    }
+
+    /// Moves the list by one window, keeping the cursor on its screen row.
+    fn page(&mut self, back: bool, count: usize) -> bool {
+        let top = if back {
+            self.top.saturating_sub(LIST_ROWS)
+        } else {
+            (self.top + LIST_ROWS).min(count.saturating_sub(LIST_ROWS))
+        };
+        if top == self.top {
+            return false;
+        }
+        self.row = top + (self.row - self.top);
+        self.top = top;
+        true
+    }
+
     /// Moves the list cursor and scrolls it into view.
     fn set_row(&mut self, row: usize) {
         self.row = row;
@@ -207,32 +230,46 @@ impl Editor {
         self.set_row(self.row.min(owned.len().saturating_sub(1)));
         match input {
             EditorInput::Up | EditorInput::Down => {
-                let back = input == EditorInput::Up;
-                let count = match self.focus {
-                    Focus::Slots => SLOTS,
-                    Focus::List => owned.len(),
+                // Neither window wraps.
+                let (at, last) = match self.focus {
+                    Focus::Slots => (self.slot, self.last_open(context)),
+                    Focus::List => (self.row, owned.len().saturating_sub(1)),
                 };
-                if count < 2 {
+                let to = if input == EditorInput::Up {
+                    at.saturating_sub(1)
+                } else {
+                    (at + 1).min(last)
+                };
+                if to == at {
                     return Vec::new();
                 }
-                let step = if back { count - 1 } else { 1 };
                 match self.focus {
-                    Focus::Slots => self.slot = (self.slot + step) % count,
-                    Focus::List => self.set_row((self.row + step) % count),
+                    Focus::Slots => self.slot = to,
+                    Focus::List => self.set_row(to),
                 }
                 vec![EditorEffect::MoveSound]
             }
-            // The list window swallows the type keys.
             EditorInput::Left | EditorInput::Right => {
+                let paged =
+                    self.focus == Focus::List && self.page(input == EditorInput::Left, owned.len());
+                if paged {
+                    vec![EditorEffect::MoveSound]
+                } else {
+                    Vec::new()
+                }
+            }
+            // The list window swallows the type keys.
+            EditorInput::PrevType | EditorInput::NextType => {
                 if self.focus == Focus::List {
                     return Vec::new();
                 }
-                let step = if input == EditorInput::Left {
+                let step = if input == EditorInput::PrevType {
                     TYPES - 1
                 } else {
                     1
                 };
                 self.kind = (self.kind + step) % TYPES;
+                self.slot = self.slot.min(self.last_open(context));
                 vec![EditorEffect::MoveSound]
             }
             EditorInput::SwitchWindow => {
@@ -286,9 +323,7 @@ impl Editor {
         if self.recorded.is_none() {
             self.recorded = Some(self.slot);
             let held = self.equipped(context, self.slot);
-            if let Some(row) = owned.iter().position(|&n| n == held) {
-                self.set_row(row);
-            }
+            self.set_row(owned.iter().position(|&n| n == held).unwrap_or(0));
             self.focus = Focus::List;
         }
         vec![EditorEffect::ConfirmSound]

@@ -77,8 +77,9 @@ The surface reaches the server through s2c 0x08E, s2c 0x08F, c2s 0x0C2, c2s 0x0C
 - Type paging (input handler near 0x10117960):
   - Input action 0xB6 in group 0x3E moves to the previous type, (t + 5) mod 6.
   - Input action 0xB5 in group 0x3E moves to the next type, (t + 1) mod 6.
-  - The key binding for these actions is unconfirmed. They are probably the page left and right keys.
-  - A further branch focuses `fe_inven` when no slot is pending and plays a cursor sound. Its key is unconfirmed.
+  - The keys are Ctrl+Alt+Left and Ctrl+Alt+Right.
+  - A further branch focuses `fe_inven` when no slot is pending and plays a cursor sound. Its key is numpad +.
+  - Observed keys and cursor rules: docs/trust-ascension-editor-reference-observations-implement-084c-w54-20261224.json.
 - Confirm on a slot (0x10117750):
   - On a Kind 0 slot it plays the error sound (0x10037c50) and does nothing else.
   - With no pending pick, it records the slot and moves focus to `fe_inven`.
