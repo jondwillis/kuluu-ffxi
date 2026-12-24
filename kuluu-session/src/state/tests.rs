@@ -3512,6 +3512,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
     match x {
         AgentCommand::SetCursorTarget { .. } => (),
         AgentCommand::Move { .. } => (),
+        AgentCommand::PublishFacing { .. } => (),
         AgentCommand::PartyInvite { .. } => (),
         AgentCommand::AllianceInvite { .. } => (),
         AgentCommand::PartyLevelSync { .. } => (),

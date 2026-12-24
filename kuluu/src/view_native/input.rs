@@ -1457,6 +1457,27 @@ pub fn engage_locks_target_system(
     }
 }
 
+/// Sends the body facing system's published byte to the session on each change.
+pub fn publish_self_facing_system(
+    facing: Res<kuluu_render::combat_stance::SelfPublishedFacing>,
+    state: Res<SceneState>,
+    cmd_tx: Res<CommandTx>,
+    mut sent: Local<Option<(u16, Option<u8>)>>,
+) {
+    let Some(zone_id) = state.snapshot.zone_id else {
+        return;
+    };
+    let heading = facing.0;
+    if *sent != Some((zone_id, heading))
+        && cmd_tx
+            .0
+            .try_send(AgentCommand::PublishFacing { zone_id, heading })
+            .is_ok()
+    {
+        *sent = Some((zone_id, heading));
+    }
+}
+
 /// The human owns the player's facing: the camera lock never squares the
 /// body up (the first move after it engages does, in the movement system), so
 /// the reactor's per-tick auto-aim stays off for the whole session. Headless

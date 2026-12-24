@@ -1025,9 +1025,11 @@ pub fn self_visual_yaw_system(
     mode: SelfFacingMode,
     mut q_self: Query<(Entity, &mut Transform, Option<&CurrRenderPos>), With<IsSelf>>,
     mut history: Local<SelfFacingHistory>,
+    mut published: ResMut<crate::combat_stance::SelfPublishedFacing>,
 ) {
     let Ok((entity, mut t, frame_position)) = q_self.single_mut() else {
         *history = SelfFacingHistory::default();
+        published.set_if_neq(default());
         return;
     };
     let position = Vec2::new(t.translation.x, t.translation.z);
@@ -1113,6 +1115,10 @@ pub fn self_visual_yaw_system(
         t.rotation = t.rotation.slerp(target, alpha);
     }
     let forward = t.rotation * Vec3::X;
+    published.set_if_neq(crate::combat_stance::SelfPublishedFacing(
+        (free && history.following_motion)
+            .then(|| crate::combat_stance::facing_byte_for_yaw(forward.z.atan2(forward.x))),
+    ));
     trace!(
         target: "kuluu_render::self_facing",
         elapsed = time.elapsed_secs_f64(),
@@ -2659,6 +2665,7 @@ mod self_facing_tests {
             ))
             .init_resource::<SceneState>()
             .init_resource::<crate::combat_stance::SelfMoveIntent>()
+            .init_resource::<crate::combat_stance::SelfPublishedFacing>()
             .insert_resource(kuluu_render_core::view_camera::CameraMode::Chase)
             .init_resource::<kuluu_render_core::lock_on::LockOn>()
             .add_systems(Update, self_visual_yaw_system);
@@ -2780,6 +2787,73 @@ mod self_facing_tests {
                 "paired {paired} forward-phase release yaw {forward:?}"
             );
         }
+    }
+
+    #[test]
+    fn packet_facing_follows_the_drawn_body_on_a_slide_and_in_a_corner() {
+        let (mut app, player) = app();
+        let published = |app: &App| {
+            app.world()
+                .resource::<crate::combat_stance::SelfPublishedFacing>()
+                .0
+        };
+        assert_eq!(published(&app), None, "a standing body sends its heading");
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .heading = 192;
+        app.world_mut()
+            .resource_mut::<crate::combat_stance::SelfMoveIntent>()
+            .moving = true;
+        for _ in 0..60 {
+            app.world_mut()
+                .get_mut::<Transform>(player)
+                .unwrap()
+                .translation
+                .z -= 0.17;
+            app.update();
+        }
+        assert_eq!(published(&app), Some(192), "a straight run");
+        // A slide: travel is requested toward byte 192 while the wall turns the motion to +X.
+        app.world_mut()
+            .insert_resource(crate::combat_stance::SelfMoveIntent {
+                moving: true,
+                travel: Vec2::new(0.1, -0.17),
+                ..default()
+            });
+        for _ in 0..60 {
+            app.world_mut()
+                .get_mut::<Transform>(player)
+                .unwrap()
+                .translation
+                .x += 0.1;
+            app.update();
+        }
+        let slide = published(&app);
+        assert!(matches!(slide, Some(0 | 255)), "slide {slide:?}");
+        // A corner: the body stops against both walls while the key stays down.
+        for _ in 0..60 {
+            app.update();
+        }
+        let requested = crate::combat_stance::facing_byte_for_yaw((-0.17_f32).atan2(0.1));
+        assert_eq!(published(&app), Some(requested), "a blocked body");
+        // Release, then a turn in place: the movement owner's heading takes the packet back.
+        app.world_mut()
+            .insert_resource(crate::combat_stance::SelfMoveIntent::default());
+        app.update();
+        assert_eq!(
+            published(&app),
+            Some(requested),
+            "rest keeps the drawn facing"
+        );
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .heading = 64;
+        app.update();
+        assert_eq!(published(&app), None, "a standing turn");
     }
 
     #[test]

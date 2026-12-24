@@ -13197,3 +13197,11 @@ fn party_request_received_and_removed_lines_read_as_the_reference() {
         "All requests to join have been deleted."
     );
 }
+
+#[test]
+fn position_update_heading_prefers_the_published_facing_of_this_zone() {
+    use super::keepalive::position_heading;
+    assert_eq!(position_heading(None, 231, 215), 215);
+    assert_eq!(position_heading(Some((231, 251)), 231, 221), 251);
+    assert_eq!(position_heading(Some((230, 188)), 231, 221), 221);
+}

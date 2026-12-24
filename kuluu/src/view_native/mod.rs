@@ -866,6 +866,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             input::dispatch_target_change_system,
             input::engage_locks_target_system,
             input::sync_target_lock_system,
+            input::publish_self_facing_system,
             sub_area_report::report_sub_area_system,
             battle_status_report::report_battle_status_system
                 .after(kuluu_render::self_battle_status::SelfBattleStatusSet),
