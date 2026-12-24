@@ -1,0 +1,16 @@
+{
+ "name": "costume-power-31",
+ "specs": [
+  "entities[name=Surveynat].costume",
+  "entities[name=Surveyref].costume"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798135753,
+ "ref": {
+  "entities[name=Surveynat].costume": 31,
+  "entities[name=Surveyref].costume": 31
+ },
+ "ref_missing": []
+}

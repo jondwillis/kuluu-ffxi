@@ -368,11 +368,10 @@
   {
    "family": "status",
    "scenario": "Costume: creature model for self and other players",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35.2",
-   "evidence": "docs/costume-monstrosity-look-paired-observations-implement-084c-w97-20261224.json (costume); Kuluu 3bdcb4df7 vs ref 4cb22de, xi-trial, 2026-12-24; artifacts/implement-084c-w97/costume/active_ref.png active_kuluu.png",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-24 on Kuluu 3bdcb4df7: Costume power 31 draws both players as mandragoras in the reference and as humans in Kuluu. Kuluu does not decode CostumeId (0x00D, 0x037).",
+   "evidence": "docs/costume-and-overlay-restart-check-implement-084c-w161-20261224.json; artifacts/implement-084c-w161/; ref 4cb22de1; Kuluu 68e021d6d; 2026-12-24; q_c31, q_c268, q_off frames",
+   "reason": "Powers 31 and 268 draw the same creature for self and other in both clients, and removal restores the race model. Size, shadow and nameplate height agree. Zone-in spawn, mounts and other ids are not observed.",
    "identity": "november"
   },
   {
@@ -1218,6 +1217,16 @@
    "reason": "Kuluu 68e021d6d: no help text or rule shows through the Status panel; help text starts at x 136 on both.",
    "bead": "kuluu-next-zqlo.31.16",
    "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/status_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Costume: the camera keeps the costumed actor in view near low furniture",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "At one bench spot Kuluu's camera sits against the bench under Costume and hides both creatures. The reference keeps its view. Cause not established.",
+   "bead": "kuluu-next-f6s0.35.17",
+   "evidence": "docs/costume-and-overlay-restart-check-implement-084c-w161-20261224.json; artifacts/implement-084c-w161/r_c31_kuluu.png p_c31_ref.png; ref 4cb22de1; Kuluu 68e021d6d; 2026-12-24",
    "identity": "november"
   }
  ]
