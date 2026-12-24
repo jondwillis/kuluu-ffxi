@@ -682,6 +682,9 @@ pub mod theme {
     /// result window.
     pub const SEARCH_SELF_NAME: Color = Color::srgb_u8(255, 255, 194);
     pub const SEARCH_PARTY_NAME: Color = Color::srgb_u8(195, 255, 255);
+    /// The fill of the "?" mark on a hidden player, and the edge of every row mark.
+    pub const SEARCH_HIDDEN_MARK: Color = CURSOR_BG;
+    pub const SEARCH_MARK_EDGE: Color = FRAME_EDGE;
     /// Search result mark fills of a seeking player, an auto-party player and an away player.
     pub const SEARCH_SEEK_MARK: Color = Color::srgb_u8(72, 156, 60);
     pub const SEARCH_AUTO_PARTY_MARK: Color = Color::srgb_u8(196, 92, 40);
