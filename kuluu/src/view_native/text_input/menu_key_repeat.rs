@@ -63,7 +63,15 @@ mod tests {
     fn categories_app() -> App {
         let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel(4);
         let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
-        app.add_systems(PreUpdate, drop_repeated_confirm_cancel);
+        app.add_plugins((
+            bevy::state::app::StatesPlugin,
+            super::super::settings_menu::SettingsMenuPlugin,
+        ))
+        .init_state::<AppPhase>()
+        .add_systems(PreUpdate, drop_repeated_confirm_cancel);
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
         let dynamic = DynamicMenu::default();
         let advanced = (0..32)
             .find(|&i| entry_label(MenuKind::ConfigCategories, i, &dynamic) == CONFIG_ADVANCED)
