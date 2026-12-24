@@ -95,12 +95,17 @@ pub enum ActorSubject {
         /// authored CIB scales (research/XIClient/src/XIClient/source/World/
         /// Actor/SkeletalMeshActor.cpp `SkeletalMeshActor::GetCibScaleIndex`).
         graph_size: u8,
+        /// A model scale percent set by a running event, as on `Pc`. The reference draws actor
+        /// 17846781 of zone 261 event 36 at 0.6 (docs/event36-walk-gait-and-408s-camera-implement-084c-w218-20261224.json).
+        scale_percent: Option<u16>,
     },
 
     /// A separate appearance source with an authored base-model initializer.
     InitializedNpc {
         appearance_file_id: u32,
         graph_size: u8,
+        /// As on `Npc`.
+        scale_percent: Option<u16>,
     },
 
     /// A ridden mount whose model is a PC race config rather than an NPC model.
@@ -833,12 +838,14 @@ pub enum ActorPrepKey {
     Npc {
         file_id: u32,
         graph_size: u8,
+        scale_percent: Option<u16>,
         mipmaps: bool,
         anisotropy: u16,
     },
     InitializedNpc {
         appearance_file_id: u32,
         graph_size: u8,
+        scale_percent: Option<u16>,
         mipmaps: bool,
         anisotropy: u16,
     },
@@ -945,6 +952,14 @@ fn actor_model_scale(subject: &ActorSubject, cib: Option<Cib>) -> f32 {
         scale_percent: Some(percent),
         mounted: false,
         ..
+    }
+    | ActorSubject::Npc {
+        scale_percent: Some(percent),
+        ..
+    }
+    | ActorSubject::InitializedNpc {
+        scale_percent: Some(percent),
+        ..
     } = subject
     {
         return f32::from(*percent) / 100.0;
@@ -979,18 +994,22 @@ fn prep_key(
         ActorSubject::Npc {
             file_id,
             graph_size,
+            scale_percent,
         } => ActorPrepKey::Npc {
             file_id: *file_id,
             graph_size: *graph_size,
+            scale_percent: *scale_percent,
             mipmaps: q.mipmaps,
             anisotropy: q.anisotropy,
         },
         ActorSubject::InitializedNpc {
             appearance_file_id,
             graph_size,
+            scale_percent,
         } => ActorPrepKey::InitializedNpc {
             appearance_file_id: *appearance_file_id,
             graph_size: *graph_size,
+            scale_percent: *scale_percent,
             mipmaps: q.mipmaps,
             anisotropy: q.anisotropy,
         },
@@ -8966,13 +8985,10 @@ pub fn tick_live_ffxi_actors(
                 .as_ref()
                 .and_then(|cutscene| {
                     cutscene.animation_speed(world_id).or_else(|| {
-                        (cutscene.is_touched(world_id)
-                            && !drives_from_self_input
-                            && !matches!(
-                                actor.movement_type,
-                                MovementType::Flying | MovementType::Sliding
-                            ))
-                        .then_some(crate::actor_motion::DEFAULT_EVENT_ANIMATION_SPEED_YPS)
+                        crate::actor_motion::default_event_animation_speed(
+                            cutscene.is_touched(world_id),
+                            drives_from_self_input,
+                        )
                     })
                 })
                 .map(|animation_speed| {
@@ -10240,6 +10256,20 @@ mod actor_texture_tests {
             prep_key(&event_sized(false), quality) != prep_key(&pc(0, false), quality),
             "an event scale is a separate prepared appearance"
         );
+        for sized in [
+            ActorSubject::Npc {
+                file_id: 1,
+                graph_size: 0,
+                scale_percent: Some(60),
+            },
+            ActorSubject::InitializedNpc {
+                appearance_file_id: 1,
+                graph_size: 0,
+                scale_percent: Some(60),
+            },
+        ] {
+            assert!((actor_model_scale(&sized, Some(cib)) - 0.6).abs() < 1e-6);
+        }
         assert_eq!(
             actor_model_scale(
                 &ActorSubject::Mount {
@@ -10254,7 +10284,8 @@ mod actor_texture_tests {
             (actor_model_scale(
                 &ActorSubject::Npc {
                     file_id: 1,
-                    graph_size: 0
+                    graph_size: 0,
+                    scale_percent: None,
                 },
                 Some(cib)
             ) - 0.92)
@@ -10307,6 +10338,7 @@ mod actor_texture_tests {
         let key = ActorPrepKey::Npc {
             file_id: 1,
             graph_size: 0,
+            scale_percent: None,
             mipmaps: false,
             anisotropy: 1,
         };
@@ -10411,6 +10443,7 @@ mod mesh_dedup_tests {
         let costume_key = ActorPrepKey::Npc {
             file_id: COSTUME_FILE,
             graph_size: 0,
+            scale_percent: None,
             mipmaps: true,
             anisotropy: 1,
         };
@@ -10605,6 +10638,7 @@ mod mesh_dedup_tests {
             let subject = ActorSubject::InitializedNpc {
                 appearance_file_id,
                 graph_size: 0,
+                scale_percent: None,
             };
             app.world_mut()
                 .resource_mut::<ActorLoadInFlight>()
@@ -10743,6 +10777,7 @@ mod mesh_dedup_tests {
         ActorPrepKey::Npc {
             file_id,
             graph_size: 0,
+            scale_percent: None,
             mipmaps: false,
             anisotropy: 1,
         }
@@ -10823,6 +10858,7 @@ mod mesh_dedup_tests {
             subject: ActorSubject::Npc {
                 file_id: 1,
                 graph_size: 0,
+                scale_percent: None,
             },
         });
         in_flight.keys.insert(1, npc_key(1));
@@ -11492,6 +11528,93 @@ mod pose_resolution_tests {
         }
     }
 
+    /// Zone 261 event 36: the event moves 17846780 and 17846785 at 4.0 yalms per second in the
+    /// Flying model 2702 and the Sliding model 277. The reference plays run0 at rate 1.0, whatever
+    /// the wire speed bytes say
+    /// (docs/event36-walk-gait-and-408s-camera-implement-084c-w218-20261224.json).
+    #[test]
+    fn an_event_moved_actor_of_any_movement_type_runs_at_its_ground_speed() {
+        bevy::tasks::ComputeTaskPool::get_or_init(Default::default);
+        for movement_type in [
+            MovementType::Walking,
+            MovementType::Flying,
+            MovementType::Sliding,
+        ] {
+            let mut app = App::new();
+            app.init_resource::<Time>()
+                .init_resource::<kuluu_render_core::snapshot::SceneState>()
+                .init_resource::<combat_stance::EntityMotion>()
+                .init_resource::<combat_stance::RestStance>()
+                .init_resource::<combat_stance::WalkMode>()
+                .init_resource::<combat_stance::SelfMoveIntent>()
+                .init_resource::<crate::cutscene_actor_state::CutsceneActorState>()
+                .init_resource::<FfxiSkinRegistry>()
+                .init_resource::<crate::scene::Target>()
+                .init_resource::<crate::scene::TrackedEntities>()
+                .add_systems(Update, tick_live_ffxi_actors);
+            app.world_mut()
+                .resource_mut::<FfxiSkinRegistry>()
+                .alloc_skin();
+            app.world_mut()
+                .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
+                .touch(1);
+            app.world_mut()
+                .resource_mut::<combat_stance::EntityMotion>()
+                .by_id
+                .insert(
+                    1,
+                    combat_stance::MotionSample {
+                        speed: 4.0,
+                        moving: true,
+                        ..Default::default()
+                    },
+                );
+            let snapshot = &mut app
+                .world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+                .snapshot;
+            snapshot.zone_id = Some(261);
+            snapshot.entities.push(kuluu_snapshot::Entity {
+                id: 1,
+                act_index: 1,
+                kind: kuluu_snapshot::EntityKind::Npc,
+                name: None,
+                pos: Default::default(),
+                heading: 0,
+                hp_pct: Some(100),
+                bt_target_id: 0,
+                face_target: 0,
+                position_update: None,
+                claim_id: 0,
+                speed: 40,
+                speed_base: 40,
+                look: None,
+                animation: 0,
+                animationsub: 0,
+                mount: None,
+                status: 0,
+                char_flags: Default::default(),
+                monstrosity: false,
+                costume: None,
+                name_vis: None,
+            });
+            let mut stub = render_actor_stub(1);
+            stub.movement_type = movement_type;
+            let actor = app
+                .world_mut()
+                .spawn((stub, GlobalTransform::default(), Visibility::Inherited))
+                .id();
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(1.0 / 30.0));
+            app.update();
+            let inputs = &app.world().get::<FfxiRenderActor>(actor).unwrap().inputs;
+            assert!(inputs.moving, "{movement_type}");
+            assert!(!inputs.walking, "{movement_type}");
+            assert!((inputs.playback_rate - 1.0).abs() < 1e-4, "{movement_type}");
+        }
+    }
+
     #[test]
     fn mhaura_sign_nameplate_anchors_at_the_galka_head_joint() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
@@ -11501,6 +11624,7 @@ mod pose_resolution_tests {
         let (_, subject) = crate::look_resolver::resolve_npc_appearance(
             kuluu_snapshot::EntityLook::Standard { modelid: 1315 },
             0,
+            None,
         )
         .expect("sign look resolves");
         let ActorSubject::Npc { file_id, .. } = subject else {
