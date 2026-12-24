@@ -44,7 +44,7 @@ const fn disc(left: f32, top: f32, size: f32, color: Srgba) -> Shape {
 
 /// San d'Oria: a gold crown over two black beasts on red.
 const SANDORIA: (Srgba, &[Shape]) = (
-    css::FIREBRICK,
+    css::FIRE_BRICK,
     &[
         block(34.0, 10.0, 7.0, 16.0, css::GOLD),
         block(46.0, 7.0, 8.0, 19.0, css::GOLD),
