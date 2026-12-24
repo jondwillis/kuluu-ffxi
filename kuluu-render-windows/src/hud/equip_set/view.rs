@@ -19,10 +19,11 @@ use crate::hud::list_view;
 use crate::hud::macro_menu::EQUIP_SET_OPTIONS;
 use crate::hud::menu::{MainMenuRow, ProviderMenuRow};
 use crate::hud::menu_cell_art::{
-    self, spawn_menu_cell, BareCell, MenuCellArt, MenuCellCursor, MenuCellFocus,
+    self, spawn_menu_cell, MenuCellArt, MenuCellCursor, MenuCellFocus,
 };
 use crate::hud::menu_list::{self, MenuList, MenuListRow, ICON_ROW_HEIGHT};
 use crate::hud::style;
+use crate::hud::typography::CatalogueItalic;
 use crate::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render_core::equip_slot::EquipmentIndex;
 use kuluu_render_core::snapshot::SceneState;
@@ -38,6 +39,10 @@ pub const PIECE_ROWS: usize = 9;
 /// The band above the piece rows, where the reference draws the list's
 /// heading inside its pane.
 const PIECE_HEAD_ROOM: style::Length = ICON_ROW_HEIGHT.plus(style::space::GUTTER);
+
+/// Texels on a side of the empty piece box, and in its bevel.
+const BLANK_PIECE_SIDE: u32 = 16;
+const BLANK_PIECE_BEVEL: u32 = 2;
 
 /// Draws the equipment set windows. The client's set owner moves the
 /// cursors and changes the sets; this plugin only reads them.
@@ -276,9 +281,12 @@ fn spawn_cell(p: &mut ChildSpawnerCommands, slot: EquipmentIndex, placeholder: H
         };
         cell.spawn((
             SetCellLabel,
+            // The reference draws the slot names bright and italic.
+            CatalogueItalic,
             Text::new(slot.abbr()),
             item_ui::text_font(style::text_size::SMALL.pt()),
-            TextColor(theme::MUTED),
+            TextColor(theme::TEXT),
+            style::text_outline(),
             placement(),
         ));
         cell.spawn((
@@ -572,18 +580,31 @@ fn piece_list(
     }
 }
 
-/// One texel in the shared cell face's fill.
+/// A sunken grey box, which the reference draws where a row has no item.
 fn blank_piece_image() -> Image {
-    let fill = BareCell::default().fill.unwrap_or_default();
     use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+    let far = BLANK_PIECE_SIDE - BLANK_PIECE_BEVEL;
+    let texels = (0..BLANK_PIECE_SIDE)
+        .flat_map(|y| (0..BLANK_PIECE_SIDE).map(move |x| (x, y)))
+        .flat_map(|(x, y)| {
+            let color = if x >= far || y >= far {
+                theme::EMPTY_ICON_LIGHT
+            } else if x < BLANK_PIECE_BEVEL || y < BLANK_PIECE_BEVEL {
+                theme::EMPTY_ICON_SHADE
+            } else {
+                theme::EMPTY_ICON_FACE
+            };
+            color.to_srgba().to_u8_array()
+        })
+        .collect();
     Image::new(
         Extent3d {
-            width: 1,
-            height: 1,
+            width: BLANK_PIECE_SIDE,
+            height: BLANK_PIECE_SIDE,
             depth_or_array_layers: 1,
         },
         TextureDimension::D2,
-        fill.to_srgba().to_u8_array().to_vec(),
+        texels,
         TextureFormat::Rgba8UnormSrgb,
         bevy::asset::RenderAssetUsages::default(),
     )
@@ -727,6 +748,37 @@ mod tests {
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
         assert_eq!(marks(&mut app), (0, 0));
+    }
+
+    #[test]
+    fn the_slot_names_draw_bright_and_italic() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_windows);
+        app.update();
+        let world = app.world_mut();
+        let colors: Vec<Color> = world
+            .query_filtered::<&TextColor, (With<SetCellLabel>, With<CatalogueItalic>)>()
+            .iter(world)
+            .map(|color| color.0)
+            .collect();
+        assert_eq!(colors, [theme::TEXT; 16]);
+    }
+
+    #[test]
+    fn a_row_with_no_item_draws_a_bevelled_box() {
+        let image = blank_piece_image();
+        let texels = image.data.as_deref().unwrap();
+        let at = |x: u32, y: u32| {
+            let i = ((y * BLANK_PIECE_SIDE + x) * 4) as usize;
+            texels[i..i + 4].to_vec()
+        };
+        let want = |color: Color| color.to_srgba().to_u8_array().to_vec();
+        let middle = BLANK_PIECE_SIDE / 2;
+        let last = BLANK_PIECE_SIDE - 1;
+        assert_eq!(at(0, 0), want(theme::EMPTY_ICON_SHADE));
+        assert_eq!(at(middle, middle), want(theme::EMPTY_ICON_FACE));
+        assert_eq!(at(last, last), want(theme::EMPTY_ICON_LIGHT));
     }
 
     #[test]
