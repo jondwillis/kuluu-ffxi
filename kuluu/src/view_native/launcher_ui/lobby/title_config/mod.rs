@@ -3,6 +3,7 @@ mod model;
 mod plugin;
 #[cfg(test)]
 mod tests;
+mod title_audio;
 mod view;
 
 pub(crate) use model::{LogoutDestination, TitleSettings};

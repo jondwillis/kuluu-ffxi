@@ -2995,6 +2995,10 @@ pub struct EventActorFlags {
     /// line to event end.
     #[serde(default)]
     pub deferred_task: bool,
+    /// The look the server last sent, while an event look (0xB6) replaces it in
+    /// [`Entity::look`]. The overhead name rule reads this look's model class.
+    #[serde(default)]
+    pub server_look: Option<EntityLook>,
 }
 
 impl EventActorFlags {

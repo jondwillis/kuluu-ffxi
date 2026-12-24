@@ -54,9 +54,29 @@ pub(super) fn side_triangle(width: f32, rows: u8, points_left: bool) -> Vec<Span
         .collect()
 }
 
+/// The triangle cut from a top left corner by an angled edge, in one-point
+/// rows. It is `size` points wide at the top and one point at the bottom.
+pub(super) fn corner_notch(size: u8) -> Vec<Span> {
+    (0..size)
+        .map(|row| [0.0, f32::from(row), f32::from(size - row), 1.0])
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_corner_notch_narrows_one_point_per_row() {
+        assert_eq!(
+            corner_notch(3),
+            [
+                [0.0, 0.0, 3.0, 1.0],
+                [0.0, 1.0, 2.0, 1.0],
+                [0.0, 2.0, 1.0, 1.0]
+            ]
+        );
+    }
 
     #[test]
     fn a_side_triangle_is_widest_in_the_middle_and_keeps_its_base_side() {

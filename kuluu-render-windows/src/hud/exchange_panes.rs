@@ -85,6 +85,15 @@ pub(super) fn spawn_upper(
     });
 }
 
+/// The strip under a grid window and its list, which shows the selected item.
+pub(super) fn detail_strip(frame: Frame) -> Frame {
+    let (mut node, fill, border) = frame;
+    node.width = pt(DETAIL_PANE_WIDTH_PX);
+    node.min_height = pt(GIL_PANE_SIZE.1);
+    node.padding = UiRect::axes(pt(8.0), pt(10.0));
+    (node, fill, border)
+}
+
 /// The block under the panes: the Current Gil box, then the detail strip
 /// that `detail` fills. The strip grows with a long item card.
 pub(super) fn spawn_under(
@@ -111,11 +120,9 @@ pub(super) fn spawn_under_with(
             GIL_PANE_SIZE.1,
             gil_overlay,
         );
-        let (mut node, fill, border) = menu_frame();
-        node.width = pt(DETAIL_PANE_WIDTH_PX);
-        node.min_height = pt(GIL_PANE_SIZE.1);
-        node.padding = UiRect::axes(pt(8.0), pt(10.0));
-        under.spawn((node, fill, border)).with_children(detail);
+        under
+            .spawn(detail_strip(menu_frame()))
+            .with_children(detail);
     });
 }
 

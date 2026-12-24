@@ -1,7 +1,7 @@
 //! The Treasure Pool window's own behaviour beyond the shared item window.
 //!
-//! - The Cast Lot / Pass window hangs at the right of the selected pool row,
-//!   with no title, as on the reference. The generic menu pane does not draw
+//! - The Cast Lot / Pass window hangs from the right end of the selected pool
+//!   row and overlaps it, with no title, as on the reference. The generic menu pane does not draw
 //!   it (see `menu::generic_menu_suppressed`).
 //! - The pool window closes when the pool becomes empty or after a zone
 //!   change. The session empties the pool when the player leaves the party, so
@@ -19,6 +19,7 @@ use super::list_view::LIST_ROWS;
 use super::menu::{self, MenuRowActivated};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::{MenuPageId, MenuRoute};
+use super::style::{self, Length};
 use super::world_commands::command_rows;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind, MenuStack};
@@ -39,6 +40,12 @@ impl Plugin for TreasureWindowPlugin {
         );
     }
 }
+
+/// How far the Cast Lot / Pass window reaches back over the pool row. At
+/// 1280x720 the reference window starts 50 pixels inside the pool panel's right
+/// edge, about 0.4 of its own width (docs/ui-check-round2-runsheet-implement-084c-w143-20261224.md,
+/// section G).
+const DECISION_OVERLAP: Length = style::space::PANEL_WIDTH.times(0.4);
 
 /// The Cast Lot / Pass window.
 #[derive(Component)]
@@ -151,6 +158,7 @@ fn spawn_decision_window(commands: &mut Commands, anchor: Entity) {
     let (list, mut node, fill, border) = menu_list::frame();
     node.position_type = PositionType::Absolute;
     node.left = Val::Percent(100.0);
+    node.margin.left = (-DECISION_OVERLAP).val();
     node.top = Val::ZERO;
     commands
         .spawn((
@@ -159,7 +167,7 @@ fn spawn_decision_window(commands: &mut Commands, anchor: Entity) {
             node,
             fill,
             border,
-            GlobalZIndex(super::style::WINDOW_Z + 1),
+            GlobalZIndex(style::WINDOW_Z + 1),
             ChildOf(anchor),
         ))
         .with_children(|window| {
@@ -325,6 +333,25 @@ mod tests {
             item_no: 4096,
         });
         stack
+    }
+
+    #[test]
+    fn decision_window_overlaps_the_pool_row_from_its_right_edge() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            let anchor = commands.spawn(Node::default()).id();
+            spawn_decision_window(&mut commands, anchor);
+        });
+        app.update();
+        let node = app
+            .world_mut()
+            .query_filtered::<&Node, With<TreasureDecisionWindow>>()
+            .single(app.world())
+            .unwrap();
+        assert_eq!(node.left, Val::Percent(100.0));
+        assert_eq!(node.margin.left, (-DECISION_OVERLAP).val());
+        assert!(DECISION_OVERLAP.pt() > 0.0);
+        assert!(DECISION_OVERLAP.pt() < style::space::PANEL_WIDTH.pt());
     }
 
     fn kinds(stack: &MenuStack) -> Vec<MenuKind> {
