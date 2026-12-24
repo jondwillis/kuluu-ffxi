@@ -41,6 +41,26 @@ pub(super) const STRIP_HEIGHT: Length = Length::points(40.0);
 const STRIP_PADDING_X: Length = Length::points(2.0);
 const STRIP_PADDING_Y: Length = Length::points(3.0);
 
+/// One cell of a row of wide cells, such as the held macro palette, measured
+/// from artifacts/implement-084c-w115/palette_ctrl_ref.png.
+pub(super) const CELL_WIDTH: Length = Length::points(80.0);
+pub(super) const CELL_HEIGHT: Length = Length::points(32.0);
+pub(super) const CELL_GAP: Length = Length::points(6.0);
+/// Inside the frame border, so that the cells stand 3 in and 3 down from the
+/// window's outer edge and the window is 42 tall.
+const CELL_STRIP_PADDING_LEFT: Length = Length::points(2.0);
+const CELL_STRIP_PADDING_RIGHT: Length = Length::points(3.0);
+const CELL_STRIP_PADDING_TOP: Length = Length::points(2.0);
+const CELL_STRIP_PADDING_BOTTOM: Length = Length::points(6.0);
+const CELL_BEVEL: Length = Length::points(2.0);
+const CELL_SHADOW_OFFSET: Length = Length::points(2.5);
+const CELL_FILL: Color = Color::srgb_u8(66, 60, 98);
+const CELL_LIGHT: Color = Color::srgb_u8(170, 168, 192);
+const CELL_SHADE: Color = Color::srgb_u8(104, 100, 144);
+const CELL_LIT_FILL: Color = Color::srgb_u8(72, 40, 24);
+const CELL_LIT_LIGHT: Color = Color::srgb_u8(150, 100, 72);
+const CELL_LIT_SHADE: Color = Color::srgb_u8(120, 78, 38);
+
 /// The pointer holder is as tall as a menu list row, centred on the box.
 const POINTER_HOLDER_HEIGHT: Length = Length::points(16.0);
 
@@ -52,6 +72,9 @@ pub(super) enum MenuFieldKind {
     Plate,
     /// A bare label that takes the cursor. Its owner tints the text.
     Label,
+    /// A raised grid cell: a lit top and left bevel, and the focus colours
+    /// under the cursor. [`cell`] spawns one.
+    Cell,
 }
 
 /// The state of one box. The owning window writes it with [`MenuField::set`].
@@ -97,6 +120,7 @@ pub(super) fn field(kind: MenuFieldKind) -> (MenuField, Node, BackgroundColor, B
     };
     let border = match kind {
         MenuFieldKind::Label => UiRect::ZERO,
+        MenuFieldKind::Cell => UiRect::all(CELL_BEVEL.val()),
         _ => UiRect::all(Length::points(1.0).val()),
     };
     (
@@ -108,8 +132,42 @@ pub(super) fn field(kind: MenuFieldKind) -> (MenuField, Node, BackgroundColor, B
             ..default()
         },
         BackgroundColor(fill(kind, false)),
-        edge(kind),
+        edge(kind, false),
     )
+}
+
+/// The components of a grid cell, [`CELL_WIDTH`] by [`CELL_HEIGHT`], with its
+/// drop shadow. Spawn [`spawn_pointer`] among its children.
+pub(super) fn cell() -> (MenuField, Node, BackgroundColor, BorderColor, BoxShadow) {
+    let (state, mut node, fill, border) = field(MenuFieldKind::Cell);
+    node.width = CELL_WIDTH.val();
+    node.height = CELL_HEIGHT.val();
+    let shadow = BoxShadow::new(
+        Color::BLACK,
+        CELL_SHADOW_OFFSET.val(),
+        CELL_SHADOW_OFFSET.val(),
+        Val::ZERO,
+        Val::ZERO,
+    );
+    (state, node, fill, border, shadow)
+}
+
+/// The frame of a row of [`cell`]s: menu window chrome around the row.
+pub(super) fn cell_strip() -> (
+    Node,
+    BackgroundColor,
+    (BorderColor, super::chrome::PanelChrome),
+) {
+    let (mut node, fill, border) = super::chrome::menu_frame();
+    node.flex_direction = FlexDirection::Row;
+    node.column_gap = CELL_GAP.val();
+    node.padding = UiRect {
+        left: CELL_STRIP_PADDING_LEFT.val(),
+        right: CELL_STRIP_PADDING_RIGHT.val(),
+        top: CELL_STRIP_PADDING_TOP.val(),
+        bottom: CELL_STRIP_PADDING_BOTTOM.val(),
+    };
+    (node, fill, border)
 }
 
 /// Spawns the place of a box's pointer.
@@ -180,11 +238,21 @@ fn fill(kind: MenuFieldKind, lit: bool) -> Color {
         (MenuFieldKind::Plate, false) => theme::TEXT.with_alpha(0.18),
         (MenuFieldKind::Plate, true) => FOCUS_TINT.with_alpha(0.45),
         (MenuFieldKind::Label, _) => Color::NONE,
+        (MenuFieldKind::Cell, false) => CELL_FILL,
+        (MenuFieldKind::Cell, true) => CELL_LIT_FILL,
     }
 }
 
-fn edge(kind: MenuFieldKind) -> BorderColor {
+fn edge(kind: MenuFieldKind, lit: bool) -> BorderColor {
+    let bevel = |light, shade| BorderColor {
+        top: light,
+        left: light,
+        right: shade,
+        bottom: shade,
+    };
     match kind {
+        MenuFieldKind::Cell if lit => bevel(CELL_LIT_LIGHT, CELL_LIT_SHADE),
+        MenuFieldKind::Cell => bevel(CELL_LIGHT, CELL_SHADE),
         MenuFieldKind::Label => BorderColor::all(Color::NONE),
         // Lit from below, as the reference bevels its boxes.
         _ => BorderColor {
@@ -197,14 +265,23 @@ fn edge(kind: MenuFieldKind) -> BorderColor {
 }
 
 fn draw_menu_fields(
-    mut fields: Query<(&MenuField, &mut BackgroundColor, &Children), Changed<MenuField>>,
+    mut fields: Query<
+        (
+            &MenuField,
+            &mut BackgroundColor,
+            &mut BorderColor,
+            &Children,
+        ),
+        Changed<MenuField>,
+    >,
     mut pointers: Query<&mut MenuCellCursor, With<MenuFieldPointer>>,
 ) {
-    for (field, mut background, children) in &mut fields {
+    for (field, mut background, mut border, children) in &mut fields {
         let want = fill(field.kind, field.lit);
         if background.0 != want {
             background.0 = want;
         }
+        border.set_if_neq(edge(field.kind, field.lit));
         let cursor = if field.pointed {
             MenuCellCursor::Side
         } else {
@@ -225,6 +302,36 @@ fn draw_menu_fields(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_cell_is_raised_and_takes_the_focus_colours() {
+        let mut app = App::new();
+        app.add_plugins(MenuFieldPlugin);
+        let entity = app
+            .world_mut()
+            .commands()
+            .spawn(cell())
+            .with_children(spawn_pointer)
+            .id();
+        app.world_mut().flush();
+        app.update();
+        let node = app.world().get::<Node>(entity).unwrap();
+        assert_eq!(node.width, CELL_WIDTH.val());
+        assert_eq!(node.height, CELL_HEIGHT.val());
+        let resting = *app.world().get::<BorderColor>(entity).unwrap();
+        assert_eq!(resting.top, CELL_LIGHT);
+        assert_eq!(resting.bottom, CELL_SHADE);
+        app.world_mut().get_mut::<MenuField>(entity).unwrap().lit = true;
+        app.update();
+        assert_eq!(
+            app.world().get::<BackgroundColor>(entity).unwrap().0,
+            CELL_LIT_FILL
+        );
+        assert_eq!(
+            app.world().get::<BorderColor>(entity).unwrap().top,
+            CELL_LIT_LIGHT
+        );
+    }
 
     #[test]
     fn a_pointed_box_asks_for_the_shared_pointer_until_it_is_cleared() {
