@@ -8,10 +8,11 @@ use kuluu_render::snapshot::SceneState;
 use serde::{Deserialize, Serialize};
 
 pub const ITEM_ORDER_FILE_VERSION: u32 = 1;
+const ITEM_ORDER_FILE: &str = "item-order.json";
 
-/// On-disk Items display orders (inventory slot indices), keyed by character
-/// id. The reference keeps this order client-side and per character across
-/// relogs.
+/// On-disk display orders keyed by character id: Items (inventory slot
+/// indices) and Emote List (emote ids), one file each. The reference keeps both
+/// orders client-side across relogs.
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct ItemOrderFile {
@@ -31,7 +32,7 @@ impl ItemOrderStore {
     }
 
     pub fn default_path() -> Result<PathBuf> {
-        kuluu_session::config_dir::config_file("item-order.json")
+        kuluu_session::config_dir::config_file(ITEM_ORDER_FILE)
     }
 
     pub fn path(&self) -> &Path {
@@ -53,7 +54,7 @@ impl ItemOrderStore {
             .with_context(|| format!("parse {}", self.path.display()))?;
         if file.version > ITEM_ORDER_FILE_VERSION {
             return Err(anyhow!(
-                "{} has item order schema version {}, this build understands up to {ITEM_ORDER_FILE_VERSION}",
+                "{} has order schema version {}, this build understands up to {ITEM_ORDER_FILE_VERSION}",
                 self.path.display(),
                 file.version,
             ));
@@ -95,6 +96,8 @@ pub struct ItemOrderStoreRes {
     /// The order last loaded or written, so only real edits are saved.
     saved: Vec<u8>,
     save_issue_notified: bool,
+    /// Names the order in log lines.
+    label: &'static str,
 }
 
 impl ItemOrderStoreRes {
@@ -104,24 +107,70 @@ impl ItemOrderStoreRes {
             loaded: ItemOrderLoad::Idle,
             saved: Vec::new(),
             save_issue_notified: false,
+            label: "item order",
         }
+    }
+
+    /// The default store in `file` under the config directory. Without one the
+    /// order stays session-only rather than persisting somewhere volatile.
+    pub fn in_config_dir(file: &str, label: &'static str) -> Self {
+        let store = match kuluu_session::config_dir::config_file(file) {
+            Ok(path) => Some(ItemOrderStore::new(path)),
+            Err(e) => {
+                tracing::warn!(error = %e, "{label}: no config dir; order will not persist");
+                None
+            }
+        };
+        Self {
+            label,
+            ..Self::new(store)
+        }
+    }
+
+    /// Loads the order of character `id` on login or switch, and saves `order`
+    /// when it changed since. Returns the order to show after a load.
+    pub fn sync(&mut self, id: u32, order: &[u8]) -> Option<Vec<u8>> {
+        let current = match self.loaded {
+            ItemOrderLoad::Idle => None,
+            ItemOrderLoad::Loaded(c) | ItemOrderLoad::Failed(c) => Some(c),
+        };
+        let label = self.label;
+        if current != Some(id) {
+            let loaded = match &self.store {
+                Some(store) => store.load_for(id).map_err(|e| (store.path().to_owned(), e)),
+                None => Ok(Vec::new()),
+            };
+            return Some(match loaded {
+                Ok(loaded) => {
+                    self.loaded = ItemOrderLoad::Loaded(id);
+                    self.saved = loaded.clone();
+                    loaded
+                }
+                Err((path, e)) => {
+                    tracing::warn!(path = %path.display(), error = %e, "{label}: load failed");
+                    self.loaded = ItemOrderLoad::Failed(id);
+                    self.saved = Vec::new();
+                    Vec::new()
+                }
+            });
+        }
+        if order == self.saved || self.loaded != ItemOrderLoad::Loaded(id) {
+            return None;
+        }
+        self.saved = order.to_vec();
+        let store = self.store.as_ref()?;
+        if let Err(e) = store.save_for(id, order) {
+            if !self.save_issue_notified {
+                tracing::warn!(path = %store.path().display(), error = %e, "{label}: save failed");
+                self.save_issue_notified = true;
+            }
+        }
+        None
     }
 }
 
-/// No config dir: the order stays session-only rather than persisting
-/// somewhere volatile.
-pub fn load_or_default() -> ItemOrderStoreRes {
-    match ItemOrderStore::default_path() {
-        Ok(path) => ItemOrderStoreRes::new(Some(ItemOrderStore::new(path))),
-        Err(e) => {
-            tracing::warn!(error = %e, "item order: no config dir; order will not persist");
-            ItemOrderStoreRes::new(None)
-        }
-    }
-}
-
-/// Load the character's order into `SortOptions::order` on login or switch,
-/// then save it whenever Auto or a Manual move changes it.
+/// Keeps `SortOptions::order` in step with the store: loaded on login or
+/// switch, saved whenever Auto or a Manual move changes it.
 pub fn sync_item_order(
     scene_state: Res<SceneState>,
     mut sort: ResMut<SortOptions>,
@@ -130,45 +179,8 @@ pub fn sync_item_order(
     let Some(id) = scene_state.snapshot.self_char_id else {
         return;
     };
-    let current = match res.loaded {
-        ItemOrderLoad::Idle => None,
-        ItemOrderLoad::Loaded(c) | ItemOrderLoad::Failed(c) => Some(c),
-    };
-    if current != Some(id) {
-        let loaded = match &res.store {
-            Some(store) => store.load_for(id).map_err(|e| (store.path().to_owned(), e)),
-            None => Ok(Vec::new()),
-        };
-        match loaded {
-            Ok(order) => {
-                res.loaded = ItemOrderLoad::Loaded(id);
-                res.saved = order.clone();
-                sort.order = order;
-            }
-            Err((path, e)) => {
-                tracing::warn!(path = %path.display(), error = %e, "item order: load failed");
-                res.loaded = ItemOrderLoad::Failed(id);
-                res.saved = Vec::new();
-                sort.order = Vec::new();
-            }
-        }
-        return;
-    }
-    if sort.order == res.saved || res.loaded != ItemOrderLoad::Loaded(id) {
-        return;
-    }
-    res.saved = sort.order.clone();
-    let Some(store) = res.store.clone() else {
-        return;
-    };
-    match store.save_for(id, &sort.order) {
-        Ok(()) => {}
-        Err(e) => {
-            if !res.save_issue_notified {
-                tracing::warn!(path = %store.path().display(), error = %e, "item order: save failed");
-                res.save_issue_notified = true;
-            }
-        }
+    if let Some(order) = res.sync(id, &sort.order) {
+        sort.order = order;
     }
 }
 
@@ -178,8 +190,11 @@ pub struct ItemOrderStorePlugin;
 
 impl Plugin for ItemOrderStorePlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(load_or_default())
-            .add_systems(Update, sync_item_order.run_if(has_sort_options));
+        app.insert_resource(ItemOrderStoreRes::in_config_dir(
+            ITEM_ORDER_FILE,
+            "item order",
+        ))
+        .add_systems(Update, sync_item_order.run_if(has_sort_options));
     }
 }
 
