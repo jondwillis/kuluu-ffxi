@@ -104,6 +104,17 @@ const NO_MAGIC_JOBS: &[u8] = &[1, 2, 6, 9, 11, 12, 14, 17, 18, 19];
 /// Rows the reference draws dim: the disabled screens, and Magic Skl. when
 /// neither job has a magic skill.
 pub fn status_entry_dimmed(entry: &StatusEntry, snap: &kuluu_snapshot::SceneSnapshot) -> bool {
+    // The reference dims these three rows for a monipulator.
+    if snap.is_monipulator()
+        && matches!(
+            entry.kind,
+            StatusEntryKind::MasterLevels
+                | StatusEntryKind::CombatSkill
+                | StatusEntryKind::MagicSkill
+        )
+    {
+        return true;
+    }
     if entry.kind == StatusEntryKind::MasterLevels {
         return !master_levels_open(snap);
     }

@@ -8,6 +8,7 @@ use ffxi_dat::command_text::{
     CommandOrdinal, CommandTextEntry, CommandTextError, OriginalCommandTextTable,
 };
 use ffxi_dat::menu_text::{MOUNT_HELP_FILE_ID, MOUNT_NAME_FILE_ID};
+use ffxi_dat::monipulator::{MonipulatorSpecies, MonipulatorTable};
 use ffxi_dat::{DatRoot, MenuTextTable};
 
 use crate::hud::item_dat_root::ItemDatRoot;
@@ -26,6 +27,7 @@ pub struct OriginalCommandText {
     generation: u64,
     pair: Option<Result<OriginalCommandTextTable, CommandTextError>>,
     mounts: MountText,
+    monsters: MonipulatorTable,
 }
 
 /// The mount names and help lines of the same source, indexed by mount number.
@@ -53,6 +55,12 @@ impl OriginalCommandText {
     pub fn mount_icon(&self, mount_id: u8) -> Option<u16> {
         let icon = self.mounts.names.number(u16::from(mount_id))?;
         u16::try_from(icon).ok()
+    }
+
+    /// The monipulator record of one species, or None while the table is
+    /// missing or holds no such species.
+    pub fn monster_species(&self, species: u16) -> Option<MonipulatorSpecies> {
+        self.monsters.species(species)
     }
 
     pub fn table(&self) -> Result<&OriginalCommandTextTable, OriginalCommandTextUnavailable<'_>> {
@@ -123,6 +131,9 @@ fn refresh_command_text(root: Option<Res<ItemDatRoot>>, mut cache: ResMut<Origin
         generation,
         pair,
         mounts,
+        monsters: source
+            .and_then(|root| MonipulatorTable::open(root))
+            .unwrap_or_default(),
     };
 }
 

@@ -255,6 +255,7 @@ mod tests {
             treasure: false,
             mounted: false,
             chocobo: false,
+            monipulator: false,
             engaged_menu: None,
         }
     }

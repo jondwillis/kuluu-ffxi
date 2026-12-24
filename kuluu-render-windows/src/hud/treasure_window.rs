@@ -333,6 +333,7 @@ mod tests {
             treasure: true,
             mounted: false,
             chocobo: false,
+            monipulator: false,
             engaged_menu: None,
         };
         let mut stack = MenuStack::commands(context);

@@ -24,9 +24,12 @@ pub enum CatalogueCategoryHelp {
     RangedAttack,
     Mount,
     PetCommand,
+    MonsterTraits,
+    MonsterSkills,
+    MonsterAbilities,
 }
 impl CatalogueCategoryHelp {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 17] = [
         Self::WhiteMagic,
         Self::BlackMagic,
         Self::Songs,
@@ -41,6 +44,9 @@ impl CatalogueCategoryHelp {
         Self::RangedAttack,
         Self::Mount,
         Self::PetCommand,
+        Self::MonsterTraits,
+        Self::MonsterSkills,
+        Self::MonsterAbilities,
     ];
     fn index(self) -> u16 {
         match self {
@@ -58,6 +64,9 @@ impl CatalogueCategoryHelp {
             Self::RangedAttack => 282,
             Self::Mount => 996,
             Self::PetCommand => 505,
+            Self::MonsterTraits => 704,
+            Self::MonsterSkills => 705,
+            Self::MonsterAbilities => 706,
         }
     }
 }
@@ -405,7 +414,7 @@ mod tests {
     }
     #[test]
     #[ignore = "requires explicit FFXI_DAT_PATH with an install's catalogue text assets"]
-    fn canonical_catalogue_text_has_all_fourteen_hints_and_three_distinct_headers() {
+    fn canonical_catalogue_text_has_all_seventeen_hints_and_three_distinct_headers() {
         let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
             .unwrap()
             .with_overlays(Vec::new());
@@ -425,6 +434,9 @@ mod tests {
             (CatalogueCategoryHelp::RangedAttack,"Attack current target with ranged weapon."),
             (CatalogueCategoryHelp::Mount,"Call forth your mount."),
             (CatalogueCategoryHelp::PetCommand,"Issue command to pet monster."),
+            (CatalogueCategoryHelp::MonsterTraits,"View all attributes achieved so far for this monster."),
+            (CatalogueCategoryHelp::MonsterSkills,"Use TP to activate Monster Skills."),
+            (CatalogueCategoryHelp::MonsterAbilities,"Activate special abilities of current monster."),
         ] {assert_eq!(resources.help(key).unwrap(),literal,"{key:?}");}
         for (key, literal) in [
             (CatalogueHeaderLiteral::Abilities, "Abilities"),

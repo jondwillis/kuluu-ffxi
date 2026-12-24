@@ -14,6 +14,8 @@ use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
 /// ILv, HP, MP and TP, then the seven attributes.
 const VALUE_LINES: usize = 4 + PRIMARY_ATTRS.len();
+/// One more for the monster sidebar, which has two lines for the item level.
+const VALUE_ROWS: usize = VALUE_LINES + 1;
 const VITAL_LABELS: [&str; 4] = ["ILv", "HP", "MP", "TP"];
 /// Text size that fits the longest line, the item level line, in the panel
 /// width with room between label and value.
@@ -90,7 +92,7 @@ pub struct StatusSidebarModel {
     pub sub_job: String,
     pub job_emphasis: JobLineEmphasis,
     /// Label and value of each line under the job line.
-    pub lines: [(&'static str, String); VALUE_LINES],
+    pub lines: Vec<(&'static str, String)>,
     pub level: String,
     pub exp: String,
     pub next: String,
@@ -184,7 +186,7 @@ pub fn status_sidebar_model(
         job: summary.job,
         sub_job: summary.sub_job,
         job_emphasis: JobLineEmphasis::of(snap),
-        lines,
+        lines: lines.into(),
         level: jobs.map_or_else(
             || "Level —".to_string(),
             |jobs| format!("Level {}", jobs.main_level),
@@ -352,7 +354,7 @@ fn spawn_status_sidebar(mut commands: Commands) {
                     height: TEXT_SIZE.val(),
                     ..default()
                 });
-                for index in 0..VALUE_LINES {
+                for index in 0..VALUE_ROWS {
                     panel
                         .spawn(line(JustifyContent::SpaceBetween))
                         .with_children(|row| {
@@ -468,6 +470,7 @@ fn update_status_sidebar(
     >,
     status_text: Option<Res<super::status_text::StatusText>>,
     progression: Option<Res<super::progression_panel::ProgressionPanelView>>,
+    command_text: Option<Res<crate::command_text::OriginalCommandText>>,
     mut level_frame: Query<
         &mut Node,
         (
@@ -505,7 +508,14 @@ fn update_status_sidebar(
         return;
     }
     let fallback = super::status_text::StatusText::default();
-    let model = status_sidebar_model(&state.snapshot, status_text.as_deref().unwrap_or(&fallback));
+    let mut model =
+        status_sidebar_model(&state.snapshot, status_text.as_deref().unwrap_or(&fallback));
+    super::monster_sidebar::apply_monster(&mut model, &state.snapshot, |species| {
+        command_text
+            .as_deref()
+            .and_then(|text| text.monster_species(species))
+            .map(|species| species.name)
+    });
     if let Ok(mut block) = master.single_mut() {
         let display = if model.master.is_some() {
             Display::Flex
@@ -541,8 +551,8 @@ fn update_status_sidebar(
             StatusSidebarText::Name => model.name.as_str(),
             StatusSidebarText::Job => model.job.as_str(),
             StatusSidebarText::SubJob => model.sub_job.as_str(),
-            StatusSidebarText::Label(index) => model.lines[index].0,
-            StatusSidebarText::Value(index) => model.lines[index].1.as_str(),
+            StatusSidebarText::Label(index) => model.lines.get(index).map_or("", |l| l.0),
+            StatusSidebarText::Value(index) => model.lines.get(index).map_or("", |l| l.1.as_str()),
             StatusSidebarText::Level => model.level.as_str(),
             StatusSidebarText::Exp => model.exp.as_str(),
             StatusSidebarText::Next => model.next.as_str(),
