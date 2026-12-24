@@ -2,12 +2,12 @@ use crate::hud::style::pt;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use bevy::ui_widgets::Button;
 use kuluu_snapshot::DialogState;
 
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_grid::{spawn_item_cell, CellOverlay, CELL_GAP_PX, CELL_PX};
 use crate::hud::item_ui::transparent_placeholder;
+use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use crate::hud::style::{self, theme};
 use crate::hud::tinted_text::{add_tinted_text, TintedText};
 use kuluu_render_core::snapshot::SceneState;
@@ -23,8 +23,8 @@ pub struct DialogHeader;
 #[derive(Component)]
 pub struct DialogBody;
 
-/// One selectable option row in the menu. `choice` is its 0-based index; rows
-/// past the current menu's option count are hidden.
+/// One selectable option row in the menu. `choice` is the 0-based index of the
+/// choice the row shows; rows without a choice are hidden.
 #[derive(Component)]
 pub struct DialogChoiceButton {
     pub choice: u32,
@@ -35,12 +35,9 @@ pub struct DialogChoiceButton {
 #[derive(Component)]
 pub struct DialogPanelRow;
 
-/// The text label inside a [`DialogChoiceButton`] row, updated with the option's
-/// text (and a cursor marker) each frame.
+/// The panel's list of choices.
 #[derive(Component)]
-pub struct DialogOptionText {
-    pub choice: u32,
-}
+pub struct DialogOptionList;
 
 /// Container for the delivery-box style item grid shown inside the dialog
 /// panel when the server exposes a `DialogGrid` in the dialog state.
@@ -140,6 +137,9 @@ impl DialogPresentationPlugin {
 impl Plugin for DialogPresentationPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
+        if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
+            app.add_plugins(menu_list::MenuListPlugin);
+        }
         app.init_resource::<ItemDatRoot>()
             .init_resource::<ItemIconCache>()
             .add_message::<DialogChoiceActivated>()
@@ -149,7 +149,9 @@ impl Plugin for DialogPresentationPlugin {
                 (
                     update_dialog_panel_system,
                     update_dialog_grid_system,
-                    update_dialog_options_system,
+                    update_dialog_options_system
+                        .after(update_dialog_panel_system)
+                        .before(MenuListSet),
                     dialog_mouse_hover_system,
                     dialog_mouse_click_system,
                 )
@@ -200,7 +202,6 @@ pub fn chat_and_query_frame(dialog: &DialogState) -> bool {
 }
 
 const DIALOG_PANEL_WIDTH_PX: f32 = 420.0;
-const CURSOR_MARKER: &str = "▸";
 const CONTINUE_MARKER: &str = "▶";
 /// Pooled option rows spawned once and shown/hidden per menu. The widest known
 /// menu is the Orchestrion song list (19 rows); the dialog data addresses up to
@@ -211,6 +212,12 @@ const _: () = assert!(MAX_OPTION_ROWS >= 19);
 
 pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = transparent_placeholder(&mut images);
+    let (mut node, fill, chrome) = crate::hud::chrome::menu_frame();
+    node.width = pt(DIALOG_PANEL_WIDTH_PX);
+    node.padding = UiRect::axes(pt(10.0), pt(8.0));
+    node.border = UiRect::all(pt(1.0));
+    node.row_gap = pt(4.0);
+    node.display = Display::None;
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
@@ -222,18 +229,9 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
             HudHideExempt,
             DialogPanel,
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::Centre),
-            Node {
-                width: pt(DIALOG_PANEL_WIDTH_PX),
-                padding: UiRect::axes(pt(10.0), pt(8.0)),
-                border: UiRect::all(pt(1.0)),
-                flex_direction: FlexDirection::Column,
-                row_gap: pt(4.0),
-                display: Display::None,
-                ..default()
-            },
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::FRAME_EDGE),
-            crate::hud::chrome::PanelChrome::MENU,
+            node,
+            fill,
+            chrome,
         ))
         .with_children(|p| {
             p.spawn((
@@ -276,39 +274,27 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
                 }
             });
 
-            p.spawn(Node {
-                flex_direction: FlexDirection::Column,
-                row_gap: pt(1.0),
-                margin: UiRect {
-                    top: pt(6.0),
+            p.spawn((
+                DialogOptionList,
+                MenuList::default(),
+                Node {
+                    flex_direction: FlexDirection::Column,
+                    margin: UiRect {
+                        top: pt(6.0),
+                        ..default()
+                    },
                     ..default()
                 },
-                ..default()
-            })
-            .with_children(|col| {
-                for choice in 0..MAX_OPTION_ROWS {
-                    col.spawn((
-                        DialogChoiceButton { choice },
-                        DialogPanelRow,
-                        Button,
-                        Hovered::default(),
-                        Node {
-                            width: Val::Percent(100.0),
-                            padding: UiRect::axes(pt(4.0), pt(1.0)),
-                            display: Display::None,
-                            ..default()
+            ))
+            .with_children(|list| {
+                menu_list::spawn_slots(list, MAX_OPTION_ROWS as usize, |row, slot| {
+                    row.insert((
+                        DialogChoiceButton {
+                            choice: slot as u32,
                         },
-                        BackgroundColor(theme::FRAME_BG),
-                    ))
-                    .with_children(|btn| {
-                        btn.spawn((
-                            DialogOptionText { choice },
-                            TintedText::default(),
-                            style::text_font(13.0),
-                            TextColor(theme::TEXT),
-                        ));
-                    });
-                }
+                        DialogPanelRow,
+                    ));
+                });
             });
         });
 }
@@ -520,65 +506,77 @@ pub fn update_dialog_grid_system(
     }
 }
 
-/// Fill the pooled option rows from the current menu's choices (with a cursor
-/// marker on the selected one) and hide unused rows. For plain speech (no
-/// choices) all rows are hidden.
-pub fn update_dialog_options_system(
+/// The choices the list rows show, in order. Grid cells navigate and highlight
+/// their own choices, so the list leaves those out.
+fn listed_choices(dialog: &DialogState) -> impl Iterator<Item = u32> + '_ {
+    (0..dialog.choices.len().min(MAX_OPTION_ROWS as usize) as u32).filter(|&choice| {
+        !dialog
+            .grid
+            .as_ref()
+            .is_some_and(|g| g.cells.iter().any(|c| c.choice == Some(choice)))
+    })
+}
+
+/// Writes the panel's choice list and names the choice each row answers. A
+/// hidden panel keeps no rows, so the shared pointer cannot stay on it.
+pub(super) fn update_dialog_options_system(
     state: Res<SceneState>,
     mode: Res<InputMode>,
-    mut rows: Query<(&DialogChoiceButton, &mut Node), With<DialogPanelRow>>,
-    mut labels: Query<(&DialogOptionText, &mut TintedText, &mut TextColor)>,
+    panel: Query<Ref<Node>, With<DialogPanel>>,
+    mut rows: Query<&mut DialogChoiceButton, With<DialogPanelRow>>,
+    mut lists: Query<(&mut MenuList, &Children), With<DialogOptionList>>,
 ) {
-    if !state.is_changed() && !mode.is_changed() {
+    let Ok(panel) = panel.single() else {
+        return;
+    };
+    if !state.is_changed() && !mode.is_changed() && !panel.is_changed() {
         return;
     }
-    let dialog = state.snapshot.dialog.as_ref();
-    let choices: &[String] = dialog.map(|d| d.choices.as_slice()).unwrap_or(&[]);
-    // Choices represented by grid cells are navigated (and highlighted) on the
-    // icon grid itself; suppress their duplicate flat rows so only the
-    // non-grid rows (recipient, Cancel) render as a list.
-    let in_grid = |choice: u32| -> bool {
-        dialog
-            .and_then(|d| d.grid.as_ref())
-            .is_some_and(|g| g.cells.iter().any(|c| c.choice == Some(choice)))
+    let Ok((mut list, children)) = lists.single_mut() else {
+        return;
     };
+    let dialog = state
+        .snapshot
+        .dialog
+        .as_ref()
+        .filter(|_| panel.display != Display::None);
+    let Some(dialog) = dialog else {
+        list.set_if_neq(MenuList::default());
+        return;
+    };
+    let listed: Vec<u32> = listed_choices(dialog).collect();
     let cursor = mode.dialog_cursor().map_or(0, |c| c.cursor);
+    let cursor_row = listed.iter().position(|&choice| choice == cursor);
 
-    for (btn, mut node) in &mut rows {
-        let want = if (btn.choice as usize) < choices.len() && !in_grid(btn.choice) {
-            Display::Flex
-        } else {
-            Display::None
-        };
-        if node.display != want {
-            node.display = want;
-        }
-    }
-    for (lbl, mut text, mut color) in &mut labels {
-        let choice = choices
-            .get(lbl.choice as usize)
-            .map(|choice| kuluu_render_ui::ui_font::drawable_text(choice));
-        let (want_text, want_color) = match choice {
-            _ if in_grid(lbl.choice) => (String::new(), theme::TEXT),
-            Some(opt) if lbl.choice == cursor => (format!("{CURSOR_MARKER} {opt}"), theme::CURSOR),
-            Some(opt) => {
-                let unavailable = dialog.is_some_and(|d| d.choice_unavailable(lbl.choice as usize));
-                let color = if unavailable {
-                    theme::MUTED
-                } else {
-                    theme::TEXT
-                };
-                (format!("  {opt}"), color)
+    let row_entities: Vec<Entity> = children
+        .to_vec()
+        .into_iter()
+        .filter(|&child| rows.contains(child))
+        .collect();
+    for (&row, &choice) in row_entities.iter().zip(&listed) {
+        if let Ok(mut button) = rows.get_mut(row) {
+            if button.choice != choice {
+                button.choice = choice;
             }
-            None => (String::new(), theme::TEXT),
-        };
-        if **text != want_text {
-            **text = want_text;
-        }
-        if color.0 != want_color {
-            color.0 = want_color;
         }
     }
+
+    let want = MenuList {
+        rows: listed
+            .iter()
+            .map(|&choice| {
+                let label = dialog.choices[choice as usize].as_str();
+                MenuListRow {
+                    enabled: choice == cursor || !dialog.choice_unavailable(choice as usize),
+                    ..MenuListRow::new(kuluu_render_ui::ui_font::drawable_text(label))
+                }
+            })
+            .collect(),
+        cursor: cursor_row,
+        focused: cursor_row.is_some(),
+        ..default()
+    };
+    list.set_if_neq(want);
 }
 
 pub fn dialog_mouse_hover_system(
@@ -842,6 +840,8 @@ mod tests {
     // ROM/25/39.DAT entries 7668+, recorded against local LSB.
     mod event503_draw {
         use super::*;
+        use crate::hud::menu_cell_art::FOCUS_TINT;
+        use crate::hud::menu_list::{probe, MenuListSlot};
         use bevy::ecs::system::RunSystemOnce;
         use kuluu_render_ui::input_mode::{DialogCursor, InputMode};
 
@@ -880,6 +880,7 @@ mod tests {
             app.init_resource::<Assets<Image>>()
                 .init_resource::<SceneState>()
                 .insert_resource(InputMode::default());
+            probe::add_draw(&mut app);
             app.world_mut().run_system_once(spawn_dialog_panel).unwrap();
             app
         }
@@ -893,6 +894,7 @@ mod tests {
             app.world_mut()
                 .run_system_once(update_dialog_options_system)
                 .unwrap();
+            app.update();
         }
 
         fn panel_display(world: &mut World) -> Display {
@@ -924,34 +926,33 @@ mod tests {
                 .clone()
         }
 
-        fn row_displays(world: &mut World) -> Vec<Display> {
-            let mut rows: Vec<(u32, Display)> = world
-                .query::<(&DialogChoiceButton, &Node)>()
+        fn option_list(world: &mut World) -> Entity {
+            world
+                .query_filtered::<Entity, With<DialogOptionList>>()
                 .iter(world)
-                .map(|(b, n)| (b.choice, n.display))
-                .collect();
-            rows.sort_by_key(|(choice, _)| *choice);
-            rows.into_iter().map(|(_, d)| d).collect()
+                .next()
+                .expect("option list spawned")
+        }
+
+        fn shown_rows(world: &mut World) -> Vec<probe::Shown> {
+            let list = option_list(world);
+            probe::shown(world, list)
         }
 
         fn row_labels(world: &mut World) -> Vec<String> {
-            let mut labels: Vec<(u32, String)> = world
-                .query::<(&DialogOptionText, &TintedText)>()
-                .iter(world)
-                .map(|(l, t)| (l.choice, t.0.clone()))
-                .collect();
-            labels.sort_by_key(|(choice, _)| *choice);
-            labels.into_iter().map(|(_, s)| s).collect()
+            shown_rows(world).into_iter().map(|row| row.label).collect()
         }
 
-        fn row_colors(world: &mut World) -> Vec<Color> {
-            let mut colors: Vec<(u32, Color)> = world
-                .query::<(&DialogOptionText, &TextColor)>()
-                .iter(world)
-                .map(|(l, c)| (l.choice, c.0))
-                .collect();
-            colors.sort_by_key(|(choice, _)| *choice);
-            colors.into_iter().map(|(_, c)| c).collect()
+        fn row_choices(world: &mut World) -> Vec<u32> {
+            shown_rows(world)
+                .into_iter()
+                .map(|row| {
+                    world
+                        .get::<DialogChoiceButton>(row.entity)
+                        .expect("row answers a choice")
+                        .choice
+                })
+                .collect()
         }
 
         #[test]
@@ -959,9 +960,7 @@ mod tests {
             let mut app = app_with_panel();
             run_draw(&mut app);
             assert_eq!(panel_display(app.world_mut()), Display::None);
-            assert!(row_displays(app.world_mut())
-                .iter()
-                .all(|d| *d == Display::None));
+            assert!(shown_rows(app.world_mut()).is_empty());
         }
 
         #[test]
@@ -1010,14 +1009,10 @@ mod tests {
                 "The fortress city of San d'Oria lies to the\nnorth on the great continent of Quon. The\nbeating heart of an ancient kingdom, it is\nhome to a thousand legends past.\n\n{CONTINUE_MARKER} Enter to continue"
             );
             assert_eq!(body_text(app.world_mut()), want_body);
-            let displays = row_displays(app.world_mut());
-            assert_eq!(
-                displays.len(),
-                MAX_OPTION_ROWS as usize,
-                "no choices: every pooled row stays hidden with empty labels"
+            assert!(
+                shown_rows(app.world_mut()).is_empty(),
+                "no choices: every pooled row stays hidden"
             );
-            assert!(displays.iter().all(|d| *d == Display::None));
-            assert!(row_labels(app.world_mut()).iter().all(|s| s.is_empty()));
         }
 
         #[test]
@@ -1042,31 +1037,32 @@ mod tests {
                 "a menu's body is the prompt alone; options render as rows"
             );
 
-            let displays = row_displays(app.world_mut());
-            for (i, d) in displays.iter().enumerate() {
-                let want = if i < 4 { Display::Flex } else { Display::None };
-                assert_eq!(*d, want, "row {i} display");
-            }
-            let mut want_labels = vec![
-                format!("{CURSOR_MARKER} Helping people."),
-                "  Hunting monsters.".into(),
-                "  Making easy money.".into(),
-                "  Working for my country.".into(),
-            ];
-            want_labels.extend(std::iter::repeat_n(
-                String::new(),
-                MAX_OPTION_ROWS as usize - 4,
-            ));
-            assert_eq!(row_labels(app.world_mut()), want_labels);
-            let colors = row_colors(app.world_mut());
-            assert_eq!(colors[0], theme::CURSOR, "cursor row gets the cursor color");
-            for c in &colors[1..4] {
-                assert_eq!(*c, theme::TEXT);
+            assert_eq!(
+                row_labels(app.world_mut()),
+                [
+                    "Helping people.",
+                    "Hunting monsters.",
+                    "Making easy money.",
+                    "Working for my country."
+                ]
+            );
+            let rows = shown_rows(app.world_mut());
+            assert_eq!(
+                rows[0].color, FOCUS_TINT,
+                "cursor row gets the focus colour"
+            );
+            assert!(
+                rows[0].pointer,
+                "the cursor row asks for the shared pointer"
+            );
+            for row in &rows[1..] {
+                assert_eq!(row.color, theme::TEXT);
+                assert!(!row.pointer);
             }
         }
 
         #[test]
-        fn event503_menu_cursor_move_relabels_rows() {
+        fn event503_menu_cursor_move_moves_the_shared_cursor() {
             let mut app = app_with_panel();
             {
                 let mut state = app.world_mut().resource_mut::<SceneState>();
@@ -1088,9 +1084,70 @@ mod tests {
             }
             run_draw(&mut app);
 
-            let labels = row_labels(app.world_mut());
-            assert_eq!(labels[0], "  Helping people.");
-            assert_eq!(labels[2], format!("{CURSOR_MARKER} Making easy money."));
+            let pointers: Vec<bool> = shown_rows(app.world_mut())
+                .iter()
+                .map(|row| row.pointer)
+                .collect();
+            assert_eq!(pointers, [false, false, true, false]);
+        }
+
+        /// The panel rows are the shared list rows: they sit in a `MenuList`
+        /// and draw no box of their own.
+        #[test]
+        fn the_panel_options_are_shared_list_rows() {
+            let mut app = app_with_panel();
+            let world = app.world_mut();
+            let rows = world
+                .query_filtered::<(&MenuListSlot, &DialogChoiceButton), With<DialogPanelRow>>()
+                .iter(world)
+                .count();
+            assert_eq!(rows, MAX_OPTION_ROWS as usize);
+            let boxed = world
+                .query_filtered::<&BackgroundColor, With<DialogPanelRow>>()
+                .iter(world)
+                .filter(|fill| fill.0 != Color::NONE)
+                .count();
+            assert_eq!(boxed, 0);
+        }
+
+        /// Choices that grid cells carry stay off the list, and each list row
+        /// answers the choice it shows.
+        #[test]
+        fn rows_answer_the_choices_outside_the_grid() {
+            use kuluu_snapshot::{DialogGrid, DialogGridCell};
+
+            let mut app = app_with_panel();
+            let mut frame = g4a_menu_frame();
+            frame.grid = Some(DialogGrid {
+                cols: 2,
+                rows: 1,
+                cells: vec![DialogGridCell {
+                    choice: Some(1),
+                    ..Default::default()
+                }],
+            });
+            app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(frame);
+            app.world_mut()
+                .insert_resource(InputMode::Dialog(DialogCursor {
+                    cursor: 2,
+                    ..Default::default()
+                }));
+            run_draw(&mut app);
+
+            assert_eq!(row_choices(app.world_mut()), [0, 2, 3]);
+            assert_eq!(
+                row_labels(app.world_mut()),
+                [
+                    "Helping people.",
+                    "Making easy money.",
+                    "Working for my country."
+                ]
+            );
+            let pointers: Vec<bool> = shown_rows(app.world_mut())
+                .iter()
+                .map(|row| row.pointer)
+                .collect();
+            assert_eq!(pointers, [false, true, false]);
         }
 
         /// The centred panel draws an unavailable row muted unless the cursor
@@ -1109,9 +1166,9 @@ mod tests {
             app.world_mut()
                 .insert_resource(InputMode::Dialog(DialogCursor::default()));
             run_draw(&mut app);
-            let colors = row_colors(app.world_mut());
-            assert_eq!(colors[1], theme::TEXT);
-            assert_eq!(colors[2], theme::MUTED);
+            let rows = shown_rows(app.world_mut());
+            assert_eq!(rows[1].color, theme::TEXT);
+            assert_eq!(rows[2].color, theme::MUTED);
         }
 
         /// Event 503's A6 HIDE_HUD is live through every narration beat (B1–B8)
@@ -1184,9 +1241,7 @@ mod tests {
                 Display::None,
                 "panel must hide on close"
             );
-            assert!(row_displays(app.world_mut())
-                .iter()
-                .all(|d| *d == Display::None));
+            assert!(shown_rows(app.world_mut()).is_empty());
         }
 
         #[test]
