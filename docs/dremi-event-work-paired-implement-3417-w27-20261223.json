@@ -1,0 +1,23 @@
+{
+ "worker": "implement-3417-w27",
+ "date": "2026-12-23",
+ "beads": ["kuluu-next-f6s0.27.17.4", "kuluu-next-f6s0.27.16.4"],
+ "label": "synthetic provider (not LSB-produced behaviour); local lock server slot 2 on the MacBook, overlay scripts/synthetic-provider/fixtures/dremi-talk-9700-9704",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, fresh process, Surveyref (charid 9)",
+  "kuluu": "Kuluu at commit b256ebe72 (includes 8e5a200d2), --menu-profile baseline, minimal-ui 15 fps, fresh login, Surveynat (charid 10)",
+  "fixture": "zone 289 (-10,-34,-457); vsScen 3 = 9700 flags 6, vsScen 1 = 9700 flags 0; both clients took the same inputs"
+ },
+ "steps": [
+  {"step": "fresh process, 9700 flags 6", "reference_rows": 9, "kuluu_rows": 9, "check_area_blessings": "shown on both", "frames": "a2, a3"},
+  {"step": "9700 flags 0 (writes the gate)", "reference_rows": 2, "kuluu_rows": 2, "frames": "a5"},
+  {"step": "next event, 9700 flags 6", "reference_rows": 8, "kuluu_rows": 8, "check_area_blessings": "hidden on both", "frames": "a6, a7"},
+  {"step": "!zone 288, !pos back to 289, 9700 flags 6", "reference_rows": 8, "kuluu_rows": 8, "check_area_blessings": "hidden on both", "frames": "z1, z2, z3"},
+  {"step": "Hear various explanations (same event)", "reference_rows": 10, "kuluu_rows": 10, "detail": "Nothing. through What's with the book?; no Domain Invasion topic on either", "frames": "z4, z5"},
+  {"step": "vsDi 1, vsSeal 1, vsReset 1, first-meet 9700 flags 6", "reference_rows": 8, "kuluu_rows": 8, "detail": "no elvorseal or teleport row on either; first three visible rows: Nothing in particular., Receive key items., View grisly trinket notes.", "frames": "s2, s3"}
+ ],
+ "rows_reference": "Nothing in particular; Receive key items; View grisly trinket notes; Receive vorseals; Return vorseals; Check vorseal effects; Receive temporary items; Hear various explanations",
+ "finding_f6s0.27.16.4": "The 3-row reference menu of survey-67d9-p53 is the 3-line visible window of the gated 8-row menu: the same window and list appear here on both clients with a seal held. The cause is the persisted gate (X27 = 1 hides rows 1-3), not a second mask.",
+ "not_observed": "Reset of the Kuluu store at logout or character change (intentional, reference-defect) was not exercised.",
+ "frames_dir": "artifacts/implement-3417-w27/<name>_{ref,kuluu}.png"
+}
