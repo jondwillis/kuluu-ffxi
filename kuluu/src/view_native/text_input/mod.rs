@@ -3172,7 +3172,8 @@ fn handle_list_window(
                 choice: row.group_id,
             });
         }
-    } else if bindings.matches_logical(Action::NavCancel, key) && dialog.cancel_armed {
+    } else if bindings.matches_logical(Action::NavCancel, key) {
+        // Sent even while the event cancel enable is off: it closes this window.
         let _ = cmd_tx.try_send(AgentCommand::EndEventBack);
     }
 }

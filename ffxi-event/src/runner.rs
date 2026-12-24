@@ -808,6 +808,13 @@ impl DialogRunner {
         self.vm.frame_displayed() || self.vm.list_window_open() || self.vm.area_picker().is_some()
     }
 
+    /// Whether the last outcome was [`DialogStep::ListSelect`] and the window is
+    /// still open. The window's own cancel answers it even while the event
+    /// cancel enable is off.
+    pub fn list_window_pending(&self) -> bool {
+        self.pending == Pending::ListSelect && self.vm.list_window_open()
+    }
+
     /// True while a menu frame is displayed and unanswered; see
     /// [`EventVm::menu_displayed`](crate::vm::EventVm::menu_displayed).
     pub fn menu_displayed(&self) -> bool {
