@@ -32,6 +32,8 @@ pub struct SubTargetEntity {
     /// In front of the player (positive along the player's heading). The reference
     /// starts an `<stnpc>` or other non-self cursor on the nearest such candidate.
     pub ahead: bool,
+    /// Near enough for the open cursor. The owner of the cursor measures it.
+    pub in_range: bool,
 }
 
 /// Tab cycles only entities ahead of the camera: within this angle of its
@@ -51,7 +53,7 @@ pub const SUB_TARGET_RANGE: f32 = 50.0;
 /// Does `flags` permit targeting `e`? Mirrors LSB TARGETTYPE checks
 /// (vendor/server/src/map/entities/battle_entity.h semantics).
 pub fn entity_valid(flags: TargetFlags, e: &SubTargetEntity) -> bool {
-    if e.dist_sq > SUB_TARGET_RANGE * SUB_TARGET_RANGE {
+    if !e.in_range {
         return false;
     }
     if e.is_dead {
@@ -328,6 +330,7 @@ mod tests {
             dist_sq: dist * dist,
             bearing: 0.0,
             ahead: true,
+            in_range: dist <= SUB_TARGET_RANGE,
         }
     }
 

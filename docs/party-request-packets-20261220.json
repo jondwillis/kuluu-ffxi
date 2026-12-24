@@ -52,8 +52,13 @@
       "chat": "mode 135: 'You have received a request to join your party from Shadecheck.' as drawn (frame artifacts/implement-e757-w38/f_receiver); the readback shows 'hadecheck' with no final period"
     }
   },
+  "view_request_query": {
+    "status": "not captured from the reference",
+    "layout": "TCP_ID_LIST (type 0x01) on the search connection: u16 count at 0x10, then u32 character ids from 0x12, at most 20; the answer is the player-search list. Read from vendor/server search_handler.cpp HandleIdListRequest.",
+    "use": "Kuluu fills the View Request and /recruitlist window with it, because s2c 0x11D carries only the id, index and name while the reference rows show job, level and race."
+  },
   "recruitlist": {
     "observation": "/recruitlist printed mode 121 'Search result: Only one person found in the entire world.' and opened the Search Results window listing the seeker (for example '[WHM99/WAR49]Mit Shadecheck'). The query runs on the search server, so the map-server c2s tap showed no packet. The empty case reads 'Search Results [0]'.",
-    "state": "not implemented in Kuluu; see the Bead notes for the next check"
+    "state": "Kuluu opens the View Request list for /recruitlist"
   }
 }

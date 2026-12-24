@@ -424,6 +424,12 @@ pub mod search_comment {
             Genre::ALL.get(index).copied()
         }
 
+        /// The genre in a comment's type, whose high digit counts the genres
+        /// from 1. EXP Party (0x11) and Others (0x73) were captured.
+        pub fn from_comment_type(kind: u32) -> Option<Genre> {
+            Genre::from_index((kind as usize >> 4).checked_sub(1)?)
+        }
+
         pub fn label(self) -> &'static str {
             match self {
                 Genre::ExpParty => "EXP Party",
@@ -1210,6 +1216,11 @@ pub mod s2c {
     pub const GROUP_SOLICIT_REQ: u16 = 0x0DC;
 
     pub const GROUP_LIST: u16 = 0x0DD;
+
+    // Another character asked to join your party,
+    // [`crate::decode::PartyRequestReceived`]
+    // (docs/party-request-packets-20261220.json).
+    pub const PARTY_REQUEST_RECEIVED: u16 = 0x11D;
 
     // A poll started by /nominate or /propose, [`crate::decode::PollStart`]
     // (docs/party-poll-packets-20261219.json).

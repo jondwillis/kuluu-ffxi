@@ -186,11 +186,19 @@ pub fn zone_rows(table: &SearchAreas, region: usize, snapshot: &SceneSnapshot) -
 
 fn search_stack(mode: &InputMode) -> Option<&kuluu_render_ui::input_mode::MenuStack> {
     match mode {
-        InputMode::Menu(stack) if stack.current().is_some_and(|l| l.kind == MenuKind::Search) => {
-            Some(stack)
-        }
+        InputMode::Menu(stack) if holds_results_level(stack) => Some(stack),
         _ => None,
     }
+}
+
+/// The Search level holds these windows. The View Request list also stands on
+/// the Party level, whose rows stay drawn beside it.
+pub fn holds_results_level(stack: &kuluu_render_ui::input_mode::MenuStack) -> bool {
+    stack.current().is_some_and(|level| match level.kind {
+        MenuKind::Search => true,
+        MenuKind::Party(_) => stack.search_results.is_some_and(|focus| focus.requests),
+        _ => false,
+    })
 }
 
 /// True while the Search level is on top with its area list open.
@@ -212,7 +220,7 @@ pub fn results_help(mode: &InputMode, may_remove: bool) -> &'static str {
             Some(MuteRemoval::Options) if may_remove => REMOVE_HELP,
             Some(MuteRemoval::Options) => CANNOT_REMOVE_HELP,
             Some(MuteRemoval::Confirm { .. }) => "",
-            None if focus.cursor > 0 => "",
+            None if focus.cursor > 0 || focus.row_option.is_some() => "",
             None => RESULTS_HELP,
         },
         None => RESULTS_HELP,
@@ -245,7 +253,7 @@ pub struct Emblem {
 }
 
 /// What one player row draws.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct RowView {
     /// The `?` mark of a player who hides their details.
     pub mark: RowMark,
@@ -257,10 +265,41 @@ pub struct RowView {
     pub relation: NameRelation,
     /// The language bits the row prints; 0 unless the player seeks a party or auto-invites.
     pub languages: u16,
+    /// The mark before the name of a player with a search comment.
+    pub comment: Option<Color>,
+}
+
+/// The colour of the comment mark, the genre's. A type outside the known
+/// genres still marks the row.
+pub(super) fn comment_color(comment: Option<u32>) -> Option<Color> {
+    use ffxi_proto::map::search_comment::Genre;
+    comment.map(|kind| {
+        super::search_comment::genre_color(Genre::from_comment_type(kind).unwrap_or(Genre::Others))
+    })
+}
+
+const COMMENT_MARK_SIZE: Length = Length::points(5.0);
+
+/// The round comment mark. It keeps its column on every row.
+pub(super) fn comment_mark<M: Component>(mark: M) -> impl Bundle {
+    (
+        mark,
+        Node {
+            width: COMMENT_MARK_SIZE.val(),
+            height: COMMENT_MARK_SIZE.val(),
+            flex_shrink: 0.0,
+            align_self: AlignSelf::FlexStart,
+            margin: UiRect::top(COMMENT_MARK_SIZE.times(0.5).val()),
+            border_radius: BorderRadius::MAX,
+            ..default()
+        },
+        BackgroundColor(Color::NONE),
+        Visibility::Hidden,
+    )
 }
 
 /// What the window draws for one answer.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct ResultsView {
     /// The server's count, shown in the title row.
     pub total: u16,
@@ -335,7 +374,7 @@ impl PartyNames {
         Self { own: name, others }
     }
 
-    fn relation(&self, name: &str) -> NameRelation {
+    pub(super) fn relation(&self, name: &str) -> NameRelation {
         if self.own.as_deref() == Some(name) {
             NameRelation::Own
         } else if self.others.iter().any(|member| member == name) {
@@ -355,7 +394,7 @@ pub enum NameRelation {
 }
 
 impl NameRelation {
-    fn color(self) -> Color {
+    pub(super) fn color(self) -> Color {
         match self {
             Self::Own => theme::SEARCH_SELF_NAME,
             Self::Party => theme::SEARCH_PARTY_NAME,
@@ -391,6 +430,7 @@ pub fn project_row(row: &PlayerSearchRow, own_zone: Option<u16>, party: &PartyNa
             0
         },
         zone: row.zone.filter(|zone| Some(*zone) != own_zone),
+        comment: comment_color(row.comment),
     }
 }
 
@@ -648,6 +688,7 @@ enum Part {
 enum Mark {
     Unknown,
     Emblem,
+    Comment,
 }
 
 fn spawn_results_window(mut commands: Commands) {
@@ -753,6 +794,7 @@ fn spawn_player_row(row: &mut ChildSpawnerCommands) {
                 TextColor(Color::WHITE),
             ));
         });
+    row.spawn(comment_mark(Mark::Comment));
     row.spawn(Node {
         width: NAME_WIDTH.val(),
         flex_shrink: 0.0,
@@ -839,7 +881,8 @@ fn update_results_window(
     let Ok(mut window) = window_q.single_mut() else {
         return;
     };
-    let focus_state = search_stack(&mode).and_then(|stack| stack.search_results);
+    let presented = mode.menu_presentation();
+    let focus_state = search_stack(presented).and_then(|stack| stack.search_results);
     let view = focus_state.and_then(|_| {
         project(
             &scene.snapshot.player_search,
@@ -864,8 +907,12 @@ fn update_results_window(
         texts,
         children: children_q,
     } = &mut parts;
-    // The list behind the Options box draws no cursor and dims its text.
+    // The list behind the Mute List's Delete option dims its text. The list
+    // behind any box, and under a chat line, draws no cursor.
     let dimmed = focus_state.removal.is_some();
+    let lit_row =
+        (!dimmed && focus_state.row_option.is_none() && matches!(&*mode, InputMode::Menu(_)))
+            .then_some(focus_state.cursor);
     for (slot, mut node, mut fill, row_children) in slots.iter_mut() {
         let content = if slot.0 == 0 {
             Some(SlotContent::Title(view.total))
@@ -883,7 +930,7 @@ fn update_results_window(
         let Some(content) = content else {
             continue;
         };
-        let lit = menu_list::focus_cell(!dimmed && slot.0 == focus_state.cursor).1;
+        let lit = menu_list::focus_cell(lit_row == Some(slot.0)).1;
         if *fill != lit {
             *fill = lit;
         }
@@ -897,6 +944,7 @@ fn update_results_window(
                         (true, Some(super::party_member_list::emblem_color(e.nation)))
                     }
                     (Mark::Emblem, None) => (false, None),
+                    (Mark::Comment, _) => (row.comment.is_some(), row.comment),
                 };
                 let want = if shown {
                     Visibility::Inherited

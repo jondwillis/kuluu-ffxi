@@ -1239,6 +1239,11 @@ pub struct PartyMemberListRow {
     pub race: Option<u8>,
     pub nation: Option<u8>,
     pub rank: Option<u8>,
+    #[serde(default)]
+    pub id: Option<u32>,
+    /// The type of the member's search comment, when there is one.
+    #[serde(default)]
+    pub comment: Option<u32>,
 }
 
 /// The Link List answer for one request. `request` and `shell_id` identify the
@@ -1284,6 +1289,15 @@ pub struct LinkshellRosterRow {
     /// The member's rank in the listed shell: 1 Linkshell, 2 Pearlsack, 3 Linkpearl.
     #[serde(default)]
     pub linkshell_rank: Option<u8>,
+}
+
+/// One character who asked to join the party, newest last.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PartyRequestRow {
+    pub id: u32,
+    /// The entity index the request carried.
+    pub index: u16,
+    pub name: String,
 }
 
 /// Where a player search looks.
@@ -1352,6 +1366,21 @@ pub struct PlayerSearchRow {
     /// The search entry's language bits: 1, 2, 4 and 8.
     #[serde(default)]
     pub languages: u16,
+    #[serde(default)]
+    pub id: Option<u32>,
+    /// The type of the player's search comment, when there is one.
+    #[serde(default)]
+    pub comment: Option<u32>,
+}
+
+/// The last answer to a search comment request. `revision` is the id the
+/// client gave the request; it is 0 before the first answer.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PlayerCommentView {
+    pub revision: u64,
+    pub id: u32,
+    /// The three lines without their padding.
+    pub lines: [String; 3],
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -1996,6 +2025,9 @@ pub struct SceneSnapshot {
     /// Party > Member List: the search server's answer for the last request.
     #[serde(default)]
     pub party_member_list: PartyMemberListView,
+    /// Received party requests, the View Request list.
+    #[serde(default)]
+    pub party_requests: Vec<PartyRequestRow>,
 
     /// Linkshell > Link List: the search server's answer for the last request.
     #[serde(default)]
@@ -2004,6 +2036,9 @@ pub struct SceneSnapshot {
     /// The player search answer for the last query of this zone.
     #[serde(default)]
     pub player_search: PlayerSearchView,
+    /// The search comment of another player, as last read.
+    #[serde(default)]
+    pub player_comment: PlayerCommentView,
     /// The last crystal synthesis result of this session; None until one arrives.
     #[serde(default)]
     pub synthesis_result: Option<SynthesisResult>,
@@ -5847,8 +5882,10 @@ mod tests {
             widescan: WidescanList::default(),
             death_menu_offer: None,
             party_member_list: PartyMemberListView::default(),
+            party_requests: Vec::new(),
             linkshell_roster: LinkshellRosterView::default(),
             player_search: PlayerSearchView::default(),
+            player_comment: PlayerCommentView::default(),
             progression: ProgressionValues::default(),
             map_marker_masks: None,
             roe: RoeState::default(),
@@ -6624,8 +6661,10 @@ mod tests {
             "currencies_1",
             "currencies_2",
             "party_member_list",
+            "party_requests",
             "linkshell_roster",
             "player_search",
+            "player_comment",
             "containers",
             "stats",
             "bazaar",
@@ -6860,7 +6899,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

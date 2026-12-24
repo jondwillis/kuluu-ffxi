@@ -128,10 +128,8 @@ pub const BATTLE_OFF_LAG_SECS: f32 = 0.0;
 pub enum BattleCause {
     /// The player engaged.
     SelfEngage,
-    /// A mob already party-claimed came inside the 45 yd radius.
-    PartyCrossing,
-    /// Another party member engaged a mob inside the radius.
-    PartyEngage,
+    /// A mob became party-claimed inside the 45 yd radius, or came inside it claimed.
+    PartyClaim,
     /// A mob returned to the entity list already party-claimed, after the server had dropped it.
     PartyReturn,
 }
@@ -140,11 +138,10 @@ pub enum BattleCause {
 fn on_lag(cause: BattleCause) -> f32 {
     match cause {
         BattleCause::SelfEngage => BATTLE_ON_LAG_SECS,
-        // The reference selector asks for the change on the frame a party-claimed mob comes
-        // inside the radius. The 1.8-2.0 s once measured from the GM `!pos` send is that
-        // command's round trip plus the fade and gap (kuluu-next-ch1f).
-        BattleCause::PartyCrossing => 0.0,
-        BattleCause::PartyEngage => PARTY_ENGAGE_LAG_SECS,
+        // The reference selector asks for the change on the frame it sees the claim in reach. An
+        // observer's track opens 1.30-1.37 s after a mate's claim, which is the fade and gap
+        // (kuluu-next-ch1f, kuluu-next-21yvj).
+        BattleCause::PartyClaim => 0.0,
         BattleCause::PartyReturn => PARTY_RETURN_LAG_SECS,
     }
 }
@@ -153,11 +150,6 @@ fn on_lag(cause: BattleCause) -> f32 {
 /// reference waits for the mob model to be built again: it switches 1.8-2.0 s after the
 /// observer's move, against 1.34-1.37 s for a mob that never left (kuluu-next-ch1f).
 pub const PARTY_RETURN_LAG_SECS: f32 = 0.45;
-
-/// Seconds Kuluu holds a battle start when another party member engages. The reference opens
-/// the party battle track about 4.7 s after that member's engage (kuluu-next-f6s0.19.20); the
-/// fade-out, gap and the frame and audio output delay make up the rest.
-pub const PARTY_ENGAGE_LAG_SECS: f32 = 3.35;
 
 /// Whether the player's own battle drives the music. The selector reads the applied battle status
 /// (`applied`, from [`kuluu_render_actors::self_battle_status`]), so the battle track ends on the
@@ -250,25 +242,14 @@ mod tests {
     }
 
     #[test]
-    fn a_party_mates_engage_waits_longer_and_ends_at_once() {
+    fn a_party_claim_switches_on_the_frame_it_comes_in_reach_and_ends_at_once() {
         let mut s = BattleSettle::default();
-        let mate = Some(BattleCause::PartyEngage);
-        assert!(!s.step(mate, 0.0));
-        assert!(!s.step(mate, PARTY_ENGAGE_LAG_SECS - 0.05));
-        assert!(s.step(mate, PARTY_ENGAGE_LAG_SECS));
+        assert!(!s.step(None, 0.0));
+        assert!(s.step(Some(BattleCause::PartyClaim), 0.5));
         assert!(
             !s.step(None, 10.0),
             "the mate's defeat returns the zone track now"
         );
-        let open = PARTY_ENGAGE_LAG_SECS + BGM_SWITCH_FADE_OUT_SECS + BGM_SWITCH_GAP_SECS;
-        assert!((open - 4.7).abs() < 0.3, "{open}");
-    }
-
-    #[test]
-    fn a_party_claim_crossing_switches_on_the_frame_it_happens() {
-        let mut s = BattleSettle::default();
-        assert!(!s.step(None, 0.0));
-        assert!(s.step(Some(BattleCause::PartyCrossing), 0.5));
     }
 
     #[test]

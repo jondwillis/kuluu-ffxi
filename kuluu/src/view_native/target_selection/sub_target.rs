@@ -50,6 +50,7 @@ pub(crate) fn gather_sub_target_entities(
             let dy = e.pos.y - self_pos.y;
             let dz = e.pos.z - self_pos.z;
             let (bx, by) = (e.pos.x - eye_x, e.pos.y - eye_y);
+            let dist_sq = dx * dx + dy * dy + dz * dz;
             let member = snap.party.iter().find(|m| m.id == e.id);
             let is_party = member.is_some_and(|m| m.party_no == self_party);
             kuluu_render::sub_target::SubTargetEntity {
@@ -66,11 +67,14 @@ pub(crate) fn gather_sub_target_entities(
                 // A mob killed by the server keeps its last hp percent; its
                 // status byte (2 or 3) marks it dead.
                 is_dead: e.hp_pct == Some(0) || matches!(e.status, 2 | 3),
-                dist_sq: dx * dx + dy * dy + dz * dz,
+                dist_sq,
                 bearing: (bx * cam_rx + by * cam_ry)
                     .atan2(bx * cam_fx + by * cam_fy)
                     .rem_euclid(std::f32::consts::TAU),
                 ahead: dx * self_fx + dy * self_fy > 0.0,
+                in_range: dist_sq
+                    <= kuluu_render::sub_target::SUB_TARGET_RANGE
+                        * kuluu_render::sub_target::SUB_TARGET_RANGE,
             }
         })
         .collect()
@@ -136,6 +140,32 @@ pub(crate) fn gather_filtered_sub_targets(
     entities
 }
 
+/// The candidates of an open cursor. A typed `<st>` cursor reaches as far as
+/// Tab does, 50 yalms from the camera eye: the reference kept a mob at 50.2 and
+/// dropped it at 50.7 (kuluu-next-f6s0.37.15). The other cursors measure from
+/// the player.
+pub(crate) fn cursor_candidates(
+    scene: &SceneState,
+    filter: Option<u16>,
+    typed_spell: bool,
+) -> Vec<kuluu_render::sub_target::SubTargetEntity> {
+    let mut entities = gather_filtered_sub_targets(scene, filter);
+    let Some(eye) = scene.camera_eye.filter(|_| typed_spell) else {
+        return entities;
+    };
+    for candidate in &mut entities {
+        let feet = scene
+            .snapshot
+            .entities
+            .iter()
+            .find(|e| e.id == candidate.id)
+            .map(|e| kuluu_render::ffxi_to_bevy(e.pos));
+        candidate.in_range =
+            feet.is_some_and(|feet| feet.distance(eye) < super::model::CYCLE_RANGE_YALMS);
+    }
+    entities
+}
+
 /// A typed `/ma ... <st>` cursor takes every kind of nearby entity: the
 /// reference applied no spell valid-target filter to it.
 const TYPED_ST_KINDS: u16 = ffxi_vocab::valid_target::TargetFlags::SELF
@@ -154,7 +184,7 @@ pub(crate) fn open_typed_spell_sub_target(
 ) -> Option<InputMode> {
     use kuluu_render::sub_target;
     let flags = ffxi_vocab::valid_target::TargetFlags(TYPED_ST_KINDS);
-    let ents = gather_filtered_sub_targets(scene, narrow.map(|n| n.0));
+    let ents = cursor_candidates(scene, narrow.map(|n| n.0), true);
     let candidate = current_target
         .filter(|id| {
             ents.iter()
@@ -167,7 +197,13 @@ pub(crate) fn open_typed_spell_sub_target(
         })
         .or_else(|| sub_target::initial_candidate(flags, None, &ents));
     let Some(candidate) = candidate else {
-        push_system_chat_line(scene, "Unable to see any qualified targets.".into());
+        scene.push_local_toast(kuluu_snapshot::ChatLine {
+            channel: kuluu_snapshot::ChatChannel::GameMessage {
+                log_mode: Some(crate::view_native::command_surface::ERROR_MESSAGE_CHAT_MODE),
+            },
+            text: "You must specify a valid target.".into(),
+            ..Default::default()
+        });
         return None;
     };
     let mut st = kuluu_render::input_mode::SubTargetState::open(action, flags.0, InputMode::World);

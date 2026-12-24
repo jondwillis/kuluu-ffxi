@@ -695,6 +695,9 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // A party member's defeat line, a mid-glyph sample of the reference's
         // top-to-bottom shading (artifacts/parity-survey-61fc/u1/c3-log.png).
         Some(37) => MEMBER_DEFEAT_COLOR,
+        // Another player's search comment: dominant glyph samples in
+        // docs/search-result-options-observations-20261223.json.
+        Some(204) => Color::srgb_u8(35, 255, 68),
         // The party invitation line: dominant bright pixels (240,240,224) in
         // docs/party-trade-nov-retrial-survey-131d-w470a-20261208.json.
         Some(135) => Color::srgb_u8(240, 240, 224),

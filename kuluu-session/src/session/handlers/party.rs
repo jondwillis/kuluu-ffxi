@@ -16,6 +16,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::BALLISTA,
     s2c::GROUP_LIST,
     s2c::GROUP_ATTR,
+    s2c::PARTY_REQUEST_RECEIVED,
     s2c::POLL_START,
     s2c::POLL_RESULTS,
 ];
@@ -214,6 +215,20 @@ pub(super) fn handle(
                 chat_receipts.party_mut().insert(attrs.unique_no);
                 let _ = event_tx.send(AgentEvent::PartyMemberUpdated {
                     member: party_member_from_attrs(&attrs, None),
+                });
+            }
+        }
+        s2c::PARTY_REQUEST_RECEIVED => {
+            if let Ok(request) = decode::PartyRequestReceived::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::ChatLine {
+                    line: super::super::battle_text::party_request_received_line(&request.sender),
+                });
+                let _ = event_tx.send(AgentEvent::PartyRequestReceived {
+                    id: request.sender_id,
+                    index: request.sender_index,
+                    name: request.sender,
                 });
             }
         }

@@ -335,11 +335,11 @@
   {
    "family": "party",
    "scenario": "Member List row Options window rows, help and Tell prefill",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-zdd.6.2.5",
-   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case member-list-options; artifacts/survey-8409-k/cases/ml-r, artifacts/survey-8409-k/k1/km5.png",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case member-list-options; artifacts/implement-3417-w4 (ml, tell frames); Kuluu at 6e87c9e39",
    "identity": "november",
-   "reason": "Reference Enter opens Options (Tell, Request, Cancel Request, Send Message, Invite) and Tell prefills '/tell <name> '; Kuluu Enter does nothing.",
+   "reason": "Rows, order, dim Send Message, Tell help and Tell prefill match cases/ml-r/opt0. Still differs or unverified: the Send Message and Invite help lines are empty, and Request and Cancel Request help lines reuse the Link menu text without a frame check (opt1-4 frames unreadable: /Volumes/Kuluu dropped).",
    "reason_class": "needs-fix"
   },
   {
@@ -379,10 +379,9 @@
   {
    "family": "party",
    "scenario": "Party Request receiver: received line, View Request list, Invite and Delete Request",
-   "status": "missing",
-   "evidence": "docs/two-client-social-paired-observations-20261201.json; docs/two-client-social-paired-observations-20261201.json case party_request_receiver (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); frames ref2/pr1b, m3, m4, m5, kuluu/kpr1, kpr4 under artifacts/survey-c8a2/wz/",
-   "reason": "Reference prints the received line, lists the requester in Search Results with Invite and Delete Request. Kuluu prints no line and View Request does nothing.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json case party_request_receiver; artifacts/implement-3417-w4 (received, viewreq, o2, del, party frames); Kuluu at 49dc6d98a and its parents",
+   "reason": "Kuluu receiver (sender: a second Kuluu client) prints the received line, View Request lists the requester with job, level and race and the count line, Options hold the five rows, Delete Request prints both reference lines and shows [0], Invite makes the sender print the invite line and /join forms the party.",
    "identity": "november",
    "bead": "kuluu-next-1yjl.12.1"
   },
@@ -441,11 +440,11 @@
   {
    "family": "party",
    "scenario": "Party Request sender line, View Request options (Tell, Send Message, Clear History) and /recruitlist",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-1yjl.12.2",
-   "evidence": "artifacts/survey-e1c4-xh/ (summary.json); 2026-12-01 survey-e1c4-xh pair sv2, reference pin 4cb22de, game 30261102_0, baseline, xi-trial. ref/b1-b11.png, kul/k7-k12.png",
+   "evidence": "docs/party-request-packets-20261220.json; artifacts/implement-3417-w4 (rl, clearq, cleared frames); Kuluu at 6e87c9e39",
    "reason_class": "needs-fix",
-   "reason": "Sender line now matches (artifacts/implement-e757-w38/k_req_line.png). Still missing: the View Request options (Tell, Send Message, Clear History, Delete Request, Invite; needs received request entries, bead 1yjl.12.1) and /recruitlist 'Search Results [0]' (search server query, no map packet; reference showed 'Search result: Only one person found in the entire world.' with a seeker). ",
+   "reason": "Sender line, /recruitlist list and Clear History (question with No default, deleted line, [0]) match the recorded text. Still differs: Send Message does nothing, and the Options help lines other than Tell are empty (reference lines not read).",
    "identity": "november"
   },
   {

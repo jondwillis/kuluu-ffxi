@@ -1092,10 +1092,15 @@ pub struct SessionState {
     /// keeps the last answer until the next request.
     #[serde(default)]
     pub party_member_list: PartyMemberList,
+    /// Received party requests, newest last. It outlives a zone change and
+    /// is cleared on disconnect; the reference's own retention is unobserved.
+    pub party_requests: Vec<kuluu_snapshot::PartyRequestRow>,
     pub linkshell_roster: LinkshellRoster,
     /// The player search of this zone. A zone change or a disconnect drops it.
     #[serde(default)]
     pub player_search: PlayerSearch,
+    #[serde(default)]
+    pub player_comment: kuluu_snapshot::PlayerCommentView,
 
     /// Server-driven wide-scan (tracking) list, accumulated between the s2c 0x0F6
     /// ListStart/ListEnd frames; `tracked` follows s2c 0x0F5.
@@ -2928,6 +2933,9 @@ impl SessionState {
             | AgentEvent::LinkshellMessage { .. }
             | AgentEvent::PartyMemberListResults { .. }
             | AgentEvent::PartyMemberListUnavailable { .. } => self.apply_party_event(event),
+            AgentEvent::PartyRequestReceived { .. } | AgentEvent::PartyRequestsRemoved { .. } => {
+                self.apply_party_requests(event)
+            }
             AgentEvent::TradeRequested { .. }
             | AgentEvent::TradeResult { .. }
             | AgentEvent::TradeLeft
@@ -2938,7 +2946,8 @@ impl SessionState {
             | AgentEvent::ZonesVisitedReceived { .. }
             | AgentEvent::PlayerSearchRequested { .. }
             | AgentEvent::PlayerSearchResults { .. }
-            | AgentEvent::PlayerSearchUnavailable { .. } => self.apply_social_event(event),
+            | AgentEvent::PlayerSearchUnavailable { .. }
+            | AgentEvent::PlayerCommentReceived { .. } => self.apply_social_event(event),
             AgentEvent::CharStatsUpdated { .. }
             | AgentEvent::SkillsUpdated { .. }
             | AgentEvent::SynthesisResultReceived { .. }
@@ -3723,6 +3732,22 @@ pub enum AgentEvent {
     /// malformed reply). Detail goes to tracing only.
     PartyMemberListUnavailable {
         group_id: u32,
+    },
+
+    /// s2c 0x11D: `name` asked to join the party.
+    PartyRequestReceived {
+        id: u32,
+        index: u16,
+        name: String,
+    },
+    /// The search server sent a player's search comment.
+    PlayerCommentReceived {
+        comment: kuluu_snapshot::PlayerCommentView,
+    },
+    /// Received requests were dropped by the player: one, or all when `id` is
+    /// `None`.
+    PartyRequestsRemoved {
+        id: Option<u32>,
     },
 
     /// A Link List query for `shell_id` left the client. Rows of an earlier
@@ -4769,8 +4794,8 @@ pub enum AgentCommand {
     },
 
     /// c2s 0x05D MOTION: perform a canned emote. `target_id`/`target_index`
-    /// `None` = untargeted (wire UniqueNo/ActIndex 0, per
-    /// research/XiPackets/world/client/0x005D). `mode` is the EmoteMode byte
+    /// `None` = untargeted (wire UniqueNo/ActIndex 0, as the reference sends:
+    /// docs/untargeted-emote-observations-20261223.json). `mode` is the EmoteMode byte
     /// (`ffxi_proto::map::emote::mode`), `param` the emote extra (bell note,
     /// job id + 0x1E, dance variant…).
     Emote {
@@ -5404,13 +5429,22 @@ pub enum AgentCommand {
         name: String,
     },
 
-    /// A list view that sends no query, such as the Mute List and Recruit
-    /// List: the session answers at once with an empty result for `scope`.
-    /// The reference sends a filtered query whose answer is empty in every
-    /// observed fixture; its filter bytes are not recorded.
-    PlayerSearchEmptyList {
+    /// A player search for the characters whose requests to join are held:
+    /// the View Request list. No names is a query too, with an empty answer.
+    PartyRequestSearch {
         revision: u64,
-        scope: kuluu_snapshot::PlayerSearchScope,
+        names: Vec<String>,
+    },
+    /// Ask the search server for the search comment of the player `id`.
+    /// `revision` is the caller's id for this request and comes back with its
+    /// answer. A player without a comment gives no answer.
+    PlayerComment {
+        revision: u64,
+        id: u32,
+    },
+    /// Drop one received party request, or all of them when `id` is `None`.
+    PartyRequestDelete {
+        id: Option<u32>,
     },
     /// `/mutelist`: a player search for the muted characters.
     MuteListSearch {

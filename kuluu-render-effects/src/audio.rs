@@ -282,12 +282,6 @@ pub const MOG_HOUSE_BGM: u16 = 126;
 /// client track. A received slot-5 track still overrides it.
 pub const DEFEAT_BGM: u16 = 111;
 
-/// Seconds the reference keeps the previous track playing after the K.O. state arrives, before
-/// the Dead slot takes over. Observed in a silent paired trial (kuluu-next-zm81.6): the track
-/// change starts 1.31 s after the state for a Hume M and 1.37 s for a Galka, whose collapse
-/// animations differ in length, so it is a fixed wait rather than the animation.
-pub const DEFEAT_MUSIC_DELAY_SECS: f32 = 1.3;
-
 // `play_index` values in research/XIClient/src/XIClient/source/Game/
 // GameManager.cpp GameManager::NormalMusicPlay play_index `NormalMusicPlay`. Slots 0-4 are also the LSB 0x00A
 // `MusicNum` layout (vendor/server/src/map/packets/s2c/0x00a_login.cpp GP_SERV_COMMAND_LOGIN::GP_SERV_COMMAND_LOGIN),
@@ -438,7 +432,6 @@ pub fn derive_bgm_playback_state(
     scene: Res<kuluu_render_core::snapshot::SceneState>,
     clock: Res<kuluu_render_core::vana_time::VanaClock>,
     time: Res<Time>,
-    mut dead_since: Local<Option<f32>>,
     mut settle: Local<BattleSettle>,
     mut last_zone: Local<u64>,
     mut prev_claimed: Local<Vec<u32>>,
@@ -449,6 +442,11 @@ pub fn derive_bgm_playback_state(
     mut status_confirmed: Local<bool>,
 ) {
     let snap = &scene.snapshot;
+    // The reference selector keeps its choice from the zone-out to the arrival, so a battle or
+    // defeat track plays through the load (kuluu-next-txo02).
+    if kuluu_render_core::snapshot::between_zones(snap) {
+        return;
+    }
     let self_id = snap.self_char_id;
     let self_entity = self_id.and_then(|id| snap.entities.iter().find(|e| e.id == id));
     let self_bt_target = self_entity.map(|e| e.bt_target_id).unwrap_or(0);
@@ -492,16 +490,9 @@ pub fn derive_bgm_playback_state(
 
     let icons = &snap.status_icons;
     // The same K.O. state poses the self and starts its `dead` routine and death voice
-    // (scheduler_runtime/death.rs), so the music wait and the voice share one time zero.
+    // (scheduler_runtime/death.rs). The switch starts on its frame: the reference opens the
+    // defeat track 1.31 s after a K.O., which is the fade and gap (kuluu-next-txo02).
     let dead = kuluu_render_core::snapshot::self_knocked_out(snap);
-    let dead_for = if dead {
-        let since = *dead_since.get_or_insert(time.elapsed_secs());
-        time.elapsed_secs() - since
-    } else {
-        *dead_since = None;
-        0.0
-    };
-    let dead_music = dead && dead_for >= DEFEAT_MUSIC_DELAY_SECS;
     let mounted = icons.contains(&EFFECT_MOUNTED);
     let fishing = icons.contains(&EFFECT_FISHING_IMAGERY);
 
@@ -539,7 +530,7 @@ pub fn derive_bgm_playback_state(
         engaged_party: battle && in_party,
         mounted,
         in_mog_house,
-        dead: dead_music,
+        dead,
         fishing,
         is_night,
     };
@@ -1853,15 +1844,11 @@ mod tests {
             .resource_mut::<kuluu_render_core::snapshot::SceneState>()
             .snapshot = snapshot_with(mob_at(MATE_ID, 1.0), vec![mate(SELF_ID), mate(MATE_ID)]);
         app.update();
-        assert!(
-            !app.world().resource::<BgmPlaybackState>().engaged_party,
-            "the crossing waits the reference selector lag"
-        );
+        // The mob arrives claimed, which waits for its model.
         app.world_mut()
             .resource_mut::<Time>()
-            .advance_by(std::time::Duration::from_secs_f32(PARTY_ENGAGE_LAG_SECS));
+            .advance_by(std::time::Duration::from_secs_f32(PARTY_RETURN_LAG_SECS));
         app.update();
-
         let state = *app.world().resource::<BgmPlaybackState>();
         assert!(
             state.engaged_party,
@@ -1879,7 +1866,7 @@ mod tests {
     }
 
     #[test]
-    fn ko_music_waits_the_reference_delay_after_the_death_state() {
+    fn defeat_music_follows_the_death_state_and_holds_through_a_zone_out() {
         let mut app = App::new();
         app.init_resource::<kuluu_render_core::snapshot::SceneState>()
             .init_resource::<BgmPlaybackState>()
@@ -1888,36 +1875,34 @@ mod tests {
                 12.0,
             ))
             .add_systems(Update, derive_bgm_playback_state);
-        app.world_mut()
-            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
-            .snapshot
-            .death_homepoint_secs = Some(1800);
-        let advance = |app: &mut App, secs: f32| {
-            app.world_mut()
-                .resource_mut::<Time>()
-                .advance_by(std::time::Duration::from_secs_f32(secs));
+        let mut dead_after = |edit: fn(&mut kuluu_snapshot::SceneSnapshot)| {
+            edit(
+                &mut app
+                    .world_mut()
+                    .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+                    .snapshot,
+            );
             app.update();
             app.world().resource::<BgmPlaybackState>().dead
         };
+        assert!(dead_after(|s| {
+            s.stage = kuluu_snapshot::Stage::InZone;
+            s.zone_id = Some(100);
+            s.zone_generation = 1;
+            s.death_homepoint_secs = Some(1800);
+        }));
         assert!(
-            !advance(&mut app, 0.0),
-            "the K.O. instant keeps the old track"
+            dead_after(|s| {
+                s.zone_id = None;
+                s.zone_generation = 2;
+                s.death_homepoint_secs = None;
+            }),
+            "the zone-out keeps the track"
         );
-        assert!(!advance(&mut app, 1.0));
-        assert!(
-            advance(&mut app, 0.4),
-            "1.4 s after the state the Dead track starts"
-        );
-        app.world_mut()
-            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
-            .snapshot
-            .death_homepoint_secs = None;
-        assert!(!advance(&mut app, 0.1));
-        app.world_mut()
-            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
-            .snapshot
-            .death_homepoint_secs = Some(1800);
-        assert!(!advance(&mut app, 0.1), "a second K.O. restarts the wait");
+        assert!(!dead_after(|s| {
+            s.zone_id = Some(230);
+            s.zone_generation = 3;
+        }));
     }
 
     #[test]

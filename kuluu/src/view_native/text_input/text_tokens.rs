@@ -41,8 +41,8 @@ use kuluu_render::{Action, Bindings, ChatBuffer, InputMode, SceneState, Target};
 use kuluu_snapshot::SceneSnapshot;
 
 use super::{
-    apply_chat_action, gather_filtered_sub_targets, ChatAction, CommandTx, FeatureOutcomes,
-    KeyEventStreams, KeybindsStateRes, SessionGates, SlashWriters,
+    apply_chat_action, cursor_candidates, ChatAction, CommandTx, FeatureOutcomes, KeyEventStreams,
+    KeybindsStateRes, SessionGates, SlashWriters,
 };
 use crate::view_native::slash_commands::SlashOutcome;
 use kuluu_session::state::AgentCommand;
@@ -219,7 +219,7 @@ fn held_line_pick_system(
         let InputMode::SubTarget(state) = &mut *mode else {
             return;
         };
-        let ents = gather_filtered_sub_targets(&scene_state, state.candidate_filter);
+        let ents = cursor_candidates(&scene_state, state.candidate_filter, state.typed_spell);
         match held_line_key(&key, shift, &bindings, state, &ents) {
             HeldKey::Stay => {}
             HeldKey::Cancel => {
@@ -969,6 +969,7 @@ pub(crate) mod tests {
             dist_sq: dist * dist,
             bearing: 0.0,
             ahead: true,
+            in_range: dist <= kuluu_render::sub_target::SUB_TARGET_RANGE,
         }
     }
 

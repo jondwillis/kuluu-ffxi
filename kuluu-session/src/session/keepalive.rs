@@ -506,6 +506,9 @@ impl<'a> Keepalive<'a> {
             AgentCommand::PartyInvite { .. }
             | AgentCommand::AllianceInvite { .. }
             | AgentCommand::PartyRequest { .. }
+            | AgentCommand::PartyRequestDelete { .. }
+            | AgentCommand::PartyRequestSearch { .. }
+            | AgentCommand::PlayerComment { .. }
             | AgentCommand::PartyRespond { .. }
             | AgentCommand::PartyLeave
             | AgentCommand::PartyBreakup
@@ -530,7 +533,6 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::LinkshellKick { .. }
             | AgentCommand::LinkshellRoster { .. }
             | AgentCommand::PlayerSearch { .. }
-            | AgentCommand::PlayerSearchEmptyList { .. }
             | AgentCommand::MuteListSearch { .. }
             | AgentCommand::AssistModeration { .. }
             | AgentCommand::BlacklistEdit { .. }

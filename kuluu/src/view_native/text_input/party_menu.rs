@@ -20,6 +20,7 @@ use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange};
 use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
 use crate::view_native::command_surface::{CommandFeedback, MessageResource};
 use crate::view_native::input::CommandTx;
+use crate::view_native::text_input::{PlayerSearchSubmit, SearchList, SearchOrigin};
 
 /// The notice "Current setting: Your treasure is being pooled.".
 const NOTICE_TREASURE_POOLED: u16 = 0;
@@ -32,6 +33,7 @@ impl Plugin for PartyMenuActionsPlugin {
         app.add_message::<CommandFeedbackEmitted>()
             .add_message::<ConfigFieldEdited>()
             .add_message::<SfxEvent>()
+            .add_message::<PlayerSearchSubmit>()
             .init_resource::<YesNoPrompt>()
             .add_systems(
                 Update,
@@ -60,6 +62,7 @@ fn apply_party_request(
     values: Option<Res<ConfigFieldValues>>,
     mut config_edits: MessageWriter<ConfigFieldEdited>,
     mut sfx: MessageWriter<SfxEvent>,
+    mut searches: MessageWriter<PlayerSearchSubmit>,
 ) {
     let (Some(mut mode), Some(scene)) = (mode, scene) else {
         return;
@@ -83,6 +86,16 @@ fn apply_party_request(
     };
     match intent {
         PartyIntent::Unobserved => {}
+        PartyIntent::ViewRequest => {
+            searches.write(PlayerSearchSubmit {
+                scope: kuluu_snapshot::PlayerSearchScope::World,
+                origin: SearchOrigin::PartyMenu,
+                filter: Default::default(),
+                zone: None,
+                name: None,
+                list: SearchList::Requests(Default::default()),
+            });
+        }
         PartyIntent::AlarmType => {
             stack.push(MenuKind::PartyAlarmType);
             if let Some(level) = stack.current_mut() {
@@ -405,6 +418,7 @@ mod tests {
         app.add_message::<CommandFeedbackEmitted>()
             .add_message::<ConfigFieldEdited>()
             .add_message::<SfxEvent>()
+            .add_message::<PlayerSearchSubmit>()
             .insert_resource(CommandTx(tx))
             .add_systems(
                 Update,
@@ -541,6 +555,7 @@ mod tests {
         app.add_message::<CommandFeedbackEmitted>()
             .add_message::<ConfigFieldEdited>()
             .add_message::<SfxEvent>()
+            .add_message::<PlayerSearchSubmit>()
             .init_resource::<YesNoPrompt>()
             .insert_resource(CommandTx(tx))
             .add_systems(
@@ -721,6 +736,7 @@ mod tests {
             app.add_message::<CommandFeedbackEmitted>()
                 .add_message::<ConfigFieldEdited>()
                 .add_message::<SfxEvent>()
+                .add_message::<PlayerSearchSubmit>()
                 .insert_resource(CommandTx(tx))
                 .add_systems(
                     Update,
@@ -754,6 +770,7 @@ mod tests {
         app.add_message::<CommandFeedbackEmitted>()
             .add_message::<ConfigFieldEdited>()
             .add_message::<SfxEvent>()
+            .add_message::<PlayerSearchSubmit>()
             .init_resource::<ConfigFieldValues>()
             .init_resource::<kuluu_render::SceneState>()
             .add_systems(Update, apply_party_request);

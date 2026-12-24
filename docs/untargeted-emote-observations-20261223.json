@@ -1,0 +1,57 @@
+{
+ "schema": "paired-observations",
+ "observer": "implement-3417",
+ "date": "2026-12-23",
+ "beads": [
+  "kuluu-next-1yjl.71"
+ ],
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "kuluu": "kuluu-main62 (1cea3390f)"
+ },
+ "fixture": "Shared server, Southern San d'Oria (230), Surveyfivr on the reference beside Surveyfivn on Kuluu.",
+ "reference_c2s_0x05D": [
+  {
+   "input": "/wave",
+   "target": "none",
+   "body": "5d080101000000000000080000000000"
+  },
+  {
+   "input": "/salute motion",
+   "target": "none",
+   "body": "5d080901000000000000020200000000"
+  },
+  {
+   "input": "/point",
+   "target": "none",
+   "body": "5d082201000000000000000000000000"
+  },
+  {
+   "input": "/wave",
+   "target": "player 0x112, index 0x402",
+   "body": "5d087c01120000000204080000000000"
+  },
+  {
+   "input": "/wave",
+   "target": "cleared with Escape first",
+   "body": "5d088901000000000000080000000000"
+  },
+  {
+   "input": "/panic motion",
+   "target": "none",
+   "body": "5d0894010000000000001d0200000000"
+  }
+ ],
+ "rule": "UniqueNo (+4) and ActIndex (+8) are 0 without a target, also after a target was cleared. Number is at +10, Mode at +11 (0 text and motion, 2 motion only). /sit sends no 0x05D.",
+ "text": {
+  "untargeted": "'<name> waves.', '<name> bows.', '<name> points <direction>.' in both clients, own and seen by the other player",
+  "motion": "no line in either client",
+  "chat_mode": "the reference uses mode 7 for the player's own untargeted line and 15 for its own targeted line and for another player's line; both draw in the same lavender, and Kuluu draws both in that colour"
+ },
+ "evidence": [
+  "artifacts/implement-3417/emotes/ref_c2s_05d.json",
+  "artifacts/implement-3417/emotes/own_and_other_lines.png"
+ ]
+}

@@ -410,6 +410,10 @@ pub struct ChatBuffer {
     /// keys return to when the line closes. Tell from a Link List member sets it.
     pub under_menu: Option<Box<InputMode>>,
 
+    /// The line answers a question instead of holding chat. Its text goes to
+    /// the asker and not to the chat channel or the history.
+    pub prompt: Option<ChatPrompt>,
+
     /// The sub-target cursor that stays up under this line. Typing a slash line
     /// does not close it; closing the line returns to it.
     pub under_sub_target: Option<Box<SubTargetState>>,
@@ -432,6 +436,21 @@ pub struct ChatBuffer {
     /// The line that was being typed when paging into history started, restored
     /// when Down walks back past the newest entry.
     pub draft: Option<String>,
+}
+
+/// A question the chat line can ask in place of its channel.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChatPrompt {
+    /// Send Message: the friend the PlayOnline message goes to.
+    FriendName,
+}
+
+impl ChatPrompt {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::FriendName => "Friend's Name:",
+        }
+    }
 }
 
 impl ChatBuffer {
@@ -978,6 +997,11 @@ pub struct MenuStack {
     pub party_pick: Option<crate::menu_nav::PartyMemberPick>,
     /// Selected search result while the Member List is open above the Party menu.
     pub party_member_list: Option<usize>,
+    /// The Member List row's Options box, while it is open.
+    pub member_options: Option<crate::menu_nav::RowOptions>,
+    /// An Options row the player confirmed, with the name it is about. The
+    /// party request owner consumes it.
+    pub row_action: Option<Box<(crate::menu_nav::RowAction, String)>>,
     pub level_sync: Option<Box<crate::menu_nav::LevelSyncState>>,
     /// The Search > Area list's cursor and scroll while the list is open
     /// beside the Search rows.
@@ -1042,6 +1066,8 @@ impl MenuStack {
             party_request: None,
             party_pick: None,
             party_member_list: None,
+            member_options: None,
+            row_action: None,
             level_sync: None,
             search_area: None,
             search_zones: None,
@@ -1213,6 +1239,8 @@ impl MenuStack {
                     MenuKind::Party(_) => {
                         self.party_pick = None;
                         self.party_member_list = None;
+                        self.member_options = None;
+                        self.search_results = None;
                         self.level_sync = None;
                     }
                     MenuKind::Search => {

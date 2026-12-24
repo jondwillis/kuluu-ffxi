@@ -263,6 +263,8 @@ pub enum PartyIntent {
     LevelSync,
     /// Ask for the party id and open the Member List window.
     MemberList,
+    /// Open the list of characters asking to join.
+    ViewRequest,
     /// Raise or lower the seek-party flag (solo Seek Party row).
     SeekParty,
     /// Raise or lower the autogroup flag (solo Autogroup row).
@@ -435,6 +437,47 @@ pub struct SearchResultsFocus {
     pub mute_list: bool,
     /// The Mute List's Delete option or its question, while one is up.
     pub removal: Option<MuteRemoval>,
+    /// The window is the View Request list.
+    pub requests: bool,
+    /// A player row's Options box or its question, while one is up.
+    pub row_option: Option<RowOption>,
+}
+
+/// A player row's flow: the Options box, then the question of its Clear
+/// History row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RowOption {
+    Rows(RowOptions),
+    ClearHistory { yes: bool },
+}
+
+/// An open Options box and its cursor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RowOptions {
+    pub about: OptionsAbout,
+    pub cursor: usize,
+}
+
+/// The player an Options box is about, which decides its rows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OptionsAbout {
+    /// A sender on the View Request list.
+    Requester,
+    Own,
+    PartyMember,
+    Other,
+}
+
+/// What a row of an Options box does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RowAction {
+    Tell,
+    Request,
+    CancelRequest,
+    SendMessage,
+    Invite,
+    DeleteRequest,
+    ClearHistory,
 }
 
 /// The Mute List's row flow: the Options box, then its question.

@@ -54,12 +54,15 @@ impl Plugin for TradeUiPlugin {
 }
 
 /// A KO ends the trade from this side. The server keeps a player trade open
-/// for a KO'd player, while the reference client cancels it at once, and the
-/// server then tells both players they cannot trade. An NPC trade just closes.
+/// for a KO'd player, while the reference client cancels it at once and prints
+/// the refusal line itself: the server answers the partner only. An NPC trade
+/// just closes.
 fn cancel_trade_on_ko_system(
     cmd_tx: Res<CommandTx>,
     mut scene_state: ResMut<SceneState>,
     mut trade: ResMut<TradeState>,
+    flow: Res<PlayerTradeFlow>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
 ) {
     if !trade.open || !kuluu_render::hud::death_prompt::is_dead(&scene_state) {
         return;
@@ -72,6 +75,10 @@ fn cancel_trade_on_ko_system(
             tracing::warn!(error = %err, "player trade cancel not queued");
             push_debug_chat_line(&mut scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
         }
+        feedback.write(CommandFeedbackEmitted(CommandFeedback::ModeLine {
+            log_mode: ERROR_MESSAGE_CHAT_MODE,
+            text: trade_refused_line(&flow.partner_name),
+        }));
     }
     trade.reset();
 }
@@ -322,27 +329,19 @@ pub(super) fn player_trade_sync_system(
                 party,
                 kuluu_snapshot::TradeClose::Cancelled | kuluu_snapshot::TradeClose::Refused,
             )) => {
-                // An active trade cancelled in range closes without a line
-                // (20261122 observation). A pending offer, a server refusal,
-                // range loss and a vanished partner print the red line.
-                let refused = matches!(
-                    player_trade.last_close,
-                    Some((_, kuluu_snapshot::TradeClose::Refused))
-                );
-                let line = !pane_open || refused || out_of_range || !present;
-                if line {
-                    let text = if pane_open && out_of_range {
-                        TRADE_OUT_OF_RANGE.to_string()
-                    } else {
-                        let name = entity_name(&scene_state.snapshot.entities, party.id)
-                            .unwrap_or_else(|| flow.partner_name.clone());
-                        trade_refused_line(&name)
-                    };
-                    feedback.write(CommandFeedbackEmitted(CommandFeedback::ModeLine {
-                        log_mode: ERROR_MESSAGE_CHAT_MODE,
-                        text,
-                    }));
-                }
+                // The partner's cancel, their KO and a server refusal read the
+                // same, whichever side offered (kuluu-next-f6s0.72.7.2).
+                let text = if pane_open && out_of_range {
+                    TRADE_OUT_OF_RANGE.to_string()
+                } else {
+                    let name = entity_name(&scene_state.snapshot.entities, party.id)
+                        .unwrap_or_else(|| flow.partner_name.clone());
+                    trade_refused_line(&name)
+                };
+                feedback.write(CommandFeedbackEmitted(CommandFeedback::ModeLine {
+                    log_mode: ERROR_MESSAGE_CHAT_MODE,
+                    text,
+                }));
             }
         }
         if pane_open {
@@ -670,7 +669,7 @@ pub(super) fn handle_trade_pick_key(
         return None;
     };
     let flags = TargetFlags(state.flags);
-    let ents = gather_filtered_sub_targets(scene_state, state.candidate_filter);
+    let ents = cursor_candidates(scene_state, state.candidate_filter, state.typed_spell);
     if let Some(id) = state.candidate {
         if !ents
             .iter()
@@ -1359,21 +1358,18 @@ mod tests {
         assert!(toasts(&app).is_empty());
     }
 
-    /// A partner cancel in range closes without a line; a completion posts
-    /// its line; a cancel after the partner left view still names them.
+    /// A partner cancel names the partner, in view or not; a completion posts
+    /// its own line.
     #[test]
     fn server_closes_post_their_lines() {
+        const REFUSED: &str = "You cannot trade with Cleanup at this time.";
         for (close, clear_entities, expected) in [
-            (kuluu_snapshot::TradeClose::Cancelled, false, None),
-            (
-                kuluu_snapshot::TradeClose::Cancelled,
-                true,
-                Some("You cannot trade with Cleanup at this time."),
-            ),
+            (kuluu_snapshot::TradeClose::Cancelled, false, REFUSED),
+            (kuluu_snapshot::TradeClose::Cancelled, true, REFUSED),
             (
                 kuluu_snapshot::TradeClose::Completed,
                 true,
-                Some("Trade complete."),
+                "Trade complete.",
             ),
         ] {
             let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
@@ -1405,10 +1401,7 @@ mod tests {
                 app.world().resource::<InputMode>(),
                 InputMode::Menu(_)
             ));
-            match expected {
-                Some(line) => assert_eq!(toasts(&app), vec![line.to_string()]),
-                None => assert!(toasts(&app).is_empty(), "in-range cancel prints no line"),
-            }
+            assert_eq!(toasts(&app), vec![expected.to_string()]);
         }
     }
 

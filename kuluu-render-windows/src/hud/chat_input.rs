@@ -268,6 +268,9 @@ fn tab_content<'a>(
     buffer: &kuluu_render_ui::input_mode::ChatBuffer,
     details: Option<&'a ChatModeDetails>,
 ) -> Option<TabContent<'a>> {
+    if buffer.prompt.is_some() {
+        return None;
+    }
     if let Some((label, mode)) = prefix_mode(&buffer.text) {
         return Some(TabContent {
             label,
@@ -318,13 +321,17 @@ pub fn update_chat_input(
 
             let tab = tab_content(buffer, details.as_deref());
             let prefix = match (buffer.channel, &tab) {
+                _ if buffer.prompt.is_some() => String::new(),
                 (_, Some(_)) => String::new(),
                 (Some(channel), None) => format!("{}> ", channel.label()),
                 (None, None) => "> ".to_string(),
             };
             let preview = picker.as_ref().and_then(|view| view.preview.as_deref());
             let mut runs = draft_runs(&prefix, &buffer.text, buffer.cursor(), preview);
-            let spans = runs.split_off(1);
+            let mut spans = runs.split_off(1);
+            if let Some(prompt) = buffer.prompt {
+                spans.insert(0, (prompt.label().to_owned(), theme::CHAT_PROMPT));
+            }
             let want = runs.pop().map_or_else(String::new, |(run, _)| run);
             if **text != want {
                 **text = want;
@@ -345,7 +352,10 @@ pub fn update_chat_input(
                         + computed.padding.max_inset.x;
                     let visible_width = (computed.size.x - chrome) * scale;
                     caret_follow_offset(
-                        prefix.chars().count(),
+                        prefix.chars().count()
+                            + buffer
+                                .prompt
+                                .map_or(0, |prompt| prompt.label().chars().count()),
                         draft_runs("", &buffer.text[..buffer.cursor()], buffer.cursor(), None)
                             .iter()
                             .map(|(run, _)| run.chars().count())

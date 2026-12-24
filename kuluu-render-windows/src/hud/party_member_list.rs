@@ -74,7 +74,7 @@ pub struct Emblem {
 }
 
 /// What one row draws.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct RowView {
     /// The `?` mark of a member who hides their details.
     pub unknown_mark: bool,
@@ -83,10 +83,12 @@ pub struct RowView {
     pub name: String,
     /// The server's leader flag. The observed frames draw no mark for it.
     pub leader: bool,
+    /// The mark before the name of a member with a search comment.
+    pub comment: Option<Color>,
 }
 
 /// What the window draws for the search server's answer.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum WindowView {
     /// No answer yet: an empty window.
     Waiting,
@@ -139,6 +141,7 @@ pub fn project_row(row: &PartyMemberListRow) -> RowView {
         emblem,
         name: clip_name(&row.name),
         leader: row.leader,
+        comment: super::player_search::comment_color(row.comment),
     }
 }
 
@@ -192,6 +195,7 @@ enum Part {
 enum Mark {
     Unknown,
     Emblem,
+    Comment,
 }
 
 fn spawn_window(mut commands: Commands) {
@@ -269,6 +273,7 @@ fn spawn_row(row: &mut ChildSpawnerCommands) {
                 TextColor(Color::WHITE),
             ));
         });
+    row.spawn(super::player_search::comment_mark(Mark::Comment));
     row.spawn(menu_list::focus_cell(false).0)
         .with_children(|cell| {
             cell.spawn((
@@ -322,7 +327,8 @@ fn update_window(
     let Ok(mut window) = window_q.single_mut() else {
         return;
     };
-    let open = window_open(&mode);
+    let presented = mode.menu_presentation();
+    let open = window_open(presented);
     let want = if open { Display::Flex } else { Display::None };
     if window.display != want {
         window.display = want;
@@ -334,9 +340,11 @@ fn update_window(
         WindowView::Rows(rows) => rows,
         WindowView::Waiting | WindowView::Unavailable => Vec::new(),
     };
-    let InputMode::Menu(stack) = &*mode else {
+    let InputMode::Menu(stack) = presented else {
         return;
     };
+    let names = super::player_search::PartyNames::of(&scene.snapshot);
+    let lit = stack.member_options.is_none() && matches!(&*mode, InputMode::Menu(_));
     let syncing = stack.level_sync.as_ref();
     let cursor = syncing
         .map(|s| s.cursor)
@@ -356,7 +364,7 @@ fn update_window(
         let Some(row) = row else {
             continue;
         };
-        let want = menu_list::focus_cell(slot.0 == cursor).1;
+        let want = menu_list::focus_cell(lit && slot.0 == cursor).1;
         if *fill != want {
             *fill = want;
         }
@@ -366,6 +374,7 @@ fn update_window(
                     (Mark::Unknown, _) => (row.unknown_mark, None),
                     (Mark::Emblem, Some(e)) => (true, Some(emblem_color(e.nation))),
                     (Mark::Emblem, None) => (false, None),
+                    (Mark::Comment, _) => (row.comment.is_some(), row.comment),
                 };
                 let want = if shown {
                     Visibility::Inherited
@@ -400,7 +409,13 @@ fn update_window(
                 if let Ok(mut color) = colors.get_mut(descendant) {
                     let dim = syncing.is_some() && row.unknown_mark;
                     let want = match part {
-                        Part::Name if !dim => NAME_TINT,
+                        Part::Name if !dim => scene
+                            .snapshot
+                            .party_member_list
+                            .rows
+                            .get(slot.0)
+                            .filter(|_| syncing.is_none())
+                            .map_or(NAME_TINT, |full| names.relation(&full.name).color()),
                         Part::Name | Part::Details if dim => theme::MUTED,
                         Part::Details => theme::TEXT,
                         _ => color.0,

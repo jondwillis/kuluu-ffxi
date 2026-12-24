@@ -96,7 +96,7 @@ impl NearestPick {
 }
 
 /// Candidates farther than this from the camera eye, in yalms, are out of a Tab step.
-const CYCLE_RANGE_YALMS: f32 = 50.0;
+pub(super) const CYCLE_RANGE_YALMS: f32 = 50.0;
 
 /// The largest screen-key gap a Tab step accepts. An actor farther than this
 /// from every neighbour in key units cannot be reached by stepping.

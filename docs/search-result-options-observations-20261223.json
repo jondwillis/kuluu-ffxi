@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-23",
+  "actor": "implement-3417",
+  "host": "laptop",
+  "identity": "reference pin 4cb22de, game 30261102_0, baseline profile, shared xi-trial server",
+  "fixture": "Surveyfivr (reference, WAR11/RDM5) and Surveyfivn (Kuluu, WHM99, then WHM99/BLM5) in Southern San d'Oria",
+  "evidence_dir": "artifacts/implement-3417/search-options",
+  "options_box": {
+    "opens_on": "Enter on a player row of the Search Results window, the View Request list or the Party Member List. The list draws no lit row while the box is up. Enter on the title row opens the refine rows instead.",
+    "rows": ["Tell", "Request", "Cancel Request", "Send Message", "Invite"],
+    "view_request_rows": ["Tell", "Clear History", "Delete Request", "Send Message", "Invite"],
+    "dim_rows": {
+      "own row": ["Send Message", "Invite"],
+      "party member row": ["Invite"],
+      "other player, shown or anonymous": [],
+      "note": "artifacts/survey-8409-k showed Send Message dim on a party member's row too. Current frame u9_ref.png shows it active, so the current frame decides."
+    },
+    "help": {
+      "Tell": "Chat with selected character privately using \"Tell.\"",
+      "Request": "Express desire to join another's party.",
+      "Cancel Request": "Cancel request to join another's party.",
+      "Clear History": "Delete request history.",
+      "Delete Request": "Delete current request from history.",
+      "Send Message": "Send friend a PlayOnline message.",
+      "Invite": "Invite selected character to join your party."
+    },
+    "frames": {"own row": "u8_ref.png", "party member": "u9_ref.png", "other": "t10_ref.png", "anonymous": "u10_ref.png", "view request": "u2_ref.png"}
+  },
+  "outcomes": {
+    "every row": "Closes the box and returns to the list with the same row lit.",
+    "Tell": "Opens the chat line with '/tell NAME '. The list, and the Party rows under it, stay drawn. Escape returns to the row.",
+    "Request": "On another player: 'You have made a request to join X's party.' (mode 135). On oneself: 'You cannot request to join that player's party.' (mode 123).",
+    "Cancel Request": "Prints nothing.",
+    "Invite": "The target reads 'X invites you to join a party.'",
+    "Send Message": "Opens the chat line with the light-blue question 'Friend's Name:' and the name filled in. Enter closes the line and prints one line of the PlayOnline service. Here that was 'Requested friend registration.'; artifacts/survey-e1c4-xh recorded 'Failed to send. (19)'. Both come from the reference platform layer's stand-in for that service.",
+    "Clear History": "Asks 'Really reset request history?' with No chosen. Yes prints 'All requests to join have been deleted.' and closes the list window.",
+    "Delete Request": "Prints 'The request has been deleted.' and lists again."
+  },
+  "comment": {
+    "when": "Each time the box opens on another player who has a comment, from any of the three lists. The own row and a player without a comment print nothing.",
+    "lines": "Log mode 204: a header, then the three 40-letter lines without their trailing spaces. The log draws the header and the two filled lines; the empty third line takes no row. The filled lines stand two cells in.",
+    "headers": {
+      "no support job": "Surveyfivn (Lv99  White Mage):",
+      "support job": "Surveyfivn (Lv99  White Mage / Lv 5  Black Mage):",
+      "anonymous": "Surveyfivn (\uff1f\u3000\uff1f\u3000\uff1f):"
+    },
+    "colour": "Dominant glyph samples (40,255,66), (45,255,83), (31,255,69), (29,255,57) in u10_ref.png."
+  },
+  "comment_mark": "A small round mark stands between the rank badge and the name of a player with a comment, in the search results, the View Request list and the Party Member List. /seacom comments (type 0x73) are yellow and EXP Party > Seek Party (type 0x11) is green, the colours of the Others and EXP Party genre rows. Frames t5_ref.png and t10_ref.png.",
+  "wire": {
+    "comment": "One connection per request. Request type 0x08, 76 bytes, query end 0x14, flags 0x80, u32 character id at 0x10. Answer type 0x88, id at 0x18, u16 length 124 at 0x1C, text at 0x1E. ffxi-proto/testdata/search/player_comment.hex",
+    "request_list": "View Request and /recruitlist send a type 0x00 player search: condition bytes 01 80, a u16 count and one 16-byte name for each held request. With no request the query still goes out with count 0. ffxi-proto/testdata/search/player_search_request_list.hex and player_search_request_list_empty.hex",
+    "unobserved": "The frame length for more than one name."
+  }
+}

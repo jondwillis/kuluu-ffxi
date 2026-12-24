@@ -203,12 +203,8 @@ impl SessionState {
                 true
             }
             AgentEvent::Disconnected { .. } => {
-                let cleared = self.clear_zone_scoped_interactions()
-                    | self.chat_filter_words.take().is_some()
-                    | self.config_word.take().is_some()
-                    | self.own_bazaar_message.take().is_some()
-                    | self.own_search_comment.iter().any(|line| !line.is_empty());
-                self.own_search_comment = Default::default();
+                let cleared =
+                    self.clear_zone_scoped_interactions() | self.clear_login_scoped_state();
                 let learned_cleared = self.clear_learned_receipts();
                 let mode_receipts_cleared = self.clear_magic_mode_receipts();
                 let recasts_cleared = self.clear_spell_recasts();
@@ -1032,6 +1028,45 @@ impl SessionState {
         }
     }
 
+    /// Drops what lasts until the login ends. A zone change keeps it.
+    fn clear_login_scoped_state(&mut self) -> bool {
+        let cleared = !std::mem::take(&mut self.party_requests).is_empty()
+            | self.chat_filter_words.take().is_some()
+            | self.config_word.take().is_some()
+            | self.own_bazaar_message.take().is_some()
+            | self.own_search_comment.iter().any(|line| !line.is_empty());
+        self.own_search_comment = Default::default();
+        cleared
+    }
+
+    /// The View Request list: one entry per sender, newest last, and no more
+    /// than one query can name.
+    pub(super) fn apply_party_requests(&mut self, event: &AgentEvent) -> bool {
+        match event {
+            AgentEvent::PartyRequestReceived { id, index, name } => {
+                self.party_requests.retain(|row| row.id != *id);
+                if self.party_requests.len() >= ffxi_proto::search::REQUEST_LIST_MAX {
+                    self.party_requests.remove(0);
+                }
+                self.party_requests.push(kuluu_snapshot::PartyRequestRow {
+                    id: *id,
+                    index: *index,
+                    name: name.clone(),
+                });
+                true
+            }
+            AgentEvent::PartyRequestsRemoved { id } => {
+                let before = self.party_requests.len();
+                match id {
+                    Some(id) => self.party_requests.retain(|row| row.id != *id),
+                    None => self.party_requests.clear(),
+                }
+                self.party_requests.len() != before
+            }
+            _ => false,
+        }
+    }
+
     /// Party invitations, the party table and party member lists.
     pub(super) fn apply_party_event(&mut self, event: &AgentEvent) -> bool {
         match event {
@@ -1359,6 +1394,10 @@ impl SessionState {
                     revision: *revision,
                     scope: *scope,
                 };
+                true
+            }
+            AgentEvent::PlayerCommentReceived { comment } => {
+                self.player_comment = comment.clone();
                 true
             }
             _ => unreachable!("apply_base_event routes no other event here"),

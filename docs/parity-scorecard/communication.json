@@ -1537,6 +1537,15 @@
    "bead": "kuluu-next-0v2r.10",
    "evidence": "Kuluu e51b761df (sha256 prefix 9f4100d8cfa089b4, game 30261102_0, baseline, shared xi-trial, Surveyfivn, JonathaMini8044, implement-1462 2026-12-22): artifacts/implement-1462/batch/mh_login_kuluu.png against artifacts/implement-1462-w41/ls/login_ref.png; docs/chat-moogle-macro-paired-observations-20261222.json",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Untargeted emotes (/wave, /bow, /point, /salute motion, /panic motion): c2s 0x05D target fields, text and line colour",
+   "status": "matched",
+   "reason": "Both clients send UniqueNo 0 and ActIndex 0 without a target, also after a target was cleared, with Number and Mode at the same offsets. The own and observed lines read the same in the same lavender, and the motion-only forms print nothing.",
+   "bead": "kuluu-next-1yjl.71",
+   "evidence": "docs/untargeted-emote-observations-20261223.json; artifacts/implement-3417/emotes/own_and_other_lines.png",
+   "identity": "november"
   }
  ]
 }
