@@ -58,8 +58,9 @@
    "scenario": "Status > Craft Skills page",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
-   "identity": "november"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json; docs/ui-check-batch10a-record-implement-084c-w203-20261224.json; artifacts/implement-084c-w203/skills_4x.png",
+   "identity": "november",
+   "reason": "2026-12-24 Kuluu 3f9a1151d: text italic as the reference Status pages."
   },
   {
    "family": "status",

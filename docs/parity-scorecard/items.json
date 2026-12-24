@@ -845,11 +845,11 @@
   {
    "family": "items",
    "scenario": "Drop confirmation: the Item submenu stays behind the Yes/No panel",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 Kuluu ba30d773e: the kept Item panel reads '(item no longer in this bag)' instead of Use and Drop. Key, hover and click on No work.",
+   "reason": "2026-12-24 Kuluu 3f9a1151d: Use and Drop stay under the Yes/No panel; cursor on No.",
    "bead": "kuluu-next-zqlo.31.22",
-   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/crop_drop.png",
+   "evidence": "docs/ui-check-batch10a-record-implement-084c-w203-20261224.json; artifacts/implement-084c-w203/drop_pair_4x.png",
    "identity": "november"
   }
  ]
