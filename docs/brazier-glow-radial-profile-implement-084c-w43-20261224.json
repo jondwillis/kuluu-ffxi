@@ -746,5 +746,202 @@
    "remaining_difference": "Kuluu's sampler therefore filters RGB in linear light and the shader re-encodes; a fixed-function stage on stored bytes would filter the bytes. encode(mean(decode)) is never below mean(bytes), so this can only brighten Kuluu, the wrong sign for the deficit. Alpha is not converted.",
    "reference_state": "The reference draw logs show the torch sheets as DXT3 with mag/min filter 2/2 (linear). The mip filter and level count are not logged."
   }
+ },
+ "near_bias_check": {
+  "bead": "kuluu-next-fk50.155",
+  "actor": "implement-0e8f-w5",
+  "date": "2026-12-24",
+  "question": "Does the reference's 0.0003 blended-pass near bias on additive particle draws account for the ring deficit?",
+  "answer": "No. Without the bias the 30-45 px ring is unchanged and the 20-30 px ring falls far less than the deficit. The bias does affect the core and the 10-20 px ring.",
+  "identity": {
+   "reference": "/Volumes/Kuluu/src/xi-ref-nearbias commits 97ad0db, 1071e20 (trial switch on drawlog-stages), game 30261102_0, baseline profile, --timing, 1280x720, character Surveyfour (sv4ref1114)",
+   "server": "shared xi-trial, Vana about 23:12 to 1:00, weather not controlled",
+   "view": "zone 81, !pos 315.98 -30.49 -115.97, camera_view look-rot 128 pitch 0.123, standoff 3.0, focal 386 set by mouse wheel"
+  },
+  "method": "240 captures, 80 rounds of: bias on (no .nobias file), bias off (_43 -0.1000), positive control (_43 -0.097); order reversed each round. Value per capture: render-target dump after the last near-torch quad minus the dump before the first (12 quads mean), Rec601 luma summed per ring. Model-normalised divides by the offline byte raster of the same quads (tools of implement-c399-w71), which removes animation. SE over 8 blocks of 10 rounds.",
+  "rings_px": [
+   "0-10",
+   "10-20",
+   "20-30",
+   "30-45",
+   "45-110"
+  ],
+  "needed_to_explain_deficit_kuluu_over_reference": [
+   1.0,
+   0.9,
+   0.81,
+   0.85,
+   "0.98-1.00"
+  ],
+  "centre_from_these_frames": {
+   "centre": [
+    1252.3,
+    113.1
+   ],
+   "reference_added_luma": [
+    95.62,
+    54.89,
+    32.11,
+    16.05,
+    7.9
+   ],
+   "off_over_on_model_normalised": {
+    "ratio": [
+     0.9199,
+     0.8564,
+     0.9306,
+     1.0007,
+     0.9896
+    ],
+    "se": [
+     0.0072,
+     0.0157,
+     0.0218,
+     0.0251,
+     0.0051
+    ]
+   },
+   "off_over_on_raw": {
+    "ratio": [
+     0.9374,
+     0.865,
+     0.9465,
+     1.0142,
+     0.996
+    ],
+    "se": [
+     0.0144,
+     0.0209,
+     0.0294,
+     0.0457,
+     0.0115
+    ]
+   },
+   "positive_control_p43_0.097_over_on_model_normalised": {
+    "ratio": [
+     0.8402,
+     0.6109,
+     0.7977,
+     0.7947,
+     0.9391
+    ],
+    "se": [
+     0.0057,
+     0.0105,
+     0.0108,
+     0.0198,
+     0.0042
+    ]
+   }
+  },
+  "centre_of_this_record": {
+   "centre": [
+    1261.6,
+    113.6
+   ],
+   "reference_added_luma": [
+    83.6,
+    44.31,
+    40.83,
+    23.57,
+    8.16
+   ],
+   "off_over_on_model_normalised": {
+    "ratio": [
+     0.7492,
+     0.8601,
+     0.9816,
+     0.9995,
+     0.9911
+    ],
+    "se": [
+     0.0265,
+     0.0163,
+     0.0133,
+     0.0208,
+     0.005
+    ]
+   },
+   "off_over_on_raw": {
+    "ratio": [
+     0.7612,
+     0.8788,
+     0.9855,
+     1.014,
+     0.9988
+    ],
+    "se": [
+     0.0273,
+     0.0123,
+     0.0256,
+     0.047,
+     0.011
+    ]
+   },
+   "positive_control_p43_0.097_over_on_model_normalised": {
+    "ratio": [
+     0.362,
+     0.6232,
+     0.9369,
+     0.8303,
+     0.9434
+    ],
+    "se": [
+     0.012,
+     0.0106,
+     0.0098,
+     0.015,
+     0.005
+    ]
+   }
+  },
+  "combined_off_over_on_ratio_se": {
+   "own": {
+    "10-45 raw": [
+     0.9374,
+     0.0289
+    ],
+    "10-45 model_normalised": [
+     0.9247,
+     0.0162
+    ],
+    "0-110 raw": [
+     0.9649,
+     0.0169
+    ],
+    "0-110 model_normalised": [
+     0.9533,
+     0.009
+    ]
+   },
+   "w43": {
+    "10-45 raw": [
+     0.9662,
+     0.0288
+    ],
+    "10-45 model_normalised": [
+     0.9529,
+     0.0143
+    ],
+    "0-110 raw": [
+     0.9643,
+     0.0173
+    ],
+    "0-110 model_normalised": [
+     0.9524,
+     0.009
+    ]
+   }
+  },
+  "limits": [
+   "Additive light clipped at 255 cannot show a loss there (mean 564 saturated pixels with the bias on).",
+   "Ring values depend on the centre; both centres are given. Neither reproduces the deficit at 20-45 px.",
+   "Added layer from target dumps, not the screenshot-minus-baseline measure of this record.",
+   "Kuluu was not launched."
+  ],
+  "other_captures": "Two earlier runs at the character's saved focal 350 (day and night) are not comparable in pixels with this record; result_day.json and result_night_focal350.json.",
+  "kuluu_side": "kuluu-render-effects/src/ffxi_particle_material.rs near_plane_scale models the op 0x30 offset and leaves out the 0.0003. Estimate only, from these ratios and the record: adding it would move Kuluu/reference to about 1.09, 1.05, 0.87, 0.85 (rings 0-10 to 30-45).",
+  "next_question": "For rings 10-20, 20-30 and 30-45 px, what fraction of pixels receives flame light in Kuluu and in the reference (flame layer on minus off, same pose and focal)? The reference passes only 0.2 to 0.4 of the modelled quad light in these rings, so the occluder coverage is a candidate. Kuluu needs a way to hide the torch particles in one launch.",
+  "evidence": "artifacts/implement-0e8f-w5/ (result_night_focal386.json, captures_night_focal386.tar, panel_night_focal386.png, shot_386.png, scripts)"
  }
 }
