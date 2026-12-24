@@ -82,6 +82,16 @@
    "bead": "kuluu-next-zqlo.31.11",
    "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/items_{ref,kuluu}.png",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Treasure pool Cast Lot / Pass popup: row style (pill rows)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws Cast Lot and Pass as pill buttons, the selected one orange with the cursor hand. Kuluu code (8fd68df51, hud/treasure_window.rs present_decision_window) builds plain rows. Code reading only for Kuluu; no Kuluu frame taken.",
+   "bead": "kuluu-next-zqlo.30",
+   "evidence": "docs/menu-row-style-reference-implement-c399-w58-20261224.json; artifacts/implement-c399-w58/23-treasure-action-row1.png, 24-treasure-action-row2.png",
+   "identity": "c399-w58-menu-rows"
   }
  ]
 }
