@@ -44,15 +44,18 @@ pub fn transparent_sort_bias(def: &ParticleGeneratorDef, dat_offset: usize) -> f
 ///
 /// The reference draws the largest key first, and a pinned element's key is its offset alone, so
 /// a depth-sorted element nearer than that offset draws over it. Port Jeuno's water sheet `col1`
-/// (offset 10) then lies under the neck-depth ripple ring. `None` for an offset of 0, or of the
-/// table ceiling and more: those keep [`transparent_sort_bias`]. A material depth bias cannot
-/// express this key, because Bevy adds the mesh centre's view z; the owner of the material
-/// overrides the phase item instead ([`constant_key_distance`]).
-/// Reference observation: `docs/water-ring-draw-order-implement-1462-w49-20261222.json`.
+/// (offset 10) then lies under the neck-depth ripple ring. An offset past the table ceiling
+/// clamps to it, so those sheets draw first, in DAT order: Valkurm's wide surf sheets (offsets
+/// 4000 to 10000) then lie under the `ums2` foam line (offset 300). `None` for an offset of 0,
+/// which keeps [`transparent_sort_bias`]. A material depth bias cannot express this key, because
+/// Bevy adds the mesh centre's view z; the owner of the material overrides the phase item
+/// instead ([`constant_key_distance`]).
+/// Reference observations: `docs/water-ring-draw-order-implement-1462-w49-20261222.json` and
+/// `docs/valkurm-surf-draw-order-implement-3417-w26-20261223.json`.
 pub fn constant_order_key(def: &ParticleGeneratorDef) -> Option<f32> {
     let offset = def.sort_offset;
-    (def.draw_priority == DrawPriority::Pinned && offset > 0.0 && offset < PINNED_OFFSET_MAX)
-        .then_some(offset)
+    (def.draw_priority == DrawPriority::Pinned && offset > 0.0)
+        .then_some(offset.min(PINNED_OFFSET_MAX))
 }
 
 /// The sort distance of a [`constant_order_key`] element. `chunk_rank` is the rank of its
@@ -137,8 +140,30 @@ mod tests {
     }
 
     #[test]
-    fn offsets_outside_the_table_range_and_other_priorities_have_no_constant_key() {
-        for offset in [0.0, -1.0, 512.0, 2800.0, 20000.0] {
+    fn surf_sheets_past_the_table_ceiling_draw_first_in_dat_order() {
+        let pinned = |offset| def(DrawPriority::Pinned, offset);
+        let order = draw_order(vec![
+            ("ums2", distance(&pinned(300.0), 0, 20.0)),
+            ("umk2", distance(&pinned(4000.0), 2, 5.0)),
+            ("ums3", distance(&pinned(400.0), 1, 20.0)),
+            ("uma1", distance(&pinned(9000.0), 3, 90.0)),
+        ]);
+        assert_eq!(order, ["umk2", "uma1", "ums3", "ums2"]);
+    }
+
+    #[test]
+    fn offsets_past_the_ceiling_share_the_top_key() {
+        for offset in [512.0, 2800.0, 20000.0] {
+            assert_eq!(
+                constant_order_key(&def(DrawPriority::Pinned, offset)),
+                Some(PINNED_OFFSET_MAX)
+            );
+        }
+    }
+
+    #[test]
+    fn zero_and_negative_offsets_and_other_priorities_have_no_constant_key() {
+        for offset in [0.0, -1.0] {
             assert_eq!(constant_order_key(&def(DrawPriority::Pinned, offset)), None);
         }
         for p in [DrawPriority::Depth, DrawPriority::Low] {
