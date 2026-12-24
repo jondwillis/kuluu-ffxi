@@ -12725,12 +12725,51 @@ fn a_placement_release_runs_the_zone_in_event_and_holds_the_one_that_follows() {
     assert!(!hold.holds(false, true, false));
 }
 
+/// The viewer reveals a loaded zone unless it knows an event is coming, and the script starts
+/// only after c2s 0x011. So the event mode opens with the 0x00A, after the zone change that
+/// ends the viewer's event mode. The server can deliver the 0x00A twice, and each delivery
+/// must leave the viewer in the event mode.
+#[test]
+fn a_login_with_a_zone_in_event_opens_the_cutscene_after_the_zone_change() {
+    const PLAYER: u32 = 7;
+    const STATUS_OFFSET: usize = 27;
+    const STATUS_EVENT: u8 = 4;
+    let opened = |status: u8, deliveries: usize| {
+        let mut body = vec![0; decode::ServerLogin::WEATHER_NUMBER_OFFSET];
+        body[..4].copy_from_slice(&PLAYER.to_le_bytes());
+        body[STATUS_OFFSET] = status;
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
+        let mut ctx = MapConnectionContext::for_test(tx, PLAYER);
+        for _ in 0..deliveries {
+            handle_sub_packet(
+                &framing::SubPacket {
+                    opcode: ffxi_proto::map::s2c::LOGIN,
+                    sequence: 0,
+                    data: &body,
+                },
+                &mut ctx,
+                &ffxi_dat::autotranslate_names::InstalledNames::default(),
+                &mut ChatReceiptScope::new(false),
+            );
+        }
+        std::iter::from_fn(|| rx.try_recv().ok())
+            .filter(|event| {
+                matches!(
+                    event,
+                    AgentEvent::ZoneChanged { .. } | AgentEvent::CutsceneStarted { .. }
+                )
+            })
+            .map(|event| matches!(event, AgentEvent::CutsceneStarted { .. }))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(opened(STATUS_EVENT, 2), [false, true, false, true]);
+    assert_eq!(opened(0, 1), [false]);
+}
+
 fn zone_in_hud_cues(hide_hud: bool, zone_in: bool) -> Vec<crate::state::CutsceneCue> {
     let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
     let mut scope = crate::event_dialog::CutsceneScope::default();
     if zone_in {
-        scope.start_zone_in(7, hide_hud, &tx);
-        // The viewer-hold path calls this every tick.
         scope.start_zone_in(7, hide_hud, &tx);
     } else {
         scope.start(7, &tx);

@@ -1959,9 +1959,9 @@ impl<'a> Keepalive<'a> {
         }
     }
 
-    /// Queues the participant load for the 0x00A zone-in event. The event mode and
-    /// HUD hide start with the first zone frame; the script starts after the
-    /// last participant arrives and the viewer reports its arrival.
+    /// Queues the participant load for the 0x00A zone-in event. The 0x00A handler opened
+    /// the event mode and HUD hide; the script starts after the last participant arrives
+    /// and the viewer reports its arrival.
     fn queue_zone_in_event_load(&mut self) {
         let Some(ev) = self.ctx.mog.zone_in_event else {
             return;
@@ -1980,11 +1980,6 @@ impl<'a> Keepalive<'a> {
             return;
         }
         self.zone_in_hold.arrival_event = true;
-        self.ctx.cutscene.start_zone_in(
-            crate::event_dialog::agent_event_id(self.self_char_id, ev.event_para),
-            ev.hides_hud(),
-            &self.event_tx,
-        );
         let trigger = EventTrigger {
             event_zone: ev.event_num,
             mode: ev.event_mode,
