@@ -1395,6 +1395,11 @@ fn handle_sub_packet(
         s2c::CONFIG_FLAGS => Some(sub.data),
         _ => None,
     };
+    if sub.opcode == s2c::CONFIG_FLAGS {
+        if let Some(mask) = sub.data.get(decode::PARTY_LANGUAGES_OFFSET) {
+            let _ = event_tx.send(AgentEvent::PartyLanguagesReceived { mask: *mask });
+        }
+    }
     if let Some(words) = config.and_then(decode::player_chat_filter_words) {
         let _ = event_tx.send(AgentEvent::ChatFilterWordsReceived { words });
     }

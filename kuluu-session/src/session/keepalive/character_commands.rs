@@ -382,6 +382,41 @@ impl Keepalive<'_> {
                     line: crate::session::battle_text::party_request_removed_line(id.is_none()),
                 });
             }
+            AgentCommand::SetPartyLanguages { mask, words } => {
+                let payload = crate::session::codec::build_subpacket_party_languages(
+                    self.sub_seq,
+                    self.config_flags,
+                    words,
+                    mask,
+                );
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, mask, "party language send failed");
+                }
+            }
+            AgentCommand::PartySeekerSearch { revision, zones } => {
+                let scope = kuluu_snapshot::PlayerSearchScope::Region;
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::PlayerSearchRequested { revision, scope });
+                let request = ffxi_proto::search::PlayerSearchRequest::Seekers(zones);
+                if request.fits_frame() {
+                    self.spawn_search_request(revision, scope, request);
+                } else {
+                    tracing::warn!("seeker search: more zones than the observed frame holds");
+                    let _ = self
+                        .event_tx
+                        .send(AgentEvent::PlayerSearchUnavailable { revision, scope });
+                }
+            }
             AgentCommand::PartyRequestSearch { revision, names } => {
                 let scope = kuluu_snapshot::PlayerSearchScope::World;
                 let _ = self

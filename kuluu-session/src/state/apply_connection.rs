@@ -395,6 +395,9 @@ impl SessionState {
             AgentEvent::ChatFilterWordsReceived { words } => {
                 self.chat_filter_words.replace(*words) != Some(*words)
             }
+            AgentEvent::PartyLanguagesReceived { mask } => {
+                self.party_languages.replace(*mask) != Some(*mask)
+            }
             AgentEvent::ConfigWordReceived { word } => {
                 self.config_word.replace(*word) != Some(*word)
             }

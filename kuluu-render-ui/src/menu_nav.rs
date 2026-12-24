@@ -275,6 +275,20 @@ pub enum PartyIntent {
     AlarmType,
     /// A row of the alert sound list, OFF or 1 to 7.
     AlarmTypeSelect(u8),
+    /// Search the region for characters seeking parties.
+    FindMember,
+    /// Open the list of party search languages.
+    Languages,
+    /// A row of the language list, by its mask bit.
+    LanguageSelect(u8),
+}
+
+/// The language list's mask while it is open. Leaving the list sends the mask
+/// when it differs from the one at entry.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PartyLanguagesEdit {
+    pub entry: u8,
+    pub mask: u8,
 }
 
 /// What the member picked on the party list receives.
@@ -439,6 +453,10 @@ pub struct SearchResultsFocus {
     pub removal: Option<MuteRemoval>,
     /// The window is the View Request list.
     pub requests: bool,
+    /// The window stands on the Party level, whose rows stay drawn.
+    pub over_party: bool,
+    /// The window is the Find Member search.
+    pub seekers: bool,
     /// A player row's Options box or its question, while one is up.
     pub row_option: Option<RowOption>,
 }

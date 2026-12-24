@@ -269,9 +269,12 @@ fn search_criteria_input_system(
     let InputMode::Menu(stack) = &mut *mode else {
         return;
     };
-    if !stack.current().is_some_and(|l| l.kind == MenuKind::Search) {
+    if !stack.current().is_some_and(|l| l.kind == MenuKind::Search)
+        && !kuluu_render::hud::player_search::holds_results_level(stack)
+    {
         return;
     }
+    let origin = super::player_search::menu_origin(stack);
 
     if let Some(kind) = opened {
         if stack.search_criteria.is_none() {
@@ -309,7 +312,7 @@ fn search_criteria_input_system(
         for outcome in outcomes {
             stack.search_criteria = None;
             if let Some(submit) = submit_for(&outcome) {
-                submits.write(submit);
+                submits.write(PlayerSearchSubmit { origin, ..submit });
             }
         }
         return;

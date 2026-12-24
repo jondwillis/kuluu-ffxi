@@ -911,6 +911,10 @@ pub enum PlayerSearchRequest {
     /// The reference listed every zone of the player's region, in the reverse
     /// of the order the region's zone list draws them.
     Zones(Vec<u16>),
+    /// The players of a list of zones who are seeking a party or are in
+    /// auto-party: Party > Find Member, sent for the zones of the player's
+    /// region (`testdata/search/player_search_find_member.hex`).
+    Seekers(Vec<u16>),
     /// The players the search server flags as muted: `/mutelist`. The query is
     /// the World request with one flags2 condition and no end tag
     /// (`testdata/search/player_search_mute_list.hex`).
@@ -995,6 +999,19 @@ impl PlayerSearchRequest {
                     bits.entry(condition_tag::AREA, 10, u32::from(*zone));
                 }
                 (TCP_SEARCH_ALL, bits.finish())
+            }
+            Self::Seekers(zones) => {
+                let mut bits = ConditionBits::new();
+                for zone in zones {
+                    bits.entry(condition_tag::AREA, 10, u32::from(*zone));
+                }
+                // The flags condition follows the area list's end tag.
+                bits.push(condition_tag::END, 7);
+                let flags = player_flag::SEEKING_PARTY | player_flag::AUTO_PARTY;
+                bits.entry(condition_tag::FLAGS2, 16, u32::from(flags));
+                bits.push(u32::from(player_tag::FLAGS2), 5);
+                bits.push(u32::from(flags), 32);
+                (TCP_SEARCH_ALL, bits.into_header())
             }
         }
     }
@@ -1856,6 +1873,27 @@ mod tests {
     const REVERSED_CAPTURE: &str =
         include_str!("../testdata/search/player_search_levels_reversed_60_50.hex");
     const MUTE_LIST_CAPTURE: &str = include_str!("../testdata/search/player_search_mute_list.hex");
+    const FIND_MEMBER_CAPTURE: &str =
+        include_str!("../testdata/search/player_search_find_member.hex");
+    const FIND_MEMBER_NONE_CAPTURE: &str =
+        include_str!("../testdata/search/player_search_find_member_none.hex");
+
+    /// Party > Find Member from West Ronfaure: the zones of the region in the
+    /// order Current Region sends them, then the seeker flags.
+    #[test]
+    fn find_member_search_replays_the_reference_captures() {
+        let zones = vec![167, 190, 142, 141, 140, 101, 100];
+        let request = PlayerSearchRequest::Seekers(zones);
+        assert!(request.fits_frame());
+        let (_, _, page) = replay_player_search(FIND_MEMBER_CAPTURE, request.clone());
+        assert_eq!(page.total, 2);
+        let names: Vec<_> = page.players.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names, ["Surveynat", "Surveyref"]);
+        let (_, _, page) = replay_player_search(FIND_MEMBER_NONE_CAPTURE, request);
+        assert_eq!(page.total, 0);
+        assert!(page.players.is_empty());
+    }
+
     const REGION_CAPTURE: &str = include_str!("../testdata/search/player_search_region.hex");
     const REGION_FAUREGANDI_CAPTURE: &str =
         include_str!("../testdata/search/player_search_region_fauregandi.hex");

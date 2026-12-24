@@ -1075,6 +1075,10 @@ pub struct SessionState {
     #[serde(default)]
     pub config_word: Option<u32>,
 
+    /// The party search language mask from the last s2c 0x0B4.
+    #[serde(default)]
+    pub party_languages: Option<u8>,
+
     /// s2c 0x0CA answer to the same /check: the target's bazaar message. The
     /// packet carries no target id, only `sName`, so it is kept beside
     /// `check_result` rather than merged into it.
@@ -2909,6 +2913,7 @@ impl SessionState {
             | AgentEvent::ObjectiveUtilityReceived { .. }
             | AgentEvent::ChatFilterWordsReceived { .. }
             | AgentEvent::ConfigWordReceived { .. }
+            | AgentEvent::PartyLanguagesReceived { .. }
             | AgentEvent::SearchCommentUpdated { .. } => self.apply_client_event(event),
             AgentEvent::EntityUpserted { .. }
             | AgentEvent::EntityRemoved { .. }
@@ -4197,6 +4202,11 @@ pub enum AgentEvent {
         word: u32,
     },
 
+    /// The party search language mask from s2c 0x0B4.
+    PartyLanguagesReceived {
+        mask: u8,
+    },
+
     /// s2c 0x0C9 EQUIP_INSPECT GENERAL (OptionFlag 0x01): the checked PC's jobs
     /// and levels (zeroed while the target is /anon) plus their linkshell.
     CheckGeneralReceived {
@@ -5450,6 +5460,20 @@ pub enum AgentCommand {
 
     /// A player search for the characters whose requests to join are held:
     /// the View Request list. No names is a query too, with an empty answer.
+    /// The Party > Find Member search: the players of `zones` who are seeking
+    /// a party. The answer lands in the player search rows as Current Region.
+    PartySeekerSearch {
+        revision: u64,
+        zones: Vec<u16>,
+    },
+
+    /// Party > Languages on leaving the list with a changed mask (c2s 0x0DB,
+    /// kind 1). `words` are the chat filter words of the last s2c 0x0B4.
+    SetPartyLanguages {
+        mask: u8,
+        words: [u32; 2],
+    },
+
     PartyRequestSearch {
         revision: u64,
         names: Vec<String>,
