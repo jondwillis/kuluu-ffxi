@@ -347,6 +347,24 @@ pub fn standard_init_model(
 #[derive(Component, Debug, Clone, Copy)]
 pub struct RedirectedModel;
 
+/// Whether two looks build the same chocobo. Its model reads the race and the head to feet words
+/// alone, so an event look that differs only in the face or weapon words keeps the built actor.
+fn draws_same_chocobo(before: EntityLook, after: EntityLook) -> bool {
+    let body = |look| match look {
+        EntityLook::Equipped {
+            race,
+            head,
+            body,
+            hands,
+            legs,
+            feet,
+            ..
+        } if is_chocobo_race_look(race) => Some((race, [head, body, hands, legs, feet])),
+        _ => None,
+    };
+    body(before).is_some_and(|drawn| Some(drawn) == body(after))
+}
+
 /// The model a standard look finally draws after its model's `init` or `spop` routine sets the model id.
 ///
 /// The reference rebuilds the actor as the target model and runs that model's own `init` again, so a chain of
@@ -562,6 +580,12 @@ pub fn dispatch_look_driven_models(
         if current_model == Some(&signature) {
             continue;
         }
+        if current_model.is_some_and(|before| draws_same_chocobo(before.look, signature.look)) {
+            if let Some(&bevy_e) = tracked.by_id.get(&we.id) {
+                commands.entity(bevy_e).try_insert(signature);
+            }
+            continue;
+        }
         if let Some(in_flight) = in_flight.as_mut() {
             in_flight.cancel(we.id);
         }
@@ -704,6 +728,26 @@ pub fn dispatch_look_driven_models(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_chocobo_look_that_differs_only_in_unread_words_draws_the_same_model() {
+        let look = |race: u8, face: u8, body: u16| EntityLook::Equipped {
+            face,
+            race,
+            head: 0,
+            body,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        };
+        assert!(draws_same_chocobo(look(32, 32, 1), look(32, 0, 1)));
+        assert!(!draws_same_chocobo(look(32, 0, 0), look(32, 0, 1)));
+        assert!(!draws_same_chocobo(look(32, 0, 1), look(33, 0, 1)));
+        assert!(!draws_same_chocobo(look(1, 1, 1), look(1, 0, 1)));
+    }
 
     #[test]
     fn a_bare_look_with_a_non_person_race_names_a_monster_model() {
