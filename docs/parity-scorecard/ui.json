@@ -320,6 +320,15 @@
    "bead": "kuluu-next-zqlo.31.25",
    "evidence": "artifacts/implement-084c-w157/fontcolors_editor_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/fontcolors_editor_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Trade, Synthesis and Check grids: one bevelled slot cell (empty, filled, focused)",
+   "status": "matched",
+   "reason": "Cell art, pitch, filled item, orange focus, Cancel focus and framed pointer agree with the reference frames. Delivery Box and a focused View Wares were not reached.",
+   "bead": "kuluu-next-zqlo.31.8",
+   "evidence": "docs/ui-check-round2-bef-implement-084c-w154-20261224.json; Kuluu 68e021d6d; artifacts/implement-084c-w154/pair_syn.png, pair_trd.png, pair_chk.png",
+   "identity": "november"
   }
  ]
 }
