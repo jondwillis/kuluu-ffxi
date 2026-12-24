@@ -2387,6 +2387,8 @@ pub struct FfxiRenderActor {
     dead_motion_by_mode: [Option<bool>; 4],
 
     engage: EngageMachine,
+    /// Whether a snapshot's engage state has reached this actor ([`settle_first_engage`]).
+    engage_observed: bool,
 
     /// The applied engaged status of an observed player
     /// ([`crate::self_battle_status::BattleStatusGate`]).
@@ -2697,6 +2699,7 @@ impl FfxiRenderActor {
         self.deferred_action_slot = None;
         self.death_holds_action = false;
         self.engage = EngageMachine::NotEngaged;
+        self.engage_observed = false;
         self.weapon_holds = WeaponHolds::default();
         self.head_look = HeadLook::default();
         self.event_head_look.reset();
@@ -3729,6 +3732,19 @@ pub struct WeaponHolds {
 }
 
 impl WeaponHolds {
+    /// The state a draw with this timeline ends in, with none of its stages left to run.
+    fn drawn(timeline: EngageTimeline) -> Self {
+        let mut out = Self {
+            drawn: true,
+            engaged: true,
+            ..Self::default()
+        };
+        for (_, hand, held) in timeline.holds {
+            out.overrides[hand.index()] = held;
+        }
+        out
+    }
+
     /// A draw (`drawn`) or a sheathe has started with this routine's timeline: whatever the routine before it still
     /// owed lands at once, the engaged flag drops, and the new routine's hold changes and, for a draw, the flag's rise
     /// run on its own clock from its first frame. Sounds the replaced routine had not reached do not play: the
@@ -4449,6 +4465,7 @@ pub fn make_render_actor(
         dead_motion_by_mode: [None; 4],
         dead_effect_by_mode: [None; 4],
         engage: EngageMachine::NotEngaged,
+        engage_observed: false,
         observed_battle: Default::default(),
         knockback: None,
         shove: None,
@@ -5367,6 +5384,24 @@ fn advance_engage(
     }
 }
 
+/// Applies the first engage state a non-player actor is seen with at once: one first displayed already engaged holds
+/// its weapons out and plays no draw clip and no draw sound, also after it returns to view range or the zone changes.
+/// Later changes draw and sheathe. Player characters are not observed
+/// (docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json).
+fn settle_first_engage(actor: &mut FfxiRenderActor, engaged: bool) {
+    if std::mem::replace(&mut actor.engage_observed, true) {
+        return;
+    }
+    if engaged && actor.engage == EngageMachine::NotEngaged {
+        actor.engage = EngageMachine::Engaged;
+        actor.weapon_holds = WeaponHolds::drawn(engage_timeline(
+            actor.engage_routines.draw,
+            &actor.routines,
+            actor.engage_routines,
+        ));
+    }
+}
+
 /// Steps the actor's engage machine, which a K.O. stops. A player that falls with its weapons
 /// drawn keeps them in hand on the ground and plays no sheathe; a revive puts them back without
 /// one (reference, sword in hand: kuluu-next-txo02). An unarmed one plays no sheathe either.
@@ -5434,6 +5469,7 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.action = None;
     actor.base_pick = None;
     actor.engage = EngageMachine::NotEngaged;
+    actor.engage_observed = false;
     actor.observed_battle = Default::default();
     actor.weapon_holds = WeaponHolds::default();
     actor.knockback = None;
@@ -9085,6 +9121,9 @@ pub fn tick_live_ffxi_actors(
                 let was_sheathing = matches!(actor.engage, EngageMachine::Sheathing { .. });
                 // `dead` waits for the fall to start; the K.O. stops the machine before that.
                 let knocked_out = dead || wire_dead || (is_self && self_dead);
+                if !is_self && snap.is_some_and(|s| s.pc_speed_base.is_none()) {
+                    settle_first_engage(actor, engaged && !knocked_out);
+                }
                 let state = step_engage(actor, engaged, knocked_out, elapsed_frames);
                 // Timing evidence: the sheathe starts on the frame the applied battle status falls.
                 if is_self
@@ -17943,6 +17982,44 @@ mod pose_resolution_tests {
             assert!(neither_held(&actor), "{:?} held a weapon", actor.engage);
         }
         assert!(matches!(actor.engage, EngageMachine::NotEngaged));
+    }
+
+    #[test]
+    fn an_actor_first_seen_engaged_stands_drawn_without_a_draw() {
+        use actor_state::EngageAnimationState as S;
+        let routines = synth_routines(&[(b"in 0", b"ind?"), (b"out0", b"otd?")]);
+        let clips = vec![
+            keyed_test_anim(b"ind0", 1, 4),
+            keyed_test_anim(b"otd0", 1, 4),
+        ];
+        let mut actor = two_weapon_test_actor(routines, clips, EngageRoutines::default());
+
+        settle_first_engage(&mut actor, true);
+        drive_engage(&mut actor, true);
+        assert_eq!(actor.inputs.engage_state, S::Engaged);
+        assert!(weapon_on_hand(&actor, WeaponHand::Main));
+        assert!(weapon_on_hand(&actor, WeaponHand::Sub));
+        assert!(!actor.has_due_engage_sounds());
+
+        drive_engage(&mut actor, false);
+        assert_eq!(actor.inputs.engage_state, S::Disengaging);
+    }
+
+    #[test]
+    fn an_actor_first_seen_idle_draws_when_it_engages() {
+        use actor_state::EngageAnimationState as S;
+        let routines = synth_routines(&[(b"in 0", b"ind?"), (b"out0", b"otd?")]);
+        let clips = vec![
+            keyed_test_anim(b"ind0", 1, 4),
+            keyed_test_anim(b"otd0", 1, 4),
+        ];
+        let mut actor = two_weapon_test_actor(routines, clips, EngageRoutines::default());
+
+        settle_first_engage(&mut actor, false);
+        drive_engage(&mut actor, false);
+        settle_first_engage(&mut actor, true);
+        drive_engage(&mut actor, true);
+        assert_eq!(actor.inputs.engage_state, S::Engaging);
     }
 
     #[test]
