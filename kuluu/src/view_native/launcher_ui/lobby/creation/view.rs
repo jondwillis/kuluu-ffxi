@@ -1,5 +1,6 @@
 //! The creation screen: a stage's rows over the character preview, the stat
-//! block at the left, the race title at the top right and the help bar.
+//! block at the left, the race title at the top right and the help bar. The
+//! nation stage has its text in the middle and a crest at the top right.
 
 use bevy::feathers::theme::ThemedText;
 use bevy::picking::events::PointerClick;
@@ -10,9 +11,11 @@ use kuluu_render::hud::style::{space, theme};
 
 use super::super::help_bar;
 use super::super::text::{label, lobby_entry};
+use super::crest;
 use super::input::confirm;
 use super::model::{self, CreationStage};
 use super::requests::{CreationRefusal, CreationWorlds, LobbyRequest, PASS_DIGITS};
+use super::CreationFlow;
 use crate::view_native::launcher_ui::char_create::name_entry;
 use crate::view_native::launcher_ui::char_create_preview::PreviewStyle;
 use crate::view_native::launcher_ui::common::DefaultFocusTarget;
@@ -53,7 +56,11 @@ pub(super) struct PassHint;
 #[derive(Component)]
 pub(super) struct BoxRoot;
 
-/// The heading and history of the chosen nation.
+/// The heading of the chosen nation.
+#[derive(Component)]
+pub(super) struct NationHeading;
+
+/// The history of the chosen nation.
 #[derive(Component)]
 pub(super) struct NationText;
 
@@ -97,6 +104,50 @@ pub(super) fn spawn_root(mut commands: Commands) {
 }
 
 pub(super) fn despawn_root(mut commands: Commands, roots: Query<Entity, With<CreationRoot>>) {
+    for root in &roots {
+        commands.entity(root).despawn();
+    }
+}
+
+/// What the nation stage leaves up under the register confirm.
+#[derive(Component)]
+pub(super) struct ConfirmRoot;
+
+/// The crest and help bar under the confirm's dialog, which takes the rows and
+/// text away.
+pub(super) fn spawn_confirm_chrome(
+    mut commands: Commands,
+    flow: Res<CreationFlow>,
+    form: Option<Res<CharCreateForm>>,
+    dat: Option<Res<DatRootRes>>,
+) {
+    let Some(form) = form.filter(|_| flow.active) else {
+        return;
+    };
+    let line = help_line(CreationStage::Nation, dat.as_deref());
+    commands
+        .spawn((ConfirmRoot, super::super::screen_root(), Pickable::IGNORE))
+        .with_children(|root| {
+            root.spawn((
+                Node {
+                    width: Val::Percent(100.0),
+                    flex_grow: 1.0,
+                    flex_direction: FlexDirection::Column,
+                    align_items: AlignItems::FlexEnd,
+                    padding: UiRect::all(space::MARGIN.val()),
+                    ..default()
+                },
+                Pickable::IGNORE,
+            ))
+            .with_children(|corner| crest::spawn(corner, form.nation));
+            help_bar::spawn(root, &line);
+        });
+}
+
+pub(super) fn despawn_confirm_chrome(
+    mut commands: Commands,
+    roots: Query<Entity, With<ConfirmRoot>>,
+) {
     for root in &roots {
         commands.entity(root).despawn();
     }
@@ -150,12 +201,16 @@ pub(super) fn rebuild_stage(
                         left.spawn((SummaryText, label(model::summary(&form))));
                     }
                 });
-            body.spawn(column(AlignItems::Center))
-                .with_children(|middle| {
-                    if stage == CreationStage::Nation {
-                        middle.spawn((NationText, label("")));
-                    }
-                });
+            body.spawn(Node {
+                justify_content: JustifyContent::Center,
+                ..column(AlignItems::Center)
+            })
+            .with_children(|middle| {
+                if stage == CreationStage::Nation {
+                    middle.spawn((NationHeading, label("")));
+                    middle.spawn((NationText, label("")));
+                }
+            });
             body.spawn(column(AlignItems::FlexEnd))
                 .with_children(|right| {
                     if character {
@@ -171,6 +226,8 @@ pub(super) fn rebuild_stage(
                             TextColor(Color::WHITE),
                             TextShadow::default(),
                         ));
+                    } else {
+                        crest::spawn(right, form.nation);
                     }
                 });
         });
@@ -448,6 +505,7 @@ pub(super) fn redraw(
         Query<&mut Text, With<RaceTitle>>,
         Query<&mut Text, With<NationText>>,
         Query<&mut Text, With<WorldHeader>>,
+        Query<&mut Text, With<NationHeading>>,
     )>,
     mut hints: Query<&mut Visibility, With<PassHint>>,
     preview: Option<ResMut<PreviewStyle>>,
@@ -493,7 +551,8 @@ pub(super) fn redraw(
     if *stage == CreationStage::Nation {
         let [heading, history] =
             nation_entries(form.nation).map(|entry| lobby_entry(dat.as_deref(), entry));
-        set(&mut texts.p3(), format!("{heading}\n\n{history}"));
+        set(&mut texts.p5(), heading);
+        set(&mut texts.p3(), history);
     }
 }
 
