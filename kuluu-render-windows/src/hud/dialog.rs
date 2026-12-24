@@ -840,7 +840,6 @@ mod tests {
     // ROM/25/39.DAT entries 7668+, recorded against local LSB.
     mod event503_draw {
         use super::*;
-        use crate::hud::menu_cell_art::FOCUS_TINT;
         use crate::hud::menu_list::{probe, MenuListSlot};
         use bevy::ecs::system::RunSystemOnce;
         use kuluu_render_ui::input_mode::{DialogCursor, InputMode};
@@ -1048,8 +1047,9 @@ mod tests {
             );
             let rows = shown_rows(app.world_mut());
             assert_eq!(
-                rows[0].color, FOCUS_TINT,
-                "cursor row gets the focus colour"
+                rows[0].color,
+                theme::TEXT,
+                "the choice menu keeps the cursor row's label colour"
             );
             assert!(
                 rows[0].pointer,
