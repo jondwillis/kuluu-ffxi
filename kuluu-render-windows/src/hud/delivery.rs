@@ -693,7 +693,7 @@ pub fn first_free_slot(d: &DeliveryBoxState) -> Option<usize> {
 // ---------------------------------------------------------------------------
 
 use crate::hud::chrome::menu_frame;
-use crate::hud::exchange_panes::{self, CELL_PX, GIL_FIELD_BG};
+use crate::hud::exchange_panes::{self, CELL_PX};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, transparent_placeholder};
 use crate::hud::menu_cell_art::{
@@ -849,21 +849,15 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                                 grid,
                                 |_| {},
                                 |gil| {
-                                    gil.spawn((
+                                    menu_cell_art::spawn_menu_cell(
+                                        gil,
                                         DeliveryFrame(FrameId::GilField),
-                                        MenuCellFocus(false),
-                                        MenuCellCursor::Hidden,
+                                        MenuCellArt::GilField,
                                         exchange_panes::gil_amount_node(),
-                                        BorderColor::all(theme::CELL_EDGE),
-                                        BackgroundColor(GIL_FIELD_BG),
-                                    ))
-                                    .with_children(|field| {
-                                        menu_cell_art::spawn_art_layer(
-                                            field,
-                                            MenuCellArt::GilField,
-                                        );
-                                        spawn_text(field, Role::StagedGil, 12.0, theme::TEXT);
-                                    });
+                                        |field| {
+                                            spawn_text(field, Role::StagedGil, 12.0, theme::TEXT);
+                                        },
+                                    );
                                 },
                             );
                             exchange_panes::spawn_grid(
@@ -887,17 +881,18 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                                 .spawn((
                                     DeliveryFrame(FrameId::RecipientField),
                                     MenuCellCursor::Hidden,
-                                    Node {
-                                        height: pt(RECIPIENT_FIELD_HEIGHT_PX),
-                                        border: UiRect::all(pt(1.0)),
-                                        align_items: AlignItems::Center,
-                                        padding: UiRect::left(pt(4.0)),
-                                        // Room at the left for the pointer.
-                                        margin: UiRect::horizontal(pt(12.0)),
-                                        ..default()
-                                    },
-                                    BorderColor::all(theme::CELL_EDGE),
-                                    BackgroundColor(RECIPIENT_FIELD_BG),
+                                    menu_cell_art::bare_cell(
+                                        Node {
+                                            height: pt(RECIPIENT_FIELD_HEIGHT_PX),
+                                            border: UiRect::all(pt(1.0)),
+                                            align_items: AlignItems::Center,
+                                            padding: UiRect::left(pt(4.0)),
+                                            // Room at the left for the pointer.
+                                            margin: UiRect::horizontal(pt(12.0)),
+                                            ..default()
+                                        },
+                                        menu_cell_art::BareCell::filled(RECIPIENT_FIELD_BG),
+                                    ),
                                 ))
                                 .with_children(|field| {
                                     menu_cell_art::spawn_pointer_anchor(field);
@@ -1023,12 +1018,23 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
             // follows the panes.
             let (mut n, bg, bd) = menu_frame();
             n.display = Display::None;
-            root.spawn((DeliveryFrame(FrameId::SpinnerBox), n, bg, bd))
-                .with_children(|p| {
-                    digit_spinner::spawn_row(p, digit_spinner::slots(), |s| {
-                        DeliveryText(Role::Spinner(s))
-                    });
+            let face = menu_cell_art::BareCell {
+                fill: None,
+                edge: crate::hud::chrome::PANEL_EDGE,
+            };
+            root.spawn((
+                DeliveryFrame(FrameId::SpinnerBox),
+                face,
+                MenuCellFocus(false),
+                n,
+                bg,
+                bd,
+            ))
+            .with_children(|p| {
+                digit_spinner::spawn_row(p, digit_spinner::slots(), |s| {
+                    DeliveryText(Role::Spinner(s))
                 });
+            });
         });
 }
 
@@ -1051,16 +1057,9 @@ fn spawn_row_hidden(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: 
 
 /// A grid slot: the cell art, then the item icon and its stack count over it.
 fn spawn_slot_cell(p: &mut ChildSpawnerCommands, slot: usize, placeholder: Handle<Image>) {
-    p.spawn((
-        DeliveryFrame(FrameId::Cell(slot)),
-        MenuCellFocus(false),
-        MenuCellCursor::Hidden,
-        exchange_panes::cell_node(),
-        BorderColor::all(theme::CELL_EDGE),
-        BackgroundColor(theme::CELL_BG),
-    ))
-    .with_children(|cell| {
-        menu_cell_art::spawn_art_layer(cell, MenuCellArt::Slot);
+    let marker = DeliveryFrame(FrameId::Cell(slot));
+    let node = exchange_panes::cell_node();
+    menu_cell_art::spawn_menu_cell(p, marker, MenuCellArt::Slot, node, |cell| {
         cell.spawn((
             DeliveryIcon(IconId::Cell(slot)),
             Node {
@@ -1086,19 +1085,12 @@ fn spawn_slot_cell(p: &mut ChildSpawnerCommands, slot: usize, placeholder: Handl
 }
 
 fn spawn_button(p: &mut ChildSpawnerCommands, id: BtnId) {
-    p.spawn((
-        DeliveryFrame(FrameId::Button(id)),
-        MenuCellFocus(false),
-        MenuCellCursor::Hidden,
-        Node {
-            display: Display::None,
-            ..exchange_panes::button_node()
-        },
-        BackgroundColor(theme::CELL_BG),
-        BorderColor::all(theme::CELL_EDGE),
-    ))
-    .with_children(|b| {
-        menu_cell_art::spawn_art_layer(b, id.art());
+    let marker = DeliveryFrame(FrameId::Button(id));
+    let node = Node {
+        display: Display::None,
+        ..exchange_panes::button_node()
+    };
+    menu_cell_art::spawn_menu_cell(p, marker, id.art(), node, |b| {
         b.spawn((
             DeliveryText(Role::Button(id)),
             Text::new(id.caption()),
@@ -1118,7 +1110,7 @@ fn spawn_button(p: &mut ChildSpawnerCommands, id: BtnId) {
                     display: Display::None,
                     ..default()
                 },
-                BackgroundColor(theme::FRAME_BG),
+                BackgroundColor(menu_cell_art::DIM_FILL),
             ));
         }
     });
@@ -1387,8 +1379,6 @@ pub(crate) fn update_delivery_screen(
         (
             &DeliveryFrame,
             &mut Node,
-            &mut BorderColor,
-            &mut BackgroundColor,
             Option<&mut MenuCellFocus>,
             Option<&mut MenuCellCursor>,
             Has<MenuCellArtLoaded>,
@@ -1554,7 +1544,7 @@ pub(crate) fn update_delivery_screen(
 
     // Frames: visibility + focus highlight.
     let pointer_ready = pointer_ready.is_some_and(|ready| ready.0);
-    for (tag, mut node, mut border, mut bg, cell_focus, cursor, art_loaded) in frame_q.iter_mut() {
+    for (tag, mut node, cell_focus, cursor, _) in frame_q.iter_mut() {
         let (visible, mut focused) = frame_state(
             tag.0,
             outgoing,
@@ -1574,43 +1564,17 @@ pub(crate) fn update_delivery_screen(
         if node.display != want {
             node.display = want;
         }
+        // The pointer marks the recipient field once its sprites exist.
+        let marked = focused && !(tag.0 == FrameId::RecipientField && pointer_ready);
         if let Some(mut cell_focus) = cell_focus {
-            if cell_focus.0 != focused {
-                cell_focus.0 = focused;
+            if cell_focus.0 != marked {
+                cell_focus.0 = marked;
             }
         }
         let want_cursor = cursor_for(tag.0, focus, screen.selector.is_some());
         if let Some(mut cursor) = cursor {
             if *cursor != want_cursor {
                 *cursor = want_cursor;
-            }
-        }
-        // Loaded art replaces a cell's flat fill and edge. The counter box
-        // rests on the panel chrome's edge.
-        let flat_edge = match (focused, tag.0) {
-            (true, _) => theme::CURSOR,
-            (false, FrameId::SpinnerBox) => crate::hud::chrome::PANEL_EDGE,
-            (false, _) => theme::CELL_EDGE,
-        };
-        let (edge, fill) = match tag.0 {
-            _ if art_loaded => (Color::NONE, Some(Color::NONE)),
-            FrameId::SpinnerBox => (flat_edge, None),
-            // The pointer marks the field once its sprites exist.
-            FrameId::RecipientField if pointer_ready => {
-                (theme::CELL_EDGE, Some(RECIPIENT_FIELD_BG))
-            }
-            FrameId::RecipientField => (flat_edge, Some(RECIPIENT_FIELD_BG)),
-            FrameId::GilField => (flat_edge, Some(GIL_FIELD_BG)),
-            FrameId::Button(_) if focused => (flat_edge, Some(theme::CURSOR_BG)),
-            FrameId::Button(_) | FrameId::Cell(_) => (flat_edge, Some(theme::CELL_BG)),
-        };
-        let want_border = BorderColor::all(edge);
-        if *border != want_border {
-            *border = want_border;
-        }
-        if let Some(fill) = fill {
-            if bg.0 != fill {
-                bg.0 = fill;
             }
         }
     }

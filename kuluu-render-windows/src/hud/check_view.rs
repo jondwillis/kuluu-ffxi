@@ -16,10 +16,11 @@ use bevy::prelude::*;
 use crate::hud::chrome::menu_frame;
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::equipment_screen::EQUIP_GRID;
+use crate::hud::exchange_panes::{self, CELL_PX, GAP_PX};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
-use crate::hud::item_grid::{spawn_item_cell, CellOverlay};
 use crate::hud::item_ui::{self, text_font, theme, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::menu_cell_art::{self, BareCell, MenuCellArt, MenuCellCursor, MenuCellFocus};
 use kuluu_render_core::equip_slot::EquipmentIndex;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::InputMode;
@@ -256,6 +257,9 @@ impl CheckViewPresentationPlugin {
 impl Plugin for CheckViewPresentationPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
+        if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
+            app.add_plugins(menu_cell_art::MenuCellArtPlugin);
+        }
         app.add_systems(self.spawn_schedule, spawn_check_view)
             .add_systems(Update, update_check_view);
     }
@@ -285,41 +289,35 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
             root.spawn((n, bg, bd)).with_children(|p| {
                 p.spawn(Node {
                     flex_direction: FlexDirection::Column,
-                    row_gap: pt(4.0),
+                    row_gap: pt(GAP_PX),
                     ..default()
                 })
                 .with_children(|grid| {
                     for row in EQUIP_GRID.iter() {
                         grid.spawn(Node {
                             flex_direction: FlexDirection::Row,
-                            column_gap: pt(4.0),
+                            column_gap: pt(GAP_PX),
                             ..default()
                         })
                         .with_children(|line| {
                             for &slot in row.iter() {
-                                spawn_item_cell(
-                                    line,
-                                    CheckCellFrame(slot),
-                                    CheckIcon(IconSlot::Cell(slot)),
-                                    CheckText(CheckRole::CellLabel(slot)),
-                                    CellOverlay::Name(slot.abbr()),
-                                    placeholder.clone(),
-                                );
+                                spawn_check_cell(line, slot, placeholder.clone());
                             }
                         });
                     }
                 });
                 p.spawn((
                     CheckWaresButton,
-                    Node {
-                        justify_content: JustifyContent::Center,
-                        margin: UiRect::top(pt(4.0)),
-                        padding: UiRect::axes(pt(6.0), pt(2.0)),
-                        border: UiRect::all(pt(1.0)),
-                        ..default()
-                    },
-                    BackgroundColor(theme::CELL_BG),
-                    BorderColor::all(theme::CELL_EDGE),
+                    menu_cell_art::bare_cell(
+                        Node {
+                            justify_content: JustifyContent::Center,
+                            margin: UiRect::top(pt(4.0)),
+                            padding: UiRect::axes(pt(6.0), pt(2.0)),
+                            border: UiRect::all(pt(1.0)),
+                            ..default()
+                        },
+                        BareCell::default(),
+                    ),
                 ))
                 .with_children(|b| {
                     b.spawn((
@@ -375,7 +373,6 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
                             ..default()
                         },
                         ImageNode::new(placeholder.clone()),
-                        BackgroundColor(theme::CELL_BG),
                     ));
                     h.spawn(Node {
                         flex_direction: FlexDirection::Column,
@@ -413,6 +410,40 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
         .with_children(|p| {
             spawn_text(p, CheckRole::Message, 13.0, theme::TEXT);
         });
+}
+
+/// One equipment slot: the slot's name under its item's icon.
+fn spawn_check_cell(line: &mut ChildSpawnerCommands, slot: EquipmentIndex, icon: Handle<Image>) {
+    let node = exchange_panes::cell_node();
+    menu_cell_art::spawn_menu_cell(
+        line,
+        CheckCellFrame(slot),
+        MenuCellArt::Slot,
+        node,
+        |cell| {
+            cell.spawn((
+                CheckText(CheckRole::CellLabel(slot)),
+                Text::new(slot.abbr()),
+                text_font(10.0),
+                TextColor(theme::MUTED),
+                Node {
+                    position_type: PositionType::Absolute,
+                    ..default()
+                },
+            ));
+            cell.spawn((
+                CheckIcon(IconSlot::Cell(slot)),
+                Node {
+                    width: pt(CELL_PX - 2.0),
+                    height: pt(CELL_PX - 2.0),
+                    flex_shrink: 0.0,
+                    display: Display::None,
+                    ..default()
+                },
+                ImageNode::new(icon),
+            ));
+        },
+    );
 }
 
 fn spawn_mark(p: &mut ChildSpawnerCommands, slot: IconSlot, image: Handle<Image>) {
@@ -536,9 +567,9 @@ pub(crate) fn update_check_view(
         (Without<CheckView>, Without<CheckIcon>),
     >,
     mut icon_q: Query<(&CheckIcon, &mut Node, &mut ImageNode), Without<CheckView>>,
-    mut cell_q: Query<(&CheckCellFrame, &mut BorderColor, &mut BackgroundColor)>,
+    mut cell_q: Query<(&CheckCellFrame, &mut MenuCellFocus, &mut MenuCellCursor)>,
     mut wares_q: Query<
-        (&mut BorderColor, &mut BackgroundColor),
+        (&mut MenuCellFocus, &mut BareCell),
         (With<CheckWaresButton>, Without<CheckCellFrame>),
     >,
 ) {
@@ -561,6 +592,12 @@ pub(crate) fn update_check_view(
         }
         if bar_node.display != Display::None {
             bar_node.display = Display::None;
+        }
+        // The shared pointer follows any cell that still asks for it.
+        for (.., mut cursor) in cell_q.iter_mut() {
+            if *cursor != MenuCellCursor::Hidden {
+                *cursor = MenuCellCursor::Hidden;
+            }
         }
         return;
     };
@@ -697,37 +734,33 @@ pub(crate) fn update_check_view(
         }
     }
 
-    for (cell, mut border, mut bg) in cell_q.iter_mut() {
+    for (cell, mut focus, mut cursor) in cell_q.iter_mut() {
         let focused = cell.0 == focused_slot && !target.on_wares;
-        set_frame(&mut border, &mut bg, focused, true);
+        if focus.0 != focused {
+            focus.0 = focused;
+        }
+        let want = if focused {
+            MenuCellCursor::Framed
+        } else {
+            MenuCellCursor::Hidden
+        };
+        if *cursor != want {
+            *cursor = want;
+        }
     }
 
-    if let Ok((mut border, mut bg)) = wares_q.single_mut() {
-        set_frame(&mut border, &mut bg, target.on_wares, m.wares_enabled);
-    }
-}
-
-fn set_frame(
-    border: &mut Mut<BorderColor>,
-    bg: &mut Mut<BackgroundColor>,
-    focused: bool,
-    enabled: bool,
-) {
-    let want_border = match (focused, enabled) {
-        (true, _) => theme::CURSOR,
-        (false, true) => theme::CELL_EDGE,
-        (false, false) => theme::FAINT,
-    };
-    if border.left != want_border {
-        **border = BorderColor::all(want_border);
-    }
-    let want_bg = if focused {
-        theme::CURSOR_BG
-    } else {
-        theme::CELL_BG
-    };
-    if bg.0 != want_bg {
-        bg.0 = want_bg;
+    if let Ok((mut focus, mut face)) = wares_q.single_mut() {
+        if focus.0 != target.on_wares {
+            focus.0 = target.on_wares;
+        }
+        let edge = if m.wares_enabled {
+            BareCell::default().edge
+        } else {
+            theme::FAINT
+        };
+        if face.edge != edge {
+            face.edge = edge;
+        }
     }
 }
 
@@ -824,6 +857,17 @@ mod tests {
         let mut t = CheckTarget::default();
         t.open(1, false);
         t
+    }
+
+    #[test]
+    fn every_grid_cell_is_the_shared_cell() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_check_view);
+        app.update();
+        let world = app.world_mut();
+        let mut shared = world.query_filtered::<&CheckCellFrame, With<BareCell>>();
+        assert_eq!(shared.iter(world).count(), 16);
     }
 
     #[test]
