@@ -1280,6 +1280,18 @@ mod tests {
         }
     }
 
+    /// The Hatchling Shield footer of result item5inf in
+    /// docs/static-alias-sample-survey-8d0c-w58-20261208.json.
+    #[test]
+    fn charge_line_of_a_ready_unequipped_day_recast_item() {
+        let mut detail = charged_detail(Some(1), Some(1), Some((0, 86_400)));
+        detail.equip_delay = Some((30, 30));
+        assert_eq!(
+            format_charge_line(&detail),
+            Some("<1/1 0:30/[24:00:00, 0:30]>".to_string())
+        );
+    }
+
     #[test]
     fn charge_line_shows_the_larger_of_recast_and_equip_delay() {
         let mut detail = charged_detail(Some(1), Some(1), Some((0, 3600)));
