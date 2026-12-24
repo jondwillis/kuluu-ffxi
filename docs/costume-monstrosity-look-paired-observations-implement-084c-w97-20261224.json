@@ -1,0 +1,29 @@
+{
+  "beads": ["kuluu-next-f6s0.35.2", "kuluu-next-fk50.4"],
+  "date": "2026-12-24",
+  "actor": "implement-084c-w97",
+  "identities": {
+    "reference": "4cb22de, build/reference-november, game 30261102_0, baseline, 1280x720, 15 FPS",
+    "kuluu": "commit 3bdcb4df7 (build/implement-084c-w88/bin/kuluu-3bdcb4df7), baseline menu, minimal-ui, game 30261102_0",
+    "server": "shared xi-trial",
+    "fixture": "Surveyfour (reference, char 15), Surveyfoun (Kuluu, char 16)"
+  },
+  "frames": "artifacts/implement-084c-w97/costume and artifacts/implement-084c-w97/mon",
+  "costume": {
+    "steps": "Southern San d'Oria !pos 26 2.1 -5.1 / -7.1, both SMN99. !exec ...addStatusEffect(xi.effect.COSTUME,{power=31,duration=25,origin=...}) on each.",
+    "reference": "costume/active_ref.png: both players drawn as mandragoras, nameplates lowered to the small model. costume/after_ref.png: the other player is human again.",
+    "kuluu": "costume/active_kuluu.png: both players keep the human model; Costume icon shown with 16 s left. First differing value: drawn model of both players.",
+    "cause": "The server's Costume effect calls setCostume, which sets m_Costume. m_Costume goes to CostumeId in 0x00D (body offset 0x2C, u16) and costume_id in 0x037 (body offset 0x40, u16). The look block does not change. Kuluu decodes neither field. The 0xFFFF look sentinel serves m_Costume2 and Monstrosity only. Offsets are read from the LSB packet structs, not from a capture.",
+    "open": "The model that each client loads for CostumeId 31 is inferred to be NPC model 31; confirm by loading it in Kuluu. The reference entities query reports look [0] under the effect, so it is no golden."
+  },
+  "monstrosity": {
+    "steps": "Reference: !gotoid 17744183, passage menu 'Take me now!'. Kuluu: !monstrosity at Port Bastok, then !pos -358 -3.4 -442 285.",
+    "matched": "Rabbit model 268 on both clients for the own and the other character (entities query and mon/feretory2_*.png). Kuluu shows the Monstrosity icon on the other player. After leaving MON, Kuluu draws the human gear look again.",
+    "different": [
+      "Nameplate text: reference 'Rabbit'; Kuluu 'Surveyfoun' and 'Surveyfour'.",
+      "Own nameplate icon: reference Monstrosity icon; Kuluu red '?'.",
+      "Party box: reference 'A.M. Ra...'; Kuluu 'Surveyf...'.",
+      "Own rabbit screen height at matched focal 350: reference about 253 px, Kuluu about 189 px at 1280x720 (mon/feretory2_*.png). Camera distance or pivot for the small model is not yet read on the reference."
+    ]
+  }
+}

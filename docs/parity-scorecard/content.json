@@ -158,9 +158,9 @@
    "scenario": "Monstrosity: monster form, nameplate and party name in the Feretory",
    "status": "different",
    "bead": "kuluu-next-fk50.4",
-   "evidence": "docs/trial-instance-content-paired-observations-20261201.json; pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; artifacts/survey-c8a2/xd/ref/m1.png t3.png, artifacts/survey-c8a2/xd/kuluu/m1.png t5.png",
+   "evidence": "docs/costume-monstrosity-look-paired-observations-implement-084c-w97-20261224.json (monstrosity); Kuluu 3bdcb4df7 vs ref 4cb22de, xi-trial, 2026-12-24; artifacts/implement-084c-w97/mon/feretory2_ref.png feretory2_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "Reached by GM !pos into Feretory 285. Reference: Rabbit model, nameplate 'Rabbit' with the Monstrosity icon, party box 'A.M. Ra...'. Kuluu keeps the human model, the character name and the party name. Replaces the earlier status missing with a current paired observation.",
+   "reason": "Re-trial 2026-12-24 on Kuluu 3bdcb4df7: the Rabbit model now matches for own and other players. Kuluu still shows character names on nameplate and party box, no own Monstrosity icon, and a smaller own rabbit on screen.",
    "identity": "november"
   },
   {
