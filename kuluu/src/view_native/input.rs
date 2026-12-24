@@ -2225,9 +2225,9 @@ pub fn dispatch_movement_system(
         forward = 0;
         strafe = 0;
     }
-    // A knockback (research/xim EffectRoutineInterpolatedEffects.kt
-    // KnockBackInstance: lockMovement for the whole run) beats the keys and
-    // the draw hold alike. Its shove is added to the walker step below, under
+    // A knockback's lock holds while its shove moves
+    // (docs/knockback-event-door-trigger-map-static-research-20261202.md, dwfc.7.7)
+    // and beats the keys and the draw hold alike. Its shove is added to the walker step below, under
     // collision, whatever the keys say; the server forced move (the reactor
     // override) still outranks both, it returns before this system moves.
     let knockback = *env.self_knockback;
@@ -2485,7 +2485,15 @@ pub fn dispatch_movement_system(
             None
         };
 
-    if forward == 0 && strafe == 0 && player_rotate_u8 == 0 && !steer_in_chase && !shoved {
+    // A knockback's facing is taken once, so it must reach the branch that applies
+    // it even on a frame whose shove has no whole tick yet.
+    if forward == 0
+        && strafe == 0
+        && player_rotate_u8 == 0
+        && !steer_in_chase
+        && !shoved
+        && knockback.face_toward.is_none()
+    {
         // Standing Q/E turns the body in place and the camera owes the same
         // turn, so it follows round from wherever it sits instead of resetting
         // behind the body.

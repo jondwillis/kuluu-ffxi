@@ -273,3 +273,17 @@ fn the_cast_files_read_no_condition_field() {
         }
     }
 }
+
+#[test]
+fn a_despawned_victim_releases_the_knockback_lock() {
+    let mut app = App::new();
+    app.init_resource::<Time>()
+        .init_resource::<kuluu_render_core::snapshot::SceneState>()
+        .insert_resource(SelfKnockback {
+            active: true,
+            ..Default::default()
+        })
+        .add_systems(Update, tick_knockbacks);
+    app.update();
+    assert!(!app.world().resource::<SelfKnockback>().active);
+}

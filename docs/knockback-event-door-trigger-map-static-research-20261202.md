@@ -41,6 +41,12 @@ Survey worker: survey-485f-h84. Mode: static research only. No client was launch
   | 7 | 0.1667 | 0.05 | 45 | 10.61 y | 2.05 s |
 
 - Motion: velocity stays constant while the timer runs. After that, each tick multiplies it by (1 − damper) until |v| < 0.003. A step is skipped while the victim is within 0.9 yalm of the source. Direction is 3D, from the source to the victim. Distance and duration do not depend on the stage duration on the level path. Totals in the table are computed from this model.
+- Read again from the same generated C and unpacked image on 2026-12-24 (implement-084c-w50). These points refine the lines above.
+  - Payload: u16 +8 selects the path. A nonzero s16 +0xA negates the velocity on both paths. The authored path takes velocity = f32 +0xC times 1/60 (0x1032c160), damper = f32 +0x10 and timer = f32 +0x14 ticks (0x1005ab90..0x1005ac05). A timer of 0 becomes 1 (0x100aaa76).
+  - Order in one tick (0x100aab70): the timer drops by 1, the victim moves by the velocity, then the velocity decays if the timer is 0 or less. The shove ends when |v|^2 < 9e-6 (0x1032f83c). The level totals in the table follow from this order.
+  - The 0.9 y floor applies only when the signed velocity is negative (0x100aabed, 0x100aac80). The step is skipped when the position after the step is within 0.9 y of the source position at shove start. A push away is never skipped.
+  - Kuluu still reads +0xC as the knock-down clip length, an unverified research/xim lead. The reference reads it as the authored velocity.
+  - A nonzero s16 +0xA also swaps the front clip `bf0?` and the rear clip `bb0?` (0x1005aba5..0x1005abe2).
 - Input lock: 0x100a4140 increments entity +0x11c when the shove starts. 0x100a4160 decrements it when the shove ends. The knockback motion code calls both between 0x100a8f2c and 0x100a965f. A watchdog value 0x708 (1800 ticks, 30 s) is set at +0x11e.
 
 ### Kuluu handling
