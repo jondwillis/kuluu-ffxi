@@ -13,7 +13,7 @@ use kuluu_snapshot::{
     MANNEQUIN_UNEQUIP_ALL,
 };
 
-use super::chrome::{equip_plate_colors, menu_frame};
+use super::chrome::{equip_plate_colors, menu_frame, unusable_equip_plate_colors};
 use super::dialog::{mog_house_menu_frame, MogHouseMenuOwned};
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_screen::CoversCompassClock;
@@ -23,6 +23,7 @@ use super::list_view;
 use super::menu_list::{self, MenuList};
 use super::mog_layout_list::page_top;
 use super::style::{self, pt};
+use super::typography::CatalogueItalic;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::hud_hide::HudHidden;
 use kuluu_render_ui::input_mode::InputMode;
@@ -140,6 +141,15 @@ fn unequip_all_button(focused: bool) -> MenuList {
     menu_list::pill_button("Unequip All", focused)
 }
 
+/// The plate of a grid cell: dim on a slot the mannequin cannot use.
+fn cell_plate(cell: usize, here: bool) -> (BackgroundColor, BorderColor) {
+    if !here && MANNEQUIN_CELLS[cell].1.is_none() {
+        unusable_equip_plate_colors()
+    } else {
+        equip_plate_colors(here)
+    }
+}
+
 fn spawn_cell(line: &mut ChildSpawnerCommands, cell: usize, placeholder: Handle<Image>) {
     line.spawn((
         Cell(cell),
@@ -151,11 +161,13 @@ fn spawn_cell(line: &mut ChildSpawnerCommands, cell: usize, placeholder: Handle<
             justify_content: JustifyContent::Center,
             ..default()
         },
-        equip_plate_colors(false),
+        cell_plate(cell, false),
     ))
     .with_children(|plate| {
         plate.spawn((
             CellLabel(cell),
+            // The reference draws the slot names in italics.
+            CatalogueItalic,
             Text::new(MANNEQUIN_CELLS[cell].0),
             text_font(10.0),
             TextColor(theme::TEXT),
@@ -368,7 +380,7 @@ pub(super) fn update_mannequin_window(
     *top = page_top(*top, shown.row.unwrap_or(0), shown.rows.len());
     let listed = |slot: usize| shown.rows.get(*top + slot);
     for (Cell(cell), mut fill, mut border) in &mut nodes.p1() {
-        let (want_fill, want_border) = equip_plate_colors(shown.cell == Some(*cell));
+        let (want_fill, want_border) = cell_plate(*cell, shown.cell == Some(*cell));
         fill.set_if_neq(want_fill);
         border.set_if_neq(want_border);
     }
@@ -491,14 +503,24 @@ mod tests {
         app.update();
         let world = app.world_mut();
         let cells = world
-            .query_filtered::<(&BackgroundColor, &BorderColor), With<Cell>>()
+            .query::<(&Cell, &BackgroundColor, &BorderColor)>()
             .iter(world)
-            .map(|(fill, border)| (*fill, *border))
+            .map(|(Cell(cell), fill, border)| (*cell, *fill, *border))
             .collect::<Vec<_>>();
-        assert_eq!(
-            cells,
-            vec![equip_plate_colors(false); MANNEQUIN_CELLS.len()]
-        );
+        assert_eq!(cells.len(), MANNEQUIN_CELLS.len());
+        for (cell, fill, border) in cells {
+            let want = match MANNEQUIN_CELLS[cell].1 {
+                Some(_) => equip_plate_colors(false),
+                None => unusable_equip_plate_colors(),
+            };
+            assert_eq!((fill, border), want, "cell {cell}");
+        }
+        assert_ne!(equip_plate_colors(false), unusable_equip_plate_colors());
+        let italic = world
+            .query_filtered::<(), (With<CellLabel>, With<CatalogueItalic>)>()
+            .iter(world)
+            .count();
+        assert_eq!(italic, MANNEQUIN_CELLS.len());
         let button = world
             .query_filtered::<&MenuList, With<UnequipAll>>()
             .single(world)
