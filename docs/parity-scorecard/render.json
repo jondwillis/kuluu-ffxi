@@ -5,10 +5,10 @@
    "scenario": "Platea Triumphus Waypoint: ring, orb and ground glow",
    "status": "different",
    "bead": "kuluu-next-dwfc.19",
-   "evidence": "docs/zone-projected-footprint-observations-20261222.json; artifacts/implement-b978-w36/projected/waypoint_after.jpg",
+   "evidence": "artifacts/implement-c399-w69/adouli (night, a1, on2, high, off, hidden frame pairs), identity.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Paired re-trial 2026-12-22 on 7953cb993 plus the projected-footprint fix: at Vana 21:35 the blue floor band agrees (blue minus red peak 36 in the reference, 38 in Kuluu, base 17). Kuluu still draws a dark round spot on the floor at the glow centre; the reference has none."
+   "reason": "Paired 2026-12-24 on cb3b4f1fd, Vana 20:26: glow and floor agree (0.98-1.02), but Kuluu still draws the dark spot (spot box 812,362,822,370: R 0.74, G 0.90, B 0.89). The reference floor takes the player's silhouette there, so the ground mesh accepts shadows; the reference draws no ground shadow for the Waypoint actor, also with Shadows High."
   },
   {
    "family": "render",
