@@ -1,0 +1,135 @@
+{
+ "id": "event-movement-gate-static-trace-implement-0e8f-w16-20261224",
+ "beads": [
+  "kuluu-next-dwfc.7.8"
+ ],
+ "needs_fix": [
+  "kuluu-next-dwfc.7.11",
+  "kuluu-next-dwfc.7.12"
+ ],
+ "kind": "static research; no client was launched",
+ "question": "What stops movement keys and stick input from moving the player while an event or dialog runs, and what releases it?",
+ "identity": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "tree": "reference/xi-on-anything/generated/all",
+  "unpacked_dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "retail_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+ },
+ "predicate": {
+  "summary": "The local movement step runs each frame and first asks one can-move test. For events, the test fails while the event-running flag is set or while the control-lock byte is nonzero. On failure the step returns before it reads the move axes, so keys and stick are ignored alike. Both must be zero for input to move the player.",
+  "event_running": {
+   "set": [
+    "s2c 0x032, 0x033 or 0x034 accepted (no event already running, client in its normal world state)",
+    "a zone-in event"
+   ],
+   "clear": [
+    "the event-end cleanup in the client, in the frame that ends the event; it does not wait for a server reply",
+    "world state reset"
+   ],
+   "script_access": "No event opcode writes it."
+  },
+  "control_lock": {
+   "set": [
+    "a Talk action the client accepts and sends, before any server reply, unless the target has actor flag +0x128 bit 0x20",
+    "event opcode 0x20 with a nonzero operand",
+    "a zone-in event",
+    "other client actions outside this question (see evidence.lock_writers)"
+   ],
+   "clear": [
+    "event end, unless the event ran opcode 0x30",
+    "s2c 0x052 mode 0, unless a server event is running (its mode word carries 0x2000)",
+    "event opcode 0x20 with operand 0",
+    "the talk target is gone while a talk is pending, or two of its state bits are both set (+0x12c bit 30, +0x124 bit 12; meaning not traced)",
+    "s2c 0x05B or 0x065 for the player with mode 5",
+    "world state reset"
+   ]
+  },
+  "s2c_0x052_modes": {
+   "0": "clears the control lock as above",
+   "1": "clears another byte; neither gate input",
+   "2": "requests an end of the named event; the gate opens only at the event end",
+   "3": "clears the text-input wait; neither gate input",
+   "4": "clears the fishing lock, a separate input of the same test"
+  },
+  "resume": "The gate only skips the read. The move axes are read as current levels in the first frame the test passes, so an input that is still held moves the player without a new press.",
+  "other_inputs_of_the_same_test": "Fishing lock; KO, sleep, petrification, stun, terror, charm and effect 0x279; some player statuses; zone-in readiness; two window objects. They are not event or dialog state from this trace."
+ },
+ "evidence": {
+  "movement_step": "0x100a6240 (funcs_011.c): gate call at 0x100a65aa, early return 0x100a65b3-0x100a65c8, axis reads at 0x100a6603 and 0x100a6610 (after the gate). The gate is skipped only when byte +8 of the object at 0x10457aac is 0 (default 1, 0x100107a8) or the actor has no +0x70 link.",
+  "earlier_candidate": "0x10097a40, named in the Bead, only looks up a linked actor through word +0x2a2. It is not the event gate.",
+  "can_move_test": "0x100964f0 (funcs_010.c): control lock 0x104840c8 at 0x1009652e; fishing lock 0x10488ff9 at 0x1009653b; event-running flag 0x10488ff8 at 0x10096548. Its only caller is 0x100a65aa.",
+  "axis_getter": "0x10124e00 (funcs_020.c), entries 4 and 5 at 0x1036e110; reads the current axis value or key axis.",
+  "running_flag_writers": "set 0x100a0260 (s2c 0x032), 0x100a032a (0x034), 0x100a041c (0x033), 0x10095345 and 0x100967a1 (zone-in event); clear 0x100ae82b (event end 0x100ae3f0), 0x10093799 (world reset)",
+  "packet_registration": "0x10094460 (0x032), 0x1009446c (0x034), 0x10094478 (0x033), 0x1009451a (0x052 -> 0x100a2050), 0x1009453e (0x05B), 0x1009454d (0x065)",
+  "lock_writers": "set: 0x1007c17b (Talk; exception test at 0x1007c16d), 0x100b34d0 (opcode 0x20), 0x1009533e and 0x1009679a (zone-in event), 0x1008af02, 0x1008b15d, 0x101d6bc8, 0x101d6bf7, 0x101d75aa, 0x101d7c33 (other client actions, not identified). clear: 0x100ae858 (event end, tested against 0x104892b0), 0x100a207d (0x052 mode 0, 0x2000 test at 0x100a2078), 0x10096c27 (talk target lost), 0x1009f147 (0x05B/0x065 mode 5, table 0x1009f29c), 0x100937b1 (world reset), 0x101d6ab3, 0x101d6b1f",
+  "opcode_0x30": "0x100b5620 clears 0x104892b0; event start 0x100aed4f sets it",
+  "mode_table_0x052": "0x100a20e0: 0x100a206a, 0x100a2093, 0x100a209d, 0x100a20cb, 0x100a20d5"
+ },
+ "stored_traces": [
+  {
+   "record": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json, case D",
+   "predicts": "No motion with W held while the Tami event runs (running flag set). The closing Enter ends the event, both inputs clear, and the held W is read as a level: motion starts without a new press.",
+   "agrees": true
+  },
+  {
+   "record": "docs/stick-held-through-event-paired-observations-20261202.json",
+   "predicts": "The same for the stick, because the gate precedes the shared axis read. The end is local, so no server round trip is needed: first displacement came 0.07 s after the last Enter in both repeats, about one 13 Hz sample.",
+   "agrees": true
+  },
+  {
+   "record": "docs/event-keep-control-paired-implement-b978-w36-20261223.json",
+   "predicts": "Event 50:200 runs 0x20 1 and 0x30, so the running flag clears at the end and the lock stays: no motion until the zone change resets it.",
+   "agrees": true
+  }
+ ],
+ "kuluu": {
+  "owner": "kuluu/src/view_native/input.rs, the local movement system: dialog_driven (InputMode::Dialog, or CutsceneMode::holds_player, or the zone-line and Mog House exit holds) replaces the keys and the pad with no input. CutsceneMode is in kuluu-render-core/src/cutscene_mode.rs.",
+  "condition": "dialog open, or kept_lock, or (event active and not player_released)",
+  "same_inputs": false,
+  "same": [
+   "held input ignored while an event or dialog runs",
+   "0x20 1 lock kept past an event that ran 0x30",
+   "level read at release, so no new press is needed"
+  ],
+  "differences": [
+   {
+    "bead": "kuluu-next-dwfc.7.11",
+    "text": "0x20 0 inside a running event frees the Kuluu player. In the reference the running flag still holds the player to the event end."
+   },
+   {
+    "bead": "kuluu-next-dwfc.7.12",
+    "text": "The reference holds the player from the Talk send. Kuluu's Talk path sets no movement lock, so the hold starts with the event. Kuluu's kept_lock also has no 0x052 mode 0 release."
+   }
+  ]
+ },
+ "uncertainty": [
+  {
+   "case": "0x20 0 inside a running event is not in any stored trace. 6712 event entries reach a 0x20 0; most end at once.",
+   "deciding_reading": "Hold a movement key through zone 82 event 214 (0x20 0, then 0x1C 60, then the end) and sample 0x10488ff8, 0x104840c8 and the player position per frame."
+  },
+  {
+   "case": "Input between the Talk send and the server reply is not in any stored trace.",
+   "deciding_reading": "Hold a movement key, send Talk, and sample the same three values per frame until 0x032/0x034 or 0x052."
+  },
+  {
+   "case": "The meaning of target flag +0x128 bit 0x20, which skips the Talk lock, is not traced.",
+   "deciding_reading": "Read +0x128 of the target in the Talk trial above."
+  },
+  {
+   "case": "The two window objects at 0x10579350 (+0x1b4) and 0x1057960c (+0x14), which also stop movement, are not identified.",
+   "next_static_step": "Find the constructors that store these two globals and the writers of the two fields."
+  }
+ ],
+ "witness_scan": {
+  "script": "artifacts/implement-0e8f-w16/scan20.py",
+  "output": "artifacts/implement-0e8f-w16/op20.json",
+  "release_then_wait": [
+   "80:650",
+   "82:214",
+   "83:205",
+   "164:33"
+  ],
+  "limit": "Bounded walk of the event DATs with the stored Kuluu width table; counts are entries, not distinct scripts."
+ }
+}

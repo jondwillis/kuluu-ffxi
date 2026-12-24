@@ -160,7 +160,11 @@ In each November pair, Portal #2 was registered and both characters lacked the z
 After the 49-silt refusal, the reference kept the destination list and reported the missing map.
 Kuluu displayed the map sheet while its state probe still published Dialog.
 Portal registration and map entitlement are distinct in this scenario.
-The owned-map counterpart and exact original denial branch remain open under `kuluu-next-f6s0.20.9`.
+With the map key item owned (paired 2026-12-24), the reference draws the zone sheet while the cursor is on the Portal #2 row.
+The fare prompt, the Nowhere row, Escape and zoning remove it, and the refusal returns to the list with the sheet.
+The sheet carries a pulsing marker for every portal of the map and an `Eschan Portal` label on the hovered one.
+Kuluu lacks those markers and the label (`kuluu-next-f6s0.20.46`).
+The exact original denial branch remains open.
 
 ### R7. Secondary preview (sub-case 2 callback) [bin]
 
