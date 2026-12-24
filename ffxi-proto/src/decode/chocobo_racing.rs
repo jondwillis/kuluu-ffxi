@@ -88,35 +88,36 @@ mod tests {
     fn each_mode_takes_its_part_of_the_body() {
         let params = [8, 0, 0, 0, 0, 0, 0, 0x80];
         assert_eq!(
-            ChocoboRacing::decode(&body(MODE_PARAMS, 0, &params)),
-            Ok(ChocoboRacing::Params(params))
+            ChocoboRacing::decode(&body(MODE_PARAMS, 0, &params)).unwrap(),
+            ChocoboRacing::Params(params)
         );
         let record = [7; 12];
         assert_eq!(
-            ChocoboRacing::decode(&body(MODE_CHOCOBOS, 2, &record)),
-            Ok(ChocoboRacing::Chocobos {
+            ChocoboRacing::decode(&body(MODE_CHOCOBOS, 2, &record)).unwrap(),
+            ChocoboRacing::Chocobos {
                 index: 2,
                 data: &record
-            })
+            }
         );
         let sections = [3; 192];
         assert_eq!(
-            ChocoboRacing::decode(&body(MODE_SECTIONS, 16, &sections)),
-            Ok(ChocoboRacing::Sections {
+            ChocoboRacing::decode(&body(MODE_SECTIONS, 16, &sections)).unwrap(),
+            ChocoboRacing::Sections {
                 index: 16,
                 data: &sections
-            })
+            }
         );
         assert_eq!(
-            ChocoboRacing::decode(&body(MODE_RESULT, 0, &[0x21, 0x43, 0x65, 0x87])),
-            Ok(ChocoboRacing::Result {
+            ChocoboRacing::decode(&body(MODE_RESULT, 0, &[0x21, 0x43, 0x65, 0x87])).unwrap(),
+            ChocoboRacing::Result {
                 data: &[0x21, 0x43, 0x65, 0x87]
-            })
+            }
         );
         for mode in [0, 5, 0xFF] {
+            let body = body(mode, 0, &[]);
             assert_eq!(
-                ChocoboRacing::decode(&body(mode, 0, &[])),
-                Ok(ChocoboRacing::Complete)
+                ChocoboRacing::decode(&body).unwrap(),
+                ChocoboRacing::Complete
             );
         }
     }
