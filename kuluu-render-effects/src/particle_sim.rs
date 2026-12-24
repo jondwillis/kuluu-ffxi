@@ -1307,7 +1307,7 @@ impl LiveGenerator {
 
 // Spawn-time knobs a zone/weather caller sets that the generator body cannot carry: retail derives
 // each of them from where the chunk sits in the DAT tree, not from its own fields.
-// element_sort.rs keeps equal sort keys in DAT chunk order; an effect DAT's routines carry no
+// element_sort.rs orders equal sort keys by DAT chunk offset; an effect DAT's routines carry no
 // such order, so their elements pass this and tie on the key alone.
 pub const NO_DAT_ORDER: usize = 0;
 
