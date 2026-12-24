@@ -1,0 +1,134 @@
+{
+ "bead": "kuluu-next-fk50.102",
+ "actor": "implement-084c-w19",
+ "date": "2026-12-23",
+ "host": "laptop",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline, --timing, port 54331, Surveyref",
+  "kuluu": "build/implement-084c/bin/kuluu-cd9a54d45 (main cd9a54d45), --timing, baseline, Surveynat",
+  "server": "local lock server slot 1 (--why weather); not LSB shared-server behaviour",
+  "frames": "artifacts/implement-084c-w19",
+  "census": "reference: reference_particle_census.py with a scratch copy that also returns element UV offset (elem+0x120/0x124) and the camera view matrix; Kuluu: key-drive particle_census"
+ },
+ "triage": {
+  "S1": "covered: world-render fall rows (surface matched; arrival pose different, fk50.15.6)",
+  "S2": "run",
+  "S3": "run",
+  "S4": "covered: kt river rows",
+  "S5": "run (tile overlap/blend; fade band already covered)",
+  "S6": "run (presence and counts already covered)",
+  "S7": "covered: La Theine pond rows",
+  "S8": "run",
+  "S9": "covered: Zeruhn kaw1 rows",
+  "S10": "NOT RUN",
+  "S11": "NOT RUN",
+  "S12": "covered: lava row",
+  "S13": "covered: harbour row"
+ },
+ "scenarios": {
+  "S2": {
+   "pose": "zone 106 !pos -260 101 463, standoff 3, look-rot 3, pitch up 0.015 (reference view matrix); Kuluu camera_view --pitch 0.015 --look-rot 3 --distance 3",
+   "vana": "12:00 and 22:00-23:25, clear",
+   "frames": [
+    "artifacts/implement-084c-w19/s2-noon/g_ref.png",
+    "artifacts/implement-084c-w19/s2-noon/g_kuluu.png",
+    "artifacts/implement-084c-w19/s2-night/f_ref.png",
+    "artifacts/implement-084c-w19/s2-night/f_kuluu.png"
+   ],
+   "mean_luma_1280x720": {
+    "fall (600,0,720,100)": {
+     "ref": [
+      176.3,
+      135.2
+     ],
+     "kuluu": [
+      180.9,
+      119.0
+     ],
+     "night_over_noon": [
+      0.77,
+      0.66
+     ]
+    },
+    "ground (100,480,400,600)": {
+     "ref": [
+      157.5,
+      91.9
+     ],
+     "kuluu": [
+      156.0,
+      92.1
+     ]
+    }
+   },
+   "note": "one frame per cell of an animated fall; the reference element colour keeps the noon alpha at night (the ToD factor is not stored in the element), Kuluu factor_alpha includes it, so the alpha ratio is read from frames only"
+  },
+  "S3": {
+   "poses": "!pos -260 101 463 (camera_view pitch -0.36 look-rot 2) and the census at -200 5.7 459.3",
+   "frames": [
+    "artifacts/implement-084c-w19/s3-lip/b_ref.png",
+    "artifacts/implement-084c-w19/s3-lip/b_kuluu.png"
+   ],
+   "censuses": [
+    "artifacts/implement-084c-w19/ng-noon-taki-c.json",
+    "artifacts/implement-084c-w19/ng-noon-taki-d.json"
+   ],
+   "k2": "miy1-miy6 v offset / age = DAT dv on both clients (miy1 -0.007, miy3 -0.007): each element owns its offset and restarts at rebirth on both",
+   "v_offset_change_over_one_20s_window_ref_kuluu": {
+    "ta01": [
+     -18.12,
+     -18.58
+    ],
+    "ta02": [
+     -30.2,
+     -30.96
+    ],
+    "ta04": [
+     -12.08,
+     -12.38
+    ],
+    "tk01": [
+     -8.46,
+     -8.67
+    ],
+    "mizh": [
+     -6.04,
+     -6.19
+    ]
+   },
+   "rate_note": "ratio 0.975 on every channel, from the sequential reads of the two clients"
+  },
+  "S5": {
+   "pose": "zone 106 !pos -60 0 500, look-rot 2",
+   "frames": [
+    "artifacts/implement-084c-w19/s5-tiles/a_ref.png",
+    "artifacts/implement-084c-w19/s5-tiles/a_kuluu.png"
+   ],
+   "census": "artifacts/implement-084c-w19/ng-noon-s5-kawa.json",
+   "result": "50 of 50 kawa generators live on both; element alpha and red within 0.02; kw15/kwh5/kt03/kwf3 UV offsets agree in sign and ratio; Kuluu fade near/far 60/100 (kwf3 160/200). The tiles are not visible from this pose in either client."
+  },
+  "S6": {
+   "pose": "zone 102 !pos 369.8 51.4 296.8, look-rot 0, pitch down 0.365, standoff 4",
+   "vana": "13:00, clear",
+   "frames": [
+    "artifacts/implement-084c-w19/s6-wata/a_ref.png",
+    "artifacts/implement-084c-w19/s6-wata/a_kuluu.png"
+   ],
+   "census": "artifacts/implement-084c-w19/lt-noon-wata.json",
+   "result": "26 generators each, 65/64 live; wta2-4 mean alpha 0.212/0.217, max 0.278/0.279, scale 0.03-0.04 both. Spray is too small to see in the frames. Flipbook frame index not read on the reference."
+  },
+  "S8": {
+   "pose": "zone 102 !pos 13.1 20.8 104.6",
+   "vana": "14:00-14:20, !setweather 6",
+   "frames": [
+    "artifacts/implement-084c-w19/s8-rain/a_ref.png",
+    "artifacts/implement-084c-w19/s8-rain/a_kuluu.png"
+   ],
+   "censuses": [
+    "artifacts/implement-084c-w19/lt-rain-census.json",
+    "artifacts/implement-084c-w19/lt-rain-rings-ages.json"
+   ],
+   "result": "rings 1h4 and 1h5 emit 30 elements each on both, over the same x/z range at y 19; alpha by age 0.5/0.4/0.25/0.2/0.1 and scale 0.10/0.14/0.20/0.22/0.26 agree at ages 0, 4, 10, 12, 16 of 20. The frames do not show the rings from this pose."
+  }
+ }
+}
