@@ -233,6 +233,7 @@ impl<'a> Keepalive<'a> {
         }
         dialog_session.set_casting_time_readout(ctx.casting_time.clone());
         dialog_session.set_event_work(ctx.event_work.clone());
+        dialog_session.set_chocobo_race_data(ctx.chocobo_race.0.clone());
         // The zone-in 0x00A reached the handlers before this loop began.
         dialog_session.set_zone_sub_no(ctx.current_zone_id, ctx.current_zone_sub_no);
         if let Some((game_time, at)) = ctx.vana_clock.anchor {
@@ -1754,7 +1755,7 @@ impl<'a> Keepalive<'a> {
             }
             return true;
         }
-        false
+        self.ctx.chocobo_race.take(&sub)
     }
 
     /// Applies the sub-packet to session state and the loop's own mirrors.

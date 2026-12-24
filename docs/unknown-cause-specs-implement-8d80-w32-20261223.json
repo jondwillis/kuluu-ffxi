@@ -1,0 +1,29 @@
+{
+  "actor": "implement-8d80-w32",
+  "date": "2026-12-23",
+  "kind": "no-build static research: source, DAT structure and stored observations; no client launched",
+  "beads": {
+    "kuluu-next-dwfc.5.6.1": {
+      "status": "one cause proven and fixed (not compiled); the early stop is open",
+      "data": "Event 32004 (zone block) runs routine main of files 5036 (ROM/16/98.DAT) and 5037 (ROM/16/99.DAT). ds00, un00, un01, kpk0 and kpk1 are auto-run generators of the Shadow Lord model DAT ROM/7/80.DAT, directory yam_.",
+      "cause": "ds00 and un01 have linked kind 0x22 and parse into distortion_defs; the actor auto-run start walked particle_defs only.",
+      "open": "The model routine init stops un00, un01 and ds00 (stage 0x2D) after Kuluu starts them. The reference keeps them live although its census lists routines ken1 and mag1. Not proven why.",
+      "not_needed": "fr00 is linked kind 0x57 (null particle) and draws nothing."
+    },
+    "kuluu-next-dwfc.5.7.1": {
+      "status": "cause by history, not yet run; test added (not compiled)",
+      "reference_rule": "The one-shot placement snap reaches 49.49 yalms down and is instant. The per-frame probe reaches 40 and falls under gravity (docs/ground-placement-after-pos-implement-0013-w26-20261212.json). Yahse is 43.8 above the floor, so the reference snaps.",
+      "cause": "The observation build predates 2be715a10; its downward reach was 9.49 yalms."
+    },
+    "kuluu-next-f6s0.31.12": {
+      "status": "not provable without a run; probe added (not compiled)",
+      "probe": "RUST_LOG=chase_cam=trace, then !pos -551 -4 -7.5 7; read terrain, look, eye and hit from the snap frame on."
+    },
+    "kuluu-next-f6s0.27.5.1": {
+      "status": "trigger found; missing work split",
+      "trigger": "The server sends startEvent 210 and s2c 0x069 to grandstand players (scripts/globals/hobbies/chocobo_racing/broadcast.lua).",
+      "work": ["kuluu-next-f6s0.27.8.3", "kuluu-next-f6s0.27.5.2"],
+      "open": "Why the 2026-12-01 Kuluu run showed no event at all. Trace inbound 0x032, 0x033, 0x034 and 0x069 first."
+    }
+  }
+}

@@ -1,0 +1,898 @@
+{
+ "title": "Scheduler stages 0x6F and 0x70: point-light multiplier ramps",
+ "actor": "implement-8d80-w28",
+ "date": "2026-12-23",
+ "bead": "kuluu-next-dwfc.24",
+ "method": "Static only: game 30261102_0 DAT data and the pinned reference's translated handlers read as evidence. No client was launched and nothing was built.",
+ "reference": {
+  "dispatch": "FFXiMain.dll 30261102_0 stage jump table 0x1005DC1C (index opcode-2) sends 0x6F and 0x70 to the same handler, 0x10059DA7.",
+  "stage_layout": "+4 s16 delay, +6 s16 duration, +8 generator id, +12 resolved pointer slot, +16 f32 target.",
+  "handler": "The generator id is resolved as a chunk of kind 5. The stage acts on the generator's live element only when that element is a point light; otherwise it does nothing. It starts a task with the stage duration times the scheduler's time scale.",
+  "task": "Update 0x100609F0: the value moves linearly from the element's value at stage start to the target; when the remaining time goes below zero the task ends and writes the target. The flag (opcode == 0x6F) picks element +0x1A4, else +0x1A8.",
+  "fields": "The sec2 0x58 initializer (0x10051519) stores range (+0x19C), theta (+0x1A0), 1 + third float into +0x1A8 (range multiplier) and 1 + fourth float into +0x1A4 (theta multiplier). The light update (0x10056400) passes theta multiplier * element alpha * max(0, theta) and range multiplier * range to the light manager."
+ },
+ "rule": {
+  "0x6F": "Ramp the theta (intensity) multiplier of the named generator's point light to the target over the duration.",
+  "0x70": "Ramp its range multiplier to the target over the duration."
+ },
+ "zone_16": {
+  "f010": "ROM3/0/15.DAT, d_ho/door/_0g1/wg01/f010: position (-280,-3,280), range 16, theta 20, both multipliers start at 0 (0x58 third and fourth floats are -1), life 0, sec3 0x2E 80 to 120, sec1 cull max 121.",
+  "ws01": "0x02 f010; 0x6F to 1.0 over 40 frames; 0x70 to 1.0 over 5 frames. Both at frame 0.",
+  "wk01": "0x6F to 0.0 over 200 frames, run by clos."
+ },
+ "shipped_use": {
+  "stages": 1191,
+  "routines": 576,
+  "files": 34,
+  "targets": "Every target generator name has a point-light (linked kind 0x47) generator in the same file; 9 names are also held by a generator of kind 0x0B.",
+  "routines_per_file": {
+   "ROM/0/112.DAT": {
+    "routines": 14,
+    "directories": [
+     "h_sa/effe/ev_d",
+     "h_sa/effe/ev_t"
+    ],
+    "names": [
+     "kpd1",
+     "kpd2",
+     "kpd3",
+     "kpd4",
+     "kpd5",
+     "kpd6",
+     "kpt0",
+     "ptd1",
+     "ptd2",
+     "ptd3",
+     "ptd4",
+     "ptd5",
+     "ptd6",
+     "ptl0"
+    ]
+   },
+   "ROM/0/63.DAT": {
+    "routines": 24,
+    "directories": [
+     "d_oz/door/_47j/eva3",
+     "d_oz/door/_47k/eva3",
+     "d_oz/door/_47l/eva4",
+     "d_oz/door/_47m/eva4",
+     "d_oz/door/_47y/eva2",
+     "d_oz/door/_47z/eva2",
+     "d_oz/door/_m70/eva1",
+     "d_oz/door/_m71/eva1",
+     "d_oz/door/_m72/ss1 ",
+     "d_oz/door/_m73/ss4 ",
+     "d_oz/door/_m74/ss2 ",
+     "d_oz/door/_m75/ss3 "
+    ],
+    "names": [
+     "kpla",
+     "kplb",
+     "kplc",
+     "kpld",
+     "kps1",
+     "kps2",
+     "kps3",
+     "kps4",
+     "spla",
+     "splb",
+     "splc",
+     "spld",
+     "sps1",
+     "sps2",
+     "sps3",
+     "sps4"
+    ]
+   },
+   "ROM/0/77.DAT": {
+    "routines": 14,
+    "directories": [
+     "h_no/door/_5fu/si01",
+     "h_no/door/_5fv/si02",
+     "h_no/door/_5fw/si07",
+     "h_no/door/_5fx/si03",
+     "h_no/door/_5fy/si04",
+     "h_no/door/_5fz/si09",
+     "h_no/door/_nf0/si08"
+    ],
+    "names": [
+     "ed01",
+     "ed02",
+     "ed03",
+     "ed04",
+     "ed07",
+     "ed08",
+     "ed09",
+     "st01",
+     "st02",
+     "st03",
+     "st04",
+     "st07",
+     "st08",
+     "st09"
+    ]
+   },
+   "ROM/1/15.DAT": {
+    "routines": 14,
+    "directories": [
+     "h_sa/door/_5e9/j_6 ",
+     "h_sa/effe/ev_c",
+     "h_sa/effe/j_6 "
+    ],
+    "names": [
+     "kpc1",
+     "kpc2",
+     "kpc3",
+     "kpc4",
+     "kpc5",
+     "kpc6",
+     "pt06",
+     "ptc1",
+     "ptc2",
+     "ptc3",
+     "ptc4",
+     "ptc5",
+     "ptc6"
+    ]
+   },
+   "ROM/306/54.DAT": {
+    "routines": 2,
+    "directories": [
+     "t_mn/effe/ligh"
+    ],
+    "names": [
+     "off1",
+     "on01"
+    ]
+   },
+   "ROM/373/34.DAT": {
+    "routines": 2,
+    "directories": [
+     "d_zv/effe/evfi"
+    ],
+    "names": [
+     "lig1",
+     "paki"
+    ]
+   },
+   "ROM2/0/11.DAT": {
+    "routines": 10,
+    "directories": [
+     "d_al/effe/evnt"
+    ],
+    "names": [
+     "makc",
+     "makm",
+     "mbkm",
+     "mca1",
+     "mckm",
+     "mdkm",
+     "msam",
+     "msbm",
+     "mscm",
+     "msdm"
+    ]
+   },
+   "ROM2/0/16.DAT": {
+    "routines": 7,
+    "directories": [
+     "d_de/door/_evt/hukt",
+     "d_de/door/_evt/zaba"
+    ],
+    "names": [
+     "hjm1",
+     "kil1",
+     "owri",
+     "plks",
+     "pltk",
+     "siss",
+     "sist"
+    ]
+   },
+   "ROM2/0/20.DAT": {
+    "routines": 8,
+    "directories": [
+     "d_yu/door/_5p0/tib2",
+     "d_yu/door/_5p1/tib1",
+     "d_yu/door/_5p2/tib4",
+     "d_yu/door/_5p3/tib3"
+    ],
+    "names": [
+     "lpa1",
+     "lpa2",
+     "lpb1",
+     "lpb2",
+     "lpc1",
+     "lpc2",
+     "lpd1",
+     "lpd2"
+    ]
+   },
+   "ROM2/0/3.DAT": {
+    "routines": 4,
+    "directories": [
+     "f_sh/door/_3e6/sha_"
+    ],
+    "names": [
+     "down",
+     "kil4",
+     "t003",
+     "upup"
+    ]
+   },
+   "ROM2/12/110.DAT": {
+    "routines": 20,
+    "directories": [
+     "d_ug/door/_4g3/rum5",
+     "d_ug/door/_4g4/rum3",
+     "d_ug/door/_4g5/rum2",
+     "d_ug/door/_4g6/rum4",
+     "d_ug/door/_4g7/rum7",
+     "d_ug/door/_4g8/rum6",
+     "d_ug/door/_4g9/rum1",
+     "d_ug/door/_4ga/rum0",
+     "d_ug/door/_4ge/rur1",
+     "d_ug/door/_4gi/rur4"
+    ],
+    "names": [
+     "el0e",
+     "el0s",
+     "el1e",
+     "el1s",
+     "el2e",
+     "el2s",
+     "el3e",
+     "el3s",
+     "el4e",
+     "el4s",
+     "el5e",
+     "el5s",
+     "el6e",
+     "el6s",
+     "el7e",
+     "el7s",
+     "ur1e",
+     "ur1s",
+     "ur4e",
+     "ur4s"
+    ]
+   },
+   "ROM3/0/15.DAT": {
+    "routines": 66,
+    "directories": [
+     "d_ho/door/_0g1/wg01",
+     "d_ho/door/_0g2/wg02",
+     "d_ho/door/_0g3/wg03",
+     "d_ho/door/_0g4/wg04",
+     "d_ho/door/_0g5/wg05",
+     "d_ho/door/_0g6/wg06",
+     "d_ho/door/_0g7/wg07",
+     "d_ho/door/_0g8/wg08",
+     "d_ho/door/_0g9/wg09",
+     "d_ho/door/_0ga/wg10",
+     "d_ho/door/_0gb/wg11",
+     "d_ho/effe/wg01",
+     "d_ho/effe/wg02",
+     "d_ho/effe/wg03",
+     "d_ho/effe/wg04",
+     "d_ho/effe/wg05",
+     "d_ho/effe/wg06",
+     "d_ho/effe/wg07",
+     "d_ho/effe/wg08",
+     "d_ho/effe/wg09",
+     "d_ho/effe/wg10",
+     "d_ho/effe/wg11"
+    ],
+    "names": [
+     "st01",
+     "st02",
+     "st03",
+     "st04",
+     "st05",
+     "st06",
+     "st07",
+     "st08",
+     "st09",
+     "st10",
+     "st11",
+     "wk01",
+     "wk02",
+     "wk03",
+     "wk04",
+     "wk05",
+     "wk06",
+     "wk07",
+     "wk08",
+     "wk09",
+     "wk10",
+     "wk11",
+     "ws01",
+     "ws02",
+     "ws03",
+     "ws04",
+     "ws05",
+     "ws06",
+     "ws07",
+     "ws08",
+     "ws09",
+     "ws10",
+     "ws11"
+    ]
+   },
+   "ROM3/0/17.DAT": {
+    "routines": 66,
+    "directories": [
+     "d_de/door/_0i1/wg01",
+     "d_de/door/_0i2/wg02",
+     "d_de/door/_0i3/wg03",
+     "d_de/door/_0i4/wg04",
+     "d_de/door/_0i5/wg05",
+     "d_de/door/_0i6/wg06",
+     "d_de/door/_0i7/wg07",
+     "d_de/door/_0i8/wg08",
+     "d_de/door/_0i9/wg09",
+     "d_de/door/_0ia/wg10",
+     "d_de/door/_0ib/wg11",
+     "d_de/effe/wg01",
+     "d_de/effe/wg02",
+     "d_de/effe/wg03",
+     "d_de/effe/wg04",
+     "d_de/effe/wg05",
+     "d_de/effe/wg06",
+     "d_de/effe/wg07",
+     "d_de/effe/wg08",
+     "d_de/effe/wg09",
+     "d_de/effe/wg10",
+     "d_de/effe/wg11"
+    ],
+    "names": [
+     "st01",
+     "st02",
+     "st03",
+     "st04",
+     "st05",
+     "st06",
+     "st07",
+     "st08",
+     "st09",
+     "st10",
+     "st11",
+     "wk01",
+     "wk02",
+     "wk03",
+     "wk04",
+     "wk05",
+     "wk06",
+     "wk07",
+     "wk08",
+     "wk09",
+     "wk10",
+     "wk11",
+     "ws01",
+     "ws02",
+     "ws03",
+     "ws04",
+     "ws05",
+     "ws06",
+     "ws07",
+     "ws08",
+     "ws09",
+     "ws10",
+     "ws11"
+    ]
+   },
+   "ROM3/0/19.DAT": {
+    "routines": 66,
+    "directories": [
+     "d_me/door/_0k1/wg01",
+     "d_me/door/_0k2/wg02",
+     "d_me/door/_0k3/wg03",
+     "d_me/door/_0k4/wg04",
+     "d_me/door/_0k5/wg05",
+     "d_me/door/_0k6/wg06",
+     "d_me/door/_0k7/wg07",
+     "d_me/door/_0k8/wg08",
+     "d_me/door/_0k9/wg09",
+     "d_me/door/_0ka/wg10",
+     "d_me/door/_0kb/wg11",
+     "d_me/effe/wg01",
+     "d_me/effe/wg02",
+     "d_me/effe/wg03",
+     "d_me/effe/wg04",
+     "d_me/effe/wg05",
+     "d_me/effe/wg06",
+     "d_me/effe/wg07",
+     "d_me/effe/wg08",
+     "d_me/effe/wg09",
+     "d_me/effe/wg10",
+     "d_me/effe/wg11"
+    ],
+    "names": [
+     "st01",
+     "st02",
+     "st03",
+     "st04",
+     "st05",
+     "st06",
+     "st07",
+     "st08",
+     "st09",
+     "st10",
+     "st11",
+     "wk01",
+     "wk02",
+     "wk03",
+     "wk04",
+     "wk05",
+     "wk06",
+     "wk07",
+     "wk08",
+     "wk09",
+     "wk10",
+     "wk11",
+     "ws01",
+     "ws02",
+     "ws03",
+     "ws04",
+     "ws05",
+     "ws06",
+     "ws07",
+     "ws08",
+     "ws09",
+     "ws10",
+     "ws11"
+    ]
+   },
+   "ROM3/0/21.DAT": {
+    "routines": 66,
+    "directories": [
+     "d_va/door/_0m1/wg01",
+     "d_va/door/_0m2/wg02",
+     "d_va/door/_0m3/wg03",
+     "d_va/door/_0m4/wg04",
+     "d_va/door/_0m5/wg05",
+     "d_va/door/_0m6/wg06",
+     "d_va/door/_0m7/wg07",
+     "d_va/door/_0m8/wg08",
+     "d_va/door/_0m9/wg09",
+     "d_va/door/_0ma/wg10",
+     "d_va/door/_0mb/wg11",
+     "d_va/effe/wg01",
+     "d_va/effe/wg02",
+     "d_va/effe/wg03",
+     "d_va/effe/wg04",
+     "d_va/effe/wg05",
+     "d_va/effe/wg06",
+     "d_va/effe/wg07",
+     "d_va/effe/wg08",
+     "d_va/effe/wg09",
+     "d_va/effe/wg10",
+     "d_va/effe/wg11"
+    ],
+    "names": [
+     "st01",
+     "st02",
+     "st03",
+     "st04",
+     "st05",
+     "st06",
+     "st07",
+     "st08",
+     "st09",
+     "st10",
+     "st11",
+     "wk01",
+     "wk02",
+     "wk03",
+     "wk04",
+     "wk05",
+     "wk06",
+     "wk07",
+     "wk08",
+     "wk09",
+     "wk10",
+     "wk11",
+     "ws01",
+     "ws02",
+     "ws03",
+     "ws04",
+     "ws05",
+     "ws06",
+     "ws07",
+     "ws08",
+     "ws09",
+     "ws10",
+     "ws11"
+    ]
+   },
+   "ROM3/0/3.DAT": {
+    "routines": 4,
+    "directories": [
+     "f_pa/door/_040/ligh",
+     "f_pa/effe/ligh"
+    ],
+    "names": [
+     "off1",
+     "on01"
+    ]
+   },
+   "ROM3/0/48.DAT": {
+    "routines": 4,
+    "directories": [
+     "e_cr/effe/cry1",
+     "e_cr/effe/cry4"
+    ],
+    "names": [
+     "4aki",
+     "4aks",
+     "kaki",
+     "kaks"
+    ]
+   },
+   "ROM3/0/8.DAT": {
+    "routines": 17,
+    "directories": [
+     "d_ga/door/_i9y/swit",
+     "d_ga/door/_i9z/esyo",
+     "d_ga/effe/bhdr",
+     "d_ga/effe/bsdr",
+     "d_ga/effe/crdr",
+     "d_ga/effe/esyo",
+     "d_ga/effe/fndr",
+     "d_ga/effe/fxdr",
+     "d_ga/effe/swit"
+    ],
+    "names": [
+     "bhst",
+     "bsst",
+     "crst",
+     "end0",
+     "fnst",
+     "fxst",
+     "kill",
+     "paki",
+     "patu",
+     "stat",
+     "strt"
+    ]
+   },
+   "ROM3/0/9.DAT": {
+    "routines": 2,
+    "directories": [
+     "d_ga/effe/evig"
+    ],
+    "names": [
+     "cypl",
+     "s3ch"
+    ]
+   },
+   "ROM3/5/1.DAT": {
+    "routines": 60,
+    "directories": [
+     "wd_d/door/_121/wg01",
+     "wd_d/door/_122/wg02",
+     "wd_d/door/_123/wg03",
+     "wd_d/door/_124/wg04",
+     "wd_d/door/_125/wg05",
+     "wd_d/door/_126/wg06",
+     "wd_d/door/_127/wg07",
+     "wd_d/door/_128/wg08",
+     "wd_d/door/_129/wg09",
+     "wd_d/door/_12a/wg10",
+     "wd_d/door/_12b/wg11",
+     "wd_d/door/_12c/wg12",
+     "wd_d/door/_12d/wg13",
+     "wd_d/door/_12e/wg14",
+     "wd_d/door/_12f/wg15",
+     "wd_d/door/_12g/wg16",
+     "wd_d/door/_12h/wg17",
+     "wd_d/door/_12i/wg18",
+     "wd_d/door/_12j/wg19",
+     "wd_d/door/_12k/wg20"
+    ],
+    "names": [
+     "st01",
+     "st02",
+     "st03",
+     "st04",
+     "st05",
+     "st06",
+     "st07",
+     "st08",
+     "st09",
+     "st10",
+     "st11",
+     "st12",
+     "st13",
+     "st14",
+     "st15",
+     "st16",
+     "st17",
+     "st18",
+     "st19",
+     "st20",
+     "wk01",
+     "wk02",
+     "wk03",
+     "wk04",
+     "wk05",
+     "wk06",
+     "wk07",
+     "wk08",
+     "wk09",
+     "wk10",
+     "wk11",
+     "wk12",
+     "wk13",
+     "wk14",
+     "wk15",
+     "wk16",
+     "wk17",
+     "wk18",
+     "wk19",
+     "wk20",
+     "ws01",
+     "ws02",
+     "ws03",
+     "ws04",
+     "ws05",
+     "ws06",
+     "ws07",
+     "ws08",
+     "ws09",
+     "ws10",
+     "ws11",
+     "ws12",
+     "ws13",
+     "ws14",
+     "ws15",
+     "ws16",
+     "ws17",
+     "ws18",
+     "ws19",
+     "ws20"
+    ]
+   },
+   "ROM3/5/7.DAT": {
+    "routines": 2,
+    "directories": [
+     "c_pv/effe/ligh"
+    ],
+    "names": [
+     "off1",
+     "on01"
+    ]
+   },
+   "ROM4/0/14.DAT": {
+    "routines": 3,
+    "directories": [
+     "f_ma/effe/2pba"
+    ],
+    "names": [
+     "2pb1",
+     "2pbk",
+     "ligt"
+    ]
+   },
+   "ROM4/0/15.DAT": {
+    "routines": 4,
+    "directories": [
+     "d_ma/door/_jqd/soke"
+    ],
+    "names": [
+     "kill",
+     "ptkl",
+     "pttm",
+     "tama"
+    ]
+   },
+   "ROM4/0/18.DAT": {
+    "routines": 4,
+    "directories": [
+     "d_ri/door/_1tt/soke"
+    ],
+    "names": [
+     "kill",
+     "ptkl",
+     "pttm",
+     "tama"
+    ]
+   },
+   "ROM4/0/2.DAT": {
+    "routines": 4,
+    "directories": [
+     "d_gu/door/_jc1/soke"
+    ],
+    "names": [
+     "kill",
+     "ptkl",
+     "pttm",
+     "tama"
+    ]
+   },
+   "ROM4/0/25.DAT": {
+    "routines": 3,
+    "directories": [
+     "d_at/effe/2pba"
+    ],
+    "names": [
+     "2pb1",
+     "2pbk",
+     "lig2"
+    ]
+   },
+   "ROM4/0/32.DAT": {
+    "routines": 6,
+    "directories": [
+     "f_go/effe/pba2/2pba",
+     "f_go/effe/pba2/2pbb"
+    ],
+    "names": [
+     "2pb1",
+     "2pbk",
+     "2pc1",
+     "2pck",
+     "lig2",
+     "lig3"
+    ]
+   },
+   "ROM4/0/7.DAT": {
+    "routines": 7,
+    "directories": [
+     "d_pa/door/_jid/soke",
+     "d_pa/effe/2pba"
+    ],
+    "names": [
+     "2pb1",
+     "2pbk",
+     "kill",
+     "lig2",
+     "ptkl",
+     "pttm",
+     "tama"
+    ]
+   },
+   "ROM4/7/55.DAT": {
+    "routines": 3,
+    "directories": [
+     "wf_g/effe/2pba"
+    ],
+    "names": [
+     "2pb1",
+     "2pbk",
+     "ligt"
+    ]
+   },
+   "ROM5/0/15.DAT": {
+    "routines": 6,
+    "directories": [
+     "f_sa/door/_2n0/sdr1"
+    ],
+    "names": [
+     "aokl",
+     "kila",
+     "kill",
+     "nda1",
+     "plpp",
+     "stao"
+    ]
+   },
+   "ROM5/0/16.DAT": {
+    "routines": 18,
+    "directories": [
+     "f_cr/door/_2o0/sdr1",
+     "f_cr/door/_2o1/sdr2",
+     "f_cr/door/_2o2/sdr3"
+    ],
+    "names": [
+     "2da1",
+     "2kia",
+     "2kil",
+     "2lpp",
+     "2okl",
+     "2sta",
+     "3da1",
+     "3kia",
+     "3kil",
+     "3lpp",
+     "3okl",
+     "3sta",
+     "aokl",
+     "kila",
+     "kill",
+     "nda1",
+     "plpp",
+     "stao"
+    ]
+   },
+   "ROM5/0/25.DAT": {
+    "routines": 2,
+    "directories": [
+     "d_zv/effe/evfi"
+    ],
+    "names": [
+     "lig1",
+     "paki"
+    ]
+   },
+   "ROM5/0/28.DAT": {
+    "routines": 41,
+    "directories": [
+     "d_no/door/_4vu/si01",
+     "d_no/door/_4vv/si02",
+     "d_no/door/_4vw/si07",
+     "d_no/door/_4vx/si03",
+     "d_no/door/_4vy/si04",
+     "d_no/door/_4vz/si09",
+     "d_no/door/_mv0/si08",
+     "d_no/door/_mv7/hitu",
+     "d_no/door/_mv8/dor1",
+     "d_no/door/_mv9/dor2",
+     "d_no/door/_mva/dor3",
+     "d_no/door/_mvb/dor4",
+     "d_no/door/_mvc/sit1",
+     "d_no/door/_mvd/sit2",
+     "d_no/door/_mve/sit3",
+     "d_no/door/_mvf/sit4"
+    ],
+    "names": [
+     "ed01",
+     "ed02",
+     "ed03",
+     "ed04",
+     "ed07",
+     "ed08",
+     "ed09",
+     "kid1",
+     "kid2",
+     "kid3",
+     "kid4",
+     "kih1",
+     "kis1",
+     "kis2",
+     "kis3",
+     "kis4",
+     "st01",
+     "st02",
+     "st03",
+     "st04",
+     "st07",
+     "st08",
+     "st09",
+     "sta1",
+     "sta2",
+     "stb1",
+     "stb2",
+     "stc1",
+     "stc2",
+     "std1",
+     "std2",
+     "std3",
+     "std4",
+     "std5",
+     "std6",
+     "std7",
+     "std8",
+     "sth1",
+     "sth2"
+    ]
+   },
+   "ROM9/8/10.DAT": {
+    "routines": 3,
+    "directories": [
+     "f_ka/effe/seka"
+    ],
+    "names": [
+     "c2kl",
+     "c2of",
+     "c2on"
+    ]
+   }
+  }
+ },
+ "kuluu_scope_not_covered": [
+  "The element alpha (sec3 0x2E distance fade, 80 to 120 for f010) does not scale the driven light.",
+  "A 0x1E dampen or 0x2D stop on a point-light generator leaves the driven light as it is."
+ ],
+ "open": "Not checked live. Whether zone 16 terrain binds LightID f010 is confirmed only by the zone-load light log."
+}

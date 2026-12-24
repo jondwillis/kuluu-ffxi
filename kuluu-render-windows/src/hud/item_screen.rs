@@ -45,8 +45,8 @@ pub const OPTIONS_TITLE: &str = "Options";
 
 pub const OPTIONS_SORT_LABEL: &str = "Sort";
 
-/// The pool window's Option box: "+ : Spoils Options" above a Done row.
-/// Neither row's action is observed; both are drawn only.
+/// The pool window's Option box: "+ : Spoils Options" above a Done button.
+/// Neither one's action is observed; both are drawn only.
 const TREASURE_OPTIONS_TITLE: &str = "Option";
 const TREASURE_OPTIONS_LABEL: &str = "Spoils Options";
 const TREASURE_DONE: &str = "Done";
@@ -345,7 +345,6 @@ enum ItemRole {
     DetailRow(usize),
     OptionsTitle,
     OptionsSortLabel,
-    OptionsRow(usize),
     /// The Auto prompt's "Commands" box below the options (Yes, No).
     ConfirmTitle,
     ConfirmRow(usize),
@@ -1039,12 +1038,6 @@ fn spawn_options_box(root: &mut ChildSpawnerCommands) {
             menu_list::spawn_slots(p, SORT_OPTIONS.len(), |row, slot| {
                 row.insert(ItemOptionsAction::Sort(SORT_OPTIONS[slot]));
             });
-            p.spawn((
-                ItemText(ItemRole::OptionsRow(0)),
-                Text::new(""),
-                text_font(12.0),
-                TextColor(theme::TEXT),
-            ));
             spawn_text(p, ItemRole::ConfirmTitle, 13.0, theme::TITLE);
             for i in 0..CONFIRM_ROWS.len() {
                 p.spawn((
@@ -1497,15 +1490,20 @@ pub(crate) fn companion_shown(mode: ItemScreenMode, bag: u8) -> bool {
     mode == ItemScreenMode::Inventory && bag == ffxi_proto::map::container::LOC_RECYCLEBIN
 }
 
+/// One button of the Options box.
+fn options_button(label: &str) -> MenuListRow {
+    MenuListRow {
+        indent: Some(OPTIONS_BAR_INDENT),
+        ..MenuListRow::pill(label)
+    }
+}
+
 fn options_menu_list(screen_mode: ItemScreenMode, focus: ItemMenuFocus) -> Option<MenuList> {
     match screen_mode {
         ItemScreenMode::Inventory => {
             let rows = SORT_OPTIONS
                 .iter()
-                .map(|&id| MenuListRow {
-                    indent: Some(OPTIONS_BAR_INDENT),
-                    ..MenuListRow::pill(option_label(id))
-                })
+                .map(|&id| options_button(option_label(id)))
                 .collect();
             let cursor = focus
                 .sort_selection()
@@ -1518,7 +1516,10 @@ fn options_menu_list(screen_mode: ItemScreenMode, focus: ItemMenuFocus) -> Optio
             })
         }
         ItemScreenMode::Usable => None,
-        ItemScreenMode::Treasure => Some(MenuList::default()),
+        ItemScreenMode::Treasure => Some(MenuList {
+            rows: vec![options_button(TREASURE_DONE)],
+            ..default()
+        }),
     }
 }
 
@@ -1799,13 +1800,9 @@ fn role_value(
             plain(TREASURE_OPTIONS_TITLE.to_string(), theme::TITLE)
         }
         ItemRole::OptionsSortLabel if treasure => plain(sort_label.to_string(), theme::MUTED),
-        ItemRole::OptionsRow(0) if treasure => plain(TREASURE_DONE.to_string(), theme::TEXT),
-        ItemRole::OptionsRow(_) | ItemRole::ConfirmTitle | ItemRole::ConfirmRow(_) if treasure => {
-            hidden()
-        }
+        ItemRole::ConfirmTitle | ItemRole::ConfirmRow(_) if treasure => hidden(),
         ItemRole::OptionsTitle => plain(OPTIONS_TITLE.to_string(), theme::TITLE),
         ItemRole::OptionsSortLabel => plain(sort_label.to_string(), theme::MUTED),
-        ItemRole::OptionsRow(_) => hidden(),
         ItemRole::ConfirmTitle => match *focus {
             ItemMenuFocus::SortConfirm { .. } => plain(CONFIRM_TITLE.to_string(), theme::TITLE),
             _ => hidden(),
@@ -1933,7 +1930,8 @@ pub(crate) fn sort_option_mouse_system(
 ) {
     let moved = pointer_moved(pointer_events.as_deref(), &mut pointer_cursor);
     let pressed_rows = super::primary_pressed_rows(&mut presses, &targets, &parents);
-    if !items_open(&mode) || submenu_open(&mode) {
+    // The pool window's Done button takes a slot of the same box and has no action.
+    if item_screen_mode(&mode) != Some(ItemScreenMode::Inventory) || submenu_open(&mode) {
         return;
     }
     // The open Auto prompt keeps the pointer off the option rows.
@@ -2115,8 +2113,6 @@ mod tests {
         assert_eq!(value(ItemRole::ListRowText(0), &rows).color, PICKED);
         assert_eq!(value(ItemRole::ListRowText(1), &rows).color, theme::TEXT);
         assert_eq!(value(ItemRole::OptionsTitle, &rows).text, "Option");
-        assert_eq!(value(ItemRole::OptionsRow(0), &rows).text, "Done");
-        assert!(!value(ItemRole::OptionsRow(1), &rows).visible);
         assert!(
             !value(ItemRole::ListRowText(0), &[]).visible,
             "an empty pool draws no placeholder text"
@@ -2194,10 +2190,12 @@ mod tests {
         assert!(list.focused);
 
         assert!(options_menu_list(ItemScreenMode::Usable, ItemMenuFocus::List).is_none());
-        assert!(
-            options_menu_list(ItemScreenMode::Treasure, ItemMenuFocus::List)
-                .is_some_and(|list| list.rows.is_empty())
-        );
+        let done =
+            options_menu_list(ItemScreenMode::Treasure, ItemMenuFocus::List).expect("pool options");
+        assert_eq!(done.rows.len(), 1);
+        assert_eq!(done.rows[0].label, "Done");
+        assert!(done.rows[0].pill, "Done is drawn as a button");
+        assert_eq!(done.cursor, None);
     }
 
     #[test]

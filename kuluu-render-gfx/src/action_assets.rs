@@ -106,6 +106,9 @@ pub struct ActionAssets {
     pub texture_links: TextureLinks,
     pub emitters: HashMap<[u8; 4], ffxi_dat::generator::ParticleEmitter>,
     pub particle_defs: HashMap<[u8; 4], ffxi_dat::particle_gen::ParticleGeneratorDef>,
+    /// Point-light generators by (containing directory, name). A routine's light ramp stages
+    /// name one.
+    pub point_lights: HashMap<([u8; 4], [u8; 4]), ffxi_dat::generator::PointLightDef>,
     /// Generators whose setup links a Sep instead of a mesh (the Home Point's `snd0` ambient
     /// loop).
     pub sound_defs: HashMap<[u8; 4], ffxi_dat::particle_gen::SoundGeneratorDef>,
@@ -217,6 +220,7 @@ impl ActionAssets {
         merge_map!(images_by_qualified_name);
         merge_map!(emitters);
         merge_map!(particle_defs);
+        merge_map!(point_lights);
         merge_map!(sound_defs);
         merge_map!(distortion_defs);
         merge_map!(distortion_defs_by_dir);
@@ -569,6 +573,9 @@ pub fn parse_action_tree_reporting(
                 }
                 if let Ok(Some(e)) = Generator::parse_particle_emitter(c.data) {
                     assets.emitters.insert(c.name, e);
+                }
+                if let Ok(Some(light)) = Generator::parse_point_light(c.data) {
+                    assets.point_lights.insert((dir, c.name), light);
                 }
                 match ffxi_dat::particle_gen::ParticleGeneratorDef::parse_detailed(
                     c.data, &mut sink,

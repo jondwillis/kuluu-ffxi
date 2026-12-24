@@ -1370,6 +1370,10 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         rel = continuous_yaw(0.0, chase.yaw - behind),
         hd = Vec2::new(view_eye.x - player_pos.x, view_eye.z - player_pos.z).length(),
         swing,
+        snap = chase.snap_to_anchor,
+        terrain = terrain.is_some(),
+        look = ?drawn_look,
+        eye = ?drawn_eye,
         "Chase camera frame"
     );
 
@@ -1461,6 +1465,15 @@ fn meet_terrain(
 ) -> Vec3 {
     let to_eye = eye - look;
     let reach = to_eye.length();
+    tracing::trace!(
+        target: "chase_cam",
+        ?look,
+        ?eye,
+        hit = ?world.ray_cast(look, to_eye.normalize_or_zero(), reach),
+        holdoff,
+        frozen,
+        "Chase camera terrain test"
+    );
     if frozen {
         trail.push(look);
     } else if reach > 0.0 {
@@ -1498,6 +1511,13 @@ fn hold_in_front(eye: Vec3, look: Vec3, world: &impl CameraGeometry) -> Vec3 {
     if reach <= 0.0 {
         return eye;
     }
+    tracing::trace!(
+        target: "chase_cam",
+        ?look,
+        ?eye,
+        hit = ?world.ray_cast(look, to_eye / reach, reach),
+        "Chase camera final terrain test"
+    );
     match world.ray_cast(look, to_eye / reach, reach) {
         Some(t) => look + to_eye / reach * (t - EYE_FINAL_STANDOFF),
         None => eye,

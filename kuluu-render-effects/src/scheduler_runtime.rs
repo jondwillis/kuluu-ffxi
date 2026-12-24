@@ -53,6 +53,8 @@ mod event_routine_tests;
 #[cfg(not(target_arch = "wasm32"))]
 mod object_close;
 #[cfg(not(target_arch = "wasm32"))]
+mod routine_light;
+#[cfg(not(target_arch = "wasm32"))]
 pub use object_close::close_opened_objects;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod caster_link_tests;
@@ -5264,6 +5266,12 @@ impl Plugin for SchedulerRuntimePlugin {
                     .before(tick_active_schedulers),
             );
             app.init_resource::<BellSounds>();
+            app.init_resource::<routine_light::RoutineLights>()
+                .init_resource::<kuluu_render_gfx::zone_point_lights::RoutineDrivenLights>()
+                .add_systems(
+                    Update,
+                    routine_light::drive_routine_lights.after(tick_active_schedulers),
+                );
             // A rebuilt look publishes its new root before the pose tick enqueues the new
             // model's `init`, so the replaced root's model routines end first.
             app.add_systems(
@@ -6832,6 +6840,7 @@ mod tests {
                 turn_toward_step_degrees: None,
                 overlay: None,
                 spell_effect: None,
+                light_multiplier: None,
                 sound_range: None,
                 control_flow: None,
                 motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,

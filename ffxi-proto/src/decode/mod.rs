@@ -95,6 +95,8 @@ mod treasure;
 pub use treasure::*;
 mod auction;
 pub use auction::*;
+mod chocobo_racing;
+pub use chocobo_racing::*;
 mod chocobo;
 pub use chocobo::*;
 mod assist;

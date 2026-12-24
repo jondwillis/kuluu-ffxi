@@ -2656,6 +2656,13 @@ mod tests {
         assert_eq!(game_message_color(Some(146)), Some(Color::WHITE));
     }
 
+    /// 151 is the mode the reference prints narration with. Its logs draw the 190 entry and no
+    /// 151 line, so 151 has no observed colour.
+    #[test]
+    fn narration_print_mode_151_has_no_observed_colour() {
+        assert_eq!(game_message_color(Some(151)), None);
+    }
+
     #[test]
     fn command_error_lines_draw_white() {
         assert_eq!(game_message_color(Some(157)), Some(Color::WHITE));

@@ -81,6 +81,7 @@ pub mod phrase_picker;
 pub mod region_maps;
 pub mod search_comment;
 pub mod search_criteria;
+pub mod software_keyboard;
 pub mod speaker_panel;
 #[cfg(test)]
 mod spell_catalog_input_tests;

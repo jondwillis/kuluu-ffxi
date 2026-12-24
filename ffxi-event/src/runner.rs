@@ -678,6 +678,12 @@ impl DialogRunner {
         self.vm.set_motion_residency(residency);
     }
 
+    /// Install the race data that opcode 0xBF reads; see
+    /// [`EventVm::set_chocobo_race_data`].
+    pub fn set_chocobo_race_data(&mut self, data: crate::ChocoboRaceData) {
+        self.vm.set_chocobo_race_data(data);
+    }
+
     /// Drain the loads that found their motion not resident; see
     /// [`EventVm::take_motion_requests`].
     pub fn take_motion_requests(&mut self) -> Vec<crate::ExtSchedulerMotion> {

@@ -3992,6 +3992,7 @@ fn insert_auto_run_effects(commands: &mut Commands, actor_root: Entity, loaded: 
 
 fn has_auto_run_effects(assets: &kuluu_render_gfx::action_assets::ActionAssets) -> bool {
     assets.particle_defs.values().any(|d| d.auto_run)
+        || assets.distortion_defs.values().any(|d| d.auto_run)
         || assets.sound_defs.values().any(|d| d.auto_run)
 }
 
@@ -14567,6 +14568,7 @@ mod pose_resolution_tests {
                             look: None,
                             death_motion_file_scope: None,
                             spell_effect: None,
+                            light_multiplier: None,
                             motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                             random_gate_bit: None,
                         },
@@ -14634,6 +14636,7 @@ mod pose_resolution_tests {
                             look: None,
                             death_motion_file_scope: None,
                             spell_effect: None,
+                            light_multiplier: None,
                             motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                             random_gate_bit: None,
                         },

@@ -112,6 +112,7 @@ mod tests {
                 animation_mode: None,
                 hand: None,
                 spell_effect: None,
+                light_multiplier: None,
                 sound_range: None,
                 hand_off_to: None,
                 control_flow: None,

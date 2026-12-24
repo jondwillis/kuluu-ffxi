@@ -3,6 +3,48 @@
 
 use super::*;
 
+/// The race data of one map connection: a zone change or a disconnect drops the
+/// scope, which clears the data.
+pub(super) struct ChocoboRaceScope(pub(super) Option<ffxi_event::ChocoboRaceData>);
+
+impl ChocoboRaceScope {
+    /// Take s2c 0x069. It fills the race data that a race scene's 0xBF reads,
+    /// and the event VM steps after the whole datagram, so it sees the set.
+    pub(super) fn take(&self, sub: &framing::SubPacket<'_>) -> bool {
+        if sub.opcode != ffxi_proto::map::s2c::CHOCOBO_RACING {
+            return false;
+        }
+        if let Err(e) = self.apply(sub.data) {
+            warn_decode_err(sub.opcode, e);
+        }
+        true
+    }
+
+    /// Apply one s2c 0x069 body. A host without a provider ignores it.
+    fn apply(&self, body: &[u8]) -> Result<(), decode::DecodeError> {
+        use decode::ChocoboRacing;
+        let Some(data) = &self.0 else {
+            return Ok(());
+        };
+        match ChocoboRacing::decode(body)? {
+            ChocoboRacing::Params(params) => data.set_params(params),
+            ChocoboRacing::Chocobos { index, data: bytes } => data.copy_chocobos(index, bytes),
+            ChocoboRacing::Sections { index, data: bytes } => data.copy_sections(index, bytes),
+            ChocoboRacing::Result { data: bytes } => data.copy_result(bytes),
+            ChocoboRacing::Complete => data.complete(),
+        }
+        Ok(())
+    }
+}
+
+impl Drop for ChocoboRaceScope {
+    fn drop(&mut self) {
+        if let Some(data) = &self.0 {
+            data.clear();
+        }
+    }
+}
+
 /// Everything the s2c handlers read or write during one map connection.
 ///
 /// `run_map_session` builds it when the connection opens. The zone-in drain and the keepalive
@@ -59,6 +101,9 @@ pub(super) struct MapConnectionContext {
     pub(super) casting_time: ffxi_event::CastingTimeReadout,
     /// The work store the character's events share across zone changes.
     pub(super) event_work: ffxi_event::EventWork,
+    /// The host's chocobo race data, which s2c 0x069 fills. `None` in a host
+    /// without a provider.
+    pub(super) chocobo_race: ChocoboRaceScope,
     /// The proposer `/vote` names; dropped with the context.
     pub(super) party_poll: super::party_poll::PartyPollState,
     /// Party-table records that still wait for a name.
@@ -110,9 +155,33 @@ impl MapConnectionContext {
             vana_clock: Default::default(),
             casting_time: Default::default(),
             event_work: Default::default(),
+            chocobo_race: ChocoboRaceScope(None),
             party_poll: Default::default(),
             party_names: Default::default(),
             event_tx,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_0x069_set_reads_until_the_connection_scope_drops() {
+        let data = ffxi_event::ChocoboRaceData::default();
+        let scope = ChocoboRaceScope(Some(data.clone()));
+        let mut params = vec![0; 196];
+        params[..8].copy_from_slice(&[1, 0, 8, 0, 8, 0, 0, 0]);
+        let mut end = vec![0; 196];
+        end[0] = 5;
+        scope.apply(&params).unwrap();
+        assert_eq!(data.race_param(0), 0);
+        scope.apply(&end).unwrap();
+        assert_eq!(data.race_param(0), 8);
+        assert!(scope.apply(&params[..2]).is_err());
+        assert_eq!(data.race_param(0), 8);
+        drop(scope);
+        assert_eq!(data.race_param(0), 0);
     }
 }
