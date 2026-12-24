@@ -1,0 +1,52 @@
+{
+ "bead": "kuluu-next-f6s0.27.7.20",
+ "worker": "implement-084c-w100",
+ "date": "2026-12-24",
+ "question": "For actor 17719577, from talk start to the trainer menu, what is the first step where main differs from the older binary, and which source step leaves the actor without a motion layer?",
+ "identity": {
+  "old": "build/implement-084c/bin/kuluu-07d964cc8, baseline menu profile, minimal-ui, 30 FPS (--timing)",
+  "main": "build/implement-084c/bin/kuluu-1e3686f16, same settings",
+  "reference": "pin 4cb22de, game 30261102_0, baseline profile, 30 FPS (--timing), port 54345",
+  "server": "shared xi-trial. char_chocobos rows are database fixtures, not LSB-produced.",
+  "characters": "Trialbk (43, Kuluu), Trialbr (42, reference), accounts tp2nat1202 and tp2ref1202"
+ },
+ "fixture": {
+  "case": "A only: stage 4, color 0, appearance 0, location 1, stats 64, affection 255, energy 100, hunger 255, care_plan 1886417008, created now-30d, last_update_age 31. Case B was not run.",
+  "inputs": "!gotoid 17719570; talk (index 274); Enter past the greeting; trainer menu; Down x12, Enter ('Nothing.'); talk again. motion_trace.py on 17719577 from before the first talk."
+ },
+ "per_binary": {
+  "old_07d964cc8": {
+   "look_server_to_after_talk": "race 32, head..ranged [0,1,0,0,0,0,0,0] throughout. No ActorLook cue (no 0xB6 case 0x0D arm). Part words are ignored, so body 0 (saddle) is drawn.",
+   "model_builds": "1 'actor dispatch' line for 17719577 in the whole session",
+   "meshes": 30,
+   "talk1": "no motion layer, visible_meshes 0",
+   "leave_event": "root goes from the event position to (0,0,0), then its y glides 0 to -2.0 over about 0.5 s. wlk0 starts 7.01 s into the leave phase, then run0, then wlk0. No transition in talk 1.",
+   "talk2": "wlk0 loops from the start of the phase; visible_meshes 30; saddled chocobo drawn"
+  },
+  "main_1e3686f16": {
+   "look_server_to_after_talk": "same entity read, race 32 [0,1,0,0,0,0,0,0]",
+   "model_builds": "4 'actor dispatch' lines for 17719577: first sight, event look on, event end, event look on",
+   "meshes": 36,
+   "talk1": "no motion layer, visible_meshes 0 (view_meshes 36 at the menu)",
+   "leave_event": "root goes from the event position to (0,0,0), then y 0 to -2 in one frame. No motion layer.",
+   "talk2": "no motion layer, visible_meshes 0"
+  },
+  "reference": {
+   "talk1": "chi0 starts 0.14 s after the actor first appears in the trace, at root (0,-2,0), and loops. At the trainer menu cue chi0 ends and starts again (read here as a model rebuild), then the actor moves to (-6.975,-1.55,105.861) with chi0. The bare yellow chocobo is drawn (A_menu_ref.png). Leave and talk 2 were not traced."
+  }
+ },
+ "answer": {
+  "first_difference_on_the_stall_shot": "Both binaries have no motion layer on 17719577 through the first trainer menu. The old binary is not drawn there either. The traces first differ at the end of the first event: the old root glides in y and picks wlk0 and run0; main's root snaps and picks nothing.",
+  "cause": "Neither binary ever gives this actor its idle motion. kuluu-render-actors ffxi_actor_render.rs sets ActorAnimInputs.mount_or_chocobo only from snap.mount_or_chocobo, which is true for a mounted rider and its mount actor (ffxi_actor_render.rs:8199, :8268, :8310, :9012). For a chocobo-race look it is false, so ffxi-actor actor_state.rs idle_animation_id asks for idl?. The race 32 skeleton DAT (ROM/169/11.DAT) ships chh0, ch10, dam0, chi0, mvb0, run0 and wlk0, and no idl clip. motion_selection.rs after_selection(false) then leaves MotionSlot::Empty, and actor_draw_budget.rs hides the body (body_without_motion).",
+  "why_old_drew_it_on_talk_2": "A side effect. The y glide at event release read as travel, so a gait clip filled the slot. The same actor model lived on (no look change), so the slot stayed Filled. Main rebuilds the model at each event look change, which gives a new slot, and its root did not glide in this run.",
+  "not_established": [
+   "Why the old root glides at release and main's does not. It does not affect the cause.",
+   "Why main rebuilds in case A, where the part words do not change. Likely the face byte: kind 7 keeps 32 in face, and the cue writes 0. Source read, not traced.",
+   "The CLIP_WARN line for idl? was not observed: these binaries write no debug lines.",
+   "Which clip the reference uses for a chocobo look outside an event, such as the stable NPCs."
+  ],
+  "method": "Trace values: motion_trace transitions, model_draws, dispatch log lines. Clip list: a DAT chunk read. Source step: source reading at main c21223d9f, not traced at run time."
+ },
+ "fix_direction": "Not written. Set the idle pick to chi? for an actor whose drawn model is a chocobo race (look_resolver equipped_subject returns ActorSubject::Mount), for example by also setting ActorAnimInputs.mount_or_chocobo from the entity look race (is_chocobo_race) at ffxi_actor_render.rs:9012. Check the other readers of mount_or_chocobo before widening the snapshot flag itself.",
+ "evidence": "artifacts/implement-084c-w100/ on host laptop: A_menu_ref.png, A_talk2_07d964cc8_kuluu.png, A_talk2_1e3686f16_kuluu.png, motion_{07d964cc8,1e3686f16}_{talk1,leave,talk2}.json, motion_reference_talk1.json, poll_*.txt, dispatch_lines.txt, and the drive scripts"
+}
