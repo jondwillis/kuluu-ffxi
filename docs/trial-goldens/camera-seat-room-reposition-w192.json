@@ -1,0 +1,14 @@
+{
+ "name": "camera-seat-room-reposition-w192",
+ "specs": [
+  "camera.chase_distance"
+ ],
+ "loose": false,
+ "tol": 0.1,
+ "note": "Same-zone !pos inside the Mog House or in zone 285. Kuluu 63e11bedc fails in the Mog House (kuluu-next-8mtd7). Reference values read from FFXI_MOTIONLOG (horizontal eye-to-player stand-off), not from a pair_drive reference read, which does not expose it. Kuluu re-check: reach the arrival, then `pair_drive.py golden camera-seat-room-reposition-w192 --side kuluu`. docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json",
+ "recorded_at": 1798147799,
+ "ref": {
+  "camera.chase_distance": 4.0
+ },
+ "ref_missing": []
+}

@@ -1590,6 +1590,15 @@
    "bead": "kuluu-next-zqlo.31.4",
    "evidence": "docs/ui-check-batch9a-record-implement-084c-w190-20261224.json; artifacts/implement-084c-w190/friend_badges_4x.png",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell Concierge listing: Escape returns to 'What do you desire?', a second Escape ends the event",
+   "status": "matched",
+   "reason": "Same menu, same c2s 0x05B count, order and payload in both clients; no packet on the list Escape.",
+   "bead": "kuluu-next-f6s0.66.29",
+   "evidence": "docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json",
+   "identity": "november"
   }
  ]
 }
