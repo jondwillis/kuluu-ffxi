@@ -135,7 +135,7 @@ fn chat_input_bar() -> (
             margin: UiRect::top(bar_margin_top(false)),
             // No vertical padding: the content box must hold a whole text line,
             // or the clip cuts the foot of the caret and of descenders.
-            padding: UiRect::horizontal(pt(4.0)),
+            padding: UiRect::horizontal(pt(INPUT_PADDING_PX)),
             border: UiRect::all(pt(INPUT_BORDER_PX)),
             align_items: AlignItems::Center,
             overflow: Overflow::clip(),
@@ -150,6 +150,9 @@ fn chat_input_bar() -> (
 
 pub const INPUT_HEIGHT_PX: f32 = 24.0;
 const INPUT_BORDER_PX: f32 = 1.0;
+const INPUT_PADDING_PX: f32 = 4.0;
+/// Characters of a short chat command and its space, such as `/s `.
+const COMMAND_PREFIX_CELLS: f32 = 3.0;
 /// From the bar's lower edge up to the top of the mode tab, which stands on the
 /// inner edge of the bar's top border.
 pub(super) const MODE_TAB_TOP_PX: f32 = INPUT_HEIGHT_PX - INPUT_BORDER_PX + TAB_HEIGHT.pt();
@@ -243,6 +246,13 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
 fn chat_input_advance() -> f32 {
     kuluu_render_ui::ui_font::text_width_px("0", style::text_size::BODY.pt())
         + style::text_size::CHAT_TRACKING_PX
+}
+
+/// From the bar's left edge to where a message starts after a short chat
+/// command, where the reference phrase list starts
+/// (artifacts/implement-084c-w167/bracket_pair_4x.png).
+pub(super) fn message_start_px() -> f32 {
+    INPUT_BORDER_PX + INPUT_PADDING_PX + COMMAND_PREFIX_CELLS * chat_input_advance()
 }
 
 /// Left shift that keeps the caret visible in a clipped composer row. The

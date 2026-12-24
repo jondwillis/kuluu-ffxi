@@ -6,7 +6,7 @@
 
 use bevy::prelude::*;
 
-use crate::hud::chat_input::{ChatInputBar, MODE_TAB_TOP_PX};
+use crate::hud::chat_input::{message_start_px, ChatInputBar, MODE_TAB_TOP_PX};
 use crate::hud::macro_editor::{edit_window_on_top, EditField};
 use crate::hud::menu_list::{self, MenuList, MenuListRow, RowText};
 use crate::hud::style::{self, pt, space, text_size, theme};
@@ -57,7 +57,7 @@ fn spawn_window(mut commands: Commands, bars: Query<&ChildOf, Added<ChatInputBar
     for stack in &bars {
         let (list, mut body, fill, border) = menu_list::frame();
         body.position_type = PositionType::Absolute;
-        body.left = Val::ZERO;
+        body.left = pt(message_start_px());
         body.bottom = pt(MODE_TAB_TOP_PX);
         body.width = space::PHRASE_LIST_WIDTH.val();
         commands
@@ -87,7 +87,7 @@ fn spawn_window(mut commands: Commands, bars: Query<&ChildOf, Added<ChatInputBar
 }
 
 /// Hangs the open list under the macro line under edit, and returns it onto
-/// the chat mode tab otherwise.
+/// the chat mode tab, under the start of the message, otherwise.
 fn place_window(
     mut commands: Commands,
     mode: Option<Res<InputMode>>,
@@ -103,12 +103,13 @@ fn place_window(
         .and_then(|(_, _, _, cursor)| fields.iter().find(|(_, field)| field.0 == cursor))
         .map(|(entity, _)| entity);
     let chat = bars.single().ok().map(ChildOf::parent);
-    let (top, bottom) = match line {
-        Some(_) => (Val::Percent(100.0), Val::Auto),
-        None => (Val::Auto, pt(MODE_TAB_TOP_PX)),
+    let (left, top, bottom) = match line {
+        Some(_) => (Val::ZERO, Val::Percent(100.0), Val::Auto),
+        None => (pt(message_start_px()), Val::Auto, pt(MODE_TAB_TOP_PX)),
     };
     for (list, mut node, child_of) in &mut lists {
-        if node.top != top || node.bottom != bottom {
+        if node.left != left || node.top != top || node.bottom != bottom {
+            node.left = left;
             node.top = top;
             node.bottom = bottom;
         }
@@ -149,12 +150,12 @@ mod tests {
     use crate::hud::macro_editor::FIELD_LINE1;
     use kuluu_render_ui::input_mode::{ChatBuffer, MenuKind, MenuStack};
 
-    fn placed(app: &mut App) -> (Entity, Val, Val) {
+    fn placed(app: &mut App) -> (Entity, Val, Val, Val) {
         app.update();
         app.world_mut()
             .query_filtered::<(&ChildOf, &Node), With<PhrasePickerList>>()
             .single(app.world())
-            .map(|(child_of, node)| (child_of.parent(), node.top, node.bottom))
+            .map(|(child_of, node)| (child_of.parent(), node.left, node.top, node.bottom))
             .unwrap()
     }
 
@@ -203,6 +204,7 @@ mod tests {
             .single(app.world())
             .unwrap();
         assert_eq!(node.bottom, pt(MODE_TAB_TOP_PX));
+        assert_eq!(node.left, pt(message_start_px()));
         assert_eq!(node.width, space::PHRASE_LIST_WIDTH.val());
     }
 
@@ -218,7 +220,12 @@ mod tests {
         let stack = app.world_mut().spawn_empty().id();
         app.world_mut().spawn((ChatInputBar, ChildOf(stack)));
         let line = app.world_mut().spawn(EditField(FIELD_LINE1)).id();
-        let above_chat = (stack, Val::Auto, pt(MODE_TAB_TOP_PX));
+        let above_chat = (
+            stack,
+            pt(message_start_px()),
+            Val::Auto,
+            pt(MODE_TAB_TOP_PX),
+        );
         assert_eq!(placed(&mut app), above_chat);
 
         let mut menu = MenuStack::root();
@@ -229,7 +236,10 @@ mod tests {
         });
         menu.current_mut().unwrap().cursor = FIELD_LINE1;
         *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(menu);
-        assert_eq!(placed(&mut app), (line, Val::Percent(100.0), Val::Auto));
+        assert_eq!(
+            placed(&mut app),
+            (line, Val::ZERO, Val::Percent(100.0), Val::Auto)
+        );
 
         app.world_mut().resource_mut::<PhrasePickerView>().position = None;
         assert_eq!(placed(&mut app), above_chat);
