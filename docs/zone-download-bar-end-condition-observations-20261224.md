@@ -22,8 +22,8 @@ The top help bar has three independent parts. Each has its own wait:
 
 | Part | Shown while |
 | --- | --- |
-| Left round icon, near "Help" | the all-loaded inventory packet (s2c 0x01D, state 1) has not arrived |
-| Right round icon (bag) | the carried containers have not arrived; it ends with, or up to one datagram before, the left icon |
+| Right icon (bag) | the all-loaded inventory packet (s2c 0x01D, state 1) has not arrived |
+| Left icon | the first containers have not arrived; the first item of a later container ends it. It ends with the bag icon, or one datagram (0.4 s) before |
 | Centred "Downloading data ..." | a request that the client marked as pending has no reply |
 
 The centred text is a general marker: several menus also raise it for their own requests.
@@ -76,7 +76,7 @@ A slower server queue in that run is the likely cause (inferred).
   Output: the client asks for conquest data (c2s 0x05A), and the bar with the centred text is up over the drawn world.
 - Input: s2c 0x05E for that arrival. Output: the text ends on that frame. The bar is gone within about 1 s, and the compass returns.
 - Input: actors, or no actors, before 0x05E. Output: no effect on the bar.
-- Input: s2c 0x01D all-loaded. Output: the two round icons end. The text and the bar stay.
+- Input: s2c 0x01D all-loaded. Output: the bag icon ends, and the left icon if it is still up. The text and the bar stay.
 - Input: a position update with no zone change. Output: no bar.
 
 ## What Kuluu has
@@ -84,7 +84,7 @@ A slower server queue in that run is the likely cause (inferred).
 - `SessionState::conquest_world` (`kuluu-session/src/state/apply_connection.rs`) clears on each zone change.
   `apply_conquest` in `apply_character.rs` sets it from 0x05E. The snapshot carries it as `SceneSnapshot::conquest_world`.
 - `kuluu/src/view_native/conquest.rs` already sends 0x05A when that value is missing in a zone. No new packet is needed.
-- 0x01D all-loaded already raises `AgentEvent::InventoryReady`, if the round icons are added.
+- 0x01D all-loaded already raises `AgentEvent::InventoryReady`, if the two icons are added.
 - A fix changes `streaming_done` and its caller `publish_zone_arrival` in `kuluu/src/view_native/zone_transition.rs`:
   the Streaming phase ends when `conquest_world` is present for the current arrival.
   `ActorStream`, `joins_zone_population`, and `ENTITY_SETTLE_SECS` then have no use there.
