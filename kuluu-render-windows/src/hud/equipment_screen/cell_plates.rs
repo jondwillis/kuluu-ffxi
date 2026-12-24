@@ -1,11 +1,12 @@
 //! Owned plates under the equipment grid cells. The selected slot's plate
-//! takes the orange focus tint, as the comparison plate does.
+//! takes the shared plate's focus tint and edge.
 
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 
 use super::{screen_state, EquipCellArt, EquipCellArtReady, EquipCellArtRequest, ScreenState};
-use crate::hud::style::{theme, Length};
+use crate::hud::chrome::equip_plate_colors;
+use crate::hud::style::Length;
 use crate::hud::HudCursorArt;
 
 /// The plate's edge, the size of the installed `keytops3` 51 plate.
@@ -48,13 +49,13 @@ pub(super) fn draw_owned(
     if selection(art) != HudCursorArt::Owned {
         return;
     }
-    let normal = theme::CELL_EDGE.with_alpha(0.45);
+    let (fill, edge) = equip_plate_colors(false);
     for (cell, request) in &cells {
         let plate = commands
             .spawn((
                 EquipCellArt {
                     slot: request.slot,
-                    normal,
+                    normal: fill.0,
                 },
                 OwnedCellPlate,
                 Node {
@@ -66,13 +67,8 @@ pub(super) fn draw_owned(
                     border: UiRect::all(Length::points(1.0).val()),
                     ..default()
                 },
-                BackgroundColor(normal),
-                BorderColor {
-                    left: theme::CELL_BG,
-                    top: theme::CELL_BG,
-                    right: theme::FRAME_EDGE.with_alpha(0.5),
-                    bottom: theme::FRAME_EDGE.with_alpha(0.5),
-                },
+                fill,
+                edge,
                 Pickable::IGNORE,
             ))
             .id();
@@ -83,25 +79,23 @@ pub(super) fn draw_owned(
     }
 }
 
-/// Tints the selected slot's owned plate with the comparison plate's focus factor.
+/// Marks the selected slot's owned plate as focused.
 pub(super) fn tint_owned(
     mode: Res<kuluu_render_ui::input_mode::InputMode>,
-    mut plates: Query<(&EquipCellArt, &mut BackgroundColor), With<OwnedCellPlate>>,
+    mut plates: Query<
+        (&EquipCellArt, &mut BackgroundColor, &mut BorderColor),
+        With<OwnedCellPlate>,
+    >,
 ) {
     let selected = match screen_state(&mode) {
         ScreenState::Closed => return,
         ScreenState::SlotPicker { selected_slot }
         | ScreenState::StoragePicker { selected_slot, .. } => selected_slot,
     };
-    for (art, mut background) in &mut plates {
-        let want = if art.slot == Some(selected) {
-            theme::CURSOR.with_alpha(art.normal.alpha())
-        } else {
-            art.normal
-        };
-        if background.0 != want {
-            background.0 = want;
-        }
+    for (art, mut background, mut border) in &mut plates {
+        let (fill, edge) = equip_plate_colors(art.slot == Some(selected));
+        background.set_if_neq(fill);
+        border.set_if_neq(edge);
     }
 }
 
@@ -133,9 +127,9 @@ mod tests {
         let plates = |app: &mut App| {
             let world = app.world_mut();
             world
-                .query_filtered::<(&EquipCellArt, &BackgroundColor), With<OwnedCellPlate>>()
+                .query_filtered::<(&EquipCellArt, &BackgroundColor, &BorderColor), With<OwnedCellPlate>>()
                 .iter(world)
-                .map(|(art, background)| (art.slot, background.0))
+                .map(|(art, background, border)| (art.slot, *background, *border))
                 .collect::<Vec<_>>()
         };
         let requests = {
@@ -148,12 +142,12 @@ mod tests {
         assert!(requests >= 16);
         let owned = plates(&mut app);
         assert_eq!(owned.len(), requests);
-        for (slot, color) in owned {
-            if slot == Some(EquipmentIndex::Main) {
-                assert_eq!(color, theme::CURSOR.with_alpha(0.45));
-            } else {
-                assert_eq!(color, theme::CELL_EDGE.with_alpha(0.45));
-            }
+        for (slot, fill, edge) in owned {
+            assert_eq!(
+                (fill, edge),
+                equip_plate_colors(slot == Some(EquipmentIndex::Main)),
+                "owned plates take the shared plate"
+            );
         }
 
         *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::ClientDat;
