@@ -324,6 +324,7 @@ fn empty_template() -> SpriteTemplate {
         indices: Vec::new(),
         colors: Vec::new(),
         normals: Vec::new(),
+        parts: Vec::new(),
     }
 }
 
@@ -357,7 +358,7 @@ fn element_field(
     if half_extent.x == 0.0 || half_extent.y == 0.0 {
         return None;
     }
-    let alpha = draw.factor_alpha.max(0.0);
+    let alpha = super::drawn_alpha(&draw, 1.0).max(0.0);
     if (alpha * f32::from(u8::MAX)) < 1.0 {
         return None;
     }

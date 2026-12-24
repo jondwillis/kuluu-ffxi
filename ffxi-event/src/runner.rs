@@ -500,6 +500,14 @@ impl DialogRunner {
         self.vm.set_player_name(name);
     }
 
+    /// Install the actors' display names; see [`EventVm::set_actor_names`].
+    pub fn set_actor_names(
+        &mut self,
+        names: std::sync::Arc<std::collections::HashMap<u16, String>>,
+    ) {
+        self.vm.set_actor_names(names);
+    }
+
     /// Install the local player's race code for the VM's player-data operand;
     /// see [`EventVm::set_player_race`].
     pub fn set_player_race(&mut self, race: u8) {

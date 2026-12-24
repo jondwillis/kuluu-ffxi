@@ -3457,6 +3457,9 @@ pub struct ItemHelpLine {
     /// The item DAT type the line belongs to; a different type ignores it.
     /// `None` when the decoder already chose the item.
     pub item_type: Option<u8>,
+    /// The window draws the line in grey: the item is void.
+    #[serde(default)]
+    pub greyed: bool,
 }
 
 /// The standard augments of one item instance: five packed words, augment id
@@ -3519,6 +3522,19 @@ pub struct LogoutCountdown {
     pub seconds_remaining: u16,
     pub shutdown: bool,
 }
+
+/// How long after the player confirms an exit or floor change through the Mog
+/// House door the reference keeps the HUD drawn, its menu included, and then
+/// closes it and starts to fade
+/// (docs/mog-house-door-swing-kuluu-check-implement-084c-w39-20261224.json,
+/// `reference_fade_curve`). The session and the renderer both count from it.
+pub const MOG_HOUSE_EXIT_HUD_CLOSE_SECS: f32 = 1.22;
+
+/// Length of that fade to black, linear in displayed pixel value (same record).
+pub const MOG_HOUSE_EXIT_FADE_SECS: f32 = 1.03;
+
+/// From the confirm to the black screen.
+pub const MOG_HOUSE_EXIT_BLACK_SECS: f32 = MOG_HOUSE_EXIT_HUD_CLOSE_SECS + MOG_HOUSE_EXIT_FADE_SECS;
 
 /// Entity id of the client-local Mog House exit door.
 pub const MH_DOOR_NPC_ID: u32 = 0xFFFF_FF01;

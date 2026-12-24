@@ -1,0 +1,140 @@
+{
+ "bead": "kuluu-next-fk50.189",
+ "actor": "implement-084c-w40",
+ "date": "2026-12-24",
+ "host": "laptop (MacBook M1 Max)",
+ "identity": {
+  "kuluu": "e3b2e5762 (branch implement-084c-w40), --timing, baseline menu profile, 1280x720, focal 242",
+  "reference": "stored halves only, no new launch: xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0",
+  "server": "ephemeral local slot 1, --why time; not shared-server behaviour",
+  "frames": "artifacts/implement-084c-w40"
+ },
+ "method": "Mean luma of the named region over the Kuluu frames divided by the mean over the stored reference frames. Kuluu frames are resized from 2560x1440. Weather 2 for the w19 cells (grey sky) and weather 0 for the w30 cells.",
+ "cells": {
+  "a_noon": {
+   "reference": "artifacts/implement-084c-w19/s11-noon",
+   "vana_kuluu": "12.83 to 12.97 (reference 12.3)",
+   "day": 228096,
+   "streamR": 1.014,
+   "streamL": 1.034,
+   "ground": 0.984,
+   "before": {
+    "streamR": 1.242,
+    "streamL": 1.069
+   }
+  },
+  "a_night": {
+   "reference": "artifacts/implement-084c-w19/s11-night",
+   "vana_kuluu": "23.44 to 23.54 (reference 23.3)",
+   "day": 228096,
+   "streamR": 0.976,
+   "streamL": 1.021,
+   "ground": 1.037,
+   "before": {
+    "streamR": 1.138,
+    "streamL": 1.02
+   }
+  },
+  "b": {
+   "reference": "artifacts/implement-084c-w30/water_steep",
+   "pose": "!pos -338 -9 -466, pitch -0.932 (the reference eye), look-rot 64, standoff 3",
+   "vana_kuluu": "17.46 to 17.51 (reference 17.43)",
+   "day": 228094,
+   "region_700_150_1100_500": 0.914,
+   "region_20_320_560_560": 0.917,
+   "control_rock_regions": [
+    0.909,
+    0.928
+   ],
+   "before": [
+    1.152,
+    1.153
+   ],
+   "note": "The whole frame is about 0.92 of the reference, controls included."
+  },
+  "c": {
+   "reference": "artifacts/implement-084c-w30/water_far",
+   "pose": "!pos -292 -9 -466, pitch -0.757 (the reference eye), look-rot 128, standoff 3",
+   "vana_kuluu": "22.14 to 22.18 (reference 22.15)",
+   "day": 228094,
+   "region_100_60_1100_560": 1.017,
+   "control_regions": [
+    1.008,
+    1.012,
+    1.019
+   ]
+  }
+ },
+ "census_drawn_alpha": {
+  "noon": {
+   "ike1": 0.2745,
+   "ikm1": 0.1868,
+   "ikm2": 0.1294,
+   "ike2": 0.1098,
+   "ike3": 0.149
+  },
+  "reference_stored_alpha_ike1": 0.275
+ },
+ "result": "The pond sheet row is matched at noon and night.",
+ "recheck": {
+  "method": "Same build against the pre-cap build c9645482b (no kuluu-render* difference from this branch base), same pose and clock hour on one local server.",
+  "d_selbina": {
+   "pose": "zone 248 !pos 60 1.04 -60, look-rot 147, pitch -0.35, distance 4, focal 446, weather 0, Vana 16.1",
+   "box_100_250_350_400_median_rgb": {
+    "reference_w25": [
+     33,
+     105,
+     90
+    ],
+    "pre_cap": [
+     63,
+     129,
+     110
+    ],
+    "after": [
+     63,
+     130,
+     112
+    ]
+   },
+   "result": "unchanged by the cap; still differs; kuluu-next-fk50.193"
+  },
+  "e_valkurm_night": {
+   "pose": "zone 103 setPos(-752,-6,216,138), weather 1, Vana 23.5 to 23.8, chase pitch 0.51, yaw -3.8687",
+   "far_box_mean_luma": {
+    "reference_series_w23_range": [
+     26.9,
+     34.6
+    ],
+    "pre_cap": 38.8,
+    "after": 38.7
+   },
+   "result": "unchanged by the cap; still differs; kuluu-next-fk50.194"
+  },
+  "moon": {
+   "zone_123": {
+    "vana": 22.4,
+    "drawn_alpha": {
+     "moon": 0.506,
+     "kasa": 0.158
+    },
+    "pre_cap": {
+     "moon": 0.506,
+     "kasa": 0.158
+    }
+   },
+   "result": "no change; no reference launch"
+  },
+  "rom4_suny": {
+   "zone_46": {
+    "vana": "12.1 and 20.1",
+    "sun4_drawn_alpha": {
+     "pre_cap": 0.0,
+     "after": 0.0
+    }
+   },
+   "result": "no change",
+   "not_measured": "cld2 and clod cld3 (ROM4/0/26-29, zones 73-76) are instance zones; !zone and !pos did not enter zone 73 on the lazy server"
+  }
+ }
+}

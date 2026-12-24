@@ -23,6 +23,7 @@ pub(super) fn templates(mesh: &WeightedMesh) -> Vec<SpriteTemplate> {
                 .iter()
                 .map(|&rgba| Vec4::from_array(rgba.map(|v| f32::from(v) / 128.0)))
                 .collect(),
+            parts: Vec::new(),
         })
         .collect()
 }

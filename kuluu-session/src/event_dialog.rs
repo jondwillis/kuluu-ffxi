@@ -337,6 +337,9 @@ pub struct DialogSession {
     /// research/XiEvents/OpCodes/0x005B.md
     entity_types: std::collections::HashMap<u32, u8>,
     actor_table_positions: std::collections::HashMap<u32, u16>,
+    /// Entity display names by target index, as of the last event trigger. The
+    /// VM's 0xB7 case 1 reads them.
+    actor_names: Arc<std::collections::HashMap<u16, String>>,
     /// Party and alliance records that event member selectors resolve through.
     group: ffxi_event::vm::scene::GroupRoster,
     /// The global weather forecast table 0x72 GETWEATHER reads, loaded once
@@ -454,6 +457,7 @@ impl DialogSession {
             entity_positions: std::collections::HashMap::new(),
             entity_types: std::collections::HashMap::new(),
             actor_table_positions: std::collections::HashMap::new(),
+            actor_names: Arc::default(),
             group: Default::default(),
             weather_forecast: None,
             game_clock: None,
@@ -699,6 +703,7 @@ impl DialogSession {
                     runner.set_player_race(race);
                 }
                 runner.set_player_name(&self.player.name);
+                runner.set_actor_names(self.actor_names.clone());
                 if let Some(clock) = self.game_clock {
                     runner.set_game_clock(clock);
                 }
@@ -1686,6 +1691,21 @@ impl DialogSession {
         self.runner
             .as_ref()
             .is_some_and(|r| r.controls_player_position())
+    }
+
+    /// Take the names the next event reads for its actors: the session's
+    /// target-index table joined with its entity names.
+    pub(crate) fn set_actor_names(
+        &mut self,
+        targets: &std::collections::HashMap<u16, u32>,
+        names: &std::collections::HashMap<u32, String>,
+    ) {
+        self.actor_names = Arc::new(
+            targets
+                .iter()
+                .filter_map(|(&index, id)| Some((index, names.get(id)?.clone())))
+                .collect(),
+        );
     }
 
     pub(crate) fn drain_scene_actions(
@@ -3754,7 +3774,7 @@ pub fn substitute_nums(text: String, params: &[i32]) -> String {
 /// The player's current offset from UTC. The reference prints a date in the
 /// offset in force now, with no daylight-saving change for the date itself
 /// (a 2028-10-15 date printed at UTC-8 on a machine in Pacific time).
-fn local_utc_offset_secs() -> i32 {
+pub(crate) fn local_utc_offset_secs() -> i32 {
     use chrono::Offset;
     chrono::Local::now().offset().fix().local_minus_utc()
 }
@@ -3805,9 +3825,9 @@ pub fn substitute_dates(text: String, params: &[i32], utc_offset_secs: i32) -> S
 }
 
 /// "2026, Dec. 2 12:42:31": year, abbreviated month, day, then the time with
-/// an unpadded hour. Only "Dec." is observed; the other abbreviations follow
-/// its pattern.
-fn earth_time_string(t: &chrono::NaiveDateTime) -> String {
+/// an unpadded hour. Only "Nov." and "Dec." are observed; the other
+/// abbreviations follow their pattern.
+pub(crate) fn earth_time_string(t: &chrono::NaiveDateTime) -> String {
     use chrono::{Datelike, Timelike};
     const MONTHS: [&str; 12] = [
         "Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.",
@@ -5418,6 +5438,19 @@ fn snapshot_actor_flag(
 
 #[cfg(test)]
 pub(crate) mod tests {
+    #[test]
+    fn actor_names_join_target_indices_to_entity_names() {
+        let mut session = super::DialogSession::new(None, "Tester".into());
+        session.set_actor_names(
+            &std::collections::HashMap::from([(0x0DA, 0x0110_00DA), (0x0E8, 0x0110_00E8)]),
+            &std::collections::HashMap::from([(0x0110_00DA, "Tuffle-Buffle".to_string())]),
+        );
+        assert_eq!(
+            *session.actor_names,
+            std::collections::HashMap::from([(0x0DA, "Tuffle-Buffle".to_string())])
+        );
+    }
+
     #[test]
     fn gil_amounts_group_digits_and_default_to_zero() {
         let text = "GIL:{Gil:0} {Gil:1} {Gil:2}".to_string();

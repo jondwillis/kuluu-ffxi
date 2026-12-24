@@ -52,6 +52,8 @@ pub struct MoveEnvParams<'w, 's> {
     pub departures: Option<Res<'w, kuluu_render::mount_departure::MountDepartures>>,
     /// A crossed zone line awaiting the server's answer holds the player.
     pub zone_line_hold: Option<Res<'w, kuluu_render::zone_line_hold::ZoneLineHold>>,
+    /// A Mog House exit fade holds the player from its confirm to the zone change.
+    pub mog_house_exit_hold: Option<Res<'w, kuluu_render::mog_house_exit_hold::MogHouseExitHold>>,
     /// The wire entity's link to its actor root: FfxiRenderActor lives on the
     /// root (ffxi_actor_render.rs spawn_live_actor), not on the tracked entity.
     pub roots: Query<'w, 's, &'static kuluu_render::ffxi_actor_render::FfxiRenderRoot>,
@@ -1650,6 +1652,10 @@ pub fn dispatch_movement_system(
         || env
             .zone_line_hold
             .as_deref()
+            .is_some_and(|hold| hold.holds_player())
+        || env
+            .mog_house_exit_hold
+            .as_deref()
             .is_some_and(|hold| hold.holds_player());
     let snapshot_driven =
         snapshot_drives_movement(state.snapshot.current_goal.as_ref()) || dialog_driven;
@@ -2219,9 +2225,9 @@ pub fn dispatch_movement_system(
         forward = 0;
         strafe = 0;
     }
-    // A knockback (research/xim EffectRoutineInterpolatedEffects.kt
-    // KnockBackInstance: lockMovement for the whole run) beats the keys and
-    // the draw hold alike. Its shove is added to the walker step below, under
+    // A knockback's lock holds while its shove moves
+    // (docs/knockback-event-door-trigger-map-static-research-20261202.md, dwfc.7.7)
+    // and beats the keys and the draw hold alike. Its shove is added to the walker step below, under
     // collision, whatever the keys say; the server forced move (the reactor
     // override) still outranks both, it returns before this system moves.
     let knockback = *env.self_knockback;
@@ -2479,7 +2485,15 @@ pub fn dispatch_movement_system(
             None
         };
 
-    if forward == 0 && strafe == 0 && player_rotate_u8 == 0 && !steer_in_chase && !shoved {
+    // A knockback's facing is taken once, so it must reach the branch that applies
+    // it even on a frame whose shove has no whole tick yet.
+    if forward == 0
+        && strafe == 0
+        && player_rotate_u8 == 0
+        && !steer_in_chase
+        && !shoved
+        && knockback.face_toward.is_none()
+    {
         // Standing Q/E turns the body in place and the camera owes the same
         // turn, so it follows round from wherever it sits instead of resetting
         // behind the body.
@@ -4078,6 +4092,27 @@ mod tests {
         let (_, from) = drive.tick();
         let (_, to) = drive.tick();
         assert!((to - from).length() > 0.01, "released: {from:?} -> {to:?}");
+    }
+
+    #[test]
+    fn a_mog_house_exit_fade_stops_a_held_run() {
+        let mut drive = MoveDrive::new();
+        let generation = drive
+            .app
+            .world()
+            .resource::<SceneState>()
+            .snapshot
+            .zone_generation;
+        let mut hold = kuluu_render::mog_house_exit_hold::MogHouseExitHold::default();
+        hold.begin(generation);
+        drive.app.insert_resource(hold);
+        drive.press(KeyCode::KeyW);
+        let (_, before) = drive.tick();
+        let (_, after) = drive.tick();
+        assert!(
+            (after - before).length() < 1e-3,
+            "held: {before:?} -> {after:?}"
+        );
     }
 
     /// A refused zone line resets the player turned 180 degrees with the run

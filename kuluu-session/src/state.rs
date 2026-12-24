@@ -2069,6 +2069,17 @@ pub struct ItemSlot {
     pub ready: Option<bool>,
 }
 
+/// The extra item help line an item's exdata gives.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ExdataHelpLine {
+    pub line: String,
+    /// The item DAT type the line belongs to; `None` when the decoder already
+    /// chose the item.
+    pub item_type: Option<u8>,
+    /// The line draws in grey.
+    pub greyed: bool,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum InventoryUpdate {
@@ -2113,9 +2124,9 @@ pub enum InventoryUpdate {
         /// Extdata bytes 0 and 1 (augment kind and sub-kind) for kinds 2 and 3.
         #[serde(default)]
         augment_header: Option<[u8; 2]>,
-        /// The item help's extra line, from a Chocobet ticket's exdata.
+        /// The item help's extra line, from the item's exdata.
         #[serde(default)]
-        help_line: Option<(String, Option<u8>)>,
+        help_line: Option<ExdataHelpLine>,
     },
 
     /// The extdata of a Maze Tabula from an authoritative ITEM_ATTR for this
@@ -5803,6 +5814,17 @@ pub enum MogHouseExit {
 }
 
 impl MogHouseExit {
+    /// Whether this exit is one the reference fades out for: the area the player
+    /// entered from, or the other floor
+    /// (docs/mog-house-door-swing-kuluu-check-implement-084c-w39-20261224.json,
+    /// `reference_fade_curve`). District and garden exits were not observed.
+    pub fn fades_out(self) -> bool {
+        matches!(
+            self,
+            MogHouseExit::Home { .. } | MogHouseExit::Mog1F { .. } | MogHouseExit::Mog2F { .. }
+        )
+    }
+
     /// Inverse of `wire_pair` for the city district exits (LSB MYROOMEXITBIT
     /// 1..=5, 9); any other bit is the mode-0 `Home` exit echoing that bit.
     pub fn from_bit_slot(bit: u8, slot: u8) -> Self {

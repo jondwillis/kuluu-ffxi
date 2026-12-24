@@ -2,6 +2,8 @@ mod census;
 mod child_frame;
 use child_frame::{refresh_child, AnchorState, FrameTrail, REFERENCE_TICK_FRAMES};
 mod distortion_mesh;
+mod mesh_parts;
+pub use mesh_parts::attach_particle_mesh_parts;
 pub(crate) mod draw_filter;
 mod haze;
 mod projected;
@@ -488,6 +490,9 @@ struct SpriteTemplate {
     // Per `positions` entry; only lit elements read them. D3m, MMB and weighted meshes carry
     // vertex normals; sprite sheets carry none and stay unlit.
     normals: Vec<Vec3>,
+    // The index runs of a mesh that draws more than one texture, in draw order; empty for a
+    // mesh with one.
+    parts: Vec<mesh_parts::TemplatePart>,
 }
 
 // The fixed-function colour tables live in ffxi_particle.wesl (per stage, with D3D8 saturation
@@ -852,6 +857,8 @@ struct LiveGenerator {
     age_frames: f32,
     emit_window_frames: f32,
     mesh: Handle<Mesh>,
+    // The meshes of `template.parts` after the first, which `mesh` draws.
+    part_meshes: Vec<Handle<Mesh>>,
     entity: Entity,
     // An auto-run generator has no emit window. It emits until a stop or dampen stage
     // addresses it (see `auto_owner` and `origin_routine`). An actor auto-run generator also
@@ -1208,6 +1215,7 @@ impl LiveGenerator {
             age_frames: 0.0,
             emit_window_frames: 0.0,
             mesh,
+            part_meshes: Vec::new(),
             entity,
             auto_run: false,
             orientation: None,
@@ -5569,8 +5577,11 @@ pub fn sync_particle_meshes(
         if drawable {
             let key = mesh_key(g, view, &clock);
             if needs_rebuild(&g.built_key, &key) {
+                mesh_parts::allocate(g, &mut meshes);
+                let mut part_meshes = None;
                 if let Some(mut mesh) = meshes.get_mut(&g.mesh) {
                     rebuild_mesh(g, view, &clock, &mut mesh);
+                    part_meshes = mesh_parts::split(&mut mesh, &g.template.parts);
                     g.built_key = key;
                     if trace_rebuilds {
                         let row = trace
@@ -5580,6 +5591,9 @@ pub fn sync_particle_meshes(
                         row.0 += 1;
                         row.1 = g.particles.len() * g.template.positions.len();
                     }
+                }
+                if let Some(split) = part_meshes {
+                    mesh_parts::store(g, split, &mut meshes);
                 }
             }
         } else if trace_rebuilds {
@@ -5634,7 +5648,10 @@ struct ParticleDraw {
     // Stage 1's F argument (TEXTUREFACTOR): the generator colour after the time-of-day,
     // day-of-week and moon-phase modulations, in raw byte/255 space.
     factor_rgb: Vec3,
+    // The stored element alpha, without the time-of-day sample or the weather weight.
     factor_alpha: f32,
+    // The time-of-day alpha sample times the weather weight. See `drawn_alpha`.
+    fade: f32,
     world: Vec3,
     // The actor fit of the particle's attach frame, which multiplies the drawn mesh.
     model_fit: Vec3,
@@ -5728,19 +5745,18 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
     // research/xim ParticleGeneratorParser.kt sec3Handler ClockValueUpdater — 0x3C/0x3D/0x3E
     // assign the particle's colour channel from a time-of-day curve, 0x3F multiplies alpha.
     // This is the sun's authored dawn/noon/dusk ramp: the disc is not tinted by a formula.
-    let mut alpha = alpha;
+    let mut tod_alpha = 1.0;
     for (channel, track) in g.tracks.tod_color.iter().enumerate() {
         let Some(track) = track.as_ref().filter(|_| g.def.tod_color_driven[channel]) else {
             continue;
         };
         let v = track.sample(clock.day_fraction);
         match channel {
-            TOD_ALPHA_CHANNEL => {
-                alpha *= v;
-            }
+            TOD_ALPHA_CHANNEL => tod_alpha *= v,
             _ => rgb[channel] = v,
         }
     }
+    let mut alpha = alpha;
     // research/xim Particle.kt getColor() — the day-of-week tint is applied first,
     // then the moon-phase tint, each as a 2x modulate (out = min(1, out * 2 * c)). Both use
     // Color.modulateInPlace (Color.kt), which scales alpha too, and NOT the rgb-only
@@ -5780,7 +5796,7 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
     } else {
         1.0
     };
-    let factor_alpha = tfactor_alpha(&g.def, g.draw_path, alpha) * alpha_lift * g.alpha_scale;
+    let factor_alpha = tfactor_alpha(&g.def, g.draw_path, alpha) * alpha_lift;
 
     ParticleDraw {
         model_fit: particle_frame(g, p).model_fit,
@@ -5796,8 +5812,17 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
             .map(|t| t.sample_from(progress, Some(p.scale_z_seed))),
         factor_rgb: rgb,
         factor_alpha,
+        fade: tod_alpha * g.alpha_scale,
         world,
     }
+}
+
+// The alpha an element draws with. The reference caps the product of the time-of-day sample,
+// the weather weight and the distance fade at 1, on alpha only
+// (docs/celestial-modulate-observations-implement-084c-w30-20261224.json,
+// rule_1_drawn_alpha). `tint_from_tracks` caps the star sheets the same way.
+fn drawn_alpha(draw: &ParticleDraw, distance_alpha: f32) -> f32 {
+    draw.factor_alpha * (draw.fade * distance_alpha).min(1.0)
 }
 
 // The depth-axis scale rebuild_mesh applies. A flat sprite quad has z = 0, so its depth scale
@@ -6073,7 +6098,7 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
                     scale: [spatial(draw.scale.x), spatial(draw.scale.y)],
                     scale_z: Some(spatial(depth_scale(g, axial, &draw))),
                     factor_rgb: draw.factor_rgb.to_array().map(color),
-                    factor_alpha: color(draw.factor_alpha * m),
+                    factor_alpha: color(drawn_alpha(&draw, m)),
                     rotation: p.rotation.to_array().map(spatial),
                     cloud_age: (!p.cloud.is_empty()).then(|| spatial(p.age_frames)),
                     uv: p.uv.to_array().map(spatial),
@@ -6368,7 +6393,7 @@ fn rebuild_mesh_shifted(
         .then(|| xz_billboard_basis(cam.rot, g.vel_basis));
 
     for p in &g.particles {
-        let mut draw = particle_draw(g, p, clock);
+        let draw = particle_draw(g, p, clock);
         // sec3 0x2E DrawDistanceUpdater: fade the element's alpha by camera distance and cull
         // it at zero (research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp
         // CYyGenerator::ElemIdle case 0x2E; research/xim ParticleUpdaters.kt
@@ -6378,7 +6403,7 @@ fn rebuild_mesh_shifted(
         if m == 0.0 {
             continue;
         }
-        draw.factor_alpha *= m;
+        let alpha = drawn_alpha(&draw, m);
         let weights = weighted::weights(
             g,
             particle_progress(p),
@@ -6444,7 +6469,7 @@ fn rebuild_mesh_shifted(
                     None => *vertex,
                 };
                 colors.push(color.to_array());
-                factors.push(draw.factor_rgb.extend(draw.factor_alpha).to_array());
+                factors.push(draw.factor_rgb.extend(alpha).to_array());
             }
             indices.extend(tpl.indices.iter().map(|&idx| base + idx));
         }
@@ -6550,6 +6575,7 @@ fn sprite_template(d3m: &ffxi_dat::d3m::D3m) -> Option<SpriteTemplate> {
             .iter()
             .map(|v| Vec3::from_array(v.normal))
             .collect(),
+        parts: Vec::new(),
     })
 }
 
@@ -6594,11 +6620,26 @@ fn mmb_mesh(
     undither: bool,
 ) -> Option<(SpriteTemplate, Option<Handle<Image>>, D3mDrawPath)> {
     let mmb = assets.mmbs.get(&def.mesh_id)?;
-    let template = mmb_sprite_template(mmb)?;
-    let tex = assets
-        .images_by_name
-        .get(&mmb.texture_name)
-        .map(|t| images.add(to_image(t, undither)));
+    let mut template = mmb_sprite_template(mmb)?;
+    let mut bind = |name: &str| {
+        assets
+            .images_by_name
+            .get(name)
+            .map(|t| images.add(to_image(t, undither)))
+    };
+    let tex = if mmb.parts.len() > 1 {
+        template.parts = mmb
+            .parts
+            .iter()
+            .map(|part| mesh_parts::TemplatePart {
+                index_count: part.index_count,
+                texture: bind(&part.texture_name),
+            })
+            .collect();
+        template.parts[0].texture.clone()
+    } else {
+        bind(&mmb.texture_name)
+    };
     let path = if tex.is_some() {
         D3mDrawPath::Mmb
     } else {
@@ -6672,7 +6713,7 @@ fn linked_zone_mesh(
     Option<Handle<Image>>,
     D3mDrawPath,
 )> {
-    let (template, frames) = match &link.mesh {
+    let (mut template, frames) = match &link.mesh {
         LinkedMesh::D3m(d3m) => (sprite_template(d3m)?, Vec::new()),
         LinkedMesh::SpriteSheet(sheet) => {
             let frames = sprite_sheet_templates(sheet);
@@ -6684,10 +6725,22 @@ fn linked_zone_mesh(
         }
         LinkedMesh::Mmb(mmb) => (mmb_sprite_template(mmb)?, Vec::new()),
     };
-    let tex = link
-        .texture
-        .as_ref()
-        .map(|t| images.add(to_image(t, undither)));
+    let mut bind = |t: &ffxi_dat::texture::DecodedTexture| images.add(to_image(t, undither));
+    let tex = match &link.mesh {
+        LinkedMesh::Mmb(mmb) if !link.part_textures.is_empty() => {
+            template.parts = mmb
+                .parts
+                .iter()
+                .zip(&link.part_textures)
+                .map(|(part, texture)| mesh_parts::TemplatePart {
+                    index_count: part.index_count,
+                    texture: texture.as_ref().map(&mut bind),
+                })
+                .collect();
+            template.parts.first().and_then(|part| part.texture.clone())
+        }
+        _ => link.texture.as_ref().map(&mut bind),
+    };
     let path = match (&link.mesh, tex.is_some()) {
         (LinkedMesh::Mmb(_), true) => D3mDrawPath::Mmb,
         (LinkedMesh::Mmb(_), false) => D3mDrawPath::MmbUntextured,
@@ -6814,6 +6867,7 @@ fn resolve_mesh(
                 indices: Vec::new(),
                 colors: Vec::new(),
                 normals: Vec::new(),
+                parts: Vec::new(),
             },
             Vec::new(),
             None,
@@ -6866,6 +6920,7 @@ fn sprite_sheet_templates(ss: &ParticleSpriteSheet) -> Vec<SpriteTemplate> {
                     })
                     .collect(),
                 normals: Vec::new(),
+                parts: Vec::new(),
             })
         })
         .collect()
@@ -6895,6 +6950,7 @@ fn mmb_sprite_template(mmb: &MmbSpriteMesh) -> Option<SpriteTemplate> {
         indices: mmb.indices.clone(),
         colors: mmb.colors.iter().map(|c| Vec4::from_array(*c)).collect(),
         normals: mmb.normals.iter().map(|n| Vec3::from_array(*n)).collect(),
+        parts: Vec::new(),
     })
 }
 
@@ -7168,6 +7224,7 @@ mod tests {
                 indices: vec![0, 1, 2],
                 colors: vec![Vec4::ONE; 3],
                 normals: Vec::new(),
+                parts: Vec::new(),
             },
             draw_path: D3mDrawPath::D3m,
             sprite_frames: Vec::new(),
@@ -7180,6 +7237,7 @@ mod tests {
             age_frames: 0.0,
             emit_window_frames: window,
             mesh: Handle::default(),
+            part_meshes: Vec::new(),
             entity: Entity::PLACEHOLDER,
             auto_run: false,
             orientation: None,
@@ -7689,6 +7747,31 @@ mod tests {
         );
     }
 
+    #[test]
+    fn time_of_day_and_distance_alpha_is_capped_at_one() {
+        const STORED: f32 = 70.0 / 255.0;
+        let mut d = def(ROUTINE_FPS, 1.0, 1);
+        d.init_color = [1.0, 1.0, 1.0, STORED];
+        d.tod_color_driven[TOD_ALPHA_CHANNEL] = true;
+        let mut g = live(d, ROUTINE_FPS);
+        advance(&mut g, 2.0);
+        let clock = CelestialClock::default();
+        let stored = expected_factor_alpha(STORED);
+        for (time_of_day, distance, expected) in [
+            (1.662, 1.0, stored),
+            (1.6125, 0.8312, stored),
+            (1.3725, 0.3932, stored * 1.3725 * 0.3932),
+        ] {
+            g.tracks.tod_color[TOD_ALPHA_CHANNEL] = Some(ramp(time_of_day, time_of_day));
+            let draw = particle_draw(&g, &g.particles[0], &clock);
+            let alpha = drawn_alpha(&draw, distance);
+            assert!(
+                (alpha - expected).abs() < 1e-6,
+                "{time_of_day} x {distance}: {alpha}, expected {expected}"
+            );
+        }
+    }
+
     /// One colour on every template vertex, so a stage-chain expectation is a single number
     /// per particle instead of a gradient.
     fn set_template_color(g: &mut LiveGenerator, rgba: Vec4) {
@@ -7699,7 +7782,7 @@ mod tests {
     // multiplies against the template colour.
     fn drawn_factor(g: &LiveGenerator, clock: &CelestialClock) -> Vec4 {
         let draw = particle_draw(g, &g.particles[0], clock);
-        draw.factor_rgb.extend(draw.factor_alpha)
+        draw.factor_rgb.extend(drawn_alpha(&draw, 1.0))
     }
 
     // Outside the tester, mesh particles must draw at their authored alpha: no slider
@@ -11719,6 +11802,7 @@ mod tests {
             indices: vec![0, 0, 0],
             colors: vec![Vec4::ONE],
             normals: Vec::new(),
+            parts: Vec::new(),
         };
         g.particles[0].scale_z = init_scale[2];
         g
@@ -11754,6 +11838,7 @@ mod tests {
             indices: vec![0, 1, 2],
             colors: vec![Vec4::new(0.5, 0.5, 0.5, 0.25); 3],
             normals: vec![Vec3::Y, Vec3::NEG_Y, Vec3::Y],
+            parts: Vec::new(),
         };
         let colours = |g: &LiveGenerator, diffuse: f32| {
             let clock = CelestialClock {
@@ -11806,6 +11891,7 @@ mod tests {
             indices: vec![0, 1, 2],
             colors: vec![Vec4::new(0.5, 0.5, 0.5, 0.25); 3],
             normals: vec![Vec3::Y, Vec3::NEG_Y, Vec3::X],
+            parts: Vec::new(),
         };
         let colours = |g: &LiveGenerator, ambient: f32, diffuse: Vec3| {
             let clock = CelestialClock {
@@ -12097,6 +12183,7 @@ mod tests {
             indices: vec![0, 1, 2, 0, 2, 3],
             colors: vec![Vec4::ONE; 4],
             normals: Vec::new(),
+            parts: Vec::new(),
         };
         let (positions, _) = rebuilt(
             &g,
@@ -12253,6 +12340,7 @@ mod tests {
             indices: vec![0, 1, 2],
             colors: vec![Vec4::ONE; 3],
             normals: Vec::new(),
+            parts: Vec::new(),
         };
         g.actor_local = true;
         g.vel_basis = Vec3::ONE;
@@ -12785,6 +12873,7 @@ mod tests {
             indices: Vec::new(),
             colors: Vec::new(),
             normals: Vec::new(),
+            parts: Vec::new(),
         };
         g.sprite_frames = vec![pose(), pose()];
         let at = |distance| {
@@ -14400,6 +14489,7 @@ mod tests {
                 actor_fade: None,
                 idle_transition_time: None,
                 flinch_duration: None,
+                knockback: None,
                 defend_pose: None,
                 model_visibility: None,
                 look: None,
@@ -16922,6 +17012,7 @@ mod tests {
                     indices: vec![0, 1, 2],
                     colors: vec![Vec4::ONE; 3],
                     normals: Vec::new(),
+                    parts: Vec::new(),
                 },
                 sprite_frames: Vec::new(),
                 mat: Handle::default(),
@@ -17566,7 +17657,7 @@ mod tests {
             pos: Vec3::ZERO,
         };
         let g = &sim.generators[0];
-        let full = particle_draw(g, &g.particles[0], &clock).factor_alpha;
+        let full = drawn_alpha(&particle_draw(g, &g.particles[0], &clock), 1.0);
         let before = mesh_key(g, cam, &clock);
 
         sim.set_generator_alpha_scale(root, 0.5);
@@ -17574,7 +17665,7 @@ mod tests {
         assert_eq!(scales, [0.5, 0.5, 1.0]);
 
         let g = &sim.generators[0];
-        let half = particle_draw(g, &g.particles[0], &clock).factor_alpha;
+        let half = drawn_alpha(&particle_draw(g, &g.particles[0], &clock), 1.0);
         assert!((half - full * 0.5).abs() < 1e-6);
         assert!(needs_rebuild(&before, &mesh_key(g, cam, &clock)));
     }

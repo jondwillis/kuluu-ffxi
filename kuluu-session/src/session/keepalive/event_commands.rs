@@ -521,7 +521,21 @@ impl Keepalive<'_> {
                     .send(AgentEvent::EventDialog { dialog: frame });
             }
             crate::local_menu::Advance::Exit(kind) => {
-                let _ = self.event_tx.send(AgentEvent::EventEnded);
+                if kind.fades_out() {
+                    // The reference keeps the door menu drawn until the HUD
+                    // closes. A task sends the close, because the zone change
+                    // can hold this loop past that time.
+                    let event_tx = self.event_tx.clone();
+                    tokio::spawn(async move {
+                        tokio::time::sleep(std::time::Duration::from_secs_f32(
+                            kuluu_snapshot::MOG_HOUSE_EXIT_HUD_CLOSE_SECS,
+                        ))
+                        .await;
+                        let _ = event_tx.send(AgentEvent::EventEnded);
+                    });
+                } else {
+                    let _ = self.event_tx.send(AgentEvent::EventEnded);
+                }
                 self.send_mog_house_exit(kind).await;
             }
             crate::local_menu::Advance::JobsOpened { line, frame } => {

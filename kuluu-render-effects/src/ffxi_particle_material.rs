@@ -291,18 +291,47 @@ impl From<&FfxiParticleMaterial> for FfxiParticleMaterialKey {
     }
 }
 
+fn def_blend_mode(def: &ParticleGeneratorDef) -> D3mBlendMode {
+    match def.blend {
+        ParticleBlend::Additive => D3mBlendMode::Additive,
+        ParticleBlend::Blend | ParticleBlend::Darken => D3mBlendMode::Blended,
+        ParticleBlend::Subtract => D3mBlendMode::Subtractive,
+    }
+}
+
+/// Added to the sort bias for each later part of one element mesh, so the parts keep their
+/// draw order.
+const MESH_PART_SORT_STEP: f32 = 1e-3;
+
 impl FfxiParticleMaterial {
+    /// This material, which draws part 0 of an MMB element mesh, as the material of part
+    /// `index`. That part binds its own `texture` and takes the MMB table that goes with it.
+    pub(crate) fn for_mmb_part(
+        &self,
+        def: &ParticleGeneratorDef,
+        texture: Option<Handle<Image>>,
+        index: usize,
+    ) -> Self {
+        let path = if texture.is_some() {
+            D3mDrawPath::Mmb
+        } else {
+            D3mDrawPath::MmbUntextured
+        };
+        let mut part = self.clone();
+        part.data.params.z = f32::from(ignores_texture_alpha(def, path));
+        part.data.params.w = path.stage_selector(def_blend_mode(def));
+        part.texture = texture;
+        part.sort_bias += index as f32 * MESH_PART_SORT_STEP;
+        part
+    }
+
     pub fn for_def(
         def: &ParticleGeneratorDef,
         texture: Option<Handle<Image>>,
         dat_offset: usize,
         path: D3mDrawPath,
     ) -> Self {
-        let blend = match def.blend {
-            ParticleBlend::Additive => D3mBlendMode::Additive,
-            ParticleBlend::Blend | ParticleBlend::Darken => D3mBlendMode::Blended,
-            ParticleBlend::Subtract => D3mBlendMode::Subtractive,
-        };
+        let blend = def_blend_mode(def);
         let mut material = Self::new(
             blend,
             texture,

@@ -15,6 +15,7 @@ fn only_a_different_npc_model_file_is_a_model_change() {
     assert!(!npc(1).is_npc_model_change(&npc(1)));
     let mount = ActorPrepKey::Mount {
         race: 1,
+        models: super::RIDDEN_CHOCOBO_MODELS,
         mipmaps: true,
         anisotropy: 1,
     };
