@@ -1380,6 +1380,26 @@ fn an_event_objective_tag_names_its_parameter() {
     );
 }
 
+/// The status words and article forms of GM Home message 7481 and 7483, and
+/// the literal key item of zone 100 message 7901.
+#[test]
+fn literal_and_status_tags_name_their_operand() {
+    let entries: [&[u8]; 4] = [
+        b"status_noun=1{\x01\x05\x13\x82\x81\x80\x80},status_adj=1{\x01\x05\x14\x82\x81\x80\x80}",
+        b"{\x01\x01\x01 \x01\x05 \x82\x80\x81\x80}",
+        b"{\x01\x01\x02 \x01\x05 \x82\x80\x81\x80}",
+        b"The \x01\x050\x82\x93\x82\x80 jumps.",
+    ];
+    let dat = StringDat::parse(&synth(&entries)).expect("parse");
+    assert_eq!(
+        dat.text(0).unwrap(),
+        "status_noun=1{{StatusNoun:1}},status_adj=1{{StatusAdjective:1}}"
+    );
+    assert_eq!(dat.text(1).unwrap(), "{{LiteralItemArticled:128}}");
+    assert_eq!(dat.text(2).unwrap(), "{{LiteralItemDefinite:128}}");
+    assert_eq!(dat.text(3).unwrap(), "The {LiteralKeyItem:275} jumps.");
+}
+
 #[test]
 fn article_slot_before_an_item_names_that_item() {
     // Zone 234, "Oh, and take this. It's <slot> <item 7>."
