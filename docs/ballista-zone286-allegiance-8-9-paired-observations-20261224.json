@@ -1,0 +1,28 @@
+{
+  "actor": "implement-084c-w45",
+  "date": "2026-12-24",
+  "beads": ["kuluu-next-f6s0.27.2.37"],
+  "label": "synthetic provider with the zone shim (not LSB-produced behaviour)",
+  "identities": {
+    "host": "laptop (MacBook)",
+    "server": "local lock server slot 2, image xi-survey-shim:73e01519, shim ballista-zone286-0x00a-map104 (286 -> map 104, ZoneSubNo 1000), released",
+    "reference": "build/reference-november pin 4cb22de, baseline profile, 15 FPS, character Surveyref (charid 9)",
+    "kuluu": "binary kuluu-da16f6343 (holds ee9d86dfb and f49922ea3), baseline menu profile, 15 FPS, character Surveynat (charid 10)",
+    "camera": "focal matched at 242 with pair_drive.py preflight --match-focal"
+  },
+  "method": "!zone 286 on both (map log prints the SYNTHETIC ZONE MAP line for both). !setallegiance 8 refuses ('Valid Values: 0 to 6'), so each client got its own self 0x037 rendered from the reference's captured 0x037: synthetic_provider.py local 2 render ballista-0x037-self-gatebreach-off-team3 --base <hex> --set 0x24:u32=<charid> --field 437:8=8 (and 9). Then !inject of synthetic/ballista-0x0e6-mode2-scoreboard.bin (nation data, Scoreboard[1]=1) or synthetic/brenner-0x0e6-flammes-team0.bin (team data, Scoreboard[1]=0) on both.",
+  "frames": "artifacts/implement-084c-w45/ (<name>_ref.png and <name>_kuluu.png)",
+  "zone_286": {
+    "no_0x0E6 (z286-noe6, allegiance 8)": "Both draw the scoreboard: two team crests, '0 -0', 'x 0', no Set. The reference also draws the second element.",
+    "team_data (a8team, a9team)": "Both draw the same board: 'Set 1', two match marks, blue crest, '75 -60', green crest, two marks, Petra row 'x 2'. Same order and placement for 8 and 9.",
+    "nation_data (a8b, a9)": "Neither draws the scoreboard. The reference draws only the second element.",
+    "second_element": "Reference only, allegiance 8 and 9: top left under the scoreboard, a blue 'Base' row with a weapon icon, a horizontal gauge with a creature icon, a red 'Base' row, a gold star with 'x 00' (crop_ref.png). It overlaps the scoreboard when both draw. 'x 00' did not change with PetraCount 3 or 2. Kuluu draws nothing for it."
+  },
+  "control_zone_104": "After !zone 104 the same 0x037 allegiance 8 and 9 with either 0x0E6 draw no scoreboard and no second element on both (control.png). Positive control: !setallegiance 3 plus the nation data draws 'Set 1', '40 -120', 'x 3' on both (a3.png).",
+  "golden": "None. No pair_drive state path reads the scoreboard on either side (Kuluu key-drive world_input has no Conflict fields, and the reference has no readback). The next check needs a frame.",
+  "scored": [
+    "zone 286 allegiance 8/9 row: different needs-fix (second element only)",
+    "zone 104 control row: matched"
+  ],
+  "not_examined": "Kuluu still showed the 'Downloading data ...' banner about 30 s after !zone 286; the reference showed none."
+}
