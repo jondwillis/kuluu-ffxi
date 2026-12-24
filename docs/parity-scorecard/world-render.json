@@ -3728,12 +3728,11 @@
   {
    "family": "world-render",
    "bead": "kuluu-next-fk50.31.5",
-   "evidence": "docs/effects-distortion-paired-observations-survey-67d9-p38-20261205.json; Kuluu target/debug/kuluu sha256 2829fd1d (main dbc50999) saved profile, key-drive effect_draws; reference draw log of survey-67d9-p31 (pin 4cb22de1 baseline); local slot 0, Surveynat, West Ronfaure held Funguar 4.27 yalms, 2026-12-05 survey-67d9-p38",
+   "evidence": "docs/effects-slow-silence-haze-timing-paired-observations-implement-3417-w18-20261223.json; artifacts/implement-3417-w18/; kuluu-main63 a097f4db4",
    "identity": "november",
    "scenario": "Slow and Silence cast on a held mob: start time of the screen-copy haze after the cast send",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu first draws the haze 5.1-5.4 s after the cast is sent; the reference draw log shows it about 7.4-8.1 s after send. The reference sampler ran at about 2 fps with the send time estimated within about 0.5 s, so a finer reference series (cast_t stamp at the packet tap, draw log every frame) must settle whether the 2-3 s offset is real."
+   "status": "matched",
+   "reason": "Paired 2026-12-23: finish 0x028 to first dis0 element is 2.70 to 3.38 s in the reference and 2.77 to 3.36 s in Kuluu (Slow x2, Silence x2), largest difference 0.07 s. The earlier offset was 2 fps sampling."
   },
   {
    "family": "world-render",

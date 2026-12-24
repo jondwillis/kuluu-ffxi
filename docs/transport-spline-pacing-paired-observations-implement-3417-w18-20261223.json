@@ -1,0 +1,81 @@
+{
+ "bead": "kuluu-next-f6s0.30.16",
+ "date": "2026-12-23",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, build/reference-november",
+  "kuluu": "kuluu-main63 (main a097f4db4), minimal-ui profile, 30 FPS",
+  "server": "local slot 3 (--why transport, full), released after the run",
+  "characters": "Surveyref (reference), Surveynat (Kuluu)",
+  "host": "10 CPUs, 1-minute load 11 to 30"
+ },
+ "method": "transport_pose_sampler.py reference hook follow (set_position, frame counter) against key-drive transport_pose at 10 Hz. Samples paired by position on the path; reference frame rate read from the hook frame counter. Mhaura ferry at dock (zone 249); Port Jeuno airship observed from !pos -30 0 0.",
+ "frame_rate": {
+  "mhaura_divisor_2_fps": 29.24,
+  "port_jeuno_divisor_1_fps": "58.05 to 58.15"
+ },
+ "same_path": "Position-paired error 0.00 yalm in every moving sample.",
+ "pacing": {
+  "lag_sign": "positive means Kuluu reaches the position before the reference",
+  "mhaura_arrival_s": {
+   "0": -0.44,
+   "12": -0.12,
+   "24": 0.19,
+   "39": 0.48
+  },
+  "mhaura_departure_s": {
+   "0": -0.45,
+   "12": -0.23,
+   "24": 0.06,
+   "36": 0.37
+  },
+  "cause": "The lag changes at the rate of the reference frame deficit (29.24 of 29.97 FPS, 58.1 of 59.94 FPS). Kuluu computes the pose from the clock. When reference samples are re-timed by frame count, each leg fits one constant start phase with a shifted mean error of 0.2 to 0.4 yalm.",
+  "start_phase_s": "-0.05 to -0.65 (Kuluu behind), changes between departures; inferred to be per-client packet delivery, not measured"
+ },
+ "raw_time_paired_yalm": {
+  "mhaura_arrival": {
+   "mean": 1.9,
+   "max": 4.7,
+   "best_shift_s": 0.0
+  },
+  "mhaura_departure": {
+   "mean": 2.5,
+   "max": 11.1,
+   "best_shift_s": 0.2
+  }
+ },
+ "route_timing_s_from_departure_start": {
+  "order": "reference, Kuluu",
+  "bastok": {
+   "jump": [
+    35.3,
+    35.6
+   ],
+   "next_berth": [
+    80.55,
+    80.5
+   ]
+  },
+  "san_doria": {
+   "jump": [
+    35.9,
+    35.3
+   ],
+   "next_berth": [
+    62.5,
+    62.3
+   ]
+  },
+  "windurst": {
+   "jump": [
+    35.9,
+    36.1
+   ],
+   "next_berth": [
+    62.56,
+    62.6
+   ]
+  }
+ },
+ "result": "Both rows matched. The earlier 1 to 3 s leads and the Bastok and Windurst arrival differences did not recur with the reference at its nominal rate or within 3 percent of it.",
+ "raw": "artifacts/implement-3417-w18/ (mha-*.jsonl, jeu-*.jsonl, san_doria-*.jsonl, windurst-*.jsonl, lag.py, corr.py, leg.sh)"
+}
