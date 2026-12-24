@@ -1,0 +1,19 @@
+{
+  "beads": ["kuluu-next-zm81.49"],
+  "actor": "implement-3417-w24",
+  "date": "2026-12-23",
+  "question": "For one and the same sword kill by a third player, watched by a reference observer and a Kuluu observer, when does each play the killer's sheathe cue se006066?",
+  "identities": "Kuluu observer: kuluu-main63 (a097f4db4), run-client.py baseline --timing --sound --master-volume 0.001. Reference observer: pin 4cb22de1 November app --timing --sound, FFXI_DATS_TRACE=1 over a --dats overlay of the game sound folders (file-open times). Killer: headless kuluu-main63 partner (Surveythrn, WAR99, Bronze Sword 16535).",
+  "fixture": "Local server slot 0 (lazy), West Ronfaure, Forest Hare 17186911 NO_MOVE and unkillable until the first swing, then setUnkillable(false) and setHP(1). The reference was relaunched before each sample, because it opens se006066 only once per launch.",
+  "seconds_after_killing_0x028": {
+    "kill_1": {"reference_observer": 2.011, "kuluu_observer": 1.078},
+    "kill_2": {"reference_observer": null, "kuluu_observer": 1.050, "note": "Reference had cached se006066; no file open."},
+    "kill_3": {"reference_observer": 1.913, "kuluu_observer": 1.057},
+    "kill_4": {"reference_observer": 2.023, "kuluu_observer": 1.057}
+  },
+  "result": "Different. Over 3 paired kills the reference plays the other player's sheathe cue 1.91-2.02 s after the killing 0x028 and Kuluu 1.06-1.08 s: Kuluu is about 0.9 s early.",
+  "cause": "Code reading, not yet tested: kuluu-render-actors/src/ffxi_actor_render.rs takes `engaged` for an observed player straight from the entity snapshot. Only the local player goes through crate::self_battle_status, which holds the idle status until no action routine names the actor. So an observed sheathe starts when the status arrives.",
+  "next_check": "Record in the reference when an observed player's applied battle status falls and when its killing attack routine ends. If the status waits for the routine, apply the same hold to observed actors in the engage machine input and repeat this trial: the Kuluu observer must request se006066 within 0.2 s of the reference time.",
+  "limits": "Reference times are file-open times, about 0.15-0.4 s after Kuluu requests for the draw and swing cues in the same runs. One race, one weapon, one mob. The killer was headless.",
+  "raw": "artifacts/implement-3417-w24/kills/"
+}

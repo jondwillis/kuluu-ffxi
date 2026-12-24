@@ -1754,12 +1754,10 @@
   {
    "family": "npc",
    "scenario": "Rendezvous Point: 'What do you say?' menu placement, 3-row scroll and signal-pearl row colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.15.4",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario rendezvous-top-talk (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc); docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 414 (Kuluu top-centre list, reference bottom-left scroller) (survey-4ce9-w41, lock mixed2 leg A, pin 4cb22de, game 30261102_0, baseline)",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: standard bottom-left event menu with 3 visible rows, scroll bar and the signal-pearl row in green. Kuluu: titled top-right window with all 6 rows, no scroll bar, no row colour. Placement, visible rows and emphasis differ, so this is outside the presentation tolerance."
+   "evidence": "artifacts/implement-3417-w24/rv/{r8,r9}_ref.png and {k5,k6}_kuluu.png: both draw the bottom-left 3-row window with scroll bar, the same six rows, 'signal pearl' in green (local server overlay rendezvous-point-talk-779-781, rpScen 1, zone 231; reference pin 4cb22de1 baseline; Kuluu kuluu-main63 a097f4db4)",
+   "identity": "november"
   },
   {
    "family": "npc",
