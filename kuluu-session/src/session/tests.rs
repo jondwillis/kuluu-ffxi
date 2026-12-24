@@ -12919,6 +12919,32 @@ mod ballista_zone_text {
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     }
 
+    /// Abdhaljs Isle entry 7587 has a Selection code. The reference logs a
+    /// 0x02A of it as the prompt and four option lines
+    /// (docs/ak76-conflict-text-paired-observations-20261202.json S8b).
+    #[test]
+    fn a_menu_entry_zone_message_prints_its_prompt_and_four_options() {
+        const ABDHALJS_ISLE: u16 = 44;
+        const REPAIR_MENU: u16 = 7587;
+        let Some(mut ds) = session() else { return };
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(4);
+        emit_zone_message_chat(
+            s2c::TALKNUMWORK,
+            &work(REPAIR_MENU, [0; 4], ""),
+            &mut ds,
+            ABDHALJS_ISLE,
+            &Default::default(),
+            &tx,
+        );
+        let Ok(AgentEvent::ChatLine { line }) = rx.try_recv() else {
+            panic!("no chat line");
+        };
+        let lines: Vec<&str> = line.text.lines().collect();
+        assert_eq!(lines.len(), 5, "{lines:?}");
+        assert!(lines[0].ends_with('?'), "{lines:?}");
+        assert!(lines.iter().all(|l| !l.is_empty() && !l.contains('{')));
+    }
+
     #[test]
     fn a_nonzero_first_num_does_not_change_the_message() {
         let Some(mut ds) = session() else { return };

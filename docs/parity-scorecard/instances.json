@@ -96,13 +96,12 @@
   },
   {
    "family": "instances",
-   "scenario": "Brenner: zone text 7587 opens the Repair by Petra menu (synthetic provider)",
-   "status": "different",
+   "scenario": "Brenner: zone text 7587 prints its prompt and four option lines as one chat message (synthetic provider)",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.12.1.1",
-   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S8b (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "evidence": "docs/landed-check-implement-8d80-w33-20261223.json; artifacts/implement-8d80-w33/brenner_7587_kuluu.png; reference half artifacts/zz36/batch-s8.json (survey-e1c4-zz36, pin 4cb22de, game 30261102_0)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens a 4-option menu; Kuluu prints the 7586 information text."
+   "reason": "Kuluu dd26cdfaf prints the same mode 142 message as the stored reference chat line: the prompt and Return, Information, No, Yes. Synthetic provider (0x02A injection). Residual gap: no reference screenshot was taken at injection, so whether the reference also drew a window is not known."
   },
   {
    "family": "instances",
