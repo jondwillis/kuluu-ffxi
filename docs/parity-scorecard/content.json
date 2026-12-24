@@ -1420,10 +1420,10 @@
    "family": "content",
    "scenario": "Al Zahbi siege cutscenes 5 to 11: scene view while the cutscene plays",
    "status": "different",
-   "bead": "kuluu-next-8939z",
-   "evidence": "artifacts/implement-c399-w62/cs5/ (sheet1.png, measure.txt, kuluu.json); artifacts/implement-c399-w32/cs (cs 6, 8, 11 frames)",
+   "bead": "kuluu-next-ewm00",
+   "evidence": "artifacts/implement-0e8f-w14/cs/ (pose_compare_own.txt, pairs.jpg, cs7_sheet.jpg, cs9_sheet.jpg, cs7_o_sheet.jpg); artifacts/implement-c399-w62/cs5/; artifacts/implement-c399-w32/cs (cs 6, 8, 11 frames)",
    "reason_class": "needs-fix",
-   "reason": "implement-c399-w62 2026-12-24, Kuluu f1d4ba3d8, same-time paired cs 5 (shared server): the red tint of the opening flight now matches; flight/after R/G and B/G 1.57/1.08 Kuluu against 1.57/1.05 reference, pose-matched flight frames within 0.05. cs 6, 8, 11 poses and models matched on 2026-12-24 (e314751e4); cs 7, 9 and 10 are not checked in Kuluu.",
+   "reason": "implement-0e8f-w14 2026-12-24, Kuluu ba4aa9e7f against stored r50 frames: cs 5, 6, 8, 9, 11 agree. cs 7, 9, 10 shot poses, focal and roll agree (eye within 0.5 yalm) and no coloured screen tint. cs 7 end shot and cs 10 gate shot differ: the gate crystal is dull green in Kuluu and lit pink in the reference.",
    "identity": "november"
   },
   {
