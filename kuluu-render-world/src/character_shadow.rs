@@ -989,9 +989,12 @@ fn update_character_shadows(
                     silhouette_coverage_gain(visibility.copied(), event_opacity.copied());
             }
         } else {
-            let corners = caster.and_then(|c| c.corners).map_or(drawn, |corners| {
-                corners.map(|corner| transform.transform_point(corner))
-            });
+            let status = body.map_or(0, FfxiRenderActor::server_status);
+            let corners = caster
+                .and_then(|caster| caster.corners(status))
+                .map_or(drawn, |corners| {
+                    corners.map(|corner| transform.transform_point(corner))
+                });
             let span = blob_span(&corners, dir);
             match blob_shape(
                 taken_by_event,
@@ -1787,6 +1790,51 @@ mod tests {
             !takes_flat_quad(&deep, Vec3::ZERO, Vec3::Z),
             "a box behind the eye is not deep"
         );
+    }
+
+    /// Model 2942's authored boxes, 6 yalms ahead of the eye. The reference lays its flat quad
+    /// under the engaged mob only.
+    #[test]
+    fn the_engaged_box_of_a_large_model_reaches_the_flat_quad() {
+        use ffxi_dat::skel::{BoundingBox, Skeleton};
+        let bounds = |[y_max, y_min, x_max, x_min, z_max, z_min]: [f32; 6]| BoundingBox {
+            y_max,
+            y_min,
+            x_max,
+            x_min,
+            z_max,
+            z_min,
+        };
+        let caster = ShadowCaster::from_skeleton(
+            &Skeleton {
+                id: ffxi_dat::datid::DatId::from_str("test"),
+                joints: Vec::new(),
+                references: Vec::new(),
+                bounding_boxes: vec![
+                    bounds([-6.35, 0.0, 7.3, -7.3, 1.75, -9.6]),
+                    bounds([-15.0, 10.0, 10.0, -10.0, 25.0, -15.0]),
+                    bounds([-3.03, 0.0, 0.1, -0.1, -0.6, -0.85]),
+                ],
+                look_at_limits: Vec::new(),
+            },
+            1.0,
+        );
+        let at = Transform::from_xyz(0.0, 0.0, -6.0).looking_to(Vec3::X, Vec3::Y);
+        let shape = |status: u8| {
+            let corners = caster
+                .corners(status)
+                .unwrap()
+                .map(|corner| at.transform_point(corner));
+            blob_shape(
+                false,
+                false,
+                takes_flat_quad(&corners, Vec3::Y, Vec3::NEG_Z),
+            )
+        };
+        assert_eq!(shape(0), BlobShape::Terrain);
+        assert_eq!(shape(1), BlobShape::FlatQuad);
+        assert_eq!(shape(2), BlobShape::Terrain);
+        assert_eq!(shape(3), BlobShape::Terrain);
     }
 
     #[test]
