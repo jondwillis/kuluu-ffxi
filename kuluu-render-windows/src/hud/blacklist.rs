@@ -1,12 +1,17 @@
 //! The Blacklist window (reference `blklist`) and its Options side menu
 //! (`blkmain`), from the observed frames in
-//! docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json.
+//! docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json
+//! and docs/social-window-chrome-reference-observations-implement-084c-w95-20261224.json.
 //! An empty list shows one pink line and no cursor. A row opens Options with
-//! one row, Delete, and the list panel dims behind it.
+//! one row, Delete, and the list panel dims behind it. Both boxes are menu
+//! windows; the dimmed list takes the unfocused window body and no cursor bar.
 
 use bevy::prelude::*;
 
+use crate::hud::chrome::{self, menu_frame, PanelChrome};
+use crate::hud::list_view;
 use crate::hud::menu::DynamicMenu;
+use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use crate::hud::style::{self, space, text_size, theme};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -48,28 +53,30 @@ impl BlacklistPresentationPlugin {
 
 impl Plugin for BlacklistPresentationPlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
+            app.add_plugins(menu_list::MenuListPlugin);
+        }
         app.init_resource::<DynamicMenu>()
             .add_systems(self.spawn_schedule, spawn_blacklist_panels)
-            .add_systems(Update, update_blacklist_panels);
+            .add_systems(Update, update_blacklist_panels.before(MenuListSet));
     }
 }
 
 fn spawn_blacklist_panels(mut commands: Commands) {
-    let (mut node, bg, border) = style::window_frame();
+    let (mut node, bg, chrome) = menu_frame();
     node.position_type = PositionType::Absolute;
     node.top = space::BELOW_TOP_ROW.val();
     node.left = space::MARGIN.val();
     node.width = Val::Rem(23.0);
-    node.min_height = Val::Rem(8.0);
+    node.min_height = Val::Rem(15.5);
     node.display = Display::None;
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
             BlacklistPanel,
-            crate::hud::chrome::PanelChrome::PLAIN,
             node,
             bg,
-            border,
+            chrome,
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|p| {
@@ -77,49 +84,29 @@ fn spawn_blacklist_panels(mut commands: Commands) {
                 BlacklistBody,
                 Node {
                     flex_direction: FlexDirection::Column,
-                    row_gap: Val::Rem(0.2),
                     width: Val::Percent(100.0),
                     ..default()
                 },
             ));
         });
 
-    let (mut node, bg, border) = style::window_frame();
+    let (list, mut node, bg, chrome) = menu_list::frame();
     node.position_type = PositionType::Absolute;
     node.top = space::BELOW_TOP_ROW.val();
     node.right = space::MARGIN.val();
-    node.min_width = Val::Rem(9.0);
-    node.flex_direction = FlexDirection::Column;
-    node.row_gap = Val::Rem(0.3);
-    node.display = Display::None;
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
             BlacklistOptionsBox,
-            crate::hud::chrome::PanelChrome::PLAIN,
+            list,
             node,
             bg,
-            border,
-            GlobalZIndex(style::WINDOW_Z),
+            chrome,
+            GlobalZIndex(style::WINDOW_Z + 1),
         ))
-        .with_children(|p| {
-            p.spawn((
-                Text::new(OPTIONS_TITLE),
-                style::text_font(text_size::BODY.pt()),
-                TextColor(theme::TITLE),
-            ));
-            p.spawn((
-                Node {
-                    padding: UiRect::horizontal(Val::Rem(0.4)),
-                    ..default()
-                },
-                BackgroundColor(theme::CURSOR_BG),
-            ))
-            .with_child((
-                Text::new(DELETE_LABEL),
-                style::text_font(text_size::BODY.pt()),
-                TextColor(theme::CURSOR),
-            ));
+        .with_children(|list| {
+            chrome::spawn_title_row(list, |row| style::spawn_title(row, (), OPTIONS_TITLE));
+            menu_list::spawn_slots(list, 1, |_, _| {});
         });
 }
 
@@ -143,8 +130,8 @@ fn update_blacklist_panels(
     scene: Res<SceneState>,
     mut dynamic: ResMut<DynamicMenu>,
     mut shown: Local<Option<(bool, Option<usize>, Vec<String>)>>,
-    mut panel: Query<&mut Node, PanelFilter>,
-    mut options: Query<&mut Node, OptionsFilter>,
+    mut panel: Query<(Entity, &mut Node), PanelFilter>,
+    mut options: Query<(&mut MenuList, &mut Node), OptionsFilter>,
     body: Query<Entity, With<BlacklistBody>>,
 ) {
     let names: Vec<String> = scene
@@ -162,17 +149,20 @@ fn update_blacklist_panels(
     } else {
         Display::None
     };
-    if let Ok(mut node) = panel.single_mut() {
+    if let Ok((_, mut node)) = panel.single_mut() {
         if node.display != want_panel {
             node.display = want_panel;
         }
     }
     let side = matches!(open, Some((MenuKind::BlacklistOptions, _)));
-    if let Ok(mut node) = options.single_mut() {
-        let want = if side { Display::Flex } else { Display::None };
-        if node.display != want {
-            node.display = want;
-        }
+    let want = side.then(|| MenuList {
+        question: None,
+        rows: vec![MenuListRow::pill(DELETE_LABEL)],
+        cursor: Some(0),
+        focused: true,
+    });
+    for (mut list, mut node) in &mut options {
+        menu_list::present(&mut node, &mut list, want.clone());
     }
     let key = open.map(|(kind, cursor)| {
         (
@@ -184,12 +174,21 @@ fn update_blacklist_panels(
     if *shown == key {
         return;
     }
+    let was_dimmed = shown.as_ref().is_some_and(|(dimmed, ..)| *dimmed);
     *shown = key.clone();
+    let dimmed = key.as_ref().is_some_and(|(dimmed, ..)| *dimmed);
+    if let (true, Ok((panel, _))) = (dimmed != was_dimmed, panel.single()) {
+        commands.entity(panel).insert(if dimmed {
+            PanelChrome::MENU_UNFOCUSED
+        } else {
+            PanelChrome::MENU
+        });
+    }
     let Ok(body) = body.single() else {
         return;
     };
     commands.entity(body).despawn_children();
-    let Some((dimmed, cursor, names)) = key else {
+    let Some((_, cursor, names)) = key else {
         return;
     };
     commands.entity(body).with_children(|p| {
@@ -205,23 +204,26 @@ fn update_blacklist_panels(
             let on_cursor = cursor == Some(i);
             let color = if dimmed {
                 theme::MUTED
-            } else if on_cursor {
-                theme::CURSOR
             } else {
-                theme::TEXT
+                list_view::row_color(on_cursor, true)
             };
-            let mut row = p.spawn(Node {
+            p.spawn(Node {
                 padding: UiRect::horizontal(Val::Rem(0.4)),
-                ..default()
+                // These rows have the menu pitch, not the icon row's height.
+                height: menu_list::ROW_HEIGHT.val(),
+                ..list_view::row_node()
+            })
+            .with_children(|row| {
+                if on_cursor && !dimmed {
+                    let (bar, node, fill, _) = list_view::row_bar();
+                    row.spawn((bar, node, fill, Visibility::Inherited));
+                }
+                row.spawn((
+                    Text::new(name.clone()),
+                    style::text_font(text_size::SMALL.pt()),
+                    TextColor(color),
+                ));
             });
-            if on_cursor {
-                row.insert(BackgroundColor(theme::CURSOR_BG));
-            }
-            row.with_child((
-                Text::new(name.clone()),
-                style::text_font(text_size::SMALL.pt()),
-                TextColor(color),
-            ));
         }
     });
 }
@@ -229,6 +231,59 @@ fn update_blacklist_panels(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render_ui::input_mode::MenuStack;
+    use kuluu_snapshot::BlacklistEntryView;
+
+    fn open_app(kinds: &[MenuKind]) -> App {
+        let mut stack = MenuStack::root();
+        for &kind in kinds {
+            stack.push(kind);
+        }
+        let mut scene = SceneState::default();
+        scene.snapshot.blacklist = ["Alpha", "Beta"]
+            .into_iter()
+            .zip(1..)
+            .map(|(name, id)| BlacklistEntryView {
+                id,
+                name: name.into(),
+            })
+            .collect();
+        let mut app = App::new();
+        app.insert_resource(InputMode::Menu(stack))
+            .insert_resource(scene)
+            .init_resource::<DynamicMenu>()
+            .add_systems(Startup, spawn_blacklist_panels)
+            .add_systems(Update, update_blacklist_panels);
+        app.update();
+        app
+    }
+
+    fn list_chrome(app: &mut App) -> String {
+        let mut panels = app
+            .world_mut()
+            .query_filtered::<&PanelChrome, With<BlacklistPanel>>();
+        format!("{:?}", panels.single(app.world()).unwrap())
+    }
+
+    #[test]
+    fn the_list_draws_a_menu_window_with_the_shared_cursor_bar() {
+        let mut app = open_app(&[MenuKind::Blacklist]);
+        assert!(!list_chrome(&mut app).contains("MenuUnfocused"));
+        let mut bars = app.world_mut().query::<&list_view::ListRowBar>();
+        assert_eq!(bars.iter(app.world()).count(), 1);
+    }
+
+    #[test]
+    fn options_is_a_shared_pill_list_over_the_dimmed_window() {
+        let mut app = open_app(&[MenuKind::Blacklist, MenuKind::BlacklistOptions]);
+        assert!(list_chrome(&mut app).contains("MenuUnfocused"));
+        let mut bars = app.world_mut().query::<&list_view::ListRowBar>();
+        assert_eq!(bars.iter(app.world()).count(), 0);
+        let mut lists = app.world_mut().query::<&MenuList>();
+        let list = lists.single(app.world()).unwrap();
+        assert_eq!(list.rows, [MenuListRow::pill(DELETE_LABEL)]);
+        assert!(list.focused);
+    }
 
     #[test]
     fn only_the_side_menu_has_help_text() {

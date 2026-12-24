@@ -1,0 +1,31 @@
+{
+ "schema": "kuluu.reference-observations/1",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w95",
+ "bead": "kuluu-next-zqlo.31.4",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "run-reference.py baseline, --accept-agreement, 15 FPS, 1280x720; manifest build/reference-november/build/milestone-evidence/launches/baseline-ih633frx/runtime/reference-profile.json",
+  "server": "xi-trial (local LSB)",
+  "account": "svref1111 Surveyref"
+ },
+ "frames": "artifacts/implement-084c-w95/ (01-05, Blacklist). Earlier stored frames read: artifacts/communications-568a/friend-list-{empty,messages,online}.png, artifacts/implement-b978-w39/concierge/reference-{list,row-cursor}.png",
+ "common": "All three windows use menu window chrome: scanline navy fill, bright rules, no side borders. The pane under the help bar is x 16-382, y 48-296 (366x248) for Friend List, Blacklist and the Concierge (title box y 48-104, list box from y 106). Side boxes are 112 wide at x 1152-1264 with the title on the top rule.",
+ "blacklist": {
+  "empty": "One pink line in the 366x248 pane; no cursor.",
+  "rows": "Small italic names, pitch 16, text at x 37. The cursor row has a full-width dark red bar, no hand pointer, warm cream text.",
+  "options": "Options box at top right with title on the top rule and one orange pill row 'Delete' with the hand pointer. The list pane turns translucent (unfocused body) and draws no cursor bar. Help reads 'Delete from blacklist.'",
+  "fixture": "Added Surveynat and Shadenative with /blist add, removed both with /blist delete; final frame 05 shows the empty list."
+ },
+ "friend_list": {
+  "pane": "Handle and FFXI ID sit in the help bar's title box. Messages shows a full-width red column header bar (From, To, Type, Date at x 24, 104, 176, 240).",
+  "online_stat": "A 366x64 menu window at x 784-1150, y 48-112, abutting the Friend List rows. Three round icons with labels centred at x 863, 968, 1071; the cursor choice has an orange label and icon with the hand pointer at its left; a star marks the current choice."
+ },
+ "concierge": {
+  "title": "A separate box holds an item picture and 'Linkshells Seeking Members'.",
+  "list": "Column header bar: red with the cursor on it, pale when the cursor is on a row. Row pitch 18, cursor row has a dark red bar, no hand pointer.",
+  "filter": "Box titled 'Linkshell' on the top rule, a '+ : Languages' line, pill rows View All, Japanese J, English E, Other with the letter at the right end. With the list focused no pill is tinted."
+ },
+ "not_observed": "Friend List with entries; a filter box holding the cursor; the Friend List on a hover or pointer input."
+}
