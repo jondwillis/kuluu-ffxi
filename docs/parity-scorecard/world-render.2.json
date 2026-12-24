@@ -10785,15 +10785,6 @@
   },
   {
    "family": "world-render",
-   "scenario": "North Gustaberg falls at Vana 22:00 against noon from the lip pose (-260, 101, 463): fall and mist dimming",
-   "status": "matched",
-   "reason": "Matched camera. Both dim the fall column and mist; fall mean luma night/noon 0.77 reference, 0.66 Kuluu (single frames of an animated fall); night frames look alike.",
-   "bead": "kuluu-next-fk50.102",
-   "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261223.json; artifacts/implement-084c-w19/",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
    "scenario": "North Gustaberg fall lip and river pulses (tk01-tk03, mizh, miy1-miy6): per-element UV scroll, restart and rate",
    "status": "matched",
    "reason": "Census: each pulse owns its offset and restarts at rebirth on both (v/age = DAT dv); scroll over 20 s within 3 percent; matched frames of the lip.",
