@@ -2448,6 +2448,7 @@ fn decode_event_0x032(data: &[u8]) -> Option<crate::state::DialogState> {
         contains_item: false,
         auto_advance: None,
         appended_from: 0,
+        continues_message: false,
         placement: None,
         default_choice: None,
         map_rows: Vec::new(),
@@ -2527,6 +2528,7 @@ fn decode_event_0x033(data: &[u8]) -> Option<crate::state::DialogState> {
         contains_item: false,
         auto_advance: None,
         appended_from: 0,
+        continues_message: false,
         placement: None,
         default_choice: None,
         map_rows: Vec::new(),
@@ -2583,6 +2585,7 @@ fn decode_event_0x034(data: &[u8]) -> Option<crate::state::DialogState> {
         contains_item: false,
         auto_advance: None,
         appended_from: 0,
+        continues_message: false,
         placement: None,
         default_choice: None,
         map_rows: Vec::new(),
@@ -3125,7 +3128,10 @@ fn emit_event_speech_to_chat(
     let sender = dialog.npc_name.clone().unwrap_or_default();
     let mut text = text.to_string();
     // A game message draws its text alone, so the speaker name goes inside it.
-    if log_mode.is_none() && !sender.is_empty() {
+    // The reference joins the name to the whole message before it cuts the
+    // message at its prompt codes, so only the first segment carries it
+    // (docs/event-dialog-continuation-and-text-codes-implement-084c-w69-20261224.json).
+    if log_mode.is_none() && !sender.is_empty() && !dialog.continues_message {
         let prefix = format!("{sender} : ");
         if let Some(first) = spans.first_mut() {
             if first.kind == crate::state::ChatSpanKind::Text {

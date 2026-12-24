@@ -11,8 +11,10 @@ use std::sync::Arc;
 use crate::event_bus::EventSender;
 use ffxi_dat::dmsg::{
     plain_marker, StringDat, MARKER_CHOCOBO_NAME, MARKER_ITEM, MARKER_KEY_ITEM,
-    MARKER_KEY_ITEM_ARTICLED, MARKER_KEY_ITEM_PLURAL, MARKER_LINE_STRING, MARKER_NUM,
-    MARKER_PLAYER_NAME, MARKER_SPEAKER_NAME,
+    MARKER_KEY_ITEM_ARTICLED, MARKER_KEY_ITEM_PLURAL, MARKER_LINE_STRING, MARKER_LITERAL_ITEM,
+    MARKER_LITERAL_ITEM_ARTICLED, MARKER_LITERAL_ITEM_DEFINITE, MARKER_LITERAL_ITEM_PLURAL,
+    MARKER_LITERAL_KEY_ITEM, MARKER_LITERAL_KEY_ITEM_PLURAL, MARKER_NUM, MARKER_PLAYER_NAME,
+    MARKER_SPEAKER_NAME, MARKER_STATUS_ADJECTIVE, MARKER_STATUS_NOUN,
 };
 use ffxi_dat::event_dat::{EventBlockSource, EventDat};
 use ffxi_dat::journal_metadata::MissionMetadataTable;
@@ -3523,8 +3525,8 @@ fn frame_to_dialog(
         choices,
         params,
         prompt,
-        segments: _,
-        segment: _,
+        segments,
+        segment,
         appended_from,
         placement,
         default_choice,
@@ -3559,11 +3561,23 @@ fn frame_to_dialog(
         MARKER_KEY_ITEM,
         MARKER_KEY_ITEM_ARTICLED,
         MARKER_KEY_ITEM_PLURAL,
+        MARKER_LITERAL_ITEM,
+        MARKER_LITERAL_ITEM_PLURAL,
+        MARKER_LITERAL_ITEM_ARTICLED,
+        MARKER_LITERAL_ITEM_DEFINITE,
+        MARKER_LITERAL_KEY_ITEM,
+        MARKER_LITERAL_KEY_ITEM_PLURAL,
     ]
     .map(|m| format!("{{{m}:"));
     let names_item = |t: &String| markers.iter().any(|m| t.contains(m.as_str()));
     let contains_item = names_item(&text) || choices.iter().any(names_item);
     let choices_empty = choices.is_empty();
+    // A segment that follows a clear opens its rows but continues its message.
+    let continues_message = appended_from.is_some()
+        || segment
+            .checked_sub(1)
+            .and_then(|previous| segments.get(previous))
+            .is_some_and(|previous| previous.clear_after);
     let choice_item_tags = tagged_item_rows(&choices, &params);
     let prompt_item_tag = tagged_item(&text, &params);
     // The segment just added starts after the substituted rows before it.
@@ -3626,6 +3640,7 @@ fn frame_to_dialog(
         contains_item,
         auto_advance: prompt.auto_seconds(),
         appended_from,
+        continues_message,
         placement: placement.map(|p| kuluu_snapshot::DialogPlacement { x: p.x, y: p.y }),
         default_choice: (!choices_empty).then_some(default_choice),
         query_serial,
@@ -3955,6 +3970,7 @@ pub struct ItemWording {
     missions: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
     quests: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
     roe_objectives: std::sync::OnceLock<ffxi_dat::roe_objective::RoeObjectiveTable>,
+    statuses: std::sync::OnceLock<Option<ffxi_dat::sysmes::StatusNameDat>>,
 }
 
 impl std::fmt::Debug for ItemWording {
@@ -3987,6 +4003,7 @@ impl ItemWording {
             missions: std::sync::OnceLock::new(),
             quests: std::sync::OnceLock::new(),
             roe_objectives: std::sync::OnceLock::new(),
+            statuses: std::sync::OnceLock::new(),
         }
     }
 
@@ -4271,6 +4288,23 @@ impl ItemWording {
         self.plural_name(item_id)
     }
 
+    /// A status effect's noun form from the install table.
+    pub fn status_noun(&self, status_id: u16) -> Option<String> {
+        self.status_table()?.noun(status_id)
+    }
+
+    /// A status effect's adjective form from the install table.
+    pub fn status_adjective(&self, status_id: u16) -> Option<String> {
+        self.status_table()?.adjective(status_id)
+    }
+
+    fn status_table(&self) -> Option<&ffxi_dat::sysmes::StatusNameDat> {
+        let root = self.root.as_deref()?;
+        self.statuses
+            .get_or_init(|| ffxi_dat::sysmes::StatusNameDat::open(root))
+            .as_ref()
+    }
+
     /// The install's indefinite article for an item's singular log name.
     pub fn item_log_article(&self, item_id: u16) -> Option<&'static str> {
         Some(self.table()?.log_article(item_id)?.word())
@@ -4399,6 +4433,8 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
 /// Other unresolvable markers are left as-is, like [`substitute_nums`].
 pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording) -> String {
     let text = place_articles(resolve_item_number(text, params), params, items);
+    let text = substitute_status_names(text, params, items);
+    let text = substitute_literal_names(text, items);
     let text = substitute_param_marker(text, MARKER_ITEM_LOG, &|i| {
         let id = u16::try_from(*params.get(i)?).ok()?;
         Some(items.log_name(id).unwrap_or_default())
@@ -4428,6 +4464,58 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
         Some(items.slot_name(id).unwrap_or_default())
     });
     ffxi_dat::dmsg::strip_case_markers(&text)
+}
+
+/// Resolve `{StatusNoun:N}` and `{StatusAdjective:N}`. A parameter the message
+/// does not carry reads 0.
+fn substitute_status_names(text: String, params: &[i32], items: &ItemWording) -> String {
+    let status = |index: usize| u16::try_from(params.get(index).copied().unwrap_or(0)).ok();
+    let text = substitute_param_marker(text, MARKER_STATUS_NOUN, &|index| {
+        items.status_noun(status(index)?)
+    });
+    substitute_param_marker(text, MARKER_STATUS_ADJECTIVE, &|index| {
+        items.status_adjective(status(index)?)
+    })
+}
+
+/// The kind of name a literal marker prints, its article and the name itself.
+/// `None` when the install has no name or article for the id.
+fn literal_name(
+    marker: &str,
+    id: u16,
+    items: &ItemWording,
+) -> Option<(Option<&'static str>, String)> {
+    match marker {
+        MARKER_LITERAL_ITEM => items.slot_name(id).map(|name| (None, name)),
+        MARKER_LITERAL_ITEM_PLURAL => items.plural_name(id).map(|name| (None, name)),
+        MARKER_LITERAL_ITEM_ARTICLED => Some((items.item_log_article(id), items.log_name(id)?)),
+        MARKER_LITERAL_ITEM_DEFINITE => Some((Some("the"), items.log_name(id)?)),
+        MARKER_LITERAL_KEY_ITEM => items.key_item_name(id).map(|name| (None, name)),
+        MARKER_LITERAL_KEY_ITEM_PLURAL => items.key_item_plural_name(id).map(|name| (None, name)),
+        _ => None,
+    }
+}
+
+const LITERAL_MARKERS: [&str; 6] = [
+    MARKER_LITERAL_ITEM,
+    MARKER_LITERAL_ITEM_PLURAL,
+    MARKER_LITERAL_ITEM_ARTICLED,
+    MARKER_LITERAL_ITEM_DEFINITE,
+    MARKER_LITERAL_KEY_ITEM,
+    MARKER_LITERAL_KEY_ITEM_PLURAL,
+];
+
+/// Resolve the markers that carry an item or key-item id of their own.
+fn substitute_literal_names(text: String, items: &ItemWording) -> String {
+    LITERAL_MARKERS.iter().fold(text, |text, marker| {
+        substitute_param_marker(text, marker, &|id| {
+            let (article, name) = literal_name(marker, u16::try_from(id).ok()?, items)?;
+            Some(match article {
+                Some(article) => format!("{article} {name}"),
+                None => name,
+            })
+        })
+    })
 }
 
 /// Resolve `{MemberName:N}`: the name of the group member in display slot N. A slot with no
@@ -4595,7 +4683,13 @@ pub fn spanned_entity_names(
 ) -> Vec<ffxi_dat::sysmes::Span> {
     use ffxi_dat::sysmes::{Span, SpanKind};
 
-    const MARKERS: [(&str, SpanKind); 6] = [
+    const MARKERS: [(&str, SpanKind); 12] = [
+        (MARKER_LITERAL_ITEM, SpanKind::Item),
+        (MARKER_LITERAL_ITEM_PLURAL, SpanKind::Item),
+        (MARKER_LITERAL_ITEM_ARTICLED, SpanKind::Item),
+        (MARKER_LITERAL_ITEM_DEFINITE, SpanKind::Item),
+        (MARKER_LITERAL_KEY_ITEM, SpanKind::KeyItem),
+        (MARKER_LITERAL_KEY_ITEM_PLURAL, SpanKind::KeyItem),
         (MARKER_KEY_ITEM, SpanKind::KeyItem),
         (MARKER_KEY_ITEM_PLURAL, SpanKind::KeyItem),
         (MARKER_KEY_ITEM_ARTICLED, SpanKind::KeyItem),
@@ -4604,6 +4698,7 @@ pub fn spanned_entity_names(
         (MARKER_ITEM_PLURAL_LOG, SpanKind::Item),
     ];
     let placed = place_articles(resolve_item_number(text.to_string(), params), params, items);
+    let placed = substitute_status_names(placed, params, items);
     let text = placed.as_str();
     let opens: Vec<(String, SpanKind)> = MARKERS
         .iter()
@@ -4637,9 +4732,16 @@ pub fn spanned_entity_names(
         let after_open = &rest[at + open.len()..];
         let resolved = after_open.find('}').and_then(|end| {
             let index: usize = after_open[..end].parse().ok()?;
-            let id = u16::try_from(*params.get(index)?).ok()?;
+            let literal = LITERAL_MARKERS
+                .into_iter()
+                .find(|marker| *open == format!("{{{marker}:"));
+            let id = match literal {
+                Some(_) => u16::try_from(index).ok()?,
+                None => u16::try_from(*params.get(index)?).ok()?,
+            };
             // The reference colours only the name; the article stays text.
             let name = match kind {
+                _ if literal.is_some() => literal_name(literal?, id, items),
                 _ if open.contains(MARKER_KEY_ITEM_ARTICLED) => items
                     .articled_key_item(id)
                     .map(|(article, name)| (Some(article), name)),
@@ -6647,6 +6749,58 @@ pub(crate) mod tests {
             session.confirm_segment().is_none(),
             "the last segment's confirm is the script's"
         );
+    }
+
+    /// The status and article codes of GM Home messages 7481 and 7483 print
+    /// the install's words, as the reference does with no event parameters.
+    #[test]
+    fn installed_status_and_literal_codes_print_their_names() {
+        let Some(dir) = std::env::var_os("FFXI_DAT_PATH") else {
+            return;
+        };
+        let root = DatRoot::open(dir).expect("install");
+        let items = ItemWording::new(Some(Arc::new(root)));
+        let entries: [&[u8]; 3] = [
+            b"status_noun=1{\x01\x05\x13\x82\x81\x80\x80},status_adj=1{\x01\x05\x14\x82\x81\x80\x80}",
+            b"{\x01\x01\x01 \x01\x05 \x82\x80\x81\x80}",
+            b"{\x01\x01\x02 \x01\x05 \x82\x80\x81\x80}",
+        ];
+        let strings = StringDat::parse(&synth_dat(&entries)).unwrap();
+        let shown =
+            |index: usize| substitute_entity_names(strings.text(index).unwrap(), &[], &items);
+        assert_eq!(shown(0), "status_noun=1{KO},status_adj=1{KO'd}");
+        assert_eq!(shown(1), "{a console}");
+        assert_eq!(shown(2), "{the console}");
+    }
+
+    /// Only a message's first segment carries the speaker name in the log,
+    /// whether the next one appends or follows a clear. The first entry is the
+    /// bytes of Western Adoulin message 10604.
+    #[test]
+    fn a_later_segment_continues_its_message() {
+        for (entry, clears) in [
+            (
+                &b"But before that...\x7f\x36\x02\x07My stomach-womach demands recompense!\x7f\x31\x00\x07"[..],
+                false,
+            ),
+            (&b"Part A\x7f\x33\x07Part B\x7f\x31\x00"[..], true),
+        ] {
+            let (mut session, trigger) = segment_session(&[entry, b"npc line\x7f\x31\x00"]);
+            let Begin::Frame(dialog) = session.begin_ready(trigger).unwrap() else {
+                panic!("the entry should open on a frame");
+            };
+            assert!(!dialog.continues_message);
+            let next = if clears {
+                session.confirm_segment()
+            } else {
+                Some(session.tick(2.0))
+            };
+            let Some(Advance::Frame(dialog)) = next else {
+                panic!("the second segment should follow");
+            };
+            assert!(dialog.continues_message);
+            assert_eq!(dialog.appended_from == 0, clears);
+        }
     }
 
     /// A bare `7F 31` after a timed code ends the message with the timer, and

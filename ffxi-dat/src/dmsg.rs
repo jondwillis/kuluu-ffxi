@@ -215,12 +215,43 @@ pub(crate) const INLINE_KIND_SLOT_NAME: u8 = 0x84;
 /// The same operand in front of a `[a/b]` bracket. The slot's number picks the
 /// alternative.
 pub(crate) const INLINE_KIND_SLOT_CHOICE: u8 = 0x85;
+/// Item named by the operand itself, not by a message parameter: `01 05 <kind>
+/// 82 <n0> <n1> <n2>`. 0x20 and 0x21 are singular and 0x22 is plural. The
+/// Records of Eminence voucher menu of zone 230 uses 0x20
+/// (docs/event-dialog-continuation-and-text-codes-implement-084c-w69-20261224.json).
+pub(crate) const INLINE_KIND_LITERAL_ITEM: u8 = 0x20;
+pub(crate) const INLINE_KIND_LITERAL_ITEM_ARTICLED: u8 = 0x21;
+pub(crate) const INLINE_KIND_LITERAL_ITEM_PLURAL: u8 = 0x22;
+/// Key item named by the operand itself. 0x30 and 0x31 are singular and 0x32
+/// is plural. Zone 100 entry 7901 uses 0x30.
+pub(crate) const INLINE_KIND_LITERAL_KEY_ITEM: u8 = 0x30;
+pub(crate) const INLINE_KIND_LITERAL_KEY_ITEM_ARTICLED: u8 = 0x31;
+pub(crate) const INLINE_KIND_LITERAL_KEY_ITEM_PLURAL: u8 = 0x32;
+/// The indefinite and definite article slots, `01 01 <kind>`.
+const ARTICLE_KIND_INDEFINITE: u8 = 0x01;
+const ARTICLE_KIND_DEFINITE: u8 = 0x02;
+/// Bytes of an article slot.
+const ARTICLE_SLOT_LEN: usize = 3;
 /// Bytes of an inline tag before its length byte counts: `01 <len>`.
 const INLINE_TAG_HEADER_LEN: usize = 2;
 const MISSION_NAME_TAG_LEN: u8 = 8;
 const TAG_OPERAND_BYTE: u8 = 0x81;
 const TAG_OPERAND_WORD: u8 = 0x82;
 
+/// `{LiteralItem:id}` and its forms: an item or key item that the string names
+/// by its own id.
+pub const MARKER_LITERAL_ITEM: &str = "LiteralItem";
+pub const MARKER_LITERAL_ITEM_PLURAL: &str = "LiteralItemPlural";
+/// A literal item behind the indefinite article slot.
+pub const MARKER_LITERAL_ITEM_ARTICLED: &str = "LiteralItemArticled";
+/// A literal item behind the definite article slot.
+pub const MARKER_LITERAL_ITEM_DEFINITE: &str = "LiteralItemDefinite";
+pub const MARKER_LITERAL_KEY_ITEM: &str = "LiteralKeyItem";
+pub const MARKER_LITERAL_KEY_ITEM_PLURAL: &str = "LiteralKeyItemPlural";
+/// `{StatusNoun:N}` and `{StatusAdjective:N}`: the name of the status effect
+/// whose id message parameter `N` holds.
+pub const MARKER_STATUS_NOUN: &str = "StatusNoun";
+pub const MARKER_STATUS_ADJECTIVE: &str = "StatusAdjective";
 /// Names [`StringDat::text`] wraps as `{Name}` (plain, via [`plain_marker`]) or
 /// `{Name:param}` (parameterized) for each control code. Render-layer
 /// post-processing matches on these, so they are defined here with the decoder
@@ -1043,6 +1074,7 @@ impl StringDat {
                 CC_INLINE_TAG if mission_name_tag(bytes, i).is_some() => {
                     i += mission_name_tag(bytes, i).map_or(1, |tag| tag.len);
                 }
+                CC_INLINE_TAG if article_slot_kind(bytes, i).is_some() => i += ARTICLE_SLOT_LEN,
                 CC_INLINE_TAG => {
                     i += parse_inline_tag(bytes, i).map_or(1, |tag| tag.len);
                 }
@@ -1244,6 +1276,12 @@ fn decode_dialog_entry(bytes: &[u8]) -> DecodedEntry {
                 }
                 None => push_plain(&mut out, MARKER_AUTO),
             },
+            CC_INLINE_TAG if articled_literal_item(bytes, i).is_some() => {
+                if let Some((marker, id, len)) = articled_literal_item(bytes, i) {
+                    out.push_str(&format!("{{{marker}:{id}}}"));
+                    i += len - 1;
+                }
+            }
             CC_INLINE_TAG if item_article_param(bytes, i).is_some() => {
                 let param = item_article_param(bytes, i).unwrap_or(0);
                 out.push_str(&format!("{{{MARKER_ITEM_ARTICLE}:{param}}}"));
@@ -1260,6 +1298,17 @@ fn decode_dialog_entry(bytes: &[u8]) -> DecodedEntry {
                     out.push_str(&format!("{{{MARKER_ZONE_NAME}:{zone}}}"));
                     i += len - 1;
                 }
+            }
+            CC_INLINE_TAG if word_marker_tag(bytes, i).is_some() => {
+                if let Some((marker, value, len)) = word_marker_tag(bytes, i) {
+                    out.push_str(&format!("{{{marker}:{value}}}"));
+                    i += len - 1;
+                }
+            }
+            // A definite article before anything but a literal item prints
+            // nothing; its bytes must not read as position codes.
+            CC_INLINE_TAG if article_slot_kind(bytes, i) == Some(ARTICLE_KIND_DEFINITE) => {
+                i += ARTICLE_SLOT_LEN - 1;
             }
             // A malformed tag drops only the 0x01, like other control bytes.
             CC_INLINE_TAG => {
@@ -1300,6 +1349,55 @@ fn item_article_param(bytes: &[u8], at: usize) -> Option<u8> {
     }
     let tag = parse_inline_tag(bytes, after + 1)?;
     (tag.kind == INLINE_KIND_ITEM_SINGULAR_ARTICLED).then_some(tag.param)
+}
+
+/// The article kind of the article slot at `at`.
+fn article_slot_kind(bytes: &[u8], at: usize) -> Option<u8> {
+    match *bytes.get(at..at + ARTICLE_SLOT_LEN)? {
+        [CC_INLINE_TAG, 0x01, kind @ (ARTICLE_KIND_INDEFINITE | ARTICLE_KIND_DEFINITE)] => {
+            Some(kind)
+        }
+        _ => None,
+    }
+}
+
+/// The marker, operand value and byte count of the tag at `at`, for the kinds
+/// whose one operand is a literal id or the parameter index of a status.
+fn word_marker_tag(bytes: &[u8], at: usize) -> Option<(&'static str, u16, usize)> {
+    let tag = parse_inline_tag(bytes, at)?;
+    let marker = match tag.kind {
+        INLINE_KIND_STATUS => MARKER_STATUS_NOUN,
+        INLINE_KIND_STATUS_ADJECTIVE => MARKER_STATUS_ADJECTIVE,
+        INLINE_KIND_LITERAL_ITEM | INLINE_KIND_LITERAL_ITEM_ARTICLED => MARKER_LITERAL_ITEM,
+        INLINE_KIND_LITERAL_ITEM_PLURAL => MARKER_LITERAL_ITEM_PLURAL,
+        INLINE_KIND_LITERAL_KEY_ITEM | INLINE_KIND_LITERAL_KEY_ITEM_ARTICLED => {
+            MARKER_LITERAL_KEY_ITEM
+        }
+        INLINE_KIND_LITERAL_KEY_ITEM_PLURAL => MARKER_LITERAL_KEY_ITEM_PLURAL,
+        _ => return None,
+    };
+    let &[TAG_OPERAND_WORD, n0, n1, n2] =
+        bytes.get(at + INLINE_TAG_HEADER_LEN + 1..at + tag.len)?
+    else {
+        return None;
+    };
+    let value = u16::from(n0 & 0x7f) | (u16::from(n1 & 0x7f) << 7) | (u16::from(n2 & 0x03) << 14);
+    Some((marker, value, tag.len))
+}
+
+/// An article slot, one space, then a singular literal item tag: the marker,
+/// item id and byte count of the whole run.
+fn articled_literal_item(bytes: &[u8], at: usize) -> Option<(&'static str, u16, usize)> {
+    let marker = match article_slot_kind(bytes, at)? {
+        ARTICLE_KIND_DEFINITE => MARKER_LITERAL_ITEM_DEFINITE,
+        _ => MARKER_LITERAL_ITEM_ARTICLED,
+    };
+    let space = at + ARTICLE_SLOT_LEN;
+    if *bytes.get(space)? != b' ' {
+        return None;
+    }
+    let (inner, id, len) = word_marker_tag(bytes, space + 1)?;
+    (inner == MARKER_LITERAL_ITEM).then_some((marker, id, ARTICLE_SLOT_LEN + 1 + len))
 }
 
 /// A decoded [`INLINE_KIND_MISSION_NAME`] or [`INLINE_KIND_QUEST_NAME`] tag.
@@ -1374,7 +1472,15 @@ pub(crate) struct InlineTag {
 fn is_word_operand_kind(kind: u8) -> bool {
     matches!(
         kind,
-        INLINE_KIND_NAMING_WORD
+        INLINE_KIND_STATUS
+            | INLINE_KIND_STATUS_ADJECTIVE
+            | INLINE_KIND_LITERAL_ITEM
+            | INLINE_KIND_LITERAL_ITEM_ARTICLED
+            | INLINE_KIND_LITERAL_ITEM_PLURAL
+            | INLINE_KIND_LITERAL_KEY_ITEM
+            | INLINE_KIND_LITERAL_KEY_ITEM_ARTICLED
+            | INLINE_KIND_LITERAL_KEY_ITEM_PLURAL
+            | INLINE_KIND_NAMING_WORD
             | INLINE_KIND_EVENT_NAME
             | INLINE_KIND_SLOT_NAME
             | INLINE_KIND_SLOT_CHOICE
