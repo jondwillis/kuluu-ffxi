@@ -222,7 +222,10 @@ fn an_engaged_stop_with_a_stance_clip_or_without_a_chase_is_unchanged() {
     let mut actor = baseline_actor(&["idl0", "run0", "wlk0"], &[]);
     step(&mut actor, 1);
     actor.inputs = inputs_for_pose(PoseState::Idle, true);
-    step(&mut actor, 2);
+    // Run out the base pick blend.
+    for sequence in 2..=16 {
+        step(&mut actor, sequence);
+    }
     assert_eq!(body_clips(&actor), ["idl0"]);
 }
 
