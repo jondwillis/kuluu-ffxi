@@ -3206,6 +3206,23 @@ impl FfxiRenderActor {
         }
     }
 
+    /// Keeps the last frame of the one-shot event motion that just started until another motion
+    /// or a changed base pick replaces it, or [`Self::release_event_motion_end`] ends the hold
+    /// (docs/event36-input-schedule-and-end-hold-implement-084c-w205-20261224.json).
+    pub fn hold_event_motion_end(&mut self) {
+        if let Some(event) = self.event_motion.as_mut() {
+            event.holds_end = true;
+        }
+    }
+
+    /// Lets a one-shot event motion end with its clip. A routine that starts on the actor does not
+    /// ask for this: actor 17846787 of zone 261 event 36 keeps aa70 while `sjon` starts.
+    pub fn release_event_motion_end(&mut self) {
+        if let Some(event) = self.event_motion.as_mut() {
+            event.holds_end = false;
+        }
+    }
+
     /// Ends a motion held without a loop limit that an event cue started. A hold of another
     /// routine kind stays. The next pose pass releases it to idle through the same handover as
     /// a motion that ran out. Returns whether a hold was released.
@@ -3265,6 +3282,11 @@ impl FfxiRenderActor {
     /// Whether a Motion stage holds this model's pose without a loop limit.
     pub fn holds_unlimited_motion(&self) -> bool {
         self.action.is_some_and(|a| a.unlimited())
+    }
+
+    /// Whether the event motion that plays keeps its last frame.
+    pub fn holds_event_motion_end(&self) -> bool {
+        self.event_motion.is_some_and(|event| event.holds_end)
     }
 
     /// Whether an event cue's Motion stage holds this model's pose without a loop limit.
@@ -3858,6 +3880,8 @@ fn half_frames(v: u16) -> f32 {
 struct EventMotion {
     /// A later Motion stage of the same routine follows it.
     precedes_motion: bool,
+    /// The routine keeps the last frame ([`FfxiRenderActor::hold_event_motion_end`]).
+    holds_end: bool,
 }
 
 impl EventMotion {

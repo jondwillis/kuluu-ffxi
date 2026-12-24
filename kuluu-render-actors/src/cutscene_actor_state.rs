@@ -308,6 +308,7 @@ fn release_orphaned_event_holds(
         for &child in q_children.get(entity).into_iter().flatten() {
             if let Ok(mut actor) = q_actors.get_mut(child) {
                 actor.release_unlimited_motion();
+                actor.release_event_motion_end();
             }
         }
     }
