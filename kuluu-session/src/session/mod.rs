@@ -2080,7 +2080,10 @@ pub(crate) const ZONE_MESSAGE_OPCODES: [u16; 4] = [
 /// the assist channel's date line (0x02A) before the system message 317 (0x009)
 /// (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json). It logged a
 /// treasure chest's "You unlock the chest!" (0x02A) before the gil line that
-/// followed it (0x053).
+/// followed it (0x053). It logged the Runic Portal's "Confirming <name> Assault
+/// orders..." (0x02A) before the first message of the event that the same trigger
+/// started (docs/npc-exchange-paired-observations-20261201.json case
+/// runic-assault-orders), so the three event starts release the lines too.
 fn zone_lines_print_before(opcode: u16) -> bool {
     matches!(
         opcode,
@@ -2088,6 +2091,9 @@ fn zone_lines_print_before(opcode: u16) -> bool {
             | ffxi_proto::map::s2c::BATTLE_MESSAGE2
             | ffxi_proto::map::s2c::MESSAGE
             | ffxi_proto::map::s2c::SYSTEMMES
+            | ffxi_proto::map::s2c::EVENT
+            | ffxi_proto::map::s2c::EVENTSTR
+            | ffxi_proto::map::s2c::EVENTNUM
     )
 }
 
