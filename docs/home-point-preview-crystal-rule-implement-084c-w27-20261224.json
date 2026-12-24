@@ -1,0 +1,350 @@
+{
+ "bead": "kuluu-next-zdd.126",
+ "actor": "implement-084c-w27",
+ "date": "2026-12-24",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_root": "build/reference-november",
+  "host": "laptop.tail03a8f6.ts.net",
+  "server": "shared trial server xi-trial (only Surveyref, charid 9, changed)",
+  "character": "Surveyref (charid 9), account svref1111"
+ },
+ "settings": {
+  "profile": "baseline, 1280x720, sound off",
+  "mask_cases": {
+   "manifest": "baseline-8gw9vr1j",
+   "fps_divisor": "4"
+  },
+  "pulse_timing": {
+   "manifest": "baseline-0i0ys9m5",
+   "fps_divisor": "2"
+  }
+ },
+ "inputs": {
+  "scenario": "Southern San d'Oria beside Home Point #2 (!pos 45 2 -31 230). HP menu, 'Travel to another home point.', 'Select from favorites.', cursor on the first favorite row (Southern San d'Oria #1).",
+  "mask_control": "UPDATE char_unlocks.homepoints, then zone out to 100 and back so the server reloads it. The event was opened with !cs 8701 1 g1 g2 g3 g4 6000 4095 1 (g = the same mask), so touching a crystal did not add a bit.",
+  "natural_case": "One extra case used a real touch of HP#2 from a NULL mask (mask word 0 = 0x2): #97 and #0 pulsed, #1 was steady. Frame artifacts/implement-084c-w27/case_hp2_bit1_natural.png.",
+  "measure": "30 screenshots per case about 0.4 s apart; metric is mean(blue - red) over a box on each crystal. About -44.6 is bare map at #97. Steady means a spread under 1."
+ },
+ "cases": [
+  {
+   "case": "a: no Home Point registered",
+   "registered_marker_ids": [],
+   "mask_0x063_type6_first_16_bytes": "00000000000000000000000000000000",
+   "result": {
+    "marker_97": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -41.2,
+      4.0
+     ]
+    },
+    "marker_1": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -40.9,
+      -22.6
+     ]
+    }
+   },
+   "frames": [
+    "artifacts/implement-084c-w27/case_none_bright.png",
+    "artifacts/implement-084c-w27/case_none_dim.png"
+   ]
+  },
+  {
+   "case": "a repeat",
+   "registered_marker_ids": [],
+   "mask_0x063_type6_first_16_bytes": "00000000000000000000000000000000",
+   "result": {
+    "marker_97": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -42.0,
+      6.3
+     ]
+    },
+    "marker_0_hovered": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -36.8,
+      14.7
+     ]
+    },
+    "marker_1": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -41.1,
+      -21.6
+     ]
+    }
+   },
+   "frames": [
+    "artifacts/implement-084c-w27/case_none_r2_bright.png",
+    "artifacts/implement-084c-w27/case_none_r2_dim.png"
+   ]
+  },
+  {
+   "case": "a repeat",
+   "registered_marker_ids": [],
+   "mask_0x063_type6_first_16_bytes": "00000000000000000000000000000000",
+   "result": {
+    "marker_97": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -41.1,
+      6.3
+     ]
+    },
+    "marker_0_hovered": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -35.9,
+      14.8
+     ]
+    },
+    "marker_1": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -40.7,
+      -21.5
+     ]
+    }
+   },
+   "frames": [
+    "artifacts/implement-084c-w27/case_none_r3_bright.png",
+    "artifacts/implement-084c-w27/case_none_r3_dim.png"
+   ]
+  },
+  {
+   "case": "a repeat",
+   "registered_marker_ids": [],
+   "mask_0x063_type6_first_16_bytes": "00000000000000000000000000000000",
+   "result": {
+    "marker_97": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -41.8,
+      6.4
+     ]
+    },
+    "marker_0_hovered": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -36.5,
+      14.9
+     ]
+    },
+    "marker_1": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -41.1,
+      -21.5
+     ]
+    }
+   },
+   "frames": [
+    "artifacts/implement-084c-w27/case_none_r4_bright.png",
+    "artifacts/implement-084c-w27/case_none_r4_dim.png"
+   ]
+  },
+  {
+   "case": "b: HP#3 only",
+   "registered_marker_ids": [
+    2
+   ],
+   "mask_0x063_type6_first_16_bytes": "04000000000000000000000000000000",
+   "result": {
+    "marker_97": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -41.7,
+      6.4
+     ]
+    },
+    "marker_0_hovered": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -36.2,
+      15.0
+     ]
+    },
+    "marker_1": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -40.9,
+      -21.4
+     ]
+    }
+   },
+   "frames": [
+    "artifacts/implement-084c-w27/case_bit2_bright.png",
+    "artifacts/implement-084c-w27/case_bit2_dim.png"
+   ]
+  },
+  {
+   "case": "c: HP#2 only",
+   "registered_marker_ids": [
+    1
+   ],
+   "mask_0x063_type6_first_16_bytes": "02000000000000000000000000000000",
+   "result": {
+    "marker_97": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -40.8,
+      4.2
+     ]
+    },
+    "marker_0_hovered": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -35.3,
+      12.6
+     ]
+    },
+    "marker_1": {
+     "draw": "steady",
+     "metric_min_max": [
+      -21.4,
+      -21.4
+     ]
+    }
+   },
+   "frames": [
+    "artifacts/implement-084c-w27/case_bit1_bright.png",
+    "artifacts/implement-084c-w27/case_bit1_dim.png"
+   ]
+  },
+  {
+   "case": "d: index 33 only (mod 32 = 1, div 32 = 1)",
+   "registered_marker_ids": [
+    33
+   ],
+   "mask_0x063_type6_first_16_bytes": "00000000020000000000000000000000",
+   "result": {
+    "marker_97": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -40.8,
+      4.3
+     ]
+    },
+    "marker_0_hovered": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -35.3,
+      12.6
+     ]
+    },
+    "marker_1": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -40.5,
+      -22.2
+     ]
+    }
+   },
+   "frames": [
+    "artifacts/implement-084c-w27/case_bit33_bright.png",
+    "artifacts/implement-084c-w27/case_bit33_dim.png"
+   ]
+  },
+  {
+   "case": "d: index 97 only",
+   "registered_marker_ids": [
+    97
+   ],
+   "mask_0x063_type6_first_16_bytes": "00000000000000000000000002000000",
+   "result": {
+    "marker_97": {
+     "draw": "steady",
+     "metric_min_max": [
+      6.5,
+      6.5
+     ]
+    },
+    "marker_0_hovered": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -36.0,
+      12.6
+     ]
+    },
+    "marker_1": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -40.8,
+      -22.1
+     ]
+    }
+   },
+   "frames": [
+    "artifacts/implement-084c-w27/case_bit97_bright.png",
+    "artifacts/implement-084c-w27/case_bit97_dim.png"
+   ]
+  },
+  {
+   "case": "e: HP#1 and index 97",
+   "registered_marker_ids": [
+    0,
+    97
+   ],
+   "mask_0x063_type6_first_16_bytes": "01000000000000000000000002000000",
+   "result": {
+    "marker_97": {
+     "draw": "steady",
+     "metric_min_max": [
+      6.4,
+      6.4
+     ]
+    },
+    "marker_0_hovered": {
+     "draw": "steady",
+     "metric_min_max": [
+      15.1,
+      15.1
+     ]
+    },
+    "marker_1": {
+     "draw": "pulsing",
+     "metric_min_max": [
+      -40.6,
+      -22.2
+     ]
+    }
+   },
+   "frames": [
+    "artifacts/implement-084c-w27/case_bit0_97_bright.png",
+    "artifacts/implement-084c-w27/case_bit0_97_dim.png"
+   ]
+  }
+ ],
+ "rule": [
+  "The Home Point preview draws a crystal for every Home Point marker of the shown map, registered or not.",
+  "A registered marker (bit k = marker id, dword k div 32, bit k mod 32 of the type 6 Home Point words) draws steady at full strength.",
+  "An unregistered marker pulses: it fades between near-invisible and full strength. All unregistered crystals pulse in phase.",
+  "The hovered marker follows the same rule, and its 'Home Point' label pulses or stays steady with it.",
+  "The bit test is not aliased: bits 1 and 33 do not make #97 steady; bit 97 does."
+ ],
+ "pulse": {
+  "period_s": 1.85,
+  "rise_s": 0.36,
+  "fall_s": 1.49,
+  "shape": "linear rise, linear fall (sawtooth), no hold",
+  "minimum_alpha_estimate": "0 to 0.09 of full",
+  "maximum_alpha": "equal to the registered draw",
+  "method": "150 back-buffer captures at 30 FPS pacing, one each 0.102 s; host clock, not a frame counter. artifacts/implement-084c-w27/pulse_samples_timing30.json, pulse_peak.png, pulse_trough.png"
+ },
+ "explains": "The 2026-12-23 record caught #97 in a bright phase. Kuluu showed no crystal because it draws registered markers only.",
+ "corrects": "docs/event-map-query-observations.md R8 inferred that unregistered markers are invisible. For Home Point crystals on this preview they pulse.",
+ "not_observed": [
+  "Whether the Survival Guide preview draws unregistered Home Points or an unregistered hovered guide. The kuluu-next-f6s0.20.23 observation (one frame) reported no unregistered Home Point tick there.",
+  "The other registration categories, and the Map screen.",
+  "Whether the pulse phase restarts when the preview opens or a row changes.",
+  "Exact per-frame alpha values and the trough value.",
+  "Retail behaviour; this is the recompilation at the pin."
+ ],
+ "fixture_restore": "Original: zone 100 (-426, -50.141, 375), prevzone 247, homepoints NULL. Restored by UPDATE after the client exited and read back equal. One earlier client end was forced by stop_client.py after its wait."
+}
