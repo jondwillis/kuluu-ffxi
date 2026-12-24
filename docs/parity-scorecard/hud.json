@@ -408,41 +408,37 @@
   {
    "family": "hud",
    "scenario": "Treasure pool Option box heading is not covered by the Network box",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the whole 'Option' heading below the Network box. In Kuluu the Network box covers the upper half of the heading.",
+   "status": "matched",
+   "reason": "The whole Option heading is below the Network box. Decided by appearance from the stored reference frame at the same size.",
    "bead": "kuluu-next-yxn4.17",
-   "evidence": "artifacts/implement-c399-w20/option_cmp.png and p4-poolwin_{ref,kuluu}.png (reference left); 1280x720 paired, ref 4cb22de baseline, Kuluu f1cd9d174, shared xi-trial, 2026-12-23, implement-c399-w20",
+   "evidence": "artifacts/implement-c399-w25/cmp-option.png (reference left, p4-poolwin_ref.png; right k1-poolwin.png, Kuluu 8a46398b4, same HUD code); Kuluu 9e9fec317, shared xi-trial, 1280x720, baseline profile, 2026-12-24, implement-c399-w25; reference half 4cb22de (implement-c399-w20)",
    "identity": "november"
   },
   {
    "family": "hud",
    "scenario": "Treasure pool roll column text is outlined like the party list",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the roll cell value and ? with a dark outline on every side. Kuluu draws a one pixel drop shadow (style::text_outline), not the outline layers that its party rows use.",
+   "status": "matched",
+   "reason": "Roll cells and header use the party rows' outline layers on every side. Decided by appearance from the stored reference frame at the same size.",
    "bead": "kuluu-next-yxn4.17",
-   "evidence": "artifacts/implement-c399-w20/roll_zoom.png (reference left), p5-reflot_{ref,kuluu}.png; 1280x720 paired, Kuluu f1cd9d174, 2026-12-23",
+   "evidence": "artifacts/implement-c399-w25/cmp-roll.png (reference left, p5-reflot_ref.png; right k1-poolwin.png, Kuluu 8a46398b4, same HUD code); Kuluu 9e9fec317, shared xi-trial, 1280x720, baseline profile, 2026-12-24, implement-c399-w25; reference half 4cb22de (implement-c399-w20)",
    "identity": "november"
   },
   {
    "family": "hud",
    "scenario": "Treasure pool window stays open when another member leaves and items remain",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the pool window open for the member who stays (2 of 2 runs) and shows one roll cell. Kuluu closes it to Commands because no other member remains.",
+   "status": "matched",
+   "reason": "Kuluu keeps the pool window open for the member who stays and shows one roll cell, as the reference does. Golden stays-after-partner-leaves matches. Partner was a headless Kuluu.",
    "bead": "kuluu-next-yxn4.17",
-   "evidence": "artifacts/implement-c399-w20/p23-kleave-full-1s_ref.png, p24-kleave-full-8s_ref.png, p37-ref-stay_ref.png against p31-kstay-7s_kuluu.png; golden docs/trial-goldens/treasure-pool-window-stays-after-partner-leaves-yxn4-17.json; Kuluu f1cd9d174, 2026-12-23",
+   "evidence": "artifacts/implement-c399-w25/k2-stay.png (Kuluu 8a46398b4, same HUD code) against artifacts/implement-c399-w20/p37-ref-stay_ref.png; Kuluu 9e9fec317, shared xi-trial, 1280x720, baseline profile, 2026-12-24, implement-c399-w25; reference half 4cb22de (implement-c399-w20)",
    "identity": "november"
   },
   {
    "family": "hud",
    "scenario": "Treasure pool is cleared for the member who leaves the party",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference drops the pool when its player leaves: the window closes and the chest, roll column and Treasure row go. Kuluu keeps the chest, the Treasure row and a pool list with a roll column, also after it joins a new party.",
+   "status": "matched",
+   "reason": "After the Kuluu player leaves, the window closes to Commands on Check with no Treasure row, chest or roll column, and no chest after it joins a new party, as the reference does.",
    "bead": "kuluu-next-yxn4.17",
-   "evidence": "artifacts/implement-c399-w20/p16-rleave-1s_ref.png against p10-kleave-6s_kuluu.png, p11-kleaver-pool_kuluu.png, p14-rejoin-menu_{ref,kuluu}.png; Kuluu f1cd9d174, 2026-12-23",
+   "evidence": "artifacts/implement-c399-w25/k3-before-leave.png, k4-leave-1s.png, k5-leave-6s.png, k6-rejoin-menu.png against artifacts/implement-c399-w20/p16-rleave-1s_ref.png and p17-rleave-6s_ref.png; Kuluu 9e9fec317, shared xi-trial, 1280x720, baseline profile, 2026-12-24, implement-c399-w25; reference half 4cb22de (implement-c399-w20)",
    "identity": "november"
   }
  ]
