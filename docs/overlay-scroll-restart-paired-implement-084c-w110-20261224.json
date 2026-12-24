@@ -1,0 +1,153 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-dwfc.4.42",
+ "actor": "implement-084c-w110",
+ "date": "2026-12-24",
+ "question": "Does each new routine restart the overlay texture scroll from the same start, or does it continue from where the last routine left it?",
+ "answer": "In the reference the scroll restarts from the same start on every use. The cause is data, not a reset at routine start: the routine authors a 0-duration offset stage with value 0.0 before its move, and a 0-duration offset stage sets the offset. Kuluu ignores a 0-duration offset stage, so its offset stays at the last routine's end value.",
+ "identity": {
+  "kuluu": "commit 3bdcb4df7, run-client.py --timing, baseline profile",
+  "reference": "pin 4cb22de1, game 30261102_0, run-reference.py --timing, baseline profile",
+  "server": "shared xi-trial, zone 100"
+ },
+ "method": {
+  "actor": "Surveynat (Kuluu client) acts; Surveyref (reference client) observes. Neither zoned between uses. Camera focal 242 on both.",
+  "reference_values": "Read-only control-port Lua read of the actor's U, V, overlay colour and texture words (actor +0x73c, +0x740, +0x74c, +0x750).",
+  "frames": "Reference control capture, 4.2 fps with two memory reads per frame. Kuluu key-drive capture_burst, 15 fps (Paeon) and 8 fps (level-up l3, l4).",
+  "t0": "Reference: first sample with the texture attached. Kuluu: the routine_overlay 'attached' log line."
+ },
+ "reference_v_at_seconds_after_attach": {
+  "times_s": [
+   0.2,
+   0.5,
+   1.0
+  ],
+  "uses": [
+   {
+    "use": "Paeon 1",
+    "v_before": 0.0,
+    "v": [
+     0.16,
+     0.33,
+     0.63
+    ],
+    "v_after": 1.0
+   },
+   {
+    "use": "Paeon 2, about 45 s later",
+    "v_before": 1.0,
+    "v": [
+     0.22,
+     0.39,
+     0.68
+    ],
+    "v_after": 1.0
+   },
+   {
+    "use": "Paeon 3, about 70 s later",
+    "v_before": 1.0,
+    "v": [
+     0.18,
+     0.35,
+     0.65
+    ],
+    "v_after": 1.0
+   },
+   {
+    "use": "level-up 3",
+    "v_before": 0.5,
+    "v": [
+     0.08,
+     0.17,
+     0.34
+    ],
+    "v_after": 0.5
+   },
+   {
+    "use": "level-up 4, about 30 s later",
+    "v_before": 0.5,
+    "v": [
+     0.08,
+     0.17,
+     0.34
+    ],
+    "v_after": 0.5
+   }
+  ],
+  "u": "0 in every sample",
+  "note": "The Paeon differences of up to 0.06 are within one sample (0.12 s) of t0."
+ },
+ "reference_reset_timing": {
+  "paeon_reset_to_attach_s": 1.78,
+  "sample_interval_s": 0.068,
+  "meaning": "V goes to 0 long after the cast starts and 1.78 s before the texture attaches. It fits the hit1 stage 0x45 value 0.0 at tick 4 (106 ticks) under the Kuluu stage-time rule. It does not by itself separate that stage from the start of hit1 (110 ticks)."
+ },
+ "kuluu_v_at_seconds_after_attach": {
+  "basis": "Source reading of start_offset plus the frames. Kuluu has no read route for the offset.",
+  "uses": [
+   {
+    "use": "Paeon 1, fresh login",
+    "v": [
+     0.12,
+     0.3,
+     0.6
+    ],
+    "frames": "Same pattern and phase as the reference."
+   },
+   {
+    "use": "Paeon 2",
+    "v": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "frames": "First difference: the pattern holds one position and stays visible at +1.3 s."
+   },
+   {
+    "use": "Paeon 3",
+    "v": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "frames": "As use 2."
+   },
+   {
+    "use": "level-up 3 and 4",
+    "v": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "frames": "The glow is thinner than the reference glow. The banner covers part of the body, so the phase is not read from these frames."
+   }
+  ]
+ },
+ "data": {
+  "paeon": "ROM/12/53.DAT hit1: 0x45 0 ticks value 0.0 (delay sum 30, start tick 4 in Kuluu's rule), then 0x45 100 ticks value 1.0 at tick 110.",
+  "level_up": "ROM/13/35.DAT main: 0x43 0 ticks value 0.0, then 0x43 90 ticks value 0.5. docs/level-up-presentation-reference-observations-20261207.md omits the first stage.",
+  "census": "artifacts/implement-084c-w74/tcensus.json (files with a target stage only): 116 offset groups hold a 0-duration stage with only value 0.0, and 3 more hold 0.1, 0.2 or 0.44. 3 routines put a 0-duration stage and a move on one axis at one delay (ROM/204/27 tgt0, ROM/333/0 tgef, ROM/263/8 tgef)."
+ },
+ "reference_code_reading": {
+  "evidence_level": "static, pin 4cb22de1; addresses for the research record only",
+  "rule": "The offset task's per-frame update (0x10061630) writes nothing when the duration is 0. Its destructor (0x100616b0 calls 0x10061530) writes the stage target, wrapped at 2.0, to U or V. So a 0-duration offset stage sets the offset.",
+  "correction": "The earlier rule '0 ticks does nothing. Nothing resets the offset.' is wrong."
+ },
+ "source_reading": {
+  "file": "kuluu-render-actors/src/routine_overlay.rs",
+  "line": "136-138: start_offset returns when frames == 0",
+  "explains": "The authored 0.0 stage is dropped. The next move starts at the old end value, so 1.0 to 1.0 is static and 0.5 to 0.5 is static."
+ },
+ "specification": [
+  "An offset stage with 0 duration sets that axis to its value, wrapped at 2.0, and drops a running move on that axis. It applies to 0x42 and 0x43 and the target twins 0x44 and 0x45.",
+  "Do not reset the offset at routine start. A routine without a 0-duration stage continues from the current value.",
+  "Change the test an_offset_move_wraps_at_two_and_zero_frames_does_nothing to the new rule. Add a case: move to 1.0, then 0 frames to 0.0, then a move to 1.0 starts at 0.",
+  "Correct the 0x43 line of the level-up observations doc and the StageKind rule text on ffxi_dat::scheduler.",
+  "Not established: the order when a 0-duration stage and a move on one axis start on the same tick."
+ ],
+ "not_run": [
+  "Thunder Thrust close-camera witness."
+ ],
+ "scorecard": "No row changed. The second-cast row stays different/needs-fix.",
+ "evidence": "artifacts/implement-084c-w110/ (paeon_sheet.png, levelup_sheet.png, */shot.json, dense_u5.json, before/after/restore/restored.sql)"
+}
