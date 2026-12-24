@@ -28,11 +28,12 @@
   {
    "family": "trade",
    "scenario": "Input state after the other side cancels",
-   "status": "matched",
-   "bead": "kuluu-next-18or",
-   "evidence": "docs/player-trade-stack-observations-20261122.json. Kuluu check 2026-12-20 (implement-846d-w9, build implement-846d-w5 387e3ce68): paired frames build/implement-846d-w9/frames/18or-cancel (Kuluu and reference both return to targeted Commands on the Trade row after the partner cancels; no line on an in-range cancel); golden trade-cancel-return-w9 match true (menu_stack.open true, depth 1, top.row 5, cursor.row 5).",
-   "reason": "After the partner cancels, Kuluu and the reference both return to the targeted Commands menu on the Trade row and print no line.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.7.2",
+   "evidence": "artifacts/implement-3417-w11/cancel2/pair_ref.png and artifacts/implement-3417-w11/rev1/pair_ref.png (reference as partner, both offer directions); artifacts/implement-3417-w11/cancel3/k720.png (Kuluu as partner)",
+   "reason": "Paired 2026-12-23 implement-3417-w11, local server, reference 4cb22de baseline game 30261102_0, Kuluu 1cea3390f. Menu state matches. On an in-range cancel by the partner the reference partner prints red 'You cannot trade with X at this time.'; the Kuluu partner prints nothing. The canceller prints nothing on either client.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "trade",

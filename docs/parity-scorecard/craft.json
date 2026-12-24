@@ -644,11 +644,10 @@
   {
    "family": "craft",
    "scenario": "Crafting Escutcheon: natural customer-order Talk lines name the destination (fixture order 3581)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.7",
-   "evidence": "Paired 2026-12-03 (survey-f8a8-w77), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu at 764c2b94 --menu-profile baseline, game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w77-20261202.json; artifacts/survey-f8a8-w77/w6r_*.png (reference), kul_events.jsonl.",
-   "reason_class": "needs-fix",
-   "reason": "The reference ends the delivery line with 'Diadonour at the watch tower in West Ronfaure.'. Kuluu printed 'in .' on 764c2b94. On bae5dd50b the forced replay of the same event names the zone; the natural Talk start is not rechecked (needs the synthetic order fixture).",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w77-20261202.json (reference half); artifacts/implement-3417-w11/esc2/pair_kuluu.png, artifacts/implement-3417-w11/esc4/pair_kuluu.png, artifacts/implement-3417-w11/esc5/pair_kuluu.png",
+   "reason": "Kuluu 1cea3390f 2026-12-23, natural Talk with the faulpie-escutcheon-order-3581 fixture: the delivery line ends 'in West Ronfaure.', and the same four lines and choice follow as in the recorded reference.",
    "identity": "november"
   },
   {
