@@ -13,6 +13,7 @@
 //! A list owns no menu state and reads no input. Its owner keeps the cursor,
 //! and adds its own components to the rows for pointer hits.
 
+mod row_badge;
 mod slot_pill;
 
 use bevy::ecs::system::EntityCommands;
@@ -24,9 +25,13 @@ use bevy::ui_widgets::Button;
 use super::chrome::{menu_frame, spawn_title_row, PanelChrome};
 use super::icon_cell::{add_icon_cells, sync_line_runs, IconShadow, LineRun, RunChild, RunStyle};
 use super::menu_cell_art::{self, MenuCellCursor, FOCUS_TINT};
+use super::pixel_shape::Span;
 use super::style::{self, theme, Length};
 use super::typography::MenuLabelFace;
 use kuluu_render_ui::ui_font::{drawable_text, tint_runs, TextRun};
+
+#[cfg(test)]
+pub(super) use row_badge::BADGE_SIZE;
 
 /// Row pitch of every menu list.
 pub(super) const ROW_HEIGHT: Length = Length::points(16.0);
@@ -181,6 +186,9 @@ pub(super) struct MenuListRow {
     pub trailing: Option<String>,
     /// A picture drawn before the label, such as an item icon.
     pub icon: Option<Handle<Image>>,
+    /// A round badge in the room left of a pill row, as the reference Friend
+    /// List rows draw.
+    pub badge: Option<&'static [Span]>,
 }
 
 impl MenuListRow {
@@ -207,6 +215,7 @@ impl MenuListRow {
             centered: false,
             trailing: None,
             icon: None,
+            badge: None,
         }
     }
 
@@ -312,6 +321,7 @@ impl Plugin for MenuListPlugin {
             (
                 (draw_menu_lists, draw_label_spans).chain(),
                 draw_row_icons,
+                row_badge::draw,
                 wrap_questions,
             )
                 .in_set(MenuListSet)
@@ -473,6 +483,7 @@ pub(super) fn spawn_slots(
             },
         ));
         row.with_children(|row| {
+            row_badge::spawn(row);
             // The pointer hangs from the label's left edge.
             row.spawn((MenuCellCursor::Hidden, label_cell(), focus_fill(false)))
                 .with_children(|cell| {
@@ -1193,7 +1204,7 @@ pub(super) mod probe {
     pub fn add_draw(app: &mut App) {
         app.add_systems(
             Update,
-            (draw_menu_lists, draw_label_spans)
+            (draw_menu_lists, draw_label_spans, row_badge::draw)
                 .chain()
                 .in_set(MenuListSet),
         );
@@ -1609,6 +1620,41 @@ mod tests {
                 (PILL_ROW_INDENT.val(), PILL_ROW_END.val())
             );
         }
+    }
+
+    #[test]
+    fn a_row_badge_stands_outside_the_label_cell_and_clears() {
+        const GLYPH: &[Span] = &[[1.0, 1.0, 2.0, 2.0]];
+        let mut list = MenuList {
+            rows: vec![MenuListRow {
+                badge: Some(GLYPH),
+                ..MenuListRow::pill("To List")
+            }],
+            cursor: Some(0),
+            ..default()
+        };
+        let (mut app, entity) = app(list.clone());
+        let badge = |app: &App| {
+            let world = app.world();
+            let row = shown(world, entity)[0].entity;
+            world
+                .get::<Children>(row)
+                .unwrap()
+                .iter()
+                .find(|child| world.get::<row_badge::RowBadge>(*child).is_some())
+                .unwrap()
+        };
+        let shown_badge = badge(&app);
+        let node = app.world().get::<Node>(shown_badge).unwrap();
+        assert_eq!(node.display, Display::Flex);
+        assert_eq!(node.width, row_badge::BADGE_SIZE.val());
+        assert!(row_badge::BADGE_SIZE.pt() <= PILL_ROW_INDENT.pt());
+        assert!(app.world().get::<Children>(shown_badge).is_some());
+        list.rows[0].badge = None;
+        *app.world_mut().get_mut::<MenuList>(entity).unwrap() = list;
+        app.update();
+        let node = app.world().get::<Node>(shown_badge).unwrap();
+        assert_eq!(node.display, Display::None);
     }
 
     #[test]
