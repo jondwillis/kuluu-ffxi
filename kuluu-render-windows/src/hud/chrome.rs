@@ -304,6 +304,26 @@ pub struct TitleRule {
 #[derive(Component)]
 pub struct TitleRuleFull;
 
+/// Where a title sits on the top rule.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TitlePlace {
+    #[default]
+    Centred,
+    /// Near the right end, as the reference "Macro" editor title sits.
+    RightOfCentre,
+}
+
+/// How many times longer the left side of the rule is than the right side
+/// under [`TitlePlace::RightOfCentre`], from the reference editor frame
+/// (artifacts/implement-084c-w91/editor_prev_ref.png).
+const RIGHT_TITLE_RULE_SHARE: f32 = 10.0;
+
+/// Keeps a stacked box's title, which stands above its frame, clear of the box
+/// over it.
+pub fn clear_title(node: &mut Node) {
+    node.margin.top = space::TITLE_PROTRUSION.val();
+}
+
 /// Spawns a [`TitleRow`] in a panel that has [`PanelChrome`]. `title` spawns
 /// the title text, for example with `style::spawn_title`. Returns the row
 /// entity so a panel can tag it.
@@ -311,13 +331,26 @@ pub fn spawn_title_row(
     panel: &mut ChildSpawnerCommands,
     title: impl FnOnce(&mut ChildSpawnerCommands),
 ) -> Entity {
+    spawn_title_row_at(panel, TitlePlace::Centred, title)
+}
+
+/// [`spawn_title_row`] with the title at `place`.
+pub fn spawn_title_row_at(
+    panel: &mut ChildSpawnerCommands,
+    place: TitlePlace,
+    title: impl FnOnce(&mut ChildSpawnerCommands),
+) -> Entity {
+    let left_grow = match place {
+        TitlePlace::Centred => 1.0,
+        TitlePlace::RightOfCentre => RIGHT_TITLE_RULE_SHARE,
+    };
     // Each side is clear at both ends and solid between `from` and `to`
     // percent of its length. The outer end has the longer fade.
-    let side = |margin: UiRect, from: f32, to: f32| {
+    let side = |margin: UiRect, grow: f32, from: f32, to: f32| {
         (
             TitleRule { from, to },
             Node {
-                flex_grow: 1.0,
+                flex_grow: grow,
                 flex_basis: Val::ZERO,
                 height: pt(RULE_HEIGHT),
                 margin,
@@ -356,9 +389,9 @@ pub fn spawn_title_row(
                 },
                 rule(TOP_RULE),
             ));
-            row.spawn(side(UiRect::right(gap), 35.0, 88.0));
+            row.spawn(side(UiRect::right(gap), left_grow, 35.0, 88.0));
             title(row);
-            row.spawn(side(UiRect::left(gap), 12.0, 65.0));
+            row.spawn(side(UiRect::left(gap), 1.0, 12.0, 65.0));
         })
         .id()
 }
@@ -808,6 +841,30 @@ mod tests {
                 });
             })
             .id()
+    }
+
+    #[test]
+    fn a_title_right_of_centre_takes_a_longer_left_rule() {
+        let mut app = app();
+        for place in [TitlePlace::Centred, TitlePlace::RightOfCentre] {
+            app.world_mut()
+                .commands()
+                .spawn(Node::default())
+                .with_children(|panel| {
+                    spawn_title_row_at(panel, place, |row| {
+                        row.spawn(Text::new("Macro"));
+                    });
+                });
+        }
+        app.update();
+        let world = app.world_mut();
+        let mut grows: Vec<f32> = world
+            .query_filtered::<&Node, With<TitleRule>>()
+            .iter(world)
+            .map(|node| node.flex_grow)
+            .collect();
+        grows.sort_by(f32::total_cmp);
+        assert_eq!(grows, [1.0, 1.0, 1.0, RIGHT_TITLE_RULE_SHARE]);
     }
 
     fn title_rules(app: &mut App) -> Vec<Visibility> {

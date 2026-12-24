@@ -85,7 +85,7 @@ fn spawn_pane(commands: &mut Commands, fill: f32, label: &str) {
     node.flex_direction = FlexDirection::Row;
     node.align_items = AlignItems::Center;
     node.column_gap = space::PANEL_COLUMN_GAP.times(4.0).val();
-    node.margin = UiRect::top(space::TITLE_PROTRUSION.val());
+    super::chrome::clear_title(&mut node);
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
