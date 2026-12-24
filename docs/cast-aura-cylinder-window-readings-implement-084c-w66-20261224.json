@@ -1,0 +1,30 @@
+{
+  "schema": "observation",
+  "date": "2026-12-24",
+  "observer": "implement-084c-w66",
+  "beads": ["kuluu-next-dwfc.4.7"],
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, baseline profile, --timing",
+  "kuluu": "commit c9645482b, baseline profile, --timing",
+  "question": "Does the eis3 schedule (ge30 cylinders, ge31) of Sleepga II depend on the caster's cast speed?",
+  "answer": "No. It is constant at 0, 15 and 20 percent Fast Cast in both clients and equals the authored schedule. The 9-cylinder reference reading of implement-084c-w56 did not reproduce (6 reference casts). Its cause is unknown.",
+  "authored": {
+    "source": "ROM/0/0.DAT /syst/effe/eis3, scheduler eis3 and generators ge30, ge31 (ffxi-dat example effect-generators; section 2 bytes)",
+    "routine_frames_60hz": {"ge30_start": 0, "ge30_stage_duration": 60, "ge34_start": 45, "ge31_start": 45, "routine_end": 150},
+    "ge30": "frames_per_emission 5, one element, life 30",
+    "ge31": "frames_per_emission 67, two elements, life 60, stage duration 0",
+    "expected": {"ge30_births": 12, "ge30_window_s": 0.917, "ge31_after_ge30_s": 0.75}
+  },
+  "correction": "eis3 is the finish effect, not a cast-phase routine: the first ge30 is born about one cast time after the 'starts casting' line.",
+  "method": "Shared server, West Ronfaure (100), Surveyfour (reference) and Surveyfoun (Kuluu) at one position, in one party, set with !changejob, changesJob and setsLevel. No Fast Cast gear. Fast Cast comes from the Red Mage support job (15 percent at level 37, 20 percent at 49; not read back from the server). Reference cast: '/ma \"Sleepga II\" <stnpc>' then Enter, census with routines on one connection, chat_log after each sample. Kuluu cast: agent cast_magic, particle_census and chat_log on one key-drive connection. A ge30 birth is sample time minus element age/60, deduplicated within 0.042 s.",
+  "cast_time_note": "start_to_first_ge30_s runs from the chat line 'starts casting' to the first ge30 birth. Chat polling and server ticks make it noisy (about 0.5 s); it does not resolve the Fast Cast step.",
+  "casts": {
+    "columns": ["client", "start_to_first_ge30_s", "ge30_births", "ge30_window_s", "ge31_after_ge30_s"],
+    "blm75_whm37_no_fast_cast": [["reference", 4.05, 11, 0.85, 0.75], ["reference", 3.77, 12, 0.92, 0.75], ["kuluu", 3.32, 12, 0.88, 0.75], ["kuluu", 4.42, 12, 0.88, 0.74]],
+    "blm75_rdm37": [["reference", 3.49, 12, 0.92, 0.75], ["reference", 3.60, 12, 0.92, 0.75], ["kuluu", 3.37, 12, 0.89, 0.77], ["kuluu", 3.23, 12, 0.91, 0.74]],
+    "blm99_rdm49": [["reference", 3.33, 12, 0.92, 0.75], ["reference", 5.65, 12, 0.92, 0.75], ["kuluu", 3.11, 12, 0.88, 0.75], ["kuluu", 3.77, 12, 0.91, 0.78]]
+  },
+  "anomaly": "The first reference cast counts 11 births over 0.85 s; its ge31 offset is 0.75 s and the next cast counts 12. The first sample of that run took about 1 s (census code load).",
+  "w56_reread": "The stored w56 reference census does show 9 births (ages step 4 frames each 68 ms, so its particle clock ran at 60 Hz) and ge31 at 0.54 s: both at 0.72 of the authored times, as if its routine clock ran faster than its generator clock. That run recorded no routine clock.",
+  "not_done": "No cast on Surveyref, the w56 caster (leased). RDM75 cannot cast Sleepga II, so no Red Mage main job case. No build and no code change.",
+  "evidence": "artifacts/implement-084c-w66/"
+}
