@@ -506,7 +506,7 @@
    "family": "audio",
    "scenario": "Battle end cleanup: engage a second mob inside the battle-end hold after a solo kill (sheathe and zone music switch)",
    "status": "different",
-   "bead": "kuluu-next-zm81.44",
+   "bead": "kuluu-next-zm81.46",
    "evidence": "docs/battle-end-reengage-hold-implement-e757-w128-20261220.json | shared server zone 100 lease, Forest Hare 17186911 killed by a setHP(1) swing, second Forest Hare 17186912 2.7 yalms away, pair Surveyfour (ref, xi-ref-audio silent) and Surveyfoun (Kuluu fc34d8e66 baseline --timing --sound master 0), implement-e757-w128 2026-12-20",
    "identity": "november-instrumented-audio",
    "reason": "Re-engage sent 0.13 s (reference) and 0.05 s (Kuluu) after the killing 0x028. Reference ignored it (player status 1 then 0, no new battle track, zone music 109 opened 2.49 s after the kill, battle-track fade from 1.5 s); another run showed the client text 'You must wait longer to perform that action.'. Kuluu accepted the engage (server 0x058), kept battle track 101, and skipped the sheathe and the 109 switch until /attack off. Kuluu does not hold the engage command behind the battle-end busy gate.",

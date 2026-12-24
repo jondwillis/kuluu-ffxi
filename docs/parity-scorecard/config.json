@@ -2801,7 +2801,7 @@
    "family": "config",
    "scenario": "Party Icon Display with an injected alliance table: alliance peer rows and 0x076 effect icons (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-vxne.20.1",
+   "bead": "kuluu-next-vxne.78",
    "evidence": "artifacts/implement-3417-w15/inj-on_pair.png; artifacts/implement-3417-w15/inj2-on_pair.png; artifacts/implement-3417-w15/inj3_ref.png; docs/alliance-party-icon-real-alliance-survey-131d-w176-20261206.json",
    "reason_class": "undecided",
    "reason": "2026-12-23 implement-3417-w15, synthetic provider (not LSB-produced behaviour). The reference shows no injected peer: not with peer ActIndex in the PC range (1100, 1101), not with small peer ids (200, 201), and not as own-party members with a Kind 0 0x0C8. Only the injected own-row 0x0DD draws. Kuluu main a097f4db4 draws the injected alliance peers in both alliance runs; the Kind 0 run went to the reference only. The rejection is therefore not alliance-specific and the reference's acceptance rule is unknown, so no Kuluu change follows from it. Real-alliance behaviour is matched in the kuluu-next-nuba and kuluu-next-vxne.20 alliance rows: no lower-left panel and no icons on alliance list rows, ON or OFF.",

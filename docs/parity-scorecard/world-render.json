@@ -1027,7 +1027,7 @@
    "family": "world-render",
    "scenario": "Night sky: moon at the full step differs in tint and elevation (Selbina dock, west, 03:00, N=8)",
    "status": "different",
-   "bead": "kuluu-next-fk50.180",
+   "bead": "kuluu-next-fk50.181",
    "evidence": "docs/moon-tint-cause-implement-3417-w16-20261223.json; artifacts/implement-3417-w16/f4_ref.png, f4_kuluu.png",
    "reason": "Full-moon disc (R/G 0.85-0.87 of the reference) is dimmer because the lunar halo is added against the sky dome, not the disc behind it; TFACTOR matches within 1.4 levels, and the half moon (no halo) matches.",
    "identity": "november",
