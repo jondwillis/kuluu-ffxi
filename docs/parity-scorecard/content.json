@@ -158,9 +158,9 @@
    "scenario": "Monstrosity: monster form, nameplate and party name in the Feretory",
    "status": "different",
    "bead": "kuluu-next-fk50.4",
-   "evidence": "docs/monstrosity-kuluu-check-implement-084c-w119-20261224.json; Kuluu 6d2484df8 vs ref 4cb22de, game 30261102_0, xi-trial, 2026-12-24; artifacts/implement-084c-w119/02-feretory-settled_kuluu.png r01-feretory_ref.png",
+   "evidence": "docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json",
    "reason_class": "needs-fix",
-   "reason": "Model 268 and the species nameplate match. Differ: own nameplate icon is a red '?', party box shows the character name instead of 'A.M. Ra...', and the camera standoff stays 4.0 where the reference uses 3.0 for the rabbit (4.0 for a human).",
+   "reason": "Model 268, species nameplate and camera seat (3.0/+1.0 in 285, both clients, 63e11bedc) match. Not rechecked: own nameplate icon is a red '?', party box shows the character name instead of 'A.M. Ra...'.",
    "identity": "november"
   },
   {

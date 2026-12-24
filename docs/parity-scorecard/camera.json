@@ -226,6 +226,25 @@
    "bead": "kuluu-next-f6s0.31.12",
    "evidence": "Paired 2026-12-24, reference pin 4cb22de baseline and Kuluu 87d551f9e, shared xi-trial, 2 arrivals per side: yaw -1.5708 both, eye (-137.42,-1.14,-65.58) both; golden camera-yaw-pos-bastok-mines-wall-w43; artifacts/implement-c399-w43/C1.json, C2.json, golden-checks.log",
    "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Chase camera seat by arrival: field login, !zone, Mog House login, Feretory zone-in",
+   "status": "matched",
+   "reason": "Both clients: 4.0/+1.5 on GAME arrivals, 3.0/+1.0 on Mog House login and Feretory zone-in; 4.0 after same-zone !pos outside a room and in 285.",
+   "bead": "kuluu-next-fk50.4.1",
+   "evidence": "docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Chase camera seat after a same-zone !pos in a Mog House and a !zone out of it",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference 4.0/+1.5 on both; Kuluu keeps 3.0.",
+   "bead": "kuluu-next-8mtd7",
+   "evidence": "docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json",
+   "identity": "november"
   }
  ]
 }
