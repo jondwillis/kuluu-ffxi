@@ -1419,10 +1419,10 @@
    "family": "content",
    "scenario": "Al Zahbi siege cutscenes 5 to 11: scene view while the cutscene plays",
    "status": "different",
-   "bead": "kuluu-next-ewm00",
-   "evidence": "artifacts/implement-0e8f-w14/cs/ (pose_compare_own.txt, pairs.jpg, cs7_sheet.jpg, cs9_sheet.jpg, cs7_o_sheet.jpg); artifacts/implement-c399-w62/cs5/; artifacts/implement-c399-w32/cs (cs 6, 8, 11 frames)",
+   "bead": "kuluu-next-f6s0.67.99",
+   "evidence": "artifacts/implement-0e8f-w35/ (cs7_sheet.jpg, cs10_sheet.jpg, cs10_more.jpg, orb_t6.jpg, plate_rgb.json, events.log); artifacts/implement-0e8f-w14/cs/; artifacts/implement-c399-w62/cs5/; artifacts/implement-c399-w32/cs",
    "reason_class": "needs-fix",
-   "reason": "implement-0e8f-w14 2026-12-24, Kuluu ba4aa9e7f against stored r50 frames: cs 5, 6, 8, 9, 11 agree. cs 7, 9, 10 shot poses, focal and roll agree (eye within 0.5 yalm) and no coloured screen tint. cs 7 end shot and cs 10 gate shot differ: the gate crystal is dull green in Kuluu and lit pink in the reference.",
+   "reason": "implement-0e8f-w35 2026-12-24, Kuluu ba4aa9e7f against stored r50 frames: cs 5, 6, 8, 9, 11 views agree (w14). The cs 7 and cs 10 gate crystal plate is pink as in the reference when the event's close arrives less than 6.67 s after the plinth open routine starts (gaps 5.08 and 5.03 s), and dull green when it arrives later (13 to 14 s), so the earlier plate difference was trial timing. Still different: the Astral Plinth orb is a solid white disc in Kuluu and a clear sphere with a star in the reference.",
    "identity": "november"
   },
   {
