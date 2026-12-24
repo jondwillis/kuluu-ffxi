@@ -316,6 +316,7 @@ mod tests {
             status,
             char_flags: Default::default(),
             monstrosity: false,
+            costume: None,
             name_vis: None,
         };
         app.world_mut()

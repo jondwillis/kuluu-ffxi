@@ -99,6 +99,7 @@ fn scene(app: &mut App, actor: FfxiRenderActor, ahead_yalms: f32) -> (Entity, En
         status: 0,
         char_flags: Default::default(),
         monstrosity: false,
+        costume: None,
     });
     app.insert_resource(state);
     let world = |id| kuluu_render_core::components::WorldEntity {

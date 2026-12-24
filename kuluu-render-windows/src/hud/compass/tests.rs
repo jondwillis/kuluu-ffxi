@@ -63,6 +63,7 @@ fn wire_entity(id: u32, kind: EntityKind) -> kuluu_snapshot::Entity {
         status: 0,
         char_flags: default(),
         monstrosity: false,
+        costume: None,
         name_vis: None,
     }
 }

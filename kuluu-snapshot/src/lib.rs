@@ -568,6 +568,11 @@ pub struct Entity {
     /// Use the relevant presentation predicate rather than treating all flags as visibility.
     #[serde(default)]
     pub name_vis: Option<u8>,
+
+    /// The model the Costume effect draws in place of [`Entity::look`], which keeps the gear
+    /// look. `None` without a costume.
+    #[serde(default)]
+    pub costume: Option<u16>,
 }
 
 /// First slot index of server-created entities. Zone entities lie below 0x400 and players below 0x700.
@@ -702,6 +707,14 @@ impl Entity {
     pub fn target_hp_hidden_by_flags(&self) -> bool {
         !matches!(self.kind, EntityKind::Pc)
             && (self.overhead_name_hidden() || self.char_flags.play_online)
+    }
+
+    /// The look the model is built from: the costume model while there is one, else
+    /// [`Entity::look`].
+    pub fn drawn_look(&self) -> Option<EntityLook> {
+        self.costume
+            .map(|modelid| EntityLook::Standard { modelid })
+            .or(self.look)
     }
 
     /// A marker-class NPC model (the gathering sparkles and `???` markers) at
@@ -5867,6 +5880,7 @@ mod tests {
                 status: 0,
                 char_flags: CharFlags::default(),
                 monstrosity: false,
+                costume: None,
                 name_vis: None,
             }],
             party: vec![],
@@ -6142,6 +6156,7 @@ mod tests {
             status,
             char_flags: Default::default(),
             monstrosity: false,
+            costume: None,
             name_vis: None,
         };
         assert!(marker(2423, MARKER_GATE_STATUS).is_invisible());

@@ -66,6 +66,7 @@ fn upsert_with_speed(
             char_flags: Default::default(),
             mount_id: None,
             monstrosity: None,
+            costume: None,
             job_master_display: None,
             ballista_info: None,
         },

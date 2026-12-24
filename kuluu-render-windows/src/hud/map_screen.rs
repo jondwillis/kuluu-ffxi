@@ -2223,6 +2223,7 @@ mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            costume: None,
         });
         let rows = widescan_rows(&snap);
         assert_eq!(rows[0].label, "Orcish Fodder");
@@ -2251,6 +2252,7 @@ mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            costume: None,
         }
     }
 

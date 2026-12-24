@@ -332,6 +332,7 @@ fn spawn_actor(
         status: 0,
         char_flags: Default::default(),
         monstrosity: false,
+        costume: None,
         name_vis: None,
     });
     (parent, child)
