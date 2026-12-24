@@ -1233,6 +1233,7 @@ pub fn update_menu_help_bar(
                 false,
             )
         }
+        #[cfg(not(target_arch = "wasm32"))]
         InputMode::Dialog(_)
             if scene
                 .snapshot

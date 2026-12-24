@@ -55,11 +55,9 @@ pub(super) fn area_picker_key(
             }
             _ => {}
         }
-    } else if bindings.matches_logical(Action::NavCancel, key) {
-        if area.open.take().is_none() {
-            answer(0);
-            *area = AreaPickCursor::default();
-        }
+    } else if bindings.matches_logical(Action::NavCancel, key) && area.open.take().is_none() {
+        answer(0);
+        *area = AreaPickCursor::default();
     }
     true
 }

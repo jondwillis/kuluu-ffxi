@@ -68,7 +68,6 @@ impl PluginGroup for HudPresentationPlugins {
             ))
             .add(crate::hud::blacklist::BlacklistPresentationPlugin::new(s))
             .add(crate::hud::linkshell_concierge::LinkshellConciergePlugin::new(s))
-            .add(crate::hud::event_area_picker::EventAreaPickerPlugin::new(s))
             .add(check_view::CheckViewPresentationPlugin::new(s))
             .add(bazaar_view::BazaarViewPresentationPlugin::new(s))
             .add(self_fishing::FishingPresentationPlugin::new(s))
@@ -92,6 +91,8 @@ impl PluginGroup for HudPresentationPlugins {
             .add(crate::hud::phrase_picker::PhrasePickerWindowPlugin);
         #[cfg(not(target_arch = "wasm32"))]
         let group = group.add(crate::hud::map_screen::MapScreenPresentationPlugin::new(s));
+        #[cfg(not(target_arch = "wasm32"))]
+        let group = group.add(crate::hud::event_area_picker::EventAreaPickerPlugin::new(s));
         #[cfg(feature = "enhanced-buff-tooltips")]
         let group = group.add(crate::hud::status_ribbon::tooltip::BuffTooltipPlugin::new(
             s,
