@@ -1139,6 +1139,7 @@ fn draw_label_spans(
         let style = RunStyle {
             font: font.clone(),
             line_height: default(),
+            letter_spacing: default(),
         };
         let stroke_layers = holders
             .get(holder.parent())
