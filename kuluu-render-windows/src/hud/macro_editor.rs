@@ -19,6 +19,7 @@ use crate::hud::macro_bar::{
 use crate::hud::macro_menu::MACRO_BOOK_OPTIONS;
 use crate::hud::menu::MainMenuRow;
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
+use crate::hud::phrase_picker::PhrasePickerView;
 use crate::hud::style;
 use crate::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render_ui::input_mode::{ChatBuffer, InputMode, MenuKind};
@@ -594,8 +595,9 @@ pub(crate) struct EditWindowRoot;
 #[derive(Component)]
 struct EditWindowOptions;
 
+/// The box of one edit window field, by field number.
 #[derive(Component, Clone, Copy)]
-struct EditField(usize);
+pub(crate) struct EditField(pub(crate) usize);
 
 #[derive(Component, Clone, Copy)]
 struct EditFieldText(usize);
@@ -751,18 +753,44 @@ fn field_display(draft: &MacroEditDraft, field: usize, cursor: usize) -> String 
     }
 }
 
-/// Writes a field's text. A line with a phrase takes one span for each run, so
-/// that the phrase brackets keep the chat log's colours.
-fn set_field_text(commands: &mut Commands, entity: Entity, text: &mut Mut<Text>, marked: &str) {
-    let mut runs = segment_chat_line(marked, theme::TEXT);
+/// A field's coloured runs. `preview` is the open phrase list's highlighted
+/// entry, drawn after the caret of the line under edit.
+fn field_runs(
+    draft: &MacroEditDraft,
+    field: usize,
+    cursor: usize,
+    preview: Option<&str>,
+) -> Vec<(String, Color)> {
+    let (Some(buffer), Some(preview), true) = (&draft.editing, preview, field == cursor) else {
+        return segment_chat_line(&field_display(draft, field, cursor), theme::TEXT);
+    };
+    let (before, after) = buffer.text.split_at(buffer.cursor());
+    let before = format!("{}|", ffxi_proto::text::display_marked(before));
+    let mut runs = segment_chat_line(&before, theme::TEXT);
+    runs.push((preview.to_owned(), style::theme::CHAT_DRAFT_PREVIEW));
+    if !after.is_empty() {
+        let after = ffxi_proto::text::display_marked(after);
+        runs.extend(segment_chat_line(&after, theme::TEXT));
+    }
+    runs
+}
+
+/// Writes a field's text. A line of more than one run takes one span for each,
+/// so that phrase brackets and the preview keep their colours.
+fn set_field_text(
+    commands: &mut Commands,
+    entity: Entity,
+    text: &mut Mut<Text>,
+    mut runs: Vec<(String, Color)>,
+) {
     let plain = if runs.len() == 1 {
         runs.pop().map(|(run, _)| run).unwrap_or_default()
     } else {
         String::new()
     };
-    if text.0 != plain {
-        text.0 = plain;
-    }
+    text.0 = plain;
+    // Removing the last span removes `Children`, which Bevy's text change
+    // detection does not see, so the write above must always mark a change.
     commands
         .entity(entity)
         .despawn_related::<Children>()
@@ -784,6 +812,7 @@ fn update_edit_window(
     mut text_q: Query<(Entity, &EditFieldText, &mut Text, &mut TextColor), Without<EditKeyLabel>>,
     mut key_q: Query<&mut Text, (With<EditKeyLabel>, Without<EditFieldText>)>,
     focus: Res<MacroOptionsFocus>,
+    picker: Option<Res<PhrasePickerView>>,
     mut option_q: Query<
         (&LineOptionRow, &mut Text, &mut TextColor),
         (Without<EditFieldText>, Without<EditKeyLabel>),
@@ -803,9 +832,11 @@ fn update_edit_window(
     let Some((_, _, slot, cursor)) = open else {
         return;
     };
-    if !mode.is_changed() && !draft.is_changed() && !focus.is_changed() {
+    let picker_changed = picker.as_ref().is_some_and(|view| view.is_changed());
+    if !mode.is_changed() && !draft.is_changed() && !focus.is_changed() && !picker_changed {
         return;
     }
+    let preview = picker.as_ref().and_then(|view| view.preview.as_deref());
     for (row, mut text, mut color) in &mut option_q {
         let (shown, tint) =
             option_row(LINE_EDIT_OPTIONS[row.0], row.0, focus.line, focus.line_last);
@@ -824,8 +855,8 @@ fn update_edit_window(
     }
     for (entity, field, mut text, mut color) in &mut text_q {
         if field.0 >= FIELD_NAME {
-            let shown = field_display(&draft, field.0, cursor);
-            set_field_text(&mut commands, entity, &mut text, &shown);
+            let runs = field_runs(&draft, field.0, cursor, preview);
+            set_field_text(&mut commands, entity, &mut text, runs);
         }
         color.0 = if field.0 == cursor && field.0 < FIELD_NAME {
             theme::CURSOR
@@ -997,6 +1028,65 @@ mod tests {
             app.world().resource::<MacroEditorHelp>().0,
             Some(("KT".to_string(), String::new()))
         );
+    }
+
+    /// The open list's highlighted entry shows at the caret of the edited line
+    /// only, in the chat line's preview colour.
+    #[test]
+    fn the_edited_line_previews_the_highlighted_phrase() {
+        let mut draft = MacroEditDraft::default();
+        draft.draft.lines[1] = "/p".to_string();
+        draft.editing = Some(ChatBuffer::with_prefix("/s "));
+        let runs = field_runs(&draft, FIELD_LINE1, FIELD_LINE1, Some("Hello!"));
+        assert_eq!(
+            runs,
+            [
+                ("/s |".to_string(), theme::TEXT),
+                ("Hello!".to_string(), style::theme::CHAT_DRAFT_PREVIEW),
+            ]
+        );
+        assert_eq!(
+            field_runs(&draft, FIELD_LINE1 + 1, FIELD_LINE1, Some("Hello!")),
+            [("/p".to_string(), theme::TEXT)]
+        );
+    }
+
+    /// A line that loses its phrase spans must be laid out again, or the old
+    /// phrase stays drawn.
+    #[test]
+    fn an_empty_line_after_a_phrase_line_is_marked_changed() {
+        #[derive(Resource, Default)]
+        struct Changed(bool);
+        fn watch(texts: Query<(&EditFieldText, Ref<Text>)>, mut changed: ResMut<Changed>) {
+            changed.0 = texts
+                .iter()
+                .any(|(field, text)| field.0 == FIELD_LINE1 && text.is_changed());
+        }
+        let mut app = app();
+        app.init_resource::<Changed>()
+            .add_systems(Update, watch.after(MacroEditorSyncSet));
+        let mut set = vec![Macro::default(); 20];
+        set[0].lines[0] = ffxi_proto::autotranslate::draft_token(1, 2).to_string();
+        app.world_mut()
+            .resource_mut::<MacroLibrary>()
+            .sets
+            .insert(MacroLibrary::set_index(0, 0), set);
+        let show = |app: &mut App, slot: u8| {
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::MacroEditor { book: 0, set: 0 });
+            stack.push(MenuKind::MacroEdit {
+                book: 0,
+                set: 0,
+                slot,
+            });
+            *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+            app.update();
+        };
+        show(&mut app, 0);
+        app.update();
+        assert!(!app.world().resource::<Changed>().0);
+        show(&mut app, 1);
+        assert!(app.world().resource::<Changed>().0);
     }
 
     /// A focused option's help replaces the set
