@@ -125,6 +125,8 @@ pub struct LeashState {
     yaw: Option<f32>,
     /// The chase pitch at the end of last frame, so a different value now is a tilt the player made.
     pitch: Option<f32>,
+    /// The last solve was a terrain frame inside a held tilt, which covered its own time.
+    tilt_held: bool,
     /// How far below the pivot the free camera looks while the player sits on a chair, eased
     /// from 0 toward [`SEATED_LOOK_DROP`] of the pivot's rise. The eye does not move.
     seat_drop: f32,
@@ -1192,9 +1194,15 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     let zoomed = leash_state
         .distance
         .is_some_and(|last| (last - chase.distance).abs() > 1e-5);
-    let tilted = leash_state
-        .pitch
-        .is_some_and(|last| (last - chase.pitch).abs() > 1e-5);
+    let held_axis = frame.map_or(0.0, |_| chase.tilt_axis);
+    let tilt_rise = tilt_rise(
+        leash_state.pitch.map(|last| (last, chase.pitch)),
+        chase.distance,
+        held_axis,
+        leash_state.tilt_held,
+        dt,
+    );
+    let tilted = tilt_rise.is_some();
     let mut eye_holdoff = 0.0;
     let mut freeze = leash_state.freeze;
     let mut band_carry = leash_state.band_carry;
@@ -1233,21 +1241,14 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         (Some(e), Some(previous)) if !zoomed => {
             if locked {
                 e + Vec3::Y * (pivot.y - previous.y)
-            } else if tilted {
-                // A tilt lifts the eye by the rise the input system priced into its pitch step and
-                // leaves the standoff alone. Held past the 6.0 band the eye climbs on against the
-                // band's pull and eases back on release, as the reference's does. Lowered to the
-                // ground, the eye meets it through the terrain test. Without zone collision the eye
-                // floor bounds the fall.
-                let last_pitch = leash_state.pitch.unwrap_or(chase.pitch);
-                let tilt_rate = camera_height_pitch_rate_rad_per_sec(
-                    1.0,
-                    last_pitch,
-                    Some(ChaseCamera::orbit_radius_at(chase.distance, last_pitch)),
-                );
+            } else if let Some(rise) = tilt_rise {
+                // A tilt lifts the eye by its rise and leaves the standoff alone. Held past the 6.0
+                // band the eye climbs on against the band's pull and eases back on release, as the
+                // reference's does. Lowered to the ground, the eye meets it through the terrain
+                // test. Without zone collision the eye floor bounds the fall.
                 let tilt = Tilt {
                     pivot,
-                    rise: (chase.pitch - last_pitch) / tilt_rate * CAMERA_EYE_RISE_YALMS_PER_SEC,
+                    rise,
                     fallback: boom_dir(chase.yaw, chase.pitch),
                     height: leash_state.eye_height,
                     outer_pull,
@@ -1427,6 +1428,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         distance: Some(chase.distance),
         yaw: Some(chase.yaw),
         pitch: Some(chase.pitch),
+        tilt_held: held_axis != 0.0,
         look: Some(view_look),
         was_locked: locked,
         locked: locked_view.map(|(lock, _)| lock),
@@ -1537,6 +1539,33 @@ fn test_placement(
     let eye = look + placement.offset;
     let met = meet_terrain(eye, eye, look, 0.0, false, trail, world);
     (met != eye).then_some(met)
+}
+
+/// The eye's rise this solve owes a tilt, yalms, or `None` when no tilt moved it. `pitch` is last
+/// solve's chase pitch and this one's.
+///
+/// A terrain frame inside a held tilt (`held_axis`) rises for its own `seconds`, as the reference
+/// reads its input once a frame: the input frames fall unevenly on the terrain frames, and a frame
+/// with none would run the untilted band, which pushes a pulled-in eye out (kuluu-next-0cy.44).
+/// Otherwise the rise is the one priced into the pitch change. The first frame after a hold drops
+/// that change, whose time the held frames already covered.
+fn tilt_rise(
+    pitch: Option<(f32, f32)>,
+    distance: f32,
+    held_axis: f32,
+    was_held: bool,
+    seconds: f32,
+) -> Option<f32> {
+    if held_axis != 0.0 {
+        return Some(held_axis * CAMERA_EYE_RISE_YALMS_PER_SEC * seconds);
+    }
+    let (last, now) = pitch.filter(|(last, now)| !was_held && (last - now).abs() > 1e-5)?;
+    let rate = camera_height_pitch_rate_rad_per_sec(
+        1.0,
+        last,
+        Some(ChaseCamera::orbit_radius_at(distance, last)),
+    );
+    Some((now - last) / rate * CAMERA_EYE_RISE_YALMS_PER_SEC)
 }
 
 /// One tilted frame of the free eye.

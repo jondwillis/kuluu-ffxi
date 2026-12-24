@@ -185,6 +185,11 @@ pub struct ChaseCamera {
     /// so the camera trails the turn a little and settles once the keys come
     /// up. A lock, a zone snap or a manual camera turn drops it.
     pub turn_owed: f32,
+
+    /// The signed height axis the tilt keys or stick held on the latest input frame, positive
+    /// raising the eye; zero when none moved the pitch. The terrain frames read it, so each one
+    /// rises for its own time whichever input frames fell between them.
+    pub tilt_axis: f32,
 }
 
 impl ChaseCamera {
@@ -404,6 +409,7 @@ impl Default for ChaseCamera {
             snap_to_anchor: false,
             seat_rise: 0.0,
             turn_owed: 0.0,
+            tilt_axis: 0.0,
         }
     }
 }
