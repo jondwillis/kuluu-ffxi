@@ -1,0 +1,208 @@
+{
+ "bead": "kuluu-next-fk50.155",
+ "actor": "implement-084c-w43",
+ "date": "2026-12-24",
+ "rule_recorded_before_capture": {
+  "author": "coordinator implement-084c",
+  "sessions": "Five sessions decide the row: the valid session of docs/brazier-glow-equal-zone-age-implement-084c-w43-20261224.json (p95 0.929, area 0.893, stays in as recorded) and four new independent zone sessions.",
+  "new_session": "Both clients zone out and enter zone 81 again within 10 s of each other, own local server --why time, capture between Vana 0:00 and 3:30, same scene, camera, focal 386, box, registration and analysis script as that record. 120 frames per client, 4 blocks of 30, ABBA, --timing.",
+  "per_session": "Ratio (Kuluu/reference) of per-client means of per-frame p95 Rec601 luma, and of the fraction above 100.",
+  "decision_statistic": "Mean of the five per-session ratios for each measure, with the SE over the five sessions.",
+  "decision": "Matched only if both means are in [0.90, 1.10]. Last sample for this row under this Bead.",
+  "validity": "A new session is void only for: a frame after Vana 3:30, a zone, focal or clipping mismatch, a zone-in gap over 10 s, or a capture that did not complete. Repeat a void session once and record the cause. Never drop a session for its values."
+ },
+ "identity": "As in the equal-zone-age record (kuluu-07d964cc8, reference pin 4cb22de1, baseline, --timing, Shadenative and Shadecheck, own local server slot 0 --why time, new server instance for sessions 2 to 5).",
+ "void_sessions": [
+  {
+   "session": 2,
+   "attempt": 1,
+   "cause": "Focal mismatch at preflight: the relaunched Kuluu client was at focal 350, the reference at 386, because --match-focal had not run in that launch. Void under the rule; repeated once after preflight --match-focal. Its values were not analyzed."
+  }
+ ],
+ "sessions": [
+  {
+   "session": 1,
+   "source": "docs/brazier-glow-equal-zone-age-implement-084c-w43-20261224.json",
+   "frames_per_client": 360,
+   "p95": 0.9288626065942386,
+   "area": 0.8929893705959633,
+   "valid": true
+  },
+  {
+   "session": 2,
+   "frames_per_client": 120,
+   "p95": 0.9420166070063603,
+   "area": 0.8976453832363757,
+   "mean_luma": 0.9835187306522308,
+   "p95_ref": 89.33889916666662,
+   "p95_kuluu": 84.15872666666664,
+   "area_ref": 0.043557716049382716,
+   "area_kuluu": 0.03909938271604938,
+   "registration_offset": [
+    -1,
+    0
+   ],
+   "zone_in_gap_s": 4.77,
+   "zone_age_first_last_s": {
+    "ref": [
+     24.2,
+     111.8
+    ],
+    "kuluu": [
+     34.4,
+     111.1
+    ]
+   },
+   "vana_first_last": [
+    23.876,
+    0.487
+   ],
+   "zone_focal_clipping_match": {
+    "zone": true,
+    "focal": true,
+    "clipping": true
+   },
+   "valid": true
+  },
+  {
+   "session": 3,
+   "frames_per_client": 120,
+   "p95": 0.9868599391080017,
+   "area": 0.9572956415061677,
+   "mean_luma": 0.9995025308322398,
+   "p95_ref": 85.25394916666663,
+   "p95_kuluu": 84.1337070833333,
+   "area_ref": 0.041008333333333334,
+   "area_kuluu": 0.0392570987654321,
+   "registration_offset": [
+    -1,
+    1
+   ],
+   "zone_in_gap_s": 3.62,
+   "zone_age_first_last_s": {
+    "ref": [
+     23.9,
+     108.9
+    ],
+    "kuluu": [
+     32.6,
+     106.8
+    ]
+   },
+   "vana_first_last": [
+    23.875,
+    0.467
+   ],
+   "zone_focal_clipping_match": {
+    "zone": true,
+    "focal": true,
+    "clipping": true
+   },
+   "valid": true
+  },
+  {
+   "session": 4,
+   "frames_per_client": 120,
+   "p95": 0.900596210731784,
+   "area": 0.8511180950920886,
+   "mean_luma": 0.9825188915052994,
+   "p95_ref": 91.20118458333329,
+   "p95_kuluu": 82.13544124999996,
+   "area_ref": 0.04429104938271605,
+   "area_kuluu": 0.03769691358024691,
+   "registration_offset": [
+    -1,
+    0
+   ],
+   "zone_in_gap_s": 5.39,
+   "zone_age_first_last_s": {
+    "ref": [
+     26.0,
+     111.9
+    ],
+    "kuluu": [
+     36.5,
+     111.7
+    ]
+   },
+   "vana_first_last": [
+    23.891,
+    0.489
+   ],
+   "zone_focal_clipping_match": {
+    "zone": true,
+    "focal": true,
+    "clipping": true
+   },
+   "valid": true
+  },
+  {
+   "session": 5,
+   "frames_per_client": 120,
+   "p95": 0.9297324891872555,
+   "area": 0.89385866026229,
+   "mean_luma": 0.9852568274195888,
+   "p95_ref": 90.55344249999995,
+   "p95_kuluu": 84.19047749999996,
+   "area_ref": 0.04407993827160494,
+   "area_kuluu": 0.03940123456790123,
+   "registration_offset": [
+    -1,
+    0
+   ],
+   "zone_in_gap_s": 5.82,
+   "zone_age_first_last_s": {
+    "ref": [
+     27.4,
+     117.2
+    ],
+    "kuluu": [
+     38.6,
+     117.3
+    ]
+   },
+   "vana_first_last": [
+    23.908,
+    0.532
+   ],
+   "zone_focal_clipping_match": {
+    "zone": true,
+    "focal": true,
+    "clipping": true
+   },
+   "valid": true
+  }
+ ],
+ "result": {
+  "p95": {
+   "per_session": [
+    0.9289,
+    0.942,
+    0.9869,
+    0.9006,
+    0.9297
+   ],
+   "mean": 0.937613570525528,
+   "se": 0.014059813810465428
+  },
+  "area": {
+   "per_session": [
+    0.893,
+    0.8976,
+    0.9573,
+    0.8511,
+    0.8939
+   ],
+   "mean": 0.898581430138577,
+   "se": 0.01696257447926016
+  }
+ },
+ "row_decision": "different, needs-fix (unchanged)",
+ "ready_to_close": false,
+ "next_check": "Brightest-core lead: added luma 80 or more reads 0.943 (Kuluu/reference). Compare the stored RGB of the saturated core pixels in both clients (clamp per draw against clamp at the end).",
+ "evidence_root": "artifacts/implement-084c-w43/pooled/",
+ "deviations": [
+  "Sessions 2 to 5 started at Vana 23.87 to 23.91 and ended at 0.47 to 0.53, so each began 5 to 8 Vana minutes before the rule's 0:00. The session script aimed the clock at 23:42 as in the first run, where a longer camera and settle step preceded the capture; the sessions script's validity check accepted a first frame after 23:00. This is not one of the void causes fixed in advance, both clients saw the same night light, and no session was voided or dropped for it. The coordinator decides whether it matters."
+ ],
+ "registration_offsets_note": "Registration was computed per session by the same script."
+}
