@@ -512,6 +512,7 @@ pub(super) fn drive(
                 &cmd.0,
                 None,
                 &mut target,
+                &mut false,
             ) {
                 *mode = next;
             }
