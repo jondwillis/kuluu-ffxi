@@ -1,0 +1,31 @@
+{
+ "bead": "kuluu-next-f6s0.27.7.20",
+ "worker": "implement-084c-w85",
+ "date": "2026-12-24",
+ "identity": {
+  "kuluu": "commit 1e3686f16 (build/implement-084c/bin/kuluu-1e3686f16), baseline menu profile, 15 FPS; comparison build kuluu-07d964cc8, same launch settings",
+  "reference": "not launched; stored half of docs/item-card-footer-chocobo-stall-paired-implement-084c-w62-20261224.json (pin 4cb22de, game 30261102_0)",
+  "server": "shared xi-trial, LSB 73e01519. char_chocobos rows are database fixtures, not LSB-produced.",
+  "character": "Trialbk (charid 43, account tp2nat1202)"
+ },
+ "fixture": {
+  "row": "char_chocobos charid 43: stage 4, location 1, stats 64, affection 255, energy 100, hunger 255, care_plan 1886417008, created now-30d, last_update_age 31. Case A color 0 appearance 0; case B color 1 appearance 7.",
+  "order": "The server writes the row back when the event closes. UPDATE only after the log line 'cutscene session closed'; an earlier UPDATE is lost.",
+  "restore": "Rows for 42 and 43 deleted (0 read back). Charid 43 position restored to zone 234 (110.000, 1.000, -80.000) rot 0."
+ },
+ "inputs": "!gotoid 17719570, agent action talk (index 274), Enter past the greeting; Down x12 and Enter ('Nothing.') between talks. The stall shot needs about 100 s after talk on this host.",
+ "look_reads": {
+  "columns": ["race", "head", "body", "hands", "legs", "feet"],
+  "case_A": {"kuluu": [32, 0, 1, 0, 0, 0], "reference_stored": [32, 0, 1, 0, 0, 0]},
+  "case_B": {"kuluu": [33, 1, 1, 1, 0, 1], "reference_stored": [33, 1, 1, 1, 0, 1]},
+  "method": "key-drive entities query, entity 17719577"
+ },
+ "results": {
+  "build_1e3686f16": "Look words match in both cases, but the stall chocobo is never drawn at the trainer menu (case A two talks, case B two talks, the first B talk with a row the server had reset to A). model_draws for 17719577: 36 meshes, 0 visible, pos (-6.975, -1.550, 105.861). motion_trace: no layer on 17719577. Hantileon has idl0 to idl2.",
+  "build_07d964cc8": "Case A: first talk after login no chocobo; second talk a saddled, harnessed yellow chocobo, motion layer wlk0.",
+  "other_chocobos_1e3686f16": "Stable NPCs (standard model 86) draw with saddles; a ridden chocobo (!mount 0) draws saddled with the rider. No change seen.",
+  "case_C_single_feature": "Not run: Kuluu draws no stall actor, so a frame pair decides nothing. Head, hands and feet order stays open. Appearance bits: talons 1, tail 2, beak 4."
+ },
+ "cause_lead": "No motion ever fills the motion slot of actor 17719577 on 1e3686f16, so FfxiRenderActor::body_without_motion hides it (kuluu-render-actors actor_draw_budget.rs). This is an inference from model_draws, motion_trace and source; the hide rule was not switched off to prove it. Why 07d964cc8 plays wlk0 on the second talk and 1e3686f16 does not was not traced.",
+ "frames": "artifacts/implement-084c-w85/{A_1e3686f16,B_1e3686f16,A_talk1_07d964cc8,A_talk2_07d964cc8,mounted_1e3686f16,stable_npcs_1e3686f16}_kuluu.png on host laptop; reference artifacts/implement-084c-w62/chocoA_ref.png and chocoB_ref.png"
+}
