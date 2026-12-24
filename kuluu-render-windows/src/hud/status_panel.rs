@@ -1,5 +1,6 @@
 use crate::hud::style::pt;
 use bevy::prelude::*;
+use bevy::text::LetterSpacing;
 
 use crate::hud::menu_list::{FOCUS_BAR_HEIGHT, FRAME_PADDING, ROW_END, ROW_HEIGHT};
 use crate::hud::overlay::ActiveOverlay;
@@ -291,6 +292,11 @@ pub fn job_row_emphasis(
 const STATUS_PAGE_ROWS: usize = 11;
 /// Cells per row: (name, value) twice, or (name, -, rank, level) for crafts.
 const STATUS_PAGE_SLOTS: usize = 4;
+/// Room between a name and its value in a pair row.
+const LABEL_VALUE_GAP: style::Length = ROW_END;
+/// Width of the craft name column: the reference draws the rank 100 pixels
+/// right of the name.
+const CRAFT_NAME_WIDTH: style::Length = style::Length::points(100.0);
 /// Room between the two (name, value) pairs of a row.
 const PAIR_GAP: style::Length = style::Length::points(10.0);
 /// Room between the panel edge and its text.
@@ -330,10 +336,9 @@ pub enum ProfileFlag {
 #[derive(Component)]
 pub struct RankGaugeFill;
 
-/// One panel row; rows past the listed entries are hidden so the frame's row
-/// gap does not pad the bottom.
+/// The grid that holds every row's cells, so a column lines up from row to row.
 #[derive(Component)]
-pub struct StatusPageRow(pub usize);
+pub struct StatusPageCells;
 
 #[derive(Component)]
 pub struct StatusPageCell {
@@ -395,38 +400,43 @@ pub fn spawn_status_page_panel(mut commands: Commands) {
         .with_children(|p| {
             crate::hud::chrome::spawn_heading_band(p, (StatusPageTitle, Text::new("")));
             spawn_profile_body(p);
-            for row in 0..STATUS_PAGE_ROWS {
-                p.spawn((
-                    StatusPageRow(row),
-                    Node {
-                        flex_direction: FlexDirection::Row,
-                        align_items: AlignItems::Center,
-                        height: FOCUS_BAR_HEIGHT.val(),
-                        padding: UiRect::horizontal(TEXT_INSET.val()),
-                        ..default()
-                    },
-                ))
-                .with_children(|r| {
+            p.spawn((
+                StatusPageCells,
+                Node {
+                    display: Display::None,
+                    padding: UiRect::horizontal(TEXT_INSET.val()),
+                    ..default()
+                },
+            ))
+            .with_children(|grid| {
+                for row in 0..STATUS_PAGE_ROWS {
                     for slot in 0..STATUS_PAGE_SLOTS {
-                        let justify = if slot % 2 == 1 {
-                            Justify::Right
-                        } else {
-                            Justify::Left
-                        };
-                        r.spawn((
+                        let value = slot % 2 == 1;
+                        grid.spawn((
                             StatusPageCell { row, slot },
                             Node {
-                                flex_shrink: 0.0,
+                                grid_row: GridPlacement::start(row as i16 + 1),
+                                grid_column: GridPlacement::start(slot as i16 + 1),
+                                justify_self: if value {
+                                    JustifySelf::End
+                                } else {
+                                    JustifySelf::Start
+                                },
+                                height: FOCUS_BAR_HEIGHT.val(),
                                 ..default()
                             },
                             Text::new(""),
-                            TextLayout::new(justify, bevy::text::LineBreak::NoWrap),
+                            TextLayout::new(
+                                if value { Justify::Right } else { Justify::Left },
+                                bevy::text::LineBreak::NoWrap,
+                            ),
                             style::text_font(style::text_size::VALUE),
+                            LetterSpacing::Px(style::text_size::NARROW_TRACKING_PX),
                             TextColor(theme::TEXT),
                         ));
                     }
-                });
-            }
+                }
+            });
         });
 }
 
@@ -825,18 +835,72 @@ impl RowEmphasis {
     }
 }
 
-/// What the Status page panel draws: a title, slot widths, and rows of four
+/// The column layout of a page's rows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PageColumns {
+    /// Two (name, value) pairs. The names share the slack equally and never
+    /// shrink below the longest one; each value column fits its widest value.
+    Pairs,
+    /// Name, rank and level, as Craft Skills draws.
+    Craft,
+}
+
+impl PageColumns {
+    fn tracks(self) -> Vec<RepeatedGridTrack> {
+        match self {
+            Self::Pairs => vec![
+                GridTrack::fr(1.0),
+                GridTrack::max_content(),
+                GridTrack::fr(1.0),
+                GridTrack::max_content(),
+            ],
+            Self::Craft => vec![
+                GridTrack::max_content(),
+                GridTrack::max_content(),
+                GridTrack::fr(1.0),
+                GridTrack::max_content(),
+            ],
+        }
+    }
+
+    fn column_gap(self) -> Val {
+        match self {
+            Self::Pairs => LABEL_VALUE_GAP.val(),
+            Self::Craft => Val::ZERO,
+        }
+    }
+
+    /// Whether the page draws a slot; a craft row has no first value.
+    fn draws(self, slot: usize) -> bool {
+        self == Self::Pairs || slot != 1
+    }
+
+    fn cell_width(self, slot: usize) -> Val {
+        if self == Self::Craft && slot == 0 {
+            CRAFT_NAME_WIDTH.val()
+        } else {
+            Val::Auto
+        }
+    }
+
+    /// The second pair stands [`PAIR_GAP`] from the first value.
+    fn cell_margin_left(self, slot: usize) -> Val {
+        if self == Self::Pairs && slot == 2 {
+            PAIR_GAP.plus(-LABEL_VALUE_GAP).val()
+        } else {
+            Val::ZERO
+        }
+    }
+}
+
+/// What the Status page panel draws: a title, a column layout, and rows of four
 /// (text, emphasis) cells. The Profile page fills `profile` instead of rows.
 pub struct StatusPageGrid {
     pub title: &'static str,
-    pub widths: [f32; STATUS_PAGE_SLOTS],
+    pub columns: PageColumns,
     pub rows: Vec<[(String, RowEmphasis); STATUS_PAGE_SLOTS]>,
     pub profile: Option<ProfileView>,
 }
-
-const PAIR_WIDTHS: [f32; STATUS_PAGE_SLOTS] = [86.0, 24.0, 86.0, 24.0];
-const CRAFT_WIDTHS: [f32; STATUS_PAGE_SLOTS] = [100.0, 0.0, 100.0, 34.0];
-const PROFILE_WIDTHS: [f32; STATUS_PAGE_SLOTS] = [70.0, 110.0, 0.0, 0.0];
 
 fn pair_rows(
     pairs: Vec<(String, String, RowEmphasis)>,
@@ -868,7 +932,7 @@ fn skill_grid(title: &'static str, entries: Vec<(&'static str, u16, bool)>) -> S
     }
     StatusPageGrid {
         title,
-        widths: PAIR_WIDTHS,
+        columns: PageColumns::Pairs,
         profile: None,
         rows,
     }
@@ -884,13 +948,13 @@ pub fn status_page_grid(
         StatusPageOpen::None => None,
         StatusPageOpen::Profile => Some(StatusPageGrid {
             title: "Profile",
-            widths: PROFILE_WIDTHS,
+            columns: PageColumns::Pairs,
             rows: Default::default(),
             profile: Some(profile_view(snap, text)),
         }),
         StatusPageOpen::JobLevels => Some(StatusPageGrid {
             title: "Job Levels",
-            widths: PAIR_WIDTHS,
+            columns: PageColumns::Pairs,
             profile: None,
             rows: pair_rows(
                 job_level_entries(snap, overlay)
@@ -910,7 +974,7 @@ pub fn status_page_grid(
         // master levels need s2c 0x01B data that no capture has supplied.
         StatusPageOpen::MasterLevels => Some(StatusPageGrid {
             title: "Master Levels",
-            widths: PROFILE_WIDTHS,
+            columns: PageColumns::Pairs,
             profile: None,
             rows: Default::default(),
         }),
@@ -928,7 +992,7 @@ pub fn status_page_grid(
         )),
         StatusPageOpen::CraftSkills => Some(StatusPageGrid {
             title: "Craft Skills",
-            widths: CRAFT_WIDTHS,
+            columns: PageColumns::Craft,
             profile: None,
             rows: craft_skill_entries(snap)
                 .into_iter()
@@ -984,16 +1048,17 @@ pub fn update_status_page_panel(
         &mut Node,
         (
             With<StatusPagePanel>,
-            Without<StatusPageRow>,
+            Without<StatusPageCells>,
             Without<StatusPageCell>,
             Without<ProfileBody>,
             Without<RankGaugeFill>,
         ),
     >,
     mut title_q: Query<&mut Text, (With<StatusPageTitle>, Without<StatusPageCell>)>,
-    mut row_q: Query<
-        (&StatusPageRow, &mut Node),
+    mut cells_q: Query<
+        &mut Node,
         (
+            With<StatusPageCells>,
             Without<StatusPagePanel>,
             Without<StatusPageCell>,
             Without<ProfileBody>,
@@ -1004,7 +1069,7 @@ pub fn update_status_page_panel(
         (&StatusPageCell, &mut Node, &mut Text, &mut TextColor),
         (
             Without<StatusPagePanel>,
-            Without<StatusPageRow>,
+            Without<StatusPageCells>,
             Without<ProfileBody>,
             Without<RankGaugeFill>,
         ),
@@ -1014,7 +1079,7 @@ pub fn update_status_page_panel(
         (
             With<ProfileBody>,
             Without<StatusPagePanel>,
-            Without<StatusPageRow>,
+            Without<StatusPageCells>,
             Without<StatusPageCell>,
             Without<RankGaugeFill>,
         ),
@@ -1024,7 +1089,7 @@ pub fn update_status_page_panel(
         (
             With<RankGaugeFill>,
             Without<StatusPagePanel>,
-            Without<StatusPageRow>,
+            Without<StatusPageCells>,
             Without<StatusPageCell>,
             Without<ProfileBody>,
         ),
@@ -1062,20 +1127,27 @@ pub fn update_status_page_panel(
             **title = grid.title.to_string();
         }
     }
-    // Hide whole empty rows so the frame hugs the listed entries.
-    for (row, mut node) in row_q.iter_mut() {
-        let display = if row.0 < grid.rows.len() {
-            Display::Flex
-        } else {
+    if let Ok(mut node) = cells_q.single_mut() {
+        let display = if grid.rows.is_empty() {
             Display::None
+        } else {
+            Display::Grid
         };
         if node.display != display {
             node.display = display;
+        }
+        let tracks = grid.columns.tracks();
+        if node.grid_template_columns != tracks {
+            node.grid_template_columns = tracks;
+        }
+        let gap = grid.columns.column_gap();
+        if node.column_gap != gap {
+            node.column_gap = gap;
         }
     }
     for (cell, mut node, mut text, mut color) in cell_q.iter_mut() {
-        let width = grid.widths[cell.slot];
-        let display = if width > 0.0 {
+        // A hidden cell takes no track, so the frame hugs the listed rows.
+        let display = if cell.row < grid.rows.len() && grid.columns.draws(cell.slot) {
             Display::Flex
         } else {
             Display::None
@@ -1083,17 +1155,13 @@ pub fn update_status_page_panel(
         if node.display != display {
             node.display = display;
         }
-        if node.width != pt(width) {
-            node.width = pt(width);
+        let width = grid.columns.cell_width(cell.slot);
+        if node.width != width {
+            node.width = width;
         }
-        // Crafts have no first value, so their rank column takes no gap.
-        let gap = if cell.slot == 2 && grid.widths[1] > 0.0 {
-            PAIR_GAP.val()
-        } else {
-            Val::ZERO
-        };
-        if node.margin.left != gap {
-            node.margin.left = gap;
+        let margin = grid.columns.cell_margin_left(cell.slot);
+        if node.margin.left != margin {
+            node.margin.left = margin;
         }
         let (want_text, emphasis) = grid
             .rows
@@ -1768,6 +1836,68 @@ mod tests {
             2,
             "page name and Monstrosity"
         );
+    }
+
+    /// The longest recorded names leave room for their gap and a three digit
+    /// value in both pairs of the reference panel width.
+    #[test]
+    fn longest_skill_names_keep_a_gap_to_their_values() {
+        let size = style::text_size::VALUE.pt();
+        let width = |text: &str| {
+            kuluu_render_ui::ui_font::text_width_px(text, size)
+                + style::text_size::NARROW_TRACKING_PX * text.chars().count() as f32
+        };
+        // The frame's border is 1 point on each side.
+        let room = PAGE_PANEL_WIDTH.pt() - 2.0 - TEXT_INSET.pt() * 2.0;
+        assert!(LABEL_VALUE_GAP.pt() > 0.0);
+        for name in [
+            "Hand-to-Hand",
+            "Marksmanship",
+            "Great Katana",
+            "Puppetmaster",
+        ] {
+            let pair = width(name) + LABEL_VALUE_GAP.pt() + width("373");
+            assert!(
+                pair * 2.0 + PAIR_GAP.pt() <= room,
+                "{name}: {pair} of {room}"
+            );
+        }
+    }
+
+    #[test]
+    fn pair_values_right_align_in_their_own_grid_columns() {
+        let mut app = App::new();
+        app.insert_resource(StatusPageOpen::CombatSkills)
+            .insert_resource(SceneState {
+                snapshot: kuluu_snapshot::SceneSnapshot {
+                    skill_base: warrior_skills(),
+                    ..Default::default()
+                },
+                ..Default::default()
+            })
+            .init_resource::<ActiveOverlay>()
+            .add_systems(Startup, spawn_status_page_panel)
+            .add_systems(Update, update_status_page_panel);
+        app.update();
+        let (display, columns, gap) = app
+            .world_mut()
+            .query_filtered::<&Node, With<StatusPageCells>>()
+            .single(app.world())
+            .map(|n| (n.display, n.grid_template_columns.clone(), n.column_gap))
+            .unwrap();
+        assert_eq!(display, Display::Grid);
+        assert_eq!(columns, PageColumns::Pairs.tracks());
+        assert_eq!(gap, LABEL_VALUE_GAP.val());
+        let mut cells = app.world_mut().query::<(&StatusPageCell, &Node)>();
+        for (cell, node) in cells.iter(app.world()) {
+            assert_eq!(node.width, Val::Auto, "no fixed column width");
+            let want = if cell.slot % 2 == 1 {
+                JustifySelf::End
+            } else {
+                JustifySelf::Start
+            };
+            assert_eq!(node.justify_self, want);
+        }
     }
 
     #[test]

@@ -112,6 +112,34 @@ pub(super) struct MenuList {
     pub focused: bool,
 }
 
+/// The text role of a list's row labels. A list node without one draws the
+/// menu role.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum RowText {
+    /// The narrow oblique face of the command lists.
+    #[default]
+    Menu,
+    /// The upright body face at the item list size, as Currencies rows draw.
+    List,
+}
+
+impl RowText {
+    fn label_size(self) -> Length {
+        match self {
+            Self::Menu => LABEL_SIZE,
+            Self::List => style::text_size::LIST,
+        }
+    }
+
+    /// The reference draws list values smaller than their names.
+    fn note_size(self) -> Length {
+        match self {
+            Self::Menu => NOTE_SIZE,
+            Self::List => style::text_size::VALUE,
+        }
+    }
+}
+
 /// How a list marks its cursor row, beside the pointer. Pill rows keep their
 /// lit pill under every variant. A list node without one marks with the bar.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
@@ -441,6 +469,17 @@ pub(super) fn pill_button(label: &str, focused: bool) -> MenuList {
 pub(super) fn spawn_slots(
     list: &mut ChildSpawnerCommands,
     slots: usize,
+    mark: impl FnMut(&mut EntityCommands, usize),
+) {
+    spawn_slots_in(list, RowText::Menu, slots, mark);
+}
+
+/// [`spawn_slots`] in another text role. The list node carries the same
+/// [`RowText`], which [`draw_menu_lists`] reads for the letter spacing.
+pub(super) fn spawn_slots_in(
+    list: &mut ChildSpawnerCommands,
+    role: RowText,
+    slots: usize,
     mut mark: impl FnMut(&mut EntityCommands, usize),
 ) {
     list.spawn((
@@ -492,14 +531,7 @@ pub(super) fn spawn_slots(
                     ));
                     // The reference outlines its labels, which keeps them
                     // readable over a bright scene.
-                    style::spawn_outlined(
-                        cell,
-                        Node::default(),
-                        (RowPart::Label, MenuLabelFace, LabelRuns::default()),
-                        "",
-                        LABEL_SIZE,
-                        theme::TEXT,
-                    );
+                    spawn_label(cell, role);
                     cell.spawn((
                         RowPart::Trailing,
                         Node {
@@ -534,7 +566,7 @@ pub(super) fn spawn_slots(
                     ..default()
                 },
                 Text::new(""),
-                style::text_font(NOTE_SIZE),
+                style::text_font(role.note_size()),
                 TextColor(theme::FAINT),
                 TextLayout::no_wrap(),
             ));
@@ -551,6 +583,22 @@ pub(super) fn spawn_slots(
             ));
         });
         mark(&mut row, slot);
+    }
+}
+
+fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText) {
+    let size = role.label_size();
+    let main = (RowPart::Label, LabelRuns::default());
+    match role {
+        RowText::Menu => style::spawn_outlined(
+            cell,
+            Node::default(),
+            (main, MenuLabelFace),
+            "",
+            size,
+            theme::TEXT,
+        ),
+        RowText::List => style::spawn_outlined(cell, Node::default(), main, "", size, theme::TEXT),
     }
 }
 
@@ -729,6 +777,7 @@ fn draw_menu_lists(
             &Children,
             Option<&AnswerLayout>,
             Option<&CursorRow>,
+            Option<&RowText>,
         ),
         (
             Or<(Changed<MenuList>, Changed<AnswerLayout>, Changed<CursorRow>)>,
@@ -784,7 +833,7 @@ fn draw_menu_lists(
         ),
     >,
 ) {
-    for (list, mut list_node, list_children, answer_layout, mark) in &mut lists {
+    for (list, mut list_node, list_children, answer_layout, mark, role) in &mut lists {
         let mark = mark.copied().unwrap_or_default();
         let (direction, wrap, justify, gap) =
             if list.question.is_some() && answer_layout != Some(&AnswerLayout::Stacked) {
@@ -960,8 +1009,11 @@ fn draw_menu_lists(
                         .filter_map(|holder| holders.get(holder).ok())
                         .flat_map(|layers| layers.iter());
                     let column = list_node.min_width == style::space::PANEL_WIDTH.val();
-                    let spacing =
-                        LetterSpacing::Px(if column { pill_label_spacing(row) } else { 0.0 });
+                    let spacing = LetterSpacing::Px(match role {
+                        Some(RowText::List) => style::text_size::NARROW_TRACKING_PX,
+                        _ if column => pill_label_spacing(row),
+                        _ => 0.0,
+                    });
                     for label in labels {
                         if let Ok(mut have) = spacings.get_mut(label) {
                             if *have != spacing {
@@ -1187,6 +1239,31 @@ pub(super) mod probe {
         pub note: Option<String>,
         pub sideways: bool,
         pub pointer: bool,
+    }
+
+    /// The font size, letter spacing and menu-face tag of each row label under
+    /// the list on `list`.
+    pub fn label_styles(world: &World, list: Entity) -> Vec<(bevy::text::FontSize, f32, bool)> {
+        fn walk(world: &World, entity: Entity, out: &mut Vec<Entity>) {
+            out.push(entity);
+            for child in world.get::<Children>(entity).into_iter().flatten() {
+                walk(world, *child, out);
+            }
+        }
+        let mut under = Vec::new();
+        walk(world, list, &mut under);
+        under
+            .into_iter()
+            .filter(|e| matches!(world.get::<RowPart>(*e), Some(RowPart::Label)))
+            .map(|e| {
+                let size = world.get::<TextFont>(e).expect("label font").font_size;
+                let spacing = match world.get::<LetterSpacing>(e) {
+                    Some(LetterSpacing::Px(px)) => *px,
+                    _ => 0.0,
+                };
+                (size, spacing, world.get::<MenuLabelFace>(e).is_some())
+            })
+            .collect()
     }
 
     /// Draws lists without the pointer art, which needs image assets.

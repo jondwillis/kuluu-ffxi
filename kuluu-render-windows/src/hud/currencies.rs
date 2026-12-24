@@ -8,7 +8,9 @@ use ffxi_proto::decode::CurrencyField;
 
 use super::key_item_window::{KEY_ITEM_ROW_HEIGHT, LIST_INDENT};
 use super::list_view;
-use super::menu_list::{self, MenuList, MenuListRow, MenuListSet, FRAME_PADDING, LABEL_INSET};
+use super::menu_list::{
+    self, MenuList, MenuListRow, MenuListSet, RowText, FRAME_PADDING, LABEL_INSET,
+};
 use crate::hud::style::{self, theme};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -185,6 +187,7 @@ fn spawn_currency_panel(mut commands: Commands) {
                 .spawn((
                     CurrencyList,
                     menu_list::CursorRow::Tinted(theme::CURSOR_ROW_TEXT),
+                    RowText::List,
                     MenuList::default(),
                     Node {
                         flex_direction: FlexDirection::Column,
@@ -196,10 +199,15 @@ fn spawn_currency_panel(mut commands: Commands) {
                     },
                 ))
                 .with_children(|list| {
-                    menu_list::spawn_slots(list, CURRENCY_VISIBLE_ROWS, |row, _| {
-                        row.entry::<Node>()
-                            .and_modify(|mut node| node.height = KEY_ITEM_ROW_HEIGHT.val());
-                    });
+                    menu_list::spawn_slots_in(
+                        list,
+                        RowText::List,
+                        CURRENCY_VISIBLE_ROWS,
+                        |row, _| {
+                            row.entry::<Node>()
+                                .and_modify(|mut node| node.height = KEY_ITEM_ROW_HEIGHT.val());
+                        },
+                    );
                 });
             list_view::spawn_scrollbar(window, CurrencyScrollTrack, CurrencyScrollThumb);
         });
@@ -608,6 +616,36 @@ mod tests {
             CURRENCY_VISIBLE_ROWS + 1,
             "rows and the question line"
         );
+    }
+
+    /// The rows are upright list text: without the menu face tag, the
+    /// typography provider leaves them in the body face.
+    #[test]
+    fn rows_draw_in_the_upright_list_text_role() {
+        let mut app = App::new();
+        app.init_resource::<CurrencyViewport>()
+            .init_resource::<SceneState>()
+            .init_resource::<CurrencyText>()
+            .insert_resource(InputMode::Menu(MenuStack::direct(MenuKind::Currencies {
+                page: 1,
+            })))
+            .add_systems(Startup, spawn_currency_panel)
+            .add_systems(Update, update_currency_panel.before(MenuListSet));
+        menu_list::probe::add_draw(&mut app);
+        app.update();
+        let list = app
+            .world_mut()
+            .query_filtered::<Entity, With<CurrencyList>>()
+            .single(app.world())
+            .unwrap();
+        let styles = menu_list::probe::label_styles(app.world(), list);
+        assert!(!styles.is_empty());
+        let size = style::text_font(style::text_size::LIST).font_size;
+        for (font_size, spacing, menu_face) in styles {
+            assert_eq!(font_size, size);
+            assert_eq!(spacing, style::text_size::NARROW_TRACKING_PX);
+            assert!(!menu_face);
+        }
     }
 
     #[test]
