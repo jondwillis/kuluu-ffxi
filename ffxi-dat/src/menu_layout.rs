@@ -84,13 +84,17 @@ pub fn parse_menu_layout(body: &[u8]) -> Option<Vec<MenuElement>> {
     let records = (NAME_LEN..=body.len().checked_sub(run)?).find_map(|start| {
         let records = &body[start..start + run];
         records
-            .chunks_exact(record::LEN)
-            .all(is_record)
+            .as_chunks::<{ record::LEN }>()
+            .0
+            .iter()
+            .all(|record| is_record(record))
             .then_some(records)
     })?;
     records
-        .chunks_exact(record::LEN)
-        .map(parse_element)
+        .as_chunks::<{ record::LEN }>()
+        .0
+        .iter()
+        .map(|record| parse_element(record))
         .collect()
 }
 
