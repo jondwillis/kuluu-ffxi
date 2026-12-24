@@ -1,0 +1,57 @@
+{
+ "bead": "kuluu-next-dwfc.7.9",
+ "worker": "implement-084c-w64",
+ "date": "2026-12-24",
+ "build": "d80a40e16 (holds b72c380ea)",
+ "setup": "laptop, local lazy slot, both clients --timing, baseline; yzry runsheet 5a held Forest Funguar 17187262, skill 424 level 1, both characters level 1 immortal, the other client moved 20 y away for every Kuluu run; mob placed on -x of the player (2.5 y or 0.5 y); reference per-frame motion_trace, Kuluu key-drive world_input drawn_self_pose per frame",
+ "reference": {
+  "displacement_yalms": {
+   "mob_2.5y_no_key": [
+    1.399,
+    1.399,
+    1.399
+   ],
+   "mob_0.5y_no_key": [
+    1.405
+   ]
+  },
+  "motion_seconds": [
+   0.82,
+   0.82,
+   0.82,
+   0.82
+  ],
+  "per_30fps_frame": "0.166 0.166 0.159 then x0.856 to 0.006; 24 frames",
+  "forward_held": "2 runs: input ignored until the shove ends (about 0.8 s), then walking resumes the next frame"
+ },
+ "kuluu": {
+  "displacement_yalms": {
+   "mob_2.5y_no_key": {
+    "k1": 1.113,
+    "k2": 1.262,
+    "k3": 1.659,
+    "k4": 2.825,
+    "k5": 2.594,
+    "k6": 2.354,
+    "k7": 0.175,
+    "k10": 1.918,
+    "k11": 2.089,
+    "k12": 1.343,
+    "k13": 2.95,
+    "k9": 0.0
+   },
+   "mob_0.5y_no_key": {
+    "k16": 2.052,
+    "k18": 1.834
+   }
+  },
+  "note": "k1 to k9 had the reference character standing near the shove path; k10 onward did not. k8 and k17 were misses.",
+  "forward_held": "2 runs: the lock holds about 0.75 s, then walking resumes",
+  "knockback_log": "KNOCKBACK ... level=1 logged once per hit"
+ },
+ "rule_0_9y": "A push away from a source 0.5 y off is not skipped in the reference (1.405 y, same 24 frames) nor in Kuluu. The Bead's '0.9 y floor' applies only to a reversed pull (static; a pull was not observed).",
+ "verdict": "Lock within tolerance. Displacement differs: 0.0 to 2.95 y against 1.40 y.",
+ "cause": "kuluu/src/view_native/walker/reference_motion.rs advance_gated: a terrain frame moves displacement * (span / seconds), so the call displacement is a rate. The knockback shove is an amount. A call that closes no 1/30 s frame drops it, a call that closes two doubles it; catch_up also multiplies it by the owed ticks (Lead) and returns zero motion (Follow). Read statically; matches the measured spread. b72c380ea's stepper values are not the fault.",
+ "next_check": "Carry the shove through the reference terrain walker as an absolute amount (held until a frame runs, never rate scaled or hitch multiplied), unit test at call dt 0.030/0.037/0.07 s for a 1.41 y total, then rerun this recipe: three no-key hits per client and one forward-held.",
+ "evidence": "artifacts/implement-084c-w64/knockback/"
+}
