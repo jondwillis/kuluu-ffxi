@@ -468,6 +468,7 @@ const OP_OPEN_MAP_PAGE: u8 = 0x8D;
 const OP_MAP_MARKER: u8 = 0x8B;
 const OP_MAP_PAGE_MARKER: u8 = 0xB8;
 const OP_MAP_MARKER_REMOVE: u8 = 0xB9;
+const OP_MAP_SLOT_RESET: u8 = 0xA8;
 const OP_MAP_TUTORIAL: u8 = 0xC8;
 const OP_HIDE_HUD: u8 = 0x67;
 const OP_SHOW_HUD: u8 = 0x68;
@@ -636,6 +637,15 @@ const ENDSCHEDULOR_TAG_OFS: usize = 9;
 const ACTOR_NAME_READ: u8 = 0x01;
 const ACTOR_NAME_WORK_OFS: usize = 2;
 const ACTOR_NAME_TARGET_OFS: usize = 4;
+
+/// An entity name as an event work string: NUL padded, cut to 15 bytes.
+fn name_work_string(name: &str) -> [u8; 16] {
+    let mut bytes = [0u8; 16];
+    let len = name.len().min(bytes.len() - 1);
+    bytes[..len].copy_from_slice(&name.as_bytes()[..len]);
+    bytes
+}
+
 // 0x0052 and its twins: actor1 at +3, the tag at +11; the work operand at +1
 // selects the DAT, which the stop cue does not carry
 // (research/XiEvents/OpCodes/0x0052.md).
@@ -725,6 +735,7 @@ const OP_LANGUAGE_CODE: u8 = 0x9C;
 const LANGUAGE_CODE_ENGLISH: i32 = 2;
 const DEFCAMERA_CASE_OFS: usize = 1; // 0x0046
 const LOOKSET_ACTOR_LOOK: u8 = 0x0B;
+const LOOKSET_ACTOR_BODY_LOOK: u8 = 0x0D;
 const LOOKSET_ACTOR_SCALE: u8 = 0x0F;
 const LOOKSET_PLAYER_LOOK: u8 = 0x16;
 const LOOKSET_PLAYER_SCALE: u8 = 0x17;
@@ -835,6 +846,11 @@ const OPEN_MAP_PAGE_OFS: usize = 3; // 0x008D
 const MAP_MARKER_REMOVE_CASE_OFS: usize = 1;
 const MAP_MARKER_REMOVE_ID_OFS: usize = 2;
 const MAP_MARKER_REMOVE_SLOT_OFS: usize = 6;
+/// 0xA8 operands: the case byte, then zone and slot work operands
+/// (docs/event-map-slot-reset-static-research-implement-084c-w51-20261224.json).
+const MAP_SLOT_RESET_CASE_OFS: usize = 1;
+const MAP_SLOT_RESET_ID_OFS: usize = 2;
+const MAP_SLOT_RESET_SLOT_OFS: usize = 4;
 const CHOCOBO_CASE_OFS: usize = 1; // 0x007E
 const CHOCOBO_TARGET_OFS: usize = 2;
 const CHOCOBO_MOUNT_ID_OFS: usize = 6;
@@ -1299,6 +1315,8 @@ pub struct EventVm {
     player_race: Option<u8>,
     /// The local player's display name, NUL padded.
     player_name: Option<[u8; 16]>,
+    /// Display names of the other actors by target index, for [`OP_B7`] case 1.
+    actor_names: Arc<std::collections::HashMap<u16, String>>,
     /// Event-data provider entry 67, read by 0xDA. `None` means the provider or entry is absent.
     event_data_entry_67: Option<u32>,
     /// Alliance members with an open Mog House, read by [`OP_MOGHOUSE_VISIT`].
@@ -1794,6 +1812,7 @@ impl EventVm {
             game_clock: None,
             player_race: None,
             player_name: None,
+            actor_names: Arc::default(),
             event_data_entry_67: None,
             mog_visit_members: [None; MOG_VISIT_SLOTS],
             casting_time: None,
@@ -2264,12 +2283,17 @@ impl EventVm {
     /// Install the local player's display name for [`OP_B7`] case 1. A name
     /// longer than 15 bytes is cut. Child VMs read the same name.
     pub fn set_player_name(&mut self, name: &str) {
-        let mut bytes = [0u8; 16];
-        let len = name.len().min(bytes.len() - 1);
-        bytes[..len].copy_from_slice(&name.as_bytes()[..len]);
-        self.player_name = Some(bytes);
+        self.player_name = Some(name_work_string(name));
         let mut land = |child: &mut EventVm| child.set_player_name(name);
         self.for_each_child_vm(&mut land);
+    }
+
+    /// Install the display names of the zone's actors, keyed by target index,
+    /// for [`OP_B7`] case 1. Child VMs read the same table.
+    pub fn set_actor_names(&mut self, names: Arc<std::collections::HashMap<u16, String>>) {
+        let mut land = |child: &mut EventVm| child.set_actor_names(names.clone());
+        self.for_each_child_vm(&mut land);
+        self.actor_names = names;
     }
 
     /// Install the local player's race code (1 Hume M .. 8 Galka) for
@@ -2681,6 +2705,26 @@ impl EventVm {
             }
         }
         actor
+    }
+
+    /// The work string [`OP_B7`] case 1 reads for `actor`. A literal server id
+    /// resolves to its target index, and the event entity to the running
+    /// scene's actor, or to the speaker when no scene is attached
+    /// (research/XiEvents/Event VM Functions.md GetActorIndex). `None` for an
+    /// actor the host has no name for and for a party or alliance selector.
+    fn actor_name_string(&self, actor: ActorLookup) -> Option<[u8; 16]> {
+        let actor = self.resolve_hold_actor(actor);
+        if actor.is_local_player() {
+            return self.player_name;
+        }
+        let index = if actor.is_event_entity() {
+            self.speaker_index
+        } else {
+            actor.target_index()?
+        };
+        self.actor_names
+            .get(&index)
+            .map(|name| name_work_string(name))
     }
 
     // research/XiEvents/OpCodes/0x0044.md FUNC_SearchUniqueID.
@@ -4444,6 +4488,28 @@ impl EventVm {
                     }
                     self.advance(op);
                 }
+                // 0xA8 opens no window. Case 0 loads the zone's map page,
+                // clears one event marker slot and unloads the page; case 1
+                // only clears the slot on the loaded page
+                // (docs/event-map-slot-reset-static-research-implement-084c-w51-20261224.json).
+                OP_MAP_SLOT_RESET => {
+                    let slot = self.getworkofs(MAP_SLOT_RESET_SLOT_OFS, 0) as u16;
+                    match self.byte_at(MAP_SLOT_RESET_CASE_OFS) {
+                        0 => {
+                            let map_id = self.getworkofs(MAP_SLOT_RESET_ID_OFS, 0);
+                            self.cues.push(EventCue::MapPageLoad { map_id });
+                            self.cues.push(EventCue::MapMarkerRemove {
+                                map_id: Some(map_id),
+                                slot,
+                            });
+                        }
+                        1 => self
+                            .cues
+                            .push(EventCue::MapMarkerRemove { map_id: None, slot }),
+                        _ => {}
+                    }
+                    self.advance(op);
+                }
                 // 0x89 opens the map on the work-slot zone id, sub-menus
                 // hidden (research/XiEvents/OpCodes/0x0089.md).
                 OP_OPEN_MAP => {
@@ -4857,6 +4923,23 @@ impl EventVm {
                                 equipment,
                             });
                         }
+                        // Race, head, body, hands, legs and feet, one work operand
+                        // each from +2, with no face or weapon word
+                        // (docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json).
+                        // Unverified lead: which face word a person look keeps is
+                        // unobserved, so this writes 0.
+                        (OP_LOOKSET, LOOKSET_ACTOR_BODY_LOOK) => {
+                            let mut equipment = [0u16; 8];
+                            for (slot, word) in equipment.iter_mut().take(5).enumerate() {
+                                *word = self.getworkofs(4 + 2 * slot, 0) as u16;
+                            }
+                            self.cues.push(EventCue::ActorLook {
+                                actor: ActorLookup::EVENT_ENTITY,
+                                race: self.getworkofs(2, 0) as u8,
+                                face: 0,
+                                equipment,
+                            });
+                        }
                         (OP_LOOKSET, LOOKSET_ACTOR_SCALE | LOOKSET_PLAYER_SCALE) => {
                             self.cues.push(EventCue::ActorScale {
                                 actor: if sub == LOOKSET_PLAYER_SCALE {
@@ -5154,15 +5237,13 @@ impl EventVm {
                             }
                         }
                         // 0xB7 case 1: the display name of the actor at +4
-                        // becomes the work string the +2 operand selects. Only
-                        // the local player's name is known here; another actor
-                        // leaves the string unwritten
-                        // (docs/event-actor-name-colour-paired-implement-b978-w24-20261222.json).
+                        // becomes the work string the +2 operand selects. An
+                        // actor without a known name leaves the string unwritten
+                        // (docs/event-actor-name-colour-paired-implement-b978-w24-20261222.json,
+                        // docs/event-vm-opcode-paired-implement-c399-w19-20261223.json).
                         (OP_B7, ACTOR_NAME_READ) => {
                             let target = ActorLookup(self.eventgetcode2(ACTOR_NAME_TARGET_OFS));
-                            if let Some(name) =
-                                self.player_name.filter(|_| target.is_local_player())
-                            {
+                            if let Some(name) = self.actor_name_string(target) {
                                 self.setworkstr(ACTOR_NAME_WORK_OFS, name);
                             }
                         }
@@ -10403,6 +10484,37 @@ mod tests {
         );
     }
 
+    /// 0xA8 case 0 loads the named zone's page and clears the slot, case 1
+    /// clears it on the loaded page, and another case only advances.
+    #[test]
+    fn map_slot_reset_loads_the_page_and_clears_the_slot() {
+        for (case, expected) in [
+            (
+                0,
+                vec![
+                    EventCue::MapPageLoad { map_id: 111 },
+                    EventCue::MapMarkerRemove {
+                        map_id: Some(111),
+                        slot: 2,
+                    },
+                ],
+            ),
+            (
+                1,
+                vec![EventCue::MapMarkerRemove {
+                    map_id: None,
+                    slot: 2,
+                }],
+            ),
+            (2, vec![]),
+        ] {
+            let data = vec![OP_MAP_SLOT_RESET, case, 0x00, 0x80, 0x01, 0x80, OP_END];
+            let mut e = vm(data, vec![111, 2]);
+            assert_eq!(step_through_yields(&mut e), StepResult::Done);
+            assert_eq!(e.take_cues(), expected, "case {case}");
+        }
+    }
+
     /// 0xB8 reads 0x8B's operands two bytes later, after its page operand.
     /// Zelala's first Windurst Waters marker (zone 238 event 960).
     #[test]
@@ -12906,6 +13018,31 @@ mod tests {
         );
     }
 
+    /// 0xB6 case 0x0D writes the event actor's race and five look words. The
+    /// values are the stall chocobo's case B look
+    /// (docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json).
+    #[test]
+    fn lookset_case_thirteen_sets_the_event_actor_part_words() {
+        let refs = vec![33, 1, 0];
+        let mut data = vec![OP_LOOKSET, LOOKSET_ACTOR_BODY_LOOK];
+        for reference in [0u8, 1, 1, 1, 2, 1] {
+            data.extend_from_slice(&[reference, 0x80]);
+        }
+        data.push(OP_END);
+        let mut e = vm(data, refs);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer(), 14);
+        assert_eq!(
+            e.take_cues(),
+            vec![EventCue::ActorLook {
+                actor: ActorLookup::EVENT_ENTITY,
+                race: 33,
+                face: 0,
+                equipment: [1, 1, 1, 0, 1, 0, 0, 0],
+            }]
+        );
+    }
+
     /// 0xB4 case 5 parameter 0 turns auto-confirm on, parameter 1 clears it,
     /// and other parameters change nothing (docs/event-prompt-codes-research-20261202.md).
     #[test]
@@ -13060,6 +13197,52 @@ mod tests {
                 name: *b"Surveyfour\0\0\0\0\0\0",
             }]
         );
+    }
+
+    /// 0xB7 case 1 on an NPC writes its name into the work string at +2
+    /// (zone 256 event 5204). The lookup's low bits are the target index.
+    #[test]
+    fn actor_name_read_writes_an_npc_name() {
+        let names = Arc::new(std::collections::HashMap::from([
+            (0x0DA_u16, "Tuffle-Buffle".to_string()),
+            (5, "A name past fifteen bytes".to_string()),
+        ]));
+        for (lookup, expected) in [
+            (0x0100_00DA_u32, *b"Tuffle-Buffle\0\0\0"),
+            (ActorLookup::EVENT_ENTITY.0, *b"A name past fif\0"),
+        ] {
+            let mut data = vec![OP_B7, ACTOR_NAME_READ, 0x03, 0x00];
+            data.extend_from_slice(&lookup.to_le_bytes());
+            data.push(OP_END);
+            let mut e = vm(data, vec![]);
+            e.set_actor_names(names.clone());
+            assert_eq!(step_through_yields(&mut e), StepResult::Done);
+            assert_eq!(work_str(&e, 3), expected, "lookup {lookup:#010x}");
+        }
+    }
+
+    /// An actor without a name and the other 0xB7 cases leave the string as it was.
+    #[test]
+    fn actor_name_read_leaves_other_strings_unwritten() {
+        let before: [u8; 16] = *b"before\0\0\0\0\0\0\0\0\0\0";
+        for (case, lookup) in [
+            (ACTOR_NAME_READ, 0x0100_00E8_u32),
+            (0x02, 0x0100_00DA),
+            (0x03, 0x0100_00DA),
+            (0x04, 0x0100_00DA),
+        ] {
+            let mut data = vec![OP_B7, case, 0x03, 0x00];
+            data.extend_from_slice(&lookup.to_le_bytes());
+            data.push(OP_END);
+            let mut e = vm(data, vec![]);
+            e.set_actor_names(Arc::new(std::collections::HashMap::from([(
+                0x0DA,
+                "Tuffle-Buffle".to_string(),
+            )])));
+            set_work_str(&e, 3, before);
+            assert_eq!(step_through_yields(&mut e), StepResult::Done);
+            assert_eq!(work_str(&e, 3), before, "case {case}");
+        }
     }
 
     /// 0xC2: case 1 marks each open member slot, and case 2 turns the picked slot into the id.

@@ -33,6 +33,8 @@ pub mod mog_gardening_view;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod mog_house;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod mog_house_exit_hold;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod mog_layout;
 pub mod mog_layout_view;
 #[cfg(not(target_arch = "wasm32"))]

@@ -96,6 +96,9 @@ pub struct ItemDetail {
 
     /// The held item's exdata line, such as a fish's measurements.
     pub help_line: Option<String>,
+
+    /// The exdata line draws in grey.
+    pub help_line_greyed: bool,
 }
 
 /// Current Vana'diel timestamp (Earth seconds since the vanadiel epoch) from
@@ -209,13 +212,12 @@ pub fn compose_item_detail(
                 .find(|s| s.item_no == item_no)
         });
 
-    let help_line = slot.zip(dat.as_ref()).and_then(|(s, item)| {
+    let help = slot.zip(dat.as_ref()).and_then(|(s, item)| {
         snapshot
             .item_help_lines
             .iter()
             .find(|l| (l.container, l.slot, l.item) == (s.container, s.index, item_no))
             .filter(|l| l.item_type.is_none_or(|kind| kind == item.item_type))
-            .map(|l| l.line.clone())
     });
     let now_vana = now_vana_ts();
     let charges_remaining = slot.and_then(|s| s.charges_remaining);
@@ -240,7 +242,8 @@ pub fn compose_item_detail(
         recast,
         equip_delay,
         quantity,
-        help_line,
+        help_line: help.map(|l| l.line.clone()),
+        help_line_greyed: help.is_some_and(|l| l.greyed),
     }
 }
 
@@ -263,6 +266,7 @@ pub fn compose_event_item_detail(dat: Option<ItemStatic>) -> ItemDetail {
         equip_delay,
         quantity: 0,
         help_line: None,
+        help_line_greyed: false,
     }
 }
 

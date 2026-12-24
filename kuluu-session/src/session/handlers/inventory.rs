@@ -1,6 +1,7 @@
 //! Server-to-client `inventory` packet handlers.
 
 use super::super::*;
+use crate::state::ExdataHelpLine;
 use ffxi_proto::map::s2c;
 
 /// Opcodes this module owns.
@@ -39,13 +40,26 @@ fn send_mannequin_look(sub: &framing::SubPacket<'_>, event_tx: &EventSender) {
 fn equipment_detail_changed(
     a: &decode::ItemAttr,
     root: Option<&ffxi_dat::DatRoot>,
+    zone_name: impl FnOnce(u16) -> Option<String>,
 ) -> InventoryUpdate {
     InventoryUpdate::EquipmentDetailChanged {
         index: a.index,
         item_no: a.item_no,
-        help_line: ticket_help_line(a.item_no, &a.extdata, root)
-            .map(|line| (line, None))
-            .or_else(|| fish_help_line(&a.extdata)),
+        help_line: hourglass_help_line(
+            a.item_no,
+            &a.extdata,
+            zone_name,
+            crate::event_dialog::local_utc_offset_secs(),
+        )
+        .or_else(|| linkshell_help_line(a.item_no, &a.extdata))
+        .or_else(|| {
+            ticket_help_line(a.item_no, &a.extdata, root).map(|line| ExdataHelpLine {
+                line,
+                item_type: None,
+                greyed: false,
+            })
+        })
+        .or_else(|| fish_help_line(&a.extdata)),
         words: decode::AugmentExtdata::decode(&a.extdata).map(|x| x.words),
         escutcheon: decode::EscutcheonExtdata::decode(a.item_no, &a.extdata).map(|data| {
             kuluu_snapshot::EscutcheonProgress {
@@ -63,9 +77,64 @@ fn equipment_detail_changed(
 
 /// The measurement line of a contest fish. Only an item of the fish DAT type
 /// reads this exdata, so the line carries that type for the reader.
-fn fish_help_line(extdata: &[u8]) -> Option<(String, Option<u8>)> {
+fn fish_help_line(extdata: &[u8]) -> Option<ExdataHelpLine> {
     let fish = decode::FishMeasure::decode(extdata)?;
-    Some((fish.help_line(), Some(decode::FishMeasure::ITEM_TYPE)))
+    Some(ExdataHelpLine {
+        line: fish.help_line(),
+        item_type: Some(decode::FishMeasure::ITEM_TYPE),
+        greyed: false,
+    })
+}
+
+/// What a Perpetual Hourglass shows for a zero end time. Static lead, not
+/// observed (docs/einherjar-entry-research-20261202.md).
+const HOURGLASS_NO_TIME: &str = "----/--/-- --:--:--";
+
+/// The item help's extra line for a Perpetual Hourglass: the short name of the
+/// zone and the end time in the player's time, such as
+/// "<DynamisSan : 2026, Nov. 29 17:23:20>". The name is empty without the
+/// area-name table.
+fn hourglass_help_line(
+    item_no: u16,
+    extdata: &[u8; 24],
+    zone_name: impl FnOnce(u16) -> Option<String>,
+    utc_offset_secs: i32,
+) -> Option<ExdataHelpLine> {
+    let hourglass = decode::HourglassExdata::decode(item_no, extdata)?;
+    let end = (hourglass.end_time != 0)
+        .then(|| {
+            chrono::DateTime::from_timestamp(
+                i64::from(hourglass.end_time) + i64::from(utc_offset_secs),
+                0,
+            )
+        })
+        .flatten()
+        .map_or_else(
+            || HOURGLASS_NO_TIME.to_string(),
+            |t| crate::event_dialog::earth_time_string(&t.naive_utc()),
+        );
+    let name = zone_name(hourglass.zone_id).unwrap_or_default();
+    Some(ExdataHelpLine {
+        line: format!("<{name} : {end}>"),
+        item_type: None,
+        greyed: hourglass.is_void(),
+    })
+}
+
+/// The item help's extra line for a linkshell item, such as "<Surveyls>". The
+/// reference showed it for a Linkshell and a Linkpearl
+/// (docs/static-alias-sample-survey-8d0c-w58-20261208.json, result item5inf);
+/// the Pearlsack line is not observed.
+fn linkshell_help_line(item_no: u16, extdata: &[u8; 24]) -> Option<ExdataHelpLine> {
+    if !ffxi_proto::self_chat::NAMED_LINKSHELL_ITEMS.contains(&item_no) {
+        return None;
+    }
+    let name = ffxi_proto::self_chat::linkshell_item_name(extdata)?;
+    (!name.is_empty()).then(|| ExdataHelpLine {
+        line: format!("<{name}>"),
+        item_type: None,
+        greyed: false,
+    })
 }
 
 /// The item help's extra line for a Chocobet ticket, whose grade names a race from the
@@ -301,7 +370,11 @@ pub(super) fn handle(
                 });
                 let _ = event_tx.send(AgentEvent::InventoryUpdated {
                     container: a.category,
-                    update: equipment_detail_changed(&a, npc_name_resolver.root.as_deref()),
+                    update: equipment_detail_changed(
+                        &a,
+                        npc_name_resolver.root.as_deref(),
+                        |zone| sysmes.area_short_name(zone).map(str::to_owned),
+                    ),
                 });
                 if ffxi_proto::maze::tabula_editable(a.item_no).is_some() {
                     let _ = event_tx.send(AgentEvent::InventoryUpdated {
@@ -364,4 +437,82 @@ pub(super) fn handle(
         _ => return false,
     }
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const PST: i32 = -8 * 3600;
+
+    /// Case G1 of docs/message-codes-item-help-paired-observations-20261202.json.
+    const G1: [u8; 24] = [
+        0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0xD0, 0x0C, 0x6B, 0x00, 0xC9, 0x0C,
+        0x6B, 0xB9, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    ];
+
+    fn stub_zone(zone: u16) -> Option<String> {
+        (zone == 185).then(|| "DynamisSan".to_string())
+    }
+
+    fn line(item_no: u16, extdata: &[u8; 24]) -> Option<ExdataHelpLine> {
+        hourglass_help_line(item_no, extdata, stub_zone, PST)
+    }
+
+    #[test]
+    fn hourglass_line_names_the_zone_and_the_local_end_time() {
+        assert_eq!(
+            line(decode::PERPETUAL_HOURGLASS_ITEM, &G1),
+            Some(ExdataHelpLine {
+                line: "<DynamisSan : 2026, Nov. 29 17:23:20>".to_string(),
+                item_type: None,
+                greyed: false,
+            })
+        );
+    }
+
+    /// Static leads from docs/einherjar-entry-research-20261202.md; neither the
+    /// zero time nor the void grey is observed.
+    #[test]
+    fn hourglass_line_unobserved_zero_time_and_void() {
+        let mut zero = G1;
+        zero[8..12].fill(0);
+        assert_eq!(
+            line(decode::PERPETUAL_HOURGLASS_ITEM, &zero)
+                .expect("a line")
+                .line,
+            "<DynamisSan : ----/--/-- --:--:-->"
+        );
+        let mut void = G1;
+        void[2] = 0;
+        let void = line(decode::PERPETUAL_HOURGLASS_ITEM, &void).expect("a line");
+        assert_eq!(void.line, "<DynamisSan : 2026, Nov. 29 17:23:20>");
+        assert!(void.greyed);
+    }
+
+    #[test]
+    fn another_item_gets_no_hourglass_line() {
+        assert_eq!(line(4096, &G1), None);
+    }
+
+    #[test]
+    fn linkshell_items_name_their_shell() {
+        let mut extdata = [0u8; 24];
+        extdata[9..].copy_from_slice(
+            &ffxi_proto::self_chat::encode_linkshell_item_name("Surveyls").expect("a name"),
+        );
+        for item_no in [0x201, 0x202, 0x203] {
+            assert_eq!(
+                linkshell_help_line(item_no, &extdata),
+                Some(ExdataHelpLine {
+                    line: "<Surveyls>".to_string(),
+                    item_type: None,
+                    greyed: false,
+                })
+            );
+        }
+        assert_eq!(linkshell_help_line(0x200, &extdata), None);
+        assert_eq!(linkshell_help_line(4096, &extdata), None);
+        assert_eq!(linkshell_help_line(0x201, &[0; 24]), None);
+    }
 }

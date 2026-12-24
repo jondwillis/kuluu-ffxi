@@ -41,6 +41,8 @@ pub mod fishing_nudge;
 pub mod fishing_rod;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod jump;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod knockback_shove;
 /// Retail's gates on an actor's look-at pass and the `0x89` LockLookAt tasks that suppress it.
 pub mod look_at_gates;
 #[cfg(not(target_arch = "wasm32"))]

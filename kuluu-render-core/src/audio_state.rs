@@ -110,6 +110,12 @@ pub struct SystemSfxTable {
 
     pub ui_menu_cancel: Option<u32>,
 
+    /// A confirm a window refuses.
+    pub ui_menu_error: Option<u32>,
+
+    /// The keys moved between two windows of one screen.
+    pub ui_window_switch: Option<u32>,
+
     /// A target picked while there was none.
     pub target_set: Option<u32>,
 
@@ -137,7 +143,9 @@ impl SystemSfxTable {
     /// entry would play them twice. The level-up pair se012094 and se000007 comes from the
     /// `lvup` routine (scheduler_runtime dispatch_sound_stages). The sound after a win
     /// (se006084 unarmed, se006066 with a sword) is the weapon sheathe (`audio::weapon_draw`).
-    /// The target cues are system sounds 9 and 10, observed at the reference's sound
+    /// The error and window switch cues are se000004 and se000013, the names the
+    /// binary's cue functions load (FFXiMain 2026-11-02, 0x10037c50 and
+    /// 0x10037e90). The target cues are system sounds 9 and 10, observed at the reference's sound
     /// wrappers (docs/world-target-sounds-paired-implement-084c-w18-20261223.json).
     /// Other cues stay unmapped until observed.
     pub fn reference_baseline() -> Self {
@@ -146,6 +154,8 @@ impl SystemSfxTable {
             ui_menu_move: Some(1),
             ui_menu_confirm: Some(2),
             ui_menu_cancel: Some(3),
+            ui_menu_error: Some(4),
+            ui_window_switch: Some(13),
             target_set: Some(9),
             target_change: Some(10),
             target_cycle: Some(10),

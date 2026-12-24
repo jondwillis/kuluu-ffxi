@@ -730,6 +730,15 @@ impl Keepalive<'_> {
                 self.send_or_report(&payload, "alter ego points request")
                     .await;
             }
+            AgentCommand::RequestCelestite => {
+                let payload = build_subpacket_celestite_request(self.sub_seq);
+                self.send_or_report(&payload, "Celestite request").await;
+            }
+            AgentCommand::RegisterCelestite { kind, slots } => {
+                let payload = build_subpacket_celestite_register(self.sub_seq, kind, slots);
+                self.send_or_report(&payload, "Celestite registration")
+                    .await;
+            }
             AgentCommand::SpendAlterEgoPoint { category } => {
                 let payload = build_subpacket_alter_ego_spend(self.sub_seq, category);
                 self.send_or_report(&payload, "alter ego point spend").await;

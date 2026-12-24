@@ -237,6 +237,8 @@ pub use kuluu_render_world::minimap_bake;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_world::mog_gardening_view;
 #[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_world::mog_house_exit_hold;
+#[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_world::mog_layout;
 pub use kuluu_render_world::mog_layout_view;
 pub use kuluu_render_world::mouse;
@@ -767,7 +769,11 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.add_plugins(zone_particles::ZoneParticlesPlugin);
 
         #[cfg(not(target_arch = "wasm32"))]
-        app.add_plugins((zone_doors::ZoneDoorsPlugin, elevators::ElevatorsPlugin));
+        app.add_plugins((
+            zone_doors::ZoneDoorsPlugin,
+            elevators::ElevatorsPlugin,
+            mog_house_exit_hold::MogHouseExitHoldPlugin,
+        ));
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(zone_sfx::ZoneSfxPlugin);

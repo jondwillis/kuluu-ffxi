@@ -3468,6 +3468,9 @@ pub struct ItemHelpLine {
     /// The item DAT type the line belongs to; a different type ignores it.
     /// `None` when the decoder already chose the item.
     pub item_type: Option<u8>,
+    /// The window draws the line in grey: the item is void.
+    #[serde(default)]
+    pub greyed: bool,
 }
 
 /// The standard augments of one item instance: five packed words, augment id
@@ -3530,6 +3533,19 @@ pub struct LogoutCountdown {
     pub seconds_remaining: u16,
     pub shutdown: bool,
 }
+
+/// How long after the player confirms an exit or floor change through the Mog
+/// House door the reference keeps the HUD drawn, its menu included, and then
+/// closes it and starts to fade
+/// (docs/mog-house-door-swing-kuluu-check-implement-084c-w39-20261224.json,
+/// `reference_fade_curve`). The session and the renderer both count from it.
+pub const MOG_HOUSE_EXIT_HUD_CLOSE_SECS: f32 = 1.22;
+
+/// Length of that fade to black, linear in displayed pixel value (same record).
+pub const MOG_HOUSE_EXIT_FADE_SECS: f32 = 1.03;
+
+/// From the confirm to the black screen.
+pub const MOG_HOUSE_EXIT_BLACK_SECS: f32 = MOG_HOUSE_EXIT_HUD_CLOSE_SECS + MOG_HOUSE_EXIT_FADE_SECS;
 
 /// Entity id of the client-local Mog House exit door.
 pub const MH_DOOR_NPC_ID: u32 = 0xFFFF_FF01;
@@ -5186,6 +5202,11 @@ pub enum ViewerEvent {
     /// The house Moogle's Change Jobs row opened the job chooser: the reference starts
     /// the Moogle's own `job0` routine, a turn then a spinning loop that outlasts the menu.
     MoogleJobMenuOpened,
+
+    /// Event script 0xA8 case 0: the zone's map page loads without a window.
+    MapPageLoaded {
+        map_id: u16,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -7001,7 +7022,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
@@ -7483,6 +7504,9 @@ pub struct ProgressionValues {
     /// The s2c 0x08E table; None until one arrives.
     #[serde(default)]
     pub alter_ego: Option<AlterEgoValues>,
+    /// The s2c 0x08F table; None until one arrives in this zone.
+    #[serde(default)]
+    pub celestite: Option<CelestiteValues>,
 }
 
 impl ProgressionValues {
@@ -7539,6 +7563,18 @@ pub struct AlterEgoValues {
     pub points: u16,
     pub upgrades: [u8; 32],
     pub costs: [u16; 32],
+}
+
+/// The Celestite table of s2c 0x08F. Types are tank, melee, ranged, offensive
+/// caster, healer and support.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CelestiteValues {
+    /// Bit n: Celestite index n is owned.
+    pub owned: [u8; 32],
+    /// Slot level by type and slot; 0 is a locked slot.
+    pub kind: [[u8; 10]; 6],
+    /// Celestite index by type and slot; 0 is an empty slot.
+    pub equipped: [[u8; 10]; 6],
 }
 
 /// One merit of s2c 0x08C.

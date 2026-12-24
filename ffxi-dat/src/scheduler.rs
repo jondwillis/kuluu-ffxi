@@ -292,6 +292,14 @@ const SOUND_EMITTER_PAYLOAD_LEN: usize = SOUND_NEAR_OFFSET + 4;
 const KNOCKBACK_ANIMATION_DURATION_OFFSET: usize = ID_OFFSET + 4;
 const KNOCKBACK_DURATION_PAYLOAD_LEN: usize = KNOCKBACK_ANIMATION_DURATION_OFFSET + 4;
 
+// The motion fields of the same payload
+// (docs/knockback-event-door-trigger-map-static-research-20261202.md, dwfc.7.7).
+const KNOCKBACK_MODE_OFFSET: usize = ID_OFFSET;
+const KNOCKBACK_VELOCITY_OFFSET: usize = ID_OFFSET + 4;
+const KNOCKBACK_DAMPER_OFFSET: usize = ID_OFFSET + 8;
+const KNOCKBACK_TIMER_OFFSET: usize = ID_OFFSET + 12;
+const KNOCKBACK_PAYLOAD_END: usize = KNOCKBACK_TIMER_OFFSET + 4;
+
 const CONTROL_FLOW_OPERAND_OFFSET: usize = ID_OFFSET + 4;
 const CONTROL_FLOW_OPERAND_PAYLOAD_LEN: usize = CONTROL_FLOW_OPERAND_OFFSET + 4;
 
@@ -710,6 +718,28 @@ pub enum DefendMotion {
     Parry,
 }
 
+/// The payload of a knockback stage
+/// (docs/knockback-event-door-trigger-map-static-research-20261202.md, dwfc.7.7).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct KnockbackStage {
+    /// `Some` when the u16 at +8 is nonzero: the stage moves the victim by its own
+    /// values instead of the wire level's table row.
+    pub authored: Option<AuthoredShove>,
+    /// The s16 at +0xA is nonzero: the shove pulls toward the source.
+    pub reverse: bool,
+}
+
+/// The authored shove of a [`KnockbackStage`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct AuthoredShove {
+    /// The f32 at +0xC, yalms per second.
+    pub velocity: f32,
+    /// The f32 at +0x10: the share of the speed each ease-out tick removes.
+    pub damper: f32,
+    /// The f32 at +0x14: ticks of constant speed.
+    pub timer: f32,
+}
+
 /// The payload of a defend-pose stage.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DefendPose {
@@ -898,6 +928,9 @@ pub struct SchedulerStage {
     // FlinchAnimationInstance), and for the knockback kind (the f32 at +12,
     // parseSection2 0x5E / 0xBF; the bf0? knock-down's length, KnockBackInstance).
     pub flinch_duration: Option<f32>,
+
+    /// `Some` for [`StageKind::Knockback`] stages that carry the full four-dword payload.
+    pub knockback: Option<KnockbackStage>,
 
     /// `Some` for the two defend-pose kinds when the stage carries the full payload. Their +8 dword is a float, not a
     /// DatId, so `id` is `NO_STAGE_ID` there.
@@ -1848,6 +1881,18 @@ fn parse_stage_fields(
         ),
         _ => None,
     };
+    let knockback =
+        (kind == StageKind::Knockback && stage_bytes >= KNOCKBACK_PAYLOAD_END).then(|| {
+            let mode = read_u32(KNOCKBACK_MODE_OFFSET);
+            KnockbackStage {
+                authored: (mode & 0xFFFF != 0).then(|| AuthoredShove {
+                    velocity: f32::from_bits(read_u32(KNOCKBACK_VELOCITY_OFFSET)),
+                    damper: f32::from_bits(read_u32(KNOCKBACK_DAMPER_OFFSET)),
+                    timer: f32::from_bits(read_u32(KNOCKBACK_TIMER_OFFSET)),
+                }),
+                reverse: mode >> 16 != 0,
+            }
+        });
     let defend_pose = body
         .get(cursor..cursor + stage_bytes)
         .and_then(|record| defend_pose_payload(kind, record));
@@ -1921,6 +1966,7 @@ fn parse_stage_fields(
             actor_fade,
             idle_transition_time,
             flinch_duration,
+            knockback,
             defend_pose,
             model_visibility,
             look,
@@ -3681,6 +3727,46 @@ mod tests {
         let s = Scheduler::parse(*b"kb00", &body).unwrap();
         assert_eq!(s.stages[0].stage.kind, StageKind::Knockback);
         assert_eq!(s.stages[0].stage.flinch_duration, Some(12.5));
+    }
+
+    #[test]
+    fn knockback_stage_reads_its_shove_fields() {
+        let parse = |mode: u16, reverse: u16| {
+            let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+            body.extend(timed_stage_bytes(
+                KNOCKBACK_OPCODE,
+                KNOCKBACK_STAGE_WORDS,
+                0,
+                0,
+            ));
+            body.extend_from_slice(&mode.to_le_bytes());
+            body.extend_from_slice(&reverse.to_le_bytes());
+            body.extend_from_slice(&6.0f32.to_le_bytes());
+            body.extend_from_slice(&0.5f32.to_le_bytes());
+            body.extend_from_slice(&10.0f32.to_le_bytes());
+            Scheduler::parse(*b"kb00", &body).unwrap().stages[0]
+                .stage
+                .knockback
+        };
+
+        assert_eq!(
+            parse(0, 0),
+            Some(KnockbackStage {
+                authored: None,
+                reverse: false
+            })
+        );
+        assert_eq!(
+            parse(1, u16::MAX),
+            Some(KnockbackStage {
+                authored: Some(AuthoredShove {
+                    velocity: 6.0,
+                    damper: 0.5,
+                    timer: 10.0
+                }),
+                reverse: true
+            })
+        );
     }
 
     // The 0x28 payload is an f32 transition time in the id slot (research/xim

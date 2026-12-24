@@ -2,15 +2,18 @@
 //! `x1 y1 z1 x2 y2 z2 x3 y3 z3` line each, for `scripts/collision_obstacles.py`.
 //! Read-only; game data stays in the install and is never written to disk.
 //!
-//! Usage: `collision-triangles ZONE_ID [INSTALL_ROOT]`.
+//! Usage: `collision-triangles [--camera] ZONE_ID [INSTALL_ROOT]`. `--camera` leaves out the
+//! triangles the chase camera passes through (`mzb::double_sided_skip`).
 use ffxi_dat::{mzb, ChunkKind, DatRoot};
 
 fn main() {
-    let mut args = std::env::args().skip(1);
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    let camera = args.first().is_some_and(|a| a == "--camera");
+    let mut args = args.drain(usize::from(camera)..);
     let zone: u16 = args
         .next()
         .and_then(|a| a.parse().ok())
-        .expect("usage: collision-triangles ZONE_ID [INSTALL_ROOT]");
+        .expect("usage: collision-triangles [--camera] ZONE_ID [INSTALL_ROOT]");
     let root_path = match args.next() {
         Some(p) => p.into(),
         None => ffxi_dat::install::resolve().expect("no FFXI install").path,
@@ -32,7 +35,10 @@ fn main() {
         let mesh = meshes.entry(p.geometry_offset).or_insert_with(|| {
             mzb::parse_mesh_at(&body, p.geometry_offset as usize).expect("mesh")
         });
-        for t in &mesh.triangles {
+        for (t, info) in mesh.triangles.iter().zip(&mesh.tri_info) {
+            if camera && mzb::double_sided_skip(mesh.flags, info.camera_transparent) {
+                continue;
+            }
             for &i in t {
                 let v = mzb::apply_placement(&p.transform, mesh.vertices[i as usize].pos);
                 out.push_str(&format!("{:.3} {:.3} {:.3} ", v[0], v[1], v[2]));

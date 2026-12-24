@@ -15,7 +15,12 @@ pub(super) enum ActionRefusal {
 /// What a world key did besides choosing the next input mode.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub(super) struct WorldKeyEffects {
-    /// A sent talk names its NPC, so the caller can release the target.
+    /// A sent talk names its NPC, so the caller can release the target. The
+    /// Mog House door is left out: the reference keeps it targeted while its
+    /// menu is open and releases it when the exit closes the HUD
+    /// (docs/mog-house-door-swing-kuluu-check-implement-084c-w39-20261224.json,
+    /// `further_differences`). Not observed: the target after the menu is
+    /// cancelled.
     pub talked_to: Option<u32>,
     /// The admission refusal to print through the shared chat contract.
     pub refusal: Option<ActionRefusal>,
@@ -85,7 +90,7 @@ pub(super) fn handle_world_key(
                 kind: ActionKind::Talk,
             });
             if sent.is_ok() {
-                effects.talked_to = Some(npc.id);
+                effects.talked_to = (!local_menu).then_some(npc.id);
                 effects.confirm_cue = !local_menu;
             }
         }
@@ -227,11 +232,7 @@ mod tests {
         for (target, talked_to, refusal) in [
             (8, Some(8), None),
             (9, None, Some(ActionRefusal::OutOfRange)),
-            (
-                kuluu_snapshot::MH_DOOR_NPC_ID,
-                Some(kuluu_snapshot::MH_DOOR_NPC_ID),
-                None,
-            ),
+            (kuluu_snapshot::MH_DOOR_NPC_ID, None, None),
         ] {
             let mut effects = WorldKeyEffects::default();
             handle_world_key(

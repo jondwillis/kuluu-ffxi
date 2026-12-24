@@ -1,0 +1,48 @@
+{
+ "title": "Items menu on an equipped item: Use and Drop rows, and Enter on Drop (reference observation, Kuluu state before the fix)",
+ "date": "2026-12-24",
+ "worker": "implement-084c-w53",
+ "beads": ["kuluu-next-aznvw"],
+ "identity": {
+  "host": "laptop",
+  "game": "30261102_0",
+  "ffximain_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_launch": "build/reference-november/build/milestone-evidence/launches/baseline-ep_f5be6 (profile baseline, 15 FPS, no audio device)",
+  "kuluu_binary": "build/implement-084c/bin/kuluu-c9645482b",
+  "kuluu_binary_sha256": "009987a3d94e288c4f9fad5cee2d50202ecc36c86f4ba9ccc76b69274b553686",
+  "kuluu_settings": "run-client.py defaults: baseline menu profile, minimal-ui graphics, Standard keyboard, 15 FPS",
+  "server": "xi-trial (shared)",
+  "characters": {"reference": "Surveyref (9), RDM75/BLM37", "kuluu": "Surveynat (10), RDM75/BLM37"},
+  "zone": "West Ronfaure (100)"
+ },
+ "fixture": {
+  "before": "Nothing equipped in feet or ammo on either. Surveyref holds Rusty Leggings (14117) and Little Worm (17396 x11); Surveynat has no Rusty Leggings.",
+  "setup": "Kuluu: !additem 14117. Both: /equip feet \"Rusty Leggings\". Reference, second slot type: /equip ammo \"Little Worm\".",
+  "restore": "Both: unequipped. Kuluu: !delitem 14117. Reference feet char_equip row deleted by SQL after logout. char_inventory and char_equip of both characters match the dump taken before the setup."
+ },
+ "inputs": [
+  "Ctrl+I, cursor on Rusty Leggings (reference: Down x9; Kuluu: menu-goto), Enter",
+  "Reference: Down (onto Drop), Enter",
+  "Reference control: Enter again on Drop, then Escape to the list, cursor on the unequipped Hume Slacks, Enter, Down, Enter (confirm opens, answered by Enter on No)",
+  "Reference second slot: Ctrl+I, cursor on Little Worm, Enter, Down, Enter",
+  "Reference c2s packet tap control: /equip ammo (unequip)"
+ ],
+ "results": {
+  "reference": {
+   "rows": ["Use", "Drop"],
+   "drop_drawn": "Same style as Use, not dimmed, on both equipped items. The cursor moves onto it and the help bar scrolls the recycle-bin Drop text.",
+   "enter_on_drop": "Nothing changes: the menu stays on Drop, no confirm dialog, no new chat or system line, the item stays in the bag and equipped. Same for feet (Rusty Leggings) and ammo (Little Worm, stack of 11).",
+   "c2s": "No 0x028, 0x029, 0x036 or 0x037 on Enter on Drop (feet), and no 0x028, 0x029, 0x037 or 0x050 (ammo). Tap control: the following /equip ammo recorded one 0x050 (hex 5004f00200030000).",
+   "unequipped_control": "Enter on Drop for Hume Slacks opens 'Dispose of item?' with Yes and No, cursor on No.",
+   "sound": "Not observed. The launch opens no audio device and this host has no silent-audio reference build."
+  },
+  "kuluu_before": {
+   "rows": ["Use"],
+   "note": "Rusty Leggings. No Drop row, so Enter on Drop cannot be given."
+  }
+ },
+ "rule": "An equipped item's Item menu lists Use and Drop, both drawn normally. Enter on Drop does nothing: no confirm, no line, no request, and the menu stays on Drop.",
+ "limits": "Only the equipped state was observed. Bazaar-priced, linkshell and placed-furniture slots share Kuluu's locked flag and follow the same rule by inference.",
+ "evidence": "artifacts/implement-084c-w53/ (submenu_ref.png, submenu_kuluu.png, drop-hover_ref.png, drop-enter_ref.png, unequipped-drop-enter_ref.png, ammo-drop-hover_ref.png, ammo-drop-enter_ref.png, tap*.json)"
+}

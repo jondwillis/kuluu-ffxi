@@ -1,0 +1,257 @@
+{
+ "bead": "kuluu-next-wws.33",
+ "actor": "implement-b978-w70",
+ "date": "2026-12-23",
+ "identities": {
+  "game": "30261102_0",
+  "reference": "pin 4cb22de, baseline profile, FFXI_MOTIONLOG at 30 FPS (one row per frame)",
+  "character": "Surveyfour, look point 1.14 above the feet"
+ },
+ "scene": "Ru'Lude Gardens (243). Placements by !exec player:setPos(x, y, z, rotation, 243), which zones the character in again. Heights are distances above the settled feet, distances are horizontal, yalms.",
+ "geometry": "The zone's collision mesh stops the camera, not a tree model. At (-12.75, 2.402, 115.5) the planter box behind the character has its near face 1.852 from the look point on -x and its top at y 1.15, 0.11 above the look point's final height. Rays that rise at the resting pitch from the final look point pass over it. The triangles that the camera skips (skip bit in a flagged mesh) include a tall panel 0.33 away on +x; the reference passes through it at rotations 96 and 128.",
+ "rule": [
+  "On the first camera frame of a zone-in the zone's collision is already in force.",
+  "That frame's look point is 0.5 above the placement (the height the server sent, not the settled floor), and the eye is 4.0 back and 1.5 above the look point.",
+  "The look point then rises to its 1.14 while the free eye runs its normal steps: band, height hold, clip at hit - 0.5 and at hit - 0.2, clearance.",
+  "So a low wall that the first low ray meets traps the eye: each frame pushes it out level and clips it back, and it sinks to the look point's height. A camera that seats without collision has risen over the same wall before the collision arrives, and stays free."
+ ],
+ "placements": [
+  {
+   "placement": [
+    -12.75,
+    2.5,
+    115.5
+   ],
+   "rotation": 0,
+   "first_look": 0.402,
+   "reference": {
+    "distance": 1.352,
+    "height": 1.139,
+    "pitch": 0.03
+   },
+   "replay": {
+    "distance": 1.352,
+    "height": 1.14
+   }
+  },
+  {
+   "placement": [
+    -12.75,
+    2.402,
+    115.5
+   ],
+   "rotation": 0,
+   "first_look": 0.5,
+   "reference": {
+    "distance": 1.352,
+    "height": 1.139,
+    "pitch": 0.03
+   },
+   "replay": {
+    "distance": 1.352,
+    "height": 1.14
+   }
+  },
+  {
+   "placement": [
+    -12.75,
+    2.5,
+    115.5
+   ],
+   "rotation": 32,
+   "first_look": 0.402,
+   "reference": {
+    "distance": 4.0,
+    "height": 2.64,
+    "pitch": -20.55
+   },
+   "replay": {
+    "distance": 4.0,
+    "height": 2.64
+   }
+  },
+  {
+   "placement": [
+    -12.75,
+    2.5,
+    115.5
+   ],
+   "rotation": 64,
+   "first_look": 0.402,
+   "reference": {
+    "distance": 0.425,
+    "height": 1.14,
+    "pitch": 0.03
+   },
+   "replay": {
+    "distance": 0.425,
+    "height": 1.14
+   }
+  },
+  {
+   "placement": [
+    -12.75,
+    2.5,
+    115.5
+   ],
+   "rotation": 96,
+   "first_look": 0.402,
+   "reference": {
+    "distance": 4.0,
+    "height": 2.64,
+    "pitch": -20.55
+   },
+   "replay": {
+    "distance": 4.0,
+    "height": 2.64
+   }
+  },
+  {
+   "placement": [
+    -12.75,
+    2.5,
+    115.5
+   ],
+   "rotation": 128,
+   "first_look": 0.402,
+   "reference": {
+    "distance": 4.0,
+    "height": 2.64,
+    "pitch": -20.55
+   },
+   "replay": {
+    "distance": 4.0,
+    "height": 2.64
+   }
+  },
+  {
+   "placement": [
+    -12.75,
+    2.5,
+    115.5
+   ],
+   "rotation": 192,
+   "first_look": 0.402,
+   "reference": {
+    "distance": 4.0,
+    "height": 2.64,
+    "pitch": -20.55
+   },
+   "replay": {
+    "distance": 4.0,
+    "height": 2.64
+   }
+  },
+  {
+   "placement": [
+    -12.75,
+    2.5,
+    115.5
+   ],
+   "rotation": 224,
+   "first_look": 0.402,
+   "reference": {
+    "distance": 3.0,
+    "height": 1.935,
+    "pitch": -14.84
+   },
+   "replay": {
+    "distance": 3.0,
+    "height": 1.934
+   }
+  },
+  {
+   "placement": [
+    -9,
+    3,
+    118
+   ],
+   "rotation": 0,
+   "first_look": 0.6,
+   "reference": {
+    "distance": 3.0,
+    "height": 1.64,
+    "pitch": -9.46
+   },
+   "replay": {
+    "distance": 3.0,
+    "height": 1.7
+   }
+  },
+  {
+   "placement": [
+    -9,
+    3,
+    118
+   ],
+   "rotation": 96,
+   "first_look": 0.6,
+   "reference": {
+    "distance": 4.0,
+    "height": 2.389,
+    "pitch": -17.34
+   },
+   "replay": {
+    "distance": 4.0,
+    "height": 2.396
+   }
+  },
+  {
+   "placement": [
+    -16.5,
+    2.25,
+    119
+   ],
+   "rotation": 0,
+   "first_look": 0.5,
+   "reference": {
+    "distance": 3.946,
+    "height": 2.64,
+    "pitch": -20.81
+   },
+   "replay": {
+    "distance": 3.946,
+    "height": 2.64
+   }
+  },
+  {
+   "placement": [
+    -16.5,
+    2.25,
+    119
+   ],
+   "rotation": 128,
+   "first_look": 0.5,
+   "reference": {
+    "distance": 3.0,
+    "height": 1.074,
+    "pitch": 1.25
+   },
+   "replay": {
+    "distance": 3.0,
+    "height": 1.077
+   }
+  }
+ ],
+ "replay_method": "The free-eye steps, started from the recorded first eye and fed the recorded look points and whole ticks per frame, against the camera triangles of the zone's collision mesh (ffxi-dat example collision-triangles --camera 243).",
+ "outside_the_replay": "Placements 0.8 under the floor at (-12.75, 3.2, 115.5) push the body 1 yalm sideways. The replay does not follow that and misses by up to 1.4.",
+ "kuluu_before": {
+  "commit": "5b7e93ce8",
+  "cause": "The camera collision tree was built 1 s after the zone's geometry arrived. The rig had already risen to 2.64.",
+  "rotation_0": {
+   "distance": 4.0,
+   "height": 2.64,
+   "pitch": -20.56
+  },
+  "rotation_64": {
+   "distance": 4.0,
+   "height": 2.64,
+   "pitch": -20.56
+  },
+  "rotation_224": {
+   "distance": 3.0,
+   "height": 1.993,
+   "pitch": -15.87
+  }
+ }
+}

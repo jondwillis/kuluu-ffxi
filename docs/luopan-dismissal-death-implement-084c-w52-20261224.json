@@ -1,0 +1,34 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-eps6k",
+ "recorded": "2026-12-24",
+ "actor": "implement-084c-w52",
+ "scope": "Why the Luopan aura ends after Full Circle. Static reading of the model DAT and the server source, joined with earlier live observations. No new live run.",
+ "observed_pair": {
+  "scenario": "West Ronfaure (147,116), GEO99 Geo-Regen self cast then Full Circle, 2026-12-23, Kuluu 1cea3390f",
+  "reference": "Aura removed at +1.3 s after Full Circle.",
+  "kuluu": "Aura still emitting at +1.3 s, +4 s and +5.3 s; gone at +13 s.",
+  "evidence": "artifacts/implement-3417-w10/luopan/"
+ },
+ "server_source": {
+  "label": "LSB source in build/lsb-server, not a wire capture",
+  "facts": [
+   "Full Circle calls despawnPet, which reaches petutils::DetachPet and CPetEntity::Die while the Luopan still has HP.",
+   "CDeathState::init sets animation Death and UPDATE_HP and does not zero HP.",
+   "CEntityUpdatePacket::updateWith sends HPP from GetHPP and the animation byte, and sets 0x28 bit 0x08 when HP is above 0 with animation Death."
+  ]
+ },
+ "model_dat": {
+  "file": "file id 53151 (model 2856), install hxi, ROM/289/62.DAT",
+  "dead": "geo_/geo_/dead holds one 0x57 call of `stop`.",
+  "stop": "geo_/gsli/stop holds 0x2D StopParticle for sen1 sen4 sen8 sen9 mh04 gl07 mh01 mh02 mh03 mh06 pk01, a sound, then gl06 and gl08.",
+  "start": "geo_/geo_/init calls `star`, which calls `eff0`; `eff0` and its `mh00` start the generators."
+ },
+ "reference_death_trigger": "The reference starts `dead` at its local server status change to 3 (docs/synmob-death-routine-trace-implement-e757-w51-20261220.json, hebi_1151). That trace is of a mob with HP 0, not of a dismissed Luopan.",
+ "rule": "A Luopan (models 2850..2865) whose 0x00E carries the death animation byte starts its `dead` routine, whatever its HPP. The routine's `stop` ends the aura generators; live elements play out.",
+ "not_observed": [
+  "A routine trace of the reference Luopan at Full Circle.",
+  "The 0x00E bytes Kuluu receives at Full Circle.",
+  "Other actors dismissed with HP left (avatar Release, jug pets)."
+ ]
+}

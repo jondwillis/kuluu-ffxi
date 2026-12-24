@@ -940,8 +940,11 @@ impl MzbCollisionGeometry {
     /// segment 2 runs up from `window.start_above` under the point for
     /// [`REMOTE_GROUND_UP_REACH`], and its first hit is the lowest floor there.
     ///
+    /// The query has no slope limit: the reference stands a remote actor on a face
+    /// steeper than [`FLOOR_NORMAL_MIN`]
+    /// (`docs/two-players-slope-grounding-observations-20261223.json`).
     /// The reference does not say if the cast rejects down-facing triangles.
-    /// This query keeps the [`FLOOR_NORMAL_MIN`] filter of the other floor queries.
+    /// This query rejects them.
     pub fn ground_remote(&self, xz: Vec2, ref_y: f32, window: RemoteGroundWindow) -> Option<f32> {
         self.ground_remote_floor(xz, ref_y, window)
             .map(|(height, _)| height)
@@ -954,13 +957,35 @@ impl MzbCollisionGeometry {
         ref_y: f32,
         window: RemoteGroundWindow,
     ) -> Option<(f32, Vec3)> {
+        self.remote_floor_among(xz, ref_y, window, |normal| normal.y > 0.0)
+    }
+
+    /// [`Self::ground_remote_floor`] over walkable faces only, those that meet
+    /// [`FLOOR_NORMAL_MIN`]. It gives the floor normal under an actor that
+    /// another system placed, the local player included.
+    pub fn ground_remote_walkable_floor(
+        &self,
+        xz: Vec2,
+        ref_y: f32,
+        window: RemoteGroundWindow,
+    ) -> Option<(f32, Vec3)> {
+        self.remote_floor_among(xz, ref_y, window, |normal| normal.y >= FLOOR_NORMAL_MIN)
+    }
+
+    fn remote_floor_among(
+        &self,
+        xz: Vec2,
+        ref_y: f32,
+        window: RemoteGroundWindow,
+        accepts: impl Fn(Vec3) -> bool,
+    ) -> Option<(f32, Vec3)> {
         let down_span = (ref_y - window.down)..=(ref_y + window.start_above);
         let up_start = ref_y - window.start_above;
         let up_span = up_start..=(up_start + REMOTE_GROUND_UP_REACH);
         let mut down_hit: Option<(f32, Vec3)> = None;
         let mut up_hit: Option<(f32, Vec3)> = None;
         self.for_each_hit_in_column(xz, |_, _, hit_y, normal| {
-            if normal.y < FLOOR_NORMAL_MIN {
+            if !accepts(normal) {
                 return;
             }
             if down_span.contains(&hit_y) && down_hit.is_none_or(|(prev, _)| hit_y > prev) {
@@ -4555,6 +4580,67 @@ pub mod ground_tests {
         let window = RemoteGroundWindow::DEFAULT;
         let geom = two_floors(-51.0, 13.5);
         assert_eq!(remote_floor(&geom, window), None);
+    }
+
+    /// The one triangle under the recorded Valkurm Dunes point has this normal
+    /// (`docs/remote-actor-grounding-observations.md`).
+    #[cfg(test)]
+    const DUNES_SLOPE_NORMAL: Vec3 = Vec3::new(-0.100, 0.617, 0.780);
+
+    /// A slab tilted to the plane of `normal`, at `height` over the origin.
+    #[cfg(test)]
+    fn sloped_slab(height: f32, normal: Vec3) -> MzbCollisionGeometry {
+        let mut block = slab_block(&[(height, normal)]);
+        for p in &mut block.positions {
+            p.y -= (normal.x * p.x + normal.z * p.z) / normal.y;
+        }
+        MzbCollisionGeometry::from_block(block)
+    }
+
+    #[test]
+    fn ground_remote_stands_on_a_face_too_steep_to_walk() {
+        let geom = sloped_slab(11.29, DUNES_SLOPE_NORMAL);
+        let (height, normal) = geom
+            .ground_remote_floor(Vec2::ZERO, 11.634, RemoteGroundWindow::DEFAULT)
+            .expect("the steep face is a remote floor");
+        assert!((height - 11.29).abs() < 1e-3, "{height}");
+        assert_eq!(normal, DUNES_SLOPE_NORMAL);
+    }
+
+    #[test]
+    fn walkable_floor_queries_still_reject_the_steep_face() {
+        let geom = sloped_slab(11.29, DUNES_SLOPE_NORMAL);
+        let window = RemoteGroundWindow::DEFAULT;
+        assert_eq!(
+            geom.ground_remote_walkable_floor(Vec2::ZERO, 11.634, window),
+            None
+        );
+        assert_eq!(
+            geom.ground_step(Vec2::ZERO, 11.634, MAX_GROUND_STEP_UP),
+            None
+        );
+        assert_eq!(geom.ground_nearest(Vec2::ZERO, 11.634), None);
+    }
+
+    #[test]
+    fn ground_remote_takes_the_stacked_face_nearest_the_segment_start() {
+        let window = RemoteGroundWindow::DEFAULT;
+        let geom = slabs(&[(-3.0, Vec3::Y), (1.0, DUNES_SLOPE_NORMAL)]);
+        assert_eq!(remote_floor(&geom, window), Some(1.0));
+        let geom = slabs(&[(-3.0, DUNES_SLOPE_NORMAL), (1.0, Vec3::Y)]);
+        assert_eq!(remote_floor(&geom, window), Some(1.0));
+    }
+
+    #[test]
+    fn ground_remote_misses_a_steep_face_outside_both_segments() {
+        let geom = slabs(&[(-51.0, DUNES_SLOPE_NORMAL), (13.5, DUNES_SLOPE_NORMAL)]);
+        assert_eq!(remote_floor(&geom, RemoteGroundWindow::DEFAULT), None);
+    }
+
+    #[test]
+    fn ground_remote_rejects_a_down_facing_face() {
+        let geom = slabs(&[(1.0, Vec3::NEG_Y)]);
+        assert_eq!(remote_floor(&geom, RemoteGroundWindow::DEFAULT), None);
     }
 
     #[test]

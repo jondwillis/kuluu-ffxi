@@ -689,10 +689,11 @@ pub enum EventCue {
     /// event actor the server published with a placeholder model gets its real
     /// one this way. Pilgrim Moogle (Rabao, event 2001) goes from 52 to 82.
     ActorModel { actor: ActorLookup, model: u16 },
-    /// 0xB6 cases 0x0B and 0x16: give the actor a whole PC look. `face` is the
+    /// 0xB6 cases 0x0B, 0x0D and 0x16: give the actor a whole look. `face` is the
     /// face word, face * 2 + hair. `equipment` is head, body, hands, legs,
     /// feet, main, sub and ranged. Case 0x16 sets the local player's look and
-    /// case 0x0B the event actor's, which has no ranged word. The Ancestry
+    /// case 0x0B the event actor's, which has no ranged word. Case 0x0D, also
+    /// the event actor's, carries only race and head to feet. The Ancestry
     /// Moogle preview writes armour words 8 and weapon words 0
     /// (docs/ancestry-moogle-event832-operand-trace-survey-131d-w259-20261206.md).
     ActorLook {
@@ -722,6 +723,9 @@ pub enum EventCue {
     Timer { units: Option<u32> },
     /// 0xB4 case 6: whether the selection window answers itself.
     QueryConfirm(QueryConfirm),
+    /// 0xA8 case 0: the zone's map page loads without a window. The client
+    /// prints its no-map line when the player lacks that map.
+    MapPageLoad { map_id: i32 },
     /// 0xC8 and 0x8D name a signed submap; 0x89 leaves it unspecified.
     MapOpen {
         map_id: i32,
@@ -738,8 +742,8 @@ pub enum EventCue {
     },
     /// 0x8A CLOSE_MAP: close the map window (research/XiEvents/OpCodes/0x008A.md).
     MapClose,
-    /// 0xB9 cases 0 and 1: clear an event marker slot's position and label.
-    /// Case 0 names the zone and also ends any open event map. Case 1 has
+    /// 0xB9 cases 0 and 1, and 0xA8: clear an event marker slot's position and
+    /// label. Case 0 names the zone and also ends any open event map. Case 1 has
     /// `map_id` `None` and clears the slot on the map that is open.
     MapMarkerRemove { map_id: Option<i32>, slot: u16 },
     /// 0x30: the event's presentation state stays after the event ends, so the

@@ -629,6 +629,8 @@ const REFERENCE_ONLY_S2C: &[(u32, &str)] = &[
     // The vendored enum names it GP_SERV_PACKET_ALTER_EGO_POINTS, outside the
     // scraped prefix (docs/trust-ascension-spend-research-20261202.md).
     (0x08E, "ALTER_EGO_POINTS"),
+    // Handler 0x100e5290 (docs/trust-ascension-research-20261202.md).
+    (0x08F, "CELESTITE_TABLE"),
 ];
 
 /// c2s opcodes the pinned reference sends that the vendored LSB enum does not
@@ -636,6 +638,9 @@ const REFERENCE_ONLY_S2C: &[(u32, &str)] = &[
 const REFERENCE_ONLY_C2S: &[(u32, &str)] = &[
     // Sender 0x100e5180 (docs/trust-ascension-spend-research-20261202.md).
     (0x0C2, "ALTER_EGO_POINTS_REQUEST"),
+    // Senders 0x100e5200 and 0x100e5260 (docs/trust-ascension-research-20261202.md).
+    (0x0C5, "CELESTITE_REGISTER"),
+    (0x0C6, "CELESTITE_REQUEST"),
 ];
 
 fn check_map_opcodes_against_lsb(

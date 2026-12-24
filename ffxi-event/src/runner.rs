@@ -515,6 +515,14 @@ impl DialogRunner {
         self.vm.set_player_name(name);
     }
 
+    /// Install the actors' display names; see [`EventVm::set_actor_names`].
+    pub fn set_actor_names(
+        &mut self,
+        names: std::sync::Arc<std::collections::HashMap<u16, String>>,
+    ) {
+        self.vm.set_actor_names(names);
+    }
+
     /// Install the members with an open Mog House; see [`EventVm::set_mog_visit_members`].
     pub fn set_mog_visit_members(&mut self, members: crate::vm::MogVisitMembers) {
         self.vm.set_mog_visit_members(members);

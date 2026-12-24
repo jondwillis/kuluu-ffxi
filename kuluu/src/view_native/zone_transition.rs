@@ -101,7 +101,9 @@ enum ZoneOverlayFade {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 struct EventArrival {
     /// A cutscene is running or waiting to start, or one that ran under the black may still be
-    /// followed, and the own position is real.
+    /// followed, the own position is real, and the event started while the own character was
+    /// still withheld. An event that starts after the character is drawn keeps the world on
+    /// screen.
     holds: bool,
     /// The arrival's Streaming phase has ended.
     stream_done: bool,
@@ -444,10 +446,11 @@ fn publish_zone_arrival(
 }
 
 /// Keeps the own character undrawn while a zone-in event is queued or running. A session that
-/// opens at the first zone frame marks the event; its end releases the character, which then
-/// fades in as an ordinary arrival. The own model reappears after the ferry arrival cutscene
-/// that way, as the reference draws it. An event that shows the player by name ends the hold at
-/// that cue instead. Only that cue does: the ferry script also runs on the player's own block.
+/// opens while the character is still withheld marks the event; its end releases the character,
+/// which then fades in as an ordinary arrival. The own model reappears after the ferry arrival
+/// cutscene that way, as the reference draws it. An event that shows the player by name ends the
+/// hold at that cue instead. Only that cue does: the ferry script also runs on the player's own
+/// block.
 fn hold_self_for_zone_in_event(
     time: Res<Time>,
     cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
@@ -642,7 +645,7 @@ fn drive_zone_overlay_fade(
 
     let prev = *fade;
     let event = EventArrival {
-        holds: event_holds && pos_real,
+        holds: event_holds && pos_real && arrival.event_keeps_black(),
         stream_done: arrival.phase == ZoneArrivalPhase::Ready,
     };
     *fade = step(*fade, dt, ready, event);

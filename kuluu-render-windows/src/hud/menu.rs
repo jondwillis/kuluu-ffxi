@@ -1832,11 +1832,9 @@ pub const ITEM_ACTION_DROP: &str = "Drop";
 /// `item_usable_now`), then the moves LSB 0x029 allows
 /// (vendor/server/src/map/packets/c2s/0x029_item_move.cpp): Gil and Temporary
 /// items never move, wardrobes only take equipment, and "Take Out" leads when
-/// browsing a storage bag. Drop follows 0x028's refusals
-/// (vendor/server/src/map/packets/c2s/0x028_item_dump.cpp process): never Gil
-/// or a busy slot (vendor/server/src/map/items/item.cpp CItem::isBusy:
-/// equipped, bazaar-priced, placed furniture or mid-transaction; the 0x020
-/// LockFlg byte this reads mirrors all but the transient transaction state).
+/// browsing a storage bag. Drop is never offered for Gil. A locked slot keeps
+/// its Drop row, drawn like any other, and the confirm path ignores it
+/// (docs/equipped-item-drop-paired-observations-implement-084c-w53-20261224.json).
 pub fn item_action_rows(
     snap: &kuluu_snapshot::SceneSnapshot,
     container: u8,
@@ -1862,13 +1860,10 @@ pub fn item_action_rows(
         },
     }];
 
-    // Locked = equipped / linkshell / bazaar-reserved: the server rejects the
-    // move (and the drop) silently, so don't offer them. The recycle bin is
-    // the one container the 0x028 ITEM_DUMP handler does not accept as a
-    // source (vendor/server/src/map/packets/c2s/0x028_item_dump.cpp).
-    let droppable =
-        item_no != ffxi_proto::map::GIL_ITEM_NO && !slot.locked && container != c::LOC_RECYCLEBIN;
-    if droppable {
+    // The recycle bin is the one container the 0x028 ITEM_DUMP handler does
+    // not accept as a source
+    // (vendor/server/src/map/packets/c2s/0x028_item_dump.cpp).
+    if item_no != ffxi_proto::map::GIL_ITEM_NO && container != c::LOC_RECYCLEBIN {
         rows.push(DynamicMenuRow {
             label: ITEM_ACTION_DROP.to_string(),
             action: DynamicMenuAction::DropItem {
@@ -1879,6 +1874,8 @@ pub fn item_action_rows(
             },
         });
     }
+    // Locked = equipped / linkshell / bazaar-reserved: the server rejects the
+    // move silently, so don't offer it.
     let movable =
         item_no != ffxi_proto::map::GIL_ITEM_NO && !slot.locked && container != c::LOC_TEMPITEMS;
     if movable {
@@ -3614,12 +3611,12 @@ mod tests {
         }
     }
 
-    /// Pins LSB 0x029 isValidMovement's and 0x028's CItem::isBusy rejections:
-    /// locked slots (equipped / placed furniture / bazaar-priced, the states
-    /// 0x020 lockFlagFor puts on the wire) get no move rows and no Drop. Use
-    /// stays listed as the reference does (unverified lead); the confirm path refuses it.
+    /// Pins LSB 0x029 isValidMovement's rejection: locked slots (equipped /
+    /// placed furniture / bazaar-priced, the states 0x020 lockFlagFor puts on
+    /// the wire) get no move rows. Use and Drop stay listed as on the reference
+    /// (docs/equipped-item-drop-paired-observations-implement-084c-w53-20261224.json).
     #[test]
-    fn locked_slot_offers_no_moves_or_drop() {
+    fn locked_slot_offers_use_and_drop_but_no_moves() {
         use ffxi_proto::map::container as c;
         let mut snap = mh_snapshot();
         snap.containers[0].items[1].locked = true;
@@ -3630,13 +3627,7 @@ mod tests {
                 .any(|r| matches!(r.action, DynamicMenuAction::MoveItem { .. })),
             "{rows:?}"
         );
-        assert!(
-            !rows
-                .iter()
-                .any(|r| matches!(r.action, DynamicMenuAction::DropItem { .. })),
-            "{rows:?}"
-        );
-        assert_eq!(labels(&rows), [ITEM_ACTION_USE]);
+        assert_eq!(labels(&rows), [ITEM_ACTION_USE, ITEM_ACTION_DROP]);
     }
 
     /// Pins the LSB validContainers Safe-2F gate (mhflag & 0x20,

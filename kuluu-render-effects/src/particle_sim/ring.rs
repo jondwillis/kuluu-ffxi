@@ -29,6 +29,7 @@ pub(super) fn ring_template(setup: &RingSetup) -> SpriteTemplate {
             indices,
             colors,
             normals: Vec::new(),
+            parts: Vec::new(),
         };
     }
     let step = std::f32::consts::TAU / segments as f32;
@@ -58,6 +59,7 @@ pub(super) fn ring_template(setup: &RingSetup) -> SpriteTemplate {
         indices,
         colors,
         normals: Vec::new(),
+        parts: Vec::new(),
     }
 }
 

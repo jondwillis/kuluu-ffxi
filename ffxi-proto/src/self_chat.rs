@@ -61,6 +61,9 @@ pub fn linkshell_item_name(extdata: &[u8; 24]) -> Option<String> {
     crate::linkshell_name::decode_present(&extdata[9..])
 }
 
+/// Linkshell, Pearlsack and Linkpearl: the items whose extdata names a shell.
+pub const NAMED_LINKSHELL_ITEMS: std::ops::RangeInclusive<u16> = 0x201..=0x203;
+
 /// Packs a linkshell name for c2s 0x0C4 with the alphabet [`linkshell_item_name`] reads.
 /// 1-bits fill the last byte; a name that ends on a byte boundary gets one 0xFC byte when it fits.
 /// Observed on the reference client (pin 4cb22de, game 30261102_0): "ls", "Aprobe" and "Abcdefgh".

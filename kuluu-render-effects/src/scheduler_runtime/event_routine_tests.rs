@@ -34,6 +34,7 @@ fn stage(frame: u32, kind: StageKind, raw_type: u8, id: [u8; 4]) -> TimedStage {
             actor_fade: None,
             idle_transition_time: None,
             flinch_duration: None,
+            knockback: None,
             defend_pose: None,
             model_visibility: None,
             look: None,

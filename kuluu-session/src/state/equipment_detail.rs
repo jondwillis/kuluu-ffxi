@@ -48,12 +48,13 @@ impl SessionState {
                     item: *item_no,
                     progress,
                 }),
-                help_line.as_ref().map(|(line, item_type)| ItemHelpLine {
+                help_line.as_ref().map(|help| ItemHelpLine {
                     container,
                     slot: *index,
                     item: *item_no,
-                    line: line.clone(),
-                    item_type: *item_type,
+                    line: help.line.clone(),
+                    item_type: help.item_type,
+                    greyed: help.greyed,
                 }),
             ),
             _ => return,

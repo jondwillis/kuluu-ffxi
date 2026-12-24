@@ -324,6 +324,7 @@ fn empty_template() -> SpriteTemplate {
         indices: Vec::new(),
         colors: Vec::new(),
         normals: Vec::new(),
+        parts: Vec::new(),
     }
 }
 

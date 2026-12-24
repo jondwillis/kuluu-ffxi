@@ -9080,6 +9080,21 @@ fn alter_ego_spend_and_request_match_the_reference_layout() {
     );
 }
 
+/// The reference sent `c5084001 01040000 00000000 00000000` for a Celestite
+/// (Defense) pick (docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json)
+/// and `c602ff00` on a first editor open with no table.
+#[test]
+fn celestite_register_and_request_match_the_reference_bytes() {
+    assert_eq!(
+        build_subpacket_celestite_register(0x0140, 0, [4, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+        [0xc5, 0x08, 0x40, 0x01, 0x01, 0x04, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    );
+    assert_eq!(
+        build_subpacket_celestite_request(0x00ff),
+        [0xc6, 0x02, 0xff, 0x00]
+    );
+}
+
 /// The reference sent `1c07d1030a00000000000100` for Cancel Request on the
 /// character with id 10 (kuluu-next-0v2r.5).
 #[test]

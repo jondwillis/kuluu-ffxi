@@ -29,6 +29,17 @@ impl SessionState {
         changed
     }
 
+    fn apply_celestite(&mut self, table: &ffxi_proto::trust_ascension::CelestiteTable) -> bool {
+        let next = Some(kuluu_snapshot::CelestiteValues {
+            owned: table.owned,
+            kind: table.kind,
+            equipped: table.equipped,
+        });
+        let changed = self.progression.celestite != next;
+        self.progression.celestite = next;
+        changed
+    }
+
     fn apply_job_point_levels(
         &mut self,
         entries: &[ffxi_proto::progression::JobPointEntry],
@@ -132,6 +143,7 @@ impl SessionState {
                 changed
             }
             AgentEvent::AlterEgoPointsReceived { points } => self.apply_alter_ego(points),
+            AgentEvent::CelestiteTableReceived { table } => self.apply_celestite(table),
             AgentEvent::MeritLevelsReceived { entries } => {
                 let mut changed = false;
                 for entry in entries {
@@ -1069,6 +1081,7 @@ impl SessionState {
             | AgentEvent::MapOpen { .. }
             | AgentEvent::MapMarkerPlaced { .. }
             | AgentEvent::MapMarkerRemoved { .. }
+            | AgentEvent::MapPageLoaded { .. }
             | AgentEvent::MapViewSet(_)
             | AgentEvent::EventTimerSet { .. }
             | AgentEvent::EventQueryConfirmSet(_)

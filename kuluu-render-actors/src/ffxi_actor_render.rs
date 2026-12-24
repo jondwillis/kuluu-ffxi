@@ -49,6 +49,7 @@ use kuluu_render_gfx::outline_pass::blur_effect_on;
 use crate::combat_stance;
 pub use crate::combat_stance::{infers_walk_gait, WALK_RUN_BOUNDARY};
 use crate::dat_vos2::skeleton_file_id_for_race;
+use crate::knockback_shove::KnockbackShove;
 use crate::scene::BakedActor;
 use crate::skeleton_authority::{Composition, Correction, Look, SkeletonAuthority};
 use kuluu_render_core::dat_root::main_dll_for_root;
@@ -105,7 +106,11 @@ pub enum ActorSubject {
     /// Only the chocobo is built this way in retail — one race per coat colour,
     /// with the body parts coming from the equipment table like a PC's gear.
     /// research/xim poc/Model.kt, RaceGenderConfig.
-    Mount { race: u8 },
+    ///
+    /// `models` are the model ids of part slots 1 to 5, in slot order: head, body,
+    /// tail, legs and feet. A chocobo look carries them in its head to feet words
+    /// (docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json).
+    Mount { race: u8, models: [u16; 5] },
 }
 
 #[derive(Message, Debug, Clone)]
@@ -835,6 +840,7 @@ pub enum ActorPrepKey {
     },
     Mount {
         race: u8,
+        models: [u16; 5],
         mipmaps: bool,
         anisotropy: u16,
     },
@@ -984,8 +990,9 @@ fn prep_key(
             mipmaps: q.mipmaps,
             anisotropy: q.anisotropy,
         },
-        ActorSubject::Mount { race } => ActorPrepKey::Mount {
+        ActorSubject::Mount { race, models } => ActorPrepKey::Mount {
             race: *race,
+            models: *models,
             mipmaps: q.mipmaps,
             anisotropy: q.anisotropy,
         },
@@ -1173,6 +1180,21 @@ const CHOCOBO_RACE_TABLE: [(u8, u8); 5] = [(32, 12), (33, 13), (34, 14), (35, 15
 /// of the equipment lookup table.
 const MOUNT_BODY_SLOTS: std::ops::RangeInclusive<u8> = 1..=5;
 
+/// The part models of a ridden chocobo, which wears the saddled body (body 0).
+pub const RIDDEN_CHOCOBO_MODELS: [u16; 5] = [0; 5];
+
+/// The part file for one chocobo slot. A model id past the slot's bands draws model 0.
+pub(crate) fn mount_part_file(
+    dll: &ffxi_dat::main_dll::MainDll,
+    table_index: u8,
+    slot: u8,
+    model_id: u16,
+) -> Option<u32> {
+    let model_id = model_id & crate::look_resolver::EQUIP_SLOT_ID_MODEL_MASK;
+    dll.equipment_model_index(table_index, slot, model_id)
+        .or_else(|| dll.equipment_model_index(table_index, slot, 0))
+}
+
 pub fn chocobo_race_for_colour(colour: kuluu_snapshot::ChocoboColour) -> u8 {
     use kuluu_snapshot::ChocoboColour as C;
     let index = match colour {
@@ -1198,8 +1220,10 @@ fn mount_equipment_table_index(race: u8) -> Option<u8> {
 
 /// A mount built from a PC race config: the skeleton and its `chi?`/run/walk
 /// clips come from the race DAT, the body parts from the race's equipment table
-/// row at model id 0 — a rented chocobo wears none of the trait variants.
-pub fn load_mount_race(root: &DatRoot, race: u8) -> Result<LoadedActor, String> {
+/// row at the ids in `models`, one for each of slots 1 to 5. Body 0 carries the
+/// saddle and harness and body 1 does not
+/// (docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json).
+pub fn load_mount_race(root: &DatRoot, race: u8, models: [u16; 5]) -> Result<LoadedActor, String> {
     kuluu_render_core::perf_probe::note_model_load();
     let dll = main_dll_for_root(root.root())
         .ok_or_else(|| format!("FFXiMain.dll unreadable under {}", root.root().display()))?;
@@ -1221,8 +1245,8 @@ pub fn load_mount_race(root: &DatRoot, race: u8) -> Result<LoadedActor, String> 
     collect_textures(&walk_tree(&skel_bytes), &mut textures);
 
     let mut unrendered: Vec<u32> = Vec::new();
-    for slot in MOUNT_BODY_SLOTS {
-        let Some(file_id) = dll.equipment_model_index(table_index, slot, 0) else {
+    for (slot, model_id) in MOUNT_BODY_SLOTS.zip(models) {
+        let Some(file_id) = mount_part_file(&dll, table_index, slot, model_id) else {
             continue;
         };
         let Some(bytes) = read_dat(root, file_id) else {
@@ -2334,6 +2358,8 @@ pub struct FfxiRenderActor {
     observed_battle: crate::self_battle_status::BattleStatusGate,
 
     knockback: Option<KnockbackPlayback>,
+    /// The motion of the running knockback, which outlasts or ends before its clips.
+    shove: Option<KnockbackShove>,
 
     action: Option<ActionPlayback>,
     /// The locomotion pick last seen that the model can play. A turn routine's clip ends when
@@ -2900,22 +2926,21 @@ impl FfxiRenderActor {
         )
     }
 
-    /// Starts a knockback on this actor (research/xim
-    /// EffectRoutineInterpolatedEffects.kt KnockBackInstance init): the
-    /// knock-down clip for `animation_frames`, the lock for the whole run. It
+    /// Starts a knockback on this actor: `shove` moves it, and the knock-down
+    /// clip plays for `animation_frames` (research/xim
+    /// EffectRoutineInterpolatedEffects.kt KnockBackInstance init). It
     /// deliberately consults neither the pose-idle nor the scheduler lock a
     /// flinch checks: a knockback lands over a swing, a cast pose or the draw. `rear` picks
     /// the `bb0?`/`bb1?` clips of a source behind the actor
     /// (docs/flare-lantern-target-clip-specs-implement-8d80-w6-20261223.json).
-    pub fn begin_knockback(&mut self, dir: Vec2, level: u8, animation_frames: f32, rear: bool) {
+    pub fn begin_knockback(&mut self, shove: KnockbackShove, animation_frames: f32, rear: bool) {
         let kb = KnockbackPlayback {
             rear,
-            dir,
-            magnitude: level as f32 / KNOCKBACK_LEVEL_DIVISOR,
             animation_frames: animation_frames.max(0.0),
             run_time: 0.0,
             stand_up_started: false,
         };
+        self.shove = Some(shove);
         self.knockback = Some(kb);
         self.begin_completion_motion(
             DatId::from_str(if rear {
@@ -2935,41 +2960,62 @@ impl FfxiRenderActor {
         );
     }
 
-    /// Advances the knockback by `elapsed_frames` routine frames and returns
-    /// this step's shove (KnockBackInstance updateEffect); starts the stand-up
-    /// clip once the knock-down has run; `None` when no knockback is running.
-    pub fn advance_knockback(&mut self, elapsed_frames: f32) -> Option<Vec2> {
-        let mut kb = self.knockback?;
-        kb.run_time += elapsed_frames;
-        let shove = kb.dir * (elapsed_frames * kb.magnitude / KNOCKBACK_VELOCITY_DIVISOR);
-        if !kb.stand_up_started && kb.run_time > kb.animation_frames {
-            kb.stand_up_started = true;
-            self.begin_completion_motion(
-                DatId::from_str(if kb.rear {
-                    KNOCKBACK_BACK_STAND_UP_CLIP
-                } else {
-                    KNOCKBACK_STAND_UP_CLIP
-                }),
-                CompletionMotion {
-                    local_clips: &[],
-                    duration_frames: KNOCKBACK_STAND_UP_FRAMES,
-                    max_loops: 1,
-                    transition_in: KNOCKBACK_DOWN_TRANSITION_OUT,
-                    transition_out: KNOCKBACK_DOWN_TRANSITION_IN,
-
-                    clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
-                },
-            );
+    /// Advances the knockback by `elapsed_frames` routine frames and returns this
+    /// step's shove in FFXI wire space; starts the stand-up clip once the
+    /// knock-down has run. `position` is the actor's live wire position. `None`
+    /// when neither the clips nor the shove are running.
+    pub fn advance_knockback(
+        &mut self,
+        position: Option<Vec3>,
+        elapsed_frames: f32,
+    ) -> Option<Vec3> {
+        if !self.knockback_active() {
+            return None;
         }
-        self.knockback = (kb.run_time < kb.total_frames()).then_some(kb);
-        Some(shove)
+        let mut moved = Vec3::ZERO;
+        if let Some(shove) = self.shove.as_mut() {
+            moved = shove.step(position, elapsed_frames);
+            if !shove.active() {
+                self.shove = None;
+            }
+        }
+        if let Some(mut kb) = self.knockback {
+            kb.run_time += elapsed_frames;
+            if !kb.stand_up_started && kb.run_time > kb.animation_frames {
+                kb.stand_up_started = true;
+                self.begin_completion_motion(
+                    DatId::from_str(if kb.rear {
+                        KNOCKBACK_BACK_STAND_UP_CLIP
+                    } else {
+                        KNOCKBACK_STAND_UP_CLIP
+                    }),
+                    CompletionMotion {
+                        local_clips: &[],
+                        duration_frames: KNOCKBACK_STAND_UP_FRAMES,
+                        max_loops: 1,
+                        transition_in: KNOCKBACK_DOWN_TRANSITION_OUT,
+                        transition_out: KNOCKBACK_DOWN_TRANSITION_IN,
+
+                        clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                    },
+                );
+            }
+            self.knockback = (kb.run_time < kb.total_frames()).then_some(kb);
+        }
+        Some(moved)
     }
 
-    /// The run locks movement from its first frame to its last
-    /// (KnockBackInstance `lockMovement(totalDuration / 2)` on the skeleton
-    /// clock, the whole run on this one).
+    /// A knockback's clips or shove are still running.
     pub fn knockback_active(&self) -> bool {
-        self.knockback.is_some()
+        self.knockback.is_some() || self.shove.is_some()
+    }
+
+    /// The shove is still moving, which is what locks movement: the reference
+    /// raises its lock counter at shove start and lowers it at shove end
+    /// (docs/knockback-event-door-trigger-map-static-research-20261202.md,
+    /// dwfc.7.7).
+    pub fn knockback_shoving(&self) -> bool {
+        self.shove.is_some()
     }
 
     /// Cross-crate test seam: kuluu's movement-gate tests cannot reach the
@@ -3675,29 +3721,22 @@ enum EngageMachine {
 }
 
 // research/xim EffectRoutineInterpolatedEffects.kt KnockBackInstance: the knock-down clip
-// plays for the stage's animationDuration, the stand-up for standUpTime = 8 frames after it;
-// the velocity each tick is direction * elapsedFrames * magnitude / 8 with magnitude =
-// wire level / 2; the whole run locks animation and movement. Frames are routine frames
-// (scheduler_runtime::ROUTINE_FPS), the clock xim's interpolated effects tick on.
+// plays for the stage's animationDuration and the stand-up for standUpTime = 8 frames after
+// it. Frames are routine frames (scheduler_runtime::ROUTINE_FPS). The motion is
+// `crate::knockback_shove`, which does not read these.
 const KNOCKBACK_DOWN_CLIP: &str = "bf0?";
 const KNOCKBACK_STAND_UP_CLIP: &str = "bf1?";
 const KNOCKBACK_BACK_DOWN_CLIP: &str = "bb0?";
 const KNOCKBACK_BACK_STAND_UP_CLIP: &str = "bb1?";
 pub const KNOCKBACK_STAND_UP_FRAMES: f32 = 8.0;
-const KNOCKBACK_LEVEL_DIVISOR: f32 = 2.0;
-const KNOCKBACK_VELOCITY_DIVISOR: f32 = 8.0;
 // KnockBackInstance's TransitionParams: 7.5 in / 3.5 out for the knock-down, mirrored for
 // the stand-up, in whole frames; HalfFrames stores twice that.
 const KNOCKBACK_DOWN_TRANSITION_IN: HalfFrames = HalfFrames::from_dat(15);
 const KNOCKBACK_DOWN_TRANSITION_OUT: HalfFrames = HalfFrames::from_dat(7);
 
-/// One knockback in flight on an actor.
+/// The clips of one knockback on an actor.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct KnockbackPlayback {
-    /// Unit direction of the shove in FFXI x/y, away from the attacker.
-    pub dir: Vec2,
-    /// Wire level / KNOCKBACK_LEVEL_DIVISOR.
-    pub magnitude: f32,
     /// The knock-down's length, the stage's animationDuration.
     pub animation_frames: f32,
     pub run_time: f32,
@@ -3713,7 +3752,7 @@ impl KnockbackPlayback {
 }
 
 /// The self actor's knockback as the walker sees it: the shove accumulated
-/// since the walker last took it (FFXI x/y yalms), whether the run still locks
+/// since the walker last took it (FFXI x/y yalms), whether the shove still locks
 /// movement, and the attacker's position to face once when the shove begins
 /// (KnockBackInstance `faceToward(source)`).
 #[derive(Resource, Debug, Clone, Copy, PartialEq, Default)]
@@ -4312,6 +4351,7 @@ pub fn make_render_actor(
         engage: EngageMachine::NotEngaged,
         observed_battle: Default::default(),
         knockback: None,
+        shove: None,
         action: None,
         base_pick: None,
         base_replay: Default::default(),
@@ -5260,6 +5300,7 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.observed_battle = Default::default();
     actor.weapon_holds = WeaponHolds::default();
     actor.knockback = None;
+    actor.shove = None;
     actor.look_at_tasks.clear();
     actor.event_head_look.reset();
     actor.wire_animation = ffxi_proto::decode::animation::NONE;
@@ -6978,7 +7019,7 @@ pub fn kick_load_actor_tasks(
             let root = resolve_actor_root(root_arc)?;
             let scale_subject = subject.clone();
             let mut loaded = match subject {
-                ActorSubject::Mount { race } => load_mount_race(&root, race),
+                ActorSubject::Mount { race, models } => load_mount_race(&root, race, models),
                 ActorSubject::Npc { file_id, .. } => load_npc(&root, file_id),
                 ActorSubject::InitializedNpc {
                     appearance_file_id, ..
@@ -10084,7 +10125,13 @@ mod actor_texture_tests {
             "an event scale is a separate prepared appearance"
         );
         assert_eq!(
-            actor_model_scale(&ActorSubject::Mount { race: 1 }, Some(cib)),
+            actor_model_scale(
+                &ActorSubject::Mount {
+                    race: 1,
+                    models: RIDDEN_CHOCOBO_MODELS
+                },
+                Some(cib)
+            ),
             1.0
         );
         assert!(
@@ -14315,7 +14362,8 @@ mod pose_resolution_tests {
             return;
         };
         let race = chocobo_race_for_colour(kuluu_snapshot::ChocoboColour::Yellow);
-        let actor = load_mount_race(&root, race).expect("yellow chocobo race config");
+        let actor = load_mount_race(&root, race, RIDDEN_CHOCOBO_MODELS)
+            .expect("yellow chocobo race config");
         assert!(
             !actor.skel_meshes.is_empty(),
             "the race config ships no meshes of its own; the body comes from the \
@@ -14337,7 +14385,7 @@ mod pose_resolution_tests {
         let black = chocobo_race_for_colour(kuluu_snapshot::ChocoboColour::Black);
         assert_ne!(race, black);
         assert!(
-            load_mount_race(&root, black).is_ok(),
+            load_mount_race(&root, black, RIDDEN_CHOCOBO_MODELS).is_ok(),
             "black chocobo race config"
         );
     }
@@ -14353,7 +14401,8 @@ mod pose_resolution_tests {
             return;
         };
         let race = chocobo_race_for_colour(kuluu_snapshot::ChocoboColour::Yellow);
-        let actor = load_mount_race(&root, race).expect("yellow chocobo race config");
+        let actor = load_mount_race(&root, race, RIDDEN_CHOCOBO_MODELS)
+            .expect("yellow chocobo race config");
         let pose = pose_world(
             &actor.skeleton,
             |_| None,
@@ -14383,6 +14432,7 @@ mod pose_resolution_tests {
         let mount = load_mount_race(
             &root,
             chocobo_race_for_colour(kuluu_snapshot::ChocoboColour::Yellow),
+            RIDDEN_CHOCOBO_MODELS,
         )
         .expect("yellow chocobo race config");
         let run = DatId::from_str("run?");
@@ -14649,6 +14699,7 @@ mod pose_resolution_tests {
                             actor_fade: None,
                             idle_transition_time: None,
                             flinch_duration: None,
+                            knockback: None,
                             defend_pose: None,
                             model_visibility: None,
                             look: None,
@@ -14717,6 +14768,7 @@ mod pose_resolution_tests {
                             actor_fade: None,
                             idle_transition_time: None,
                             flinch_duration: None,
+                            knockback: None,
                             defend_pose: None,
                             model_visibility: None,
                             look: None,
@@ -17824,12 +17876,11 @@ mod pose_resolution_tests {
         assert!(!self_pose_follows_reactor(None));
     }
 
-    /// KnockBackInstance: the knock-down clip goes up at once with the run's
-    /// lock, each step shoves dir * elapsed * (level / 2) / 8, the stand-up
-    /// clip starts once the knock-down's frames are spent, and the run ends
-    /// 8 frames after that.
+    /// The knock-down clip goes up at once, the stand-up clip starts once the
+    /// knock-down's frames are spent, and the shove ends on its own clock: a
+    /// level 1 shove outlasts 18 frames of clips.
     #[test]
-    fn knockback_shoves_then_stands_up() {
+    fn knockback_clips_and_shove_run_on_their_own_clocks() {
         let skeleton = Skeleton {
             id: DatId::from_str("test"),
             joints: Vec::new(),
@@ -17838,10 +17889,11 @@ mod pose_resolution_tests {
             look_at_limits: Vec::new(),
         };
         let mut actor = render_actor_for_test(skeleton, Vec::new());
-        assert!(actor.advance_knockback(1.0).is_none());
+        assert!(actor.advance_knockback(None, 1.0).is_none());
+        let shove = || KnockbackShove::new(None, 1, Vec3::ZERO, Vec3::X).expect("a level 1 shove");
 
-        actor.begin_knockback(Vec2::new(1.0, 0.0), 4, 10.0, false);
-        assert!(actor.knockback_active());
+        actor.begin_knockback(shove(), 10.0, false);
+        assert!(actor.knockback_active() && actor.knockback_shoving());
         assert!(
             actor
                 .action
@@ -17849,40 +17901,33 @@ mod pose_resolution_tests {
             "the knock-down clip must be up at once"
         );
 
-        let step = actor.advance_knockback(2.0).expect("running");
-        assert!(
-            (step.x - 0.5).abs() < 1e-6,
-            "2 frames * (4 / 2) / 8 = 0.5, got {step:?}"
-        );
-        assert!(step.y.abs() < 1e-6);
-        assert!(actor.knockback_active());
-        assert!(actor
-            .action
-            .is_some_and(|a| a.clip_id == DatId::from_str(KNOCKBACK_DOWN_CLIP)));
+        let step = actor.advance_knockback(None, 2.0).expect("running");
+        assert!((step.x - 2.0 / 12.0).abs() < 1e-6, "{step:?}");
 
-        let _ = actor.advance_knockback(9.0);
+        let _ = actor.advance_knockback(None, 9.0);
         assert!(
             actor
                 .action
                 .is_some_and(|a| a.clip_id == DatId::from_str(KNOCKBACK_STAND_UP_CLIP)),
             "past the knock-down's 10 frames the stand-up clip takes over"
         );
+
+        let _ = actor.advance_knockback(None, 7.0);
         assert!(
-            actor.knockback_active(),
-            "the lock holds through the stand-up"
+            actor.knockback_shoving(),
+            "the clips are over, the shove is not"
         );
+        for _ in 0..29 {
+            let _ = actor.advance_knockback(None, 1.0);
+        }
+        assert!(!actor.knockback_shoving(), "47 ticks in, the shove is over");
+        assert!(!actor.knockback_active());
+        assert!(actor.advance_knockback(None, 1.0).is_none());
 
-        let last = actor
-            .advance_knockback(7.0)
-            .expect("still running for the stand-up");
-        assert!(last.x > 0.0, "the shove keeps going during the stand-up");
-        assert!(!actor.knockback_active(), "18 frames in, the run is over");
-        assert!(actor.advance_knockback(1.0).is_none());
-
-        actor.begin_knockback(Vec2::new(1.0, 0.0), 1, 10.0, true);
+        actor.begin_knockback(shove(), 10.0, true);
         let clip = |actor: &FfxiRenderActor| actor.action.map(|a| a.clip_id);
         assert_eq!(clip(&actor), Some(DatId::from_str("bb0?")));
-        let _ = actor.advance_knockback(11.0);
+        let _ = actor.advance_knockback(None, 11.0);
         assert_eq!(clip(&actor), Some(DatId::from_str("bb1?")));
     }
 
@@ -19564,10 +19609,22 @@ mod look_key_tests {
         assert!(armed.differs_only_in_seat(&pc_key(true, 8)));
         let mount = ActorPrepKey::Mount {
             race: 1,
+            models: RIDDEN_CHOCOBO_MODELS,
             mipmaps: true,
             anisotropy: 1,
         };
         assert!(!mount.differs_only_in_seat(&pc_key(false, 8)));
+    }
+
+    #[test]
+    fn chocobo_part_models_are_part_of_the_cache_key() {
+        let quality = kuluu_render_gfx::zone_texture::TextureQuality {
+            mipmaps: true,
+            anisotropy: 1,
+        };
+        let key = |models| prep_key(&ActorSubject::Mount { race: 32, models }, quality);
+        assert!(key(RIDDEN_CHOCOBO_MODELS) != key([0, 1, 0, 0, 0]));
+        assert!(key([0, 1, 0, 0, 0]) == key([0, 1, 0, 0, 0]));
     }
 }
 

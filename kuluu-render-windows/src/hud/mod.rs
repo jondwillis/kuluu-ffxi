@@ -176,6 +176,7 @@ pub mod trade;
 pub mod treasure_pool;
 pub mod treasure_roll;
 pub mod treasure_window;
+pub mod trust_ascension_panel;
 pub mod typography;
 pub mod unity_info;
 pub mod vana_clock;

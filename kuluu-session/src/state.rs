@@ -2075,6 +2075,17 @@ pub struct ItemSlot {
     pub ready: Option<bool>,
 }
 
+/// The extra item help line an item's exdata gives.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ExdataHelpLine {
+    pub line: String,
+    /// The item DAT type the line belongs to; `None` when the decoder already
+    /// chose the item.
+    pub item_type: Option<u8>,
+    /// The line draws in grey.
+    pub greyed: bool,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum InventoryUpdate {
@@ -2119,9 +2130,9 @@ pub enum InventoryUpdate {
         /// Extdata bytes 0 and 1 (augment kind and sub-kind) for kinds 2 and 3.
         #[serde(default)]
         augment_header: Option<[u8; 2]>,
-        /// The item help's extra line, from a Chocobet ticket's exdata.
+        /// The item help's extra line, from the item's exdata.
         #[serde(default)]
-        help_line: Option<(String, Option<u8>)>,
+        help_line: Option<ExdataHelpLine>,
     },
 
     /// The extdata of a Maze Tabula from an authoritative ITEM_ATTR for this
@@ -2972,6 +2983,7 @@ impl SessionState {
             | AgentEvent::MeritLevelsReceived { .. }
             | AgentEvent::JobPointLevelsReceived { .. }
             | AgentEvent::AlterEgoPointsReceived { .. }
+            | AgentEvent::CelestiteTableReceived { .. }
             | AgentEvent::MapMarkerMasksReceived { .. }
             | AgentEvent::MazeUnlocksReceived(_)
             | AgentEvent::JobPointBalancesReceived { .. }
@@ -3035,6 +3047,7 @@ impl SessionState {
             | AgentEvent::MapOpen { .. }
             | AgentEvent::MapMarkerPlaced { .. }
             | AgentEvent::MapMarkerRemoved { .. }
+            | AgentEvent::MapPageLoaded { .. }
             | AgentEvent::MapViewSet(_)
             | AgentEvent::EventTimerSet { .. }
             | AgentEvent::EventQueryConfirmSet(_)
@@ -3153,6 +3166,10 @@ pub enum AgentEvent {
     /// An s2c 0x08E table: the alter ego point balance, levels and costs.
     AlterEgoPointsReceived {
         points: Box<ffxi_proto::alter_ego::AlterEgoPoints>,
+    },
+    /// An s2c 0x08F table: owned Celestite and each type's slots.
+    CelestiteTableReceived {
+        table: Box<ffxi_proto::trust_ascension::CelestiteTable>,
     },
     /// An s2c 0x08C list: the level and next cost of some or all merits.
     MeritLevelsReceived {
@@ -4027,6 +4044,11 @@ pub enum AgentEvent {
     /// Event script 0x8A CLOSE_MAP (research/XiEvents/OpCodes/0x008A.md):
     /// close the Map screen.
     MapClosed,
+
+    /// Event script 0xA8 case 0: the zone's map page loads without a window.
+    MapPageLoaded {
+        map_id: u16,
+    },
 
     /// Event script 0xB9: clear an event marker slot. `map_id` `None` means
     /// the event map that is open; a named zone also ends an open event map.
@@ -5242,6 +5264,13 @@ pub enum AgentCommand {
 
     /// Ask for the alter ego point table (c2s 0x0C2); the answer is s2c 0x08E.
     RequestAlterEgoPoints,
+    /// Ask for the Celestite table (c2s 0x0C6); the answer is s2c 0x08F.
+    RequestCelestite,
+    /// Register one type's Celestite slot list (c2s 0x0C5). `kind` is 0 to 5.
+    RegisterCelestite {
+        kind: u8,
+        slots: [u8; 10],
+    },
     /// Spend alter ego points to raise one category by a level (c2s 0x0C1).
     SpendAlterEgoPoint {
         category: u16,
@@ -5820,6 +5849,17 @@ pub enum MogHouseExit {
 }
 
 impl MogHouseExit {
+    /// Whether this exit is one the reference fades out for: the area the player
+    /// entered from, or the other floor
+    /// (docs/mog-house-door-swing-kuluu-check-implement-084c-w39-20261224.json,
+    /// `reference_fade_curve`). District and garden exits were not observed.
+    pub fn fades_out(self) -> bool {
+        matches!(
+            self,
+            MogHouseExit::Home { .. } | MogHouseExit::Mog1F { .. } | MogHouseExit::Mog2F { .. }
+        )
+    }
+
     /// Inverse of `wire_pair` for the city district exits (LSB MYROOMEXITBIT
     /// 1..=5, 9); any other bit is the mode-0 `Home` exit echoing that bit.
     pub fn from_bit_slot(bit: u8, slot: u8) -> Self {

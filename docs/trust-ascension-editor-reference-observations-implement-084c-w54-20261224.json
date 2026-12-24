@@ -1,0 +1,297 @@
+{
+ "schema": "kuluu-reference-observation/1",
+ "date": "2026-12-24",
+ "worker": "implement-084c-w54",
+ "beads": [
+  "kuluu-next-f6s0.27.2.5.1",
+  "kuluu-next-f6s0.27.2.5.2",
+  "kuluu-next-f6s0.27.2.5.3",
+  "kuluu-next-f6s0.27.2.5.4"
+ ],
+ "identities": {
+  "reference_build": "build/reference-november",
+  "reference_pin": "4cb22de",
+  "game_version": "30261102_0",
+  "profile": "baseline",
+  "audio": "no-device",
+  "frame_cap_fps": 15
+ },
+ "fixture": {
+  "server": "local LSB slot, discarded at release",
+  "character": "Shadecheck, WHM99/WAR49, key items 3361 and 3375",
+  "place": "Mog House (chars.moghouse=7, zone 230); outside pick in zone 231",
+  "injections": [
+   "synthetic/trust-ascension-equipment-0x08f-slots.bin",
+   "synthetic/trust-ascension-equipment-0x08f-zero.bin",
+   "synthetic/trust-ascension-equipment-0x08f-probe.bin",
+   "synthetic/trust-ascension-celestite-0x08f.bin"
+  ]
+ },
+ "inputs": "keys through the reference control port; packets read with scripts/reference_packet_tap.py (c2s, payload)",
+ "observations": [
+  {
+   "id": "first-open",
+   "point": "Opening a type editor before any s2c 0x08F",
+   "status": "observed",
+   "result": "One c2s 0x0C6 (c6027300, 4 bytes). Panes are empty.",
+   "frames": [
+    "artifacts/implement-084c-w54/r04_tank_empty.png"
+   ]
+  },
+  {
+   "id": "fe-main",
+   "point": "fe_main layout",
+   "status": "observed",
+   "result": "Seven button rows in a column at the upper right, no list title. The Status panel stays at the left. Help line 75.DAT 1096 on row 1 and 1100..1105 on rows 2..7. Cancel returns to Status; a reopened editor or fe_main keeps the row it was opened from.",
+   "frames": [
+    "artifacts/implement-084c-w54/r03_femain.png",
+    "artifacts/implement-084c-w54/o4.png"
+   ]
+  },
+  {
+   "id": "editor-layout",
+   "point": "Editor layout",
+   "status": "observed",
+   "result": "Help bar title 'Trust Ascension' and help 75.DAT 1106+type. Left pane: type heading, then slot rows with a small 'Lv n' badge and the item name; locked rows are blank. Right pane: 11 list rows with an item icon and name, a scrollbar when more than 11 are owned. Bottom pane across both: the item description only, no name. fe_main stays visible.",
+   "frames": [
+    "artifacts/implement-084c-w54/r05_tank_slots.png",
+    "artifacts/implement-084c-w54/cf2.png"
+   ]
+  },
+  {
+   "id": "list-colours",
+   "point": "List colours and marks",
+   "status": "observed",
+   "result": "Owned rows white; equipped in the shown type green; picked and waiting for a slot orange; gate-failing rows dim grey with no visible icon (items 7..12 on this fixture). Equipped green wins over dim. The list holds only owned items (6 rows with the celestite fixture, 12 with slots).",
+   "frames": [
+    "artifacts/implement-084c-w54/cf2.png",
+    "artifacts/implement-084c-w54/r05_tank_slots.png",
+    "artifacts/implement-084c-w54/i3.png"
+   ]
+  },
+  {
+   "id": "cursor",
+   "point": "Cursor row",
+   "status": "observed",
+   "result": "A highlighted row background and a pointer at the left of the focused window's row. The slot row stays highlighted while the list has focus. The text keeps its colour.",
+   "frames": [
+    "artifacts/implement-084c-w54/r15_list_focus.png",
+    "artifacts/implement-084c-w54/m2.png"
+   ]
+  },
+  {
+   "id": "type-keys",
+   "point": "Keys that change the alter ego type",
+   "status": "observed",
+   "result": "Ctrl+Alt+Right is the next type and Ctrl+Alt+Left the previous, both wrapping (Support and Tank are neighbours). Plain Left, Right, PageUp, PageDown, numpad4, numpad6, Tab, Ctrl+Left, Ctrl+Right, numpad * /, comma, period, brackets, Home and End do not change it in the slot window.",
+   "frames": [
+    "artifacts/implement-084c-w54/t1.png",
+    "artifacts/implement-084c-w54/t2.png",
+    "artifacts/implement-084c-w54/t3.png",
+    "artifacts/implement-084c-w54/e5.png"
+   ]
+  },
+  {
+   "id": "type-change-state",
+   "point": "State across a type change",
+   "status": "observed",
+   "result": "The slot cursor keeps its row, clamped to the last open slot of the new type. A pick waiting for a slot stays. The list keeps its scroll position. fe_main's cursor does not follow the type.",
+   "frames": [
+    "artifacts/implement-084c-w54/c1.png",
+    "artifacts/implement-084c-w54/c2.png",
+    "artifacts/implement-084c-w54/c3.png",
+    "artifacts/implement-084c-w54/p2.png"
+   ]
+  },
+  {
+   "id": "type-keys-in-list",
+   "point": "Type keys while the list has focus",
+   "status": "static only",
+   "result": "The list handler swallows both actions."
+  },
+  {
+   "id": "switch-key",
+   "point": "Key between the slot window and the list",
+   "status": "observed",
+   "result": "numpad + (switch active window). It also works with an empty table. It does nothing while a pick is waiting.",
+   "frames": [
+    "artifacts/implement-084c-w54/r15_list_focus.png",
+    "artifacts/implement-084c-w54/z4.png",
+    "artifacts/implement-084c-w54/p1.png"
+   ]
+  },
+  {
+   "id": "wrap",
+   "point": "Up and Down at the ends",
+   "status": "observed",
+   "result": "Neither window wraps on a discrete press. The slot cursor stops at the first row and at the last open slot; locked rows are not reachable by keys. A list press at an end does nothing.",
+   "frames": [
+    "artifacts/implement-084c-w54/l_up.png",
+    "artifacts/implement-084c-w54/l_bottom.png",
+    "artifacts/implement-084c-w54/l_bottom2.png",
+    "artifacts/implement-084c-w54/w1.png",
+    "artifacts/implement-084c-w54/w3.png",
+    "artifacts/implement-084c-w54/e6.png",
+    "artifacts/implement-084c-w54/e7.png"
+   ]
+  },
+  {
+   "id": "list-paging",
+   "point": "Left and Right in the list",
+   "status": "observed",
+   "result": "They page by one window: with 12 rows Right moves the top row from 0 to 1 and the cursor keeps its screen row; Left moves back. The result at an end with no further page was not observed.",
+   "frames": [
+    "artifacts/implement-084c-w54/l_right.png",
+    "artifacts/implement-084c-w54/l_left2.png"
+   ]
+  },
+  {
+   "id": "slot-first",
+   "point": "Confirm on an open slot, then on a list row",
+   "status": "observed",
+   "result": "Focus moves to the list with the cursor on the slot's Celestite, or on the first row for an empty slot. The pick sends c2s 0x0C5 and focus returns to the slot window. The client table does not change until the server sends it.",
+   "frames": [
+    "artifacts/implement-084c-w54/m2.png",
+    "artifacts/implement-084c-w54/m4.png",
+    "artifacts/implement-084c-w54/e4.png"
+   ],
+   "c2s_hex": [
+    "c5083806020002000000000000000000"
+   ]
+  },
+  {
+   "id": "move",
+   "point": "Picking a Celestite held in another slot of the type",
+   "status": "observed",
+   "result": "It moves: melee slots [Evasion, Refresh], slot 2 confirmed, Evasion picked sends [0, 2].",
+   "frames": [
+    "artifacts/implement-084c-w54/m3.png",
+    "artifacts/implement-084c-w54/m4.png"
+   ],
+   "c2s_hex": [
+    "c5083806020002000000000000000000"
+   ]
+  },
+  {
+   "id": "same-pick",
+   "point": "Picking the Celestite already in the slot",
+   "status": "observed",
+   "result": "It clears the slot: tank sends k=1 with all zero.",
+   "frames": [
+    "artifacts/implement-084c-w54/e1.png",
+    "artifacts/implement-084c-w54/e2.png"
+   ],
+   "c2s_hex": [
+    "c5085b07010000000000000000000000"
+   ]
+  },
+  {
+   "id": "item-first",
+   "point": "Confirm on a list row first",
+   "status": "observed",
+   "result": "The row turns orange and focus moves to the slot window. Cancel drops the pick and returns focus to the list.",
+   "frames": [
+    "artifacts/implement-084c-w54/i3.png",
+    "artifacts/implement-084c-w54/p3.png"
+   ]
+  },
+  {
+   "id": "item-first-commit",
+   "point": "Confirm on a slot with a waiting pick",
+   "status": "static only",
+   "result": "Commits through the same sender; focus returns to the list."
+  },
+  {
+   "id": "item-first-cursor",
+   "point": "Slot cursor on a pick that another slot already holds",
+   "status": "static only",
+   "result": "The slot cursor moves to that slot."
+  },
+  {
+   "id": "cancel",
+   "point": "Cancel",
+   "status": "observed",
+   "result": "With a waiting pick it drops the pick and returns focus to the window the pick came from. With none it closes the editor from either window, back to fe_main.",
+   "frames": [
+    "artifacts/implement-084c-w54/s1.png",
+    "artifacts/implement-084c-w54/s2.png",
+    "artifacts/implement-084c-w54/q1.png",
+    "artifacts/implement-084c-w54/q3.png"
+   ]
+  },
+  {
+   "id": "dim-rule",
+   "point": "Confirm on a dim row",
+   "status": "observed",
+   "result": "No packet and focus stays. Which rows are dim does not depend on the Mog House: outside it the same rows are dim.",
+   "frames": [
+    "artifacts/implement-084c-w54/d1.png",
+    "artifacts/implement-084c-w54/d2.png",
+    "artifacts/implement-084c-w54/o7.png"
+   ]
+  },
+  {
+   "id": "dim-gate",
+   "point": "Item record bytes behind the dim rule",
+   "status": "static only",
+   "result": "Level at record byte 0x14 and a type mask at 0x15 (0x101181a0)."
+  },
+  {
+   "id": "outside-mog-house",
+   "point": "Pick outside the Mog House",
+   "status": "observed",
+   "result": "The Trust Ascension row and editor open. Confirm on a slot moves to the list; confirm on a usable row prints 70.DAT 178 in the log, sends nothing and leaves focus on the list.",
+   "frames": [
+    "artifacts/implement-084c-w54/o4.png",
+    "artifacts/implement-084c-w54/o7.png"
+   ]
+  },
+  {
+   "id": "locked-confirm",
+   "point": "Confirm on a locked slot",
+   "status": "static only",
+   "result": "Keys cannot reach a locked row when any slot is open. The static handler plays the error sound and sends nothing."
+  },
+  {
+   "id": "zero",
+   "point": "Zero table",
+   "status": "observed",
+   "result": "Both windows empty, no slot rows and no cursor row.",
+   "frames": [
+    "artifacts/implement-084c-w54/z1.png",
+    "artifacts/implement-084c-w54/z2.png",
+    "artifacts/implement-084c-w54/z3.png",
+    "artifacts/implement-084c-w54/z4.png"
+   ]
+  },
+  {
+   "id": "probe",
+   "point": "Probe table",
+   "status": "observed",
+   "result": "Slot and list names render as missing items. Used for decoding only.",
+   "frames": [
+    "artifacts/implement-084c-w54/pr3.png",
+    "artifacts/implement-084c-w54/pr4.png"
+   ]
+  },
+  {
+   "id": "mouse",
+   "point": "Mouse clicks in the editor",
+   "status": "not observed",
+   "result": "The reference control port has no mouse input and scripts/pointer_window.py has no click command."
+  },
+  {
+   "id": "sounds",
+   "point": "Confirm se2, cancel se3, error se4, window switch se13",
+   "status": "not observed",
+   "result": "The reference ran with no audio device."
+  },
+  {
+   "id": "sounds-static",
+   "point": "Sound numbers",
+   "status": "static only",
+   "result": "se000002 confirm, se000003 cancel, se000004 error, se000013 window switch."
+  }
+ ],
+ "static_source": "FFXiMain 2026-11-02; addresses and the wire layout are in docs/trust-ascension-research-20261202.md, F4 and F5"
+}

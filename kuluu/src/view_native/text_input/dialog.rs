@@ -5,6 +5,7 @@ use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use kuluu_render::audio::{SfxEvent, SystemSfxTable};
 use kuluu_render::hud::dialog::DialogChoiceActivated;
 use kuluu_render::hud::map_screen::ChangeMapCatalog;
+use kuluu_render::mog_house_exit_hold::{release_mog_house_exit_hold, MogHouseExitHold};
 use kuluu_render::zone_doors::MogHouseExitChosen;
 
 use super::view_house::{MoogleStorageOpen, MoogleStorageRequest};
@@ -52,7 +53,10 @@ impl Plugin for DialogUiPlugin {
             )
                 .run_if(in_state(AppPhase::InGame)),
         )
-        .add_systems(OnExit(AppPhase::InGame), release_dialog_input);
+        .add_systems(
+            OnExit(AppPhase::InGame),
+            (release_dialog_input, release_mog_house_exit_hold),
+        );
     }
 }
 
@@ -301,8 +305,16 @@ pub(crate) fn dialog_input_system(
     pad_pressed: Option<Res<crate::view_native::gamepad_input::PadPressed>>,
     mut layout: Option<ResMut<kuluu_render::mog_layout::MogLayoutCursor>>,
     mut cues: DialogCues,
+    exit_hold: Option<Res<MogHouseExitHold>>,
     change_map: Option<Res<ChangeMapCatalog>>,
 ) {
+    // The door menu stays drawn into the exit fade and takes no input, so one
+    // confirm sends one exit request.
+    if exit_hold.is_some_and(|hold| hold.holds_player()) {
+        events.keyboard.clear();
+        events.pad.clear();
+        return;
+    }
     let mut unowned = MoogleStorageRequest::default();
     let event_without_frame = matches!(*mode, InputMode::World)
         && cutscene_mode.active
@@ -580,7 +592,12 @@ pub(crate) fn dialog_mouse_system(
     mut scene_state: ResMut<SceneState>,
     mut moogle_storage: Option<ResMut<MoogleStorageRequest>>,
     mut cues: DialogCues,
+    exit_hold: Option<Res<MogHouseExitHold>>,
 ) {
+    if exit_hold.is_some_and(|hold| hold.holds_player()) {
+        clicks.clear();
+        return;
+    }
     for ev in clicks.read() {
         let InputMode::Dialog(cursor) = &mut *mode else {
             continue;
@@ -773,6 +790,40 @@ mod plugin_tests {
         }
         assert_eq!(heard, [1, 2], "a press past the last row is silent");
         assert_eq!(exits, 1);
+    }
+
+    /// The door menu stays drawn into the exit fade. A confirm on it then
+    /// sends no second answer, which would send a second exit request.
+    #[test]
+    fn the_door_menu_takes_no_input_during_the_exit_fade() {
+        use kuluu_session::local_menu::{HOME_ROW, MH_DOOR_NAME, STAY_ROW};
+        let (mut app, mut commands) = app(true);
+        app.add_message::<MogHouseExitChosen>();
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+            npc_id: kuluu_snapshot::MH_DOOR_NPC_ID,
+            npc_name: Some(MH_DOOR_NAME.into()),
+            prompt: Some("Where to?".into()),
+            choices: vec![STAY_ROW.into(), HOME_ROW.into()],
+            ..Default::default()
+        });
+        app.update();
+        app.update();
+        let mut hold = MogHouseExitHold::default();
+        hold.begin(0);
+        app.insert_resource(hold);
+        sent(&mut commands);
+        for key in [Key::ArrowDown, Key::Enter, Key::Escape] {
+            press(&mut app, key);
+        }
+        assert!(sent(&mut commands).is_empty());
+        assert_eq!(
+            app.world_mut()
+                .resource_mut::<Messages<MogHouseExitChosen>>()
+                .drain()
+                .count(),
+            0
+        );
+        assert!(matches!(mode(&app), InputMode::Dialog(_)), "still drawn");
     }
 
     fn sent(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<AgentCommand> {

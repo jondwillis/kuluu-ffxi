@@ -1722,7 +1722,7 @@ static GROUND_OFF_MESH_SEEN: OnceLock<Mutex<std::collections::HashSet<u32>>> = O
 ///
 /// The same query gives the floor normal that the render actors align their roots to
 /// (`ffxi_actor::ground_tilt`). The local player, and an actor a cutscene holds the transform of,
-/// get only that normal, and only while their root follows the floor.
+/// get only that normal, from walkable faces, and only while their root follows the floor.
 ///
 /// Runs every frame on the RENDERED (x,z) so the model rides the slope during interpolation; no
 /// history, no distance test, no snap constant: the SnapBand bands own the jump decision already.
@@ -1874,7 +1874,7 @@ fn sample_floor_under(
         start_above: PLACED_FLOOR_REACH,
         down: PLACED_FLOOR_REACH,
     };
-    if let Some((_, normal)) = collision.ground_remote_floor(feet.xz(), feet.y, window) {
+    if let Some((_, normal)) = collision.ground_remote_walkable_floor(feet.xz(), feet.y, window) {
         set_floor_normal(children, q_render, Some(normal));
     }
 }

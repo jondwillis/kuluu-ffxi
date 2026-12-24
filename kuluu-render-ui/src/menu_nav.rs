@@ -25,12 +25,14 @@ pub enum MenuRoute {
     Unity,
     /// Status > Merit Points and Job Points. No main menu row opens it.
     Progression,
-    /// Status > Trust Ascension and its Alter Ego Points windows.
+    /// The Alter Ego Points windows. Row 1 of Trust Ascension opens them.
     AlterEgo,
+    /// Status > Trust Ascension and its Celestite windows.
+    TrustAscension,
 }
 
 impl MenuRoute {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 15] = [
         Self::WorldCommands,
         Self::Magic,
         Self::Abilities,
@@ -45,6 +47,7 @@ impl MenuRoute {
         Self::Unity,
         Self::Progression,
         Self::AlterEgo,
+        Self::TrustAscension,
     ];
 
     pub const fn root_label(self) -> &'static str {
@@ -62,7 +65,8 @@ impl MenuRoute {
             Self::Synthesis => "Synthesis",
             Self::Unity => "Unity",
             Self::Progression => "Progression",
-            Self::AlterEgo => "Trust Ascension",
+            Self::AlterEgo => "Alter Ego Points",
+            Self::TrustAscension => "Trust Ascension",
         }
     }
 

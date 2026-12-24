@@ -73,7 +73,7 @@ impl Plugin for ZoneLineHoldPlugin {
     }
 }
 
-fn fade_to(dest: [f32; 4], secs: f32) -> FadeProgram {
+pub(crate) fn fade_to(dest: [f32; 4], secs: f32) -> FadeProgram {
     FadeProgram {
         steps: vec![FadeStep {
             start_secs: 0.0,
