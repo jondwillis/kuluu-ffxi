@@ -86,6 +86,8 @@ pub struct ActionResultFields {
     pub info: Option<u32>,
     pub param: Option<u32>,
     pub resolution: Option<u32>,
+    /// The result's hit distortion, the reaction level of its finish. It answers no selector.
+    pub hit_distortion: Option<u8>,
 }
 
 impl ActionResultFields {
@@ -119,6 +121,7 @@ impl DecidableFields {
             info: None,
             param: None,
             resolution: None,
+            hit_distortion: None,
         },
     };
 
@@ -319,6 +322,27 @@ impl<'a> RoutineLookup<'a> {
             RoutineSource::Dat(list) => list.iter().find(|s| &s.name == name),
             RoutineSource::Actor(map) => map.get(&ffxi_dat::datid::DatId::from_name(name)),
         })
+    }
+
+    /// Whether `root` or a routine it links on the same actor has a Motion stage.
+    pub fn plays_motion(&self, root: [u8; 4]) -> bool {
+        let mut seen = std::collections::HashSet::new();
+        let mut pending = vec![root];
+        while let Some(name) = pending.pop() {
+            if !seen.insert(name) {
+                continue;
+            }
+            for timed in self.get(&name).into_iter().flat_map(|r| &r.stages) {
+                match timed.stage.kind {
+                    StageKind::Motion => return true,
+                    StageKind::SubRoutine | StageKind::BlockingSubRoutine => {
+                        pending.push(timed.stage.id)
+                    }
+                    _ => {}
+                }
+            }
+        }
+        false
     }
 }
 

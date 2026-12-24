@@ -23,6 +23,41 @@ pub(crate) struct DrivePermit(());
 /// Seconds between scripted player positions that leave the session.
 const WALK_SAMPLE_PERIOD: f32 = 0.1;
 
+/// The server requests of a running event that wait for the periodic datagram. The
+/// reference puts each one on its send queue, so it leaves on the next periodic send
+/// and never with the step that made it (0x100a05e0, 0x100fc510;
+/// docs/event-send-cadence-paired-w-impl-j-20261213.json).
+#[derive(Default)]
+pub(crate) struct HeldRequests(Vec<Vec<u8>>);
+
+impl HeldRequests {
+    fn hold(&mut self, requests: Vec<Vec<u8>>) {
+        self.0.extend(requests);
+    }
+
+    /// Appends the held sub-packets in request order, numbered for this send. They stay
+    /// held until [`Self::clear`], so a failed send loses none.
+    pub(super) fn write(&self, sequence: &mut u16, payload: &mut Vec<u8>) {
+        for request in &self.0 {
+            let start = payload.len();
+            payload.extend_from_slice(request);
+            payload[start + SEQUENCE_BYTES].copy_from_slice(&sequence.to_le_bytes());
+            *sequence = sequence.wrapping_add(1);
+        }
+    }
+
+    pub(crate) fn clear(&mut self) {
+        self.0.clear();
+    }
+
+    pub(super) fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+}
+
+/// Where a sub-packet header carries its sequence number.
+const SEQUENCE_BYTES: std::ops::Range<usize> = 2..4;
+
 /// Holds scripted player positions to one sample per [`WALK_SAMPLE_PERIOD`].
 /// The event clock ticks faster than the position cadence the server and the
 /// walk interpolation receive.
@@ -184,28 +219,18 @@ pub(super) fn finish_server_ack(
     let _ = events.send(AgentEvent::EventEnded);
 }
 
-pub(super) fn prepare_initial(
+/// Takes the actions of an event's start pass. Its server requests wait for the
+/// periodic send.
+pub(super) fn queue_initial(
     dialog: &mut DialogSession,
     identity: (u32, u16, u16),
     zone: u16,
-    sequence: &mut u16,
-    position: &mut Position,
+    position: &Position,
     events: &EventSender,
-) -> PreparedStep {
+) {
     let actions = dialog.drain_scene_actions(&DrivePermit(()));
-    let replay_actions = actions.clone();
-    let payload = encode_scene_actions(actions, identity, zone, sequence, position, events, dialog);
-    PreparedStep {
-        advance: Advance::Waiting,
-        cues: Vec::new(),
-        dialogs: Vec::new(),
-        payload,
-        datagram_id: super::datagram_header_id(*sequence),
-        scope: dialog.active_submission_scope(),
-        completion: None,
-        replay_actions,
-        cancel_policy_update: None,
-    }
+    let requests = encode_scene_actions(actions, identity, zone, &mut 0, position, events, dialog);
+    dialog.held_requests.hold(requests);
 }
 
 pub(super) fn prepare(
@@ -255,16 +280,34 @@ pub(super) fn prepare(
                 .map(|drawn| SceneAction::PlayerPosition(event_position(drawn))),
         );
     }
-    let replay_actions = actions.clone();
-    let mut payload = encode_scene_actions(
+    // The requests stay held across a failed send, so a replay must not make them again.
+    let replay_actions = actions
+        .iter()
+        .filter(|action| {
+            matches!(
+                action,
+                SceneAction::PlayerSnap(_)
+                    | SceneAction::PlayerPosition(_)
+                    | SceneAction::RankingView(_)
+            )
+        })
+        .cloned()
+        .collect();
+    let requests = encode_scene_actions(
         actions,
         (actor, index, event),
         zone,
-        sequence,
+        &mut 0,
         position,
         events,
         dialog,
     );
+    dialog.held_requests.hold(requests);
+    let mut payload = Vec::new();
+    // The end of the event cannot wait, and the server reads the payload in order.
+    if matches!(advance, Advance::Ended { .. }) {
+        dialog.held_requests.write(sequence, &mut payload);
+    }
     if matches!(advance, Advance::Ended { .. }) {
         if let Some(drawn) = dialog.take_drawn_self().filter(|_| settles) {
             *position = Position {
@@ -530,8 +573,8 @@ fn encode_scene_actions(
     position: &Position,
     events: &EventSender,
     dialog: &mut DialogSession,
-) -> Vec<u8> {
-    let mut payload = Vec::new();
+) -> Vec<Vec<u8>> {
+    let mut requests = Vec::new();
     for action in actions {
         tracing::trace!(target: "event_trace", ?action, "event scene action");
         let encoded = match action {
@@ -614,11 +657,11 @@ fn encode_scene_actions(
             }
         };
         if let Some(sub_packet) = encoded {
-            payload.extend(sub_packet);
+            requests.push(sub_packet);
             *sequence = sequence.wrapping_add(1);
         }
     }
-    payload
+    requests
 }
 
 /// The request an open odds board sends again when its refresh falls due.
@@ -796,6 +839,38 @@ mod tests {
     /// The fixture heading, in event units; the value coincides with
     /// ffxi-event's motion band edge, which is unrelated.
     const HEADING_EVENT_UNITS_PINNED: i32 = 3072;
+
+    /// Two tags made between two periodic sends leave in one datagram, in request order.
+    #[test]
+    fn held_requests_leave_together_in_order_with_the_numbers_of_the_send() {
+        use ffxi_event::PendingTag;
+        let tag =
+            |end_para| encode_pending_tag(0, (NPC, 54, 221), 78, &PendingTag::SendTag { end_para });
+        let mut held = HeldRequests::default();
+        held.hold(vec![tag(1)]);
+        held.hold(vec![tag(2)]);
+        let mut sequence = 40;
+        let mut payload = Vec::new();
+        held.write(&mut sequence, &mut payload);
+        let packets: Vec<_> = ffxi_proto::framing::walk_sub_packets(&payload)
+            .map(Result::unwrap)
+            .collect();
+        assert_eq!(
+            packets.iter().map(|p| p.sequence).collect::<Vec<_>>(),
+            [40, 41]
+        );
+        assert_eq!(sequence, 42);
+        assert_eq!(
+            packets
+                .iter()
+                .map(|p| u32::from_le_bytes(p.data[4..8].try_into().unwrap()))
+                .collect::<Vec<_>>(),
+            [1, 2]
+        );
+        assert!(!held.is_empty(), "a failed send keeps them");
+        held.clear();
+        assert!(held.is_empty());
+    }
 
     #[test]
     fn event_coordinates_and_heading_roundtrip_through_session_axes() {

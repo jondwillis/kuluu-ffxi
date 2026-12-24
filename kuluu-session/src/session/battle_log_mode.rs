@@ -1340,6 +1340,29 @@ mod tests {
     }
 
     #[test]
+    fn an_event_start_releases_the_held_zone_line() {
+        use ffxi_proto::map::s2c;
+        let body = [0u8; 24];
+        let order = |opcodes: &[u16]| -> Vec<u16> {
+            let subs = opcodes
+                .iter()
+                .zip(0..)
+                .map(|(&opcode, sequence)| ffxi_proto::framing::SubPacket {
+                    opcode,
+                    sequence,
+                    data: &body,
+                })
+                .collect();
+            log_order(subs).iter().map(|sub| sub.opcode).collect()
+        };
+        let line = super::super::ZONE_MESSAGE_OPCODES[0];
+        for event in [s2c::EVENT, s2c::EVENTSTR, s2c::EVENTNUM] {
+            assert_eq!(order(&[line, event]), [line, event]);
+            assert_eq!(order(&[line, s2c::CHAT, event]), [s2c::CHAT, line, event]);
+        }
+    }
+
+    #[test]
     fn only_a_0x02d_that_is_no_defeat_waits_for_the_log_tail() {
         use ffxi_proto::map::s2c;
         let body = |message: u16| {

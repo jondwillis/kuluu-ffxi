@@ -659,6 +659,23 @@ impl CompletionExecutor {
     }
 }
 
+/// Ends the item preparation pose on every render child of `actor_entity`.
+#[cfg(not(target_arch = "wasm32"))]
+fn release_item_preparation(actor_entity: Entity) -> impl FnOnce(&mut World) + Send {
+    move |world: &mut World| {
+        let children: Vec<Entity> = world
+            .get::<Children>(actor_entity)
+            .map_or_else(Vec::new, |children| children.iter().collect());
+        for child in children {
+            if let Some(mut actor) =
+                world.get_mut::<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>(child)
+            {
+                actor.release_item_preparation();
+            }
+        }
+    }
+}
+
 /// Queue the spell's `main` routine on the caster with its assets and target. A completion
 /// effect alongside a running cast (or vice versa) is normal retail behaviour: the routine
 /// pushes instead of replacing, and the first writer's ActionAssets/ActionTarget stay put
@@ -684,6 +701,10 @@ fn apply_action_dispatch(
     if let Some(g) = global {
         lookup = lookup.with_dat(&g.schedulers);
     }
+    // No Motion stage will replace the preparation pose: an unreadable DAT parses empty.
+    if executor == CompletionExecutor::ItemTasks && !lookup.plays_motion(*b"main") {
+        commands.queue(release_item_preparation(actor_entity));
+    }
     let active = match executor {
         CompletionExecutor::ItemTasks => ActiveScheduler::item_completion(&lookup),
         CompletionExecutor::Tasks => ActiveScheduler::task_graph(&lookup),
@@ -701,7 +722,12 @@ fn apply_action_dispatch(
             .first()
             .map(ActiveScheduler::from_scheduler)
     });
-    let Some(active) = active else { return };
+    let Some(mut active) = active else { return };
+    // Reaction level 0 plays no flinch
+    // (docs/server-routine-door-reaction-specs-implement-8d80-w7-20261223.json).
+    if action_result.hit_distortion == Some(0) {
+        active = active.without_flinch();
+    }
     enqueue_routine(
         commands,
         actor_entity,
@@ -1773,6 +1799,16 @@ pub fn dispatch_motion_stages(
                 if let Ok(mut actor) = q_actors.get_mut(child) {
                     if first_motion.is_none_or(|clip| actor.active_action_clip() != Some(&clip)) {
                         actor.release_unlimited_motion();
+                    }
+                }
+            }
+            continue;
+        }
+        if ev.stage.stage.kind == StageKind::TransitionToIdle {
+            if let Some(time) = ev.stage.stage.idle_transition_time {
+                for &child in q_children.get(ev.actor).into_iter().flatten() {
+                    if let Ok(mut actor) = q_actors.get_mut(child) {
+                        actor.transition_to_idle(time);
                     }
                 }
             }
@@ -2853,6 +2889,7 @@ pub fn dispatch_action_started(
             info: outcome.map(|(info, _, _)| u32::from(info)),
             param: first_value,
             resolution: first_resolution.map(u32::from),
+            hit_distortion: outcome.map(|(_, hit_distortion, _)| hit_distortion),
         };
         let Some(file_id) = action_dat_file_id(
             action_id,
