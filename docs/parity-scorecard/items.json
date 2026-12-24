@@ -249,25 +249,29 @@
   {
    "family": "items",
    "scenario": "Items > Use target selection on self",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.37",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-09.png",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.51.3",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-09.png ; 2026-12-24 implement-084c-w34, Kuluu 07d964cc8, no target step: artifacts/implement-084c-w34/potionA-after-use_kuluu.png, artifacts/implement-084c-w34/potionB-after-use_kuluu.png ; reference target step artifacts/implement-084c-w34/select-target_ref.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 07d964cc8, 2026-12-24: one Enter on Use sends a Potion use on self with no target step (input_mode never reads sub_target; twice). The reference opens target selection and needs a second Enter. it-09 is not on this host; compared with the 2026-12-24 reference target-step frame."
   },
   {
    "family": "items",
    "scenario": "Items > Use: help text during the target step",
-   "status": "matched",
-   "bead": "kuluu-next-zdd.53",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-10.png ; Kuluu re-trial 2026-11-24 at 64a24687/1fc58f8a on Shadenative, minimal-ui: artifacts/items-c7a1/pairs/z53-target-step.png: Select target to use item on. (kuluu-next-zdd.53)",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.51.3",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-10.png ; Kuluu re-trial 2026-11-24 at 64a24687/1fc58f8a on Shadenative, minimal-ui: artifacts/items-c7a1/pairs/z53-target-step.png: Select target to use item on. (kuluu-next-zdd.53) ; 2026-12-24 implement-084c-w34, Kuluu 07d964cc8: artifacts/implement-084c-w34/potionA-after-use_kuluu.png, artifacts/implement-084c-w34/potionB-after-use_kuluu.png ; reference artifacts/implement-084c-w34/select-target_ref.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 07d964cc8, 2026-12-24: the target step never shows, so its help 'Select target to use item on.' is not seen; after the Enter on Use the help reads 'Select an item.' (Potion, twice)."
   },
   {
    "family": "items",
    "scenario": "Items > Use: return to the Items list with the target kept after use",
    "status": "matched",
    "bead": "kuluu-next-zdd.53",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-11.png ; Kuluu re-trial 2026-11-24 at 64a24687/1fc58f8a on Shadenative, minimal-ui: artifacts/items-c7a1/pairs/z53-after-use.png: Items list back, self target kept (kuluu-next-zdd.53)",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-11.png ; Kuluu re-trial 2026-11-24 at 64a24687/1fc58f8a on Shadenative, minimal-ui: artifacts/items-c7a1/pairs/z53-after-use.png: Items list back, self target kept (kuluu-next-zdd.53) ; 2026-12-24 implement-084c-w34, Kuluu 07d964cc8: artifacts/implement-084c-w34/potionA-settled_kuluu.png, artifacts/implement-084c-w34/potionB-settled_kuluu.png: Items list back, self target kept",
    "identity": "november"
   },
   {
