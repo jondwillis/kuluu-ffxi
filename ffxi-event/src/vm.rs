@@ -697,6 +697,11 @@ const MAPSCHEDULOR_ACTOR2_OFS: usize = 5; // 0x002D partner slot of that layout
 
 const PLAYER_CONTROL_FLAG_OFS: usize = 1;
 
+/// 0x9C: the client's language code into the +1 operand.
+const OP_LANGUAGE_CODE: u8 = 0x9C;
+/// What 0x9C stores for the English client, whose region value is 1
+/// (reference handler 0x100ba100; runtime/portable/gamecore_slots.c slot 421).
+const LANGUAGE_CODE_ENGLISH: i32 = 2;
 const DEFCAMERA_CASE_OFS: usize = 1; // 0x0046
 const LOOKSET_ACTOR_LOOK: u8 = 0x0B;
 const LOOKSET_ACTOR_SCALE: u8 = 0x0F;
@@ -4618,6 +4623,10 @@ impl EventVm {
                     };
                     self.emit_mount_cue();
                     self.exec_pointer += width as usize;
+                }
+                OP_LANGUAGE_CODE => {
+                    self.setworkofs(1, LANGUAGE_CODE_ENGLISH, 0);
+                    self.advance(op);
                 }
                 OP_CHOCOBO_RACE_DATA => {
                     if !self.step_chocobo_race_data() {
@@ -10377,6 +10386,14 @@ mod tests {
             -1,
             "the remainder keeps the sign of the dividend"
         );
+    }
+
+    #[test]
+    fn language_code_stores_the_english_value() {
+        let dest = (WORK_ZONE_BASE as u16 + 2).to_le_bytes();
+        let mut e = vm(vec![OP_LANGUAGE_CODE, dest[0], dest[1], OP_END], vec![]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.work_zone(2), LANGUAGE_CODE_ENGLISH);
     }
 
     /// 0x9D case 5 writes through a table of work operands in the event data
