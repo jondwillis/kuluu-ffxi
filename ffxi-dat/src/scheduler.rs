@@ -181,6 +181,10 @@ const TARGET_BUSY_FOR_OPCODE: u8 = 0x20;
 // of zone 261 event 36 whose routine carries a 1 hold their last frame; the ones without return to
 // idle (docs/event36-input-schedule-and-end-hold-implement-084c-w205-20261224.json).
 pub const MOTION_END_HOLD_OPCODE: u8 = 0xBA;
+// Its dword is 1 in `tou0` of motion DAT 3437 and `cmon` of 3430, and 0 in `cmof` of 3430. Between
+// the two values the camera of zone 261 event 36 follows the routine's actor
+// (docs/event36-walk-gait-and-408s-camera-implement-084c-w218-20261224.json).
+pub const ACTOR_CAMERA_OPCODE: u8 = 0xB9;
 // FFXiMain.dll 30261102_0 jump-table cell for 0x80 (table VA 0x1005DC1C, handler VA 0x1005BAA0): start the action's
 // additional-effect effect when the action's first result carries a non-zero add-effect kind. No installed DAT
 // authors this byte. The client writes it over the first stage of the global `proc` routine at startup
@@ -1285,6 +1289,13 @@ pub enum StageKind {
     /// 0xBA with a zero dword - ends [`Self::MotionEndHold`]. No recorded event plays it.
     MotionEndRelease,
 
+    /// 0xB9 with a non-zero dword - the actor drives the camera from its attachment points
+    /// (see `ACTOR_CAMERA_OPCODE`).
+    ActorCamera,
+
+    /// 0xB9 with a zero dword - ends [`Self::ActorCamera`].
+    ActorCameraRelease,
+
     /// 0x15 - ActorPositionSnapshot: argument-less. From this stage on, the routine's effect
     /// context freezes the actor's position and joints at their current values, so effects
     /// spawned later anchor where the routine fired even if the actor moves (research/xim
@@ -1618,6 +1629,7 @@ impl StageKind {
             BUSY_FOR_OPCODE => Self::BusyFor,
             TARGET_BUSY_FOR_OPCODE => Self::TargetBusyFor,
             MOTION_END_HOLD_OPCODE => Self::MotionEndHold,
+            ACTOR_CAMERA_OPCODE => Self::ActorCamera,
             ACTOR_ROTATION_OPCODE | ACTOR_ROTATION_ALT_OPCODE
                 if length_words * 4 >= ACTOR_ROTATION_PAYLOAD_LEN =>
             {
@@ -1775,10 +1787,10 @@ fn parse_stage_fields(
     } else {
         StageKind::Unknown
     };
-    let kind = if kind == StageKind::MotionEndHold && read_u32(ID_OFFSET) == 0 {
-        StageKind::MotionEndRelease
-    } else {
-        kind
+    let kind = match kind {
+        StageKind::MotionEndHold if read_u32(ID_OFFSET) == 0 => StageKind::MotionEndRelease,
+        StageKind::ActorCamera if read_u32(ID_OFFSET) == 0 => StageKind::ActorCameraRelease,
+        kind => kind,
     };
     let model_transform = kind.is_model_transform().then(|| {
         let component = |i: usize| f32::from_bits(read_u32(MODEL_TRANSFORM_VECTOR_OFFSET + i * 4));
@@ -1967,6 +1979,8 @@ fn parse_stage_fields(
                 | StageKind::HandRoutine
                 | StageKind::MotionEndHold
                 | StageKind::MotionEndRelease
+                | StageKind::ActorCamera
+                | StageKind::ActorCameraRelease
         );
     let id = match payload {
         Some(bytes) if !non_id_payload => bytes,
@@ -3917,6 +3931,25 @@ mod tests {
             body.extend_from_slice(&value.to_le_bytes());
 
             let s = Scheduler::parse(*b"kak0", &body).unwrap();
+            let st = s.stages[0].stage;
+            assert_eq!(st.kind, kind);
+            assert_eq!(st.id, NO_STAGE_ID);
+        }
+    }
+
+    // Motion DAT 3437 `tou0` ends with `b9 03 00 00 | 28 00 00 00 | 01 00 00 00`; 3430 `cmof` is
+    // the same stage with a zero dword.
+    #[test]
+    fn the_actor_camera_stage_reads_its_dword_as_a_switch() {
+        for (value, kind) in [
+            (1u32, StageKind::ActorCamera),
+            (0, StageKind::ActorCameraRelease),
+        ] {
+            let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+            body.extend(timed_stage_bytes(ACTOR_CAMERA_OPCODE, 0x03, 0, 0));
+            body.extend_from_slice(&value.to_le_bytes());
+
+            let s = Scheduler::parse(*b"cmon", &body).unwrap();
             let st = s.stages[0].stage;
             assert_eq!(st.kind, kind);
             assert_eq!(st.id, NO_STAGE_ID);
