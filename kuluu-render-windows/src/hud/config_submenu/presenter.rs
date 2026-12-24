@@ -22,12 +22,10 @@ use crate::hud::config_page::ConfigFieldValuesExt;
 use crate::hud::config_page::{ConfigFieldValues, ConfigPagePresenterSet, ConfigPageText};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_cell_art::{self, MenuCellCursor};
-use crate::hud::style::{self, theme, Length};
+use crate::hud::menu_list::ROW_HEIGHT;
+use crate::hud::style::{self, space, theme, Length};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
-/// The reference list window spans a little more than a quarter of a
-/// 1280 px frame, as the field pages do.
-const WINDOW_WIDTH: Length = Length::points(360.0);
 const INDENT: Length = Length::points(8.0);
 const ROW_GAP: Length = Length::points(1.0);
 const HAIRLINE: Length = Length::points(1.0);
@@ -39,12 +37,13 @@ const CHIP_GAP: Length = Length::points(10.0);
 const ARROW_WIDTH: Length = Length::points(10.0);
 const ARROW_HEIGHT: Length = Length::points(5.0);
 const LIST_INDENT: Length = Length::points(28.0);
-const SCROLL_WIDTH: Length = Length::points(5.0);
-const SAMPLE_HEIGHT: Length = Length::points(40.0);
+/// The reference spaces Font Colors rows wider than menu rows.
+const COLOR_ROW_HEIGHT: Length = ROW_HEIGHT.plus(space::GUTTER);
+const SAMPLE_HEIGHT: Length = ROW_HEIGHT.times(3.0);
 const BAR_WIDTH: Length = Length::points(72.0);
-const BAR_HEIGHT: Length = Length::points(5.0);
+const BAR_HEIGHT: Length = ROW_HEIGHT.times(0.5);
 const MARK_WIDTH: Length = Length::points(12.0);
-const BUTTON_SIZE: Length = Length::points(30.0);
+const BUTTON_SIZE: Length = ROW_HEIGHT.times(2.0);
 const BUTTON_GAP: Length = Length::points(4.0);
 
 const HEADING_BAR: Color = Color::srgba_u8(115, 102, 140, 140);
@@ -198,6 +197,16 @@ fn framed() -> impl Bundle {
     (node, background, border)
 }
 
+/// [`framed`] with the rows stacked edge to edge, inset like the reference
+/// list panes.
+fn list_frame() -> impl Bundle {
+    let (mut node, background, border) = menu_frame();
+    node.flex_direction = FlexDirection::Column;
+    node.padding = UiRect::axes(Val::ZERO, space::GUTTER.val());
+    node.row_gap = Val::ZERO;
+    (node, background, border)
+}
+
 fn spawn_list_window(mut commands: Commands) {
     commands
         .spawn((
@@ -207,7 +216,7 @@ fn spawn_list_window(mut commands: Commands) {
             crate::hud::item_screen::CoversCompassClock,
             GlobalZIndex(style::WINDOW_Z),
             Node {
-                width: WINDOW_WIDTH.val(),
+                width: space::LIST_PANE_WIDTH.val(),
                 flex_direction: FlexDirection::Column,
                 display: Display::None,
                 row_gap: ROW_GAP.val(),
@@ -215,15 +224,21 @@ fn spawn_list_window(mut commands: Commands) {
             },
         ))
         .with_children(|window| {
+            let (mut node, background, border) = menu_frame();
+            node.flex_direction = FlexDirection::Column;
+            node.padding = UiRect::axes(Val::ZERO, space::GUTTER.val());
+            node.row_gap = Val::ZERO;
+            // Every group stands in the same pane, whatever its row count.
+            node.min_height = space::LIST_PANE_HEIGHT.val();
             window
-                .spawn((LogPanel, framed()))
+                .spawn((LogPanel, node, background, border))
                 .with_children(spawn_log_panel);
             window
                 .spawn((
                     ColorPanel,
                     Node {
                         flex_direction: FlexDirection::Column,
-                        row_gap: ROW_GAP.val(),
+                        row_gap: space::GUTTER.val(),
                         ..default()
                     },
                 ))
@@ -248,6 +263,7 @@ fn spawn_log_panel(panel: &mut ChildSpawnerCommands) {
         .spawn((
             Node {
                 padding: UiRect::axes(INDENT.val(), HAIRLINE.val()),
+                margin: UiRect::bottom(space::GUTTER.val()),
                 align_items: AlignItems::Center,
                 column_gap: INDENT.val(),
                 ..default()
@@ -279,6 +295,7 @@ fn spawn_log_panel(panel: &mut ChildSpawnerCommands) {
             .spawn((
                 LogLine { row },
                 Node {
+                    height: ROW_HEIGHT.val(),
                     align_items: AlignItems::Center,
                     column_gap: CHIP_GAP.val(),
                     padding: UiRect::left(LIST_INDENT.val()),
@@ -319,12 +336,16 @@ fn spawn_log_panel(panel: &mut ChildSpawnerCommands) {
 }
 
 fn spawn_color_panel(panel: &mut ChildSpawnerCommands) {
-    panel.spawn(framed()).with_children(|frame| {
+    panel.spawn(list_frame()).with_children(|frame| {
         frame
             .spawn(Node {
                 min_height: SAMPLE_HEIGHT.val(),
                 align_items: AlignItems::Center,
-                padding: UiRect::horizontal(INDENT.val()),
+                padding: UiRect {
+                    left: INDENT.val(),
+                    right: BUTTON_GAP.val(),
+                    ..default()
+                },
                 column_gap: BUTTON_GAP.val(),
                 ..default()
             })
@@ -350,7 +371,7 @@ fn spawn_color_panel(panel: &mut ChildSpawnerCommands) {
                 .with_children(spawn_editor);
             });
     });
-    panel.spawn(framed()).with_children(|frame| {
+    panel.spawn(list_frame()).with_children(|frame| {
         frame
             .spawn(Node {
                 flex_direction: FlexDirection::Row,
@@ -360,24 +381,31 @@ fn spawn_color_panel(panel: &mut ChildSpawnerCommands) {
                 body.spawn(Node {
                     flex_direction: FlexDirection::Column,
                     flex_grow: 1.0,
-                    row_gap: ROW_GAP.val(),
                     padding: UiRect::left(LIST_INDENT.val()),
                     ..default()
                 })
                 .with_children(|rows| {
                     for slot in 0..COLOR_LIST_ROWS {
-                        rows.spawn((ColorSlot { slot }, MenuCellCursor::Hidden, Node::default()))
-                            .with_children(|cell| {
-                                menu_cell_art::spawn_pointer_anchor(cell);
-                                cell.spawn((ColorSlotText { slot }, label("", theme::TEXT)));
-                            });
+                        rows.spawn((
+                            ColorSlot { slot },
+                            MenuCellCursor::Hidden,
+                            Node {
+                                height: COLOR_ROW_HEIGHT.val(),
+                                align_items: AlignItems::Center,
+                                ..default()
+                            },
+                        ))
+                        .with_children(|cell| {
+                            menu_cell_art::spawn_pointer_anchor(cell);
+                            cell.spawn((ColorSlotText { slot }, label("", theme::TEXT)));
+                        });
                     }
                 });
                 body.spawn((
                     ColorScrollTrack,
                     Node {
-                        width: SCROLL_WIDTH.val(),
-                        margin: UiRect::horizontal(INDENT.val()),
+                        width: space::SCROLL_BAR_WIDTH.val(),
+                        margin: UiRect::left(INDENT.val()),
                         ..default()
                     },
                     BackgroundColor(TRACK_FILL),
@@ -399,7 +427,6 @@ fn spawn_editor(group: &mut ChildSpawnerCommands) {
     group
         .spawn(Node {
             flex_direction: FlexDirection::Column,
-            row_gap: ROW_GAP.val(),
             ..default()
         })
         .with_children(|bars| {
@@ -459,9 +486,8 @@ fn spawn_editor(group: &mut ChildSpawnerCommands) {
                 EditorStop(focus),
                 MenuCellCursor::Hidden,
                 Node {
-                    min_width: BUTTON_SIZE.val(),
+                    width: BUTTON_SIZE.val(),
                     height: BUTTON_SIZE.val(),
-                    padding: UiRect::horizontal(BUTTON_GAP.val()),
                     border: UiRect::all(HAIRLINE.val()),
                     justify_content: JustifyContent::Center,
                     align_items: AlignItems::Center,

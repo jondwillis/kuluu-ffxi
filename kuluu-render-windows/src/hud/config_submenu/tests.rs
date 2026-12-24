@@ -1,7 +1,12 @@
-use super::presenter::{rgb, LogChipText, LogLabelText, ResetBox, ResetOption};
+use super::presenter::{
+    rgb, ColorSampleText, ColorSlot, ConfigListWindow, EditorFill, EditorStop, LogChip,
+    LogChipText, LogLabelText, ResetBox, ResetOption,
+};
 use super::*;
 use crate::hud::config_page::ConfigPageIdExt;
 use crate::hud::menu_cell_art::MenuCellCursor;
+use crate::hud::menu_list::ROW_HEIGHT;
+use crate::hud::style::space;
 use kuluu_render_ui::input_mode::MenuStack;
 
 fn press(
@@ -638,6 +643,59 @@ fn app(list: ConfigListId) -> App {
     app.update();
     app.update();
     app
+}
+
+fn parent_node<M: Component>(app: &mut App, levels: usize) -> Node {
+    let world = app.world_mut();
+    let mut entity = world
+        .query_filtered::<Entity, With<M>>()
+        .iter(world)
+        .next()
+        .expect("spawned");
+    for _ in 0..levels {
+        entity = world.get::<ChildOf>(entity).expect("a parent").parent();
+    }
+    world.get::<Node>(entity).expect("a node").clone()
+}
+
+#[test]
+fn log_rows_take_the_menu_pitch_in_the_shared_list_pane() {
+    let mut app = app(ConfigListId::Log(LogWindow::One, RowGroup::Chat));
+    assert_eq!(parent_node::<LogChip>(&mut app, 1).height, ROW_HEIGHT.val());
+    let panel = parent_node::<LogChip>(&mut app, 2);
+    assert_eq!(panel.row_gap, Val::ZERO);
+    assert_eq!(panel.min_height, space::LIST_PANE_HEIGHT.val());
+    assert_eq!(
+        parent_node::<ConfigListWindow>(&mut app, 0).width,
+        space::LIST_PANE_WIDTH.val()
+    );
+}
+
+#[test]
+fn colour_rows_and_editor_parts_take_the_reference_sizes() {
+    let mut app = app(ConfigListId::FontColors(RowGroup::Chat));
+    assert_eq!(
+        parent_node::<ColorSlot>(&mut app, 0).height,
+        ROW_HEIGHT.plus(space::GUTTER).val()
+    );
+    assert_eq!(parent_node::<ColorSlot>(&mut app, 1).row_gap, Val::ZERO);
+    assert_eq!(
+        parent_node::<ColorSampleText>(&mut app, 1).min_height,
+        ROW_HEIGHT.times(3.0).val()
+    );
+    assert_eq!(
+        parent_node::<EditorFill>(&mut app, 1).height,
+        ROW_HEIGHT.times(0.5).val()
+    );
+    let world = app.world_mut();
+    let buttons: Vec<_> = world
+        .query::<(&EditorStop, &Node)>()
+        .iter(world)
+        .filter(|(stop, _)| matches!(stop.0, EditorFocus::Ok | EditorFocus::Cancel))
+        .map(|(_, node)| (node.width, node.height))
+        .collect();
+    let square = ROW_HEIGHT.times(2.0).val();
+    assert_eq!(buttons, [(square, square); 2]);
 }
 
 #[test]

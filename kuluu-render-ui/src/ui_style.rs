@@ -100,6 +100,9 @@ pub mod space {
     pub const BADGE_OVERLAP: Length = Length::points(1.0);
     /// Thickness of the rule under the speaker panel's pinned rows.
     pub const LOG_DIVIDER: Length = Length::points(2.0);
+    /// Width of a list's scroll track and thumb (the reference Items and
+    /// Config list tracks, kuluu-next-zqlo.31.26).
+    pub const SCROLL_BAR_WIDTH: Length = Length::points(6.0);
     /// Top right corner radius of a full-screen log channel tab that shows
     /// its full width.
     pub const LOG_TAB_RADIUS: Length = Length::points(3.0);
@@ -133,8 +136,8 @@ pub mod space {
     pub const PANEL_WIDTH: Length = Length::points(112.0);
     pub const PANEL_COLUMN_RIGHT: Length = MARGIN;
     /// The list window under the help bar: Friend List, Blacklist and the
-    /// Linkshell Concierge, and the Online Stat. chooser's width. Reference
-    /// pane 366 by 250 at 1280x720
+    /// Linkshell Concierge, the Online Stat. chooser's width, and the Config
+    /// Log and Font Colors lists. Reference pane 366 by 250 at 1280x720
     /// (docs/social-window-chrome-reference-observations-implement-084c-w95-20261224.json).
     pub const LIST_PANE_WIDTH: Length = Length::points(366.0);
     pub const LIST_PANE_HEIGHT: Length = Length::points(250.0);
