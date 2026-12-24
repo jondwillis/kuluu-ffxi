@@ -315,7 +315,7 @@
    "description": "window_frame/framed_box calls and theme chrome colour uses outside the shared chrome and row components",
    "crates": {
     "kuluu": 8,
-    "kuluu-render-windows": 178
+    "kuluu-render-windows": 151
    },
    "files": {
     "kuluu-render-windows/src/hud/automaton_equipment.rs": 5,
@@ -326,12 +326,10 @@
     "kuluu-render-windows/src/hud/chat_input.rs": 2,
     "kuluu-render-windows/src/hud/chat_mode_label.rs": 2,
     "kuluu-render-windows/src/hud/chat_panel.rs": 10,
-    "kuluu-render-windows/src/hud/check_view.rs": 6,
     "kuluu-render-windows/src/hud/combat_vitals_presentation.rs": 1,
     "kuluu-render-windows/src/hud/config_page/keyboard_preview.rs": 1,
     "kuluu-render-windows/src/hud/config_submenu/presenter.rs": 1,
     "kuluu-render-windows/src/hud/currencies.rs": 1,
-    "kuluu-render-windows/src/hud/delivery.rs": 11,
     "kuluu-render-windows/src/hud/dialog.rs": 4,
     "kuluu-render-windows/src/hud/entity_hover_card.rs": 2,
     "kuluu-render-windows/src/hud/equip_set/view.rs": 1,
@@ -361,9 +359,7 @@
     "kuluu-render-windows/src/hud/status_panel.rs": 1,
     "kuluu-render-windows/src/hud/status_ribbon.rs": 3,
     "kuluu-render-windows/src/hud/status_sidebar.rs": 1,
-    "kuluu-render-windows/src/hud/synthesis.rs": 4,
     "kuluu-render-windows/src/hud/target_panel.rs": 2,
-    "kuluu-render-windows/src/hud/trade.rs": 6,
     "kuluu-render-windows/src/hud/treasure_pool.rs": 2,
     "kuluu-render-windows/src/hud/unity_info.rs": 3,
     "kuluu-render-windows/src/hud/vanabout_detail.rs": 1,

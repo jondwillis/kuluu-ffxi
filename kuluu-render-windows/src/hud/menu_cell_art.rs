@@ -15,6 +15,9 @@
 
 mod button;
 mod owned;
+mod slot_cell;
+
+pub(crate) use slot_cell::{bare_cell, paint_bare_cells, spawn_menu_cell, BareCell, DIM_FILL};
 
 use crate::hud::style::pt;
 use bevy::prelude::*;
@@ -156,6 +159,7 @@ impl Plugin for MenuCellArtPlugin {
                 owned::draw_owned.run_if(not(resource_exists::<ClientDatCellArt>)),
                 load_menu_cell_art,
                 apply_menu_cell_focus,
+                paint_bare_cells,
                 update_menu_pointer,
                 update_owned_list_pointer,
             )

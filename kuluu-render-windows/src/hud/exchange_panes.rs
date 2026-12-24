@@ -19,7 +19,7 @@ use super::style::{self, theme};
 /// Where the window starts: under the help bar, at the screen's left margin.
 const WINDOW_ORIGIN: (f32, f32) = (16.0, 48.0);
 /// The gap between panes, and between cells inside a pane.
-const GAP_PX: f32 = 2.0;
+pub(super) const GAP_PX: f32 = 2.0;
 const PANE_PADDING_PX: f32 = 5.0;
 /// The grid pane, the lower pane and the list pane share one width.
 const PANE_WIDTH_PX: f32 = 182.0;
