@@ -6,7 +6,9 @@ use kuluu_render::dat_mzb::{
 };
 use kuluu_render::zone_arrival::{ZoneArrivalPhase, ZoneArrivalState};
 use kuluu_render::SceneState;
-use kuluu_snapshot::{EntityKind, Stage, Vec3 as WireVec3};
+use kuluu_snapshot::{
+    CutsceneActor, CutsceneCue, EntityKind, Stage, Vec3 as WireVec3, ViewerEvent,
+};
 
 use kuluu_render::hud::downloading_indicator::{spawn_downloading_indicator, DownloadingIndicator};
 
@@ -411,18 +413,47 @@ fn publish_zone_arrival(
 /// Keeps the own character undrawn while a zone-in event is queued or running. A session that
 /// opens at the first zone frame marks the event; its end releases the character, which then
 /// fades in as an ordinary arrival. The own model reappears after the ferry arrival cutscene
-/// that way, as the reference draws it.
+/// that way, as the reference draws it. An event that shows the player by name ends the hold at
+/// that cue instead. Only that cue does: the ferry script also runs on the player's own block.
 fn hold_self_for_zone_in_event(
     time: Res<Time>,
     cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
+    events: Res<kuluu_render::EventLog>,
+    scene: Res<SceneState>,
     mut arrival: ResMut<ZoneArrivalState>,
+    mut cursor: Local<u64>,
 ) {
+    let self_id = scene.snapshot.self_char_id;
+    for (index, event) in events.recent_with_index() {
+        if index < *cursor {
+            continue;
+        }
+        match event {
+            ViewerEvent::CutsceneStarted { .. } => arrival.begin_event(),
+            ViewerEvent::Cutscene {
+                cue:
+                    CutsceneCue::ActorHide {
+                        target,
+                        hide: false,
+                    },
+            } if names_local_player(self_id, *target) => arrival.show_self_for_event(),
+            _ => {}
+        }
+    }
+    *cursor = events.pushed_total;
     if cutscene.active {
         arrival.hold_self_for_event();
     } else {
         arrival.release_self_event();
     }
     arrival.advance_event_release(time.delta());
+}
+
+fn names_local_player(self_id: Option<u32>, target: CutsceneActor) -> bool {
+    match target {
+        CutsceneActor::LocalPlayer => true,
+        CutsceneActor::Entity { server_id } => self_id == Some(server_id),
+    }
 }
 
 /// How long an arrival's own position may stay unplaced, with a cutscene running, before the
@@ -988,5 +1019,66 @@ mod tests {
                 assert!(dots.iter().all(|alpha| *alpha == 0.0), "{dots:?}");
             }
         }
+    }
+
+    fn zone_in_app() -> App {
+        let mut app = App::new();
+        let mut arrival = ZoneArrivalState::default();
+        arrival.publish(ZoneArrivalPhase::Loading);
+        arrival.publish(ZoneArrivalPhase::Streaming);
+        app.init_resource::<Time>()
+            .init_resource::<kuluu_render::cutscene::CutsceneMode>()
+            .init_resource::<kuluu_render::EventLog>()
+            .init_resource::<SceneState>()
+            .insert_resource(arrival)
+            .add_systems(Update, hold_self_for_zone_in_event);
+        app.world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = true;
+        app
+    }
+
+    fn frame_with(app: &mut App, event: ViewerEvent) -> bool {
+        app.world_mut()
+            .resource_mut::<kuluu_render::EventLog>()
+            .push(event);
+        app.update();
+        app.world().resource::<ZoneArrivalState>().withholds_self()
+    }
+
+    fn show(target: CutsceneActor) -> ViewerEvent {
+        ViewerEvent::Cutscene {
+            cue: CutsceneCue::ActorHide {
+                target,
+                hide: false,
+            },
+        }
+    }
+
+    #[test]
+    fn a_zone_in_event_that_shows_the_player_ends_the_hold() {
+        let mut app = zone_in_app();
+        assert!(frame_with(
+            &mut app,
+            ViewerEvent::CutsceneStarted { event_id: 3535 }
+        ));
+        assert!(!frame_with(&mut app, show(CutsceneActor::LocalPlayer)));
+        app.update();
+        assert!(!app.world().resource::<ZoneArrivalState>().withholds_self());
+    }
+
+    /// The ferry arrival (zone 248 event 202) shows no actor, and another actor's show does not
+    /// release the player.
+    #[test]
+    fn a_zone_in_event_without_a_player_show_keeps_the_hold() {
+        let mut app = zone_in_app();
+        assert!(frame_with(
+            &mut app,
+            ViewerEvent::CutsceneStarted { event_id: 202 }
+        ));
+        assert!(frame_with(
+            &mut app,
+            show(CutsceneActor::Entity { server_id: 8 })
+        ));
     }
 }
