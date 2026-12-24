@@ -209,7 +209,7 @@ impl Keepalive<'_> {
                     return Ok(Flow::Continue);
                 }
                 report_chat_truncation(&text, &self.event_tx);
-                self.queued_chat.push((kind, text));
+                self.held_packets.push(HeldPacket::Chat { kind, text });
             }
             AgentCommand::Tell { to, text } => {
                 report_chat_truncation(&text, &self.event_tx);
@@ -652,38 +652,8 @@ impl Keepalive<'_> {
                 let _ = self.event_tx.send(AgentEvent::WidescanTrackStopped);
             }
             AgentCommand::FishingRequest { mode, para, para2 } => {
-                let payload = build_subpacket_fishing(
-                    self.sub_seq,
-                    self.self_char_id,
-                    self.ctx.self_act_index.unwrap_or(0),
-                    mode,
-                    para,
-                    para2,
-                );
-                self.sub_seq = self.sub_seq.wrapping_add(1);
-                if let Err(e) = self
-                    .map
-                    .send_encrypted(
-                        &payload,
-                        datagram_header_id(self.sub_seq),
-                        self.server_last_seq,
-                    )
-                    .await
-                {
-                    tracing::warn!(error = %e, "fishing request send failed");
-                    let _ = self.event_tx.send(AgentEvent::Error {
-                        message: format!("fishing send: {e}"),
-                    });
-                } else {
-                    tracing::debug!(
-                        target: "kuluu_session::fishing",
-                        ?mode,
-                        para,
-                        para2,
-                        packet = ?payload,
-                        "fishing request sent"
-                    );
-                }
+                self.held_packets
+                    .push(HeldPacket::Fishing { mode, para, para2 });
             }
             // The reactor's fishing machine consumes Fish/FishingInput and emits
             // Action{Fish} + FishingRequest; they never reach the session directly.

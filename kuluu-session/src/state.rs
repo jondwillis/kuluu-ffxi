@@ -5373,7 +5373,7 @@ pub enum AgentCommand {
     },
 
     /// Internal: emitted by the reactor's fishing machine; the session turns it into a
-    /// c2s 0x110 GP_CLI_COMMAND_FISHING_2 packet.
+    /// c2s 0x110 GP_CLI_COMMAND_FISHING_2 packet on the next periodic send.
     FishingRequest {
         mode: FishingMode,
         para: i32,
