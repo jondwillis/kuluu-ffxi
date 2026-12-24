@@ -4978,7 +4978,10 @@ fn point_spawn_offset(g: &mut LiveGenerator) -> Vec3 {
         return Vec3::ZERO;
     };
     let index = match spawn.pick {
-        PointPick::Counted => g.elements_emitted as usize % points.len(),
+        // The reference's sec2 0x01 initializer counts the element before 0x4F reads the
+        // counter, so the first element takes point 1
+        // (docs/shell-and-sleepga-paired-readings-implement-084c-w56-20261224.json).
+        PointPick::Counted => (g.elements_emitted as usize + 1) % points.len(),
         PointPick::Random => {
             ((next_unit(&mut g.emit_rng) * points.len() as f32) as usize).min(points.len() - 1)
         }
