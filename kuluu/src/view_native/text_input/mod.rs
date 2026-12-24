@@ -138,6 +138,7 @@ pub mod help_desk_pages;
 pub mod linkshell;
 pub mod mission_journal;
 pub mod monstrosity_edit;
+pub mod monstrosity_filter;
 pub mod monstrosity_menu;
 pub mod progression;
 pub mod provider_menu;

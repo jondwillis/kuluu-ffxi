@@ -151,6 +151,7 @@ pub mod blacklist;
 pub mod currencies;
 pub mod friend_list;
 pub mod gm_tell;
+pub mod monster_filter;
 pub mod monster_grid;
 mod monster_sidebar;
 pub mod party_frame;

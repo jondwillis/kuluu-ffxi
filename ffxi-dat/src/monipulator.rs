@@ -75,6 +75,47 @@ pub fn open_name_words(root: &crate::DatRoot) -> Option<Vec<String>> {
     parse_name_words(&std::fs::read(root.root().join(NAME_WORD_MODULE)).ok()?)
 }
 
+/// The family of each species code, a table in the same client module as the
+/// descriptor words. Codes 1..=18 are the Type filter's families in its row
+/// order, [`OTHER_FAMILY`] its "Other" row, and 0 no family.
+const FAMILY_TABLE_BYTES: usize = 512;
+/// The family of the special instincts, which belong to no species.
+pub const OTHER_FAMILY: u8 = 19;
+/// Instinct values from here on are special instincts, not species tiers.
+const SPECIAL_INSTINCT_BASE: u16 = 0x300;
+const INSTINCT_TIERS: u16 = 3;
+/// The leading bytes of the family table as runs of `(family, species)`, which
+/// locate it without an address.
+const FAMILY_ANCHOR_RUNS: [(u8, usize); 4] = [(0, 1), (13, 14), (14, 12), (6, 5)];
+
+/// The family table of `module`, indexed by species code. `None` when the
+/// module holds no whole table.
+pub fn parse_species_families(module: &[u8]) -> Option<Vec<u8>> {
+    let anchor: Vec<u8> = FAMILY_ANCHOR_RUNS
+        .iter()
+        .flat_map(|&(family, count)| std::iter::repeat_n(family, count))
+        .collect();
+    let start = module
+        .windows(anchor.len())
+        .position(|window| window == anchor)?;
+    Some(module.get(start..start + FAMILY_TABLE_BYTES)?.to_vec())
+}
+
+pub fn open_species_families(root: &crate::DatRoot) -> Option<Vec<u8>> {
+    parse_species_families(&std::fs::read(root.root().join(NAME_WORD_MODULE)).ok()?)
+}
+
+/// The family an instinct value is filtered by.
+pub fn instinct_family(families: &[u8], value: u16) -> Option<u8> {
+    if value >= SPECIAL_INSTINCT_BASE {
+        return Some(OTHER_FAMILY);
+    }
+    families
+        .get(usize::from(value / INSTINCT_TIERS))
+        .copied()
+        .filter(|&family| family != 0)
+}
+
 fn name_word(words: &[String], index: u8) -> Option<&str> {
     words
         .get(usize::from(index))
@@ -217,6 +258,33 @@ mod tests {
         assert_eq!(monster_name(&words, [0, 1], "Rabbit"), "Abashed Rabbit");
         assert_eq!(monster_short_name(&words, [248, 1], "Rabbit"), "Z.A.Rabbit");
         assert_eq!(monster_short_name(&words, [0, 0], "Rabbit"), "Rabbit");
+    }
+
+    #[test]
+    fn the_family_table_is_found_by_its_leading_runs() {
+        let mut module = vec![0x13u8; 40];
+        let at = module.len();
+        for (family, count) in FAMILY_ANCHOR_RUNS {
+            module.extend(std::iter::repeat_n(family, count));
+        }
+        module.resize(at + FAMILY_TABLE_BYTES, 0);
+        module[at + 60] = 1;
+        let families = parse_species_families(&module).expect("table");
+        assert_eq!(families.len(), FAMILY_TABLE_BYTES);
+        assert_eq!(instinct_family(&families, 3), Some(13));
+        assert_eq!(instinct_family(&families, 60 * 3 + 2), Some(1));
+        assert_eq!(instinct_family(&families, 0x300), Some(OTHER_FAMILY));
+        assert_eq!(instinct_family(&families, 100 * 3), None);
+        assert_eq!(parse_species_families(&module[..module.len() - 1]), None);
+    }
+
+    #[test]
+    fn the_install_family_table_places_the_crab_with_the_aquans() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let families = open_species_families(&root).expect("family table");
+        assert_eq!((families[1], families[60]), (13, 1));
     }
 
     #[test]
