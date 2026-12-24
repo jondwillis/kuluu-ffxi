@@ -1,15 +1,15 @@
 //! The Customization row a monipulator's main menu has in place of Equipment,
-//! its submenu and the Species list. Rows, help lines and the request rules
-//! are in docs/monstrosity-research-20261202.md and Bead
-//! kuluu-next-f6s0.27.23.
+//! its submenu, the Species and Faculties lists and the instinct grid model.
+//! Rows, help lines and order are in docs/monstrosity-research-20261202.md and
+//! Bead kuluu-next-f6s0.27.23. The choices are applied by
+//! [`super::monstrosity_edit`].
 //!
-//! Species is built here. Faculties and Naming only emit a
-//! `ProviderMenuAction` with [`FACULTIES_ACTION`] or [`NAMING_ACTION`]; their
-//! owners (kuluu-next-f6s0.27.23.3 and .7) read it.
+//! Naming and the two Faculties filters only emit a `ProviderMenuAction`, with
+//! [`NAMING_ACTION`], [`TYPE_FILTER_ACTION`] or [`COST_FILTER_ACTION`].
 
 use bevy::prelude::*;
 use ffxi_dat::monipulator::{open_species_order, MonipulatorTable, VARIANT_BASE};
-use ffxi_proto::monstrosity::MonstrosityEdit;
+use ffxi_proto::monstrosity::INSTINCT_ITEM_BASE;
 use kuluu_render::hud::command_menu::CommandMenuContextSet;
 use kuluu_render::hud::menu::DynamicMenu;
 use kuluu_render::hud::menu_navigation::{
@@ -17,24 +17,36 @@ use kuluu_render::hud::menu_navigation::{
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuVerticalPolicy,
     ProviderMenuInputAvailable,
 };
+use kuluu_render::hud::monster_grid::{MonsterGrid, MonsterGridModel};
 use kuluu_render::hud::status_text::StatusText;
 use kuluu_render::{InputMode, MenuKind, SceneState};
-use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::{MonsterRoster, SceneSnapshot, Stage};
 
-use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
-use crate::view_native::input::CommandTx;
+use super::monstrosity_edit::{
+    cost_limit, InstinctData, MonsterEdit, FERETORY_ZONE, REMOVE_ALL_ACTION,
+};
 use crate::view_native::{AppPhase, DatRootRes};
 
 const OWNER: MenuProviderId = MenuProviderId("native-monstrosity-customization");
 
 pub const SPECIES_PAGE: MenuPageId = MenuPageId(1);
+pub const FACULTIES_PAGE: MenuPageId = MenuPageId(2);
+/// The "Remove all?" question of the Faculties list.
+pub const REMOVE_ALL_PAGE: MenuPageId = MenuPageId(3);
 
 const SPECIES_ROW: MenuRowId = MenuRowId(1);
 const FACULTIES_ROW: MenuRowId = MenuRowId(2);
 const NAMING_ROW: MenuRowId = MenuRowId(3);
-pub const FACULTIES_ACTION: MenuActionId = MenuActionId(1);
 pub const NAMING_ACTION: MenuActionId = MenuActionId(2);
+/// Instinct rows use their value as row and action id, so the other rows of
+/// the Faculties list are above every value.
+pub const TYPE_FILTER_ACTION: MenuActionId = MenuActionId(0x1000);
+pub const COST_FILTER_ACTION: MenuActionId = MenuActionId(0x1001);
+const TYPE_ROW: MenuRowId = MenuRowId(0x1000);
+const COST_ROW: MenuRowId = MenuRowId(0x1001);
+const REMOVE_ALL_ROW: MenuRowId = MenuRowId(0x1002);
+const YES_ROW: MenuRowId = MenuRowId(1);
+const NO_ROW: MenuRowId = MenuRowId(2);
 
 /// DAT 55651 entries: the help of Species, Faculties and Naming, and of the
 /// family filter row.
@@ -42,15 +54,11 @@ const SPECIES_HELP: u16 = 701;
 const FACULTIES_HELP: u16 = 702;
 const NAMING_HELP: u16 = 703;
 const FILTER_HELP: u16 = 707;
+const COST_FILTER_HELP: u16 = 808;
 /// DAT 55652 entry taken for the filter row's label; the binding is not proven.
 const FILTER_LABEL: u16 = 105;
 /// Species code 0 is never listed, so the filter row can use its id.
 const FILTER_ROW: MenuRowId = MenuRowId(0);
-
-/// The Feretory, the only zone where the reference sends a request.
-const FERETORY_ZONE: u16 = 285;
-/// The reference holds the next request for 30 ticks, taken as 30 per second.
-const SEND_DEBOUNCE_SECS: f32 = 1.0;
 
 pub struct MonstrosityCustomizationPlugin;
 
@@ -62,8 +70,9 @@ impl Plugin for MonstrosityCustomizationPlugin {
             .register(MenuRoute::Customization, OWNER)
             .expect("Customization requires one route owner");
         app.init_resource::<SpeciesData>()
-            .init_resource::<SpeciesRequest>()
-            .add_message::<ProviderMenuAction>()
+            .init_resource::<InstinctData>()
+            .init_resource::<MonsterEdit>()
+            .init_resource::<MonsterGrid>()
             .add_systems(
                 Update,
                 load_species.run_if(resource_exists_and_changed::<DatRootRes>),
@@ -73,7 +82,7 @@ impl Plugin for MonstrosityCustomizationPlugin {
                 (
                     project_root_rows.in_set(CommandMenuContextSet),
                     publish.in_set(MenuNavigationSet::Providers),
-                    request_species.in_set(NativeProviderMenuSet::Effects),
+                    project_grid.after(super::provider_menu::NativeProviderMenuSet::Effects),
                 )
                     .run_if(in_state(AppPhase::InGame)),
             )
@@ -88,14 +97,6 @@ struct SpeciesData {
     order: Vec<u16>,
 }
 
-/// The chosen species not yet sent, and the time left before the next send.
-#[derive(Resource, Default)]
-struct SpeciesRequest {
-    pending: Option<u16>,
-    cooldown: f32,
-    zone_generation: u64,
-}
-
 fn load_species(root: Res<DatRootRes>, mut data: ResMut<SpeciesData>) {
     let root = root.get();
     data.table = root.and_then(MonipulatorTable::open).unwrap_or_default();
@@ -104,11 +105,11 @@ fn load_species(root: Res<DatRootRes>, mut data: ResMut<SpeciesData>) {
 
 fn reset(
     mut providers: ResMut<MenuProviders>,
-    mut request: ResMut<SpeciesRequest>,
+    mut grid: ResMut<MonsterGrid>,
     dynamic: Option<ResMut<DynamicMenu>>,
 ) {
     providers.clear_route(MenuRoute::Customization);
-    *request = SpeciesRequest::default();
+    grid.0 = None;
     if let Some(mut dynamic) = dynamic {
         dynamic.set_monipulator_root(false);
     }
@@ -163,7 +164,7 @@ fn root_page(help: impl Fn(u16) -> String) -> MenuPageContent {
                 FACULTIES_ROW,
                 "Faculties",
                 FACULTIES_HELP,
-                MenuRowAction::Domain(FACULTIES_ACTION),
+                MenuRowAction::OpenPage(FACULTIES_PAGE),
             ),
             entry(
                 NAMING_ROW,
@@ -220,10 +221,95 @@ fn species_page(
     page("Species", rows)
 }
 
+/// The Faculties list: the two filters, Remove All, then the owned instincts
+/// in value order. Remove All and the instincts are dim outside the Feretory.
+fn faculties_page(
+    roster: Option<&MonsterRoster>,
+    data: &InstinctData,
+    cost_help: String,
+    in_feretory: bool,
+) -> MenuPageContent {
+    let filter = |id, label: &str, help, action| {
+        row(id, label.into(), help, true, MenuRowAction::Domain(action))
+    };
+    let mut rows = vec![
+        filter(TYPE_ROW, "Type", String::new(), TYPE_FILTER_ACTION),
+        filter(COST_ROW, "Refine by cost", cost_help, COST_FILTER_ACTION),
+        row(
+            REMOVE_ALL_ROW,
+            data.remove_all_label
+                .clone()
+                .unwrap_or_else(|| "(Remove All)".into()),
+            String::new(),
+            in_feretory,
+            MenuRowAction::OpenPage(REMOVE_ALL_PAGE),
+        ),
+    ];
+    rows.extend(
+        data.records
+            .iter()
+            .filter(|record| roster.is_some_and(|roster| roster.owns_instinct(record.value)))
+            .map(|record| {
+                row(
+                    MenuRowId(u64::from(record.value)),
+                    record.name.clone(),
+                    record.panel_text(),
+                    in_feretory,
+                    MenuRowAction::Domain(MenuActionId(u64::from(record.value))),
+                )
+            }),
+    );
+    page("Faculties", rows)
+}
+
+fn remove_all_question() -> MenuPageContent {
+    let answer = |id, label: &str, action| row(id, label.into(), String::new(), true, action);
+    page(
+        "Remove all?",
+        vec![
+            answer(YES_ROW, "Yes", MenuRowAction::Domain(REMOVE_ALL_ACTION)),
+            answer(NO_ROW, "No", MenuRowAction::ClosePage),
+        ],
+    )
+}
+
+/// The grid and cost line of the monster status panel, unsent choices included.
+fn grid_model(
+    snapshot: &SceneSnapshot,
+    edit: &MonsterEdit,
+    data: &InstinctData,
+) -> Option<MonsterGridModel> {
+    let roster = snapshot
+        .monster_roster
+        .as_ref()
+        .filter(|_| snapshot.is_monipulator())?;
+    let level = kuluu_render::snapshot::self_jobs(snapshot).map_or(0, |jobs| jobs.main_level);
+    Some(MonsterGridModel {
+        items: edit
+            .effective(&roster.instincts)
+            .map(|value| (value != 0).then(|| INSTINCT_ITEM_BASE.wrapping_add(value))),
+        cost: edit.total_cost(&roster.instincts, |value| data.cost(value)),
+        limit: cost_limit(level, roster.tier),
+    })
+}
+
+fn project_grid(
+    scene: Option<Res<SceneState>>,
+    edit: Res<MonsterEdit>,
+    data: Res<InstinctData>,
+    mut grid: ResMut<MonsterGrid>,
+) {
+    let model = scene.and_then(|scene| grid_model(&scene.snapshot, &edit, &data));
+    if grid.0 != model {
+        grid.0 = model;
+    }
+}
+
 fn publish(
     scene: Option<Res<SceneState>>,
     input: Option<Res<ProviderMenuInputAvailable>>,
     data: Res<SpeciesData>,
+    instincts: Res<InstinctData>,
     text: Option<Res<StatusText>>,
     mode: Option<ResMut<InputMode>>,
     mut providers: ResMut<MenuProviders>,
@@ -270,6 +356,16 @@ fn publish(
                 snapshot.zone_id == Some(FERETORY_ZONE),
             ),
         ),
+        (
+            FACULTIES_PAGE,
+            faculties_page(
+                snapshot.monster_roster.as_ref(),
+                &instincts,
+                help(COST_FILTER_HELP),
+                snapshot.zone_id == Some(FERETORY_ZONE),
+            ),
+        ),
+        (REMOVE_ALL_PAGE, remove_all_question()),
     ];
     for (page, content) in pages {
         providers
@@ -293,65 +389,6 @@ fn customization_on_stack(mode: &InputMode) -> bool {
     })
 }
 
-/// The c2s 0x102 species request, or `None` outside the Feretory or before the
-/// record has arrived. It echoes the record's sub-job flag and tier.
-fn species_request(snapshot: &SceneSnapshot, species: u16) -> Option<MonstrosityEdit> {
-    if snapshot.zone_id != Some(FERETORY_ZONE) || !snapshot.is_monipulator() {
-        return None;
-    }
-    let roster = snapshot.monster_roster.as_ref()?;
-    Some(MonstrosityEdit {
-        sub: roster.sub,
-        tier: roster.tier,
-        species,
-        change_species: true,
-        ..Default::default()
-    })
-}
-
-fn request_species(
-    time: Res<Time>,
-    scene: Option<Res<SceneState>>,
-    command: Option<Res<CommandTx>>,
-    mut actions: MessageReader<ProviderMenuAction>,
-    mut request: ResMut<SpeciesRequest>,
-) {
-    request.cooldown = (request.cooldown - time.delta_secs()).max(0.0);
-    let chosen = actions
-        .read()
-        .filter(|action| {
-            let projection = action.selection.projection;
-            projection.route == MenuRoute::Customization && projection.page == SPECIES_PAGE
-        })
-        .last()
-        .and_then(|action| u16::try_from(action.action.0).ok());
-    let Some(scene) = scene else {
-        request.pending = None;
-        return;
-    };
-    if request.zone_generation != scene.snapshot.zone_generation {
-        request.zone_generation = scene.snapshot.zone_generation;
-        request.pending = None;
-    }
-    request.pending = chosen.or(request.pending);
-    if request.cooldown > 0.0 {
-        return;
-    }
-    let Some(species) = request.pending.take() else {
-        return;
-    };
-    let (Some(edit), Some(command)) = (species_request(&scene.snapshot, species), command) else {
-        return;
-    };
-    if command
-        .0
-        .try_send(AgentCommand::EditMonstrosity { edit })
-        .is_ok()
-    {
-        request.cooldown = SEND_DEBOUNCE_SECS;
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -366,6 +403,10 @@ mod tests {
             species: 1,
             levels,
             variants: vec![0b101],
+            // Species 1 owns tiers I and II; special instinct 0x301 is owned.
+            instinct_tiers: vec![0b1000],
+            special_instincts: vec![0b10],
+            ..Default::default()
         }
     }
 
@@ -450,11 +491,59 @@ mod tests {
     }
 
     #[test]
-    fn a_species_request_is_built_only_in_the_feretory() {
-        assert_eq!(species_request(&monipulator(230), 0x102), None);
-        let edit = species_request(&monipulator(FERETORY_ZONE), 0x102).expect("request");
-        assert_eq!((edit.species, edit.tier, edit.mask()), (0x102, 2, 1));
-        let body = edit.encode().expect("encodes");
-        assert_eq!(body.body()[4..11], [23, 0, 1, 0, 0x02, 0x01, 2]);
+    fn faculties_lists_the_fixed_rows_then_the_owned_instincts() {
+        let instinct = |value, name: &str| ffxi_dat::instinct::Instinct {
+            value,
+            name: name.into(),
+            log_name: name.to_lowercase(),
+            description: "Cost:2".into(),
+            cost: 2,
+        };
+        let data = InstinctData {
+            records: vec![
+                instinct(3, "I"),
+                instinct(4, "II"),
+                instinct(5, "III"),
+                instinct(0x300, "Unowned"),
+                instinct(0x301, "Special"),
+            ],
+            remove_all_label: None,
+        };
+        let page = faculties_page(Some(&roster()), &data, "808".into(), false);
+        let rows: Vec<_> = page
+            .rows
+            .iter()
+            .map(|row| (row.label.as_str(), row.enabled))
+            .collect();
+        assert_eq!(
+            rows,
+            [
+                ("Type", true),
+                ("Refine by cost", true),
+                ("(Remove All)", false),
+                ("I", false),
+                ("II", false),
+                ("Special", false),
+            ]
+        );
+        assert_eq!(page.rows[3].help, "I\nCost:2");
+    }
+
+    #[test]
+    fn the_grid_shows_the_equipped_items_and_the_cost_line() {
+        let mut snapshot = monipulator(FERETORY_ZONE);
+        snapshot.monster_roster.as_mut().unwrap().instincts[0] = 3;
+        let model =
+            grid_model(&snapshot, &MonsterEdit::default(), &InstinctData::default()).expect("grid");
+        assert_eq!(model.items[..2], [Some(0x7403), None]);
+        assert_eq!(model.cost_line(), "Cost 255/50");
+        assert_eq!(
+            grid_model(
+                &SceneSnapshot::default(),
+                &MonsterEdit::default(),
+                &InstinctData::default()
+            ),
+            None
+        );
     }
 }

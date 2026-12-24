@@ -2133,8 +2133,9 @@ pub struct SelfMonster {
     pub infamy: u16,
 }
 
-/// What the Species list reads: the current record and what the player owns.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+/// What the Species and Faculties lists read: the current record and what the
+/// player owns.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MonsterRoster {
     /// The sub-job flag of the s2c 0x044 record; a c2s 0x102 request echoes it.
     pub sub: bool,
@@ -2145,6 +2146,12 @@ pub struct MonsterRoster {
     pub levels: Vec<u8>,
     /// Variant ownership, lowest bit first; variant N is species 0x100 + N.
     pub variants: Vec<u8>,
+    /// Equipped instinct values of the record; zero is an empty slot.
+    pub instincts: [u16; 12],
+    /// Two bits for each of 256 species, lowest first: the instinct tiers owned.
+    pub instinct_tiers: Vec<u8>,
+    /// Special instinct ownership, lowest bit first; bit N is value 0x300 + N.
+    pub special_instincts: Vec<u8>,
 }
 
 impl MonsterRoster {
@@ -2152,6 +2159,22 @@ impl MonsterRoster {
         self.variants
             .get(usize::from(variant / 8))
             .is_some_and(|byte| byte >> (variant % 8) & 1 != 0)
+    }
+
+    /// Whether the instinct value is owned: value `3 * species + tier` below
+    /// 0x300, a special instinct from there on.
+    pub fn owns_instinct(&self, value: u16) -> bool {
+        let Some(special) = value.checked_sub(0x300) else {
+            let species = value / 3;
+            let owned = self
+                .instinct_tiers
+                .get(usize::from(species / 4))
+                .map_or(0, |byte| byte >> (species % 4 * 2) & 0b11);
+            return u16::from(owned) > value % 3;
+        };
+        self.special_instincts
+            .get(usize::from(special / 8))
+            .is_some_and(|byte| byte >> (special % 8) & 1 != 0)
     }
 }
 

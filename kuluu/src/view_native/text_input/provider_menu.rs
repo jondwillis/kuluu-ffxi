@@ -46,6 +46,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::commands_row_memory::CommandsRowMemoryPlugin)
             .add(super::equipment_menu::EquipmentMenuPlugin)
             .add(super::monstrosity_menu::MonstrosityCustomizationPlugin)
+            .add(super::monstrosity_edit::MonstrosityEditPlugin)
             .add(super::automaton_menu::AutomatonEquipmentMenuPlugin)
             .add(super::inventory_menu::InventoryMenuPlugin)
             .add(super::maze_monger::MazeMongerPlugin)

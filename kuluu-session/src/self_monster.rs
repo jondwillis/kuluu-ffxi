@@ -29,9 +29,11 @@ pub(crate) fn monster_roster(
     let profile = monstrosity.profile.as_ref()?;
     let mut levels = profile.levels.clone();
     let mut variants = Vec::new();
+    let mut special_instincts = Vec::new();
     if let Some(block) = monstrosity.levels.as_ref() {
         levels.extend_from_slice(&block.levels);
         variants = block.variant_ownership.clone();
+        special_instincts = block.instinct_bits.clone();
     }
     Some(kuluu_snapshot::MonsterRoster {
         sub: record.sub,
@@ -39,5 +41,8 @@ pub(crate) fn monster_roster(
         species: profile.species,
         levels,
         variants,
+        instincts: record.instincts,
+        instinct_tiers: profile.instinct_ownership.clone(),
+        special_instincts,
     })
 }
