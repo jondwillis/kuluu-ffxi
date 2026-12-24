@@ -1,0 +1,227 @@
+{
+ "schema": "paired-observations",
+ "id": "water-shadow-observations-implement-084c-w25-20261224",
+ "date": "2026-12-24",
+ "bead": "kuluu-next-fk50.188",
+ "observer": "implement-084c-w25",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_build": "build/reference-november, launcher baseline, FFXI_DRAWLOG host log",
+  "kuluu": "kuluu-c6ff7e789 (sha256 f9c5bd6f3f1311bf...), baseline menu profile, minimal-ui graphics",
+  "host": "laptop",
+  "server": "ephemeral local slot 2, --why time (!addtime, !setweather 0); not shared-server behaviour",
+  "characters": "Surveyfivr (reference), Surveyfivn (Kuluu), private copies"
+ },
+ "inputs": "Zone 248. !addtime to Vana 15.6, a hop to zone 103 and back, then !pos per pose. Focal 446 on both, 1280x720, camera distance 4, look-rot 147, pitch -0.35 (solo_a frames -0.23). Clients captured one after the other; the other character stood away from the pose, except in p5.",
+ "answer": {
+  "reference": "The silhouette is the usual ground shadow. It lies on the sea floor, the collision ground at the feet, and the game draws it before the water sheets. The sheets then blend over it. It does not depend on terrain type or water depth.",
+  "kuluu": "The shadow is built, but the water sheets draw first and write depth above the sea floor. The shadow then fails its depth test wherever a sheet covers it."
+ },
+ "reference": {
+  "heights_game_y_down": {
+   "feet": 1.04142,
+   "collision_ground_and_silhouette_triangles": 1.04,
+   "green_visible_floor": "1.04, opaque zone geometry, untextured",
+   "sheet_scol": 0.997,
+   "sheet_sea1": 0.902,
+   "sheet_sea2": 0.8,
+   "note": "Sheet heights come from the logged view translations and are good to about 0.01. The shadow lies 0.04, 0.14 and 0.24 yalm below the sheets."
+  },
+  "silhouette": {
+   "draws": "ref/draws_r_pose.txt 557 to 565: nine 4-yalm cells of 2 triangles, x 40 to 52, z -52 to -40",
+   "texture": "the silhouette render target",
+   "blend": "ZERO / INVSRCCOLOR",
+   "stage0": "MODULATE2X",
+   "depth": "test on, write off",
+   "fog_and_light": "off",
+   "call_return": "0x1018800c"
+  },
+  "foot_blob": {
+   "finding": "The blob belongs to the other character. The earlier trial put both characters on one spot. Alone, the player has no blob.",
+   "evidence": "ref/draws_r_pose.txt has no radial-texture cells at the feet. ref/draws_p5_colocated.txt, with the Kuluu character on the spot, adds draws 610 to 618: the same nine cells, the same height and state, with the 256x256 radial texture.",
+   "frames": [
+    "artifacts/implement-084c-w25/ref/p1_pose.png",
+    "artifacts/implement-084c-w25/ref/p5_colocated.png"
+   ]
+  },
+  "sheets": {
+   "draws": "ref/draws_r_pose.txt 924 scol, 925 sea2, 926 sea1; after every shadow",
+   "scol": "SRCALPHA / ONE, reverse subtract, depth write on",
+   "sea2_sea1": "SRCALPHA / INVSRCALPHA, depth write on"
+  },
+  "order": "opaque and blended zone geometry, actors with their shadows, sky canopy, then the element table: scol, sea2, sea1, smoke, lamps, rings",
+  "colour_after_draw_median_rgb": {
+   "source": "render target dumps ref/draws_rt<N>.png of an earlier capture at the same pose; that log was not kept",
+   "582_last_shadow_cell": {
+    "shadow": [
+     29,
+     67,
+     57
+    ],
+    "lit": [
+     59,
+     135,
+     115
+    ]
+   },
+   "949_after_scol": {
+    "shadow": [
+     29,
+     67,
+     57
+    ],
+    "lit": [
+     59,
+     135,
+     115
+    ]
+   },
+   "951_after_sea1": {
+    "shadow": [
+     29,
+     65,
+     56
+    ],
+    "lit": [
+     58,
+     130,
+     111
+    ]
+   },
+   "shadow_over_lit": 0.5
+  }
+ },
+ "kuluu": {
+  "sheet_order_inputs": {
+   "source": "ROM/1/43.DAT (file 348) generators, op 0x01 flags and op 0x30 offset",
+   "scol": {
+    "offset": 3000,
+    "pinned": true,
+    "depth_write": true
+   },
+   "sea1": {
+    "offset": 2900,
+    "pinned": true,
+    "depth_write": true
+   },
+   "sea2": {
+    "offset": 2800,
+    "pinned": true,
+    "depth_write": true
+   }
+  },
+  "rule": "kuluu-render-core/src/element_sort.rs constant_order_key clamps those offsets to 512, and pin_constant_sort_keys (kuluu-render-effects/src/ffxi_particle_material.rs) gives the sheets a sort distance near -512. The shadow material (kuluu-render-world/src/character_shadow.rs) has no sort key, so it sorts by the view depth of its mesh, near -4, and draws later. Its depth compare is GreaterEqual against depth that the sheets wrote.",
+  "not_the_cause": "floor_casts_no_shadow (kuluu-next-fk50.178) applies in zone 33 only. Terrain type 9 with no sheet draws the shadow (p2).",
+  "same_order_fault_on_sand": "Blended zone tiles also sort by mesh centre and draw after the shadow. On the beach at c1 the sand overlay paints over parts of the silhouette. The reference silhouette is whole there.",
+  "shadow_over_lit_without_sheet": 0.49
+ },
+ "poses": [
+  {
+   "id": "p1_pose",
+   "pos": [
+    46,
+    1.04,
+    -47.5
+   ],
+   "terrain": 9,
+   "sheets": true,
+   "reference": "silhouette",
+   "kuluu": "none"
+  },
+  {
+   "id": "p2_edge",
+   "pos": [
+    45.5,
+    1.04,
+    -45.5
+   ],
+   "terrain": 9,
+   "sheets": false,
+   "reference": "silhouette",
+   "kuluu": "silhouette"
+  },
+  {
+   "id": "p3_out",
+   "pos": [
+    60,
+    1.04,
+    -60
+   ],
+   "terrain": 9,
+   "sheets": true,
+   "reference": "silhouette",
+   "kuluu": "none"
+  },
+  {
+   "id": "p4_beach",
+   "pos": [
+    26,
+    -1,
+    -46
+   ],
+   "terrain": "not read",
+   "sheets": false,
+   "reference": "silhouette",
+   "kuluu": "silhouette",
+   "note": "Not a beach. Both frames show ripples and the green floor. The settled height was not read; Kuluu state gave the requested -1.0."
+  },
+  {
+   "id": "c1_beach",
+   "pos": [
+    22,
+    -2.47,
+    -46
+   ],
+   "terrain": 3,
+   "sheets": false,
+   "reference": "silhouette, whole",
+   "kuluu": "silhouette with parts covered by the blended sand"
+  },
+  {
+   "id": "c2_deck",
+   "pos": [
+    36,
+    -2.56,
+    -30
+   ],
+   "terrain": 3,
+   "sheets": false,
+   "reference": "silhouette",
+   "kuluu": "silhouette"
+  },
+  {
+   "id": "n36",
+   "pos": [
+    48,
+    1,
+    -36
+   ],
+   "terrain": 9,
+   "sheets": false,
+   "reference": "none",
+   "kuluu": "none",
+   "note": "No visible floor and no shadow cells near the feet; outside the built map."
+  }
+ ],
+ "frames": {
+  "pairs_p1_to_p4": "artifacts/implement-084c-w25/pair_sheet.png (top reference, bottom Kuluu)",
+  "controls": "artifacts/implement-084c-w25/control_sheet.png (top reference, bottom Kuluu)",
+  "single": [
+   "artifacts/implement-084c-w25/ref/<id>.png",
+   "artifacts/implement-084c-w25/kuluu/<id>.png"
+  ],
+  "target_dumps": "artifacts/implement-084c-w25/ref/rt_sheet.png",
+  "n36": [
+   "artifacts/implement-084c-w25/ref/r_n36.png",
+   "artifacts/implement-084c-w25/kuluu/k_n36.png"
+  ]
+ },
+ "uncertain": [
+  "The Kuluu draw list and depth buffer were not captured. The cause rests on source, DAT flags and the sheet/no-sheet pairs at one terrain type.",
+  "No corrected order was built or tested.",
+  "No deeper floor was found: both sheet poses stand on the flat floor at 1.04, so water depth was not varied.",
+  "Terrain type 8 was not visited in Selbina. Type 9 draws.",
+  "At n36 the reference draws ripple rings and Kuluu draws none. Not examined."
+ ]
+}
