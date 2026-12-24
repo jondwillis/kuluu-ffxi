@@ -3440,6 +3440,10 @@ pub enum AgentEvent {
         /// Self GM-badge-hidden flag out of 0x037 `Flags1.GmIconFlag`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         gm_icon: Option<bool>,
+        /// Self invisible flag out of 0x037 `Flags1.InvisFlag`, the self
+        /// counterpart of 0x0D's flag: GM hide or an Invisible effect.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        invis: Option<bool>,
         /// Self job-master display flag out of 0x037 `Flags4.JobMasterFlag`,
         /// the self counterpart of 0x0D's flag; it selects the three-star
         /// crown above the player's own nameplate.
@@ -6304,4 +6308,4 @@ fn gauge_ms_for_cast_ms(cast_ms: u32) -> u32 {
 pub const INSTANT_ACTION_LOCK_MS: u32 = 1000;
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

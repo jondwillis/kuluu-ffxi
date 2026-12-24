@@ -1284,7 +1284,7 @@ fn job_master_flag_refreshes_on_pos_only_updates() {
     );
 }
 
-fn make_test_entity(id: u32, name: Option<&str>, kind: EntityKind) -> Entity {
+pub(crate) fn make_test_entity(id: u32, name: Option<&str>, kind: EntityKind) -> Entity {
     Entity {
         id,
         act_index: id as u16,
@@ -1484,6 +1484,7 @@ fn team_state_survives_a_general_update_and_folds_ballista_info_in() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        invis: None,
         job_master_display: None,
     });
     entity.ballista_info = None;
@@ -1787,6 +1788,7 @@ fn entity_patched_by_id_sets_name_on_existing_entity() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        invis: None,
         job_master_display: None,
         ballista_info: None,
         team_word: None,
@@ -1817,6 +1819,7 @@ fn entity_patched_by_act_index_resolves_when_id_unknown() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        invis: None,
         job_master_display: None,
         ballista_info: None,
         team_word: None,
@@ -1851,6 +1854,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        invis: None,
         job_master_display: None,
         ballista_info: None,
         team_word: None,
@@ -1873,6 +1877,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
             away: None,
             gm_level: None,
             gm_icon: None,
+            invis: None,
             job_master_display: None,
             ballista_info: None,
             team_word: None,
@@ -1893,6 +1898,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        invis: None,
         job_master_display: None,
         ballista_info: None,
         team_word: None,
@@ -1926,6 +1932,7 @@ fn entity_patched_away_and_anonymous_reach_the_self_flags() {
         away: Some(away),
         gm_level: None,
         gm_icon: None,
+        invis: None,
         job_master_display: None,
         ballista_info: None,
         team_word: None,
@@ -1962,6 +1969,7 @@ fn entity_patched_new_character_sets_and_clears_the_self_marker() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        invis: None,
         job_master_display: None,
         ballista_info: None,
         team_word: None,
@@ -1999,6 +2007,7 @@ fn entity_patched_job_master_display_sets_and_clears_the_self_flag() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        invis: None,
         job_master_display: Some(job_master_display),
         ballista_info: None,
         team_word: None,
@@ -2076,6 +2085,7 @@ fn entity_patched_for_unknown_entity_is_dropped() {
         away: None,
         gm_level: None,
         gm_icon: None,
+        invis: None,
         job_master_display: None,
         ballista_info: None,
         team_word: None,

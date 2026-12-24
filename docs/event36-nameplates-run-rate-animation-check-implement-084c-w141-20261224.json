@@ -1,0 +1,44 @@
+{
+ "id": "event36-nameplates-run-rate-animation-check-implement-084c-w141-20261224",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w141",
+ "identity": {
+  "kuluu": "commit 6cb48d56d (build/implement-084c-w116/bin/kuluu-6cb48d56d), baseline, --timing (30 FPS) and --fps-cap 20",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, build/reference-november, --timing",
+  "server": "shared xi-trial, host laptop",
+  "characters": "Surveysixn (Kuluu), Surveysixr (reference)",
+  "inputs": "!zone 261, !cs 36, Enter about every 5 to 7 s"
+ },
+ "nameplates": {
+  "bead": "kuluu-next-f6s0.67.84",
+  "observed": [
+   "Reference draws no name on the original Ygnas leafkin and on the maids in the compared frames. Kuluu draws Ygnas and Fremilla there (pair-e3-e9, pair-e10-e16, pair-alter-ego-and-maids).",
+   "Reference DOES draw 'Ygnas' on the second leafkin that appears for the Trust lines (ref-trust-ygnas-named.png). So 'event actors never have a name' is false.",
+   "Both clients draw both player names while the player is shown during the event."
+  ],
+  "packets": "0x00E is identical on both clients (ref-0x00e.json, kuluu-0x00e-trace.log). Every event actor 17846780-787 and 796 has flags1 low byte 6 (CUTSCENE_ONLY) and name_vis byte 0. 780-785 carry model 52 and name 'blank'; m_flags 0x3 for 780-785 and 0x1b for 786, 787, 796. A status-6 rule alone does not explain the named second leafkin unless that actor is not one of these; its index is not established.",
+  "reference_memory": "Flag words at +0x120..+0x134 and names per step are in ref-actor-words-step16.txt. No bit was tied to name visibility. Event actor positions at record +0x04 read 0, so frames were not mapped to indices.",
+  "kuluu_existing_rule": "kuluu-render-world/src/nameplate_billboard.rs other_name_withheld: in a loaded event, 0x92 hides the name, else a 0x4E show cue overrides the server flags (docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json). Which of 0x92 or 0x4E event 36 runs on these actors is not established (no bytecode decode without a build).",
+  "rule": "not established",
+  "result": "different"
+ },
+ "run_clip_rate": {
+  "bead": "kuluu-next-f6s0.67.85",
+  "reference_frames_per_yalm": 3.75,
+  "kuluu_30fps": {"client_fps": 29.5, "frames_per_yalm": [3.55, 3.62, 3.66, 3.69], "trace": "k30-walk-a.json"},
+  "kuluu_20fps": {"client_fps": 19.9, "frames_per_yalm": [3.49, 3.52, 3.36], "trace": "animation-glitch/fps20/trace*.json"},
+  "finding": "At a steady 20 FPS cap the clip is 0.90 to 0.94 of the reference; at 30 FPS 0.95 to 0.98. The 3.0 to 3.2 of the loaded w128 run did not reproduce. A large dependence on a steady frame rate is not shown; host-load stalls remain the untested suspect. 60 FPS was not run."
+ },
+ "animation_glitch_report": {
+  "bead": "kuluu-next-f6s0.67.86",
+  "seen": "Kuluu's own character (21) switches idl/wlk/run every 30 to 100 ms for 0.6 to 1.7 s during event 36: at 30 FPS at trace t=71.4 and 257.8-259.5 s (13 to 17 restarts per burst), and again at 20 FPS (t=75.4 and 283-284 s). Clips wlk0/wlk1, idl0/idl1, run0/run1; wlk0 restarts from frame 8-10 to under 1.",
+  "outside_event": "Not seen: walk then idle before !cs 36 is one run0 and one idl0 start.",
+  "doubled": "The trace puts several event actors at one drawn point for long spans (780/782/784/785). The entities query and the trace carry no drawn/hidden flag, and the sampled frame bursts show no visible double. Not established either way.",
+  "blends": "Two clips in one slot occur as blends (also on event actors); not compared with a reference motion trace.",
+  "not_done": "No reference motion trace.",
+  "first_cause": "Clip restart on the player's own actor between idle and walk while the event runs. The code cause is not examined.",
+  "evidence": "animation-glitch/fps30, animation-glitch/fps20 (traces, ents.jsonl, burst frames)"
+ },
+ "evidence_dir": "artifacts/implement-084c-w141/",
+ "cleanup": "Both characters returned to zone 103 (-752, 216, -11.65), their position at launch. Surveysixn was KO'd there at launch and is now alive."
+}

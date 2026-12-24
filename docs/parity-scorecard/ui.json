@@ -78,29 +78,29 @@
    "scenario": "Menu and window text size: list rows, help line, chat lines and panel titles",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 6d2484df8: items list 12/12, help 11/12, chat 11/11.5, titles 7/7 px are inside tolerance. Equipment list rows 10/12 and item description 10/12 (0.83) are outside.",
+   "reason": "Kuluu 68e021d6d: capitals mostly 0.92 to 1.0, but the monospace face is heavier and wider: stem width 1.25 to 1.37 on help, list rows and chat, chat string width up to 1.16, help up to 1.10. Pill labels are thinner (stem 0.72 to 0.80). Currencies rows cap 0.75.",
    "bead": "kuluu-next-zqlo.31.11",
-   "evidence": "docs/ui-size-check-batch4-implement-084c-w117-20261224.json; artifacts/implement-084c-w117/{items_kuluu,crop_equipment_list}.png",
+   "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/text_metrics.json",
    "identity": "november"
   },
   {
    "family": "ui",
    "scenario": "Treasure pool Cast Lot / Pass popup: row style (pill rows)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference draws Cast Lot and Pass as pill buttons, the selected one orange with the cursor hand. Kuluu code (8fd68df51, hud/treasure_window.rs present_decision_window) builds plain rows. Code reading only for Kuluu; no Kuluu frame taken.",
+   "reason": "Kuluu 68e021d6d: Cast Lot and Pass are pill rows with the selected row brown, pitch 16 on both. The popup left edge is 194 against 148 px (placement is a separate row).",
    "bead": "kuluu-next-zqlo.32",
-   "evidence": "docs/menu-row-style-reference-implement-c399-w58-20261224.json; artifacts/implement-c399-w58/23-treasure-action-row1.png, 24-treasure-action-row2.png",
+   "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/treasure_popup_zoom.png",
    "identity": "c399-w58-menu-rows"
   },
   {
    "family": "ui",
    "scenario": "Pill menu titles: whole title stays clear of the first row",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 6d2484df8: the first pill covers the lower half of Commands, Status, Item, Config and Magic Spells titles; title offset 6.5 to 8 against 5.5 px.",
+   "reason": "Kuluu 68e021d6d: Commands, Status, Item, Config, Magic Spells and Abilities titles are whole, clear of the first pill and of the panel above; title y 49 against 49.5 to 50. ui_box_measure reads cap 6 against 7 px on four titles; the size is scored on the text size row.",
    "bead": "kuluu-next-zqlo.31.16",
-   "evidence": "docs/ui-size-check-batch4-implement-084c-w117-20261224.json; artifacts/implement-084c-w117/{crop_mainmenu_title,crop_itemmenu_title}.png",
+   "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/titles_top.png",
    "identity": "november"
   },
   {

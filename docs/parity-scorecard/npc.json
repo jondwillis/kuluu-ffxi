@@ -4566,6 +4566,16 @@
    "bead": "kuluu-next-f6s0.67.78",
    "evidence": "docs/chocobo-idle-event-animation-speed-check-implement-084c-w128-20261224.json; artifacts/implement-084c-w128/k91-walk2.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event 36 (Ceizak): overhead names on event actors Ygnas, Fremilla and Heartwing",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 6cb48d56d draws names on the original Ygnas and the maids; the reference draws none there, but does draw one on the second Ygnas of the Trust lines. 0x00E is identical; the rule is not established.",
+   "bead": "kuluu-next-f6s0.67.84",
+   "evidence": "docs/event36-nameplates-run-rate-animation-check-implement-084c-w141-20261224.json; artifacts/implement-084c-w141/pair-e10-e16.png, ref-trust-ygnas-named.png",
+   "identity": "november"
   }
  ]
 }

@@ -739,9 +739,9 @@
    "scenario": "Waterfall surface at the North Gustaberg falls (-200, 5.7, 459.3): spray and sheet layers at the arrival pose",
    "status": "different",
    "bead": "kuluu-next-fk50.15.6",
-   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (reference-november worktree, clean), exe sha256 34e15b0104e8..., game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline via launcher prepare_profile (effective settings match=true), 1280x720, host MacBookPro; Kuluu target/debug/kuluu sha256 a626c1082e2b... --graphics-profile saved with explicit 30 FPS settings (AA off, vanilla filtering, draw distance 1.0, lights, shadows, bloom, fog off; artifacts/survey-485f/w15/wf-nat2/effective-graphics.json), 2560x1440; 2026-12-01; pair jwref1102/jwnat1102 chars 7/8 DB-staged at zone 106 (-200, 5.7, 459.3), both clients present at once; frames artifacts/survey-485f/w15/wf-ref/p10.png and burstb-00..07.png vs artifacts/survey-485f/w15/wf-nat2/p10.png and burst-00..07.png; camera matrices artifacts/survey-485f/w15/wf-nat2/p10-world.json (Kuluu) and request cam (reference)",
+   "evidence": "artifacts/implement-c399-w69/ng (m1-m4, n1-n4 frame pairs), identity.json",
    "reason_class": "needs-fix",
-   "reason": "Camera now matched: reference view matrix gives camera 3.0 behind, 0.7 above the player, forward pitch 0.381 up; Kuluu chase pitch set to -0.396 up with the right stick (limit of the stick step, 0.015 rad off), same yaw, Vana time 21:22 vs 21:15. At that pose the reference shows bright white spray with radial streaks, a concentric splash ring above the player and a soft pink-grey sheet at the lip. Kuluu shows an even darker grey sheet with a visible square tile grid across the whole view, no streaks and no ring. Mean luminance of the upper view 196 vs 156 and mid view 145 vs 91. Both animate over a 1.6 s burst; Kuluu frame-to-frame change is about 0.6 of the reference. The earlier pose mismatch is ruled out as the cause.",
+   "reason": "Paired 2026-12-24 on cb3b4f1fd, camera matched pixelwise, Vana 21:27: spray streaks and sheets now match (Kuluu/reference per channel: upper sheet 0.98-0.99, mid 1.02-1.03, lip 0.96-0.97, basin 0.88-0.90). The reference also draws a concentric ripple ring above the player at about (640,250) in all 8 frames; Kuluu draws none.",
    "identity": "november"
   },
   {
@@ -1546,8 +1546,8 @@
    "identity": "november",
    "scenario": "Reisenjima river rp01 pose: water surface colour",
    "bead": "kuluu-next-fk50.15.3",
-   "evidence": "docs/world-render-planCD-paired-observations-w48-20261202.json scenarios 291",
-   "reason": "Reference water is dark blue and clear with the bank visible below; Kuluu water is opaque grey with streaks, at 8 and 20 yalms from the emitter with matched camera.",
+   "evidence": "artifacts/implement-c399-w69/riv (b, c1-c6 frame pairs), identity.json",
+   "reason": "Paired 2026-12-24 on cb3b4f1fd at !pos -577.31 -40.2 -99.55, view matched, Vana 12:00, 6 frames: hue and clarity now agree and the bank matches (1.00), but Kuluu water is darker (front box 0.77, right 0.80, left 0.90, far right 0.90-0.92) with weaker bright flow streaks. Kuluu also draws a ripple ring at the feet that the reference does not show.",
    "reason_class": "needs-fix"
   },
   {
@@ -2498,9 +2498,9 @@
    "scenario": "Monster family evil weapon: Smite of Rage action pose (raised arms)",
    "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/world-render-mobskill-dense-paired-observations-survey-131d-w167-20261206.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu saved launch --fps-cap 60, reference leg 30 fps, Kuluu key-drive burst 30 fps, survey-131d-w167 2026-12-06",
+   "evidence": "docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json | artifacts/implement-c399-w67/ | ref pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd, Mac mini local slot 0 (synthetic fixtures, not LSB-produced behaviour), implement-c399-w67 2026-12-24",
    "identity": "november",
-   "reason": "Dense capture: both clients show the mob rise on its hind legs with both arms raised about 0.5 s before the hit (reference 5.6-5.9 s, Kuluu 5.6-5.8 s), then a white-gold flash and radial starburst on the player that fades over about 0.6 s (reference 6.2-6.7 s, Kuluu 6.1-6.7 s). The single-frame absence was timing. Kuluu burst is a little less dense; within tolerance."
+   "reason": "Dense paired runs x2: both clients play wz00 and wz10, raise both arms and burst on the player with the same evw_ generators. Single-frame absence was timing."
   },
   {
    "family": "world-render",
@@ -2525,9 +2525,9 @@
    "scenario": "Monster family slime: Fluid Toss bubble burst effect",
    "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/world-render-mobskill-dense-paired-observations-survey-131d-w167-20261206.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu saved launch --fps-cap 60, reference leg 30 fps, Kuluu key-drive burst 30 fps, survey-131d-w167 2026-12-06",
+   "evidence": "docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json | artifacts/implement-c399-w67/ | ref pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd, Mac mini local slot 0 (synthetic fixtures, not LSB-produced behaviour), implement-c399-w67 2026-12-24",
    "identity": "november",
-   "reason": "Dense capture: both clients show the Ooze raise its tendrils, a violet flash at the Ooze, then bubbles and a violet-white burst on the player that fades by about 1 s (reference peak 3.7-3.9 s, Kuluu 3.5-3.8 s). The single-frame absence was timing. Kuluu burst is slightly dimmer with a green tint late in the fade; within tolerance."
+   "reason": "Dense paired runs x2: both clients show the flash, bubbles and violet-white burst on the player with the same slm_ generators. Single-frame absence was timing."
   },
   {
    "family": "world-render",

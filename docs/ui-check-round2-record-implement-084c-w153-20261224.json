@@ -1,0 +1,36 @@
+{
+ "date": "2026-12-24",
+ "worker": "implement-084c-w153",
+ "beads": ["kuluu-next-zqlo.31.16", "kuluu-next-zqlo.31.11", "kuluu-next-zqlo.31.5", "kuluu-next-zqlo.32", "kuluu-next-f6s0.27.2.5.4", "kuluu-next-zqlo.31.20"],
+ "kuluu": "commit 68e021d6d (batch 6 binary), baseline menu profile, local server slot 0 (--why db), Surveynat NIN99/WHM49, West Ronfaure",
+ "reference": "stored frames named by docs/ui-check-round2-spec-implement-084c-w143-20261224.json; long chat draft: live, baseline profile, Surveyref on the same local server",
+ "frames": "artifacts/implement-084c-w153/ (Kuluu 2560x1440, halved before measurement)",
+ "runsheet_corrections": [
+  "The inventory is already 30/30, so section G needs only !addtreasure 16534.",
+  "The '/' draft has no mode prompt; open the input with space to test 'Say>'.",
+  "pair_drive text stopped the '/say ...' draft before 'nineteen twenty'."
+ ],
+ "not_run": ["section A round 2 extra windows (kuluu-next-zqlo.31.15, worker implement-084c-w157), including the macro cell label read", "animation burst: still frames only, so no observation about the reported animation fault"],
+ "titles": {"result": "six titles clear of the first pill and of the panel above (titles_top.png)", "ui_box_measure": "title y_center 49.0 against 49.5 to 50.0; cap 6 against 7 px (0.857) on Commands, Config, Magic Spells, Abilities, Help and Network; 6/6 on Status and Item; the shared-string tool reads Commands cap 8/8, width 1.015"},
+ "status": {"menu": "panel 112 px at x 1152; Trust Ascension inside its pill", "window": "no help text or rule through the panel; hint text x 136"},
+ "text_weight": {
+  "tool": "shared strings, both sides at 1280x720; ratios Kuluu/reference; text_metrics.json and text_metrics_pills.json",
+  "help_bar": {"stem": [1.29, 1.30], "capital": [0.92, 1.0], "x_height": 0.875, "string_width": [1.06, 1.10]},
+  "item_list_rows": {"stem": [1.28, 1.32], "capital": [0.92, 1.0], "x_height": 1.0, "string_width": [0.93, 1.03]},
+  "chat_lines": {"stem": [1.25, 1.37], "capital": [1.0, 1.17], "x_height": 1.0, "string_width": [1.09, 1.16]},
+  "pill_labels": {"stem": [0.72, 0.80], "capital": 1.0, "x_height": 0.857, "string_width": [0.90, 0.99]},
+  "reading": "The user's 'too bold and large' holds for the monospace default face (help, list, chat): stems 1.25 to 1.37 and chat strings up to 1.16. Pill labels are the opposite: thinner than the reference."
+ },
+ "composer": {"reference": "a long draft scrolls left inside the input; the 'Say' mode tab above the input stays in view (pchat_long_ref.png)", "kuluu": "the inline 'Say>' prompt scrolls out of view, 'y>' remains (pchat_long_kuluu.png)", "result": "different"},
+ "currencies_and_status_pages": {
+  "matched": "Currencies cursor row is pink text with no orange bar; title bar and chrome match; the left Status window is hidden on Currencies on both sides",
+  "different": ["Currencies rows: capital 9 against 12 px (0.75), string width 0.83, italic against upright", "Combat Skills 'Hand-to-Hand300', 'Marksmanship373', 'Great Katana368' and Job Levels 'Puppetmaster75' have no gap between label and value (combat_collision.png)"]
+ },
+ "treasure_popup": {"result": "pill rows on Cast Lot and Pass, pitch 16 on both sides", "also_seen": "popup left edge 194 against 148 px; the reference popup overlaps the pool panel (treasure_popup_zoom.png)"},
+ "trust_ascension_femain": "no help-bar title through the Status panel; help text and seven rows as artifacts/implement-084c-w54/r03_femain.png (femain_kuluu.png)",
+ "gross_faults": [
+  "Drop confirmation: one 'Commands' panel about 220 px wide replaces the Item submenu; the reference keeps the Item panel and draws a 112 px Yes/No panel at y 124 (panels_right.png)",
+  "Long chat draft loses the mode prompt (pchat_crops.png)",
+  "Skill and job level labels touch their values (combat_collision.png)"
+ ]
+}
