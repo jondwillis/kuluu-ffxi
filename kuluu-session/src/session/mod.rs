@@ -2656,19 +2656,43 @@ fn named_event_trigger(
 /// (`docs/trial-goldens/zone-arrival-ferry-selbina-impl-cc-w-n4-20261213.json`).
 const ZONE_IN_EVENT_HOLD_MAX: std::time::Duration = std::time::Duration::from_secs(75);
 
-/// Whether the zone-in event of a 0x00A LOGIN still waits for the viewer's
-/// [`AgentCommand::ZoneArrivalReady`]. A headless session never waits, and the wait ends at
-/// [`ZONE_IN_EVENT_HOLD_MAX`].
-fn hold_zone_in_event(
-    event: Option<&decode::ZoneInEvent>,
-    player_driven: bool,
+/// The viewer-arrival hold of a zone that opened in an event. A player-driven session holds the
+/// 0x00A zone-in event, and any event a 0x032, 0x033 or 0x034 starts before the arrival is ready,
+/// so that none runs under the load screen. The Manaclipper arrival is two chained events: event 12
+/// only places the player, and event 10 is the cutscene. A headless session never waits, and the
+/// wait ends at [`ZONE_IN_EVENT_HOLD_MAX`].
+#[derive(Default)]
+struct ZoneInHold {
+    /// This zone's 0x00A carried a zone-in event.
+    arrival_event: bool,
+    /// [`AgentCommand::ZoneArrivalReady`] came.
     arrival_ready: bool,
-    since: &mut Option<std::time::Instant>,
-) -> bool {
-    if event.is_none() || !player_driven || arrival_ready {
-        return false;
+    /// [`AgentCommand::ZoneInPlacementRelease`] came.
+    placement_released: bool,
+    /// When the first load was held.
+    since: Option<std::time::Instant>,
+}
+
+impl ZoneInHold {
+    /// Whether a participant load that is ready to begin still waits. `zone_in_load` marks the load
+    /// of the 0x00A event itself. The placement release lets that load run, and any load while the
+    /// player has no position yet, since only an event can then set one.
+    fn holds(&mut self, zone_in_load: bool, player_driven: bool, unplaced: bool) -> bool {
+        let placing = self.placement_released && (zone_in_load || unplaced);
+        if !self.arrival_event || !player_driven || self.arrival_ready || placing {
+            return false;
+        }
+        self.since
+            .get_or_insert_with(std::time::Instant::now)
+            .elapsed()
+            < ZONE_IN_EVENT_HOLD_MAX
     }
-    since.get_or_insert_with(std::time::Instant::now).elapsed() < ZONE_IN_EVENT_HOLD_MAX
+}
+
+/// Whether `pos` is the origin a LOGIN leaves the player at when an event has to place it.
+fn is_unplaced(pos: Vec3) -> bool {
+    const EPS: f32 = 1e-2;
+    pos.x.abs() <= EPS && pos.y.abs() <= EPS && pos.z.abs() <= EPS
 }
 
 /// GP_SERV_COMMAND_SHOP_OPEN, vendor/server/src/map/packets/s2c/0x03e_shop_open.h:
