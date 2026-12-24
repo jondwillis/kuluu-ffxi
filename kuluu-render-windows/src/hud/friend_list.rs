@@ -10,7 +10,8 @@ use crate::hud::list_view;
 use crate::hud::menu::DynamicMenu;
 use crate::hud::menu_cell_art::{self, MenuCellCursor, FOCUS_TINT};
 use crate::hud::menu_list;
-use crate::hud::style::{self, space, text_size, theme};
+use crate::hud::pixel_shape;
+use crate::hud::style::{self, space, text_size, theme, Length};
 use crate::hud::typography::MenuLabelFace;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 pub use kuluu_render_ui::menu_nav::FriendView;
@@ -28,8 +29,54 @@ pub const UNREGISTERED_ID: &str = "FFXI ID:00-0";
 pub const MESSAGE_COLUMNS: [&str; 4] = ["From", "To", "Type", "Date"];
 /// The reference list text colour for the empty notice.
 const EMPTY_TEXT: Color = Color::srgb_u8(255, 160, 200);
-/// The reference list pane and the Online Stat. chooser have one width.
-const PANE_WIDTH: Val = Val::Rem(23.0);
+const CHOOSER_HEIGHT: Length = Length::points(64.0);
+/// The pitch of the chooser's three choices.
+const CHOICE_WIDTH: Length = Length::points(104.0);
+const CHOICE_ICON: Length = Length::points(32.0);
+const CHOICE_TOP: Length = Length::points(7.0);
+const CHOICE_GAP: Length = Length::points(4.0);
+const STAR_SIZE: f32 = 14.0;
+/// The star straddles the lower edge of the choice icon.
+const STAR_TOP: Length = Length::points(32.0);
+/// Choice glyphs, on the icon's point grid.
+const PULSE_SPANS: &[pixel_shape::Span] = &[
+    [4.0, 15.0, 6.0, 3.0],
+    [9.0, 11.0, 3.0, 6.0],
+    [11.0, 7.0, 3.0, 6.0],
+    [14.0, 11.0, 3.0, 8.0],
+    [16.0, 17.0, 3.0, 8.0],
+    [19.0, 15.0, 3.0, 6.0],
+    [21.0, 15.0, 7.0, 3.0],
+];
+const DOT_SPANS: &[pixel_shape::Span] = &[
+    [6.0, 14.0, 4.0, 4.0],
+    [14.0, 14.0, 4.0, 4.0],
+    [22.0, 14.0, 4.0, 4.0],
+];
+const STAR_SPANS: &[pixel_shape::Span] = &[
+    [6.0, 0.0, 2.0, 2.0],
+    [5.0, 2.0, 4.0, 2.0],
+    [0.0, 4.0, 14.0, 2.0],
+    [2.0, 6.0, 10.0, 2.0],
+    [3.0, 8.0, 8.0, 2.0],
+    [2.0, 10.0, 4.0, 2.0],
+    [8.0, 10.0, 4.0, 2.0],
+    [1.0, 12.0, 3.0, 2.0],
+    [10.0, 12.0, 3.0, 2.0],
+];
+const GLYPH_COLOR: Color = Color::srgb_u8(50, 80, 150);
+const STAR_COLOR: Color = Color::srgb_u8(230, 196, 70);
+/// Message column widths, from the reference column starts (8, 88, 160, 224
+/// points into the pane). The last column takes the rest.
+const MESSAGE_COLUMN_WIDTHS: [Length; 3] = [
+    Length::points(80.0),
+    Length::points(72.0),
+    Length::points(64.0),
+];
+const HEADER_INSET: Length = Length::points(8.0);
+/// The empty notice stands one row and a half below the cursor row.
+const EMPTY_NOTICE_GAP: Length = Length::points(8.0);
+const EMPTY_NOTICE_INSET: Length = Length::points(36.0);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum OnlineStatus {
@@ -79,6 +126,24 @@ pub struct FriendListState {
     pub online: OnlineStatus,
 }
 
+/// The help bar's title box over the To List and Messages views: the FFXI ID
+/// on two lines. The box is captioned [`HANDLE_TITLE`].
+pub fn handle_box_text(state: &FriendListState) -> String {
+    state
+        .own_id
+        .as_deref()
+        .unwrap_or(UNREGISTERED_ID)
+        .replacen(' ', "\n", 1)
+}
+
+/// Whether the help bar shows the handle box for this level.
+pub fn shows_handle_box(kind: MenuKind) -> bool {
+    matches!(
+        kind,
+        MenuKind::FriendView(FriendView::ToList | FriendView::Messages)
+    )
+}
+
 /// Help-bar title and hint of a Friend List level.
 pub fn help_for(kind: MenuKind, cursor: usize) -> (&'static str, String) {
     match kind {
@@ -114,6 +179,8 @@ struct ChooserChoice(usize);
 #[derive(Component)]
 struct ChooserMark(usize);
 #[derive(Component)]
+struct PanePointer;
+#[derive(Component)]
 struct ChooserIcon(usize);
 
 /// Draws the three views and tells the Communication list to offer the row.
@@ -148,8 +215,8 @@ fn spawn_friend_panels(mut commands: Commands) {
     node.position_type = PositionType::Absolute;
     node.top = space::BELOW_TOP_ROW.val();
     node.left = space::MARGIN.val();
-    node.width = PANE_WIDTH;
-    node.min_height = Val::Rem(15.5);
+    node.width = space::LIST_PANE_WIDTH.val();
+    node.min_height = space::LIST_PANE_HEIGHT.val();
     node.display = Display::None;
     commands
         .spawn((
@@ -179,10 +246,10 @@ fn spawn_friend_panels(mut commands: Commands) {
         .plus(space::PANEL_WIDTH)
         .plus(space::GUTTER)
         .val();
-    node.width = PANE_WIDTH;
+    node.width = space::LIST_PANE_WIDTH.val();
+    node.height = CHOOSER_HEIGHT.val();
     node.flex_direction = FlexDirection::Row;
     node.justify_content = JustifyContent::Center;
-    node.column_gap = Val::Rem(2.5);
     node.display = Display::None;
     commands
         .spawn((
@@ -195,43 +262,80 @@ fn spawn_friend_panels(mut commands: Commands) {
         ))
         .with_children(|p| {
             for (i, status) in OnlineStatus::ALL.into_iter().enumerate() {
-                p.spawn(Node {
-                    flex_direction: FlexDirection::Column,
-                    align_items: AlignItems::Center,
-                    min_width: Val::Rem(4.0),
-                    ..default()
-                })
-                .with_children(|c| {
-                    // Kuluu-owned stand-in for the reference's choice icons.
-                    c.spawn((
-                        ChooserIcon(i),
-                        MenuCellCursor::Hidden,
-                        Node {
-                            width: Val::Rem(1.7),
-                            height: Val::Rem(1.7),
-                            border_radius: BorderRadius::all(Val::Percent(50.0)),
-                            ..default()
-                        },
-                        menu_list::note_icon_fill(theme::TITLE),
-                    ))
-                    .with_children(menu_cell_art::spawn_list_pointer_anchor);
-                    c.spawn((
-                        ChooserMark(i),
-                        Text::new(""),
-                        style::text_font(text_size::BODY.pt()),
-                        TextColor(theme::CURSOR),
-                    ));
-                    c.spawn((
-                        ChooserChoice(i),
-                        MenuLabelFace,
-                        Text::new(status.label()),
-                        style::text_font(text_size::BODY.pt()),
-                        TextColor(theme::TEXT),
-                        style::text_outline(),
-                    ));
-                });
+                spawn_choice(p, i, status);
             }
         });
+}
+
+/// One choice: a Kuluu-owned icon and glyph, the current-choice star over its
+/// lower edge, and the label.
+fn spawn_choice(parent: &mut ChildSpawnerCommands, i: usize, status: OnlineStatus) {
+    parent
+        .spawn(Node {
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::Center,
+            width: CHOICE_WIDTH.val(),
+            padding: UiRect::top(CHOICE_TOP.val()),
+            row_gap: CHOICE_GAP.val(),
+            ..default()
+        })
+        .with_children(|c| {
+            c.spawn((
+                ChooserIcon(i),
+                MenuCellCursor::Hidden,
+                Node {
+                    width: CHOICE_ICON.val(),
+                    height: CHOICE_ICON.val(),
+                    flex_shrink: 0.0,
+                    justify_content: JustifyContent::Center,
+                    align_items: AlignItems::Center,
+                    border_radius: BorderRadius::all(Val::Percent(50.0)),
+                    ..default()
+                },
+                menu_list::note_icon_fill(theme::TITLE),
+            ))
+            .with_children(|icon| {
+                menu_cell_art::spawn_list_pointer_anchor(icon);
+                spawn_choice_glyph(icon, status);
+            });
+            c.spawn((
+                ChooserChoice(i),
+                MenuLabelFace,
+                Text::new(status.label()),
+                style::text_font(text_size::VALUE),
+                TextColor(theme::TEXT),
+                style::text_outline(),
+            ));
+            c.spawn((
+                ChooserMark(i),
+                Node {
+                    position_type: PositionType::Absolute,
+                    top: STAR_TOP.val(),
+                    ..default()
+                },
+                Visibility::Hidden,
+            ))
+            .with_children(|mark| {
+                pixel_shape::spawn_shape(mark, STAR_SIZE, STAR_SIZE, STAR_SPANS, STAR_COLOR);
+            });
+        });
+}
+
+fn spawn_choice_glyph(icon: &mut ChildSpawnerCommands, status: OnlineStatus) {
+    let size = CHOICE_ICON.pt();
+    match status {
+        OnlineStatus::Online => {
+            pixel_shape::spawn_shape(icon, size, size, PULSE_SPANS, GLYPH_COLOR)
+        }
+        OnlineStatus::Away => pixel_shape::spawn_shape(icon, size, size, DOT_SPANS, GLYPH_COLOR),
+        OnlineStatus::Invisible => {
+            icon.spawn((
+                Text::new("?"),
+                style::text_font(CHOICE_ICON.times(0.75)),
+                TextColor(GLYPH_COLOR),
+            ));
+        }
+    }
 }
 
 fn open_view(mode: &InputMode) -> Option<(FriendView, usize)> {
@@ -248,7 +352,7 @@ fn text_line(parent: &mut ChildSpawnerCommands, text: impl Into<String>, color: 
     parent
         .spawn((
             Text::new(text),
-            style::text_font(text_size::BODY.pt()),
+            style::text_font(text_size::NAME),
             TextColor(color),
         ))
         .id()
@@ -259,7 +363,7 @@ struct FriendNodes<'w, 's> {
     panel: Query<'w, 's, &'static mut Node, (With<FriendPanel>, Without<FriendChooser>)>,
     chooser: Query<'w, 's, &'static mut Node, (With<FriendChooser>, Without<FriendPanel>)>,
     body: Query<'w, 's, Entity, With<FriendPanelBody>>,
-    marks: Query<'w, 's, (&'static ChooserMark, &'static mut Text), Without<ChooserChoice>>,
+    marks: Query<'w, 's, (&'static ChooserMark, &'static mut Visibility)>,
     choices: Query<'w, 's, (&'static ChooserChoice, &'static mut TextColor)>,
     icons: Query<
         'w,
@@ -326,14 +430,14 @@ fn update_friend_panels(
         }
     }
     if let Some((_, cursor)) = status_view {
-        for (mark, mut text) in marks.iter_mut() {
+        for (mark, mut visibility) in marks.iter_mut() {
             let want = if OnlineStatus::from_index(mark.0) == Some(state.online) {
-                "*"
+                Visibility::Inherited
             } else {
-                ""
+                Visibility::Hidden
             };
-            if text.0 != want {
-                text.0 = want.to_string();
+            if *visibility != want {
+                *visibility = want;
             }
         }
         for (choice, mut color) in choices.iter_mut() {
@@ -349,8 +453,8 @@ fn update_friend_panels(
     }
     let key = list_view.map(|(v, c)| (v, c, (*state).clone()));
     let unchanged = match (&*shown, &key) {
-        (Some((v, _, s)), Some((nv, _, ns))) => {
-            v == nv && s.entries == ns.entries && s.messages == ns.messages && s.own_id == ns.own_id
+        (Some((v, c, s)), Some((nv, nc, ns))) => {
+            v == nv && c == nc && s.entries == ns.entries && s.messages == ns.messages
         }
         (None, None) => true,
         _ => false,
@@ -363,53 +467,107 @@ fn update_friend_panels(
         return;
     };
     commands.entity(body).despawn_children();
-    let Some((view, _)) = list_view else {
+    let Some((view, cursor)) = list_view else {
         return;
     };
-    let own_id = state
-        .own_id
-        .as_deref()
-        .unwrap_or(UNREGISTERED_ID)
-        .to_string();
     let state = state.clone();
-    commands.entity(body).with_children(|p| {
-        text_line(p, own_id, theme::MUTED);
-        match view {
-            FriendView::ToList => {
-                if state.entries.is_empty() {
-                    text_line(p, EMPTY_LIST_TEXT, EMPTY_TEXT);
-                }
-                for e in &state.entries {
-                    p.spawn(list_view::row_node()).with_children(|row| {
-                        text_line(row, format!("{}  {}", e.handle, e.ffxi_id), theme::TEXT);
-                    });
-                }
-            }
-            FriendView::Messages => {
+    commands.entity(body).with_children(|p| match view {
+        FriendView::ToList => {
+            if state.entries.is_empty() {
+                p.spawn(pointed_row()).with_children(spawn_pane_pointer);
                 p.spawn(Node {
-                    column_gap: Val::Rem(1.2),
-                    ..list_view::row_node()
+                    margin: UiRect::new(
+                        EMPTY_NOTICE_INSET.val(),
+                        Val::ZERO,
+                        EMPTY_NOTICE_GAP.val(),
+                        Val::ZERO,
+                    ),
+                    ..default()
                 })
-                .with_children(|header| {
-                    // The reference opens with the column header selected.
-                    list_view::spawn_column_header_bar(header, true);
-                    for column in MESSAGE_COLUMNS {
-                        text_line(header, column, theme::TEXT);
-                    }
+                .with_children(|notice| {
+                    text_line(notice, EMPTY_LIST_TEXT, EMPTY_TEXT);
                 });
-                for m in &state.messages {
-                    p.spawn(list_view::row_node()).with_children(|row| {
-                        text_line(
-                            row,
-                            format!("{}  {}  {}  {}", m.from, m.to, m.kind, m.date),
-                            theme::TEXT,
-                        );
-                    });
-                }
             }
-            FriendView::OnlineStat => {}
+            let cursor = cursor.min(state.entries.len().saturating_sub(1));
+            for (i, e) in state.entries.iter().enumerate() {
+                let mut node = pointed_row();
+                node.padding = UiRect::horizontal(HEADER_INSET.val());
+                p.spawn(node).with_children(|row| {
+                    if i == cursor {
+                        let (bar, node, fill, _) = list_view::name_row_bar();
+                        row.spawn((bar, node, fill, Visibility::Inherited));
+                        spawn_pane_pointer(row);
+                    }
+                    text_line(row, format!("{}  {}", e.handle, e.ffxi_id), theme::TEXT);
+                });
+            }
         }
+        FriendView::Messages => {
+            p.spawn(message_row()).with_children(|header| {
+                // The reference opens with the column header selected.
+                list_view::spawn_column_header_bar(header, true);
+                spawn_pane_pointer(header);
+                spawn_message_columns(header, MESSAGE_COLUMNS);
+            });
+            for m in &state.messages {
+                p.spawn(message_row()).with_children(|row| {
+                    spawn_message_columns(row, [&m.from, &m.to, &m.kind, &m.date]);
+                });
+            }
+        }
+        FriendView::OnlineStat => {}
     });
+}
+
+/// A list row that leaves the pane pointer, which hangs outside it, unclipped.
+fn pointed_row() -> Node {
+    Node {
+        overflow: Overflow::visible(),
+        ..list_view::row_node()
+    }
+}
+
+fn message_row() -> Node {
+    Node {
+        column_gap: Val::ZERO,
+        padding: UiRect::left(HEADER_INSET.val()),
+        ..pointed_row()
+    }
+}
+
+/// The shared pointer at the pane's left edge, beside the cursor row.
+fn spawn_pane_pointer(row: &mut ChildSpawnerCommands) {
+    row.spawn((
+        PanePointer,
+        MenuCellCursor::Side,
+        Node {
+            position_type: PositionType::Absolute,
+            left: Val::ZERO,
+            top: Val::ZERO,
+            height: Val::Percent(100.0),
+            ..default()
+        },
+    ))
+    .with_children(menu_cell_art::spawn_list_pointer_anchor);
+}
+
+fn spawn_message_columns(row: &mut ChildSpawnerCommands, values: [impl AsRef<str>; 4]) {
+    for (column, value) in values.iter().enumerate() {
+        let node = match MESSAGE_COLUMN_WIDTHS.get(column) {
+            Some(width) => Node {
+                width: width.val(),
+                flex_shrink: 0.0,
+                ..default()
+            },
+            None => Node {
+                flex_grow: 1.0,
+                ..default()
+            },
+        };
+        row.spawn(node).with_children(|cell| {
+            text_line(cell, value.as_ref(), theme::TEXT);
+        });
+    }
 }
 
 #[cfg(test)]
@@ -467,6 +625,61 @@ mod tests {
         app.insert_resource(InputMode::World);
         app.update();
         assert_eq!(pointed(&mut app), [0usize; 0]);
+    }
+
+    fn pane_pointers(app: &mut App) -> usize {
+        let mut q = app.world_mut().query::<&PanePointer>();
+        q.iter(app.world()).count()
+    }
+
+    #[test]
+    fn the_pane_pointer_stands_on_one_row_of_each_list_view() {
+        for view in [FriendView::ToList, FriendView::Messages] {
+            let mut app = view_app(view, 0);
+            assert_eq!(pane_pointers(&mut app), 1, "{view:?}");
+            app.insert_resource(InputMode::World);
+            app.update();
+            assert_eq!(pane_pointers(&mut app), 0, "{view:?}");
+        }
+    }
+
+    #[test]
+    fn the_list_pane_takes_the_shared_pane_size_and_the_chooser_its_width() {
+        let mut app = view_app(FriendView::ToList, 0);
+        let mut panels = app.world_mut().query_filtered::<&Node, With<FriendPanel>>();
+        let panel = panels.single(app.world()).unwrap();
+        assert_eq!(panel.width, space::LIST_PANE_WIDTH.val());
+        assert_eq!(panel.min_height, space::LIST_PANE_HEIGHT.val());
+        let mut choosers = app
+            .world_mut()
+            .query_filtered::<&Node, With<FriendChooser>>();
+        let chooser = choosers.single(app.world()).unwrap();
+        assert_eq!(chooser.width, space::LIST_PANE_WIDTH.val());
+    }
+
+    #[test]
+    fn only_the_current_status_shows_the_star() {
+        let mut app = view_app(FriendView::OnlineStat, 2);
+        let mut marks = app.world_mut().query::<(&ChooserMark, &Visibility)>();
+        let shown: Vec<usize> = marks
+            .iter(app.world())
+            .filter(|(_, v)| **v == Visibility::Inherited)
+            .map(|(mark, _)| mark.0)
+            .collect();
+        assert_eq!(shown, [0]);
+    }
+
+    #[test]
+    fn the_handle_box_splits_the_id_over_two_lines() {
+        assert_eq!(
+            handle_box_text(&FriendListState::default()),
+            "FFXI\nID:00-0"
+        );
+        assert!(shows_handle_box(MenuKind::FriendView(FriendView::Messages)));
+        assert!(!shows_handle_box(MenuKind::FriendView(
+            FriendView::OnlineStat
+        )));
+        assert!(!shows_handle_box(MenuKind::FriendList));
     }
 
     #[test]

@@ -1117,6 +1117,7 @@ fn pane_width_for(kind: MenuKind) -> f32 {
                 MenuKind::EquipmentStorage
                     | MenuKind::EquipmentChoice
                     | MenuKind::ItemAction { .. }
+                    | MenuKind::FriendList
             ) =>
         {
             style::space::PANEL_WIDTH.pt()
@@ -3347,6 +3348,14 @@ mod tests {
         assert!(q
             .iter(app.world())
             .all(|l| l.linebreak == LineBreak::NoWrap));
+    }
+
+    #[test]
+    fn the_friend_list_menu_takes_the_right_column_width() {
+        assert_eq!(
+            pane_width_for(MenuKind::FriendList),
+            style::space::PANEL_WIDTH.pt()
+        );
     }
 
     #[test]

@@ -395,6 +395,8 @@ pub(super) fn spawn_heading(pane: &mut ChildSpawnerCommands, title: &str, subtit
     };
     pane.spawn((
         MenuSubtitle,
+        // The menu face is narrow enough that the line does not widen the list.
+        MenuLabelFace,
         Node {
             height: ROW_HEIGHT.val(),
             margin: UiRect::horizontal(ROW_END.val()),
@@ -1822,5 +1824,9 @@ mod tests {
             .map(|text| text.0.clone())
             .collect();
         assert_eq!(lines, ["+ : Line Edit"]);
+        let mut faces = app
+            .world_mut()
+            .query_filtered::<(), (With<MenuSubtitle>, With<MenuLabelFace>)>();
+        assert_eq!(faces.iter(app.world()).count(), 1);
     }
 }

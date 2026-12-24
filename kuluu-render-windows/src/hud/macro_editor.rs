@@ -22,6 +22,7 @@ use crate::hud::menu_cell_art::FOCUS_TINT;
 use crate::hud::menu_field::{self, MenuField, MenuFieldKind, MenuFieldPlugin};
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::phrase_picker::PhrasePickerView;
+use crate::hud::pixel_shape;
 use crate::hud::style::{self, space, text_size, Length};
 use crate::hud::typography::MenuLabelFace;
 use crate::hud::yes_no_prompt::YesNoPrompt;
@@ -223,6 +224,14 @@ struct GridKeyLabel(usize);
 const BUTTON_OPTIONS_TOP: Length = space::BELOW_TOP_ROW
     .plus(menu_field::STRIP_HEIGHT.times(2.0))
     .plus(space::GUTTER.times(3.0));
+/// The reference Options windows close this far below their last row, which
+/// makes the button one 74 points tall and the line one 80.
+const OPTIONS_BOTTOM: Length = Length::points(9.0);
+/// The Prev and Next arrows.
+const ARROW_WIDTH: f32 = 18.0;
+const ARROW_ROWS: u8 = 9;
+/// Bevy's default line height, so that a macro name clips to its first line.
+const NAME_LINE: Length = text_size::VALUE.times(1.2);
 
 /// Presents the editor grid over [`MacroLibrary`] and keeps the library's
 /// active set and the slot memory in step with the editor level.
@@ -513,8 +522,13 @@ fn spawn_grid_cell(cells: &mut ChildSpawnerCommands, row: MacroRow, col: u8) {
         .spawn((GridCell(slot), state, node, fill, border))
         .with_children(|cell| {
             // The name clips itself: a clipping plate would cut its pointer.
+            // Letters that do not fit wrap onto a hidden line, so the name is
+            // cut between letters.
             cell.spawn(Node {
-                overflow: Overflow::clip_x(),
+                height: NAME_LINE.val(),
+                flex_shrink: 0.0,
+                overflow: Overflow::clip(),
+                align_items: AlignItems::FlexStart,
                 ..default()
             })
             .with_children(|name| {
@@ -524,7 +538,12 @@ fn spawn_grid_cell(cells: &mut ChildSpawnerCommands, row: MacroRow, col: u8) {
                     Text::new(""),
                     text_font(text_size::VALUE),
                     TextColor(theme::TEXT),
-                    TextLayout::no_wrap(),
+                    TextLayout::linebreak(bevy::text::LineBreak::AnyCharacter),
+                    Node {
+                        width: Val::Percent(100.0),
+                        min_width: Val::ZERO,
+                        ..default()
+                    },
                     style::text_outline(),
                 ));
             });
@@ -557,6 +576,9 @@ fn spawn_options_window(
     node.position_type = PositionType::Absolute;
     node.top = top.val();
     node.right = space::MARGIN.val();
+    // The right column's width, whatever the subtitle measures.
+    node.width = space::PANEL_WIDTH.val();
+    node.padding.bottom = OPTIONS_BOTTOM.val();
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
@@ -674,8 +696,8 @@ fn spawn_edit_window(mut commands: Commands) {
                 ..default()
             })
             .with_children(|row| {
-                spawn_header_label(row, FIELD_PREV, "\u{25c4}", "Prev", "");
-                spawn_header_label(row, FIELD_NEXT, "", "Next", "\u{25ba}");
+                spawn_header_label(row, FIELD_PREV, "Prev", true);
+                spawn_header_label(row, FIELD_NEXT, "Next", false);
             });
             w.spawn(Node {
                 column_gap: menu_field::KEY_NAME_GAP.val(),
@@ -715,26 +737,22 @@ fn spawn_edit_window(mut commands: Commands) {
 }
 
 /// Prev or Next, with the arrow on its outer side.
-fn spawn_header_label(
-    row: &mut ChildSpawnerCommands,
-    field: usize,
-    before: &str,
-    label: &str,
-    after: &str,
-) {
+fn spawn_header_label(row: &mut ChildSpawnerCommands, field: usize, label: &str, leads: bool) {
     let (state, mut node, fill, border) = menu_field::field(MenuFieldKind::Label);
     node.column_gap = space::GUTTER.val();
-    let arrow = |glyph: &str| {
-        (
-            Text::new(glyph),
-            text_font(text_size::SMALL),
-            TextColor(theme::DANGER),
-        )
+    let arrow = |head: &mut ChildSpawnerCommands| {
+        pixel_shape::spawn_shape(
+            head,
+            ARROW_WIDTH,
+            f32::from(ARROW_ROWS),
+            &pixel_shape::side_triangle(ARROW_WIDTH, ARROW_ROWS, leads),
+            theme::DANGER,
+        );
     };
     row.spawn((EditField(field), state, node, fill, border))
         .with_children(|head| {
-            if !before.is_empty() {
-                head.spawn(arrow(before));
+            if leads {
+                arrow(head);
             }
             head.spawn((
                 EditFieldText(field),
@@ -744,8 +762,8 @@ fn spawn_header_label(
                 TextColor(theme::TEXT),
                 style::text_outline(),
             ));
-            if !after.is_empty() {
-                head.spawn(arrow(after));
+            if !leads {
+                arrow(head);
             }
             menu_field::spawn_pointer(head);
         });
@@ -1010,6 +1028,42 @@ mod tests {
         assert_eq!(edit_field_step(FIELD_LINE1, GridKey::Up), FIELD_NAME);
         assert_eq!(edit_field_step(FIELD_NAME, GridKey::Up), FIELD_PREV);
         assert_eq!(edit_field_step(FIELD_LAST, GridKey::Down), FIELD_LAST);
+    }
+
+    #[test]
+    fn a_macro_name_is_cut_between_letters() {
+        let mut app = app();
+        app.update();
+        let mut names = app
+            .world_mut()
+            .query_filtered::<(&TextLayout, &ChildOf), With<GridName>>();
+        let found: Vec<(bevy::text::LineBreak, Entity)> = names
+            .iter(app.world())
+            .map(|(layout, parent)| (layout.linebreak, parent.parent()))
+            .collect();
+        assert!(!found.is_empty());
+        for (linebreak, holder) in found {
+            assert_eq!(linebreak, bevy::text::LineBreak::AnyCharacter);
+            let node = app.world().get::<Node>(holder).unwrap();
+            assert_eq!(
+                (node.height, node.overflow),
+                (NAME_LINE.val(), Overflow::clip())
+            );
+        }
+    }
+
+    #[test]
+    fn both_options_windows_are_one_right_column_wide() {
+        let mut app = app();
+        app.update();
+        let mut windows = app
+            .world_mut()
+            .query_filtered::<&Node, Or<(With<MacroGridOptions>, With<EditWindowOptions>)>>();
+        let nodes: Vec<(Val, Val)> = windows
+            .iter(app.world())
+            .map(|node| (node.width, node.padding.bottom))
+            .collect();
+        assert_eq!(nodes, [(space::PANEL_WIDTH.val(), OPTIONS_BOTTOM.val()); 2]);
     }
 
     #[test]
