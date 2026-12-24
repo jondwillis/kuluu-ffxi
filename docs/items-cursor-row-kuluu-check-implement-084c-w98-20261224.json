@@ -1,0 +1,50 @@
+{
+ "title": "Items cursor row after page keys and reopen: Kuluu 3bdcb4df7 against the stored reference",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w98",
+ "bead": "kuluu-next-ucg3.25",
+ "reference_record": "docs/items-cursor-row-rule-implement-084c-w78-20261224.json (reference not launched for this check)",
+ "identity": {
+  "kuluu_commit": "3bdcb4df7",
+  "executable": "build/implement-084c-w88/bin/kuluu-3bdcb4df7",
+  "game": "30261102_0",
+  "server": "shared xi-trial",
+  "character": "Surveyfivn (charid 18)",
+  "settings": "baseline menu, minimal-ui, --timing"
+ },
+ "setup": "28 bag rows excluding gil: 10 existing rows plus items 4096-4113 staged in slots 11-28, removed afterwards.",
+ "goldens": {
+  "items-cursor-row-page-right-twice": "match, cursor.row 18",
+  "items-cursor-row-reopen-then-page-left": "match, cursor.row 4"
+ },
+ "traces": {
+  "from_row_0": [
+   10,
+   18,
+   27,
+   17,
+   9,
+   0
+  ],
+  "from_row_4": [
+   14,
+   22,
+   27,
+   17,
+   9,
+   0
+  ],
+  "from_row_9": [
+   19,
+   27,
+   27,
+   17,
+   9,
+   0
+  ],
+  "keys": "Right, Right, Right, Left, Left, Left",
+  "after_reopen": "(17) Down 18, Left 8"
+ },
+ "reopen_scroll": "Row 14 closed and reopened is drawn as the first row of the list (artifacts/implement-084c-w98/items-after-reopen.png).",
+ "result": "matched: every value equals the reference_traces of the w78 record"
+}
