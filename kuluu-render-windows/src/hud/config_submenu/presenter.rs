@@ -403,13 +403,11 @@ fn spawn_editor(group: &mut ChildSpawnerCommands) {
             ..default()
         })
         .with_children(|bars| {
-            for (channel, (letter, letter_color, fill)) in [
-                ("R", theme::DANGER, RED_FILL),
-                ("G", theme::GOOD, GREEN_FILL),
-                ("B", theme::MUTED, BLUE_FILL),
-            ]
-            .into_iter()
-            .enumerate()
+            for (channel, ((letter, fill), letter_color)) in
+                [("R", RED_FILL), ("G", GREEN_FILL), ("B", BLUE_FILL)]
+                    .into_iter()
+                    .zip(theme::CHANNEL_LETTERS)
+                    .enumerate()
             {
                 bars.spawn(Node {
                     align_items: AlignItems::Center,
