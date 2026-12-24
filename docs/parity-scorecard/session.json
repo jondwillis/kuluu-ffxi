@@ -120,8 +120,8 @@
    "family": "session",
    "scenario": "PlayOnline status request at the lobby (cmd 4 sub 5)",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Source reading: Kuluu sends it once at sign-in, before the lobby connect, with body values from the world-select reply; the two static readings name offsets 0x10..0x18 differently.",
+   "reason_class": "needs-fix",
+   "reason": "Source reading: the game sends the status request at the lobby; Kuluu sends it once at sign-in, before the lobby connect, with body values from the world-select reply. That order differs and is not a chosen change, so the row is needs-fix. Still open inside the fix: the two static readings name body offsets 0x10..0x18 differently; kuluu-next-7m8.27.20 settles the field meanings before it changes the bytes.",
    "bead": "kuluu-next-7m8.27.20",
    "evidence": "docs/playonline-request-comparison-implement-0e8f-w3-20261224.md (source reading, no paired trial)",
    "identity": "november"
