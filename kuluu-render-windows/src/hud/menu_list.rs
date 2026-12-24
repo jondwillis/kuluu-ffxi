@@ -350,7 +350,7 @@ impl Plugin for MenuListPlugin {
         app.add_systems(
             Update,
             (
-                (draw_menu_lists, draw_label_spans).chain(),
+                (draw_menu_lists, draw_label_spans, draw_label_strokes).chain(),
                 draw_row_icons,
                 row_badge::draw,
                 wrap_questions,
@@ -662,6 +662,8 @@ fn label_color(list: &MenuList, mark: CursorRow, slot: usize, row: &MenuListRow)
         }
     } else if let Some(tint) = cursor_tint(list, mark, slot) {
         tint
+    } else if row.pill {
+        theme::PILL_TEXT
     } else {
         theme::TEXT
     }
@@ -1197,6 +1199,44 @@ fn draw_label_spans(
     }
 }
 
+/// Gives each label's outline copies the stroke of its row: the full ring, or
+/// a pill button's soft edge.
+fn draw_label_strokes(
+    lists: Query<(&MenuList, &Children), Changed<MenuList>>,
+    slots: Query<(&MenuListSlot, &Children)>,
+    nodes: Query<&Children>,
+    mut strokes: Query<&mut TextColor, With<style::OutlineStroke>>,
+) {
+    for (list, list_children) in &lists {
+        for (slot, children) in list_children.iter().filter_map(|row| slots.get(row).ok()) {
+            let Some(row) = list.rows.get(slot.0) else {
+                continue;
+            };
+            let holders = children
+                .iter()
+                .filter_map(|cell| nodes.get(cell).ok())
+                .flat_map(|parts| parts.iter())
+                .filter_map(|holder| nodes.get(holder).ok());
+            for layers in holders {
+                // The outline copies are spawned in the order of their offsets.
+                let mut offsets = style::OUTLINE_OFFSETS.iter();
+                for layer in layers.iter() {
+                    let Ok(mut color) = strokes.get_mut(layer) else {
+                        continue;
+                    };
+                    let Some(&offset) = offsets.next() else {
+                        break;
+                    };
+                    let want = slot_pill::stroke_color(row.pill, offset);
+                    if color.0 != want {
+                        color.0 = want;
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// The mark of a row that opens a list: a chevron at the row end, or a solid
 /// white triangle inside the right end of a choice bar, out of the row flow.
 fn draw_mark(
@@ -1285,7 +1325,12 @@ pub(super) mod probe {
     pub fn add_draw(app: &mut App) {
         app.add_systems(
             Update,
-            (draw_menu_lists, draw_label_spans, row_badge::draw)
+            (
+                draw_menu_lists,
+                draw_label_spans,
+                draw_label_strokes,
+                row_badge::draw,
+            )
                 .chain()
                 .in_set(MenuListSet),
         );
@@ -1795,6 +1840,35 @@ mod tests {
         *app.world_mut().get_mut::<MenuList>(entity).expect("list") = list;
         app.update();
         assert_eq!(bars(&app, entity), vec![false, true, false]);
+    }
+
+    #[test]
+    fn a_pill_label_takes_white_ink_and_the_soft_edge_and_a_plain_row_keeps_the_ring() {
+        assert_eq!(theme::PILL_TEXT, Color::WHITE);
+        assert!(theme::PILL_SHADOW.alpha() < style::OUTLINE_STROKE.alpha());
+        let (mut app, list) = app(MenuList {
+            rows: vec![MenuListRow::pill("Auto"), MenuListRow::new("Sort")],
+            ..default()
+        });
+        let shown = shown(app.world(), list);
+        let colors: Vec<Color> = shown.iter().map(|row| row.color).collect();
+        assert_eq!(colors, [theme::PILL_TEXT, theme::TEXT]);
+
+        let world = app.world();
+        let strokes = |row: Entity| -> Vec<Color> {
+            let children = |entity: Entity| world.get::<Children>(entity).into_iter().flatten();
+            children(row)
+                .flat_map(|cell| children(*cell))
+                .flat_map(|holder| children(*holder))
+                .filter(|layer| world.get::<style::OutlineStroke>(**layer).is_some())
+                .map(|layer| world.get::<TextColor>(*layer).unwrap().0)
+                .collect()
+        };
+        let pill = strokes(shown[0].entity);
+        let soft = pill.iter().filter(|c| **c == theme::PILL_SHADOW).count();
+        let clear = pill.iter().filter(|c| **c == Color::NONE).count();
+        assert_eq!((soft, clear), (3, 5));
+        assert_eq!(strokes(shown[1].entity), [style::OUTLINE_STROKE; 8]);
     }
 
     #[test]
