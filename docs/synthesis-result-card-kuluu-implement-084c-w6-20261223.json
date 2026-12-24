@@ -1,0 +1,19 @@
+{
+  "beads": ["kuluu-next-vvvg7"],
+  "actor": "implement-084c-w6",
+  "date": "2026-12-23",
+  "question": "Does Kuluu show the synthesis result item card with the content, placement and lifetime of the stored reference half?",
+  "identities": "Kuluu 8eadd76ab --timing (30 FPS), baseline profile, local server slot 1, Southern San d'Oria, Lobbykone, Fire crystal + bronze ingot (agent synthesize command). Reference half: pin 4cb22de1, docs/synthesis-result-card-implement-3417-w25-20261223.json.",
+  "method": "Key-drive screenshots about every 0.3 s (runs s1, s3, f1) and one 10 fps capture burst on the visible window (run s4), stamped against the s2c 0x06F log line. Run s2 was a burst on an occluded window: blank frames, not used.",
+  "observations": {
+    "content": "Item icon, 'Bronze sheet', 'Bronze forged into a sheet.' at the lower left, directly above the chat log and the result line. The compass hides while the card shows, as in the reference.",
+    "success_s4_burst": "Seconds after 0x06F: opening at 0.08, content by 0.67 (frames between 0.29 and 0.67 dropped), last full 5.28, closing 5.38-5.66, gone by 6.26.",
+    "success_s1": "Request-time stamps (frame rendered up to 0.75 s later): opening by 0.15, full 0.52, last full 5.65, gone 6.02.",
+    "success_s3": "Request-time stamps: opening 0.22, full 0.77, last full 5.77, gone 6.05.",
+    "failure_f1": "SYNTH_SUCCESS_RATE -200: result 1, 'Synthesis failed. You lost the crystal you were using.', no card.",
+    "reference": "Opening 0.10-0.20 after 0x06F, full 0.60, last full 4.99-5.00, closing 5.50, gone 5.87-5.95; none on failure."
+  },
+  "verdict": "Matched within tolerance: content, order and lifetime.",
+  "not_observed": "HQ success in Kuluu, desynthesis, another player's synthesis, input that dismisses the card.",
+  "raw": "artifacts/implement-084c-w6/"
+}

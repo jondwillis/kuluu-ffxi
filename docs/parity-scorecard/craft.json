@@ -1236,11 +1236,9 @@
   {
    "family": "craft",
    "scenario": "Synthesis: result item card after a successful synthesis",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference crafter shows an item card (icon, name, description) at the lower left after the result line. Kuluu prints only the line.",
+   "status": "matched",
    "bead": "kuluu-next-vvvg7",
-   "evidence": "artifacts/implement-3417-w23/r1r.png artifacts/implement-3417-w23/r1_ref_crafter_end.png artifacts/implement-3417-w23/kuluu_crafter_after_result.png; Kuluu build a097f4db4",
+   "evidence": "docs/synthesis-result-card-kuluu-implement-084c-w6-20261223.json artifacts/implement-084c-w6/s4open.png artifacts/implement-084c-w6/s4close.png artifacts/implement-084c-w6/s1_card_fullframe.png artifacts/implement-084c-w6/f1sheet.png artifacts/implement-3417-w25/s4sheet.png; Kuluu 8eadd76ab",
    "identity": "november"
   }
  ]
