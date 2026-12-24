@@ -326,12 +326,11 @@
   {
    "family": "movement",
    "scenario": "Yorcia Weald: walking into the bush-tree blocker at site P (yok_bs_tr08) is blocked",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.35",
-   "evidence": "artifacts/implement-1462-w23/yorcia (Kuluu d8bc709b2 local slot 0, baseline profile, 30 FPS; reference half artifacts/zz49/ref/*_run0.txt) | docs/yorcia-removed-bush-paired-observations-20261202.json",
+   "evidence": "artifacts/implement-c399-w2/yorcia (baseline profile, local client on shared xi-trial; reference half artifacts/zz49/ref/P_run*.txt) | docs/trial-goldens/yorcia-site-p-end.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Collision matches: runs that follow the reference route stop at (-505.77..-505.80,-33.20..-33.25). From fresh logins 1 of 3 runs follows it; 2 of 3 turn south-east after the first push-back and never reach the blocker. Cause: camera-relative heading with a near-overhead eye."
+   "reason": "5 fresh-login runs at 30 FPS follow the reference route and end at (-505.96,-33.37), 0.2 yalm from reference (-505.8,-33.25); paths stay within 0.62 yalm of artifacts/zz49/ref/P_run0.txt. Kuluu reaches the blocker about 1 s later after the first push-back (kuluu-next-0cy.36)."
   },
   {
    "family": "movement",
@@ -835,6 +834,16 @@
    "reason": "Reference and Kuluu end auto-run at gaps 0.2 and 0.55 s, D-then-A and a 4 s hold, and keep it at 1.0 s and on a same-key re-press. The key then moves camera-relative until release.",
    "bead": "kuluu-next-o2ba",
    "evidence": "docs/movement-autorun-reverse-steer-observations-20261223.json, artifacts/implement-b978-w68/o2ba/",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Yorcia Weald site P: the held run keeps the reference's pace after the first push-back off the blocker",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Route and end match, but Kuluu alternates two move directions for about 1 s after the push-back and reaches the blocker about 1 s late (distance at the same time up to 3.2 yalm).",
+   "bead": "kuluu-next-0cy.36",
+   "evidence": "artifacts/implement-c399-w2/yorcia; artifacts/zz49/ref/P_run0.txt",
    "identity": "november"
   }
  ]

@@ -1164,6 +1164,8 @@ pub struct SelfMotionCadence {
     pub advanced: bool,
     pub elapsed: f32,
     pub period: f32,
+    /// Seconds the latest terrain frame covered: one period, or a whole stall after a hitch.
+    pub span: f32,
     /// Terrain frames run since the owner started publishing; it counts each advancing tick.
     pub frames: u64,
     /// The latest terrain frames, oldest first. A render frame can close two terrain frames,

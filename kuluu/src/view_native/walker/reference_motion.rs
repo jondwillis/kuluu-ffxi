@@ -33,6 +33,8 @@ pub struct ReferenceMotion {
     refresh: bool,
     pub(crate) active: bool,
     pub(crate) advanced: bool,
+    /// Seconds the latest terrain frame covered.
+    pub(crate) span: f32,
     hold_updates: u8,
     hold_dt: f32,
     /// The next update is the first at the steady frame delta after an elevated hold.
@@ -78,6 +80,7 @@ impl Default for ReferenceMotion {
             refresh: true,
             active: false,
             advanced: false,
+            span: FRAME_SECONDS as f32,
             hold_updates: 0,
             hold_dt: STEADY_DT,
             hold_over: false,
@@ -215,6 +218,7 @@ impl ReferenceMotion {
             };
             let (dt, hold_ended, in_hold) = self.update_dt(hitch_interval);
             self.advanced = true;
+            self.span = span as f32;
             self.updates = self.updates.saturating_add(1);
             let mut requested = displacement * (span / seconds as f64) as f32;
             if actor_blocks(feet, requested) {
