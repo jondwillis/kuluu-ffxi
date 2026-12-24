@@ -4525,21 +4525,19 @@
    "needs": [
     "kuluu-next-f6s0.27.7.20"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 1e3686f16, case A: look words match the stored reference ([32,0,1,0,0,0]) but the stall chocobo is not drawn (0 of 36 meshes visible, no motion layer); the reference draws it bare.",
+   "status": "matched",
+   "reason": "Bare stall chocobo drawn on the first talk with chi0, colour and features as the reference (Kuluu 6cb48d56d).",
    "bead": "kuluu-next-f6s0.27.7.20",
-   "evidence": "docs/chocobo-stall-lookset-check-implement-084c-w85-20261224.json; artifacts/implement-084c-w85/A_1e3686f16_kuluu.png, artifacts/implement-084c-w62/chocoA_ref.png",
+   "evidence": "docs/chocobo-idle-event-animation-speed-check-implement-084c-w128-20261224.json; artifacts/implement-084c-w128/A_t1.png; artifacts/implement-084c-w128/B_clean.png",
    "identity": "november"
   },
   {
    "family": "npc",
    "scenario": "Chocobo raising: the trainer stall chocobo shows its colour and large beak, talons and tail",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 1e3686f16, case B: look words match the stored reference ([33,1,1,1,0,1]) but the stall chocobo is not drawn (0 of 36 meshes visible); the reference draws it black with features.",
+   "status": "matched",
+   "reason": "Bare stall chocobo drawn on the first talk with chi0, colour and features as the reference (Kuluu 6cb48d56d).",
    "bead": "kuluu-next-f6s0.27.7.20",
-   "evidence": "docs/chocobo-stall-lookset-check-implement-084c-w85-20261224.json; artifacts/implement-084c-w85/B_1e3686f16_kuluu.png, artifacts/implement-084c-w62/chocoB_ref.png",
+   "evidence": "docs/chocobo-idle-event-animation-speed-check-implement-084c-w128-20261224.json; artifacts/implement-084c-w128/A_t1.png; artifacts/implement-084c-w128/B_clean.png",
    "identity": "november"
   },
   {
@@ -4564,11 +4562,10 @@
   {
    "family": "npc",
    "scenario": "Event VM 0x91 actor animation speed paces the walk clip: Ceizak event 36",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Same ground speed (7.25 yalm/s) and run clip, but Kuluu 3bdcb4df7 plays run0 at 21.1 fps against 27.1 fps in the reference.",
+   "status": "matched",
+   "reason": "Kuluu 6cb48d56d run0 26.47 fps at 7.36 yalm/s vs reference 27.10 at 7.25; second walk 31.1-31.6 vs 32.94 fps (quiet host).",
    "bead": "kuluu-next-f6s0.67.78",
-   "evidence": "docs/event-vm-batch3-check-implement-084c-w96-20261224.json; artifacts/implement-084c-w96/r91-walk.json, k91-walk.json",
+   "evidence": "docs/chocobo-idle-event-animation-speed-check-implement-084c-w128-20261224.json; artifacts/implement-084c-w128/k91-walk2.json",
    "identity": "november"
   }
  ]
