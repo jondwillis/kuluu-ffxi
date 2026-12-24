@@ -89,6 +89,7 @@ pub(super) fn handle(
                             away: None,
                             gm_level: None,
                             gm_icon: None,
+                            invis: None,
                             job_master_display: None,
                         });
                     }
@@ -197,26 +198,7 @@ pub(super) fn handle(
                         board: None,
                         gate_breach: Some(cs.gate_breach),
                     });
-                    // Self allegiance rides this packet, not 0x0D — the server
-                    // skips its own char update (zone_entities.cpp), and the
-                    // nameplate's belligerence colour keys off Flags2.BallistaFlg.
-                    let _ = event_tx.send(AgentEvent::EntityPatched {
-                        id: Some(self_char_id),
-                        act_index: None,
-                        name: None,
-                        kind: None,
-                        hp_pct: None,
-                        allegiance: Some(cs.allegiance),
-                        ballista_info: Some(cs.ballista_info),
-                        team_word: None,
-                        new_character: Some(cs.new_character),
-                        mentor: Some(cs.mentor),
-                        anonymous: Some(cs.anonymous),
-                        away: Some(cs.away),
-                        gm_level: Some(cs.gm_level),
-                        gm_icon: Some(cs.gm_icon),
-                        job_master_display: Some(cs.job_master_display),
-                    });
+                    send_self_entity_patch(event_tx, &cs);
                 }
             }
         }
@@ -419,6 +401,30 @@ fn send_level_sync(event_tx: &EventSender, sync: &decode::CharSync) {
     }
 }
 
+/// Patches the own entity from s2c 0x037. Self gets no own 0x0D: the server
+/// skips its own char update (zone_entities.cpp), so this packet is the only
+/// channel for the own plate, allegiance colour and invisible flag.
+fn send_self_entity_patch(event_tx: &EventSender, cs: &decode::CharStatus) {
+    let _ = event_tx.send(AgentEvent::EntityPatched {
+        id: Some(cs.unique_no),
+        act_index: None,
+        name: None,
+        kind: None,
+        hp_pct: None,
+        allegiance: Some(cs.allegiance),
+        ballista_info: Some(cs.ballista_info),
+        team_word: None,
+        new_character: Some(cs.new_character),
+        mentor: Some(cs.mentor),
+        anonymous: Some(cs.anonymous),
+        away: Some(cs.away),
+        gm_level: Some(cs.gm_level),
+        gm_icon: Some(cs.gm_icon),
+        invis: Some(cs.invis),
+        job_master_display: Some(cs.job_master_display),
+    });
+}
+
 /// Patches the team word of one actor.
 pub(super) fn send_actor_team_word(event_tx: &EventSender, id: u32, team_word: u32) {
     let _ = event_tx.send(AgentEvent::EntityPatched {
@@ -436,6 +442,7 @@ pub(super) fn send_actor_team_word(event_tx: &EventSender, id: u32, team_word: u
         away: None,
         gm_level: None,
         gm_icon: None,
+        invis: None,
         job_master_display: None,
     });
 }
@@ -470,6 +477,7 @@ fn send_own_pet(event_tx: &EventSender, pet: &decode::PetSync) {
             away: None,
             gm_level: None,
             gm_icon: None,
+            invis: None,
             job_master_display: None,
         });
     }

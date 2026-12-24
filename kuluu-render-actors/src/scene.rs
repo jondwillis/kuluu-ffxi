@@ -730,9 +730,10 @@ pub fn sync_entities_system(
 /// targeting is untouched.
 ///
 /// It also publishes each actor's [`ActorVisibility`], the one decision the model, composite
-/// colour and nameplate passes read. The own character under Invisible is
+/// colour and nameplate passes read. The own character with the invisible flag is
 /// [`ActorVisibility::SelfTranslucent`]: the body stays and draws translucent, the shadow stays
-/// and the plate goes. The own Invisible effect comes from the status list.
+/// and the plate goes. The server's status packet sets that flag for GM hide and for the
+/// Invisible effect alike.
 ///
 /// The same hide applies to another player character while the local player's event mode
 /// withholds it ([`crate::event_other_pcs::EventOtherPcHide`]).
@@ -745,7 +746,6 @@ pub fn sync_entities_system(
 pub fn apply_invis_flag_system(
     mut commands: Commands,
     table: Res<EntityTable>,
-    state: Option<Res<SceneState>>,
     materials: Res<EntityMaterials>,
     event_pcs: Option<Res<crate::event_other_pcs::EventOtherPcHide>>,
     mut q_roots: Query<(
@@ -772,11 +772,6 @@ pub fn apply_invis_flag_system(
     >,
     #[cfg(not(target_arch = "wasm32"))] mut other_vis: Query<&mut Visibility, Without<WorldEntity>>,
 ) {
-    let self_invisible_effect = state.as_deref().is_some_and(|s| {
-        s.snapshot
-            .status_icons
-            .contains(&crate::actor_visibility::EFFECT_INVISIBLE)
-    });
     let self_participant = event_pcs
         .as_deref()
         .is_some_and(|hide| hide.self_participates(&table));
@@ -786,8 +781,7 @@ pub fn apply_invis_flag_system(
         #[cfg(target_arch = "wasm32")]
         let look_absent = false;
         let is_self = table.is_self(ent.id);
-        let invis =
-            table.get(ent.id).is_some_and(|r| r.invis_flag()) || (is_self && self_invisible_effect);
+        let invis = table.get(ent.id).is_some_and(|r| r.invis_flag());
         let event_hide = crate::event_other_pcs::event_withholds(event_pcs.as_deref(), &table, ent);
         let decision = if look_absent {
             ActorVisibility::Hidden
@@ -1928,17 +1922,16 @@ mod tests {
         );
     }
 
-    /// The own Invisible effect gives the own character the translucent decision, which keeps
+    /// The own invisible flag gives the own character the translucent decision, which keeps
     /// its model drawn and withholds its plate; a peer's player-invisibility bit hides the peer.
-    /// Expiry, a despawn and a cleared bit restore the ordinary decision.
+    /// A despawn and a cleared bit restore the ordinary decision.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn visibility_decision_covers_self_translucent_peer_hidden_and_teardown() {
-        use crate::actor_visibility::{ActorVisibility, EFFECT_INVISIBLE};
+        use crate::actor_visibility::ActorVisibility;
 
         let mut app = App::new();
-        app.init_resource::<EntityTable>()
-            .init_resource::<SceneState>();
+        app.init_resource::<EntityTable>();
         app.insert_resource(Assets::<StandardMaterial>::default());
         app.insert_resource(dummy_materials());
         app.add_systems(Update, apply_invis_flag_system);
@@ -1976,13 +1969,11 @@ mod tests {
         assert_eq!(decision(&app, own), ActorVisibility::Shown);
         assert_eq!(decision(&app, peer), ActorVisibility::Shown);
 
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .status_icons = vec![EFFECT_INVISIBLE];
-        app.world_mut()
-            .resource_mut::<EntityTable>()
-            .upsert(&pc_entity(7, true));
+        {
+            let mut table = app.world_mut().resource_mut::<EntityTable>();
+            table.upsert(&pc_entity(3, true));
+            table.upsert(&pc_entity(7, true));
+        }
         app.update();
         assert_eq!(decision(&app, own), ActorVisibility::SelfTranslucent);
         assert_eq!(
@@ -1993,16 +1984,13 @@ mod tests {
         assert_eq!(decision(&app, peer), ActorVisibility::Hidden);
         assert_eq!(model_visibility(&app, peer_model), Visibility::Hidden);
 
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .status_icons
-            .clear();
-        app.world_mut()
-            .resource_mut::<EntityTable>()
-            .upsert(&pc_entity(7, false));
+        {
+            let mut table = app.world_mut().resource_mut::<EntityTable>();
+            table.upsert(&pc_entity(3, false));
+            table.upsert(&pc_entity(7, false));
+        }
         app.update();
-        assert_eq!(decision(&app, own), ActorVisibility::Shown, "expiry");
+        assert_eq!(decision(&app, own), ActorVisibility::Shown, "cleared");
         assert_eq!(decision(&app, peer), ActorVisibility::Shown);
         assert_eq!(model_visibility(&app, peer_model), Visibility::default());
 
@@ -2012,17 +2000,16 @@ mod tests {
         assert!(app.world().get::<ActorVisibility>(peer).is_none());
     }
 
-    /// Under Invisible the own character keeps the translucent body, and its plate shows while
+    /// While invisible the own character keeps the translucent body, and its plate shows while
     /// the own player takes part in a running event. The event end restores the hidden plate.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn own_invisible_plate_shows_during_an_event_and_hides_after() {
-        use crate::actor_visibility::{ActorVisibility, EFFECT_INVISIBLE};
+        use crate::actor_visibility::ActorVisibility;
         use crate::event_other_pcs::EventOtherPcHide;
 
         let mut app = App::new();
-        app.init_resource::<EntityTable>()
-            .init_resource::<SceneState>();
+        app.init_resource::<EntityTable>();
         app.insert_resource(Assets::<StandardMaterial>::default());
         app.insert_resource(dummy_materials());
         app.add_systems(Update, apply_invis_flag_system);
@@ -2039,13 +2026,9 @@ mod tests {
             .id();
         {
             let mut table = app.world_mut().resource_mut::<EntityTable>();
-            table.upsert(&pc_entity(3, false));
+            table.upsert(&pc_entity(3, true));
             table.set_self_id(Some(3));
         }
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .status_icons = vec![EFFECT_INVISIBLE];
         let decision = |app: &App| *app.world().get::<ActorVisibility>(own).unwrap();
 
         app.update();
@@ -2069,10 +2052,8 @@ mod tests {
 
         app.insert_resource(EventOtherPcHide::with_mode(0).with_participant(3));
         app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .status_icons
-            .clear();
+            .resource_mut::<EntityTable>()
+            .upsert(&pc_entity(3, false));
         app.update();
         assert_eq!(decision(&app), ActorVisibility::Shown);
     }

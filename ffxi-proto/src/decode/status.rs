@@ -25,6 +25,10 @@ pub struct CharStatus {
     /// while a treasure chest opens. The reference closes open menus and
     /// ignores the menu and movement keys while it is set.
     pub frozen: bool,
+    /// `Flags1.InvisFlag`: the own character is GM hidden or under an
+    /// Invisible effect (vendor/server/src/map/packets/char_status.cpp).
+    /// Self never receives its own 0x0D, so this is the only channel for it.
+    pub invis: bool,
     /// `MOUNTTYPE` of the mount being ridden, 0 when not mounted *and* when the
     /// mount is a plain chocobo — both are `MOUNT_CHOCOBO`. Read `server_status`
     /// through [`animation::is_mounted`] to tell those apart.
@@ -95,6 +99,8 @@ impl CharStatus {
     pub(crate) const SPEED_OFFSET: usize = 0x28;
     /// `flags1_t.FreezeFlag`, after `Speed : 12` and `Hackmove : 1`.
     pub(crate) const FREEZE_BIT: u32 = 1 << 13;
+    /// `flags1_t.InvisFlag`, after `FreezeFlag` and the one-bit field that follows it.
+    pub(crate) const INVIS_BIT: u32 = 1 << 15;
     pub(crate) const SERVER_STATUS_OFFSET: usize = 0x2C;
     pub(crate) const DEAD_COUNTER1_OFFSET: usize = 0x38;
     pub(crate) const DEAD_COUNTER2_OFFSET: usize = 0x3C;
@@ -158,6 +164,7 @@ impl CharStatus {
             speed: u16::from_le_bytes([body[Self::SPEED_OFFSET], body[Self::SPEED_OFFSET + 1]])
                 & Self::SPEED_MASK,
             frozen: rd(Self::FLAGS1_OFFSET) & Self::FREEZE_BIT != 0,
+            invis: rd(Self::FLAGS1_OFFSET) & Self::INVIS_BIT != 0,
             mount_id: body.get(Self::MOUNT_ID_OFFSET).copied().unwrap_or(0),
             allegiance: ((rd(Self::FLAGS2_OFFSET) >> Self::BALLISTA_FLG_SHIFT)
                 & Self::BALLISTA_FLG_MASK) as u8,
@@ -900,6 +907,7 @@ mod char_status_tests {
                 fishing_timer: 0,
                 speed: 0,
                 frozen: false,
+                invis: false,
                 mount_id: 0,
                 allegiance: 0,
                 gate_breach: false,
@@ -1001,6 +1009,27 @@ mod char_status_tests {
         let cs = CharStatus::decode(&body).unwrap();
         assert_eq!(cs.mount_id, 0, "MOUNT_CHOCOBO shares the unmounted value");
         assert!(animation::is_mounted(cs.server_status));
+    }
+
+    /// The two Flags1 words the pinned reference received with GM hide on and off.
+    #[test]
+    fn char_status_decodes_the_self_invisible_flag() {
+        let mut body = vec![0u8; CharStatus::MIN_LEN];
+        for (flags1, invis) in [(0x0064_8032u32, true), (0x0064_0032, false)] {
+            body[CharStatus::FLAGS1_OFFSET..CharStatus::FLAGS1_OFFSET + 4]
+                .copy_from_slice(&flags1.to_le_bytes());
+            let status = CharStatus::decode(&body).unwrap();
+            assert_eq!(status.invis, invis, "{flags1:#x}");
+            assert_eq!(
+                (status.speed, status.frozen, status.gm_icon),
+                (50, false, false)
+            );
+        }
+        for neighbour in [1u32 << 14, 1 << 16] {
+            body[CharStatus::FLAGS1_OFFSET..CharStatus::FLAGS1_OFFSET + 4]
+                .copy_from_slice(&neighbour.to_le_bytes());
+            assert!(!CharStatus::decode(&body).unwrap().invis);
+        }
     }
 
     #[test]

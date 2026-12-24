@@ -373,12 +373,10 @@
   {
    "family": "status",
    "scenario": "Invisible: own character translucent, own nameplate hidden",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-4u07p",
-   "evidence": "2026-12-24 implement-c399-w59 paired, Southern San d'Oria (-90,-7,75), reference pin 4cb22de1a baseline (Surveyfour), Kuluu build 453615431 (Surveyfoun), shared xi-trial; artifacts/implement-c399-w59/{alpha_reference.txt,alpha_kuluu.txt,identity.txt,mosaic_ref_over_kuluu_O_H_U_I.png,frames}. Replaces the 2026-12-20 by-eye match (implement-3471-w103).",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Strength: own body alpha over its own opaque frame is 0.38 in the reference and 0.20 in Kuluu (Invisible effect 69, two body boxes, background from moved-character frames). Nameplate hidden in both."
+   "evidence": "2026-12-24 implement-c399-w64, Southern San d'Oria (-90,-7,75): reference pin 4cb22de1a frames of implement-c399-w59 against Kuluu build 4c2115049, same pose, camera and boxes, shared xi-trial; artifacts/implement-c399-w64/{alpha_kuluu.txt,identity.txt,mosaic_ref_over_kuluu_O_H_U_I.png,frames}; artifacts/implement-c399-w59/alpha_reference.txt; docs/own-invisible-body-alpha-paired-implement-c399-w64-20261224.json. Body alpha torso 0.43, legs 0.36 (reference 0.38); nameplate hidden; shadow kept; opaque with nameplate after removal.",
+   "identity": "november"
   },
   {
    "family": "status",
@@ -1202,11 +1200,9 @@
   {
    "family": "status",
    "scenario": "GM hidden (!hide): own character translucent, own nameplate hidden",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "After !hide the reference draws the own body at alpha 0.38 with no own nameplate; Kuluu draws it opaque (alpha 0.99) with the nameplate, because it does not decode the s2c 0x037 invisible flag.",
+   "status": "matched",
    "bead": "kuluu-next-4u07p",
-   "evidence": "2026-12-24 implement-c399-w59 paired, Southern San d'Oria (-90,-7,75), reference pin 4cb22de1a baseline (Surveyfour), Kuluu build 453615431 (Surveyfoun), shared xi-trial; artifacts/implement-c399-w59/{alpha_reference.txt,alpha_kuluu.txt,tap_hide_on.json,tap_hide_off.json,identity.txt,mosaic_ref_over_kuluu_O_H_U_I.png,frames}",
+   "evidence": "2026-12-24 implement-c399-w64, Southern San d'Oria (-90,-7,75): reference pin 4cb22de1a frames of implement-c399-w59 against Kuluu build 4c2115049, same pose, camera and boxes, shared xi-trial; artifacts/implement-c399-w64/{alpha_kuluu.txt,identity.txt,mosaic_ref_over_kuluu_O_H_U_I.png,frames}; artifacts/implement-c399-w59/alpha_reference.txt; docs/own-invisible-body-alpha-paired-implement-c399-w64-20261224.json. Body alpha torso 0.43, legs 0.36 (reference 0.38), 0.42/0.38 after a re-zone while hidden (no reference zone-in frame); nameplate hidden; shadow kept; opaque with nameplate after !hide off.",
    "identity": "november"
   },
   {
