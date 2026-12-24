@@ -13,13 +13,14 @@ use kuluu_snapshot::{
     MANNEQUIN_UNEQUIP_ALL,
 };
 
-use super::chrome::menu_frame;
+use super::chrome::{equip_plate_colors, menu_frame};
 use super::dialog::{mog_house_menu_frame, MogHouseMenuOwned};
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_screen::CoversCompassClock;
 use super::item_ui::{self, text_font, theme};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view;
+use super::menu_list::{self, MenuList};
 use super::mog_layout_list::page_top;
 use super::style::{self, pt};
 use kuluu_render_core::snapshot::SceneState;
@@ -124,21 +125,19 @@ fn spawn_grid(parent: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
         }
         grid.spawn((
             UnequipAll,
+            unequip_all_button(false),
             Node {
                 margin: UiRect::top(pt(4.0)),
-                padding: UiRect::axes(pt(10.0), pt(0.0)),
-                border: UiRect::all(pt(1.0)),
+                flex_direction: FlexDirection::Column,
                 ..default()
             },
-            BackgroundColor(theme::CELL_BG),
-            BorderColor::all(theme::CELL_EDGE),
         ))
-        .with_child((
-            Text::new("Unequip All"),
-            text_font(13.0),
-            TextColor(theme::TEXT),
-        ));
+        .with_children(|list| menu_list::spawn_slots(list, 1, |_, _| {}));
     });
+}
+
+fn unequip_all_button(focused: bool) -> MenuList {
+    menu_list::pill_button("Unequip All", focused)
 }
 
 fn spawn_cell(line: &mut ChildSpawnerCommands, cell: usize, placeholder: Handle<Image>) {
@@ -152,8 +151,7 @@ fn spawn_cell(line: &mut ChildSpawnerCommands, cell: usize, placeholder: Handle<
             justify_content: JustifyContent::Center,
             ..default()
         },
-        BackgroundColor(theme::CELL_BG),
-        BorderColor::all(theme::CELL_EDGE),
+        equip_plate_colors(false),
     ))
     .with_children(|plate| {
         plate.spawn((
@@ -319,8 +317,8 @@ pub(super) fn update_mannequin_window(
     mut top: Local<usize>,
     mut nodes: ParamSet<(
         Query<&mut Node, With<MogMannequinWindow>>,
-        Query<(&Cell, &mut BorderColor)>,
-        Query<&mut BorderColor, With<UnequipAll>>,
+        Query<(&Cell, &mut BackgroundColor, &mut BorderColor)>,
+        Query<&mut MenuList, With<UnequipAll>>,
         Query<(&ListBar, &mut Visibility)>,
         Query<(&CardLine, &mut Text, &mut Node)>,
     )>,
@@ -369,18 +367,13 @@ pub(super) fn update_mannequin_window(
     };
     *top = page_top(*top, shown.row.unwrap_or(0), shown.rows.len());
     let listed = |slot: usize| shown.rows.get(*top + slot);
-    let edge = |focused: bool| {
-        BorderColor::all(if focused {
-            theme::CURSOR
-        } else {
-            theme::CELL_EDGE
-        })
-    };
-    for (Cell(cell), mut border) in &mut nodes.p1() {
-        border.set_if_neq(edge(shown.cell == Some(*cell)));
+    for (Cell(cell), mut fill, mut border) in &mut nodes.p1() {
+        let (want_fill, want_border) = equip_plate_colors(shown.cell == Some(*cell));
+        fill.set_if_neq(want_fill);
+        border.set_if_neq(want_border);
     }
-    for mut border in &mut nodes.p2() {
-        border.set_if_neq(edge(shown.unequip_all));
+    for mut list in &mut nodes.p2() {
+        list.set_if_neq(unequip_all_button(shown.unequip_all));
     }
     for (ListBar(slot), mut visibility) in &mut nodes.p3() {
         let want = if shown.row == Some(*top + *slot) && listed(*slot).is_some() {
@@ -488,6 +481,29 @@ mod tests {
                 state: MannequinRowState::Unavailable,
             }],
         }
+    }
+
+    #[test]
+    fn the_grid_takes_the_shared_plate_and_unequip_all_the_shared_pill() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_mannequin_window);
+        app.update();
+        let world = app.world_mut();
+        let cells = world
+            .query_filtered::<(&BackgroundColor, &BorderColor), With<Cell>>()
+            .iter(world)
+            .map(|(fill, border)| (*fill, *border))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            cells,
+            vec![equip_plate_colors(false); MANNEQUIN_CELLS.len()]
+        );
+        let button = world
+            .query_filtered::<&MenuList, With<UnequipAll>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(*button, unequip_all_button(false));
     }
 
     #[test]

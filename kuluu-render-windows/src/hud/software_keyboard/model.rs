@@ -158,9 +158,14 @@ impl KeyboardLayout {
             };
             in_row.1 += 1;
             let column = column_edges.binary_search(&element.x).ok()?;
-            let end = column_edges
-                .binary_search(&element.x.saturating_add(element.width))
-                .ok()?;
+            // TAB's record is narrow, but the reference draws its pill to the
+            // right edge, as wide as the three keys below it.
+            let end = match action {
+                KeyAction::Tab => column_edges.len() - 1,
+                _ => column_edges
+                    .binary_search(&element.x.saturating_add(element.width))
+                    .ok()?,
+            };
             let links = element.links?;
             keys.push(SoftwareKey {
                 action,

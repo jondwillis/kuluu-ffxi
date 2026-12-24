@@ -15,7 +15,7 @@ use bevy::asset::RenderAssetUsages;
 use bevy::ecs::query::QueryFilter;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-use bevy::text::{LineHeight, RemSize};
+use bevy::text::{LetterSpacing, LineHeight, RemSize};
 
 use crate::hud::rank_icon::{self, RankIconCell};
 use crate::hud::style::theme;
@@ -203,6 +203,8 @@ pub fn fit_icon_cells(
 pub struct RunStyle {
     pub font: TextFont,
     pub line_height: LineHeight,
+    /// Layout reads letter spacing from each span, not from the text root.
+    pub letter_spacing: LetterSpacing,
 }
 
 /// The children that [`sync_line_runs`] reads and writes.
@@ -298,7 +300,12 @@ pub fn sync_line_runs<F: QueryFilter>(
         replacing = true;
     }
     let mut root = commands.entity(root);
-    let style = (marker.clone(), style.font.clone(), style.line_height);
+    let style = (
+        marker.clone(),
+        style.font.clone(),
+        style.line_height,
+        style.letter_spacing,
+    );
     if keep_empty && runs.is_empty() && !placeholder {
         root.with_child((style.clone(), TextSpan::new(""), TextColor(theme::TEXT)));
     }

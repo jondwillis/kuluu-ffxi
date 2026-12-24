@@ -8,7 +8,7 @@ use bevy::prelude::*;
 
 use crate::hud::chat_input::{ChatInputBar, INPUT_HEIGHT_PX};
 use crate::hud::macro_editor::{edit_window_on_top, EditField};
-use crate::hud::menu_list::{self, MenuList, MenuListRow};
+use crate::hud::menu_list::{self, MenuList, MenuListRow, RowText};
 use crate::hud::style::{self, pt, space, text_size, theme};
 use kuluu_render_ui::input_mode::InputMode;
 
@@ -63,6 +63,9 @@ fn spawn_window(mut commands: Commands, bars: Query<&ChildOf, Added<ChatInputBar
         commands
             .spawn((
                 PhrasePickerList,
+                // The reference draws the phrases upright, not in the command
+                // lists' oblique face.
+                RowText::List,
                 list,
                 body,
                 fill,
@@ -78,7 +81,7 @@ fn spawn_window(mut commands: Commands, bars: Query<&ChildOf, Added<ChatInputBar
                     style::text_outline(),
                     TextColor(theme::MUTED),
                 ));
-                menu_list::spawn_slots(list, PHRASE_PAGE_ROWS, |_, _| {});
+                menu_list::spawn_slots_in(list, RowText::List, PHRASE_PAGE_ROWS, |_, _| {});
             });
     }
 }
@@ -153,6 +156,38 @@ mod tests {
             .single(app.world())
             .map(|(child_of, node)| (child_of.parent(), node.top, node.bottom))
             .unwrap()
+    }
+
+    #[test]
+    fn rows_draw_in_the_upright_list_text_role() {
+        let mut app = App::new();
+        app.insert_resource(PhrasePickerView {
+            position: Some((1, 1)),
+            rows: vec!["\u{3010}Greetings\u{3011}".into()],
+            ..default()
+        })
+        .add_systems(
+            Update,
+            (spawn_window, update_window.before(menu_list::MenuListSet)).chain(),
+        );
+        menu_list::probe::add_draw(&mut app);
+        let stack = app.world_mut().spawn_empty().id();
+        app.world_mut().spawn((ChatInputBar, ChildOf(stack)));
+        app.update();
+        app.update();
+        let list = app
+            .world_mut()
+            .query_filtered::<Entity, With<PhrasePickerList>>()
+            .single(app.world())
+            .unwrap();
+        let styles = menu_list::probe::label_styles(app.world(), list);
+        assert!(!styles.is_empty());
+        let size = style::text_font(text_size::LIST).font_size;
+        for (font_size, spacing, menu_face) in styles {
+            assert_eq!(font_size, size);
+            assert_eq!(spacing, text_size::NARROW_TRACKING_PX);
+            assert!(!menu_face);
+        }
     }
 
     #[test]

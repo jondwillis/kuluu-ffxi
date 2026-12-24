@@ -905,11 +905,13 @@ impl DialogSession {
     ) -> Advance {
         use crate::session::event_transport::Drive;
         match drive {
+            // 0x42 locks the event, not its list window: the reference leaves
+            // event 6100's list on Escape
+            // (docs/linkshell-concierge-listing-paired-observations-20261206-w275.json).
             Drive::BackCancel
-                if self
-                    .runner
-                    .as_ref()
-                    .is_some_and(|runner| !runner.cancel_armed()) =>
+                if self.runner.as_ref().is_some_and(|runner| {
+                    !runner.cancel_armed() && !runner.list_window_pending()
+                }) =>
             {
                 Advance::Waiting
             }

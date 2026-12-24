@@ -20,7 +20,6 @@ const LIST_WIDTH: Length = Length::points(366.0);
 const LIST_ROWS: usize = 11;
 const LIST_PADDING: Length = Length::points(4.0);
 const DESCRIPTION_WIDTH: Length = Length::points(330.0);
-const SCROLLBAR_WIDTH: Length = Length::points(6.0);
 /// The cursor row text, sampled from the reference Categories list.
 const CURSOR_ROW: Color = Color::Srgba(Srgba::new(1.0, 0.44, 0.69, 1.0));
 const DIM_ROW: Color = Color::Srgba(Srgba::new(0.62, 0.62, 0.70, 1.0));
@@ -456,7 +455,7 @@ fn update_list(
                                 right: Length::points(2.0).val(),
                                 top: Length::points(2.0).val(),
                                 bottom: Length::points(2.0).val(),
-                                width: SCROLLBAR_WIDTH.val(),
+                                width: space::SCROLL_BAR_WIDTH.val(),
                                 ..default()
                             },
                             (TRACK, THUMB),
@@ -598,5 +597,32 @@ mod tests {
     #[test]
     fn the_list_window_shows_the_reference_row_count() {
         assert_eq!(LIST_ROWS, 11);
+    }
+
+    #[test]
+    fn a_scroll_bar_takes_the_shared_width() {
+        let mut stack = kuluu_render_ui::input_mode::MenuStack::direct(MenuKind::Provided {
+            route: MenuRoute::Progression,
+            page: MenuPageId::ROOT,
+        });
+        stack.push(MenuKind::Status);
+        let mut app = App::new();
+        app.insert_resource(InputMode::Menu(stack))
+            .insert_resource(ProgressionPanelView {
+                counters: vec![("Merit Points".into(), "30 P".into())],
+                list: true,
+                levels_above: 1,
+                rows: (0..LIST_ROWS * 2)
+                    .map(|index| format!("Row {index}"))
+                    .collect(),
+                ..default()
+            })
+            .init_resource::<ListWindow>()
+            .add_systems(Update, update_list);
+        app.update();
+        assert_eq!(
+            list_view::drawn_bar_width(app.world_mut(), THUMB),
+            Some(space::SCROLL_BAR_WIDTH.val())
+        );
     }
 }

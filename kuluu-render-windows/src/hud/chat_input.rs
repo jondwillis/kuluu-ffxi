@@ -1,6 +1,7 @@
 use crate::hud::style::pt;
 use bevy::prelude::*;
 
+use crate::hud::chat_panel::chat_letter_spacing;
 use crate::hud::style::{self, theme};
 use crate::hud::world_commands::{ChatModeDetail, ChatModeDetails, WorldChatMode};
 use kuluu_render_ui::input_mode::InputMode;
@@ -129,7 +130,7 @@ fn chat_input_bar() -> (
             height: pt(INPUT_HEIGHT_PX),
             margin: UiRect::top(bar_margin_top(false)),
             padding: UiRect::axes(pt(4.0), pt(4.0)),
-            border: UiRect::all(pt(1.0)),
+            border: UiRect::all(pt(INPUT_BORDER_PX)),
             align_items: AlignItems::Center,
             overflow: Overflow::clip(),
             // A scrolled draft cuts at the padding's inner edge, on a cell boundary.
@@ -143,6 +144,10 @@ fn chat_input_bar() -> (
 }
 
 pub const INPUT_HEIGHT_PX: f32 = 24.0;
+const INPUT_BORDER_PX: f32 = 1.0;
+/// From the bar's lower edge up to the top of the mode tab, which stands on the
+/// inner edge of the bar's top border.
+pub(super) const MODE_TAB_TOP_PX: f32 = INPUT_HEIGHT_PX - INPUT_BORDER_PX + TAB_HEIGHT.pt();
 
 /// The bar's top margin. Without a tab it overlaps the chat frame's bottom
 /// border. With one it leaves the tab a strip of its own under the log.
@@ -218,6 +223,7 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
             ChatInputText,
             Text::new("> _"),
             style::text_font(style::text_size::BODY),
+            chat_letter_spacing(),
             TextLayout {
                 linebreak: bevy::text::LineBreak::NoWrap,
                 ..default()
@@ -227,9 +233,11 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
     });
 }
 
-/// Glyph advance of the composer's monospaced body face, in logical pixels.
+/// Drawn advance of one character of the composer's tracked monospaced face,
+/// in logical pixels.
 fn chat_input_advance() -> f32 {
     kuluu_render_ui::ui_font::text_width_px("0", style::text_size::BODY.pt())
+        + style::text_size::CHAT_TRACKING_PX
 }
 
 /// Left shift that keeps the caret visible in a clipped composer row. The
@@ -424,6 +432,7 @@ fn respawn_spans(commands: &mut Commands, text: Entity, spans: &[(String, Color)
                 line.spawn((
                     TextSpan::new(run.clone()),
                     style::text_font(style::text_size::BODY),
+                    chat_letter_spacing(),
                     TextColor(*colour),
                 ));
             }
@@ -807,6 +816,22 @@ mod tests {
             .world_mut()
             .query_filtered::<&Node, With<ChatInputBar>>();
         assert_eq!(bars.single(app.world()).unwrap().display, Display::None);
+    }
+
+    #[test]
+    fn the_composer_takes_the_chat_tracking_and_counts_it_in_its_advance() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_chat_input);
+        app.update();
+        let mut text = app
+            .world_mut()
+            .query_filtered::<&bevy::text::LetterSpacing, With<ChatInputText>>();
+        assert_eq!(*text.single(app.world()).unwrap(), chat_letter_spacing());
+        assert!(
+            (chat_input_advance() - style::text_size::CHAT_CELL_PX).abs() < 0.05,
+            "{}",
+            chat_input_advance()
+        );
     }
 
     #[test]

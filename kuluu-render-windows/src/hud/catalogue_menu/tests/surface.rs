@@ -946,3 +946,61 @@ fn world_category_page_selects_the_world_options() {
     ));
     assert!(!opened_under(MenuPageId::ROOT));
 }
+
+#[test]
+fn a_long_list_draws_the_shared_docked_scroll_bar() {
+    use super::super::super::list_view;
+    use super::super::super::menu_navigation::{
+        MenuPresentation, MenuProjection, MenuProjectionGeneration, MenuProjectionKey,
+        MenuProviderRow, MenuRowAction, MenuRowId, MenuVerticalPolicy,
+    };
+    let mut app = App::new();
+    app.add_systems(Startup, |mut commands: Commands| {
+        let projection = MenuProjection {
+            key: MenuProjectionKey {
+                route: MenuRoute::Magic,
+                page: MagicCategory::White.page(),
+                generation: MenuProjectionGeneration::new(1),
+            },
+            title: "Magic List".into(),
+            rows: (0..LIST_PAGE_ROWS as u64 + 4)
+                .map(|id| MenuProviderRow {
+                    note: None,
+                    id: MenuRowId(id),
+                    label: format!("Spell {id}"),
+                    help: String::new(),
+                    enabled: true,
+                    action: MenuRowAction::ReadOnly,
+                })
+                .collect(),
+            vertical: MenuVerticalPolicy::Wrap,
+            presentation: MenuPresentation::default(),
+        };
+        let resolved = super::super::art::ResolvedArt {
+            icons: BTreeMap::new(),
+            counter: None,
+            list: None,
+            list_style: None,
+            counter_lines: Vec::new(),
+            ordinary_rows: BTreeMap::new(),
+        };
+        commands.spawn(Node::default()).with_children(|panel| {
+            spawn_list_body(
+                panel,
+                &resolved,
+                &projection,
+                &CataloguePage::new(CataloguePhase::Browse),
+                0,
+                0,
+                &CursorArt::default(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+            );
+        });
+    });
+    app.update();
+    assert_eq!(
+        list_view::drawn_bar_width(app.world_mut(), list_view::list_bar_colors().1),
+        Some(list_view::scrollbar_track_width())
+    );
+}
