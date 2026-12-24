@@ -1,5 +1,4 @@
-//! Byte-space compositing for source-alpha, additive and textured reverse-subtract particle
-//! elements.
+//! Byte-space compositing for source-alpha, additive and reverse-subtract particle elements.
 //!
 //! The reference draws into an 8-bit, non-sRGB target, so its fixed-function blend mixes
 //! stored bytes: `dst' = src * a + dst * (1 - a)` per byte, `dst' = src * a + dst` for
@@ -743,6 +742,16 @@ mod tests {
                 materials.add(reverse_subtract(0x42, Some(Handle::default()))),
                 materials.add(reverse_subtract(0x42, None)),
                 materials.add(reverse_subtract(0x41, Some(Handle::default()))),
+                materials.add(FfxiParticleMaterial::for_def(
+                    &ffxi_dat::particle_gen::ParticleGeneratorDef {
+                        blend: ffxi_dat::particle_gen::ParticleBlend::Subtract,
+                        blend_byte: 0x42,
+                        ..Default::default()
+                    },
+                    None,
+                    0,
+                    D3mDrawPath::MmbUntextured,
+                )),
             ]
         };
         app.update();
@@ -753,10 +762,11 @@ mod tests {
             .collect();
         assert_eq!(
             flags,
-            [true, true, false, false, true, true, false, true, true, true, false, false],
+            [true, true, false, false, true, true, false, true, true, true, false, false, true],
             "blended, untextured additive, subtractive, DESTCOLOR, additive D3m sheet, \
              additive MMB, textured subtractive, sky layer, projected, reverse-subtract D3m \
-             sheet, untextured reverse subtract, subtract byte 0x41"
+             sheet, textureless D3m reverse subtract, subtract byte 0x41, untextured MMB \
+             reverse subtract"
         );
     }
 
@@ -836,6 +846,8 @@ mod tests {
         AdditiveUntextured,
         /// A textured D3m sheet at blend byte 0x42: SRCALPHA / ONE with BLENDOP REVSUBTRACT.
         ReverseSubtractTextured,
+        /// DoD3mDraw's untextured table at blend byte 0x42, as Selbina's water band draws.
+        ReverseSubtractUntextured,
         /// A white D3m sheet of the projected class: the frame gains `(2 * F)^2 * T * a * min(2 * a^2, 1)`.
         Projected,
     }
@@ -971,6 +983,21 @@ mod tests {
                         ),
                     };
                     ([0.5, 0.5, 0.5, 0.075f32], material)
+                }
+                Sheet::ReverseSubtractUntextured => {
+                    let material = FfxiParticleMaterial::for_def(
+                        &ffxi_dat::particle_gen::ParticleGeneratorDef {
+                            blend: ffxi_dat::particle_gen::ParticleBlend::Subtract,
+                            blend_byte: 0x42,
+                            fog_enabled: false,
+                            ..Default::default()
+                        },
+                        None,
+                        0,
+                        D3mDrawPath::MmbUntextured,
+                    );
+                    let rgb = f32::from(REVERSE_SUBTRACT_TEXEL) / 255.0;
+                    ([rgb, rgb, rgb, 0.15f32], material)
                 }
                 Sheet::Projected => {
                     let texel = images.add(Image::new_fill(
@@ -1138,6 +1165,14 @@ mod tests {
     #[ignore = "requires a graphics adapter"]
     fn a_textured_reverse_subtract_sheet_subtracts_stored_bytes_with_the_plugin() {
         let (centre, corner) = capture_sheet(true, Sheet::ReverseSubtractTextured);
+        assert_grey(centre, BYTE_SPACE_REVERSE_SUBTRACT_SHEET, "sheet centre");
+        assert_grey(corner, f32::from(BACKDROP), "untouched corner");
+    }
+
+    #[test]
+    #[ignore = "requires a graphics adapter"]
+    fn an_untextured_reverse_subtract_sheet_subtracts_stored_bytes_with_the_plugin() {
+        let (centre, corner) = capture_sheet(true, Sheet::ReverseSubtractUntextured);
         assert_grey(centre, BYTE_SPACE_REVERSE_SUBTRACT_SHEET, "sheet centre");
         assert_grey(corner, f32::from(BACKDROP), "untouched corner");
     }

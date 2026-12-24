@@ -13,8 +13,8 @@ const LOW_PRIORITY_DISTANCE: f32 = 400.0;
 // draws after every depth-sorted element. Nothing ahead of the camera has a positive view z,
 // so a band above zero reproduces that.
 const PINNED_DISTANCE: f32 = 512.0;
-// CMoOT.cpp CMoOT::Insert — equal keys draw in insertion order, the DAT's chunk order for zone
-// generators. One f32 key has to carry that too: the chunk offset scaled so adjacent chunks
+// Equal `transparent_sort_bias` keys draw in DAT chunk order for zone generators. One f32 key
+// has to carry that too: the chunk offset scaled so adjacent chunks
 // (16 bytes apart at the least) still separate at f32 resolution near -512, while a 16 MiB DAT
 // spreads under 256 units and stays inside the pinned band.
 const DAT_ORDER_STEP: f32 = 1.0 / 65536.0;
@@ -57,13 +57,14 @@ pub fn transparent_sort_bias(def: &ParticleGeneratorDef, dat_offset: usize) -> f
 /// The reference draws the largest key first, and a pinned element's key is its offset alone, so
 /// a depth-sorted element nearer than that offset draws over it. Port Jeuno's water sheet `col1`
 /// (offset 10) then lies under the neck-depth ripple ring. An offset past the table ceiling
-/// clamps to it, so those sheets draw first, in DAT order: Valkurm's wide surf sheets (offsets
-/// 4000 to 10000) then lie under the `ums2` foam line (offset 300). `None` for an offset of 0,
+/// clamps to it, so those sheets draw first, the last DAT chunk first: Valkurm's wide surf sheets
+/// (offsets 4000 to 10000) then lie under the `ums2` foam line (offset 300). `None` for an offset of 0,
 /// which keeps [`transparent_sort_bias`]. A material depth bias cannot express this key, because
 /// Bevy adds the mesh centre's view z; the owner of the material overrides the phase item
 /// instead ([`constant_key_distance`]).
-/// Reference observations: `docs/water-ring-draw-order-implement-1462-w49-20261222.json` and
-/// `docs/valkurm-surf-draw-order-implement-3417-w26-20261223.json`.
+/// Reference observations: `docs/water-ring-draw-order-implement-1462-w49-20261222.json`,
+/// `docs/valkurm-surf-draw-order-implement-3417-w26-20261223.json` and
+/// `docs/selbina-water-draw-order-implement-c399-w47-20261224.json`.
 pub fn constant_order_key(def: &ParticleGeneratorDef) -> Option<f32> {
     let offset = def.sort_offset;
     (def.draw_priority == DrawPriority::Pinned && offset > 0.0)
@@ -71,9 +72,10 @@ pub fn constant_order_key(def: &ParticleGeneratorDef) -> Option<f32> {
 }
 
 /// The sort distance of a [`constant_order_key`] element. `chunk_rank` is the rank of its
-/// generator chunk among the live constant-key generators, so equal keys keep the DAT order.
+/// generator chunk among the live constant-key generators. Equal keys draw in reverse DAT order,
+/// as the reference does: the higher rank draws first.
 pub fn constant_key_distance(key: f32, chunk_rank: usize) -> f32 {
-    chunk_rank as f32 * CONSTANT_KEY_ORDER_STEP - key
+    -key - chunk_rank as f32 * CONSTANT_KEY_ORDER_STEP
 }
 
 /// Stable pinned-priority order for the lamp glow sheets: depth-sorted halos re-sort against
@@ -126,8 +128,8 @@ mod tests {
 
     #[test]
     fn lower_jeuno_sea_group_draws_bottom_up() {
-        assert_eq!(sea_group(5.31), ["down", "col1", "ring", "sea2", "sea1"]);
-        assert_eq!(sea_group(12.0), ["down", "ring", "col1", "sea2", "sea1"]);
+        assert_eq!(sea_group(5.31), ["down", "col1", "ring", "sea1", "sea2"]);
+        assert_eq!(sea_group(12.0), ["down", "ring", "col1", "sea1", "sea2"]);
     }
 
     #[test]
@@ -138,9 +140,9 @@ mod tests {
     }
 
     #[test]
-    fn equal_constant_keys_keep_the_chunk_order_up_to_the_table_ceiling() {
-        for key in [1.0, 511.0] {
-            assert!(constant_key_distance(key, 2) < constant_key_distance(key, 3));
+    fn equal_constant_keys_draw_in_reverse_chunk_order_up_to_the_table_ceiling() {
+        for key in [1.0, 511.0, PINNED_OFFSET_MAX] {
+            assert!(constant_key_distance(key, 3) < constant_key_distance(key, 2));
         }
     }
 
@@ -152,7 +154,7 @@ mod tests {
     }
 
     #[test]
-    fn surf_sheets_past_the_table_ceiling_draw_first_in_dat_order() {
+    fn surf_sheets_past_the_table_ceiling_draw_first_in_reverse_dat_order() {
         let pinned = |offset| def(DrawPriority::Pinned, offset);
         let order = draw_order(vec![
             ("ums2", distance(&pinned(300.0), 0, 20.0)),
@@ -160,7 +162,7 @@ mod tests {
             ("ums3", distance(&pinned(400.0), 1, 20.0)),
             ("uma1", distance(&pinned(9000.0), 3, 90.0)),
         ]);
-        assert_eq!(order, ["umk2", "uma1", "ums3", "ums2"]);
+        assert_eq!(order, ["uma1", "umk2", "ums3", "ums2"]);
     }
 
     /// Selbina's shallows: `scol`, `sea1` and `sea2` over the shadow, on a blended tile.
@@ -171,15 +173,15 @@ mod tests {
             for shadow_depth in [-3.0, 4.0, 50.0] {
                 let sheet = |offset, rank| distance(&def(DrawPriority::Pinned, offset), rank, 4.0);
                 let order = draw_order(vec![
-                    ("sea2", sheet(2800.0, 2)),
-                    ("sea1", sheet(2900.0, 1)),
-                    ("scol", sheet(3000.0, 0)),
+                    ("sea1", sheet(2900.0, 0)),
+                    ("sea2", sheet(2800.0, 1)),
+                    ("scol", sheet(3000.0, 2)),
                     ("shadow", GROUND_SHADOW_SORT_BIAS - shadow_depth),
                     ("tile", ZONE_TILE_SORT_BIAS - tile_depth),
                 ]);
                 assert_eq!(
                     order,
-                    ["tile", "shadow", "scol", "sea1", "sea2"],
+                    ["tile", "shadow", "scol", "sea2", "sea1"],
                     "tile {tile_depth}, shadow {shadow_depth}"
                 );
             }

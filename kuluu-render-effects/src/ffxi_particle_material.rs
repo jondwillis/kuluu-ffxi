@@ -39,15 +39,18 @@ const PREMULTIPLY_REVERSE_SUBTRACT: f32 = 3.0;
 // smoke `effe/dark/bm01..bm20` (mesh `dkrs`, texture `dkrsmk`) is this element
 // (docs/world-render-attohwa-pit-revsubtract-layer-implement-e757-w14-20261219.json,
 // darkening_layer). A textured MMB at the same byte draws the Ru'Aun Gardens warp ring
-// glyphs the same way (docs/zone-immediate-generator-observations-20261222.json). The other
-// subtract bytes keep the multiply approximation; no reference
-// draw covers them yet.
+// glyphs the same way (docs/zone-immediate-generator-observations-20261222.json). An untextured
+// MMB at the same byte draws the Selbina water band `scol`
+// (docs/selbina-water-draw-order-implement-c399-w47-20261224.json). The other subtract bytes
+// keep the multiply approximation; no reference draw covers them yet.
 const D3M_BLEND_BYTE_42: u8 = 0x42;
 
 /// Whether an element subtracts from the destination as blend byte 0x42 does.
 pub(crate) fn d3m_reverse_subtract_blend(def: &ParticleGeneratorDef, path: D3mDrawPath) -> bool {
-    matches!(path, D3mDrawPath::D3m | D3mDrawPath::Mmb)
-        && def.blend == ParticleBlend::Subtract
+    matches!(
+        path,
+        D3mDrawPath::D3m | D3mDrawPath::Mmb | D3mDrawPath::MmbUntextured
+    ) && def.blend == ParticleBlend::Subtract
         && def.blend_byte == D3M_BLEND_BYTE_42
 }
 
@@ -152,8 +155,8 @@ impl D3mDrawPath {
     /// blending (kuluu-next-39d: N San d'Oria canal WT00 and fountain funs). An
     /// additive sheet linearises its alpha-weighted sum, which is exact over black
     /// (kuluu-next-fk50.34: the San d'Oria Mog House hearth glow dn00 over the
-    /// brick). Subtractive sheets keep the shared table; no reference comparison
-    /// covers them yet (kuluu-next-cpc).
+    /// brick). Subtractive sheets keep the shared table, which also runs on stored
+    /// bytes.
     fn stage_selector(self, blend: D3mBlendMode) -> f32 {
         match (self, blend) {
             (Self::MmbUntextured, D3mBlendMode::Blended) => PATH_MMB_UNTEXTURED,
@@ -254,7 +257,7 @@ pub struct FfxiParticleMaterial {
     sky_sorted: bool,
     // Blend byte 0x49 on a textured D3m: the fragment returns a multiplier for the destination.
     dest_color: bool,
-    // Blend byte 0x42 on a textured D3m: the blend subtracts the premultiplied source.
+    // Blend byte 0x42 (d3m_reverse_subtract_blend): the blend subtracts the premultiplied source.
     reverse_subtract: bool,
     // `ParticleBlend::Darken`: the blend only scales the destination down.
     darken: bool,
@@ -492,7 +495,8 @@ impl FfxiParticleMaterial {
     /// The enhanced soft lamp glow keeps its own analytic additive form.
     pub fn byte_space_eligible(&self) -> bool {
         if self.reverse_subtract {
-            return self.textured_path();
+            // Only the untextured MMB path reverse-subtracts from the shared untextured table.
+            return self.textured_path() || self.data.params.w == PATH_D3M_UNTEXTURED;
         }
         match self.alpha_mode {
             AlphaMode::Blend => !self.dest_color,
@@ -1106,6 +1110,33 @@ mod tests {
         let other = FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::D3m);
         assert!(!FfxiParticleMaterialKey::from(&other).reverse_subtract);
         assert_eq!(other.data.params.x, PREMULTIPLY_MULTIPLY);
+    }
+
+    #[test]
+    fn untextured_mmb_at_blend_42_reverse_subtracts_the_premultiplied_source() {
+        let material = |blend_byte| {
+            FfxiParticleMaterial::for_def(
+                &ParticleGeneratorDef {
+                    blend: ParticleBlend::Subtract,
+                    blend_byte,
+                    ..Default::default()
+                },
+                None,
+                0,
+                D3mDrawPath::MmbUntextured,
+            )
+        };
+        let band = material(0x42);
+        assert!(FfxiParticleMaterialKey::from(&band).reverse_subtract);
+        assert_eq!(band.data.params.x, PREMULTIPLY_REVERSE_SUBTRACT);
+        assert_eq!(band.data.params.w, PATH_D3M_UNTEXTURED);
+        assert!(band.byte_space_eligible());
+        for other_byte in [0x00, 0x41, 0x43] {
+            let other = material(other_byte);
+            assert!(!FfxiParticleMaterialKey::from(&other).reverse_subtract);
+            assert_eq!(other.data.params.x, PREMULTIPLY_MULTIPLY);
+            assert!(!other.byte_space_eligible());
+        }
     }
 
     #[test]
