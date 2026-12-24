@@ -398,18 +398,19 @@
    "family": "instances",
    "scenario": "Ballista: scoreboard widget under rendered self 0x037 allegiance 8 and 9 in zone 286 (synthetic shim, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.2.37",
-   "evidence": "docs/ballista-zone286-shim-zonein-survey-131d-w160-20261206.json (survey-131d-w160, local slot 0, shim image xi-survey-shim:73e01519, pin 4cb22de, game 30261102_0, baseline profile)",
+   "bead": "kuluu-next-f6s0.27.2.39",
+   "evidence": "docs/ballista-zone286-allegiance-8-9-paired-observations-20261224.json ; artifacts/implement-084c-w45/ (a8team, a9team, a8b, a9, z286-noe6 pairs); Kuluu da16f6343, synthetic provider with xi-survey-shim:73e01519, implement-084c-w45 2026-12-24",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu now draws the scoreboard under allegiance 8 and 9 in zone 286 (unit test), not yet paired: the shim image is needed. The extra element of 8 and 9 is not identified."
+   "reason": "Paired 2026-12-24: the scoreboard matches under 8 and 9 (no 0x0E6: '0 -0', 'x 0'; team data: 'Set 1', marks, crests, '75 -60', 'x 2'; nation data: hidden on both). The reference also draws a second element (two 'Base' rows, a gauge, a star 'x 00'); Kuluu draws none."
   },
   {
    "family": "instances",
    "scenario": "Ballista: allegiance 8 and 9 with 0x0E6 in zone 104 control draws no scoreboard (synthetic shim, not LSB-produced behaviour)",
    "status": "matched",
-   "evidence": "docs/ballista-zone286-shim-zonein-survey-131d-w160-20261206.json (survey-131d-w160, local slot 0, shim image xi-survey-shim:73e01519, pin 4cb22de, game 30261102_0, baseline profile)",
-   "identity": "november"
+   "evidence": "docs/ballista-zone286-allegiance-8-9-paired-observations-20261224.json ; artifacts/implement-084c-w45/control.png ; artifacts/implement-084c-w45/a3.png (positive control); Kuluu da16f6343, synthetic provider, 2026-12-24",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.2.37"
   },
   {
    "family": "instances",

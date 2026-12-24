@@ -1,0 +1,38 @@
+{
+ "bead": "kuluu-next-fk50.191",
+ "actor": "implement-084c-w41",
+ "date": "2026-12-24",
+ "host": "laptop",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, build/reference-november, game 30261102_0, baseline, --timing, Surveyfivr",
+  "kuluu": "kuluu-238ea74d7, --timing, baseline, Surveyfivn",
+  "server": "shared xi-trial"
+ },
+ "pose": "zone 172 !pos -111 1 52 172, pitch -0.3 (reference closed loop -0.309), look-rot 192, standoff 3, focal 446 on both (the reference character's saved zoom)",
+ "frames": "artifacts/implement-084c-w41/s191-match/{m0,m1,m2}_{ref,kuluu}.png and match_sheet.png; artifacts/implement-084c-w41/s191-series (Kuluu, 24 frames at 2.5 s); s191-iso (Kuluu draw filter)",
+ "evidence": "artifacts/implement-084c-w41/s191-evidence/{ref-draw.log,ref-census-dl.json,mmbdump.txt,mmbdump.py,entities.json}; artifacts/implement-084c-w41/s191-textures.png",
+ "owner": {
+  "structure": "perpetual zone generator kom1/sui2 (water wheel) at FFXI (-111.076, 1.095, 55.044), rotating about X; DatId suis MMB, two identical copies under d_co/effe and d_co/mode",
+  "not": "not an actor (the 'ship' entity, anim 9, is at x -80) and not a static zone placement",
+  "isolation": "KULUU_PARTICLE_DRAW_FILTER_FILE 'skip sui2' removes the gear-textured reflection; skip of bel0, gma0, be20 or gm20 does not; 'only sui2' keeps the wheel. The token also matches the drip directory sui2."
+ },
+ "mmb_suis": [
+  {"order": 0, "texture": "model   kassya1 ", "vertices": 92, "indices": 162, "extent": "2.68 x 0.86 x 0.87"},
+  {"order": 1, "texture": "model   suisya1 ", "vertices": 946, "indices": 1751, "extent": "1.89 x 7.2 x 7.2"}
+ ],
+ "reference_draws": [
+  {"draw": 240, "n": 162, "texture_object": "00818b78 256x256"},
+  {"draw": 241, "n": 1751, "texture_object": "008174b8 256x256"}
+ ],
+ "kuluu": "kuluu-render-gfx mmb_sprite_mesh merges both models into one mesh and keeps the first non-empty texture_name, so the whole wheel samples kassya1 (pulley parts: gear strip and ring). The decoded suisya1 image is wooden planks.",
+ "first_difference": "the texture bound to the second MMB model (suis, order 1): reference suisya1 (its own draw), Kuluu kassya1",
+ "motion": {
+  "rotation_deg_per_s": {"reference": -5.84, "kuluu": -6.0},
+  "symmetry": "8 blades; the 7.5 s repeat in a 2.5 s frame series",
+  "phase": "free running from zone load in both clients; frames are comparable only at equal wheel angle (census world_axes)",
+  "result": "not a difference in this check"
+ },
+ "correction": "The earlier note that Kuluu draws no horizontal beam (zeruhn-water-bank record, other_finding) was a phase difference: the beam is a wheel blade.",
+ "scope": "Of the 14 MMBs linked by 4-byte id in any generator of this zone DAT, only suis mixes textures. Other zone DATs were not scanned.",
+ "result": "different, needs-fix"
+}

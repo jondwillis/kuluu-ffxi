@@ -148,34 +148,34 @@
       245
      ]
     },
-    "note": "Kuluu rests 15 px higher and bounces 33 px against 26.5 px."
+    "note": "Against the hair top (reference 265, Kuluu 262) Kuluu rests 12 px higher. The bounce is 33 px against 26.5 px."
    },
    "fill_rgb": {
-    "reference": {
+    "reference_lossless": {
      "top": [
-      195,
-      239,
-      244
+      190,
+      253,
+      253
      ],
      "bottom": [
-      177,
-      226,
-      244
+      154,
+      230,
+      253
      ]
     },
-    "kuluu": {
+    "kuluu_constant": {
      "top": [
-      225,
-      240,
-      249
+      244,
+      252,
+      255
      ],
      "bottom": [
-      184,
-      221,
-      250
+      170,
+      214,
+      252
      ]
     },
-    "note": "reference frames are JPEG"
+    "note": "From two control-port screenshots of a 54. The earlier values from ScreenCaptureKit JPEG frames were wrong: that route lowers the red channel of thin saturated glyphs by about 40."
    },
    "census": "Reference: cur0 and cur1 hold one element each while the number shows (cur0 colour 0x808080, cur1 0x263CAA, local offset about 0,0.44,0). Kuluu: no cur0 or cur1 element in any sample."
   }
@@ -184,27 +184,116 @@
   "owner": "CombatPopupPlugin, kuluu-render-world/src/combat_popup.rs",
   "trigger": "unchanged: the existing Recovery popup release",
   "changes": [
-   "Add a blue echo behind the recovery number: same glyphs filled about 0x263CAA brightened as in reference-cur1-blue-echo-zoom.png, drawn at the number position of 1 to 2 game frames earlier, sorted behind the white fill.",
-   "Set the recovery fill near top (195,239,244), bottom (177,226,244).",
-   "Before moving the popup, capture one damage number on the player at the same camera in both clients. If damage also rests about 15 px (720 lines) higher in Kuluu, correct the shared drop and bounce; otherwise change Recovery only. Target: settled centre 16 px (720 lines) lower at chase distance 4, bounce amplitude 0.8 of the present value."
+   "Recovery only: add 0.11 yalm to the world drop (NUMBER_DROP plus 0.11 for Recovery). Leave the Damage and Miss drops.",
+   "Damage and Recovery: scale NUMBER_BOUNCE by 0.8. The Miss bounce was not measured; do not change it.",
+   "Recovery fill: top (190,253,253), bottom (154,230,253). Leave the damage fill.",
+   "Add an echo behind the number: the same glyphs at the number position of 1 to 2 game frames earlier, sorted behind the fill. Recovery: bright blue (lossless frame reads about (20,60,220); element colour 0x263CAA). Damage: dim red (element colour 0x962626, fainter than the blue). It is hidden when the number holds still."
   ],
   "tolerances": {
    "settled_centre_px_at_720": 5,
+   "peak_to_low_px_at_720": 4,
    "fill_channel": 20,
    "echo": "visible during the bounce, absent while settled",
    "lifetime_frames": 2
   },
   "not_covered": [
-   "the census rows cur0 and cur1 stay different unless the popup is emitted by the generators",
-   "a heal on another actor",
-   "Config > Damage Display Log",
-   "whether damage numbers (dam1) carry the same echo"
+   "census rows: cur0, cur1, dam0 and dam1 stay absent unless the popup is emitted by the generators",
+   "a heal or damage on another actor",
+   "the Miss echo and bounce (mis0, mis1)",
+   "Config > Damage Display Log"
   ]
  },
  "limits": [
   "Kuluu bursts ran at 19 to 23 fps, below the requested 30. The burst gave up before all frames were encoded, so timestamps.json listed only part of them; missing frame times are interpolated by index.",
   "Reference capture ran at 36 fps.",
   "In Kuluu cast 1 another session's character stood in the same spot and its nameplate overlaps the leased one; the number is unobstructed.",
-  "Time from the finish packet to the number was not measured."
- ]
+  "Time from the finish packet to the number was not measured.",
+  "Reference colour measured from ScreenCaptureKit JPEG frames is unreliable for thin glyphs. Use control-port screenshots for colour."
+ ],
+ "damage_number": {
+  "question": "Does a damage number on the player share the Recovery differences?",
+  "answer": "Placement: only Recovery differs (rest height). Damage also differs in another way: the reference draws a dim red echo, and the shared bounce amplitude is about 1.25 times the reference.",
+  "fixture": {
+   "zone": "100 West Ronfaure, shared server",
+   "monsters": "Wild_Rabbit 17186849 (reference) and 17186842 (Kuluu), drawn with !exec GetMobByID(id):updateEnmity(player); not attacked or killed",
+   "characters": "the same pair, WHM99/BLM49, focal 350, default chase",
+   "hits": "god mode off; in-memory !exec player:addMod EVA -999 and DEF -600 (cleared at logout)",
+   "note": "The first !godmode 0 after a login did not take on either client. A dodge message instead of damage showed it; a second !godmode 0 fixed it.",
+   "restore": "char_stats and char_jobs restored by UPDATE and read back identical to the earlier restore; god mode re-enabled; characters returned to zones 248 and 230"
+  },
+  "capture": {
+   "reference": "ScreenCaptureKit, 35.5 fps, plus lossless control-port screenshots at about 2.6 per second for colour",
+   "kuluu": "capture_burst, 14.3 fps (15 requested, 102 of 110 frames listed)"
+  },
+  "settled_glyph_centre_px_at_720": {
+   "reference": 292,
+   "kuluu": 295.5,
+   "hair_top_anchor": {
+    "reference": 263,
+    "kuluu": 262
+   },
+   "result": "within the 5 px tolerance"
+  },
+  "bounce_px": {
+   "reference": {
+    "dim_first": 278,
+    "peak": 272.5,
+    "low": 297.5,
+    "settled": 292,
+    "peak_to_low": 25
+   },
+   "kuluu": {
+    "peak": 271,
+    "low": 298.5,
+    "settled": 295.5,
+    "peak_to_low": 27.5,
+    "note": "a 14 fps burst can miss the extremes; Kuluu uses the Recovery bounce table, measured at 33 px"
+   },
+   "peak_to_settled": {
+    "reference": 19.5,
+    "kuluu": 24.5,
+    "reference_recovery": 21,
+    "kuluu_recovery": 25
+   }
+  },
+  "lifetime": "same: reference 0.48 to 0.54 s above the pixel threshold, Kuluu 0.56 s; about 21 frames at 30 fps",
+  "glyph_height_px": {
+   "reference": "22 to 23",
+   "kuluu": "22 to 24"
+  },
+  "fill_rgb": {
+   "reference_lossless": {
+    "top": [
+     254,
+     128,
+     127
+    ],
+    "bottom": [
+     251,
+     102,
+     102
+    ]
+   },
+   "kuluu_constant": {
+    "top": [
+     248,
+     128,
+     124
+    ],
+    "bottom": [
+     240,
+     100,
+     96
+    ]
+   },
+   "result": "within tolerance"
+  },
+  "echo": {
+   "reference": "dam1 holds colour 0x962626 with alpha 0x0c to 0x5a; a dim red copy shows a few px beyond the white-outlined number while it moves",
+   "kuluu": "none"
+  },
+  "census": "Reference: dam0 and dam1 hold one element each per hit (dam0 0x808080, dam1 0x962626), local offset y about 0.33. Misses used mis0 and mis1. Recovery uses cur0 and cur1 at local offset y about 0.44: 0.11 yalm lower.",
+  "placement_cause": "The reference rests Recovery 0.11 yalm below Damage (cur0 y 0.44 against dam0 y 0.33, positive down). At chase distance 4 this is about 14 px at 720 lines. Kuluu uses one drop for both.",
+  "evidence": "artifacts/implement-084c-w37/damage/ (frames, screenshots, run.json, damage-number-side-by-side.png, echo-zoom.png)"
+ }
 }

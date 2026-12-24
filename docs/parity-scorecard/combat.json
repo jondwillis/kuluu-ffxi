@@ -2344,6 +2344,16 @@
    "bead": "kuluu-next-w7r7.152",
    "evidence": "docs/remote-engaged-player-gait-check-implement-1462-20261223.json; docs/remote-engaged-player-strafe-paired-implement-1462-w80-20261223.json; artifacts/implement-1462/strafe19/",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Damage number on the player after a monster hit: trailing echo (0x5C dam1) and bounce amplitude",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a dim red echo (dam1 0x962626) during the bounce and bounces about 25 px peak to low at 720 lines; Kuluu draws no echo and its shared bounce table gives about 33 px (27.5 px seen at 14 fps). Settled place and fill match.",
+   "bead": "kuluu-next-dwfc.5.6.3",
+   "evidence": "docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json damage_number; ref 4cb22de1 baseline, game 30261102_0; Kuluu 07d964cc8; shared xi-trial; 2026-12-24",
+   "identity": "november"
   }
  ]
 }
