@@ -23,8 +23,6 @@ use crate::hud::menu_list::ROW_HEIGHT;
 use crate::hud::style::{self, space, theme, Length};
 use kuluu_render_ui::input_mode::InputMode;
 
-/// The reference window spans a little under a third of a 1280 px frame.
-pub(super) const PAGE_WIDTH: Length = Length::points(372.0);
 pub(super) const HEADING_INDENT: Length = Length::points(8.0);
 const HAIRLINE: Length = Length::points(1.0);
 const LABEL_SIZE: Length = Length::points(12.0);
