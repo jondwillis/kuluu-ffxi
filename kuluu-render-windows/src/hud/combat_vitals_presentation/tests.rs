@@ -207,3 +207,11 @@ fn tp_high_tint_is_lavender_with_red_close_to_green_and_blue_highest() {
     assert!(r.abs_diff(g) <= 10, "red close to green");
     assert!(r >= 170, "lighter than the former periwinkle (138,162,251)");
 }
+
+#[test]
+fn the_surface_takes_the_plain_panel_chrome() {
+    let mut app = app(frame((34, 100), (0, 0), 390));
+    let root = root(&mut app);
+    let chrome = app.world().get::<chrome::PanelChrome>(root).unwrap();
+    assert!(!chrome.follows_help_bar);
+}

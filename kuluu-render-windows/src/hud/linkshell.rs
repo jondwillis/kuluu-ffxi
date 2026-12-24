@@ -1165,18 +1165,12 @@ fn spawn_member_cells(row: &mut ChildSpawnerCommands, slot: usize) {
         )
     };
     let mut emblem = cell(MemberPart::Emblem);
-    emblem.1.width = EMBLEM_SIZE.val();
-    emblem.1.height = EMBLEM_SIZE.val();
-    emblem.1.align_items = AlignItems::Center;
-    emblem.1.justify_content = JustifyContent::Center;
-    emblem.1.border = UiRect::all(style::Length::points(1.0).val());
-    emblem.1.border_radius = BorderRadius::all(style::Length::points(3.0).val());
-    row.spawn((
-        emblem,
-        BackgroundColor(Color::NONE),
-        BorderColor::all(style::theme::FRAME_EDGE),
-    ))
-    .with_children(|badge| {
+    let (badge, fill, edge) = crate::hud::chrome::mark_badge(EMBLEM_SIZE, Color::NONE);
+    emblem.1 = Node {
+        display: emblem.1.display,
+        ..badge
+    };
+    row.spawn((emblem, fill, edge)).with_children(|badge| {
         badge.spawn((
             Text::new(""),
             style::text_font(text_size::SMALL),
@@ -1300,6 +1294,28 @@ fn update_member_cells(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_member_emblem_is_a_shared_badge() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|row| spawn_member_cells(row, 0));
+        });
+        app.update();
+        let (badge, fill, edge) = crate::hud::chrome::mark_badge(EMBLEM_SIZE, Color::NONE);
+        let world = app.world_mut();
+        let mut cells = world.query::<(&Node, &BackgroundColor, &BorderColor, &MemberCell)>();
+        let emblem = cells
+            .iter(world)
+            .find(|(.., cell)| matches!(cell.part, MemberPart::Emblem))
+            .unwrap();
+        assert_eq!((emblem.1, emblem.2), (&fill, &edge));
+        assert_eq!(emblem.0.width, badge.width);
+        assert_eq!(emblem.0.border_radius, badge.border_radius);
+        assert_eq!(emblem.0.display, Display::None);
+    }
 
     fn roster_row(name: &str) -> kuluu_snapshot::LinkshellRosterRow {
         kuluu_snapshot::LinkshellRosterRow {

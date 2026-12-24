@@ -88,7 +88,7 @@ const GAUGE_FILL: Color = rgb8(255, 175, 215);
 /// The grey-blue track stays visible when the fill is a sliver (6/1000).
 const GAUGE_TRACK: Color = rgb8(112, 124, 168);
 const SCROLLBAR_TRACK: Color = Color::Srgba(Srgba::new(0.30, 0.33, 0.45, 0.6));
-const SCROLLBAR_THUMB: Color = theme::FRAME_EDGE;
+const SCROLLBAR_THUMB: Color = list_view::list_bar_colors().1;
 
 /// Present while this plugin draws the page. The Quests owner publishes the
 /// page as feature-owned only then.
@@ -660,6 +660,11 @@ fn pointer_intents(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_scrollbar_thumb_is_the_list_thumb() {
+        assert_eq!(SCROLLBAR_THUMB, list_view::list_bar_colors().1);
+    }
     use crate::hud::menu_navigation::{
         MenuPageContent, MenuPresentation, MenuProviderId, MenuProviderRow, MenuProviders,
         MenuRowAction, MenuRowId, MenuSurface, MenuVerticalPolicy,

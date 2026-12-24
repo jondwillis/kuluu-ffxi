@@ -470,6 +470,13 @@ pub(super) fn spawn_heading(pane: &mut ChildSpawnerCommands, title: &str, subtit
     ));
 }
 
+/// The fill of a pill that holds a picture instead of a label, such as a Maze
+/// Monger shape filter: brown under the cursor and blue otherwise. The node
+/// takes its own size and rounds its ends.
+pub(super) fn picture_pill_fill(on_cursor: bool) -> BackgroundGradient {
+    slot_pill::pill_fill(on_cursor)
+}
+
 /// A list that is one pill button, such as the Check window's View Wares.
 /// The pointer shows while `focused`.
 pub(super) fn pill_button(label: &str, focused: bool) -> MenuList {

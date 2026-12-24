@@ -335,6 +335,43 @@ pub fn panel_frame(chrome: PanelChrome) -> (PanelChrome, BackgroundColor, Border
     )
 }
 
+/// [`window_frame`]'s node under the plain HUD panel chrome, for a panel that
+/// lays itself out from the window node.
+///
+/// [`window_frame`]: crate::hud::style::window_frame
+pub fn hud_frame() -> (Node, (PanelChrome, BackgroundColor, BorderColor)) {
+    let (node, ..) = crate::hud::style::window_frame();
+    (node, panel_frame(PanelChrome::PLAIN))
+}
+
+/// The fill and edge of a plate that hides what is under it. The minimap, the
+/// keyboard preview backing and the party invitation sign use it.
+pub fn opaque_plate() -> (BackgroundColor, BorderColor) {
+    (
+        BackgroundColor(style::theme::OPAQUE_FRAME_BG),
+        BorderColor::all(style::theme::FRAME_EDGE),
+    )
+}
+
+/// A small rounded mark with a frame edge, such as a party member's emblem or
+/// a search result's mark. Its content is centred.
+pub fn mark_badge(size: Length, fill: Color) -> (Node, BackgroundColor, BorderColor) {
+    (
+        Node {
+            width: size.val(),
+            height: size.val(),
+            flex_shrink: 0.0,
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            border: UiRect::all(Length::points(1.0).val()),
+            border_radius: BorderRadius::all(Length::points(3.0).val()),
+            ..default()
+        },
+        BackgroundColor(fill),
+        BorderColor::all(style::theme::FRAME_EDGE),
+    )
+}
+
 fn desired(chrome: &PanelChrome, help_visible: bool) -> ChromeState {
     if chrome.follows_help_bar && !help_visible {
         ChromeState::Bare
@@ -1121,6 +1158,29 @@ mod tests {
             ["full", "rule", "title", "rule"],
             "full rule, rule, title, rule"
         );
+    }
+
+    #[test]
+    fn a_hud_frame_keeps_the_window_node_and_clears_its_colours() {
+        let (node, (chrome, fill, border)) = hud_frame();
+        let (window, ..) = crate::hud::style::window_frame();
+        assert_eq!(node, window);
+        assert!(!chrome.follows_help_bar);
+        assert_eq!(fill.0, Color::NONE);
+        assert_eq!(border, BorderColor::all(PANEL_EDGE));
+    }
+
+    #[test]
+    fn a_mark_badge_is_a_centred_square_with_a_frame_edge() {
+        let size = Length::points(14.0);
+        let (node, fill, border) = mark_badge(size, Color::WHITE);
+        assert_eq!((node.width, node.height), (size.val(), size.val()));
+        assert_eq!(node.justify_content, JustifyContent::Center);
+        assert_eq!(fill.0, Color::WHITE);
+        assert_eq!(border, BorderColor::all(style::theme::FRAME_EDGE));
+        let (plate_fill, plate_edge) = opaque_plate();
+        assert_eq!(plate_fill.0.alpha(), 1.0);
+        assert_eq!(plate_edge, border);
     }
 
     #[test]

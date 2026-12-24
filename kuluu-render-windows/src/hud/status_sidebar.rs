@@ -401,16 +401,10 @@ fn sidebar_top(customization: bool) -> Val {
 
 fn spawn_status_sidebar(mut commands: Commands) {
     let frame = || {
-        let (mut node, fill, border) = style::window_frame();
+        let (mut node, chrome) = super::chrome::hud_frame();
         node.width = space::PANEL_WIDTH.val();
         node.row_gap = Val::ZERO;
-        (
-            node,
-            fill,
-            border,
-            super::chrome::PanelChrome::PLAIN,
-            GlobalZIndex(style::WINDOW_Z),
-        )
+        (node, chrome, GlobalZIndex(style::WINDOW_Z))
     };
     commands
         .spawn((
@@ -816,6 +810,20 @@ fn arrange_value_rows(
 mod tests {
     use super::*;
     use kuluu_render_ui::input_mode::MenuStack;
+
+    #[test]
+    fn the_sidebar_frames_take_the_plain_panel_chrome() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_status_sidebar);
+        app.update();
+        let world = app.world_mut();
+        let mut frames = world.query::<(&super::super::chrome::PanelChrome, &BorderColor)>();
+        let frames: Vec<_> = frames.iter(world).collect();
+        assert!(!frames.is_empty());
+        for (_, border) in frames {
+            assert_eq!(*border, BorderColor::all(super::super::chrome::PANEL_EDGE));
+        }
+    }
 
     fn snapshot() -> kuluu_snapshot::SceneSnapshot {
         kuluu_snapshot::SceneSnapshot {

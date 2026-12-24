@@ -665,7 +665,7 @@ fn spawn_page_thumb(
 }
 
 /// Track and thumb colours of the docked list bar.
-pub(crate) fn list_bar_colors() -> (Color, Color) {
+pub(crate) const fn list_bar_colors() -> (Color, Color) {
     (theme::CELL_BG, theme::FRAME_EDGE)
 }
 
