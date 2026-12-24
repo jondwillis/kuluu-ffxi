@@ -213,6 +213,9 @@ pub(super) struct MenuListRow {
     pub underlined: bool,
     /// Centres the label in the row.
     pub centered: bool,
+    /// Draws the row as a list's header: the column header bar with the label
+    /// at its right end.
+    pub header: bool,
     /// A letter drawn inside the right end of the row.
     pub trailing: Option<String>,
     /// A picture drawn before the label, such as an item icon.
@@ -244,6 +247,7 @@ impl MenuListRow {
             leading_dot: None,
             underlined: false,
             centered: false,
+            header: false,
             trailing: None,
             icon: None,
             badge: None,
@@ -660,7 +664,7 @@ fn label_color(list: &MenuList, mark: CursorRow, slot: usize, row: &MenuListRow)
             CursorRow::Tinted(_) => cursor_tint(list, mark, slot).unwrap_or(tint),
             CursorRow::Bar | CursorRow::Plain => tint,
         }
-    } else if let Some(tint) = cursor_tint(list, mark, slot) {
+    } else if let Some(tint) = cursor_tint(list, mark, slot).filter(|_| !row.header) {
         tint
     } else if row.pill {
         theme::PILL_TEXT
@@ -736,6 +740,8 @@ fn set_text(text: &mut Mut<Text>, want: &str) {
 fn place_label_cell(row: &MenuListRow, cell_node: &mut Mut<Node>) {
     let justify = if row.centered {
         JustifyContent::Center
+    } else if row.header {
+        JustifyContent::FlexEnd
     } else {
         JustifyContent::FlexStart
     };
@@ -757,6 +763,14 @@ fn place_label_cell(row: &MenuListRow, cell_node: &mut Mut<Node>) {
     };
     if cell_node.padding.left != inset {
         cell_node.padding.left = inset;
+    }
+    let end_inset = if row.header {
+        LABEL_INSET.val()
+    } else {
+        Val::ZERO
+    };
+    if cell_node.padding.right != end_inset {
+        cell_node.padding.right = end_inset;
     }
     let (width, grow) = match row.label_width {
         Some(width) => (width.val(), 0.0),
@@ -969,7 +983,12 @@ fn draw_menu_lists(
                     };
                     place_label_cell(row, &mut cell_node);
                     let on_cursor = list.cursor == Some(slot);
-                    let (want, radius) = if row.pill || row.slot_pill.is_some() {
+                    let (want, radius) = if row.header {
+                        (
+                            crate::hud::list_view::header_fill(on_cursor),
+                            FOCUS_BAR_RADIUS,
+                        )
+                    } else if row.pill || row.slot_pill.is_some() {
                         (slot_pill::pill_fill(on_cursor), slot_pill::PILL_RADIUS)
                     } else {
                         (
