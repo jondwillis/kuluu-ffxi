@@ -1,0 +1,98 @@
+{
+ "actor": "implement-8d80-w14",
+ "date": "2026-12-23",
+ "method": "Static: stored frames, stored reference draw logs, current source at c47b3a2ae, zone DATs decoded with a scratch reader, pinned reference C read as evidence. No build and no client. No scorecard row changed.",
+ "identity": "reference pin 4cb22de, game 30261102_0",
+ "beads": {
+  "kuluu-next-f6s0.20.41": {
+   "status": "cause found",
+   "notes": [
+    "implement-8d80-w14 2026-12-23: CAUSE FOUND, static. It is DRAW ORDER, not depth.",
+    "Evidence misread corrected: the \"cut\" is not a depth cut. In w11 only_bou_kuluu.png and only_pk00_kuluu.png the covered part has a soft, noisy, partly transparent edge on one side and a polygon edge on the other. A depth test gives no partial cover. That is the alpha pattern of a blended terrain overlay (dark moss on the rock) painted OVER the sprite.",
+    "PROVED, Kuluu source: placed zone submeshes with the blend flag use AlphaMode::Blend (kuluu-render-gfx/src/dat_mmb.rs submesh_alpha_mode) with sort_depth_bias 0. Bevy therefore sorts them in Transparent3d by view depth of the mesh centre, mixed with particles and shadows. A terrain block whose centre is nearer than the portal draws after the flare and covers it. The overlay writes no depth, so no depth state is involved.",
+    "PROVED, reference: the stored draw logs artifacts/fk50-161-w166/dlg (West Ronfaure, draws 11-91) and dl_selbina_w158 (draws 11-399) draw every terrain draw, opaque and blended (blend 1, 5/6, near 0.1), in one block. Actors (2/1), shadows (1/4), then sky and particles (5/2, 5/6, near 0.1003) all come after it. No terrain draw follows a particle.",
+    "So no per-generator depth state, no depth bias and no offset explains the reference; the portal generators need no change.",
+    "INFERRED: that the covering Escha submesh carries flag 0x8000. The blending pattern implies it; the MMB was not decoded.",
+    "RULE: blended terrain draws before every shadow, sky sheet, actor effect and particle.",
+    "OWNER: kuluu-render-gfx/src/dat_mmb.rs, the FfxiZoneMaterial::new call in the placement spawn. CHANGE: when req.entity_id is None and alpha_mode is Blend, add .with_sort_depth_bias(ZONE_BLEND_SORT_DEPTH). Define the constant in skybox.rs beside SKY_SORT_DEPTH_*: SKY_SORT_DEPTH_UNDER_CANOPY - SKYBOX_RADIUS, so it stays under the sky sheets for every block in view. A uniform bias keeps back-to-front order between overlays. Weather canopies (zone_clouds.rs) keep their own bias.",
+    "The placement material cache key needs no new field: entity-attached requests must not share a biased handle, so add req.entity_id.is_none() to the key.",
+    "TEST: dat_mmb unit test: a blended placement has the bias, an opaque or cutout one and an entity-attached one have 0. skybox test: bias + SKYBOX_RADIUS is below SKY_SORT_DEPTH_UNDER_CANOPY.",
+    "KULUU CHECK: !pos -344.5 -0.07 -171 288, same camera as only.jpg, no filter file; compare with the reference half of artifacts/implement-8d80-w11/portal/refpair.jpg. The flare must be round and the nij1 ring whole.",
+    "ROWS THE RULE ALSO TOUCHES: any matched row with a translucent draw in front of blended terrain (zone lamps and fires, home point/waypoint/survival guide flares, ground shadows, target and area rings, footmarks, spell effects outdoors). It can only remove cover, so the regression to look for is translucent zone sheets (water or glass placements) that must cover a particle behind them: the reference draws those before the particle too. Spot check: Selbina and West Ronfaure gate lamps, one outdoor ground shadow, one placed water sheet.",
+    "Ready to close: no (fix not written).",
+    "implement-8d80-w14 addendum: the inferred step is now PROVED from the DAT. Zone 288 = file 83923. Placement 39 lei_stb_coo2_m (the rock wall at the portal) has blended (0x8000) sections ret_w, ret_w02, ret_f and ret_kusa coplanar with its opaque sections. The portal is at (-342,-0.07,-172) and the camera stands west of it, facing east. The ret_w and ret_w02 box centres are at x -347.9 and -348.0, nearer than the portal, so Kuluu draws them after the flare. The ret_f and ret_kusa centres are at x -340.0, behind it, and draw before. That gives the polygon edges between covered and clear parts."
+   ]
+  },
+  "kuluu-next-7w8w": {
+   "status": "cause confirmed",
+   "notes": [
+    "implement-8d80-w14 2026-12-23: CAUSE CONFIRMED in current source (merge c47b3a2ae); no later commit fixed it.",
+    "PROVED: the rod is its own WorldEntity with id rod_actor_id(angler) (kuluu-render-actors/src/fishing_rod.rs, reconcile_fishing_anglers). tag_silhouette_meshes in kuluu-render-world/src/character_shadow.rs puts only the self actor, the ridden mount and RosterShadow::Silhouette on CHARACTER_SHADOW_LAYER. The rod is none of these.",
+    "SECOND EFFECT, from source: spawn_live_actor inserts ShadowCaster on the rod actor, so update_character_shadows treats it as another actor and lays a radial blob under the angler. The angler then has a silhouette and a blob. Not measured in a frame.",
+    "RULE (reference frame shadow_rod.png, survey-fish1): while cast, the rod is a thin line in the player's own silhouette. Idle has no rod.",
+    "CHANGE: in character_shadow.rs replace self_mount_actor by a helper that returns every drawn actor that casts inside the player's silhouette: id == mount_actor_id(self) or fishing_rod::rod_angler(id) == Some(self). tag_silhouette_meshes tags all of them. update_character_shadows removes all of them from bounds, so none casts on its own, and merges only the mount bounds into the player's box.",
+    "NOT DECIDED: whether the rod box widens the silhouette span. The reference sizes the player's shadow from the player model's own skeleton box (static read), so do not merge the rod bounds: the rod is then clipped at the 2.4 x mss frame. The check frame decides it.",
+    "OTHER PLAYERS' RODS: the rule for them is not observed. Remove the rod's own blob only for self, and leave others as they are.",
+    "WEAPONS: held weapons are meshes of the player's own actor in Kuluu, so they are already on the layer. The drawn-weapon case was never paired.",
+    "The ShadowsWith component in the design is not needed: rod_angler already gives the owner.",
+    "TEST: extend the mount tests in character_shadow.rs: a rod actor of self has its meshes on the layer and no blob; the rod of another player is off the layer; the layer goes when the rod despawns.",
+    "KULUU CHECK: Selbina bank, daylight, Shadows Normal, cast a line, camera pitched down; the shadow must show the rod line and no round blob. The reference frames are artifacts/survey-fish1/ref/shadow_rod.png and shadow_idle.png. They are NOT on this host (artifact_store locate finds nothing, the index does not list them). Copy them from the other host first.",
+    "Ready to close: no (fix not written)."
+   ]
+  },
+  "kuluu-next-f6s0.32.7.14": {
+   "status": "causes found",
+   "notes": [
+    "implement-8d80-w14 2026-12-23: TWO CAUSES FOUND, static, from the scene DAT, stored frames and draw logs.",
+    "Scene = zone 300, file 83935. The preview stands at the scene origin.",
+    "CAUSE 1, faint in Kuluu (same defect as kuluu-next-f6s0.20.41): blended terrain draws over the shadow. PROVED: placement 89 stage02 has a blended (0x8000) section alfa02c coplanar with the opaque ground con_fgg1 at every point tested under the preview, vertex alpha 126 of 128. Its box centre is (0, 0.01, -32). The scene camera is at (3.317, 1.325, 0.005) looking along -x, so the centre has a view depth of about 3.3 yalms, almost the same as the shadow mesh. Kuluu sorts both by mesh centre in Transparent3d. INFERRED: a small change of the shadow mesh box flips the order. That fits \"weakened since 12-09\"; the commit was not identified. The reference draws all terrain before any shadow.",
+    "CAUSE 2, reference near black: PROVED from the DAT, the collision ground at the origin lists every triangle twice (two identical coplanar copies in each cell mesh). The reference draws each copy, with no removal of duplicates, and each keeps about half of the ground: 0.5 x 0.5 = 0.25. Measured in artifacts/build-survey-131d-w530/shots/j_side_ref.png: 0.27, 0.27, 0.26. Kuluu for_each_triangle_near removes only repeated triangle ids, so both copies are drawn there too. No constant needs a change. Do not add a de-duplication, and do not raise the gain.",
+    "SIDE RESULT: SILHOUETTE_DARKENING_GAIN is now explained (static read plus draw log). The silhouette vertex gray is 0x40 at the feet minus 32 per yalm, not 0x60 and 48, and the stage doubles it like the blob: 1 - 2 x 64/255 = 0.50. Kuluu's 96 x 128/96 with 48 x 128/96 is the same product. Only the comment that says the gain is not identified is out of date.",
+    "CAUSE 3, possible, translucent modes only: update_character_shadows multiplies the player's silhouette by routine_shadow_gain(RoutineActorColour alpha). At the event's 48/128 that gives 0.47. The reference frames keep the shadow opaque, and its silhouette draw has a constant gray (static read). NOT CHECKED: whether the event's 0x6C fade reaches the player as RoutineActorColour. If it does, use gain 1 for the silhouette while the alpha is above 0.",
+    "CHANGE: the terrain sort bias specified on kuluu-next-f6s0.20.41. TEST: the one there. Add a character_shadow test: two identical coplanar triangles give two sets of vertices.",
+    "KULUU CHECK: scene 744 on a local slot (overlay ancestry-moogle-talk-479-480, synS 4), Galka, chat hidden, r1 and g1 to g6. The ground ratio under the model must be 0.25 to 0.30 in the opaque and translucent modes. Reference: j_side_ref.png on this host.",
+    "Ready to close: no (fix not written).",
+    "implement-8d80-w14 correction to CAUSE 3 above: the event's 0x6C fade does NOT use RoutineActorColour. scheduler_runtime.rs (CutsceneCue::Transpar) inserts ffxi_actor_render::CutsceneTranspar on the actor, so routine_shadow_gain is not involved. From source, the silhouette shader reads coverage from the drawn alpha, and silhouette_coverage_gain restores it only for a translucent ActorVisibility (Invisible). A CutsceneTranspar body therefore should thin its own shadow in the translucent modes. Not measured in a frame.",
+    "CHANGE for it: update_character_shadows also reads the self actor's CutsceneTranspar and multiplies coverage_gain by 1 / the alpha it draws with (the blended alpha, not the raw 48/128), while that alpha is above 0. TEST: silhouette_coverage_gain with a CutsceneTranspar at 48/128 restores 1.0; at 0 the shadow is not drawn."
+   ]
+  },
+  "kuluu-next-f6s0.32.7.13": {
+   "status": "premise wrong; one Kuluu frame decides",
+   "notes": [
+    "implement-8d80-w14 2026-12-23: PREMISE WRONG, evidence misread. No cause to fix was found.",
+    "The frames survive as artifacts/build-survey-131d-w530/shots/j_overlap_{ref,kuluu}.png (fetched to this host). In the Kuluu half the chat box, filled with \"Map markers: save failed\" lines, covers everything below the ghost's collar. Head, scarf and shoulders have the same size, place and overlap with the legs as in the reference. The box hides the body; the Galka legs do not. The same record notes the box as a harness artifact for the side row.",
+    "An earlier paired check on 2026-12-08 (docs/ancestry-moogle-ghost-depth-aspect-impl-anc-depth-20261208.json, row_5_overlap) found the ghost in front of the shins on both sides, sleeves over the shin guards. It explained the older \"behind\" reports by a preview size Small on one side only.",
+    "Both models stand at the scene origin and both clients depth-test them, so no draw-order rule is missing. Do not move the ghost toward the camera as the design proposes.",
+    "KULUU CHECK, no code change: scene 744, Galka Large, Display old, Display overlap, with the chat box small or hidden. Compare with j_overlap_ref.png. If the ghost's sleeves and hands lie over the shin guards, score the row matched and close.",
+    "Ready to close: no; it needs that one frame."
+   ]
+  },
+  "kuluu-next-dwfc.4.7": {
+   "status": "not investigated",
+   "notes": [
+    "implement-8d80-w14 2026-12-23: NOT INVESTIGATED (context limit reached after the first four Beads of the brief). No cause was found and nothing above changes. Previous next check stands. Ready to close: no.",
+    "Source state only: the colour transform and variance arithmetic landed in b83c03756. Whether it relates to the nested outline echoes was not tested. The sheet artifacts/implement-b978-w36/spells/ is not on this host; fetch implement-b978-w36 first."
+   ]
+  },
+  "kuluu-next-w7r7.28": {
+   "status": "not investigated",
+   "notes": [
+    "implement-8d80-w14 2026-12-23: NOT INVESTIGATED (context limit reached after the first four Beads of the brief). No cause was found and nothing above changes. Previous next check stands. Ready to close: no."
+   ]
+  },
+  "kuluu-next-7m8.42": {
+   "status": "not investigated",
+   "notes": [
+    "implement-8d80-w14 2026-12-23: NOT INVESTIGATED (context limit reached after the first four Beads of the brief). No cause was found and nothing above changes. Previous next check stands. Ready to close: no.",
+    "Source pointers only: the refusal already reaches the renderer as ViewerEvent::ZoneLineRefused (keepalive.rs sends it, kuluu-render-world/src/zone_line_hold.rs ends the hold on it). A new refusal event, as the design proposes, is not needed."
+   ]
+  },
+  "kuluu-next-mwmc.8": {
+   "status": "not investigated",
+   "notes": [
+    "implement-8d80-w14 2026-12-23: NOT INVESTIGATED (context limit reached after the first four Beads of the brief). No cause was found and nothing above changes. Previous next check stands. Ready to close: no."
+   ]
+  }
+ },
+ "shared_fix": "One terrain sort bias in dat_mmb.rs addresses f6s0.20.41 and cause 1 of f6s0.32.7.14."
+}
