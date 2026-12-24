@@ -15,10 +15,10 @@
    "scenario": "Create Character: nation stage and final confirm",
    "status": "different",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/m-nat.png, k4.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json",
+   "evidence": "artifacts/implement-084c-w175/kuluu/ 2026-12-24 Kuluu 03dba39fb vs artifacts/parity-survey-61fc/w17/t3/; docs/character-creation-nation-live-20261224.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Rows, heading, history, help, Escape and confirm match. Kuluu lacks the nation city preview and the crest."
+   "reason": "City scene, crest, centred heading, help, Escape and confirm match. The history text wraps a second time and leaves orphan lines; the confirm shows no cursor on No."
   },
   {
    "family": "lobby",
