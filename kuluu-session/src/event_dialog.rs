@@ -3499,8 +3499,8 @@ fn frame_to_dialog(
         choices,
         params,
         prompt,
-        segments: _,
-        segment: _,
+        segments,
+        segment,
         appended_from,
         placement,
         default_choice,
@@ -3540,6 +3540,12 @@ fn frame_to_dialog(
     let names_item = |t: &String| markers.iter().any(|m| t.contains(m.as_str()));
     let contains_item = names_item(&text) || choices.iter().any(names_item);
     let choices_empty = choices.is_empty();
+    // A segment that follows a clear opens its rows but continues its message.
+    let continues_message = appended_from.is_some()
+        || segment
+            .checked_sub(1)
+            .and_then(|previous| segments.get(previous))
+            .is_some_and(|previous| previous.clear_after);
     let choice_item_tags = tagged_item_rows(&choices, &params);
     let prompt_item_tag = tagged_item(&text, &params);
     // The segment just added starts after the substituted rows before it.
@@ -3602,6 +3608,7 @@ fn frame_to_dialog(
         contains_item,
         auto_advance: prompt.auto_seconds(),
         appended_from,
+        continues_message,
         placement: placement.map(|p| kuluu_snapshot::DialogPlacement { x: p.x, y: p.y }),
         default_choice: (!choices_empty).then_some(default_choice),
         query_serial,
@@ -6607,6 +6614,36 @@ pub(crate) mod tests {
             session.confirm_segment().is_none(),
             "the last segment's confirm is the script's"
         );
+    }
+
+    /// Only a message's first segment carries the speaker name in the log,
+    /// whether the next one appends or follows a clear. The first entry is the
+    /// bytes of Western Adoulin message 10604.
+    #[test]
+    fn a_later_segment_continues_its_message() {
+        for (entry, clears) in [
+            (
+                &b"But before that...\x7f\x36\x02\x07My stomach-womach demands recompense!\x7f\x31\x00\x07"[..],
+                false,
+            ),
+            (&b"Part A\x7f\x33\x07Part B\x7f\x31\x00"[..], true),
+        ] {
+            let (mut session, trigger) = segment_session(&[entry, b"npc line\x7f\x31\x00"]);
+            let Begin::Frame(dialog) = session.begin_ready(trigger).unwrap() else {
+                panic!("the entry should open on a frame");
+            };
+            assert!(!dialog.continues_message);
+            let next = if clears {
+                session.confirm_segment()
+            } else {
+                Some(session.tick(2.0))
+            };
+            let Some(Advance::Frame(dialog)) = next else {
+                panic!("the second segment should follow");
+            };
+            assert!(dialog.continues_message);
+            assert_eq!(dialog.appended_from == 0, clears);
+        }
     }
 
     /// A bare `7F 31` after a timed code ends the message with the timer, and

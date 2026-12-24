@@ -1,0 +1,19 @@
+{
+ "id": "event-dialog-continuation-and-text-codes-implement-084c-w69-20261224",
+ "actor": "implement-084c-w69",
+ "date": "2026-12-24",
+ "method": "Static reading only: DAT bytes of game 30261102_0 and stored reference chat lines (pin 4cb22de1). No client launched, no Kuluu build.",
+ "continuation_segment": {
+  "bead": "kuluu-next-f6s0.67.83",
+  "message": "Western Adoulin (256) dialog entry 10604",
+  "bytes": "'But before that...' 7F 36 02 07 'My stomach-womach demands recompense!' 7F 31 00 07",
+  "reference_lines": [
+   "mode 150: 'Tuffle-Buffle : But before that...\\nMy stomach-womach demands recompense!1'",
+   "mode 152: 'Tuffle-Buffle : But before that...' (twice)",
+   "mode 152: '\\nMy stomach-womach demands recompense!' (twice)"
+  ],
+  "reference_source": "stored chat lines of event 256:5204, the record docs/event-vm-opcode-paired-implement-c399-w19-20261223.json scenario 0xB7",
+  "rule": "The speaker name is joined to the whole message once. The message managers receive that text (mode 150) and cut it at each 7F prompt code (docs/event-prompt-codes-research-20261202.md). So only the first segment carries the name. A later segment starts with whatever follows the code, here the 0x07 newline.",
+  "not_observed": "A segment after a clear (7F 33, three entries in zones 100 and 233) was not run on the reference. The rule covers it by the same cut. Whether the reference log window draws the leading newline as a blank row is not measured."
+ }
+}
