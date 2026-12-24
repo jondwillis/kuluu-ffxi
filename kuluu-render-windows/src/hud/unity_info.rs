@@ -20,7 +20,7 @@ use super::menu_navigation::{
     MenuProviderRow, MenuRoute, MenuRowId, MenuRowSelection,
 };
 use super::style::{self, space, text_size, theme, Length};
-use super::{chrome, item_screen::CoversCompassClock};
+use super::{chrome, item_screen::CoversCompassClock, list_view};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -68,7 +68,6 @@ const ORB_DIM: Length = Length::points(8.0);
 const RANK_COLUMN: Length = Length::points(41.0);
 const POINTS_COLUMN: Length = Length::points(70.0);
 const ARROW_INSET: Length = Length::points(10.0);
-const SCROLLBAR_WIDTH: Length = Length::points(5.0);
 
 /// The text color of the cursor row, sampled from the reference.
 const CURSOR_ROW: Color = Color::Srgba(Srgba::new(1.0, 0.47, 0.80, 1.0));
@@ -231,14 +230,6 @@ fn update_unity_points_box(
                     style::text_font(text_size::SMALL),
                     style::text_outline(),
                     TextColor(theme::TEXT),
-                ));
-                box_.spawn((
-                    Node {
-                        width: Val::Percent(100.0),
-                        height: Length::points(1.0).val(),
-                        ..default()
-                    },
-                    BackgroundColor(theme::FRAME_EDGE.with_alpha(0.4)),
                 ));
                 box_.spawn((
                     UnityPointsValue,
@@ -529,33 +520,21 @@ fn spawn_list(
                         ));
                     });
             }
-            let Some((thumb_top, height)) =
-                super::list_view::thumb_geometry_for(top, total, LIST_VISIBLE)
-            else {
-                return;
-            };
-            panel
-                .spawn((
-                    Node {
-                        position_type: PositionType::Absolute,
-                        right: Val::ZERO,
-                        top: ROW_HEIGHT.val(),
-                        bottom: Val::ZERO,
-                        width: SCROLLBAR_WIDTH.val(),
-                        ..default()
-                    },
-                    BackgroundColor(theme::CELL_BG),
-                ))
-                .with_child((
-                    Node {
-                        position_type: PositionType::Absolute,
-                        width: Val::Percent(100.0),
-                        top: Val::Percent(thumb_top * 100.0),
-                        height: Val::Percent(height * 100.0),
-                        ..default()
-                    },
-                    BackgroundColor(theme::FRAME_EDGE),
-                ));
+            list_view::spawn_still_page_scrollbar(
+                panel,
+                Node {
+                    position_type: PositionType::Absolute,
+                    right: Val::ZERO,
+                    top: ROW_HEIGHT.val(),
+                    bottom: Val::ZERO,
+                    width: space::SCROLL_BAR_WIDTH.val(),
+                    ..default()
+                },
+                list_view::list_bar_colors(),
+                top,
+                total,
+                LIST_VISIBLE,
+            );
         });
 }
 
@@ -795,5 +774,52 @@ mod tests {
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
         assert!(texts(&mut app).is_empty());
+    }
+
+    #[test]
+    fn a_scroll_bar_takes_the_shared_width() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            let mut providers = MenuProviders::default();
+            let owner = MenuProviderId("unity-list-test");
+            providers.register(MenuRoute::Unity, owner).unwrap();
+            providers
+                .publish_presented(
+                    MenuRoute::Unity,
+                    owner,
+                    LIST_PAGES[0],
+                    MenuPageContent {
+                        title: "Ranking".into(),
+                        rows: (0..LIST_VISIBLE as u64 + 3)
+                            .map(|id| row(id, "Unity", true))
+                            .collect(),
+                        vertical: MenuVerticalPolicy::Clamp,
+                        presentation: MenuPresentation {
+                            surface: MenuSurface::FeatureOwned,
+                            ..default()
+                        },
+                    },
+                )
+                .unwrap();
+            let projection = providers
+                .projection(MenuRoute::Unity, LIST_PAGES[0])
+                .unwrap();
+            let key = DrawKey {
+                projection: projection.key,
+                rows: Vec::new(),
+                cursor: 0,
+                current: None,
+                values: Vec::new(),
+                page: LIST_PAGES[0],
+                columns: Vec::new(),
+                top: 0,
+            };
+            spawn_surface(&mut commands, key, projection);
+        });
+        app.update();
+        assert_eq!(
+            list_view::drawn_bar_width(app.world_mut(), list_view::list_bar_colors().1),
+            Some(space::SCROLL_BAR_WIDTH.val())
+        );
     }
 }
