@@ -441,6 +441,10 @@ pub struct ActiveScheduler {
     /// the actor's motion while it runs, so a routine it names plays its effects only.
     motion_suppressed: bool,
 
+    /// A later event routine with a Motion stage started on the actor, so the Motion stages
+    /// this one has left play nothing ([`ActiveSchedulers::supersede_event_motions`]).
+    event_motions_superseded: bool,
+
     /// The asset set of the effect DAT this routine came from. Stage consumers resolve against
     /// it before the entity's [`ActionAssets`], which keeps only its first writer: a Cure that
     /// starts while a Stone routine still runs must find its sounds in the Cure DAT.
@@ -511,6 +515,7 @@ impl ActiveScheduler {
             no_action_request: false,
             action_result: ActionResultFields::default(),
             motion_suppressed: false,
+            event_motions_superseded: false,
             assets: None,
             model_root: None,
             loop_start: None,
@@ -619,6 +624,7 @@ impl ActiveScheduler {
             no_action_request: false,
             action_result: ActionResultFields::default(),
             motion_suppressed: true,
+            event_motions_superseded: false,
             assets: None,
             model_root: None,
             loop_start: None,
@@ -690,6 +696,7 @@ impl ActiveScheduler {
             no_action_request: false,
             action_result,
             motion_suppressed: motion == MotionStages::Suppress,
+            event_motions_superseded: false,
             assets: None,
             model_root: None,
             loop_start: None,
@@ -1176,6 +1183,27 @@ impl ActiveSchedulers {
                             || r.branches.stage_admitted(index) == Some(false)
                     })
             })
+    }
+
+    /// Ends the Motion stages that older event routines have left once event routine `instance`,
+    /// which must play a motion of its own, starts. Their other stages still run
+    /// (docs/event36-gesture-handover-static-implement-084c-w189-20261224.json).
+    pub fn supersede_event_motions(&mut self, instance: u64) {
+        if self.first_motion_id(instance).is_none() {
+            return;
+        }
+        for routine in &mut self.routines {
+            if routine.instance < instance && routine.cutscene_motion_actor.is_some() {
+                routine.event_motions_superseded = true;
+            }
+        }
+    }
+
+    /// Whether a later event routine took over the motion of routine instance `instance`.
+    pub fn event_motions_superseded(&self, instance: u64) -> bool {
+        self.routines
+            .iter()
+            .any(|r| r.instance == instance && r.event_motions_superseded)
     }
 
     /// Whether the routine instance `instance` was started by an event cue.

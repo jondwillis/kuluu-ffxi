@@ -249,6 +249,14 @@ const EVENT_ACTOR_SPEED_SCALE: f32 = 0.8;
 /// (docs/event36-actor-clip-sequences-paired-implement-084c-w182-20261224.json).
 pub const DEFAULT_EVENT_ANIMATION_SPEED_YPS: f32 = 5.0;
 
+/// Whether an event-moved actor travels fast enough to walk. The reference walks from a drawn step
+/// of 0.01 yalm in a 1/30 s frame, and stands through smaller steps
+/// (docs/event36-gesture-handover-static-implement-084c-w189-20261224.json).
+pub fn event_move_walks(ground_speed_yps: f32) -> bool {
+    const LEAST_WALK_SPEED_YPS: f32 = 0.3;
+    ground_speed_yps >= LEAST_WALK_SPEED_YPS
+}
+
 /// Motion speed of an actor whose event set its animation speed, in yalms per second, which must be
 /// positive. The paired run clip rates of both walks fit this
 /// (docs/event-vm-batch3-check-implement-084c-w96-20261224.json).
@@ -293,6 +301,14 @@ mod tests {
             assert_eq!(picked, gait, "{ground}");
             assert!((played - rate).abs() < 0.04, "{ground}: {played}");
         }
+    }
+
+    /// Zone 261 event 36: actor 17846781 keeps abw0 through a 0.2 yalm/s move at 397 s and leaves
+    /// idle for a 1.3 yalm/s walk at 381 s.
+    #[test]
+    fn a_slow_event_move_does_not_walk() {
+        assert!(!event_move_walks(0.2));
+        assert!(event_move_walks(1.27));
     }
 
     #[test]
