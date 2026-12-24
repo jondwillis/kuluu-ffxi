@@ -92,6 +92,16 @@ pub(super) fn handle(
                     zones: packet.zones.into_iter().map(campaign_zone).collect(),
                 });
             }
+            if let Ok(Some(packet)) = decode::ColonizationPacket::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::ColonizationReceived {
+                    data: kuluu_snapshot::ColonizationInfo {
+                        coalition_ranks: packet.coalition_ranks,
+                        bayld: packet.bayld,
+                    },
+                });
+            }
         }
         s2c::WEATHER => {
             if let Ok(w) = decode::WeatherPacket::decode(sub.data)

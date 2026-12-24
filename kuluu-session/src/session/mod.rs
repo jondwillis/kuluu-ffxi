@@ -1550,10 +1550,7 @@ fn push_participant_cues(
 /// can drive it (EVENT_END goes out when the script ends), auto-release it
 /// otherwise so the char never sticks server-side InEvent (which rejects
 /// zonelines, logout, and ~100 other c2s until 0x05B lands).
-async fn begin_server_event(
-    map: &mut MapClient,
-    sub_seq: &mut u16,
-    server_last_seq: u16,
+fn begin_server_event(
     dialog_session: &mut crate::event_dialog::DialogSession,
     trigger: EventTrigger,
     ctx: &mut MapConnectionContext,
@@ -1608,32 +1605,13 @@ async fn begin_server_event(
         });
         return;
     };
-    let initial = event_transport::prepare_initial(
+    event_transport::queue_initial(
         dialog_session,
         (unique_no, act_index, event_id),
         current_zone_id,
-        sub_seq,
         position,
         event_tx,
     );
-    if let Err(error) = initial
-        .send(map, server_last_seq, dialog_session, pending_event_end)
-        .await
-    {
-        tracing::warn!(%error, event_id, "initial event action submission failed");
-        dialog_session.clear();
-        cutscene.end(crate::event_dialog::EventSessionExit::Cancelled, event_tx);
-        auto_event_end.push((
-            unique_no,
-            act_index,
-            event_id,
-            ffxi_event::EVENT_CANCELLED_END_PARA,
-        ));
-        let _ = event_tx.send(AgentEvent::Error {
-            message: error.to_string(),
-        });
-        return;
-    }
     let (mut participants, cues): (Vec<_>, Vec<_>) = dialog_session
         .take_cues()
         .into_iter()
@@ -2092,7 +2070,10 @@ pub(crate) const ZONE_MESSAGE_OPCODES: [u16; 4] = [
 /// the assist channel's date line (0x02A) before the system message 317 (0x009)
 /// (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json). It logged a
 /// treasure chest's "You unlock the chest!" (0x02A) before the gil line that
-/// followed it (0x053).
+/// followed it (0x053). It logged the Runic Portal's "Confirming <name> Assault
+/// orders..." (0x02A) before the first message of the event that the same trigger
+/// started (docs/npc-exchange-paired-observations-20261201.json case
+/// runic-assault-orders), so the three event starts release the lines too.
 fn zone_lines_print_before(opcode: u16) -> bool {
     matches!(
         opcode,
@@ -2100,6 +2081,9 @@ fn zone_lines_print_before(opcode: u16) -> bool {
             | ffxi_proto::map::s2c::BATTLE_MESSAGE2
             | ffxi_proto::map::s2c::MESSAGE
             | ffxi_proto::map::s2c::SYSTEMMES
+            | ffxi_proto::map::s2c::EVENT
+            | ffxi_proto::map::s2c::EVENTSTR
+            | ffxi_proto::map::s2c::EVENTNUM
     )
 }
 
@@ -2456,6 +2440,7 @@ fn decode_event_0x032(data: &[u8]) -> Option<crate::state::DialogState> {
         text_entry: false,
         text_max_len: None,
         concierge_list: false,
+        area_picker: None,
         grid: None,
         cancel_armed: true,
         speaker_index: None,
@@ -2534,6 +2519,7 @@ fn decode_event_0x033(data: &[u8]) -> Option<crate::state::DialogState> {
         text_entry: false,
         text_max_len: None,
         concierge_list: false,
+        area_picker: None,
         grid: None,
         cancel_armed: true,
         speaker_index: None,
@@ -2589,6 +2575,7 @@ fn decode_event_0x034(data: &[u8]) -> Option<crate::state::DialogState> {
         text_entry: false,
         text_max_len: None,
         concierge_list: false,
+        area_picker: None,
         grid: None,
         cancel_armed: true,
         speaker_index: None,
@@ -2684,19 +2671,43 @@ fn named_event_trigger(
 /// (`docs/trial-goldens/zone-arrival-ferry-selbina-impl-cc-w-n4-20261213.json`).
 const ZONE_IN_EVENT_HOLD_MAX: std::time::Duration = std::time::Duration::from_secs(75);
 
-/// Whether the zone-in event of a 0x00A LOGIN still waits for the viewer's
-/// [`AgentCommand::ZoneArrivalReady`]. A headless session never waits, and the wait ends at
-/// [`ZONE_IN_EVENT_HOLD_MAX`].
-fn hold_zone_in_event(
-    event: Option<&decode::ZoneInEvent>,
-    player_driven: bool,
+/// The viewer-arrival hold of a zone that opened in an event. A player-driven session holds the
+/// 0x00A zone-in event, and any event a 0x032, 0x033 or 0x034 starts before the arrival is ready,
+/// so that none runs under the load screen. The Manaclipper arrival is two chained events: event 12
+/// only places the player, and event 10 is the cutscene. A headless session never waits, and the
+/// wait ends at [`ZONE_IN_EVENT_HOLD_MAX`].
+#[derive(Default)]
+struct ZoneInHold {
+    /// This zone's 0x00A carried a zone-in event.
+    arrival_event: bool,
+    /// [`AgentCommand::ZoneArrivalReady`] came.
     arrival_ready: bool,
-    since: &mut Option<std::time::Instant>,
-) -> bool {
-    if event.is_none() || !player_driven || arrival_ready {
-        return false;
+    /// [`AgentCommand::ZoneInPlacementRelease`] came.
+    placement_released: bool,
+    /// When the first load was held.
+    since: Option<std::time::Instant>,
+}
+
+impl ZoneInHold {
+    /// Whether a participant load that is ready to begin still waits. `zone_in_load` marks the load
+    /// of the 0x00A event itself. The placement release lets that load run, and any load while the
+    /// player has no position yet, since only an event can then set one.
+    fn holds(&mut self, zone_in_load: bool, player_driven: bool, unplaced: bool) -> bool {
+        let placing = self.placement_released && (zone_in_load || unplaced);
+        if !self.arrival_event || !player_driven || self.arrival_ready || placing {
+            return false;
+        }
+        self.since
+            .get_or_insert_with(std::time::Instant::now)
+            .elapsed()
+            < ZONE_IN_EVENT_HOLD_MAX
     }
-    since.get_or_insert_with(std::time::Instant::now).elapsed() < ZONE_IN_EVENT_HOLD_MAX
+}
+
+/// Whether `pos` is the origin a LOGIN leaves the player at when an event has to place it.
+fn is_unplaced(pos: Vec3) -> bool {
+    const EPS: f32 = 1e-2;
+    pos.x.abs() <= EPS && pos.y.abs() <= EPS && pos.z.abs() <= EPS
 }
 
 /// GP_SERV_COMMAND_SHOP_OPEN, vendor/server/src/map/packets/s2c/0x03e_shop_open.h:

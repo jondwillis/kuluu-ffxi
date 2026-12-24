@@ -71,6 +71,21 @@ impl ConquestMapLocations {
             .collect()
     }
 
+    /// Positions the cursor can pick, each reported as a region marker with
+    /// its index in `positions`.
+    pub(super) fn of_points(positions: impl Iterator<Item = Vec2>) -> Self {
+        Self {
+            regions: positions
+                .map(|map_position| ConquestRegionContent {
+                    name: String::new(),
+                    map_position,
+                    label_side: ffxi_dat::conquest_regions::LabelSide::Above,
+                })
+                .collect(),
+            ..default()
+        }
+    }
+
     pub fn marker_for_zone(&self, zone: u16) -> Option<ffxi_dat::conquest_regions::ConquestMarker> {
         self.zone_markers
             .iter()

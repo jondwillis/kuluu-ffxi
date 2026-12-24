@@ -441,3 +441,17 @@ fn spell_completions_reach_the_damage_callback_on_the_reference_pass() {
         assert_eq!(pass, reference_pass, "{spell}");
     }
 }
+
+#[test]
+fn a_motion_stage_is_found_through_blocking_links() {
+    let scheduler = |name: [u8; 4], stages: Vec<TimedStage>| Scheduler { name, stages };
+    let routines = [
+        scheduler(*b"main", vec![blocking(*b"shit", 0), end()]),
+        scheduler(*b"shit", vec![stage(StageKind::Motion, *b"mi3?", 0), end()]),
+        scheduler(*b"mute", vec![link(*b"mute", 0), end()]),
+    ];
+    let lookup = RoutineLookup::new().with_dat(&routines);
+    assert!(lookup.plays_motion(*b"main"));
+    assert!(!lookup.plays_motion(*b"mute"));
+    assert!(!lookup.plays_motion(*b"none"));
+}

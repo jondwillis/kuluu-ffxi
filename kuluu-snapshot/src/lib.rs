@@ -2110,6 +2110,9 @@ pub struct SceneSnapshot {
     /// whenever the main job is not Monstrosity.
     #[serde(default)]
     pub self_monster: Option<SelfMonster>,
+    /// The Colonization block of s2c 0x071 mode 3; None until it arrives.
+    #[serde(default)]
+    pub colonization: Option<ColonizationInfo>,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -2124,6 +2127,14 @@ pub struct SelfMonster {
     pub level: u8,
     pub rank: u8,
     pub infamy: u16,
+}
+
+/// The coalition ranks and Bayld of s2c 0x071 mode 3.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ColonizationInfo {
+    /// Pioneers, Peacekeepers, Couriers, Scouts, Inventors, Mummers.
+    pub coalition_ranks: [u8; 6],
+    pub bayld: i32,
 }
 
 /// Campaign region data assembled from the parts of s2c 0x071 mode 2.
@@ -4099,6 +4110,21 @@ impl DialogState {
     }
 }
 
+/// The zones an event's zone window (0xCC case 0x10) offers, after its size
+/// or Belligerency filter. The viewer also hides the zones the character has
+/// not visited, and answers with the zone id as the event choice; 0 cancels.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AreaPickList {
+    pub zones: Vec<AreaPickZone>,
+}
+
+/// One zone of an [`AreaPickList`]: its id and the level its row shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AreaPickZone {
+    pub zone: u16,
+    pub level: u8,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct DialogState {
     pub event_id: u32,
@@ -4134,6 +4160,9 @@ pub struct DialogState {
     /// answer is the picked entry's group id.
     #[serde(default)]
     pub concierge_list: bool,
+    /// The open zone window of an event; `None` for every other frame.
+    #[serde(default)]
+    pub area_picker: Option<AreaPickList>,
     /// Most characters an event text-entry frame accepts, from the 0x71
     /// window limit clamped to 16. `None` for the Mog House recipient prompt.
     #[serde(default)]
@@ -5887,6 +5916,7 @@ mod tests {
             conquest_world: None,
             conquest_points: None,
             campaign: None,
+            colonization: None,
             synthesis_result: None,
             zones_visited: Vec::new(),
             roe_active_log: None,
@@ -6794,6 +6824,7 @@ mod tests {
             "conquest_world",
             "conquest_points",
             "campaign",
+            "colonization",
             "furnishings",
             "item_augments",
             "item_augment_headers",
@@ -6970,7 +7001,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
