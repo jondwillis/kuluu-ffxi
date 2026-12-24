@@ -120,6 +120,7 @@
   "model_slot_visibility": "actors",
   "mog_gardening_view": "world",
   "mog_house": "world",
+  "mog_house_exit_hold": "world",
   "mog_layout": "world",
   "mog_layout_view": "world",
   "mog_mannequin_view": "world",

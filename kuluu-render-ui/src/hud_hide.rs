@@ -21,11 +21,13 @@ pub struct HudHidden {
     pub cutscene: bool,
     /// A zone-line request is in flight (`kuluu_render_world::zone_line_hold`).
     pub zoning: bool,
+    /// A Mog House exit fade runs (`kuluu_render_world::mog_house_exit_hold`).
+    pub mog_house_exit: bool,
 }
 
 impl HudHidden {
     pub fn any(&self) -> bool {
-        self.manual || self.cutscene || self.zoning
+        self.manual || self.cutscene || self.zoning || self.mog_house_exit
     }
 }
 

@@ -2342,6 +2342,16 @@ mod tests {
         assert!(!f.choices.iter().any(|c| c.starts_with("Mog Garden")));
     }
 
+    /// A chosen exit leaves no menu to answer, so a second confirm cannot
+    /// send a second exit.
+    #[test]
+    fn an_exit_answers_the_menu_once() {
+        let mut s = LocalMenuSession::new();
+        let f = s.open_mh_destinations(&room(0, 1), Some(true));
+        assert!(matches!(pick(&mut s, &f, HOME_ROW), Advance::Exit(_)));
+        assert!(matches!(pick(&mut s, &f, HOME_ROW), Advance::Close));
+    }
+
     #[test]
     fn change_floors_row_direction_and_gating() {
         let mut s = LocalMenuSession::new();

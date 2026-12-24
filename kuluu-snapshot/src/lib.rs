@@ -3520,6 +3520,19 @@ pub struct LogoutCountdown {
     pub shutdown: bool,
 }
 
+/// How long after the player confirms an exit or floor change through the Mog
+/// House door the reference keeps the HUD drawn, its menu included, and then
+/// closes it and starts to fade
+/// (docs/mog-house-door-swing-kuluu-check-implement-084c-w39-20261224.json,
+/// `reference_fade_curve`). The session and the renderer both count from it.
+pub const MOG_HOUSE_EXIT_HUD_CLOSE_SECS: f32 = 1.22;
+
+/// Length of that fade to black, linear in displayed pixel value (same record).
+pub const MOG_HOUSE_EXIT_FADE_SECS: f32 = 1.03;
+
+/// From the confirm to the black screen.
+pub const MOG_HOUSE_EXIT_BLACK_SECS: f32 = MOG_HOUSE_EXIT_HUD_CLOSE_SECS + MOG_HOUSE_EXIT_FADE_SECS;
+
 /// Entity id of the client-local Mog House exit door.
 pub const MH_DOOR_NPC_ID: u32 = 0xFFFF_FF01;
 /// [`DialogState::prompt`] of the exit door's Yes / No confirm.
