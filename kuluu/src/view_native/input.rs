@@ -1613,6 +1613,7 @@ pub fn dispatch_movement_system(
     if let Some(input) = env.first_person_aim.as_deref_mut() {
         input.keyboard_pad = Vec2::ZERO;
     }
+    chase.tilt_axis = 0.0;
     locals.walker.reference.active = false;
     locals.walker.reference.advanced = false;
     let frame_clock =
@@ -1923,8 +1924,11 @@ pub fn dispatch_movement_system(
             );
             let height_d = camera_height_pitch_rate_rad_per_sec(height_axis, chase.pitch, aim_rig);
             if height_d != 0.0 {
-                chase.pitch =
-                    (chase.pitch + height_d * time.delta_secs()).clamp(pitch_lo, pitch_hi);
+                let pitch = (chase.pitch + height_d * time.delta_secs()).clamp(pitch_lo, pitch_hi);
+                if pitch != chase.pitch {
+                    chase.tilt_axis = height_axis;
+                }
+                chase.pitch = pitch;
             }
         }
 
@@ -6933,6 +6937,19 @@ mod tests {
             (drive.camera_yaw() - behind).abs() < 1e-3,
             "Home puts the camera behind the character"
         );
+    }
+
+    #[test]
+    fn a_held_tilt_key_publishes_its_height_axis_until_release() {
+        let mut drive = MoveDrive::new();
+        let axis = |drive: &MoveDrive| drive.app.world().resource::<ChaseCamera>().tilt_axis;
+        drive.press(KeyCode::ArrowDown);
+        drive.tick();
+        drive.tick();
+        assert_eq!(axis(&drive).abs(), 1.0);
+        drive.release(KeyCode::ArrowDown);
+        drive.tick();
+        assert_eq!(axis(&drive), 0.0);
     }
 
     #[test]

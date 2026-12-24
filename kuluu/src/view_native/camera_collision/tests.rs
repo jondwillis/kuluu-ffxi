@@ -2505,3 +2505,36 @@ fn an_uneven_held_tilt_keeps_the_held_pose() {
         assert!(eye.x < 0.0 && (pitch - 0.455).abs() < 0.08, "{eye} {pitch}");
     }
 }
+
+/// A terrain frame inside a held tilt rises for its own time, whatever pitch change the input
+/// frames left on it: none, one frame's or two.
+#[test]
+fn a_terrain_frame_inside_a_held_tilt_rises_for_its_own_time() {
+    let frame = 1.0 / 30.0;
+    let one_frame = CAMERA_EYE_RISE_YALMS_PER_SEC * frame;
+    for now in [0.4, 0.42, 0.44] {
+        let rise = tilt_rise(Some((0.4, now)), ChaseCamera::DIST_MIN, 1.0, true, frame);
+        assert_eq!(rise, Some(one_frame));
+    }
+    let down = tilt_rise(Some((0.4, 0.4)), ChaseCamera::DIST_MIN, -1.0, true, frame);
+    assert_eq!(down, Some(-one_frame));
+}
+
+/// The held frames covered the hold's time, so the pitch an input frame added after the last of
+/// them is not paid again. Without a hold the pitch change sets the rise.
+#[test]
+fn a_released_tilt_owes_no_rise_and_a_pitch_change_alone_does() {
+    let frame = 1.0 / 30.0;
+    let distance = ChaseCamera::DIST_MIN;
+    assert_eq!(
+        tilt_rise(Some((0.4, 0.42)), distance, 0.0, true, frame),
+        None
+    );
+    assert_eq!(
+        tilt_rise(Some((0.4, 0.4)), distance, 0.0, false, frame),
+        None
+    );
+    assert_eq!(tilt_rise(None, distance, 0.0, false, frame), None);
+    let rise = tilt_rise(Some((0.4, 0.42)), distance, 0.0, false, frame);
+    assert!(rise.is_some_and(|rise| rise > 0.0), "{rise:?}");
+}

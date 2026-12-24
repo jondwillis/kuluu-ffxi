@@ -892,11 +892,10 @@
   {
    "family": "movement",
    "scenario": "Yorcia Weald site P: a held camera tilt keeps a steady pose",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference holds pitch 0.455 and standoff 0.101 on every frame of a held Arrow Down. Kuluu drops below pitch 0.4 on 36 of 243 held samples (lowest 0.21), on camera steps that carry no tilt input.",
+   "status": "matched",
+   "reason": "A terrain frame inside a held tilt now rises for its own time. 6 held Arrow Down runs: every held sample pitch 0.427-0.457 against 0.455 (431 camera frames in the trace, 0 below 0.405), 0 crossings, chase yaw -1.571, standoff floor 0.098-0.101, release returns to 1.026 and pitch 0.",
    "bead": "kuluu-next-0cy.44",
-   "evidence": "artifacts/implement-c399-w10/full1-ref.json; artifacts/implement-c399-w36/tilt-summary.txt, full1..6-kuluu.json",
+   "evidence": "artifacts/implement-c399-w10/full1-ref.json (reference half); artifacts/implement-c399-w46/{full1..6-kuluu.json,tilt-summary.txt,tilt-trace-per-frame.txt,client-tilt.log.gz}",
    "identity": "november"
   }
  ]
