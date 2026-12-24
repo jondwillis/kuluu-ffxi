@@ -12,68 +12,17 @@
 //! The additive screen colour (stage 0x72, [`ScreenAdd`]) latches the same way, so every
 //! session exit also clears it.
 
-use bevy::picking::Pickable;
 use bevy::prelude::*;
 
 use kuluu_snapshot::{CutsceneCue, ViewerEvent};
 
+pub use crate::screen_add_view::ScreenFadePresentationPlugin;
 pub use kuluu_render_core::cutscene_mode::{player_camera_allowed, CutsceneMode};
 pub use kuluu_render_core::schedule_sets::CutsceneSet;
 use kuluu_render_core::snapshot::EventLog;
 use kuluu_render_core::vana_time::{ClockHoldOrigin, VanaClock};
 pub use kuluu_render_effects::cutscene_control::*;
-use kuluu_render_ui::hud_hide::{HudHidden, HudHideExempt};
-
-/// Just above the scaled scene image (`graphics::render_scale`, `i32::MIN`) and
-/// under every HUD node. The fade colours the scene: the reference draws its
-/// chat log, party frame and event query window over an event's black screen.
-pub(crate) const SCREEN_FADE_Z: i32 = i32::MIN + 1;
-
-#[derive(Component)]
-pub struct ScreenFadeOverlay;
-
-/// Spawned for the process, not for the session (so no `InGameEntity`): a cue must never find
-/// the overlay missing, and the session-scoped half is [`ScreenFade`], which
-/// [`release_cutscene_control`] resets at the session boundary.
-pub fn spawn_screen_fade_overlay(mut commands: Commands) {
-    commands.spawn((
-        ScreenFadeOverlay,
-        // The fade is the one thing cutscene mode must not hide along with the HUD.
-        HudHideExempt,
-        Node {
-            position_type: PositionType::Absolute,
-            top: Val::Px(0.0),
-            left: Val::Px(0.0),
-            width: Val::Percent(100.0),
-            height: Val::Percent(100.0),
-            display: Display::None,
-            ..default()
-        },
-        BackgroundColor(Color::NONE),
-        GlobalZIndex(SCREEN_FADE_Z),
-        Pickable::IGNORE,
-    ));
-}
-
-pub fn apply_screen_fade(
-    fade: Res<ScreenFade>,
-    mut overlay: Query<(&mut BackgroundColor, &mut Node), With<ScreenFadeOverlay>>,
-) {
-    let alpha = fade.overlay_alpha();
-    for (mut bg, mut node) in overlay.iter_mut() {
-        let want_display = if alpha > 0.0 {
-            Display::Flex
-        } else {
-            Display::None
-        };
-        if node.display != want_display {
-            node.display = want_display;
-        }
-        if bg.0.alpha() != alpha {
-            bg.0 = Color::BLACK.with_alpha(alpha);
-        }
-    }
-}
+use kuluu_render_ui::hud_hide::HudHidden;
 
 /// What an event does to the HUD before its script stages an explicit HUD
 /// state.
@@ -266,7 +215,6 @@ impl PluginGroup for CutscenePlugins {
         let group = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(CutsceneEventPlugin)
             .add(ScreenFadePresentationPlugin)
-            .add(crate::screen_add_view::ScreenAddPresentationPlugin)
             .add(CutsceneHudSuppressionPlugin)
             .add(CutsceneNameplatePlugin)
             .add(kuluu_render_actors::event_other_pcs::EventOtherPcPlugin)
@@ -320,16 +268,6 @@ impl Plugin for CutsceneEventPlugin {
             Update,
             load_fade_programs.run_if(resource_exists_and_changed::<CutsceneFadeDatRoot>),
         );
-    }
-}
-
-/// Draws [`ScreenFade`] as a full-screen overlay. Reads the fade; never drives it.
-pub struct ScreenFadePresentationPlugin;
-
-impl Plugin for ScreenFadePresentationPlugin {
-    fn build(&self, app: &mut App) {
-        app.add_systems(Startup, spawn_screen_fade_overlay)
-            .add_systems(Update, apply_screen_fade.in_set(CutsceneSet::Presentation));
     }
 }
 
@@ -419,6 +357,9 @@ mod tests {
     use kuluu_render_effects::cutscene_control::test_support::*;
     use kuluu_render_effects::scheduler_runtime::ROUTINE_FPS;
 
+    use crate::camera::OperatorCamera;
+    use crate::screen_add_view::ScreenColourPass;
+
     use std::time::Duration;
 
     use ffxi_dat::scheduler::SCREEN_COLOR_UNIT;
@@ -437,7 +378,7 @@ mod tests {
             .init_resource::<kuluu_render_core::entity_table::EntityTable>()
             .init_resource::<EventNameOverrides>()
             .insert_resource(synthetic_programs())
-            .add_systems(Startup, spawn_screen_fade_overlay)
+            .add_plugins(ScreenFadePresentationPlugin)
             .add_systems(
                 Update,
                 (
@@ -446,10 +387,11 @@ mod tests {
                     apply_screen_fade_stages,
                     apply_cutscene_hud_hide,
                     tick_screen_fade,
-                    apply_screen_fade,
                 )
-                    .chain(),
+                    .chain()
+                    .before(CutsceneSet::Presentation),
             );
+        app.world_mut().spawn(OperatorCamera);
         app
     }
 
@@ -483,29 +425,30 @@ mod tests {
         }
     }
 
-    fn overlay_alpha(app: &mut App) -> f32 {
-        let mut overlay = app
-            .world_mut()
-            .query_filtered::<&BackgroundColor, With<ScreenFadeOverlay>>();
-        let bg = overlay.single(app.world()).expect("one fade overlay");
-        bg.0.alpha()
+    /// How much of the displayed scene the drawn screen colour takes away.
+    fn drawn_dark(app: &mut App) -> f32 {
+        let mut passes = app.world_mut().query::<&ScreenColourPass>();
+        passes
+            .iter(app.world())
+            .next()
+            .map_or(0.0, |pass| 1.0 - pass.tint().iter().sum::<f32>() / 3.0)
     }
 
     #[test]
     fn a_fade_cue_drives_the_screen_to_black_and_latches_there() {
         let mut app = test_app();
         step(&mut app, 0.0);
-        assert_eq!(overlay_alpha(&mut app), 0.0, "starts clear");
+        assert_eq!(drawn_dark(&mut app), 0.0, "starts clear");
 
         push(&mut app, ViewerEvent::CutsceneStarted { event_id: 599 });
         push(&mut app, fade_cue(SCHEDULER_TAG_FADE_OUT));
         step(&mut app, FADE_FRAMES as f32 / 2.0);
-        let mid = overlay_alpha(&mut app);
+        let mid = drawn_dark(&mut app);
         assert!(mid > 0.0 && mid < 1.0, "partially opaque mid-stage: {mid}");
 
         step(&mut app, FADE_FRAMES as f32 / 2.0);
         assert_eq!(
-            overlay_alpha(&mut app),
+            drawn_dark(&mut app),
             1.0,
             "fully black at the authored duration"
         );
@@ -513,15 +456,15 @@ mod tests {
         // The drive task's destructor snaps the field to the destination and nothing
         // else writes it, so the screen stays black with no driver left.
         step(&mut app, FADE_FRAMES as f32 * 10.0);
-        assert_eq!(overlay_alpha(&mut app), 1.0, "latched");
+        assert_eq!(drawn_dark(&mut app), 1.0, "latched");
 
         push(&mut app, fade_cue(SCHEDULER_TAG_FADE_IN));
         step(&mut app, FADE_FRAMES as f32 / 2.0);
-        let mid_in = overlay_alpha(&mut app);
+        let mid_in = drawn_dark(&mut app);
         assert!(mid_in > 0.0 && mid_in < 1.0, "fading back in: {mid_in}");
 
         step(&mut app, FADE_FRAMES as f32 / 2.0);
-        assert_eq!(overlay_alpha(&mut app), 0.0, "returns to clear");
+        assert_eq!(drawn_dark(&mut app), 0.0, "returns to clear");
     }
 
     #[test]
@@ -886,7 +829,7 @@ mod tests {
             },
         );
         step(&mut app, FADE_FRAMES as f32);
-        assert_eq!(overlay_alpha(&mut app), 1.0);
+        assert_eq!(drawn_dark(&mut app), 1.0);
 
         push(&mut app, ViewerEvent::CutsceneEnded);
         step(&mut app, 0.0);
@@ -897,14 +840,14 @@ mod tests {
 
         step(&mut app, 1.0);
         assert_eq!(
-            overlay_alpha(&mut app),
+            drawn_dark(&mut app),
             1.0,
             "black holds for the zone change after the event ends"
         );
 
         wait_out_black_hold(&mut app);
         step(&mut app, FADE_FRAMES as f32);
-        assert_eq!(overlay_alpha(&mut app), 0.0, "no driver, no black screen");
+        assert_eq!(drawn_dark(&mut app), 0.0, "no driver, no black screen");
         assert!(!app.world().resource::<CutsceneMode>().active);
     }
 
@@ -929,11 +872,11 @@ mod tests {
                 },
             );
             step(&mut app, FADE_FRAMES as f32);
-            assert_eq!(overlay_alpha(&mut app), 1.0);
+            assert_eq!(drawn_dark(&mut app), 1.0);
 
             push(&mut app, exit);
             step(&mut app, 0.0);
-            assert_eq!(overlay_alpha(&mut app), 0.0, "cleared on the same frame");
+            assert_eq!(drawn_dark(&mut app), 0.0, "cleared on the same frame");
             assert!(!app.world().resource::<HudHidden>().cutscene);
         }
     }
@@ -986,7 +929,7 @@ mod tests {
         let mut app = test_app();
         push(&mut app, fade_cue(SCHEDULER_TAG_FADE_OUT));
         step(&mut app, FADE_FRAMES as f32);
-        assert_eq!(overlay_alpha(&mut app), 1.0);
+        assert_eq!(drawn_dark(&mut app), 1.0);
     }
 
     #[test]
@@ -1005,7 +948,7 @@ mod tests {
             },
         );
         step(&mut app, FADE_FRAMES as f32);
-        assert_eq!(overlay_alpha(&mut app), 0.0);
+        assert_eq!(drawn_dark(&mut app), 0.0);
     }
 
     #[test]
@@ -1031,10 +974,10 @@ mod tests {
                 },
             });
         step(&mut app, FADE_FRAMES as f32);
-        let half = overlay_alpha(&mut app);
+        let half = drawn_dark(&mut app);
         assert!(half > 0.0 && half < 1.0, "still mid-fade at 2x: {half}");
         step(&mut app, FADE_FRAMES as f32);
-        assert_eq!(overlay_alpha(&mut app), 1.0);
+        assert_eq!(drawn_dark(&mut app), 1.0);
     }
 
     fn flash_cue(tag: FourCc) -> ViewerEvent {
@@ -1263,6 +1206,7 @@ mod tests {
             app.add_plugins(CutsceneHudSuppressionPlugin);
         }
         settle_programs(&mut app);
+        app.world_mut().spawn(OperatorCamera);
         app
     }
 
@@ -1297,10 +1241,8 @@ mod tests {
         let mode = app.world().resource::<CutsceneMode>();
         assert!(!mode.active && !mode.camera_locked, "input released");
         assert!(app.world().resource::<ScreenFade>().is_clear());
-        let mut overlays = app
-            .world_mut()
-            .query_filtered::<(), With<ScreenFadeOverlay>>();
-        assert_eq!(overlays.iter(app.world()).count(), 0);
+        let mut passes = app.world_mut().query::<&ScreenColourPass>();
+        assert_eq!(passes.iter(app.world()).count(), 0);
         assert!(app.world().get_resource::<HudHidden>().is_none());
     }
 
@@ -1388,14 +1330,11 @@ mod tests {
             .init_resource::<kuluu_render_core::entity_table::EntityTable>()
             .add_plugins(CutscenePlugins);
         settle_programs(&mut app);
+        app.world_mut().spawn(OperatorCamera);
         push(&mut app, ViewerEvent::CutsceneStarted { event_id: 599 });
         push(&mut app, fade_cue(SCHEDULER_TAG_FADE_OUT));
         step(&mut app, FADE_FRAMES as f32);
-        assert_eq!(overlay_alpha(&mut app), 1.0);
-        let mut overlays = app
-            .world_mut()
-            .query_filtered::<(), With<ScreenFadeOverlay>>();
-        assert_eq!(overlays.iter(app.world()).count(), 1, "one overlay");
+        assert_eq!(drawn_dark(&mut app), 1.0);
     }
 
     #[test]
@@ -1454,7 +1393,7 @@ mod tests {
         let hidden = app.world().resource::<HudHidden>();
         assert!(!hidden.cutscene && hidden.manual);
         step(&mut app, 1.0);
-        assert_eq!(overlay_alpha(&mut app), 0.0);
+        assert_eq!(drawn_dark(&mut app), 0.0);
     }
 
     #[test]

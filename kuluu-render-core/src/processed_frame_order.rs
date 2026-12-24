@@ -33,8 +33,8 @@ pub enum ProcessedFramePass {
     /// Holds the frame, nameplates included, for an event camera's shot
     /// dissolve, and draws the held frame over a later one.
     ShotDissolve,
-    /// Adds the stage 0x72 screen colour to the finished frame, in display
-    /// encoding.
+    /// Adds the stage 0x72 screen colour to the finished frame and multiplies it
+    /// by the stage 0x0F colour, in display encoding.
     ScreenAdd,
     LauncherFilter,
 }

@@ -1,9 +1,11 @@
-// The additive screen colour (stage 0x72, cutscene.rs ScreenAdd). The reference
-// adds the colour to the display-encoded frame and the sum saturates, so a
-// falling colour holds full white until the darkest pixels leave the clamp.
+// The screen colours (cutscene.rs ScreenAdd, stage 0x72, and ScreenFade, stage
+// 0x0F). The reference adds the first to the display-encoded frame and
+// multiplies by the second, each saturating, so a falling add holds full white
+// until the darkest pixels leave the clamp.
 
 struct Settings {
-    color: vec4<f32>,
+    add: vec4<f32>,
+    tint: vec4<f32>,
 }
 @group(0) @binding(0) var scene: texture_2d<f32>;
 @group(0) @binding(2) var<uniform> settings: Settings;
@@ -20,6 +22,7 @@ fn to_linear(v: vec3<f32>) -> vec3<f32> {
 fn fragment(@builtin(position) pixel: vec4<f32>) -> @location(0) vec4<f32> {
     let texel = textureLoad(scene, vec2<i32>(pixel.xy), 0);
     let encoded = to_srgb(clamp(texel.rgb, vec3<f32>(0.0), vec3<f32>(1.0)));
-    let sum = clamp(encoded + settings.color.rgb, vec3<f32>(0.0), vec3<f32>(1.0));
-    return vec4<f32>(to_linear(sum), texel.a);
+    let sum = clamp(encoded + settings.add.rgb, vec3<f32>(0.0), vec3<f32>(1.0));
+    let tinted = clamp(sum * settings.tint.rgb, vec3<f32>(0.0), vec3<f32>(1.0));
+    return vec4<f32>(to_linear(tinted), texel.a);
 }

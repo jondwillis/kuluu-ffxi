@@ -190,7 +190,7 @@
     "kuluu-render": 4,
     "kuluu-render-ui": 44,
     "kuluu-render-windows": 26,
-    "kuluu-render-world": 16
+    "kuluu-render-world": 14
    },
    "files": {
     "kuluu-render-ui/src/byte_space_ui/bevy_phase_oracle.rs": 21,
@@ -202,7 +202,6 @@
     "kuluu-render-windows/src/hud/view_house.rs": 2,
     "kuluu-render-windows/src/minimap/mod.rs": 11,
     "kuluu-render-windows/src/minimap/overlay.rs": 11,
-    "kuluu-render-world/src/cutscene.rs": 2,
     "kuluu-render-world/src/nameplate.rs": 5,
     "kuluu-render-world/src/target_cursor.rs": 9,
     "kuluu-render/tests/nameplate_capture.rs": 4,
