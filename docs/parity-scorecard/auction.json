@@ -483,11 +483,11 @@
   {
    "family": "auction",
    "scenario": "Interaction pair: bid result line after the screen closed by range uses the log-form item name",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-56mk.10",
-   "evidence": "docs/auction-bid-in-flight-paired-observations-survey-131d-w374-20261208.json; docs/trial-goldens/auction-bid-*-w374.json; ref pin 4cb22de1 baseline vs Kuluu target/debug/kuluu baseline menu profile; local LSB slot 3 (synthetic provider, not LSB-produced behaviour); zone 230; 2026-12-08 survey-131d-w374",
+   "evidence": "artifacts/implement-084c-w174/ah-line.png",
    "reason_class": "needs-fix",
-   "reason": "Reference prints 'You buy the phial of miasmal counteragent for 100 gil.'; Kuluu prints 'You buy the Phial of Miasmal Counteragent for 100 gil.' after the close, and the lowercase form with the screen open.",
+   "reason": "Kuluu 03dba39fb, local server, map paused over the bid, walked out of range, screen closed: the line reads 'You buy the phial of miasmal counteragent for 100 gil.' in item colour, no reopened screen (stored reference half survey-131d-w374).",
    "identity": "november"
   },
   {

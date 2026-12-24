@@ -304,12 +304,12 @@
   {
    "family": "combat",
    "scenario": "Third-person camera pulled in by props behind it (Ru'Lude Gardens trees)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-wws.33",
-   "evidence": "docs/camera-knockback-batch5-check-implement-084c-w129-20261224.json; artifacts/implement-084c-w129/",
+   "evidence": "docs/bead-checks-batch7-implement-084c-w174-20261224.json; artifacts/implement-084c-w174/all.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 6cb48d56d matches the recorded spot and 11 of 12 placements. At (-12.75,2.5,115.5) rot 224 the eye is 1.62 back, pitch 0 (reference 3.0, -14.84), 4 of 4 runs: it is pulled in during the placement rise and not pushed out."
+   "reason": "Kuluu 03dba39fb: all 12 recorded Ru'Lude placements within 0.15 yalm and 2 deg of the reference; index 7 rot 224 reads 3.0/2.007/-16.12 (reference 3.0/1.935/-14.84). Stored reference half."
   },
   {
    "family": "combat",
