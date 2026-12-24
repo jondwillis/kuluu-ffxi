@@ -352,16 +352,14 @@ fn publish(
     prompt: Option<Res<YesNoPrompt>>,
     mut providers: ResMut<MenuProviders>,
 ) {
-    let Some(snap) = scene
-        .as_deref()
-        .map(|scene| &scene.snapshot)
-        .filter(|snap| {
-            input.is_some() && snap.stage == Stage::InZone && trust_ascension_open(snap)
-        })
-    else {
+    let open = scene.as_deref().is_some_and(|scene| {
+        let snap = &scene.snapshot;
+        input.is_some() && snap.stage == Stage::InZone && trust_ascension_open(snap)
+    });
+    if !open {
         providers.clear_route(MenuRoute::AlterEgo);
         return;
-    };
+    }
     let mut pages = Vec::new();
     if let Some(tables) = &tables.0 {
         pages.push((ALTER_EGO_GROUPS, group_page(tables)));
