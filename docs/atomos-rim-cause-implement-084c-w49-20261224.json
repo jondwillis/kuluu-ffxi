@@ -1,0 +1,71 @@
+{
+ "actor": "implement-084c-w49",
+ "date": "2026-12-24",
+ "beads": ["kuluu-next-w7r7.43", "kuluu-next-3fzl"],
+ "question": "What makes the purple rim around synmob model 2325 in the reference, and what is the first value that differs in Kuluu?",
+ "answer": "The rim is the model's own outline pass, not a distortion fan. The kind 0x5E chunk of ROM/250/54.DAT ('ab03') lists 8 entries of radius 98.0 and colour 81 1a ff 0d. The reference draws the actor to an offscreen target, scales it to 256x256, and draws 7 purple-tinted copies on a 6.125 px ring under the body. The first differing value is the entry count (payload byte 1): 8 in the DAT and in the reference, never read by Kuluu, so Kuluu draws 0 copies.",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline. One stored draw log of frame 2034 at 1280x720, model 2325 held idle, synthetic provider synmob in Cirdas Caverns 270 (not LSB-produced behaviour).",
+  "static": "The same FFXiMain build, image base 0x10000000, read as evidence only.",
+  "kuluu": "Source read at main d826ddaba. Kuluu frames are the stored implement-b978-w22 captures. No client was launched."
+ },
+ "evidence": [
+  "artifacts/implement-b978-w26/w7r7.43/draws_2325_0.txt.gz",
+  "artifacts/implement-b978-w22/w7r7.43/rim.jpg, idle2325/, dis2325/",
+  "artifacts/implement-084c-w49/w7r7.43/rim-crops-10x.png (reference idle2325, two crops at 10x)",
+  "artifacts/implement-084c-w49/w7r7.43/rim_sim.py (the prediction)"
+ ],
+ "distortion_fan": {
+  "count": "16 copy and fan pairs in this frame, draws 398 to 446",
+  "copy": "A window: the fan's own projected screen box, not the whole screen. The sampled quad of draw 398 covers x 57..500 px; its v range -0.727..-0.134 is outside 0..1 and mirrors at the frame edge. The box fills at most 255 texels of the 256x256 target, with linear filter and mirror address.",
+  "scale": "1.0 to 3.6 source px per texel for the first 8 fans; 6 to 65 for the last 8, whose boxes reach far outside the screen",
+  "fan": "Unit diamond, 6 vertices. Texture coordinates are each corner's place in its copy. The world scale is not logged, so the drawn offset against the sampled box is not recovered from this log.",
+  "state": "Depth test LESSEQUAL without write; SRCALPHA/INVSRCALPHA; colour 2 x texture x diffuse; alpha 4 x diffuse x 0x80/255",
+  "why_not_the_rim": "The fan tint is about 0.84, 0.84, 1.0 (element colour 0.42, 0.42, 0.50, doubled). One pass changes the green to blue ratio by about 1.19. The measured rim has green at half of blue, and it follows every silhouette edge."
+ },
+ "outline_pass": {
+  "draws": "324 to 383, after the zone, the player and the other opaque draws, and before every fan and fog element",
+  "actor": "Draws 324 to 373 draw the actor opaque into an offscreen 1280x720 target with depth test and write on. Statically, the target is cleared to transparent black and uses the scene depth buffer, so only visible body pixels enter it.",
+  "downsample": "Draw 374: the whole offscreen target into 256x256, linear filter (5.0 px per texel across, 2.81 px down). Colour is unchanged. Alpha is multiplied by twice the actor colour alpha, 1.0 when opaque.",
+  "ring": "Draws 375 to 381: 7 full-screen quads of that image, linear filter, no depth test, SRCALPHA/INVSRCALPHA. Colour is 2 x texture x (0x81, 0x1a, 0xff)/255. Alpha is 4 x texture alpha x 0x0d/255 = 0.204 x texture alpha. The quads are shifted by a vector of length 6.12 px at 45 degree steps.",
+  "ring_offsets_px": [[3.42, 5.08], [6.01, 1.17], [5.08, -3.42], [1.17, -6.01], [-3.42, -5.08], [-6.01, -1.17], [-5.08, 3.42]],
+  "mask": "Draw 382, the last entry: unshifted and untinted, no blend, only where alpha is above 0x60. Its own radius and colour are not used.",
+  "body": "Draw 383: the full-resolution offscreen image over it, nearest filter, SRCALPHA/INVSRCALPHA with the texture alpha"
+ },
+ "dat_chunk": {
+  "layout": "Payload byte 0 flags (bit 0x02 keeps the lights, already known); byte 1 entry count n; from byte 0x0c, 8 entries of f32 radius and R, G, B, A bytes. The reference uses the first n.",
+  "rules_static": "Entry i below n-1 is one ring copy. Shift in px = radius/16 x (sin a, cos a), y down, where a = i x 360/n + counter, in degrees. The counter is held per actor and grows by the whole number of frame units (1/60 s) each draw, so the ring turns about 60 degrees per second. No factor for resolution or distance is applied.",
+  "gate_static": "Local setting 0xc8 (/localsettings blureffect). When it is off, the 0x5E lookup returns nothing, so the outline and the fixed ambient of the chunk both stop.",
+  "values": {
+   "ROM/250/54.DAT ab03 (model 2325)": "flags 0x0b, n 8, every entry radius 98.0, colour 81 1a ff 0d",
+   "ROM/213/28.DAT effe (Monoceros 2227)": "flags 0x0b, n 5, radius 30.0; entry 0 ff 00 ff 10, others 00 00 a0 10",
+   "ROM/97/66.DAT carv (avatar)": "flags 0x09, n 4; 50.0 00 00 ff 1e; 70.0 62 62 ff 0f; 50.0 00 00 ff 14; 80.0 66 66 ff 14"
+  }
+ },
+ "prediction_against_measurement": {
+  "method": "A half-plane body with a vertical edge, body and floor colours taken from the frame, then the draws 374 to 383 computed at 1280x720 and averaged over the ring angle. Measured: reference idle2325, x 461..481, rows 157..182, right edge of the trunk. RGB bytes.",
+  "distance_px": [1, 2, 3, 4, 5, 6, 7, 8],
+  "measured": [[42, 24, 47], [41, 23, 46], [40, 24, 42], [40, 25, 39], [40, 27, 36], [41, 30, 34], [44, 33, 35], [44, 33, 34]],
+  "predicted_texture_alpha_1": [[40, 20, 45], [40, 22, 43], [41, 24, 41], [41, 27, 37], [42, 30, 35], [44, 32, 35], [47, 35, 36], [49, 37, 37]],
+  "predicted_texture_alpha_0x88": [[43, 27, 42], [44, 28, 41], [44, 29, 39], [44, 31, 37], [45, 33, 36], [46, 34, 36], [48, 36, 36], [49, 37, 37]],
+  "floor_used": [49, 37, 37],
+  "width": "Predicted: 7 to 8 px in total, clearly purple for 3 to 4 px. Measured: the same. The earlier 2 to 3 px is the clearly purple part.",
+  "fit": "Yes. Over the first 6 px each channel is within 4 bytes with texture alpha 1 and within 6 bytes with 0x88.",
+  "whole_frame": "Purple pixels above the chat window: reference idle2325 2401 (mean 41, 24, 47), dis2325 4908 (mean 43, 24, 51); Kuluu 11 in each.",
+  "also_explained": "The player's hair has the rim because the ring copies ignore depth and the player was drawn earlier. No body is drawn while the mob is engaged, so there is no rim then."
+ },
+ "kuluu_static": {
+  "distortion": "Per fan, distortion_pass.rs copies the fan's screen box into a 256x256 target (at most 255 texels, linear, mirror), samples it linearly at the unshifted corner, and tests depth GreaterEqual on reversed depth without write. No difference from the reference in the copy window, size, filter, address or depth test.",
+  "outline": "ffxi-dat fixed_light.rs reads payload byte 0 only. actor_arrival.rs states that the renderer has no per-actor intermediate target. No Kuluu pass draws the ring.",
+  "first_differing_value": "0x5E payload byte 1, the entry count: 8 in the reference, not read in Kuluu, so 7 ring copies against 0"
+ },
+ "corrects": "docs/actor-fixed-ambient-0x5e-implement-f3aa-w4-20261214.json lists the colour and size pairs as having no reader and calls the offscreen pass colour-neutral. The function at 0x10038e10 reads them, between the offscreen pass and its composite.",
+ "unmeasured": [
+  "The texture alpha of the body in the offscreen target (0xff fits closer than 0x88, but both are within 6 bytes)",
+  "The ring rotation over time and the setting gate: read statically, not seen in two frames",
+  "Payload flag bits 0x01 and 0x08, the u16 at byte 2, and the values at bytes 4, 8 and 0x4c onward: no reader seen on this path",
+  "The ring on other 0x5E models, such as Monoceros and the avatars",
+  "The reference ring at a resolution other than 1280x720"
+ ],
+ "rows_changed": "none"
+}
