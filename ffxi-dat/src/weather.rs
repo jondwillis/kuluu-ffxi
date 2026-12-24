@@ -1576,6 +1576,18 @@ mod tests {
     }
 
     #[test]
+    fn sample_blends_fog_keyframes_as_stored_bytes() {
+        let key = |name: &[u8; 4], fog: [u8; 3]| {
+            let mut body = [0u8; WEATHER_DATA_SIZE];
+            body[56..59].copy_from_slice(&fog);
+            parse_weather_record(name, &body).unwrap()
+        };
+        let records = [key(b"1800", [82, 58, 46]), key(b"2100", [37, 33, 52])];
+        let fog = sample_weather(&records, 20 * 60 + 5).unwrap().fog_landscape;
+        assert_eq!(fog[..3], [51.0, 41.0, 50.0].map(|c: f32| c / 255.0));
+    }
+
+    #[test]
     fn sample_leaves_light_untinted_while_a_channel_is_above_threshold() {
         // Keys straddle 0.8 in blue: one key would be tinted alone, the other not.
         let records = vec![
