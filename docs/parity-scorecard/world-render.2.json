@@ -10557,9 +10557,9 @@
    "family": "world-render",
    "scenario": "Summoned Fire Spirit draws its full flame effect",
    "status": "matched",
-   "reason": "Paired: both draw the full flame effect from the summon on; main drew only the ground flames. The first 3 s were not captured. Haze auto-run re-check (f1cd9d174): flames draw from the summon, census lists the ele_ generators with dis0 haze. The haze visibly doubles the master's legs above the flames; no reference frame of this scene is stored, so the haze look itself is not compared.",
+   "reason": "Both draw the full flame effect from the summon on. Both also distort what is behind the spirit: the summoner shows a ghost copy of legs and arms that varies over time; the reference reaches the torso and head in some frames (2026-12-23, same La Theine view).",
    "bead": "kuluu-next-fk50.46.3",
-   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json living_actor_alpha_0 (implement-b978-w41; local lock slot 1) | artifacts/implement-c399-w17/regress_firespirit_kuluu.png, regress_firespirit_sheet.png, spirit2.py; Kuluu f1cd9d174 --timing, local server slot 0 (synthetic provider, not LSB-produced behaviour), JonathaMini8044; implement-c399-w17 2026-12-23",
+   "evidence": "docs/sparkle-routine-paired-observations-implement-b978-w41-20261222.json living_actor_alpha_0 | artifacts/implement-c399-w18/firespirit (reference, pin 4cb22de1, --timing, local slot 0; crops.jpg, ref_vs_kuluu_crops.png) | artifacts/implement-c399-w17/regress_firespirit_kuluu.png (Kuluu f1cd9d174)",
    "identity": "november"
   },
   {

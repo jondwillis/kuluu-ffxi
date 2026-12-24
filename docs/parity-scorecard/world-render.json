@@ -4128,9 +4128,9 @@
    "scenario": "Throne Room event 32004 (!cs 32004 1): yam_ generator census over 45 s (0x5A mt00 absent in both)",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.6.1",
-   "evidence": "artifacts/implement-c399-w17/ev32004.json, ev.py, ev32004_kuluu_frames.png; reference docs/generator-kinds-survey-131d-w133-20261206.json (pin 4cb22de1, game 30261102_0); Kuluu f1cd9d174 --timing, local server slot 0 (synthetic provider, not LSB-produced behaviour), JonathaMini8044; implement-c399-w17 2026-12-23",
+   "evidence": "docs/throne-room-32004-timeline-implement-c399-w18-20261223.json | artifacts/implement-c399-w18/run1, run2 | Kuluu f1cd9d174 artifacts/implement-c399-w17/ev32004.json",
    "reason_class": "needs-fix",
-   "reason": "Re-trial Kuluu f1cd9d174 (205 samples in 50 s): ds00 now starts (195 samples, max 22; reference 135 of 198, max 28) and fr00 is listed once, as in the reference. un00 and un01 still end at 4.0 s (4 samples each, un00 max 6, un01 max 30; reference 135 samples, max 24 and 140). ds00, fe00 and fe01 also stay live and drawn on the hidden Shadow Lord NPC after the event ends (about 30 s); the reference counts for ds00 imply it ends there (inference).",
+   "reason": "Reference (two 0.1 s runs): un00, un01 and ds00 start when the event first shows the actor (6.1 s after the command), live to the actor unload at event end (38.8 s), then end at once; fe00 and fe01 never emit. Kuluu f1cd9d174: un00 and un01 live only 3.3 to 4.0 s; ds00 starts at model load (2.9 s) and stays past the event end; fe00 and fe01 draw from 4.7 s to the end of capture; kpk0 and kpk1 start about 3 s early.",
    "identity": "november"
   },
   {
