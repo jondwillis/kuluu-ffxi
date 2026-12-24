@@ -424,6 +424,31 @@ mod tests {
         assert!((44..=46).contains(&percent), "{percent}");
     }
 
+    /// Every cycle day's name in the reference `/clock` line
+    /// (docs/moon-phase-names-reference-implement-3417-w20-20261223.json).
+    #[test]
+    fn moon_names_change_on_the_reference_cycle_days() {
+        use kuluu_render_core::vana_time::{MOON_CYCLE_VANA_DAYS, MOON_PHASE_OFFSET};
+        let named_days = [
+            ("Full Moon", 0..=2),
+            ("Waning Gibbous", 3..=16),
+            ("Last Quarter Moon", 17..=23),
+            ("Waning Crescent", 24..=37),
+            ("New Moon", 38..=44),
+            ("Waxing Crescent", 45..=58),
+            ("First Quarter Moon", 59..=65),
+            ("Waxing Gibbous", 66..=79),
+            ("Full Moon", 80..=83),
+        ];
+        for (name, days) in named_days {
+            for cycle_day in days {
+                let day = cycle_day + MOON_CYCLE_VANA_DAYS - MOON_PHASE_OFFSET;
+                let at = EARTH_EPOCH_UNIX + day * EARTH_SECS_PER_VANA_DAY;
+                assert_eq!(moon_phase_label(at).0, name, "cycle day {cycle_day}");
+            }
+        }
+    }
+
     #[test]
     fn earth_line_formats_a_civil_datetime_in_the_injected_zone() {
         // The Vana'diel epoch is 2001-12-31 15:00:00 UTC (2002-01-01 00:00 JST,

@@ -23,19 +23,22 @@ pub const MOON_CYCLE_VANA_DAYS: u64 = 84;
 pub const MOON_PHASE_OFFSET: u64 =
     (VANA_BASE_YEAR * VANA_DAYS_PER_YEAR + 26) % MOON_CYCLE_VANA_DAYS;
 
-/// Phase names the reference prints in the Current Time and `/clock` moon
-/// line, indexed from full moon. The reference names the last quarter
-/// "Last Quarter Moon" (docs/command-sweep-20261111.json).
-pub const MOON_PHASE_NAMES: [&str; 8] = [
-    "Full",
-    "Waning Gibbous",
-    "Last Quarter Moon",
-    "Waning Crescent",
-    "New",
-    "Waxing Crescent",
-    "First Quarter",
-    "Waxing Gibbous",
+/// The names the reference prints in the Current Time and `/clock` moon line,
+/// each with the first cycle day it covers. Day 0 is the full moon, whose name
+/// also covers the days before the first entry. The four quarters last 7 days
+/// and the phases between them 14
+/// (docs/moon-phase-names-reference-implement-3417-w20-20261223.json).
+const MOON_PHASES: [(u64, &str); 8] = [
+    (3, "Waning Gibbous"),
+    (17, "Last Quarter Moon"),
+    (24, "Waning Crescent"),
+    (38, "New Moon"),
+    (45, "Waxing Crescent"),
+    (59, "First Quarter Moon"),
+    (66, "Waxing Gibbous"),
+    (80, FULL_MOON),
 ];
+const FULL_MOON: &str = "Full Moon";
 
 /// The moon phase name and illumination percent at an Earth Unix time, as the
 /// reference Current Time and `/clock` lines print them.
@@ -43,17 +46,24 @@ pub fn moon_phase_label(earth_unix_secs: u64) -> (&'static str, u32) {
     let earth_since = earth_unix_secs.saturating_sub(EARTH_EPOCH_UNIX);
     let total_vana_days = earth_since.saturating_mul(25) / 86_400;
     let daysmod = (total_vana_days + MOON_PHASE_OFFSET) % MOON_CYCLE_VANA_DAYS;
-    let moon_phase = daysmod as f32 / MOON_CYCLE_VANA_DAYS as f32;
     let illumination = if daysmod < 42 {
         1.0 - daysmod as f32 / 42.0
     } else {
         (daysmod as f32 - 42.0) / 42.0
     };
-    let bucket = ((moon_phase * 8.0).floor() as i32).rem_euclid(8) as usize;
     (
-        MOON_PHASE_NAMES[bucket],
+        moon_phase_name(daysmod),
         (illumination * 100.0).round() as u32,
     )
+}
+
+/// The phase name on day `cycle_day` of the moon cycle, counted from full moon.
+pub fn moon_phase_name(cycle_day: u64) -> &'static str {
+    MOON_PHASES
+        .iter()
+        .rev()
+        .find(|(first_day, _)| cycle_day >= *first_day)
+        .map_or(FULL_MOON, |(_, name)| *name)
 }
 
 /// Host wall clock for the Earth time line. The default reads the system

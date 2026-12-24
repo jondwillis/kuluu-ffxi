@@ -68,6 +68,20 @@ fn draft_runs(
     runs
 }
 
+/// The root text and the spans that follow it. The root has the draft colour,
+/// so a prompt leaves it empty and leads the spans.
+fn line_runs(
+    prompt: Option<&str>,
+    mut runs: Vec<(String, Color)>,
+) -> (String, Vec<(String, Color)>) {
+    if let Some(prompt) = prompt {
+        runs.insert(0, (prompt.to_owned(), theme::CHAT_PROMPT));
+        return (String::new(), runs);
+    }
+    let spans = runs.split_off(1);
+    (runs.pop().map_or_else(String::new, |(run, _)| run), spans)
+}
+
 /// The channel word the reference tab reads. The selector pill and the plain
 /// prefix keep `ChatComposeChannel::label`.
 fn tab_channel_label(channel: kuluu_render_ui::input_mode::ChatComposeChannel) -> &'static str {
@@ -327,12 +341,8 @@ pub fn update_chat_input(
                 (None, None) => "> ".to_string(),
             };
             let preview = picker.as_ref().and_then(|view| view.preview.as_deref());
-            let mut runs = draft_runs(&prefix, &buffer.text, buffer.cursor(), preview);
-            let mut spans = runs.split_off(1);
-            if let Some(prompt) = buffer.prompt {
-                spans.insert(0, (prompt.label().to_owned(), theme::CHAT_PROMPT));
-            }
-            let want = runs.pop().map_or_else(String::new, |(run, _)| run);
+            let runs = draft_runs(&prefix, &buffer.text, buffer.cursor(), preview);
+            let (want, spans) = line_runs(buffer.prompt.map(|prompt| prompt.label()), runs);
             if **text != want {
                 **text = want;
             }
@@ -464,6 +474,21 @@ fn show_tab(tab_q: &mut TabNodes, parts: &mut TabParts, tab: Option<TabContent>)
 mod tests {
     use super::*;
     use kuluu_render_ui::input_mode::ChatBuffer;
+
+    #[test]
+    fn a_prompt_leads_the_draft_in_its_own_colour() {
+        let (root, spans) = line_runs(Some("Friend's Name:"), draft_runs("", "Ace", 3, None));
+        assert_eq!(root, "");
+        assert_eq!(
+            spans,
+            [
+                ("Friend's Name:".to_owned(), theme::CHAT_PROMPT),
+                ("Ace_".to_owned(), theme::TEXT)
+            ]
+        );
+        let (root, spans) = line_runs(None, draft_runs("> ", "Ace", 3, None));
+        assert_eq!((root.as_str(), spans.len()), ("> Ace_", 0));
+    }
 
     #[test]
     fn explicit_channel_label_does_not_change_editable_text() {

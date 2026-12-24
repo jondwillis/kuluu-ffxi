@@ -17,7 +17,9 @@ use ffxi_dat::dmsg::{
 use ffxi_dat::event_dat::{EventBlockSource, EventDat};
 use ffxi_dat::journal_metadata::MissionMetadataTable;
 use ffxi_dat::DatRoot;
-use ffxi_event::{ActorLookup, DialogRunner, DialogStep, EventCue, FourCc, PendingTag};
+use ffxi_event::{
+    ActorLookup, DialogRunner, DialogStep, EventCue, FourCc, PendingTag, QueryConfirm,
+};
 
 use crate::state::{AgentEvent, CutsceneActor, CutsceneCue, DialogState};
 
@@ -2278,6 +2280,9 @@ pub enum ResolvedCue {
     /// UI state, not scene state.
     /// research/XiEvents/OpCodes/0x00C8.md
     Map(MapOp),
+    /// The countdown window opens with these units of 1/60 s left, or closes.
+    Timer(Option<u32>),
+    QueryConfirm(kuluu_snapshot::QueryConfirm),
     /// 0x6E rides the existing [`AgentEvent::EntityEmoted`] (the same event a
     /// server MOTIONMES sends), so the renderer's emote dispatcher plays the
     /// DAT routine (research/XiEvents/OpCodes/0x006E.md). `wire` is the cue's
@@ -2330,6 +2335,45 @@ fn snapshot_motion(motion: ffxi_event::ExtSchedulerMotion) -> kuluu_snapshot::Ex
     }
 }
 
+/// The cues that act on an event window or the audio mix and name no actor.
+fn window_or_audio_cue(cue: &EventCue) -> Option<ResolvedCue> {
+    use kuluu_snapshot::QueryConfirm as Wire;
+    Some(match *cue {
+        EventCue::Timer { units } => ResolvedCue::Timer(units),
+        EventCue::QueryConfirm(mode) => ResolvedCue::QueryConfirm(match mode {
+            QueryConfirm::Off => Wire::Off,
+            QueryConfirm::Once => Wire::Once,
+            QueryConfirm::Held => Wire::Held,
+        }),
+        EventCue::MusicVolume {
+            volume,
+            fade_frames,
+        } => ResolvedCue::MusicVolume {
+            volume,
+            fade_frames,
+        },
+        EventCue::MusicSong {
+            slot,
+            track,
+            volume,
+        } => ResolvedCue::MusicSong {
+            slot,
+            track,
+            volume,
+        },
+        EventCue::SoundVolume {
+            mask,
+            volume,
+            fade_frames,
+        } => ResolvedCue::SoundVolume {
+            mask,
+            volume,
+            fade_frames,
+        },
+        _ => return None,
+    })
+}
+
 /// Resolve one VM cue against `event_entity`, the server id of the entity the
 /// running event belongs to, and `player_id`, the server id the LocalPlayer
 /// lookup resolves to. `zone` is the event's zone, carried on the
@@ -2341,6 +2385,9 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
     tracing::trace!(target: "event_cue_actor", ?cue, "cue");
     if let Some(op) = map_op(&cue) {
         return ResolvedCue::Map(op);
+    }
+    if let Some(resolved) = window_or_audio_cue(&cue) {
+        return resolved;
     }
     ResolvedCue::Scene(match cue {
         EventCue::ActorRetention {
@@ -2567,36 +2614,12 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
                 percent,
             }
         }
-        EventCue::MusicVolume {
-            volume,
-            fade_frames,
-        } => {
-            return ResolvedCue::MusicVolume {
-                volume,
-                fade_frames,
-            }
-        }
-        EventCue::MusicSong {
-            slot,
-            track,
-            volume,
-        } => {
-            return ResolvedCue::MusicSong {
-                slot,
-                track,
-                volume,
-            }
-        }
-        EventCue::SoundVolume {
-            mask,
-            volume,
-            fade_frames,
-        } => {
-            return ResolvedCue::SoundVolume {
-                mask,
-                volume,
-                fade_frames,
-            }
+        EventCue::Timer { .. }
+        | EventCue::QueryConfirm(_)
+        | EventCue::MusicVolume { .. }
+        | EventCue::MusicSong { .. }
+        | EventCue::SoundVolume { .. } => {
+            unreachable!("window and audio cues resolve before this match")
         }
         EventCue::AutoConfirm { .. } => {
             unreachable!("auto-confirm cues are consumed before resolution")
@@ -2904,6 +2927,12 @@ impl CutsceneScope {
                     }
                 };
                 let _ = event_tx.send(ev);
+            }
+            ResolvedCue::Timer(units) => {
+                let _ = event_tx.send(AgentEvent::EventTimerSet { units });
+            }
+            ResolvedCue::QueryConfirm(mode) => {
+                let _ = event_tx.send(AgentEvent::EventQueryConfirmSet(mode));
             }
             ResolvedCue::Emote {
                 actor_id,

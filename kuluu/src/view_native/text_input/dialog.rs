@@ -9,7 +9,8 @@ use super::view_house::{MoogleStorageOpen, MoogleStorageRequest};
 /// Owns NPC dialogue and event-frame input (kuluu-next-7m8.4): mode
 /// reconciliation with the session's dialog frame, per-menu cursor memory,
 /// key and pointer answers, the cutscene input lock, Auto-Enter CS, and
-/// logout cleanup. It also adds `WindowLockPlugin`. The session keeps the event VM and packet state; the HUD
+/// logout cleanup. It also adds `WindowLockPlugin` and `QueryConfirmPlugin`. The
+/// session keeps the event VM and packet state; the HUD
 /// keeps presentation. Without this plugin the client never enters
 /// `InputMode::Dialog`, and locked cutscene frames get no manual answers.
 pub struct DialogUiPlugin;
@@ -17,33 +18,36 @@ pub struct DialogUiPlugin;
 impl Plugin for DialogUiPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::dispatch_target_change_system, AppPhase};
-        app.add_plugins(super::WindowLockPlugin)
-            .init_resource::<DialogCursors>()
-            .init_resource::<MoogleStorageRequest>()
-            .init_resource::<kuluu_render::hud::command_menu::MogHouseMenuAvailable>()
-            .add_message::<DialogChoiceActivated>()
-            .add_message::<CommandFeedbackEmitted>()
-            .add_systems(
-                Update,
-                (
-                    cursor_sync_systems().before(super::bazaar_mode_sync_system),
-                    // After the shared dispatcher, which ignores Dialog mode and the
-                    // cutscene lock: a key that answers the frame must not reach
-                    // world or menu handling in the same frame. Before the chat
-                    // editor: the Enter that closes a line over a choice menu must
-                    // not also answer it.
-                    (dialog_input_system, super::auto_enter_cs_system)
-                        .chain()
-                        .after(super::text_input_system)
-                        .before(super::chat::ChatInputDispatchSet)
-                        .before(super::mouse_nav_dispatch_system),
-                    dialog_mouse_system
-                        .after(super::mouse_nav_dispatch_system)
-                        .before(dispatch_target_change_system),
-                )
-                    .run_if(in_state(AppPhase::InGame)),
+        app.add_plugins((
+            super::WindowLockPlugin,
+            super::query_confirm::QueryConfirmPlugin,
+        ))
+        .init_resource::<DialogCursors>()
+        .init_resource::<MoogleStorageRequest>()
+        .init_resource::<kuluu_render::hud::command_menu::MogHouseMenuAvailable>()
+        .add_message::<DialogChoiceActivated>()
+        .add_message::<CommandFeedbackEmitted>()
+        .add_systems(
+            Update,
+            (
+                cursor_sync_systems().before(super::bazaar_mode_sync_system),
+                // After the shared dispatcher, which ignores Dialog mode and the
+                // cutscene lock: a key that answers the frame must not reach
+                // world or menu handling in the same frame. Before the chat
+                // editor: the Enter that closes a line over a choice menu must
+                // not also answer it.
+                (dialog_input_system, super::auto_enter_cs_system)
+                    .chain()
+                    .after(super::text_input_system)
+                    .before(super::chat::ChatInputDispatchSet)
+                    .before(super::mouse_nav_dispatch_system),
+                dialog_mouse_system
+                    .after(super::mouse_nav_dispatch_system)
+                    .before(dispatch_target_change_system),
             )
-            .add_systems(OnExit(AppPhase::InGame), release_dialog_input);
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(OnExit(AppPhase::InGame), release_dialog_input);
     }
 }
 

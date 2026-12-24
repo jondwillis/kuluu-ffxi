@@ -13,6 +13,7 @@ pub use chocobet::{ChocobetKind, ChocobetWindow};
 pub use ranking::{RankingEntry, RankingReply, RankingRequest, RankingView};
 mod motion_load;
 pub use motion_load::MotionResidency;
+mod event_timer;
 mod event_work;
 pub use event_work::EventWork;
 
@@ -26,11 +27,12 @@ use ffxi_dat::event_dat::EventBlock;
 use crate::cancel_enable::CancelEnable;
 use crate::cue::{
     dat_id_helper, event_motion_dat_id, scheduler_twin_base, tpc_motion_packages, ActorFieldChange,
-    ActorLookup, EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, EMOTE_ANIMATION_KEY,
-    LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE, MAGIC_DAT_ID_BASE, MAGIC_ROUTINE_TAG, MUSIC_VOLUME_MAX,
-    NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE, SCHEDULER_DURATION_FROM_DAT, STATUS_EVENT_CHOCOBO,
-    STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_CLOSE2, STATUS_EVENT_DOOR_OPEN,
-    STATUS_EVENT_DOOR_OPEN2, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE, STATUS_EVENT_MOUNT,
+    ActorLookup, EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, QueryConfirm,
+    EMOTE_ANIMATION_KEY, LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE, MAGIC_DAT_ID_BASE, MAGIC_ROUTINE_TAG,
+    MUSIC_VOLUME_MAX, NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE, SCHEDULER_DURATION_FROM_DAT,
+    STATUS_EVENT_CHOCOBO, STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_CLOSE2,
+    STATUS_EVENT_DOOR_OPEN, STATUS_EVENT_DOOR_OPEN2, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE,
+    STATUS_EVENT_MOUNT,
 };
 use crate::opcode_meta::{
     OPCODE_META, OP_B7, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET,
@@ -838,6 +840,15 @@ const WORK_ZONE_STR_WRITE_LEN: usize = 0x50;
 const WORK_ZONE_BASE: u32 = 4096;
 /// [`OP_WINDOW`] case 9: read the Casting Time pane's remaining units.
 const CASTING_TIME_READ: u8 = 0x09;
+/// [`OP_WINDOW`] cases 0x0A, 0x0B and 0x0C: open the countdown window at the
+/// +2 operand, close it, and read the units left into the +2 destination.
+const TIMER_OPEN: u8 = 0x0A;
+const TIMER_CLOSE: u8 = 0x0B;
+const TIMER_READ: u8 = 0x0C;
+
+/// [`OP_WINDOW`] case 6 `<p>`: parameter 0 makes the selection window confirm
+/// itself once, 1 stops that, and 2 keeps it on for each later window.
+const QUERY_CONFIRM: u8 = 0x06;
 
 /// [`OP_WINDOW`] case 5 `<p>`: parameter 0 turns on the message windows'
 /// auto-confirm flag and parameter 1 clears it.
@@ -1294,6 +1305,8 @@ struct EventSignals {
     completion: EventCompletion,
     /// The integer delivery clock one update published; every task reads the same value.
     delivery_clock: DeliveryClockTicks,
+    /// When the open countdown window reaches zero.
+    timer_ends: Option<std::time::Instant>,
     /// The delivery-service readiness one update published.
     delivery_readiness: DeliveryReadiness,
     /// The host loader's motion residency for this update.
@@ -1381,6 +1394,7 @@ impl Default for EventSignals {
         Self {
             completion: EventCompletion::default(),
             delivery_clock: DeliveryClockTicks::default(),
+            timer_ends: None,
             delivery_readiness: DeliveryReadiness::default(),
             motion_residency: MotionResidency::default(),
             motion_requests: Vec::new(),
@@ -4966,6 +4980,15 @@ impl EventVm {
                                 .unwrap_or(0);
                             self.setworkofs(2, i32::try_from(units).unwrap_or(i32::MAX), 0);
                         }
+                        (OP_WINDOW, TIMER_OPEN) => {
+                            let units = u32::try_from(self.getworkofs(2, 0)).unwrap_or(0);
+                            self.open_event_timer(units, std::time::Instant::now());
+                        }
+                        (OP_WINDOW, TIMER_CLOSE) => self.close_event_timer(),
+                        (OP_WINDOW, TIMER_READ) => {
+                            let units = self.event_timer_units(std::time::Instant::now());
+                            self.setworkofs(2, units, 0);
+                        }
                         // Case 0x14 moves the open map window's view
                         // (docs/event-picture-view-implement-b978-w36-20261223.json).
                         (OP_WINDOW, MAP_VIEW) => {
@@ -4976,6 +4999,15 @@ impl EventVm {
                                 rate_milli: self.getworkofs(MAP_VIEW_RATE_OFS, 0),
                                 curve: self.getworkofs(MAP_VIEW_CURVE_OFS, 0) as u8,
                             });
+                        }
+                        (OP_WINDOW, QUERY_CONFIRM) => {
+                            let mode = match self.event_data.get(self.exec_pointer + 2) {
+                                Some(0) => Some(QueryConfirm::Once),
+                                Some(1) => Some(QueryConfirm::Off),
+                                Some(2) => Some(QueryConfirm::Held),
+                                _ => None,
+                            };
+                            self.cues.extend(mode.map(EventCue::QueryConfirm));
                         }
                         (OP_WINDOW, AUTO_CONFIRM) => {
                             match self.event_data.get(self.exec_pointer + 2) {
@@ -12710,6 +12742,21 @@ mod tests {
             [EventCue::AutoConfirm { on: false }]
         );
         assert_eq!(cues_of(OP_WINDOW, &[0x05, 0x02], vec![]), []);
+    }
+
+    #[test]
+    fn window_case_six_sets_the_query_confirm_mode() {
+        for (parameter, mode) in [
+            (0, QueryConfirm::Once),
+            (1, QueryConfirm::Off),
+            (2, QueryConfirm::Held),
+        ] {
+            assert_eq!(
+                cues_of(OP_WINDOW, &[0x06, parameter], vec![]),
+                [EventCue::QueryConfirm(mode)]
+            );
+        }
+        assert_eq!(cues_of(OP_WINDOW, &[0x06, 0x03], vec![]), []);
     }
 
     /// 0xB4 case 0: the inline 16-byte literal at +4 fills the work string the

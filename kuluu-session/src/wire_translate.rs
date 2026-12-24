@@ -883,6 +883,10 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             Some(wire::ViewerEvent::MapMarkerRemoved { map_id, slot })
         }
         AgentEvent::MapViewSet(view) => Some(wire::ViewerEvent::MapViewSet(view)),
+        AgentEvent::EventTimerSet { units } => Some(wire::ViewerEvent::EventTimerSet { units }),
+        AgentEvent::EventQueryConfirmSet(mode) => {
+            Some(wire::ViewerEvent::EventQueryConfirmSet(mode))
+        }
 
         _ => None,
     }
