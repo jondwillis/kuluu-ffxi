@@ -5201,12 +5201,15 @@
   {
    "family": "world-render",
    "scenario": "Monster family garuda (Abyssea - Konschtat Pavan_Large 16838674, models 21,796): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-s99b",
-   "evidence": "docs/garuda-dead-routine-kuluu-check-implement-084c-w52-20261224.json | artifacts/implement-084c-w52/garuda/ | docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 0 laptop (synthetic provider, not LSB-produced behaviour), Kuluu c9645482b baseline --timing, Kuluu-only",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.157",
+   "evidence": "docs/garuda-dead-routine-kuluu-check-implement-084c-w52-20261224.json | artifacts/implement-084c-w55/garuda/ | docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 0 laptop (synthetic provider, not LSB-produced behaviour), November reference, Kuluu c9645482b baseline --timing",
    "reason_class": "needs-fix",
-   "reason": "Idle, approach, melee and damage matched in the 2026-12-06 pair (survey-67d9-p123). Death re-checked Kuluu-only on c9645482b against the reference timeline table (the 2026-12-06 reference frames are not on this host): wings spread, curl, light column, body fade and nameplate lifetime agree within 0.5 s in four of five deaths; the first death of one process drew the column about 0.5 s late, not repeated in a new process (docs/garuda-dead-routine-kuluu-check-implement-084c-w52-20261224.json).",
-   "identity": "november"
+   "reason": "Paired on c9645482b (implement-084c-w55, 4 deaths): idle, approach (2026-12-06), wings, curl, light column, body fade end and nameplate lifetime agree. The death body glow differs: the reference body stays solid and glows until about +2.3 s (box luma 175-189 at +2.25 s); Kuluu draws no glow and fades earlier (96-117).",
+   "identity": "november",
+   "needs": [
+    "kuluu-next-w7r7.157"
+   ]
   },
   {
    "family": "world-render",
