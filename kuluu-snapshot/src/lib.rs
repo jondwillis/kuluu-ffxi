@@ -4808,9 +4808,9 @@ pub enum CutsceneCue {
         flag: EventActorFlag,
         set: bool,
     },
-    /// Put the target on or off a mount. `status_event` is the `GameStatus`
-    /// value the script writes; `mount_id` is carried only by the non-chocobo
-    /// mount cases.
+    /// Write the target's event status. `status_event` is the `GameStatus` value
+    /// the script writes: a mount, a door state, 1 for the battle idle or 0.
+    /// `mount_id` is carried only by the non-chocobo mount cases.
     Mount {
         target: CutsceneActor,
         status_event: u8,
