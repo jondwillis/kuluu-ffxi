@@ -1,0 +1,100 @@
+{
+ "beads": [
+  "kuluu-next-f6s0.27.1.1"
+ ],
+ "actor": "implement-0e8f-w31",
+ "date": "2026-12-24",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "Mac mini (JonathaMini8044.lan)",
+  "reference_pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "reference baseline 15 FPS; Kuluu baseline minimal-ui 15 FPS",
+  "kuluu_commit": "ba4aa9e7f (coordinator main build, contains f525dedc2)",
+  "server": "local slot 0 on the Mac mini, --why overlay, --from trial, lazy",
+  "accounts": "private xstp13ref1206 / xstp13nat1206"
+ },
+ "steps": "!pos -150 -2 60 230 both; !synvalentione dyn (reference client): 'Showed 6 published actors and 1 dynamic'; poses A(-160,-2,60) B(126.5,0,82) C(23,2.1,11) D(-260.5,-3.6,121) E(-148,-2,66) by setPos facing the actor; readback reference game.entity(index,'ServerId'/'Name'/'Render.Flags0'), Kuluu key-drive scene entities; !synvalentione off.",
+ "per_id": [
+  {
+   "id": 17719656,
+   "index": 360,
+   "kind": "Valentione Single",
+   "position": "129,0,74",
+   "pose": "B",
+   "reference_loads": true,
+   "reference_draws": true,
+   "kuluu_loads": true,
+   "kuluu_draws": true
+  },
+  {
+   "id": 17719657,
+   "index": 361,
+   "kind": "Valentione Single",
+   "position": "-160,-2,54",
+   "pose": "A",
+   "reference_loads": true,
+   "reference_draws": true,
+   "kuluu_loads": true,
+   "kuluu_draws": true
+  },
+  {
+   "id": 17719658,
+   "index": 362,
+   "kind": "Valentione Single",
+   "position": "22.957,2.101,5.204",
+   "pose": "C",
+   "reference_loads": true,
+   "reference_draws": true,
+   "kuluu_loads": true,
+   "kuluu_draws": true
+  },
+  {
+   "id": 17719659,
+   "index": 363,
+   "kind": "Valentione Single",
+   "position": "-260.502,-3.601,114.618",
+   "pose": "D",
+   "reference_loads": true,
+   "reference_draws": true,
+   "kuluu_loads": true,
+   "kuluu_draws": true
+  },
+  {
+   "id": 17719826,
+   "index": 530,
+   "kind": "model 1293 decoration",
+   "position": "-160.309,-2,54.277",
+   "pose": "A",
+   "reference_loads": true,
+   "reference_draws": true,
+   "kuluu_loads": true,
+   "kuluu_draws": true
+  },
+  {
+   "id": 17719827,
+   "index": 531,
+   "kind": "model 1293 decoration",
+   "position": "123.96,0,74.165",
+   "pose": "B",
+   "reference_loads": true,
+   "reference_draws": true,
+   "kuluu_loads": true,
+   "kuluu_draws": true
+  }
+ ],
+ "dynamic": {
+  "id": 17721344,
+  "index": 1792,
+  "position": "-148,-2,60",
+  "reference_draws": true,
+  "kuluu_draws": true,
+  "after_off": "Still loaded and drawn in both clients, although the command reported 1 dynamic hidden."
+ },
+ "findings": [
+  "All six published ids load and draw in both clients when the player is near each one. The earlier 2 of 6 result was a range artifact: the other four stand 130 to 280 yalms from the trial pose.",
+  "When the player leaves, the reference keeps a slot with Render.Flags0 raised; Kuluu drops the entity. The frames at each pose agree.",
+  "After !synvalentione off the reference keeps the six published slots with raised flags and Kuluu lists none of the six."
+ ],
+ "frames": "artifacts/implement-0e8f-w31/valentine/v_{A,B,C,D,E,off}_{ref,kuluu}.png"
+}
