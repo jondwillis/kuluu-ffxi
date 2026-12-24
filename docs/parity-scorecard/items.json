@@ -631,7 +631,7 @@
    "bead": "kuluu-next-f6s0.27.51.1",
    "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
    "reason_class": "needs-fix",
-   "reason": "Case F3. Both show the casting bar and keep 50/50 charges. Server sends 0x029 message 56; the reference prints no line, Kuluu prints \"Unable to use item.\". Reference item menu has Use and Drop; Kuluu Use only.",
+   "reason": "Case F3. Both show the casting bar and keep 50/50 charges. The server sends 0x029 message 56 and Kuluu prints 'Unable to use item.'. No line was seen in the reference log view, but a text hook has not confirmed that, and its message handler has no test for message 56. The reference item menu has Use and Drop; Kuluu has Use only.",
    "identity": "november"
   },
   {

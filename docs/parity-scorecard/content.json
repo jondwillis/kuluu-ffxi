@@ -938,7 +938,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.27.23.14",
    "evidence": "docs/monstrosity-paired-observations-20261202.json (bf9ec90e, survey-e1c4-zy; ref 4cb22de baseline, game 30261102_0, xi-trial) Odyssean Passage step",
-   "reason": "Kuluu stalls at event opcode 0xCC after 'Stalk prey' and shows no zone list; the reference shows the zone list.",
+   "reason": "The reference opens the Search by Area zone window after 'Stalk prey' and waits for a pick. Kuluu does not implement that window (event opcode 0xCC case 0x10) or its wait (case 0x11), and stops at the wait. Cause: docs/leftover-cause-specs-implement-8d80-w19-20261223.json.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
