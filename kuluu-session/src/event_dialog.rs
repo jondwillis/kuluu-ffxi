@@ -347,6 +347,8 @@ pub struct DialogSession {
     game_clock: Option<ffxi_event::vm::ClientGameClock>,
     /// The Casting Time pane readout installed on every event VM.
     casting_time: ffxi_event::CastingTimeReadout,
+    /// The race data installed on every event VM.
+    chocobo_race_data: Option<ffxi_event::ChocoboRaceData>,
     /// Motion holds awaiting the renderer's finish report, keyed by the wire
     /// actor the cue named plus its key: the value is the VM's own unresolved
     /// lookup (for the release), the count of outstanding issues for the pair
@@ -452,6 +454,7 @@ impl DialogSession {
             weather_forecast: None,
             game_clock: None,
             casting_time: Default::default(),
+            chocobo_race_data: None,
             pending_motion_holds: std::collections::HashMap::new(),
             frame_was_up: false,
             text_input_open: false,
@@ -694,6 +697,9 @@ impl DialogSession {
                     runner.set_game_clock(clock);
                 }
                 runner.set_casting_time_readout(self.casting_time.clone());
+                if let Some(data) = &self.chocobo_race_data {
+                    runner.set_chocobo_race_data(data.clone());
+                }
                 runner.set_motion_residency(self.motion_loader.residency());
                 runner.apply_pending_str(&event_strings);
                 // Bootstrap waits need motion lengths from the install that supplied this event.
@@ -1545,6 +1551,11 @@ impl DialogSession {
         self.casting_time = readout;
     }
 
+    /// Install the host's race data for every later event VM.
+    pub fn set_chocobo_race_data(&mut self, data: Option<ffxi_event::ChocoboRaceData>) {
+        self.chocobo_race_data = data;
+    }
+
     /// Sync the client game clock from the zone-in `GameTime`.
     pub fn sync_game_clock(&mut self, clock: ffxi_event::vm::ClientGameClock) {
         self.game_clock = Some(clock);
@@ -1925,6 +1936,9 @@ impl DialogSession {
         self.registration_result = None;
         self.registration_update_acked = false;
         self.fish_ranking.clear();
+        if let Some(data) = &self.chocobo_race_data {
+            data.finish_event();
+        }
     }
 
     /// The renderer finished (or could not start) the motion routine this wire

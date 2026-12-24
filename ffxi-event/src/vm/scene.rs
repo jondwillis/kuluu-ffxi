@@ -365,6 +365,7 @@ impl EventVm {
         vm.zone_rects = self.zone_rects.clone();
         vm.current_zone = self.current_zone;
         vm.dat_root = self.dat_root.clone();
+        vm.chocobo_race_data = self.chocobo_race_data.clone();
         vm.shared_player = self.shared_player.clone();
         vm.identity_provider_attached = self.identity_provider_attached;
         vm.attach_task_scene(

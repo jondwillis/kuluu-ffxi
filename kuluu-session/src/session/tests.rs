@@ -7451,6 +7451,7 @@ fn fixture_config() -> Config {
         event_end: EventEndPolicy::PlayerDrivenWithDevRelease,
         dat_root: None,
         casting_time: Default::default(),
+        chocobo_race_data: None,
     }
 }
 

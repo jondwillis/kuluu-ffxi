@@ -940,6 +940,8 @@ pub mod s2c {
     // The objective utility: countdown box, progress rows, help line and fence
     // (docs/objective-utility-0x075-observations-20261201.json).
     pub const BATTLEFIELD: u16 = 0x075;
+    // vendor/server/src/map/packets/s2c/0x069_chocobo_racing.h
+    pub const CHOCOBO_RACING: u16 = 0x069;
     // vendor/server/src/map/packets/s2c/0x073_chocobo_toteboard.h
     pub const CHOCOBO_TOTEBOARD: u16 = 0x073;
     // vendor/server/src/map/packets/s2c/0x074_chocobo_list.h

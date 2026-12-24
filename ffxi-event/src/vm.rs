@@ -8,6 +8,7 @@ pub use recipe::{RecipeReply, RecipeRequest};
 mod world_pass;
 pub use world_pass::{WorldPassReply, WorldPassRequest};
 mod chocobet;
+mod race_data;
 mod ranking;
 pub use chocobet::{ChocobetKind, ChocobetWindow};
 pub use ranking::{RankingEntry, RankingReply, RankingRequest, RankingView};
@@ -31,9 +32,9 @@ use crate::cue::{
     STATUS_EVENT_DOOR_OPEN2, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE, STATUS_EVENT_MOUNT,
 };
 use crate::opcode_meta::{
-    OPCODE_META, OP_B7, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET,
-    OP_MENU, OP_MOVE, OP_NAMESET, OP_RENDERFLAG, OP_REQRESET, OP_STATUSSET, OP_STRINGOPS,
-    OP_SUBSCHED, OP_WINDOW,
+    OPCODE_META, OP_B7, OP_CHOCOBO_RACE_DATA, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO,
+    OP_LOADROOM, OP_LOOKSET, OP_MENU, OP_MOVE, OP_NAMESET, OP_RENDERFLAG, OP_REQRESET,
+    OP_STATUSSET, OP_STRINGOPS, OP_SUBSCHED, OP_WINDOW,
 };
 use crate::server_cancel::{ServerCancel, ServerCancelOutcome};
 
@@ -1252,6 +1253,9 @@ pub struct EventVm {
     /// The shared Casting Time pane that [`OP_WINDOW`] case 9 reads. `None` in
     /// a host that never installs it, where case 9 writes 0 as for a closed pane.
     casting_time: Option<crate::CastingTimeReadout>,
+    /// The race data [`OP_CHOCOBO_RACE_DATA`] reads. `None` in a host without
+    /// a provider, where every read writes 0.
+    chocobo_race_data: Option<crate::ChocoboRaceData>,
     /// The zone's range rects 0x82 RANGE_RECT hit-tests against
     /// (research/XiEvents/OpCodes/0x0082.md): every RID chunk of the event
     /// zone's resource DAT (ffxi-dat zone_interaction). The host loads it once
@@ -1733,6 +1737,7 @@ impl EventVm {
             zone_rects: Arc::new(Vec::new()),
             current_zone: 0,
             dat_root: None,
+            chocobo_race_data: None,
             routine_lengths: std::collections::HashMap::new(),
             oob_reads: std::cell::Cell::new(0),
         }
@@ -4613,6 +4618,11 @@ impl EventVm {
                     };
                     self.emit_mount_cue();
                     self.exec_pointer += width as usize;
+                }
+                OP_CHOCOBO_RACE_DATA => {
+                    if !self.step_chocobo_race_data() {
+                        return StepResult::Unimplemented(op);
+                    }
                 }
                 // The load/turn waits: retail yields only once the named entity
                 // resolves and reports mid-load/mid-turn, and this VM resolves no

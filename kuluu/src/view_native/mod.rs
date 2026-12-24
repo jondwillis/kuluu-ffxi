@@ -8,6 +8,7 @@ pub mod camera_collision;
 mod camera_trace;
 #[cfg(feature = "change-trace")]
 mod change_trace;
+mod chocobo_race_data;
 mod chord_nav;
 pub mod client_options;
 pub mod collision_bvh;
@@ -582,6 +583,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
 
     app.add_plugins((
         session_bridge::SessionBridgePlugin,
+        chocobo_race_data::ChocoboRaceDataPlugin,
         cutscene_session::CutsceneSessionPlugin,
         text_input::frozen::FrozenMenusPlugin,
     ));

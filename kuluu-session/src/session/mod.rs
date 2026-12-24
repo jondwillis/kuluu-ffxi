@@ -462,6 +462,10 @@ pub struct Config {
     /// The host's gauge publishes into it; a host without a gauge keeps the
     /// default, which reads as a closed pane.
     pub casting_time: ffxi_event::CastingTimeReadout,
+
+    /// The race data that s2c 0x069 fills and event scripts read (0xBF). `None`
+    /// drops the packet, and every script read writes 0.
+    pub chocobo_race_data: Option<ffxi_event::ChocoboRaceData>,
 }
 
 /// Who may send the 0x05B that ends a server event the client has not ended.
@@ -745,7 +749,6 @@ async fn run_map_session(
     let cutscene = crate::event_dialog::CutsceneScope::default();
     let self_act_index: Option<u16> = None;
     let name_cache: std::collections::HashMap<u32, String> = Default::default();
-
     let target_cache: std::collections::HashMap<u16, u32> = Default::default();
 
     let kind_cache: std::collections::HashMap<u32, CachedEntityKind> = Default::default();
@@ -830,6 +833,7 @@ async fn run_map_session(
         blue_magic_receipts,
         vana_clock,
         casting_time: cfg.casting_time.clone(),
+        chocobo_race: context::ChocoboRaceScope(cfg.chocobo_race_data.clone()),
         party_poll: Default::default(),
     };
     let self_login_received = drain_zone_flood(
