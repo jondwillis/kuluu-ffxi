@@ -10872,11 +10872,10 @@
   {
    "family": "world-render",
    "scenario": "Black magic cast aura: caster pillar emission window (eis3 ge30 cylinder births per cast)",
-   "status": "different",
-   "reason_class": "undecided",
-   "reason": "First differing value: ge30 births per cast, reference 9 over 0.68 s and Kuluu 12 over 0.92 s (implement-084c-w56, caster Surveyref, two casts). Not reproduced on 2026-12-24 (implement-084c-w66, caster Surveyfour): reference and Kuluu both give the authored 12 births with ge31 at 0.75 s at 0, 15 and 20 percent Fast Cast (one reference cast counted 11). The schedule does not depend on cast speed. Cause of the w56 reading unknown; next check reads the reference routine clock on Surveyref.",
+   "status": "matched",
+   "reason": "Paired casts on Surveyref BLM99, the implement-084c-w56 caster (implement-084c-w71, 2026-12-24): reference and Kuluu both give 12 ge30 births over 0.88 to 0.93 s with ge31 at 0.74 to 0.76 s, the authored schedule; fresh frames show the same cylinder stack. Six more reference casts agree (w66, Surveyfour). The single w56 reading (9 births) did not reproduce; its cause is unknown.",
    "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "docs/cast-aura-cylinder-window-readings-implement-084c-w66-20261224.json; artifacts/implement-084c-w66/",
+   "evidence": "docs/cast-aura-cylinder-window-surveyref-implement-084c-w71-20261224.json; artifacts/implement-084c-w71/",
    "identity": "november"
   }
  ]
