@@ -53,6 +53,35 @@
    "bead": "kuluu-next-zqlo.29",
    "evidence": "build/implement-3471-w195/r6/pair_kuluu.png vs build/survey-67d9-p63/cfg3_ref.png, cfg5_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Main, Status, Config and Magic command menus: panel width, position and row pitch at 1280x720",
+   "status": "matched",
+   "reason": "Width 112 px at x 1152 and pill pitch 16 px in both; height within 1.07.",
+   "bead": "kuluu-next-zqlo.31.1",
+   "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/{mainmenu,status,config1,magic}_{ref,kuluu}.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Pill menu cursor: size and offset from the row",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Cursor 12 px high against 16; cursor-to-text gap 37 px against 32 (sort menu 16 against 23).",
+   "bead": "kuluu-next-zqlo.31.1",
+   "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/mainmenu_{ref,kuluu}.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Menu and window text size: list rows, help line, chat lines and panel titles",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Cap height of identical strings: help line 10 against 12 px; titles 5-6 against 6-7.",
+   "bead": "kuluu-next-zqlo.31.1",
+   "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/items_{ref,kuluu}.png",
+   "identity": "november"
   }
  ]
 }

@@ -823,6 +823,16 @@
    "bead": "kuluu-next-aznvw",
    "evidence": "docs/tactics-pearl-refusal-paired-implement-084c-w34-20261224.json; artifacts/implement-084c-w38/pearl-submenu_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item submenu (Use, Drop): panel width and position",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu panel is 220 px wide at x 1044; the reference is 112 px at x 1152.",
+   "bead": "kuluu-next-zqlo.31.1",
+   "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/itemmenu_{ref,kuluu}.png",
+   "identity": "november"
   }
  ]
 }

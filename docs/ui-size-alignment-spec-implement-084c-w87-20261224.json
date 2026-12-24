@@ -1,0 +1,1166 @@
+{
+ "windows": {
+  "main_menu": {
+   "frame": "mainmenu",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      1142,
+      44,
+      1276,
+      264
+     ],
+     "kuluu": [
+      1142,
+      44,
+      1276,
+      264
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      1168,
+      54,
+      1256,
+      248
+     ],
+     "kuluu": [
+      1168,
+      54,
+      1256,
+      248
+     ],
+     "same_text": true
+    },
+    "title": {
+     "kind": "title",
+     "ref": [
+      1176,
+      44,
+      1240,
+      54
+     ],
+     "kuluu": [
+      1184,
+      44,
+      1236,
+      54
+     ],
+     "same_text": false
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      1128,
+      54,
+      1167,
+      70
+     ],
+     "kuluu": [
+      1128,
+      54,
+      1167,
+      70
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "config_root": {
+   "frame": "config1",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      1142,
+      44,
+      1276,
+      282
+     ],
+     "kuluu": [
+      1142,
+      44,
+      1276,
+      282
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      1168,
+      54,
+      1256,
+      272
+     ],
+     "kuluu": [
+      1168,
+      54,
+      1256,
+      272
+     ],
+     "same_text": true
+    },
+    "title": {
+     "kind": "title",
+     "ref": [
+      1172,
+      44,
+      1244,
+      54
+     ],
+     "kuluu": [
+      1184,
+      44,
+      1234,
+      54
+     ],
+     "same_text": false
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      1128,
+      54,
+      1167,
+      70
+     ],
+     "kuluu": [
+      1128,
+      54,
+      1167,
+      70
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "magic_list": {
+   "frame": "magic",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      1142,
+      44,
+      1276,
+      196
+     ],
+     "kuluu": [
+      1142,
+      44,
+      1276,
+      196
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      1168,
+      54,
+      1256,
+      184
+     ],
+     "kuluu": [
+      1168,
+      54,
+      1256,
+      184
+     ],
+     "same_text": true
+    },
+    "title": {
+     "kind": "title",
+     "ref": [
+      1172,
+      44,
+      1246,
+      54
+     ],
+     "kuluu": [
+      1174,
+      44,
+      1242,
+      54
+     ],
+     "same_text": false
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      1128,
+      54,
+      1167,
+      70
+     ],
+     "kuluu": [
+      1128,
+      54,
+      1167,
+      70
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "status_menu": {
+   "frame": "status",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      1142,
+      44,
+      1276,
+      272
+     ],
+     "kuluu": [
+      1142,
+      44,
+      1276,
+      272
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      1168,
+      54,
+      1256,
+      262
+     ],
+     "kuluu": [
+      1168,
+      54,
+      1256,
+      262
+     ],
+     "same_text": true
+    },
+    "title": {
+     "kind": "title",
+     "ref": [
+      1172,
+      44,
+      1244,
+      54
+     ],
+     "kuluu": [
+      1188,
+      44,
+      1230,
+      54
+     ],
+     "same_text": false
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      1128,
+      54,
+      1167,
+      70
+     ],
+     "kuluu": [
+      1128,
+      54,
+      1167,
+      70
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "item_menu": {
+   "frame": "itemmenu",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      1142,
+      44,
+      1276,
+      96
+     ],
+     "kuluu": [
+      1030,
+      44,
+      1276,
+      96
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      1168,
+      54,
+      1250,
+      88
+     ],
+     "kuluu": [
+      1045,
+      54,
+      1180,
+      88
+     ],
+     "same_text": true
+    },
+    "title": {
+     "kind": "title",
+     "ref": [
+      1192,
+      44,
+      1230,
+      54
+     ],
+     "kuluu": [
+      1141,
+      44,
+      1168,
+      54
+     ],
+     "same_text": false
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      1128,
+      54,
+      1168,
+      70
+     ],
+     "kuluu": [
+      1014,
+      54,
+      1046,
+      70
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "sort_menu": {
+   "frame": "sortmenu",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      1142,
+      44,
+      1276,
+      128
+     ],
+     "kuluu": [
+      1142,
+      44,
+      1276,
+      128
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      1157,
+      56,
+      1256,
+      118
+     ],
+     "kuluu": [
+      1157,
+      56,
+      1256,
+      118
+     ],
+     "same_text": false
+    },
+    "title": {
+     "kind": "title",
+     "ref": [
+      1180,
+      43,
+      1244,
+      54
+     ],
+     "kuluu": [
+      1180,
+      43,
+      1244,
+      54
+     ],
+     "same_text": false
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      1132,
+      68,
+      1168,
+      85
+     ],
+     "kuluu": [
+      1132,
+      72,
+      1168,
+      90
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "items_list": {
+   "frame": "items",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      16,
+      48,
+      200,
+      237
+     ],
+     "kuluu": [
+      16,
+      47,
+      197,
+      236
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      37,
+      52,
+      190,
+      238
+     ],
+     "kuluu": [
+      37,
+      52,
+      190,
+      238
+     ],
+     "same_text": false
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      0,
+      54,
+      17,
+      72
+     ],
+     "kuluu": [
+      0,
+      54,
+      17,
+      72
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "item_description": {
+   "frame": "items",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      16,
+      642,
+      382,
+      697
+     ],
+     "kuluu": [
+      16,
+      479,
+      382,
+      535
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      66,
+      646,
+      380,
+      696
+     ],
+     "kuluu": [
+      66,
+      484,
+      380,
+      532
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "help_bar": {
+   "frame": "items",
+   "parts": {
+    "name_box": {
+     "kind": "panel",
+     "ref": [
+      10,
+      15,
+      131,
+      46
+     ],
+     "kuluu": [
+      10,
+      15,
+      131,
+      46
+     ],
+     "same_text": false
+    },
+    "name_text": {
+     "kind": "rows",
+     "ref": [
+      18,
+      24,
+      100,
+      42
+     ],
+     "kuluu": [
+      18,
+      24,
+      100,
+      42
+     ],
+     "same_text": true
+    },
+    "help_box": {
+     "kind": "panel",
+     "ref": [
+      130,
+      15,
+      1149,
+      46
+     ],
+     "kuluu": [
+      130,
+      15,
+      1149,
+      46
+     ],
+     "same_text": false
+    },
+    "help_text": {
+     "kind": "rows",
+     "ref": [
+      134,
+      24,
+      700,
+      42
+     ],
+     "kuluu": [
+      134,
+      24,
+      700,
+      42
+     ],
+     "same_text": true
+    },
+    "title": {
+     "kind": "title",
+     "ref": [
+      1070,
+      12,
+      1118,
+      23
+     ],
+     "kuluu": [
+      1070,
+      12,
+      1118,
+      23
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "network_bar": {
+   "frame": "mainmenu",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      1152,
+      16,
+      1263,
+      43
+     ],
+     "kuluu": [
+      1152,
+      16,
+      1263,
+      43
+     ],
+     "same_text": false
+    },
+    "title": {
+     "kind": "title",
+     "ref": [
+      1180,
+      12,
+      1232,
+      23
+     ],
+     "kuluu": [
+      1180,
+      12,
+      1232,
+      23
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "status_window": {
+   "frame": "status",
+   "parts": {
+    "upper": {
+     "kind": "marked",
+     "ref": [
+      16,
+      17,
+      128,
+      205
+     ],
+     "kuluu": [
+      16,
+      47,
+      128,
+      261
+     ],
+     "same_text": false
+    },
+    "lower": {
+     "kind": "marked",
+     "ref": [
+      16,
+      208,
+      128,
+      295
+     ],
+     "kuluu": [
+      16,
+      265,
+      128,
+      355
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      19,
+      24,
+      126,
+      204
+     ],
+     "kuluu": [
+      19,
+      56,
+      126,
+      258
+     ],
+     "same_text": false
+    },
+    "title": {
+     "kind": "title",
+     "ref": [
+      52,
+      13,
+      92,
+      23
+     ],
+     "kuluu": [
+      52,
+      44,
+      91,
+      54
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "equipment_window": {
+   "frame": "equipment",
+   "parts": {
+    "status_panel": {
+     "kind": "marked",
+     "ref": [
+      16,
+      46,
+      128,
+      238
+     ],
+     "kuluu": [
+      16,
+      47,
+      128,
+      236
+     ],
+     "same_text": false
+    },
+    "grid_panel": {
+     "kind": "marked",
+     "ref": [
+      131,
+      46,
+      310,
+      238
+     ],
+     "kuluu": [
+      131,
+      47,
+      310,
+      236
+     ],
+     "same_text": false
+    },
+    "list_panel": {
+     "kind": "marked",
+     "ref": [
+      314,
+      46,
+      497,
+      238
+     ],
+     "kuluu": [
+      314,
+      47,
+      497,
+      236
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      336,
+      70,
+      470,
+      234
+     ],
+     "kuluu": [
+      336,
+      70,
+      470,
+      234
+     ],
+     "same_text": false
+    },
+    "grid_cell": {
+     "kind": "marked",
+     "ref": [
+      153,
+      59,
+      186,
+      91
+     ],
+     "kuluu": [
+      153,
+      57,
+      187,
+      90
+     ],
+     "same_text": false
+    },
+    "grid_cell_next": {
+     "kind": "marked",
+     "ref": [
+      187,
+      59,
+      220,
+      91
+     ],
+     "kuluu": [
+      187,
+      57,
+      220,
+      90
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "macro_set": {
+   "frame": "macros4",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      45,
+      500,
+      132
+     ],
+     "kuluu": [
+      6,
+      45,
+      880,
+      132
+     ],
+     "same_text": false
+    },
+    "cell": {
+     "kind": "marked",
+     "ref": [
+      19,
+      51,
+      59,
+      83
+     ],
+     "kuluu": [
+      8,
+      48,
+      92,
+      84
+     ],
+     "same_text": false
+    },
+    "cell_next": {
+     "kind": "marked",
+     "ref": [
+      67,
+      51,
+      107,
+      83
+     ],
+     "kuluu": [
+      94,
+      48,
+      178,
+      84
+     ],
+     "same_text": false
+    },
+    "label": {
+     "kind": "rows",
+     "ref": [
+      22,
+      52,
+      56,
+      66
+     ],
+     "kuluu": [
+      22,
+      58,
+      60,
+      72
+     ],
+     "same_text": true
+    }
+   }
+  },
+  "macro_set_options": {
+   "frame": "macros4",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      1152,
+      131,
+      1263,
+      209
+     ],
+     "kuluu": [
+      1142,
+      120,
+      1271,
+      219
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      1163,
+      140,
+      1256,
+      208
+     ],
+     "kuluu": [
+      1150,
+      128,
+      1256,
+      218
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "macro_editor": {
+   "frame": "macros5",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      6,
+      45,
+      420,
+      310
+     ],
+     "kuluu": [
+      6,
+      45,
+      420,
+      300
+     ],
+     "same_text": false
+    },
+    "line1": {
+     "kind": "marked",
+     "ref": [
+      36,
+      117,
+      380,
+      141
+     ],
+     "kuluu": [
+      19,
+      106,
+      365,
+      129
+     ],
+     "same_text": false
+    },
+    "line2": {
+     "kind": "marked",
+     "ref": [
+      36,
+      146,
+      380,
+      170
+     ],
+     "kuluu": [
+      19,
+      134,
+      365,
+      156
+     ],
+     "same_text": false
+    },
+    "line_text": {
+     "kind": "rows",
+     "ref": [
+      42,
+      120,
+      240,
+      140
+     ],
+     "kuluu": [
+      24,
+      108,
+      240,
+      128
+     ],
+     "same_text": true
+    },
+    "name_field": {
+     "kind": "marked",
+     "ref": [
+      127,
+      79,
+      249,
+      105
+     ],
+     "kuluu": [
+      92,
+      77,
+      212,
+      101
+     ],
+     "same_text": false
+    },
+    "button_field": {
+     "kind": "marked",
+     "ref": [
+      35,
+      79,
+      110,
+      105
+     ],
+     "kuluu": [
+      19,
+      77,
+      83,
+      101
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "macro_line_options": {
+   "frame": "macros5",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      1152,
+      48,
+      1262,
+      123
+     ],
+     "kuluu": [
+      1157,
+      48,
+      1270,
+      146
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      1162,
+      55,
+      1256,
+      118
+     ],
+     "kuluu": [
+      1150,
+      62,
+      1256,
+      144
+     ],
+     "same_text": false
+    },
+    "title": {
+     "kind": "title",
+     "ref": [
+      1184,
+      43,
+      1232,
+      54
+     ],
+     "kuluu": [
+      1148,
+      62,
+      1205,
+      76
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "config_page_gameplay": {
+   "frame": "configpage",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      45,
+      405,
+      350
+     ],
+     "kuluu": [
+      10,
+      45,
+      405,
+      350
+     ],
+     "same_text": false
+    },
+    "header_text": {
+     "kind": "rows",
+     "ref": [
+      18,
+      52,
+      130,
+      69
+     ],
+     "kuluu": [
+      18,
+      52,
+      130,
+      69
+     ],
+     "same_text": true
+    },
+    "row_text": {
+     "kind": "rows",
+     "ref": [
+      48,
+      70,
+      240,
+      84
+     ],
+     "kuluu": [
+      48,
+      70,
+      240,
+      84
+     ],
+     "same_text": true
+    },
+    "on_pill": {
+     "kind": "marked",
+     "ref": [
+      94,
+      87,
+      180,
+      99
+     ],
+     "kuluu": [
+      90,
+      88,
+      172,
+      100
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "chat_log": {
+   "frame": "hud",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      545,
+      1160,
+      710
+     ],
+     "kuluu": [
+      10,
+      530,
+      1160,
+      710
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      19,
+      638,
+      800,
+      702
+     ],
+     "kuluu": [
+      19,
+      638,
+      800,
+      702
+     ],
+     "same_text": true
+    }
+   }
+  }
+ }
+}
