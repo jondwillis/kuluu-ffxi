@@ -960,6 +960,14 @@ fn chord_mode(
     Some(InputMode::Chat(buffer))
 }
 
+/// A map page moves its own cursor or pan with the direction keys, so the walk
+/// keys are the page's and the character holds until it closes. A list menu
+/// leaves them live (docs/bazaar-movement-paired-20261202.json).
+fn map_page_takes_walk_keys(mode: &InputMode) -> bool {
+    use kuluu_render::hud::{conquest_presenter, map_screen, region_maps};
+    map_screen::map_open(mode) || conquest_presenter::map_open(mode) || region_maps::page_open(mode)
+}
+
 /// Modes whose keystrokes belong to a text buffer, not to movement or camera.
 /// Auto-run survives on `phantom_forward` alone.
 pub fn mode_swallows_keys(mode: &InputMode) -> bool {
@@ -1823,14 +1831,16 @@ pub fn dispatch_movement_system(
         autorun.phantom_forward = false;
     }
     let text_focus = env.menu_text_focus.as_deref().is_some_and(|focus| focus.0);
-    // The Map window owns the walk keys for panning and keeps the character still.
-    let map_pans = kuluu_render::hud::map_screen::map_open(&mode);
-    let keys: &ButtonInput<KeyCode> =
-        if mode_swallows_keys(&mode) || text_focus || dialog_driven || dismounting || map_pans {
-            &no_keys
-        } else {
-            &keys
-        };
+    let keys: &ButtonInput<KeyCode> = if mode_swallows_keys(&mode)
+        || text_focus
+        || dialog_driven
+        || dismounting
+        || map_page_takes_walk_keys(&mode)
+    {
+        &no_keys
+    } else {
+        &keys
+    };
 
     let in_picker = matches!(
         *mode,
@@ -4180,29 +4190,67 @@ mod tests {
         );
     }
 
-    /// The Map window owns the walk keys: they pan the map and the character
-    /// stays put until the map closes.
+    /// The Map window and each region map page own the direction keys: they pan
+    /// the map or move its cursor, and the character stays put until the page
+    /// closes. The Region Info list leaves the walk keys live.
     #[test]
-    fn an_open_map_holds_the_character_until_it_closes() {
-        let mut drive = MoveDrive::new();
-        let mut stack = MenuStack::root();
-        stack.push(MenuKind::Map);
-        drive.app.insert_resource(InputMode::Menu(stack));
-        drive.press(KeyCode::KeyW);
-        let held = drive.run(SETTLE_TICKS);
-        assert_eq!(
-            held.last().expect("ticks").1,
-            held.first().expect("ticks").1,
-            "W must not walk the character behind the open map"
-        );
+    fn an_open_map_page_holds_the_character_until_it_closes() {
+        use kuluu_render::hud::conquest_map::CONQUEST_PAGE;
+        use kuluu_render::hud::menu_navigation::{MenuPageId, MenuRoute};
+        use kuluu_render::hud::region_maps::RegionMap;
 
-        drive.app.insert_resource(InputMode::World);
-        let free = drive.run(SETTLE_TICKS);
-        assert_ne!(
-            free.last().expect("ticks").1,
-            free.first().expect("ticks").1,
-            "W must walk again once the map is closed"
-        );
+        let region_info = |page| {
+            InputMode::Menu(MenuStack::direct(MenuKind::Provided {
+                route: MenuRoute::RegionInfo,
+                page,
+            }))
+        };
+        let mut map_screen = MenuStack::root();
+        map_screen.push(MenuKind::Map);
+        let pages = std::iter::once(InputMode::Menu(map_screen))
+            .chain(std::iter::once(region_info(CONQUEST_PAGE)))
+            .chain(RegionMap::ALL.map(|map| region_info(map.page())));
+        for page in pages {
+            for key in [
+                KeyCode::Numpad8,
+                KeyCode::Numpad2,
+                KeyCode::Numpad4,
+                KeyCode::Numpad6,
+                KeyCode::ArrowUp,
+                KeyCode::ArrowDown,
+                KeyCode::ArrowLeft,
+                KeyCode::ArrowRight,
+                KeyCode::KeyW,
+            ] {
+                let mut drive = MoveDrive::new();
+                drive
+                    .app
+                    .insert_resource(kuluu_render::keybinds::Preset::Standard.bindings());
+                drive.app.insert_resource(page.clone());
+                drive.press(key);
+                let held = drive.run(SETTLE_TICKS);
+                assert_eq!(
+                    held.last().expect("ticks"),
+                    held.first().expect("ticks"),
+                    "{key:?} moved the character behind {page:?}"
+                );
+            }
+        }
+
+        for mode in [InputMode::World, region_info(MenuPageId::ROOT)] {
+            let mut drive = MoveDrive::new();
+            drive
+                .app
+                .insert_resource(kuluu_render::keybinds::Preset::Standard.bindings());
+            drive.app.insert_resource(mode.clone());
+            drive.press(KeyCode::Numpad8);
+            let free = drive.run(SETTLE_TICKS);
+            assert_ne!(
+                free.last().expect("ticks").1,
+                free.first().expect("ticks").1,
+                "numpad8 must walk in {mode:?}"
+            );
+        }
     }
 
     /// A rider's held keys and auto-run do nothing until its chocobo has left.

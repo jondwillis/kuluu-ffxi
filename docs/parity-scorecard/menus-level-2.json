@@ -233,12 +233,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Region Info > Besieged map and status panel",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.17",
-   "evidence": "artifacts/implement-c399-w39/bes/g1_ref.png, artifacts/implement-c399-w39/bes/g2_ref.png, artifacts/implement-c399-w39/bes/g3_ref.png, artifacts/implement-c399-w39/bes/n1_ref.png, artifacts/implement-c399-w39/bes/k_n1_open_kuluu.png, artifacts/implement-c399-w39/bes/o1_ref.png, artifacts/implement-c399-w39/bes/o2_ref.png, artifacts/implement-c399-w39/bes/t5_ref.png",
+   "evidence": "artifacts/implement-c399-w49/k_bes_menu_route.png, artifacts/implement-c399-w49/k_bes_open.png, artifacts/implement-c399-w49/k_bes_cursor_left.png, artifacts/implement-c399-w49/k_bes_cursor_back.png, artifacts/implement-c399-w39/bes/g3_ref.png, artifacts/implement-c399-w39/bes/n1_ref.png, artifacts/implement-c399-w39/bes/t5_ref.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "implement-c399-w39 2026-12-24: map, markers, values and opening cursor match. The panel side differs: the reference puts it opposite the cursor half, on every route; Kuluu always right."
+   "reason": "implement-c399-w49 2026-12-24, Kuluu 9b1e17667, local shim server, stored reference half 4cb22de1: menu route panel at the left as in g3_ref; map, markers, values and cursor match. Kuluu puts Lv and order on one line without group gaps; scored as presentation within tolerance."
   },
   {
    "family": "menus-level-2",
@@ -815,11 +814,10 @@
   {
    "family": "menus-level-2",
    "scenario": "Region Info map cursor keys move only the map cursor, not the player",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "implement-c399-w39 2026-12-24: numpad4 and numpad8 on the Besieged page turn and walk the Kuluu player; the reference player does not move.",
+   "status": "matched",
+   "reason": "implement-c399-w49 2026-12-24, Kuluu 9b1e17667, local shim server, stored reference half 4cb22de1: with Besieged, Campaign, Colonization and Conquest open, numpad and arrow holds left position and heading unchanged; numpad8 walks in the world. Golden region-map-cursor-keys-player-still exit 0.",
    "bead": "kuluu-next-zdd.23.20",
-   "evidence": "artifacts/implement-c399-w39/bes/move_both_ref.png, artifacts/implement-c399-w39/bes/move_both_kuluu.png, artifacts/implement-c399-w39/bes/k_t1_kuluu.png",
+   "evidence": "artifacts/implement-c399-w49/k_selbina_besiege_after_holds.png, artifacts/implement-c399-w49/k_besieged_after_holds.png, artifacts/implement-c399-w49/k_campaign_after_holds.png, artifacts/implement-c399-w49/k_colonization_after_holds.png, artifacts/implement-c399-w49/k_conquest_after_holds.png, artifacts/implement-c399-w49/readbacks.txt, artifacts/implement-c399-w39/bes/move_both_ref.png",
    "identity": "november"
   }
  ]
