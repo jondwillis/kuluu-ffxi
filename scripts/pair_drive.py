@@ -24,8 +24,8 @@ Verbs (--side ref|kuluu|both, default both):
   wait EXPR            wait until a state predicate holds, with a required --timeout
   capture              capture a matched pair of frames and check they are fresh
   compare --path P...  diff state paths across both sides; P, REF_PATH=KULUU_PATH, or a JSON spec
-  preflight            first step of a paired trial: print zone, camera focal, Vana hour, weekday, Effects word and anon
-                       flag for both sides, and exit 6 when a field differs (--time-tol, --focal-tol, --strict).
+  preflight            first step of a paired trial: print zone, camera focal, Vana hour, weekday, Effects word, Clipping Plane
+                       and anon flag for both sides, and exit 6 when a field differs (--time-tol, --focal-tol, --strict).
                        --match-focal first sets the Kuluu zoom to the reference focal.
                        Unavailable: weekday and anon on both sides, the Effects word on Kuluu
   golden NAME          with the reference attached, record its values for --path into
@@ -970,8 +970,10 @@ def focus_keys(current, target):
 
 
 # Preflight fields, in print order. Each side reads a field through an existing route or reports it unavailable.
-PREFLIGHT_FIELDS = ("zone", "focal", "vana_hour", "weekday", "effects", "anon")
+PREFLIGHT_FIELDS = ("zone", "focal", "vana_hour", "weekday", "effects", "clipping", "anon")
 EFFECTS_OPTION = 0x92
+# Config Clipping Plane slider, 0 to 25 on both sides.
+CLIPPING_OPTION = 0x3E
 # The reference projection value m22 is the focal over 192, so Kuluu view_focal equals m22 times this.
 FOCAL_PER_PROJECTION = 192.0
 
@@ -1039,8 +1041,13 @@ def ref_preflight(ref):
         rb.check_signature(pin(), reply["sig"])
         return int({int(k): v for k, v in reply["options"].items()}[EFFECTS_OPTION])
 
+    def clipping():
+        reply = _ref_lua(ref, lambda p: rb.build_code(p, [CLIPPING_OPTION]), pin())
+        rb.check_signature(pin(), reply["sig"])
+        return int({int(k): v for k, v in reply["options"].items()}[CLIPPING_OPTION])
+
     return _read_all({
-        "zone": zone, "focal": focal, "vana_hour": vana_hour, "effects": effects,
+        "zone": zone, "focal": focal, "vana_hour": vana_hour, "effects": effects, "clipping": clipping,
         "weekday": _no_route("the scene clock holds ticks of one day only"),
         "anon": _no_route("no reference route reads the anon flag"),
     })
@@ -1075,8 +1082,14 @@ def kuluu_preflight(kuluu):
             raise Unavailable("sun_screen has no hour")
         return round(float(value), 3)
 
+    def clipping():
+        value = (query("config").get("options") or {}).get("clipping_plane")
+        if value is None:
+            raise Unavailable("config has no clipping_plane")
+        return int(value)
+
     return _read_all({
-        "zone": zone, "focal": focal, "vana_hour": vana_hour,
+        "zone": zone, "focal": focal, "vana_hour": vana_hour, "clipping": clipping,
         "weekday": _no_route("no key-drive query reports the Vana'diel weekday"),
         "effects": _no_route("the config query has no Effects word"),
         "anon": _no_route("no key-drive query reports the anon flag"),

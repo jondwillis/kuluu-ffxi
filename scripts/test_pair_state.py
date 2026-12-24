@@ -36,8 +36,8 @@ class ConfigTest(unittest.TestCase):
         self.assertNotIn("write_", args["code"])
 
     def test_simple_rows_convert(self):
-        out = ps.ref_config(config_call({0x13: 2, 0x3A: 2, 0xBE: 0, 0xC0: 1, 0xC2: 0, 0xC3: 1}), pin=PIN)
-        self.assertEqual(out, {"damage_display": 2, "shadows": 0, "weapon_effect": 1,
+        out = ps.ref_config(config_call({0x13: 2, 0x3A: 2, 0x3E: 13, 0xBE: 0, 0xC0: 1, 0xC2: 0, 0xC3: 1}), pin=PIN)
+        self.assertEqual(out, {"damage_display": 2, "clipping_plane": 13, "shadows": 0, "weapon_effect": 1,
                                "area_display": 1, "party_icon_display": 0, "timer_display": 1})
         self.assertEqual(ps.config_from_raw({0x3A: 0})["shadows"], 1)
         self.assertEqual(ps.config_from_raw({0x3A: 1})["shadows"], 2)

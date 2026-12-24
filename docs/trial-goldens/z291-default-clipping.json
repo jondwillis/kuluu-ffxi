@@ -1,0 +1,14 @@
+{
+ "name": "z291-default-clipping",
+ "specs": [
+  "config.clipping_plane"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Zone 291 pose -250 -85 430: at the default Clipping Plane both clients draw the distant ridge (kuluu-next-fk50.184)",
+ "recorded_at": 1798095730,
+ "ref": {
+  "config.clipping_plane": 25
+ },
+ "ref_missing": []
+}
