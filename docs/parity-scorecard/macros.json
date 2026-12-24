@@ -270,9 +270,9 @@
    "scenario": "Held macro palette: frame strip, cell size and cursor pointer",
    "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 63e11bedc: framed strip, bevelled 80x32 cells, orange cursor cell and pointer agree with the stored frames.",
+   "reason": "Kuluu ba4aa9e7f, 1280x720, fresh pair 2026-12-24: framed strip x 16 to 877, 80x32 cells at pitch 86, bevel, orange cursor cell, side pointer and header bar as the reference; Kuluu pointer art is its own.",
    "bead": "kuluu-next-zqlo.31.2",
-   "evidence": "docs/ui-check-batch9a-record-implement-084c-w190-20261224.json; artifacts/implement-084c-w190/palette_pair_2x.png",
+   "evidence": "artifacts/implement-0e8f-w15/palette_pair_ctrl.png, palette_pair_alt.png, ref_palette_{ctrl,alt}_ref.png, kuluu_palette_{ctrl,alt}_kuluu.png",
    "identity": "november"
   },
   {
@@ -283,6 +283,16 @@
    "reason": "Kuluu 63e11bedc: rows use the upright body face with lenticular brackets. Picker width is 157 against 193 px; that change is not in this build (kuluu-next-zqlo.31.28).",
    "bead": "kuluu-next-zqlo.31.28",
    "evidence": "docs/ui-check-batch9a-record-implement-084c-w190-20261224.json; artifacts/implement-084c-w190/picker_pair.png",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Held macro palette: cell name face",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu ba4aa9e7f draws cell names bold italic; the reference draws them upright regular and italicises only the key legend.",
+   "bead": "kuluu-next-zqlo.31.34",
+   "evidence": "artifacts/implement-0e8f-w15/palette_pair_ctrl.png, ref_palette_ctrl_ref.png, kuluu_palette_ctrl_kuluu.png",
    "identity": "november"
   }
  ]
