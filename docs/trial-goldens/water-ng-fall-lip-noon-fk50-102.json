@@ -1,0 +1,20 @@
+{
+ "name": "water-ng-fall-lip-noon-fk50-102",
+ "specs": [
+  "particles.taki.ta01.live",
+  "particles.taki.tk01.live",
+  "particles.taki.miy1.live",
+  "particles.taki.takm.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "zone 106 !pos -260 101 463, camera look-rot 3, pitch up 0.015, standoff 3; Kuluu camera_view kuluu --pitch 0.015 --look-rot 3 --distance 3; Vana 12:00, clear weather, local server with !addtime",
+ "recorded_at": 1798097312,
+ "ref": {
+  "particles.taki.ta01.live": true,
+  "particles.taki.tk01.live": true,
+  "particles.taki.miy1.live": true,
+  "particles.taki.takm.live": true
+ },
+ "ref_missing": []
+}

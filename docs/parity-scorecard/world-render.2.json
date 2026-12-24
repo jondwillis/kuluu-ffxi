@@ -10782,6 +10782,51 @@
    "bead": "kuluu-next-fk50.188",
    "evidence": "artifacts/implement-084c-w15/water_shadow_crop.png; artifacts/implement-084c-w15/e3_ref.png, e3_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "North Gustaberg falls at Vana 22:00 against noon from the lip pose (-260, 101, 463): fall and mist dimming",
+   "status": "matched",
+   "reason": "Matched camera. Both dim the fall column and mist; fall mean luma night/noon 0.77 reference, 0.66 Kuluu (single frames of an animated fall); night frames look alike.",
+   "bead": "kuluu-next-fk50.102",
+   "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261223.json; artifacts/implement-084c-w19/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "North Gustaberg fall lip and river pulses (tk01-tk03, mizh, miy1-miy6): per-element UV scroll, restart and rate",
+   "status": "matched",
+   "reason": "Census: each pulse owns its offset and restarts at rebirth on both (v/age = DAT dv); scroll over 20 s within 3 percent; matched frames of the lip.",
+   "bead": "kuluu-next-fk50.102",
+   "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261223.json; artifacts/implement-084c-w19/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "North Gustaberg kw/kwh river tiles (50 generators): colour, alpha, scroll and fade band",
+   "status": "matched",
+   "reason": "Census comparison: 50 of 50 live, alpha and colour within 0.02, UV offsets and fade near/far agree. Tiles are not visible in the frames from the S5 pose.",
+   "bead": "kuluu-next-fk50.102",
+   "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261223.json; artifacts/implement-084c-w19/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine wata spray at (369.8, 51.4, 296.8): element alpha, scale and count",
+   "status": "matched",
+   "reason": "26 generators, 65 against 64 live, wta2-4 mean alpha 0.212 against 0.217 and equal scale. Matched camera; spray too small to see in frames; flipbook frame index not compared.",
+   "bead": "kuluu-next-fk50.102",
+   "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261223.json; artifacts/implement-084c-w19/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine Plateau rain rings (weat/rain 1h4 and 1h5) in rain: count, alpha and scale over life",
+   "status": "matched",
+   "reason": "30 elements per generator on both over the same area; alpha and scale by age agree. Rings not visible in the pond frames.",
+   "bead": "kuluu-next-fk50.102",
+   "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261223.json; artifacts/implement-084c-w19/",
+   "identity": "november"
   }
  ]
 }
