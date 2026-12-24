@@ -116,7 +116,7 @@ impl PosHead {
     }
 
     /// The bit behind [`CharFlags::no_ground_shadow`]. The own character takes it from the head
-    /// of s2c 0x00A; s2c 0x037 does not carry it.
+    /// of s2c 0x00A. s2c 0x037 is not read for it: LSB's layout of that packet has no such field.
     pub fn no_ground_shadow(&self) -> bool {
         bit(self.flags2, flags2::NO_GROUND_SHADOW)
     }
