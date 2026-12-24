@@ -92,7 +92,9 @@ enum ZoneOverlayFade {
 /// What the zone-in cutscene asks of the overlay on this frame.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 struct EventArrival {
-    /// A cutscene is running or waiting to start, and the own position is real.
+    /// A cutscene is running or waiting to start, the own position is real, and the own
+    /// character is still withheld. An event that starts after the character is drawn keeps
+    /// the world on screen.
     holds: bool,
     /// The arrival's Streaming phase has ended.
     stream_done: bool,
@@ -550,7 +552,7 @@ fn drive_zone_overlay_fade(
 
     let prev = *fade;
     let event = EventArrival {
-        holds: cutscene.active && pos_real,
+        holds: cutscene.active && pos_real && arrival.withholds_self(),
         stream_done: arrival.phase == ZoneArrivalPhase::Ready,
     };
     *fade = step(*fade, dt, ready, event);
