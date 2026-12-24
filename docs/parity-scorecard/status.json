@@ -1217,7 +1217,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Kuluu 6d2484df8: the help-bar name text and bottom rule show through the upper panel; the reference shows neither.",
-   "bead": "kuluu-next-zqlo.31.12",
+   "bead": "kuluu-next-zqlo.31.16",
    "evidence": "docs/ui-size-check-batch4-implement-084c-w117-20261224.json; artifacts/implement-084c-w117/crop_status_bleed.png",
    "identity": "november"
   }

@@ -99,7 +99,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Kuluu 6d2484df8: the first pill covers the lower half of Commands, Status, Item, Config and Magic Spells titles; title offset 6.5 to 8 against 5.5 px.",
-   "bead": "kuluu-next-zqlo.31.11",
+   "bead": "kuluu-next-zqlo.31.16",
    "evidence": "docs/ui-size-check-batch4-implement-084c-w117-20261224.json; artifacts/implement-084c-w117/{crop_mainmenu_title,crop_itemmenu_title}.png",
    "identity": "november"
   }
