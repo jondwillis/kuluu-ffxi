@@ -3146,12 +3146,15 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: unopened chests vanish at the mimic reveal (synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-8g2j",
-   "evidence": "artifacts/implement-b978-w40/recheck40/trove-kesu-reveal-timed.png; artifacts/implement-b978-w40/recheck40/trove-kesu-reveal.jpg; docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
-   "reason_class": "none",
-   "reason": "Kuluu a7167a980: the unopened chests are opaque 0.65 s after the s2c 0x038 kesu, fading at 0.9 s and gone by 1.45 s. The stored reference half has them gone about 0.7 s after the packet; the earlier 6 s to 12 s lag is gone.",
-   "identity": "november"
+   "evidence": "artifacts/implement-0e8f-w27/trove/; docs/trove-chest-residual-survey-8d0c-w139-20261210.json; artifacts/implement-b978-w40/recheck40/trove-kesu-reveal-timed.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu ba4aa9e7f, 20 fps burst (10.8 fps achieved): the unopened chests stay opaque to about 0.6 s after the first s2c 0x038, are a faint ghost at 1.29 s and are first absent at 1.38 s, 0.38 s over the 1 s line. Re-read of the stored reference frames (run m2b): the reference also fades, from about 0.4 s, and the chests are gone at about 0.9 s. One cast each; the earlier 6 to 12 s lag is gone.",
+   "identity": "november",
+   "needs": [
+    "kuluu-next-8g2j"
+   ]
   },
   {
    "family": "content",
