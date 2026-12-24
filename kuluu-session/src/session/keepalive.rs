@@ -10,6 +10,23 @@ use super::*;
 /// reports the zone change.
 const ZONE_OUT_HOLD: std::time::Duration = std::time::Duration::from_millis(500);
 
+/// How long a fading Mog House exit blocks a second one while its answer is
+/// missing. The viewer releases its hold after the same span
+/// (`ZONE_LINE_HOLD_TIMEOUT_SECS`). The reference was not observed here.
+const MOG_EXIT_PENDING_LIMIT: std::time::Duration = std::time::Duration::from_secs(12);
+
+/// How long to hold back the report of a zone change. `since_exit` is the time
+/// since a fading Mog House exit was sent. That report empties the scene, so it
+/// waits until the viewer's screen is black
+/// (docs/mog-house-door-swing-kuluu-check-implement-084c-w39-20261224.json,
+/// `kuluu_cause`).
+fn zone_report_hold(since_exit: Option<std::time::Duration>) -> std::time::Duration {
+    let black = std::time::Duration::from_secs_f32(kuluu_snapshot::MOG_HOUSE_EXIT_BLACK_SECS);
+    since_exit.map_or(ZONE_OUT_HOLD, |since| {
+        ZONE_OUT_HOLD.max(black.saturating_sub(since))
+    })
+}
+
 mod character_commands;
 mod commands;
 mod event_commands;
@@ -80,6 +97,8 @@ struct Keepalive<'a> {
     terminal_disconnect: bool,
     last_reqlogout_shutdown: bool,
     pending_maprect: Option<(std::time::Instant, u32)>,
+    /// When a fading Mog House exit left, until its zone change or refusal.
+    mog_exit_sent_at: Option<std::time::Instant>,
     event_actor_load: Option<EventActorLoad>,
     pending_event_end_since: Option<std::time::Instant>,
     pending_event_end_anchor: Option<Vec3>,
@@ -219,6 +238,7 @@ impl<'a> Keepalive<'a> {
         let last_reqlogout_shutdown = false;
 
         let pending_maprect: Option<(std::time::Instant, u32)> = None;
+        let mog_exit_sent_at: Option<std::time::Instant> = None;
         let event_actor_load: Option<EventActorLoad> = None;
 
         let pending_event_end_since: Option<std::time::Instant> = None;
@@ -362,6 +382,7 @@ impl<'a> Keepalive<'a> {
             terminal_disconnect,
             last_reqlogout_shutdown,
             pending_maprect,
+            mog_exit_sent_at,
             event_actor_load,
             pending_event_end_since,
             pending_event_end_anchor,
@@ -1447,7 +1468,8 @@ impl<'a> Keepalive<'a> {
         if let Ok(logout) = decode::ServerLogout::decode(sub.data) {
             if logout.is_zone_change() {
                 let new_addr = parse_logout_addr(&logout, self.map.server_addr());
-                tokio::time::sleep(ZONE_OUT_HOLD).await;
+                let since_exit = self.mog_exit_sent_at.take().map(|at| at.elapsed());
+                tokio::time::sleep(zone_report_hold(since_exit)).await;
                 self.ctx.cutscene.end(
                     crate::event_dialog::EventSessionExit::ZoneChanged,
                     &self.event_tx,
@@ -1848,6 +1870,7 @@ impl<'a> Keepalive<'a> {
         }
         if is_zone_change_denial(&sub) {
             self.pending_maprect = None;
+            self.mog_exit_sent_at = None;
             let _ = self.event_tx.send(AgentEvent::ZoneLineRefused);
         }
         let prev_self_pos = self.ctx.self_pos.pos;
@@ -2065,7 +2088,14 @@ impl<'a> Keepalive<'a> {
             });
         } else {
             self.pending_maprect = Some((std::time::Instant::now(), ZMRQ_LE));
+            self.mog_exit_sent_at = kind.fades_out().then(std::time::Instant::now);
         }
+    }
+
+    /// Whether a fading Mog House exit still waits for its answer.
+    fn mog_exit_pending(&self) -> bool {
+        self.mog_exit_sent_at
+            .is_some_and(|at| at.elapsed() < MOG_EXIT_PENDING_LIMIT)
     }
 
     /// Whether the connection has ended: a reconnect or terminal logout is
@@ -2107,5 +2137,22 @@ impl<'a> Keepalive<'a> {
         } else {
             Ok(MapOutcome::Disconnected)
         }
+    }
+}
+
+#[cfg(test)]
+mod zone_report_tests {
+    use std::time::Duration;
+
+    use super::{zone_report_hold, ZONE_OUT_HOLD};
+
+    #[test]
+    fn a_fading_exit_reports_its_zone_change_no_earlier_than_black() {
+        let black = Duration::from_secs_f32(kuluu_snapshot::MOG_HOUSE_EXIT_BLACK_SECS);
+        let early = Duration::from_millis(800);
+        assert_eq!(early + zone_report_hold(Some(early)), black);
+        let late = Duration::from_millis(3500);
+        assert_eq!(zone_report_hold(Some(late)), ZONE_OUT_HOLD);
+        assert_eq!(zone_report_hold(None), ZONE_OUT_HOLD);
     }
 }
