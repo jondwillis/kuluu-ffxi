@@ -628,10 +628,10 @@
    "family": "items",
    "scenario": "Tactics Pearl Use without an adventuring fellow",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.51.1",
-   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "bead": "kuluu-next-f6s0.27.51.3",
+   "evidence": "docs/tactics-pearl-refusal-paired-implement-084c-w34-20261224.json",
    "reason_class": "needs-fix",
-   "reason": "Case F3. Both show the casting bar and keep 50/50 charges. The server sends 0x029 message 56 and Kuluu prints 'Unable to use item.'. No line was seen in the reference log view, but a text hook has not confirmed that, and its message handler has no test for message 56. The reference item menu has Use and Drop; Kuluu has Use only.",
+   "reason": "Both show the casting bar, keep 50/50 charges and print 'Unable to use item.' (mode 122) for 0x029 message 56 with parameter 14811. Kuluu has no target step: one Enter on Use sends the use, where the reference shows 'Select target to use item on.'. The reference item menu has Use and Drop; Kuluu has Use only (separate item-menu difference).",
    "identity": "november"
   },
   {
