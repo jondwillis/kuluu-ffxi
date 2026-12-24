@@ -1,0 +1,367 @@
+{
+  "actor": "implement-c399-w63",
+  "recorded": "2026-12-24",
+  "beads": [
+    "kuluu-next-w7r7.156",
+    "kuluu-next-w7r7.159"
+  ],
+  "label": "Empyreal Paradox floor: reference draw state per layer, the bnsp specular element and the missing ground shadow",
+  "identity": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "profile": "baseline",
+    "window": "1280x720",
+    "host": "Mac mini",
+    "server": "xi-trial",
+    "instrumented_clone": "/Volumes/Kuluu/src/xi-ref-fog branch kuluu/drawlog-stages-20261224 commit 7dc1469; the additions over its parent are scripts/reference-patches/drawlog-stages.patch (logging only)",
+    "zone_dat": {
+      "file_id": 136,
+      "path": "ROM3/0/35.DAT",
+      "sha256": "06b3ab82ad409655deebe2edf77fc1647086449a64a5a3de59f3383a63015404"
+    }
+  },
+  "scene": {
+    "zone": 36,
+    "position": "!pos -524 -120 518 36",
+    "boxes_1280x720": {
+      "far_left": [
+        150,
+        320,
+        450,
+        420
+      ],
+      "far_right": [
+        850,
+        320,
+        1150,
+        420
+      ],
+      "near_left": [
+        200,
+        440,
+        480,
+        525
+      ],
+      "near_right": [
+        800,
+        440,
+        1080,
+        525
+      ]
+    }
+  },
+  "method": [
+    "Eight single-frame draw logs over the 600-frame life of the bnsp element (ages 16 to 568).",
+    "Colour target dumped after each floor draw; box means computed per dump.",
+    "Static reading of the pinned recomp for class selection and the shadow walks. Behaviour only; no generated code is copied.",
+    "No Kuluu client was launched. Kuluu statements come from its source and from the w60 frames."
+  ],
+  "notation": "Blend factors, operations and arguments use Direct3D 8 names. TFACTOR is ARGB hex. Vertex colour ranges are byte values.",
+  "floor_draws_in_order": [
+    {
+      "draw": "9-26",
+      "generator": "opaque zone MMB tiles",
+      "blend": "off",
+      "depth": "test on, write on"
+    },
+    {
+      "draw": "159, 160",
+      "generator": "2epo/gsco, blend byte 0x46",
+      "blend": "ZERO / INVSRCALPHA, ADD",
+      "depth": "test on, write ON",
+      "tfactor": "80808080",
+      "texture": null,
+      "stages": [
+        "colour MODULATE2X(diffuse, TFACTOR), alpha MODULATE4X(diffuse, TFACTOR)"
+      ],
+      "triangles": [
+        123,
+        377
+      ],
+      "vertex": "RGB 161; alpha 128 and 0..128",
+      "effect": "darkens"
+    },
+    {
+      "draw": "161",
+      "generator": "2epo/bnsp, blend byte 0x48, specular class",
+      "blend": "SRCALPHA / ONE, ADD",
+      "depth": "test on, write off",
+      "tfactor": "78000000 at every sampled age",
+      "texture": null,
+      "stages": [
+        "colour MODULATE2X(diffuse, TFACTOR), alpha MODULATE4X(diffuse, TFACTOR); no second stage"
+      ],
+      "triangles": 561,
+      "vertex": "RGB 161; alpha 0..114",
+      "fog": "off",
+      "cull": "none",
+      "effect": "adds exactly 0"
+    },
+    {
+      "draw": "162",
+      "generator": "2epo/cly1, blend byte 0x44",
+      "blend": "SRCALPHA / INVSRCALPHA, ADD",
+      "depth": "test on, write off",
+      "tfactor": "620a1e3c",
+      "texture": null,
+      "triangles": 829,
+      "effect": "blends toward dark blue"
+    },
+    {
+      "draw": "195, 196",
+      "generator": "wd07, blend byte 0x42",
+      "blend": "SRCALPHA / ONE, REVSUBTRACT",
+      "depth": "test on, write off",
+      "tfactor": "80323232",
+      "texture": "4epo 128x128",
+      "stages": [
+        "colour MODULATE(texture, TFACTOR), alpha MODULATE2X",
+        "colour MODULATE4X by diffuse"
+      ],
+      "triangles": [
+        20,
+        253
+      ],
+      "effect": "subtracts in the far boxes"
+    },
+    {
+      "draw": "207",
+      "generator": "1fog, blend byte 0x48",
+      "blend": "SRCALPHA / ONE, ADD",
+      "depth": "test on, write off",
+      "tfactor": "783c465a",
+      "texture": null,
+      "triangles": 483,
+      "effect": "largest addition"
+    },
+    {
+      "draw": "216",
+      "generator": "1zro, blend byte 0x42",
+      "blend": "SRCALPHA / ONE, REVSUBTRACT",
+      "depth": "test on, write off",
+      "tfactor": "62323232",
+      "texture": null,
+      "stages": [
+        "colour MODULATE2X(diffuse, TFACTOR), alpha MODULATE4X(diffuse, TFACTOR)"
+      ],
+      "triangles": 255,
+      "effect": "subtracts the same amount from each channel"
+    }
+  ],
+  "ordinals": "From log a7. In the target-dump runs wd07 is 193 and 194, 1fog is 205 and 1zro is 214. Every other 2epo and 2wor draw changes a box mean by less than 1.",
+  "box_means_rgb_after_each_layer": {
+    "opaque": {
+      "far_left": [
+        13.9,
+        19.5,
+        37.7
+      ],
+      "far_right": [
+        13.3,
+        12.3,
+        33.4
+      ],
+      "near_left": [
+        62.2,
+        126.7,
+        161.0
+      ],
+      "near_right": [
+        30.5,
+        78.2,
+        147.8
+      ]
+    },
+    "gsco": {
+      "far_left": [
+        2.7,
+        5.3,
+        9.9
+      ],
+      "far_right": [
+        1.6,
+        1.9,
+        5.7
+      ],
+      "near_left": [
+        57.6,
+        115.6,
+        144.8
+      ],
+      "near_right": [
+        22.7,
+        61.7,
+        112.3
+      ]
+    },
+    "bnsp": "identical to gsco in all four boxes",
+    "cly1": {
+      "far_left": [
+        7.4,
+        20.6,
+        41.0
+      ],
+      "far_right": [
+        6.8,
+        18.7,
+        38.3
+      ],
+      "near_left": [
+        37.6,
+        81.2,
+        114.9
+      ],
+      "near_right": [
+        16.9,
+        50.1,
+        92.4
+      ]
+    },
+    "wd07": {
+      "far_left": [
+        3.8,
+        13.6,
+        33.3
+      ],
+      "far_right": [
+        1.0,
+        5.4,
+        19.2
+      ],
+      "near_left": [
+        37.6,
+        81.2,
+        114.9
+      ],
+      "near_right": [
+        15.6,
+        48.6,
+        90.9
+      ]
+    },
+    "1fog": {
+      "far_left": [
+        70.8,
+        91.6,
+        134.3
+      ],
+      "far_right": [
+        67.9,
+        83.3,
+        120.0
+      ],
+      "near_left": [
+        104.6,
+        158.3,
+        211.5
+      ],
+      "near_right": [
+        82.6,
+        126.6,
+        191.8
+      ]
+    },
+    "1zro": {
+      "far_left": [
+        33.0,
+        53.8,
+        96.7
+      ],
+      "far_right": [
+        43.1,
+        58.9,
+        96.1
+      ],
+      "near_left": [
+        60.0,
+        113.7,
+        167.0
+      ],
+      "near_right": [
+        46.4,
+        90.5,
+        155.7
+      ]
+    }
+  },
+  "findings": {
+    "bnsp": {
+      "reason_class": "needs-fix",
+      "observed": [
+        "Drawn in all eight logs with one stage, no texture, no environment stage and no environment copy target.",
+        "TFACTOR RGB is 0 at every sampled age, so the draw adds nothing."
+      ],
+      "observed_static": [
+        "Mesh 1bun exists in the zone DAT only as an MMB (chunk 0x2E). The element uses the MMB fallback. The specular class then draws through the plain mesh path and skips its environment layer.",
+        "For a true D3m specular element the environment texture copy runs with alpha blending off: RGB is texture x colour x 2 and alpha is texture alpha x colour alpha x 4. The 0x55 alpha and its 0x5F track therefore reach only the copy's alpha."
+      ],
+      "inferred": [
+        "The environment stage reads only RGB (docs/particle-specular-element-observations-20261214.json), so a 0x5F track changes no visible strength. No live D3m specular element was logged here."
+      ],
+      "rule": "A specular-class element whose mesh resolves through the MMB fallback draws as a plain MMB element with no environment layer. No strength rule for 0x5F is needed."
+    },
+    "blue_deficit": {
+      "reason_class": "needs-fix",
+      "observed": [
+        "1zro is an untextured reverse subtract. Kuluu at 453615431 and on main leaves the untextured MMB path out of its reverse-subtract test and multiplies instead (source)."
+      ],
+      "inferred": [
+        "1zro is the one layer that explains the deficit. With the 1zro drop added back to the w60 reference boxes, the w60 Kuluu frame without bnsp is a uniform multiply of it in each box: far_left 0.61 0.61 0.62, near_right 0.66 0.66 0.67, near_left 0.56 0.57 0.58, far_right 0.79 0.76 0.75."
+      ],
+      "limit": "The cross-check uses frames with slightly different cameras. The multiply factor itself was not reproduced exactly from the layer alpha.",
+      "existing_fix": "Commit cb3b4f1fd on branch implement-c399-w50 (kuluu-next-f6s0.20.41) adds the untextured MMB path at byte 0x42. It was not merged when this was recorded."
+    },
+    "ground_shadow": {
+      "reason_class": "needs-fix",
+      "observed": [
+        "No ground-shadow draw (ZERO / INVSRCCOLOR) in any of the eight logs. The silhouette target is still rendered, the shadow mode is silhouette and the no-shadow switch is 0.",
+        "Collision ground exists at y -120 under the player. In the nine cells around the feet every collision mesh has header flags word 1 (MZB mesh header +0x0E).",
+        "Intervention: with that word set to 0 in memory, nine shadow draws and a visible shadow appear. With it set back to 1 there are none."
+      ],
+      "observed_static": [
+        "The player silhouette walk and the other-actor terrain blob walk both skip a collision mesh whose flags word is not 0. The flat quad has no such test."
+      ],
+      "inferred": [
+        "Another actor here still gets the flat quad, because the ground has the place code. No other actor was present."
+      ],
+      "rule": "Projected ground shadows take no triangle from a collision mesh whose header flags word is not 0. Grounding still uses the mesh."
+    }
+  },
+  "specular_scan": {
+    "method": "All DAT files of the install; mesh source decided inside the same DAT.",
+    "specular_class_elements": {
+      "d3m_mesh": 3417,
+      "mmb_fallback": 936,
+      "mesh_not_in_same_dat": 8
+    },
+    "mmb_fallback_with_a_named_environment_texture": {
+      "elements": 508,
+      "dats": 40
+    },
+    "with_0x5f_track": {
+      "d3m_mesh": 184,
+      "mmb_fallback": 239
+    },
+    "views_that_change": [
+      "ROM3/0/35.DAT Empyreal Paradox",
+      "ROM3/0/13.DAT d_cr 01sw to 03sw (texture limg)",
+      "ROM2/0/2.DAT f_li a_cr and b_cr (cry_, plig)",
+      "ROM3/0/47.DAT e_cr weather line (eis4)",
+      "ROM9/0/14.DAT f_ka hyou and ice (hi10, f_ic)"
+    ],
+    "views_that_must_hold": [
+      "ROM/187/8.DAT alex br01 to br03 (true D3m with 0x5F)",
+      "Ice Elemental model 9 (true D3m)"
+    ]
+  },
+  "evidence": [
+    "artifacts/implement-c399-w63/ref/a0.txt to a7.txt with *_census.json",
+    "artifacts/implement-c399-w63/ref/rt18.txt and rt26.txt",
+    "artifacts/implement-c399-w63/floor_ledger.txt",
+    "artifacts/implement-c399-w63/ref/ground_cells.txt",
+    "artifacts/implement-c399-w63/ref/flag0_0.txt, flag1_0.txt, flag_pair.png",
+    "artifacts/implement-c399-w63/ref/pose_ref.png",
+    "artifacts/implement-c399-w63/specular_generators.json",
+    "artifacts/implement-c399-w63/tools/"
+  ]
+}
