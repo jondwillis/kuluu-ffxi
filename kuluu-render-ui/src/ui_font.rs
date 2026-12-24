@@ -527,6 +527,23 @@ pub fn text_width_px(text: &str, font_size: f32) -> f32 {
     text.chars().count() as f32 * metrics().advance_em * font_size
 }
 
+/// Laid-out width of `text` in [`MENU_FONT`] at `font_size`, from the face's
+/// glyph advances. It omits kerning.
+pub fn menu_text_width_px(text: &str, font_size: f32) -> f32 {
+    static FACE: OnceLock<FontArc> = OnceLock::new();
+    let face = FACE.get_or_init(|| {
+        FontArc::try_from_slice(MENU_FONT).expect("bundled menu face must parse for ab_glyph")
+    });
+    let upem = face
+        .units_per_em()
+        .expect("bundled menu face must declare units_per_em");
+    let units: f32 = text
+        .chars()
+        .map(|ch| face.h_advance_unscaled(face.glyph_id(ch)))
+        .sum();
+    units / upem * font_size
+}
+
 /// Fits the bundled monospaced UI face within a single-line width budget.
 /// Callers clip text that still exceeds the budget at the minimum size.
 pub fn fit_mono_font_size(text: &str, maximum: f32, minimum: f32, width: f32) -> f32 {

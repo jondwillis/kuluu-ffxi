@@ -26,6 +26,15 @@ pub struct MenuHelpBar;
 #[derive(Component)]
 pub struct MenuHelpTitle;
 
+/// The box at the bar's left that holds the highlighted entry's name.
+#[derive(Component)]
+struct MenuHelpNameBox;
+
+/// A window that stands in the help bar's row, over its name box. While it is
+/// displayed, the bar starts at its right edge and drops the box.
+#[derive(Component)]
+pub struct CoversHelpName;
+
 /// Numerator of the title segment's optional count.
 #[derive(Component)]
 pub struct MenuHelpCounter;
@@ -65,6 +74,10 @@ impl Plugin for MenuHelpBarPlugin {
                 update_menu_help_bar
                     .in_set(MenuHelpContentSet)
                     .after(menu::refresh_dynamic_menu_rows),
+            )
+            .add_systems(
+                PostUpdate,
+                exclude_covered_name_box.before(bevy::ui::UiSystems::Prepare),
             );
         marquee::install(app);
     }
@@ -114,6 +127,7 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
         ))
         .with_children(|p| {
             p.spawn((
+                MenuHelpNameBox,
                 Node {
                     min_width: pt(TITLE_BOX_W),
                     max_width: Val::Percent(50.0),
@@ -203,6 +217,43 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
             });
             spawn_help_caption(p);
         });
+}
+
+/// Ends the bar's name box and rules where a [`CoversHelpName`] window begins,
+/// so that nothing of the bar shows through the window's translucent fill.
+fn exclude_covered_name_box(
+    covers: Query<
+        &Node,
+        (
+            With<CoversHelpName>,
+            Without<MenuHelpBar>,
+            Without<MenuHelpNameBox>,
+        ),
+    >,
+    mut bars: Query<&mut Node, (With<MenuHelpBar>, Without<MenuHelpNameBox>)>,
+    mut boxes: Query<&mut Node, (With<MenuHelpNameBox>, Without<MenuHelpBar>)>,
+) {
+    let covered = covers.iter().any(|node| node.display != Display::None);
+    let margin = if covered {
+        UiRect::left(pt(TITLE_BOX_W))
+    } else {
+        UiRect::ZERO
+    };
+    let display = if covered {
+        Display::None
+    } else {
+        Display::Flex
+    };
+    for mut node in &mut bars {
+        if node.margin != margin {
+            node.margin = margin;
+        }
+    }
+    for mut node in &mut boxes {
+        if node.display != display {
+            node.display = display;
+        }
+    }
 }
 
 /// The hidden root node of a help-row surface. The surface takes the row that the network

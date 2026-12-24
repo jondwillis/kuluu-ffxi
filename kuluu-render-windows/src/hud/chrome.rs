@@ -364,6 +364,8 @@ pub fn spawn_title_row_at(
     panel
         .spawn((
             TitleRow,
+            // Over the rows that follow it in the panel.
+            ZIndex(1),
             Pickable::IGNORE,
             Node {
                 position_type: PositionType::Absolute,

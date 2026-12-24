@@ -16,7 +16,7 @@
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use bevy::text::LineHeight;
+use bevy::text::{LetterSpacing, LineHeight};
 
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
@@ -155,6 +155,7 @@ pub(super) fn spawn_item_card(
                         Text::new(String::new()),
                         style::text_font(DETAIL_FONT_PX),
                         LineHeight::Px(DETAIL_LINE_PX),
+                        LetterSpacing::Px(style::text_size::NARROW_TRACKING_PX),
                         TextLayout::no_wrap(),
                         TextColor(theme::TITLE),
                         Node {
@@ -170,6 +171,7 @@ pub(super) fn spawn_item_card(
                         crate::hud::tinted_text::TintedText::default(),
                         style::text_font(DETAIL_FONT_PX),
                         LineHeight::Px(DETAIL_LINE_PX),
+                        LetterSpacing::Px(style::text_size::NARROW_TRACKING_PX),
                         TextColor(theme::TEXT),
                         Node {
                             width: Val::Percent(100.0),
