@@ -1,0 +1,399 @@
+{
+ "bead": "kuluu-next-fk50.155",
+ "actor": "implement-084c-w43",
+ "date": "2026-12-24",
+ "question": "With both clients at the same zone age and the whole capture at night, what are the p95 luma ratio and the area>100 ratio (Kuluu/reference) in the registered box?",
+ "rule_recorded_before_capture": "Same scene, camera, focal 386, box, registration and analysis as docs/brazier-glow-paired-remeasure-implement-084c-w32-20261224.json (settings, boxes, rule_recorded_before_capture); the w32 analysis script, changed only for the block count. Own local server --why time, clock set so both clients enter zone 81 at about Vana 0:00. Both enter zone 81 within 10 s of each other; record each zone-in time and the seconds since zone-in at the first and last frame. 360 frames per client, 12 blocks of 30, ABBA, one run, --timing on both launchers. The capture must end before Vana 3:30; if a frame is later, the sample is not valid, report it and do not score. Statistics: ratio of per-client means of per-frame p95 Rec601 luma and of the fraction above 100; SE over ABBA quads. Decision: matched only if both ratios are in [0.90, 1.10]. No second sample.",
+ "identity": {
+  "kuluu": "kuluu-07d964cc8, baseline profile, --timing (30 FPS), Retina framebuffer area-scaled to 1280x720, character Shadenative",
+  "reference": "xi-on-anything pin 4cb22de1 (build/reference-november), game 30261102_0, baseline, --timing, 1280x720, character Shadecheck",
+  "server": "own local server slot 0 --why time, zones 81 and 80 (synthetic provider, not shared-server behaviour), !addtime 2317, !setweather 1",
+  "view": "zone 81, !pos 315.98 -30.49 -115.97, distance 3, focal 386 both, clipping 25 both; reference pitch 0.116 look 3.1556 rad (w32 0.120), Kuluu pitch -0.118 yaw 1.5568",
+  "accounts": "jw pair credentials on the private slot database only; no shared-server account lease"
+ },
+ "aborted_before_capture": "A first zone-in ran no frame: the camera script stopped on an empty camera_view pass list (pitch 0.142, inside its 0.03 tolerance). The script gained a fine pitch drag, the clients zoned out and in again, and the sample started. No frame was discarded.",
+ "zone_in": {
+  "gap_s": 5.07,
+  "rule_limit_s": 10,
+  "ref": {
+   "zone_in_unix": 1798108215.851288,
+   "age_first_frame_s": 39.3,
+   "age_last_frame_s": 394.3,
+   "mean_age_s": 217.2,
+   "vana_first": 23.966,
+   "vana_last": 2.432,
+   "frames": 360
+  },
+  "kuluu": {
+   "zone_in_unix": 1798108210.784172,
+   "age_first_frame_s": 52.2,
+   "age_last_frame_s": 392.4,
+   "mean_age_s": 221.6,
+   "vana_first": 0.021,
+   "vana_last": 2.383,
+   "frames": 360
+  },
+  "timing_note": "zone-in = first poll at which each client reported zone 81"
+ },
+ "validity": "Valid. Capture ran Vana 23.97 to 2.43 (limit 3.50). Zone, focal and clipping matched before and after. Zone-in gap 5.07 s; mean zone age reference 217 s, Kuluu 222 s.",
+ "registration_offset_dx_dy": [
+  -1,
+  1
+ ],
+ "boxes": {
+  "reference_xywh": [
+   1130,
+   50,
+   150,
+   180
+  ],
+  "kuluu_xywh": [
+   1129,
+   51,
+   150,
+   180
+  ]
+ },
+ "result": {
+  "p95": {
+   "pooled": 0.9288626065942386,
+   "ref": 88.03459763888884,
+   "kuluu": 81.7720458333333,
+   "quad_ratios": [
+    0.9482,
+    0.966,
+    0.8714,
+    0.9204,
+    0.9283,
+    0.9412
+   ],
+   "quad_mean": 0.9292546489146989,
+   "quad_se": 0.013266697093539379
+  },
+  "area": {
+   "pooled": 0.8929893705959633,
+   "ref": 0.043070987654320984,
+   "kuluu": 0.0384619341563786,
+   "quad_ratios": [
+    0.9208,
+    0.941,
+    0.8397,
+    0.8769,
+    0.8819,
+    0.9017
+   ],
+   "quad_mean": 0.8936644764118997,
+   "quad_se": 0.014575751114574717
+  },
+  "mean": {
+   "pooled": 0.9745522928020507,
+   "ref": 41.42642950308642,
+   "kuluu": 40.37222185483539,
+   "quad_ratios": [
+    0.9952,
+    0.9895,
+    0.9695,
+    0.9661,
+    0.9569,
+    0.966
+   ],
+   "quad_mean": 0.9738914720235093,
+   "quad_se": 0.006131506446261913
+  }
+ },
+ "result_note": "ratio = pooled ratio of per-client means; quad_mean and quad_se are over 6 ABBA quads. Unshifted box (secondary, not the rule): p95 0.9424, area 0.9076.",
+ "per_block_in_capture_order_by_client": {
+  "ref": {
+   "p95": [
+    85.7063,
+    91.4706,
+    83.3649,
+    87.9847,
+    91.7174,
+    89.9906,
+    87.7158,
+    83.8875,
+    88.6761,
+    87.7179,
+    86.2738,
+    91.9095
+   ],
+   "area": [
+    0.041,
+    0.0446,
+    0.0402,
+    0.0425,
+    0.0455,
+    0.0444,
+    0.0431,
+    0.0417,
+    0.0435,
+    0.0428,
+    0.0424,
+    0.0449
+   ],
+   "mean": [
+    45.6511,
+    44.3473,
+    43.8045,
+    42.5527,
+    42.302,
+    40.7927,
+    40.4614,
+    39.5654,
+    39.6585,
+    39.1235,
+    39.1576,
+    39.7004
+   ]
+  },
+  "kuluu": {
+   "p95": [
+    82.0219,
+    85.9751,
+    83.5337,
+    81.9923,
+    81.085,
+    77.2549,
+    79.5121,
+    78.4298,
+    78.8763,
+    84.8715,
+    82.2764,
+    85.4356
+   ],
+   "area": [
+    0.038,
+    0.0409,
+    0.0401,
+    0.0378,
+    0.0389,
+    0.0366,
+    0.0375,
+    0.0369,
+    0.0365,
+    0.0397,
+    0.0382,
+    0.0406
+   ],
+   "mean": [
+    45.0557,
+    44.5141,
+    43.1967,
+    42.2536,
+    40.6855,
+    39.8763,
+    38.5976,
+    38.7171,
+    37.3847,
+    38.0048,
+    37.8354,
+    38.3452
+   ]
+  }
+ },
+ "row_decision": "different, needs-fix (unchanged). p95 0.929 (SE 0.013) is inside [0.90,1.10]; area above luma 100 is 0.893 (SE 0.015), under 0.90. Not matched.",
+ "ready_to_close": false,
+ "added_layer": {
+  "question": "Which stored RGB do the torch quads add at the near flame in each client?",
+  "method": "Same launches. The reference restarted with FFXI_DRAWLOG (a private path), both zoned out and in again together (zone-in gap 1.7 s), camera reapplied, ages 173 to 205 s, Vana about 1:10. Per draw log: scene target (1280x720, format 21) dumped with <path>.at before the first and after the last torch quad (two torches, 22 to 28 quads). 12 logs, 24 Kuluu frames. Kuluu added = Kuluu mean frame minus the reference pre-torch dump at registered pixels; Kuluu has no pre-torch dump, so the background is checked on pixels no torch quad touches. Masks are by reference added luma.",
+  "values": {
+   "logs": 12,
+   "kuluu_frames": 24,
+   "box_reference_xywh": [
+    1130,
+    50,
+    150,
+    180
+   ],
+   "kuluu_offset": [
+    -1,
+    1
+   ],
+   "ref_screenshot_minus_after_dump_mean_abs_rgb": [
+    1.9,
+    1.23,
+    0.21
+   ],
+   "before_dump_frame_to_frame_max_abs": 6,
+   "untouched": {
+    "pixels": 5462,
+    "ref_before": [
+     24.93,
+     31.17,
+     46.18
+    ],
+    "ref_screenshot": [
+     24.95,
+     31.16,
+     46.15
+    ],
+    "kuluu": [
+     26.15,
+     31.71,
+     45.82
+    ],
+    "kuluu_over_ref_luma": 1.0207,
+    "luma_kuluu_minus_ref_median": -0.11
+   },
+   "flame_added_ge10": {
+    "pixels": 6066,
+    "ref_background": [
+     26.08,
+     29.85,
+     45.64
+    ],
+    "ref_added": [
+     66.43,
+     33.21,
+     3.57
+    ],
+    "kuluu_added": [
+     65.89,
+     32.06,
+     1.96
+    ],
+    "ref_added_se": [
+     2.35,
+     1.51,
+     0.08
+    ],
+    "kuluu_added_se": [
+     1.65,
+     1.01,
+     0.15
+    ],
+    "added_ratio_rgb": [
+     0.992,
+     0.965,
+     0.549
+    ],
+    "added_luma_ratio": 0.974,
+    "ref_after": [
+     92.51,
+     63.06,
+     49.21
+    ],
+    "kuluu": [
+     91.98,
+     61.91,
+     47.6
+    ]
+   },
+   "flame_added_ge40": {
+    "pixels": 1907,
+    "ref_background": [
+     30.9,
+     29.67,
+     43.97
+    ],
+    "ref_added": [
+     147.89,
+     78.94,
+     6.59
+    ],
+    "kuluu_added": [
+     144.72,
+     76.49,
+     5.58
+    ],
+    "ref_added_se": [
+     5.97,
+     4.31,
+     0.19
+    ],
+    "kuluu_added_se": [
+     3.8,
+     2.87,
+     0.22
+    ],
+    "added_ratio_rgb": [
+     0.979,
+     0.969,
+     0.847
+    ],
+    "added_luma_ratio": 0.973,
+    "ref_after": [
+     178.79,
+     108.61,
+     50.56
+    ],
+    "kuluu": [
+     175.62,
+     106.16,
+     49.55
+    ]
+   },
+   "flame_added_ge80": {
+    "pixels": 991,
+    "ref_background": [
+     38.2,
+     33.52,
+     48.3
+    ],
+    "ref_added": [
+     190.27,
+     112.57,
+     7.96
+    ],
+    "kuluu_added": [
+     178.56,
+     106.58,
+     7.08
+    ],
+    "ref_added_se": [
+     4.42,
+     5.49,
+     0.18
+    ],
+    "kuluu_added_se": [
+     3.56,
+     4.31,
+     0.3
+    ],
+    "added_ratio_rgb": [
+     0.938,
+     0.947,
+     0.889
+    ],
+    "added_luma_ratio": 0.943,
+    "ref_after": [
+     228.47,
+     146.1,
+     56.27
+    ],
+    "kuluu": [
+     216.76,
+     140.11,
+     55.38
+    ]
+   },
+   "box_stats": {
+    "ref_screenshot": {
+     "p95": 81.89,
+     "area_gt100": 0.04073,
+     "mean": 40.65
+    },
+    "ref_after_dump": {
+     "p95": 86.29,
+     "area_gt100": 0.04144,
+     "mean": 41.13
+    },
+    "ref_before_dump": {
+     "p95": 44.66,
+     "area_gt100": 0.0,
+     "mean": 30.04
+    },
+    "kuluu": {
+     "p95": 88.54,
+     "area_gt100": 0.04354,
+     "mean": 40.91
+    }
+   }
+  },
+  "answer": "Near flame (added luma >= 40, 1907 px): reference adds RGB (147.9, 78.9, 6.6), Kuluu (144.7, 76.5, 5.6); luma ratio 0.973. Added luma >= 10: (66.4, 33.2, 3.6) against (65.9, 32.1, 2.0); ratio 0.974. Brightest core (>= 80): ratio 0.943. Background on untouched pixels: Kuluu/reference 1.02. Blue added is 1 to 2 of 255 lower in Kuluu. No difference near 0.89 shows in the added layer.",
+  "not_a_second_sample": "The same session's box statistics against its 12 reference screenshots are p95 1.08 and area 1.07 (Kuluu/reference), and against the 12 post-torch dumps 1.03 and 1.05. This is a different, small sample; it does not score the row. It shows that 12-frame and session-to-session scatter is wider than the registered SE."
+ },
+ "evidence_root": "artifacts/implement-084c-w43/",
+ "next_check": "No Kuluu owner is identified: quad values (w36) and the added layer agree within 3 to 6 percent. Area above luma 100 is a threshold statistic on flicker. Next: decide whether one session is enough for this row; a new rule would pool at least 3 independent zone sessions per client and take the SE over sessions."
+}
