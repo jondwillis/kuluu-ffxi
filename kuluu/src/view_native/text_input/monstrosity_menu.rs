@@ -29,9 +29,9 @@ use kuluu_render::hud::menu_navigation::{
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
-use kuluu_render::hud::monster_grid::{MonsterGrid, MonsterGridModel, GRID_SLOTS};
+use kuluu_render::hud::monster_grid::{MonsterCombat, MonsterGrid, MonsterGridModel, GRID_SLOTS};
 use kuluu_render::hud::monster_list::{
-    MonsterDetail, MonsterList, MonsterListModel, MonsterListRow, MONSTER_LIST_ROWS,
+    MonsterDetail, MonsterList, MonsterListModel, MonsterListRow, MonsterRowKind, MONSTER_LIST_ROWS,
 };
 use kuluu_render::hud::status_text::StatusText;
 use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
@@ -125,7 +125,7 @@ impl Plugin for MonstrosityCustomizationPlugin {
                             .after(sync_word_cursor)
                             .after(sync_page_open),
                         project_nameplate,
-                        publish_species_question.after(sync_page_open),
+                        publish_question.after(sync_page_open),
                     )
                         .after(super::provider_menu::NativeProviderMenuSet::Effects),
                 )
@@ -414,9 +414,12 @@ fn sync_page_open(
     }
 }
 
-/// Asks the species question in the shared Yes | No window while its page is
-/// on top, and clears only that question.
-fn publish_species_question(
+/// The question of the Remove All page.
+const REMOVE_ALL_QUESTION: &str = "Remove all?";
+
+/// Asks the species or the Remove All question in the shared Yes | No window
+/// while its page is on top, and clears only those questions.
+fn publish_question(
     mode: Option<Res<InputMode>>,
     text: Option<Res<StatusText>>,
     prompt: Option<ResMut<YesNoPrompt>>,
@@ -424,21 +427,30 @@ fn publish_species_question(
     let (Some(mut prompt), Some(text)) = (prompt, text) else {
         return;
     };
-    let Some(question) = text.help.get(SPECIES_RESET_QUESTION) else {
-        return;
-    };
+    let species = text.help.get(SPECIES_RESET_QUESTION);
     let want = mode.as_deref().and_then(|mode| {
         let InputMode::Menu(stack) = mode else {
             return None;
         };
         let level = stack.current()?;
-        let kind = MenuKind::Provided {
+        let MenuKind::Provided {
             route: MenuRoute::Customization,
-            page: SPECIES_CONFIRM_PAGE,
+            page,
+        } = level.kind
+        else {
+            return None;
         };
-        (level.kind == kind).then(|| (question.to_owned(), level.cursor))
+        let question = match page {
+            SPECIES_CONFIRM_PAGE => species?,
+            REMOVE_ALL_PAGE => REMOVE_ALL_QUESTION,
+            _ => return None,
+        };
+        Some((question.to_owned(), level.cursor))
     });
-    let owned = prompt.0.as_ref().is_some_and(|(text, _)| text == question);
+    let owned = prompt
+        .0
+        .as_ref()
+        .is_some_and(|(text, _)| text == REMOVE_ALL_QUESTION || species == Some(text.as_str()));
     if (want.is_some() || owned) && prompt.0 != want {
         prompt.0 = want;
     }
@@ -492,6 +504,16 @@ fn instinct_detail(records: &InstinctData, value: Option<u64>) -> MonsterDetail 
         })
 }
 
+/// How the list window draws row `id` of `page`.
+fn row_kind(page: MenuPageId, id: MenuRowId) -> MonsterRowKind {
+    match page {
+        SPECIES_PAGE if id == FILTER_ROW => MonsterRowKind::Header,
+        FACULTIES_PAGE if id == TYPE_ROW || id == COST_ROW => MonsterRowKind::Header,
+        FACULTIES_PAGE if id == REMOVE_ALL_ROW => MonsterRowKind::RemoveAll,
+        _ => MonsterRowKind::Item,
+    }
+}
+
 /// The rows in view of `page`, from `start`.
 fn list_model(
     providers: &MenuProviders,
@@ -509,6 +531,7 @@ fn list_model(
         .skip(start)
         .take(usize::from(MONSTER_LIST_ROWS))
         .map(|row| MonsterListRow {
+            kind: row_kind(page, row.id),
             id: row.id,
             label: row.label.clone(),
             note: row.note.clone(),
@@ -858,15 +881,16 @@ fn species_row_help(mode: Option<&InputMode>, list: &MenuPageContent) -> String 
 /// The species question's answers. The shared Yes | No window draws them. The
 /// help line keeps `help`, the asked species', and the title box is blank.
 fn species_question(help: String) -> MenuPageContent {
+    yes_no_page(help, MenuRowAction::Domain(SPECIES_CONFIRM_ACTION))
+}
+
+/// A question whose two answers stand side by side.
+fn yes_no_page(help: String, yes: MenuRowAction) -> MenuPageContent {
     let answer = |id, label: &str, action| row(id, label.into(), help.clone(), true, action);
     let mut question = list_page(
         MenuVerticalPolicy::SideBySide,
         vec![
-            answer(
-                YES_ROW,
-                "Yes",
-                MenuRowAction::Domain(SPECIES_CONFIRM_ACTION),
-            ),
+            answer(YES_ROW, "Yes", yes),
             answer(NO_ROW, "No", MenuRowAction::ClosePage),
         ],
     );
@@ -1020,17 +1044,10 @@ fn faculties_page(
     list_page(MenuVerticalPolicy::Paged(MONSTER_LIST_ROWS), rows)
 }
 
+/// The Remove All answers. The shared Yes | No window draws them. The help
+/// line keeps `help`, and the title box is blank.
 fn remove_all_question(help: String) -> MenuPageContent {
-    let answer = |id, label: &str, action| row(id, label.into(), help.clone(), true, action);
-    let mut question = page(
-        "Remove all?",
-        vec![
-            answer(YES_ROW, "Yes", MenuRowAction::Domain(REMOVE_ALL_ACTION)),
-            answer(NO_ROW, "No", MenuRowAction::ClosePage),
-        ],
-    );
-    question.presentation.untitled_list = false;
-    question
+    yes_no_page(help, MenuRowAction::Domain(REMOVE_ALL_ACTION))
 }
 
 /// The grid and cost line of the monster status panel, unsent choices included.
@@ -1056,6 +1073,13 @@ fn grid_model(
         }))
     });
     Some(MonsterGridModel {
+        species: SPECIES_ITEM_BASE.checked_add(roster.species),
+        show_cost: mode.is_some_and(|mode| page_on_stack(mode, FACULTIES_GRID_PAGE)),
+        combat: snapshot.stats.as_ref().map(|stats| MonsterCombat {
+            attack: stats.attack,
+            defense: stats.defense,
+            resist: stats.resist,
+        }),
         cursor,
         focused,
         items: edit
@@ -1686,7 +1710,34 @@ mod tests {
         )
         .expect("grid");
         assert_eq!(model.items[..2], [Some(0x7403), None]);
-        assert_eq!(model.cost_line(), "Cost 255/50");
+        assert_eq!(model.cost_value(), "255/50");
+        let species = snapshot.monster_roster.as_ref().unwrap().species;
+        assert_eq!(model.species, SPECIES_ITEM_BASE.checked_add(species));
+        assert!(!model.show_cost);
+        assert_eq!(model.combat, None);
+        snapshot.stats = Some(kuluu_snapshot::CharStats {
+            attack: 564,
+            defense: 725,
+            resist: [1, 2, 3, 4, 5, 6, 7, 8],
+            ..Default::default()
+        });
+        let grid = stack_of(&[(FACULTIES_GRID_PAGE, 0)]);
+        let model = grid_model(
+            Some(&grid),
+            &snapshot,
+            &MonsterEdit::default(),
+            &InstinctData::default(),
+        )
+        .expect("grid");
+        assert!(model.show_cost);
+        assert_eq!(
+            model.combat,
+            Some(MonsterCombat {
+                attack: 564,
+                defense: 725,
+                resist: [1, 2, 3, 4, 5, 6, 7, 8],
+            })
+        );
         assert_eq!(
             grid_model(
                 None,
@@ -1778,7 +1829,7 @@ mod tests {
                 super::super::monstrosity_edit::apply_choices
                     .in_set(NativeProviderMenuSet::Effects),
                 sync_page_open.after(NativeProviderMenuSet::Effects),
-                publish_species_question.after(sync_page_open),
+                publish_question.after(sync_page_open),
             ),
         );
         app.update();
@@ -2171,11 +2222,16 @@ mod tests {
         down(&mut app);
         confirm(&mut app);
         assert_eq!(at(&app), (REMOVE_ALL_PAGE, 1));
+        assert_eq!(question(&app), Some((REMOVE_ALL_QUESTION.into(), 1)));
         confirm(&mut app);
         assert_eq!(at(&app), (FACULTIES_PAGE, 2));
+        assert_eq!(question(&app), None);
         assert_eq!(equipped(&app), [3, 0]);
         confirm(&mut app);
         up(&mut app);
+        assert_eq!(at(&app), (REMOVE_ALL_PAGE, 1));
+        left(&mut app);
+        assert_eq!(question(&app), Some((REMOVE_ALL_QUESTION.into(), 0)));
         confirm(&mut app);
         assert_eq!(at(&app), (FACULTIES_GRID_PAGE, 1));
         assert_eq!(equipped(&app), [0, 0]);
@@ -2215,6 +2271,22 @@ mod tests {
         let question = species_question(species_row_help(Some(&open), &list));
         assert!(question.title.is_empty());
         assert!(question.rows.iter().all(|row| row.help == "Behemoth"));
+    }
+
+    #[test]
+    fn the_filter_rows_are_headers_and_remove_all_warns() {
+        assert_eq!(row_kind(SPECIES_PAGE, FILTER_ROW), MonsterRowKind::Header);
+        assert_eq!(row_kind(FACULTIES_PAGE, TYPE_ROW), MonsterRowKind::Header);
+        assert_eq!(row_kind(FACULTIES_PAGE, COST_ROW), MonsterRowKind::Header);
+        assert_eq!(
+            row_kind(FACULTIES_PAGE, REMOVE_ALL_ROW),
+            MonsterRowKind::RemoveAll
+        );
+        assert_eq!(row_kind(FACULTIES_PAGE, MenuRowId(3)), MonsterRowKind::Item);
+        assert_eq!(
+            row_kind(DESCRIPTOR_PAGES[0], FILTER_ROW),
+            MonsterRowKind::Item
+        );
     }
 
     #[test]
