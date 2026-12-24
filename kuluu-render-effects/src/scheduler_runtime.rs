@@ -2303,6 +2303,35 @@ pub fn dispatch_animation_mode_stages(
         }
     }
 }
+
+/// Applies the 0xB9 stages of event routines: the routine's actor takes the camera or gives it up
+/// (docs/event36-walk-gait-and-408s-camera-implement-084c-w218-20261224.json).
+#[cfg(not(target_arch = "wasm32"))]
+pub fn dispatch_actor_camera_stages(
+    mut events: MessageReader<SchedulerStageEvent>,
+    q_scheds: Query<&ActiveSchedulers>,
+    mut tasks: ResMut<CutsceneCameraTasks>,
+) {
+    for ev in events.read() {
+        let takes = match ev.stage.stage.kind {
+            StageKind::ActorCamera => true,
+            StageKind::ActorCameraRelease => false,
+            _ => continue,
+        };
+        if !q_scheds
+            .get(ev.actor)
+            .is_ok_and(|s| s.runs_event_cue(ev.identity.routine_instance))
+        {
+            continue;
+        }
+        if takes {
+            tasks.take_actor_camera(ev.actor);
+        } else {
+            tasks.release_actor_camera(ev.actor);
+        }
+    }
+}
+
 /// Integrates every running knockback on the routine clock and hands the
 /// self actor's shove and lock to the walker, which adds SelfKnockback.pending
 /// after zeroing the keys. Only the horizontal shove is handed over: the walker
@@ -5413,6 +5442,7 @@ impl Plugin for SchedulerRuntimePlugin {
                 Update,
                 (
                     dispatch_animation_mode_stages,
+                    dispatch_actor_camera_stages,
                     hold_orientations_from_stages,
                     spawn_actor_rotation_drives,
                     queue_turns_from_stages,

@@ -432,3 +432,45 @@ fn only_a_routine_with_the_end_hold_stage_keeps_its_last_frame() {
         assert_eq!(actor.holds_event_motion_end(), held, "{tail:?}");
     }
 }
+
+/// Motion DAT 3430: `cmon` takes the camera for its actor and `cmof` gives it up. A routine that no
+/// event started leaves the camera alone.
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn the_actor_camera_stage_switches_the_camera_actor_of_an_event() {
+    let none = ffxi_dat::scheduler::NO_STAGE_ID;
+    let switch = |kind| stage(0, kind, ffxi_dat::scheduler::ACTOR_CAMERA_OPCODE, none);
+    let on = switch(StageKind::ActorCamera);
+    let off = switch(StageKind::ActorCameraRelease);
+    for event in [true, false] {
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .init_resource::<CutsceneCameraTasks>()
+            .add_systems(Update, dispatch_actor_camera_stages);
+        let (device, _) = spawn_device(
+            &mut app,
+            vec![
+                routine(*b"cmon", vec![marker(0), on], event),
+                routine(*b"cmof", vec![marker(0), off], event),
+            ],
+        );
+        let instances: Vec<u64> = app
+            .world()
+            .get::<ActiveSchedulers>(device)
+            .unwrap()
+            .routines
+            .iter()
+            .map(|r| r.instance)
+            .collect();
+        for (instance, stage, driver) in [
+            (instances[0], on, event.then_some(device)),
+            (instances[1], off, None),
+        ] {
+            fire(&mut app, device, instance, 1, stage);
+            assert_eq!(
+                app.world().resource::<CutsceneCameraTasks>().actor_camera(),
+                driver
+            );
+        }
+    }
+}
