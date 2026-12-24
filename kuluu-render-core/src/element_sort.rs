@@ -27,6 +27,18 @@ const CONSTANT_KEY_ORDER_STEP: f32 = 1.0e-4;
 // sky's sun and moon sheets and its depth write would hide them (kuluu-next-fk50.159).
 const PINNED_OFFSET_MAX: f32 = 512.0;
 
+/// Sort bias of a blended zone tile. The reference draws all zone geometry, blended tiles
+/// included, then the actors with their ground shadows, then the generator elements
+/// (`docs/water-shadow-observations-implement-084c-w25-20261224.json`). A tile adds the view depth
+/// of its mesh centre to this, so tiles keep their order among themselves. The gap to
+/// [`GROUND_SHADOW_SORT_BIAS`] holds a tile whose centre is far behind the camera, and the
+/// celestial layers of the sky stay below the band.
+pub const ZONE_TILE_SORT_BIAS: f32 = -1200.0;
+/// Sort bias of a character ground shadow: after every blended zone tile and before every
+/// constant-key element, whose distance is never below `-PINNED_OFFSET_MAX`. A water sheet writes
+/// depth above the floor that carries the shadow, so a shadow drawn later fails its depth test.
+pub const GROUND_SHADOW_SORT_BIAS: f32 = -600.0;
+
 /// `dat_offset` is the generator chunk's byte offset in its DAT; pass 0 when there is no
 /// chunk order to keep (effect DATs resolve their elements one routine at a time).
 pub fn transparent_sort_bias(def: &ParticleGeneratorDef, dat_offset: usize) -> f32 {
@@ -149,6 +161,37 @@ mod tests {
             ("uma1", distance(&pinned(9000.0), 3, 90.0)),
         ]);
         assert_eq!(order, ["umk2", "uma1", "ums3", "ums2"]);
+    }
+
+    /// Selbina's shallows: `scol`, `sea1` and `sea2` over the shadow, on a blended tile.
+    #[test]
+    fn zone_tiles_then_shadows_then_water_sheets() {
+        // View depths of a tile centre from behind the camera to far ahead of it.
+        for tile_depth in [-400.0, -5.0, 4.0, 700.0] {
+            for shadow_depth in [-3.0, 4.0, 50.0] {
+                let sheet = |offset, rank| distance(&def(DrawPriority::Pinned, offset), rank, 4.0);
+                let order = draw_order(vec![
+                    ("sea2", sheet(2800.0, 2)),
+                    ("sea1", sheet(2900.0, 1)),
+                    ("scol", sheet(3000.0, 0)),
+                    ("shadow", GROUND_SHADOW_SORT_BIAS - shadow_depth),
+                    ("tile", ZONE_TILE_SORT_BIAS - tile_depth),
+                ]);
+                assert_eq!(
+                    order,
+                    ["tile", "shadow", "scol", "sea1", "sea2"],
+                    "tile {tile_depth}, shadow {shadow_depth}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn depth_and_low_priority_elements_near_the_camera_draw_after_the_shadow() {
+        for priority in [DrawPriority::Depth, DrawPriority::Low] {
+            let element = distance(&def(priority, 10.0), 0, 100.0);
+            assert!(GROUND_SHADOW_SORT_BIAS < element, "{priority:?} {element}");
+        }
     }
 
     #[test]

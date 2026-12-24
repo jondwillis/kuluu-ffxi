@@ -205,8 +205,9 @@ pub struct FfxiZoneMaterial {
     pub alpha_mode: AlphaMode,
 
     /// Overrides where this mesh ranks in the transparent-phase depth sort.
-    /// Only the camera-anchored sky layers need it — see
-    /// [`crate::skybox::SKY_SORT_DEPTH_CLOUDS`].
+    /// The camera-anchored sky layers take [`crate::skybox::SKY_SORT_DEPTH_CLOUDS`] and its
+    /// neighbours, and blended zone tiles take
+    /// [`kuluu_render_core::element_sort::ZONE_TILE_SORT_BIAS`].
     pub sort_depth_bias: f32,
 
     /// Render-state bits that must specialize the pipeline (cull / bias /

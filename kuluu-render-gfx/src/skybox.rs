@@ -200,6 +200,16 @@ mod frustum_shell_tests {
             );
         }
     }
+
+    /// A celestial element in view is at least half the sun distance ahead of the camera.
+    #[test]
+    fn blended_zone_tiles_sort_after_a_celestial_layer_in_view() {
+        use kuluu_render_core::element_sort::ZONE_TILE_SORT_BIAS;
+        let far_tile = ZONE_TILE_SORT_BIAS - 600.0;
+        for authored in [0.0, -19342.643, -19351.652] {
+            assert!(celestial_sort_bias(authored) - 500.0 < far_tile);
+        }
+    }
 }
 
 #[derive(Component)]
