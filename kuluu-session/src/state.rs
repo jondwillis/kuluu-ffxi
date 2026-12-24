@@ -1054,6 +1054,11 @@ pub struct SessionState {
     #[serde(default)]
     pub mog_zone_flag: bool,
 
+    /// The last zone-in carried the MYROOM login state (a Mog House or the
+    /// Feretory). Cleared by a zone change.
+    #[serde(default)]
+    pub room_login: bool,
+
     #[serde(default)]
     pub job_info: Option<JobInfoState>,
 
@@ -2704,8 +2709,8 @@ impl SessionState {
 
     /// NPC dialogue, vendor stock, and the owned pet's target index belong to
     /// one map connection; a zone change or disconnect ends them. The pet
-    /// returns with the next authoritative owner sync. Placed furnishings end
-    /// with it too.
+    /// returns with the next authoritative owner sync. Placed furnishings and
+    /// the room login end with it too.
     fn clear_zone_scoped_interactions(&mut self) -> bool {
         // The server sends the safes again at every zone-in, and a Mog House
         // visitor gets only the host's placed items, in other slots. Placements
@@ -2727,6 +2732,7 @@ impl SessionState {
             || trade.partner.is_some()
             || trade.request_from.is_some();
         let changed = self.clear_event_actor_overrides() | changed;
+        let changed = std::mem::take(&mut self.room_login) | changed;
         let changed = self.event_wind.take().is_some()
             | self.event_weather.take().is_some()
             | !self.event_actor_flags.is_empty()
@@ -2915,6 +2921,7 @@ impl SessionState {
             | AgentEvent::SetFps { .. }
             | AgentEvent::ReactorGoalChanged { .. }
             | AgentEvent::VoyageSynced { .. }
+            | AgentEvent::RoomLogin
             | AgentEvent::SubAreaSynced { .. }
             | AgentEvent::ZoneAreaSynced { .. }
             | AgentEvent::WeatherUpdated { .. }
@@ -3267,6 +3274,9 @@ pub enum AgentEvent {
     VoyageSynced {
         voyage: kuluu_snapshot::Voyage,
     },
+    /// The 0x00A LOGIN carried the MYROOM login state, emitted right after the
+    /// [`AgentEvent::ZoneChanged`] that clears it.
+    RoomLogin,
     /// `SubMapNumber` out of 0x00A LOGIN, emitted right after the
     /// [`AgentEvent::ZoneChanged`] that clears it.
     SubAreaSynced {
