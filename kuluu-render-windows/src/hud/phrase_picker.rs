@@ -1,13 +1,16 @@
 //! The auto-translate phrase picker window: a `row/total` header over seven
-//! rows, above the left end of the chat input line. The keys and the list
-//! belong to the native picker owner, which publishes [`PhrasePickerView`].
+//! rows, above the left end of the chat input line, or under the macro line
+//! under edit. The keys and the list belong to the native picker owner, which
+//! publishes [`PhrasePickerView`].
 //! Observation: kuluu-next-3l5b.
 
 use bevy::prelude::*;
 
 use crate::hud::chat_input::{ChatInputBar, INPUT_HEIGHT_PX};
+use crate::hud::macro_editor::{edit_window_on_top, EditField};
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::style::{self, pt, space, text_size, theme};
+use kuluu_render_ui::input_mode::InputMode;
 
 /// Rows the window shows; longer lists page by this many.
 pub const PHRASE_PAGE_ROWS: usize = 7;
@@ -39,7 +42,11 @@ impl Plugin for PhrasePickerWindowPlugin {
         }
         app.init_resource::<PhrasePickerView>().add_systems(
             Update,
-            (spawn_window, update_window.before(menu_list::MenuListSet)),
+            (
+                spawn_window,
+                place_window,
+                update_window.before(menu_list::MenuListSet),
+            ),
         );
     }
 }
@@ -76,6 +83,38 @@ fn spawn_window(mut commands: Commands, bars: Query<&ChildOf, Added<ChatInputBar
     }
 }
 
+/// Hangs the open list under the macro line under edit, and returns it above
+/// the chat input line otherwise.
+fn place_window(
+    mut commands: Commands,
+    mode: Option<Res<InputMode>>,
+    view: Res<PhrasePickerView>,
+    fields: Query<(Entity, &EditField)>,
+    bars: Query<&ChildOf, With<ChatInputBar>>,
+    mut lists: Query<(Entity, &mut Node, &ChildOf), With<PhrasePickerList>>,
+) {
+    let line = view
+        .position
+        .and(mode.as_deref())
+        .and_then(edit_window_on_top)
+        .and_then(|(_, _, _, cursor)| fields.iter().find(|(_, field)| field.0 == cursor))
+        .map(|(entity, _)| entity);
+    let chat = bars.single().ok().map(ChildOf::parent);
+    let (top, bottom) = match line {
+        Some(_) => (Val::Percent(100.0), Val::Auto),
+        None => (Val::Auto, pt(INPUT_HEIGHT_PX)),
+    };
+    for (list, mut node, child_of) in &mut lists {
+        if node.top != top || node.bottom != bottom {
+            node.top = top;
+            node.bottom = bottom;
+        }
+        if let Some(anchor) = line.or(chat).filter(|&anchor| anchor != child_of.parent()) {
+            commands.entity(list).insert(ChildOf(anchor));
+        }
+    }
+}
+
 fn update_window(
     view: Res<PhrasePickerView>,
     mut lists: Query<(&mut MenuList, &mut Node), With<PhrasePickerList>>,
@@ -98,5 +137,50 @@ fn update_window(
         if text.0 != want {
             text.0 = want;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::hud::macro_editor::FIELD_LINE1;
+    use kuluu_render_ui::input_mode::{ChatBuffer, MenuKind, MenuStack};
+
+    fn placed(app: &mut App) -> (Entity, Val, Val) {
+        app.update();
+        app.world_mut()
+            .query_filtered::<(&ChildOf, &Node), With<PhrasePickerList>>()
+            .single(app.world())
+            .map(|(child_of, node)| (child_of.parent(), node.top, node.bottom))
+            .unwrap()
+    }
+
+    #[test]
+    fn the_list_hangs_under_the_edited_macro_line_and_returns_to_chat() {
+        let mut app = App::new();
+        app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix("")))
+            .insert_resource(PhrasePickerView {
+                position: Some((1, 1)),
+                ..default()
+            })
+            .add_systems(Update, (spawn_window, place_window).chain());
+        let stack = app.world_mut().spawn_empty().id();
+        app.world_mut().spawn((ChatInputBar, ChildOf(stack)));
+        let line = app.world_mut().spawn(EditField(FIELD_LINE1)).id();
+        let above_chat = (stack, Val::Auto, pt(INPUT_HEIGHT_PX));
+        assert_eq!(placed(&mut app), above_chat);
+
+        let mut menu = MenuStack::root();
+        menu.push(MenuKind::MacroEdit {
+            book: 0,
+            set: 0,
+            slot: 0,
+        });
+        menu.current_mut().unwrap().cursor = FIELD_LINE1;
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(menu);
+        assert_eq!(placed(&mut app), (line, Val::Percent(100.0), Val::Auto));
+
+        app.world_mut().resource_mut::<PhrasePickerView>().position = None;
+        assert_eq!(placed(&mut app), above_chat);
     }
 }
