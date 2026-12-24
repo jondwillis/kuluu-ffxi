@@ -6970,7 +6970,8 @@ mod tests {
         o.extend_from_slice(&ACTOR.to_le_bytes());
         o.extend_from_slice(&ACTOR.to_le_bytes());
         o.extend_from_slice(b"sor0");
-        let types = std::collections::HashMap::from([(ACTOR, 2u8)]);
+        let index = ActorLookup::member(ACTOR).target_index().unwrap();
+        let types = std::collections::HashMap::from([(u32::from(index), 2u8)]);
         assert_eq!(
             cues_of_with_types(OP_SUBSCHED, &o, vec![SOR0_MOTION], &types),
             [EventCue::ExtScheduler {
