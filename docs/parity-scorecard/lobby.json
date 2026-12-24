@@ -1142,6 +1142,16 @@
    "bead": "kuluu-next-7m8.27.11",
    "evidence": "artifacts/implement-3471-w236/a07b3_ref.png a08after_ref.png vs k22_kuluu.png k23_kuluu.png (Kuluu build 15b78418a)",
    "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "PlayOnline content ID list reload after the lobby (cmd 1 sub 3)",
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "reason": "Source reading: the game reloads the 64-record content table; Kuluu sends nothing.",
+   "bead": "kuluu-next-7m8.27.23",
+   "evidence": "docs/playonline-request-comparison-implement-0e8f-w3-20261224.md (source reading, no paired trial)",
+   "identity": "november"
   }
  ]
 }

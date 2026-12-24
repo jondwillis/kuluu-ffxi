@@ -115,6 +115,46 @@
    "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json (L5; frames l5-ref-1, s13-ref-zone, s13-kul-zone, reference chat_log seq 3 and 4; lock acquired with --settings login-servmes-0x04d-one-fragment; local server slot 0, lobby provider 27caa2a5, reference pin 4cb22de1, game 30261102_0, baseline; synthetic provider, not LSB behaviour)",
    "identity": "november",
    "reason": "Both clients print, once at zone-in, the area line, a purple '<<< Welcome to Kuluuone! >>>' line and the purple 'Synthetic notice: ...' text in the same order. The /servmes re-fetch is the separate missing row on kuluu-next-1yjl.6."
+  },
+  {
+   "family": "session",
+   "scenario": "PlayOnline status request at the lobby (cmd 4 sub 5)",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Source reading: Kuluu sends it once at sign-in, before the lobby connect, with body values from the world-select reply; the two static readings name offsets 0x10..0x18 differently.",
+   "bead": "kuluu-next-7m8.27.20",
+   "evidence": "docs/playonline-request-comparison-implement-0e8f-w3-20261224.md (source reading, no paired trial)",
+   "identity": "november"
+  },
+  {
+   "family": "session",
+   "scenario": "PlayOnline status request at character select (handle and character slot)",
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "reason": "Source reading: the game sends it on entering the world; Kuluu sends nothing and drops the session after sign-in.",
+   "bead": "kuluu-next-7m8.27.21",
+   "evidence": "docs/playonline-request-comparison-implement-0e8f-w3-20261224.md (source reading, no paired trial)",
+   "identity": "november"
+  },
+  {
+   "family": "session",
+   "scenario": "PlayOnline status request on leaving the world (no character)",
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "reason": "Source reading: the game sends it on leaving the world; Kuluu sends nothing.",
+   "bead": "kuluu-next-7m8.27.22",
+   "evidence": "docs/playonline-request-comparison-implement-0e8f-w3-20261224.md (source reading, no paired trial)",
+   "identity": "november"
+  },
+  {
+   "family": "session",
+   "scenario": "PlayOnline request with no answer fails with -260 after 100 s",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Source reading: Kuluu uses a 30 s socket read timeout per read and has no -260.",
+   "bead": "kuluu-next-7m8.27.27",
+   "evidence": "docs/playonline-request-comparison-implement-0e8f-w3-20261224.md (source reading, no paired trial)",
+   "identity": "november"
   }
  ]
 }
