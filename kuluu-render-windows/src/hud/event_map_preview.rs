@@ -43,6 +43,14 @@ const FADE_OUT_SECS: f32 = 10.0 / 30.0;
 /// image itself (the same record).
 const HOME_POINT_SHEET_SHADE: Color = Color::srgb_u8(170, 170, 170);
 
+/// The pulse of the crystal of an unregistered Home Point, and of its label: a
+/// linear rise, then a linear fall, with no hold
+/// (docs/home-point-preview-crystal-rule-implement-084c-w27-20261224.json).
+const PULSE_PERIOD_SECS: f32 = 1.85;
+const PULSE_RISE_SECS: f32 = 0.36;
+/// The record puts the lowest alpha between 0 and 0.09 of the full draw.
+const PULSE_FLOOR: f32 = 0.05;
+
 /// Where the faint character-name watermark sits, as a fraction of the window.
 const WATERMARK_ANCHOR: Vec2 = Vec2::new(0.43, 0.37);
 
@@ -55,7 +63,9 @@ const ATMOS_CATEGORY: u16 = 6;
 const UP_CATEGORY: u16 = 7;
 const DOWN_CATEGORY: u16 = 8;
 
-/// Other markers drawn as ticks beside the hovered one.
+/// Other markers drawn as ticks beside the hovered one. The November install
+/// places at most this many markers of the tick categories on a map that has a
+/// Home Point.
 const MAX_TICKS: usize = 8;
 
 /// The name the reference draws beside a marker of `category`. Only the
@@ -74,6 +84,20 @@ fn marker_anchor(category: u16) -> Vec2 {
     } else {
         MARKER_ANCHOR
     }
+}
+
+/// The alpha of a pulsing draw, `secs` seconds into the client's clock. Every
+/// unregistered crystal reads the one clock, so they pulse in phase. Unverified
+/// lead: whether the reference restarts the phase on open or on a row change is
+/// not recorded; Kuluu does not restart it.
+fn pulse_alpha(secs: f64) -> f32 {
+    let at = (secs % f64::from(PULSE_PERIOD_SECS)) as f32;
+    let level = if at < PULSE_RISE_SECS {
+        at / PULSE_RISE_SECS
+    } else {
+        1.0 - (at - PULSE_RISE_SECS) / (PULSE_PERIOD_SECS - PULSE_RISE_SECS)
+    };
+    PULSE_FLOOR + (1.0 - PULSE_FLOOR) * level
 }
 
 /// Draws the map preview of an event menu row. It reads the map data of the
@@ -217,9 +241,10 @@ struct ShownMap {
     anchor: Vec2,
     label: &'static str,
     area: Option<String>,
-    /// The other registered markers of the map. Only the Survival Guide
-    /// preview draws them.
+    /// The other markers of the map drawn as ticks.
     others: Vec<SheetTick>,
+    /// The hovered marker and its label pulse: its registration bit is clear.
+    pulses: bool,
     /// The name drawn faintly over the sheet. Only the Survival Guide preview
     /// draws it.
     watermark: bool,
@@ -255,27 +280,40 @@ struct PreviewCrystal;
 struct SheetTick {
     at: Vec2,
     color: Color,
+    pulses: bool,
 }
 
-/// The ticks a Survival Guide sheet shows besides the hovered guide: each
-/// registered Home Point in blue, then each Beginner marker in yellow-green,
-/// then each Up and Down marker in teal, then each Atmos marker in tan. The
-/// order is a choice: no observed sheet has two of these ticks on one spot.
+/// The ticks a sheet shows besides the hovered marker: each Home Point in
+/// blue, then each Beginner marker in yellow-green, then each Up and Down
+/// marker in teal, then each Atmos marker in tan. The order is a choice: no
+/// observed sheet has two of these ticks on one spot.
+///
+/// A Home Point sheet (`all_home_points`) draws every Home Point of the map,
+/// and the unregistered ones pulse
+/// (docs/home-point-preview-crystal-rule-implement-084c-w27-20261224.json).
+/// A Survival Guide sheet draws the registered ones only.
 fn sheet_ticks(
     markers: &MapMarkerTable,
     zone: u16,
     sub_map: u8,
     masks: &kuluu_snapshot::MapMarkerMasks,
+    all_home_points: bool,
 ) -> Vec<SheetTick> {
     let tick = |other: &ffxi_dat::map_marker::MapMarker, color| SheetTick {
         // The map plane is Bevy X and Z; the game's Z axis points the other way.
         at: Vec2::new(other.position[0], -other.position[1]),
         color,
+        pulses: false,
     };
     let home_points = markers
         .on_map(HOME_POINT_CATEGORY, zone, sub_map)
-        .filter(|other| masks.registered(HOME_POINT_CATEGORY, other.id))
-        .map(|other| tick(other, TICK_BLUE));
+        .filter_map(|other| {
+            let registered = masks.registered(HOME_POINT_CATEGORY, other.id);
+            (registered || all_home_points).then(|| SheetTick {
+                pulses: !registered,
+                ..tick(other, TICK_BLUE)
+            })
+        });
     let beginners = markers
         .on_map(BEGINNER_CATEGORY, zone, sub_map)
         .filter(|other| masks.registered(BEGINNER_CATEGORY, other.id))
@@ -548,11 +586,11 @@ fn load_preview_map(
         .and_then(|id| scene.snapshot.entities.iter().find(|e| e.id == id))
         .and_then(|e| e.name.clone())
         .unwrap_or_default();
-    // The reference draws a marker only when its registration bit is set in
-    // the s2c 0x063 type 6 mask block, which reads as all clear until it
-    // arrives. The bit index of a Home Point is its marker id.
+    // The registration bits are the s2c 0x063 type 6 mask block, which reads as
+    // all clear until it arrives. The bit index of a Home Point is its marker
+    // id.
     let masks = scene.snapshot.map_marker_masks.unwrap_or_default();
-    let mut others = sheet_ticks(&data.markers, entry.zone, entry.sub_map, &masks);
+    let mut others = sheet_ticks(&data.markers, entry.zone, entry.sub_map, &masks, !is_guide);
     if !is_guide {
         // A Home Point sheet draws its other crystals pale, like the hovered one.
         others.retain(|tick| tick.at != focus);
@@ -567,6 +605,7 @@ fn load_preview_map(
         focus,
         anchor: marker_anchor(marker.category),
         others,
+        pulses: !is_guide && !masks.registered(marker.category, marker.id),
         watermark: is_guide && !self_name.is_empty(),
         shade: if is_guide {
             Color::WHITE
@@ -627,7 +666,6 @@ fn draw_preview_map(
             Without<PreviewMarker>,
             Without<PreviewRoot>,
             Without<PreviewImage>,
-            Without<PreviewCrystal>,
             Without<PreviewTick>,
             Without<PreviewWatermark>,
         ),
@@ -643,18 +681,8 @@ fn draw_preview_map(
             Without<PreviewImage>,
         ),
     >,
-    mut crystal_q: Query<
-        (&mut BackgroundColor, &mut Node),
-        (
-            With<PreviewCrystal>,
-            Without<PreviewMarker>,
-            Without<PreviewRoot>,
-            Without<PreviewImage>,
-            Without<PreviewTick>,
-        ),
-    >,
     mut tick_q: Query<
-        (&PreviewTick, &mut Node, &mut BackgroundColor),
+        (&PreviewTick, &mut Node),
         (
             Without<PreviewMarker>,
             Without<PreviewRoot>,
@@ -702,15 +730,12 @@ fn draw_preview_map(
             .unwrap_or(MapImagePlacement::FILL)
             .apply(&mut node);
         let span = window.max - window.min;
-        for (tick, mut node, mut fill) in &mut tick_q {
+        for (tick, mut node) in &mut tick_q {
             let display = match shown.others.get(tick.0) {
                 Some(other) => {
                     let pct = (other.at - window.min) / span * 100.0;
                     node.left = Val::Percent(pct.x);
                     node.top = Val::Percent(pct.y);
-                    if fill.0 != other.color {
-                        fill.0 = other.color;
-                    }
                     Display::Flex
                 }
                 None => Display::None,
@@ -730,17 +755,6 @@ fn draw_preview_map(
     if let Ok(mut node) = marker_q.single_mut() {
         node.left = Val::Percent(shown.anchor.x * 100.0);
         node.top = Val::Percent(shown.anchor.y * 100.0);
-    }
-    if let Ok((mut color, _)) = crystal_q.single_mut() {
-        // A guide is a blue tick like the other markers; a Home Point crystal is pale.
-        let want = if shown.watermark {
-            TICK_BLUE
-        } else {
-            theme::TEXT
-        };
-        if color.0 != want {
-            color.0 = want;
-        }
     }
     if let Ok((mut node, mut text)) = watermark_q.single_mut() {
         let display = if shown.watermark {
@@ -766,9 +780,10 @@ type BackdropOnly = (
     Without<PreviewTick>,
 );
 
-/// Applies the sheet's shade and the closing fade to every part of it.
+/// Colours every part of the sheet: its shade, the closing fade and the pulse.
 fn fade_preview(
     preview: Res<EventMapPreview>,
+    time: Res<Time>,
     mut backdrop_q: Query<&mut BackgroundColor, BackdropOnly>,
     mut image_q: Query<&mut ImageNode, With<PreviewImage>>,
     mut crystal_q: Query<
@@ -779,7 +794,7 @@ fn fade_preview(
         (&PreviewTick, &mut BackgroundColor, &mut BorderColor),
         (Without<PreviewCrystal>, Without<PreviewBackdrop>),
     >,
-    mut label_q: Query<&mut TextColor, With<PreviewLabel>>,
+    mut label_q: Query<(&mut TextColor, &mut TextShadow), With<PreviewLabel>>,
     mut watermark_q: Query<&mut TextColor, (With<PreviewWatermark>, Without<PreviewLabel>)>,
 ) {
     let Some(shown) = &preview.shown else {
@@ -787,6 +802,11 @@ fn fade_preview(
     };
     let alpha = preview.opacity();
     let faded = |color: Color| color.with_alpha(color.alpha() * alpha);
+    let pulse = pulse_alpha(time.elapsed_secs_f64());
+    let pulsed = |color: Color, pulses: bool| {
+        let color = faded(color);
+        color.with_alpha(color.alpha() * if pulses { pulse } else { 1.0 })
+    };
     for mut fill in &mut backdrop_q {
         fill.set_if_neq(BackgroundColor(faded(Color::BLACK)));
     }
@@ -802,17 +822,22 @@ fn fade_preview(
         } else {
             theme::TEXT
         };
-        fill.set_if_neq(BackgroundColor(faded(body)));
-        rim.set_if_neq(BorderColor::all(faded(theme::FAINT)));
+        fill.set_if_neq(BackgroundColor(pulsed(body, shown.pulses)));
+        rim.set_if_neq(BorderColor::all(pulsed(theme::FAINT, shown.pulses)));
     }
     for (tick, mut fill, mut rim) in &mut tick_q {
         if let Some(other) = shown.others.get(tick.0) {
-            fill.set_if_neq(BackgroundColor(faded(other.color)));
-            rim.set_if_neq(BorderColor::all(faded(Color::WHITE)));
+            fill.set_if_neq(BackgroundColor(pulsed(other.color, other.pulses)));
+            rim.set_if_neq(BorderColor::all(pulsed(Color::WHITE, other.pulses)));
         }
     }
-    for mut color in &mut label_q {
-        color.set_if_neq(TextColor(faded(theme::FAINT)));
+    for (mut color, mut shadow) in &mut label_q {
+        color.set_if_neq(TextColor(pulsed(theme::FAINT, shown.pulses)));
+        let outline = style::text_outline();
+        let want = pulsed(outline.color, shown.pulses);
+        if shadow.color != want {
+            shadow.color = want;
+        }
     }
     for mut color in &mut watermark_q {
         color.set_if_neq(TextColor(faded(theme::TEXT.with_alpha(0.16))));
@@ -863,21 +888,51 @@ mod tests {
         let table = marker_table(&[(0, 4, 231), (0, 5, 231), (4, 578, 231), (4, 9, 230)]);
         let mut masks = kuluu_snapshot::MapMarkerMasks::default();
         masks.words[0] = 1 << 4;
-        let ticks = sheet_ticks(&table, 231, 0, &masks);
+        let ticks = sheet_ticks(&table, 231, 0, &masks, false);
         assert_eq!(ticks.len(), 2);
         assert_eq!(ticks[0].color, TICK_BLUE);
         assert_eq!(ticks[1].color, TICK_YELLOW_GREEN);
         assert_eq!(ticks[1].at, Vec2::new(10.0, -95.0));
         // A Beginner marker needs no registration bit.
-        let ticks = sheet_ticks(&table, 231, 0, &Default::default());
+        let ticks = sheet_ticks(&table, 231, 0, &Default::default(), false);
         assert_eq!(ticks.len(), 1);
         assert_eq!(ticks[0].color, TICK_YELLOW_GREEN);
     }
 
     #[test]
+    fn a_home_point_sheet_draws_every_home_point_and_pulses_the_unregistered() {
+        let table = marker_table(&[(0, 4, 231), (0, 97, 231)]);
+        let mut masks = kuluu_snapshot::MapMarkerMasks::default();
+        masks.words[3] = 1 << 1;
+        let pulses = |masks: &kuluu_snapshot::MapMarkerMasks| {
+            sheet_ticks(&table, 231, 0, masks, true)
+                .iter()
+                .map(|tick| tick.pulses)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(pulses(&Default::default()), [true, true]);
+        assert_eq!(pulses(&masks), [true, false]);
+        // A Survival Guide sheet keeps the registered Home Points only.
+        assert_eq!(sheet_ticks(&table, 231, 0, &masks, false).len(), 1);
+    }
+
+    #[test]
+    fn the_pulse_rises_fast_and_falls_slowly() {
+        let at = |secs: f32| pulse_alpha(f64::from(secs));
+        assert!((at(0.0) - PULSE_FLOOR).abs() < 1e-4);
+        assert!((at(PULSE_RISE_SECS) - 1.0).abs() < 1e-4);
+        assert!((at(PULSE_PERIOD_SECS - 1e-4) - PULSE_FLOOR).abs() < 1e-3);
+        assert!((at(PULSE_PERIOD_SECS + PULSE_RISE_SECS) - 1.0).abs() < 1e-4);
+        let half = PULSE_FLOOR + (1.0 - PULSE_FLOOR) / 2.0;
+        assert!((at(PULSE_RISE_SECS / 2.0) - half).abs() < 1e-4);
+        let fall_mid = (PULSE_PERIOD_SECS + PULSE_RISE_SECS) / 2.0;
+        assert!((at(fall_mid) - half).abs() < 1e-4);
+    }
+
+    #[test]
     fn an_up_marker_is_a_teal_tick_after_the_beginner_marker() {
         let table = marker_table(&[(7, 287, 26), (4, 562, 26), (7, 1, 27)]);
-        let ticks = sheet_ticks(&table, 26, 0, &Default::default());
+        let ticks = sheet_ticks(&table, 26, 0, &Default::default(), false);
         let colors: Vec<_> = ticks.iter().map(|tick| tick.color).collect();
         assert_eq!(colors, [TICK_YELLOW_GREEN, TICK_TEAL]);
     }
@@ -886,7 +941,7 @@ mod tests {
     fn down_markers_are_teal_and_atmos_markers_tan_both_without_a_registration_bit() {
         let table = marker_table(&[(8, 375, 141), (7, 376, 141), (6, 470, 103), (8, 1, 103)]);
         let colors = |zone| {
-            sheet_ticks(&table, zone, 0, &Default::default())
+            sheet_ticks(&table, zone, 0, &Default::default(), false)
                 .iter()
                 .map(|tick| tick.color)
                 .collect::<Vec<_>>()
@@ -1003,6 +1058,7 @@ mod tests {
             label: "",
             area: None,
             others: Vec::new(),
+            pulses: false,
             watermark: false,
             shade: HOME_POINT_SHEET_SHADE,
         });

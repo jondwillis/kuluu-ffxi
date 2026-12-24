@@ -153,11 +153,10 @@
   {
    "family": "npc",
    "scenario": "Home Point: teleport menus and map preview",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.126",
-   "evidence": "docs/home-point-preview-paired-observations-implement-b978-w39-20261223.json; artifacts/implement-8d80-w12/r101/; docs/landed-check-implement-8d80-w12-20261223.json",
-   "reason_class": "needs-fix",
-   "reason": "Menus, sheet brightness, beginner ticks, registered crystal, own bead, no fade-in and no dots for other players agree. The Escape fade-out now agrees too: Kuluu batch33 (d9fb4591a) closes the menu, then fades the sheet linearly over about 0.33 s of client time (frames artifacts/implement-8d80-w12/r101/f000004-f000007, rendered at about 7 fps on a loaded host). Only open difference: the reference draws a crystal at the unregistered #97 marker and Kuluu draws none (kuluu-next-zdd.126).",
+   "evidence": "docs/home-point-preview-crystal-rule-implement-084c-w27-20261224.json; artifacts/implement-084c-w38/check.json; artifacts/implement-084c-w38/hp-none/, artifacts/implement-084c-w38/hp-bit97/",
+   "reason": "Kuluu 2026-12-24 draws a marker for every Home Point of the map (no bit and bit 97, Southern San d'Oria, same places as the reference). Unregistered markers and the hovered label pulse in phase (fit period 1.85 to 1.87 s, rise 0.36 to 0.37 s, fall 1.49 to 1.50 s); registered #97 is steady. Menus, brightness, ticks and fade-out agreed before.",
    "identity": "november"
   },
   {
