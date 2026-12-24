@@ -10772,6 +10772,16 @@
    "bead": "kuluu-next-f6s0.67.69",
    "evidence": "artifacts/implement-c399-w9/forge/fresh2-grid.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Character ground shadow on shallow water (Selbina shallows, sun west, afternoon)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-23, Kuluu cd9a54d45: the reference draws the silhouette shadow and foot blob on the water surface; Kuluu draws only the ripple ring. Seen in every Selbina shallows pair from Vana 15.8 to 17.1.",
+   "bead": "kuluu-next-fk50.188",
+   "evidence": "artifacts/implement-084c-w15/water_shadow_crop.png; artifacts/implement-084c-w15/e3_ref.png, e3_kuluu.png",
+   "identity": "november"
   }
  ]
 }
