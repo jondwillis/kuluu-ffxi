@@ -47,6 +47,8 @@ pub struct ReferenceMotion {
     stored: Option<Vec3>,
     clock: Option<FrameClock>,
     batch_key: Option<u128>,
+    /// Horizontal distance still to travel, applied whole by the next terrain frame.
+    owed: Vec3,
 }
 
 /// The render frame a fixed tick runs inside, as the caller reads it from the app clock.
@@ -89,6 +91,7 @@ impl Default for ReferenceMotion {
             stored: None,
             clock: None,
             batch_key: None,
+            owed: Vec3::ZERO,
         }
     }
 }
@@ -153,6 +156,22 @@ impl ReferenceMotion {
         }
     }
 
+    /// Queues a move given as a distance, such as a knockback shove. The next terrain frame
+    /// applies it whole, so the distance does not depend on how the calls divide the time: a call
+    /// that closes no frame keeps it, and neither the frame's span nor a hitch scales it.
+    pub fn owe(&mut self, amount: Vec3) {
+        self.owed += amount;
+    }
+
+    pub fn owed(&self) -> Vec3 {
+        self.owed
+    }
+
+    /// Hands the queued distance to an owner that moves in the same call.
+    pub fn take_owed(&mut self) -> Vec3 {
+        std::mem::take(&mut self.owed)
+    }
+
     pub fn reset(&mut self) {
         *self = Self::default();
     }
@@ -171,9 +190,9 @@ impl ReferenceMotion {
     /// [`Self::advance`] with an actor gate asked once per terrain frame, idle frames included.
     ///
     /// A frame's move is this call's displacement rate times the frame's time, not a sum of the
-    /// shares of the calls the frame spans. The pinned reference reads the movement input once per
-    /// actor update (`f_100a6240`, kuluu-next-0cy.34), so a key released between two updates gives
-    /// the next update a whole step or none.
+    /// shares of the calls the frame spans, plus any distance queued with [`Self::owe`]. The pinned
+    /// reference reads the movement input once per actor update (`f_100a6240`, kuluu-next-0cy.34),
+    /// so a key released between two updates gives the next update a whole step or none.
     ///
     /// The gate receives the frame's start position and its requested horizontal move, both in
     /// Bevy space. It returns true to drop that frame's horizontal move. The gate sees the move the
@@ -220,7 +239,7 @@ impl ReferenceMotion {
             self.advanced = true;
             self.span = span as f32;
             self.updates = self.updates.saturating_add(1);
-            let mut requested = displacement * (span / seconds as f64) as f32;
+            let mut requested = displacement * (span / seconds as f64) as f32 + self.take_owed();
             if actor_blocks(feet, requested) {
                 // A blocked grounded frame ends below with no "frame" line.
                 tracing::trace!(
@@ -345,6 +364,8 @@ impl ReferenceMotion {
 mod tests {
     use super::super::reference_contact::ContactFace;
     use super::*;
+    use kuluu_render::frame_clock::ROUTINE_FPS;
+    use kuluu_render::knockback_shove::KnockbackShove;
     struct Empty;
     impl ContactSource for Empty {
         fn candidates(&self, _: Vec3, _: Vec3) -> Option<Vec<ContactFace>> {
@@ -616,6 +637,42 @@ mod tests {
             );
         }
     }
+    /// Distance a level 1 knockback carries an actor when the calls take `intervals` in turn.
+    fn shoved_distance(intervals: &[f32]) -> f32 {
+        let floor = CountedFloor(Default::default());
+        let mut motion = ReferenceMotion::default();
+        let mut shove = KnockbackShove::new(None, 1, Vec3::ZERO, Vec3::X).expect("a level 1 shove");
+        let mut feet = Vec3::ZERO;
+        for &seconds in intervals.iter().cycle().take(100) {
+            let step = shove.step(None, seconds * ROUTINE_FPS);
+            motion.owe(Vec3::new(step.x, 0.0, -step.y));
+            feet = motion.advance(&floor, feet, Vec3::ZERO, seconds).0;
+        }
+        assert!(!shove.active() && motion.owed() == Vec3::ZERO);
+        feet.x
+    }
+
+    /// The level 1 total of the reference table (docs/knockback-event-door-trigger-map-static-
+    /// research-20261202.md, dwfc.7.7).
+    const LEVEL_ONE_YALMS: f32 = 1.41;
+
+    #[test]
+    fn a_shove_travels_its_amount_at_any_call_interval() {
+        for seconds in [0.030, 0.037, 0.07] {
+            let moved = shoved_distance(&[seconds]);
+            assert!(
+                (moved - LEVEL_ONE_YALMS).abs() < 0.01,
+                "{seconds} s a call: {moved}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_shove_travels_its_amount_over_mixed_call_intervals() {
+        let moved = shoved_distance(&[0.030, 0.07, 0.008, 0.037, 0.004, 0.2, 0.045]);
+        assert!((moved - LEVEL_ONE_YALMS).abs() < 0.01, "{moved}");
+    }
+
     #[test]
     fn reset_discards_pending_input_and_fall() {
         let mut motion = ReferenceMotion::default();
