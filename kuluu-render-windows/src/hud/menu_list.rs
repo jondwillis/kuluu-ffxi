@@ -35,6 +35,9 @@ pub(super) use row_badge::BADGE_SIZE;
 
 /// Row pitch of every menu list.
 pub(super) const ROW_HEIGHT: Length = Length::points(16.0);
+/// The pitch of a list whose rows each draw a 16-point picture, as the
+/// reference piece list of Edit Equip. Set spaces them.
+pub(super) const ICON_ROW_HEIGHT: Length = ROW_HEIGHT.plus(style::space::GUTTER);
 /// Room at each row's left before the focus bar. The side pointer hangs
 /// past it over the frame edge, as the reference pointer does, so the
 /// labels keep the reference pane width.
