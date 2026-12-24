@@ -1,0 +1,152 @@
+{
+ "bead": "kuluu-next-fk50.155",
+ "actor": "implement-084c-w36",
+ "date": "2026-12-24",
+ "question": "What does each client draw per frame for the near brazier's glow sheets at this view: quad extent, vertex colour and alpha, texture stage operation and factor, and quad count?",
+ "answer": "At equal zone age no per-quad value differs beyond rounding. The difference behind the w32 luma ratios is therefore after the quad, except for a 1 to 5 percent width confound in the w32 procedure (see zone_age_tilt). No Kuluu owner or change is identified.",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, build/reference-november, game 30261102_0, baseline, --timing, 1280x720, character Surveyfivr",
+  "kuluu": "kuluu-07d964cc8, baseline, --timing, character Surveyfivn",
+  "server": "own local server slot 0 --why time (synthetic provider, not shared-server behaviour), !addtime 1740 then 3560, !setweather 1",
+  "view": "East Ronfaure [S] (81), !pos 315.98 -30.49 -115.97, distance 3, focal 446 on both (this character's saved zoom; w32 had 386), reference look (-0.967,-0.101,0.234), Kuluu pitch -0.099 yaw 1.333; eyes agree within 0.01"
+ },
+ "sheets": {
+  "note": "The brazier draws three sheets per torch, two torches. fir3 is one of the three; fmk1 is the orange one.",
+  "ah01_bh01": "fir3, ROM5/8/81.DAT, 32x32 texture, 1 frame, period 10, life 50",
+  "ah02_bh02": "hi12, ROM/0/0.DAT, texture hit3 hit32, 128x128, 16 frames, period 15, life 70",
+  "ah03_bh03": "fmk1, ROM/0/0.DAT, texture fvib fmk1, 32x32, 1 frame, period 20, life 70"
+ },
+ "side_by_side": [
+  {
+   "value": "quad extent (template, x; y)",
+   "reference_measured": "fir3 -1..1; -1..1. hi12 -1..0.9375; -2..-0.0625. fmk1 -1..0.9375; -1..0.9375",
+   "kuluu": "same",
+   "kuluu_basis": "derived: DAT parsed as ffxi-dat sprite_sheet.rs parse_particle_frames does (dat_sheets.py)"
+  },
+  {
+   "value": "world scale x,y against age a in 60 Hz frames",
+   "reference_measured": "fir3 0.26-0.002a, 0.11+0.006a. hi12 0.25-0.002a, 0.07+0.005a. fmk1 1.05..1.254, 0.55..0.754",
+   "kuluu": "same; per-element difference 0.000",
+   "kuluu_basis": "measured: particle_census elements scale x parent_scale"
+  },
+  {
+   "value": "mean quad centre, view space, hi12, torch A / B",
+   "reference_measured": "(-0.586,0.750,-5.802) / (2.653,0.949,-3.828)",
+   "kuluu": "(-0.587,0.753,-5.792) / (2.645,0.952,-3.817)",
+   "kuluu_basis": "measured census local, moved into the reference camera (positions.py)"
+  },
+  {
+   "value": "vertex colour ARGB",
+   "reference_measured": "0x80808080 on all three",
+   "kuluu": "0x80808080 (byte/255 = 0.502)",
+   "kuluu_basis": "derived: DAT bytes and particle_sim.rs sprite_sheet_templates"
+  },
+  {
+   "value": "texture factor RGB",
+   "reference_measured": "fir3, hi12 (128,128,128); fmk1 (88,38,8)",
+   "kuluu": "same",
+   "kuluu_basis": "measured: census factor"
+  },
+  {
+   "value": "texture factor alpha byte",
+   "reference_measured": "fir3 1..83, hi12 2..110, fmk1 0..20",
+   "kuluu": "fir3 0..86.7, hi12 0..112.2, fmk1 0..20.9; at the same age Kuluu is +0.5 byte in the mean (float against truncated byte), range -2.8..+5.2 on the fir3 rise",
+   "kuluu_basis": "measured: census factor"
+  },
+  {
+   "value": "texture stages",
+   "reference_measured": "stage0 MODULATE2X(CURRENT, TEXTURE) colour and alpha; stage1 colour MODULATE2X(CURRENT, TFACTOR), alpha MODULATE4X(CURRENT, TFACTOR)",
+   "kuluu": "same, saturated per stage",
+   "kuluu_basis": "derived: ffxi_particle.wesl stage0 and stage1, PATH_D3M_TEXTURED"
+  },
+  {
+   "value": "blend and states",
+   "reference_measured": "SRCALPHA/ONE ADD, depth LESSEQUAL without write, fog off, lighting off; projection equal to the unshifted zone draws",
+   "kuluu": "AlphaMode::Add, byte-space eligible (ONE/ONE premultiplied)",
+   "kuluu_basis": "derived: ffxi_particle_material.rs byte_space_eligible; the pipeline in use was not read back"
+  },
+  {
+   "value": "flipbook cell, hi12",
+   "reference_measured": "floor(16 a / 70): 9, 12, 14 at ages 42, 56, 62; UV extent 0.2422",
+   "kuluu": "same rule and UVs",
+   "kuluu_basis": "derived: particle_sim.rs flipbook_index"
+  },
+  {
+   "value": "live elements per torch per frame, fir3 / hi12 / fmk1 (mean, 360 frames, night)",
+   "reference_measured": "4.80 (4..5) / 4.53 (4..5) / 3.40 (3..4)",
+   "kuluu": "5.11 (5..6) / 4.76 (4..5) / 3.56 (3..4)",
+   "kuluu_basis": "measured; Kuluu draws every live element, the extra ones at alpha below 2"
+  },
+  {
+   "value": "quads drawn per torch per frame, fir3 / hi12 / fmk1",
+   "reference_measured": "constant within one zone session: 4 / 4 / 3 (64 draw logs), then 4 / 5 / 3 (64 night draw logs)",
+   "kuluu": "equals live elements",
+   "kuluu_basis": "measured census drawn flag"
+  },
+  {
+   "value": "sum of alpha/255 x scale_x x scale_y per frame, Kuluu over reference, fir3 / hi12 / fmk1",
+   "reference_measured": "0.035 / 0.039 / 0.091",
+   "kuluu": "ratios 1.03 / 1.00 / 1.055",
+   "kuluu_basis": "measured; element state gives Kuluu equal or slightly more light"
+  }
+ ],
+ "zone_age_tilt": {
+  "rule": "Each element's rotation y is 3.1415 x its emission number (op 0x3B), not pi. The quad turns about the screen vertical by 9.27e-5 rad per emission, so its width falls by cos(tilt). It restarts at zone-in.",
+  "both_clients": "Same law. Kuluu owner particle_sim.rs (0x3B IncrementalRotationApplier) matches the reference; no change.",
+  "measured_tilt_rad_fir3_hi12_fmk1": {
+   "78 s after zoning both together": {
+    "reference": [
+     0.0355,
+     0.0236,
+     0.0178
+    ],
+    "kuluu": [
+     0.0396,
+     0.0264,
+     0.0198
+    ]
+   },
+   "387 s": {
+    "reference": [
+     0.2019,
+     0.1346,
+     0.101
+    ],
+    "kuluu": [
+     0.2117,
+     0.1411,
+     0.1059
+    ]
+   },
+   "Kuluu about 900 s, reference about 740 s (unmatched)": {
+    "reference_fir3_hi12_fmk1": [
+     0.307,
+     0.205,
+     0.154
+    ],
+    "kuluu": [
+     0.478,
+     0.32,
+     0.238
+    ]
+   }
+  },
+  "rate_rad_per_s_fir3": {
+   "reference": 0.000538,
+   "kuluu": 0.000556
+  },
+  "w32_estimate": "From w32 logs: Kuluu entered zone 81 at 09:00:42Z, the reference launched about 09:04:50Z. At the night cut's middle Kuluu was about 720 s old and the reference at most 470 s. Width Kuluu/reference then: fir3 0.95, hi12 0.98, fmk1 0.99. This does not cover area 0.854 or p95 0.895 by itself. Derived, not measured in that run."
+ },
+ "not_compared": [
+  "Texel values, mip level and sampler of the three textures",
+  "Kuluu draw data after the census: the byte-space composite, tone and bloom",
+  "Draw order against other transparent items"
+ ],
+ "method_limits": [
+  "lldb at gfx_draw costs about 10 s per frame and the young elements are not drawn while stalled. It was used only for per-draw state (stages, factor, vertex colour, matrix).",
+  "The plain draw log records one frame per 30, so quad counts are not from consecutive frames. Per-frame element state is from 360 consecutive frames in each client."
+ ],
+ "next_check": "One value: the stored RGB that the torch quads add in the reference at the near flame. Dump the reference scene target before the first torch draw and after the last (FFXI_DRAWLOG with <path>.at ordinals, plain pin). Compare that added layer with the Kuluu frame at the same pixels over the same background. Zone both clients at the same moment first, and record seconds since zone-in.",
+ "row_decision": "different, needs-fix (unchanged)",
+ "evidence_root": "artifacts/implement-084c-w36/"
+}
