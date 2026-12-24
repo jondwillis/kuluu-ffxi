@@ -4256,6 +4256,57 @@ mod tests {
         );
     }
 
+    /// [`zone_slab_collision`] at height zero with the contact metadata the reference walker needs:
+    /// without it every tick falls back to the smoothed stepper.
+    fn zone_slab_contact_collision(
+        file_id: Option<u32>,
+    ) -> kuluu_render::dat_mzb::MzbCollisionGeometry {
+        use kuluu_render::dat_mzb::{
+            build_collision_geometry, MzbCollisionGeometry, MzbInstance, MzbSubMesh,
+            TerrainContactGrid, TerrainContactPlacement,
+        };
+        const HALF: f32 = 10.0;
+        let sub = MzbSubMesh {
+            positions: vec![
+                [-HALF, 0.0, -HALF],
+                [HALF, 0.0, -HALF],
+                [HALF, 0.0, HALF],
+                [-HALF, 0.0, HALF],
+            ],
+            indices: vec![0, 1, 2, 0, 2, 3],
+            tri_terrain: vec![0, 0],
+            tri_normal: vec![[0.0, 1.0, 0.0], [0.0, 1.0, 0.0]],
+            tri_camera_transparent: vec![false, false],
+            tri_contact_valid: Vec::new(),
+            flags: 0,
+        };
+        let inst = MzbInstance {
+            submesh_idx: 0,
+            bevy_transform: bevy::prelude::Transform::IDENTITY,
+            water_height_bevy: None,
+            lighting: None,
+            sub_area_link: 0,
+            contact: Some(TerrainContactPlacement {
+                source_order_supported: true,
+                world_transform: Mat4::IDENTITY,
+                normal_transform: Mat3::IDENTITY,
+                reverse_winding: false,
+                deferred: false,
+                object_index: Some(0),
+                source_cell: (16, 16),
+                vertical_bounds: [-1.0, 1.0],
+                grid: TerrainContactGrid {
+                    width: 32,
+                    depth: 32,
+                    extended: false,
+                },
+                map_number: 0,
+                place_code: false,
+            }),
+        };
+        MzbCollisionGeometry::from_block(build_collision_geometry(&[sub], &[inst], file_id))
+    }
+
     /// A forward key held through a knockback adds nothing to it under the reference walker, and
     /// walks again once the lock is off.
     #[test]
@@ -4272,7 +4323,7 @@ mod tests {
             .file_id;
         drive
             .app
-            .insert_resource(zone_slab_collision(0.0, file_id))
+            .insert_resource(zone_slab_contact_collision(file_id))
             .insert_resource(TerrainPolicy::Reference)
             .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
                 Duration::from_secs_f32(CALL_SECONDS),
