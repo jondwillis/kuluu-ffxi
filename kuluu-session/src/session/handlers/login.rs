@@ -111,6 +111,9 @@ pub(super) fn handle(
                     myroom: mog.myroom,
                     mog_zone_flag: mog.mog_zone_flag,
                 });
+                if mog.in_myroom {
+                    let _ = event_tx.send(AgentEvent::RoomLogin);
+                }
                 publish_deferred(deferred_zone_lines, event_tx, mog, login.zone_no);
                 // After ZoneChanged, which ends the viewer's event mode.
                 open_zone_in_scene(mog.zone_in_event, self_char_id, cutscene, event_tx);

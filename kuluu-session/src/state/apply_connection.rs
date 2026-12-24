@@ -320,6 +320,7 @@ impl SessionState {
                 self.voyage = Some(*voyage);
                 true
             }
+            AgentEvent::RoomLogin => !std::mem::replace(&mut self.room_login, true),
             AgentEvent::ZoneAreaSynced { area_zone } => {
                 let changed = self.area_zone != Some(*area_zone);
                 self.area_zone = Some(*area_zone);

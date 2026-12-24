@@ -12065,6 +12065,41 @@ fn a_late_zone_in_login_prints_the_entry_lines_with_its_zone() {
     assert!(ctx.mog.myroom.is_none());
 }
 
+/// The login state alone reports a room login: the Feretory sends it with no Mog House, and the
+/// same zone with a GAME login does not.
+#[test]
+fn a_room_login_reaches_the_snapshot_and_the_next_zone_in_clears_it() {
+    use crate::wire_translate::state_to_snapshot;
+
+    const LOGIN_STATE: usize = 0x7C;
+    const MYROOM_MAP_NUMBER: usize = 0xA6;
+    const MYROOM_FERETORY: u16 = 0x02D9;
+    const FERETORY: u32 = 285;
+    let login = |login_state: u32| {
+        let mut body = login_fixture_body(FIXTURE_PLAYER_PINNED, FIXTURE_POSITION);
+        body.resize(0xAC, 0);
+        body[44..48].copy_from_slice(&FERETORY.to_le_bytes());
+        body[LOGIN_STATE..LOGIN_STATE + 4].copy_from_slice(&login_state.to_le_bytes());
+        body[MYROOM_MAP_NUMBER..MYROOM_MAP_NUMBER + 2]
+            .copy_from_slice(&MYROOM_FERETORY.to_le_bytes());
+        sub_packet_events(ffxi_proto::map::s2c::LOGIN, &body)
+    };
+    let mut state = crate::state::SessionState::default();
+    for (login_state, room) in [
+        (decode::ServerLoginMyroom::LOGIN_STATE_MYROOM, true),
+        (decode::ServerLoginMyroom::LOGIN_STATE_GAME, false),
+    ] {
+        for event in login(login_state) {
+            state.apply_event(&event);
+        }
+        let snapshot = state_to_snapshot(&state);
+        assert_eq!(snapshot.zone_id, Some(FERETORY as u16));
+        assert_eq!(snapshot.room_login, room);
+        assert_eq!(snapshot.entered_by_room_login(), room);
+        assert!(!snapshot.self_in_mog_house());
+    }
+}
+
 #[test]
 fn guild_request_packets_match_the_server_structs() {
     let buy = build_subpacket_guild_buy(0x1234, 848, 2);

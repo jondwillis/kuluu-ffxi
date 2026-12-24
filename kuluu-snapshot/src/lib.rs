@@ -2130,6 +2130,10 @@ pub struct SceneSnapshot {
     /// The Colonization block of s2c 0x071 mode 3; None until it arrives.
     #[serde(default)]
     pub colonization: Option<ColonizationInfo>,
+    /// The zone-in s2c 0x00A carried the MYROOM login state. The Feretory sends
+    /// it without a [`Self::myroom`]; ordinary zones do not send it.
+    #[serde(default)]
+    pub room_login: bool,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -2802,6 +2806,12 @@ impl SceneSnapshot {
     /// vendor/server/src/map/packets/s2c/0x00a_login.cpp
     pub fn self_in_mog_house(&self) -> bool {
         self.myroom.is_some()
+    }
+
+    /// Whether the last zone-in was a room login: a Mog House or the Feretory.
+    /// A producer without [`Self::room_login`] still reports the Mog House.
+    pub fn entered_by_room_login(&self) -> bool {
+        self.room_login || self.myroom.is_some()
     }
 
     /// Inside a Mog House in a city of the player's home nation. The Layout
@@ -5921,6 +5931,7 @@ mod tests {
             received_miscdata_job_operands: None,
             self_monster: None,
             monster_roster: None,
+            room_login: false,
             spell_recasts: None,
             diagnostics: Diagnostics {
                 stage: Some(Stage::InZone),
@@ -6940,6 +6951,7 @@ mod tests {
             "self_conflict",
             "self_monster",
             "monster_roster",
+            "room_login",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -7094,7 +7106,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
