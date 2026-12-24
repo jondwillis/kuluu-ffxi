@@ -431,6 +431,14 @@ impl Keepalive<'_> {
             AgentCommand::PlayerComment { revision, id } => {
                 self.spawn_player_comment(revision, id);
             }
+            AgentCommand::PlayerSearchEmptyList { revision, scope } => {
+                for event in empty_player_search(revision, scope) {
+                    let _ = self.event_tx.send(event);
+                }
+            }
+            AgentCommand::PlayerSearchIds { revision, ids } => {
+                self.spawn_id_list(revision, ids);
+            }
             AgentCommand::MuteListSearch { revision } => {
                 let scope = kuluu_snapshot::PlayerSearchScope::World;
                 let _ = self
@@ -1350,23 +1358,52 @@ impl Keepalive<'_> {
         let endpoint = self.search_endpoint.clone();
         let event_tx = self.event_tx.clone();
         tokio::spawn(async move {
-            let event = match crate::search_client::player_search(&endpoint, request).await {
-                Ok(page) => {
-                    tracing::info!(revision, total = page.total, "player search answered");
-                    AgentEvent::PlayerSearchResults {
-                        revision,
-                        scope,
-                        total: page.total,
-                        players: page.players,
-                    }
-                }
-                Err(e) => {
-                    tracing::warn!(error = %format!("{e:#}"), revision, "player search unavailable");
-                    AgentEvent::PlayerSearchUnavailable { revision, scope }
-                }
-            };
-            let _ = event_tx.send(event);
+            let answer = crate::search_client::player_search(&endpoint, request).await;
+            let _ = event_tx.send(player_search_answer(revision, scope, answer));
         });
+    }
+
+    /// The server answers no frame for an empty id list, so that list is answered here.
+    fn spawn_id_list(&self, revision: u64, ids: Vec<u32>) {
+        let scope = kuluu_snapshot::PlayerSearchScope::World;
+        if ids.is_empty() {
+            for event in empty_player_search(revision, scope) {
+                let _ = self.event_tx.send(event);
+            }
+            return;
+        }
+        let _ = self
+            .event_tx
+            .send(AgentEvent::PlayerSearchRequested { revision, scope });
+        let endpoint = self.search_endpoint.clone();
+        let event_tx = self.event_tx.clone();
+        tokio::spawn(async move {
+            let answer = crate::search_client::id_list(&endpoint, &ids).await;
+            let _ = event_tx.send(player_search_answer(revision, scope, answer));
+        });
+    }
+}
+
+/// The event for one search server answer.
+fn player_search_answer(
+    revision: u64,
+    scope: kuluu_snapshot::PlayerSearchScope,
+    answer: Result<ffxi_proto::search::PlayerSearchPage>,
+) -> AgentEvent {
+    match answer {
+        Ok(page) => {
+            tracing::info!(revision, total = page.total, "player search answered");
+            AgentEvent::PlayerSearchResults {
+                revision,
+                scope,
+                total: page.total,
+                players: page.players,
+            }
+        }
+        Err(e) => {
+            tracing::warn!(error = %format!("{e:#}"), revision, "player search unavailable");
+            AgentEvent::PlayerSearchUnavailable { revision, scope }
+        }
     }
 }
 

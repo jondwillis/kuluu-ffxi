@@ -232,7 +232,9 @@ pub(super) fn handle(
                 vana_clock.now(std::time::Instant::now()),
                 now_unix_secs(),
             ) {
+                let icons = status_icons_event(&slots);
                 let _ = event_tx.send(AgentEvent::StatusTimerSlotsReceived { slots });
+                let _ = event_tx.send(icons);
             }
         }
         s2c::CHOCOBO_TOTEBOARD => {

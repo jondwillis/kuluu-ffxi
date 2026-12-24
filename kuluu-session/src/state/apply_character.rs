@@ -292,6 +292,7 @@ impl SessionState {
                 self.status_timer_slots.clone_from(slots);
                 self.refresh_status_icons()
             }
+            AgentEvent::StatusIconsUpdated { .. } => false,
             AgentEvent::AbilityRecastsUpdated { recasts } => {
                 let changed = self.ability_recasts != *recasts;
                 self.ability_recasts = recasts.clone();
