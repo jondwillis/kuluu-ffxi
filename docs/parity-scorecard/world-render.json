@@ -14,9 +14,9 @@
    "scenario": "Valkurm Dunes: surf and beach edge move during a stationary view",
    "status": "different",
    "bead": "kuluu-next-f6s0.61",
-   "evidence": "artifacts/implement-3417-w23/surf_ref_over_kuluu.png artifacts/implement-3417-w23/surf.json; Kuluu build a097f4db4",
+   "evidence": "docs/valkurm-surf-draw-order-implement-3417-w26-20261223.json; artifacts/implement-3417-w26/surf/t_sheet.png, line.png",
    "reason_class": "needs-fix",
-   "reason": "Paired 126 s from one pose: surf and beach edge now move alike (shore luma sd ref 9.5, Kuluu 10.9; period ref 30.5 s, Kuluu 32 s; cliff control still in both). Still differs: the reference draws a moving thin foam line offshore (far box changed pixels 59% vs 3%), and Kuluu draws pale patches with a hard straight-edged wedge on the sand.",
+   "reason": "Motion matches. The offshore foam line (generator ums2) is drawn under the water sheets in Kuluu and the wet-sand sheet umk2 shows a hard straight-edged wedge; both follow from the pinned-draw sort order.",
    "identity": "november"
   },
   {
@@ -890,11 +890,11 @@
    "family": "world-render",
    "identity": "november",
    "scenario": "Night sky: full-moon disc brightness and edge (Selbina dock, west, 03:58)",
-   "status": "matched",
-   "bead": "kuluu-next-fk50.96",
-   "reason_class": null,
-   "reason": "At 03:58, reference and Kuluu diameters are 60.0 and 58.9 px. Disc luminance medians are 87.1 and 85.8. Radial edge contrasts are 28.8 and 31.8 levels.",
-   "evidence": "Paired fixed-date Selbina replay on xi-survey 2026-12-02. Stored November baseline 4cb22de1 / 30261102_0; Kuluu 9ac3f751, binary 7ed0f961, saved graphics, 1280x720 comparison. Yaw -77.2, pitch 17.92 at capture. See docs/moon-phase-sheet-observations.md, artifacts/survey-e1c4-ya/ref/m8_{1,2,3}.png and artifacts/implement-d353-moon/m8_{1,2,3}.png."
+   "status": "different",
+   "bead": "kuluu-next-fk50.181",
+   "reason_class": "needs-fix",
+   "reason": "Re-trial on Kuluu b256ebe72: disc diameter agrees, but the Kuluu disc is brighter (ratio 1.06 to 1.16) and loses most of the crater detail.",
+   "evidence": "docs/moon-disc-retrial-implement-3417-w26-20261223.json; artifacts/implement-3417-w26/moon/f_disc.png"
   },
   {
    "family": "world-render",
@@ -1029,9 +1029,9 @@
    "family": "world-render",
    "scenario": "Night sky: moon at the full step differs in tint and elevation (Selbina dock, west, 03:00, N=8)",
    "status": "different",
-   "bead": "kuluu-next-fk50.180",
-   "evidence": "docs/moon-tint-cause-implement-3417-w16-20261223.json; artifacts/implement-3417-w16/f4_ref.png, f4_kuluu.png",
-   "reason": "Full-moon disc (R/G 0.85-0.87 of the reference) is dimmer because the lunar halo is added against the sky dome, not the disc behind it; TFACTOR matches within 1.4 levels, and the half moon (no halo) matches.",
+   "bead": "kuluu-next-fk50.181",
+   "evidence": "docs/moon-disc-retrial-implement-3417-w26-20261223.json; artifacts/implement-3417-w26/moon/f1_ref.png, f1_kuluu.png, m3_ref.png, m3_kuluu.png",
+   "reason": "Full-moon disc now overshoots after the halo fix: Kuluu/reference 1.06 to 1.16 on Earthsday 98 percent and 1.15 to 1.16 in R and G on Darksday full. Halo rings from 45 px out agree within 1.7 levels.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -3753,8 +3753,8 @@
    "scenario": "Sun-side sky glow with the sun low in the west, zone 291 Reisenjima open-sky pose (-250 -85 430), Vana 16:40 to 17:06, sun behind the body",
    "status": "different",
    "bead": "kuluu-next-fk50.168",
-   "evidence": "artifacts/implement-b978-w34/z291_low_*_{ref,kuluu}.png",
-   "reason": "Re-trial 2026-12-22 (implement-b978-w34), local server (synthetic provider, not LSB behavior), Kuluu main 731074968 build, reference pin 4cb22de1 game 30261102_0 baseline, both 1280x720, focal 386, HUD clocks equal. !pos -250 -85 430, weather 0, look-rot 123, distance 3, HUD 16:00 to 17:25. Upper 360 rows mean luma within 3 levels at all 10 times. 254+ pixel ratio Kuluu/reference 1.19 to 1.28 from 16:00 to 16:50, 1.05 at 17:00, 0.92 to 0.93 at 17:18 to 17:25 (the reference and Kuluu differ by under 4 levels in the near-white area). The old 8 to 15 times late clip is gone. Horizon band at 17:25 up to 11 levels less warm in Kuluu. Coordinator review 2026-12-22 (implement-b978): still differs at weather 0. The reference keeps a warm peach band above the horizon, Kuluu draws it white to pale blue (16:50 upper-half mean blue 238.3 vs 242.1, 254+ pixels 298638 vs 378260, ratio 1.27).",
+   "evidence": "docs/zone291-sun-retrial-implement-3417-w26-20261223.json; artifacts/implement-3417-w26/z291/r3_pair.png",
+   "reason": "Re-checked on Kuluu b256ebe72, weather 1, 16:50: the Kuluu sky above the horizon clips to white where the reference stays warm (254+ 0.54 vs 0.24, blue median +21 in rows 60-230).",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -3772,10 +3772,10 @@
    "family": "world-render",
    "status": "different",
    "identity": "november",
-   "evidence": "artifacts/implement-b978-w34/z291_w1_1646_{ref,kuluu}.png, z291_w0_1646_{ref,kuluu}.png",
+   "evidence": "docs/zone291-sun-retrial-implement-3417-w26-20261223.json; artifacts/implement-3417-w26/z291/r3_pair.png",
    "scenario": "Sky around a 13 degree sun in zone 291 Reisenjima (open-sky pose -250 -85 430, look-rot 121, HUD 16:46 to 16:47, weather 0 and 1)",
    "bead": "kuluu-next-fk50.168",
-   "reason": "Re-trial 2026-12-22 (implement-b978-w34), local server (synthetic provider, not LSB behavior), Kuluu main 731074968 build, reference pin 4cb22de1 game 30261102_0 baseline, both 1280x720, focal 386, HUD clocks equal. Weather 1: 254+ share rows 60-230 ref 0.54 vs Kuluu 0.50, region means within 4 levels. Weather 0: upper luma 235.7 vs 236.9, 254+ share 0.85 vs 0.96; the reference keeps a peach horizon band on the right up to 21 levels warmer than Kuluu. Focal 386, not the focal 242 pose of kuluu-next-fk50.168. Coordinator review 2026-12-22 (implement-b978): weather 1 is within tolerance. Weather 0 still differs: the reference keeps a warm peach band above the horizon, Kuluu draws it white to pale blue (upper-half mean blue 233.4 vs 237.5, 254+ pixels 276904 vs 343102, ratio 1.24).",
+   "reason": "Live pair at 16:50 weather 1, Kuluu b256ebe72: rows 0-100 match; rows 60-230 clip 254+ 0.54 vs 0.24 and blue median +21. Grass matches except blue +9 and turns 14 to 25 levels darker than the reference after 17:00. Weather 0 not re-run.",
    "reason_class": "needs-fix"
   },
   {
