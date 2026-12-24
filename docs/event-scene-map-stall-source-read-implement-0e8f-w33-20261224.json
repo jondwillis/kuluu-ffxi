@@ -1,0 +1,60 @@
+{
+ "id": "event-scene-map-stall-source-read-implement-0e8f-w33-20261224",
+ "beads": ["kuluu-next-f6s0.67.98", "kuluu-next-f6s0.67.98.1"],
+ "date": "2026-12-24",
+ "actor": "implement-0e8f-w33",
+ "method": "Source read of main 45368578a. No Kuluu client launch and no build. The w26 client log and samples (commit ba4aa9e7f, debug, loaded Mac mini) place the stalls. An existing example binary was sampled offline.",
+ "answer": "Each cue causes two stalls. First, in the cue frame, 14 Update systems each read the whole zone DAT and parse it inline, and most spawn from it. Second, about one second later, the camera BVH appears to be built inline. DAT decode of the collision and model meshes is already async.",
+ "cue_path": [
+  "ffxi-event/src/vm/map_load.rs pushes SceneReset then EventCue::SceneMapLoad on the final pass. The passes are a counter; they do not wait for the renderer's load.",
+  "kuluu-session/src/event_dialog.rs resolve_cue turns a SceneMapLoad of the current zone into SceneMapRestore.",
+  "kuluu-session/src/state/apply_character.rs sets or clears event_scene_zone.",
+  "kuluu-render-core/src/snapshot.rs effective_zone_file_id returns the event map's DAT while event_scene_zone is set. Each zone-keyed system reacts to that value.",
+  "scene_map_camera.rs, cutscene_self_placement.rs and the scheduler_runtime.rs cue follower only save or clear small state."
+ ],
+ "steps_both_cues": [
+  {"step": 1, "where": "dat_mzb.rs auto_load_zone_geometry_system", "runs": "inline", "work": "Despawns every AutoMzbOverlay entity, clears collision geometry, area map and load queues, sends LoadMzbRequest."},
+  {"step": 2, "where": "dat_mzb.rs kick_load_mzb_tasks, poll_load_mzb_tasks", "runs": "async task on a ZoneGeomCache miss; no task on a hit (4 entries)", "work": "MZB read, decrypt, mesh bake and placement list."},
+  {"step": 3, "where": "dat_mzb.rs spawn_mzb_overlay", "runs": "inline, in the poll frame on a miss or the cue frame on a hit", "work": "Merges all collision meshes, computes smooth normals, builds MzbCollisionBlock, queues model placements. The merged debug mesh is built even when ZoneGeomMode is Off, its default, which hides it."},
+  {"step": 4, "where": "dat_mmb.rs process_load_mmb_requests", "runs": "model decode async (64 in flight); spawn inline, staged at a cost budget of 96 per pass", "work": "Placement entities. Mesh, material and texture handles stay cached until InGame ends. The first texture pool of a file is converted inline."},
+  {"step": 5, "runs": "inline, each with its own fs::read and parse of the same zone DAT", "work": "14 systems", "where": [
+    "zone_particles.rs sync_zone_particles", "celestial_particles.rs sync_zone_celestial", "celestial_particles.rs sync_celestial_particles",
+    "weather_particles.rs sync_weather_particles", "zone_clouds.rs rebuild_zone_clouds", "zone_clouds.rs update_weather_moon",
+    "water_ripple.rs load_zone_ripple_assets", "audio/footstep.rs load_zone_footstep_tables", "weather.rs load_zone_weather",
+    "zone_point_lights.rs load_zone_point_lights", "zone_vegetation_sway.rs load_sway_curves", "moon_material.rs load_moon_sprite_sheet",
+    "lens_flare.rs load_lens_flare_sheet", "zone_sfx.rs sync_zone_sfx"]},
+  {"step": 6, "runs": "inline again", "where": "the weather-keyed systems of step 5", "work": "The cue beside the map cue (WeatherOverride 0 or WeatherRestore) changes the live weather, so clouds, weather particles and celestial sets read and parse the DAT a second time. The restore log shows both passes."},
+  {"step": 7, "where": "zone_doors.rs sync_zone_door_dirs, elevators.rs sync_zone_elevators, zone_ambient.rs sync_zone_ambient_routines", "runs": "async", "work": "Existing async pattern for the same DAT."},
+  {"step": 8, "where": "minimap_bake.rs spawn_bake_camera", "runs": "inline after at least 4 frames", "work": "Bounds pass over collision positions, then a 2-frame offscreen render. Cost not measured."},
+  {"step": 9, "where": "kuluu/src/view_native/collision_bvh.rs build_zone_collision_bvh_system", "runs": "inline, once, after 1.0 s without a geometry change", "work": "Builds the camera BVH over all camera triangles."}
+ ],
+ "dat_sizes_bytes": {"182 (zone 82)": 13375728, "186 (zone 86)": 8399728},
+ "zone_change": "A zone change runs the same systems the same way. The loading overlay (zone_transition.rs, raised on Stage::Zoning) hides the first stall. An event map change does not raise it. The w26 log shows the same two-stall shape at a normal zone-in to DAT 202: 845 ms, then 2945 ms.",
+ "restore": {
+  "zone_scene_kept": false,
+  "dropped_at_load": "placement entities, collision geometry, area map, BVH input, zone and weather particles, clouds, celestial sets, point lights, sounds, door and lift data",
+  "already_retained": "ZoneGeomCache entry, MmbParseCache, MmbTexPools, MmbHandleCache",
+  "to_retain": "the parsed outputs of the 14 step 5 readers, keyed by DAT file id, and the built BVH"
+ },
+ "trace_bracket": {
+  "source": "artifacts/implement-0e8f-w33/w26-kuluu-log-stall-excerpts.log (from the w26 client log) and artifacts/implement-0e8f-w26/ku_event*.json",
+  "spikes_ms": {
+   "run1": {"load": [692.8, 2688.5], "restore": [1062.8, 1876.6]},
+   "run2": {"load": [1206.7, 3294.2], "restore": [1629.8, 3262.4]},
+   "run3": {"load": [981.9, 2097.3], "restore": [1587.7, 2416.9]}
+  },
+  "first_stall": "Run 3 load: the step 5 log lines run from 23:05:28.283 to 28.898 and the async door and lift results land at 29.155; the 982 ms spike is logged at 29.219. Run 3 restore: step 5 runs from 23:07:10.346 to 11.390, the second weather pass ends at 11.841, and the 1588 ms spike is logged at 11.939. No single line accounts for it; the lines are spread across the stall. The restore has a 0.55 s gap with no log line (10.609 to 11.162), where spawn_mzb_overlay could run.",
+  "second_stall": "No main-thread log line falls inside it. In run 3 it starts 0.77 s (load) and 0.75 s (restore) after the first stall ends. Bevy caps a long frame at 0.25 s of virtual time, so both match the 1.0 s quiet period.",
+  "log_field_caution": "The cpu and render~ fields of these spike lines are not evidence. Bevy takes dt from the render world with a frame of lag, while cpu is the previous main frame, so the two can describe different frames. FFXI_PERF_TRACE clamps main to dt, which can hide the long main frame."
+ },
+ "offline_bvh_sample": {
+  "command": "sample zz-camera-replay 8 1 -wait, with target/debug/examples/zz-camera-replay <82|86> <2-frame recording> 1.5",
+  "binary": "built 2026-12-19, before the kuluu crate moved to opt-level 0 (54afd7fd0), so BVH code is at opt-level 1",
+  "host": "Mac mini, load average about 23",
+  "main_thread_samples_1ms": {"zone 82": {"bvh_build": 1362, "camera_triangles": 47, "build_collision_geometry": 148}, "zone 86": {"bvh_build": 1935}},
+  "limits": "One sample per zone under heavy load. Uncontended CPU is lower: the whole run used about 0.5 s of user time per zone."
+ },
+ "debug_build": "Debug explains part of the size, not the structure. The kuluu crate, which holds the BVH, is at opt-level 0; the render and ffxi-* crates are at 1. kuluu-next-2jj0.8 measured zone load plus BVH build at 0.13 s (opt-level 1) and 0.29 s (opt-level 0) for zone 230 on the MacBook. No release measurement of an event map change was found. Host load inflates the w26 numbers further.",
+ "unmeasured": ["the size of both stalls on an idle host and in a release build", "the share of each step 5 system", "spawn_mzb_overlay cost", "direct proof that the BVH build is the second stall"],
+ "goldens": "none: the record is a source read plus timings of one loaded host."
+}
