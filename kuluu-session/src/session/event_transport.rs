@@ -41,7 +41,8 @@ impl HeldRequests {
         for request in &self.0 {
             let start = payload.len();
             payload.extend_from_slice(request);
-            payload[start + SEQUENCE_BYTES].copy_from_slice(&sequence.to_le_bytes());
+            payload[start + SEQUENCE_BYTES.start..start + SEQUENCE_BYTES.end]
+                .copy_from_slice(&sequence.to_le_bytes());
             *sequence = sequence.wrapping_add(1);
         }
     }
