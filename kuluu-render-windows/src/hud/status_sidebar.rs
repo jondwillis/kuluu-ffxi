@@ -7,6 +7,7 @@ use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
 
 use super::layout::{HudPlace, HudRegion};
+use super::menu_navigation::{MenuPageId, MenuRoute};
 use super::status_panel::PRIMARY_ATTRS;
 use super::style::{self, bar, space, theme};
 use kuluu_render_core::snapshot::SceneState;
@@ -208,8 +209,9 @@ pub fn status_sidebar_model(
 }
 
 /// True when the Status list is the current menu level, or only the Unity
-/// submenu opened above it. The reference keeps the sidebar beside the Unity
-/// submenu. A list that opens over Status, such as Currencies, hides it.
+/// submenu or the Trust Ascension type list opened above it. The reference
+/// keeps the sidebar beside both. A list that opens over Status, such as
+/// Currencies or a Celestite editor, hides it.
 pub fn status_list_is_current(mode: &InputMode) -> bool {
     let InputMode::Menu(stack) = mode else {
         return false;
@@ -225,8 +227,11 @@ pub fn status_list_is_current(mode: &InputMode) -> bool {
         matches!(
             level.kind,
             MenuKind::Provided {
-                route: crate::hud::menu_navigation::MenuRoute::Unity,
+                route: MenuRoute::Unity,
                 ..
+            } | MenuKind::Provided {
+                route: MenuRoute::TrustAscension,
+                page: MenuPageId::ROOT,
             }
         )
     })
@@ -805,5 +810,25 @@ mod tests {
         app.insert_resource(InputMode::Menu(stack));
         app.update();
         assert_eq!(sidebar_display(&mut app), Display::None, "Currencies");
+    }
+
+    #[test]
+    fn the_sidebar_stays_beside_the_trust_ascension_type_list() {
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Status);
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::TrustAscension,
+            page: MenuPageId::ROOT,
+        });
+        assert!(status_list_is_current(&InputMode::Menu(stack.clone())));
+
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::TrustAscension,
+            page: MenuPageId(1),
+        });
+        assert!(
+            !status_list_is_current(&InputMode::Menu(stack)),
+            "a Celestite editor takes the sidebar's place"
+        );
     }
 }

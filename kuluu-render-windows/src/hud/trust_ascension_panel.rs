@@ -9,6 +9,8 @@ use bevy::prelude::*;
 use super::chrome;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_screen::CoversCompassClock;
+use super::item_ui::theme as list_theme;
+use super::list_view::{self, ScrollGripKey};
 use super::style::{self, space, text_size, theme, Length};
 
 const ROW_HEIGHT: Length = Length::points(16.0);
@@ -20,6 +22,7 @@ const PANE_ROWS: f32 = 11.0;
 /// Two description lines.
 const PREVIEW_ROWS: f32 = 2.0;
 const ICON_SIDE: Length = Length::points(12.0);
+const LIST_GRIP: ScrollGripKey = ScrollGripKey("trust-ascension-celestite");
 
 /// The badge of an open slot, drawn in Kuluu's own art.
 const BADGE_FILL: Color = Color::Srgba(Srgba::new(0.16, 0.22, 0.45, 0.95));
@@ -41,7 +44,7 @@ pub enum CelestiteTone {
     Unusable,
 }
 
-/// One slot; a locked slot has neither part.
+/// One slot; a locked slot has neither part, and an open one may lack a badge.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CelestiteSlot {
     pub level: Option<u8>,
@@ -63,6 +66,10 @@ pub struct TrustAscensionPanelView {
     pub slots: Vec<CelestiteSlot>,
     /// The list rows on screen.
     pub list: Vec<CelestiteRow>,
+    /// The first owned index in [`Self::list`].
+    pub list_top: usize,
+    /// Rows the owned list holds, on screen or not.
+    pub list_total: usize,
     /// Marked while either window holds the keys.
     pub slot_cursor: Option<usize>,
     /// Marked only while the list holds the keys.
@@ -95,7 +102,8 @@ impl Plugin for TrustAscensionPanelPlugin {
 
 fn pane(width: Length, rows: f32) -> impl Bundle {
     let (mut node, background, border) = chrome::menu_frame();
-    node.width = width.val();
+    // A floor, not a fixed width: names stay on one line and widen the pane.
+    node.min_width = width.val();
     node.min_height = ROW_HEIGHT.times(rows).plus(PANE_PADDING.times(2.0)).val();
     node.flex_direction = FlexDirection::Column;
     node.row_gap = Val::ZERO;
@@ -116,6 +124,7 @@ fn line() -> Node {
 fn text(value: &str, color: Color) -> impl Bundle {
     (
         Text::new(value.to_string()),
+        list_view::row_label_layout(),
         style::text_font(text_size::BODY),
         style::text_outline(),
         TextColor(color),
@@ -177,11 +186,20 @@ fn update_surface(
                 row.spawn(pane(PANE_WIDTH, PANE_ROWS))
                     .with_children(|slots| spawn_slots(slots, &view));
                 row.spawn(pane(PANE_WIDTH, PANE_ROWS))
-                    .with_children(|list| spawn_list(list, &view, &icons));
+                    .with_children(|list| {
+                        spawn_list(list, &view, &icons);
+                        spawn_list_scrollbar(list, &view);
+                    });
             });
             root.spawn(pane(PANE_WIDTH.times(2.0), PREVIEW_ROWS))
                 .with_children(|preview| {
-                    preview.spawn(text(&view.item_description, theme::TEXT));
+                    // The description keeps its own line breaks.
+                    preview.spawn((
+                        Text::new(view.item_description.clone()),
+                        style::text_font(text_size::BODY),
+                        style::text_outline(),
+                        TextColor(theme::TEXT),
+                    ));
                 });
         });
 }
@@ -243,5 +261,78 @@ fn spawn_list(
             }
             row.spawn(text(&entry.name, color));
         });
+    }
+}
+
+fn spawn_list_scrollbar(pane: &mut ChildSpawnerCommands, view: &TrustAscensionPanelView) {
+    pane.spawn((list_view::scrollbar_dock(), ZIndex(1)))
+        .with_children(|dock| {
+            list_view::spawn_page_scrollbar(
+                dock,
+                Node {
+                    width: list_view::scrollbar_track_width(),
+                    align_self: AlignSelf::Stretch,
+                    ..default()
+                },
+                (list_theme::CELL_BG, list_theme::FRAME_EDGE),
+                LIST_GRIP,
+                view.list_top,
+                view.list_total,
+                view.list.len(),
+            );
+        });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuluu_render_ui::pointer_marks::ScrollGrip;
+
+    fn drawn(view: TrustAscensionPanelView) -> App {
+        let mut app = App::new();
+        app.add_plugins(TrustAscensionPanelPlugin)
+            .insert_resource(view);
+        app.update();
+        app
+    }
+
+    fn view(owned: usize) -> TrustAscensionPanelView {
+        TrustAscensionPanelView {
+            slots: vec![CelestiteSlot {
+                level: Some(1),
+                name: "Celestite (Evasion)".into(),
+            }],
+            list: (0..owned.min(PANE_ROWS as usize))
+                .map(|_| CelestiteRow::default())
+                .collect(),
+            list_total: owned,
+            ..default()
+        }
+    }
+
+    #[test]
+    fn a_slot_name_stays_on_one_line() {
+        let mut app = drawn(view(1));
+        let breaks: Vec<LineBreak> = app
+            .world_mut()
+            .query::<(&Text, &TextLayout)>()
+            .iter(app.world())
+            .filter(|(text, _)| text.0 == "Celestite (Evasion)")
+            .map(|(_, layout)| layout.linebreak)
+            .collect();
+        assert_eq!(breaks, [LineBreak::NoWrap]);
+    }
+
+    #[test]
+    fn the_list_has_a_scrollbar_only_above_one_window() {
+        let grips = |owned| {
+            let mut app = drawn(view(owned));
+            app.world_mut()
+                .query_filtered::<(), With<ScrollGrip>>()
+                .iter(app.world())
+                .count()
+        };
+        assert_eq!(grips(11), 0);
+        assert_eq!(grips(12), 1);
     }
 }
