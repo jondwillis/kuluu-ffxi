@@ -143,7 +143,8 @@ fn real_dat_ice_elemental_body_takes_the_kori_specular_layer() {
 
     let mut images = Assets::<Image>::default();
     let (_, uniform) =
-        specular::specular_layer(&ele0, &assets, None, &mut images).expect("kori resolves");
+        specular::specular_layer(&ele0, D3mDrawPath::D3m, &assets, None, &mut images)
+            .expect("kori resolves");
     assert_eq!(uniform.params, Vec4::new(1.0, 1.0, 0.0, 0.0));
     assert!((uniform.tint.x - 128.0 / 255.0).abs() < 1e-6);
     let material = FfxiParticleMaterial::for_def(&ele0, None, 0, D3mDrawPath::D3m)
@@ -153,7 +154,7 @@ fn real_dat_ice_elemental_body_takes_the_kori_specular_layer() {
     // Every generator that sets the flag in this model resolves its texture.
     for (name, def) in defs.iter().filter(|(_, def)| def.specular_element) {
         assert!(
-            specular::specular_layer(def, &assets, None, &mut images).is_some(),
+            specular::specular_layer(def, D3mDrawPath::D3m, &assets, None, &mut images).is_some(),
             "{} has no specular texture",
             String::from_utf8_lossy(name)
         );

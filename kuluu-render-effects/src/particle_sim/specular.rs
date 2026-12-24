@@ -19,6 +19,7 @@ use bevy::prelude::*;
 
 use ffxi_dat::particle_gen::{ParticleGeneratorDef, SpecularParams};
 
+use super::D3mDrawPath;
 use crate::ffxi_particle_material::ParticleSpecular;
 use crate::scheduler_runtime::ActionAssets;
 
@@ -100,13 +101,20 @@ pub(crate) fn specular_texture(
 
 /// The environment texture and uniform of `def`, when it is a specular element whose 0x55
 /// texture resolves. Other elements, and a specular element without a texture, get `None`.
+///
+/// A specular element whose mesh resolves through the MMB fallback also gets `None`: the
+/// reference draws it as a plain MMB element
+/// (docs/empyreal-paradox-floor-draws-implement-c399-w63-20261224.json).
 pub(crate) fn specular_layer(
     def: &ParticleGeneratorDef,
+    draw_path: D3mDrawPath,
     assets: &ActionAssets,
     global: Option<&ActionAssets>,
     images: &mut Assets<Image>,
 ) -> Option<(Handle<Image>, ParticleSpecular)> {
-    if !is_specular_element(def) {
+    if !is_specular_element(def)
+        || matches!(draw_path, D3mDrawPath::Mmb | D3mDrawPath::MmbUntextured)
+    {
         return None;
     }
     let params = def.specular.as_ref()?;
@@ -168,6 +176,37 @@ mod tests {
             ..Default::default()
         };
         let mut images = Assets::<Image>::default();
-        assert!(specular_layer(&def, &ActionAssets::default(), None, &mut images).is_none());
+        let assets = ActionAssets::default();
+        assert!(specular_layer(&def, D3mDrawPath::D3m, &assets, None, &mut images).is_none());
+    }
+
+    #[test]
+    fn an_mmb_fallback_element_has_no_specular_layer() {
+        let def = ParticleGeneratorDef {
+            specular_element: true,
+            specular: Some(params([0.0; 3], 0)),
+            ..Default::default()
+        };
+        let mut assets = ActionAssets::default();
+        assets.images.insert(
+            *b"kori",
+            ffxi_dat::texture::DecodedTexture {
+                width: 1,
+                height: 1,
+                format_tag: ffxi_dat::texture::TexFormat::Bgra32,
+                alpha_scale: ffxi_dat::texture::AlphaScale::Stored,
+                rgba: vec![0x80, 0x80, 0x80, 0x55],
+            },
+        );
+        let mut images = Assets::<Image>::default();
+        for (path, layered) in [
+            (D3mDrawPath::D3m, true),
+            (D3mDrawPath::D3mUntextured, true),
+            (D3mDrawPath::Mmb, false),
+            (D3mDrawPath::MmbUntextured, false),
+        ] {
+            let layer = specular_layer(&def, path, &assets, None, &mut images);
+            assert_eq!(layer.is_some(), layered, "{path:?}");
+        }
     }
 }
