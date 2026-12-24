@@ -181,7 +181,10 @@ fn draw_menu_fields(
             MenuCellCursor::Hidden
         };
         let mut holders = pointers.iter_many_mut(children);
-        while let Some(mut holder) = holders.fetch_next() {
+        while let Some(holder) = holders.fetch_next() {
+            let Ok(mut holder) = holder else {
+                continue;
+            };
             if *holder != cursor {
                 *holder = cursor;
             }

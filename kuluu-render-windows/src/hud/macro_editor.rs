@@ -11,7 +11,7 @@
 use crate::hud::chat_panel::segment_chat_line;
 use bevy::prelude::*;
 
-use crate::hud::chrome::{spawn_title_row, PanelChrome};
+use crate::hud::chrome::spawn_title_row;
 use crate::hud::item_ui::{text_font, theme};
 use crate::hud::macro_bar::{
     Macro, MacroLibrary, MacroRow, MACRO_LINES, SETS_PER_BOOK, SLOTS_PER_ROW,
@@ -997,6 +997,7 @@ fn update_macro_grid(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::chrome::PanelChrome;
     use kuluu_render_ui::input_mode::MenuStack;
 
     /// Frames 09-20: row wrap, row changes, and set paging through the edges.
