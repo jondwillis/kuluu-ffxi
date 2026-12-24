@@ -8,7 +8,6 @@ use ffxi_proto::decode::CurrencyField;
 
 use super::key_item_window::{KEY_ITEM_ROW_HEIGHT, LIST_INDENT};
 use super::list_view;
-use super::menu_cell_art::FOCUS_TINT;
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet, FRAME_PADDING, LABEL_INSET};
 use crate::hud::style::{self, theme};
 use kuluu_render_core::snapshot::SceneState;
@@ -185,6 +184,7 @@ fn spawn_currency_panel(mut commands: Commands) {
             window
                 .spawn((
                     CurrencyList,
+                    menu_list::CursorRow::Tinted(theme::CURSOR_ROW_TEXT),
                     MenuList::default(),
                     Node {
                         flex_direction: FlexDirection::Column,
@@ -251,11 +251,8 @@ fn update_currency_panel(
         .map(|(index, row)| MenuListRow {
             leading_dot: Some(CURRENCY_DOT),
             note: Some(currency_value(&state.snapshot, page, row).to_string()),
-            note_tint: Some(if index == cursor {
-                FOCUS_TINT
-            } else {
-                theme::TEXT
-            }),
+            // Unset on the cursor row, so the value takes the list's cursor colour.
+            note_tint: (index != cursor).then_some(theme::TEXT),
             ..MenuListRow::new(text.labels.get(row.label).unwrap_or_default())
         })
         .collect();

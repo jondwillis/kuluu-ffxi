@@ -458,7 +458,6 @@ pub(super) struct HeadingBand;
 
 /// Spawns a full-width band that heads a page or one of its sections, such as
 /// the Status pages' names. `text` supplies the [`Text`] and the owner's marks.
-#[allow(dead_code)] // For the Status pages.
 pub(super) fn spawn_heading_band(parent: &mut ChildSpawnerCommands, text: impl Bundle) {
     let [left, middle, right] = HEADING_BAND_STOPS;
     parent

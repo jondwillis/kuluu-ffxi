@@ -302,9 +302,6 @@ pub struct StatusPagePanel;
 #[derive(Component)]
 pub struct StatusPageTitle;
 
-#[derive(Component)]
-struct SectionBand;
-
 /// The Profile page body, shown only while the Profile page is open.
 #[derive(Component)]
 pub struct ProfileBody;
@@ -396,7 +393,7 @@ pub fn spawn_status_page_panel(mut commands: Commands) {
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|p| {
-            spawn_band(p, (StatusPageTitle, Text::new("")));
+            crate::hud::chrome::spawn_heading_band(p, (StatusPageTitle, Text::new("")));
             spawn_profile_body(p);
             for row in 0..STATUS_PAGE_ROWS {
                 p.spawn((
@@ -431,28 +428,6 @@ pub fn spawn_status_page_panel(mut commands: Commands) {
                 });
             }
         });
-}
-
-/// A full-width heading band: the page name, and Profile's Monstrosity section.
-fn spawn_band(parent: &mut ChildSpawnerCommands, text: impl Bundle) {
-    parent
-        .spawn((
-            SectionBand,
-            Node {
-                width: Val::Percent(100.0),
-                height: ROW_HEIGHT.val(),
-                flex_shrink: 0.0,
-                align_items: AlignItems::Center,
-                padding: UiRect::horizontal(TEXT_INSET.val()),
-                ..default()
-            },
-            BackgroundColor(SECTION_BAND),
-        ))
-        .with_child((
-            text,
-            style::text_font(style::text_size::VALUE),
-            TextColor(theme::TEXT),
-        ));
 }
 
 /// One Profile line at the menu row pitch.
@@ -634,7 +609,7 @@ fn spawn_profile_body(p: &mut ChildSpawnerCommands) {
             });
         });
 
-        spawn_band(body, Text::new("Monstrosity"));
+        crate::hud::chrome::spawn_heading_band(body, Text::new("Monstrosity"));
 
         body.spawn(profile_line(12.0)).with_children(|row| {
             profile_text(row, "Gladiator Rank:");
@@ -767,7 +742,6 @@ const GAUGE_FILL: Color =
     Color::Srgba(Srgba::new(170.0 / 255.0, 230.0 / 255.0, 140.0 / 255.0, 1.0));
 const MENTOR_FLAG: Color =
     Color::Srgba(Srgba::new(240.0 / 255.0, 150.0 / 255.0, 40.0 / 255.0, 1.0));
-const SECTION_BAND: Color = Color::Srgba(Srgba::new(0.75, 0.78, 0.95, 0.28));
 
 /// Values the Profile page draws. `None` marks a value the server has not
 /// sent, which the page shows as the missing-value placeholder.
@@ -1786,7 +1760,9 @@ mod tests {
             .unwrap();
         assert!(chrome.is_menu_window());
         assert_eq!(width, PAGE_PANEL_WIDTH.val());
-        let mut bands = app.world_mut().query_filtered::<(), With<SectionBand>>();
+        let mut bands = app
+            .world_mut()
+            .query_filtered::<(), With<crate::hud::chrome::HeadingBand>>();
         assert_eq!(
             bands.iter(app.world()).count(),
             2,
