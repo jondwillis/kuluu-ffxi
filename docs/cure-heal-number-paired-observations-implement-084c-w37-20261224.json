@@ -1,0 +1,210 @@
+{
+ "bead": "kuluu-next-dwfc.5.6.3",
+ "actor": "implement-084c-w37",
+ "date": "2026-12-24",
+ "evidence": "artifacts/implement-084c-w37/ (per-cast frames at 1280x720, frames.json, run.json, cure-number-side-by-side.png, reference-cur1-blue-echo-zoom.png, reference-profile.json)",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "root": "build/reference-november",
+   "game": "30261102_0",
+   "profile": "baseline, --timing (30 fps)"
+  },
+  "kuluu": {
+   "executable": "build/implement-084c/bin/kuluu-07d964cc8",
+   "sha256": "6c84af338763ba8a6c5bd14b4172ac95f8431c8372db76090a96549eda299181",
+   "commit": "07d964cc8",
+   "profile": "--timing, menu profile baseline, minimal-ui; relaunched with KULUU_COMPUTE_THREADS=6 to speed burst PNG encoding"
+  },
+  "server": "shared xi-trial",
+  "host": "MacBook, load 8 to 17 during captures"
+ },
+ "fixture": {
+  "characters": "reference Lobbyrone (26), Kuluu Lobbykone (28)",
+  "zone": "230 Southern San d'Oria, Kuluu 159.5 -2 161.99, reference 159.5 -2 154",
+  "camera": "focal 350 both (preflight), default chase",
+  "jobs": "WHM99/BLM49, god mode off",
+  "hp": "deficit set with !exec player:setHP(player:getMaxHP()-N): reference casts N=20, Kuluu casts N=200. Auto Regen changes the deficit, so the two clients did not recover the same amount. Each number is checked against the chat line of its own cast.",
+  "restore": "char_stats and char_jobs rows restored by UPDATE after logout and verified equal to the pre-trial SELECT; god mode re-enabled (GodMode char var 2); reference returned to zone 248"
+ },
+ "inputs": [
+  "set MP 999 and the HP deficit; wait 3 s",
+  "arm capture: ScreenCaptureKit on the reference window, or one key-drive capture_burst at send+5.5 s on Kuluu",
+  "cast: reference chat_send /ma \"Cure\" <me>; Kuluu agent cast_magic spell 1 on self",
+  "sample particle_census cur0/cur1 (reference: directory damv, elements; Kuluu: key-drive) until send+10 s"
+ ],
+ "casts": {
+  "ref1": {
+   "chat_hp": "14",
+   "census_samples": 58,
+   "census_live": {
+    "cur0": {
+     "first_offset_s": 7.63,
+     "last_offset_s": 8.135,
+     "max_live": 1,
+     "samples": 4
+    },
+    "cur1": {
+     "first_offset_s": 7.63,
+     "last_offset_s": 8.135,
+     "max_live": 1,
+     "samples": 4
+    }
+   },
+   "number_first_visible_offset_s": 7.56
+  },
+  "ref2": {
+   "chat_hp": "14",
+   "census_samples": 59,
+   "census_live": {
+    "cur0": {
+     "first_offset_s": 9.657,
+     "last_offset_s": 9.996,
+     "max_live": 1,
+     "samples": 3
+    },
+    "cur1": {
+     "first_offset_s": 9.657,
+     "last_offset_s": 9.996,
+     "max_live": 1,
+     "samples": 3
+    }
+   },
+   "number_first_visible_offset_s": 9.62
+  },
+  "ref3": {
+   "chat_hp": "16",
+   "census_samples": 59,
+   "census_live": {
+    "cur0": {
+     "first_offset_s": 9.124,
+     "last_offset_s": 9.639,
+     "max_live": 1,
+     "samples": 4
+    },
+    "cur1": {
+     "first_offset_s": 9.124,
+     "last_offset_s": 9.639,
+     "max_live": 1,
+     "samples": 4
+    }
+   },
+   "number_first_visible_offset_s": 9.04
+  },
+  "kuluu1": {
+   "chat_hp": "59",
+   "census_samples": 59,
+   "census_live": {},
+   "number_first_visible_offset_s": 7.99
+  },
+  "kuluu2": {
+   "chat_hp": "54",
+   "census_samples": 59,
+   "census_live": {},
+   "number_first_visible_offset_s": 7.74
+  },
+  "kuluu3": {
+   "chat_hp": "59",
+   "census_samples": 53,
+   "census_live": {},
+   "number_first_visible_offset_s": 7.42
+  }
+ },
+ "findings": {
+  "reference": "Draws the recovered HP as a pale cyan number with a dark outline on every cast (14, 14, 16), at the number of its own chat line. It appears about 4.5 s after the chant ends (cast 1), during the Cure effect.",
+  "kuluu": "Also draws the recovered HP as a number on every cast (59, 54, 59), equal to its chat line. CombatPopupText::Recovery exists since ffc2536da; the Bead and the 2026-12-06 record that said no heal text exists are out of date.",
+  "why_earlier_frames_showed_nothing": "The number appears 7.4 to 9.6 s after the cast command. Earlier frames were taken 0.2 to 0.4 s after the cast ended.",
+  "same": {
+   "text": "recovered HP",
+   "glyph_height_px_at_720_lines": {
+    "reference": "23 to 24",
+    "kuluu": "24 to 25"
+   },
+   "lifetime": "about 21 frames at 30 fps (above the pixel threshold: reference 0.58 to 0.59 s, Kuluu 0.62 to 0.64 s)",
+   "motion": "one dim frame, rise, fall below the peak, settle and hold, linear fade"
+  },
+  "different": {
+   "blue_echo": "The reference draws a blue copy (cur1, base colour 0x263CAA) that trails the white number by about 3 to 5 px while the number moves: under it on the rise, above it on the fall. It is hidden once the number holds still. Kuluu draws no echo.",
+   "vertical_px_at_720_lines": {
+    "reference_glyph_centre": {
+     "dim_first": 310,
+     "peak": 294.5,
+     "low": 321,
+     "settled": 315.5
+    },
+    "kuluu_glyph_centre": {
+     "dim_first": 300.5,
+     "peak": 275.5,
+     "low": 308,
+     "settled": 300.5
+    },
+    "name_box": {
+     "reference": [
+      229,
+      244
+     ],
+     "kuluu": [
+      228,
+      245
+     ]
+    },
+    "note": "Kuluu rests 15 px higher and bounces 33 px against 26.5 px."
+   },
+   "fill_rgb": {
+    "reference": {
+     "top": [
+      195,
+      239,
+      244
+     ],
+     "bottom": [
+      177,
+      226,
+      244
+     ]
+    },
+    "kuluu": {
+     "top": [
+      225,
+      240,
+      249
+     ],
+     "bottom": [
+      184,
+      221,
+      250
+     ]
+    },
+    "note": "reference frames are JPEG"
+   },
+   "census": "Reference: cur0 and cur1 hold one element each while the number shows (cur0 colour 0x808080, cur1 0x263CAA, local offset about 0,0.44,0). Kuluu: no cur0 or cur1 element in any sample."
+  }
+ },
+ "specification": {
+  "owner": "CombatPopupPlugin, kuluu-render-world/src/combat_popup.rs",
+  "trigger": "unchanged: the existing Recovery popup release",
+  "changes": [
+   "Add a blue echo behind the recovery number: same glyphs filled about 0x263CAA brightened as in reference-cur1-blue-echo-zoom.png, drawn at the number position of 1 to 2 game frames earlier, sorted behind the white fill.",
+   "Set the recovery fill near top (195,239,244), bottom (177,226,244).",
+   "Before moving the popup, capture one damage number on the player at the same camera in both clients. If damage also rests about 15 px (720 lines) higher in Kuluu, correct the shared drop and bounce; otherwise change Recovery only. Target: settled centre 16 px (720 lines) lower at chase distance 4, bounce amplitude 0.8 of the present value."
+  ],
+  "tolerances": {
+   "settled_centre_px_at_720": 5,
+   "fill_channel": 20,
+   "echo": "visible during the bounce, absent while settled",
+   "lifetime_frames": 2
+  },
+  "not_covered": [
+   "the census rows cur0 and cur1 stay different unless the popup is emitted by the generators",
+   "a heal on another actor",
+   "Config > Damage Display Log",
+   "whether damage numbers (dam1) carry the same echo"
+  ]
+ },
+ "limits": [
+  "Kuluu bursts ran at 19 to 23 fps, below the requested 30. The burst gave up before all frames were encoded, so timestamps.json listed only part of them; missing frame times are interpolated by index.",
+  "Reference capture ran at 36 fps.",
+  "In Kuluu cast 1 another session's character stood in the same spot and its nameplate overlaps the leased one; the number is unobstructed.",
+  "Time from the finish packet to the number was not measured."
+ ]
+}

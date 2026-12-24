@@ -4135,9 +4135,9 @@
    "scenario": "Cure heal-number generators (0x5C cur0/cur1): census after a self-cast Cure recovering 54 HP",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.6.3",
-   "evidence": "docs/generator-kinds-survey-131d-w133-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe copy of main 594dffed (sha256 prefix b5ded63ae474cd20), --menu-profile baseline --graphics-profile saved; private local server slot 1 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06",
+   "evidence": "docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json; ref 4cb22de1 baseline, game 30261102_0; Kuluu 07d964cc8; shared xi-trial; chars Lobbyrone/Lobbykone; 2026-12-24",
    "reason_class": "needs-fix",
-   "reason": "Reference curv routine with damv/cur0 and cur1 one live element each in 4 to 6 samples; Kuluu census holds none (text owned by CombatPopupPlugin, which has no heal text per static research). Frames taken after the cast show no number in either client, so the visible difference is not shown; reason stays undecided until a burst capture. Decided needs-fix: the reference holds cur0/cur1 elements on a self Cure and Kuluu holds none; kuluu-next-dwfc.5.6.3 captures the visible number and adds the heal popup.",
+   "reason": "2026-12-24 paired burst: both clients draw the recovered HP number with equal size and lifetime. Different: reference adds a blue trailing echo (cur1) during the bounce, rests 15 px (720 lines) lower with a smaller bounce, and its fill is more cyan. Reference census holds one cur0 and one cur1 element while the number shows; Kuluu holds none. Specification in the record.",
    "identity": "november"
   },
   {
