@@ -1107,7 +1107,7 @@
    "bead": "kuluu-next-f6s0.32.7.13",
    "evidence": "docs/ancestry-moogle-race-change-residual-survey-131d-w530-20261209.json (survey-131d-w530 2026-12-09, local ephemeral slot 1, synthetic provider; reference pin 4cb22de1 baseline game 30261102_0; Kuluu main 7e85c6884 era build, baseline menus) step display-placements",
    "identity": "november",
-   "reason": "Reference draws the ghost in front of the legs; Kuluu draws it behind.",
+   "reason": "The recorded difference is doubtful: in the Kuluu frame the chat window covers the ghost's body, and the visible part agrees with the reference. One Kuluu frame with the chat hidden decides the row.",
    "reason_class": "needs-fix"
   },
   {
