@@ -60,34 +60,20 @@ fn spawn_notice(
         ))
         .with_children(|root| {
             let (_, fill, border) = chrome::menu_frame();
-            root.spawn((
-                Node {
-                    width: Val::Vw(30.0),
-                    padding: UiRect::axes(Val::Vw(0.8), Val::Vh(1.4)),
-                    border: UiRect::all(Val::Vw(0.07)),
-                    flex_direction: FlexDirection::Column,
-                    align_items: AlignItems::Center,
-                    row_gap: Val::Vh(1.2),
-                    ..default()
-                },
-                fill,
-                border,
-            ))
-            .with_children(|panel| {
-                for line in NOTICE_LINES {
+            root.spawn((chrome::message_box_node(), fill, border))
+                .with_children(|panel| {
                     panel.spawn((
-                        Text::new(line),
+                        Text::new(NOTICE_LINES.join("\n")),
                         style::text_font(13.0),
                         TextColor(theme::TEXT),
                     ));
-                }
-                chrome::spawn_ok_button(
-                    panel,
-                    |_: On<Activate>, mut lost: ResMut<ConnectionLost>| {
-                        lost.acknowledged = true;
-                    },
-                );
-            });
+                    chrome::spawn_ok_button(
+                        panel,
+                        |_: On<Activate>, mut lost: ResMut<ConnectionLost>| {
+                            lost.acknowledged = true;
+                        },
+                    );
+                });
         });
 }
 
@@ -172,6 +158,18 @@ mod tests {
                 .count(),
             1,
             "the notice box takes the shared chrome"
+        );
+        assert!(world
+            .query::<(&Node, &chrome::PanelChrome)>()
+            .iter(world)
+            .all(|(node, _)| node.width == Val::Vw(chrome::MESSAGE_BOX_WIDTH_VW)));
+        let message = NOTICE_LINES.join("\n");
+        assert!(
+            world
+                .query::<&Text>()
+                .iter(world)
+                .any(|text| text.0 == message),
+            "one block, so the lines share a left edge"
         );
         app.world_mut()
             .resource_mut::<ConnectionLost>()

@@ -1275,7 +1275,7 @@ fn role_value(
             // its icon fills the cell; keeping the label would sit it beside the
             // icon (row flex) and push the icon off-center.
             let color = if slot == selected_slot {
-                theme::CURSOR
+                theme::EQUIP_CURSOR
             } else {
                 theme::MUTED
             };
