@@ -9,7 +9,7 @@
 use bevy::prelude::*;
 
 use super::{set_display, MenuListRow, FOCUS_BAR_HEIGHT, LABEL_INSET};
-use crate::hud::style::Length;
+use crate::hud::style::{theme, Length, OUTLINE_STROKE};
 
 /// The round icon's diameter.
 const ICON_SIZE: Length = Length::points(11.0);
@@ -38,6 +38,18 @@ const FOCUS_PILL_STOPS: [Color; 5] = [
     Color::srgb_u8(26, 18, 11),
 ];
 const PILL_STOP_PERCENTS: [f32; 5] = [0.0, 35.0, 60.0, 85.0, 100.0];
+
+/// The colour of the outline copy at `offset` from a row's label. A pill
+/// button keeps only the soft copies below and right of its ink.
+pub(super) fn stroke_color(pill: bool, (x, y): (f32, f32)) -> Color {
+    if !pill {
+        OUTLINE_STROKE
+    } else if x >= 0.0 && y >= 0.0 {
+        theme::PILL_SHADOW
+    } else {
+        Color::NONE
+    }
+}
 
 /// The shaded round icon of a slot pill row.
 #[derive(Component)]

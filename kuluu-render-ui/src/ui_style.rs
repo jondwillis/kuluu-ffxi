@@ -702,6 +702,12 @@ pub mod theme {
     pub const SEARCH_AWAY_MARK: Color = Color::srgb_u8(84, 164, 220);
     pub const TITLE: Color = Color::srgb(0.80, 0.89, 1.0);
     pub const TEXT: Color = Color::srgb(0.91, 0.92, 0.95);
+    /// A pill button's label ink. The reference draws it pure white
+    /// (docs/ui-pill-label-ink-20261224.json).
+    pub const PILL_TEXT: Color = Color::WHITE;
+    /// The soft dark edge below and right of a pill label, in place of the
+    /// full outline ring of other rows (same record).
+    pub const PILL_SHADOW: Color = Color::srgba_u8(10, 10, 26, 115);
     /// The purple city label of the reference Conquest map
     /// (artifacts/parity-survey-20261111/ref-z1/k01-conq.png).
     pub const CITY_LABEL: Color = Color::srgb_u8(158, 138, 255);
