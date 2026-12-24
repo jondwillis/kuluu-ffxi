@@ -1,6 +1,7 @@
 use crate::hud::style::pt;
 use bevy::prelude::*;
 
+use crate::hud::chat_panel::chat_letter_spacing;
 use crate::hud::style::{self, theme};
 use crate::hud::world_commands::{ChatModeDetail, ChatModeDetails, WorldChatMode};
 use kuluu_render_ui::input_mode::InputMode;
@@ -218,6 +219,7 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
             ChatInputText,
             Text::new("> _"),
             style::text_font(style::text_size::BODY),
+            chat_letter_spacing(),
             TextLayout {
                 linebreak: bevy::text::LineBreak::NoWrap,
                 ..default()
@@ -227,9 +229,11 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
     });
 }
 
-/// Glyph advance of the composer's monospaced body face, in logical pixels.
+/// Drawn advance of one character of the composer's tracked monospaced face,
+/// in logical pixels.
 fn chat_input_advance() -> f32 {
     kuluu_render_ui::ui_font::text_width_px("0", style::text_size::BODY.pt())
+        + style::text_size::CHAT_TRACKING_PX
 }
 
 /// Left shift that keeps the caret visible in a clipped composer row. The
@@ -424,6 +428,7 @@ fn respawn_spans(commands: &mut Commands, text: Entity, spans: &[(String, Color)
                 line.spawn((
                     TextSpan::new(run.clone()),
                     style::text_font(style::text_size::BODY),
+                    chat_letter_spacing(),
                     TextColor(*colour),
                 ));
             }
@@ -807,6 +812,22 @@ mod tests {
             .world_mut()
             .query_filtered::<&Node, With<ChatInputBar>>();
         assert_eq!(bars.single(app.world()).unwrap().display, Display::None);
+    }
+
+    #[test]
+    fn the_composer_takes_the_chat_tracking_and_counts_it_in_its_advance() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_chat_input);
+        app.update();
+        let mut text = app
+            .world_mut()
+            .query_filtered::<&bevy::text::LetterSpacing, With<ChatInputText>>();
+        assert_eq!(*text.single(app.world()).unwrap(), chat_letter_spacing());
+        assert!(
+            (chat_input_advance() - style::text_size::CHAT_CELL_PX).abs() < 0.05,
+            "{}",
+            chat_input_advance()
+        );
     }
 
     #[test]

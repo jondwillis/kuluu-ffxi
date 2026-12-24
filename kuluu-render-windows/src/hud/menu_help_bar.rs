@@ -154,7 +154,7 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                     Text::new(""),
                     text_nowrap(),
                     style::text_font(style::text_size::HELP),
-                    bevy::text::LetterSpacing::Px(style::text_size::NARROW_TRACKING_PX),
+                    bevy::text::LetterSpacing::Px(style::text_size::HELP_TRACKING_PX),
                     TextColor(theme::TITLE),
                 ));
                 title

@@ -579,9 +579,20 @@ pub mod text_size {
     pub const LIST: Length = Length::points(15.0);
     /// The help bar's name and hint.
     pub const HELP: Length = Length::points(15.0);
-    /// Letter spacing, in logical pixels, of [`LIST`] and [`HELP`] text. It holds their advance
+    /// Letter spacing, in logical pixels, of [`LIST`] text. It holds its advance
     /// near the reference's narrower proportional lettering.
     pub const NARROW_TRACKING_PX: f32 = -0.6;
+    /// Letter spacing, in logical pixels, of [`HELP`] text. At [`NARROW_TRACKING_PX`] the
+    /// Set Spells line was wider than the help bar, so its marquee cut the first letter. The
+    /// reference line fits.
+    pub const HELP_TRACKING_PX: f32 = -0.75;
+    /// Letter spacing, in logical pixels, of chat log and chat input text ([`BODY`]). The
+    /// untracked advance drew chat lines 1.09 to 1.16 of the reference width
+    /// (docs/ui-check-round2-record-implement-084c-w167-20261224.json).
+    pub const CHAT_TRACKING_PX: f32 = -0.7;
+    /// Width of one cell of tracked chat text. Chat indents and the composer's scroll count in
+    /// this cell, so they follow the drawn advance.
+    pub const CHAT_CELL_PX: f32 = BODY.pt() * super::MONO_ADVANCE_EM + CHAT_TRACKING_PX;
 }
 
 /// The software keyboard window, measured from the reference frame

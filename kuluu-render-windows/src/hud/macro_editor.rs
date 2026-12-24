@@ -230,6 +230,10 @@ const OPTIONS_BOTTOM: Length = Length::points(9.0);
 /// The Prev and Next arrows.
 const ARROW_WIDTH: f32 = 18.0;
 const ARROW_ROWS: u8 = 9;
+/// How far a grid cell's name box runs past the cell's content box. The
+/// reference shows "Nomin", which is wider than the content box, and cuts
+/// "LeftAns" to "LeftA" (artifacts/implement-084c-w154/pair_set.png).
+const NAME_OVERHANG: Length = Length::points(1.5);
 /// Bevy's default line height, so that a macro name clips to its first line.
 const NAME_LINE: Length = text_size::VALUE.times(1.2);
 
@@ -527,6 +531,7 @@ fn spawn_grid_cell(cells: &mut ChildSpawnerCommands, row: MacroRow, col: u8) {
             cell.spawn(Node {
                 height: NAME_LINE.val(),
                 flex_shrink: 0.0,
+                margin: UiRect::right((-NAME_OVERHANG).val()),
                 overflow: Overflow::clip(),
                 align_items: AlignItems::FlexStart,
                 ..default()
@@ -1004,6 +1009,20 @@ mod tests {
     use super::*;
     use crate::hud::chrome::PanelChrome;
     use kuluu_render_ui::input_mode::MenuStack;
+
+    /// The reference keeps "Nomin" and cuts "LeftAns" to "LeftA" and "Right..."
+    /// to "Right" in a set grid cell.
+    #[test]
+    fn the_name_box_holds_the_widest_name_the_reference_shows_and_no_more() {
+        let width =
+            |name| kuluu_render_ui::ui_font::menu_text_width_px(name, text_size::VALUE.pt());
+        let border = 2.0;
+        let name_box = menu_field::PLATE_WIDTH.pt() - border + NAME_OVERHANG.pt();
+        assert!(width("Nomin") <= name_box);
+        assert!(width("SoloPl") <= name_box);
+        assert!(width("LeftAn") > name_box);
+        assert!(width("RightT") > name_box);
+    }
 
     /// Frames 09-20: row wrap, row changes, and set paging through the edges.
     #[test]

@@ -456,20 +456,31 @@ pub(crate) fn spawn_column_header_bar(row: &mut ChildSpawnerCommands, on_cursor:
 /// Spawns a header row the cursor does not reach, with its label at the right
 /// end, such as the "Type" row over the Blue Magic spell list.
 pub(crate) fn spawn_list_header(list: &mut ChildSpawnerCommands, label: &str) {
-    list.spawn(Node {
-        justify_content: JustifyContent::FlexEnd,
-        padding: UiRect::horizontal(pt(ROW_GAP_PX)),
-        ..row_node()
-    })
-    .with_children(|row| {
-        spawn_column_header_bar(row, false);
-        row.spawn((
-            Text::new(label),
-            crate::hud::style::text_font(crate::hud::style::text_size::BODY.pt()),
-            TextColor(theme::TEXT),
-            row_label_layout(),
-        ));
-    });
+    let mut node = row_node();
+    place_header_label(&mut node);
+    list.spawn(node)
+        .with_children(|row| spawn_list_header_parts(row, label, false));
+}
+
+/// Sets a header row's label at its right end.
+pub(crate) fn place_header_label(node: &mut Node) {
+    node.justify_content = JustifyContent::FlexEnd;
+    node.padding = UiRect::horizontal(pt(ROW_GAP_PX));
+}
+
+/// The bar and label of a header row placed by [`place_header_label`].
+pub(crate) fn spawn_list_header_parts(
+    row: &mut ChildSpawnerCommands,
+    label: &str,
+    on_cursor: bool,
+) {
+    spawn_column_header_bar(row, on_cursor);
+    row.spawn((
+        Text::new(label),
+        crate::hud::style::text_font(crate::hud::style::text_size::BODY.pt()),
+        TextColor(theme::TEXT),
+        row_label_layout(),
+    ));
 }
 
 /// The label column of a list row: takes the slack the other columns leave and

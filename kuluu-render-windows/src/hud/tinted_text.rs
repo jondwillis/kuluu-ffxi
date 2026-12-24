@@ -125,6 +125,7 @@ pub fn sync_tinted_text(
         let style = RunStyle {
             font: font.cloned().unwrap_or_default(),
             line_height: line_height.copied().unwrap_or_default(),
+            letter_spacing: default(),
         };
         sync_line_runs(
             &mut commands,
