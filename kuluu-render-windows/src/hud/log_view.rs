@@ -8,7 +8,9 @@
 use bevy::prelude::*;
 use kuluu_snapshot::ChatChannel;
 
+use crate::hud::pixel_shape;
 use crate::hud::style::{self, theme};
+use crate::hud::typography::MenuLabelFace;
 use kuluu_render_ui::input_mode::{InputMode, PassiveCursorFocus};
 
 /// Title of the bar while the Log Window mode is active.
@@ -102,6 +104,31 @@ fn tab_colors(selected: bool) -> (Color, Color) {
     }
 }
 
+/// Points that a tab's angled edge cuts from its top left corner, each way.
+const TAB_NOTCH_PT: u8 = 3;
+
+/// Visible width of tab `i` while tab `selected` is open. The selected tab and
+/// the last tab show their full width; the next tab overlaps each other one.
+fn tab_width(i: usize, selected: usize) -> style::Length {
+    if i == selected || i + 1 == FULL_LOG_TABS.len() {
+        style::space::LOG_TAB_WIDTH
+    } else {
+        style::space::LOG_TAB_STEP
+    }
+}
+
+fn tab_radius(i: usize, selected: usize) -> BorderRadius {
+    let top_right = if tab_width(i, selected) == style::space::LOG_TAB_WIDTH {
+        style::space::LOG_TAB_RADIUS.val()
+    } else {
+        Val::ZERO
+    };
+    BorderRadius {
+        top_right,
+        ..BorderRadius::ZERO
+    }
+}
+
 const STRIP_HEIGHT_PX: f32 = 12.0;
 
 /// Height that the strip takes from a full-screen log.
@@ -148,24 +175,65 @@ pub fn spawn_tab_strip(p: &mut ChildSpawnerCommands) {
                     FullLogTabCell(i),
                     Node {
                         flex_shrink: 0.0,
+                        width: tab_width(i, 0).val(),
                         align_items: AlignItems::Center,
-                        padding: UiRect::horizontal(style::Length::points(2.0).val()),
-                        border_radius: BorderRadius::top(style::space::LOG_TAB_RADIUS.val()),
+                        padding: UiRect::left(style::space::LOG_TAB_INSET.val()),
+                        border_radius: tab_radius(i, 0),
+                        overflow: Overflow::clip_x(),
                         ..default()
                     },
                     BackgroundColor(tab_colors(false).0),
                 ))
-                .with_child((
-                    Text::new(*label),
-                    TextLayout {
-                        linebreak: bevy::text::LineBreak::NoWrap,
-                        ..default()
-                    },
-                    style::text_font(style::text_size::SMALL),
-                    TextColor(tab_colors(false).1),
-                ));
+                .with_children(|cell| {
+                    cell.spawn((
+                        Text::new(*label),
+                        TextLayout {
+                            linebreak: bevy::text::LineBreak::NoWrap,
+                            ..default()
+                        },
+                        style::text_font(style::text_size::SMALL),
+                        TextColor(tab_colors(false).1),
+                        MenuLabelFace,
+                        Node {
+                            flex_shrink: 0.0,
+                            ..default()
+                        },
+                    ));
+                    spawn_tab_edge(cell);
+                });
         }
     });
+}
+
+/// The tab's angled left edge: the notched corner and the seam below it.
+fn spawn_tab_edge(cell: &mut ChildSpawnerCommands) {
+    let size = f32::from(TAB_NOTCH_PT);
+    cell.spawn(Node {
+        position_type: PositionType::Absolute,
+        left: Val::ZERO,
+        top: Val::ZERO,
+        ..default()
+    })
+    .with_children(|corner| {
+        pixel_shape::spawn_shape(
+            corner,
+            size,
+            size,
+            &pixel_shape::corner_notch(TAB_NOTCH_PT),
+            theme::LOG_TAB_NOTCH,
+        );
+    });
+    cell.spawn((
+        Node {
+            position_type: PositionType::Absolute,
+            left: Val::ZERO,
+            top: style::Length::points(size).val(),
+            bottom: Val::ZERO,
+            width: style::Length::points(1.0).val(),
+            ..default()
+        },
+        BackgroundColor(theme::LOG_TAB_SEAM),
+    ));
 }
 
 /// Shows the strip while the full-screen log is open and highlights the
@@ -174,7 +242,10 @@ fn update_tab_strip(
     mode: Res<InputMode>,
     view: Res<LogViewMode>,
     mut strips: Query<(&mut Node, &Children), With<FullLogTabStrip>>,
-    mut cells: Query<(&FullLogTabCell, &mut BackgroundColor, &Children)>,
+    mut cells: Query<
+        (&FullLogTabCell, &mut Node, &mut BackgroundColor, &Children),
+        Without<FullLogTabStrip>,
+    >,
     mut labels: Query<&mut TextColor>,
 ) {
     let selected = match &*mode {
@@ -191,7 +262,12 @@ fn update_tab_strip(
             node.display = want;
         }
         for cell in cell_children.iter() {
-            if let Ok((FullLogTabCell(i), mut bg, children)) = cells.get_mut(cell) {
+            if let Ok((FullLogTabCell(i), mut cell_node, mut bg, children)) = cells.get_mut(cell) {
+                let width = tab_width(*i, selected).val();
+                if cell_node.width != width {
+                    cell_node.width = width;
+                    cell_node.border_radius = tab_radius(*i, selected);
+                }
                 let (fill, label) = tab_colors(*i == selected);
                 if bg.0 != fill {
                     bg.0 = fill;
@@ -269,6 +345,48 @@ mod tests {
         assert_eq!(&FULL_LOG_TABS[..4], ["Window 1", "Say", "Tell", "Party"]);
         assert_eq!(&FULL_LOG_TABS[6..8], ["Assist E", "Assist J"]);
         assert_eq!(FULL_LOG_TABS[9], "Shout");
+    }
+
+    #[test]
+    fn each_tab_clips_an_italic_label_and_draws_its_angled_edge() {
+        let mut app = App::new();
+        app.insert_resource(InputMode::PassiveCursor(PassiveCursorState {
+            chat_expanded: true,
+            full_log_tab: 2,
+            ..PassiveCursorState::fresh_chat()
+        }))
+        .add_plugins(LogViewPlugin);
+        app.world_mut()
+            .commands()
+            .spawn(Node::default())
+            .with_children(spawn_tab_strip);
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let mut cells = world.query::<(&FullLogTabCell, &Node, &Children)>();
+        let cells: Vec<(usize, Node, Vec<Entity>)> = cells
+            .iter(world)
+            .map(|(c, node, children)| (c.0, node.clone(), children.to_vec()))
+            .collect();
+        assert_eq!(cells.len(), FULL_LOG_TABS.len());
+        for (i, node, children) in cells {
+            assert_eq!(node.overflow, Overflow::clip_x(), "tab {i}");
+            let full = i == 2 || i + 1 == FULL_LOG_TABS.len();
+            let width = if full {
+                style::space::LOG_TAB_WIDTH
+            } else {
+                style::space::LOG_TAB_STEP
+            };
+            assert_eq!(node.width, width.val(), "tab {i}");
+            assert!(world.get::<MenuLabelFace>(children[0]).is_some());
+            let corner = world.get::<Children>(children[1]).unwrap()[0];
+            let rows = world.get::<Children>(corner).unwrap();
+            assert_eq!(rows.len(), usize::from(TAB_NOTCH_PT), "tab {i}");
+            assert_eq!(
+                world.get::<BackgroundColor>(rows[0]).unwrap().0,
+                theme::LOG_TAB_NOTCH
+            );
+        }
     }
 
     #[test]
