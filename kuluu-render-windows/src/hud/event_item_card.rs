@@ -10,6 +10,9 @@
 //! [`crate::hud::event_query::BaselineEventDialogPlugin`] owns the card's
 //! update. The card is a child of the bottom-left stack, so it closes with
 //! the event, the zone and the session.
+//!
+//! The synthesis result card ([`crate::hud::synthesis_result_card`]) is a
+//! second card of the same layout; [`show_item_card`] fills either one.
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
@@ -32,6 +35,15 @@ const CARD_ROWS: usize = style::DETAIL_ROWS;
 #[derive(Component)]
 pub struct EventItemCard;
 
+/// The parts of one item card, held on its root.
+#[derive(Component)]
+pub struct ItemCardParts {
+    name: Entity,
+    rows: Vec<Entity>,
+    badges: Entity,
+    icon: Entity,
+}
+
 #[derive(Component)]
 pub struct EventItemCardBadges;
 
@@ -52,10 +64,9 @@ pub(super) struct ItemArt<'w> {
     images: ResMut<'w, Assets<Image>>,
 }
 
-/// The card's parts that the update writes.
+/// The card parts that a fill writes, addressed through [`ItemCardParts`].
 #[derive(SystemParam)]
-pub(super) struct CardParts<'w, 's> {
-    cards: Query<'w, 's, &'static mut Node, With<EventItemCard>>,
+pub(super) struct CardText<'w, 's> {
     names: Query<'w, 's, &'static mut Text, (With<EventItemCardName>, Without<EventItemCardRow>)>,
     rows: Query<
         'w,
@@ -67,14 +78,23 @@ pub(super) struct CardParts<'w, 's> {
             &'static mut TextColor,
             &'static mut TextLayout,
         ),
-        (Without<EventItemCardName>, Without<EventItemCard>),
+        (Without<EventItemCardName>, Without<ItemCardParts>),
     >,
     icons: Query<'w, 's, &'static mut ImageNode, With<EventItemCardIcon>>,
     badges: Query<'w, 's, &'static mut DetailBadges, With<EventItemCardBadges>>,
 }
 
-/// Spawns the hidden item card inside the bottom-left stack's compass column.
+/// Spawns the hidden event item card inside the bottom-left stack's compass column.
 pub fn spawn_event_item_card_as_child(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
+    spawn_item_card(col, placeholder, EventItemCard);
+}
+
+/// Spawns a hidden item card whose root carries `marker`.
+pub(super) fn spawn_item_card(
+    col: &mut ChildSpawnerCommands,
+    placeholder: Handle<Image>,
+    marker: impl Component,
+) {
     let (mut n, bg, bd) = crate::hud::chrome::menu_frame();
     n.width = style::Length::points(DETAIL_WIDTH_PX).val();
     n.max_width = Val::Percent(100.0);
@@ -87,15 +107,19 @@ pub fn spawn_event_item_card_as_child(col: &mut ChildSpawnerCommands, placeholde
     // Offset the card toward the log without changing its parent's intrinsic height.
     n.top = style::Length::points(2.0).val();
     n.display = Display::None;
-    col.spawn((
-        EventItemCard,
+    let mut card = col.spawn((
+        marker,
         crate::hud::item_screen::CoversCompassClock,
         n,
         bg,
         bd,
-    ))
-    .with_children(|p| {
-        p.spawn((EventItemCardBadges, DetailBadges::node()));
+    ));
+    let mut name = Entity::PLACEHOLDER;
+    let mut rows = Vec::with_capacity(CARD_ROWS);
+    let mut badges = Entity::PLACEHOLDER;
+    let mut icon = Entity::PLACEHOLDER;
+    card.with_children(|p| {
+        badges = p.spawn((EventItemCardBadges, DetailBadges::node())).id();
         p.spawn(Node {
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::FlexStart,
@@ -104,17 +128,19 @@ pub fn spawn_event_item_card_as_child(col: &mut ChildSpawnerCommands, placeholde
             ..default()
         })
         .with_children(|h| {
-            h.spawn((
-                EventItemCardIcon,
-                Node {
-                    width: style::Length::points(DETAIL_ICON_PX).val(),
-                    height: style::Length::points(DETAIL_ICON_PX).val(),
-                    margin: UiRect::top(style::Length::points(8.0).val()),
-                    flex_shrink: 0.0,
-                    ..default()
-                },
-                ImageNode::new(placeholder),
-            ));
+            icon = h
+                .spawn((
+                    EventItemCardIcon,
+                    Node {
+                        width: style::Length::points(DETAIL_ICON_PX).val(),
+                        height: style::Length::points(DETAIL_ICON_PX).val(),
+                        margin: UiRect::top(style::Length::points(8.0).val()),
+                        flex_shrink: 0.0,
+                        ..default()
+                    },
+                    ImageNode::new(placeholder),
+                ))
+                .id();
             h.spawn(Node {
                 flex_direction: FlexDirection::Column,
                 flex_grow: 1.0,
@@ -123,21 +149,23 @@ pub fn spawn_event_item_card_as_child(col: &mut ChildSpawnerCommands, placeholde
                 ..default()
             })
             .with_children(|c| {
-                c.spawn((
-                    EventItemCardName,
-                    Text::new(String::new()),
-                    style::text_font(DETAIL_FONT_PX),
-                    LineHeight::Px(DETAIL_LINE_PX),
-                    TextLayout::no_wrap(),
-                    TextColor(theme::TITLE),
-                    Node {
-                        overflow: Overflow::clip(),
-                        max_width: Val::Percent(100.0),
-                        ..default()
-                    },
-                ));
+                name = c
+                    .spawn((
+                        EventItemCardName,
+                        Text::new(String::new()),
+                        style::text_font(DETAIL_FONT_PX),
+                        LineHeight::Px(DETAIL_LINE_PX),
+                        TextLayout::no_wrap(),
+                        TextColor(theme::TITLE),
+                        Node {
+                            overflow: Overflow::clip(),
+                            max_width: Val::Percent(100.0),
+                            ..default()
+                        },
+                    ))
+                    .id();
                 for i in 0..CARD_ROWS {
-                    c.spawn((
+                    let row = c.spawn((
                         EventItemCardRow(i),
                         crate::hud::tinted_text::TintedText::default(),
                         style::text_font(DETAIL_FONT_PX),
@@ -150,9 +178,16 @@ pub fn spawn_event_item_card_as_child(col: &mut ChildSpawnerCommands, placeholde
                             ..default()
                         },
                     ));
+                    rows.push(row.id());
                 }
             });
         });
+    });
+    card.insert(ItemCardParts {
+        name,
+        rows,
+        badges,
+        icon,
     });
 }
 
@@ -163,20 +198,32 @@ pub(super) fn update_event_item_card(
     hud_hidden: Option<Res<kuluu_render_ui::hud_hide::HudHidden>>,
     house_menu: Option<Res<crate::hud::dialog::MogHouseMenuOwned>>,
     mut art: ItemArt,
-    mut parts: CardParts,
+    mut cards: Query<(&mut Node, &ItemCardParts), With<EventItemCard>>,
+    mut card: CardText,
 ) {
     let item =
         crate::hud::event_query::presented(&state, hud_hidden.as_deref(), house_menu.as_deref())
             .and_then(|dialog| dialog.item_card);
+    for (mut node, parts) in &mut cards {
+        show_item_card(item, &mut node, parts, &mut art, &mut card);
+    }
+}
+
+/// Shows `item` in one card, or hides the card for `None`.
+pub(super) fn show_item_card(
+    item: Option<u16>,
+    node: &mut Mut<Node>,
+    parts: &ItemCardParts,
+    art: &mut ItemArt,
+    card: &mut CardText,
+) {
     let want = if item.is_some() {
         Display::Flex
     } else {
         Display::None
     };
-    for mut node in &mut parts.cards {
-        if node.display != want {
-            node.display = want;
-        }
+    if node.display != want {
+        node.display = want;
     }
     let Some(item) = item else {
         return;
@@ -185,8 +232,8 @@ pub(super) fn update_event_item_card(
     let (name, rows, charge_row, footer_row, badge_input, icon) =
         match (art.dat_root.as_deref(), art.cache.as_deref_mut()) {
             (Some(root), Some(cache)) => {
-                let (name, card, _) = item_ui::focus_event_card(item, root, cache);
-                let page = card.page(0, CARD_ROWS, Vec::new());
+                let (name, layout, _) = item_ui::focus_event_card(item, root, cache);
+                let page = layout.page(0, CARD_ROWS, Vec::new());
                 let rows = page.rows_with_arrow();
                 let badge_input = item_ui::badge_input(Some(item), root, cache);
                 (
@@ -210,12 +257,15 @@ pub(super) fn update_event_item_card(
             ),
         };
     let name = kuluu_render_ui::ui_font::drawable_text(&name).into_owned();
-    for mut text in &mut parts.names {
+    if let Ok(mut text) = card.names.get_mut(parts.name) {
         if text.0 != name {
             text.0.clone_from(&name);
         }
     }
-    for (slot, mut text, mut node, mut color, mut layout) in &mut parts.rows {
+    for &row in &parts.rows {
+        let Ok((slot, mut text, mut node, mut color, mut layout)) = card.rows.get_mut(row) else {
+            continue;
+        };
         let line = rows.get(slot.0).cloned().unwrap_or_default();
         if text.0 != line {
             text.0.clone_from(&line);
@@ -235,10 +285,10 @@ pub(super) fn update_event_item_card(
             layout.justify = want_justify;
         }
     }
-    for mut image in &mut parts.icons {
-        set_icon(&mut image, icon.clone());
+    if let Ok(mut image) = card.icons.get_mut(parts.icon) {
+        set_icon(&mut image, icon);
     }
-    for mut row in &mut parts.badges {
+    if let Ok(mut row) = card.badges.get_mut(parts.badges) {
         if row.input != badge_input {
             row.input = badge_input;
         }

@@ -85,6 +85,7 @@ pub mod speaker_panel;
 #[cfg(test)]
 mod spell_catalog_input_tests;
 pub mod synthesis;
+pub mod synthesis_result_card;
 pub mod tinted_text;
 pub mod widescan_tracking;
 pub use art::{
@@ -304,7 +305,8 @@ pub fn spawn_bottom_left_stack(
                 }
 
                 item_screen::spawn_item_detail_card_as_child(col, icon_placeholder.clone());
-                event_item_card::spawn_event_item_card_as_child(col, icon_placeholder);
+                event_item_card::spawn_event_item_card_as_child(col, icon_placeholder.clone());
+                synthesis_result_card::spawn_synthesis_result_card_as_child(col, icon_placeholder);
 
                 // NavigationHudPlugin fills this slot with the compass,
                 // clock and weather icon.
