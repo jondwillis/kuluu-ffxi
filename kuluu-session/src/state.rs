@@ -4528,10 +4528,6 @@ pub enum AgentCommand {
 
     StopMove,
 
-    /// Client-side height repair for the under-every-floor wedge (kuluu-mo4q).
-    /// The identity and horizontal coordinates identify the position whose
-    /// height was diagnosed; the session applies `z` only while they still
-    /// match.
     /// The place the host's collision left the local player during a scripted
     /// event walk. `blocked` says a wall or obstacle shortened the step.
     EventWalkResolved {
@@ -4540,6 +4536,10 @@ pub enum AgentCommand {
         z: f32,
         blocked: bool,
     },
+    /// Client-side height repair for the under-every-floor wedge (kuluu-mo4q).
+    /// The identity and horizontal coordinates identify the position whose
+    /// height was diagnosed; the session applies `z` only while they still
+    /// match.
     GroundCorrection {
         #[serde(default)]
         zone_id: u16,

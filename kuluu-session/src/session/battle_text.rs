@@ -1395,12 +1395,15 @@ pub(super) fn party_request_received_line(sender: &str) -> ChatLine {
     line
 }
 
-/// The system line after a View Request option drops requests. The log mode
-/// is unobserved; it follows the search result lines.
+/// The log mode of the request-removed line. It is unobserved; it follows the
+/// search result lines.
+const REQUEST_REMOVED_LOG_MODE: u8 = 121;
+
+/// The system line after a View Request option drops requests.
 pub(super) fn party_request_removed_line(all: bool) -> ChatLine {
     let mut line = party_request_line("");
     line.channel = ChatChannel::GameMessage {
-        log_mode: Some(121),
+        log_mode: Some(REQUEST_REMOVED_LOG_MODE),
     };
     line.text = if all {
         "All requests to join have been deleted.".into()

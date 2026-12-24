@@ -659,9 +659,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.24.3.2",
    "evidence": "Menu, help, dim Remove All, grid, gear and slot lists, wear and Unequip All matched (w84). The close view's opening turn and Down from Unequip All to Main matched in a w88 launch (artifacts/implement-1462-w88/x1_kuluu.png artifacts/implement-1462-w88/v2_kuluu.png); docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json",
-   "identity": "november",
-   "reason": "Menu rows, help lines, dim Remove All, grid, gear list, slot list, card, wear, take off and Unequip All matched in a paired launch of commit 4e6b1e34e before its last changes: the close view's opening turn and the Down wrap from Unequip All.",
-   "reason_class": "needs-fix"
+   "identity": "november"
   },
   {
    "family": "mog-house",
@@ -669,9 +667,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.24.3.2",
    "evidence": "Menu, view, slot step and stored slot matched on 1F (w84). Red cursor outline and blue free-slot outlines matched in a w88 launch (artifacts/implement-1462-w88/q10_kuluu.png against artifacts/implement-1462-w84/q7_ref.png); docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json",
-   "identity": "november",
-   "reason": "Menu, view, wall outlines, slot step and stored slot matched in a paired launch. The redder cursor outline and the blue free-slot outlines were added after that launch and are not yet seen in Kuluu.",
-   "reason_class": "needs-fix"
+   "identity": "november"
   },
   {
    "family": "mog-house",
