@@ -1171,11 +1171,11 @@ mod tests {
                 .collect()
         };
 
-        let stored = ffxi_proto::text::decode_stored(b"/s \xFD\x02\x02\x01\x11\xFD");
+        let stored = ffxi_proto::text::decode_stored(b"/say \xFD\x02\x02\x01\x11\xFD");
         app.world_mut().resource_mut::<MacroRun>().start(&[stored]);
         let from_macro = sent(&mut app);
 
-        let drafted = format!("/s {}", ffxi_proto::autotranslate::draft_token(1, 0x11));
+        let drafted = format!("/say {}", ffxi_proto::autotranslate::draft_token(1, 0x11));
         app.insert_resource(InputMode::Chat(
             kuluu_render::input_mode::ChatBuffer::with_prefix(&drafted),
         ));
