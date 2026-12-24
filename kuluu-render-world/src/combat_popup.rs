@@ -6,7 +6,11 @@
 //!   player character and a monster. A new popup on the same actor draws at the same place over an
 //!   older one; popups do not stack.
 //! - HP a spell restores shows as a blue-white number over the one healed, the player or another
-//!   character outside the party, for about 0.6 s; it takes the damage numbers' size and motion.
+//!   character outside the party, for about 0.6 s; it takes the damage numbers' size and motion
+//!   and rests about a tenth of a yalm lower.
+//! - While a damage or recovery number moves, a coloured echo trails it: blue behind a recovery,
+//!   dim red behind damage
+//!   (docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json).
 //! - Config > Misc. > Damage Display Log draws no popups (`kuluu_render_core::damage_display`).
 //! - Damage on another actor is near white over pink; damage on the local player is salmon
 //!   red; "Miss!" is light green. All have a dark outline and bold oblique glyphs, filled with a
@@ -105,9 +109,38 @@ const OTHER_DAMAGE_FILL: (Color, Color) =
 const SELF_DAMAGE_FILL: (Color, Color) =
     (Color::srgb_u8(248, 128, 124), Color::srgb_u8(240, 100, 96));
 const MISS_FILL: (Color, Color) = (Color::srgb_u8(230, 255, 230), Color::srgb_u8(172, 232, 172));
-/// HP recovery reads blue-white in the reference (survey-67d9-p13 "cyan-white", e1c4-xu "blue-white").
+/// HP recovery reads cyan-white in the reference. The ends come from lossless frames, as recorded
+/// in docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json.
 const RECOVERY_FILL: (Color, Color) =
-    (Color::srgb_u8(244, 252, 255), Color::srgb_u8(170, 214, 252));
+    (Color::srgb_u8(190, 253, 253), Color::srgb_u8(154, 230, 253));
+
+/// The copy of a number that trails it while it moves.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct EchoLook {
+    color: Color,
+    /// Multiplies the popup's own opacity.
+    strength: f32,
+}
+
+/// Read from one lossless reference frame of a recovery number
+/// (docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json).
+const RECOVERY_ECHO: EchoLook = EchoLook {
+    color: Color::srgb_u8(20, 60, 220),
+    strength: 1.0,
+};
+/// The colour is that of the reference's damage echo element. The strength is chosen by eye: no
+/// frame isolates it (docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json).
+const DAMAGE_ECHO: EchoLook = EchoLook {
+    color: Color::srgb_u8(150, 38, 38),
+    strength: 0.4,
+};
+/// Game frames by which the echo's position lags the number. The reference trail is 3 to 5 px of
+/// a 720-line frame, one to two frames of the bounce.
+const ECHO_LAG_FRAMES: f32 = 1.0;
+/// Rise differences below this, in yalms, count as holding still.
+const ECHO_STILL_YALMS: f32 = 1e-4;
+/// How far an echo sorts behind its own number, in yalms, so the fill blends over it.
+const ECHO_SORT_STEP: f32 = 0.01;
 
 /// World-space drop below the nameplate anchor of the popup's first opaque frame. With the
 /// number's settled bounce it rests 0.5 yalm under the anchor, then [`POPUP_LIFT`] raises it on
@@ -116,6 +149,10 @@ const RECOVERY_FILL: (Color, Color) =
 /// fitted on the player only.
 const NUMBER_DROP: f32 = 0.41;
 const MISS_DROP: f32 = 0.65;
+/// How much lower than damage a recovery number rests: the reference places its recovery element
+/// 0.11 yalm below its damage element
+/// (docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json).
+const RECOVERY_EXTRA_DROP: f32 = 0.11;
 /// Screen-space rise of every popup above its projected point: half the full-size numeral
 /// height. It does not shrink with distance, which is what brings a far number up to the name.
 /// A point of a 720-line frame, like the sizes.
@@ -162,6 +199,10 @@ const NUMBER_BOUNCE: [f32; 11] = [
 const MISS_BOUNCE: [f32; 11] = [
     0.055, 0.0, -0.025, -0.017, 0.009, 0.055, 0.092, 0.108, 0.106, 0.087, 0.074,
 ];
+/// Fits [`NUMBER_BOUNCE`] to the reference's amplitude for damage and recovery numbers
+/// (docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json). "Miss!" was not
+/// measured there and keeps its keyframes unscaled.
+const NUMBER_BOUNCE_SCALE: f32 = 0.8;
 
 /// The baseline combat presentation that rides on the action routines: the skillchain effect,
 /// the floating combat text and the battle-log release. Each member can be disabled on its own.
@@ -263,7 +304,8 @@ impl PopupStyle {
     fn drop(self) -> f32 {
         match self {
             Self::Miss => MISS_DROP,
-            _ => NUMBER_DROP,
+            Self::Recovery => NUMBER_DROP + RECOVERY_EXTRA_DROP,
+            Self::OtherDamage | Self::SelfDamage => NUMBER_DROP,
         }
     }
 
@@ -271,6 +313,21 @@ impl PopupStyle {
         match self {
             Self::Miss => &MISS_BOUNCE,
             _ => &NUMBER_BOUNCE,
+        }
+    }
+
+    fn bounce_scale(self) -> f32 {
+        match self {
+            Self::Miss => 1.0,
+            _ => NUMBER_BOUNCE_SCALE,
+        }
+    }
+
+    fn echo(self) -> Option<EchoLook> {
+        match self {
+            Self::Recovery => Some(RECOVERY_ECHO),
+            Self::OtherDamage | Self::SelfDamage => Some(DAMAGE_ECHO),
+            Self::Miss => None,
         }
     }
 }
@@ -281,6 +338,12 @@ pub struct CombatPopup {
     pub target_id: u32,
     pub style: PopupStyle,
     pub age: f32,
+}
+
+/// The echo of one popup. It shares that popup's text and size, and leaves with it.
+#[derive(Component, Debug, Clone, Copy)]
+struct PopupEcho {
+    popup: Entity,
 }
 
 /// A popup's rastered size in ems, outline padding included.
@@ -311,11 +374,21 @@ pub fn popup_rise(style: PopupStyle, frame: f32) -> f32 {
     let last = keys.len() - 1;
     let frame = frame.max(0.0);
     let i = frame.floor() as usize;
-    if i >= last {
-        return keys[last] - style.drop();
-    }
-    let t = frame - i as f32;
-    keys[i] + (keys[i + 1] - keys[i]) * t - style.drop()
+    let key = if i >= last {
+        keys[last]
+    } else {
+        let t = frame - i as f32;
+        keys[i] + (keys[i + 1] - keys[i]) * t
+    };
+    key * style.bounce_scale() - style.drop()
+}
+
+/// Where the echo of a popup at `frame` stands, as [`popup_rise`] measures it, or `None` when the
+/// style has no echo or the number has not moved over the lag.
+fn echo_rise(style: PopupStyle, frame: f32) -> Option<f32> {
+    style.echo()?;
+    let past = popup_rise(style, frame - ECHO_LAG_FRAMES);
+    ((popup_rise(style, frame) - past).abs() > ECHO_STILL_YALMS).then_some(past)
 }
 
 struct PendingBatch {
@@ -549,21 +622,44 @@ fn spawn_popup(
         OUTLINE_COLOR,
         OUTLINE.pt() / style.size().pt(),
     );
+    let popup = commands
+        .spawn((
+            InGameEntity,
+            CombatPopup {
+                target_id: result.target_id,
+                style,
+                age: 0.0,
+            },
+            PopupExtent {
+                width_em: raster.width_em,
+                height_em: raster.height_em,
+            },
+            FinalPassQuad {
+                texture: images.add(raster.image),
+                alpha: 0.0,
+                sort_behind: SORT_BEHIND_NAME,
+            },
+            Transform::from_translation(Vec3::new(0.0, -1_000_000.0, 0.0)),
+            Visibility::Hidden,
+        ))
+        .id();
+    let Some(look) = style.echo() else {
+        return;
+    };
+    let echo = raster::raster_popup(
+        &face.0,
+        &text,
+        (look.color, look.color),
+        look.color,
+        OUTLINE.pt() / style.size().pt(),
+    );
     commands.spawn((
         InGameEntity,
-        CombatPopup {
-            target_id: result.target_id,
-            style,
-            age: 0.0,
-        },
-        PopupExtent {
-            width_em: raster.width_em,
-            height_em: raster.height_em,
-        },
+        PopupEcho { popup },
         FinalPassQuad {
-            texture: images.add(raster.image),
+            texture: images.add(echo.image),
             alpha: 0.0,
-            sort_behind: SORT_BEHIND_NAME,
+            sort_behind: SORT_BEHIND_NAME + ECHO_SORT_STEP,
         },
         Transform::from_translation(Vec3::new(0.0, -1_000_000.0, 0.0)),
         Visibility::Hidden,
@@ -579,7 +675,7 @@ type ActorAnchorQuery<'w, 's> = Query<
         Option<&'static NameplateLocator>,
         Has<MountedRider>,
     ),
-    Without<CombatPopup>,
+    (Without<CombatPopup>, Without<PopupEcho>),
 >;
 
 /// The depth factor an overhead name of `lettering` takes at this view depth, relative to its
@@ -611,12 +707,54 @@ impl NameScale<'_> {
     }
 }
 
-/// Ages every popup, places it over its target's projected anchor, scales it with the
-/// target's nameplate and applies its opacity. A popup whose target left the scene goes with it.
+/// Where one quad of a popup goes this frame.
+#[derive(Clone, Copy)]
+struct Placed {
+    transform: Transform,
+    /// Yalms from the quad back to the depth of the name anchor.
+    behind: f32,
+    alpha: f32,
+}
+
+/// The quads of one live popup this frame. `None` hides a quad.
+#[derive(Clone, Copy)]
+struct PopupPlacement {
+    fill: Option<Placed>,
+    echo: Option<Placed>,
+}
+
+fn apply_placement(
+    placed: Option<Placed>,
+    sort_step: f32,
+    transform: &mut Transform,
+    quad: &mut FinalPassQuad,
+    vis: &mut Visibility,
+) {
+    let Some(placed) = placed else {
+        *vis = Visibility::Hidden;
+        return;
+    };
+    *transform = placed.transform;
+    *vis = Visibility::Visible;
+    quad.alpha = placed.alpha;
+    // Sort at the name's depth, then a step behind it.
+    quad.sort_behind = placed.behind.max(0.0) + SORT_BEHIND_NAME + sort_step;
+}
+
+/// Ages every popup, places it and its echo over its target's projected anchor, scales them with
+/// the target's nameplate and applies their opacity. A popup whose target left the scene goes
+/// with it, and an echo goes with its popup.
 fn layout_combat_popups(
     time: Res<Time>,
     names: NameScale,
-    cam_q: Query<(&Transform, &Projection), (With<OperatorCamera>, Without<CombatPopup>)>,
+    cam_q: Query<
+        (&Transform, &Projection),
+        (
+            With<OperatorCamera>,
+            Without<CombatPopup>,
+            Without<PopupEcho>,
+        ),
+    >,
     actors: ActorAnchorQuery,
     mut popups: Query<(
         Entity,
@@ -626,9 +764,19 @@ fn layout_combat_popups(
         &mut Transform,
         &mut Visibility,
     )>,
+    mut echoes: Query<
+        (
+            Entity,
+            &PopupEcho,
+            &mut FinalPassQuad,
+            &mut Transform,
+            &mut Visibility,
+        ),
+        Without<CombatPopup>,
+    >,
     mut commands: Commands,
 ) {
-    if popups.is_empty() {
+    if popups.is_empty() && echoes.is_empty() {
         return;
     }
     let anchors: HashMap<u32, Option<Vec3>> = actors
@@ -643,6 +791,7 @@ fn layout_combat_popups(
             _ => None,
         });
     let dt = time.delta_secs();
+    let mut placements: HashMap<Entity, PopupPlacement> = HashMap::new();
     for (entity, mut popup, extent, mut quad, mut transform, mut vis) in &mut popups {
         let frame = popup.age * FRAME_RATE;
         popup.age += dt;
@@ -651,44 +800,57 @@ fn layout_combat_popups(
             commands.entity(entity).try_despawn();
             continue;
         };
-        let placed = anchor
-            .zip(camera.as_ref())
-            .and_then(|(anchor, (cam, half_fov_tan))| {
-                let forward = Vec3::from(cam.forward());
-                let world = anchor + Vec3::Y * popup_rise(popup.style, frame);
-                let depth = (world - cam.translation).dot(forward);
-                let scale = names.at(depth)?;
-                // World height of the whole viewport at this depth.
-                let view_height = 2.0 * depth * half_fov_tan;
-                let em = popup.style.size().pt() / FRAME_LINES * view_height * scale;
-                let lift = POPUP_LIFT.pt() / FRAME_LINES * view_height;
-                let anchor_depth = (anchor - cam.translation).dot(forward);
-                let lateral = (anchor - cam.translation).dot(Vec3::from(cam.right()));
-                let center = world
-                    + Vec3::from(cam.up()) * lift
-                    + Vec3::from(cam.right()) * popup_push(lateral, anchor_depth);
-                let (center, size) = lead_toward_eye(cam.translation, forward, center);
-                let behind = anchor_depth - (center - cam.translation).dot(forward);
-                let placement = Transform {
+        let style = popup.style;
+        let place = |rise: f32, alpha: f32| -> Option<Placed> {
+            let (anchor, (cam, half_fov_tan)) = anchor.zip(camera.as_ref())?;
+            let forward = Vec3::from(cam.forward());
+            let world = anchor + Vec3::Y * rise;
+            let depth = (world - cam.translation).dot(forward);
+            let scale = names.at(depth)?;
+            // World height of the whole viewport at this depth.
+            let view_height = 2.0 * depth * half_fov_tan;
+            let em = style.size().pt() / FRAME_LINES * view_height * scale;
+            let lift = POPUP_LIFT.pt() / FRAME_LINES * view_height;
+            let anchor_depth = (anchor - cam.translation).dot(forward);
+            let lateral = (anchor - cam.translation).dot(Vec3::from(cam.right()));
+            let center = world
+                + Vec3::from(cam.up()) * lift
+                + Vec3::from(cam.right()) * popup_push(lateral, anchor_depth);
+            let (center, size) = lead_toward_eye(cam.translation, forward, center);
+            Some(Placed {
+                transform: Transform {
                     translation: center,
                     rotation: cam.rotation,
                     scale: Vec3::new(
-                        extent.width_em * em * popup.style.stretch() * size,
+                        extent.width_em * em * style.stretch() * size,
                         extent.height_em * em * size,
                         1.0,
                     ),
-                };
-                Some((placement, behind))
-            });
-        match placed {
-            Some((placement, behind)) => {
-                *transform = placement;
-                *vis = Visibility::Visible;
-                quad.alpha = alpha;
-                // Sort at the name's depth, then a step behind it.
-                quad.sort_behind = behind.max(0.0) + SORT_BEHIND_NAME;
-            }
-            None => *vis = Visibility::Hidden,
+                },
+                behind: anchor_depth - (center - cam.translation).dot(forward),
+                alpha,
+            })
+        };
+        let placement = PopupPlacement {
+            fill: place(popup_rise(style, frame), alpha),
+            echo: style
+                .echo()
+                .zip(echo_rise(style, frame))
+                .and_then(|(look, rise)| place(rise, alpha * look.strength)),
+        };
+        apply_placement(placement.fill, 0.0, &mut transform, &mut quad, &mut vis);
+        placements.insert(entity, placement);
+    }
+    for (entity, echo, mut quad, mut transform, mut vis) in &mut echoes {
+        match placements.get(&echo.popup) {
+            Some(placement) => apply_placement(
+                placement.echo,
+                ECHO_SORT_STEP,
+                &mut transform,
+                &mut quad,
+                &mut vis,
+            ),
+            None => commands.entity(entity).try_despawn(),
         }
     }
 }
