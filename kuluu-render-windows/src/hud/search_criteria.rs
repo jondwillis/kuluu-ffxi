@@ -4,7 +4,8 @@
 //! The reference opens each criterion in the right-hand Search window. Job,
 //! Country, Race and Rank draw pill lists; Name and the two level criteria draw
 //! a small form with OK and Cancel. The refine menu is the same window with
-//! fifteen rows. Labels come from the install's tables where they exist
+//! fifteen rows. A form box takes the shared pointer until it is being typed in.
+//! Labels come from the install's tables where they exist
 //! (`ffxi_dat::menu_text`), and the help lines come from its menu help table.
 //! The menu stack carries the open window; the native owner changes it and
 //! this module draws it.
@@ -14,6 +15,8 @@ use ffxi_dat::MenuTextTable;
 
 use super::chrome::menu_frame;
 use super::layout::{HudPlace, HudRegion};
+use super::menu_cell_art::MenuCellArtPlugin;
+use super::menu_field::{self, MenuField, MenuFieldKind, MenuFieldPlugin};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::style::{self, space, text_size, theme, Length};
 use kuluu_render_core::dat_root::SharedDatRoot;
@@ -366,6 +369,12 @@ impl Plugin for SearchCriteriaPresentationPlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
+        if !app.is_plugin_added::<MenuFieldPlugin>() {
+            app.add_plugins(MenuFieldPlugin);
+        }
+        if !app.is_plugin_added::<MenuCellArtPlugin>() {
+            app.add_plugins(MenuCellArtPlugin);
+        }
         app.init_resource::<SearchCriteriaText>()
             .add_systems(self.spawn_schedule, (spawn_list_window, spawn_form_windows))
             .add_systems(
@@ -462,19 +471,14 @@ enum FormPart {
     MinLabel,
     MaxLabel,
     Tilde,
-    MinPointer,
-    MaxPointer,
     MinBox,
     MaxBox,
     MinValue,
     MaxValue,
-    OkPointer,
-    CancelPointer,
     OkBox,
     CancelBox,
     OkLabel,
     CancelLabel,
-    NamePointer,
     NameBox,
     NameLabel,
     NameValue,
@@ -493,26 +497,28 @@ fn form_text(part: FormPart, text: &str, size: Length, color: Color) -> impl Bun
     )
 }
 
-fn form_box(part: FormPart, width: Option<f32>, fill: Color) -> impl Bundle {
-    (
-        part,
-        Node {
-            min_width: width.map(|w| Length::points(w).val()).unwrap_or(Val::Auto),
-            padding: UiRect::horizontal(space::GUTTER.times(2.0).val()),
-            align_items: AlignItems::Center,
-            justify_content: JustifyContent::Center,
-            border: UiRect::all(Length::points(1.0).val()),
-            border_radius: BorderRadius::all(Length::points(5.0).val()),
-            flex_grow: if matches!(part, FormPart::NameBox) {
-                1.0
-            } else {
-                0.0
-            },
-            ..default()
-        },
-        BackgroundColor(fill),
-        BorderColor::all(theme::CELL_EDGE),
-    )
+/// Spawns a shared text field or button plate holding `content`.
+fn spawn_form_box(
+    parent: &mut ChildSpawnerCommands,
+    part: FormPart,
+    kind: MenuFieldKind,
+    width: Option<f32>,
+    content: impl FnOnce(&mut ChildSpawnerCommands),
+) {
+    let (state, mut node, fill, edge) = menu_field::field(kind);
+    node.min_width = width.map(|w| Length::points(w).val()).unwrap_or(Val::Auto);
+    node.padding = UiRect::horizontal(space::GUTTER.times(2.0).val());
+    node.justify_content = JustifyContent::Center;
+    node.border_radius = BorderRadius::all(Length::points(5.0).val());
+    if part == FormPart::NameBox {
+        node.flex_grow = 1.0;
+    }
+    parent
+        .spawn((part, state, node, fill, edge))
+        .with_children(|b| {
+            content(b);
+            menu_field::spawn_pointer(b);
+        });
 }
 
 fn spawn_form_windows(mut commands: Commands) {
@@ -592,21 +598,20 @@ fn spawn_range_window(commands: &mut Commands) {
                     ..default()
                 })
                 .with_children(|left| {
-                    left.spawn(form_text(
-                        FormPart::MinPointer,
-                        "\u{25b6}",
-                        Length::points(8.0),
-                        theme::CURSOR,
-                    ));
-                    left.spawn(form_box(FormPart::MinBox, Some(28.0), theme::CELL_BG))
-                        .with_children(|b| {
+                    spawn_form_box(
+                        left,
+                        FormPart::MinBox,
+                        MenuFieldKind::Text,
+                        Some(28.0),
+                        |b| {
                             b.spawn(form_text(
                                 FormPart::MinValue,
                                 "0",
                                 text_size::VALUE,
                                 theme::TEXT,
                             ));
-                        });
+                        },
+                    );
                 });
                 row.spawn(Node {
                     flex_direction: FlexDirection::Row,
@@ -615,22 +620,20 @@ fn spawn_range_window(commands: &mut Commands) {
                     ..default()
                 })
                 .with_children(|right| {
-                    right.spawn(form_text(
-                        FormPart::MaxPointer,
-                        "\u{25b6}",
-                        Length::points(8.0),
-                        theme::CURSOR,
-                    ));
-                    right
-                        .spawn(form_box(FormPart::MaxBox, Some(28.0), theme::CELL_BG))
-                        .with_children(|b| {
+                    spawn_form_box(
+                        right,
+                        FormPart::MaxBox,
+                        MenuFieldKind::Text,
+                        Some(28.0),
+                        |b| {
                             b.spawn(form_text(
                                 FormPart::MaxValue,
                                 "0",
                                 text_size::VALUE,
                                 theme::TEXT,
                             ));
-                        });
+                        },
+                    );
                 });
             });
             root.spawn(Node {
@@ -641,36 +644,22 @@ fn spawn_range_window(commands: &mut Commands) {
                 ..default()
             })
             .with_children(|row| {
-                row.spawn(form_text(
-                    FormPart::OkPointer,
-                    "\u{25b6}",
-                    Length::points(8.0),
-                    theme::CURSOR,
-                ));
-                row.spawn(form_box(FormPart::OkBox, None, theme::CELL_BG))
-                    .with_children(|b| {
-                        b.spawn(form_text(
-                            FormPart::OkLabel,
-                            "OK",
-                            text_size::SMALL,
-                            theme::TEXT,
-                        ));
-                    });
-                row.spawn(form_text(
-                    FormPart::CancelPointer,
-                    "\u{25b6}",
-                    Length::points(8.0),
-                    theme::CURSOR,
-                ));
-                row.spawn(form_box(FormPart::CancelBox, None, theme::CELL_BG))
-                    .with_children(|b| {
-                        b.spawn(form_text(
-                            FormPart::CancelLabel,
-                            "Cancel",
-                            text_size::SMALL,
-                            theme::TEXT,
-                        ));
-                    });
+                spawn_form_box(row, FormPart::OkBox, MenuFieldKind::Plate, None, |b| {
+                    b.spawn(form_text(
+                        FormPart::OkLabel,
+                        "OK",
+                        text_size::SMALL,
+                        theme::TEXT,
+                    ));
+                });
+                spawn_form_box(row, FormPart::CancelBox, MenuFieldKind::Plate, None, |b| {
+                    b.spawn(form_text(
+                        FormPart::CancelLabel,
+                        "Cancel",
+                        text_size::SMALL,
+                        theme::TEXT,
+                    ));
+                });
             });
         });
 }
@@ -714,14 +703,12 @@ fn spawn_name_window(commands: &mut Commands) {
                 ..default()
             })
             .with_children(|row| {
-                row.spawn(form_text(
-                    FormPart::NamePointer,
-                    "\u{25b6}",
-                    Length::points(8.0),
-                    theme::CURSOR,
-                ));
-                row.spawn(form_box(FormPart::NameBox, Some(96.0), theme::CELL_BG))
-                    .with_children(|b| {
+                spawn_form_box(
+                    row,
+                    FormPart::NameBox,
+                    MenuFieldKind::Text,
+                    Some(96.0),
+                    |b| {
                         b.spawn(form_text(
                             FormPart::NameValue,
                             "",
@@ -734,7 +721,8 @@ fn spawn_name_window(commands: &mut Commands) {
                             text_size::VALUE,
                             theme::TEXT,
                         ));
-                    });
+                    },
+                );
             });
             root.spawn(Node {
                 flex_direction: FlexDirection::Row,
@@ -744,36 +732,22 @@ fn spawn_name_window(commands: &mut Commands) {
                 ..default()
             })
             .with_children(|row| {
-                row.spawn(form_text(
-                    FormPart::OkPointer,
-                    "\u{25b6}",
-                    Length::points(8.0),
-                    theme::CURSOR,
-                ));
-                row.spawn(form_box(FormPart::OkBox, None, theme::CELL_BG))
-                    .with_children(|b| {
-                        b.spawn(form_text(
-                            FormPart::OkLabel,
-                            "OK",
-                            text_size::SMALL,
-                            theme::TEXT,
-                        ));
-                    });
-                row.spawn(form_text(
-                    FormPart::CancelPointer,
-                    "\u{25b6}",
-                    Length::points(8.0),
-                    theme::CURSOR,
-                ));
-                row.spawn(form_box(FormPart::CancelBox, None, theme::CELL_BG))
-                    .with_children(|b| {
-                        b.spawn(form_text(
-                            FormPart::CancelLabel,
-                            "Cancel",
-                            text_size::SMALL,
-                            theme::TEXT,
-                        ));
-                    });
+                spawn_form_box(row, FormPart::OkBox, MenuFieldKind::Plate, None, |b| {
+                    b.spawn(form_text(
+                        FormPart::OkLabel,
+                        "OK",
+                        text_size::SMALL,
+                        theme::TEXT,
+                    ));
+                });
+                spawn_form_box(row, FormPart::CancelBox, MenuFieldKind::Plate, None, |b| {
+                    b.spawn(form_text(
+                        FormPart::CancelLabel,
+                        "Cancel",
+                        text_size::SMALL,
+                        theme::TEXT,
+                    ));
+                });
             });
         });
 }
@@ -786,7 +760,7 @@ fn update_forms(
         &mut Node,
         Option<&mut Text>,
         Option<&mut TextColor>,
-        Option<&mut BackgroundColor>,
+        Option<&mut MenuField>,
     )>,
 ) {
     let nav = mode.as_deref().and_then(open);
@@ -803,106 +777,72 @@ fn update_forms(
             node.display = display;
         }
     }
-    for (part, mut node, mut text, mut text_color, fill) in &mut parts {
+    for (part, mut node, mut text, mut text_color, field) in &mut parts {
         let mut display = Display::Flex;
         let mut label = None::<String>;
         let mut color = None::<Color>;
-        let mut background = None::<Color>;
+        let mut cursor = (false, false);
         if let Some(nav) = range {
+            let at = |field: RangeField| {
+                let lit = nav.range_field == field;
+                let editing =
+                    nav.range_numeric && matches!(field, RangeField::Min | RangeField::Max);
+                (lit, lit && !editing)
+            };
+            let chosen = |field: RangeField| {
+                if nav.range_field == field {
+                    theme::CURSOR
+                } else {
+                    theme::TEXT
+                }
+            };
+            let typed = |field: RangeField| {
+                if nav.range_numeric {
+                    chosen(field)
+                } else {
+                    theme::TEXT
+                }
+            };
             match part {
                 FormPart::Header => label = Some(nav.kind.form_title().to_string()),
-                FormPart::MinValue => label = Some(nav.range_min.to_string()),
-                FormPart::MaxValue => label = Some(nav.range_max.to_string()),
-                FormPart::MinPointer => {
-                    display = pointer_display(nav.range_field == RangeField::Min);
+                FormPart::MinValue => {
+                    label = Some(nav.range_min.to_string());
+                    color = Some(typed(RangeField::Min));
                 }
-                FormPart::MaxPointer => {
-                    display = pointer_display(nav.range_field == RangeField::Max);
+                FormPart::MaxValue => {
+                    label = Some(nav.range_max.to_string());
+                    color = Some(typed(RangeField::Max));
                 }
-                FormPart::OkPointer => {
-                    display = pointer_display(nav.range_field == RangeField::Ok);
-                }
-                FormPart::CancelPointer => {
-                    display = pointer_display(nav.range_field == RangeField::Cancel);
-                }
-                FormPart::MinBox => {
-                    background = Some(if nav.range_numeric && nav.range_field == RangeField::Min {
-                        theme::FIELD_ACTIVE_BG
-                    } else {
-                        box_fill(nav.range_field == RangeField::Min)
-                    });
-                }
-                FormPart::MaxBox => {
-                    background = Some(if nav.range_numeric && nav.range_field == RangeField::Max {
-                        theme::FIELD_ACTIVE_BG
-                    } else {
-                        box_fill(nav.range_field == RangeField::Max)
-                    });
-                }
-                FormPart::OkBox => background = Some(box_fill(nav.range_field == RangeField::Ok)),
-                FormPart::CancelBox => {
-                    background = Some(box_fill(nav.range_field == RangeField::Cancel));
-                }
-                FormPart::OkLabel => {
-                    color = Some(if nav.range_field == RangeField::Ok {
-                        theme::CURSOR
-                    } else {
-                        theme::TEXT
-                    });
-                }
-                FormPart::CancelLabel => {
-                    color = Some(if nav.range_field == RangeField::Cancel {
-                        theme::CURSOR
-                    } else {
-                        theme::TEXT
-                    });
-                }
+                FormPart::MinBox => cursor = at(RangeField::Min),
+                FormPart::MaxBox => cursor = at(RangeField::Max),
+                FormPart::OkBox => cursor = at(RangeField::Ok),
+                FormPart::CancelBox => cursor = at(RangeField::Cancel),
+                FormPart::OkLabel => color = Some(chosen(RangeField::Ok)),
+                FormPart::CancelLabel => color = Some(chosen(RangeField::Cancel)),
                 _ => {}
             }
         } else if let Some(nav) = name {
+            let at = |focus: NameFocus| {
+                let lit = nav.name_focus == focus;
+                (lit, lit && !nav.name_editing)
+            };
+            let chosen = |focus: NameFocus| {
+                if nav.name_focus == focus {
+                    theme::CURSOR
+                } else {
+                    theme::TEXT
+                }
+            };
             match part {
                 FormPart::NameValue => label = Some(nav.name_text.clone()),
-                FormPart::NameCaret => display = pointer_display(nav.name_editing),
-                FormPart::NamePointer => {
-                    display = pointer_display(nav.name_focus == NameFocus::Field);
-                }
-                FormPart::OkPointer => {
-                    display = pointer_display(nav.name_focus == NameFocus::Ok);
-                }
-                FormPart::CancelPointer => {
-                    display = pointer_display(nav.name_focus == NameFocus::Cancel);
-                }
-                FormPart::NameBox => {
-                    background = Some(if nav.name_editing {
-                        theme::FIELD_ACTIVE_BG
-                    } else {
-                        box_fill(nav.name_focus == NameFocus::Field)
-                    });
-                }
-                FormPart::OkBox => {
-                    background = Some(box_fill(nav.name_focus == NameFocus::Ok));
-                }
-                FormPart::CancelBox => {
-                    background = Some(box_fill(nav.name_focus == NameFocus::Cancel));
-                }
-                FormPart::OkLabel => {
-                    color = Some(if nav.name_focus == NameFocus::Ok {
-                        theme::CURSOR
-                    } else {
-                        theme::TEXT
-                    });
-                }
-                FormPart::CancelLabel => {
-                    color = Some(if nav.name_focus == NameFocus::Cancel {
-                        theme::CURSOR
-                    } else {
-                        theme::TEXT
-                    });
-                }
+                FormPart::NameCaret => display = shown_display(nav.name_editing),
+                FormPart::NameBox => cursor = at(NameFocus::Field),
+                FormPart::OkBox => cursor = at(NameFocus::Ok),
+                FormPart::CancelBox => cursor = at(NameFocus::Cancel),
+                FormPart::OkLabel => color = Some(chosen(NameFocus::Ok)),
+                FormPart::CancelLabel => color = Some(chosen(NameFocus::Cancel)),
                 _ => {}
             }
-        } else {
-            display = Display::None;
         }
         if node.display != display {
             node.display = display;
@@ -917,29 +857,18 @@ fn update_forms(
                 text_color.0 = color;
             }
         }
-        if let Some(background) = background {
-            if let Some(mut fill) = fill {
-                if fill.0 != background {
-                    fill.0 = background;
-                }
-            }
+        if let Some(mut field) = field {
+            let (lit, pointed) = cursor;
+            MenuField::set(&mut field, lit, pointed);
         }
     }
 }
 
-fn pointer_display(shown: bool) -> Display {
+fn shown_display(shown: bool) -> Display {
     if shown {
         Display::Flex
     } else {
         Display::None
-    }
-}
-
-fn box_fill(focused: bool) -> Color {
-    if focused {
-        theme::CURSOR_BG
-    } else {
-        theme::CELL_BG
     }
 }
 
@@ -1220,5 +1149,42 @@ mod tests {
         assert_eq!(help_line(&name, None), CANCEL_HELP);
         let level = SearchCriteriaNav::range(CriteriaKind::Level, 1, 1, RangeField::Min);
         assert_eq!(help_line(&level, None), LEVEL_MIN_TEXT);
+    }
+
+    #[test]
+    fn form_boxes_are_shared_fields_and_typing_puts_the_pointer_away() {
+        let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
+        stack.push(kuluu_render_ui::input_mode::MenuKind::Search);
+        stack.search_criteria = Some(Box::new(SearchCriteriaNav::name(
+            String::new(),
+            NameFocus::Field,
+        )));
+        let mut app = App::new();
+        app.insert_resource(InputMode::Menu(stack))
+            .add_systems(Startup, spawn_form_windows)
+            .add_systems(Update, update_forms);
+        let pointed = |app: &mut App| {
+            let mut query = app.world_mut().query::<(&FormPart, &MenuField)>();
+            query
+                .iter(app.world())
+                .filter(|(_, field)| field.pointed)
+                .map(|(part, _)| *part)
+                .collect::<Vec<_>>()
+        };
+        app.update();
+        assert_eq!(pointed(&mut app), vec![FormPart::NameBox]);
+
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.search_criteria.as_deref_mut().unwrap().name_editing = true;
+        }
+        app.update();
+        assert_eq!(pointed(&mut app), Vec::new());
+
+        app.insert_resource(InputMode::World);
+        app.update();
+        let mut fields = app.world_mut().query::<&MenuField>();
+        assert!(fields
+            .iter(app.world())
+            .all(|field| !field.lit && !field.pointed));
     }
 }
