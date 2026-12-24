@@ -34,8 +34,10 @@ pub fn parse_species_order(dat: &[u8]) -> Option<Vec<u16>> {
     let table = chunk.data.get(..ORDER_ENTRIES * 2)?;
     Some(
         table
-            .chunks_exact(2)
-            .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|&pair| u16::from_le_bytes(pair))
             .filter(|&code| code != 0)
             .collect(),
     )
@@ -62,7 +64,7 @@ pub fn parse_name_words(module: &[u8]) -> Option<Vec<String>> {
         .windows(NAME_WORD_ANCHOR.len())
         .position(|window| window == NAME_WORD_ANCHOR)?;
     let table = module.get(start..start + NAME_WORDS * NAME_WORD_BYTES)?;
-    let words = table.chunks_exact(NAME_WORD_BYTES).map(|entry| {
+    let words = table.as_chunks::<NAME_WORD_BYTES>().0.iter().map(|entry| {
         let word = entry.split(|&byte| byte == 0).next().unwrap_or_default();
         String::from_utf8_lossy(word).into_owned()
     });
