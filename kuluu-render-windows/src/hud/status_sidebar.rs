@@ -423,9 +423,9 @@ fn spawn_status_sidebar(mut commands: Commands) {
             },
         ))
         .with_children(|sidebar| {
-            let (mut node, fill, border, chrome, layer) = frame();
+            let (mut node, chrome, layer) = frame();
             node.padding = UiRect::all(IDENTITY_PADDING.val());
-            let identity = (node, fill, border, chrome, layer);
+            let identity = (node, chrome, layer);
             sidebar.spawn(identity).with_children(|panel| {
                 super::chrome::spawn_title_row(panel, |row| {
                     style::spawn_title(row, (), "Status");
