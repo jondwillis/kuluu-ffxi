@@ -155,6 +155,16 @@ pub struct LeashState {
     seat_hold: f32,
     /// The player's feet last frame, so a lift deck's carry since then is known.
     feet: Option<Vec3>,
+    /// The placement pose of the latest seat, still to be tested against the zone collision.
+    placement: Option<Placement>,
+}
+
+/// The pose a seat placed the camera in: the player's feet (the seed, on a seed above the floor)
+/// and the eye's offset from the look point.
+#[derive(Clone, Copy)]
+struct Placement {
+    base: Vec3,
+    offset: Vec3,
 }
 
 /// The reference's last four look points with a clear line to the free eye, newest first. An eye
@@ -510,6 +520,14 @@ const EYE_CLEARANCE_REACH: f32 = 10.0;
 
 /// The clearance runs only on frames that move the eye further than this, yalms.
 const EYE_CLEARANCE_MOVED: f32 = 0.01;
+
+/// The placement pose looks this far above the player's feet, yalms. Reference observation
+/// (kuluu-next-f6s0.31.12): its first frame after `!pos` shows the look point there, before the
+/// focus rises toward the body.
+const PLACEMENT_LOOK_RISE: f32 = 0.5;
+
+/// A player who walked this far from a placement has left it, so its terrain test is dropped, yalms.
+const PLACEMENT_LEFT_YALMS: f32 = 0.5;
 
 /// A clear look point joins the eye's trail once it lies further than this from the newest, yalms.
 const EYE_TRAIL_SPACING: f32 = 0.1;
@@ -1176,6 +1194,26 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     let mut band_carry = leash_state.band_carry;
     // Camera input ends a recovery, as the reference's input countdown does.
     let mut trail = leash_state.trail;
+    // A seat starts from no history: the reference clears its look points on a placement.
+    let seating = !locked && (eye_prev.is_none() || previous_focus.is_none());
+    if seating {
+        trail = EyeTrail::default();
+    }
+    let placement = if seating {
+        Some(Placement {
+            base: player_pos + seat,
+            offset: boom_dir(chase.yaw, chase.pitch) * chase.orbit_radius(),
+        })
+    } else {
+        leash_state.placement.filter(|placement| {
+            !locked
+                && !tilted
+                && !zoomed
+                && manual_yaw == 0.0
+                && Vec2::new(placement.base.x, placement.base.z).distance(pivot_xz)
+                    <= PLACEMENT_LEFT_YALMS
+        })
+    };
     let held_off = leash_state.eye_height.is_some_and(|h| h.holdoff > 0.0);
     if trail.recovering && (tilted || zoomed || manual_yaw != 0.0 || held_off) {
         trail.clear();
@@ -1272,9 +1310,16 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     // A free frame that ran the terrain test ends on its last steps, and the eye they leave is the
     // view: no pull-in or minimum distance follows.
     let settled = terrain.filter(|_| !locked && freeze <= 0.0);
-    let eye = match settled {
-        Some(terrain) => finish_free_eye(start, eye, pivot, &terrain),
-        None => eye,
+    // The placement pose meets the terrain on the first frame that has zone collision, which after
+    // `!pos` comes well after the seat. Its result replaces this frame's eye.
+    let placed = match (placement, settled) {
+        (Some(placement), Some(terrain)) => test_placement(placement, &mut trail, &terrain),
+        _ => None,
+    };
+    let eye = match (placed, settled) {
+        (Some(placed), _) => placed,
+        (None, Some(terrain)) => finish_free_eye(start, eye, pivot, &terrain),
+        (None, None) => eye,
     };
     let to_eye = eye - pivot;
     if !locked {
@@ -1403,6 +1448,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         seat_hold,
         feet: Some(player_pos),
         seat_drop,
+        placement: placement.filter(|_| settled.is_none()),
     };
     chase.snap_to_anchor = false;
 }
@@ -1484,6 +1530,20 @@ fn meet_terrain(
         }
     }
     keep_clearance(start, eye, look, world)
+}
+
+/// [`meet_terrain`] on a placement pose: `Some` where geometry between its look point and its eye
+/// moves the eye. A hit nearer the look point than [`EYE_HIT_STANDOFF`] carries the eye past it,
+/// which leaves the camera in front of the player, as the reference's does.
+fn test_placement(
+    placement: Placement,
+    trail: &mut EyeTrail,
+    world: &impl CameraGeometry,
+) -> Option<Vec3> {
+    let look = placement.base + Vec3::Y * PLACEMENT_LOOK_RISE;
+    let eye = look + placement.offset;
+    let met = meet_terrain(eye, eye, look, 0.0, false, trail, world);
+    (met != eye).then_some(met)
 }
 
 /// The end of every unfrozen free frame, recovery included: [`hold_in_front`], then an eye that

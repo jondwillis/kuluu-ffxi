@@ -2352,3 +2352,70 @@ fn follow_yaw_does_not_depend_on_render_frame_timing() {
     assert_eq!(steady, overhead_reversal_yaws(&[&[8, 8, 9, 8]]));
     assert_eq!(steady, overhead_reversal_yaws(&[&[50], &[], &[17, 41]]));
 }
+
+/// A floor the seat's look point lies under, as at the Attohwa spot of kuluu-next-f6s0.31.12: the
+/// ray from the placement look point to the eye behind hits it 0.34 yalm out.
+fn floor_over_the_placement_look() -> CollisionBvh {
+    const HEIGHT: f32 = PLACEMENT_LOOK_RISE + 0.12;
+    CollisionBvh::from_world_triangles(vec![
+        [
+            Vec3::new(-50.0, HEIGHT, -50.0),
+            Vec3::new(50.0, HEIGHT, -50.0),
+            Vec3::new(-50.0, HEIGHT, 50.0),
+        ],
+        [
+            Vec3::new(50.0, HEIGHT, -50.0),
+            Vec3::new(50.0, HEIGHT, 50.0),
+            Vec3::new(-50.0, HEIGHT, 50.0),
+        ],
+    ])
+}
+
+/// Heading 0 seats the camera behind on -x.
+#[test]
+fn a_seat_waits_for_zone_collision_and_tests_its_placement_pose_then() {
+    let (mut app, _, camera) = lock_app(false, Vec3::ZERO, Vec3::Z * 50.0);
+    app.update();
+    app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
+    for _ in 0..90 {
+        app.update();
+        let eye = camera_of(&app, camera).translation;
+        assert!(eye.x < -3.0, "held behind without collision: {eye}");
+    }
+    app.insert_resource(ZoneCollisionBvh(Some(floor_over_the_placement_look())));
+    app.update();
+    let eye = camera_of(&app, camera).translation;
+    assert!(
+        eye.x > 0.0 && eye.x < 0.5,
+        "the first frame with collision carries the eye past the placement look point: {eye}"
+    );
+}
+
+#[test]
+fn a_seat_with_zone_collision_tests_its_placement_pose_at_once() {
+    let (mut app, _, camera) = lock_app(false, Vec3::ZERO, Vec3::Z * 50.0);
+    app.insert_resource(ZoneCollisionBvh(Some(floor_over_the_placement_look())));
+    app.update();
+    app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
+    app.update();
+    let eye = camera_of(&app, camera).translation;
+    assert!(eye.x > 0.0 && eye.x < 0.5, "{eye}");
+}
+
+#[test]
+fn a_player_who_walked_off_the_placement_drops_its_terrain_test() {
+    let (mut app, player, camera) = lock_app(false, Vec3::ZERO, Vec3::Z * 50.0);
+    app.update();
+    app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
+    app.update();
+    app.world_mut()
+        .get_mut::<Transform>(player)
+        .unwrap()
+        .translation
+        .z += 2.0 * PLACEMENT_LEFT_YALMS;
+    app.update();
+    app.insert_resource(ZoneCollisionBvh(Some(floor_over_the_placement_look())));
+    app.update();
+    let eye = camera_of(&app, camera).translation;
+    assert!(eye.x < -1.0, "{eye}");
+}
