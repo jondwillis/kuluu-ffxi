@@ -68,6 +68,7 @@ impl PluginGroup for HudPresentationPlugins {
             ))
             .add(crate::hud::blacklist::BlacklistPresentationPlugin::new(s))
             .add(crate::hud::linkshell_concierge::LinkshellConciergePlugin::new(s))
+            .add(crate::hud::event_area_picker::EventAreaPickerPlugin::new(s))
             .add(check_view::CheckViewPresentationPlugin::new(s))
             .add(bazaar_view::BazaarViewPresentationPlugin::new(s))
             .add(self_fishing::FishingPresentationPlugin::new(s))

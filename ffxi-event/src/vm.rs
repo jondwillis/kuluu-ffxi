@@ -95,6 +95,15 @@ pub enum EventTextInputKind {
     Text,
 }
 
+/// The zone window 0xCC case 0x10 opens: the event's two filter operands.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AreaPicker {
+    /// Ordinary mode lists a zone whose size is at least this.
+    pub size: i32,
+    /// Lists the zones that have a Belligerency cap, and ignores `size`.
+    pub belligerency: bool,
+}
+
 /// The pick in a 0x71 0x40 list window: what 0x71 0x41 stores for the script.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ListSelection {
@@ -423,6 +432,14 @@ const OP_ITEM_CARD: u8 = 0x93;
 const ITEM_CARD_WORK_OFS: usize = 1;
 /// 0xCC cases 0, 1 and 3 share the 0x93 card; their item id is at +2.
 const ITEMINFO_ITEM_OFS: usize = 2;
+/// 0xCC cases 0x10 and 0x11: the zone window and its wait, both read from the
+/// handler at FFXiMain.dll 0x100b9d90
+/// (docs/leftover-cause-specs-implement-8d80-w19-20261223.json).
+const ITEMINFO_AREA_OPEN: u8 = 0x10;
+const ITEMINFO_AREA_WAIT: u8 = 0x11;
+const AREA_SIZE_OFS: usize = 2;
+const AREA_MODE_OFS: usize = 4;
+const AREA_RESULT_OFS: usize = 2;
 const OP_ACTOR_FLAG_2F: u8 = 0x2F;
 const OP_ACTOR_FLAG_61: u8 = 0x61;
 const OP_ACTOR_FLAG_7C: u8 = 0x7C;
@@ -1338,6 +1355,10 @@ struct EventSignals {
     list_window: Option<i32>,
     /// The pick 0x71 0x41 stores once the window closes.
     list_pick: Option<(i32, Option<ListSelection>)>,
+    /// The open 0xCC 0x10 zone window.
+    area_picker: Option<AreaPicker>,
+    /// The closed zone window's result, which case 0x11 stores. 0 is a cancel.
+    area_pick: i16,
     /// The four event string slots. s2c 0x033 and 0x05D fill all four,
     /// [`OP_WINDOW`] case 4 writes one, case 1 reads one, and a `<1c><n>`
     /// text code prints slot n. The reference keeps two tables here, but every
@@ -1409,6 +1430,8 @@ impl Default for EventSignals {
             text_server_wait: false,
             list_window: None,
             list_pick: None,
+            area_picker: None,
+            area_pick: 0,
             event_strings: [[0; 16]; EVENT_STRING_SLOTS],
             name_slots: [NameSlot::default(); NAME_SLOTS],
             string_tables: std::array::from_fn(|_| None),
@@ -1890,6 +1913,20 @@ impl EventVm {
         }
     }
 
+    /// The zone window the player has not answered.
+    pub fn area_picker(&self) -> Option<AreaPicker> {
+        self.event_signals.lock().unwrap().area_picker
+    }
+
+    /// Close the open zone window with the picked zone id. 0 is the cancel
+    /// path.
+    pub fn answer_area_picker(&mut self, zone: i16) {
+        let mut signals = self.event_signals.lock().unwrap();
+        if signals.area_picker.take().is_some() {
+            signals.area_pick = zone;
+        }
+    }
+
     /// s2c 0x052 case 3 (CancelInput) clears the string window's server wait
     /// that 0x71 case 0x02 polls.
     pub fn acknowledge_text_server_wait(&mut self) {
@@ -1964,7 +2001,7 @@ impl EventVm {
         if self.force_cancelled {
             return Park::None;
         }
-        if self.frame_displayed() || self.text_input().is_some() {
+        if self.frame_displayed() || self.text_input().is_some() || self.area_picker().is_some() {
             return Park::Frame;
         }
         if self.completion_pending() {
@@ -5124,6 +5161,24 @@ impl EventVm {
                         // (docs/limbus-furnace-event-params-20261203.md).
                         (OP_ITEMINFO, 0x00 | 0x01 | 0x03) => {
                             self.set_item_card(self.getworkofs(ITEMINFO_ITEM_OFS, 0) as u16);
+                        }
+                        // Opens the zone window and runs on; case 0x11 waits.
+                        (OP_ITEMINFO, ITEMINFO_AREA_OPEN) => {
+                            let picker = AreaPicker {
+                                size: self.getworkofs(AREA_SIZE_OFS, 0),
+                                belligerency: self.getworkofs(AREA_MODE_OFS, 0) != 0,
+                            };
+                            let mut signals = self.event_signals.lock().unwrap();
+                            signals.area_picker = Some(picker);
+                            signals.area_pick = 0;
+                        }
+                        (OP_ITEMINFO, ITEMINFO_AREA_WAIT) => {
+                            if self.area_picker().is_some() {
+                                self.update_yielded = true;
+                                return StepResult::Waiting;
+                            }
+                            let zone = self.event_signals.lock().unwrap().area_pick;
+                            self.setworkofs(AREA_RESULT_OFS, i32::from(zone), 0);
                         }
                         _ => {}
                     }
@@ -8652,26 +8707,48 @@ mod tests {
         assert_eq!(e.actor_state.lock().unwrap().work_local[2], 0);
     }
 
+    /// Case 0x10 opens the window without a yield; case 0x11 holds at its own
+    /// offset until the pick, then stores it over the size operand.
     #[test]
-    fn input_wait_polls_stop_rather_than_advancing_unanswered() {
-        let (op, sub) = (OP_ITEMINFO, 0x11u8);
-        let width = crate::opcode_meta::sub_size(op, sub)
-            .unwrap_or_else(|| panic!("op 0x{op:02X} sub 0x{sub:02X} has a documented width"))
-            as usize;
-        let mut data = vec![op, sub];
-        data.extend(std::iter::repeat_n(0u8, width - 2));
-        data.push(OP_END);
+    fn a_zone_window_holds_until_the_pick_and_stores_it() {
+        let mut data = vec![OP_ITEMINFO, 0x10, 0, 0, 1, 0];
+        data.extend_from_slice(&[OP_ITEMINFO, 0x11, 2, 0, OP_END]);
         let mut e = vm(data, vec![]);
+        {
+            let mut actor = e.actor_state.lock().unwrap();
+            actor.work_local[0] = 2;
+            actor.work_local[1] = 1;
+            actor.work_local[2] = 77;
+        }
+        for _ in 0..3 {
+            assert_eq!(e.step(), StepResult::Waiting);
+            assert_eq!(e.exec_pointer(), 6);
+            assert_eq!(e.park(), Park::Frame);
+        }
         assert_eq!(
-            e.step(),
-            StepResult::Unimplemented(op),
-            "op 0x{op:02X} sub 0x{sub:02X} must stop for input"
+            e.area_picker(),
+            Some(AreaPicker {
+                size: 2,
+                belligerency: true
+            })
         );
-        assert_eq!(
-            e.exec_pointer(),
-            0,
-            "op 0x{op:02X} sub 0x{sub:02X} must not advance"
-        );
+        assert_eq!(e.actor_state.lock().unwrap().work_local[2], 77);
+        e.answer_area_picker(100);
+        assert_eq!(e.area_picker(), None);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.actor_state.lock().unwrap().work_local[2], 100);
+    }
+
+    #[test]
+    fn a_cancelled_zone_window_stores_zero() {
+        let mut data = vec![OP_ITEMINFO, 0x10, 0, 0, 1, 0];
+        data.extend_from_slice(&[OP_ITEMINFO, 0x11, 2, 0, OP_END]);
+        let mut e = vm(data, vec![]);
+        e.actor_state.lock().unwrap().work_local[2] = 77;
+        assert_eq!(e.step(), StepResult::Waiting);
+        e.answer_area_picker(0);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.actor_state.lock().unwrap().work_local[2], 0);
     }
 
     /// An unhandled non-jumping opcode of size 1 is skipped by its size and

@@ -99,6 +99,8 @@ pub enum StallReason {
     NoScriptForEvent,
     /// The VM stopped on an opcode it cannot advance past.
     UnsupportedOpcode,
+    /// The event opened the zone window and the install gave no zone table.
+    NoZoneTable,
 }
 
 impl StallReason {
@@ -110,6 +112,7 @@ impl StallReason {
             Self::WaitNotTicking => "wait not ticking",
             Self::NoScriptForEvent => "no script for this event",
             Self::UnsupportedOpcode => "unsupported opcode",
+            Self::NoZoneTable => "no zone table in the install",
         }
     }
 }
@@ -801,6 +804,24 @@ impl DialogSession {
                 self.active = Some(active);
                 Begin::Frame(Box::new(dialog))
             }
+            DialogStep::AreaPick(picker) => {
+                let Some(dialog) = area_picker::frame(
+                    &active,
+                    runner.cancel_armed(),
+                    picker,
+                    self.dat_root.as_deref(),
+                ) else {
+                    self.cancel_enable.end();
+                    self.finish();
+                    return Begin::Undriveable {
+                        stopped_op: Some(area_picker::OPCODE),
+                        reason: UndriveableReason::StoppedOnOpcode,
+                    };
+                };
+                self.runner = Some(runner);
+                self.active = Some(active);
+                Begin::Frame(Box::new(dialog))
+            }
             DialogStep::TextInput(input) => {
                 let dialog = text_input_dialog(&active, runner.cancel_armed(), input);
                 self.text_input_open = true;
@@ -1379,6 +1400,7 @@ impl DialogSession {
                     | DialogStep::Stopped(_)
                     | DialogStep::TextInput(_)
                     | DialogStep::ListSelect
+                    | DialogStep::AreaPick(_)
             )
         {
             self.cancel_policy_update = None;
@@ -1438,6 +1460,25 @@ impl DialogSession {
             DialogStep::ListSelect => {
                 Advance::Frame(Box::new(list_window_dialog(active, runner.cancel_armed())))
             }
+            DialogStep::AreaPick(picker) => match area_picker::frame(
+                active,
+                runner.cancel_armed(),
+                picker,
+                self.dat_root.as_deref(),
+            ) {
+                Some(dialog) => Advance::Frame(Box::new(dialog)),
+                None => Advance::Ended {
+                    end_para: 0,
+                    final_position: None,
+                    error: Some(cutscene_error_line(
+                        active.event_id,
+                        zone,
+                        area_picker::OPCODE,
+                        runner.exec_pointer(),
+                        StallReason::NoZoneTable,
+                    )),
+                },
+            },
             DialogStep::TextInput(input) => {
                 self.text_input_open = true;
                 Advance::Frame(Box::new(text_input_dialog(
@@ -2753,6 +2794,7 @@ pub struct CutsceneScope {
     speaker_names: std::collections::HashMap<u16, String>,
 }
 
+mod area_picker;
 mod event_actors;
 pub(crate) mod group_roster;
 
@@ -3370,6 +3412,7 @@ fn text_input_dialog(
         text_entry: true,
         text_max_len: Some(input.max_len.clamp(0, 16) as u16),
         concierge_list: false,
+        area_picker: None,
         cancel_armed,
         ..DialogState::default()
     }
@@ -3499,6 +3542,7 @@ fn frame_to_dialog(
         text_entry: false,
         text_max_len: None,
         concierge_list: false,
+        area_picker: None,
         grid: None,
         cancel_armed,
         speaker_index,
