@@ -240,7 +240,7 @@ fn spawn_window(mut commands: Commands) {
 
 fn spawn_row(row: &mut ChildSpawnerCommands) {
     // The unknown mark holds its column on every row so the details align.
-    row.spawn(mark_node(Mark::Unknown, theme::CURSOR_BG))
+    row.spawn(mark_node(Mark::Unknown, theme::SEARCH_HIDDEN_MARK))
         .with_children(|mark| {
             mark.spawn((
                 Part::UnknownMark,
@@ -290,18 +290,7 @@ fn spawn_row(row: &mut ChildSpawnerCommands) {
 fn mark_node(mark: Mark, fill: Color) -> impl Bundle {
     (
         mark,
-        Node {
-            width: MARK_SIZE.val(),
-            height: MARK_SIZE.val(),
-            flex_shrink: 0.0,
-            align_items: AlignItems::Center,
-            justify_content: JustifyContent::Center,
-            border: UiRect::all(Length::points(1.0).val()),
-            border_radius: BorderRadius::all(Length::points(3.0).val()),
-            ..default()
-        },
-        BackgroundColor(fill),
-        BorderColor::all(theme::FRAME_EDGE),
+        crate::hud::chrome::mark_badge(MARK_SIZE, fill),
         Visibility::Hidden,
     )
 }
@@ -433,6 +422,24 @@ fn update_window(
 mod tests {
     use super::*;
     use kuluu_render_ui::input_mode::MenuStack;
+
+    #[test]
+    fn the_row_marks_are_shared_badges() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(spawn_row);
+        });
+        app.update();
+        let (badge, fill, edge) =
+            crate::hud::chrome::mark_badge(MARK_SIZE, theme::SEARCH_HIDDEN_MARK);
+        let world = app.world_mut();
+        let mut marks = world.query::<(&Mark, &Node, &BackgroundColor, &BorderColor)>();
+        let unknown = marks
+            .iter(world)
+            .find(|(mark, ..)| matches!(mark, Mark::Unknown))
+            .unwrap();
+        assert_eq!((unknown.1, unknown.2, unknown.3), (&badge, &fill, &edge));
+    }
 
     fn anonymous(name: &str) -> PartyMemberListRow {
         PartyMemberListRow {
