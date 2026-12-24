@@ -1,0 +1,87 @@
+{
+ "actor": "implement-8d80-w27",
+ "date": "2026-12-23",
+ "identity": {
+  "kuluu": "dd26cdfaf (sha256 e6ab1b6be646199f672bb226b60270467f2a8ff88356ca2a28bd814bac8b3e1e)",
+  "profile": "run-client.py --timing --sound --master-volume 0.001 --chat-keep-visible, minimal-ui",
+  "server": "local lock server (--why inject), synthetic provider; not LSB-produced behaviour",
+  "reference": "not launched; stored halves cited per row"
+ },
+ "rows": {
+  "6-8": {
+   "bead": "kuluu-next-f6s0.67.13",
+   "result": "matched",
+   "recipe": "synthetic_provider.py crowd --count 16 at the camera position, then render breakga-0x028-mob-cast bk1..bk16 and one !exec loop injecting them (32 effect starts); plus //sfx 2315 (about 30 s) typed repeatedly. RUST_LOG=info,audio::sfx=debug. Burst script artifacts/implement-8d80-w27/sfx/burst.sh.",
+   "counts": {
+    "no_0xD9": {
+     "12th_concurrent": "started, busy=12",
+     "13th_request": "refused, busy=12",
+     "20th_21st": "refused, busy=12"
+    },
+    "inside_zone102_event227_raised": {
+     "12th": "started, busy=12",
+     "13th": "started, busy=13",
+     "20th": "started, busy=20",
+     "21st": "refused, busy=20"
+    }
+   },
+   "operand": "zone 68 !cs 40: cue SoundEffectLimit raised=true about 5 s after the line, raised=false 71 ms before cutscene_ended (ev40.jsonl). zone 102 !cs 227: raised=true at +6 s; the event stayed open under Enter; !zone 68 ended it.",
+   "after": "After event 40 and a zone change to 102 the burst starts up to busy=12 and refuses the rest.",
+   "limits": [
+    "Counts are concurrent voices: the burst began with one or two voices already busy.",
+    "The reference refusal above 20 is static research (docs/se-mixer-reference-observations-20261201.md), not a live count."
+   ]
+  },
+  "ancestry-overlap": {
+   "bead": "kuluu-next-f6s0.32.7.13",
+   "result": "matched",
+   "fixture": "local slot, overlay ancestry-moogle-talk-479-480, synS 4, Port Bastok, Galka selected, Display old then Display overlap, HUD hidden with ScrollLock. run-client.py default minimal-ui profile.",
+   "observed": "The Tarutaru ghost draws in front of the Galka legs, sleeves and hands over the shin guards, at the place and size of artifacts/build-survey-131d-w530/shots/j_overlap_ref.png. The earlier 'behind the legs' frame had the chat window over the ghost.",
+   "not_observed": "The Previous Race nameplate in overlap mode is under the hidden-HUD menu panel; it draws in the side mode.",
+   "frames": "artifacts/implement-8d80-w27/ancestry/g4_overlap.png"
+  },
+  "ancestry-shadow-baseline": {
+   "bead": "kuluu-next-f6s0.32.7.14",
+   "result": "not scored; BEFORE baseline only",
+   "build_lacks": "2795ff1f7",
+   "method": "Mean grey of a 44x20 patch between the legs at (622,592) over the mean of patches at (442,592) and (815,592), 1280x720. artifacts/implement-8d80-w27/ancestry/luma.sh",
+   "ratios": {
+    "reference j_side_ref": 0.251,
+    "r1_galka": 0.946,
+    "g0 opaque, no old": 0.945,
+    "g1 translucent": 0.96,
+    "g5 translucent, old to side": 0.96,
+    "g6 opaque edit, old to side": 0.946
+   },
+   "ghost_covered_patch_not_comparable": {
+    "g2": 0.634,
+    "g3": 0.814,
+    "g4": 0.627,
+    "g4b": 0.809
+   },
+   "frame_names": {
+    "g0": "Don't display old",
+    "g1": "Display translucently",
+    "g2": "+ Display old, overlap on",
+    "g3": "+ Display old translucently",
+    "g4": "opaque Display old + overlap",
+    "g4b": "translucent overlap",
+    "g5": "translucent, old to the side",
+    "g6": "Display edits (opaque), old translucently to the side"
+   }
+  },
+  "27": {
+   "bead": "kuluu-next-vxne.14",
+   "result": "matched",
+   "reference_half": "docs/config-page-observations.md, Log Chat list and Log For Self, For Others and System lists (text record). artifacts/vxne3-log-research frames are not on this host.",
+   "observed": {
+    "rows": "Chat 13, For Self 6, For Others 6, System 3 rows; labels and order equal the record. Title 'Log Settings (Window N)', one help line on every row.",
+    "defaults": "Window 1 Chat all OFF, other groups ON; Window 2 Chat all ON, System OFF (For Self and For Others follow the record's Window 2 OFF; only Window 1 frames were captured for them).",
+    "keys": "Left and Right switch the window and keep the row; Down stops at the last row.",
+    "toggles": "Vertical layout. Window 1 Say ON, Window 2 Say OFF, Window 1 Basic system messages OFF, Window 2 ON. /say draws in Window 1, /clock in Window 2, /echo stays in Window 1."
+   },
+   "not_rechecked": "Per-row routing of battle lines: covered by the separate Multi-window Vertical rows.",
+   "frames": "artifacts/implement-8d80-w27/logroute/"
+  }
+ }
+}
