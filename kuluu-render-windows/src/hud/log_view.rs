@@ -124,7 +124,7 @@ fn tab_radius(i: usize, selected: usize) -> BorderRadius {
         Val::ZERO
     };
     BorderRadius {
-        top_right,
+        top_right: top_right.into(),
         ..BorderRadius::ZERO
     }
 }
