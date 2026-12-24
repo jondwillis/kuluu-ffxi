@@ -594,12 +594,11 @@
   {
    "family": "transport",
    "scenario": "Silver Sea ferry: docked ship drawn at the Whitegate berth",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.11",
-   "evidence": "docs/transport-paired-observations-20261128.json case silver-sea-boarding-ride-arrival; artifacts/survey-8409-f/cases/fa/05-in-boarding-area",
+   "evidence": "artifacts/implement-8d80-w16/ferry-docked-pitched-up.png, ferry-docked-pose.json (Kuluu d9fb4591a, local server --why transport) against artifacts/survey-8409-f/cases/fa/05-in-boarding-area/rk.png",
    "identity": "november",
-   "reason": "Both clients draw the docked hull (the same trial, frames 04-kuhn-docked and 09-yohj-docked). The boarding shot differs in camera pitch: the reference looks up and Kuluu looks down. Inferred: the superstructure lies above the Kuluu frame. Do not move the row before a capture with the camera pitched up.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu d9fb4591a draws the docked ferry: with the ship at (20.73, 154.23, 3.39) and the camera pitched up, superstructure, mast, sails and deck rail stand overhead as in the reference frame 05-in-boarding-area. The old 'missing ship' came from a different camera pitch."
   },
   {
    "family": "transport",
@@ -634,9 +633,9 @@
    "scenario": "Manaclipper arrival at Sunset Docks: load screen, arrival cutscene and pier order",
    "status": "different",
    "bead": "kuluu-next-f6s0.30.13",
-   "evidence": "docs/transport-paired-observations-20261128.json case manaclipper-dhalmel-tour; artifacts/survey-8409-f/cases/mc/06-ride-arrive/arrival.png",
+   "evidence": "artifacts/implement-8d80-w16/manaclipper-arrival-montage.png, manaclipper-arrival-frames/, manaclipper-arrival-log.txt, manaclipper-pier-camera-collapsed.png (Kuluu d9fb4591a, local server --why transport) against artifacts/survey-8409-f/cases/mc/06-ride-arrive/arrival.png",
    "identity": "november",
-   "reason": "The void and pier frames describe the 2026-11-28 build (reference: black, Downloading data, ship shot, pier). The zone-in hold landed later (0532fdf9e, 4f5bd0e86). The arrival is two chained events (12 then 10) and the hold covers only the first; inferred from source that a pier flash and a mostly black ship shot remain. Needs a check.",
+   "reason": "Kuluu d9fb4591a: black with 'Downloading data', black with log through event 12 and the start of event 10, then the ship shot, then the pier; no pier or void frame before the shot. Still differs: event 10 opens at +0.0 s but the screen stays black about 7 s, so only about 5 s of the 10 s ship shot shows (reference about 10 s). At the pier the chase camera collapses onto the player, who is faded out, where the reference frames the player from behind.",
    "reason_class": "needs-fix"
   },
   {
