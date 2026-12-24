@@ -2135,6 +2135,9 @@ pub struct SceneSnapshot {
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
 pub const MONSTROSITY_JOB: u8 = 23;
 
+/// The first special instinct value; values below it are `3 * species + tier`.
+pub const SPECIAL_INSTINCT_BASE: u16 = 0x300;
+
 /// The species a monipulator wears and the record the MON status panel shows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SelfMonster {
@@ -2145,6 +2148,7 @@ pub struct SelfMonster {
     pub rank: u8,
     pub infamy: u16,
     /// The two Naming words worn, as their indices; 0 is no word.
+    #[serde(default)]
     pub name_tokens: [u8; 2],
 }
 
@@ -2165,7 +2169,8 @@ pub struct MonsterRoster {
     pub instincts: [u16; 12],
     /// Two bits for each of 256 species, lowest first: the instinct tiers owned.
     pub instinct_tiers: Vec<u8>,
-    /// Special instinct ownership, lowest bit first; bit N is value 0x300 + N.
+    /// Special instinct ownership, lowest bit first; bit N is value
+    /// [`SPECIAL_INSTINCT_BASE`] + N.
     pub special_instincts: Vec<u8>,
 }
 
@@ -2177,9 +2182,9 @@ impl MonsterRoster {
     }
 
     /// Whether the instinct value is owned: value `3 * species + tier` below
-    /// 0x300, a special instinct from there on.
+    /// [`SPECIAL_INSTINCT_BASE`], a special instinct from there on.
     pub fn owns_instinct(&self, value: u16) -> bool {
-        let Some(special) = value.checked_sub(0x300) else {
+        let Some(special) = value.checked_sub(SPECIAL_INSTINCT_BASE) else {
             let species = value / 3;
             let owned = self
                 .instinct_tiers
