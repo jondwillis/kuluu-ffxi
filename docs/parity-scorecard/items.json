@@ -108,7 +108,7 @@
    "bead": "kuluu-next-f6s0.38.1",
    "evidence": "artifacts/implement-b978-w68/shield-ref.json, shield-kuluu.json (Hatchling Shield, both clients, one local server, 30 FPS)",
    "reason_class": "needs-fix",
-   "reason": "Both play mi00, mi10, mi20 and mi30 with phase starts within 0.1 s. Kuluu returns to idle 0.69 s later (4.63 s against 3.94 s), outside the 0.3 s limit of the Bead, and shows 0.09 s of idle between mi10 and mi20.",
+   "reason": "Both play mi00, mi10, mi20 and mi30 with phase starts within 0.1 s. Kuluu returns to idle 0.69 s later (4.63 s against 3.94 s), outside the 0.3 s limit of the Bead, and shows 0.09 s of idle between mi10 and mi20. Kuluu ignores stage 0x28 of the dispenser finish DAT (that the main routine resumes when the blocking finish routine ends is inferred).",
    "identity": "november"
   },
   {

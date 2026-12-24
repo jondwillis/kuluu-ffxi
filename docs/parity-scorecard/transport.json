@@ -594,12 +594,11 @@
   {
    "family": "transport",
    "scenario": "Silver Sea ferry: docked ship drawn at the Whitegate berth",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.11",
-   "evidence": "docs/transport-paired-observations-20261128.json case silver-sea-boarding-ride-arrival; artifacts/survey-8409-f/cases/fa/05-in-boarding-area",
+   "evidence": "artifacts/implement-8d80-w16/ferry-docked-pitched-up.png, ferry-docked-pose.json (Kuluu d9fb4591a, local server --why transport) against artifacts/survey-8409-f/cases/fa/05-in-boarding-area/rk.png",
    "identity": "november",
-   "reason": "Reference draws the docked ferry while it waits; Kuluu draws no ship.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu d9fb4591a draws the docked ferry: with the ship at (20.73, 154.23, 3.39) and the camera pitched up, superstructure, mast, sails and deck rail stand overhead as in the reference frame 05-in-boarding-area. The old 'missing ship' came from a different camera pitch."
   },
   {
    "family": "transport",
@@ -634,9 +633,9 @@
    "scenario": "Manaclipper arrival at Sunset Docks: load screen, arrival cutscene and pier order",
    "status": "different",
    "bead": "kuluu-next-f6s0.30.13",
-   "evidence": "docs/transport-paired-observations-20261128.json case manaclipper-dhalmel-tour; artifacts/survey-8409-f/cases/mc/06-ride-arrive/arrival.png",
+   "evidence": "artifacts/implement-8d80-w16/manaclipper-arrival-montage.png, manaclipper-arrival-frames/, manaclipper-arrival-log.txt, manaclipper-pier-camera-collapsed.png (Kuluu d9fb4591a, local server --why transport) against artifacts/survey-8409-f/cases/mc/06-ride-arrive/arrival.png",
    "identity": "november",
-   "reason": "Reference: black, Downloading data, cutscene ship shot, then pier. Kuluu: pale cyan void with the player, pier, cutscene ship shot (nameplate drawn), pier.",
+   "reason": "Kuluu d9fb4591a: black with 'Downloading data', black with log through event 12 and the start of event 10, then the ship shot, then the pier; no pier or void frame before the shot. Still differs: event 10 opens at +0.0 s but the screen stays black about 7 s, so only about 5 s of the 10 s ship shot shows (reference about 10 s). At the pier the chase camera collapses onto the player, who is faded out, where the reference frames the player from behind.",
    "reason_class": "needs-fix"
   },
   {
@@ -708,9 +707,9 @@
    "scenario": "Runic Portal: floor glyph and departure cutscene",
    "status": "different",
    "bead": "kuluu-next-f6s0.20.15",
-   "evidence": "docs/transport-paired-observations-20261128.json case runic-portal; artifacts/survey-8409-f/cases/rp/07-accept",
+   "evidence": "artifacts/implement-8d80-w16/runic-idle-glyph.png, runic-departure-montage.png, runic-departure-frames/ (Kuluu d9fb4591a, shared server) against artifacts/survey-8409-f/cases/rp/01-talk/rk.png and 07-accept/sheet-r.png",
    "identity": "november",
-   "reason": "Kuluu omits the floor glyph; the cutscene is about 6 s shorter with a tumbling camera and a stray frame.",
+   "reason": "Kuluu d9fb4591a draws the idle floor glyph as the reference does, and the player is placed and walks into the circle. Still differs: no kneel is seen, the departure camera move starts about 10 s after Yes (reference 13.5 s), and the white fade is much stronger. No stray free-camera frame was seen. The camera roll is not scored until kuluu-next-dwfc.5.47.",
    "reason_class": "needs-fix"
   },
   {
@@ -908,7 +907,7 @@
    "scenario": "Runic Portal Assault orders: the Confirming line comes before the staging transport notice",
    "status": "different",
    "evidence": "docs/npc-exchange-paired-observations-20261201.json case runic-portal-assault (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm)",
-   "reason": "Reference prints 'Confirming Leujaoam Assault orders...' then the transport notice; Kuluu prints the notice first and the Confirming line after it.",
+   "reason": "Reference prints 'Confirming Leujaoam Assault orders...' then the transport notice; Kuluu prints the notice first. Cause: Kuluu's zone line hold has no release on event start (that both server packets share a datagram is inferred).",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-f6s0.20.17"
@@ -1229,7 +1228,7 @@
    "bead": "kuluu-next-f6s0.30.16",
    "evidence": "docs/transport-spline-paired-observations-survey-8d0c-w11-20261207.json; hook pin 4cb22de1 set_position vs Kuluu transport_pose at main c51d08f4; docs/transport-airship-ride-and-routes-survey-8d0c-w14-20261208.json",
    "identity": "november",
-   "reason": "Kuluu leads the reference by about 1.0 to 1.2 s mid-path on three splines: up to 25 yalms on the Mhaura arrival, 43 yalms on the airship leg, yaw up to 0.30 rad. Converges at the berth. Handoff Bead kuluu-next-f6s0.30.16. Port Jeuno Bastok departure (survey-8d0c-w14): path matches at a 3.0 s time shift (mean 1.6 yalms), so the lead there is 2.5 to 3.0 s; San d'Oria departure about 1.5 s.",
+   "reason": "The reference lost routine time below 30 FPS: its lag grows with time and follows its frame rate. Kuluu computes the pose from the clock; no Kuluu easing or pacing fault is shown (the per-frame rounding in the reference is inferred). Recorded: Kuluu leads by up to 25 yalms (Mhaura arrival) and 43 yalms (airship leg), converging at the berth.",
    "reason_class": "needs-fix"
   },
   {
@@ -1302,7 +1301,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.30.16",
    "evidence": "docs/transport-airship-cabin-and-departures-survey-8d0c-w16-20261208.json",
-   "reason": "Segment jump instant matches within 0.5 s on all three routes (35.5/35.6, 33.4/33.3, 39.7/40.1 s). Arrival at the next berth: SDO route 62.2 ref vs 61.6 Kuluu, Windurst route 62.4 vs 59.2, Bastok route 79.1 vs 84.1 (Kuluu 5 s late, second leg 44.0 vs 39.4 s). Not a uniform 1 s lead; the per-route second-leg duration differs. Recorded on the pacing Bead.",
+   "reason": "Segment jump instants match within 0.5 s on all three routes. On the Bastok route the reference seeked 10 s into the second leg at the 600-unit threshold edge (inferred from the skip; packet times were not logged), so this is not a slower Kuluu route. Arrivals: SDO 62.2 ref vs 61.6 Kuluu, Windurst 62.4 vs 59.2, Bastok 79.1 vs 84.1.",
    "reason_class": "needs-fix"
   },
   {

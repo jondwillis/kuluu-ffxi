@@ -2668,11 +2668,10 @@
   {
    "family": "npc",
    "scenario": "Stinknix event 20070 uses a cutscene camera on the speakers",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.28.15.1",
-   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
-   "reason_class": "needs-fix",
-   "reason": "Reference frames the speakers; Kuluu keeps the ordinary camera and shows a black first frame. See kuluu-next-f6s0.28.15.1.",
+   "evidence": "artifacts/implement-8d80-w16/stinknix-20070-first-line.png, stinknix-20070-susuroon-line.png, stinknix-20070-log.txt (Kuluu d9fb4591a, synthetic provider local server, not LSB-produced behaviour) against artifacts/survey-4ce9-w52/pair-s5-4.png, pair-s5-n.png",
+   "reason": "Kuluu d9fb4591a shows the same two shots as the stored reference halves (pair-s5-4, pair-s5-n): first line and first Susuroon line, with the counter, shelves and jars of interior 460 drawn and equal framing. The black first frame in the old trial was the authored fade. The rest of the long event was not walked.",
    "identity": "november"
   },
   {
