@@ -36,7 +36,6 @@ use bevy::input::keyboard::Key;
 use bevy::input::ButtonState;
 use bevy::prelude::*;
 use kuluu_render::input_mode::{SubTargetAction, SubTargetState};
-use kuluu_render::name_claim::{in_team_block, PC_COLOR_SIDES};
 use kuluu_render::{Action, Bindings, ChatBuffer, InputMode, SceneState, Target};
 use kuluu_snapshot::SceneSnapshot;
 
@@ -44,7 +43,7 @@ use super::{
     apply_chat_action, cursor_candidates, ChatAction, CommandTx, FeatureOutcomes, KeyEventStreams,
     KeybindsStateRes, SessionGates, SlashWriters,
 };
-use crate::view_native::slash_commands::SlashOutcome;
+use crate::view_native::slash_commands::{in_conflict, SlashOutcome};
 use kuluu_session::state::AgentCommand;
 
 /// Selects send-time token expansion and the sub-target hold. Without it,
@@ -323,13 +322,6 @@ pub struct TokenValues {
     /// `ON` or `OFF` (`<gatebreach>`), or `None` outside a Conflict match and
     /// for the two Brenner sides.
     pub gate_breach: Option<&'static str>,
-}
-
-/// Whether an allegiance puts the player in a Conflict match, where `<petra>`
-/// and `<gatebreach>` expand: the team block without its two sides that play no
-/// match.
-fn in_conflict(allegiance: u8) -> bool {
-    in_team_block(allegiance) && !PC_COLOR_SIDES.contains(&allegiance)
 }
 
 /// The Wyvern and Griffon sides, for which `<gatebreach>` stays literal.
