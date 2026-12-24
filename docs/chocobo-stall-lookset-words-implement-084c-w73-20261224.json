@@ -1,0 +1,40 @@
+{
+ "bead": "kuluu-next-f6s0.27.7.20",
+ "worker": "implement-084c-w73",
+ "date": "2026-12-24",
+ "question": "In event 823, which instructions write Work_Zone words 4 to 9 for cases A and B, and where does Kuluu's VM first differ from the reference?",
+ "identity": {
+  "method": "Static read only; no client launched. Event data ROM/21/39.DAT, game 30261102_0. Opcode handler at 0x100b151e of FFXiMain.dll d809ebe33301 (pin 4cb22de), read as evidence. Server rule from build/lsb-server chocobo_raising/event_vm.lua.",
+  "observed_looks": "docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json and the w62 record (branch implement-084c-w62). Kuluu looks are build d80a40e16."
+ },
+ "answer": "Words 4 to 9 are correct in Kuluu. The first difference is the 0xB6 0x0D instruction itself (actor 17719577 block, offset 25). Kuluu copies words 4 to 9 straight into race, head, body, hands, legs and feet. The reference builds a chocobo look from them.",
+ "inputs": {
+  "server_reply": "The script sends event update option 244 (Hantileon block 17719570: offset 12872 sets word 1, offset 12877 sends and waits). The server answers colour, large beak, large talons, full tail, stage, 1 in words 2 to 7.",
+  "case_A": {"color": 0, "appearance": 0},
+  "case_B": {"color": 1, "appearance": 7}
+ },
+ "writes": [
+  "Block 17719570, subroutine at offset 12867: offset 12881 sets local 0x3F to constant 1; offsets 12886, 12891, 12896, 12901 copy words 2, 3, 4, 5 to locals 0x40, 0x41, 0x42, 0x43 (colour, beak, talons, tail).",
+  "Offsets 12648 to 12673 then set words 4 to 9 with opcode 0x03. Offsets 12707, 12766 and 12825 start identical copies for other branches.",
+  "Offset 12970 (opcode 0x29) starts entry 6 of actor 17719577, which is the 0xB6 0x0D routine at offset 25."
+ ],
+ "table": [
+  {"word": 4, "written_by": "12648: 0x03 word4 <- local 0x3F (constant 1)", "value_A": 1, "value_B": 1, "reference_use": "No look word. A value of 3, 4 or 8 sets one entity flag (not identified).", "kuluu_use": "race = 1", "cause": "Kuluu takes word 4 as the race. The reference race is 32 + word 5."},
+  {"word": 5, "written_by": "12653: 0x03 word5 <- local 0x40 (colour)", "value_A": 0, "value_B": 1, "reference_use": "race = 32 + word 5", "kuluu_use": "head", "cause": "Wrong field: colour selects the race."},
+  {"word": 6, "written_by": "12658: 0x03 word6 <- constant 1", "value_A": 1, "value_B": 1, "reference_use": "body", "kuluu_use": "body", "cause": "Same."},
+  {"word": 7, "written_by": "12663: 0x03 word7 <- local 0x41 (large beak)", "value_A": 0, "value_B": 1, "reference_use": "head", "kuluu_use": "hands", "cause": "Wrong field."},
+  {"word": 8, "written_by": "12668: 0x03 word8 <- local 0x42 (large talons)", "value_A": 0, "value_B": 1, "reference_use": "feet", "kuluu_use": "legs", "cause": "Wrong field."},
+  {"word": 9, "written_by": "12673: 0x03 word9 <- local 0x43 (full tail)", "value_A": 0, "value_B": 1, "reference_use": "hands (tail slot)", "kuluu_use": "feet", "cause": "Wrong field."}
+ ],
+ "rule": "0xB6 0x0D, operands read at instruction offsets 2, 4, 6, 8, 10, 12: race = 32 + (+4); head = (+8); body = (+6); hands = (+12); legs = 0; feet = (+10); face, main, sub and ranged = 0. Instruction width 14.",
+ "check_against_observation": {
+  "columns": ["race", "head", "body", "hands", "legs", "feet"],
+  "case_A": {"rule": [32, 0, 1, 0, 0, 0], "reference_observed": [32, 0, 1, 0, 0, 0], "kuluu_copy_rule": [1, 0, 1, 0, 0, 0], "kuluu_observed": [1, 0, 1, 0, 0, 0]},
+  "case_B": {"rule": [33, 1, 1, 1, 0, 1], "reference_observed": [33, 1, 1, 1, 0, 1], "kuluu_copy_rule": [1, 1, 1, 1, 1, 1], "kuluu_observed": [1, 1, 1, 1, 1, 1]}
+ },
+ "uncertain": [
+  "Words 4 to 9 were not read live. Both observed looks equal the rules above, so no live read was needed.",
+  "Cases A and B do not separate head, hands and feet (all three features equal). That order comes from the handler read and the server's parameter names.",
+  "The entity flag for word 4 values 3, 4 and 8 is not identified. This event writes 1."
+ ]
+}
