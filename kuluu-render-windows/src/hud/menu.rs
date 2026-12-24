@@ -1318,7 +1318,8 @@ pub fn refresh_dynamic_menu_rows(
                     .rev()
                     .find_map(|level| level.kind.is_equipment_items().then_some(level.kind))
             } else {
-                Some(level.kind)
+                // The Item submenu retained under the drop confirm keeps its rows.
+                Some(retained_item_action(stack).map_or(level.kind, |view| view.kind))
             }
         }),
         _ => None,
@@ -3150,6 +3151,41 @@ mod tests {
         assert!(view.kind == action);
         assert_eq!(view.cursor, 1);
         assert_eq!(pane_width_for(view.kind), style::space::PANEL_WIDTH.pt());
+    }
+
+    #[test]
+    fn the_drop_confirm_keeps_the_item_submenu_rows() {
+        let snapshot = mh_snapshot();
+        let mut stack = MenuStack::direct(MenuKind::ItemAction {
+            container: 0,
+            index: 1,
+            item_no: 4509,
+        });
+        stack.push(MenuKind::ItemDropConfirm {
+            container: 0,
+            index: 1,
+            item_no: 4509,
+            quantity: 1,
+        });
+        let mut app = App::new();
+        app.insert_resource(InputMode::Menu(stack))
+            .insert_resource(kuluu_render_core::snapshot::SceneState {
+                snapshot,
+                ..Default::default()
+            })
+            .init_resource::<crate::hud::item_detail::SortOptions>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<DynamicMenu>()
+            .add_systems(Update, refresh_dynamic_menu_rows);
+        app.update();
+        let labels: Vec<&str> = app
+            .world()
+            .resource::<DynamicMenu>()
+            .rows
+            .iter()
+            .map(|row| row.label.as_str())
+            .collect();
+        assert_eq!(&labels[..2], [ITEM_ACTION_USE, ITEM_ACTION_DROP]);
     }
 
     #[test]

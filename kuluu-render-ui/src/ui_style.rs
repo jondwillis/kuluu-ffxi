@@ -141,6 +141,9 @@ pub mod space {
     /// (docs/social-window-chrome-reference-observations-implement-084c-w95-20261224.json).
     pub const LIST_PANE_WIDTH: Length = Length::points(366.0);
     pub const LIST_PANE_HEIGHT: Length = Length::points(250.0);
+    /// The auto-translate phrase list. Reference window 193 wide at 1280x720
+    /// (the stored frame of kuluu-next-zqlo.31.28).
+    pub const PHRASE_LIST_WIDTH: Length = Length::points(193.0);
     /// The monster Customization lists and the least height of the instinct
     /// panel under them, both measured on the reference at 1280x720
     /// (the frames of
