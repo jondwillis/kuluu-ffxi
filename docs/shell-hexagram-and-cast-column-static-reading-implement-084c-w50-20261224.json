@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-24",
+  "observer": "implement-084c-w50",
+  "beads": ["kuluu-next-dwfc.5.21", "kuluu-next-dwfc.4.7"],
+  "method": "Static only. No client ran. effect-generators on game install 30261102_0 and a chunk walk for keyframe values. Kuluu source read at main 214ae0238.",
+  "shell_hexagram": {
+    "dat": "File 2848 (ROM/10/56.DAT), directory shel.",
+    "copies": [
+      "mah1 is the centre hexagram.",
+      "mah3, tam2 and yur1 are rotating parents. Each binds one per-element child (sec2 0x6A): mah2, tam1, yur0.",
+      "Each child spawns on point list s1pt, (0,-1,0) and (0,+1,0), with the counted pick (sec2 0x4F).",
+      "mah2 and tam1 have a count field of 1, so each burst is 2 elements, one per point. yur0 is 1 element each 4 frames with life 32, alternating points.",
+      "Parent initial Z rotations: mah3 -3.1415, tam2 -2.792, yur1 -2.094 rad. All three share the rotation track m3rz."
+    ],
+    "spread": "A 0x6A child takes the parent element's rotation in the view frame and its scale as the position scale. The radius is therefore the parent x/y scale: track m3sx, seeded from 0, rises to 0.8 at life fraction 0.36 (parent life 140 frames) and holds.",
+    "kuluu_today": [
+      "The offset is applied: particle_sim.rs point_spawn_offset (about line 4976), called from emit; children get their point list through resolve_child_bindings (about line 4382).",
+      "The child frame is applied: particle_sim/child_frame.rs parent_element_frame, placement ElementInView.",
+      "Both landed on 2026-12-22 (cc8a9dd13, cdddba352), after the 2026-12-04 pair that shows one hexagram. No static reason remains for one hexagram."
+    ],
+    "lead_unverified_in_trial": "The reference counter at generator +0x9c is incremented by the sec2 0x01 initializer (0x1005150b) before 0x4F reads it (0x1004eb10), so a generator's first element takes index 1 modulo the point count. Kuluu point_spawn_offset reads elements_emitted before it increments it, so it takes index 0. For s1pt this swaps the order of the two points: mah2 and tam1 still fill both, yur0 alternates on the opposite phase. A generator that emits one element per child would mirror its copy."
+  },
+  "black_magic_cast_column": {
+    "dat": "File 0 (ROM/0/0.DAT), directory syst/effe/eis3, generator ge30: D3m cylinder ei32, additive, life 30 frames, one element each 5 frames, initial x/y scale 2.0, z scale 1.",
+    "radii": "No spread or child op. The radii come from element age: x/y scale track ke34 runs (0,0) to (1,1) with its first point replaced by the initial 2.0, so each element shrinks from 2.0 toward 1.0. About six live elements give radii 2.0, 1.83, 1.67, 1.5, 1.33 and 1.17. Alpha track ke30 runs 0, 0.251 at 0.608, 0.251 at 0.691, then about 0. Height track ke35 climbs to 3.8.",
+    "kuluu_today": "particle_sim.rs particle_draw (about line 5662) samples scale_x, scale_y and alpha by life progress, seeded as above. No static reason for one disc was found. The 2026-12-22 pair recorded agreeing element counts and scales; whether that was the seed scale or the drawn scale is not recorded."
+  },
+  "not_done": "No paired reading. Neither row is scored."
+}
