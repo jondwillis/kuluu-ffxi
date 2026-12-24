@@ -10,6 +10,12 @@
 pub const SLOT_MAX: usize = 20;
 /// Slot rows and choice rows the panes show at once.
 pub const VISIBLE_ROWS: usize = 10;
+/// The choice row that the list's "Type" header draws.
+pub const TYPE_ROW: usize = 0;
+/// The choice row of "(Remove All)".
+pub const REMOVE_ALL_ROW: usize = 1;
+/// Choice rows under the header, which stays put while they scroll.
+pub const CHOICE_PAGE_ROWS: usize = VISIBLE_ROWS - 1;
 /// Spell id of relative index zero.
 pub const SPELL_ID_BASE: u16 = 512;
 
@@ -268,7 +274,7 @@ impl Cursor {
             .unwrap_or(0);
         self.focus = Focus::Choices;
         self.row = row;
-        self.row_offset = row;
+        self.row_offset = row.saturating_sub(1);
         self.prompt = None;
     }
 
@@ -318,9 +324,11 @@ impl Cursor {
         self.scroll_rows();
     }
 
+    /// `row_offset` counts the rows scrolled away under the header, so the
+    /// page shows the [`CHOICE_PAGE_ROWS`] rows after it.
     fn scroll_rows(&mut self) {
-        if self.row < self.row_offset {
-            self.row_offset = self.row;
+        if self.row <= self.row_offset {
+            self.row_offset = self.row.saturating_sub(1);
         } else if self.row >= self.row_offset + VISIBLE_ROWS {
             self.row_offset = self.row + 1 - VISIBLE_ROWS;
         }
@@ -433,7 +441,21 @@ mod tests {
         );
         cursor.slot = 2;
         cursor.open_choices(&data);
-        assert_eq!((cursor.row, cursor.row_offset), (8, 8));
+        assert_eq!((cursor.row, cursor.row_offset), (8, 7));
+    }
+
+    #[test]
+    fn the_choice_cursor_stays_on_the_page_under_the_type_header() {
+        let mut cursor = Cursor::default();
+        let shown = |c: &Cursor| {
+            c.row == TYPE_ROW
+                || (c.row_offset + 1..=c.row_offset + CHOICE_PAGE_ROWS).contains(&c.row)
+        };
+        for dy in std::iter::repeat_n(1, 31).chain(std::iter::repeat_n(-1, 31)) {
+            cursor.move_row(dy, 32);
+            assert!(shown(&cursor), "{} at {}", cursor.row, cursor.row_offset);
+        }
+        assert_eq!((cursor.row, cursor.row_offset), (0, 0));
     }
 
     #[test]

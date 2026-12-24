@@ -453,23 +453,25 @@ pub(crate) fn spawn_column_header_bar(row: &mut ChildSpawnerCommands, on_cursor:
     }
 }
 
-/// Spawns a header row the cursor does not reach, with its label at the right
-/// end, such as the "Type" row over the Blue Magic spell list.
-pub(crate) fn spawn_list_header(list: &mut ChildSpawnerCommands, label: &str) {
-    list.spawn(Node {
-        justify_content: JustifyContent::FlexEnd,
-        padding: UiRect::horizontal(pt(ROW_GAP_PX)),
-        ..row_node()
-    })
-    .with_children(|row| {
-        spawn_column_header_bar(row, false);
-        row.spawn((
-            Text::new(label),
-            crate::hud::style::text_font(crate::hud::style::text_size::BODY.pt()),
-            TextColor(theme::TEXT),
-            row_label_layout(),
-        ));
-    });
+/// Sets a header row's label at its right end.
+pub(crate) fn place_header_label(node: &mut Node) {
+    node.justify_content = JustifyContent::FlexEnd;
+    node.padding = UiRect::horizontal(pt(ROW_GAP_PX));
+}
+
+/// The bar and label of a header row placed by [`place_header_label`].
+pub(crate) fn spawn_list_header_parts(
+    row: &mut ChildSpawnerCommands,
+    label: &str,
+    on_cursor: bool,
+) {
+    spawn_column_header_bar(row, on_cursor);
+    row.spawn((
+        Text::new(label),
+        crate::hud::style::text_font(crate::hud::style::text_size::BODY.pt()),
+        TextColor(theme::TEXT),
+        row_label_layout(),
+    ));
 }
 
 /// The label column of a list row: takes the slack the other columns leave and
@@ -603,6 +605,38 @@ pub(crate) fn spawn_page_scrollbar(
     total: usize,
     page: usize,
 ) {
+    spawn_page_thumb(
+        parent,
+        track,
+        (track_color, thumb_color),
+        (key, kuluu_render_ui::pointer_marks::ScrollGrip),
+        start,
+        total,
+        page,
+    );
+}
+
+/// [`spawn_page_scrollbar`] with no grip, for a list that the pointer cannot drag.
+pub(crate) fn spawn_still_page_scrollbar(
+    parent: &mut ChildSpawnerCommands,
+    track: Node,
+    colors: (Color, Color),
+    start: usize,
+    total: usize,
+    page: usize,
+) {
+    spawn_page_thumb(parent, track, colors, (), start, total, page);
+}
+
+fn spawn_page_thumb(
+    parent: &mut ChildSpawnerCommands,
+    track: Node,
+    (track_color, thumb_color): (Color, Color),
+    thumb: impl Bundle,
+    start: usize,
+    total: usize,
+    page: usize,
+) {
     let Some((top, height)) = thumb_geometry_for(start, total, page) else {
         return;
     };
@@ -610,8 +644,7 @@ pub(crate) fn spawn_page_scrollbar(
         .spawn((track, BackgroundColor(track_color)))
         .with_children(|track| {
             track.spawn((
-                key,
-                kuluu_render_ui::pointer_marks::ScrollGrip,
+                thumb,
                 Node {
                     position_type: PositionType::Absolute,
                     left: pt(0.0),
@@ -623,6 +656,11 @@ pub(crate) fn spawn_page_scrollbar(
                 BackgroundColor(thumb_color),
             ));
         });
+}
+
+/// Track and thumb colours of the docked list bar.
+pub(crate) fn list_bar_colors() -> (Color, Color) {
+    (theme::CELL_BG, theme::FRAME_EDGE)
 }
 
 /// [`spawn_page_scrollbar`] docked on a list frame's right edge, in the list colours.
@@ -643,7 +681,7 @@ pub(crate) fn spawn_docked_page_scrollbar(
                     align_self: AlignSelf::Stretch,
                     ..default()
                 },
-                (theme::CELL_BG, theme::FRAME_EDGE),
+                list_bar_colors(),
                 key,
                 start,
                 total,
@@ -696,6 +734,17 @@ pub fn apply_scrollbar_page(
     if thumb.height != height {
         thumb.height = height;
     }
+}
+
+/// The width of the track under the first node filled with `thumb`.
+#[cfg(test)]
+pub(crate) fn drawn_bar_width(world: &mut World, thumb: Color) -> Option<Val> {
+    let track = world
+        .query::<(&BackgroundColor, &ChildOf)>()
+        .iter(world)
+        .find(|(fill, _)| fill.0 == thumb)
+        .map(|(_, child_of)| child_of.parent())?;
+    world.get::<Node>(track).map(|node| node.width)
 }
 
 #[cfg(test)]
@@ -880,7 +929,8 @@ mod tests {
             commands.spawn(Node::default()).with_children(|list| {
                 list.spawn(row_node())
                     .with_children(|row| spawn_column_header_bar(row, true));
-                spawn_list_header(list, "Type");
+                list.spawn(row_node())
+                    .with_children(|row| spawn_list_header_parts(row, "Type", false));
             });
         });
         app.update();

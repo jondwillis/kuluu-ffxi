@@ -93,7 +93,7 @@ impl RowMark {
     fn fill(self) -> Option<Color> {
         match self {
             Self::None => None,
-            Self::Hidden => Some(theme::CURSOR_BG),
+            Self::Hidden => Some(theme::SEARCH_HIDDEN_MARK),
             Self::Seeking => Some(theme::SEARCH_SEEK_MARK),
             Self::AutoParty => Some(theme::SEARCH_AUTO_PARTY_MARK),
             Self::Away => Some(theme::SEARCH_AWAY_MARK),
@@ -781,7 +781,7 @@ fn spawn_title_row(row: &mut ChildSpawnerCommands) {
 
 fn spawn_player_row(row: &mut ChildSpawnerCommands) {
     // The hidden mark keeps its column on every row so the details align.
-    row.spawn(mark_node(Mark::Unknown, theme::CURSOR_BG))
+    row.spawn(mark_node(Mark::Unknown, theme::SEARCH_HIDDEN_MARK))
         .with_children(|mark| {
             mark.spawn((
                 Part::MarkGlyph,
@@ -850,7 +850,7 @@ fn mark_node(mark: Mark, fill: Color) -> impl Bundle {
             ..default()
         },
         BackgroundColor(fill),
-        BorderColor::all(theme::FRAME_EDGE),
+        BorderColor::all(theme::SEARCH_MARK_EDGE),
         Visibility::Hidden,
     )
 }
@@ -1042,6 +1042,19 @@ mod tests {
             nation_rank: Some(1),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn the_results_window_takes_the_menu_chrome() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_results_window);
+        app.update();
+        let chrome = app
+            .world_mut()
+            .query_filtered::<&super::super::chrome::PanelChrome, With<ResultsWindow>>()
+            .single(app.world())
+            .unwrap();
+        assert!(chrome.is_menu_window());
     }
 
     fn answer(rows: Vec<PlayerSearchRow>, total: u16) -> PlayerSearchView {

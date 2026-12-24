@@ -13,8 +13,8 @@
 use bevy::input::keyboard::KeyboardInput;
 use bevy::input::ButtonState;
 use bevy::prelude::*;
-use bevy::ui_widgets::{Activate, Button};
-use kuluu_render::hud::chrome::PanelChrome;
+use bevy::ui_widgets::Activate;
+use kuluu_render::hud::chrome;
 use kuluu_render::hud::style::{self, theme};
 
 use super::logout_flow::{ResumeSignIn, SessionEndHold};
@@ -59,6 +59,7 @@ fn spawn_notice(
             BackgroundColor(Color::BLACK),
         ))
         .with_children(|root| {
+            let (_, fill, border) = chrome::menu_frame();
             root.spawn((
                 Node {
                     width: Val::Vw(30.0),
@@ -69,9 +70,8 @@ fn spawn_notice(
                     row_gap: Val::Vh(1.2),
                     ..default()
                 },
-                BackgroundColor(theme::FRAME_BG),
-                BorderColor::all(theme::FRAME_EDGE),
-                PanelChrome::MENU,
+                fill,
+                border,
             ))
             .with_children(|panel| {
                 for line in NOTICE_LINES {
@@ -81,23 +81,12 @@ fn spawn_notice(
                         TextColor(theme::TEXT),
                     ));
                 }
-                panel
-                    .spawn((
-                        Button,
-                        Node {
-                            padding: UiRect::axes(Val::Vw(1.2), Val::Vh(0.3)),
-                            ..default()
-                        },
-                        BackgroundColor(theme::FRAME_BG),
-                        children![(
-                            Text::new("OK"),
-                            style::text_font(13.0),
-                            TextColor(theme::TITLE),
-                        )],
-                    ))
-                    .observe(|_: On<Activate>, mut lost: ResMut<ConnectionLost>| {
+                chrome::spawn_ok_button(
+                    panel,
+                    |_: On<Activate>, mut lost: ResMut<ConnectionLost>| {
                         lost.acknowledged = true;
-                    });
+                    },
+                );
             });
         });
 }
@@ -174,6 +163,15 @@ mod tests {
                 .iter(app.world())
                 .count(),
             1
+        );
+        let world = app.world_mut();
+        assert_eq!(
+            world
+                .query_filtered::<(), With<chrome::PanelChrome>>()
+                .iter(world)
+                .count(),
+            1,
+            "the notice box takes the shared chrome"
         );
         app.world_mut()
             .resource_mut::<ConnectionLost>()

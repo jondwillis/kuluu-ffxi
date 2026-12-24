@@ -26,12 +26,12 @@ use bevy::input::keyboard::KeyboardInput;
 use bevy::input::mouse::{MouseButton, MouseButtonInput};
 use bevy::input::ButtonState;
 use bevy::prelude::*;
-use bevy::ui_widgets::{Activate, Button};
+use bevy::ui_widgets::Activate;
 use ffxi_dat::xistring::{
     format_text, refusal_text, synthesis_result, XiStringTable, FORMAT_TEXT_CLIENTS,
     REFUSAL_TEXT_FILE_ID,
 };
-use kuluu_render::hud::chrome::PanelChrome;
+use kuluu_render::hud::chrome;
 use kuluu_render::hud::config_page::ConfigFieldValuesExt;
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
 use kuluu_render::hud::layout::{HudPlace, HudRegion};
@@ -237,6 +237,7 @@ fn ending_text(dat: Option<&DatRootRes>) -> String {
 /// Draws the ending dialog over the live world with the in-game window chrome
 /// (the centred dialog panel's fill, frame and text styles).
 fn spawn_dialog(commands: &mut Commands, text: String) {
+    let (_, fill, border) = chrome::menu_frame();
     commands
         .spawn((
             EndingDialog,
@@ -251,9 +252,8 @@ fn spawn_dialog(commands: &mut Commands, text: String) {
                 row_gap: Val::Vh(1.2),
                 ..default()
             },
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::FRAME_EDGE),
-            PanelChrome::MENU,
+            fill,
+            border,
         ))
         .with_children(|panel| {
             panel.spawn((
@@ -261,23 +261,12 @@ fn spawn_dialog(commands: &mut Commands, text: String) {
                 style::text_font(13.0),
                 TextColor(theme::TEXT),
             ));
-            panel
-                .spawn((
-                    Button,
-                    Node {
-                        padding: UiRect::axes(Val::Vw(1.2), Val::Vh(0.3)),
-                        ..default()
-                    },
-                    BackgroundColor(theme::FRAME_BG),
-                    children![(
-                        Text::new("OK"),
-                        style::text_font(13.0),
-                        TextColor(theme::TITLE),
-                    )],
-                ))
-                .observe(|_: On<Activate>, mut idle: ResMut<IdleDisconnect>| {
+            chrome::spawn_ok_button(
+                panel,
+                |_: On<Activate>, mut idle: ResMut<IdleDisconnect>| {
                     idle.acknowledged = true;
-                });
+                },
+            );
         });
 }
 
@@ -474,6 +463,14 @@ mod tests {
         );
         let world = app.world_mut();
         assert_eq!(world.query::<&EndingDialog>().iter(world).count(), 1);
+        assert_eq!(
+            world
+                .query_filtered::<(), (With<EndingDialog>, With<chrome::PanelChrome>)>()
+                .iter(world)
+                .count(),
+            1,
+            "the dialog takes the shared chrome"
+        );
         assert!(world.resource::<Messages<AppExit>>().is_empty());
         assert!(world.get_resource::<SessionEndHold>().is_some());
         // The disconnect arrives; the world stays and the phase stays InGame.

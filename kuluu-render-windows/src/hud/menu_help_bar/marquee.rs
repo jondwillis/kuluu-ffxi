@@ -94,7 +94,7 @@ pub(super) fn spawn_hint(parent: &mut ChildSpawnerCommands) {
                             Text::new(text),
                             TextLayout::no_wrap(),
                             style::text_font(style::text_size::HELP),
-                            bevy::text::LetterSpacing::Px(style::text_size::NARROW_TRACKING_PX),
+                            bevy::text::LetterSpacing::Px(style::text_size::HELP_TRACKING_PX),
                             TextColor(theme::TEXT),
                             Node {
                                 flex_shrink: 0.0,

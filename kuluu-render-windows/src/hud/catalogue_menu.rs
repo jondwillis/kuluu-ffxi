@@ -853,26 +853,13 @@ fn spawn_list_body(
         ));
     } else {
         if projection.rows.len() > LIST_PAGE_ROWS {
-            panel
-                .spawn((list_view::scrollbar_dock(), ZIndex(1)))
-                .with_children(|dock| {
-                    list_view::spawn_page_scrollbar(
-                        dock,
-                        Node {
-                            width: list_view::scrollbar_track_width(),
-                            align_self: AlignSelf::Stretch,
-                            ..default()
-                        },
-                        (
-                            crate::hud::item_ui::theme::CELL_BG,
-                            crate::hud::item_ui::theme::FRAME_EDGE,
-                        ),
-                        GRIP,
-                        start,
-                        projection.rows.len(),
-                        LIST_PAGE_ROWS,
-                    );
-                });
+            list_view::spawn_docked_page_scrollbar(
+                panel,
+                GRIP,
+                start,
+                projection.rows.len(),
+                LIST_PAGE_ROWS,
+            );
         }
         panel
             .spawn(Node {
