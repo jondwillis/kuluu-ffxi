@@ -1966,7 +1966,9 @@ pub(super) fn emote_chat_line(
         }
     };
     let cas_name = name_of(m.cas_unique_no);
-    let targeted = m.targeted();
+    // An emote aimed at its own caster reads as untargeted: the reference
+    // printed "Surveytwon bows." after a self pick.
+    let targeted = m.targeted() && m.tar_unique_no != m.cas_unique_no;
     let tar_name = targeted.then(|| name_of(m.tar_unique_no));
     let caster_female = match me.race.filter(|_| m.cas_unique_no == me.char_id) {
         Some(race) => crate::event_dialog::race_is_female(race) == Some(true),

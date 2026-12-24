@@ -226,7 +226,7 @@ fn held_line_pick_system(
                 if let Some(tokens) = slash_writers.text_tokens.as_deref_mut() {
                     tokens.held = None;
                 }
-                *mode = InputMode::World;
+                *mode = (*state.return_to).clone();
                 return;
             }
             HeldKey::Confirm(id) => {
@@ -241,6 +241,11 @@ fn held_line_pick_system(
                 if target.id.is_none() {
                     target.id = Some(id);
                 }
+                // A menu that held the line stays open after its pick.
+                let held_by = match &*state.return_to {
+                    InputMode::Menu(stack) => Some(InputMode::Menu(stack.clone())),
+                    _ => None,
+                };
                 *mode = InputMode::Chat(ChatBuffer::with_prefix(&line));
                 let entities = scene_state.snapshot.entities.clone();
                 let self_pos = scene_state.snapshot.self_pos.pos;
@@ -266,6 +271,9 @@ fn held_line_pick_system(
                 );
                 if let Some(tokens) = slash_writers.text_tokens.as_deref_mut() {
                     tokens.pick = None;
+                }
+                if let Some(menu) = held_by {
+                    *mode = menu;
                 }
                 return;
             }

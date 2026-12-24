@@ -93,6 +93,7 @@ pub use equipment_menu::EquipmentMenuPlugin;
 mod inventory_menu;
 pub use inventory_menu::InventoryMenuPlugin;
 
+mod emote_list;
 pub mod text_tokens;
 pub use text_tokens::TextTokenPlugin;
 
@@ -138,7 +139,7 @@ pub mod synthesis;
 pub mod unity;
 pub mod vanabout_removal;
 pub mod view_house;
-use menu::{confirm_menu_at_cursor, handle_menu_key};
+use menu::confirm_menu_at_cursor;
 use provider_menu::ProviderMenuBridge;
 
 mod attack_key;
@@ -327,6 +328,7 @@ pub struct SlashWriters<'w, 's> {
 
     /// Absent without TextTokenPlugin; sent lines then keep their tokens.
     pub text_tokens: Option<ResMut<'w, text_tokens::TextTokens>>,
+    pub emote_list: Option<ResMut<'w, kuluu_render::hud::emote_list::EmoteListState>>,
     pub unresolved_tokens: Option<ResMut<'w, Messages<text_tokens::UnresolvedTextToken>>>,
     /// Absent without FocusTargetPlugin; `/focustarget` then cannot enable.
     pub focus_target: Option<ResMut<'w, crate::view_native::focus_target::FocusTarget>>,
@@ -657,30 +659,20 @@ pub(crate) fn text_input_system(
                 ) {
                     continue;
                 }
-                if let Some(next) = handle_menu_key(
-                    &ev.logical_key,
-                    ev.key_code,
+                let pressed = menu::MenuKeyPress {
+                    key: &ev.logical_key,
+                    key_code: ev.key_code,
+                    dynamic: &dynamic_menu,
+                    current_target,
+                    self_pos,
+                };
+                if let Some(next) = menu::dispatch_menu_key(
+                    pressed,
                     &mut bindings,
                     stack,
                     &mut scene_state,
                     &cmd_tx.0,
-                    &mut slash_writers.graphics,
-                    &mut slash_writers.hud_panels,
-                    &mut slash_writers.net_status_visible,
-                    &mut slash_writers.audio_mute,
-                    &mut slash_writers.vana_clock,
-                    &mut slash_writers.vana_clock_visible,
-                    &slash_writers.host_clock,
-                    &mut slash_writers.item_screen_container,
-                    &dynamic_menu,
-                    current_target,
-                    self_pos,
-                    &mut slash_writers.map_screen_state,
-                    slash_writers.map_markers.reborrow(),
-                    &slash_writers.map_view,
-                    &slash_writers.change_map_catalog,
-                    slash_writers.widescan_input.is_some(),
-                    slash_writers.item_submission.as_deref(),
+                    &mut slash_writers,
                 ) {
                     *mode = next;
                 }

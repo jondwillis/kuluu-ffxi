@@ -1,0 +1,445 @@
+//! Communication > Emote List: twelve slash names at the lower left, the
+//! focused emote's help and Manual Sort, as the reference (pin 4cb22de, game
+//! 30261102_0, baseline) drew them.
+//!
+//! The rows stay in [`DynamicMenu`], so the shared cursor keys move through
+//! them. This module owns their catalogue and order, and draws the window and
+//! the Option box. The input owner resolves the keys.
+
+use std::sync::Arc;
+
+use bevy::prelude::*;
+use ffxi_dat::menu_text::EMOTE_LIST_FILE_ID;
+use ffxi_dat::{DatRoot, MenuTextTable};
+use kuluu_render_core::dat_root::ItemDatRoot;
+use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+
+use super::chrome::apply_panel_chrome;
+use super::menu::{self, DynamicMenu, DynamicMenuAction, DynamicMenuRow};
+use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
+use super::style::Length;
+
+/// Rows the reference window shows at once.
+const VISIBLE_ROWS: usize = 12;
+const ICON_TINT: Color = Color::srgb_u8(196, 214, 120);
+const SCROLL_TINT: Color = Color::srgb_u8(210, 214, 240);
+const WINDOW_WIDTH: Length = Length::points(140.0);
+const SCROLL_WIDTH: Length = Length::points(3.0);
+
+pub const MANUAL_LABEL: &str = "Manual";
+/// The Option box line that names the key opening it.
+const OPTION_HINT: &str = "+ : Sort";
+pub const MANUAL_TITLE: &str = "Manual Sort";
+const MANUAL_HELP: &str = "Manually rearrange emotes.";
+const SOURCE_HELP: &str = "Select emote to move.";
+const DESTINATION_HELP: &str = "Select emote to switch with the first.";
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EmoteEntry {
+    pub emote_id: u8,
+    /// The slash name, such as `/bow`.
+    pub name: String,
+    pub help: String,
+}
+
+/// Where the Manual Sort of the window stands.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum EmoteSort {
+    #[default]
+    Browse,
+    /// The Option box holds the cursor.
+    Option,
+    Source,
+    /// The emote chosen to move.
+    Destination(u8),
+}
+
+#[derive(Resource, Default)]
+pub struct EmoteListState {
+    /// The installed catalogue in its own order.
+    pub catalogue: Vec<EmoteEntry>,
+    /// The Manual order by emote id; empty for the catalogue order. It lasts
+    /// for this run of the client only.
+    pub order: Vec<u8>,
+    pub sort: EmoteSort,
+    /// First visible row.
+    pub top: usize,
+}
+
+impl EmoteListState {
+    /// The catalogue in the shown order. Ids the order does not name follow.
+    pub fn ordered(&self) -> Vec<&EmoteEntry> {
+        let mut entries: Vec<&EmoteEntry> = self.catalogue.iter().collect();
+        entries.sort_by_key(|entry| {
+            self.order
+                .iter()
+                .position(|&id| id == entry.emote_id)
+                .unwrap_or(usize::MAX)
+        });
+        entries
+    }
+
+    /// Reinserts `picked` at the row of `shown` numbered `to`, shifting the
+    /// rows between by one.
+    pub fn move_to(&mut self, shown: &[DynamicMenuRow], picked: u8, to: usize) {
+        let mut ids: Vec<u8> = shown.iter().filter_map(row_emote).collect();
+        if let Some(from) = ids.iter().position(|&id| id == picked) {
+            let id = ids.remove(from);
+            ids.insert(to.min(ids.len()), id);
+            self.order = ids;
+        }
+    }
+
+    /// The help bar's title and line, or `None` to keep the menu title.
+    pub fn help(
+        &self,
+        row: Option<&DynamicMenuRow>,
+    ) -> (std::option::Option<&'static str>, String) {
+        match self.sort {
+            EmoteSort::Option => (Some(MANUAL_TITLE), MANUAL_HELP.to_string()),
+            EmoteSort::Source => (None, SOURCE_HELP.to_string()),
+            EmoteSort::Destination(_) => (None, DESTINATION_HELP.to_string()),
+            EmoteSort::Browse => (
+                None,
+                row.and_then(row_emote)
+                    .and_then(|id| self.catalogue.iter().find(|e| e.emote_id == id))
+                    .map_or_else(String::new, |e| e.help.clone()),
+            ),
+        }
+    }
+
+    /// Keeps the cursor inside the shown rows.
+    fn scroll_to(&mut self, cursor: usize, len: usize) {
+        self.top = self
+            .top
+            .min(cursor)
+            .max((cursor + 1).saturating_sub(VISIBLE_ROWS))
+            .min(len.saturating_sub(VISIBLE_ROWS));
+    }
+}
+
+pub fn row_emote(row: &DynamicMenuRow) -> Option<u8> {
+    match row.action {
+        DynamicMenuAction::Emote { emote_id } => Some(emote_id),
+        _ => None,
+    }
+}
+
+fn emote_for_name(name: &str) -> Option<u8> {
+    let word = name.strip_prefix('/')?;
+    if word.eq_ignore_ascii_case("jobemote") {
+        return Some(ffxi_proto::map::emote::JOB);
+    }
+    ffxi_vocab::emote_names::id_for_command(word)
+}
+
+/// The table pairs each slash name with its help line. Note rows such as
+/// `/bell C3` and names with no emote id are left out.
+fn catalogue_from(table: &MenuTextTable) -> Vec<EmoteEntry> {
+    (0..table.len())
+        .step_by(2)
+        .filter_map(|index| {
+            let name = table.get(u16::try_from(index).ok()?)?;
+            Some(EmoteEntry {
+                emote_id: emote_for_name(name)?,
+                name: name.to_string(),
+                help: table
+                    .get(u16::try_from(index + 1).ok()?)
+                    .unwrap_or_default()
+                    .to_string(),
+            })
+        })
+        .collect()
+}
+
+/// The names alone, alphabetical, for an install without the table.
+pub(super) fn fallback_catalogue() -> Vec<EmoteEntry> {
+    let mut entries: Vec<EmoteEntry> = ffxi_vocab::emote_names::EMOTES
+        .iter()
+        .filter(|&&(id, _)| !ffxi_proto::map::emote::HELM_ONLY.contains(&id))
+        .map(|&(id, _)| EmoteEntry {
+            emote_id: id,
+            name: format!("/{}", menu::emote_command_word(id)),
+            help: String::new(),
+        })
+        .collect();
+    entries.sort_by(|a, b| a.name.cmp(&b.name));
+    entries
+}
+
+fn load_catalogue(
+    root: Option<Res<ItemDatRoot>>,
+    mut state: ResMut<EmoteListState>,
+    mut source: Local<Option<Arc<DatRoot>>>,
+) {
+    let Some(root) = root.and_then(|r| r.0.clone()) else {
+        if state.catalogue.is_empty() {
+            state.catalogue = fallback_catalogue();
+        }
+        return;
+    };
+    if source.as_ref().is_some_and(|s| Arc::ptr_eq(s, &root)) {
+        return;
+    }
+    let entries = catalogue_from(&MenuTextTable::open_from_root(&root, EMOTE_LIST_FILE_ID));
+    state.catalogue = if entries.is_empty() {
+        fallback_catalogue()
+    } else {
+        entries
+    };
+    *source = Some(root);
+}
+
+/// The stack that shows the window: the open menu, or the one a pick from the
+/// window returns to.
+pub fn shown_stack(mode: &InputMode) -> Option<&kuluu_render_ui::input_mode::MenuStack> {
+    let stack = match mode.menu_presentation() {
+        InputMode::Menu(stack) => stack,
+        InputMode::SubTarget(state) => match &*state.return_to {
+            InputMode::Menu(stack) => stack,
+            _ => return None,
+        },
+        _ => return None,
+    };
+    (stack.current()?.kind == MenuKind::EmoteList).then_some(stack)
+}
+
+#[derive(Component)]
+struct EmoteWindow;
+#[derive(Component)]
+struct EmoteRows;
+#[derive(Component)]
+struct EmoteScrollThumb;
+#[derive(Component)]
+struct EmoteOptions;
+#[derive(Component)]
+struct EmoteOptionList;
+
+fn spawn_window(mut commands: Commands) {
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            EmoteWindow,
+            super::layout::HudPlace::at(super::layout::HudRegion::OnChat),
+            GlobalZIndex(super::style::WINDOW_Z),
+            Node {
+                display: Display::None,
+                ..default()
+            },
+        ))
+        .with_children(|root| {
+            let (list, mut node, fill, border) = menu_list::frame();
+            node.display = Display::Flex;
+            node.min_width = WINDOW_WIDTH.val();
+            root.spawn((EmoteRows, list, node, fill, border))
+                .with_children(|pane| {
+                    menu_list::spawn_slots(pane, VISIBLE_ROWS, |_, _| {});
+                    pane.spawn((
+                        EmoteScrollThumb,
+                        Node {
+                            position_type: PositionType::Absolute,
+                            right: Val::ZERO,
+                            width: SCROLL_WIDTH.val(),
+                            ..default()
+                        },
+                        BackgroundColor(SCROLL_TINT),
+                    ));
+                });
+        });
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            EmoteOptions,
+            super::layout::HudPlace::at(super::layout::HudRegion::RightMenus),
+            Node {
+                display: Display::None,
+                ..default()
+            },
+        ))
+        .with_children(|root| {
+            let (list, mut node, fill, border) = menu_list::frame();
+            node.display = Display::Flex;
+            node.min_width = WINDOW_WIDTH.val();
+            root.spawn((EmoteOptionList, list, node, fill, border))
+                .with_children(|pane| menu_list::spawn_slots(pane, 2, |_, _| {}));
+        });
+}
+
+type FrameFilter = (
+    Or<(With<EmoteWindow>, With<EmoteOptions>)>,
+    Without<EmoteScrollThumb>,
+);
+type ThumbFilter = (
+    With<EmoteScrollThumb>,
+    Without<EmoteWindow>,
+    Without<EmoteOptions>,
+);
+
+fn update_window(
+    mode: Res<InputMode>,
+    dynamic: Res<DynamicMenu>,
+    mut state: ResMut<EmoteListState>,
+    mut frame_q: Query<&mut Node, FrameFilter>,
+    mut rows_q: Query<&mut MenuList, (With<EmoteRows>, Without<EmoteOptionList>)>,
+    mut option_q: Query<&mut MenuList, (With<EmoteOptionList>, Without<EmoteRows>)>,
+    mut thumb_q: Query<&mut Node, ThumbFilter>,
+) {
+    let shown = shown_stack(&mode);
+    let want = if shown.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    for mut node in &mut frame_q {
+        if node.display != want {
+            node.display = want;
+        }
+    }
+    let Some(cursor) = shown.and_then(|s| s.current()).map(|level| level.cursor) else {
+        // A closed window drops the sort in progress and opens at the top.
+        if state.sort != EmoteSort::Browse || state.top != 0 {
+            state.sort = EmoteSort::Browse;
+            state.top = 0;
+        }
+        for mut list in rows_q.iter_mut().chain(option_q.iter_mut()) {
+            list.set_if_neq(MenuList::default());
+        }
+        return;
+    };
+    let len = dynamic.rows.len();
+    state.scroll_to(cursor, len);
+    let options_focused = state.sort == EmoteSort::Option;
+    let picked = match state.sort {
+        EmoteSort::Destination(id) => Some(id),
+        _ => None,
+    };
+    let rows: Vec<MenuListRow> = dynamic
+        .rows
+        .iter()
+        .skip(state.top)
+        .take(VISIBLE_ROWS)
+        .map(|row| {
+            let mut out = MenuListRow::new(row.label.clone());
+            out.leading_dot = Some(ICON_TINT);
+            if picked.is_some() && row_emote(row) == picked {
+                out.label_tint = Some(super::menu_cell_art::FOCUS_TINT);
+            }
+            out
+        })
+        .collect();
+    for mut list in &mut rows_q {
+        list.set_if_neq(MenuList {
+            rows: rows.clone(),
+            cursor: Some(cursor - state.top),
+            focused: !options_focused,
+            ..default()
+        });
+    }
+    for mut list in &mut option_q {
+        list.set_if_neq(MenuList {
+            rows: vec![
+                MenuListRow::new(OPTION_HINT),
+                MenuListRow::pill(MANUAL_LABEL),
+            ],
+            cursor: options_focused.then_some(1),
+            focused: options_focused,
+            ..default()
+        });
+    }
+    let share = |n: usize| Val::Percent(100.0 * n as f32 / len.max(1) as f32);
+    for mut node in &mut thumb_q {
+        let top = share(state.top);
+        let height = share(VISIBLE_ROWS.min(len));
+        if node.top != top || node.height != height {
+            node.top = top;
+            node.height = height;
+        }
+    }
+}
+
+/// The one baseline provider of the Emote List window. Without it the shared
+/// cursor still walks the rows, and the direct slash emotes are unchanged.
+pub struct EmoteListUiPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl EmoteListUiPlugin {
+    /// `schedule` spawns the window; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for EmoteListUiPlugin {
+    fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
+            app.add_plugins(menu_list::MenuListPlugin);
+        }
+        app.init_resource::<EmoteListState>()
+            .add_systems(self.spawn_schedule, spawn_window)
+            .add_systems(
+                Update,
+                (
+                    load_catalogue.before(menu::refresh_dynamic_menu_rows),
+                    update_window
+                        .after(menu::refresh_dynamic_menu_rows)
+                        .before(MenuListSet)
+                        .before(apply_panel_chrome),
+                ),
+            );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(id: u8) -> DynamicMenuRow {
+        DynamicMenuRow {
+            label: String::new(),
+            action: DynamicMenuAction::Emote { emote_id: id },
+        }
+    }
+
+    #[test]
+    fn manual_move_inserts_and_the_inverse_restores() {
+        let mut state = EmoteListState::default();
+        state.move_to(&[row(1), row(2), row(3)], 1, 2);
+        assert_eq!(state.order, [2, 3, 1]);
+        state.move_to(&[row(2), row(3), row(1)], 1, 0);
+        assert_eq!(state.order, [1, 2, 3]);
+    }
+
+    #[test]
+    fn scroll_keeps_the_cursor_on_the_last_shown_row() {
+        let mut state = EmoteListState::default();
+        state.scroll_to(12, 40);
+        assert_eq!(state.top, 1);
+        state.scroll_to(5, 40);
+        assert_eq!(state.top, 1);
+        state.scroll_to(0, 40);
+        assert_eq!(state.top, 0);
+    }
+
+    #[test]
+    fn catalogue_keeps_slash_names_with_an_emote_and_skips_note_rows() {
+        let table = MenuTextTable::from_entries(
+            [
+                "",
+                "",
+                "/aim",
+                "Aim.",
+                "/bow",
+                "Bow politely.",
+                "/bell C3",
+                "C3.",
+            ]
+            .map(String::from)
+            .to_vec(),
+        );
+        let names: Vec<String> = catalogue_from(&table).into_iter().map(|e| e.name).collect();
+        assert_eq!(names, ["/aim", "/bow"]);
+    }
+}

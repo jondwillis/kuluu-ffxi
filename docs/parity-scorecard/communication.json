@@ -21,11 +21,11 @@
   {
    "family": "communication",
    "scenario": "Emote List window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-9c7g",
-   "evidence": "November comparison: artifacts/communications-568a/{emote-list,kuluu-emote-list,kuluu-emote-bow}.png. Reference controls: emote-{page,sort-applied,sort-escape,bow-activate,bow-confirm}.png. Identities and settings in kuluu-next-9c7g.",
+   "evidence": "artifacts/implement-3417-w21/{list,pick3,bow,scroll}.png (fresh Kuluu); reference artifacts/communications-568a/emote-list.png and artifacts/implement-3417-w1/ref-emote/{c1,c2,c3}.png",
    "reason_class": "needs-fix",
-   "reason": "The reference uses a lower-left scrolling list with icons, per-emote help and Sort. Kuluu uses a right-side list with a different order and one help line. On Bow, the reference first selects self and confirms on a second press, keeping the list open. Kuluu plays Bow immediately and dismisses the list.",
+   "reason": "Lower-left twelve slash rows in the reference order with icons, scroll bar, per-emote help, Option box, hidden compass, self subtarget, and the list kept open.",
    "identity": "november"
   },
   {
@@ -369,11 +369,11 @@
   {
    "family": "communication",
    "scenario": "Emote List: Manual reorder moves an emote and keeps the order after reopening",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-9c7g",
-   "evidence": "docs/config-client-local-paired-observations-20261128.json case emote-reorder; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "artifacts/implement-3417-w21/{sort,source,dest,moved,reopen,restored}.png; reference artifacts/communications-568a/emote-sort-*.png",
    "identity": "november",
-   "reason": "Reference Manual moves /aim to row 3 and keeps it after close and reopen. Kuluu has no manual reorder (numpad Add does nothing). Relog persistence not tested.",
+   "reason": "Manual Sort inserts /aim at row three with focus following; the order is kept after reopening in the session.",
    "reason_class": "needs-fix"
   },
   {
@@ -740,11 +740,11 @@
   {
    "family": "communication",
    "scenario": "Emote List: reorder entries and persistence",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-9c7g",
-   "evidence": "docs/config-client-local-paired-observations-20261130.json case emote-manual-sort; reference half in kuluu-next-9c7g notes",
+   "evidence": "artifacts/implement-3417-w21/{moved,reopen}.png; kuluu-next-9c7g notes survey-uncharted79",
    "identity": "november",
-   "reason": "Reference offers Manual and keeps the moved order after reopen and relaunch; Kuluu current main has no sort box or Manual option.",
+   "reason": "Manual reorder matches. The reference keeps the order after a client relaunch; Kuluu keeps it only until the client exits.",
    "reason_class": "needs-fix"
   },
   {

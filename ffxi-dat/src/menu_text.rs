@@ -93,6 +93,10 @@ pub const OBJECTIVE_DESCRIPTION_BASE: u16 = 19;
 /// (docs/chocobo-raising-research-20261202.md section 8.1).
 pub const NAMING_WORD_FILE_ID: u32 = 55474;
 
+/// VTABLE/FTABLE file id of the Emote List table (`ROM/327/124.DAT` on game
+/// 30261102_0): a slash name at each even entry and its help line after it.
+pub const EMOTE_LIST_FILE_ID: u32 = 55676;
+
 /// The first client whose entry indices were read from (artifacts/zdd92-currencies-20261030).
 pub const MENU_TEXT_CLIENT: &str = "retail-2026-09";
 

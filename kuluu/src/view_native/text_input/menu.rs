@@ -525,6 +525,62 @@ fn toggle_debug_panel(
     );
 }
 
+/// One key press on the open menu and what it is read against.
+pub(super) struct MenuKeyPress<'a> {
+    pub key: &'a Key,
+    pub key_code: KeyCode,
+    pub dynamic: &'a kuluu_render::hud::menu::DynamicMenu,
+    pub current_target: Option<u32>,
+    pub self_pos: kuluu_snapshot::Vec3,
+}
+
+/// Routes a menu key: the Emote List takes its own keys first, and every other
+/// key takes the generic menu path. Returns the mode to switch to, if any.
+pub(super) fn dispatch_menu_key(
+    pressed: MenuKeyPress,
+    bindings: &mut Bindings,
+    stack: &mut MenuStack,
+    scene_state: &mut SceneState,
+    cmd_tx: &Sender<AgentCommand>,
+    slash_writers: &mut SlashWriters,
+) -> Option<InputMode> {
+    let emote_key = super::emote_list::EmoteKey {
+        key: pressed.key,
+        bindings,
+        dynamic: pressed.dynamic,
+        scene_state,
+        current_target: pressed.current_target,
+    };
+    if let Some(next) = super::emote_list::handle_emote_list_key(emote_key, stack, slash_writers) {
+        return next;
+    }
+    handle_menu_key(
+        pressed.key,
+        pressed.key_code,
+        bindings,
+        stack,
+        scene_state,
+        cmd_tx,
+        &mut slash_writers.graphics,
+        &mut slash_writers.hud_panels,
+        &mut slash_writers.net_status_visible,
+        &mut slash_writers.audio_mute,
+        &mut slash_writers.vana_clock,
+        &mut slash_writers.vana_clock_visible,
+        &slash_writers.host_clock,
+        &mut slash_writers.item_screen_container,
+        pressed.dynamic,
+        pressed.current_target,
+        pressed.self_pos,
+        &mut slash_writers.map_screen_state,
+        slash_writers.map_markers.reborrow(),
+        &slash_writers.map_view,
+        &slash_writers.change_map_catalog,
+        slash_writers.widescan_input.is_some(),
+        slash_writers.item_submission.as_deref(),
+    )
+}
+
 /// Route one keypress in the open menu. In the sort pane, any key the pane
 /// does not own maps to SortPaneKey::Other so it can't leak into list
 /// navigation. Commands > Items opens on the inventory; only the Mog Menu

@@ -92,6 +92,7 @@ pub use art::{
 };
 mod menu_cell_art;
 pub use menu_cell_art::MenuListCursorArt;
+pub mod emote_list;
 pub mod equip_set;
 pub mod gauge;
 #[cfg(feature = "enhanced-shutdown-counter")]
