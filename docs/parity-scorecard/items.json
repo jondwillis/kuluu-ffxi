@@ -829,7 +829,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Kuluu panel is 220 px wide at x 1044; the reference is 112 px at x 1152.",
-   "bead": "kuluu-next-zqlo.31.1",
+   "bead": "kuluu-next-zqlo.31.12",
    "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/itemmenu_{ref,kuluu}.png",
    "identity": "november"
   },
