@@ -40,7 +40,7 @@ fn spawned(g: &mut LiveGenerator, count: usize) -> Vec<Vec3> {
 fn counted_pick_cycles_the_points_in_emission_order() {
     let positions = spawned(&mut ring_generator(PointPick::Counted), RING.len() + 1);
     for (i, pos) in positions.iter().enumerate() {
-        let point = Vec3::from_array(RING[i % RING.len()]);
+        let point = Vec3::from_array(RING[(i + 1) % RING.len()]);
         assert!(pos.distance(point) < TOLERANCE, "element {i} at {pos}");
     }
 }
@@ -94,7 +94,7 @@ fn camera_frame_point_follows_the_camera_not_the_attach_frame() {
         emit_one(&mut g);
         particle_world(&g, &g.particles[0])
     };
-    let expected = Quat::from_rotation_y(std::f32::consts::FRAC_PI_2) * Vec3::from_array(RING[0]);
+    let expected = Quat::from_rotation_y(std::f32::consts::FRAC_PI_2) * Vec3::from_array(RING[1]);
     for frame in [Quat::IDENTITY, Quat::from_rotation_y(1.0)] {
         assert!(world(frame).distance(expected) < TOLERANCE);
     }
