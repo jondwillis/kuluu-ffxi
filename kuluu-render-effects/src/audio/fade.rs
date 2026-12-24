@@ -2,6 +2,7 @@
 //! over its duration, then despawns the sound or drops the component.
 
 use bevy::prelude::*;
+use kuluu_render_core::audio_state::TitleAudio;
 
 use super::{db_fade_level, gain_to_millibel, AudioMuteState};
 
@@ -16,6 +17,8 @@ pub struct AudioFade {
     pub effect: bool,
     /// The fade-out falls linearly in decibels ([`db_linear_gain`](super::db_linear_gain)) instead of in amplitude.
     pub db_linear: bool,
+    /// The title volume an outgoing title track keeps after the lobby lifted it.
+    pub title: Option<TitleAudio>,
 }
 
 impl AudioFade {
@@ -37,6 +40,7 @@ impl AudioFade {
             despawn_on_end: false,
             effect: false,
             db_linear: false,
+            title: None,
         }
     }
     pub(super) fn fade_out(duration: f32) -> Self {
@@ -48,13 +52,37 @@ impl AudioFade {
             despawn_on_end: true,
             effect: false,
             db_linear: false,
+            title: None,
         }
+    }
+    pub(super) fn holding_title(self, title: Option<TitleAudio>) -> Self {
+        Self { title, ..self }
     }
     pub(super) fn on_effects(self) -> Self {
         Self {
             effect: true,
             ..self
         }
+    }
+
+    /// The sink volume at fraction `t` of the fade. The channel's gain scales the
+    /// curve so a fade-in lands on the user's chosen level, not a hard 1.0.
+    pub(super) fn volume(&self, t: f32, mute: &AudioMuteState) -> f32 {
+        let mute = AudioMuteState {
+            title: self.title.or(mute.title),
+            ..*mute
+        };
+        let gain = if self.effect {
+            mute.sfx_gain()
+        } else {
+            mute.bgm_gain()
+        };
+        let level = if self.db_linear {
+            db_fade_level(self.from, t)
+        } else {
+            self.from + (self.to - self.from) * t
+        };
+        level * gain
     }
 }
 
@@ -64,23 +92,11 @@ pub fn tick_audio_fades(
     mut q: Query<(Entity, &mut AudioFade, Option<&mut bevy::audio::AudioSink>)>,
     mut commands: Commands,
 ) {
-    // The channel's gain scales the fade curve so a fade-in lands on the
-    // user's chosen level, not a hard 1.0.
     let dt = time.delta_secs();
     for (entity, mut fade, sink) in q.iter_mut() {
         fade.t += dt;
         let t = (fade.t / fade.duration).clamp(0.0, 1.0);
-        let gain = if fade.effect {
-            mute.sfx_gain()
-        } else {
-            mute.bgm_gain()
-        };
-        let level = if fade.db_linear {
-            db_fade_level(fade.from, t)
-        } else {
-            fade.from + (fade.to - fade.from) * t
-        };
-        let vol = level * gain;
+        let vol = fade.volume(t, &mute);
         if fade.db_linear {
             // Millibels are the unit of the reference's sound-volume log, so the two fades
             // compare step by step.
