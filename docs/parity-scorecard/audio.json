@@ -500,10 +500,10 @@
    "family": "audio",
    "scenario": "Party battle music start when a party member (not the observer) engages",
    "status": "different",
-   "bead": "kuluu-next-f6s0.19.22",
-   "evidence": "artifacts/implement-e757-w46/party-order-20261220 (published) | local slot 1 MacBookPro.lan, ref xi-ref-audio baseline --silent-audio FFXI_SOUND_LOG=1, Kuluu build kuluu-5d0d9ac49 baseline, Surveysixr/Surveysixn WHM99 party, implement-e757-w46 2026-12-20",
-   "identity": "november-instrumented-audio",
-   "reason": "Kuluu member engaged first. Reference opened battle track 103 about 4.7 s later while its own member stayed idle, and returned to zone track 109 about 1.1 s after the defeat. Kuluu switched to 103 within 0.3 s of the engage command. Same direction as the solo latency difference in f6s0.19.20; timing only. Track number matches.",
+   "bead": "kuluu-next-21yvj",
+   "evidence": "artifacts/implement-3417-w9/party (A1, A2 reference observer; B1, B2 Kuluu observer) | Kuluu commit 1cea3390f baseline --timing --sound master 0; reference pin 4cb22de1 November baseline app --timing --sound with FFXI_DATS_TRACE=1 over a --dats overlay of the game sound folders (file-open times); shared server West Ronfaure, pair sv4ref1114 and sv4nat1114, implement-3417-w9 2026-12-23",
+   "identity": "november",
+   "reason": "Anchor: the observer's party-claim flag for the mate's mob (first hit). Reference observer opens music103 1.37 and 1.30 s after it (5.4 and 6.2 s after the mate's attack command). Kuluu observer changes track 3.36 and 3.35 s after it and starts 103 at 4.58 and 4.58 s, about 3.2 s late. Cause: kuluu-render-effects/src/audio/bgm_switch.rs PARTY_ENGAGE_LAG_SECS 3.35 counts the reference 4.7 s from the claim instead of the attack command; about 0.1 s (fade and gap give 1.23 s) matches. Return to 109 after the mate's fight: reference 1.62 and 1.38 s after the claim drops, Kuluu 1.22 and 1.21 s.",
    "reason_class": "needs-fix"
   },
   {
@@ -515,6 +515,26 @@
    "identity": "november-instrumented-audio",
    "reason": "Re-engage sent 0.13 s (reference) and 0.05 s (Kuluu) after the killing 0x028. Reference ignored it (player status 1 then 0, no new battle track, zone music 109 opened 2.49 s after the kill, battle-track fade from 1.5 s); another run showed the client text 'You must wait longer to perform that action.'. Kuluu accepted the engage (server 0x058), kept battle track 101, and skipped the sheathe and the 109 switch until /attack off. Kuluu does not hold the engage command behind the battle-end busy gate.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "audio",
+   "scenario": "Battle end cleanup: zone change inside the battle-end hold after a solo kill (sheathe cue and zone music)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: after the zone-out packet 0x00B it opens no se006084 sheathe cue and no zone-100 track; the battle track holds until music107 of the new zone opens. Kuluu after 0x00B: sfx 6084 at +0.05 s, transition to 109 at +0.54 s, 109 started at +1.75 s, then 107 at +4.75 s. The !pos runs give the same outcome. Likely code: kuluu-render-actors/src/self_battle_status.rs cancel on zone_generation drops applied engage, which starts the sheathe and returns BGM to the field track.",
+   "bead": "kuluu-next-txo02",
+   "evidence": "artifacts/implement-3417-w9/end (L-zone-ref, L-zone-kul; Z-ref, Z-ref2, Z-kul) | Kuluu commit 1cea3390f baseline --timing --sound master 0; reference pin 4cb22de1 November baseline app --timing --sound with FFXI_DATS_TRACE=1 over a --dats overlay of the game sound folders (file-open times); shared server West Ronfaure, pair sv4ref1114 and sv4nat1114, implement-3417-w9 2026-12-23. Server mob DEATH listener moves the killer to zone 230",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Battle end cleanup: K.O. inside the battle-end hold after a solo kill (sheathe cue, zone music and K.O. music)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: no se006084 sheathe cue and no zone track; music111 opens 1.31 s after the mob death reaches the client. Kuluu: transition to 109 and sheathe start on the death packet, sfx 6084 at +0.66 s, 109 started at +1.26 s, 111 started at +2.59 s. Likely code: self_battle_status.rs cancel on self_knocked_out drops applied engage and sheathes; audio.rs picks the field track until DEFEAT_MUSIC_DELAY_SECS passes.",
+   "bead": "kuluu-next-txo02",
+   "evidence": "artifacts/implement-3417-w9/end (L-ko-ref, L-ko-kul; K-ref, K-kul3) | Kuluu commit 1cea3390f baseline --timing --sound master 0; reference pin 4cb22de1 November baseline app --timing --sound with FFXI_DATS_TRACE=1 over a --dats overlay of the game sound folders (file-open times); shared server West Ronfaure, pair sv4ref1114 and sv4nat1114, implement-3417-w9 2026-12-23. Server mob DEATH listener sets the killer's HP to 0",
+   "identity": "november"
   }
  ]
 }

@@ -45,6 +45,11 @@ Pass the root with `--reference-root`. Build with `build/venv/bin/python`, becau
     Run `run-client.py --sound --graphics-profile saved` with `RUST_LOG=info,audio=info`. `sfx requested` still logs (`volume=0.0`).
     Kuluu baseline movement is `numpad8`, not W.
 
+- **Sound file opens without the instrumented build:** the baseline app logs each overlaid file open as `[dats] <guest path> -> <host path>` when `FFXI_DATS_TRACE=1`.
+  Pass one more `--dats <dir>` whose `sound`, `sound2`, ... entries link to the game's sound folders. `run-reference.py` has no flag for it, so wrap it and append to the `os.execv` command.
+  Timestamp stderr lines as they arrive. Music and SE files open only with a real audio device, so launch with `--sound` (audible).
+  `artifacts/implement-3417-w9/party/runref.py` and `stamp.py` do this (`kuluu-next-f6s0.19.22`).
+
 ## Observation techniques
 
 - For motion or contact evidence, sample once per frame with a Lua observer on the control port.
