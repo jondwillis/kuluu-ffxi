@@ -1167,6 +1167,27 @@ impl ActiveSchedulers {
             .map(|(_, t)| t.stage.id)
     }
 
+    /// Whether routine instance `instance` leaves its actor on the last frame of its final
+    /// one-shot Motion stage: the last 0xBA stage it plays asks for the hold. The stage fires
+    /// before the clip ends or on the same routine frame, so the caller decides when the motion
+    /// starts.
+    pub fn holds_motion_end(&self, instance: u64) -> bool {
+        self.routines
+            .iter()
+            .find(|r| r.instance == instance)
+            .and_then(|r| {
+                r.stages
+                    .iter()
+                    .enumerate()
+                    .filter(|(index, _)| r.branches.stage_admitted(*index) != Some(false))
+                    .map(|(_, t)| t.stage.kind)
+                    .rfind(|kind| {
+                        matches!(kind, StageKind::MotionEndHold | StageKind::MotionEndRelease)
+                    })
+            })
+            == Some(StageKind::MotionEndHold)
+    }
+
     /// Whether the stage at `slot` is the last Motion stage routine instance `instance` will
     /// play: no later Motion stage remains that its branches have not ruled out.
     pub fn plays_final_motion(&self, instance: u64, slot: usize) -> bool {

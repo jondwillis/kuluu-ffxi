@@ -404,3 +404,31 @@ fn a_later_event_routine_ends_the_motion_stages_an_earlier_one_has_left() {
         Some(&ffxi_dat::datid::DatId::from_name(b"aa8?"))
     );
 }
+
+/// Zone 261 event 36, actor 17846784: `kak0` plays aec0 once and carries stage 0xBA with 1, and the
+/// reference keeps the last frame. `tlk1` has no such stage and returns to idle
+/// (docs/event36-input-schedule-and-end-hold-implement-084c-w205-20261224.json).
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn only_a_routine_with_the_end_hold_stage_keeps_its_last_frame() {
+    const HOLD_STAGE: u8 = ffxi_dat::scheduler::MOTION_END_HOLD_OPCODE;
+    let none = ffxi_dat::scheduler::NO_STAGE_ID;
+    let mut once = stage(0, StageKind::Motion, 0x05, *b"aec?");
+    once.stage.max_loops = 1;
+    let end = |kind| stage(240, kind, HOLD_STAGE, none);
+    for (tail, held) in [
+        (Some(end(StageKind::MotionEndHold)), true),
+        (Some(end(StageKind::MotionEndRelease)), false),
+        (None, false),
+    ] {
+        let mut stages = vec![marker(0), once];
+        stages.extend(tail);
+        let (mut app, device, child, instances) = motion_app(vec![routine(*b"kak0", stages, true)]);
+        fire(&mut app, device, instances[0], 1, once);
+        let actor = app
+            .world()
+            .get::<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>(child)
+            .unwrap();
+        assert_eq!(actor.holds_event_motion_end(), held, "{tail:?}");
+    }
+}
