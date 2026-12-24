@@ -1105,15 +1105,11 @@
   {
    "family": "mog-house",
    "scenario": "Mog House door: both leaves swing open after a confirmed exit or floor change, then the screen fades",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu d80a40e16 swings and fades as the reference does (black at 2.21 to 2.25 s, six samples). Remaining: no target arrow on the door, nameplates stay after the HUD closes, and a one-frame HUD flash at the zone change (2 of 6). Bug kuluu-next-zm81.54.",
+   "status": "matched",
+   "reason": "Kuluu 3bdcb4df7, eight samples: menu, target box and door arrow at 1.0 s; HUD and names gone by 1.4 s; gradual fade, black at 2.21 to 2.28 s; no HUD frame after it.",
    "bead": "kuluu-next-zm81.54",
-   "evidence": "docs/mog-house-exit-fade-kuluu-check-implement-084c-w59-20261224.json against docs/mog-house-door-swing-kuluu-check-implement-084c-w39-20261224.json reference_fade_curve; artifacts/implement-084c-w59/",
-   "identity": "november",
-   "needs": [
-    "kuluu-next-zm81.54"
-   ]
+   "evidence": "docs/mog-house-exit-residuals-kuluu-check-implement-084c-w98-20261224.json against docs/mog-house-door-swing-kuluu-check-implement-084c-w39-20261224.json reference_fade_curve; artifacts/implement-084c-w98/",
+   "identity": "november"
   },
   {
    "family": "mog-house",
@@ -1123,6 +1119,15 @@
    "reason": "Kuluu 34cf95d98 waits 30 s on the origin spawn, then shows the room without the Moogle for about 6 s; the reference fades from black to the Moogle. 2026-12-24.",
    "bead": "kuluu-next-f6s0.24.38",
    "evidence": "docs/event-self-visibility-and-door-reading-implement-084c-w57-20261224.json (build_check); artifacts/implement-084c-w83/d-montage.png, e-montage.png, e-reveal.png",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House door menu: Stay in your room or cancel keeps the door target box and arrow",
+   "status": "matched",
+   "reason": "Both clients keep the Door: Back to Town target after Stay and after Escape.",
+   "bead": "kuluu-next-zm81.54",
+   "evidence": "docs/mog-house-exit-residuals-kuluu-check-implement-084c-w98-20261224.json",
    "identity": "november"
   }
  ]
