@@ -1,7 +1,7 @@
 use super::*;
 
-use super::alter_ego_points::TRUST_ASCENSION_MENU;
 use super::progression::{JOB_LIST, MERIT_MENU};
+use super::trust_ascension::TRUST_ASCENSION_MENU;
 use kuluu_render::hud::menu_navigation::{MenuPageId, MenuProviders, MenuRoute};
 use kuluu_render::hud::status_panel::{
     play_time_chat_line, status_entry_dimmed, StatusEntryKind, StatusPageOpen, STATUS_ENTRIES,
@@ -40,7 +40,7 @@ struct Owners {
     unity: bool,
     merit: bool,
     job_points: bool,
-    alter_ego: bool,
+    trust_ascension: bool,
 }
 
 fn owns_status_menu(kind: MenuKind) -> bool {
@@ -73,9 +73,9 @@ fn status_menu_input_system(
                 .projection(MenuRoute::Progression, JOB_LIST)
                 .is_some()
         }),
-        alter_ego: providers.as_deref().is_some_and(|providers| {
+        trust_ascension: providers.as_deref().is_some_and(|providers| {
             providers
-                .projection(MenuRoute::AlterEgo, TRUST_ASCENSION_MENU)
+                .projection(MenuRoute::TrustAscension, TRUST_ASCENSION_MENU)
                 .is_some()
         }),
     };
@@ -191,10 +191,10 @@ fn confirm_status_row(
                 page: JOB_LIST,
             });
         }
-        StatusEntryKind::AlterEgoPoints if owners.alter_ego => {
+        StatusEntryKind::AlterEgoPoints if owners.trust_ascension => {
             *page = StatusPageOpen::None;
             stack.push(MenuKind::Provided {
-                route: MenuRoute::AlterEgo,
+                route: MenuRoute::TrustAscension,
                 page: TRUST_ASCENSION_MENU,
             });
         }
@@ -433,7 +433,7 @@ mod progression_tests {
             .position(|e| e.kind == StatusEntryKind::AlterEgoPoints)
             .unwrap();
         let owners = Owners {
-            alter_ego: true,
+            trust_ascension: true,
             ..Owners::default()
         };
         for (level, key_items, opens) in [
@@ -456,7 +456,7 @@ mod progression_tests {
             confirm_status_row(&mut stack, &mut StatusPageOpen::None, &mut scene, owners);
             let expected = if opens {
                 MenuKind::Provided {
-                    route: MenuRoute::AlterEgo,
+                    route: MenuRoute::TrustAscension,
                     page: TRUST_ASCENSION_MENU,
                 }
             } else {

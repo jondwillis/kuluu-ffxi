@@ -30,4 +30,5 @@ pub mod monstrosity;
 pub mod progression;
 pub mod self_blue_magic;
 pub mod translate;
+pub mod trust_ascension;
 pub mod unity_info;

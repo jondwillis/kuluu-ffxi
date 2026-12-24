@@ -7452,6 +7452,9 @@ pub struct ProgressionValues {
     /// The s2c 0x08E table; None until one arrives.
     #[serde(default)]
     pub alter_ego: Option<AlterEgoValues>,
+    /// The s2c 0x08F table; None until one arrives in this zone.
+    #[serde(default)]
+    pub celestite: Option<CelestiteValues>,
 }
 
 impl ProgressionValues {
@@ -7508,6 +7511,18 @@ pub struct AlterEgoValues {
     pub points: u16,
     pub upgrades: [u8; 32],
     pub costs: [u16; 32],
+}
+
+/// The Celestite table of s2c 0x08F. Types are tank, melee, ranged, offensive
+/// caster, healer and support.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CelestiteValues {
+    /// Bit n: Celestite index n is owned.
+    pub owned: [u8; 32],
+    /// Slot level by type and slot; 0 is a locked slot.
+    pub kind: [[u8; 10]; 6],
+    /// Celestite index by type and slot; 0 is an empty slot.
+    pub equipped: [[u8; 10]; 6],
 }
 
 /// One merit of s2c 0x08C.

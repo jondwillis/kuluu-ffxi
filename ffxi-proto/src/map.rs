@@ -55,6 +55,11 @@ pub mod c2s {
     // alone and is answered with s2c 0x08E.
     pub const ALTER_EGO_SPEND: u16 = 0x0C1;
     pub const ALTER_EGO_POINTS_REQUEST: u16 = 0x0C2;
+    // Trust Ascension (docs/trust-ascension-research-20261202.md). The
+    // registration body is [`crate::trust_ascension::register_body`]; the
+    // request is the header alone and is answered with s2c 0x08F.
+    pub const CELESTITE_REGISTER: u16 = 0x0C5;
+    pub const CELESTITE_REQUEST: u16 = 0x0C6;
 
     pub const GAMEOK: u16 = 0x00C;
     pub const NETEND: u16 = 0x00D;
@@ -1116,6 +1121,9 @@ pub mod s2c {
     // Alter ego points, levels and next costs; see
     // [`crate::alter_ego::AlterEgoPoints`].
     pub const ALTER_EGO_POINTS: u16 = 0x08E;
+    // Owned Celestite, slot levels and slot contents; see
+    // [`crate::trust_ascension::CelestiteTable`].
+    pub const CELESTITE_TABLE: u16 = 0x08F;
 
     pub const SYSTEMMES: u16 = 0x053;
     /// The items a style lock refused, vendor/server/src/map/packets/s2c/

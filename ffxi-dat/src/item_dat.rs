@@ -531,6 +531,13 @@ impl ItemTable {
         decode_maze(&block, layout)
     }
 
+    /// Who may register a Celestite item. `None` outside the Celestite ids
+    /// and for layouts whose Celestite block is unmeasured.
+    pub fn celestite_gate(&self, item_id: u16) -> Option<CelestiteGate> {
+        let (layout, block) = self.block(item_id)?;
+        decode_celestite_gate(&block, layout)
+    }
+
     /// The automaton fields of a puppet item (heads, frames and attachments).
     /// `None` for other items and for layouts whose puppet block is unmeasured.
     pub fn puppet(&self, item_id: u16) -> Option<PuppetItem> {
@@ -585,6 +592,36 @@ fn decode_maze(block: &[u8], layout: ItemBlockLayout) -> Option<MazeItemData> {
         }),
         _ => None,
     }
+}
+
+/// The registration gate of a Celestite item block. A block with no gate data
+/// holds zeros, which allow no type.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CelestiteGate {
+    /// The lowest main job level that may register it.
+    pub level: u8,
+    /// Bit k allows alter ego type k, 1 (tank) to 6 (support).
+    pub types: u8,
+}
+
+/// Celestite items, ids 29425 to 29455.
+const CELESTITE_ITEMS: std::ops::RangeInclusive<u32> = 0x72f1..=0x730f;
+/// Block offset of the level byte; the type mask follows. Identified binary
+/// FFXiMain 2026-11-02: the list draw dims a row on these two bytes
+/// (0x101181a0, 0x101181d0). Measured on ROM/217/21.DAT of 30261102_0, where
+/// indexes 1 to 6 carry level 99 and mask 0xfe.
+const CELESTITE_GATE_OFFSET: usize = 0x14;
+
+fn decode_celestite_gate(block: &[u8], layout: ItemBlockLayout) -> Option<CelestiteGate> {
+    if layout != ItemBlockLayout::Retail2026
+        || !CELESTITE_ITEMS.contains(&read_u32_le(block, 0x00)?)
+    {
+        return None;
+    }
+    Some(CelestiteGate {
+        level: *block.get(CELESTITE_GATE_OFFSET)?,
+        types: *block.get(CELESTITE_GATE_OFFSET + 1)?,
+    })
 }
 
 /// What a puppet item block carries beyond names and icon. Measured on the
@@ -1127,5 +1164,27 @@ mod tests {
         for (id, stack) in [(610, 12), (4148, 12), (4096, 12), (16482, 1)] {
             assert_eq!(table.lookup(id).unwrap().stack_size, stack, "item {id}");
         }
+    }
+
+    #[test]
+    fn celestite_gate_reads_the_level_and_type_mask_of_celestite_ids_only() {
+        let mut block = vec![0; 0x20];
+        block[..4].copy_from_slice(&29425u32.to_le_bytes());
+        block[CELESTITE_GATE_OFFSET] = 99;
+        block[CELESTITE_GATE_OFFSET + 1] = 0xfe;
+        let gate = Some(CelestiteGate {
+            level: 99,
+            types: 0xfe,
+        });
+        assert_eq!(
+            decode_celestite_gate(&block, ItemBlockLayout::Retail2026),
+            gate
+        );
+        assert_eq!(decode_celestite_gate(&block, ItemBlockLayout::Legacy), None);
+        block[..4].copy_from_slice(&29424u32.to_le_bytes());
+        assert_eq!(
+            decode_celestite_gate(&block, ItemBlockLayout::Retail2026),
+            None
+        );
     }
 }

@@ -1,5 +1,5 @@
 use super::*;
-use kuluu_render::hud::status_panel::CELESTITE_CASE_KEY_ITEM;
+use kuluu_render::hud::status_panel::CIPHER_BRACELET_KEY_ITEM;
 
 fn category(id: u16, name: &str) -> AlterEgoCategory {
     AlterEgoCategory {
@@ -59,8 +59,7 @@ fn snap() -> SceneSnapshot {
 fn in_hp_mp() -> MenuStack {
     let mut stack = MenuStack::root();
     stack.push(MenuKind::Status);
-    stack.push(kind(TRUST_ASCENSION_MENU));
-    stack.push(kind(GROUPS));
+    stack.push(kind(ALTER_EGO_GROUPS));
     stack.push(kind(category_page(0)));
     stack
 }
@@ -193,24 +192,6 @@ fn each_list_requests_the_table_until_one_arrives() {
     assert_eq!(run(&mut stack, Action::OpenGroups, &unreceived), request);
     assert_eq!(run(&mut stack, Action::OpenGroup(0), &unreceived), request);
     assert_eq!(run(&mut stack, Action::OpenGroup(0), &snap()), Effect::None);
-}
-
-#[test]
-fn only_the_bracelet_enables_the_alter_ego_row() {
-    let enabled = |snap: &SceneSnapshot| -> Vec<bool> {
-        trust_page(snap, None, true)
-            .rows
-            .iter()
-            .map(|row| row.enabled)
-            .collect()
-    };
-    assert_eq!(
-        enabled(&snap()),
-        [true, false, false, false, false, false, false]
-    );
-    let mut case_only = snap();
-    case_only.key_items = vec![CELESTITE_CASE_KEY_ITEM];
-    assert!(!enabled(&case_only)[0]);
 }
 
 #[test]

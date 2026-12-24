@@ -1803,6 +1803,23 @@ pub(crate) fn build_subpacket_alter_ego_points_request(sync: u16) -> Vec<u8> {
     build_subpacket_header(ffxi_proto::map::c2s::ALTER_EGO_POINTS_REQUEST, 1, sync).to_vec()
 }
 
+/// c2s 0x0C5: register one type's Celestite slot list.
+pub(crate) fn build_subpacket_celestite_register(sync: u16, kind: u8, slots: [u8; 10]) -> Vec<u8> {
+    let mut buf = vec![0u8; 16];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::CELESTITE_REGISTER,
+        4,
+        sync,
+    ));
+    buf[4..16].copy_from_slice(&ffxi_proto::trust_ascension::register_body(kind, slots));
+    buf
+}
+
+/// c2s 0x0C6: ask for the Celestite table. Header only.
+pub(crate) fn build_subpacket_celestite_request(sync: u16) -> Vec<u8> {
+    build_subpacket_header(ffxi_proto::map::c2s::CELESTITE_REQUEST, 1, sync).to_vec()
+}
+
 /// c2s 0x0BE: one merit Raise or Lower, sent after the second Yes.
 pub(crate) fn build_subpacket_merit_spend(sync: u16, merit_id: u16, raise: bool) -> Vec<u8> {
     let mut buf = vec![0u8; 12];
