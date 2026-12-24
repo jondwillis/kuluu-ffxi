@@ -833,6 +833,7 @@ const WORK_STR_WRITE_LEN: usize = 64;
 const WORK_ZONE_LEN: usize = 96;
 /// String writes start below this zone word, as the reference limits them.
 const WORK_ZONE_STR_WRITE_LEN: usize = 0x50;
+
 /// Alliance member slots of the reference's party table.
 pub const MOG_VISIT_SLOTS: usize = 20;
 
@@ -5194,7 +5195,7 @@ impl EventVm {
                     .iter()
                     .enumerate()
                     .filter(|(_, member)| member.is_some())
-                    .fold(0, |mask, (slot, _)| mask | (1 << slot));
+                    .fold(0_i32, |mask, (slot, _)| mask | (1 << slot));
                 self.setworkofs(MOG_VISIT_MASK_OFS, mask, 0);
             }
             MOG_VISIT_PICK => {
