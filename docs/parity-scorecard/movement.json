@@ -857,11 +857,9 @@
   {
    "family": "movement",
    "scenario": "Walk through an open door in zone 47 (door _1b0): uniform steps on the first walk after a restage",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu stops for 0.5 s past the open door in 12 of 12 clean first walks: actor contact measures horizontal distance only, so the Map and Sheadon NPCs on the upper deck block. The reference walks through in uniform 0.175 steps and its contact distance is 3D.",
+   "status": "matched",
    "bead": "kuluu-next-0cy.29",
-   "evidence": "docs/rid-door-stall-actor-contact-implement-c399-w30-20261224.json",
+   "evidence": "artifacts/implement-c399-w34/identity.json artifacts/implement-c399-w34/runs.jsonl",
    "identity": "november"
   },
   {

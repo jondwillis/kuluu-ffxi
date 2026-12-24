@@ -905,9 +905,9 @@
   {
    "family": "transport",
    "scenario": "Runic Portal Assault orders: the Confirming line comes before the staging transport notice",
-   "status": "different",
-   "evidence": "docs/npc-exchange-paired-observations-20261201.json case runic-portal-assault (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm)",
-   "reason": "Reference prints 'Confirming Leujaoam Assault orders...' then the transport notice; Kuluu prints the notice first. Cause: Kuluu's zone line hold has no release on event start (that both server packets share a datagram is inferred).",
+   "status": "matched",
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json case runic-portal-assault (reference 4cb22de baseline, game 30261102_0); artifacts/implement-c399-w32/rp/prompt2_kuluu.png, yesno_kuluu.png (Kuluu e314751e4)",
+   "reason": "implement-c399-w32 2026-12-24, Kuluu e314751e4 (cd3b2e731 on main at 2b129d3c7), shared server, against the stored reference order of survey-c8a2-wm: Kuluu prints 'Confirming Leujaoam Assault orders...' (t+0.86 s), then the transport notice (t+1.52 s), then the 'Are you ready?' prompt after one Enter, as the reference does. With the portal bit unset: Confirming, then the 'not opened a path' line. No fresh reference run.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-f6s0.20.17"

@@ -1145,6 +1145,8 @@ struct ActorMovement {
     position: Option<scene::EventPosition>,
     /// Authored MainSpeed units; movement converts these with EVENT_SPEED_SCALE.
     speed: i32,
+    /// The player's latest scripted walk is a 0x5A walk, which collision can hold.
+    walk_spatial: bool,
 }
 
 type SharedActorState = Arc<Mutex<ActorExecutionState>>;
@@ -13451,10 +13453,10 @@ mod tests {
         );
     }
 
-    /// A player walk asks the host to open its collision, and each collided
-    /// place the host reports is where the next step starts.
+    /// A player walk asks the host for its ground. A blocked report cannot move a 0x1F walk
+    /// off its line, and it holds a 0x5A walk where collision left it.
     #[test]
-    fn a_collided_player_walk_steps_from_where_the_host_left_it() {
+    fn only_a_spatial_player_walk_steps_from_where_the_host_left_it() {
         use crate::vm::scene::EventPosition;
         const P: EventPosition = EventPosition {
             x: 10_000,
@@ -13468,41 +13470,51 @@ mod tests {
             z: 0,
             heading: 0,
         };
-        let mut e = snapped_player_walk_vm(P, G, 40);
-        e.step();
-        let mut cues = e.take_cues();
-        for _ in 0..5 {
-            e.tick(0.1);
-            e.step();
-            cues.extend(e.take_cues());
-        }
-        assert!(
-            cues.iter().any(|cue| matches!(
-                cue,
-                EventCue::ActorMove {
-                    actor: ActorLookup::LOCAL_PLAYER,
-                    ..
-                }
-            )),
-            "the walk tells the host it began"
-        );
         let wall = EventPosition { x: 10_100, ..P };
-        for _ in 0..50 {
-            e.correct_player_walk(wall, true);
-            e.tick(0.1);
+        for (op, spatial) in [
+            (crate::opcode_meta::OP_MOVE, false),
+            (crate::opcode_meta::OP_CODE_MOVE2, true),
+        ] {
+            let mut e = snapped_player_walk_vm(op, P, G, 40);
             e.step();
-        }
-        let held = e.shared_player_position().expect("the walk is running");
-        assert!(held.x < 11_000, "the wall holds the walk, not {held:?}");
+            let mut cues = e.take_cues();
+            for _ in 0..5 {
+                e.tick(0.1);
+                e.step();
+                cues.extend(e.take_cues());
+            }
+            assert!(
+                cues.iter().any(|cue| matches!(
+                    cue,
+                    EventCue::ActorMove {
+                        actor: ActorLookup::LOCAL_PLAYER,
+                        ..
+                    }
+                )),
+                "the walk tells the host it began"
+            );
+            for _ in 0..5 {
+                e.correct_player_walk(wall, true);
+                e.tick(0.1);
+                e.step();
+            }
+            let at = e.shared_player_position().expect("the walk is running");
+            if spatial {
+                assert!(at.x < 11_000, "the wall holds the walk, not {at:?}");
+            } else {
+                assert!(at.x > 13_000, "the walk keeps its own line, not {at:?}");
+            }
 
-        e.correct_player_walk(EventPosition { y: 500, ..P }, false);
-        let lifted = e.shared_player_position().expect("the walk is running");
-        assert_eq!((lifted.x, lifted.y), (held.x, 500));
+            e.correct_player_walk(EventPosition { y: 500, ..P }, false);
+            let lifted = e.shared_player_position().expect("the walk is running");
+            assert_eq!((lifted.x, lifted.y), (at.x, 500));
+        }
     }
 
     /// A master script that snaps the player to `p` and then REQSETs a child
     /// that walks the player to `g`.
     fn snapped_player_walk_vm(
+        move_op: u8,
         p: crate::vm::scene::EventPosition,
         g: crate::vm::scene::EventPosition,
         speed: u32,
@@ -13531,7 +13543,7 @@ mod tests {
             0x32,
             ref16(4)[0],
             ref16(4)[1],
-            0x1F,
+            move_op,
             0x00,
             ref16(5)[0],
             ref16(5)[1],
@@ -13539,7 +13551,7 @@ mod tests {
             ref16(6)[1],
             ref16(7)[0],
             ref16(7)[1],
-            0x1F,
+            move_op,
             0x01,
             OP_END,
         ];
@@ -13593,7 +13605,7 @@ mod tests {
         };
         const SPEED: u32 = 13;
         // The 0x8000 reference flag selects the block's References table.
-        let mut e = snapped_player_walk_vm(P, G, SPEED);
+        let mut e = snapped_player_walk_vm(crate::opcode_meta::OP_MOVE, P, G, SPEED);
         // Master: 0x37 snap (shared cell -> P), REQSET (walk child starts at P), END.
         e.step();
         // Tick the walk child: it lerps one step off the snapped start.
