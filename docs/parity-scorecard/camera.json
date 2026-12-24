@@ -226,6 +226,16 @@
    "bead": "kuluu-next-f6s0.31.12",
    "evidence": "Paired 2026-12-24, reference pin 4cb22de baseline and Kuluu 87d551f9e, shared xi-trial, 2 arrivals per side: yaw -1.5708 both, eye (-137.42,-1.14,-65.58) both; golden camera-yaw-pos-bastok-mines-wall-w43; artifacts/implement-c399-w43/C1.json, C2.json, golden-checks.log",
    "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Chase camera over a low bench behind the player (Southern San d'Oria !pos 123.4 0 82)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu pulls in to 3.0 yalms with the eye 0.71 high; the reference stays 4.0 back with the eye 2.64 high.",
+   "bead": "kuluu-next-f6s0.35.17",
+   "evidence": "docs/npc-names-and-costume-camera-paired-implement-084c-w201-20261224.json; artifacts/implement-084c-w201/pair_bench_nocostume.png; Kuluu 63e11bedc; 2026-12-24",
+   "identity": "november"
   }
  ]
 }
