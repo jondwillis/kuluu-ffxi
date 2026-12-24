@@ -1,3 +1,4 @@
+use super::phrase_picker::PhrasePicker;
 use super::*;
 use kuluu_render::hud::software_keyboard::TextEntryAction;
 
@@ -57,6 +58,11 @@ impl Plugin for MacroExecutionPlugin {
     }
 }
 
+/// The edit window's keys and text actions. The auto-translate list it drives
+/// reads the line after it.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub(super) struct MacroEditInputSet;
+
 /// Owns the macro book and set lists, the editor grid and the edit window.
 /// Without it the lists open from the Macros menu and confirm nothing on
 /// their rows, so no Options box is left without its owner.
@@ -81,6 +87,7 @@ impl Plugin for MacroEditingPlugin {
             .add_systems(
                 Update,
                 macro_edit_input_system
+                    .in_set(MacroEditInputSet)
                     .after(super::software_keyboard::SoftwareKeyboardInputSet)
                     .after(handle_input_system)
                     .before(super::text_input_system)
@@ -564,7 +571,8 @@ pub(super) fn macro_run_system(
 /// Edit window keys (kuluu-next-zdd.8.3, frames 21-56). Arrows move between
 /// Prev, Next, the name and six lines. Enter edits a field from its text;
 /// Enter again commits it and edits the next one. Escape leaves edit mode,
-/// and from the window saves the draft and returns to the grid.
+/// and from the window saves the draft and returns to the grid. While the
+/// auto-translate list is open on a line, it takes that line's keys.
 fn macro_edit_input_system(
     mut events: KeyEventStreams,
     bindings: Res<Bindings>,
@@ -575,14 +583,20 @@ fn macro_edit_input_system(
     mut focus: ResMut<MacroOptionsFocus>,
     mut clipboard: ResMut<MacroClipboard>,
     mut text_actions: MessageReader<TextEntryAction>,
+    mut picker: Option<ResMut<PhrasePicker>>,
 ) {
     for action in text_actions.read() {
         let Some((_, _, _, field)) = edit_window_on_top(&mode) else {
             continue;
         };
-        edit_field_action(action, &mut draft, field, |next| {
-            move_to_field(&mut mode, next)
-        });
+        edit_field_action(
+            action,
+            &mut draft,
+            field,
+            picker.as_deref_mut(),
+            &bindings,
+            |next| move_to_field(&mut mode, next),
+        );
     }
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
@@ -612,6 +626,14 @@ fn macro_edit_input_system(
             continue;
         }
         if draft.editing.is_some() {
+            if let (Some(picker), Some(buffer)) = (
+                picker.as_deref_mut().filter(|_| field >= FIELD_LINE1),
+                draft.editing.as_mut(),
+            ) {
+                if phrase_key(picker, &key, &bindings, buffer) {
+                    continue;
+                }
+            }
             edit_field_key(
                 &key,
                 &bindings,
@@ -889,7 +911,9 @@ fn commit_field(draft: &mut MacroEditDraft, field: usize, mut move_to: impl FnMu
     let Some(buffer) = draft.editing.take() else {
         return;
     };
-    draft.set_field(field, buffer.text);
+    // The line takes its stored form, the form a reload gives.
+    let stored = ffxi_proto::text::encode(&buffer.text);
+    draft.set_field(field, ffxi_proto::text::decode_stored(&stored));
     if field < FIELD_LAST {
         let next = field + 1;
         move_to(next);
@@ -898,26 +922,57 @@ fn commit_field(draft: &mut MacroEditDraft, field: usize, mut move_to: impl FnMu
     }
 }
 
-/// One software keyboard action on the field under edit. Macro lines hold no
-/// auto-translate token yet, so that action does nothing here.
+/// One software keyboard action on the field under edit. The auto-translate
+/// action opens the list on a line; the name takes no phrase.
 fn edit_field_action(
     action: &TextEntryAction,
     draft: &mut MacroEditDraft,
     field: usize,
+    mut picker: Option<&mut PhrasePicker>,
+    bindings: &Bindings,
     move_to: impl FnMut(usize),
 ) {
     let Some(buffer) = draft.editing.as_mut() else {
         return;
     };
+    if matches!(action, TextEntryAction::Commit | TextEntryAction::Cancel) {
+        if let Some(picker) = picker.as_deref_mut() {
+            picker.close();
+        }
+    }
     match action {
         TextEntryAction::Insert(text) => insert_limited(buffer, text, field_max(field)),
         TextEntryAction::Backspace => buffer.backspace(),
         TextEntryAction::CursorLeft => buffer.move_left(),
         TextEntryAction::CursorRight => buffer.move_right(),
-        TextEntryAction::AutoTranslate => {}
+        TextEntryAction::AutoTranslate => {
+            if let Some(picker) = picker.filter(|_| field >= FIELD_LINE1) {
+                phrase_key(picker, &Key::Tab, bindings, buffer);
+            }
+        }
         TextEntryAction::Commit => commit_field(draft, field, move_to),
         TextEntryAction::Cancel => draft.editing = None,
     }
+}
+
+/// Gives a line key to the auto-translate list; `false` leaves it to the field.
+/// A phrase that does not fit the stored line is refused, as a typed character
+/// is.
+fn phrase_key(
+    picker: &mut PhrasePicker,
+    key: &Key,
+    bindings: &Bindings,
+    buffer: &mut kuluu_render::input_mode::ChatBuffer,
+) -> bool {
+    let before = buffer.clone();
+    if !picker.handle_key(key, bindings, buffer) {
+        return false;
+    }
+    let coded = ffxi_proto::text::encode(&buffer.text).len();
+    if coded > LINE_MAX && coded > ffxi_proto::text::encode(&before.text).len() {
+        *buffer = before;
+    }
+    true
 }
 
 /// Stores each typed character as the reference codes it, up to `max` coded bytes.
@@ -987,7 +1042,14 @@ mod tests {
             TextEntryAction::AutoTranslate,
             TextEntryAction::Commit,
         ] {
-            edit_field_action(&action, &mut draft, FIELD_LINE1, |f| moved = Some(f));
+            edit_field_action(
+                &action,
+                &mut draft,
+                FIELD_LINE1,
+                None,
+                &Bindings::default(),
+                |f| moved = Some(f),
+            );
         }
         assert_eq!(draft.draft.lines[0], "/wayv");
         assert_eq!(moved, Some(FIELD_LINE1 + 1));
@@ -996,9 +1058,131 @@ mod tests {
             &TextEntryAction::Cancel,
             &mut draft,
             FIELD_LINE1 + 1,
+            None,
+            &Bindings::default(),
             |_| {},
         );
         assert!(draft.editing.is_none());
+    }
+
+    fn one_phrase_picker() -> PhrasePicker {
+        use ffxi_dat::phrase_dictionary::{Phrase, PhraseGroup};
+        PhrasePicker::with_groups(vec![PhraseGroup {
+            id: 1,
+            name: "Greetings".into(),
+            entries: vec![Phrase {
+                index: 0x11,
+                text: "All right!".into(),
+            }],
+        }])
+    }
+
+    /// The keyboard's menu key opens the categories, two confirms put the
+    /// phrase in the line, and Enter commits it in the stored form.
+    #[test]
+    fn a_picked_phrase_survives_commit_store_and_reload() {
+        use kuluu_render::input_mode::ChatBuffer;
+        let bindings = Bindings::default();
+        let mut picker = one_phrase_picker();
+        let mut draft = MacroEditDraft {
+            editing: Some(ChatBuffer::with_prefix("/s ")),
+            ..Default::default()
+        };
+        edit_field_action(
+            &TextEntryAction::AutoTranslate,
+            &mut draft,
+            FIELD_LINE1,
+            Some(&mut picker),
+            &bindings,
+            |_| {},
+        );
+        let buffer = draft.editing.as_mut().unwrap();
+        assert!(phrase_key(&mut picker, &Key::Enter, &bindings, buffer));
+        assert!(phrase_key(&mut picker, &Key::Enter, &bindings, buffer));
+        assert_eq!(ffxi_proto::text::display(&buffer.text), "/s {All right!}");
+        commit_field(&mut draft, FIELD_LINE1, |_| {});
+
+        let mut set = vec![Macro::default(); 20];
+        set[0] = draft.draft.clone();
+        let bytes = crate::macro_store::encode_set(&set);
+        let reloaded = crate::macro_store::decode_set(&bytes).unwrap();
+        assert_eq!(reloaded[0], draft.draft);
+        assert_eq!(
+            ffxi_proto::text::encode(&reloaded[0].lines[0]),
+            b"/s \xFD\x02\x02\x01\x11\xFD"
+        );
+    }
+
+    /// A phrase that would pass the stored line's length is refused and the
+    /// line keeps its text.
+    #[test]
+    fn a_phrase_that_does_not_fit_leaves_the_line() {
+        use kuluu_render::input_mode::ChatBuffer;
+        let bindings = Bindings::default();
+        let mut picker = one_phrase_picker();
+        let line = format!("{} ", "a".repeat(LINE_MAX - 4));
+        let mut buffer = ChatBuffer::with_prefix(&line);
+        for key in [Key::Tab, Key::Enter, Key::Enter] {
+            assert!(phrase_key(&mut picker, &key, &bindings, &mut buffer));
+        }
+        assert_eq!(buffer.text, line);
+    }
+
+    /// The list takes no word out of a stored tag it follows.
+    #[test]
+    fn opening_the_list_after_a_stored_phrase_keeps_it() {
+        use kuluu_render::input_mode::ChatBuffer;
+        let line = ffxi_proto::text::decode_stored(b"/s \xFD\x02\x02\x01\x11\xFD");
+        let mut picker = one_phrase_picker();
+        let mut buffer = ChatBuffer::with_prefix(&line);
+        assert!(phrase_key(
+            &mut picker,
+            &Key::Tab,
+            &Bindings::default(),
+            &mut buffer
+        ));
+        assert_eq!(buffer.text, line);
+    }
+
+    /// A macro line with a stored phrase sends the same tag bytes as the chat
+    /// line with that phrase picked.
+    #[test]
+    fn a_macro_run_sends_the_tag_bytes_of_chat() {
+        use super::super::ChatInputPlugin;
+        use crate::view_native::AppPhase;
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(8);
+        let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
+        app.insert_resource(InputMode::World)
+            .add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<AppPhase>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .add_plugins((ChatInputPlugin, MacroPlugins));
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.update();
+        let mut sent = |app: &mut App| -> Vec<Vec<u8>> {
+            app.update();
+            std::iter::from_fn(|| cmd_rx.try_recv().ok())
+                .filter_map(|command| match command {
+                    AgentCommand::Chat { text, .. } => Some(ffxi_proto::text::encode(&text)),
+                    _ => None,
+                })
+                .collect()
+        };
+
+        let stored = ffxi_proto::text::decode_stored(b"/s \xFD\x02\x02\x01\x11\xFD");
+        app.world_mut().resource_mut::<MacroRun>().start(&[stored]);
+        let from_macro = sent(&mut app);
+
+        let drafted = format!("/s {}", ffxi_proto::autotranslate::draft_token(1, 0x11));
+        app.insert_resource(InputMode::Chat(
+            kuluu_render::input_mode::ChatBuffer::with_prefix(&drafted),
+        ));
+        tap(&mut app, Key::Enter);
+        let from_chat = sent(&mut app);
+        assert_eq!(from_chat, [b"\xFD\x02\x02\x01\x11\xFD".to_vec()]);
+        assert_eq!(from_macro, from_chat);
     }
 
     #[test]

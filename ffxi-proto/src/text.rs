@@ -174,6 +174,12 @@ pub fn decode_stored(bytes: &[u8]) -> String {
     out
 }
 
+/// Whether `c` carries one raw stored byte, part of a tag or of an unmapped
+/// pair that an edit must keep whole.
+pub fn is_raw_byte(c: char) -> bool {
+    raw_byte(c).is_some()
+}
+
 /// The number of characters in the unit at the start of `text`: a whole tag, a
 /// whole raw pair, or one character. Editing and truncation keep a unit whole.
 fn unit_chars(text: &str) -> usize {
@@ -256,18 +262,31 @@ pub fn encode_within(text: &str, max: usize) -> (Vec<u8>, usize) {
     (out, chars)
 }
 
-/// A stored line as the player reads it: each raw-byte run shows its
-/// auto-translate phrase or double-byte characters.
+/// A stored or drafted line as the player reads it: each raw-byte run shows its
+/// auto-translate phrase or double-byte characters, and so does a draft token.
 pub fn display(text: &str) -> String {
+    crate::autotranslate::readable(&display_marked(text))
+}
+
+/// [`display`] with each phrase between the phrase markers of
+/// [`crate::autotranslate::decode_marked`].
+pub fn display_marked(text: &str) -> String {
+    use crate::autotranslate::{draft_token_text, PHRASE_CLOSE, PHRASE_OPEN};
     let mut out = String::with_capacity(text.len());
     let mut raw = Vec::new();
     for c in text.chars() {
-        match raw_byte(c) {
-            Some(b) => raw.push(b),
-            None => {
-                flush_raw(&mut out, &mut raw);
-                out.push(c);
+        if let Some(b) = raw_byte(c) {
+            raw.push(b);
+            continue;
+        }
+        flush_raw(&mut out, &mut raw);
+        match draft_token_text(c) {
+            Some(phrase) => {
+                out.push(PHRASE_OPEN);
+                out.push_str(&phrase);
+                out.push(PHRASE_CLOSE);
             }
+            None => out.push(c),
         }
     }
     flush_raw(&mut out, &mut raw);
@@ -276,7 +295,10 @@ pub fn display(text: &str) -> String {
 
 fn flush_raw(out: &mut String, raw: &mut Vec<u8>) {
     if !raw.is_empty() {
-        out.push_str(&crate::autotranslate::decode(raw));
+        out.push_str(&crate::autotranslate::decode_marked(
+            raw,
+            &crate::autotranslate::FrozenNames,
+        ));
         raw.clear();
     }
 }
@@ -350,6 +372,19 @@ mod tests {
             "/s {All right!}"
         );
         assert_eq!(decode_stored(b"caf\x85\xC8"), "caf\u{e9}");
+    }
+
+    #[test]
+    fn a_draft_token_shows_and_stores_like_the_stored_tag() {
+        let draft = format!("/s {}", crate::autotranslate::draft_token(1, 0x11));
+        let stored = [b"/s ".as_slice(), &TAG].concat();
+        assert_eq!(encode(&draft), stored);
+        assert_eq!(display(&draft), "/s {All right!}");
+        assert_eq!(
+            display_marked(&draft),
+            display_marked(&decode_stored(&stored))
+        );
+        assert!(decode_stored(&stored).chars().skip(3).all(is_raw_byte));
     }
 
     #[test]

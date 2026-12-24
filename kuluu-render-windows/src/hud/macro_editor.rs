@@ -8,6 +8,7 @@
 //! list. The help names the cursor macro ("Edit Macros" when empty) and the
 //! set. An Options box ("+ : Button Edit": Copy, Paste, Delete) sits at the
 //! right; the edit window has "+ : Line Edit".
+use crate::hud::chat_panel::segment_chat_line;
 use crate::hud::style::pt;
 use bevy::prelude::*;
 
@@ -734,29 +735,53 @@ fn spawn_edit_window(mut commands: Commands) {
         });
 }
 
-/// The shown text of a field: the edit buffer with a caret while editing.
+/// The shown text of a field, its phrases marked: the edit buffer with a caret
+/// while editing.
 fn field_display(draft: &MacroEditDraft, field: usize, cursor: usize) -> String {
     match (&draft.editing, field == cursor) {
         (Some(buffer), true) => {
             let at = buffer.cursor();
             format!(
                 "{}|{}",
-                ffxi_proto::text::display(&buffer.text[..at]),
-                ffxi_proto::text::display(&buffer.text[at..])
+                ffxi_proto::text::display_marked(&buffer.text[..at]),
+                ffxi_proto::text::display_marked(&buffer.text[at..])
             )
         }
-        _ => ffxi_proto::text::display(draft.field_text(field)),
+        _ => ffxi_proto::text::display_marked(draft.field_text(field)),
     }
+}
+
+/// Writes a field's text. A line with a phrase takes one span for each run, so
+/// that the phrase brackets keep the chat log's colours.
+fn set_field_text(commands: &mut Commands, entity: Entity, text: &mut Mut<Text>, marked: &str) {
+    let mut runs = segment_chat_line(marked, theme::TEXT);
+    let plain = if runs.len() == 1 {
+        runs.pop().map(|(run, _)| run).unwrap_or_default()
+    } else {
+        String::new()
+    };
+    if text.0 != plain {
+        text.0 = plain;
+    }
+    commands
+        .entity(entity)
+        .despawn_related::<Children>()
+        .with_children(|line| {
+            for (run, colour) in runs {
+                line.spawn((TextSpan::new(run), text_font(13.0), TextColor(colour)));
+            }
+        });
 }
 
 #[allow(clippy::type_complexity)]
 fn update_edit_window(
+    mut commands: Commands,
     mode: Res<InputMode>,
     draft: Res<MacroEditDraft>,
     mut root_q: Query<&mut Node, (With<EditWindowRoot>, Without<EditWindowOptions>)>,
     mut options_q: Query<&mut Node, (With<EditWindowOptions>, Without<EditWindowRoot>)>,
     mut field_q: Query<(&EditField, &mut BackgroundColor)>,
-    mut text_q: Query<(&EditFieldText, &mut Text, &mut TextColor), Without<EditKeyLabel>>,
+    mut text_q: Query<(Entity, &EditFieldText, &mut Text, &mut TextColor), Without<EditKeyLabel>>,
     mut key_q: Query<&mut Text, (With<EditKeyLabel>, Without<EditFieldText>)>,
     focus: Res<MacroOptionsFocus>,
     mut option_q: Query<
@@ -797,12 +822,10 @@ fn update_edit_window(
             (false, false) => Color::NONE,
         };
     }
-    for (field, mut text, mut color) in &mut text_q {
+    for (entity, field, mut text, mut color) in &mut text_q {
         if field.0 >= FIELD_NAME {
             let shown = field_display(&draft, field.0, cursor);
-            if **text != shown {
-                **text = shown;
-            }
+            set_field_text(&mut commands, entity, &mut text, &shown);
         }
         color.0 = if field.0 == cursor && field.0 < FIELD_NAME {
             theme::CURSOR

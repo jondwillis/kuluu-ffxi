@@ -500,7 +500,9 @@ impl ChatBuffer {
             .char_indices()
             .rev()
             .take_while(|(_, c)| {
-                !c.is_whitespace() && ffxi_proto::autotranslate::draft_token_tag(*c).is_none()
+                !c.is_whitespace()
+                    && !ffxi_proto::text::is_raw_byte(*c)
+                    && ffxi_proto::autotranslate::draft_token_tag(*c).is_none()
             })
             .last()
             .map_or(end, |(index, _)| index);
