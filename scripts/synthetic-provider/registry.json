@@ -13732,6 +13732,27 @@
       "lock_bundle": "kuluu-next-57fz"
     },
     {
+      "id": "c2s-packet-log-settings",
+      "kind": "settings-overlay",
+      "census_gaps": [],
+      "owner_bead": "kuluu-next-dqg",
+      "settings": {
+        "XI_LOGGING_DEBUG_PACKETS": "1"
+      },
+      "commands": [
+        "python3 scripts/synthetic_provider.py local any lock acquire --why db --settings c2s-packet-log-settings --zones 248 --note <bead>",
+        "docker logs -t xi-local-map-<N> 2>&1 | grep 'parse:'   # one line per c2s packet: id, sequence, size, character"
+      ],
+      "layout_source": "LSB src/map/map_networking.cpp logs 'parse: <id> | ...' through DebugPackets when logging.DEBUG_PACKETS is set; the settings loader reads XI_LOGGING_DEBUG_PACKETS over the file value.",
+      "limits": "The log omits c2s 0x015 (position), which the source excludes. Server receive time, not client send time.",
+      "probe_variant": "Any c2s packet appears once; /fish logs ids 01A and 110.",
+      "staging": {
+        "zone": 248,
+        "note": "Any zone; name the trial zones with --zones."
+      },
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
       "id": "harvest-festival-2005-settings",
       "kind": "settings-overlay",
       "census_gaps": [
