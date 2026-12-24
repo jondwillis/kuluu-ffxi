@@ -35,10 +35,48 @@ Kuluu uses the same zero tail in the 0x07 checksum input, so its packets are sel
 
 | Mode | Reference | Kuluu |
 | --- | --- | --- |
-| PlayOnline | not observed in this session | 0x58 bytes: name at 0x24, passwd at 0x34, index 3 at 0x44, checksum at 0x48 |
+| PlayOnline | not observed | 0x58 bytes: name at 0x24, passwd at 0x34, index 3 at 0x44, checksum at 0x48 |
 | LandSandBoat | 0x58 bytes with the same fields | 0x44 bytes: no passwd, index or checksum |
 
 The LandSandBoat difference is open in `kuluu-next-g7j8.17`.
+
+### LandSandBoat field contents (observed 2026-12-24)
+
+Evidence: pin `4cb22de`, game `30261102_0`, baseline profile, `FFXI_NET_TRACE=2`, account `sv8ref1128`.
+Two logins selected Lobbyrone and then Lobbyrtwo. The traces held sign-in hashes and were deleted.
+
+| Range | Field | Observed rule | Changes with |
+| --- | --- | --- | --- |
+| 0x00..0x0C | size, `IXFF`, command | 0x58, `IXFF`, 0x07 | nothing |
+| 0x0C..0x1C | session hash | equals the 0x26 value; not an MD5 of the packet | session |
+| 0x1C..0x20 | content id | selected character | character |
+| 0x20..0x24 | world character id | equal to the content id for these low ids | character |
+| 0x24..0x34 | name | character name, zero padded | character |
+| 0x34..0x44 | passwd | MD5 of (MD5(session hash), md5key as u32 LE) | session |
+| 0x44..0x48 | checksum index | 3 | nothing |
+| 0x48..0x58 | checksum | MD5 of (authCode, passwd, index, file sum, content id) | session and character |
+
+The checksum inputs are:
+
+- authCode: the 64 bytes at 0x34..0x74 of the same client's 0x26, including the stale tail.
+- passwd: the 16 bytes at 0x34 of this packet.
+- index and file sum: u32 LE. The file sum is `ffximain_file_sum` of the install.
+- content id: u32 LE.
+
+The md5key is the 0x05 reply word at 0x1C, plus 1.
+Each sent packet that carries a passwd adds 1, after its passwd is computed.
+Each 0x03, 0x0B, 0x20 or 0x23 reply also adds 1.
+The observed order was 0x1F, 0x20 reply, 0x24, 0x23 reply, 0x07.
+So the 0x07 used the reply word plus 5.
+The 0x1F and 0x24 packets carried passwd at 0x1C by the same rule.
+
+This is the PlayOnline rule with MD5(session hash) as the PlayOnline passwd.
+The header identifier stays the session hash, as in every LandSandBoat packet.
+An offline Python copy of the rule reproduced passwd and checksum in both logins.
+A checksum with a zero authCode did not match the reference, because of its stale tail.
+Kuluu sends a zero tail, so its authCode is 64 zero bytes.
+The Rust builder was not run; the rule was compared with its source.
+
 The PlayOnline checksum hashes the install's FFXiMain.dll file sum (`kuluu-next-g7j8.10`).
 
 ## Limits
