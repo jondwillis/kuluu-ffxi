@@ -9,6 +9,8 @@ struct Outline {
     copies: u32,
     // Width in scene texels of the square that one texel of the reduced image averages.
     filter_width: f32,
+    // Alpha of the actor's colour, one while it is not fading.
+    body_alpha: f32,
     // Per copy: shift in texels in xy.
     shift: array<vec4<f32>, 7>,
     // Per copy: tint in rgb, opacity in a.
@@ -29,6 +31,8 @@ const REDUCED_TEXELS: f32 = 256.0;
 // D3DTOP_MODULATE2X on colour and D3DTOP_MODULATE4X on alpha, the stage of each copy.
 const COLOUR_GAIN: f32 = 2.0;
 const ALPHA_GAIN: f32 = 4.0;
+// The reference draws the untinted copy without blending, where its alpha is above 0x60.
+const SOLID_COPY_CUTOFF: f32 = 96.0 / 255.0;
 
 const TRIANGLE: array<vec2f, 3> = array<vec2f, 3>(
     vec2f(-1.0, -1.0),
@@ -65,13 +69,13 @@ fn fs_reduce(@builtin(position) pos: vec4f) -> @location(0) vec4f {
     return sum / f32(TAPS * TAPS);
 }
 
-// Lays the copies over the scene, then keeps the actor's own pixels as they were. The actor's
-// tag ends here: its pixels leave with alpha one.
+// Lays the copies over the scene, then puts the actor's own pixels on top. The actor's tag ends
+// here: its pixels leave with alpha one.
 @fragment
 fn fs_ring(@builtin(position) pos: vec4f) -> @location(0) vec4f {
     let texel = textureLoad(scene, vec2i(pos.xy), 0i);
     if (is_body(texel.a)) {
-        return vec4f(texel.rgb, 1.0);
+        return vec4f(body_over_solid_copy(texel.rgb, pos.xy), 1.0);
     }
     var rgb = encode_srgb(max(texel.rgb, vec3f(0.0)));
     var covered = false;
@@ -88,6 +92,21 @@ fn fs_ring(@builtin(position) pos: vec4f) -> @location(0) vec4f {
         return texel;
     }
     return vec4f(decode_srgb(rgb), texel.a);
+}
+
+// A fading actor blends its sharp image over the untinted reduced copy, which does not fade. The
+// body blurs and stays solid. Where that copy is cut off, the scene behind the body is not known
+// here, so the sharp body stays.
+fn body_over_solid_copy(rgb: vec3f, pos: vec2f) -> vec3f {
+    if (outline.body_alpha >= 1.0) {
+        return rgb;
+    }
+    let uv = (pos - outline.region.xy) / outline.region.zw;
+    let copy = textureSampleLevel(body, body_sampler, uv, 0.0);
+    if (copy.a <= SOLID_COPY_CUTOFF) {
+        return rgb;
+    }
+    return decode_srgb(mix(copy.rgb, encode_srgb(saturate(rgb)), outline.body_alpha));
 }
 
 fn encode_srgb(l: vec3f) -> vec3f {
